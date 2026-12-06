@@ -5041,3 +5041,9 @@ From "Branches (2026-12-06)":
 From "Waiting on the user":
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git). The GitHub repo is
   `dirty-schnitzel/neuro` (origin updated) and `.venv` was made anew (2026-12-06).
+
+## 2026-12-06 - PLAN-arduino-kick step 1 (moved from HANDOFF.md)
+
+## START HERE (2026-12-06): `PLAN-arduino-kick.md` APPROVED, next its step 1 (row 4c); tracker step 5b DONE, row 4a's next is PLAN-motor M1
+| 4c | **PLAN-arduino-kick.md: why the game is kicked after the Arduino's keys** (the user, 2026-12-06: every Arduino session was kicked, minutes after the board's keys; SendInput played levels 1-32 with no kick). Step 1: `tools/hw/kick_session.py`, then 6 sessions through the board (a 120 s hunt, then a hands-off wait of up to 15 min), gate 4 of 6 kicked; steps 2-6 scoped (one tap; the key stream; what Windows holds on the board; the stock identity; HID++; Arduino's core - only on the user's explicit OK). Branch `arduino-kick` off `arduino-kick-plan` | Opus, medium; the user at the game ~1-2 h | **APPROVED 2026-12-06; NEXT: step 1.** No kick is on disk yet (the survey of the 20 hunt folders of 12-05 / 06: `F:\dev\maple-corpus\work\arduino-kick\survey\`). Before each session: the board and the adapter plugged in, the old Logitech dongle unplugged, then a new start of the client; the user names each character's hunt spot and wait spot at its first session | the plan's "Session prompt, step 1" (`git show origin/arduino-kick-plan:PLAN-arduino-kick.md`) |
+  is not saved and no hunt log says `--forward-keys`; `docs/arduino.md` still says two C52B receivers (the old dongle is
