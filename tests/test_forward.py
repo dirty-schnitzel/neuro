@@ -2,7 +2,8 @@
 import pytest
 
 from neuro.__main__ import main
-from neuro.forward import BACK, KEYS, USAGE, Forwarder, remote_loop
+from neuro.forward import (BACK, KEYS, LLKHF_INJECTED, LLKHF_UP, USAGE, VK_PAUSE, Forwarder, KeyHook,
+                           remote_loop)
 from neuro.keyboard import EXTENDED, SCAN
 from neuro.leonardo import CODES, DEADMAN
 from test_leonardo import link
@@ -392,6 +393,26 @@ def test_the_loop_ends_when_the_link_is_lost():
     rc = remote_loop(fwd, leo, Presses(()), said.append, sleep=lambda s: None, polls=100)
     assert rc == 1 and "lost" in said[-1]
     assert fwd.event(*Q, up=False) is False                    # the keyboard is this PC's again
+
+
+def test_pause_is_caught_by_the_hook_however_short_and_kept_from_both_pcs():
+    """Live 2026-12-07 (the Keychron): Pause did nothing. Windows gives Pause's key-down and key-up together, so
+    polling GetAsyncKeyState every 30 ms never saw it down. The hook sees both events."""
+    fwd, leo, ser, clock = remote_rig()
+    hook = KeyHook(fwd, switch_vk=VK_PAUSE)
+    assert hook.handle(VK_PAUSE, 0x45, 0) is True              # down: swallowed (a console would pause its output)
+    assert hook.handle(VK_PAUSE, 0x45, LLKHF_UP) is True       # up, at once
+    assert hook.take_switch() is True and hook.take_switch() is False
+    assert ser.frames() == []                                  # never typed on the other PC
+    assert hook.handle(0x51, Q[0], 0) is True               # any other key: the forwarder's rule
+    assert ser.frames() == [("D", ord("q"), 0)]
+    assert hook.handle(VK_PAUSE, 0x45, LLKHF_INJECTED) is False and hook.take_switch() is False
+
+
+def test_without_a_switch_key_pause_goes_through_as_before():
+    fwd, leo, ser, clock = remote_rig()
+    hook = KeyHook(fwd)
+    assert hook.handle(VK_PAUSE, 0x45, 0) is False and hook.take_switch() is False
 
 
 def test_the_forward_command_needs_the_adapters_port():

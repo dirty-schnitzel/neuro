@@ -259,17 +259,11 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print) -> int:
     except Exception as e:                         # noqa: BLE001 - the reason is in the message
         say(f"--arduino {port}: {e}")
         return 1
-    hook = KeyHook(Forwarder(leo, remote=True), say=say).start()
+    hook = KeyHook(Forwarder(leo, remote=True), say=say, switch_vk=VK_PAUSE).start()
     if hook.error:
         leo.close()
         say(f"the keyboard hook: {hook.error}")
         return 1
-    was = [bool(ctypes.windll.user32.GetAsyncKeyState(VK_PAUSE) & 0x8000)]
-
-    def pressed() -> bool:                         # Pause is never forwarded: this PC sees it
-        now = bool(ctypes.windll.user32.GetAsyncKeyState(VK_PAUSE) & 0x8000)
-        hit, was[0] = now and not was[0], now
-        return hit
 
     def signal(on: bool) -> None:
         for f in ((700, 1100) if on else (1100, 700)):
@@ -281,7 +275,7 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print) -> int:
         "Ctrl+C here = quit, while off")
     rc = 0
     try:
-        rc = remote_loop(hook.fwd, leo, pressed, say, signal=signal)
+        rc = remote_loop(hook.fwd, leo, hook.take_switch, say, signal=signal)
     except KeyboardInterrupt:
         pass
     finally:
@@ -307,14 +301,33 @@ class KeyHook:
     `lag_max` (ms) = the longest a key waited for this thread (the GIL is shared with the bot). `rehook()` puts
     this hook in front of hooks installed since (the recorder's key log must see only what the game gets)."""
 
-    def __init__(self, forwarder: Forwarder, say=print):
-        self.fwd, self.say = forwarder, say
+    def __init__(self, forwarder: Forwarder, say=print, switch_vk: int | None = None):
+        """`switch_vk`: a key the hook keeps from every PC and only notes (`take_switch`): `neuro forward`'s
+        Pause. Caught here, not polled: Windows gives Pause's key-down and key-up together (live 2026-12-07)."""
+        self.fwd, self.say, self.switch_vk = forwarder, say, switch_vk
+        self._switched = threading.Event()
         self.lag_max, self.error = 0, ""
         self.log = None                            # a list: (when, vk, scan, flags, swallowed) per event (bench)
         self._ready = threading.Event()
         self._tid = 0
         self._thread = None
         self._again = False
+
+    def handle(self, vk: int, scan: int, flags: int) -> bool:
+        """One key event as the hook gets it; True = swallow it."""
+        if vk == self.switch_vk and not flags & LLKHF_INJECTED:
+            if not flags & LLKHF_UP:
+                self._switched.set()
+            return True
+        return self.fwd.event(scan, bool(flags & LLKHF_EXTENDED), bool(flags & LLKHF_UP),
+                              bool(flags & LLKHF_INJECTED))
+
+    def take_switch(self) -> bool:
+        """True once per press of the switch key since the last call."""
+        if self._switched.is_set():
+            self._switched.clear()
+            return True
+        return False
 
     def start(self) -> "KeyHook":
         self._thread = threading.Thread(target=self._run, name="keyhook", daemon=True)
@@ -344,8 +357,7 @@ class KeyHook:
                     lag = (k32.GetTickCount() - k.time) & 0xFFFFFFFF
                     if lag < 60000:
                         self.lag_max = max(self.lag_max, lag)
-                    swallow = self.fwd.event(k.scan, bool(k.flags & LLKHF_EXTENDED), bool(k.flags & LLKHF_UP),
-                                             bool(k.flags & LLKHF_INJECTED))
+                    swallow = self.handle(k.vk, k.scan, k.flags)
                     if self.log is not None:
                         self.log.append((time.perf_counter(), k.vk, k.scan, k.flags, swallow))
                     if swallow:
