@@ -262,7 +262,7 @@ def test_the_dead_man_tells_the_forwarder():
 def test_the_reader_thread_finds_a_silent_board():
     """The real threads: the start waits for the reader, a board that goes quiet is found by the heartbeat."""
     ser = FakeSerial()
-    leo = Leonardo("COMx", serial_port=ser, heartbeat_s=0.04, answer_s=0.1, say=lambda s: None)
+    leo = Leonardo("COMx", serial_port=ser, heartbeat_s=0.04, answer_s=0.1, say=lambda s: None, probe_s=0.05)
     try:
         assert leo.ok and leo.answered >= 2
         time.sleep(0.15)
@@ -272,5 +272,114 @@ def test_the_reader_thread_finds_a_silent_board():
         while leo.ok and time.perf_counter() < end:
             time.sleep(0.01)
         assert not leo.ok and "no answer" in leo.error
+    finally:
+        leo.close()
+
+
+class BoardSerial(FakeSerial):
+    """A board with a clock of its own: every answer carries `us`, its micros."""
+
+    def __init__(self):
+        super().__init__()
+        self.us = 5_000_000
+
+    def answer(self, seq, status):
+        a = bytes([0x5A, seq, status]) + self.us.to_bytes(4, "little")
+        x = 0
+        for v in a:
+            x ^= v
+        self.inbox += a + bytes([x])
+
+
+def lost_link(probe_s=0.05):
+    """A link whose board went silent after the start, with one key command open."""
+    clock, ser, said = Clock(), BoardSerial(), []
+    leo = Leonardo("COMx", serial_port=ser, threads=False, clock=clock, say=said.append, probe_s=probe_s)
+    assert leo.ok
+    ser.board = False
+    leo.send("q", False)
+    clock.t += 0.4
+    assert not leo.ok
+    return leo, ser, clock, said
+
+
+def test_an_answer_read_before_the_write_returns_is_not_owed_again():
+    """The reader thread can take a command's answer before the writer's next line runs: that answer must not
+    leave the command "open" (0.3 s later the link was called lost with every command answered)."""
+    clock = Clock()
+    leo, ser, _ = link(clock=clock)
+
+    def write(b, plain=ser.write):
+        plain(b)
+        while leo._read_once():                # the reader thread, first
+            pass
+    ser.write = write
+    leo.send("q", False)
+    clock.t += 0.4
+    assert leo.ok and leo.answered == 3
+
+
+def test_a_lost_link_names_the_commands_left_open():
+    leo, ser, clock, said = lost_link()
+    assert "is lost (no answer from the board for 400 ms)" in said[0]
+    assert "not answered: D 0x71 400 ms ago" in said[1] and "the last answer came 400 ms before" in said[1]
+
+
+def test_asked_again_a_board_that_ran_on_says_so_and_lets_go():
+    """The board was there all along (busy, or its answer was lost on the wire): its clock went on."""
+    leo, ser, clock, said = lost_link()
+    ser.out.clear()
+    ser.board, ser.us = True, 5_400_000        # 0.4 s after its last answer, as on this PC's clock
+    leo.close()
+    assert ser.frames()[0] == ("R", 0, 0)      # past the lost flag: the keys go up now, not at the dead-man
+    assert "answered in 0 ms" in leo.after and "clock ran on" in leo.after
+    assert leo.after in said[-1] and leo.after in leo.stats() and not leo.ok
+
+
+def test_asked_again_a_board_that_started_again_says_when():
+    leo, ser, clock, said = lost_link()
+    ser.board, ser.us = True, 120_000          # its clock is 0.12 s old: a reset, or its power
+    leo.close()
+    assert "started again 0.12 s before" in leo.after
+
+
+def test_asked_again_a_silent_board_says_so():
+    leo, ser, clock, said = lost_link()
+    leo.close()
+    assert "no answer in 0.05 s" in leo.after and ser.closed
+
+
+def test_an_answer_after_the_loss_is_counted_late():
+    """The board was busy, not gone: the open command's answer comes after the link was given up."""
+    leo, ser, clock, said = lost_link()
+    clock.t += 0.1
+    ser.us = 5_500_000
+    ser.answer(leo.seq, 0)
+    ser.board = True
+    leo.close()
+    assert "1 late answer (500 ms after its command: the board was busy)" in leo.after
+    assert "clock ran on" in leo.after
+
+
+def test_a_port_that_cannot_be_written_is_not_asked_again():
+    leo, ser, _ = link()
+    ser.fail = True
+    leo.send("q", False)
+    leo.close()
+    assert leo.after == "" and "cable" in leo.error
+
+
+def test_a_read_that_fails_loses_the_link_with_its_reason():
+    """The reader thread must not die quietly: everything after it reads as a silent board."""
+    ser = FakeSerial()
+    leo = Leonardo("COMx", serial_port=ser, heartbeat_s=0.04, answer_s=0.1, say=lambda s: None, probe_s=0.05)
+    try:
+        def read(n):
+            raise OSError("ClearCommError failed")
+        ser.read = read
+        end = time.perf_counter() + 2.0
+        while leo.ok and time.perf_counter() < end:
+            time.sleep(0.01)
+        assert not leo.ok and "reading the port failed" in leo.error and "ClearCommError" in leo.error
     finally:
         leo.close()

@@ -184,6 +184,30 @@ Seen by the user: after F8 the character walked right for a few seconds and the 
 - **Not checked on the board:** the start against the real board (and a wrong port), and pulling the Leonardo's USB
   plug during serve with `--forward-keys`: the keyboard must come back within ~0.3 s.
 
+## A lost link says what kind of loss it was (2026-12-08)
+`neuro forward` lost the link twice on 2026-12-08 ("no answer from the board for 316 / 325 ms"; 985 of 987 and
+9,597 of 9,599 commands answered, 0 refused, dead-man 0). The lines of that day could not say which it was: the
+board silent, or an answer that never reached this PC. Read from the code, not seen live:
+- The firmware cannot be silent that long by itself: its only wait is the core's `USB_Send`, at most 250 ms a
+  report, when the PC its USB plug is in does not take the report (asleep, suspended).
+- **One answer lost on the wire can end the link while the user is not typing**: the heartbeat goes out 250-375 ms
+  after the last command (`heartbeat_s` 0.25, looked at every 0.125 s), and the link is given up at 300 ms
+  (`answer_s`). Not changed (the two losses each left two commands open, which a single lost answer does not).
+- **A race, fixed**: the reader thread could clear "an answer is owed" before the writer set it for the same
+  command; with nothing typed after, the link was called lost with every command answered. The mark is now set
+  before the write (`tests/test_leonardo.py`, "an answer read before the write returns": fails on the old order).
+
+Now a lost link prints the commands left open with their age, and the board is asked once more with `R`, past
+the lost flag (`Leonardo._probe`, on the heartbeat's thread or at `close`; a board that hears lets go at once).
+How to read it:
+| The line | What happened |
+|---|---|
+| "answered in N ms, the board's clock ran on", no late answer | the board was there: the command or its answer was lost on the wire (pins 0 / 1, GND) |
+| "N late answers (... ms after ...: the board was busy)" | the board waited on its USB side: the other PC did not take the key |
+| "the board started again N s before this answer" | the board was reset or lost its power (its USB plug, the other PC's port) |
+| "no answer in 1 s" | the board is off or held in reset, or a wire is open |
+| "reading the port failed: ..." | the adapter's port on this PC (before: the reader thread ended quietly and it read as a silent board) |
+
 ## Not checked yet
 - **The stuck key's fix live**: `late_repeat.py` on the board, and a hunt with F8 as before (the user).
 - **The possible 1-2 dropped keys with `--forward-keys` in the game.** Not reproduced, no data: the forwarder's
