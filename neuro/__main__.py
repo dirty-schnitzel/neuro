@@ -109,6 +109,12 @@ def main(argv=None) -> int:
     g.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     g.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     g.add_argument("--frames-every", type=int, default=3)
+    fw = sub.add_parser("forward", help="your keyboard types on ANOTHER PC, the one the Arduino's USB plug is in "
+                        "(no game window, no bot; forward.py run_remote): Pause = off / on, Ctrl+C = quit while off; "
+                        "the mouse is not forwarded. On one PC use serve --arduino PORT --forward-keys")
+    fw.add_argument("--arduino", required=True, metavar="PORT", help="the USB-to-TTL adapter's serial port on THIS "
+                    "PC (COM8)")
+    fw.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     lm = sub.add_parser("livemap", help="console map of the running hunt (tracks), redrawn in place")
     lm.add_argument("dir", type=Path, nargs="?", default=Path("runs/manual"),
                     help="a run folder, or a folder of hunts (the newest is followed)")
@@ -130,6 +136,9 @@ def main(argv=None) -> int:
     s.add_argument("maps", type=int, nargs="*", help="scene: these map ids (default: every map with mob spawns)")
     s.add_argument("--export", type=Path, default=None, help="the export folder (default: export.ps1's)")
     a = ap.parse_args(argv)
+    if a.cmd == "forward":
+        from .forward import run_remote
+        return run_remote(a.arduino, a.arduino_tick)
     if a.cmd in ("run", "serve", "goto", "watch", "record"):   # before any Config(): its game keys come from
         from .profile import ProfileError, load, set_active   # this profile (--character, MAPLE_CHARACTER, else
         try:                                                  # JenkinsJob): one that does not read is named here

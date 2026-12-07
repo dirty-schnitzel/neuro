@@ -1,5 +1,8 @@
 """The user's keys through the board (neuro/forward.py): the rule on hook events, no hook and no board."""
-from neuro.forward import BACK, KEYS, USAGE, Forwarder
+import pytest
+
+from neuro.__main__ import main
+from neuro.forward import BACK, KEYS, USAGE, Forwarder, remote_loop
 from neuro.keyboard import EXTENDED, SCAN
 from neuro.leonardo import CODES, DEADMAN
 from test_leonardo import link
@@ -312,3 +315,85 @@ def test_an_echo_behind_one_the_board_never_made_is_still_found():
     clock.t += 0.005
     assert fwd.event(*Q, up=True) is False
     assert not fwd.echo[ord("q")] and fwd.n["echo_skipped"] == 1 and fwd.n["echo"] == 2
+
+
+# ---- the board's USB plug in ANOTHER PC (`neuro forward`): its keys never come back to this PC's hook ----------
+def remote_rig():
+    clock = Clock()
+    leo, ser, _ = link(clock=clock)
+    return Forwarder(leo, clock=clock, remote=True), leo, ser, clock
+
+
+def test_on_another_pc_quick_taps_of_one_key_are_all_typed():
+    """With the one-PC rule the first tap's key-down, which never comes back, is still owed as an echo for 0.3 s:
+    the second tap's key-down was taken for it and went to THIS PC."""
+    fwd, leo, ser, clock = remote_rig()
+    for _ in range(3):
+        assert fwd.event(*Q, up=False) is True
+        clock.t += 0.04
+        assert fwd.event(*Q, up=True) is True
+        clock.t += 0.06
+    assert ser.frames() == [("D", ord("q"), 0), ("U", ord("q"), 0)] * 3
+    assert fwd.n["forwarded"] == 6 and fwd.n["echo"] == 0 and not fwd.echo
+
+
+def test_on_another_pc_every_repeat_of_this_pcs_keyboard_is_swallowed():
+    """Only this PC's keyboard repeats here (the other PC repeats the board's key itself): none may leak, however
+    close two repeats come."""
+    fwd, leo, ser, clock = remote_rig()
+    assert fwd.event(*Q, up=False) is True
+    clock.t += 0.5
+    for gap in (0.033, 0.005, 0.033, 0.01):
+        clock.t += gap
+        assert fwd.event(*Q, up=False) is True
+    assert fwd.event(*Q, up=True) is True
+    assert ser.frames() == [("D", ord("q"), 0), ("U", ord("q"), 0)]
+    assert fwd.n["repeat_swallowed"] == 4 and fwd.n["repeat_through"] == 0
+
+
+def test_switched_off_the_keyboard_is_this_pcs_and_the_board_lets_go():
+    fwd, leo, ser, clock = remote_rig()
+    fwd.event(*Q, up=False)
+    fwd.set_enabled(False)                                     # Pause, q still held
+    assert ser.frames()[-1] == ("U", ord("q"), 0) and not leo.user and not fwd.phys
+    ser.out.clear()
+    assert fwd.event(*Q, up=True) is False                     # its key-up and every key now: this PC's
+    assert fwd.event(*CTRL, up=False) is False and fwd.event(*C, up=False) is False
+    assert ser.frames() == [] and fwd.n["off"] == 3
+    fwd.set_enabled(True)
+    assert fwd.event(*Q, up=False) is True and ser.frames() == [("D", ord("q"), 0)]
+
+
+class Presses:
+    """`pressed()` for the loop: True on the polls listed."""
+
+    def __init__(self, at):
+        self.at, self.n = set(at), -1
+
+    def __call__(self):
+        self.n += 1
+        return self.n in self.at
+
+
+def test_the_loop_toggles_on_pause_and_tells_each_switch():
+    fwd, leo, ser, clock = remote_rig()
+    said, signals = [], []
+    rc = remote_loop(fwd, leo, Presses({2, 5}), said.append, sleep=lambda s: None, polls=8, signal=signals.append)
+    assert rc == 0 and fwd.enabled is True and signals == [False, True]
+    assert len(said) == 2 and "OFF" in said[0] and "ON" in said[1]
+
+
+def test_the_loop_ends_when_the_link_is_lost():
+    fwd, leo, ser, clock = remote_rig()
+    said = []
+    ser.board = False
+    fwd.event(*Q, up=False)                                    # a command with no answer
+    clock.t += 0.5
+    rc = remote_loop(fwd, leo, Presses(()), said.append, sleep=lambda s: None, polls=100)
+    assert rc == 1 and "lost" in said[-1]
+    assert fwd.event(*Q, up=False) is False                    # the keyboard is this PC's again
+
+
+def test_the_forward_command_needs_the_adapters_port():
+    with pytest.raises(SystemExit):
+        main(["forward"])

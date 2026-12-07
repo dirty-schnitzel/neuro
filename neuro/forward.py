@@ -34,6 +34,11 @@ Limits: a key the user presses while the bot holds the same key (or in the ~5 ms
 user's own key-up) goes to the game from the user's keyboard;
 Pause and Print Screen are not forwarded (they go through as they are); the board holds six keys at once.
 If this process dies the hook dies with it and the keyboard is normal again; the board's dead-man lets go.
+
+The board's USB plug in ANOTHER PC (`neuro forward --arduino PORT`, `run_remote`; `remote=True`): the board's
+keys go to that PC and never come back here, so no echo is owed (with the rule above a quick second tap of one key
+was taken for the first tap's echo and stayed on this PC), and every repeat of a key the user holds is swallowed
+(the other PC repeats the board's key itself). Pause switches the forwarding off / on; off, every key is this PC's.
 """
 from __future__ import annotations
 
@@ -85,19 +90,34 @@ class Forwarder:
     """The rule above, without Windows: `event` for each key the hook sees, `sent` for each key event the board
     is told to make (it sets itself as the sender's `on_key`)."""
 
-    def __init__(self, sender, clock=time.perf_counter, echo_s: float = 0.3, pair_s: float = 0.02):
+    def __init__(self, sender, clock=time.perf_counter, echo_s: float = 0.3, pair_s: float = 0.02,
+                 remote: bool = False):
+        """`remote`: the board's USB plug is in ANOTHER PC (`neuro forward`) - its keys never come back to this
+        hook, so no echo is owed, and every repeat of a key the user holds is this PC's keyboard's (the other PC
+        repeats the board's key itself): swallowed."""
         self.sender, self.clock, self.echo_s, self.pair_s = sender, clock, echo_s, pair_s
+        self.remote, self.enabled = remote, True
         self.lock = getattr(sender, "keys", None) or threading.RLock()     # one lock with the board's owners
         self.phys: dict = {}                       # (scan, ext) the user holds -> its key code
         self.echo: dict = {}                       # key code -> deque of (up, when) the board was told to make
         self.rep: dict = {}                        # (scan, ext) -> when the first repeat of a pair was swallowed
         self.n = {"forwarded": 0, "echo": 0, "repeat_swallowed": 0, "repeat_through": 0, "board": 0, "other": 0,
-                  "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0}
+                  "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0}
         sender.on_key = self.sent
         sender.on_drop = self.dropped
         sender.on_reset = self.reset
 
+    def set_enabled(self, on: bool) -> None:
+        """Off: every key is this PC's again (let through, untouched), and what the user held goes up on the
+        board. On: forwarded again from the next press."""
+        with self.lock:
+            if not on:
+                self.stop()
+            self.enabled = on
+
     def sent(self, code: int, up: bool) -> None:
+        if self.remote:
+            return
         with self.lock:
             self.echo.setdefault(code, deque()).append((up, self.clock()))
 
@@ -143,6 +163,9 @@ class Forwarder:
             if not self.sender.ok:
                 self.phys.clear()                  # fail open: the keyboard is the user's again
                 return False
+            if not self.enabled:
+                self.n["off"] += 1
+                return False
             if injected or code is None:
                 self.n["other"] += 1
                 return False
@@ -164,7 +187,7 @@ class Forwarder:
                 self.n["late_repeat"] += 1
                 return False
             if key in self.phys:                   # auto-repeat, of the user's keyboard or of the board
-                if code in self.sender.held() and now - self.rep.get(key, -1e9) <= self.pair_s:
+                if not self.remote and code in self.sender.held() and now - self.rep.get(key, -1e9) <= self.pair_s:
                     del self.rep[key]
                     self.n["repeat_through"] += 1
                     return False
@@ -192,7 +215,81 @@ class Forwarder:
                 f"{n['echo_expired']} did not; auto-repeats {n['repeat_through']} through / "
                 f"{n['repeat_swallowed']} swallowed; {n['board']} of the board's own, {n['late_repeat']} repeats "
                 f"after a release, {n['other']} not forwarded; {n['refused']} refused by the board, "
-                f"{n['echo_skipped']} echoes skipped, dead-man {n['deadman']}")
+                f"{n['echo_skipped']} echoes skipped, dead-man {n['deadman']}"
+                + (f"; {n['off']} let through while switched off" if n["off"] else ""))
+
+
+# ------------------------------------------------------------------------------- `neuro forward`: another PC
+VK_PAUSE = 0x13
+
+
+def remote_loop(fwd: Forwarder, link, pressed, say=print, poll_s: float = 0.03, sleep=time.sleep,
+                polls: int | None = None, signal=None) -> int:
+    """`neuro forward`'s loop while the hook runs: `pressed()` (True once per press of Pause) switches the
+    forwarding off / on; `signal(on)` sounds each switch (the user looks at the other PC). Returns 1 when the link
+    to the board is lost (the keyboard is already this PC's again: forward.py's rule), 0 after `polls` polls
+    (tests). Ctrl+C reaches this console only while the forwarding is off."""
+    n = 0
+    while polls is None or n < polls:
+        if not link.ok:
+            say(f"the link to the board is lost ({getattr(link, 'error', '')}): your keyboard is this PC's again")
+            return 1
+        if pressed():
+            fwd.set_enabled(not fwd.enabled)
+            if signal is not None:
+                signal(fwd.enabled)
+            say("forwarding ON: your keys type on the other PC" if fwd.enabled
+                else "forwarding OFF: your keys are this PC's (Pause = on again, Ctrl+C = quit)")
+        sleep(poll_s)
+        n += 1
+    return 0
+
+
+def run_remote(port: str, tick_ms: float = 0.0, say=print) -> int:
+    """`neuro forward --arduino PORT`: this PC's keyboard types on the PC the board's USB plug is in. No game
+    window, no profile, no bot. PORT is the USB-to-TTL adapter's port on THIS PC. On one PC use
+    `serve --arduino PORT --forward-keys` instead: there the board's keys come back to this hook."""
+    import ctypes
+    import winsound
+    from .leonardo import Leonardo
+    if not ctypes.windll.shell32.IsUserAnAdmin():
+        say("note: not elevated - while an elevated window of this PC is in front, its keys are not forwarded")
+    try:
+        leo = Leonardo(port, tick_ms=tick_ms, say=say)
+    except Exception as e:                         # noqa: BLE001 - the reason is in the message
+        say(f"--arduino {port}: {e}")
+        return 1
+    hook = KeyHook(Forwarder(leo, remote=True), say=say).start()
+    if hook.error:
+        leo.close()
+        say(f"the keyboard hook: {hook.error}")
+        return 1
+    was = [bool(ctypes.windll.user32.GetAsyncKeyState(VK_PAUSE) & 0x8000)]
+
+    def pressed() -> bool:                         # Pause is never forwarded: this PC sees it
+        now = bool(ctypes.windll.user32.GetAsyncKeyState(VK_PAUSE) & 0x8000)
+        hit, was[0] = now and not was[0], now
+        return hit
+
+    def signal(on: bool) -> None:
+        for f in ((700, 1100) if on else (1100, 700)):
+            winsound.Beep(f, 90)
+
+    say(f"keys: Arduino Leonardo on {port}, " + (f"on its own {tick_ms:g} ms tick" if tick_ms else
+                                                 "each sent at once"))
+    say("forwarding ON: your keys type on the other PC (the mouse is not forwarded). Pause = off / on; "
+        "Ctrl+C here = quit, while off")
+    rc = 0
+    try:
+        rc = remote_loop(hook.fwd, leo, pressed, say, signal=signal)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        hook.stop()
+        leo.close()
+        say(hook.fwd.stats() + f"; hook lag max {hook.lag_max} ms" + (f"; error {hook.error}" if hook.error else ""))
+        say(leo.stats())
+    return rc
 
 
 # ---------------------------------------------------------------------------------------------------- Windows
