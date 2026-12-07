@@ -2,8 +2,8 @@
 import pytest
 
 from neuro.__main__ import main
-from neuro.forward import (BACK, KEYS, LLKHF_INJECTED, LLKHF_UP, USAGE, VK_PAUSE, Forwarder, KeyHook,
-                           remote_loop)
+from neuro.forward import (BACK, KEYS, LLKHF_EXTENDED, LLKHF_INJECTED, LLKHF_UP, SWITCH_KEYS, USAGE, Forwarder,
+                           KeyHook, remote_loop)
 from neuro.keyboard import EXTENDED, SCAN
 from neuro.leonardo import CODES, DEADMAN
 from test_leonardo import link
@@ -355,7 +355,7 @@ def test_on_another_pc_every_repeat_of_this_pcs_keyboard_is_swallowed():
 def test_switched_off_the_keyboard_is_this_pcs_and_the_board_lets_go():
     fwd, leo, ser, clock = remote_rig()
     fwd.event(*Q, up=False)
-    fwd.set_enabled(False)                                     # Pause, q still held
+    fwd.set_enabled(False)                                     # the switch key, q still held
     assert ser.frames()[-1] == ("U", ord("q"), 0) and not leo.user and not fwd.phys
     ser.out.clear()
     assert fwd.event(*Q, up=True) is False                     # its key-up and every key now: this PC's
@@ -395,26 +395,38 @@ def test_the_loop_ends_when_the_link_is_lost():
     assert fwd.event(*Q, up=False) is False                    # the keyboard is this PC's again
 
 
-def test_pause_is_caught_by_the_hook_however_short_and_kept_from_both_pcs():
-    """Live 2026-12-07 (the Keychron): Pause did nothing. Windows gives Pause's key-down and key-up together, so
-    polling GetAsyncKeyState every 30 ms never saw it down. The hook sees both events."""
+PRTSC = (SWITCH_KEYS["printscreen"], 0x37, LLKHF_EXTENDED)    # as the Keychron sends it (vk, scan, flags)
+
+
+def test_the_switch_key_is_caught_by_the_hook_and_kept_from_both_pcs():
+    """Live 2026-12-07: the Keychron has no Pause (its key sends Win + C), so the switch is Print Screen."""
     fwd, leo, ser, clock = remote_rig()
-    hook = KeyHook(fwd, switch_vk=VK_PAUSE)
-    assert hook.handle(VK_PAUSE, 0x45, 0) is True              # down: swallowed (a console would pause its output)
-    assert hook.handle(VK_PAUSE, 0x45, LLKHF_UP) is True       # up, at once
+    vk, scan, ext = PRTSC
+    hook = KeyHook(fwd, switch_vk=vk)
+    assert hook.handle(vk, scan, ext) is True                  # down: swallowed (no Snipping Tool on this PC)
+    assert hook.handle(vk, scan, ext | LLKHF_UP) is True
     assert hook.take_switch() is True and hook.take_switch() is False
     assert ser.frames() == []                                  # never typed on the other PC
-    assert hook.handle(0x51, Q[0], 0) is True               # any other key: the forwarder's rule
+    assert hook.handle(0x51, Q[0], 0) is True                  # any other key: the forwarder's rule
     assert ser.frames() == [("D", ord("q"), 0)]
-    assert hook.handle(VK_PAUSE, 0x45, LLKHF_INJECTED) is False and hook.take_switch() is False
+    assert hook.handle(vk, scan, ext | LLKHF_INJECTED) is False and hook.take_switch() is False
 
 
-def test_without_a_switch_key_pause_goes_through_as_before():
+def test_a_forwarded_key_as_the_switch_is_not_typed():
+    fwd, leo, ser, clock = remote_rig()
+    hook = KeyHook(fwd, switch_vk=SWITCH_KEYS["f12"])
+    assert hook.handle(SWITCH_KEYS["f12"], 0x58, 0) is True and hook.take_switch() is True
+    assert ser.frames() == []
+
+
+def test_without_a_switch_key_print_screen_goes_through_as_before():
     fwd, leo, ser, clock = remote_rig()
     hook = KeyHook(fwd)
-    assert hook.handle(VK_PAUSE, 0x45, 0) is False and hook.take_switch() is False
+    assert hook.handle(*PRTSC) is False and hook.take_switch() is False
 
 
-def test_the_forward_command_needs_the_adapters_port():
+def test_the_forward_command_needs_the_adapters_port_and_a_known_switch_key():
     with pytest.raises(SystemExit):
         main(["forward"])
+    with pytest.raises(SystemExit):
+        main(["forward", "--arduino", "COM8", "--switch-key", "cortana"])

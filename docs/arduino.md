@@ -17,7 +17,7 @@ commands over a serial line; the board turns each into a USB HID report. Nothing
 |---|---|
 | The PC side: `--arduino PORT [--arduino-tick MS]` on `run` / `serve` / `goto` | `neuro/leonardo.py` (the protocol in its docstring), `neuro/keyboard.py` (`use_sender`), `neuro/__main__.py`; tests `tests/test_leonardo.py` |
 | The user's keys through the board: `serve --arduino PORT --forward-keys` | `neuro/forward.py` (THE RULE in its docstring); tests `tests/test_forward.py` |
-| The user's keys typed on ANOTHER PC: `neuro forward --arduino PORT` (2026-12-07; PORT = the adapter on this PC, the board's USB plug in the other PC; Pause = off / on, Ctrl+C = quit while off; no game window, no bot) | `neuro/forward.py` `run_remote`, `remote_loop`, `Forwarder(remote=True)`; tests `tests/test_forward.py` (the last block). Not run live yet |
+| The user's keys typed on ANOTHER PC: `neuro forward --arduino PORT` (2026-12-07; PORT = the adapter on this PC, the board's USB plug in the other PC; Print Screen = off / on (`--switch-key`; the Keychron has no Pause: its key sends Win + C), Ctrl+C = quit while off; no game window, no bot) | `neuro/forward.py` `run_remote`, `remote_loop`, `Forwarder(remote=True)`; tests `tests/test_forward.py` (the last block). Run live 2026-12-07: the switch did not work (it was Pause) |
 | The firmware | `firmware/leonardo_hid/leonardo_hid.ino` (commands, the queue, the 1 s dead-man), `logi_hid.h / .cpp` (the USB HID side) |
 | The board entries (the USB identity) | `firmware/hardware/neuro/avr/boards.txt`: `receiver`, `receiver_nocdc` (flashed) |
 | Build / flash | `firmware/build.ps1` (arduino-cli 1.6.0 at `C:\Users\Yoav\dev\arduino-cli\`, core `arduino:avr` 1.8.8) |

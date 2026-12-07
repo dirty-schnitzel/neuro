@@ -38,7 +38,8 @@ If this process dies the hook dies with it and the keyboard is normal again; the
 The board's USB plug in ANOTHER PC (`neuro forward --arduino PORT`, `run_remote`; `remote=True`): the board's
 keys go to that PC and never come back here, so no echo is owed (with the rule above a quick second tap of one key
 was taken for the first tap's echo and stayed on this PC), and every repeat of a key the user holds is swallowed
-(the other PC repeats the board's key itself). Pause switches the forwarding off / on; off, every key is this PC's.
+(the other PC repeats the board's key itself). The switch key (Print Screen; `--switch-key`) switches the forwarding
+off / on; off, every key is this PC's.
 """
 from __future__ import annotations
 
@@ -220,12 +221,15 @@ class Forwarder:
 
 
 # ------------------------------------------------------------------------------- `neuro forward`: another PC
-VK_PAUSE = 0x13
+# `--switch-key`: name -> virtual-key code. Print Screen by default: the user's Keychron has no Pause (its key
+# sends Win + C, live 2026-12-07), and Print Screen is a real key there that the game does not need.
+SWITCH_KEYS = {"printscreen": 0x2C, "pause": 0x13, "scrolllock": 0x91, "insert": 0x2D}
+SWITCH_KEYS.update({f"f{i}": 0x6F + i for i in range(1, 13)})
 
 
 def remote_loop(fwd: Forwarder, link, pressed, say=print, poll_s: float = 0.03, sleep=time.sleep,
-                polls: int | None = None, signal=None) -> int:
-    """`neuro forward`'s loop while the hook runs: `pressed()` (True once per press of Pause) switches the
+                polls: int | None = None, signal=None, key: str = "printscreen") -> int:
+    """`neuro forward`'s loop while the hook runs: `pressed()` (True once per press of the switch key) switches the
     forwarding off / on; `signal(on)` sounds each switch (the user looks at the other PC). Returns 1 when the link
     to the board is lost (the keyboard is already this PC's again: forward.py's rule), 0 after `polls` polls
     (tests). Ctrl+C reaches this console only while the forwarding is off."""
@@ -239,16 +243,17 @@ def remote_loop(fwd: Forwarder, link, pressed, say=print, poll_s: float = 0.03, 
             if signal is not None:
                 signal(fwd.enabled)
             say("forwarding ON: your keys type on the other PC" if fwd.enabled
-                else "forwarding OFF: your keys are this PC's (Pause = on again, Ctrl+C = quit)")
+                else f"forwarding OFF: your keys are this PC's ({key} = on again, Ctrl+C = quit)")
         sleep(poll_s)
         n += 1
     return 0
 
 
-def run_remote(port: str, tick_ms: float = 0.0, say=print) -> int:
+def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "printscreen") -> int:
     """`neuro forward --arduino PORT`: this PC's keyboard types on the PC the board's USB plug is in. No game
-    window, no profile, no bot. PORT is the USB-to-TTL adapter's port on THIS PC. On one PC use
-    `serve --arduino PORT --forward-keys` instead: there the board's keys come back to this hook."""
+    window, no profile, no bot. PORT is the USB-to-TTL adapter's port on THIS PC; `switch` a name of
+    `SWITCH_KEYS`. On one PC use `serve --arduino PORT --forward-keys` instead: there the board's keys come back
+    to this hook."""
     import ctypes
     import winsound
     from .leonardo import Leonardo
@@ -259,7 +264,7 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print) -> int:
     except Exception as e:                         # noqa: BLE001 - the reason is in the message
         say(f"--arduino {port}: {e}")
         return 1
-    hook = KeyHook(Forwarder(leo, remote=True), say=say, switch_vk=VK_PAUSE).start()
+    hook = KeyHook(Forwarder(leo, remote=True), say=say, switch_vk=SWITCH_KEYS[switch]).start()
     if hook.error:
         leo.close()
         say(f"the keyboard hook: {hook.error}")
@@ -271,11 +276,11 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print) -> int:
 
     say(f"keys: Arduino Leonardo on {port}, " + (f"on its own {tick_ms:g} ms tick" if tick_ms else
                                                  "each sent at once"))
-    say("forwarding ON: your keys type on the other PC (the mouse is not forwarded). Pause = off / on; "
+    say(f"forwarding ON: your keys type on the other PC (the mouse is not forwarded). {switch} = off / on; "
         "Ctrl+C here = quit, while off")
     rc = 0
     try:
-        rc = remote_loop(hook.fwd, leo, hook.take_switch, say, signal=signal)
+        rc = remote_loop(hook.fwd, leo, hook.take_switch, say, signal=signal, key=switch)
     except KeyboardInterrupt:
         pass
     finally:
@@ -303,7 +308,7 @@ class KeyHook:
 
     def __init__(self, forwarder: Forwarder, say=print, switch_vk: int | None = None):
         """`switch_vk`: a key the hook keeps from every PC and only notes (`take_switch`): `neuro forward`'s
-        Pause. Caught here, not polled: Windows gives Pause's key-down and key-up together (live 2026-12-07)."""
+        switch key. Caught here, not polled: the hook sees every press, however short."""
         self.fwd, self.say, self.switch_vk = forwarder, say, switch_vk
         self._switched = threading.Event()
         self.lag_max, self.error = 0, ""
