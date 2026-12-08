@@ -108,8 +108,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 ## Branches (2026-12-08)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
-  session's scratchpad) is not this layout's worktree - leave it to that session. `.claude/worktrees/` holds no worktree
-  (all removed 2026-12-08; the deleted branches' SHAs: HISTORY.md, the block of 2026-12-08 "work deleted").
+  session's scratchpad) is not this layout's worktree - leave it to that session.
 - **`tracker-build`** (off `dev` at 8f00b8e): PLAN-tracker's steps (step 5b, 4ca4bbb + its docs, pushed). Deletable
   on origin: `tracker-build-drops`, `tracker-build-facts`. `utility-plan`: the utility / motor plans.
 - **`lie-record` is gone** (here and on origin): f907df9 (serve records every Lie Detector, unmerged) is on no branch -
