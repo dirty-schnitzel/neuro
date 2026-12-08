@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-06): PLAN-arduino-kick next a Fable plan session (row 4c; the first kick is on record); row 4a's next is PLAN-motor M1
+## START HERE (2026-12-08): row 4a's next is PLAN-motor M1
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -26,7 +26,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 | 4 | **PLAN-tracker.md's steps, one executor session each** (branch `tracker-build`): 1 label sets, 2 the graph and placement, 3 mobs in shadow, 3b spawn points, 4a drops, 4b other players and us, 5a the HP meter, 5 events, 5b the assassin's events, 6 the facts registry + profile + Skill.img, 6b the weapon and the swing, 7 the hotkey reader, 8 the stored tables, ~~9 the switch~~ (replaced by PLAN-utility, row 4a). Beside it, at any time: the viewer (PLAN-livemap.md Session 1: use `dev`). No engine session | Opus (8: medium) | **Steps 1-5b, 6, 6b, 7 DONE. Step 5b (2026-11-29, 4ca4bbb): every gate row MET** (the plan, "Step 5b, 2026-11-29"): Lucky Seven's hit / die poses on the star's flight line (0.353 s + 1.305 ms a px, 0.473 + 1.400, +-0.12 s), its box 0-430 px at the key-down; Haste / Claw Booster confirmed 3 + 5 / 3 + 5 (step 5: Booster 0); HUD steps without a cause 0 / 0 (step 5: 11 / 12); "by us" by chance 0.97 % / 0.88 % (step 5: 3.4 %); corpse 0 / 0 with the check made exact; the warrior 503 / 78 / 10, chance 0.27 %, step 3's rows identical; pytest 612 green, tick 18.9 ms. Left: step 8 (the stored tables, medium), not needed by PLAN-utility - beside row 4a or later | `PLAN-tracker.md`, "Session prompts" (step 8) |
 | 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, M2 the style file, gestures, likeness score (offline), M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `tracker-build`, then `utility-build` off it with `motor-build` merged in | Opus (effort per step in each plan) | **APPROVED 2026-11-29; NEXT: PLAN-motor M1.** Tracker step 5b (the events "for a ranged class") is done, and capture 2's kept replay exists (`work\20261126_202434_4#0\track\`). Open: utility question 2 (rest) - the user answers after the reference recording is analysed; utility step 5 waits for it | PLAN-motor.md / PLAN-utility.md, "Session prompts" (branch `utility-plan`, rebased onto a33531f: `git show origin/utility-plan:PLAN-motor.md`) |
 | 4b | Wide maps: plan, then execute, the scrolling minimap placed by several agreeing patches (Open items, "Ideas from another bot") | Fable, max -> Opus | after the tracker (the user, 2026-11-22) | - |
-| 4c | **PLAN-arduino-kick.md: why the client's guard (Nexon Game Security) kicks the game after the Arduino's keys** (the user, 2026-12-06; SendInput played levels 1-32 with no kick). **Next: a plan session revises the plan** - the cause only, the session shape "serve until kicked" (draft step 1b), fresh accounts fine, web research allowed (the user's answers, in the plan). Branch `arduino-kick` | **Fable, max** (planner; then Opus executors) | **Step 1 stopped after 2 sessions, no kick** (a 3-min `run`, then 60 min: the pilot void, 1 survived; the plan, "Step 1, 2026-12-06"). **The first kick on record came in `serve --arduino`** (`F:\dev\maple-corpus\kicks\20261206_202924\`): JenkinsJob4, 5:47 into a hunt | the plan's "Session prompt, the plan's revision" (`git show origin/arduino-kick:PLAN-arduino-kick.md`) |
 | 5 | **All AI and learning options** (FSM or clone, the clone, the benchmark) | - | **postponed until the utility brain is functional** (the user, 2026-11-29) | - |
 
 ### Decided by the user (also in the rules files: `.claude/rules/gamedata.md` - the sources, movement, no server data;
@@ -87,13 +86,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   on its opaque pixels"); locator + perception untested. To plan and execute (the user, 2026-11-22), idea above.
 - **The Arduino key path (REPORT-arduino-review.md, in `dev`):** findings 3 (a slow hook dropped by Windows: queue in
   the hook, write on a thread), 5-9; 4 is fixed by 13c84d1; the timings into a config class. Not run live: a wrong port
-  at start; the "1-2 dropped keys" (finding 2 likely). **Found by the kick plan's survey (2026-12-06):** serve's console
-  not saved and no hunt log naming `--forward-keys` (both fixed in `kick-watch`, not in `dev` yet); `docs/arduino.md`
-  still says two C52B receivers (the old dongle is unplugged); Windows' System log has `disk 153` (an IO retried) 87
-  times on 12-05 23:30 - 02:00: the disk not looked up.
-- **Kick recording (`kick-watch`; the user: "logging and analyzing kick messages should be part of the main project"):**
-  a kick ends run / serve's hunt -> `<corpus>\kicks\` (kick_box.png: the box drawn by PrintWindow, its words are no
-  control; `tools/hw/kicks.py`). `kick_session.py` still has its own watcher copy (step 1b replaces it).
+  at start; the "1-2 dropped keys" (finding 2 likely). Also open (found 2026-12-06): serve's console is not saved and
+  no hunt log names `--forward-keys`; `docs/arduino.md` still says two C52B receivers (the old dongle is unplugged);
+  Windows' System log has `disk 153` (an IO retried) 87 times on 12-05 23:30 - 02:00: the disk not looked up.
 - **A recording's logged mouse is 2 frames (33 ms) ahead of its picture** (found 2026-11-28 on the bank's two Lie
   Detector sections: frames.jsonl's `cur` is read after the grab; `tools/perc/ld/cursor_delay.py`, numbers in its
   docstring). To fix when more footage is in (the user); until then pair frame i with the `cur` of frame i - 2.
@@ -105,7 +100,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   (~270 old transcripts, 4.3 GB; `memory\` already gone) and its 8 `...-claude-worktrees-*` siblings, on the user's day.
 - **`neuro forward` (in `dev` since 1ae7570; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
   link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
-  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036 (kick D7).
+  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036.
   **Its review (2026-12-08), left open on the user's word:** a held switch key toggles at the auto-repeat rate (not
   checked live: hold Print Screen 1 s, count the beeps); `winsound.Beep` raises with no sound device; the probe's seq
   can equal an old open command's (wording); finding 3 unnoticed in `forward` (says ON, a held key stays down on PC2).
@@ -113,25 +108,18 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 ## Branches (2026-12-08)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
-  session's scratchpad) is not this layout's worktree - leave it to that session. `.claude/worktrees/`: `arduino-kick-plan`,
-  `tmp-assassin-brain`, `arduino-kick`, `kick-watch`, `kick-hunt` (the last three with an `assets\scene` junction),
-  `forward-cmd` (merged into `dev` at 1ae7570 with its review's fix: deletable, here and on origin).
-- **The kick plan's branches (2026-12-06, pushed):** `arduino-kick` (604d5b4: `kick_session.py` + tests, the plan with
-  step 1's result and step 1b); **`kick-watch`** (off `dev`, 613b13b: `neuro/runtime/kick.py`, serve's console file;
-  whole suite green - **for the user to merge into `dev`**); `kick-hunt` (`tmp-assassin-brain` + a `[no-merge]` Keen
-  Eyes 6 commit + `kick-watch` merged: the worktree serve runs from; never merged).
+  session's scratchpad) is not this layout's worktree - leave it to that session. `.claude/worktrees/` holds no worktree
+  (all removed 2026-12-08; the deleted branches' SHAs: HISTORY.md, the block of 2026-12-08 "work deleted").
 - **`tracker-build`** (off `dev` at 8f00b8e): PLAN-tracker's steps (step 5b, 4ca4bbb + its docs, pushed). Deletable
   on origin: `tracker-build-drops`, `tracker-build-facts`. `utility-plan`: the utility / motor plans.
 - **`lie-record` is gone** (here and on origin): f907df9 (serve records every Lie Detector, unmerged) is on no branch -
   `git branch lie-record f907df9` keeps it, on the user's word; `docs/prompts/lie-detector-miss.md` names its worktree.
-- **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`). **`arduino-kick-plan`** (off `dev` at 3b6493e; c674882,
-  pushed, not in `dev`): PLAN-arduino-kick.md, `tools/hw/kick_power.py`, `survey_hunts.py`, `survey_segments.py`.
-- **`tmp-assassin-brain`** (pushed; its worktree at 8315a69): the `[no-merge] brain:` Beginner fixes on top of `dev` -
-  for hunts with the Arduino (the kick plan's hunts run from it, on the JenkinsJob profile); never merged.
+- **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
+- **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
+  for hunts with the Arduino on the JenkinsJob profile; never merged.
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
 
 ## Waiting on the user
-- **Merge `kick-watch` into `dev`** (kick recording; 613b13b). Then the kick plan's revision (row 4c).
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): hunt `20261129_122124_4` missed one (best score 0.50; failed, Lie Detector
   room) - new kind or GPU look, unknown; no fix without footage (the user, 2026-11-29). Then

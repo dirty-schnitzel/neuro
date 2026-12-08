@@ -5076,3 +5076,39 @@ From "Waiting on the user":
 - **`forward-cmd`'s PR**, after its code review (`docs/prompts/forward-cmd-review.md`, Opus medium), then merge.
 - The review (Opus medium): fixed on the user's word - a key held on this PC when the forwarding is switched on
   stays this PC's until let go (82c20cd; its key-up was swallowed, e.g. a Ctrl left down here); merged 1ae7570.
+
+## 2026-12-08 - the kick work deleted (moved from HANDOFF.md)
+- On the user's word (2026-12-08, `docs/prompts/kick-cleanup.md`): the four kick branches deleted here and on
+  origin, their tips arduino-kick 747dde3, arduino-kick-plan c674882, kick-hunt b903729, kick-watch 613b13b
+  (`git branch NAME SHA` revives one while git keeps it); `forward-cmd` (82c20cd, merged) deleted too; every
+  worktree under `.claude/worktrees/` removed; `F:\dev\maple-corpus\kicks\` and `work\arduino-kick\` (2.15 GB)
+  deleted. `tmp-assassin-brain` (8315a69) kept as a branch, its worktree removed. The HANDOFF lines, word for word:
+## START HERE (2026-12-06): PLAN-arduino-kick next a Fable plan session (row 4c; the first kick is on record); row 4a's next is PLAN-motor M1
+| 4c | **PLAN-arduino-kick.md: why the client's guard (Nexon Game Security) kicks the game after the Arduino's keys** (the user, 2026-12-06; SendInput played levels 1-32 with no kick). **Next: a plan session revises the plan** - the cause only, the session shape "serve until kicked" (draft step 1b), fresh accounts fine, web research allowed (the user's answers, in the plan). Branch `arduino-kick` | **Fable, max** (planner; then Opus executors) | **Step 1 stopped after 2 sessions, no kick** (a 3-min `run`, then 60 min: the pilot void, 1 survived; the plan, "Step 1, 2026-12-06"). **The first kick on record came in `serve --arduino`** (`F:\dev\maple-corpus\kicks\20261206_202924\`): JenkinsJob4, 5:47 into a hunt | the plan's "Session prompt, the plan's revision" (`git show origin/arduino-kick:PLAN-arduino-kick.md`) |
+- **The Arduino key path (REPORT-arduino-review.md, in `dev`):** findings 3 (a slow hook dropped by Windows: queue in
+  the hook, write on a thread), 5-9; 4 is fixed by 13c84d1; the timings into a config class. Not run live: a wrong port
+  at start; the "1-2 dropped keys" (finding 2 likely). **Found by the kick plan's survey (2026-12-06):** serve's console
+  not saved and no hunt log naming `--forward-keys` (both fixed in `kick-watch`, not in `dev` yet); `docs/arduino.md`
+  still says two C52B receivers (the old dongle is unplugged); Windows' System log has `disk 153` (an IO retried) 87
+  times on 12-05 23:30 - 02:00: the disk not looked up.
+- **Kick recording (`kick-watch`; the user: "logging and analyzing kick messages should be part of the main project"):**
+  a kick ends run / serve's hunt -> `<corpus>\kicks\` (kick_box.png: the box drawn by PrintWindow, its words are no
+  control; `tools/hw/kicks.py`). `kick_session.py` still has its own watcher copy (step 1b replaces it).
+- **`neuro forward` (in `dev` since 1ae7570; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
+  link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
+  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036 (kick D7).
+## Branches (2026-12-08)
+- `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
+  `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
+  session's scratchpad) is not this layout's worktree - leave it to that session. `.claude/worktrees/`: `arduino-kick-plan`,
+  `tmp-assassin-brain`, `arduino-kick`, `kick-watch`, `kick-hunt` (the last three with an `assets\scene` junction),
+  `forward-cmd` (merged into `dev` at 1ae7570 with its review's fix: deletable, here and on origin).
+- **The kick plan's branches (2026-12-06, pushed):** `arduino-kick` (604d5b4: `kick_session.py` + tests, the plan with
+  step 1's result and step 1b); **`kick-watch`** (off `dev`, 613b13b: `neuro/runtime/kick.py`, serve's console file;
+  whole suite green - **for the user to merge into `dev`**); `kick-hunt` (`tmp-assassin-brain` + a `[no-merge]` Keen
+  Eyes 6 commit + `kick-watch` merged: the worktree serve runs from; never merged).
+- **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`). **`arduino-kick-plan`** (off `dev` at 3b6493e; c674882,
+  pushed, not in `dev`): PLAN-arduino-kick.md, `tools/hw/kick_power.py`, `survey_hunts.py`, `survey_segments.py`.
+- **`tmp-assassin-brain`** (pushed; its worktree at 8315a69): the `[no-merge] brain:` Beginner fixes on top of `dev` -
+  for hunts with the Arduino (the kick plan's hunts run from it, on the JenkinsJob profile); never merged.
+- **Merge `kick-watch` into `dev`** (kick recording; 613b13b). Then the kick plan's revision (row 4c).
