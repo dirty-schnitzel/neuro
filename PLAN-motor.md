@@ -377,7 +377,10 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
 
 **Open (2026-12-06):**
 
-4. **The clock as a thread of the bot's process, not its own process?** Recommended: yes, gated by M1's timing on
+4. **ANSWERED 2026-12-08: "yes"** - the clock is a thread, gated by M1's timing on the board; the process stays the
+   fallback of stop rule 2. The same day the user: the Arduino key path as it is (the USB-to-TTL adapter, the board,
+   its 8 ms grid) "is good enough to proceed and doesn't require more work for now". The question as asked:
+   **The clock as a thread of the bot's process, not its own process?** Recommended: yes, gated by M1's timing on
    the board. The process was approved for two things the board now does itself: the grid (its 8 ms poll, whatever
    the bot's timing) and a dead-man that outlives the bot (1 s, in the firmware). A thread keeps the key path exactly
    as `serve --arduino` has it today and leaves the forwarder where it was debugged. What a thread risks, measured on
