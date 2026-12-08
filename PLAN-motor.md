@@ -51,6 +51,13 @@ where it says otherwise; the places that changed say so.
    and PLAN-utility** - its prompt is under "Session prompts". **M2 waits for it**; M1 does not.
 7. **The order:** the user records JenkinsJob2's reference footage, then Beeperz's 30-minute reference (PLAN-utility),
    then the amendment session runs.
+8. **The final attack speed (the user's game knowledge):** in Classic World no claw above level 25 matches the Meba's
+   Very Fast (3); every standard claw of levels 30-70 is Fast (4). **Fast (4) + Claw Booster is the terminal attack
+   speed** and is prioritized. So **Beeperz's 30-minute reference is recorded with a Fast (4) claw + Claw Booster**
+   (labels assassin, farming, reference, claw4; the claw's name into his profile); the Meba captures stay as they are
+   (attack speed 3 + Booster). By the swing rule (not measured on our footage) tier 2 makes the swing ~9 % longer than
+   tier 1 - possibly longer than the 0.705 s jump cycle. **Speed and jump** change with Haste and items: **the
+   character file lists every item and buff that changes them, and they are calculated from it, not measured.**
 
 ## The user's goal (2026-11-28, their words)
 "Design a two tier (hierarchical) Utility AI as the project's brain ... **design the execution part too, humanized
@@ -519,8 +526,8 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
 Plan amendment (Fable, max): the character as a variable - PLAN-motor.md and PLAN-utility.md. A planner session:
 measure and prototype first, then amend; the amended sections are PROPOSED until the user's OK; nothing is built in
 neuro/. Start only when both reference captures are filed: JenkinsJob2's (labels thief, farming, jj2-reference) and
-Beeperz's 30-minute reference (labels assassin, farming, reference) - `tools\data\corpus.py list` - else stop and say
-which is missing.
+Beeperz's 30-minute reference with a Fast (4) claw + Claw Booster (labels assassin, farming, reference, claw4) -
+`tools\data\corpus.py list` - else stop and say which is missing.
 The user's words (2026-12-08): "I imagined the attack speed, range, move speed, jump height to be variable, not a model
 matched exactly on Beeper's state. Lower level characters like JenkinsJob2 will be slower, less jump shots, less
 attack speed, less range, while higher level ones will be faster with longer range. But the core principles and
@@ -541,10 +548,13 @@ Questions the session answers, each with numbers:
    cast rhythm, the shares of jump-shot / in place / ground / held, the hop, the visits' length)? Do the scaling ones
    line up once made relative to the character's facts (the box, the swing, the air time, the walk speed)? Which do
    not, and why? JenkinsJob2's facts (swing, air time, box with Keen Eyes 6, Lucky Seven's MP) from the client files
-   and its footage; its kept replay needs its tag picture, cut from its own footage.
+   and its footage; its kept replay needs its tag picture, cut from its own footage. Beeperz at two attack speeds
+   (the Meba captures: 3 + Booster; the reference: 4 + Booster, the terminal one - DECIDED 2026-12-08, 8) isolates
+   the attack speed alone: same character, map and range.
 2. Every constant of Beeperz's in both plans (the 0.705 s cycle, the 0.63-0.70 s swing, the 85 px hop, the 65 px
    punch zone, the shooting distances 131 / 214 / 344 px, rho's start, ...): read from the facts registry, or stored
-   relative in the style file - which, and in what unit.
+   relative in the style file - which, and in what unit. Speed and jump are calculated from the character file
+   (every item and buff that changes them listed there: DECIDED 2026-12-08, 8), not measured.
 3. The gates, split: "works on any character" (pass / fail on JenkinsJob2: the rhythm against its own swing and air
    time, the MP step a cast, no shot out of range, 0 stuck, 0 deaths, no key left down, the brain's ms) and "like the
    user" (reported beside the user's until a character near the final state). M3's gates and PLAN-utility's live
