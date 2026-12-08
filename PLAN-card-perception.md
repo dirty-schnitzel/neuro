@@ -235,7 +235,45 @@ a speed number is measured, ask the user game questions directly. Report in plai
 approved.
 
 ## Findings
-(none yet)
+
+### A first-cut damage report, no card (2026-12-08; step 2 with a generic model in place of the fitted `card()`)
+Asked by the user before starting PLAN-motor: does a YUY2 card invalidate the bank or the plans above perception? A
+subagent passed bank frames through a generic 4:2:2 model and replayed today's perception and tracker unchanged.
+Scripts `tools/hw/cardsim_*.py` (untracked on 2026-12-08), outputs `F:\dev\maple-corpus\work\card-sim\` (tables,
+simulated dumps, graders' logs, `crops\`). **The model is not a card** (no wider chroma filter, no driver rounding, no
+range mismatch, no scaling, no timing): the real `card()` of step 1 replaces all of it.
+- **The model:** RGB -> YCbCr -> one colour value per pixel pair -> uint8 -> RGB. 16 variants: BT.601 / 709, full /
+  limited range, the pair's colour = the average (`avg`) or the left pixel's (`left`), rebuilt by repeating (`rep`)
+  or by linear interpolation (`lin`). numpy = torch bit for bit.
+- **The pixels** (200 frames of `20261126_202434_4#0`): 70 % of this art's pixels are edge pixels; 30-57 % of all
+  pixels move by more than the scene tolerance of 4 (`avg` 53-57 %, `left` 30-33 %); flat areas by 1-3 levels at
+  most; edges p99 14-34, max 255. Matrix and range change almost nothing: **how the colour is halved and rebuilt
+  decides everything**, and that is unknown until the card is here.
+- **The scene camera** (Ant Tunnel IV): lost on 3,582-3,599 of 3,600 frames with `avg-rep` (full capture: 23,466 of
+  23,537), locked on every frame with the other 12 variants, position error 0. Its landmarks are edge pixels: the
+  share matching within tolerance 4 falls from 0.84 to 0.16 (`avg-rep`; the camera's floor is 0.2), 0.23-0.31
+  (`avg-lin`), 0.44-0.53 (`left`). At tolerance 8 every variant is at 0.50 or more and the best offset is the true
+  one on 40 of 40 frames: the place is still in the picture, the exact comparison is what fails. On Line 1 the same
+  `avg-rep` locks: the result changes with the map.
+- **With a camera, the code unchanged:** the share of pixels explained 0.94 -> 0.60-0.63 (`left`), 0.36-0.39
+  (`avg-lin`); mobs matched 88-93 % (`left-rep`, with one mob fitted twice 1 px apart: 17,985 same-kind pairs within
+  6 px against 838), 56-77 % (`left-lin`), 34-46 % (`avg-lin`); drops found on 0.6 % of sightings; hotkey slots
+  unreadable on 100 %; HP meters: 4,220 of 4,631 found, the fill lost on 1,485 of 3,850; players' tags 80-89 %; the
+  minimap dot 0.3 px off (4.7 map px); HP digits unreadable in 2 of 16 variants; MP, EXP and our own tag hold in
+  every variant. **No reader returned a wrong value** - they fail as unreadable (but 0.3-2 % of matched mobs change
+  pose, stand <-> move).
+- **The tracker's graders** (exact / `601-full-left-rep` / `709-lim-avg-rep`, the primary capture): mobs found 97.5 /
+  93.2 / 4.3 %; the id kept across a cover 86.6 / 64.4 / 20.5 %; one id for life 90.8 / 67.8 / 95.8 %; a death
+  noticed p90 0 / 0.69 s / -; confirmed drops 179 / 0 / 0; deaths 249 / 301 / 0; casts and the HUD's MP / HP steps
+  identical in all three.
+- **What it says for this plan:** stop rule 2 is met by 4 of the 16 variants on Ant Tunnel IV - for the code as it
+  is, which steps 5-6 replace; whether a card-matched comparison recovers the losses is not measured here. Step 1's
+  first question on the real card is the colour's halving and rebuilding. Steps 5-6 are not worth building on a
+  guessed model: the variants differ too much.
+- **Found beside it:** some "players' tags" of the exact run are the chat notice "You received EXP (+41)" (frames
+  14459-14464, box 1226,602,139,19); `replay_events.cache` silently takes `work\track-plan\meter\read_<cap>.pkl`
+  when one exists, also for a new kept replay; `cache.chains` writes `chains.pkl` into the kept replay's folder when
+  it is missing. Not measured: the Lie Detector (never on screen), clouds and movers, the players' by-eye grader.
 
 ## Status
 PROPOSED as a layout 2026-11-30. Waits on PLAN-second-pc's P1 (and P4 for step 4), then the planner session.
