@@ -39,7 +39,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from maplebrain.config import CORPUS  # noqa: E402
+from neuro.config import CORPUS  # noqa: E402
 
 ASSASSIN = {"space": "attack", "shift": "jump", "z": "loot", "1": "buff", "2": "buff",
             "delete": "hp_potion", "end": "mp_potion", "home": "mp_potion",
@@ -234,7 +234,7 @@ def report(cap, roles, out):
         res[f"loot_{k}"] = {"n": len(v), "nearest_drop_px": dec(known, 0), "no_drop": sum(n is None for n in near)}
 
     # ---------------------------------------------------------------- place (us on the graph)
-    from maplebrain.track.graph import Graph, PLACES
+    from neuro.track.graph import Graph, PLACES
     g = Graph.for_map(stay["map"], ROOT / "assets" / "mcw", edges=False)
     xs = np.array([f[1][0] if f[1] else np.nan for f in fr])
     ys = np.array([f[1][1] if f[1] else np.nan for f in fr])

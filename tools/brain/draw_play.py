@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "brain"))
 from proto_play import ASSASSIN, load_keys, load_state, presses, stay_dir, at  # noqa: E402
-from maplebrain.track.graph import Graph, PLACES  # noqa: E402
+from neuro.track.graph import Graph, PLACES  # noqa: E402
 
 KIND_COL = [(80, 200, 255), (120, 255, 120), (255, 140, 200), (200, 200, 90)]
 

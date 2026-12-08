@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "brain"))
 from proto_play import load_state, stay_dir  # noqa: E402
-from maplebrain.track.graph import Graph, PLACES  # noqa: E402
+from neuro.track.graph import Graph, PLACES  # noqa: E402
 
 HELD = ("live", "hit", "tentative", "hidden", "offscreen")
 

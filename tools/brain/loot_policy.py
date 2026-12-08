@@ -1,4 +1,4 @@
-"""Brain plan (utility), measurement L: WHAT THE USER LOOTS - the real drop tracker (maplebrain/track/drops.py, run
+"""Brain plan (utility), measurement L: WHAT THE USER LOOTS - the real drop tracker (neuro/track/drops.py, run
 over the kept replay by tools/perc/track/replay_drops.run: no GPU) gives every drop's life and how it ended; this
 reads the user's policy off it: which drops they take, how soon, how far they go for one, which they leave.
 
@@ -29,7 +29,7 @@ def main():
     repo = Path(a.repo)
     sys.path.insert(0, str(repo))
     sys.path.insert(0, str(repo / "tools" / "perc" / "track"))
-    from maplebrain.config import CORPUS
+    from neuro.config import CORPUS
     keep = Path(CORPUS) / "work" / "utility-plan" / f"drops_{a.cap.replace('#', '_')}.pkl"
     if keep.exists() and not a.again:
         res = pickle.loads(keep.read_bytes())

@@ -4,7 +4,7 @@
 options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) stays open
 until the reference recording is analysed. Proposed 2026-11-28; 2026-11-29: the stronger-mob capture `20261127_235920_1#2` taken into account (the
 user: "slightly stronger mobs when compared to ant tunnel, about 2-3 hits" - measurement 6, B5, B6, step 2's gate)** by the utility-brain plan session (branch `utility-plan`, worktree
-`.claude/worktrees/utility-plan`, off `tracker-build` at 79e1d02; rebased onto a33531f 2026-11-29). Nothing is built in `maplebrain/`. Written with
+`.claude/worktrees/utility-plan`, off `tracker-build` at 79e1d02; rebased onto a33531f 2026-11-29). Nothing is built in `neuro/`. Written with
 `PLAN-motor.md` (the execution layer: how keys are pressed); this file is the brain (which keys, when). The
 measurements and prototypes are in `tools/brain/`; their outputs are in `F:\dev\maple-corpus\work\utility-plan\`.
 **It is a fresh design, with `PLAN-brain.md` (branch `brain-plan`, PROPOSED 2026-11-27, never OK'd) as its reference**:
@@ -188,7 +188,7 @@ capture -> Perceiver + the tracker (us, mobs, players, spawn points, slots, mete
 Outside the brain (runtime/hunt_utility.py): the Lie Detector, the game not focused, the window, the scene camera
 lost (keys up, as today) and the stops of B12.
 ```
-Code: `maplebrain/brain/utility/` (`situation.py`, `value.py`, `tiers.py`, `combat.py`, `loot.py`, `potion.py`,
+Code: `neuro/brain/utility/` (`situation.py`, `value.py`, `tiers.py`, `combat.py`, `loot.py`, `potion.py`,
 `buff.py`, `rest.py`, `style.py`); `runtime/hunt_utility.py`; `run` / `serve` take `--brain utility --character
 Beeperz`. Brain v2 / v3 stay as they are until step 7. Both tiers are computed every tick (the cost target: Situation
 + both tiers <= 0.5 ms p50, 1.5 ms p90); a change is acted on only at a yield point.
@@ -461,9 +461,9 @@ The questions as asked:
 ## Footage asked of the user
 - **The reference:** 30 minutes of assassin farming on Ant Tunnel IV in your usual area, solo, chat minimized,
   today's graphics settings, playing as you always do - buffs, potions, and your usual breaks if you take any:
-  `.venv\Scripts\python -m maplebrain record --label assassin --label farming --label reference`.
-  Open since 2026-12-06 (PLAN-motor question 5): whether it is recorded through the board instead
-  (`serve --arduino COM8 --forward-keys`, F5 / F6), so that its keys carry the board's grid as the bot's will.
+  `.venv\Scripts\python -m neuro record --label assassin --label farming --label reference`.
+  Decided 2026-12-08 (the user): it "will come from recorder no card no arduino, like before" - `record`, the
+  user's own keyboard. (Open from 2026-12-06 until then: whether it is recorded through the board instead.)
 - Later (step 6, optional): 10 minutes on a second map you farm, to check the habits away from their map (Murky
   Swamp II is in already: measurement 6).
 - Welcome for step 2: 10 more minutes on Murky Swamp II or another map of 2-3 hit mobs - capture 3 is the only
@@ -473,9 +473,9 @@ The questions as asked:
 ```text
 Utility brain, step 1 (the skeleton and the Potion goal). Needs PLAN-motor M1 merged, the user's answers 1 and 6.
 Read PLAN-utility.md - Words, measurements 3 and 5, B1-B5, B8, B12-B14, step 1, the stop rules - docs/state_model.md,
-.claude/rules/brain.md, maplebrain/track/state.py and us.py, runtime/hunt_v2.py, tools/brain/capload.py and
+.claude/rules/brain.md, neuro/track/state.py and us.py, runtime/hunt_v2.py, tools/brain/capload.py and
 proto_tiers.py. Branch utility-build off motor-build's base with motor-build merged (the plan's "Steps"; a worktree if
-another session uses the main folder); live runs with `--arduino PORT`. Build maplebrain/brain/utility/ (situation.py, value.py, tiers.py, style.py, potion.py),
+another session uses the main folder); live runs with `--arduino PORT`. Build neuro/brain/utility/ (situation.py, value.py, tiers.py, style.py, potion.py),
 runtime/hunt_utility.py, `--brain utility --character Beeperz --likeness`, platform marks on graph ids,
 tools/brain/replay_brain.py and scores.py. Tests first. Then the gate in its order: tests, open loop on
 20261126_200826_2#0, the live 5 minutes with the user. Numbers into the plan under "Step 1"; a gate missed: stop.

@@ -25,9 +25,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from maplebrain.config import Humanize  # noqa: E402
-from maplebrain.humanize import Humanizer  # noqa: E402
-from maplebrain.runtime.keys import KeyDriver  # noqa: E402
+from neuro.config import Humanize  # noqa: E402
+from neuro.humanize import Humanizer  # noqa: E402
+from neuro.runtime.keys import KeyDriver  # noqa: E402
 from keys_anatomy import dec, grid  # noqa: E402
 
 

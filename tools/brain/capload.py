@@ -22,7 +22,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from maplebrain.config import CORPUS, Track  # noqa: E402
+from neuro.config import CORPUS, Track  # noqa: E402
 from keys_anatomy import load_keys, presses, stay_dir  # noqa: E402
 
 LIVE = ("live", "hit", "tentative")
@@ -82,8 +82,8 @@ class Cap:
 
     # ---------------------------------------------------------------- our place, with our keys
     def _place(self):
-        from maplebrain.track.graph import Graph, PLACES
-        from maplebrain.track.us import Place
+        from neuro.track.graph import Graph, PLACES
+        from neuro.track.us import Place
         self.PLACES = PLACES
         self.g = Graph.for_map(self.stay["map"], ROOT / "assets" / "mcw", edges=False)
         pl = Place(self.g, Track())

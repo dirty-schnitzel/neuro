@@ -30,7 +30,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from maplebrain.config import CORPUS  # noqa: E402
+from neuro.config import CORPUS  # noqa: E402
 
 ROLES = {
     "assassin": {"space": "attack", "shift": "jump", "z": "loot", "1": "buff", "2": "buff", "delete": "hp",
