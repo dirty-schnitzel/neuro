@@ -17,7 +17,7 @@ commands over a serial line; the board turns each into a USB HID report. Nothing
 |---|---|
 | The PC side: `--arduino PORT [--arduino-tick MS]` on `run` / `serve` / `goto` | `neuro/leonardo.py` (the protocol in its docstring), `neuro/keyboard.py` (`use_sender`), `neuro/__main__.py`; tests `tests/test_leonardo.py` |
 | The user's keys through the board: `serve --arduino PORT --forward-keys` | `neuro/forward.py` (THE RULE in its docstring); tests `tests/test_forward.py` |
-| The user's keys typed on ANOTHER PC: `neuro forward --arduino PORT` (2026-12-07; PORT = the adapter on this PC, the board's USB plug in the other PC; Print Screen = off / on (`--switch-key`; the Keychron has no Pause: its key sends Win + C), Ctrl+C = quit while off; no game window, no bot) | `neuro/forward.py` `run_remote`, `remote_loop`, `Forwarder(remote=True)`; tests `tests/test_forward.py` (the last block). Run live 2026-12-07: the switch did not work (it was Pause) |
+| The user's keys typed on ANOTHER PC: `neuro forward --arduino PORT` (2026-12-07; PORT = the adapter on this PC, the board's USB plug in the other PC; Print Screen = off / on (`--switch-key`; the Keychron has no Pause: its key sends Win + C), Ctrl+C = quit while off; no game window, no bot) | `neuro/forward.py` `run_remote`, `remote_loop`, `Forwarder(remote=True)`; tests `tests/test_forward.py` (the last block). Used by hand for hours, 2026-12-07 / 08 (the user: "working great"); its two lost links: "A lost link says what kind of loss it was" |
 | The firmware | `firmware/leonardo_hid/leonardo_hid.ino` (commands, the queue, the 1 s dead-man), `logi_hid.h / .cpp` (the USB HID side) |
 | The board entries (the USB identity) | `firmware/hardware/neuro/avr/boards.txt`: `receiver`, `receiver_nocdc` (flashed) |
 | Build / flash | `firmware/build.ps1` (arduino-cli 1.6.0 at `C:\Users\Yoav\dev\arduino-cli\`, core `arduino:avr` 1.8.8) |
@@ -218,4 +218,5 @@ How to read it:
 - A key the user presses while the bot holds the same key, or in the ~5 ms after a release of it, goes to the
   game from the user's keyboard (the rule's limit); the board holds six keys at once (the receiver's boot-keyboard report).
 - The mouse through the board in the game (the bot sends no mouse yet).
-- With two PCs (PLAN-second-pc): the forwarder needs no swallowing there - not built.
+- With two PCs (PLAN-second-pc): the bot and the user's keys together through one board (the bot's keys from one
+  PC, the user's from `neuro forward`) - `neuro forward` runs no bot.
