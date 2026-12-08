@@ -1,4 +1,4 @@
-"""The game's Lie Detector (an anti-bot test): seen by the title of its windows (two kinds known, see NAMES).
+"""The game's Lie Detector (an anti-bot test): seen by the title of its windows (the kinds known: see NAMES).
 
 pkg_potions1: 52.4 s an announcement panel (bottom right, "5 sec until the Lie Detector mini-game starts"), then the
 mini-game window (centre, "find the ... and click its number"). Both carry the same small gold title. Matched on
@@ -37,7 +37,13 @@ NAMES = (# the small gold "LIE DETECTOR" of the announcement panel and the mini-
          # a third kind (the user's screenshot, 2026-11-02 14:07, Rain-Forest): no window, a translucent blue box in
          # the centre with white "Question in 10 seconds" / "Answer within 10 seconds" (a quiz). Template = the words
          # "Question in" only (the number counts down). Screenshot 1.00; best on 11,833 frames of other runs 0.52.
-         "lie_detector_question.npy")
+         "lie_detector_question.npy",
+         # the client's windows since 2026-11-28 (the user's screenshot, 2026-12-08, Perion Street Corner: the gold
+         # title scored 0.45 on it): the panel "LIE DETECTOR GUIDE" and the mini-game "LIE DETECTOR", both in black
+         # on an opaque white bar - the gold letters' font, the contrast reversed. 1:1 from the client (lieDetector/
+         # back1, the letters + 1-2 px, tools/perc/ld/cut_native.py): both windows 1.000 anywhere, the screenshot
+         # 1.000; best false 0.563 on 8641 native frames and on 14,556 of the bank (the ITEM INVENTORY title)
+         "lie_detector_black_title.npy")
 
 
 class GpuLieLook:
