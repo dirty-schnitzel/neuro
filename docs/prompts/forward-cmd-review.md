@@ -20,6 +20,7 @@ great". So look for what hours of typing do not show: races, a key left down, th
    open with their age, a probe `R` past the lost flag (`Leonardo._probe`, on the heartbeat thread or at `close`),
    a failing read loses the link with its reason, and a race fix (the "answer owed" mark set before the write).
    Its reasoning: `docs/arduino.md`, "A lost link says what kind of loss it was".
+3. `forward: every line of neuro forward says the time of day` (`stamped`, the commit after 18671c5).
 
 ## Read first
 `neuro/forward.py`'s docstring (THE RULE; the remote paragraph), `neuro/leonardo.py`'s docstring, `docs/arduino.md`
@@ -45,7 +46,7 @@ test-first, then prove the test catches it (revert the fix, see it fail, restore
 
 ## Done
 The user has the findings; the OK'd fixes are in with tests; `pytest tests/test_forward.py tests/test_leonardo.py
-tests/test_runner.py tests/test_profile.py` green (106 passed before the review). The whole suite is not needed: no
+tests/test_runner.py tests/test_profile.py` green (107 passed before the review). The whole suite is not needed: no
 perception, brain or config change. Then the user merges the PR.
 
 ## Leave alone
