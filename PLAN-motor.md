@@ -18,7 +18,10 @@ so `motor-build` no longer starts from `tracker-build` alone: "Steps" says from 
 **STARTED 2026-12-08 (the user):** "OK let's start the plan". PLAN-second-pc's hold is lifted ("arduino work is done,
 challenge server initial phase passed"; the key path as it is - the USB-to-TTL adapter, the board, its 8 ms grid - "is
 good enough to proceed and doesn't require more work for now"). The clock as a thread: "yes" (question 4). M1 runs
-with its gate as written below; the gates' numbers of M3-M5 stay proposed until each step's turn. The MS2130 is on
+with its gate as written below: "lets start with these gate numbers and re evaluate after first run" (the user,
+2026-12-08) - so after M1's first timing run on the board the executor reports every number, met or missed, and the
+user re-evaluates the gate; the executor itself never loosens one (stop rule 1). The gates' numbers of M3-M5 stay
+proposed until each step's turn. The MS2130 is on
 its way: phase 2 (M4-M5) waits for it. The bank is not re-recorded for the card: the hand's statistics and the
 game's timings do not depend on how the picture reaches this PC. The package is `neuro/` since the rename (this file
 said `maplebrain/` until today).
