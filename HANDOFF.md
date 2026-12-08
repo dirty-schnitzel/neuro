@@ -103,18 +103,19 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   command for a walk cut in the wrong place; "ONE gate list" on the bank agreed as a future plan session.
 - **To delete in the near future (the user, 2026-12-06):** `C:\Users\Yoav\.claude\projects\C--Users-Yoav-dev-maple-work`
   (~270 old transcripts, 4.3 GB; `memory\` already gone) and its 8 `...-claude-worktrees-*` siblings, on the user's day.
-- **`neuro forward` (branch `forward-cmd`; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
+- **`neuro forward` (in `dev` since 1ae7570; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
   link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
-  the board shows 046D:C52B with Logitech's driver name, and PC2's device history now holds the bootloader 2341:0036
-  (the ~8 s after a plug-in; the kick plan's D7).
+  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036 (kick D7).
+  **Its review (2026-12-08), left open on the user's word:** a held switch key toggles at the auto-repeat rate (not
+  checked live: hold Print Screen 1 s, count the beeps); `winsound.Beep` raises with no sound device; the probe's seq
+  can equal an old open command's (wording); finding 3 unnoticed in `forward` (says ON, a held key stays down on PC2).
 
 ## Branches (2026-12-08)
-- **`forward-cmd`** (off `dev` at 52e7c36, pushed, worktree `.claude/worktrees/forward-cmd`): `neuro forward
-  --arduino PORT` (the user's keys typed on another PC; Print Screen = off / on) + the lost link's diagnosis.
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
   session's scratchpad) is not this layout's worktree - leave it to that session. `.claude/worktrees/`: `arduino-kick-plan`,
-  `tmp-assassin-brain`, `arduino-kick`, `kick-watch`, `kick-hunt` (the last three with an `assets\scene` junction).
+  `tmp-assassin-brain`, `arduino-kick`, `kick-watch`, `kick-hunt` (the last three with an `assets\scene` junction),
+  `forward-cmd` (merged into `dev` at 1ae7570 with its review's fix: deletable, here and on origin).
 - **The kick plan's branches (2026-12-06, pushed):** `arduino-kick` (604d5b4: `kick_session.py` + tests, the plan with
   step 1's result and step 1b); **`kick-watch`** (off `dev`, 613b13b: `neuro/runtime/kick.py`, serve's console file;
   whole suite green - **for the user to merge into `dev`**); `kick-hunt` (`tmp-assassin-brain` + a `[no-merge]` Keen
@@ -131,7 +132,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 
 ## Waiting on the user
 - **Merge `kick-watch` into `dev`** (kick recording; 613b13b). Then the kick plan's revision (row 4c).
-- **`forward-cmd`'s PR**, after its code review (`docs/prompts/forward-cmd-review.md`, Opus medium), then merge.
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): hunt `20261129_122124_4` missed one (best score 0.50; failed, Lie Detector
   room) - new kind or GPU look, unknown; no fix without footage (the user, 2026-11-29). Then

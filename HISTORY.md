@@ -5069,3 +5069,10 @@ From "Waiting on the user":
   as "Rafiki"); find_tags stretches a box over dark scenery ("FunKneel", perception); a light pillar reads 120 px.
 - **After the rename:** `gate.py --base` before 70948c6 stops with a git error (accepted by the user, 2026-12-06); old
   pickles naming `maplebrain.*` load through `tools/perc/track/oldpickle.py`; old kept replays say `maplebrain_dirty`.
+
+## 2026-12-08 - forward-cmd reviewed and merged (moved from HANDOFF.md)
+- **`forward-cmd`** (off `dev` at 52e7c36, pushed, worktree `.claude/worktrees/forward-cmd`): `neuro forward
+  --arduino PORT` (the user's keys typed on another PC; Print Screen = off / on) + the lost link's diagnosis.
+- **`forward-cmd`'s PR**, after its code review (`docs/prompts/forward-cmd-review.md`, Opus medium), then merge.
+- The review (Opus medium): fixed on the user's word - a key held on this PC when the forwarding is switched on
+  stays this PC's until let go (82c20cd; its key-up was swallowed, e.g. a Ctrl left down here); merged 1ae7570.
