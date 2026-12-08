@@ -1,6 +1,15 @@
 # PLAN-second-pc - PROPOSED 2026-11-29 (rewritten the same day as a prototype plan)
 
-**The user's decision (2026-11-29):** PLAN-motor is held. A second-PC prototype with the challenge server comes
+**2026-12-08 (the user): the hold on PLAN-motor is lifted.** "arduino work is done, challenge server initial phase
+passed - we can now focus on humanlike behavior using the current arduino infrastructure, the keys setup (usb to ttl
+to arduino, 8ms grid) is good enough to proceed and doesn't require more work for now." PLAN-motor (amended
+2026-12-06, "The key path") and PLAN-utility start now, on this PC through the board (branch `motor-build`). The
+link's and the key grid's numbers (this plan's P2, P3) are in `docs/arduino.md` and PLAN-motor's measurement 5, not
+under "Findings" here. Left of this plan: the picture tests (P1, P4-P7). They wait for the MS2130 (on its way; the
+card on hand is the MS2109: stop rule 1). The bank is not re-recorded for the card: it stays the exact reference
+that card footage is graded against (PLAN-card-perception, "Simulated footage").
+
+**The user's decision (2026-11-29), as it stood until 2026-12-08:** PLAN-motor is held. A second-PC prototype with the challenge server comes
 first - live tests of the picture's quality, the frame delay, the key delay and the key grid, and more - and
 PLAN-motor is re-evaluated against what is found. This plan takes precedence.
 
@@ -112,4 +121,5 @@ software grid, repeat and jitter model are needed on this path. End with the `ha
 (none yet)
 
 ## Status
-PROPOSED. Nothing built. Next on the user's OK: P1 and P2.
+2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
+file). P1, P4-P7 are still PROPOSED and wait for the MS2130 and the user's OK.
