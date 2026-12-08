@@ -17,6 +17,7 @@ commands over a serial line; the board turns each into a USB HID report. Nothing
 |---|---|
 | The PC side: `--arduino PORT [--arduino-tick MS]` on `run` / `serve` / `goto` | `neuro/leonardo.py` (the protocol in its docstring), `neuro/keyboard.py` (`use_sender`), `neuro/__main__.py`; tests `tests/test_leonardo.py` |
 | The user's keys through the board: `serve --arduino PORT --forward-keys` | `neuro/forward.py` (THE RULE in its docstring); tests `tests/test_forward.py` |
+| The user's keys typed on ANOTHER PC: `neuro forward --arduino PORT` (2026-12-07; PORT = the adapter on this PC, the board's USB plug in the other PC; Print Screen = off / on (`--switch-key`; the Keychron has no Pause: its key sends Win + C), Ctrl+C = quit while off; no game window, no bot) | `neuro/forward.py` `run_remote`, `remote_loop`, `Forwarder(remote=True)`; tests `tests/test_forward.py` (the last block). Used by hand for hours, 2026-12-07 / 08 (the user: "working great"); its two lost links: "A lost link says what kind of loss it was" |
 | The firmware | `firmware/leonardo_hid/leonardo_hid.ino` (commands, the queue, the 1 s dead-man), `logi_hid.h / .cpp` (the USB HID side) |
 | The board entries (the USB identity) | `firmware/hardware/neuro/avr/boards.txt`: `receiver`, `receiver_nocdc` (flashed) |
 | Build / flash | `firmware/build.ps1` (arduino-cli 1.6.0 at `C:\Users\Yoav\dev\arduino-cli\`, core `arduino:avr` 1.8.8) |
@@ -183,6 +184,30 @@ Seen by the user: after F8 the character walked right for a few seconds and the 
 - **Not checked on the board:** the start against the real board (and a wrong port), and pulling the Leonardo's USB
   plug during serve with `--forward-keys`: the keyboard must come back within ~0.3 s.
 
+## A lost link says what kind of loss it was (2026-12-08)
+`neuro forward` lost the link twice on 2026-12-08 ("no answer from the board for 316 / 325 ms"; 985 of 987 and
+9,597 of 9,599 commands answered, 0 refused, dead-man 0). The lines of that day could not say which it was: the
+board silent, or an answer that never reached this PC. Read from the code, not seen live:
+- The firmware cannot be silent that long by itself: its only wait is the core's `USB_Send`, at most 250 ms a
+  report, when the PC its USB plug is in does not take the report (asleep, suspended).
+- **One answer lost on the wire can end the link while the user is not typing**: the heartbeat goes out 250-375 ms
+  after the last command (`heartbeat_s` 0.25, looked at every 0.125 s), and the link is given up at 300 ms
+  (`answer_s`). Not changed (the two losses each left two commands open, which a single lost answer does not).
+- **A race, fixed**: the reader thread could clear "an answer is owed" before the writer set it for the same
+  command; with nothing typed after, the link was called lost with every command answered. The mark is now set
+  before the write (`tests/test_leonardo.py`, "an answer read before the write returns": fails on the old order).
+
+Now a lost link prints the commands left open with their age, and the board is asked once more with `R`, past
+the lost flag (`Leonardo._probe`, on the heartbeat's thread or at `close`; a board that hears lets go at once).
+How to read it:
+| The line | What happened |
+|---|---|
+| "answered in N ms, the board's clock ran on", no late answer | the board was there: the command or its answer was lost on the wire (pins 0 / 1, GND) |
+| "N late answers (... ms after ...: the board was busy)" | the board waited on its USB side: the other PC did not take the key |
+| "the board started again N s before this answer" | the board was reset or lost its power (its USB plug, the other PC's port) |
+| "no answer in 1 s" | the board is off or held in reset, or a wire is open |
+| "reading the port failed: ..." | the adapter's port on this PC (before: the reader thread ended quietly and it read as a silent board) |
+
 ## Not checked yet
 - **The stuck key's fix live**: `late_repeat.py` on the board, and a hunt with F8 as before (the user).
 - **The possible 1-2 dropped keys with `--forward-keys` in the game.** Not reproduced, no data: the forwarder's
@@ -193,4 +218,5 @@ Seen by the user: after F8 the character walked right for a few seconds and the 
 - A key the user presses while the bot holds the same key, or in the ~5 ms after a release of it, goes to the
   game from the user's keyboard (the rule's limit); the board holds six keys at once (the receiver's boot-keyboard report).
 - The mouse through the board in the game (the bot sends no mouse yet).
-- With two PCs (PLAN-second-pc): the forwarder needs no swallowing there - not built.
+- With two PCs (PLAN-second-pc): the bot and the user's keys together through one board (the bot's keys from one
+  PC, the user's from `neuro forward`) - `neuro forward` runs no bot.

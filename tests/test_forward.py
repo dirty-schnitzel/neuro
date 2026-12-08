@@ -1,5 +1,11 @@
 """The user's keys through the board (neuro/forward.py): the rule on hook events, no hook and no board."""
-from neuro.forward import BACK, KEYS, USAGE, Forwarder
+import time
+
+import pytest
+
+from neuro.__main__ import main
+from neuro.forward import (BACK, KEYS, LLKHF_EXTENDED, LLKHF_INJECTED, LLKHF_UP, SWITCH_KEYS, USAGE, Forwarder,
+                           KeyHook, remote_loop, stamped)
 from neuro.keyboard import EXTENDED, SCAN
 from neuro.leonardo import CODES, DEADMAN
 from test_leonardo import link
@@ -312,3 +318,139 @@ def test_an_echo_behind_one_the_board_never_made_is_still_found():
     clock.t += 0.005
     assert fwd.event(*Q, up=True) is False
     assert not fwd.echo[ord("q")] and fwd.n["echo_skipped"] == 1 and fwd.n["echo"] == 2
+
+
+# ---- the board's USB plug in ANOTHER PC (`neuro forward`): its keys never come back to this PC's hook ----------
+def remote_rig():
+    clock = Clock()
+    leo, ser, _ = link(clock=clock)
+    return Forwarder(leo, clock=clock, remote=True), leo, ser, clock
+
+
+def test_on_another_pc_quick_taps_of_one_key_are_all_typed():
+    """With the one-PC rule the first tap's key-down, which never comes back, is still owed as an echo for 0.3 s:
+    the second tap's key-down was taken for it and went to THIS PC."""
+    fwd, leo, ser, clock = remote_rig()
+    for _ in range(3):
+        assert fwd.event(*Q, up=False) is True
+        clock.t += 0.04
+        assert fwd.event(*Q, up=True) is True
+        clock.t += 0.06
+    assert ser.frames() == [("D", ord("q"), 0), ("U", ord("q"), 0)] * 3
+    assert fwd.n["forwarded"] == 6 and fwd.n["echo"] == 0 and not fwd.echo
+
+
+def test_on_another_pc_every_repeat_of_this_pcs_keyboard_is_swallowed():
+    """Only this PC's keyboard repeats here (the other PC repeats the board's key itself): none may leak, however
+    close two repeats come."""
+    fwd, leo, ser, clock = remote_rig()
+    assert fwd.event(*Q, up=False) is True
+    clock.t += 0.5
+    for gap in (0.033, 0.005, 0.033, 0.01):
+        clock.t += gap
+        assert fwd.event(*Q, up=False) is True
+    assert fwd.event(*Q, up=True) is True
+    assert ser.frames() == [("D", ord("q"), 0), ("U", ord("q"), 0)]
+    assert fwd.n["repeat_swallowed"] == 4 and fwd.n["repeat_through"] == 0
+
+
+def test_switched_off_the_keyboard_is_this_pcs_and_the_board_lets_go():
+    fwd, leo, ser, clock = remote_rig()
+    fwd.event(*Q, up=False)
+    fwd.set_enabled(False)                                     # the switch key, q still held
+    assert ser.frames()[-1] == ("U", ord("q"), 0) and not leo.user and not fwd.phys
+    ser.out.clear()
+    assert fwd.event(*Q, up=True) is False                     # its key-up and every key now: this PC's
+    assert fwd.event(*CTRL, up=False) is False and fwd.event(*C, up=False) is False
+    assert ser.frames() == [] and fwd.n["off"] == 3
+    fwd.set_enabled(True)
+    assert fwd.event(*Q, up=False) is True and ser.frames() == [("D", ord("q"), 0)]
+
+
+class Presses:
+    """`pressed()` for the loop: True on the polls listed."""
+
+    def __init__(self, at):
+        self.at, self.n = set(at), -1
+
+    def __call__(self):
+        self.n += 1
+        return self.n in self.at
+
+
+def test_the_loop_toggles_on_pause_and_tells_each_switch():
+    fwd, leo, ser, clock = remote_rig()
+    said, signals = [], []
+    rc = remote_loop(fwd, leo, Presses({2, 5}), said.append, sleep=lambda s: None, polls=8, signal=signals.append)
+    assert rc == 0 and fwd.enabled is True and signals == [False, True]
+    assert len(said) == 2 and "OFF" in said[0] and "ON" in said[1]
+
+
+def test_the_loop_ends_when_the_link_is_lost():
+    fwd, leo, ser, clock = remote_rig()
+    said = []
+    ser.board = False
+    fwd.event(*Q, up=False)                                    # a command with no answer
+    clock.t += 0.5
+    rc = remote_loop(fwd, leo, Presses(()), said.append, sleep=lambda s: None, polls=100)
+    assert rc == 1 and "lost" in said[-1]
+    assert fwd.event(*Q, up=False) is False                    # the keyboard is this PC's again
+
+
+PRTSC = (SWITCH_KEYS["printscreen"], 0x37, LLKHF_EXTENDED)    # as the Keychron sends it (vk, scan, flags)
+
+
+def test_the_switch_key_is_caught_by_the_hook_and_kept_from_both_pcs():
+    """Live 2026-12-07: the Keychron has no Pause (its key sends Win + C), so the switch is Print Screen."""
+    fwd, leo, ser, clock = remote_rig()
+    vk, scan, ext = PRTSC
+    hook = KeyHook(fwd, switch_vk=vk)
+    assert hook.handle(vk, scan, ext) is True                  # down: swallowed (no Snipping Tool on this PC)
+    assert hook.handle(vk, scan, ext | LLKHF_UP) is True
+    assert hook.take_switch() is True and hook.take_switch() is False
+    assert ser.frames() == []                                  # never typed on the other PC
+    assert hook.handle(0x51, Q[0], 0) is True                  # any other key: the forwarder's rule
+    assert ser.frames() == [("D", ord("q"), 0)]
+    assert hook.handle(vk, scan, ext | LLKHF_INJECTED) is False and hook.take_switch() is False
+
+
+def test_a_forwarded_key_as_the_switch_is_not_typed():
+    fwd, leo, ser, clock = remote_rig()
+    hook = KeyHook(fwd, switch_vk=SWITCH_KEYS["f12"])
+    assert hook.handle(SWITCH_KEYS["f12"], 0x58, 0) is True and hook.take_switch() is True
+    assert ser.frames() == []
+
+
+def test_without_a_switch_key_print_screen_goes_through_as_before():
+    fwd, leo, ser, clock = remote_rig()
+    hook = KeyHook(fwd)
+    assert hook.handle(*PRTSC) is False and hook.take_switch() is False
+
+
+def test_every_line_of_the_forward_command_says_the_time_of_day():
+    """Left overnight 2026-12-08, the link was lost and nothing said when (the user: "not sure when it happened")."""
+    said = []
+    say = stamped(said.append, now=lambda: time.struct_time((2026, 12, 8, 6, 41, 9, 0, 342, -1)))
+    say("arduino: the link on COM8 is lost")
+    assert said == ["12-08 06:41:09 arduino: the link on COM8 is lost"]
+
+
+def test_the_forward_command_needs_the_adapters_port_and_a_known_switch_key():
+    with pytest.raises(SystemExit):
+        main(["forward"])
+    with pytest.raises(SystemExit):
+        main(["forward", "--arduino", "COM8", "--switch-key", "cortana"])
+
+
+def test_a_key_held_on_this_pc_when_switched_on_stays_this_pcs_until_let_go():
+    """Off, ctrl goes down on THIS PC; switched on while it is held, its repeats and key-up must reach this PC too,
+    or this PC keeps ctrl down (its key-up swallowed) until ctrl is pressed again while off."""
+    fwd, leo, ser, clock = remote_rig()
+    fwd.set_enabled(False)
+    assert fwd.event(*CTRL, up=False) is False                 # this PC's
+    fwd.set_enabled(True)                                      # the switch key, ctrl still held
+    clock.t += 0.5
+    assert fwd.event(*CTRL, up=False) is False                 # its auto-repeat: still this PC's
+    assert fwd.event(*CTRL, up=True) is False                  # its key-up reaches this PC
+    assert ser.frames() == [] and not leo.user
+    assert fwd.event(*CTRL, up=False) is True                  # the next press is the other PC's

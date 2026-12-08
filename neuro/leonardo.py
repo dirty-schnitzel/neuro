@@ -18,6 +18,10 @@ What differs from SendInput, and why:
   out) or when no answer at all came for `answer_s` after a command (the board unplugged, reset or silent), and
   `Keyboard.focused` then says "not focused", which pauses the hunt and releases everything, as a lost window
   does; the forwarder lets every key through again (forward.py). It does not come back: restart serve;
+- a lost link says what kind of loss it was: the commands left open and their age, and then the board is asked
+  once more, past the lost flag, with `R` (`_probe`: a board that still hears lets go of every key at once). An
+  answer whose clock ran on = the board was there (busy, or an answer lost on the wire; a late answer to an open
+  command = busy); a clock that started again = the board was reset or lost its power; nothing = off, or a wire;
 - a key command the firmware refuses (a seventh key down, its queue full) is taken back: the owner's set forgets
   it and `on_drop` tells the forwarder its key will not come back.
 
@@ -53,10 +57,11 @@ def frame(op: str, a: int = 0, b: int = 0, seq: int = 0) -> bytes:
 class Leonardo:
     def __init__(self, port: str, tick_ms: float = 0.0, baud: int = 115200, serial_port=None, threads: bool = True,
                  heartbeat_s: float = 0.25, answer_s: float = 0.3, start_s: float = 1.0, clock=time.perf_counter,
-                 say=print):
+                 say=print, probe_s: float = 1.0):
         """`tick_ms` 0 = the firmware sends each key at once; else on its own clock of that period (7.5 = the
         user's keyboard). `answer_s`: no answer for this long after a command = the link is lost (an answer takes
-        ~2 ms, ~10 on the 7.5 ms tick: docs/arduino.md). `serial_port` / `threads=False` / `clock`: tests (without
+        ~2 ms, ~10 on the 7.5 ms tick: docs/arduino.md). `probe_s`: how long a lost link waits for the board's
+        answer when it asks once more (`_probe`). `serial_port` / `threads=False` / `clock`: tests (without
         the reader thread, answers are read when `ok` is asked)."""
         if serial_port is None:
             import serial
@@ -76,6 +81,13 @@ class Leonardo:
         self.last_write = 0.0
         self._unanswered = None                # when the first command since the last answer was written
         self._keyseq: dict = {}                # seq -> (code, up) of a key command not answered yet
+        self._open: dict = {}                  # seq -> (op, a, when written) of every command not answered yet
+        self.last_answer, self.last_micros = clock(), None     # the last answer: when, and the board's clock in it
+        self.after = ""                        # a lost link: what the board said when asked once more (`_probe`)
+        self.probe_s, self._probing, self._probed = probe_s, threading.Lock(), False
+        self._port_dead = False                # the port itself failed: nothing to ask
+        self._lost_at, self._late = 0.0, []    # when the link was lost; the ages of answers that came after
+        self._probe_seq, self._probe_answer, self._probe_got = None, None, threading.Event()
         self._buf = b""
         self.heartbeat_s = heartbeat_s
         self._stop = threading.Event()
@@ -124,7 +136,70 @@ class Leonardo:
     def _lose(self, why: str) -> None:
         if self._ok:
             self._ok, self.error = False, why
+            now = self._lost_at = self.clock()
             self.say(f"arduino: the link on {self.port} is lost ({why}) - no keys are sent; restart to use it again")
+            waiting = sorted(list(self._open.values()), key=lambda c: c[2])[-6:]
+            if waiting:
+                names = ", ".join(f"{op}{f' {a:#04x}' if op in 'DU' else ''} {(now - t) * 1000:.0f} ms ago"
+                                  for op, a, t in waiting)
+                self.say(f"arduino: not answered: {names}; the last answer came "
+                         f"{(now - self.last_answer) * 1000:.0f} ms before")
+
+    def _probe(self) -> None:
+        """Once, after the link was lost: `R` again, past the lost flag, and what comes back -> `after`. Up to
+        `probe_s` long: never on the hook's thread (the heartbeat's thread, or `close`)."""
+        with self._probing:
+            if self._ok or self._probed or self._port_dead:
+                return
+            self._probed = True
+            asked = self.clock()
+            with self.lock:
+                self.seq = self.seq % 255 + 1
+                self._probe_seq = self.seq
+                self._open[self.seq] = ("R", 0, asked)
+                try:
+                    self.ser.write(frame("R", 0, 0, self.seq))
+                except Exception as e:
+                    self.after = f"asked again: the port cannot be written ({type(e).__name__}: {e})"
+                    self.say(f"arduino: {self.after}")
+                    return
+                self.sent += 1
+            end = time.perf_counter() + self.probe_s
+            while self._probe_answer is None and time.perf_counter() < end:
+                if self._threads:
+                    self._probe_got.wait(0.01)
+                else:
+                    try:
+                        self._read_once()
+                    except Exception:
+                        break
+            late = self._late[:]
+            parts = []
+            if late:
+                ages = ", ".join(f"{v * 1000:.0f}" for v in late)
+                parts.append(f"{len(late)} late answer{'s' if len(late) > 1 else ''} ({ages} ms after "
+                             f"{'their commands' if len(late) > 1 else 'its command'}: the board was busy)")
+            head = f"asked again {(asked - self._lost_at) * 1000:.0f} ms after the loss"
+            if self._probe_answer is None:
+                parts.append(f"{head}: no answer in {self.probe_s:g} s (the board is off or in reset, or a wire "
+                             f"is open)")
+            else:
+                took, note = self._probe_answer
+                parts.append(f"{head}: answered in {took * 1000:.0f} ms{note}")
+            self.after = "; ".join(parts)
+            self.say(f"arduino: {self.after}")
+
+    @staticmethod
+    def _clock_note(micros, gap_s: float, before) -> str:
+        """The board's clock in an answer against its clock in the answer `gap_s` earlier."""
+        if micros is None or before is None:
+            return ""
+        off = ((micros - before - round(gap_s * 1e6) + 2 ** 31) % 2 ** 32) - 2 ** 31       # us, signed
+        if abs(off) <= 50_000 + gap_s * 20_000:
+            return ", the board's clock ran on (it was not reset)"
+        if micros <= gap_s * 1e6 + 50_000:
+            return f", the board started again {micros / 1e6:.2f} s before this answer (a reset, or its power)"
+        return f", the board's clock is {off / 1000:+.0f} ms off its own last answer"
 
     # ---- out ---------------------------------------------------------------------------------------------
     def _write(self, op: str, a: int = 0, b: int = 0) -> None:
@@ -132,17 +207,20 @@ class Leonardo:
             if not self._ok:
                 return
             self.seq = self.seq % 255 + 1
+            now = self.clock()
             if op in "DU":
                 self._keyseq[self.seq] = (a, op == "U")
+            self._open[self.seq] = (op, a, now)
+            if self._unanswered is None:               # before the write: the reader thread may have this command's
+                self._unanswered = now                 # answer before the next line here runs, and it clears this
             try:
                 self.ser.write(frame(op, a, b, self.seq))
             except Exception as e:                     # the port is gone: no key can leave any more
+                self._port_dead = True
                 self._lose(f"{type(e).__name__}: {e}")
                 return
             self.sent += 1
             self.last_write = self.clock()
-            if self._unanswered is None:
-                self._unanswered = self.last_write
 
     def send(self, key: str, up: bool) -> None:
         """The bot's key. A key the user holds through the forwarder (`user`) is left as it is."""
@@ -202,6 +280,8 @@ class Leonardo:
             self._write("R")
 
     def close(self) -> None:
+        if not self._ok:
+            self._probe()                              # (done already, or waited for, when the heartbeat asked)
         self._stop.set()
         with self.keys:
             self.user.clear()
@@ -215,8 +295,19 @@ class Leonardo:
             pass
 
     # ---- in ----------------------------------------------------------------------------------------------
-    def on_answer(self, seq: int, status: int) -> None:
+    def on_answer(self, seq: int, status: int, micros: int | None = None) -> None:
         self._unanswered = None                        # the board is there
+        now = self.clock()
+        asked = self._open.pop(seq, None) if seq else None
+        if not self._ok and asked is not None:         # after the loss: a late answer, or the one `_probe` waits for
+            if seq == self._probe_seq:
+                self._probe_answer = (now - asked[2],
+                                      self._clock_note(micros, now - self.last_answer, self.last_micros))
+                self._probe_got.set()
+            else:
+                self._late.append(now - asked[2])
+        if micros is not None:
+            self.last_answer, self.last_micros = now, micros
         key = self._keyseq.pop(seq, None) if seq else None
         if status == DEADMAN:
             self.deadman += 1
@@ -258,7 +349,7 @@ class Leonardo:
             if x != buf[7]:
                 buf = buf[1:]
                 continue
-            self.on_answer(buf[1], buf[2])
+            self.on_answer(buf[1], buf[2], int.from_bytes(buf[3:7], "little"))
             buf = buf[8:]
         self._buf = buf
         return bool(got)
@@ -267,12 +358,16 @@ class Leonardo:
         while not self._stop.is_set():
             try:
                 self._read_once()
-            except Exception:                          # the port is gone: the silence check finds it
+            except Exception as e:                     # the port is gone: say so, not "a silent board"
+                if not self._stop.is_set():
+                    self._port_dead = True
+                    self._lose(f"reading the port failed: {type(e).__name__}: {e}")
                 return
 
     def _beat_loop(self) -> None:
         while not self._stop.wait(self.heartbeat_s / 2):
             if not self.ok:                            # (asking also finds a board that went silent)
+                self._probe()
                 continue
             if self.clock() - self.last_write >= self.heartbeat_s:
                 self._write("H")
@@ -288,4 +383,4 @@ class Leonardo:
         mode = f", {self.tick_ms:g} ms tick" if self.tick_ms else ""
         return (f"arduino {self.port}{mode}: {self.sent - s} commands, {self.answered - a} answered, "
                 f"{self.refused - r} refused, dead-man {self.deadman - d}"
-                + ("" if ok else f", LINK LOST ({self.error})"))
+                + ("" if ok else f", LINK LOST ({self.error}{'; ' + self.after if self.after else ''})"))

@@ -34,6 +34,13 @@ Limits: a key the user presses while the bot holds the same key (or in the ~5 ms
 user's own key-up) goes to the game from the user's keyboard;
 Pause and Print Screen are not forwarded (they go through as they are); the board holds six keys at once.
 If this process dies the hook dies with it and the keyboard is normal again; the board's dead-man lets go.
+
+The board's USB plug in ANOTHER PC (`neuro forward --arduino PORT`, `run_remote`; `remote=True`): the board's
+keys go to that PC and never come back here, so no echo is owed (with the rule above a quick second tap of one key
+was taken for the first tap's echo and stayed on this PC), and every repeat of a key the user holds is swallowed
+(the other PC repeats the board's key itself). The switch key (Print Screen; `--switch-key`) switches the forwarding
+off / on; off, every key is this PC's, and a key that went down on this PC while off stays this PC's until it is let
+go, even past a switch on (its repeats and key-up swallowed would leave it held on this PC: a Ctrl down for good).
 """
 from __future__ import annotations
 
@@ -85,19 +92,35 @@ class Forwarder:
     """The rule above, without Windows: `event` for each key the hook sees, `sent` for each key event the board
     is told to make (it sets itself as the sender's `on_key`)."""
 
-    def __init__(self, sender, clock=time.perf_counter, echo_s: float = 0.3, pair_s: float = 0.02):
+    def __init__(self, sender, clock=time.perf_counter, echo_s: float = 0.3, pair_s: float = 0.02,
+                 remote: bool = False):
+        """`remote`: the board's USB plug is in ANOTHER PC (`neuro forward`) - its keys never come back to this
+        hook, so no echo is owed, and every repeat of a key the user holds is this PC's keyboard's (the other PC
+        repeats the board's key itself): swallowed."""
         self.sender, self.clock, self.echo_s, self.pair_s = sender, clock, echo_s, pair_s
+        self.remote, self.enabled = remote, True
         self.lock = getattr(sender, "keys", None) or threading.RLock()     # one lock with the board's owners
         self.phys: dict = {}                       # (scan, ext) the user holds -> its key code
         self.echo: dict = {}                       # key code -> deque of (up, when) the board was told to make
         self.rep: dict = {}                        # (scan, ext) -> when the first repeat of a pair was swallowed
+        self.local: set = set()                    # (scan, ext) down on THIS PC (pressed while switched off)
         self.n = {"forwarded": 0, "echo": 0, "repeat_swallowed": 0, "repeat_through": 0, "board": 0, "other": 0,
-                  "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0}
+                  "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0}
         sender.on_key = self.sent
         sender.on_drop = self.dropped
         sender.on_reset = self.reset
 
+    def set_enabled(self, on: bool) -> None:
+        """Off: every key is this PC's again (let through, untouched), and what the user held goes up on the
+        board. On: forwarded again from the next press."""
+        with self.lock:
+            if not on:
+                self.stop()
+            self.enabled = on
+
     def sent(self, code: int, up: bool) -> None:
+        if self.remote:
+            return
         with self.lock:
             self.echo.setdefault(code, deque()).append((up, self.clock()))
 
@@ -143,8 +166,18 @@ class Forwarder:
             if not self.sender.ok:
                 self.phys.clear()                  # fail open: the keyboard is the user's again
                 return False
+            if not self.enabled:
+                self.n["off"] += 1
+                if not injected:
+                    (self.local.discard if up else self.local.add)(key)
+                return False
             if injected or code is None:
                 self.n["other"] += 1
+                return False
+            if key in self.local:                  # held on this PC since before the switch on: this PC's
+                if up:
+                    self.local.discard(key)
+                self.n["off"] += 1
                 return False
             now = self.clock()
             if self._is_echo(code, up, now):
@@ -164,7 +197,7 @@ class Forwarder:
                 self.n["late_repeat"] += 1
                 return False
             if key in self.phys:                   # auto-repeat, of the user's keyboard or of the board
-                if code in self.sender.held() and now - self.rep.get(key, -1e9) <= self.pair_s:
+                if not self.remote and code in self.sender.held() and now - self.rep.get(key, -1e9) <= self.pair_s:
                     del self.rep[key]
                     self.n["repeat_through"] += 1
                     return False
@@ -192,7 +225,86 @@ class Forwarder:
                 f"{n['echo_expired']} did not; auto-repeats {n['repeat_through']} through / "
                 f"{n['repeat_swallowed']} swallowed; {n['board']} of the board's own, {n['late_repeat']} repeats "
                 f"after a release, {n['other']} not forwarded; {n['refused']} refused by the board, "
-                f"{n['echo_skipped']} echoes skipped, dead-man {n['deadman']}")
+                f"{n['echo_skipped']} echoes skipped, dead-man {n['deadman']}"
+                + (f"; {n['off']} let through while switched off" if n["off"] else ""))
+
+
+# ------------------------------------------------------------------------------- `neuro forward`: another PC
+# `--switch-key`: name -> virtual-key code. Print Screen by default: the user's Keychron has no Pause (its key
+# sends Win + C, live 2026-12-07), and Print Screen is a real key there that the game does not need.
+SWITCH_KEYS = {"printscreen": 0x2C, "pause": 0x13, "scrolllock": 0x91, "insert": 0x2D}
+SWITCH_KEYS.update({f"f{i}": 0x6F + i for i in range(1, 13)})
+
+
+def remote_loop(fwd: Forwarder, link, pressed, say=print, poll_s: float = 0.03, sleep=time.sleep,
+                polls: int | None = None, signal=None, key: str = "printscreen") -> int:
+    """`neuro forward`'s loop while the hook runs: `pressed()` (True once per press of the switch key) switches the
+    forwarding off / on; `signal(on)` sounds each switch (the user looks at the other PC). Returns 1 when the link
+    to the board is lost (the keyboard is already this PC's again: forward.py's rule), 0 after `polls` polls
+    (tests). Ctrl+C reaches this console only while the forwarding is off."""
+    n = 0
+    while polls is None or n < polls:
+        if not link.ok:
+            say(f"the link to the board is lost ({getattr(link, 'error', '')}): your keyboard is this PC's again")
+            return 1
+        if pressed():
+            fwd.set_enabled(not fwd.enabled)
+            if signal is not None:
+                signal(fwd.enabled)
+            say("forwarding ON: your keys type on the other PC" if fwd.enabled
+                else f"forwarding OFF: your keys are this PC's ({key} = on again, Ctrl+C = quit)")
+        sleep(poll_s)
+        n += 1
+    return 0
+
+
+def stamped(say, now=time.localtime):
+    """`say` with the date and time of day in front: `neuro forward` stays up for hours, overnight too, and a lost
+    link must say when (2026-12-08)."""
+    return lambda msg: say(f"{time.strftime('%m-%d %H:%M:%S', now())} {msg}")
+
+
+def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "printscreen") -> int:
+    """`neuro forward --arduino PORT`: this PC's keyboard types on the PC the board's USB plug is in. No game
+    window, no profile, no bot. PORT is the USB-to-TTL adapter's port on THIS PC; `switch` a name of
+    `SWITCH_KEYS`. On one PC use `serve --arduino PORT --forward-keys` instead: there the board's keys come back
+    to this hook."""
+    import ctypes
+    import winsound
+    from .leonardo import Leonardo
+    say = stamped(say)                             # every line, the board's own ones too (lost, probe, dead-man)
+    if not ctypes.windll.shell32.IsUserAnAdmin():
+        say("note: not elevated - while an elevated window of this PC is in front, its keys are not forwarded")
+    try:
+        leo = Leonardo(port, tick_ms=tick_ms, say=say)
+    except Exception as e:                         # noqa: BLE001 - the reason is in the message
+        say(f"--arduino {port}: {e}")
+        return 1
+    hook = KeyHook(Forwarder(leo, remote=True), say=say, switch_vk=SWITCH_KEYS[switch]).start()
+    if hook.error:
+        leo.close()
+        say(f"the keyboard hook: {hook.error}")
+        return 1
+
+    def signal(on: bool) -> None:
+        for f in ((700, 1100) if on else (1100, 700)):
+            winsound.Beep(f, 90)
+
+    say(f"keys: Arduino Leonardo on {port}, " + (f"on its own {tick_ms:g} ms tick" if tick_ms else
+                                                 "each sent at once"))
+    say(f"forwarding ON: your keys type on the other PC (the mouse is not forwarded). {switch} = off / on; "
+        "Ctrl+C here = quit, while off")
+    rc = 0
+    try:
+        rc = remote_loop(hook.fwd, leo, hook.take_switch, say, signal=signal, key=switch)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        hook.stop()
+        leo.close()
+        say(hook.fwd.stats() + f"; hook lag max {hook.lag_max} ms" + (f"; error {hook.error}" if hook.error else ""))
+        say(leo.stats())
+    return rc
 
 
 # ---------------------------------------------------------------------------------------------------- Windows
@@ -210,14 +322,33 @@ class KeyHook:
     `lag_max` (ms) = the longest a key waited for this thread (the GIL is shared with the bot). `rehook()` puts
     this hook in front of hooks installed since (the recorder's key log must see only what the game gets)."""
 
-    def __init__(self, forwarder: Forwarder, say=print):
-        self.fwd, self.say = forwarder, say
+    def __init__(self, forwarder: Forwarder, say=print, switch_vk: int | None = None):
+        """`switch_vk`: a key the hook keeps from every PC and only notes (`take_switch`): `neuro forward`'s
+        switch key. Caught here, not polled: the hook sees every press, however short."""
+        self.fwd, self.say, self.switch_vk = forwarder, say, switch_vk
+        self._switched = threading.Event()
         self.lag_max, self.error = 0, ""
         self.log = None                            # a list: (when, vk, scan, flags, swallowed) per event (bench)
         self._ready = threading.Event()
         self._tid = 0
         self._thread = None
         self._again = False
+
+    def handle(self, vk: int, scan: int, flags: int) -> bool:
+        """One key event as the hook gets it; True = swallow it."""
+        if vk == self.switch_vk and not flags & LLKHF_INJECTED:
+            if not flags & LLKHF_UP:
+                self._switched.set()
+            return True
+        return self.fwd.event(scan, bool(flags & LLKHF_EXTENDED), bool(flags & LLKHF_UP),
+                              bool(flags & LLKHF_INJECTED))
+
+    def take_switch(self) -> bool:
+        """True once per press of the switch key since the last call."""
+        if self._switched.is_set():
+            self._switched.clear()
+            return True
+        return False
 
     def start(self) -> "KeyHook":
         self._thread = threading.Thread(target=self._run, name="keyhook", daemon=True)
@@ -247,8 +378,7 @@ class KeyHook:
                     lag = (k32.GetTickCount() - k.time) & 0xFFFFFFFF
                     if lag < 60000:
                         self.lag_max = max(self.lag_max, lag)
-                    swallow = self.fwd.event(k.scan, bool(k.flags & LLKHF_EXTENDED), bool(k.flags & LLKHF_UP),
-                                             bool(k.flags & LLKHF_INJECTED))
+                    swallow = self.handle(k.vk, k.scan, k.flags)
                     if self.log is not None:
                         self.log.append((time.perf_counter(), k.vk, k.scan, k.flags, swallow))
                     if swallow:
