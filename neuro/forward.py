@@ -39,7 +39,8 @@ The board's USB plug in ANOTHER PC (`neuro forward --arduino PORT`, `run_remote`
 keys go to that PC and never come back here, so no echo is owed (with the rule above a quick second tap of one key
 was taken for the first tap's echo and stayed on this PC), and every repeat of a key the user holds is swallowed
 (the other PC repeats the board's key itself). The switch key (Print Screen; `--switch-key`) switches the forwarding
-off / on; off, every key is this PC's.
+off / on; off, every key is this PC's, and a key that went down on this PC while off stays this PC's until it is let
+go, even past a switch on (its repeats and key-up swallowed would leave it held on this PC: a Ctrl down for good).
 """
 from __future__ import annotations
 
@@ -102,6 +103,7 @@ class Forwarder:
         self.phys: dict = {}                       # (scan, ext) the user holds -> its key code
         self.echo: dict = {}                       # key code -> deque of (up, when) the board was told to make
         self.rep: dict = {}                        # (scan, ext) -> when the first repeat of a pair was swallowed
+        self.local: set = set()                    # (scan, ext) down on THIS PC (pressed while switched off)
         self.n = {"forwarded": 0, "echo": 0, "repeat_swallowed": 0, "repeat_through": 0, "board": 0, "other": 0,
                   "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0}
         sender.on_key = self.sent
@@ -166,9 +168,16 @@ class Forwarder:
                 return False
             if not self.enabled:
                 self.n["off"] += 1
+                if not injected:
+                    (self.local.discard if up else self.local.add)(key)
                 return False
             if injected or code is None:
                 self.n["other"] += 1
+                return False
+            if key in self.local:                  # held on this PC since before the switch on: this PC's
+                if up:
+                    self.local.discard(key)
+                self.n["off"] += 1
                 return False
             now = self.clock()
             if self._is_echo(code, up, now):

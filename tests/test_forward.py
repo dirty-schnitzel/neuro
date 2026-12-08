@@ -440,3 +440,17 @@ def test_the_forward_command_needs_the_adapters_port_and_a_known_switch_key():
         main(["forward"])
     with pytest.raises(SystemExit):
         main(["forward", "--arduino", "COM8", "--switch-key", "cortana"])
+
+
+def test_a_key_held_on_this_pc_when_switched_on_stays_this_pcs_until_let_go():
+    """Off, ctrl goes down on THIS PC; switched on while it is held, its repeats and key-up must reach this PC too,
+    or this PC keeps ctrl down (its key-up swallowed) until ctrl is pressed again while off."""
+    fwd, leo, ser, clock = remote_rig()
+    fwd.set_enabled(False)
+    assert fwd.event(*CTRL, up=False) is False                 # this PC's
+    fwd.set_enabled(True)                                      # the switch key, ctrl still held
+    clock.t += 0.5
+    assert fwd.event(*CTRL, up=False) is False                 # its auto-repeat: still this PC's
+    assert fwd.event(*CTRL, up=True) is False                  # its key-up reaches this PC
+    assert ser.frames() == [] and not leo.user
+    assert fwd.event(*CTRL, up=False) is True                  # the next press is the other PC's
