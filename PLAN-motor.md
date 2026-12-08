@@ -351,6 +351,51 @@ buff casts are checked live inside PLAN-utility's steps (they need drops, damage
 blocks nothing of phase 1 or of PLAN-utility**, whose steps and live gates all run on this PC through the board. M4
 starts when its two inputs exist; whether PLAN-utility's live gates are repeated on the second PC is decided then.
 
+## Step M1 (2026-12-08): built, the tests green; the board's timing run and the live run are next
+**Built** (branch `motor-build`): `neuro/motor/clock.py` (`KeyClock`: the events to come with their due times, a
+high-resolution wait that a new earlier event ends, then a 1.5 ms spin; the focus guard before every send; no grid;
+its own repeat only without a board, at Windows' own delay and rate), `motor.py` (`Motor`: the KeyDriver's verbs,
+each key event's due time decided when the verb is called; `tick`), `motor/__init__.py` `make_driver`, config `Motor`,
+`--motor new` on run / serve / goto, `Leonardo.own_beat` / `beat()` (the heartbeat only), `keyboard.sender()`,
+`tools/hw/motor_bench.py`. Our keys to the tracker: `Perceiver.observe(..., keys=)` -> `Us.update(f, keys)` and
+`_ours` (`track/measure.SelfMeasure`, `track/events.Events` with `Hits`; part `ours`, `our_events`; in the shadow
+like the rest, <= 0.2 ms a frame on the fixture). A Motor hunt writes `keys.jsonl`, so `tools/data/corpus.py` now
+tells a bot hunt by its keys all being `inj` (`bot_keys`).
+
+**What differs from the plan's text, each small:**
+- The heartbeat from `motor.tick` goes out at most every 0.1 s (`Motor.beat_s`), not on every tick: a tick is
+  15-25 ms, and 50 commands a second would sit on the wire the keys use. The dead-man's chain is the same (the
+  board lets go 1.0 s after the last command, so 0.9-1.0 s after a hang).
+- Who feeds the board: the Motor takes the heartbeat with its first verb or tick and gives it back to the link's
+  own thread at `release_all` (a pause, a stop, the time between two hunts: nothing of ours is down), so a focus
+  pause makes no dead-man line and does not drop the keys the user holds through the forwarder.
+- A tap still waiting when its key is asked held is dropped (the KeyDriver played it after the hold ended).
+- The 7.5 ms grid for the SendInput fallback and the offline tests is left to M2, where its rates are measured.
+- `Motor.switch_s` (Python's thread switch interval while the Motor runs) exists and is off: see the numbers.
+
+**Tests** (`tests/test_motor.py` 30, `tests/test_motor_bench.py` 4; the gate's test rows each have one): the old
+verbs as `tests/test_keys.py` states them; behind a board no second key-down; focus lost / the link lost -> every
+key up within one tick; the heartbeat from the ticks, none once they stop, the fake board's dead-man 1.0 s after
+the last command, the next tick releases first; nothing down after stop; the bot's release leaves the user's
+forwarded key; a hunt on the Motor (the real loop, a stand-in Perceiver) writes keys.jsonl and hands the same
+keys to the Perceiver. `tests/test_leonardo.py` and `test_forward.py` green, unchanged. The whole suite green.
+
+**No board, nothing pressed** (`motor_bench.py none`: the keys of `20261126_202434_4#0` as taps with exact due
+times, humanizing off, a send that only notes the time; a write after its due time, ms):
+| Main thread | Driver | n | p50 | p99 | max |
+|---|---|---|---|---|---|
+| the perception's replay, back to back (60 s; tick p50 12.2-12.6 ms) | Motor | 292 | 0.009 | 0.013 | 0.015 |
+| the same | Motor, `switch_s` 0.5 ms | 292 | 0.024 | 0.337 | 0.431 (the tick 3 % slower: 12.61 against 12.25 ms) |
+| the same | KeyDriver | 292 | 11.6 | 29.9 | 31.2 |
+| 10 ms of pure Python in every 16 (40 s) | Motor | 214 | 0.63 | 8.83 | 9.06 |
+| the same | Motor, `switch_s` 0.5 ms | 214 | 0.020 | 0.088 | 0.112 |
+| the same | KeyDriver | 214 | 14.5 | 34.7 | 36.6 |
+| idle (5 ms sleeps) | Motor | 214 | 0.010 | 0.025 | 0.028 |
+So the thread's risk of measurement 4 (9.4 ms under a pure-Python main thread) is real but not what the
+perception does: it gives the interpreter up often enough. `switch_s` is the lever if a live hunt shows otherwise.
+
+**Still to run: the timing on the board, then the live 3 minutes** - numbers below when taken.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,

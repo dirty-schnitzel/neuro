@@ -48,6 +48,11 @@ def use_sender(sender) -> None:
     _sender = sender
 
 
+def sender():
+    """The board the keys leave through (leonardo.Leonardo), None with SendInput."""
+    return _sender
+
+
 _forwarder = None       # forward.KeyHook while the user's own keys go through the board (--forward-keys)
 
 

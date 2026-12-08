@@ -9,7 +9,7 @@ more than 1 % - each time a `fact` event. The reference: tools/model/self_measur
 
 `SelfMeasure.update(t, us, keys)` per frame: `us` = track/us.Us after its own update (our place, the keys held,
 the HUD's numbers), `keys` = our key events since the last frame. It needs our keys: live they arrive with
-PLAN-tracker step 9.
+the Motor (`--motor new`, PLAN-motor M1: perception/perceiver.py `_ours`).
   walk     |dx| / dt over WINDOW_S while we stand on ONE node, seen on every frame, with exactly one walk key
            held throughout. The value = the TOP PLATEAU: the median of the windows at least PLATEAU x their 90th
            percentile (a window that holds a start, a stop or a swing is slower and is left out by that).

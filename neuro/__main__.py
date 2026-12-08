@@ -22,6 +22,9 @@ FORWARD_HELP = ("with --arduino: every key you press on your own keyboard is swa
                 "is left alone")
 ARDUINO_TICK_HELP = ("with --arduino: the firmware sends keys on its own clock of this period (7.5 = the user's "
                      "keyboard); default 0 = each key at once")
+MOTOR_HELP = ("the key driver: new = the Motor and its key clock (neuro/motor/, PLAN-motor.md: every key written "
+              "at its due time, the board's heartbeat from the hunt loop, keys.jsonl of the bot's own keys); old = the "
+              "KeyDriver (default)")
 WEAPON_HELP = ("weapon type for the reach, this run only (poleArm, spear, ...; default: the profile's weapon's; another "
                "type needs --attack-speed)")
 SPEED_HELP = ("the weapon's attackSpeed for this run, sets the swing length (default: the profile's weapon's, from "
@@ -52,6 +55,7 @@ def main(argv=None) -> int:
     r.add_argument("--video", action="store_true", help=VIDEO_HELP)
     r.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     r.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
+    r.add_argument("--motor", default="old", choices=("old", "new"), help=MOTOR_HELP)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
                                      f"between hunts {Keys.mode.upper()} = mode (auto / platform), {Keys.mark.upper()} = mark the platform you stand on; "
                                      f"at any moment {Keys.rec_start.upper()} = record every frame + the keys, "
@@ -74,6 +78,7 @@ def main(argv=None) -> int:
     v.add_argument("--video", action="store_true", help=VIDEO_HELP)
     v.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     v.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
+    v.add_argument("--motor", default="old", choices=("old", "new"), help=MOTOR_HELP)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
     c = sub.add_parser("record", help=f"you play, everything the game shows is recorded as lossless video + your keys "
@@ -108,6 +113,7 @@ def main(argv=None) -> int:
     g.add_argument("--no-focus", action="store_true")
     g.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     g.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
+    g.add_argument("--motor", default="old", choices=("old", "new"), help=MOTOR_HELP)
     g.add_argument("--frames-every", type=int, default=3)
     fw = sub.add_parser("forward", help="your keyboard types on ANOTHER PC, the one the Arduino's USB plug is in "
                         "(no game window, no bot; forward.py run_remote): Print Screen = off / on, Ctrl+C = quit while off; "
@@ -197,6 +203,7 @@ def main(argv=None) -> int:
         from .keyboard import validate
         from .runtime.goto import goto
         cfg = Config()
+        cfg.motor.use = a.motor
         cfg.keys.jump = a.jump or cfg.keys.jump
         if miss := cfg.keys.unbound(("jump", "hp_potion")):
             ap.error(miss)
@@ -218,6 +225,7 @@ def main(argv=None) -> int:
         from .keyboard import validate
         from .runtime.runner import VK, run, serve
         cfg = Config()
+        cfg.motor.use = a.motor
         cfg.keys.attack, cfg.keys.jump = a.attack or cfg.keys.attack, a.jump or cfg.keys.jump
         cfg.keys.basic_attack = a.basic_attack or cfg.keys.basic_attack
         if miss := cfg.keys.unbound(("attack", "basic_attack", "jump", "hp_potion", "mp_potion")):   # the hunt's

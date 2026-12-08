@@ -421,7 +421,30 @@ class Events:
 
 
 @dataclass
+class Motor:
+    """The execution layer (PLAN-motor.md; neuro/motor/): the key clock and the Motor."""
+    use: str = "old"                # "new" = the Motor (`--motor new`); "old" = the KeyDriver (runtime/keys.py)
+    link_ms: float = 5.3            # behind the board: a command's write -> Windows sees the key, the median
+                                    # (PLAN-motor measurement 5: 5.27, max 8.97; the board's 8 ms poll). Re-measure
+                                    # when the board, the adapter or its latency timer changes
+    deadman_s: float = 1.0          # a tick this long after the last one releases everything first (the firmware's
+                                    # own dead-man: 1 s without a command)
+    beat_s: float = 0.1             # the board's heartbeat from `motor.tick`: at most this often
+    spin_s: float = 0.0015          # the clock sleeps until this long before an event, then spins
+    late_s: float = 0.0005          # a write this long after its due time is marked `late` in keys.jsonl
+    switch_s: float = 0.0           # Python's thread switch interval while the Motor runs (0 = left as it is, 5 ms):
+                                    # how long the clock's thread can wait for the interpreter while the hunt loop
+                                    # holds it. Measured with no board (tools/hw/motor_bench.py none, 2026-12-08),
+                                    # written after the due time p99 / max: the real perception 0.013 / 0.015 ms as
+                                    # it is, 0.34 / 0.43 at 0.5 ms (and the tick 3 % slower); 10 ms of pure Python
+                                    # in every 16 (`--load burn`) 8.8 / 9.1 ms as it is, 0.09 / 0.11 at 0.5 ms
+    timer_ms: int = 0               # Windows' timer resolution asked for while the Motor runs (winmm.timeBeginPeriod;
+                                    # 0 = left as it is): measured under `--load burn`, no gain beside switch_s
+
+
+@dataclass
 class Config:
+    motor: Motor = field(default_factory=Motor)
     keys: Keys = field(default_factory=Keys)
     perception: Perception = field(default_factory=Perception)
     safety: Safety = field(default_factory=Safety)

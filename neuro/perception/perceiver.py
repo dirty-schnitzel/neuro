@@ -104,6 +104,8 @@ def _patches(blob):
 
 
 class Perceiver:
+    keys = None                 # our key events of this frame (`observe`), None: not known
+
     def __init__(self, cfg: Config, self_template: np.ndarray, kit: MapKit | None = None, lie_detector=None,
                  locator=None):
         """`kit` None: no map - our tag, HUD, Lie Detector and minimap only (on the CPU)."""
@@ -163,6 +165,8 @@ class Perceiver:
         self.profile_watch = None
         self.shadow_error = None                        # the error that switched the shadow off (`_shadow`)
         self.mob_events = []                           # its events of this frame (+ us and the players')
+        self.ours = None                                # (track/measure.SelfMeasure, track/events.Events): `_ours`
+        self.our_events = []                            # events.py's events of this frame (with our keys only)
         if self.world is not None and cfg.track.shadow and kit.graph is not None:
             from ..track.evidence import Gpu
             from ..track.kinds import kinds
@@ -172,6 +176,7 @@ class Perceiver:
             from ..track import facts as registry
             t = cfg.track
             self.registry = registry.base(cfg)          # the facts registry (step 6): the kinds read and fill it
+            self.kit_mobs = kit.mobs
             from .. import profile                      # ... the character's profile in it, re-read when it changes
             self.profile_watch = profile.Watcher(profile.active())
             registry.add_profile(self.registry, self.profile_watch.profile)
@@ -280,8 +285,11 @@ class Perceiver:
             exact = self.slot_reader.facts()
         return hp, mp, pts, slots, exact
 
-    def observe(self, frame, t: float, cursor=None) -> Observation:
+    def observe(self, frame, t: float, cursor=None, keys=None) -> Observation:
+        """`keys`: our key events sent since the last frame, [{"t", "key", "down"}] on t's clock (motor.tick,
+        `--motor new`); None: not known (the KeyDriver, a replay) - the tracker's shadow then runs without them."""
         p = self.cfg.perception
+        self.keys = keys
         obs = Observation(t=t)
         f = self.facts = FrameFacts(t=t)                    # what this frame shows (facts.py); obs = facts + memory
         self.last_t = t
@@ -432,9 +440,10 @@ class Perceiver:
         """Us, the other players and the mob tracker (track/us.py, players.py, mobs.py) on this frame's facts and the
         fit's own tensors (the GPU evidence) -> `us`, `players.records`, `mob_tracker.records`, `mob_events`; then the
         spawn points (track/spawns.py, step 3b: `spawns.points`, its `spawn_seen` events). Parts `us_players`, `track`
-        and `spawns`. Our keys are not known here (Us without them: no facing, no walk-stuck rule) -
-        PLAN-tracker step 9 hands them in. Nothing reads any of it before step 9: so an error in it never ends a
-        hunt - it is printed once, kept in `shadow_error`, and the shadow is off for the rest of the run."""
+        and `spawns`. Our keys are known only with the Motor (`observe`'s `keys`, PLAN-motor M1): Us with them
+        (facing, the rope rule, the walk-stuck rule) and `_ours` (part `ours`); without them as before.
+        Nothing reads any of it before PLAN-utility's switch: so an error in it never ends a hunt - it is printed
+        once, kept in `shadow_error`, and the shadow is off for the rest of the run."""
         if self.mob_tracker is None:
             return
         try:
@@ -450,7 +459,7 @@ class Perceiver:
 
     def _shadow_frame(self, f):
         ui =[self.minimap or hud.UI_RECTS[0]] + list(hud.UI_RECTS[1:])
-        ev = self.us.update(f)
+        ev = self.us.update(f) if self.keys is None else self.us.update(f, self.keys)
         self.players.begin(f, self.evidence, ours=self.us.box, ui=ui)   # its body question rides in the mob
         self._mark("us_players")                                       # tracker's evidence transfer (step 4b try 2)
         done, end_s = [], [0.0]
@@ -477,8 +486,33 @@ class Perceiver:
         if f.hp is not None or f.mp is not None:        # the accepted [cur/max] (`_pair`: a new max read twice)
             from ..track.facts import hud as hud_facts
             hud_facts(self.registry, self.hp_pair, self.mp_pair, f.t)
+        if self.keys is not None:                       # our keys are known (the Motor): the measurers, the events
+            self.our_events = self._ours(f, self.mob_events)
+            self._mark("ours")
         if self.registry._events:
             self.mob_events = self.mob_events + self.registry.drain()
+
+    def _ours(self, f, events) -> list:
+        """What the tracker needs our keys for (PLAN-motor M1; PLAN-tracker step 9's duty): our walk, climb, jump
+        and potions measured (track/measure.SelfMeasure -> the registry) and the events (track/events.Events: casts,
+        our hits, a death's credit, the HUD's steps and their causes) on this frame's records and events -> its
+        events of this frame (`our_events`: the tracker's own passed through, a death judged). In the shadow like
+        the rest: nothing reads it yet. Built on the first frame that has keys, from the profile as it is then."""
+        if self.ours is None:
+            from ..gamedata import load_skills
+            from ..track.events import Events
+            from ..track.measure import Hits, SelfMeasure
+            prof, skills = self.profile_watch.profile, load_skills()
+            self.ours = (SelfMeasure(self.registry, prof, skills),
+                         Events(prof, skills, self.kit_mobs, self.registry.get("us.stance_ms"), self.cfg.events,
+                                hits=Hits(self.registry)))
+        from ..track.graph import PLACES
+        measure, evs = self.ours
+        u, p = self.us, self.us.place
+        measure.update(f.t, u, self.keys)
+        me = (p.x, p.y) if u.seen and p is not None and p.x is not None else None
+        return evs.update(f.t, self.keys, {"hp": f.hp, "mp": f.mp, "exp": f.exp_points}, me,
+                          PLACES[p.place] if me is not None else None, self.mob_tracker.records, events)
 
     def _look(self, trs) -> list:
         """The search around tracks (step 3.4; world.update's `look`): the fit's look at each track's predicted

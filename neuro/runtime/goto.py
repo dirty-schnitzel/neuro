@@ -19,7 +19,7 @@ from ..keyboard import FocusLost, foreground_title
 from ..nav.selfstate import SelfTracker
 from ..perception.perceiver import Perceiver
 from . import window
-from .keys import KeyDriver
+from ..motor import make_driver
 from .recorder import Recorder
 from .runner import _init_map, _picture, _setup, alarm, lie_alarm, refuse
 
@@ -78,7 +78,8 @@ def _tour(rig, rec, t0, say, seconds, to, seed) -> str:
     rig.locator.origin = None
     perceiver = Perceiver(cfg, rig.self_tag, rig.kit, lie_detector=rig.lie, locator=rig.locator)
     me = SelfTracker(nav, cfg.nav)
-    driver = KeyDriver(kb.send, kb.focused, hz, cfg.humanize).start()
+    driver = make_driver(cfg, kb, hz, t0, rec.out)
+    motor = driver if cfg.motor.use == "new" else None      # (--motor new: neuro/motor/motor.py)
     keymap = {"jump": cfg.keys.jump}
     rng = random.Random(seed)
     tr, trip_t0, pause_until = None, None, 0.0
@@ -97,7 +98,10 @@ def _tour(rig, rec, t0, say, seconds, to, seed) -> str:
                 window.guard(screen)                 # aimed before and after: the frame is the whole game picture
                 tg = time.perf_counter()
                 t = tg - t0
-                obs = perceiver.observe(frame, t, screen.cursor())
+                if motor is not None:                # the heartbeat; our keys sent up to this frame -> the tracker
+                    obs = perceiver.observe(frame, t, screen.cursor(), keys=motor.tick(t))
+                else:
+                    obs = perceiver.observe(frame, t, screen.cursor())
                 tp = time.perf_counter()
                 s = me.update(t, obs.me_map, obs.map_pos, driver.want)
                 if obs.lie_detector:
@@ -184,6 +188,8 @@ def _tour(rig, rec, t0, say, seconds, to, seed) -> str:
         driver.stop()
         rig.kb.release_all()
     say(status)
+    if motor is not None:
+        say(motor.late_line())
     say(f"trips {dict(trips)}")
     for kind, (n, ok, secs, exp) in sorted(kinds.items()):
         secs, exp = sorted(secs), sorted(exp)

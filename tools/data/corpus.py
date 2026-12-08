@@ -790,6 +790,17 @@ def map_folder(map_id: int | None) -> str:
     return "_unknown" if map_id is None else f"{safe(map_json(map_id).get('name') or 'map')} ({map_id})"
 
 
+def bot_keys(run: Path) -> bool:
+    """A hunt's keys are the bot's: it has no keys.jsonl (the KeyDriver), or one whose every line is marked "inj"
+    (the Motor writes its own keys there, `--motor new`; an observe run's are the player's, unmarked)."""
+    p = run / "keys.jsonl"
+    if not p.exists():
+        return True
+    with open(p, encoding="utf-8") as f:
+        keys = [json.loads(l) for l in f if l.strip()]
+    return bool(keys) and all(k.get("inj") for k in keys)
+
+
 def bot_played(facts: dict, t0: float, t1: float) -> bool:
     """Did the bot play during t0..t1 of a recording `serve` made with its F5 / F6 keys? Its session.json lists the
     hunts that ran in it (runtime/record.py Tape: `hunts`, each with `bot` and t = [from, to] on the recording's
@@ -1323,7 +1334,7 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
     keys = _keys(run)
     ticks = (run / "ticks.jsonl").exists()
     by = ("record" if (facts.get("by") or meta.get("by")) == "record" else
-          "bot" if ticks and not (run / "keys.jsonl").exists() else "observe" if ticks else meta.get("by"))
+          "bot" if ticks and bot_keys(run) else "observe" if ticks else meta.get("by"))
     dev = dev_maps()
     bnds = bnds if files else bounds(segs, len(rows))
     lines = [_line(ses, k, s, b, rows, attack, marks, keys, start, facts, by, dev)

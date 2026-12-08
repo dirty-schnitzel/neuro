@@ -320,7 +320,7 @@ class Us:
         self.tag = OurTag(self.cfg)
         self.place = Place(self.graph, self.cfg) if self.graph is not None else None
         self.held = set()
-        self.keys_known = False              # our keys were ever handed in (live: not until PLAN-tracker step 9)
+        self.keys_known = False              # our keys were ever handed in (live: with the Motor, `--motor new`)
         self.facing = 0
         self.seen = False
         self.box = None                      # our tag on the screen this frame (x, y, w, h, list index or None)

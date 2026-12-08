@@ -11,7 +11,9 @@ What differs from SendInput, and why:
 - a key-down for a key that is already down is not sent: the KeyDriver repeats a held key itself, a real
   keyboard is repeated by Windows (its own delay and rate);
 - the firmware lets go of everything when no command came for 1 s (its dead-man), so a heartbeat is sent while
-  the bot is quiet; when the dead-man fires all the same, what we believed down is forgotten;
+  the bot is quiet (by this module's own thread; while the Motor has keys to send, `own_beat` is False and the
+  heartbeat is `beat()`, called from the hunt loop's `motor.tick` - PLAN-motor E2: a loop that hangs must not
+  keep the board fed); when the dead-man fires all the same, what we believed down is forgotten;
 - the board must answer: at start-up `R` and `T` must be answered within `start_s` or the constructor raises (a
   wrong port, the TX / RX wires, the Leonardo's own USB plug out - the adapter takes the bytes all the same);
 - a link that fails never raises into the key thread: `ok` turns False when a write fails (the adapter's cable
@@ -90,6 +92,7 @@ class Leonardo:
         self._probe_seq, self._probe_answer, self._probe_got = None, None, threading.Event()
         self._buf = b""
         self.heartbeat_s = heartbeat_s
+        self.own_beat = True                   # False: the heartbeat comes from `beat()` (motor.tick), not this thread
         self._stop = threading.Event()
         self._threads = []
         if threads:
@@ -366,11 +369,18 @@ class Leonardo:
 
     def _beat_loop(self) -> None:
         while not self._stop.wait(self.heartbeat_s / 2):
-            if not self.ok:                            # (asking also finds a board that went silent)
-                self._probe()
-                continue
-            if self.clock() - self.last_write >= self.heartbeat_s:
-                self._write("H")
+            self._beat_once()
+
+    def _beat_once(self) -> None:
+        if not self.ok:                                # (asking also finds a board that went silent)
+            self._probe()
+        elif self.own_beat and self.clock() - self.last_write >= self.heartbeat_s:
+            self._write("H")
+
+    def beat(self) -> None:
+        """One heartbeat now, from the caller (PLAN-motor E2: `motor.tick`, while `own_beat` is False - a hunt
+        loop that hangs stops calling, and the firmware's dead-man lets go 1 s later)."""
+        self._write("H")
 
     def mark(self) -> tuple:
         """The counters now: `stats(mark)` then counts from here (one hunt of a serve that stays loaded)."""

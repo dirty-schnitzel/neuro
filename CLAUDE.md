@@ -80,6 +80,7 @@ lives: the last section.
 .venv\Scripts\python tools\data\corpus.py list [--stays]              # what the bank holds
 .venv\Scripts\python tools\data\unpack.py RUN [frames] [--out DIR]    # PNG files out of a video
 .venv\Scripts\python tools\perf\bench.py [--baseline]                 # tick speed against the baseline
+.venv\Scripts\python tools\hw\motor_bench.py COM8|none [--driver old]   # the key clock's timing through the board (none: nothing pressed)
 .venv\Scripts\python tools\perc\replay\gate.py [--quick]              # the perception gate: the same tracks before / after
 ```
 A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis tools: `tools/combat/probe/README.md`,
@@ -94,6 +95,7 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | `scene.py`, `perception/` | the scene model + scene camera; `perceiver.py` frame -> Observation; `vote.py` + `fit.py` the mobs; `world.py` the tracker; `drops.py` (in shadow); `facts.py` FrameFacts; `selfpos.py`, `tags.py`, `hud.py`, `liedetector.py`; `slots.py` the hotkey reader; `meters.py` the mobs' HP meters; `../cover.py` |
 | `track/` | the new tracker (PLAN-tracker.md; in the Perceiver's shadow, nothing reads it yet): `graph.py` the map's graph + placement; `us.py`, `players.py`, `mobs.py`, `drops.py`, `spawns.py`; `kinds.py`, `evidence.py`, `state.py`; `facts.py` the facts registry, `measure.py`; `events.py` the events (not wired yet) |
 | `nav/` | `navmap.py` platforms / ropes / routes; `identify.py` which map; `localize.py` the minimap window + our place; `selfstate.py`; `sim.py` |
+| `motor/` | the execution layer (PLAN-motor.md; `--motor new` on run / serve / goto, the KeyDriver stays the default): `clock.py` the key clock (a thread: each key event written at its due time), `motor.py` the Motor (the KeyDriver's verbs, the board's heartbeat from `motor.tick`, the bot's keys -> keys.jsonl and the tracker) |
 | `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py` |
 | `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `goto.py` |
 | `gamedata.py`, `livemap.py` | `assets build`; the console map |

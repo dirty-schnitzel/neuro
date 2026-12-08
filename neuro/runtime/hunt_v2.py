@@ -1,5 +1,5 @@
 """The live loop of a hunt (`run` / `serve`): capture -> perceive (the scene camera, the fit's mobs + the tracker,
-our exact position) -> BrainV2 -> KeyDriver. Same safety as every hunt: Lie Detector -> keys up + siren + stop, HP
+our exact position) -> BrainV2 -> KeyDriver (`--motor new`: the Motor, neuro/motor/). Same safety as every hunt: Lie Detector -> keys up + siren + stop, HP
 stop, game not focused / game window moved or not 1366x768 (runtime/window.py) -> keys up, pause. Starts only where
 the scene camera can work (runner.refuse: a clean map, the native window). The scene camera not found on a tick
 (lost mid-hunt, or not found yet at the start) -> every key released, no brain step, until it is found again (logged
@@ -16,7 +16,7 @@ from . import window
 from ..nav.selfstate import SelfTracker
 from ..perception.perceiver import Perceiver
 from .exp_meter import ExpMeter
-from .keys import KeyDriver
+from ..motor import make_driver
 
 
 def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
@@ -45,7 +45,8 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
     say(f"brain v2 (combat): weapon {brain.reach.weapon} (attack speed {brain.reach.attack_speed}, swing "
         f"{brain.reach.swing_s:.2f} s), sure reach {s0.lo:.0f}..{s0.hi:.0f} px in front "
         f"(maybe {m0.lo:.0f}..{m0.hi:.0f}), attack {cfg.keys.attack} / plain {cfg.keys.basic_attack}")
-    driver = KeyDriver(kb.send, kb.focused, hz, cfg.humanize).start()
+    driver = make_driver(cfg, kb, hz, t0, rec.out)
+    motor = driver if cfg.motor.use == "new" else None      # (--motor new: neuro/motor/motor.py)
     sent0 = sender_mark()                        # --arduino: the board's counters at this hunt's start
     status, start, frames_n = "ok", time.perf_counter(), 0
     speed = []                                   # (tick ms, perceiver parts) per tick: the speed line at the end
@@ -67,7 +68,10 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
                 if tap is not None:                  # serve's F5 / F6 recording: only queues the frame
                     tap(frame, tg)
                 t = tg - t0
-                obs = perceiver.observe(frame, t, screen.cursor())
+                if motor is not None:                # the heartbeat; our keys sent up to this frame -> the tracker
+                    obs = perceiver.observe(frame, t, screen.cursor(), keys=motor.tick(t))
+                else:
+                    obs = perceiver.observe(frame, t, screen.cursor())
                 tp = time.perf_counter()
                 if line := exp.update(t, obs.exp_points):
                     say(line)
@@ -126,6 +130,8 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
         driver.stop()
         rig.kb.release_all()
         say(f"keys: {driver.sent} key events sent")
+        if motor is not None:
+            say(motor.late_line())
         if sender_stats(sent0):
             say(sender_stats(sent0))
     elapsed = time.perf_counter() - start
