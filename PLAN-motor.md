@@ -394,7 +394,32 @@ times, humanizing off, a send that only notes the time; a write after its due ti
 So the thread's risk of measurement 4 (9.4 ms under a pure-Python main thread) is real but not what the
 perception does: it gives the interpreter up often enough. `switch_s` is the lever if a live hunt shows otherwise.
 
-**Still to run: the timing on the board, then the live 3 minutes** - numbers below when taken.
+**The timing on the board, run 1 (2026-12-08; `motor_bench.py COM8`, the board in this PC, 5 minutes of the keys of
+`20261126_202434_4#0` = 856 presses, 1,712 key events typed as F13..F24, the perception's replay back to back in
+the main thread: tick p50 12.2 ms, p90 18.0, max 104; outputs `F:\dev\maple-corpus\work\motor\m1\run1_new\`,
+`run1_old\`). Every gate row MET; the user re-evaluates the gate (the STARTED paragraph) - not answered yet.**
+| Gate row | Gate | The Motor | Today's KeyDriver (`--driver old`, the "before") |
+|---|---|---|---|
+| a command written after its due time, ms: p50 / p99 / max | p99 <= 1.0, max <= 8 | 0.13 / **0.54** / **7.35** (met) | 11.8 / 29.1 / 33.2 |
+| seen by this PC's hook after its due time, ms: p50 / p99 / max | reported (measurement 5: 5.27 / - / 8.97) | 5.11 / 8.91 / 15.5 | 16.9 / 35.7 / 41.1 |
+| keys seen over 18 ms after their due time | 0 | **0** (met) | 759 of 1,712 |
+| a hold as seen within 9 ms of the hold asked | >= 99 % of presses | **99.65 %** (met; p50 2.6 ms, p99 7.5, max 11.8) | 56.3 % (p50 7.7, p99 20.5, max 27.5) |
+| keys lost / doubled / out of order | 0 | **0 / 0 / 0** (met) | 0 / 0 / 0 |
+| flagged injected | 0 | **0** (met) | 0 |
+| the grid as seen: period, R (the holds' too) | reported | 8.0 ms, 0.997 | 8.0 ms, 0.996 |
+| the grid of the writes' gaps | - | 7.5 ms, R 0.98 (the recording's own) | 15.75 ms, R 0.92 (Windows' timer) |
+| the write -> the hook (the link), ms: p50 / p99 / max | - | 4.94 / 8.78 / 15.4 | 4.99 / 14.3 / 16.9 |
+| the board's line | - | 4,579 commands, 4,579 answered, 0 refused, dead-man 0 | 2,290 / 2,290 / 0 / 0 |
+- The Motor's max is ONE event (a key-up 7.3 ms late at 307 s; the next 2.5, 2.5, 2.1 ms; 9 of 1,712 over 1 ms; 23
+  at 0.5 ms or more). Its cause is not known. Not run on the board: `switch_s` 0.5 ms (on the user's word).
+- "Written" is taken after the serial write returns: ~0.12 ms more than the no-board table's.
+- One key of each run reached the hook 15-17 ms after its write (measurement 5's max: 8.97 ms on 1,000).
+- The user typed during run 1's first seconds (136 other key events in the hook's log, none injected): they are
+  not the board's F-keys and not in the numbers; all 1,712 of the board's came back.
+- The KeyDriver's own repeats of a held key are no writes (`Leonardo.send` drops them): `run1_old` was analysed
+  again with them left out (`report.json` keeps the first analysis), and the bench now leaves them out itself.
+
+**Still to run: the live 3 minutes** (after the user's word on the gate).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.

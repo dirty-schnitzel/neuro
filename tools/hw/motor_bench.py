@@ -296,17 +296,15 @@ def main() -> int:
                                    repr(t0)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, cwd=str(ROOT))
         print("the hook: " + logger.stdout.readline().strip(), flush=True)
 
-        def send(key, up):
-            keyboard._send(key, up)
-            sent.append({"t": time.perf_counter() - t0, "key": key, "down": not up})
-    else:
-        down = set()
+    down = set()
 
-        def send(key, up):
-            if up != (key in down):                      # a driver's own repeat of a held key: the board drops it
-                return
-            (down.discard if up else down.add)(key)
-            sent.append({"t": time.perf_counter() - t0, "key": key, "down": not up})
+    def send(key, up):
+        if up != (key in down):                          # the KeyDriver's own repeat of a held key: the board
+            return                                       # (Leonardo.send) drops it, so it is no write
+        (down.discard if up else down.add)(key)
+        if board:
+            keyboard._send(key, up)
+        sent.append({"t": time.perf_counter() - t0, "key": key, "down": not up})
     focused = (lambda: leo.ok) if board else (lambda: True)
     hcfg = Humanize()
     hcfg.react_min_s = hcfg.react_max_s = hcfg.release_min_s = hcfg.release_max_s = hcfg.tap_gap_s = 0.0
