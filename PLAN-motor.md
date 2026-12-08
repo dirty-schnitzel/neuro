@@ -26,6 +26,32 @@ its way: phase 2 (M4-M5) waits for it. The bank is not re-recorded for the card:
 game's timings do not depend on how the picture reaches this PC. The package is `neuro/` since the rename (this file
 said `maplebrain/` until today).
 
+**DECIDED 2026-12-08, after M1's timing run 1 (the user, to the plan manager).** These override the text below
+where it says otherwise; the places that changed say so.
+1. **M1's gate accepted** as written (run 1 met every row), and **M1's four small differences accepted** (Step M1,
+   "What differs from the plan's text"). M1's live 3 minutes are next; they are not blocked by anything below.
+2. **The characters.** Every live run on this PC - through the board or through SendInput - is on **JenkinsJob2**
+   (Thief, level 13, the claw Garnier: attackSpeed 5, no Booster; Keen Eyes 6; its profile does not exist yet).
+   **Beeperz is only recorded: no live runs.** M1's and M3's live runs are on JenkinsJob2 through the board.
+3. **PLAN-utility's live gates run through SendInput** on this PC (no `--arduino`; the Motor's own path when it has
+   no link). Keys flagged injected are always OK on this PC, "as long as it doesn't hurt the end goal of arduino
+   keys + card". The board path is checked live by M1 and M3 here, and on the challenge server by M4-M5.
+4. **No grid and no other real work on the SendInput path**: E2's 7.5 ms grid for the SendInput fallback is dropped
+   (the repeat M1 built stays: it exists). **No software dead-man** for SendInput either (a hung loop on SendInput
+   keeps its keys held, as the KeyDriver does today; stop rule 5 still stops a run that leaves a key down).
+5. **M2's simulations through the board** (the user's idea): the synthesized key stream played through the board
+   (as `tools/hw/motor_bench.py` does), so the grid is the board's real one and no grid is simulated. How the
+   development runs and the gate's runs are split, and what this does to question 5, is the amendment session's.
+6. **The character as a variable** (the user): attack speed, range, move speed and jump height differ by character
+   and level - JenkinsJob2 slower, fewer jump-shots, shorter range; a higher-level character faster with a longer
+   range - "but the core principles and gameplay stay". The low level is temporary: "the full speed (even faster than
+   Beeper's) will be the more final state, so the low level fitting is less important". What the plans write as
+   Beeperz's constants (the 0.705 s cycle, the 85 px hop, the shooting distances in px, the gates measured on him) is
+   to be read from the facts registry or made relative to the character: **an amendment session (Fable) of this plan
+   and PLAN-utility** - its prompt is under "Session prompts". **M2 waits for it**; M1 does not.
+7. **The order:** the user records JenkinsJob2's reference footage, then Beeperz's 30-minute reference (PLAN-utility),
+   then the amendment session runs.
+
 ## The user's goal (2026-11-28, their words)
 "Design a two tier (hierarchical) Utility AI as the project's brain ... **design the execution part too, humanized
 input**." "The behavior should be maximizing exp/hour while remaining humanlike." The project's first goal (CLAUDE.md):
@@ -211,6 +237,8 @@ The Motor has the KeyDriver's verbs (`hold`, `tap`, `busy`, `cancel_taps`, `held
   keyboard) is applied only where no board is in the path: the fake clock of the offline tests (E5) and the SendInput
   fallback - there as approved: an event goes out on the first tick at or after its due time, the grid's phase drawn at
   start and drifting slowly, a small jitter per send, both rates measured from the recordings in step M2.
+  **2026-12-08 (the user): no grid on the SendInput path, and M2's simulations go through the board (DECIDED
+  2026-12-08, 4-5); whether the offline fake clock keeps one is the amendment session's.**
 - **No repeat of its own** behind a board: Windows repeats the board's held key. (The SendInput fallback repeats as
   the KeyDriver does today, with the delay and rate read from Windows' own keyboard settings, `SystemParametersInfoW`.)
 - **The focus guard** (phase 1): before each send the game must be the foreground window, else every key up and
@@ -342,7 +370,7 @@ M1 and M3-M5 are proposed (the amendment of 2026-12-06).
 |---|---|---|---|
 | **M1** | **Phase 1. The Motor's shell and its key clock, through the board.** `motor/clock.py` (the thread: due times, sleep then spin, cancel, its log), `motor/motor.py` with the old verbs, the heartbeat from `motor.tick`, `--motor new` for `run` / `serve` / `goto` beside `--arduino PORT [--forward-keys]`; `tools/hw/motor_bench.py` (a scripted key stream through the Motor and the board, read back by this PC's key hook; `--driver old` = today's KeyDriver); our sent keys handed to the tracker (`Us.update(..., keys=)`, the measurers, the events of `track/events.py`: casts and our hits need them - PLAN-tracker step 9's duty, the user 2026-11-29) | **Tests** (a fake serial port: no board, no game): the old verbs' behaviour as `tests/test_keys.py` states it; behind a board no second key-down for a held key; focus lost or the link lost -> every key up within one tick; no heartbeat once the ticks stop, so the fake board's dead-man fires 1.0 s later, and a `motor.tick` after a gap over 1.0 s releases first; no key left down after stop; the bot's release leaves a key the user holds through the forwarder; `tests/test_leonardo.py` and `test_forward.py` green, unchanged. **Timing on the board** (no game: the board in this PC, Notepad in front, the user's hands off, the real perception running in the main process - `tools/perf/bench.py`'s replay, in the main folder; 5 minutes of the keys of `20261126_202434_4#0`): a command written after its due time p99 <= 1.0 ms, max <= 8 ms (one poll); seen by this PC's hook after its due time: p50 / p99 / max reported beside measurement 5's 5.27 / 8.97 ms, no key over 18 ms; a hold as seen within 9 ms of the hold asked on >= 99 % of presses; 0 keys lost, doubled or out of order; 0 flagged injected; the grid as seen (period, R) and the same numbers for today's KeyDriver (`--driver old`, the "before") reported. **Live** (`serve --arduino COM8 --motor new`, brain v2, 3 minutes on the map and character of the comparison hunt `runs\v2\20261205_233507_1`): the hunt runs as before by the user's eye; `keys.jsonl` written; 0 keys down longer than 3 s but walk keys; the board's line: 0 refused, dead-man 0; `late` p99 <= 1.0 ms; F8 during a held walk key leaves nothing down (the stuck key of 2026-12-06), once more with `--forward-keys`. `bot speed` not slower than the baseline | high |
 | **M2** | **Phase 1. The style file, the gestures, the likeness score** (offline, no board: the fake clock applies the recordings' own grid - E5). `tools/brain/style_fit.py`, `motor/library.py`, `motor/gestures.py`, the anchors and the hand rules in `motor.py`, `tools/brain/likeness.py` | **Fit** on `20261126_200826_2#0` + `20261127_235920_1#2`, **graded** on `20261126_202434_4#0` (stop rule 3). Re-synthesis: every statistic of E5 within the user-against-user distance + 0.05 (the table printed); the classifier's AUC <= the user-against-user AUC + 0.05; today's KeyDriver's AUC reported beside it. No instance replayed: in 10 synthesized minutes no three neighbouring events share their gaps to 0.1 ms with a recorded instance. Deterministic with humanizing off. A draw costs <= 0.05 ms | xhigh |
-| **M3** | **Phase 1. The gestures live, through the board** (`python -m neuro motor-check --character Beeperz --arduino COM8`, about 60 s on a quiet platform, the user watching): walk both ways, turns, jumps, a run of 12 jump-shots at nothing, 3 ground shots | a take-off 0.03-0.08 s after the jump press ("sent", E2) on >= 95 % of jumps; an MP step after >= 95 % of the attack presses made with MP and no swing running; the run's steady rhythm (the median of its cast -> cast gaps) within 0.03 s of the user's 0.705 s; the facing belief right on every shot (the star flies where we believe: by the user's eye); the board's line: 0 refused, dead-man 0; the live stream's likeness (this PC's key hook's log of the run) as M2's gate on the hand's statistics, its grid beside the user's forwarded keys' when that recording exists (E5) | medium |
+| **M3** | **Phase 1. The gestures live, through the board** (`python -m neuro motor-check --character Beeperz --arduino COM8` - 2026-12-08: on JenkinsJob2, its gates restated by the amendment session; about 60 s on a quiet platform, the user watching): walk both ways, turns, jumps, a run of 12 jump-shots at nothing, 3 ground shots | a take-off 0.03-0.08 s after the jump press ("sent", E2) on >= 95 % of jumps; an MP step after >= 95 % of the attack presses made with MP and no swing running; the run's steady rhythm (the median of its cast -> cast gaps) within 0.03 s of the user's 0.705 s; the facing belief right on every shot (the star flies where we believe: by the user's eye); the board's line: 0 refused, dead-man 0; the live stream's likeness (this PC's key hook's log of the run) as M2's gate on the hand's statistics, its grid beside the user's forwarded keys' when that recording exists (E5) | medium |
 | **M4** | **Phase 2. The Motor with no game window on this PC.** Waits for PLAN-card-perception's step 5 (the card perception feeding the tracker, `serve --card --observe`) and PLAN-second-pc P4 (the delay from a key to its picture). The board's USB plug in the second PC; `--card` beside `--arduino PORT`: no window of this PC is looked for, focused or guarded; the guard = the card's picture shows the game in its place (the window found, the scene camera found), else every key up; the path's delay in the windows of `motor.expect`'s checks and taken off the drawn reaction delays (never under the style's floor); the forwarder for two PCs (the user's keyboard here, typed by the board there and logged here - the only record of the user's keys on the second PC; nothing to swallow there) | **Tests:** the picture lost -> every key up within one tick, and nothing pressed by itself when it is back; the delay's arithmetic on a recorded card stream. **On the second PC** (the user at both PCs; judged by the card's picture and the user's eye): with a walk key held, the bot killed, then the serial cable pulled - the character stops within 1.0 s + the path's delay + 0.1 s, 3 of 3 each (PLAN-second-pc stop rule 3); the HDMI cable pulled - it stops, by the user's eye on the second PC's own screen, 3 of 3; nothing held after F8, 5 of 5; 2 minutes of the user's forwarded play: 0 commands refused, dead-man 0, and the user's word that it plays as their own keyboard does there | high |
 | **M5** | **Phase 2. The gestures on the second PC:** M3's run through the card (`motor-check --card --arduino PORT`, the user watching the second PC) | M3's gates with every frame's time corrected by the path's delay: the take-off, the MP step, the 0.705 s rhythm, the facing; the board's line: 0 refused, dead-man 0; the likeness on the Motor's own log (no hook can run there) against the user's forwarded keys of M4, on the hand's statistics. The windows that depend on the delay's spread (the take-off's) are fixed when P4 is measured, before the session starts | medium |
 
@@ -351,7 +379,7 @@ buff casts are checked live inside PLAN-utility's steps (they need drops, damage
 blocks nothing of phase 1 or of PLAN-utility**, whose steps and live gates all run on this PC through the board. M4
 starts when its two inputs exist; whether PLAN-utility's live gates are repeated on the second PC is decided then.
 
-## Step M1 (2026-12-08): built, the tests green; the board's timing run and the live run are next
+## Step M1 (2026-12-08): built, the tests green, the board's timing run met and accepted; the live run is next
 **Built** (branch `motor-build`): `neuro/motor/clock.py` (`KeyClock`: the events to come with their due times, a
 high-resolution wait that a new earlier event ends, then a 1.5 ms spin; the focus guard before every send; no grid;
 its own repeat only without a board, at Windows' own delay and rate), `motor.py` (`Motor`: the KeyDriver's verbs,
@@ -362,7 +390,7 @@ each key event's due time decided when the verb is called; `tick`), `motor/__ini
 like the rest, <= 0.2 ms a frame on the fixture). A Motor hunt writes `keys.jsonl`, so `tools/data/corpus.py` now
 tells a bot hunt by its keys all being `inj` (`bot_keys`).
 
-**What differs from the plan's text, each small:**
+**What differs from the plan's text, each small (accepted by the user, 2026-12-08):**
 - The heartbeat from `motor.tick` goes out at most every 0.1 s (`Motor.beat_s`), not on every tick: a tick is
   15-25 ms, and 50 commands a second would sit on the wire the keys use. The dead-man's chain is the same (the
   board lets go 1.0 s after the last command, so 0.9-1.0 s after a hang).
@@ -371,6 +399,7 @@ tells a bot hunt by its keys all being `inj` (`bot_keys`).
   pause makes no dead-man line and does not drop the keys the user holds through the forwarder.
 - A tap still waiting when its key is asked held is dropped (the KeyDriver played it after the hold ended).
 - The 7.5 ms grid for the SendInput fallback and the offline tests is left to M2, where its rates are measured.
+  (2026-12-08: the SendInput grid is dropped; the offline one is the amendment session's - DECIDED 2026-12-08, 4-5.)
 - `Motor.switch_s` (Python's thread switch interval while the Motor runs) exists and is off: see the numbers.
 
 **Tests** (`tests/test_motor.py` 30, `tests/test_motor_bench.py` 4; the gate's test rows each have one): the old
@@ -397,7 +426,7 @@ perception does: it gives the interpreter up often enough. `switch_s` is the lev
 **The timing on the board, run 1 (2026-12-08; `motor_bench.py COM8`, the board in this PC, 5 minutes of the keys of
 `20261126_202434_4#0` = 856 presses, 1,712 key events typed as F13..F24, the perception's replay back to back in
 the main thread: tick p50 12.2 ms, p90 18.0, max 104; outputs `F:\dev\maple-corpus\work\motor\m1\run1_new\`,
-`run1_old\`). Every gate row MET; the user re-evaluates the gate (the STARTED paragraph) - not answered yet.**
+`run1_old\`). Every gate row MET; the gate accepted as written by the user, 2026-12-08 (DECIDED 2026-12-08, 1).**
 | Gate row | Gate | The Motor | Today's KeyDriver (`--driver old`, the "before") |
 |---|---|---|---|
 | a command written after its due time, ms: p50 / p99 / max | p99 <= 1.0, max <= 8 | 0.13 / **0.54** / **7.35** (met) | 11.8 / 29.1 / 33.2 |
@@ -419,7 +448,11 @@ the main thread: tick p50 12.2 ms, p90 18.0, max 104; outputs `F:\dev\maple-corp
 - The KeyDriver's own repeats of a held key are no writes (`Leonardo.send` drops them): `run1_old` was analysed
   again with them left out (`report.json` keeps the first analysis), and the bench now leaves them out itself.
 
-**Still to run: the live 3 minutes** (after the user's word on the gate).
+**Still to run: the live 3 minutes**, on JenkinsJob2 through the board (DECIDED 2026-12-08, 2). It needs
+`profiles/JenkinsJob2.toml` first (its skills' levels and keys from the user). The comparison hunt
+`runs\v2\20261205_233507_1` (Perion Street Corner, a claw at attackSpeed 5) was run from `tmp-assassin-brain` with
+`--weapon claw --attack-speed 5`; whether brain v2 on `motor-build` needs those `[no-merge]` fixes for it is the live
+session's first check (never merged into `motor-build`).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
@@ -470,7 +503,9 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
    9.4 ms at worst - behind the board that moves about one key in six to the next poll (8 ms later), and at worst
    by two polls. What the real perception does to it is M1's first number. If M1's gate fails, the process is
    built (stop rule 2); it must then own the serial port and the forwarder's hook too.
-5. (2026-12-08, the user: the utility plan's 30-minute reference is made with `record` on the user's own keyboard,
+5. (2026-12-08, later: M2's simulations go through the board - DECIDED 2026-12-08, 5 - so this recording is what would
+   make the grid comparable too; asked again, not answered: the amendment session asks it.)
+   (2026-12-08, the user: the utility plan's 30-minute reference is made with `record` on the user's own keyboard,
    "no card no arduino, like before" - it is not this recording. The question stays open; it matters at M3.)
    **A recording of your own play through the board** (`serve --arduino COM8 --forward-keys`, F5 / F6; 10 minutes of
    assassin farming, or the utility plan's 30-minute reference itself)? With it the bot's live keys are graded
@@ -480,6 +515,50 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
    gated on the hand's statistics and the two grids are only reported (E5).
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
+```text
+Plan amendment (Fable, max): the character as a variable - PLAN-motor.md and PLAN-utility.md. A planner session:
+measure and prototype first, then amend; the amended sections are PROPOSED until the user's OK; nothing is built in
+neuro/. Start only when both reference captures are filed: JenkinsJob2's (labels thief, farming, jj2-reference) and
+Beeperz's 30-minute reference (labels assassin, farming, reference) - `tools\data\corpus.py list` - else stop and say
+which is missing.
+The user's words (2026-12-08): "I imagined the attack speed, range, move speed, jump height to be variable, not a model
+matched exactly on Beeper's state. Lower level characters like JenkinsJob2 will be slower, less jump shots, less
+attack speed, less range, while higher level ones will be faster with longer range. But the core principles and
+gameplay stay." "The whole slow speed and low level is a temporary state, while the full speed (even faster than
+Beeper's) will be the more final state, so the low level fitting is less important."
+Read: PLAN-motor.md - "DECIDED 2026-12-08" (decided: do not reopen), E2-E5, steps M2-M3, the stop rules, the
+questions; PLAN-utility.md - "In short", the measurements, B2-B6, B11, B14, the steps and their gates, the
+questions; neuro/track/facts.py and neuro/profile.py (docstrings), profiles/Beeperz.toml; docs/game_rules.md (the
+swing length, the jump); tools/brain/ (keys_anatomy.py, jumpshot.py, capload.py) and tools/perc/track/dump.py (a
+kept replay); claude_architecture.md, the planner's role. Branch motor-build, in its worktree
+.claude/worktrees/motor-build (both plans are there).
+Ask the user first, before measuring: JenkinsJob2's skills with their levels and its keys (-> profiles/JenkinsJob2.toml,
+a doc of the profile's kind, no code); the map its live runs use; what "the final state" is (the character, job and
+level aimed at) - the relative units are chosen to scale toward it.
+Questions the session answers, each with numbers:
+1. On the user's two characters, which statistics of the key stream and the play are the hand's (the same on both:
+   holds, chords, the anticipation gaps, the tempo) and which scale with the character (the shooting distance, the
+   cast rhythm, the shares of jump-shot / in place / ground / held, the hop, the visits' length)? Do the scaling ones
+   line up once made relative to the character's facts (the box, the swing, the air time, the walk speed)? Which do
+   not, and why? JenkinsJob2's facts (swing, air time, box with Keen Eyes 6, Lucky Seven's MP) from the client files
+   and its footage; its kept replay needs its tag picture, cut from its own footage.
+2. Every constant of Beeperz's in both plans (the 0.705 s cycle, the 0.63-0.70 s swing, the 85 px hop, the 65 px
+   punch zone, the shooting distances 131 / 214 / 344 px, rho's start, ...): read from the facts registry, or stored
+   relative in the style file - which, and in what unit.
+3. The gates, split: "works on any character" (pass / fail on JenkinsJob2: the rhythm against its own swing and air
+   time, the MP step a cast, no shot out of range, 0 stuck, 0 deaths, no key left down, the brain's ms) and "like the
+   user" (reported beside the user's until a character near the final state). M3's gates and PLAN-utility's live
+   gates restated for JenkinsJob2 on its map, through SendInput for PLAN-utility (DECIDED 2026-12-08, 3).
+4. M2 graded through the board (DECIDED 2026-12-08, 5): what runs on a fake clock during development and what goes
+   through the board for the gate (stop rule 6: at most 5 minutes a run, Notepad in front, the user's go); whether the
+   offline fake clock keeps a grid; question 5 (a recording of the user's play through the board) asked again.
+The measurements of 3 calls or more go to subagents (Opus or Sonnet, medium; CLAUDE.md's brief: the question, the
+data, what is ruled out, no expected answer; method, n, spread, "what surprised me"); their scripts in tools/brain/,
+their outputs in F:\dev\maple-corpus\work\utility-plan\amend\. Not this session's: M1's live run; anything in neuro/.
+Output: both plans amended (a dated "AMENDED" paragraph at each plan's top naming what changed), the M2 and M3 prompts
+and PLAN-utility's step prompts rewritten, the questions for the user listed. Commit on motor-build; end with the
+`handoff` skill.
+```
 ```text
 Motor, step M1 (phase 1: the Motor's shell and its key clock, through the Arduino board). Needs the user's answer 4.
 Read PLAN-motor.md - "The key path", Words, measurements 3-5, E1, E2, E4's verbs, step M1, the stop rules -
@@ -497,7 +576,8 @@ before a speed number is taken); the live 3 minutes with the user. Numbers into 
 missed: stop.
 ```
 ```text
-Motor, step M2 (phase 1: the style file, the gestures, the likeness score). Needs M1 and the user's answers 1 and 3.
+Motor, step M2 (phase 1: the style file, the gestures, the likeness score). Needs M1, the user's answers 1 and 3, and
+the amendment session (DECIDED 2026-12-08, 6): this prompt is rewritten by it.
 No board, no game: the fake clock applies the recordings' own grid (E2, E5). Read
 PLAN-motor.md - measurements 1-2, E3-E5, step M2, the stop rules - and tools/brain/keys_anatomy.py, jumpshot.py,
 jumpshot_kinds.py, capload.py. Branch motor-build. Build tools/brain/style_fit.py (-> styles/<name>.json),
@@ -507,7 +587,8 @@ game. Numbers and the statistics table into the plan under "Step M2"; a gate mis
 ```
 ```text
 Motor, step M3 (phase 1: the gestures live, through the board). Needs M2, the user's answer 5 and the user at the
-game with Beeperz on a quiet platform, the board plugged in. Read PLAN-motor.md - "The key path", E2, E4, E5's last
+game with JenkinsJob2 (not Beeperz: DECIDED 2026-12-08, 2) on a quiet platform, the board plugged in, and M3's gates as
+the amendment session restated them. Read PLAN-motor.md - "The key path", E2, E4, E5's last
 point, step M3 - and docs/arduino.md. Branch motor-build. Build `python -m neuro motor-check` (with
 `--arduino PORT`; this PC's key hook logs the run), run it with the user watching, read the run with the run-analyst
 agent. Numbers into the plan under "Step M3"; a gate missed: stop.

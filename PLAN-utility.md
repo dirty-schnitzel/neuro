@@ -16,6 +16,13 @@ live gate of this plan runs on this PC with `--arduino PORT` (PLAN-motor's phase
 which waits for the capture card's perception) is in no step here. Nothing else changes in this file: the brain talks
 to the Motor's verbs, not to the key path.
 
+**2026-12-08 (the user; PLAN-motor.md, "DECIDED 2026-12-08"):** this plan's live gates run on this PC **through
+SendInput** (no `--arduino`; keys flagged injected are OK here), on **JenkinsJob2** (Thief, level 13, Garnier) - Beeperz
+is only recorded, no live runs. The character is a variable: what this file writes as Beeperz's constants and the
+gates measured on him are to be read from the facts registry or made relative - **an amendment session (Fable) of
+both plans**, prompt in PLAN-motor.md "Session prompts", after JenkinsJob2's reference footage and Beeperz's 30-minute
+reference are recorded. Step 1 waits for it.
+
 ## The user's goal (2026-11-28, their words)
 - "Design a two tier (hierarchical) Utility AI as the project's brain."
 - "A few goals to start with are: Combat, Potion, Buff, Loot, Rest." "The main focus is the combat loop within a
