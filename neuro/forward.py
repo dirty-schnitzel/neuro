@@ -249,6 +249,12 @@ def remote_loop(fwd: Forwarder, link, pressed, say=print, poll_s: float = 0.03, 
     return 0
 
 
+def stamped(say, now=time.localtime):
+    """`say` with the date and time of day in front: `neuro forward` stays up for hours, overnight too, and a lost
+    link must say when (2026-12-08)."""
+    return lambda msg: say(f"{time.strftime('%m-%d %H:%M:%S', now())} {msg}")
+
+
 def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "printscreen") -> int:
     """`neuro forward --arduino PORT`: this PC's keyboard types on the PC the board's USB plug is in. No game
     window, no profile, no bot. PORT is the USB-to-TTL adapter's port on THIS PC; `switch` a name of
@@ -257,6 +263,7 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "prints
     import ctypes
     import winsound
     from .leonardo import Leonardo
+    say = stamped(say)                             # every line, the board's own ones too (lost, probe, dead-man)
     if not ctypes.windll.shell32.IsUserAnAdmin():
         say("note: not elevated - while an elevated window of this PC is in front, its keys are not forwarded")
     try:

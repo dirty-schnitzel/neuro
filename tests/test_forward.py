@@ -1,9 +1,11 @@
 """The user's keys through the board (neuro/forward.py): the rule on hook events, no hook and no board."""
+import time
+
 import pytest
 
 from neuro.__main__ import main
 from neuro.forward import (BACK, KEYS, LLKHF_EXTENDED, LLKHF_INJECTED, LLKHF_UP, SWITCH_KEYS, USAGE, Forwarder,
-                           KeyHook, remote_loop)
+                           KeyHook, remote_loop, stamped)
 from neuro.keyboard import EXTENDED, SCAN
 from neuro.leonardo import CODES, DEADMAN
 from test_leonardo import link
@@ -423,6 +425,14 @@ def test_without_a_switch_key_print_screen_goes_through_as_before():
     fwd, leo, ser, clock = remote_rig()
     hook = KeyHook(fwd)
     assert hook.handle(*PRTSC) is False and hook.take_switch() is False
+
+
+def test_every_line_of_the_forward_command_says_the_time_of_day():
+    """Left overnight 2026-12-08, the link was lost and nothing said when (the user: "not sure when it happened")."""
+    said = []
+    say = stamped(said.append, now=lambda: time.struct_time((2026, 12, 8, 6, 41, 9, 0, 342, -1)))
+    say("arduino: the link on COM8 is lost")
+    assert said == ["12-08 06:41:09 arduino: the link on COM8 is lost"]
 
 
 def test_the_forward_command_needs_the_adapters_port_and_a_known_switch_key():
