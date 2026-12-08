@@ -5047,3 +5047,25 @@ From "Waiting on the user":
 ## START HERE (2026-12-06): `PLAN-arduino-kick.md` APPROVED, next its step 1 (row 4c); tracker step 5b DONE, row 4a's next is PLAN-motor M1
 | 4c | **PLAN-arduino-kick.md: why the game is kicked after the Arduino's keys** (the user, 2026-12-06: every Arduino session was kicked, minutes after the board's keys; SendInput played levels 1-32 with no kick). Step 1: `tools/hw/kick_session.py`, then 6 sessions through the board (a 120 s hunt, then a hands-off wait of up to 15 min), gate 4 of 6 kicked; steps 2-6 scoped (one tap; the key stream; what Windows holds on the board; the stock identity; HID++; Arduino's core - only on the user's explicit OK). Branch `arduino-kick` off `arduino-kick-plan` | Opus, medium; the user at the game ~1-2 h | **APPROVED 2026-12-06; NEXT: step 1.** No kick is on disk yet (the survey of the 20 hunt folders of 12-05 / 06: `F:\dev\maple-corpus\work\arduino-kick\survey\`). Before each session: the board and the adapter plugged in, the old Logitech dongle unplugged, then a new start of the client; the user names each character's hunt spot and wait spot at its first session | the plan's "Session prompt, step 1" (`git show origin/arduino-kick-plan:PLAN-arduino-kick.md`) |
   is not saved and no hunt log says `--forward-keys`; `docs/arduino.md` still says two C52B receivers (the old dongle is
+
+## 2026-12-08 - open items: tracker findings, ideas from another bot, the rename (moved from HANDOFF.md)
+- **Found by step 5b on the assassin's Ant Tunnel IV (PLAN-tracker "Step 5b, 2026-11-29", its report; sheets in
+  `...\track-plan\step5b\report\sheets\`):** the mob tracker lets a remembered track be taken by the look-alike other
+  kind (Horny / Zombie Mushroom; its kind vote flips seconds later) - found 96.7 / 97.5 % (Line 1 98.9), ids kept
+  across a cover 91.4 / 86.6 % (94.7); mobs under the quick-slot bar and the minimap window; pickups drawn behind our
+  body end "found gone" (9 / 3 drops; Line 1 5); several deaths fit a drop 15 / 11 % (crowded kill spots); a player's
+  tag found 55 / 44 % of its life (68.8); our feet known 95.0 / 94.4 % (97.0: ladder rails over our tag);
+  `replay_drops.py` keeps only the keys q / w / e / z and a melee box. Events: chance 0.97 % on capture 1 is a thin
+  margin; Claw Booster's 100 s (Skill.img) not confirmed by footage; a buff's action 486 ms bracketed only to 0.47-0.54 s.
+- **Found by step 5 (2026-11-28):** the tracker starts a track on a dying body (events.py handles it, the tracker does
+  not); Slash Blast's mass kills: some die poses 0.3-0.45 s after the EXP step; Slash Blast's `hold = false` while held
+  `w` recast 13 times (holds counted for every skill key); Bubbling's die1 180 ms (file) where the prototype saw 150 / 183.
+- **Ideas from another bot, each for its phase (the user, 2026-11-22; HISTORY.md, "maplestory-automation"):**
+  perception, to plan and execute: a scrolling minimap placed by several patches agreeing on one shift (the wide
+  maps, below); the Execution rework: key-release locking, and a dead-man release (no tick ended for ~1 s -> every
+  key up); the tracker / data model: per mob, on our platform or not, from foothold heights; perception, lower
+  priority: any client window over the world -> a stop + "covered by a window".
+- **Found by step 4b tries 3-4:** the body question (`ask_columns`) costs ~0.3 ms on any frame that asks one tag or more - a cheaper check must cut the call, not the tags (open, only if the brain's speed budget needs it - step 9 is gone, the user 2026-11-29); a name cut by a rail whose other piece is not in the tag list looks whole ("FreakyRafiki"
+  as "Rafiki"); find_tags stretches a box over dark scenery ("FunKneel", perception); a light pillar reads 120 px.
+- **After the rename:** `gate.py --base` before 70948c6 stops with a git error (accepted by the user, 2026-12-06); old
+  pickles naming `maplebrain.*` load through `tools/perc/track/oldpickle.py`; old kept replays say `maplebrain_dirty`.

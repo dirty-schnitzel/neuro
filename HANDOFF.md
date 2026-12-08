@@ -69,22 +69,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   without a date: by-eye validation of every map (PLAN-data Sessions 2-3), the one gate list on the bank, the CPU mode.
 
 ## Open items (not scheduled; the detail is in the named file, or in HISTORY.md under the quoted words)
-- **Found by step 5b on the assassin's Ant Tunnel IV (PLAN-tracker "Step 5b, 2026-11-29", its report; sheets in
-  `...\track-plan\step5b\report\sheets\`):** the mob tracker lets a remembered track be taken by the look-alike other
-  kind (Horny / Zombie Mushroom; its kind vote flips seconds later) - found 96.7 / 97.5 % (Line 1 98.9), ids kept
-  across a cover 91.4 / 86.6 % (94.7); mobs under the quick-slot bar and the minimap window; pickups drawn behind our
-  body end "found gone" (9 / 3 drops; Line 1 5); several deaths fit a drop 15 / 11 % (crowded kill spots); a player's
-  tag found 55 / 44 % of its life (68.8); our feet known 95.0 / 94.4 % (97.0: ladder rails over our tag);
-  `replay_drops.py` keeps only the keys q / w / e / z and a melee box. Events: chance 0.97 % on capture 1 is a thin
-  margin; Claw Booster's 100 s (Skill.img) not confirmed by footage; a buff's action 486 ms bracketed only to 0.47-0.54 s.
-- **Found by step 5 (2026-11-28):** the tracker starts a track on a dying body (events.py handles it, the tracker does
-  not); Slash Blast's mass kills: some die poses 0.3-0.45 s after the EXP step; Slash Blast's `hold = false` while held
-  `w` recast 13 times (holds counted for every skill key); Bubbling's die1 180 ms (file) where the prototype saw 150 / 183.
-- **Ideas from another bot, each for its phase (the user, 2026-11-22; HISTORY.md, "maplestory-automation"):**
-  perception, to plan and execute: a scrolling minimap placed by several patches agreeing on one shift (the wide
-  maps, below); the Execution rework: key-release locking, and a dead-man release (no tick ended for ~1 s -> every
-  key up); the tracker / data model: per mob, on our platform or not, from foothold heights; perception, lower
-  priority: any client window over the world -> a stop + "covered by a window".
+- **Still open, the list moved to HISTORY.md ("2026-12-08 - open items: tracker findings, ideas from another bot,
+  the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
+  bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
 - **A lost scene camera** releases every key until it is found again, even on a 1-tick miss: to be handled as
   cases come up live (HISTORY.md "The deletion (DONE 2026-11-17)").
 - **Found by meowdb (2026-11-25, `docs/game_rules.md` A1, E1-E2):** `Nav.walk_speed` is 125 (Physics.img) where the
@@ -95,8 +82,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   screen's edge; the play area's bottom two rows (y 698-699) are not masked; our tag reader misses our tag when front
   scenery hides part of it; the mob finder's misses (PLAN-tracker "Step 3, 2026-11-24"); step 6b: no pose of ours is
   read (a cast with no MP cost cannot be timed).
-- **Found by step 4b tries 3-4:** the body question (`ask_columns`) costs ~0.3 ms on any frame that asks one tag or more - a cheaper check must cut the call, not the tags (open, only if the brain's speed budget needs it - step 9 is gone, the user 2026-11-29); a name cut by a rail whose other piece is not in the tag list looks whole ("FreakyRafiki"
-  as "Rafiki"); find_tags stretches a box over dark scenery ("FunKneel", perception); a light pillar reads 120 px.
 - **`PLAN-moving-scenery.md` is not valid UTF-8** (Read and Edit refuse it): converted on the user's word.
 - **Wide maps:** F7 recognises sideways-scrolling minimaps, but their canvas is not found (HISTORY.md, "minimap canvas
   on its opaque pixels"); locator + perception untested. To plan and execute (the user, 2026-11-22), idea above.
@@ -118,10 +103,14 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   command for a walk cut in the wrong place; "ONE gate list" on the bank agreed as a future plan session.
 - **To delete in the near future (the user, 2026-12-06):** `C:\Users\Yoav\.claude\projects\C--Users-Yoav-dev-maple-work`
   (~270 old transcripts, 4.3 GB; `memory\` already gone) and its 8 `...-claude-worktrees-*` siblings, on the user's day.
-- **After the rename:** `gate.py --base` before 70948c6 stops with a git error (accepted by the user, 2026-12-06); old
-  pickles naming `maplebrain.*` load through `tools/perc/track/oldpickle.py`; old kept replays say `maplebrain_dirty`.
+- **`neuro forward` (branch `forward-cmd`; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
+  link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
+  the board shows 046D:C52B with Logitech's driver name, and PC2's device history now holds the bootloader 2341:0036
+  (the ~8 s after a plug-in; the kick plan's D7).
 
-## Branches (2026-12-06)
+## Branches (2026-12-08)
+- **`forward-cmd`** (off `dev` at 52e7c36, pushed, worktree `.claude/worktrees/forward-cmd`): `neuro forward
+  --arduino PORT` (the user's keys typed on another PC; Print Screen = off / on) + the lost link's diagnosis.
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
   session's scratchpad) is not this layout's worktree - leave it to that session. `.claude/worktrees/`: `arduino-kick-plan`,
@@ -142,6 +131,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 
 ## Waiting on the user
 - **Merge `kick-watch` into `dev`** (kick recording; 613b13b). Then the kick plan's revision (row 4c).
+- **`forward-cmd`'s PR**, after its code review (`docs/prompts/forward-cmd-review.md`, Opus medium), then merge.
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): hunt `20261129_122124_4` missed one (best score 0.50; failed, Lie Detector
   room) - new kind or GPU look, unknown; no fix without footage (the user, 2026-11-29). Then
