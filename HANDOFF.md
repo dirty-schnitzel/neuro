@@ -134,8 +134,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   Nimble Body still "?").
 - **The utility plan's reference recording** (coming, the user 2026-11-29): 30 minutes of assassin farming on Ant
   Tunnel IV, `record --label assassin --label farming --label reference`; after its analysis the user answers
-  PLAN-utility question 2 (rest). "Will come soon" (2026-12-08). Through the board or not = motor question 5, open:
-  `serve --arduino COM8 --forward-keys` + F5 / F6 was never recorded live (a 2-minute try first).
+  PLAN-utility question 2 (rest). "Will come soon" (2026-12-08), made with `record` on the user's own
+  keyboard: "no card no arduino, like before". A recording through the board stays motor question 5, open.
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
 - Footage welcome: the tracker plan's ("Footage asked of the user": a map with flying mobs), PLAN-moving-scenery's for
   its steps 6-7 (and its last section's questions, if open), more walks (`record --label NAME`, chat minimized).
