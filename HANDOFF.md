@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-08): row 4a's next is PLAN-motor M1
+## START HERE (2026-12-10): PLAN-motor M1 DONE; next: the user's two recordings, then the plans' amendment (Fable)
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -24,7 +24,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 | # | Session | Run as | Status | Prompt |
 |---|---|---|---|---|
 | 4 | **PLAN-tracker.md's steps, one executor session each** (branch `tracker-build`): 1 label sets, 2 the graph and placement, 3 mobs in shadow, 3b spawn points, 4a drops, 4b other players and us, 5a the HP meter, 5 events, 5b the assassin's events, 6 the facts registry + profile + Skill.img, 6b the weapon and the swing, 7 the hotkey reader, 8 the stored tables, ~~9 the switch~~ (replaced by PLAN-utility, row 4a). Beside it, at any time: the viewer (PLAN-livemap.md Session 1: use `dev`). No engine session | Opus (8: medium) | **Steps 1-5b, 6, 6b, 7 DONE. Step 5b (2026-11-29, 4ca4bbb): every gate row MET** (the plan, "Step 5b, 2026-11-29"): Lucky Seven's hit / die poses on the star's flight line (0.353 s + 1.305 ms a px, 0.473 + 1.400, +-0.12 s), its box 0-430 px at the key-down; Haste / Claw Booster confirmed 3 + 5 / 3 + 5 (step 5: Booster 0); HUD steps without a cause 0 / 0 (step 5: 11 / 12); "by us" by chance 0.97 % / 0.88 % (step 5: 3.4 %); corpse 0 / 0 with the check made exact; the warrior 503 / 78 / 10, chance 0.27 %, step 3's rows identical; pytest 612 green, tick 18.9 ms. Left: step 8 (the stored tables, medium), not needed by PLAN-utility - beside row 4a or later | `PLAN-tracker.md`, "Session prompts" (step 8) |
-| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, M2 the style file, gestures, likeness score (offline), M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (made 2026-12-08, worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan) | **APPROVED 2026-11-29. M1 (2026-12-08): built, the board's timing run met, gate accepted; its live 3 min next, on JenkinsJob2 (needs `profiles/JenkinsJob2.toml`). Decided 2026-12-08 (PLAN-motor "DECIDED 2026-12-08"): live runs only on JenkinsJob2 (Beeperz recorded only), utility live through SendInput, the character a variable -> a Fable amendment session of both plans after the user records JenkinsJob2's reference, then Beeperz's 30-min reference; M2 and utility step 1 wait for it.** Tracker step 5b (the events "for a ranged class") is done, and capture 2's kept replay exists (`work\20261126_202434_4#0\track\`). Open: utility question 2 (rest) - the user answers after the reference recording is analysed; utility step 5 waits for it | PLAN-motor.md / PLAN-utility.md, "Session prompts", on branch `motor-build` with `tools/brain/` (not in `dev` yet; `utility-plan` is merged into it) |
+| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, M2 the style file, gestures, likeness score (offline), M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (made 2026-12-08, worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan); the amendment: Fable, max | **APPROVED 2026-11-29. M1 DONE (2026-12-10, every gate row met: the board's timing, write p99 0.54 ms, no key over 18 ms, holds within 9 ms 99.65 %; live on JenkinsJob2 through the board 159 s, `late` p99 0.48 ms, 0 refused, dead-man 0, F8 x2 nothing down; bench 18.1 ms vs 18.4 - PLAN-motor "Step M1"). Decided 2026-12-08 (PLAN-motor "DECIDED 2026-12-08" 1-8): live runs only on JenkinsJob2 (Beeperz recorded only); utility live through SendInput (no grid, no dead-man there); M2 simulated through the board; the character a variable; Fast (4) + Claw Booster the terminal attack speed. NEXT: the user records JenkinsJob2's reference, then Beeperz's 30-min reference with a Fast (4) claw; then the AMENDMENT session of both plans (Fable, max); M2 and utility step 1 wait for it.** Open: utility question 2 (rest) - answered after the reference is analysed; motor question 5 - the amendment session asks it again | the amendment: PLAN-motor.md, "Session prompts" (first); the steps: PLAN-motor.md / PLAN-utility.md, "Session prompts", on branch `motor-build` with `tools/brain/` (not in `dev` yet; `utility-plan` is merged into it) |
 | 4b | Wide maps: plan, then execute, the scrolling minimap placed by several agreeing patches (Open items, "Ideas from another bot") | Fable, max -> Opus | after the tracker (the user, 2026-11-22) | - |
 | 5 | **All AI and learning options** (FSM or clone, the clone, the benchmark) | - | **postponed until the utility brain is functional** (the user, 2026-11-29) | - |
 
@@ -88,11 +88,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **`PLAN-moving-scenery.md` is not valid UTF-8** (Read and Edit refuse it): converted on the user's word.
 - **Wide maps:** F7 recognises sideways-scrolling minimaps, but their canvas is not found (HISTORY.md, "minimap canvas
   on its opaque pixels"); locator + perception untested. To plan and execute (the user, 2026-11-22), idea above.
-- **The Arduino key path (REPORT-arduino-review.md, in `dev`):** findings 3 (a slow hook dropped by Windows: queue in
-  the hook, write on a thread), 5-9; 4 is fixed by 13c84d1; the timings into a config class. Not run live: a wrong port
-  at start; the "1-2 dropped keys" (finding 2 likely). Also open (found 2026-12-06): serve's console is not saved and
-  no hunt log names `--forward-keys`; `docs/arduino.md` still says two C52B receivers (the old dongle is unplugged);
-  Windows' System log has `disk 153` (an IO retried) 87 times on 12-05 23:30 - 02:00: the disk not looked up.
+- **The Arduino key path's and `neuro forward`'s open findings** (REPORT-arduino-review.md 3, 5-9; forward's review of
+  2026-12-08, left open on the user's word): HISTORY.md, "2026-12-10 - the Arduino path's open findings".
 - **A recording's logged mouse is 2 frames (33 ms) ahead of its picture** (found 2026-11-28 on the bank's two Lie
   Detector sections: frames.jsonl's `cur` is read after the grab; `tools/perc/ld/cursor_delay.py`, numbers in its
   docstring). To fix when more footage is in (the user); until then pair frame i with the `cur` of frame i - 2.
@@ -102,14 +99,13 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   command for a walk cut in the wrong place; "ONE gate list" on the bank agreed as a future plan session.
 - **To delete in the near future (the user, 2026-12-06):** `C:\Users\Yoav\.claude\projects\C--Users-Yoav-dev-maple-work`
   (~270 old transcripts, 4.3 GB; `memory\` already gone) and its 8 `...-claude-worktrees-*` siblings, on the user's day.
-- **`neuro forward` (in `dev` since 1ae7570; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
-  link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
-  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036.
-  **Its review (2026-12-08), left open on the user's word:** a held switch key toggles at the auto-repeat rate (not
-  checked live: hold Print Screen 1 s, count the beeps); `winsound.Beep` raises with no sound device; the probe's seq
-  can equal an old open command's (wording); finding 3 unnoticed in `forward` (says ON, a held key stays down on PC2).
-
-## Branches (2026-12-08)
+- **Found by M1's live run (2026-12-10; PLAN-motor "Step M1", "The live run"):** the map not recognised at serve's
+  start on Perion Street Corner (`runs\motor\m1-live\unknown_map_20261210_000608.png`: the real map 0.316, "two maps
+  look alike" 10001021 0.565 / 10003000 0.558 - after the 2026-12-09 client patch, cause not looked into; the frame is a
+  ready offline test); run 1 (`20261210_000627_1`) lost our place 5.4 s, then the scene camera to its end (no frames);
+  brain v2 sends taps of 6-24 ms, under the board's 8 ms poll the game may miss some (for M2: no hold under the user's
+  shortest).
+## Branches (2026-12-10)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
   session's scratchpad) is not this layout's worktree - leave it to that session.
@@ -118,6 +114,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **`lie-record` is gone** (here and on origin): f907df9 (serve records every Lie Detector, unmerged) is on no branch -
   `git branch lie-record f907df9` keeps it, on the user's word; `docs/prompts/lie-detector-miss.md` names its worktree.
 - **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
+- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, 2402c0e): PLAN-motor M1 (the Motor, `--motor
+  new`) + the plans' decisions + 1658114 (another session: brain v2's claw throws 0-250 px, `Combat.throw_px`). Not in
+  `dev`. `assets-2026-12-09` (b0f4004, another session's): the assets rebuilt from the 12-09 client patch, unmerged.
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
@@ -134,10 +133,14 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   from the first chance run's cases (a meter fall taken back = a misread; no pad around a box measured at the key-down).
 - Beeperz's passive levels (`profiles/Beeperz.toml`: Keen Eyes 15 since 2026-11-29; Claw Mastery, Critical Throw,
   Nimble Body still "?").
-- **The utility plan's reference recording** (coming, the user 2026-11-29): 30 minutes of assassin farming on Ant
-  Tunnel IV, `record --label assassin --label farming --label reference`; after its analysis the user answers
-  PLAN-utility question 2 (rest). "Will come soon" (2026-12-08), made with `record` on the user's own
-  keyboard: "no card no arduino, like before". A recording through the board stays motor question 5, open.
+- **Two recordings, in this order, before the amendment session** (`record`, the user's own keyboard, chat minimized):
+  JenkinsJob2's reference, ~15-20 min of its farming on its live map (`--label thief --label farming --label
+  jj2-reference`); then Beeperz's 30-min reference on Ant Tunnel IV with a Fast (4) claw + Claw Booster (`--label
+  assassin --label farming --label reference --label claw4`; the claw's name into his profile). After it, PLAN-utility
+  question 2 (rest).
+- **For the amendment session** (it asks first): JenkinsJob2's skills with their levels and its keys (no
+  `profiles/JenkinsJob2.toml` yet: M1 ran on the spearman's profile with `--weapon claw --attack-speed 5`), its live
+  map, what "the final state" is (character, job, level); motor question 5 (a recording through the board).
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
 - Footage welcome: the tracker plan's ("Footage asked of the user": a map with flying mobs), PLAN-moving-scenery's for
   its steps 6-7 (and its last section's questions, if open), more walks (`record --label NAME`, chat minimized).

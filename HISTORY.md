@@ -5070,3 +5070,17 @@ From "Waiting on the user":
 - **`forward-cmd`'s PR**, after its code review (`docs/prompts/forward-cmd-review.md`, Opus medium), then merge.
 - The review (Opus medium): fixed on the user's word - a key held on this PC when the forwarding is switched on
   stays this PC's until let go (82c20cd; its key-up was swallowed, e.g. a Ctrl left down here); merged 1ae7570.
+
+## 2026-12-10 - the Arduino path's open findings (moved from HANDOFF.md)
+- **The Arduino key path (REPORT-arduino-review.md, in `dev`):** findings 3 (a slow hook dropped by Windows: queue in
+  the hook, write on a thread), 5-9; 4 is fixed by 13c84d1; the timings into a config class. Not run live: a wrong port
+  at start; the "1-2 dropped keys" (finding 2 likely). Also open (found 2026-12-06): serve's console is not saved and
+  no hunt log names `--forward-keys`; `docs/arduino.md` still says two C52B receivers (the old dongle is unplugged);
+  Windows' System log has `disk 153` (an IO retried) 87 times on 12-05 23:30 - 02:00: the disk not looked up.
+- **`neuro forward` (in `dev` since 1ae7570; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
+  link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
+  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036.
+  **Its review (2026-12-08), left open on the user's word:** a held switch key toggles at the auto-repeat rate (not
+  checked live: hold Print Screen 1 s, count the beeps); `winsound.Beep` raises with no sound device; the probe's seq
+  can equal an old open command's (wording); finding 3 unnoticed in `forward` (says ON, a held key stays down on PC2).
+
