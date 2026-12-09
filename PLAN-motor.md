@@ -458,7 +458,7 @@ the main thread: tick p50 12.2 ms, p90 18.0, max 104; outputs `F:\dev\maple-corp
 **The live run (2026-12-10; the user watching; `serve --arduino COM8 --motor new --character JenkinsJob --weapon
 claw --attack-speed 5 --basic-attack q`: JenkinsJob2 on the spearman's profile and keys, no JenkinsJob2 profile yet;
 with 1658114, a claw's box 0-250 px; Perion Street Corner; brain v2; graded by the run-analyst agent, script
-`scratchpad\m1_grade.py`, not kept). Hunts `runs\motor\m1-live61210_000627_1` (31 s), `..._000713_2` (128 s),
+`scratchpad\m1_grade.py`, not kept). Hunts `runs\motor\m1-live\20261210_000627_1` (31 s), `..._000713_2` (128 s),
 `..._000952_1` (4.4 s, `--forward-keys`, the second F8 check). Every gate row MET:**
 | Gate row | Gate | Result |
 |---|---|---|
