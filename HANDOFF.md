@@ -125,8 +125,10 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 ## Waiting on the user
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): hunt `20261129_122124_4` missed one (best score 0.50; failed, Lie Detector
-  room) - new kind or GPU look, unknown; no fix without footage (the user, 2026-11-29). Then
-  `docs/prompts/lie-detector-miss.md`.
+  room). Likely explained 2026-12-09 (5cfe36d, merged): the client's export of 11-28 redrew both windows (black "LIE
+  DETECTOR (GUIDE)" on a white bar; the gold template scored 0.45 on the user's screenshot); a fifth template catches
+  them (1.000; best false 0.563 on 14,556 bank frames). Never seen live: the new mini-game window - a whole new-style
+  Lie Detector on video confirms it. `docs/prompts/lie-detector-miss.md` only if one is still missed.
 - **Step 5b, to look at** (the plan, "Step 5b, 2026-11-29"): the corpse check made exact (step 5's loose check listed 3
   pairs on the assassin captures - each two mobs on the sheets `...\step5b\sheets\<cap>_corpse.png`); two rules came
   from the first chance run's cases (a meter fall taken back = a misread; no pad around a box measured at the key-down).
