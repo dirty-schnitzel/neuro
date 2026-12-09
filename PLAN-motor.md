@@ -386,7 +386,7 @@ buff casts are checked live inside PLAN-utility's steps (they need drops, damage
 blocks nothing of phase 1 or of PLAN-utility**, whose steps and live gates all run on this PC through the board. M4
 starts when its two inputs exist; whether PLAN-utility's live gates are repeated on the second PC is decided then.
 
-## Step M1 (2026-12-08): built, the tests green, the board's timing run met and accepted; the live run is next
+## Step M1 (2026-12-08 / 10): DONE - every gate row met (the live run: below, "The live run")
 **Built** (branch `motor-build`): `neuro/motor/clock.py` (`KeyClock`: the events to come with their due times, a
 high-resolution wait that a new earlier event ends, then a 1.5 ms spin; the focus guard before every send; no grid;
 its own repeat only without a board, at Windows' own delay and rate), `motor.py` (`Motor`: the KeyDriver's verbs,
@@ -455,11 +455,26 @@ the main thread: tick p50 12.2 ms, p90 18.0, max 104; outputs `F:\dev\maple-corp
 - The KeyDriver's own repeats of a held key are no writes (`Leonardo.send` drops them): `run1_old` was analysed
   again with them left out (`report.json` keeps the first analysis), and the bench now leaves them out itself.
 
-**Still to run: the live 3 minutes**, on JenkinsJob2 through the board (DECIDED 2026-12-08, 2). It needs
-`profiles/JenkinsJob2.toml` first (its skills' levels and keys from the user). The comparison hunt
-`runs\v2\20261205_233507_1` (Perion Street Corner, a claw at attackSpeed 5) was run from `tmp-assassin-brain` with
-`--weapon claw --attack-speed 5`; whether brain v2 on `motor-build` needs those `[no-merge]` fixes for it is the live
-session's first check (never merged into `motor-build`).
+**The live run (2026-12-10; the user watching; `serve --arduino COM8 --motor new --character JenkinsJob --weapon
+claw --attack-speed 5 --basic-attack q`: JenkinsJob2 on the spearman's profile and keys, no JenkinsJob2 profile yet;
+with 1658114, a claw's box 0-250 px; Perion Street Corner; brain v2; graded by the run-analyst agent, script
+`scratchpad\m1_grade.py`, not kept). Hunts `runs\motor\m1-live61210_000627_1` (31 s), `..._000713_2` (128 s),
+`..._000952_1` (4.4 s, `--forward-keys`, the second F8 check). Every gate row MET:**
+| Gate row | Gate | Result |
+|---|---|---|
+| the hunt runs as before | the user's eye | yes (the user); 15 kills in 128 s. 159 s in all, not 3 min: accepted by the user ("go with 2m") |
+| `keys.jsonl` written | - | 94 / 336 / 2 events, all `inj`, in order, every down paired with an up, nothing down at the end |
+| keys down over 3 s but walk keys | 0 | 0 (two `right` holds: 3.34 s, 6.48 s - the walk stopped by F8) |
+| the board's line | 0 refused, dead-man 0 | 310 / 1,486 / 11 commands, 0 refused, dead-man 0 (1-2 unanswered = the last release still on the wire) |
+| `late` p99 | <= 1.0 ms | 0.48 ms (the Motor's line: p50 0.12, max 0.73; 3 of 432 writes at 0.5 ms or more) |
+| F8 during a held walk key | nothing down | met twice: `right` up 27 ms (plain) and 23 ms (`--forward-keys`) after the last tick |
+| `bot speed` | not slower than the baseline | 18.1 ms a tick (p90 19.6) against the baseline's 18.4 (`bench.py` on `motor-build`, 2026-12-10, the game open) |
+- Not the Motor's (to HANDOFF's open items): the map not recognised at the start (`runs\motor\m1-live\unknown_map_20261210_000608.png`: Perion Street Corner 0.316,
+  "two maps look alike" 0.565 / 0.558; after the 2026-12-09 client patch, the cause not looked into); run 1 lost our place for 5.4 s, then the scene camera to its end
+  (no frames); brain v2 taps of 6-24 ms (22 under 30 ms) - under the board's 8 ms poll the game may miss some: for
+  M2, no gesture's hold under the user's shortest.
+- Two focus pauses (the terminal in front) released nothing because nothing was down; no ticks are written while
+  focus is lost.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
