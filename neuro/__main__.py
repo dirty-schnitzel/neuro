@@ -25,7 +25,8 @@ ARDUINO_TICK_HELP = ("with --arduino: the firmware sends keys on its own clock o
 MOTOR_HELP = ("the key driver: new = the Motor and its key clock (neuro/motor/, PLAN-motor.md: every key written "
               "at its due time, the board's heartbeat from the hunt loop, keys.jsonl of the bot's own keys); old = the "
               "KeyDriver (default)")
-WEAPON_HELP = ("weapon type for the reach, this run only (poleArm, spear, ...; default: the profile's weapon's; another "
+WEAPON_HELP = ("weapon type for the reach, this run only (poleArm, spear, ..., claw: a throw 0..Combat.throw_px "
+               "in front; default: the profile's weapon's; another "
                "type needs --attack-speed)")
 SPEED_HELP = ("the weapon's attackSpeed for this run, sets the swing length (default: the profile's weapon's, from "
               "assets/mcw/weapons.json; a Booster takes 2 off)")

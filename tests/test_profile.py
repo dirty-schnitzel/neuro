@@ -70,9 +70,7 @@ def test_the_command_line_picks_the_character(monkeypatch, capsys):
     import neuro.runtime.runner as R
     monkeypatch.setattr(R, "run", fake_run)
     monkeypatch.setattr("neuro.procperf.prefer_performance", lambda: "")
-    with pytest.raises(SystemExit):                     # a claw: brain v2 has no ranged reach (brain/reach.py)
-        M.main(["run", "x", "--character", "Beeperz"])
-    assert "is a claw" in capsys.readouterr().err
+    assert M.main(["run", "x", "--character", "Beeperz"]) == 0     # a claw: its throw's reach (brain/reach.py)
     assert M.main(["run", "x", "--character", "Beeperz", "--weapon", "poleArm", "--attack-speed", "6"]) == 0
     assert seen["keys"].attack == "space"
     monkeypatch.setitem(profile._active, "name", None)

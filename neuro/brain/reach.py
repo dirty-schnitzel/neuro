@@ -18,6 +18,11 @@ THE RULE per frame (`stance_ms`; docs/game_rules.md F1, meowdb section 4): each 
 tier) / 16), the tier = attackSpeed + a matching Booster's change (profile.attack_speed_now), held to 0..10; the time
 MW shows players = that rounded up to 30 ms. A polearm at 8: stab 842 (870), swing 898 (900) ms.
 
+A claw (weapon type "claw", the class: gamedata.RANGED) throws: its afterImage's swing boxes (swordOL) are never used.
+Its reach is one box 0..config Combat.throw_px (250) in front at our body's height, widened by the mob's body like a
+swing's; its swing length is still its afterImage's stances by the rule (step 5b: the throw fits it). Other ranged
+classes (bow, crossbow, gun) shoot with stances of their own: refused.
+
 Learned: every swing logs (dx, dy) of the mobs in front and whether each reacted (hit / dying) 0.25..1.0 s later;
 `learned()` = the hit-rate by distance band. Disagreement with the data is reported (`check()`), not acted on yet.
 """
@@ -86,23 +91,38 @@ def plain_stances(attacks: dict, weapon: str) -> list:
     return [st for st in attacks["weapons"][weapon] if not st.endswith(FINISHERS) and not st.startswith("prone")]
 
 
+THROWN = "claw"                      # the one ranged class brain v2 plays (its throw's box: config Combat.throw_px)
+THROW_Y = (-60, 0)                   # the throw's box top / bottom, px from our feet: our body's height
+
+
 def resolve(weapon: str | None, attack_speed: int | None) -> tuple:
-    """(weapon type, attackSpeed): what is given, the rest from the active character's profile (its weapon). A type
-    other than the profile's weapon's with no attack speed given is refused: no guess. So is a thrown or shot weapon
-    (gamedata.RANGED): its afterImage names a swing box (a claw's is swordOL) its attacks never use - their reach is
-    the skill's (track/events.py), which brain v2 does not have."""
+    """(weapon type, attackSpeed): what is given, the rest from the active character's profile (its weapon; a claw's
+    type is "claw", not its afterImage). A type other than the profile's weapon's with no attack speed given is
+    refused: no guess. So is a shot weapon (bow, crossbow, gun: gamedata.RANGED): its own stances are not in
+    attacks.json's swing boxes."""
     if weapon is not None and attack_speed is not None:
         return weapon, attack_speed
     from ..gamedata import RANGED
     from ..profile import active
     p = active()
-    if weapon is None and p.weapon_class in RANGED:
+    own = THROWN if p.weapon_class == THROWN else p.weapon_type
+    if weapon is None and p.weapon_class in RANGED and own != THROWN:
         raise ValueError(f"{p.name}'s weapon {p.weapon!r} is a {p.weapon_class}: brain v2 knows only melee reach "
-                         f"(a ranged attack's reach is its skill's) - a melee test needs --weapon and --attack-speed")
-    if weapon is None or weapon == p.weapon_type:
-        return p.weapon_type, p.attack_speed if attack_speed is None else attack_speed
+                         f"and a claw's throw - a melee test needs --weapon and --attack-speed")
+    if weapon is None or weapon == own:
+        return own, p.attack_speed if attack_speed is None else attack_speed
     raise ValueError(f"weapon type {weapon!r} is not the weapon of {p.name}'s profile ({p.weapon!r}: "
-                     f"{p.weapon_type}) - give its attack speed (--attack-speed)")
+                     f"{own}) - give its attack speed (--attack-speed)")
+
+
+def thrown_timing_type() -> str:
+    """The attacks.json type whose stances time a claw's throw: every claw's afterImage (assets/mcw/weapons.json;
+    all 31 are swordOL)."""
+    from ..gamedata import load_weapons
+    types = {w.get("afterImage") for w in load_weapons().values() if w.get("class") == THROWN}
+    if len(types) != 1:
+        raise KeyError(f"claws' afterImage in weapons.json is not one type: {sorted(map(str, types))}")
+    return types.pop()
 
 
 class Reach:
@@ -114,11 +134,16 @@ class Reach:
         att = attacks if attacks is not None else json.loads((self.root / "attacks.json").read_text(encoding="utf-8"))
         weapon, attack_speed = resolve(weapon, attack_speed)
         weapons = att["weapons"]
-        if weapon not in weapons:
-            raise KeyError(f"weapon type {weapon!r} not in attacks.json ({', '.join(sorted(weapons))})")
+        timing = thrown_timing_type() if weapon == THROWN else weapon
+        if timing not in weapons:
+            raise KeyError(f"weapon type {weapon!r} not in attacks.json ({', '.join(sorted(weapons))}, {THROWN})")
         self.weapon = weapon
-        self.stances = _stances(weapons[weapon])
-        names = plain_stances(att, weapon)
+        if weapon == THROWN:
+            from ..config import Combat
+            self.stances = [(-Combat().throw_px, THROW_Y[0], 0, THROW_Y[1])]     # facing left, like a swing's box
+        else:
+            self.stances = _stances(weapons[weapon])
+        names = plain_stances(att, timing)
         self.attack_speed = attack_speed
         stance_ms = att.get("stance_ms") or {}
         self.swing_s = max(stance_ms.get(st, 800) for st in names) * (10 + self.attack_speed) / 16 / 1000

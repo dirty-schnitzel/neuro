@@ -135,6 +135,9 @@ class Combat:
     attack_speed: int | None = None  # the weapon's attackSpeed for one run (--attack-speed; 2 fastest .. 9, a Booster
                                     # takes 2 off); None = the profile's weapon's (Mithril Pole Arm 8). Sets the swing
                                     # length (brain/reach.py swing_s: polearm 0.90 s)
+    throw_px: float = 250.0         # a claw's reach in brain v2: its throw's box 0..this px in front of us (the user,
+                                    # 2026-12-09: a default until the skill's own box is wired - PLAN-utility; step 5b
+                                    # measured Lucky Seven's 0-430 px: track/events.py, config Events.reach)
     skill_mp: int = 12              # MP the attack skill needs (Power Strike lv 20: 12); below it, with no MP potions,
                                     # swing with keys.basic_attack
 

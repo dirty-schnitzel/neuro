@@ -93,6 +93,20 @@ def test_swing_length_from_the_client_stances_and_the_profiles_weapon():
     assert Reach("spear", attack_speed=6).swing_s == pytest.approx(0.80)
 
 
+def test_a_claw_throws_0_to_250_px_in_front_timed_by_its_afterimage():
+    """A claw's reach is one box 0..Combat.throw_px in front (widened by the mob's body like a swing's); its swing
+    length is swordOL's stances by the rule (Meba at 3: 0.65 s). Bows and the rest are still refused."""
+    from neuro.config import Combat
+    r = Reach("claw", attack_speed=3)
+    assert Combat().throw_px == 250 and r.weapon == "claw"
+    sure, maybe = boxes_vs(r.stances, (-20, -40, 20, 0))
+    assert (sure.lo, sure.hi) == (-20, 270) and sure == maybe
+    assert r.swing_s == pytest.approx(Reach("swordOL", attack_speed=3).swing_s)
+    assert 0.60 < r.swing_s < 0.70
+    with pytest.raises(KeyError, match="not in attacks.json"):
+        Reach("bow", attack_speed=6)
+
+
 def test_the_attack_speed_is_the_profiles_weapons(tmp_path, monkeypatch):
     """Another weapon named in the profile -> its own attackSpeed from the files (a spear at 6: 0.80 s)."""
     from neuro import profile
