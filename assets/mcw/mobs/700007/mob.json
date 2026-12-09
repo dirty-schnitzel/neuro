@@ -19,7 +19,6 @@
   "pushed": 2500,
   "hpRecovery": 192,
   "mpRecovery": 15,
-  "elemAttr": "F3L2",
   "boss": 1,
   "fs": 10.0,
   "summonType": 1,
@@ -57,7 +56,8 @@
     "level": 2,
     "effectAfter": 1500
    }
-  }
+  },
+  "elemAttr": "F3L2"
  },
  "framebooks": {
   "move": 6,

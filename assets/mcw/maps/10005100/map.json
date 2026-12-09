@@ -2,7 +2,7 @@
  "id": 10005100,
  "name": "Another Path",
  "streetName": "Dungeon",
- "mobRate": 0.6999999,
+ "mobRate": 0.79999995,
  "isTown": false,
  "returnMap": 10005000,
  "footholds": {
@@ -5921,7 +5921,7 @@
   "cloud": 0,
   "town": 0,
   "returnMap": 10005000,
-  "mobRate": 0.6999999,
+  "mobRate": 0.79999995,
   "bgm": "Bgm02/EvilEyes",
   "forcedReturn": 10005080,
   "mapDesc": "",

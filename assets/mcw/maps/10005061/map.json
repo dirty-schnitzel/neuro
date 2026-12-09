@@ -2,7 +2,7 @@
  "id": 10005061,
  "name": "Ant Tunnel II",
  "streetName": "Dungeon",
- "mobRate": 0.7,
+ "mobRate": 0.8,
  "isTown": false,
  "returnMap": 10005000,
  "footholds": {
@@ -6990,7 +6990,7 @@
   "cloud": 0,
   "town": 0,
   "returnMap": 10005000,
-  "mobRate": 0.7,
+  "mobRate": 0.8,
   "bgm": "Bgm01/AncientMove",
   "mapDesc": "",
   "forcedReturn": 999999999,

@@ -26,6 +26,8 @@
   "mobType": "7N",
   "firstAttack": 1,
   "hideLevel": 0,
+  "hpTagColor": 1,
+  "hpTagBgcolor": 5,
   "revive": {
    "0": 7,
    "1": 7,

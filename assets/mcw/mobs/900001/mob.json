@@ -3,11 +3,11 @@
  "name": "Turkey",
  "link": null,
  "info": {
-  "level": 20,
-  "maxHP": 18550,
+  "level": 10,
+  "maxHP": 3440,
   "maxMP": 30,
   "speed": 5,
-  "PADamage": 86,
+  "PADamage": 24,
   "PDDamage": 0,
   "MADamage": 0,
   "MDDamage": 0,
@@ -19,8 +19,9 @@
   "hpRecovery": 10,
   "mpRecovery": 5,
   "mobType": "1N",
-  "exp": 64,
-  "bodyAttack": 1
+  "exp": 33,
+  "bodyAttack": 1,
+  "removeAfter": 180
  },
  "framebooks": {
   "move": 4,

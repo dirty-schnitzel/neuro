@@ -16,11 +16,11 @@
   "acc": 120,
   "eva": 25,
   "undead": 0,
-  "elemAttr": "I2F3",
   "pushed": 175,
   "fs": 10.0,
   "summonType": 1,
-  "hideLevel": 0
+  "hideLevel": 0,
+  "elemAttr": "I2F3"
  },
  "framebooks": {
   "stand": 6,

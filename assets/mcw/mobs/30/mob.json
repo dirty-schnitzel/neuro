@@ -16,10 +16,10 @@
   "acc": 110,
   "eva": 21,
   "pushed": 75,
-  "elemAttr": "F2I3",
   "fs": 10.0,
   "summonType": 1,
-  "hideLevel": 0
+  "hideLevel": 0,
+  "elemAttr": "F2I3"
  },
  "framebooks": {
   "move": 3,

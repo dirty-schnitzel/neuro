@@ -1144,9 +1144,10 @@
    "walkAreaX2": 559,
    "hidden": false,
    "flip": false,
-   "mobTime": 0,
+   "mobTime": 180,
    "forcedZPage": -1,
-   "forcedZMass": -1
+   "forcedZMass": -1,
+   "limitedname": ""
   },
   {
    "index": 5,

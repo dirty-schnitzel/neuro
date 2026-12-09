@@ -1870,9 +1870,10 @@
    "walkAreaX2": 3259,
    "hidden": false,
    "flip": false,
-   "mobTime": 0,
+   "mobTime": 300,
    "forcedZPage": -1,
-   "forcedZMass": -1
+   "forcedZMass": -1,
+   "limitedname": ""
   },
   {
    "index": 24,
@@ -1885,9 +1886,10 @@
    "walkAreaX2": 3259,
    "hidden": false,
    "flip": false,
-   "mobTime": 0,
+   "mobTime": 300,
    "forcedZPage": -1,
-   "forcedZMass": -1
+   "forcedZMass": -1,
+   "limitedname": ""
   },
   {
    "index": 25,
@@ -1900,9 +1902,10 @@
    "walkAreaX2": 3439,
    "hidden": false,
    "flip": false,
-   "mobTime": 0,
+   "mobTime": 300,
    "forcedZPage": -1,
-   "forcedZMass": -1
+   "forcedZMass": -1,
+   "limitedname": ""
   }
  ],
  "npcs": [],

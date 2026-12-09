@@ -9250,12 +9250,12 @@
   {
    "index": 15,
    "id": 438,
-   "x": 300,
-   "y": -803,
-   "spriteY": -803,
-   "footholdId": 411,
-   "walkAreaX1": 250,
-   "walkAreaX2": 342,
+   "x": 327,
+   "y": 156,
+   "spriteY": 156,
+   "footholdId": 427,
+   "walkAreaX1": 277,
+   "walkAreaX2": 377,
    "hidden": false,
    "flip": false,
    "mobTime": 0,
@@ -9294,7 +9294,7 @@
   },
   {
    "index": 18,
-   "id": 900027,
+   "id": 900028,
    "x": -1746,
    "y": 426,
    "spriteY": 414,
@@ -9304,7 +9304,7 @@
    "hidden": false,
    "flip": false,
    "mobTime": 0,
-   "limitedname": "2026Thanksgiving",
+   "limitedname": "2027WinterBox",
    "forcedZPage": -1,
    "forcedZMass": -1
   }

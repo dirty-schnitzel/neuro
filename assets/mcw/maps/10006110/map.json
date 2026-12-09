@@ -2,7 +2,7 @@
  "id": 10006110,
  "name": "Perilous Descent III",
  "streetName": "Deep Passage",
- "mobRate": 0.9,
+ "mobRate": 0.79999995,
  "isTown": false,
  "returnMap": 10006000,
  "footholds": {
@@ -2267,7 +2267,7 @@
   "cloud": 0,
   "town": 0,
   "returnMap": 10006000,
-  "mobRate": 0.9,
+  "mobRate": 0.79999995,
   "bgm": "Bgm03/CavernOfShadows",
   "mapDesc": "",
   "forcedReturn": 999999999,

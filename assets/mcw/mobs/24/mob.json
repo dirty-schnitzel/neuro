@@ -17,7 +17,6 @@
   "eva": 17,
   "undead": 0,
   "pushed": 500,
-  "elemAttr": "L3",
   "fs": 10.0,
   "summonType": 1,
   "hideLevel": 0,
@@ -28,7 +27,8 @@
     "level": 1,
     "effectAfter": 0
    }
-  }
+  },
+  "elemAttr": "L3"
  },
  "framebooks": {
   "move": 3,
