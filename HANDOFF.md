@@ -105,6 +105,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   ready offline test); run 1 (`20261210_000627_1`) lost our place 5.4 s, then the scene camera to its end (no frames);
   brain v2 sends taps of 6-24 ms, under the board's 8 ms poll the game may miss some (for M2: no hold under the user's
   shortest).
+
 ## Branches (2026-12-10)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
