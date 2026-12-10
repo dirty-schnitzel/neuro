@@ -69,6 +69,9 @@ class Keys:
 
 @dataclass
 class Perception:
+    bot_fps: int = 30               # the live bot looks this many times a second (the user, 2026-12-10; --bot-fps;
+                                    # runtime/pace.py): a divisor of the game's 60 - only 30 is gated, any other
+                                    # is an experiment. Recordings stay at 60; no rule counts frames
     self_min_score: float = 0.66    # own name tag (high-passed), full-frame search; others <= 0.59
     self_wide_every_s: float = 0.25 # own tag lost: the full-frame search this often (the minimap meanwhile; runs/kd2: every
                                     # frame cost 120-155 ms while hidden on ladders - the loop's 2nd-worst stall)

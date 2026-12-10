@@ -15,6 +15,9 @@ CHARACTER_HELP = ("the character played: its profile profiles/NAME.toml gives th
                   "name tag perception finds us by (default: the environment variable MAPLE_CHARACTER, else "
                   "JenkinsJob)")
 KEY_HELP = " (default: the character's profile)"
+BOT_FPS_HELP = ("how many times a second the bot looks (default 30, config Perception.bot_fps): a divisor of the "
+                "game's 60 - 60, 30, 20, 15, 12 or 10; only 30 is gated, the others are experiments. Recordings "
+                "stay at 60")
 ARDUINO_HELP = ("send every key through an Arduino Leonardo on this serial port (COM7) instead of SendInput: the "
                 "board is a real USB keyboard (neuro/leonardo.py; firmware/leonardo_hid on branch second-pc)")
 FORWARD_HELP = ("with --arduino: every key you press on your own keyboard is swallowed and typed by the board "
@@ -50,6 +53,7 @@ def main(argv=None) -> int:
     r.add_argument("--frames-png", action="store_true", help="save the frames lossless (PNG, ~1.1 MB each) instead "
                    "of JPEG: reference recordings")
     r.add_argument("--video", action="store_true", help=VIDEO_HELP)
+    r.add_argument("--bot-fps", type=int, default=None, metavar="N", help=BOT_FPS_HELP)
     r.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     r.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
@@ -72,6 +76,7 @@ def main(argv=None) -> int:
     v.add_argument("--frames-png", action="store_true", help="save the frames lossless (PNG, ~1.1 MB each, ~3.3 GB "
                    "per 5 min; implies --frames) instead of JPEG: reference recordings")
     v.add_argument("--video", action="store_true", help=VIDEO_HELP)
+    v.add_argument("--bot-fps", type=int, default=None, metavar="N", help=BOT_FPS_HELP)
     v.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     v.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
@@ -226,6 +231,13 @@ def main(argv=None) -> int:
             validate(k)
         cfg.safety.hp_stop = a.hp_stop
         cfg.perception.map_id = a.map
+        if a.bot_fps is not None:
+            cfg.perception.bot_fps = a.bot_fps
+        from .runtime.pace import every
+        try:
+            every(cfg.perception.bot_fps)
+        except ValueError as e:
+            ap.error(f"--bot-fps: {e}")
         cfg.combat.weapon, cfg.combat.attack_speed = a.weapon, a.attack_speed
         from .brain.reach import Reach
         try:
