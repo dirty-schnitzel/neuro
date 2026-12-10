@@ -13,6 +13,8 @@ profile; config.py itself keeps only the bot's own keys (F7-F12).
                        area / mobility / buff; passive when it has no key), hold (a held key keeps casting)
     [[basic_action]]   name (attack = the plain attack, jump, loot ...), key
     [[item]]           name (or "?": the hotkey reader names what is on the bar), key, use (hp / mp / ...)
+    [recorded]         only in profiles/recorded/<character>-<date>.toml, the character AS IT WAS in a recording,
+                       frozen: captures = the capture ids it was in (`recorded(capture)` finds the file by them)
 
 No item or skill NUMBERS here: a skill's numbers per level come from the client files (assets/mcw/skills.json), a
 potion's heal is measured (track/measure.py). How the character PLAYS is the brain's, not the profile's.
@@ -38,6 +40,8 @@ SPEED_FIELDS = ("indieSpeed", "speed")
 JUMP_FIELDS = ("indieJump", "jump")
 SPEED_BY_ID = {1300001: "x"}
 TIERS = (0, 10)                         # the attack speed tier is held to this (meowdb section 4)
+SPEED_CAP = 140                         # the game's caps on the two stats (docs/game_rules.md A1: 200 px/s at the cap
+JUMP_CAP = 120                          # 140; A3: the cap is 120 - meowdb's Classic World guides; the user, 2026-12-10)
 
 
 class ProfileError(ValueError):
@@ -104,6 +108,7 @@ class Profile:
     weapon_class: str | None = None     # gamedata.WEAPON_CLASSES: polearm, claw ...
     weapon_type: str | None = None      # its afterImage: attacks.json's swing boxes (poleArm; a claw's: swordOL)
     attack_speed: int | None = None     # its attackSpeed, the tier with no Booster (2 fastest .. 9)
+    captures: tuple = ()                # a recorded character (profiles/recorded/): the captures it was in
 
     def attack_speed_now(self, skills: dict, active: tuple = ()) -> tuple:
         """(the attack speed tier now, [(booster, level, its change)], [boosters running whose level is not known]):
@@ -206,13 +211,21 @@ class Profile:
     def speed_now(self, skills: dict, active: tuple = ()) -> tuple:
         """(our Speed now, [(skill, level, its bonus)], [skills whose level is not known]): the base (items only)
         + every passive skill's bonus + that of each buff in `active` (the names of the buffs running), from the
-        files. A skill of unknown level adds nothing and is named."""
+        files, held to the game's cap (SPEED_CAP). A skill of unknown level adds nothing and is named."""
         add, parts, unknown = self._bonus(skills, SPEED_FIELDS, SPEED_BY_ID, tuple(active))
-        return self.speed + add, parts, unknown
+        return min(SPEED_CAP, self.speed + add), parts, unknown
 
     def jump_now(self, skills: dict, active: tuple = ()) -> tuple:
         add, parts, unknown = self._bonus(skills, JUMP_FIELDS, {}, tuple(active))
-        return self.jump + add, parts, unknown
+        return min(JUMP_CAP, self.jump + add), parts, unknown
+
+    def buff_time(self, name: str, skills: dict) -> float | None:
+        """How long the buff `name` of this profile runs, s (Skill.img `time` at its level); None: no buff of that
+        name here, its level not known, or a skill with no `time`."""
+        s = self.skill(name)
+        d = self.skill_data(name, skills) if s is not None and s.use == "buff" and s.level is not None else None
+        row = {} if d is None else {**(d.get("common") or {}), **(d["levels"].get(str(s.level)) or {})}
+        return float(row["time"]) if row.get("time") else None
 
     def flat(self) -> dict:
         """Every value as `name -> value` (the facts a changed file is compared by)."""
@@ -281,11 +294,14 @@ def parse(d: dict, path: Path | None = None, weapons: dict | None = None) -> Pro
                           _need(i, "use", where + f" item {name!r}", str)))
     wname = _need(c, "weapon", where, str)
     wid, w = find_weapon(wname, weapons, where)
+    caps = (d.get("recorded") or {}).get("captures") or []
+    if not isinstance(caps, list) or not all(isinstance(x, str) for x in caps):
+        raise ProfileError(f"{where}: [recorded] `captures` is not a list of capture ids")
     return Profile(_need(c, "name", where, str), _need(c, "job", where, int), _need(c, "speed", where, int),
                    _need(c, "jump", where, int), _need(c, "tag", where, str), wname,
                    tuple(skills), tuple(actions), tuple(items), path,
                    weapon_id=wid, weapon_class=w.get("class"), weapon_type=w.get("afterImage"),
-                   attack_speed=int(w["attackSpeed"]))
+                   attack_speed=int(w["attackSpeed"]), captures=tuple(caps))
 
 
 def path_of(name) -> Path:
@@ -307,6 +323,16 @@ def load(name=None) -> Profile:
         return parse(tomllib.loads(text), p)
     except tomllib.TOMLDecodeError as e:
         raise ProfileError(f"{p}: {e}") from None
+
+
+def recorded(capture: str) -> Profile | None:
+    """The character AS IT WAS in a capture: the frozen profile of profiles/recorded/ that names it under
+    `[recorded] captures` (PLAN-motor E7: a recording's timings are read against the facts of the character that
+    made it); None: no recorded profile names it."""
+    hits = [p for p in (load(f) for f in sorted((PROFILES / "recorded").glob("*.toml"))) if str(capture) in p.captures]
+    if len(hits) > 1:
+        raise ProfileError(f"the capture {capture} is in {' and '.join(p.path.name for p in hits)}")
+    return hits[0] if hits else None
 
 
 _active: dict = {"name": None, "key": None, "profile": None}

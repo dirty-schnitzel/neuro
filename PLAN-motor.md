@@ -683,6 +683,88 @@ with 1658114, a claw's box 0-250 px; Perion Street Corner; brain v2; graded by t
 - Two focus pauses (the terminal in front) released nothing because nothing was down; no ticks are written while
   focus is lost.
 
+## Step M1b (2026-12-10): BUILT - two gate rows MISSED on the throw's box (stop rule 10); the user's decision is open
+**The decision (waiting on the user).** E7's box for a throw - the mob's feet 75 px above to 110 px below ours at the
+star's release - holds on 98.35 % of the casts on the five kept replays (the gate: >= 99 %), and with it the events
+lose 5-6 kills a capture on the two Ant Tunnel IV captures that step 5b's box gave us (the gate: one case apart).
+Nothing was tuned. The two ways on: (1) the box stays as E7 has it and the two rows stand as measured; (2) the band
+is re-measured from these captures and E7's table changed (a what-if, not built: 110 above to 130 below gives 99.35 %
+- JJ2, M1, M2 100 %, REF 99.2 %, M3 98.0 % = 1 of 50, a mob 427 px out at R 400). Either way the tools re-run both
+rows in minutes.
+
+**Built** (branch `motor-build`; no key is pressed, nothing reads it but the tracker's shadow):
+- `neuro/track/facts.py`: `motion(Speed, Jump)` = E7's first table (walk, climb, the jump's take-off speed, air time,
+  apex, hop), `throw()` (R = 200 + the `range` of each passive that has one), `us.throw_box`, `game.punch_px`, each
+  skill's `mp` / `time_s` / `cooldown_s`; the gravity 1,947 and the 5.485 a Jump point with the rule's 2,000 and 5.55
+  beside them; `Buffs` (a `cast` event of a buff + its Skill.img time -> `add_profile(active=)`: every value that moved
+  is a `fact` event; the fact `us.buffs`). `neuro/profile.py`: the caps (Speed 140, Jump 120), `buff_time`,
+  `recorded(capture)` and a profile's `captures`.
+- `neuro/track/measure.py`: `us.takeoff_lag_s` and `us.cast_lag_s` (config.Events' start values, the run's median after
+  5 cases, a frame's age in them); the walk, the climb, the air time and the apex are kept BESIDE the calculated facts
+  (`us.walk_seen` ...) and no longer replace them; the 3 % line (`lines`, printed by the Perceiver).
+- `neuro/track/events.py`, `config.Events`: a throw = an attack skill with no box, cast with a weapon that throws; its
+  box = `us.throw_box` against the mob's body, with our feet and the mob's AT THE STAR'S RELEASE (the key-down +
+  `us.cast_lag_s`: measurement 7's box was measured there, `amend_shot_dy.py` - at the key-down a mob on the platform
+  above is 78-121 px over our feet); its pose window = share x the cast's swing + b x the distance + `us.takeoff_lag_s`
+  +- 0.12 s (`flight`, by the weapon's class). `config.Events.reach` is gone.
+- `perception/perceiver.py` `_ours`: the casts to the lags and to `Buffs`; a re-read profile keeps the running buffs.
+  `tools/brain/capload.py`: `cap.profile`, `cap.facts(active=)`. Tools: `tools/brain/m1b_facts.py table | run`,
+  `tools/perc/track/replay_throw.py pairs | fit | box`, `replay_events_diff.py`, `replay_events.py --tag / --kept`
+  (the character = `profile.recorded`); outputs `F:\dev\maple-corpus\work\motor\m1b\`, the events runs
+  `...\track-plan\step5\<cap>_events_m1b.pkl` (step 5b's own files untouched; `_m1b_base` = today's code before the
+  change: capture 1's chance 0.97 %, as step 5b). New step-5 caches: JJ2, REF (840 s), M3 (`--kept mmask`).
+
+**Tests** (`tests/test_track_registry.py`, `test_profile.py`, `test_track_events.py`: 87 in all; the facts' and the
+measurers' written first and seen failing, the throw's after the fit - the release test proven by switching the lag
+off): E7's table for the three recorded states and the final
+state (walk 150 / 162.5 / 200, air 0.563 / 0.569 / 0.676, apex 77 / 79 / 111, hop 84.5 / 92.5 / 135.2, swing 0.75 /
+0.55 / 0.60, reach 300 / 400); Haste cast and run out = two `fact` events for each of speed, walk, climb, hop; a
+Booster's for the swing; Nimble Feet's 30 s; a buff of level "?" adds nothing and is named; the lags after 5 cases;
+the 3 % line once, and none after a buff moved the calculated value. The whole suite: green but 8 of
+`tests/test_corpus.py`, which need `assets/mcw/maps/10006141` (in `dev`'s 12-09 assets, not in this branch).
+
+**Against the footage** (`m1b_facts.py table`: part 7's fitted numbers, `q1_<NAME>.json`):
+| Row | Gate | Result |
+|---|---|---|
+| walk, climb, air time, apex, hop, by capture and by Haste | 1 %, 2 %, 0.01 s, 2 px, 5 % | **MET on all 29 rows with 10 or more cases** (the walk -0.38 .. +0.48 %, climbing -0.42 .. +0.05 %, the air time -0.0001 .. +0.006 s, the apex +0.03 .. +1.15 px, the hop -0.66 .. +0.57 %). 11 rows have under 10 cases and are not judged; 3 of them are outside: M2's walk (3 stretches, 1.2 s: -1.16 %) and M3's "no Haste" walk, apex and hop (+8.0 %, +2.2 px, +10 %; n 9, 9, 3) - Haste was running before that capture's first frame (the 3 % line said so at 33 s; its first cast in view: 67.3 s) |
+| no gap between two casts under `us.swing_s` | but the double MP steps, each listed | **1 of 2,354 gaps** (both casts by a key-down): M1 at 12.86 s, 0.645 s against 0.649 (JJ2 0 of 368, M2 0 of 215, M3 0 of 151, REF 0 of 1,355; the lowest gap minus the swing +0.016, -0.004, +0.066, +0.026, +0.009 s). MP steps of the cast's cost that no cast explains: JJ2 8 (five 0.28-0.83 s apart at 641.8-644.2 s with no attack key-down; one 0.462 s after a cast, a key-down 0.322 s after it; 732.7 s; 764.9 s), M3 2 (24.5 s, 315.7 s), REF 1 (1,452.0 s), M1 and M2 0 |
+| the mob that reacted inside the box | >= 99 % of casts | **MISSED: 1,369 of 1,392 = 98.35 %** - JJ2 242 / 242, M1 70 / 73 (95.9 %), M2 72 / 74 (97.3 %), M3 49 / 50, REF 936 / 953 (98.2 %) (`replay_throw.py box`: a cast's first pose within 0.12 s of the line, the amendment's candidates, the places at the release). Outside: lower than 110 px (Ant Tunnel IV: 113-122; REF 117-185), higher than 75 px (REF 80-125: the platform above; M1 89), farther than R + half the body (M3 427, REF 459 and 476 at R 400). The same box with the places at the key-down: REF 860 / 953 |
+
+**The flight line** (`replay_throw.py fit`; stop rule 3: fitted on M3, JJ2's thirds 1 and 3, REF's parts 1, 3, 5, 7;
+graded on M1, M2, JJ2's middle third, REF's even parts; delay - the capture's `us.takeoff_lag_s`):
+| Pose | The line (built into `config.Events.flight`) | n fitted | The median off the line on the graded stretches (n) |
+|---|---|---|---|
+| hit | 0.566 x swing + 1.36 ms a px | 146 | JJ2 -0.010 s (43), M1 -0.022 (20), M2 -0.020 (10), REF -0.009 (9) |
+| die | 0.717 x swing + 1.40 ms a px | 488 | JJ2 -0.011 (26), M1 +0.017 (63), M2 +0.010 (67), REF +0.003 (547) |
+p5..p95 on the graded stretches within -0.105 .. +0.084 s; 0.12-0.20 s off the line: 14 of 1,462 pairs (4 of them
+JJ2's hit poses, late). A free constant
+is not identified by swings of 0.55-0.75 s (hit: 0.69 x swing - 0.09 s; die: 0.56 x swing + 0.11 s fit as well).
+**The lags as the run measures them** (n): take-off 0.030 s (431) on JJ2, 0.052-0.054 on M1-M3, 0.095 (2,029) on REF;
+cast 0.113, 0.145 / 0.159 / 0.166, 0.195 s - part 7's 0.013 / 0.033-0.038 / 0.080 and 0.111 / 0.14-0.16 / 0.194 with a
+frame's age.
+
+**The events** (`replay_events.py run CAP --tag _m1b`, `replay_events_diff.py`):
+| Row | Gate | Result |
+|---|---|---|
+| Ant Tunnel IV, the casts and every HUD step's cause | as step 5b | **identical** (293 and 246 casts; 373 + 37 + 199 and 314 + 34 + 175 steps) |
+| Ant Tunnel IV, hits, deaths, by chance | as step 5b, or one case apart | **MISSED.** Capture 1: our blows 243 -> 240, deaths ours 173 -> 171, 9 deaths changed owner (5 ours -> theirs, 3 theirs -> ours, 1 unknown -> theirs), by chance 0.97 -> 1.48 %. Capture 2: 199 -> 196, 159 -> 156, 9 deaths (6 and 3), 0.88 -> 1.35 %. Every "ours -> theirs" death lies on the die line (+0.006 .. +0.047 s) with the mob 112-127 px below our feet at the release (59-81 px at the key-down), but capture 1's frame 13243 (89 px above) and 20553 (our feet not seen at the release); frames 13243, 20553, 24301, 26026, 26067 and 404, 4065, 7296 (+0.121 s off the line), 14671, 14771, 21135. The whole-EXP kills not ours: 23 -> 25 and 18 -> 21 |
+| JJ2 and REF: casts confirmed | reported | JJ2 508 Lucky Seven (398 by a key-down, 106 held, 2 late, 2 the server's), Nimble Feet 2, Recovery 3; REF 1,658 (1,497 / 16 / 116 / 29), Haste 39, Claw Booster 40 |
+| JJ2 and REF: our hits, "by us" by chance | <= 1.5 % | **MET: 0.54 % and 0.32 %** (our blows 407 and 1,458; the killing blows 123 of 142 and 1,436 of 1,739). With step 5b's constants JJ2 gave 1.86 %. M3: 0.57 % |
+| `bot speed` | not slower than the baseline | see "A/B" below |
+
+**The 3 % line on the five captures** (`m1b_facts.py run`): 9 lines. Five name a buff the tracker did not see cast:
+M1's apex and climb at 17 s and 36 s (Haste's first cast in view: 39.4 s), M3's walk and climb at 33 s and 53 s (67.3 s),
+REF's walk at 278 s (159.9 against 150: not looked into - a Haste cast events.py did not confirm?). **Four are false:**
+the air time twice (M1 0.581, REF 0.583 against 0.563: it reads 0.012-0.020 s long everywhere, the landing seen a frame
+late - part 9, the rate session's `stand_step`), and M1's walk twice (171.9 against 162.5, 156.6 against 150, on 20
+windows of 0.25 s each: Ant Tunnel IV has 3 s of clean walking). JJ2 and M2: no line.
+
+**Found, not looked into:** a buff cast before the run's first frame is not known (the 3 % line is its only sign);
+`us.jump_vx`, `us.jump_reach` and `us.jump_height` stay config's fitted numbers, so the graph's edges follow Speed and
+Jump only through the walk, the climb and the take-off speed; our feet at the release are the nearest sighting within
+1 s when the tag is hidden (one lost kill); the real Perceiver's `_ours` has no test (checked by hand on the bench's
+frames with keys, both characters: no error, <= 0.1 ms a frame at p90); JJ2's hit poses run late (p95 +0.113 s).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,

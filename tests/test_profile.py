@@ -185,6 +185,29 @@ def test_speed_and_jump_are_the_base_plus_the_skills_bonus_from_the_files(tmp_pa
     assert (v, parts, unknown) == (107, [("Polearm Mastery", 7, 7)], [])
 
 
+def test_a_capture_finds_the_character_as_it_was_recorded():
+    """PLAN-motor M1b: a recording is read against the facts of the character that made it."""
+    j = profile.recorded("20261210_001917_1#0")
+    assert (j.name, j.weapon, j.captures) == ("JenkinsJob2", "Beginner's Garnier", ("20261210_001917_1#0",))
+    assert profile.recorded("20261126_202434_4#0").weapon == "Meba"
+    assert profile.recorded("20261210_103325_2#0").weapon == "Steel Titans"
+    assert profile.recorded("20261121_000219_2#0") is None                  # the spearman's: no recorded profile
+    assert profile.load("JenkinsJob2").captures == ()
+
+
+def test_speed_and_jump_stop_at_the_games_caps():
+    """Speed 140, Jump 120 (docs/game_rules.md A1, A3; the final state, PLAN-motor DECIDED 11)."""
+    skills = load_skills()
+    r = profile.load(REF)
+    fast = dataclasses.replace(r, speed=125, jump=115, skills=tuple(
+        dataclasses.replace(s, level=20) if s.name == "Haste" else s for s in r.skills))
+    assert fast.speed_now(skills, ("Haste",))[:2] == (140, [("Haste", 20, 30)])         # 125 + 30, held to the cap
+    assert fast.jump_now(skills, ("Haste",))[:2] == (120, [("Haste", 20, 10)])
+    assert fast.speed_now(skills)[0] == 125 and fast.jump_now(skills)[0] == 115
+    assert fast.buff_time("Haste", skills) == 300 and r.buff_time("Haste", skills) == 100
+    assert r.buff_time("Lucky Seven", skills) is None and r.buff_time("Critical Throw", skills) is None
+
+
 def test_a_matching_booster_running_is_two_tiers_faster():
     """The tier = the weapon's attackSpeed + a running Booster's `x` (Skill.img: -2 = "2 stages") when the Booster
     is for this weapon's class; Lucky Seven names the claw too but is no buff."""
@@ -307,7 +330,8 @@ def test_a_profile_edit_is_read_without_a_restart_and_gives_fact_events(tmp_path
     assert (ev["key.role.mp_potion"]["old"], ev["key.role.mp_potion"]["new"]) == ("end", "home")
     assert ev["key.home"]["new"] == "item:Lemon"
     assert ev["skill.Polearm Mastery.numbers"]["new"]["x"] == 3
-    assert "key.q" not in ev and "us.walk_speed" not in ev              # only what changed
+    assert "key.q" not in ev and "us.jump" not in ev and "us.air_s" not in ev      # only what changed
+    assert (ev["us.walk_speed"]["old"], ev["us.walk_speed"]["new"]) == (150.0, 153.8)   # M1b: the walk follows Speed
     _touch(p, new + "\n[[skill]\nname = ")                              # saved half-written
     assert w.poll(13.0) is None and w.error and w.profile is prof
     _touch(p, new)

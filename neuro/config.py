@@ -387,14 +387,20 @@ class Events:
                                     # Blast widened from the multi-hit capture - step 5's stop rule 7, the user 2026-11-29;
                                     # Lucky Seven step 5b: new 0.215-0.80 s on 55, falls 0.34-0.82 on 5, no distance trend)
     meter_default: tuple = (0.20, 0.80)
-    flight: dict = field(default_factory=lambda: {"Lucky Seven": {"hit": (0.353, 0.001305), "die": (0.473, 0.001400)}})
-                                    # a throw: key-down -> its hit / die pose begins = a + b x dx (s, s a px; dx = the
-                                    # mob's feet in front of ours at the key-down: the star's flight, ~720-770 px/s;
-                                    # step 5b, both assassin captures pooled: hit 61, die 244 on the lines)
+    flight: dict = field(default_factory=lambda: {"claw": {"hit": (0.566, 0.00136), "die": (0.717, 0.00140)}})
+                                    # a throw, by the weapon's class: key-down -> its hit / die pose begins = share x
+                                    # the cast's swing + b x dx + the path's lag (the share, s a px; dx = the mob's
+                                    # feet in front of ours at the key-down: the star's flight, ~715-735 px/s; the
+                                    # swing by the rule at the attack speed then; the lag = the fact
+                                    # `us.takeoff_lag_s`, the run's own). PLAN-motor step M1b
+                                    # (tools/perc/track/replay_throw.py fit): fitted on Murky Swamp II and on parts
+                                    # of the two references (hit 146, die 488 pairs; swings of 0.55-0.75 s), graded
+                                    # on the parts and captures the fit never read: the median off the line -0.022
+                                    # .. +0.017 s on each
     flight_tol: tuple = (-0.12, 0.12)   # around the flight line (the residuals: -0.11..+0.09, nothing just outside)
-    reach: dict = field(default_factory=lambda: {"Lucky Seven": (0.0, 430.0, -60.0, 90.0)})
-                                    # a throw's box: the mob's feet at the key-down, front px lo..hi, dy lo..hi (step 5b:
-                                    # dx 5-423 p0-p99, dy -55..90 on 365 witnesses on the lines; Keen Eyes 15 + 200)
+                                    # A throw's BOX is calculated, not configured: the fact `us.throw_box` (track/
+                                    # facts.py: 0..200 + Keen Eyes' range in front against the mob's body, its feet
+                                    # 75 px above to 110 px below ours at the cast's moment)
     own_swing: dict = field(default_factory=lambda: {"Rush": (0.43, 0.45)})   # a skill with its own action (no
                                     # weapon stance): (busy, swing) s measured (Rush: the next cast 0.45 s on)
     busy_share: float = 0.995       # x the rule's shortest stance: a key-down this soon after a cast is inside it
@@ -421,6 +427,11 @@ class Events:
     touch_tol: float = 4.0          # px around the body boxes
     recovery_share: float = 0.05    # an HP / MP rise no potion or cast explains, up to this share of the max =
                                     # the recovery tick (HP +10, MP +3 every ~10 s on the 30-minute capture)
+    takeoff_lag_s: float = 0.045    # the path's lag, START values only (PLAN-motor E7, 2): a jump press -> the first
+    cast_lag_s: float = 0.15        # air frame, an attack press -> its MP step. Each run measures its own
+                                    # (track/measure.py: the median after 5 cases -> the facts `us.takeoff_lag_s`,
+                                    # `us.cast_lag_s`); three recordings on one PC gave 0.02 / 0.04-0.05 / 0.09 s and
+                                    # 0.11 / 0.14-0.16 / 0.19 s, so no recording's number is a constant
 
 
 @dataclass

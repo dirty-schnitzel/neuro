@@ -8,6 +8,8 @@ only with up or down down). Nothing decoded: no video, no GPU.
     cap.drops[i]  [(x, y, cls)]                         resting drops (map px) when the replay holds them
     cap.players[i] [(id, x, y, node)]                  other players (map px) when the replay holds them
     cap.pr[key]   [[t_down, t_up or None]]             the user's presses; cap.held(t) the keys down at t
+    cap.profile   the character AS RECORDED (profiles/recorded/<character>-<date>.toml names the capture), or None;
+    cap.facts(active=("Haste",))                       its calculated facts with these buffs running (track/facts.py)
 """
 import bisect
 import glob
@@ -34,6 +36,10 @@ CACHED = ("T", "me", "cam", "hp", "mp", "exp", "hp_max", "mp_max", "mobs", "drop
 class Cap:
     def __init__(self, cap, need_state=True):
         self.cap = cap
+        # the character AS IT WAS in this capture (profiles/recorded/: PLAN-motor E7, step M1b) - None when no recorded
+        # profile names the capture; `facts()` = its calculated facts
+        from neuro import profile
+        self.profile = profile.recorded(cap)
         self.dir, self.stay = stay_dir(cap)
         self.keys = [e for e in load_keys(self.dir) if e["key"] not in ("f7", "f8")]
         self.pr = presses(self.keys)
@@ -131,6 +137,17 @@ class Cap:
                 self.vx[i], self.vy[i] = pl.vx, pl.vy
 
     # ---------------------------------------------------------------- helpers
+    def facts(self, active=()):
+        """The registry of the recorded character (track/facts.py: walk, air time, hop, swing, the throw's reach ...)
+        with these buffs running (their names: "Haste", "Claw Booster"); None when the capture has no recorded
+        character. A recording's timings are read against these, never against another character's."""
+        if self.profile is None:
+            return None
+        from neuro.track import facts as registry
+        f = registry.base()
+        registry.add_profile(f, self.profile, active=tuple(active))
+        return f
+
     def at(self, t):
         return max(0, min(self.n - 1, bisect.bisect_right(self.T, t) - 1))
 

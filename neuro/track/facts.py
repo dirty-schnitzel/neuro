@@ -23,6 +23,16 @@ Where the facts come from:
                           look-alike poses
   `hud(facts, hp, mp, t)` HP / MP max as the HUD shows them
 Nothing reads the registry but the tracker's kinds until PLAN-tracker step 9 (the brain still reads config).
+
+THE CHARACTER AS A VARIABLE (PLAN-motor.md E7, step M1b): what follows from the character's Speed, Jump, weapon and
+skills is CALCULATED here, never tuned and never replaced by a measurement - `motion()` (walk, climb, the jump's
+take-off speed, air time, apex, a walking jump's distance), `throw()` (the reach of a throw and its box), the swing
+by the rule, each skill's MP, time and cooldown. `add_profile(active=)` calculates them for the buffs running;
+`Buffs` keeps that list from the `cast` events and each buff's Skill.img time, so a buff's start and its end are
+`fact` events for every value that moved. What the footage shows beside a calculated value is track/measure.py's
+(`us.walk_seen` ...): over 3 % apart is a log line naming the fact (the profile lacks an item or a buff), no new
+value. Two numbers of the jump are measured ones, the rule's kept beside them: the gravity and the take-off speed a
+Jump point (PLAN-motor "What was measured" part 7: 1,624 jumps fitted on five captures).
 """
 import dataclasses
 from dataclasses import dataclass
@@ -34,6 +44,18 @@ MOB_SPEED_X = 2.0       # Classic World's mobs move at this many times the v83 r
                         # measurement 4), checked live by track/measure.MobSpeed. THE one place it lives.
 MOB_SPEED_SOURCE = "measured: PLAN-tracker measurement 4 (proto_feet.py, 8 kinds, 1.97-1.99 x the rule)"
 V83 = "v83 (docs/game_rules.md)"
+# The character's motion by the rule (PLAN-motor E7; docs/game_rules.md A1, A3). THE one place these live.
+WALK_PX_S = 1.25        # px/s a point of (Speed + 20): 125 x (Speed + 20) / 100 - meowdb; measured 150.7 / 162.7 px/s
+CLIMB_PX_S = 1.0        # px/s a point of (Speed + 20): no source has a rule; measured 120.1 / 129.7 px/s
+JUMP_PX_S = 5.485       # px/s of take-off speed a Jump point - MEASURED (the rule: 5.55)
+JUMP_PX_S_RULE = 5.55
+GRAVITY = 1947.0        # px/s^2 - MEASURED (the rule, Physics.img gravityAcc: 2000). The air time and the apex of
+                        # 1,624 fitted jumps both agree with 1,947 and 5.485 x Jump
+PART7 = "PLAN-motor part 7 (amend_move_q1.py: 1,624 jumps fitted on five captures)"
+THROW_PX = 200.0        # a throw's reach with no skill: Lucky Seven's "within 200 range" (Skill.img; game_rules F2)
+THROW_DY = (-75.0, 110.0)   # the mob's feet from ours AT THE CAST'S MOMENT, px (- = above): PLAN-utility measurement 7
+PUNCH_PX = 65.0         # a claw punches a mob this close instead of throwing (the user, 2026-11-28; meowdb)
+MOTION = ("us.walk_speed", "us.climb_speed", "us.jump_speed", "us.air_s", "us.apex_px", "us.hop_px")
 NAV_FACTS = {"us.walk_speed": "walk_speed", "us.jump_speed": "jump_speed", "us.jump_height": "jump_height",
              "us.jump_vx": "jump_vx", "us.jump_reach": "jump_reach", "us.climb_speed": "climb_speed",
              "us.rope_grab": "rope_grab", "us.grab_body": "grab_body", "us.rope_leap": "rope_leap",
@@ -130,17 +152,23 @@ def base(cfg: Config | None = None) -> Facts:
     nav, tr = cfg.nav, cfg.track
     f = Facts()
     fitted = "config.Nav: fitted on runs/jump/20261101_234718_2 (the user jumping around Perion)"
-    f.put("us.walk_speed", nav.walk_speed, "px/s", "config.Nav: Physics.img walkSpeed",
-          rule=150.0, rule_source="meowdb: 150 px/s at Speed 100 (docs/game_rules.md A1)")
-    f.put("us.jump_speed", nav.jump_speed, "px/s", "config.Nav: Physics.img jumpSpeed")
+    f.put("game.gravity", GRAVITY, "px/s^2", "measured: " + PART7, rule=nav.gravity,
+          rule_source="Physics.img gravityAcc (config.Nav)")
+    put_motion(f, 100, 100, "no profile yet: Speed 100, Jump 100")
     f.put("us.jump_height", nav.jump_height, "px", fitted)
     f.put("us.jump_vx", nav.jump_vx, "px/s", fitted)
     f.put("us.jump_reach", nav.jump_reach, "px", fitted)
-    f.put("us.climb_speed", nav.climb_speed, "px/s", "config.Nav: rope 1808, 160 px in 1.25 s")
     for name in ("rope_grab", "grab_body", "rope_leap", "leap_drop", "leap_land"):
         f.put(f"us.{name}", getattr(nav, name), "px", "config.Nav: seen on the Perion ropes (stays config until the "
                                                       "brain rework)")
-    f.put("game.gravity", nav.gravity, "px/s^2", "Physics.img gravityAcc (config.Nav)")
+    f.put("us.throw_px", None, "px", "no profile yet")
+    f.put("us.throw_box", None, "px", "no profile yet")
+    f.put("game.punch_px", PUNCH_PX, "px", "the user, 2026-11-28; meowdb (the footage cannot show it: PLAN-utility "
+                                           "measurement 7)")
+    ev = cfg.events                                     # the path's two lags: the run's own (track/measure.py)
+    start = "config.Events: the start value, until the run has 5 cases (track/measure.py)"
+    f.put("us.takeoff_lag_s", ev.takeoff_lag_s, "s", start)
+    f.put("us.cast_lag_s", ev.cast_lag_s, "s", start)
     f.put("game.fall_cap", sim.FALL_SPEED, "px/s", "Physics.img fallSpeed (nav/sim.py)")
     f.put("game.drag", moves.DRAG, "px/s^2", "Physics.img walkDrag (brain/moves.py)")
     f.put("mob.speed_x", MOB_SPEED_X, "x the files' speed", MOB_SPEED_SOURCE, rule=1.0,
@@ -159,6 +187,58 @@ def base(cfg: Config | None = None) -> Facts:
     f.put("drop.bob_period_s", tr.bob_t, "s", "measured: PLAN-tracker measurement 5 (147 drops fitted; PLAN-loot.md)")
     f.put("drop.bob_amp_px", 5.0, "px", "measured: PLAN-tracker measurement 5 (a cosine of 5 px)")
     return f
+
+
+def motion(speed: float, jump: float) -> dict:
+    """What follows from the two stats by the rule (PLAN-motor E7's first table): {fact name: value} - the walk and
+    the climb in px/s, the jump's take-off speed, its air time and apex on level ground, and `us.hop_px`: how far a
+    jump with a walk key held to its landing goes (sideways in the air = the walk speed)."""
+    walk = WALK_PX_S * (speed + 20)
+    v0 = JUMP_PX_S * jump
+    air = 2 * v0 / GRAVITY
+    return {"us.walk_speed": round(walk, 1), "us.climb_speed": round(CLIMB_PX_S * (speed + 20), 1),
+            "us.jump_speed": round(v0, 1), "us.air_s": round(air, 4), "us.apex_px": round(v0 * v0 / (2 * GRAVITY), 1),
+            "us.hop_px": round(walk * air, 1)}
+
+
+def put_motion(f: Facts, speed, jump, why: str, t: float | None = None) -> None:
+    """`motion()` into the registry; `why`: where the two stats came from."""
+    m = motion(speed, jump)
+    at = f"Speed {speed}, Jump {jump} ({why})"
+    f.put("us.walk_speed", m["us.walk_speed"], "px/s", f"calculated: 125 x (Speed + 20) / 100 at {at}", t,
+          rule=m["us.walk_speed"], rule_source="meowdb: 150 px/s at Speed 100, +1.25 a point (docs/game_rules.md A1)")
+    f.put("us.climb_speed", m["us.climb_speed"], "px/s", f"calculated: Speed + 20 at {at}; no source has a rule - "
+          f"measured 120.1 / 129.7 px/s at Speed 100 / 110, {PART7}", t)
+    f.put("us.jump_speed", m["us.jump_speed"], "px/s", f"calculated: {JUMP_PX_S} x Jump (measured: {PART7}) at {at}", t,
+          rule=round(JUMP_PX_S_RULE * jump, 1), rule_source=f"{JUMP_PX_S_RULE} x Jump: Physics.img jumpSpeed "
+          "(docs/game_rules.md A3)")
+    f.put("us.air_s", m["us.air_s"], "s", "calculated: 2 x us.jump_speed / game.gravity (a jump landing at its "
+          f"take-off height) at {at}", t)
+    f.put("us.apex_px", m["us.apex_px"], "px", f"calculated: us.jump_speed^2 / (2 x game.gravity) at {at}", t)
+    f.put("us.hop_px", m["us.hop_px"], "px", "calculated: us.walk_speed x us.air_s (a jump with a walk key held to "
+          f"its landing) at {at}", t)
+
+
+def throw(prof, skills: dict) -> tuple:
+    """(the reach R of a throw in px or None, [(skill, level, its range)], [skills whose level is not known]): a
+    weapon that throws or shoots (gamedata.RANGED) reaches THROW_PX + the `range` of every passive of the profile
+    that has one at its level (Keen Eyes: +100 at 6, +200 at 15). None: the weapon swings."""
+    from ..gamedata import RANGED
+    if prof.weapon_class not in RANGED:
+        return None, [], []
+    r, parts, unknown = THROW_PX, [], []
+    for s in prof.skills:
+        d = prof.skill_data(s.name, skills) if s.use == "passive" else None
+        if d is None or not any("range" in lv for lv in d["levels"].values()):
+            continue
+        if s.level is None:
+            unknown.append(s.name)
+            continue
+        v = (d["levels"].get(str(s.level)) or {}).get("range")
+        if v:
+            r += float(v)
+            parts.append((s.name, s.level, int(v)))
+    return r, parts, unknown
 
 
 def _attacks(root) -> dict:
@@ -253,11 +333,91 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
         f.put(p + ".numbers", None if row is None else {**(d.get("common") or {}), **row}, "as the client names them",
               f"assets/mcw/skills.json, level {s.level}" if row is not None else
               ("the level is not known" if d is not None else "NOT in assets/mcw/skills.json"), t)
-    for name, fn in (("us.speed", prof.speed_now), ("us.jump", prof.jump_now)):
+        if s.key:                                       # a cast's MP, a buff's length and cooldown (E7's first table)
+            how = f"assets/mcw/skills.json, level {s.level}" if row is not None else "the level is not known"
+            row = row or {}
+            f.put(p + ".mp", row.get("mpCon"), "MP a cast", how, t)
+            f.put(p + ".time_s", row.get("time"), "s", how, t)
+            f.put(p + ".cooldown_s", row.get("cooltime"), "s", how, t)
+    from ..profile import JUMP_CAP, SPEED_CAP
+    now = {}
+    for name, fn, base_v, cap in (("us.speed", prof.speed_now, prof.speed, SPEED_CAP),
+                                  ("us.jump", prof.jump_now, prof.jump, JUMP_CAP)):
         v, parts, unknown = fn(skills, active)
-        f.put(name, v, "the game's stat", src + ": the base" + "".join(f" + {n} lv {lv} ({b:+d})" for n, lv, b in parts)
+        now[name] = v
+        over = base_v + sum(b for _, _, b in parts) > cap
+        f.put(name, v, "the game's stat", src + f": the base {base_v}"
+              + "".join(f" + {n} lv {lv} ({b:+d})" for n, lv, b in parts)
+              + (f", held to the cap {cap} (docs/game_rules.md A1, A3)" if over else "")
               + (f"; not added, level unknown: {', '.join(unknown)}" if unknown else ""), t)
+    put_motion(f, now["us.speed"], now["us.jump"], src + (f", running: {', '.join(active)}" if active else ""), t)
+    reach, parts, unknown = throw(prof, skills)
+    how = (f"calculated: {THROW_PX:.0f} (a throw, Skill.img; docs/game_rules.md F2)"
+           + "".join(f" + {n} lv {lv} (+{b})" for n, lv, b in parts)
+           + (f"; not added, level unknown: {', '.join(unknown)}" if unknown else "")) if reach is not None else \
+        f"a {prof.weapon_class} throws nothing"
+    f.put("us.throw_px", reach, "px", how, t)
+    f.put("us.throw_box", None if reach is None else [0.0, reach, *THROW_DY], "px: the mob's body box inside lo..hi "
+          "in front, its feet dy lo..hi from ours at the cast's moment (- = above)",
+          how + "; up and down measured: PLAN-utility measurement 7 (in a jump our feet are up)", t)
+    buffs = tuple(s.name for s in prof.skills if s.name in active and s.use == "buff")
+    if "us.buffs" not in f:
+        f.put("us.buffs", (), "the buffs running", "track/facts.Buffs: the `cast` events + each buff's Skill.img time", t)
+    f.put("us.buffs", buffs, "the buffs running", "track/facts.Buffs: the `cast` events + each buff's Skill.img time", t)
     return missing
+
+
+class Buffs:
+    """The buffs running now, and the facts that follow from them (PLAN-motor E7, step M1b): a `cast` event of one of
+    the profile's buffs (`on_cast`) runs for its Skill.img `time` at the profile's level; `update(t)` on every frame
+    ends the ones that ran out. Whenever the list changes the character's facts are calculated again
+    (`add_profile(active=)`): Speed, Jump, the attack speed and what follows from them move as `fact` events. A buff
+    cast again while it runs only moves its end. A buff whose level is not known has no length here: it is named in
+    `unknown` and adds nothing. What was cast before we looked is not known either: track/measure.py's 3 % line
+    names the fact that shows it."""
+
+    def __init__(self, facts: Facts, prof, skills: dict | None = None, attacks: dict | None = None, root=None):
+        from ..gamedata import load_skills
+        self.facts, self.prof, self.root = facts, prof, root
+        self.skills = load_skills(root) if skills is None else skills
+        self.attacks = _attacks(root) if attacks is None else attacks
+        self.until = {}                                 # buff name -> the time it runs out
+        self.unknown = []                               # buffs cast whose length is not known
+
+    @property
+    def active(self) -> tuple:
+        return tuple(s.name for s in self.prof.skills if s.name in self.until)
+
+    def _apply(self, t):
+        add_profile(self.facts, self.prof, self.skills, self.attacks, t, self.root, self.active)
+
+    def on_cast(self, t: float, skill: str, now: float | None = None) -> None:
+        """A cast of `skill` whose key-down was at t (events.py's `cast`), known at `now` (its MP step's frame)."""
+        s = self.prof.skill(skill)
+        if s is None or s.use != "buff":
+            return
+        dur = self.prof.buff_time(skill, self.skills)
+        if dur is None:
+            if skill not in self.unknown:
+                self.unknown.append(skill)
+            return
+        new = skill not in self.until
+        self.until[skill] = t + dur
+        if new:
+            self._apply(t if now is None else now)
+
+    def update(self, t: float) -> None:
+        over = [n for n, u in self.until.items() if t >= u]
+        if over:
+            for n in over:
+                del self.until[n]
+            self._apply(t)
+
+    def set_profile(self, prof, t: float | None = None) -> None:
+        """The profile's file read again: its facts with the buffs that still run."""
+        self.prof = prof
+        self.until = {n: u for n, u in self.until.items() if prof.buff_time(n, self.skills) is not None}
+        self._apply(t)
 
 
 def add_map(f: Facts, m: dict, t: float | None = None) -> None:

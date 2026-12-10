@@ -166,6 +166,7 @@ class Perceiver:
         self.shadow_error = None                        # the error that switched the shadow off (`_shadow`)
         self.mob_events = []                           # its events of this frame (+ us and the players')
         self.ours = None                                # (track/measure.SelfMeasure, track/events.Events): `_ours`
+        self.buffs = None                               # track/facts.Buffs: the buffs running (with `ours`)
         self.our_events = []                            # events.py's events of this frame (with our keys only)
         if self.world is not None and cfg.track.shadow and kit.graph is not None:
             from ..track.evidence import Gpu
@@ -482,7 +483,10 @@ class Perceiver:
         new = self.profile_watch.poll(f.t)              # the profile file edited: its changed values are `fact`
         if new is not None:                             # events (step 6; the brain's keys stay as started: step 9)
             from ..track import facts as registry
-            registry.add_profile(self.registry, new, t=f.t)
+            if self.buffs is not None:                  # ... with the buffs that still run (PLAN-motor M1b)
+                self.buffs.set_profile(new, f.t)
+            else:
+                registry.add_profile(self.registry, new, t=f.t)
         if f.hp is not None or f.mp is not None:        # the accepted [cur/max] (`_pair`: a new max read twice)
             from ..track.facts import hud as hud_facts
             hud_facts(self.registry, self.hp_pair, self.mp_pair, f.t)
@@ -501,18 +505,30 @@ class Perceiver:
         if self.ours is None:
             from ..gamedata import load_skills
             from ..track.events import Events
+            from ..track.facts import Buffs
             from ..track.measure import Hits, SelfMeasure
             prof, skills = self.profile_watch.profile, load_skills()
-            self.ours = (SelfMeasure(self.registry, prof, skills),
+            self.ours = (SelfMeasure(self.registry, prof, skills, log=self._fact_line),
                          Events(prof, skills, self.kit_mobs, self.registry.get("us.stance_ms"), self.cfg.events,
-                                hits=Hits(self.registry)))
+                                hits=Hits(self.registry), facts=self.registry))
+            self.buffs = Buffs(self.registry, prof, skills)     # the buffs running -> the character's facts (M1b)
         from ..track.graph import PLACES
         measure, evs = self.ours
         u, p = self.us, self.us.place
         measure.update(f.t, u, self.keys)
         me = (p.x, p.y) if u.seen and p is not None and p.x is not None else None
-        return evs.update(f.t, self.keys, {"hp": f.hp, "mp": f.mp, "exp": f.exp_points}, me,
-                          PLACES[p.place] if me is not None else None, self.mob_tracker.records, events)
+        out = evs.update(f.t, self.keys, {"hp": f.hp, "mp": f.mp, "exp": f.exp_points}, me,
+                         PLACES[p.place] if me is not None else None, self.mob_tracker.records, events)
+        for e in out:                                   # a cast: its lag to the MP step, and a buff's start
+            if e["ev"] == "cast":
+                measure.cast_seen(e["t"], e["t_mp"], e["key"], e["how"], e["until"])
+                self.buffs.on_cast(e["t"], e["skill"], f.t)
+        self.buffs.update(f.t)                          # a buff that ran out: Speed, Jump, the swing move back
+        return out
+
+    def _fact_line(self, line: str) -> None:
+        """A calculated fact the run does not show (track/measure.py's 3 % check): one line in the run's log."""
+        print(line, flush=True)
 
     def _look(self, trs) -> list:
         """The search around tracks (step 3.4; world.update's `look`): the fit's look at each track's predicted

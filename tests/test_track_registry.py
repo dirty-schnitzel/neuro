@@ -95,19 +95,146 @@ def test_the_speed_factor_lives_in_the_registry_and_kinds_reads_it():
 
 def test_observed_beats_the_rule_and_the_rules_number_stays_beside_it():
     f = F.base()
-    assert f["us.climb_speed"] == 125
-    assert f.measured("us.climb_speed", 123.9, "measured live: a test", t=5.0, n=40) is True
-    c = f.fact("us.climb_speed")
-    assert (c.value, c.rule, c.since, c.n) == (123.9, 125, 5.0, 40) and "config" in c.rule_source
-    f.measured("us.climb_speed", 124.4, "measured live: a test", t=9.0, n=80)
-    c = f.fact("us.climb_speed")
-    assert (c.value, c.rule) == (124.4, 125)                            # the rule, not the older measurement
+    assert f["us.rope_grab"] == 80
+    assert f.measured("us.rope_grab", 78.9, "measured live: a test", t=5.0, n=40) is True
+    c = f.fact("us.rope_grab")
+    assert (c.value, c.rule, c.since, c.n) == (78.9, 80, 5.0, 40) and "config" in c.rule_source
+    f.measured("us.rope_grab", 79.4, "measured live: a test", t=9.0, n=80)
+    c = f.fact("us.rope_grab")
+    assert (c.value, c.rule) == (79.4, 80)                              # the rule, not the older measurement
     ev = f.drain()
     assert [(e["ev"], e["name"], e["old"], e["new"], e["t"]) for e in ev] == \
-        [("fact", "us.climb_speed", 125, 123.9, 5.0), ("fact", "us.climb_speed", 123.9, 124.4, 9.0)]
+        [("fact", "us.rope_grab", 80, 78.9, 5.0), ("fact", "us.rope_grab", 78.9, 79.4, 9.0)]
     assert f.drain() == []
-    assert f.measured("us.climb_speed", 124.4, "measured live: a test", t=12.0) is False and f.drain() == []
-    assert f.fact("us.climb_speed").since == 9.0
+    assert f.measured("us.rope_grab", 79.4, "measured live: a test", t=12.0) is False and f.drain() == []
+    assert f.fact("us.rope_grab").since == 9.0
+
+
+# ------------------------------------------------------------------------------- PLAN-motor M1b: the character's facts
+MEBA, REF, JJ2_REF = "recorded/Beeperz-2026-11-26", "recorded/Beeperz-2026-12-10", "recorded/JenkinsJob2-2026-12-10"
+
+
+def character(name, active=(), **change):
+    """The registry of a recorded character with these buffs running; `change`: fields of the profile replaced
+    (levels = {skill: level})."""
+    import dataclasses
+    p = profile.load(name)
+    levels = change.pop("levels", {})
+    p = dataclasses.replace(p, skills=tuple(dataclasses.replace(s, level=levels.get(s.name, s.level))
+                                            for s in p.skills), **change)
+    f = F.base()
+    F.add_profile(f, p, active=active)
+    return f, p
+
+
+def row(f):
+    return {"speed": f["us.speed"], "jump": f["us.jump"], "walk": f["us.walk_speed"], "climb": f["us.climb_speed"],
+            "jump_speed": round(f["us.jump_speed"]), "air": round(f["us.air_s"], 3), "apex": round(f["us.apex_px"]),
+            "hop": f["us.hop_px"], "tier": f["us.attack_speed"], "swing": f["us.swing_s"],
+            "throw": f["us.throw_px"]}
+
+
+def test_the_three_recorded_states_and_the_final_state_give_e7s_table():
+    """PLAN-motor E7's first table, column by column: calculated from the character file and the client files (the
+    table writes the hop to the px: 85, 92, 135)."""
+    f, _ = character(JJ2_REF)
+    assert row(f) == {"speed": 100, "jump": 100, "walk": 150.0, "climb": 120.0, "jump_speed": 548, "air": 0.563,
+                      "apex": 77, "hop": 84.5, "tier": 5, "swing": 0.75, "throw": 300.0}
+    assert f["skill.Lucky Seven.mp"] == 8 and f["us.throw_box"] == [0.0, 300.0, -75.0, 110.0]
+    assert (f["skill.Nimble Feet.time_s"], f["skill.Nimble Feet.cooldown_s"]) == (30, 180)
+    assert character(JJ2_REF, ("Nimble Feet",))[0]["us.speed"] == 110
+    f, _ = character(REF, ("Haste", "Claw Booster"))                    # Beeperz, the reference
+    assert row(f) == {"speed": 110, "jump": 101, "walk": 162.5, "climb": 130.0, "jump_speed": 554, "air": 0.569,
+                      "apex": 79, "hop": 92.5, "tier": 2, "swing": 0.6, "throw": 400.0}
+    assert (f["skill.Lucky Seven.mp"], f["skill.Haste.time_s"], f["skill.Claw Booster.time_s"]) == (16, 100, 100)
+    f, _ = character(REF)
+    assert (f["us.attack_speed"], f["us.swing_s"], f["us.walk_speed"], f["us.air_s"]) == (4, 0.7, 150.0, 0.5634)
+    assert character(MEBA, ("Claw Booster",))[0]["us.swing_s"] == 0.55 and character(MEBA)[0]["us.swing_s"] == 0.65
+    # the final state (DECIDED 9, 11): max Haste, max Booster, a Fast (4) claw, Speed and Jump at the caps
+    f, _ = character(REF, ("Haste", "Claw Booster"), speed=110, jump=110, levels={"Haste": 20, "Claw Booster": 20})
+    assert row(f) == {"speed": 140, "jump": 120, "walk": 200.0, "climb": 160.0, "jump_speed": 658, "air": 0.676,
+                      "apex": 111, "hop": 135.2, "tier": 2, "swing": 0.6, "throw": 400.0}
+    assert (f["skill.Lucky Seven.mp"], f["skill.Haste.time_s"]) == (16, 300)
+    f, _ = character(REF, ("Haste",), speed=125, jump=115, levels={"Haste": 20})
+    assert (f["us.speed"], f["us.jump"]) == (140, 120) and "the cap" in f.fact("us.speed").source
+
+
+def test_the_measured_gravity_and_jump_factor_keep_the_rules_numbers_beside_them():
+    f = F.base()                                                        # no profile yet: Speed 100, Jump 100
+    g, v = f.fact("game.gravity"), f.fact("us.jump_speed")
+    assert (g.value, g.rule) == (1947.0, 2000) and g.source.startswith("measured") and "Physics.img" in g.rule_source
+    assert (v.value, v.rule) == (548.5, 555.0) and "5.485" in v.source and "5.55" in v.rule_source
+    assert (f["us.walk_speed"], f["us.climb_speed"], f["game.punch_px"]) == (150.0, 120.0, 65.0)
+    assert f["us.throw_px"] is None                                     # no profile: no throw
+    f, _ = character("JenkinsJob")                                      # a polearm throws nothing
+    assert f["us.throw_px"] is None and f["us.throw_box"] is None and "polearm" in f.fact("us.throw_px").source
+    assert F.motion(140, 120)["us.hop_px"] == pytest.approx(135.2, abs=0.05)
+
+
+def test_a_buff_cast_and_its_end_are_fact_events_for_everything_that_follows_from_it():
+    """Haste cast and run out = two `fact` events for each of speed, walk, climb, hop (and the jump's); a Booster's
+    for the swing; a cast again while it runs only moves its end."""
+    f, p = character(REF)
+    b = F.Buffs(f, p)
+    f.drain()
+    b.on_cast(10.0, "Haste", now=10.2)
+    b.update(10.2)
+    ev = f.drain()
+    got = {e["name"]: (e["old"], e["new"], e["t"]) for e in ev}
+    assert got["us.speed"] == (100, 110, 10.2) and got["us.walk_speed"] == (150.0, 162.5, 10.2)
+    assert got["us.climb_speed"] == (120.0, 130.0, 10.2) and got["us.jump"] == (100, 101, 10.2)
+    assert got["us.hop_px"][:2] == (84.5, 92.5)
+    assert got["us.buffs"] == ((), ("Haste",), 10.2) and b.active == ("Haste",)
+    assert "us.swing_s" not in got and "us.attack_speed" not in got
+    b.update(60.0)
+    b.on_cast(80.0, "Haste", now=80.2)                                  # cast again: it runs until 180
+    b.update(109.9)
+    b.update(111.0)
+    assert f.drain() == [] and b.active == ("Haste",)
+    b.on_cast(120.0, "Claw Booster", now=120.3)
+    got = {e["name"]: (e["old"], e["new"]) for e in f.drain()}
+    assert got["us.attack_speed"] == (4, 2) and got["us.swing_s"] == (0.7, 0.6) and "us.speed" not in got
+    b.update(180.05)                                                    # Haste ran out (its second cast + 100 s)
+    got = {e["name"]: (e["old"], e["new"], e["t"]) for e in f.drain()}
+    assert got["us.speed"] == (110, 100, 180.05) and got["us.walk_speed"] == (162.5, 150.0, 180.05)
+    assert got["us.climb_speed"][:2] == (130.0, 120.0) and got["us.hop_px"][1] == 84.5
+    assert "us.swing_s" not in got and b.active == ("Claw Booster",)
+    b.update(220.1)
+    got = {e["name"]: (e["old"], e["new"]) for e in f.drain()}
+    assert got["us.swing_s"] == (0.6, 0.7) and got["us.buffs"] == (("Claw Booster",), ()) and b.active == ()
+    assert "Claw Booster lv 1" not in f.fact("us.attack_speed").source
+
+
+def test_nimble_feet_runs_30_seconds_and_a_buff_of_unknown_level_adds_nothing_and_is_named():
+    f, p = character(JJ2_REF)
+    b = F.Buffs(f, p)
+    b.on_cast(5.0, "Nimble Feet")
+    assert (f["us.speed"], f["us.walk_speed"]) == (110, 162.5)
+    b.update(34.9)
+    assert f["us.speed"] == 110
+    b.update(35.0)
+    assert (f["us.speed"], f["us.walk_speed"], b.active) == (100, 150.0, ())
+    b.on_cast(40.0, "Recovery")                                         # a buff with nothing for these facts
+    assert b.active == ("Recovery",) and f["us.speed"] == 100
+    b.on_cast(41.0, "Lucky Seven")                                      # no buff
+    assert b.active == ("Recovery",)
+    f, p = character(REF, levels={"Haste": None})                       # "?" in the file
+    b = F.Buffs(f, p)
+    b.on_cast(1.0, "Haste")                                             # its length is not known: it cannot be kept
+    assert b.active == () and b.unknown == ["Haste"] and f["us.speed"] == 100
+    F.add_profile(f, p, active=("Haste",))
+    assert f["us.speed"] == 100 and "not added, level unknown: Haste" in f.fact("us.speed").source
+
+
+def test_a_profile_read_again_keeps_the_buffs_that_run():
+    f, p = character(REF)
+    b = F.Buffs(f, p)
+    b.on_cast(1.0, "Haste")
+    import dataclasses
+    f.drain()
+    b.set_profile(dataclasses.replace(p, speed=105), 2.0)               # the user edited the file: an item more
+    assert (f["us.speed"], f["us.walk_speed"]) == (115, 168.8) and b.active == ("Haste",)
+    assert {e["name"] for e in f.drain()} >= {"us.speed", "us.walk_speed", "profile.speed"}
 
 
 def test_a_changed_jump_height_rebuilds_the_edges_on_the_worker():
@@ -124,13 +251,13 @@ def test_a_changed_jump_height_rebuilds_the_edges_on_the_worker():
     g._thread.join()
     built = time.perf_counter() - t0
     assert g.edges is not old and g.edges.cfg.jump_height == 90.0
-    assert g.edges.cfg.walk_speed == Nav().walk_speed                   # the other values as they were
+    assert g.edges.cfg.walk_speed == f["us.walk_speed"] == 150.0        # the other values: the registry's
     assert took < 0.02 and took < built / 4
     f.put("mob.speed_x", 2.1, source="a test")                         # not an edge value: no rebuild
     assert not g.rebuilding
-    f.measured("us.walk_speed", 153.5, "measured live: a test", t=2.0)
+    F.Buffs(f, profile.load(REF)).on_cast(2.0, "Haste")                 # M1b: a buff moves the walk -> the edges
     g._thread.join()
-    assert g.edges.cfg.walk_speed == 153.5 and g.edges.cfg.jump_height == 90.0
+    assert g.edges.cfg.walk_speed == 162.5 and g.edges.cfg.jump_height == 90.0
 
 
 def test_the_weapon_from_its_name_and_a_thrown_weapon_has_no_swing_box():
@@ -206,14 +333,34 @@ def test_walk_is_the_top_plateau_of_windows_with_one_walk_key_held():
         us.held = set()
         t = play(sm, us, t, 1 / 60, 30)                 # standing still with no key: no window
         us.held = {"right"}
-    assert f["us.walk_speed"] == pytest.approx(154.0, abs=0.2)
-    w = f.fact("us.walk_speed")
-    assert w.rule == 150 and "meowdb" in w.rule_source              # the rule beside it: 150 px/s at Speed 100
-    assert w.source.startswith("measured live") and w.n >= 20
+    # M1b: the walk is CALCULATED (153.8 px/s at Speed 103: Polearm Mastery 3); what is seen stays beside it, and
+    # within 3 % there is no line
+    assert f["us.walk_seen"] == pytest.approx(154.0, abs=0.2) and f["us.walk_speed"] == 153.8
+    w = f.fact("us.walk_seen")
+    assert w.source.startswith("measured live") and w.n >= 20 and sm.lines == []
     us.held = {"left", "right"}                         # both keys: nothing is measured
     n = sm.walk.n
     play(sm, us, t, 1 / 60, 120, vx=10.0)
     assert sm.walk.n == n
+
+
+def jump(sm, us, t, vx=150.0, lag=0.03, v0=548.5, g=1947.0, dt=1 / 60, key=True):
+    """One level hop by the game's own arc: the jump key at t, the take-off `lag` later -> the time after it."""
+    y0, kt = us.place.y, t
+    keys = [{"t": kt, "key": "shift", "down": True}] if key else []
+    air = 2 * v0 / g
+    first = True
+    while t < kt + lag + air + 6 * dt:
+        t += dt
+        a = t - kt - lag
+        us.place.x += vx * dt
+        if 0 < a < air:
+            us.place.place, us.place.y = AIR, y0 - (v0 * a - g * a * a / 2)
+        else:
+            us.place.place, us.place.y = STAND, y0
+        sm.update(t, us, keys if first else ())
+        first = False
+    return t
 
 
 def test_climb_and_a_level_hop():
@@ -221,21 +368,79 @@ def test_climb_and_a_level_hop():
     us, t = FakeUs(), 0.0
     us.place.place, us.held = ROPE, {"up"}
     t = play(sm, us, t, 1 / 60, 400, vy=-124.0)
-    assert f["us.climb_speed"] == pytest.approx(124.0, abs=0.2)
+    assert f["us.climb_seen"] == pytest.approx(124.0, abs=0.2) and f["us.climb_speed"] == 123.0
     us.place.place, us.held = STAND, {"right"}
-    for _ in range(8):
-        y0 = us.place.y
-        t = play(sm, us, t, 1 / 60, 1, vx=150.0, keys=[{"t": t, "key": "shift", "down": True}])
-        us.place.place = AIR
-        for i in range(36):                             # 0.6 s in the air, 78 px up and back
-            t += 1 / 60
-            us.place.x += 150.0 / 60
-            us.place.y = y0 - 78.0 * (1 - ((i + 1 - 18) / 18) ** 2)
-            sm.update(t, us, ())
-        us.place.place, us.place.y = STAND, y0
+    for k in range(8):
+        t = jump(sm, us, t + 0.0031 * k)                # (the press at another phase of the frame each time)
         t = play(sm, us, t, 1 / 60, 10, vx=150.0)
-    assert f["us.jump_apex"] == pytest.approx(78.0, abs=0.5)
+    assert f["us.jump_apex"] == pytest.approx(77.3, abs=0.5) and f["us.apex_px"] == pytest.approx(77.3, abs=0.1)
     assert f["us.jump_vx"] == pytest.approx(150.0, abs=3.0)
+    assert f["us.air_seen"] == pytest.approx(0.563, abs=0.009) and sm.lines == []
+
+
+def test_the_lag_from_a_jump_press_to_the_first_air_frame_is_the_runs_median_after_5_cases():
+    """PLAN-motor E7, 2: `us.takeoff_lag_s` starts from config and takes the run's own median - the path's lag and a
+    frame's age are in it. Only a press made standing with no swing running counts."""
+    f, sm = measure("recorded/JenkinsJob2-2026-12-10")
+    start = f.fact("us.takeoff_lag_s")
+    assert start.value == Config().events.takeoff_lag_s and "config" in start.source and start.n is None
+    us, t = FakeUs(), 0.0
+    us.mp = [400, 414]
+    for k in range(4):
+        t = jump(sm, us, t + 0.0031 * k, vx=0.0, lag=0.070)
+        t = play(sm, us, t, 1 / 60, 12)
+    assert f["us.takeoff_lag_s"] == start.value          # 4 cases: not yet
+    sm.cast_seen(t, t + 0.1, "space", "key", until=t + 0.75)            # a swing runs: this press is not a case
+    t = jump(sm, us, t + 0.05, vx=0.0, lag=0.070)
+    assert f["us.takeoff_lag_s"] == start.value and sm.takeoff.n == 4
+    t = play(sm, us, t, 1 / 60, 60)
+    t = jump(sm, us, t, vx=0.0, lag=0.300)              # a press that took off nothing by itself (0.3 s): no case
+    t = play(sm, us, t, 1 / 60, 12)
+    assert sm.takeoff.n == 4
+    t = jump(sm, us, t, vx=0.0, lag=0.070)
+    lag = f.fact("us.takeoff_lag_s")
+    assert lag.n == 5 and lag.source.startswith("measured live") and 0.070 <= lag.value <= 0.070 + 1 / 60 + 0.001
+    assert lag.rule == start.value                      # the start value stays beside it
+
+
+def test_the_lag_from_an_attack_press_to_its_mp_step():
+    f, sm = measure("recorded/JenkinsJob2-2026-12-10")
+    assert f["us.cast_lag_s"] == Config().events.cast_lag_s
+    for k in range(4):
+        sm.cast_seen(10.0 + k, 10.11 + k, "space", "key")
+    sm.cast_seen(20.0, 20.5, "space", "held")           # a held key's cast has no press: no case
+    sm.cast_seen(21.0, 21.4, "space", "server")         # the client's step painted over: the server's, late
+    sm.cast_seen(22.0, 22.2, "1", "key")                # another skill's key
+    assert f["us.cast_lag_s"] == Config().events.cast_lag_s
+    sm.cast_seen(30.0, 30.13, "space", "key")
+    c = f.fact("us.cast_lag_s")
+    assert (c.value, c.n) == (0.11, 5) and c.source.startswith("measured live")
+
+
+def test_a_walk_3_percent_off_its_calculated_value_is_a_line_naming_the_fact_not_a_new_value():
+    """PLAN-motor M1b: the profile lacks an item or a buff - the calculated value stays (stop rule 10)."""
+    said = []
+    f = F.base()
+    prof = profile.load("recorded/Beeperz-2026-12-10")
+    F.add_profile(f, prof)
+    sm = SelfMeasure(f, prof, load_skills(), log=said.append)
+    us, t = FakeUs(), 0.0
+    us.held = {"right"}
+    t = play(sm, us, t, 1 / 60, 600, vx=162.5)          # Haste runs, cast before we looked: 8.3 % over 150
+    assert f["us.walk_speed"] == 150.0 and f["us.walk_seen"] == pytest.approx(162.5, abs=0.2)
+    assert len(said) == 1 and said == [x["line"] for x in sm.lines]
+    assert "us.walk_speed" in said[0] and "162.5" in said[0] and "150.0" in said[0] and "lacks an item or a buff" in said[0]
+    assert (sm.lines[0]["name"], sm.lines[0]["calc"], sm.lines[0]["seen"]) == ("us.walk_speed", 150.0, 162.5)
+    t = play(sm, us, t, 1 / 60, 600, vx=162.5)
+    assert len(said) == 1                               # said once for one calculated value
+    # the calculated value changes (Haste cast in view): what was seen under the old one is dropped with it
+    b = F.Buffs(f, prof)
+    b.on_cast(t, "Haste")
+    t = play(sm, us, t, 1 / 60, 900, vx=162.5)
+    assert f["us.walk_speed"] == 162.5 and len(said) == 1 and f["us.walk_seen"] == pytest.approx(162.5, abs=0.2)
+    b.update(t + 200.0)                                 # it ran out; we walk at 150 again
+    t = play(sm, us, t + 200.0, 1 / 60, 900, vx=150.0)
+    assert f["us.walk_speed"] == 150.0 and len(said) == 1 and f["us.walk_seen"] == pytest.approx(150.0, abs=0.2)
 
 
 def test_swing_length_from_casts_and_a_press_inside_the_swing_is_no_cast():

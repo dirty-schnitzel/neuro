@@ -7,6 +7,16 @@ files, track/facts.py `us.swing_s` / `us.stance_ms`), checked once on a held-key
 more than 1 % - each time a `fact` event. The reference: tools/model/self_measure.py and PLAN-tracker measurements
 4 and 6; graded on a capture by tools/perc/track/replay_facts.py.
 
+SINCE PLAN-motor M1b (E7: the character as a variable) OUR WALK, CLIMB, AIR TIME AND APEX ARE CALCULATED from the
+character file (track/facts.py `motion`), never replaced by a measurement. What this module sees of them is kept
+BESIDE the calculated fact (`us.walk_seen`, `us.climb_seen`, `us.air_seen`, `us.jump_apex`); seen more than OFF
+(3 %) from the calculated value = ONE LOG LINE naming the fact (`lines`, `log`: the profile lacks an item or a
+buff - a buff cast before we looked shows so), no new value. When a calculated value moves (a buff began or ended)
+what was seen under the old one is dropped. THE PATH'S TWO LAGS are the run's own facts, measured here (E7, 2):
+`us.takeoff_lag_s` (a jump key-down made standing with no swing running -> the first air frame) and `us.cast_lag_s`
+(the attack skill's key-down -> its MP step, from events.py's `cast` events: `cast_seen`), each config's start value
+until 5 cases, then the median of the newest LAG_KEEP - a frame's age is in them.
+
 `SelfMeasure.update(t, us, keys)` per frame: `us` = track/us.Us after its own update (our place, the keys held,
 the HUD's numbers), `keys` = our key events since the last frame. It needs our keys: live they arrive with
 the Motor (`--motor new`, PLAN-motor M1: perception/perceiver.py `_ours`).
@@ -15,7 +25,10 @@ the Motor (`--motor new`, PLAN-motor M1: perception/perceiver.py `_ours`).
            percentile (a window that holds a start, a stop or a swing is slower and is left out by that).
   climb    |dy| / dt over WINDOW_S on a rope with up or down held throughout; the plateau alike.
   jump     from a jump key-down while standing to the next stand at the take-off height (a level hop): the apex
-           above the take-off (the median), the sideways speed (the plateau).
+           above the take-off (the median), the sideways speed (the plateau), the air time (the take-off = between
+           the last standing frame and the first air frame, the landing alike; the mean near the median). The
+           tracker's place rule shows a landing a frame late (PLAN-motor part 9): the air time reads 0.012-0.020 s
+           long at 60 frames a second, so its 3 % line is not reliable until that is settled (`stand_step`).
   casts    a CAST = a skill key's key-down with no swing running, confirmed by the MP step of that skill's cost
            (PLAN-tracker measurement 6); `gaps` = the gaps between two casts' key-downs of the attack skill (not a
            fact). Step 5's `cast` events replace this module's own cast finder (`on_cast`).
@@ -35,8 +48,15 @@ STAND, ROPE = PLACES.index("stand"), PLACES.index("rope")
 WINDOW_S = 0.25                 # one speed sample (tools/model/self_measure.py: 15 frames at 60 a second)
 PLATEAU = 0.9                   # the plateau: samples at least this x their 90th percentile
 KEEP = 2000                     # samples kept per value (the newest: a value that changes is followed)
-MIN_N = {"walk": 20, "climb": 10, "jump": 5, "potion": 3, "mob": 100, "hits": 5}
+MIN_N = {"walk": 20, "climb": 10, "jump": 5, "potion": 3, "mob": 100, "hits": 5, "lag": 5}
 MOVED = 0.01                    # a new estimate is a fact when it differs from the last by more than this share
+OFF = 0.03                      # PLAN-motor M1b: seen this far from its CALCULATED fact = a log line naming the fact
+SETTLE_S = 1.0                  # after a calculated value moved (a buff began or ended) nothing is sampled this long
+TAKEOFF_MAX_S = 0.20            # a jump press whose first air frame comes later took off nothing by itself (it fell
+                                # inside a swing): no case of the lag (seen: 0.02-0.09 s + a frame's age)
+LAG_MOVED_S = 0.004             # a lag is a new fact when its median moved by more than this
+LAG_KEEP = 200                  # ... over the newest cases
+AIR_BAND_S = 0.04               # the air time = the mean of the cases this near their median (frame steps average out)
 MOVED_MOB = 0.03                # ... a mob kind's speed factor (its median wanders 1.98-2.02 on 30 windows)
 MOVED_HITS = 0.1                # ... hits per kill (a mean of small counts)
 CAST_STEP_S = 0.30              # the MP step shows at most this long after the cast's key-down (seen 0.04-0.26)
@@ -59,10 +79,10 @@ def plateau(v) -> float | None:
 class _Value:
     """One measured value: its samples, the estimate, and the registry's fact kept in step with it."""
 
-    def __init__(self, facts, name, unit, how, min_n, est=plateau, nd=1, moved=MOVED):
+    def __init__(self, facts, name, unit, how, min_n, est=plateau, nd=1, moved=MOVED, moved_abs=0.0, keep=KEEP):
         self.facts, self.name, self.unit, self.how, self.min_n, self.est, self.nd = facts, name, unit, how, min_n, est, nd
-        self.moved = moved
-        self.v = deque(maxlen=KEEP)
+        self.moved, self.moved_abs = moved, moved_abs
+        self.v = deque(maxlen=keep)
         self.n = 0
         self.last = None
 
@@ -75,7 +95,7 @@ class _Value:
         if e is None:
             return
         e = round(e, self.nd)
-        if self.last is None or abs(e - self.last) > self.moved * abs(self.last):
+        if self.last is None or abs(e - self.last) > max(self.moved * abs(self.last), self.moved_abs):
             self.last = e
             self.facts.measured(self.name, e, f"measured live: {self.how}", t, self.n, self.unit)
 
@@ -84,8 +104,46 @@ class _Value:
         return None if e is None else round(e, self.nd)
 
 
+class _Seen(_Value):
+    """A value measured BESIDE the fact calculated for it (`against`: PLAN-motor E7 - calculated from the character
+    file, never replaced by a measurement). The estimate is its own fact (`us.walk_seen` ...); once it leaves the
+    calculated value by more than OFF, `say` is called - once for one calculated value. When the calculated value
+    moves (a buff began or ended) what was seen under the old one is dropped, and nothing is sampled for SETTLE_S."""
+
+    def __init__(self, facts, name, unit, how, min_n, against, say, est=plateau, nd=1):
+        super().__init__(facts, name, unit, how, min_n, est, nd)
+        self.against, self.say = against, say
+        self.calc = facts.get(against)
+        self.hold = None
+        self.said = None
+
+    def add(self, x, t):
+        calc = self.facts.get(self.against)
+        if calc != self.calc:
+            self.calc, self.hold, self.n, self.last = calc, t + SETTLE_S, 0, None
+            self.v.clear()
+            return
+        if self.hold is not None and t < self.hold:
+            return
+        super().add(x, t)
+        if self.last is None or not calc or self.said == calc:
+            return
+        off = self.last / calc - 1
+        if abs(off) > OFF:
+            self.said = calc
+            self.say(self.against, calc, self.last, self.n, off, t, self.unit)
+
+
 def _median(v):
     return float(np.median(np.asarray(v, float))) if len(v) else None
+
+
+def _band_mean(v):
+    """The mean of the cases within AIR_BAND_S of their median: times read off frames come in frame steps."""
+    if not len(v):
+        return None
+    a = np.asarray(v, float)
+    return float(a[np.abs(a - np.median(a)) <= AIR_BAND_S].mean())
 
 
 def _mode(v):
@@ -93,21 +151,36 @@ def _mode(v):
 
 
 class SelfMeasure:
-    def __init__(self, facts, profile, skills: dict | None = None):
+    def __init__(self, facts, profile, skills: dict | None = None, log=None):
         """`facts`: track/facts.Facts; `profile`: neuro/profile.Profile (the keys: jump, the skills, the
-        items); `skills`: assets/mcw/skills.json (None: read) - each skill's MP cost at the profile's level."""
+        items); `skills`: assets/mcw/skills.json (None: read) - each skill's MP cost at the profile's level;
+        `log`: called with each line of the 3 % check (`lines` keeps them too)."""
         if skills is None:
             from ..gamedata import load_skills
             skills = load_skills()
-        self.facts, self.profile = facts, profile
+        self.facts, self.profile, self.log = facts, profile, log
+        self.lines = []                                 # the 3 % check's lines: {t, name, calc, seen, n, off, line}
         V = lambda *a, **k: _Value(facts, *a, **k)      # noqa: E731
-        self.walk = V("us.walk_speed", "px/s", f"the top plateau of {WINDOW_S} s windows, one walk key held on one "
-                      "node (track/measure.py)", MIN_N["walk"])
-        self.climb = V("us.climb_speed", "px/s", f"the top plateau of {WINDOW_S} s windows on a rope, up / down held "
-                       "(track/measure.py)", MIN_N["climb"])
-        self.apex = V("us.jump_apex", "px", "the median apex of level hops (track/measure.py)", MIN_N["jump"], _median)
+        S = lambda *a, **k: _Seen(facts, *a, say=self._say, **k)    # noqa: E731
+        self.walk = S("us.walk_seen", "px/s", f"the top plateau of {WINDOW_S} s windows, one walk key held on one "
+                      "node (track/measure.py)", MIN_N["walk"], "us.walk_speed")
+        self.climb = S("us.climb_seen", "px/s", f"the top plateau of {WINDOW_S} s windows on a rope, up / down held "
+                       "(track/measure.py)", MIN_N["climb"], "us.climb_speed")
+        self.apex = S("us.jump_apex", "px", "the median apex of level hops (track/measure.py)", MIN_N["jump"],
+                      "us.apex_px", est=_median)
+        self.air = S("us.air_seen", "s", "level hops, the last standing frame's and the first air frame's midpoint to "
+                     "the landing's: the mean near the median (track/measure.py)", MIN_N["jump"], "us.air_s",
+                     est=_band_mean, nd=3)
         self.jump_vx = V("us.jump_vx", "px/s", "the top plateau of level hops' sideways speed (track/measure.py)",
                          MIN_N["jump"])
+        # the path's two lags (PLAN-motor E7, 2): the run's own, a frame's age in them
+        self.takeoff = V("us.takeoff_lag_s", "s", "the median from a jump key-down made standing with no swing running "
+                         "to the first air frame (track/measure.py)", MIN_N["lag"], _median, 3,
+                         moved_abs=LAG_MOVED_S, keep=LAG_KEEP)
+        self.cast_lag = V("us.cast_lag_s", "s", "the median from the attack skill's key-down to its MP step "
+                          "(events.py's casts by a key-down; track/measure.py)", MIN_N["lag"], _median, 3,
+                          moved_abs=LAG_MOVED_S, keep=LAG_KEEP)
+        self._busy_until = -1e9                         # a cast's swing runs until then (events.py's `cast`)
         roles = profile.roles()
         self.jump_key = roles.get("jump")
         self.attack_key = roles.get("attack")
@@ -129,13 +202,33 @@ class SelfMeasure:
         self.casts = []                                 # (key-down t, key) of the casts found, for the tool
         self._run = None                                # walk: (t0, x0, node, key)
         self._crun = None                               # climb: (t0, y0, x0, key)
-        self._hop = None                                # a jump under way: [t0, x0, y0, min y, the t we left the ground]
+        self._hop = None                                # a jump under way: [the key-down, x0, y0, min y, the last
+                                                        # standing frame's t, no swing ran at the key-down, the first
+                                                        # air frame's t, the last air frame's t]
         self._downs = {}                                # skill key -> its recent key-down times
         self._last_cast = {}                            # skill key -> its last cast's key-down
-        self._prev = (0.0, 0.0)                         # the last frame's (t, x)
+        self._prev = (0.0, 0.0, 0.0, False)             # the last frame's (t, x, y, we stood and were seen)
         self._waiting = []                              # potions: (t of the key-down, key)
         self._hp = self._mp = None
         self._steps = deque(maxlen=64)                  # (t, stat, the step)
+
+    # ------------------------------------------------------------------ the 3 % check, the casts of events.py
+    def _say(self, name, calc, seen, n, off, t, unit):
+        line = (f"fact check: {name} is calculated {calc} {unit}, seen {seen} (n {n}, {off:+.1%}: over "
+                f"{OFF:.0%}) - the profile lacks an item or a buff; the calculated value stays")
+        self.lines.append({"t": t, "name": name, "calc": calc, "seen": seen, "n": n, "off": round(off, 4), "line": line})
+        if self.log is not None:
+            self.log(line)
+
+    def cast_seen(self, t: float, t_mp: float, key: str, how: str, until: float | None = None) -> None:
+        """A `cast` event of track/events.py: its key-down t (the swing's start), its MP step t_mp, how it was
+        confirmed, `until` = its swing's end. The attack skill's casts confirmed by their own key-down and the
+        client's own MP step (how "key") are the cases of `us.cast_lag_s`; a jump press before `until` is no case
+        of `us.takeoff_lag_s`."""
+        if until is not None:
+            self._busy_until = max(self._busy_until, until)
+        if key == self.attack_key and how == "key":
+            self.cast_lag.add(t_mp - t, t_mp)
 
     # ------------------------------------------------------------------ casts (until step 5's `cast` events)
     def on_cast(self, t: float, key: str, sure: bool = True) -> None:
@@ -189,8 +282,13 @@ class SelfMeasure:
                 self._downs.setdefault(k["key"], deque(maxlen=16)).append(kt)
             if k["key"] in self.items:
                 self._waiting.append((kt, k["key"]))
-            if k["key"] == self.jump_key and p is not None and p.x is not None and p.place == STAND and us.seen:
-                self._hop = [kt, p.x, p.y, p.y, None]
+            if k["key"] != self.jump_key:
+                continue
+            free = kt >= self._busy_until
+            if self._prev[3]:                           # the key came after the last frame: we stood on that one
+                self._hop = [kt, self._prev[1], self._prev[2], self._prev[2], None, free, None, None]
+            elif p is not None and p.x is not None and p.place == STAND and us.seen:
+                self._hop = [kt, p.x, p.y, p.y, None, free, None, None]
         for stat, now in (("hp", us.hp), ("mp", us.mp)):
             was = self._hp if stat == "hp" else self._mp
             if now is not None:
@@ -209,6 +307,7 @@ class SelfMeasure:
             if got:
                 self.potion[key].add(max(got), t)
         if p is None or p.x is None:
+            self._prev = (t, self._prev[1], self._prev[2], False)
             return
         held = us.held
         ok = us.seen
@@ -241,18 +340,24 @@ class SelfMeasure:
                 if h[4] is None:                        # the first frame in the air: the take-off was the frame before
                     h[4] = self._prev[0]
                     h[1] = self._prev[1]
+                    h[6] = t
+                    if h[5] and t - h[0] <= TAKEOFF_MAX_S:
+                        self.takeoff.add(t - h[0], t)
                 h[3] = min(h[3], p.y)
+                h[7] = t
             elif h[4] is not None:                      # landed
                 up = h[2] - h[3]
                 if up >= HOP_MIN and abs(p.y - h[2]) <= LEVEL_HOP:
                     self.apex.add(up, t)
+                    self.air.add((h[7] + t) / 2 - (h[4] + h[6]) / 2, t)
                     if t - h[4] > 0.2:
                         self.jump_vx.add(abs(p.x - h[1]) / (t - h[4]), t)
                 self._hop = None
-        self._prev = (t, p.x)
+        self._prev = (t, p.x, p.y, ok and p.place == STAND)
 
     def report(self) -> dict:
-        out = {v.name: (v.value(), v.n) for v in (self.walk, self.climb, self.apex, self.jump_vx)}
+        out = {v.name: (v.value(), v.n) for v in (self.walk, self.climb, self.apex, self.air, self.jump_vx,
+                                                    self.takeoff, self.cast_lag)}
         out.update({v.name: (v.value(), v.n) for v in self.potion.values()})
         return out
 

@@ -47,12 +47,9 @@ import oldpickle  # noqa: E402   (step 5's saved events name maplebrain.*)
 from neuro.config import corpus_root  # noqa: E402
 
 OUT = corpus_root() / "work" / "track-plan" / "step5"
-# the character as it was in the capture (profiles/recorded/, frozen: Beeperz's live file moved to another claw on
-# 2026-12-10); the rest: JenkinsJob
-CHAR = {"20261126_200826_2#0": "recorded/Beeperz-2026-11-26", "20261126_202434_4#0": "recorded/Beeperz-2026-11-26",
-        "20261127_235920_1#2": "recorded/Beeperz-2026-11-26", "20261210_103325_2#0": "recorded/Beeperz-2026-12-10",
-        "20261210_001917_1#0": "recorded/JenkinsJob2-2026-12-10"}
-REC = ("id", "kind", "confirmed", "state", "x", "y", "seen", "pose", "facing", "hp", "hp_t", "vis", "life")
+# The character = the one recorded for the capture (profiles/recorded/, frozen: `profile.recorded`; Beeperz's live
+# file moved to another claw on 2026-12-10); a capture no recorded profile names: JenkinsJob
+REC =("id", "kind", "confirmed", "state", "x", "y", "seen", "pose", "facing", "hp", "hp_t", "vis", "life")
 
 
 class Rec:
@@ -89,7 +86,7 @@ def cache(cap):
         mt = kept_meters
     keys = sorted(load.keys(cap), key=lambda k: k["t"])
     from neuro import profile
-    pick = profile.load(CHAR.get(cap) or "JenkinsJob").roles().get("pickup")
+    pick = (profile.recorded(cap) or profile.load("JenkinsJob")).roles().get("pickup")
     drops, me_us = [None], [None]
     frames, ki = [], [0]
     from neuro.track.graph import PLACES, Graph
@@ -141,7 +138,7 @@ def build(cap, character=None):
     from neuro.track import facts as registry
     from neuro.track.events import Events
     from neuro.track.measure import Hits
-    prof = P.load(character or CHAR.get(cap) or "JenkinsJob")
+    prof = P.load(character) if character else (P.recorded(cap) or P.load("JenkinsJob"))
     cfg = Config()
     cfg.events.meter_win.update(WHAT_IF)
     reg = registry.base(cfg)
@@ -149,16 +146,47 @@ def build(cap, character=None):
     registry.add_profile(reg, prof, skills)
     mp = load.Map(load.map_of(cap))
     hits = Hits(reg)
-    return Events(prof, skills, mp.mobs, reg.get("us.stance_ms"), cfg.events, hits=hits), hits, mp
+    ev = Events(prof, skills, mp.mobs, reg.get("us.stance_ms"), cfg.events, hits=hits, facts=reg)
+    # PLAN-motor M1b, as the Perceiver's `_ours` runs them: the path's lags measured on the run, the buffs running
+    from neuro.track.measure import SelfMeasure
+    ev.m1b = (reg, SelfMeasure(reg, prof, skills), registry.Buffs(reg, prof, skills))
+    return ev, hits, mp
 
 
-def run(cap, character=None, verbose=True):
+class _Us:
+    """What track/measure.SelfMeasure reads of track/us.Us, from the cache (our feet and place; no node: the lags and
+    the jump only - the walk and the climb are graded with the real places by tools/brain/m1b_facts.py)."""
+
+    def __init__(self):
+        from types import SimpleNamespace
+        self.place = SimpleNamespace(x=None, y=None, place=-1, node=0)
+        self.held, self.seen, self.hp, self.mp = set(), False, None, None
+
+    def set(self, me, place, hp, mp, keys):
+        from neuro.track.graph import PLACES
+        for k in keys:
+            if k["key"] in ("left", "right", "up", "down"):
+                (self.held.add if k["down"] else self.held.discard)(k["key"])
+        self.seen, self.hp, self.mp = me is not None, hp, mp
+        if me is not None:
+            self.place.x, self.place.y, self.place.place = me[0], me[1], PLACES.index(place)
+        return self
+
+
+def run(cap, character=None, verbose=True, tag="", prep=None):
+    """`tag`: the events file's suffix (OUT/<cap>_events<tag>.pkl) - a run that must not overwrite the plan's own
+    (steps 5 and 5b measured theirs on `_events.pkl`). `prep(ev)`: called with the Events before the first frame (a
+    measuring run that opens a window: replay_throw.py)."""
     d = oldpickle.loads(path(cap, "frames").read_bytes())
     ev, hits, mp = build(cap, character)
+    if prep is not None:
+        prep(ev)
     keys = d["keys"]
     out, ki, recs_all = [], 0, {}
     pos = {}                                     # track id -> [(t, x, y, seen, pose, facing, kind, state)]
     me_all, a = [], time.perf_counter()
+    reg, measure, buffs = ev.m1b
+    us, facts_ev = _Us(), []
     for n, t, hp, mpv, exp, me, place, recs, evs, cam in d["frames"]:
         k0 = ki
         while ki < len(keys) and keys[ki]["t"] <= t:
@@ -167,8 +195,15 @@ def run(cap, character=None, verbose=True):
         for m in rs:
             pos.setdefault(m.id, []).append((t, m.x, m.y, m.seen, m.pose, m.facing, m.kind, m.state))
         me_all.append((t, me))
+        measure.update(t, us.set(me, place, hp, mpv, keys[k0:ki]), keys[k0:ki])
         e = ev.update(t, keys[k0:ki], {"hp": hp, "mp": mpv, "exp": exp} if cam or hp else
                       {"hp": hp, "mp": mpv, "exp": exp}, me, place, rs, evs)
+        for x in e:                              # (perceiver.py `_ours`: the casts to the lags and the buffs)
+            if x["ev"] == "cast":
+                measure.cast_seen(x["t"], x["t_mp"], x["key"], x["how"], x["until"])
+                buffs.on_cast(x["t"], x["skill"], t)
+        buffs.update(t)
+        facts_ev += reg.drain()
         out += e
     out += ev.finish()
     T = np.array([f[1] for f in d["frames"]])
@@ -178,10 +213,12 @@ def run(cap, character=None, verbose=True):
     ms = (time.perf_counter() - a) / max(1, len(d["frames"])) * 1000
     res = {"cap": cap, "events": out, "casts": ev.all_casts, "presses": ev.casts.presses, "rules": ev.rules,
            "witnesses": ev.witnesses, "stats": dict(ev.stats), "ms": ms, "hits": hits.report(), "map": mp.id,
-           "frames_n": len(d["frames"]), "t": [d["frames"][0][1], d["frames"][-1][1]], "rows_same": d["rows_same_t5a3"]}
+           "frames_n": len(d["frames"]), "t": [d["frames"][0][1], d["frames"][-1][1]], "rows_same": d["rows_same_t5a3"],
+           "fact_events": facts_ev, "lags": {v.name: (v.value(), v.n) for v in (measure.takeoff, measure.cast_lag)},
+           "lines": measure.lines}
     if verbose:
         report(cap, res, ev, pos, me_all, mp)   # (adds the chance, the grade, the corpse lists to res)
-    path(cap, "events" + ("_whatif" if WHAT_IF else "")).write_bytes(pickle.dumps(res, protocol=pickle.HIGHEST_PROTOCOL))
+    path(cap, "events" + tag + ("_whatif" if WHAT_IF else "")).write_bytes(pickle.dumps(res, protocol=pickle.HIGHEST_PROTOCOL))
     return res
 
 
@@ -269,9 +306,17 @@ def chance(res, ev, pos, me_all):
                     continue
                 # the judge's own box and window (events.py where / window: a throw's window follows the distance)
                 rr, dist = ev.where(c.key, P[j][6], P[j][1] - me[0], P[j][2] - me[1], c.facing)
+                if ev.rules[c.key].reach is not None:    # a throw (M1b): its box at the star's release, the
+                    tr = ct + ev.release(c) - c.t        # distance for the flight line at the key-down
+                    i2, j2 = int(np.searchsorted(T, tr)), int(np.searchsorted(pt, tr))
+                    me2 = me_all[i2][1] if i2 < len(T) and me_all[i2][1] is not None else me
+                    q = P[j2] if j2 < len(P) and abs(P[j2][0] - tr) <= 0.05 and P[j2][3] else P[j]
+                    rr = ev.where(c.key, q[6], q[1] - me2[0], q[2] - me2[1], c.facing)[0]
+                    d = P[j][1] - me[0]
+                    dist = abs(d) if not c.facing else d * c.facing
                 if rr != "front":
                     continue
-                lo, hi = ev.window(c.key, r.kind, dist)
+                lo, hi = ev.window(c.key, r.kind, dist, c)
                 if r.t_lo <= c.t_hi + shift + hi and r.t >= ct + lo:
                     n += 1
                     kinds[r.kind] += 1
@@ -577,7 +622,11 @@ def main():
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--character", default=None)
     ap.add_argument("--meter-win", default=None, help='a what-if: "Rush=0.15,0.90;Slash Blast=0.20,1.00"')
+    ap.add_argument("--tag", default="", help="run: the events file is <cap>_events<TAG>.pkl")
+    ap.add_argument("--kept", default=None, help="the kept replay's folder when it is not `track` (cache: mmask)")
     a = ap.parse_args()
+    if a.kept:
+        dump.KEPT = a.kept
     if a.meter_win:
         for part in a.meter_win.split(";"):
             k, v = part.split("=")
@@ -585,7 +634,8 @@ def main():
     if a.cmd == "cache":
         if a.jobs > 1 and len(a.caps) > 1:
             import subprocess
-            ps = [subprocess.Popen([sys.executable, __file__, "cache", c]) for c in a.caps]
+            ps = [subprocess.Popen([sys.executable, __file__, "cache", c] + (["--kept", a.kept] if a.kept else []))
+                  for c in a.caps]
             for p in ps:
                 p.wait()
         else:
@@ -593,7 +643,7 @@ def main():
                 cache(c)
     elif a.cmd == "run":
         for c in a.caps:
-            run(c, a.character)
+            run(c, a.character, tag=a.tag)
     elif a.cmd == "l4":
         cmd_l4()
     elif a.cmd == "sheet" and len(a.caps) == 2 and a.caps[1] == "corpse":

@@ -47,6 +47,7 @@ class World:
         self.keys, self.out, self.mobs = [{"t": 0.001, "key": "right", "down": True},
                                           {"t": 0.002, "key": "right", "down": False}], [], lambda t: []
         self.tev = []
+        self.me = lambda t: (500.0, 300.0)
 
     def press(self, key, t=None, up=0.08):
         t = self.t + 0.002 if t is None else t
@@ -71,7 +72,7 @@ class World:
             evs = [e for e in self.tev if e["t"] <= self.t]
             self.tev = [e for e in self.tev if e["t"] > self.t]
             self.out += self.ev.update(self.t, ks, {"hp": list(self.hud["hp"]), "mp": list(self.hud["mp"]),
-                                                    "exp": self.hud["exp"]}, (500.0, 300.0), "stand", ms, evs)
+                                                    "exp": self.hud["exp"]}, self.me(self.t), "stand", ms, evs)
         return self.out
 
     def of(self, kind):
@@ -432,23 +433,73 @@ def test_claw_booster_shortens_the_attack_swing_for_its_time_not_the_buffs_actio
     assert w.ev.rules["space"].swing[0] == pytest.approx(0.648, abs=1e-3)
 
 
+def line(dx, swing=0.649, lag=None, share=0.566, b=0.00136):
+    """PLAN-motor M1b: a throw's hit pose begins share x the swing + the path's lag + b x the distance after the
+    key-down (config.Events.flight for a claw; Meba's swing by the rule: 0.649 s, 0.549 with the Booster)."""
+    return share * swing + (Config().events.takeoff_lag_s if lag is None else lag) + b * dx
+
+
 def test_lucky_seven_s_pose_window_follows_the_star_s_flight(made_b):
-    """A hit pose 0.353 s + 1.305 ms a px after the key-down: in time for a mob 300 px in front, not for one 60 px."""
+    """In time for a mob 300 px in front, not for one 60 px (0.33 s early there)."""
     for x, by in ((800.0, "us"), (560.0, "another")):
         w = World(new(made_b))
-        w.mobs = hit_mob(1.0 + 0.353 + 0.3915, x=x)
+        w.mobs = hit_mob(1.0 + line(300), x=x)
         w.press("space", 1.0)
         w.run(4.0, mp_at=[(1.15, -16)])
         assert [e["by"] for e in w.of("mob_hit")] == [by], x
 
 
-def test_the_throw_s_measured_box_has_no_pad(made_b):
-    """430 px in front at the key-down is its far edge (measured there: the walk is in it) - 445 px is out."""
-    w = World(new(made_b))
-    w.mobs = hit_mob(1.0 + 0.353 + 1.305e-3 * 445, x=945.0)
-    w.press("space", 1.0)
-    w.run(4.0, mp_at=[(1.15, -16)])
-    assert [e["by"] for e in w.of("mob_hit")] == ["another"]
+def test_the_flight_line_is_a_share_of_the_swing_in_force_and_carries_the_runs_own_lag(made_b):
+    """The same character with a Booster running swings in 0.549 s: the pose comes 0.057 s sooner. The path's lag is
+    the registry's `us.takeoff_lag_s` (the run's own, track/measure.py), not a recording's constant."""
+    p, sk, st = made_b
+    f = registry.base(Config())
+    registry.add_profile(f, p, sk)
+    f.measured("us.takeoff_lag_s", 0.095, "measured live: a test", n=5)        # a slow path: the reference's
+    for boost, swing in ((False, 0.649), (True, 0.549)):
+        for late, by in ((0.0, "us"), (0.2, "another")):
+            w = World(Events(p, sk, INFO, st, Config().events, facts=f), mp=200)
+            if boost:
+                w.press("2", 0.3)
+            w.mobs = hit_mob(2.0 + line(200, swing, lag=0.095) + late, x=700.0)
+            w.press("space", 2.0)
+            w.run(5.0, mp_at=([(0.5, -30)] if boost else []) + [(2.15, -16)], hp_at=[(0.5, -30)] if boost else [])
+            assert [e["by"] for e in w.of("mob_hit")] == [by], (boost, late)
+            assert w.ev.all_casts[-1].swing == pytest.approx(swing, abs=0.001)
+
+
+def test_the_throw_s_box_is_calculated_from_the_character_and_has_no_pad(made_b):
+    """`us.throw_box` (PLAN-motor E7): 0..R = 200 + Keen Eyes 15's 200 in front against the mob's BODY (a Bubbling's
+    wider half: 27 px), its feet 75 px above to 110 px below ours - where they are at the star's release."""
+    half = 27
+    for dx, y, by in ((400 + half - 5, 300.0, "us"), (400 + half + 10, 300.0, "another"),
+                      (200, 300.0 - 70, "us"), (200, 300.0 - 85, "another"),
+                      (200, 300.0 + 105, "us"), (200, 300.0 + 120, "another")):
+        w = World(new(made_b))
+        t0 = 1.0 + line(dx)
+        w.mobs = lambda t, dx=dx, y=y, t0=t0: [mob(1, 500.0 + dx, y, "hit1_0" if t0 <= t < t0 + 0.5 else "move_0")]
+        w.press("space", 1.0)
+        w.run(4.0, mp_at=[(1.15, -16)])
+        assert [e["by"] for e in w.of("mob_hit")] == [by], (dx, y)
+    assert new(made_b).throw_box == (0.0, 400.0, -75.0, 110.0)
+    p = profile.load("recorded/JenkinsJob2-2026-12-10")                 # Keen Eyes 6: 300 px
+    f = registry.base(Config())
+    registry.add_profile(f, p, made_b[1])
+    assert Events(p, made_b[1], INFO, f.get("us.stance_ms"), Config().events).throw_box[1] == 300.0
+
+
+def test_a_jump_shot_reaches_the_platform_above_because_the_box_is_at_the_stars_release(made_b):
+    """PLAN-utility measurement 7: at the key-down the mob's feet are 100 px above ours (out of the box); 0.15 s on,
+    at the release, we are 60 px up in our jump and it is 40 px above: inside."""
+    for jump, by in ((True, "us"), (False, "another")):
+        w = World(new(made_b))
+        t0 = 1.0 + line(200)
+        w.mobs = lambda t, t0=t0: [mob(1, 700.0, 200.0, "hit1_0" if t0 <= t < t0 + 0.5 else "move_0")]
+        w.press("space", 1.0)
+        if jump:
+            w.me = lambda t: (500.0, 300.0 - (60.0 if 1.1 <= t < 1.5 else 0.0))
+        w.run(4.0, mp_at=[(1.15, -16)])
+        assert [e["by"] for e in w.of("mob_hit")] == [by], jump
 
 
 def test_a_lone_key_down_whose_step_comes_late_is_a_cast(made_b):

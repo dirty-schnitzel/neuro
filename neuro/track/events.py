@@ -21,9 +21,13 @@ frames by the same rule at the weapon's attack speed - and its windows (config.E
 measured takes the defaults). A BOOSTER (a buff of the weapon's class: Skill.img `weapon`, its `x`): from its cast to
 its `time` later, every weapon-stance swing is the rule's at the boosted attack speed; a buff's own action stays at the
 weapon's (step 5b: a press 0.472 s after Haste with the Booster running did not cast - the boosted alert2 ends at 0.411).
-A THROW (config `flight`, `reach`: Lucky Seven, step 5b): its hit / die pose begins a + b x the mob's distance in front
-at the key-down (the star's flight) + flight_tol; its box is the measured one (the mob's feet at the key-down: no
-reach_pad, the walk until the hit is in the measurement).
+A THROW (an attack skill with no box of its own, cast with a weapon that throws or shoots: Lucky Seven; step 5b, made
+the character's by PLAN-motor M1b): its hit / die pose begins SHARE x the cast's swing (the rule's at the attack speed
+then) + b x the mob's distance in front at the key-down (the star's flight) + the path's lag (the registry's
+`us.takeoff_lag_s`, the run's own) +- flight_tol - config `flight` by the weapon's class. Its BOX is calculated, the
+registry's `us.throw_box`: the mob's body inside 0..R in front (R = 200 + Keen Eyes' range), its feet 75 px above to
+110 px below ours, both AT THE STAR'S RELEASE = the key-down + `us.cast_lag_s` (in a jump-shot our feet are up by
+then: a mob on the platform above is inside); no reach_pad.
 
 CAST (`Casts`, the prototype's `casts`, walked in time order): a skill key's key-down is a MAYBE unless a swing is
 running (inside `busy` = busy_share x the shortest stance of the cast before), the HUD's MP is under the cost, or the
@@ -107,19 +111,24 @@ class SkillRule:
     swing: tuple                    # (shortest, longest) stance s: a held key's next cast
     land: tuple                     # key-down -> a hit / die pose begins
     mwin: tuple                     # key-down -> its HP meter appears / falls
-    flight: dict | None = None      # a throw: {pose: (a, b)} - key-down -> the pose begins = a + b x the distance
-    reach: tuple | None = None      # a throw's measured box (front lo, hi, dy lo, hi): config.Events.reach
+    flight: dict | None = None      # a throw: {pose: (share, b)} - key-down -> the pose begins = share x the cast's
+                                    # swing + b x the distance + the path's lag (config.Events.flight)
+    reach: tuple | None = None      # a throw's box (front lo, hi against the mob's body, dy lo, hi of its feet): the
+                                    # registry's `us.throw_box`
     boost: tuple | None = None      # a Booster: (its attack speed change, its time s) - the swing rule while it runs
     src: str = "stance"             # where its swing comes from: stance (the weapon's) / action (its own) / own_swing
 
 
 def skill_rules(profile, skills: dict, stance_ms: dict | None, cfg: EventsCfg, attacks: dict | None = None,
-                tier: int | None = None) -> dict:
+                tier: int | None = None, throw_box=None) -> dict:
     """key -> SkillRule for the profile's skills on a key with an MP cost at their level (Skill.img). The swing: the
     rule's weapon stances (`stance_ms`), a skill with its own measured action (config own_swing), or a skill whose
     Skill.img `action` is a body action of attacks.json `action_frames` (a buff's alert2) at the attack speed `tier`
-    (the swing rule paces it too: v83 HeavenClient's Char::attack(action))."""
+    (the swing rule paces it too: v83 HeavenClient's Char::attack(action)). A THROW = an attack skill with no box of
+    its own cast with a weapon that throws or shoots (gamedata.RANGED): its box is `throw_box` (the registry's
+    `us.throw_box`: PLAN-motor E7), its flight config's for the weapon's class."""
     from ..brain.reach import stance_ms as rule_ms
+    from ..gamedata import RANGED
     lo_hi = None
     if stance_ms:
         ex = [v[0] for v in stance_ms.values()]
@@ -155,12 +164,14 @@ def skill_rules(profile, skills: dict, stance_ms: dict | None, cfg: EventsCfg, a
             if parts and row.get("time"):
                 boost = (parts[0][2], float(row["time"]))
         box = (*row["lt"], *row["rb"]) if "lt" in row and "rb" in row and s.use != "buff" else None
+        thrown = box is None and s.use in ("single", "area") and profile.weapon_class in RANGED
         out[s.key] = SkillRule(s.key, s.name, s.use, int(row["mpCon"]), int(row.get("hpCon", 0)),
                                int(row.get("mobCount", 1)), float(row.get("cooltime", 0) or 0), box,
                                int(row.get("range", 100)) if box is None and s.name != "Lucky Seven" else 100,
                                busy, swing, tuple(cfg.land.get(s.name, cfg.land_default)),
                                tuple(cfg.meter_win.get(s.name, cfg.meter_default)),
-                               cfg.flight.get(s.name), cfg.reach.get(s.name), boost,
+                               cfg.flight.get(profile.weapon_class) if thrown else None,
+                               tuple(throw_box) if thrown and throw_box is not None else None, boost,
                                "own_swing" if s.name in cfg.own_swing else "action" if acts and tier is not None
                                else "stance")
     return out
@@ -179,6 +190,8 @@ class Cast:
     shown_back: float | None = None
     again: float | None = None
     n: int = 0                      # its number in the stay
+    swing: float = 0.0              # its swing by the rule at the attack speed then, s (a throw's pose window)
+    me_rel: tuple | None = None     # a throw: our feet at the star's release (looked up when first judged)
 
 
 class Casts:
@@ -222,7 +235,7 @@ class Casts:
 
     def _confirm(self, m, key, how, ts, t=None) -> Cast:
         s = self.rules[key]
-        c = Cast(key, s.name, m[0] if m else t, how, ts)
+        c = Cast(key, s.name, m[0] if m else t, how, ts, swing=s.swing[1])
         c.t_hi = c.t
         if m and m[3]:
             c.t_hi = max([x[0] for x in self.maybe if x[1] == key and c.t <= x[0] <= ts - 0.02] or [c.t])
@@ -373,16 +386,19 @@ class Events:
     {id: dict}; `stance_ms`: the registry's `us.stance_ms` (the rule); `hits`: track/measure.Hits to feed (or None)."""
 
     def __init__(self, profile, skills: dict, mobs: dict, stance_ms: dict | None, cfg: EventsCfg | None = None,
-                 attacks: dict | None = None, hits=None):
+                 attacks: dict | None = None, hits=None, facts=None):
         from ..gamedata import RANGED
-        from .facts import _attacks
+        from .facts import THROW_DY, _attacks, throw
         self.cfg = cfg or EventsCfg()
         self.profile, self.mobs_info, self.hits_measure = profile, mobs, hits
+        self.facts = facts                          # the registry (track/facts.py): the path's lag as the run measures it
         self._skills = skills
         self._attacks = attacks if attacks is not None else _attacks(None)
         self.tier0 = profile.attack_speed_now(skills, ())[0] if profile.attack_speed is not None else None
         self.tier, self.boost_until = self.tier0, None
-        self.rules = skill_rules(profile, skills, stance_ms, self.cfg, self._attacks, self.tier0)
+        reach = throw(profile, skills)[0]           # a throw's box, calculated (PLAN-motor E7): 0..R, 75 up, 110 down
+        self.throw_box = None if reach is None else (0.0, reach, *THROW_DY)
+        self.rules = skill_rules(profile, skills, stance_ms, self.cfg, self._attacks, self.tier0, self.throw_box)
         self.casts = Casts(self.rules, self.cfg)
         self.ranged = profile.weapon_class in RANGED
         self.weapon_type, self.attack_speed = profile.weapon_type, profile.attack_speed
@@ -493,7 +509,7 @@ class Events:
             return
         from .facts import stance_rule
         st = stance_rule(self._attacks, self.weapon_type, tier) if self.weapon_type else None
-        new = skill_rules(self.profile, self._skills, st, self.cfg, self._attacks, tier)
+        new = skill_rules(self.profile, self._skills, st, self.cfg, self._attacks, tier, self.throw_box)
         for k, s in self.rules.items():
             if k in new and s.src == "stance":
                 s.busy_s, s.swing = new[k].busy_s, new[k].swing
@@ -636,8 +652,10 @@ class Events:
         if (key, kind) not in self._box:
             from ..brain.reach import Box, Reach, body, boxes_vs
             s = self.rules[key]
-            if s.reach is not None:                     # a throw's measured box (the mob's feet: config reach)
-                self._box[(key, kind)] = Box(*s.reach)
+            if s.reach is not None:                     # a throw: the mob's BODY inside lo..hi in front (its wider
+                lt, rb = self._body(kind)               # side: its facing at the cast is not kept), its feet dy
+                half = max(-lt[0], rb[0], 0)
+                self._box[(key, kind)] = Box(s.reach[0] - half, s.reach[1] + half, s.reach[2], s.reach[3])
             elif s.box is None and self.ranged:
                 self._box[(key, kind)] = None
             else:
@@ -694,30 +712,55 @@ class Events:
             return "front", dx * facing
         return ("back", -dx * facing) if lo - pad <= -dx * facing <= hi + pad else (None, None)
 
+    def release(self, c: Cast) -> float:
+        """When a throw's star leaves the hand: the cast's key-down + the run's own lag to its MP step (the registry's
+        `us.cast_lag_s`; config's start value until the run has 5 cases). The throw's box is measured THERE (PLAN-
+        utility measurement 7, amend_shot_dy.py): in a jump-shot our feet are up by then, and a mob on the platform
+        above is inside."""
+        v = self.facts.get("us.cast_lag_s") if self.facts is not None else None
+        return c.t + (self.cfg.cast_lag_s if v is None else v)
+
     def _where(self, c: Cast, h) -> tuple:
-        """(where, dist) of a track at a cast: where() at the mob's place then; ('?', None): a place not known."""
+        """(where, dist) of a track at a cast: where() at the mob's place then; ('?', None): a place not known. A
+        THROW: where() at the star's release (our feet and the mob's then); dist = how far in front the mob stood at
+        the KEY-DOWN, what the flight line was fitted on."""
         if c.me is None:
             return "?", None
         p = self._mob_at(h, c.t)
         if p is None:
             return "?", None
-        return self.where(c.key, h.kind, p[0] - c.me[0], p[1] - c.me[1], c.facing)
+        if self.rules[c.key].reach is None:
+            return self.where(c.key, h.kind, p[0] - c.me[0], p[1] - c.me[1], c.facing)
+        if c.me_rel is None:
+            c.me_rel = self._me_at(self.release(c)) or c.me
+        q = self._mob_at(h, self.release(c)) or p
+        rr, _ = self.where(c.key, h.kind, q[0] - c.me_rel[0], q[1] - c.me_rel[1], c.facing)
+        d = p[0] - c.me[0]
+        return rr, (None if rr is None else abs(d) if not c.facing else d * c.facing * (-1 if rr == "back" else 1))
 
     def in_reach(self, c: Cast, h) -> str | None:
         """'front' / 'back' (in the box mirrored: the facing belief may be wrong) / '?' (a place not known) / None."""
         return self._where(c, h)[0]
 
-    def window(self, key, kind, dist=None) -> tuple:
+    def lag(self) -> float:
+        """The path's lag, s: a key's sent time -> what the picture shows of it, as this run measures it on its jumps
+        (the registry's `us.takeoff_lag_s`, track/measure.py; config's start value until then)."""
+        v = self.facts.get("us.takeoff_lag_s") if self.facts is not None else None
+        return self.cfg.takeoff_lag_s if v is None else v
+
+    def window(self, key, kind, dist=None, cast=None) -> tuple:
         """(lo, hi) s after a cast's key-down in which a witness of this kind may begin: a meter's (mwin), a pose's
         (land) - for a throw with a flight line, the line at the mob's distance in front + flight_tol (dist None: not
-        known - the line over the box's whole range)."""
+        known - the line over the box's whole range). The line (PLAN-motor M1b): share x the cast's swing (`cast`;
+        None: the skill's swing now) + the path's lag + b x the distance."""
         s = self.rules[key]
         if kind in ("mnew", "mfall"):
             return s.mwin
         fl = (s.flight or {}).get(kind)
         if fl is None:
             return s.land
-        a, b = fl
+        share, b = fl
+        a = share * (cast.swing if cast is not None and cast.swing else s.swing[1]) + self.lag()
         t0, t1 = self.cfg.flight_tol
         if dist is None:
             lo, hi = self.box_of(key, None)[:2]
@@ -739,7 +782,7 @@ class Events:
                 rr, dist = self._where(c, h)            # a throw: the window follows the star's flight
                 if rr is None:
                     continue
-                lo, hi = self.window(c.key, r.kind, dist)
+                lo, hi = self.window(c.key, r.kind, dist, c)
                 if not (r.t_lo <= c.t_hi + hi and r.t >= c.t + lo):
                     continue
             else:
