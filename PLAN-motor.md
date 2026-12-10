@@ -58,6 +58,14 @@ where it says otherwise; the places that changed say so.
    (attack speed 3 + Booster). By the swing rule (not measured on our footage) tier 2 makes the swing ~9 % longer than
    tier 1 - possibly longer than the 0.705 s jump cycle. **Speed and jump** change with Haste and items: **the
    character file lists every item and buff that changes them, and they are calculated from it, not measured.**
+9. **The final state (the user, 2026-12-10):** "Max haste, max keen eyes, max booster, Speed 4 claw - basically
+   attack speed exactly like Beeperz reference recording but with faster speed and jump due to haste". So the
+   reference's attack-speed-bound statistics are the final ones; what depends on walk speed and jump scales with them.
+10. **JenkinsJob2 (the user, 2026-12-10):** Lucky Seven 1, Nimble Body 3, Keen Eyes 6; keys: jump shift, Lucky Seven
+   space, the plain attack q, HP potion delete, MP potion end; weapon Beginner's Garnier (1472022, attackSpeed 5).
+   Its live maps could be Perion Street Corner, Line 1 <Area 1> or The Hill East of Henesys.
+   **The reference's 149 s at 46:02 (2762-2911 s):** "I was resting on a platform and the name is obstructed, you can
+   treat it as a rest until I move."
 
 ## The user's goal (2026-11-28, their words)
 "Design a two tier (hierarchical) Utility AI as the project's brain ... **design the execution part too, humanized
@@ -546,8 +554,9 @@ Beeperz's `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, level 33, a Fast (4)
 assassin, farming, reference, claw4). Their kept replays: `F:\dev\maple-corpus\work\<cap>\track\`, each with its own
 tag picture `self_tag_gray.npy` beside it - if either is missing, stop and say so. (Made 2026-12-10: the scene camera
 on every frame of both; our tag missed on 1.6 % of JenkinsJob2's frames, 8.2 % of Beeperz's - his older captures
-5.7-6.2 % - most of it one 149 s stretch at 2762-2911 s and one of 14 s at 3536-3550 s: look at those frames first; a
-rest, a chair or something covering the tag is a fact for question 5. The scripts and logs: the plan manager's
+5.7-6.2 % - most of it one 149 s stretch at 2762-2911 s and one of 14 s at 3536-3550 s. The 149 s is a rest: the
+user rested on a platform, the tag obstructed - a rest until the user moves (DECIDED 2026-12-08, 10); the 14 s is not
+looked at. The scripts and logs: the plan manager's
 scratchpad `kept\`, not kept.) Note: the reference is not on Ant
 Tunnel IV, where the Meba captures are, so between Beeperz's two attack speeds the map changes too; the spearman's
 30.6 min on the same map (`20261121_000219_2#0`) exists. Whether that confound matters and whether a short Ant Tunnel
@@ -569,9 +578,13 @@ Both plans are based on it: every window in seconds, never in frames or ticks; t
 windows sized for a 33 ms frame (M3's take-off 0.03-0.08 s, the 0.03 s rhythm tolerance) or say why not; the perception's
 added delay (up to a frame) in the reaction delays; and a check in the likeness score that the bot's key times show
 no 33 ms rhythm.
-Ask the user first, before measuring: JenkinsJob2's skills with their levels and its keys (-> profiles/JenkinsJob2.toml,
-a doc of the profile's kind, no code); the map its live runs use; what "the final state" is (the character, job and
-level aimed at) - the relative units are chosen to scale toward it.
+Answered by the user (DECIDED 2026-12-08, 9-10): the final state - the relative units scale toward it; JenkinsJob2's
+skills, levels and keys -> write profiles/JenkinsJob2.toml (job 400, weapon Beginner's Garnier, its tag picture
+beside it from its kept replay's `self_tag_gray.npy`; items' names "?" as in Beeperz's; run tests/test_profile.py);
+its live maps: three candidates - the session picks one (Perion Street Corner has JenkinsJob2's reference footage).
+Ask the user first if not yet answered: each character's items and buffs that change Speed or Jump (shoes, Haste's
+level), Beeperz's skill levels at the reference (Haste, Claw Booster, the passives still "?") and the Fast (4)
+claw's name - for his profile.
 Questions the session answers, each with numbers:
 1. On the user's two characters, which statistics of the key stream and the play are the hand's (the same on both:
    holds, chords, the anticipation gaps, the tempo) and which scale with the character (the shooting distance, the
