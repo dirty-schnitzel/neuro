@@ -20,6 +20,7 @@ from ..nav.selfstate import SelfTracker
 from ..perception.perceiver import Perceiver
 from . import window
 from .keys import KeyDriver
+from .pace import Pacer, checked_grab
 from .recorder import Recorder
 from .runner import _init_map, _picture, _setup, alarm, lie_alarm, refuse
 
@@ -86,16 +87,12 @@ def _tour(rig, rec, t0, say, seconds, to, seed) -> str:
     kinds = collections.defaultdict(lambda: [0, 0, [], []])
     end = time.perf_counter() + seconds
     status, n_logged, potion_t, lost = "ok", 0, 0.0, False
+    pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps)
     try:
         while time.perf_counter() < end:
             try:
                 tick0 = time.perf_counter()
-                if not kb.focused():
-                    raise FocusLost()
-                window.guard(screen)
-                frame = screen.grab()
-                window.guard(screen)                 # aimed before and after: the frame is the whole game picture
-                tg = time.perf_counter()
+                frame, tg = pacer.next()             # the bot's rate, as a hunt (runtime/pace.py)
                 t = tg - t0
                 obs = perceiver.observe(frame, t, screen.cursor())
                 tp = time.perf_counter()
@@ -173,6 +170,7 @@ def _tour(rig, rec, t0, say, seconds, to, seed) -> str:
                 if not window.wait_back(screen, kb.focused, hz, say, lambda: time.perf_counter() < end, e):
                     break
                 say("resumed")
+                pacer.reset()
                 tr = None
                 time.sleep(hz.vary(1.0))
     except Exception as e:                         # noqa: BLE001 - report it; keys are released below
@@ -189,4 +187,5 @@ def _tour(rig, rec, t0, say, seconds, to, seed) -> str:
         secs, exp = sorted(secs), sorted(exp)
         say(f"  {kind:8s} {ok}/{n} ok first try, median {secs[len(secs) // 2]:.2f}s (expected {exp[len(exp) // 2]:.2f})")
     say("stats " + json.dumps({"trips": dict(trips), "moves": {k: v[:2] for k, v in kinds.items()}}))
+    say(pacer.line())
     return status
