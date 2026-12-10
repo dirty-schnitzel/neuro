@@ -72,7 +72,7 @@ lives: the last section.
 .venv\Scripts\python -m pytest                                        # no game needed; ends with the "bot speed" line
 .venv\Scripts\python -m neuro watch runs\watch --seconds 14400   # the Lie Detector siren, no hunt
 .venv\Scripts\python -m neuro serve runs\v2 [--frames-png | --video]   # stays loaded: F7 hunt, F8 stop, F5 / F6 record -> the bank, Ctrl+C quit
-.venv\Scripts\python -m neuro run runs\v2\NAME --seconds 180 [--frames-png]
+.venv\Scripts\python -m neuro run runs\v2\NAME --seconds 180 [--frames-png] [--brain utility --character NAME [--likeness L]]
 .venv\Scripts\python -m neuro record [--label NAME]              # the user plays -> the bank (F7 / F8); no perception, nothing pressed
 .venv\Scripts\python -m neuro goto OUT [--to P [X]]              # movement test
 .venv\Scripts\python -m neuro assets build                       # client export -> assets/mcw (assets/README.md)
@@ -96,8 +96,8 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | `track/` | the new tracker (PLAN-tracker.md; in the Perceiver's shadow, nothing reads it yet): `graph.py` the map's graph + placement; `us.py`, `players.py`, `mobs.py`, `drops.py`, `spawns.py`; `kinds.py`, `evidence.py`, `state.py`; `facts.py` the facts registry, `measure.py`; `events.py` the events (not wired yet) |
 | `nav/` | `navmap.py` platforms / ropes / routes; `identify.py` which map; `localize.py` the minimap window + our place; `selfstate.py`; `sim.py` |
 | `motor/` | the execution layer (PLAN-motor.md; `--motor new` on run / serve / goto, the KeyDriver stays the default): `clock.py` the key clock (a thread: each key event written at its due time), `motor.py` the Motor (the KeyDriver's verbs, the board's heartbeat from `motor.tick`, the bot's keys -> keys.jsonl and the tracker) |
-| `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py` |
-| `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `goto.py` |
+| `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py`; `utility/` the utility brain (PLAN-utility.md, `--brain utility`: `situation.py`, `value.py`, `tiers.py`, `potion.py`, `style.py` reading `../styles/<name>.brain.json`) |
+| `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `hunt_utility.py` (the utility brain's, on the tracker's state and the Motor), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `goto.py` |
 | `gamedata.py`, `livemap.py` | `assets build`; the console map |
 
 ## Measuring

@@ -5083,3 +5083,14 @@ Waiting on the user, until answered on 2026-12-10 (PLAN-motor and PLAN-utility, 
   no cap, or short stands only - the picture `F:\dev\maple-corpus\work\utility-plan\amend\rests\timeline_REF.png`; (3) motor
   5, 6, 8, 9 and utility 9-12. Also Beeperz's Critical Throw level (the one passive still "?").
 
+
+## 2026-12-10 - M1b's status in the order table, and the box's decision as it waited (moved from HANDOFF.md)
+The decision was taken the same day: the user kept E7's box and accepted both rows as measured (PLAN-motor.md, "Step M1b").
+
+Row 4a's status:
+**APPROVED 2026-11-29; M1 DONE 2026-12-10; the amendment (the character as a variable, the bot at 30 a second) APPROVED 2026-12-10; M1b BUILT 2026-12-10 (`motor-build` f62055c), two gate rows MISSED - stop rule 10** (PLAN-motor "Step M1b"). Built: the character's facts calculated in `track/facts.py` (walk, climb, air time, apex, hop, swing, the throw's reach and box; `Buffs`: a buff's cast and its end are `fact` events), the run's two lags in `track/measure.py` (`us.takeoff_lag_s`, `us.cast_lag_s`), the 3 % line, a throw's box and pose window from the facts in `track/events.py`. Met: the tests; the calculated walk, climb, air time, apex and hop on all 29 rows with 10 or more cases; cast gaps under the swing 1 of 2,354 (4 ms); by chance 0.54 % (JJ2) and 0.32 % (REF); `bot speed` 18.9 ms, not moved. **Missed:** the mob that reacted inside E7's box (75 px above to 110 below our feet at the star's release) on 98.35 % of casts (>= 99 % asked; M1 95.9 %, M2 97.3 %), and on the two Ant Tunnel IV captures 5-6 kills a capture are judged another's (one case apart asked; the casts and the HUD's causes identical). **NEXT: the user's decision on the box (Waiting on the user), the two rows re-run, then M2** (Opus, xhigh; offline but its last row) - beside it PLAN-utility step 1. M3 needs the rate session (`bot-fps`) merged
+
+Waiting on the user:
+- **M1b, the throw's box (PLAN-motor "Step M1b", the decision at its top):** keep E7's band (75 px above to 110 below our
+  feet at the star's release: 98.35 % of casts, 5-6 kills a capture judged another's on Ant Tunnel IV) or re-measure it (a
+  what-if, not built: 110 above to 130 below gives 99.35 %). Also Beeperz's Critical Throw level (the one passive still "?").
