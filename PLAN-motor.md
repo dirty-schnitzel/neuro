@@ -54,7 +54,8 @@ where it says otherwise; the places that changed say so.
 8. **The final attack speed (the user's game knowledge):** in Classic World no claw above level 25 matches the Meba's
    Very Fast (3); every standard claw of levels 30-70 is Fast (4). **Fast (4) + Claw Booster is the terminal attack
    speed** and is prioritized. So **Beeperz's 30-minute reference is recorded with a Fast (4) claw + Claw Booster**
-   (labels assassin, farming, reference, claw4; the claw's name into his profile); the Meba captures stay as they are
+   (labels assassin, farming, reference, claw4; the claw: **Steel Titans**, 1472001, attackSpeed 4 - the user,
+   2026-12-10; into his profile); the Meba captures stay as they are
    (attack speed 3 + Booster). By the swing rule (not measured on our footage) tier 2 makes the swing ~9 % longer than
    tier 1 - possibly longer than the 0.705 s jump cycle. **Speed and jump** change with Haste and items: **the
    character file lists every item and buff that changes them, and they are calculated from it, not measured.**
@@ -550,7 +551,7 @@ Plan amendment (Fable, max): the character as a variable - PLAN-motor.md and PLA
 measure and prototype first, then amend; the amended sections are PROPOSED until the user's OK; nothing is built in
 neuro/. The two reference captures (filed 2026-12-10, 0 frames dropped): JenkinsJob2's `20261210_001917_1#0`
 (Perion Street Corner, 16.6 min, level 13, labels thief, farming, jj2-reference; the map of M1's live run) and
-Beeperz's `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, level 33, a Fast (4) claw + Claw Booster, labels
+Beeperz's `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, level 33, Steel Titans (Fast, 4) + Claw Booster, labels
 assassin, farming, reference, claw4). Their kept replays: `F:\dev\maple-corpus\work\<cap>\track\`, each with its own
 tag picture `self_tag_gray.npy` beside it - if either is missing, stop and say so. (Made 2026-12-10: the scene camera
 on every frame of both; our tag missed on 1.6 % of JenkinsJob2's frames, 8.2 % of Beeperz's - his older captures
@@ -583,8 +584,8 @@ skills, levels and keys -> write profiles/JenkinsJob2.toml (job 400, weapon Begi
 beside it from its kept replay's `self_tag_gray.npy`; items' names "?" as in Beeperz's; run tests/test_profile.py);
 its live maps: three candidates - the session picks one (Perion Street Corner has JenkinsJob2's reference footage).
 Ask the user first if not yet answered: each character's items and buffs that change Speed or Jump (shoes, Haste's
-level), Beeperz's skill levels at the reference (Haste, Claw Booster, the passives still "?") and the Fast (4)
-claw's name - for his profile.
+level), Beeperz's skill levels at the reference (Haste, Claw Booster, the passives still "?") - for his profile,
+whose weapon at the reference is Steel Titans (the Meba captures keep Meba).
 Questions the session answers, each with numbers:
 1. On the user's two characters, which statistics of the key stream and the play are the hand's (the same on both:
    holds, chords, the anticipation gaps, the tempo) and which scale with the character (the shooting distance, the
