@@ -36,7 +36,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
   30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged):** the rate is in (`runtime/pace.py`, pytest 731 green, tick 17.4 ms); steps 1-2 answered "yes and yes", not built yet.
-  **Step 4 live (12-10 21:54) STOPPED, causes found** (`work\fps30\REPORT-bot-fps.md`, step 4; "Waiting on the user"). **Then NEXT (Opus, medium): `docs/prompts/bot-fps.md`, "State".**
+  Step 4 live: missed, closed as it is on the user's word (Open items). The main folder's untracked `tools\perc\fps\` (= 0073b16) blocks the merge: the user deletes it. **NEXT (Opus, medium): steps 1-2 and "Done", `docs/prompts/bot-fps.md`, "State".**
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
@@ -85,8 +85,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Still open, the list moved to HISTORY.md ("2026-12-08 - open items: tracker findings, ideas from another bot,
   the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
   bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
-- **A lost scene camera** releases every key until it is found again, even on a 1-tick miss: to be handled as
-  cases come up live (HISTORY.md "The deletion (DONE 2026-11-17)").
+- **A lost scene camera** releases every key until it is found again, even on a 1-tick miss: to be handled as cases come up live (HISTORY.md "The deletion (DONE 2026-11-17)").
 - **Found by meowdb (2026-11-25, `docs/game_rules.md` A1, E1-E2):** `Nav.walk_speed` is 125 where the rule is 150 px/s -
   measured 2026-12-10: 150.6 px/s at Speed 100, the rule holds (PLAN-motor part 7; M1b puts it into the facts); meowdb's
   map capacity, 5 s spawn cooldown and 100 px block are checkable on the kept replay - when a job needs spawning.
@@ -113,6 +112,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   findings"):** Perion Street Corner was not recognised at serve's start after the 12-09 client patch (a ready offline
   test frame exists) and run 1 lost our place, then the scene camera - **to settle before M3 and the utility plan's
   live gates, which run on that map**; brain v2 sends taps of 6-24 ms.
+- **The 30-a-second loop's timing, left as it is (the user, 2026-12-10: "no cloud finder fix for now, no work on dxcam"; `work\fps30\REPORT-bot-fps.md`, step 4, with the fixes proposed):** the cloud finder (`clouds.py`) costs 15-58 ms in one tick once a second on cloud maps -> 1.94 % late ticks, gaps to 143 ms;
+  the Pacer reads only dxcam's newest frame, so after a long tick a hunt's recording loses frames (57.4 a second); frames.jsonl's `t` = when the loop took the frame (gaps uneven); serve's between-hunts Lie Detector look: 60 ms on the CPU every 0.3 s (53.5 a second).
 - **Found by the amendment session (2026-12-10; none looked into - PLAN-motor parts 7 and 9, PLAN-utility measurement 7):**
   a recording's keys sit at another offset to its picture in each capture (0.013 / 0.035 / 0.080 s); November's key
   times use 2 of the grid's 4 phases; `jumpshot.py` is superseded by `amend_shot.py`; `record` keeps no profile with a stay.
@@ -135,7 +136,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 
 ## Waiting on the user
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
-- **`bot-fps` step 4's proposals** (REPORT-bot-fps.md, step 4's end; the misses: late ticks 1.94 % + the 142.6 ms gap = the cloud finder, 15-58 ms once a second; the recording's 57.4 a second = the Pacer reads only dxcam's newest frame): 1 the Pacer reads every frame from dxcam's buffer; 2 the cloud finder (off the tick, a cloud-free map, or the gate restated); 3 serve's between-hunts Lie Detector look (60 ms on the CPU every 0.3 s) on its own thread.
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live
   run's findings; the Lie Detector on video"). `docs/prompts/lie-detector-miss.md` only if one is still missed.
