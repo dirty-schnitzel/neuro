@@ -106,7 +106,7 @@ def main():
         return [p for p in out if Path(p).parent.parent.name in caps]
     G.glob = glob
     dump.KEPT = a.rate
-    R = common.FPS / "grade" / a.rate
+    R = common.FPS / common.GRADE / a.rate
     import replay_mobs
     replay_mobs.OUT = R / "step3"
     print(f"==== {a.rate}, labels {a.subset} ({labdir}), captures {sorted(caps)}")

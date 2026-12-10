@@ -32,7 +32,7 @@ def main():
     common.redirect(step=1)
     import dump
     dump.KEPT = a.rate
-    g = common.FPS / "grade" / a.rate
+    g = common.FPS / common.GRADE / a.rate
     g.mkdir(parents=True, exist_ok=True)
     import renumber
     renumber.apply()                    # players numbered by call, as live (renumber.py): both rates alike

@@ -9,6 +9,7 @@ cache.py's truth chains to FPS/<cap>/<KEPT>/chains.pkl. The graders' OUT folders
 `STEP` (set by redirect(step=2)) makes Clip.frames() return every second frame (the frames whose index in the
 capture's own frame list is even) - their own numbers n and session times t unchanged.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -18,6 +19,8 @@ for p in (ROOT, ROOT / "tools" / "perc", ROOT / "tools" / "perc" / "replay", ROO
         sys.path.append(str(p))
 
 FPS = Path(r"F:\dev\maple-corpus\work\fps30")
+GRADE = os.environ.get("FPS_GRADE", "grade")   # the graders' output folder under FPS: a re-run after a code
+#                                                change sets FPS_GRADE to its own name (the measurement's stays)
 STEP = 1
 
 

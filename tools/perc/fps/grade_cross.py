@@ -32,7 +32,7 @@ def main():
     import proto_mobs as P
     import replay_mobs
     import score as S
-    G = common.FPS / "grade"
+    G = common.FPS / common.GRADE
     sets = {"60 all": [], "60 on 30": [], "30": []}
     out = {}
     for cap in a.caps:
