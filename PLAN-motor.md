@@ -15,7 +15,8 @@ decision. What this file derives from them - the clock as a thread, the gates' n
 E5) stand as approved. Nothing of the Motor is built; the board's side exists (branch `serve-arduino`, `docs/arduino.md`),
 so `motor-build` no longer starts from `tracker-build` alone: "Steps" says from what.
 
-**AMENDED 2026-12-10 (the amendment session, Fable; PROPOSED until the user's OK): the character is a variable, and the
+**AMENDED 2026-12-10 (the amendment session, Fable; APPROVED by the user 2026-12-10, "approved both", with the
+answers under "Questions"): the character is a variable, and the
 bot looks 30 times a second.** Measured first, on five captures: JenkinsJob2's reference, Beeperz's three with the claw
 Meba, and his 80.9-minute reference at the terminal attack speed ("What was measured", parts 6-9; the scripts
 `tools/brain/amend_*.py`, their outputs `F:\dev\maple-corpus\work\utility-plan\amend\`). What it changes in this file:
@@ -499,14 +500,17 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
 
 ### E6. What this plan does not do
 The mouse (PLAN-mouse-logger.md is another session's; the board has mouse commands, the Motor sends none); fatigue
-over hours; typing chat; a second keyboard layout. Hiding that input is injected was "not a goal" on 2026-11-29;
+over hours (wanted later - the user, 2026-12-10: "I want to model this but later down the line when we have a working
+product"; their design: the hold time moving inside a slightly moving range, rising up to a point and falling after
+rests, and the rests growing as the session lengthens - "sounds very human to me"; the reference's drift, "Questions"
+6, read by the user as "setting into a relaxed pace"); typing chat; a second keyboard layout. Hiding that input is injected was "not a goal" on 2026-11-29;
 through the board no key is marked injected - a property of the path (measurement 5), nothing this plan builds. The
 board's firmware, its USB identity and the forwarder's rule (`forward.py`'s docstring) are `serve-arduino`'s: used as
 they are (stop rule 7). The card perception and the second PC's own measurements are PLAN-card-perception's and
 PLAN-second-pc's: phase 2 uses their results. The closed-loop movement skills (`moves.py`, `travel.py`) keep their
 logic and only send their keys through the Motor.
 
-### E7. The character as a variable: which number is read from where (2026-12-10, PROPOSED)
+### E7. The character as a variable: which number is read from where (2026-12-10, APPROVED)
 The user (2026-12-08): "I imagined the attack speed, range, move speed, jump height to be variable, not a model matched
 exactly on Beeper's state ... But the core principles and gameplay stay." So no number of one character is written
 into the code or into a gate. Each comes from one of three places.
@@ -775,7 +779,7 @@ and a change of habit are not told apart.
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
 (The amendment session's prompt was here: run on 2026-12-10; in git at 21fa860.)
 ```text
-Motor, step M1b (the character's facts; Opus, high). Needs the user's OK of the amendment of 2026-12-10 (question 7).
+Motor, step M1b (the character's facts; Opus, high). The amendment of 2026-12-10 is APPROVED (question 7: yes).
 Read PLAN-motor.md - "What was measured" parts 7-8, E7, step M1b, stop rules 1, 3 and 10 - PLAN-utility.md measurement 7
 (the throw's box, the reaction's delay), neuro/track/facts.py, measure.py and events.py (docstrings), neuro/profile.py,
 config.Events, profiles/ and profiles/recorded/, tests/test_track_registry.py and test_profile.py,

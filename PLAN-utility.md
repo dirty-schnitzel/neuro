@@ -23,7 +23,8 @@ gates measured on him are to be read from the facts registry or made relative - 
 both plans**, prompt in PLAN-motor.md "Session prompts", after JenkinsJob2's reference footage and Beeperz's 30-minute
 reference are recorded. Step 1 waits for it.
 
-**AMENDED 2026-12-10 (the amendment session, Fable; PROPOSED until the user's OK): the character is a variable, and the
+**AMENDED 2026-12-10 (the amendment session, Fable; APPROVED by the user 2026-12-10, "approved both", with the
+answers under "Questions for the user"): the character is a variable, and the
 bot looks 30 times a second.** Measured first, on five captures (measurement 7; PLAN-motor.md parts 6-9). What it
 changes in this file: "In short" and "Words" (the rhythm is the swing + your gap; the box, the hop and the distances
 in the character's own units); measurement 7 (new: the two reference captures - the shot, the rests, the 5-minute
