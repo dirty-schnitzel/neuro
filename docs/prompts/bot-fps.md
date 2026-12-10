@@ -26,8 +26,13 @@ number: `F:\dev\maple-corpus\work\fps30\REPORT-bot-fps.md`. The re-grade tool: `
   `fps30\20261123_163821_2#0\r60`, `r30`; `compare\perc_20261123_163821_2_0.json`). To do: find the cause on those
   frames (the clouds' state? the fit's look fed by `world.py`'s tracks?) and report it with pictures of the cases;
   `perception/clouds.py` is changed only on the user's word.
-- **Step 4 (live) and "Done": open.** Never run live: the pacer on the real capture (it numbers frames by dxcam
-  0.3.0's internal `frame_count`).
+- **Step 4 (live): run by the user 2026-12-10 21:54, STOPPED; causes found** (the report, "Step 4"; the analysis
+  `fps30\step4\`): late ticks 37 of 1,907 = 1.94 % and the 142.6 ms gap follow the cloud finder (`clouds.py`, 15-58 ms
+  in one tick, once a second; ticks without it: max 30.7-33.5 ms); the recording's 57.4 a second = the Pacer reads
+  only dxcam's newest frame (60 frames passed over in 22 s); its uneven gaps = frames.jsonl's `t` is when the loop
+  took the frame. Between hunts serve's CPU Lie Detector look (60 ms every 0.3 s) costs 2 frames each. Nothing
+  changed: the user picks among the report's proposals 1-3 first; build only those. Then step 4 again, and "Done".
+- The main folder's untracked `tools\perc\fps\` is gone (checked 2026-12-10 evening).
 
 ## The decision (the user, 2026-12-10)
 - **The live bot looks 30 times a second.** Today it takes the newest frame as fast as it can: dxcam delivers 60
