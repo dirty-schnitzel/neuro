@@ -5070,3 +5070,16 @@ From "Waiting on the user":
 - **`forward-cmd`'s PR**, after its code review (`docs/prompts/forward-cmd-review.md`, Opus medium), then merge.
 - The review (Opus medium): fixed on the user's word - a key held on this PC when the forwarding is switched on
   stays this PC's until let go (82c20cd; its key-up was swallowed, e.g. a Ctrl left down here); merged 1ae7570.
+
+## 2026-12-10 - the amendment proposed: row 4a's status and its questions (moved from HANDOFF.md)
+Row 4a's status until the amendment was approved and PLAN-motor M1b ran:
+
+**APPROVED 2026-11-29; M1 DONE 2026-12-10; AMENDED 2026-12-10, PROPOSED until the user's OK** (the top paragraph of each plan; `motor-build` decba56): the character is a variable and the bot looks 30 times a second. Measured on five captures: the rhythm of a run of jump-shots is the swing + the user's gap (0.915 s on JenkinsJob2, 0.796 s on the reference, 0.705 s with Meba), not the jump's own cycle; walking, climbing, the jump and the reach follow the rule from Speed, Jump and Keen Eyes within 0.5-2 %; the hands are the same on both characters; the user holds the attack key when standing (22 % of JenkinsJob2's casts) and rests 23 % of the reference's time. Every number is now read from the character file (the facts), from the run, or from the style file in units that hold no character (PLAN-motor E7); every live gate is split into "works on any character" (pass / fail on JenkinsJob2, Perion Street Corner) and "like the user" (reported beside the user's). **NEXT: the user's answers (Waiting on the user), then M1b** (Opus, high; no game, no GPU). M3 needs the rate session (`bot-fps`) merged
+
+Waiting on the user, until answered on 2026-12-10 (PLAN-motor and PLAN-utility, "Questions"):
+
+- **The amendment's OK and its questions (2026-12-10; PLAN-motor 5-9, PLAN-utility 2 and 9-12):** (1) the OK, with motor
+  7 (the new step M1b), unblocks M1b; (2) utility 2, rest: like you with a cap on a rope hang's length (recommended), with
+  no cap, or short stands only - the picture `F:\dev\maple-corpus\work\utility-plan\amend\rests\timeline_REF.png`; (3) motor
+  5, 6, 8, 9 and utility 9-12. Also Beeperz's Critical Throw level (the one passive still "?").
+
