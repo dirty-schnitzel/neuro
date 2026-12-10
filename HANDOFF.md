@@ -35,9 +35,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
-  30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged; its worktree):** the rate itself is in
-  (`runtime/pace.py`, pytest 731 green, tick 17.4 ms); steps 1 and 2 stopped on their gates, the user answered "yes and yes" (as
-  read: the anchored player tag gate alone; the fit's 13 differing frames looked into). **NEXT (Opus, medium): `docs/prompts/bot-fps.md`, "State".**
+  30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged):** the rate is in (`runtime/pace.py`, pytest 731 green, tick 17.4 ms);
+  steps 1 and 2 stopped on their gates, the user answered "yes and yes" (as read: the anchored tag gate alone; the fit's 13 frames looked into). **NEXT (Opus, medium): `docs/prompts/bot-fps.md`, "State".**
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
