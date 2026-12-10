@@ -798,7 +798,8 @@ Waiting on the user:
   step 4; the executor's report F:\dev\maple-corpus\work\fps30\REPORT-bot-fps.md). Steps 1-3's results were accepted
   by the user (step 1: no tracker change; step 2: 13 frames of 8,550 differ by one sighting on Perion Street Corner).
   Before its merge: the main folder's untracked tools\perc\fps\ (byte-identical to commit 0073b16) blocks it - ask
-  the user before deleting it. Merging bot-fps and motor-build conflicts in neuro/runtime/goto.py only.
+  the user before deleting it. Merging bot-fps and motor-build conflicts in neuro/runtime/goto.py, and in HANDOFF.md
+  (a copy of dev's on motor-build: take dev's); bot-fps into dev merges clean (checked 2026-12-10, `git merge-tree`).
 - For PLAN-utility step 5: the spearman's buff (name, key, level): its live Buff gate runs on JenkinsJob with Combat off.
 Known for the live steps: the map is not recognised at serve's start on Perion Street Corner since the 2026-12-09
 client patch - pass `--map 10004040` (HANDOFF open items). Later, not now: fatigue (PLAN-motor E6, the user's design),
