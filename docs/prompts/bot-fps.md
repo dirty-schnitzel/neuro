@@ -5,6 +5,30 @@ workarounds. Work in a new worktree `.claude\worktrees\bot-fps` (branch `bot-fps
 main folder - do not switch its branch). Link `assets\scene` into the worktree (a junction to the main folder's):
 without it the bench and the replays mean nothing. Python is `C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe`.
 
+## State (2026-12-10, after the first executor session) - read this first
+Branch `bot-fps` (288c730, pushed; the worktree and its `assets\scene` link exist). The whole report with every
+number: `F:\dev\maple-corpus\work\fps30\REPORT-bot-fps.md`. The re-grade tool: `tools\perc\fps\regrade.py NAME`
+(its own folders per run; `--diff OTHER`; ~25 minutes for all 15 kept replays at both rates); the label rows:
+`grade_labels.py` with `FPS_GRADE=NAME`. The runs kept: `s0` (before), `s1a`-`s1d`.
+- **Step 0: MET.** The main folder's untracked `tools\perc\fps\` is still there (the user deletes it).
+- **Step 3: MET** (no game): `--bot-fps`, `runtime/pace.py`, the three loops, `tests/test_pace.py`.
+- **Step 1: stopped; the user's answer ("yes" to the session's recommendation, as read - ask if in doubt): the
+  anchored tag gate ALONE, without the speed window.** To do: from branch `bot-fps-step1` (28feee3) take the gate
+  (`players.py` `_pair` / `_split`: `u = max(0, unseen + dt - tag_gate_s)`, config `tag_gate_s` = 1/60) and
+  `tests/test_track_rate.py` without its speed test; the player's vx rule stays as it is (it reads 0 at 30: the
+  label rows are better so - the report, step 1, point 4). Its numbers are run `s1d`: no re-grade is needed unless
+  the code differs from it. The step's gate at 60 is NOT met by its letter (five captures' player-track counts
+  move by one, three L5 rows by 1-3 cases): accepted by that answer. Whole pytest, the `bot speed` line, commit.
+  The report's table of the kept rules stands.
+- **Step 2: stopped; the user's answer ("yes", as read: look into it).** The camera, our tag and the meters are
+  identical on the Perion clouds capture's 8,550 shared frames; the fit holds one sighting more at 60 on frames
+  5684-5694 (6 frames), 9304, 9306, 10488 and one more at 30 on 9302, 7622, 16102, 16394 (kept replays
+  `fps30\20261123_163821_2#0\r60`, `r30`; `compare\perc_20261123_163821_2_0.json`). To do: find the cause on those
+  frames (the clouds' state? the fit's look fed by `world.py`'s tracks?) and report it with pictures of the cases;
+  `perception/clouds.py` is changed only on the user's word.
+- **Step 4 (live) and "Done": open.** Never run live: the pacer on the real capture (it numbers frames by dxcam
+  0.3.0's internal `frame_count`).
+
 ## The decision (the user, 2026-12-10)
 - **The live bot looks 30 times a second.** Today it takes the newest frame as fast as it can: dxcam delivers 60
   (`capture.py:193`), a tick costs ~18 ms, so it runs at ~55 with uneven steps.

@@ -35,7 +35,10 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
-  30 gated); recordings stay 60. To build: `docs/prompts/bot-fps.md` (Opus, medium); the amendment bases both plans on it.
+  30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged; worktree `.claude/worktrees/bot-fps`):**
+  the rate itself is in (`runtime/pace.py`, pytest 731 green, tick 17.4 ms); its steps 1 and 2 stopped on their gates and the
+  user answered "yes and yes" (as read: the player tag gate anchored at 1/60 s alone, no speed window; the fit's 13 differing
+  frames on the Perion clouds capture looked into). **NEXT there (Opus, medium): `docs/prompts/bot-fps.md`, "State".**
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
@@ -127,13 +130,16 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
 - **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, decba56): PLAN-motor M1 (`--motor new`), the amendment
   of 2026-12-10 (both plans, the profiles, `tools/brain/amend_*.py`), 1658114 (brain v2's claw throws 0-250 px). `dev` (with
-  the 12-09 client patch's assets, b190a65) is not merged into it: its HANDOFF.md is a copy of this one. `bot-fps`: the rate session's.
+  the 12-09 client patch's assets, b190a65) is not merged into it: its HANDOFF.md is a copy of this one. `bot-fps`: the rate session's;
+  `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is): the two player fixes it graded.
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
 
 ## Waiting on the user
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
+- **`bot-fps`:** delete this folder's untracked `tools\perc\fps\` (identical to commit 0073b16; it blocks the merge, and the
+  session's delete was refused); the live observe run (the prompt's step 4) once its steps 1 and 2 are closed.
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live
   run's findings; the Lie Detector on video"). `docs/prompts/lie-detector-miss.md` only if one is still missed.
