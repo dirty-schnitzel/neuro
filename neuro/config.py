@@ -328,9 +328,13 @@ class Track:
     # measurement 7: its constants)
     player_cover_s: float = 2.0     # a player whose tag is not found is kept this long while its place is in view
                                     # (the user, 2026-11-24, question 5: was 1 s)
-    tag_gate: float = 16.0          # px a tag seen on the last frame may have moved (+ tag_vx / tag_vy x the time unseen)
+    tag_gate: float = 16.0          # px a tag may be off its track's place when the track was seen tag_gate_s ago (one
+    tag_gate_s: float = 1 / 60      # frame at 60 a second: the gate was measured there) + tag_vx / tag_vy x the time
+                                    # since its last sighting beyond that
     tag_vx: float = 260.0
     tag_vy: float = 800.0
+    tag_vx_s: tuple = (0.03, 0.09)  # a player's sideways speed: from its oldest sighting within [1] s (5 frames back at
+                                    # 60 a second, 2 looks back at 30), when that is more than [0] s ago; else 0
     tag_w_tol: int = 1              # px: "the same width" = the same name (78 % of whole sightings exact, 1 % 1-2 px)
     tag_join: int = 6               # px: two boxes on one row this close are pieces of one tag (a ladder's rail)
     tag_confirm: int = 3            # whole sightings before a track's width counts

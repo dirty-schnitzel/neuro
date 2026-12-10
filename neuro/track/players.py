@@ -463,10 +463,10 @@ class Players:
         # Design 1: a track whose name's width is known continues only on a box of that width (or a cut piece of it);
         # a wider box with known tracks inside is split among them by their widths; a young track follows as before.
         ua, ub = {}, {}
-        self._pair([a for a, tr in enumerate(live) if tr.sure(c)], range(len(dets)), dets, ua, ub)
-        self._split(dets, ua, ub, n, t, moved)
+        self._pair([a for a, tr in enumerate(live) if tr.sure(c)], range(len(dets)), dets, ua, ub, dt)
+        self._split(dets, ua, ub, n, t, moved, dt)
         self._pair([a for a, tr in enumerate(live) if a not in ua], [b for b, d in enumerate(dets) if not d.split],
-                   dets, ua, ub)
+                   dets, ua, ub, dt)
         for a, b in ua.items():
             if not dets[b].split:
                 self._update(live[a], dets[b], n, t, moved)
@@ -510,8 +510,12 @@ class Players:
                 keep.append(tr)
         self.live = keep
 
-    def _pair(self, As, Bs, dets, ua, ub):
-        """Nearest first, the tracks As (not yet paired) with the boxes Bs (not yet taken) -> ua, ub. A track whose
+    def _pair(self, As, Bs, dets, ua, ub, dt):
+        """Nearest first, the tracks As (not yet paired) with the boxes Bs (not yet taken) -> ua, ub. THE GATE is a
+        distance for the TIME since the track's last sighting (its time unseen + `dt`, this frame's step), never a
+        distance a frame: tag_gate covers the first tag_gate_s of it (one frame at 60 a second, where it was
+        measured), tag_vx / tag_vy x the rest is added - a tag falling at under tag_vy stays on its track whether
+        the tracker is fed 60 or 30 frames a second (the user, 2026-12-10). A track whose
         width is sure (`_Track.sure`): a box of its width by its centre, or a CUT piece of it (at the screen's edge or
         the UI, joined, sticking out of ours) by the edge that kept its place - never another name's whole box, never a
         wider box (that is `_split`'s). A young track: any box near it, a piece or a wider one by an edge."""
@@ -523,7 +527,7 @@ class Players:
             if a in ua:
                 continue
             tr = live[a]
-            u = tr.unseen
+            u = max(0.0, tr.unseen + dt - c.tag_gate_s)
             px = tr.px
             pl, pr = px - tr.w / 2.0, px + tr.w / 2.0
             gx, gy, ge = G0 + c.tag_vx * u, G0 + c.tag_vy * u, G0 + 60.0 * u
@@ -558,7 +562,7 @@ class Players:
                 continue
             ua[a], ub[b] = b, a
 
-    def _split(self, dets, ua, ub, n, t, moved):
+    def _split(self, dets, ua, ub, n, t, moved, dt):
         """A box no track took by its width, wider than sure tracks not yet seen this frame whose tags would lie inside
         it AT ONE OF ITS EDGES: their tags run together or one partly over another (tags in a row are drawn edge to
         edge; one wholly inside another's is hidden by it). The surest such track at the left edge and the surest at
@@ -577,7 +581,7 @@ class Players:
             for a, tr in enumerate(live):
                 if a in ua or not tr.sure(c) or tr.into is not None or tr.w >= d.w - WT:
                     continue
-                u = tr.unseen
+                u = max(0.0, tr.unseen + dt - c.tag_gate_s)     # (`_pair`'s gate)
                 ge = G0 + 60.0 * u
                 pl, pr = tr.px - tr.w / 2.0, tr.px + tr.w / 2.0
                 if not (d.L - ge <= pl and pr <= d.R + ge) or                         min(abs(d.T - tr.y), abs(d.T + d.h - tr.y - tr.h)) > G0 + c.tag_vy * u:
@@ -745,8 +749,12 @@ class Players:
             tr.scr[0] += d.x == tr.sx and d.y == tr.sy
         tr.sx, tr.sy = d.x, d.y
         h.append((n, t, x, y, d.w, d.h, KIND_WHOLE if full and alone else KIND_PART))
-        k = h[-6] if len(h) >= 6 else h[0]                   # its sideways speed over the last 5 frames
-        tr.vx = max(-300.0, min(300.0, (x - k[2]) / (t - k[1]))) if 0.03 < t - k[1] <= 0.15 else 0.0
+        lo, hi = c.tag_vx_s                                  # its sideways speed: from its oldest sighting within
+        j = len(h) - 1                                       # the last tag_vx_s[1] seconds (a window of time, not of
+        while j > 0 and t - h[j - 1][1] <= hi:               # frames: the same speed at 60 and at 30 looks a second)
+            j -= 1
+        k = h[j]
+        tr.vx = max(-300.0, min(300.0, (x - k[2]) / (t - k[1]))) if t - k[1] > lo else 0.0
         tr.t, tr.n = t, n
 
     @staticmethod
