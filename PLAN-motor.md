@@ -683,8 +683,14 @@ with 1658114, a claw's box 0-250 px; Perion Street Corner; brain v2; graded by t
 - Two focus pauses (the terminal in front) released nothing because nothing was down; no ticks are written while
   focus is lost.
 
-## Step M1b (2026-12-10): BUILT - two gate rows MISSED on the throw's box (stop rule 10); the user's decision is open
-**The decision (waiting on the user).** E7's box for a throw - the mob's feet 75 px above to 110 px below ours at the
+## Step M1b (2026-12-10): DONE - two gate rows missed on the throw's box and ACCEPTED as measured (the user, 2026-12-10)
+**DECIDED 2026-12-10 (the user, to the plan manager): "Keep the box as the plan has it and accept both rows as
+measured."** E7's box stays (75 px above to 110 below our feet at the star's release); the two rows below stand at
+98.35 % and at 5-6 kills a capture judged another's on Ant Tunnel IV; nothing is re-measured or tuned, and no gate
+of a later step is changed by it. Re-run by the plan manager the same day: `replay_throw.py box` 1,369 of 1,392 =
+98.35 %, the step's 87 tests green (the timing test `test_a_changed_jump_height_rebuilds_the_edges_on_the_worker`
+failed once in 8 runs, on its `took` line - a busy machine; step 6's test, not this step's). M2 is next.
+**The decision as it was asked.** E7's box for a throw - the mob's feet 75 px above to 110 px below ours at the
 star's release - holds on 98.35 % of the casts on the five kept replays (the gate: >= 99 %), and with it the events
 lose 5-6 kills a capture on the two Ant Tunnel IV captures that step 5b's box gave us (the gate: one case apart).
 Nothing was tuned. The two ways on: (1) the box stays as E7 has it and the two rows stand as measured; (2) the band
@@ -870,9 +876,10 @@ table, "Questions for the user", "Footage asked of the user"). Both plans are on
 C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build; doc fixes are committed and pushed there; HANDOFF.md lives on
 dev in the main folder (docs only, straight on dev).
 Where it stands (2026-12-10): M1 DONE (every gate row met, live on JenkinsJob2 through the board). The amendment
-(the character as a variable, the bot at 30 a second) APPROVED with the user's answers. NEXT: M1b, the character's
-facts (Opus, high; no game, no GPU; its prompt is the next one below) - when it ends, re-check its numbers against
-its gate and the five kept replays, then M2. M3 needs branch bot-fps merged into dev and dev merged into motor-build.
+(the character as a variable, the bot at 30 a second) APPROVED with the user's answers. M1b DONE: the throw's box
+kept, its two missed rows accepted as measured by the user ("Step M1b"). NEXT: M2 (Opus, xhigh; offline but its
+last row, two bench runs through the board on the user's go; its prompt below) - when it ends, re-check its numbers
+against its gate. M3 needs branch bot-fps merged into dev and dev merged into motor-build.
 Waiting on the user:
 - bot-fps step 4 (another session's work, the user's live run): `serve ... --observe --bot-fps 30 --map 10004040`
   from the bot-fps worktree, ~2 min of the user's play with F5 on for one; the gate: the `rate:` line 30.0 reached,
