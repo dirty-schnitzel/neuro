@@ -609,6 +609,12 @@ Questions the session answers, each with numbers:
 5. PLAN-utility question 2 (rest), waiting for this reference: the user's rests on the 80.9 minutes (when, where, how
    long, after what), shown to the user so that they answer it; and the reference's 5-minute windows for step 6's
    band and drift (16 windows).
+6. New classes and play styles later (the user, 2026-12-10: wanted in the future; "I want to focus on assassin for
+   velocity"): no other class is designed, tested or built now - not even on paper. Only the seam is kept: Combat's
+   options generated from the profile's skills (single / area / mobility / buff, hold, range) rather than hard-coded
+   assassin shots, the gesture kinds keyed by what a skill does, the habit table's features named per option; and
+   one short list of which parts of both plans would be code and which data for a new class. Not at the assassin's
+   cost: where the seam would slow the assassin's steps, say so and keep the assassin's way.
 The measurements of 3 calls or more go to subagents (Opus or Sonnet, medium; CLAUDE.md's brief: the question, the
 data, what is ruled out, no expected answer; method, n, spread, "what surprised me"); their scripts in tools/brain/,
 their outputs in F:\dev\maple-corpus\work\utility-plan\amend\. Not this session's: M1's live run; anything in neuro/.
