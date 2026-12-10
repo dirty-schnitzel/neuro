@@ -36,8 +36,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
   30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged):** the rate is in (`runtime/pace.py`, pytest 731 green, tick 17.4 ms); steps 1-2 answered "yes and yes", not built yet.
-  **Step 4 live (2026-12-10 21:54) STOPPED, causes found** (`work\fps30\REPORT-bot-fps.md`, step 4): late ticks 1.94 % and the 142.6 ms gap = the cloud finder (15-58 ms, once a second);
-  the recording's 57.4 a second = the Pacer reads only dxcam's newest frame; its uneven gaps = stamped when taken. **The user picks its proposals 1-3; then NEXT (Opus, medium): `docs/prompts/bot-fps.md`, "State".**
+  **Step 4 live (12-10 21:54) STOPPED, causes found** (`work\fps30\REPORT-bot-fps.md`, step 4; "Waiting on the user"). **Then NEXT (Opus, medium): `docs/prompts/bot-fps.md`, "State".**
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
@@ -136,7 +135,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 
 ## Waiting on the user
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
-- **`bot-fps` step 4's proposals** (REPORT-bot-fps.md, step 4's end): 1 the Pacer reads every frame from dxcam's buffer; 2 the cloud finder (off the tick, a cloud-free map, or the gate restated); 3 serve's between-hunts Lie Detector look (60 ms on the CPU every 0.3 s) on its own thread.
+- **`bot-fps` step 4's proposals** (REPORT-bot-fps.md, step 4's end; the misses: late ticks 1.94 % + the 142.6 ms gap = the cloud finder, 15-58 ms once a second; the recording's 57.4 a second = the Pacer reads only dxcam's newest frame): 1 the Pacer reads every frame from dxcam's buffer; 2 the cloud finder (off the tick, a cloud-free map, or the gate restated); 3 serve's between-hunts Lie Detector look (60 ms on the CPU every 0.3 s) on its own thread.
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live
   run's findings; the Lie Detector on video"). `docs/prompts/lie-detector-miss.md` only if one is still missed.
