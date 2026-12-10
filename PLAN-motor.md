@@ -563,6 +563,12 @@ questions; neuro/track/facts.py and neuro/profile.py (docstrings), profiles/Beep
 swing length, the jump); tools/brain/ (keys_anatomy.py, jumpshot.py, capload.py) and tools/perc/track/dump.py (a
 kept replay); claude_architecture.md, the planner's role. Branch motor-build, in its worktree
 .claude/worktrees/motor-build (both plans are there).
+The bot's rate (the user, 2026-12-10; HANDOFF "Decided", `docs/prompts/bot-fps.md` on `dev`, built on branch
+`bot-fps`, maybe not merged yet): the live bot looks 30 times a second, a variable (`--bot-fps`); recordings stay 60.
+Both plans are based on it: every window in seconds, never in frames or ticks; the rate one config value; the gates'
+windows sized for a 33 ms frame (M3's take-off 0.03-0.08 s, the 0.03 s rhythm tolerance) or say why not; the perception's
+added delay (up to a frame) in the reaction delays; and a check in the likeness score that the bot's key times show
+no 33 ms rhythm.
 Ask the user first, before measuring: JenkinsJob2's skills with their levels and its keys (-> profiles/JenkinsJob2.toml,
 a doc of the profile's kind, no code); the map its live runs use; what "the final state" is (the character, job and
 level aimed at) - the relative units are chosen to scale toward it.
