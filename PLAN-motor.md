@@ -544,7 +544,11 @@ neuro/. The two reference captures (filed 2026-12-10, 0 frames dropped): Jenkins
 (Perion Street Corner, 16.6 min, level 13, labels thief, farming, jj2-reference; the map of M1's live run) and
 Beeperz's `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, level 33, a Fast (4) claw + Claw Booster, labels
 assassin, farming, reference, claw4). Their kept replays: `F:\dev\maple-corpus\work\<cap>\track\`, each with its own
-tag picture `self_tag_gray.npy` beside it - if either is missing, stop and say so. Note: the reference is not on Ant
+tag picture `self_tag_gray.npy` beside it - if either is missing, stop and say so. (Made 2026-12-10: the scene camera
+on every frame of both; our tag missed on 1.6 % of JenkinsJob2's frames, 8.2 % of Beeperz's - his older captures
+5.7-6.2 % - most of it one 149 s stretch at 2762-2911 s and one of 14 s at 3536-3550 s: look at those frames first; a
+rest, a chair or something covering the tag is a fact for question 5. The scripts and logs: the plan manager's
+scratchpad `kept\`, not kept.) Note: the reference is not on Ant
 Tunnel IV, where the Meba captures are, so between Beeperz's two attack speeds the map changes too; the spearman's
 30.6 min on the same map (`20261121_000219_2#0`) exists. Whether that confound matters and whether a short Ant Tunnel
 IV recording at the new speed is needed is the session's to say.
