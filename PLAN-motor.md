@@ -777,6 +777,34 @@ and a change of habit are not told apart.
    when JenkinsJob2 outgrows it?
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
+```text
+Plan manager for PLAN-motor and PLAN-utility (Opus, medium; claude_architecture.md section 3, "The plan manager").
+You run beside the executors: explain the plans and each step's findings to the user, record the user's answers in the
+plans, write the step prompts, re-check a step's numbers (raw run logs, ticks and frames go to the run-analyst agent),
+make small doc fixes, and merge only on the user's word. You build nothing in neuro/ and loosen no gate.
+Read: HANDOFF.md (loaded), PLAN-motor.md (the top paragraphs: STARTED, DECIDED 2026-12-08 1-10, AMENDED 2026-12-10;
+"Step M1"; the steps table; "Questions for the user"; "Session prompts"), PLAN-utility.md (its top paragraphs, the steps
+table, "Questions for the user", "Footage asked of the user"). Both plans are on branch motor-build, worktree
+C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build; doc fixes are committed and pushed there; HANDOFF.md lives on
+dev in the main folder (docs only, straight on dev).
+Where it stands (2026-12-10): M1 DONE (every gate row met, live on JenkinsJob2 through the board). The amendment
+(the character as a variable, the bot at 30 a second) APPROVED with the user's answers. NEXT: M1b, the character's
+facts (Opus, high; no game, no GPU; its prompt is the next one below) - when it ends, re-check its numbers against
+its gate and the five kept replays, then M2. M3 needs branch bot-fps merged into dev and dev merged into motor-build.
+Waiting on the user:
+- bot-fps step 4 (another session's work, the user's live run): `serve ... --observe --bot-fps 30 --map 10004040`
+  from the bot-fps worktree, ~2 min of the user's play with F5 on for one; the gate: the `rate:` line 30.0 reached,
+  late ticks under 1 %, gap p50 33.3 ms, max <= 50 ms; the F5 recording 60 a second, 0 dropped (docs/prompts/bot-fps.md
+  step 4; the executor's report F:\dev\maple-corpus\work\fps30\REPORT-bot-fps.md). Steps 1-3's results were accepted
+  by the user (step 1: no tracker change; step 2: 13 frames of 8,550 differ by one sighting on Perion Street Corner).
+  Before its merge: the main folder's untracked tools\perc\fps\ (byte-identical to commit 0073b16) blocks it - ask
+  the user before deleting it. Merging bot-fps and motor-build conflicts in neuro/runtime/goto.py only.
+- For PLAN-utility step 5: the spearman's buff (name, key, level): its live Buff gate runs on JenkinsJob with Combat off.
+Known for the live steps: the map is not recognised at serve's start on Perion Street Corner since the 2026-12-09
+client patch - pass `--map 10004040` (HANDOFF open items). Later, not now: fatigue (PLAN-motor E6, the user's design),
+question 5 (a recording through the board, before M4), footage the plans welcome (PLAN-utility "Footage asked").
+Reports to the user: short, normal technical English, the decision they must make first. End with the `handoff` skill.
+```
 (The amendment session's prompt was here: run on 2026-12-10; in git at 21fa860.)
 ```text
 Motor, step M1b (the character's facts; Opus, high). The amendment of 2026-12-10 is APPROVED (question 7: yes).
