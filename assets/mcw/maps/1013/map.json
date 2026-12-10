@@ -503,7 +503,8 @@
   "MRBottom": 300,
   "fieldScript": "",
   "onFirstUserEnter": "",
-  "onUserEnter": ""
+  "onUserEnter": "",
+  "limitUseTrunk": 1
  },
  "cover": {
   "x0": -600,

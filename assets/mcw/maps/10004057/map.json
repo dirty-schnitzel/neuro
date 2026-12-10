@@ -1026,9 +1026,10 @@
    "walkAreaX2": 1626,
    "hidden": false,
    "flip": false,
-   "mobTime": 0,
+   "mobTime": 180,
    "forcedZPage": -1,
-   "forcedZMass": -1
+   "forcedZMass": -1,
+   "limitedname": ""
   },
   {
    "index": 9,
@@ -1041,9 +1042,10 @@
    "walkAreaX2": 1626,
    "hidden": false,
    "flip": false,
-   "mobTime": 0,
+   "mobTime": 180,
    "forcedZPage": -1,
-   "forcedZMass": -1
+   "forcedZMass": -1,
+   "limitedname": ""
   }
  ],
  "npcs": [],

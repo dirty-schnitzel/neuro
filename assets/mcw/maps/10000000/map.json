@@ -6109,6 +6109,19 @@
    "mobTime": 0,
    "forcedZPage": -1,
    "forcedZMass": -1
+  },
+  {
+   "index": 11,
+   "id": 115,
+   "x": 3660,
+   "y": 527,
+   "spriteY": 522,
+   "footholdId": 231,
+   "walkAreaX1": 3610,
+   "walkAreaX2": 3710,
+   "hidden": false,
+   "flip": false,
+   "mobTime": 0
   }
  ],
  "portals": [
@@ -6402,7 +6415,7 @@
   {
    "index": 31,
    "portalName": "in03",
-   "type": 8,
+   "type": 7,
    "x": 5004,
    "y": -137,
    "toMap": 999999999,
@@ -6483,7 +6496,7 @@
    "index": 38,
    "portalName": "tp",
    "type": 6,
-   "x": 4825,
+   "x": 4748,
    "y": 135,
    "toMap": 999999999,
    "toName": ""
@@ -6492,13 +6505,22 @@
    "index": 39,
    "portalName": "tp",
    "type": 6,
+   "x": 4825,
+   "y": 135,
+   "toMap": 999999999,
+   "toName": ""
+  },
+  {
+   "index": 40,
+   "portalName": "tp",
+   "type": 6,
    "x": 4738,
    "y": 314,
    "toMap": 999999999,
    "toName": ""
   },
   {
-   "index": 40,
+   "index": 41,
    "portalName": "tp",
    "type": 6,
    "x": 4823,
@@ -6507,7 +6529,7 @@
    "toName": ""
   },
   {
-   "index": 41,
+   "index": 42,
    "portalName": "tp",
    "type": 6,
    "x": 4882,
@@ -6516,20 +6538,11 @@
    "toName": ""
   },
   {
-   "index": 42,
+   "index": 43,
    "portalName": "tp",
    "type": 6,
    "x": 4956,
    "y": 315,
-   "toMap": 999999999,
-   "toName": ""
-  },
-  {
-   "index": 43,
-   "portalName": "tp",
-   "type": 6,
-   "x": 4748,
-   "y": 135,
    "toMap": 999999999,
    "toName": ""
   }

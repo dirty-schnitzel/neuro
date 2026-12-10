@@ -283,6 +283,13 @@
    "class": "axe1H",
    "name": "Black Paint Brush"
   },
+  "1312013": {
+   "afterImage": "swordOL",
+   "attack": 1,
+   "attackSpeed": 5,
+   "class": "axe1H",
+   "name": "Kaiser"
+  },
   "1322000": {
    "afterImage": "mace",
    "attack": 1,
@@ -471,6 +478,13 @@
    "attackSpeed": 4,
    "class": "mace1H",
    "name": "Frying Pan"
+  },
+  "1322027": {
+   "afterImage": "mace",
+   "attack": 1,
+   "attackSpeed": 5,
+   "class": "mace1H",
+   "name": "Iron Truncheon"
   },
   "1322999": {
    "afterImage": "mace",
@@ -948,6 +962,13 @@
    "class": "axe2H",
    "name": "Chrono"
   },
+  "1412010": {
+   "afterImage": "axe",
+   "attack": 5,
+   "attackSpeed": 5,
+   "class": "axe2H",
+   "name": "Bardiche"
+  },
   "1422000": {
    "afterImage": "axe",
    "attack": 5,
@@ -1018,6 +1039,13 @@
    "class": "mace2H",
    "name": "Gigantic Sledge"
   },
+  "1422010": {
+   "afterImage": "axe",
+   "attack": 5,
+   "attackSpeed": 6,
+   "class": "mace2H",
+   "name": "Spiked Mace"
+  },
   "1432000": {
    "afterImage": "spear",
    "attack": 2,
@@ -1087,6 +1115,13 @@
    "attackSpeed": 6,
    "class": "spear",
    "name": "Bamboo Spear"
+  },
+  "1432010": {
+   "afterImage": "spear",
+   "attack": 2,
+   "attackSpeed": 7,
+   "class": "spear",
+   "name": "Heavenpiercer"
   },
   "1442000": {
    "afterImage": "poleArm",
@@ -1179,99 +1214,127 @@
    "class": "polearm",
    "name": "Indigo Mop"
   },
+  "1442013": {
+   "afterImage": "poleArm",
+   "attack": 2,
+   "attackSpeed": 8,
+   "class": "polearm",
+   "name": "Ascetic Path"
+  },
+  "1442014": {
+   "afterImage": "poleArm",
+   "attack": 2,
+   "attackSpeed": 6,
+   "class": "polearm",
+   "name": "Sky Snowboard"
+  },
+  "1442015": {
+   "afterImage": "poleArm",
+   "attack": 2,
+   "attackSpeed": 6,
+   "class": "polearm",
+   "name": "Aqua Snowboard"
+  },
+  "1442016": {
+   "afterImage": "poleArm",
+   "attack": 2,
+   "attackSpeed": 6,
+   "class": "polearm",
+   "name": "Silver Snowboard"
+  },
   "1452000": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "War Bow"
   },
   "1452001": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Composite Bow"
   },
   "1452002": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Hunter's Bow"
   },
   "1452003": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 5,
    "class": "bow",
    "name": "Battle Bow"
   },
   "1452004": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Ryden"
   },
   "1452005": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 5,
    "class": "bow",
    "name": "Red Viper"
   },
   "1452006": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Vaulter 2000"
   },
   "1452007": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Olympus"
   },
   "1452008": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Beginner's War Bow"
   },
   "1452009": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Asianic Bow"
   },
   "1452010": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Red Hinkel"
   },
   "1452011": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Blue Hinkel"
   },
   "1452012": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",
    "name": "Golden Hinkel"
   },
   "1452013": {
-   "afterImage": "swordTS",
+   "afterImage": "bow",
    "attack": 3,
    "attackSpeed": 6,
    "class": "bow",

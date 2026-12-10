@@ -5,8 +5,8 @@
  "info": {
   "link": "0000055",
   "level": 43,
-  "exp": 98,
-  "maxHP": 3762,
+  "exp": 171,
+  "maxHP": 4702,
   "maxMP": 50,
   "speed": -15,
   "bodyAttack": 1,
@@ -14,14 +14,14 @@
   "PDDamage": 10,
   "MADamage": 0,
   "MDDamage": 20,
-  "acc": 122,
-  "eva": 20,
+  "acc": 132,
+  "eva": 17,
   "undead": 0,
   "pushed": 525,
-  "elemAttr": "I2F3",
   "fs": 10.0,
   "summonType": 1,
-  "hideLevel": 0
+  "hideLevel": 0,
+  "elemAttr": "I2F3"
  },
  "framebooks": {
   "stand": 6,
