@@ -540,9 +540,14 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
 ```text
 Plan amendment (Fable, max): the character as a variable - PLAN-motor.md and PLAN-utility.md. A planner session:
 measure and prototype first, then amend; the amended sections are PROPOSED until the user's OK; nothing is built in
-neuro/. Start only when both reference captures are filed: JenkinsJob2's (labels thief, farming, jj2-reference) and
-Beeperz's 30-minute reference with a Fast (4) claw + Claw Booster (labels assassin, farming, reference, claw4) -
-`tools\data\corpus.py list` - else stop and say which is missing.
+neuro/. The two reference captures (filed 2026-12-10, 0 frames dropped): JenkinsJob2's `20261210_001917_1#0`
+(Perion Street Corner, 16.6 min, level 13, labels thief, farming, jj2-reference; the map of M1's live run) and
+Beeperz's `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, level 33, a Fast (4) claw + Claw Booster, labels
+assassin, farming, reference, claw4). Their kept replays: `F:\dev\maple-corpus\work\<cap>\track\`, each with its own
+tag picture `self_tag_gray.npy` beside it - if either is missing, stop and say so. Note: the reference is not on Ant
+Tunnel IV, where the Meba captures are, so between Beeperz's two attack speeds the map changes too; the spearman's
+30.6 min on the same map (`20261121_000219_2#0`) exists. Whether that confound matters and whether a short Ant Tunnel
+IV recording at the new speed is needed is the session's to say.
 The user's words (2026-12-08): "I imagined the attack speed, range, move speed, jump height to be variable, not a model
 matched exactly on Beeper's state. Lower level characters like JenkinsJob2 will be slower, less jump shots, less
 attack speed, less range, while higher level ones will be faster with longer range. But the core principles and
@@ -577,6 +582,9 @@ Questions the session answers, each with numbers:
 4. M2 graded through the board (DECIDED 2026-12-08, 5): what runs on a fake clock during development and what goes
    through the board for the gate (stop rule 6: at most 5 minutes a run, Notepad in front, the user's go); whether the
    offline fake clock keeps a grid; question 5 (a recording of the user's play through the board) asked again.
+5. PLAN-utility question 2 (rest), waiting for this reference: the user's rests on the 80.9 minutes (when, where, how
+   long, after what), shown to the user so that they answer it; and the reference's 5-minute windows for step 6's
+   band and drift (16 windows).
 The measurements of 3 calls or more go to subagents (Opus or Sonnet, medium; CLAUDE.md's brief: the question, the
 data, what is ruled out, no expected answer; method, n, spread, "what surprised me"); their scripts in tools/brain/,
 their outputs in F:\dev\maple-corpus\work\utility-plan\amend\. Not this session's: M1's live run; anything in neuro/.
