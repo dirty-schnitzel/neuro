@@ -26,6 +26,9 @@ from neuro.config import CORPUS, Track  # noqa: E402
 from keys_anatomy import load_keys, presses, stay_dir  # noqa: E402
 
 LIVE = ("live", "hit", "tentative")
+CACHE = Path(CORPUS) / "work" / "utility-plan" / "amend" / "cache"
+CACHED = ("T", "me", "cam", "hp", "mp", "exp", "hp_max", "mp_max", "mobs", "drops", "players", "events", "mpos",
+          "n", "place", "node", "vx", "vy")
 
 
 class Cap:
@@ -47,8 +50,17 @@ class Cap:
         if not files or not need_state:
             return
         self.has_state = True
+        # the compact arrays are kept beside the plan's outputs (an 80-minute capture: minutes to read, seconds
+        # from the cache); BRAIN_NOCACHE=1 reads the kept replay again
+        cf = CACHE / f"{cap.replace('#', '_')}__{tdir.name}.pkl"
+        use = not os.environ.get("BRAIN_NOCACHE")
+        if use and cf.exists() and cf.stat().st_mtime > max(f.stat().st_mtime for f in files):
+            with open(cf, "rb") as fh:
+                self.__dict__.update(pickle.load(fh))
+            self._graph()
+            return
         T, me, hp, mp, ex, mobs, drops, players, hpmax, mpmax, cam = [], [], [], [], [], [], [], [], [], [], []
-        events = []
+        events, mpos = [], []
         for f in files:
             with open(f, "rb") as fh:
                 rows = pickle.load(fh)
@@ -61,6 +73,7 @@ class Cap:
                 ex.append(fa.get("exp_points"))
                 c = r.get("cam") or (np.nan, np.nan)
                 cam.append(c)
+                mpos.append(r.get("map_pos") or fa.get("map_pos"))
                 mobs.append([(m_["id"], m_["mob"], m_["x"], m_["y"], m_.get("node"), m_["state"], m_.get("hp"))
                              for m_ in (r.get("shadow") or [])])
                 dr = []
@@ -77,15 +90,26 @@ class Cap:
         self.cam = np.array(cam, float)
         self.hp, self.mp, self.exp, self.hp_max, self.mp_max = hp, mp, ex, hpmax, mpmax
         self.mobs, self.drops, self.players, self.events = mobs, drops, players, events
+        self.mpos = mpos                                # the minimap's reading of our place (most frames: None)
         self.n = len(T)
+        self._graph()
         self._place()
+        if use:
+            CACHE.mkdir(parents=True, exist_ok=True)
+            tmp = cf.with_suffix(".tmp")
+            with open(tmp, "wb") as fh:
+                pickle.dump({k: getattr(self, k) for k in CACHED}, fh, protocol=pickle.HIGHEST_PROTOCOL)
+            tmp.replace(cf)
 
     # ---------------------------------------------------------------- our place, with our keys
-    def _place(self):
+    def _graph(self):
         from neuro.track.graph import Graph, PLACES
-        from neuro.track.us import Place
         self.PLACES = PLACES
         self.g = Graph.for_map(self.stay["map"], ROOT / "assets" / "mcw", edges=False)
+        self.STAND, self.AIR, self.ROPE = PLACES.index("stand"), PLACES.index("air"), PLACES.index("rope")
+
+    def _place(self):
+        from neuro.track.us import Place
         pl = Place(self.g, Track())
         ev = self.keys
         k, held = 0, set()
@@ -105,7 +129,6 @@ class Cap:
             if pl.update(t, feet, held, keys_known=True):
                 self.place[i], self.node[i] = pl.place, pl.node
                 self.vx[i], self.vy[i] = pl.vx, pl.vy
-        self.STAND, self.AIR, self.ROPE = PLACES.index("stand"), PLACES.index("air"), PLACES.index("rope")
 
     # ---------------------------------------------------------------- helpers
     def at(self, t):

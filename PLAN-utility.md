@@ -23,6 +23,17 @@ gates measured on him are to be read from the facts registry or made relative - 
 both plans**, prompt in PLAN-motor.md "Session prompts", after JenkinsJob2's reference footage and Beeperz's 30-minute
 reference are recorded. Step 1 waits for it.
 
+**AMENDED 2026-12-10 (the amendment session, Fable; PROPOSED until the user's OK): the character is a variable, and the
+bot looks 30 times a second.** Measured first, on five captures (measurement 7; PLAN-motor.md parts 6-9). What it
+changes in this file: "In short" and "Words" (the rhythm is the swing + your gap; the box, the hop and the distances
+in the character's own units); measurement 7 (new: the two reference captures - the shot, the rests, the 5-minute
+windows); B1-B3, B5, B6, B8-B10, B12, B14 (what is read from the facts, the habit's situation, the hold, buffs with a
+cooldown, the rest as you take it) and the new **B16, "A new class later: the seam"**; "What must exist first"
+(PLAN-motor M1b); every step's gate, split into **"works on any character"** (pass / fail on JenkinsJob2 at Perion
+Street Corner, through SendInput) and **"like the user"** (reported beside the user's own numbers); stop rule 10;
+question 2 (rest) asked again with the reference's rests, and questions 9-12; every step's prompt. Decided things
+stand. Which number comes from the character file, which from the run, which from the style file: PLAN-motor.md E7.
+
 ## The user's goal (2026-11-28, their words)
 - "Design a two tier (hierarchical) Utility AI as the project's brain."
 - "A few goals to start with are: Combat, Potion, Buff, Loot, Rest." "The main focus is the combat loop within a
@@ -35,8 +46,8 @@ reference are recorded. Step 1 waits for it.
 
 ## In short
 - **How you play the assassin, measured on your captures.** 95 % of your casts are made in a jump, chained at one
-  every **0.705 s** - the jump's own cycle (0.05 s to the take-off, 0.58 s in the air, about 0.08 s from the landing
-  to the next press), not the swing's. On Ant Tunnel IV 65-80 % of your attack presses are **moving** jump-shots (85
+  every **0.705 s** with the claw Meba - the swing + your gap, 0.55 + 0.155 s (amended 2026-12-10: not "the jump's
+  own cycle"; 0.796 s on the reference, 0.915 s on JenkinsJob2, whose swing outlasts its jump: measurement 7). On Ant Tunnel IV 65-80 % of your attack presses are **moving** jump-shots (85
   px forward a jump), 13-21 % jump-shots straight up, 3-9 % from the ground. You keep
   shooting the side you already face while a mob is in range there (this rule gives your side on 84 % of casts; "the
   nearest mob's side" on 73 %). **You do one thing at a time with the body:** shooting and looting overlap in 0.3-0.6
@@ -50,6 +61,14 @@ reference are recorded. Step 1 waits for it.
   (against 5 %), and you **hold the attack key** through several casts (22 holds of 0.5 s or more, against 3). The
   rhythm (0.712 s) and the side rule (92 %) stay. So the kind of shot and the distance are chosen by the situation
   - how many casts the mob still needs, how far it is - never by a fixed share per map.
+- **The character is a variable** (2026-12-10; measurement 7, PLAN-motor E7). On JenkinsJob2 (level 13: a 0.75 s
+  swing, a reach of 300 px) and on the 80.9-minute reference (0.60 s, 400 px) your hands are the same - the holds, the
+  tempo, the gap after the swing's end - and what differs follows the character's facts or the map: the rhythm is
+  the swing + your gap, a jump carries you walk speed x air time, your farthest shots stand at 0.9 of the reach on
+  all five captures; the middle distance, the kinds of shot and the time shares follow the mobs' spacing and
+  toughness. Two things the first captures hid: **you hold the attack key through casts when you stand** (22 % of
+  JenkinsJob2's casts, 21 % on Murky Swamp II), and **you rest** - 25 times in the 80.9 minutes, 23 % of the time,
+  ten of them hanging on a rope for 9 to 424 s.
 - **The design.** Tier 1 chooses the **goal** that owns the body - Combat, Loot, Buff or Rest - and lets **Potion** run
   beside it. Tier 2 chooses the active goal's **action** among its options (Combat: a moving jump-shot to the left, a
   jump-shot in place, a ground shot, an approach, a hop to another platform, a wait). **Every score is in one
@@ -57,8 +76,8 @@ reference are recorded. Step 1 waits for it.
   the value stands a **habit**: how often you choose that option in that situation, read from your recordings. One
   **likeness dial** sets how much the habit weighs: at 1 the brain plays like you, at 0 it only maximises EXP. So
   "maximise EXP an hour while remaining humanlike" is one formula with one dial, and the benchmark gets both ends.
-- **Combat is the engine.** The rhythm is planned before each landing and placed by the Motor on the landing it
-  expects. Where to go next is priced the same way as a shot: a platform's worth (the mobs known there and the spawn
+- **Combat is the engine.** The rhythm is planned before the body is free and placed by the Motor on that moment
+  (2026-12-10: the later of the swing's end and the landing it expects). Where to go next is priced the same way as a shot: a platform's worth (the mobs known there and the spawn
   points due) minus the seconds to reach and clear it. PLAN-brain's measurement stands: looking two platforms ahead
   matches your next platform on 59 % of 39 decisions, the nearest platform on 41 %.
 - **Honest baselines from a first prototype** (`proto_tiers.py`): a naive "a drop is near, so loot" rule agrees with
@@ -83,15 +102,22 @@ reference are recorded. Step 1 waits for it.
   the habit's weight (and the weight of every drawn, user-shaped quantity).
 - **Yield point:** a moment an action can be left: not in the air, not in a swing.
 - **Commitment:** the active goal stays until another beats it by a margin at a yield point.
-- **Hit box:** where a star can hit: up to R px in front (R = 200 + Keen Eyes' range: 400 px at Keen Eyes 15,
-  `assets/mcw/skills.json`; the farthest mob that reacted to your casts stood 401 px in front), in a band around the
-  floor we stand on or left (measured: the mob that reacted was 12 px above to 40 px below it on p10-p90).
+- **Hit box** (amended 2026-12-10): where a star can hit: a mob whose body box reaches inside 0..R px in front (R =
+  the reach: 200 + Keen Eyes' range from `assets/mcw/skills.json` - 300 px on JenkinsJob2, 400 on Beeperz; the
+  farthest mob that reacted stood at 1.07-1.13 R by its feet), from 75 px above to 110 px below **our feet at the
+  cast's moment** - in a jump our feet are up, so the box reaches the platform above (measurement 7).
 - **Punch zone:** a mob within 65 px in front turns a grounded claw attack into a weak punch; a jump-shot throws at
-  any range (the user, 2026-11-28; meowdb).
-- **Jump cycle:** jump press -> take-off 0.049 s -> 0.58 s in the air -> the next press about 0.08 s after landing:
-  0.705 s. **The steady rhythm** = the median of the cast -> cast gaps that lie in 0.55-0.80 s (the user's: 0.705 s).
-- **Moving / in place / ground:** the three kinds of shot: a jump-shot with a walk key held (85 px forward), a
-  jump-shot straight up, an attack with no jump.
+  any range (the user, 2026-11-28; meowdb). The footage cannot check it: 5 ground casts that close in 118 minutes
+  (measurement 7).
+- **Free; the cycle; the steady rhythm; a run** (amended 2026-12-10; they replace "the jump cycle"): the body is
+  **free** at the later of the swing's end (the cast's press + the facts' swing) and the landing (the take-off + the
+  facts' air time). **The cycle** of a run of jump-shots = that moment + your gap (a median 0.09-0.15 s to the jump
+  press, the attack 0.04-0.07 s behind it): 0.915 s on JenkinsJob2, 0.796 s on the reference, about 0.80 s at the
+  final state. **The steady rhythm** = the median of the cast -> cast gaps between the swing + 0.07 s and the swing +
+  0.33 s. **A run** = casts under 1.6 swings apart.
+- **Moving / in place / ground:** the three kinds of shot: a jump-shot with a walk key held (one hop forward =
+  walk speed x air time: 85 px on JenkinsJob2, 92 with Haste 1, 135 at the final state), a jump-shot straight up, an
+  attack with no jump. **Held** (2026-12-10): a ground shot whose key stays down through the next casts.
 - **Area:** the platforms (graph nodes) the bot may hunt on: all by default, marked with F9 in platform mode, or
   `--area`. Routes may cross other nodes.
 - **Due spawn point:** a spawn point with no live mob of its own known and its last seen spawn at least one round
@@ -180,6 +206,87 @@ The cluster farmed: nodes 477, 468, 16, 235, 231, 194, 330, 89.
 The jump itself is the same (0.58 s in the air, apex 80 px, 91 px forward). What changes with a mob that needs
 more casts: the distance kept, the share of shots that do not move toward it, and the held key.
 
+### 7. The two reference captures and the character as a variable (added 2026-12-10; `amend_shot*.py`, `amend_rests*.py`, `amend_move*.py`; outputs `F:\dev\maple-corpus\work\utility-plan\amend\`)
+The captures: **JJ2** = JenkinsJob2 `20261210_001917_1#0` (Perion Street Corner, 16.6 min, level 13: a swing of 0.75 s,
+R 300 px); **M1, M2** (Ant Tunnel IV) and **M3** (Murky Swamp II) = Beeperz with Meba, captures 1, 2, 3 of measurements
+1-6 (0.55 s with the Booster, R 400); **REF** = Beeperz `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, Steel Titans:
+0.60 s with the Booster, R 400). The hands, the facts and the rhythm: PLAN-motor.md parts 6-8. A cast here counts the
+casts a held key makes too (the earlier tools counted presses: a fifth of JJ2's and M3's casts were missing), and a
+mob's reaction is matched by the star's flight line (the old 0.9 s window lost 39 % of REF's targets; the old "0.42 s
++ 0.57 ms per px" mixed two poses).
+
+**The shot**
+| What | JJ2 | M1 | M2 | M3 | REF |
+|---|---|---|---|---|---|
+| casts a minute; for each EXP step; EXP an hour | 30.9; 3.66; 6,595 | 37.3; 1.42; 64,363 | 34.7; 1.30; 66,833 | 30.7; 2.18; 45,244 | 20.2; 1.11; 30,075 (38,900 outside rests) |
+| casts a kill by mob kind | Snail 1, Red Snail 1-2, Stump 3, Dark Stump 5 | the two mushrooms 1 | 1 | Jr. Necki 1, Ligator 2 | Bubbling 1 (97 % in one) |
+| the mob that reacted, px in front: p10 / p50 / p90; the farthest | 121 / 183 / 270; 325 | 68 / 159 / 361; 428 | 85 / 195 / 343; 428 | 124 / 212 / 366; 452 | 103 / 235 / 361; 511 |
+| the same in units of R | 0.40 / 0.61 / 0.90 | 0.17 / 0.40 / 0.90 | 0.21 / 0.49 / 0.86 | 0.31 / 0.53 / 0.92 | 0.26 / 0.59 / 0.90 |
+| the nearest live mob on our platform at a cast, p50; the floor's length under us | 188 px; 3,916 px | 106; 525 | 143; 673 | 200; 590 | 185; 875 |
+| the first cast after an approach of 40 px or more (n): its distance in R, p10 / p50 / p90; seconds since the target came inside R, p50 / p90 | (53) 0.45 / 0.80 / 1.01; 0.34 / 1.04 | (23) 0.17 / 0.33 / 0.95; 0.20 / 1.18 | (32) 0.24 / 0.49 / 0.74; 0.12 / 0.92 | (18) 0.28 / 0.59 / 0.94; 0.19 / 0.63 | (400) 0.27 / 0.68 / 0.94; 0.45 / 1.42 |
+| kinds, % of casts: moving jump / jump in place / ground / held / a turn in the chord | 36 / 24 / 6 / 22 / 8 | 65 / 22 / 4 / 2 / 3 | 82 / 13 / 1 / 0 / 1 | 29 / 23 / 19 / 21 / 1 | 76 / 6 / 8 / 1 / 3 |
+| the attack key held 0.5 s or more: holds, seconds, casts in one (p50, max) | 31, 108 s, 5, 17 | 3, 5 s | 0 | 22, 37 s, 2, 12 | 10, 14 s, 2 |
+| a moving jump brings us nearer the target by, p50 | 67 px | 60 | 75 | 87 | 92 |
+| the side = keep the side / the nearest mob's (n) | 96.8 / 92.6 % (404) | 84.1 / 73.9 (245) | 86.0 / 81.9 (193) | 92.8 / 86.1 (194) | 92.0 / 87.3 (1,338) |
+| a mob in the box in front, no swing -> the next cast, p50 / p90 | 0.12 / 0.34 s | 0.11 / 0.52 | 0.14 / 0.77 | 0.13 / 0.52 | 0.21 / 0.88 |
+| the pose after the press, hit; die (s + ms a px) | 0.44 + 1.39; 0.56 + 1.36 | 0.39 + 1.17; 0.48 + 1.40 | 0.35 + 1.31; 0.46 + 1.39 | 0.36 + 1.35; 0.53 + 1.05 | 0.44 + 1.07; 0.54 + 1.37 |
+| the mob hit, px from our feet at the cast's moment (- = above), p2..p98 | -2..85 | -8..105 | 7..113 | -9..84 | -52..77 (210 targets on the platform above) |
+- **What holds on every capture:** the far end of your shots (p90 = 0.86-0.92 R); keep-the-side over the nearest's
+  side; a moving jump's gain (60-92 px: the hop less the mob's own walk); the star's flight (1.1-1.4 ms a px); and the
+  hit and die poses begin at 0.58 and 0.76 of the swing once each capture's own key -> picture offset is taken out.
+- **What follows the map, not the character:** the middle distance follows the mobs' spacing (the mob that reacted was
+  the nearest in the box on 72-92 %). JJ2 and REF, on long floors, agree in units of R (0.61, 0.59); Ant Tunnel IV's
+  short crowded platforms do not (0.40, 0.49).
+- **The kind of shot is chosen neither by "the casts the target still needs" nor by its mob kind:** inside a capture
+  each class gets the capture's own mix (JJ2: held 0.19 at mobs of 2-3 casts, 0.18 at 4 and more). What goes with it:
+  **whether we were moving** (a walk key in the second before: a moving jump; none: JJ2 held 0.62, in place 0.34) and
+  **the first cast at a target or a later one** (JJ2's Stumps: held 0.06 -> 0.27, in place 0.08 -> 0.32; M3's
+  Ligators: held 0.10 -> 0.29; no difference where one cast kills).
+- **The held key:** a hold starts standing (JJ2 26 of 28, M3 16 of 19) with a ground shot, at a target 0.5-0.67 R
+  away; it ends when its target died (11 of 28 on JJ2), when no live mob was left in the box in front (11), or with
+  mobs still there (6) - never because one came close (the nearest at a release: 84 px or more); the next key is a
+  walk key in 24 of 28. A mob of several casts met while moving is shot with separate presses, in jumps (JJ2: 67 of
+  77 such stretches begin in the air; of the 29 held ones, 9).
+- **The punch zone cannot be read off the footage:** a ground cast with a live mob within 65 px in front happened
+  once on JJ2, never on M1-M3 and 4 times on REF (two with the mob on another level; no punch was seen).
+
+**The rests** (a rest = no play key held for 2 s or more; potion and menu keys do not end one; the picture:
+`rests\timeline_REF.png`, and a close-up of each rest of 5 s or more beside it)
+| | minutes | rests (per 10 minutes) | on a rope: lengths, s | standing | HP lost in one |
+|---|---|---|---|---|---|
+| REF | 80.9 | 25 (3.1): 1,113 s = 23 % of the time | 10: 9, 17, 19, 20, 27, 44, 76, 78, 200, 424 (885 s) | 10 of 2-5 s (31 s); 1 of 148 s (the user's own: HP 0.55 -> 1.00); 3 in menus or chat (38 s); 1 in the air, 3.5 s | 1 of 25 (standing) |
+| JJ2 | 16.6 | 9 (5.4) | 4: 10.7-77.9 | 5: 2.0-49.2 (HP 0.60 -> 0.99 in the 49 s one) | 0 |
+| M1, M2, M3 | 21.4 | 0 | - | - | - |
+| the spearman, on REF's map | 30.6 | 11 (3.6) | 5: 7.7, 10.5, 21.3, 37.2, 151.8 | 6: 2.2-8.3 | 2 (standing) |
+- A rope hang follows fighting at once (a median 3.2 s after the last cast; live mobs within 400 px at 20 of 25), with
+  HP at 0.62 and MP at 0.22 of their max (medians), and **gives nothing back**: HP stays flat, MP rises 0.01-0.06 in
+  9-200 s (standing gives HP back). No HP was lost on a rope. Six of the ten rests of 15 s or more are followed within
+  10 s by the Haste + Booster pair. The ropes are the ones the spearman's rests used.
+- Outside rests REF's time is 35 % shooting, 58 % moving (the rope climbs in it), 6 % looting, 1 % buffing.
+- **Buffs on REF:** 39 casts of the pair; from one to the next p10 79, p50 106, p90 182 s (they last 100 s): 14 before
+  the end, 24 after it. **Potions:** the HP share at an HP-potion press on REF: p10 0.41, p50 0.49, p90 0.57 (n 23; M1:
+  0.13 / 0.29 / 0.47) - it follows what a touch costs (4-5 % of the HP on REF, 8-11 % on M1), not one line; the MP
+  share at an MP-potion press: 0.17 (M1), 0.22 (REF, n 179), 0.17 (JJ2, n 19).
+
+**REF's 16 five-minute windows** (`rests\windows_REF.json`: all 16 values of each of 22 statistics)
+| A minute, or a share | p10 / p50 / p90 | outside rests |
+|---|---|---|
+| casts; jump presses; loot presses | 10.7 / 22.1 / 27.5; 20.5 / 38.1 / 45.2; 7.1 / 15.0 / 32.2 | casts 21.9 / 25.9 / 30.0 |
+| MP potions; HP potions | 1.1 / 2.3 / 3.4; 0 / 0.3 / 0.6 | |
+| EXP an hour | 17.0k / 31.4k / 41.2k | 30.6k / 38.9k / 44.1k |
+| the steady rhythm | 0.770 / 0.787 / 0.817 s | |
+| seconds of rest in a window | 0 / 44 / 163 (one window is all rest) | |
+No drift over the 80.9 minutes but in MP potions a minute (falling: rho -0.60, p 0.018) and in the double taps' share
+(falling). **A band rule fails on the user's own play:** a window lies inside the p10-p90 band of the other 15 on
+62-81 % of windows for one statistic, on all 22 at once in 1 window of 16, on 80 % of them in 6 of 16.
+
+**Time shares and visits** (a visit = an unbroken stay on one platform node)
+| | shooting / moving / looting / buffing / idle, % | visits a minute; a visit's length, p50; casts in one, p50 (p90) | ended with a live mob left |
+|---|---|---|---|
+| JJ2 | 34.0 / 41.1 / 3.7 / 0.7 / 20.6 | 2.3; 9.1 s; 4 (31) | 3 of 39 |
+| M1; M2 | 48.6 / 35.7 / 13.7 / 1.6 / 0.5; 47.5 / 41.3 / 9.6 / 1.4 / 0.2 | 6.1; 5.4 s; 4 (10) - 9.8; 2.9 s; 2 (8) | 11 of 46; 12 of 64 |
+| REF | 27.0 / 44.4 / 4.9 / 0.9 / 22.8 | 9.8; 2.6 s; 1 (3) | 185 of 791 |
+
 ---
 
 ## The design
@@ -197,7 +304,7 @@ lost (keys up, as today) and the stops of B12.
 ```
 Code: `neuro/brain/utility/` (`situation.py`, `value.py`, `tiers.py`, `combat.py`, `loot.py`, `potion.py`,
 `buff.py`, `rest.py`, `style.py`); `runtime/hunt_utility.py`; `run` / `serve` take `--brain utility --character
-Beeperz`. Brain v2 / v3 stay as they are until step 7. Both tiers are computed every tick (the cost target: Situation
+NAME` (the live runs: JenkinsJob2). Brain v2 / v3 stay as they are until step 7. Both tiers are computed every tick (the cost target: Situation
 + both tiers <= 0.5 ms p50, 1.5 ms p90); a change is acted on only at a yield point.
 
 ### B2. The Situation: the derived facts, once a tick
@@ -208,13 +315,19 @@ meter; **the box on each side**: the seen live mobs inside it, nearest first. Pe
 points due now and by a given arrival, seconds from here (the graph's table + the walk along the floor), other
 players on it. Drops: on our floor with their distance, per node, age, class. rho. Events since the last tick: our
 kills, hits on us, casts confirmed, potion steps, drops taken, landings.
+(2026-12-10) Every fact of ours in it - the reach and the box, the swing, the air time, the hop, the walk and climb
+speeds, a cast's MP - is read from the facts registry as PLAN-motor.md E7 lists them, never from a constant. The box on
+each side is taken at our feet's height at the cast's moment (in a jump: the jump's own curve). "Free at" is the
+Motor's expectation.
 
 ### B3. One currency: EXP (`value.py`)
 - **rho** = our EXP a second on this map: the average over the last 120 s of the HUD's EXP steps, starting from the
-  style file's value for the map (17.9 on Ant Tunnel IV) or, with none, half the map's best platform rate. It is
+  style file's value for that recorded character on that map (measurement 7: 1.83 a second for JenkinsJob2 on Perion
+  Street Corner, 8.4 on the reference, 17.9 on Ant Tunnel IV) or, with none, half the map's best platform rate. It is
   what a second is worth; it makes every comparison below scale with the map.
 - **A cast's worth** on mob m = EXP(kind) / casts left, casts left = the kind's casts a kill (the tracker's `hits`
-  fact; 1.44 until measured) x its HP meter's share, rounded up, at least 1: a mob already hit is worth more a cast.
+  fact; until 5 kills of the kind are seen: the style file's value for that recorded character and kind - measurement
+  7 - else 2) x its HP meter's share, rounded up, at least 1: a mob already hit is worth more a cast.
 - **The chance a shot lands** on side s = 1 for the nearest seen live mob well inside the box, falling to 0 over a
   margin at the box's far end, at the band's edges and at the punch zone for a ground shot; 0 for a mob that is only
   remembered (PLAN-tracker step 9's rule, kept).
@@ -249,35 +362,41 @@ u(o) = V(o) / tau  +  L x kappa x log habit(o | context)
 and one is chosen: the highest with humanizing off; with it on, drawn in proportion to exp(u) - the multinomial
 choice model that is standard for fitting human choices. **tau** (how many EXP of difference matter) and **kappa**
 (how much the habit weighs) are fitted per goal by maximum likelihood on the user's own choices in open loop;
-**L** is the likeness dial (B11). `habit` is a small table from the recordings (Combat: the shot's kind by the
-nearest mob's distance band, **the casts the target still needs (1, or 2 and more)** and whether we were moving;
-the side by "already faced"). The table is keyed by the situation, never by the map: fitted on Ant Tunnel IV it must
-hold on Murky Swamp II (step 2's gate). An option the game forbids is
+**L** is the likeness dial (B11). `habit` is a small table from the recordings (Combat: the shot's kind by
+**whether we were moving** - a walk key in the second before -, by **the first cast at a target or a later one**, and by
+the nearest mob's distance band in units of the reach; the side by "already faced". Amended 2026-12-10: "the casts the
+target still needs" and the mob's kind do not go with the kind of shot inside any capture - measurement 7). The table
+is keyed by the situation, never by the map or the character: fitted on some captures it must hold on the others
+(step 2's gate). An option the game forbids is
 never offered (a ground shot with a mob in the punch zone; a moving jump off the floor's end unless the hop wants
 it).
 
 ### B6. Combat: the options
 | Option | Offered when | Gain | Time |
 |---|---|---|---|
-| **moving jump-shot** to side s | a seen live mob in the box on s; the floor goes on a hop (85 px) + a margin on s, or the chosen hop leaves there | chance x the cast's worth + rho x the approach seconds the 85 px save toward the next mob on s | the jump cycle, 0.705 s |
-| **jump-shot in place** to s | a seen live mob in the box on s | chance x the cast's worth | the jump cycle (+ a turn, 0.1 s, when s is not faced) |
-| **ground shot** to s | the same, and none within the punch zone + a margin on s | chance x the cast's worth | the swing (the facts: 0.63-0.70 s) (+ a turn) |
-| **held ground shot** to s (the attack key kept down: the game casts again with no new press - the profile's `hold`) | as a ground shot, and the target needs 2 casts or more | chance x the cast's worth, for each cast of the hold | the swing a cast; the hold ends when the target dies, leaves the box or comes into the punch zone |
+| **moving jump-shot** to side s | a seen live mob in the box on s; the floor goes on a hop (the facts': Words) + a margin on s, or the chosen hop leaves there | chance x the cast's worth + rho x the approach seconds the hop saves toward the next mob on s | the cycle (Words: 0.915 s on JenkinsJob2, 0.796 s on the reference) |
+| **jump-shot in place** to s | a seen live mob in the box on s | chance x the cast's worth | the cycle (+ a turn, 0.1 s, when s is not faced) |
+| **ground shot** to s | the same, and none within the punch zone + a margin on s | chance x the cast's worth | the facts' swing + your gap (+ a turn) |
+| **held ground shot** to s (the attack key kept down: the game casts again with no new press - the profile's `hold`) | as a ground shot, and the target needs 2 casts or more | chance x the cast's worth, for each cast of the hold | the swing a cast; the hold ends when no live mob it can hit is left in the box in front, or when another option wins at a swing's end (measurement 7: never because a mob came close) |
 | **approach** mob m on our floor | m outside the box, or no shot offered | the cast's worth on m | the walk or jumps to the shooting distance + one cycle |
 | **hop** to node N by way w | N in the area, a route exists | N's worth at arrival + the best next node's (two ahead: measurement 5) | the route's seconds + a clear time a mob, for both |
 | **wait** at a spot | always | the worth of this node's spawn points due within the horizon | the horizon (one round) |
 - **The side:** shots on the side already faced carry the habit (84 %); a turn costs its time. No left-right-left
   (rules/brain.md): at most one turn a target follows from the cost and the habit, and a test holds it.
-- **The rhythm:** 0.2 s before the landing the Motor expects, tier 2 chooses the next option; a jump-shot is handed
-  over with the anchor "landing" (PLAN-motor E4), so a run keeps the 0.705 s cycle with your landing-to-press gaps.
+- **The rhythm** (amended 2026-12-10): 0.2 s before the body is free (Words; `motor.expect.free_at`), tier 2 chooses
+  the next option; a jump-shot is handed over with the anchor "free" (PLAN-motor E4), so a run keeps the cycle - the
+  swing + your gap - on any character.
   **The legs are held in the air** (kept from PLAN-brain): nothing re-plans a jump before it lands; potions still fire.
-- **The shooting distance** of an approach is drawn per approach from the user's distances at their shots, by the
-  casts the target needs: one-cast mobs p10 60, p50 146, p90 260 px (capture 1); mobs of 2-3 casts p10 131, p50 214,
-  p90 344 px (capture 3); cut to the box (the drawn distance is PLAN-brain D5's).
+- **The shooting distance** of an approach (amended 2026-12-10) is drawn per approach, in units of the reach, from the
+  user's first casts after an approach (measurement 7: p10 0.27-0.45, p50 0.68-0.80, p90 0.94-1.01 R on the two long
+  maps), cut to the box. Your cast follows the target's entry into the reach by a median 0.12-0.45 s, so the drawn
+  distance and "shoot once it is inside" are one habit; under the dial it narrows toward the box's far end (B11).
 - **Keeping off a mob that will survive the cast:** a shot option that ends with us inside that mob's reach pays a
   cost - the HP a touch takes, priced as the potion's time and the knockback's (fitted in step 2 from the user's
   HP losses on both captures). It is meant to explain why moving jump-shots fall from 65 % of the attack presses on
-  capture 1 to 39 % on capture 3 with no rule per map; step 2's gate says whether it does.
+  capture 1 to 39 % on capture 3 with no rule per map; step 2's gate says whether it does. (2026-12-10: the kind
+  follows whether we were moving and whether the target was already hit - B5; the touch stays a cost, in shares of
+  our HP: 4-5 % a touch on the reference, 7-14 % on JenkinsJob2, 8-11 % on capture 1.)
 - **The shot after our kill** and **air shots** come from the habit: a run is continued for one more cast at the
   user's rate (their next cast came a median 0.33 s after an EXP step; 24 of 265 casts had no mob in the box).
 - **Which way across** (a rope or a jump, a drop or a walk round): each way is its own hop option, so the choice rule
@@ -285,6 +404,16 @@ it).
 - **Off the area** (knocked, fell, a route through): shots only at a mob in the box, until a leash (36-44 s, as
   v3's HuntArea), then the hop back to the nearest area node.
 - **Moving:** `brain/travel.py` and `moves.py` as they are, sending their keys through the Motor.
+- **The hold** (2026-12-10): a held ground shot is no option of its own at the start: it is a ground shot whose key
+  stays down. At each swing's end tier 2 chooses between "keep the key down" (the next cast at no cost of the hand)
+  and any other option; its habit is yours (it begins standing, at a target already hit or with another mob in the
+  box in front).
+- **The platform above** (2026-12-10): a jump-shot's box is taken at our feet's height at the cast's moment, so a seen
+  live mob on the platform above can be its target when the jump's curve brings the box to it (the reference: 210 of
+  1,230 targets).
+- **Generated, not written out** (2026-12-10; B16): the shot options are made from the profile's attack skills and what
+  each allows - in a jump or not, held or not, its reach and box from the facts - so the four above are what Lucky
+  Seven gives, not names in the code.
 
 ### B7. Loot (foreground)
 - **Options:** *tap here* - a loot burst while a resting drop is within the pickup reach of our feet (the reach is
@@ -308,6 +437,11 @@ it).
   distribution above 0.28; L = 0: narrowed toward 0.28). After the press its HUD step is awaited (0.6 s); none: one more press after a varied gap.
 - **MP:** the same with the MP distribution (p50 0.17), and urgent when MP is under one cast. Two keys: the first
   with a count left, at the user's ratio.
+- **Any character** (2026-12-10): the lines are shares of the HP and MP max the HUD shows. The critical line is 0.28
+  or two touches of the area's hardest mob, whichever is higher (the facts' touch damage over our HP max; a touch
+  measured on the run replaces it). Your HP shares at a press follow what a touch costs - a median 0.29 where a touch
+  takes 8-11 % of the HP, 0.49 where it takes 4-5 % (measurement 7) - so the drawn line is kept in touches left, not
+  as one share (question 12). MP: your median share at a press is 0.17-0.22 on three states.
 - It never takes the body: the tap is an overlay placed in its window of the flight (PLAN-motor E4).
 
 ### B9. Buff (foreground, short)
@@ -318,14 +452,21 @@ count, PLAN-motor's gesture). Its urge appears at the buff's **recast moment**, 
 end), the cast falling into the first lull from that moment; the urge turns urgent at the end itself, so it is never
 late by more than the cast in hand. Not under the dial. A second buff whose moment is within the
 pairing window gets the same moment (you cast both within a second). Time = the cast's 1.1 s: with a mob in the box
-a shot is worth more, so the cast falls into a lull, as yours do.
+a shot is worth more, so the cast falls into a lull, as yours do. (2026-12-10) Only a buff with no cooldown is
+kept up: JenkinsJob2's Nimble Feet and Recovery (cooldowns of 3 and 2 minutes; you cast each 3 times in 16.6 minutes)
+are not offered. A buff's length, its cost and its cast's own action (at the weapon's tier) come from the facts. On
+the reference you recast a median 6 s after the end (14 of 38 before it); the decided rule stands: on or before it.
 
 ### B10. Rest (foreground)
-- **Options:** a *pause* (hands off, 1-2.5 s, where we stand, only with no mob in the box) and a *rope rest* (the
-  hop to a rope of the area, a climb to its middle, hanging for a length drawn from the user's rests).
-- **Urge:** grows with the time since the last rest of that kind, at the user's rate (five rope rests in 30.6
-  minutes; question 2), scaled by the likeness dial: at L = 0 the bot never rests. Its value is the time it costs, so
-  it wins only when Combat's best option is poor: never between mobs (rules/brain.md).
+- **Options** (amended 2026-12-10 to the reference's rests, measurement 7; the rate and the cap are question 2's): a
+  *pause* (hands off for 2-5 s where we stand, only with no mob in the box) and a *rope rest* (the hop to a rope of
+  the area - one your rests used, when the map has footage -, a climb clear of the mobs' reach, hanging for a length
+  drawn from the user's rope rests: 9-424 s on the reference, under the cap question 2 sets).
+- **Urge:** grows with the time since the last rest of that kind, at the user's rate (the reference: a rope rest and
+  a pause every 8 minutes each; JenkinsJob2: a rope rest every 4 minutes), scaled by the likeness dial: at L = 0 the
+  bot never rests. Its value is the time it costs, so it wins only when Combat's best option is poor: never between
+  mobs (rules/brain.md). A rope rest gives nothing back (HP and MP stay), so neither is in its urge; the buffs that
+  ran out during it are the Buff goal's when it ends, as they are yours.
 - Any HP loss ends a rest at once; never a stop with the head above a platform at a ladder's top (rules/brain.md).
 
 ### B11. The likeness dial
@@ -337,14 +478,19 @@ EXP an hour this design can make with the same hands. Step 6 runs both and repor
 for each: the trade the project's second goal asks about.
 
 ### B12. Expectations, safety, stops
-- **Expectations** (events for the brain, each logged): a cast's MP step within 0.35 s; a mob's reaction within
-  0.42 s + 0.57 ms per px + a margin; a landing where and when the jump said. No reaction on two casts running with
+- **Expectations** (events for the brain, each logged; amended 2026-12-10): a cast's MP step - the skill's cost from
+  the facts - within the Motor's window (PLAN-motor E4); a mob's reaction by the tracker's flight line for our swing
+  (PLAN-motor M1b: the hit pose at 0.58 of the swing + 1.1-1.4 ms a px + the run's own lag) + a margin; a landing
+  where and when the jump said. No reaction on two casts running with
   a mob in the box in front -> doubt the facing, turn (v2's rule); no MP step with MP enough, K times -> out of stars.
 - **Outside the goals** (as today): the Lie Detector, focus, the window, a lost scene camera.
 - **Stops** (a log line and a chirp): HP under the critical line with no HP potion; we died; MP potions gone and MP
   under one cast; out of stars (the user, 2026-11-28); the dead-man release (the board's: PLAN-motor E2) fired twice
   in a minute. **Stuck:** 10 s
   with no kill, no move and no shot while mobs are known in the area -> logged as `stuck` (a gate counts it).
+- **The profile against what is seen** (2026-12-10): a cast whose MP step is not the profile's cost, a walk or a jump
+  that leaves its calculated value by over 3 %: a log line `profile` naming the field; three casts running with
+  another cost: a stop (the user edits `profiles/<character>.toml`; it is read again while the bot runs).
 
 ### B13. How it is tested without the game
 - **The decision log:** each tick's goal scores with their terms and each decision's options with V, habit and u.
@@ -361,13 +507,41 @@ for each: the trade the project's second goal asks about.
 The class profile exists (`profiles/Beeperz.toml`: space Lucky Seven, shift jump, z loot, 1 Haste, 2 Claw Booster,
 delete HP, end and home MP; PLAN-tracker step 6). The style file (`styles/<name>.json`) is PLAN-motor's, extended by
 `tools/brain/style_fit.py` with the habits, the potion and buff distributions, the drop worths, the where-next
-constants, tau and kappa per goal, rho per map. A new player or class = a new pair of files, no code.
+constants, tau and kappa per goal, rho per map. A new player or class = a new pair of files; where that holds without
+code: B16. (2026-12-10) `profiles/JenkinsJob2.toml` is the live character's; `profiles/recorded/<character>-<date>.toml`
+holds each character as it was in its captures, frozen; the style file's parts are kept in units that hold no
+character (PLAN-motor E7), so one style serves JenkinsJob2 today and the final state later.
 
 ### B15. What this plan does not do
 Restock, portals and other maps, channel changes, parties, a full inventory, the chair, fatigue over hours, other
 classes (the spearman returns later as a class profile and a style file on this brain), wide maps, learning (the
 clone: it will be graded by this plan's tools - the decision log, the bot's keys.jsonl, the likeness score, EXP an
 hour), the simulator engine.
+
+### B16. A new class later: the seam, and nothing more (2026-12-10; the user: wanted in the future, "I want to focus on assassin for velocity")
+No other class is designed, tested or built by this plan - not on paper either. Only this is kept, because each part
+costs the assassin nothing:
+- **Combat's shot options are generated** from the profile's skills by their `use` and by what the facts say each
+  allows (castable in a jump, `hold`, its reach and box, how many mobs it hits): for Lucky Seven that gives the shots
+  of B6. An `area` skill would be the same options with a gain summed over the mobs in its box, a `mobility` skill
+  a way of the hop, a `buff` with no cooldown an option of Buff. None of those three is written now.
+- **Gesture kinds are named by what the hand does with a role** (a tap of an attack role, a chord of jump + an attack
+  role, a held attack role, a buff cast, an item tap, a loot burst, a turn), never by a skill's name.
+- **The habit table's rows are named per option** (the skill's `use`; in a jump or not; moving or not; held), and its
+  distances are in units of that skill's reach.
+| For a new class | It is data | It needs code |
+|---|---|---|
+| keys, skills, levels, weapon | the profile | - |
+| a skill's numbers, the weapon's swing and boxes | the client files, through the facts | - |
+| the hands, the habits, the gaps, the rests | a style file fitted from that class's captures (`style_fit.py`) | - |
+| goals, scores, the dial, Potion, Loot, Rest, Buff, the Motor, the likeness score, the arena's world | - | none: as built |
+| the reach of its attack | - | a melee class: the weapon's swing boxes (`brain/reach.py` has the spearman's) behind the same "box in front" the throw uses |
+| what its skills allow in the air; a skill that moves us; where to stand for an area skill | - | yes: the generator's rule for it, and its tests |
+| its casts and hits in the tracker's events | - | yes (PLAN-tracker did the warrior's and the assassin's) |
+
+**Where the seam would slow the assassin, it is not built:** the melee reach behind the common box, any `area` or
+`mobility` rule, a second class in the arena or the tests. The generator, the gesture names and the table's row names
+are all that is made now, and step 2's tests state Lucky Seven's options by name so that the generator cannot drift.
 
 ---
 
@@ -377,6 +551,8 @@ hour), the simulator engine.
   key + its MP step, as the prototypes read it).
 - **PLAN-motor M1** before step 1; **M2** before step 2 (the jump-shot is a gesture). Both are its phase 1 (the keys
   through the Arduino board on this PC); its phase 2 (M4-M5, the second PC) is needed by no step here.
+- **PLAN-motor M1b** (2026-12-10) before step 1: the facts calculated from the character file, and the events' reach
+  and flight from them. Without it the tracker's casts and hits are Beeperz's with Meba on any other character.
 - **Captures to grade on.** Capture 3 (`20261127_235920_1#2`, Murky Swamp II) has a kept replay since 2026-11-29
   (`work\<cap>\mmask`; `tools/brain/capload.py` finds it, `BRAIN_KEPT=<folder>` names one): what is fitted on
   capture 1 is graded on it - another map and stronger mobs. Still asked: **a kept replay of capture 2**
@@ -391,18 +567,28 @@ hour), the simulator engine.
 (`motor-build`'s base, since 2026-12-06: `dev` with the Arduino key path merged - PLAN-motor, "Steps".)
 Every step: its area's tests green and the whole suite when it touches the hunt loop; the `bot speed` line reported;
 the numbers written under the step in this file; live runs only with the user watching (they say what they saw),
-through the board (`--arduino PORT`), each read afterwards by the `run-analyst` agent; a gate missed: stop (stop rules). "Capture 1 / capture 2 / the
+through SendInput (no `--arduino`: DECIDED 2026-12-08, 3) on JenkinsJob2 at Perion Street Corner (PLAN-motor question
+9), the bot looking 30 times a second, each read afterwards by the `run-analyst` agent; a gate missed: stop (stop rules). "Capture 1 / capture 2 / the
 reference" as above. EXP an hour is reported beside the user's with the other players in view, not gated (the user,
 2026-11-28: "lets wait on the number for the gate to have measurements").
 
+**The gates' two classes (2026-12-10).** **Works on any character:** pass / fail, live on JenkinsJob2; every number is
+a fact of the profile in use (the swing, the reach, a cast's MP), one of the run's own measured lags, or a count (0
+deaths, 0 `stuck`, no key left down, the brain's ms). **Like the user:** a number of the play itself - a share, a
+rate, a distance - gated in open loop on the recordings, and live only reported beside the user's own for the nearest
+recorded state (JenkinsJob2's reference, on the same map); it becomes a live gate when a live character stands near
+the final state. "Capture 1 / 2 / 3" = M1 / M2 / M3 of measurement 7; "JJ2" and "REF" as there; REF's parts and JJ2's
+thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for a bot that looks 30 times a second
+(one frame period is added where a moment is read off the picture).
+
 | # | What | Gate | Effort |
 |---|---|---|---|
-| **1** | **The skeleton and the Potion goal.** `situation.py`, `value.py` (rho), `tiers.py` (tier 1: scores, commitment, yield points, background; tier 2's choice rule; the decision log), `style.py`, `potion.py`; `runtime/hunt_utility.py` reading the tracker's state; `--brain utility`, `--likeness`; platform marks on graph node ids (F9 / F10, `--area`); `tools/brain/replay_brain.py`, `scores.py` | **Tests:** a goal changes only past the margin, after its stay, at a yield point; an urgent urge skips the first two; a background goal fires beside the foreground one; the choice rule is the highest with humanizing off and follows exp(u) over 10,000 draws with it on; the potion lines drawn per episode; the HUD-step wait and the second press; the log's schema. **Open loop** (capture 1): the drawn MP line's p10 / p50 / p90 within 0.05 of the user's shares at their presses; the drawn HP line's within 0.05 of the user's HP presses above 0.28 (the critical line, question 6), and every user press under 0.28 one the critical rule makes too. **Live** (Ant Tunnel IV, standing on node 16, not attacking, 5 minutes): a HUD step after at least 75 % of HP presses (the user's own 15 of 20), HP never under 0.10 with a potion left, the HP share at our presses reported beside the user's, 0 keys down longer than 3 s, no death; the brain's ms p50 <= 0.5, p90 <= 1.5 | xhigh |
-| **2** | **Combat: the shot, on one platform** (B6's three shots and the approach; the side; the rhythm by anchors; the expectations of B12; `tests/arena.py`) | **Tests:** the box and the punch zone on both sides; no moving jump off the floor's end; nothing re-planned in the air; at most one turn a target. **Open loop** (fitted on capture 1, graded on capture 3 - and on capture 2 when its kept replay exists): the side = the user's on >= 83 % of casts with a mob in the box on capture 1 and >= 90 % on capture 3 (the keep-the-side rule: 83.7 % and 92.3 %); a shot is offered on the user's side at >= 90 % of their casts that had a mob in the box in front; the kind (moving, in place, ground, held) = the user's more often than the best single answer on each capture ("always moving": 65 % on capture 1, 80 % on capture 2, 39 % on capture 3); the drawn shooting distance's p10 / p50 / p90 on capture 3 within 30 px of the user's 131 / 214 / 344. **Arena:** the steady rhythm 0.705 +- 0.03 s; no cast with no seen mob in the box beyond the habit's share. **Live** (one platform of the cluster, 10 minutes): casts with their MP step >= 95 %; casts a mob reacted to >= 72 % (the user's 191 of 265); the steady rhythm within 0.03 s of the user's 0.705; 0 ground shots with a mob within 65 px; the kinds' shares and kills a minute reported beside the user's; no death | xhigh |
-| **3** | **Combat: where** (hop with its ways, wait, the area, off the area and the leash; `travel.py` / `moves.py` through the Motor) | **Open loop** (fitted on capture 1, graded on capture 2 and the reference): the first choice = the user's next node at least as often as the nearest-node rule on each, and on >= 50 %. **Arena** (Ant Tunnel IV's graph): no target off the area but a mob in the box; back on the area within the leash + the route + 15 s after forced drops; 0 `stuck`; changes of goal and of platform a minute <= 1.5 x the user's. **Live** (the cluster, 10 minutes): EXP an hour beside the user's 64,363; the visits' length and the share ended empty beside the user's (4.8 s; 36 of 51); shooting / moving shares beside the user's (48 % / 36-41 %); 0 `stuck`, 0 deaths | xhigh |
-| **4** | **Loot** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live** (15 minutes): the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3; the user's own 58 % and 12.8 drops a minute reported beside it); loot's share of the time 8-16 %; 0 loot presses while a swing runs; presses a drop and EXP an hour reported beside step 3's | high |
-| **5** | **Buff and Rest** (`buff.py`, `rest.py`; the lags and the rests' lengths from all captures) | **Tests:** a rest ends within one tick of an HP loss; none starts with a mob in the box; never at a ladder's top. **Live** (20 minutes, likeness 1): every buff cast confirmed by its HUD step with taps inside the user's range; every recast at or before its buff's end (question 5), the leads' spread reported; each buff's share of the time up reported; rests at the rate the user decides (question 2), each on a rope or with no mob in the box; EXP an hour reported beside step 4's | high |
-| **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion); tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows read for a drift | **Live, 60 minutes at likeness 1** (the user watches the start and the end): no stop but by potions or the user; 0 deaths; in each 5-minute window casts, jumps, loot presses and potions a minute, the time shares and the kinds' shares inside the band of the reference's windows (p10-p90) on >= 80 % of windows; the keys' likeness as PLAN-motor M2's gate (live, through the board: its E5, last point); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
+| **1** | **The skeleton and the Potion goal.** `situation.py` (every fact of ours from the facts registry: PLAN-motor E7), `value.py` (rho), `tiers.py` (tier 1: scores, commitment, yield points, background; tier 2's choice rule; the decision log), `style.py`, `potion.py`; `runtime/hunt_utility.py` reading the tracker's state; `--brain utility`, `--likeness`; platform marks on graph node ids (F9 / F10, `--area`); `tools/brain/replay_brain.py`, `scores.py` | **Tests:** a goal changes only past the margin, after its stay, at a yield point; an urgent urge skips the first two; a background goal fires beside the foreground one; the choice rule is the highest with humanizing off and follows exp(u) over 10,000 draws with it on; the potion lines drawn per episode; the critical line = 0.28 or two touches, whichever is higher, from three characters' facts; the HUD-step wait and the second press; the log's schema; JenkinsJob2's facts and Beeperz's give Situations that differ only by the facts. **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the drawn MP line's p10 / p50 / p90 within 0.05 of the user's shares at their presses; the drawn HP line's within 0.05 of the user's presses above the critical line, in the unit question 12 settles; every user press under the critical line one the critical rule makes too. **Live, works on any character** (JenkinsJob2, Perion Street Corner, standing within the Stumps' reach, not attacking, 5 minutes): a HUD step after >= 75 % of HP presses; HP never under one touch of the area's hardest mob with a potion left; 0 keys down longer than 3 s; no death; the brain's ms p50 <= 0.5, p90 <= 1.5. **Like the user** (reported): the HP share at our presses beside the user's | xhigh |
+| **2** | **Combat: the shot, on one platform** (B6's shots generated from the profile - B16 -, the hold, the approach; the side; the rhythm by the anchor "free"; the expectations of B12; `tests/arena.py`) | **Tests:** Lucky Seven's options by name - moving jump-shot, jump-shot in place, ground shot, the hold - and none for a skill the profile lacks; the box and the punch zone on both sides for a reach of 300 and of 400; the box at our feet's height at the cast's moment (a mob on the platform above: inside it in a jump, outside it from the ground); no moving jump off the floor's end; nothing re-planned in the air; at most one turn a target. **Open loop, like the user** (fitted on M1, M3, JJ2's first and last thirds and REF's fitted parts; graded on M2, JJ2's middle third and REF's parts 3 and 6): the side = the user's on >= 83 % of casts with a mob in the box (keep-the-side: 84-97 % on the five captures); a shot is offered on the user's side at >= 90 % of their casts that had a mob in the box in front; the kind (moving, in place, ground, held) = the user's at least as often as the best single answer on every graded stretch, and >= 10 points above it where that answer is under 50 % (JJ2: 36 %; question 11); the drawn approach distance's p10 / p50 / p90 within 0.08 R of the user's first casts after an approach. **Arena** (run with JenkinsJob2's facts, the reference's and the final state's): the steady rhythm within 0.03 s of the swing + the style's gaps; no jump key-down before the body is free; no cast with no seen mob in the box beyond the habit's share. **Live, works on any character** (JenkinsJob2, one stretch of Perion Street Corner's long floor, 10 minutes): casts with an MP step of the profile's cost >= 95 %; 0 casts without a seen live mob whose body box is in the box, beyond the habit's air-shot share; the steady rhythm within 0.04 s of the swing + the style's gaps (0.91 s); 0 ground shots with a mob within the punch zone; 0 `profile` lines (B12); no death; nothing down at the end. **Like the user** (reported beside JJ2's reference): casts a mob reacted to (the user's 63 %), the kinds' shares (36 / 24 / 6 / 22), kills a minute (8.4 EXP steps) | xhigh |
+| **3** | **Combat: where** (hop with its ways, wait, the area, off the area and the leash; `travel.py` / `moves.py` through the Motor, their seconds from the facts' walk, climb and jump) | **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the first choice = the user's next node at least as often as the nearest-node rule on each, and on >= 50 %. **Arena** (Ant Tunnel IV's and Perion Street Corner's graphs; JenkinsJob2's facts and the final state's): no target off the area but a mob in the box; back on the area within the leash + the route + 15 s after forced drops; 0 `stuck`; changes of goal and of platform a minute <= 1.5 x the user's on that map. **Live, works on any character** (JenkinsJob2, Perion Street Corner, the area the user marks, 10 minutes): 0 `stuck`; 0 deaths; no target off the area but a mob in the box; every route's seconds within 20 % of the graph's (the facts' speeds). **Like the user** (reported beside JJ2's reference): EXP an hour (6,595), a visit's length and the share ended empty (9.1 s; 36 of 39), the shooting / moving shares (34 / 41 %) | xhigh |
+| **4** | **Loot** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
+| **5** | **Buff and Rest** (`buff.py`, `rest.py`; the lags and the rests' lengths from all captures) | **Tests:** a rest ends within one tick of an HP loss; none starts with a mob in the box; never at a ladder's top; a buff with a cooldown is never offered; a buff's moment, length and cost from the facts for Haste 1 (100 s) and Haste 20 (300 s). **Open loop, like the user** (REF's 39 buff pairs and 25 rests): every recast of ours at or before its buff's end (question 5), in the lull the user's own recast fell in on >= 70 %; rests at the rate and with the lengths question 2 settles, each on a rope the map's footage used or with no mob in the box. **Arena** (30 minutes with the reference's facts): each buff up >= 95 % of the time outside rests; rests within 0.7-1.3 x the decided rate. **Live, works on any character** (JenkinsJob2, 20 minutes, likeness 1): Nimble Feet and Recovery never pressed by the bot; every rest on a rope or with no mob in the box; 0 HP lost on a rope; every rest ended within one tick of an HP loss; 0 deaths. **Carried over** (question 9): Buff's live gate - every cast confirmed by its HUD step with taps inside the user's range, each buff's share of the time up - runs on the first live character that has a buff to keep up. **Like the user** (reported): rests per 10 minutes and their lengths beside JJ2's 5.4 and the reference's 3.1; EXP an hour beside step 4's | high |
+| **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
 | **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
 
 Steps 4 and 5 touch different files and could be built side by side in two worktrees; each needs the game for its
@@ -422,13 +608,15 @@ live gate, one at a time. PLAN-motor M2 runs beside step 1.
    with both numbers.
 8. One live run at a time; nothing presses keys while the user records or plays.
 9. The arena's EXP is never reported as a result: only the game's.
+10. (2026-12-10) A gate of the class "works on any character" is never met by a number written for one character: a
+    constant of JenkinsJob2's or Beeperz's found in the brain's code or config is a stop, like a gate missed.
 
 ## Against PLAN-brain.md (branch `brain-plan`)
 | | PLAN-brain.md | This plan | Why |
 |---|---|---|---|
 | Structure | every goal proposes actions on four channels (legs, cast, item, pickup); ranks, then scores | one foreground goal owns the body, Potion beside it; the goal's options below | you asked for two tiers; the footage shows one activity at a time but for potions (0.3-0.6 % overlap) |
 | Scores | 0..1, hand-set (0.9, 0.85); ranks 0-3 | EXP: gain minus time x rho, + urges; a habit weighed by a dial | one objective you named (EXP an hour), comparable across goals; fitted, not hand-set |
-| The shot | at the swing's end | planned before the landing, placed on it: the jump cycle (0.705 s) sets the rhythm | measurement 1 |
+| The shot | at the swing's end | planned before the body is free, placed on that moment: the swing + your gap sets the rhythm (0.705 s with Meba; amended 2026-12-10) | measurements 1 and 7 |
 | The side | the box in front, else behind | keep the side faced while it has a mob | 84 % against 73 % (measurement 2) |
 | Loot | taps under us on its own channel while fighting; a detour in lulls | a foreground goal priced against Combat; never on another node | no pickup during an attack; measurement 4 |
 | Rest | not in it | a goal | you named it |
@@ -465,12 +653,45 @@ The questions as asked:
 8. **Keen Eyes' level** in `profiles/Beeperz.toml` is "?": set it to 15 (the farthest mob your casts reached stood
    401 px in front = 200 + 200)?
 
+**Open (2026-12-10, the amendment):**
+
+2. (asked again with the reference's rests: measurement 7; the picture
+   `F:\dev\maple-corpus\work\utility-plan\amend\rests\timeline_REF.png`) **Rest.** In the 80.9 minutes you rested 25
+   times, 23 % of the time: ten rope hangs of 9-424 s straight after fighting - they give nothing back, and mobs walk
+   under you - one stand of 148 s, ten short stands of 2-5 s; on JenkinsJob2 four rope hangs of 11-78 s in 16.6
+   minutes. So the spearman's pattern was yours, not the class's. How should the bot rest at likeness 1? (a) **Like
+   you, capped** (recommended): rope hangs at your rate (one every 8 minutes of play), their lengths drawn from yours
+   up to a cap you name (90 s keeps 8 of the reference's 10: about 6 % of the time), and your short stands; (b) like
+   you with no cap (the 200 s and 424 s ones too: 23 %); (c) short stands only. At likeness 0 it never rests.
+9. **Buff's live gate is carried over** to the first live character with a buff to keep up (JenkinsJob2 has none: its
+   two Beginner skills have cooldowns): OK? Until then Buff is gated by tests, in the arena and in open loop on the
+   reference's 39 recasts.
+10. **Step 6's band is reported, not gated.** Your own 5-minute windows fall inside the band of the other 15 on 62-81 %
+   for one statistic and on all at once in 1 window of 16, and the live run is on another character than the band's.
+   OK to gate step 6 on "works on any character" only, with the band beside it, until a live character is near the
+   final state?
+11. **The kind of shot's gate is restated** (step 2): at least the best single answer on every graded stretch, and 10
+   points above it where that answer is under 50 %. The old gate ("more often than always moving" on every capture)
+   cannot be passed on a stretch where 82 % of the shots are moving jumps by a table that is also right on
+   JenkinsJob2. OK?
+12. **The HP line's unit.** You press the HP potion at a median 0.29 of your HP where a touch costs 8-11 % of it, and
+   at 0.49 where it costs 4-5 %. Recommended: the drawn line is kept in touches left (yours: about 3 to 11), never
+   under the critical line (0.28 or two touches); the other way is one share for every map. Which?
+
 ## Footage asked of the user
 - **The reference:** 30 minutes of assassin farming on Ant Tunnel IV in your usual area, solo, chat minimized,
   today's graphics settings, playing as you always do - buffs, potions, and your usual breaks if you take any:
   `.venv\Scripts\python -m neuro record --label assassin --label farming --label reference`.
   Decided 2026-12-08 (the user): it "will come from recorder no card no arduino, like before" - `record`, the
   user's own keyboard. (Open from 2026-12-06 until then: whether it is recorded through the board instead.)
+- **2026-12-10: the reference exists** - `20261210_103325_2#0`, 80.9 minutes on Line 1 <Area 1> (not Ant Tunnel IV) with
+  a Fast (4) claw - and JenkinsJob2's `20261210_001917_1#0`. **No Ant Tunnel IV recording at the new attack speed is
+  asked for:** the attack speed moves the rhythm, which the reference shows with and without the Booster on one map
+  (0.788 against 0.922 s), and everything spatial follows the map and is graded per situation. It would be asked for
+  only if step 2's open loop fails on M2 with the map and the attack speed both possible causes.
+- Welcome, none blocking: JenkinsJob2 on its live map again after every 5 levels or so (its reference is level 13,
+  and "like the user" numbers age with it); a capture with Haste 10 or more when a character has it (the final
+  state's rhythm and the throw's box in a high jump are extrapolated: PLAN-motor question 8).
 - Later (step 6, optional): 10 minutes on a second map you farm, to check the habits away from their map (Murky
   Swamp II is in already: measurement 6).
 - Welcome for step 2: 10 more minutes on Murky Swamp II or another map of 2-3 hit mobs - capture 3 is the only
@@ -478,54 +699,64 @@ The questions as asked:
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
 ```text
-Utility brain, step 1 (the skeleton and the Potion goal). Needs PLAN-motor M1 merged, the user's answers 1 and 6.
-Read PLAN-utility.md - Words, measurements 3 and 5, B1-B5, B8, B12-B14, step 1, the stop rules - docs/state_model.md,
-.claude/rules/brain.md, neuro/track/state.py and us.py, runtime/hunt_v2.py, tools/brain/capload.py and
+Utility brain, step 1 (the skeleton and the Potion goal; Opus, xhigh). Needs PLAN-motor M1 and M1b merged, the user's
+answers 1, 6 and 12 and the OK of the amendment of 2026-12-10. Read PLAN-utility.md - Words, measurements 3, 5 and 7,
+B1-B5, B8, B12-B14, B16, step 1 with "The gates' two classes", the stop rules - PLAN-motor.md E7, docs/state_model.md,
+.claude/rules/brain.md, neuro/track/facts.py, state.py and us.py, runtime/hunt_v2.py, tools/brain/capload.py and
 proto_tiers.py. Branch utility-build off motor-build's base with motor-build merged (the plan's "Steps"; a worktree if
-another session uses the main folder); live runs with `--arduino PORT`. Build neuro/brain/utility/ (situation.py, value.py, tiers.py, style.py, potion.py),
-runtime/hunt_utility.py, `--brain utility --character Beeperz --likeness`, platform marks on graph ids,
-tools/brain/replay_brain.py and scores.py. Tests first. Then the gate in its order: tests, open loop on
-20261126_200826_2#0, the live 5 minutes with the user. Numbers into the plan under "Step 1"; a gate missed: stop.
+another session uses the main folder). Live runs: JenkinsJob2 on Perion Street Corner through SendInput (no
+`--arduino`), the user watching, the bot at 30 a second. Build neuro/brain/utility/ (situation.py, value.py, tiers.py,
+style.py, potion.py), runtime/hunt_utility.py, `--brain utility --character JenkinsJob2 --likeness`, platform marks on
+graph ids, tools/brain/replay_brain.py and scores.py. No number of one character in the code: every fact of ours from
+the registry (stop rule 10). Tests first. Then the gate in its order: tests, open loop, the live 5 minutes with the
+user. Numbers into the plan under "Step 1"; a gate missed: stop.
 ```
 ```text
-Utility brain, step 2 (Combat: the shot on one platform). Needs step 1, PLAN-motor M2 and M3. Read
-PLAN-utility.md - measurements 1-2 and 6, B3, B5, B6, B12, B13, step 2, the stop rules -
-PLAN-motor.md E4, brain/v2/combat.py's doc (the game's rules for a swing), tools/brain/jumpshot.py and
-jumpshot_kinds.py, nav/sim.py and tests/test_v3_area.py (the arena's parts). Branch utility-build. Build
-brain/utility/combat.py (the three shots, the approach, the side, the rhythm by anchors, the expectations) and
-tests/arena.py. Fit tau, kappa, the habit table and the touch cost on 20261126_200826_2#0 only; grade on 20261127_235920_1#2
-(another map, mobs of 2-3 casts). Tests,
-the open loop, the arena, then the live 10 minutes with the user. Numbers into the plan under "Step 2"; a gate
-missed: stop.
+Utility brain, step 2 (Combat: the shot on one platform; Opus, xhigh). Needs step 1, PLAN-motor M2 and M3, the user's
+answer 11. Read PLAN-utility.md - measurements 1-2, 6 and 7, B3, B5, B6, B12, B13, B16, step 2, the stop rules -
+PLAN-motor.md E4 and E7, brain/v2/combat.py's doc (the game's rules for a swing), tools/brain/amend_shot.py and
+amend_shot_more.py (measurement 7's definitions: a cast with the held ones, the reaction by the flight line, the
+kinds), jumpshot_kinds.py, nav/sim.py and tests/test_v3_area.py (the arena's parts). Branch utility-build. Build
+brain/utility/combat.py (the shot options generated from the profile's skills, the hold, the approach, the side, the
+rhythm by the anchor "free", the expectations) and tests/arena.py. Fit tau, kappa, the habit table and the touch's
+cost on M1, M3, JJ2's first and last thirds and REF's parts 1, 2, 4, 5, 7, 8; grade on M2, JJ2's middle third and REF's
+parts 3 and 6. Tests, the open loop, the arena with three characters' facts, then the live 10 minutes with the user
+(JenkinsJob2, Perion Street Corner, SendInput). Numbers into the plan under "Step 2"; a gate missed: stop.
 ```
 ```text
-Utility brain, step 3 (Combat: where). Needs step 2, PLAN-tracker step 5, the reference recording with its kept
-replay. Read PLAN-utility.md - measurement 5, B3, B6, step 3, the stop rules - tools/brain/proto_where.py (the
-reference rule), brain/travel.py, brain/moves.py, brain/v3/goals.py (HuntArea's leash). Branch utility-build. Build
-the hop (each way its own option), the wait, the area and the leash in brain/utility/combat.py. Fit lam and the clear
-time on 20261126_200826_2#0 only; grade on the other captures. The open loop, the arena, then the live 10 minutes.
+Utility brain, step 3 (Combat: where; Opus, xhigh). Needs step 2. Read PLAN-utility.md - measurements 5 and 7, B3, B6,
+step 3, the stop rules - tools/brain/proto_where.py (the reference rule), brain/travel.py, brain/moves.py,
+brain/v3/goals.py (HuntArea's leash). Branch utility-build. Build the hop (each way its own option), the wait, the area
+and the leash in brain/utility/combat.py; the moves' seconds from the facts' walk, climb and jump (PLAN-motor E7). Fit
+lam and the clear time on M1 and REF's fitted parts; grade on M2 and REF's parts 3 and 6. The open loop, the arena on
+two maps' graphs, then the live 10 minutes (JenkinsJob2, Perion Street Corner, the area the user marks, SendInput).
 Numbers into the plan under "Step 3"; a gate missed: stop.
 ```
 ```text
-Utility brain, step 4 (Loot). Needs step 3 and the user's answer 3. Read PLAN-utility.md - measurements 3-4, B7,
-step 4, the stop rules - track/drops.py's docstring and tools/perc/track/replay_drops.py, tools/brain/loot_policy.py
-and proto_tiers.py. Branch utility-build. First the drop tracker live in the Perceiver's shadow, checked against its
-kept-replay run on 20261126_200826_2#0; then brain/utility/loot.py with the drop worths fitted on that capture and
-graded on another. The open loop, then the live 15 minutes. Numbers into the plan under "Step 4"; a gate missed: stop.
+Utility brain, step 4 (Loot; Opus, high). Needs step 3 and the user's answer 3. Read PLAN-utility.md - measurements
+3-4 and 7, B7, step 4, the stop rules - track/drops.py's docstring and tools/perc/track/replay_drops.py,
+tools/brain/loot_policy.py and proto_tiers.py. Branch utility-build. First the drop tracker live in the Perceiver's
+shadow, checked against its kept-replay run on 20261126_200826_2#0; then brain/utility/loot.py with the drop worths
+fitted on that capture and graded on another (JenkinsJob2's or the reference's: run loot_policy.py on it first). The
+open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
 ```text
-Utility brain, step 5 (Buff and Rest). Needs step 3 and the user's answers 2 and 5. Read PLAN-utility.md -
-measurement 3, B9, B10, step 5, the stop rules - brain/v2/breaks.py, .claude/rules/brain.md (breaks),
-tools/brain/goal_timeline.py. Branch utility-build. Build brain/utility/buff.py and rest.py; the buffs' lengths from
-the facts registry, the lags and the rests' lengths from every capture. Tests, then the live 20 minutes. Numbers into
-the plan under "Step 5"; a gate missed: stop.
+Utility brain, step 5 (Buff and Rest; Opus, high). Needs step 3 and the user's answers 2, 5 and 9. Read
+PLAN-utility.md - measurements 3 and 7 (the rests, the buffs), B9, B10, step 5, the stop rules - brain/v2/breaks.py,
+.claude/rules/brain.md (breaks), tools/brain/amend_rests.py (a rest's definition; its outputs:
+F:\dev\maple-corpus\work\utility-plan\amend\rests\), goal_timeline.py. Branch utility-build. Build
+brain/utility/buff.py and rest.py: a buff's length, cost and cooldown from the facts registry (one with a cooldown is
+never offered); the rests' rate, lengths and ropes from the style file, as question 2 was answered. Tests, the open
+loop on the reference, the arena, then the live 20 minutes on JenkinsJob2 (Rest only: it has no buff to keep up, and
+Buff's live gate is carried over). Numbers into the plan under "Step 5"; a gate missed: stop.
 ```
 ```text
-Utility brain, step 6 (the long run, the calibration, the dial). Needs steps 4 and 5 and the user's answer 4. Read
-PLAN-utility.md - B5, B11, step 6, the stop rules - PLAN-motor.md E3 and E5. Branch utility-build. Fit the reaction
-delays from the events, refit tau, kappa and the constants on all captures but one and grade on that one, read the
-reference's 5-minute windows for a drift (report it). Then the 60 minutes at likeness 1, the 15 minutes at 0, the
-table of both, the user's look. Numbers into the plan under "Step 6"; a gate missed: stop.
+Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs steps 4 and 5 and the user's
+answers 4 and 10. Read PLAN-utility.md - measurement 7 (the windows), B5, B11, step 6, the stop rules - PLAN-motor.md
+E3, E5 and E7. Branch utility-build. Fit the reaction delays from the events, refit tau, kappa and the constants on all
+captures but one and grade on that one. Then the 60 minutes at likeness 1 on JenkinsJob2 (SendInput), the 15 minutes
+at 0, the table of both with the reference's band beside it (reported, not gated), the user's look. Numbers into the
+plan under "Step 6"; a gate missed: stop.
 ```
 ```text
 Utility brain, step 7 (the switch). Needs the user's answer 7. Read PLAN-utility.md - step 7 - and PLAN-tracker.md's
@@ -545,4 +776,5 @@ tools\brain\goal_timeline.py CAP [CAP ...] [--roles spearman]     # measurement 
 tools\brain\loot_policy.py "20261126_200826_2#0"                  # measurement 4 (runs the drop tracker once: ~3 min)
 # measurement 6: the same tools on "20261127_235920_1#2" (its kept replay is found in work\<cap>\mmask)
 tools\brain\proto_play.py CAP ; tools\brain\proto_where.py CAP    # measurement 5 (PLAN-brain's prototypes, unchanged)
+tools\brain\amend_shot.py all ; amend_shot_more.py NAME ; amend_rests.py extract CAP ; amend_rests_windows.py REF   # measurement 7
 ```

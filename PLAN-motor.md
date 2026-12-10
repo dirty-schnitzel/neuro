@@ -15,6 +15,19 @@ decision. What this file derives from them - the clock as a thread, the gates' n
 E5) stand as approved. Nothing of the Motor is built; the board's side exists (branch `serve-arduino`, `docs/arduino.md`),
 so `motor-build` no longer starts from `tracker-build` alone: "Steps" says from what.
 
+**AMENDED 2026-12-10 (the amendment session, Fable; PROPOSED until the user's OK): the character is a variable, and the
+bot looks 30 times a second.** Measured first, on five captures: JenkinsJob2's reference, Beeperz's three with the claw
+Meba, and his 80.9-minute reference at the terminal attack speed ("What was measured", parts 6-9; the scripts
+`tools/brain/amend_*.py`, their outputs `F:\dev\maple-corpus\work\utility-plan\amend\`). What it changes in this file:
+"In short" (the rhythm is the swing's, not the jump's); E2 (no clock of ours makes a grid); E3 (instances by recorded
+state, the gaps after the body is free); E4 (the anchor "free", the expectations' windows); E5 (dithering, the check
+against the bot's own ticks, the fit and the grade, the gate through the board); the new **E7, "The character as a
+variable"** (which number is read from where, in what unit, and the final state's values); the steps (a new **M1b, the
+character's facts**; M2 and M3 rewritten for JenkinsJob2 and the 30-a-second bot); stop rules 3 and 6 and the new 10;
+questions 5-9; the prompts of M1b, M2 and M3. Decided things are not reopened; E1 and the key path stand. The character
+files exist since this session: `profiles/JenkinsJob2.toml`, and `profiles/recorded/` - each character as it was in
+its captures, frozen.
+
 **STARTED 2026-12-08 (the user):** "OK let's start the plan". PLAN-second-pc's hold is lifted ("arduino work is done,
 challenge server initial phase passed"; the key path as it is - the USB-to-TTL adapter, the board, its 8 ms grid - "is
 good enough to proceed and doesn't require more work for now"). The clock as a thread: "yes" (question 4). M1 runs
@@ -67,6 +80,10 @@ where it says otherwise; the places that changed say so.
    Its live maps could be Perion Street Corner, Line 1 <Area 1> or The Hill East of Henesys.
    **The reference's 149 s at 46:02 (2762-2911 s):** "I was resting on a platform and the name is obstructed, you can
    treat it as a rest until I move."
+11. **The characters' numbers (the user, 2026-12-10, to the amendment session):** Beeperz wears no Speed or Jump items
+   (100 / 100; Haste 1 and Claw Booster 1, as his HUD costs show), Claw Mastery 11, Nimble Body max. JenkinsJob2's
+   key 1 is Nimble Feet (-10 MP, Speed +10 for 30 s, a cooldown of 3 minutes), its key 2 Recovery (-15 MP, 72 HP over
+   30 s, a cooldown of 2 minutes). **The final state is at the game's caps: Speed 140, Jump 120.**
 
 ## The user's goal (2026-11-28, their words)
 "Design a two tier (hierarchical) Utility AI as the project's brain ... **design the execution part too, humanized
@@ -127,8 +144,9 @@ keys are sent there, P2 would require a perception overhaul for capture card per
   with the board making the grid that is the fallback, not the first build (question 4). (2) A **gesture library**
   cut from your own recordings: a jump-shot, a turn, a loot burst are drawn as whole patterns (smoothed, never replayed twice the same, carried by a tempo), so what one hand
   does across keys is kept. (3) The **Motor**: the brain's one door to the keys - it places gestures on predicted
-  moments (the next jump-shot is timed from the landing we expect, as you do: inside a run your next jump press
-  comes about 0.08 s after landing), adds reaction delays, and refuses key combinations your hands never make.
+  moments (the next jump-shot is timed from the moment the body is free - the later of the swing's end and the landing
+  we expect; inside a run your next jump press comes a median 0.09-0.15 s after it. Amended 2026-12-10: with Meba the
+  two moments fell together, and the landing was taken for the cause), adds reaction delays, and refuses key combinations your hands never make.
 - **How it is graded: a likeness score.** The same statistics tool reads your keys and the bot's; a small classifier
   is trained to tell 5-second windows of one from the other. The gate is that it cannot do so better than it tells
   two of your own captures apart. Then a short live check that the game takes the gestures as it takes yours.
@@ -184,7 +202,8 @@ keys are sent there, P2 would require a perception overhaul for capture card per
 the press to the take-off: p50 0.049 s. From the landing to the next jump press: p10 -0.03, p30 0.06, p50 0.12, p70
 0.38, p90 1.05 s (148 of 337 within 0.1 s). A cast's MP step shows 0.14 s after the attack press (p10 0.05, p90
 0.24). Cast -> cast: 134 of 286 gaps lie in 0.55-0.80 s, their median **0.705 s** - the steady rhythm of a run of
-jump-shots = 0.049 + 0.58 + about 0.08 s from the landing to the next press.
+jump-shots = 0.049 + 0.58 + about 0.08 s from the landing to the next press. (2026-12-10: one capture's numbers. The
+press -> take-off delay is that capture's own offset, and the rhythm is the swing + the user's gap: parts 7 and 8.)
 
 ### 3. Today's KeyDriver (`keydriver_timing.py`: its real thread and clock, humanizing off, a send that only notes the time)
 | Run | Key-down sent late by (ms) p50 / max | The hold's length off by (ms) p50 / max | The grid of the holds as sent |
@@ -222,6 +241,91 @@ Not measured: the grid and the holds as this PC's key hook sees them for a scrip
 (PLAN-second-pc P3 was taken on the stock firmware), with or without the perception running; a recording made with
 `--forward-keys`; anything on the second PC.
 
+### 6. The hands on three character states (added 2026-12-10; `amend_hands.py` -> `amend\hands\summary.md`, 153 rows)
+The captures: **JJ2** = JenkinsJob2's reference `20261210_001917_1#0` (16.6 min; a swing of 0.75 s); **Meba** = M1
+`20261126_200826_2#0` + M2 `20261126_202434_4#0` (0.55 s with the Booster) and M3 `20261127_235920_1#2`; **REF** =
+Beeperz's reference `20261210_103325_2#0` (80.9 min; 0.60 s with the Booster), cut into 8 parts of 9.8 minutes of
+play. Two floors say what "the same" means: M1 against M2, and REF's parts against each other. A distance is
+Kolmogorov-Smirnov's D on a 30 ms lattice (part 9 says why).
+| Statistic: median (p10-p90), n | JJ2 | Meba (M1 + M2) | REF | The floors: M1-M2; REF's parts, median / max | Reading |
+|---|---|---|---|---|---|
+| hold, jump (s) | 0.188 (0.150-0.241), 480 | 0.180 (0.127-0.225), 738 | 0.165 (0.128-0.225), 2,768 | 0.19; 0.22 / 0.59 | the hand's: every pair of states is nearer (D 0.07-0.25) than REF's own parts are |
+| hold, attack | 0.135 (0.112-0.187), 417 | 0.135 (0.090-0.165), 600 | 0.127 (0.090-0.157), 1,751 | 0.15; 0.25 / 0.71 | the hand's (D 0.07-0.21) |
+| hold, loot; the gap inside a loot burst | 0.090; 0.180 | 0.083; 0.173 | 0.082; 0.165 | 0.08; 0.16 / 0.41 | the hand's: one 7.5 ms step apart |
+| one hold against the next (correlation): attack / loot / jump | 0.24 / 0.26 / 0.10 | 0.30 / 0.28 / 0.39 | 0.29 / 0.34 / 0.24 | attack 0.05; 0.15 / 0.40 | the tempo is there on every state (the jump's moves most: M1-M2 alone 0.29) |
+| loot, or a buff key, with jump or attack down | 0-0.1 %; 0 of 192 on every state | | | | the hand rules hold everywhere |
+| a change of direction: new-down minus old-up; both down | 0.007 s; 49 % | 0.060; 33 % | 0.060; 34 % | 0.06; 0.09 / 0.15 | JJ2 turns on the spot (30 % of its jumps have no walk key held, REF 5 %): drawn by context |
+| the chord: attack-down minus jump-down | **0.067** (0.023-0.135), 370 | **0.037** (0.007-0.090), 560 | **0.052** (0.015-0.158), 1,491 | 0.02; 0.07 / 0.13 | **grows with the swing** (0.056-0.067 on REF without the Booster): drawn by recorded state |
+| the gap between attack key-downs inside a run | 0.952 | 0.705-0.728 | 0.788 (0.922 without the Booster, n 44) | | **the swing + 0.15-0.22 s** on every state: part 8 |
+| jumps with a shot | 77 % | 76 % | 54 % | 5.5; 4 / 10 | the map's (REF: 872 travel jumps, 382 on ropes) |
+| attack presses a minute (minutes with play) | 26.5 | 43.1 | 25.7 | | the map's and the mobs' |
+REF drifts inside itself more than the states differ: the attack hold's median by part is 0.113, 0.120, 0.113, 0.120,
+0.128, 0.131, 0.157, 0.141 s; the walk hold's goes from 0.45 to 0.97 s. Double taps (two attack presses under 0.3 s
+apart): M1 51 of 297, REF 57 of 1,366, JJ2 4 of 341. The attack key held 0.5 s or more: JJ2 31 holds (108 s), M3 22,
+REF 10, M1 + M2 3. `keys_anatomy.py`'s "inside a swing" (a gap under 0.45 s) counted only double taps. A run of casts
+is "gaps under 1.6 swings": a 1 s cut splits JJ2's runs at random (169 of its 341 gaps lie in 0.9-1.1 s).
+
+### 7. The character's facts against the rule (added 2026-12-10; `amend_move_q1.py`: 1,624 jumps fitted with a parabola, walking and climbing as fitted lines)
+| What | JJ2 (Speed 100, Jump 100) | Beeperz without Haste | Beeperz with Haste 1 (110 / 101) | The rule (docs/game_rules.md A1, A3) |
+|---|---|---|---|---|
+| walking, px/s (n stretches) | 150.7 (77) | 150.6 (76) | 162.7 (484; M1-M3: 160.6-161.9) | 125 x (Speed + 20) / 100 = 150, 162.5: **holds within 0.5 %** (`config.Nav.walk_speed` says 125) |
+| climbing up, px/s | 120.1 (13) | 119.9 (12) | 129.7 (55) | fits Speed + 20 (no source has a rule) |
+| the air time, fitted (s) | 0.564 (0.560-0.568) | 0.566 | 0.569-0.571 | 0.555 at Jump 100 |
+| the apex, px | 77.3 | 77.3 | 78.9-79.9 | 77.0, 78.6 |
+| gravity; the take-off speed, fitted | 1,944 px/s^2; 548 px/s | | 1,949-1,961; 554 | 2,000; 555. **The fit is 1,947 and 5.485 x Jump**: the air time and the apex both agree with it |
+| sideways in the air with a walk key; such a jump's distance | 148.1 px/s; 85 px | 148.6 | 161.3; 88-94 px | = the walk speed; distance / (walk speed x air time) = 1.005-1.032 when the key is held to the landing |
+| the swing: the lowest gaps between two casts' key-downs (n) | 0.765, 0.772, 0.773 (397); held casts 0.767-0.783 apart | M1 0.607-0.645 (82); REF 0.735-0.743 (138) | M2 0.615 (225); REF 0.607, 0.637 (1,435) | 0.75; 0.65 / 0.70; 0.55 / 0.60: never under the rule's |
+| MP a cast; MP back | 8; +3 every 10.0 s | 16; +3 every 10.0 s | | the client files' `mpCon` |
+| a touch: HP lost (a minute) | 37-69 of 510 (0.3) | REF 50-60 of 1,210 (0.8) | M1 102-139 (2.6) | - |
+**Every key -> picture interval carries its capture's own offset:** the same jump takes off 0.013 s after the logged
+press on JJ2, 0.033-0.038 s on M1-M3 and 0.080 s on REF, and the MP step's delay moves with it (0.111 / 0.14-0.16 /
+0.194 s). Key -> key and picture -> picture intervals do not. So this plan's 0.049 s "press to take-off" and 0.14 s
+"press to MP step" were one capture's numbers: such a delay is measured on the run itself (E7).
+
+### 8. The rhythm, and what it is made of (added 2026-12-10; `amend_move_q2.py`, `amend_move_followup.py`; on the key log's clock)
+| Inside runs of jump-shots: median (p10-p90) | JJ2 (166 cycles) | M1 (124) | M2 (105) | REF with the Booster (326) | REF without (20) |
+|---|---|---|---|---|---|
+| the swing by the rule | 0.75 | 0.55 (0.65 without the Booster: 30 % of M1) | 0.55 | 0.60 | 0.70 |
+| cast to cast | **0.915** (0.85-0.98) | **0.728** (0.65-0.84) | 0.742 | **0.796** (0.73-0.95) | 0.817 |
+| the landing (jump press + air time) minus the previous swing's end | -0.253 | -0.032 | -0.017 | -0.076 | -0.179 |
+| the next jump press minus the later of the two | 0.094 (0.03-0.165) | 0.109 (0.04-0.23) | 0.147 (0.095-0.25) | 0.142 (0.08-0.255) | 0.039 (0.01-0.19) |
+| the attack press minus the previous swing's end | 0.165 (0.10-0.23) | 0.155 (0.10-0.28) | 0.192 | 0.196 (0.13-0.35) | 0.117 |
+| on the ground between two jumps (the picture only) | 0.349 | 0.147 | 0.165 | 0.215 | 0.201 |
+| the steady rhythm (the median inside the gap histogram's main peak; its window) | 0.945 (0.82-1.10) | 0.705 (0.64-0.80) | 0.727 | 0.780 (0.70-0.88) | 0.784 |
+- **The swing's end is the later moment in 795 of 807 cycles** (the 12 others on Meba, within 0.014 s). With Meba and
+  the Booster the two fell together (0.02-0.03 s apart), which is why 2026-11-28 read the rhythm as "the jump's own
+  cycle". It is **the swing + your gap**: 0.75 + 0.165 = 0.915, 0.60 + 0.196 = 0.796, 0.55 + 0.155 = 0.705.
+- **No jump is pressed before the swing's end** (the earliest: -0.035 s, on every state). With a swing longer than the
+  jump (JJ2) you add no jump and shoot no earlier: you stand 0.35 s and jump 0.09 s after the swing's end.
+- **With no swing in the way** (travel jumps: no attack since 0.25 s before the press, no cast in the second before):
+  the next jump press comes a median 0.13-0.25 s after the landing (p10 -0.04 to +0.07; before the landing on 2-19 %).
+  Not a chain: 3 travel jumps in a row happen 1-6 times a capture.
+- Not decided by these captures: whether a Booster is 1 tier or 2 by the footage alone (REF's lowest gap, 0.607 s, is
+  under tier 3's 0.65, so 2 fits); the swing to better than about 0.03 s (the MP step jitters by 0.2 s).
+
+### 9. The device and the rate (added 2026-12-10; `amend_rate.py grids | retime | rhythm | bot | moments`)
+- **The grid:** 7.5000 ms on the gaps of all five captures (R 0.95-0.99). R on the times is no device statistic: the
+  keyboard's phase steps across a pause (REF: 0.32 over the capture, 0.97-0.99 within a minute). November's captures
+  sit on 2 of the grid's 4 phases in every 30 ms (holds of 82.5, 90, 112.5, 120 ms ...), December's on all 4, so a
+  raw distance between the two groups is inflated (the jump hold: D 0.17 raw, 0.07 on a 30 ms lattice).
+- **A different grid alone** (REF's events re-timed onto an 8 ms poll, the board's): the attack key's hold moves by
+  D 0.131, loot's by 0.120, the gap inside a loot burst by 0.171 - 3 to 4 times the sampling floor (0.04); on M1 up to
+  0.279. **After each stream's times are dithered by half its own grid's period** every statistic is at or under
+  0.021 (M1: 0.070; with a 30 ms lattice on top: 0.031). Rounding alone does not do it.
+- **A rhythm at the looking rate.** Your keys show none: R at 33.33 ms is 0.004-0.020 (random: 0.007-0.015), z over 3
+  in 0-7 % of 60 s windows; your loot rhythm puts its own peaks near it (172 ms / 6 = 28.7 ms: R 0.19-0.24 on the
+  loot presses alone). **The bot's keys in M1's live run are locked to its own ticks:** the phase of a key inside its
+  tick has R 0.170 (n 336; random p95 0.091), downs and ups alike - brain v2's reaction pause is 5-30 ms wide on a 21
+  ms tick; on an even 33.3 ms tick the same pause gives R 0.30 by arithmetic. A fixed-period test does not see it at
+  uneven ticks (R 0.063 at the median period).
+- **Looking 30 times a second** (the kept replays of M1 and JJ2 at every frame and at every second frame): the
+  take-off is seen 0.012-0.016 s later at the median (JJ2's press -> air, p95: 0.053 -> 0.071-0.073 s); the MP step
+  0-0.016 s later; **the landing 0.017-0.033 s later, because the tracker's stand test counts the fall since the last
+  frame** (`graph.place`: at 30 every landing is one frame late and the air time reads 0.600 s for 0.582) - the rate
+  session's to settle (`docs/prompts/bot-fps.md`, `stand_step`). A landing predicted as the take-off + the air time
+  is within -0.07 .. +0.03 s of the landing seen on JJ2 (p5-p95), with long tails on Ant Tunnel IV (a flight cut
+  short by another platform: -0.41 s).
+
 ---
 
 ## The design
@@ -255,6 +359,9 @@ The Motor has the KeyDriver's verbs (`hold`, `tap`, `busy`, `cancel_taps`, `held
   start and drifting slowly, a small jitter per send, both rates measured from the recordings in step M2.
   **2026-12-08 (the user): no grid on the SendInput path, and M2's simulations go through the board (DECIDED
   2026-12-08, 4-5); whether the offline fake clock keeps one is the amendment session's.**
+  **2026-12-10: it keeps none.** No clock of ours makes a grid: an 8 ms poll moves the hand's statistics by 3-4 times
+  their floor and dithering both streams takes that out (part 9), so the grid is the device's and comparing across
+  devices is the likeness score's work (E5).
 - **No repeat of its own** behind a board: Windows repeats the board's held key. (The SendInput fallback repeats as
   the KeyDriver does today, with the delay and rate read from Windows' own keyboard settings, `SystemParametersInfoW`.)
 - **The focus guard** (phase 1): before each send the game must be the foreground window, else every key up and
@@ -278,8 +385,9 @@ The Motor has the KeyDriver's verbs (`hold`, `tap`, `busy`, `cancel_taps`, `held
   work), which then owns the serial port, the `Leonardo` and, with `--forward-keys`, the forwarder's hook.
 
 ### E3. The style file and the gesture library
-`tools/brain/style_fit.py CAP [CAP ...] --profile Beeperz --out styles/<name>.json` reads the bank's keys (and the
-kept replay where one exists) and writes:
+`tools/brain/style_fit.py CAP[@T0-T1] [CAP ...] --out styles/<name>.json` reads the bank's keys and each capture's kept
+replay **with the character as it was recorded** (the file of `profiles/recorded/` that names the capture; a capture
+no file names is refused) and writes (amended 2026-12-10: E7 says in what unit each part is kept):
 - **device:** the grid's period, jitter and drift; the share of events that share a tick. It describes the keyboard
   the capture was typed on (the user's own: 7.5 ms). Behind a board the Motor does not apply it (E2).
 - **gestures:** per kind, every recorded instance as its context and its times relative to the anchor key's down:
@@ -294,21 +402,24 @@ kept replay where one exists) and writes:
   | potion tap | the hold; its place after the last jump press | in a flight, walking, standing | 171 |
   | buff cast | holds and gaps of the taps until the cast's HUD step | - | 12 casts, 45 taps |
 - **tempo:** per key family, the correlation of one press with the next (measurement 1).
-- **anticipation:** the gap from an expected event to the next gesture (landing -> the next jump press; the swing's
-  end -> the next attack press), by "continuing a run" or not.
+- **after the body is free** (2026-12-10; it was "anticipation"): the gap from `free_at` - the later of the swing's
+  end and the landing (E7) - to the next jump press (a median 0.09-0.15 s on five states, p10 0.03-0.095, p90
+  0.165-0.255) and to the next attack press (0.155-0.196 s), by "continuing a run" or not; after a jump with no shot,
+  the gap from its landing (0.13-0.25 s). All on the key log's clock: the landing is the jump press + the air time,
+  never a frame's time (part 7's offset).
 - **reaction:** stimulus -> first key delays. Measured so far: a mob in the hit box in front with no swing running ->
   the cast: p50 0.11, p70 0.22, p90 0.70 s. The others (a drop landing near, HP falling under the line, a platform
   cleared) are fitted in PLAN-utility's step 6 from the events; until then one default (a normal with an
   exponential tail, never under 0.08 s).
 - **the hand table:** which keys go down while which are down, and how often (measurement 1's last rows).
 
-**A draw** (`library.py`) = a smoothed bootstrap: one recorded instance of the wanted context chosen at random (never
+**A draw** (`library.py`) = a smoothed bootstrap: one recorded instance of the wanted context and of the attack-speed tier nearest
+to ours (E7) chosen at random (never
 the one used last), each of its times moved by a small random amount scaled to that time's spread among the
 instances, then stretched by the tempo. The tempo is one slow number per key family that moves a little at every
 press (an autoregression whose strength is the measured correlation), so a stretch of quick presses stays quick for a
 while. Whole instances keep what a per-key distribution loses: the chord's 37 ms, the two holds moving together,
-which key comes up first. Nothing is replayed verbatim, and the grid comes last: the board's own (the fake clock's in
-the offline tests).
+which key comes up first. Nothing is replayed verbatim, and no grid is added: the board makes its own (E2).
 With humanizing off (tests): each kind's most central instance, no grid, no reaction delay.
 
 ### E4. The Motor: the brain's one door to the keys
@@ -323,11 +434,13 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
 ```
 - **Roles, never keys:** an intent names a role of the class profile (attack, jump, loot, an item's `use`, a buff's
   skill); the Motor looks the key up (`profiles/<character>.toml`).
-- **Anchors:** `anchor=None` = now + a reaction delay. `anchor=("landing", gap)` or `("swing_end", gap)` = the
-  expected moment (`motor.expect`: take-off = jump-down + 0.049 s; landing = take-off + the air time; both from the
-  facts registry, measured live) + a gap drawn from the style's anticipation table. So a run of jump-shots keeps
-  your 0.705 s rhythm without waiting to SEE each landing. When perception then shows otherwise (knocked back, no
-  floor), the brain cancels the handle and plans again.
+- **Anchors** (amended 2026-12-10): `anchor=None` = now + a reaction delay (half a frame period and the tick's own
+  time taken off it: E7). `anchor=("free", gap)` = `motor.expect.free_at` - the later of the swing's end (the cast's
+  "sent" time + `us.swing_s`) and the landing (the take-off + `us.air_s`; the take-off = the jump's "sent" time +
+  `us.takeoff_lag_s`, corrected by the first air frame) - + a gap drawn from the style's table; `("landing", gap)` and
+  `("swing_end", gap)` name one of the two. So a run of jump-shots keeps your rhythm - the swing + your gap: 0.915 s
+  on JenkinsJob2, 0.796 s on the reference - without waiting to SEE a landing, on any character. When perception then
+  shows otherwise (knocked back, no floor), the brain cancels the handle and plans again.
 - **The hand rules:** a gesture needing a combination the hand table never shows is held back until it fits: no
   loot press while jump or attack is down, no buff key in a chord; a potion tap is placed in its own window of the
   flight (0.10-0.95 s after the jump press) and not within 60 ms of a chord's downs - unless the brain marks it
@@ -335,8 +448,10 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
 - **The game's own rules stay** (rules/brain.md): one press = one swing; a direction key released during a swing is
   dropped, so a turn is sent before the chord, never inside a swing; a held attack key casts again with no new
   press (the profile's `hold`).
-- **Expectations, checked by the brain:** each cast expects its MP step within 0.35 s; each jump its take-off within
-  0.1 s; the facing follows the walk keys sent. A miss is an event for the brain, not a retry inside the Motor.
+- **Expectations, checked by the brain** (windows amended 2026-12-10): each cast expects its MP step - the skill's
+  cost from the facts - within `us.cast_lag_s` + 0.2 s + one frame period (0.35 s + a period until measured); each
+  jump its take-off within `us.takeoff_lag_s` + 0.05 s + a period (0.12 s until measured); the facing follows the walk
+  keys sent. A miss is an event for the brain, not a retry inside the Motor.
 
 ### E5. The likeness score (`tools/brain/likeness.py`)
 - **The statistics:** `keys_anatomy.py`'s, per stream: the grid's period and R, each key's hold quantiles, the hold-
@@ -361,6 +476,27 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
   gated on the hand's statistics and the two grids are only reported. In phase 2 no hook can run on the game's PC:
   the bot's stream there is the Motor's own log.
 
+- **Amended 2026-12-10.** (a) **Every stream is dithered before its hand statistics are taken:** each event's time is
+  moved by a uniform plus or minus half that stream's own grid period (3.75 ms for the bank's, 4 ms for the board's,
+  3.75 ms for the fake clock's, which has none), and the distances are taken on a 30 ms lattice - part 9's
+  measurement (an 8 ms poll alone: D up to 0.28; prepared so: at most 0.03). So the hand's statistics are graded
+  across devices, and question 5's recording is not needed for them. The device's statistics are reported, never
+  gated: the period and R **on the gaps**, the share of events that share one report (yours 0.8-1.1 %; an 8 ms poll
+  1.4-1.9 %).
+  (b) **The check against the bot's own ticks:** the phase of each key event inside the tick it follows (the run's
+  `ticks.jsonl`; offline: the harness's ticks) has R at most sqrt(3 / n), the 95th percentile of random phases (M1's
+  live run with brain v2: 0.170 against 0.091). And blind, as another program would test it: R of the key times at the
+  looking period over 60 s windows, z over 3 in at most 10 % of the windows (yours: 0-7 %).
+  (c) **The fit and the grade** (stop rule 3 as amended): fitted on REF's parts 1, 2, 4, 5, 7, 8, on JJ2's first and
+  last thirds, on M1 and M3; graded on REF's parts 3 and 6, JJ2's middle third and M2. Each graded stretch is
+  re-synthesized with the facts of its own recorded state and held against the floor of its own state (the graded
+  stretch against the fitted stretches of that state). The harness hands the Motor its intents only at ticks, 30 a
+  second, as the live brain will.
+  (d) **Through the board for the gate** (DECIDED 2026-12-08, 5): development and the three states' tables run on the
+  fake clock; the gate's last row plays REF's part 3 re-synthesized (9.8 minutes) through the real clock and the board
+  in two runs of at most 5 minutes (stop rule 6; the keys typed as F13-F24 and read back by this PC's hook) and grades
+  the stream the hook saw.
+
 ### E6. What this plan does not do
 The mouse (PLAN-mouse-logger.md is another session's; the board has mouse commands, the Motor sends none); fatigue
 over hours; typing chat; a second keyboard layout. Hiding that input is injected was "not a goal" on 2026-11-29;
@@ -369,6 +505,62 @@ board's firmware, its USB identity and the forwarder's rule (`forward.py`'s docs
 they are (stop rule 7). The card perception and the second PC's own measurements are PLAN-card-perception's and
 PLAN-second-pc's: phase 2 uses their results. The closed-loop movement skills (`moves.py`, `travel.py`) keep their
 logic and only send their keys through the Motor.
+
+### E7. The character as a variable: which number is read from where (2026-12-10, PROPOSED)
+The user (2026-12-08): "I imagined the attack speed, range, move speed, jump height to be variable, not a model matched
+exactly on Beeper's state ... But the core principles and gameplay stay." So no number of one character is written
+into the code or into a gate. Each comes from one of three places.
+
+**1. The character file and the client files -> the facts registry (`track/facts.py`): calculated, never tuned.**
+`profiles/<character>.toml` lists the weapon, every skill with its level, and the Speed and Jump its items give; a
+running buff adds its bonus while it runs (DECIDED 2026-12-08, 8). Checked against the footage in part 7.
+| Fact | How it is calculated | JenkinsJob2 (level 13) | Beeperz, the reference | The final state (DECIDED 9, 11) |
+|---|---|---|---|---|
+| `us.speed`, `us.jump` | the file's base + the bonus of each passive and each running buff | 100, 100 (Speed 110 for 30 s after Nimble Feet) | 110, 101 with Haste 1 | 140, 120: the caps |
+| `us.walk_speed` px/s | 125 x (Speed + 20) / 100 | 150 | 162.5 | 200 |
+| `us.climb_speed` px/s | Speed + 20 | 120 | 130 | 160 |
+| `us.jump_speed` px/s; `game.gravity` | 5.485 x Jump; 1,947 px/s^2 (both measured: part 7; the rule's 5.55 and 2,000 kept beside them) | 548 | 554 | 658 |
+| `us.air_s`; `us.apex_px` | 2 x jump speed / gravity; jump speed^2 / (2 x gravity) | 0.563 s; 77 px | 0.569 s; 79 px | 0.676 s; 111 px (no footage above Jump 101) |
+| `us.hop_px`: a jump with a walk key held to its landing | walk speed x air time | 85 | 92 | 135 |
+| `us.attack_speed`; `us.swing_s` | the weapon's tier + a running Booster's change; 0.80 s x (10 + tier) / 16 | 5; 0.75 s | 2; 0.60 s (4; 0.70 s without the Booster) | 2; 0.60 s |
+| `us.throw_px`, the reach R | 200 + Keen Eyes' `range` at its level | 300 | 400 | 400 |
+| the throw's box | sideways: a mob's body box inside 0..R in front; up and down: 75 px above to 110 px below our feet **at the cast's moment** - in a jump our feet are up, so a mob on the platform above can be hit (measured: PLAN-utility measurement 7) | | | |
+| a cast's MP; a buff's length and cooldown | `skills.json` at the skill's level | 8; no buff to keep up (Nimble Feet and Recovery have cooldowns) | 16; 100 s | 16; 300 s |
+| `game.punch_px` | 65 (the user, 2026-11-28; meowdb): the footage cannot show it - you never shoot from the ground that close | | | |
+
+**2. The run itself: measured live, a `fact` with its n, never copied from a recording.** The delay from a key's "sent"
+time to what the picture shows - `us.takeoff_lag_s` (jump press -> the first air frame) and `us.cast_lag_s` (attack
+press -> the MP step) - because it holds the path's own lag (part 7: 0.013-0.080 s between three recordings on one
+PC) and a frame's age; a mob kind's casts a kill; a potion's step; EXP a second. Each starts from a config value and
+takes the run's median after 5 cases.
+
+**3. The style file (`styles/<name>.json`: the player), in units that hold no character:**
+- **Seconds, for what the hand does** - the same on both characters within one capture's own drift (part 6): every
+  key's hold, the tempo, the loot burst, the reaction delays, the gaps after the body is free (part 8).
+- **Whole instances, by recorded state.** A jump-shot's instance keeps the capture it was cut from and that capture's
+  facts (`profiles/recorded/<character>-<date>.toml` names the capture). A draw takes instances of the attack-speed
+  tier nearest to ours (the chord's offset is 0.037 / 0.052 / 0.067 s at a swing of 0.55 / 0.60 / 0.75 s); a kind with
+  under 30 instances at that tier takes the next tier's too. The final state's tier is the reference's: 1,491 chords.
+- **Fractions of a fact, for space:** a distance in units of R, a jump's travel in units of the hop.
+- **Situations, for choices** (PLAN-utility B5): never a share per map or per character.
+
+**The rule of the rhythm** (it replaces "the jump cycle"): the body is free at `free_at` = the later of the swing's end
+(the cast's press + `us.swing_s`) and the landing (the take-off + `us.air_s`); the next gesture of a run starts a
+drawn gap after it. On JenkinsJob2 the swing ends 0.25 s after the landing, on the reference 0.08 s after it. **At the
+final state the landing comes 0.03-0.04 s after the swing's end** (0.676 s in the air against 0.052 + 0.60 s) - a case
+no footage holds (question 8): the same gap is used after it, giving a cycle of about 0.80 s, and the first footage
+with Haste 10 or more checks it.
+
+**The rate** (the user, 2026-12-10: the bot looks 30 times a second, `--bot-fps`; recordings stay 60):
+- Every window in this plan is in seconds; nothing counts frames or ticks; the rate is the one config value the rate
+  session builds (`docs/prompts/bot-fps.md`, branch `bot-fps`; M3 needs it merged).
+- A frame is up to one period old when the brain sees it. Where a delay is drawn from the user's (a reaction), half a
+  period and the tick's own time are taken off it, never under 0.02 s; where a delay is measured on the run (the lags
+  above), the frame's age is already in it. A landing is never waited for: it is the take-off (the first air frame's
+  time minus half a period) + `us.air_s`.
+- **No key event is due at a fixed lag after a frame.** Every due time is an anchor plus a draw whose spread is at
+  least one frame period; what would be due sooner (a key let go at once) gets a uniform 0..1 period added. The
+  likeness score checks it against the run's own ticks (E5).
 
 ---
 
@@ -385,12 +577,14 @@ M1 and M3-M5 are proposed (the amendment of 2026-12-06).
 | # | What | Gate | Effort |
 |---|---|---|---|
 | **M1** | **Phase 1. The Motor's shell and its key clock, through the board.** `motor/clock.py` (the thread: due times, sleep then spin, cancel, its log), `motor/motor.py` with the old verbs, the heartbeat from `motor.tick`, `--motor new` for `run` / `serve` / `goto` beside `--arduino PORT [--forward-keys]`; `tools/hw/motor_bench.py` (a scripted key stream through the Motor and the board, read back by this PC's key hook; `--driver old` = today's KeyDriver); our sent keys handed to the tracker (`Us.update(..., keys=)`, the measurers, the events of `track/events.py`: casts and our hits need them - PLAN-tracker step 9's duty, the user 2026-11-29) | **Tests** (a fake serial port: no board, no game): the old verbs' behaviour as `tests/test_keys.py` states it; behind a board no second key-down for a held key; focus lost or the link lost -> every key up within one tick; no heartbeat once the ticks stop, so the fake board's dead-man fires 1.0 s later, and a `motor.tick` after a gap over 1.0 s releases first; no key left down after stop; the bot's release leaves a key the user holds through the forwarder; `tests/test_leonardo.py` and `test_forward.py` green, unchanged. **Timing on the board** (no game: the board in this PC, Notepad in front, the user's hands off, the real perception running in the main process - `tools/perf/bench.py`'s replay, in the main folder; 5 minutes of the keys of `20261126_202434_4#0`): a command written after its due time p99 <= 1.0 ms, max <= 8 ms (one poll); seen by this PC's hook after its due time: p50 / p99 / max reported beside measurement 5's 5.27 / 8.97 ms, no key over 18 ms; a hold as seen within 9 ms of the hold asked on >= 99 % of presses; 0 keys lost, doubled or out of order; 0 flagged injected; the grid as seen (period, R) and the same numbers for today's KeyDriver (`--driver old`, the "before") reported. **Live** (`serve --arduino COM8 --motor new`, brain v2, 3 minutes on the map and character of the comparison hunt `runs\v2\20261205_233507_1`): the hunt runs as before by the user's eye; `keys.jsonl` written; 0 keys down longer than 3 s but walk keys; the board's line: 0 refused, dead-man 0; `late` p99 <= 1.0 ms; F8 during a held walk key leaves nothing down (the stuck key of 2026-12-06), once more with `--forward-keys`. `bot speed` not slower than the baseline | high |
-| **M2** | **Phase 1. The style file, the gestures, the likeness score** (offline, no board: the fake clock applies the recordings' own grid - E5). `tools/brain/style_fit.py`, `motor/library.py`, `motor/gestures.py`, the anchors and the hand rules in `motor.py`, `tools/brain/likeness.py` | **Fit** on `20261126_200826_2#0` + `20261127_235920_1#2`, **graded** on `20261126_202434_4#0` (stop rule 3). Re-synthesis: every statistic of E5 within the user-against-user distance + 0.05 (the table printed); the classifier's AUC <= the user-against-user AUC + 0.05; today's KeyDriver's AUC reported beside it. No instance replayed: in 10 synthesized minutes no three neighbouring events share their gaps to 0.1 ms with a recorded instance. Deterministic with humanizing off. A draw costs <= 0.05 ms | xhigh |
-| **M3** | **Phase 1. The gestures live, through the board** (`python -m neuro motor-check --character Beeperz --arduino COM8` - 2026-12-08: on JenkinsJob2, its gates restated by the amendment session; about 60 s on a quiet platform, the user watching): walk both ways, turns, jumps, a run of 12 jump-shots at nothing, 3 ground shots | a take-off 0.03-0.08 s after the jump press ("sent", E2) on >= 95 % of jumps; an MP step after >= 95 % of the attack presses made with MP and no swing running; the run's steady rhythm (the median of its cast -> cast gaps) within 0.03 s of the user's 0.705 s; the facing belief right on every shot (the star flies where we believe: by the user's eye); the board's line: 0 refused, dead-man 0; the live stream's likeness (this PC's key hook's log of the run) as M2's gate on the hand's statistics, its grid beside the user's forwarded keys' when that recording exists (E5) | medium |
+| **M1b** | **The character's facts** (new 2026-12-10; no key is pressed). `track/facts.py` calculates what E7's first table lists from the profile and the client files (walk, climb, jump speed, air time, apex, hop, the reach, the throw's box; gravity and the jump's factor as measured, the rule's numbers beside them), and again whenever a buff is cast or runs out: the buffs running (the events' buff casts + each buff's length from the files) are handed to `add_profile(active=)`, so `us.speed`, `us.jump`, `us.attack_speed` and what follows from them change as `fact` events. The live lags (`us.takeoff_lag_s`, `us.cast_lag_s`) join `track/measure.py`; a measured walk or air time that leaves its calculated value by over 3 % is a log line naming the fact (the profile lacks an item or a buff), not a new value. `config.Events`' reach and flight, measured for one character, come from the facts: the box of E7, and the hit and die poses' delay as a share of the swing + the star's flight a px + the path's lag (fitted in this step on the five kept replays; this session's first look: 0.58 and 0.76 of the swing, 1.1-1.4 ms a px). `tools/brain/capload.py` gives a capture its recorded character | **Tests:** the three recorded states give E7's table (walk 150 / 162.5, air 0.563 / 0.569, apex 77 / 79, hop 85 / 92, swing 0.75 / 0.55 / 0.60, reach 300 / 400) and the final state's column; Haste cast and run out = two `fact` events for each of speed, walk, climb, hop; a Booster's for the swing; Nimble Feet's 30 s; a buff whose level is "?" adds nothing and is named. **Against the footage** (the five kept replays, no GPU): the calculated walk within 1 % of part 7's, the air time within 0.01 s, the apex within 2 px, the hop within 5 %, climbing within 2 %; no gap between two casts under `us.swing_s` but the double MP steps part 7 names, each listed; the mob that reacted inside the box on >= 99 % of casts. **The events** (`tools/perc/track/replay_events.py`): on the two Ant Tunnel IV captures every row of PLAN-tracker step 5b as it was, or one case apart with the case named; on JJ2's and REF's kept replays the casts confirmed, our hits and "by us" by chance reported, by chance <= 1.5 % (step 5b: 0.97 / 0.88 %). `bot speed` not slower than the baseline | high |
+| **M2** | **Phase 1. The style file, the gestures, the likeness score** (amended 2026-12-10; needs M1b). `tools/brain/style_fit.py` (each capture with its recorded state: E3, E7), `motor/library.py` (instances by tier), `motor/gestures.py`, the anchor "free", the hand rules and the frame rule in `motor.py`, `tools/brain/likeness.py` (dithering, the 30 ms lattice, the classifier, the two tick checks), the re-synthesis harness with its 30 ticks a second | **Fit and grade** as E5 (c) (stop rule 3). **Per graded state** (REF's parts 3 and 6; JJ2's middle third; M2), on the fake clock: every hand statistic of E5 within that state's floor + 0.05 (the table printed); the classifier's AUC <= that state's floor AUC + 0.05, today's KeyDriver's beside it; the steady rhythm (the median of the cast -> cast gaps between the swing + 0.07 s and the swing + 0.33 s) within 0.03 s of the graded stretch's own; the tick-phase R <= sqrt(3 / n) and the blind check (E5 b); a landing predicted from the take-off at every second frame within 0.035 s of the landing seen at every frame on >= 90 % of JJ2's same-platform jumps. **The final state** (no footage: arithmetic only): with E7's last column, 10 synthesized minutes hold no jump key-down before `free_at`, no attack key-down inside a swing beyond the user's double-tap rate, and a steady rhythm = the later of the swing's end and the landing + the drawn gaps, within 0.03 s. No instance replayed: in 10 synthesized minutes no three neighbouring events share their gaps to 0.1 ms with a recorded instance. Deterministic with humanizing off. A draw costs <= 0.05 ms. **Through the board** (E5 d; the user's go, Notepad in front, two runs of at most 5 minutes): the stream this PC's hook saw passes the same statistics table and AUC as the fake clock's for REF's part 3; `late` p99 <= 1.0 ms; 0 keys lost, doubled or out of order; the grid as seen and the share of events in one report reported | xhigh |
+| **M3** | **Phase 1. The gestures live, through the board, on JenkinsJob2** (amended 2026-12-10; needs the rate session merged: the bot at 30 a second). `python -m neuro motor-check --character JenkinsJob2 --arduino COM8` on Perion Street Corner (its reference's map; question 9), about 90 s on a quiet stretch of the long floor, the user watching: walk both ways 3 s each, turns, 6 jumps in place, 6 with a walk key, a run of 12 jump-shots at nothing, 3 ground shots, the attack key held through 4 casts | **Works on any character** (pass / fail; every number from the facts of the profile in use): a take-off after >= 95 % of the jump presses made standing with no swing running, inside the run's own median lag +- (one frame period + 0.02 s), the median <= 0.12 s; an MP step of the skill's cost after >= 95 % of the attack presses made with MP for a cast and no swing running, within 0.35 s + a period; the held key casts every `us.swing_s` +- 0.05 s; in the run of 12 no jump key-down before the swing's end, and the median cast -> cast gap within 0.04 s of `us.swing_s` + the style's two gaps for that state (JenkinsJob2: 0.75 + 0.094 + 0.067 = 0.91 s; the user's own: 0.915); measured against calculated: the walk within 3 %, the air time within 0.02 s, a walking jump's distance within 8 % (150 px/s, 0.563 s, 85 px); the facing belief right on every shot (the star flies where we believe: by the user's eye); the tick-phase R <= sqrt(3 / n) (E5 b); the board's line: 0 refused, dead-man 0; `late` p99 <= 1.0 ms; nothing down at the end. **Like the user** (reported beside JJ2's reference, not gated): the live stream's hand statistics by M2's table (this PC's key hook's log, dithered), the chord's offset beside the user's 0.067 s, the grid as seen | medium |
 | **M4** | **Phase 2. The Motor with no game window on this PC.** Waits for PLAN-card-perception's step 5 (the card perception feeding the tracker, `serve --card --observe`) and PLAN-second-pc P4 (the delay from a key to its picture). The board's USB plug in the second PC; `--card` beside `--arduino PORT`: no window of this PC is looked for, focused or guarded; the guard = the card's picture shows the game in its place (the window found, the scene camera found), else every key up; the path's delay in the windows of `motor.expect`'s checks and taken off the drawn reaction delays (never under the style's floor); the forwarder for two PCs (the user's keyboard here, typed by the board there and logged here - the only record of the user's keys on the second PC; nothing to swallow there) | **Tests:** the picture lost -> every key up within one tick, and nothing pressed by itself when it is back; the delay's arithmetic on a recorded card stream. **On the second PC** (the user at both PCs; judged by the card's picture and the user's eye): with a walk key held, the bot killed, then the serial cable pulled - the character stops within 1.0 s + the path's delay + 0.1 s, 3 of 3 each (PLAN-second-pc stop rule 3); the HDMI cable pulled - it stops, by the user's eye on the second PC's own screen, 3 of 3; nothing held after F8, 5 of 5; 2 minutes of the user's forwarded play: 0 commands refused, dead-man 0, and the user's word that it plays as their own keyboard does there | high |
-| **M5** | **Phase 2. The gestures on the second PC:** M3's run through the card (`motor-check --card --arduino PORT`, the user watching the second PC) | M3's gates with every frame's time corrected by the path's delay: the take-off, the MP step, the 0.705 s rhythm, the facing; the board's line: 0 refused, dead-man 0; the likeness on the Motor's own log (no hook can run there) against the user's forwarded keys of M4, on the hand's statistics. The windows that depend on the delay's spread (the take-off's) are fixed when P4 is measured, before the session starts | medium |
+| **M5** | **Phase 2. The gestures on the second PC:** M3's run through the card (`motor-check --card --arduino PORT`, the user watching the second PC) | M3's gates with every frame's time corrected by the path's delay: the take-off, the MP step, the rhythm, the facing; the board's line: 0 refused, dead-man 0; the likeness on the Motor's own log (no hook can run there) against the user's forwarded keys of M4, on the hand's statistics. The windows that depend on the delay's spread (the take-off's) are fixed when P4 is measured, before the session starts | medium |
 
-M2 is offline and can run beside PLAN-utility's step 1 (different files). M1 before both. Loot bursts, potion taps and
+M1b comes before M2 and before PLAN-utility's step 1: both read the facts. M2 is offline but for its last row and can
+run beside PLAN-utility's step 1 (different files). Loot bursts, potion taps and
 buff casts are checked live inside PLAN-utility's steps (they need drops, damage and a buff running out). **Phase 2
 blocks nothing of phase 1 or of PLAN-utility**, whose steps and live gates all run on this PC through the board. M4
 starts when its two inputs exist; whether PLAN-utility's live gates are repeated on the second PC is decided then.
@@ -490,13 +684,14 @@ with 1658114, a claw's box 0-250 px; Perion Street Corner; brain v2; graded by t
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
    on the user's word, is the clock as approved on 2026-11-29 - its own process, owning the serial port (E2, "The
    fallback") - not a looser gate.
-3. What is fitted on one capture is graded on another, never on itself.
+3. What is fitted on one capture is graded on another, never on itself. (2026-12-10, proposed - question 6: where a
+   state has one capture, a stretch of it that the fit never read counts as another: REF's parts, JJ2's thirds.)
 4. Anything the game does with our keys that the user's own keys do not show (a dropped press, a swing that does not
    start): stop with the frames and the key log, read by the `run-analyst` agent.
 5. A key left down after a stop, a focus loss or a crash test: stop - it is the layer's first duty.
 6. One live run at a time; nothing presses keys while the user records or plays. The board types into whatever
    window is in front: a bench run starts only on the user's word, with Notepad (or the tool's own sink window) in
-   front, never the terminal; it lasts at most 5 minutes and ends with release-all.
+   front, never the terminal; it lasts at most 5 minutes and ends with release-all. (M2's gate plays two such runs: E5 d.)
 7. A step would need a change in the firmware, the board's USB identity or the forwarder's rule: stop and ask - they
    are measured as they are (`docs/arduino.md`). `leonardo.py`'s heartbeat is M1's to change, nothing else of it;
    M4's forwarder for two PCs is a new mode beside the one-PC rule, which stays as it is.
@@ -504,6 +699,9 @@ with 1658114, a claw's box 0-250 px; Perion Street Corner; brain v2; graded by t
    but the user's own forwarded keys (PLAN-second-pc stop rules 4 and 5).
 9. Phase 2: a step would need the card perception to behave differently: stop and ask - the fix goes into
    PLAN-card-perception. M4 or M5 started without its two inputs: stop and say which is missing.
+10. A fact calculated from the character file leaves what the footage or the run shows by more than its tolerance
+    (M1b, M3): stop with both numbers. The profile lacks an item or a buff, or a rule is wrong: no constant is tuned,
+    and no fact is replaced by a measured value, to make a gate pass.
 
 ## Questions for the user
 **Answered 2026-11-29: all three "yes"** - the 7.5 ms grid, the clock as its own elevated process, the presses that do
@@ -545,82 +743,40 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
    forwarder is your normal play ("1-2 dropped keys" were possible on 2026-12-06). Without it the live likeness is
    gated on the hand's statistics and the two grids are only reported (E5).
 
+**Open (2026-12-10, the amendment):**
+
+5. (asked again) **A recording of your own play through the board?** What changed: the hand's statistics no longer need
+   it (E5 a: dithering takes a grid's effect out - measured). It would still give the device's side like for like (the
+   share of events in one report) and show that the forwarder does not change your play. Recommended: not now; 10
+   minutes on JenkinsJob2 before M4, where your forwarded keys are the only record of you anyway.
+6. **Stop rule 3 read by stretches** where a state has one capture (REF's 80.9 minutes in 8 parts, JenkinsJob2's 16.6
+   in thirds): OK? Recommended: yes. REF drifts inside itself (the attack hold's median 0.113 -> 0.157 s), so a fit on
+   its first hour graded on its end would grade the drift; the fitted and the graded parts are interleaved instead.
+7. **A new step M1b before M2** (the facts calculated from the character file; the events' reach and flight from
+   them): OK? It is where "Speed and jump are calculated, not measured" is built and checked on the footage.
+8. **The final state's rhythm is an extrapolation:** at Jump 120 the landing comes 0.03-0.04 s after the swing's end,
+   and no footage has the landing as the later moment inside a run. The plan uses your same gap after it. OK to go on
+   so, with a recording asked for when a character has Haste 10 or more?
+9. **JenkinsJob2's live map: Perion Street Corner** - the only one of the three with its own reference (the same
+   character on the same map: every "like the user" number has a baseline with nothing else changed), a long flat
+   floor, mobs of 1 to 5 casts, 5 touches in your 16.6 minutes. Its risk is perception's, not this plan's: M1's live
+   run did not recognise the map at its start (after the client patch of 2026-12-09). OK - with Line 1 <Area 1> next,
+   when JenkinsJob2 outgrows it?
+
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
+(The amendment session's prompt was here: run on 2026-12-10; in git at 21fa860.)
 ```text
-Plan amendment (Fable, max): the character as a variable - PLAN-motor.md and PLAN-utility.md. A planner session:
-measure and prototype first, then amend; the amended sections are PROPOSED until the user's OK; nothing is built in
-neuro/. The two reference captures (filed 2026-12-10, 0 frames dropped): JenkinsJob2's `20261210_001917_1#0`
-(Perion Street Corner, 16.6 min, level 13, labels thief, farming, jj2-reference; the map of M1's live run) and
-Beeperz's `20261210_103325_2#0` (Line 1 <Area 1>, 80.9 min, level 33, Steel Titans (Fast, 4) + Claw Booster, labels
-assassin, farming, reference, claw4). Their kept replays: `F:\dev\maple-corpus\work\<cap>\track\`, each with its own
-tag picture `self_tag_gray.npy` beside it - if either is missing, stop and say so. (Made 2026-12-10: the scene camera
-on every frame of both; our tag missed on 1.6 % of JenkinsJob2's frames, 8.2 % of Beeperz's - his older captures
-5.7-6.2 % - most of it one 149 s stretch at 2762-2911 s and one of 14 s at 3536-3550 s. The 149 s is a rest: the
-user rested on a platform, the tag obstructed - a rest until the user moves (DECIDED 2026-12-08, 10); the 14 s is not
-looked at. The scripts and logs: the plan manager's
-scratchpad `kept\`, not kept.) Note: the reference is not on Ant
-Tunnel IV, where the Meba captures are, so between Beeperz's two attack speeds the map changes too; the spearman's
-30.6 min on the same map (`20261121_000219_2#0`) exists. Whether that confound matters and whether a short Ant Tunnel
-IV recording at the new speed is needed is the session's to say.
-The user's words (2026-12-08): "I imagined the attack speed, range, move speed, jump height to be variable, not a model
-matched exactly on Beeper's state. Lower level characters like JenkinsJob2 will be slower, less jump shots, less
-attack speed, less range, while higher level ones will be faster with longer range. But the core principles and
-gameplay stay." "The whole slow speed and low level is a temporary state, while the full speed (even faster than
-Beeper's) will be the more final state, so the low level fitting is less important."
-Read: PLAN-motor.md - "DECIDED 2026-12-08" (decided: do not reopen), E2-E5, steps M2-M3, the stop rules, the
-questions; PLAN-utility.md - "In short", the measurements, B2-B6, B11, B14, the steps and their gates, the
-questions; neuro/track/facts.py and neuro/profile.py (docstrings), profiles/Beeperz.toml; docs/game_rules.md (the
-swing length, the jump); tools/brain/ (keys_anatomy.py, jumpshot.py, capload.py) and tools/perc/track/dump.py (a
-kept replay); claude_architecture.md, the planner's role. Branch motor-build, in its worktree
-.claude/worktrees/motor-build (both plans are there).
-The bot's rate (the user, 2026-12-10; HANDOFF "Decided", `docs/prompts/bot-fps.md` on `dev`, built on branch
-`bot-fps`, maybe not merged yet): the live bot looks 30 times a second, a variable (`--bot-fps`); recordings stay 60.
-Both plans are based on it: every window in seconds, never in frames or ticks; the rate one config value; the gates'
-windows sized for a 33 ms frame (M3's take-off 0.03-0.08 s, the 0.03 s rhythm tolerance) or say why not; the perception's
-added delay (up to a frame) in the reaction delays; and a check in the likeness score that the bot's key times show
-no 33 ms rhythm.
-Answered by the user (DECIDED 2026-12-08, 9-10): the final state - the relative units scale toward it; JenkinsJob2's
-skills, levels and keys -> write profiles/JenkinsJob2.toml (job 400, weapon Beginner's Garnier, its tag picture
-beside it from its kept replay's `self_tag_gray.npy`; items' names "?" as in Beeperz's; run tests/test_profile.py);
-its live maps: three candidates - the session picks one (Perion Street Corner has JenkinsJob2's reference footage).
-Ask the user first if not yet answered: each character's items and buffs that change Speed or Jump (shoes, Haste's
-level), Beeperz's skill levels at the reference (Haste, Claw Booster, the passives still "?") - for his profile,
-whose weapon at the reference is Steel Titans (the Meba captures keep Meba).
-Questions the session answers, each with numbers:
-1. On the user's two characters, which statistics of the key stream and the play are the hand's (the same on both:
-   holds, chords, the anticipation gaps, the tempo) and which scale with the character (the shooting distance, the
-   cast rhythm, the shares of jump-shot / in place / ground / held, the hop, the visits' length)? Do the scaling ones
-   line up once made relative to the character's facts (the box, the swing, the air time, the walk speed)? Which do
-   not, and why? JenkinsJob2's facts (swing, air time, box with Keen Eyes 6, Lucky Seven's MP) from the client files
-   and its footage (its kept replay exists, with its own tag picture). Beeperz at two attack speeds (the Meba
-   captures: 3 + Booster; the reference: 4 + Booster, the terminal one - DECIDED 2026-12-08, 8): same character and
-   range, but not the same map (the note above).
-2. Every constant of Beeperz's in both plans (the 0.705 s cycle, the 0.63-0.70 s swing, the 85 px hop, the 65 px
-   punch zone, the shooting distances 131 / 214 / 344 px, rho's start, ...): read from the facts registry, or stored
-   relative in the style file - which, and in what unit. Speed and jump are calculated from the character file
-   (every item and buff that changes them listed there: DECIDED 2026-12-08, 8), not measured.
-3. The gates, split: "works on any character" (pass / fail on JenkinsJob2: the rhythm against its own swing and air
-   time, the MP step a cast, no shot out of range, 0 stuck, 0 deaths, no key left down, the brain's ms) and "like the
-   user" (reported beside the user's until a character near the final state). M3's gates and PLAN-utility's live
-   gates restated for JenkinsJob2 on its map, through SendInput for PLAN-utility (DECIDED 2026-12-08, 3).
-4. M2 graded through the board (DECIDED 2026-12-08, 5): what runs on a fake clock during development and what goes
-   through the board for the gate (stop rule 6: at most 5 minutes a run, Notepad in front, the user's go); whether the
-   offline fake clock keeps a grid; question 5 (a recording of the user's play through the board) asked again.
-5. PLAN-utility question 2 (rest), waiting for this reference: the user's rests on the 80.9 minutes (when, where, how
-   long, after what), shown to the user so that they answer it; and the reference's 5-minute windows for step 6's
-   band and drift (16 windows).
-6. New classes and play styles later (the user, 2026-12-10: wanted in the future; "I want to focus on assassin for
-   velocity"): no other class is designed, tested or built now - not even on paper. Only the seam is kept: Combat's
-   options generated from the profile's skills (single / area / mobility / buff, hold, range) rather than hard-coded
-   assassin shots, the gesture kinds keyed by what a skill does, the habit table's features named per option; and
-   one short list of which parts of both plans would be code and which data for a new class. Not at the assassin's
-   cost: where the seam would slow the assassin's steps, say so and keep the assassin's way.
-The measurements of 3 calls or more go to subagents (Opus or Sonnet, medium; CLAUDE.md's brief: the question, the
-data, what is ruled out, no expected answer; method, n, spread, "what surprised me"); their scripts in tools/brain/,
-their outputs in F:\dev\maple-corpus\work\utility-plan\amend\. Not this session's: M1's live run; anything in neuro/.
-Output: both plans amended (a dated "AMENDED" paragraph at each plan's top naming what changed), the M2 and M3 prompts
-and PLAN-utility's step prompts rewritten, the questions for the user listed. Commit on motor-build; end with the
-`handoff` skill.
+Motor, step M1b (the character's facts; Opus, high). Needs the user's OK of the amendment of 2026-12-10 (question 7).
+Read PLAN-motor.md - "What was measured" parts 7-8, E7, step M1b, stop rules 1, 3 and 10 - PLAN-utility.md measurement 7
+(the throw's box, the reaction's delay), neuro/track/facts.py, measure.py and events.py (docstrings), neuro/profile.py,
+config.Events, profiles/ and profiles/recorded/, tests/test_track_registry.py and test_profile.py,
+tools/perc/track/replay_events.py, tools/brain/amend_move_q1.py and amend_shot.py (how each fact was measured; their
+outputs: F:\dev\maple-corpus\work\utility-plan\amend\move\ and shot\). Branch motor-build, in its worktree. Tests
+first. Build: the facts of E7's first table, calculated in track/facts.py from the profile and the client files and
+again when a buff starts or runs out; the two live lags in track/measure.py; the 3 % line; config.Events' reach and
+flight from the facts; capload.py's recorded character. No game, no GPU: the gate is the tests, the five kept replays
+and replay_events. A calculated fact that leaves the footage by more than its tolerance: stop with both numbers (stop
+rule 10) - nothing is tuned. Numbers into the plan under "Step M1b".
 ```
 ```text
 Motor, step M1 (phase 1: the Motor's shell and its key clock, through the Arduino board). Needs the user's answer 4.
@@ -639,22 +795,26 @@ before a speed number is taken); the live 3 minutes with the user. Numbers into 
 missed: stop.
 ```
 ```text
-Motor, step M2 (phase 1: the style file, the gestures, the likeness score). Needs M1, the user's answers 1 and 3, and
-the amendment session (DECIDED 2026-12-08, 6): this prompt is rewritten by it.
-No board, no game: the fake clock applies the recordings' own grid (E2, E5). Read
-PLAN-motor.md - measurements 1-2, E3-E5, step M2, the stop rules - and tools/brain/keys_anatomy.py, jumpshot.py,
-jumpshot_kinds.py, capload.py. Branch motor-build. Build tools/brain/style_fit.py (-> styles/<name>.json),
-neuro/motor/library.py and gestures.py, the anchors and the hand rules in motor.py, tools/brain/likeness.py
-(numpy or torch only). Fit on 20261126_200826_2#0 and 20261127_235920_1#2, grade on 20261126_202434_4#0. Offline: no
-game. Numbers and the statistics table into the plan under "Step M2"; a gate missed: stop.
+Motor, step M2 (phase 1: the style file, the gestures, the likeness score; Opus, xhigh). Needs M1b and the user's
+answers 1, 3 and 6. Read PLAN-motor.md - "What was measured" parts 1, 6, 8 and 9, E3-E5, E7, step M2, the stop rules -
+and tools/brain/keys_anatomy.py, jumpshot_kinds.py, capload.py, amend_hands.py, amend_move_lib.py (a cycle on the key
+log's clock), amend_rate.py (re-timing, the tick phase). Branch motor-build. Build tools/brain/style_fit.py
+(-> styles/<name>.json: every capture with its recorded state), neuro/motor/library.py and gestures.py, the anchor
+"free", the hand rules and the frame rule in motor.py, tools/brain/likeness.py (numpy or torch only), the re-synthesis
+harness with 30 ticks a second. Fit and grade exactly as E5 (c). Everything on the fake clock first (no grid
+anywhere); then the gate's last row through the board: ask the user for the go, Notepad in front, hands off, two runs
+of at most 5 minutes, release-all at the end of each. Numbers and the statistics tables into the plan under "Step M2";
+a gate missed: stop.
 ```
 ```text
-Motor, step M3 (phase 1: the gestures live, through the board). Needs M2, the user's answer 5 and the user at the
-game with JenkinsJob2 (not Beeperz: DECIDED 2026-12-08, 2) on a quiet platform, the board plugged in, and M3's gates as
-the amendment session restated them. Read PLAN-motor.md - "The key path", E2, E4, E5's last
-point, step M3 - and docs/arduino.md. Branch motor-build. Build `python -m neuro motor-check` (with
-`--arduino PORT`; this PC's key hook logs the run), run it with the user watching, read the run with the run-analyst
-agent. Numbers into the plan under "Step M3"; a gate missed: stop.
+Motor, step M3 (phase 1: the gestures live, through the board, on JenkinsJob2; Opus, medium). Needs M2; the rate session
+merged (the bot at 30 a second - if it is not: stop and say so); the map recognised at F7 (if not: stop - it is
+perception's); and the user at the game with JenkinsJob2 on Perion Street Corner, the board plugged in, its profile's
+levels checked by the user that day. Read PLAN-motor.md - "The key path", E2, E4, E5, E7, step M3, stop rules 4-6 and
+10 - and docs/arduino.md. Branch motor-build. Build `python -m neuro motor-check` (`--character`, `--arduino PORT`;
+this PC's key hook logs the run), run it with the user watching, read the run with the run-analyst agent. Every gate
+number comes from the facts of the profile in use, none from this prompt. Numbers into the plan under "Step M3"; a gate
+missed: stop.
 ```
 ```text
 Motor, step M4, then M5 in its own session (phase 2: the second PC). Start only when PLAN-card-perception's step 5 is
@@ -673,6 +833,7 @@ tools\brain\keys_anatomy.py CAP [CAP ...] [--roles assassin|spearman] [--out FIL
 tools\brain\jumpshot.py "20261126_200826_2#0"                                              # measurement 2
 tools\brain\keydriver_timing.py [--load] [--res-1ms]                                       # measurement 3
 tools\brain\proto_motor_clock.py [--where thread|process] [--load]                         # measurement 4
+tools\brain\amend_hands.py ; amend_move_q1.py ; amend_move_q2.py ; amend_rate.py grids|retime|rhythm|bot|moments   # 6-9 (2026-12-10)
 ```
 Measurement 5's tools (`tools\hw\`, the Arduino branches: `p2_link.py`, `keys_check.py`, `forward_bench.py`) type
 through the board into whatever window is in front: stop rule 6, never while the user plays.
