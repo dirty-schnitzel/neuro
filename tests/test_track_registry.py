@@ -142,7 +142,7 @@ def test_the_weapon_from_its_name_and_a_thrown_weapon_has_no_swing_box():
     assert g["us.stance_ms"]["stabT1"] == [842, 870] and g["us.stance_ms"]["swingP1"] == [898, 900]
     assert "weapons.json 1442004" in g.fact("us.attack_speed").source
     f = F.base()
-    F.add_profile(f, profile.load("Beeperz"))
+    F.add_profile(f, profile.load("recorded/Beeperz-2026-11-26"))           # frozen: the live file's weapon moves
     assert (f["us.weapon"], f["us.weapon_class"], f["us.attack_speed"], f["us.reach"]) == ("Meba", "claw", 3, None)
     assert "throws or shoots" in f.fact("us.reach").source
     assert f["us.stance_ms"]["swingO1"] == [648, 660]
@@ -151,7 +151,7 @@ def test_the_weapon_from_its_name_and_a_thrown_weapon_has_no_swing_box():
 
 def test_a_running_booster_is_a_fact_event():
     f = F.base()
-    b = profile.load("Beeperz")
+    b = profile.load("recorded/Beeperz-2026-11-26")
     F.add_profile(f, b, t=1.0)
     f.drain()
     F.add_profile(f, b, t=2.0, active=("Claw Booster",))

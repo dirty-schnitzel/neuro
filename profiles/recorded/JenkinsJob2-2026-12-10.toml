@@ -1,0 +1,65 @@
+# JenkinsJob2 AS RECORDED on 2026-12-10 - a frozen copy, never edited: the character's state in the captures named
+# under [recorded]. The live character is profiles/JenkinsJob2.toml (PLAN-motor.md E3, amended 2026-12-10: a
+# recording's timings are read against the facts of the character that made it).
+
+[recorded]
+captures = ["20261210_001917_1#0"]      # Perion Street Corner, 16.6 min, level 13 (labels thief, farming, jj2-reference)
+
+[character]
+name = "JenkinsJob2"
+job = 400                               # Thief, level 13
+speed = 100                             # measured on this capture: the walk 150.7 px/s = Speed 100, the apex 77.3 px =
+jump = 100                              # Jump 100 (PLAN-motor measurement 7)
+tag = "../JenkinsJob2_tag.npy"
+weapon = "Beginner's Garnier"           # a claw, id 1472022, attackSpeed 5; no Booster at this job
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 1                               # 8 MP a cast, seen on 399 of 417 presses
+use = "single"
+hold = true
+
+[[skill]]
+name = "Nimble Feet"                    # Speed +10 for 30 s, a cooldown of 3 minutes
+key = "1"                               # the user, 2026-12-10 (-10 MP seen)
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Recovery"                       # HP +72 over 30 s, a cooldown of 2 minutes
+key = "2"                               # the user, 2026-12-10 (-15 MP seen 3 times)
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Nimble Body"
+level = 3
+
+[[skill]]
+name = "Keen Eyes"                      # +100 px: a throw reaches 300 px
+level = 6
+
+[[basic_action]]
+name = "attack"
+key = "q"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
+
+[[basic_action]]
+name = "loot"
+key = "z"
+
+[[item]]
+name = "?"                              # an HP potion (item 2000000)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (+200 MP seen; item 2000003)
+key = "end"
+use = "mp"

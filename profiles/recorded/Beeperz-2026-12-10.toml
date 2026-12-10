@@ -1,0 +1,78 @@
+# Beeperz AS RECORDED on 2026-12-10, the 80.9-minute reference with a Fast (4) claw - a frozen copy, never edited:
+# the character's state in the capture named under [recorded]. The live character is profiles/Beeperz.toml
+# (PLAN-motor.md E3, amended 2026-12-10). Fast (4) + Claw Booster is the terminal attack speed (DECIDED 2026-12-08, 8).
+
+[recorded]
+captures = ["20261210_103325_2#0"]      # Line 1 <Area 1>, 80.9 min, level 33 -> 34 at 3509.9 s (labels assassin, farming, reference, claw4)
+
+[character]
+name = "Beeperz"
+job = 410                               # Assassin, level 33 (34 from 3509.9 s of the capture)
+speed = 100                             # no Speed or Jump items (the user, 2026-12-10); measured: the walk 150.6 px/s,
+jump = 100                              # 162.7 with Haste; the apex 77.3 px, 78.9 with Haste (PLAN-motor measurement 7)
+tag = "../Beeperz_tag.npy"
+weapon = "Steel Titans"                 # a claw, id 1472001, attackSpeed 4 (the user, 2026-12-10)
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 20                              # 16 MP a cast, seen on 1,640 of 1,751 presses
+use = "single"
+hold = true
+
+[[skill]]
+name = "Haste"
+key = "1"
+level = 1                               # -15 MP seen on 38 of 39 casts: Speed +10, Jump +1 for 100 s
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Claw Booster"
+key = "2"
+level = 1                               # -30 HP -30 MP seen on 37 of 38 casts: 2 tiers for 100 s
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Claw Mastery"
+level = 11                              # the user, 2026-12-10
+
+[[skill]]
+name = "Keen Eyes"                      # the stars' range: +200 px, a throw reaches 400 px
+level = 15
+
+[[skill]]
+name = "Critical Throw"                 # not named by the user on 2026-12-10
+level = "?"
+
+[[skill]]
+name = "Nimble Body"
+level = 15                              # "MAX" (the user, 2026-12-10)
+
+[[basic_action]]
+name = "attack"                         # the plain throw: a star, no MP
+key = "c"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
+
+[[basic_action]]
+name = "loot"
+key = "z"
+
+[[item]]
+name = "?"                              # an HP potion (+160 HP seen)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (+150 and +200 MP seen)
+key = "end"
+use = "mp"
+
+[[item]]
+name = "?"                              # an MP potion (+200 MP seen)
+key = "home"
+use = "mp"

@@ -47,7 +47,11 @@ import oldpickle  # noqa: E402   (step 5's saved events name maplebrain.*)
 from neuro.config import corpus_root  # noqa: E402
 
 OUT = corpus_root() / "work" / "track-plan" / "step5"
-CHAR = {"20261126_200826_2#0": "Beeperz", "20261126_202434_4#0": "Beeperz"}   # the rest: JenkinsJob
+# the character as it was in the capture (profiles/recorded/, frozen: Beeperz's live file moved to another claw on
+# 2026-12-10); the rest: JenkinsJob
+CHAR = {"20261126_200826_2#0": "recorded/Beeperz-2026-11-26", "20261126_202434_4#0": "recorded/Beeperz-2026-11-26",
+        "20261127_235920_1#2": "recorded/Beeperz-2026-11-26", "20261210_103325_2#0": "recorded/Beeperz-2026-12-10",
+        "20261210_001917_1#0": "recorded/JenkinsJob2-2026-12-10"}
 REC = ("id", "kind", "confirmed", "state", "x", "y", "seen", "pose", "facing", "hp", "hp_t", "vis", "life")
 
 

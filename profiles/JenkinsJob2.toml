@@ -1,0 +1,63 @@
+# JenkinsJob2 - the thief every live run of the motor and utility plans is on (PLAN-motor.md, DECIDED 2026-12-08, 2
+# and 10). One file per character (neuro/profile.py says what each field means). It is a LOW-LEVEL character that
+# changes fast: edit the levels and the weapon here as it grows - the file is read again while the bot runs.
+# The character as it was in its reference capture is frozen in profiles/recorded/JenkinsJob2-2026-12-10.toml.
+
+[character]
+name = "JenkinsJob2"
+job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 13 on 2026-12-10
+speed = 100                             # the base value with the items only, no skills. Measured on its reference capture:
+jump = 100                              # the walk 150.7 px/s = Speed 100, the apex 77.3 px = Jump 100 (PLAN-motor measurement 7)
+tag = "JenkinsJob2_tag.npy"             # our own name tag's picture: the kept replay's of 20261210_001917_1#0
+weapon = "Beginner's Garnier"           # a claw, id 1472022, attackSpeed 5 (the user, 2026-12-10); no Booster at this job
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 1                               # the user, 2026-12-10; 8 MP a cast, seen on 399 of 417 presses
+use = "single"
+hold = true                             # a held key casts again with no key-down (the game's rule, seen on Beeperz)
+
+[[skill]]
+name = "Nimble Feet"                    # a Beginner skill: Speed +10 for 30 s at level 3, a cooldown of 3 minutes
+key = "1"                               # the user, 2026-12-10 (-10 MP seen)
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Recovery"                       # a Beginner skill: HP +72 over 30 s at level 3, a cooldown of 2 minutes
+key = "2"                               # the user, 2026-12-10 (-15 MP seen 3 times)
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Nimble Body"                    # a passive: accuracy and evasion
+level = 3                               # the user, 2026-12-10
+
+[[skill]]
+name = "Keen Eyes"                      # a passive: the stars' range, +100 px at level 6 (a throw reaches 300 px)
+level = 6                               # the user, 2026-12-10
+
+[[basic_action]]
+name = "attack"                         # the plain throw: a star, no MP (13 presses in the reference capture)
+key = "q"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
+
+[[basic_action]]
+name = "loot"
+key = "z"
+
+[[item]]
+name = "?"                              # an HP potion (the hotkey reader: item 2000000)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (+200 MP seen; the hotkey reader: item 2000003)
+key = "end"
+use = "mp"

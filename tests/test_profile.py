@@ -16,6 +16,9 @@ from neuro.gamedata import load_skills
 from neuro.profile import ProfileError, Watcher
 
 ROOT = Path(__file__).resolve().parents[1]
+# The characters as they were recorded (profiles/recorded/: frozen, never edited). What a test states about a
+# character's levels or weapon rests on these, not on the live files the user edits.
+MEBA, REF, JJ2_REF = "recorded/Beeperz-2026-11-26", "recorded/Beeperz-2026-12-10", "recorded/JenkinsJob2-2026-12-10"
 
 
 @pytest.fixture(autouse=True)
@@ -108,9 +111,10 @@ def test_the_profiles_fields(tmp_path):
     assert (p.name, p.job, p.speed, p.jump, p.weapon) == ("JenkinsJob", 130, 100, 100, "Mithril Pole Arm")
     # the weapon by its Classic World name -> the id (v83's names give 1442001; CW's 1442001 is "Iron Ball")
     assert (p.weapon_id, p.weapon_class, p.weapon_type, p.attack_speed) == (1442004, "polearm", "poleArm", 8)
-    b = profile.load("Beeperz")
+    b = profile.load(MEBA)
     assert (b.weapon, b.weapon_id, b.weapon_class, b.weapon_type, b.attack_speed) == \
         ("Meba", 1472007, "claw", "swordOL", 3)
+    assert profile.load("Beeperz").weapon_class == "claw"                           # the live file: any claw
     assert [(s.name, s.key, s.level, s.use, s.hold) for s in p.skills[:3]] == \
         [("Power Strike", "q", 20, "single", True), ("Slash Blast", "w", None, "area", False),
          ("Rush", "e", 1, "mobility", False)]
@@ -120,9 +124,49 @@ def test_the_profiles_fields(tmp_path):
     assert [(i.name, i.key, i.use) for i in p.items[:2]] == [("Meat", "delete", "hp"), ("Lemon", "end", "mp")]
 
 
+def test_jenkinsjob2_the_thief_of_the_live_runs():
+    """JenkinsJob2 (PLAN-motor DECIDED 2026-12-08, 10): a first-job thief with a claw, its own keys and tag. The
+    live file's levels change as it grows, so they are stated on the frozen copy of 2026-12-10."""
+    profile.set_active("JenkinsJob2")
+    k = Keys()
+    assert (k.attack, k.basic_attack, k.jump, k.pickup, k.hp_potion, k.mp_potion) == \
+        ("space", "q", "shift", "z", "delete", "end")
+    p = profile.active()
+    assert (p.job, p.job_tree(), p.weapon_class, p.weapon_type) == (400, (0, 400), "claw", "swordOL")
+    assert p.self_tag().shape == (17, 76)
+    skills = load_skills()
+    r = profile.load(JJ2_REF)
+    assert (r.weapon, r.weapon_id, r.attack_speed) == ("Beginner's Garnier", 1472022, 5)
+    assert r.attack_speed_now(skills, ("Claw Booster",))[0] == 5            # no Booster at the first job
+    assert (r.skill("Lucky Seven").level, r.skill("Keen Eyes").level, r.skill("Nimble Body").level) == (1, 6, 3)
+    assert r.skill_data("Lucky Seven", skills)["levels"]["1"]["mpCon"] == 8
+    assert r.skill_data("Keen Eyes", skills)["levels"]["6"]["range"] == 100
+    assert r.speed_now(skills)[0] == 100 and r.speed_now(skills, ("Nimble Feet",))[0] == 110
+    assert np.array_equal(r.self_tag(), p.self_tag())
+
+
+def test_a_recorded_character_is_a_frozen_profile_with_its_captures():
+    """profiles/recorded/<character>-<date>.toml: the character as it was in the captures it names - what a
+    recording's timings are read against (PLAN-motor E3, amended 2026-12-10). Not in the list of characters to run."""
+    import tomllib
+    seen = {}
+    for f in sorted((ROOT / "profiles" / "recorded").glob("*.toml")):
+        p = profile.load(f)
+        caps = tomllib.loads(f.read_text(encoding="utf-8"))["recorded"]["captures"]
+        assert caps and p.tag_path().exists() and f.stem.startswith(p.name + "-")
+        for c in caps:
+            assert c not in seen, f"{c} is in {seen.get(c)} and {f.name}"
+            seen[c] = f.name
+    assert seen["20261126_200826_2#0"] == "Beeperz-2026-11-26.toml" and seen["20261210_103325_2#0"] == \
+        "Beeperz-2026-12-10.toml" and seen["20261210_001917_1#0"] == "JenkinsJob2-2026-12-10.toml"
+    with pytest.raises(ProfileError) as e:
+        profile.load("Nobody")
+    assert "recorded" not in str(e.value) and "JenkinsJob2" in str(e.value)
+
+
 def test_every_skill_the_profiles_name_is_in_the_client_files():
     skills = load_skills()
-    for name in ("JenkinsJob", "Beeperz"):
+    for name in ("JenkinsJob", "Beeperz", "JenkinsJob2", MEBA, REF, JJ2_REF):
         assert profile.load(name).missing(skills) == []
     d = profile.load("JenkinsJob").skill_data("Rush", skills)
     assert d["id"] == 1301005 and d["levels"]["1"]["mpCon"] == 35
@@ -130,7 +174,7 @@ def test_every_skill_the_profiles_name_is_in_the_client_files():
 
 def test_speed_and_jump_are_the_base_plus_the_skills_bonus_from_the_files(tmp_path):
     skills = load_skills()
-    b = profile.load("Beeperz")
+    b = profile.load(MEBA)
     assert b.speed_now(skills)[0] == 100 and b.jump_now(skills)[0] == 100          # Haste not running
     v, parts, unknown = b.speed_now(skills, active=("Haste",))
     assert (v, parts) == (110, [("Haste", 1, 10)]) and b.jump_now(skills, ("Haste",))[0] == 101
@@ -145,10 +189,13 @@ def test_a_matching_booster_running_is_two_tiers_faster():
     """The tier = the weapon's attackSpeed + a running Booster's `x` (Skill.img: -2 = "2 stages") when the Booster
     is for this weapon's class; Lucky Seven names the claw too but is no buff."""
     skills = load_skills()
-    b = profile.load("Beeperz")
+    b = profile.load(MEBA)
     assert b.attack_speed_now(skills) == (3, [], [])
     assert b.attack_speed_now(skills, ("Claw Booster",)) == (1, [("Claw Booster", 1, -2)], [])
     assert b.attack_speed_now(skills, ("Haste", "Lucky Seven"))[0] == 3
+    r = profile.load(REF)                                                   # a Fast (4) claw: the terminal speed
+    assert (r.weapon, r.attack_speed_now(skills)[0], r.attack_speed_now(skills, ("Claw Booster",))[0]) == \
+        ("Steel Titans", 4, 2)
     j = profile.load("JenkinsJob")
     assert j.attack_speed_now(skills, ("Claw Booster",))[0] == 8            # not his: no such skill in his profile
     jb = dataclasses.replace(j, skills=j.skills + (profile.Skill("Polearm Booster", "4", 1, "buff"),))

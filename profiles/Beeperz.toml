@@ -1,13 +1,15 @@
 # Beeperz - the assassin. One file per character (neuro/profile.py says what each field means; PLAN-tracker.md
 # design 9). The keys: the user, 2026-11-26 (PLAN-tracker.md "Step 5a", answer 4, and try 2's `c`).
+# This file is the character AS HE IS NOW. As he was in each capture: profiles/recorded/Beeperz-<date>.toml, frozen
+# (2026-11-26: the claw Meba; 2026-12-10: Steel Titans, the reference) - PLAN-motor.md E3, amended 2026-12-10.
 
 [character]
 name = "Beeperz"
 job = 410                               # Assassin (its skills are Skill/000, 400 and 410)
-speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28)
+speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28 and 2026-12-10: no items)
 jump = 100
 tag = "Beeperz_tag.npy"                 # cut from the capture 20261126_200826_2#0 (tools/perc/track/meter_ranged.py tag)
-weapon = "Meba"                         # its name in Classic World (the user, 2026-11-28; a claw, id 1472007, attackSpeed 3)
+weapon = "Steel Titans"                 # a claw, id 1472001, attackSpeed 4 (the user, 2026-12-10; until then Meba, attackSpeed 3)
 
 [[skill]]
 name = "Lucky Seven"
@@ -31,20 +33,20 @@ use = "buff"
 hold = false
 
 [[skill]]
-name = "Claw Mastery"                   # passives: levels not known
-level = "?"
+name = "Claw Mastery"                   # a passive
+level = 11                              # the user, 2026-12-10
 
 [[skill]]
 name = "Keen Eyes"                      # the stars' range
 level = 15                               # the user, 2026-11-29 (PLAN-utility question 8: a cast reached 401 px)
 
 [[skill]]
-name = "Critical Throw"
+name = "Critical Throw"                 # not named by the user on 2026-12-10 (Mastery 11 + Booster 1 + Haste 1 = level 34's 13 points)
 level = "?"
 
 [[skill]]
 name = "Nimble Body"
-level = "?"
+level = 15                              # "MAX" (the user, 2026-12-10): the client files' master level
 
 [[basic_action]]
 name = "attack"                         # the plain throw: a star, no MP

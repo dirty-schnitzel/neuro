@@ -378,7 +378,7 @@ def test_a_mob_remembered_at_the_key_down_is_in_reach(made):
 def made_b():
     """Beeperz: space Lucky Seven MP 16 (the claw's stances 648 / 649 ms at attack speed 3), 1 Haste MP 15, 2 Claw
     Booster MP 30 HP 30 (both alert2: 3 x 200 ms -> 486 at 3); the Booster: attack speed -2 for 100 s."""
-    p = profile.load("Beeperz")
+    p = profile.load("recorded/Beeperz-2026-11-26")         # with Meba, frozen: the live file's weapon moves
     sk = load_skills()
     f = registry.base(Config())
     registry.add_profile(f, p, sk)
