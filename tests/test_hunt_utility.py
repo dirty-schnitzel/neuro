@@ -1,0 +1,237 @@
+"""The utility brain's hunt loop (runtime/hunt_utility.py; PLAN-utility.md step 1) end to end with a fake screen and
+keyboard: the real loop, the real brain and the real Motor (its clock's thread) on a stand-in Perceiver that holds
+the tracker's parts the loop reads - us with HP falling by a script and a potion that answers our own key. Then
+the command line's `--brain utility`, `--likeness`, `--area`, and serve's marks on graph nodes. No game."""
+import json
+import re
+import time
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+import neuro.runtime.hunt_utility as hunt_utility
+import neuro.runtime.runner as runner
+from neuro import profile
+from neuro.config import Config
+from neuro.perception.perceiver import Observation
+from neuro.track import facts as F
+from neuro.track.graph import Graph
+from test_runner import ANT4, FX, FakeKeyboard, FakeScreen, _clean_map, _ticks
+from test_utility import a_style
+
+ROOT = Path(__file__).resolve().parents[1]
+CHARACTER = "JenkinsJob2"
+HP_KEY = profile.load(CHARACTER).roles()["hp_potion"]
+
+
+class Sight:
+    """The Perceiver's stand-in: the registry with the character's facts, us (the HUD's HP by `script`, a potion's
+    +`heal` `lag` s after each key-down of the profile's HP key that the Motor says it sent), no mobs."""
+    script = staticmethod(lambda t: 510)            # the HP the game would show with no potion, by time
+    lost = staticmethod(lambda n: False)
+    left = 20                                       # HP potions on the key
+    heal, lag = 60, 0.25
+    dead_at = None                                  # the tracker's shadow stops at this tick
+
+    def __init__(self, cfg, self_tag, kit, lie_detector=None, locator=None):
+        self.lie, self.n, self.parts, self.facts = lie_detector, 0, {}, None
+        self.registry = F.base(cfg)
+        prof = profile.load(CHARACTER)
+        F.add_profile(self.registry, prof)
+        self.profile_watch = SimpleNamespace(profile=prof)
+        self.mob_tracker = SimpleNamespace(records=[])
+        self.us = SimpleNamespace(state=self.state)
+        self.our_events, self.buffs, self.shadow_error = [], None, None
+        self.downs, self.keys, self.t, self.next = [], [], 0.0, 0.0
+        Sight.last = self
+
+    def state(self):
+        hp = type(self).script(self.t) + type(self).heal * sum(1 for d in self.downs if self.t - d >= type(self).lag)
+        left = max(0, type(self).left - len(self.downs))
+        return {"x": 100.0, "y": 50.0, "seen": True, "place": "stand", "node": 1, "from_node": 1, "facing": 1,
+                "act": "stand", "hp": [max(0, min(510, hp)), 510], "mp": [300, 414], "exp": 1000,
+                "slots": {HP_KEY: {"kind": "item" if left else "empty", "id": 2000000 if left else None,
+                                   "amount": left or None}}}
+
+    def observe(self, frame, t, cursor=None, keys=None):
+        while time.perf_counter() < self.next:       # ~200 ticks a second (time.sleep is patched away in these tests)
+            pass
+        self.next = time.perf_counter() + 0.005
+        self.n, self.t = self.n + 1, t
+        self.keys += keys
+        self.downs += [k["t"] for k in keys if k["down"] and k["key"] == HP_KEY]
+        if type(self).dead_at is not None and self.n >= type(self).dead_at:
+            self.mob_tracker, self.shadow_error = None, "t 1.00: KeyError: 'x'"
+        found = not type(self).lost(self.n)
+        return Observation(t=t, me=(683.0, 400.0), lie_detector=False,
+                           scene_cam=(0.0, 0.0) if found else None, cam=(0.0, 0.0) if found else None,
+                           exp_points=1000)
+
+
+@pytest.fixture
+def hunting(monkeypatch):
+    monkeypatch.setattr(runner, "_init_map", _clean_map)
+    monkeypatch.setattr(hunt_utility, "Perceiver", Sight)
+    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: a_style())
+    for name, v in (("script", staticmethod(lambda t: 510)), ("lost", staticmethod(lambda n: False)), ("left", 20),
+                    ("dead_at", None)):
+        monkeypatch.setattr(Sight, name, v)
+    return Sight
+
+
+def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None):
+    holder = {}
+
+    def make_kb(hwnd, *_):
+        holder["kb"] = FakeKeyboard(hwnd, focus_script)
+        return holder["kb"]
+
+    monkeypatch.setattr(runner, "find_window", lambda: 1)
+    monkeypatch.setattr(runner, "Keyboard", make_kb)
+    monkeypatch.setattr(runner, "Screen", FakeScreen)
+    monkeypatch.setattr(runner, "alarm", lambda: None)
+    monkeypatch.setattr(runner, "foreground_title", lambda: "Some Other Window")
+    monkeypatch.setattr(runner.time, "sleep", lambda s: None)
+    monkeypatch.setattr(runner, "ASSETS", FX)
+    monkeypatch.setattr(runner, "bring_to_front", lambda hwnd: True)
+    monkeypatch.setattr(profile, "_active", {"name": CHARACTER, "key": None, "profile": None})
+    cfg = cfg or Config()
+    cfg.utility.use = True
+    code = runner.run(tmp_path / "run", seconds, cfg)
+    return code, holder["kb"], tmp_path / "run"
+
+
+def _keys(out):
+    return [json.loads(line) for line in (out / "keys.jsonl").read_text(encoding="utf-8").splitlines()]
+
+
+def test_the_loop_drinks_under_the_line_logs_its_decisions_and_leaves_nothing_down(tmp_path, monkeypatch, hunting):
+    monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 510 - 440 * min(t, 1.0)))   # 0.86 of the HP a second
+    monkeypatch.setattr(Sight, "heal", 40)          # ... down to 70 of 510: four potions bring it over the line
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.5)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0, log
+    assert kb.events[-1] == ("release_all", None) and not kb.held
+    assert {k for e, k in kb.events if k} == {HP_KEY}                   # nothing but the potion was ever pressed
+    keys = _keys(out)
+    downs = [k["t"] for k in keys if k["down"]]
+    ups = [k["t"] for k in keys if not k["down"]]
+    assert len(downs) >= 3 and len(ups) == len(downs) and all(k["inj"] and k["key"] == HP_KEY for k in keys)
+    assert max(u - d for d, u in zip(downs, ups)) < 0.3                 # short taps: nothing held
+    ticks = _ticks(out)
+    us = [t["timings"]["u"] for t in ticks]
+    assert all(set(u) == {"t", "fg", "rho", "goals", "choices", "fired", "acts", "ms"} for u in us)
+    fired = [u for u in us if u["fired"]]
+    assert fired and all(u["fired"] == ["potion.hp"] for u in fired)
+    first = fired[0]["goals"]["potion.hp"]["terms"]
+    assert 0.30 <= first["line"] <= 0.58                                # a line drawn from the style's shares ...
+    assert first["line"] - 0.05 < first["share"] < first["line"]        # ... and the first press just under it
+    assert {t["mode"] for t in ticks} == {"IDLE", "POTION"}
+    assert f"-> HP potion 1" in log and "brain: the Situation + both tiers p50" in log
+    p = Sight.last
+    assert len(p.downs) == len(downs)                                   # the tracker's side got every key we sent
+    steps = json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]
+    assert steps["steps"] >= 2 and steps["presses"] == len(downs)
+
+
+def test_the_brain_stops_the_hunt_when_hp_is_critical_and_no_potion_is_left(tmp_path, monkeypatch, hunting):
+    monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 510 - 600 * min(t, 0.75)))
+    monkeypatch.setattr(Sight, "left", 0)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=3.0)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 2 and "STOPPED: HP" in log and "no HP potion is left" in log
+    assert not kb.held and not [e for e in kb.events if e[0] == "down"]
+    assert _ticks(out)[-1]["mode"] == "STOP"
+
+
+def test_a_lost_scene_camera_stops_the_presses_until_it_is_found(tmp_path, monkeypatch, hunting):
+    monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 150))   # under the line all the time
+    monkeypatch.setattr(Sight, "heal", 0)
+    monkeypatch.setattr(Sight, "lost", staticmethod(lambda n: n >= 40))
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=1.2)
+    ticks = _ticks(out)
+    assert code == 0 and "PAUSED: scene camera lost" in (out / "log.txt").read_text(encoding="utf-8")
+    lost = [t for t in ticks if t["n"] >= 40]
+    assert len(lost) > 20 and all(t["timings"]["u"] is None and t["mode"] == "PAUSED" for t in lost)
+    t_lost = lost[0]["obs"]["t"]
+    assert not [k for k in _keys(out) if k["down"] and k["t"] > t_lost + 0.05]
+
+
+def test_the_tracker_stopping_stops_the_hunt(tmp_path, monkeypatch, hunting):
+    monkeypatch.setattr(Sight, "dead_at", 20)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 2 and "STOPPED: the tracker stopped (t 1.00: KeyError" in log and not kb.held
+
+
+def test_no_hunt_without_a_style_a_tracker_or_with_a_node_the_map_lacks(tmp_path, monkeypatch, hunting):
+    cfg = Config()
+    cfg.utility.area = (999999,)
+    code, kb, out = _run(tmp_path / "a", monkeypatch, cfg=cfg)
+    assert code == 2 and "NOT STARTED: the area: 999999" in (out / "log.txt").read_text(encoding="utf-8")
+
+    def none(name):
+        raise hunt_utility.styles.StyleError("no style x")
+    monkeypatch.setattr(hunt_utility.styles, "load", none)
+    code, kb, out = _run(tmp_path / "b", monkeypatch)
+    assert code == 2 and "NOT STARTED: the style file: no style x" in (out / "log.txt").read_text(encoding="utf-8")
+    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: a_style())
+
+    class NoTracker(Sight):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self.mob_tracker = None
+    monkeypatch.setattr(hunt_utility, "Perceiver", NoTracker)
+    code, kb, out = _run(tmp_path / "c", monkeypatch)
+    assert code == 2 and "NOT STARTED: the tracker" in (out / "log.txt").read_text(encoding="utf-8")
+    assert kb.events == []
+
+
+# ---- the command line --------------------------------------------------------------------------------------------
+@pytest.fixture
+def cli(monkeypatch):
+    import neuro.__main__ as main
+    got = {}
+    monkeypatch.setattr(profile, "_active", dict(profile._active))
+    monkeypatch.setattr("neuro.procperf.prefer_performance", lambda: "")
+    monkeypatch.setattr(runner, "run", lambda out, seconds, cfg, **kw: got.update(cfg=cfg) or 0)
+    monkeypatch.setattr(runner, "serve", lambda out, cfg, **kw: got.update(cfg=cfg) or 0)
+    return main.main, got
+
+
+def test_brain_utility_on_the_command_line(cli, tmp_path):
+    main, got = cli
+    assert main(["run", str(tmp_path), "--brain", "utility", "--character", CHARACTER, "--likeness", "0.5",
+                 "--area", "5, 7"]) == 0
+    cfg = got["cfg"]
+    assert cfg.utility.use and cfg.utility.likeness == 0.5 and cfg.utility.area == (5, 7)
+    assert cfg.motor.use == "new"                                       # the Motor is implied
+    assert main(["serve", str(tmp_path), "--brain", "utility", "--character", CHARACTER]) == 0
+    assert got["cfg"].utility.use and got["cfg"].utility.likeness is None and got["cfg"].motor.use == "new"
+    assert main(["run", str(tmp_path), "--character", CHARACTER]) == 0  # the default stays brain v2 on the KeyDriver
+    assert not got["cfg"].utility.use and got["cfg"].motor.use == "old"
+    for bad in (["--brain", "utility", "--motor", "old"], ["--likeness", "0.5"], ["--area", "5"],
+                ["--brain", "utility", "--likeness", "1.5"], ["--brain", "utility", "--area", "five"],
+                ["--brain", "v9"]):
+        with pytest.raises(SystemExit) as e:
+            main(["run", str(tmp_path), "--character", CHARACTER, *bad])
+        assert e.value.code == 2, bad
+
+
+# ---- the marks on graph nodes -----------------------------------------------------------------------------------
+def test_f9_marks_the_graph_node_we_stand_on(capsys):
+    g = Graph.for_map(ANT4, ROOT / "assets" / "mcw", edges=False)
+    cfg = Config()
+    cfg.utility.use, cfg.perception.map_id = True, ANT4
+    rig = SimpleNamespace(cfg=cfg, kit=SimpleNamespace(graph=g))
+    i = int((g.right[:g.n_chains] - g.left[:g.n_chains]).argmax())      # the longest chain
+    node = int(g.ids[i])
+    x = float((g.left[i] + g.right[i]) / 2)
+    y = float(g.surface_y([node], [x])[0])
+    here = runner._node_here(rig, print, SimpleNamespace(x=x, y=y + 4.0))
+    assert here[:2] == (ANT4, node) and here[2].startswith(f"node {node} (y ")
+    assert runner._node_here(rig, print, SimpleNamespace(x=x, y=-1e5)) is None      # far above every surface
+    assert "not standing on a node" in capsys.readouterr().out
+    rig.kit.graph = None
+    assert runner._node_here(rig, print, SimpleNamespace(x=x, y=y)) is None

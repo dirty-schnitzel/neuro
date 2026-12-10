@@ -595,6 +595,110 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 Steps 4 and 5 touch different files and could be built side by side in two worktrees; each needs the game for its
 live gate, one at a time. PLAN-motor M2 runs beside step 1.
 
+## Step 1 (2026-12-10): BUILT - the tests and the open loop MET; the live 5 minutes not run (it waits for the bot's rate)
+**Where it stands.** The gate's first two parts are met: the tests, and the open loop on the graded stretches. The
+third part - the live 5 minutes on JenkinsJob2 - was not run: `--bot-fps` (the bot looking 30 times a second) is on
+branch `bot-fps`, not in `utility-build`, and the step's prompt says to stop here until the plan manager merges it.
+Nothing was pressed in the game by this session. **Two things for the user to confirm, both readings of the plan:**
+1. **The brain's part of the style is its own file,** `styles/user.brain.json`, beside the Motor's `styles/<name>.json`
+   that step M2 is building in another branch. B14 means one file; two were made so that neither session edits the
+   other's `tools/brain/style_fit.py` or its file. Joining them later is a merge of two dicts.
+2. **The HP row is read on the graded stretches together** (18 presses). Each stretch alone is listed beside it: REF's
+   part 6 holds 3 HP presses, and three numbers have no p10 or p90 - there the row is 0.088 apart.
+
+**Built** (branch `utility-build`; brain v2 and the KeyDriver stay the default):
+- `neuro/brain/utility/`: `situation.py` (the Situation, once a tick; `OurFacts` = every fact of ours read from the
+  registry on every tick - walk, climb, jump speed, air time, apex, hop, swing, the reach and its box, the punch zone,
+  the two lags, the attack skill and a cast's MP, the buffs running; the mobs as arrays and the box on each side at our
+  feet's height, by the rule `track/events.py` judges a throw with), `value.py` (rho over the last 120 s of the HUD's
+  EXP steps, starting from the style's value for that recorded character on that map, else half the map's best
+  platform rate; the net value; an urge's price), `tiers.py` (tier 1: the scores, the commitment by margin, stay and
+  yield point, the urgent urge, the background goals; tier 2's choice rule; the decision log), `style.py`
+  (`styles/<name>.brain.json`: a missing part is refused by name), `potion.py` (one goal instance for HP and one for
+  MP: the line drawn per episode, the critical line, the dial, the wait for the HUD step and one more press, the choice
+  between two MP keys at the user's ratio), `__init__.py` (`Utility`: the wiring and B12's three stops of this step).
+- `neuro/runtime/hunt_utility.py`: the hunt loop on the tracker's state and the Motor; the Door (an intent by role ->
+  the profile's key -> `motor.tap`). `run` / `serve --brain utility [--likeness L] [--area NODES]` (`--motor new` is
+  implied; `--brain utility --motor old` is refused); config `Utility` (the critical line 0.28, the 0.6 s step wait,
+  rho's window, the spawn round). Serve's F9 marks are graph node ids with this brain (`runner._node_here`).
+- `tools/brain/replay_brain.py fit | potion | run` and `tools/brain/scores.py` (a run's scores over time as one PNG;
+  an example: `F:\dev\maple-corpus\work\utility-plan\step1\M2_scores_255_315.png`). The fitted style:
+  `styles/user.brain.json` - HP shares at a press above the critical line p10 / p50 / p90 0.345 / 0.461 / 0.547 (27 of
+  37 presses; 10 were under 0.28), MP 0.044 / 0.211 / 0.332 (179), the two MP keys 0.94 / 0.06, a potion key's hold
+  0.083-0.184 s, one more press 0.16-1.05 s after the last; rho per fitted stretch: JenkinsJob2 on Perion Street Corner
+  2.08 EXP a second (its first and last thirds), Beeperz 17.9 on Ant Tunnel IV, 12.6 on Murky Swamp II, 9.07 on Line 1
+  (REF's fitted parts, the 149 s stand left out). Not fitted, the plan's first values: the margin 0.2-0.5 s of rho, the
+  stay 0.4-1.0 s, the dial 1, and the urge's scale (2 s of rho at a full need - nothing to fit it against yet).
+
+**Tests** (`tests/test_utility.py` 40, `tests/test_hunt_utility.py` 7; written before the code and seen failing; then
+seven rules were broken one at a time and each was caught by its test - the yield point, the margin and the stay, the
+background goal beside the foreground one, the critical line, the step wait, a new line per episode, the facts read
+from the registry on every tick):
+| The gate's row | The test says |
+|---|---|
+| a goal changes only past the margin, after its stay, at a yield point | three tests, one a condition; the margin and the stay drawn per change from the style's ranges |
+| an urgent urge skips the first two | ... and not the yield point; the same lead with no urgency changes nothing |
+| a background goal fires beside the foreground one | at G > 0, the foreground goal acting on the same tick; also with no foreground goal at all |
+| the choice rule | the highest u with humanizing off; over 10,000 draws each option's share within 0.015 of exp(u) / the sum; equal values fall at the habit's ratio, and evenly with the dial at 0 |
+| the potion lines drawn per episode | 3,000 episodes: a new line after each HUD step, p10 / p50 / p90 within 0.02 of the style's shares, none under 0.28; the dial at 0.5 halves the spread, at 0 the line is the critical line |
+| the critical line = 0.28 | a share of the HP the HUD shows: the same at an HP max of 510 and of 1,210, at likeness 0 and 1 |
+| the HUD-step wait and the second press | 0.6 s + a frame period after our key went down, then the style's gap, then one more press; a step in time ends the episode; HP lost meanwhile does not hide the step; a tap whose key never went down is asked again |
+| the log's schema | t, fg, rho, goals (G, V, urge, urgent, best, terms), choices (goal, context, options with gain, secs, V, habit, u, p; chosen), fired, acts, ms |
+| JenkinsJob2's facts and Beeperz's give Situations that differ only by the facts | the same tracker state: every field of us and of the mobs equal; the reach 300 against 400, so a mob 385 px in front is in Beeperz's box only; the items' keys |
+Beside the gate's rows: MP is urgent under one cast of the profile in use (8 and 16 MP: the fact, no number in the
+code); no potion left -> no tap, and the three stops; rho (the window, a level-up, a misread taken back); a re-read
+profile moves the potions to its keys; no game key and no skill name of JenkinsJob2, Beeperz or JenkinsJob in the
+brain's code (stop rule 10); the loop end to end on a stand-in Perceiver with the real brain and the real Motor
+(nothing but the potion key is ever pressed, nothing is down at the end, a lost scene camera stops the presses, the
+tracker stopping stops the hunt, no start without a style file, a tracker, or with an `--area` node the map lacks).
+The whole suite without `tests/test_perf.py`: 816 collected, 807 green; the 9 red are the known ones (8 of
+`tests/test_corpus.py` for the map only `dev`'s assets have, and `test_a_changed_jump_height_rebuilds_the_edges_on_the_
+worker` on its `took` line, 0.0206 against 0.02 s; alone it passes). **`bot speed` was not taken** (the step's prompt:
+no speed number while the M2 session measures); nothing of this step is on brain v2's or the Perceiver's path.
+
+**Open loop, like the user** (`replay_brain.py potion`: fitted on M1 and REF's parts 1, 2, 4, 5, 7, 8; graded on M2 and
+REF's parts 3 and 6; a share "at a press" = the HUD 0.02 s before the key-down, as measurements 5 and 7 read it; the
+drawn line = 10,000 episodes of the real Potion goal at likeness 1):
+| Row | Gate | The drawn line p10 / p50 / p90 | The user on the graded stretches (n) | Apart | |
+|---|---|---|---|---|---|
+| MP | within 0.05 | 0.043 / 0.211 / 0.333 | 0.020 / 0.191 / 0.330 (65) | 0.023 / 0.020 / 0.003 | **MET** |
+| HP, the presses at or above 0.28 | within 0.05 | 0.339 / 0.461 / 0.548 | 0.334 / 0.446 / 0.582 (18) | 0.005 / 0.015 / 0.034 | **MET** |
+| every user press under the critical line is one the critical rule makes too | all | - | M2: 2 of its 14 HP presses (HP 0.245 and 0.208); REF's parts 3 and 6: none of 3 each | 2 of 2: the goal urgent on the tick before, our tap asked 5.5 s and 2.2 s before the user's | **MET** |
+Each graded stretch alone (the largest of the three differences): MP - M2 0.033 (n 30), REF's part 3 0.028 (21), part 6
+0.044 (14); HP - M2 0.018 (12), part 3 0.035 (3), part 6 **0.088** (3: its three presses lie at 0.42-0.46). With a burst
+of presses counted once (not the plan's definition; on the fitted stretches the user presses a potion again within 1.5 s on 55 of 216 presses):
+MP 0.031 / 0.013 / 0.003 (n 52), HP 0.001 / 0.015 / 0.044 (n 16).
+**The brain's cost on the replays** (the Situation + both tiers, 30 ticks a second, 47,033 ticks): p50 0.091 ms, p90
+0.112 ms (the live gate: 0.5 and 1.5). One tick took 134 ms (M2 at 190.4 s; its neighbours 0.08-0.12 ms): not looked
+into - a pause of the interpreter or of the machine, another session was computing.
+
+**Not in this step, or done otherwise** (each for the step named, or for the user):
+- **The rate.** The loop looks as often as the capture gives frames. `hunt_utility.grab` is the one place the Pacer of
+  branch `bot-fps` replaces; every wait of the brain is in seconds and the tick period is measured.
+- **The Motor is M1's shell.** A potion is `motor.tap(key, hold)` with the hold drawn from the style's range; `urgent`
+  changes nothing yet and there is no reaction delay but the Motor's own 5-30 ms - the hand's rules and the anchors are
+  M2's, the fitted reaction delays step 6's. The Door in `hunt_utility.py` is where the brain moves onto `motor.play`.
+- **The Situation** has us, the facts, the items, the mobs and the box at our feet's height now. The box at the
+  height of the cast's moment in a jump is step 2's; the area's nodes (mobs known, spawn points due, seconds from here)
+  step 3's; the drops step 4's. The area (`--area`, F9) is checked against the graph and logged; nothing reads it yet.
+- **An urge is priced at rho but never under rho's start value** (`value.Rho.price`): in this step's live gate we stand
+  still, rho falls to 0 within 120 s, and a potion's urge must not fall with it.
+- **With the scene camera lost no potion is pressed** (B1: "keys up, as today"). The tracker has seen the camera stay
+  lost for 22 s after a hole (HANDOFF, open items): to weigh before the live gate, where we stand among mobs.
+- **JenkinsJob2's reference holds one HP press** (at 0.73 of its HP): the live gate's "like the user" row has no number
+  of that character to stand beside; the style's 0.345 / 0.461 / 0.547 is Beeperz's.
+- In open loop the brain asks for its tap again every 0.25 s while the need lasts (its own taps never go down; the
+  user's presses are taken as ours): the marks on `scores.py`'s open-loop pictures repeat, a live run's will not.
+- `tests/test_runner.py::test_cli_parses` held that `--brain` is refused (the old perception's switch): it now checks
+  another retired switch, and `tests/test_hunt_utility.py` holds `--brain`'s rules.
+
+**The live gate, when the rate is merged** (JenkinsJob2 on Perion Street Corner, standing within the Stumps' reach,
+not attacking, HP and MP potions on its two keys, the user watching; SendInput, no `--arduino`):
+`.venv\Scripts\python -m neuro run runs\v2\utility_step1 --seconds 300 --brain utility --character JenkinsJob2
+--bot-fps 30` (`--map 10004040` if the map is not recognised). Then the `run-analyst` agent on the run's folder: a HUD
+step after >= 75 % of the HP presses; HP never under 0.10 with a potion left; 0 keys down longer than 3 s (keys.jsonl);
+no death; the log's `brain:` line p50 <= 0.5 and p90 <= 1.5 ms; reported: the HP share at our presses.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
@@ -784,6 +888,8 @@ tools\brain\jumpshot_kinds.py CAP [CAP ...] [--show N]            # measurement 
 tools\brain\proto_tiers.py "20261126_200826_2#0"                  # measurement 2 and the tier-1 baselines
 tools\brain\goal_timeline.py CAP [CAP ...] [--roles spearman]     # measurement 3: episodes, overlaps, pauses
 tools\brain\loot_policy.py "20261126_200826_2#0"                  # measurement 4 (runs the drop tracker once: ~3 min)
+tools\brain\replay_brain.py fit ; replay_brain.py potion ; replay_brain.py run M2      # step 1: the style's brain part, its open-loop gate, a decision log
+tools\brain\scores.py RUN_OR_LOG [--t0 S --t1 S]                                       # a run's scores over time -> a PNG
 # measurement 6: the same tools on "20261127_235920_1#2" (its kept replay is found in work\<cap>\mmask)
 tools\brain\proto_play.py CAP ; tools\brain\proto_where.py CAP    # measurement 5 (PLAN-brain's prototypes, unchanged)
 tools\brain\amend_shot.py all ; amend_shot_more.py NAME ; amend_rests.py extract CAP ; amend_rests_windows.py REF   # measurement 7

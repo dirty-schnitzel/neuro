@@ -404,8 +404,8 @@ def test_cli_parses():
             cli.main([cmd, "--help"])
         assert e.value.code == 0
     with pytest.raises(SystemExit) as e:                                  # the old perception's switches are gone
-        cli.main(["serve", "--brain", "v2"])
-    assert e.value.code == 2
+        cli.main(["serve", "--sight", "v2"])                              # (--brain is back since PLAN-utility step 1:
+    assert e.value.code == 2                                              # tests/test_hunt_utility.py)
 
 
 # ---------------------------------------------------------------- F7 init: which map are we on?

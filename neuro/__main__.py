@@ -30,6 +30,13 @@ WEAPON_HELP = ("weapon type for the reach, this run only (poleArm, spear, ..., c
                "type needs --attack-speed)")
 SPEED_HELP = ("the weapon's attackSpeed for this run, sets the swing length (default: the profile's weapon's, from "
               "assets/mcw/weapons.json; a Booster takes 2 off)")
+BRAIN_HELP = ("the brain: v2 (default: brain v2 on world.py's tracks) or utility (PLAN-utility.md: the two-tier "
+              "utility brain on the tracker's state; it runs on the Motor - `--motor new` is implied - and reads the "
+              "player's style file styles/<name>.brain.json)")
+LIKENESS_HELP = ("with --brain utility: the likeness dial, 0 (EXP only) .. 1 (plays like the user); default: the "
+                 "style file's own")
+AREA_HELP = ("with --brain utility: the graph nodes to hunt on, comma separated (track/graph.py's ids; serve marks "
+             "them with F9 in platform mode); default: the whole map")
 VIDEO_HELP = ("every frame into a lossless video in the run folder (frames_0000.mkv ..., ~0.2-0.7 GB a minute) "
               "instead of frame files; with --frames-png the PNG files are written too")
 
@@ -56,7 +63,10 @@ def main(argv=None) -> int:
     r.add_argument("--video", action="store_true", help=VIDEO_HELP)
     r.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     r.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
-    r.add_argument("--motor", default="old", choices=("old", "new"), help=MOTOR_HELP)
+    r.add_argument("--motor", default=None, choices=("old", "new"), help=MOTOR_HELP)
+    r.add_argument("--brain", default="v2", choices=("v2", "utility"), help=BRAIN_HELP)
+    r.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
+    r.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
                                      f"between hunts {Keys.mode.upper()} = mode (auto / platform), {Keys.mark.upper()} = mark the platform you stand on; "
                                      f"at any moment {Keys.rec_start.upper()} = record every frame + the keys, "
@@ -79,7 +89,10 @@ def main(argv=None) -> int:
     v.add_argument("--video", action="store_true", help=VIDEO_HELP)
     v.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     v.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
-    v.add_argument("--motor", default="old", choices=("old", "new"), help=MOTOR_HELP)
+    v.add_argument("--motor", default=None, choices=("old", "new"), help=MOTOR_HELP)
+    v.add_argument("--brain", default="v2", choices=("v2", "utility"), help=BRAIN_HELP)
+    v.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
+    v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
     c = sub.add_parser("record", help=f"you play, everything the game shows is recorded as lossless video + your keys "
@@ -114,7 +127,7 @@ def main(argv=None) -> int:
     g.add_argument("--no-focus", action="store_true")
     g.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP)
     g.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
-    g.add_argument("--motor", default="old", choices=("old", "new"), help=MOTOR_HELP)
+    g.add_argument("--motor", default=None, choices=("old", "new"), help=MOTOR_HELP)
     g.add_argument("--frames-every", type=int, default=3)
     fw = sub.add_parser("forward", help="your keyboard types on ANOTHER PC, the one the Arduino's USB plug is in "
                         "(no game window, no bot; forward.py run_remote): Print Screen = off / on, Ctrl+C = quit while off; "
@@ -204,7 +217,7 @@ def main(argv=None) -> int:
         from .keyboard import validate
         from .runtime.goto import goto
         cfg = Config()
-        cfg.motor.use = a.motor
+        cfg.motor.use = a.motor or "old"
         cfg.keys.jump = a.jump or cfg.keys.jump
         if miss := cfg.keys.unbound(("jump", "hp_potion")):
             ap.error(miss)
@@ -226,7 +239,25 @@ def main(argv=None) -> int:
         from .keyboard import validate
         from .runtime.runner import VK, run, serve
         cfg = Config()
-        cfg.motor.use = a.motor
+        cfg.motor.use = a.motor or ("new" if a.brain == "utility" else "old")
+        if a.brain == "utility":                             # PLAN-utility.md: its hunt loop, the Motor, a style file
+            if cfg.motor.use != "new":
+                ap.error("--brain utility runs on the Motor (the tracker needs our keys as they were sent): leave "
+                         "--motor out, or pass --motor new")
+            cfg.utility.use, cfg.utility.likeness = True, a.likeness
+            if a.likeness is not None and not 0 <= a.likeness <= 1:
+                ap.error(f"--likeness {a.likeness:g} is not 0..1")
+            try:
+                cfg.utility.area = tuple(int(x) for x in a.area.split(",") if x.strip()) if a.area else ()
+            except ValueError:
+                ap.error(f"--area {a.area!r}: graph node ids, comma separated (--area 12,31)")
+            from .brain.utility import style as styles
+            try:
+                styles.load(cfg.utility.style)
+            except styles.StyleError as e:
+                ap.error(str(e))
+        elif a.likeness is not None or a.area:
+            ap.error("--likeness and --area are the utility brain's: add --brain utility")
         cfg.keys.attack, cfg.keys.jump = a.attack or cfg.keys.attack, a.jump or cfg.keys.jump
         cfg.keys.basic_attack = a.basic_attack or cfg.keys.basic_attack
         if miss := cfg.keys.unbound(("attack", "basic_attack", "jump", "hp_potion", "mp_potion")):   # the hunt's

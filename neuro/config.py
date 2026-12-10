@@ -435,6 +435,28 @@ class Events:
 
 
 @dataclass
+class Utility:
+    """The utility brain (PLAN-utility.md; neuro/brain/utility/, runtime/hunt_utility.py). Only what is decided or
+    is the game's lives here. What is the PLAYER's (the potion lines' distributions, the margins, the stays, rho per
+    map) is in the style file; what is the CHARACTER's comes from the facts registry (PLAN-motor E7) - no number of
+    one character in this class or in the brain's code (PLAN-utility stop rule 10)."""
+    use: bool = False               # `--brain utility`: the hunt loop is runtime/hunt_utility.py (brain v2 otherwise)
+    style: str = "user"             # the player's style: styles/<name>.brain.json (neuro/brain/utility/style.py)
+    likeness: float | None = None   # `--likeness`: the dial, 0 (EXP only) .. 1 (the user); None = the style's own
+    area: tuple = ()                # `--area`: the graph nodes to hunt on (run); serve: the F9 marks. () = all
+    hp_critical: float = 0.28       # the critical HP line, a share of the HP the HUD shows: under it the potion
+                                    # always wins (the user, 2026-11-29, question 6: "0.28, but dial also"; question
+                                    # 12, 2026-12-10: "stay with percent range" - shares, not touches left)
+    potion_step_s: float = 0.6      # a potion's HUD step is awaited this long after its key went down (+ one frame
+                                    # period); none: one more press (PLAN-utility B8; seen 0.46-0.51 s after the key)
+    potion_down_s: float = 0.25     # our tap's key-down is expected this soon after it was asked for; none (the hand
+                                    # refused it, the focus was lost): asked again
+    rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
+    round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
+                                    # measured on Classic World) - a map's platform rate with no style value
+
+
+@dataclass
 class Motor:
     """The execution layer (PLAN-motor.md; neuro/motor/): the key clock and the Motor."""
     use: str = "old"                # "new" = the Motor (`--motor new`); "old" = the KeyDriver (runtime/keys.py)
@@ -467,3 +489,4 @@ class Config:
     track: Track = field(default_factory=Track)
     events: Events = field(default_factory=Events)
     combat: Combat = field(default_factory=Combat)
+    utility: Utility = field(default_factory=Utility)

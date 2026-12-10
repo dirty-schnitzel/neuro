@@ -4,6 +4,9 @@
     F9   platform mode, only while no hunt runs: mark / unmark the platform we stand on (map recognised first)
     F7   platform mode: hunts only on this map's marked platforms (goal HuntArea); none marked -> no hunt
 
+With the utility brain (`--brain utility`, PLAN-utility.md step 1) a mark is a GRAPH NODE id (track/graph.py: runner.
+_node_here), the hunt's area; with brain v2 it is navmap's platform id, as before.
+
 Marks are kept per map until serve ends (nothing saved to disk): back on a map, its marks are back. A hunt is bound to
 the marks taken before its F7.
 """

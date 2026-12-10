@@ -1,0 +1,202 @@
+"""The two tiers (PLAN-utility.md B4, B5) and the decision log (B13). Both are computed on every tick; a change is
+acted on only at a yield point.
+
+TIER 1: WHICH GOAL. Every goal offers its options now, each with a gain in EXP and a time; an option's net value
+V = gain - rho x time (value.py). The goal's score
+        G(g) = max over its options of V  +  urge_g(Situation)                                      [EXP]
+where the urge says what EXP does not show (HP is low, a buff ran out), in the same unit. A goal with no option
+has no score.
+  FOREGROUND goals own the body, one at a time. The active goal `a` stays unless another goal g has
+  G(g) > G(a) + margin  AND  a's action is at a yield point  AND  a has been active for its minimum stay.
+  An URGENT urge skips the margin and the stay - never the yield point. The margin (seconds, turned into EXP by
+  rho) and the stay are drawn anew at every change, from the style's ranges: two close goals do not alternate.
+  A goal left with no option is left at its next yield point, with no margin and no stay; with no goal that has an
+  option nothing is active.
+  BACKGROUND goals act beside the foreground one with a spare finger (Potion): each fires when its G > 0.
+
+TIER 2: WHICH ACTION. At a decision point of a goal (the active one's `decision_due`; a background goal's firing)
+every option o gets
+        u(o) = V(o) / tau  +  L x kappa x log habit(o | context)
+and one is chosen: the highest with humanizing off; with it on, drawn in proportion to exp(u) (the multinomial
+choice model). tau = how many EXP of difference matter, kappa = the habit's weight (both the style's, per goal),
+L = the likeness dial, habit = the user's share of that option in that context (1: none known). The goal then
+acts on it (`take`): it adds INTENTS to the tick's list - what to do, by role, never a key - which the hunt loop
+hands to the Motor.
+
+THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; fg = the active goal; rho; goals =
+{name: G, V, urge, urgent, best = its best option, terms = the goal's own numbers}; choices = [goal, context,
+options (name, gain, secs, V, habit, u, p), chosen] for every choice made on this tick; fired = the background
+goals that acted; acts = the intents; ms = what the brain cost (set by the brain).
+"""
+import math
+from dataclasses import dataclass
+
+from . import value
+
+
+@dataclass
+class Option:
+    """One concrete action a goal offers now."""
+    name: str
+    gain: float = 0.0               # EXP it earns
+    secs: float = 0.0               # the body's time it costs
+    habit: float = 1.0              # the user's share of it in this context (1: no habit known)
+    data: object = None             # the goal's own (what to do when it is taken)
+    V: float = 0.0                  # its net value, set by tier 1
+    u: float = 0.0                  # its utility and its chance in the last choice it was in, set by tier 2
+    p: float | None = None
+
+
+@dataclass(frozen=True)
+class Tap:
+    """An intent: one press of the key of the profile's `n`-th item of use `role`, beside whatever the body does.
+    `urgent`: at once, the hand's rules aside (PLAN-motor E4)."""
+    role: str
+    n: int = 0
+    urgent: bool = False
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "tap", "role": self.role, "n": self.n, "urgent": self.urgent, "goal": self.goal}
+
+
+class Goal:
+    """What a goal gives the tiers. `background`: acts beside the foreground goal."""
+    name = ""
+    background = False
+
+    def options(self, s) -> list:
+        """Its options now, each with its gain, time and habit ([]: nothing to do)."""
+        return []
+
+    def urge(self, s) -> tuple:
+        """(what it adds to its best option's value, EXP; urgent)."""
+        return 0.0, False
+
+    def at_yield(self, s) -> bool:
+        """Its action can be left now: not in the air, not in a swing."""
+        return True
+
+    def decision_due(self, s) -> bool:
+        """Tier 2 chooses now: its last action ended, or it yields and something changed."""
+        return True
+
+    def take(self, s, option: Option, acts: list) -> None:
+        """Act on the chosen option: its intents into `acts`."""
+
+    def stop(self, s, acts: list) -> None:
+        """Another goal takes the body."""
+
+    def context(self, s) -> str:
+        """The situation its habits are read by (the log names it)."""
+        return ""
+
+    def terms(self, s) -> dict:
+        """Its own numbers behind this tick's score, for the log."""
+        return {}
+
+
+def utilities(options, tau: float, kappa: float, L: float) -> list:
+    """u(o) of each option; `o.V` is set."""
+    w = L * kappa
+    return [o.V / tau + (w * math.log(max(o.habit, 1e-9)) if w else 0.0) for o in options]
+
+
+def choose(options, tau: float, kappa: float, L: float, hz) -> Option:
+    """Tier 2's choice rule over a goal's options (their `u` and `p` are set). Humanizing off: the highest u (the
+    first of equals); on: drawn in proportion to exp(u)."""
+    u = utilities(options, tau, kappa, L)
+    top = max(u)
+    e = [math.exp(x - top) for x in u]
+    tot = sum(e)
+    for o, x, w in zip(options, u, e):
+        o.u, o.p = x, w / tot
+    if hz.jitter <= 0 or len(options) == 1:
+        return options[u.index(top)]
+    r = hz.rng.random() * tot
+    for o, w in zip(options, e):
+        r -= w
+        if r < 0:
+            return o
+    return options[-1]
+
+
+class Tiers:
+    def __init__(self, goals, style, hz, likeness: float | None = None):
+        self.goals, self.style, self.hz = list(goals), style, hz
+        self.likeness = style.likeness if likeness is None else likeness
+        self.fg = [g for g in self.goals if not g.background]
+        self.bg = [g for g in self.goals if g.background]
+        self.by_name = {g.name: g for g in self.goals}
+        self.active = None                      # the foreground goal's name
+        self.since = None                       # ... active since
+        self.margin_s = self.stay_s = 0.0       # drawn at the last change
+        self.changes = 0
+        self.log = {}
+
+    def _draw(self, t):
+        self.since = t
+        self.margin_s = self.hz.between(*self.style.margin_s)
+        self.stay_s = self.hz.between(*self.style.stay_s)
+
+    def _decide(self, g, s, opts, acts, choices):
+        o = choose(opts, self.style.tau(g.name), self.style.kappa(g.name), self.likeness, self.hz)
+        choices.append({"goal": g.name, "context": g.context(s),
+                        "options": [{"name": x.name, "gain": round(x.gain, 3), "secs": round(x.secs, 3),
+                                     "V": round(x.V, 3), "habit": round(x.habit, 4), "u": round(x.u, 4),
+                                     "p": None if x.p is None else round(x.p, 4)} for x in opts],
+                        "chosen": o.name})
+        g.take(s, o, acts)
+
+    def step(self, s) -> list:
+        """One tick -> the intents. `self.log` = this tick's decision log."""
+        rho = s.rho
+        G, opts, urgent, rows = {}, {}, {}, {}
+        for g in self.goals:
+            oo = opts[g.name] = g.options(s)
+            for o in oo:
+                o.V = value.net(o.gain, o.secs, rho)
+            urge, urgent[g.name] = g.urge(s)
+            best = max(oo, key=lambda o: o.V) if oo else None
+            G[g.name] = None if best is None else best.V + urge
+            rows[g.name] = {"G": None if best is None else round(G[g.name], 3),
+                            "V": None if best is None else round(best.V, 3), "urge": round(urge, 3),
+                            "urgent": bool(urgent[g.name]), "best": None if best is None else best.name,
+                            "terms": g.terms(s)}
+        acts, choices, fired = [], [], []
+        # ---- tier 1, the foreground goal: commitment at yield points
+        a = self.by_name.get(self.active)
+        cands = [g for g in self.fg if G[g.name] is not None]
+        best = max(cands, key=lambda g: G[g.name]) if cands else None
+        new = a
+        if a is None:
+            new = best
+        elif a.at_yield(s):
+            if G[a.name] is None:
+                new = best
+            elif best is not None and best is not a:
+                lead = G[best.name] - G[a.name]
+                if urgent[best.name]:
+                    ok = lead > 0
+                else:
+                    ok = lead > self.margin_s * rho and s.t - self.since >= self.stay_s
+                if ok:
+                    new = best
+        if new is not a:
+            if a is not None:
+                a.stop(s, acts)
+            self.active = None if new is None else new.name
+            self.changes += 1
+            self._draw(s.t)
+            a = new
+        # ---- tier 2, the active goal's action
+        if a is not None and opts[a.name] and a.decision_due(s):
+            self._decide(a, s, opts[a.name], acts, choices)
+        # ---- the background goals: each fires when its G is over 0
+        for g in self.bg:
+            if G[g.name] is not None and G[g.name] > 0:
+                fired.append(g.name)
+                self._decide(g, s, opts[g.name], acts, choices)
+        self.log = {"t": round(s.t, 4), "fg": self.active, "rho": round(rho, 4), "goals": rows, "choices": choices,
+                    "fired": fired, "acts": [x.as_dict() for x in acts], "ms": None}
+        return acts

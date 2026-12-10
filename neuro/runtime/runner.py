@@ -347,6 +347,9 @@ def _hunt(rig: Rig, rec: Recorder, t0: float, until, observe: bool = False, area
     Keyboard.release_all would send key-ups for the arrows / shift / attack and cut the player's own jumps), the
     player's keys -> keys.jsonl. A Lie Detector still sounds the siren. Returns the status."""
     if not observe:
+        if rig.cfg.utility.use:                  # `--brain utility` (PLAN-utility.md): its own loop, on the tracker
+            from .hunt_utility import hunt_utility
+            return hunt_utility(rig, rec, t0, until, area=area)
         from .hunt_v2 import hunt_v2
         return hunt_v2(rig, rec, t0, until, area=area)
     cfg, kb, screen = rig.cfg, rig.kb, rig.screen
@@ -471,6 +474,8 @@ def _platform_here(rig: Rig, say, frame=None):
         return None
     loc.follow(frame)
     w = loc.where(hud.minimap_dot(frame, loc.dot_box()))
+    if w is not None and rig.cfg.utility.use:             # the utility brain's area is the tracker's graph nodes
+        return _node_here(rig, say, w)
     if w is None or w.platform is None:
         say("not standing on a platform (rope / air / no minimap dot): stand on it and try again")
         return None
@@ -478,8 +483,28 @@ def _platform_here(rig: Rig, say, frame=None):
     return rig.cfg.perception.map_id, w.platform, describe_platform(loc.navmap, w.platform)
 
 
+def _node_here(rig: Rig, say, w):
+    """`_platform_here` for the utility brain (PLAN-utility.md step 1: the marks are GRAPH NODE ids, track/graph.py -
+    navmap builds its platforms otherwise on 39 maps): the node whose surface is nearest our minimap position `w`,
+    by navmap.platform_at's own rule (within Nav.surface_tol; the minimap's x is one of its px = 16 map px coarse,
+    so that far either side is tried). None (said why): no graph, or no node there."""
+    g = getattr(rig.kit, "graph", None)
+    if g is None:
+        say("the map has no graph: can't tell the node")
+        return None
+    for dx in (0, -8, 8, -16, 16):
+        node, y = g.nearest([w.x + dx], [w.y], rig.cfg.nav.surface_tol)
+        if int(node[0]):
+            n = int(node[0])
+            i = g.index[n]
+            return rig.cfg.perception.map_id, n, f"node {n} (y {float(y[0]):.0f}, x {g.left[i]:.0f}..{g.right[i]:.0f})"
+    say("not standing on a node of the map's graph (rope / air): stand on it and try again")
+    return None
+
+
 def _mark_here(rig: Rig, marks: Marks, say, out_root: Path):
-    """F9 between hunts: mark / unmark the platform we stand on (platform mode only)."""
+    """F9 between hunts: mark / unmark the platform we stand on (platform mode only; with the utility brain: the
+    graph node, `_node_here`)."""
     key = rig.cfg.keys.mark.upper()
     if marks.mode != "platform":
         say(f"{key}: platform marks are for platform mode ({rig.cfg.keys.mode.upper()} to switch)")
@@ -637,8 +662,9 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
                            video=video)
             say(f"hunt #{hunts} started -> {out} (map {rig.cfg.perception.map_id}, {_picture(rig.screen, cols)})")
             rec.log.write(f"map {rig.cfg.perception.map_id} {_map_name(rig.cfg.perception.map_id)}\n")  # livemap
-            if area:
-                rec.log.write(f"marked platforms {','.join(map(str, sorted(area)))}\n")             # livemap
+            if area:                             # (livemap reads "marked platforms": navmap ids, not graph nodes)
+                rec.log.write(f"marked {'nodes' if cfg.utility.use else 'platforms'} "
+                              f"{','.join(map(str, sorted(area)))}\n")
             chirp(True)
             tape.hunt_began(hunts, out, bot=not observe)
             status = "aborted"
