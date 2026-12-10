@@ -454,6 +454,14 @@ class Motor:
                                     # in every 16 (`--load burn`) 8.8 / 9.1 ms as it is, 0.09 / 0.11 at 0.5 ms
     timer_ms: int = 0               # Windows' timer resolution asked for while the Motor runs (winmm.timeBeginPeriod;
                                     # 0 = left as it is): measured under `--load burn`, no gain beside switch_s
+    style: str = ""                 # the style file the gestures are drawn from (`styles/<name>.json`, built by
+                                    # tools/brain/style_fit.py); "" = none: the Motor is its shell, the old verbs only
+    frame_s: float = 1 / 30         # the bot's frame period for the Motor's frame rule (PLAN-motor E7): the bot looks
+                                    # 30 times a second (the rate session's `bot_fps`, branch bot-fps, when merged)
+    smooth: float = 0.25            # a draw's times are moved by this x their spread among the instances (library.py)
+    noop_jumps: bool = False        # True: a gesture also makes the jump presses that do nothing which its recorded
+                                    # instance holds (a second press in mid-flight: 2-8 % of the user's jump presses).
+                                    # Off: step M2's gate allows no jump key-down before the body is free
 
 
 @dataclass
