@@ -471,13 +471,17 @@ def model(keys: list, jk: str, ak: str, swing: float, air: float, holds: bool = 
     ev = sorted([(a, b if b is not None else a + 0.1, "j") for a, b in pr.get(jk, [])]
                 + [(a, b if b is not None else a + 0.1, "a") for a, b in pr.get(ak, [])])
     swing_until = air_until = -INF
-    early, inside, casts, jumps, attacks = [], [], [], 0, 0
+    early, own, inside, casts, jumps, attacks = [], [], [], [], 0, 0
+    cast_free = None                                       # the last cast that began with the body free: when
     for d, u, what in ev:
         free = max(swing_until, air_until)
         if what == "j":
             jumps += 1
             if d < free - 1e-6:
-                early.append((d, free - d))
+                if cast_free is not None and d - cast_free < 0.25 and air_until <= cast_free:
+                    own.append((d, d - cast_free))         # its own chord's attack key went down first
+                else:
+                    early.append((d, free - d))
                 if u > free:
                     air_until = free + air
             else:
@@ -486,6 +490,7 @@ def model(keys: list, jk: str, ak: str, swing: float, air: float, holds: bool = 
             attacks += 1
             if d >= swing_until - 1e-6:
                 t = d
+                cast_free = d if d >= air_until - 1e-6 else None
             else:
                 inside.append(d)
                 if not (holds and u > swing_until):
@@ -496,7 +501,7 @@ def model(keys: list, jk: str, ak: str, swing: float, air: float, holds: bool = 
                 swing_until = t = t + swing
                 if not (holds and u > t):
                     break
-    return {"jumps": jumps, "attacks": attacks, "early": early, "inside": inside, "casts": casts}
+    return {"jumps": jumps, "attacks": attacks, "early": early, "own": own, "inside": inside, "casts": casts}
 
 
 def cmd_final(a) -> None:
@@ -539,6 +544,10 @@ def cmd_final(a) -> None:
     out = {"swing": swing, "air": air, "seconds": t1 - t0, "events": len(bot["keys"]),
            "jump_key_downs": mb["jumps"], "before_free": len(mb["early"]),
            "before_free_worst_s": round(max((e[1] for e in mb["early"]), default=0.0), 4),
+           # a chord whose attack key went down first (the user's own: 13 of 705 in measurement 1): its jump
+           # key-down follows its own attack key-down, so by the letter it is "inside a swing"
+           "after_its_own_attack_key": len(mb["own"]),
+           "after_its_own_attack_key_by_s": [round(e[1], 4) for e in mb["own"]],
            "attack_key_downs": mb["attacks"], "inside_a_swing": len(mb["inside"]),
            "inside_share": round(len(mb["inside"]) / max(mb["attacks"], 1), 4),
            "user_inside_share": round(ui / max(ua, 1), 4), "user_inside": [ui, ua],
@@ -548,7 +557,8 @@ def cmd_final(a) -> None:
            "steady_rhythm": ry, "landing_later_share": round(float(np.mean([air - (h.casts[0] - h.t) > swing for _, h in hs])), 3),
            "replayed": L.replayed(bot["played"], style), "played": len(bot["played"]),
            "tick": L.tick_phase(L.clip(bot["keys"], [(t0, t1)]), bot["ticks"])}
-    out["met"] = {"no jump before free": out["before_free"] == 0,
+    out["met"] = {"no jump before the body is free of the gesture before": out["before_free"] == 0,
+                  "no jump key-down inside any swing (by the letter)": out["before_free"] + out["after_its_own_attack_key"] == 0,
                   "inside a swing <= the user's rate": out["inside_share"] <= out["user_inside_share"],
                   "rhythm within 0.03 s of the arithmetic": real != [] and abs(out["cycle_median"] - out["arithmetic_median"]) <= 0.03,
                   "nothing replayed": out["replayed"] == 0}
@@ -603,7 +613,13 @@ def cmd_landing(a) -> None:
                      "share": round(float((np.abs(e) <= 0.035).sum() / max(n, 1)), 4),
                      "seen_minus_predicted_s": {p: round(float(np.percentile(e, q)), 4) for p, q in
                                                 (("p5", 5), ("p50", 50), ("p95", 95))} if len(e) else None,
-                     "worst": round(float(np.abs(e).max()), 3) if len(e) else None}
+                     "worst": round(float(np.abs(e).max()), 3) if len(e) else None,
+                     "values_ms_and_their_count": sorted(((int(round(1000 * v)), int(c)) for v, c in zip(
+                         *np.unique(np.round(e[np.abs(e) < 0.08], 3), return_counts=True))), key=lambda x: -x[1])[:6],
+                     # a what-if, not the gate: the tracker's stand test sees a landing one frame late (PLAN-motor
+                     # part 9, the rate session's `stand_step`) - the same share with that frame taken off
+                     "share_if_the_landing_were_seen_a_frame_earlier": round(float(
+                         (np.abs(e - 1 / 60) <= 0.035).sum() / max(n, 1)), 4)}
         out[name]["met"] = out[name]["share"] >= 0.90
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "landing.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
