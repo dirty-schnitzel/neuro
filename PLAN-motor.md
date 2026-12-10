@@ -578,9 +578,9 @@ Questions the session answers, each with numbers:
    cast rhythm, the shares of jump-shot / in place / ground / held, the hop, the visits' length)? Do the scaling ones
    line up once made relative to the character's facts (the box, the swing, the air time, the walk speed)? Which do
    not, and why? JenkinsJob2's facts (swing, air time, box with Keen Eyes 6, Lucky Seven's MP) from the client files
-   and its footage; its kept replay needs its tag picture, cut from its own footage. Beeperz at two attack speeds
-   (the Meba captures: 3 + Booster; the reference: 4 + Booster, the terminal one - DECIDED 2026-12-08, 8) isolates
-   the attack speed alone: same character, map and range.
+   and its footage (its kept replay exists, with its own tag picture). Beeperz at two attack speeds (the Meba
+   captures: 3 + Booster; the reference: 4 + Booster, the terminal one - DECIDED 2026-12-08, 8): same character and
+   range, but not the same map (the note above).
 2. Every constant of Beeperz's in both plans (the 0.705 s cycle, the 0.63-0.70 s swing, the 85 px hop, the 65 px
    punch zone, the shooting distances 131 / 214 / 344 px, rho's start, ...): read from the facts registry, or stored
    relative in the style file - which, and in what unit. Speed and jump are calculated from the character file
