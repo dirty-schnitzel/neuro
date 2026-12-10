@@ -34,6 +34,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   (USB-to-TTL, the board, its 8 ms grid) "is good enough to proceed and doesn't require more work for now". The motor
   and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
+- **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
+  30 gated); recordings stay 60. To build: `docs/prompts/bot-fps.md` (Opus, medium); the amendment bases both plans on it.
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
   13 (windows over drops: "inventory will come much later down the line and is not a part of tracking").
 
@@ -117,7 +119,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
 - **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, 2402c0e): PLAN-motor M1 (the Motor, `--motor
   new`) + the plans' decisions + 1658114 (another session: brain v2's claw throws 0-250 px, `Combat.throw_px`). Not in
-  `dev`. `assets-2026-12-09` (b0f4004, another session's): the assets rebuilt from the 12-09 client patch, unmerged.
+  `dev`. `assets-2026-12-09` (b0f4004, another session's): the 12-09 client patch's assets, merged into `dev` (b190a65).
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
