@@ -653,6 +653,15 @@ The questions as asked:
 8. **Keen Eyes' level** in `profiles/Beeperz.toml` is "?": set it to 15 (the farthest mob your casts reached stood
    401 px in front = 200 + 200)?
 
+**Answered 2026-12-10 (the user, to the plan manager):** 2 **(a)**, like the user, capped (the cap as recommended,
+90 s, unless the user names another). 9 **the Buff live gate on JenkinsJob (the spearman), who has a buff** - not
+JenkinsJob2; the plan manager's reading, to be confirmed in step 5's session: a run with Combat off (Buff and Potion
+only, standing as in step 1's live gate), since no class but the assassin is designed now (B16); the spearman's buff
+(name, key, level) is not in `profiles/JenkinsJob.toml` yet - from the user. 10 **yes**. 11 **yes**. 12 **shelved:**
+"we would have [to] calculate mob dmg on every map, then we need to know the armor amount at all times - I like the
+idea but it's complicated, lets shelf it for now and stay with percent range" - the drawn line stays a share of HP
+(B8 as approved, the critical line 0.28); touches left is a later idea.
+
 **Open (2026-12-10, the amendment):**
 
 2. (asked again with the reference's rests: measurement 7; the picture

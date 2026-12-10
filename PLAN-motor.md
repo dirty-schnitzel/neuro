@@ -743,6 +743,15 @@ chose with its USB identity (2026-12-05: "8ms"); answer 2 is asked again as ques
    forwarder is your normal play ("1-2 dropped keys" were possible on 2026-12-06). Without it the live likeness is
    gated on the hand's statistics and the two grids are only reported (E5).
 
+**Answered 2026-12-10 (the user, to the plan manager):** 5 agree (not now; 10 minutes of JenkinsJob2 before M4). 6
+agree. 7 yes (M1b). 8 yes ("recording will come in due time"). 9 ok (Perion Street Corner; the live steps pass
+`--map 10004040` while the map is not recognised at the start - the plan manager's note). On 6's drift the user:
+"was I getting more sluggish as the session grew longer? we could implement something like that down the line" - a
+later idea (E6 keeps fatigue out of this plan); what the reference shows: the attack hold's median by 10-minute part
+0.113, 0.120, 0.113, 0.120, 0.128, 0.131, 0.157, 0.141 s, the walk hold 0.45 -> 0.97 s, the double taps and the MP
+potions a minute falling, the rhythm (the swing + the gap) without a trend - one session, so fatigue, the map's state
+and a change of habit are not told apart.
+
 **Open (2026-12-10, the amendment):**
 
 5. (asked again) **A recording of your own play through the board?** What changed: the hand's statistics no longer need
