@@ -459,9 +459,10 @@ class Motor:
     frame_s: float = 1 / 30         # the bot's frame period for the Motor's frame rule (PLAN-motor E7): the bot looks
                                     # 30 times a second (the rate session's `bot_fps`, branch bot-fps, when merged)
     smooth: float = 0.25            # a draw's times are moved by this x their spread among the instances (library.py)
-    noop_jumps: bool = False        # True: a gesture also makes the jump presses that do nothing which its recorded
-                                    # instance holds (a second press in mid-flight: 2-8 % of the user's jump presses).
-                                    # Off: step M2's gate allows no jump key-down before the body is free
+    noop_jumps: bool = True         # a gesture also makes the jump presses that do nothing which its recorded
+                                    # instance holds (a second press in mid-flight: 2-8 % of the user's jump presses),
+                                    # so at the user's own rate, each let go before the landing. On: the user,
+                                    # 2026-12-11 ("keep the missed jumps and quirks like these exactly for humaness")
 
 
 @dataclass

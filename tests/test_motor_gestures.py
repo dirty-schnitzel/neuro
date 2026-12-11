@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from neuro.config import Humanize
+from neuro.config import Motor as MotorCfg
 from neuro.humanize import Humanizer
 from neuro.motor import gestures as G
 from neuro.motor.library import Library
@@ -73,12 +74,12 @@ def make_style(n=60, seed=0) -> dict:
 
 
 class Rig:
-    def __init__(self, facts=REF, humanize=False, seed=1, style=None, period=1 / 30, roles=ROLES):
+    def __init__(self, facts=REF, humanize=False, seed=1, style=None, period=1 / 30, roles=ROLES, mcfg=None):
         self.t = 0.0
         self.events = []                  # (t, key, "down" | "up") as handed to `send`
         self.lib = Library(style or make_style(), seed=seed, humanize=humanize)
         self.m = Motor(self.send, lambda: True, Humanizer(0.0, seed), Humanize(seed=seed), clock=lambda: self.t,
-                       style=self.lib, roles=roles, facts=facts, period=period)
+                       style=self.lib, roles=roles, facts=facts, period=period, mcfg=mcfg)
         self.m.keys.repeat = None         # (as behind a board: no repeat of ours)
 
     def send(self, key, up):
@@ -188,6 +189,35 @@ def test_no_jump_key_down_before_the_body_is_free():
             assert j >= free - 1e-9
             a = next(t for t in casts if t >= j - 0.3)     # the chord's own attack press (a double tap is skipped)
             free = max(a + facts["us.swing_s"], j + facts["us.air_s"])
+
+
+def test_the_jump_presses_that_do_nothing_are_made_at_the_recorded_rate():
+    """A second jump press in the flight, kept in the user's instances (`xj`), is played with its instance - so at
+    the user's own rate - and let go before the landing: it does nothing (PLAN-motor step M2, decision 3)."""
+    st = make_style()
+    pool = [i for i in st["gestures"]["jump_shot"] if i["sw"] == 0.60]
+    mark = [i for i in pool if i["t"] % 7 == 3]            # (in every context alike: 3 of each 20 or 21)
+    for i in mark:
+        i["xj"] = [[i["jh"] + 0.08, 0.07]]
+    share = len(mark) / len(pool)
+    for on in (True, False):
+        rig = Rig(style=st, humanize=True, seed=3, mcfg=None if on else MotorCfg(noop_jumps=False))
+        hs = []
+        for _ in range(300):
+            hs.append(rig.m.play(G.JumpShot()))
+            rig.run(rig.t + 0.07)
+        rig.run(rig.t + 400)
+        own = sorted(h.takeoff for h in hs)
+        jd, ju = rig.downs("shift"), rig.ups("shift")
+        extra = [(d, u) for d, u in zip(jd, ju) if not any(close(d, t) for t in own)]
+        assert len(own) == 300 and len(jd) == len(ju)
+        if not on:
+            assert extra == []
+            continue
+        assert abs(len(extra) / 300 - share) < 0.07
+        for d, u in extra:
+            t = max(x for x in own if x < d)               # its gesture's own jump press
+            assert d - t >= 0.1 and u <= t + REF["us.air_s"] - 0.03 + 1e-9 and u - d >= 0.02
 
 
 def test_the_draw_is_of_the_tier_nearest_to_ours():
