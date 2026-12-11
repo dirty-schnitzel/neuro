@@ -422,6 +422,16 @@ press (an autoregression whose strength is the measured correlation), so a stret
 while. Whole instances keep what a per-key distribution loses: the chord's 37 ms, the two holds moving together,
 which key comes up first. Nothing is replayed verbatim, and no grid is added: the board makes its own (E2).
 With humanizing off (tests): each kind's most central instance, no grid, no reaction delay.
+**As built, three differences from the text above - each ACCEPTED in the gate session of 2026-12-11 (PROPOSED with
+the gate, E5 e):** (1) *the instance is taken by rank under one hand tempo*, not at random and then stretched: every
+instance is still taken equally often, so the holds' distribution, the chord's offset and which key comes up first
+stay the recorded ones, where a stretch would scale all of an instance's times together (its offset too); one tempo
+for the jump and the attack key because a chord's jump hold predicts the next chord's attack hold almost as well as
+its own. (2) *"follows a jump" ends 0.6 swings after the landing*, not 1.5 s: it is the horizon that makes an attack
+press continue a run (1.6 swings); later than that the next gesture is the brain's decision, not a drawn gap. (3) *a
+jump key held 0.5 s or more is a held key the brain owns* (`hold`): the game hops again while it is down, so its
+length is a decision, not a gesture's timing. The jump presses that do nothing are played (`noop_jumps`, the user,
+2026-12-11).
 
 ### E4. The Motor: the brain's one door to the keys
 ```python
@@ -497,6 +507,34 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
   fake clock; the gate's last row plays REF's part 3 re-synthesized (9.8 minutes) through the real clock and the board
   in two runs of at most 5 minutes (stop rule 6; the keys typed as F13-F24 and read back by this PC's hook) and grades
   the stream the hook saw.
+
+- **(e) The gate against the user's own range - PROPOSED 2026-12-11, waiting for the user's OK** (it replaces "within the
+  floor + 0.05" for the hand statistics, the AUC and the rhythm; decision 1 of "Step M2"; the user: "the motor shouldn't
+  attempt to be an exact 1:1 match of my own keys"). Words: *the user's own range* of a row, for a graded stretch G =
+  the values that row takes when each OTHER stretch of the user's in that state (REF: the 7 others, JJ2 and M: the 2
+  others) is re-sampled in 30 s blocks to G's length and held against G, 1,000 times a stretch
+  (`tools/brain/m2_gate.py`, the table `work\motor\m2\gate\null.md`). *The bot's value* of a row = the median over
+  the seeds of the bot's distance to G (the seeds together, never one seed).
+  - **The hand:** a graded stretch passes when at most 2 of its judged hand rows are *unusual* (the bot's value above
+    95 % of the user's own range) AND no row is *beyond* it (above the largest value in the range).
+  - **The classifier:** the bot's AUC against G (the median over the seeds) is not above 95 % of the user's own range
+    of AUCs against G.
+  - **The steady rhythm:** the bot's median (over the seeds) lies inside the middle 99 % of the user's own rhythm
+    medians of that state (G's own re-samples included). It is a check of the Motor's rule of the rhythm; it tells no
+    stream from another (the KeyDriver replays the user's times and sits 0.01-0.02 s from G).
+  - **The machine tells stay strict and are judged by the arithmetic of random key times, not by the user's range:**
+    the tick-phase check on the events of a stretch's seeds taken together: n x R^2 at most 4.6 (random phases pass it
+    99 times in 100; the old bound, 3.0 a seed, failed a random stream once in 20 - on 12 runs, one miss in two gates);
+    the blind check: the sum of n x R^2 over the 60 s windows of the seeds together at most the 99th percentile of
+    Gamma(N windows, 1) (each window's value is Exp(1) for random phases - measured on the user's 109 windows: mean
+    0.973, 4.6 % over 3; the old "10 % of windows over 3" failed three of the user's four graded stretches on one
+    window). Nothing replayed: 0. Deterministic with humanizing off. A draw's cost. As they were.
+  - **How it was kept blind:** the range, the rule and its thresholds were set from the user's 14 stretches and
+    today's KeyDriver alone; `m2_gate.py` and `m2_gate_rules.py` open no stream of the Motor and no `grade*.json`. The
+    planner had read the old gate's table of the bot (it is in "Step M2"); no candidate rule was scored on the bot
+    before the OK.
+  - **What it cannot see** (the price of the user's direction): a steady 10 % change of the holds, and a chord's two
+    holds made independent, lie inside the user's own spread from stretch to stretch (the power table, "Step M2").
 
 ### E6. What this plan does not do
 The mouse (PLAN-mouse-logger.md is another session's; the board has mouse commands, the Motor sends none); fatigue
@@ -586,6 +624,19 @@ M1 and M3-M5 are proposed (the amendment of 2026-12-06).
 | **M3** | **Phase 1. The gestures live, through the board, on JenkinsJob2** (amended 2026-12-10; needs the rate session merged: the bot at 30 a second). `python -m neuro motor-check --character JenkinsJob2 --arduino COM8` on Perion Street Corner (its reference's map; question 9), about 90 s on a quiet stretch of the long floor, the user watching: walk both ways 3 s each, turns, 6 jumps in place, 6 with a walk key, a run of 12 jump-shots at nothing, 3 ground shots, the attack key held through 4 casts | **Works on any character** (pass / fail; every number from the facts of the profile in use): a take-off after >= 95 % of the jump presses made standing with no swing running, inside the run's own median lag +- (one frame period + 0.02 s), the median <= 0.12 s; an MP step of the skill's cost after >= 95 % of the attack presses made with MP for a cast and no swing running, within 0.35 s + a period; the held key casts every `us.swing_s` +- 0.05 s; in the run of 12 no jump key-down before the swing's end, and the median cast -> cast gap within 0.04 s of `us.swing_s` + the style's two gaps for that state (JenkinsJob2: 0.75 + 0.094 + 0.067 = 0.91 s; the user's own: 0.915); measured against calculated: the walk within 3 %, the air time within 0.02 s, a walking jump's distance within 8 % (150 px/s, 0.563 s, 85 px); the facing belief right on every shot (the star flies where we believe: by the user's eye); the tick-phase R <= sqrt(3 / n) (E5 b); the board's line: 0 refused, dead-man 0; `late` p99 <= 1.0 ms; nothing down at the end. **Like the user** (reported beside JJ2's reference, not gated): the live stream's hand statistics by M2's table (this PC's key hook's log, dithered), the chord's offset beside the user's 0.067 s, the grid as seen | medium |
 | **M4** | **Phase 2. The Motor with no game window on this PC.** Waits for PLAN-card-perception's step 5 (the card perception feeding the tracker, `serve --card --observe`) and PLAN-second-pc P4 (the delay from a key to its picture). The board's USB plug in the second PC; `--card` beside `--arduino PORT`: no window of this PC is looked for, focused or guarded; the guard = the card's picture shows the game in its place (the window found, the scene camera found), else every key up; the path's delay in the windows of `motor.expect`'s checks and taken off the drawn reaction delays (never under the style's floor); the forwarder for two PCs (the user's keyboard here, typed by the board there and logged here - the only record of the user's keys on the second PC; nothing to swallow there) | **Tests:** the picture lost -> every key up within one tick, and nothing pressed by itself when it is back; the delay's arithmetic on a recorded card stream. **On the second PC** (the user at both PCs; judged by the card's picture and the user's eye): with a walk key held, the bot killed, then the serial cable pulled - the character stops within 1.0 s + the path's delay + 0.1 s, 3 of 3 each (PLAN-second-pc stop rule 3); the HDMI cable pulled - it stops, by the user's eye on the second PC's own screen, 3 of 3; nothing held after F8, 5 of 5; 2 minutes of the user's forwarded play: 0 commands refused, dead-man 0, and the user's word that it plays as their own keyboard does there | high |
 | **M5** | **Phase 2. The gestures on the second PC:** M3's run through the card (`motor-check --card --arduino PORT`, the user watching the second PC) | M3's gates with every frame's time corrected by the path's delay: the take-off, the MP step, the rhythm, the facing; the board's line: 0 refused, dead-man 0; the likeness on the Motor's own log (no hook can run there) against the user's forwarded keys of M4, on the hand's statistics. The windows that depend on the delay's spread (the take-off's) are fixed when P4 is measured, before the session starts | medium |
+
+**M2's gate, PROPOSED 2026-12-11 (waiting for the user's OK; it replaces the row's text from "Per graded state" to
+"the blind check (E5 b)", and the final state's first clause).** Per graded stretch (REF3, REF6, JJ2-2, M2), the seeds
+1-3 together, on the fake clock: the hand, the classifier and the steady rhythm by E5 (e) - at most 2 judged hand
+rows unusual and none beyond the user's own range, the AUC not above 95 % of the user's own, the rhythm inside the
+user's own; today's KeyDriver's result beside each. The two tick checks by E5 (e), strict. The landing row as it was
+(MISSED until `bot-fps` is merged: decision 5). **The final state:** no jump key-down before the body is free of the
+gesture before it, beyond the user's own rate of jump presses that do nothing (fitted: 7.0 % of jump presses come
+before the body is free, 4.8 % are let go before it is), each of the bot's let go before the landing; a chord whose
+attack key goes down first is the chord (the user's 2.3 %); the attack row and the rhythm row as they were. Nothing
+replayed, deterministic, a draw's cost: as they were. **Through the board:** the hook's stream of REF3 is judged by
+the same rule as one seed. A stretch that does not pass names its rows: they are decision 2's real differences, fixed
+as mechanism; the gate is not touched again.
 
 M1b comes before M2 and before PLAN-utility's step 1: both read the facts. M2 is offline but for its last row and can
 run beside PLAN-utility's step 1 (different files). Loot bursts, potion taps and
@@ -826,6 +877,31 @@ reference (the user on its finding: "1. is very good actually no?" - the bot lie
 KeyDriver does not); **2 yes**; **5** the landing row stays MISSED and is re-run when `bot-fps` is merged; **6 yes**
 (the three fixes); **7** E3 as built is settled with the gate. The user's change to the recommendation: no separate
 planner session - **the gate is planned and executed in ONE session (Fable, high)**, prompt given by the plan manager.
+**The gate session (2026-12-11, Fable): decision 6's fixes and decision 3 are in (a401b93 and the commit after it:
+one seed is one stream under any hash seed - the Motor's `hold` walked sets of key names; the library's
+nothing-replayed check reads a chord's double-tap presses; `noop_jumps` on; 79 motor tests green). The new gate is
+PROPOSED (E5 e; the steps' table, "M2's gate, PROPOSED") and waits for the user's OK - its power, measured with no
+stream of the Motor** (`tools/brain/m2_gate.py`, a subagent's measurement: 68 pairs of the user's stretches x 1,000
+re-samples; `m2_gate_rules.py`; outputs `F:\dev\maple-corpus\work\motor\m2\gate\`):
+
+| Who stands in the bot's place | Cases | Pass the hand + AUC rule | What catches it |
+|---|---|---|---|
+| The user's own stretches (each against each other one of its state) | 68 | **53 (78 %)**: REF 48 of 56 (86 %), JJ2 3 of 6, M 1 of 6 | REF7 fails 7 of 7 (its jump and attack holds are beyond every other REF stretch's) and REF3 against REF7; in JJ2 and M the range of this test comes from ONE other stretch (the third is the candidate), so it is narrow: 8 of 12 fail, 7 of them on a row beyond it. The bot's range there has two stretches - still few: **the gate is tighter than the user's true spread on JJ2-2 and M2, if anything** |
+| ... of them: a fitted stretch against a graded one | 16 | 11 | REF7 against REF3 and REF6; JJ2-1 and JJ2-3 against JJ2-2; M3 against M2 |
+| Today's KeyDriver, seeds 1-3 together, each of the 14 stretches | 14 | **1** (REF1's: 1 unusual row, AUC at the range's 90 %); **0 of 14 with the tick checks** | `hold.attack` beyond the range on 9 of 14 (unusual on 10), `hold.mp`, `hold.walk`; AUC 0.77-0.99 (median 0.93); tick-phase n x R^2 29-132 against 4.6; blind p <= 3e-6 |
+| ... on the four graded stretches | 4 | **0** | 3-7 unusual rows each |
+| A user's stretch, each key's holds shuffled within its key (the per-key distributions kept, everything joint lost) | 68 | 3 | `turn.gap` 68 of 68, `lag1.jump`, `chord.corr_holds` |
+| ..., every chord's offset set to its median | 68 | 31 | `chord.offset` 67 of 68 (beyond the range on 34) |
+| ..., jump and attack holds x 1.50 / x 1.25 / x 1.10 | 68 | 12 / 40 / 51 | `hold.jump`, `hold.attack`; x 1.10 is not seen |
+| ..., a chord's two holds made independent | 68 | 52 | not seen (`chord.corr_holds` unusual on 19, beyond on 6) |
+| ..., key times snapped to the 33 ms tick; or a fixed lag after it through an 8 ms device | 68 | 48; 48 | not by the hand rows (the dither and the 30 ms lattice hide it) - **by both tick checks, every case**: n x R^2 = n and 0.82 n |
+
+The user's own keys on the new tick checks: blind p 0.13-0.90 on the 14 stretches, 0.14 or more on every three
+stretches taken as three seeds (the old rule failed REF3, REF6 and M2). **JenkinsJob2's stretch in `grade_run2`**
+(the old checks, seeds 1 / 2 / 3): tick-phase R 0.066 (missed, bound 0.057) / 0.020 / 0.011; blind 1 of 5 windows
+over 3 (missed) / 0 / 0. Together: R is at most 0.032 whatever the phases, under the new bound 0.041 (n about
+2,770) - one seed over a 5 % bound in three is what random phases give; 1 window of 15 over 3 is the expected 0.75.
+The exact numbers come with the re-run.
 **The board row was NOT run** (the gate's last row): it holds the board's stream against the fake clock's table, and
 that table has not passed.
 
