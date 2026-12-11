@@ -606,6 +606,11 @@ Nothing was pressed in the game by this session. **Two things for the user to co
 2. **The HP row is read on the graded stretches together** (18 presses). Each stretch alone is listed beside it: REF's
    part 6 holds 3 HP presses, and three numbers have no p10 or p90 - there the row is 0.088 apart.
 
+**Answered 2026-12-11 (the user, to the plan manager): "yes to both".** 1 the brain's style stays its own file,
+`styles/user.brain.json`, beside the Motor's (joined at step 2 if the two are joined at all); 2 the HP row is read on
+the graded stretches together - the open loop's HP row is MET as the table below has it. `motor-build` (M2 DONE, `dev`
+with the bot's rate) is merged into `utility-build` on the user's word the same day: the live 5 minutes are next.
+
 **Built** (branch `utility-build`; brain v2 and the KeyDriver stay the default):
 - `neuro/brain/utility/`: `situation.py` (the Situation, once a tick; `OurFacts` = every fact of ours read from the
   registry on every tick - walk, climb, jump speed, air time, apex, hop, swing, the reach and its box, the punch zone,
@@ -771,8 +776,10 @@ idea but it's complicated, lets shelf it for now and stay with percent range" - 
 (JenkinsJob) - it is the buff of step 5's carried-over Buff live gate. **Beeperz's Critical Throw: level 0** (the one
 passive that was "?"). Neither is in the profiles yet: `profiles/JenkinsJob.toml` gets the buff in step 5's session
 (its prompt says so); `profiles/Beeperz.toml` gets Critical Throw 0 in the next executor session that touches the
-profiles, with the profile's and the registry's tests run (a test rests on a passive of level "?"). `profiles/recorded/`
-stays frozen until the user says whether Critical Throw was 0 in the recorded captures too (asked 2026-12-11).
+profiles, with the profile's and the registry's tests run (a test rests on a passive of level "?"). **In the recorded
+captures too** (the user, 2026-12-11: "yes it was and still is 0"): `profiles/recorded/Beeperz-2026-11-26.toml` and
+`Beeperz-2026-12-10.toml` get Critical Throw 0 in that same session - a correction of a level that was not known, not
+a change of the recorded state; a number that moves with it is reported, none is expected (a passive of level 0).
 
 **Open (2026-12-10, the amendment):**
 
