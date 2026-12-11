@@ -1003,6 +1003,102 @@ brain itself acts on (`track/mobs.py`), which needs the hunt loop to log them; a
 measured at that same moment on the user's footage, re-measured there if it was not. **4 confirmed:** the next run
 starts on the middle stretch.
 
+### The second close (2026-12-12): the approach's flips fixed, row 2's reading built and measured - the live run not yet made
+**1. The approach is kept** (`combat.py`, its docstring "THE APPROACH IS KEPT"; `_approaching`, `passed`). Once drawn,
+an approach is an action under way, like a jump: its side and its drawn distance stand while its mob is seen, alive, on
+our floor and beyond that distance. Until then tier 2 chooses nothing, and when a NEW shot is offered (another mob came
+into a box) it chooses between the shots and going on - the wait and the other side's approach are not offered. With
+its mob gone or at the drawn distance every option is offered again. **Two readings of the user's rule, to confirm:**
+(a) "until a shot is offered" = a shot that was already on offer when the approach was chosen does not open the choice
+again (it was weighed against the approach at that draw) - without this an approach begun beside an offered shot lost
+to that same shot one or two ticks later (9 of 17 approach presses under 0.2 s in a 240 s arena run with the flips
+already at 0); (b) while the approach is under way the wait and the other side are not in the choice at all.
+Tests first: `test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_gone` (three seeds, humanizing
+on: 10 s of a free body with a mob beyond the reach on both sides give ONE walk intent) and
+`test_the_arenas_approach_holds_its_walk_key` - both failed on the code of the first live run (the arena, 240 s: 10
+approach-to-wait and 3 side flips, the approach's presses a median 0.079 s) and pass now. `tests/arena.py` counts it
+(`report()["approach"]`: a walk key let go for nothing or swapped while its mob was still valid; the approach's own
+presses; our way over the approaches' time).
+**The arena gate again** (`arena_gate.py --seconds 600 --seeds 1 2 3`; "before" = the same counters on the first live
+run's code, 30f2522, the same seeds): **every row MET on all nine runs.**
+| Character, seeds 1 / 2 / 3 | the rhythm, <= 0.03 s (before) | casts at nothing, <= 0.1045 (before) | approach-to-wait / side flips (before) | the approach's walk presses: n, median hold (before) | the approach's speed, px/s against the walk (before) |
+|---|---|---|---|---|---|
+| JenkinsJob2 | 0.021 / 0.013 / 0.006 (0.020 / 0.004 / 0.023) | 0.072 / 0.065 / 0.068 (0.074 / 0.056 / 0.057) | 0 / 0 on every seed (63 / 29, 106 / 92, 107 / 104) | 42, 1.12 s; 43, 1.57 s; 60, 1.94 s (76, 0.063 s; 129, 0.055 s; 148, 0.051 s) | 107 / 101 / 116 of 150 (53 / 53 / 33) |
+| the reference | 0.014 / 0.006 / 0.007 (0.008 / 0.006 / 0.009) | 0.044 / 0.045 / 0.057 (0.052 / 0.061 / 0.070) | 0 / 0 (491 / 214, 436 / 263, 413 / 159) | 83, 1.68 s; 63, 1.69 s; 56, 1.85 s (557, 0.058 s; 541, 0.059 s; 452, 0.062 s) | 142 / 131 / 120 of 162.5 (82 / 72 / 85) |
+| the final state | 0.020 / 0.021 / 0.008 (0.006 / 0.006 / 0.004) | 0.053 / 0.049 / 0.066 (0.077 / 0.038 / 0.067) | 0 / 0 (331 / 76, 209 / 92, 258 / 89) | 85, 1.38 s; 95, 1.79 s; 80, 1.56 s (375, 0.064 s; 239, 0.065 s; 298, 0.071 s) | 165 / 147 / 171 of 200 (106 / 106 / 100) |
+Every run: 421-489 casts, no stop, 0 `stuck`, a jump key before the body is free 0, 0-2 casts the other way than
+believed (before 0-5). Presses under 0.2 s that are left: 2-9 a run (a new mob came into a box just after the walk
+began - the rule's own case). The approach's speed stays under the walk: an approach is counted from its intent, the
+hand's reaction and the walk key's wait for a swing's end are inside it. By kind the medians moved with the draws
+(JenkinsJob2 with a walk key down 0.986 / 0.952 / 0.971 against 0.990; the final state 0.826 / 0.825 / 0.838 against
+0.856, before 0.832-0.846).
+**The tests: the utility, combat and hunt-loop tests pass but ONE; the whole suite 949 tests, 1 FAILED** -
+`test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_mobs[the final state]`: its 240 s, seed 1 run has the
+rhythm 0.0305 s from its target against the line's 0.03 (57 run gaps; before the fix it passed). The same 240 s
+number over seeds 1-8: the final state 0.031, 0.013, 0.005, 0.022, 0.008, 0.010, 0.024, 0.020; JenkinsJob2 0.026,
+0.011, 0.008, 0.007, 0.024, 0.003, 0.029, 0.023; the reference 0.002-0.018 - the draws' spread at 51-86 gaps reaches
+the line; the 600 s gate (133-203 gaps) is at 0.006-0.021. **The test is left as it is, failing (stop rule 1): for the
+user** - the choices: the test runs the gate's own 600 s (about 11 s a character more), or the final state's short
+gaps are looked into first. **`bot speed`: tick 16.3 ms (p90 18.0) against the baseline's 18.4 - not moved** (16.2
+at step 2's build).
+**How one edit was made, against the project's rule:** the arena's counters went into `tests/arena.py` by an
+exact-match Python replace script (each replace asserts one match, the bytes kept; `git diff --numstat` 62 / 0); every
+other edit by the Edit tool.
+
+**3. Row 2's reading.** Built: the hunt loop writes `timings.track` on every tick (`hunt_utility.track_log`: us = x, y,
+place, the side faced; every confirmed mob record the brain took = id, kind, x, y of its feet, its body's half width,
+state, seen on this frame; None while paused), with its test
+(`test_every_tick_logs_us_and_the_mob_records_the_brain_acted_on`); the grader reads the row from these at the release.
+**The style's 0.1045 is NOT measured at the row's moment nor with the row's box** (`replay_combat.py fit`: at the
+cast's key-down, the mob's CENTRE within 0..R, its feet within the capture's own band from the floor we left, tentative
+mobs counted). Measured the row's way on the same 1,962 casts of the fitted stretches by a subagent
+(`tools/brain/air_at_release.py` -> `...\step2\air_at_release.json`; the row's way = a seen live or hit mob's body
+reaching into the registry's `us.throw_box` from our feet at that moment, as `situation.py` fills `box`):
+| The user's casts with no mob in the box | n | share | JenkinsJob2 (380) | Beeperz (1,582) |
+|---|---|---|---|---|
+| the style's own way, at the key-down (reproduced) | 205 of 1,962 | **0.1045** | 0.229 | 0.075 |
+| the row's box at the key-down | 244 of 1,962 | 0.124 | 0.174 | 0.113 |
+| the row's box at key + 0.15 s (the replays' `us.cast_lag_s`: config's start value) | 151 of 1,933 | 0.078 | 0.172 | 0.055 |
+| **the row's box at key + 0.199 s (the moment the first live run was read at)** | 154 of 1,929 | **0.080** | 0.168 | 0.058 |
+| the row's box at key + 0.3 s | 188 of 1,916 | 0.098 | 0.166 | 0.081 |
+| the row's box at key + 0.5 s (PLAN-motor M3: the star leaves the hand 0.47-0.53 s after the key) | 343 of 1,881 | 0.182 | 0.178 | 0.183 |
+The spread by stretch at key + 0.199 s: 0.010 (JJ2's first third) to 0.367 (JJ2's last third: 62 of 169, the one
+outlier under every reading - 12 of its casts with no live mob on the frame, the rest with mobs only behind, beyond the
+reach or outside the height); without it 92 of 1,760 = 0.052. By kind: moving jump 0.063, in place 0.051, ground 0.055,
+held 0.235. 29-33 casts dropped (our feet not known at that frame; 17 in a flight). **So the row's limit at the row's
+own moment is the user's 0.080, not 0.1045; the first run's 0.135 (on `world.py`'s mobs) misses either.** What the
+subagent found beside it: `us.cast_lag_s` is the key -> MP step lag, not the star leaving the hand (0.47-0.53 s), and
+the user's share doubles between the two moments (a moving jump carries us on); the arena's `_in_box` takes a mob's
+height from the floor under it, the brain from the mob's own feet. **For the user, before the run: which moment and
+which limit row 2 has** (the manager's advice read literally: key + the run's `us.cast_lag_s`, limit 0.080).
+
+**2. The box's depth below our feet (stop rule 7): NOT answered by the capture - nothing changed.** The kept replay of
+`20261211_224146_1#0` is in its own folder (`work\20261211_224146_1#0\track`, 13,021 frames, the camera on all; the
+tag picture of JJ2's reference). Measured by a subagent (`tools/perc/track/depth_run.py`, `depth_measure.py`,
+`depth_sheet.py`; outputs and **the picture sheet `F:\dev\maple-corpus\work\track-plan\step5b-depth\20261211_224146_1_0_sheet.png`**,
+`..._depth.json`, `..._cases.csv`). Method: events.py's 73 Lucky Seven casts (54 key-downs, 18 held re-casts, 1 by its
+MP step), 70 with a mob in front; "reacted" = a raw witness given to the cast by time alone (a meter 0.25-0.75 s after
+the key-down; a hit or die pose within 0.25 s of the flight line) - not events.py's own verdict, which applies the 110
+px itself; dy = the mob's feet - ours; a ground shot = standing at the key-down and at the release; a slope = the
+foothold under us steeper than 0.05. The character as it was that day: the live `profiles/JenkinsJob2.toml` (Keen Eyes
+9: a reach of 330 px, not the reference's 300).
+| Reacted / casts, by the mob's depth below our feet | ground shot, level (31) | ground shot, slope (9) | jump-shot, level (26) | jump-shot, slope (4) |
+|---|---|---|---|---|
+| at the key-down | above us 18 / 19; 0-15 px 1 / 1; **45-60 px 11 / 11** (all 59-60) | 0-45 px 5 / 5; 45-60 px 3 / 3; **62 px 1 / 1** | to 60 px 23 / 23; 60-70 px 2 / 3 | 0-30 px 3 / 3; 30-45 px 0 / 1 |
+| at the release (key + 0.134 s) | above us 19 / 20; 45-60 px 11 / 11 | 0-60 px 9 / 9 | 15-60 px 5 / 5; 60-70 px 11 / 11; 70-80 px 8 / 9; **120 px 1 / 1** | 45-70 px 3 / 3; 80-90 px 0 / 1 |
+**66 of 70 casts reacted and none of the 4 without a reaction is a depth case** (a held re-cast at a mob already dying;
+a jump-shot at 382 px, beyond the reach; a jump-shot at a mob already in its hit pose; one more above us). **The
+deepest ground shot in the capture is at 62 px: the map's next floor down is 60 px lower, so no ground shot reached the
+75-103 px where the live run hit 1 of 8.** Ground shots at 45-62 px below: 15 of 15 (the live run: 9 of 10 at 60-64).
+The one case past 110: a jump-shot (cast 52) at a mob 68 px below at the key-down, 120 px at the release - it reacted
+(seen on the frames). So either the game takes its target at the key-down or the box is 120 px deep at the release;
+which moment counts is not settled. Distance: no effect (reactions at dx 93-346; the deep ground cases at 218-298). A
+floor between: one case, at a step's lip, reacted. **The facts' 110 px stays; footage still needed: GROUND shots at mobs
+65-130 px below** - e.g. standing on the floor at y 2025 (x 470-630 or -630..-450) throwing at mobs on the floor at
+2145, or from the floor at 1905 down to 2025. Found beside it: `replay_events.py` takes JenkinsJob's profile without a
+word for a capture no recorded profile names; a new meter shows 0.31-0.65 s after the key-down, about 0.3 s before
+the hit pose.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
