@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-10): both plans AMENDED for any character and APPROVED; next: PLAN-motor M1b
+## START HERE (2026-12-11): PLAN-motor M2 under its new gate - 3 stretches pass, JJ2-2 waits on 2 decisions
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -24,7 +24,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 | # | Session | Run as | Status | Prompt |
 |---|---|---|---|---|
 | 4 | **PLAN-tracker.md's steps, one executor session each** (branch `tracker-build`): 1 label sets, 2 the graph and placement, 3 mobs in shadow, 3b spawn points, 4a drops, 4b other players and us, 5a the HP meter, 5 events, 5b the assassin's events, 6 the facts registry + profile + Skill.img, 6b the weapon and the swing, 7 the hotkey reader, 8 the stored tables, ~~9 the switch~~ (replaced by PLAN-utility, row 4a). Beside it, at any time: the viewer (PLAN-livemap.md Session 1: use `dev`). No engine session | Opus (8: medium) | **Steps 1-5b, 6, 6b, 7 DONE. Step 5b (2026-11-29, 4ca4bbb): every gate row MET** (the plan, "Step 5b, 2026-11-29"): Lucky Seven's hit / die poses on the star's flight line (0.353 s + 1.305 ms a px, 0.473 + 1.400, +-0.12 s), its box 0-430 px at the key-down; Haste / Claw Booster confirmed 3 + 5 / 3 + 5 (step 5: Booster 0); HUD steps without a cause 0 / 0 (step 5: 11 / 12); "by us" by chance 0.97 % / 0.88 % (step 5: 3.4 %); corpse 0 / 0 with the check made exact; the warrior 503 / 78 / 10, chance 0.27 %, step 3's rows identical; pytest 612 green, tick 18.9 ms. Left: step 8 (the stored tables, medium), not needed by PLAN-utility - beside row 4a or later | `PLAN-tracker.md`, "Session prompts" (step 8) |
-| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, **M1b the character's facts (new)**, M2 the style file, gestures, likeness score, M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan) | **APPROVED 2026-11-29; M1 DONE 2026-12-10; AMENDED 2026-12-10, APPROVED the same day with the user's answers** (the top paragraph of each plan; `motor-build` decba56): the character is a variable and the bot looks 30 times a second. Measured on five captures: the rhythm of a run of jump-shots is the swing + the user's gap (0.915 s on JenkinsJob2, 0.796 s on the reference, 0.705 s with Meba), not the jump's own cycle; walking, climbing, the jump and the reach follow the rule from Speed, Jump and Keen Eyes within 0.5-2 %; the hands are the same on both characters; the user holds the attack key when standing (22 % of JenkinsJob2's casts) and rests 23 % of the reference's time. Every number is now read from the character file (the facts), from the run, or from the style file in units that hold no character (PLAN-motor E7); every live gate is split into "works on any character" (pass / fail on JenkinsJob2, Perion Street Corner) and "like the user" (reported beside the user's). **NEXT: M1b** (Opus, high; no game, no GPU). M3 needs the rate session (`bot-fps`) merged | PLAN-motor.md / PLAN-utility.md, "Session prompts" (M1b first), on branch `motor-build` |
+| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, **M1b the character's facts (new)**, M2 the style file, gestures, likeness score, M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan) | **APPROVED 2026-11-29; M1 DONE; the amendment (the character as a variable, the bot at 30 a second) APPROVED 2026-12-10; M1b DONE 2026-12-10 (the throw's box kept, its two missed rows accepted by the user). M2 BUILT; its gate REWRITTEN against the user's own range and APPROVED 2026-12-11** (PLAN-motor E5 e: a row is judged against the range the user's other stretches of that state give when re-sampled, the seeds 1-3 together; at most 2 hand rows unusual, none beyond; the tick checks strict by the arithmetic of random key times; E3 as built accepted; `tools/brain/m2_gate.py` the ranges, `m2_grade.py` the run). **The run (`motor-build` bfe5e57, `dev` merged in): REF3, REF6 and M2 pass every fake-clock row; JJ2-2 misses the hand row** - 4 unusual of 18 (`hold.loot`, `loot.burst_gap`, `chord.corr_holds`, `hold.buff`, the last beyond a range of 2 values); each diagnosed, none a fault of the Motor (PLAN-motor "Step M2"). Today's KeyDriver misses the hand row and both tick checks on all four. The final state's row (reworded) met; the jump presses that do nothing are played (`noop_jumps`); one seed is one stream. The landing row re-run with the rate merged: still MISSED, 66.4 % / 61.8 % (gate 90 %), not the Motor's. The board row NOT run. Whole suite green, tick 14.6 ms. **NEXT: the user's two decisions (Waiting on the user); then an executor (Opus, medium) applies them, re-runs `m2_grade.py`, and on a pass asks for the go for the board row** (Notepad in front, two runs of at most 5 minutes) - beside it PLAN-utility step 1. M3: the rate is merged; Perion Street Corner's recognition first (Open items) | PLAN-motor.md / PLAN-utility.md, "Session prompts" (M1b first), on branch `motor-build` |
 | 4b | Wide maps: plan, then execute, the scrolling minimap placed by several agreeing patches (Open items, "Ideas from another bot") | Fable, max -> Opus | after the tracker (the user, 2026-11-22) | - |
 | 5 | **All AI and learning options** (FSM or clone, the clone, the benchmark) | - | **postponed until the utility brain is functional** (the user, 2026-11-29) | - |
 
@@ -35,8 +35,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
-  30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged):** the rate is in (`runtime/pace.py`, pytest 731 green, tick 17.4 ms); steps 1-2 answered "yes and yes", not built yet.
-  Step 4 live: missed, closed as it is on the user's word (Open items). The main folder's untracked `tools\perc\fps\` (= 0073b16) blocks the merge: the user deletes it. **NEXT (Opus, medium): steps 1-2 and "Done", `docs/prompts/bot-fps.md`, "State".**
+  30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
@@ -66,7 +65,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **The kept replay** (`F:\dev\maple-corpus\work\SESSION#K\track\`, `tools/perc/track/dump.py`): the Perceiver's
   facts + two bitmaps for every frame of 23 captures (+ the multi-hit and the two assassin ones) - the tracker's steps
   run from it with no GPU. A new kept replay goes into its own folder, never over the old one (PLAN-tracker stop rule 5).
-
 - **The characters and the two references:** `profiles/JenkinsJob2.toml` and `profiles/Beeperz.toml` (now Steel Titans) are
   the characters as they are; `profiles/recorded/<character>-<date>.toml` each as it was in its captures, frozen (tests
   rest on those). JenkinsJob2's `20261210_001917_1#0` (16.6 min), Beeperz's `20261210_103325_2#0` (80.9 min); the
@@ -117,8 +115,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Found by the amendment session (2026-12-10; none looked into - PLAN-motor parts 7 and 9, PLAN-utility measurement 7):**
   a recording's keys sit at another offset to its picture in each capture (0.013 / 0.035 / 0.080 s); November's key
   times use 2 of the grid's 4 phases; `jumpshot.py` is superseded by `amend_shot.py`; `record` keeps no profile with a stay.
+  **By M1b (its "Found, not looked into"):** 4 of the 3 % line's 9 lines are false (the air time reads a frame long). **By M2's gate session:** the style holds no chorded held shot (0 of 56), so a held shot with a jump takes its jump hold from a jump-shot draw; a pool under 30 takes another character's tier.
 
-## Branches (2026-12-10)
+## Branches (2026-12-11)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
   session's scratchpad) is not this layout's worktree - leave it to that session.
@@ -127,9 +126,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **`lie-record` is gone** (here and on origin): f907df9 (serve records every Lie Detector, unmerged) is on no branch -
   `git branch lie-record f907df9` keeps it, on the user's word; `docs/prompts/lie-detector-miss.md` names its worktree.
 - **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
-- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, decba56): PLAN-motor M1 (`--motor new`), the amendment
-  of 2026-12-10 (both plans, the profiles, `tools/brain/amend_*.py`), 1658114 (brain v2's claw throws 0-250 px). `dev` (with
-  the 12-09 client patch's assets, b190a65) is not merged into it: its HANDOFF.md is a copy of this one. `bot-fps`: the rate session's; `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is): the two player fixes it graded.
+- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, bfe5e57): PLAN-motor M1 (`--motor new`), the amendment of 2026-12-10,
+  M1b, M2 with its approved gate (row 4a), 1658114 (brain v2's claw throws). **`dev` is merged into it (57338d4: the rate, the 12-09 assets;
+  the 8 tests of `test_corpus.py` pass again).** `bot-fps`: merged into `dev`, deletable; `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is).
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
@@ -142,6 +141,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Step 5b, to look at** (the plan, "Step 5b, 2026-11-29"): the corpse check made exact (step 5's loose check listed 3
   pairs on the assassin captures - each two mobs on the sheets `...\step5b\sheets\<cap>_corpse.png`); two rules came
   from the first chance run's cases (a meter fall taken back = a misread; no pad around a box measured at the key-down).
+- **M2's two decisions (PLAN-motor "Step M2", "Waiting on the user (2026-12-11)"):** 1 a row whose range has almost no values (`hold.buff` on JJ2-2: 2 of 2,000 re-samples) is not judged - proposed: under 5 % judged = not judged; 2 JJ2-2's loot rows: accept the miss as explained (recommended: a 15 ms difference between two sessions, the stretch's own long holds, one chord) or keep a burst's pool with its own recorded state. The landing row waits for whoever owns the tracker's late landing frame.
 - **For PLAN-utility step 5 (not before):** the spearman's buff (name, key, level) - its live Buff gate runs on
   JenkinsJob with Combat off (the user's answer 9). Also Beeperz's Critical Throw level (the one passive still "?").
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
