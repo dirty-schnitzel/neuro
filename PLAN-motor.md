@@ -824,7 +824,7 @@ Jump only through the walk, the climb and the take-off speed; our feet at the re
 1 s when the tag is hidden (one lost kill); the real Perceiver's `_ours` has no test (checked by hand on the bench's
 frames with keys, both characters: no error, <= 0.1 ms a frame at p90); JJ2's hit poses run late (p95 +0.113 s).
 
-## Step M2 (2026-12-10 / 11): the fake-clock gate MET on three stretches (REF3, REF6, M2); JJ2-2 MISSED on the hand row and ACCEPTED by the user as explained; the landing row MISSED (the tracker's late landing frame - not the Motor's); the board row: below
+## Step M2 (2026-12-10 / 11): DONE - the fake-clock gate MET on three stretches (REF3, REF6, M2); JJ2-2 MISSED on the hand row and ACCEPTED by the user as explained; the landing row MISSED (the tracker's late landing frame - not the Motor's); the board row MET
 **The decisions (waiting on the user).** The words: a *graded stretch* is one of the four pieces of the user's play the
 fit never read (REF3, REF6 = parts 3 and 6 of Beeperz's 80.9-minute reference; JJ2-2 = the middle third of
 JenkinsJob2's; M2 = the capture `20261126_202434_4#0`); the *floor* of a statistic is the distance between that
@@ -976,6 +976,31 @@ other row of the four stretches has 50 % or more of its re-samples judged (the l
 the stretch), so nothing else is touched. Against `run_merged.json` nothing else changed: every other row, AUC, rhythm,
 tick and blind number of the bot and of today's KeyDriver identical (REF6's `lag1.walk` at the 16th digit). Today's
 KeyDriver: still missed on all four (JJ2-2: 6 unusual of 17, 2 beyond).
+**The board row (2026-12-11, the user's go; MET).** REF3 as the fake clock's seed 1 re-synthesized it (1,836 key events,
+384.9 s of keys; `tools/brain/m2_board.py prepare`) cut where no key is down into two runs (193 s, 191 s) and played
+through the Motor's real clock and the board (`tools/hw/motor_bench.py COM8 --stream ... --out m2_board_1 / _2`:
+every key typed as F13-F24 into Notepad, the user's hands off, the perception's replay in the main thread, release-all
+at the end of each); the hook's two streams mapped back to REF3's keys and clock and judged as one seed
+(`m2_board.py grade` -> `...\m2\board\board.md / .json`; the runs' own files `...\motor\m1\m2_board_1\`, `_2\`):
+
+| Row | Gate | Through the board | The fake clock's seed 1 alone |
+|---|---|---|---|
+| the hand | at most 2 unusual, none beyond | 0 unusual of 19, 0 beyond: met | 0 of 19 |
+| AUC | not above the user's own p95 (0.862) | 0.639: met | 0.631 |
+| the steady rhythm | inside the user's own | 0.8080 s: met | 0.8040 s |
+| tick-phase n x R^2 (the harness's ticks) | <= 4.6 | 0.91 (n 1,836): met | 0.71 |
+| blind | p of the sum >= 0.01 | 0.82, 0 of 7 windows over 3: met | 0.75 |
+| `late` (written after its due time), run 1 / 2 | p99 <= 1.0 ms | p99 0.459 / 0.548 ms, max 1.93 / 1.46: met | - |
+| lost, doubled, out of order (one key, two keys) | 0 | 0 / 0 / 0 and 0 / 0 / 0: met | - |
+| the board | - | 2,759 / 2,750 commands, 0 refused, dead-man 0; 0 presses never taken; 0 flagged injected; 0 other keys in the hook's log | - |
+| reported: the grid as seen | - | 8.0 ms, R on the gaps 0.996 / 0.997 (at 7.5 ms 0.18 / 0.04) | - |
+| reported: events in one report | - | 0.0 % (the user's keyboard 0.8-1.1 %, an 8 ms poll measured 1.4-1.9 %) | - |
+| reported: seen after due | - | p50 5.09 / 5.17 ms, p99 11.9 / 12.8, max 16.0 / 16.2 (none over 18); holds within 9 ms of the asked 98.7 % / 98.9 % | - |
+
+1,836 events seen of 1,836 sent. **Found, not looked into:** no two events of the Motor's stream shared one report
+(0.0 %), where a poll of 8 ms gave 1.4-1.9 % on the user's own forwarded keys (part 9); a device statistic, reported
+and never gated (E5 a) - two events due inside one poll are likely written as two reports by the clock's one command
+at a time. And the holds within 9 ms (98.7 / 98.9 %) sit just under M1's 99 % - not a row of M2's gate.
 
 **Built** (branch `motor-build`, e01701d + 0260b4a by the first session; nothing is wired into the hunt loop):
 - `tools/brain/style_fit.py`: `cut()` reads a key stream as gestures (jump-shot, held shot, ground shot, jump, tap,
@@ -1128,7 +1153,7 @@ them - JJ2-2's `turn.gap` and `turn.overlap` (seed 2: met in run 1, missed in ru
 | deterministic with humanizing off | - | met (the tests); with humanizing on one seed is not one stream (decision 6 i) |
 | a draw's cost | <= 0.05 ms | met: 0.002-0.021 ms by kind |
 | a landing predicted from the take-off at every second frame | within 0.035 s on >= 90 % of JJ2's same-platform jumps | **MISSED: 257 of 387 = 66.4 % (even frames), 239 of 387 = 61.8 % (odd)**; seen minus predicted p5 / p50 / p95 -0.030 / +0.020 / +0.038 s; with the tracker's one late frame taken off 89.4 % and 89.7 % (decision 5) |
-| through the board | the hook's stream passes the fake clock's table | **NOT RUN** - the fake clock's table has not passed |
+| through the board | the hook's stream passes the fake clock's table | NOT RUN in run 2 - **run 2026-12-11 under the approved gate: MET** ("The board row", above) |
 
 **The noise reference** (`tools/brain/m2_noise.py --reps 1000 --dither-seeds 100`, a subagent's measurement; no bot
 stream in it; its point floors, floor AUCs and rhythms reproduce `grade_run1.json`):
@@ -1296,9 +1321,9 @@ Where it stands (2026-12-11):
 - M2: the gate against the user's own range APPROVED (E5 e). The user's two decisions answered and applied (2fa9489):
   a row is judged only when 5 % of its range's re-samples are; JJ2-2's miss (3 unusual of 17, none beyond) ACCEPTED as
   explained. REF3, REF6 and M2 pass every fake-clock row (re-checked by the manager against
-  ...\work\motor\m2\gate\run_decision1.md). Left: the board row, on the user's go (`tools/brain/m2_board.py prepare |
-  grade`: REF3's seed 1 in two runs, the board in this PC, Notepad in front, hands off) - then re-check `late` p99
-  <= 1.0 ms, 0 keys lost / doubled / out of order, the hand rule's counts, and tell the user M2's verdict. The landing
+  ...\work\motor\m2\gate\run_decision1.md). The board row RUN 2026-12-11 on the user's go and MET (`m2_board.py
+  grade` -> ...\work\motor\m2\board\board.md: 0 unusual of 19, AUC 0.639, `late` p99 0.459 / 0.548 ms, 0 lost /
+  doubled / out of order) - to re-check against board.md / board.json, then tell the user M2's verdict: DONE. The landing
   row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a frame late - an open item, not the
   Motor's, not blocking M3.
 - PLAN-utility step 1: BUILT on utility-build (f02f521); the tests and the open loop MET; its live 5 minutes not run.
