@@ -1003,7 +1003,7 @@ brain itself acts on (`track/mobs.py`), which needs the hunt loop to log them; a
 measured at that same moment on the user's footage, re-measured there if it was not. **4 confirmed:** the next run
 starts on the middle stretch.
 
-### The second close (2026-12-12): the approach's flips fixed, row 2's reading built and measured - the live run not yet made
+### The second close (2026-12-12): the approach's flips fixed, row 2's reading built and measured; **the live run again: all seven rows MET** - the user's two points and two game rules found otherwise (stop rule 7) wait for the user ("The live run again", at this section's end)
 **1. The approach is kept** (`combat.py`, its docstring "THE APPROACH IS KEPT"; `_approaching`, `passed`). Once drawn,
 an approach is an action under way, like a jump: its side and its drawn distance stand while its mob is seen, alive, on
 our floor and beyond that distance. Until then tier 2 chooses nothing, and when a NEW shot is offered (another mob came
@@ -1105,6 +1105,60 @@ floor between: one case, at a step's lip, reacted. **The facts' 110 px stays; fo
 2145, or from the floor at 1905 down to 2025. Found beside it: `replay_events.py` takes JenkinsJob's profile without a
 word for a capture no recorded profile names; a new meter shows 0.31-0.65 s after the key-down, about 0.3 s before
 the hit pose.
+
+**4. The live run again (2026-12-12; `utility-build` e9021a2; run `runs\v2\utility_step2b`, read by the `run-analyst`
+agent: its scripts and pictures in the run's `analyst\` - open first `F_d1_scatter.png`, `F_stuck_map.png`,
+`A_walk_taps.png`, `D2_mob16.png`, `D1_slope_above_crop.png`, `D1_slope_below.png`).** 596 s, 17,881 ticks at 30.0 a
+second (29 late, 0.16 %; the longest gap 122 ms), the brain p50 0.205 / p90 0.269 ms, the camera never lost, no pause;
+started at x -62, on the middle stretch. 90 casts (the first run: 163), **all before 306 s: for the last 300 s nothing
+was pressed** (below, C).
+| The gate's row | This run | The first run | |
+|---|---|---|---|
+| 1 casts with an MP step of the cost, >= 95 % | 89 of 90 (98.9 %); lag median 0.159 s (0.021-0.444) | 99.4 % | MET |
+| 2 (the user, 2026-12-12) casts with no seen live mob's body in the box at the KEY-DOWN, on `timings.track`, <= 0.124 | **10 of 89 = 0.112** (1 not judged: we were not seen). Beside it, not gated: at key + 0.199 s 17 of 90 = 0.189, at + 0.5 s 30 of 90 = 0.333; the brain's own count 8 of 90; on `world.py`'s mobs at the release 0.189 | (0.135 on `world.py` at the release) | MET |
+| 3 the steady rhythm within 0.04 s | from the free moment: moving 0.975 s (n 17, 0.893-1.077) against 0.990; in place 0.921 (n 11, 0.823-1.027) against 0.908. All gaps: moving 0.980 (n 21), in place 0.957 (n 13: 0.049 off) | 0.951 / 0.910 | MET (the first run's reading) |
+| 4 ground shots with a mob in the punch zone, 0 | 0 of 7 ground and 5 held casts | 0 | MET |
+| 5 `profile` lines, 0 | 0 | 0 | MET |
+| 6 no death | the lowest HP 296 of 532; no HP potion, 3 MP potions each with its step | 373 | MET |
+| 7 nothing down at the end | every key's ups = its downs | the same | MET |
+Beside the reference: **casts a mob reacted to 38 of 90 = 42 %** (the first run 73 %, the reference 63 %); the kinds
+moving / in place / ground / held 61 / 26 / 8 / 6 % (54 / 21.5 / 14.7 / 9.8; the reference 36 / 24 / 6 / 22); EXP steps
+11 = 1.1 a minute (3.1; 8.4) - 6.1 a minute over the 108 s not spent waiting (9.3). Log: 17 `no reaction on 2 casts`
+(14 turn taps), 2 `MP step not seen`, 44 `stuck`, no stop, no `profile` line.
+- **A. The walk keys: fixed.** The approach's presses: 3, held 3.96 / 4.12 / 7.80 s (the first run: 187 of a median
+  0.063 s); none under 0.2 s. Approach-to-wait flips 6 and left-right 3 in the decision log (182 / 96), all in the 0.2 s
+  before the body is free, where tier 2 draws and hands nothing over: no key followed any. The approach's speed 133
+  px/s (97). The short walk presses left are turn taps (14 of a doubted facing, 7 + 2 of a shot that turns). No stretch
+  where the kept approach held the bot without moving (4 stretches with no decision, 9.2 s, each walking).
+- **B / C. Where the time went: 421 s (70.7 %) waiting with mobs seen only on other floors, 66 s (11 %) with no live mob
+  seen** - step 3's where. From 306 s on we stood at x 124 on the middle stretch whose 4 spawn points gave no mob in
+  300 s (the 44 `stuck` lines: 6 episodes, in each "wait" the only option). In the time not waiting 50 casts a minute
+  (the first run 49).
+- **D1. The user, watching: "slope targeting need to be fixed the bot is clearly attacking mobs below and above the
+  hitbox" - confirmed.** A mob more than 30 px below the floor under us: 1 of 7 casts reacted (6 ground and held casts
+  at a mob 51-86 px below on the slope at x 540-630: 1 of 6); more than 30 px above: 8 of 16 (4 casts at a Dark Stump
+  33 px above at the slope's lip, dx 180: 0 of 4, the facing right by the frames; 3 jump-shots whose raised box took a
+  mob 70-119 px above the floor: 0 of 3). By dy from our feet at the key-down: -60..-30 px 0 of 8, -30..0 9 of 10, 0..30
+  13 of 19, 30..60 13 of 33, 60..75 0 of 5, 75..110 1 of 3. **The facts' box says -75..+110 (stop rule 7, the second
+  run to say so).**
+- **D2. The user: "Score for standing jump shot should be higher than moving jump shot (forward) when mobs are close
+  by, desired result is more 'holding your ground' when a mob is close" - measured.** With the nearest mob within 100 px
+  in front and both kinds offered (54 decisions) the moving jump was chosen 38 times (70 %): the two values are equal
+  (V 5.36 / 5.26) and the habit decides (after moving: 0.98 against 0.30 - a moving jump chains itself). Of 34 such
+  hops 13 landed past the mob, 17 on it, 4 short; 13 of the 34 reacted. **On level ground a target within 50 px in
+  front at the key-down: 6 of 31 casts reacted; at 50 px or more 22 of 25** - in place too (5 of 16 within 100 px). By
+  the mob's place 0.5 s after a moving jump's key: behind us 2 of 17, over us 6 of 10, in front 13 of 14. **Stop rule 7:
+  the box's near end (0 px in the facts) - a mob that close is not hit, by a moving jump (we fly over it) and seemingly
+  by a standing one.** HP lost after a hop against after an in-place shot: no difference at this n (5 of 55 / 3 of 23).
+- **Beside it:** 5 casts at a mob already dying from our star before (the flight counted, yet cast); 2 snails on a high
+  platform seen by eye and by no tracker (`C_idle.png`); row 3's in-place rhythm over ALL gaps is 0.049 s off.
+**For the user:** the seven rows are MET, so by the gate step 2 closes - the user's word. Three things are not step 2's
+rows and were not touched (no workaround): (1) **holding the ground** - a score term for step 2 or 3 (the user's
+words above; the data: the habit, not the value, picks the moving jump; a cast's chance does not fall for a hop that
+ends on or past its target); (2) **the box** - its near end and its height on slopes, live against the facts: footage
+of the user's ground shots and jump-shots at mobs within 50 px, at a slope's lip above, and 50-130 px below (with the
+footage of answer 4), then `replay_ranged.py` / `depth_measure.py`; the box changes only on the user's word; (3) **the
+waiting** (82 % of the run) is step 3.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
