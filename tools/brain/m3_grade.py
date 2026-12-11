@@ -32,7 +32,8 @@ THE ROWS ("works on any character", pass / fail):
              height; the median. Beside it the tracker's own (the first air frame to the landing frame, by
              midpoints: it reads long while the tracker sees a landing a frame late - HANDOFF's open item).
   hop        a walking jump's distance against `us.hop_px`, within 8 %: the walk key down from WALK_LEAD_S before
-             the jump key to the last air frame; the sideways speed fitted on the air frames x the fitted air time.
+             the jump key to the last air frame; the sideways speed fitted on the air frames x the fitted air time,
+             counted the way the walk key points (a jump a hit turned round is negative); the median.
   facing     by the user's eye: the shots with the side believed are listed.
   tick       the phase of each of the Motor's key events inside the tick it follows: R <= sqrt(3 / n) (E5 b); the
              same as n x R^2 <= 3. Beside it E5 (e)'s bound for a stretch's seeds together (4.6), and the hook's.
@@ -402,8 +403,8 @@ def grade(d: dict) -> dict:
                    "jump_down_after_the_swings_end_s": spread(margin), "gaps_s": [r4(x) for x in gaps],
                    "gap": spread(gaps), "want_s": r4(want), "style_gap_s": sg.get("gap"), "style_off_s": sg.get("off"),
                    "style_n": sg.get("n"), "mid_flight_jump_presses": extra, "attack_key_first": int(attack_first)}
-    met["run"] = (len(gaps) >= 3 and not early and want is not None
-                  and abs(med(gaps) - want) <= GATE["run_s"])
+    met["run_order"] = len(gaps) >= 3 and not early
+    met["run_gap"] = len(gaps) >= 3 and want is not None and abs(med(gaps) - want) <= GATE["run_s"]
 
     # ---- measured against calculated (stop rule 10)
     w = walk_speed(F, P)
@@ -423,8 +424,9 @@ def grade(d: dict) -> dict:
         f.update({"t": r4(dn), "phase": F.phase(dn)})
         fits.append(f)
         last_air = F.t[fl["air"][-1]]                       # (the landing FRAME comes up to a period after the landing)
-        if f["phase"] == "walk_jumps" and any(a <= dn - WALK_LEAD_S and b >= last_air for a, b, _ in one):
-            hops.append({**f, "hop_px": abs(f["vx"]) * f["air_s"]})
+        side = next((k for a, b, k in one if a <= dn - WALK_LEAD_S and b >= last_air), None)
+        if f["phase"] == "walk_jumps" and side is not None:
+            hops.append({**f, "side": side, "hop_px": f["vx"] * (1.0 if side == "right" else -1.0) * f["air_s"]})
     air = med([f["air_s"] for f in fits])
     rows["air"] = {"calculated": facts["us.air_s"], "value": r4(air), "jumps": spread([f["air_s"] for f in fits]),
                    "fit_rms_px": spread([f["rms_px"] for f in fits]),
@@ -539,9 +541,9 @@ def md(res: dict) -> str:
            f"| the held key casts every swing | {h['want_s']} +- {GATE['held_s']} s, {h['asked']} casts asked | {hc} | {ok('held')} |",
            f"| the run of {r['shots']}: no jump key-down before the swing's end | 0 | {len(r['jump_down_before_the_swings_end'])}; "
            f"the jump key goes down {s(r['jump_down_after_the_swings_end_s'])} s after it; beside: {r['mid_flight_jump_presses']} "
-           f"mid-flight presses of the drawn instances, {r['attack_key_first']} chords with the attack key first | {ok('run')} |",
+           f"mid-flight presses of the drawn instances, {r['attack_key_first']} chords with the attack key first | {ok('run_order')} |",
            f"| ... its median cast -> cast gap | {r['want_s']} +- {GATE['run_s']} s (= {f['us.swing_s']} + {r['style_gap_s']} + "
-           f"{r['style_off_s']}, the style's n {r['style_n']}) | {s(r['gap'])} s | {ok('run')} |",
+           f"{r['style_off_s']}, the style's n {r['style_n']}) | {s(r['gap'])} s | {ok('run_gap')} |",
            f"| the walk | {w['calculated']} px/s +- 3 % | {r4(w['value'])} px/s ({pc(w.get('off'))}; {w['n']} windows, "
            f"{w.get('plateau_n')} on the plateau) | {ok('walk')} |",
            f"| the air time | {a['calculated']} +- {GATE['air_s']} s | {a['value']} s by the parabola ({s(a['jumps'])}; fit rms "

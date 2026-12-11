@@ -115,6 +115,22 @@ def test_the_boards_line_is_read(clean, tmp_path):
     assert graded(tmp_path / "d", clean, late_ms={"n": 10, "p50": 0.2, "p99": 1.4, "max": 3.0})["met"]["late"] is False
 
 
+def test_the_run_rows_two_halves_are_judged_apart_and_a_hop_against_its_walk_key_is_negative(clean, tmp_path):
+    ck = clean.script.record()
+    res = graded(tmp_path / "a", clean, style_gaps={**ck["style_gaps"], "gap": ck["style_gaps"]["gap"] + 0.2})
+    assert res["met"]["run_gap"] is False and res["met"]["run_order"] is True      # the target moved, the order holds
+    text = mg.md(res)
+    assert "MISSED: run_gap" in text and text.count("**MISSED**") == 1
+    d = mg.read(folder(tmp_path / "b", clean))
+    jumps = [(i, f) for i, f in enumerate(d["frames"]) if f["phase"] == "walk_jumps" and f["place"] == "air"]
+    first = [f for i, f in jumps if i - jumps[0][0] < 20]                  # the first walking jump's flight ...
+    x0 = first[0]["x"]
+    for f in first:                                                        # ... turned round, as a hit does
+        f["x"] = 2 * x0 - f["x"]
+    hops = mg.grade(d)["rows"]["hop"]["hops"]
+    assert len(hops) == 6 and sum(1 for h in hops if h < 0) == 1
+
+
 def test_the_cast_model_is_the_games_rule():
     casts, inside = mg.cast_model([(0.0, 0.1), (0.3, 0.4), (1.0, 2.7), (2.8, 2.9)], 0.75, True)
     assert [round(t, 2) for t, _, _ in casts] == [0.0, 1.0, 1.75, 2.5]     # the held press casts at each swing's end

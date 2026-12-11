@@ -1208,7 +1208,7 @@ check (`_fresh`) covers a chord's four events and not its double-tap presses, th
 pattern by seed; 1-6 intents refused a run; the bot's `hold.buff` on JenkinsJob2 is drawn from a pool of 3
 fitted casts (not judged).
 
-## Step M3 (2026-12-11): BUILT, tested with no game; the live run WAITS for the user (two readings of the gate asked first)
+## Step M3 (2026-12-11): DONE - 11 rows MET (the facing row by the user's eye); the run's median gap MISSED by 3 ms and the held key's spacing MISSED on the MP step's own scatter, both ACCEPTED by the user as explained
 **Built** (branch `motor-build`, 91f8c6d): `python -m neuro motor-check OUT --character NAME --arduino PORT`
 (`neuro/runtime/motor_check.py`, config `MotorCheck`): a script asks the Motor for the row's list as a brain will,
 only at ticks - `place` (a walk to where the list fits, when it does not where we stand), `walk` (a walk key 3 s one
@@ -1247,7 +1247,8 @@ stopped; an unseen take-off named. The grader: a clean run meets every row, and 
 jump presses, a cast without its MP step, a walk 10 % off the fact, a swing the facts do not have, a key left down,
 keys a fixed lag after the ticks, the board's line). The live loop end to end with stand-ins (a fake window, the
 simulated game, the real clock thread). The real style on JenkinsJob2's calculated facts: the list whole, 0 refused.
-**Not run yet:** the whole suite and the `bot speed` line (one speed number at a time: the user's word first).
+**The whole suite** (after the live runs, on the user's word): 859 green; `bot speed` tick 16.6 ms (p90 18.6)
+against the baseline's 18.4 - not slower (the run-analyst agent was reading a run beside it).
 
 **Measured before the live run, with no game** (the script on the real Motor, `styles/yoav-thief-m2fit.json`,
 JenkinsJob2's calculated facts, the simulated game; 100 seeds; the script in this section's test harness):
@@ -1261,9 +1262,89 @@ JenkinsJob2's calculated facts, the simulated game; 100 seeds; the script in thi
 | chords with the attack key first (M2's decision 4; no take-off follows: the jump press falls in the swing) | 26 in 1,200 shots (2.2 %; the user's 2.3 %) |
 | the tick-phase n x R^2 of a run (n about 108) | median 0.55; over 3 (the row's `R <= sqrt(3 / n)`): 2 of 100; over 4.6 (E5 e): 0 of 100 |
 | the list's length | 54-55 s |
-**Asked of the user before the run:** (1) the run row as written, knowing a miss there may be the draws' (it is then
-reported beside this table), or amended first; (2) the tick row's bound - the row's `sqrt(3 / n)`, or E5 (e)'s 4.6
-that replaced it in M2's gate.
+**Asked of the user before the run, and answered (2026-12-11):** (1) the run row: "As written" - a miss is reported
+beside this table and decided then; (2) the tick row's bound - the row's `sqrt(3 / n)`, or E5 (e)'s 4.6 that replaced
+it in M2's gate: **not answered**; judged by the row's letter, both numbers given.
+
+**The live runs (2026-12-11; the user watching; started from this session's elevated console on the user's go;
+`motor-check ...\runs\motor\m3-live --character JenkinsJob2 --arduino COM8`; the map recognised at the start, 0.99;
+JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long floor; graded by
+`tools/brain/m3_grade.py`, each run's `m3.md`; read again by the run-analyst agent, each run's `analyst\`).**
+- **Run 1, `20261211_125141`: void for the two cast rows - the character was out of throwing stars** (the user):
+  the MP stayed at 422 through all 16 attack presses, so no cast was made. What needs no cast was as run 2's: 21 of
+  21 take-offs (lag 0.037 s), the run's median key gap 0.924 s (no cast: the keys' own times), the walk 150.1 px/s,
+  the air time 0.559 s, the hop 84.5 px, tick n x R^2 1.17, `late` p99 0.476 ms, 0 refused, nothing down. Five hits
+  by one Dark Stump (HP 252 -> 51, one HP potion): three jump presses fell 0.03-0.11 s into a knock-back and took off
+  nothing (not made standing). **The run-analyst's read** (`analyst\`): the chat line said "You have used up all of
+  your throwing-stars." from 9.9 s, before the first key; the game played the attack animation on all 16 presses,
+  facing the side asked, no star, no MP. It reproduced the take-off lags (0.013 / 0.037 / 0.063 s), the run's 11 key
+  gaps and the frame-count air time to the digit, the walk at 150.4 px/s by its own windows (the grader: 150.1), and
+  found all 110 sent key events in the hook's log (seen less sent -4.6 / 0.05 / 8.0 ms). Its parabola over ALL air
+  frames gives 0.571 s (0.562-0.583, rms 1.2-3.9 px) where the grader's, which leaves out the frames within 3 px of
+  the ground (a landed frame still labelled air), gives 0.559 (rms 0.47): both inside the row.
+- **Run 2, `20261211_125528` (stars restocked): THE GATE'S RUN.**
+
+| Gate row | Gate (from the facts of the profile in use) | Run 2 | |
+|---|---|---|---|
+| a take-off after a jump press made standing, no swing running | >= 95 % within the run's median lag +- 0.053 s (a period + 0.02); the median <= 0.12 s | 23 of 23; lag 0.039 s (0.011-0.067); 1 press not judged (in the air) | MET |
+| an MP step of the skill's cost (8) after an attack press made with MP, no swing running | >= 95 % within 0.383 s (0.35 + a period) | 16 of 16; delay 0.19 s (0.04-0.26) | MET |
+| the held key casts every `us.swing_s` | 0.75 +- 0.05 s | 4 MP steps of 4 casts; gaps 0.866, 0.734, 0.667 s (mean 0.756) | **MISSED - ACCEPTED** |
+| the run of 12: no jump key-down before the swing's end | 0 | 0 (the jump key 0.049-0.280 s after it) | MET |
+| ... its median cast -> cast gap | 0.908 +- 0.04 s (0.75 + the style's 0.090 + 0.068) | 0.951 s (0.897-1.098, 11 gaps) | **MISSED by 0.003 s - ACCEPTED** |
+| the walk against `us.walk_speed` | 150.0 px/s +- 3 % | 150.3 px/s (24 windows) | MET |
+| the air time against `us.air_s` | 0.563 +- 0.02 s | 0.559 s by the parabola (0.554-0.578, 23 jumps, fit rms 0.46 px); by the tracker's frames 0.600 | MET |
+| a walking jump's distance against `us.hop_px` | 84.5 px +- 8 % | 84.1 px (84.2, 83.8, -35.8, 84.2, 84.1: the third turned round by a hit at its take-off; the fifth not judged - its key came 4 ms before the landing frame) | MET |
+| the facing belief right on every shot | the user's eye | 12 LEFT, then RIGHT, LEFT, RIGHT, the held 4 LEFT: **"yes" (the user)** | MET |
+| the tick-phase R | <= sqrt(3 / n) = 0.1682 | R 0.1677, n 106 (n x R^2 2.98; E5 e's 4.6); the hook's stream R 0.134 | MET |
+| the board's line | 0 refused, dead-man 0 | 551 commands, 551 answered, 0 refused, dead-man 0 | MET |
+| `late` p99 | <= 1.0 ms | 0.342 ms (p50 0.107, max 0.344; 106 key events) | MET |
+| nothing down at the end | none | none at the list's end, none at the exit, none closed by the hook | MET |
+- **The run row's miss is the draws'**, as the table above this one has it: every key went out as planned (the jump
+  key after the swing's end = the gap drawn, to the millisecond); run 2 drew a median gap of 0.143 s where the
+  style's median is 0.090 (the hand tempo's slow part), and 0.951 lies inside one run's p5-p95 (0.886-0.962). Run 1's
+  keys: 0.924. **ACCEPTED by the user ("accept", 2026-12-11).**
+- **The held row cannot be resolved by the MP step.** A cast's moment is seen only by its MP step (no pose of ours is
+  read), and that step's own delay after the cast was 0.04-0.26 s in this run (sd 0.069; in the air 0.12-0.26,
+  standing 0.04-0.14): gaps between steps scatter by about +- 0.1 s. Their mean, 0.756 s, is the swing to 6 ms; 4
+  steps for 4 casts asked. **ACCEPTED by the user as not measurable to +- 0.05 s so ("accept", 2026-12-11).**
+  **Measured after that by the run-analyst from our pose** (`facts.patches` of every tick - the box of moving pixels
+  around us changes shape with the pose, and a crescent beside it marks the star leaving the hand; checked by eye on
+  the frames; `analyst\throws.py`, `patches.py`, `throws.json`): the four casts begin at 58.786, 59.553, 60.286 and
+  61.052 s - **gaps 0.767, 0.733, 0.766 s (22-23 ticks; mean 0.755), every one inside 0.75 +- 0.05**; the star leaves
+  0.433 s after each. By that signal the row is met; the MP step trails a cast's first pose by 0.033-0.134 s. A row
+  that needs a cast's moment (PLAN-utility's) should take it from the pose, not from the MP step.
+- **The run-analyst's read of run 2** (`analyst\`; `q4_stars.png` = a row of frames a throw): every star flew the
+  way believed on all 16 shots (the star patches lie on one side only, 4-19 a throw; none undecidable) - beside the
+  user's "yes"; it reproduced the take-off lags (0.0105 / 0.0392 / 0.0669 s, n 23), the 16 MP-step delays, the run's
+  11 gaps (each = 0.75 + the gap drawn for that shot, to the millisecond) and the frame-count air time to the digit;
+  the walk 150.7 px/s by its own stretches (the grader: 150.3); the air time by its parabolas 0.562 (gravity free)
+  and 0.564 (gravity fixed at the facts' 1,947) where the grader has 0.5585 - all inside the row. Two faults of the
+  grader's report it found are fixed (the run row's two halves are judged apart; a hop counts the way its walk key
+  points) - no verdict changed.
+- **Reported, not gated - like the user** (the hook's stream of run 2): the chord's offset 0.064 s (0.024-0.128; the
+  style's median 0.068, the user's 0.067); holds - jump 0.200 s, attack 0.128, walk 0.176; the hook saw every key the
+  Motor sent (106 of 106), none flagged injected, seen less sent 0.1 ms at the median (-4.5 to 7.6: the board's 8 ms
+  poll); `us.takeoff_lag_s` measured 0.038 s (24 cases), `us.cast_lag_s` 0.191 (16). The rate: 30.0 a second, 4 late
+  ticks of 1,600 (0.25 %), the longest gap 107.6 ms (the cloud finder: `docs/prompts/bot-fps.md`); tick work p50
+  21.5 ms. `--like` (likeness.py's hand table against JJ2's reference) was not run: a scripted list is not play.
+- **Found, not looked into:** the stretch was not quiet in either run (run 2: three hits, at 13.8, 32.4 and 34.0 s;
+  one walking jump of 35.8 px and one left out); the tracker's own 3 % line fired on the air time in both runs (0.594
+  and 0.593 s seen against 0.563: the landing seen a frame late, HANDOFF's open item - at 30 looks a second it reads
+  0.03 s long); the tick row passed its letter at 2.98 of 3 - with E5 (e)'s 4.6 it is not close; motor-check does not
+  notice a cast that costs no MP (run 1: every "expected cast" line, no stop), nor the user's own keys during
+  `settle` (run 1: `down`, `right` and right Shift at 9.9-14.6 s, the character taken off a rope - all before the
+  Motor's first key). **By the run-analyst on run 1:** the first jump-shot of the run drifted 87 px - its own turn tap
+  (`right` 47.824-47.913) was still down at the jump key (47.886), the other 11 moved 0 px; a `Turn` tap of 0.13-0.18 s
+  walks us 24-33 px, the held shot's turn tap of 0.225 s 38 px; `place` overshot its 81 px by 20; a knock-back is 9
+  ticks in the air with a rise of 19 px, and the HUD's HP follows the damage number by 0.17-0.50 s; the tag reader
+  lost us for 0.33 s while the camera scrolled after a fall (frames 156-162), and our first second on a rope was
+  placed `air`. **By the run-analyst on run 2:** shot 1 of the run was again a moving jump (its turn tap `left`
+  38.540-38.765 across the jump key at 38.753: 90 px) - so on both runs the gesture's own turn makes the first
+  jump-shot travel a hop; the HUD's MP step follows the key by 0.087-0.262 s for the 12 presses made in the air
+  (median 0.213) and 0.041-0.137 s for the 4 made standing, while the star leaves the hand 0.47-0.53 s after the key
+  in both (the step, not the cast, is late in the air; n 4 standing); two attack animations exist (the usual one, and
+  an upright one with a low throw: held cast 3, jump-shot 9); the run's stars killed the Dark Stump at 47.3 s (5 hits
+  by us in the tracker's events); the turn taps before two ground shots slid us about 20 px while the attack ran.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
