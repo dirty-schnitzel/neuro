@@ -1280,32 +1280,47 @@ and a change of habit are not told apart.
 ```text
 Plan manager for PLAN-motor and PLAN-utility (Opus, medium; claude_architecture.md section 3, "The plan manager").
 You run beside the executors: explain the plans and each step's findings to the user, record the user's answers in the
-plans, write the step prompts, re-check a step's numbers (raw run logs, ticks and frames go to the run-analyst agent),
-make small doc fixes, and merge only on the user's word. You build nothing in neuro/ and loosen no gate.
-Read: HANDOFF.md (loaded), PLAN-motor.md (the top paragraphs: STARTED, DECIDED 2026-12-08 1-10, AMENDED 2026-12-10;
-"Step M1"; the steps table; "Questions for the user"; "Session prompts"), PLAN-utility.md (its top paragraphs, the steps
-table, "Questions for the user", "Footage asked of the user"). Both plans are on branch motor-build, worktree
-C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build; doc fixes are committed and pushed there; HANDOFF.md lives on
-dev in the main folder (docs only, straight on dev).
-Where it stands (2026-12-10): M1 DONE (every gate row met, live on JenkinsJob2 through the board). The amendment
-(the character as a variable, the bot at 30 a second) APPROVED with the user's answers. M1b DONE: the throw's box
-kept, its two missed rows accepted as measured by the user ("Step M1b"). NEXT: M2 (Opus, xhigh; offline but its
-last row, two bench runs through the board on the user's go; its prompt below) - when it ends, re-check its numbers
-against its gate. M3 needs branch bot-fps merged into dev and dev merged into motor-build.
-Waiting on the user:
-- bot-fps step 4 (another session's work, the user's live run): `serve ... --observe --bot-fps 30 --map 10004040`
-  from the bot-fps worktree, ~2 min of the user's play with F5 on for one; the gate: the `rate:` line 30.0 reached,
-  late ticks under 1 %, gap p50 33.3 ms, max <= 50 ms; the F5 recording 60 a second, 0 dropped (docs/prompts/bot-fps.md
-  step 4; the executor's report F:\dev\maple-corpus\work\fps30\REPORT-bot-fps.md). Steps 1-3's results were accepted
-  by the user (step 1: no tracker change; step 2: 13 frames of 8,550 differ by one sighting on Perion Street Corner).
-  Before its merge: the main folder's untracked tools\perc\fps\ (byte-identical to commit 0073b16) blocks it - ask
-  the user before deleting it. Merging bot-fps and motor-build conflicts in neuro/runtime/goto.py, and in HANDOFF.md
-  (a copy of dev's on motor-build: take dev's); bot-fps into dev merges clean (checked 2026-12-10, `git merge-tree`).
-- For PLAN-utility step 5: the spearman's buff (name, key, level): its live Buff gate runs on JenkinsJob with Combat off.
-Known for the live steps: the map is not recognised at serve's start on Perion Street Corner since the 2026-12-09
-client patch - pass `--map 10004040` (HANDOFF open items). Later, not now: fatigue (PLAN-motor E6, the user's design),
-question 5 (a recording through the board, before M4), footage the plans welcome (PLAN-utility "Footage asked").
-Reports to the user: short, normal technical English, the decision they must make first. End with the `handoff` skill.
+plans, write the step prompts and worktrees, re-check a step's numbers (raw run logs, ticks and frames go to the
+run-analyst agent), make small doc fixes, and merge only on the user's word. You build nothing in neuro/ and loosen no
+gate. Reports to the user: short, normal technical English, the decision they must make first.
+Read: HANDOFF.md (loaded), PLAN-motor.md (the top paragraphs; the steps table; E5 (e); "Step M1b"; "Step M2" from its
+heading to "Built"; "Session prompts"), PLAN-utility.md (the top paragraphs, the steps table, "Step 1", "Questions for
+the user", "Session prompts"). PLAN-motor.md is edited on branch motor-build (worktree
+C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build), PLAN-utility.md on utility-build (worktree
+...\worktrees\utility-build); HANDOFF.md lives on dev in the main folder. Never commit a plan file while an executor
+session is working in that worktree: `git commit FILE` would take its half-made edits with it - check `git status`
+and the file's time first, and wait or ask.
+Where it stands (2026-12-11):
+- M1, M1b DONE. bot-fps is in dev (c1f8f2b) and dev in motor-build (57338d4): the bot looks 30 times a second; what
+  its live step 4 left open: docs/prompts/bot-fps.md "State" and HANDOFF's open items - read them before a live gate.
+- M2: the gate against the user's own range APPROVED (E5 e). The user's two decisions answered and applied (2fa9489):
+  a row is judged only when 5 % of its range's re-samples are; JJ2-2's miss (3 unusual of 17, none beyond) ACCEPTED as
+  explained. REF3, REF6 and M2 pass every fake-clock row (re-checked by the manager against
+  ...\work\motor\m2\gate\run_decision1.md). Left: the board row, on the user's go (`tools/brain/m2_board.py prepare |
+  grade`: REF3's seed 1 in two runs, the board in this PC, Notepad in front, hands off) - then re-check `late` p99
+  <= 1.0 ms, 0 keys lost / doubled / out of order, the hand rule's counts, and tell the user M2's verdict. The landing
+  row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a frame late - an open item, not the
+  Motor's, not blocking M3.
+- PLAN-utility step 1: BUILT on utility-build (f02f521); the tests and the open loop MET; its live 5 minutes not run.
+  Asked of the user 2026-12-11, not answered: its two readings ("Step 1": the brain's style in its own file; the HP
+  row on the graded stretches together); the merge of motor-build into utility-build (previewed with `git merge-tree`:
+  only HANDOFF.md and HISTORY.md conflict - take dev's HANDOFF.md); whether Beeperz's Critical Throw was 0 in the
+  recorded captures too.
+- Given 2026-12-11 (PLAN-utility "Answered 2026-12-11"): the spearman's buff = Iron Body, level 1, key "1" - into
+  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0 - into
+  profiles/Beeperz.toml by the next executor session that touches the profiles, with tests/test_profile.py and
+  test_track_registry.py run (put it into that session's prompt); profiles/recorded/ stays frozen until the user says.
+- More JenkinsJob2 footage is coming. When it arrives: the `corpus-check` skill, then a kept replay in its own folder
+  (tools/perc/track/dump.py, a GPU job). It is NOT added to M2's fitted or graded stretches (the approved gate's ranges
+  stand); it serves the live steps' "like the user" numbers, and a wider range for JenkinsJob2 only on the user's word.
+Next, in order: 1 the board row and M2's verdict; 2 on the user's word the merge into utility-build (not while a session
+works there); 3 utility step 1's live gate (the user at the game: JenkinsJob2, Perion Street Corner, SendInput,
+standing within the Stumps' reach without attacking, 5 minutes; `--map 10004040` if the map is not recognised at F7 -
+it was on 2026-12-10 21:54, score 0.98); 4 M3 (Opus, medium; its prompt below; about 90 s live through the board -
+3 and 4 can be one sitting, one run at a time); 5 utility step 2 (Opus, xhigh) needs step 1, M2 and M3.
+Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
+Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
+machine (a timing line). End with the `handoff` skill.
 ```
 (The amendment session's prompt was here: run on 2026-12-10; in git at 21fa860.)
 ```text
