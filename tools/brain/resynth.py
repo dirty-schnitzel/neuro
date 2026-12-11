@@ -481,7 +481,7 @@ def model(keys: list, jk: str, ak: str, swing: float, air: float, holds: bool = 
                 if cast_free is not None and d - cast_free < 0.25 and air_until <= cast_free:
                     own.append((d, d - cast_free))         # its own chord's attack key went down first
                 else:
-                    early.append((d, free - d))
+                    early.append((d, free - d, u > free))   # (held past the free moment: it would hop again)
                 if u > free:
                     air_until = free + air
             else:
@@ -520,7 +520,7 @@ def cmd_final(a) -> None:
     jk, ak = s["roles"]["jump"], s["roles"]["attack"]
     mb = model(bot["keys"], jk, ak, swing, air)
     # the user's own rate of attack key-downs inside a swing, on the reference's fitted parts (their own swings)
-    ui = ua = 0
+    ui = ua = ue = uj = 0
     for f in GRADE["REF3"]:
         fs = stretch(f)
         for x, y in fs["iv"]:
@@ -529,6 +529,7 @@ def cmd_final(a) -> None:
             sw = float(np.median([fs["state"].at(t)[0] for t in np.arange(x, y, 5.0)]))
             mu = model(k, jk, ak, sw, 0.569)
             ui, ua = ui + len(mu["inside"]), ua + mu["attacks"]
+            ue, uj = ue + len(mu["early"]), uj + mu["jumps"]
     # the rhythm against the arithmetic: cast k -> cast k + 1 = max(swing, air - off_k) + gap_(k+1) + off_(k+1)
     real, want = [], []
     hs = [(g, h) for g, h in bot["handles"] if g["kind"] == "jump_shot" and h.casts and h.takeoff is not None]
@@ -543,6 +544,9 @@ def cmd_final(a) -> None:
     ry = L.steady(bot["keys"], ak, lambda t: swing)
     out = {"swing": swing, "air": air, "seconds": t1 - t0, "events": len(bot["keys"]),
            "jump_key_downs": mb["jumps"], "before_free": len(mb["early"]),
+           "before_free_share": round(len(mb["early"]) / max(mb["jumps"], 1), 4),
+           "user_before_free_share": round(ue / max(uj, 1), 4), "user_before_free": [ue, uj],
+           "before_free_held_past_it": sum(1 for e in mb["early"] if e[2]),
            "before_free_worst_s": round(max((e[1] for e in mb["early"]), default=0.0), 4),
            # a chord whose attack key went down first (the user's own: 13 of 705 in measurement 1): its jump
            # key-down follows its own attack key-down, so by the letter it is "inside a swing"
@@ -557,8 +561,10 @@ def cmd_final(a) -> None:
            "steady_rhythm": ry, "landing_later_share": round(float(np.mean([air - (h.casts[0] - h.t) > swing for _, h in hs])), 3),
            "replayed": L.replayed(bot["played"], style), "played": len(bot["played"]),
            "tick": L.tick_phase(L.clip(bot["keys"], [(t0, t1)]), bot["ticks"])}
-    out["met"] = {"no jump before the body is free of the gesture before": out["before_free"] == 0,
-                  "no jump key-down inside any swing (by the letter)": out["before_free"] + out["after_its_own_attack_key"] == 0,
+    # the row as reworded on 2026-12-11 (decisions 3 and 4): jump presses that do nothing at the user's own rate at
+    # most, each let go before the body is free; a chord whose attack key goes down first is the chord
+    out["met"] = {"jump key-downs before the body is free <= the user's rate": out["before_free_share"] <= out["user_before_free_share"],
+                  "each of them let go before it is free": out["before_free_held_past_it"] == 0,
                   "inside a swing <= the user's rate": out["inside_share"] <= out["user_inside_share"],
                   "rhythm within 0.03 s of the arithmetic": real != [] and abs(out["cycle_median"] - out["arithmetic_median"]) <= 0.03,
                   "nothing replayed": out["replayed"] == 0}

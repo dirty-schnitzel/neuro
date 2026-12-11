@@ -422,7 +422,7 @@ press (an autoregression whose strength is the measured correlation), so a stret
 while. Whole instances keep what a per-key distribution loses: the chord's 37 ms, the two holds moving together,
 which key comes up first. Nothing is replayed verbatim, and no grid is added: the board makes its own (E2).
 With humanizing off (tests): each kind's most central instance, no grid, no reaction delay.
-**As built, three differences from the text above - each ACCEPTED in the gate session of 2026-12-11 (PROPOSED with
+**As built, three differences from the text above - each ACCEPTED in the gate session of 2026-12-11 (APPROVED with
 the gate, E5 e):** (1) *the instance is taken by rank under one hand tempo*, not at random and then stretched: every
 instance is still taken equally often, so the holds' distribution, the chord's offset and which key comes up first
 stay the recorded ones, where a stretch would scale all of an instance's times together (its offset too); one tempo
@@ -508,7 +508,7 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
   in two runs of at most 5 minutes (stop rule 6; the keys typed as F13-F24 and read back by this PC's hook) and grades
   the stream the hook saw.
 
-- **(e) The gate against the user's own range - PROPOSED 2026-12-11, waiting for the user's OK** (it replaces "within the
+- **(e) The gate against the user's own range - APPROVED 2026-12-11 (the user: "OK on the gate as PROPOSED")** (it replaces "within the
   floor + 0.05" for the hand statistics, the AUC and the rhythm; decision 1 of "Step M2"; the user: "the motor shouldn't
   attempt to be an exact 1:1 match of my own keys"). Words: *the user's own range* of a row, for a graded stretch G =
   the values that row takes when each OTHER stretch of the user's in that state (REF: the 7 others, JJ2 and M: the 2
@@ -625,7 +625,7 @@ M1 and M3-M5 are proposed (the amendment of 2026-12-06).
 | **M4** | **Phase 2. The Motor with no game window on this PC.** Waits for PLAN-card-perception's step 5 (the card perception feeding the tracker, `serve --card --observe`) and PLAN-second-pc P4 (the delay from a key to its picture). The board's USB plug in the second PC; `--card` beside `--arduino PORT`: no window of this PC is looked for, focused or guarded; the guard = the card's picture shows the game in its place (the window found, the scene camera found), else every key up; the path's delay in the windows of `motor.expect`'s checks and taken off the drawn reaction delays (never under the style's floor); the forwarder for two PCs (the user's keyboard here, typed by the board there and logged here - the only record of the user's keys on the second PC; nothing to swallow there) | **Tests:** the picture lost -> every key up within one tick, and nothing pressed by itself when it is back; the delay's arithmetic on a recorded card stream. **On the second PC** (the user at both PCs; judged by the card's picture and the user's eye): with a walk key held, the bot killed, then the serial cable pulled - the character stops within 1.0 s + the path's delay + 0.1 s, 3 of 3 each (PLAN-second-pc stop rule 3); the HDMI cable pulled - it stops, by the user's eye on the second PC's own screen, 3 of 3; nothing held after F8, 5 of 5; 2 minutes of the user's forwarded play: 0 commands refused, dead-man 0, and the user's word that it plays as their own keyboard does there | high |
 | **M5** | **Phase 2. The gestures on the second PC:** M3's run through the card (`motor-check --card --arduino PORT`, the user watching the second PC) | M3's gates with every frame's time corrected by the path's delay: the take-off, the MP step, the rhythm, the facing; the board's line: 0 refused, dead-man 0; the likeness on the Motor's own log (no hook can run there) against the user's forwarded keys of M4, on the hand's statistics. The windows that depend on the delay's spread (the take-off's) are fixed when P4 is measured, before the session starts | medium |
 
-**M2's gate, PROPOSED 2026-12-11 (waiting for the user's OK; it replaces the row's text from "Per graded state" to
+**M2's gate, APPROVED 2026-12-11 (it replaces the row's text from "Per graded state" to
 "the blind check (E5 b)", and the final state's first clause).** Per graded stretch (REF3, REF6, JJ2-2, M2), the seeds
 1-3 together, on the fake clock: the hand, the classifier and the steady rhythm by E5 (e) - at most 2 judged hand
 rows unusual and none beyond the user's own range, the AUC not above 95 % of the user's own, the rhythm inside the
