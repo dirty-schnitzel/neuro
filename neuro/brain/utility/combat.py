@@ -47,7 +47,16 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       the reach, narrowed toward the box's far end by the likeness dial (B11) - then the shots take over (until
       then a shot at m is held back: the drawn distance and "shoot once it is inside" are one habit).
       gain = the cast's worth on m; time = the walk + one cycle
-  wait                   always: nothing held, for one spawn round (its worth is step 3's: the spawn points due)
+      THE APPROACH IS KEPT (`_approaching`): once drawn it is an action under way, like a jump - its side and its
+      drawn distance stand while its mob is seen, alive, on our floor and beyond that distance. Until then tier 2
+      chooses nothing while no NEW shot is offered - a shot at a mob that was on offer when the approach was chosen
+      (`passed`) has been weighed against it already - and when one is (another mob came into a box) it chooses
+      between the shots and going on: the wait and the other side's approach are not offered. With its mob gone,
+      or at the drawn distance, every option is offered again. (Drawn again on every tick of a free body, a wait,
+      the other side or a shot passed over a tick before won within a few ticks: the walk key was tapped - the live
+      run of 2026-12-11.)
+  wait                   nothing held, for one spawn round (its worth is step 3's: the spawn points due); offered
+      always but while an approach is under way
 Tier 2 (tiers.choose) picks at a DECISION POINT: `lead_s` (0.2 s) before the body is free - so the next shot is
 handed to the Motor with the anchor "free" and a run keeps the swing + the player's gap on any character (PLAN-motor
 E4, E7) - and on every tick while the body is free. NOTHING IS RE-PLANNED IN THE AIR OR IN A SWING: before that
@@ -162,6 +171,7 @@ class Combat(Goal):
         self.turned: set = set()                # the mobs we turned for and have not cast at since
         self.walk = 0                           # the walk key we asked down
         self.approach = None                    # (mob id, the shooting distance drawn for it, in units of the reach)
+        self.passed: set = set()                # the shot targets this approach was chosen over (no choice again for them)
         self.hold_planned = self.hold_done = 0  # a planted key: the casts it is down for, the ones begun
         self.opts: list = []                    # this tick's options (the open loop reads them)
         self.lines: list = []                   # the expectations' lines, for the hunt's log (drained by it)
@@ -476,17 +486,15 @@ class Combat(Goal):
         prev = "g" if self._ground_run(s) else "-"
         out = self._shots(s, prev, self._hold_side(s))
         g = self.gaps(f)
+        on = self._approaching(s)
         for side in (-1, 1):
             if not f.walk_speed:
                 break
-            j = px = None
-            if self.approach is not None:       # the mob we are walking up to, until the distance drawn for it
-                k = next((k for k, m in enumerate(s.mob_id) if int(m) == self.approach[0]), None)
-                if k is not None and s.mob_seen[k] and s.mob_live[k]:
-                    over = (float(s.mob_x[k]) - s.x) * side - float(s.mob_half[k]) - self.approach[1] * f.reach
-                    if over > 0:
-                        j, px = k, over
-            if j is None:
+            if on is not None:                  # an approach under way: going on is the only option beside a shot
+                if side != self.walk:
+                    continue
+                j, px = on
+            else:
                 far = self._beyond(s, side)
                 if far is None:
                     continue
@@ -496,9 +504,22 @@ class Combat(Goal):
             out.append(Option(f"approach {SIDES[side]}", self._worth(s, j, self._left(s, j)),
                               px / f.walk_speed + f.cycle(g["off"], g["move"]),
                               data={"do": "approach", "side": side, "target": int(s.mob_id[j])}))
-        out.append(Option("wait", 0.0, self.cfg.round_s, data={"do": "wait"}))
+        if on is None:
+            out.append(Option("wait", 0.0, self.cfg.round_s, data={"do": "wait"}))
         self.opts = out
         return out
+
+    def _approaching(self, s):
+        """(the index of the mob we are walking up to, how far it still is beyond the distance drawn for it) while an
+        approach is UNDER WAY - its walk key asked down, its mob seen, alive, on our floor and not yet at that
+        distance; else None (the module's text, THE APPROACH IS KEPT)."""
+        if self.approach is None or not self.walk:
+            return None
+        k = next((k for k, m in enumerate(s.mob_id) if int(m) == self.approach[0]), None)
+        if k is None or not s.mob_seen[k] or not s.mob_live[k] or int(s.mob_node[k]) != int(s.floor):
+            return None
+        over = (float(s.mob_x[k]) - s.x) * self.walk - float(s.mob_half[k]) - self.approach[1] * s.f.reach
+        return (k, over) if over > 0 else None
 
     def at_yield(self, s) -> bool:
         return s.place != "air" and s.t >= s.free_at
@@ -506,6 +527,9 @@ class Combat(Goal):
     def decision_due(self, s) -> bool:
         if s.t < s.free_at - self.cfg.lead_s or s.t < self.again_t:
             return False                        # in the air, in a swing: nothing is re-planned
+        if self._approaching(s) is not None and not any(
+                o.data["do"] == "shot" and o.data["target"] not in self.passed for o in self.opts):
+            return False                        # an approach under way and no new shot: nothing is chosen again
         return not (s.place == "air" and s.t >= s.free_at)      # an air we did not plan (a knock-back, a fall)
 
     def context(self, s) -> str:
@@ -569,8 +593,11 @@ class Combat(Goal):
             self._let_go(s, acts)
             if s.t < s.swing_until and self.walk != d["side"]:
                 return                          # a walk key first pressed inside a swing may be dropped: at its end
+            offered = {o.data["target"] for o in self.opts if o.data["do"] == "shot"}
             if self.approach is None or self.approach[0] != d["target"]:
-                self.approach = (d["target"], self.shoot_R())
+                self.approach, self.passed = (d["target"], self.shoot_R()), offered
+            else:
+                self.passed |= offered          # going on: the shots on offer now were weighed against it
             if self.walk != d["side"]:
                 self.walk = d["side"]
                 acts.append(Walk(self.walk, self.name))

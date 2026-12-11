@@ -1072,6 +1072,13 @@ the user's share doubles between the two moments (a moving jump carries us on); 
 height from the floor under it, the brain from the mob's own feet. **For the user, before the run: which moment and
 which limit row 2 has** (the manager's advice read literally: key + the run's `us.cast_lag_s`, limit 0.080).
 
+**Answered 2026-12-12 (the user):** **1. The approach: "yes to both readings (a) and (b)".** **2. The failing arena
+test:** "the test runs the gate's own 600 s; nothing else about it changes. Then commit." **3. Row 2:** "read at the
+key-down on the brain's own mob records (timings.track), limit = my own share at that same moment with the row's box,
+0.124 (244 of 1,962). The other moments (key + 0.199 s, + 0.5 s) are reported beside it, not gated. I will raise
+specific missed stars myself from watching." **4. The box's depth:** "the facts' 110 px stays; go live without it. I
+will record ground shots at mobs 65-130 px below later."
+
 **2. The box's depth below our feet (stop rule 7): NOT answered by the capture - nothing changed.** The kept replay of
 `20261211_224146_1#0` is in its own folder (`work\20261211_224146_1#0\track`, 13,021 frames, the camera on all; the
 tag picture of JJ2's reference). Measured by a subagent (`tools/perc/track/depth_run.py`, `depth_measure.py`,

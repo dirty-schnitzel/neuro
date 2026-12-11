@@ -348,6 +348,44 @@ def test_an_approach_walks_to_its_drawn_distance_then_the_shots_take_over():
     assert [type(a) for a in acts] == [Walk, Walk, Play] and acts[1].side == 0 and c.approach is None
 
 
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_gone(seed):
+    """The live run of 2026-12-11 (PLAN-utility "The live run", A): tier 2 drew again on every tick of a free body -
+    182 approach-to-wait flips, 96 left-right flips, the approach's walk presses held a median 0.063 s."""
+    c, look, f = rig(hz=on(seed))
+    tiers = Tiers([c], combat_style(), on(seed))
+    both = [a_mob(1, 1700.0), a_mob(2, 300.0)]                          # a mob beyond the reach on both sides
+    acts = []
+    for n in range(30, 330):                                            # 10 s of a free body
+        acts += tiers.step(see(look, n / 30, both))
+    (w,) = [a for a in acts if isinstance(a, Walk)]                     # one walk key, down once: never let go for a
+    assert w.side in (-1, 1) and acts == [w]                            # wait, never swapped for the other side's
+    mid, drawn = c.approach
+    assert mid == (1 if w.side > 0 else 2)
+    ours, other = (both[0], a_mob(2, 800.0)) if w.side > 0 else (both[1], a_mob(1, 1200.0))
+    s = see(look, 11.0, [ours, other])                                  # a shot is offered (the other mob came into
+    got = names(c, s)                                                   # the box): a shot, or on - nothing else
+    assert any("shot" in n for n in got) and c.decision_due(s)
+    assert [n for n in got if "shot" not in n] == [f"approach {'right' if w.side > 0 else 'left'}"]
+    c.take(s, pick(c, s, got[-1]), acts)
+    assert c.approach == (mid, drawn) and len(acts) == 1                # on: the same mob, the distance drawn for it
+    s = see(look, 11.2, [ours, other])                                  # that shot was weighed against going on: no
+    assert any("shot" in n for n in names(c, s)) and not c.decision_due(s)      # new choice while nothing changes
+    s = see(look, 11.5, both)
+    assert names(c, s) == [got[-1]] and not c.decision_due(s)                                      # no shot any more: nothing is chosen again
+    gone = [a_mob(ours.id, ours.x, state="dead"), both[1] if w.side > 0 else both[0]]
+    s = see(look, 12.0, gone)                                           # its mob is gone: tier 2 chooses again, among all
+    assert "wait" in names(c, s) and c.decision_due(s)
+    c.take(s, pick(c, s, "wait"), acts)
+    assert acts[-1] == Walk(0, "combat") and c.approach is None
+
+
+def test_the_arenas_approach_holds_its_walk_key():
+    r = arena_of("JenkinsJob2").run(240.0).report()["approach"]
+    assert r["to_wait"] == r["sides"] == r["drawn_again"] == 0, r
+    assert r["presses"]["n"] >= 10 and r["presses"]["under_0.2"] <= 0.1 * r["presses"]["n"], r
+
+
 def test_the_shooting_distance_is_drawn_from_the_users_and_narrowed_by_the_dial():
     c, _, _ = rig(hz=on(3))
     v = [c.shoot_R() for _ in range(4000)]
@@ -518,7 +556,7 @@ def test_the_arenas_three_characters_are_the_plans():
 
 @pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
 def test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_mobs(who):
-    a = arena_of(who).run(240.0)
+    a = arena_of(who).run(600.0)                                        # the gate's own 600 s (the user, 2026-12-12)
     r = a.report()
     assert r["stop"] is None and r["stuck"] == 0 and r["refused"] == 0 and r["hp"] > 0, r
     assert r["casts"] >= 150 and r["kills"] >= 30, r                    # it fights (no number of the game's)

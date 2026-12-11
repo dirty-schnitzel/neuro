@@ -34,6 +34,7 @@ class Sight:
     left = 20                                       # HP potions on the key
     heal, lag = 60, 0.25
     dead_at = None                                  # the tracker's shadow stops at this tick
+    mobs = ()                                       # the tracker's mob records
 
     def __init__(self, cfg, self_tag, kit, lie_detector=None, locator=None):
         self.lie, self.n, self.parts, self.facts = lie_detector, 0, {}, None
@@ -41,7 +42,9 @@ class Sight:
         prof = profile.load(CHARACTER)
         F.add_profile(self.registry, prof)
         self.profile_watch = SimpleNamespace(profile=prof)
-        self.mob_tracker = SimpleNamespace(records=[])
+        self.mob_tracker = SimpleNamespace(records=list(type(self).mobs))
+        for m in type(self).mobs:
+            self.registry.put(f"mob.{m.kind}.body_box", [-30, -40, 30, 0], "px around the feet", "test")
         self.us = SimpleNamespace(state=self.state)
         self.our_events, self.buffs, self.shadow_error = [], None, None
         self.downs, self.keys, self.t, self.next = [], [], 0.0, 0.0
@@ -154,6 +157,23 @@ def test_the_loop_drinks_under_the_line_logs_its_decisions_and_leaves_nothing_do
     assert len(p.downs) == len(downs)                                   # the tracker's side got every key we sent
     steps = json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]
     assert steps["steps"] >= 2 and steps["presses"] - len(downs) in (0, 1)      # (the last tap may still be on its way)
+
+
+def test_every_tick_logs_us_and_the_mob_records_the_brain_acted_on(tmp_path, monkeypatch, hunting):
+    """PLAN-utility step 2, row 2: "a seen live mob's body in the box at the release" is graded on the tracker's
+    records the brain acts on - their place, body and state, and us."""
+    from test_utility import a_mob
+    monkeypatch.setattr(Sight, "mobs", (a_mob(4, 640.5, 50.0, node=1), a_mob(5, 2400.0, 88.0, state="offscreen", node=1),
+                                        a_mob(6, 300.0, 50.0, state="tentative", node=1)))
+    monkeypatch.setattr(Sight, "lost", staticmethod(lambda n: 100 <= n < 120))
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=1.5)
+    ticks = _ticks(out)
+    seen = [t["timings"]["track"] for t in ticks if t["timings"]["paused"] is None]
+    assert len(seen) > 50 and all(tr["us"] == [100.0, 50.0, "stand", 1] for tr in seen[:3])
+    assert all(tr["mobs"] == [[4, 1210100, 640.5, 50.0, 30.0, "live", True],            # the confirmed records only
+                              [5, 1210100, 2400.0, 88.0, 30.0, "offscreen", False]] for tr in seen)
+    lost = [t["timings"] for t in ticks if t["timings"]["paused"]]
+    assert lost and all(tm["track"] is None for tm in lost)             # no brain step: nothing was acted on
 
 
 def test_the_brain_stops_the_hunt_when_hp_is_critical_and_no_potion_is_left(tmp_path, monkeypatch, hunting):

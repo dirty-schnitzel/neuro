@@ -32,6 +32,13 @@ THE GATE'S NUMBERS (`report`):
              (OurFacts.cycle: the later of the swing's end and the landing + the gap)
   early      a gesture's own (first) jump key-down that found the body in a swing or in the air
   air        the casts at whose release no live mob stood in the box in front, as a share of the casts
+  approach   (step 2's second close: the live run's walk taps) `to_wait` / `sides` = the walk key of an approach let
+             go for nothing / swapped for the other side's while its mob was still seen, alive and beyond the distance
+             drawn for it; `drawn_again` = a new distance drawn for the mob we were already walking up to; `presses` =
+             the approach's own walk key presses with their hold (a press is the approach's when the last intent for
+             that key before its key-down was a `Walk`); `px_s` = our way over the approaches' time, an approach
+             running from its first `Walk` intent to the next shot handed over or to the first tick with no approach
+             offered and none under way
 """
 import math
 import random
@@ -135,6 +142,10 @@ class Arena:
         self._jump_new = False
         self.sent: list = []
         self.plays: list = []
+        self.intents: list = []                 # (when, the intent) of every Walk and Play
+        self.flips = Counter()
+        self.approaches: list = []              # [from, x then, until, x then] of each approach (the module's text)
+        self._ap = None
         self.hits_taken = self.kills = self.ticks = 0
         self.stop = None
 
@@ -364,7 +375,10 @@ class Arena:
         us, mobs = self._view()
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
+        c = self.brain.combat
+        was_walk, was_ap = c.walk, c.approach
         acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
+        self._approach(tk, us["x"], acts, was_walk, was_ap)
         if stop is not None:
             self.stop = stop
             self.motor.release_all()
@@ -373,6 +387,53 @@ class Arena:
         self.door.do(acts, self.brain.situation)
         self.plays += [(tk, a) for a in acts if type(a).__name__ == "Play"]
         return True
+
+    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap) -> None:
+        """The approach's record (the module's text, `approach`)."""
+        c, s = self.brain.combat, self.brain.situation
+        names = [type(a).__name__ for a in acts]
+        self.intents += [(tk, a) for a in acts if type(a).__name__ in ("Walk", "Play")]
+        k = None if was_ap is None else next((k for k, m in enumerate(s.mob_id) if int(m) == was_ap[0]), None)
+        valid = (k is not None and was_walk and bool(s.mob_seen[k]) and bool(s.mob_live[k])
+                 and (float(s.mob_x[k]) - s.x) * was_walk - float(s.mob_half[k]) - was_ap[1] * s.f.reach > 0)
+        if valid and "Play" not in names:
+            for a in acts:
+                if type(a).__name__ == "Walk" and a.side != was_walk:
+                    self.flips["to_wait" if a.side == 0 else "sides"] += 1
+            if c.approach is not None and c.approach[0] == was_ap[0] and c.approach[1] != was_ap[1]:
+                self.flips["drawn_again"] += 1
+        offered = any(o.data["do"] == "approach" for o in c.opts)
+        if self._ap is None:
+            if any(type(a).__name__ == "Walk" and a.side for a in acts):
+                self._ap = [tk, x, None, None]
+        elif "Play" in names or not (offered or (c.walk and c.approach is not None)):
+            self._ap[2:] = [tk, x]
+            self.approaches.append(self._ap)
+            self._ap = None
+
+    def approach_report(self) -> dict:
+        side = {"left": -1, "right": 1}
+        presses, down = [], {}
+        for e in self.sent:
+            if e["role"] not in side:
+                continue
+            if e["down"]:
+                down[e["role"]] = e["t"]
+            elif e["role"] in down:
+                t0 = down.pop(e["role"])
+                last = next((a for t, a in reversed(self.intents) if t <= t0 and (
+                    type(a).__name__ == "Play" or a.side == side[e["role"]])), None)
+                if type(last).__name__ == "Walk":
+                    presses.append(round(e["t"] - t0, 4))
+        presses.sort()
+        secs = sum(a[2] - a[0] for a in self.approaches)
+        px = sum(abs(a[3] - a[1]) for a in self.approaches)
+        return {"to_wait": self.flips["to_wait"], "sides": self.flips["sides"], "drawn_again": self.flips["drawn_again"],
+                "presses": {"n": len(presses), "min": presses[0] if presses else None,
+                            "median": round(statistics.median(presses), 4) if presses else None,
+                            "max": presses[-1] if presses else None, "under_0.2": sum(1 for h in presses if h < 0.2)},
+                "approaches": len(self.approaches), "seconds": round(secs, 1),
+                "px_s": round(px / secs, 1) if secs else None, "walk_speed": float(self.reg["us.walk_speed"])}
 
     def run(self, seconds: float) -> "Arena":
         saved = (simmod.WALK_SPEED, simmod.JUMP_SPEED, simmod.GRAVITY, simmod.JUMP_VX)
@@ -447,6 +508,7 @@ class Arena:
                 "wrong_way": sum(1 for x in self.casts if x["belief"] != x["facing"]),
                 "kills": self.kills, "hits_taken": self.hits_taken, "hp": self.hp, "stop": self.stop,
                 "stuck": c.stats["stuck"], "stats": dict(c.stats), "refused": self.door.refused,
+                "approach": self.approach_report(),
                 "confirmed": dict(self.door.confirmed), "missed": self.door.missed,
                 "late_landings": self.door.late_landings,
                 "down_at_end": sorted(self.motor.held()),

@@ -3,7 +3,9 @@
     capture -> the Perceiver + the tracker (us, mobs, players, spawn points, slots, meters; our sent keys handed in)
             -> brain/utility: the Situation, tier 1, tier 2 -> intents
             -> the Door: each intent to the Motor (neuro/motor/), by the profile's key for its role
-            -> ticks.jsonl: the tick with the decision log (timings.u) and what the brain cost (timings.brain_ms)
+            -> ticks.jsonl: the tick with the decision log (timings.u), what the brain cost (timings.brain_ms) and
+               what the brain acted on (timings.track, `track_log`: us and the tracker's mob records as the Situation
+               took them - a gate's row on "a seen live mob's body in the box" is graded on these, not on world.py's)
 
 It reads THE TRACKER'S STATE directly (the Perceiver's `us`, `mob_tracker.records`, `registry`, `our_events`: until
 PLAN-utility's switch they run in the Perceiver's shadow beside world.py) and always runs on the Motor - the tracker
@@ -175,6 +177,19 @@ class Door:
         self.missed = len(m.missed)
 
 
+def track_log(s, records, half) -> dict | None:
+    """What the brain acted on, for the tick's record - no more than a row on "a seen live mob's body in the box at a
+    moment" needs: us = [x, y, place, the side faced] (the Situation's) and every mob record the Situation took (the
+    tracker's confirmed ones) = [id, kind, x, y of its feet, its body's half width (`half(kind)`: the Look's), its
+    state, seen on this frame]. The box itself is the registry's (`us.throw_px`, `us.throw_box`)."""
+    if s is None:
+        return None
+    r = lambda v: None if v is None else round(float(v), 1)             # noqa: E731
+    return {"us": [r(s.x), r(s.y), s.place, int(s.facing)] if s.seen else None,
+            "mobs": [[int(m.id), int(m.kind), r(m.x), r(m.y), r(half(m.kind)), m.state, bool(m.seen)]
+                     for m in records or () if m.confirmed]}
+
+
 def brain_line(ms) -> str:
     """'brain: ms p50 / p90' over the hunt's ticks: the Situation + both tiers (PLAN-utility B1's cost target)."""
     if not ms:
@@ -299,6 +314,8 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                            "brain_ms": round(1000 * (tb - tp), 3), "total_ms": round(1000 * (tb - tick0)),
                            "held": sorted(motor.want), "down": sorted(motor.held()),
                            "u": brain.log if not lost_n else None,
+                           "track": None if lost_n else track_log(brain.situation, perceiver.mob_tracker.records,
+                                                                  brain.look._half),
                            "paused": "scene camera" if lost_n else None}
                 if getattr(perceiver, "parts", None):
                     timings["parts"] = perceiver.parts
