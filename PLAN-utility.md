@@ -767,6 +767,13 @@ only, standing as in step 1's live gate), since no class but the assassin is des
 idea but it's complicated, lets shelf it for now and stay with percent range" - the drawn line stays a share of HP
 (B8 as approved, the critical line 0.28); touches left is a later idea.
 
+**Answered 2026-12-11 (the user, to the plan manager):** 9, the spearman's buff: **Iron Body, level 1, on key "1"**
+(JenkinsJob) - it is the buff of step 5's carried-over Buff live gate. **Beeperz's Critical Throw: level 0** (the one
+passive that was "?"). Neither is in the profiles yet: `profiles/JenkinsJob.toml` gets the buff in step 5's session
+(its prompt says so); `profiles/Beeperz.toml` gets Critical Throw 0 in the next executor session that touches the
+profiles, with the profile's and the registry's tests run (a test rests on a passive of level "?"). `profiles/recorded/`
+stays frozen until the user says whether Critical Throw was 0 in the recorded captures too (asked 2026-12-11).
+
 **Open (2026-12-10, the amendment):**
 
 2. (asked again with the reference's rests: measurement 7; the picture
@@ -862,7 +869,9 @@ F:\dev\maple-corpus\work\utility-plan\amend\rests\), goal_timeline.py. Branch ut
 brain/utility/buff.py and rest.py: a buff's length, cost and cooldown from the facts registry (one with a cooldown is
 never offered); the rests' rate, lengths and ropes from the style file, as question 2 was answered. Tests, the open
 loop on the reference, the arena, then the live 20 minutes on JenkinsJob2 (Rest only: it has no buff to keep up, and
-Buff's live gate is carried over). Numbers into the plan under "Step 5"; a gate missed: stop.
+Buff's live gate is carried over to JenkinsJob, the spearman: answer 9 - first add its buff to profiles/JenkinsJob.toml
+as the user gave it on 2026-12-11, Iron Body, level 1, key "1", with tests/test_profile.py and test_track_registry.py
+run; then confirm with the user the run with Combat off). Numbers into the plan under "Step 5"; a gate missed: stop.
 ```
 ```text
 Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs steps 4 and 5 and the user's
