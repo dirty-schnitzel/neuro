@@ -771,6 +771,260 @@ Jump only through the walk, the climb and the take-off speed; our feet at the re
 1 s when the tag is hidden (one lost kill); the real Perceiver's `_ours` has no test (checked by hand on the bench's
 frames with keys, both characters: no error, <= 0.1 ms a frame at p90); JJ2's hit poses run late (p95 +0.113 s).
 
+## Step M2 (2026-12-10 / 11): BUILT, the fake-clock gate MISSED (stop rule 1) - nothing tuned, the board row not run
+**The decisions (waiting on the user).** The words: a *graded stretch* is one of the four pieces of the user's play the
+fit never read (REF3, REF6 = parts 3 and 6 of Beeperz's 80.9-minute reference; JJ2-2 = the middle third of
+JenkinsJob2's; M2 = the capture `20261126_202434_4#0`); the *floor* of a statistic is the distance between that
+stretch and the user's fitted stretches of the same state; a row is met when the bot's distance to the stretch is at
+most the floor + 0.05; a *seed* is one random run of the bot. Picture sheets: `F:\dev\maple-corpus\work\motor\m2\sheets\`.
+1. **The gate cannot tell the bot from the user's own spread: keep it, or send it back to the planner?** Measured with
+   the user's data alone (no bot in it; "The noise reference" below): the floor moves by 0.05 to 0.37 (p5-p95) when the
+   stretch is re-sampled - more than the 0.05 slack on all 20 statistics of all four stretches; and one of the user's
+   own fitted stretches put in the bot's place misses 3 to 11 of the 16-20 judged hand rows, the AUC row in 8 of 16
+   cases and the rhythm row in 7 of 16. No stretch of the user's passes the gate. Options: (a) the gate stays as written
+   and M2 stays MISSED - no executor can pass it; (b) a short planner session (Fable) rewrites E5's gate from these
+   numbers (for example: a row is missed when the bot lies outside the spread of the user's own stretches, judged over
+   the seeds together) and M2's gate is re-run, nothing else changed. **Recommended: (b).** The executor loosens nothing.
+2. **The differences that are real whatever the gate: fixed in a second M2 session?** These miss on all three seeds
+   while the user's own stretches seldom or never miss them: JenkinsJob2's `chord.corr_holds` (the two holds of a
+   jump-shot move together at r 0.58 in the user's stretch and 0.46 in the fitted ones; the bot 0.17 / 0.23 / 0.38 -
+   sheet `chord_holds_JJ2-2.png`), JenkinsJob2's `hold.attack`, `hold.loot`, `turn.gap` and `turn.overlap`, REF3's
+   `turn.gap` and `hold.walk`, M2's `hold.loot`, `loot.burst_gap` and `lag1.loot`, and the walk presses that merge
+   (the bot makes 2-15 % fewer walk presses than the user). None was looked into. **Recommended: yes, after decision
+   1** - the new gate says which of them count.
+3. **The jump presses that do nothing: on or off?** 219 of the 3,132 fitted jump presses (7.0 %) come before the body
+   is free by the key-clock model, 150 of them (4.8 %) let go before it is - a second press in flight, a jump off a
+   rope. The instances keep them; the Motor does not play them (`config.Motor.noop_jumps` off) because the final
+   state's gate row says "no jump key-down before `free_at`". That is against answer 3 of 2026-11-29 ("keep presses that
+   do nothing, at the user's rate"). Options: (a) the row is read as the attack key's is - "beyond the user's own
+   rate" - and the presses are switched on; (b) they stay off. **Recommended: (a).** It changes `hold.jump`, `lag1.jump`
+   and the events a second; by how much is not measured.
+4. **The final state's row by the letter: accept?** In 10 synthesized minutes no jump key-down comes before the body
+   is free of the gesture before it (0 of 304), but 5 follow their own chord's attack key by 0.7-16 ms: a chord whose
+   attack key goes down first, as 43 of the user's 1,837 fitted chords do (2.3 %). By the letter that is a jump
+   key-down inside a swing. **Recommended: accept** - the row then reads "before the body is free of the gesture
+   before"; forbidding them would remove a habit of the user's.
+5. **The landing row (66 % and 62 % within 0.035 s; the gate 90 %): where is it fixed?** The prediction's error has
+   three values: +3 ms, +20 ms and +36 ms - the tracker sees a landing one frame late (part 9, the rate session's
+   `stand_step`). With that frame taken off: 89.4 % and 89.7 %, still under 90 %. **Recommended: the row stays MISSED
+   and is re-run when branch `bot-fps` is merged** (M3 needs it anyway); nothing of the Motor is changed for it.
+6. **Three small fixes for that second session: OK?** (i) One seed does not give one stream: the bot's stream changes
+   with Python's per-process hash seed (a set of key names is walked somewhere in the Motor or the harness; the same
+   `PYTHONHASHSEED` gives the same stream) - run 2 is not run 1 to the digit, and two of JJ2-2's rows flipped on seed 2.
+   (ii) The one replayed gesture: the library's own check covers a chord's four events, the gate's also its double-tap
+   presses. (iii) Two docstrings say "1.5 s" where the code has 0.6 swings. **Recommended: yes.**
+7. **What differs from the plan's text (the list below): accept E3 as built?** The instance by rank under one hand
+   tempo, "follows a jump" at 0.6 swings, a jump key held 0.5 s as a held key. **Recommended: with decision 1's planner
+   session** - it is E3's text, the planner's to change.
+**The board row was NOT run** (the gate's last row): it holds the board's stream against the fake clock's table, and
+that table has not passed.
+
+**Built** (branch `motor-build`, e01701d + 0260b4a by the first session; nothing is wired into the hunt loop):
+- `tools/brain/style_fit.py`: `cut()` reads a key stream as gestures (jump-shot, held shot, ground shot, jump, tap,
+  turn, loot burst, potion, buff, basic), each with the swing of its recorded state (`profiles/recorded/`), what it
+  follows and its gap after the body was free, all on the key log's clock; `--set fit` -> `styles/yoav-thief-m2fit.json`
+  (E5 c's ten fitted stretches: 1,837 jump-shots, 1,173 jumps, 243 ground shots, 56 held shots, 1,407 turns, 363 taps,
+  264 loot bursts, 304 potions, 82 buff casts; the tempo per key family; the hand table; the device).
+- `neuro/motor/library.py` (the draw: the pool by attack-speed tier and context, the instance by the tempo, the
+  smoothing, nothing replayed), `gestures.py` (the intents by role, an instance -> key events), `motor.py` `play` /
+  `cancel` / `expect` / `confirm` / `missed` (the anchors "free", "landing", "swing_end"; the hand rules; the frame
+  rule), config `Motor.style`, `frame_s`, `smooth`, `noop_jumps`.
+- `tools/brain/likeness.py` (the hand statistics dithered and on a 30 ms lattice, the classifier, the two tick
+  checks, the steady rhythm, nothing replayed) and `tools/brain/resynth.py grade | final | landing | cost | run` (the
+  scripted brain that hands the intents at 30 ticks a second; `--driver old` = today's KeyDriver).
+- By the closing session (2026-12-11): `tools/brain/m2_noise.py` (the noise reference), `m2_replayed.py`, `m2_sheet.py`.
+- Outputs: `F:\dev\maple-corpus\work\motor\m2\` - `grade_run1.md / .json` (2026-12-10), `grade_run2.md / .json`
+  (2026-12-11, the numbers below), `grade_dry.md` (the harness on fitted stretches), `final.json`, `landing.json`,
+  `cost.json`, `streams\`, `noise\noise.md / .json`, `sheets\`.
+
+**Tests:** `tests/test_motor_gestures.py` and `test_motor_style.py` with M1's two files: 76 green. The whole suite on
+0260b4a: green but the 8 of `tests/test_corpus.py` that need `assets/mcw/maps/10006141` (in `dev` only). **`bot speed`:
+14.9 ms a tick (p90 16.6) at the suite's end, 14.7 (p90 16.2) by `bench.py` alone afterwards** - faster than M1b's
+18.9 ms and the baseline's 18.4; nothing of M2 runs on the bench's path, so it is the machine's state that day, not
+looked into (the suite's number was taken while this session's own gate run was computing).
+
+**The gate on the fake clock, run 2** (`resynth.py grade --seeds 1 2 3`; X = missed on that seed). The noise columns
+are the user's data alone: the floor when the graded stretch is re-sampled 1,000 times in 30 s blocks (its location is
+biased upward by the re-sampling: read its width), the floor under 100 other dither seeds, and how many of the user's
+own fitted stretches would miss the row if they stood in the bot's place.
+**REF3** (9.8 min; the floor = this stretch against REF1, REF2, REF4, REF5, REF7, REF8):
+
+| Statistic | Floor | Gate (floor + 0.05) | The bot, seeds 1 / 2 / 3 | Result | Noise: the floor re-sampled, p5-p95 (min-max) | Noise: the dither alone, min-max | The user's own stretches in the bot's place: missed |
+|---|---|---|---|---|---|---|---|
+| hold.jump | 0.222 | 0.272 | 0.209 / 0.232 / 0.140 | met | 0.183-0.290 (0.148-0.359) | 0.211-0.256 | 1 of 6 |
+| hold.attack | 0.193 | 0.243 | 0.217 / 0.239 / 0.218 | met | 0.165-0.307 (0.121-0.378) | 0.181-0.221 | 2 of 6 |
+| hold.loot | 0.067 | 0.117 | 0.210 **X** / 0.100 / 0.030 | **MISSED on 1 of 3** | 0.015-0.118 (0.003-0.272) | 0.010-0.092 | 4 of 6 |
+| hold.walk | 0.037 | 0.087 | 0.098 **X** / 0.111 **X** / 0.100 **X** | **MISSED** | 0.041-0.091 (0.028-0.155) | 0.036-0.042 | 3 of 6 |
+| hold.updown | 0.107 | 0.157 | 0.069 / 0.051 / 0.086 | met | 0.094-0.193 (0.072-0.266) | 0.095-0.110 | 1 of 6 |
+| hold.hp | - | - | - / - / - | not judged (under 10 cases) | 0.059-0.490 (0.059-0.824) | - | - |
+| hold.mp | 0.051 | 0.101 | 0.190 **X** / 0.048 / 0.238 **X** | **MISSED on 2 of 3** | 0.062-0.267 (0.028-0.412) | 0.037-0.101 | 5 of 5 |
+| hold.buff | 0.323 | 0.373 | 0.308 / 0.231 / 0.308 | met | 0.220-0.470 (0.058-0.553) | 0.246-0.448 | 3 of 6 |
+| lag1.jump | 0.158 | 0.208 | 0.039 / 0.003 / 0.092 | met | 0.078-0.232 (0.033-0.302) | 0.150-0.185 | 0 of 6 |
+| lag1.attack | 0.255 | 0.305 | 0.107 / 0.020 / 0.006 | met | 0.158-0.344 (0.019-0.464) | 0.232-0.279 | 1 of 6 |
+| lag1.loot | 0.104 | 0.154 | 0.011 / 0.068 / 0.133 | met | 0.008-0.222 (0.000-0.744) | 0.015-0.134 | 3 of 6 |
+| lag1.walk | 0.214 | 0.264 | 0.038 / 0.054 / 0.065 | met | 0.088-0.334 (0.001-0.429) | 0.208-0.217 | 0 of 6 |
+| chord.offset | 0.067 | 0.117 | 0.122 **X** / 0.067 / 0.048 | **MISSED on 1 of 3** | 0.040-0.111 (0.024-0.148) | 0.056-0.075 | 0 of 6 |
+| chord.attack_up_first | 0.082 | 0.132 | 0.085 / 0.122 / 0.103 | met | 0.037-0.131 (0.001-0.178) | 0.078-0.086 | 3 of 6 |
+| chord.corr_holds | 0.012 | 0.062 | 0.022 / 0.028 / 0.017 | met | 0.012-0.369 (0.000-0.514) | 0.000-0.057 | 4 of 6 |
+| turn.gap | 0.072 | 0.122 | 0.125 **X** / 0.136 **X** / 0.126 **X** | **MISSED** | 0.050-0.145 (0.032-0.229) | 0.050-0.092 | 1 of 6 |
+| turn.overlap | 0.036 | 0.086 | 0.110 **X** / 0.102 **X** / 0.085 | **MISSED on 2 of 3** | 0.003-0.096 (0.001-0.183) | 0.026-0.050 | 1 of 6 |
+| loot.burst_gap | 0.052 | 0.102 | 0.048 / 0.095 / 0.190 **X** | **MISSED on 1 of 3** | 0.022-0.148 (0.009-0.387) | 0.013-0.103 | 3 of 6 |
+| loot.burst_size | 0.115 | 0.165 | 0.000 / 0.000 / 0.000 | met | 0.119-0.376 (0.087-0.666) | 0.114-0.115 | 5 of 6 |
+| ev.per_sec | 0.167 | 0.217 | 0.041 / 0.044 / 0.044 | met | 0.034-0.363 (0.020-0.516) | 0.163-0.167 | 3 of 6 |
+
+**REF6** (9.8 min; the floor = this stretch against REF1, REF2, REF4, REF5, REF7, REF8):
+
+| Statistic | Floor | Gate (floor + 0.05) | The bot, seeds 1 / 2 / 3 | Result | Noise: the floor re-sampled, p5-p95 (min-max) | Noise: the dither alone, min-max | The user's own stretches in the bot's place: missed |
+|---|---|---|---|---|---|---|---|
+| hold.jump | 0.201 | 0.251 | 0.164 / 0.206 / 0.130 | met | 0.141-0.259 (0.083-0.304) | 0.173-0.227 | 2 of 6 |
+| hold.attack | 0.095 | 0.145 | 0.070 / 0.133 / 0.069 | met | 0.039-0.180 (0.012-0.236) | 0.062-0.119 | 4 of 6 |
+| hold.loot | 0.146 | 0.196 | 0.167 / 0.096 / 0.193 | met | 0.085-0.276 (0.037-0.362) | 0.126-0.203 | 3 of 6 |
+| hold.walk | 0.086 | 0.136 | 0.097 / 0.115 / 0.076 | met | 0.067-0.125 (0.051-0.202) | 0.076-0.087 | 2 of 6 |
+| hold.updown | 0.043 | 0.093 | 0.036 / 0.036 / 0.036 | met | 0.059-0.155 (0.037-0.235) | 0.036-0.050 | 4 of 6 |
+| hold.hp | - | - | - / - / - | not judged (under 10 cases) | 0.333-1.000 (0.200-1.000) | - | - |
+| hold.mp | 0.188 | 0.238 | 0.357 **X** / 0.357 **X** / 0.143 | **MISSED on 2 of 3** | 0.110-0.384 (0.063-0.670) | 0.131-0.234 | 3 of 5 |
+| hold.buff | 0.197 | 0.247 | 0.312 **X** / 0.125 / 0.250 **X** | **MISSED on 2 of 3** | 0.058-0.347 (0.019-0.450) | 0.042-0.226 | 2 of 6 |
+| lag1.jump | 0.069 | 0.119 | 0.063 / 0.029 / 0.058 | met | 0.005-0.120 (0.000-0.196) | 0.046-0.076 | 0 of 6 |
+| lag1.attack | 0.287 | 0.337 | 0.146 / 0.009 / 0.023 | met | 0.086-0.400 (0.003-0.443) | 0.261-0.331 | 1 of 6 |
+| lag1.loot | 0.180 | 0.230 | 0.024 / 0.026 / 0.389 **X** | **MISSED on 1 of 3** | 0.011-0.239 (0.000-0.368) | 0.058-0.181 | 3 of 6 |
+| lag1.walk | 0.114 | 0.164 | 0.028 / 0.015 / 0.011 | met | 0.028-0.254 (0.000-0.336) | 0.109-0.117 | 0 of 6 |
+| chord.offset | 0.052 | 0.102 | 0.092 / 0.060 / 0.105 **X** | **MISSED on 1 of 3** | 0.043-0.118 (0.028-0.187) | 0.036-0.066 | 1 of 6 |
+| chord.attack_up_first | 0.212 | 0.262 | 0.271 **X** / 0.222 / 0.244 | **MISSED on 1 of 3** | 0.156-0.290 (0.108-0.349) | 0.205-0.231 | 2 of 6 |
+| chord.corr_holds | 0.140 | 0.190 | 0.193 **X** / 0.154 / 0.322 **X** | **MISSED on 2 of 3** | 0.018-0.361 (0.000-0.458) | 0.105-0.231 | 0 of 6 |
+| turn.gap | 0.064 | 0.114 | 0.076 / 0.060 / 0.057 | met | 0.047-0.155 (0.027-0.242) | 0.042-0.095 | 0 of 6 |
+| turn.overlap | 0.069 | 0.119 | 0.025 / 0.044 / 0.024 | met | 0.012-0.147 (0.001-0.204) | 0.054-0.076 | 1 of 6 |
+| loot.burst_gap | 0.036 | 0.086 | 0.067 / 0.112 **X** / 0.045 | **MISSED on 1 of 3** | 0.020-0.152 (0.009-0.590) | 0.024-0.088 | 3 of 6 |
+| loot.burst_size | 0.209 | 0.259 | 0.000 / 0.000 / 0.000 | met | 0.115-0.447 (0.113-0.635) | 0.205-0.209 | 4 of 6 |
+| ev.per_sec | 0.150 | 0.200 | 0.022 / 0.034 / 0.020 | met | 0.045-0.326 (0.017-0.489) | 0.150-0.153 | 4 of 6 |
+
+**JJ2-2** (5.54 min; the floor = this stretch against JJ2-1, JJ2-3):
+
+| Statistic | Floor | Gate (floor + 0.05) | The bot, seeds 1 / 2 / 3 | Result | Noise: the floor re-sampled, p5-p95 (min-max) | Noise: the dither alone, min-max | The user's own stretches in the bot's place: missed |
+|---|---|---|---|---|---|---|---|
+| hold.jump | 0.038 | 0.088 | 0.097 **X** / 0.042 / 0.019 | **MISSED on 1 of 3** | 0.029-0.118 (0.017-0.186) | 0.021-0.064 | 0 of 2 |
+| hold.attack | 0.155 | 0.205 | 0.241 **X** / 0.220 **X** / 0.220 **X** | **MISSED** | 0.091-0.267 (0.044-0.353) | 0.095-0.200 | 0 of 2 |
+| hold.loot | 0.333 | 0.383 | 0.471 **X** / 0.514 **X** / 0.471 **X** | **MISSED** | 0.226-0.385 (0.160-0.454) | 0.276-0.354 | 0 of 2 |
+| hold.walk | 0.079 | 0.129 | 0.130 **X** / 0.122 / 0.097 | **MISSED on 1 of 3** | 0.058-0.150 (0.043-0.204) | 0.079-0.079 | 0 of 2 |
+| hold.updown | 0.108 | 0.158 | 0.200 **X** / 0.267 **X** / 0.133 | **MISSED on 2 of 3** | 0.115-0.452 (0.076-0.774) | 0.108-0.108 | 2 of 2 |
+| hold.hp | - | - | - / - / - | not judged (under 10 cases) | - | - | - |
+| hold.mp | - | - | - / - / - | not judged (under 10 cases) | 0.200-0.767 (0.100-0.933) | - | - |
+| hold.buff | - | - | 0.583 / 0.667 / 0.500 | not judged (under 10 cases) | - | - | - |
+| lag1.jump | 0.026 | 0.076 | 0.076 **X** / 0.010 / 0.013 | **MISSED on 1 of 3** | 0.009-0.239 (0.000-0.427) | 0.001-0.050 | 1 of 2 |
+| lag1.attack | 0.284 | 0.334 | 0.082 / 0.101 / 0.081 | met | 0.131-0.306 (0.005-0.357) | 0.277-0.308 | 0 of 2 |
+| lag1.loot | 0.031 | 0.081 | 0.005 / 0.187 **X** / 0.129 **X** | **MISSED on 2 of 3** | 0.013-0.420 (0.000-0.763) | 0.026-0.179 | 0 of 2 |
+| lag1.walk | 0.082 | 0.132 | 0.091 / 0.132 **X** / 0.030 | **MISSED on 1 of 3** | 0.013-0.259 (0.001-0.370) | 0.073-0.084 | 1 of 2 |
+| chord.offset | 0.163 | 0.213 | 0.153 / 0.199 / 0.211 | met | 0.062-0.265 (0.028-0.359) | 0.119-0.186 | 1 of 2 |
+| chord.attack_up_first | 0.064 | 0.114 | 0.124 **X** / 0.056 / 0.085 | **MISSED on 1 of 3** | 0.006-0.204 (0.000-0.290) | 0.037-0.074 | 0 of 2 |
+| chord.corr_holds | 0.114 | 0.164 | 0.409 **X** / 0.349 **X** / 0.197 **X** | **MISSED** | 0.019-0.390 (0.001-0.539) | 0.109-0.172 | 1 of 2 |
+| turn.gap | 0.119 | 0.169 | 0.186 **X** / 0.201 **X** / 0.181 **X** | **MISSED** | 0.079-0.225 (0.052-0.413) | 0.100-0.132 | 0 of 2 |
+| turn.overlap | 0.053 | 0.103 | 0.186 **X** / 0.118 **X** / 0.127 **X** | **MISSED** | 0.004-0.152 (0.004-0.361) | 0.045-0.061 | 0 of 2 |
+| loot.burst_gap | 0.048 | 0.098 | 0.237 **X** / 0.220 **X** / 0.051 | **MISSED on 2 of 3** | 0.020-0.126 (0.016-0.208) | 0.016-0.115 | 0 of 2 |
+| loot.burst_size | 0.143 | 0.193 | 0.000 / 0.000 / 0.000 | met | 0.157-0.464 (0.143-0.714) | 0.143-0.143 | 0 of 1 |
+| ev.per_sec | 0.150 | 0.200 | 0.057 / 0.033 / 0.036 | met | 0.037-0.352 (0.020-0.535) | 0.147-0.151 | 1 of 2 |
+
+**M2** (6.54 min; the floor = this stretch against M1, M3):
+
+| Statistic | Floor | Gate (floor + 0.05) | The bot, seeds 1 / 2 / 3 | Result | Noise: the floor re-sampled, p5-p95 (min-max) | Noise: the dither alone, min-max | The user's own stretches in the bot's place: missed |
+|---|---|---|---|---|---|---|---|
+| hold.jump | 0.104 | 0.154 | 0.027 / 0.120 / 0.043 | met | 0.082-0.165 (0.057-0.207) | 0.094-0.150 | 1 of 2 |
+| hold.attack | 0.093 | 0.143 | 0.110 / 0.134 / 0.109 | met | 0.080-0.137 (0.069-0.172) | 0.082-0.132 | 2 of 2 |
+| hold.loot | 0.015 | 0.065 | 0.162 **X** / 0.122 **X** / 0.162 **X** | **MISSED** | 0.014-0.118 (0.005-0.161) | 0.008-0.070 | 1 of 2 |
+| hold.walk | 0.138 | 0.188 | 0.056 / 0.065 / 0.051 | met | 0.080-0.216 (0.043-0.284) | 0.137-0.138 | 0 of 2 |
+| hold.updown | 0.085 | 0.135 | 0.031 / 0.078 / 0.078 | met | 0.081-0.191 (0.076-0.290) | 0.085-0.085 | 2 of 2 |
+| hold.hp | 0.159 | 0.209 | 0.214 **X** / 0.143 / 0.214 **X** | **MISSED on 2 of 3** | 0.131-0.442 (0.115-0.469) | 0.140-0.357 | 1 of 2 |
+| hold.mp | 0.320 | 0.370 | 0.467 **X** / 0.367 / 0.333 | **MISSED on 1 of 3** | 0.147-0.455 (0.078-0.613) | 0.207-0.340 | 1 of 2 |
+| hold.buff | 0.036 | 0.086 | 0.176 **X** / 0.235 **X** / 0.412 **X** | **MISSED** | 0.053-0.327 (0.036-0.443) | 0.036-0.185 | 2 of 2 |
+| lag1.jump | 0.312 | 0.362 | 0.084 / 0.062 / 0.056 | met | 0.231-0.374 (0.158-0.421) | 0.287-0.331 | 0 of 2 |
+| lag1.attack | 0.087 | 0.137 | 0.001 / 0.139 **X** / 0.125 | **MISSED on 1 of 3** | 0.012-0.181 (0.000-0.280) | 0.052-0.108 | 0 of 2 |
+| lag1.loot | 0.032 | 0.082 | 0.126 **X** / 0.121 **X** / 0.137 **X** | **MISSED** | 0.008-0.328 (0.000-0.641) | 0.003-0.108 | 0 of 2 |
+| lag1.walk | 0.128 | 0.178 | 0.023 / 0.006 / 0.021 | met | 0.013-0.211 (0.001-0.277) | 0.121-0.133 | 1 of 2 |
+| chord.offset | 0.022 | 0.072 | 0.059 / 0.077 **X** / 0.095 **X** | **MISSED on 2 of 3** | 0.023-0.130 (0.020-0.203) | 0.026-0.066 | 0 of 2 |
+| chord.attack_up_first | 0.188 | 0.238 | 0.102 / 0.094 / 0.118 | met | 0.115-0.259 (0.025-0.343) | 0.177-0.197 | 1 of 2 |
+| chord.corr_holds | 0.294 | 0.344 | 0.228 / 0.265 / 0.294 | met | 0.189-0.404 (0.093-0.514) | 0.260-0.322 | 1 of 2 |
+| turn.gap | 0.070 | 0.120 | 0.103 / 0.091 / 0.138 **X** | **MISSED on 1 of 3** | 0.039-0.147 (0.020-0.215) | 0.048-0.085 | 0 of 2 |
+| turn.overlap | 0.016 | 0.066 | 0.035 / 0.021 / 0.085 **X** | **MISSED on 1 of 3** | 0.003-0.087 (0.000-0.143) | 0.000-0.029 | 0 of 2 |
+| loot.burst_gap | 0.045 | 0.095 | 0.115 **X** / 0.111 **X** / 0.125 **X** | **MISSED** | 0.030-0.150 (0.015-0.220) | 0.026-0.090 | 1 of 2 |
+| loot.burst_size | 0.145 | 0.195 | 0.000 / 0.000 / 0.000 | met | 0.152-0.354 (0.095-0.481) | 0.145-0.145 | 1 of 2 |
+| ev.per_sec | 0.122 | 0.172 | 0.026 / 0.041 / 0.026 | met | 0.072-0.155 (0.048-0.225) | 0.112-0.128 | 1 of 2 |
+
+| Row | Gate | REF3, seeds 1 / 2 / 3 | REF6 | JJ2-2 | M2 | Noise (the user's data alone) |
+|---|---|---|---|---|---|---|
+| the hand statistics, judged rows missed | 0 | **6 / 3 / 4 of 19** | **4 / 2 / 4 of 19** | **11 / 9 / 6 of 17** | **6 / 6 / 8 of 20** | the user's own stretches in the bot's place: 3-10 of 19, 4-9 of 19, 3-4 of 17, 5-11 of 20 |
+| the classifier's AUC | <= the floor + 0.05: 0.631, 0.730, 0.627, 0.700 | **0.660 X** / 0.615 / 0.562 | 0.684 / **0.761 X** / 0.703 | **0.674 X / 0.643 X / 0.684 X** | 0.588 / 0.618 / 0.581 (met) | the floor re-sampled p5-p95: 0.610-0.773, 0.620-0.764, 0.556-0.766, 0.615-0.767; the dither alone 0.571-0.592, 0.665-0.690, 0.532-0.591, 0.644-0.677; the user's own stretches 0.444-0.819 (3 of 6 over), 0.606-0.818 (3 of 6), 0.544 and 0.722 (1 of 2), 0.590 and 0.749 (1 of 2) |
+| today's KeyDriver's AUC (the "before") | reported | 0.869 | 0.962 | 0.872 | 0.978 | |
+| the steady rhythm | within 0.03 s of the stretch's own: 0.7724, 0.8251, 0.915, 0.7349 s | **0.804 X** / 0.792 / 0.790 | 0.818 / 0.801 / 0.813 (met) | **0.958 X** / 0.937 / 0.938 | 0.718 / 0.737 / 0.726 (met) | the stretch's own median re-sampled p5-p95: 0.743-0.796, 0.795-0.866, 0.893-0.960, 0.728-0.757; the user's own stretches outside 0.03 s: 1 of 6, 5 of 6, 1 of 2, 0 of 2 |
+| the tick-phase R | <= sqrt(3 / n): 0.041, 0.042, 0.057, 0.035 | 0.019 / 0.029 / 0.012 (met) | 0.032 / 0.027 / 0.024 (met) | **0.066 X** / 0.020 / 0.011 | 0.015 / 0.008 / 0.004 (met) | - |
+| blind: 60 s windows over 3 | <= 10 % | 0 / 0 / 0 % of 7 (met) | 0 / 0 / **12 % X** of 8 | **20 % X** / 0 / 0 of 5 | **14 % X / 14 % X** / 0 of 7 | the user's own keys: 14 %, 12.5 %, 0 %, 14 % - one window in 5-8 is 12-20 points; re-sampled p95 29, 22, 20, 14 % |
+| gestures replayed | 0 | **1** / 0 / 0 of 376 | 0 | 0 | 0 | - |
+
+Run 1 against run 2 (the same code, another process): identical but for the walk keys' rows and what follows from
+them - JJ2-2's `turn.gap` and `turn.overlap` (seed 2: met in run 1, missed in run 2), JJ2-2's AUC 0.688 / 0.633 / 0.694
+-> 0.674 / 0.643 / 0.684, the third digit elsewhere (decision 6 i).
+
+| Row | Gate | Result |
+|---|---|---|
+| the final state (Speed 140, Jump 120; 10 synthesized minutes of REF3's intents) | no jump key-down before `free_at` | **0 of 304 before the body is free of the gesture before; 5 follow their own chord's attack key by 0.7-16 ms: MISSED by the letter** (decision 4) |
+| | no attack key-down inside a swing beyond the user's rate | met: 6 of 173 = 3.5 % (the user's 70 of 1,403 = 5.0 %) |
+| | the rhythm = the later of the swing's end and the landing + the drawn gaps, within 0.03 s | met: 41 cycles, median 0.8538 s against 0.8538 by the arithmetic (the largest difference 0.0000); the landing is the later moment in 62 % of them |
+| no instance replayed | 0 | final state 0 of 375; the graded stretches: 1 of 376 on REF3 seed 1, 0 on the other eleven runs |
+| deterministic with humanizing off | - | met (the tests); with humanizing on one seed is not one stream (decision 6 i) |
+| a draw's cost | <= 0.05 ms | met: 0.002-0.021 ms by kind |
+| a landing predicted from the take-off at every second frame | within 0.035 s on >= 90 % of JJ2's same-platform jumps | **MISSED: 257 of 387 = 66.4 % (even frames), 239 of 387 = 61.8 % (odd)**; seen minus predicted p5 / p50 / p95 -0.030 / +0.020 / +0.038 s; with the tracker's one late frame taken off 89.4 % and 89.7 % (decision 5) |
+| through the board | the hook's stream passes the fake clock's table | **NOT RUN** - the fake clock's table has not passed |
+
+**The noise reference** (`tools/brain/m2_noise.py --reps 1000 --dither-seeds 100`, a subagent's measurement; no bot
+stream in it; its point floors, floor AUCs and rhythms reproduce `grade_run1.json`):
+- **A, the floor re-sampled:** each graded stretch cut into 10-17 blocks of about 30 s at moments with no key down,
+  drawn with replacement 1,000 times, the floor taken again against the same fitted stretches. The p5-p95 width is over
+  0.05 on every statistic of every stretch (the narrowest: `hold.walk` 0.051 on REF3; the widest: `chord.corr_holds`
+  0.34-0.37, `lag1.loot` up to 0.41); blocks of 15 s and 60 s say the same. The floor AUC's width is 0.14-0.21. The
+  re-sampling itself raises a distance (the floor AUC's median 0.66-0.70 against the points 0.58-0.68): the width is
+  the result, not the place.
+- **B, the dither alone** (100 other seeds, no re-sampling): under 0.01 on the counts and the long holds; over the slack
+  on the short holds and the loot rows - M2's `hold.buff` 0.036-0.185 (the gate's point floor, 0.036, is the lowest of
+  the 101), M2's `hold.hp` 0.140-0.357, REF6's `hold.buff` 0.042-0.226, JJ2-2's `lag1.loot` 0.026-0.179, REF3's
+  `loot.burst_gap` 0.013-0.103. The floor AUC moves by 0.02-0.06.
+- **C, the user in the bot's place:** each fitted stretch against the graded one by the gate's own rule. Hand rows
+  missed: against REF3 7, 6, 3, 8, 10, 9 of 18-19 (REF1, 2, 4, 5, 7, 8); against REF6 9, 9, 6, 4, 7, 4; against JJ2-2 3
+  and 4 of 16-17; against M2 5 (M1) and 11 (M3) of 20. The stretches are as long as the graded ones or longer, and each
+  is itself part of the floor's reference, so the counts are low if anything. Where a statistic comes from the
+  stretch's own content the bot has it for nothing (`loot.burst_size` 0.000, `ev.per_sec` 0.02-0.06 - it replays that
+  stretch's intents) while the user's other stretches score 0.12-0.38.
+- Found by it: `blind` on the user's own keys is over the 10 % gate on three of the four stretches (one window of 7
+  or 8); the classifier gives 0.44 and 0.47 for two of the user's stretches against REF3 (about +-0.1 of noise at
+  these window counts); the rhythm row fails 5 of the user's 6 REF stretches against REF6, whose own median (0.825 s)
+  is high among REF1-8 (0.77-0.84 s).
+
+**The one replayed gesture** (`tools/brain/m2_replayed.py`): REF3, seed 1, the jump-shot the user made at 1371.25 s,
+drawn from the instance recorded at 392.14 s (swing 0.60 s) with two double-tap attack presses. Its events 4-6 - the
+jump key's up, the second attack press's down and up - have the gaps 76.295 and 75.066 ms; a chord recorded at 806.06 s
+on JenkinsJob2 (swing 0.75 s: another tier, never in this draw's pool) has 76.2 and 75.1 ms between its attack-down,
+jump-up and attack-up. A chance match across two gestures, not a replay of the drawn instance: the library's own
+check (`_fresh`) covers a chord's four events and not its double-tap presses, the gate's check covers both.
+
+**What differs from the plan's text** (the first session's reasons as its code and commits give them):
+- **E3, which instance:** by rank on one speed score under a single hand tempo, not a random instance stretched by a
+  tempo. The reason (`library.py`): in the recordings a chord's jump hold predicts the next chord's attack hold almost
+  as well as its own next one, so one tempo carries the jump and the attack key; and a rank pick takes every instance
+  equally often, so the holds' distribution, the chord's offset and which key comes up first stay the recorded ones
+  where a stretch would move them. In the numbers: `lag1.jump` and `lag1.attack` are met on 22 of 24 runs; JenkinsJob2's
+  `chord.corr_holds` is missed on all three seeds (decision 2) - whether the pick causes that is not known.
+- **"Follows a jump":** from 0.3 s before the landing to 0.6 swings after it, not 1.5 s (`style_fit.AFTER_JUMP`): 0.6
+  swings is the horizon that makes an attack press continue a run, and jumps with no shot are no chain (part 8) - later
+  than that the next gesture is the brain's decision. **A jump key held 0.5 s or more** is a held key the brain owns
+  (hop after hop while it is down), not a gesture. What either changes in the numbers: not measured.
+- **Jump presses before the body is free:** kept in the instances (`xj`: 118 presses on 94 instances), not played
+  (decision 3).
+- **The final state's row by the letter** (decision 4). **The landing row** (decision 5).
+- **Walk presses merge:** the bot's stream has 198 / 197 / 200 walk presses against the user's 231 on REF3, 189 / 177 /
+  185 against 206 on REF6, 111 / 113 / 115 against 131 on JJ2-2, 269 / 279 / 274 against 285 on M2 (2-15 % fewer; the
+  first session's count: 11-19 %). The cause is not established; `hold.walk` is missed on REF3 on all three seeds.
+- **The docstrings** of `resynth.py` and `style_fit.py` still say "within 1.5 s of a jump's landing".
+
+**Found, not looked into:** the tick-phase R and the blind check each miss on one or two of the twelve runs with no
+pattern by seed; 1-6 intents refused a run; the bot's `hold.buff` on JenkinsJob2 is drawn from a pool of 3
+fitted casts (not judged).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
