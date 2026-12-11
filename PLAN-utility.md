@@ -924,8 +924,8 @@ minutes say nothing of the game.
 it is; the open loop's rows 1-3 stay MISSED on M2 and REF's parts 3 and 6 (nothing restated) and are graded whole
 again with step 3, whose prompt takes four items: a shot in a hop to another floor, a shot from a rope, the user's
 repeat cast at a mob a star in flight will kill (B6's habit of one more cast), and the turn made in the last 0.3 s
-before a cast. Points 2 and 3 (the readings, the Motor's additions, the arena rows): not answered yet - the manager
-recommended yes to all; the closing session asks before the run. To the planner, before step 3 leans on it: tau is so
+before a cast. **Points 2 and 3: "yes to all"** (the user, 2026-12-11) - the four
+readings, the Motor's `keep` / `let_go` additions, the arena rows' three readings and JenkinsJob2's standing rhythm. To the planner, before step 3 leans on it: tau is so
 large that the habit decides among shots (B6's touch cost does not explain the kinds).
 **The live gate, not run** (JenkinsJob2 on Perion Street Corner, the middle level stretch of the long floor, HP and MP
 potions and stars stocked, the user watching, hands off the Claude window; SendInput, an elevated console):
