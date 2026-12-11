@@ -756,7 +756,7 @@ not attacking, HP and MP potions on its two keys, the user watching; SendInput, 
 step after >= 75 % of the HP presses; HP never under 0.10 with a potion left; 0 keys down longer than 3 s (keys.jsonl);
 no death; the log's `brain:` line p50 <= 0.5 and p90 <= 1.5 ms; reported: the HP share at our presses.
 
-## Step 2 (2026-12-11): BUILT; the tests and the arena MET; **the open loop MISSED on rows 1-3** (M2 and REF's parts; JJ2's middle third and row 4 MET) - STOPPED before the live run (stop rule 1), for the user
+## Step 2 (2026-12-11): BUILT; the tests and the arena MET; **the open loop MISSED on rows 1-3** (M2 and REF's parts; JJ2's middle third and row 4 MET; the user: go live, 1 (b)); **the live run of 2026-12-11: row 2 MISSED, 6 rows MET, the user: "not good"** - STOPPED (stop rules 1 and 7), for the user: "The live run" below
 **Where it stands.** The Combat goal is built and runs closed-loop on the real Motor in the arena. The gate in its
 order: the tests MET; the open loop **MISSED** by the row's letter on three of the four graded stretches (the numbers
 and what they are made of: below - no row was restated, no constant tuned on a graded stretch); the arena MET with
@@ -946,6 +946,53 @@ mob in the punch zone; 0 `profile` lines; no death; nothing down at the end; rep
 mob reacted to (63 %), the kinds' shares (36 / 24 / 6 / 22), kills a minute (8.4 EXP steps). A death, a key left
 down or a stop the plan does not list: stop rule 5. Numbers into the plan under "Step 2"; end with the `handoff` skill.
 ```
+
+### The live run (2026-12-11, 22:05): row 2 MISSED, the box found otherwise live - STOPPED (stop rules 1 and 7), for the user
+Run `runs\v2\utility_step2` (the command above, no `--map`: recognised at 0.98); read by the `run-analyst` agent, its
+scripts and pictures in the run's `analyst\` (`load.py`, `casts.py`, `grade.py`; open first `A_walk_taps.png`,
+`B_idle.png`, `C_slope_a.png`, `C_slope_b.png`, `C_star_2223.png`). 596 s played and perceived, no pause, 17,882 ticks at
+30.0 a second (28 late, 0.16 %; the longest gap 112 ms), the brain p50 0.207 / p90 0.287 ms, the scene camera never
+lost. 163 casts (149 attack presses + 16 held re-casts, 2 presses inside a swing; the brain's own count is the same).
+**The run started at x 877, on the level part 630..1440 - not the middle stretch the gate names** - and covered x -755
+to 2387. The user's verdict, watching: "Overall - not good" (their four points: A-D below).
+| The gate's row | The run | |
+|---|---|---|
+| 1 casts with an MP step of the cost, >= 95 % | 162 of 163 (99.4 %) within 0.484 s; lag 0.02 / median 0.114 / p90 0.228 / max 0.468 s. The brain's own window logged 5 `MP step not seen` (96.9 %): four of those steps came at 0.37-0.47 s | MET |
+| 2 casts without a seen live mob's body in the box, <= 0.1045 | **22 of 163 = 0.135** at the release (key + 0.199 s; the arena's reading), on `world.py`'s mobs - the brain's own records (`track/mobs.py`) are not in ticks.jsonl. At the key-down 0.099, at + 0.1 s 0.123, at + 0.3 s 0.147; the brain's own count at the key-down 13 (0.080). 16 of the 22 are moving jump-shots; in 7 the hop carried us over the mob | **MISSED** |
+| 3 the steady rhythm within 0.04 s | moving jump-shots: median 0.958 s (n 42, 0.821-1.078) against 0.990; those placed on the free moment 0.951 (n 37): **0.039 off**. In place 0.919 (n 19, 0.823-1.061) against 0.908; on the free moment 0.910 (n 18). Held re-casts 0.750 (n 16) | MET (the walk case by 0.001 s) |
+| 4 ground shots with a mob in the punch zone, 0 | 0 of 40 ground and held casts, at the key-down and at the release | MET |
+| 5 `profile` lines, 0 | 0 | MET |
+| 6 no death | the lowest HP 373 of 532; no HP potion, 6 MP potions (each with its MP step) | MET |
+| 7 nothing down at the end | every key's ups = its downs, the last tick holds nothing, status ok | MET |
+Beside JJ2's reference: casts a mob reacted to 119 of 163 = 73 % (63 %; the brain's own count 110); the kinds moving /
+in place / ground / held 54 / 21.5 / 14.7 / 9.8 % (36 / 24 / 6 / 22); EXP steps 31 = 3.1 a minute (8.4) - about 9.3 a
+minute over the 199 s not spent waiting. Log: 12 `expected: no reaction on 2 casts` (each one turn tap), 17 `stuck`
+lines, no stop line.
+**What the user saw, measured:**
+- **A. "jittery, as if tapping the movement keys" - confirmed, the brain's.** 266 walk presses: the 187 of the approach
+  were held a median 0.063 s (160 under 0.2 s; 160 re-pressed within 0.3 s of the same key's release); a moving
+  jump-shot's own walk key a median 0.93 s. Tier 2 draws again on every tick while the body is free: with an approach
+  offered "wait" still has p 0.22 (p90 0.37) - 182 approach-to-wait flips, each of which lets the key go and draws a
+  new shooting distance - and with a mob beyond the reach on both sides the two approaches stand at about 0.40 / 0.37:
+  96 left-right flips. The approaches made 97 px/s against a walk of 150 (415-420 s: 30 px/s, 47 flips in 5 s).
+- **B. "standing afk when no mobs on screen" - confirmed, step 2's scope** (the where is step 3): wait with no mob seen
+  203 s (34 %), with mobs seen only on other platforms 194 s (32.5 %), with a mob on our floor 11 s.
+- **C. "shooting mobs lower on the slope and missing" - confirmed on 8 casts (4.9 %), all ground shots or held
+  re-casts in the first 30 s at two Dark Stumps 75-103 px below our feet and 243-337 px away: 1 of 8 reacted** (the
+  stars fly level at hand height, about 85 px over the mob: the game took no target). Mobs 60-64 px below: 9 of 10
+  reacted. By the mob's height against our floor: >= 60 px below 8 of 18 casts without a reaction, 30-60 px below 0
+  of 5, level 11 of 98, >= 30 px above 6 of 20. **The box says 110 px below our feet (step 5b's measure); live nothing
+  was hit past 64 px: stop rule 7.** Whether the floor between blocks the star or the game's box is shallower is NOT
+  determined (a line from the hand to the mob that crosses a foothold: 10 of 15 such casts still reacted).
+- **D. "many shots are not jump shots" - jump-shots were 75.5 % of the casts** (the reference: 60 %); 16 of the 31
+  ground-shot choices had no other shot offered (the mob 60-103 px below: C's casts).
+**To decide (the user):** (1) the approach's flips (A) are a fault of step 2's tier 2, not of a constant: the fix (an
+approach, once drawn, is kept until a shot is offered or its mob is gone; one side) belongs here, test first, then
+the live run again - or to the planner? (2) the box's depth below our feet (C): footage of the user throwing at mobs
+60-110 px below, from level ground and from a slope, measures it (`replay_ranged.py`); until then nothing is changed.
+(3) row 2's reading: 0.135 at the release on `world.py`'s mobs against the brain's own 0.080 at the key-down - the
+hop over a mob (7 casts) is the moving jump-shot's own, the user's too; the hunt loop does not log the tracker's mobs.
+(4) the next live run starts on the middle stretch (this one did not).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
