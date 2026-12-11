@@ -993,6 +993,15 @@ the live run again - or to the planner? (2) the box's depth below our feet (C): 
 (3) row 2's reading: 0.135 at the release on `world.py`'s mobs against the brain's own 0.080 at the key-down - the
 hop over a mob (7 casts) is the moving jump-shot's own, the user's too; the hunt loop does not log the tracker's mobs.
 (4) the next live run starts on the middle stretch (this one did not).
+**Answered 2026-12-11 (the user, to the plan manager): 1 yes** - the approach's flips are fixed in step 2, test first,
+then the live run again. **2 recorded:** `20261211_224146_1` (Perion Street Corner, 3.6 min, labels thief, slope,
+farming; filed `maps\Perion Street Corner (10004040)\2026-12-11_2241_thief_slope_farming_3m36s_s00`) - it needs its
+kept replay in its own folder, then `replay_ranged.py`; the box changes only on the user's word after the numbers.
+**3 not decided** (the user: "dont understand the decision here"); the manager's advice, given to the user: neither
+number as it is - the row is read at the star's release (the arena reading the user approved, point 3) on the mobs the
+brain itself acts on (`track/mobs.py`), which needs the hunt loop to log them; and the habit's 0.1045 is checked to be
+measured at that same moment on the user's footage, re-measured there if it was not. **4 confirmed:** the next run
+starts on the middle stretch.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
