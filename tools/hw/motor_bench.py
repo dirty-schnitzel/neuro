@@ -4,6 +4,8 @@ and the board, read back by this PC's key hook, while the real perception runs i
     .venv\\Scripts\\python tools\\hw\\motor_bench.py COM8 [--cap "20261126_202434_4#0"] [--seconds 300]
         [--driver new|old] [--load perception|burn|none] [--switch-ms MS] [--timer-ms MS] [--lead 6] [--out NAME]
     .venv\\Scripts\\python tools\\hw\\motor_bench.py none ...        # no board, NOTHING IS PRESSED: only "written late"
+    ... --stream FILE [--from S] [--seconds N]   # a key stream file in the capture's place (M2's board row:
+                                                 # tools/brain/m2_board.py prints the two runs' commands)
 
 Bench set-up (PLAN-motor stop rule 6): the board's USB plug in THIS PC, Notepad in front, hands off the keyboard;
 at most 5 minutes; every key is released at the end. Every recorded key is typed as one of F13..F24 (keys no
@@ -22,7 +24,8 @@ What runs, as in a hunt:
   clock for both processes).
 
 Printed and stored (F:\\dev\\maple-corpus\\work\\motor\\m1\\<NAME>\\: asked.jsonl, sent.jsonl, the hook's keys.jsonl,
-report.json), each beside the gate's number:
+seen.jsonl (the hook's, calibration off), report.json (+ the keymap, the stream's origin, the run's base: what
+back_to_stream needs)), each beside the gate's number:
   written after its due time          p50 / p99 / max        (gate: p99 <= 1.0 ms, max <= 8 ms)
   seen by the hook after its due time  p50 / p99 / max, over 18 ms   (gate: none over 18; measurement 5: 5.27 / 8.97)
   seen after written (the link)        p50 / p99 / max
@@ -65,11 +68,11 @@ class Exact:
         return lo
 
 
-def presses_of(events: list, seconds: float) -> tuple:
-    """The recording's whole presses of its 12 busiest keys in its first `seconds` -> ([(t, bench key, hold)] by
-    t from 0, {recorded key: bench key}, the keys left out)."""
-    start = events[0]["t"]
-    events = [e for e in events if e["t"] - start <= seconds]
+def presses_of(events: list, seconds: float, start: float | None = None) -> tuple:
+    """The recording's whole presses of its 12 busiest keys in the `seconds` from `start` (its first event's time when
+    None) -> ([(t, bench key, hold)] by t from `start`, {recorded key: bench key}, the keys left out)."""
+    start = events[0]["t"] if start is None else start
+    events = [e for e in events if 0.0 <= e["t"] - start <= seconds]
     counts = collections.Counter(e["key"] for e in events if e["down"])
     keymap = {k: FNAMES[i] for i, (k, _) in enumerate(counts.most_common(len(FNAMES)))}
     down, out = {}, []
@@ -198,6 +201,19 @@ def _hold_grid(ev) -> dict | None:
     return best_grid(np.asarray(h) * 1000.0) if len(h) >= 3 else None
 
 
+def back_to_stream(seen: list, keymap: dict, base_t: float, origin: float) -> list:
+    """The hook's events (bench keys, times from the run's t0) -> the played stream's own keys on its own clock: a
+    press due at stream time T was due at base_t + (T - origin)."""
+    back = {v: k for k, v in keymap.items()}
+    return [{"t": e["t"] - base_t + origin, "key": back[e["key"]], "down": e["down"]} for e in seen if e["key"] in back]
+
+
+def file_keys(path: str) -> list:
+    """A key stream written as JSON lines ({"t", "key", "down"}; resynth.py run's streams), sorted by time."""
+    ev = [json.loads(s) for s in Path(path).read_text(encoding="utf-8").splitlines() if s.strip()]
+    return sorted(ev, key=lambda e: e["t"])
+
+
 def stay_keys(cap: str) -> list:
     import glob
     from neuro import config
@@ -258,6 +274,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("port", help="the adapter's port (COM8), or `none`: no board, nothing pressed")
     ap.add_argument("--cap", default="20261126_202434_4#0")
+    ap.add_argument("--stream", default=None, help="a key stream file (JSON lines) in the capture's place")
+    ap.add_argument("--from", dest="start", type=float, default=0.0, help="--stream: seconds after its first event")
     ap.add_argument("--seconds", type=float, default=MAX_S)
     ap.add_argument("--driver", default="new", choices=("new", "old"))
     ap.add_argument("--load", default="perception", choices=("perception", "burn", "none"))
@@ -279,7 +297,14 @@ def main() -> int:
         cfg.motor.timer_ms = a.timer_ms
     out = OUT / (a.out or f"{a.driver}_{a.load}" + ("" if board else "_noboard"))
     out.mkdir(parents=True, exist_ok=True)
-    stream, keymap, left_out = presses_of(stay_keys(a.cap), a.seconds)
+    if a.stream:
+        src = file_keys(a.stream)
+        origin = src[0]["t"] + a.start
+        a.cap = Path(a.stream).name
+    else:
+        src = stay_keys(a.cap)
+        origin = src[0]["t"]
+    stream, keymap, left_out = presses_of(src, a.seconds, origin)
     print(f"{a.cap}: {len(stream)} presses in {a.seconds:g} s, typed as F13.. ({keymap}); left out: {left_out or 'none'}")
     tick, load_name = make_load(a.load)
     print(f"load: {load_name}")
@@ -374,7 +399,7 @@ def main() -> int:
            "switch_ms": 1000 * cfg.motor.switch_s if a.driver == "new" else None,
            "timer_ms": cfg.motor.timer_ms if a.driver == "new" else None,
            "ticks": pct(ticks), "presses_in_the_stream": len(stream), "presses_never_taken": refused,
-           "keys_left_out": left_out}
+           "keys_left_out": left_out, "keymap": keymap, "origin": origin, "base_t": base - t0}
     rep.update(analyse(asked, sent, seen))
     if board:
         rep.update({"board": line, "other_keys_in_the_hooks_log": other,
@@ -383,6 +408,8 @@ def main() -> int:
         rep["motor"] = drv.late_line()
     (out / "asked.jsonl").write_text("\n".join(json.dumps(x) for x in asked), encoding="utf-8")
     (out / "sent.jsonl").write_text("\n".join(json.dumps(x) for x in sent), encoding="utf-8")
+    if seen is not None:                                 # the hook's events, the calibration taken off, bench keys
+        (out / "seen.jsonl").write_text("\n".join(json.dumps(x) for x in seen), encoding="utf-8")
     (out / "report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     print(json.dumps(rep, indent=1))
     print(f"-> {out}")

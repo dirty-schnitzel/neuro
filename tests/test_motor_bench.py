@@ -58,3 +58,15 @@ def test_without_a_board_only_the_writes_are_reported():
     asked, sent, _ = _case()
     r = mb.analyse(asked, sent, None)
     assert r["written_after_due_ms"]["n"] == 6 and "lost" not in r
+
+
+def test_a_window_of_a_stream_and_the_hooks_events_mapped_back_to_its_keys_and_clock():
+    ev = [{"t": 100.0, "key": "shift", "down": True}, {"t": 100.2, "key": "shift", "down": False},
+          {"t": 110.0, "key": "space", "down": True}, {"t": 110.1, "key": "space", "down": False},
+          {"t": 111.0, "key": "z", "down": True}, {"t": 111.08, "key": "z", "down": False}]
+    stream, keymap, _ = mb.presses_of(ev, 5.0, 109.0)                # only what lies in [109, 114]
+    assert [(round(t, 3), round(h, 3)) for t, _, h in stream] == [(1.0, 0.1), (2.0, 0.08)] and set(keymap) == {"space", "z"}
+    base_t = 7.5                                                      # the run's base, from its t0
+    seen = [{"t": base_t + t + 0.006, "key": k, "down": True} for t, k, _ in stream]
+    back = mb.back_to_stream(seen + [{"t": 3.0, "key": "f24", "down": True}], keymap, base_t, 109.0)
+    assert [(round(e["t"], 3), e["key"]) for e in back] == [(110.006, "space"), (111.006, "z")]   # an unknown key dropped

@@ -54,6 +54,7 @@ STATE_OF = {x: s for s, xs in STATES.items() for x in xs}
 HAND = list(L.HAND)
 ROWS = HAND + ["auc", "rhythm"]
 DEGR = ["D1", "D2", "D3", "D4", "D5x1.10", "D5x1.25", "D5x1.50", "D6"]
+RANGE_MIN_SHARE = 0.05        # a hand row is judged only when at least this share of its range's re-samples is (E5 e)
 
 
 def pairs() -> list:
@@ -177,9 +178,11 @@ def load_null() -> dict:
 def pool_of(null: dict, G: str, exclude: set) -> dict:
     """The pooled null for graded G over every F of its state not in `exclude` (G itself always out)."""
     Fs = [F for F in STATES[STATE_OF[G]] if F != G and F not in exclude]
-    rows = {}
+    rows, share = {}, {}
+    total = sum(len(null[(F, G)]["J"]) for F in Fs)
     for i, n in enumerate(HAND):
         rows[n] = np.concatenate([null[(F, G)]["D"][null[(F, G)]["J"][:, i], i] for F in Fs])
+        share[n] = len(rows[n]) / total if total else 0.0
     rows["auc"] = np.concatenate([null[(F, G)]["auc"] for F in Fs])
     rows["auc"] = rows["auc"][~np.isnan(rows["auc"])]
     rows["rhythm"] = np.concatenate([null[(F, G)]["rhythm"] for F in Fs])
@@ -187,7 +190,7 @@ def pool_of(null: dict, G: str, exclude: set) -> dict:
     own = np.concatenate([null[(G, H)]["rhythm"] for H in STATES[STATE_OF[G]] if H != G])
     rows["rhythm+G"] = np.concatenate([rows["rhythm"], own[~np.isnan(own)]])
     rows["blind_z"] = np.concatenate([null[(F, G)]["bz"] for F in Fs])
-    return {"F": Fs, "rows": rows}
+    return {"F": Fs, "rows": rows, "share": share}
 
 
 def q(v: np.ndarray) -> dict:
@@ -211,15 +214,18 @@ def p_two(v: float, nul: np.ndarray):
 
 
 def score(c: dict, pool: dict, G: str) -> dict:
-    """A candidate's rows against a pooled null."""
+    """A candidate's rows against a pooled null. A hand row is judged only when the candidate's side is (MIN_N cases)
+    AND at least RANGE_MIN_SHARE of the range's re-samples are judged (decision 1 of 2026-12-11: a range of almost no
+    values - JJ2-2's `hold.buff`, 2 of 2,000 - says nothing)."""
     out = {}
     for i, n in enumerate(HAND):
         nul = pool["rows"][n]
         v = None if math.isnan(c["d"][i]) else float(c["d"][i])
-        j = bool(c["j"][i])
+        sh = pool.get("share", {}).get(n, 1.0)
+        j = bool(c["j"][i]) and sh >= RANGE_MIN_SHARE
         qq = q(nul)
         out[n] = {"value": v, "judged": j, "p": p_upper(v, nul) if j else None, "null_n": qq["n"],
-                  "null": {k: qq.get(k) for k in ("p50", "p95", "p99", "max")}}
+                  "null_share": round(sh, 4), "null": {k: qq.get(k) for k in ("p50", "p95", "p99", "max")}}
     nul = pool["rows"]["auc"]
     qq = q(nul)
     a = None if math.isnan(c["auc"]) else float(c["auc"])

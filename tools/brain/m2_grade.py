@@ -6,7 +6,8 @@ For each graded stretch G (style_fit.GRADE) the Motor re-plays G's intents (resy
 seeds are judged TOGETHER: a row's value = the median over the seeds.
 - the hand: each judged row's distance to G against the user's own range (m2_gate.py's cache: every other stretch
   of the state re-sampled against G) - unusual = above 95 % of the range, beyond = above its largest value; the
-  stretch passes with at most 2 rows unusual and none beyond;
+  stretch passes with at most 2 rows unusual and none beyond; a row is judged only when at least 5 % of its range's
+  re-samples are (m2_gate.RANGE_MIN_SHARE; decision 1 of 2026-12-11);
 - the classifier: the AUC against G not above 95 % of the user's own range of AUCs;
 - the steady rhythm: inside the middle 99 % of the user's own rhythm medians of the state (G's re-samples included);
 - the tick-phase check on the seeds' events together (each against its own run's ticks): n x R^2 <= 4.6;

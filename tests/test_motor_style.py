@@ -250,9 +250,46 @@ def test_a_statistic_is_met_within_the_floor_and_five_hundredths():
     assert not few["judged"] and few["met"] is None
 
 
+def _null(judged_buff: int, reps: int = 1000) -> dict:
+    """A made-up user's range for JJ2-2 (two other stretches x `reps` re-samples): every hand row judged on every
+    re-sample, but `hold.buff` only on the first `judged_buff` re-samples of each."""
+    mg = _tool("m2_gate")
+    r = np.random.default_rng(0)
+    ib = mg.HAND.index("hold.buff")
+    out = {}
+    for F, G in (("JJ2-1", "JJ2-2"), ("JJ2-3", "JJ2-2"), ("JJ2-2", "JJ2-1"), ("JJ2-2", "JJ2-3")):
+        J = np.ones((reps, len(mg.HAND)), bool)
+        J[judged_buff:, ib] = False
+        out[(F, G)] = {"D": 0.1 + 0.05 * r.random((reps, len(mg.HAND))), "J": J, "auc": 0.5 + 0.1 * r.random(reps),
+                       "rhythm": 0.9 + 0.01 * r.standard_normal(reps), "bz": r.exponential(1.0, 50)}
+    return out
+
+
+def test_a_row_whose_range_has_almost_no_values_is_not_judged():
+    mg = _tool("m2_gate")
+    mg._G["JJ2-2"] = {"rhythm": 0.9}                      # (G's own rhythm: no recording read)
+    cand = {"d": np.full(len(mg.HAND), 0.9), "j": np.ones(len(mg.HAND), bool), "auc": 0.55, "rhythm": 0.9}
+    # decision 1 (2026-12-11): 2 of 2,000 re-samples judged -> the row is not judged, whatever the bot's value
+    pool = mg.pool_of(_null(1), "JJ2-2", set())
+    assert pool["share"]["hold.buff"] == 2 / 2000 and pool["share"]["hold.jump"] == 1.0
+    rows = mg.score(cand, pool, "JJ2-2")
+    assert not rows["hold.buff"]["judged"] and rows["hold.buff"]["p"] is None
+    assert rows["hold.jump"]["judged"] and rows["hold.jump"]["p"] == 0.0          # far beyond: still judged
+    # at 5 % of the re-samples (100 of 2,000) it is judged again; just under, not
+    assert mg.score(cand, mg.pool_of(_null(50), "JJ2-2", set()), "JJ2-2")["hold.buff"]["judged"]
+    assert not mg.score(cand, mg.pool_of(_null(49), "JJ2-2", set()), "JJ2-2")["hold.buff"]["judged"]
+
+
 def test_a_replayed_instance_is_seen():
     st = make_style()
     i = st["gestures"]["jump_shot"][0]
     t = sorted((0.0, i["jh"], i["off"], i["off"] + i["ah"]))
     assert lk.replayed([("jump_shot", t)], st) == 1
     assert lk.replayed([("jump_shot", [t[0], t[1] + 0.001, t[2] + 0.002, t[3] + 0.004])], st) == 0
+
+
+def test_the_board_rows_stream_is_cut_where_no_key_is_down_nearest_its_middle():
+    mbd = _tool("m2_board")
+    ev = stream(("shift", 0.0, 1.0), ("left", 4.0, 3.0), ("z", 5.0, 0.1), ("space", 9.0, 0.1), ("z", 12.0, 0.1))
+    cut = mbd.split_at(ev)
+    assert 7.0 < cut < 9.0                                     # the middle (6.05) lies inside the left key's hold

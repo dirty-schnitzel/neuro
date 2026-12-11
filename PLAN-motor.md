@@ -516,7 +516,9 @@ motor.tick(now)                   # once a tick: the heartbeat; reads what the c
   (`tools/brain/m2_gate.py`, the table `work\motor\m2\gate\null.md`). *The bot's value* of a row = the median over
   the seeds of the bot's distance to G (the seeds together, never one seed).
   - **The hand:** a graded stretch passes when at most 2 of its judged hand rows are *unusual* (the bot's value above
-    95 % of the user's own range) AND no row is *beyond* it (above the largest value in the range).
+    95 % of the user's own range) AND no row is *beyond* it (above the largest value in the range). **A row is judged
+    only when at least 5 % of its range's re-samples are judged** (the user, 2026-12-11, decision 1 of "Step M2": a
+    range of almost no values says nothing - JJ2-2's `hold.buff` had 2 of 2,000; `m2_gate.RANGE_MIN_SHARE`).
   - **The classifier:** the bot's AUC against G (the median over the seeds) is not above 95 % of the user's own range
     of AUCs against G.
   - **The steady rhythm:** the bot's median (over the seeds) lies inside the middle 99 % of the user's own rhythm
@@ -822,7 +824,7 @@ Jump only through the walk, the climb and the take-off speed; our feet at the re
 1 s when the tag is hidden (one lost kill); the real Perceiver's `_ours` has no test (checked by hand on the bench's
 frames with keys, both characters: no error, <= 0.1 ms a frame at p90); JJ2's hit poses run late (p95 +0.113 s).
 
-## Step M2 (2026-12-10 / 11): BUILT; the gate rewritten and APPROVED; REF3, REF6, M2 pass it, JJ2-2 misses the hand row - two decisions wait
+## Step M2 (2026-12-10 / 11): the fake-clock gate MET on three stretches (REF3, REF6, M2); JJ2-2 MISSED on the hand row and ACCEPTED by the user as explained; the landing row MISSED (the tracker's late landing frame - not the Motor's); the board row: below
 **The decisions (waiting on the user).** The words: a *graded stretch* is one of the four pieces of the user's play the
 fit never read (REF3, REF6 = parts 3 and 6 of Beeperz's 80.9-minute reference; JJ2-2 = the middle third of
 JenkinsJob2's; M2 = the capture `20261126_202434_4#0`); the *floor* of a statistic is the distance between that
@@ -960,8 +962,20 @@ most 0.013; no row changes its verdict.
    seeds; JJ2-2 would then likely pass with decision 1. It goes against E7's "the hand's seconds hold no character",
    which this 15 ms contradicts only between sessions. **Recommended: 1 yes; 2 (a)** - the difference is the user's
    own from session to session, and the Motor should not be bent to one capture.
-**The board row was NOT run** (the gate's last row): it holds the board's stream against the fake clock's table, and
-that table has not passed.
+**Answered 2026-12-11 (the user):** **1 YES** - a row is judged only when at least 5 % of its range's re-samples are
+judged (E5 e gains the rule; `m2_gate.RANGE_MIN_SHARE`, `score()`; test
+`test_a_row_whose_range_has_almost_no_values_is_not_judged`, seen to fail with the rule taken out). **2 (a)** - JJ2-2
+stays MISSED on the hand row and is ACCEPTED as explained; no pool is changed.
+**The closing run (2026-12-11; `m2_grade.py --seeds 1 2 3 --tag decision1` -> `...\m2\gate\run_decision1.md / .json`):
+REF3, REF6, M2 PASS every fake-clock row as before; JJ2-2 MISSES the hand row with 3 unusual of 17 judged, none
+beyond** - `hold.loot` (0.486; the range's p95 0.457, share at or above 0.027), `chord.corr_holds` (0.357; p95 0.298,
+0.004), `loot.burst_gap` (0.237; p95 0.164, 0.006): the three diagnosed above (the stretch's own short loot holds,
+one chorded held shot, 15 ms between two sessions). `hold.buff` is not judged (2 of 2,000 re-samples, 0.1 %); every
+other row of the four stretches has 50 % or more of its re-samples judged (the lowest: JJ2-2's `loot.burst_size`
+52 %) or none (`hold.hp` on REF3, REF6, JJ2-2 and `hold.mp` on JJ2-2 - not judged before either: too few cases in
+the stretch), so nothing else is touched. Against `run_merged.json` nothing else changed: every other row, AUC, rhythm,
+tick and blind number of the bot and of today's KeyDriver identical (REF6's `lag1.walk` at the 16th digit). Today's
+KeyDriver: still missed on all four (JJ2-2: 6 unusual of 17, 2 beyond).
 
 **Built** (branch `motor-build`, e01701d + 0260b4a by the first session; nothing is wired into the hunt loop):
 - `tools/brain/style_fit.py`: `cut()` reads a key stream as gestures (jump-shot, held shot, ground shot, jump, tap,
