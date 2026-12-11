@@ -822,7 +822,7 @@ Jump only through the walk, the climb and the take-off speed; our feet at the re
 1 s when the tag is hidden (one lost kill); the real Perceiver's `_ours` has no test (checked by hand on the bench's
 frames with keys, both characters: no error, <= 0.1 ms a frame at p90); JJ2's hit poses run late (p95 +0.113 s).
 
-## Step M2 (2026-12-10 / 11): BUILT, the fake-clock gate MISSED (stop rule 1) - nothing tuned, the board row not run
+## Step M2 (2026-12-10 / 11): BUILT; the gate rewritten and APPROVED; REF3, REF6, M2 pass it, JJ2-2 misses the hand row - two decisions wait
 **The decisions (waiting on the user).** The words: a *graded stretch* is one of the four pieces of the user's play the
 fit never read (REF3, REF6 = parts 3 and 6 of Beeperz's 80.9-minute reference; JJ2-2 = the middle third of
 JenkinsJob2's; M2 = the capture `20261126_202434_4#0`); the *floor* of a statistic is the distance between that
@@ -902,6 +902,64 @@ stretches taken as three seeds (the old rule failed REF3, REF6 and M2). **Jenkin
 over 3 (missed) / 0 / 0. Together: R is at most 0.032 whatever the phases, under the new bound 0.041 (n about
 2,770) - one seed over a 5 % bound in three is what random phases give; 1 window of 15 over 3 is the expected 0.75.
 The exact numbers come with the re-run.
+**The approved gate's run (2026-12-11; `tools/brain/m2_grade.py`, seeds 1-3 together; outputs `...\m2\gate\run_a.md`,
+identical after the merge of `dev`: `run_merged.md`): REF3, REF6 and M2 PASS every fake-clock row; JJ2-2 MISSES the
+hand row - stopped for the user (the two decisions below), nothing changed for it, the board row not run.**
+
+| Stretch | The hand (at most 2 unusual, none beyond) | AUC, seeds -> median (the range's p95) | Rhythm, s (the stretch's own) | Tick-phase n x R^2 (<= 4.6) | Blind, p of the sum (>= 0.01) | Replayed | Today's KeyDriver, together |
+|---|---|---|---|---|---|---|---|
+| REF3 | 0 of 19: met | 0.631 / 0.597 / 0.542 -> 0.597 (0.862): met | 0.792 (0.772): met | 1.03 (n 5,480): met | 0.97, 0 of 21 windows over 3: met | 0 / 0 / 0 | 4 unusual; AUC 0.855 (met); tick 52.2; blind 2e-15 |
+| REF6 | 0 of 19: met | 0.692 / 0.747 / 0.714 -> 0.714 (0.880): met | 0.813 (0.825): met | 1.10 (n 5,170): met | 0.68, 1 of 24: met | 0 / 0 / 0 | 3 unusual, 2 beyond; AUC 0.959; tick 41.9; blind 6e-10 |
+| JJ2-2 | **4 unusual of 18 (`hold.loot`, `loot.burst_gap`, `chord.corr_holds`, `hold.buff`), 1 beyond (`hold.buff`): MISSED** | 0.691 / 0.626 / 0.678 -> 0.678 (0.734): met | 0.938 (0.915): met | 1.53 (n 2,760; per seed 4.38 / 0.39 / 0.11): met | 0.14, 1 of 15: met | 0 / 0 / 0 | 7 unusual, 3 beyond; AUC 0.872; tick 28.8; blind 3e-6 |
+| M2 | 0 of 20: met | 0.619 / 0.639 / 0.582 -> 0.619 (0.832): met | 0.726 (0.735): met | 0.22 (n 7,612): met | 0.38, 2 of 21: met | 0 / 0 / 0 | 5 unusual, 2 beyond; AUC 0.988; tick 78.8; blind 5e-22 |
+
+The other rows: **the final state** (reworded) met - 14 of 318 jump key-downs before the body is free = 4.4 % (the
+user's 214 of 2,185 = 9.8 % by the same model on the fitted reference), none held past the free moment; 5 chords with
+the attack key first; attack key-downs inside a swing 3.5 % (the user's 5.0 %); the rhythm 0.8538 s = the arithmetic;
+nothing replayed 0 of 375. A draw 0.002 ms. Deterministic with humanizing off, and one seed is one stream under three
+hash seeds. **The landing row, re-run with `dev` merged (the rate in): still MISSED, unchanged - 257 of 387 = 66.4 %
+(even frames), 239 of 387 = 61.8 % (odd); with the landing seen a frame earlier 89.4 % / 89.7 %** - `resynth.py
+landing` reads the kept replay's landings as before; not the Motor's to fix (decision 5).
+**Decision 3 measured** (`--noop off` against on): 2-50 more key events a run; `hold.jump` moves by at most 0.06 (M2:
+0.04 / 0.12 / 0.04 -> 0.10 / 0.16 / 0.10), `lag1.jump` by at most 0.14 (M2 seed 3: 0.06 -> 0.20), `ev.per_sec` by at
+most 0.013; no row changes its verdict.
+
+**JJ2-2's four rows, each diagnosed (two subagents; `tools/brain/m2_chord_*.py`, `m2_loot_*.py`, outputs
+`...\m2\chord\`, `...\m2\loot\`) - none is a fault of the Motor, which changed 0 holds and 0 gaps after the draw:**
+- **`hold.buff`, beyond the range: the range is 2 values.** JJ2-1 has 1 buff press and JJ2-3 has 2, so only 2 of the
+  2,000 re-samples are judged (0.167, 0.217). The bot (0.58) draws JenkinsJob2's 12 presses from a pool of 70 casts,
+  67 of them Beeperz's (the style holds 3 of JenkinsJob2's); today's KeyDriver is beyond it too.
+- **`chord.corr_holds` (the user's addition 1; not gated): nothing is lost.** r is the same within noise from the
+  style's pools (0.31-0.50) to the instances drawn, the smoothed draws and the keys sent (0.25 / 0.42 / 0.53). The
+  gap is two single chords at n about 100: the user's one chorded held shot at 659 s (holds 0.608 and 0.548 s) - with
+  it the user's r is 0.60, without it 0.33; and the bot's copy of it, a `HeldShot(jump=True)` whose jump hold is
+  filled in from a jump-shot draw because the fitted stretches hold no chorded held shot (0 of 56) - with it the bot
+  is 0.16 / 0.23 / 0.39, without it 0.25 / 0.42 / 0.53. r per stretch and seed, the bot beside the user: REF3 0.42 /
+  0.37 / 0.38 (0.37; the fitted 0.15-0.42); REF6 0.41 / 0.38 / 0.56 (0.24); JJ2-2 0.17 / 0.22 / 0.38 (0.58; the
+  fitted 0.35, 0.57); M2 0.74 / 0.70 / 0.75 (0.37; the fitted 0.62, 0.72). One chord moves this r by 0.1-0.27 on
+  almost every stretch, the user's included (REF3 0.38 -> 0.17 without its most influential pair). No fix: the one
+  case is in a graded stretch (stop rule 3).
+- **`loot.burst_gap`: another session's bursts in the pool.** JenkinsJob2 has 21 fitted loot bursts at its tier,
+  under 30, so E7's rule adds the next tier's - 24 of Beeperz's. The gap between loot presses is 0.180 s in all of
+  JJ2 (and in M3) and 0.165 s in REF: 15 ms, across an edge of the 30 ms lattice. With JJ2's bursts alone the row is
+  0.051 (the range's p50 0.056), unusual on 0 of 20 seeds (as built: median 0.195, 55 % of 20 seeds).
+- **`hold.loot`: the stretch is the user's own outlier.** 14 % of JJ2-2's loot holds are under 0.08 s, 39-46 % in
+  every other stretch of the user's; with JJ2's bursts alone the row is still 0.40 (the range's p50 0.32, p95 0.46).
+
+**Waiting on the user (2026-12-11), two decisions - by the user's addition 2 nothing was chased:**
+1. **A row whose range has almost no values: judged or not?** `hold.buff` on JJ2-2 is "beyond" a range of 2
+   re-samples. Proposed: a row is judged only when at least 5 % of its re-samples are judged (100 of 2,000) - the
+   old gate's "under 10 cases: not judged", applied to the range. It touches the gate's runner, so it needs the OK.
+   With it JJ2-2 has 3 unusual rows of 17, none beyond: still one over the limit.
+2. **JJ2-2's loot rows: accept the miss as explained, or change the pool?** (a) Accept: M2's fake-clock gate is
+   met on three stretches and missed on JJ2-2 by rows that are the stretch's own (`hold.loot`), one chord
+   (`chord.corr_holds`) and a 15 ms difference between two sessions (`loot.burst_gap`), with a range of two
+   stretches of ONE capture - so it holds no session-to-session spread; the board row then runs on REF3, which
+   passes. (b) A change of mechanism: a burst's pool (loot, buff) stays with its own recorded state and is not
+   widened to another tier's - measured: `loot.burst_gap` inside on 20 of 20 seeds, `hold.loot` unusual on 15 % of
+   seeds; JJ2-2 would then likely pass with decision 1. It goes against E7's "the hand's seconds hold no character",
+   which this 15 ms contradicts only between sessions. **Recommended: 1 yes; 2 (a)** - the difference is the user's
+   own from session to session, and the Motor should not be bent to one capture.
 **The board row was NOT run** (the gate's last row): it holds the board's stream against the fake clock's table, and
 that table has not passed.
 
