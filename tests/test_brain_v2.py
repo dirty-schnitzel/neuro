@@ -95,7 +95,8 @@ def test_swing_length_from_the_client_stances_and_the_profiles_weapon():
 
 def test_a_claw_throws_0_to_250_px_in_front_timed_by_its_afterimage():
     """A claw's reach is one box 0..Combat.throw_px in front (widened by the mob's body like a swing's); its swing
-    length is swordOL's stances by the rule (Meba at 3: 0.65 s). Bows and the rest are still refused."""
+    length is swordOL's stances by the rule (Meba at 3: 0.65 s). A weapon the client files lack is still refused (the
+    2026-12-09 patch's files hold the bow: it no longer is)."""
     from neuro.config import Combat
     r = Reach("claw", attack_speed=3)
     assert Combat().throw_px == 250 and r.weapon == "claw"
@@ -104,7 +105,7 @@ def test_a_claw_throws_0_to_250_px_in_front_timed_by_its_afterimage():
     assert r.swing_s == pytest.approx(Reach("swordOL", attack_speed=3).swing_s)
     assert 0.60 < r.swing_s < 0.70
     with pytest.raises(KeyError, match="not in attacks.json"):
-        Reach("bow", attack_speed=6)
+        Reach("gun", attack_speed=6)
 
 
 def test_the_attack_speed_is_the_profiles_weapons(tmp_path, monkeypatch):
