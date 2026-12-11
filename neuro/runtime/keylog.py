@@ -152,3 +152,22 @@ class KeyLogger:
                 self._f.write(json.dumps({"t": t, "key": name, "down": False, "end": True}) + "\n")
             self._f.close()
             self._f = None
+
+
+def main(argv=None) -> int:
+    """`python -m neuro.runtime.keylog PATH T0`: the hook in a process of its own (motor-check, runtime/
+    motor_check.py: there the hook must not wait for the perception's interpreter). T0 = the run's start on
+    time.perf_counter, one clock for every process. Prints `ready` (or `error ...`), logs until a line arrives on
+    stdin, then prints its counts as JSON."""
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    log = KeyLogger(argv[0], float(argv[1])).start()
+    print("ready" if not log.error else f"error {log.error}", flush=True)
+    sys.stdin.readline()
+    log.stop()
+    print(json.dumps({"n": log.n, "lag_max": log.lag_max, "error": log.error}), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
