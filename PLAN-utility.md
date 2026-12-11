@@ -824,6 +824,18 @@ a change of the recorded state; a number that moves with it is reported, none is
   Swamp II is in already: measurement 6).
 - Welcome for step 2: 10 more minutes on Murky Swamp II or another map of 2-3 hit mobs - capture 3 is the only
   footage of that play, so what is learned from it is graded on nothing else yet.
+- **2026-12-11 (the plan manager, when the user asked what to record next; none blocks a step):**
+  1. **JenkinsJob2 on Perion Street Corner, 15-20 minutes, on another day or sitting than its reference** (the user is
+     recording it). Played as always, and with what the reference is thin on left to happen: HP potions (it holds ONE
+     HP press, so step 1's "like the user" row has no number of this character), loot (its loot rows are two of
+     JJ2-2's three unusual ones), Nimble Feet and Recovery (3 buff presses). Used for the live steps' "like the user"
+     numbers (steps 1-3, M3's reported hand table) and as the second session JenkinsJob2's range lacks - the range
+     itself changes only on the user's word; M2's fitted and graded stretches stand. If the character is no longer
+     level 13 with the reference's skill levels, say what changed (a new `profiles/recorded/` file).
+  2. **Beeperz, 10 minutes on Murky Swamp II or another 2-3 hit map** (the line above; before step 2's session).
+  3. **Any Lie Detector that comes while `record` runs** (HANDOFF, "Waiting on the user").
+  Not now: the second farming map (step 6), Haste 10 or more, a recording through the board (PLAN-motor question 5,
+  before M4). Each new capture needs its kept replay in its own folder before a step grades on it.
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
 ```text
@@ -838,6 +850,32 @@ style.py, potion.py), runtime/hunt_utility.py, `--brain utility --character Jenk
 graph ids, tools/brain/replay_brain.py and scores.py. No number of one character in the code: every fact of ours from
 the registry (stop rule 10). Tests first. Then the gate in its order: tests, open loop, the live 5 minutes with the
 user. Numbers into the plan under "Step 1"; a gate missed: stop.
+```
+```text
+Utility brain, step 1's close (the rate in the utility loop, then the live 5 minutes; Opus, medium). Step 1 is BUILT
+(tests and open loop MET; the user's "yes to both" on its two readings, 2026-12-11); motor-build is merged into
+utility-build (c2cce10: M2 DONE, the bot at 30 a second; whole suite green). Read PLAN-utility.md - the top paragraphs,
+B1, B8, B12, "Step 1" whole (its "Not in this step" and "The live gate"), "Answered 2026-12-11", stop rules -
+neuro/runtime/pace.py and how hunt_v2.py uses the Pacer, neuro/runtime/hunt_utility.py, docs/prompts/bot-fps.md
+"State" (what the rate's live step left open: the cloud finder's 15-58 ms tick once a second on cloud maps),
+HANDOFF's open items on Perion Street Corner. Branch utility-build, in its worktree
+C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (M3 runs beside you in motor-build's: one live run and one
+speed number at a time - ask the user before either). Tests first.
+1. The rate: `hunt_utility.grab` takes its frames through the Pacer as hunt_v2.py does (`--bot-fps`, 30; the `rate:`
+   line in the log; a pause resets it). tests/test_hunt_utility.py gains its rows; the brain's waits stay in seconds.
+2. The profiles (the user, 2026-12-11): Beeperz's Critical Throw is level 0, now and in the recorded captures -
+   profiles/Beeperz.toml and both profiles/recorded/Beeperz-*.toml. Run tests/test_profile.py, test_track_registry.py
+   and test_utility.py; a test or a number that moves with it is reported, none is expected.
+3. tests/test_utility.py, test_hunt_utility.py, test_pace.py and the whole suite green; the `bot speed` line.
+4. The live gate, the user at the game and watching: JenkinsJob2 (its profile's levels checked by the user that day)
+   on Perion Street Corner, standing within the Stumps' reach, not attacking, HP and MP potions on its two keys,
+   SendInput (no `--arduino`), an elevated console, any running bot stopped first. The command is under "The live
+   gate" in "Step 1"; `--map 10004040` only if the map is not recognised (it was on 2026-12-10 21:54, score 0.98) -
+   say so in the report. Weigh first, with the user: with the scene camera lost no potion is pressed ("Not in this
+   step"). Then the run-analyst agent on the run's folder: a HUD step after >= 75 % of HP presses; HP never under
+   0.10 with a potion left; 0 keys down longer than 3 s; no death; the brain's ms p50 <= 0.5, p90 <= 1.5; reported:
+   the HP share at our presses beside the style's, the `rate:` line and the late ticks.
+Numbers into the plan under "Step 1"; a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
 ```
 ```text
 Utility brain, step 2 (Combat: the shot on one platform; Opus, xhigh). Needs step 1, PLAN-motor M2 and M3, the user's
