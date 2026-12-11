@@ -816,6 +816,11 @@ most the floor + 0.05; a *seed* is one random run of the bot. Picture sheets: `F
 7. **What differs from the plan's text (the list below): accept E3 as built?** The instance by rank under one hand
    tempo, "follows a jump" at 0.6 swings, a jump key held 0.5 s as a held key. **Recommended: with decision 1's planner
    session** - it is E3's text, the planner's to change.
+**Answered 2026-12-11 (the user, to the plan manager), decisions 3 and 4:** "the motor shouldn't attempt to be an exact
+1:1 match of my own keys, exactly to the very accurate percentage, to me the results seem good. I want to keep the
+missed jumps and quirks like these exactly for humaness." So **3 (a)**: the jump presses that do nothing are switched
+on (`noop_jumps`), the row read as "beyond the user's own rate"; **4 accept**: a chord whose attack key goes down first
+stays. The first sentence is the user's direction for decision 1's gate (not yet answered, with 2 and 5-7).
 **The board row was NOT run** (the gate's last row): it holds the board's stream against the fake clock's table, and
 that table has not passed.
 
