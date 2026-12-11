@@ -5150,3 +5150,24 @@ Also moved (still true; recorded in PLAN-utility "Answered 2026-12-11" and PLAN-
 - **Answered 2026-12-11 (in PLAN-utility):** step 1's two readings "yes to both"; Beeperz's Critical Throw 0 in the
   recorded captures too. **Footage asked 2026-12-11, after JenkinsJob2's new capture:** PLAN-utility "Footage asked of
   the user", the block of 2026-12-11 (JenkinsJob2 with HP potions and loot; a 2-3 hit map; held shots in a jump).
+
+## 2026-12-11 - M2's result; the motor sessions' findings; meowdb's walk speed (moved from HANDOFF.md)
+From row 4a's status ("2026-12-11 - M2's result"; it followed "M2 DONE 2026-12-11** (PLAN-motor "Step M2")"):
+
+under the gate against the user's own range (E5 e; a row judged only when 5 % of its range's re-samples are - the user, 2026-12-11) REF3, REF6 and M2 pass every fake-clock row; JJ2-2 misses the hand row (3 unusual of 17: the stretch's own loot holds, one chorded held shot, 15 ms between two sessions) - ACCEPTED by the user as explained; **the board row MET** (REF3 through the real clock and the board, `tools/brain/m2_board.py`: 0 unusual of 19, AUC 0.639, `late` p99 0.46 / 0.55 ms, 0 lost / doubled / out of order); the landing row MISSED - the tracker's (Open items). Today's KeyDriver misses on all four.
+
+From the open items ("2026-12-11 - the motor sessions' findings"):
+
+- **Found by the amendment session (2026-12-10; none looked into - PLAN-motor parts 7 and 9, PLAN-utility measurement 7):**
+  a recording's keys sit at another offset to its picture in each capture (0.013 / 0.035 / 0.080 s); November's key
+  times use 2 of the grid's 4 phases; `jumpshot.py` is superseded by `amend_shot.py`; `record` keeps no profile with a stay.
+  **By M1b (its "Found, not looked into"):** 4 of the 3 % line's 9 lines are false (the air time reads a frame long). **By M2's gate session:** the style holds no chorded held shot (0 of 56), so a held shot with a jump takes its jump hold from a jump-shot draw; a pool under 30 takes another character's tier.
+  **By M2's board row (2026-12-11):** no two of the Motor's events shared one board report (0.0 %; the user's forwarded keys through an 8 ms poll: 1.4-1.9 %) - a device statistic, reported, never gated; holds as seen within 9 ms 98.7 / 98.9 % (M1's row was 99 %; not an M2 row).
+- **The tracker sees a landing one frame late** (PLAN-motor "Step M2", decision 5): M2's landing row MISSED, 66.4 / 61.8 %
+  within 0.035 s against 90 % (89.4 / 89.7 % without that frame) - the tracker's, not blocking M3; re-run `resynth.py landing`.
+
+From the open items (settled: the rule holds and M1b calculates the walk from it):
+
+- **Found by meowdb (2026-11-25, `docs/game_rules.md` A1, E1-E2):** `Nav.walk_speed` is 125 where the rule is 150 px/s -
+  measured 2026-12-10: 150.6 px/s at Speed 100, the rule holds (PLAN-motor part 7; M1b puts it into the facts); meowdb's
+  map capacity, 5 s spawn cooldown and 100 px block are checkable on the kept replay - when a job needs spawning.
