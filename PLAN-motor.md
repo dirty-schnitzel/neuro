@@ -1448,42 +1448,38 @@ You run beside the executors: explain the plans and each step's findings to the 
 plans, write the step prompts and worktrees, re-check a step's numbers (raw run logs, ticks and frames go to the
 run-analyst agent), make small doc fixes, and merge only on the user's word. You build nothing in neuro/ and loosen no
 gate. Reports to the user: short, normal technical English, the decision they must make first.
-Read: HANDOFF.md (loaded), PLAN-motor.md (the top paragraphs; the steps table; E5 (e); "Step M1b"; "Step M2" from its
-heading to "Built"; "Session prompts"), PLAN-utility.md (the top paragraphs, the steps table, "Step 1", "Questions for
-the user", "Session prompts"). PLAN-motor.md is edited on branch motor-build (worktree
-C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build), PLAN-utility.md on utility-build (worktree
-...\worktrees\utility-build); HANDOFF.md lives on dev in the main folder. Never commit a plan file while an executor
-session is working in that worktree: `git commit FILE` would take its half-made edits with it - check `git status`
-and the file's time first, and wait or ask.
-Where it stands (2026-12-11):
-- M1, M1b DONE. bot-fps is in dev (c1f8f2b) and dev in motor-build (57338d4): the bot looks 30 times a second; what
-  its live step 4 left open: docs/prompts/bot-fps.md "State" and HANDOFF's open items - read them before a live gate.
-- M2: the gate against the user's own range APPROVED (E5 e). The user's two decisions answered and applied (2fa9489):
-  a row is judged only when 5 % of its range's re-samples are; JJ2-2's miss (3 unusual of 17, none beyond) ACCEPTED as
-  explained. REF3, REF6 and M2 pass every fake-clock row (re-checked by the manager against
-  ...\work\motor\m2\gate\run_decision1.md). The board row RUN 2026-12-11 on the user's go and MET (`m2_board.py
-  grade` -> ...\work\motor\m2\board\board.md: 0 unusual of 19, AUC 0.639, `late` p99 0.459 / 0.548 ms, 0 lost /
-  doubled / out of order; re-checked by the manager against the two runs' own report.json: 918 + 918 events seen of
-  1,836). **M2 is DONE.** The landing row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a
-  frame late - an open item, not the Motor's, not blocking M3.
-- motor-build MERGED into utility-build on the user's word (2026-12-11, c2cce10; HANDOFF.md dev's, HISTORY.md both
-  sides; whole suite green, tick 14.9 ms). After M3: merge motor-build into it again (preview with `git merge-tree`).
-- PLAN-utility step 1: BUILT; tests and open loop MET; its two readings answered "yes to both". Its close (the Pacer
-  into hunt_utility.py - the utility loop does not use the rate yet -, Critical Throw 0 into the profiles, the live 5
-  minutes) has its own prompt in PLAN-utility "Session prompts" - given to the user 2026-12-11.
-- Given 2026-12-11 (PLAN-utility "Answered 2026-12-11"): the spearman's buff = Iron Body, level 1, key "1" - into
-  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0, in the
-  recorded captures too - by step 1's closing session (on utility-build only: it reaches motor-build with no merge).
-- Footage: what the user was asked to record next is in PLAN-utility "Footage asked of the user", the block of
-  2026-12-11. When a capture arrives: the `corpus-check` skill, then a kept replay in its own folder
-  (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches (the approved gate's
-  ranges stand); a wider range for JenkinsJob2 only on the user's word.
-- M3 DONE 2026-12-11 ("Step M3"; motor-build 0772d27): 11 rows met, the run of 12's median gap (0.951 s against 0.908
-  +- 0.04) and the held key's spacing by the MP step missed and ACCEPTED by the user; utility step 1 DONE the same day
-  (utility-build 674505a). Phase 1 of the motor is complete; M4-M5 wait for the card perception and the second PC.
-Next, in order: 1 on the user's word motor-build into utility-build again (M3's commits 91f8c6d..0772d27; preview with
-`git merge-tree`); 2 utility step 2 (Opus, xhigh): it needs step 1, M2 and M3 - a cast's moment comes from our pose,
-not from the MP step, and the first shot after a turn travels a hop ("Step M3", the held row and "Found").
+Read: HANDOFF.md (loaded), PLAN-utility.md (the top paragraphs, the steps table, "Step 2" - its heading, both live
+runs, every "Answered" paragraph -, "Steps 2a-2c" whole, "Questions for the user", "Session prompts"), PLAN-motor.md
+(the steps table, E5 (e), E7, "Step M2" to "Built", "Step M3"). PLAN-utility.md is edited on utility-build (worktree
+C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build), PLAN-motor.md on motor-build (...\worktrees\motor-build);
+HANDOFF.md lives on dev in the main folder. Never commit a plan file while an executor session is working in that
+worktree: `git commit FILE` would take its half-made edits with it - check `git status` and the file's time first,
+and wait or ask.
+Where it stands (2026-12-12):
+- PLAN-motor phase 1 (M1, M1b, M2, M3) DONE and merged into utility-build (560ba2c). M4-M5 wait for the capture card.
+- PLAN-utility step 1 DONE. Step 2 closed by the user 2026-12-12 ("Step 2 finished"): tests and arena MET, the second
+  live run's seven rows MET; its open loop's rows 1-3 MISSED on M2 and REF's parts and graded again with step 3 (the
+  user's 1 (b)). First small fix: the plan's "Step 2" heading still says BUILT - set it to the user's close.
+- Added by the user 2026-12-12, before step 3 ("Steps 2a-2c", both prompts there): 2a the backward moving jump-shot
+  (Opus, xhigh; its own session; it measures, writes a design of 30 lines and STOPS for the user's OK - explain that
+  design to the user when it comes); 2b one-platform combat by the user's eye in serve (Opus, high; the three
+  conditions; the list; closed by the user's "2b done"); 2c = 2b again if its list is not empty. The 2a prompt was
+  given to the user on 2026-12-12; hand over the 2b prompt when 2a closes.
+- Owed by the manager, not done: re-check M3's numbers (runs\motor\m3-live\20261211_125528, PLAN-motor "Step M3") and
+  step 2's second live run (runs\v2\utility_step2b, "The second close") against their gates - the run-analyst agent.
+- Open with the user: the tick-phase bound of the utility plan's live rows (M3's old sqrt(3 / n) or E5 (e)'s 4.6:
+  the manager advised 4.6; whether M3's session recorded an answer is not checked); the box against the game (the
+  facts' box changes only on the user's word, after 2b's measurement; footage asked: HANDOFF "Waiting on the user");
+  to the planner before step 3 leans on it: tau is so large that the habit, not the value, decides among shots.
+- The user's answers already in the plans: the spearman's buff = Iron Body 1 on key "1" (into profiles/JenkinsJob.toml
+  by utility step 5's session); Beeperz's Critical Throw 0, also in the recorded profiles (done by step 1's close).
+- Footage: PLAN-utility "Footage asked of the user" (the block of 2026-12-11) - JenkinsJob2's 15-20 minutes at level
+  14 and Beeperz on a 2-3 hit map are not recorded yet. A new capture: the `corpus-check` skill, then a kept replay in
+  its own folder (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches.
+Next, in order: 1 step 2a (re-check its numbers; M2's gate must show no changed verdict); 2 step 2b, 2c if needed;
+3 step 3 (Opus, xhigh; its prompt carries four items of step 2 and the open loop's re-grade - add what 2a and 2b leave
+for it); then steps 4-7. One live run and one speed number at a time; say before a live run that typing into the
+Claude window takes the game's focus and pauses the bot.
 Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
 Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
 machine (a timing line). End with the `handoff` skill.
