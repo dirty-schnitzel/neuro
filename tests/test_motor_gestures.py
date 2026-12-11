@@ -1,7 +1,11 @@
 """The Motor's gestures (neuro/motor/library.py, gestures.py, motor.py's `play`; PLAN-motor step M2): a small made-up
 style, a fake clock - no thread, no board, no game, no recording."""
 import math
+import os
 import random
+import subprocess
+import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -217,6 +221,32 @@ def test_no_instance_twice_running_and_none_replayed():
             assert not (same[0] and same[1]) and not (same[1] and same[2])
         lo, hi = min(i["jh"] for i in rec), max(i["jh"] for i in rec)
         assert lo <= d["jh"] <= hi                         # no hold under the user's shortest
+
+
+def test_nothing_replayed_covers_a_chords_double_tap_presses():
+    """A double tap's two events after the chord's own four: their gaps may not repeat a recorded chord's either
+    (the gate's check reads every jump and attack event of a gesture: PLAN-motor step M2, decision 6 ii)."""
+    lib = Library(make_style(), seed=5, humanize=True)
+    rec = next(i for i in lib.kinds["jump_shot"] if "x" not in i)
+    t = sorted((0.0, rec["jh"], rec["off"], rec["off"] + rec["ah"]))
+    g1, g2 = t[1] - t[0], t[2] - t[1]                      # a recorded chord's first two gaps
+    d = {"off": 0.0431, "jh": 0.3017, "ah": 0.1113}        # a chord of its own: events 0, 0.0431, 0.1544, 0.3017
+    assert lib._fresh("jump_shot", d, rec)
+    d["x"] = [[d["jh"] + g1, g2]]                          # jump-up, second press down, up: the recorded gaps
+    assert not lib._fresh("jump_shot", d, rec)
+
+
+def test_one_seed_is_one_stream_whatever_the_hash_seed():
+    """hold() walks sets of key names: their order (Python's per-process hash seed) must not reach the draws."""
+    code = ("import sys; sys.path.insert(0, 'tests'); from test_motor_gestures import Rig\n"
+            "rig = Rig(humanize=True, seed=7)\n"
+            "for keys in ({'left', 'up'}, {'right', 'down'}, {'left', 'up', 'down'}, set(), {'up', 'right'}, {'left'}) * 3:\n"
+            "    rig.m.hold(keys); rig.run(rig.t + 0.4)\n"
+            "print([(round(t, 6), k, e) for t, k, e in rig.events])\n")
+    root = Path(__file__).resolve().parents[1]
+    outs = {subprocess.run([sys.executable, "-c", code], cwd=root, env={**os.environ, "PYTHONHASHSEED": s},
+                           capture_output=True, text=True, check=True).stdout for s in ("1", "2", "3", "4")}
+    assert len(outs) == 1 and len(next(iter(outs))) > 200
 
 
 def test_the_tempo_makes_neighbouring_holds_alike_and_keeps_their_distribution():

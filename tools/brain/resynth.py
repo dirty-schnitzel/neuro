@@ -15,7 +15,7 @@ on the key log's clock (no key -> picture lag: `us.takeoff_lag_s` = 0).
 
 THE SCRIPTED BRAIN (what stands in for PLAN-utility's):
 - a body gesture that FOLLOWS another (the cut's `after`: its attack key-down under 1.6 swings after the last, or
-  within 1.5 s of a jump's landing) is asked with `anchor=("free", None)` as soon as the one before it is asked:
+  from 0.3 s before a jump's landing to 0.6 swings after it: style_fit.AFTER_JUMP) is asked with `anchor=("free", None)` as soon as the one before it is asked:
   the Motor times it from the body's free moment + its own drawn gap, so the rhythm of a run is the Motor's;
 - every other gesture (the first of a run, a loot burst, a potion, a buff, a tap) is asked with `anchor=None` at
   the last tick before its own time less the reaction's median, so the Motor's reaction puts its first key near

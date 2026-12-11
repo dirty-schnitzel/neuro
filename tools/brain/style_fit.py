@@ -28,7 +28,7 @@ Every instance: `t` its anchor's time in the capture, `sw` the swing then (the a
 the recorded weapon + a running Booster), `walk` 1 = a walk key was down at the anchor. A body gesture (the first
 four kinds): `after` + `gap` = what it follows and how long after the body was free - after a shot (the attack
 key-down under 1.6 swings after the last one): the anchor minus the later of the swing's end and the landing; after
-a jump with no shot (within 1.5 s of its landing): the anchor minus that landing. ALL ON THE KEY LOG'S CLOCK: the
+a jump with no shot (from 0.3 s before its landing to 0.6 swings after it: AFTER_JUMP): the anchor minus that landing. ALL ON THE KEY LOG'S CLOCK: the
 landing is the jump press + the calculated air time, the swing's end the attack press + the swing (never a
 frame's time: every key -> picture interval carries its capture's own offset, PLAN-motor part 7). `lead` = the
 anchor minus the down of a walk key pressed inside the gesture (from 0.25 s before the anchor to its attack press),

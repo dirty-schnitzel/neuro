@@ -220,9 +220,11 @@ class Library:
 
     @staticmethod
     def _times(kind: str, d: dict) -> list:
-        """A chord's four event times (the only instances with three events or more whose gaps could repeat)."""
+        """A chord's jump and attack event times: its own four and those of its presses that do nothing (`x`: a
+        double tap, `xj`: a jump press in the flight) - every event the gate's check reads (likeness.replayed)."""
         if "jh" in d and "ah" in d:
-            return sorted((0.0, d["jh"], d.get("off", 0.0), d.get("off", 0.0) + d["ah"]))
+            extra = [t for f in ("x", "xj") for x0, xh in d.get(f) or () for t in (x0, x0 + xh)]
+            return sorted([0.0, d["jh"], d.get("off", 0.0), d.get("off", 0.0) + d["ah"]] + extra)
         return []
 
     def _cells(self, kind: str) -> set:

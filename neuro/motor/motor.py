@@ -214,7 +214,7 @@ class Motor:
         with self.lock:
             self._mine()
             now, c = self.clock(), self.keys
-            for k in keys - self.want:
+            for k in sorted(keys - self.want):         # (sorted: a set's order is the process's hash seed)
                 self._undue(k)                             # a pending release of it is cancelled
                 tap = next((t for t in self._live() if t[0] == k), None)
                 if tap is not None:
@@ -225,7 +225,7 @@ class Motor:
                     c.cancel(tap[1], tap[2])
                 if k not in c.down:
                     self.due[k] = (c.at(now + self._react(), k, False), +1)
-            for k in self.want - keys:
+            for k in sorted(self.want - keys):
                 self._undue(k)                             # wanted and dropped before it ever went down
                 if k in c.down:
                     self.due[k] = (c.at(now + self._release_pause(), k, True), -1)
@@ -578,7 +578,8 @@ class Motor:
         with self.lock:
             self._mine()
             now, lib = self.clock(), self.lib
-            add, drop = keys - self.want, self.want - keys
+            # sorted: a set's order follows the process's hash seed, and each key below takes a draw
+            add, drop = sorted(keys - self.want), sorted(self.want - keys)
             self.want = set(keys)
             old = next((k for k in drop if k in G.WALK and self._open(k) is not None), None)
             new = next((k for k in add if k in G.WALK and not self._down_at(k, now) and not self._coming(k, now)), None)
@@ -587,7 +588,7 @@ class Motor:
                 t = now + EPS + self._dither()
                 self._release(old, t if g >= 0 else t - g)
                 self._press(new, t + g if g >= 0 else t, INF)
-                add, drop = add - {new}, drop - {old}
+                add, drop = [k for k in add if k != new], [k for k in drop if k != old]
             for k in add:
                 e = next((e for e in reversed(self.plan.get(k, ())) if e[1] > now), None)
                 if e is not None:                          # down, or a gesture's own press of it to come:
