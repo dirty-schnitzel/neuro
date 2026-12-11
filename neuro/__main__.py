@@ -134,6 +134,22 @@ def main(argv=None) -> int:
     g.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     g.add_argument("--motor", default=None, choices=("old", "new"), help=MOTOR_HELP)
     g.add_argument("--frames-every", type=int, default=3)
+    mc = sub.add_parser("motor-check", help="PLAN-motor M3: the Motor's gestures live - a scripted list (walks, "
+                        "turns, jumps, a run of jump-shots, ground shots, a held shot) on a quiet stretch of a long "
+                        "floor, about a minute, recorded for tools/brain/m3_grade.py (elevated; the user watching)")
+    mc.add_argument("out", type=Path, help="the run's folder is made in here (<date_time>)")
+    mc.add_argument("--character", default=None, metavar="NAME", help=CHARACTER_HELP)
+    mc.add_argument("--map", type=int, default=None, help="fix the map; default: recognised from the minimap")
+    mc.add_argument("--style", default=None, metavar="NAME", help="the style file styles/NAME.json the gestures are "
+                    "drawn from (default: config Motor.style, else MotorCheck.style)")
+    mc.add_argument("--seconds", type=float, default=None, help="the run's cap (default: config MotorCheck.seconds)")
+    mc.add_argument("--no-focus", action="store_true")
+    mc.add_argument("--frames-every", type=int, default=3, help="save every Nth frame of the bot's (1 = all)")
+    mc.add_argument("--video", action="store_true", help=VIDEO_HELP)
+    mc.add_argument("--bot-fps", type=int, default=None, metavar="N", help=BOT_FPS_HELP)
+    mc.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP + "; without it SendInput: no "
+                    "gate of M3 is measured so")
+    mc.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     fw = sub.add_parser("forward", help="your keyboard types on ANOTHER PC, the one the Arduino's USB plug is in "
                         "(no game window, no bot; forward.py run_remote): Print Screen = off / on, Ctrl+C = quit while off; "
                         "the mouse is not forwarded. On one PC use serve --arduino PORT --forward-keys")
@@ -167,16 +183,16 @@ def main(argv=None) -> int:
     if a.cmd == "forward":
         from .forward import run_remote
         return run_remote(a.arduino, a.arduino_tick, switch=a.switch_key)
-    if a.cmd in ("run", "serve", "goto", "watch", "record"):   # before any Config(): its game keys come from
+    if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check"):   # before any Config(): its game keys come from
         from .profile import ProfileError, load, set_active   # this profile (--character, MAPLE_CHARACTER, else
         try:                                                  # JenkinsJob): one that does not read is named here
             set_active(a.character) if getattr(a, "character", None) else load()
         except ProfileError as e:
             ap.error(str(e))
-    if a.cmd in ("run", "serve", "goto", "watch", "record"):   # beside the game: a background process, else on the slow cores
+    if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check"):   # beside the game: a background process, else on the slow cores
         from .procperf import prefer_performance
         print(prefer_performance())
-    if a.cmd in ("run", "serve", "goto") and a.arduino:      # every key through the Leonardo, not SendInput
+    if a.cmd in ("run", "serve", "goto", "motor-check") and a.arduino:      # every key through the Leonardo, not SendInput
         import atexit
         from . import keyboard
         from .leonardo import Leonardo
@@ -230,6 +246,29 @@ def main(argv=None) -> int:
         cfg.safety.hp_stop, cfg.perception.map_id = a.hp_stop, a.map
         to = (int(a.to[0]), a.to[1] if len(a.to) > 1 else None) if a.to else None
         return goto(a.out, cfg, a.seconds, to, focus=not a.no_focus, frames_every=a.frames_every, seed=a.seed)
+    if a.cmd == "motor-check":
+        from .config import Config
+        from .keyboard import validate
+        from .runtime.motor_check import motor_check
+        from .runtime.pace import every
+        cfg = Config()
+        cfg.motor.use = "new"
+        if miss := cfg.keys.unbound(("attack", "jump")):
+            ap.error(miss)
+        for k in (cfg.keys.attack, cfg.keys.jump):
+            validate(k)
+        cfg.perception.map_id = a.map
+        if a.bot_fps is not None:
+            cfg.perception.bot_fps = a.bot_fps
+        try:
+            every(cfg.perception.bot_fps)
+        except ValueError as e:
+            ap.error(f"--bot-fps: {e}")
+        if a.style:
+            cfg.motor.style = a.style
+        if a.seconds is not None:
+            cfg.check.seconds = a.seconds
+        return motor_check(a.out, cfg, focus=not a.no_focus, frames_every=a.frames_every, video=a.video)
     if a.cmd == "assets":
         from .gamedata import EXPORT, ROOT, build
         if a.action == "scene":

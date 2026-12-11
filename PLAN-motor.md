@@ -1,5 +1,7 @@
 # PLAN-motor: the execution layer - humanized input
 
+**Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). M4-M5 (phase 2) wait.**
+
 **Status: APPROVED 2026-11-29 (the user: questions 1-3 "yes yes yes"; `motor-build` starts from the current
 `tracker-build`, rebased onto a33531f). Proposed 2026-11-28** by the utility-brain plan session (branch `utility-plan`, worktree
 `.claude/worktrees/utility-plan`, off `tracker-build` at 79e1d02). Nothing is built in `neuro/`. It is one of two
@@ -1208,6 +1210,144 @@ check (`_fresh`) covers a chord's four events and not its double-tap presses, th
 pattern by seed; 1-6 intents refused a run; the bot's `hold.buff` on JenkinsJob2 is drawn from a pool of 3
 fitted casts (not judged).
 
+## Step M3 (2026-12-11): DONE - 11 rows MET (the facing row by the user's eye); the run's median gap MISSED by 3 ms and the held key's spacing MISSED on the MP step's own scatter, both ACCEPTED by the user as explained
+**Built** (branch `motor-build`, 91f8c6d): `python -m neuro motor-check OUT --character NAME --arduino PORT`
+(`neuro/runtime/motor_check.py`, config `MotorCheck`): a script asks the Motor for the row's list as a brain will,
+only at ticks - `place` (a walk to where the list fits, when it does not where we stand), `walk` (a walk key 3 s one
+way, one `hold` call for the swap, 3 s back), `turns` (4 `Turn`), `jumps` (6 `Jump` in place, one run: each asked with
+`("free", None)` once the one before has begun), `walk_jumps` (3 + 3 `Jump(side, moving)`, the walk key down 0.5-0.7 s
+before the first), `shots` (a run of 12 `JumpShot` to the side we do not face), `ground` (3 `GroundShot`, the sides in
+turn), `held` (`HeldShot` of 4 casts), `end`. It does the brain's part of E4: the first air frame after a standing one
+-> `motor.confirm("takeoff")`, an MP step of the skill's cost -> `motor.confirm("cast")`, `motor.missed` logged. MP
+under a part's casts -> `Tap("mp")` first. Safety as a hunt (Lie Detector, HP, focus), and: not seen for 0.3 s ->
+every key up and the part again; a walk key down 60 px from the floor's end -> stopped. The run's folder: `ticks.jsonl`
+(`timings.us`: the tracker's place of us and the HUD's MP), `keys.jsonl` (the Motor's), `hook.jsonl` (this PC's key
+hook, **in its own process** - `python -m neuro.runtime.keylog PATH T0` - so it never waits for the perception's
+interpreter), `check.json` (the facts of the profile in use, the style's two gaps, every gesture's planned presses,
+casts and believed facing, the board's and the Motor's lines). **The grader:** `tools/brain/m3_grade.py RUN [--like]`
+-> `m3.md`, `m3.json`; every number from `check.json` (its docstring states each row's measurement).
+- **The list is laid on level ground** (found by this step: Perion Street Corner's long floor is level for 743, 900,
+  810, 180 and 743 px, slopes between): the first walk and the first walking jumps go where the level stretch is
+  longer, and `place` walks to the start from which the list's reach (567 px one way, 238 the other at JenkinsJob2's
+  facts) stays on it; the grader leaves out a walk window whose height changes and a jump that does not land at its
+  take-off height. **The user stands anywhere on the middle level stretch, x -448..447** (the low part between the two
+  slopes).
+- **How two rows are measured** (the row gives no method): the air time by PLAN-motor part 7's way - a parabola through
+  our feet's height on the air frames, the time between its crossings of the take-off height (the tracker's own
+  frame count is printed beside it: it reads long while a landing is seen a frame late, HANDOFF's open item); a
+  walking jump's distance = the sideways speed fitted on the air frames x that air time, the walk key down from 0.4 s
+  before the jump key to the last air frame.
+- **The run of 12 goes one way** (the row's list); the gesture's own turn is played by its first shot, by each ground
+  shot and by the held shot (the stars: LEFT x 12, then RIGHT, LEFT, RIGHT, then LEFT - or mirrored; the log names
+  them). A turn inside a run (between two shots, a swing running) is not in M3's list: PLAN-utility step 2's.
+
+**Tests** (`tests/test_motor_check.py` 16, `tests/test_m3_grade.py` 10; with the motor, runner, key-log and profile
+files 166 green): the real Motor on a fake clock against a small simulated game (the game's rules of E4) plays the
+list in order, nothing down at its end, every take-off and cast confirmed, every star where believed, the run's
+rhythm; unseen -> every key up and the part again; short of MP -> a potion; no room -> refused; the floor's end ->
+stopped; an unseen take-off named. The grader: a clean run meets every row, and each fault fails its own (two ignored
+jump presses, a cast without its MP step, a walk 10 % off the fact, a swing the facts do not have, a key left down,
+keys a fixed lag after the ticks, the board's line). The live loop end to end with stand-ins (a fake window, the
+simulated game, the real clock thread). The real style on JenkinsJob2's calculated facts: the list whole, 0 refused.
+**The whole suite** (after the live runs, on the user's word): 859 green; `bot speed` tick 16.6 ms (p90 18.6)
+against the baseline's 18.4 - not slower (the run-analyst agent was reading a run beside it).
+
+**Measured before the live run, with no game** (the script on the real Motor, `styles/yoav-thief-m2fit.json`,
+JenkinsJob2's calculated facts, the simulated game; 100 seeds; the script in this section's test harness):
+| What | Number |
+|---|---|
+| the style's two gaps at JenkinsJob2's tier (the standing jump-shots that follow a shot: 89 instances, all of swing 0.75) | gap 0.090 s, offset 0.0676 s: **the row's target 0.75 + 0.090 + 0.068 = 0.908 s** (the row's text: 0.91) |
+| the Motor's cast -> cast gap, all 1,100 gaps of 100 runs | median 0.925 s, mean 0.927 (p5 0.814, p95 1.066) |
+| ONE run's median (11 gaps), over the 100 runs | median 0.926; p5 0.886, p95 0.962; min 0.877, max 0.973 |
+| **runs whose median is within 0.04 s of the target** | **82 of 100** - one run in five to six misses the row by its draws alone |
+| jump key-downs before the swing's end of the shot before | 0 of 1,100 |
+| chords with the attack key first (M2's decision 4; no take-off follows: the jump press falls in the swing) | 26 in 1,200 shots (2.2 %; the user's 2.3 %) |
+| the tick-phase n x R^2 of a run (n about 108) | median 0.55; over 3 (the row's `R <= sqrt(3 / n)`): 2 of 100; over 4.6 (E5 e): 0 of 100 |
+| the list's length | 54-55 s |
+**Asked of the user before the run, and answered (2026-12-11):** (1) the run row: "As written" - a miss is reported
+beside this table and decided then; (2) the tick row's bound - the row's `sqrt(3 / n)`, or E5 (e)'s 4.6 that replaced
+it in M2's gate: **not answered**; judged by the row's letter, both numbers given.
+
+**The live runs (2026-12-11; the user watching; started from this session's elevated console on the user's go;
+`motor-check ...\runs\motor\m3-live --character JenkinsJob2 --arduino COM8`; the map recognised at the start, 0.99;
+JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long floor; graded by
+`tools/brain/m3_grade.py`, each run's `m3.md`; read again by the run-analyst agent, each run's `analyst\`).**
+- **Run 1, `20261211_125141`: void for the two cast rows - the character was out of throwing stars** (the user):
+  the MP stayed at 422 through all 16 attack presses, so no cast was made. What needs no cast was as run 2's: 21 of
+  21 take-offs (lag 0.037 s), the run's median key gap 0.924 s (no cast: the keys' own times), the walk 150.1 px/s,
+  the air time 0.559 s, the hop 84.5 px, tick n x R^2 1.17, `late` p99 0.476 ms, 0 refused, nothing down. Five hits
+  by one Dark Stump (HP 252 -> 51, one HP potion): three jump presses fell 0.03-0.11 s into a knock-back and took off
+  nothing (not made standing). **The run-analyst's read** (`analyst\`): the chat line said "You have used up all of
+  your throwing-stars." from 9.9 s, before the first key; the game played the attack animation on all 16 presses,
+  facing the side asked, no star, no MP. It reproduced the take-off lags (0.013 / 0.037 / 0.063 s), the run's 11 key
+  gaps and the frame-count air time to the digit, the walk at 150.4 px/s by its own windows (the grader: 150.1), and
+  found all 110 sent key events in the hook's log (seen less sent -4.6 / 0.05 / 8.0 ms). Its parabola over ALL air
+  frames gives 0.571 s (0.562-0.583, rms 1.2-3.9 px) where the grader's, which leaves out the frames within 3 px of
+  the ground (a landed frame still labelled air), gives 0.559 (rms 0.47): both inside the row.
+- **Run 2, `20261211_125528` (stars restocked): THE GATE'S RUN.**
+
+| Gate row | Gate (from the facts of the profile in use) | Run 2 | |
+|---|---|---|---|
+| a take-off after a jump press made standing, no swing running | >= 95 % within the run's median lag +- 0.053 s (a period + 0.02); the median <= 0.12 s | 23 of 23; lag 0.039 s (0.011-0.067); 1 press not judged (in the air) | MET |
+| an MP step of the skill's cost (8) after an attack press made with MP, no swing running | >= 95 % within 0.383 s (0.35 + a period) | 16 of 16; delay 0.19 s (0.04-0.26) | MET |
+| the held key casts every `us.swing_s` | 0.75 +- 0.05 s | 4 MP steps of 4 casts; gaps 0.866, 0.734, 0.667 s (mean 0.756) | **MISSED - ACCEPTED** |
+| the run of 12: no jump key-down before the swing's end | 0 | 0 (the jump key 0.049-0.280 s after it) | MET |
+| ... its median cast -> cast gap | 0.908 +- 0.04 s (0.75 + the style's 0.090 + 0.068) | 0.951 s (0.897-1.098, 11 gaps) | **MISSED by 0.003 s - ACCEPTED** |
+| the walk against `us.walk_speed` | 150.0 px/s +- 3 % | 150.3 px/s (24 windows) | MET |
+| the air time against `us.air_s` | 0.563 +- 0.02 s | 0.559 s by the parabola (0.554-0.578, 23 jumps, fit rms 0.46 px); by the tracker's frames 0.600 | MET |
+| a walking jump's distance against `us.hop_px` | 84.5 px +- 8 % | 84.1 px (84.2, 83.8, -35.8, 84.2, 84.1: the third turned round by a hit at its take-off; the fifth not judged - its key came 4 ms before the landing frame) | MET |
+| the facing belief right on every shot | the user's eye | 12 LEFT, then RIGHT, LEFT, RIGHT, the held 4 LEFT: **"yes" (the user)** | MET |
+| the tick-phase R | <= sqrt(3 / n) = 0.1682 | R 0.1677, n 106 (n x R^2 2.98; E5 e's 4.6); the hook's stream R 0.134 | MET |
+| the board's line | 0 refused, dead-man 0 | 551 commands, 551 answered, 0 refused, dead-man 0 | MET |
+| `late` p99 | <= 1.0 ms | 0.342 ms (p50 0.107, max 0.344; 106 key events) | MET |
+| nothing down at the end | none | none at the list's end, none at the exit, none closed by the hook | MET |
+- **The run row's miss is the draws'**, as the table above this one has it: every key went out as planned (the jump
+  key after the swing's end = the gap drawn, to the millisecond); run 2 drew a median gap of 0.143 s where the
+  style's median is 0.090 (the hand tempo's slow part), and 0.951 lies inside one run's p5-p95 (0.886-0.962). Run 1's
+  keys: 0.924. **ACCEPTED by the user ("accept", 2026-12-11).**
+- **The held row cannot be resolved by the MP step.** A cast's moment is seen only by its MP step (no pose of ours is
+  read), and that step's own delay after the cast was 0.04-0.26 s in this run (sd 0.069; in the air 0.12-0.26,
+  standing 0.04-0.14): gaps between steps scatter by about +- 0.1 s. Their mean, 0.756 s, is the swing to 6 ms; 4
+  steps for 4 casts asked. **ACCEPTED by the user as not measurable to +- 0.05 s so ("accept", 2026-12-11).**
+  **Measured after that by the run-analyst from our pose** (`facts.patches` of every tick - the box of moving pixels
+  around us changes shape with the pose, and a crescent beside it marks the star leaving the hand; checked by eye on
+  the frames; `analyst\throws.py`, `patches.py`, `throws.json`): the four casts begin at 58.786, 59.553, 60.286 and
+  61.052 s - **gaps 0.767, 0.733, 0.766 s (22-23 ticks; mean 0.755), every one inside 0.75 +- 0.05**; the star leaves
+  0.433 s after each. By that signal the row is met; the MP step trails a cast's first pose by 0.033-0.134 s. A row
+  that needs a cast's moment (PLAN-utility's) should take it from the pose, not from the MP step.
+- **The run-analyst's read of run 2** (`analyst\`; `q4_stars.png` = a row of frames a throw): every star flew the
+  way believed on all 16 shots (the star patches lie on one side only, 4-19 a throw; none undecidable) - beside the
+  user's "yes"; it reproduced the take-off lags (0.0105 / 0.0392 / 0.0669 s, n 23), the 16 MP-step delays, the run's
+  11 gaps (each = 0.75 + the gap drawn for that shot, to the millisecond) and the frame-count air time to the digit;
+  the walk 150.7 px/s by its own stretches (the grader: 150.3); the air time by its parabolas 0.562 (gravity free)
+  and 0.564 (gravity fixed at the facts' 1,947) where the grader has 0.5585 - all inside the row. Two faults of the
+  grader's report it found are fixed (the run row's two halves are judged apart; a hop counts the way its walk key
+  points) - no verdict changed.
+- **Reported, not gated - like the user** (the hook's stream of run 2): the chord's offset 0.064 s (0.024-0.128; the
+  style's median 0.068, the user's 0.067); holds - jump 0.200 s, attack 0.128, walk 0.176; the hook saw every key the
+  Motor sent (106 of 106), none flagged injected, seen less sent 0.1 ms at the median (-4.5 to 7.6: the board's 8 ms
+  poll); `us.takeoff_lag_s` measured 0.038 s (24 cases), `us.cast_lag_s` 0.191 (16). The rate: 30.0 a second, 4 late
+  ticks of 1,600 (0.25 %), the longest gap 107.6 ms (the cloud finder: `docs/prompts/bot-fps.md`); tick work p50
+  21.5 ms. `--like` (likeness.py's hand table against JJ2's reference) was not run: a scripted list is not play.
+- **Found, not looked into:** the stretch was not quiet in either run (run 2: three hits, at 13.8, 32.4 and 34.0 s;
+  one walking jump of 35.8 px and one left out); the tracker's own 3 % line fired on the air time in both runs (0.594
+  and 0.593 s seen against 0.563: the landing seen a frame late, HANDOFF's open item - at 30 looks a second it reads
+  0.03 s long); the tick row passed its letter at 2.98 of 3 - with E5 (e)'s 4.6 it is not close; motor-check does not
+  notice a cast that costs no MP (run 1: every "expected cast" line, no stop), nor the user's own keys during
+  `settle` (run 1: `down`, `right` and right Shift at 9.9-14.6 s, the character taken off a rope - all before the
+  Motor's first key). **By the run-analyst on run 1:** the first jump-shot of the run drifted 87 px - its own turn tap
+  (`right` 47.824-47.913) was still down at the jump key (47.886), the other 11 moved 0 px; a `Turn` tap of 0.13-0.18 s
+  walks us 24-33 px, the held shot's turn tap of 0.225 s 38 px; `place` overshot its 81 px by 20; a knock-back is 9
+  ticks in the air with a rise of 19 px, and the HUD's HP follows the damage number by 0.17-0.50 s; the tag reader
+  lost us for 0.33 s while the camera scrolled after a fall (frames 156-162), and our first second on a rope was
+  placed `air`. **By the run-analyst on run 2:** shot 1 of the run was again a moving jump (its turn tap `left`
+  38.540-38.765 across the jump key at 38.753: 90 px) - so on both runs the gesture's own turn makes the first
+  jump-shot travel a hop; the HUD's MP step follows the key by 0.087-0.262 s for the 12 presses made in the air
+  (median 0.213) and 0.041-0.137 s for the 4 made standing, while the star leaves the hand 0.47-0.53 s after the key
+  in both (the step, not the cast, is late in the air; n 4 standing); two attack animations exist (the usual one, and
+  an upright one with a low throw: held cast 3, jump-shot 9); the run's stars killed the Dark Stump at 47.3 s (5 hits
+  by us in the tracker's events); the turn taps before two ground shots slid us about 20 px while the attack ran.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
@@ -1323,26 +1463,27 @@ Where it stands (2026-12-11):
   explained. REF3, REF6 and M2 pass every fake-clock row (re-checked by the manager against
   ...\work\motor\m2\gate\run_decision1.md). The board row RUN 2026-12-11 on the user's go and MET (`m2_board.py
   grade` -> ...\work\motor\m2\board\board.md: 0 unusual of 19, AUC 0.639, `late` p99 0.459 / 0.548 ms, 0 lost /
-  doubled / out of order) - to re-check against board.md / board.json, then tell the user M2's verdict: DONE. The landing
-  row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a frame late - an open item, not the
-  Motor's, not blocking M3.
-- PLAN-utility step 1: BUILT on utility-build (f02f521); the tests and the open loop MET; its live 5 minutes not run.
-  Asked of the user 2026-12-11, not answered: its two readings ("Step 1": the brain's style in its own file; the HP
-  row on the graded stretches together); the merge of motor-build into utility-build (previewed with `git merge-tree`:
-  only HANDOFF.md and HISTORY.md conflict - take dev's HANDOFF.md); whether Beeperz's Critical Throw was 0 in the
-  recorded captures too.
+  doubled / out of order; re-checked by the manager against the two runs' own report.json: 918 + 918 events seen of
+  1,836). **M2 is DONE.** The landing row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a
+  frame late - an open item, not the Motor's, not blocking M3.
+- motor-build MERGED into utility-build on the user's word (2026-12-11, c2cce10; HANDOFF.md dev's, HISTORY.md both
+  sides; whole suite green, tick 14.9 ms). After M3: merge motor-build into it again (preview with `git merge-tree`).
+- PLAN-utility step 1: BUILT; tests and open loop MET; its two readings answered "yes to both". Its close (the Pacer
+  into hunt_utility.py - the utility loop does not use the rate yet -, Critical Throw 0 into the profiles, the live 5
+  minutes) has its own prompt in PLAN-utility "Session prompts" - given to the user 2026-12-11.
 - Given 2026-12-11 (PLAN-utility "Answered 2026-12-11"): the spearman's buff = Iron Body, level 1, key "1" - into
-  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0 - into
-  profiles/Beeperz.toml by the next executor session that touches the profiles, with tests/test_profile.py and
-  test_track_registry.py run (put it into that session's prompt); profiles/recorded/ stays frozen until the user says.
-- More JenkinsJob2 footage is coming. When it arrives: the `corpus-check` skill, then a kept replay in its own folder
-  (tools/perc/track/dump.py, a GPU job). It is NOT added to M2's fitted or graded stretches (the approved gate's ranges
-  stand); it serves the live steps' "like the user" numbers, and a wider range for JenkinsJob2 only on the user's word.
-Next, in order: 1 the board row and M2's verdict; 2 on the user's word the merge into utility-build (not while a session
-works there); 3 utility step 1's live gate (the user at the game: JenkinsJob2, Perion Street Corner, SendInput,
-standing within the Stumps' reach without attacking, 5 minutes; `--map 10004040` if the map is not recognised at F7 -
-it was on 2026-12-10 21:54, score 0.98); 4 M3 (Opus, medium; its prompt below; about 90 s live through the board -
-3 and 4 can be one sitting, one run at a time); 5 utility step 2 (Opus, xhigh) needs step 1, M2 and M3.
+  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0, in the
+  recorded captures too - by step 1's closing session (on utility-build only: it reaches motor-build with no merge).
+- Footage: what the user was asked to record next is in PLAN-utility "Footage asked of the user", the block of
+  2026-12-11. When a capture arrives: the `corpus-check` skill, then a kept replay in its own folder
+  (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches (the approved gate's
+  ranges stand); a wider range for JenkinsJob2 only on the user's word.
+- M3 DONE 2026-12-11 ("Step M3"; motor-build 0772d27): 11 rows met, the run of 12's median gap (0.951 s against 0.908
+  +- 0.04) and the held key's spacing by the MP step missed and ACCEPTED by the user; utility step 1 DONE the same day
+  (utility-build 674505a). Phase 1 of the motor is complete; M4-M5 wait for the card perception and the second PC.
+Next, in order: 1 on the user's word motor-build into utility-build again (M3's commits 91f8c6d..0772d27; preview with
+`git merge-tree`); 2 utility step 2 (Opus, xhigh): it needs step 1, M2 and M3 - a cast's moment comes from our pose,
+not from the MP step, and the first shot after a turn travels a hop ("Step M3", the held row and "Found").
 Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
 Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
 machine (a timing line). End with the `handoff` skill.
@@ -1390,14 +1531,20 @@ of at most 5 minutes, release-all at the end of each. Numbers and the statistics
 a gate missed: stop.
 ```
 ```text
-Motor, step M3 (phase 1: the gestures live, through the board, on JenkinsJob2; Opus, medium). Needs M2; the rate session
-merged (the bot at 30 a second - if it is not: stop and say so); the map recognised at F7 (if not: stop - it is
-perception's); and the user at the game with JenkinsJob2 on Perion Street Corner, the board plugged in, its profile's
-levels checked by the user that day. Read PLAN-motor.md - "The key path", E2, E4, E5, E7, step M3, stop rules 4-6 and
-10 - and docs/arduino.md. Branch motor-build. Build `python -m neuro motor-check` (`--character`, `--arduino PORT`;
-this PC's key hook logs the run), run it with the user watching, read the run with the run-analyst agent. Every gate
-number comes from the facts of the profile in use, none from this prompt. Numbers into the plan under "Step M3"; a gate
-missed: stop.
+Motor, step M3 (phase 1: the gestures live, through the board, on JenkinsJob2; Opus, medium). M2 is DONE (2026-12-11)
+and the rate is merged (57338d4: the bot looks 30 times a second). Needs the map recognised at F7 (it was on
+2026-12-10 21:54, score 0.98; if it is not: stop - it is perception's - unless the user says to go on with
+`--map 10004040`, reported); and the user at the game with JenkinsJob2 on Perion Street Corner, the board plugged in,
+its profile's levels checked by the user that day. Read PLAN-motor.md - "The key path", E2, E4, E5 (with e), E7, step
+M3, "Step M1" (the live run and how the hook logged it), stop rules 4-6 and 10 - docs/arduino.md, docs/prompts/
+bot-fps.md "State" (the cloud finder's long tick once a second on cloud maps), tools/hw/motor_bench.py. Branch
+motor-build, in its worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build (utility step 1's close runs beside
+you in utility-build's: one live run and one speed number at a time - ask the user before either). Tests first. Build
+`python -m neuro motor-check` (`--character`, `--arduino PORT`; this PC's key hook logs the run) on the Motor's
+gestures as M2 built them (`motor.play`, the anchors, the style file), run it with the user watching (an elevated
+console, any running bot stopped first, about 90 s on a quiet stretch of the long floor), read the run with the
+run-analyst agent. Every gate number comes from the facts of the profile in use, none from this prompt. Numbers into
+the plan under "Step M3"; a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
 ```
 ```text
 Motor, step M4, then M5 in its own session (phase 2: the second PC). Start only when PLAN-card-perception's step 5 is

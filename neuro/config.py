@@ -493,7 +493,34 @@ class Motor:
 
 
 @dataclass
+class MotorCheck:
+    """`python -m neuro motor-check` (runtime/motor_check.py; PLAN-motor step M3): the scripted run's list. Every
+    press's own timing is the Motor's (the style file); these are only what is asked and the waits between parts."""
+    style: str = "yoav-thief-m2fit"  # the style file when config Motor.style names none (`styles/<name>.json`)
+    seconds: float = 150.0          # the run's cap (the list takes about a minute; M3: "about 90 s")
+    walk_s: float = 3.0             # a walk key down at least this long, each way ...
+    walk_more: float = 1.08         # ... drawn up to this x longer
+    turns: int = 4                  # taps of a walk key, the sides in turn
+    jumps: int = 6                  # jumps in place, one run
+    walk_jumps: int = 6             # jumps with a walk key down: half to each side, each half one run
+    shots: int = 12                 # the run of jump-shots at nothing
+    ground_shots: int = 3           # the attack key alone, the sides in turn (the facing belief, by the user's eye)
+    held_casts: int = 4             # the attack key kept down through this many casts
+    pause_s: tuple = (0.7, 1.4)     # between two parts (drawn)
+    turn_gap_s: tuple = (0.35, 0.8)  # between two gestures that do not follow each other (drawn)
+    lead_walk_s: tuple = (0.5, 0.7)  # a walk key is down this long before the first walking jump is asked (drawn):
+                                    # the hop is `us.hop_px` only from the walk's full speed
+    settle_s: float = 0.5           # a part begins once we are seen standing this long
+    lost_s: float = 0.3             # we are not seen this long (our tag, or the scene camera) -> every key up, and
+                                    # the part starts again when we are seen standing
+    edge_px: float = 60.0           # a walk key down this near the floor's end ahead -> every key up, stopped
+    place_tol: float = 0.15         # the list starts within this x `us.walk_speed` px (a second's share) of its spot
+    potion_wait_s: float = 2.0      # an MP potion's step is waited for this long at most
+
+
+@dataclass
 class Config:
+    check: MotorCheck = field(default_factory=MotorCheck)
     motor: Motor = field(default_factory=Motor)
     keys: Keys = field(default_factory=Keys)
     perception: Perception = field(default_factory=Perception)
