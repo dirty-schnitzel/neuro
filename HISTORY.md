@@ -5094,3 +5094,55 @@ Waiting on the user:
 - **M1b, the throw's box (PLAN-motor "Step M1b", the decision at its top):** keep E7's band (75 px above to 110 below our
   feet at the star's release: 98.35 % of casts, 5-6 kills a capture judged another's on Ant Tunnel IV) or re-measure it (a
   what-if, not built: 110 above to 130 below gives 99.35 %). Also Beeperz's Critical Throw level (the one passive still "?").
+## 2026-12-10 - the Arduino path's open findings (moved from HANDOFF.md)
+- **The Arduino key path (REPORT-arduino-review.md, in `dev`):** findings 3 (a slow hook dropped by Windows: queue in
+  the hook, write on a thread), 5-9; 4 is fixed by 13c84d1; the timings into a config class. Not run live: a wrong port
+  at start; the "1-2 dropped keys" (finding 2 likely). Also open (found 2026-12-06): serve's console is not saved and
+  no hunt log names `--forward-keys`; `docs/arduino.md` still says two C52B receivers (the old dongle is unplugged);
+  Windows' System log has `disk 153` (an IO retried) 87 times on 12-05 23:30 - 02:00: the disk not looked up.
+- **`neuro forward` (in `dev` since 1ae7570; `docs/arduino.md`):** used by hand for hours on PC2, 2026-12-07 / 08; its
+  link was lost twice ("no answer for 316 / 325 ms", cause unknown) - the next loss prints its kind (71c0f01). On PC2
+  the board shows 046D:C52B (Logitech's driver name); PC2's device history holds the bootloader 2341:0036.
+  **Its review (2026-12-08), left open on the user's word:** a held switch key toggles at the auto-repeat rate (not
+  checked live: hold Print Screen 1 s, count the beeps); `winsound.Beep` raises with no sound device; the probe's seq
+  can equal an old open command's (wording); finding 3 unnoticed in `forward` (says ON, a held key stays down on PC2).
+
+
+## 2026-12-10 - before the amendment session: START HERE's title, row 4a, the open walk speed, motor-build, what the user was asked (moved from HANDOFF.md)
+## START HERE (2026-12-10): PLAN-motor M1 DONE; next: the user's two recordings, then the plans' amendment (Fable)
+| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, M2 the style file, gestures, likeness score (offline), M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (made 2026-12-08, worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan); the amendment: Fable, max | **APPROVED 2026-11-29. M1 DONE (2026-12-10, every gate row met: the board's timing, write p99 0.54 ms, no key over 18 ms, holds within 9 ms 99.65 %; live on JenkinsJob2 through the board 159 s, `late` p99 0.48 ms, 0 refused, dead-man 0, F8 x2 nothing down; bench 18.1 ms vs 18.4 - PLAN-motor "Step M1"). Decided 2026-12-08 (PLAN-motor "DECIDED 2026-12-08" 1-8): live runs only on JenkinsJob2 (Beeperz recorded only); utility live through SendInput (no grid, no dead-man there); M2 simulated through the board; the character a variable; Fast (4) + Claw Booster the terminal attack speed. NEXT: the user records JenkinsJob2's reference, then Beeperz's 30-min reference with a Fast (4) claw; then the AMENDMENT session of both plans (Fable, max); M2 and utility step 1 wait for it.** Open: utility question 2 (rest) - answered after the reference is analysed; motor question 5 - the amendment session asks it again | the amendment: PLAN-motor.md, "Session prompts" (first); the steps: PLAN-motor.md / PLAN-utility.md, "Session prompts", on branch `motor-build` with `tools/brain/` (not in `dev` yet; `utility-plan` is merged into it) |
+- measure our own walk from the bank's feet tracks before changing it (route costs);
+- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, 2402c0e): PLAN-motor M1 (the Motor, `--motor
+  new`) + the plans' decisions + 1658114 (another session: brain v2's claw throws 0-250 px, `Combat.throw_px`). Not in
+  `dev`.
+- Beeperz's passive levels (`profiles/Beeperz.toml`: Keen Eyes 15 since 2026-11-29; Claw Mastery, Critical Throw,
+  Nimble Body still "?").
+- **For the amendment session** (it asks first): JenkinsJob2's skills with their levels and its keys (no
+  `profiles/JenkinsJob2.toml` yet: M1 ran on the spearman's profile with `--weapon claw --attack-speed 5`), its live
+  map, what "the final state" is (character, job, level); motor question 5 (a recording through the board).
+- **Two recordings, in this order, before the amendment session** (`record`, the user's own keyboard, chat minimized):
+  JenkinsJob2's reference, ~15-20 min of its farming on its live map (`--label thief --label farming --label
+  jj2-reference`); then Beeperz's 30-min reference on Ant Tunnel IV with a Fast (4) claw + Claw Booster (`--label
+  assassin --label farming --label reference --label claw4`; the claw's name into his profile). After it, PLAN-utility
+  question 2 (rest).
+
+## 2026-12-10 - M1's live run's findings; the Lie Detector on video (moved from HANDOFF.md)
+- **Found by M1's live run (2026-12-10; PLAN-motor "Step M1", "The live run"):** the map not recognised at serve's
+  start on Perion Street Corner (`runs\motor\m1-live\unknown_map_20261210_000608.png`: the real map 0.316, "two maps
+  look alike" 10001021 0.565 / 10003000 0.558 - after the 2026-12-09 client patch, cause not looked into; the frame is a
+  ready offline test); run 1 (`20261210_000627_1`) lost our place 5.4 s, then the scene camera to its end (no frames);
+  brain v2 sends taps of 6-24 ms, under the board's 8 ms poll the game may miss some (for M2: no hold under the user's
+  shortest).
+- **A Lie Detector on video** (`record`): hunt `20261129_122124_4` missed one (best score 0.50; failed, Lie Detector
+  room). Likely explained 2026-12-09 (5cfe36d, merged): the client's export of 11-28 redrew both windows (black "LIE
+  DETECTOR (GUIDE)" on a white bar; the gold template scored 0.45 on the user's screenshot); a fifth template catches
+  them (1.000; best false 0.563 on 14,556 bank frames). Never seen live: the new mini-game window - a whole new-style
+  Lie Detector on video confirms it. `docs/prompts/lie-detector-miss.md` only if one is still missed.
+
+## 2026-12-11 - row 4a before M2's gate session, the rate half built, motor-build's line (moved from HANDOFF.md)
+| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, **M1b the character's facts (new)**, M2 the style file, gestures, likeness score, M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan) | **APPROVED 2026-11-29; M1 DONE 2026-12-10; AMENDED 2026-12-10, APPROVED the same day with the user's answers** (the top paragraph of each plan; `motor-build` decba56): the character is a variable and the bot looks 30 times a second. Measured on five captures: the rhythm of a run of jump-shots is the swing + the user's gap (0.915 s on JenkinsJob2, 0.796 s on the reference, 0.705 s with Meba), not the jump's own cycle; walking, climbing, the jump and the reach follow the rule from Speed, Jump and Keen Eyes within 0.5-2 %; the hands are the same on both characters; the user holds the attack key when standing (22 % of JenkinsJob2's casts) and rests 23 % of the reference's time. Every number is now read from the character file (the facts), from the run, or from the style file in units that hold no character (PLAN-motor E7); every live gate is split into "works on any character" (pass / fail on JenkinsJob2, Perion Street Corner) and "like the user" (reported beside the user's). **NEXT: M1b** (Opus, high; no game, no GPU). M3 needs the rate session (`bot-fps`) merged | PLAN-motor.md / PLAN-utility.md, "Session prompts" (M1b first), on branch `motor-build` |
+  30 gated); recordings stay 60. **Half built on `bot-fps` (288c730, pushed, not merged):** the rate is in (`runtime/pace.py`, pytest 731 green, tick 17.4 ms); steps 1-2 answered "yes and yes", not built yet.
+  Step 4 live: missed, closed as it is on the user's word (Open items). The main folder's untracked `tools\perc\fps\` (= 0073b16) blocks the merge: the user deletes it. **NEXT (Opus, medium): steps 1-2 and "Done", `docs/prompts/bot-fps.md`, "State".**
+- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, decba56): PLAN-motor M1 (`--motor new`), the amendment
+  of 2026-12-10 (both plans, the profiles, `tools/brain/amend_*.py`), 1658114 (brain v2's claw throws 0-250 px). `dev` (with
+  the 12-09 client patch's assets, b190a65) is not merged into it: its HANDOFF.md is a copy of this one. `bot-fps`: the rate session's; `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is): the two player fixes it graded.

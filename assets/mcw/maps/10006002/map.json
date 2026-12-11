@@ -79,7 +79,18 @@
    "groupId": 0
   }
  },
- "ladderRopes": [],
+ "ladderRopes": [
+  {
+   "index": 1,
+   "x": 192,
+   "y1": -12,
+   "y2": 194,
+   "isLadder": true,
+   "uf": 1,
+   "page": 2,
+   "piece": 8
+  }
+ ],
  "mobs": [],
  "npcs": [
   {
@@ -198,7 +209,7 @@
   ],
   "front_backs": 0,
   "covered": {
-   "1": 0.5429,
+   "1": 0.5467,
    "3": 0.4209
   }
  }

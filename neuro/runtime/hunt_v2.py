@@ -5,6 +5,13 @@ the scene camera can work (runner.refuse: a clean map, the native window). The s
 (lost mid-hunt, or not found yet at the start) -> every key released, no brain step, until it is found again (logged
 both ways; HANDOFF TODO: handle it properly as cases come up live). ticks.jsonl as usual, with timings.self (our
 state), timings.v2 (mode, target, travel) and timings.held.
+
+THE RATE (the user, 2026-12-10; runtime/pace.py): the loop looks cfg.perception.bot_fps times a second (30; --bot-fps),
+not as fast as it can. The Pacer takes the capture's 60 frames one at a time, hands every one to serve's recording
+(`rig.tap`: a recording stays at 60) and gives the loop every Nth; a tick whose work ran past its slot is counted
+late, never hidden. The hunt's own saved frames (--frames-png, --video, --frames-every) are of the ticks: at the
+bot's rate. The log's `rate:` line at the end: the rate asked and reached, the gap between perceived frames, the
+late ticks; the `speed:` line is the tick's WORK (perceive + brain), without the wait for its frame.
 """
 import json
 import time
@@ -13,6 +20,7 @@ import traceback
 from ..brain.brain_v2 import BrainV2
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from . import window
+from .pace import Pacer, checked_grab
 from ..nav.selfstate import SelfTracker
 from ..perception.perceiver import Perceiver
 from .exp_meter import ExpMeter
@@ -51,22 +59,15 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
     status, start, frames_n = "ok", time.perf_counter(), 0
     speed = []                                   # (tick ms, perceiver parts) per tick: the speed line at the end
     lost_t, lost_n, n_lost = 0.0, 0, 0           # the scene camera: lost since (s), ticks so far, pauses
-    tap = getattr(rig, "tap", None)
+    pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))
+    say(f"rate: the bot looks {pacer.bot_fps} times a second (1 of every {pacer.every} frames of the capture's 60; a "
+        "recording gets every frame)")
     try:
         while (reason := until()) is None:
             try:
                 tick0 = time.perf_counter()
-                if not kb.focused():
-                    raise FocusLost()
-                window.guard(screen)
-                frame = screen.grab()
-                if not kb.focused():
-                    raise FocusLost()
-                window.guard(screen)                 # aimed before and after: the frame is the whole game picture
+                frame, tg = pacer.next()             # every frame on the way went to serve's F5 / F6 recording
                 frames_n += 1
-                tg = time.perf_counter()
-                if tap is not None:                  # serve's F5 / F6 recording: only queues the frame
-                    tap(frame, tg)
                 t = tg - t0
                 if motor is not None:                # the heartbeat; our keys sent up to this frame -> the tracker
                     obs = perceiver.observe(frame, t, screen.cursor(), keys=motor.tick(t))
@@ -102,7 +103,7 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
                            "v2": brain.snapshot(), "paused": "scene camera" if lost_n else None}
                 if getattr(perceiver, "parts", None):
                     timings["parts"] = perceiver.parts
-                speed.append((1000 * (tb - tick0), dict(getattr(perceiver, "parts", None) or {})))
+                speed.append((1000 * (tb - tg), dict(getattr(perceiver, "parts", None) or {})))
                 rec.tick(frame, obs, [], brain.mode, timings, facts=getattr(perceiver, "facts", None))
                 if stop:
                     driver.release_all()
@@ -115,6 +116,7 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
                 paused = time.perf_counter()
                 back = window.wait_back(screen, kb.focused, hz, say, lambda: until() is None, e)
                 exp.pause(time.perf_counter() - paused)
+                pacer.reset()                        # no gap counted across the pause; the next frame is perceived
                 if back:
                     say("resumed")
                     brain.reset(driver)
@@ -146,6 +148,7 @@ def hunt_v2(rig, rec, t0: float, until, area=None) -> str:
     say("reach learned (dx band: hits/n) " + json.dumps({k: list(v) for k, v in brain.reach.learned().items()}))
     say("stats " + json.dumps(dict(st, frames=frames_n, fps=round(frames_n / max(elapsed, 1e-6), 1))))
     say(speed_line(speed))
+    say(pacer.line())
     return status
 
 
@@ -156,8 +159,9 @@ def describe_platform(nav, pid) -> str:
 
 
 def speed_line(speed) -> str:
-    """'speed: tick p50 / p90 ms, parts p50' over the hunt's ticks - compare with tools/perf/bench.py (the replay
-    regression test's numbers; live adds the capture and the game's own GPU load)."""
+    """'speed: tick p50 / p90 ms, parts p50' over the hunt's ticks - a tick's WORK (perceive + brain), without the
+    wait for its frame (the rate: Pacer.line); compare with tools/perf/bench.py (the replay regression test's
+    numbers; live adds the game's own GPU load)."""
     if not speed:
         return "speed: no ticks"
     ticks = sorted(t for t, _ in speed)
@@ -165,4 +169,4 @@ def speed_line(speed) -> str:
     med = {k: sorted(p.get(k, 0.0) for _, p in speed)[len(speed) // 2] for k in names}
     parts = ", ".join(f"{k} {v:.1f}" for k, v in sorted(med.items(), key=lambda kv: -kv[1]) if v >= 0.05)
     p50, p90 = ticks[len(ticks) // 2], ticks[int(0.9 * (len(ticks) - 1))]
-    return f"speed: tick p50 {p50:.1f} ms ({1000 / p50:.1f} fps), p90 {p90:.1f} ms; perceive parts p50 [{parts}]"
+    return f"speed: tick work p50 {p50:.1f} ms, p90 {p90:.1f} ms; perceive parts p50 [{parts}]"

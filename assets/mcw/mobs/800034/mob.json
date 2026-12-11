@@ -5,25 +5,25 @@
  "info": {
   "link": "0000063",
   "level": 49,
-  "exp": 127,
+  "exp": 222,
   "maxHP": 9999,
   "maxMP": 150,
   "speed": -70,
   "bodyAttack": 1,
-  "PADamage": 282,
-  "PDDamage": 10,
-  "MADamage": 282,
-  "MDDamage": 20,
-  "acc": 114,
-  "eva": 24,
+  "PADamage": 1192,
+  "PDDamage": 999,
+  "MADamage": 1192,
+  "MDDamage": 999,
+  "acc": 194,
+  "eva": 21,
   "undead": 1,
-  "pushed": 2750,
+  "pushed": 1350,
   "hpRecovery": 999,
   "mpRecovery": 10,
-  "elemAttr": "F3H3S2",
   "fs": 10.0,
   "summonType": 1,
   "hideLevel": 0,
+  "invincible": 1,
   "attack": {
    "0": {
     "action": 1,
@@ -31,7 +31,8 @@
     "type": 1,
     "afterDelay": 3000
    }
-  }
+  },
+  "elemAttr": "F3H3S2"
  },
  "framebooks": {
   "stand": 6,

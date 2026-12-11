@@ -12,8 +12,13 @@ paths:
 - **One perception:** the scene model (the map drawn from the client files), the scene camera, the difference
   to the frame, the fit of mob sprites over the known scenery, the tracker (`world.py`). No fallback path: a map
   without a clean scene model, or a window that is not native 1366x768, does not start a hunt.
-- **The targets** (the user, 2026-11-16): capped at 60 frames a second, as close to 100 % accuracy as possible
-  for platforms, mobs and the player, the picture looked at once.
+- **The targets** (the user, 2026-11-16): as close to 100 % accuracy as possible for platforms, mobs and the
+  player, the picture looked at once.
+- **The rate (the user, 2026-12-10; it replaces 2026-11-16's "capped at 60"):** the live bot looks 30 times a
+  second. The rate is a variable (`--bot-fps`, a divisor of 60): only 30 is gated, any other is an experiment.
+  Recordings stay at 60. No rule counts frames: a window, a speed or a timeout is in seconds. Until
+  `docs/prompts/bot-fps.md` is built the loop still takes the newest of dxcam's 60 as fast as it can (~55). The
+  measurement behind it: `F:\dev\maple-corpus\work\fps30\REPORT.md`.
 - **The reference is a look by eye.** Detection and tracking are graded against labels made by viewing frames
   (`tools/perc/label_eval.py`, labels beside the run or in the bank's `labels\`), never against another tool of
   the same family.

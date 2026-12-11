@@ -955,140 +955,140 @@
    "levels": {
     "1": {
      "damage": 70,
-     "h": "HP -8; MP -6; Damage 70%; Range +130",
+     "h": "HP -8; MP -6; Damage 70%; Range 130 on hit",
      "hpCon": 8,
      "mpCon": 6,
      "range": 130
     },
     "10": {
      "damage": 97,
-     "h": "HP -11; MP -9; Damage 97%; Range +130",
+     "h": "HP -11; MP -9; Damage 97%; Range 130 on hit",
      "hpCon": 11,
      "mpCon": 9,
      "range": 130
     },
     "11": {
      "damage": 100,
-     "h": "HP -11; MP -9; Damage 100%; Range +150",
+     "h": "HP -11; MP -9; Damage 100%; Range 150 on hit",
      "hpCon": 11,
      "mpCon": 9,
      "range": 150
     },
     "12": {
      "damage": 103,
-     "h": "HP -12; MP -10; Damage 103%; Range +150",
+     "h": "HP -12; MP -10; Damage 103%; Range 150 on hit",
      "hpCon": 12,
      "mpCon": 10,
      "range": 150
     },
     "13": {
      "damage": 106,
-     "h": "HP -12; MP -10; Damage 106%; Range +150",
+     "h": "HP -12; MP -10; Damage 106%; Range 150 on hit",
      "hpCon": 12,
      "mpCon": 10,
      "range": 150
     },
     "14": {
      "damage": 109,
-     "h": "HP -13; MP -11; Damage 109%; Range +150",
+     "h": "HP -13; MP -11; Damage 109%; Range 150 on hit",
      "hpCon": 13,
      "mpCon": 11,
      "range": 150
     },
     "15": {
      "damage": 112,
-     "h": "HP -13; MP -11; Damage 112%; Range +150",
+     "h": "HP -13; MP -11; Damage 112%; Range 150 on hit",
      "hpCon": 13,
      "mpCon": 11,
      "range": 150
     },
     "16": {
      "damage": 115,
-     "h": "HP -14; MP -12; Damage 115%; Range +150",
+     "h": "HP -14; MP -12; Damage 115%; Range 150 on hit",
      "hpCon": 14,
      "mpCon": 12,
      "range": 150
     },
     "17": {
      "damage": 118,
-     "h": "HP -14; MP -12; Damage 118%; Range +150",
+     "h": "HP -14; MP -12; Damage 118%; Range 150 on hit",
      "hpCon": 14,
      "mpCon": 12,
      "range": 150
     },
     "18": {
      "damage": 121,
-     "h": "HP -15; MP -13; Damage 121%; Range +150",
+     "h": "HP -15; MP -13; Damage 121%; Range 150 on hit",
      "hpCon": 15,
      "mpCon": 13,
      "range": 150
     },
     "19": {
      "damage": 124,
-     "h": "HP -15; MP -13; Damage 124%; Range +150",
+     "h": "HP -15; MP -13; Damage 124%; Range 150 on hit",
      "hpCon": 15,
      "mpCon": 13,
      "range": 150
     },
     "2": {
      "damage": 73,
-     "h": "HP -8; MP -6; Damage 73%; Range +130",
+     "h": "HP -8; MP -6; Damage 73%; Range 130 on hit",
      "hpCon": 8,
      "mpCon": 6,
      "range": 130
     },
     "20": {
      "damage": 130,
-     "h": "HP -16; MP -14; Damage 130%; Range +150",
+     "h": "HP -16; MP -14; Damage 130%; Range 150 on hit",
      "hpCon": 16,
      "mpCon": 14,
      "range": 150
     },
     "3": {
      "damage": 76,
-     "h": "HP -8; MP -6; Damage 76%; Range +130",
+     "h": "HP -8; MP -6; Damage 76%; Range 130 on hit",
      "hpCon": 8,
      "mpCon": 6,
      "range": 130
     },
     "4": {
      "damage": 79,
-     "h": "HP -9; MP -7; Damage 79%; Range +130",
+     "h": "HP -9; MP -7; Damage 79%; Range 130 on hit",
      "hpCon": 9,
      "mpCon": 7,
      "range": 130
     },
     "5": {
      "damage": 82,
-     "h": "HP -9; MP -7; Damage 82%; Range +130",
+     "h": "HP -9; MP -7; Damage 82%; Range 130 on hit",
      "hpCon": 9,
      "mpCon": 7,
      "range": 130
     },
     "6": {
      "damage": 85,
-     "h": "HP -9; MP -7; Damage 85%; Range +130",
+     "h": "HP -9; MP -7; Damage 85%; Range 130 on hit",
      "hpCon": 9,
      "mpCon": 7,
      "range": 130
     },
     "7": {
      "damage": 88,
-     "h": "HP -9; MP -7; Damage 88%; Range +130",
+     "h": "HP -9; MP -7; Damage 88%; Range 130 on hit",
      "hpCon": 9,
      "mpCon": 7,
      "range": 130
     },
     "8": {
      "damage": 91,
-     "h": "HP -10; MP -8; Damage 91%; Range +130",
+     "h": "HP -10; MP -8; Damage 91%; Range 130 on hit",
      "hpCon": 10,
      "mpCon": 8,
      "range": 130
     },
     "9": {
      "damage": 94,
-     "h": "HP -10; MP -8; Damage 94%; Range +130",
+     "h": "HP -10; MP -8; Damage 94%; Range 130 on hit",
      "hpCon": 10,
      "mpCon": 8,
      "range": 130
@@ -1360,7 +1360,7 @@
   },
   "1301000": {
    "condition": "attack",
-   "desc": "[Master Level: 30]\\nUsing attack skills has a chance to enable the Final Attack skill for 60 sec. While enabled, the skill can be used, dealing heavy damage to a single enemy and absorbing some of the damage dealt as HP. The most one can absorb at once is 15% of the character's Max HP, and can't absorb more than the Max HP of the enemy. Only applies when equipped with a spear.\\nRequired Skill: #cAt least Level 3 Spear Mastery#",
+   "desc": "[Master Level: 30]\\nUsing attack skills has a chance to enable the Final Attack skill for 60 sec. While enabled, the skill can be used, dealing heavy piercing damage to a single enemy. The attack absorbs a portion of the damage dealt as HP, but only once every 30 seconds. The most one can absorb at once is 10% of the character's Max HP, and can't absorb more than the Max HP of the enemy. Only applies when equipped with a spear.\\nRequired Skill: #cAt least Level 3 Spear Mastery#",
    "finalAttack": 1,
    "id": 1301000,
    "job": 130,
@@ -1676,7 +1676,7 @@
    "weapon": 43
   },
   "1301001": {
-   "desc": "[Master Level: 30]\\nUsing attack skills has a chance to enable the Final Attack skill for 60 sec. While enabled, the skill can be used, dealing heavy damage to a single enemy and absorbing some of the damage dealt as HP. The most one can absorb at once is 15% of the character's Max HP, and can't absorb more than the Max HP of the enemy. Only applies when equipped with a polearm.\\nRequired Skill: #cAt least Level 3 Polearm Mastery#",
+   "desc": "[Master Level: 30]\\nUsing attack skills has a chance to enable the Final Attack skill for 60 sec. While enabled, the skill can be used, dealing heavy slashing damage to a single enemy. The attack absorbs a portion of the damage dealt as HP, but only once every 30 seconds. The most one can absorb at once is 10% of the character's Max HP, and can't absorb more than the Max HP of the enemy. Only applies when equipped with a polearm.\\nRequired Skill: #cAt least Level 3 Polearm Mastery#",
    "id": 1301001,
    "job": 130,
    "levels": {
@@ -2542,14 +2542,14 @@
     "1": {
      "cooltime": 2,
      "damage": 60,
-     "h": "MP -35; Rush, with 130 in distance; Damage 60%",
+     "h": "MP -35; Rush, with 140 in distance; Damage 60%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 35,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2558,14 +2558,14 @@
     "10": {
      "cooltime": 2,
      "damage": 69,
-     "h": "MP -26; Rush, with 150 in distance; Damage 69%",
+     "h": "MP -26; Rush, with 160 in distance; Damage 69%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 26,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2574,14 +2574,14 @@
     "11": {
      "cooltime": 2,
      "damage": 69,
-     "h": "MP -25; Rush, with 150 in distance; Damage 70%",
+     "h": "MP -25; Rush, with 160 in distance; Damage 70%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 25,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2590,14 +2590,14 @@
     "12": {
      "cooltime": 2,
      "damage": 71,
-     "h": "MP -24; Rush, with 150 in distance; Damage 71%",
+     "h": "MP -24; Rush, with 160 in distance; Damage 71%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 24,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2606,14 +2606,14 @@
     "13": {
      "cooltime": 2,
      "damage": 72,
-     "h": "MP -23; Rush, with 150 in distance; Damage 72%",
+     "h": "MP -23; Rush, with 160 in distance; Damage 72%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 23,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2622,14 +2622,14 @@
     "14": {
      "cooltime": 2,
      "damage": 74,
-     "h": "MP -22; Rush, with 150 in distance; Damage 73%",
+     "h": "MP -22; Rush, with 160 in distance; Damage 73%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 22,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2638,14 +2638,14 @@
     "15": {
      "cooltime": 2,
      "damage": 74,
-     "h": "MP -21; Rush, with 150 in distance; Damage 74%",
+     "h": "MP -21; Rush, with 160 in distance; Damage 74%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 21,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2654,14 +2654,14 @@
     "16": {
      "cooltime": 2,
      "damage": 75,
-     "h": "MP -20; Rush, with 150 in distance; Damage 75%",
+     "h": "MP -20; Rush, with 160 in distance; Damage 75%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 20,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2670,14 +2670,14 @@
     "17": {
      "cooltime": 2,
      "damage": 76,
-     "h": "MP -19; Rush, with 150 in distance; Damage 76%",
+     "h": "MP -19; Rush, with 160 in distance; Damage 76%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 19,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2686,14 +2686,14 @@
     "18": {
      "cooltime": 2,
      "damage": 77,
-     "h": "MP -18; Rush, with 150 in distance; Damage 77%",
+     "h": "MP -18; Rush, with 160 in distance; Damage 77%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 18,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2702,14 +2702,14 @@
     "19": {
      "cooltime": 2,
      "damage": 78,
-     "h": "MP -17; Rush, with 150 in distance; Damage 78%",
+     "h": "MP -17; Rush, with 160 in distance; Damage 78%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 17,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2718,14 +2718,14 @@
     "2": {
      "cooltime": 2,
      "damage": 61,
-     "h": "MP -34; Rush, with 130 in distance; Damage 61%",
+     "h": "MP -34; Rush, with 140 in distance; Damage 61%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 34,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2734,14 +2734,14 @@
     "20": {
      "cooltime": 2,
      "damage": 80,
-     "h": "MP -15; Rush, with 150 in distance; Damage 80%",
+     "h": "MP -15; Rush, with 160 in distance; Damage 80%",
      "lt": [
       -220,
       -50
      ],
      "mobCount": 6,
      "mpCon": 15,
-     "range": 150,
+     "range": 160,
      "rb": [
       0,
       0
@@ -2750,14 +2750,14 @@
     "3": {
      "cooltime": 2,
      "damage": 62,
-     "h": "MP -33; Rush, with 130 in distance; Damage 62%",
+     "h": "MP -33; Rush, with 140 in distance; Damage 62%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 33,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2766,14 +2766,14 @@
     "4": {
      "cooltime": 2,
      "damage": 63,
-     "h": "MP -32; Rush, with 130 in distance; Damage 63%",
+     "h": "MP -32; Rush, with 140 in distance; Damage 63%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 32,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2782,14 +2782,14 @@
     "5": {
      "cooltime": 2,
      "damage": 64,
-     "h": "MP -31; Rush, with 130 in distance; Damage 64%",
+     "h": "MP -31; Rush, with 140 in distance; Damage 64%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 31,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2798,14 +2798,14 @@
     "6": {
      "cooltime": 2,
      "damage": 65,
-     "h": "MP -30; Rush, with 130 in distance; Damage 65%",
+     "h": "MP -30; Rush, with 140 in distance; Damage 65%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 30,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2814,14 +2814,14 @@
     "7": {
      "cooltime": 2,
      "damage": 66,
-     "h": "MP -29; Rush, with 130 in distance; Damage 66%",
+     "h": "MP -29; Rush, with 140 in distance; Damage 66%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 29,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2830,14 +2830,14 @@
     "8": {
      "cooltime": 2,
      "damage": 67,
-     "h": "MP -28; Rush, with 130 in distance; Damage 67%",
+     "h": "MP -28; Rush, with 140 in distance; Damage 67%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 28,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2846,14 +2846,14 @@
     "9": {
      "cooltime": 2,
      "damage": 68,
-     "h": "MP -27; Rush, with 130 in distance; Damage 68%",
+     "h": "MP -27; Rush, with 140 in distance; Damage 68%",
      "lt": [
       -200,
       -50
      ],
      "mobCount": 6,
      "mpCon": 27,
-     "range": 130,
+     "range": 140,
      "rb": [
       0,
       0
@@ -2866,6 +2866,208 @@
    "type": null,
    "weapon": 43,
    "weapon2": 44
+  },
+  "1301006": {
+   "desc": null,
+   "id": 1301006,
+   "job": 130,
+   "levels": {
+    "1": {
+     "cooltime": 30
+    },
+    "10": {
+     "cooltime": 30
+    },
+    "11": {
+     "cooltime": 30
+    },
+    "12": {
+     "cooltime": 30
+    },
+    "13": {
+     "cooltime": 30
+    },
+    "14": {
+     "cooltime": 30
+    },
+    "15": {
+     "cooltime": 30
+    },
+    "16": {
+     "cooltime": 30
+    },
+    "17": {
+     "cooltime": 30
+    },
+    "18": {
+     "cooltime": 30
+    },
+    "19": {
+     "cooltime": 30
+    },
+    "2": {
+     "cooltime": 30
+    },
+    "20": {
+     "cooltime": 30
+    },
+    "21": {
+     "cooltime": 30
+    },
+    "22": {
+     "cooltime": 30
+    },
+    "23": {
+     "cooltime": 30
+    },
+    "24": {
+     "cooltime": 30
+    },
+    "25": {
+     "cooltime": 30
+    },
+    "26": {
+     "cooltime": 30
+    },
+    "27": {
+     "cooltime": 30
+    },
+    "28": {
+     "cooltime": 30
+    },
+    "29": {
+     "cooltime": 30
+    },
+    "3": {
+     "cooltime": 30
+    },
+    "30": {
+     "cooltime": 30
+    },
+    "4": {
+     "cooltime": 30
+    },
+    "5": {
+     "cooltime": 30
+    },
+    "6": {
+     "cooltime": 30
+    },
+    "7": {
+     "cooltime": 30
+    },
+    "8": {
+     "cooltime": 30
+    },
+    "9": {
+     "cooltime": 30
+    }
+   },
+   "master": 30,
+   "name": null,
+   "passive": false,
+   "type": null
+  },
+  "1301007": {
+   "desc": null,
+   "id": 1301007,
+   "job": 130,
+   "levels": {
+    "1": {
+     "cooltime": 30
+    },
+    "10": {
+     "cooltime": 30
+    },
+    "11": {
+     "cooltime": 30
+    },
+    "12": {
+     "cooltime": 30
+    },
+    "13": {
+     "cooltime": 30
+    },
+    "14": {
+     "cooltime": 30
+    },
+    "15": {
+     "cooltime": 30
+    },
+    "16": {
+     "cooltime": 30
+    },
+    "17": {
+     "cooltime": 30
+    },
+    "18": {
+     "cooltime": 30
+    },
+    "19": {
+     "cooltime": 30
+    },
+    "2": {
+     "cooltime": 30
+    },
+    "20": {
+     "cooltime": 30
+    },
+    "21": {
+     "cooltime": 30
+    },
+    "22": {
+     "cooltime": 30
+    },
+    "23": {
+     "cooltime": 30
+    },
+    "24": {
+     "cooltime": 30
+    },
+    "25": {
+     "cooltime": 30
+    },
+    "26": {
+     "cooltime": 30
+    },
+    "27": {
+     "cooltime": 30
+    },
+    "28": {
+     "cooltime": 30
+    },
+    "29": {
+     "cooltime": 30
+    },
+    "3": {
+     "cooltime": 30
+    },
+    "30": {
+     "cooltime": 30
+    },
+    "4": {
+     "cooltime": 30
+    },
+    "5": {
+     "cooltime": 30
+    },
+    "6": {
+     "cooltime": 30
+    },
+    "7": {
+     "cooltime": 30
+    },
+    "8": {
+     "cooltime": 30
+    },
+    "9": {
+     "cooltime": 30
+    }
+   },
+   "master": 30,
+   "name": null,
+   "passive": false,
+   "type": null
   },
   "3000000": {
    "desc": "[Master Level: 15]\\nIncreases Critical Rate and Critical Damage.",
@@ -3641,152 +3843,257 @@
     "1": {
      "attackCount": 1,
      "damage": 105,
-     "h": "MP -12; Damage 105%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -12; Damage 105%, Knockbacks up to 3 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 3,
      "mpCon": 12,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "10": {
      "attackCount": 1,
      "damage": 150,
-     "h": "MP -10; Damage 150%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "h": "MP -10; Damage 150%, Knockbacks up to 4 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 4,
      "mpCon": 10,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     },
     "11": {
      "attackCount": 1,
      "damage": 155,
-     "h": "MP -9; Damage 155%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "h": "MP -9; Damage 155%, Knockbacks up to 5 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 5,
      "mpCon": 9,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     },
     "12": {
      "attackCount": 1,
      "damage": 160,
-     "h": "MP -9; Damage 160%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "h": "MP -9; Damage 160%, Knockbacks up to 5 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 5,
      "mpCon": 9,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     },
     "13": {
      "attackCount": 1,
      "damage": 165,
-     "h": "MP -9; Damage 165%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "h": "MP -9; Damage 165%, Knockbacks up to 5 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 5,
      "mpCon": 9,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     },
     "14": {
      "attackCount": 1,
      "damage": 170,
-     "h": "MP -9; Damage 170%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "h": "MP -9; Damage 170%, Knockbacks up to 5 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 5,
      "mpCon": 9,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     },
     "15": {
      "attackCount": 1,
      "damage": 180,
-     "h": "MP -8; Damage 180%, Knockbacks up to 4 enemies by 200; Range +90",
-     "mobCount": 4,
+     "h": "MP -8; Damage 180%, Knockbacks up to 6 enemies by 200; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 6,
      "mpCon": 8,
      "prop": 100,
-     "range": 90,
+     "rb": [
+      0,
+      0
+     ],
      "x": 200
     },
     "2": {
      "attackCount": 1,
      "damage": 110,
-     "h": "MP -12; Damage 110%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -12; Damage 110%, Knockbacks up to 3 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 3,
      "mpCon": 12,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "3": {
      "attackCount": 1,
      "damage": 115,
-     "h": "MP -11; Damage 115%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -11; Damage 115%, Knockbacks up to 3 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 3,
      "mpCon": 11,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "4": {
      "attackCount": 1,
      "damage": 120,
-     "h": "MP -11; Damage 120%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -11; Damage 120%, Knockbacks up to 3 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 3,
      "mpCon": 11,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "5": {
      "attackCount": 1,
      "damage": 125,
-     "h": "MP -11; Damage 125%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -11; Damage 125%, Knockbacks up to 3 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 3,
      "mpCon": 11,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "6": {
      "attackCount": 1,
      "damage": 130,
-     "h": "MP -11; Damage 130%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -11; Damage 130%, Knockbacks up to 4 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 4,
      "mpCon": 11,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "7": {
      "attackCount": 1,
      "damage": 135,
-     "h": "MP -10; Damage 135%, Knockbacks up to 2 enemies by 140; Range +30",
-     "mobCount": 2,
+     "h": "MP -10; Damage 135%, Knockbacks up to 4 enemies by 160; Range 130",
+     "lt": [
+      -130,
+      -80
+     ],
+     "mobCount": 4,
      "mpCon": 10,
      "prop": 100,
-     "range": 30,
-     "x": 140
+     "rb": [
+      0,
+      0
+     ],
+     "x": 160
     },
     "8": {
      "attackCount": 1,
-     "damage": 170,
-     "h": "MP -10; Damage 140%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "damage": 140,
+     "h": "MP -10; Damage 140%, Knockbacks up to 4 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 4,
      "mpCon": 10,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     },
     "9": {
      "attackCount": 1,
      "damage": 145,
-     "h": "MP -10; Damage 145%, Knockbacks up to 3 enemies by 170; Range +60",
-     "mobCount": 3,
+     "h": "MP -10; Damage 145%, Knockbacks up to 4 enemies by 180; Range 150",
+     "lt": [
+      -150,
+      -80
+     ],
+     "mobCount": 4,
      "mpCon": 10,
      "prop": 100,
-     "range": 60,
-     "x": 170
+     "rb": [
+      0,
+      0
+     ],
+     "x": 180
     }
    },
    "master": 15,
@@ -4447,8 +4754,8 @@
     "1": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 60,
-     "h": "MP -8; Damage 60%",
+     "damage": 50,
+     "h": "MP -8; Damage 50%",
      "mobCount": 1,
      "mpCon": 8,
      "x": 30,
@@ -4458,8 +4765,8 @@
     "10": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 96,
-     "h": "MP -11; Damage 96%",
+     "damage": 86,
+     "h": "MP -11; Damage 86%",
      "mobCount": 1,
      "mpCon": 11,
      "x": 30,
@@ -4469,8 +4776,8 @@
     "11": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 100,
-     "h": "MP -11; Damage 100%",
+     "damage": 90,
+     "h": "MP -11; Damage 90%",
      "mobCount": 1,
      "mpCon": 11,
      "x": 30,
@@ -4480,8 +4787,8 @@
     "12": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 104,
-     "h": "MP -12; Damage 104%",
+     "damage": 94,
+     "h": "MP -12; Damage 94%",
      "mobCount": 1,
      "mpCon": 12,
      "x": 30,
@@ -4491,8 +4798,8 @@
     "13": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 108,
-     "h": "MP -12; Damage 108%",
+     "damage": 98,
+     "h": "MP -12; Damage 98%",
      "mobCount": 1,
      "mpCon": 12,
      "x": 30,
@@ -4502,8 +4809,8 @@
     "14": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 112,
-     "h": "MP -13; Damage 112%",
+     "damage": 102,
+     "h": "MP -13; Damage 102%",
      "mobCount": 1,
      "mpCon": 13,
      "x": 30,
@@ -4513,8 +4820,8 @@
     "15": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 116,
-     "h": "MP -13; Damage 116%",
+     "damage": 106,
+     "h": "MP -13; Damage 106%",
      "mobCount": 1,
      "mpCon": 13,
      "x": 30,
@@ -4524,8 +4831,8 @@
     "16": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 120,
-     "h": "MP -14; Damage 120%",
+     "damage": 110,
+     "h": "MP -14; Damage 110%",
      "mobCount": 1,
      "mpCon": 14,
      "x": 30,
@@ -4535,8 +4842,8 @@
     "17": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 124,
-     "h": "MP -14; Damage 124%",
+     "damage": 114,
+     "h": "MP -14; Damage 114%",
      "mobCount": 1,
      "mpCon": 14,
      "x": 30,
@@ -4546,8 +4853,8 @@
     "18": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 128,
-     "h": "MP -15; Damage 128%",
+     "damage": 118,
+     "h": "MP -15; Damage 118%",
      "mobCount": 1,
      "mpCon": 15,
      "x": 30,
@@ -4557,8 +4864,8 @@
     "19": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 132,
-     "h": "MP -15; Damage 132%",
+     "damage": 122,
+     "h": "MP -15; Damage 122%",
      "mobCount": 1,
      "mpCon": 15,
      "x": 30,
@@ -4568,8 +4875,8 @@
     "2": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 64,
-     "h": "MP -8; Damage 64%",
+     "damage": 54,
+     "h": "MP -8; Damage 54%",
      "mobCount": 1,
      "mpCon": 8,
      "x": 30,
@@ -4579,8 +4886,8 @@
     "20": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 140,
-     "h": "MP -16; Damage 140%",
+     "damage": 130,
+     "h": "MP -16; Damage 130%",
      "mobCount": 1,
      "mpCon": 16,
      "x": 30,
@@ -4590,8 +4897,8 @@
     "3": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 68,
-     "h": "MP -8; Damage 68%",
+     "damage": 58,
+     "h": "MP -8; Damage 58%",
      "mobCount": 1,
      "mpCon": 8,
      "x": 30,
@@ -4601,8 +4908,8 @@
     "4": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 72,
-     "h": "MP -8; Damage 72%",
+     "damage": 62,
+     "h": "MP -8; Damage 62%",
      "mobCount": 1,
      "mpCon": 8,
      "x": 30,
@@ -4612,8 +4919,8 @@
     "5": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 76,
-     "h": "MP -9; Damage 76%",
+     "damage": 66,
+     "h": "MP -9; Damage 66%",
      "mobCount": 1,
      "mpCon": 9,
      "x": 30,
@@ -4623,8 +4930,8 @@
     "6": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 80,
-     "h": "MP -9; Damage 80%",
+     "damage": 70,
+     "h": "MP -9; Damage 70%",
      "mobCount": 1,
      "mpCon": 9,
      "x": 30,
@@ -4634,8 +4941,8 @@
     "7": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 84,
-     "h": "MP -9; Damage 84%",
+     "damage": 74,
+     "h": "MP -9; Damage 74%",
      "mobCount": 1,
      "mpCon": 9,
      "x": 30,
@@ -4645,8 +4952,8 @@
     "8": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 88,
-     "h": "MP -10; Damage 88%",
+     "damage": 78,
+     "h": "MP -10; Damage 78%",
      "mobCount": 1,
      "mpCon": 10,
      "x": 30,
@@ -4656,8 +4963,8 @@
     "9": {
      "attackCount": 1,
      "bulletCount": 2,
-     "damage": 92,
-     "h": "MP -10; Damage 92%",
+     "damage": 82,
+     "h": "MP -10; Damage 82%",
      "mobCount": 1,
      "mpCon": 10,
      "x": 30,
@@ -4968,149 +5275,129 @@
    "type": null
   },
   "4100002": {
-   "desc": "[Master Level: 20]\\nRecovers additional HP and MP with a certain chance when landing a critical hit. Cannot recover again within 30 seconds after a recovery.",
+   "desc": "[Master Level: 20]\\nRecovers additional HP with a certain chance when landing a critical hit. Cannot recover again within 30 seconds?after a recovery.",
    "id": 4100002,
    "job": 410,
    "levels": {
     "1": {
      "cooltime": 30,
-     "h": "Recover 1% HP and 1% MP with a 20% chance when landing a critical hit",
+     "h": "Recover 1% HP with a 20% chance when landing a critical hit",
      "prop": 20,
-     "x": 1,
-     "y": 1
+     "x": 1
     },
     "10": {
      "cooltime": 30,
-     "h": "Recover 5% HP and 5% MP with a 56% chance when landing a critical hit",
+     "h": "Recover 5% HP with a 56% chance when landing a critical hit",
      "prop": 56,
-     "x": 5,
-     "y": 5
+     "x": 5
     },
     "11": {
      "cooltime": 30,
-     "h": "Recover 5% HP and 5% MP with a 60% chance when landing a critical hit",
+     "h": "Recover 5% HP with a 60% chance when landing a critical hit",
      "prop": 60,
-     "x": 5,
-     "y": 5
+     "x": 5
     },
     "12": {
      "cooltime": 30,
-     "h": "Recover 6% HP and 6% MP with a 64% chance when landing a critical hit",
+     "h": "Recover 6% HP with a 64% chance when landing a critical hit",
      "prop": 64,
-     "x": 6,
-     "y": 6
+     "x": 6
     },
     "13": {
      "cooltime": 30,
-     "h": "Recover 6% HP and 6% MP with a 68% chance when landing a critical hit",
+     "h": "Recover 6% HP with a 68% chance when landing a critical hit",
      "prop": 68,
-     "x": 6,
-     "y": 6
+     "x": 6
     },
     "14": {
      "cooltime": 30,
-     "h": "Recover 7% HP and 7% MP with a 72% chance when landing a critical hit",
+     "h": "Recover 7% HP with a 72% chance when landing a critical hit",
      "prop": 72,
-     "x": 7,
-     "y": 7
+     "x": 7
     },
     "15": {
      "cooltime": 30,
-     "h": "Recover 7% HP and 7% MP with a 76% chance when landing a critical hit",
+     "h": "Recover 7% HP with a 76% chance when landing a critical hit",
      "prop": 76,
-     "x": 7,
-     "y": 7
+     "x": 7
     },
     "16": {
      "cooltime": 30,
-     "h": "Recover 8% HP and 8% MP with a 80% chance when landing a critical hit",
+     "h": "Recover 8% HP with an 80% chance when landing a critical hit",
      "prop": 80,
-     "x": 8,
-     "y": 8
+     "x": 8
     },
     "17": {
      "cooltime": 30,
-     "h": "Recover 8% HP and 8% MP with a 84% chance when landing a critical hit",
+     "h": "Recover 8% HP with an 84% chance when landing a critical hit",
      "prop": 84,
-     "x": 8,
-     "y": 8
+     "x": 8
     },
     "18": {
      "cooltime": 30,
-     "h": "Recover 9% HP and 9% MP with a 88% chance when landing a critical hit",
+     "h": "Recover 9% HP with an 88% chance when landing a critical hit",
      "prop": 88,
-     "x": 9,
-     "y": 9
+     "x": 9
     },
     "19": {
      "cooltime": 30,
-     "h": "Recover 9% HP and 9% MP with a 92% chance when landing a critical hit",
+     "h": "Recover 9% HP with a 92% chance when landing a critical hit",
      "prop": 92,
-     "x": 9,
-     "y": 9
+     "x": 9
     },
     "2": {
      "cooltime": 30,
-     "h": "Recover 1% HP and 1% MP with a 24% chance when landing a critical hit",
+     "h": "Recover 1% HP with a 24% chance when landing a critical hit",
      "prop": 24,
-     "x": 1,
-     "y": 1
+     "x": 1
     },
     "20": {
      "cooltime": 30,
-     "h": "Recover 10% HP and 10% MP with a 100% chance when landing a critical hit",
+     "h": "Recover 10% HP with a 100% chance when landing a critical hit",
      "prop": 100,
-     "x": 10,
-     "y": 10
+     "x": 10
     },
     "3": {
      "cooltime": 30,
-     "h": "Recover 1% HP and 1% MP with a 28% chance when landing a critical hit",
+     "h": "Recover 1% HP with a 28% chance when landing a critical hit",
      "prop": 28,
-     "x": 1,
-     "y": 1
+     "x": 1
     },
     "4": {
      "cooltime": 30,
-     "h": "Recover 2% HP and 2% MP with a 32% chance when landing a critical hit",
+     "h": "Recover 2% HP with a 32% chance when landing a critical hit",
      "prop": 32,
-     "x": 2,
-     "y": 2
+     "x": 2
     },
     "5": {
      "cooltime": 30,
-     "h": "Recover 2% HP and 2% MP with a 36% chance when landing a critical hit",
+     "h": "Recover 2% HP with a 36% chance when landing a critical hit",
      "prop": 36,
-     "x": 2,
-     "y": 2
+     "x": 2
     },
     "6": {
      "cooltime": 30,
-     "h": "Recover 3% HP and 3% MP with a 40% chance when landing a critical hit",
+     "h": "Recover 3% HP with a 40% chance when landing a critical hit",
      "prop": 40,
-     "x": 3,
-     "y": 3
+     "x": 3
     },
     "7": {
      "cooltime": 30,
-     "h": "Recover 3% HP and 3% MP with a 44% chance when landing a critical hit",
+     "h": "Recover 3% HP with a 44% chance when landing a critical hit",
      "prop": 44,
-     "x": 3,
-     "y": 3
+     "x": 3
     },
     "8": {
      "cooltime": 30,
-     "h": "Recover 4% HP and 4% MP with a 48% chance when landing a critical hit",
+     "h": "Recover 4% HP with a 48% chance when landing a critical hit",
      "prop": 48,
-     "x": 4,
-     "y": 4
+     "x": 4
     },
     "9": {
      "cooltime": 30,
-     "h": "Recover 4% HP and 4% MP with a 52% chance when landing a critical hit",
+     "h": "Recover 4% HP with a 52% chance when landing a critical hit",
      "prop": 52,
-     "x": 4,
-     "y": 4
+     "x": 4
     }
    },
    "master": 20,

@@ -1,13 +1,13 @@
 {
- "built": "2026-11-29T00:15:10+00:00",
+ "built": "2026-12-09T20:11:21+00:00",
  "export": "C:\\Users\\Yoav\\dev\\cw-data\\export",
  "items": {
-  "cash": 2688,
-  "distinct": 4686,
-  "ids": 5124,
-  "linked": 267,
-  "pictures": 5136,
-  "searched": 1992,
+  "cash": 2695,
+  "distinct": 4784,
+  "ids": 5232,
+  "linked": 268,
+  "pictures": 5244,
+  "searched": 2082,
   "weak": 24
  },
  "maps": {
@@ -71,6 +71,14 @@
    "minimap": false,
    "mobs": [],
    "name": "Lith Harbor Weapon Shop",
+   "street": "Victoria Road"
+  },
+  "10000004": {
+   "footholds": 58,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Guild Headquarters <Harbor Registry Office>",
    "street": "Victoria Road"
   },
   "10000010": {
@@ -637,7 +645,7 @@
    "street": "Hidden Street"
   },
   "10002005": {
-   "footholds": 29,
+   "footholds": 32,
    "ladderRopes": 2,
    "minimap": false,
    "mobs": [],
@@ -2774,7 +2782,7 @@
   },
   "10006002": {
    "footholds": 6,
-   "ladderRopes": 0,
+   "ladderRopes": 1,
    "minimap": false,
    "mobs": [],
    "name": "Cave Fairy Store",
@@ -3027,6 +3035,30 @@
    "name": "Decayed Tunnel III",
    "street": "Deep Passage"
   },
+  "10006141": {
+   "footholds": 216,
+   "ladderRopes": 9,
+   "minimap": true,
+   "mobs": [
+    59,
+    60
+   ],
+   "name": "Rotting Shaft I",
+   "street": "Deep Passage"
+  },
+  "10006142": {
+   "footholds": 213,
+   "ladderRopes": 9,
+   "minimap": true,
+   "mobs": [
+    27,
+    60,
+    61,
+    63
+   ],
+   "name": "Rotting Shaft II",
+   "street": "Deep Passage"
+  },
   "10006150": {
    "footholds": 301,
    "ladderRopes": 7,
@@ -3052,16 +3084,16 @@
    "ladderRopes": 16,
    "minimap": true,
    "mobs": [
+    21,
     38,
     60,
-    62,
-    800011
+    62
    ],
    "name": "Precipice of Darkness",
    "street": "Deep Passage"
   },
   "10006161": {
-   "footholds": 236,
+   "footholds": 237,
    "ladderRopes": 8,
    "minimap": true,
    "mobs": [
@@ -3159,6 +3191,30 @@
    ],
    "name": "Hot Sand",
    "street": "Florina Road"
+  },
+  "10007041": {
+   "footholds": 145,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    36,
+    44
+   ],
+   "name": "Scorching Sand",
+   "street": "Hidden Street"
+  },
+  "10007042": {
+   "footholds": 223,
+   "ladderRopes": 7,
+   "minimap": true,
+   "mobs": [
+    33,
+    36,
+    44,
+    700010
+   ],
+   "name": "The King's Sandbar",
+   "street": "Hidden Street"
   },
   "1001": {
    "footholds": 225,
@@ -3723,6 +3779,98 @@
    "name": "Shortcut",
    "street": "Hidden Street"
   },
+  "80004000": {
+   "footholds": 341,
+   "ladderRopes": 1,
+   "minimap": true,
+   "mobs": [
+    800026
+   ],
+   "name": "Down and Down",
+   "street": "Hidden Street"
+  },
+  "80004100": {
+   "footholds": 1963,
+   "ladderRopes": 69,
+   "minimap": true,
+   "mobs": [
+    800026,
+    800027
+   ],
+   "name": "Deep Burrow",
+   "street": "Hidden Street"
+  },
+  "80004200": {
+   "footholds": 193,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Crossroads of Corruption",
+   "street": "Hidden Street"
+  },
+  "80004300": {
+   "footholds": 191,
+   "ladderRopes": 4,
+   "minimap": true,
+   "mobs": [
+    800029,
+    800030,
+    800031
+   ],
+   "name": "The Tricolor Halls",
+   "street": "Hidden Street"
+  },
+  "80004400": {
+   "footholds": 591,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    800032,
+    800033,
+    800034
+   ],
+   "name": "The Dimlit Path",
+   "street": "Hidden Street"
+  },
+  "80004500": {
+   "footholds": 109,
+   "ladderRopes": 3,
+   "minimap": true,
+   "mobs": [
+    800035
+   ],
+   "name": "The Abandoned House",
+   "street": "Hidden Street"
+  },
+  "80004600": {
+   "footholds": 10,
+   "ladderRopes": 0,
+   "minimap": false,
+   "mobs": [],
+   "name": "Zelya\u2019s Home",
+   "street": "Hidden Street"
+  },
+  "80004700": {
+   "footholds": 65,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Road\u2019s End",
+   "street": "Hidden Street"
+  },
+  "80004800": {
+   "footholds": 79,
+   "ladderRopes": 4,
+   "minimap": true,
+   "mobs": [
+    55,
+    57,
+    59,
+    60
+   ],
+   "name": "The Hidden Hollow",
+   "street": "Hidden Street"
+  },
   "88000000": {
    "footholds": 38,
    "ladderRopes": 1,
@@ -3945,6 +4093,150 @@
    "minimap": true,
    "mobs": [],
    "name": "Receiving the Reward For the Event",
+   "street": "Hidden Street"
+  },
+  "91000000": {
+   "footholds": 113,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Happyville",
+   "street": "Hidden Street"
+  },
+  "91000001": {
+   "footholds": 98,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Extra Frosty Snow Zone",
+   "street": "Hidden Street"
+  },
+  "91000002": {
+   "footholds": 123,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000003": {
+   "footholds": 207,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000004": {
+   "footholds": 163,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000005": {
+   "footholds": 140,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000006": {
+   "footholds": 156,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000007": {
+   "footholds": 117,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000008": {
+   "footholds": 208,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000009": {
+   "footholds": 167,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000010": {
+   "footholds": 168,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000011": {
+   "footholds": 125,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000012": {
+   "footholds": 159,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000013": {
+   "footholds": 122,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000014": {
+   "footholds": 173,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000015": {
+   "footholds": 133,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000016": {
+   "footholds": 157,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "92000000": {
+   "footholds": 74,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "New Year Hill",
    "street": "Hidden Street"
   },
   "99999999": {
@@ -4942,6 +5234,30 @@
    "link": null,
    "name": "Faust"
   },
+  "700009": {
+   "framebooks": {
+    "attack1": 29,
+    "die1": 11,
+    "hit1": 1,
+    "move": 5,
+    "skill1": 16,
+    "stand": 10
+   },
+   "frames": 72,
+   "level": 50,
+   "link": null,
+   "name": "King Clang"
+  },
+  "700010": {
+   "framebooks": {
+    "die1": 16,
+    "stand": 1
+   },
+   "frames": 17,
+   "level": 50,
+   "link": null,
+   "name": "King Clang"
+  },
   "8": {
    "framebooks": {
     "die1": 3,
@@ -5110,6 +5426,19 @@
    "level": 30,
    "link": 35,
    "name": "Lupin"
+  },
+  "800018": {
+   "framebooks": {
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "stand": 6
+   },
+   "frames": 37,
+   "level": 62,
+   "link": null,
+   "name": null
   },
   "800019": {
    "framebooks": {
@@ -5302,16 +5631,54 @@
   },
   "800035": {
    "framebooks": {
+    "attack1": 12,
+    "attack2": 14,
+    "attack3": 1,
     "die1": 8,
     "hit1": 1,
     "move": 6,
     "skill1": 16,
+    "skill2": 14,
     "stand": 6
    },
-   "frames": 37,
+   "frames": 78,
    "level": 50,
    "link": null,
    "name": "Darkwood"
+  },
+  "800036": {
+   "framebooks": {
+    "attack1": 12,
+    "attack2": 14,
+    "attack3": 1,
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "skill2": 14,
+    "stand": 6
+   },
+   "frames": 78,
+   "level": 50,
+   "link": 800035,
+   "name": "Darkwood's Clone"
+  },
+  "800037": {
+   "framebooks": {
+    "attack1": 12,
+    "attack2": 14,
+    "attack3": 1,
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "skill2": 14,
+    "stand": 6
+   },
+   "frames": 78,
+   "level": 50,
+   "link": 800035,
+   "name": "Darkwood's Clone"
   },
   "810000": {
    "framebooks": {
@@ -5446,9 +5813,35 @@
     "stand": 4
    },
    "frames": 21,
-   "level": 20,
+   "level": 10,
    "link": null,
    "name": "Turkey"
+  },
+  "900002": {
+   "framebooks": {
+    "die1": 6,
+    "hit1": 1,
+    "jump": 1,
+    "move": 8,
+    "stand": 6
+   },
+   "frames": 22,
+   "level": 10,
+   "link": null,
+   "name": "Lost Rudolph"
+  },
+  "900003": {
+   "framebooks": {
+    "die1": 6,
+    "hit1": 1,
+    "jump": 1,
+    "move": 8,
+    "stand": 6
+   },
+   "frames": 22,
+   "level": 13,
+   "link": null,
+   "name": "Delinquent Rudolph"
   },
   "91": {
    "framebooks": {
@@ -5586,23 +5979,23 @@
    400,
    410
   ],
-  "skills": 35,
+  "skills": 37,
   "skipped": [
    "200"
   ]
  },
  "slots": {
-  "actions": 47,
-  "classes": 5059,
-  "items": 5313,
+  "actions": 48,
+  "classes": 5160,
+  "items": 5425,
   "items_blank_in_cell": 4,
   "labels": 71,
-  "shared": 221,
-  "skill_pictures": 300
+  "shared": 231,
+  "skill_pictures": 306
  },
  "source": "Classic World client files, exported by tools/cwdata/export.ps1",
  "weapons": {
   "unnamed": 1,
-  "weapons": 223
+  "weapons": 232
  }
 }

@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-10): PLAN-utility step 1 BUILT, tests + open loop MET; next: `bot-fps` merged, then its live 5 minutes
+## START HERE (2026-12-11): PLAN-motor M2 DONE - next the merge into utility-build, utility step 1 live, M3
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -24,7 +24,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 | # | Session | Run as | Status | Prompt |
 |---|---|---|---|---|
 | 4 | **PLAN-tracker.md's steps, one executor session each** (branch `tracker-build`): 1 label sets, 2 the graph and placement, 3 mobs in shadow, 3b spawn points, 4a drops, 4b other players and us, 5a the HP meter, 5 events, 5b the assassin's events, 6 the facts registry + profile + Skill.img, 6b the weapon and the swing, 7 the hotkey reader, 8 the stored tables, ~~9 the switch~~ (replaced by PLAN-utility, row 4a). Beside it, at any time: the viewer (PLAN-livemap.md Session 1: use `dev`). No engine session | Opus (8: medium) | **Steps 1-5b, 6, 6b, 7 DONE. Step 5b (2026-11-29, 4ca4bbb): every gate row MET** (the plan, "Step 5b, 2026-11-29"): Lucky Seven's hit / die poses on the star's flight line (0.353 s + 1.305 ms a px, 0.473 + 1.400, +-0.12 s), its box 0-430 px at the key-down; Haste / Claw Booster confirmed 3 + 5 / 3 + 5 (step 5: Booster 0); HUD steps without a cause 0 / 0 (step 5: 11 / 12); "by us" by chance 0.97 % / 0.88 % (step 5: 3.4 %); corpse 0 / 0 with the check made exact; the warrior 503 / 78 / 10, chance 0.27 %, step 3's rows identical; pytest 612 green, tick 18.9 ms. Left: step 8 (the stored tables, medium), not needed by PLAN-utility - beside row 4a or later | `PLAN-tracker.md`, "Session prompts" (step 8) |
-| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, **M1b the character's facts (new)**, M2 the style file, gestures, likeness score, M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan) | **APPROVED 2026-11-29; M1 DONE 2026-12-10; the amendment (the character as a variable, the bot at 30 a second) APPROVED 2026-12-10; M1b DONE 2026-12-10** (`motor-build` f62055c: the user kept E7's box and accepted its two missed rows as measured - PLAN-motor "Step M1b"; its status as it stood here: HISTORY.md, "2026-12-10 - M1b's status"). **PLAN-utility step 1 BUILT 2026-12-10 (`utility-build` 3e762ef; the plan, "Step 1"): its tests and its open loop MET, its live 5 minutes NOT RUN - they wait for the bot's rate.** Built: `neuro/brain/utility/` (the Situation with every fact of ours from the registry, rho, both tiers, the decision log, the Potion goal), `runtime/hunt_utility.py`, `--brain utility [--likeness L] [--area NODES]`, `tools/brain/replay_brain.py` and `scores.py`, `styles/user.brain.json`. Met: 47 tests (the suite without `test_perf.py`: 807 of 816 green, the 9 red the known ones); open loop on M2 and REF's parts 3 and 6 - the drawn MP line within 0.023 of the user's shares at their presses, the HP line within 0.034 (0.05 asked), both of the user's presses under the critical line made by the critical rule too; the brain 0.09 / 0.11 ms p50 / p90 on the replays (0.5 / 1.5 asked live). `bot speed` not taken (the M2 session was measuring). To weigh before the live gate: with the scene camera lost no potion is pressed (B1, "as today"). **NEXT: the plan manager merges `bot-fps` into `utility-build` on the user's word; then step 1's live gate with the user (the command and its rows: the plan, "Step 1"); then step 2** (Opus, xhigh; needs M2 and M3). Beside it M2 on `motor-build` (Opus, xhigh; offline but its last row); M3 needs the rate merged too | PLAN-utility.md "Step 1" (the live gate), "Session prompts" (step 2); PLAN-motor.md "Session prompts" (M2), on branch `motor-build` |
+| 4a | **The utility brain and its input, after the tracker:** PLAN-motor M1 the key clock + the Motor's shell, **M1b the character's facts (new)**, M2 the style file, gestures, likeness score, M3 the gestures live; then PLAN-utility 1 skeleton + Potion, 2 Combat's shot, 3 Combat's where, 4 Loot, 5 Buff + Rest, 6 the long run + the dial, 7 the switch (`world.py`, brain v2 / v3 and the old KeyDriver deleted). Branches `motor-build` off `dev` (worktree `.claude/worktrees/motor-build`), then `utility-build` off it | Opus (effort per step in each plan) | **APPROVED 2026-11-29; M1, M1b DONE (2026-12-10); M2 DONE 2026-12-11** (PLAN-motor "Step M2"): under the gate against the user's own range (E5 e; a row judged only when 5 % of its range's re-samples are - the user, 2026-12-11) REF3, REF6 and M2 pass every fake-clock row; JJ2-2 misses the hand row (3 unusual of 17: the stretch's own loot holds, one chorded held shot, 15 ms between two sessions) - ACCEPTED by the user as explained; **the board row MET** (REF3 through the real clock and the board, `tools/brain/m2_board.py`: 0 unusual of 19, AUC 0.639, `late` p99 0.46 / 0.55 ms, 0 lost / doubled / out of order); the landing row MISSED - the tracker's (Open items). Today's KeyDriver misses on all four. **NEXT (the plan manager's order, PLAN-motor "Session prompts"): on the user's word merge `motor-build` into `utility-build`; PLAN-utility step 1's live 5 minutes (built, f02f521); M3 (Opus, medium) - Perion Street Corner's recognition first (Open items); then utility step 2 (Opus, xhigh)** | PLAN-motor.md / PLAN-utility.md, "Session prompts" (M1b first), on branch `motor-build` |
 | 4b | Wide maps: plan, then execute, the scrolling minimap placed by several agreeing patches (Open items, "Ideas from another bot") | Fable, max -> Opus | after the tracker (the user, 2026-11-22) | - |
 | 5 | **All AI and learning options** (FSM or clone, the clone, the benchmark) | - | **postponed until the utility brain is functional** (the user, 2026-11-29) | - |
 
@@ -35,7 +35,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
-  30 gated); recordings stay 60. To build: `docs/prompts/bot-fps.md` (Opus, medium); the amendment bases both plans on it.
+  30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
@@ -65,7 +65,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **The kept replay** (`F:\dev\maple-corpus\work\SESSION#K\track\`, `tools/perc/track/dump.py`): the Perceiver's
   facts + two bitmaps for every frame of 23 captures (+ the multi-hit and the two assassin ones) - the tracker's steps
   run from it with no GPU. A new kept replay goes into its own folder, never over the old one (PLAN-tracker stop rule 5).
-
 - **The characters and the two references:** `profiles/JenkinsJob2.toml` and `profiles/Beeperz.toml` (now Steel Titans) are
   the characters as they are; `profiles/recorded/<character>-<date>.toml` each as it was in its captures, frozen (tests
   rest on those). JenkinsJob2's `20261210_001917_1#0` (16.6 min), Beeperz's `20261210_103325_2#0` (80.9 min); the
@@ -84,8 +83,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Still open, the list moved to HISTORY.md ("2026-12-08 - open items: tracker findings, ideas from another bot,
   the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
   bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
-- **A lost scene camera** releases every key until it is found again, even on a 1-tick miss: to be handled as
-  cases come up live (HISTORY.md "The deletion (DONE 2026-11-17)").
+- **A lost scene camera** releases every key until it is found again, even on a 1-tick miss: to be handled as cases come up live (HISTORY.md "The deletion (DONE 2026-11-17)").
 - **Found by meowdb (2026-11-25, `docs/game_rules.md` A1, E1-E2):** `Nav.walk_speed` is 125 where the rule is 150 px/s -
   measured 2026-12-10: 150.6 px/s at Speed 100, the rule holds (PLAN-motor part 7; M1b puts it into the facts); meowdb's
   map capacity, 5 s spawn cooldown and 100 px block are checkable on the kept replay - when a job needs spawning.
@@ -112,12 +110,17 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   findings"):** Perion Street Corner was not recognised at serve's start after the 12-09 client patch (a ready offline
   test frame exists) and run 1 lost our place, then the scene camera - **to settle before M3 and the utility plan's
   live gates, which run on that map**; brain v2 sends taps of 6-24 ms.
+- **The 30-a-second loop's timing, left as it is (the user, 2026-12-10: "no cloud finder fix for now, no work on dxcam"; `work\fps30\REPORT-bot-fps.md`, step 4, with the fixes proposed):** the cloud finder (`clouds.py`) costs 15-58 ms in one tick once a second on cloud maps -> 1.94 % late ticks, gaps to 143 ms;
+  the Pacer reads only dxcam's newest frame, so after a long tick a hunt's recording loses frames (57.4 a second); frames.jsonl's `t` = when the loop took the frame (gaps uneven); serve's between-hunts Lie Detector look: 60 ms on the CPU every 0.3 s (53.5 a second).
 - **Found by the amendment session (2026-12-10; none looked into - PLAN-motor parts 7 and 9, PLAN-utility measurement 7):**
   a recording's keys sit at another offset to its picture in each capture (0.013 / 0.035 / 0.080 s); November's key
   times use 2 of the grid's 4 phases; `jumpshot.py` is superseded by `amend_shot.py`; `record` keeps no profile with a stay.
-  **By M1b (its "Found, not looked into"):** 4 of the 3 % line's 9 lines are false (the air time reads a frame long).
+  **By M1b (its "Found, not looked into"):** 4 of the 3 % line's 9 lines are false (the air time reads a frame long). **By M2's gate session:** the style holds no chorded held shot (0 of 56), so a held shot with a jump takes its jump hold from a jump-shot draw; a pool under 30 takes another character's tier.
+  **By M2's board row (2026-12-11):** no two of the Motor's events shared one board report (0.0 %; the user's forwarded keys through an 8 ms poll: 1.4-1.9 %) - a device statistic, reported, never gated; holds as seen within 9 ms 98.7 / 98.9 % (M1's row was 99 %; not an M2 row).
+- **The tracker sees a landing one frame late** (PLAN-motor "Step M2", decision 5): M2's landing row MISSED, 66.4 / 61.8 %
+  within 0.035 s against 90 % (89.4 / 89.7 % without that frame) - the tracker's, not blocking M3; re-run `resynth.py landing`.
 
-## Branches (2026-12-10)
+## Branches (2026-12-11)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
   `claude-arch`, `tracker`, `data`, `moving-scenery`, `tracker-plan`. `wt64` (detached at 64f9713, in another
   session's scratchpad) is not this layout's worktree - leave it to that session.
@@ -126,10 +129,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **`lie-record` is gone** (here and on origin): f907df9 (serve records every Lie Detector, unmerged) is on no branch -
   `git branch lie-record f907df9` keeps it, on the user's word; `docs/prompts/lie-detector-miss.md` names its worktree.
 - **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
-- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed): PLAN-motor M1 (`--motor new`), the amendment of
-  2026-12-10, M1b (f62055c; 8 tests of `test_corpus.py` fail here: a map only in `dev`'s assets). `dev` (the 12-09 client
-  patch's assets, b190a65) is not merged into it; its HANDOFF.md is ahead of `dev`'s; M2 is being built on it. `bot-fps`: the rate's.
-- **`utility-build`** (its own worktree, off `motor-build` f4929d6, pushed): PLAN-utility step 1; its HANDOFF.md and PLAN-utility.md lead.
+- **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, 4dd1ad4): PLAN-motor M1 (`--motor new`), the amendment of 2026-12-10,
+  M1b, M2 DONE (row 4a), 1658114 (brain v2's claw throws). **`dev` is merged into it (57338d4: the rate, the 12-09 assets;
+  the 8 tests of `test_corpus.py` pass again).** `bot-fps`: merged into `dev`, deletable; `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is).
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
@@ -142,8 +144,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Step 5b, to look at** (the plan, "Step 5b, 2026-11-29"): the corpse check made exact (step 5's loose check listed 3
   pairs on the assassin captures - each two mobs on the sheets `...\step5b\sheets\<cap>_corpse.png`); two rules came
   from the first chance run's cases (a meter fall taken back = a misread; no pad around a box measured at the key-down).
-- **Utility step 1 (the plan, "Step 1"):** its live 5 minutes once `bot-fps` is merged; to confirm: the brain's style in its own
-  file beside M2's, the HP row read on the graded stretches together. Also Beeperz's Critical Throw level (still "?").
+- **To answer:** merge `motor-build` into `utility-build` (previewed: only HANDOFF.md and HISTORY.md conflict)?
+  Utility step 1's two readings (PLAN-utility "Step 1": the brain's style in its own file; the HP row on the graded
+  stretches together)? Was Beeperz's Critical Throw 0 in the recorded captures too (`profiles/recorded/`)?
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
 - Footage welcome: the tracker plan's ("Footage asked of the user": a map with flying mobs), PLAN-moving-scenery's for
   its steps 6-7 (and its last section's questions, if open), more walks (`record --label NAME`, chat minimized).

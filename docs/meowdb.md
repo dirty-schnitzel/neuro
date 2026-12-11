@@ -24,7 +24,7 @@ Prefix every path with `https://meowdb.com/msclassic/`. **Read** = read for this
 | | `guides/class-dps-rankings` | second-job DPS at 70, one-minute damage | - |
 | | `guides/exp-table-level-1-to-100` | EXP per level, cumulative | 2026-11-11 |
 | | `guides/hp-mp-gain-explained` | HP / MP per level | - |
-| | `guides/attack-speed-and-animation-times` | weapon speed, skill times, Booster | 2026-10-10 |
+| | `guides/attack-speed-and-animation-times` | weapon speed, skill times, Booster | 2026-12-09 |
 | | `guides/best-grind-maps-every-level` | grind maps 1-70 by EXP / hour | 2026-11-22 |
 | | `guides/spawn-engine-respawn-and-map-capacity` | respawn and map capacity | 2026-11-20 |
 | | `npc-shops/item-efficiency`, `crafting/exp-table`, `crafting/efficiency` | shops, crafting | - |
@@ -124,6 +124,23 @@ Not read and worth a look when a job needs them: `attacks-you-can-use-mid-jump` 
 - Skills (slowest weapon / fastest / fastest + Booster): **Rush 450 (polearm 8) / 360 (tier 4) / 300 ms**; Power
   Strike and Slash Blast on a one-handed weapon 750 / 720 / 600 ms (no number for spear or polearm); magic 810 at
   every weapon (720 with Spell Booster 11+); Heal 600.
+- **Re-read 2026-12-10** (the page now "Updated 2026-12-09", under a banner "The database is being updated to v3.0",
+  so its numbers may still move); the claws, the Booster and the fastest speed:
+  - The Booster: it "moves your weapon two tiers at every skill level, so one SP already gives the full speed"; it
+    must match the weapon. Claws "Speeds 3-5"; Meba (level 25) "the only Very Fast (3) claw", 1 with Booster;
+    Adamantium Guards named "Fast 4" (a level-30 example); Garnier is not named.
+  - The fastest a player reaches: "Speed 1 ... Very Fast (3) dagger or Meba with Booster, 570 ms ordinary attack";
+    the fastest without Booster: speed 3. "Speeds 0 and 2: GM only": 2 as a weapon's own speed exists only on the
+    GM Wizet Secret Agent Suitcase, 0 needs it + Booster. A tier-4 weapon + Booster still reaches tier 2 (600 ms).
+  - The ordinary attack's ladder unchanged (tiers 1-5: 570, 600, 660, 720, 750 ms); "We still round displayed times
+    up to 30 ms steps", the rounding still "a model". Lucky Seven still 750 (5) / 660 (3) / 570 (3 + Booster): no
+    number at tier 4 or 2.
+  - **Against our client files** (assets/mcw, 2026-12-10): agrees. `weapons.json`'s 31 claws (1472000-1472030):
+    Meba 3, Garnier and Beginner's Garnier 5, the other 28 all 4; Claw Booster (4101000) `x` = -2 at all 20 levels
+    (only the time, 100-300 s, and the HP / MP cost change); no other skill in `skills.json` but the Spear, Polearm
+    and Claw Boosters changes the attack speed. So every claw above level 25 ends at tier 2 with any Booster level
+    (600 ms), Meba at 1 (570), a Garnier at 3 (660) - by the rule on swordOL's frame delays, exactly the page's.
+    PLAN-motor decision 8 calls Fast (4) + Claw Booster the terminal speed.
 
 ## 5. Weapon reach (`weapon-reach`, 2026-11-19; from the game's own hit rectangles)
 
@@ -321,4 +338,7 @@ polearm), Hunter, Crossbowman, Assassin, Bandit. Other skill times: Haste 570 / 
 
 **Claw Booster page** (`skills/assassin/claw-booster`, given by the user 2026-11-28): "skill animation time" by claw
 speed, without / with the Booster: Very Fast (3) 510 / 420 ms, Fast (4) 540 / 450, Fast (5) 570 / 510 - 2 tiers (the
-same numbers as Haste's above, so a short generic action, not Lucky Seven).
+same numbers as Haste's above, so a short generic action, not Lucky Seven). Re-read 2026-12-10: unchanged; every level
+row says "Increases Claw Attack Speed by 2 stages", level 1 HP -30, MP -30 for 100 s .. level 20 HP -10, MP -10 for
+300 s (+10 s a level); "Only applies when equipped with a claw". Its schema's "Base Animation Time 600 ms" is not
+reconciled with the table.

@@ -54,6 +54,7 @@ def test_fixture_complete(meta):
 
 
 def test_clear_drops_are_the_picture(meta, items):
+    from drop_eval import truth_g
     n = 0
     for f in meta["frames"].values():
         img = None
@@ -63,7 +64,7 @@ def test_clear_drops_are_the_picture(meta, items):
             img = img if img is not None else cv2.imread(str(FIX / "frames" / f["frame"]))
             x, y, w, h = d["box"]
             x, y = x - f["window"][0], y - f["window"][1]
-            p = items.pics[d["g"]]
+            p = items.pics[truth_g(items, d)]
             op = p[..., 3] == 255
             assert np.array_equal(img[y:y + h, x:x + w][op], p[..., :3][op]), d
             n += 1

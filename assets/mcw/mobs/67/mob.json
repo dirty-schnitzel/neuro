@@ -17,7 +17,6 @@
   "eva": 34,
   "undead": 1,
   "pushed": 650,
-  "elemAttr": "H3",
   "fs": 10.0,
   "summonType": 1,
   "attack": {
@@ -27,7 +26,8 @@
     "type": 1,
     "afterDelay": 5000
    }
-  }
+  },
+  "elemAttr": "H3"
  },
  "framebooks": {
   "move": 4,

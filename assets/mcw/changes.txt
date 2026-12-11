@@ -1,2 +1,126 @@
-assets/mcw rebuilt 2026-11-29T00:15:10+00:00 from C:\Users\Yoav\dev\cw-data\export: changes vs the previous build
-no changes
+assets/mcw rebuilt 2026-12-09T20:11:21+00:00 from C:\Users\Yoav\dev\cw-data\export: changes vs the previous build
+maps added: 10000004 10006141 10006142 10007041 10007042 80004000 80004100 80004200 80004300 80004400 80004500 80004600 80004700 80004800 91000000 91000001 91000002 91000003 91000004 91000005 91000006 91000007 91000008 91000009 91000010 91000011 91000012 91000013 91000014 91000015 91000016 92000000
+map 1 Mushroom Town - West Entrance: info
+map 10 Mushroom Town: info
+map 20 Mushroom Town: info
+map 21 Mushroom Town Townstreet: info
+map 30 East Entrance to Mushroom Town: info
+map 40 Snail Hunting Ground I: info
+map 41 Snail Hunting Ground II: info
+map 42 Snail Hunting Ground III: info
+map 50 A Split Road: info
+map 60 Southperry: info
+map 61 Southperry Armor Store: info
+map 1000 The Field West of Amherst: info
+map 1001 In a Small Forest: info
+map 1002 Dangerous Forest: info
+map 1003 Mushroom Garden: info
+map 1004 Snail Garden: info
+map 1005 Hunting Ground Middle of the Forest I: info
+map 1006 Hunting Ground Middle of the Forest II: info
+map 1010 Amherst: info
+map 1011 Amherst Weapon Store: info
+map 1012 Amherst Townstreet: info
+map 1013 Amherst Department Store: info
+map 1014 Snail Field of Flowers: info
+map 1020 The Field East of Amherst: info
+map 1021 Tomato Field: info
+map 10000000 Lith Harbor: npcs; portals
+map 10001000 Henesys: npcs
+map 10001050 Henesys Park: npcs
+map 10001101 The Breathing Rock: mobs
+map 10001102 The Entrance of Golem's Temple: info; mobRate; mobs
+map 10001103 Golem's Temple I: info; mobRate; mobs
+map 10002000 Ellinia: npcs
+map 10002005 The Circulation Desk: cover; footholds; npcs; pictures cover_0.png
+map 10003000 Kerning City: npcs
+map 10003093 Dangerous Croko I: footholds; info; mobRate; mobs
+map 10003094 Dangerous Croko II: footholds; info; mobRate; mobs
+map 10003097 Monkey Swamp III: info; mobRate; mobs
+map 10004000 Perion: miniMap; pictures minimap.png
+map 10004056 East Rocky Mountain VII: info; mobRate; mobs
+map 10004057 Parched Land: mobs
+map 10004102 Dangerous Valley II: mobs
+map 10004130 Excavation Site I: info
+map 10004131 Excavation Site II: info
+map 10004132 Excavation Site III: info
+map 10004134 Remains <Tomb> I: info
+map 10004135 Remains <Tomb> II: footholds; info; mobRate; mobs
+map 10004136 Remains <Tomb> III: info
+map 10004137 Remains <Tomb> IV: footholds; info; mobRate; mobs
+map 10004138 Remains <Cliff>: info; mobRate; mobs
+map 10005052 Sleepy Dungeon III: info; mobRate; mobs
+map 10005054 Sleepy Dungeon V: mobs
+map 10005060 Ant Tunnel I: info; mobRate
+map 10005061 Ant Tunnel II: info; mobRate
+map 10005062 Ant Tunnel III: info; mobRate
+map 10005063 Ant Tunnel IV: info; mobRate
+map 10005065 Dangerous Steam: info; mobRate
+map 10005066 Deep Ant Tunnel I: info; mobRate
+map 10005067 Deep Ant Tunnel II: info; mobRate
+map 10005070 Ant Tunnel Park: info; mobRate
+map 10005074 The Cave of Evil Eye IV: footholds; info; mobRate; mobs
+map 10005076 The Tunnel That Lost Light I: info; mobRate
+map 10005077 The Tunnel That Lost Light II: info; mobRate
+map 10005090 Drake's Meal Table: info; mobRate; mobs
+map 10005091 Wild Kargo's Area: mobs
+map 10005100 Another Path: info; mobRate
+map 10005101 Sanctuary Entrance I: footholds; mobs
+map 10005102 Sanctuary Entrance II: footholds; mobs
+map 10005103 Sanctuary Entrance III: miniMap; mobs; pictures minimap.png
+map 10005104 Sanctuary Entrance IV: footholds; miniMap; mobs; pictures minimap.png
+map 10006002 Cave Fairy Store: cover; ladderRopes; pictures cover_1.png
+map 10006010 Primeval Forest I: mobs
+map 10006020 Primeval Forest II: info; mobRate
+map 10006022 Hanging Gardens of Rot: footholds; miniMap; mobs; pictures minimap.png
+map 10006031 The Valley of Death: mobs
+map 10006050 Forgotten Entrance II: footholds; mobs
+map 10006072 The Faded Canopy: miniMap; mobs; pictures minimap.png
+map 10006090 Perilous Descent I: mobs
+map 10006100 Perilous Descent II: info; mobRate; mobs
+map 10006110 Perilous Descent III: info; mobRate
+map 10006121 Someone Else's Grave: mobs
+map 10006130 Decayed Tunnel II: info; mobRate; mobs
+map 10006140 Decayed Tunnel III: miniMap; portals; pictures minimap.png
+map 10006150 Lingering Regret: mobs
+map 10006160 Precipice of Darkness: cover; miniMap; mobs; npcs; pictures cover_2.png, minimap.png
+map 10006161 Dilapidated Tomb: cover; footholds; info; miniMap; mobRate; mobs; vrBounds; pictures cover_3.png, minimap.png
+map 10006162 Another Sanctuary: cover; footholds; miniMap; mobs; pictures cover_3.png, minimap.png
+map 10007000 Florina Beach: miniMap; npcs; pictures minimap.png
+map 10007021 Lorang Lorang Lorang: info; mobRate; mobs
+map 10007030 Lorang and Clang: info; mobRate
+map 10007040 Hot Sand: footholds; ladderRopes; miniMap; mobs; portals; pictures minimap.png
+map 88000000 Yellow Mushroom House: info
+map 88001000 Backalley Semi-Basement: info
+mobs added: 700009 700010 800018 800036 800037 900002 900003
+mob 36 Lorang: PDDamage 20 -> 10
+mob 44 Clang: PDDamage 20 -> 10
+mob 800003 King Slime: hpTagBgcolor None -> 5; hpTagColor None -> 1
+mob 800026 Glowshroom: acc 121 -> 131; eva 19 -> 16; maxHP 3192 -> 1774; pushed 525 -> 350
+mob 800027 Golden Stirge: acc 133 -> 144; eva 20 -> 17; maxHP 2556 -> 1827; pushed 525 -> 350
+mob 800028 Raffle: acc 122 -> 132; eva 20 -> 17; exp 98 -> 171; maxHP 3762 -> 4702
+mob 800029 Aqumander: acc 123 -> 133; eva 21 -> 18; exp 102 -> 178; maxHP 4268 -> 5335
+mob 800030 Rafflesia: acc 124 -> 134; eva 22 -> 19; exp 107 -> 187; maxHP 4326 -> 5407
+mob 800031 Duskmander: acc 125 -> 135; eva 22 -> 19; exp 111 -> 194; maxHP 4452 -> 5565
+mob 800032 Myewood: acc 113 -> 122; eva 23 -> 20; exp 117 -> 204; maxHP 5940 -> 6682; pushed 2750 -> 1350
+mob 800033 Rotten Mushroom: acc 126 -> 136; eva 23 -> 20; exp 122 -> 213; maxHP 4700 -> 5287
+mob 800034 Sporewood: MADamage 282 -> 1192; MDDamage 20 -> 999; PADamage 282 -> 1192; PDDamage 10 -> 999; acc 114 -> 194; eva 24 -> 21; exp 127 -> 222; invincible None -> 1; pushed 2750 -> 1350
+mob 800035 Darkwood: framebooks; MADamage 851 -> 770; PADamage 642 -> 706; acc 141 -> 152; attack None -> {'0': {'action': 1, 'attackRatio': 115, 'type': 0, 'jumpAttack': 1, 'afterDelay': 3000}, '1': {'action': 2, 'attackRatio': 0, 'type': 0, 'attackCount': 0, 'additionalAttacksWhenAttackingIdx': 2, 'afterDelay': 5000}, '2': {'action': 3, 'attackRatio': 130, 'type': 12, 'dummyAttack': 1, 'disease': 123, 'level': 6}}; boss None -> 1; eva 25 -> 22; hpRecovery 505 -> 0; hpTagBgcolor None -> 5; hpTagColor None -> 1; maxHP 50570 -> 120690; skill {'0': {'skill': 114, 'action': 1, 'level': 1, 'effectAfter': 720}} -> {'0': {'skill': 114, 'action': 1, 'level': 5, 'effectAfter': 720}, '1': {'skill': 122, 'action': 2, 'level': 4, 'effectAfter': 720}, '2': {'skill': 200, 'action': 2, 'level': 8, 'effectAfter': 720}}; pictures attack1_0.png, attack1_1.png, attack1_10.png, attack1_11.png (+37)
+mob 810000 Mano: maxHP 7420 -> 27420
+mob 810001 King Slime: maxHP 16820 -> 36820
+mob 810002 Mushmom: maxHP 34440 -> 54440
+mob 810003 Zombie Mushmom: maxHP 66640 -> 86640
+mob 810004 Rotten Mushmom: maxHP 86400 -> 106400
+mob 810005 Jr. Balrog: maxHP 325400 -> 345400
+mob 900001 Turkey: PADamage 86 -> 24; exp 64 -> 33; level 20 -> 10; maxHP 18550 -> 3440; removeAfter None -> 180
+mob 910000 Straw Traning Dummy: eva 0 -> 1; maxMP 9999 -> 100
+items: added 110 (1003002 1017146 1027096 1027097 1092023 1097001 1107027 1107028 ...); removed 2 (1017144 1017145); picture changed 24 (3991001 3991002 3991003 3991004 3991005 3991006 3991007 3991008 ...); renamed 29 (1057115 1057196 1057212 1060041 1067187 3991001 3991002 3991003 ...)
+slots: content, members changed ({'items': 5313, 'items_blank_in_cell': 4, 'skill_pictures': 300, 'actions': 47, 'classes': 5059, 'shared': 221, 'labels': 71} -> {'items': 5425, 'items_blank_in_cell': 4, 'skill_pictures': 306, 'actions': 48, 'classes': 5160, 'shared': 231, 'labels': 71})
+skills added: 1301006 1301007
+skill 1001002 Slash Blast: levels
+skill 1301000 Final Attack: Spear: desc
+skill 1301001 Final Attack: Polearm: desc
+skill 1301005 Rush: levels
+skill 3001003 Power Knockback: levels
+skill 4001003 Lucky Seven: levels
+skill 4100002 Critical Recovery: desc, levels

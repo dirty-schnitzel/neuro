@@ -10,7 +10,7 @@
   "maxMP": 10,
   "speed": 20,
   "PADamage": 207,
-  "PDDamage": 20,
+  "PDDamage": 10,
   "MADamage": 0,
   "MDDamage": 10,
   "acc": 116,

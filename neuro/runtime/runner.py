@@ -367,23 +367,16 @@ def _hunt(rig: Rig, rec: Recorder, t0: float, until, observe: bool = False, area
     keylog = KeyLogger(rec.out / "keys.jsonl", t0, focused=kb.focused).start()   # same clock as ticks (obs.t)
     say(f"recording your keys -> keys.jsonl" + (f" - FAILED: {keylog.error}" if keylog.error else ""))
     status, start, frames_n = "ok", time.perf_counter(), 0
-    tap = getattr(rig, "tap", None)
+    from .pace import Pacer, checked_grab
+    pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))   # the bot's rate:
+    say(f"rate: perceiving {pacer.bot_fps} times a second (a recording gets every frame)")          # hunt_v2.py
     try:
         while (reason := until()) is None:
             try:
                 tick0 = time.perf_counter()
-                if not kb.focused():
-                    raise FocusLost()
-                window.guard(screen)
-                frame = screen.grab()
-                if not kb.focused():
-                    raise FocusLost()
-                window.guard(screen)                 # aimed before and after: the frame is the whole game picture
+                frame, tg = pacer.next()             # every frame on the way went to the F5 / F6 recording
                 frames_n += 1
-                tg = time.perf_counter()
-                if tap is not None:
-                    tap(frame, tg)
-                obs = perceiver.observe(frame, time.perf_counter() - t0, screen.cursor())
+                obs = perceiver.observe(frame, tg - t0, screen.cursor())
                 tp = time.perf_counter()
                 if obs.lie_detector:
                     _on_lie(rig, say, "LIE DETECTOR on screen")
@@ -397,6 +390,7 @@ def _hunt(rig: Rig, rec: Recorder, t0: float, until, observe: bool = False, area
                 say(window.pause_line(e, foreground_title))
                 if window.wait_back(screen, kb.focused, rig.hz, say, lambda: until() is None, e):
                     say("resumed")
+                pacer.reset()
         else:
             if reason != "time":
                 status = reason
@@ -410,6 +404,7 @@ def _hunt(rig: Rig, rec: Recorder, t0: float, until, observe: bool = False, area
     elapsed = time.perf_counter() - start
     say(status)
     say("stats " + json.dumps({"frames": frames_n, "fps": round(frames_n / max(elapsed, 1e-6), 1)}))
+    say(pacer.line())
     return status
 
 

@@ -69,6 +69,9 @@ class Keys:
 
 @dataclass
 class Perception:
+    bot_fps: int = 30               # the live bot looks this many times a second (the user, 2026-12-10; --bot-fps;
+                                    # runtime/pace.py): a divisor of the game's 60 - only 30 is gated, any other
+                                    # is an experiment. Recordings stay at 60; no rule counts frames
     self_min_score: float = 0.66    # own name tag (high-passed), full-frame search; others <= 0.59
     self_wide_every_s: float = 0.25 # own tag lost: the full-frame search this often (the minimap meanwhile; runs/kd2: every
                                     # frame cost 120-155 ms while hidden on ladders - the loop's 2nd-worst stall)
@@ -328,7 +331,9 @@ class Track:
     # measurement 7: its constants)
     player_cover_s: float = 2.0     # a player whose tag is not found is kept this long while its place is in view
                                     # (the user, 2026-11-24, question 5: was 1 s)
-    tag_gate: float = 16.0          # px a tag seen on the last frame may have moved (+ tag_vx / tag_vy x the time unseen)
+    tag_gate: float = 16.0          # px a tag may be off its track's place when the track was seen tag_gate_s ago (one
+    tag_gate_s: float = 1 / 60      # frame at 60 a second: the gate was measured there) + tag_vx / tag_vy x the time
+                                    # since its last sighting beyond that
     tag_vx: float = 260.0
     tag_vy: float = 800.0
     tag_w_tol: int = 1              # px: "the same width" = the same name (78 % of whole sightings exact, 1 % 1-2 px)
@@ -476,6 +481,15 @@ class Motor:
                                     # in every 16 (`--load burn`) 8.8 / 9.1 ms as it is, 0.09 / 0.11 at 0.5 ms
     timer_ms: int = 0               # Windows' timer resolution asked for while the Motor runs (winmm.timeBeginPeriod;
                                     # 0 = left as it is): measured under `--load burn`, no gain beside switch_s
+    style: str = ""                 # the style file the gestures are drawn from (`styles/<name>.json`, built by
+                                    # tools/brain/style_fit.py); "" = none: the Motor is its shell, the old verbs only
+    frame_s: float = 1 / 30         # the bot's frame period for the Motor's frame rule (PLAN-motor E7): the bot looks
+                                    # 30 times a second (the rate session's `bot_fps`, branch bot-fps, when merged)
+    smooth: float = 0.25            # a draw's times are moved by this x their spread among the instances (library.py)
+    noop_jumps: bool = True         # a gesture also makes the jump presses that do nothing which its recorded
+                                    # instance holds (a second press in mid-flight: 2-8 % of the user's jump presses),
+                                    # so at the user's own rate, each let go before the landing. On: the user,
+                                    # 2026-12-11 ("keep the missed jumps and quirks like these exactly for humaness")
 
 
 @dataclass

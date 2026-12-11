@@ -2488,6 +2488,19 @@
    "flip": false,
    "mobTime": 0,
    "limitedname": "2026MoonBunny"
+  },
+  {
+   "index": 5,
+   "id": 240,
+   "x": 3500,
+   "y": 634,
+   "spriteY": 634,
+   "footholdId": 103,
+   "walkAreaX1": 3450,
+   "walkAreaX2": 3550,
+   "hidden": false,
+   "flip": false,
+   "mobTime": 0
   }
  ],
  "portals": [
