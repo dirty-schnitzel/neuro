@@ -595,11 +595,11 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 Steps 4 and 5 touch different files and could be built side by side in two worktrees; each needs the game for its
 live gate, one at a time. PLAN-motor M2 runs beside step 1.
 
-## Step 1 (2026-12-10): BUILT - the tests and the open loop MET; the live 5 minutes not run (it waits for the bot's rate)
-**Where it stands.** The gate's first two parts are met: the tests, and the open loop on the graded stretches. The
-third part - the live 5 minutes on JenkinsJob2 - was not run: `--bot-fps` (the bot looking 30 times a second) is on
-branch `bot-fps`, not in `utility-build`, and the step's prompt says to stop here until the plan manager merges it.
-Nothing was pressed in the game by this session. **Two things for the user to confirm, both readings of the plan:**
+## Step 1 (2026-12-10, closed 2026-12-11): DONE - the tests, the open loop and the live run MET (the live run accepted by the user as it was run)
+**Where it stands.** The gate's three parts are met: the tests, the open loop on the graded stretches (both by the
+building session, 2026-12-10), and the live run on JenkinsJob2 (the closing session, 2026-12-11: "The close" below -
+run with the user playing and 210.5 s perceived of the 300, accepted by the user as MET). The loop looks 30 times a
+second. **The two readings of the plan the building session asked the user to confirm:**
 1. **The brain's part of the style is its own file,** `styles/user.brain.json`, beside the Motor's `styles/<name>.json`
    that step M2 is building in another branch. B14 means one file; two were made so that neither session edits the
    other's `tools/brain/style_fit.py` or its file. Joining them later is a merge of two dicts.
@@ -609,7 +609,58 @@ Nothing was pressed in the game by this session. **Two things for the user to co
 **Answered 2026-12-11 (the user, to the plan manager): "yes to both".** 1 the brain's style stays its own file,
 `styles/user.brain.json`, beside the Motor's (joined at step 2 if the two are joined at all); 2 the HP row is read on
 the graded stretches together - the open loop's HP row is MET as the table below has it. `motor-build` (M2 DONE, `dev`
-with the bot's rate) is merged into `utility-build` on the user's word the same day: the live 5 minutes are next.
+with the bot's rate) is merged into `utility-build` on the user's word the same day.
+
+**The close (2026-12-11; `utility-build` 051c09b, 3366a74): the rate, the profiles, the live run.**
+- **The rate.** `hunt_utility.py` takes its frames through the Pacer as `hunt_v2.py` does (`cfg.perception.bot_fps`,
+  `--bot-fps`, 30): every frame of the capture goes to serve's recording, every Nth is perceived, a pause resets it;
+  the log has the two `rate:` lines, and its `speed:` line is the tick's work without the wait for its frame. Four new
+  rows in `tests/test_hunt_utility.py`, written first and seen failing, on a capture that numbers its frames on a real
+  60-a-second clock: the loop at 30 and at 20 (every 2nd / 3rd frame perceived, the recording gets every frame taken);
+  the Potion goal at 30 a second (the same presses and HUD steps as at ~200 ticks a second: its waits are in seconds);
+  a 0.4 s pause that is no gap between perceived frames (without the reset the test fails: a 426.9 ms gap, 1 late tick).
+- **The profiles.** Beeperz's Critical Throw is level 0 in `profiles/Beeperz.toml` and in both
+  `profiles/recorded/Beeperz-*.toml`. `profile.py` refused a level under 1, so **0 is now a level that is known - a
+  passive not learned: it adds nothing and is not named among the levels not known; level 0 on a skill with a key is
+  refused by name** (this session's reading - to change on the user's word). No test moved, and no fact's value moves
+  on the three profiles (129 facts each: only the skill's own level, 0 for "not known"). **JenkinsJob2's live file as
+  the user checked it that day: level 14, Keen Eyes 9** (6 on 2026-12-10), so its throw reaches 330 px; two tests of
+  step 1 stated 300 px on the live file and rest on the frozen `profiles/recorded/` copies now.
+- **The suite:** 887 green. **`bot speed`: tick 18.3 ms (p90 20.2) against the baseline's 18.4 - not moved.**
+- **The live run** (`C:\Users\Yoav\dev\neuro\runs\v2\utility_step1\`; the command of "The live gate" below, no
+  `--map`: Perion Street Corner recognised, score 0.98, the next map 0.34; SendInput; read by the `run-analyst` agent,
+  its scripts in the folder's `analysis\`):
+
+| Row (works on any character) | Gate | The run | |
+|---|---|---|---|
+| a HUD step after an HP press | >= 75 % | 6 of 6 (+100 HP each, 0.50-0.58 s after the key-down, median 0.53); MP: 2 of 2 (+200 MP, 0.46 and 0.50 s) | **MET** |
+| HP never under 0.10 with a potion left | | the lowest 0.342 (182 of 532 at 105.7 s, 15 HP potions left) | **MET** |
+| keys down longer than 3 s | 0 | 0: the 8 holds 0.111-0.180 s (median 0.138); nothing down at either pause or at the end | **MET** |
+| no death | | none (HP 324 of 532 on the last tick) | **MET** |
+| the brain's ms (the log's `brain:` line) | p50 <= 0.5, p90 <= 1.5 | 0.184 / 0.194, max 0.384 over 6,316 ticks | **MET** |
+
+  **Like the user (reported):** the HP share at our six presses 0.342 / 0.385 / 0.430 / 0.474 / 0.504 / 0.519 (median
+  0.452), each on the tick the share fell under its drawn line (the lines 0.41-0.54), beside the style's 0.345 / 0.461
+  / 0.547 (Beeperz's; JenkinsJob2's reference holds one HP press); MP 0.239 and 0.181 under lines of 0.245 and 0.193
+  (the style's 0.044 / 0.211 / 0.332). From the frame that showed it to the key-down: 35-63 ms (the first press 143 ms).
+  **The rate:** asked 30, reached 30.0; the gap between perceived frames p50 33.3 / p90 33.9 / max 131.2 ms; late
+  ticks 19 of 6,316 = 0.30 %; 12,504 frames taken, 132 passed over. A tick's work live: p50 23.2 / p90 26.0 ms; over
+  33.3 ms on 61 ticks (0.97 %), 58 of them by the cloud finder (28-68 ms in one tick, about once a second; the first
+  tick 130 ms) - HANDOFF's open item, left as it is. **The scene camera was never lost** (0 pauses; weighed with the
+  user first: "run as the plan has it"). **The user, watching: "hp and mp potions are working great".**
+  **Not as the gate is written - accepted by the user 2026-12-11 ("Accept this run as MET"):** (1) the character did
+  not stand: it was played through the run - 93 casts of 8 MP, the whole map walked, drops looted, EXP +331, out of
+  stars at 261 s, another player beside us at 80-110 s - so the HP falls are those fights' (15 falls, 12 of them 37-42
+  HP by Dark Stumps, 7-8 % of the HP) and the potions were pressed beside the user's own keys; (2) the loop perceived
+  210.5 s of the 300: the game lost focus to this session's window twice (at 243.3 s for 7.0 s; at 282.7 s to the end,
+  77.6 s) - keys released, the pause, the Pacer reset, as built.
+- **Found by the live run, not looked into:** a potion's HUD step came 0.46-0.58 s after the key-down on 8 of 8
+  presses, close to the 0.6 s the goal waits before one more press (no second press was made: asked 6, presses 6);
+  the Red Potion gave +100 HP and the MP potion +200 MP (v83: 50 and 100); no HP came back by itself in 210 s of play
+  (MP: +3 about every 10 s); `hunt_utility.py` logs no physical keys (the user's keys are not in a utility run's
+  keys.jsonl) and `timings.held` never shows a tap; the log's `stats` fps (21.3) divides by time that includes the
+  pauses - the `rate:` line is the rate; our tag was missed on 107 ticks in 14 stretches (the longest 1.2 s, a fall off
+  the screen's bottom).
 
 **Built** (branch `utility-build`; brain v2 and the KeyDriver stay the default):
 - `neuro/brain/utility/`: `situation.py` (the Situation, once a tick; `OurFacts` = every fact of ours read from the
@@ -678,8 +729,8 @@ MP 0.031 / 0.013 / 0.003 (n 52), HP 0.001 / 0.015 / 0.044 (n 16).
 into - a pause of the interpreter or of the machine, another session was computing.
 
 **Not in this step, or done otherwise** (each for the step named, or for the user):
-- **The rate.** The loop looks as often as the capture gives frames. `hunt_utility.grab` is the one place the Pacer of
-  branch `bot-fps` replaces; every wait of the brain is in seconds and the tick period is measured.
+- **The rate: done at the close (2026-12-11).** The loop looks 30 times a second through the Pacer; every wait of the
+  brain is in seconds and the tick period is measured.
 - **The Motor is M1's shell.** A potion is `motor.tap(key, hold)` with the hold drawn from the style's range; `urgent`
   changes nothing yet and there is no reaction delay but the Motor's own 5-30 ms - the hand's rules and the anchors are
   M2's, the fitted reaction delays step 6's. The Door in `hunt_utility.py` is where the brain moves onto `motor.play`.
@@ -689,7 +740,8 @@ into - a pause of the interpreter or of the machine, another session was computi
 - **An urge is priced at rho but never under rho's start value** (`value.Rho.price`): in this step's live gate we stand
   still, rho falls to 0 within 120 s, and a potion's urge must not fall with it.
 - **With the scene camera lost no potion is pressed** (B1: "keys up, as today"). The tracker has seen the camera stay
-  lost for 22 s after a hole (HANDOFF, open items): to weigh before the live gate, where we stand among mobs.
+  lost for 22 s after a hole (HANDOFF, open items). Weighed with the user before the live run (2026-12-11: "run as the
+  plan has it"); the camera held through that run. The rule stands for the later steps' live gates.
 - **JenkinsJob2's reference holds one HP press** (at 0.73 of its HP): the live gate's "like the user" row has no number
   of that character to stand beside; the style's 0.345 / 0.461 / 0.547 is Beeperz's.
 - In open loop the brain asks for its tap again every 0.25 s while the need lasts (its own taps never go down; the
@@ -697,7 +749,7 @@ into - a pause of the interpreter or of the machine, another session was computi
 - `tests/test_runner.py::test_cli_parses` held that `--brain` is refused (the old perception's switch): it now checks
   another retired switch, and `tests/test_hunt_utility.py` holds `--brain`'s rules.
 
-**The live gate, when the rate is merged** (JenkinsJob2 on Perion Street Corner, standing within the Stumps' reach,
+**The live gate - run 2026-12-11, "The close" above** (JenkinsJob2 on Perion Street Corner, standing within the Stumps' reach,
 not attacking, HP and MP potions on its two keys, the user watching; SendInput, no `--arduino`):
 `.venv\Scripts\python -m neuro run runs\v2\utility_step1 --seconds 300 --brain utility --character JenkinsJob2
 --bot-fps 30` (`--map 10004040` if the map is not recognised). Then the `run-analyst` agent on the run's folder: a HUD
@@ -851,6 +903,7 @@ graph ids, tools/brain/replay_brain.py and scores.py. No number of one character
 the registry (stop rule 10). Tests first. Then the gate in its order: tests, open loop, the live 5 minutes with the
 user. Numbers into the plan under "Step 1"; a gate missed: stop.
 ```
+Step 1's close below: RUN 2026-12-11, step 1 DONE ("Step 1", "The close") - kept as the record of what was asked.
 ```text
 Utility brain, step 1's close (the rate in the utility loop, then the live 5 minutes; Opus, medium). Step 1 is BUILT
 (tests and open loop MET; the user's "yes to both" on its two readings, 2026-12-11); motor-build is merged into
