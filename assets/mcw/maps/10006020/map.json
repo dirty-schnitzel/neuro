@@ -2,7 +2,7 @@
  "id": 10006020,
  "name": "Primeval Forest II",
  "streetName": "Shallow Passage",
- "mobRate": 1.1,
+ "mobRate": 1.0,
  "isTown": false,
  "returnMap": 10006000,
  "footholds": {
@@ -2810,7 +2810,7 @@
   "cloud": 0,
   "town": 0,
   "returnMap": 10006000,
-  "mobRate": 1.1,
+  "mobRate": 1.0,
   "bgm": "Bgm03/BygoneGarden",
   "mapDesc": "",
   "forcedReturn": 999999999,

@@ -40,8 +40,15 @@ def overlap(a, b) -> float:
     return max(0, x1 - x0) * max(0, y1 - y0) / max(1, a[2] * a[3])
 
 
-def grade_class(d: dict, weak) -> str:
-    if weak[d["g"]]:
+def truth_g(items, d: dict) -> int:
+    """The current build's picture class of a truth drop, by its item id (+ meso frame). The truth's own `g` is the
+    picture index of the build it was made on: a rebuild that adds items renumbers the classes (2026-12-09)."""
+    e = items.meta[str(d["item"])]
+    return e["frames"][d["f"]]["g"] if e.get("frames") else e["g"]
+
+
+def grade_class(d: dict, items) -> str:
+    if items.weak[truth_g(items, d)]:
         return "weak picture"
     if d["kind"] == "air":
         return "flight"
@@ -81,7 +88,7 @@ def evaluate(truth: dict, rows: dict, items, frames_dir: Path | None = None) -> 
                 got[j] = (i, dx, dy)
                 used.add(i)
         for j, d in enumerate(f["drops"]):
-            c = grade_class(d, items.weak)
+            c = grade_class(d, items)
             rec[c]["n"] += 1
             x, y, w, h = d["box"]
             if j in got:
@@ -108,7 +115,7 @@ def evaluate(truth: dict, rows: dict, items, frames_dir: Path | None = None) -> 
                     if img is None:
                         img = cv2.imread(str(frames_dir / f["frame"]))
                     ox, oy = (f.get("window") or [0, 0])[:2]
-                    p, q = items.pics[d["g"]], None
+                    p, q = items.pics[truth_g(items, d)], None
                     for g in range(len(items)):
                         if items.item[g] == s["item"] and items.f[g] == s["f"]:
                             q = items.pics[g]

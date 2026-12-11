@@ -19,7 +19,6 @@
   "pushed": 975,
   "hpRecovery": 55,
   "mpRecovery": 10,
-  "elemAttr": "F3H3S2",
   "fs": 10.0,
   "summonType": 1,
   "hideLevel": 0,
@@ -30,7 +29,8 @@
     "type": 1,
     "afterDelay": 3000
    }
-  }
+  },
+  "elemAttr": "F3H3S2"
  },
  "framebooks": {
   "stand": 6,

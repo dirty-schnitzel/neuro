@@ -69,6 +69,9 @@ class Keys:
 
 @dataclass
 class Perception:
+    bot_fps: int = 30               # the live bot looks this many times a second (the user, 2026-12-10; --bot-fps;
+                                    # runtime/pace.py): a divisor of the game's 60 - only 30 is gated, any other
+                                    # is an experiment. Recordings stay at 60; no rule counts frames
     self_min_score: float = 0.66    # own name tag (high-passed), full-frame search; others <= 0.59
     self_wide_every_s: float = 0.25 # own tag lost: the full-frame search this often (the minimap meanwhile; runs/kd2: every
                                     # frame cost 120-155 ms while hidden on ladders - the loop's 2nd-worst stall)
@@ -328,7 +331,9 @@ class Track:
     # measurement 7: its constants)
     player_cover_s: float = 2.0     # a player whose tag is not found is kept this long while its place is in view
                                     # (the user, 2026-11-24, question 5: was 1 s)
-    tag_gate: float = 16.0          # px a tag seen on the last frame may have moved (+ tag_vx / tag_vy x the time unseen)
+    tag_gate: float = 16.0          # px a tag may be off its track's place when the track was seen tag_gate_s ago (one
+    tag_gate_s: float = 1 / 60      # frame at 60 a second: the gate was measured there) + tag_vx / tag_vy x the time
+                                    # since its last sighting beyond that
     tag_vx: float = 260.0
     tag_vy: float = 800.0
     tag_w_tol: int = 1              # px: "the same width" = the same name (78 % of whole sightings exact, 1 % 1-2 px)

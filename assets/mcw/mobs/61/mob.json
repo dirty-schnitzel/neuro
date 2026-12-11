@@ -17,7 +17,6 @@
   "eva": 29,
   "undead": 0,
   "pushed": 825,
-  "elemAttr": "F3L2",
   "fs": 10.0,
   "summonType": 1,
   "hideLevel": 0,
@@ -28,7 +27,8 @@
     "type": 1,
     "afterDelay": 3000
    }
-  }
+  },
+  "elemAttr": "F3L2"
  },
  "framebooks": {
   "stand": 6,

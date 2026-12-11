@@ -207,6 +207,19 @@ class Screen:
         raw = np.asarray(self._mss.grab(self.box))[:, :, :3]
         return normalize(raw[:, self.cols[0]:self.cols[1]])
 
+    def grab_numbered(self) -> tuple:
+        """-> (the next frame, its number on the capture's own 60-a-second clock) for runtime/pace.py: dxcam's count
+        of the frames it has put into its buffer since the camera started (a frame the caller was too busy to take
+        shows as a jump; with video_mode a picture that did not change is a frame too). The count is dxcam 0.3.0's
+        own, not part of its API (requirements.txt pins the version): read after the frame, so once in a long while
+        it is one ahead - the pacer lives with it. None: no count (mss; another dxcam) - the pacer goes by time."""
+        if self.cam is None:
+            return self.grab(), None
+        frame = normalize(self.cam.get_latest_frame())
+        rt = getattr(self.cam, "_DXCamera__capture_runtime", None)
+        n = getattr(rt, "frame_count", None)
+        return frame, (int(n) if isinstance(n, int) and n > 0 else None)
+
     def describe(self) -> str:
         return picture(self.cols, self.box["height"], self.kind)
 

@@ -18,7 +18,6 @@
   "undead": 1,
   "pushed": 1425,
   "hpRecovery": 119,
-  "elemAttr": "H3I2S1",
   "fs": 10.0,
   "summonType": 1,
   "skill": {
@@ -28,7 +27,8 @@
     "level": 1,
     "effectAfter": 900
    }
-  }
+  },
+  "elemAttr": "H3I2S1"
  },
  "framebooks": {
   "move": 4,

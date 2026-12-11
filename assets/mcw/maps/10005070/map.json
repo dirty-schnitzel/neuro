@@ -2,7 +2,7 @@
  "id": 10005070,
  "name": "Ant Tunnel Park",
  "streetName": "Dungeon",
- "mobRate": 0.4999999,
+ "mobRate": 0.79999995,
  "isTown": false,
  "returnMap": 10005000,
  "footholds": {
@@ -12740,7 +12740,7 @@
   "cloud": 0,
   "town": 0,
   "returnMap": 10005000,
-  "mobRate": 0.4999999,
+  "mobRate": 0.79999995,
   "bgm": "Bgm01/AncientMove",
   "mapDesc": "",
   "forcedReturn": 999999999,

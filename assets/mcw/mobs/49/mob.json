@@ -16,7 +16,6 @@
   "acc": 121,
   "eva": 31,
   "pushed": 975,
-  "elemAttr": "S2F2H3",
   "fs": 10.0,
   "summonType": 1,
   "hideLevel": 0,
@@ -35,7 +34,8 @@
     "effectAfter": 0,
     "afterDelay": 5000
    }
-  }
+  },
+  "elemAttr": "S2F2H3"
  },
  "framebooks": {
   "move": 4,

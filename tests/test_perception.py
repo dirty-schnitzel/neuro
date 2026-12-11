@@ -36,11 +36,13 @@ def test_lie_detector_mini_game_window_is_seen():
     assert s >= 0.93 and 500 < loc[0] < 800
 
 
-@pytest.mark.parametrize("name", ["lie_client_standby.png", "lie_client_game.png", "lie_client_sound.png"])
+@pytest.mark.parametrize("name", ["lie_client_standby.png", "lie_client_game.png", "lie_client_sound.png",
+                                  "lie_client_guide.png", "lie_client_game2.png"])
 def test_the_clients_own_lie_detector_windows_are_seen_at_native(name):
     """The client's windows (AntiMacro.img, tools/perc/ld/cut_native.py) alpha-blended 1:1 onto native frames,
     as the game draws them at 1366x768: the title templates are cut from these pictures (graded over 8641 native
-    frames: >= 0.970), at any place on the screen; the plain frames stay far below the bar."""
+    frames: >= 0.970), at any place on the screen; the plain frames stay far below the bar. `guide` / `game2`:
+    the client's windows since 2026-11-28 (black "LIE DETECTOR" on a white bar); standby / game: the ones before."""
     win = cv2.imread(str(FX / name), cv2.IMREAD_UNCHANGED)
     a = win[..., 3:4].astype(np.float32) / 255
     for frame_name, (x, y) in (("000.webp", (1080, 480)), ("022.webp", (400, 200)), ("044.webp", (0, 0))):
@@ -69,6 +71,18 @@ def test_the_quiz_lie_detector_is_seen_and_ships_with_the_bot():
     frame = cv2.imread(str(FX / "lie_detector_question.jpg"))
     s, loc = _lie().score(frame)
     assert s >= 0.9 and 600 < loc[0] < 700
+    assert LieDetector.load(ASSETS).seen(frame)
+
+
+def test_the_white_guide_panel_of_the_new_client_is_seen_and_ships_with_the_bot():
+    """The user's screenshot 2026-12-08 (Perion Street Corner, 1:1; the panel and a margin of scenery): the client's
+    announcement panel since 2026-11-28, "LIE DETECTOR GUIDE" in black on a white bar. The gold title scored 0.45
+    on it - the hunt of 2026-11-29 that missed a Lie Detector at best 0.50 was likely this one."""
+    from neuro.perception.liedetector import LieDetector
+    from neuro.runtime.runner import ASSETS
+    frame = cv2.imread(str(FX / "lie_detector_guide_panel.png"))
+    s, loc = _lie().score(frame)
+    assert s >= 0.95 and 20 <= loc[0] < 40 and 20 <= loc[1] < 40
     assert LieDetector.load(ASSETS).seen(frame)
 
 
