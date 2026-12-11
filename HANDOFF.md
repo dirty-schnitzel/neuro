@@ -117,9 +117,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   times use 2 of the grid's 4 phases; `jumpshot.py` is superseded by `amend_shot.py`; `record` keeps no profile with a stay.
   **By M1b (its "Found, not looked into"):** 4 of the 3 % line's 9 lines are false (the air time reads a frame long). **By M2's gate session:** the style holds no chorded held shot (0 of 56), so a held shot with a jump takes its jump hold from a jump-shot draw; a pool under 30 takes another character's tier.
   **By M2's board row (2026-12-11):** no two of the Motor's events shared one board report (0.0 %; the user's forwarded keys through an 8 ms poll: 1.4-1.9 %) - a device statistic, reported, never gated; holds as seen within 9 ms 98.7 / 98.9 % (M1's row was 99 %; not an M2 row).
-- **The tracker sees a landing one frame late** (PLAN-motor "Step M2", decision 5; part 9's `stand_step`): M2's landing row
-  MISSED, 66.4 % / 61.8 % within 0.035 s against 90 % (89.4 / 89.7 % with the frame taken off) - the tracker's to fix,
-  not the Motor's; it does not block M3. Re-run with `tools/brain/resynth.py landing` when it is fixed.
+- **The tracker sees a landing one frame late** (PLAN-motor "Step M2", decision 5): M2's landing row MISSED, 66.4 / 61.8 %
+  within 0.035 s against 90 % (89.4 / 89.7 % without that frame) - the tracker's, not blocking M3; re-run `resynth.py landing`.
 
 ## Branches (2026-12-11)
 - `dev` holds everything up to the tracker plan and the Arduino key path; merged into it and deletable: `rules`,
@@ -148,8 +147,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **To answer:** merge `motor-build` into `utility-build` (previewed: only HANDOFF.md and HISTORY.md conflict)?
   Utility step 1's two readings (PLAN-utility "Step 1": the brain's style in its own file; the HP row on the graded
   stretches together)? Was Beeperz's Critical Throw 0 in the recorded captures too (`profiles/recorded/`)?
-- **Given 2026-12-11, in PLAN-utility "Answered 2026-12-11", not in the profiles yet:** the spearman's buff = Iron
-  Body 1 on key "1" (step 5's session adds it); Beeperz's Critical Throw 0 (the next session that touches the profiles).
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
 - Footage welcome: the tracker plan's ("Footage asked of the user": a map with flying mobs), PLAN-moving-scenery's for
   its steps 6-7 (and its last section's questions, if open), more walks (`record --label NAME`, chat minimized).

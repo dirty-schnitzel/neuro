@@ -5132,3 +5132,7 @@ Waiting on the user:
 - **M2's board row: the go** (the closing session asks: the board in this PC, Notepad in front, hands off, two runs of
   at most 5 minutes). The two decisions are answered (2026-12-11: 1 yes, 2 (a) - PLAN-motor "Step M2"; 2fa9489: JJ2-2 3
   unusual of 17, accepted). The landing row waits for whoever owns the tracker's late landing frame.
+
+Also moved (still true; recorded in PLAN-utility "Answered 2026-12-11" and PLAN-motor's manager prompt):
+- **Given 2026-12-11, in PLAN-utility "Answered 2026-12-11", not in the profiles yet:** the spearman's buff = Iron
+  Body 1 on key "1" (step 5's session adds it); Beeperz's Critical Throw 0 (the next session that touches the profiles).
