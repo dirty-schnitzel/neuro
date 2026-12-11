@@ -484,6 +484,11 @@ def a_mob(i, x, y=300.0, state="live", kind=1210100, node=7, hp=None):
                            seen=state in ("live", "hit"), hp=hp)
 
 
+# The characters as they were recorded, frozen (profiles/recorded/): a test that states a level's number - the reach,
+# the swing, a cast's MP - rests on these; the live files change as the characters grow (the user edits them).
+JJ2_REF, REF = "recorded/JenkinsJob2-2026-12-10", "recorded/Beeperz-2026-12-10"
+
+
 def look_for(character, **kw):
     f = F.base(Config())
     prof = profile.load(character)
@@ -493,7 +498,7 @@ def look_for(character, **kw):
 
 
 def test_every_fact_of_ours_in_the_situation_is_the_registrys():
-    look, f = look_for("JenkinsJob2")
+    look, f = look_for(JJ2_REF)
     s = look.of(1.0, US, [], [], [], 2.0, 2.0)
     assert (s.f.walk_speed, s.f.air_s, s.f.hop_px, s.f.swing_s, s.f.reach, s.f.cast_mp, s.f.punch_px) == \
         (f["us.walk_speed"], f["us.air_s"], f["us.hop_px"], f["us.swing_s"], f["us.throw_px"],
@@ -511,8 +516,8 @@ def test_jenkinsjob2s_facts_and_beeperzs_give_situations_that_differ_only_by_the
     mobs = [a_mob(1, 1250.0), a_mob(2, 1385.0), a_mob(3, 640.0), a_mob(4, 1100.0, state="hidden"),
             a_mob(5, 1100.0, y=180.0), a_mob(6, 900.0, state="tentative")]
     keys = [{"t": 0.98, "key": "delete", "down": True}]
-    lj, fj = look_for("JenkinsJob2")
-    lb, fb = look_for("Beeperz")
+    lj, fj = look_for(JJ2_REF)
+    lb, fb = look_for(REF)
     sj = lj.of(1.0, US, mobs, keys, [], 2.0, 2.0)
     sb = lb.of(1.0, US, mobs, keys, [], 2.0, 2.0)
     same = ("t", "seen", "x", "y", "place", "node", "floor", "facing", "act", "hp", "hp_max", "mp", "mp_max", "exp",
