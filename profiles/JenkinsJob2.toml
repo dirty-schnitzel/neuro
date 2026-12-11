@@ -5,7 +5,7 @@
 
 [character]
 name = "JenkinsJob2"
-job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 13 on 2026-12-10
+job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 14 on 2026-12-11 (13 on 2026-12-10)
 speed = 100                             # the base value with the items only, no skills. Measured on its reference capture:
 jump = 100                              # the walk 150.7 px/s = Speed 100, the apex 77.3 px = Jump 100 (PLAN-motor measurement 7)
 tag = "JenkinsJob2_tag.npy"             # our own name tag's picture: the kept replay's of 20261210_001917_1#0
@@ -37,8 +37,8 @@ name = "Nimble Body"                    # a passive: accuracy and evasion
 level = 3                               # the user, 2026-12-10
 
 [[skill]]
-name = "Keen Eyes"                      # a passive: the stars' range, +100 px at level 6 (a throw reaches 300 px)
-level = 6                               # the user, 2026-12-10
+name = "Keen Eyes"                      # a passive: the stars' range, +130 px at level 9 (a throw reaches 330 px)
+level = 9                               # the user, 2026-12-11 (6 on 2026-12-10)
 
 [[basic_action]]
 name = "attack"                         # the plain throw: a star, no MP (13 presses in the reference capture)
