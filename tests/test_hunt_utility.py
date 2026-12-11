@@ -80,7 +80,26 @@ def hunting(monkeypatch):
     return Sight
 
 
-def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None):
+class Numbered(FakeScreen):
+    """A capture that numbers its frames (capture.Screen.grab_numbered): frame j exists from j / 60 s on, by the real
+    clock, and a grab waits for one newer than the last it gave - dxcam's get_latest_frame."""
+
+    def __init__(self, hwnd):
+        super().__init__(hwnd)
+        self.t0, self.given = time.perf_counter(), []
+        Numbered.last = self
+
+    def grab_numbered(self):
+        j = int((time.perf_counter() - self.t0) * 60)
+        if self.given and j <= self.given[-1]:
+            j = self.given[-1] + 1
+            while time.perf_counter() < self.t0 + j / 60:
+                pass
+        self.given.append(j)
+        return self.grab(), 1000 + j
+
+
+def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen=FakeScreen):
     holder = {}
 
     def make_kb(hwnd, *_):
@@ -89,7 +108,7 @@ def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None):
 
     monkeypatch.setattr(runner, "find_window", lambda: 1)
     monkeypatch.setattr(runner, "Keyboard", make_kb)
-    monkeypatch.setattr(runner, "Screen", FakeScreen)
+    monkeypatch.setattr(runner, "Screen", screen)
     monkeypatch.setattr(runner, "alarm", lambda: None)
     monkeypatch.setattr(runner, "foreground_title", lambda: "Some Other Window")
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
@@ -186,6 +205,87 @@ def test_no_hunt_without_a_style_a_tracker_or_with_a_node_the_map_lacks(tmp_path
     code, kb, out = _run(tmp_path / "c", monkeypatch)
     assert code == 2 and "NOT STARTED: the tracker" in (out / "log.txt").read_text(encoding="utf-8")
     assert kb.events == []
+
+
+# ---- the rate (runtime/pace.py; PLAN-utility step 1's close) ---------------------------------------------------------
+def _rate(log):
+    """The log's closing `rate:` line -> (asked, reached, the longest gap ms, late ticks, ticks, frames taken)."""
+    m = re.search(r"rate: asked (\d+) a second, reached ([\d.]+); gap between perceived frames p50 [\d.]+ / p90 [\d.]+ / "
+                  r"max ([\d.]+) ms; late ticks (\d+) of (\d+) .*frames taken (\d+)", log)
+    assert m, log
+    return int(m[1]), float(m[2]), float(m[3]), int(m[4]), int(m[5]), int(m[6])
+
+
+@pytest.mark.parametrize("bot_fps, every", [(30, 2), (20, 3)])
+def test_the_loop_looks_at_the_bots_rate_and_a_recording_gets_every_frame(tmp_path, monkeypatch, hunting, bot_fps,
+                                                                          every):
+    """The capture gives 60 frames a second; the loop perceives every 2nd at 30 (every 3rd at 20) - not as many as
+    the stand-in Perceiver could take, ~200 a second - and serve's recording (`rig.tap`) gets every frame."""
+    tapped, looked = [], []
+
+    def clean_map_with_a_recording(rig, say=None, **kw):
+        rig.tap = lambda frame, t: tapped.append(t)
+        return _clean_map(rig, say, **kw)
+
+    class Looks(Sight):
+        def observe(self, frame, t, cursor=None, keys=None):
+            looked.append(Numbered.last.given[-1])          # the frame this tick perceives: the last one taken
+            return super().observe(frame, t, cursor, keys)
+
+    monkeypatch.setattr(runner, "_init_map", clean_map_with_a_recording)
+    monkeypatch.setattr(hunt_utility, "Perceiver", Looks)
+    cfg = Config()
+    cfg.perception.bot_fps = bot_fps
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0, cfg=cfg, screen=Numbered)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0, log
+    assert f"rate: the bot looks {bot_fps} times a second (1 of every {every} frames of the capture's 60" in log
+    asked, reached, _, late, ticks, frames = _rate(log)
+    assert asked == bot_fps and abs(reached - bot_fps) < 1.5
+    assert ticks == len(looked) == len(_ticks(out)) and 1.6 * bot_fps < ticks <= 2 * bot_fps + 3
+    steps = [b - a for a, b in zip(looked, looked[1:])]
+    assert sum(1 for d in steps if d != every) <= 2 * late <= 0.2 * ticks   # off the grid only by a late tick
+    given = Numbered.last.given
+    assert frames == len(given) == len(tapped)                          # every frame taken went to the recording ...
+    assert len(given) >= 0.9 * (given[-1] - given[0] + 1)               # ... and the loop took the capture's frames
+    assert json.loads(re.search(r"stats (\{.*\})", log).group(1))["frames"] == ticks
+
+
+def test_at_30_a_second_the_potion_goal_waits_in_seconds(tmp_path, monkeypatch, hunting):
+    """The same falling HP as above with the loop at the bot's rate: the line, the wait for the HUD step and the next
+    press are in seconds, so the presses and their steps come out as they do at ~200 ticks a second."""
+    monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 510 - 440 * min(t, 1.0)))
+    monkeypatch.setattr(Sight, "heal", 40)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.5, screen=Numbered)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and _rate(log)[0] == 30 and len(_ticks(out)) < 90, log
+    assert {k for e, k in kb.events if k} == {HP_KEY} and not kb.held
+    keys = _keys(out)
+    downs = [k["t"] for k in keys if k["down"]]
+    ups = [k["t"] for k in keys if not k["down"]]
+    assert len(downs) >= 3 and len(ups) == len(downs) and max(u - d for d, u in zip(downs, ups)) < 0.3
+    first = next(u for u in (t["timings"]["u"] for t in _ticks(out)) if u["fired"])["goals"]["potion.hp"]["terms"]
+    assert first["line"] - 0.06 < first["share"] < first["line"]        # one look later at most: 0.86 / 30 of the HP
+    steps = json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]
+    assert steps["steps"] >= 2 and steps["presses"] == len(downs)
+    assert all(b - a > 0.15 for a, b in zip(downs, downs[1:]))         # never a press a tick: the style's gap
+
+
+def test_a_pause_resets_the_rate_no_gap_is_counted_across_it(tmp_path, monkeypatch, hunting):
+    """The game not focused for 0.4 s: keys up, the pause; the Pacer starts afresh on the frame after it - the pause
+    is no gap between perceived frames and no late tick."""
+    start = []
+
+    def focused(n):
+        start.append(time.perf_counter())
+        return not 0.5 <= time.perf_counter() - start[0] < 0.9
+
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0, focus_script=focused, screen=Numbered)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and "PAUSED: game not focused" in log and "resumed" in log, log
+    asked, reached, longest, late, ticks, _ = _rate(log)
+    assert asked == 30 and longest < 200 and abs(reached - 30) < 1.5 and late <= 0.2 * ticks
+    assert 30 < ticks < 55                                              # 2.0 s less the 0.4 s pause
 
 
 # ---- the command line --------------------------------------------------------------------------------------------

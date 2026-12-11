@@ -41,8 +41,8 @@ name = "Keen Eyes"                      # the stars' range
 level = 15                               # the user, 2026-11-29 (PLAN-utility question 8: a cast reached 401 px)
 
 [[skill]]
-name = "Critical Throw"                 # not named by the user on 2026-12-10 (Mastery 11 + Booster 1 + Haste 1 = level 34's 13 points)
-level = "?"
+name = "Critical Throw"                 # a passive, not learned
+level = 0                               # the user, 2026-12-11
 
 [[skill]]
 name = "Nimble Body"

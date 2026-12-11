@@ -9,8 +9,9 @@ profile; config.py itself keeps only the bot's own keys (F7-F12).
                        `speed()` / `jump()` below), tag (our own name tag's picture, a path beside this file), weapon
                        (the weapon's NAME as Classic World writes it, "Mithril Pole Arm": its id, class, swing boxes'
                        type and attackSpeed come from assets/mcw/weapons.json - an unknown name is refused)
-    [[skill]]          name, key (left out for a passive), level (a number, or "?" = not known yet), use (single /
-                       area / mobility / buff; passive when it has no key), hold (a held key keeps casting)
+    [[skill]]          name, key (left out for a passive), level (a number, 0 = a passive not learned, or "?" = not
+                       known yet), use (single / area / mobility / buff; passive when it has no key), hold (a held
+                       key keeps casting)
     [[basic_action]]   name (attack = the plain attack, jump, loot ...), key
     [[item]]           name (or "?": the hotkey reader names what is on the bar), key, use (hp / mp / ...)
     [recorded]         only in profiles/recorded/<character>-<date>.toml, the character AS IT WAS in a recording,
@@ -281,8 +282,10 @@ def parse(d: dict, path: Path | None = None, weapons: dict | None = None) -> Pro
             raise ProfileError(f"{where}: {w}: `use` = {use!r} - one of single / area / mobility / buff with a key, "
                                f"no key and no `use` for a passive")
         lv = s.get("level", UNKNOWN)
-        if lv != UNKNOWN and (not isinstance(lv, int) or isinstance(lv, bool) or lv < 1):
+        if lv != UNKNOWN and (not isinstance(lv, int) or isinstance(lv, bool) or lv < 0):
             raise ProfileError(f"{where}: {w}: `level` = {lv!r} is not a level or \"?\"")
+        if lv == 0 and key is not None:
+            raise ProfileError(f"{where}: {w}: `level` = 0 is a skill not learned - it holds no key ({key!r})")
         skills.append(Skill(name, bind(key, w) if key else None, None if lv == UNKNOWN else lv, use,
                             bool(s.get("hold", False))))
     for b in tables("basic_action"):

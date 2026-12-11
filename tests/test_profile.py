@@ -248,6 +248,8 @@ BASE = '[character]\nname = "X"\njob = 130\nspeed = 100\njump = 100\ntag = "x.np
     ('[[skill]]\nname = "A"\nkey = "q"\nuse = "smash"\n', "`use`"),
     ('[[skill]]\nname = "A"\nuse = "single"\n', "`use`"),
     ('[[skill]]\nname = "A"\nkey = "q"\nuse = "single"\nlevel = "high"\n', "`level`"),
+    ('[[skill]]\nname = "A"\nlevel = -1\n', "`level`"),
+    ('[[skill]]\nname = "A"\nkey = "q"\nuse = "single"\nlevel = 0\n', "not learned"),      # level 0 holds no key
     ('[[item]]\nname = "?"\nkey = "end"\n', "`use` is missing"),
 ])
 def test_a_profile_that_does_not_read_is_refused_by_name(tmp_path, more, says):
@@ -255,6 +257,23 @@ def test_a_profile_that_does_not_read_is_refused_by_name(tmp_path, more, says):
     p.write_text(BASE + more, encoding="utf-8")
     with pytest.raises(ProfileError, match=says):
         profile.load(p)
+
+
+def test_level_0_is_a_passive_not_learned_known_and_adding_nothing(tmp_path):
+    """Beeperz's Critical Throw (the user, 2026-12-11: level 0, now and in the recorded captures): 0 is a level that
+    is known - the skill is not learned - so it adds nothing and is never named among the levels not known."""
+    skills = load_skills()
+    for name in ("Beeperz", MEBA, REF):
+        p = profile.load(name)
+        assert p.skill("Critical Throw").level == 0 and p.skill("Critical Throw").use == "passive", name
+        assert p.flat()["profile.skill.Critical Throw.level"] == 0
+    f = tmp_path / "X.toml"
+    f.write_text(BASE + '[[skill]]\nname = "Polearm Mastery"\nlevel = 0\n', encoding="utf-8")
+    x = profile.load(f)
+    assert x.skill("Polearm Mastery").level == 0
+    assert x.speed_now(skills) == (100, [], [])                 # no bonus, and not "level unknown" (as "?" is)
+    f.write_text(BASE + '[[skill]]\nname = "Polearm Mastery"\nlevel = "?"\n', encoding="utf-8")
+    assert profile.load(f).speed_now(skills) == (100, [], ["Polearm Mastery"])
 
 
 def test_a_role_the_profile_lacks_is_named(tmp_path, monkeypatch):

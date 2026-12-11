@@ -43,8 +43,8 @@ name = "Keen Eyes"                      # the stars' range: +200 px, a throw rea
 level = 15
 
 [[skill]]
-name = "Critical Throw"                 # not named by the user on 2026-12-10
-level = "?"
+name = "Critical Throw"                 # not learned
+level = 0                               # the user, 2026-12-11: "it was and still is 0"
 
 [[skill]]
 name = "Nimble Body"

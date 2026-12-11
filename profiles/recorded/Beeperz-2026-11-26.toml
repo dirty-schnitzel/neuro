@@ -44,8 +44,8 @@ name = "Keen Eyes"                      # the stars' range
 level = 15                              # the user, 2026-11-29 (PLAN-utility question 8: a cast reached 401 px)
 
 [[skill]]
-name = "Critical Throw"
-level = "?"
+name = "Critical Throw"                 # not learned
+level = 0                               # the user, 2026-12-11: "it was and still is 0"
 
 [[skill]]
 name = "Nimble Body"
