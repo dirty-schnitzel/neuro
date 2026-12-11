@@ -820,7 +820,12 @@ most the floor + 0.05; a *seed* is one random run of the bot. Picture sheets: `F
 1:1 match of my own keys, exactly to the very accurate percentage, to me the results seem good. I want to keep the
 missed jumps and quirks like these exactly for humaness." So **3 (a)**: the jump presses that do nothing are switched
 on (`noop_jumps`), the row read as "beyond the user's own rate"; **4 accept**: a chord whose attack key goes down first
-stays. The first sentence is the user's direction for decision 1's gate (not yet answered, with 2 and 5-7).
+stays. The first sentence is the user's direction for decision 1's gate.
+**Answered 2026-12-11, the rest: "yes to all"** as recommended - **1 (b)** the gate is rewritten from the noise
+reference (the user on its finding: "1. is very good actually no?" - the bot lies inside the user's own spread, the
+KeyDriver does not); **2 yes**; **5** the landing row stays MISSED and is re-run when `bot-fps` is merged; **6 yes**
+(the three fixes); **7** E3 as built is settled with the gate. The user's change to the recommendation: no separate
+planner session - **the gate is planned and executed in ONE session (Fable, high)**, prompt given by the plan manager.
 **The board row was NOT run** (the gate's last row): it holds the board's stream against the fake clock's table, and
 that table has not passed.
 
