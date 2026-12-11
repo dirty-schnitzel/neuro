@@ -1208,6 +1208,63 @@ check (`_fresh`) covers a chord's four events and not its double-tap presses, th
 pattern by seed; 1-6 intents refused a run; the bot's `hold.buff` on JenkinsJob2 is drawn from a pool of 3
 fitted casts (not judged).
 
+## Step M3 (2026-12-11): BUILT, tested with no game; the live run WAITS for the user (two readings of the gate asked first)
+**Built** (branch `motor-build`, 91f8c6d): `python -m neuro motor-check OUT --character NAME --arduino PORT`
+(`neuro/runtime/motor_check.py`, config `MotorCheck`): a script asks the Motor for the row's list as a brain will,
+only at ticks - `place` (a walk to where the list fits, when it does not where we stand), `walk` (a walk key 3 s one
+way, one `hold` call for the swap, 3 s back), `turns` (4 `Turn`), `jumps` (6 `Jump` in place, one run: each asked with
+`("free", None)` once the one before has begun), `walk_jumps` (3 + 3 `Jump(side, moving)`, the walk key down 0.5-0.7 s
+before the first), `shots` (a run of 12 `JumpShot` to the side we do not face), `ground` (3 `GroundShot`, the sides in
+turn), `held` (`HeldShot` of 4 casts), `end`. It does the brain's part of E4: the first air frame after a standing one
+-> `motor.confirm("takeoff")`, an MP step of the skill's cost -> `motor.confirm("cast")`, `motor.missed` logged. MP
+under a part's casts -> `Tap("mp")` first. Safety as a hunt (Lie Detector, HP, focus), and: not seen for 0.3 s ->
+every key up and the part again; a walk key down 60 px from the floor's end -> stopped. The run's folder: `ticks.jsonl`
+(`timings.us`: the tracker's place of us and the HUD's MP), `keys.jsonl` (the Motor's), `hook.jsonl` (this PC's key
+hook, **in its own process** - `python -m neuro.runtime.keylog PATH T0` - so it never waits for the perception's
+interpreter), `check.json` (the facts of the profile in use, the style's two gaps, every gesture's planned presses,
+casts and believed facing, the board's and the Motor's lines). **The grader:** `tools/brain/m3_grade.py RUN [--like]`
+-> `m3.md`, `m3.json`; every number from `check.json` (its docstring states each row's measurement).
+- **The list is laid on level ground** (found by this step: Perion Street Corner's long floor is level for 743, 900,
+  810, 180 and 743 px, slopes between): the first walk and the first walking jumps go where the level stretch is
+  longer, and `place` walks to the start from which the list's reach (567 px one way, 238 the other at JenkinsJob2's
+  facts) stays on it; the grader leaves out a walk window whose height changes and a jump that does not land at its
+  take-off height. **The user stands anywhere on the middle level stretch, x -448..447** (the low part between the two
+  slopes).
+- **How two rows are measured** (the row gives no method): the air time by PLAN-motor part 7's way - a parabola through
+  our feet's height on the air frames, the time between its crossings of the take-off height (the tracker's own
+  frame count is printed beside it: it reads long while a landing is seen a frame late, HANDOFF's open item); a
+  walking jump's distance = the sideways speed fitted on the air frames x that air time, the walk key down from 0.4 s
+  before the jump key to the last air frame.
+- **The run of 12 goes one way** (the row's list); the gesture's own turn is played by its first shot, by each ground
+  shot and by the held shot (the stars: LEFT x 12, then RIGHT, LEFT, RIGHT, then LEFT - or mirrored; the log names
+  them). A turn inside a run (between two shots, a swing running) is not in M3's list: PLAN-utility step 2's.
+
+**Tests** (`tests/test_motor_check.py` 16, `tests/test_m3_grade.py` 10; with the motor, runner, key-log and profile
+files 166 green): the real Motor on a fake clock against a small simulated game (the game's rules of E4) plays the
+list in order, nothing down at its end, every take-off and cast confirmed, every star where believed, the run's
+rhythm; unseen -> every key up and the part again; short of MP -> a potion; no room -> refused; the floor's end ->
+stopped; an unseen take-off named. The grader: a clean run meets every row, and each fault fails its own (two ignored
+jump presses, a cast without its MP step, a walk 10 % off the fact, a swing the facts do not have, a key left down,
+keys a fixed lag after the ticks, the board's line). The live loop end to end with stand-ins (a fake window, the
+simulated game, the real clock thread). The real style on JenkinsJob2's calculated facts: the list whole, 0 refused.
+**Not run yet:** the whole suite and the `bot speed` line (one speed number at a time: the user's word first).
+
+**Measured before the live run, with no game** (the script on the real Motor, `styles/yoav-thief-m2fit.json`,
+JenkinsJob2's calculated facts, the simulated game; 100 seeds; the script in this section's test harness):
+| What | Number |
+|---|---|
+| the style's two gaps at JenkinsJob2's tier (the standing jump-shots that follow a shot: 89 instances, all of swing 0.75) | gap 0.090 s, offset 0.0676 s: **the row's target 0.75 + 0.090 + 0.068 = 0.908 s** (the row's text: 0.91) |
+| the Motor's cast -> cast gap, all 1,100 gaps of 100 runs | median 0.925 s, mean 0.927 (p5 0.814, p95 1.066) |
+| ONE run's median (11 gaps), over the 100 runs | median 0.926; p5 0.886, p95 0.962; min 0.877, max 0.973 |
+| **runs whose median is within 0.04 s of the target** | **82 of 100** - one run in five to six misses the row by its draws alone |
+| jump key-downs before the swing's end of the shot before | 0 of 1,100 |
+| chords with the attack key first (M2's decision 4; no take-off follows: the jump press falls in the swing) | 26 in 1,200 shots (2.2 %; the user's 2.3 %) |
+| the tick-phase n x R^2 of a run (n about 108) | median 0.55; over 3 (the row's `R <= sqrt(3 / n)`): 2 of 100; over 4.6 (E5 e): 0 of 100 |
+| the list's length | 54-55 s |
+**Asked of the user before the run:** (1) the run row as written, knowing a miss there may be the draws' (it is then
+reported beside this table), or amended first; (2) the tick row's bound - the row's `sqrt(3 / n)`, or E5 (e)'s 4.6
+that replaced it in M2's gate.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
