@@ -1323,26 +1323,25 @@ Where it stands (2026-12-11):
   explained. REF3, REF6 and M2 pass every fake-clock row (re-checked by the manager against
   ...\work\motor\m2\gate\run_decision1.md). The board row RUN 2026-12-11 on the user's go and MET (`m2_board.py
   grade` -> ...\work\motor\m2\board\board.md: 0 unusual of 19, AUC 0.639, `late` p99 0.459 / 0.548 ms, 0 lost /
-  doubled / out of order) - to re-check against board.md / board.json, then tell the user M2's verdict: DONE. The landing
-  row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a frame late - an open item, not the
-  Motor's, not blocking M3.
-- PLAN-utility step 1: BUILT on utility-build (f02f521); the tests and the open loop MET; its live 5 minutes not run.
-  Asked of the user 2026-12-11, not answered: its two readings ("Step 1": the brain's style in its own file; the HP
-  row on the graded stretches together); the merge of motor-build into utility-build (previewed with `git merge-tree`:
-  only HANDOFF.md and HISTORY.md conflict - take dev's HANDOFF.md); whether Beeperz's Critical Throw was 0 in the
-  recorded captures too.
+  doubled / out of order; re-checked by the manager against the two runs' own report.json: 918 + 918 events seen of
+  1,836). **M2 is DONE.** The landing row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a
+  frame late - an open item, not the Motor's, not blocking M3.
+- motor-build MERGED into utility-build on the user's word (2026-12-11, c2cce10; HANDOFF.md dev's, HISTORY.md both
+  sides; whole suite green, tick 14.9 ms). After M3: merge motor-build into it again (preview with `git merge-tree`).
+- PLAN-utility step 1: BUILT; tests and open loop MET; its two readings answered "yes to both". Its close (the Pacer
+  into hunt_utility.py - the utility loop does not use the rate yet -, Critical Throw 0 into the profiles, the live 5
+  minutes) has its own prompt in PLAN-utility "Session prompts" - given to the user 2026-12-11.
 - Given 2026-12-11 (PLAN-utility "Answered 2026-12-11"): the spearman's buff = Iron Body, level 1, key "1" - into
-  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0 - into
-  profiles/Beeperz.toml by the next executor session that touches the profiles, with tests/test_profile.py and
-  test_track_registry.py run (put it into that session's prompt); profiles/recorded/ stays frozen until the user says.
-- More JenkinsJob2 footage is coming. When it arrives: the `corpus-check` skill, then a kept replay in its own folder
-  (tools/perc/track/dump.py, a GPU job). It is NOT added to M2's fitted or graded stretches (the approved gate's ranges
-  stand); it serves the live steps' "like the user" numbers, and a wider range for JenkinsJob2 only on the user's word.
-Next, in order: 1 the board row and M2's verdict; 2 on the user's word the merge into utility-build (not while a session
-works there); 3 utility step 1's live gate (the user at the game: JenkinsJob2, Perion Street Corner, SendInput,
-standing within the Stumps' reach without attacking, 5 minutes; `--map 10004040` if the map is not recognised at F7 -
-it was on 2026-12-10 21:54, score 0.98); 4 M3 (Opus, medium; its prompt below; about 90 s live through the board -
-3 and 4 can be one sitting, one run at a time); 5 utility step 2 (Opus, xhigh) needs step 1, M2 and M3.
+  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0, in the
+  recorded captures too - by step 1's closing session (on utility-build only: it reaches motor-build with no merge).
+- Footage: what the user was asked to record next is in PLAN-utility "Footage asked of the user", the block of
+  2026-12-11. When a capture arrives: the `corpus-check` skill, then a kept replay in its own folder
+  (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches (the approved gate's
+  ranges stand); a wider range for JenkinsJob2 only on the user's word.
+Next, in order: 1 utility step 1's close and M3 (Opus, medium; its prompt below; about 90 s live through the board),
+two sessions side by side in their worktrees, one live run and one speed number at a time; re-check each one's numbers
+(the run-analyst agent for the runs); 2 on the user's word motor-build into utility-build again; 3 utility step 2
+(Opus, xhigh) needs step 1, M2 and M3.
 Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
 Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
 machine (a timing line). End with the `handoff` skill.
@@ -1390,14 +1389,20 @@ of at most 5 minutes, release-all at the end of each. Numbers and the statistics
 a gate missed: stop.
 ```
 ```text
-Motor, step M3 (phase 1: the gestures live, through the board, on JenkinsJob2; Opus, medium). Needs M2; the rate session
-merged (the bot at 30 a second - if it is not: stop and say so); the map recognised at F7 (if not: stop - it is
-perception's); and the user at the game with JenkinsJob2 on Perion Street Corner, the board plugged in, its profile's
-levels checked by the user that day. Read PLAN-motor.md - "The key path", E2, E4, E5, E7, step M3, stop rules 4-6 and
-10 - and docs/arduino.md. Branch motor-build. Build `python -m neuro motor-check` (`--character`, `--arduino PORT`;
-this PC's key hook logs the run), run it with the user watching, read the run with the run-analyst agent. Every gate
-number comes from the facts of the profile in use, none from this prompt. Numbers into the plan under "Step M3"; a gate
-missed: stop.
+Motor, step M3 (phase 1: the gestures live, through the board, on JenkinsJob2; Opus, medium). M2 is DONE (2026-12-11)
+and the rate is merged (57338d4: the bot looks 30 times a second). Needs the map recognised at F7 (it was on
+2026-12-10 21:54, score 0.98; if it is not: stop - it is perception's - unless the user says to go on with
+`--map 10004040`, reported); and the user at the game with JenkinsJob2 on Perion Street Corner, the board plugged in,
+its profile's levels checked by the user that day. Read PLAN-motor.md - "The key path", E2, E4, E5 (with e), E7, step
+M3, "Step M1" (the live run and how the hook logged it), stop rules 4-6 and 10 - docs/arduino.md, docs/prompts/
+bot-fps.md "State" (the cloud finder's long tick once a second on cloud maps), tools/hw/motor_bench.py. Branch
+motor-build, in its worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build (utility step 1's close runs beside
+you in utility-build's: one live run and one speed number at a time - ask the user before either). Tests first. Build
+`python -m neuro motor-check` (`--character`, `--arduino PORT`; this PC's key hook logs the run) on the Motor's
+gestures as M2 built them (`motor.play`, the anchors, the style file), run it with the user watching (an elevated
+console, any running bot stopped first, about 90 s on a quiet stretch of the long floor), read the run with the
+run-analyst agent. Every gate number comes from the facts of the profile in use, none from this prompt. Numbers into
+the plan under "Step M3"; a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
 ```
 ```text
 Motor, step M4, then M5 in its own session (phase 2: the second PC). Start only when PLAN-card-perception's step 5 is
