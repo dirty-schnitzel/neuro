@@ -5136,3 +5136,17 @@ Waiting on the user:
 Also moved (still true; recorded in PLAN-utility "Answered 2026-12-11" and PLAN-motor's manager prompt):
 - **Given 2026-12-11, in PLAN-utility "Answered 2026-12-11", not in the profiles yet:** the spearman's buff = Iron
   Body 1 on key "1" (step 5's session adds it); Beeperz's Critical Throw 0 (the next session that touches the profiles).
+
+## 2026-12-11 - before utility step 1's close: row 4a's NEXT, Perion's open item, the answers (moved from HANDOFF.md)
+## START HERE (2026-12-11): PLAN-motor M2 DONE - next the merge into utility-build, utility step 1 live, M3
+
+**`motor-build` MERGED into `utility-build` 2026-12-11 on the user's word (c2cce10; suite green, tick 14.9 ms). NEXT, two executor sessions side by side, one live run at a time: PLAN-utility step 1's close (Opus, medium; prompt in PLAN-utility "Session prompts": the Pacer into `hunt_utility.py`, Critical Throw 0 into the profiles, the live 5 minutes) and M3 (Opus, medium; PLAN-motor's prompt); then `motor-build` into `utility-build` again and utility step 2 (Opus, xhigh)**
+
+- **Found by M1's live run (2026-12-10; detail: PLAN-motor "Step M1", and HISTORY.md, "2026-12-10 - M1's live run's
+  findings"):** Perion Street Corner was not recognised at serve's start after the 12-09 client patch (a ready offline
+  test frame exists) and run 1 lost our place, then the scene camera - **to settle before M3 and the utility plan's
+  live gates, which run on that map**; brain v2 sends taps of 6-24 ms.
+
+- **Answered 2026-12-11 (in PLAN-utility):** step 1's two readings "yes to both"; Beeperz's Critical Throw 0 in the
+  recorded captures too. **Footage asked 2026-12-11, after JenkinsJob2's new capture:** PLAN-utility "Footage asked of
+  the user", the block of 2026-12-11 (JenkinsJob2 with HP potions and loot; a 2-3 hit map; held shots in a jump).
