@@ -1,5 +1,7 @@
 # PLAN-motor: the execution layer - humanized input
 
+**Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). M4-M5 (phase 2) wait.**
+
 **Status: APPROVED 2026-11-29 (the user: questions 1-3 "yes yes yes"; `motor-build` starts from the current
 `tracker-build`, rebased onto a33531f). Proposed 2026-11-28** by the utility-brain plan session (branch `utility-plan`, worktree
 `.claude/worktrees/utility-plan`, off `tracker-build` at 79e1d02). Nothing is built in `neuro/`. It is one of two
@@ -1476,10 +1478,12 @@ Where it stands (2026-12-11):
   2026-12-11. When a capture arrives: the `corpus-check` skill, then a kept replay in its own folder
   (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches (the approved gate's
   ranges stand); a wider range for JenkinsJob2 only on the user's word.
-Next, in order: 1 utility step 1's close and M3 (Opus, medium; its prompt below; about 90 s live through the board),
-two sessions side by side in their worktrees, one live run and one speed number at a time; re-check each one's numbers
-(the run-analyst agent for the runs); 2 on the user's word motor-build into utility-build again; 3 utility step 2
-(Opus, xhigh) needs step 1, M2 and M3.
+- M3 DONE 2026-12-11 ("Step M3"; motor-build 0772d27): 11 rows met, the run of 12's median gap (0.951 s against 0.908
+  +- 0.04) and the held key's spacing by the MP step missed and ACCEPTED by the user; utility step 1 DONE the same day
+  (utility-build 674505a). Phase 1 of the motor is complete; M4-M5 wait for the card perception and the second PC.
+Next, in order: 1 on the user's word motor-build into utility-build again (M3's commits 91f8c6d..0772d27; preview with
+`git merge-tree`); 2 utility step 2 (Opus, xhigh): it needs step 1, M2 and M3 - a cast's moment comes from our pose,
+not from the MP step, and the first shot after a turn travels a hop ("Step M3", the held row and "Found").
 Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
 Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
 machine (a timing line). End with the `handoff` skill.
