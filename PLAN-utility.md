@@ -920,6 +920,13 @@ minutes say nothing of the game.
    seconds) and the Motor's three additions.
 3. The arena rows' three readings; JenkinsJob2's standing rhythm 0.93-0.94 s against 0.908 (the live row's +-0.04
    holds it).
+**Answered 2026-12-11 (the user, to the plan manager): 1 (b)** - "yes go live now": step 2 goes live on JenkinsJob2 as
+it is; the open loop's rows 1-3 stay MISSED on M2 and REF's parts 3 and 6 (nothing restated) and are graded whole
+again with step 3, whose prompt takes four items: a shot in a hop to another floor, a shot from a rope, the user's
+repeat cast at a mob a star in flight will kill (B6's habit of one more cast), and the turn made in the last 0.3 s
+before a cast. Points 2 and 3 (the readings, the Motor's additions, the arena rows): not answered yet - the manager
+recommended yes to all; the closing session asks before the run. To the planner, before step 3 leans on it: tau is so
+large that the habit decides among shots (B6's touch cost does not explain the kinds).
 **The live gate, not run** (JenkinsJob2 on Perion Street Corner, the middle level stretch of the long floor, HP and MP
 potions and stars stocked, the user watching, hands off the Claude window; SendInput, an elevated console):
 `.venv\Scripts\python -m neuro run runs\v2\utility_step2 --seconds 600 --brain utility --character JenkinsJob2
@@ -1133,6 +1140,10 @@ brain/v3/goals.py (HuntArea's leash). Branch utility-build. Build the hop (each 
 and the leash in brain/utility/combat.py; the moves' seconds from the facts' walk, climb and jump (PLAN-motor E7). Fit
 lam and the clear time on M1 and REF's fitted parts; grade on M2 and REF's parts 3 and 6. The open loop, the arena on
 two maps' graphs, then the live 10 minutes (JenkinsJob2, Perion Street Corner, the area the user marks, SendInput).
+Carried from step 2 (the user's answer 1 (b), 2026-12-11; "Step 2", "What the misses are made of"): a shot in a hop to
+another floor; a shot from a rope; the user's repeat cast at a mob a star in flight will kill; the turn made in the
+last 0.3 s before a cast. Then step 2's open-loop rows 1-3 are graded whole again on M2 and REF's parts 3 and 6
+(`replay_combat.py grade`) and reported beside step 2's numbers - still missed: stop with the numbers.
 Numbers into the plan under "Step 3"; a gate missed: stop.
 ```
 ```text
