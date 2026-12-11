@@ -11,6 +11,7 @@ second is worth: every comparison scales with the map by it.
 THE PRICE OF AN URGE (`price`): an urge says what EXP does not show (HP is low). It is priced at rho, but never
 under the start value: standing still makes a second cheap, not a death.
 """
+import math
 from collections import deque
 
 import numpy as np
@@ -55,6 +56,24 @@ class Rho:
 def net(gain: float, secs: float, rho: float) -> float:
     """An option's net value: what it earns minus what its time costs, EXP."""
     return gain - rho * secs
+
+
+def casts_left(per_kill: float | None, hp_share: float | None) -> int:
+    """The casts a mob still needs (B3): the kind's casts a kill (None: not known -> 2) x its HP meter's share (None
+    or NaN: no meter read -> not hit yet), rounded up, at least 1 - a mob already hit is worth more a cast."""
+    k = 2.0 if per_kill is None else float(per_kill)
+    share = 1.0 if hp_share is None or hp_share != hp_share else min(max(float(hp_share), 0.0), 1.0)
+    return max(1, math.ceil(k * share - 1e-9))
+
+
+def chance(d: float, half: float, reach: float, far: float, dy: float, ylo: float, yhi: float, band: float) -> float:
+    """THE CHANCE A SHOT LANDS on the nearest seen live mob of a side (B3): 1 well inside the box, falling to 0 over
+    the margin `far` (px) at the box's far end - the mob's body (`half`: its half width) leaving 0..reach - and over
+    `band` (px) at the band's two edges (`dy`: the mob's feet from ours at the cast's moment, inside ylo..yhi)."""
+    c = min(1.0, max(0.0, (reach + half - d) / far)) if far > 0 else float(d <= reach + half)
+    if band > 0:
+        c *= min(1.0, max(0.0, min(dy - ylo, yhi - dy) / band))
+    return c
 
 
 def start_rate(style, character: str, map_id, graph, facts, round_s: float) -> tuple:

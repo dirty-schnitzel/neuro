@@ -21,7 +21,28 @@ file, which is a merge of two dicts once both exist.
                  hp / mp: {"shares": the user's HP / MP shares at their presses (hp: the ones above the critical
                  line), sorted - a line is drawn from them per episode (B8)}; mp also "keys": the user's share of
                  presses on the profile's first, second ... MP item (Two keys: "at the user's ratio")
-Units: shares of the HP / MP max and seconds - none holds a character (PLAN-motor E7).
+    combat       (step 2; None in a file fitted before it - the Combat goal then does not exist, and a hunt with
+                 this brain is refused by name) - `tools/brain/replay_combat.py fit` writes it:
+                 habit {"alpha", "rows", "table"}: THE HABIT TABLE (B5) - how often the user chose each kind of
+                   shot in a situation. A row is named per option (B16: the skill's `use`; in a jump or not; moving
+                   or not; held): single.jump.moving, single.jump.place, single.ground, single.hold. A situation is
+                   "prev|moving|first|band": prev = g when the cast before was a ground shot or a hold's and its
+                   swing still runs (else -); moving = m when a walk key was down in the second before (else s);
+                   first = f at a target not shot at yet (else l); band = the nearest mob's distance on that side in
+                   fifths of the reach (0..4; 5 = beyond). table[situation][row] = the user's casts. `habit()` backs
+                   off band -> first -> moving -> prev with `alpha` pseudo-casts of the wider situation.
+                 keep: the user's share of casts to the side already faced when both sides held a mob (B6, the side)
+                 approach_R: the user's first casts after an approach, the target's distance in units of the reach,
+                   sorted - a shooting distance is drawn from them per approach (B6)
+                 touch_s: what a touch by a mob that survives the cast costs, in seconds (fitted: B6); touch_px: how
+                   near its body's edge counts as a touch; turn_s: a turn's time; far_R, band_px, punch_px, edge_px:
+                   the margins of B3's chance and of the floor's end; again_s [lo, hi]: the wait before a gesture
+                   nobody played is asked again; air_share: the user's share of casts with no mob in the box
+                 casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
+                   mob kind (B3: until this run's own `hits` fact exists)
+                 choice.combat: {"tau_s", "kappa"} - tau in SECONDS of rho (an EXP of difference means another thing
+                   on every map: tau = tau_s x rho), so the fit holds no character and no map
+Units: shares of the HP / MP max, seconds, fractions of the reach - none holds a character (PLAN-motor E7).
 """
 import json
 from dataclasses import dataclass, field
@@ -49,9 +70,42 @@ class Style:
     rho: tuple = ()
     path: Path | None = field(default=None, compare=False)
     raw: dict = field(default_factory=dict, compare=False, repr=False)
+    combat: dict | None = field(default=None, compare=False)
+    _habit: dict = field(default_factory=dict, compare=False, repr=False)
 
-    def tau(self, goal: str) -> float:
-        return float((self.choice.get(goal) or {}).get("tau", 1.0))
+    def tau(self, goal: str, rho: float = 0.0) -> float:
+        """How many EXP of difference matter to tier 2's choice among that goal's options: `tau`, or - a goal
+        fitted in seconds of rho - `tau_s` x rho (never nothing)."""
+        c = self.choice.get(goal) or {}
+        if "tau_s" in c:
+            return max(float(c["tau_s"]) * rho, 1e-9)
+        return float(c.get("tau", 1.0))
+
+    def habit(self, row: str, prev: str, moving: str, first: str, band: int) -> float:
+        """The user's share of the shot `row` in that situation (the module's text: the back-off)."""
+        key = (row, prev, moving, first, band)
+        v = self._habit.get(key)
+        if v is None:
+            h = self.combat["habit"]
+            table, alpha, rows = h["table"], float(h["alpha"]), h["rows"]
+            v = 1.0 / len(rows)
+            for ctx in (prev, f"{prev}|{moving}", f"{prev}|{moving}|{first}", f"{prev}|{moving}|{first}|{band}"):
+                c = table.get(ctx) or {}
+                n = sum(c.values())
+                v = (c.get(row, 0) + alpha * v) / (n + alpha)
+            self._habit[key] = v
+        return v
+
+    def approach_R(self, u: float) -> float:
+        """The shooting distance of an approach at the quantile u of the user's own, in units of the reach."""
+        v = self.combat["approach_R"]
+        return float(np.interp(u * (len(v) - 1), np.arange(len(v)), v))
+
+    def casts_a_kill(self, character: str, kind: int) -> float | None:
+        for r in self.combat.get("casts_a_kill") or ():
+            if r.get("character") == character and int(r.get("kind", -1)) == int(kind):
+                return float(r["casts"])
+        return None
 
     def kappa(self, goal: str) -> float:
         return float((self.choice.get(goal) or {}).get("kappa", 1.0))
@@ -106,12 +160,25 @@ def parse(d: dict, path: Path | None = None) -> Style:
         if not sh or not all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in sh):
             raise StyleError(f"{where} potion.{use}: `shares` is not a list of shares 0..1")
         potion[use] = {"shares": tuple(sorted(float(x) for x in sh)), "keys": tuple(float(x) for x in p.get("keys") or ())}
+    combat = d.get("combat")
+    if combat is not None:
+        cw = where + " combat"
+        h = _need(combat, "habit", cw, dict)
+        for k, kind in (("alpha", (int, float)), ("rows", list), ("table", dict)):
+            _need(h, k, cw + ".habit", kind)
+        ap = _need(combat, "approach_R", cw, list)
+        if not ap or not all(isinstance(x, (int, float)) and x >= 0 for x in ap):
+            raise StyleError(f"{cw}: `approach_R` is not a list of distances in units of the reach")
+        for k in ("keep", "touch_s", "touch_px", "turn_s", "far_R", "band_px", "punch_px", "edge_px", "air_share"):
+            _need(combat, k, cw, (int, float))
+        combat = {**combat, "approach_R": sorted(float(x) for x in ap), "again_s": _range(combat, "again_s", cw)}
+        _need(_need(d, "choice", where, dict), "combat", where + " choice", dict)
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:
         raise StyleError(f"{where}: `likeness` = {like} is not 0..1")
     return Style(str(_need(d, "name", where, str)), like, _range(t1, "margin_s", where + " tier1"),
                  _range(t1, "stay_s", where + " tier1"), potion, dict(d.get("choice") or {}),
-                 tuple(d.get("rho") or ()), path, d)
+                 tuple(d.get("rho") or ()), path, d, combat)
 
 
 def path_of(name) -> Path:

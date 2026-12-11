@@ -19,6 +19,7 @@ from neuro.track import facts as F
 from neuro.track.graph import Graph
 from test_runner import ANT4, FX, FakeKeyboard, FakeScreen, _clean_map, _ticks
 from test_utility import a_style
+from test_utility_combat import combat_style
 
 ROOT = Path(__file__).resolve().parents[1]
 CHARACTER = "JenkinsJob2"
@@ -73,7 +74,7 @@ class Sight:
 def hunting(monkeypatch):
     monkeypatch.setattr(runner, "_init_map", _clean_map)
     monkeypatch.setattr(hunt_utility, "Perceiver", Sight)
-    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: a_style())
+    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: combat_style())
     for name, v in (("script", staticmethod(lambda t: 510)), ("lost", staticmethod(lambda n: False)), ("left", 20),
                     ("dead_at", None)):
         monkeypatch.setattr(Sight, name, v)
@@ -146,12 +147,13 @@ def test_the_loop_drinks_under_the_line_logs_its_decisions_and_leaves_nothing_do
     first = fired[0]["goals"]["potion.hp"]["terms"]
     assert 0.30 <= first["line"] <= 0.58                                # a line drawn from the style's shares ...
     assert first["line"] - 0.05 < first["share"] < first["line"]        # ... and the first press just under it
-    assert {t["mode"] for t in ticks} == {"IDLE", "POTION"}
+    assert {t["mode"] for t in ticks} == {"COMBAT"}                     # the foreground goal (no mob: it waits) ...
+    assert all(u["fg"] == "combat" and u["goals"]["combat"]["best"] == "wait" for u in us)      # ... the potion beside it
     assert f"-> HP potion 1" in log and "brain: the Situation + both tiers p50" in log
     p = Sight.last
     assert len(p.downs) == len(downs)                                   # the tracker's side got every key we sent
     steps = json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]
-    assert steps["steps"] >= 2 and steps["presses"] == len(downs)
+    assert steps["steps"] >= 2 and steps["presses"] - len(downs) in (0, 1)      # (the last tap may still be on its way)
 
 
 def test_the_brain_stops_the_hunt_when_hp_is_critical_and_no_potion_is_left(tmp_path, monkeypatch, hunting):
@@ -195,7 +197,10 @@ def test_no_hunt_without_a_style_a_tracker_or_with_a_node_the_map_lacks(tmp_path
     monkeypatch.setattr(hunt_utility.styles, "load", none)
     code, kb, out = _run(tmp_path / "b", monkeypatch)
     assert code == 2 and "NOT STARTED: the style file: no style x" in (out / "log.txt").read_text(encoding="utf-8")
-    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: a_style())
+    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: a_style())       # a style fitted before step 2
+    code, kb, out = _run(tmp_path / "b2", monkeypatch)
+    assert code == 2 and "has no `combat` part" in (out / "log.txt").read_text(encoding="utf-8")
+    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: combat_style())
 
     class NoTracker(Sight):
         def __init__(self, *a, **k):
@@ -267,7 +272,7 @@ def test_at_30_a_second_the_potion_goal_waits_in_seconds(tmp_path, monkeypatch, 
     first = next(u for u in (t["timings"]["u"] for t in _ticks(out)) if u["fired"])["goals"]["potion.hp"]["terms"]
     assert first["line"] - 0.06 < first["share"] < first["line"]        # one look later at most: 0.86 / 30 of the HP
     steps = json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]
-    assert steps["steps"] >= 2 and steps["presses"] == len(downs)
+    assert steps["steps"] >= 2 and steps["presses"] - len(downs) in (0, 1)      # (the last tap may still be on its way)
     assert all(b - a > 0.15 for a, b in zip(downs, downs[1:]))         # never a press a tick: the style's gap
 
 

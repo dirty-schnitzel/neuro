@@ -2,22 +2,27 @@
 
     ONE TICK (B1):  the tracker's state + our keys + the facts registry
         -> situation.py   the Situation: the derived facts, once a tick (every fact of ours from the registry)
-        -> value.py       rho, our EXP a second: the price of a second; an option's net value
+        -> value.py       rho, our EXP a second: the price of a second; an option's net value; a cast's worth
         -> tiers.py       TIER 1 which goal owns the body (commitment, yield points), which background goal fires;
                           TIER 2 which of a goal's options (the choice rule); the decision log
-        -> a file a goal  potion.py (background; step 1). Combat, Loot, Buff, Rest: steps 2-5
+        -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot on one platform).
+                          Loot, Buff, Rest: steps 4-5
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
     style.py              the player's numbers (styles/<name>.brain.json): none of them is in this code
 
-`Utility.step(t, us, mobs, keys, events)` -> (the intents, a stop reason or None). THE STOPS (B12; step 1's): we
-died; HP under the critical line with no HP potion left; MP under one cast with no MP potion left. The Lie
-Detector, the focus, the window and a lost scene camera stay outside the brain (the hunt loop).
-`Utility.log` = the tick's decision log (tiers.py) with `ms`, what the Situation and both tiers cost.
+`Utility.step(t, us, mobs, keys, events)` -> (the intents, a stop reason or None). THE STOPS (B12): we died; HP under
+the critical line with no HP potion left; MP under one cast with no MP potion left; Combat's (out of stars; a cast's
+cost that is not the profile's). The Lie Detector, the focus, the window and a lost scene camera stay outside the
+brain (the hunt loop). `Utility.log` = the tick's decision log (tiers.py) with `ms`, what the Situation and both tiers
+cost; `Utility.lines()` = the goals' own log lines since the last call (Combat's expectations).
+The Combat goal exists when the style has its `combat` part and the profile's attack skill gives a shot
+(combat.shots_of); `hands` = the Motor's style library, whose gaps Combat's times are made of.
 """
 import time
 from collections import Counter
 
 from . import value
+from .combat import Combat
 from .potion import Potion
 from .situation import Look
 from .tiers import Tiers
@@ -25,16 +30,24 @@ from .tiers import Tiers
 
 class Utility:
     def __init__(self, cfg, registry, profile, style, hz, map_id, graph=None, likeness: float | None = None,
-                 area=None):
+                 area=None, hands=None):
         """`cfg`: config.Config; `registry`: the facts (track/facts.py); `profile`: the character's; `style`: the
-        player's (style.py); `graph`: the map's (rho's start with no style value); `area`: graph node ids."""
+        player's (style.py); `graph`: the map's (rho's start with no style value; the floor under us); `area`: graph
+        node ids; `hands`: the Motor's style library (motor/library.Library) or None."""
         self.cfg, self.registry, self.style, self.hz = cfg.utility, registry, style, hz
         self.likeness = next(v for v in (likeness, cfg.utility.likeness, style.likeness) if v is not None)
         start, self.rho_why = value.start_rate(style, profile.name, map_id, graph, registry, self.cfg.round_s)
         self.rho = value.Rho(start, self.cfg.rho_window_s)
-        self.look = Look(registry, profile, area)
         self.potions = {use: Potion(use, style, self.cfg, hz, self.likeness) for use in ("hp", "mp")}
-        self.tiers = Tiers(list(self.potions.values()), style, hz, self.likeness)
+        self.combat = None
+        if style.combat is not None:
+            c = Combat(style, cfg, hz, registry, profile, self.likeness, hands)
+            self.combat = c if c.shots else None
+        self.look = Look(registry, profile, area, graph)
+        if self.combat is not None:             # the chord's offset at our swing's tier: the jump-shot's box
+            self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
+        goals = list(self.potions.values()) + ([self.combat] if self.combat is not None else [])
+        self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
         self.log = {}
         self.stats = Counter()
@@ -43,11 +56,22 @@ class Utility:
     def set_profile(self, profile) -> None:
         """The character's file was read again (its facts are in the registry already)."""
         self.look.set_profile(profile)
+        if self.combat is not None:
+            self.combat.set_profile(profile)
 
     def reset(self) -> None:
         """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
+        if self.combat is not None:
+            self.combat.reset()
+
+    def lines(self) -> list:
+        """The goals' own log lines since the last call."""
+        if self.combat is None or not self.combat.lines:
+            return []
+        out, self.combat.lines = self.combat.lines, []
+        return out
 
     @property
     def mode(self) -> str:
@@ -61,7 +85,8 @@ class Utility:
         s = self.style
         return (f"utility brain: style {s.name!r}, likeness {self.likeness:g}; goals " +
                 ", ".join(g.name for g in self.tiers.goals) + f"; rho starts at {self.rho.start:.2f} EXP a second "
-                f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}")
+                f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}"
+                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)))
 
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]
@@ -73,7 +98,7 @@ class Utility:
         cast = s.f.cast_mp
         if s.mp is not None and cast and s.mp < cast and mp.gone(s):
             return f"MP {s.mp} is under one cast ({cast}) and no MP potion is left"
-        return None
+        return None if self.combat is None else self.combat.stop_reason
 
     def step(self, t: float, us: dict, mobs, keys, events, buffs_until: dict | None = None, expect=None) -> tuple:
         t0 = time.perf_counter()
@@ -87,7 +112,7 @@ class Utility:
         acts = self.tiers.step(s)
         self.log = self.tiers.log
         for a in acts:
-            self.stats[f"{a.goal} taps"] += 1
+            self.stats[f"{a.goal} {type(a).__name__.lower()}s"] += 1
         ms = 1000 * (time.perf_counter() - t0)
         self.log["ms"] = round(ms, 4)
         self.ms.append(ms)

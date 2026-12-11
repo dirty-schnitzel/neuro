@@ -42,6 +42,7 @@ class Potion(Goal):
         self.state = "ok"               # ok / need / wait (for our key, then for its step) / again (the gap)
         self.prev = None                # the value on the tick before
         self.key = None                 # the key of the press on its way (the profile's: read off the Situation)
+        self.tap = None                 # ... its intent (the Door puts the Motor's handle on it)
         self.new_episode()
 
     # ---- the line ---------------------------------------------------------------------------------------------
@@ -49,6 +50,7 @@ class Potion(Goal):
         """A new line is drawn (its place in the user's distribution; the median with humanizing off), and nothing
         is waited for."""
         self.u = self.hz.rng.random() if self.hz.jitter > 0 else 0.5
+        self.drawn = self.style.quantile(self.use, self.u)      # the user's share at that place (once an episode)
         self.asked_t = self.down_t = self.again_t = None
 
     def critical(self, s) -> float | None:
@@ -60,7 +62,7 @@ class Potion(Goal):
 
     def line(self, s) -> float:
         crit = self.critical(s) or 0.0
-        return crit + self.likeness * max(0.0, self.style.quantile(self.use, self.u) - crit)
+        return crit + self.likeness * max(0.0, self.drawn - crit)
 
     def _read(self, s) -> tuple:
         """(the share now, the line, the critical line, urgent) - (None, ...) while the HUD is not read."""
@@ -91,7 +93,7 @@ class Potion(Goal):
             d = s.downs.get(self.key)
             if d is not None and d >= self.asked_t:
                 self.down_t = d
-            elif s.t - self.asked_t > self.cfg.potion_down_s:       # it never did: ask again
+            elif s.t - self.asked_t > self.cfg.potion_down_s and not self._on_its_way():    # it never did: ask again
                 self.presses -= 1
                 self.asked_t = None
         elif self.asked_t is None:                                  # a press of one of our keys nobody asked for
@@ -133,7 +135,13 @@ class Potion(Goal):
         self.asked += 1
         self.presses += 1
         self.state = "wait"
-        acts.append(Tap(self.use, n, self._read(s)[3], self.name))
+        self.tap = Tap(self.use, n, self._read(s)[3], self.name)
+        acts.append(self.tap)
+
+    def _on_its_way(self) -> bool:
+        """The Motor holds our tap for its place in the hand (in a flight: PLAN-motor E4) and has not played it yet."""
+        h = getattr(self.tap, "handle", None)
+        return h is not None and not h.refused and not h.cancelled and not h.done
 
     def context(self, s) -> str:
         return f"{len(s.items.get(self.use, ()))} keys"

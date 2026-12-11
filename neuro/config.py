@@ -459,6 +459,22 @@ class Utility:
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
                                     # measured on Classic World) - a map's platform rate with no style value
+    # ---- Combat (PLAN-utility step 2; brain/utility/combat.py) ----
+    hands: str = "yoav-thief-m2fit"  # the Motor's style (styles/<name>.json: the gestures) when config Motor.style
+                                    # names none - the brain's own part of the style is `style` above
+    lead_s: float = 0.2             # tier 2 chooses the next shot this long before the body is free (B6, the rhythm)
+    run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
+    react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
+                                    # the hit pose at its share of the swing + the star's flight + the run's own lag)
+                                    # + this (B12; the HP meter is read a moment after the pose begins)
+    dry_casts: int = 2              # no reaction on this many casts running with a mob in the box in front -> the
+                                    # facing is doubted: a turn tap to the side we believe we face (B12; v2's rule)
+    no_cast_stop: int = 3           # this many casts running with MP enough and no MP step -> out of stars: a stop
+    bad_cost_stop: int = 3          # this many casts running whose MP step is not the profile's cost -> a stop (B12)
+    mp_recover: int = 4             # a cast's MP step may show this much less than its cost (the recovery tick in the
+                                    # same repaint: track/events.py) or 1 more
+    stuck_s: float = 10.0           # no kill, no move and no shot this long while mobs are known -> a `stuck` line
+    stuck_px: float = 20.0          # ... "a move" = this far from where the wait began
 
 
 @dataclass

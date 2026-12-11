@@ -12,7 +12,12 @@
    1.0
   ]
  },
- "choice": {},
+ "choice": {
+  "combat": {
+   "tau_s": 11.56,
+   "kappa": 1.15
+  }
+ },
  "rho": [
   {
    "character": "Beeperz",
@@ -314,6 +319,789 @@
    "holds": 216,
    "again": 55
   },
-  "first_values": "tier1.margin_s, tier1.stay_s (PLAN-utility B4), potion.urge_s, likeness (B11) are the plan's first values: nothing was fitted to them"
+  "first_values": "tier1.margin_s, tier1.stay_s (PLAN-utility B4), potion.urge_s, likeness (B11) are the plan's first values: nothing was fitted to them",
+  "combat": {
+   "by": "tools/brain/replay_combat.py fit",
+   "date": "2026-12-11",
+   "on": [
+    "M1",
+    "M3",
+    "JJ2:1",
+    "JJ2:3",
+    "REF:1",
+    "REF:2",
+    "REF:4",
+    "REF:5",
+    "REF:7",
+    "REF:8"
+   ],
+   "n": {
+    "casts": 1962,
+    "choices": 1326,
+    "both_sides": 382,
+    "openings": 401
+   },
+   "loglik": -1053.0,
+   "loglik_even_choice": -1597.5,
+   "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)"
+  }
+ },
+ "combat": {
+  "alpha": 4.0,
+  "touch_px": 20.0,
+  "turn_s": 0.1,
+  "far_R": 0.1,
+  "band_px": 15.0,
+  "punch_px": 15.0,
+  "edge_px": 30.0,
+  "again_s": [
+   0.2,
+   0.3
+  ],
+  "gap_s": 0.12,
+  "off_s": 0.06,
+  "habit": {
+   "alpha": 4.0,
+   "rows": [
+    "single.jump.moving",
+    "single.jump.place",
+    "single.ground",
+    "single.hold"
+   ],
+   "table": {
+    "-": {
+     "single.jump.moving": 787,
+     "single.jump.place": 193,
+     "single.ground": 101
+    },
+    "-|m": {
+     "single.jump.moving": 771,
+     "single.jump.place": 158,
+     "single.ground": 97
+    },
+    "-|m|f": {
+     "single.jump.moving": 474,
+     "single.ground": 73,
+     "single.jump.place": 47
+    },
+    "-|m|f|0": {
+     "single.jump.moving": 94,
+     "single.jump.place": 9
+    },
+    "-|m|f|1": {
+     "single.jump.moving": 71,
+     "single.ground": 8,
+     "single.jump.place": 13
+    },
+    "-|m|f|2": {
+     "single.jump.moving": 92,
+     "single.jump.place": 11,
+     "single.ground": 25
+    },
+    "-|m|f|3": {
+     "single.jump.moving": 88,
+     "single.jump.place": 10,
+     "single.ground": 18
+    },
+    "-|m|f|4": {
+     "single.jump.moving": 110,
+     "single.jump.place": 3,
+     "single.ground": 17
+    },
+    "-|m|f|5": {
+     "single.jump.place": 1,
+     "single.jump.moving": 19,
+     "single.ground": 5
+    },
+    "-|m|l": {
+     "single.jump.moving": 297,
+     "single.jump.place": 111,
+     "single.ground": 24
+    },
+    "-|m|l|0": {
+     "single.jump.moving": 84,
+     "single.jump.place": 20
+    },
+    "-|m|l|1": {
+     "single.jump.moving": 85,
+     "single.jump.place": 27,
+     "single.ground": 4
+    },
+    "-|m|l|2": {
+     "single.jump.place": 39,
+     "single.jump.moving": 68,
+     "single.ground": 7
+    },
+    "-|m|l|3": {
+     "single.jump.moving": 36,
+     "single.ground": 5,
+     "single.jump.place": 22
+    },
+    "-|m|l|4": {
+     "single.jump.place": 3,
+     "single.jump.moving": 17,
+     "single.ground": 8
+    },
+    "-|m|l|5": {
+     "single.jump.moving": 7
+    },
+    "-|s": {
+     "single.jump.place": 35,
+     "single.jump.moving": 16,
+     "single.ground": 4
+    },
+    "-|s|f": {
+     "single.jump.place": 5,
+     "single.ground": 2,
+     "single.jump.moving": 4
+    },
+    "-|s|f|1": {
+     "single.ground": 1,
+     "single.jump.moving": 2
+    },
+    "-|s|f|2": {
+     "single.jump.place": 1,
+     "single.jump.moving": 2
+    },
+    "-|s|f|3": {
+     "single.ground": 1,
+     "single.jump.place": 3
+    },
+    "-|s|f|4": {
+     "single.jump.place": 1
+    },
+    "-|s|l": {
+     "single.jump.place": 30,
+     "single.jump.moving": 12,
+     "single.ground": 2
+    },
+    "-|s|l|0": {
+     "single.jump.place": 2,
+     "single.jump.moving": 3
+    },
+    "-|s|l|1": {
+     "single.jump.place": 3
+    },
+    "-|s|l|2": {
+     "single.jump.place": 14,
+     "single.jump.moving": 4
+    },
+    "-|s|l|3": {
+     "single.jump.moving": 5,
+     "single.jump.place": 9,
+     "single.ground": 2
+    },
+    "-|s|l|4": {
+     "single.jump.place": 2
+    },
+    "g": {
+     "single.jump.moving": 90,
+     "single.jump.place": 26,
+     "single.ground": 26,
+     "single.hold": 103
+    },
+    "g|m": {
+     "single.jump.moving": 83,
+     "single.jump.place": 16,
+     "single.ground": 21,
+     "single.hold": 42
+    },
+    "g|m|f": {
+     "single.jump.moving": 42,
+     "single.jump.place": 4,
+     "single.ground": 10,
+     "single.hold": 7
+    },
+    "g|m|f|0": {
+     "single.jump.moving": 13,
+     "single.jump.place": 1
+    },
+    "g|m|f|1": {
+     "single.jump.place": 1,
+     "single.jump.moving": 10
+    },
+    "g|m|f|2": {
+     "single.jump.moving": 10,
+     "single.jump.place": 1,
+     "single.ground": 5,
+     "single.hold": 1
+    },
+    "g|m|f|3": {
+     "single.jump.moving": 4,
+     "single.jump.place": 1,
+     "single.ground": 3,
+     "single.hold": 4
+    },
+    "g|m|f|4": {
+     "single.jump.moving": 4,
+     "single.hold": 1,
+     "single.ground": 2
+    },
+    "g|m|f|5": {
+     "single.hold": 1,
+     "single.jump.moving": 1
+    },
+    "g|m|l": {
+     "single.jump.moving": 41,
+     "single.jump.place": 12,
+     "single.hold": 35,
+     "single.ground": 11
+    },
+    "g|m|l|0": {
+     "single.jump.moving": 14,
+     "single.jump.place": 6
+    },
+    "g|m|l|1": {
+     "single.jump.place": 4,
+     "single.jump.moving": 12,
+     "single.ground": 3,
+     "single.hold": 5
+    },
+    "g|m|l|2": {
+     "single.jump.moving": 10,
+     "single.ground": 3,
+     "single.hold": 14,
+     "single.jump.place": 1
+    },
+    "g|m|l|3": {
+     "single.jump.moving": 4,
+     "single.ground": 2,
+     "single.jump.place": 1,
+     "single.hold": 7
+    },
+    "g|m|l|4": {
+     "single.jump.moving": 1,
+     "single.hold": 9,
+     "single.ground": 3
+    },
+    "g|s": {
+     "single.jump.moving": 7,
+     "single.jump.place": 10,
+     "single.hold": 61,
+     "single.ground": 5
+    },
+    "g|s|f": {
+     "single.jump.moving": 3,
+     "single.jump.place": 3,
+     "single.hold": 13,
+     "single.ground": 2
+    },
+    "g|s|f|0": {
+     "single.jump.moving": 3
+    },
+    "g|s|f|2": {
+     "single.jump.place": 1,
+     "single.hold": 2
+    },
+    "g|s|f|3": {
+     "single.ground": 1,
+     "single.jump.place": 1,
+     "single.hold": 3
+    },
+    "g|s|f|4": {
+     "single.jump.place": 1,
+     "single.hold": 5,
+     "single.ground": 1
+    },
+    "g|s|f|5": {
+     "single.hold": 3
+    },
+    "g|s|l": {
+     "single.jump.moving": 4,
+     "single.jump.place": 7,
+     "single.hold": 48,
+     "single.ground": 3
+    },
+    "g|s|l|0": {
+     "single.jump.place": 3,
+     "single.jump.moving": 1
+    },
+    "g|s|l|1": {
+     "single.jump.moving": 1,
+     "single.hold": 4
+    },
+    "g|s|l|2": {
+     "single.jump.moving": 2,
+     "single.jump.place": 2,
+     "single.hold": 13,
+     "single.ground": 1
+    },
+    "g|s|l|3": {
+     "single.hold": 16,
+     "single.jump.place": 1,
+     "single.ground": 1
+    },
+    "g|s|l|4": {
+     "single.jump.place": 1,
+     "single.hold": 12,
+     "single.ground": 1
+    },
+    "g|s|l|5": {
+     "single.hold": 3
+    }
+   }
+  },
+  "keep": 0.6911,
+  "approach_R": [
+   0.11,
+   0.1125,
+   0.1275,
+   0.1325,
+   0.1333,
+   0.135,
+   0.1375,
+   0.1375,
+   0.14,
+   0.1425,
+   0.145,
+   0.1475,
+   0.1575,
+   0.1625,
+   0.165,
+   0.165,
+   0.17,
+   0.175,
+   0.18,
+   0.19,
+   0.1967,
+   0.1975,
+   0.2,
+   0.2,
+   0.2,
+   0.2075,
+   0.21,
+   0.21,
+   0.2125,
+   0.2175,
+   0.2175,
+   0.2325,
+   0.2325,
+   0.235,
+   0.24,
+   0.24,
+   0.24,
+   0.245,
+   0.245,
+   0.2475,
+   0.2575,
+   0.2575,
+   0.26,
+   0.2625,
+   0.265,
+   0.27,
+   0.27,
+   0.2725,
+   0.275,
+   0.2775,
+   0.2775,
+   0.28,
+   0.28,
+   0.2825,
+   0.285,
+   0.285,
+   0.2875,
+   0.2875,
+   0.29,
+   0.29,
+   0.295,
+   0.2975,
+   0.3,
+   0.3025,
+   0.3075,
+   0.31,
+   0.3175,
+   0.325,
+   0.33,
+   0.3325,
+   0.335,
+   0.345,
+   0.3475,
+   0.3575,
+   0.3575,
+   0.36,
+   0.3625,
+   0.3675,
+   0.3675,
+   0.375,
+   0.375,
+   0.3925,
+   0.3925,
+   0.3975,
+   0.4025,
+   0.4025,
+   0.4025,
+   0.405,
+   0.405,
+   0.41,
+   0.41,
+   0.42,
+   0.42,
+   0.42,
+   0.4225,
+   0.425,
+   0.43,
+   0.4325,
+   0.435,
+   0.435,
+   0.435,
+   0.44,
+   0.44,
+   0.4425,
+   0.45,
+   0.4575,
+   0.46,
+   0.46,
+   0.4625,
+   0.465,
+   0.4675,
+   0.47,
+   0.47,
+   0.4725,
+   0.4767,
+   0.4775,
+   0.485,
+   0.485,
+   0.4867,
+   0.4875,
+   0.49,
+   0.4925,
+   0.4925,
+   0.4967,
+   0.4975,
+   0.5125,
+   0.515,
+   0.515,
+   0.52,
+   0.52,
+   0.5225,
+   0.5233,
+   0.525,
+   0.5275,
+   0.5325,
+   0.5375,
+   0.5375,
+   0.54,
+   0.54,
+   0.54,
+   0.54,
+   0.545,
+   0.545,
+   0.5525,
+   0.5525,
+   0.5575,
+   0.5575,
+   0.56,
+   0.5633,
+   0.575,
+   0.5775,
+   0.58,
+   0.585,
+   0.585,
+   0.585,
+   0.5925,
+   0.5975,
+   0.6,
+   0.6,
+   0.6025,
+   0.6025,
+   0.6025,
+   0.605,
+   0.605,
+   0.6075,
+   0.61,
+   0.6125,
+   0.6125,
+   0.6125,
+   0.615,
+   0.615,
+   0.6175,
+   0.6175,
+   0.62,
+   0.6225,
+   0.6275,
+   0.6275,
+   0.635,
+   0.6425,
+   0.6425,
+   0.645,
+   0.645,
+   0.6467,
+   0.6475,
+   0.6475,
+   0.6525,
+   0.6575,
+   0.6575,
+   0.66,
+   0.66,
+   0.6625,
+   0.665,
+   0.6667,
+   0.67,
+   0.67,
+   0.6725,
+   0.6725,
+   0.675,
+   0.6775,
+   0.68,
+   0.6825,
+   0.685,
+   0.685,
+   0.6925,
+   0.6925,
+   0.7,
+   0.7,
+   0.7025,
+   0.7025,
+   0.705,
+   0.705,
+   0.705,
+   0.705,
+   0.705,
+   0.71,
+   0.71,
+   0.7125,
+   0.7125,
+   0.7125,
+   0.715,
+   0.715,
+   0.715,
+   0.7175,
+   0.72,
+   0.72,
+   0.7225,
+   0.7233,
+   0.7267,
+   0.7275,
+   0.7275,
+   0.7275,
+   0.73,
+   0.73,
+   0.7325,
+   0.7325,
+   0.735,
+   0.7367,
+   0.74,
+   0.7425,
+   0.745,
+   0.745,
+   0.75,
+   0.7525,
+   0.755,
+   0.7567,
+   0.7575,
+   0.7575,
+   0.7625,
+   0.7625,
+   0.7633,
+   0.765,
+   0.765,
+   0.765,
+   0.7675,
+   0.77,
+   0.77,
+   0.7725,
+   0.7733,
+   0.7733,
+   0.775,
+   0.775,
+   0.775,
+   0.775,
+   0.775,
+   0.78,
+   0.78,
+   0.78,
+   0.7825,
+   0.7825,
+   0.7825,
+   0.7825,
+   0.79,
+   0.795,
+   0.7967,
+   0.7967,
+   0.7975,
+   0.7975,
+   0.8025,
+   0.8025,
+   0.8025,
+   0.8067,
+   0.8067,
+   0.8075,
+   0.8075,
+   0.8075,
+   0.8075,
+   0.81,
+   0.81,
+   0.81,
+   0.81,
+   0.81,
+   0.8125,
+   0.815,
+   0.815,
+   0.8175,
+   0.8175,
+   0.82,
+   0.8225,
+   0.825,
+   0.825,
+   0.83,
+   0.8325,
+   0.8375,
+   0.84,
+   0.84,
+   0.84,
+   0.8425,
+   0.8475,
+   0.85,
+   0.85,
+   0.8525,
+   0.8525,
+   0.855,
+   0.86,
+   0.8625,
+   0.8675,
+   0.87,
+   0.87,
+   0.87,
+   0.875,
+   0.875,
+   0.8825,
+   0.8825,
+   0.885,
+   0.885,
+   0.885,
+   0.8867,
+   0.8875,
+   0.89,
+   0.8967,
+   0.8975,
+   0.9025,
+   0.9025,
+   0.9025,
+   0.905,
+   0.905,
+   0.905,
+   0.9125,
+   0.915,
+   0.915,
+   0.915,
+   0.9175,
+   0.92,
+   0.92,
+   0.925,
+   0.925,
+   0.9267,
+   0.9275,
+   0.93,
+   0.93,
+   0.9325,
+   0.935,
+   0.935,
+   0.9425,
+   0.945,
+   0.9475,
+   0.9475,
+   0.9475,
+   0.95,
+   0.9533,
+   0.9533,
+   0.9567,
+   0.9575,
+   0.9575,
+   0.9575,
+   0.96,
+   0.9625,
+   0.9633,
+   0.9675,
+   0.975,
+   0.975,
+   0.975,
+   0.9775,
+   0.9775,
+   0.9775,
+   0.985,
+   0.99,
+   1.0,
+   1.0025,
+   1.0025,
+   1.0025,
+   1.01,
+   1.01,
+   1.015,
+   1.0175,
+   1.0225,
+   1.0275,
+   1.0367,
+   1.045,
+   1.05,
+   1.0525,
+   1.055,
+   1.0633,
+   1.065,
+   1.08,
+   1.0825,
+   1.0875,
+   1.1025,
+   1.135,
+   1.1475,
+   1.2775
+  ],
+  "touch_s": 1.28,
+  "air_share": 0.1045,
+  "casts_a_kill": [
+   {
+    "character": "Beeperz",
+    "kind": 14,
+    "casts": 1.0,
+    "n": 915
+   },
+   {
+    "character": "Beeperz",
+    "kind": 18,
+    "casts": 1.0,
+    "n": 7
+   },
+   {
+    "character": "Beeperz",
+    "kind": 19,
+    "casts": 1.0,
+    "n": 109
+   },
+   {
+    "character": "Beeperz",
+    "kind": 21,
+    "casts": 1.0,
+    "n": 58
+   },
+   {
+    "character": "Beeperz",
+    "kind": 29,
+    "casts": 2.0,
+    "n": 78
+   },
+   {
+    "character": "JenkinsJob2",
+    "kind": 2,
+    "casts": 1.0,
+    "n": 4
+   },
+   {
+    "character": "JenkinsJob2",
+    "kind": 5,
+    "casts": 1.5,
+    "n": 12
+   },
+   {
+    "character": "JenkinsJob2",
+    "kind": 6,
+    "casts": 3.0,
+    "n": 36
+   },
+   {
+    "character": "JenkinsJob2",
+    "kind": 11,
+    "casts": 5.0,
+    "n": 18
+   }
+  ]
  }
 }

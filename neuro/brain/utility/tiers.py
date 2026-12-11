@@ -29,7 +29,7 @@ options (name, gain, secs, V, habit, u, p), chosen] for every choice made on thi
 goals that acted; acts = the intents; ms = what the brain cost (set by the brain).
 """
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from . import value
 
@@ -47,17 +47,74 @@ class Option:
     p: float | None = None
 
 
-@dataclass(frozen=True)
+@dataclass
 class Tap:
     """An intent: one press of the key of the profile's `n`-th item of use `role`, beside whatever the body does.
-    `urgent`: at once, the hand's rules aside (PLAN-motor E4)."""
+    `urgent`: at once, the hand's rules aside (PLAN-motor E4). The Door fills `handle` (the Motor's: the press is on
+    its way until it is `done`)."""
     role: str
     n: int = 0
     urgent: bool = False
     goal: str = ""
+    handle: object = field(default=None, compare=False, repr=False)
 
     def as_dict(self) -> dict:
         return {"act": "tap", "role": self.role, "n": self.n, "urgent": self.urgent, "goal": self.goal}
+
+
+@dataclass
+class Play:
+    """An intent: one BODY gesture of the Motor (PLAN-motor E4), by what the hand does with a role - never a key, never
+    a skill's name (B16). `what`: "jump_shot" (the chord: the jump role, the attack role a moment later), "ground_shot"
+    (the attack role alone), "held_shot" (the attack role kept down through `casts` casts), "turn" (a tap of the
+    side's walk key). `side`: -1 left / +1 right; `moving`: the side's walk key stays down through the jump;
+    `anchor`: "free" = placed on the body's free moment + the player's gap (a run keeps its rhythm), None = now + a
+    reaction. The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
+    key is planned down, the run's clock)."""
+    what: str
+    side: int = 0
+    moving: bool = False
+    anchor: str | None = None
+    casts: int = 1
+    goal: str = ""
+    handle: object = None
+    key_until: float | None = None
+
+    def as_dict(self) -> dict:
+        return {"act": self.what, "side": self.side, "moving": self.moving, "anchor": self.anchor, "casts": self.casts,
+                "goal": self.goal}
+
+
+@dataclass
+class Walk:
+    """An intent: the walk key to keep down (`side` -1 / +1), or none (0) - it replaces the last one."""
+    side: int = 0
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "walk", "side": self.side, "goal": self.goal}
+
+
+@dataclass
+class Keep:
+    """An intent: the hold goes on - the attack key of the shot `play` stays down through `more` more casts."""
+    play: Play
+    more: int = 1
+    goal: str = ""
+    ok: bool | None = None
+
+    def as_dict(self) -> dict:
+        return {"act": "keep", "more": self.more, "goal": self.goal}
+
+
+@dataclass
+class LetGo:
+    """An intent: the hold ends - the attack key of the shot `play` comes up now."""
+    play: Play
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "let_go", "goal": self.goal}
 
 
 class Goal:
@@ -140,7 +197,7 @@ class Tiers:
         self.stay_s = self.hz.between(*self.style.stay_s)
 
     def _decide(self, g, s, opts, acts, choices):
-        o = choose(opts, self.style.tau(g.name), self.style.kappa(g.name), self.likeness, self.hz)
+        o = choose(opts, self.style.tau(g.name, s.rho), self.style.kappa(g.name), self.likeness, self.hz)
         choices.append({"goal": g.name, "context": g.context(s),
                         "options": [{"name": x.name, "gain": round(x.gain, 3), "secs": round(x.secs, 3),
                                      "V": round(x.V, 3), "habit": round(x.habit, 4), "u": round(x.u, 4),

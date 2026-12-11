@@ -36,6 +36,8 @@ without one the Motor is the shell above, unchanged):
 
     h = motor.play(JumpShot("right", moving=True), anchor=("free", None))   # -> a Handle: refused / cancelled / done
     motor.cancel(h)                    its key-downs not yet sent are dropped; a key already down comes up as planned
+    motor.keep(h, more=1)              a shot's attack key that is down stays down through `more` more casts (the
+    motor.let_go(h)                    brain's hold, decided at each swing's end: PLAN-utility B6) / comes up now
     motor.expect                       what follows from the keys planned: swing_until, air_until, free_at, facing(t)
     motor.confirm("takeoff", t)        perception saw it (the first air frame, a cast's MP step) at the run time t
     motor.missed                       the expectations whose window passed unseen: events for the brain, no retry
@@ -559,17 +561,80 @@ class Motor:
             if not sent and h.snap is not None and h.serial == self.expect.serial:
                 self.expect.restore(h.snap)
 
-    def confirm(self, what: str, t: float) -> dict | None:
+    def _attack_press(self, h: Handle):
+        """A shot's attack-key press whose key-up is still to come (None: refused, cancelled, or up already)."""
+        if h is None or h.refused or h.cancelled or not h.casts:
+            return None
+        ak = self.roles.get("attack")
+        e = next((e for e in h.presses if e[4] == ak), None)
+        if e is None or e[3] is None or not self.keys.pending(e[3]):
+            return None
+        return e
+
+    def attack_until(self, h: Handle) -> float | None:
+        """Until when a shot's attack key is planned down (this clock); None: it is up, or the gesture is gone."""
+        with self.lock:
+            e = self._attack_press(h)
+            return None if e is None else e[1]
+
+    def keep(self, h: Handle, more: int = 1) -> bool:
+        """THE HOLD GOES ON (PLAN-utility B6: at a swing's end the brain chose "keep the key down"): a shot's attack
+        key that is still down - or still to come down - stays down through `more` more casts. Its key-up moves to
+        the same share of the last swing it had; the casts and their expectations are added. False: nothing
+        changed (the key is up already, the gesture is gone, or the skill does not cast again while held)."""
+        with self.lock:
+            e = self._attack_press(h)
+            if e is None or more < 1 or not self.attack_holds:
+                return False
+            ex, swing, last = self.expect, self._fact("us.swing_s", 0.6), h.casts[-1]
+            share = min(max((e[1] - last) / swing, 0.2), 0.8)
+            up = last + (more + share) * swing
+            self.keys.cancel(e[3])
+            e[1], e[3] = up, self.keys.at(up, e[4], True)
+            win = (self._fact("us.cast_lag_s", 0.15) + 0.2 if self._measured("us.cast_lag_s") else 0.35) + self.period
+            for k in range(1, more + 1):
+                h.casts.append(last + k * swing)
+                ex.open.append({"what": "cast", "t": h.casts[-1], "until": h.casts[-1] + win})
+            ex.swing_until = max(ex.swing_until, h.casts[-1] + swing)
+            h.end = max(h.end or up, up)
+            return True
+
+    def let_go(self, h: Handle) -> bool:
+        """THE HOLD ENDS EARLY (B6: another option won at a swing's end, or no mob it can hit is left): a shot's
+        attack key that is down comes up now (the frame rule: + a uniform 0..1 period), before its planned key-up;
+        the casts that had not begun are taken back. False: nothing changed."""
+        with self.lock:
+            e = self._attack_press(h)
+            now = self.clock()
+            if e is None or self.keys.pending(e[2]):
+                return False                               # (not down yet: `cancel` drops it)
+            t = max(now + EPS + self._dither(), e[0] + KEY_GAP)
+            if t >= e[1]:
+                return False
+            ex, swing = self.expect, self._fact("us.swing_s", 0.6)
+            self.keys.cancel(e[3])
+            e[1], e[3] = t, self.keys.at(t, e[4], True)
+            gone = [c for c in h.casts if c > t]
+            if gone:
+                h.casts = [c for c in h.casts if c <= t]
+                ex.open = [o for o in ex.open if not (o["what"] == "cast" and o["t"] in gone)]
+                if ex.swing_until <= gone[-1] + swing + 1e-9:
+                    ex.swing_until = (h.casts[-1] + swing) if h.casts else min(ex.swing_until, t)
+            h.end = max(t, max((p[1] for p in h.presses if p[1] < INF and p is not e), default=t))
+            return True
+
+    def confirm(self, what: str, t: float, air: float | None = None) -> dict | None:
         """Perception saw what a key should give, at the run time `t` (a frame's): "takeoff" = the first air frame
         after a jump, "cast" = an MP step of the cast's cost. -> the expectation it answers, or None. A take-off
-        seen corrects the landing: the first air frame's time minus half a frame period, + `us.air_s` (E7)."""
+        seen corrects the landing: the first air frame's time minus half a frame period, + `us.air_s` (E7) - or
+        + `air`, this jump's own air time when the brain knows it lands lower or higher than it took off (a slope)."""
         with self.lock:
             ta, ex = t + self.t0, self.expect
             for e in ex.open:
                 if e["what"] == what and e["t"] - 0.02 <= ta <= e["until"]:
                     ex.open.remove(e)
                     if what == "takeoff" and e["t"] >= ex.jump_t - 1e-9:
-                        ex.air_until = ta - self.period / 2 + self._fact("us.air_s", 0.563)
+                        ex.air_until = ta - self.period / 2 + (self._fact("us.air_s", 0.563) if air is None else air)
                     return e
         return None
 
