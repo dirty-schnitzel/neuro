@@ -411,8 +411,8 @@ class Motor:
         with self.lock:
             used = {"loot"} if isinstance(intent, G.LootBurst) else {intent.role} if isinstance(
                 intent, (G.Tap, G.BuffCast)) else {intent.side} if isinstance(intent, G.Turn) else set()
-            jumps = isinstance(intent, (G.JumpShot, G.Jump)) or (isinstance(intent, G.HeldShot) and intent.jump)
-            shoots = isinstance(intent, (G.JumpShot, G.GroundShot, G.HeldShot))
+            jumps = isinstance(intent, (G.JumpShot, G.BackShot, G.Jump)) or (isinstance(intent, G.HeldShot) and intent.jump)
+            shoots = isinstance(intent, (G.JumpShot, G.BackShot, G.GroundShot, G.HeldShot))
             used |= ({"jump"} if jumps else set()) | ({"attack"} if shoots else set())
             lacks = [r for r in used if r not in self.roles]
             if lib is None or lacks or self.keys.lost_focus:

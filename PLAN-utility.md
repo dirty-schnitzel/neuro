@@ -1558,6 +1558,15 @@ shot on its side). **Found, not this step's (stop rule 4 and step 3; for HANDOFF
 tracker does not track (and the 8 casts with no target sit in the fit's JJ2 numbers - air share, the table); a floor
 split into two graph nodes cuts `_room`; the floor under us read from the lower floor just past a floor's end in a
 flight off a rope.
+**Answered 2026-12-12 (the user):** **1.** The arena approach test: two more endings allowed, both the approved
+rule's own - "its mob gone" (no longer seen, alive or on our floor) and the arrival judged as the BRAIN judges it
+(from `x_cast`; a shot at the approach's own mob counts as arrived) - the arena's counter reads the arrival from the
+same point. Still 0: let go for nothing, flips, side changes, new draws. Seen failing first on a press with no allowed
+cause; the nine runs' short presses reported by cause. **2.** The `back` part of motor-check: APPROVED as proposed (12
+BackShots, 6 a side, 3 fresh and 3 walking away each; its rows as listed); tests first, as M3's; run live BEFORE the
+10 minutes, in the same sitting; a row missed: stop with the numbers, no 10 minutes. Then commit, the whole suite,
+`bot speed`, and h. The Delinquent Rudolph, the split floor and the floor read off a rope go to the handoff's open
+items, not fixed here.
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).

@@ -5,22 +5,28 @@ to a mob on our own floor, and what a shot must be followed by.
 THE SHOTS ARE GENERATED, NOT WRITTEN OUT (B16; `shots_of`). The profile's skill on the attack role, by its `use` and
 by what the facts say it allows: a `single` skill whose reach is a THROW (the registry's `us.throw_px` and
 `us.throw_box`) can be cast standing or in a jump, and - the profile's `hold` - its held key casts again. That gives
-four kinds of shot (for Lucky Seven: the ones of B6; a skill the profile lacks, or one with no rule for its reach - a
-melee swing, an `area` or a `mobility` skill: B16, not built - gives none):
+five kinds of shot (for Lucky Seven: the ones of B6 and step 2a's; a skill the profile lacks, or one with no rule for
+its reach - a melee swing, an `area` or a `mobility` skill: B16, not built - gives none):
     moving jump-shot     the chord with the side's walk key down: we land one hop on (`us.hop_px`)
     jump-shot in place   the chord, straight up
+    backward jump-shot   the chord with the walk key AWAY from the side down at the jump key and the side's own
+                         pressed in the air (PLAN-utility step 2a; the Motor's BackShot): the hop goes away, the star
+                         to the side - we land one hop BEHIND. Not offered when the hands' style holds none
     ground shot          the attack key alone
     hold                 the ground shot's key kept down: the game casts again at the swing's end with no new press
 
 THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a gain in EXP and a time (B3, B6):
   a shot of kind k to side s  offered when a seen live mob is in the box that shot will have on s (the Situation's
       `box_jump` for a jump-shot - our feet at the cast's moment, so a mob on the platform above can be its target -,
-      `box_floor` for a ground shot), and:
+      `box_back` for a backward one - where its hop has carried us by the cast, its target in front of our feet now
+      too -, `box_floor` for a ground shot), and:
         ground shot   no mob in front within the punch zone (`game.punch_px`) + the style's margin: there a grounded
                       claw punches (never offered: B5)
         moving jump   the floor goes on one hop + the margin on s (no moving jump off the floor's end). A jump-shot
                       that must TURN first needs the same room: its own turn tap can still be down at the jump key,
                       and then it travels a hop (PLAN-motor M3's finding)
+        backward      the floor goes on one hop + the margin BEHIND us, on -s (no backward hop off the floor's end);
+                      made facing -s it is the target's one turn (the turn's time is added); no approach saving
         hold          only to the side of the ground shot whose key is down, at a decision made while that swing
                       runs. It is no option at the start (B6): a hold begins as a ground shot (below, THE HOLD)
         a turn        a shot that must turn is not offered at a target we already turned for and have not cast at
@@ -34,9 +40,11 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                 box is (none: no shot to that side). `trust` False (a comparison in open loop) counts none.
                 + (a moving jump) rho x the walk seconds the hop saves toward the next mob beyond the reach on s
                 - rho x the style's `touch_s` for every seen live mob that will SURVIVE the cast and whose body is
-                  within `touch_px` of where the shot ends with us (a moving jump: one hop on): keeping off a mob
+                  within `touch_px` of where the shot ends with us (a moving jump: one hop on; a backward one: one
+                  hop behind): keeping off a mob
       time    = a jump-shot: the cycle - the body's free moment (the later of the swing's end and the landing) +
-                the player's gap; a ground shot: the swing + their gap; the hold: the swing; + a turn's time
+                the player's gap (a backward one: its own offset and gap, the hands' `back_shot`); a ground shot:
+                the swing + their gap; the hold: the swing; + a turn's time
       habit   = the user's share of that kind in the situation (style.habit: the cast before a ground shot whose
                 swing runs | moving in the second before | the first cast at this target or a later one | the
                 target's distance in fifths of the reach) x the side's (`keep` for the side faced, 1 - keep for a
@@ -63,8 +71,11 @@ E4, E7) - and on every tick while the body is free. NOTHING IS RE-PLANNED IN THE
 moment no decision is made (the legs are held; potions still fire beside it). A shot that must turn while a swing
 runs waits for the swing's end: the game drops a direction key tapped inside a swing - so does an approach's walk
 key (not first pressed inside a swing) and the turn tap of a doubted facing. Before a shot to the other side the
-walk key that is down is let go first: never both walk keys down at a chord. The side we face is the Situation's:
-with the Motor, the side its PLANNED walk keys give (the keys sent lag a gesture just handed over by a tick or two).
+walk key that is down is let go first: never both walk keys down at a chord. A BACKWARD shot lets a walk key toward
+its mob go first; the one away from it (walking away) is the gesture's own - it lets it go -, and after it no walk
+key is ours and we face its side (the Motor's planned keys: its side's key pressed in the air). The side we face is
+the Situation's: with the Motor, the side its PLANNED walk keys give (the keys sent lag a gesture just handed over by
+a tick or two).
 
 THE HOLD (B6, measurement 7: a hold starts standing, with a ground shot). At a ground shot's press the brain asks
 tier 2's own rule whether, as things stand, the hold would win at this cast's end (`_plant`: the hold against the
@@ -113,11 +124,12 @@ class Shot:
     jump: bool = False
     moving: bool = False
     held: bool = False
+    back: bool = False              # the backward jump-shot: the hop away from the side shot
 
     @property
     def row(self) -> str:
         return f"{self.use}." + ("hold" if self.held else "ground" if not self.jump else
-                                 "jump.moving" if self.moving else "jump.place")
+                                 "jump.moving" if self.moving else "jump.back" if self.back else "jump.place")
 
 
 def shots_of(profile, registry) -> tuple:
@@ -128,7 +140,8 @@ def shots_of(profile, registry) -> tuple:
     if sk is None or registry.get("us.throw_px") is None or registry.get("us.throw_box") is None:
         return ()
     out = [Shot("moving jump-shot", sk.name, sk.use, jump=True, moving=True),
-           Shot("jump-shot in place", sk.name, sk.use, jump=True), Shot("ground shot", sk.name, sk.use)]
+           Shot("jump-shot in place", sk.name, sk.use, jump=True),
+           Shot("backward jump-shot", sk.name, sk.use, jump=True, back=True), Shot("ground shot", sk.name, sk.use)]
     if sk.hold:
         out.append(Shot("hold", sk.name, sk.use, held=True))
     return tuple(out)
@@ -136,21 +149,23 @@ def shots_of(profile, registry) -> tuple:
 
 def hand_gaps(lib, swing: float, st: dict) -> dict:
     """The player's gaps at our swing's tier, s: `stand` / `move` = the body's free moment -> the next jump key of a
-    run of jump-shots in place / moving, `ground` = the swing's end -> the next ground shot, `off` = the chord's jump
-    key -> attack key. The medians of the Motor's own style (`lib`: motor/library.Library), so the brain's times and
-    the hands' are one; with none, the brain style's first values."""
+    run of jump-shots in place / moving, `back` = ... of a backward jump-shot (its own instances), `ground` = the
+    swing's end -> the next ground shot, `off` / `back_off` = the chord's jump key -> attack key, of a jump-shot / of
+    a backward one. The medians of the Motor's own style (`lib`: motor/library.Library), so the brain's times and the
+    hands' are one; with none, the brain style's first values."""
     out = {"stand": st.get("gap_s", 0.12), "move": st.get("gap_s", 0.12), "ground": st.get("gap_s", 0.12),
-           "off": st.get("off_s", 0.06)}
+           "back": st.get("gap_s", 0.12), "off": st.get("off_s", 0.06), "back_off": st.get("off_s", 0.06)}
     if lib is None:
         return out
-    for name, kind, walk in (("stand", "jump_shot", 0), ("move", "jump_shot", 1), ("ground", "ground_shot", 0)):
+    for name, kind, walk in (("stand", "jump_shot", 0), ("move", "jump_shot", 1), ("ground", "ground_shot", 0),
+                             ("back", "back_shot", 0)):
         p = lib.pool(kind, swing, {"walk": walk, "after": "shot"})
         items = [] if p is None else list(p.items)
         own = [i["gap"] for i in items if i.get("after") == "shot" and "gap" in i]
         if own:
             out[name] = max(0.0, statistics.median(own))
-        if name == "stand" and items:
-            out["off"] = statistics.median(i["off"] for i in items if "off" in i)
+        if name in ("stand", "back") and items:
+            out["off" if name == "stand" else "back_off"] = statistics.median(i["off"] for i in items if "off" in i)
     return out
 
 
@@ -193,8 +208,12 @@ class Combat(Goal):
 
     def set_profile(self, profile) -> None:
         self.profile = profile
-        self.shots = shots_of(profile, self.registry)
+        shots = shots_of(profile, self.registry)
+        if self.hands is not None and self.hands.pool("back_shot") is None:
+            shots = tuple(x for x in shots if not x.back)       # hands that hold none cannot make it (the Motor refuses)
+        self.shots = shots
         self.hold_shot = next((x for x in self.shots if x.held), None)
+        self.back_shot = next((x for x in self.shots if x.back), None)
 
     def reset(self) -> None:
         """After a pause: nothing is waited for, nothing of ours is down."""
@@ -329,6 +348,10 @@ class Combat(Goal):
         g = self.gaps(f)
         return g["off"], g["move"] + g["off"]
 
+    def back_off(self, f) -> float | None:
+        """A backward jump-shot's chord offset at our tier (its box: Situation.box_back); None: we have none."""
+        return self.gaps(f)["back_off"] if self.back_shot is not None and f.swing_s else None
+
     def _left(self, s, i: int, less: int = 0) -> int:
         """The casts mob i still needs (`less`: after that many more of ours)."""
         kind = int(s.mob_kind[i])
@@ -383,9 +406,10 @@ class Combat(Goal):
             turn = bool(s.facing) and side != s.facing
             side_habit = 1.0 if not s.facing else (1.0 - st["keep"] if turn else st["keep"])
             for shot in self.shots:
-                box = (s.box_jump if shot.jump else s.box_floor)[side]
-                if not len(box):
-                    continue
+                box = (s.box_back if shot.back else s.box_jump if shot.jump else s.box_floor)[side]
+                if not len(box) or (shot.back and not self._room(s, -side, f)):
+                    continue                    # (a backward hop needs the floor behind us)
+                xs = s.x_back.get(side, x) if shot.back else x
                 i = left = None
                 for j in box:                   # the nearest mob our casts in flight will not have killed
                     j = int(j)
@@ -396,7 +420,7 @@ class Combat(Goal):
                 if i is None:
                     continue
                 mid, half = int(s.mob_id[i]), float(s.mob_half[i])
-                d = abs(float(s.mob_x[i]) - x)
+                d = abs(float(s.mob_x[i]) - xs)
                 if shot.held:
                     if hold_side != side:
                         continue
@@ -407,16 +431,16 @@ class Combat(Goal):
                 if not shot.jump and not shot.held and any(
                         abs(float(s.mob_x[j]) - x) <= f.punch_px + st["punch_px"] for j in box[:3]):
                     continue
-                if shot.jump and (shot.moving or turn) and not self._room(s, side, f):
+                if shot.jump and not shot.back and (shot.moving or turn) and not self._room(s, side, f):
                     continue
-                y0 = s.floor_y - (s.rise if shot.jump else 0.0)
+                y0 = s.floor_y - (s.rise_back if shot.back else s.rise if shot.jump else 0.0)
                 p = value.chance(d, half, R, st["far_R"] * R, float(s.mob_y[i]) - y0, ylo, yhi, st["band_px"])
                 gain = p * self._worth(s, i, left)
-                secs = f.swing_s if shot.held else (f.cycle(g["off"], g["move" if shot.moving else "stand"])
-                                                    if shot.jump else f.swing_s + g["ground"])
+                secs = (f.swing_s if shot.held else f.cycle(g["back_off"], g["back"]) if shot.back else
+                        f.cycle(g["off"], g["move" if shot.moving else "stand"]) if shot.jump else f.swing_s + g["ground"])
                 if turn and not shot.held:
                     secs += st["turn_s"]
-                x_end = x + side * hop if shot.moving else x
+                x_end = x + side * hop if shot.moving else x - side * hop if shot.back else x
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
@@ -610,14 +634,18 @@ class Combat(Goal):
                 self.hold_planned = self.hold_done + 1
                 acts.append(Keep(self.last, 1, self.name))
             return
-        if d["turn"] and s.t < s.swing_until:    # a turn tapped inside a swing is dropped by the game: at its end
-            self._let_go(s, acts)
-            self.again_t = s.swing_until
+        if d["turn"] and not shot.back and s.t < s.swing_until:     # a turn tapped inside a swing is dropped by
+            self._let_go(s, acts)                                   # the game: at its end (a backward shot turns in
+            self.again_t = s.swing_until                            # the air, after its jump key)
             return
         self._let_go(s, acts)
-        if self.walk and (not shot.moving or self.walk != side):
+        if shot.back:
+            if self.walk == side:
+                self._stop_walk(acts)            # a walk key toward its mob: let go first
+            self.walk = 0                        # the one away is the gesture's own: it lets it go
+        elif self.walk and (not shot.moving or self.walk != side):
             self._stop_walk(acts)                # (the other side's walk key first: never both down at the chord)
-        what, casts = ("jump_shot", 1) if shot.jump else ("ground_shot", 1)
+        what, casts = ("back_shot", 1) if shot.back else ("jump_shot", 1) if shot.jump else ("ground_shot", 1)
         if not shot.jump and self._plant(s, option):
             what, casts = "held_shot", 2
         self.last = Play(what, side, shot.moving, "free" if s.t < s.free_at else None, casts, self.name)

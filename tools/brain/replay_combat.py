@@ -16,6 +16,12 @@ THE USER'S CASTS are measurement 7's (tools/brain/amend_shot.py; its per-cast ro
 own kinds: no row of the habit table, left out of the kind's row and counted beside it); its side = the last walk
 key-down before it; "a mob in the box" = a live mob with 0 < dx <= R and its feet inside that capture's measured band
 from the floor we left (amend_shot's `band`), at the cast.
+THE BACKWARD JUMP-SHOT (PLAN-utility step 2a; the user's answer 2: THE KEYS RULE, as style_fit.cut's): a chord cast
+whose walk key AWAY from the side shot (B) is down at its jump key-down and whose own side's (A: the last walk key-down
+before the attack key) went down one game frame or more after the jump key (config Motor.back_after_s) and before the
+attack -> the kind "back" (row single.jump.back), whatever measurement 7 called it (`kind7` keeps that). The other
+backward flights (our feet's x from the take-off to the landing away from the side shot by a quarter hop or more:
+step 2a part 1's `backshot.json`, `motion` "back") keep their kinds and are counted beside the table per stretch.
 THE DECISION MOMENT of a cast: BACK_S (0.3 s) before its gesture's first action key - the jump key of a chord, the
 attack key of a ground shot - and LEAD_S (0.2 s) before a held cast: where the bot itself decides (`lead_s` before the
 body is free, the gesture a gap later). So the user's own turn tap and walk key for that cast are not seen yet.
@@ -70,10 +76,13 @@ from neuro.motor.library import Library  # noqa: E402
 
 OUT = corpus_root() / "work" / "utility-plan" / "step2"
 SHOT = corpus_root() / "work" / "utility-plan" / "amend" / "shot"
+FLIGHTS = corpus_root() / "work" / "utility-plan" / "step2a" / "backshot.json"
 BACK_S, LEAD_S = 0.3, 0.2
-ROWS = {"moving jump": "single.jump.moving", "jump in place": "single.jump.place", "ground": "single.ground",
-        "held": "single.hold"}
+BACK_AFTER_S = Config().motor.back_after_s
+ROWS = {"moving jump": "single.jump.moving", "jump in place": "single.jump.place", "back": "single.jump.back",
+        "ground": "single.ground", "held": "single.hold"}
 NAMES = {v: k for k, v in ROWS.items()}
+STEP2 = ("moving jump", "jump in place", "ground", "held")     # the kinds step 2's row 3 held (measurement 7's)
 FIRST = {"alpha": 4.0, "touch_px": 20.0, "turn_s": 0.1, "far_R": 0.1, "band_px": 15.0, "punch_px": 15.0,
          "edge_px": 30.0, "again_s": [0.2, 0.3], "gap_s": 0.12, "off_s": 0.06}      # first values: nothing fitted
 _json = {}
@@ -83,6 +92,23 @@ def rows_of(name) -> dict:
     if name not in _json:
         _json[name] = json.loads((SHOT / f"{name}.json").read_text(encoding="utf-8"))
     return _json[name]
+
+
+def keys_rule(W, wd, tj, ta) -> bool:
+    """The backward jump-shot by its keys (the module's text): W = the walk presses (down, up, key) by their down,
+    wd = their downs, tj = the jump key-down, ta = the attack key-down."""
+    na = bisect.bisect_right(wd, ta) - 1
+    if na < 0 or not tj + BACK_AFTER_S <= W[na][0] < ta:
+        return False
+    return any(W[n][2] != W[na][2] and W[n][0] < tj < W[n][1] for n in range(na - 1, -1, -1))
+
+
+def flights() -> dict:
+    """(capture, the cast's time) -> our flight's class (step 2a part 1: "back", "fwd", "place", ...)."""
+    if "_flights" not in _json:
+        d = json.loads(FLIGHTS.read_text(encoding="utf-8")) if FLIGHTS.exists() else {"casts": []}
+        _json["_flights"] = {(r["cap"], round(r["t"], 3)): r.get("motion") for r in d["casts"]}
+    return _json["_flights"]
 
 
 def user_casts(spec) -> list:
@@ -113,6 +139,7 @@ def user_casts(spec) -> list:
         return sorted(out, key=lambda z: z[0])
 
     out, allc = [], d["_casts"]
+    fl = flights()
     for k, c in enumerate(allc):
         if not inside(iv, c["t"]):
             continue
@@ -120,6 +147,9 @@ def user_casts(spec) -> list:
         r["f"] = facing(c["t"])
         j = bisect.bisect_right(jt, c["t"] + 0.25) - 1
         r["tj"] = jt[j] if c["how"] == "press" and j >= 0 and abs(c["t"] - jt[j]) <= 0.25 else None
+        r["kind7"], r["flight"] = c["kind"], fl.get((cp.cap, round(c["t"], 3)))
+        if r["tj"] is not None and keys_rule(W, wt, r["tj"], c["t"]):
+            r["kind"] = "back"
         r["t_dec"] = c["t"] - LEAD_S if c["how"] == "held" else (r["tj"] if r["tj"] is not None else c["t"]) - BACK_S
         r["f_dec"] = facing(r["t_dec"])
         r["front"] = r["back"] = False
@@ -307,7 +337,7 @@ def fit(a):
     table = defaultdict(Counter)
     recs, both, keep_n, opening, air, okn = [], 0, 0, [], 0, 0
     kills = defaultdict(list)
-    offered = Counter()
+    offered, offered_back = Counter(), Counter()
     for spec in FIT:
         casts, info = decisions(spec, style0, hands)
         cp = cap_of(spec.partition(":")[0])
@@ -329,12 +359,17 @@ def fit(a):
                 continue
             mine = user_option(r)
             offered[(spec, mine is not None)] += 1
+            if r["kind"] == "back":
+                offered_back[(spec, mine is not None)] += 1
             if mine is None:
                 continue
             table[mine["ctx"]][mine["row"]] += 1
             recs.append((r, mine))
         print(f"  {spec:6} {info['ticks']:6} ticks in {info['took_s']:5.1f} s; casts {len(casts)}; the user's cast "
-              f"offered {offered[(spec, True)]} of {offered[(spec, True)] + offered[(spec, False)]}")
+              f"offered {offered[(spec, True)]} of {offered[(spec, True)] + offered[(spec, False)]}; backward by the "
+              f"keys rule {sum(1 for r in casts if r['ok'] and r['kind'] == 'back')} (offered "
+              f"{offered_back[(spec, True)]} of {offered_back[(spec, True)] + offered_back[(spec, False)]}); other "
+              f"backward flights {dict(Counter(r['kind'] for r in casts if r['ok'] and r.get('flight') == 'back' and r['kind'] != 'back'))}")
     # the table with its back-off levels (the wider situations are sums of the narrower ones)
     full = defaultdict(Counter)
     for ctx, c in table.items():
@@ -396,6 +431,8 @@ def fit(a):
 
 # ---------------------------------------------------------------------- grade
 def grade(a):
+    global OUT
+    OUT = Path(a.out) if a.out else OUT
     style = styles.load(a.style)
     hands = hands_lib()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -411,13 +448,17 @@ def grade(a):
         side = [r["choice"] is not None and r["choice"]["side"] == r["f"] for r in inbox]
         front = [r for r in ok if r["front"]]
         off = [any(o["do"] == "shot" and o["side"] == r["f"] for o in r["opts"]) for r in front]
-        four = [r for r in ok if r["kind"] in ROWS]
+        # row 3 on the casts step 2's row held (the user, 2026-12-12: compared by matches there); the user's backward
+        # casts by the keys rule are their own line (`back`), never inside this row's share
+        four = [r for r in ok if r["kind7"] in STEP2 and r["kind"] != "back"]
         kind = [r["choice"] is not None and r["choice"]["row"] == ROWS[r["kind"]] for r in four]
         shares = Counter(r["kind"] for r in four)
         single, single_n = shares.most_common(1)[0] if shares else (None, 0)
         ours = Counter(NAMES.get(r["choice"]["row"], r["choice"]["do"]) if r["choice"] else "nothing" for r in four)
         opening = [r["opening"] for r in ok if r["opening"] is not None]
         other = Counter(r["kind"] for r in ok if r["kind"] not in ROWS)
+        back_keys = [r for r in ok if r["kind"] == "back"]
+        back_other = Counter(r["kind"] for r in ok if r.get("flight") == "back" and r["kind"] != "back")
         def on(rows, flags):
             """[right, of] among the casts decided and made on one platform."""
             v = [f for r, f in zip(rows, flags) if r["scope"] == "platform"]
@@ -427,6 +468,14 @@ def grade(a):
                "side": [sum(side), len(side)], "offered": [sum(off), len(off)], "kind": [sum(kind), len(kind)],
                "single": [single, single_n], "user_kinds": dict(shares), "our_kinds": dict(ours),
                "other_kinds": dict(other), "opening": q3(opening), "opening_n": len(opening), "cost": info,
+               "back": {"by_keys": len(back_keys), "chosen_back": sum(1 for r in back_keys if r["choice"] and
+                                                                       r["choice"]["row"] == ROWS["back"]),
+                        "offered": sum(1 for r in back_keys if user_option(r) is not None),
+                        "in_step2_row": sum(1 for r in back_keys if r["kind7"] in STEP2),
+                        "their_flight": dict(Counter(r.get("flight") for r in back_keys)),
+                        "measurement7_kind": dict(Counter(r["kind7"] for r in back_keys)),
+                        "other_backward_flights": dict(back_other),
+                        "ours_back": sum(1 for r in four if r["choice"] and r["choice"]["row"] == ROWS["back"])},
                "scope": dict(Counter(r["scope"] for r in ok)),
                "platform": {"side": on(inbox, side), "offered": on(front, off), "kind": on(four, kind),
                             "single": list(four_p.most_common(1)[0]) if four_p else [None, 0]}}
@@ -445,6 +494,12 @@ def grade(a):
         print(f"   - of them decided and made ON ONE PLATFORM (scope {row['scope']}): 1 the side {pct(pf['side'])}; "
               f"2 offered {pct(pf['offered'])}; 3 the kind {pct(pf['kind'])}, the best single answer {pf['single'][0]} "
               f"{100 * pf['single'][1] / max(pf['kind'][1], 1):.1f} %")
+        bk = row["back"]
+        print(f"   3b the user's backward jump-shots by the keys rule (their own line): matched {bk['chosen_back']} of "
+              f"{bk['by_keys']} (offered {bk['offered']}; of them in step 2's row before {bk['in_step2_row']}; their "
+              f"flight {bk['their_flight']}; measurement 7 called them {bk['measurement7_kind']})")
+        print(f"   - beside (step 2a): our backward choices at the casts of row 3 {bk['ours_back']}; the user's OTHER "
+              f"backward flights, by their kind (not gated): {bk['other_backward_flights']}")
         print(f"   4 the user's first casts after an approach, in R: {row['opening']} (n {len(opening)})")
         print(f"     the brain: {info['ticks']} ticks, p50 {info['p50_ms']} ms, p90 {info['p90_ms']} ms, max "
               f"{info['max_ms']} ms; the replay {info['took_s']} s")
@@ -515,10 +570,14 @@ def main():
     g = sub.add_parser("grade")
     g.add_argument("--style", default="user")
     g.add_argument("--draws", type=int, default=10000)
+    g.add_argument("--out", help="the outputs' folder (default: step 2's)")
     c = sub.add_parser("cases")
     c.add_argument("spec")
     c.add_argument("--n", type=int, default=40)
+    c.add_argument("--out", help="the folder `grade --out` wrote")
     a = ap.parse_args()
+    if getattr(a, "out", None) and a.cmd == "cases":
+        globals()["OUT"] = Path(a.out)
     return {"fit": fit, "grade": grade, "cases": cases}[a.cmd](a) or 0
 
 

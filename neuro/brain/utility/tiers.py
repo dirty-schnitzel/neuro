@@ -65,7 +65,8 @@ class Tap:
 @dataclass
 class Play:
     """An intent: one BODY gesture of the Motor (PLAN-motor E4), by what the hand does with a role - never a key, never
-    a skill's name (B16). `what`: "jump_shot" (the chord: the jump role, the attack role a moment later), "ground_shot"
+    a skill's name (B16). `what`: "jump_shot" (the chord: the jump role, the attack role a moment later), "back_shot"
+    (the chord with the walk role away from `side` down at the jump and `side`'s pressed in the air), "ground_shot"
     (the attack role alone), "held_shot" (the attack role kept down through `casts` casts), "turn" (a tap of the
     side's walk key). `side`: -1 left / +1 right; `moving`: the side's walk key stays down through the jump;
     `anchor`: "free" = placed on the body's free moment + the player's gap (a run keeps its rhythm), None = now + a

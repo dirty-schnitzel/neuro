@@ -525,6 +525,44 @@ def test_a_backward_jump_shot_is_refused_without_one_in_the_style():
     assert h.refused and "back_shot" in h.why
 
 
+def test_a_backward_jump_shot_asked_while_the_body_is_busy_jumps_only_once_it_is_free():
+    """PLAN-utility step 2a f: the brain hands a backward shot like any jump-shot - asked "now" while a swing or a
+    flight runs, its jump key goes down only once the body is free (E7, as every jump's); its jump and attack keys
+    are the profile's: without them it is refused."""
+    for facts in (JJ2, REF, FINAL):
+        rig = Rig(facts=facts, humanize=True, seed=5)
+        for n in range(40):
+            rig.m.play(G.BackShot("left" if n % 4 else "right") if n % 2 else G.JumpShot())
+            rig.run(rig.t + 0.07)
+        rig.run(rig.t + 60)
+        jd, ad = rig.downs("shift"), rig.downs("space")
+        assert len(jd) == 40
+        free = -INF
+        casts = iter(sorted(ad))
+        for j in jd:
+            assert j >= free - 1e-9, facts
+            a = next(t for t in casts if t >= j - 0.3)
+            free = max(a + facts["us.swing_s"], j + facts["us.air_s"])
+    short = {**FINAL, "us.swing_s": 0.45}                  # asked after the swing's end, before the landing, walking
+    for anchor in (None, ("free", None)):                  # away already (no lead of the away key's own press)
+        rig = Rig(facts=short)
+        rig.m.hold({"right"})
+        rig.run(0.5)
+        rig.m.play(G.JumpShot("right", moving=True))
+        ex = rig.m.expect
+        assert ex.air_until > ex.swing_until + 0.1
+        rig.run((ex.swing_until + ex.air_until) / 2)
+        free = ex.free_at
+        h = rig.m.play(G.BackShot("left"), anchor=anchor)
+        rig.run(rig.t + 3.0)
+        assert not h.refused and rig.downs("shift")[1] >= free - 1e-9, anchor
+    for lacks in ("jump", "attack"):
+        rig = Rig(roles={k: v for k, v in ROLES.items() if k != lacks})
+        h = rig.m.play(G.BackShot("left"))
+        rig.run(2.0)
+        assert h.refused and lacks in h.why and rig.events == []
+
+
 # ---------------------------------------------------------------------------------------------------- the frame rule
 def _tick_phase(seed: int, frame_rule: bool = True) -> float:
     """n x R^2 of the key events' phase inside their tick (random phases: 1 on average, over 3 in 5 % of runs) for

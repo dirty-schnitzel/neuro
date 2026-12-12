@@ -13,7 +13,8 @@ The gate's rows (tests/arena.py `report` says how each is measured):
   early    a gesture's own first jump key-down that found the body in a swing or in the air: 0 (`raw` = any such key,
            `early` = by more than half a frame period + the arena's step - what the Motor can know of a landing)
   air      the casts at whose release no live mob stood in the box in front: a share <= the style's `air_share`
--> F:/dev/maple-corpus/work/utility-plan/step2/arena.json
+  back     (step 2a) the backward jump-shots' share of the casts, reported; their landings off the floor: 0
+-> F:/dev/maple-corpus/work/utility-plan/step2/arena.json (`--out DIR`: elsewhere)
 """
 import argparse
 import json
@@ -41,7 +42,9 @@ def main():
     ap.add_argument("--seeds", type=int, nargs="+", default=[1])
     ap.add_argument("--likeness", type=float, default=1.0)
     ap.add_argument("--no-trust", action="store_true", help="a comparison: our casts in flight are not counted")
+    ap.add_argument("--out", help="the output's folder (default: step 2's)")
     a = ap.parse_args()
+    out = Path(a.out) if a.out else OUT
     res, ok_all = {}, True
     for who, make in WHO.items():
         for seed in a.seeds:
@@ -49,8 +52,9 @@ def main():
             ar = make(seed=seed, likeness=a.likeness, trust=not a.no_trust)
             r = ar.run(a.seconds).report()
             rh, j, air = r["rhythm"], r["jumps"], r["air"]
+            bk = r["back"]
             ok = (rh["all"]["apart"] is not None and rh["all"]["apart"] <= 0.03 and j["early"] == 0
-                  and air["share"] <= air["habit"])
+                  and air["share"] <= air["habit"] and bk["off_floor"] == 0)
             ok_all &= ok
             r.pop("stats", None)
             res[f"{who} seed {seed}"] = {**r, "facts": {k: ar.reg[k] for k in FACTS}, "met": ok}
@@ -67,9 +71,13 @@ def main():
             print(f"   casts at nothing {air['n']} = {air['share']:.3f} (the habit's {air['habit']}); the other way than "
                   f"believed {r['wrong_way']}; stuck {r['stuck']}; hits taken {r['hits_taken']}; a stop: {r['stop']}; the "
                   f"brain p50 {r['ms']['p50']} / p90 {r['ms']['p90']} ms  -> {'MET' if ok else 'MISSED'}")
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "arena.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
-    print(f"ARENA, step 2: {'every row MET' if ok_all else 'a row MISSED'} -> {OUT / 'arena.json'}")
+            print(f"   backward jump-shots {bk['n']} = {bk['share']:.3f} of the casts (the other way than believed "
+                  f"{bk['wrong_way']}); their landings {bk['landings']}, off the floor {bk['off_floor']} (any jump's "
+                  f"{bk['landings_off']}); approach presses under 0.2 s {r['approach']['presses']['under_0.2']} of "
+                  f"{r['approach']['presses']['n']} {r['approach']['presses']['short_why']}")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "arena.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
+    print(f"ARENA, step 2: {'every row MET' if ok_all else 'a row MISSED'} -> {out / 'arena.json'}")
     return 0 if ok_all else 1
 
 

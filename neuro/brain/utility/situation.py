@@ -29,6 +29,12 @@ MP, the buffs running. A buff that begins or ends, a re-read profile, a lag meas
              Both are taken from `x_cast`, where the next cast will find us: our x + our sideways speed for as long
              as we still fly, or - the walk key down that way - until the cast (the body's free moment + the player's
              gap + the chord's offset + `us.cast_lag_s`).
+    box_back THE BOX OF A BACKWARD JUMP-SHOT to each side (PLAN-utility step 2a: the hop goes away from the side
+             shot), {-1, +1}: from `x_back[side]` = `x_cast` less the hop's progress by its cast - walk speed x (its
+             own chord's offset + `us.cast_lag_s`), less what `x_cast` holds of a move that way already (walking
+             away) - at the jump's rise at that moment (`rise_back`); its body must ALSO reach in front of our feet
+             where we stand at the decision (the box's near end at `x_cast`): a mob behind us that the hop carries us
+             onto is no target (the user, 2026-12-12). Empty with no backward shot (`Look.back_of`).
     floor, floor_lo, floor_hi    the floor under us (standing: our node; in the air: the first surface under us,
              where we land - with no graph the node we left) and its ends (the graph's; None with no graph)
     THE BODY, AS OUR KEYS GIVE IT (`KeyBelief`: the game's rules of rules/brain.md on the keys really sent - in open
@@ -166,6 +172,9 @@ class Situation:
     mob_half: np.ndarray = field(default_factory=lambda: EMPTY_F)
     box_floor: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     box_jump: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
+    box_back: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
+    x_back: dict = field(default_factory=dict)
+    rise_back: float = 0.0
 
     @property
     def hp_share(self) -> float | None:
@@ -235,6 +244,7 @@ class Look:
         self.graph, self.off_s = graph, off_s
         self.ahead_s = 0.0                      # the body's free moment -> the next cast's key (the gap + the offset)
         self.off_of = None                      # f -> (off_s, ahead_s) at our swing's tier (the brain sets it)
+        self.back_of = None                     # f -> a backward jump-shot's chord offset, None: none (the brain's)
         self.body = KeyBelief()
         self.half = {}
         self.gaps = deque(maxlen=PERIODS)
@@ -337,18 +347,31 @@ class Look:
             if s.seen and s.x is not None and f.box is not None:
                 lo, hi, ylo, yhi = f.box
                 alive = s.mob_seen & np.fromiter((m.state in ALIVE for m in ms), bool, n)
-                rise = s.rise = f.rise(self.off_s + (f.cast_lag_s or 0.0) - (f.takeoff_lag_s or 0.0))
-                for box, x0, y0 in ((s.box, s.x, s.y), (s.box_floor, s.x_cast, s.floor_y),
-                                    (s.box_jump, s.x_cast, s.floor_y - rise)):
-                    if box is not s.box and y0 == s.y and x0 == s.x:
+                lag = (f.cast_lag_s or 0.0)
+                rise = s.rise = f.rise(self.off_s + lag - (f.takeoff_lag_s or 0.0))
+                todo = [(s.box, s.x, s.y, (-1, 1)), (s.box_floor, s.x_cast, s.floor_y, (-1, 1)),
+                        (s.box_jump, s.x_cast, s.floor_y - rise, (-1, 1))]
+                back = None if self.back_of is None else self.back_of(f)
+                if back is not None:            # the backward shot's: where its hop has carried us by its cast
+                    s.rise_back = f.rise(back + lag - (f.takeoff_lag_s or 0.0))
+                    step = (f.walk_speed or 0.0) * (back + lag)
+                    for side in (-1, 1):
+                        have = max(0.0, (s.x - s.x_cast) * side)        # x_cast's own move away from that side
+                        s.x_back[side] = s.x_cast - side * max(0.0, step - have)
+                        todo.append((s.box_back, s.x_back[side], s.floor_y - s.rise_back, (side,)))
+                for box, x0, y0, sides in todo:
+                    if box is not s.box and box is not s.box_back and y0 == s.y and x0 == s.x:
                         box.update(s.box)
                         continue
                     dx = s.mob_x - x0
                     adx = np.abs(dx)
                     dy = s.mob_y - y0
                     ok = alive & (dy >= ylo) & (dy <= yhi)
-                    for side in (-1, 1):
+                    for side in sides:
                         d = dx * side
-                        i = np.flatnonzero(ok & (d >= lo - half) & (d <= hi + half))
+                        near = d >= lo - half
+                        if box is s.box_back:   # ... and in front of our feet where we stand now: a mob behind us
+                            near &= (s.mob_x - s.x_cast) * side >= lo - half    # that the hop carries us onto is none
+                        i = np.flatnonzero(ok & near & (d <= hi + half))
                         box[side] = i[np.argsort(adx[i], kind="stable")]
         return s

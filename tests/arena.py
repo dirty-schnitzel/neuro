@@ -16,8 +16,9 @@ WHAT IS MADE UP, as simply as the questions allow:
 - THE GAME'S RULES for our keys (rules/brain.md; PLAN-motor E4): an attack key-down with no swing running casts
   (the MP step and the star's release `cast_lag` later) and a held attack key casts again at each swing's end; a
   jump key-down while standing with no swing running takes off `takeoff_lag` later; no walking during a swing on
-  the ground; a walk key down outside a swing (or still down at its end) turns us; a potion's step 0.5 s after its
-  key.
+  the ground; a walk key down outside a swing (or still down at its end) turns us - in the air the one pressed last
+  turns us even while the other is still down, and the hop keeps the walk direction of its take-off (docs/
+  game_rules.md A4, measured 2026-12-12: the backward jump-shot); a potion's step 0.5 s after its key.
 - THE MOBS: points on the floor, one a spawn point of the map (the graph's), walking about their spawn point at
   their kind's speed; A SHOT HITS THE NEAREST IN THE BOX (the registry's `us.throw_box` at our feet's height at the
   release, the mob's body inside 0..R in front) after the flight line's time (config Events.flight); a mob dies
@@ -32,6 +33,9 @@ THE GATE'S NUMBERS (`report`):
              (OurFacts.cycle: the later of the swing's end and the landing + the gap)
   early      a gesture's own (first) jump key-down that found the body in a swing or in the air
   air        the casts at whose release no live mob stood in the box in front, as a share of the casts
+  back       (step 2a) the backward jump-shots: their share of the casts, and every landing whose jump was one's:
+             `off_floor` = landed off the floor we hunt on (another surface, or past its ends); `landings_off` = any
+             jump's
   approach   (step 2's second close: the live run's walk taps) `to_wait` / `sides` = the walk key of an approach let
              go for nothing / swapped for the other side's while its mob was still seen, alive and beyond the distance
              drawn for it; `drawn_again` = a new distance drawn for the mob we were already walking up to; `presses` =
@@ -150,6 +154,9 @@ class Arena:
         self.approaches: list = []              # [from, x then, until, x then] of each approach (the module's text)
         self._ap = None
         self.endings: dict = {}                 # tick -> why an approach's walk key was let go there (`_approach`)
+        self.landings: list = []                # every landing: {"t", "x", "floor": on the floor we hunt on, "what"}
+        self._jump_what = None                  # the body gesture whose jump key went down last
+        self._last_walk = None                  # the walk key pressed last
         self.hits_taken = self.kills = self.ticks = 0
         self.stop = None
 
@@ -270,6 +277,7 @@ class Arena:
         (self.down.add if down else self.down.discard)(role)
         if role in G.WALK and down:
             self.belief = 1 if role == "right" else -1
+            self._last_walk = role
         if not down:
             return
         b = self.sim.b
@@ -281,6 +289,8 @@ class Arena:
                 self._early.append(rec)
         if role == "jump":
             self.jumps.append((t, free))
+            p = self.brain.combat.last
+            self._jump_what = None if p is None else p.what
             self._jump_new = not free           # a press the body was not free for: it counts if still down then
             if free:
                 self.takeoff_at = t + float(self.reg["us.takeoff_lag_s"])
@@ -309,16 +319,22 @@ class Arena:
                 keys = {k for k in G.WALK if k in self.down}
                 if len(keys) == 1 and not swinging:
                     self.facing = 1 if "right" in keys else -1
+                elif len(keys) == 2 and not swinging and b.state == "air" and self._last_walk in keys:
+                    self.facing = 1 if self._last_walk == "right" else -1       # (A4: the one pressed last)
             if self.takeoff_at is not None and self.wt >= self.takeoff_at:
                 self.takeoff_at = None
                 if b.state == "ground":
                     self.sim.b.held = self.sim.b.held - {"jump"}
                     keys.add("jump")
+            was_air = b.state == "air"
             self.sim.step(keys, dt)
             b = self.sim.b
             if b.state == "air" and b.vy >= 0 and self.lo <= b.x <= self.hi and b.y >= self._floor_y(b.x):
                 # (nav/sim.py lands only on a surface crossed from above: a jump INTO a rising slope falls through)
                 b.y, b.state, b.platform, b.vx, b.vy, b.through = self._floor_y(b.x), "ground", self.node, 0.0, 0.0, None
+            if was_air and b.state != "air":
+                self.landings.append({"t": t, "x": round(b.x, 1), "what": self._jump_what,
+                                      "floor": b.state == "ground" and b.platform == self.node and self.lo <= b.x <= self.hi})
             self._mobs_step(t, dt)
             self.wt = t
             if b.state == "ground" and self.takeoff_at is None and t >= self.swing_until:
@@ -397,31 +413,37 @@ class Arena:
         approach's walk key go (a shot handed over, or a Walk to another side or none), WHY - "new shot" = a shot
         at a mob other than the approach's was offered that the approach had not been weighed against (`passed`:
         PLAN-utility step 2's second close, readings (a) and (b)); "let go for nothing" / "side change" = a flip
-        while its mob was still valid; "at its distance" = its mob seen, alive and no longer beyond the distance
-        drawn (the approach's own arrival); "its mob gone"; "other"."""
+        while its mob was still valid; "at its distance" = the approach's own arrival AS THE BRAIN JUDGES IT - its
+        mob no longer beyond the distance drawn from `x_cast`, where the cast will find us, or a shot at the
+        approach's own mob handed over (the user, 2026-12-12); "its mob gone" = no longer seen, alive or on our
+        floor; "other"."""
         c, s = self.brain.combat, self.brain.situation
         names = [type(a).__name__ for a in acts]
         self.intents += [(tk, a) for a in acts if type(a).__name__ in ("Walk", "Play")]
         k = None if was_ap is None else next((k for k, m in enumerate(s.mob_id) if int(m) == was_ap[0]), None)
-        valid = (k is not None and was_walk and bool(s.mob_seen[k]) and bool(s.mob_live[k])
-                 and (float(s.mob_x[k]) - s.x) * was_walk - float(s.mob_half[k]) - was_ap[1] * s.f.reach > 0)
+        here = (k is not None and bool(s.mob_seen[k]) and bool(s.mob_live[k]) and int(s.mob_node[k]) == int(s.floor)
+                and s.x_cast is not None)
+        over = (float(s.mob_x[k]) - s.x_cast) * was_walk - float(s.mob_half[k]) - was_ap[1] * s.f.reach if here else None
+        valid = bool(here and was_walk and over > 0)
         ends = [a for a in acts if type(a).__name__ == "Play" or (type(a).__name__ == "Walk" and a.side != was_walk)]
         if was_ap is not None and was_walk and ends:
             new = any(o.data["do"] == "shot" and o.data["target"] not in was_passed and o.data["target"] != was_ap[0]
                       for o in c.opts)
             flip = next((a for a in ends if type(a).__name__ == "Walk"), None)
-            there = k is not None and bool(s.mob_seen[k]) and bool(s.mob_live[k])     # (not valid: at its distance)
-            why = ("let go for nothing" if flip.side == 0 else "side change") if valid and "Play" not in names \
-                and flip is not None else "new shot" if new else \
-                ("at its distance" if there else "its mob gone") if not valid else "other"
             ch = next((x["chosen"] for x in self.brain.log.get("choices", ()) if x["goal"] == "combat"), None)
+            took = next((o for o in c.opts if o.name == ch), None)
+            own = ("Play" in names and took is not None and took.data["do"] == "shot"
+                   and took.data["target"] == was_ap[0])                # a shot at its own mob: it arrived
+            why = ("let go for nothing" if flip.side == 0 else "side change") if valid and "Play" not in names \
+                and flip is not None else "new shot" if new else "at its distance" if own or (here and not valid) \
+                else "its mob gone" if not here else "other"
             if k is None:
                 how = "gone from the state"
-            elif not s.mob_seen[k] or not s.mob_live[k]:
-                how = f"seen {bool(s.mob_seen[k])}, live {bool(s.mob_live[k])}"
+            elif not here:
+                how = (f"seen {bool(s.mob_seen[k])}, live {bool(s.mob_live[k])}, on our floor "
+                       f"{int(s.mob_node[k]) == int(s.floor)}")
             else:
-                over = (float(s.mob_x[k]) - s.x) * was_walk - float(s.mob_half[k]) - was_ap[1] * s.f.reach
-                how = f"{over:+.1f} px beyond the distance drawn ({was_ap[1]:.3f} R)"
+                how = f"{over:+.1f} px beyond the distance drawn ({was_ap[1]:.3f} R), from x_cast"
             self.endings[tk] = (why, f"mob {was_ap[0]}: {how}; chosen: {ch}; intents: "
                                      + ", ".join(f"{type(a).__name__}({getattr(a, 'what', '')}{getattr(a, 'side', '')})" for a in ends))
         if valid and "Play" not in names:
@@ -526,13 +548,15 @@ class Arena:
         own = set()
         for _, p in self.plays:
             ds = sorted((e[0], e[4]) for e in getattr(p.handle, "presses", ()) if e[4] in (jk, ak))
-            if ds and p.what == "jump_shot" and ds[0][1] == jk:
+            if ds and p.what in ("jump_shot", "back_shot") and ds[0][1] == jk:
                 own.add(round(ds[0][0], 4))
         first = [r for r in self.firsts if r["role"] == "jump" and any(abs(r["t"] - o) < 0.002 for o in own)]
         tol = 0.5 / self.fps + DT
         air = sum(1 for x in self.casts if x["target"] is None)
-        kinds = Counter(("hold" if x["held"] else "ground shot" if x["what"] != "jump_shot" else
+        kinds = Counter(("hold" if x["held"] else "backward jump-shot" if x["what"] == "back_shot" else
+                         "ground shot" if x["what"] != "jump_shot" else
                          "moving jump-shot" if x["moving"] else "jump-shot in place") for x in self.casts)
+        backs = [x for x in self.casts if x["what"] == "back_shot" and not x["held"]]
         ms = sorted(self.brain.ms)
         return {"seconds": round(self.seconds, 1), "casts": len(self.casts), "kinds": dict(kinds), "rhythm": rhythm,
                 "jumps": {"keys": len(self.jumps), "own": len(first), "raw": sum(1 for r in first if not r["free"]),
@@ -541,6 +565,11 @@ class Arena:
                 "air": {"n": air, "share": round(air / max(len(self.casts), 1), 4),
                         "habit": self.style.combat["air_share"]},
                 "wrong_way": sum(1 for x in self.casts if x["belief"] != x["facing"]),
+                "back": {"n": len(backs), "share": round(len(backs) / max(len(self.casts), 1), 4),
+                         "wrong_way": sum(1 for x in backs if x["belief"] != x["facing"]),
+                         "landings": sum(1 for x in self.landings if x["what"] == "back_shot"),
+                         "off_floor": sum(1 for x in self.landings if x["what"] == "back_shot" and not x["floor"]),
+                         "landings_off": sum(1 for x in self.landings if not x["floor"])},
                 "kills": self.kills, "hits_taken": self.hits_taken, "hp": self.hp, "stop": self.stop,
                 "stuck": c.stats["stuck"], "stats": dict(c.stats), "refused": self.door.refused,
                 "approach": self.approach_report(),

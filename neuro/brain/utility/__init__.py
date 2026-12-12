@@ -46,6 +46,7 @@ class Utility:
         self.look = Look(registry, profile, area, graph)
         if self.combat is not None:             # the chord's offset at our swing's tier: the jump-shot's box
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
+            self.look.back_of = self.combat.back_off        # ... and the backward one's: its own box
         goals = list(self.potions.values()) + ([self.combat] if self.combat is not None else [])
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
