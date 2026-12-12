@@ -1575,6 +1575,18 @@ that ends an approach 120 px early (1 let go for nothing, 2 side changes, 3 "oth
 4 of 94 (new 4), 3 of 65 (new 2, arrived 1), 6 of 85 (new 4, arrived 1, gone 1) - together 30: a new shot 23, the
 arrival 4, its mob gone 3; let go for nothing, side changes, new draws 0 on all nine. The utility, combat, hunt-loop,
 Motor, motor-check and window tests: 198 passed.
+**Answer 2 built (f488cd3, by a subagent, reviewed and its tests re-run):** `motor-check`'s part `back` (after `held`)
+and `--only PART`; `m3_grade.py` rows `back_hop`, `back_floor`, `back_a_after` (the key hook), `back_confirmed`,
+`back_side` (for the eye; no mob reaction is read - M3's grader reads none), the verdict `back_passes` (on SendInput
+M3's board row is MISSED by design, so read the part's own line). Tests first (each seen failing or proved by
+breaking the code): 139 passed. Found: the simulated game read a hop's way at the take-off, 0.045 s after the jump
+key - a BackShot with A 17-45 ms after it hopped in place there; now one game frame after (A4). **The part does not
+fit as approved:** 6 hops one way then 6 back spans 923-1,011 px in the simulated game (10 seeds; each walking-away
+shot walks about 110 px first, each fresh one about 25 px), the middle level stretch about 900 px - the last hops
+would land on the slope; `MotorCheck.back_run = 3` (3 one way, 3 back, twice; the same 12, 6 a side, 3 + 3 each)
+spans 612-680 px. Default left at 6 - for the user.
+**The whole suite: 984 passed. `bot speed`: tick 16.5 ms (p90 18.0) against the baseline's 18.4 - not slower**
+(step 2: 16.2-16.3).
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).
