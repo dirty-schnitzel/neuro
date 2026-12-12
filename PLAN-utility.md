@@ -759,7 +759,7 @@ not attacking, HP and MP potions on its two keys, the user watching; SendInput, 
 step after >= 75 % of the HP presses; HP never under 0.10 with a potion left; 0 keys down longer than 3 s (keys.jsonl);
 no death; the log's `brain:` line p50 <= 0.5 and p90 <= 1.5 ms; reported: the HP share at our presses.
 
-## Step 2 (2026-12-11): BUILT; the tests and the arena MET; **the open loop MISSED on rows 1-3** (M2 and REF's parts; JJ2's middle third and row 4 MET; the user: go live, 1 (b)); **the live run of 2026-12-11: row 2 MISSED, 6 rows MET, the user: "not good"** - STOPPED (stop rules 1 and 7), for the user: "The live run" below
+## Step 2 (2026-12-11, closed by the user 2026-12-12: "Step 2 finished"): the tests and the arena MET; the second live run's seven rows MET ("The second close", 4; the first run of 2026-12-11: row 2 MISSED, "not good"); **the open loop MISSED on rows 1-3** (M2 and REF's parts; JJ2's middle third and row 4 MET) - graded again with step 3 (the user's 1 (b)); the box against the game and the close mobs: steps 2a-2c
 **Where it stands.** The Combat goal is built and runs closed-loop on the real Motor in the arena. The gate in its
 order: the tests MET; the open loop **MISSED** by the row's letter on three of the four graded stretches (the numbers
 and what they are made of: below - no row was restated, no constant tuned on a graded stretch); the arena MET with
@@ -1162,6 +1162,18 @@ ends on or past its target); (2) **the box** - its near end and its height on sl
 of the user's ground shots and jump-shots at mobs within 50 px, at a slope's lip above, and 50-130 px below (with the
 footage of answer 4), then `replay_ranged.py` / `depth_measure.py`; the box changes only on the user's word; (3) **the
 waiting** (82 % of the run) is step 3.
+**Re-checked by the plan manager (2026-12-12; a run-analyst agent, its own scripts on the run's raw files:
+`runs\v2\utility_step2b\analyst\manager\` - `grade_m.py`, `react_m.py`, their outputs): all seven rows MET on its
+numbers too.** Rows 1, 3, 5, 6, 7, the kinds' shares and the 11 EXP steps to the reported digit. What depends on a
+reading: **row 2** is 10 of 89 on the first tick at or after the key-down (the table's) and 9 of 90 on the last tick
+before it - three moving jump-shots sit on the box's edge (in a jump's first tick our feet rise about 16 px): about
++-1 cast (0.011) of reading noise, both under 0.124. **Row 4** is 0 with the punch zone to the mob's CENTRE (the
+brain's own check); by the body's edge 1 held re-cast at the key-down (52.17 s: a Dark Stump's centre 77 px away, its
+edge 46 px, 51 px below) - whether the game punches by the centre or the body is not settled: a case for 2b's box
+(52.17 s and 51.42 s: punched or thrown?). **"Casts a mob reacted to" (38 of 90) is not one number:** 33 by the mob
+records' hit / dying states or by the meters alone, 42-45 by either, the log's own count 42 - 37-50 %. The seconds
+not waiting: 98 by the ticks whose best option was "wait" (the table: 108). Found beside it: an act is handed over a
+median 0.383 s (0.137-0.647) before its key-down, so the brain's own count (8) and the key-down's read two moments.
 
 ## Steps 2a-2c (2026-12-12, the user's addition; written by the plan manager on the user's word - no planner session)
 **The user, after step 2's second live run (seven rows MET):** "Overall jump shots and movement are good now, but we
