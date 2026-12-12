@@ -1587,6 +1587,25 @@ would land on the slope; `MotorCheck.back_run = 3` (3 one way, 3 back, twice; th
 spans 612-680 px. Default left at 6 - for the user.
 **The whole suite: 984 passed. `bot speed`: tick 16.5 ms (p90 18.0) against the baseline's 18.4 - not slower**
 (step 2: 16.2-16.3).
+**Answered 2026-12-13 (the user):** **1.** The scripted check was run: `runs\motor\back-live\20261213_004635` - graded
+first. **2.** The live run `runs\v2\utility_step2a` ended by itself at 399.15 s: "STOPPED: 3 casts running with MP
+enough and no MP step: out of stars" - the user was NOT out of stars: a false stop. **The user's decision: THIS RUN
+COUNTS as the gate's run, its 399 s in place of the 10 minutes; no re-run.** The run-analyst reads it: (a) the seven
+rows on the 399 s as "The second close" reads them, and the backward shot's rows (1 by the brain's count); a row
+missed is reported as missed with its numbers - the user decides on it then; (b) the false stop: for each of the 9
+casts with no MP step by the brain's count (the last three at 395.21, 395.96 and 397.11 s), from the frames and the
+HUD - was a star thrown (the step late or misread: how late), or did the game make no cast (a hit or knock-back, a
+swing still running, the key in the air) - with a picture sheet of the last three. The false stop is named as a case
+with a fix proposed in a few lines (the window, or what counts toward "out of stars"); nothing built for it without
+the user's OK.
+**h, the scripted check** (`runs\motor\back-live\20261213_004635`, `--only back`, SendInput, `back_run` 6 as approved;
+`m3_grade.py` -> its `m3.md`): **the part `back`: every gated row MET** - every hop backward 12 of 12 (76.1 px,
+58.8-78.9); none off the floor 12 of 12 (each on its take-off floor within 3 px of its height); A one game frame or
+more after the jump key on the key hook 12 of 12 (0.052 s, 0.027-0.122); take-offs 12 of 12 and casts 12 of 12
+confirmed. The stars' side: 1-6 LEFT (3 fresh, 3 walking away), 7-12 RIGHT (the same) - asked = believed on every
+one; **by the user's eye (2026-12-13): "they all went off properly, I did it twice" - MET.** The log warned the stretch (x -448..447) was shorter than the part (it started
+at x -403); no landing left the floor. M3's board row reads MISSED on SendInput by design (exit 2). Beside it: a 3 %
+line, `us.air_s` seen 0.587 s against 0.5634 (+4.2 %: the air time read a frame long - HANDOFF's open item).
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).
