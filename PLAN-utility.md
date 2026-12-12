@@ -1238,7 +1238,9 @@ BK and `20261211_224146_1#0`). Measured by a subagent: `tools/brain/backshot_*.p
    7 are too few for E5 (e)'s 5 % rule: **footage asked** (question 2), this kind's graded stretch (answer 1: recorded).
 4. **The brain** (`shots_of`: a fifth shot for a throw castable in a jump; none without - B16): "backward jump-shot" to
    s, row `single.jump.back`. **Offered:** a seen live mob in its box on s, taken at `x_cast` less the hop's progress by
-   the cast (walk speed x (`off` + `us.cast_lag_s`)), and the floor going on a hop + the margin BEHIND us (on -s).
+   the cast (walk speed x (`off` + `us.cast_lag_s`)) **and also reaching in front of our feet where we stand at the
+   decision** (the box's near end at `x_cast`: a mob behind us that the hop carries us onto is no target - corrected by
+   the user 2026-12-12, part f's answer 1), and the floor going on a hop + the margin BEHIND us (on -s).
    **Gain:** chance x the cast's worth - rho x `touch_s` a surviving mob within `touch_px` of the landing (a hop behind);
    no approach saving. **Time:** the cycle with its own gap, + `turn_s` when made facing -s (then the target's one turn).
    **Habit:** its own row, the same contexts; the open loop's user kind = the KEYS rule (answer 2; the other backward
@@ -1497,6 +1499,60 @@ than step 2's (the prompt's stop); the cause found and a rule proposed, for the 
 by the matches (equal on JJ2 and REF, -1 on M2) or by the share (each new backward cast of the user's joins the row)?
 (3) M2's one case - the backward box 13-15 px higher than a jump-shot's, by its later cast: as the design has it (the
 box at the cast), or the jump-shot's height?
+**Answered 2026-12-12 (the user):** **1.** The rule: build it, test first - a backward shot's target must ALSO reach
+in front of our feet where we stand at the decision, not only after the hop; it corrects design line 4 (written
+there). Then f's fit and grade again. **2.** Row 3 is compared by MATCHES on the casts step 2's row already held; the
+user's backward casts by the keys rule that join the row are reported on their own line per stretch (matched n of m),
+not hidden in the share. **3.** M2's case (the mob 152 px up): as the design has it - the box at the cast; whether a
+raised box hits is 2b's box item (the case noted there). **4.** Of the user's 25 backward casts on the fitted stretches
+only 11 were offered (JJ2's last third 1 of 9): after the rule is built, for each of the others which offer condition
+refused it (the floor behind, the box, the new rule, the decision's moment) - a subagent, a table, a sheet of up to 12;
+reported, not gated; no offer condition changes without the user's word. **5.** The habit gives the backward shot
+about 1 %: the live 10 minutes may hold almost none - say, with the arena's share from part g, how many to expect, and
+propose how the live check proves the gesture in the game on about 12 backward shots (a scripted set as M3's
+motor-check played the other gestures, or another way): a proposal of a few lines before part h, nothing built for it
+without the user's OK. Then g and h as the prompt has them.
+
+**2a f, the rule built (2026-12-12):** `situation.py`'s `box_back` keeps a mob only when its body also reaches in front
+of `x_cast` - `test_a_mob_behind_us_that_the_backward_hop_carries_us_onto_is_no_target` (both sides) seen failing;
+the punch-zone list loses the backward shot the other way again. Utility, combat (without the arena runs) and
+hunt-loop tests: 90 passed. **The fit again** (`step2a\open_loop_rule\fit.log`): tau_s 11.56, kappa 1.00, touch_s 1.28
+(log likelihood -1,119.1); the user's 25 backward casts on the fitted stretches offered 11 (answer 4: a subagent).
+**The open loop again** (`step2a\open_loop_rule\`; row 3 by matches on the casts step 2's row held, answer 2):
+| Stretch | 1 the side: step 2 / now | 2 offered | 3 the kind, matches | 3b the user's backward casts (keys rule): matched / offered / n |
+|---|---|---|---|---|
+| M2 | 137 / 137 of 193 | 153 / 154 of 184 | 128 / 127 of 199 (the mob 152 px up: answer 3) | 0 / 0 / 0 |
+| JJ2's middle third | 99 / 100 of 108 | 102 / 102 of 105 | 71 / 71 of 113 | 0 / 1 / 1 |
+| REF part 3 | 93 / 94 of 143 | 99 / 100 of 140 | 73 / 73 of 129 | 0 / 1 / 1 |
+| REF part 6 | 100 / 100 of 140 | 116 / 116 of 140 | 79 / 79 of 127 | 0 / 0 / 1 |
+  Rows 1-3 stay MISSED on M2 and REF as in step 2 (answer 1 (b)); none worse but M2's case of answer 3.
+**g, the arena gate** (`arena_gate.py --seconds 600 --seeds 1 2 3` -> `step2a\arena\`): **every row MET on all nine
+runs**; rhythm 0.0002-0.0233 s from target, early 0, casts at nothing 0.039-0.066, stuck 0, refused 0. The backward
+shots: JenkinsJob2 4 / 5 / 6 (0.8 / 1.0 / 1.2 % of 482-489 casts), the reference 8 / 2 / 7 (1.6 / 0.4 / 1.4 %), the
+final state 2 / 3 / 2 (0.4-0.6 %); **0 landings off the floor** (any jump's: 0), 0 thrown the other way than believed.
+**STOPPED (the arena approach test, the user's rule of part e's answer 1):** `test_the_arenas_approach_holds_its_walk_key`
+FAILS - JenkinsJob2, seed 1, 600 s: 1 of 49 presses under 0.2 s, cause "its mob gone" (423.5 s, held 0.027 s: mob 105
+stepped past the arena's 650 px "seen" limit; "wait" chosen). Before f the same run had 9 of 49, all allowed: the
+backward shot changed the run's draws. Across the nine gate runs, outside the two allowed causes: "its mob gone" 3
+(JenkinsJob2 s1 423.5 s 0.027 s, the reference s1 565.9 s 0.028 s, the final state s3 468.8 s 0.060 s: each mob left
+the seen range; "wait" twice, a jump-shot once) and "other" 3 (the reference s2 266.5 s 0.130 s, the final state s2
+551.2 s 0.076 s and s3 332.1 s 0.102 s: a ground shot at the approach's OWN mob while the arena still had it 12-21 px
+beyond the distance drawn - the brain judges the arrival from `x_cast`, a little ahead while walking; the arena from
+our feet now). **M2's gate** (`m2_grade.py --seeds 1 2 3 --tag after2a_f`; `...\motor\m2\gate\run_after2a_f.md`): REF3,
+REF6, JJ2-2, M2 all PASS - no verdict changed (with the Motor's fix of part f).
+**The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
+**PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
+game frame or more after the jump key on 281 of 281 (the least 0.0225 s).
+**Answer 5's numbers:** the arena gives JenkinsJob2 0.8-1.2 % of its casts as backward shots; the two live runs of step
+2 cast 163 and 90 times in 10 minutes - **so the live 10 minutes should hold about 1-2 backward shots** (0.7-2.0).
+**Proposed for proving the gesture in the game (nothing built):** a part `back` of `motor-check` (PLAN-motor M3's
+scripted list, played through the real Motor live; `m3_grade.py` grades it from `check.json`, keys.jsonl, the key hook
+and the tracker): 12 `BackShot`, 6 to each side (6 hops one way, 6 back: about 500 px, inside the middle level
+stretch), 3 of each side fresh (the gesture presses B) and 3 walking away (B held 0.5-0.7 s first, as `walk_jumps`);
+rows: every hop backward by a quarter hop or more (the tracker's feet, take-off to landing) - none in place or
+forward; none off the floor; A one game frame or more after the jump key (the key hook); every take-off and cast
+confirmed; the star to the side believed by the user's eye (as M3's facing row), and by a mob's reaction when one is
+in the box. About a minute, SendInput, the user watching.
 
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -1523,6 +1579,10 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   60 arena minutes (before 2a, seed 3: 61.6 s mob 18 at -2.9 px of 0.975 R, "wait", 0.163 s; 507.2 s mob 122 at
   -2.2 px of 1.000 R, "wait", 0.194 s; after 2a, seed 1: 565.1 s mob 132 at -4.5 px of 1.000 R, "approach right",
   0.157 s).
+- (2026-12-12, from 2a's open loop; the user's answer 3 to part f) A raised box: the backward jump-shot's cast comes
+  later in the jump (its chord's offset 0.195 s against about 0.05), so its box is taken 77 px up against 62-64 px and reaches a mob
+  152 px above the floor (M2, 72.6 s: a mob on a platform above, the only shot offered on that side). Whether a box
+  raised so far hits in the game is this item's question (with "the box against the game" above).
 - The user's finds, each dated.
 **Not 2b's:** the waiting with mobs on other floors (step 3); a map not recognised, a graph or a perception fault on
 a new map - written down for its owner (HANDOFF's open items), the run moved to another map.
