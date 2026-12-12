@@ -90,7 +90,11 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
   the MP step   a cast with MP for it expects an MP fall of the skill's cost (the registry's; up to config
                 `mp_recover` less: the recovery tick in one repaint) within `us.cast_lag_s` + 0.2 s + a frame period
                 (0.35 s + a period until the lag is measured). Another fall: a `profile` line - the cost is not the
-                profile's; `bad_cost_stop` running: a stop. None: `no_cast_stop` running -> out of stars: a stop.
+                profile's; `bad_cost_stop` running: a stop. None: the cast is counted; a step of the cost that comes
+                after its window, up to `mp_late_s` after its key-down, is its LATE step and the count starts again
+                (a regen tick in the same repaint, a key-down the swing swallowed: 2a's live run, steps 0.43-0.74 s
+                late). `no_cast_stop` running AND no step of the cost for `no_cast_quiet_s` -> out of stars: a stop
+                (stars gone = the game throws nothing; the user, 2026-12-13).
   the reaction  a cast with a mob in the box in front expects that mob to react - its HP meter appearing or
                 falling, or its death - by the flight line's moment (config Events.flight: the hit pose's share of
                 the swing + the star's flight to it + the run's lag) + `react_margin_s`. None on `dry_casts` casts
@@ -200,6 +204,8 @@ class Combat(Goal):
         self._r50 = None
         self.flights: list = []                 # our stars in flight: [by when it lands, its mob, the meter at the cast]
         self.waiting: list = []                 # the casts whose MP step is awaited: [when, until]
+        self.late: list = []                    # ... whose window passed: when (a late step may still settle them)
+        self.step_t = -INF                      # the last MP step of the cast's cost
         self.watching: list = []                # ... whose mob's reaction is awaited: [when, until, id, hp before]
         self.no_mp = self.bad_cost = self.dry = 0
         self.doubt = False
@@ -219,6 +225,7 @@ class Combat(Goal):
         """After a pause: nothing is waited for, nothing of ours is down."""
         self.last, self.again_t, self.run, self.walk, self.approach = None, -INF, None, 0, None
         self.waiting, self.watching, self.flights, self.still, self.doubt = [], [], [], None, False
+        self.late = []
         self.hold_planned = self.hold_done = 0
 
     # ---- what our keys did: the run, the targets, the expectations ---------------------------------------------
@@ -272,14 +279,21 @@ class Combat(Goal):
             self.flights = keep
         # ---- the MP step of a cast
         if s.mp is not None:
-            if self.mp_was is not None and s.mp < self.mp_was and self.waiting:
-                fall, cost = self.mp_was - s.mp, f.cast_mp or 0
-                n = next((k for k in (1, 2) if k <= len(self.waiting)       # (2: two casts shown in one repaint)
-                          and k * cost - k * c.mp_recover <= fall <= k * cost + 1), 0)
+            fall, cost = (self.mp_was - s.mp, f.cast_mp or 0) if self.mp_was is not None else (0, 0)
+            fits = lambda k: k * cost - k * c.mp_recover <= fall <= k * cost + 1            # noqa: E731
+            if fall > 0 and cost and (fits(1) or fits(2)):
+                self.step_t = s.t               # a step of the cost, awaited or not: stars are being thrown
+            if fall > 0 and (self.waiting or self.late):
+                n = next((k for k in (1, 2) if k <= len(self.waiting) and fits(k)), 0)   # (2: two casts, one repaint)
                 if n:
                     del self.waiting[:n]
                     self.no_mp = self.bad_cost = 0
-                else:
+                elif self.late and cost and fits(1):    # a LATE step: a cast whose window passed (config mp_late_s)
+                    tc = self.late.pop(0)
+                    self.no_mp = self.bad_cost = 0
+                    self.stats["casts with a late MP step"] += 1
+                    self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s came late, +{s.t - tc:.2f} s")
+                elif self.waiting:
                     del self.waiting[:1]
                     self.bad_cost += 1
                     self.no_mp = 0
@@ -289,13 +303,16 @@ class Combat(Goal):
                         self.stop_reason = (f"{self.bad_cost} casts running cost {fall} MP, not the profile's {cost}: "
                                             f"edit the character's file (it is read again while the bot runs)")
             self.mp_was = s.mp
+        self.late = [tc for tc in self.late if s.t - tc <= c.mp_late_s]
         while self.waiting and self.waiting[0][1] < s.t:
             tc = self.waiting.pop(0)[0]
+            self.late.append(tc)                # its step may still come late (config mp_late_s)
             self.no_mp += 1
             self.stats["casts with no MP step"] += 1
             self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s was not seen ({self.no_mp} running)")
-            if self.no_mp >= c.no_cast_stop and self.live:
-                self.stop_reason = f"{self.no_mp} casts running with MP enough and no MP step: out of stars"
+            if self.no_mp >= c.no_cast_stop and self.live and s.t - self.step_t >= c.no_cast_quiet_s:
+                self.stop_reason = (f"{self.no_mp} casts running with MP enough and no MP step, none of the cost for "
+                                    f"{s.t - self.step_t:.1f} s: out of stars")
         # ---- the reaction of the mob a cast went at
         if self.watching:
             where = {int(m): k for k, m in enumerate(s.mob_id)}

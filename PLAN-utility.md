@@ -1647,6 +1647,16 @@ THE SWING, a hint at n = 1: the facts' 0.75 s; live a key-down 0.752 s after the
 0.796 s or more after cast - not determined (a recording of presses 0.70-0.80 s after a cast would settle it). Also:
 3 of 141 jump-shot chords were sent attack key first (the Motor's draw of the user's own 2 %): beside a mob the game
 then punches from the ground and no jump happens.
+**Answered 2026-12-13 (the user):** **1.** Row 1 (94.2 %): MISSED - ACCEPTED as explained (4 steps late, 4 punches, 1
+swallowed; 150 of 150 throws the game made had their step); not re-read. **2.** Row 4 (2 punches at a Stump
+overlapping us, its centre behind us): MISSED - ACCEPTED for 2a, not the backward shot's. The punch zone against the
+game goes to the TOP of 2b's list with these cases and step 2b's re-check case (`utility_step2b`, 52.17 s); the facts
+change only on the user's word after its measurement. On the same list, noted: a chord sent attack key first beside
+a mob punches from the ground (3 of 141), and the swing hint (n 1). **3.** The false stop's fix: both parts approved,
+tests first, each seen failing on this run's case; the 1.0 s and the 2 s live in config or come from the facts'
+swing - no number in the brain's code (stop rule 10); the utility and hunt-loop tests, the whole suite, `bot speed`.
+**4.** With that built and green, **step 2a is CLOSED** (the user's word): the backward shot proven by the scripted
+check (12 of 12), the live rows as reported.
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).
@@ -1672,6 +1682,19 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
    again and reported beside step 2's numbers (the open loop on M2 and REF's parts stays MISSED until step 3: answer
    1 (b)). The close: the user's word on a last 10 minutes on Perion Street Corner, its seven rows read as step 2's.
 **The list at the start** (from "The second close", D1, D2, "Beside it"):
+- **FIRST (the user, 2026-12-13): the punch zone against the game** - a mob whose body overlaps ours, either side,
+  against the facts' `game.punch_px` 65 px in front by the mob's centre. Cases: 2a's live run (`runs\v2\
+  utility_step2a`, its `analyst\punch_29_*.png`, `punch_377_*.png`): a held ground shot at 29.71 s and its re-cast at
+  30.46 s at a Stump overlapping us, its centre 16-23 px BEHIND us - both punched; 377.94 s a chord sent attack key
+  first, a Dark Stump overlapping us (centre 7-16 px behind) - a fist pose, a critical "9", no MP; and step 2b's
+  re-check case (`runs\v2\utility_step2b`, 52.17 s: a held re-cast at a Dark Stump whose edge was 46 px away - punched
+  or thrown?). Measured first; the facts change only on the user's word.
+- (2026-12-13, noted) A jump-shot chord sent attack key first (the Motor's draw of the user's own 2 %) beside a mob:
+  the game attacks from the ground - a punch - and no jump happens (2a's live run: 3 of 141 chords; 256.24 and
+  377.94 s punched).
+- (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
+  395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
+  a cast would settle it.
 - **The box against the game** (stop rule 7, said by two live runs): mobs 30 px or more below the floor under us (1 of
   7 casts reacted), at a slope's lip above (0 of 4), in a jump-shot's raised box (0 of 3); the box's near end (a target
   within 50 px in front: 6 of 31 reacted). Measured first on the user's own casts - 2b's recordings and the footage

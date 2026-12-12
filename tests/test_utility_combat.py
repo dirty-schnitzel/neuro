@@ -551,6 +551,46 @@ def test_three_casts_with_no_mp_step_are_out_of_stars():
     assert c.no_mp == 0 and c.stop_reason is None                       # no MP for a cast: none was expected
 
 
+def the_false_stop(late_s, quiet_s):
+    """2a's live run, its last 3.2 s (runs/v2/utility_step2a, analyst/last3_sheet.png; the times are the run's): a cast
+    whose step came in time, a held key whose two casts' steps came 0.69 and 0.74 s late, then a key-down the game
+    swallowed - and stars were left. -> the Combat goal after it, with config `mp_late_s` / `no_cast_quiet_s` set."""
+    cfg = Config()
+    cfg.utility.mp_late_s, cfg.utility.no_cast_quiet_s = late_s, quiet_s
+    c, look, f = rig()
+    c.cfg = cfg.utility
+    cost = int(f["skill.Lucky Seven.mp"])
+    ks = sorted(tap(f, 394.455, hold=0.10) + tap(f, 395.207, hold=1.31) + tap(f, 397.107, hold=0.46),
+                key=lambda e: e["t"])
+    mp = [(394.0, 197), (394.600, 197 - cost), (395.899, 197 - 2 * cost), (396.699, 197 - 3 * cost)]
+    k = 0
+    for n in range(round(394.0 * 30), round(397.6 * 30) + 1):
+        t = n / 30
+        now = []
+        while k < len(ks) and ks[k]["t"] <= t:
+            now.append(ks[k])
+            k += 1
+        c.options(see(look, t, [a_mob(1, 1150.0)], now, mp=[next(v for a, v in reversed(mp) if a <= t), 431]))
+    return c
+
+
+def test_a_late_mp_step_settles_its_cast_so_stars_left_are_no_out_of_stars_stop():
+    """Part 1 of the user's fix (2026-12-13): a step of the cost up to `mp_late_s` after a cast's key-down, after its
+    window, is that cast's late step - the count of casts with no step starts again (the 2 s rule off here)."""
+    c = the_false_stop(late_s=Config().utility.mp_late_s, quiet_s=0.0)
+    assert c.stop_reason is None, c.lines
+    assert c.stats["casts with a late MP step"] == 2 and c.no_mp == 1
+    assert sum("came late" in x for x in c.lines) == 2
+
+
+def test_out_of_stars_needs_no_mp_step_of_the_cost_for_a_while():
+    """Part 2 (2026-12-13): "out of stars" needs the casts running with no step AND no MP fall of the cost at all for
+    `no_cast_quiet_s` - stars gone, the game throws nothing (the late rule off here)."""
+    c = the_false_stop(late_s=0.0, quiet_s=Config().utility.no_cast_quiet_s)
+    assert c.stop_reason is None and c.no_mp == 3, c.lines
+    assert 0 < Config().utility.mp_late_s <= 1.0 < Config().utility.no_cast_quiet_s
+
+
 def test_an_mp_step_of_the_profiles_cost_is_a_cast_and_another_cost_is_a_profile_line():
     c, look, f = rig()
     cost = f["skill.Lucky Seven.mp"]

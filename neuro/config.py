@@ -470,6 +470,11 @@ class Utility:
     dry_casts: int = 2              # no reaction on this many casts running with a mob in the box in front -> the
                                     # facing is doubted: a turn tap to the side we believe we face (B12; v2's rule)
     no_cast_stop: int = 3           # this many casts running with MP enough and no MP step -> out of stars: a stop
+    mp_late_s: float = 1.0          # ... a step of the cost after a cast's window, this long after its key-down at most,
+                                    # is that cast's LATE step: the count starts again (2a's live run: steps 0.43-0.74 s
+                                    # late, after a regen tick or a key-down the swing swallowed; the user, 2026-12-13)
+    no_cast_quiet_s: float = 2.0    # ... and the stop needs no MP fall of the cost at all this long too: stars gone =
+                                    # the game throws nothing (the user, 2026-12-13)
     bad_cost_stop: int = 3          # this many casts running whose MP step is not the profile's cost -> a stop (B12)
     mp_recover: int = 4             # a cast's MP step may show this much less than its cost (the recovery tick in the
                                     # same repaint: track/events.py) or 1 more
