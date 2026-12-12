@@ -1277,6 +1277,64 @@ instance of a pool is drawn equally often, so the cut's instances share it; `ad`
 smoothed inside the pool's own range (`library._move` mirrors at the least and the largest recorded), so a draw never
 puts A before the jump key; the casts made with A first stay in their own kinds (the habit and the Motor alike).
 
+**2a, part 2 (2026-12-12): e. the Motor BUILT (uncommitted, in the worktree) - STOPPED: M2's gate changed a verdict
+(JJ2-2 MISSED -> PASSES; the prompt's stop), and answer 3 meets a game frame; for the user.**
+- **Built:** `gestures.BackShot` (its events from the jump key-down: B's own down unless held, A after the jump key, B
+  up `bo` after A, the attack `aa` after A; in `BODY`); `library` (its times, the hand tempo; `off` and `ad` inside
+  their recorded ranges and A no later than the attack less the least recorded `aa`); `motor._back_keys` (B pressed
+  unless the brain HOLDS it - the held set or a press that stays down -, both walk keys leave the held set, A let go
+  first when held; the draw's context `walk` = B held); `style_fit.cut` (the keys rule, `BACK_LEAD_S` 0.3 s = the
+  user's split; the two presses are the gesture's - no tap, no turn; the hand tempo counts it as a chord;
+  `HANDS_ONLY` = BK's back_shots only; `BACK_GRADE` = today's stays); `resynth` (the intent, its first key B's, both
+  walk keys the gesture's once played). **Tests, each seen failing first:** `test_motor_gestures.py` +7 (the order and
+  times; walking away: no B, B let go; A held: let go first; B whose release is planned: pressed again; no draw with
+  A before the jump key, past the recorded attack or replayed; refused without the kind), `test_motor_style.py` +3
+  (the cut and its three non-cases; the tempo; a stretch re-synthesized gives its 12 backward shots back). **The
+  Motor's tests: 107 green.**
+- **The style re-fitted** (`--set fit`, BK's back_shots added): `back_shot` 70 (BK 39; the fitted stretches 31 - the
+  cut counts attack presses, the measurement casts with an MP step: 29); `jump_shot` 1,837 -> 1,806, `turn` 1,407 ->
+  1,373, `tap` 363 -> 361 (the backward shots' own walk presses); the tempo, the hand table, the device and every other
+  instance IDENTICAL.
+- **M2's gate** (`m2_grade.py --seeds 1 2 3`; `...\m2\gate\run_before2a`, `run_after2a`, `run_after2a_fix`):
+| | REF3 | REF6 | M2 | JJ2-2 (unusual rows) |
+|---|---|---|---|---|
+| before (today's code, seeds 1-3) | PASS | PASS | PASS | **MISSED** (hold.loot, chord.corr_holds, loot.burst_gap) - as accepted 2026-12-11 |
+| after, then after the three fixes below | PASS, PASS | PASS, PASS | PASS, PASS | **PASSES** (hold.loot, turn.gap), PASSES |
+| the A/B, JJ2-2 only: the code BEFORE, seeds 4-6 / 7-9 | | | | PASSES (hold.loot, turn.gap) / PASSES (chord.corr_holds, loot.burst_gap) |
+| ... the code after, seeds 4-6 / 7-9 | | | | PASSES (none) / PASSES (hold.loot, turn.gap) |
+  Every row moved on every stretch (3-4 of 22 unchanged a stretch, M2's too though it holds no backward shot by the
+  keys rule): the pools lost 31 + 34 + 2 instances, so every later draw differs. Each moved row stays inside the user's
+  range; tick and blind met everywhere. **JJ2-2's verdict is the draws':** the code before the change passes it on
+  seeds 4-6 and 7-9; four rows take turns at "unusual" in both.
+- **The kind's own rows** (`tools/brain/back_grade.py` by a subagent -> `step2a\grade\`; G = today's 114 backward
+  shots by the cut, BK's 39 the range, 1,000 re-samples of 30 s blocks; the bot = G's stays re-synthesized, seeds 1-3):
+  off, jh, ah, wh, bo inside; **bh (B's hold) unusual** (the bot 0.228, the range's p95 0.165); **PASS** (1 unusual, 0
+  beyond). A after the jump key on 318 of 318 bot backward shots (the least 0.0079 s). The range is weak: only 4
+  blocks of BK, and BK lies far from G on off, wh, bo (KS 0.51 / 0.95 / 0.54) - today's hand holds A shorter (wh 0.121
+  against BK's 0.209; the bot 0.20) and shoots sooner (off 0.131 against 0.182). **Found by it, fixed test-first:** B
+  down with its release planned was taken as held (10 of 342 played lost), the harness's held keys took the gesture's
+  A over (15), the attack drawn past the chord's 0.25 s (3). **Left: 25 of 342 (7 %)** - the harness replays the
+  user's next walk toward the mob at the user's time, inside the bot's still-running gesture; the live brain sends no
+  walk key in the air (nothing re-planned): the harness's, not the Motor's.
+- **Today's stays checked** (answer 1; `backshot_today.py` -> `step2a\today*.json`): 128 casts, **109 backward flights,
+  all thrown left**; the keys rule 118, of which 109 flew back, 7 in place, 2 forward; on 09:47-09:51 73 flights
+  (the user's key-log count 75; fresh / longer 53 / 20 against 56 / 19). The hop backward: median 80 px (p10 59; 25-131),
+  fresh and walking away alike (80 / 79); forward hops there: 7, median 73. **A against the jump key-down:** before it
+  2 back / 5 in place; 0 to +16 ms 10 back / 2 in place / 1 forward; +16 to +30 ms 6 / 0 / 0; over +30 ms 91 back (and 1
+  forward: a take-off logged before its key). **A has to be about one game frame (1/60 s) after the jump key, not only
+  after it.** The style's back_shot instances with A within 16.7 ms: 12 of 70 (BK 7, JenkinsJob2's tier 10).
+- **The other tests:** the whole suite: 3 failed - `test_the_arenas_approach_holds_its_walk_key` (240 s, seed 1: 3 of
+  14 approach presses under 0.2 s, the limit 10 %; no brain code changed: the hands' draws did - over seeds 1-6 the
+  style before fails 2 of 6 seeds, after 1 of 6: `tools/brain/back_arena_ab.py` -> `step2a\arena_ab.json`) and two of
+  `test_window.py` (tick work 86-94 ms: a `neuro serve --brain utility` from the main folder ran beside them - not
+  this session's; to re-run when it stops). **`bot speed`: tick 17.2 ms (p90 18.6) against the baseline's 18.4 - not
+  slower.**
+**For the user (nothing committed of the code until then):** (1) JJ2-2's changed verdict: accept as the draws'
+(recommended: the code before passes it on two other seed sets), or another reading. (2) A within one game frame of
+the jump key (12 of the 70 instances): kept at the user's rate, or left out like A before it (answer 3's rule with a
+margin of 1/60 s)? (3) The arena approach test at seed 1: as the rhythm test was settled - the gate's own 600 s -, or
+another way. Then: commit, and on to f (the brain), g (the arena gate), h (the live 10 minutes).
+
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
