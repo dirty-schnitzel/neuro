@@ -1437,6 +1437,66 @@ then a wait with the mob at the box's far end: 3 cases in 60 arena minutes, 2 of
 the user's later manual testing - one dated line on 2b's list with the three cases' numbers; nothing fixed. **2.**
 Commit the Motor part now, with that test change (the Motor's tests, `tests/test_motor_*.py`, the arena tests and
 `test_window.py` green first; pushed on `utility-build`). Then f, g, h (the 2a prompt; a new session takes over).
+**Done 2026-12-12:** a0b094b (the Motor part + the arena test by its cause; 131 tests green). The test, seen failing
+on a fault that ends an approach 60 px early: 2 presses let go for nothing and 1 side change at a share of 8.7 % (the
+old share rule would have passed it); on today's code at 600 s, seed 1: 9 of 49 under 0.2 s, 8 a new shot, 1 at its
+distance.
+
+**2a, part f (2026-12-12): the brain BUILT (uncommitted, in the worktree) - STOPPED: the open loop's rows got WORSE
+than step 2's (the prompt's stop); the cause found and a rule proposed, for the user.** Nothing of g and h was run.
+- **Built, tests first:** `combat.shots_of` makes a fifth shot, "backward jump-shot" (row `single.jump.back`), for a
+  throw castable in a jump; not offered when the hands' style holds no `back_shot` (the Motor would refuse). The
+  Situation's `box_back` per side: from `x_cast` less the hop's progress by the cast (walk speed x (its own offset +
+  `us.cast_lag_s`) - less what `x_cast` holds already when walking away: design 4 read so that nothing is counted
+  twice) at the jump's rise at that moment. Offered only with the floor + the margin BEHIND us; gain = chance x worth -
+  touch a hop behind, no approach saving; time = the cycle with the hands' `back_shot` offset and gap (+ `turn_s`
+  facing away: then the target's one turn). Taken: a walk key toward its mob let go first; the one away is the
+  gesture's (no `Walk(0)`); `walk` 0 after. The Door: `Play("back_shot")` -> `BackShot`. **The Motor, a fault found:**
+  `play` did not count a BackShot as a jump or a shot - asked while the body flew (walking away, the flight longer than
+  the swing) its jump key went down at 1.100 s, the landing 1.178 s; now it is held to the free moment as every jump's
+  (`test_a_backward_jump_shot_asked_while_the_body_is_busy_jumps_only_once_it_is_free`, seen failing). The arena: A4's
+  rule in the air (the walk key pressed last turns us while the other is down), the kind counted, its jump key in the
+  early row, every landing checked against the floor (`report()["back"]`); `arena_gate.py` prints the share and gates
+  0 off the floor. **Tests:** 7 new in `test_utility_combat.py` and the four exact name lists that gain the fifth name -
+  12 seen failing on the code before (a scratch worktree at a0b094b), 1 (the cast's MP step and its target's reaction)
+  passing there too: the expectations do not depend on the kind. The punch-zone list shows the box's rule: the backward
+  shot the OTHER way hops toward a mob 60 px in front, whose body then reaches past our feet - it is offered.
+  The utility, combat (without the arena runs) and hunt-loop tests: 88 passed; the Motor's: green.
+- **The fit again** (`replay_combat.py fit`, the keys rule labels; `step2a\fit.log`, the style before:
+  `step2a\user.brain.before2a_f.json`): tau_s 11.56 (11.56), **kappa 1.00 (1.15)**, touch_s 1.28 (1.28); log likelihood
+  -1,163.3 on 1,337 choices (an even choice: -1,981.3). The back row: 0.01 in "-|m|f" and "-|m|l", 0 elsewhere. On the
+  fitted stretches 25 casts are backward by the keys rule (M1 0, M3 1, JJ2 4 / 9, REF 2 / 2 / 1 / 2 / 1 / 3), **11 of
+  them offered** at the user's decision moment (JJ2's last third 1 of 9; not looked into).
+- **The open loop** (`grade`; today's code before f = step 2's table to the digit: `step2a\open_loop_before\`; after:
+  `step2a\open_loop\`; the rule below as a prototype: `step2a\open_loop_proto_front\`):
+| Stretch | 1 the side: step 2 / f / the rule | 2 offered: step 2 / f / the rule | 3 the kind: step 2 / f / the rule |
+|---|---|---|---|
+| M2 | 137 / 139 / 137 of 193 | 153 / 154 / 154 of 184 | 128 / **124** / **127** of 199 |
+| JJ2's middle third | 99 / 99 / 100 of 108 | 102 of 105 (all three) | 71 of 113 / 71 of **114** / 71 of **114** (single 44.7 %: MET) |
+| REF part 3 | 93 / **88** / 94 of 143 | 99 / 100 / 100 of 140 | 73 of 129 / **67** of 130 / 73 of **130** |
+| REF part 6 | 100 / **96** / 100 of 140 | 116 of 140 (all three) | 79 of 127 / **78** of 128 / 79 of **128** |
+  Beside it, not gated - the user's backward shots by the keys rule on the graded stretches: M2 0, JJ2 1, REF 1 / 1
+  (measurement 7 called all three "turn in chord"); the brain chose a moving jump there as before 2a (two offered, the
+  habit 0.01 against 0.7-0.9; REF 6's decided off one platform). The user's OTHER backward flights: M2 4 (moving 2, in
+  place 1, turn 1), JJ2 5 (turn 4, moving 1), REF 3 6 (moving 4, turn 2), REF 6 4.
+- **Why it got worse:** the brain chose the backward shot at 23 of the user's casts (M2 7, JJ2 1, REF 9 / 6), **every
+  one the only shot offered on its side** - B5's "the side first, then the kind" then gives it the side's whole habit
+  (1.0 against its own row's 0.0000-0.019). **20 of the 23 target a mob BEHIND us** (31-77 px on the side the hop goes):
+  the hop (52 px by the cast) carries us onto it, its body then reaches past our feet, and the box's rule ("a body that
+  reaches past our x is in front") makes it the target of a throw the OTHER way, at nothing. The other 3: two in front
+  with no other shot offered on that side, one a mob 152 px up on a platform (the later cast rises 77 px, a jump-shot
+  62-64: the backward box reaches higher). **The sheet: `F:\dev\maple-corpus\work\utility-plan\step2a\
+  back_choices_sheet.png`** (23 panels drawn from the brain's own numbers; `tools/brain/back_choice_sheet.py`,
+  `step2a\back_choices.json`).
+- **The rule proposed (prototype only: `tools/brain/back_proto_front.py`, nothing in neuro/):** a backward shot's
+  target must ALSO reach in front of our feet where we stand at the decision (the box's own near end at `x_cast`), not
+  only after the hop. With it the 20 are gone; rows 1 and 2 are at or above step 2's on every stretch; row 3 has as many
+  matches as step 2 on JJ2 and REF (the share lower by 0.4-0.5 points only by the user's one backward shot a stretch
+  that joins the row: answer 2's label) and one fewer on M2 (the mob 152 px up, alone on its side).
+**For the user:** (1) the rule above - build it (test first) and run f's fit and grade again? (2) row 3 "worse": read
+by the matches (equal on JJ2 and REF, -1 on M2) or by the share (each new backward cast of the user's joins the row)?
+(3) M2's one case - the backward box 13-15 px higher than a jump-shot's, by its later cast: as the design has it (the
+box at the cast), or the jump-shot's height?
 
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
