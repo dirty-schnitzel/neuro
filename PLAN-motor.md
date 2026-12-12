@@ -1347,6 +1347,18 @@ JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long 
   in both (the step, not the cast, is late in the air; n 4 standing); two attack animations exist (the usual one, and
   an upright one with a low throw: held cast 3, jump-shot 9); the run's stars killed the Dark Stump at 47.3 s (5 hits
   by us in the tracker's events); the turn taps before two ground shots slid us about 20 px while the attack ran.
+- **Re-checked by the plan manager (2026-12-12; a run-analyst agent, its own script on run 2's raw files, not the
+  grader: `analyst\manager\recheck.py`, `recheck.json`, `extra.py`, `extra2.py`): every verdict and every number of
+  the table above stands.** 10 rows recomputed to the printed digit (`late` on 98 of the 106 events - the 8 walk-key
+  events have no planned time in check.json: p99 0.303 ms); the board's line has no raw record in the run's folder (only
+  check.json's text; the hook saw 106 of 106); the facing row not re-checked. Two differences, both in the text beside
+  the table: the MP step's delay "in the air 0.12-0.26, standing 0.04-0.14" is not reproduced - by the tick before
+  the press: in the air 0.087-0.262, standing 0.041-0.252 (three jump-shots pressed on the last standing frame); by
+  gesture: jump-shots 0.087-0.262, ground and held 0.041-0.137; sd 0.071-0.074, not 0.069. **Found, for the open
+  question on the tick row's bound: the row's 2.98 is all the key-UPS'** - the 53 key-downs alone are uniform (R 0.056,
+  n x R^2 0.17), the 53 key-ups alone give R 0.32, n x R^2 5.48, over both bounds (3 and 4.6); their phase clusters
+  (median 0.40). Not looked into (a scripted list; the holds' ends seem tied to the ticks): to look at before
+  PLAN-utility's live rows use the statistic.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
