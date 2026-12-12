@@ -135,8 +135,9 @@ def main(argv=None) -> int:
     g.add_argument("--motor", default=None, choices=("old", "new"), help=MOTOR_HELP)
     g.add_argument("--frames-every", type=int, default=3)
     mc = sub.add_parser("motor-check", help="PLAN-motor M3: the Motor's gestures live - a scripted list (walks, "
-                        "turns, jumps, a run of jump-shots, ground shots, a held shot) on a quiet stretch of a long "
-                        "floor, about a minute, recorded for tools/brain/m3_grade.py (elevated; the user watching)")
+                        "turns, jumps, a run of jump-shots, ground shots, a held shot, backward jump-shots) on a quiet "
+                        "stretch of a long floor, about a minute and a half, recorded for tools/brain/m3_grade.py "
+                        "(elevated; the user watching)")
     mc.add_argument("out", type=Path, help="the run's folder is made in here (<date_time>)")
     mc.add_argument("--character", default=None, metavar="NAME", help=CHARACTER_HELP)
     mc.add_argument("--map", type=int, default=None, help="fix the map; default: recognised from the minimap")
@@ -150,6 +151,10 @@ def main(argv=None) -> int:
     mc.add_argument("--arduino", default=None, metavar="PORT", help=ARDUINO_HELP + "; without it SendInput: no "
                     "gate of M3 is measured so")
     mc.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
+    from .runtime.motor_check import PARTS
+    mc.add_argument("--only", nargs="+", default=None, choices=PARTS, metavar="PART",
+                    help="play only these parts of the list (with the settling, the placing and the end they need): "
+                    + ", ".join(PARTS))
     fw = sub.add_parser("forward", help="your keyboard types on ANOTHER PC, the one the Arduino's USB plug is in "
                         "(no game window, no bot; forward.py run_remote): Print Screen = off / on, Ctrl+C = quit while off; "
                         "the mouse is not forwarded. On one PC use serve --arduino PORT --forward-keys")
@@ -268,6 +273,8 @@ def main(argv=None) -> int:
             cfg.motor.style = a.style
         if a.seconds is not None:
             cfg.check.seconds = a.seconds
+        if a.only:
+            cfg.check.only = tuple(a.only)
         return motor_check(a.out, cfg, focus=not a.no_focus, frames_every=a.frames_every, video=a.video)
     if a.cmd == "assets":
         from .gamedata import EXPORT, ROOT, build

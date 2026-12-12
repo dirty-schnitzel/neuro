@@ -53,19 +53,114 @@ def clean():
 
 def test_a_clean_run_meets_every_row(clean, tmp_path):
     res = graded(tmp_path / "a", clean)
-    assert res["met"]["facing"] is None                     # the user's eye
-    assert all(v for k, v in res["met"].items() if k != "facing"), res["met"]
-    assert res["passes"]
+    assert res["met"]["facing"] is None and res["met"]["back_side"] is None     # the user's eye
+    assert all(v for k, v in res["met"].items() if k not in ("facing", "back_side")), res["met"]
+    assert res["passes"] and res["back_passes"] and res["not_played"] == []
     R = res["rows"]
-    assert R["takeoff"]["judged"] == 24 and R["takeoff"]["passed"] == 24
+    assert R["takeoff"]["judged"] == 24 + 12 and R["takeoff"]["passed"] == 36      # (+ the part `back`'s 12)
     assert 0.045 <= R["takeoff"]["median_lag_s"] <= 0.045 + P + 0.006      # the game's lag + a frame's age
-    assert R["cast"]["judged"] == 12 + 3 + 1 and R["cast"]["passed"] == 16
+    assert R["cast"]["judged"] == 12 + 3 + 1 + 12 and R["cast"]["passed"] == 28
     assert R["held"]["cases"][0]["mp_steps"] == 4
     assert abs(R["air"]["value"] - FACTS["us.air_s"]) < 0.005              # the parabola, not the frames' steps
     assert abs(R["hop"]["value"] / FACTS["us.hop_px"] - 1) < 0.03 and len(R["hop"]["hops"]) == 6
     assert abs(R["walk"]["value"] - 150.0) < 1.5
     assert len(R["facing"]) == 16 and all(x["asked"] == x["believed"] for x in R["facing"])
-    assert "Every gated row is met" in mg.md(res)
+    # the part `back`: 12 of 12 backward by a hop, on the floor, A after the jump key on the hook, all confirmed
+    b = R["back_hop"]
+    assert (b["asked"], b["judged"], b["backward"], b["in_place"], b["forward"]) == (12, 12, 12, 0, 0)
+    assert b["back_px"]["min"] > 0.9 * FACTS["us.hop_px"]                  # (the simulated game: a full hop)
+    assert R["back_floor"]["on_floor"] == 12 and R["back_a_after"]["passed"] == R["back_a_after"]["judged"] == 12
+    assert R["back_a_after"]["a_after_s"]["min"] >= 1 / 60 and R["back_a_after"]["stream"] == "the hook's"
+    assert R["back_confirmed"]["takeoffs"] == [12, 12] and R["back_confirmed"]["casts"] == [12, 12]
+    sides = R["back_side"]
+    assert len(sides) == 12 and all(x["asked"] == x["believed"] for x in sides)
+    assert [x["walking"] for x in sides] == ([False] * 3 + [True] * 3) * 2
+    text = mg.md(res)
+    assert "Every gated row is met" in text and "The part `back`: every gated row is met" in text
+
+
+# ---- the part `back`: each fault fails its own row ------------------------------------------------------------------
+def back_hop(d, k=0) -> tuple:
+    """The k-th backward hop of the part `back` in a read run: (its last standing frame, its air frames, its landing
+    frame) - indexes into d["frames"]."""
+    F, runs, i = d["frames"], [], 0
+    while i < len(F):
+        if F[i]["phase"] == "back" and F[i]["place"] == "air":
+            j = i
+            while F[j]["place"] == "air":
+                j += 1
+            runs.append((i - 1, list(range(i, j)), j))
+            i = j
+        i += 1
+    return runs[k]
+
+
+def test_a_forward_hop_misses_the_backward_row(clean, tmp_path):
+    d = mg.read(folder(tmp_path / "a", clean))
+    i0, air, land = back_hop(d, 1)
+    x0 = d["frames"][i0]["x"]
+    for k in air + [land]:                                  # the flight mirrored: the hop goes toward the star
+        d["frames"][k]["x"] = 2 * x0 - d["frames"][k]["x"]
+    res = mg.grade(d)
+    assert res["met"]["back_hop"] is False and res["rows"]["back_hop"]["forward"] == 1
+    assert res["met"]["back_floor"] and res["met"]["back_a_after"] and res["met"]["back_confirmed"]
+    assert not res["back_passes"] and "MISSED: back_hop" in mg.md(res)
+
+
+def test_a_hop_in_place_misses_the_backward_row(clean, tmp_path):
+    d = mg.read(folder(tmp_path / "a", clean))
+    i0, air, land = back_hop(d, 7)
+    for k in air + [land]:                                  # the take-off saw both walk keys
+        d["frames"][k]["x"] = d["frames"][i0]["x"]
+    res = mg.grade(d)
+    assert res["met"]["back_hop"] is False and res["rows"]["back_hop"]["in_place"] == 1
+    assert res["met"]["back_floor"] and res["met"]["back_confirmed"]
+
+
+def test_the_turning_key_within_a_game_frame_on_the_hook_misses_its_row(clean, tmp_path):
+    d = mg.read(folder(tmp_path / "a", clean))
+    g = [g for g in d["check"]["gestures"] if g["kind"] == "BackShot"][4]
+    jd = min(p[1] for p in g["presses"] if p[0] == ROLES["jump"])
+    ad = min(p[1] for p in g["presses"] if p[0] == g["side"])
+    for e in d["hook"]:                                     # the hook saw A 8 ms after the jump key (the Motor's
+        if e["key"] == g["side"] and e["down"] and abs(e["t"] - ad) < 0.01:      # keys as they were)
+            e["t"] = round(jd + 0.002 + 0.008, 4)
+    res = mg.grade(d)
+    assert res["met"]["back_a_after"] is False and res["rows"]["back_a_after"]["passed"] == 11
+    assert res["met"]["back_hop"] and res["met"]["back_floor"] and res["met"]["back_confirmed"]
+    d["hook"] = None                                        # no hook log: the row cannot be judged
+    assert mg.grade(d)["met"]["back_a_after"] is False
+
+
+def test_a_landing_off_the_floor_misses_its_row(clean, tmp_path):
+    d = mg.read(folder(tmp_path / "a", clean))
+    i0, air, land = back_hop(d, 10)
+    d["frames"][land].update(node=8, y=d["frames"][land]["y"] + 40.0)       # a lower floor
+    res = mg.grade(d)
+    assert res["met"]["back_floor"] is False and res["rows"]["back_floor"]["on_floor"] == 11
+    assert res["met"]["back_hop"] and res["met"]["back_confirmed"]
+
+
+def test_an_unseen_takeoff_of_a_backward_shot_misses_the_confirmed_row(clean, tmp_path):
+    first = min(min(p[1] for p in g["presses"] if p[0] == ROLES["jump"])
+                for g in clean.script.record()["gestures"] if g["kind"] == "BackShot")
+    g = Game()
+    g.deaf_jumps = {sum(1 for e in clean.sent if e["key"] == ROLES["jump"] and e["down"] and e["t"] <= first + 1e-9) + 2}
+    res = graded(tmp_path / "a", Run(g).go())               # the third backward shot's jump press: no take-off
+    c = res["rows"]["back_confirmed"]
+    assert res["met"]["back_confirmed"] is False and c["takeoffs"] == [11, 12]
+    assert res["met"]["takeoff"]                            # (M3's row allows 5 %: 35 of 36)
+    assert res["rows"]["back_hop"]["not_seen"] == 1         # ... and no hop to judge
+
+
+def test_only_the_back_part_is_graded_on_its_own(tmp_path):
+    from neuro.config import MotorCheck
+    res = graded(tmp_path / "a", Run(check=MotorCheck(only=("back",))).go())
+    assert set(res["not_played"]) == {"held", "run_order", "run_gap", "walk", "hop"}
+    assert all(res["met"][k] is None for k in res["not_played"])
+    assert res["back_passes"] and res["passes"]
+    assert res["met"]["takeoff"] and res["met"]["cast"] and res["met"]["air"]
+    assert res["rows"]["takeoff"]["judged"] == 12 and "not played" in mg.md(res)
 
 
 def test_two_jump_presses_the_game_ignores_miss_the_takeoff_row(tmp_path):
@@ -78,9 +173,9 @@ def test_two_jump_presses_the_game_ignores_miss_the_takeoff_row(tmp_path):
 
 def test_a_cast_without_its_mp_step_misses_the_cast_row(tmp_path):
     g = Game()
-    g.deaf_casts = {5}
+    g.deaf_casts = {5, 9}                                   # 2 of 28 (one of the 28 would pass M3's 95 %)
     res = graded(tmp_path / "a", Run(g).go())
-    assert res["met"]["cast"] is False and len(res["rows"]["cast"]["failed"]) == 1
+    assert res["met"]["cast"] is False and len(res["rows"]["cast"]["failed"]) == 2
 
 
 def test_a_walk_the_profile_does_not_explain_misses_the_walk_row(tmp_path):
@@ -166,6 +261,9 @@ def test_the_real_style_on_jenkinsjob2s_facts_plays_the_list_and_is_graded(tmp_p
     assert abs(f.get("us.swing_s") + sg["gap"] + sg["off"] - 0.91) < 0.01      # the plan's 0.75 + 0.094 + 0.067
     facts = {n: f.get(n) for n in NAMES}
     res = mg.grade(mg.read(folder(tmp_path / "a", run, facts=facts, facts_start=facts, roles=roles)))
-    for row in ("takeoff", "cast", "held", "walk", "air", "hop", "board", "late", "nothing_down"):
+    for row in ("takeoff", "cast", "held", "walk", "air", "hop", "board", "late", "nothing_down", "back_hop",
+                "back_floor", "back_a_after", "back_confirmed"):
         assert res["met"][row], (row, res["rows"][row])
     assert not res["rows"]["run"]["jump_down_before_the_swings_end"]
+    walking = [x["walking"] for x in res["rows"]["back_side"]]
+    assert walking == ([False] * 3 + [True] * 3) * 2        # the real style holds both contexts: none refused

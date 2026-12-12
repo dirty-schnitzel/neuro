@@ -1567,6 +1567,14 @@ BackShots, 6 a side, 3 fresh and 3 walking away each; its rows as listed); tests
 10 minutes, in the same sitting; a row missed: stop with the numbers, no 10 minutes. Then commit, the whole suite,
 `bot speed`, and h. The Delinquent Rudolph, the split floor and the floor read off a rope go to the handoff's open
 items, not fixed here.
+**Answer 1 done (b9c7304):** the arena reads the arrival from `x_cast` and a shot at the approach's own mob as an
+arrival; "its mob gone" = not seen, not alive or not on our floor; the test allows the three. Seen failing on a fault
+that ends an approach 120 px early (1 let go for nothing, 2 side changes, 3 "other"). **The nine gate runs again
+(`step2a\arena_causes\`): every row MET; the short presses by cause** - JenkinsJob2 1 of 49 (gone 1), 2 of 48 (new 2),
+4 of 34 (new 4); the reference 5 of 69 (new 4, gone 1), 3 of 72 (arrived 2, new 1), 2 of 80 (new 2); the final state
+4 of 94 (new 4), 3 of 65 (new 2, arrived 1), 6 of 85 (new 4, arrived 1, gone 1) - together 30: a new shot 23, the
+arrival 4, its mob gone 3; let go for nothing, side changes, new draws 0 on all nine. The utility, combat, hunt-loop,
+Motor, motor-check and window tests: 198 passed.
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).

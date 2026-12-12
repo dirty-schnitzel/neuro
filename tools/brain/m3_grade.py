@@ -39,6 +39,24 @@ THE ROWS ("works on any character", pass / fail):
              same as n x R^2 <= 3. Beside it E5 (e)'s bound for a stretch's seeds together (4.6), and the hook's.
   board      the board's line: 0 refused, dead-man 0; `late` p99 <= 1.0 ms; nothing down at the end (the script's
              own look, the run's exit, and no key the hook had to close).
+THE PART `back` (PLAN-utility step 2a: the backward jump-shot, gestures.BackShot; the user's OK 2026-12-12), its own
+rows and its own verdict (`back_passes`) beside the gate's; each BackShot of the part's last try:
+  back_hop        every hop BACKWARD: our feet's x from the take-off to the landing, counted away from the side
+                  shot - the sideways speed fitted on the air frames x the fitted air time (the hop row's way; our
+                  feet's x at the landing frame less the last standing frame's when no parabola fits) - at least a
+                  quarter of `us.hop_px`; "in place" / "forward" otherwise. Every one of the `back_shots` asked.
+  back_floor      none off the floor: the landing frame on the take-off frame's floor (the graph's node) and within
+                  LEVEL_PX of its height (as a level jump is judged).
+  back_a_after    on the KEY HOOK's log (hook.jsonl: the keys as Windows saw them; none: not met), A's key-down - the
+                  walk key of the side shot - `back_after_s` (check.json, config Motor.back_after_s: one game frame,
+                  docs/game_rules.md A4) or more after the jump key-down. Every one.
+  back_confirmed  its jump press's take-off passed the take-off row, its attack press's MP step the cast row (a
+                  press made without MP for a cast is not judged, as there). Every one.
+  back_side       the star to the side believed, by the user's eye: each shot listed with the side asked and believed,
+                  fresh or walking away, and its hop. A mob's reaction is not read (no row here reads a mob).
+NOT PLAYED: a row whose part was not in the list asked (check.json `list`; `--only back`) is not judged (None) and
+does not count in the verdict: held (`held`), the run's two (`shots`), walk (`walk`), hop (`walk_jumps`), the part
+`back`'s (`back`). A run older than the part had M3's list.
 THE CAST MODEL (the game's rule, PLAN-motor E4): an attack key-down with no swing running begins a cast; while
 the key stays down (the profile's `hold`) another begins at each swing's end; a swing lasts `us.swing_s`.
 
@@ -69,7 +87,14 @@ WALK_LEAD_S = 0.4           # a hop: the walk key is down this long before the j
 MATCH_S = 0.03              # a planned press is the sent press of its key this near its due time (+ the link)
 GATE = {"takeoff_share": 0.95, "takeoff_median_s": 0.12, "takeoff_band_s": 0.02, "cast_share": 0.95,
         "cast_window_s": 0.35, "held_s": 0.05, "run_s": 0.04, "walk": 0.03, "air_s": 0.02, "hop": 0.08,
-        "tick_nr2": 3.0, "tick_nr2_e5e": 4.6, "late_p99_ms": 1.0}        # PLAN-motor, the steps' table, row M3
+        "tick_nr2": 3.0, "tick_nr2_e5e": 4.6, "late_p99_ms": 1.0,         # PLAN-motor, the steps' table, row M3
+        "back_hop": 0.25}                                                   # PLAN-utility 2a: a quarter hop away
+OTHER = {"left": "right", "right": "left"}
+M3_LIST = ("settle", "place", "walk", "turns", "jumps", "walk_jumps", "shots", "ground", "held", "end")
+ROW_PART = {"held": "held", "run_order": "shots", "run_gap": "shots", "walk": "walk", "hop": "walk_jumps",
+            "back_hop": "back", "back_floor": "back", "back_a_after": "back", "back_confirmed": "back",
+            "back_side": "back"}                                            # a row -> the part it is judged on
+BACK_ROWS = ("back_hop", "back_floor", "back_a_after", "back_confirmed", "back_side")
 
 
 # ============================================================================================================ read
@@ -445,6 +470,86 @@ def grade(d: dict) -> dict:
                       for n, g in enumerate(g for g in G if g["kind"] in ("JumpShot", "GroundShot", "HeldShot") and not g["refused"])]
     met["facing"] = None                                    # the user's eye
 
+    # ---- the part `back`: the backward jump-shots (the module's text)
+    backs = [g for g in G if g["phase"] == "back" and g["kind"] == "BackShot" and not g["refused"]]
+    want = ck.get("back_shots") or 0
+    quarter, after_s = GATE["back_hop"] * facts["us.hop_px"], ck.get("back_after_s")
+    hook_p = presses([e for e in d["hook"] if not e.get("end")]) if d["hook"] else None
+    case_at, cast_at = {c["t"]: c for c in cases}, {c["t"]: c for c in ccases}
+    hops, lands, turns, conf, eye = [], [], [], [], []
+    for n, g in enumerate(backs, 1):
+        side, akey = g["side"], roles.get(g["side"], g["side"])
+        away, walking = OTHER[side], OTHER[side] in (g.get("held") or [])
+        j, a = sent(g, jk), sent(g, ak)
+        dn = j[0][0] if j else None
+        fl = None if dn is None else flight(F, dn)
+        seen = fl is not None and fl["i0"] is not None and fl["land"] is not None
+        h = {"n": n, "t": r4(dn), "side": side, "walking": walking, "way": "not seen", "back_px": None}
+        if seen:                                            # (1) the hop's way: away from the side shot
+            f = fit_jump(F, fl)
+            dxf = float(F.x[fl["land"]] - F.x[fl["i0"]])
+            dx, h["by"] = (f["vx"] * f["air_s"], "fit") if f else (dxf, "frames")
+            px = dx if away == "right" else -dx
+            h.update(back_px=r4(px), frames_px=r4(dxf if away == "right" else -dxf),
+                     way="backward" if px >= quarter else "forward" if px <= -quarter else "in place")
+        hops.append(h)
+        if seen:                                            # (2) the landing: the same floor, its height
+            f0, f1 = F.f[fl["i0"]], F.f[fl["land"]]
+            dy = float(F.y[fl["land"]] - F.y[fl["i0"]])
+            lands.append({"n": n, "t": r4(dn), "node": [f0["node"], f1["node"]], "dy_px": r4(dy),
+                          "ok": f0["node"] == f1["node"] and abs(dy) <= LEVEL_PX})
+        else:
+            lands.append({"n": n, "t": r4(dn), "ok": False, "why": "no take-off or no landing seen"})
+        tw = {"n": n, "ok": False}                          # (3) A after the jump key, as the hook saw them
+        pj = [p[1] for p in g["presses"] if p[0] == jk]
+        pa = [p[1] for p in g["presses"] if p[0] == akey]
+        if hook_p is None or not pj or not pa:
+            tw["why"] = "no hook log" if hook_p is None else "no jump or A press planned"
+        else:
+            hj = match(min(pj), hook_p.get(jk, []), link)
+            near = [p for p in hook_p.get(akey, []) if hj is not None and hj[0] - MATCH_S <= p[0] <= min(pa) + link + MATCH_S]
+            ha = min(near, key=lambda p: abs(p[0] - min(pa) - link), default=None)
+            if hj is None or ha is None:
+                tw["why"] = "the jump key or A not seen by the hook"
+            else:
+                tw.update(a_after_s=r4(ha[0] - hj[0]), ok=ha[0] - hj[0] >= after_s - 1e-9)
+        turns.append(tw)
+        c = {"n": n, "takeoff": "not sent" if dn is None else "ok" if case_at.get(r4(dn), {}).get("ok") else
+             "not judged (not seen standing, or a swing running)" if r4(dn) not in case_at else "no take-off in its band"}
+        if not a:                                           # (4) its cast: the MP step (a press with MP)
+            c["cast"] = "not sent"
+        elif r4(a[0][0]) in cast_at:
+            c["cast"] = "ok" if cast_at[r4(a[0][0])]["lag"] is not None else "no MP step"
+        else:
+            have = F.mp_at(a[0][0])
+            c["cast"] = "without MP" if have is None or have < cost else "no cast (inside a swing)"
+        conf.append(c)
+        eye.append({"n": n, "at_s": (g["casts"] or [g["t"]])[0], "asked": side, "believed": g["facing"],
+                    "walking": walking, "hop": h["way"], "back_px": h["back_px"]})
+    full = bool(backs) and len(backs) == want
+    rows["back_hop"] = {"asked": want, "judged": len(backs), "quarter_px": r4(quarter),
+                        **{k: sum(1 for h in hops if h["way"] == w) for k, w in (("backward", "backward"),
+                           ("in_place", "in place"), ("forward", "forward"), ("not_seen", "not seen"))},
+                        "back_px": spread([h["back_px"] for h in hops if h["back_px"] is not None]), "cases": hops}
+    met["back_hop"] = full and all(h["way"] == "backward" for h in hops)
+    rows["back_floor"] = {"judged": len(lands), "on_floor": sum(x["ok"] for x in lands), "level_px": LEVEL_PX,
+                          "failed": [x for x in lands if not x["ok"]]}
+    met["back_floor"] = full and all(x["ok"] for x in lands)
+    rows["back_a_after"] = {"stream": "the hook's" if hook_p is not None else "none (no hook log)", "min_s": after_s,
+                            "judged": len(turns), "passed": sum(x["ok"] for x in turns),
+                            "a_after_s": spread([x["a_after_s"] for x in turns if "a_after_s" in x]),
+                            "failed": [x for x in turns if not x["ok"]]}
+    met["back_a_after"] = full and after_s is not None and all(x["ok"] for x in turns)
+    judged_c = [x for x in conf if x["cast"] != "without MP"]
+    rows["back_confirmed"] = {"takeoffs": [sum(x["takeoff"] == "ok" for x in conf), len(conf)],
+                              "casts": [sum(x["cast"] == "ok" for x in judged_c), len(judged_c)],
+                              "without_mp": len(conf) - len(judged_c),
+                              "script_missed": [m for m in ck["missed"] if m.get("phase") == "back"],
+                              "failed": [x for x in conf if x["takeoff"] != "ok" or x["cast"] not in ("ok", "without MP")]}
+    met["back_confirmed"] = full and bool(judged_c) and not rows["back_confirmed"]["failed"]
+    rows["back_side"] = eye
+    met["back_side"] = None                                 # the user's eye
+
     # ---- the tick phase
     tp = tick_phase(d["keys"], F.t)
     rows["tick"] = {**tp, "hook": tick_phase(d["hook"], F.t) if d["hook"] else None}
@@ -498,10 +603,16 @@ def grade(d: dict) -> dict:
                     "seen_minus_sent_ms": seen_minus_sent(P, seen_p) if hook else None}
     for c in cases:
         c.pop("fl", None)
+    asked = ck.get("list") or M3_LIST                       # (a run older than the part `back`: M3's list)
+    not_played = [k for k, part in ROW_PART.items() if part not in asked]
+    for k in not_played:
+        met[k] = None
+    back = [met[k] for k in BACK_ROWS if met[k] is not None]
     return {"run": {k: ck.get(k) for k in ("character", "profile", "map", "style", "bot_fps", "board", "link_ms", "skill",
                                            "cost", "status")},
-            "facts": facts, "rows": rows, "met": met,
-            "passes": all(v for k, v in met.items() if v is not None)}
+            "facts": facts, "rows": rows, "met": met, "not_played": not_played,
+            "passes": all(v for k, v in met.items() if v is not None),
+            "back_passes": None if "back" not in asked else all(back)}
 
 
 def seen_minus_sent(P: dict, S: dict) -> dict:
@@ -521,8 +632,8 @@ def seen_minus_sent(P: dict, S: dict) -> dict:
 
 # ============================================================================================================ report
 def md(res: dict) -> str:
-    R, M, f = res["rows"], res["met"], res["facts"]
-    ok = lambda k: "by the user's eye" if M[k] is None else ("met" if M[k] else "**MISSED**")     # noqa: E731
+    R, M, f, NP = res["rows"], res["met"], res["facts"], res.get("not_played", [])
+    ok = lambda k: "not played" if k in NP else "by the user's eye" if M[k] is None else ("met" if M[k] else "**MISSED**")     # noqa: E731
     t, c, h, r, w, a, hp, tk, b = (R[k] for k in ("takeoff", "cast", "held", "run", "walk", "air", "hop", "tick", "board"))
     pc = lambda x: "-" if x is None else f"{100 * x:.1f} %"         # noqa: E731
     s = lambda d: "n 0" if not d or not d.get("n") else f"{d['median']} ({d['min']}..{d['max']}, n {d['n']})"   # noqa: E731
@@ -571,12 +682,49 @@ def md(res: dict) -> str:
             + ", ".join(f"{x['n']} {x['kind']} {x['at_s']} s {str(x['believed']).upper()}" for x in R["facing"]), "",
             "**" + ("Every gated row is met (the facing row is the user's)." if res["passes"]
                     else "MISSED: " + ", ".join(k for k, v in M.items() if v is False)) + "**"]
+    if NP:
+        out.append(f"\nNot played (their parts were not in the list asked), not judged: {', '.join(NP)}.")
     for name, key in (("take-offs", "takeoff"), ("casts", "cast")):
         if R[key]["failed"]:
             out.append(f"\nThe {name} not passed: {R[key]['failed']}")
     if r["jump_down_before_the_swings_end"]:
         out.append(f"\nJump key-downs before the swing's end: {r['jump_down_before_the_swings_end']}")
+    if "back_hop" not in NP:
+        out += [""] + md_back(res, ok, s)
     return "\n".join(out)
+
+
+def md_back(res: dict, ok, s) -> list:
+    """The part `back`'s table, its shots for the user's eye, its verdict."""
+    R = res["rows"]
+    bh, bf, ba, bc, eye = (R[k] for k in BACK_ROWS)
+    out = [f"### The part `back`: {bh['asked']} backward jump-shots (PLAN-utility step 2a)", "",
+           "| Row | Gate | The run | |", "|---|---|---|---|",
+           f"| every hop BACKWARD (our feet's x, take-off to landing, away from the side shot) | >= a quarter hop "
+           f"({bh['quarter_px']} px), {bh['asked']} of {bh['asked']} | {bh['backward']} of {bh['judged']} backward "
+           f"({s(bh['back_px'])} px); in place {bh['in_place']}, forward {bh['forward']}, no flight seen "
+           f"{bh['not_seen']} | {ok('back_hop')} |",
+           f"| none off the floor | lands on its take-off floor within {bf['level_px']} px of its height | "
+           f"{bf['on_floor']} of {bf['judged']} | {ok('back_floor')} |",
+           f"| A one game frame or more after the jump key ({ba['stream']} log) | >= {r4(ba['min_s'])} s, every one | "
+           f"{ba['passed']} of {ba['judged']}; A after the jump key {s(ba['a_after_s'])} s | {ok('back_a_after')} |",
+           f"| every take-off and cast confirmed | every one | take-offs {bc['takeoffs'][0]} of {bc['takeoffs'][1]}, "
+           f"casts {bc['casts'][0]} of {bc['casts'][1]} (made without MP, not judged: {bc['without_mp']}); the "
+           f"script's own \"not seen\": {len(bc['script_missed'])} | {ok('back_confirmed')} |",
+           f"| the star to the side believed | the user's eye | {len(eye)} shots listed below | {ok('back_side')} |", "",
+           "The backward shots, for the user's eye (asked = believed on every one: "
+           + ("yes" if all(x["asked"] == x["believed"] for x in eye) else "NO") + "): "
+           + ", ".join(f"{x['n']} {x['at_s']} s {str(x['believed']).upper()} ({'walking away' if x['walking'] else 'fresh'};"
+                       f" the hop {x['hop']} {x['back_px']} px)" for x in eye),
+           "A mob's reaction to a star is not read by this grader (it reads no mob): the stars by the eye.", "",
+           "**The part `back`: " + ("every gated row is met (the star's side is the user's eye)." if res["back_passes"]
+                                     else "MISSED: " + ", ".join(k for k in BACK_ROWS if res["met"][k] is False)) + "**"]
+    for name, key in (("hops", "back_hop"), ("landings", "back_floor"), ("A presses", "back_a_after"),
+                      ("confirmations", "back_confirmed")):
+        bad = [x for x in R[key]["cases"] if x["way"] != "backward"] if key == "back_hop" else R[key]["failed"]
+        if bad:
+            out.append(f"\nThe part `back`'s {name} not passed: {bad}")
+    return out
 
 
 def like_table(run: Path, d: dict) -> str:

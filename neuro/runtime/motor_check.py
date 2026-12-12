@@ -1,5 +1,6 @@
-"""`python -m neuro motor-check OUT --character NAME --arduino PORT` - PLAN-motor step M3: the Motor's gestures
-live, on any character (elevated, the game in front, the user watching; a quiet stretch of a long flat floor).
+"""`python -m neuro motor-check OUT --character NAME [--arduino PORT] [--only PART ...]` - PLAN-motor step M3: the
+Motor's gestures live, on any character (elevated, the game in front, the user watching; a quiet stretch of a long
+flat floor). `--only back`: only that part, with the settling, the placing and the end it needs.
 
 No brain and no fighting: a SCRIPT asks the Motor (neuro/motor/: `motor.play`, the anchors, the style file) for a
 fixed list of gestures, as a brain will - only at ticks, 30 a second - and the run is recorded so that
@@ -15,6 +16,14 @@ the gate is calculated from the profile in use, none is written here). The list 
     shots        a run of 12 jump-shots at nothing, to the side we do not face (the first one's own turn)
     ground       3 ground shots, the sides in turn (each with its own turn: the facing belief, by the user's eye)
     held         the attack key kept down through 4 casts
+    back         12 BACKWARD jump-shots (gestures.BackShot; PLAN-utility step 2a, the user's OK 2026-12-12): 6 hops
+                 one way (the stars to the other side), then 6 back. Of each side's 6, 3 fresh - one run, each next
+                 asked with ("free", None) once the one before has begun, the gesture pressing the walk key away
+                 (B) itself - then 3 walking away: B held `lead_walk_s` (drawn) before each is asked, as
+                 `walk_jumps`, the gesture letting it go. The part lays itself out first: its hops go the way the
+                 level stretch has room for them, from a spot it walks to (as `place`); a stretch shorter than its
+                 reach is said, and it starts at the stretch's end (`back_run` 3: three one way, three back,
+                 twice - about half the reach)
     end          nothing asked; nothing may be down
 
 Between two parts a drawn pause; a part begins once we are seen standing. Before a part that casts, MP under what
@@ -36,15 +45,17 @@ stretch of the floor under us (`View.left` / `right`: its ends; a floor has slop
 is level for 743, 900, 810, 180 and 743 px). The first walk and the first walking jumps go to the side with more of
 it, and `place` first walks us to the spot from which the list's farthest steps stay on it. A stretch too short for
 that is said and the list is centred on it: what then happens on a slope is left out by the grader (a jump that
-does not land at its take-off height, a walk window whose height changes), nothing more.
+does not land at its take-off height, a walk window whose height changes), nothing more. The part `back` is not in
+that reach: it lays itself out at its own start (its walks away add to its hops - `_back_reach`), and the grader
+judges each of its landings (off the level ground = a row missed).
 
 THE RUN'S FOLDER (`OUT/<date_time>/`): log.txt, ticks.jsonl (a tick a line: the frame's time, `timings.us` = the
 tracker's place of us - x, y, stand / air - and the HUD's MP, `timings.check` = the part, `timings.events` =
 track/events.py's events), frames, keys.jsonl (the Motor's own: every key at its "sent" time), hook.jsonl (what
 this PC's key hook saw - the board's keys as Windows got them; the hook runs in its own process:
 `python -m neuro.runtime.keylog`, so it never waits for this one's interpreter), check.json (the facts used, the
-list as played: every gesture's anchor, planned presses, casts, the facing believed; what was confirmed and
-missed; the board's and the Motor's lines).
+list as played: every gesture's anchor, planned presses, casts, the facing believed, the walk keys held when it was asked; what was confirmed and missed; the list asked; the
+board's and the Motor's lines).
 """
 from __future__ import annotations
 
@@ -62,7 +73,8 @@ from ..motor import gestures as G
 
 ROOT = Path(__file__).resolve().parents[2]
 INF = float("inf")
-PHASES = ("settle", "place", "walk", "turns", "jumps", "walk_jumps", "shots", "ground", "held", "end")
+PHASES = ("settle", "place", "walk", "turns", "jumps", "walk_jumps", "shots", "ground", "held", "back", "end")
+PARTS = PHASES[2:-1]                    # the parts `--only` may name (settle, place and end come with any)
 SEEN_AS = {"takeoff": "take-off", "cast": "cast's MP step"}
 FACTS = ("us.speed", "us.jump", "us.walk_speed", "us.jump_speed", "us.air_s", "us.apex_px", "us.hop_px",
          "us.attack_speed", "us.swing_s", "us.throw_px", "us.takeoff_lag_s", "us.cast_lag_s", "game.gravity")
@@ -87,6 +99,16 @@ class View:
     floor_right: float | None = None
 
 
+def phases_of(only=()) -> tuple:
+    """The list as played: every part, or only the parts named (config MotorCheck.only) with settle, place and end,
+    in the list's order. A name that is no part -> ValueError."""
+    if not only:
+        return PHASES
+    if bad := sorted(set(only) - set(PARTS)):
+        raise ValueError(f"no such part of the list: {', '.join(bad)} (the parts: {', '.join(PARTS)})")
+    return tuple(p for p in PHASES if p in only or p not in PARTS)
+
+
 class Script:
     """The scripted brain (the module's text). `step(view)` once a tick -> False once it is over (`status`: "ok",
     "not started: ...", "stopped: ..."). `motor`: a Motor with a style; `check`: config.MotorCheck; `hz`: the
@@ -94,6 +116,7 @@ class Script:
 
     def __init__(self, motor, check, hz, cost: int, say):
         self.m, self.c, self.hz, self.cost, self.say = motor, check, hz, cost, say
+        self.list = phases_of(check.only)
         self.v: View | None = None
         self.status: str | None = None
         self.i, self.attempt, self.gen = 0, 1, None
@@ -111,7 +134,7 @@ class Script:
 
     @property
     def phase(self) -> str:
-        return PHASES[self.i] if self.i < len(PHASES) else "done"
+        return self.list[self.i] if self.i < len(self.list) else "done"
 
     # ---- once a tick -----------------------------------------------------------------------------------------
     def step(self, v: View) -> bool:
@@ -150,7 +173,7 @@ class Script:
         except StopIteration:
             self.phases[-1]["t1"] = round(v.t, 4)
             self.gen, self.i, self.attempt = None, self.i + 1, 1
-            if self.status is None and self.i >= len(PHASES):
+            if self.status is None and self.i >= len(self.list):
                 self.status = "ok"
         return self.status is None
 
@@ -216,11 +239,12 @@ class Script:
             yield
 
     def _play(self, intent, anchor=None):
-        h = self.m.play(intent, anchor)
+        held = sorted(self.m.want)                          # the walk keys the script holds as it asks (BackShot:
+        h = self.m.play(intent, anchor)                     # B held = walking away)
         n = sum(1 for x in self.played if x["phase"] == self.phase and x["attempt"] == self.attempt)
         at = None if h.refused else (h.casts[0] if h.casts else h.t)
         self.played.append({"phase": self.phase, "attempt": self.attempt, "n": n, "intent": intent,
-                            "anchor": anchor[0] if anchor else None, "h": h, "asked": self._now(),
+                            "anchor": anchor[0] if anchor else None, "h": h, "asked": self._now(), "held": held,
                             "facing": None if at is None else self.m.expect.facing(at)})
         if h.refused:
             self.say(f"REFUSED {intent}: {h.why}")
@@ -268,14 +292,18 @@ class Script:
             self.status = "not started: no room known - we stand on no level stretch of a floor (a slope?)"
             self.say(self.status)
             return
-        # how far the list goes from its start, from the facts: to the first side (`far`) and to the other (`near`)
+        # how far the list goes from its start, from the facts: to the first side (`far`) and to the other (`near`) -
+        # the walks and the walking jumps, those of them in the list (`back` lays itself out: `_back`)
         walk, half = self._fact("us.walk_speed", 150.0), c.walk_jumps // 2
         hop = self._fact("us.hop_px", walk * self._fact("us.air_s", 0.563))
-        drift = walk * (c.walk_s * (c.walk_more - 1) + 0.1)             # the two walks' lengths differ by this at most
+        walks = "walk" in self.list
+        drift = walk * (c.walk_s * (c.walk_more - 1) + 0.1) if walks else 0.0  # the two walks' lengths differ by this
         most = walk * (c.lead_walk_s[1] + 0.3) + half * (hop + walk * 0.25)      # the walking jumps, the farthest
         least = walk * c.lead_walk_s[0] + half * hop
-        far = max(walk * (c.walk_s * c.walk_more + 0.1), drift + most)
-        near = drift + most - least
+        far = walk * (c.walk_s * c.walk_more + 0.1) if walks else 0.0
+        near = 0.0
+        if "walk_jumps" in self.list:
+            far, near = max(far, drift + most), drift + most - least
         lo, hi = v.left, v.right
         best = None
         for first in G.WALK:
@@ -292,25 +320,34 @@ class Script:
                            f"the left and {b:.0f} to the right of its start: stand on a longer level floor")
             self.say(self.status)
             return
+        if "back" in self.list and fr - fl < self._back_reach() + 2 * c.edge_px:
+            self.status = (f"not started: no room - the floor is x {fl:.0f}..{fr:.0f} and the part `back` goes "
+                           f"{self._back_reach():.0f} px one way: stand on a longer floor")
+            self.say(self.status)
+            return
         self.say(f"standing at x {v.x:.0f} on a level stretch x {lo:.0f}..{hi:.0f} ({hi - lo:.0f} px); the list goes "
                  f"{far:.0f} px to its first side and {near:.0f} to the other: it starts at x {self.start_x:.0f}, the "
                  f"first walk goes {self.first}"
                  + ("" if fits else " - THE STRETCH IS SHORTER THAN THE LIST: what happens on a slope is not counted"))
 
-    def _place(self):
-        v, walk = self.v, self._fact("us.walk_speed", 150.0)
-        d = self.start_x - v.x
+    def _walk_to(self, x: float, what: str):
+        """A walk key down until we are at `x` (none when we are within `place_tol` of it), then a pause."""
+        walk = self._fact("us.walk_speed", 150.0)
+        d = x - self.v.x
         if abs(d) <= self.c.place_tol * walk:
             return
         side, sign = ("right", 1.0) if d > 0 else ("left", -1.0)
-        self.say(f"walking {side} to the list's start, {abs(d):.0f} px")
+        self.say(f"walking {side} to {what}, {abs(d):.0f} px")
         self.m.hold({side})
-        while (self.start_x - self.v.x) * sign > 2 * self.m.period * walk:    # (the key comes up a tick or two later)
+        while (x - self.v.x) * sign > 2 * self.m.period * walk:     # (the key comes up a tick or two later)
             yield
         self.m.hold(set())
         while self.m.held():
             yield
         yield from self._pause()
+
+    def _place(self):
+        yield from self._walk_to(self.start_x, "the list's start")
 
     def _walk(self):
         yield from self._standing()
@@ -381,6 +418,74 @@ class Script:
         yield from self._free()
         yield from self._pause()
 
+    def _back_list(self, side: str) -> list:
+        """The part `back` as played: [(the star's side, walking away)] - `back_run` of one side's, the first with
+        their stars to `side`, then as many of the other side's, and so on; of each side's half, the first half fresh,
+        the rest walking away."""
+        n = self.c.back_shots // 2
+        left = {s: [False] * (n - n // 2) + [True] * (n // 2) for s in G.WALK}
+        out, s = [], side
+        while left[s]:
+            k = max(1, self.c.back_run)
+            out += [(s, w) for w in left[s][:k]]
+            left[s] = left[s][k:]
+            s = G.OTHER[s]
+        return out
+
+    def _back_reach(self) -> float:
+        """How far the part `back` goes at most the way its first hops go, from the facts (`_settle`'s way): a fresh
+        backward hop = its walk key's own lead before the take-off (0.35 s at most) + a hop; walking away = a walk of
+        `lead_walk_s` + 0.3 s (the reaction) + a hop. The farthest run of one way."""
+        c, walk = self.c, self._fact("us.walk_speed", 150.0)
+        hop = self._fact("us.hop_px", walk * self._fact("us.air_s", 0.563))
+        far, s, x = 0.0, None, 0.0
+        for side, walking in self._back_list("left"):
+            if side != s:
+                s, x = side, 0.0
+            x += hop + walk * ((c.lead_walk_s[1] + 0.3) if walking else 0.35)
+            far = max(far, x)
+        return far
+
+    def _back(self):
+        yield from self._standing()
+        yield from self._top_up(self.c.back_shots)
+        v, c, walk = self.v, self.c, self._fact("us.walk_speed", 150.0)
+        reach, m = self._back_reach(), 0.3 * walk          # (m: what is kept from the stretch's ends)
+        lo, hi = (v.left, v.right) if v.left is not None else (v.x, v.x)
+        best = None                                         # the way of its first hops and the spot it starts from
+        for way in G.WALK:
+            a, b = (lo + m, hi - m - reach) if way == "right" else (lo + m + reach, hi - m)
+            fits = a <= b
+            x = min(max(v.x, a), b) if fits else (a if way == "right" else b)
+            if best is None or (fits, -abs(x - v.x)) > (best[0], -abs(best[1] - v.x)):
+                best = (fits, x, way)
+        fits, x, way = best
+        side = G.OTHER[way]
+        self.say(f"the part `back`: {c.back_shots} backward jump-shots reaching {reach:.0f} px {way} at most; on the "
+                 f"level stretch x {lo:.0f}..{hi:.0f} they start at x {x:.0f}"
+                 + ("" if fits else " - THE LEVEL STRETCH IS SHORTER THAN THE PART: its last hops may land off it "
+                    "(the grader judges every landing)"))
+        yield from self._walk_to(x, "the part's start")
+        seq, i = self._back_list(side), 0
+        while i < len(seq):
+            s, run = seq[i][0], []
+            while i < len(seq) and seq[i][0] == s:
+                run.append(seq[i][1])
+                i += 1
+            fresh, away = run.count(False), G.OTHER[s]
+            yield from self._standing()
+            self.say(f"{len(run)} backward jump-shots: the hops go {away}, every star should fly {s.upper()} ("
+                     f"{fresh} fresh, {len(run) - fresh} walking {away} first)")
+            if fresh:
+                yield from self._run([G.BackShot(s) for _ in range(fresh)])
+            for _ in range(len(run) - fresh):               # walking away: B held, then the gesture (it lets B go)
+                self.m.hold({away})
+                yield from self._wait(self.hz.between(*c.lead_walk_s))
+                self._play(G.BackShot(s))
+                yield
+                yield from self._free()
+            yield from self._pause()
+
     def _end(self):
         self.m.hold(set())
         end = self._now() + 2.0
@@ -419,13 +524,16 @@ class Script:
             gestures.append({
                 "phase": x["phase"], "attempt": x["attempt"], "n": x["n"], "kind": type(it).__name__,
                 "side": getattr(it, "side", None), "moving": bool(getattr(it, "moving", False)),
-                "role": getattr(it, "role", None), "anchor": x["anchor"], "asked": rt(x["asked"]),
+                "role": getattr(it, "role", None), "anchor": x["anchor"], "asked": rt(x["asked"]), "held": x["held"],
                 "facing": x["facing"], "refused": h.refused, "why": h.why, "cancelled": h.cancelled, "t": rt(h.t),
                 "end": rt(h.end), "gap": None if h.gap is None else round(h.gap, 4), "casts": [rt(c) for c in h.casts],
                 "takeoff": rt(h.takeoff), "presses": [[e[4], rt(e[0]), rt(e[1])] for e in h.presses],
                 "draw": plain(h.draw)})
-        return {"status": self.status, "first": self.first, "start_x": self.start_x, "phases": self.phases,
-                "gestures": gestures,
+        return {"status": self.status, "first": self.first, "start_x": self.start_x, "list": list(self.list),
+                "phases": self.phases, "gestures": gestures,
+                "back_shots": self.c.back_shots if "back" in self.list else 0,
+                "back_after_s": self.m.cfg.back_after_s,         # the game frame A must follow the jump key by
+                # (config Motor.back_after_s: docs/game_rules.md A4)
                 "confirmed": dict(self.confirmed), "missed": list(self.missed), "held_at_end": self.held_at_end,
                 "style_gaps": self.style_gaps()}
 
@@ -594,6 +702,7 @@ def _live(rig, rec, t0: float, say) -> str:
                   log_path=rec.out / "keys.jsonl", style=lib, roles=roles, facts=facts, period=period,
                   attack_holds=bool(skill.hold)).start()
     script = Script(motor, c, hz, cost, say)
+    say("the list: " + ", ".join(script.list))
     sent0 = sender_mark()
     pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps)
     status, speed, potion_t, hp_was, level = None, [], 0.0, None, {}

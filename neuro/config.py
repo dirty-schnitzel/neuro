@@ -527,6 +527,12 @@ class MotorCheck:
     shots: int = 12                 # the run of jump-shots at nothing
     ground_shots: int = 3           # the attack key alone, the sides in turn (the facing belief, by the user's eye)
     held_casts: int = 4             # the attack key kept down through this many casts
+    back_shots: int = 12            # the part `back` (PLAN-utility step 2a; the user's OK 2026-12-12): backward jump-shots
+                                    # (gestures.BackShot), half to each side - `back_run` hops one way, as many back;
+                                    # of each side's, the first half fresh (the gesture presses the walk key away),
+                                    # the rest walking away (that key held `lead_walk_s` before each is asked)
+    back_run: int = 6               # the backward hops one way before the part turns back (6: all of a side's at once)
+    only: tuple = ()                # the parts played (`--only back`), with settle, place and end; () = the whole list
     pause_s: tuple = (0.7, 1.4)     # between two parts (drawn)
     turn_gap_s: tuple = (0.35, 0.8)  # between two gestures that do not follow each other (drawn)
     lead_walk_s: tuple = (0.5, 0.7)  # a walk key is down this long before the first walking jump is asked (drawn):
