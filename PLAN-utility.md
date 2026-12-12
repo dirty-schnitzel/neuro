@@ -1334,6 +1334,43 @@ puts A before the jump key; the casts made with A first stay in their own kinds 
 the jump key (12 of the 70 instances): kept at the user's rate, or left out like A before it (answer 3's rule with a
 margin of 1/60 s)? (3) The arena approach test at seed 1: as the rhythm test was settled - the gate's own 600 s -, or
 another way. Then: commit, and on to f (the brain), g (the arena gate), h (the live 10 minutes).
+**Answered 2026-12-12 (the user):** **1.** JJ2-2's changed verdict accepted as the draws': **JJ2-2's verdict is not
+stable across seeds** (the code before 2a passes it on seeds 4-6 and 7-9) - **not an improvement of 2a's.** **2.** A
+within one game frame of the jump key: **left out, like A before it** - answer 3's rule with a margin of 1/60 s, a game
+rule in config (`Motor.back_after_s`) with its measurement in docs/game_rules.md (A4: today's table); no draw puts A
+inside it (a test, seen failing); re-fit, M2's gate and the kind's rows again, what moved reported. **3.** The arena
+approach test: first its number at the gate's own 600 s on seeds 1-3, before and after 2a - passing on all: it runs
+600 s, nothing else changed; failing on any: stop with the numbers. The two `test_window.py` tests re-run with the
+user's serve stopped (ask first); then commit, and f, g, h.
+
+**2a, the margin (2026-12-12) - built; STOPPED again: the kind's own rows MISSED and the arena test at 600 s fails
+on some seeds (answer 3's stop), for the user.** Built, test first: config `Motor.back_after_s` = 1/60 s (docs/game_
+rules.md A4 has the table); the cut takes A one frame or more after the jump key (`style_fit.BACK_AFTER_S`); the
+library leaves out of the kind's pool any instance with A earlier (`Library(back_after_s=)`, from config);
+`test_no_backward_draw_puts_A_within_one_game_frame_of_the_jump_key` and the cut's fourth non-case failed first, pass
+now; the Motor's tests green. **What moved:**
+- **The style** (re-fitted): `back_shot` 70 -> 58 (the 12 with A inside the frame: BK 39 -> 32, the fitted stretches
+  31 -> 26 - those 5 are jump-shots again, as A-before-the-jump casts); `jump_shot` 1,806 -> 1,811, `turn` 1,373 ->
+  1,378; the tempo, the hand table, the device identical; A's least now 0.0224 s after the jump key.
+- **M2's gate** (`run_after2a_margin`): REF3, REF6, JJ2-2, M2 all PASS (JJ2-2 as after 2a: not stable across seeds).
+- **The kind's own rows** (`back_grade.py`; G 101 backward shots by the cut - 114 less those inside the frame -, BK
+  32): **MISSED: `bh` (B's hold) BEYOND** - the bot 0.385 / 0.297 / 0.333 -> 0.333 against the range's p95 0.184 and max
+  0.268 - **and `jh` unusual** (0.395; p95 0.377); off, ah, wh, bo inside. Before the margin: PASS (bh unusual 0.228, jh
+  inside 0.372). A after the jump key: 0 of 276 earlier than the frame (the least 0.0226 s). The bot's medians: bh
+  0.26-0.33 against G's 0.242 and BK's 0.250 - while the pool's own fresh-press B hold is 0.247 (0.244 before the
+  margin; 37 such instances at JenkinsJob2's tier, 42 before): the longer holds come from how they are played or
+  read back, not from the instances - not looked into (the stop). Played backward shots not read back: 8-9 of 100 a
+  seed (the harness's, as before).
+- **The arena approach test at 600 s** (`back_arena_ab.py --seconds 600 --seeds 3` -> `step2a\arena_ab_600.log`; the
+  limit: approach presses under 0.2 s <= 10 % of them, and no flip): **before 2a** seeds 1 / 2 / 3: 4 of 42, 4 of 43,
+  **8 of 60 (13 %) - fails**; **after** (with the margin): **9 of 49 (18 %) - fails**, 1 of 59, **6 of 54 (11 %) -
+  fails**; no flip, no side change, no new draw on any. The three seeds together: before 16 of 145 = 11.0 %, after 16
+  of 162 = 9.9 %. The test fails at 600 s before 2a too: it is the rule's own spread, not 2a's.
+**For the user:** (1) `bh` BEYOND on the kind's own rows: look into it first (the bot's B holds against the pool's,
+gesture by gesture; recommended), or another reading. (2) The arena approach test fails at 600 s on seed 3 before 2a
+and on seeds 1 and 3 after: how is its 10 % read - per run as written (then the limit or the rule is the question,
+not 2a), or over the seeds together as M2's gate reads its rows (before 11.0 %, after 9.9 %)? (3) Is your serve
+stopped, for the two window tests?
 
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
