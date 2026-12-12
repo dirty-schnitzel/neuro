@@ -43,20 +43,23 @@ class FakeVideo:
 
 
 class Keys(ScriptedKeys):
-    """Scripted hotkeys; Ctrl+C in the console after `quit_after` polls (a session where nothing gets recorded)."""
+    """Scripted hotkeys; Ctrl+C in the console after `quit_after` polls (a session where nothing gets recorded),
+    or at the first poll `quit_when()` is true."""
 
-    def __init__(self, script, quit_after=None):
+    def __init__(self, script, quit_after=None, quit_when=None):
         super().__init__(script)
-        self.quit_after = quit_after
+        self.quit_after, self.quit_when = quit_after, quit_when
 
     def __call__(self, vk):
         if self.quit_after is not None and sum(self.n.values()) >= self.quit_after:
+            raise KeyboardInterrupt
+        if self.quit_when is not None and self.quit_when():
             raise KeyboardInterrupt
         return super().__call__(vk)
 
 
 def _record(tmp_path, monkeypatch, script, focus_script=None, screen=None, max_recordings=1, free=500.0,
-            quit_after=None, labels=()):
+            quit_after=None, labels=(), cfg=None, quit_when=None):
     holder = {}
 
     def make_kb(hwnd, *_):
@@ -71,11 +74,13 @@ def _record(tmp_path, monkeypatch, script, focus_script=None, screen=None, max_r
     monkeypatch.setattr(record, "free_gb", lambda path: free)
     monkeypatch.setattr(record.time, "sleep", lambda s: None)
     monkeypatch.setattr(record, "ASSETS", FX)
-    filed = []
-    monkeypatch.setattr(record, "file_later", lambda out, say=print: filed.append(Path(out)))
-    FakeVideo.last, FakeVideo.filed = None, filed
-    hk = runner.Hotkeys([START, STOP], key_down=Keys(script, quit_after))
-    code = record.record(tmp_path / "incoming", Config(), hotkeys=hk, max_recordings=max_recordings, labels=labels)
+    filed, cmds = [], []
+    monkeypatch.setattr(record, "file_later", lambda out, say=print, cmd="add": (filed.append(Path(out)),
+                                                                                 cmds.append(cmd)))
+    FakeVideo.last, FakeVideo.filed, FakeVideo.cmds = None, filed, cmds
+    hk = runner.Hotkeys([START, STOP], key_down=Keys(script, quit_after, quit_when))
+    code = record.record(tmp_path / "incoming", cfg or Config(), hotkeys=hk, max_recordings=max_recordings,
+                         labels=labels)
     return code, holder["kb"], tmp_path / "incoming"
 
 
@@ -249,6 +254,84 @@ def test_a_lie_detector_clip_ends_at_its_limit(tmp_path, monkeypatch):
     monkeypatch.setattr(record, "free_gb", lambda path: 2.0)              # no room: nothing recorded, said why
     out, why = record.record_lie(tmp_path / "incoming", cfg, FakeKeyboard(1), AnsweredLieScreen(1), None, None, print)
     assert out is None and "only 2 GB free" in why
+
+
+def _idle_lie(monkeypatch, gone_s=1.0):
+    """`record` idle (no F7 yet) and the Lie Detector on screen from its first look; the siren answers it on its
+    second round (marks["answered"] = when). -> (the screens made, their class, the sirens, marks, the config)."""
+    screens, sirens, marks = [], [], {}
+
+    class Screen(AnsweredLieScreen):
+        def __init__(self, hwnd):
+            super().__init__(hwnd)
+            screens.append(self)
+
+    def siren(still_there, max_s=120.0):
+        while still_there():
+            sirens.append(1)
+            if len(sirens) >= 2:
+                screens[0].answered = True
+                marks.setdefault("answered", time.perf_counter())
+
+    monkeypatch.setattr(record, "lie_alarm", siren)
+    cfg = Config()
+    cfg.perception.lie_gone_s = gone_s
+    return screens, Screen, sirens, marks, cfg
+
+
+def test_record_films_a_lie_detector_met_while_idle_and_files_it_into_lie(tmp_path, monkeypatch, capsys):
+    """No recording runs (no F7): a Lie Detector the idle look sees gets serve's clip (the user, 2026-11-28:
+    "record EVERY lie detector, even when not recording") - every frame from the sighting until it has been gone
+    lie_gone_s into incoming/<date_time>_lie, the siren from the clip, then `corpus.py lie-add`. F8 in the clip is
+    said to be ignored (no recording runs); no still is left in incoming/."""
+    screens, Screen, sirens, marks, cfg = _idle_lie(monkeypatch)
+    deadline = time.perf_counter() + 10
+    f8 = lambda name, n: (name == STOP and FakeVideo.last is not None  # noqa: E731
+                          and 10 <= len(FakeVideo.last.frames) <= 11)
+    code, kb, inc = _record(tmp_path, monkeypatch, f8, screen=Screen, cfg=cfg,
+                            quit_when=lambda: bool(FakeVideo.filed) or time.perf_counter() > deadline)
+    said = capsys.readouterr().out
+    (clip,) = list(inc.iterdir())
+    v = FakeVideo.last
+    assert code == 0 and clip.name.endswith("_lie") and v is not None and v.out == clip and v.closed
+    assert v.note == {"by": "record", "lie": True, "pieces": True}
+    assert FakeVideo.filed == [clip] and FakeVideo.cmds == ["lie-add"] and len(sirens) >= 2
+    assert [n for n, *_ in v.frames] == list(range(len(v.frames)))
+    lie_frames = sum(1 for *_, f in v.frames if f is screens[0].lie)
+    assert lie_frames > 5 and len(v.frames) > lie_frames + 20              # the answered tail: lie_gone_s of it
+    log = (clip / "log.txt").read_text(encoding="utf-8")
+    assert "LIE DETECTOR on screen" in log and "the Lie Detector not seen for 1 s" in log
+    assert f"{STOP.upper()} ignored" in said and "recording #" not in said and kb.events == []
+
+
+def test_f7_in_an_idle_lie_detector_clip_turns_it_into_the_recording_with_no_frame_lost(tmp_path, monkeypatch,
+                                                                                         capsys):
+    """F7 while the idle clip runs: the clip goes on as recording #1 - the same folder and video, its frames
+    numbered on with no gap - past the clip's own end (the Lie Detector gone lie_gone_s) until F8, and is filed as
+    a recording (`corpus.py add`: its Lie Detector into lie/, its stay into maps/), not by lie-add."""
+    screens, Screen, sirens, marks, cfg = _idle_lie(monkeypatch)
+    deadline = time.perf_counter() + 12
+
+    def keys(name, n):
+        v = FakeVideo.last
+        if name == START:
+            return v is not None and 10 <= len(v.frames) <= 11
+        return "answered" in marks and time.perf_counter() > marks["answered"] + cfg.perception.lie_gone_s + 2.5
+
+    code, kb, inc = _record(tmp_path, monkeypatch, keys, screen=Screen, cfg=cfg,
+                            quit_when=lambda: bool(FakeVideo.filed) or time.perf_counter() > deadline)
+    said = capsys.readouterr().out
+    (rec,) = list(inc.iterdir())
+    v = FakeVideo.last
+    assert code == 0 and rec.name.endswith("_lie") and v is not None and v.out == rec and v.closed
+    assert FakeVideo.filed == [rec] and FakeVideo.cmds == ["add"]
+    assert [n for n, *_ in v.frames] == list(range(len(v.frames)))          # one video, no frame lost
+    assert all(b[1] > a[1] for a, b in zip(v.frames, v.frames[1:]))
+    last_lie = max(t for _, t, _, f in v.frames if f is screens[0].lie)
+    assert v.frames[-1][1] - last_lie > cfg.perception.lie_gone_s + 0.5     # on past the clip's own end
+    log = (rec / "log.txt").read_text(encoding="utf-8")
+    assert "LIE DETECTOR on screen" in log and f"stopped by {STOP.upper()}" in log
+    assert f"recording #1 ended: stopped by {STOP.upper()}" in said
 
 
 def test_gaps_line_counts_late_frames():

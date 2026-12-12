@@ -116,11 +116,13 @@ apart are one section. It is a COPY: the same frames stay in their stay under ma
                  its start
   sheet.jpg, preview.mp4   for people
 sessions/SESSION/lie.json says the session was looked through and which sections it gave (`lie --again` redoes it).
-**`serve` records every Lie Detector it sees** (the user, 2026-11-28: "record EVERY lie detector, even when not
-recording"): from its look that sees it until it has been gone a few seconds, into incoming/<date_time>_lie
-(runtime/record.py record_lie), then `lie-add` files it by itself: its sections as above (`stays` empty, the map
-from its minimap), sessions/SESSION/ with its session.json, log.txt and lie.json - no stay under maps/, the
-original removed once read back. Only the Lie Detector is kept.
+**`serve` records every Lie Detector it sees, and `record` every one met while no recording runs** (the user,
+2026-11-28: "record EVERY lie detector, even when not recording"; until 2026-12-12 `record` left only a still,
+incoming/lie_*.png): from its look that sees it until it has been gone a few seconds, into
+incoming/<date_time>_lie (runtime/record.py record_lie), then `lie-add` files it by itself: its sections as above
+(`stays` empty, the map from its minimap), sessions/SESSION/ with its session.json, log.txt and lie.json - no stay
+under maps/, the original removed once read back. Only the Lie Detector is kept. `record`'s start key pressed
+inside such a clip turns it into an ordinary recording (the same folder, no frame lost), filed by `add`.
 
 **A walk recorded since 2026-11-19 is cut while it is recorded** (the user: "cut at the timestamps to have only
 single-map frames inside ... no pass"). The game shows a black loading screen between two maps, always; `record`
