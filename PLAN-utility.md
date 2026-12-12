@@ -1371,6 +1371,64 @@ gesture by gesture; recommended), or another reading. (2) The arena approach tes
 and on seeds 1 and 3 after: how is its 10 % read - per run as written (then the limit or the rule is the question,
 not 2a), or over the seeds together as M2's gate reads its rows (before 11.0 %, after 9.9 %)? (3) Is your serve
 stopped, for the two window tests?
+**Answered 2026-12-12 (the user):** **1.** `bh` BEYOND: looked into first - the bot's B holds against the pool's,
+gesture by gesture on the graded stretch; a fault of the Motor's: a failing test, then the fix; of the harness's
+reading: the reader fixed, the Motor untouched; the row's limit and range stay; why `bh` moved 0.228 -> 0.333 and `jh`
+with it; then the kind's rows and M2's gate again. **2.** The arena approach test: the 10 % share is no plan gate and
+fails before 2a too; the test checks the CAUSE instead - every approach press under 0.2 s ended because a NEW shot
+was offered (readings (a) and (b)), 0 let go for nothing, 0 flips, 0 side changes, the share printed, not limited -
+first shown on the six 600 s runs (before and after 2a, seeds 1-3); one press without that cause: stop with the case;
+then the test runs 600 s. **3.** The serve stopped.
+
+**2a, the third round (2026-12-12): `bh` explained and fixed - the kind's rows PASS, M2's gate PASSES; the arena test
+STOPPED on three cases (answer 2's stop), for the user.**
+- **The window tests** (the serve stopped, no other python running): `test_window.py` 17 of 17 pass.
+- **`bh` BEYOND, diagnosed** (a subagent: `tools/brain/back_bh_diag.py` -> `step2a\grade\bh_diag.json`; 300 BackShots
+  played on G, seeds 1-3, every one's draw, planned and sent B press and the cut's reading): 119 read exactly as drawn
+  (cut - draw = 0.000); **29 read with B held 0.8-4.2 s** (the draw's 0.22-0.37): a backward shot that FOLLOWS a shot
+  is asked about 1 s before its jump, before the user's walk-away B is handed as held; the Motor plans B's own
+  press; the held key handed after it makes that planned press stay down (the Motor's rule for a gesture's own press
+  to come), and nothing lets it go - **the harness's order** (the live brain hands nothing between a gesture asked and
+  its end). Without those 29: `bh` 0.204 (unusual, not beyond). The 12 instances the margin took out moved the pool's
+  own fresh B hold by 0.003 s (0.244 -> 0.247); **why 0.228 -> 0.333:** the same collisions were possible before the
+  margin, how many of them happen depends on when each play is asked against the held keys - the draws, which the
+  margin changed - and G itself changed (114 -> 101 shots); how many there were in the 0.228 run was not measured.
+  **`jh` 0.372 -> 0.395:** the margin took the quickest chords out of both sides (G's 14 shots inside the frame had a
+  jump hold of 0.120 s against 0.135; BK's median 0.148 -> 0.154, the bot's 0.154 -> 0.162); its seeds span 0.367-0.430
+  - after the fixes 0.330-0.400.
+- **Fixed, each test first (seen failing):** (a) the HARNESS (`resynth.run_motor`, the Motor untouched): a backward
+  shot made walking away waits to be asked until its held B has been handed over (`acts_of` marks that key's
+  `back_g`) - `test_a_backward_shot_walking_away_after_a_shot_keeps_its_away_key_held` (it read a B held 26 s);
+  (b) found by that test on another seed, **a fault of the MOTOR's**: B asked held, the shot asked the next tick
+  while B's press was still to be sent - the gesture's later release of B CANCELLED the press (`_release` drops a press
+  not sent yet), B never went down and the hop stayed in place; now a backward shot's release keeps such a press
+  when it comes after its down (`_release(keep=)`, the backward shot only: no other gesture's path changed) - and,
+  revealed by the same test, a held B that went down later than the user's shortest recorded lead before the jump
+  (the pool's B presses) moves the jump that much later: B always leads the jump, as in every instance -
+  `test_a_backward_jump_shot_asked_just_after_its_away_key_keeps_that_press`. The Motor's tests: 110 green.
+- **The kind's own rows again** (`back_grade.py`): off 0.490, jh 0.335, ah 0.143, wh 0.716, bo 0.395 inside; **bh 0.195
+  unusual** (p95 0.184, max 0.268): **PASS** (1 unusual, 0 beyond). A one frame or more after the jump key on 281 of
+  281 (the least 0.0225 s). Read back 93 / 95 / 93 of 100 played (the harness's replay of the user's next walk key,
+  as before).
+- **M2's gate again** (`run_after2a_bh`): REF3, REF6, JJ2-2, M2 all PASS.
+- **The arena approach test, the cause of every press under 0.2 s** (`tests/arena.py` records it now: `endings`,
+  `short_why`; `back_arena_ab.py --seconds 600 --seeds 3` -> `step2a\arena_ab_600_why.json`), flips, side changes and
+  new draws 0 on all six runs:
+| run | presses under 0.2 s | a NEW shot offered | its mob at the distance drawn |
+|---|---|---|---|
+| before 2a, seed 1 / 2 / 3 | 4 / 4 / 8 | 4 / 4 / 6 | 0 / 0 / **2** |
+| after 2a, seed 1 / 2 / 3 | 9 / 1 / 6 | 8 / 1 / 6 | **1** / 0 / 0 |
+  **The three cases** (the approach reached the distance drawn for it 0.16-0.19 s after its walk key went down - the
+  mob 2-4.5 px inside it - and every option was offered again): before 2a, seed 3, 61.6 s: mob 18 at -2.9 px of 0.975 R,
+  chosen "wait" (Walk 0), the press 0.163 s; 507.2 s: mob 122 at -2.2 px of 1.000 R, "wait", 0.194 s; after 2a, seed
+  1, 565.1 s: mob 132 at -4.5 px of 1.000 R, chosen "approach right" (Walk 1: another mob, the other side), 0.157 s.
+  None is a flip by the rule (its mob was no longer beyond the distance drawn). **The test is left as it is** (240 s,
+  the 10 % share; failing at seed 1).
+**For the user:** (1) the three cases - an approach that arrives within 0.2 s and then waits, or turns to another
+mob: is that cause allowed in the test (then: every short press ended by a new shot OR by its arrival), or is it a
+fault to fix in step 2 (the arrival opens the whole choice, and "wait" can win with a mob at the reach's far end)?
+(2) commit the Motor part now - its tests and M2's gate green, the kind's rows met, this one test failing as before -,
+or after (1)?
 
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
