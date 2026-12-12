@@ -1606,6 +1606,47 @@ confirmed. The stars' side: 1-6 LEFT (3 fresh, 3 walking away), 7-12 RIGHT (the 
 one; **by the user's eye (2026-12-13): "they all went off properly, I did it twice" - MET.** The log warned the stretch (x -448..447) was shorter than the part (it started
 at x -403); no landing left the floor. M3's board row reads MISSED on SendInput by design (exit 2). Beside it: a 3 %
 line, `us.air_s` seen 0.587 s against 0.5634 (+4.2 %: the air time read a frame long - HANDOFF's open item).
+**h, the live run** (`runs\v2\utility_step2a`, 399 s - the user's decision; read by the `run-analyst` agent: its
+scripts and pictures in the run's `analyst\`, `grade.py` = the manager's `grade_m.py` + the backward shot): 155
+casts; tick p50 23.0 / p90 25.7 ms, the brain p50 0.262 ms, 30.0 looks a second, 0.42 % late; no Lie Detector, no
+pause.
+| The gate's row | This run | |
+|---|---|---|
+| 1 casts with an MP step of the cost, >= 95 % | **146 of 155 = 94.2 %** (lag 0.140 s, 0.013-0.432); the 9 misses: 4 punches (no MP), 4 steps late (0.43-0.74 s), 1 key-down swallowed by a swing - every one of the 150 casts the game made as Lucky Seven had its 8-MP step | **MISSED** |
+| 2 no seen live mob's body in the box at the key-down, `timings.track`, <= 0.124 | 16 / 155 = 0.103 (the tick before; 0.110 the tick at or after); beside: + 0.199 s 0.129, + 0.5 s 0.213-0.219; the brain's own 12 | MET |
+| 3 the steady rhythm within 0.04 s, from the free moment | in place 0.931 (n 22) against 0.908, moving 0.966 (n 36) against 0.990; over all gaps: in place 0.960 (0.052 off), moving 0.977 | MET |
+| 4 ground shots with a mob in the punch zone, 0 | **2** - the held shot's key-down at 29.71 s and its re-cast at 30.46 s, a Stump OVERLAPPING us with its centre 16-23 px BEHIND us: both punched (the Stump hit at 30.13 / 30.83, dead at 31.03); by the brain's own check (in front, by the centre) 0; beside, not this row's: 2 more punches from jump-shot chords sent attack key first (256.24, 377.94 s) | **MISSED** (by the game) |
+| 5 `profile` lines, 0 | 0 | MET |
+| 6 no death | the lowest HP 160 / 532 (265.4 s); 5 HP and 5 MP potions, each with its step | MET |
+| 7 nothing down at the end | every key's downs = its ups; the last event the stop's release (397.569 s) | MET |
+Beside: casts a mob reacted to 90 of 155 = 58 %; the kinds moving / in place / ground / held / backward 64.5 / 26.5 /
+5.8 / 2.6 / 0.6 %; 26 EXP steps in 385 s = 4.05 a minute ("wait" the best option 190 s: 8.0 a minute while not
+waiting); 14 `stuck`, 14 doubt turn taps. **The backward jump-shot, 1** (219.17 s, to the right; `analyst\
+backshot_219_sheet.png`): the away key 219.392, the jump 219.562, the turn back 219.663 (0.101 s after the jump), the
+attack 219.788; the throwing arm points right in the air (the star itself not seen), MP step at 219.866; hopped 82-88 px
+backward, landed on the same floor; its target (a Stump 40 px in front, 73 px below) did not react (2b's box items).
+Its share 0.6 % against the user's 2.7 % (the arena's 0.8-1.2 %).
+**The false stop - a case** (`analyst\last3_sheet.png`, 394.43-397.53 s; `nomp.py`, `mp_lags.py`, `swallow.py`,
+`punch.py`): "3 casts running with MP enough and no MP step: out of stars" at 397.52 s - stars were left (the last two
+casts' steps at 395.899 and 396.699 s, a "27" on the Dark Stump at 396.53 s). The 9 casts with no step in the window
+(0.35-0.43 s after the key): 29.71 / 30.46 punches (a Stump overlapping us), 38.94 / 99.13 steps late (+0.528 /
++0.432, after a regen tick in the same repaint), 256.24 / 377.94 punches (the chord's attack key first: the attack
+began on the ground beside a mob, no jump), 395.21 swallowed then cast late (+0.692: the key-down 0.752 s after the one
+before - the shortest gap of the run; every gap of 0.796 s or more cast at once), 395.96 the held re-cast late
+(+0.742), 397.11 swallowed (0.41 s after the last step, inside the game's swing; nothing before the stop). **Why it
+stopped:** the count of casts with no step resets only on a step that matches a cast still awaited - the steps at
+395.899 and 396.699 came after their windows and were ignored, so the count went 1, 2, 3.
+**The fix proposed (nothing built):** (1) a step of the skill's cost that comes after a cast's window - up to 1.0 s
+after its key-down (the late ones: 0.43-0.74 s) - settles that cast as late, and the count of casts with no step
+starts again as for a step in time; (2) "out of stars" needs the casts running with no step AND no MP fall of the
+skill's cost at all for 2 s - stars gone means the game throws nothing. Either alone stops this run's false stop;
+both recommended. Not in it: a punch (no MP by the game's rule) - the punch zone below.
+**Found otherwise live (stop rule 7, both numbers):** the PUNCH ZONE - the facts' `game.punch_px` 65 px in front, by
+the mob's centre; live, a mob overlapping us whose centre is 7-23 px BEHIND us was punched (29.71, 30.46, 377.94 s).
+THE SWING, a hint at n = 1: the facts' 0.75 s; live a key-down 0.752 s after the one before was swallowed, every one
+0.796 s or more after cast - not determined (a recording of presses 0.70-0.80 s after a cast would settle it). Also:
+3 of 141 jump-shot chords were sent attack key first (the Motor's draw of the user's own 2 %): beside a mob the game
+then punches from the ground and no jump happens.
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).
