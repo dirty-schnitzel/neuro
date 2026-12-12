@@ -1540,6 +1540,24 @@ the seen range; "wait" twice, a jump-shot once) and "other" 3 (the reference s2 
 beyond the distance drawn - the brain judges the arrival from `x_cast`, a little ahead while walking; the arena from
 our feet now). **M2's gate** (`m2_grade.py --seeds 1 2 3 --tag after2a_f`; `...\motor\m2\gate\run_after2a_f.md`): REF3,
 REF6, JJ2-2, M2 all PASS - no verdict changed (with the Motor's fix of part f).
+**Answer 4, measured** (a subagent: `tools/brain/offer_refusals.py`, `offer_table.py`, `offer_frames.py`,
+`offer_sheet.py` -> `step2a\offer\offer_cases.json`; **the sheet on the real frames:
+`F:\dev\maple-corpus\work\utility-plan\step2a\offer\offer_sheet.png`**, 12 of the 14): why 14 of the user's 25 backward
+casts on the fitted stretches were not offered, by the first condition in the code's order - **9 the box empty, no
+tracked target**: 8 are JJ2's last third (756.7-780.3 s) kiting a **Delinquent Rudolph** (a Christmas mob, assets id
+900003, not among the map's tracked kinds - the tracker never holds it; the frames show it with damage numbers), 1 a
+cast at nothing (REF part 1, 375.2 s); **3 on a rope at the decision** (REF 1 258.6, REF 8 4754.3 / 4769.4: jumps off a
+rope, step 3's scope); **1 the floor behind** (M3 138.9 s: room -42 against 114.5 - nodes 47 and 83 are one floor at
+one height, overlapping in x, and `_room` measures to the end of the node under us only); **1 the height** (REF 4
+2026.4 s: in the air 0.1 s off a rope, 6 px past floor 33's end, "the floor under us" was floor 79, 120 px lower: dy
+-163). **The new rule refused none** (every tracked target 132 px or more in front of `x_cast`); far end, flights,
+turned, approach: 0 (in open loop `turned` and `approach` are never set: `take` returns early). No target walked into
+the box in the last 0.3 s. Without the 8 Rudolph casts the brain offered 11 of 16 that had a tracked target, 11 of 13
+made on one platform. Offered is rarely chosen: tier 2 took the backward shot at 1 of the 11 (REF 7 4209.6 s, the only
+shot on its side). **Found, not this step's (stop rule 4 and step 3; for HANDOFF's open items):** an event mob kind the
+tracker does not track (and the 8 casts with no target sit in the fit's JJ2 numbers - air share, the table); a floor
+split into two graph nodes cuts `_room`; the floor under us read from the lower floor just past a floor's end in a
+flight off a rope.
 **The kind's own rows again** (`back_grade.py`; the third round's kept as `step2a\grade\back_grade_third_round.*`):
 **PASS** - off 0.490, jh 0.335, ah 0.145, wh 0.716, bo 0.395 inside, bh 0.188 unusual (the third round 0.195); A one
 game frame or more after the jump key on 281 of 281 (the least 0.0225 s).
