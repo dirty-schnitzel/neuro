@@ -1225,24 +1225,24 @@ BK and `20261211_224146_1#0`). Measured by a subagent: `tools/brain/backshot_*.p
   the cast before a backward shot on 29 of 40 (chains, 1.34 s apart) / a moving jump 43, a backward shot 7; the floor
   behind, p10 184 / 172 px (under one hop: 1 / 4); a mob reacted 19 of 40 / 49 of 77.
 
-**The design (PROPOSED; 30 lines):**
+**The design (APPROVED 2026-12-12, with the user's answers below; 30 lines):**
 1. **The gesture `back_shot`** (named by the hand: a chord of jump + the attack role, the walk keys away then toward -
    B16): `BackShot(side)`, the star to `side`, the hop the other way. An instance, from the jump key-down: `bd` B's down
    (none when B is down already: the context `walk` 1), `bu` B's up, `ad` / `au` A's, `off`, `jh`, `ah`, `x`, `after` +
-   `gap` (as a jump-shot's). Played as recorded, nothing added: the instances with A before the jump key (1 of 39 on BK;
-   that shot stays in place) at the user's rate (M2 decision 3). After it no walk key is down; we face `side`.
+   `gap` (as a jump-shot's). Played as recorded, nothing added - **amended by answer 3: A is always after the jump
+   key** (no instance with A first). After it no walk key is down; we face `side`.
 2. **The cut** (`style_fit.cut`): B down at the jump key-down, A pressed after it and before the attack -> `back_shot`
    (the 75); the 42 other backward flights keep their kind (the game carries their keys' momentum).
 3. **The instances (stop rule 3):** fitted on BK's 39 + the fitted stretches' 29 (JenkinsJob2's tier 55; Beeperz's 13
    take JJ2's, E7). BK feeds the hands only, never the habit (the move is emphasized there: 75 %). The graded stretches'
-   7 are too few for E5 (e)'s 5 % rule: **footage asked** (question 2), this kind's graded stretch.
+   7 are too few for E5 (e)'s 5 % rule: **footage asked** (question 2), this kind's graded stretch (answer 1: recorded).
 4. **The brain** (`shots_of`: a fifth shot for a throw castable in a jump; none without - B16): "backward jump-shot" to
    s, row `single.jump.back`. **Offered:** a seen live mob in its box on s, taken at `x_cast` less the hop's progress by
    the cast (walk speed x (`off` + `us.cast_lag_s`)), and the floor going on a hop + the margin BEHIND us (on -s).
    **Gain:** chance x the cast's worth - rho x `touch_s` a surviving mob within `touch_px` of the landing (a hop behind);
    no approach saving. **Time:** the cycle with its own gap, + `turn_s` when made facing -s (then the target's one turn).
-   **Habit:** its own row, the same contexts; the open loop's user kind = the flight (question 3): the 14 now in
-   `single.jump.moving` leave it. **Taken:** a walk key toward s let go first; B down already is the gesture's; after
+   **Habit:** its own row, the same contexts; the open loop's user kind = the KEYS rule (answer 2; the other backward
+   flights keep their kinds, reported beside). **Taken:** a walk key toward s let go first; B down already is the gesture's; after
    it `walk` 0, facing s. **B12:** its MP step, its target's reaction, the landing a hop behind. **When:** the fitted
    habit and B6's terms as they are ("holding the ground" is 2b's).
 5. **Gate rows** (each an existing one restated). Tests (step 2's): five names from Lucky Seven, none without a throw;
@@ -1250,8 +1250,8 @@ BK and `20261211_224146_1#0`). Measured by a subagent: `tools/brain/backshot_*.p
    facing away = that turn); its box at the cast (a mob at the box's far end is out). The Motor's (M2 / M3): its events
    in the recorded order; humanizing off = the central instance; B down -> no B pressed; nothing replayed; deterministic.
    M2's gate (`m2_grade.py --seeds 1 2 3`, before / after): no verdict changed, every moved row reported; on the new
-   capture the kind's chord offset, four holds, A-B overlap and A-before-jump share against the user's own range (E5 e,
-   BK the state's other stretch). Open loop: step 2's rows per stretch, the kind's with five kinds. Arena (600 s, seeds
+   capture the kind's chord offset, four holds and A-B overlap against the user's own range (E5 e, BK the state's
+   other stretch); A after the jump key on every backward gesture (answer 3). Open loop: step 2's rows per stretch, the kind's with five kinds. Arena (600 s, seeds
    1-3, three characters): step 2's rows + the backward share, 0 landings off the floor. Live: step 2's seven rows ("The
    second close") + every backward star to the side believed (M3's facing row), 0 off the floor, the share beside 2.7 %.
 **For the user:** (1) the design: OK? (2) footage, the graded stretch for the gesture: JenkinsJob2 on Perion Street
@@ -1259,6 +1259,23 @@ Corner, labels `thief, backwards-jump-shot, farming`, 3-5 minutes, the move as o
 hopping, and walking away first, then the turn in the air; without it the gesture's own timings are reported, not
 gated. (3) the open loop's label: the body's flight (117 casts) or the keys rule (75)? Recommended: the flight. (4)
 the user's 1-in-39 instance with A before the jump key (a backward shot that stays in place): kept? Recommended: yes.
+**Answered 2026-12-12 (the user): the design is APPROVED.** **1. Footage, recorded:** JenkinsJob2 on Perion Street
+Corner, label backwards-jump-shot - `20261212_094755_1#0`, `094818_2#0` (traveling), `094825_3#0`, `095133_4#0` (09:47-
+09:51, 189 s together) and `20261212_102900_1#0` (labels + already-walking-away; 70.8 s - the whole session, 4,248
+frames, where the user's note said 103.6 s): **the gesture's graded stretch.** Every shot of them is thrown to ONE
+side (the hop right, the star left - "I do it better on this side"): graded on that side, the other mirrored, never
+asked for. Their character: level 14 in every stay's file and the live profile unchanged since 3366a74 - frozen as
+`profiles/recorded/JenkinsJob2-2026-12-12.toml` (the same state as 12-11's). **2. The open loop's label: the KEYS
+rule** (B down at the jump key-down, A pressed after it and before the attack); the 42 other backward flights keep
+their kinds and are reported beside the open loop's table per stretch, not gated. **3. No instance with A before the
+jump key: the gesture always has A after it** - the user's exception for this gesture only; M2's decision 3 stands for
+everything it judged, and M2's gate must still show no changed verdict. The "A-before-jump share" row is dropped.
+**A correction of part 1's question 4:** no such instance was ever among the 39 - BK has 42 casts with B down at the
+jump key, and in 3 of them A went first (2 stayed in place, 1 flew back with A 0.015 s early); the keys rule of the cut
+(design 2) leaves all three out. **What takes their weight:** nothing stands in for them. In the library every
+instance of a pool is drawn equally often, so the cut's instances share it; `ad` (A's down after the jump key) is
+smoothed inside the pool's own range (`library._move` mirrors at the least and the largest recorded), so a draw never
+puts A before the jump key; the casts made with A first stay in their own kinds (the habit and the Motor alike).
 
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
