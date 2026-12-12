@@ -381,9 +381,16 @@ def test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_go
 
 
 def test_the_arenas_approach_holds_its_walk_key():
-    r = arena_of("JenkinsJob2").run(240.0).report()["approach"]
+    """The CAUSE, not a share (the user, 2026-12-12; PLAN-utility 2a, "Answered" after the third round): every
+    approach press under 0.2 s ended because a NEW shot was offered or because the approach itself arrived at the
+    distance drawn for it; none let go for nothing, no side change, no distance drawn again. The share is printed."""
+    r = arena_of("JenkinsJob2").run(600.0).report()["approach"]       # the gate's own 600 s
+    p = r["presses"]
+    print(f"\napproach presses under 0.2 s: {p['under_0.2']} of {p['n']} "
+          f"({p['under_0.2'] / max(p['n'], 1):.1%}), by cause {p['short_why']}")
+    assert p["n"] >= 10, r
+    assert [x for x in p["short"] if x["why"] not in ("new shot", "at its distance")] == [], p["short"]
     assert r["to_wait"] == r["sides"] == r["drawn_again"] == 0, r
-    assert r["presses"]["n"] >= 10 and r["presses"]["under_0.2"] <= 0.1 * r["presses"]["n"], r
 
 
 def test_the_shooting_distance_is_drawn_from_the_users_and_narrowed_by_the_dial():

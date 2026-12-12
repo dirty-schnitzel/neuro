@@ -57,6 +57,9 @@ without one the Motor is the shell above, unchanged):
   anchor as the drawn instance has it; a `moving` one leaves the key down and adds it to the held set. The other
   side's key, when down, is let go a drawn turn gap around it and leaves the held set. `hold()` with a style: a
   swap of the walk keys is a turn (new-down minus old-up drawn: both down for a moment in a third of the user's).
+  The BACKWARD jump-shot (`BackShot`, PLAN-utility step 2a) has two walk keys of its own: the one away from its side
+  (pressed unless the brain holds it already - walking away) and its side's, after the jump key; both leave the
+  held set, and its side's key, when held, is let go first (`_back_keys`).
 - THE HAND RULES: a key-down that the style's hand table never shows beside a key that is down then is held back
   until it fits (no loot press while jump or attack is down, no buff key in a chord, and the reverse); a potion tap
   in a flight goes to its own place (the instance's time after the jump press, 0.10-0.95 s) and not within 60 ms
@@ -429,6 +432,9 @@ class Motor:
                 if named or T < (ex.free_at if jumps else ex.swing_until):
                     after = ex.last_kind                   # it follows the last body gesture: timed from the body
                 prefer = {"walk": walk, "after": after}
+                if isinstance(intent, G.BackShot):         # walking away already (B down) or B the gesture's own
+                    away = G.OTHER[intent.side]
+                    prefer["walk"] = int(away in self.want or self._down_at(away, T))
                 if isinstance(intent, G.Jump):
                     prefer = {"ctx": intent.ctx or ("travel" if intent.moving or walk else "stand"), "after": after}
                 elif isinstance(intent, G.HeldShot):
@@ -486,7 +492,10 @@ class Motor:
                     T = max(T, ex.jump_t + min(max(aj, POTION_WINDOW[0]), POTION_WINDOW[1]))
             # ---- the walk key's own press
             side = getattr(intent, "side", None)
-            if body and side in G.WALK:
+            let_go = None
+            if isinstance(intent, G.BackShot):
+                let_go, T = self._back_keys(intent, d, T, swing)
+            elif body and side in G.WALK:
                 moving, step = bool(intent.moving), intent.step
                 is_down = self._down_at(side, T)
                 if step is None:
@@ -515,6 +524,8 @@ class Motor:
                         d.pop(k, None)
             ev = [[T + t, self.roles[r], up] for t, r, up in
                   G.events(intent, d, swing, air if self.cfg.noop_jumps else None)]
+            if let_go is not None:                         # the mob's side was down: it comes up before B's down
+                ev.append([T + let_go, self.roles[intent.side], True])
             if after is None and not named:                # a reaction is to the FIRST key (the walk key's own press)
                 first = min(e[0] for e in ev)
                 if first < T:
@@ -686,6 +697,34 @@ class Motor:
         """The frame rule's uniform 0..1 frame period (0 with humanizing off)."""
         return self.lib.rng.uniform(0.0, self.period) if self.lib.humanize else 0.0
 
+    def _back_keys(self, intent, d: dict, T: float, swing: float):
+        """The backward jump-shot's walk keys (gestures.BackShot; PLAN-utility step 2a). B - the key away from
+        `side` - is the gesture's own press unless it is down already (walking away: then the gesture only lets it
+        go); either way it leaves the held set. HELD = the brain holds it (the held set, or a press that stays down): a
+        key down whose release is already planned is not held - B is pressed again after it (the hand rule of a key's
+        own gap). A held B that went down (or will) later than the user's shortest recorded lead before the jump key
+        (the pool's B presses) moves the jump that much later: B always leads the jump, as in every instance. The key
+        of `side`, when held (walking up to the mob), is let go first: a drawn turn gap before B's own down (both down
+        a moment when the gap is negative, as the user's turns), or before A's own down when B was held.
+        -> (that let-go's time from the anchor or None, the anchor)."""
+        lib, away, side = self.lib, G.OTHER[intent.side], intent.side
+        if away in self.want or self._open(away) is not None:
+            d.pop("bd", None)
+            e = self._open(away) or next((e for e in reversed(self.plan.get(away, ())) if e[1] > T), None)
+            p = lib.pool("back_shot", swing, None, ("bd",))
+            if e is not None and p is not None:
+                T = max(T, e[0] - max(i["bd"] for i in p.items))     # (bd < 0: the least lead is the largest bd)
+        elif "bd" not in d:                    # an instance made walking away, drawn for a fresh press: B's down
+            d["bd"] = (lib.field("back_shot", swing, ("bd",)) or {"bd": -0.15})["bd"]      # from another instance
+        self.want.discard(away)
+        if not (side in self.want or self._open(side) is not None):
+            return None, T
+        self.want.discard(side)
+        g = (lib.draw("turn", swing) or {"g": 0.03})["g"]
+        if "bd" in d:
+            return min(d["bd"] - g, d["ad"] - KEY_GAP), T
+        return d["ad"] - max(abs(g), KEY_GAP), T
+
     def _down_at(self, key: str, t: float) -> bool:
         return any(e[0] <= t < e[1] for e in self.plan.get(key, ()))
 
@@ -708,12 +747,14 @@ class Motor:
             self.expect.face(key, d)
         return e
 
-    def _release(self, key: str, t: float) -> None:
-        """The key that stays down comes up at `t` (not before it has been down a moment)."""
+    def _release(self, key: str, t: float, keep: bool = False) -> None:
+        """The key that stays down comes up at `t` (not before it has been down a moment). A press not sent yet is
+        dropped - unless `keep` and `t` comes after its down: a backward jump-shot letting go of its held away key
+        (PLAN-utility step 2a: asked the tick after that key, it must not lose the press)."""
         e = self._open(key)
         if e is None:
             return
-        if self.keys.pending(e[2]):                        # asked down and dropped before it went down
+        if self.keys.pending(e[2]) and not (keep and t > e[0]):    # asked down and dropped before it went down
             self.keys.cancel(e[2])
             self.plan[key].remove(e)
             return
@@ -774,8 +815,8 @@ class Motor:
                 down_t[key] = t
             elif key in down_t:
                 presses.append((key, down_t.pop(key), t))
-            elif key not in skip:
-                self._release(key, t)                      # a turn: the other walk key's up
+            elif key not in skip:                          # a turn: the other walk key's up (a backward shot's: its
+                self._release(key, t, keep=isinstance(intent, G.BackShot))     # held away key's, kept: `_release`)
         presses += [(k, t, INF) for k, t in down_t.items()]
         lag = self._fact("us.takeoff_lag_s", 0.0)
         jk, ak = self.roles.get("jump"), self.roles.get("attack")

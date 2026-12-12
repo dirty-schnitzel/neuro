@@ -1429,6 +1429,14 @@ mob: is that cause allowed in the test (then: every short press ended by a new s
 fault to fix in step 2 (the arrival opens the whole choice, and "wait" can win with a mob at the reach's far end)?
 (2) commit the Motor part now - its tests and M2's gate green, the kind's rows met, this one test failing as before -,
 or after (1)?
+**Answered 2026-12-12 (the user):** **1.** The three cases: **allowed.** The arena approach test checks the cause,
+not a share: every approach press under 0.2 s ended by a NEW shot offered OR by its own arrival at the distance drawn;
+0 let go for nothing, 0 flips, 0 side changes, 0 new draws; the share of short presses printed, not limited; the test
+runs the gate's 600 s - seen failing first on a press with neither cause. The oddity itself (a walk tap of a few px,
+then a wait with the mob at the box's far end: 3 cases in 60 arena minutes, 2 of them before 2a) is only NOTED for
+the user's later manual testing - one dated line on 2b's list with the three cases' numbers; nothing fixed. **2.**
+Commit the Motor part now, with that test change (the Motor's tests, `tests/test_motor_*.py`, the arena tests and
+`test_window.py` green first; pushed on `utility-build`). Then f, g, h (the 2a prompt; a new session takes over).
 
 **2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -1450,6 +1458,11 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   (forward) when mobs are close by"): with a mob within 100 px in front the moving jump was chosen 38 of 54 times, by
   the habit; 13 of 34 such hops landed past the mob. With 2a's backward shot as the way to make distance.
 - 5 casts at a mob already dying from our star in flight (counted, yet cast).
+- (2026-12-12, from 2a's arena; noted for the user's manual testing, nothing fixed) An approach that arrives within
+  0.2 s - a walk tap of a few px - then waits with its mob at the box's far end, or turns to another mob: 3 cases in
+  60 arena minutes (before 2a, seed 3: 61.6 s mob 18 at -2.9 px of 0.975 R, "wait", 0.163 s; 507.2 s mob 122 at
+  -2.2 px of 1.000 R, "wait", 0.194 s; after 2a, seed 1: 565.1 s mob 132 at -4.5 px of 1.000 R, "approach right",
+  0.157 s).
 - The user's finds, each dated.
 **Not 2b's:** the waiting with mobs on other floors (step 3); a map not recognised, a graph or a perception fault on
 a new map - written down for its owner (HANDOFF's open items), the run moved to another map.

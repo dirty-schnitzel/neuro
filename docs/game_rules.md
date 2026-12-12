@@ -133,6 +133,21 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   Source: `Physics.cpp:22, 93-96`, `PlayerStates.cpp:211-227`.
 - Ours: `nav/sim.py:13, 122` gravity 2000, cap 670 - **same** as RU. Air control and air drag: **missing** (the
   sideways speed is frozen at take-off, `sim.py:123`).
+- **Measured on Classic World (2026-12-12, PLAN-utility step 2a; `tools/brain/backshot_today.py` ->
+  `work\utility-plan\step2a\today*.json`; JenkinsJob2, Perion Street Corner, five stays, 128 casts): the hop keeps the
+  walk direction of the take-off - the other direction key pressed in the air turns the facing (the star flies that
+  way) and leaves the flight going on: 109 backward flights, a median 80 px back (p10 59; 25-131) against a forward
+  hop of 73-86 px. **The key that turns us must come one game frame (1/60 s) or more after the jump key-down**,
+  or the take-off can see both direction keys and the hop goes nowhere (or forward). The turning key (A) against the
+  jump key-down, with the away key (B) down at the jump key-down:
+  | A down | Flew back | In place | Forward |
+  |---|---|---|---|
+  | before the jump key | 2 | 5 | 0 |
+  | 0 to +16 ms | 10 | 2 | 1 |
+  | +16 to +30 ms | 6 | 0 | 0 |
+  | over +30 ms | 91 | 0 | 1 (its take-off frame logged before its key) |
+  On BK (`20261211_231719_1#0`) the same: A before the jump key 1 back, 2 in place. Used by: config `Motor.back_after_s`
+  (the backward jump-shot's cut and draws, `tools/brain/style_fit.py`, `neuro/motor/library.py`).
 
 ### A5. Landing, stopping, turning
 - **HC:** we land when the fall crosses the foothold under us (`FootholdTree.cpp:121-138`); on landing the state

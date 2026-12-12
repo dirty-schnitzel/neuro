@@ -86,6 +86,8 @@ def intent_of(g: dict):
     k = g["kind"]
     if k == "jump_shot":
         return G.JumpShot(side, bool(g.get("moving")), step)
+    if k == "back_shot":
+        return G.BackShot(side)
     if k == "held_shot":
         return G.HeldShot(side, int(g["n"]), bool(g.get("chord")), step)
     if k == "ground_shot":
@@ -113,10 +115,12 @@ def acts_of(res: dict) -> list:
         prev = walks[n - 1] if n else None
         turn = bool(w.get("turn")) and prev is not None and prev["up"] == "turn"
         if w["dn"] == "hold":
+            # a key held walking away that a backward jump-shot lets go (`back_g`): that shot waits for it (run_motor)
+            mine = {"back_g": w["back_g"]} if w["up"] == "back" and "back_g" in w else {}
             if turn:
-                acts.append({"t": min(prev["b"], w["a"]), "kind": "swap", "old": prev["k"], "new": w["k"]})
+                acts.append({"t": min(prev["b"], w["a"]), "kind": "swap", "old": prev["k"], "new": w["k"], **mine})
             else:
-                acts.append({"t": w["a"], "kind": "hold+", "k": w["k"]})
+                acts.append({"t": w["a"], "kind": "hold+", "k": w["k"], **mine})
         else:
             c = carried.setdefault(w["g"], {})
             if w["dn"] == "lead" and w["up"] in ("hold", "turn"):
@@ -125,12 +129,17 @@ def acts_of(res: dict) -> list:
                 c["drops"] = prev["k"]
         if w["up"] == "hold":
             acts.append({"t": w["b"], "kind": "hold-", "k": w["k"]})
+        elif w["up"] == "back" and w["dn"] != "back":      # held walking away: a backward jump-shot lets it go
+            carried.setdefault(w["back_g"], {})["drops"] = w["k"]
     for a, b, k in res["uds"]:
         acts += [{"t": a, "kind": "hold+", "k": k}, {"t": b, "kind": "hold-", "k": k}]
     for g in res["gestures"]:
         if g["kind"] == "turn" or (g["kind"] == "jump" and g.get("noop")):
             continue                                       # (a jump press that does nothing: the Motor makes none)
-        first = g["t"] - (max(0.0, g["lead"]) + max(0.0, g.get("tgap", 0.0)) if "lead" in g else 0.0)
+        if g["kind"] == "back_shot":                       # its first key: B's own press
+            first = g["t"] + min(0.0, g.get("bd", 0.0))
+        else:
+            first = g["t"] - (max(0.0, g["lead"]) + max(0.0, g.get("tgap", 0.0)) if "lead" in g else 0.0)
         acts.append({"t": first, "kind": "play", "g": g, **carried.get(g["i"], {})})
     return sorted(acts, key=lambda a: a["t"])
 
@@ -153,6 +162,11 @@ def run_motor(acts: list, state, style: dict, roles: dict, t0: float, t1: float,
     lead_hold = (P + PROC[0] + EPS) if humanize else PROC[0] + EPS
     plays = sorted((a for a in acts if a["kind"] == "play"), key=lambda a: a["t"])
     holds = sorted((a for a in acts if a["kind"] != "play"), key=lambda a: a["t"])
+    # a backward jump-shot made walking away waits for its away key to be handed over as held (`back_g`): asked
+    # before it - one that follows a shot is asked once that shot has begun -, the Motor would plan B's own press and
+    # the held key handed later would keep that press down with nothing to let it go (PLAN-utility step 2a). The
+    # live brain hands nothing between a gesture asked and its end (nothing is re-planned in the air)
+    waiting = {a["back_g"] for a in holds if "back_g" in a}
 
     def advance(until):
         while True:
@@ -186,7 +200,7 @@ def run_motor(acts: list, state, style: dict, roles: dict, t0: float, t1: float,
             a = plays[i]
             g = a["g"]
             follows = bool(g.get("after"))
-            if (body_t > tk) if follows else (a["t"] - react > tk):
+            if ((body_t > tk) if follows else (a["t"] - react > tk)) or (g["kind"] == "back_shot" and g["i"] in waiting):
                 break
             i += 1
             h = m.play(intent_of(g), ("free", None) if follows else None)
@@ -195,10 +209,12 @@ def run_motor(acts: list, state, style: dict, roles: dict, t0: float, t1: float,
                 continue
             if a.get("drops"):
                 held.discard(a["drops"])
+            if g["kind"] == "back_shot":                   # both walk keys are the gesture's now (as the live
+                held -= {roles.get(k, k) for k in G.WALK}  # brain's Combat lets its walk go: PLAN-utility step 2a)
             if a.get("keep"):
                 held.add(a["keep"])
             handles.append((g, h))
-            if g["kind"] in ("jump_shot", "ground_shot", "held_shot", "jump"):
+            if g["kind"] in ("jump_shot", "back_shot", "ground_shot", "held_shot", "jump"):
                 body_t = h.t
                 lags_t.append(g["t"])
                 lags.append(h.t - g["t"])
@@ -213,6 +229,7 @@ def run_motor(acts: list, state, style: dict, roles: dict, t0: float, t1: float,
                 held.add(a["new"])
             else:
                 (held.add if a["kind"] == "hold+" else held.discard)(roles.get(a["k"], a["k"]))
+            waiting.discard(a.get("back_g"))
             m.hold(set(held))
         k += 1
     m.hold(set())

@@ -53,10 +53,25 @@ def make_style(n=60, seed=0) -> dict:
             ground.append(g)
         held += [{"s": 0, "t": i, "sw": sw, "walk": 0, "chord": i % 2, "n": 2 + i % 3, "ex": 0.2 + 0.05 * i,
                   **({"off": 0.06, "jh": 0.18} if i % 2 else {})} for i in range(8)]
+    back = []                                            # (its own generator: the other kinds' values stay as they were)
+    rb = random.Random(seed + 100)
+    for sw in (0.60, 0.75):
+        for i in range(40):                              # PLAN-utility step 2a: B down, the jump, A after it, the attack
+            c = {"s": 0, "t": i, "sw": sw, "walk": i % 4 == 3, "jh": 0.15 + rb.uniform(-0.03, 0.03),
+                 "ah": 0.10 + rb.uniform(-0.03, 0.05), "ad": rb.uniform(0.007, 0.12), "bo": rb.uniform(0.022, 0.1),
+                 "wh": rb.uniform(0.08, 0.32)}
+            c["aa"] = rb.uniform(0.02, min(0.2, 0.24 - c["ad"]))      # (the attack inside the cut's chord: 0.25 s)
+            c["walk"] = int(c["walk"])
+            c["off"] = c["ad"] + c["aa"]
+            if not c["walk"]:
+                c["bd"] = -rb.uniform(0.06, 0.30)
+            if i % 2:
+                c.update(after="shot", gap=0.11 + rb.uniform(-0.05, 0.05))
+            back.append(c)
     return {
         "name": "test", "sources": [], "device": {"period_ms": 7.5},
         "gestures": {
-            "jump_shot": js, "jump": jumps, "ground_shot": ground, "held_shot": held,
+            "jump_shot": js, "jump": jumps, "ground_shot": ground, "held_shot": held, "back_shot": back,
             "tap": [{"s": 0, "t": i, "h": 0.10 + r.uniform(-0.04, 0.06)} for i in range(40)],
             "turn": [{"s": 0, "t": i, "g": r.uniform(-0.06, 0.12)} for i in range(40)],
             "loot": [{"s": 0, "t": i, "walk": i % 2, "n": 3 + i % 6, "h": [0.085 + r.uniform(-0.02, 0.02) for _ in range(3 + i % 6)],
@@ -392,6 +407,122 @@ def test_a_turn_inside_a_gesture_lets_the_other_key_go():
     assert "tgap" in h.draw and close(rig.downs("right")[0] - rig.ups("left")[0], h.draw["tgap"], 1e-6) \
         or rig.ups("left")[0] <= rig.downs("left")[0] + KEY_GAP + 1e-9
     assert rig.m.want == {"right"} and rig.m.held() == {"right"}
+
+
+# ---------------------------------------------------------------------------------------------------- the backward shot
+def test_a_backward_jump_shot_turns_away_jumps_and_shoots_back():
+    """PLAN-utility step 2a: the walk key away from the mob (B), the jump key, the mob's side (A), B up, the attack -
+    as the drawn instance has them, from the jump key-down; nothing left down; we face the side shot."""
+    rig = Rig()
+    h = rig.m.play(G.BackShot("left"))
+    rig.run(3.0)
+    d = h.draw
+    (bd,), (jd,), (ld,), (ad,) = rig.downs("right"), rig.downs("shift"), rig.downs("left"), rig.downs("space")[:1]
+    assert bd < jd < ld < rig.ups("right")[0] and ld < ad and h.draw["walk"] == 0
+    assert close(bd - jd, d["bd"]) and close(ld - jd, d["ad"]) and close(rig.ups("right")[0] - ld, d["bo"])
+    assert close(rig.ups("left")[0] - ld, d["wh"]) and close(ad - ld, d["aa"]) and close(ad - jd, d["off"])
+    assert close(rig.ups("shift")[0] - jd, d["jh"]) and close(rig.ups("space")[0] - ad, d["ah"])
+    assert h.casts == [ad] and h.takeoff == jd and not h.refused
+    assert rig.m.held() == set() and rig.m.want == set() and rig.m.expect.facing(rig.t) == "left"
+
+
+def test_a_backward_jump_shot_walking_away_presses_no_away_key_and_lets_it_go():
+    rig = Rig()
+    rig.m.hold({"right"})                                  # walking away from the mob on the left
+    rig.run(1.0)
+    h = rig.m.play(G.BackShot("left"))
+    rig.run(4.0)
+    assert len(rig.downs("right")) == 1 and "bd" not in h.draw     # (the walk context: the pool's own back-off)
+    ld = rig.downs("left")[0]
+    assert rig.downs("shift")[0] < ld and close(rig.ups("right")[0] - ld, h.draw["bo"])
+    assert rig.m.want == set() and rig.m.held() == set()
+
+
+def test_a_backward_jump_shot_presses_the_away_key_itself_when_its_hold_is_ending():
+    """B down but its release already planned (the brain let it go a moment ago) is not held: the gesture presses B
+    again itself, after that release - B is down at the jump key-down (step 2a's grader: 10 shots in 342 lost so)."""
+    rig = Rig()
+    rig.m.hold({"right"})
+    rig.run(1.0)
+    rig.m.hold(set())                                      # let go; its key-up not sent yet
+    h = rig.m.play(G.BackShot("left"))
+    rig.run(4.0)
+    (b0, b1), (u0, u1), (jd,) = rig.downs("right"), rig.ups("right"), rig.downs("shift")
+    assert "bd" in h.draw and u0 + KEY_GAP - 1e-9 <= b1 < jd < u1 and rig.downs("left")[0] > jd
+
+
+def test_a_backward_jump_shot_asked_just_after_its_away_key_keeps_that_press():
+    """The away key (B) asked held, the backward shot asked before B's press has gone down (the next tick): the
+    gesture's later release of B must not cancel the press - B goes down, and comes up after A's down (2a's
+    diagnosis: the shot then stayed in place)."""
+    rig = Rig()
+    rig.m.hold({"right"})                                  # its key-down is still to be sent
+    h = rig.m.play(G.BackShot("left"), anchor=("free", None))
+    rig.run(3.0)
+    assert "bd" not in h.draw and len(rig.downs("right")) == 1
+    (bd,), (bu,), (jd,), (ld,) = rig.downs("right"), rig.ups("right"), rig.downs("shift"), rig.downs("left")
+    assert bd < jd < ld < bu and close(bu - ld, h.draw["bo"]) and rig.m.held() == set()
+
+
+def test_a_backward_jump_shot_lets_the_mob_sides_key_go_first():
+    rig = Rig()
+    rig.m.hold({"left"})                                   # walking up to the mob on the left
+    rig.run(1.0)
+    rig.m.play(G.BackShot("left"))
+    rig.run(4.0)
+    (lu0, lu1), (ld0, ld1) = rig.ups("left"), rig.downs("left")
+    assert lu0 < rig.downs("shift")[0] < ld1 and ld0 < 1.0     # let go before the jump, pressed again after it
+    assert rig.m.held() == set()
+
+
+def test_a_backward_draw_never_puts_the_mob_side_key_before_the_jump_key():
+    """The user, 2026-12-12 (answer 3): the gesture always has A after the jump key. Every draw keeps A's down inside
+    the recorded range (none before the jump), both keys down together (B's up after A's down), the attack after A -
+    over many draws with humanizing on, and nothing replayed."""
+    lib = Library(make_style(), seed=3, humanize=True)
+    rec = lib.kinds["back_shot"]
+    for prefer in ({"walk": 0, "after": "shot"}, {"walk": 1, "after": None}):
+        for _ in range(800):
+            d = lib.draw("back_shot", 0.75, prefer)
+            assert d["ad"] >= min(i["ad"] for i in rec) > 0 and d["bo"] > 0 and d["aa"] > 0
+            assert close(d["off"], d["ad"] + d["aa"], 1e-9)
+            assert d["off"] <= max(i["off"] for i in rec) + 1e-9 and d["aa"] >= min(i["aa"] for i in rec) - 1e-9
+            a = lib._times("back_shot", d)
+            for src in rec:
+                b = lib._times("back_shot", src)
+                same = [abs((a[i + 1] - a[i]) - (b[i + 1] - b[i])) < 1e-4 for i in range(3)]
+                assert not (same[0] and same[1]) and not (same[1] and same[2])
+    rig = Rig(humanize=True, seed=11)
+    for _ in range(60):
+        rig.m.play(G.BackShot("left"), anchor=("free", None))
+        rig.run(rig.t + 1.2)
+    jd, ld = rig.downs("shift"), rig.downs("left")
+    assert len(jd) == len(ld) == 60 and all(a < b for a, b in zip(jd, ld))
+
+
+def test_no_backward_draw_puts_A_within_one_game_frame_of_the_jump_key():
+    """docs/game_rules.md A4 (2026-12-12): the turning key one game frame or more after the jump key-down, or the hop
+    can go nowhere - the user's answer 2: such instances are left out (config Motor.back_after_s), whatever the style
+    holds (this one has A from 7 ms after the jump key)."""
+    margin = MotorCfg().back_after_s
+    assert abs(margin - 1 / 60) < 1e-9
+    assert min(i["ad"] for i in make_style()["gestures"]["back_shot"]) < margin       # (the style does hold some)
+    for humanize in (False, True):
+        lib = Library(make_style(), seed=4, humanize=humanize)
+        for prefer in ({"walk": 0, "after": "shot"}, {"walk": 1, "after": None}):
+            assert all(lib.draw("back_shot", sw, prefer)["ad"] >= margin for sw in (0.60, 0.75) for _ in range(300))
+    rig = Rig(humanize=True, seed=12)
+    for _ in range(60):
+        rig.m.play(G.BackShot("left"), anchor=("free", None))
+        rig.run(rig.t + 1.2)
+    assert all(b - a >= margin - 1e-9 for a, b in zip(rig.downs("shift"), rig.downs("left")))
+
+
+def test_a_backward_jump_shot_is_refused_without_one_in_the_style():
+    style = make_style()
+    del style["gestures"]["back_shot"]
+    h = Rig(style=style).m.play(G.BackShot("left"))
+    assert h.refused and "back_shot" in h.why
 
 
 # ---------------------------------------------------------------------------------------------------- the frame rule

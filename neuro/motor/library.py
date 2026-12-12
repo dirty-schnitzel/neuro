@@ -43,9 +43,15 @@ SAME = 0.00015                  # s: two gaps this close are "the same to 0.1 ms
 # a kind's times (moved by the smoothing); the holds its speed score is made of and its tempo's family
 TIMES = {"jump_shot": ("off", "jh", "ah", "gap", "lead", "tgap", "wup"), "jump": ("jh", "gap", "lead", "tgap", "wup"),
          "ground_shot": ("ah", "gap", "lead", "tgap", "wup"), "held_shot": ("off", "jh", "gap", "ex"),
+         # the backward jump-shot (gestures.BackShot): its walk keys' times are kept as intervals that cannot cross -
+         # A's down after the jump key (`ad`), B's up after A's down (`bo`) - each smoothed inside its own recorded
+         # range, so a draw never puts A before the jump key (the user, 2026-12-12) nor B's up before A's down; the
+         # attack (`off`) inside its own range too, and then A's down no later than the attack less the least
+         # recorded `aa` (`_smooth`)
+         "back_shot": ("jh", "ah", "gap", "bd", "ad", "bo", "wh", "off", "aa"),
          "turn": ("g",), "tap": ("h",), "pot": ("h", "aj"), "basic": ("h",), "loot": (), "buff": ()}
-TEMPO = {"jump_shot": (("jh", "ah"), "hand"), "jump": (("jh",), "hand"), "ground_shot": (("ah",), "hand"),
-         "tap": (("h",), "walk"), "pot": (("h",), "pot")}
+TEMPO = {"jump_shot": (("jh", "ah"), "hand"), "back_shot": (("jh", "ah"), "hand"), "jump": (("jh",), "hand"),
+         "ground_shot": (("ah",), "hand"), "tap": (("h",), "walk"), "pot": (("h",), "pot")}
 LISTS = ("h", "g")              # a burst's holds and gaps (loot, buff)
 _INV = NormalDist().inv_cdf
 
@@ -97,8 +103,13 @@ class Pool:
 
 
 class Library:
-    def __init__(self, style: dict, seed: int | None = None, humanize: bool = True, smooth: float = 0.25):
+    def __init__(self, style: dict, seed: int | None = None, humanize: bool = True, smooth: float = 0.25,
+                 back_after_s: float | None = None):
+        """`back_after_s`: the backward jump-shot's turning key at least this long after the jump key - an instance
+        with it earlier is no instance of the kind (config Motor.back_after_s, a game rule: docs/game_rules.md A4)."""
+        from ..config import Motor as MotorCfg
         self.style, self.humanize, self.smooth = style, humanize, smooth
+        self.back_after = MotorCfg().back_after_s if back_after_s is None else back_after_s
         self.rng = random.Random(seed)
         self.kinds = style["gestures"]
         self.tempo = {f: (float(t.get("c", 0.0)), float(t.get("phi", 0.0))) for f, t in style.get("tempo", {}).items()}
@@ -122,7 +133,8 @@ class Library:
         key = (kind, None if swing is None else round(swing, 3), tuple((prefer or {}).items()), tuple(has), tuple(lacks))
         if key in self._pools:
             return self._pools[key]
-        items = [i for i in self.kinds.get(kind, ()) if all(h in i for h in has) and not any(x in i for x in lacks)]
+        items = [i for i in self.kinds.get(kind, ()) if all(h in i for h in has) and not any(x in i for x in lacks)
+                 and not (kind == "back_shot" and i.get("ad", math.inf) < self.back_after)]
         tiers = sorted({round(i["sw"], 3) for i in items if "sw" in i}, key=lambda s: abs(s - (swing or 0.0)))
         if swing is not None and tiers:
             take = []
@@ -212,7 +224,12 @@ class Library:
         for f in TIMES.get(p.kind, ()):
             if f in d:
                 d[f] = self._move(p, f, d[f], unit.get(f))
-        for f in ("x", "xj"):           # the presses that do nothing: [from the anchor, hold]
+        if p.kind == "back_shot" and "ad" in d and "off" in d:     # the attack after A's down, as recorded: A's
+            lo_aa = p.lo.get("aa", 0.0)                             # down moves back to leave the least `aa`
+            d["ad"] = max(p.lo.get("ad", d["ad"]), min(d["ad"], d["off"] - lo_aa))
+            d["off"] = max(d["off"], d["ad"] + lo_aa)               # (never above its range: each instance has
+            d["aa"] = d["off"] - d["ad"]                            # ad + aa = off, so lo_ad + lo_aa <= hi_off)
+        for f in ("x", "xj"):         # the presses that do nothing: [from the anchor, hold]
             if f in d:
                 d[f] = [[x0 + self.rng.gauss(0.0, 2 * MIN_SD), max(0.02, xh + self.rng.gauss(0.0, 2 * MIN_SD))]
                         for x0, xh in d[f]]

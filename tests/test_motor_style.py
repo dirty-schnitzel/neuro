@@ -115,6 +115,91 @@ def test_the_walk_keys_a_gestures_own_press_a_turn_a_tap():
     assert isinstance(rs.intent_of(first), G.JumpShot) and rs.intent_of(first).step and not rs.intent_of(second).step
 
 
+def test_a_backward_jump_shot_is_its_own_gesture():
+    """PLAN-utility step 2a: the walk key AWAY from the mob (B) down at the jump key-down, the mob's side (A) pressed
+    after it and before the attack -> `back_shot`, its keys timed from the jump key-down; B and A are the gesture's
+    own (no tap, no turn, no hold of the brain's)."""
+    # turned away and hopped: B (right) pressed fresh 0.15 s before the jump
+    res = sf.cut(stream(("right", 0.85, 0.25), ("shift", 1.00, 0.15), ("left", 1.06, 0.21), ("space", 1.18, 0.10)),
+                 KEY_ROLE, STATE)
+    assert kinds(res) == ["back_shot"]
+    g = res["gestures"][0]
+    assert g["side"] == "left" and g["walk"] == 0 and close(g["t"], 1.00)
+    assert close(g["bd"], -0.15) and close(g["ad"], 0.06) and close(g["bo"], 1.10 - 1.06) and close(g["wh"], 0.21)
+    assert close(g["aa"], 0.12) and close(g["off"], 0.18) and close(g["jh"], 0.15) and close(g["ah"], 0.10)
+    assert not any(k in g for k in ("lead", "wup", "tgap", "moving"))
+    assert [(w["dn"], w["up"]) for w in res["walks"]] == [("back", "back"), ("back", "back")]
+    (a,) = rs.acts_of(res)
+    assert a["kind"] == "play" and a["g"] is g and close(a["t"], 0.85, 1e-9) and "drops" not in a   # from B's press
+    assert rs.intent_of(g) == G.BackShot("left")
+    # walking away first: B down 1.0 s before the jump is the brain's held key - the gesture lets it go
+    res = sf.cut(stream(("right", 0.00, 1.10), ("shift", 1.00, 0.15), ("left", 1.06, 0.21), ("space", 1.18, 0.10)),
+                 KEY_ROLE, STATE)
+    g = res["gestures"][0]
+    assert kinds(res) == ["back_shot"] and g["walk"] == 1 and "bd" not in g and close(g["bo"], 0.04)
+    assert [(w["dn"], w["up"]) for w in res["walks"]] == [("hold", "back"), ("back", "back")]
+    acts = rs.acts_of(res)
+    assert [(a["kind"], a.get("k"), a.get("drops")) for a in acts] == [("hold+", "right", None), ("play", None, "right")]
+    # A pressed BEFORE the jump key or within one game frame after it (docs/game_rules.md A4: the hop can go
+    # nowhere), or B let go before it: no backward gesture (the keys rule - the user, 2026-12-12, answers 3 and 2)
+    for ev in (stream(("right", 0.85, 0.25), ("left", 0.98, 0.25), ("shift", 1.00, 0.15), ("space", 1.18, 0.10)),
+               stream(("right", 0.85, 0.25), ("shift", 1.00, 0.15), ("left", 1.012, 0.21), ("space", 1.18, 0.10)),
+               stream(("right", 0.60, 0.35), ("shift", 1.00, 0.15), ("left", 1.06, 0.21), ("space", 1.18, 0.10))):
+        got = kinds(sf.cut(ev, KEY_ROLE, STATE))
+        assert "jump_shot" in got and "back_shot" not in got
+
+
+def test_a_stretch_of_backward_shots_is_re_synthesized_as_backward_shots():
+    """The harness hands the Motor the user's held keys around a backward shot: once it is played both walk keys are
+    the gesture's (as the live brain does: Combat lets its walk go), so a held key coming later cannot take the
+    gesture's own A press over (step 2a's grader: 15 shots in 342 lost so)."""
+    ev, t = [], 1.0
+    for _ in range(12):                                    # walking up to the mob (A = left) past B's down, an up key
+        ev += [("left", t - 0.80, 0.70), ("up", t - 0.15, 0.60), ("right", t - 0.20, 0.30), ("shift", t, 0.15),
+               ("left", t + 0.06, 0.21), ("space", t + 0.18, 0.10)]
+        t += 2.5
+    ev = stream(*ev)
+    state = sf.State(const=(0.75, 0.563))
+    res = sf.cut(ev, KEY_ROLE, state, 0.0, t)
+    assert kinds(res).count("back_shot") == 12
+    style = make_style()
+    for seed in (1, 2, 3):
+        bot = rs.run_motor(rs.acts_of(res), state, style, ROLES, 0.0, t, seed=seed)
+        assert kinds(sf.cut(bot["keys"], KEY_ROLE, state, 0.0, t + 3.0)).count("back_shot") == 12, seed
+
+
+def test_a_backward_shot_walking_away_after_a_shot_keeps_its_away_key_held():
+    """A backward shot that FOLLOWS a shot is asked once the shot before has begun - before the user's walk-away
+    key (B, held 0.45 s before the jump) is handed over. The harness hands that held key before it asks the shot, so
+    the Motor sees B held and lets it go itself, as the user did; never a B press of the gesture's made a held key
+    with nothing to let it go (step 2a's diagnosis: 29 of 148 read back with B held 0.8-4 s)."""
+    ev, t = [], 1.5
+    for _ in range(12):
+        ev += [("shift", t - 1.0, 0.15), ("space", t - 0.95, 0.10),          # a jump-shot in place, then the backward one
+               ("right", t - 0.45, 0.55), ("shift", t, 0.15), ("left", t + 0.06, 0.21), ("space", t + 0.18, 0.10)]
+        t += 2.0
+    ev = stream(*ev)
+    state = sf.State(const=(0.75, 0.563))
+    res = sf.cut(ev, KEY_ROLE, state, 0.0, t)
+    backs = [g for g in res["gestures"] if g["kind"] == "back_shot"]
+    assert len(backs) == 12 and all(g["walk"] == 1 and g.get("after") == "shot" for g in backs)
+    for seed in (1, 2, 3):
+        bot = rs.run_motor(rs.acts_of(res), state, make_style(), ROLES, 0.0, t, seed=seed)
+        got = [g for g in sf.cut(bot["keys"], KEY_ROLE, state, 0.0, t + 3.0)["gestures"] if g["kind"] == "back_shot"]
+        assert len(got) == 12, seed
+        long = [round(g["ad"] + g["bo"] - g["bd"], 3) for g in got if "bd" in g and g["ad"] + g["bo"] - g["bd"] > 0.5]
+        assert not long, (seed, long)
+
+
+def test_the_hands_tempo_counts_a_backward_shot_as_a_chord():
+    """The re-cut must not move the hand's tempo (M2's gate judged it): a backward shot keeps its place among the
+    chords whose two holds the speed score is made of."""
+    r = random.Random(5)
+    body = [{"kind": "jump_shot", "jh": r.uniform(0.12, 0.2), "ah": r.uniform(0.08, 0.15)} for _ in range(9)]
+    back = [dict(g, kind="back_shot") if i in (2, 6) else g for i, g in enumerate(body)]
+    assert np.allclose(sf.speed_scores(back), sf.speed_scores(body)) and len(sf.speed_scores(back)) == 9
+
+
 def test_bursts_potions_and_buffs():
     res = sf.cut(stream(("z", 1.00, 0.08), ("z", 1.17, 0.09), ("z", 1.34, 0.08), ("z", 3.00, 0.08),
                         ("shift", 5.00, 0.17), ("delete", 5.30, 0.11), ("delete", 9.00, 0.12),

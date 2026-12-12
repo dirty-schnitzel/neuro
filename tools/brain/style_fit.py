@@ -13,6 +13,11 @@ and the re-synthesis harness (resynth.py) its intents:
   jump_shot    an attack press within 0.25 s of a jump press (the chord): `off` attack-down minus jump-down, `jh`,
                `ah` the two holds, `x` the attack presses that follow within 0.3 s (double taps: [from the anchor,
                hold])
+  back_shot    the BACKWARD jump-shot (PLAN-utility step 2a; the keys rule, the user 2026-12-12): a chord whose walk
+               key away from the side shot (B) is down at the jump key-down and the side's own (A) goes down one game
+               frame or more after it (BACK_AFTER_S), before the attack - the hop goes away, the star to A. From the jump key-down: `bd` B's own down (none:
+               B was held walking away - `walk` 1), `ad` A's down, `bo` B's up after A's down, `wh` A's hold, `aa` the
+               attack after A's down; `off`, `jh`, `ah`, `x` as a chord's. B and A are the gesture's walk presses
   held_shot    an attack hold of 0.5 s or more: `n` the casts it gave by the game's rule (1 + whole swings in it),
                `ex` the rest as a share of a swing; `off`, `jh` when it is in a chord
   ground_shot  an attack press with no jump press near: `ah`, `x`
@@ -58,6 +63,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.append(str(HERE))
 from keys_anatomy import grid_diffs, load_keys, presses, stay_dir  # noqa: E402
+from neuro.config import Motor as MotorCfg  # noqa: E402
 from neuro.motor.gestures import OTHER, UPDOWN, WALK, family, roles_of  # noqa: E402
 
 CHORD_S = 0.25          # an attack press this near a jump press is its chord (keys_anatomy.py)
@@ -74,6 +80,10 @@ TURN_S = 0.5            # a change of direction: new-down within this of old-up 
 BURST_S = 0.4           # loot presses under this apart are one burst
 BUFF_S = 0.6            # taps of one buff key under this apart are one cast's
 LEAD_S = 0.25           # a walk key-down this long before the anchor is the gesture's own
+BACK_LEAD_S = 0.3       # a backward jump-shot's away key pressed this long before the jump key or less is the gesture's
+#                         own press; earlier, it was held walking away (the user's own split, 2026-12-12)
+BACK_AFTER_S = MotorCfg().back_after_s      # ... its turning key this long after the jump key-down or more: one game
+#                         frame (docs/game_rules.md A4) - earlier, the cast keeps its kind (the user, 2026-12-12)
 EARLY = 0.06            # a jump key-down this long before the body is free is not a run's (part 8: the earliest 0.035)
 REST = {"20261210_103325_2#0": (2762.0, 2911.0)}      # the reference's rest (PLAN-motor DECIDED 2026-12-08, 10)
 CAPS = {"JJ2": "20261210_001917_1#0", "M1": "20261126_200826_2#0", "M2": "20261126_202434_4#0",
@@ -124,6 +134,12 @@ def stretches() -> dict:
 
 
 FIT = ("REF1", "REF2", "REF4", "REF5", "REF7", "REF8", "JJ2-1", "JJ2-3", "M1", "M3")
+# captures made to show one move: only that kind's instances go into the fitted style (PLAN-utility step 2a: BK, the
+# user's backward jump-shots - the move emphasized, so never a source of the habit or of any other kind's hands)
+HANDS_ONLY = (("20261211_231719_1#0", None, ("back_shot",)),)
+# ... and the graded stretch of that kind: the user's recordings of 2026-12-12 (one side shot: graded on it, mirrored)
+BACK_GRADE = ("20261212_094755_1#0", "20261212_094818_2#0", "20261212_094825_3#0", "20261212_095133_4#0",
+              "20261212_102900_1#0")
 GRADE = {"REF3": ("REF1", "REF2", "REF4", "REF5", "REF7", "REF8"), "REF6": ("REF1", "REF2", "REF4", "REF5", "REF7", "REF8"),
          "JJ2-2": ("JJ2-1", "JJ2-3"), "M2": ("M1", "M3")}       # a graded stretch -> the fitted ones of its state
 
@@ -337,6 +353,34 @@ def cut(keys: list, key_role: dict, state, t0: float | None = None, t1: float | 
         g["moving"] = bool((g.get("side") in before) or ("lead" in g and "wup" not in g))
         if g["kind"] == "jump" and g.get("ctx") is None:
             g["ctx"] = "travel" if g["walk"] else "stand"
+    # ---------------- the backward jump-shot (PLAN-utility step 2a; the KEYS rule - the user, 2026-12-12): a chord
+    # whose walk key AWAY from the side shot (B) is down at the jump key-down while the side's own (A) goes down one
+    # game frame or more after it (BACK_AFTER_S) and before the attack. A's press is the gesture's; so is B's when it
+    # went down BACK_LEAD_S before the jump or
+    # less (else it was held walking away: the context `walk` 1, no `bd` - the gesture only lets it go). Its times,
+    # from the jump key-down: `bd`, `ad`, `bo` = B's up after A's down, `wh` = A's hold, `aa` = the attack after A's down
+    for gi, g in enumerate(G):
+        if g["kind"] != "jump_shot":
+            continue
+        na = bisect.bisect_right(wd, g["ta"]) - 1
+        if na < 0 or not g["t"] + BACK_AFTER_S <= walks[na]["a"] < g["ta"]:
+            continue
+        a_ = walks[na]
+        nb = next((n for n in range(na - 1, -1, -1) if walks[n]["k"] == OTHER[a_["k"]]
+                   and walks[n]["a"] < g["t"] < walks[n]["b"]), None)
+        if nb is None:
+            continue
+        b_ = walks[nb]
+        for k in ("lead", "wup", "tgap", "moving"):
+            g.pop(k, None)
+        fresh = b_["a"] >= g["t"] - BACK_LEAD_S
+        g.update(kind="back_shot", side=a_["k"], walk=0 if fresh else 1, ad=a_["a"] - g["t"], bo=b_["b"] - a_["a"],
+                 wh=a_["b"] - a_["a"], aa=g["ta"] - a_["a"])
+        if fresh:
+            g["bd"] = b_["a"] - g["t"]
+            b_["dn"], b_["g"] = "back", gi
+        b_["up"], b_["back_g"] = "back", gi
+        a_["dn"], a_["up"], a_["g"] = "back", "back", gi
     T = []                                                 # taps and turns
     for n, w in enumerate(walks):
         if w["dn"] == "hold" and w["b"] - w["a"] < TAP_S:
@@ -344,7 +388,7 @@ def cut(keys: list, key_role: dict, state, t0: float | None = None, t1: float | 
             w["g"] = len(G) + len(T)
             T.append({"kind": "tap", "t": w["a"], "h": w["b"] - w["a"], "side": w["k"]})
         p = walks[n - 1] if n else None
-        if p is not None and p["k"] != w["k"] and abs(w["a"] - p["b"]) < TURN_S:
+        if p is not None and p["k"] != w["k"] and abs(w["a"] - p["b"]) < TURN_S and w["dn"] != "back":
             w["tgap"] = w["a"] - p["b"]
             if p["up"] == "hold":                          # the old key's up is drawn with the new key's down
                 p["up"] = "turn"
@@ -410,6 +454,7 @@ def cut(keys: list, key_role: dict, state, t0: float | None = None, t1: float | 
 
 # ==================================================================================================== the fit
 KEEP = {"jump_shot": ("sw", "walk", "after", "gap", "off", "jh", "ah", "x", "xj", "lead", "tgap", "wup"),
+        "back_shot": ("sw", "walk", "after", "gap", "off", "jh", "ah", "x", "xj", "bd", "ad", "bo", "wh", "aa"),
         "held_shot": ("sw", "walk", "chord", "after", "gap", "off", "jh", "n", "ex", "lead", "tgap", "wup"),
         "ground_shot": ("sw", "walk", "after", "gap", "ah", "x", "lead", "tgap", "wup"),
         "jump": ("sw", "walk", "after", "gap", "jh", "ctx", "ud", "xj", "lead", "tgap", "wup"),
@@ -452,10 +497,11 @@ def acf(seqs: list, lags=range(1, 7), log: bool = True) -> dict:
 def speed_scores(body: list) -> list:
     """The body gestures of one stretch, in time order -> each one's speed score as the library ranks it: the
     standard score of its log hold among the stretch's gestures of its kind (a chord: of its two holds together,
-    scaled back to one standard deviation). A kind with under 8 gestures there is left out."""
+    scaled back to one standard deviation). A kind with under 8 gestures there is left out. A backward jump-shot is
+    a chord here (PLAN-utility step 2a: the re-cut moves no tempo)."""
     z = {}
-    for kind, fields in (("jump_shot", ("jh", "ah")), ("jump", ("jh",)), ("ground_shot", ("ah",))):
-        gs = [g for g in body if g["kind"] == kind]
+    for kinds, fields in ((("jump_shot", "back_shot"), ("jh", "ah")), (("jump",), ("jh",)), (("ground_shot",), ("ah",))):
+        gs = [g for g in body if g["kind"] in kinds]
         if len(gs) < 8:
             continue
         cols = []
@@ -504,24 +550,35 @@ def load(cap: str):
 
 
 def fit(sources: list, name: str) -> dict:
-    """`sources`: [(capture, (t0, t1) or None)] -> the style file's dict."""
+    """`sources`: [(capture, (t0, t1) or None[, kinds])] -> the style file's dict. A source with `kinds` gives only
+    those gestures' instances - nothing of its tempo, hand table or device (HANDS_ONLY: a capture made to show one
+    move, PLAN-utility step 2a)."""
     gestures = collections.defaultdict(list)
     seqs = collections.defaultdict(list)                   # family -> [one key's holds in a stretch, in order]
     hand_seqs = []                                         # [a stretch's body gestures' speed scores, in order]
     hand = collections.defaultdict(lambda: [0, 0])
     src, dev = [], []
     loaded = {}
-    for si, (cap, iv) in enumerate(sources):
+    for si, (cap, iv, *only) in enumerate(sources):
+        only = only[0] if only else None
         if cap not in loaded:
             loaded[cap] = load(cap)
         c, key_role, state = loaded[cap]
         t0, t1 = iv if iv else (c.stay["t"][0], c.stay["t"][1] + 1e-6)
         res = cut(c.keys, key_role, state, t0, t1)
         for g in res["gestures"]:
+            if only is not None and g["kind"] not in only:
+                continue
             if not (g["kind"] == "jump" and g.get("noop")):    # a jump press that does nothing is no gesture of the
                 gestures[g["kind"]].append(instance(g, si))    # Motor's (no jump key-down before the body is free)
-        hand_seqs.append(speed_scores([g for g in res["gestures"] if g["kind"] in ("jump_shot", "jump", "ground_shot")
-                                       and not g.get("noop")]))
+        if only is not None:
+            src.append({"cap": cap, "t": [round(t0, 1), round(t1, 1)], "character": c.profile.name, "kinds": list(only),
+                        "recorded": c.profile.path.name if c.profile.path else None, "weapon": c.profile.weapon,
+                        "minutes": round((t1 - t0) / 60, 2), **{k: sum(1 for g in res["gestures"] if g["kind"] == k)
+                                                                 for k in only}})
+            continue
+        hand_seqs.append(speed_scores([g for g in res["gestures"] if g["kind"] in ("jump_shot", "back_shot", "jump",
+                                                                                   "ground_shot") and not g.get("noop")]))
         ev = [e for e in c.keys if t0 <= e["t"] < t1]
         fam_of = {k: family(r) for k, r in key_role.items()}
         pr = presses(ev)
@@ -613,7 +670,7 @@ def main():
     a = ap.parse_args()
     if a.set == "fit":
         st = stretches()
-        sources = [(st[n][0], iv) for n in FIT for iv in st[n][1]]
+        sources = [(st[n][0], iv) for n in FIT for iv in st[n][1]] + list(HANDS_ONLY)
     elif a.set == "all":
         sources = [(c, None) for c in CAPS.values()]
     else:

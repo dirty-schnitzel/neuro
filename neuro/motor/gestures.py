@@ -11,6 +11,13 @@ The intents:
     JumpShot(side, moving)   the chord: the jump key, the attack key a moment later; `side` = where we shoot;
                              `moving` = the side's walk key is down through the jump (pressed by the gesture when
                              it is not down - the walk key's own down inside the gesture)
+    BackShot(side)           the BACKWARD jump-shot (PLAN-utility step 2a): the walk key AWAY from `side` (B) down
+                             before the jump key - the hop goes that way -, the walk key of `side` (A) pressed AFTER
+                             the jump key, B let go while A is down, the attack key: the star flies to `side`. B is
+                             not pressed when it is down already (walking away: the context `walk` 1); the gesture
+                             lets it go. Its draw, from the jump key-down: `bd` B's down (< 0), `ad` A's down (> 0
+                             always: the user, 2026-12-12), `bo` B's up after A's down, `wh` A's hold, `aa` the
+                             attack after A's down (`off` = ad + aa), `jh`, `ah`
     Jump(side, moving)       a jump with no shot
     GroundShot(side)         the attack key alone
     HeldShot(side, casts, jump)   the attack key kept down through `casts` casts (the game casts again with no new
@@ -77,6 +84,13 @@ class JumpShot:
 
 
 @dataclass(frozen=True)
+class BackShot:
+    side: str = "left"                  # where the star goes; the hop goes the other way
+    moving = False
+    kind = "back_shot"
+
+
+@dataclass(frozen=True)
 class Jump:
     side: str | None = None
     moving: bool = False
@@ -129,7 +143,7 @@ class BuffCast:
     kind = "buff"
 
 
-BODY = (JumpShot, Jump, GroundShot, HeldShot)       # these wait for the body to be free (E7, the rule of the rhythm)
+BODY = (JumpShot, BackShot, Jump, GroundShot, HeldShot)   # these wait for the body to be free (E7, the rhythm's rule)
 MIN_GAP = 0.012                                     # between a key's up and its next down inside one gesture
 
 
@@ -138,7 +152,7 @@ def events(intent, d: dict, swing: float, air: float | None = None) -> list:
     `swing` = our swing now (a held shot's length is counted in it). `air` = our air time: given, the instance's
     jump presses that do nothing (`xj`: a second press in mid-flight) are made too, inside OUR flight."""
     ev = []
-    if isinstance(intent, (JumpShot, Jump)) or (isinstance(intent, HeldShot) and intent.jump):
+    if isinstance(intent, (JumpShot, BackShot, Jump)) or (isinstance(intent, HeldShot) and intent.jump):
         ev += [(0.0, "jump", False), (d["jh"], "jump", True)]
         end = d["jh"]
         for x0, xh in (d.get("xj") or ()) if air is not None else ():
@@ -148,7 +162,12 @@ def events(intent, d: dict, swing: float, air: float | None = None) -> list:
                 break
             ev += [(x0, "jump", False), (x0 + xh, "jump", True)]
             end = x0 + xh
-    if isinstance(intent, (JumpShot, GroundShot, HeldShot)):
+    if isinstance(intent, BackShot):
+        away = OTHER[intent.side]
+        if "bd" in d:                                   # B's own press (none: it is down already, walking away)
+            ev.append((d["bd"], away, False))
+        ev += [(d["ad"] + d["bo"], away, True), (d["ad"], intent.side, False), (d["ad"] + d["wh"], intent.side, True)]
+    if isinstance(intent, (JumpShot, BackShot, GroundShot, HeldShot)):
         t = d.get("off", 0.0) if not isinstance(intent, GroundShot) and "jh" in d else 0.0
         if isinstance(intent, HeldShot):
             # the key stays down past the start of the last cast: (casts - 1) swings + the drawn share of one more

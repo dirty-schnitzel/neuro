@@ -36,7 +36,10 @@ THE GATE'S NUMBERS (`report`):
              go for nothing / swapped for the other side's while its mob was still seen, alive and beyond the distance
              drawn for it; `drawn_again` = a new distance drawn for the mob we were already walking up to; `presses` =
              the approach's own walk key presses with their hold (a press is the approach's when the last intent for
-             that key before its key-down was a `Walk`); `px_s` = our way over the approaches' time, an approach
+             that key before its key-down was a `Walk`), and for each under 0.2 s WHY it was let go (`short_why`:
+             "new shot" = the rule's own case, readings (a) and (b) of 2026-12-12; "at its distance" = the
+             approach's own arrival, allowed by the user 2026-12-12; `_approach`); `px_s` = our way
+             over the approaches' time, an approach
              running from its first `Walk` intent to the next shot handed over or to the first tick with no approach
              offered and none under way
 """
@@ -146,6 +149,7 @@ class Arena:
         self.flips = Counter()
         self.approaches: list = []              # [from, x then, until, x then] of each approach (the module's text)
         self._ap = None
+        self.endings: dict = {}                 # tick -> why an approach's walk key was let go there (`_approach`)
         self.hits_taken = self.kills = self.ticks = 0
         self.stop = None
 
@@ -376,9 +380,9 @@ class Arena:
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
         c = self.brain.combat
-        was_walk, was_ap = c.walk, c.approach
+        was_walk, was_ap, was_passed = c.walk, c.approach, set(c.passed)
         acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
-        self._approach(tk, us["x"], acts, was_walk, was_ap)
+        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed)
         if stop is not None:
             self.stop = stop
             self.motor.release_all()
@@ -388,14 +392,38 @@ class Arena:
         self.plays += [(tk, a) for a in acts if type(a).__name__ == "Play"]
         return True
 
-    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap) -> None:
-        """The approach's record (the module's text, `approach`)."""
+    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset()) -> None:
+        """The approach's record (the module's text, `approach`). `endings`: at a tick whose intents can let an
+        approach's walk key go (a shot handed over, or a Walk to another side or none), WHY - "new shot" = a shot
+        at a mob other than the approach's was offered that the approach had not been weighed against (`passed`:
+        PLAN-utility step 2's second close, readings (a) and (b)); "let go for nothing" / "side change" = a flip
+        while its mob was still valid; "at its distance" = its mob seen, alive and no longer beyond the distance
+        drawn (the approach's own arrival); "its mob gone"; "other"."""
         c, s = self.brain.combat, self.brain.situation
         names = [type(a).__name__ for a in acts]
         self.intents += [(tk, a) for a in acts if type(a).__name__ in ("Walk", "Play")]
         k = None if was_ap is None else next((k for k, m in enumerate(s.mob_id) if int(m) == was_ap[0]), None)
         valid = (k is not None and was_walk and bool(s.mob_seen[k]) and bool(s.mob_live[k])
                  and (float(s.mob_x[k]) - s.x) * was_walk - float(s.mob_half[k]) - was_ap[1] * s.f.reach > 0)
+        ends = [a for a in acts if type(a).__name__ == "Play" or (type(a).__name__ == "Walk" and a.side != was_walk)]
+        if was_ap is not None and was_walk and ends:
+            new = any(o.data["do"] == "shot" and o.data["target"] not in was_passed and o.data["target"] != was_ap[0]
+                      for o in c.opts)
+            flip = next((a for a in ends if type(a).__name__ == "Walk"), None)
+            there = k is not None and bool(s.mob_seen[k]) and bool(s.mob_live[k])     # (not valid: at its distance)
+            why = ("let go for nothing" if flip.side == 0 else "side change") if valid and "Play" not in names \
+                and flip is not None else "new shot" if new else \
+                ("at its distance" if there else "its mob gone") if not valid else "other"
+            ch = next((x["chosen"] for x in self.brain.log.get("choices", ()) if x["goal"] == "combat"), None)
+            if k is None:
+                how = "gone from the state"
+            elif not s.mob_seen[k] or not s.mob_live[k]:
+                how = f"seen {bool(s.mob_seen[k])}, live {bool(s.mob_live[k])}"
+            else:
+                over = (float(s.mob_x[k]) - s.x) * was_walk - float(s.mob_half[k]) - was_ap[1] * s.f.reach
+                how = f"{over:+.1f} px beyond the distance drawn ({was_ap[1]:.3f} R)"
+            self.endings[tk] = (why, f"mob {was_ap[0]}: {how}; chosen: {ch}; intents: "
+                                     + ", ".join(f"{type(a).__name__}({getattr(a, 'what', '')}{getattr(a, 'side', '')})" for a in ends))
         if valid and "Play" not in names:
             for a in acts:
                 if type(a).__name__ == "Walk" and a.side != was_walk:
@@ -413,7 +441,8 @@ class Arena:
 
     def approach_report(self) -> dict:
         side = {"left": -1, "right": 1}
-        presses, down = [], {}
+        presses, down, short = [], {}, []
+        ends = sorted(self.endings)
         for e in self.sent:
             if e["role"] not in side:
                 continue
@@ -421,17 +450,23 @@ class Arena:
                 down[e["role"]] = e["t"]
             elif e["role"] in down:
                 t0 = down.pop(e["role"])
-                last = next((a for t, a in reversed(self.intents) if t <= t0 and (
-                    type(a).__name__ == "Play" or a.side == side[e["role"]])), None)
-                if type(last).__name__ == "Walk":
+                last = next(((t, a) for t, a in reversed(self.intents) if t <= t0 and (
+                    type(a).__name__ == "Play" or a.side == side[e["role"]])), (None, None))
+                if type(last[1]).__name__ == "Walk":
                     presses.append(round(e["t"] - t0, 4))
+                    if e["t"] - t0 < 0.2:       # why it was let go: the last ending after its own Walk, before its up
+                        tk = next((t for t in reversed(ends) if last[0] < t <= e["t"]), None)
+                        why, how = self.endings[tk] if tk is not None else ("no ending found", "")
+                        short.append({"t": round(t0, 3), "hold": round(e["t"] - t0, 4), "why": why, "how": how,
+                                      "tick": tk})
         presses.sort()
         secs = sum(a[2] - a[0] for a in self.approaches)
         px = sum(abs(a[3] - a[1]) for a in self.approaches)
         return {"to_wait": self.flips["to_wait"], "sides": self.flips["sides"], "drawn_again": self.flips["drawn_again"],
                 "presses": {"n": len(presses), "min": presses[0] if presses else None,
                             "median": round(statistics.median(presses), 4) if presses else None,
-                            "max": presses[-1] if presses else None, "under_0.2": sum(1 for h in presses if h < 0.2)},
+                            "max": presses[-1] if presses else None, "under_0.2": sum(1 for h in presses if h < 0.2),
+                            "short_why": dict(Counter(x["why"] for x in short)), "short": short},
                 "approaches": len(self.approaches), "seconds": round(secs, 1),
                 "px_s": round(px / secs, 1) if secs else None, "walk_speed": float(self.reg["us.walk_speed"])}
 
