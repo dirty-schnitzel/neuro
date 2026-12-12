@@ -1,0 +1,67 @@
+# JenkinsJob2 AS RECORDED on 2026-12-11 - a frozen copy, never edited: the character's state in the captures named
+# under [recorded]. The live character is profiles/JenkinsJob2.toml (PLAN-motor.md E3, amended 2026-12-10: a
+# recording's timings are read against the facts of the character that made it). Copied from the live file as it
+# stood since 3366a74 (2026-12-11 12:32, level 14, Keen Eyes 9), before both captures were made that evening.
+
+[recorded]
+captures = ["20261211_224146_1#0",       # Perion Street Corner, 3.6 min (labels thief, slope, farming: PLAN-utility step 2, the box's depth)
+            "20261211_231719_1#0"]       # Perion Street Corner, 2.0 min (labels thief, backwards-jump-shot, farming: PLAN-utility step 2a)
+
+[character]
+name = "JenkinsJob2"
+job = 400                               # Thief, level 14
+speed = 100                             # the base value with the items only, no skills (PLAN-motor measurement 7)
+jump = 100
+tag = "../JenkinsJob2_tag.npy"
+weapon = "Beginner's Garnier"           # a claw, id 1472022, attackSpeed 5; no Booster at this job
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 1                               # 8 MP a cast
+use = "single"
+hold = true
+
+[[skill]]
+name = "Nimble Feet"                    # Speed +10 for 30 s at level 3, a cooldown of 3 minutes
+key = "1"
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Recovery"                       # HP +72 over 30 s at level 3, a cooldown of 2 minutes
+key = "2"
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Nimble Body"                    # a passive: accuracy and evasion
+level = 3
+
+[[skill]]
+name = "Keen Eyes"                      # a passive: the stars' range, +130 px at level 9 (a throw reaches 330 px)
+level = 9
+
+[[basic_action]]
+name = "attack"                         # the plain throw: a star, no MP
+key = "q"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
+
+[[basic_action]]
+name = "loot"
+key = "z"
+
+[[item]]
+name = "?"                              # an HP potion (the hotkey reader: item 2000000)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (+200 MP seen; the hotkey reader: item 2000003)
+key = "end"
+use = "mp"
