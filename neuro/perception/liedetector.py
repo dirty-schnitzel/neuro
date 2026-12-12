@@ -1,4 +1,5 @@
-"""The game's Lie Detector (an anti-bot test): seen by the title of its windows (the kinds known: see NAMES).
+"""The game's Lie Detector (an anti-bot test): seen by the title of its windows (the kinds known: see NAMES; seen
+live: the gold / black titles, the blue one, the sound kind's panel and its quiz).
 
 pkg_potions1: 52.4 s an announcement panel (bottom right, "5 sec until the Lie Detector mini-game starts"), then the
 mini-game window (centre, "find the ... and click its number"). Both carry the same small gold title. Matched on
@@ -27,8 +28,8 @@ NAMES = (# the small gold "LIE DETECTOR" of the announcement panel and the mini-
          # both), 1:1 from the client (AntiMacro.img lieDetector/back1: the letters + 1-2 px, over grey 96); 8 x 65
          "lie_detector_title.npy",
          # the sound kind (AntiMacro.img soundLieDetector: "N sec from now, the Lie Detector mini-game will begin.
-         # Ensure your Normal SFX is loud enough"): a larger yellow-green title, not seen live yet; 1:1 from the
-         # client, pasted on native frames >= 0.995, best false score 0.434
+         # Ensure your Normal SFX is loud enough"): a larger yellow-green title; 1:1 from the client, pasted on
+         # native frames >= 0.995, best false score 0.434; seen live 2026-12-12 (0.999), its quiz: the last entry
          "lie_detector_sound.npy",
          # a second kind (pkg_sight5, 55.5-82.3 s; the bot hunted on through it): a blue title bar with white
          # "The Lie Detector Mini-game" - on the announcement panel ("go to a safe place") and on the mouse game
@@ -43,7 +44,14 @@ NAMES = (# the small gold "LIE DETECTOR" of the announcement panel and the mini-
          # on an opaque white bar - the gold letters' font, the contrast reversed. 1:1 from the client (lieDetector/
          # back1, the letters + 1-2 px, tools/perc/ld/cut_native.py): both windows 1.000 anywhere, the screenshot
          # 1.000; best false 0.563 on 8641 native frames and on 14,556 of the bank (the ITEM INVENTORY title)
-         "lie_detector_black_title.npy")
+         "lie_detector_black_title.npy",
+         # the sound kind's quiz (the user's capture 20261212_094825_3, Perion Street Corner, 2026-12-12; the bank's
+         # 20261212_094825_3@ld1): after the sound kind's panel (lie_detector_sound.npy: 0.999), ~58 s of a quiz
+         # window ("Select the positions ...", two questions) with the same yellow-green title on a dark bar - but
+         # not the exported client's letters (78 x 9, not 80 x 9): the sound template scored 0.714 on it, so only
+         # the panel's 10 s were seen. Cut 1:1 from that capture (the letters + 1 px; the bar is opaque): 1.000 on
+         # every look at the quiz
+         "lie_detector_sound_quiz.npy")
 
 
 class GpuLieLook:

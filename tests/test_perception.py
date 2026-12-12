@@ -86,6 +86,22 @@ def test_the_white_guide_panel_of_the_new_client_is_seen_and_ships_with_the_bot(
     assert LieDetector.load(ASSETS).seen(frame)
 
 
+@pytest.mark.parametrize("name, at", [("lie_detector_sound_panel.png", (40, 40)),
+                                      ("lie_detector_sound_quiz.png", (35, 33))])
+def test_the_sound_kind_s_panel_and_its_quiz_window_are_seen_and_ship_with_the_bot(name, at):
+    """The user's capture 20261212_094825_3 (Perion Street Corner, 1:1 from the lossless video; the bank's section
+    20261212_094825_3@ld1): the sound kind's announcement panel (the yellow-green "LIE DETECTOR", the client's
+    soundLieDetector/stanby: 0.999) and then, for ~58 s, a quiz window with the same title on a dark bar ("Select the
+    positions ...", two questions). The quiz's letters are not the exported client's (78 x 9, not 80 x 9): the
+    sound template scored 0.714 there, under the bar, so the recorder saw 10 s of a 66 s Lie Detector."""
+    from neuro.perception.liedetector import LieDetector
+    from neuro.runtime.runner import ASSETS
+    frame = cv2.imread(str(FX / name))
+    s, loc = _lie().score(frame)
+    assert s >= 0.95 and abs(loc[0] - at[0]) <= 2 and abs(loc[1] - at[1]) <= 2
+    assert LieDetector.load(ASSETS).seen(frame)
+
+
 def test_the_blue_lie_detector_template_ships_with_the_bot():
     from neuro.perception.liedetector import LieDetector
     from neuro.runtime.runner import ASSETS
