@@ -5154,3 +5154,12 @@ Waiting on the user:
 - **To answer:** merge `motor-build` into `utility-build` (previewed: only HANDOFF.md and HISTORY.md conflict)?
   Utility step 1's two readings (PLAN-utility "Step 1": the brain's style in its own file; the HP row on the graded
   stretches together)? Was Beeperz's Critical Throw 0 in the recorded captures too (`profiles/recorded/`)?
+
+## 2026-12-13 - the bot's rate built and merged; 2b-0's nine lines answered (moved from HANDOFF.md)
+From "Decided by the user":
+- **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
+  30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
+From "Waiting on the user" (answered 2026-12-13: "yes all points approved" - PLAN-utility, "2b-0, measured", "The user's answers"):
+- **To answer: PLAN-utility "2b-0, measured", proposal lines 1-9** (the band and its numbers, the body test, the
+  moment, the near end and punch zone kept, the tracker's rectangle kept, the footage `--label star-shape`); the sheets:
+  `F:\dev\maple-corpus\work\utility-plan\step2b0\sheet_over_A_hit_band_none.png`, `sheet_named.png`.

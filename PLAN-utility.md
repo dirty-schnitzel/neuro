@@ -2225,6 +2225,48 @@ the top -114 against meowdb's -99, the bottom + 68 against + 43). meowdb's pages
 user's four links: the same numbers; its terrain line also says "Platforms are one-way: the line passes upward but
 is blocked downward" - not tried by the grade (only the wall), for the footage's reading.
 
+**2b-0, the build (2026-12-13): STOPPED at addition A (stop rule 1), before part d - nothing is built in neuro/, no
+test written. Line 3's reading of the moment is WORSE than `moment.txt`'s best row on all three captures; for the
+user's word.** The worktree was clean; every one of the nine lines had its answer. Script: `tools/brain/star_lag.py`
+(the pairs of `cases.pkl`, the band = `star_lib.MEOW`, a snapshot at the nearest frame as `star_build.snap` takes its
+moments); outputs `F:\dev\maple-corpus\work\utility-plan\step2b0\build\lag.txt`, `lag.json`.
+- **What was graded.** The band from our x and feet (and the mobs) at the key-down + the capture's own
+  `us.takeoff_lag_s` - the value that run measured, as the stored M1b pairs file keeps it (`motor\m1b\<NAME>_pairs.json`
+  `lag`; `pairs` not re-run): 0.030 s (n 432) on JenkinsJob2's reference, 0.054 s (n 276) on M2, 0.095 s (n 2,037) on
+  Beeperz's reference. Hits called hit / hits judged (the denominator moves by a few: a hit mob not seen live on that
+  frame is not judged); "wrong" = the hits the band refuses.
+| Capture | `moment.txt`'s best row | **At the registry's lag** | the lag - half a frame | - 1 frame (1 / 60 s) | - 2 frames | - 3 frames |
+|---|---|---|---|---|---|---|
+| JenkinsJob2's reference (lag 0.030) | 240 / 242 (2 wrong) at -0.033..0 s | **236 / 242 (6 wrong)** | 238 / 242 (4) | 238 / 242 (4) | 240 / 242 (2) | 240 / 242 (2) |
+| M2 (lag 0.054) | 74 / 74 (0) at 0 s | **70 / 72 (2 wrong)** | 71 / 72 (1) | 72 / 72 (0) | 73 / 73 (0) | 74 / 74 (0) |
+| Beeperz's reference (lag 0.095) | 917 / 942 (25) at +0.067..0.083 s | **912 / 938 (26 wrong)** | 917 / 941 (24) | 917 / 940 (23) | 912 / 942 (30) | 913 / 943 (30) |
+  The facts' rectangle at the lag's moment, beside: 242 / 242, 72 / 72, 922 / 938.
+- **Read.** The registry's lag puts the band 4, 2 and 1 hits under the best row - late on every capture: the best
+  moment lies before the first air frame's lag, by 0.030-0.063 s on JenkinsJob2's reference, about 0.054 s on M2 and
+  0.012-0.028 s on Beeperz's. The columns to the right are what-if rows, nothing is built on them: no one number of
+  frames taken off the lag reaches the best row on all three (one frame: 4 / 0 / 23 wrong - JenkinsJob2's still 2
+  worse; two frames: 2 / 0 / 30 - Beeperz's 5 worse). The measured lag holds a frame's age (PLAN-motor E7, 2) and
+  whatever the game takes between the jump key and the first frame in the air; an attack key's own lag is measured
+  nowhere on its own (`us.cast_lag_s` runs to the MP step, the server's answer: 0.113 / 0.159 / 0.195 s).
+- **Found in line 3's own wording, for the same word.** The line says two things of a jump-shot's rise: "the jump's
+  curve at the chord's offset after the jump key less the take-off lag" (the attack key taken where it is sent, the
+  jump taking off a lag later: the curve at offset - lag), and "the game takes the key at the key-down + the path's
+  lag, and that lag is the one `us.takeoff_lag_s` measures" (both keys a lag late: the two lags cancel, the curve at
+  the offset itself). At JenkinsJob2's chord (0.067 s) and lag (0.030 s) the two are 19 and 32 px of rise - more than
+  the band's half height at its start (12.25 px). The grade above is the second reading's; the first is the key-down
+  itself on the recordings' clock (`moment.txt`, o 0: 240 / 242, 74 / 74, 872 / 933 - Beeperz's 61 wrong against the best row's 25).
+- **Not done, waiting:** parts d and e (the fact `us.throw_band`, `situation.py`'s boxes, M1b's rows, the fit, the
+  open loop, the arena, the dry close casts, the suite), addition B (the arena's shape), E7's row and F3 (line 8),
+  2b-2's list cut down.
+- **For the user (one word decides how the build goes on):** (1) which moment the brain's boxes take - (a) the
+  registry's lag as line 3 reads it, the 4 / 2 / 1 hits accepted as measured; (b) the lag less one frame period
+  of the picture it was measured on (the frame's age the measured lag holds: 1 / 60 s on the recordings, the run's
+  own period live), accepted at JenkinsJob2's 2 hits under the best; (c) a
+  measurement first, by a subagent: the lag of the attack key itself on each capture (the first frame our star or
+  our throw's pose shows after the key-down - no pose of ours is read today, so it is a new reading off the frames),
+  then the build; (2) line 3's rise in a jump-shot - the curve at the chord's offset (the lags cancel) or at the
+  offset less the take-off lag.
+
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
