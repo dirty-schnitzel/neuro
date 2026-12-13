@@ -2063,7 +2063,9 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, 
   - 2b-1's overs gather where the mob's top is more than about 15 px below our feet at the release, and the band's
   bottom edge near its start is about 16 px above our feet: the close jump-shot's table and the slope misses (step
   2's C and D1, 2b-1's live run: 6 at a mob 5-65 px above us) may be one cause. **2b-0 = the star's shape**, one
-  executor session with a stop in it (its prompt before 2b-1b's): (1) measured on casts we have, nothing built, by a
+  executor session with a stop in it - **changed by the user, 2026-12-13 ("ok to change it to 2 different
+  sessions?"): two sessions, the measurement and the build, the user's OK between them** (their prompts before
+  2b-1b's): (1) measured on casts we have, nothing built, by a
   subagent - the facts' rectangle against the band; (2) the user's OK on the numbers (the box changes only on the
   user's word); (3) the build, tests first, M1b's rows again. The ground-shot-depth footage asked for 2b-2 is asked
   again only if part 1 says the casts we have cannot settle a band.
@@ -2312,7 +2314,7 @@ box), the stop rules - PLAN-motor.md E7 and "Step M1b" (the box's rows), docs/ga
 boxes), neuro/track/facts.py (`us.throw_box`), tools/brain/close_lib.py, close_tables.py, close_bot.py,
 tools/perc/track/replay_ranged.py. Nothing of a gate is restated by you.
 
-PART 1 - measure, build nothing in neuro/, then STOP for the user's OK.
+THE MEASUREMENT - build nothing in neuro/; the build is the next session's, on the user's OK.
 a. The source first: find meowdb's page on the throw's targeting (the user's session gave: it starts 65 px ahead, its
    centre 28 px above the feet, 1 px wider per 4 px forward, 20 px steps; called a "targeting search", not the hit
    area) and write what it says into docs/meowdb.md with the page, word for word where it gives numbers. If the page
@@ -2336,10 +2338,24 @@ b. Give the grade to a subagent (Opus or Sonnet, medium; the question, the data,
 c. A picture sheet of the cases the two shapes judge differently (the frames, both shapes drawn), its path named to
    the user; the numbers into the plan under "Steps 2a-2c" ("2b-0, measured"), with a proposal in numbered lines
    (the shape and each of its numbers, where it is measured from, what happens to the near end and to `game.punch_px`'s
-   edge). Then STOP: build nothing before the user's word on each line. A tracker or perception fault met on the way:
-   reported, not fixed (stop rule 4).
+   edge). Each line must stand on its own: the build is ANOTHER session's and knows only what the plan holds - every
+   number, where it is measured from, the script and the output file behind it. A tracker or perception fault met on
+   the way: reported, not fixed (stop rule 4).
+This session ENDS here (the user, 2026-12-13: two sessions): commit and push the tools and the plan, ask the user for
+their word on each line, and end with the `handoff` skill. Build nothing in neuro/.
+```
+```text
+Utility brain, step 2b-0, the build (the user, 2026-12-13; Opus, high). Needs "2b-0, measured" in the plan WITH the
+user's answer recorded to each line of its proposal - a line with no answer: ask, build nothing before it. Runs BEFORE
+2b-1b. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python: the main
+folder's .venv\Scripts\python.exe). Start only when the worktree is clean: `git status` first, else stop. Read
+PLAN-utility.md - B6, "Steps 2a-2c" from "2b-1, the build" to the end of "2b-0, measured" (the proposal and the
+answers), the 2b-0 measurement's prompt (what was asked), the stop rules - PLAN-motor.md E7 and "Step M1b" (the box's
+rows), docs/game_rules.md F2-F3, neuro/brain/utility/situation.py (the boxes), neuro/track/facts.py, the
+measurement's scripts in tools/brain/ and its outputs in F:\dev\maple-corpus\work\utility-plan\step2b0\. Nothing of a
+gate is restated by you.
 
-PART 2 - on the user's OK, only what is approved, as approved. Tests first, each seen failing on today's code.
+Only what is approved, as approved. Tests first, each seen failing on today's code.
 d. The shape is a fact of the registry (`us.throw_box` and what it needs; PLAN-motor E7), never a constant in the
    brain (stop rule 10: no number of one character); docs/game_rules.md F3 gains the rule, our footage first, meowdb
    second. situation.py's shot boxes (`box`, `box_floor`, `box_jump`, `box_back`) use it; neuro/track/events.py's own
