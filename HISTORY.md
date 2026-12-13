@@ -5146,3 +5146,11 @@ Waiting on the user:
 - **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, decba56): PLAN-motor M1 (`--motor new`), the amendment
   of 2026-12-10 (both plans, the profiles, `tools/brain/amend_*.py`), 1658114 (brain v2's claw throws 0-250 px). `dev` (with
   the 12-09 client patch's assets, b190a65) is not merged into it: its HANDOFF.md is a copy of this one. `bot-fps`: the rate session's; `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is): the two player fixes it graded.
+
+## 2026-12-13 - the handoff's order before 2b-0 (moved from HANDOFF.md)
+
+## START HERE (2026-12-11): PLAN-motor M2 DONE - next the merge into utility-build, utility step 1 live, M3
+**NEXT (the plan manager's order, PLAN-motor "Session prompts"): on the user's word merge `motor-build` into `utility-build`; PLAN-utility step 1's live 5 minutes (built, f02f521); M3 (Opus, medium) - Perion Street Corner's recognition first (Open items); then utility step 2 (Opus, xhigh)**
+- **To answer:** merge `motor-build` into `utility-build` (previewed: only HANDOFF.md and HISTORY.md conflict)?
+  Utility step 1's two readings (PLAN-utility "Step 1": the brain's style in its own file; the HP row on the graded
+  stretches together)? Was Beeperz's Critical Throw 0 in the recorded captures too (`profiles/recorded/`)?
