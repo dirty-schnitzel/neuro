@@ -19,7 +19,7 @@ its source.
 | **CO** | Cosmic, a GMS v83 server emulator (Java). Respawn, controller and aggro, damage checks, EXP, drops, potions | `C:\Users\Yoav\dev\v83-ref\Cosmic` (github.com/P0nk/Cosmic), paths below are under `src/main/java/` | `fec53bc7714dc0f1ae3f50b2986cdf2727e0912a` |
 | **RU** | github.com/neeerp/RustMS/issues/295: v83 player physics read out of the original client's movement code (`CVecCtrl`, a MapleLegends client). Read through a fetch that returned a structured account, not the verbatim text | the issue page | - |
 | **CW** | Our Classic World client files: `C:\Users\Yoav\dev\cw-data\export\` (XML) and `assets/mcw/` | - | export re-run 2026-11-21 |
-| **MW** | meowdb.com's MapleStory Classic guides (one author, a fan database; the user: "a very reputable source"). What each page says, its method and date, and each claim against our measurements: **`docs/meowdb.md`** | https://meowdb.com/msclassic/guides | read 2026-11-25 |
+| **MW** | meowdb.com's MapleStory Classic guides (one author, a fan database; the user: "a very reputable source"). What each page says, its method and date, and each claim against our measurements: **`docs/meowdb.md`** | https://meowdb.com/msclassic/guides | read 2026-11-25; eight pages re-read 2026-12-13 |
 
 Both clones are reading material (AGPL-3.0): nothing was built or run from them. Rules are in my own words.
 
@@ -425,8 +425,8 @@ servers of its family, not Classic World's.
   - **capacity = floor(W x (H - 450) x `mobRate` / 128,000)**, W = the map's left-to-right span - 40 px, H = its
     top-to-bottom span + 330 px (walls and floors not counted in the spans; which coordinates exactly - footholds
     or VR bounds - MW does not say), W at least 800, H - 450 at least 600, then held to **1..40**. One capacity for
-    all mob kinds of the map. Examples (solo): Ant Tunnel III 99 points, mobRate 0.5 -> 21; Henesys Hunting
-    Ground I 39, 0.9 -> 18.
+    all mob kinds of the map. Examples (solo): Ant Tunnel III 99 points, mobRate 0.6 -> 26 (the page of 2026-12-10;
+    it said 0.5 -> 21 before); Henesys Hunting Ground I 39, 0.9 -> 18.
   - **never more mobs than ready points.**
   - **players:** up to six share one player's capacity; each further player adds 0.75 mob, rounded down (MW says
     "past five" in one place and "from the seventh" in another). Timed bosses ignore the player count.
