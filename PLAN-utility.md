@@ -1795,6 +1795,10 @@ edge of the mob's body (0: our x inside it); "centre" = the mob's centre in fron
 3. **A jump-shot at a mob within 60 px:** the table above is recorded as measured and NOTHING is built for it in
    2b-1 - no line separates hit from over, and what the brain does there (stepping away to where every star hits) is
    PLAN-damage.md's.
+**Answered 2026-12-13 (the user): "3 points ok, measurement ok".** Lines 1, 2 and 3 are APPROVED as proposed - the
+punch zone 87 px by the mob's centre, reaching 11 px behind us; a mob whose centre is behind us at the release is the
+other side's target; nothing built in 2b-1 for a jump-shot within 60 px. The measurement is accepted as it stands. The
+2b-1 session builds lines 1 and 2 (its prompt, parts b-e) with no further question on them.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
