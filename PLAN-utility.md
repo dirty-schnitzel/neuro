@@ -2094,7 +2094,17 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, from 2b-1's build) **A moving jump-shot's box holds no progress of its own hop by the release** (about
   30 px): a mob that close in front is behind us at the release, and by 2b-1's near end no target of that throw. With
   the close jump-shot's table ("2b-1, measured") - what the brain does there is PLAN-damage's; the box's own value
-  stays on this list.
+  stays on this list. **Live (2b-1's run, `analyst\behind.txt`): these two and the mob's own walk are 19 of the 25 dry
+  casts with the mob's centre behind us at the release** - in front of `x_cast` by 0-60 px at the choice, the forecast
+  off by 15 / 61 / 103 px.
+- (2026-12-13, the user watching 2b-1's live run: "bot got knocked down to lower platform") **A jump-shot "in place"
+  0.04 s after a doubt turn tap travels a hop** (`runs\v2\utility_step2b1`, 29.86 s; `analyst\C2_drop1_sheet.png`):
+  the tap's right key 29.686-29.815 s, the jump key 29.855 s at x 531, 80 px travelled, past the floor's end (x 564)
+  and down a floor - no hit. `_room` is asked for a moving jump and for a jump-shot that must turn (M3's finding, the
+  turn's own tap), not for an in-place jump after the doubt tap. The bot never came back to its floor (step 3's).
+- (2026-12-13, 2b-1's live run) **6 more jump-shots at a Stump or Dark Stump 5-65 px ABOVE our feet on a slope** (gap
+  31-137 px, inside the facts' box) drew no number (`analyst\D_unknown_sheet.png`; 324.90, 459.37, 461.27 s looked
+  at) - "the box against the game", at a slope's lip above.
 - The user's finds, each dated.
 **Not 2b's:** the waiting with mobs on other floors (step 3); a map not recognised, a graph or a perception fault on
 a new map - written down for its owner (HANDOFF's open items), the run moved to another map.
