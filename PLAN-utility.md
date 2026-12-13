@@ -588,7 +588,8 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2** | **Combat: the shot, on one platform** (B6's shots generated from the profile - B16 -, the hold, the approach; the side; the rhythm by the anchor "free"; the expectations of B12; `tests/arena.py`) | **Tests:** Lucky Seven's options by name - moving jump-shot, jump-shot in place, ground shot, the hold - and none for a skill the profile lacks; the box and the punch zone on both sides for a reach of 300 and of 400; the box at our feet's height at the cast's moment (a mob on the platform above: inside it in a jump, outside it from the ground); no moving jump off the floor's end; nothing re-planned in the air; at most one turn a target. **Open loop, like the user** (fitted on M1, M3, JJ2's first and last thirds and REF's fitted parts; graded on M2, JJ2's middle third and REF's parts 3 and 6): the side = the user's on >= 83 % of casts with a mob in the box (keep-the-side: 84-97 % on the five captures); a shot is offered on the user's side at >= 90 % of their casts that had a mob in the box in front; the kind (moving, in place, ground, held) = the user's at least as often as the best single answer on every graded stretch, and >= 10 points above it where that answer is under 50 % (JJ2: 36 %; question 11); the drawn approach distance's p10 / p50 / p90 within 0.08 R of the user's first casts after an approach. **Arena** (run with JenkinsJob2's facts, the reference's and the final state's): the steady rhythm within 0.03 s of the swing + the style's gaps; no jump key-down before the body is free; no cast with no seen mob in the box beyond the habit's share. **Live, works on any character** (JenkinsJob2, one stretch of Perion Street Corner's long floor, 10 minutes): casts with an MP step of the profile's cost >= 95 %; 0 casts without a seen live mob whose body box is in the box, beyond the habit's air-shot share; the steady rhythm within 0.04 s of the swing + the style's gaps (0.91 s); 0 ground shots with a mob within the punch zone; 0 `profile` lines (B12); no death; nothing down at the end. **Like the user** (reported beside JJ2's reference): casts a mob reacted to (the user's 63 %), the kinds' shares (36 / 24 / 6 / 22), kills a minute (8.4 EXP steps) | xhigh |
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
-| **2b-1b** | **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
+| **2b-0** | **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
+| **2b-1b** | **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -2048,6 +2049,24 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, 
   end. Why before the damage plan: its baseline run (`utility_step2b1`) was 97 % off the starting floor, with 19 dry
   casts from the forecast and 5 waits of 4-8 s from the mark - 2b-1b ends with a new live 10 minutes, the damage
   plan's baseline.
+- **The tick-phase bound of the live rows (the user, 2026-12-13): "4.6"** - n x R^2 <= 4.6 (PLAN-motor E5 (e)), not
+  the old `R <= sqrt(3 / n)`.
+- **THE PLAN STOPS FOR THE STAR'S SHAPE: 2b-0, before 2b-1b (the user, 2026-12-13).** The user looked into "the box
+  against the game" in a session of their own and brought its proposal; their word: "Now the problem is clear, and
+  the plan needs to stop until we fix that". **The order: 2b-0, 2b-1b, the damage plan, 2b-2, 2c, step 3.** The
+  finding, as that session gave it (NOT in `docs/meowdb.md` yet and not checked by the manager - 2b-0 reads the page
+  and writes it there first): meowdb describes the throw's "targeting search" not as a rectangle but as a band that
+  widens forward - it starts 65 px ahead, its centre 28 px above the feet, 1 px wider per 4 px forward, in 20 px
+  steps; meowdb does not say that it is the hit area. Why it cannot wait for 2b-2, where "the box against the game"
+  was filed: the box decides which shots the brain is offered at all, so 2b-1b's live 10 minutes (the damage plan's
+  baseline) would be full of casts the game never takes; and the damage plan reads "what a close shot does" as a fact
+  - 2b-1's overs gather where the mob's top is more than about 15 px below our feet at the release, and the band's
+  bottom edge near its start is about 16 px above our feet: the close jump-shot's table and the slope misses (step
+  2's C and D1, 2b-1's live run: 6 at a mob 5-65 px above us) may be one cause. **2b-0 = the star's shape**, one
+  executor session with a stop in it (its prompt before 2b-1b's): (1) measured on casts we have, nothing built, by a
+  subagent - the facts' rectangle against the band; (2) the user's OK on the numbers (the box changes only on the
+  user's word); (3) the build, tests first, M1b's rows again. The ground-shot-depth footage asked for 2b-2 is asked
+  again only if part 1 says the casts we have cannot settle a band.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2282,8 +2301,62 @@ A gate missed, or stop rule 5 or 7 in the live run: stop with the numbers, no wo
 skill.
 ```
 ```text
+Utility brain, step 2b-0: the star's shape (the user, 2026-12-13: "the plan needs to stop until we fix that"; Opus,
+high). Runs BEFORE 2b-1b. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
+python: the main folder's .venv\Scripts\python.exe). Start only when the worktree is clean: `git status` first, else
+stop. Read PLAN-utility.md - measurement 7 (the throw's box), B6, "Step 2" (the live runs' C and D1: the slope and
+depth misses), "Steps 2a-2c" from "The order from 2026-12-13" to the end of "2b-1, the build" ("2b-1, measured" whole,
+the live run's tables, "THE PLAN STOPS FOR THE STAR'S SHAPE"), 2b-2's list ("the box against the game", the raised
+box), the stop rules - PLAN-motor.md E7 and "Step M1b" (the box's rows), docs/game_rules.md F2-F3, docs/meowdb.md,
+.claude/rules/gamedata.md (the sources' order: our footage > meowdb > v83), neuro/brain/utility/situation.py (the
+boxes), neuro/track/facts.py (`us.throw_box`), tools/brain/close_lib.py, close_tables.py, close_bot.py,
+tools/perc/track/replay_ranged.py. Nothing of a gate is restated by you.
+
+PART 1 - measure, build nothing in neuro/, then STOP for the user's OK.
+a. The source first: find meowdb's page on the throw's targeting (the user's session gave: it starts 65 px ahead, its
+   centre 28 px above the feet, 1 px wider per 4 px forward, 20 px steps; called a "targeting search", not the hit
+   area) and write what it says into docs/meowdb.md with the page, word for word where it gives numbers. If the page
+   says otherwise than these numbers, or is not found: say so and ask the user for the page before going on.
+b. Give the grade to a subagent (Opus or Sonnet, medium; the question, the data, what is ruled out, no expected
+   answer; its report as text with the method, n, the spread and "what surprised me"; scripts in tools/brain/, outputs
+   in F:\dev\maple-corpus\work\utility-plan\step2b0\). The question: which shape says best what a cast hits - the
+   facts' rectangle as built (reach R, feet 75 px above to 110 below, 2b-1's near end) or meowdb's band - on casts we
+   already have: the user's 20261213_101643_2#0 (229 casts, labelled hit / over / punch from the frames:
+   step2b1\casts.json); measurement 7's and M1b's stored pairs on the five captures (the hits' geometry - `pairs` is
+   not re-run); the bot's live runs utility_step2, utility_step2b, utility_step2a (close_bot.py's rows; every third
+   frame, JPEG: weaker) and utility_step2b1 (every frame, lossless: the 6 dry jump-shots at a mob 5-65 px above us,
+   the snails). Per shape: the hits it calls hits, the dry casts it calls misses, both wrong ways, by distance band
+   and by the mob's height against our feet, a cast a row; the band's own numbers fitted free on a part of the casts
+   and graded on the rest (stop rule 6), beside meowdb's. Three questions with numbers: do meowdb's numbers hold for
+   us; in a jump-shot, is the band measured from our feet at the star's release (or the key-down, or the floor); is
+   2b-1's near end still needed with the band. Their own lines: the four lip misses of step 2, 2b's 52.17 s, the
+   hunt's 16.27 / 17.21 / 22.15 s, the raised backward box (M2, 72.6 s), the mob's body against the band (its
+   centre, its nearest edge, its box - which the game seems to test). Is new footage needed to settle what is left
+   (the ground-shot-depth recording asked for 2b-2)? - say what and why, with the label and the actions.
+c. A picture sheet of the cases the two shapes judge differently (the frames, both shapes drawn), its path named to
+   the user; the numbers into the plan under "Steps 2a-2c" ("2b-0, measured"), with a proposal in numbered lines
+   (the shape and each of its numbers, where it is measured from, what happens to the near end and to `game.punch_px`'s
+   edge). Then STOP: build nothing before the user's word on each line. A tracker or perception fault met on the way:
+   reported, not fixed (stop rule 4).
+
+PART 2 - on the user's OK, only what is approved, as approved. Tests first, each seen failing on today's code.
+d. The shape is a fact of the registry (`us.throw_box` and what it needs; PLAN-motor E7), never a constant in the
+   brain (stop rule 10: no number of one character); docs/game_rules.md F3 gains the rule, our footage first, meowdb
+   second. situation.py's shot boxes (`box`, `box_floor`, `box_jump`, `box_back`) use it; neuro/track/events.py's own
+   judgement of a throw is changed only if the user's OK names it (it moves the tracker's events: PLAN-tracker step
+   5b's rows would have to be run again - say so in the proposal).
+e. PLAN-motor M1b's rows again beside its numbers; the utility, combat, hunt-loop and registry tests; the fit and the
+   open loop (`replay_combat.py fit`, `grade`) and the arena gate (--seconds 600 --seeds 1 2 3) beside 2b-1's numbers
+   (outputs in step2b0\, a new folder each) - a row worse than 2b-1's: stop with the numbers; offline, as 2b-1's part
+   c: of the bot's dry close casts in the four runs, how many would no longer be offered; the whole suite (the two
+   expected failures of `test_the_arena_is_never_stuck` stay as they are: 2b-1b's); `bot speed`. Commit and push.
+No live run here: 2b-1b's live 10 minutes follow and check the shape on slopes. 2b-2's list: "the box against the
+game" and the raised box cut down to what the grade left open, each by the user's word. Numbers into the plan under
+"Steps 2a-2c" ("2b-0"); a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
+```
+```text
 Utility brain, step 2b-1b: the forecast and the turn mark (the user, 2026-12-13; Opus, high). Runs BEFORE the damage
-plan session; 2b-1 is closed. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
+plan session and AFTER 2b-0 (the star's shape: if "2b-0" is not closed in the plan, say so and ask); 2b-1 is closed. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
 python: the main folder's .venv\Scripts\python.exe). Start only when the worktree is clean: `git status` first, else
 stop. Read PLAN-utility.md - B5, B6, B12, "Steps 2a-2c" from "2b-1, the build" to its end (the stuck case, the
 prototype, the live run's "behind" casts, "The stuck case live", the user's finds, "The turn mark", "The order from

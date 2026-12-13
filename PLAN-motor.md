@@ -1266,7 +1266,9 @@ JenkinsJob2's calculated facts, the simulated game; 100 seeds; the script in thi
 | the list's length | 54-55 s |
 **Asked of the user before the run, and answered (2026-12-11):** (1) the run row: "As written" - a miss is reported
 beside this table and decided then; (2) the tick row's bound - the row's `sqrt(3 / n)`, or E5 (e)'s 4.6 that replaced
-it in M2's gate: **not answered**; judged by the row's letter, both numbers given.
+it in M2's gate: **not answered**; judged by the row's letter, both numbers given. **Answered 2026-12-13 (the user,
+to "the tick-phase bound of the live rows (3 or 4.6)"): "4.6"** - the live rows' tick-phase bound is n x R^2 <= 4.6,
+E5 (e)'s, in this plan and in PLAN-utility's live gates.
 
 **The live runs (2026-12-11; the user watching; started from this session's elevated console on the user's go;
 `motor-check ...\runs\motor\m3-live --character JenkinsJob2 --arduino COM8`; the map recognised at the start, 0.99;
