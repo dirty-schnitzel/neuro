@@ -2,8 +2,9 @@
 
 Run as: a planner (Fable, high). It writes `PLAN-damage.md` - PROPOSED until the user's OK, nothing built in `neuro/` -
 in the `utility-build` worktree (`C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build`, committed on that branch,
-where PLAN-utility.md lives). **Needs PLAN-utility step 2b-1 closed** (its live 10 minutes with video are this plan's
-baseline): if it is not, say so and ask. Its executor steps come BEFORE step 2b-2 (the by-eye loop) and step 3.
+where PLAN-utility.md lives). **Needs PLAN-utility steps 2b-1 and 2b-1b closed** (the user, 2026-12-13: 2b-1b - the
+forecast of our place and the turn mark - runs first; ITS live 10 minutes with video are this plan's baseline, with
+2b-1's run `utility_step2b1` beside it): if it is not, say so and ask. Its executor steps come BEFORE step 2b-2 (the by-eye loop) and step 3.
 Delete this file once the plan is written (it stays in git).
 
 ## The goal, in the user's words
