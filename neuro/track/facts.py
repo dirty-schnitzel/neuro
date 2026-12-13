@@ -54,7 +54,14 @@ GRAVITY = 1947.0        # px/s^2 - MEASURED (the rule, Physics.img gravityAcc: 2
 PART7 = "PLAN-motor part 7 (amend_move_q1.py: 1,624 jumps fitted on five captures)"
 THROW_PX = 200.0        # a throw's reach with no skill: Lucky Seven's "within 200 range" (Skill.img; game_rules F2)
 THROW_DY = (-75.0, 110.0)   # the mob's feet from ours AT THE CAST'S MOMENT, px (- = above): PLAN-utility measurement 7
-PUNCH_PX = 65.0         # a claw punches a mob this close instead of throwing (the user, 2026-11-28; meowdb)
+# THE PUNCH ZONE: a claw cast from the ground punches (no MP, no star) when a mob's CENTRE is this close in front of
+# our x - and up to PUNCH_BACK_PX behind it, the mob's body over ours. MEASURED (PLAN-utility "2b-1, measured": the
+# capture 20261213_101643_2#0, 53 casts from the ground, tools/brain/close_*.py; approved by the user 2026-12-13):
+# punches reach a centre of 87 px in front (the nearest throw that hit: 74 - both happen between) and 11 px behind.
+PUNCH_PX = 87.0
+PUNCH_BACK_PX = 11.0
+PUNCH_PX_RULE = 65.0    # ... what it replaced (the user, 2026-11-28; meowdb), kept beside it
+PUNCH_SOURCE = "measured: PLAN-utility 2b-1 (close_tables.py Q2: 53 ground casts of 20261213_101643_2#0)"
 MOTION = ("us.walk_speed", "us.climb_speed", "us.jump_speed", "us.air_s", "us.apex_px", "us.hop_px")
 NAV_FACTS = {"us.walk_speed": "walk_speed", "us.jump_speed": "jump_speed", "us.jump_height": "jump_height",
              "us.jump_vx": "jump_vx", "us.jump_reach": "jump_reach", "us.climb_speed": "climb_speed",
@@ -163,8 +170,9 @@ def base(cfg: Config | None = None) -> Facts:
                                                       "brain rework)")
     f.put("us.throw_px", None, "px", "no profile yet")
     f.put("us.throw_box", None, "px", "no profile yet")
-    f.put("game.punch_px", PUNCH_PX, "px", "the user, 2026-11-28; meowdb (the footage cannot show it: PLAN-utility "
-                                           "measurement 7)")
+    f.put("game.punch_px", PUNCH_PX, "px", PUNCH_SOURCE, rule=PUNCH_PX_RULE,
+          rule_source="the user, 2026-11-28; meowdb")
+    f.put("game.punch_back_px", PUNCH_BACK_PX, "px", PUNCH_SOURCE)
     ev = cfg.events                                     # the path's two lags: the run's own (track/measure.py)
     start = "config.Events: the start value, until the run has 5 cases (track/measure.py)"
     f.put("us.takeoff_lag_s", ev.takeoff_lag_s, "s", start)

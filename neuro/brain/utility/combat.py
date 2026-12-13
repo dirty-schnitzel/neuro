@@ -19,16 +19,20 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
   a shot of kind k to side s  offered when a seen live mob is in the box that shot will have on s (the Situation's
       `box_jump` for a jump-shot - our feet at the cast's moment, so a mob on the platform above can be its target -,
       `box_back` for a backward one - where its hop has carried us by the cast, its target in front of our feet now
-      too -, `box_floor` for a ground shot), and:
-        ground shot   no mob in front within the punch zone (`game.punch_px`) + the style's margin: there a grounded
-                      claw punches (never offered: B5)
+      too -, `box_floor` for a ground shot; in each a mob whose CENTRE is behind us at the release is no target of
+      that side - it is the other side's, a turn: PLAN-utility 2b-1), and:
+        ground shot   no mob in THE PUNCH ZONE of s (`_punches`): a seen live mob at the floor's height whose centre
+                      is from `game.punch_back_px` behind our x to `game.punch_px` in front of it on s - the style's
+                      margin added at both ends -, from where the cast will find us. There a claw cast from the
+                      ground punches: no star, no MP (never offered: B5; measured, PLAN-utility 2b-1)
         moving jump   the floor goes on one hop + the margin on s (no moving jump off the floor's end). A jump-shot
                       that must TURN first needs the same room: its own turn tap can still be down at the jump key,
                       and then it travels a hop (PLAN-motor M3's finding)
         backward      the floor goes on one hop + the margin BEHIND us, on -s (no backward hop off the floor's end);
                       made facing -s it is the target's one turn (the turn's time is added); no approach saving
         hold          only to the side of the ground shot whose key is down, at a decision made while that swing
-                      runs. It is no option at the start (B6): a hold begins as a ground shot (below, THE HOLD)
+                      runs, and - a cast from the ground - with no mob in the punch zone of s. It is no option at
+                      the start (B6): a hold begins as a ground shot (below, THE HOLD)
         a turn        a shot that must turn is not offered at a target we already turned for and have not cast at
                       since: no left-right-left (rules/brain.md), a turn costs its time and the habit is against it
       target  = the nearest seen live mob of that box
@@ -80,9 +84,11 @@ a tick or two).
 THE HOLD (B6, measurement 7: a hold starts standing, with a ground shot). At a ground shot's press the brain asks
 tier 2's own rule whether, as things stand, the hold would win at this cast's end (`_plant`: the hold against the
 other shots, with the target one cast further); if so the finger is PLANTED - the Motor's held shot, two casts - else
-it is a tap; a target that needs one cast only is always a tap (B6). While a planted key is down, each decision point chooses between "hold" - the key stays down one more
-cast (`Keep`) - and any other option, which lets the key go (`LetGo`); the hold also ends when no mob it can hit is
-left in the box in front (it is then not offered) - never because a mob came close.
+it is a tap; a target that needs one cast only is always a tap (B6), and so is a press with a mob in the punch zone
+(the hold is not offered there, so it cannot win). While a planted key is down, each decision point chooses between
+"hold" - the key stays down one more cast (`Keep`) - and any other option, which lets the key go (`LetGo`); the hold
+also ends when no mob it can hit is left in the box in front, or when a mob is inside the punch zone - the key's
+next cast would punch (PLAN-utility 2b-1; 2a's live run, 30.46 s) -: it is then not offered.
 In OPEN LOOP (the user's keys are ours, nobody plays our intents) the hold is offered at every decision made while a
 ground shot's swing runs, whatever the key does: the user's own key state would give their choice away.
 
@@ -408,6 +414,22 @@ class Combat(Goal):
         end = s.floor_hi if side > 0 else s.floor_lo
         return end is None or (end - s.x_cast) * side >= (f.hop_px or 0.0) + self.st["edge_px"]
 
+    def _punches(self, s, side: int) -> bool:
+        """A cast from the ground to that side would punch (the module's text, THE PUNCH ZONE): a seen live mob at
+        the floor's height - either side's `box_floor` - has its centre inside the zone, from where the cast will
+        find us."""
+        f, m = s.f, self.st["punch_px"]
+        lo, hi = -(f.punch_back_px or 0.0) - m, (f.punch_px or 0.0) + m
+        out = max(hi, -lo)
+        for k in (-1, 1):
+            for j in s.box_floor[k]:            # (nearest first)
+                d = (float(s.mob_x[j]) - s.x_cast) * side
+                if lo <= d <= hi:
+                    return True
+                if abs(d) > out:
+                    break
+        return False
+
     def _shots(self, s, prev: str, hold_side: int, hit: int | None = None) -> list:
         """The shot options now. `prev`: the habit's first key (g: a ground shot's swing runs); `hit`: a mob index
         counted as one cast further (the look ahead of `_plant`)."""
@@ -422,6 +444,7 @@ class Combat(Goal):
         for side in (-1, 1):
             turn = bool(s.facing) and side != s.facing
             side_habit = 1.0 if not s.facing else (1.0 - st["keep"] if turn else st["keep"])
+            punches = None                      # would a cast from the ground to this side punch (asked once)
             for shot in self.shots:
                 box = (s.box_back if shot.back else s.box_jump if shot.jump else s.box_floor)[side]
                 if not len(box) or (shot.back and not self._room(s, -side, f)):
@@ -445,9 +468,11 @@ class Combat(Goal):
                     continue
                 elif self.approach is not None and self.approach[0] == mid and d - half > self.approach[1] * R:
                     continue                    # walking up to it: not yet at the distance drawn for this approach
-                if not shot.jump and not shot.held and any(
-                        abs(float(s.mob_x[j]) - x) <= f.punch_px + st["punch_px"] for j in box[:3]):
-                    continue
+                if not shot.jump:               # from the ground - a tap, a planted key's next cast: THE PUNCH ZONE
+                    if punches is None:
+                        punches = self._punches(s, side)
+                    if punches:
+                        continue
                 if shot.jump and not shot.back and (shot.moving or turn) and not self._room(s, side, f):
                     continue
                 y0 = s.floor_y - (s.rise_back if shot.back else s.rise if shot.jump else 0.0)

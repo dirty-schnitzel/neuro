@@ -3,6 +3,7 @@ box and the punch zone, the box at the cast's height, the floor's end, nothing r
 target, the hold, the approach and its drawn distance, the expectations; the Motor's `keep` / `let_go`; and the arena
 (tests/arena.py) with three characters' facts. No game, no GPU, no thread."""
 import dataclasses
+import functools
 from types import SimpleNamespace
 
 import numpy as np
@@ -155,6 +156,102 @@ def test_the_box_and_the_punch_zone_on_both_sides(character, reach, side):
     assert f"ground shot {word}" in names(c, s)                         # a mob that close BEHIND us punches nothing
 
 
+# ---- step 2b-1: the punch zone and the box's near end as measured (PLAN-utility "2b-1, measured", lines 1 and 2) ----
+def zone(f):
+    """How far behind us and how far in front a mob's centre makes a grounded claw punch: the facts' + the margin."""
+    return f["game.punch_back_px"] + COMBAT["punch_px"], f["game.punch_px"] + COMBAT["punch_px"]
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_the_punch_zone_is_by_the_mobs_centre_from_a_little_behind_us_to_its_length_in_front(side):
+    c, look, f = rig()
+    word = "right" if side > 0 else "left"
+    back, front = zone(f)
+    far = a_mob(2, 1000.0 + side * 200)                                 # something to throw at on that side
+    for d, punches in ((front - 2, True), (front + 2, False), (0.0, True), (-5.0, True), (-(back - 2), True),
+                       (-(back + 2), False)):                           # (- : its centre behind us)
+        s = see(look, mobs=[a_mob(1, 1000.0 + side * d), far], facing=side)
+        assert (f"ground shot {word}" not in names(c, s)) == punches, d
+
+
+def test_no_held_recast_and_no_plant_with_a_mob_in_the_punch_zone():
+    c, look, f = rig()
+    far, close = a_mob(1, 1200.0), a_mob(2, 1060.0)
+    s = see(look, 2.0, [far], keys=tap(f, 1.98, hold=0.01))             # a ground shot's cast: its swing runs
+    assert "hold right" in names(c, s)
+    assert "hold right" not in names(c, see(look, 2.3, [far, close]))   # a mob came into the zone: the key kept down
+    c, look, f = rig()                                                  # would punch at the swing's end
+    s = see(look, 1.0, [far])
+    o = pick(c, s, "ground shot right")
+    assert c._plant(s, o)                                               # (the habit after a ground shot: the hold)
+    assert not c._plant(see(look, 1.0, [far, close]), o)                # ... and no finger is planted beside one
+
+
+@pytest.mark.parametrize("case, centre", [
+    ("2a 29.71 s: a held ground shot, a Stump over us", -12.0), ("2a 30.46 s: that key's re-cast", 18.0),
+    ("2a 256.24 s: a chord sent attack key first", 87.0),
+    ("2a 377.94 s: a chord sent attack key first, a Dark Stump over us", -16.0)])
+def test_the_plans_punch_cases_offer_no_cast_from_the_ground(case, centre):
+    """The casts of 2a's live run that punched (no MP step), by their geometry at the release - the mob's centre in
+    front of our x (- : behind): there no ground shot, no held re-cast and no plant is offered."""
+    c, look, f = rig()
+    far, near = a_mob(2, 1200.0), a_mob(1, 1000.0 + centre)
+    assert "ground shot right" not in names(c, see(look, 1.0, [far, near])), case
+    c, look, f = rig()
+    o = pick(c, see(look, 1.0, [far]), "ground shot right")
+    assert not c._plant(see(look, 1.0, [far, near]), o), case
+    c, look, f = rig()
+    assert "hold right" not in names(c, see(look, 2.0, [far, near], keys=tap(f, 1.98, hold=0.01))), case
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_a_mob_whose_centre_is_behind_us_is_the_other_sides_target(side):
+    c, look, f = rig()
+    word, other = ("right", "left") if side > 0 else ("left", "right")
+    s = see(look, mobs=[a_mob(1, 1000.0 - side * 10.0)], facing=side)   # its body reaches 20 px past our feet
+    for box in (s.box, s.box_floor, s.box_jump):
+        assert len(box[side]) == 0                                      # no target of a throw to the side we face
+        assert [int(s.mob_id[i]) for i in box[-side]] == [1]            # ... the other side's
+    assert len(s.box_back[side]) == 0                                   # (nor of a backward shot to it: below)
+    got = names(c, s)
+    assert [n for n in got if word in n] == [] and f"jump-shot in place {other}" in got
+    o = pick(c, s, f"jump-shot in place {other}")
+    assert o.data["turn"] and o.data["target"] == 1                     # a turn: its one turn (rules/brain.md)
+    acts = []
+    c.take(s, o, acts)
+    assert acts[-1].side == -side and 1 in c.turned
+    c.again_t = -1e9
+    s = see(look, 1.3, [a_mob(1, 1000.0 + side * 10.0)], facing=-side)  # it walked through us: no second turn
+    assert [n for n in names(c, s) if word in n] == []
+
+
+def test_the_near_end_is_judged_where_the_release_finds_us():
+    c, look, f = rig()
+    walk = [key(f, "attack", 0.0, False), {"t": 0.9, "key": "right", "down": True}]
+    x_cast = see(look, keys=walk, vx=150.0).x_cast                      # where the next cast will find us
+    assert x_cast > 1020.0
+    s = see(look, 1.0, mobs=[a_mob(1, x_cast - 10.0)], vx=150.0)        # in front now; we walk through its centre
+    assert s.x_cast == x_cast
+    assert [int(s.mob_id[i]) for i in s.box[1]] == [1]                  # in front of our feet now
+    assert len(s.box_floor[1]) == len(s.box_jump[1]) == 0               # ... behind us by the release
+    assert [int(s.mob_id[i]) for i in s.box_floor[-1]] == [int(s.mob_id[i]) for i in s.box_jump[-1]] == [1]
+
+
+@pytest.mark.parametrize("side", [-1, 1])
+def test_a_backward_shots_near_end_is_our_feet_where_we_stand_at_the_decision(side):
+    """2a's rule (a mob behind us that the hop carries us onto is no target) with the box's near end as 2b-1 has it:
+    the hop carries us past a centre that is just behind us - by its own release that mob would be "in front"."""
+    c, look, f = rig()
+    word = "right" if side > 0 else "left"
+    shift = f["us.walk_speed"] * (COMBAT["off_s"] + f["us.cast_lag_s"])     # the hop's progress by its release
+    assert shift > 10.0
+    s = see(look, mobs=[a_mob(1, 1000.0 - side * 4.0)], facing=side)    # its centre 4 px behind us, its body over us
+    assert (1000.0 - side * 4.0 - s.x_back[side]) * side > 0            # in front of where the release finds us
+    assert len(s.box_back[side]) == 0 and f"backward jump-shot {word}" not in names(c, s)
+    s = see(look, 1.1, mobs=[a_mob(1, 1000.0 + side * 4.0)], facing=side)
+    assert [int(s.mob_id[i]) for i in s.box_back[side]] == [1] and f"backward jump-shot {word}" in names(c, s)
+
+
 def test_the_box_is_at_our_feets_height_at_the_casts_moment():
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1150.0, y=300.0 - 120.0)])             # on the platform above
@@ -182,12 +279,12 @@ def test_no_moving_jump_off_the_floors_end():
     hop = F.base(Config())
     c, look, f = rig(graph=Floor(hi=1000.0 + 100.0))                    # the floor ends 100 px on: under a hop + the margin
     assert f["us.hop_px"] + COMBAT["edge_px"] > 100.0
-    s = see(look, mobs=[a_mob(1, 1090.0)])
+    s = see(look, mobs=[a_mob(1, 1110.0)])                              # (110 px: outside the punch zone + the margin)
     assert names(c, s) == ["jump-shot in place right", "backward jump-shot right", "ground shot right", "wait"]
     c, look, f = rig(graph=Floor(hi=1000.0 + 120.0))
     assert "moving jump-shot right" in names(c, see(look, mobs=[a_mob(1, 1090.0)]))
     c, look, f = rig(graph=Floor(lo=1000.0 - 100.0))                    # ... and a jump-shot that must turn first may
-    s = see(look, mobs=[a_mob(1, 910.0)])                               # travel a hop (PLAN-motor M3): the same room;
+    s = see(look, mobs=[a_mob(1, 890.0)])                               # travel a hop (PLAN-motor M3): the same room;
     assert names(c, s) == ["backward jump-shot left", "ground shot left", "wait"]   # the backward one hops away from it
     del hop
 
@@ -243,8 +340,8 @@ def test_a_mob_behind_us_that_the_backward_hop_carries_us_onto_is_no_target(side
     s = see(look, mobs=[a_mob(1, behind)], facing=side)
     assert (behind - s.x_back[side]) * side >= -30.0                    # after the hop its body reaches past our feet
     assert f"backward jump-shot {word}" not in names(c, s) and len(s.box_back[side]) == 0
-    s = see(look, mobs=[a_mob(1, 1000.0 - side * 25.0)], facing=side)   # its body reaches past our feet now: the
-    assert f"backward jump-shot {word}" in names(c, s)                  # box's own rule, as for every shot
+    s = see(look, mobs=[a_mob(1, 1000.0 + side * 5.0)], facing=side)    # its centre in front of our feet now: the
+    assert f"backward jump-shot {word}" in names(c, s)                  # box's own near end, as for every shot
     assert shift > 10.0
 
 
@@ -737,11 +834,30 @@ def test_the_arenas_three_characters_are_the_plans():
     assert final_profile().name == "Beeperz"
 
 
+@functools.lru_cache(maxsize=None)
+def arena_run(who):
+    """The gate's own 600 s (the user, 2026-12-12), run once a character: both arena tests read the same run."""
+    return arena_of(who).run(600.0)
+
+
+STUCK = pytest.mark.xfail(strict=True, reason=(
+    "a mob standing on us, its centre behind us, turned for once: no shot and no second turn is offered (one turn a "
+    "target stays the rule), so the brain waits - PLAN-utility \"2b-1, the build\" (the stop's case). Left to "
+    "PLAN-damage.md (the step away) on the user's word, 2026-12-13; when that plan removes it this mark goes"))
+
+
+@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=STUCK), "the reference",
+                                 pytest.param("the final state", marks=STUCK)])
+def test_the_arena_is_never_stuck(who):
+    r = arena_run(who).report()
+    assert r["stuck"] == 0, r
+
+
 @pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
 def test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_mobs(who):
-    a = arena_of(who).run(600.0)                                        # the gate's own 600 s (the user, 2026-12-12)
+    a = arena_run(who)
     r = a.report()
-    assert r["stop"] is None and r["stuck"] == 0 and r["refused"] == 0 and r["hp"] > 0, r
+    assert r["stop"] is None and r["refused"] == 0 and r["hp"] > 0, r
     assert r["casts"] >= 150 and r["kills"] >= 30, r                    # it fights (no number of the game's)
     assert r["jumps"]["own"] >= 80 and r["jumps"]["early"] == 0, r["jumps"]         # no jump key before the body is free
     assert r["rhythm"]["all"]["n"] >= 40 and r["rhythm"]["all"]["apart"] <= 0.03, r["rhythm"]

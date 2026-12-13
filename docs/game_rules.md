@@ -593,6 +593,20 @@ servers of its family, not Classic World's.
   180-253`).
 - Ours: `brain/reach.py:43-70, 99` builds the boxes from the same data against the mob's body box - **same**;
   targeting is "strict closest" (memory, session 8) - **same** as the closest-N rule.
+- **A claw's throw at close range (MEASURED on our footage, 2026-12-13:** the capture `20261213_101643_2#0`, 229
+  casts of Lucky Seven by JenkinsJob2 at level 14; `tools/brain/close_*.py`, the tables and sheets in
+  `F:\dev\maple-corpus\work\utility-plan\step2b1\`; PLAN-utility "2b-1, measured"**):**
+  - **The punch zone:** a cast FROM THE GROUND with a mob's centre close in front of our x punches instead of
+    throwing - no star, no MP, one damage number 0.34-0.38 s after the key-down. Punches reach a centre of 87 px in
+    front (the nearest throw that hit: 74 px - both happen between) and 11 px BEHIND us while the mob's body is over
+    ours. The facts: `game.punch_px` 87, `game.punch_back_px` 11. **Replaced:** 65 px (the user, 2026-11-28; meowdb),
+    kept beside the fact as its rule.
+  - **The near end of a throw:** a mob whose centre is behind our x when the star is let go is not hit by a throw to
+    that side, however far its body reaches past us (0 of 10 casts; MP spent, nothing drawn).
+  - **A jump-shot at a mob within 60 px** (edge) flies over it or hits with no clean line on one variable (the
+    table: PLAN-utility "2b-1, measured"); beyond 60 px every jump-shot hit (49 of 49).
+  - Our star never drew "MISS" in the capture (mobs of level 1-11, we 14); the purple "MISS" over our own head is a
+    MOB's miss on us.
 
 ### F4. The damage range, the mob's defence, hit or miss
 **The rule (MW, Classic World; the site's calculator method, `docs/meowdb.md` section 7).** S = the skill's

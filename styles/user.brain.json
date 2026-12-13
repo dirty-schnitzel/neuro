@@ -322,7 +322,7 @@
   "first_values": "tier1.margin_s, tier1.stay_s (PLAN-utility B4), potion.urge_s, likeness (B11) are the plan's first values: nothing was fitted to them",
   "combat": {
    "by": "tools/brain/replay_combat.py fit",
-   "date": "2026-12-12",
+   "date": "2026-12-13",
    "on": [
     "M1",
     "M3",
@@ -337,12 +337,12 @@
    ],
    "n": {
     "casts": 1962,
-    "choices": 1337,
+    "choices": 1328,
     "both_sides": 382,
     "openings": 401
    },
-   "loglik": -1119.1,
-   "loglik_even_choice": -1961.0,
+   "loglik": -1075.3,
+   "loglik_even_choice": -1895.6,
    "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)"
   }
  },
@@ -371,90 +371,89 @@
    ],
    "table": {
     "-": {
-     "single.jump.moving": 787,
+     "single.jump.moving": 784,
      "single.jump.place": 193,
-     "single.ground": 101,
-     "single.jump.back": 11
-    },
-    "-|m": {
-     "single.jump.moving": 771,
-     "single.jump.place": 158,
      "single.ground": 97,
      "single.jump.back": 11
     },
+    "-|m": {
+     "single.jump.moving": 768,
+     "single.jump.place": 158,
+     "single.ground": 93,
+     "single.jump.back": 11
+    },
     "-|m|f": {
-     "single.jump.moving": 474,
-     "single.ground": 73,
-     "single.jump.place": 47,
-     "single.jump.back": 6
+     "single.jump.moving": 486,
+     "single.jump.place": 50,
+     "single.ground": 71,
+     "single.jump.back": 7
     },
     "-|m|f|0": {
-     "single.jump.moving": 94,
-     "single.jump.place": 9
+     "single.jump.moving": 78,
+     "single.jump.place": 7
     },
     "-|m|f|1": {
-     "single.jump.moving": 71,
-     "single.ground": 8,
-     "single.jump.place": 13,
+     "single.jump.moving": 76,
+     "single.jump.place": 14,
+     "single.ground": 5,
      "single.jump.back": 1
     },
     "-|m|f|2": {
-     "single.jump.moving": 92,
-     "single.jump.place": 11,
+     "single.jump.moving": 103,
+     "single.jump.place": 12,
      "single.ground": 25,
      "single.jump.back": 4
     },
     "-|m|f|3": {
-     "single.jump.moving": 88,
-     "single.jump.place": 10,
+     "single.jump.moving": 95,
+     "single.jump.place": 11,
      "single.ground": 18,
-     "single.jump.back": 1
+     "single.jump.back": 2
     },
     "-|m|f|4": {
-     "single.jump.moving": 110,
-     "single.jump.place": 3,
-     "single.ground": 17
+     "single.jump.moving": 114,
+     "single.jump.place": 5,
+     "single.ground": 18
     },
     "-|m|f|5": {
      "single.jump.place": 1,
-     "single.jump.moving": 19,
+     "single.jump.moving": 20,
      "single.ground": 5
     },
     "-|m|l": {
-     "single.jump.moving": 297,
-     "single.jump.place": 111,
-     "single.ground": 24,
-     "single.jump.back": 5
+     "single.jump.moving": 282,
+     "single.jump.place": 108,
+     "single.ground": 22,
+     "single.jump.back": 4
     },
     "-|m|l|0": {
-     "single.jump.moving": 84,
-     "single.jump.place": 20,
-     "single.jump.back": 1
+     "single.jump.moving": 65,
+     "single.jump.place": 17
     },
     "-|m|l|1": {
-     "single.jump.moving": 85,
+     "single.jump.moving": 91,
      "single.jump.place": 27,
-     "single.ground": 4
+     "single.ground": 3
     },
     "-|m|l|2": {
      "single.jump.place": 39,
-     "single.jump.moving": 68,
+     "single.jump.moving": 69,
      "single.ground": 7,
      "single.jump.back": 3
     },
     "-|m|l|3": {
-     "single.jump.moving": 36,
+     "single.jump.moving": 35,
      "single.ground": 5,
      "single.jump.place": 22,
      "single.jump.back": 1
     },
     "-|m|l|4": {
      "single.jump.place": 3,
-     "single.jump.moving": 17,
-     "single.ground": 8
+     "single.jump.moving": 16,
+     "single.ground": 7
     },
     "-|m|l|5": {
-     "single.jump.moving": 7
+     "single.jump.moving": 6
     },
     "-|s": {
      "single.jump.place": 35,
@@ -462,17 +461,20 @@
      "single.ground": 4
     },
     "-|s|f": {
+     "single.jump.moving": 6,
      "single.jump.place": 5,
-     "single.ground": 2,
-     "single.jump.moving": 4
+     "single.ground": 2
+    },
+    "-|s|f|0": {
+     "single.jump.moving": 1
     },
     "-|s|f|1": {
      "single.ground": 1,
      "single.jump.moving": 2
     },
     "-|s|f|2": {
-     "single.jump.place": 1,
-     "single.jump.moving": 2
+     "single.jump.moving": 3,
+     "single.jump.place": 1
     },
     "-|s|f|3": {
      "single.ground": 1,
@@ -483,12 +485,12 @@
     },
     "-|s|l": {
      "single.jump.place": 30,
-     "single.jump.moving": 12,
+     "single.jump.moving": 10,
      "single.ground": 2
     },
     "-|s|l|0": {
      "single.jump.place": 2,
-     "single.jump.moving": 3
+     "single.jump.moving": 1
     },
     "-|s|l|1": {
      "single.jump.place": 3
@@ -508,43 +510,42 @@
     "g": {
      "single.jump.moving": 90,
      "single.jump.place": 26,
-     "single.ground": 26,
+     "single.ground": 24,
      "single.hold": 103
     },
     "g|m": {
      "single.jump.moving": 83,
      "single.jump.place": 16,
-     "single.ground": 21,
+     "single.ground": 19,
      "single.hold": 42
     },
     "g|m|f": {
-     "single.jump.moving": 42,
+     "single.jump.moving": 43,
      "single.jump.place": 4,
      "single.ground": 10,
      "single.hold": 7
     },
     "g|m|f|0": {
-     "single.jump.moving": 13,
-     "single.jump.place": 1
+     "single.jump.moving": 10
     },
     "g|m|f|1": {
-     "single.jump.place": 1,
+     "single.jump.place": 2,
      "single.jump.moving": 10
     },
     "g|m|f|2": {
-     "single.jump.moving": 10,
+     "single.jump.moving": 11,
      "single.jump.place": 1,
      "single.ground": 5,
      "single.hold": 1
     },
     "g|m|f|3": {
-     "single.jump.moving": 4,
+     "single.jump.moving": 6,
      "single.jump.place": 1,
      "single.ground": 3,
      "single.hold": 4
     },
     "g|m|f|4": {
-     "single.jump.moving": 4,
+     "single.jump.moving": 5,
      "single.hold": 1,
      "single.ground": 2
     },
@@ -553,10 +554,10 @@
      "single.jump.moving": 1
     },
     "g|m|l": {
-     "single.jump.moving": 41,
+     "single.jump.moving": 40,
      "single.jump.place": 12,
-     "single.hold": 35,
-     "single.ground": 11
+     "single.ground": 9,
+     "single.hold": 35
     },
     "g|m|l|0": {
      "single.jump.moving": 14,
@@ -565,23 +566,22 @@
     "g|m|l|1": {
      "single.jump.place": 4,
      "single.jump.moving": 12,
-     "single.ground": 3,
-     "single.hold": 5
+     "single.hold": 5,
+     "single.ground": 1
     },
     "g|m|l|2": {
-     "single.jump.moving": 10,
+     "single.jump.moving": 11,
      "single.ground": 3,
      "single.hold": 14,
      "single.jump.place": 1
     },
     "g|m|l|3": {
-     "single.jump.moving": 4,
+     "single.jump.moving": 3,
      "single.ground": 2,
      "single.jump.place": 1,
      "single.hold": 7
     },
     "g|m|l|4": {
-     "single.jump.moving": 1,
      "single.hold": 9,
      "single.ground": 3
     },
@@ -592,13 +592,16 @@
      "single.ground": 5
     },
     "g|s|f": {
-     "single.jump.moving": 3,
+     "single.jump.moving": 2,
      "single.jump.place": 3,
      "single.hold": 13,
      "single.ground": 2
     },
     "g|s|f|0": {
-     "single.jump.moving": 3
+     "single.jump.moving": 1
+    },
+    "g|s|f|1": {
+     "single.jump.moving": 1
     },
     "g|s|f|2": {
      "single.jump.place": 1,
@@ -618,14 +621,14 @@
      "single.hold": 3
     },
     "g|s|l": {
-     "single.jump.moving": 4,
+     "single.jump.moving": 5,
      "single.jump.place": 7,
      "single.hold": 48,
      "single.ground": 3
     },
     "g|s|l|0": {
      "single.jump.place": 3,
-     "single.jump.moving": 1
+     "single.jump.moving": 2
     },
     "g|s|l|1": {
      "single.jump.moving": 1,
@@ -1056,7 +1059,7 @@
    1.1475,
    1.2775
   ],
-  "touch_s": 1.28,
+  "touch_s": 0.64,
   "air_share": 0.1045,
   "casts_a_kill": [
    {

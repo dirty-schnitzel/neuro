@@ -164,7 +164,10 @@ def test_the_measured_gravity_and_jump_factor_keep_the_rules_numbers_beside_them
     g, v = f.fact("game.gravity"), f.fact("us.jump_speed")
     assert (g.value, g.rule) == (1947.0, 2000) and g.source.startswith("measured") and "Physics.img" in g.rule_source
     assert (v.value, v.rule) == (548.5, 555.0) and "5.485" in v.source and "5.55" in v.rule_source
-    assert (f["us.walk_speed"], f["us.climb_speed"], f["game.punch_px"]) == (150.0, 120.0, 65.0)
+    assert (f["us.walk_speed"], f["us.climb_speed"]) == (150.0, 120.0)
+    z, zb = f.fact("game.punch_px"), f.fact("game.punch_back_px")       # the punch zone as measured (PLAN-utility 2b-1)
+    assert (z.value, z.rule, zb.value) == (87.0, 65.0, 11.0) and z.source.startswith("measured") and "meowdb" in z.rule_source
+    assert zb.source.startswith("measured")
     assert f["us.throw_px"] is None                                     # no profile: no throw
     f, _ = character("JenkinsJob")                                      # a polearm throws nothing
     assert f["us.throw_px"] is None and f["us.throw_box"] is None and "polearm" in f.fact("us.throw_px").source

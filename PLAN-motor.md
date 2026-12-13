@@ -572,7 +572,7 @@ running buff adds its bonus while it runs (DECIDED 2026-12-08, 8). Checked again
 | `us.throw_px`, the reach R | 200 + Keen Eyes' `range` at its level | 300 | 400 | 400 |
 | the throw's box | sideways: a mob's body box inside 0..R in front; up and down: 75 px above to 110 px below our feet **at the cast's moment** - in a jump our feet are up, so a mob on the platform above can be hit (measured: PLAN-utility measurement 7) | | | |
 | a cast's MP; a buff's length and cooldown | `skills.json` at the skill's level | 8; no buff to keep up (Nimble Feet and Recovery have cooldowns) | 16; 100 s | 16; 300 s |
-| `game.punch_px` | 65 (the user, 2026-11-28; meowdb): the footage cannot show it - you never shoot from the ground that close | | | |
+| `game.punch_px`, `game.punch_back_px` | **87 and 11, MEASURED (2026-12-13, PLAN-utility "2b-1, measured"; approved by the user):** a cast from the ground punches with a mob's centre up to 87 px in front of our x and up to 11 px behind it. Replaced: 65 (the user, 2026-11-28; meowdb), kept beside the fact as its rule | | | |
 
 **2. The run itself: measured live, a `fact` with its n, never copied from a recording.** The delay from a key's "sent"
 time to what the picture shows - `us.takeoff_lag_s` (jump press -> the first air frame) and `us.cast_lag_s` (attack

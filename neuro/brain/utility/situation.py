@@ -4,7 +4,7 @@ it is remembered from the tick before but the tick period.
 
 EVERY FACT OF OURS IS THE REGISTRY'S (`OurFacts`; PLAN-motor.md E7), read again on every tick, never a constant:
 the walk and climb speeds, the jump (take-off speed, air time, apex, a walking jump's hop), the swing, the reach of
-a throw and its box, the punch zone, the path's two lags as this run measures them, the attack skill and a cast's
+a throw and its box, the punch zone (its length in front and its reach behind us), the path's two lags as this run measures them, the attack skill and a cast's
 MP, the buffs running. A buff that begins or ends, a re-read profile, a lag measured: the next Situation has it.
 
     us       seen (our tag found on this frame: else the last values stand), x, y (feet, map px), place (stand /
@@ -17,9 +17,13 @@ MP, the buffs running. A buff that begins or ends, a re-read profile, a lag meas
     mobs     arrays, one entry a mob in the state (a tentative track is not one yet): mob_id, mob_kind, mob_x,
              mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN)
     box      {-1: [...], +1: [...]}: THE BOX ON EACH SIDE - indices of the SEEN LIVE mobs a throw to that side can
-             hit, nearest first: the mob's body reaches inside 0..R in front (R = the reach; the body's wider half,
-             as track/events.py judges a throw) and its feet are 75 px above to 110 px below ours (the registry's
-             `us.throw_box`). `box`: at our feet's height NOW. Empty while we are not seen.
+             hit, nearest first: the mob's CENTRE is not behind our x (THE NEAR END, PLAN-utility 2b-1: a mob whose
+             centre is behind us where the star is let go is not hit by a throw to that side, however far its body
+             reaches past us - it is the other side's target, a turn; one at our x exactly is both sides'), its body
+             reaches inside R in front (the far end; R = the reach; the body's wider half, as track/events.py judges
+             a throw - the tracker's own judgement keeps the body at both ends) and its feet are 75 px above to
+             110 px below ours (the registry's `us.throw_box`). `box`: at our feet's height NOW. Empty while we are
+             not seen.
     box_floor, box_jump   THE BOX A SHOT WILL HAVE (step 2), from where we will stand: `box_floor` at the height of
              the floor under us (`floor_y`: standing, our feet; in the air, the surface of the floor we left at our
              x) - a ground shot's; `box_jump` at our feet's height AT THE CAST'S MOMENT of a jump-shot: the floor
@@ -32,9 +36,10 @@ MP, the buffs running. A buff that begins or ends, a re-read profile, a lag meas
     box_back THE BOX OF A BACKWARD JUMP-SHOT to each side (PLAN-utility step 2a: the hop goes away from the side
              shot), {-1, +1}: from `x_back[side]` = `x_cast` less the hop's progress by its cast - walk speed x (its
              own chord's offset + `us.cast_lag_s`), less what `x_cast` holds of a move that way already (walking
-             away) - at the jump's rise at that moment (`rise_back`); its body must ALSO reach in front of our feet
-             where we stand at the decision (the box's near end at `x_cast`): a mob behind us that the hop carries us
-             onto is no target (the user, 2026-12-12). Empty with no backward shot (`Look.back_of`).
+             away) - at the jump's rise at that moment (`rise_back`); the mob must ALSO be in front of our feet
+             where we stand at the decision - the box's near end at `x_cast`, its centre not behind us there: a mob
+             behind us that the hop carries us onto, "in front" by its release, is no target (the user, 2026-12-12).
+             Empty with no backward shot (`Look.back_of`).
     floor, floor_lo, floor_hi    the floor under us (standing: our node; in the air: the first surface under us,
              where we land - with no graph the node we left) and its ends (the graph's; None with no graph)
     THE BODY, AS OUR KEYS GIVE IT (`KeyBelief`: the game's rules of rules/brain.md on the keys really sent - in open
@@ -67,7 +72,8 @@ MOVING_S = 1.0                              # "we were moving": a walk key down 
 PERIODS = 30                    # the tick period: the median of this many gaps
 FACTS = {"walk_speed": "us.walk_speed", "climb_speed": "us.climb_speed", "jump_speed": "us.jump_speed",
          "air_s": "us.air_s", "apex_px": "us.apex_px", "hop_px": "us.hop_px", "swing_s": "us.swing_s",
-         "reach": "us.throw_px", "punch_px": "game.punch_px", "gravity": "game.gravity",
+         "reach": "us.throw_px", "punch_px": "game.punch_px", "punch_back_px": "game.punch_back_px",
+         "gravity": "game.gravity",
          "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
          "attack_speed": "us.attack_speed"}
 
@@ -83,7 +89,8 @@ class OurFacts:
     hop_px: float | None = None
     swing_s: float | None = None
     reach: float | None = None              # a throw's reach R, px (None: the weapon throws nothing)
-    punch_px: float | None = None
+    punch_px: float | None = None           # the punch zone: a mob's centre this far in front of our x ...
+    punch_back_px: float | None = None      # ... to this far behind it (a cast from the ground punches)
     gravity: float | None = None
     takeoff_lag_s: float | None = None
     cast_lag_s: float | None = None
@@ -369,9 +376,9 @@ class Look:
                     ok = alive & (dy >= ylo) & (dy <= yhi)
                     for side in sides:
                         d = dx * side
-                        near = d >= lo - half
-                        if box is s.box_back:   # ... and in front of our feet where we stand now: a mob behind us
-                            near &= (s.mob_x - s.x_cast) * side >= lo - half    # that the hop carries us onto is none
+                        near = d >= lo          # THE NEAR END: its centre not behind us (the module's text)
+                        if box is s.box_back:   # ... and where we stand now: a mob behind us that the hop carries us
+                            near &= (s.mob_x - s.x_cast) * side >= lo           # onto is none (2a's rule)
                         i = np.flatnonzero(ok & near & (d <= hi + half))
                         box[side] = i[np.argsort(adx[i], kind="stable")]
         return s

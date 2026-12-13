@@ -500,9 +500,10 @@ def look_for(character, **kw):
 def test_every_fact_of_ours_in_the_situation_is_the_registrys():
     look, f = look_for(JJ2_REF)
     s = look.of(1.0, US, [], [], [], 2.0, 2.0)
-    assert (s.f.walk_speed, s.f.air_s, s.f.hop_px, s.f.swing_s, s.f.reach, s.f.cast_mp, s.f.punch_px) == \
+    assert (s.f.walk_speed, s.f.air_s, s.f.hop_px, s.f.swing_s, s.f.reach, s.f.cast_mp, s.f.punch_px,
+            s.f.punch_back_px) == \
         (f["us.walk_speed"], f["us.air_s"], f["us.hop_px"], f["us.swing_s"], f["us.throw_px"],
-         f["skill.Lucky Seven.mp"], f["game.punch_px"])
+         f["skill.Lucky Seven.mp"], f["game.punch_px"], f["game.punch_back_px"])
     assert (s.f.reach, s.f.swing_s, s.f.cast_mp) == (300.0, 0.75, 8)
     assert s.f.box == (0.0, 300.0, -75.0, 110.0)
     f.put("us.cast_lag_s", 0.2, "s", "measured: test")                  # the run's own lag: read again every tick
