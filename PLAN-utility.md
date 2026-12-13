@@ -588,6 +588,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2** | **Combat: the shot, on one platform** (B6's shots generated from the profile - B16 -, the hold, the approach; the side; the rhythm by the anchor "free"; the expectations of B12; `tests/arena.py`) | **Tests:** Lucky Seven's options by name - moving jump-shot, jump-shot in place, ground shot, the hold - and none for a skill the profile lacks; the box and the punch zone on both sides for a reach of 300 and of 400; the box at our feet's height at the cast's moment (a mob on the platform above: inside it in a jump, outside it from the ground); no moving jump off the floor's end; nothing re-planned in the air; at most one turn a target. **Open loop, like the user** (fitted on M1, M3, JJ2's first and last thirds and REF's fitted parts; graded on M2, JJ2's middle third and REF's parts 3 and 6): the side = the user's on >= 83 % of casts with a mob in the box (keep-the-side: 84-97 % on the five captures); a shot is offered on the user's side at >= 90 % of their casts that had a mob in the box in front; the kind (moving, in place, ground, held) = the user's at least as often as the best single answer on every graded stretch, and >= 10 points above it where that answer is under 50 % (JJ2: 36 %; question 11); the drawn approach distance's p10 / p50 / p90 within 0.08 R of the user's first casts after an approach. **Arena** (run with JenkinsJob2's facts, the reference's and the final state's): the steady rhythm within 0.03 s of the swing + the style's gaps; no jump key-down before the body is free; no cast with no seen mob in the box beyond the habit's share. **Live, works on any character** (JenkinsJob2, one stretch of Perion Street Corner's long floor, 10 minutes): casts with an MP step of the profile's cost >= 95 %; 0 casts without a seen live mob whose body box is in the box, beyond the habit's air-shot share; the steady rhythm within 0.04 s of the swing + the style's gaps (0.91 s); 0 ground shots with a mob within the punch zone; 0 `profile` lines (B12); no death; nothing down at the end. **Like the user** (reported beside JJ2's reference): casts a mob reacted to (the user's 63 %), the kinds' shares (36 / 24 / 6 / 22), kills a minute (8.4 EXP steps) | xhigh |
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
+| **2b-1b** | **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -2016,6 +2017,37 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, 
     inside it. The box: 6 jump-shots at a Dark Stump or Stump 5-65 px above our feet on a slope (gap 31-137 px, inside
     the facts' box) drew no number - the list's "at a slope's lip above", now 6 more. The swing: no key-down within
     0.784 s of a cast; nothing swallowed.
+- **2b-1 CLOSED by the user (2026-12-13), the session's four points answered:** (1) the punch zone - "close, if I
+  understand correctly it's just a habit mistake, which is good" (the one punch: the Motor's draw of the user's own
+  chord sent attack key first); (2) the box's near end - "close"; (3) a jump-shot at a close mob flies over it -
+  "close" (PLAN-damage's); (4) the Stumps ignored (a mob turned for once, up to 214 px behind us, no second turn
+  offered) - "this needs fixing, when and where?".
+- **The turn mark (2026-12-13; the user's rule, changed on their word).** The manager's advice: not PLAN-damage's (the
+  step away is for a mob ON us; these were up to 214 px behind) - the mark clears only when a later cast's front
+  target is that mob, so a turn for mob A whose cast went at mob B leaves A marked. Proposed: the build's prototype,
+  the mark cleared by the first cast after the turn, whatever it reached. The user: "let me push back on the new rule
+  it is an improvement, the cast will clear the mark and it would mean the bot can always cast and turn indefinitely
+  to face the mob but a real human - just turns, no need to cast But the occurences where you pass a mob you where
+  about to attack and then hold that attack, turn and hit it are very small not sure if we should incorporate that or
+  just take the turn after hit (miss or not)". **Measured on the user's word (a forked session; the first 25 minutes
+  of Beeperz's `20261210_103325_2#0`, keys + the kept replay's mobs, no frames looked at; the script was the fork's
+  scratch file `turn_no_cast.py`, not in git - 2b-1b files it under `tools/brain/`):** 640 casts; an ordinary turn then
+  a cast 206; a turn and a turn back within 1.0 s with no attack key-down between, then a cast within 1.0 s, off
+  ropes: 50 (2.0 a minute) - 41 of them with no mob within 200 px on the side turned to first (a median 16 px moved,
+  the turns 0.41 s apart: the step away or the backward shot, PLAN-damage's), **4 with a mob in front that was behind
+  us at the turn back** (0.16 a minute; 633.94 s: 26 px in front -> 91 behind; 644.44 s: 53 -> 56). Limits: mobs
+  counted within 200 px and 110 px of our height (the reach is 400), held re-casts not counted as casts. **Decided
+  (the user, 2026-12-13, to "record 'the mark clears at the first cast after the turn' for 4, and write the fix
+  session's prompt to run before the damage plan": "Yes to all"):** the mark clears at the first cast after the turn,
+  hit or miss; "just turn, no cast" is not built (4 cases: nothing to fit a margin on). .claude/rules/brain.md's line
+  gains it in 2b-1b's commit.
+- **The order from here (the user's "Yes to all", 2026-12-13): 2b-1b, the damage plan, 2b-2, 2c, step 3.** **2b-1b =
+  the forecast and the turn mark**, one executor session (Opus, high; its prompt after the 2b-1 continuation's): the
+  turn mark's new rule and three items moved forward from 2b-2's list (marked [2b-1b] there) - `x_cast` with a walk
+  key down in a swing, a moving hop's own progress in its box, an in-place jump right after a turn tap at a floor's
+  end. Why before the damage plan: its baseline run (`utility_step2b1`) was 97 % off the starting floor, with 19 dry
+  casts from the forecast and 5 waits of 4-8 s from the mark - 2b-1b ends with a new live 10 minutes, the damage
+  plan's baseline.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2085,19 +2117,19 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   later in the jump (its chord's offset 0.195 s against about 0.05), so its box is taken 77 px up against 62-64 px and reaches a mob
   152 px above the floor (M2, 72.6 s: a mob on a platform above, the only shot offered on that side). Whether a box
   raised so far hits in the game is this item's question (with "the box against the game" above).
-- (2026-12-13, from 2b-1's build; the user's answer 4: on this list, not fixed in 2b-1) **`x_cast` holds no walking
+- **[2b-1b] (moved forward by the user, 2026-12-13)** (2026-12-13, from 2b-1's build; the user's answer 4: on this list, not fixed in 2b-1) **`x_cast` holds no walking
   of a walk key that is down while a swing pins us.** It reads our speed - 0 in the swing - and adds no walking, yet
   the key carries us on between the swing's end and the next key; `_room` judges the floor's end from it. The trace
   (the arena with the turn mark's prototype, `step2b1\arena_proto_turn\`, 524.27 s): a moving jump-shot chosen 115.6 px
   from the floor's end (a hop + the margin = 114.5) during a ground swing with the walk key down, about 43 px walked
   before the jump key, the hop off the floor ("fell out of the map").
-- (2026-12-13, from 2b-1's build) **A moving jump-shot's box holds no progress of its own hop by the release** (about
+- **[2b-1b]** (2026-12-13, from 2b-1's build) **A moving jump-shot's box holds no progress of its own hop by the release** (about
   30 px): a mob that close in front is behind us at the release, and by 2b-1's near end no target of that throw. With
   the close jump-shot's table ("2b-1, measured") - what the brain does there is PLAN-damage's; the box's own value
   stays on this list. **Live (2b-1's run, `analyst\behind.txt`): these two and the mob's own walk are 19 of the 25 dry
   casts with the mob's centre behind us at the release** - in front of `x_cast` by 0-60 px at the choice, the forecast
   off by 15 / 61 / 103 px.
-- (2026-12-13, the user watching 2b-1's live run: "bot got knocked down to lower platform") **A jump-shot "in place"
+- **[2b-1b]** (2026-12-13, the user watching 2b-1's live run: "bot got knocked down to lower platform") **A jump-shot "in place"
   0.04 s after a doubt turn tap travels a hop** (`runs\v2\utility_step2b1`, 29.86 s; `analyst\C2_drop1_sheet.png`):
   the tap's right key 29.686-29.815 s, the jump key 29.855 s at x 531, 80 px travelled, past the floor's end (x 564)
   and down a floor - no hit. `_room` is asked for a moving jump and for a jump-shot that must turn (M3's finding, the
@@ -2248,6 +2280,58 @@ e. Into the plan under "2b-1, the build": b's and d's numbers; on 2b-2's list, d
    of its own hop. Ask the user to close or keep open each [2b-1] item; record their words.
 A gate missed, or stop rule 5 or 7 in the live run: stop with the numbers, no workaround. End with the `handoff`
 skill.
+```
+```text
+Utility brain, step 2b-1b: the forecast and the turn mark (the user, 2026-12-13; Opus, high). Runs BEFORE the damage
+plan session; 2b-1 is closed. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
+python: the main folder's .venv\Scripts\python.exe). Start only when the worktree is clean: `git status` first, else
+stop. Read PLAN-utility.md - B5, B6, B12, "Steps 2a-2c" from "2b-1, the build" to its end (the stuck case, the
+prototype, the live run's "behind" casts, "The stuck case live", the user's finds, "The turn mark", "The order from
+here"), the four [2b-1b] items of 2b-2's list, the 2b-1 prompt's parts d and e, the stop rules - .claude/rules/brain.md,
+neuro/brain/utility/combat.py's docstring (a turn, `_room`, `_track`, the doubt tap) and situation.py (`x_cast`, the
+boxes), F:\dev\maple-corpus\work\utility-plan\step2b1\ (session_scripts\, arena_proto_turn\) and
+runs\v2\utility_step2b1\analyst\ (behind.txt, stuck.py, turned.py, the C2 and C3 sheets). Nothing of a gate is
+restated by you; a number that is a fact goes into the registry, a margin into the style file (stop rule 10).
+
+Four changes, each its own tests first, seen failing on today's code, each from its named case:
+1. THE TURN MARK (the user's rule, decided 2026-12-13): the mark of a mob we turned for clears at the first cast after
+   the turn, hit or miss, whatever that cast reached - one turn, then a cast, before another turn at the same mob.
+   "Just turn again with no cast" is NOT built. First read and report: does a turn that comes with no cast (the doubt
+   turn tap, a gesture taken back at a late landing) set a mark, and what clears it - no mark may outlive the next
+   cast. Cases: the arena's JenkinsJob2 seed 1 (310.47-314.9 s) and the live run's Dark Stump 28 (the turn at
+   149.93 s, 8.0 s of "wait"). .claude/rules/brain.md's "No left-right-left-right" line and combat.py's docstring
+   gain the rule in the same commit.
+2. `x_cast` adds the walking of a walk key that is down while a swing pins us (the trace at 524.27 s; live: `x_cast` =
+   our x on 23 of the 25 "behind" casts, the walk key down on 14 of 15 moving shots).
+3. A moving jump-shot's box and its `_room` hold the hop's own progress by the release (a mob 0-60 px in front at the
+   choice was behind us at the release on 19 casts).
+4. A jump-shot "in place" that follows a turn tap still down or just let go (the doubt tap; live 29.86 s: 80 px
+   travelled, off the floor's end) is asked for room as a turning jump-shot is, or waits for the tap's end - say which
+   and why; nothing a real hand could not do.
+Also: file the fork's turn count as tools/brain/turn_no_cast.py (a docstring with its definition and the numbers of
+"The turn mark"; the scratch copy:
+C:\Users\Yoav\AppData\Local\Temp\claude\s\187652353618\scratchpad\turn_no_cast.py - if it is gone, write it again from
+the definition and report its numbers beside the plan's).
+
+Then 2b-1's part d again, beside 2b-1's numbers (outputs in a new folder,
+F:\dev\maple-corpus\work\utility-plan\step2b1b\): the utility, combat, hunt-loop and registry tests; the fit and the
+open loop (`replay_combat.py fit`, `grade`) - a row worse than 2b-1's: stop with the numbers; the arena gate
+(--seconds 600 --seeds 1 2 3): every gated row, 0 landings off the floor, and `stuck` on all nine runs - at 0 the
+expected-failure mark of `test_the_arena_is_never_stuck` is removed (it is strict: it fails the day it passes); not
+at 0: stop with the case, the mark stays; the whole suite; `bot speed`. M1b's rows are not run again unless a fact
+changes. Commit and push on utility-build.
+
+Live, with the user: as part e of the 2b-1 prompt and part d of its continuation (JenkinsJob2, Perion Street Corner's
+middle stretch, 10 minutes, `--video`, SendInput, an elevated console, any running bot stopped first, hands off the
+Claude window - say so before starting). Step 2's seven rows; the damage plan's baseline table again beside
+`utility_step2b1`'s column (the dry close casts and their classes, the casts and frames with a surviving mob within
+30 px, the punches, the hits a kill), the "behind at the release" casts with the forecast's error, the waits of 2 s
+or more with a turned-for mob behind us, the time on the starting floor and every leaving of it with its cause. Add
+`x_cast` and the chosen option's target id to the tick record if it costs no gate (the analyst asked for both).
+Read by the run-analyst agent. NOT built here: the step away, any score for damage, a jump-shot within 60 px
+(PLAN-damage's); coming back to a floor we left (step 3's).
+Numbers into the plan under "Steps 2a-2c" ("2b-1b"); the four items closed or kept open by the user's word. A gate
+missed, or stop rule 5 or 7: stop with the numbers, no workaround. End with the `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
