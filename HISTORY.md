@@ -5188,3 +5188,13 @@ From the open items (settled: the rule holds and M1b calculates the walk from it
 - **`utility-build`** (worktree `.claude/worktrees/utility-build`, pushed, a5e1211; it has no `.venv`: run the main folder's `.venv\Scripts\python.exe` from it): PLAN-utility steps 1 and 2 (the Combat goal, `tests/arena.py`, `tools/brain/replay_combat.py`, the kept approach, `timings.track`), M3 merged in (560ba2c), the plan's steps 2a-2c. `test_the_loop_drinks_under_the_line...` (test_hunt_utility) failed once in a combined run, then passed 4 of 4.
 
 - **For 2a and 2b (PLAN-utility "Steps 2a-2c"):** how the backward shot is played, the keys in order (2a's session asks first); a second backward capture if 2a asks for one; **for the box: GROUND shots at mobs 65-130 px below** (`record --character JenkinsJob2 --label thief --label ground-shot-depth`; from the floor at y 2025, x 470-630 or -630..-450, down at the floor at 2145 - the session's spots, not checked on the map), shots at mobs within 50 px and at a slope's lip above. PLAN-utility's "Step 2" heading still says BUILT: the manager sets it to the user's close.
+
+## 2026-12-13 - utility 2b before its split (moved from HANDOFF.md)
+From the order table, row 4a's status:
+**NEXT: 2b** (Opus, high; its list starts with the punch zone against the game - a mob whose body overlaps ours, either side, against the facts' 65 px in front - then the box against the game, holding the ground, the user's finds; closed by "2b done"), **then 2c if 2b leaves a list, then step 3** (its prompt carries step 2's four items and the re-grade); beside them the plan manager
+
+From "Branches", `utility-build`:
+**Another session's untracked `tools/brain/retreat_*.py` and `threat_*.py` sit in its worktree - leave them.**
+
+From "Waiting on the user":
+- **For 2b (PLAN-utility "Steps 2a-2c", 2b's list):** footage for the box - **GROUND shots at mobs 65-130 px below** (`record --character JenkinsJob2 --label thief --label ground-shot-depth`; from the floor at y 2025, x 470-630 or -630..-450, down at the floor at 2145 - the session's spots, not checked on the map), shots at mobs within 50 px and at a slope's lip above; for the punch zone (2b's first item) the measurement comes first, the facts change only on the user's word.
