@@ -2266,6 +2266,19 @@ moments); outputs `F:\dev\maple-corpus\work\utility-plan\step2b0\build\lag.txt`,
   our throw's pose shows after the key-down - no pose of ours is read today, so it is a new reading off the frames),
   then the build; (2) line 3's rise in a jump-shot - the curve at the chord's offset (the lags cancel) or at the
   offset less the take-off lag.
+- **The user's answers (2026-12-13, to the plan manager's "Do you approve 1 (b) and the cancelling reading for
+  question 2, with the rise check added to the build's prompt?"): "yes".** So: **(1) = (b)** - the boxes' moment is
+  the attack key's key-down + `us.takeoff_lag_s` less one frame period of the picture the lag was measured on;
+  JenkinsJob2's 2 hits under the best row are accepted. **(2) = the jump's curve at the chord's offset itself** (the
+  same lag on the jump key and the attack key: it cancels). **The rise check, with it (addition C):** before part d,
+  on the recordings' jump-shots, each reading's forecast rise (the curve at the offset; at the offset less the
+  take-off lag) against our feet as seen at the judged moment - the error's median and spread a capture; if the
+  cancelling reading is not the closer one: stop with the numbers. The manager's reasons, as given to the user: the
+  measured lag less the capture's key-to-picture offset (PLAN-motor part 7) is one frame on all three (0.030 - 0.013,
+  0.054 - 0.035, 0.095 - 0.080 = 0.017, 0.019, 0.015 s), so (b) is the press itself, v83's rule (F2); `moment.txt`'s
+  best row is picked a capture on the casts it is graded on - an upper bound, and JenkinsJob2's lies before the
+  key-down; addition A's "worse on any: stop" was too strict for that (the manager's own). Addition A is CLOSED by
+  this answer: it is not graded again.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2563,9 +2576,12 @@ e. PLAN-motor M1b's rows again beside its numbers; the utility, combat, hunt-loo
    (outputs in step2b0\, a new folder each) - a row worse than 2b-1's: stop with the numbers; offline, as 2b-1's part
    c: of the bot's dry close casts in the four runs, how many would no longer be offered; the whole suite (the two
    expected failures of `test_the_arena_is_never_stuck` stay as they are: 2b-1b's); `bot speed`. Commit and push.
-f. The two additions approved with the lines ("2b-0, measured", "The user's answers"): A - BEFORE d, grade line 3's
-   reading of the moment on the three captures, each at its own lag from the registry, beside moment.txt's best rows
-   (240 / 242, 74 / 74, 917 / 942); worse on any: stop with the numbers. B - say which shape the arena's simulated
+f. The additions ("2b-0, measured", "The user's answers"; "2b-0, the build", "The user's answers"): A is CLOSED -
+   graded on 2026-12-13 and answered: the boxes' moment is the attack key's key-down + `us.takeoff_lag_s` less one
+   frame period of the picture the lag was measured on (1 (b)); a jump-shot's rise is the jump's curve at the chord's
+   offset itself (2). C - BEFORE d, the rise check: on the recordings' jump-shots, each reading's forecast rise (the
+   curve at the offset; at the offset less the take-off lag) against our feet as seen at the judged moment, the
+   error's median and spread a capture; the cancelling reading not the closer one: stop with the numbers. B - say which shape the arena's simulated
    game judges a throw by, and report it beside the arena's rows; the simulator's rule changes only on the user's
    word.
 No live run here: 2b-1b's live 10 minutes follow and check the shape on slopes. 2b-2's list: "the box against the
