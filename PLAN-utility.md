@@ -588,7 +588,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2** | **Combat: the shot, on one platform** (B6's shots generated from the profile - B16 -, the hold, the approach; the side; the rhythm by the anchor "free"; the expectations of B12; `tests/arena.py`) | **Tests:** Lucky Seven's options by name - moving jump-shot, jump-shot in place, ground shot, the hold - and none for a skill the profile lacks; the box and the punch zone on both sides for a reach of 300 and of 400; the box at our feet's height at the cast's moment (a mob on the platform above: inside it in a jump, outside it from the ground); no moving jump off the floor's end; nothing re-planned in the air; at most one turn a target. **Open loop, like the user** (fitted on M1, M3, JJ2's first and last thirds and REF's fitted parts; graded on M2, JJ2's middle third and REF's parts 3 and 6): the side = the user's on >= 83 % of casts with a mob in the box (keep-the-side: 84-97 % on the five captures); a shot is offered on the user's side at >= 90 % of their casts that had a mob in the box in front; the kind (moving, in place, ground, held) = the user's at least as often as the best single answer on every graded stretch, and >= 10 points above it where that answer is under 50 % (JJ2: 36 %; question 11); the drawn approach distance's p10 / p50 / p90 within 0.08 R of the user's first casts after an approach. **Arena** (run with JenkinsJob2's facts, the reference's and the final state's): the steady rhythm within 0.03 s of the swing + the style's gaps; no jump key-down before the body is free; no cast with no seen mob in the box beyond the habit's share. **Live, works on any character** (JenkinsJob2, one stretch of Perion Street Corner's long floor, 10 minutes): casts with an MP step of the profile's cost >= 95 %; 0 casts without a seen live mob whose body box is in the box, beyond the habit's air-shot share; the steady rhythm within 0.04 s of the swing + the style's gaps (0.91 s); 0 ground shots with a mob within the punch zone; 0 `profile` lines (B12); no death; nothing down at the end. **Like the user** (reported beside JJ2's reference): casts a mob reacted to (the user's 63 %), the kinds' shares (36 / 24 / 6 / 22), kills a minute (8.4 EXP steps) | xhigh |
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
-| **2b-0** | **MEASURED 2026-12-13 ("2b-0, measured": nine proposal lines wait for the user's word; then the build).** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
+| **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT, uncommitted, and STOPPED at the open loop ("2b-0, the build, again": rows 1-3 worse than 2b-1's, one arena run off the map - for the user's word).** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
 | **2b-1b** | **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
@@ -2279,6 +2279,132 @@ moments); outputs `F:\dev\maple-corpus\work\utility-plan\step2b0\build\lag.txt`,
   best row is picked a capture on the casts it is graded on - an upper bound, and JenkinsJob2's lies before the
   key-down; addition A's "worse on any: stop" was too strict for that (the manager's own). Addition A is CLOSED by
   this answer: it is not graded again.
+
+**2b-0, the build, again (2026-12-13): addition C PASSED, parts d BUILT (uncommitted, in the worktree) - STOPPED at
+part e (stop rule 1): the open loop's rows 1-3 are WORSE than 2b-1's on every graded stretch, and one arena run fell
+out of the map. M1b's rows identical; the build's tests green. For the user's word; nothing of the code is
+committed.** The worktree was clean at the start. Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b0\build\`
+(`rise.txt` / `rise.json`, `offer_2b0.txt`, `open_loop\`, `lost.txt` / `lost.json`, `arena\`, `m1b_after\`,
+`suite.log`, `user.brain.before2b0.json` = the style before the fit). Scripts, committed: `tools/brain/star_rise.py`,
+`star_offer.py`, `star_lost.py`.
+- **C, the rise check (a subagent; `star_rise.py`): PASSED - the cancelling reading is the closer one on every
+  capture.** A jump-shot = a jump key-down made standing with no swing running that takes off, and the first attack
+  key-down before the landing (chords sent attack key first: left out, 6-35 a capture); the floor we left = our feet
+  on the last standing frame; the seen rise at the frame nearest the attack key-down + the capture's take-off lag -
+  1 / 60 s; the curve with that capture's own take-off speed (Jump 100 or 101 with Haste) and 1,947 px/s^2. Error =
+  forecast - seen, px: median / median absolute error (p10..p90); the six captures (U13 = the recording
+  `20261213_101643_2#0`, its lag measured by the script as 0.031 s, n 189):
+  | Capture (lag) | n | The curve at the offset (answer 2) | At the offset less the take-off lag |
+  |---|---|---|---|
+  | JenkinsJob2's reference (0.030) | 342 | +0.4 / 3.0 (-5.2..+6.6) | -11.0 / 11.0 (-18.2..-4.0) |
+  | M1 (0.053) | 181 | +1.0 / 3.6 (-5.5..+8.6) | -17.7 / 17.8 (-29.0..-4.7) |
+  | M2 (0.054) | 181 | +0.1 / 4.0 (-6.3..+7.7) | -20.0 / 20.0 (-29.7..-4.0) |
+  | M3 (0.052) | 110 | +1.0 / 3.8 (-5.0..+7.6) | -16.4 / 16.9 (-28.0..-3.9) |
+  | Beeperz's reference (0.095) | 1,023 | +0.2 / 3.7 (-6.5..+8.0) | -24.2 / 25.0 (-40.0..-6.0) |
+  | U13 (0.031) | 171 | +0.4 / 4.0 (-6.2..+7.7) | -11.3 / 11.3 (-19.1..-2.0) |
+  The same in every band of the offset and for every kind (in place, moving, backward). Outside 25 px on the first
+  reading: only the 16 casts made after falling past the take-off height (offsets 0.6-1.7 s: the curve has no fall cap).
+  The seen rise itself: a median 18-32 px, p10-p90 3-71 px - the user's own chord offsets run 0.01-0.21 s.
+- **B, the arena's shape:** the arena's simulated game judges a throw by the RECTANGLE (`tests/arena.py` `_in_box`:
+  the registry's `us.throw_box`, the mob's centre within its half body of 0..R, the floor under it 75 px above to
+  110 px below our feet at the release = the cast + `us.cast_lag_s`). The brain is now offered shots by the band, so
+  the arena gate's rows say less than before: its "casts at nothing" is counted by a shape the brain no longer aims
+  by, and a jump-shot the band refuses would still "hit" there. Not changed (the user's word).
+- **d, built** (uncommitted): `track/facts.py` - the fact `us.throw_band` = [65, R, 28, 12.25, 0.25] beside
+  `us.throw_box` (`THROW_BAND`, its source meowdb + this grade; None with no throw); `situation.py` - `band_depth`
+  (how deep a body is inside the band up and down, at the farthest x it reaches inside it; = `star_lib.shape_b` with
+  meowdb's numbers), the four boxes by it with 2b-1's near end kept, `rise` / `rise_back` = the jump's curve at the
+  chord's offset itself, `x_cast` to the attack key's moment (`OurFacts.at_key` = `us.takeoff_lag_s` less the tick
+  period, never under 0; `us.cast_lag_s` no longer in it), `x_back` = walk speed x the backward chord's offset;
+  `combat.py` / `value.py` - the shots need `us.throw_band`, the chance's up-and-down margin on the overlap's depth.
+  `track/events.py` and `us.throw_box` untouched. **Two readings of the session's, for the user's word:** (1) **the
+  mobs "at the floor's height"** - the punch zone and the touch cost found their mobs through the ground shot's box;
+  with the band a mob standing ON us is in no box (the band begins 65 px ahead), and 2b-1's own punch tests failed on
+  the first cut. Built: both read a list of their own, `Situation.level` - the seen live mobs with their feet 75 px
+  above to 110 px below the floor and their body within the reach (the up-and-down span of `us.throw_box`: exactly
+  the set they read before; line 4: "the band changes nothing in it"). (2) **The style's `band_px`** (15 px, line 7:
+  "the style's own margins stay") now makes the chance fall over the last 15 px of the body's overlap with the band.
+- **Tests** (`test_track_registry.py` + 1, `test_utility.py` + 1 and 2 changed, `test_utility_combat.py` + 4 and 8
+  changed; 9 seen failing on today's code): the fact for both characters and none for a polearm; the band's edges at
+  65 / 200 / 300 px and a body judged at its far edge, both sides, R 300 and 400; the moment (the rise at the offset
+  whatever both lags are; `x_cast` with `takeoff_lag - period`, not with the cast lag; `x_back`); a jump-shot at a
+  Snail-sized mob 110 px ahead and at a mob 5 / 40 px ahead not offered, the ground shot kept; the platform above
+  reached far out (280 px, 110 px up) and not close by; the punch zone and the touch with a mob on us; the chance.
+  Moved: the near-end tests take a body 160 px wide (a 60 px body behind our x cannot reach the band's start - line
+  4's own remark); the backward box's tests take `shift` = walk speed x the offset. The utility, combat (without the
+  arena runs), hunt-loop and registry tests: green.
+- **e, M1b's rows again (a subagent; the stored files hash-checked before and after, 50 files identical): identical.**
+  The table 29 judged rows inside (11 under 10 cases, the same 3 outside); gaps under the swing 1 of 2,354; the box
+  1,369 of 1,392 = 98.35 % (242 / 242, 70 / 73, 72 / 74, 49 / 50, 936 / 953); the lines 0.5655 / 0.7171 x swing +
+  1.36 / 1.40 ms a px (`fit.json` byte-identical to 2b-1's re-run); the events of all five captures identical to
+  `_m1b` (`_2b0`) - their pickles hold one more `fact` event, `us.throw_band`, which no row reads.
+- **e, offline, as 2b-1's part c** (`star_offer.py` on `close_bot.py`'s rows; the band from our feet at the key-down
+  + 0.017 s, the moment the grade took for the bot; "no longer offered" = no seen live mob in the band on the cast's
+  side, or a cast from the ground in the punch zone):
+  | Run | dry close casts | no longer offered by 2b-1's two rules | **by the band's build** | left |
+  |---|---|---|---|---|
+  | `utility_step2` | 21 | 12 | **18** | 2 unknown, 1 a jump-shot within 30 px |
+  | `utility_step2b` | 48 | 17 | **37** | 6 unknown, 4 a jump-shot within 30 px, 1 the tracker's miss |
+  | `utility_step2a` | 48 | 23 | **42** | 3 unknown, 2 a jump-shot within 30 px, 1 punch |
+  | `20261213_013450_1` | 9 | 4 | **6** | 2 unknown, 1 behind (another mob in the band) |
+  **103 of the 126** (2b-1: 56). Of the 164 close casts that DID get a reaction 6 would no longer be offered (2b-1's
+  rules: 40); on 50 of them the row's own target is outside the band and another mob is inside.
+- **e, the fit** (`open_loop\fit.log`): tau_s 7.82 (11.56), kappa 1.00 (1.00), touch_s 1.28 (0.64); log likelihood
+  -983.4 on 1,263 choices (-1,075.3 on 1,328; an even choice -1,707.5): 65 fewer of the user's casts are offered on
+  the fitted stretches.
+- **e, the open loop: rows 1-3 WORSE than 2b-1's - the stop.** (`open_loop\grade.log`; 2b-1 = `step2b1\open_loop_cont`)
+  | Stretch | 1 the side: 2b-1 / now | 2 offered | 3 the kind, matches | 3b backward: matched / offered / n |
+  |---|---|---|---|---|
+  | M2 | 142 / **140** of 193 | 156 / **154** of 184 | 128 / **125** of 199 | 0 / 0 / 0 |
+  | JJ2's middle third | 100 / 101 of 108 | 102 / **101** of 105 | 72 / **68** of 113 | 0 / 1 / 1 |
+  | REF part 3 | 98 / **90** of 143 | 100 / **89** of 140 | 73 / **58** of 129 | 0 / 1 / 1 |
+  | REF part 6 | 104 / **98** of 140 | 116 / **107** of 140 | 81 / **73** of 127 | 0 / 0 / 1 |
+  Together: the side 444 -> 429 of 584, offered 474 -> 451 of 569, the kind 354 -> 324 of 568. Row 4 MET (apart
+  0.027 / 0.041 / 0.019 R). The brain p50 0.20-0.25 ms (2b-1: 0.19-0.21).
+- **What the lost casts are (`star_lost.py` -> `lost.txt`): the brain's forecast, not the shape.** 25 casts of row 2
+  were offered a shot by 2b-1's build and are not by the band's (2 gained). **On 15 of them the mob that was hit is
+  INSIDE the band from our feet as seen at the attack key** (the stored pairs, the key-down + the capture's lag less
+  a frame); 3 more reacted and have no stored pair; 7 got no reaction. The brain takes every jump-shot's band at
+  ONE height - the jump's curve at the hands' median chord offset (by E7's offsets about 32 px up on JenkinsJob2's
+  tier, 26 px on the reference's) - and the user does not: (a) **an EARLY attack key at a close mob, 10 casts** (9
+  at a mob on our own floor 50-120 px ahead, 1 at a mob 79 px above us 92 px ahead; one of them a ground shot whose
+  side lost its jump-shots): the user's attack key came 0.007-0.06 s after the jump key, their feet 6-24 px up, the
+  mob inside the band; from 26-32 px up a low mob's top is a few px under the band's bottom edge; (b) **a LATE
+  attack key at a mob above, 5 casts** (its feet 63-126 px over our floor, 130-300 px out; one a backward shot, one
+  cast in a flight): the user's attack key came 0.19-0.23 s after the jump key, their feet 69-78 px up, near the
+  jump's top (the rectangle, 75 px up at the release, held these). So the shape is right at the user's own moment
+  and the single forecast rise refuses shots the user makes by TIMING the attack key in the jump.
+- **e, the arena gate: did not finish - the final state's seed 1 fell out of the map** at 83.87 s (after a moving
+  jump-shot left handed over at 78.1 s; `arena\arena.log`, the runs one by one: `arena\final_state.txt`). The other
+  eight runs: every gated row MET (rhythm 0.0066-0.0179 s from target, early 0, backward shots 2-8 a run, 0 landings
+  off the floor). Beside 2b-1's: casts at nothing JenkinsJob2 0.015-0.024 (0.028-0.035), the reference 0.072-0.083
+  (0.039-0.065), the final state 0.082 and 0.102 (0.034-0.044; the limit 0.1045) - by the arena's rectangle (B);
+  `stuck` 11 / 7 / 0 on JenkinsJob2 (29 / 0 / 0), 0 on the reference and on the final state's two runs; JenkinsJob2
+  casts 380 / 400 / 468 (230 / 466 / 466), hits taken 278 / 270 / 260 (318 / 236 / 227). **The fall is not traced.**
+  Not checked, the session's guess: line 3 shortens `x_cast`'s forecast by the cast lag (0.15 s -> about 0.01 s:
+  some 28 px less at the final state's 200 px/s), `_room` judges a moving hop's floor from `x_cast`, and the known
+  hole (2b-1b's item: no walking of a walk key that is down in a swing, about 43 px) is no longer covered by it.
+- **The whole suite: 1,004 passed, 1 FAILED, 2 expected failures** (`suite.log`; 1,007 = 2b-1's 1,001 + the 6 new
+  tests): `test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_mobs[the final state]` - that run's fall
+  out of the map; the two expected failures of `test_the_arena_is_never_stuck` as they were. **`bot speed`: tick
+  16.6 ms (p90 18.1)** against 2b-1's 16.8 (18.7) and the baseline's 18.4 - not moved; the brain 0.1 ms.
+- **Not done, waiting:** the commit of the build (`neuro/`, `tests/`, `styles/user.brain.json` as fitted - they stand
+  uncommitted in the worktree; the style before the fit: `build\user.brain.before2b0.json`); line 8's texts
+  (`docs/game_rules.md` F3, PLAN-motor E7's row, measurement 7's and B6's sentence on the platform above); 2b-2's
+  list cut down. Found, not fixed: two one-off tools of step 2a read the Situation's old `f.box`
+  (`tools/brain/offer_refusals.py`, `back_proto_front.py`) and no longer run; `step5\` still holds the five
+  `*_events_2b1.pkl` copies of 2b-1's re-run (the M1b subagent left them).
+- **For the user:** (1) **the open loop** - (a) the rows accepted as measured (rows 1-3 were MISSED on M2 and REF
+  already, until step 3: answer 1 (b) of step 2) and the build committed as it stands; (b) a jump-shot's box taken
+  over the chord offsets the hands hold, not at their median alone - a shot offered when an offset the hands can
+  play brings the band onto the mob, and that offset handed to the Motor with the gesture: it is what the lost casts
+  show the user doing (15 of 25), and it touches the Motor's gestures, so it needs a design first (the planner's or
+  the manager's - nothing of it is built); (c) the build set aside. The session's advice: (b), designed before it is
+  built. (2) **The arena's fall** (the final state, seed 1) - traced and fixed before the commit, or left to 2b-1b,
+  whose items rework `x_cast` and `_room` (then, by your word, an expected-failure mark on that one case, as 2b-1 did
+  for `stuck`)? (3) **The two readings** in "d, built": the mobs at the floor's height for the punch zone and the
+  touch (`Situation.level`), and the style's 15 px margin on the overlap's depth - as built? (4) **The arena's
+  simulated game** judges a throw by the rectangle (B): left so, or changed to the band?
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the

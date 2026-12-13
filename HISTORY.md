@@ -5163,3 +5163,8 @@ From "Waiting on the user" (answered 2026-12-13: "yes all points approved" - PLA
 - **To answer: PLAN-utility "2b-0, measured", proposal lines 1-9** (the band and its numbers, the body test, the
   moment, the near end and punch zone kept, the tracker's rectangle kept, the footage `--label star-shape`); the sheets:
   `F:\dev\maple-corpus\work\utility-plan\step2b0\sheet_over_A_hit_band_none.png`, `sheet_named.png`.
+
+## 2026-12-13 - PLAN-utility 2b-0's first build stop, the moment (moved from HANDOFF.md)
+START HERE's title was: "PLAN-utility 2b-0's build STOPPED at its first check - the user's word on the moment, then the build again".
+Row 4a's status ended: "The 2b-0 build STOPPED 2026-12-13 at addition A, nothing built in neuro/ ("2b-0, the build"): the band taken at the key-down + each capture's own `us.takeoff_lag_s` is worse than the best moment on all three captures (236 / 242 against 240, 70 / 72 against 74 / 74, 912 / 938 against 917 / 942; `tools/brain/star_lag.py`). NEXT, on `utility-build`: the user's word on the moment and on a jump-shot's rise (Waiting on the user); the 2b-0 build again from part d (Opus, high); then 2b-1b, the damage plan, 2b-2, 2c, step 3" - its prompt: PLAN-utility.md, "Session prompts" ("step 2b-0, the build").
+Waiting on the user held: "**To answer: PLAN-utility "2b-0, the build", "For the user"** - (1) the moment the band is taken at: the registry's lag as measured, the lag less a frame, or the attack key's own lag measured first; (2) a jump-shot's rise: the curve at the chord's offset, or less the take-off lag." Answered 2026-12-13: 1 (b), the lag less a frame; 2, the curve at the chord's offset (PLAN-utility "2b-0, the build", "The user's answers").
