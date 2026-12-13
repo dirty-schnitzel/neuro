@@ -378,7 +378,7 @@ it).
 | **moving jump-shot** to side s | a seen live mob in the box on s; the floor goes on a hop (the facts': Words) + a margin on s, or the chosen hop leaves there | chance x the cast's worth + rho x the approach seconds the hop saves toward the next mob on s | the cycle (Words: 0.915 s on JenkinsJob2, 0.796 s on the reference) |
 | **jump-shot in place** to s | a seen live mob in the box on s | chance x the cast's worth | the cycle (+ a turn, 0.1 s, when s is not faced) |
 | **ground shot** to s | the same, and none within the punch zone + a margin on s | chance x the cast's worth | the facts' swing + your gap (+ a turn) |
-| **held ground shot** to s (the attack key kept down: the game casts again with no new press - the profile's `hold`) | as a ground shot, and the target needs 2 casts or more | chance x the cast's worth, for each cast of the hold | the swing a cast; the hold ends when no live mob it can hit is left in the box in front, or when another option wins at a swing's end (measurement 7: never because a mob came close) |
+| **held ground shot** to s (the attack key kept down: the game casts again with no new press - the profile's `hold`) | as a ground shot, and the target needs 2 casts or more | chance x the cast's worth, for each cast of the hold | the swing a cast; the hold ends when no live mob it can hit is left in the box in front, or when another option wins at a swing's end (measurement 7: never because a mob came close; **2026-12-13, 2b-1: but not offered with a mob inside the punch zone - the key's next cast would punch**) |
 | **approach** mob m on our floor | m outside the box, or no shot offered | the cast's worth on m | the walk or jumps to the shooting distance + one cycle |
 | **hop** to node N by way w | N in the area, a route exists | N's worth at arrival + the best next node's (two ahead: measurement 5) | the route's seconds + a clear time a mob, for both |
 | **wait** at a spot | always | the worth of this node's spawn points due within the horizon | the horizon (one round) |
@@ -1800,6 +1800,122 @@ punch zone 87 px by the mob's centre, reaching 11 px behind us; a mob whose cent
 other side's target; nothing built in 2b-1 for a jump-shot within 60 px. The measurement is accepted as it stands. The
 2b-1 session builds lines 1 and 2 (its prompt, parts b-e) with no further question on them.
 
+**2b-1, the build (2026-12-13): lines 1 and 2 BUILT, uncommitted - STOPPED at part d (stop rule 1), before the live
+run, for the user: step 2's arena test fails on `stuck` (a mob standing on us, turned for once), and one reading of
+line 2 was the session's. M1b's rows identical, the open loop no row worse, the arena gate's own rows MET.**
+**ANSWERED by the user 2026-12-13 ("ok all accepted", this block's end): the stuck case is PLAN-damage's, the rest as
+built - next the continuation session (its prompt after the 2b-1 prompt): the commit and the live 10 minutes.**
+Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, `open_loop\`, `open_loop_body_clause\`,
+`arena_before\`, `arena\`, `arena_body_clause\`, `arena_proto_turn\`, `m1b_before\`, `m1b_after\`, `offer_2b1.txt`).
+- **Built.** The facts (`track/facts.py`): `game.punch_px` 87 (the rule's 65 kept beside it) and the new
+  `game.punch_back_px` 11, both "measured". **The punch zone** (`combat.py` `_punches`): a cast from the ground to side
+  s - a ground shot, the held key's next cast, and so the plant - is not offered while a seen live mob at the floor's
+  height has its centre from 11 px behind `x_cast` to 87 px in front of it on s, the style's margin (15 px) added at
+  BOTH ends (as today's `abs()` did; the cases at -12 and -16 px need it). The hold was exempt before; B6's "never
+  because a mob came close" no longer holds inside the zone. **The near end** (`situation.py`): in `box`, `box_floor`,
+  `box_jump` and `box_back` a mob is a target of side s only with its centre not behind our x at the release (at our
+  x exactly: both sides'); the far end keeps the body; `track/events.py` untouched. `docs/game_rules.md` F3 and
+  PLAN-motor E7's row carry the measurement.
+- **The session's reading, for the user's word: 2a's clause follows the near end.** 2a's rule - a backward shot's
+  target must also be in front of our feet where we stand at the decision, written there as "the box's own near end at
+  `x_cast`" - was first left on the BODY: then a mob over us with its centre behind us is no jump-shot's target on
+  that side but still the backward shot's (its hop carries us past the centre by its own release), so the backward
+  shot is the only shot offered on its side and takes the side's whole habit - 2a's fault again. Measured: the open
+  loop's row 3 one match WORSE on M2 (127 -> 126) and REF part 3 (73 -> 72), the brain's backward choices 2 -> 4, 0 ->
+  2, 0 -> 2 (`open_loop_body_clause\`), and the arena crashed in its first run ("fell out of the map"). Built instead:
+  the clause on the CENTRE, as the near end itself; the numbers below are with it.
+- **Tests** (`tests/test_utility_combat.py`, 12 new cases in 6 tests, each seen failing - on today's code, and again
+  with only the facts built): the zone's two ends on both sides; no held re-cast and no plant with a mob in the zone;
+  the plan's four punch cases by their centre (-12, +18, +87, -16 px): no ground shot, no hold, no plant; a mob with
+  its centre 10 px behind us is the other side's target in three boxes, a turn, and no second turn after it walked
+  through; the near end where the release finds us (`x_cast`); the backward shot's near end at our feet now. Moved:
+  two mobs of the floor's-end test (90 -> 110 px, out of the longer zone); the 2a test's mob "its body reaches past our
+  feet" -> its centre in front. `test_track_registry.py`, `test_utility.py`: the two facts. The utility, combat
+  (without the arena runs), hunt-loop and registry tests: green; the arena test: below.
+- **c, the bot's dry close casts against the two rules** (`tools/brain/close_offer.py` on `close_bot.py`'s rows, the
+  geometry at the release; "no longer offered as cast" = its target's centre behind us, or a cast from the ground with
+  a mob in the new zone):
+| Run | close casts with no reaction | the centre behind us | a ground or held cast in the new zone (in the zone before) | no longer offered as cast | left |
+|---|---|---|---|---|---|
+| `utility_step2` | 21 | 12 | 0 (0) | **12** | 6 a jump-shot within 30 px, 2 unknown, 1 the tracker's miss |
+| `utility_step2b` | 48 | 13 | 4 (0) | **17** | 18 a jump-shot within 30 px, 11 unknown, 2 the tracker's miss |
+| `utility_step2a` | 48 | 23 | 0 (0) | **23** | 16 a jump-shot within 30 px, 6 unknown, 2 no cast, 1 punch |
+| `20261213_013450_1` | 9 | 4 | 0 (0) | **4** | 4 unknown, 1 a jump-shot within 30 px |
+  **56 of the 126.** (13 and 23 where the measurement has 12 and 22: it classed a cast with no MP step first.) Beside
+  it: of the casts that DID get a reaction, 7 / 3 / 26 / 4 (of 51 / 33 / 74 / 6) would no longer be offered as cast -
+  39 of the 40 a centre behind us, 33 of them with another mob in front on that side (the reaction was that mob's). The
+  chords sent attack key first inside the new zone: 2 of 4 dry, 1 of 2 reacted (the Motor's order: not built here).
+- **d, PLAN-motor M1b's rows again (a subagent; the originals restored, hash-checked): identical.** The table 29 of 29
+  judged rows inside (11 under 10 cases, the same 3 outside); gaps under the swing 1 of 2,354 (M1, 12.86 s); the box
+  1,369 of 1,392 = 98.35 % (JJ2 242 / 242, M1 70 / 73, M2 72 / 74, M3 49 / 50, REF 936 / 953); the flight lines 0.566
+  / 0.717 x swing + 1.36 / 1.40 ms a px on the stored pairs (`pairs` not re-run: it would rewrite a step-5 file); the
+  events of all five captures identical to `_m1b` (`_2b1`: casts, every HUD step's cause, blows, deaths).
+- **d, the fit** (`open_loop\fit.log`; the style before: `user.brain.before2b1.json`): tau_s 11.56 (11.56), kappa 1.00
+  (1.00), **touch_s 0.64 (1.28)**; log likelihood -1,075.3 on 1,328 choices (-1,119.1 on 1,337; an even choice
+  -1,895.6). The touch term halved: a mob over us stood in BOTH sides' boxes and was counted twice as a touch; now once.
+- **d, the open loop** (`grade`; "before" = today's code before the build, 2a's table to the digit): **no row worse.**
+| Stretch | 1 the side: before / now | 2 offered | 3 the kind, matches | 3b the user's backward casts: matched / offered / n |
+|---|---|---|---|---|
+| M2 | 137 / 142 of 193 | 154 / 156 of 184 | 127 / 128 of 199 | 0 / 0 / 0 |
+| JJ2's middle third | 100 / 100 of 108 | 102 / 102 of 105 | 71 / 72 of 113 | 0 / 1 / 1 |
+| REF part 3 | 94 / 98 of 143 | 100 / 100 of 140 | 73 / 73 of 129 | 0 / 1 / 1 |
+| REF part 6 | 100 / 104 of 140 | 116 / 116 of 140 | 79 / 81 of 127 | 0 / 0 / 1 |
+  Rows 1-3 stay MISSED on M2 and REF as in step 2 (answer 1 (b)); row 4 unchanged, MET.
+- **d, the arena gate** (`--seconds 600 --seeds 1 2 3`): **every gated row MET on all nine runs** - rhythm
+  0.0016-0.0246 s from target, early 0, casts at nothing 0.028-0.065 (before 0.039-0.066), backward shots 0-4 a run,
+  0 landings off the floor, the other way than believed 0-3 (before 0-2). **Not a row of `arena_gate.py`, but held
+  at 0 by step 2's arena test, and worse - the stop:**
+  `stuck` 29 on JenkinsJob2 seed 1 and 2 on the final state seed 1 (before: 0 on all nine); JenkinsJob2 seed 1 cast
+  230 times against 489, 64 kills against 127, hits taken 318 against 224 (the other eight runs: casts 410-498 against
+  466-524).
+- **The stop's case (JenkinsJob2 seed 1, 314.9 s to the end: 285 s of "wait", the only option).** Two mobs stand 9.9
+  px BEHIND us (the arena's mobs walk up to within 10 px of our x and stop), both marked `turned` - we turned for
+  each once and no cast "went at" it since, so no second turn is offered (rules/brain.md: at most one turn a target)
+  and the side we face holds nothing. How the mark stayed: 310.47 s a turn and a jump-shot in place at mob 78, 9.9 px
+  on the other side - by the cast (310.84 s) it stood 3.0 px on the far side of us again; 314.37 s a turn and a MOVING
+  jump-shot at mobs 8.5 and 10 px away - its own hop carried us over them, at the cast they were 17 and 18 px behind.
+  Before the build such a mob was "in front" by its body on both sides (and the game would not have hit it: the 50 dry
+  casts). The same in the game: a mob standing on us with its centre a few px to the side we do not face, turned for
+  once. What the brain does with a mob ON it is PLAN-damage's (the step away); the mark's rule is the user's.
+- **A prototype, nothing in neuro/ (`arena_proto_turn\proto_turn.py`):** the turn mark cleared by the first cast after
+  the turn, whatever it reached (one turn, one cast, then the mob may be turned for again) - the arena's first run then
+  ends in "fell out of the map". Its cause is older than this step and not the prototype's: a moving jump-shot
+  chosen at 524.27 s, 115.6 px from the floor's end (a hop + the margin = 114.5), while a ground swing pinned us with
+  the walk key still down - `x_cast` reads our speed (0 in the swing) and adds no walking, yet the walk key carried us
+  about 43 px on between the swing's end and the jump key; the hop then left the floor. The first reading's crash was the same
+  message (not traced). **Found, not this step's:** `x_cast` holds no walking of a walk key that is down while a
+  swing pins us (`_room` judges the floor's end from it); a moving jump-shot's box holds no progress of its own hop
+  by the release (about 30 px: a mob that close in front is behind us at the release - the close jump-shot's table,
+  PLAN-damage's).
+- **The whole suite: 996 passed, 2 FAILED - step 2's own arena test, which holds `stuck` at 0:**
+  `test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_mobs[JenkinsJob2]` (stuck 29) and `[the final
+  state]` (stuck 2). **A gate missed (stop rule 1): nothing is committed, the build stands uncommitted in the
+  worktree.** `bot speed`: tick 16.9 ms (p90 18.5) against the baseline's 18.4 - not slower (2a: 14.5-16.5; the brain
+  0.1 ms).
+- **For the user:** (1) the stuck case - leave it to PLAN-damage (the step away) and run the live 10 minutes as built,
+  or settle the turn mark first (the prototype's rule, or another), tests first? (2) 2a's clause on the centre (built)
+  - right, or back on the body (row 3 then one match worse on two stretches)? (3) the punch zone's margin at both
+  ends, and the hold ending inside the zone - as built? (4) `x_cast` in a swing with the walk key down: on 2b-2's
+  list, or fixed before the live run (it can carry a moving hop off a floor's end)? Part e (the live run) and the
+  [2b-1] items' closing wait for these.
+- **The plan manager's re-check (2026-12-13, against the outputs).** Checked and found as written: the open loop's
+  table (the four stretches, before / built / the body clause), the fit's three values and its likelihood, the arena's
+  18 runs (stuck, casts, kills, hits taken, each gated row), M1b's event diffs and its files' hashes, the 56 of 126
+  and its sub-counts, the stuck case (replayed with `session_scripts\stuck.py` and `stuck2.py`). Taken as written: the
+  fit's likelihood before, the suite's 996 / 2, `bot speed`, each test seen failing, the prototype's 524.27 s trace.
+  **Beside the report:** M1b's `fit.json` differs from the stored one in its residual rows (the die pose's medians
+  about +0.03 s; the lines 0.5655 / 0.7171 the same) - not traced, the continuation says why; the reference's seed 1
+  cast 410 times against 489 (kills 320 against 364) with `stuck` 0; JenkinsJob2 seed 1 had an earlier freeze, 102.6
+  to 113.4 s, that ended by itself; with the clause on the body the user's one backward cast of REF part 3 was matched
+  (1 of 1; built: 0 of 1, offered).
+- **The manager's recommendations, as put to the user (2026-12-13):** (1) (a) leave the stuck case to PLAN-damage (the
+  step away removes it; a turn-mark fix now is work that plan likely replaces) - with the user's word the two arena
+  tests' `stuck` check is marked an expected failure naming PLAN-damage, the turn mark is not changed, and the live
+  run reports the seconds of "wait" with a mob on us; (2) the clause on the centre, as built; (3) the margin at both
+  ends and the hold ending inside the zone as built (B6's row already carries it); (4) `x_cast` on 2b-2's list.
+- **Answered 2026-12-13 (the user): "ok all accepted".** The four recommendations stand as answered: 1 (a), 2 the
+  centre, 3 as built, 4 on 2b-2's list. The continuation's prompt: "Session prompts" below (after the 2b-1 prompt).
+
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
@@ -1964,6 +2080,53 @@ to read), the step away, any score for damage taken. The cases left unexplained 
 17.21 and 22.15 s, the mobs on a slope above us) stay on 2b-2's list.
 Numbers into the plan under "Steps 2a-2c"; each [2b-1] item closed or kept open by the user's word. End with the
 `handoff` skill.
+```
+```text
+Utility brain, step 2b-1: the continuation (the user's answers of 2026-12-13; Opus, high). The 2b-1 build stopped at
+part d on stop rule 1; the user answered its four questions: "ok all accepted" - (1) the stuck case is left to
+PLAN-damage (the step away), the live run goes as built; (2) 2a's clause stays on the CENTRE, as built; (3) the punch
+zone's margin at both ends and the hold ending inside the zone stay as built; (4) `x_cast` in a swing with the walk key
+down goes on 2b-2's list, not fixed now. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch
+utility-build; python: the main folder's .venv\Scripts\python.exe).
+
+THE WORKTREE IS NOT CLEAN, and that is expected: you take over the build's uncommitted files -
+neuro/brain/utility/combat.py and situation.py, neuro/track/facts.py, styles/user.brain.json,
+tests/test_utility_combat.py, test_utility.py and test_track_registry.py, docs/game_rules.md, PLAN-motor.md and the
+untracked tools/brain/close_offer.py. `git status` first: anything else changed or untracked - stop and ask. Do not
+revert or rework them. PLAN-utility.md is committed by the plan manager with the answers: pull before you start.
+
+Read PLAN-utility.md - "Steps 2a-2c" from "The order from 2026-12-13" to the end of "2b-1, the build" (the manager's
+re-check and the user's answer), the 2b-1 prompt (parts d and e), the stop rules - `git diff`, .claude/rules/brain.md.
+Nothing of a gate is restated by you; build nothing the answers do not name.
+
+a. The only code change: step 2's arena test holds `stuck` at 0 and fails on JenkinsJob2 (29) and the final state (2).
+   On the user's word the `stuck` check alone becomes an expected failure for exactly those two cases, its reason
+   naming PLAN-damage.md (the step away) and the plan's "2b-1, the build"; every other assertion of that test stays
+   live and green, and the reference's case stays strict. If the test cannot be split so, stop and say how it is built.
+   The turn mark is NOT changed (the user's rule: one turn a target).
+b. Part d's gates again, on the worktree as it stands: the utility, combat, hunt-loop and registry tests; the arena
+   gate (tools/brain/arena_gate.py --seconds 600 --seeds 1 2 3) and the open loop (`replay_combat.py grade`) - both
+   must reproduce the plan's tables to the digit (outputs beside the others in
+   F:\dev\maple-corpus\work\utility-plan\step2b1\, a new folder each, never over the old); the whole suite: green but
+   for the two expected failures; `bot speed`. A number that differs from the plan's: stop with both.
+   One line owed to the manager's re-check: M1b's fit.json (m1b_after\motor_m1b_written\) differs from the stored one
+   (m1b_before\) in its residual rows - say why (the build, or older) from git and the script, without re-running
+   `pairs`.
+c. Commit and push on utility-build (subject under 72 characters, no attribution): the build's files above and a.
+d. Part e of the 2b-1 prompt, live with the user: JenkinsJob2, Perion Street Corner's middle stretch, 10 minutes,
+   `--video`, SendInput, an elevated console, any running bot stopped first, hands off the Claude window - say so
+   before starting, and say what the user may see: the bot standing still with a mob on it (the stuck case; it is
+   reported, not a stop) and, rarely, a moving hop off the floor's end (answer 4) - F8 is theirs. Step 2's seven rows
+   read as "The second close" reads them; reported beside the runs before, not gated - the damage plan's baseline: the
+   casts with a mob within 150 px that got no reaction, the casts with a surviving mob within 30 px, the casts from the
+   ground that punched (no MP step), the hits on us a kill, AND the seconds of "wait" with a seen live mob within
+   30 px of us (the stuck case live: each episode's start, length and how it ended). Read by the run-analyst agent with
+   tools/brain/close_*.py and retreat_exposure.py.
+e. Into the plan under "2b-1, the build": b's and d's numbers; on 2b-2's list, dated: `x_cast` holds no walking of a
+   walk key that is down while a swing pins us (the trace at 524.27 s), and a moving jump-shot's box holds no progress
+   of its own hop. Ask the user to close or keep open each [2b-1] item; record their words.
+A gate missed, or stop rule 5 or 7 in the live run: stop with the numbers, no workaround. End with the `handoff`
+skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
