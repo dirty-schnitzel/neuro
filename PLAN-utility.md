@@ -587,8 +587,10 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **1** | **The skeleton and the Potion goal.** `situation.py` (every fact of ours from the facts registry: PLAN-motor E7), `value.py` (rho), `tiers.py` (tier 1: scores, commitment, yield points, background; tier 2's choice rule; the decision log), `style.py`, `potion.py`; `runtime/hunt_utility.py` reading the tracker's state; `--brain utility`, `--likeness`; platform marks on graph node ids (F9 / F10, `--area`); `tools/brain/replay_brain.py`, `scores.py` | **Tests:** a goal changes only past the margin, after its stay, at a yield point; an urgent urge skips the first two; a background goal fires beside the foreground one; the choice rule is the highest with humanizing off and follows exp(u) over 10,000 draws with it on; the potion lines drawn per episode; the critical line = 0.28 (question 12: shares of HP, not touches); the HUD-step wait and the second press; the log's schema; JenkinsJob2's facts and Beeperz's give Situations that differ only by the facts. **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the drawn MP line's p10 / p50 / p90 within 0.05 of the user's shares at their presses; the drawn HP line's within 0.05 of the user's presses above the critical line, in the unit question 12 settles; every user press under the critical line one the critical rule makes too. **Live, works on any character** (JenkinsJob2, Perion Street Corner, standing within the Stumps' reach, not attacking, 5 minutes): a HUD step after >= 75 % of HP presses; HP never under 0.10 with a potion left (question 12); 0 keys down longer than 3 s; no death; the brain's ms p50 <= 0.5, p90 <= 1.5. **Like the user** (reported): the HP share at our presses beside the user's | xhigh |
 | **2** | **Combat: the shot, on one platform** (B6's shots generated from the profile - B16 -, the hold, the approach; the side; the rhythm by the anchor "free"; the expectations of B12; `tests/arena.py`) | **Tests:** Lucky Seven's options by name - moving jump-shot, jump-shot in place, ground shot, the hold - and none for a skill the profile lacks; the box and the punch zone on both sides for a reach of 300 and of 400; the box at our feet's height at the cast's moment (a mob on the platform above: inside it in a jump, outside it from the ground); no moving jump off the floor's end; nothing re-planned in the air; at most one turn a target. **Open loop, like the user** (fitted on M1, M3, JJ2's first and last thirds and REF's fitted parts; graded on M2, JJ2's middle third and REF's parts 3 and 6): the side = the user's on >= 83 % of casts with a mob in the box (keep-the-side: 84-97 % on the five captures); a shot is offered on the user's side at >= 90 % of their casts that had a mob in the box in front; the kind (moving, in place, ground, held) = the user's at least as often as the best single answer on every graded stretch, and >= 10 points above it where that answer is under 50 % (JJ2: 36 %; question 11); the drawn approach distance's p10 / p50 / p90 within 0.08 R of the user's first casts after an approach. **Arena** (run with JenkinsJob2's facts, the reference's and the final state's): the steady rhythm within 0.03 s of the swing + the style's gaps; no jump key-down before the body is free; no cast with no seen mob in the box beyond the habit's share. **Live, works on any character** (JenkinsJob2, one stretch of Perion Street Corner's long floor, 10 minutes): casts with an MP step of the profile's cost >= 95 %; 0 casts without a seen live mob whose body box is in the box, beyond the habit's air-shot share; the steady rhythm within 0.04 s of the swing + the style's gaps (0.91 s); 0 ground shots with a mob within the punch zone; 0 `profile` lines (B12); no death; nothing down at the end. **Like the user** (reported beside JJ2's reference): casts a mob reacted to (the user's 63 %), the kinds' shares (36 / 24 / 6 / 22), kills a minute (8.4 EXP steps) | xhigh |
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
-| **2b** | **One-platform combat by the user's eye** (added by the user, 2026-12-12): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the punch zone (first); the box on slopes, above / below and at its near end (a jump-shot at a close mob); what the user finds. Holding the ground moved to the damage plan (the user, 2026-12-12) | "Steps 2a-2c" below | high |
-| **2c** | **2b again**, only if 2b's list is not empty when the user closes it | as 2b | high |
+| **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
+| **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Written while 2b-1 runs, built after it | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
+| **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
+| **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
 | **3** | **Combat: where** (hop with its ways, wait, the area, off the area and the leash; `travel.py` / `moves.py` through the Motor, their seconds from the facts' walk, climb and jump) | **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the first choice = the user's next node at least as often as the nearest-node rule on each, and on >= 50 %. **Arena** (Ant Tunnel IV's and Perion Street Corner's graphs; JenkinsJob2's facts and the final state's): no target off the area but a mob in the box; back on the area within the leash + the route + 15 s after forced drops; 0 `stuck`; changes of goal and of platform a minute <= 1.5 x the user's on that map. **Live, works on any character** (JenkinsJob2, Perion Street Corner, the area the user marks, 10 minutes): 0 `stuck`; 0 deaths; no target off the area but a mob in the box; every route's seconds within 20 % of the graph's (the facts' speeds). **Like the user** (reported beside JJ2's reference): EXP an hour (6,595), a visit's length and the share ended empty (9.1 s; 36 of 39), the shooting / moving shares (34 / 41 %) | xhigh |
 | **4** | **Loot** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
 | **5** | **Buff and Rest** (`buff.py`, `rest.py`; the lags and the rests' lengths from all captures) | **Tests:** a rest ends within one tick of an HP loss; none starts with a mob in the box; never at a ladder's top; a buff with a cooldown is never offered; a buff's moment, length and cost from the facts for Haste 1 (100 s) and Haste 20 (300 s). **Open loop, like the user** (REF's 39 buff pairs and 25 rests): every recast of ours at or before its buff's end (question 5), in the lull the user's own recast fell in on >= 70 %; rests at the rate and with the lengths question 2 settles, each on a rope the map's footage used or with no mob in the box. **Arena** (30 minutes with the reference's facts): each buff up >= 95 % of the time outside rests; rests within 0.7-1.3 x the decided rate. **Live, works on any character** (JenkinsJob2, 20 minutes, likeness 1): Nimble Feet and Recovery never pressed by the bot; every rest on a rope or with no mob in the box; 0 HP lost on a rope; every rest ended within one tick of an HP loss; 0 deaths. **Carried over** (question 9): Buff's live gate - every cast confirmed by its HUD step with taps inside the user's range, each buff's share of the time up - runs on the first live character that has a buff to keep up. **Like the user** (reported): rests per 10 minutes and their lengths beside JJ2's 5.4 and the reference's 3.1; EXP an hour beside step 4's | high |
@@ -1681,7 +1683,51 @@ forward; none off the floor; A one game frame or more after the jump key (the ke
 confirmed; the star to the side believed by the user's eye (as M3's facing row), and by a mob's reaction when one is
 in the box. About a minute, SendInput, the user watching.
 
-**2b, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
+**The order from 2026-12-13 (the user: "I approve the proposed plan"): 2b-1, the damage plan, 2b-2, 2c, step 3.** 2b
+is split. **2b-1** = the list's measured items on a CLOSE mob - the punch zone, the box's near end, the close jump-shot
+(each marked [2b-1] below) - from the user's recording, with no `serve` loop: what a close shot does in the game is a
+fact the damage plan reads. **The damage plan** (PLAN-damage.md) is written while 2b-1 runs and built after it.
+**2b-2** = the by-eye loop below with the rest of the list, on the brain with both in (the user: "it would be smarter
+to test after we add this drastic behavior change").
+**Why this order - the exploratory session's two measurements** (2026-12-12 / 13, by subagents; scripts
+`tools/brain/threat_*.py` and `retreat_*.py`; tables, logs and sheets in `F:\dev\maple-corpus\work\utility-plan\threat\`
+and `threat\retreat\`). The user = JenkinsJob2's reference on Perion Street Corner (16.6 min); the bot = step 2's two
+live runs there (`runs\v2\utility_step2`, `utility_step2b`). The damage plan starts from these, not measured again:
+- **Hits on us:** the user 5 (0.97 per 100 casts, 0.036 a kill; Beeperz's stretches 0.053-0.077 a kill); the bot 4 and
+  6 (2.45 and 6.67 per 100 casts, 0.13 and 0.55 a kill) - six incidents (`retreat\r5_timelines.txt`, `r5_strip_*.png`):
+  in 5 of them moving jump-shots carried it toward the mob, in 4 its close casts got no reaction, in 1 it stayed at
+  0-20 px after the first hit, in 1 it hopped left and right over a mob 21 px away.
+- **Casts with a surviving mob within 30 px:** the user 1.6 %; the bot 17.8 % and 41.1 % (of the frames: 1.4-2.0 %
+  against 5.6 and 6.4 %). **Of the bot's casts there 15 of 29 and 28 of 37 got no reaction from any mob** (the mob in
+  the box on 26 and 34); the user's own: 6 of 9. One frame shows the game's "MISS" over the Stump.
+- **A threat key in the habit table adds nothing** (the nearest surviving mob's gap, its time to contact, its side,
+  both sides - each as a fifth key: the graded stretches' log likelihood -279.9 without, -285.0 to -292.3 with). The
+  touch term acts by `touch_s` / `tau_s` = 1.28 / 11.56 = 0.11 a touch. Mobs barely chase (closing speed p50 0).
+- **The user's step away** (46 by the first definition; 26-30 real by the sheet `retreat\r1_sheet.png` and by class):
+  it starts 0.59 s after a cast at that same mob, lasts 0.43 s and about 25 px, the gap 92 -> 132 px (0.31 -> 0.44 R);
+  the next cast 0.09 s after the key is let go, at the same mob on 29 of 36; taken at 0.24-0.33 of the casts with a
+  surviving mob 30-150 px away, 0 of 6 under 30 px, mostly the target, in front, after a jump-shot; no hit in or
+  within 1.5 s after any of the 46. The bot: 2 of 119 such moments, both by chance.
+**The user on a close throw (2026-12-13, asked: a Stump overlapping us, a Lucky Seven in a jump):** "Depends on the
+exact location of the stump. If he is very close and I'm facing him, the star will hit. I suspect there is a very
+small dead zone - a star will be launched above it if I am standing right in the middle of the stump". Beside it, the
+hunt's 0 of 6 jump-shots reacted under 127 px (the list's close jump-shot item) and the bot's close casts above. So a
+close cast with no reaction has four causes for 2b-1 to count apart: the facing believed wrong, the star over or past
+the mob (the box), an accuracy miss (the game draws "MISS"), a reaction the tracker did not see with the mob over us.
+**2b-1's recording (asked of the user):** JenkinsJob2 on level ground (Perion Street Corner's middle stretch, or flat
+ground with Red Snails), one Stump or Red Snail at a time, the damage numbers in view, chat minimized, getting hit is
+fine; `record --character JenkinsJob2 --label thief --label jump-shot-distance`, about 5 minutes. (1) Jump-shots in
+place and ground shots from about 280, 200, 150, 100 and 60 px, three or more of each. (2) Very close, a jump-shot and
+a ground shot three or more times at each: the mob's edge at our body; the mob overlapping us while we face its
+centre; standing right in its middle; its centre just behind us. (3) Ground shots while the mob walks in from about
+100 px to contact (where the throw becomes a punch).
+**2b-1's gate:** every 2b-1 case of the list named with its cause and a number; per kind of shot a table by distance
+band with n a cell - hit, "MISS", flew over or past, punched, nothing seen; the punch zone and the near end of a
+throw's box (on the ground and in a jump) beside the facts' values and the user's account above, on a picture sheet;
+the facts change only on the user's word, and then: tests first, PLAN-motor M1b's rows again, step 2's tests, open
+loop and arena beside step 2's and 2a's numbers (a row worse: stop), the whole suite, `bot speed`.
+
+**2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
 1. A quirk is a named case first - the frames, the brain's decision log, a number - then a test that fails on today's
@@ -1692,7 +1738,7 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
    again and reported beside step 2's numbers (the open loop on M2 and REF's parts stays MISSED until step 3: answer
    1 (b)). The close: the user's word on a last 10 minutes on Perion Street Corner, its seven rows read as step 2's.
 **The list at the start** (from "The second close", D1, D2, "Beside it"):
-- **FIRST (the user, 2026-12-13): the punch zone against the game** - a mob whose body overlaps ours, either side,
+- **[2b-1] FIRST (the user, 2026-12-13): the punch zone against the game** - a mob whose body overlaps ours, either side,
   against the facts' `game.punch_px` 65 px in front by the mob's centre. Cases: 2a's live run (`runs\v2\
   utility_step2a`, its `analyst\punch_29_*.png`, `punch_377_*.png`): a held ground shot at 29.71 s and its re-cast at
   30.46 s at a Stump overlapping us, its centre 16-23 px BEHIND us - both punched; 377.94 s a chord sent attack key
@@ -1705,12 +1751,12 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.
-- **The box against the game** (stop rule 7, said by two live runs): mobs 30 px or more below the floor under us (1 of
+- **The box against the game** ([2b-1]: its near end; the rest is 2b-2's unless 2b-1's recording settles it) (stop rule 7, said by two live runs): mobs 30 px or more below the floor under us (1 of
   7 casts reacted), at a slope's lip above (0 of 4), in a jump-shot's raised box (0 of 3); the box's near end (a target
   within 50 px in front: 6 of 31 reacted). Measured first on the user's own casts - 2b's recordings and the footage
   asked for it - with `replay_ranged.py` / `depth_measure.py`; the facts' box (PLAN-motor M1b, E7) changes only on the
   user's word, with M1b's rows run again.
-- **(the user, 2026-12-13, watching `serve`) A jump-shot at a CLOSE mob flies over it:** "sometimes the bot takes a
+- **[2b-1] (the user, 2026-12-13, watching `serve`) A jump-shot at a CLOSE mob flies over it:** "sometimes the bot takes a
   jump shot that moves the star hit box above a close enemy - for example a snail. I saw this happen multiple times
   ... I believe when I play I estimate where the star's hit box will be after the jump and shoot accordingly, or take
   ground shot if the mob is low". The hunt `runs\v2\20261213_013450_1` (Perion Street Corner, 53 s, 21 casts, NO
@@ -1730,7 +1776,8 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   taken damage in combat: When I play, I try to avoid taking damage from mobs, except when I have no choice (e.g.
   moving to a location with a mob that can't be attacked, getting swarmed, making mistakes and getting hit, getting
   spawned on etc...)". A plan session of its own (Fable, high; PLAN-damage.md, PROPOSED until the user's OK; its
-  prompt was given to the user on 2026-12-12), wanted before step 3 leans on it; 2b runs beside it. The user's
+  prompt was given to the user on 2026-12-12), wanted before step 3 leans on it; **since 2026-12-13 it comes after
+  2b-1 and before 2b-2, and starts from the measurements of "The order from 2026-12-13"**. The user's
   answers to it: the goal - "take as few hits as I do on reference recordings (other specific recordings like back
   shots are less relevant)"; the game - "Currently all mobs have only melee damage so yes, touching their body does
   damage to you for example jumping above a mob will prevent damage"; HP - "In reality it does depend on hp ... but
@@ -1804,8 +1851,47 @@ Numbers into the plan under "Steps 2a-2c"; a gate missed: stop with the numbers,
 skill.
 ```
 ```text
-Utility brain, step 2b: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
-again with the list 2b left). Needs step 2a done (the backward shot) - if it is not, say so and ask. Read
+Utility brain, step 2b-1: the box at close range, measured (the user, 2026-12-13; Opus, high). Needs step 2a closed.
+Start only when the worktree is clean: `git status` first, else stop. Read PLAN-utility.md - B5, B6, B12, "Step 2"
+(both live runs: D1, D2, "Beside it"), "Steps 2a-2c" from "The order from 2026-12-13" to the list's end (the items
+marked [2b-1], their cases and numbers; the recording asked; the gate), the stop rules - PLAN-motor.md E7 and "Step
+M1b" (the throw's box, the punch zone and their rows), neuro/brain/utility/situation.py (the boxes) and combat.py's
+docstring, neuro/track/events.py (a throw's box and its flight), tools/perc/track/replay_ranged.py and
+depth_measure.py, docs/game_rules.md (the throw, the punch), .claude/rules/brain.md and gamedata.md. Branch
+utility-build, in its worktree. No `serve` loop, no live run; nothing of a gate is restated by you. Build nothing in
+neuro/ before the user's word of part c.
+a. The footage. Ask the user whether "2b-1's recording" is made; if not, say exactly what to record (the plan's
+   text) and wait. File it (the `corpus-check` skill). It needs its kept replay in its OWN folder
+   (tools/perc/track/dump.py: a GPU job, one at a time - ask the user first) and the character's profile as it was.
+b. The measurement, to a subagent (Opus or Sonnet, medium: the question, the data, what is ruled out, no expected
+   answer; its report as text with the method, n a cell, the spread and "what surprised me"; scripts in tools/brain/,
+   outputs in F:\dev\maple-corpus\work\utility-plan\step2b1\). For every cast of the recording, and beside them the
+   bot's casts with a mob within 150 px in runs\v2\utility_step2, utility_step2b, utility_step2a and
+   20261213_013450_1: the kind (ground, held, jump-shot in place / moving / backward); the mob's body against ours at
+   the star's release (the gap to its near edge, its centre in front or behind, its top against our feet and against
+   the star's line); the side the keys say we face; and WHAT HAPPENED, read off the frames - a throw that hit (a
+   damage number), a throw with "MISS" drawn, a throw that flew over or past the mob, a punch (the fist pose, no MP
+   step), nothing seen. Then: per kind a table by distance band; the four causes of a close cast with no reaction
+   counted apart (the facing wrong, the star over or past the mob, an accuracy miss, a reaction the tracker did not
+   see); each [2b-1] case of the list named with its cause; a picture sheet of the cases at each boundary, its path
+   named to the user.
+c. Report to the user, the decision first: the punch zone as the game has it (its length, and whether it runs from
+   our centre to the mob's centre or to its body) and the near end of a throw's box on the ground and in a jump, each
+   beside the facts' value today (PLAN-motor E7) and the user's own account ("The user on a close throw"); what you
+   propose to change in the facts, or that nothing changes. Then STOP for the user's word. A reaction the tracker did
+   not see is stop rule 4: reported for PLAN-tracker, not fixed here.
+d. On the user's word: tests first, each seen failing; the facts changed, and what reads them (situation.py's boxes,
+   the ground shot's punch rule); PLAN-motor M1b's rows run again and reported beside its numbers; step 2's tests,
+   the open loop (`replay_combat.py grade`) and the arena gate (--seconds 600 --seeds 1 2 3) beside step 2's and
+   2a's numbers - a row worse than before: stop with the numbers; the whole suite; `bot speed`.
+Numbers, the tables and the sheet's path into the plan under "Steps 2a-2c"; each [2b-1] item closed or kept open by
+the user's word (what stays open is 2b-2's). Nothing about damage taken or spacing is designed here: PLAN-damage.md's.
+End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
+again with the list 2b-2 left). Needs step 2a, step 2b-1 and PLAN-damage.md's steps done (the order of 2026-12-13) -
+if one is not, say so and ask. Read
 PLAN-utility.md - B5, B6, B12, "Step 2" (both live runs: D1, D2, "Beside it", "For the user"), "Steps 2a-2c" whole
 (the three conditions and the list), the stop rules - PLAN-motor.md E7 and "Step M1b" (the throw's box and its rows),
 neuro/brain/utility/combat.py's docstring, situation.py (the box), tools/perc/track/replay_ranged.py and
@@ -1822,8 +1908,9 @@ tell the user the exact command and the marker key. Then the loop, one case at a
    case in the plan's list (dated, the run, the numbers) - a measurement of several runs goes to a subagent.
 3. A test that fails on today's code, then the fix, then that area's tests. The box of the facts (its depth, its
    height on slopes, its near end) is MEASURED and reported with a picture sheet: it changes only on the user's word,
-   and then PLAN-motor M1b's rows are run again and reported. "Holding the ground" and every other score for damage
-   taken are NOT 2b's (the damage plan: the list's struck item) - a quirk that is one is written there, not fixed.
+   and then PLAN-motor M1b's rows are run again and reported. Damage taken and spacing are PLAN-damage.md's, built
+   before this step: a quirk that is one is named as a case with that plan's own numbers (the casts with a surviving
+   mob within 30 px, the hits a kill) and the user says where it is fixed.
 4. The user checks the fix in serve by eye; their word closes the case or keeps it open.
 Before the close: step 2's tests, the arena gate and the open loop again beside step 2's numbers, the whole suite,
 `bot speed`; then the last 10 minutes on Perion Street Corner's middle stretch, the seven rows read as step 2's. The
