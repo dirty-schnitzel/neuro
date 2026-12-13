@@ -35,8 +35,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
   reference). The MS2130 is on its way: PLAN-second-pc P1, P4-P7, PLAN-card-perception and motor M4-M5 wait for it.
 - **2026-12-10, the bot's rate:** 30 looks a second (`--bot-fps`; recordings stay 60), built and merged - PLAN-motor E7 "The rate", `docs/prompts/bot-fps.md` "State".
-- **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
-  Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
+- **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
   13 (windows over drops: "inventory will come much later down the line and is not a part of tracking").
 
@@ -143,8 +142,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Step 5b, to look at** (the plan, "Step 5b, 2026-11-29"): the corpse check made exact (step 5's loose check listed 3
   pairs on the assassin captures - each two mobs on the sheets `...\step5b\sheets\<cap>_corpse.png`); two rules came
   from the first chance run's cases (a meter fall taken back = a misread; no pad around a box measured at the key-down).
-- **To answer: PLAN-utility "2b-0, the build", "For the user"** - (1) the moment the band is taken at: the registry's lag as measured, the lag less a frame, or the attack key's own lag measured first; (2) a jump-shot's rise: the curve at the chord's offset, or less the take-off lag.
-  Promised by the user, blocking nothing: the `--label star-shape` footage ("2b-0, measured", line 9).
+- **To answer: PLAN-utility "2b-0, the build", "For the user"** - (1) the moment the band is taken at: the registry's lag as measured, the lag less a frame, or the attack key's own lag measured first; (2) a jump-shot's rise: the curve at the chord's offset, or less the take-off lag. Promised by the user, blocking nothing: the `--label star-shape` footage ("2b-0, measured", line 9).
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
 - Footage welcome: the tracker plan's ("Footage asked of the user": a map with flying mobs), PLAN-moving-scenery's for
   its steps 6-7 (and its last section's questions, if open), more walks (`record --label NAME`, chat minimized).
