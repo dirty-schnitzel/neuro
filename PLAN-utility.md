@@ -2070,6 +2070,135 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, 
   user's word); (3) the build, tests first, M1b's rows again. The ground-shot-depth footage asked for 2b-2 is asked
   again only if part 1 says the casts we have cannot settle a band.
 
+**2b-0, measured (2026-12-13; the measurement session - nothing is built in neuro/; the proposal at this block's end
+waits for the user's word on each line, the build is the next session's).**
+**a. The source.** meowdb's Lucky Seven page says what the user's session gave, and it is now in `docs/meowdb.md`
+section 5b with the page: the target search begins 65 px ahead, 28 px above the feet, in 20 px steps, 1 px wider up
+and down per 4 px forward; the outermost band at 400 px reaches 124 px up / 68 px down from the feet. A target
+qualifies when "its body overlaps" a step. The page does not call it the hit area, and says nothing of a jump, of
+where the 65 px is measured from, or of a mob nearer than 65 px. Our arithmetic, not the page's: half height 12.25 px
+at the 65 px start (96 at 400 less 335 / 4).
+**b. The grade** (a subagent, Opus; scripts `tools/brain/star_*.py` - `star_lib.py` holds both shapes, `shape_a` and
+`shape_b`; outputs `F:\dev\maple-corpus\work\utility-plan\step2b0\`: `binned_0.017.txt` the tables by distance and
+height, `moment.txt` and `refs.txt` the moment, `fit.txt` / `boot.json` / `edges.txt` the free fit, `cases_0.017.txt` a
+cast a row, `verdicts.json`, `terrain_0.017.txt`; re-checked against those files by this session). **Shape A** = the
+facts' rectangle exactly as `situation.py` builds it (the mob's centre 0..R + its half in front, its feet 75 px above
+to 110 below our feet at the key-down + 0.125 s, 2b-1's near end). **The band** = meowdb's numbers, continuous (x0 65,
+centre 28 up, half height 12.25 + (x - 65) / 4, ending at R), the mob's body box (the registry's `mob.<kind>.body_box`)
+overlapping it. A hit is right when the hit mob is inside the shape; a dry cast (MP spent, no number: "over") is
+explained only when NO seen live mob is inside. Punches and casts with no MP step are left out (the recording: 28 + 7).
+The casts: the recording `20261213_101643_2#0` (120 hits, 74 overs; R 330); the five captures' stored M1b pairs, read,
+not re-run (1,371 hits, no overs; R 300 for JenkinsJob2's reference - Keen Eyes 6 that day -, 400 for Beeperz's); the
+bot's runs `utility_step2`, `2b`, `2a` (every third frame, JPEG) and `utility_step2b1` (lossless) - a hit there = a
+number born on the throw's own flight line (0.455 s + 1.36 ms a px, +-0.16 s), 40 unclear casts and 26 with no MP step
+set aside; the hunt `20261213_013450_1` by the tracker only; the slope recording `20261211_224146_1` (70 casts).
+- **Both shapes call the hits hits; only the band explains the dry casts - and only from our feet at the KEY-DOWN.**
+| Casts | Shape A: hits right | A: overs explained | The band at the key-down + 0.017 s: hits right | the band: overs explained | The band at the release (+ 0.125 s): hits right |
+|---|---|---|---|---|---|
+| the recording | 117 / 120 | 18 / 74 | 112 / 120 | **66 / 74** | 41 / 119 |
+| the bot, the four runs with frames | 344 / 361 | 92 / 207 | 323 / 361 | **161 / 207** | 199 / 353 |
+| the hunt `013450` (tracker only) | 10 / 10 | 5 / 11 | 10 / 10 | 8 / 11 | - |
+| the stored pairs (hits only) | 1,350 / 1,371 | - | 1,311 / 1,371 | - | 1,196 / 1,374 |
+  The recording's overs at a mob within 60 px (the close jump-shot's table of "2b-1, measured"): A explains 0 of 54,
+  the band **48 of 54** (in place 36 / 39, moving 7 / 9, backward 5 / 6), with 58 of the 61 hits there kept. By the
+  mob's feet against ours: 30-60 px below, A 7 of 41 overs, the band 40 of 41; 60-90 px below, 4 and 18 of 24.
+- **Question b, the moment: the band is taken from our feet where the game takes the attack key** - not at the
+  release, not from the floor. The recording's jump-shots, the band's hits right / overs explained by the moment after
+  the key-down: 0 s 100 / 106 and 52 / 66; + 0.017 s 99 and 59; + 0.05 s 86 and 62; + 0.125 s (the release) 28 and 64;
+  from the floor we left 100 and 45 (the pairs from the floor: 1,079 of 1,371 against 1,304). Shape A barely moves with
+  the moment (102-105 of 106). **The best moment follows each capture's own key-to-picture offset** (PLAN-motor part
+  7): JenkinsJob2's reference (0.013 s) best at -0.033..0 s, 240 / 242; M2 (about 0.035) at 0, 74 / 74; Beeperz's
+  reference (0.080) at + 0.067..0.083 s, 917 / 942 (at 0: 872 / 933). It agrees with v83's rule that a cast's targets
+  are fixed at the press (`docs/game_rules.md` F2). So in a jump-shot the shape is NOT raised by the rise up to the
+  release: a mob on a platform above is reached by the band's own widening (its top 99 px up at 300 px), and a low
+  mob close by is under the band from the first frames of the jump (its bottom edge 16 px above our feet at 65 px).
+- **Question a, meowdb's numbers against a free fit (stop rule 6).** Fitted on the recording's even minutes + the
+  pairs' M1b fit stretches (750 casts), graded on the recording's odd minutes, the pairs' grade stretches and the bot:
+  the best fit (x0 70, centre 20 up, start half height 0, 0.4 px a px, the end R + 10) is **no better than meowdb's
+  on any graded part** - the recording's odd minutes: hits 45 / 52 against meowdb's 49, overs 36 / 39 against 37; the
+  pairs 718 / 753 both; `utility_step2b1` hits 110 / 130 against 113, overs 47 / 66 against 53 (A there: 51 / 52 and 11
+  / 39; 740 / 752; 127 / 129 and 29 / 66). 200 block resamples: **the start 65-70 px (p5-p95 60-70): holds** - it is
+  what explains the close overs; the centre 20 (10-45), the start's half height 6 (0-32) and the widening 0.4
+  (0.25-0.4) trade against each other: meowdb's 28, 12 and 0.25 are inside, **not contradicted, not confirmed**. The
+  band's edges are pinned better than its numbers (`edges.txt`; px from our feet, - = up): at 200 px the fits' top -74
+  and bottom + 28 (14..42) against meowdb's -74 / + 18; at 300 px -114 and + 68 (44..75) against -99 / + 43 - the fit
+  leans to a band deeper below far out. **20 px steps against continuous: not told apart** (1-3 casts on every set).
+  **The end at R: consistent** (the farthest hits' near edge R - 2 on the recording, R - 6 on JenkinsJob2's
+  reference; the fit's end 0-30 px past R is not pinned; 11 hits of Beeperz's reference up to 85 px past R were not
+  checked - the tracker's or the mob's walk).
+- **Question c, 2b-1's near end: adds nothing beside the band on these casts.** Every fit is identical with it on or
+  off; of 2,154 casts none has a mob with its centre behind us inside the band (the 65 px start is longer than any
+  body's half here: Stumps 31, snails 18 px). The recording's 19 overs with the centre behind us: 17 explained by
+  either shape; the bot's 70: A 61, the band 66.
+- **The mob's body against the band** (each test refitted, `fit.txt` part 4): the body box up and down is best by a
+  hair (0.934; the feet 0.927, the middle 0.931 - all within one over); sideways the body's span and its centre are
+  not separable (0.934 / 0.9385: the mobs' halves are alike, the start just moves 65-70 -> 40).
+- **The named cases.** (1) Step 2's four lip misses (`utility_step2b` 191.09, 191.90, 192.92, 193.67 s; a Dark Stump
+  180 px in front, its feet 33 px above ours; MP spent, no number): **BOTH shapes say hit, at every moment** -
+  unexplained; meowdb's terrain line (a wall on the line to the mob blocks) was tried with the map's footholds and
+  does not separate hits from overs (`terrain_0.017.txt`: 20 bot hits and 139 pair hits cross a foothold too). (2)
+  `utility_step2b` 52.17 s (held, a Stump's edge 42-46 px away, its feet 49-51 px below): A says hit, **the band says
+  no at every moment** (the body is under the band's bottom edge) - explained. (3) The hunt's 16.27 s: A hit, the band
+  no - explained; 17.21 and 22.15 s: the band's verdict turns within 0.05 s of the moment - borderline, tracker
+  evidence only. (4) The raised backward box (M2, 72.6 s) is an OFFER of the open loop, not a cast - the user threw
+  at another mob (72.214 s left, 72.956 s right), so the game gave no outcome; the geometry: a Horny Mushroom 283 px
+  away, its feet 142 px above the floor - A raised 77 px holds it, the band only when our feet are 40 px or more up
+  at the attack key (`star_m2_72.py`).
+- **Left unexplained by both shapes - new footage:** mobs ABOVE us on Perion's slopes (the lip; bot casts at mobs
+  31-85 px above, 108-356 px away: of the bot's overs with the mob's feet 0-75 px above ours the band wrongly holds
+  20 of 34) and mobs far BELOW on the slope (`utility_step2` 10.6-26.9 s: a Dark Stump 48-101 px below, 150-350 px
+  away). The user's own recording has 13 casts with a mob above our feet, all 0-16 px, none on a slope.
+- **Found, reported, not fixed (stop rule 4):** a hit of the recording credited to a mob 314 px BEHIND us (251.00 s,
+  a backward jump-shot) and the 11 hits past R above - the tracker's credit; two of the recording's overs (250.03,
+  375.61 s) show a number of an earlier cast at the release - the label may be the number's attribution; the bot
+  rows' numbers hold earlier casts' lines (`close_bot.py`), hence the stricter hit above; a stored pair's `rel` is
+  about one frame off the kept replay's place (a median 4 px up and down).
+**c. The picture sheets** (`step2b0\`; orange = A from our feet at the release, green = the band from our feet at the
+key-down, red = the hit mob or an over's target): **`sheet_over_A_hit_band_none.png`** (12 of the 124 dry casts A
+calls hits and the band does not - the close jump-shots, the snails), `sheet_hit_A_yes_band_no.png` (12 of the 27 hits
+the band refuses), `sheet_over_band_hit_A_none.png` (all 4), `sheet_hit_band_yes_A_no.png` (1), `sheet_named.png` (the
+four lip casts and 52.17 s; the hunt and M2's case have no frames).
+**Proposed for the user's word (2026-12-13; nothing is built before it; each line stands alone for the build):**
+1. **The shape the brain is offered shots by: meowdb's band, with meowdb's numbers** - a new fact `us.throw_band`
+   beside `us.throw_box`: it begins 65 px in front of our x, its centre line 28 px above our feet, its half height
+   12.25 px at 65 px + 1 px per 4 px forward, and it ends at R = `us.throw_px` in front (at R 330: 109 px up / 53
+   down; at 400: 124 / 68). Continuous, not in 20 px steps (the casts do not tell them apart, and the steps need a
+   start height the page does not give). No number of the free fit is taken: it graded no better.
+2. **The test: the mob's body box overlaps the band** - its span sideways (some part of it between 65 px and R in
+   front) and its top-to-feet span up and down at that distance - in place of "the centre and the feet" (meowdb's
+   words; on our casts the tests are within one over of each other).
+3. **Measured from our x and our feet at the moment the game takes the attack key**, standing or in the air - not
+   at the star's release, not from the floor. In `situation.py` the boxes' moment loses `us.cast_lag_s` (the press to
+   the MP step, 0.11-0.19 s): `box_jump`'s rise becomes the jump's curve at the chord's offset after the jump key less
+   the take-off lag, `box_back`'s likewise, and `x_cast` / `x_back` forecast our x to the attack key, not past it. Our
+   reading, for the build to check: the game takes the key at the key-down + the path's lag, and that lag is the
+   one `us.takeoff_lag_s` already measures (0.02 / 0.04-0.05 / 0.09 s on three recordings, against the captures'
+   offsets 0.013 / 0.035 / 0.080 s).
+4. **2b-1's near end stays as built** (a mob whose centre is behind our x is the other side's target; 2a's clause on
+   the centre with it): with the band it changes no cast we have, it costs nothing, and it keeps a mob wider than
+   130 px from being a target on both sides. `game.punch_px` 87 and `game.punch_back_px` 11 **stay**: the punch zone is
+   a cast FROM THE GROUND and was measured on its own; the band changes nothing in it.
+5. **2b-1's line 3 is replaced:** a jump-shot at a close mob the band does not hold is no longer offered (48 of the
+   user's 54 close overs, 161 of the bot's 207 dry casts). What the brain does instead - the ground shot, the step
+   away - stays PLAN-damage's; until then such a mob is simply no target of that shot.
+6. **The tracker keeps the rectangle:** `track/events.py` and `us.throw_box` are not touched (the tracker credits
+   hits with them: M1b's 1,369 of 1,392; the band at one fixed moment holds 1,311 of 1,371). A band for the tracker
+   is PLAN-tracker's, if wanted.
+7. **The cost, accepted with line 1:** the band refuses 8 of the recording's 120 hits and 38 of the bot's 361 - shots
+   that would have hit and are not offered (the build reports the open loop's row 2 beside 2b-1's). No margin is
+   added to the band; the style's own margins stay as they are.
+8. **PLAN-motor E7's row and `docs/game_rules.md` F3 are rewritten by the build** to the band, the rectangle kept as
+   the tracker's and as the replaced rule; measurement 7's "in a jump our feet are up, so a mob on the platform above
+   can be hit" becomes "by the band's widening, from our feet at the attack key".
+9. **Footage, asked (not needed for lines 1-8; it settles the slopes, which neither shape explains, and the band's
+   lower edge):** JenkinsJob2 on Perion Street Corner, one mob at a time, the damage numbers in view, chat minimized,
+   `record --character JenkinsJob2 --label thief --label star-shape`, about 120-150 casts: (a) ground shots and
+   jump-shots in place at a Stump or Dark Stump standing UP the slope, 30-90 px higher than us, from about 100, 150,
+   200 and 280 px, and at the lip with the mob on the upper level 150-200 px away - about 8 casts a position and
+   kind; (b) about 30 ground shots at a mob 50-110 px BELOW us down the slope, 150-350 px away (the depth footage
+   2b-2 already asked for); (c) 20-30 ground shots at a mob 0-60 px below our feet, 70-150 px away (from a step
+   above). Its reading is 2b-2's "the box against the game", now only the slopes and the lower edge.
+
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**

@@ -157,6 +157,48 @@ Not read and worth a look when a job needs them: `attacks-you-can-use-mid-jump` 
   dagger 85-102, wand / staff 69, bow 92, crossbow 86, bare hands 64. Arrows 300 px (+120 with Eye of Amazon),
   stars 200 px (+200 with Keen Eyes).
 
+## 5b. A throw's targeting search (`skills/thief/lucky-seven`, `skills/thief/keen-eyes`, read 2026-12-13)
+
+Read 2026-12-13 from https://meowdb.com/msclassic/skills/thief/lucky-seven (its sections "Targeting", "Stepped
+target search", "How target selection works"), https://meowdb.com/msclassic/skills/thief/keen-eyes, and again the
+`weapon-reach` and `mob-hit-boxes` guides. Every page carried the banner "database is being updated to v3.0": the
+numbers may change. The numbers as the pages give them (short quotes in quotation marks):
+
+- **Not a rectangle: a stepped search that widens forward.** The search "begins 65 pixels ahead" of the caster and
+  "begins 28 px above your feet"; it "checks 20 pixel bands" and "moves forward in 20 px steps"; it "widens by one
+  pixel vertically for every four pixels horizontally" ("1 px up or down per 4 px forward"; the diagram's guide angle
+  14.0 degrees = 1 in 4, to each side of the centre line).
+- **Its far end:** horizontal reach "200 to 400 px" (base 200 + Keen Eyes' bonus; "Keen Eyes Level 15, Reach 400 px,
+  Base 200 px + passive bonus 200 px"); vertical reach of the outermost band at 400 px: **124 px up / 68 px down**
+  "from the character's feet" (so its centre 28 px up and its half height 96 px there; by the 1-in-4 widening the
+  half height at the 65 px start is about 12 px - the start's height is NOT stated by the page, this is our
+  arithmetic).
+- **The test:** "A target qualifies when its body overlaps a shaded step." The diagram's caption: the shaded
+  rectangles "decide which targets qualify", the outlined target shows "body-area overlap", the solid line "one
+  example path after target selection". The page calls it a target search / target selection; it does **not** call
+  it the hit area, and does not say whether the body is the mob's hit box.
+- **Not on the page:** whether the forward distance is measured from our feet's x or the body's centre; anything about
+  a cast in a jump (from where the 28 px is measured then); a punch when a mob is too close; what happens to a mob
+  nearer than 65 px.
+- **Terrain:** the game checks "an invisible line to the enemy": a wall on it blocks the attack; platforms are
+  one-way - the line passes upward and is blocked downward.
+- **The star's timing** (the page: worked out from the animation, not timed in play): the star starts 30 px in front
+  of the caster and adds 1.5 ms a px of flight (a mob 200 px away: +255 ms); the second star leaves 120 ms after the
+  first. Hit at (without / with Claw Booster): Very Fast (3) 283 / 240 ms, Fast (4) 305 / 262 ms, Fast (5) 327 / 283
+  ms, + the flight; the animation 660 / 570, 720 / 600, 750 / 660 ms. "Up to 1 target; 2 hits per target."
+- **Other ranged searches beside it** (horizontal; up / down at the far end): magic 300 px, 100 / 44; an arrow with
+  Eye of Amazon 300-420 px, 129 / 73; Arrow Blow 350-470 px, 144 / 88; a star with Keen Eyes 200-400 px, 124 / 68.
+- **Keen Eyes' page:** added range by level 1-15: +50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180,
+  +200 (level 9: +130, our R 330); "The reach is measured horizontally from the caster". Its history: the maximum 150
+  -> 200 in "COT2".
+- **`weapon-reach`, read again:** "Projectile distances use a different measurement from the close-range hit rectangles
+  above." Bare hands (what a claw's punch may be - the page does not say): Punch 1 "hits 27 - 64 px out", Punch 2
+  "27 - 60", crouched "12 - 56"; a claw's melee pokes share the 1H sword / axe set.
+- **`mob-hit-boxes`, read again:** the mob's box is what "your attack's own box has to overlap, whether that's a sword
+  swing, a throwing star, an arrow or a spell"; "Only the edges of the box matter, not the middle of the sprite."
+
+Against our footage: PLAN-utility.md, "2b-0, measured".
+
 ## 6. Mobs' hit boxes (`mob-hit-boxes`, 2026-11-05; boxes per frame, measured from the mob's feet; source not named)
 
 - Each pose's frame has its own box; it changes much between poses (75 mobs): knocked back higher on 56, wider on
