@@ -1938,6 +1938,84 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, 
     against the committed one. Since f62055c neither the script, `track/events.py`, `measure.py` nor the config's
     line changed. The stored `fit.json` was never written again after the line went into the config: not a number
     of this step.
+- **The continuation, part d - the live run (2026-12-13, `runs\v2\utility_step2b1`, 596 s, ended by itself "ok";
+  `--video`: every frame, lossless; read by the `run-analyst` agent, its scripts, tables and sheets in the run's
+  `analyst\`): step 2's seven rows MET; the damage plan's baseline WORSE than every run before; the bot left its
+  starting floor at 29.9 s and never came back (97 % of the run on the bottom ground).** 229 casts (215 key-downs,
+  14 held re-casts); tick p50 21.8 / p90 24.6 ms, the brain p50 0.243 ms, 30.0 looks a second, 0.16 % late; no Lie
+  Detector, no pause, no death, nothing down at the end, no cast at a remembered-only mob (stop rule 5: none).
+  | The gate's row | This run | |
+  |---|---|---|
+  | 1 casts with an MP step of the cost, >= 95 % | 224 of 229 = 97.8 % (lag 0.128 s, 0.015-0.487); the 5: 3 steps late (+0.52 / 0.59 / 0.65 s), 1 punch (375.49 s), 1 a held re-cast whose step came 1 ms before its believed time (a pairing artefact) - every cast the game made as Lucky Seven had its step | MET |
+  | 2 no seen live mob's body in the box at the key-down, <= 0.124 | 24 / 227 = 0.106 (the tick before; 0.089 the tick at or after); beside: + 0.15 s 0.118, + 0.199 s 0.127, + 0.5 s 0.231; the brain's own 30 | MET |
+  | 3 the steady rhythm within 0.04 s, from the free moment | moving 0.956 (n 51, 0.850-1.071) against 0.990, in place 0.920 (n 31, 0.821-1.058) against 0.908 | MET |
+  | 4 ground shots with a mob in the punch zone, 0 | 0 of 28 ground and held casts, by the game's zone (-11..+87 px) and by the brain's (-26..+102) at the key-down; at the release one held cast (512.35 s) with a Stump 25 px behind us: the brain's margin, not the game's zone | MET |
+  | 5 `profile` lines, 0 | 0 | MET |
+  | 6 no death | the lowest HP 152 / 532 (480.93 s); 5 HP and 8 MP presses, 12 with their step (the MP press at 520.367 s, 0.68 s after an HP potion's press: no step - not determined why) | MET |
+  | 7 nothing down at the end | every key's downs = its ups | MET |
+  Beside: casts a mob reacted to 122 of 229 = 53 %; the kinds moving / in place / ground / held / backward 55.0 /
+  32.3 / 6.1 / 6.1 / 0.4 %; 42 EXP steps = 4.23 a minute ("wait" the best option 346 s: 10.1 a minute while not
+  waiting); 21 `stuck`, 26 doubt turn taps. Only 13 of the 229 casts were made on the starting floor.
+  - **The damage plan's baseline, beside the runs before** (`close_run.py` = `close_bot.py`'s code on this run;
+    `retreat_exposure.py`'s rule; "before" = `utility_step2` / `2b` / `2a`):
+    | | before | this run |
+    |---|---|---|
+    | casts with a mob within 150 px that got no reaction | 21 of 72, 48 of 81, 48 of 122 | **77 of 176** |
+    | ... the mob's centre behind us at the release | 12, 12, 22 | **25** (18 moving, 6 in place, 1 held) |
+    | ... a jump-shot within 30 px or overlapping | 6, 18, 16 | **31** (17 moving, 14 in place) + 2 classed "no MP" whose step came late |
+    | ... a number in the frames the tracker missed / unknown | 1 + 2, 2 + 15, - + 6 | 9 (4 inside the throw's own window) / 10 (6 at a mob 5-65 px ABOVE us on a slope) |
+    | casts with a surviving mob within 30 px | 17.8 %, 41.1 % (the user 1.6 %) | **39.2 %** (89 of 227) |
+    | frames with a surviving mob within 30 px | 5.6 %, 6.4 % | **17.9 %** |
+    | casts from the ground that punched (no MP step) | 2a: 4 | **1** - 375.49 s, a chord sent attack key first (the jump key 0.033 s after it), a Stump's centre 8 px behind us: a "7", no MP; 6 such chords in all. No ground or held cast with a mob in the zone |
+    | hits on us: per 100 casts / a kill | 2.45, 6.67 / 0.13, 0.55 (the user 0.97 / 0.036) | **27 hits: 11.79 / 0.63** (22 of 37-43 HP: Dark Stumps) |
+    **The near end as built did not remove the class "centre behind us" live** (25 of 176 close casts = 14 %; before
+    17, 15, 18 %; part c's offline count had 56 of the 126 "no longer offered as cast"). **Why, cast by cast
+    (`behind.py` -> `behind.txt`, `behind.json`; `x_cast` and the option's target are not in the tick record - both
+    rebuilt as `situation.py` computes them, our speed from the track's x over 3 ticks): the rule held at every
+    choice.** Behind `x_cast` already at the choice and still the target: 0 of 25. **In front at the choice (0-60 px)
+    and behind us by the release: 19** (15 moving, 4 in place) - the forecast off by 15 / 61 / 103 px (min / median /
+    max): the choice is made 0.25-0.60 s before the key-down (median 0.418), mostly while a swing still pins us at
+    speed 0, so `x_cast` = our x on 23 of the 25 although the walk key was already down on 14 of the 15 moving
+    shots; then the walk and the hop carried us 8-89 px on (median 48) and the mob walked about 15 px toward us (in
+    place: we 0-7 px, once 49 - the doubt tap of the first drop -, the mob 15-28 px). **Another mob was the target:
+    6** (2 of them behind us by the release themselves, 1 at the reach's edge, 3 in front at 100-286 px: 1 with a
+    number the tracker missed, 2 dry). So live this class is 2b-2's two new items - `x_cast` with no walking of a
+    walk key down in a swing, and a moving hop's own progress - and the mob's walk in the 0.4 s. Asked for by the
+    analyst, not built: `x_cast` and the chosen option's target id in the tick record.
+  - **The stuck case live** (`stuck.py`, `turned.py`; the turn mark is not logged - inferred from the turns made, the
+    boxes' counts and the options offered). "Wait" with a seen live mob at the box's height within 30 px: 10
+    episodes, 4.4 s in all - 6 of them a Stump or Dark Stump walking across our x from the side we did not face
+    (155.03, 158.20, 169.36, 172.40, 281.10, 537.63 s; 0.07-0.83 s each, "wait" the only option, each ended by the
+    mob crossing to our front and a cast 0.03-0.8 s later), 4 single ticks. **Wider than the arena's case - "wait"
+    of 2 s or more with a turned-for mob BEHIND us on our floor, 30-300 px away: 5 episodes** - Dark Stump 28 from
+    150.93 s (8.0 s to the next cast at it; it reached us at 155.6 s: HP -42, knocked off the slope) and from 164.03 s
+    (6.1 s; behind us at 214 -> 0 px), Stump 41 from 276.50 s (5.4 s), Stump 95 from 534.10 s (4.3 s; turned for three
+    times in 529.8-532.8 s). The mark clears only when a later cast's front target is that mob: Dark Stump 28's dates
+    from the turn at 149.93 s (the rebuilt target of the turn at 158.93 s is Stump 35, 334 px away) and no later
+    cast's target was it.
+  - **The `stuck` lines are another thing: mobs only on other floors (step 3's).** 20 of the 21 lines: we stood on
+    the bottom ground with the only seen mobs 300-570 px above (59.99-117.72 s, 207.25-267.35 s, 389.2-448.1 s -
+    the five lines 399-439 s -, 550.7-569.8 s); about 76 s, and 284.7 of the 311 s of free "wait" had no seen live
+    mob at the box's height at all.
+  - **The user, watching (2026-12-13, from the phone):** "at the beginning of the recording we can clearly see the
+    dead zone misses on snails"; "bot got knocked down to lower platform but test can continue"; "I did not notice
+    improvement in bot behavior (unsure if it was supposed to avoid dead zones now or after damage prevention)";
+    "some stumps appear to have been ignored for a few seconds, before being attacked". Named:
+    1. **The snails** (`C1_snails_sheet.png`): 19 jump-shots at Snails and Red Snails in 13-36.4 s, 8 MP each, 9
+       reacted; of the 10 dry ones 4 at a mob within 30 px or overlapping (19.06, 22.59, 27.63, 33.36 s), 5 with its
+       centre behind us at the release (-12 to -80 px), 1 unclear; our feet 22-49 px above the snail's top at every
+       release. The close jump-shot's table - line 3, nothing built for it, PLAN-damage's.
+    2. **Two drops, neither the swing's `x_cast` case** (`C2_drop1_sheet.png`, `C2_drop2_sheet.png`). 29.86 s, NO
+       hit: a doubt turn tap (right key 29.686-29.815 s) and 0.04 s after it the jump key of a "jump-shot in place
+       right" at x 531 - the jump travelled 80 px, past the floor's end (x 564), down to the ledge at y 1726 (an
+       in-place jump is no turn and not moving: `_room` is not asked). 36.43 s: a knock-back by the event mob
+       Delinquent Rudolph (untracked; its 1-HP hits knock us 140-170 px) off the ledge to the ground. Feet within
+       40 px of the starting floor's height for 11.9 s of the run.
+    3. **The Stumps ignored** (`C3_stumps_ignored_sheet.png`): the five episodes of "the stuck case live" above.
+  - **The game against the facts (stop rule 7: nothing new).** The punch zone: the one punch at a centre of -8 px,
+    inside it. The box: 6 jump-shots at a Dark Stump or Stump 5-65 px above our feet on a slope (gap 31-137 px, inside
+    the facts' box) drew no number - the list's "at a slope's lip above", now 6 more. The swing: no key-down within
+    0.784 s of a cast; nothing swallowed.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2007,6 +2085,16 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   later in the jump (its chord's offset 0.195 s against about 0.05), so its box is taken 77 px up against 62-64 px and reaches a mob
   152 px above the floor (M2, 72.6 s: a mob on a platform above, the only shot offered on that side). Whether a box
   raised so far hits in the game is this item's question (with "the box against the game" above).
+- (2026-12-13, from 2b-1's build; the user's answer 4: on this list, not fixed in 2b-1) **`x_cast` holds no walking
+  of a walk key that is down while a swing pins us.** It reads our speed - 0 in the swing - and adds no walking, yet
+  the key carries us on between the swing's end and the next key; `_room` judges the floor's end from it. The trace
+  (the arena with the turn mark's prototype, `step2b1\arena_proto_turn\`, 524.27 s): a moving jump-shot chosen 115.6 px
+  from the floor's end (a hop + the margin = 114.5) during a ground swing with the walk key down, about 43 px walked
+  before the jump key, the hop off the floor ("fell out of the map").
+- (2026-12-13, from 2b-1's build) **A moving jump-shot's box holds no progress of its own hop by the release** (about
+  30 px): a mob that close in front is behind us at the release, and by 2b-1's near end no target of that throw. With
+  the close jump-shot's table ("2b-1, measured") - what the brain does there is PLAN-damage's; the box's own value
+  stays on this list.
 - The user's finds, each dated.
 **Not 2b's:** the waiting with mobs on other floors (step 3); a map not recognised, a graph or a perception fault on
 a new map - written down for its owner (HANDOFF's open items), the run moved to another map.
