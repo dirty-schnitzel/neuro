@@ -1915,6 +1915,29 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`open_loop_before\`, 
   ends and the hold ending inside the zone as built (B6's row already carries it); (4) `x_cast` on 2b-2's list.
 - **Answered 2026-12-13 (the user): "ok all accepted".** The four recommendations stand as answered: 1 (a), 2 the
   centre, 3 as built, 4 on 2b-2's list. The continuation's prompt: "Session prompts" below (after the 2b-1 prompt).
+- **The continuation (2026-12-13), parts a-c: DONE - the build is committed and pushed (0561584).** Outputs beside the
+  others: `step2b1\arena_cont\`, `open_loop_cont\`.
+  - **a, the test.** Step 2's arena test is split: `test_the_arena_is_never_stuck` holds `stuck` at 0 alone - an
+    expected failure (strict: it fails the day it passes) for JenkinsJob2 and the final state, its reason naming
+    PLAN-damage.md (the step away) and this block; the reference's case is strict. The other test keeps every other
+    assertion, live, for all three. Both read one 600 s run a character (cached). The turn mark is not changed.
+  - **b, the gates again.** The utility, combat, hunt-loop and registry tests: 131 passed, 2 expected failures (the
+    first run had one failure - the registry's timing test `..._rebuilds_the_edges_on_the_worker`, 0.0204 s against
+    its 0.02 - which passed 3 of 3 alone and in both runs after: the machine's). **The arena gate: every value of
+    `arena.json` equal to the build's** (9 runs; 16 differences, all the brain's ms) - `stuck` 29 and 2 as written.
+    **The open loop: `grade.json` and the four casts files equal to the build's** (13 differences, all the cost's
+    ms); rows 1-3 MISSED and row 4 MET as written. **The whole suite: 999 passed, 2 expected failures** (1,001: the
+    split adds 3). **`bot speed`: tick 16.8 ms (p90 18.7)** against the build's 16.9 (18.5) and the baseline's 18.4 -
+    not moved.
+  - **b, M1b's `fit.json`: older than the build.** The stored file was written on 2026-12-10 at 21:47:59, before the
+    stored pairs (21:50-21:51) and before M1b's commit (f62055c, 22:06) put its own line into `config.Events.flight`.
+    All 67 differences are rows of `config.Events.flight:` - the residuals of CONFIG's line; the fitted line's rows,
+    both lines (0.5655 / 0.7171) and the lags are equal. `replay_throw.py fit` reads the config's line when it runs:
+    on 12-10 at 21:47 the working tree still held another one - the die pose's residuals are 0.043 x the swing
+    higher now (0.032 s at 0.749, 0.024 at 0.549, 0.026 at 0.599), which is 0.76 -> 0.717, the fit's own start value
+    against the committed one. Since f62055c neither the script, `track/events.py`, `measure.py` nor the config's
+    line changed. The stored `fit.json` was never written again after the line went into the config: not a number
+    of this step.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
