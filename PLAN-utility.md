@@ -2199,6 +2199,32 @@ four lip casts and 52.17 s; the hunt and M2's case have no frames).
    2b-2 already asked for); (c) 20-30 ground shots at a mob 0-60 px below our feet, 70-150 px away (from a step
    above). Its reading is 2b-2's "the box against the game", now only the slopes and the lower edge.
 
+**The user's answers (2026-12-13, to the plan manager, who asked for a word on each of the nine lines, advised yes to
+lines 1-8 with two additions to the build's prompt, and asked whether line 9's footage would be recorded): "yes all
+points approved, I will provide the footage, send prompt for next session".** So, line by line: **1 APPROVED** (the
+band with meowdb's numbers, the fact `us.throw_band`, its end at `us.throw_px`); **2 APPROVED** (the mob's body box
+overlaps the band); **3 APPROVED, with addition A**; **4 APPROVED** (the near end, `game.punch_px` 87 and
+`game.punch_back_px` 11 stay); **5 APPROVED** (2b-1's line 3 replaced); **6 APPROVED** (`track/events.py` and
+`us.throw_box` not touched: PLAN-tracker step 5b's rows are not run again); **7 APPROVED** (the cost accepted, no
+margin); **8 APPROVED** (E7's row and F3 rewritten by the build); **9: the user records the footage** (it blocks
+nothing; its reading is 2b-2's). **The two additions, approved with the lines (the manager's, from its re-check):**
+- **A (line 3).** The band moves with the moment: 0.033 s after the best one the recording's jump-shots lose 13 hits
+  (`moment.txt`: 99 of 106 at + 0.017 s, 86 at + 0.05 s). Line 3's reading - the game takes the key at the key-down
+  + the path's lag, and that lag is `us.takeoff_lag_s` - is graded by the build before anything rests on it: on
+  JenkinsJob2's reference, M2 and Beeperz's reference, each at its own lag from the registry, the band's hits right
+  beside `moment.txt`'s best row for that capture (240 / 242, 74 / 74, 917 / 942). Worse on any of them: stop with
+  the numbers.
+- **B (the arena).** The build says which shape the arena's simulated game judges a throw by today. If it is the
+  rectangle while the brain is offered shots by the band, the arena gate's rows say less than before: reported in
+  those words beside the rows; the simulator's rule changes only on the user's word.
+**The manager's re-check (2026-12-13):** against `binned_0.017.txt`, `moment.txt`, `edges.txt` and `docs/meowdb.md`
+5b - the grade's table (the recording, the bot, the hunt, the pairs), the height rows, the moment's rows with the
+release column, the edges; taken as written: the 48 of 54, the bootstrap, the fit's graded parts, the named cases,
+the terrain test. One wording: the free fit leans to a band TALLER as well as deeper far out (`edges.txt`, at 300 px:
+the top -114 against meowdb's -99, the bottom + 68 against + 43). meowdb's pages read again by the manager from the
+user's four links: the same numbers; its terrain line also says "Platforms are one-way: the line passes upward but
+is blocked downward" - not tried by the grade (only the wall), for the footage's reading.
+
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
@@ -2495,6 +2521,11 @@ e. PLAN-motor M1b's rows again beside its numbers; the utility, combat, hunt-loo
    (outputs in step2b0\, a new folder each) - a row worse than 2b-1's: stop with the numbers; offline, as 2b-1's part
    c: of the bot's dry close casts in the four runs, how many would no longer be offered; the whole suite (the two
    expected failures of `test_the_arena_is_never_stuck` stay as they are: 2b-1b's); `bot speed`. Commit and push.
+f. The two additions approved with the lines ("2b-0, measured", "The user's answers"): A - BEFORE d, grade line 3's
+   reading of the moment on the three captures, each at its own lag from the registry, beside moment.txt's best rows
+   (240 / 242, 74 / 74, 917 / 942); worse on any: stop with the numbers. B - say which shape the arena's simulated
+   game judges a throw by, and report it beside the arena's rows; the simulator's rule changes only on the user's
+   word.
 No live run here: 2b-1b's live 10 minutes follow and check the shape on slopes. 2b-2's list: "the box against the
 game" and the raised box cut down to what the grade left open, each by the user's word. Numbers into the plan under
 "Steps 2a-2c" ("2b-0"); a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
