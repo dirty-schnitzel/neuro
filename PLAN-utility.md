@@ -1729,6 +1729,73 @@ throw's box (on the ground and in a jump) beside the facts' values and the user'
 the facts change only on the user's word, and then: tests first, PLAN-motor M1b's rows again, step 2's tests, open
 loop and arena beside step 2's and 2a's numbers (a row worse: stop), the whole suite, `bot speed`.
 
+**2b-1, measured (2026-12-13; by the exploratory session's subagent - the footage and the measurement of the first
+prompt are DONE, nothing is built in neuro/).** The recording `20261213_101643_2#0`: 229 casts (jump-shots in place
+113, moving 43, backward 20; ground 30 + 1 held re-cast; the attack key first 14 and a jump that never took off 8 -
+both cast from the ground) at Dark Stumps, Stumps, Snails and Red Snails. Its kept replay:
+`F:\dev\maple-corpus\work\20261213_101643_2#0\track\` (`dump.py` at df8e07a with the tag picture of
+`20261210_001917_1#0`; the camera on all 23,241 frames, us seen on 23,051); the profile taken:
+`profiles/recorded/JenkinsJob2-2026-12-11.toml` (level 14, Keen Eyes 9 - no recorded profile names this capture yet).
+Scripts `tools/brain/close_*.py`; outputs `F:\dev\maple-corpus\work\utility-plan\step2b1\` (`casts.json` a row a cast,
+`bot_casts.json`, `tables.txt`; **the sheets `sheet_q2_punch_zone.png`, `sheet_q3_near_end.png`,
+`sheet_bot_noreact.png`**, the by-eye checks `check_*.png`). **What happened is read off the frames** (the numbers
+the game draws) and the MP step, at the release = the key-down + 0.125 s: **hit** = a number over the mob; **over** =
+MP spent and no number on any mob (the star itself is not seen at this scale); **punch** = no MP step and one number
+0.34-0.38 s after the key-down (28 punches, 0 with an MP step; a throw: 8 MP and two lines, the first 0.455 s + 1.36 ms
+a px after the key-down). By eye: hit 10 of 10, over 10 of 10, punch 8 of 8 right. "Edge gap" = our x to the near
+edge of the mob's body (0: our x inside it); "centre" = the mob's centre in front of us (negative: behind).
+- **Beyond 60 px every jump-shot hit:** 49 of 49 (in place 32, moving 6, backward 11; one more had no MP step); the far end 328 px edge (R 330); the hits'
+  mob feet 13 px above to 108 px below ours (the facts' box: -75 to +110).
+- **A jump-shot at a close mob, hit / over** (no clean line on one variable: the best, the centre at 27.5 px, gets 31
+  of 130 wrong; our height at the release and the star's line against the mob's top do worse):
+| Edge gap | in place | moving | backward | by the mob at 0-30 px (all jump-shots) |
+|---|---|---|---|---|
+| inside its body | 1 / 16 | 5 / 11 (the 5: we moved 22-91 px on before the star) | - | Snail (26 px tall) 0 / 18 |
+| 1-30 px | 22 / 22 | 10 / 2 | 1 / 3 | Red Snail 2 / 4 |
+| 31-60 px | 17 / 2 | 1 / 0 | 0 / 3 | Stump 11 / 14 |
+| over 60 px | 32 / 0 | 6 / 0 | 11 / 0 | Dark Stump 26 / 18 |
+  The overs gather where the mob's top is more than about 15 px below our feet at the release. The user's account (a
+  small dead zone in the mob's middle) is the jump in place inside the body; for a low mob the zone is wider.
+- **The mob's centre BEHIND us: no hit to that side** - jump-shots in place 0 of 1, moving 0 of 6, ground 0 of 3, and
+  4 ground casts at an overlapping mob with its centre 24-48 px behind: MP spent, nothing drawn.
+- **The punch zone** (53 casts from the ground): by the mob's centre the cleaner line - a punch at 72 px or less gets
+  4 of 40 wrong (by the edge gap, 43 px: 5 of 40). Punches reach a centre of 87 px (edge 71); the nearest throw that
+  hit: centre 74 (edge 55) - both happen between. Overlapping with the centre up to 11 px behind us: still a punch (4
+  of 6; the other 2 spent MP, nothing drawn). The facts' `game.punch_px` 65 (by the centre) is inside the punch band.
+- **Our star never drew "MISS"** (0 in 6.5 minutes; mobs of level 1-11, we 14). The purple "MISS" of the earlier runs
+  is a MOB missing US: all 65 sit on our own x, 70 px above our feet, some before any star could land. So "an
+  accuracy miss" is no cause here.
+- **The bot's close casts that got no reaction** (a mob within 150 px; `close_bot.py`; the bot's frames are every
+  third, JPEG: its classes are weaker than the recording's):
+| Run | close casts | no reaction | the centre behind us | a jump-shot within 30 px or overlapping | no MP, no number | a punch | a number in the frames (the tracker missed it) | unknown |
+|---|---|---|---|---|---|---|---|---|
+| `utility_step2` | 72 | 21 | 12 | 6 | - | - | 1 | 2 |
+| `utility_step2b` | 81 | 48 | 12 | 18 | 1 | - | 2 | 15 |
+| `utility_step2a` | 122 | 48 | 22 | 16 | 3 | 1 | - | 6 |
+| `20261213_013450_1` (no frames) | 15 | 9 | 4 | 1 | - | - | - | 4 |
+  **50 of the 126 are casts at a mob whose centre was behind us** (the brain's box takes a body that reaches past our
+  x as "in front"), 41 a jump-shot at 0-30 px. Step 2b's unknown: mostly a mob 52-85 px ABOVE our feet on a slope, or
+  a Stump 66-96 px away from a ground shot.
+- **The list's cases:** 2a's 29.71 / 30.46 s (centre -12 / +18 px) and 377.94 s (centre -16; the critical "9" at
+  +0.6 s): punches, no MP step - inside the measured zone; 2a's 256.24 s (attack key first, centre 87 px): a punch,
+  the zone's far end. **Unexplained:** 2b's 52.17 s (held, a Stump at 42 px edge: MP spent, nothing drawn - the
+  user's throws from there hit); the hunt's 16.27 / 17.21 / 22.15 s (edge 77-111 / 77 / 34 px, the mob's top 46 / 35 /
+  24 px below our feet; no frames) - beyond 60 px the user's own always hit.
+- **The tracker against the frames** (the target within 60 px or overlapping): of 89 hits it saw 82 (overlapping 38 of
+  42); 9 reactions with no number drawn (8 overlapping: dying or meter witnesses in a snail's walk-in). Stop rule 4:
+  for HANDOFF's open items, not fixed here - with the purple "MISS" over us (a mob's miss, no hit on us).
+- **Footage that would close what is open** (not asked yet): ground shots stepping out from 40 to 100 px (the 74-87
+  px band); jump-shots in place at a Stump from 10, 20, 30, 40 px; held re-casts while a mob walks in.
+**Proposed for the user's word (2026-12-13; nothing is built before it):**
+1. **The punch zone:** `game.punch_px` 65 -> 87 px, by the mob's centre as today, and reaching 11 px behind us (a
+   ground cast with a mob's centre from -11 to +87 px punches or may punch; the style's margin on top as today).
+2. **The near end of a throw:** a mob whose centre is behind our x at the release is no target of a throw to that
+   side - it is the other side's (a turn). Today its body reaching past our x suffices: 50 of the bot's 126 dry close
+   casts. The tracker's own judgement of a throw (`track/events.py`) stays.
+3. **A jump-shot at a mob within 60 px:** the table above is recorded as measured and NOTHING is built for it in
+   2b-1 - no line separates hit from over, and what the brain does there (stepping away to where every star hits) is
+   PLAN-damage.md's.
+
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
@@ -1853,42 +1920,46 @@ Numbers into the plan under "Steps 2a-2c"; a gate missed: stop with the numbers,
 skill.
 ```
 ```text
-Utility brain, step 2b-1: the box at close range, measured (the user, 2026-12-13; Opus, high). Needs step 2a closed.
-Start only when the worktree is clean: `git status` first, else stop. Read PLAN-utility.md - B5, B6, B12, "Step 2"
-(both live runs: D1, D2, "Beside it"), "Steps 2a-2c" from "The order from 2026-12-13" to the list's end (the items
-marked [2b-1], their cases and numbers; the recording asked; the gate), the stop rules - PLAN-motor.md E7 and "Step
-M1b" (the throw's box, the punch zone and their rows), neuro/brain/utility/situation.py (the boxes) and combat.py's
-docstring, neuro/track/events.py (a throw's box and its flight), tools/perc/track/replay_ranged.py and
-depth_measure.py, docs/game_rules.md (the throw, the punch), .claude/rules/brain.md and gamedata.md. Branch
-utility-build, in its worktree. No `serve` loop, no live run; nothing of a gate is restated by you. Build nothing in
-neuro/ before the user's word of part c.
-a. The footage. Ask the user whether "2b-1's recording" is made; if not, say exactly what to record (the plan's
-   text) and wait. File it (the `corpus-check` skill). It needs its kept replay in its OWN folder
-   (tools/perc/track/dump.py: a GPU job, one at a time - ask the user first) and the character's profile as it was.
-b. The measurement, to a subagent (Opus or Sonnet, medium: the question, the data, what is ruled out, no expected
-   answer; its report as text with the method, n a cell, the spread and "what surprised me"; scripts in tools/brain/,
-   outputs in F:\dev\maple-corpus\work\utility-plan\step2b1\). For every cast of the recording, and beside them the
-   bot's casts with a mob within 150 px in runs\v2\utility_step2, utility_step2b, utility_step2a and
-   20261213_013450_1: the kind (ground, held, jump-shot in place / moving / backward); the mob's body against ours at
-   the star's release (the gap to its near edge, its centre in front or behind, its top against our feet and against
-   the star's line); the side the keys say we face; and WHAT HAPPENED, read off the frames - a throw that hit (a
-   damage number), a throw with "MISS" drawn, a throw that flew over or past the mob, a punch (the fist pose, no MP
-   step), nothing seen. Then: per kind a table by distance band; the four causes of a close cast with no reaction
-   counted apart (the facing wrong, the star over or past the mob, an accuracy miss, a reaction the tracker did not
-   see); each [2b-1] case of the list named with its cause; a picture sheet of the cases at each boundary, its path
-   named to the user.
-c. Report to the user, the decision first: the punch zone as the game has it (its length, and whether it runs from
-   our centre to the mob's centre or to its body) and the near end of a throw's box on the ground and in a jump, each
-   beside the facts' value today (PLAN-motor E7) and the user's own account ("The user on a close throw"); what you
-   propose to change in the facts, or that nothing changes. Then STOP for the user's word. A reaction the tracker did
-   not see is stop rule 4: reported for PLAN-tracker, not fixed here.
-d. On the user's word: tests first, each seen failing; the facts changed, and what reads them (situation.py's boxes,
-   the ground shot's punch rule); PLAN-motor M1b's rows run again and reported beside its numbers; step 2's tests,
-   the open loop (`replay_combat.py grade`) and the arena gate (--seconds 600 --seeds 1 2 3) beside step 2's and
-   2a's numbers - a row worse than before: stop with the numbers; the whole suite; `bot speed`.
-Numbers, the tables and the sheet's path into the plan under "Steps 2a-2c"; each [2b-1] item closed or kept open by
-the user's word (what stays open is 2b-2's). Nothing about damage taken or spacing is designed here: PLAN-damage.md's.
-End with the `handoff` skill.
+Utility brain, step 2b-1: the box at close range - the build (the user, 2026-12-13; Opus, high). The footage and the
+measurement are DONE: read them, do not repeat them. Needs step 2a closed. Start only when the worktree is clean:
+`git status` first, else stop. Read PLAN-utility.md - B5, B6, B12, "Steps 2a-2c" from "The order from 2026-12-13" to
+the list's end ("2b-1, measured", "Proposed for the user's word" and the user's answer to each line, the [2b-1]
+items, "2b-1's gate"), the stop rules - PLAN-motor.md E7 and "Step M1b" (the throw's box, the punch zone, their rows) -
+neuro/brain/utility/situation.py (the boxes) and combat.py's docstring (the ground shot's punch rule, the hold's
+plant, the turn), tools/brain/close_lib.py and close_bot.py, F:\dev\maple-corpus\work\utility-plan\step2b1\tables.txt
+and its three sheets, .claude/rules/brain.md and gamedata.md. Branch utility-build, in its worktree. Nothing of a
+gate is restated by you.
+a. The user's word. "Proposed for the user's word" has three lines; where the plan does not record the user's answer
+   to a line, ask first - one message, the lines with their numbers - and build nothing before the answer. Build only
+   what is approved, as approved.
+b. Tests first, each seen failing on today's code:
+   1. the punch zone as approved (its length, its reference point, how far behind us it reaches): no ground shot, no
+      held re-cast and no plant is offered with a mob inside it; the plan's punch cases as tests by their geometry
+      (2a's 29.71, 30.46, 256.24 and 377.94 s);
+   2. the near end as approved: a mob whose centre is behind our x at the release is no target of a throw to that
+      side, in every box the brain offers a shot from (`box`, `box_floor`, `box_jump`, `box_back`); it is a target of
+      the other side's (a turn - the one turn a target, as today). neuro/track/events.py's own judgement of a throw
+      is NOT changed (stop rule 4: the tracker's).
+   A number that is a fact of the game or of the character goes into the facts registry (PLAN-motor E7), a margin
+   into the style file - never a constant in the brain.
+c. Offline, beside the measurement: with close_bot.py's rows, of the bot's close casts with no reaction in the four
+   runs (21, 48, 48 and 9) how many would no longer be offered as they were cast (the centre behind us: 12, 12, 22
+   and 4; a ground cast inside the new punch zone) - a table a run.
+d. PLAN-motor M1b's rows again, reported beside its numbers; step 2's and 2a's tests; the fit and the open loop
+   (`replay_combat.py fit`, `grade`) and the arena gate (--seconds 600 --seeds 1 2 3) beside step 2's and 2a's
+   numbers - a row worse than before: stop with the numbers; the whole suite; `bot speed`.
+e. Live, with the user (JenkinsJob2, Perion Street Corner's middle stretch, 10 minutes, `--video` so that every
+   frame is kept; SendInput, an elevated console, any running bot stopped first, hands off the Claude window - say so
+   before starting). Step 2's seven rows, read as "The second close" reads them. Reported beside the runs before, not
+   gated - the damage plan's baseline: the casts with a mob within 150 px that got no reaction (before: 21 of 72, 48
+   of 81, 48 of 122), the casts with a surviving mob within 30 px (before: 17.8 % and 41.1 %; the user 1.6 %), the
+   casts from the ground that punched (no MP step), the hits on us a kill. Read by the run-analyst agent with
+   tools/brain/close_*.py and retreat_exposure.py.
+NOT built here: what the brain does about a jump-shot at a mob within 60 px (the measured table is PLAN-damage.md's
+to read), the step away, any score for damage taken. The cases left unexplained (2b's 52.17 s, the hunt's 16.27,
+17.21 and 22.15 s, the mobs on a slope above us) stay on 2b-2's list.
+Numbers into the plan under "Steps 2a-2c"; each [2b-1] item closed or kept open by the user's word. End with the
+`handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
