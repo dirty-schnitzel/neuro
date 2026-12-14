@@ -106,7 +106,11 @@ stand. Which number comes from the character file, which from the run, which fro
 - **Hit box** (amended 2026-12-10): where a star can hit: a mob whose body box reaches inside 0..R px in front (R =
   the reach: 200 + Keen Eyes' range from `assets/mcw/skills.json` - 300 px on JenkinsJob2, 400 on Beeperz; the
   farthest mob that reacted stood at 1.07-1.13 R by its feet), from 75 px above to 110 px below **our feet at the
-  cast's moment** - in a jump our feet are up, so the box reaches the platform above (measurement 7).
+  cast's moment** - in a jump our feet are up, so the box reaches the platform above (measurement 7). **Replaced for
+  the brain 2026-12-13 ("2b-0, measured", line 8; this rectangle stays the tracker's `us.throw_box`):** the band
+  `us.throw_band` - a mob's body box overlapping a band that begins 65 px in front, its centre 28 px above our feet,
+  12.25 px to each side up and down at its start + 1 px per 4 px forward, ending at R; the platform above is reached
+  by the band's widening, from our feet at the attack key (`docs/game_rules.md` F3).
 - **Punch zone:** a mob within 65 px in front turns a grounded claw attack into a weak punch; a jump-shot throws at
   any range (the user, 2026-11-28; meowdb). The footage cannot check it: 5 ground casts that close in 118 minutes
   (measurement 7).
@@ -411,7 +415,9 @@ it).
   box in front).
 - **The platform above** (2026-12-10): a jump-shot's box is taken at our feet's height at the cast's moment, so a seen
   live mob on the platform above can be its target when the jump's curve brings the box to it (the reference: 210 of
-  1,230 targets).
+  1,230 targets). **Rewritten 2026-12-14 ("2b-0, measured", line 8):** a mob on the platform above is a jump-shot's
+  target by the band's widening, from our feet at the attack key (the jump's curve at the chord's offset) - the
+  shape is not raised by the rise up to the star's release.
 - **Generated, not written out** (2026-12-10; B16): the shot options are made from the profile's attack skills and what
   each allows - in a jump or not, held or not, its reach and box from the facts - so the four above are what Lucky
   Seven gives, not names in the code.
@@ -2566,6 +2572,33 @@ step2b0\close\` (`fall_trace.txt`, `hops_2b0.txt` / `hops_2b1.txt` + `.json`, `a
   damage plan's input and step 3's); 2b-1b does not touch the rise. Noted for 2b-2's list, no owner: the 86 dry
   casts where the mob walked at us after the decision. The close's last part is one more session (its prompt after
   the close's: "step 2b-0, the commit").
+- **The commit (2026-12-14): parts i-k DONE - the build, the arena by the band, the two traces' tools and the texts
+  are committed and pushed on `utility-build`; nothing new built, no gate run again but the suite. For the user:
+  the word that closes 2b-0.** The worktree held exactly the expected files at the start.
+  - **i, the marks.** The gate's test asserted nine rows in one body, so a mark on it would have excused them all:
+    it is SPLIT in two. `test_the_arena_shoots_at_mobs` holds the one row "casts at nothing" (the cast share with
+    no target against the habit's 0.1045) and carries the strict expected-failure mark `DRY` on `[JenkinsJob2]` and
+    `[the final state]`, its reason naming the row, the plan's "2b-0, the close" and the three owners with their
+    rows (2b-1b "our x / both" 124; the design item "the attack key timed in the jump" - "the rise" 179;
+    PLAN-damage - JenkinsJob2's mob on us); `[the reference]` is unmarked and passes.
+    `test_the_arena_keeps_the_rhythm_and_never_jumps_early` holds every other row, unmarked, on all three
+    characters - and all three pass, the rows after the old failing line included (the facing belief, no backward
+    hop off the floor, the held casts), which the close's failing run never reached. The old test name
+    (`..._never_jumps_early_and_shoots_at_mobs`) is gone. `test_the_arena_is_never_stuck[the final state]`: its
+    mark is off (it passes); JenkinsJob2's stays.
+  - **j, the texts (line 8):** `docs/game_rules.md` F3 - the band as measured on our footage first, meowdb's page
+    second, the rectangle kept as the tracker's and as the replaced rule, what neither shape explains; PLAN-motor
+    E7's row; the "Hit box" definition (measurement 7's sentence) and B6's "the platform above" - each with the
+    replaced sentence kept. `docs/meowdb.md` not touched. 2b-2's list: the three cuts made, each dated with the
+    user's word and the item as it stood kept under it; one line added with no owner (the 86 dry casts where the
+    mob walked at us).
+  - **k, the whole suite (`step2b0\close\suite_commit.log`, its count line written): 1,013 passed, 3 expected
+    failures, 0 failed** (1,016 = the close's 1,013 + 3 cases of the split; the three: `stuck[JenkinsJob2]`,
+    `shoots_at_mobs[JenkinsJob2]`, `[the final state]`). Run twice (the first with a second `-q`, which drops the
+    count line): the same outcomes. **`bot speed`: tick 16.8 ms (p90 18.3)**, the first run 17.4 (19.0), beside the
+    close's 16.6 (18.4) - not moved (no perception or brain code changed since the close); the brain 0.1 ms.
+  - **Not fixed, as the prompt says:** the two one-off tools of step 2a that read the Situation's old `f.box`
+    (`tools/brain/offer_refusals.py`, `back_proto_front.py`) no longer run.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2591,12 +2624,23 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.
-- **The box against the game** ([2b-1]: its near end; the rest is 2b-2's unless 2b-1's recording settles it) (stop rule 7, said by two live runs): mobs 30 px or more below the floor under us (1 of
+- **The box against the game - CUT DOWN 2026-12-14 (the user, to "2b-0, the close", (4) (i): "approved 1 to 4") to
+  three open cases, all read from the `star-shape` footage ("2b-0, measured", line 9):** (a) a mob above us on a
+  slope or at the lip (neither shape explains it: the band wrongly holds 20 of the bot's 34 such dry casts); (b) a
+  mob far below down the slope; (c) the band's lower edge. **Cut from it:** the box's near end (settled: the band's
+  65 px start explains 48 of the user's 54 close dry casts) and "a jump-shot's raised box" (settled: the band is
+  taken at the attack key, not raised to the release). The facts' shape changes only on the user's word, with M1b's
+  rows run again. The item as it stood:
+  ~~The box against the game~~ ([2b-1]: its near end; the rest is 2b-2's unless 2b-1's recording settles it) (stop rule 7, said by two live runs): mobs 30 px or more below the floor under us (1 of
   7 casts reacted), at a slope's lip above (0 of 4), in a jump-shot's raised box (0 of 3); the box's near end (a target
   within 50 px in front: 6 of 31 reacted). Measured first on the user's own casts - 2b's recordings and the footage
   asked for it - with `replay_ranged.py` / `depth_measure.py`; the facts' box (PLAN-motor M1b, E7) changes only on the
   user's word, with M1b's rows run again.
-- **[2b-1] (the user, 2026-12-13, watching `serve`) A jump-shot at a CLOSE mob flies over it:** "sometimes the bot takes a
+- ~~[2b-1] A jump-shot at a CLOSE mob flies over it~~ **CUT 2026-12-14 (the user, to "2b-0, the close", (4) (ii):
+  "approved 1 to 4"):** the band no longer offers it (103 of the bot's 126 dry close casts); what the brain does
+  there instead is PLAN-damage's, and the casts the arena still loses close by are "the rise" of the close's cause
+  table (the design item "the attack key timed in the jump"). The item as it stood:
+  (the user, 2026-12-13, watching `serve`) "sometimes the bot takes a
   jump shot that moves the star hit box above a close enemy - for example a snail. I saw this happen multiple times
   ... I believe when I play I estimate where the star's hit box will be after the jump and shoot accordingly, or take
   ground shot if the mob is low". The hunt `runs\v2\20261213_013450_1` (Perion Street Corner, 53 s, 21 casts, NO
@@ -2631,7 +2675,15 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   60 arena minutes (before 2a, seed 3: 61.6 s mob 18 at -2.9 px of 0.975 R, "wait", 0.163 s; 507.2 s mob 122 at
   -2.2 px of 1.000 R, "wait", 0.194 s; after 2a, seed 1: 565.1 s mob 132 at -4.5 px of 1.000 R, "approach right",
   0.157 s).
-- (2026-12-12, from 2a's open loop; the user's answer 3 to part f) A raised box: the backward jump-shot's cast comes
+- (2026-12-14, from 2b-0's close, `step2b0\close\air.txt`; noted on the user's word, no owner) **The mob walked at
+  us after the decision:** 86 of the arena's 437 dry casts under the band (JenkinsJob2 45, the reference 23, the
+  final state 18) - the target inside the band where the mob stood at the decision, outside where it stood when the
+  game took the key (a median 11-14 px walked, our x + 19..+28 px on). 2b-1's live run counted this class with
+  2b-1b's two (19 of 25 dry casts).
+- ~~A raised box~~ **CUT 2026-12-14 (the user, to "2b-0, the close", (4) (iii): "approved 1 to 4"):** "2b-0,
+  measured" named case 4 answers it - the band holds that mob only with our feet 40 px or more up at the attack
+  key. The item as it stood:
+  (2026-12-12, from 2a's open loop; the user's answer 3 to part f) A raised box: the backward jump-shot's cast comes
   later in the jump (its chord's offset 0.195 s against about 0.05), so its box is taken 77 px up against 62-64 px and reaches a mob
   152 px above the floor (M2, 72.6 s: a mob on a platform above, the only shot offered on that side). Whether a box
   raised so far hits in the game is this item's question (with "the box against the game" above).

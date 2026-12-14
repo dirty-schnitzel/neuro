@@ -604,7 +604,41 @@ servers of its family, not Classic World's.
   - **The near end of a throw:** a mob whose centre is behind our x when the star is let go is not hit by a throw to
     that side, however far its body reaches past us (0 of 10 casts; MP spent, nothing drawn).
   - **A jump-shot at a mob within 60 px** (edge) flies over it or hits with no clean line on one variable (the
-    table: PLAN-utility "2b-1, measured"); beyond 60 px every jump-shot hit (49 of 49).
+    table: PLAN-utility "2b-1, measured"); beyond 60 px every jump-shot hit (49 of 49). Explained by the band
+    below: 48 of the capture's 54 dry casts at a mob that close.
+- **Which mob a claw's throw takes: the band (MEASURED on our footage, 2026-12-13; approved by the user the same
+  day; PLAN-utility "2b-0, measured"; `tools/brain/star_*.py`, outputs in
+  `F:\dev\maple-corpus\work\utility-plan\step2b0\`).** The fact `us.throw_band`.
+  - **Ours, first:** on the capture `20261213_101643_2#0` (120 hits, 74 dry casts - MP spent, no number), the five
+    captures' stored pairs (1,371 hits) and the bot's four runs with frames (361 hits, 207 dry casts), a throw
+    takes a live mob whose BODY BOX overlaps a band in front of us: it begins 65 px in front of our x, its centre
+    line is 28 px above our feet, its half height is 12.25 px at the start and grows 1 px per 4 px forward, and it
+    ends at the reach R (`us.throw_px`: 200 + Keen Eyes' range; at R 300 the band's top is 99 px above our feet
+    and its bottom 43 px below, at 400: 124 / 68). It explains 66 of the capture's 74 dry casts and 161 of the
+    bot's 207 and keeps 112 of 120 and 323 of 361 hits (the stored pairs: 1,311 of 1,371).
+  - **The moment:** the band is taken from our x and our feet where the game takes the attack key - the key-down +
+    the path's lag (`us.takeoff_lag_s`) -, standing or in the air; not at the star's release and not from the floor
+    we left (the capture's jump-shots: 100 of 106 hits right at the key-down, 28 at the release). It agrees with
+    F2: a cast's targets are fixed at the press. So a jump-shot is not "raised" by the jump up to the release: a
+    mob on a platform above is reached by the band's own widening far out, and a low mob close by is under the
+    band from the jump's first frames (its bottom edge is 16 px above our feet at 65 px). A jump-shot's rise at
+    the attack key = the jump's curve at the chord's offset (the same lag on both keys; checked on six captures:
+    a median error of +0.1..+1.0 px, PLAN-utility "2b-0, the build, again").
+  - **meowdb, second (`docs/meowdb.md` section 5b):** the numbers are its page's - the target search begins 65 px
+    ahead, 28 px above the feet, in 20 px steps, 1 px wider up and down per 4 px forward; a target's body must
+    overlap a step. The page does not call it the hit area and says nothing of a jump, of where the 65 px is
+    measured from, or of a mob nearer than 65 px. Ours: the 12.25 px start (its arithmetic: 96 px at 400 less 335 /
+    4), continuous in place of the steps (our casts do not tell them apart), the moment. A free fit on our casts
+    was no better on any graded part: the 65-70 px start holds (it is what explains the close dry casts); the
+    centre, the start's height and the widening are not contradicted and not confirmed.
+  - **Replaced, and kept as the tracker's:** the rectangle (the fact `us.throw_box`; PLAN-motor E7, step 5b's
+    measure) - a mob's body inside 0..R in front, its feet 75 px above to 110 px below ours at the star's
+    release. It calls the hits hits (117 of 120; M1b: 1,369 of 1,392) but explains 18 of the capture's 74 dry
+    casts, none of the 54 at a mob within 60 px. `track/events.py` still credits a hit with it (the band at one
+    fixed moment holds fewer of the stored hits); the brain is offered shots by the band.
+  - **NOT explained by either shape (footage asked: `--label star-shape`):** a mob above us on a slope or at a
+    lip (the band wrongly holds 20 of the bot's 34 dry casts at a mob 0-75 px above our feet), a mob far below
+    down a slope, the band's lower edge.
   - Our star never drew "MISS" in the capture (mobs of level 1-11, we 14); the purple "MISS" over our own head is a
     MOB's miss on us.
 
