@@ -505,7 +505,7 @@ def test_every_fact_of_ours_in_the_situation_is_the_registrys():
         (f["us.walk_speed"], f["us.air_s"], f["us.hop_px"], f["us.swing_s"], f["us.throw_px"],
          f["skill.Lucky Seven.mp"], f["game.punch_px"], f["game.punch_back_px"])
     assert (s.f.reach, s.f.swing_s, s.f.cast_mp) == (300.0, 0.75, 8)
-    assert s.f.box == (0.0, 300.0, -75.0, 110.0)
+    assert s.f.band == (65.0, 300.0, 28.0, 12.25, 0.25) == tuple(f["us.throw_band"])       # the star's band (2b-0)
     f.put("us.cast_lag_s", 0.2, "s", "measured: test")                  # the run's own lag: read again every tick
     assert look.of(1.1, US, [], [], [], 2.0, 2.0).f.cast_lag_s == 0.2
     assert (s.hp, s.hp_max, s.mp, s.mp_max) == (300, 510, 100, 414) and s.hp_share == pytest.approx(300 / 510)
@@ -539,12 +539,56 @@ def test_jenkinsjob2s_facts_and_beeperzs_give_situations_that_differ_only_by_the
 
 
 def test_the_box_holds_seen_live_mobs_only_nearest_first_at_our_feets_height():
+    """The mobs' bodies are 60 px wide and 40 px tall (`look_for`). At a body's far edge 130 px in front the band's
+    half height is 12.25 + (130 - 65) / 4 = 28.5 px about a line 28 px above our feet: 56.5 px up to 0.5 px down."""
     look, _ = look_for("Beeperz")
     mobs = [a_mob(1, 1300.0), a_mob(2, 1120.0), a_mob(3, 1200.0, state="hit"), a_mob(4, 1150.0, state="hidden"),
-            a_mob(5, 1100.0, y=300.0 - 76.0), a_mob(6, 1100.0, y=300.0 + 111.0), a_mob(7, 1090.0, y=300.0 + 110.0),
+            a_mob(5, 1100.0, y=300.0 - 58.0),                           # its feet above the band's top edge
+            a_mob(6, 1100.0, y=300.0 + 42.0),                           # its top under the band's bottom edge
+            a_mob(7, 1090.0, y=300.0 + 36.0), a_mob(9, 1095.0, y=300.0 - 52.0),     # ... just inside each
             a_mob(8, 1110.0, state="dying")]
     s = look.of(1.0, US, mobs, [], [], 2.0, 2.0)
-    assert [int(s.mob_id[i]) for i in s.box[1]] == [7, 2, 3, 1]
+    assert [int(s.mob_id[i]) for i in s.box[1]] == [7, 9, 2, 3, 1]
+
+
+def test_the_stars_band_begins_ahead_of_us_and_widens_to_the_reach():
+    """PLAN-utility 2b-0, lines 1 and 2 (meowdb's band; our casts: "2b-0, measured"): 65 px in front to the reach, the
+    centre line 28 px above our feet, the half height 12.25 px at 65 px + 1 px per 4 px forward - at 65 px 40 px up
+    to 16 px up, at 200 px 74 px up to 18 px down, at 300 px 99 px up to 43 px down. A mob is inside when its BODY BOX
+    overlaps it: its span sideways, and its top-to-feet span at the farthest x it reaches inside the band."""
+    from neuro.brain.utility.situation import band_depth, band_depths
+    band = (65.0, 300.0, 28.0, 12.25, 0.25)
+
+    def point(x, v):                    # a body of no size x px in front, v px under our feet (- : above)
+        return band_depth(band, x, x, v, v) >= 0
+
+    for x, top, bottom in ((65.0, -40.25, -15.75), (200.0, -74.0, 18.0), (300.0, -99.0, 43.0)):
+        assert point(x, top + 0.5) and point(x, bottom - 0.5), x
+        assert not point(x, top - 0.5) and not point(x, bottom + 0.5), x
+    assert not point(64.0, -28.0) and not point(301.0, -28.0)           # before its start, past the reach
+    # a body 60 px wide and 40 px tall on our own floor, its centre 100 px in front: judged at its far edge, 130 px,
+    # where the band is 56.5 px up to 0.5 px down: the body's top is 40.5 px over the band's bottom edge (the depth);
+    # the same body with its feet 40 px above ours: its feet 16.5 px under the band's top edge
+    assert band_depth(band, 70.0, 130.0, -40.0, 0.0) == pytest.approx(40.0 - 28.0 + 28.5)
+    assert band_depth(band, 70.0, 130.0, -80.0, -40.0) == pytest.approx(56.5 - 40.0)
+    assert band_depth(band, 4.0, 64.0, -40.0, 0.0) < 0 and band_depth(band, 301.0, 361.0, -40.0, 0.0) < 0
+    lo, hi = np.array([70.0, 4.0, 270.0]), np.array([130.0, 64.0, 330.0])           # the arrays' rule = the scalar's
+    top, feet = np.array([-40.0, -40.0, -140.0]), np.array([0.0, 0.0, -100.0])
+    got = band_depths(band, lo, hi, top, feet)
+    assert [g >= 0 for g in got] == [band_depth(band, *v) >= 0 for v in zip(lo, hi, top, feet)] == [True, False, False]
+    assert got[0] == pytest.approx(band_depth(band, 70.0, 130.0, -40.0, 0.0))
+    # ... and in the Situation: both sides, a reach of 300 and of 400
+    for who, reach in ((JJ2_REF, 300.0), (REF, 400.0)):
+        look, _ = look_for(who)
+        for side in (-1, 1):
+            def ids(d, y=300.0):
+                s = look.of(1.0, dict(US, facing=side), [a_mob(1, 1000.0 + side * d, y=y)], [], [], 2.0, 2.0)
+                return [int(s.mob_id[i]) for i in s.box[side]], [int(s.mob_id[i]) for i in s.box[-side]]
+            assert ids(34.0) == ([], []) and ids(36.0) == ([1], [])     # its body reaches the band's start, 65 px
+            assert ids(reach + 29.0) == ([1], []) and ids(reach + 31.0) == ([], [])     # ... its end, the reach
+            assert ids(200.0, 300.0 - 85.0) == ([], []) and ids(200.0, 300.0 - 78.0) == ([1], [])    # 81.5 px up at 230
+            assert ids(200.0, 300.0 + 70.0) == ([], []) and ids(200.0, 300.0 + 60.0) == ([1], [])    # 25.5 px down:
+                                                                        # its top (40 px up from its feet) inside
 
 
 def test_in_the_air_the_floor_is_the_one_we_left_and_an_unseen_us_keeps_no_box():

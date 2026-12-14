@@ -66,13 +66,15 @@ def casts_left(per_kill: float | None, hp_share: float | None) -> int:
     return max(1, math.ceil(k * share - 1e-9))
 
 
-def chance(d: float, half: float, reach: float, far: float, dy: float, ylo: float, yhi: float, band: float) -> float:
-    """THE CHANCE A SHOT LANDS on the nearest seen live mob of a side (B3): 1 well inside the box, falling to 0 over
-    the margin `far` (px) at the box's far end - the mob's body (`half`: its half width) leaving 0..reach - and over
-    `band` (px) at the band's two edges (`dy`: the mob's feet from ours at the cast's moment, inside ylo..yhi)."""
+def chance(d: float, half: float, reach: float, far: float, depth: float, band: float) -> float:
+    """THE CHANCE A SHOT LANDS on the nearest seen live mob of a side (B3): 1 well inside the star's band, falling to
+    0 over the margin `far` (px) at its far end - the mob's body (`half`: its half width) leaving the reach - and over
+    `band` (px) at the band's upper and lower edges (`depth`: how deep the mob's body is inside the band up and down,
+    from our feet where the game takes the attack key - situation.band_depth). Both margins are the style's; the
+    band itself has none (PLAN-utility 2b-0, line 7)."""
     c = min(1.0, max(0.0, (reach + half - d) / far)) if far > 0 else float(d <= reach + half)
     if band > 0:
-        c *= min(1.0, max(0.0, min(dy - ylo, yhi - dy) / band))
+        c *= min(1.0, max(0.0, depth / band))
     return c
 
 

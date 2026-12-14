@@ -4,8 +4,22 @@ it is remembered from the tick before but the tick period.
 
 EVERY FACT OF OURS IS THE REGISTRY'S (`OurFacts`; PLAN-motor.md E7), read again on every tick, never a constant:
 the walk and climb speeds, the jump (take-off speed, air time, apex, a walking jump's hop), the swing, the reach of
-a throw and its box, the punch zone (its length in front and its reach behind us), the path's two lags as this run measures them, the attack skill and a cast's
-MP, the buffs running. A buff that begins or ends, a re-read profile, a lag measured: the next Situation has it.
+a throw and the star's band, the punch zone (its length in front and its reach behind us), the path's two lags as
+this run measures them, the attack skill and a cast's MP, the buffs running. A buff that begins or ends, a re-read
+profile, a lag measured: the next Situation has it.
+
+THE STAR'S BAND (the registry's `us.throw_band`; PLAN-utility 2b-0, measured on our casts with meowdb's numbers):
+which mobs a throw to a side can reach. It begins 65 px in front of our x and ends at the reach R; its centre line is
+28 px above our feet; its half height is 12.25 px at its start + 1 px per 4 px forward (at 65 px: 40 px up to 16 px
+up; at 300 px: 99 px up to 43 px down). A mob is inside when its BODY BOX (the registry's `mob.<kind>.body_box`)
+overlaps it: some part of its span sideways between the start and R, and its top-to-feet span meeting the band at
+the farthest x it reaches inside (`band_depth`: how deep, px). It is taken FROM OUR X AND OUR FEET WHERE THE GAME
+TAKES THE ATTACK KEY, standing or in the air - not at the star's release, not from the floor: a mob on a platform
+above is reached by the band's own widening, and a low mob close by is under it from the first frames of a jump.
+THE MOMENT (the user's answers, 2026-12-13): on the picture's clock the game takes a key `OurFacts.at_key` after its
+key-down - the run's `us.takeoff_lag_s` less one frame period (the frame's age the measured lag holds); the same lag
+sits on a chord's jump key and on its attack key, so a jump-shot's rise at the attack key is the jump's curve at the
+chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's answer) is no part of it.
 
     us       seen (our tag found on this frame: else the last values stand), x, y (feet, map px), place (stand /
              air / rope), node, floor (the node under us; in the air: the one we left), facing (a belief), act;
@@ -17,36 +31,42 @@ MP, the buffs running. A buff that begins or ends, a re-read profile, a lag meas
     mobs     arrays, one entry a mob in the state (a tentative track is not one yet): mob_id, mob_kind, mob_x,
              mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN)
     box      {-1: [...], +1: [...]}: THE BOX ON EACH SIDE - indices of the SEEN LIVE mobs a throw to that side can
-             hit, nearest first: the mob's CENTRE is not behind our x (THE NEAR END, PLAN-utility 2b-1: a mob whose
-             centre is behind us where the star is let go is not hit by a throw to that side, however far its body
-             reaches past us - it is the other side's target, a turn; one at our x exactly is both sides'), its body
-             reaches inside R in front (the far end; R = the reach; the body's wider half, as track/events.py judges
-             a throw - the tracker's own judgement keeps the body at both ends) and its feet are 75 px above to
-             110 px below ours (the registry's `us.throw_box`). `box`: at our feet's height NOW. Empty while we are
-             not seen.
+             hit, nearest first: the mob's body box overlaps THE STAR'S BAND on that side (above), and its CENTRE is
+             not behind our x (THE NEAR END, PLAN-utility 2b-1, kept beside the band: a mob whose centre is behind
+             us is not hit by a throw to that side, however far its body reaches past us - it is the other side's
+             target, a turn; one at our x exactly is both sides'). `box`: from our x and feet NOW. Empty while we
+             are not seen.
     box_floor, box_jump   THE BOX A SHOT WILL HAVE (step 2), from where we will stand: `box_floor` at the height of
              the floor under us (`floor_y`: standing, our feet; in the air, the surface of the floor we left at our
-             x) - a ground shot's; `box_jump` at our feet's height AT THE CAST'S MOMENT of a jump-shot: the floor
-             less the jump's own rise by then (`OurFacts.rise`: the jump's curve - the registry's take-off speed and
-             gravity - at the chord's offset + `us.cast_lag_s` - `us.takeoff_lag_s` after the take-off). So a mob
-             on the platform above is inside a jump-shot's box and outside a ground shot's (measurement 7).
-             Both are taken from `x_cast`, where the next cast will find us: our x + our sideways speed for as long
-             as we still fly, or - the walk key down that way - until the cast (the body's free moment + the player's
-             gap + the chord's offset + `us.cast_lag_s`).
+             x) - a ground shot's; `box_jump` at our feet's height WHERE THE GAME TAKES THE ATTACK KEY of a
+             jump-shot: the floor less the jump's own rise by then (`rise` = `OurFacts.rise`: the jump's curve -
+             the registry's take-off speed and gravity - at the chord's offset). So a mob on the platform above,
+             far out, is inside a jump-shot's box and outside a ground shot's, and a low mob close by is inside a
+             ground shot's only.
+             Both are taken from `x_cast`, where the next cast's key will find us: our x + our sideways speed for as
+             long as we still fly, or - the walk key down that way - until that key is taken (the body's free moment
+             + the player's gap + the chord's offset + `OurFacts.at_key`).
     box_back THE BOX OF A BACKWARD JUMP-SHOT to each side (PLAN-utility step 2a: the hop goes away from the side
-             shot), {-1, +1}: from `x_back[side]` = `x_cast` less the hop's progress by its cast - walk speed x (its
-             own chord's offset + `us.cast_lag_s`), less what `x_cast` holds of a move that way already (walking
-             away) - at the jump's rise at that moment (`rise_back`); the mob must ALSO be in front of our feet
-             where we stand at the decision - the box's near end at `x_cast`, its centre not behind us there: a mob
-             behind us that the hop carries us onto, "in front" by its release, is no target (the user, 2026-12-12).
-             Empty with no backward shot (`Look.back_of`).
+             shot), {-1, +1}: from `x_back[side]` = `x_cast` less the hop's progress by its attack key - walk speed
+             x its own chord's offset, less what `x_cast` holds of a move that way already (walking away) - at the
+             jump's rise at that key (`rise_back`: the curve at its own offset); the mob must ALSO be in front of
+             our feet where we stand at the decision - the box's near end at `x_cast`, its centre not behind us
+             there: a mob behind us that the hop carries us onto, "in front" by its cast, is no target (the user,
+             2026-12-12). Empty with no backward shot (`Look.back_of`).
+    depth(i, x0, y0, side)   how deep mob i's body is inside the band of that side from (x0, y0), px (a shot's chance
+             falls over the style's margin as this gets shallow: value.chance)
+    level    THE MOBS AT THE FLOOR'S HEIGHT, either side, nearest first from `x_cast` - indices of the seen live mobs
+             whose feet are 75 px above to 110 px below the floor under us (`OurFacts.level`: the up-and-down span of
+             the tracker's rectangle, `us.throw_box`) and whose body is within the reach. What a cast FROM THE GROUND
+             can punch and what can touch us where a shot ends: the punch zone and the touch cost read it, not the
+             band - the band begins 65 px ahead and changes nothing in either (PLAN-utility 2b-0, line 4)
     floor, floor_lo, floor_hi    the floor under us (standing: our node; in the air: the first surface under us,
              where we land - with no graph the node we left) and its ends (the graph's; None with no graph)
     THE BODY, AS OUR KEYS GIVE IT (`KeyBelief`: the game's rules of rules/brain.md on the keys really sent - in open
     loop the user's): held = the keys down; walk = the walk key down (-1 / +1 / 0); moving = a walk key was down
     in the last second (the habit's context: B5); casts = the casts that began since the last tick [(when, by the
     held key, in a jump)] - an attack key-down with no swing running, and the held key again at each swing's end;
-    rise = how far a jump-shot's cast is above the floor;
+    rise = how far our feet are above the floor where the game takes a jump-shot's attack key;
     swing_until / air_until / free_at = until when a swing runs, we are in the air, and the later of the two.
     With the Motor's expectations handed in (`expect`: live, on the run's clock) those three are the Motor's - it
     knows the keys PLANNED, not only the ones sent.
@@ -76,6 +96,26 @@ FACTS = {"walk_speed": "us.walk_speed", "climb_speed": "us.climb_speed", "jump_s
          "gravity": "game.gravity",
          "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
          "attack_speed": "us.attack_speed"}
+OUT = -INF                                  # `band_depth` of a body that is not inside the band sideways
+
+
+def band_depth(band, lo: float, hi: float, top: float, feet: float) -> float:
+    """How deep a mob's body is inside THE STAR'S BAND up and down, px - under 0: outside it (`OUT`: outside it
+    sideways). `band`: the registry's `us.throw_band` (the module's text); `lo`, `hi`: the body's span forward from
+    our x (+ = in front); `top`, `feet`: its span from our feet's height (y down: + = lower than our feet). Judged at
+    the farthest x the body reaches inside the band - the band is widest there."""
+    x0, x1, up, half, widen = band
+    if hi < x0 or lo > x1:
+        return OUT
+    h = half + widen * (min(hi, x1) - x0)
+    return min(feet + up + h, h - up - top)
+
+
+def band_depths(band, lo, hi, top, feet) -> np.ndarray:
+    """`band_depth` of many bodies at once (arrays)."""
+    x0, x1, up, half, widen = band
+    h = half + widen * (np.clip(hi, x0, x1) - x0)
+    return np.where((hi >= x0) & (lo <= x1), np.minimum(feet + up + h, h - up - top), OUT)
 
 
 @dataclass(frozen=True)
@@ -97,7 +137,10 @@ class OurFacts:
     speed: float | None = None
     jump: float | None = None
     attack_speed: int | None = None
-    box: tuple | None = None                # the throw's box: (front lo, hi, feet dy lo, hi)
+    band: tuple | None = None               # the star's band (the module's text): (its start, its end = the reach,
+                                            # its centre line above our feet, its half height there, px a px forward)
+    level: tuple | None = None              # "at the floor's height": a mob's feet this far above .. below it, px -
+                                            # the up-and-down span of the tracker's rectangle (`us.throw_box`)
     attack: str | None = None               # the attack skill (the profile's first `single` skill)
     cast_mp: int | None = None              # ... what a cast of it costs
     buffs: tuple = ()
@@ -111,8 +154,9 @@ class OurFacts:
         key = get("key.role.attack")
         bound = get(f"key.{key}") if key else None
         attack = bound.split(":", 1)[1] if bound and bound.startswith("skill:") else None
-        box = get("us.throw_box")
-        return cls(**{name: get(fact) for name, fact in FACTS.items()}, box=None if box is None else tuple(box),
+        band, box = get("us.throw_band"), get("us.throw_box")
+        return cls(**{name: get(fact) for name, fact in FACTS.items()}, band=None if band is None else tuple(band),
+                   level=None if box is None else (float(box[2]), float(box[3])),
                    attack=attack, cast_mp=get(f"skill.{attack}.mp") if attack else None,
                    buffs=tuple(get("us.buffs") or ()), attack_key=key, jump_key=get("key.role.jump"),
                    holds=bool(get(f"profile.skill.{attack}.hold")) if attack else False)
@@ -122,6 +166,12 @@ class OurFacts:
         if not self.jump_speed or not self.gravity or after_takeoff <= 0 or after_takeoff >= (self.air_s or 0.0):
             return 0.0
         return max(0.0, self.jump_speed * after_takeoff - self.gravity * after_takeoff * after_takeoff / 2)
+
+    def at_key(self, period: float) -> float:
+        """THE MOMENT THE GAME TAKES A KEY, on the picture's clock, s after its key-down: the run's
+        `us.takeoff_lag_s` less one frame period of the picture it is measured on - the frame's age the measured lag
+        holds (the user's answer 1 (b), 2026-12-13; PLAN-utility "2b-0, the build"). Never under 0."""
+        return max(0.0, (self.takeoff_lag_s or 0.0) - period)
 
     def cycle(self, off: float, gap: float) -> float:
         """THE CYCLE of a run of jump-shots (PLAN-motor E7, the rule of the rhythm): from one cast to the next =
@@ -177,6 +227,9 @@ class Situation:
     moving: bool = False
     casts: tuple = ()
     mob_half: np.ndarray = field(default_factory=lambda: EMPTY_F)
+    mob_body: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))      # a row a mob: its body's left edge,
+                                                                                # top and right edge around its feet
+    level: np.ndarray = field(default_factory=lambda: EMPTY_I)
     box_floor: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     box_jump: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     box_back: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
@@ -190,6 +243,14 @@ class Situation:
     @property
     def mp_share(self) -> float | None:
         return self.mp / self.mp_max if self.mp is not None and self.mp_max else None
+
+    def depth(self, i: int, x0: float, y0: float, side: int) -> float:
+        """How deep mob i's body is inside the star's band of that side, taken from (x0, y0) - our x and our feet
+        where the game takes the attack key -, px (`band_depth`)."""
+        left, top, right = self.mob_body[i]
+        dx, dy = (float(self.mob_x[i]) - x0) * side, float(self.mob_y[i]) - y0
+        lo, hi = (dx + left, dx + right) if side > 0 else (dx - right, dx - left)
+        return band_depth(self.f.band, lo, hi, dy + top, dy)
 
 
 class KeyBelief:
@@ -266,11 +327,17 @@ class Look:
             self.item_keys.setdefault(i.use, []).append(i.key)
 
     def _half(self, kind: int) -> float:
-        h = self.half.get(kind)
-        if h is None:
+        return self._body(kind)[0]
+
+    def _body(self, kind: int) -> tuple:
+        """(the body's wider half, its left edge, its top, its right edge) of a mob kind, px around its feet (the
+        registry's `mob.<kind>.body_box`; a kind with none: a point)."""
+        v = self.half.get(kind)
+        if v is None:
             b = self.registry.get(f"mob.{kind}.body_box")
-            h = self.half[kind] = 0.0 if not b else float(max(-b[0], b[2], 0))
-        return h
+            v = self.half[kind] = (0.0, 0.0, 0.0, 0.0) if not b else (
+                float(max(-b[0], b[2], 0)), float(b[0]), float(b[1]), float(b[2]))
+        return v
 
     def _period(self) -> float:
         """The tick period: the median of the last gaps (plain Python: this runs on every tick)."""
@@ -326,8 +393,9 @@ class Look:
         s.free_at = max(s.swing_until, s.air_until)
         s.facing = getattr(expect, "facing", 0) or s.facing        # the keys planned say more than the keys sent
         if s.seen and s.x is not None:
-            # where the next cast will find us: we keep our sideways speed while we fly, and while the walk key is down
-            ahead = max(0.0, s.free_at - t) + self.ahead_s + (f.cast_lag_s or 0.0)
+            # where the next cast's key will find us: we keep our sideways speed while we fly, and while the walk key
+            # is down
+            ahead = max(0.0, s.free_at - t) + self.ahead_s + f.at_key(s.period)
             go = ahead if s.walk and s.walk * s.vx > 0 else min(ahead, max(0.0, s.air_until - t) if place == "air" else 0.0)
             top = 1.2 * (f.walk_speed or 0.0)
             s.x_cast = s.x + min(max(s.vx, -top), top) * go
@@ -350,18 +418,22 @@ class Look:
             s.mob_seen = np.fromiter((m.seen for m in ms), bool, n)
             s.mob_live = np.fromiter((m.state != "dying" for m in ms), bool, n)
             s.mob_hp = np.fromiter((np.nan if m.hp is None else m.hp for m in ms), np.float64, n)
-            half = s.mob_half = np.fromiter((self._half(m.kind) for m in ms), np.float64, n)
-            if s.seen and s.x is not None and f.box is not None:
-                lo, hi, ylo, yhi = f.box
+            body = np.array([self._body(m.kind) for m in ms], np.float64)
+            s.mob_half, s.mob_body = body[:, 0], body[:, 1:]
+            if s.seen and s.x is not None and f.band is not None:
+                left, top, right = body[:, 1], body[:, 2], body[:, 3]
                 alive = s.mob_seen & np.fromiter((m.state in ALIVE for m in ms), bool, n)
-                lag = (f.cast_lag_s or 0.0)
-                rise = s.rise = f.rise(self.off_s + lag - (f.takeoff_lag_s or 0.0))
+                if f.level is not None:         # the mobs at the floor's height (the punch zone's, the touch's)
+                    dy, adx = s.mob_y - s.floor_y, np.abs(s.mob_x - s.x_cast)
+                    i = np.flatnonzero(alive & (dy >= f.level[0]) & (dy <= f.level[1]) & (adx <= f.reach + body[:, 0]))
+                    s.level = i[np.argsort(adx[i], kind="stable")]
+                rise = s.rise = f.rise(self.off_s)      # the jump's curve at the chord's offset (the lags cancel)
                 todo = [(s.box, s.x, s.y, (-1, 1)), (s.box_floor, s.x_cast, s.floor_y, (-1, 1)),
                         (s.box_jump, s.x_cast, s.floor_y - rise, (-1, 1))]
                 back = None if self.back_of is None else self.back_of(f)
-                if back is not None:            # the backward shot's: where its hop has carried us by its cast
-                    s.rise_back = f.rise(back + lag - (f.takeoff_lag_s or 0.0))
-                    step = (f.walk_speed or 0.0) * (back + lag)
+                if back is not None:            # the backward shot's: where its hop has carried us by its attack key
+                    s.rise_back = f.rise(back)
+                    step = (f.walk_speed or 0.0) * back
                     for side in (-1, 1):
                         have = max(0.0, (s.x - s.x_cast) * side)        # x_cast's own move away from that side
                         s.x_back[side] = s.x_cast - side * max(0.0, step - have)
@@ -373,12 +445,13 @@ class Look:
                     dx = s.mob_x - x0
                     adx = np.abs(dx)
                     dy = s.mob_y - y0
-                    ok = alive & (dy >= ylo) & (dy <= yhi)
                     for side in sides:
                         d = dx * side
-                        near = d >= lo          # THE NEAR END: its centre not behind us (the module's text)
+                        lo, hi = (d + left, d + right) if side > 0 else (d - right, d - left)
+                        ok = alive & (band_depths(f.band, lo, hi, dy + top, dy) >= 0)      # THE STAR'S BAND
+                        near = d >= 0           # THE NEAR END: its centre not behind us (the module's text)
                         if box is s.box_back:   # ... and where we stand now: a mob behind us that the hop carries us
-                            near &= (s.mob_x - s.x_cast) * side >= lo           # onto is none (2a's rule)
-                        i = np.flatnonzero(ok & near & (d <= hi + half))
+                            near &= (s.mob_x - s.x_cast) * side >= 0            # onto is none (2a's rule)
+                        i = np.flatnonzero(ok & near)
                         box[side] = i[np.argsort(adx[i], kind="stable")]
         return s

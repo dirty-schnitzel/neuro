@@ -36,7 +36,8 @@ file, which is a merge of two dicts once both exist.
                    sorted - a shooting distance is drawn from them per approach (B6)
                  touch_s: what a touch by a mob that survives the cast costs, in seconds (fitted: B6); touch_px: how
                    near its body's edge counts as a touch; turn_s: a turn's time; far_R, band_px, punch_px, edge_px:
-                   the margins of B3's chance and of the floor's end; again_s [lo, hi]: the wait before a gesture
+                   the margins of B3's chance (far_R x the reach at the band's far end, band_px at its upper and
+                   lower edges - the star's band itself has none), of the punch zone and of the floor's end; again_s [lo, hi]: the wait before a gesture
                    nobody played is asked again; air_share: the user's share of casts with no mob in the box
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)

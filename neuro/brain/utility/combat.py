@@ -4,7 +4,7 @@ to a mob on our own floor, and what a shot must be followed by.
 
 THE SHOTS ARE GENERATED, NOT WRITTEN OUT (B16; `shots_of`). The profile's skill on the attack role, by its `use` and
 by what the facts say it allows: a `single` skill whose reach is a THROW (the registry's `us.throw_px` and
-`us.throw_box`) can be cast standing or in a jump, and - the profile's `hold` - its held key casts again. That gives
+`us.throw_band`) can be cast standing or in a jump, and - the profile's `hold` - its held key casts again. That gives
 five kinds of shot (for Lucky Seven: the ones of B6 and step 2a's; a skill the profile lacks, or one with no rule for
 its reach - a melee swing, an `area` or a `mobility` skill: B16, not built - gives none):
     moving jump-shot     the chord with the side's walk key down: we land one hop on (`us.hop_px`)
@@ -16,11 +16,14 @@ its reach - a melee swing, an `area` or a `mobility` skill: B16, not built - giv
     hold                 the ground shot's key kept down: the game casts again at the swing's end with no new press
 
 THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a gain in EXP and a time (B3, B6):
-  a shot of kind k to side s  offered when a seen live mob is in the box that shot will have on s (the Situation's
-      `box_jump` for a jump-shot - our feet at the cast's moment, so a mob on the platform above can be its target -,
-      `box_back` for a backward one - where its hop has carried us by the cast, its target in front of our feet now
-      too -, `box_floor` for a ground shot; in each a mob whose CENTRE is behind us at the release is no target of
-      that side - it is the other side's, a turn: PLAN-utility 2b-1), and:
+  a shot of kind k to side s  offered when a seen live mob is in the box that shot will have on s: its body box
+      overlaps THE STAR'S BAND (the registry's `us.throw_band`, the Situation's text; PLAN-utility 2b-0) taken from
+      our x and our feet where the game takes that shot's attack key - the Situation's `box_jump` for a jump-shot
+      (our feet up by the jump's rise at the chord's offset: a mob on a platform above, far out, can be its target
+      by the band's widening; a low mob close by is UNDER the band and no target of a jump-shot), `box_back` for a
+      backward one (where its hop has carried us by its attack key, its target in front of our feet now too),
+      `box_floor` for a ground shot; in each a mob whose CENTRE is behind us there is no target of that side - it
+      is the other side's, a turn: PLAN-utility 2b-1 -, and:
         ground shot   no mob in THE PUNCH ZONE of s (`_punches`): a seen live mob at the floor's height whose centre
                       is from `game.punch_back_px` behind our x to `game.punch_px` in front of it on s - the style's
                       margin added at both ends -, from where the cast will find us. There a claw cast from the
@@ -36,7 +39,8 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
         a turn        a shot that must turn is not offered at a target we already turned for and have not cast at
                       since: no left-right-left (rules/brain.md), a turn costs its time and the habit is against it
       target  = the nearest seen live mob of that box
-      gain    = the chance it lands (value.chance: the box's far end, the band's edges) x the cast's worth - the
+      gain    = the chance it lands (value.chance: the style's margins at the band's far end and at its upper and
+                lower edges - how deep the target's body is inside it) x the cast's worth - the
                 mob kind's EXP / the casts it still needs (value.casts_left: the run's `hits.<kind>.<skill>` fact,
                 else the style's value for that recorded character and kind, else 2, x its HP meter's share)
                 A CAST IN FLIGHT COUNTS (`flights`: each cast's star until the flight line's moment): its mob
@@ -147,7 +151,7 @@ def shots_of(profile, registry) -> tuple:
     the attack role, or one whose reach has no rule here."""
     key = registry.get("key.role.attack")
     sk = next((s for s in profile.skills if s.key and s.key == key and s.use == "single"), None)
-    if sk is None or registry.get("us.throw_px") is None or registry.get("us.throw_box") is None:
+    if sk is None or registry.get("us.throw_px") is None or registry.get("us.throw_band") is None:
         return ()
     out = [Shot("moving jump-shot", sk.name, sk.use, jump=True, moving=True),
            Shot("jump-shot in place", sk.name, sk.use, jump=True),
@@ -237,7 +241,7 @@ class Combat(Goal):
     # ---- what our keys did: the run, the targets, the expectations ---------------------------------------------
     def _in_front(self, s, side: int, air: bool) -> list:
         """The mobs a cast that begins NOW can hit on that side, nearest first: the box at our feet now, then the
-        one the shot was planned with (in a jump our feet are still rising to the release)."""
+        one the shot was planned with (our x and feet as forecast for its attack key)."""
         out = []
         for box in (s.box, s.box_jump if air else s.box_floor):
             for j in box[side][:4]:
@@ -416,18 +420,17 @@ class Combat(Goal):
 
     def _punches(self, s, side: int) -> bool:
         """A cast from the ground to that side would punch (the module's text, THE PUNCH ZONE): a seen live mob at
-        the floor's height - either side's `box_floor` - has its centre inside the zone, from where the cast will
-        find us."""
+        the floor's height - the Situation's `level`, either side; not the star's band, which begins beyond most
+        of the zone - has its centre inside the zone, from where the cast will find us."""
         f, m = s.f, self.st["punch_px"]
         lo, hi = -(f.punch_back_px or 0.0) - m, (f.punch_px or 0.0) + m
         out = max(hi, -lo)
-        for k in (-1, 1):
-            for j in s.box_floor[k]:            # (nearest first)
-                d = (float(s.mob_x[j]) - s.x_cast) * side
-                if lo <= d <= hi:
-                    return True
-                if abs(d) > out:
-                    break
+        for j in s.level:                       # (nearest first)
+            d = (float(s.mob_x[j]) - s.x_cast) * side
+            if lo <= d <= hi:
+                return True
+            if abs(d) > out:
+                break
         return False
 
     def _shots(self, s, prev: str, hold_side: int, hit: int | None = None) -> list:
@@ -435,7 +438,6 @@ class Combat(Goal):
         counted as one cast further (the look ahead of `_plant`)."""
         f, st = s.f, self.st
         R, hop, rho = f.reach, f.hop_px or 0.0, s.rho
-        lo, hi, ylo, yhi = f.box
         g = self.gaps(f)
         mov = "m" if s.moving else "s"
         x = s.x_cast
@@ -476,7 +478,7 @@ class Combat(Goal):
                 if shot.jump and not shot.back and (shot.moving or turn) and not self._room(s, side, f):
                     continue
                 y0 = s.floor_y - (s.rise_back if shot.back else s.rise if shot.jump else 0.0)
-                p = value.chance(d, half, R, st["far_R"] * R, float(s.mob_y[i]) - y0, ylo, yhi, st["band_px"])
+                p = value.chance(d, half, R, st["far_R"] * R, s.depth(i, xs, y0, side), st["band_px"])
                 gain = p * self._worth(s, i, left)
                 secs = (f.swing_s if shot.held else f.cycle(g["back_off"], g["back"]) if shot.back else
                         f.cycle(g["off"], g["move" if shot.moving else "stand"]) if shot.jump else f.swing_s + g["ground"])
@@ -489,11 +491,10 @@ class Combat(Goal):
                     if far is not None:
                         saved = min(hop, far[1]) / f.walk_speed
                 touch = 0
-                for k in (-1, 1):
-                    for j in s.box_floor[k]:
-                        j = int(j)
-                        if abs(float(s.mob_x[j]) - x_end) <= float(s.mob_half[j]) + st["touch_px"] and (j != i or left > 1):
-                            touch += 1
+                for j in s.level:               # the mobs at the floor's height, either side
+                    j = int(j)
+                    if abs(float(s.mob_x[j]) - x_end) <= float(s.mob_half[j]) + st["touch_px"] and (j != i or left > 1):
+                        touch += 1
                 band = min(BANDS, int(d / R * BANDS))
                 first = "l" if (mid in self.shot_at or hit == i or s.mob_hp[i] == s.mob_hp[i]) else "f"
                 kind_habit = self.style.habit(shot.row, prev, mov, first, band)
@@ -546,7 +547,7 @@ class Combat(Goal):
         self._track(s)
         self.opts = []
         f = s.f
-        if (not self.shots or not s.seen or s.x is None or s.floor_y is None or f.reach is None or f.box is None
+        if (not self.shots or not s.seen or s.x is None or s.floor_y is None or f.reach is None or f.band is None
                 or not f.swing_s or s.place == "rope"):
             return self.opts
         prev = "g" if self._ground_run(s) else "-"

@@ -26,8 +26,9 @@ Nothing reads the registry but the tracker's kinds until PLAN-tracker step 9 (th
 
 THE CHARACTER AS A VARIABLE (PLAN-motor.md E7, step M1b): what follows from the character's Speed, Jump, weapon and
 skills is CALCULATED here, never tuned and never replaced by a measurement - `motion()` (walk, climb, the jump's
-take-off speed, air time, apex, a walking jump's distance), `throw()` (the reach of a throw and its box), the swing
-by the rule, each skill's MP, time and cooldown. `add_profile(active=)` calculates them for the buffs running;
+take-off speed, air time, apex, a walking jump's distance), `throw()` (the reach of a throw; with it its box
+`us.throw_box` - the tracker's rectangle at the star's release - and `us.throw_band`, the star's band from our feet
+at the attack key, which the brain is offered shots by: THROW_BAND), the swing by the rule, each skill's MP, time and cooldown. `add_profile(active=)` calculates them for the buffs running;
 `Buffs` keeps that list from the `cast` events and each buff's Skill.img time, so a buff's start and its end are
 `fact` events for every value that moved. What the footage shows beside a calculated value is track/measure.py's
 (`us.walk_seen` ...): over 3 % apart is a log line naming the fact (the profile lacks an item or a buff), no new
@@ -54,6 +55,17 @@ GRAVITY = 1947.0        # px/s^2 - MEASURED (the rule, Physics.img gravityAcc: 2
 PART7 = "PLAN-motor part 7 (amend_move_q1.py: 1,624 jumps fitted on five captures)"
 THROW_PX = 200.0        # a throw's reach with no skill: Lucky Seven's "within 200 range" (Skill.img; game_rules F2)
 THROW_DY = (-75.0, 110.0)   # the mob's feet from ours AT THE CAST'S MOMENT, px (- = above): PLAN-utility measurement 7
+# THE STAR'S BAND (`us.throw_band`): which mobs a throw can reach, from our x and our feet where the game takes the
+# attack key, standing or in the air. It begins THROW_BAND[0] px in front of our x and ends at the reach; its centre
+# line is [1] px above our feet; its half height is [2] px at its start + [3] px a px forward. A mob is inside when
+# its body box overlaps it. The numbers are meowdb's (the Lucky Seven page's target search, docs/meowdb.md 5b: 65 px
+# ahead, 28 px above the feet, 1 px wider up and down per 4 px forward, 96 px at 400 - so 12.25 px at 65), graded on
+# our casts (PLAN-utility "2b-0, measured": it explains 66 of the recording's 74 dry casts where the rectangle
+# explains 18, and keeps 112 of 120 hits; a free fit graded no better; approved by the user 2026-12-13). The brain
+# is offered shots by it; `us.throw_box`, the rectangle at the star's release, stays the tracker's (track/events.py).
+THROW_BAND = (65.0, 28.0, 12.25, 0.25)
+THROW_BAND_SOURCE = ("meowdb's target search (docs/meowdb.md 5b), graded on our casts: PLAN-utility 2b-0 "
+                     "(tools/brain/star_*.py; the recording 20261213_101643_2#0, the five captures' pairs, the bot's runs)")
 # THE PUNCH ZONE: a claw cast from the ground punches (no MP, no star) when a mob's CENTRE is this close in front of
 # our x - and up to PUNCH_BACK_PX behind it, the mob's body over ours. MEASURED (PLAN-utility "2b-1, measured": the
 # capture 20261213_101643_2#0, 53 casts from the ground, tools/brain/close_*.py; approved by the user 2026-12-13):
@@ -170,6 +182,7 @@ def base(cfg: Config | None = None) -> Facts:
                                                       "brain rework)")
     f.put("us.throw_px", None, "px", "no profile yet")
     f.put("us.throw_box", None, "px", "no profile yet")
+    f.put("us.throw_band", None, "px", "no profile yet")
     f.put("game.punch_px", PUNCH_PX, "px", PUNCH_SOURCE, rule=PUNCH_PX_RULE,
           rule_source="the user, 2026-11-28; meowdb")
     f.put("game.punch_back_px", PUNCH_BACK_PX, "px", PUNCH_SOURCE)
@@ -368,6 +381,11 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
     f.put("us.throw_box", None if reach is None else [0.0, reach, *THROW_DY], "px: the mob's body box inside lo..hi "
           "in front, its feet dy lo..hi from ours at the cast's moment (- = above)",
           how + "; up and down measured: PLAN-utility measurement 7 (in a jump our feet are up)", t)
+    x0, up, half, widen = THROW_BAND
+    f.put("us.throw_band", None if reach is None else [x0, reach, up, half, widen], "px: the mob's body box "
+          "overlapping the band that begins [0] in front of our x and ends at [1] (the reach), its centre line [2] "
+          "above our feet, its half height [3] at its start + [4] a px forward - from our x and feet where the game "
+          "takes the attack key", f"{THROW_BAND_SOURCE}; its end, the reach, {how}", t)
     buffs = tuple(s.name for s in prof.skills if s.name in active and s.use == "buff")
     if "us.buffs" not in f:
         f.put("us.buffs", (), "the buffs running", "track/facts.Buffs: the `cast` events + each buff's Skill.img time", t)

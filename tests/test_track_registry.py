@@ -174,6 +174,20 @@ def test_the_measured_gravity_and_jump_factor_keep_the_rules_numbers_beside_them
     assert F.motion(140, 120)["us.hop_px"] == pytest.approx(135.2, abs=0.05)
 
 
+def test_the_stars_band_is_a_fact_beside_the_throws_box():
+    """PLAN-utility 2b-0 (approved 2026-12-13, lines 1 and 6): the shape the brain is offered shots by is the fact
+    `us.throw_band` - it begins 65 px in front of our x, its centre line 28 px above our feet, its half height 12.25 px
+    there + 1 px per 4 px forward, and it ends at the reach; `us.throw_box` stays the tracker's rectangle."""
+    f, _ = character(JJ2_REF)
+    assert f["us.throw_band"] == [65.0, 300.0, 28.0, 12.25, 0.25]
+    assert f["us.throw_box"] == [0.0, 300.0, -75.0, 110.0]
+    b = f.fact("us.throw_band")
+    assert "meowdb" in b.source and "2b-0" in b.source and "Keen Eyes" in b.source
+    assert character(REF)[0]["us.throw_band"] == [65.0, 400.0, 28.0, 12.25, 0.25]      # the reach is the character's
+    assert F.base()["us.throw_band"] is None                            # no profile: no throw
+    assert character("JenkinsJob")[0]["us.throw_band"] is None          # a polearm throws nothing
+
+
 def test_a_buff_cast_and_its_end_are_fact_events_for_everything_that_follows_from_it():
     """Haste cast and run out = two `fact` events for each of speed, walk, climb, hop (and the jump's); a Booster's
     for the swing; a cast again while it runs only moves its end."""

@@ -183,7 +183,8 @@ def track_log(s, records, half) -> dict | None:
     """What the brain acted on, for the tick's record - no more than a row on "a seen live mob's body in the box at a
     moment" needs: us = [x, y, place, the side faced] (the Situation's) and every mob record the Situation took (the
     tracker's confirmed ones) = [id, kind, x, y of its feet, its body's half width (`half(kind)`: the Look's), its
-    state, seen on this frame]. The box itself is the registry's (`us.throw_px`, `us.throw_box`)."""
+    state, seen on this frame]. The box itself is the registry's (`us.throw_px`; the brain's: the star's band,
+    `us.throw_band`; the tracker's: `us.throw_box`)."""
     if s is None:
         return None
     r = lambda v: None if v is None else round(float(v), 1)             # noqa: E731

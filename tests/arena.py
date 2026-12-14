@@ -14,14 +14,18 @@ WHAT IS MADE UP, as simply as the questions allow:
 - OUR BODY: nav/sim.py's physics on the map's footholds, with its constants set to the character's facts for the run
   (walk speed, the jump's take-off speed, gravity; a running jump keeps the walk speed: `us.hop_px`).
 - THE GAME'S RULES for our keys (rules/brain.md; PLAN-motor E4): an attack key-down with no swing running casts
-  (the MP step and the star's release `cast_lag` later) and a held attack key casts again at each swing's end; a
+  (its target fixed where the game takes the key, `takeoff_lag` after the key-down - the same lag on both keys of a
+  chord: PLAN-utility "2b-0, the build", the user's answers -; the MP step `cast_lag` after the key-down) and a
+  held attack key casts again at each swing's end; a
   jump key-down while standing with no swing running takes off `takeoff_lag` later; no walking during a swing on
   the ground; a walk key down outside a swing (or still down at its end) turns us - in the air the one pressed last
   turns us even while the other is still down, and the hop keeps the walk direction of its take-off (docs/
   game_rules.md A4, measured 2026-12-12: the backward jump-shot); a potion's step 0.5 s after its key.
 - THE MOBS: points on the floor, one a spawn point of the map (the graph's), walking about their spawn point at
-  their kind's speed; A SHOT HITS THE NEAREST IN THE BOX (the registry's `us.throw_box` at our feet's height at the
-  release, the mob's body inside 0..R in front) after the flight line's time (config Events.flight); a mob dies
+  their kind's speed; A SHOT HITS THE NEAREST IN THE STAR'S BAND (the registry's `us.throw_band` from our x and our
+  feet where the game takes the attack key, the mob's body box overlapping it: `_in_band`; until PLAN-utility "2b-0,
+  the close" the tracker's rectangle `us.throw_box` at the release - the user, 2026-12-14: "yes, band") after the
+  flight line's time (config Events.flight); a mob dies
   after its hits (its kind's HP / `power`, rounded up), shows its HP meter from the first hit and walks at us after
   it; its body on ours costs HP once in 1.5 s (no knock-back). Every 7.1 s each empty spawn point gets its mob back.
   A mob farther than half a screen from us is not seen (remembered, as the tracker has it). After 5 kills of a kind
@@ -32,7 +36,8 @@ THE GATE'S NUMBERS (`report`):
              by the second shot's kind, against the rule's cycle with the style's own gaps for that kind
              (OurFacts.cycle: the later of the swing's end and the landing + the gap)
   early      a gesture's own (first) jump key-down that found the body in a swing or in the air
-  air        the casts at whose release no live mob stood in the box in front, as a share of the casts
+  air        the casts that found no live mob's body in the star's band in front where the game took the attack
+             key, as a share of the casts
   back       (step 2a) the backward jump-shots: their share of the casts, and every landing whose jump was one's:
              `off_floor` = landed off the floor we hunt on (another surface, or past its ends); `landings_off` = any
              jump's
@@ -179,6 +184,7 @@ class Arena:
         self.mobs.append({"id": self.next_id, "kind": kind, "sp": sp, "x": x, "home": x, "hits": hits, "left": hits,
                           "state": "live", "until": 0.0, "dir": self.rng.choice((-1, 1)), "walk_until": 0.0,
                           "aggro": False, "half": float(max(-b[0], b[2], 0)),
+                          "body": (float(b[0]), float(b[1]), float(b[2])),      # its left edge, top, right edge
                           "v": float(self.reg.get(f"mob.{kind}.speed") or 60.0)})
         self.next_id += 1
 
@@ -218,17 +224,25 @@ class Arena:
         self._n += 1
         self.todo.append((when, self._n, what))
 
-    def _in_box(self, facing: int):
-        """The nearest live mob in the throw's box in front, at our place now; None."""
-        me, f = self.sim.b, self.reg
-        lo, hi, ylo, yhi = f["us.throw_box"]
+    def _in_band(self, facing: int):
+        """The nearest live mob whose body overlaps THE STAR'S BAND in front (the registry's `us.throw_band`: its
+        start and end in front of our x, its centre line above our feet, its half height at the start, px a px
+        forward), from our x and our feet now; None. The band's height is taken at the farthest x the body reaches
+        inside it (PLAN-utility "2b-0, measured": the grade's own test) - written out here, not the brain's code."""
+        me = self.sim.b
+        x0, x1, up, half, widen = self.reg["us.throw_band"]
         best = None
         for m in self.mobs:
             if m["state"] == "dying":
                 continue
             d = (m["x"] - me.x) * facing
-            dy = self._floor_y(m["x"]) - me.y
-            if d + m["half"] >= lo and d - m["half"] <= hi and ylo <= dy <= yhi and (best is None or abs(d) < best[1]):
+            left, top, right = m["body"]
+            lo, hi = (d + left, d + right) if facing > 0 else (d - right, d - left)
+            if hi < x0 or lo > x1:
+                continue
+            h = half + widen * (min(hi, x1) - x0)
+            feet = self._floor_y(m["x"]) - me.y         # the mob's feet from ours, + = lower
+            if feet + top <= -up + h and feet >= -up - h and (best is None or abs(d) < best[1]):
                 best = (m, abs(d))
         return best
 
@@ -242,18 +256,19 @@ class Arena:
                "belief": self.belief, "what": None if p is None else p.what, "moving": bool(p and p.moving),
                "target": None}
         self.casts.append(rec)
-        lag = float(self.reg["us.cast_lag_s"])
 
-        def release():
-            self.mp -= self.cost
-            hit = self._in_box(rec["facing"])
+        def take():                             # the game takes the key: the target is fixed here
+            hit = self._in_band(rec["facing"])
             if hit is None:
                 return
             m, d = hit
             rec["target"] = m["id"]
             share, per_px = (self.cfg.events.flight.get(self.reg.get("us.weapon_class")) or {}).get("hit", (0.57, 0.0013))
             self._later(t + share * swing + per_px * d, lambda: self._land(m))
-        self._later(t + lag, release)
+        # a key-down's cast: the path's lag later, the one the jump key waits before its take-off; the held key's
+        # next cast: at the swing's end itself (no key travels)
+        self._later(t + (0.0 if held else float(self.reg["us.takeoff_lag_s"])), take)
+        self._later(t + float(self.reg["us.cast_lag_s"]), lambda: setattr(self, "mp", self.mp - self.cost))
 
     def _land(self, m) -> None:
         if m["state"] == "dying":
