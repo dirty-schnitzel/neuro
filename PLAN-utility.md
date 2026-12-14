@@ -2549,6 +2549,23 @@ step2b0\close\` (`fall_trace.txt`, `hops_2b0.txt` / `hops_2b1.txt` + `.json`, `a
   backward jump-shot's, M2 72.6 s): cut - "2b-0, measured" named case 4 answers it (the band holds that mob only
   with our feet 40 px or more up at the attack key). Kept: the 6 jump-shots at a mob 5-65 px above us on a slope
   (the footage), and the rest of the list.
+- **The user's answers (2026-12-14, to the plan manager, who advised yes to (1)-(4) and put a fifth question of its
+  own): "approved 1 to 4" and, to the fifth, "stay with design item".** So: **(1) the fall = (a):** 2b-1b's fifth
+  item - `_room` judges a moving hop from where it will take off, `x_cast` + what the gesture walks before its
+  take-off (the walk key's lead before the jump key + the take-off lag); no mark for it (no run falls under the
+  band's arena). **(2) the arena = (a), with the manager's addition:** the band's arena is committed with the build;
+  the two failing cases (`...shoots_at_mobs[JenkinsJob2]`, `[the final state]`) get a strict expected-failure mark
+  naming their owners, and **each owner is gated on its own row of the cause table** (`arena_air.py`, the nine runs:
+  2b-1b on "our x / both", 124 today; the design item on "the rise", 179; PLAN-damage on JenkinsJob2's `stuck` and
+  its mob on us) - it reports its row beside today's number, and the mark comes off when the row passes.
+  `test_the_arena_is_never_stuck[the final state]`'s mark comes off now (it passes); JenkinsJob2's stays. **(3) the
+  arena's moment (the key-down + `us.takeoff_lag_s`): as built.** **(4) the three cuts of 2b-2's list: approved**
+  as proposed in (4) (i)-(iii) above. **(5) the manager's question - whether the small half of "the attack key
+  timed in the jump" (the brain forecasts with the offset the Motor will really play, no offset chosen) moves into
+  2b-1b, a session of its own, or stays: "stay with design item"** - the whole item stays one design item (the
+  damage plan's input and step 3's); 2b-1b does not touch the rise. Noted for 2b-2's list, no owner: the 86 dry
+  casts where the mob walked at us after the decision. The close's last part is one more session (its prompt after
+  the close's: "step 2b-0, the commit").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2897,6 +2914,32 @@ Numbers into the plan under "Steps 2a-2c" ("2b-0, the close"); ask the user for 
 the `handoff` skill. A gate missed: stop with the numbers, no workaround.
 ```
 ```text
+Utility brain, step 2b-0, the commit (the user's answers of 2026-12-14; Opus, medium). The close stopped at its two
+checks; the user answered every question ("2b-0, the close", "The user's answers"). Work in
+C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python: the main folder's
+.venv\Scripts\python.exe). `git status` must show the build's ten files, tests/arena.py and
+tests/test_utility_combat.py modified and tools/brain/arena_fall.py, arena_air.py new - anything else: stop and say
+so. Read PLAN-utility.md "Steps 2a-2c" from "2b-0, the build, again" to the end of "2b-0, the close" with its
+answers, and the close's prompt (parts i-k). Build nothing new; no gate is run again but the suite.
+i. THE MARKS: a strict expected-failure mark on `test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_
+   mobs[JenkinsJob2]` and `[the final state]`, its reason naming the row (casts at nothing under the band's arena),
+   the three owners with their rows of the cause table (2b-1b "our x / both" 124; the design item "the attack key
+   timed in the jump" - "the rise" 179; PLAN-damage - JenkinsJob2's mob on us) and the plan's "2b-0, the close". Only
+   that row may be excused: if the test asserts other rows too, keep them asserted (split the assertion, say how).
+   `test_the_arena_is_never_stuck[the final state]`: its mark comes off; JenkinsJob2's stays.
+j. THE TEXTS (line 8): docs/game_rules.md F3 (our footage first, meowdb second; the rectangle kept as the tracker's
+   and as the replaced rule), PLAN-motor E7's row, measurement 7's and B6's sentence on the platform above. 2b-2's
+   list as the user approved it ("2b-0, the close", (4) (i)-(iii)): the three cuts made in the list's text, each
+   with its date and the user's word; one line added, no owner: the 86 dry casts where the mob walked at us after
+   the decision (`step2b0\close\air.txt`).
+k. The whole suite: green but for the marked cases (say the counts; the log's last line must be written this time).
+   `bot speed` beside 16.6 ms. Commit and push: the build, the arena by the band, the tools, the docs (subjects under
+   72 characters, no attribution; docs/meowdb.md is NOT touched - `dev` changed it too). Not fixed, said in the
+   report: the two one-off tools that read `f.box`.
+Numbers into the plan under "2b-0, the close" ("the commit"); ask the user for the word that closes 2b-0; end with
+the `handoff` skill. A failure that is not a marked case: stop with it, commit nothing.
+```
+```text
 Utility brain, step 2b-1b: the forecast and the turn mark (the user, 2026-12-13; Opus, high). Runs BEFORE the damage
 plan session and AFTER 2b-0 (the star's shape: if "2b-0" is not closed in the plan, say so and ask); 2b-1 is closed. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
 python: the main folder's .venv\Scripts\python.exe). Start only when the worktree is clean: `git status` first, else
@@ -2908,7 +2951,9 @@ boxes), F:\dev\maple-corpus\work\utility-plan\step2b1\ (session_scripts\, arena_
 runs\v2\utility_step2b1\analyst\ (behind.txt, stuck.py, turned.py, the C2 and C3 sheets). Nothing of a gate is
 restated by you; a number that is a fact goes into the registry, a margin into the style file (stop rule 10).
 
-Four changes, each its own tests first, seen failing on today's code, each from its named case:
+Five changes (the fifth from 2b-0's close, the user 2026-12-14), each its own tests first, seen failing on today's
+code, each from its named case. NOT touched: a jump-shot's forecast rise ("the attack key timed in the jump" stays
+one design item - the user, 2026-12-14).
 1. THE TURN MARK (the user's rule, decided 2026-12-13): the mark of a mob we turned for clears at the first cast after
    the turn, hit or miss, whatever that cast reached - one turn, then a cast, before another turn at the same mob.
    "Just turn again with no cast" is NOT built. First read and report: does a turn that comes with no cast (the doubt
@@ -2923,6 +2968,12 @@ Four changes, each its own tests first, seen failing on today's code, each from 
 4. A jump-shot "in place" that follows a turn tap still down or just let go (the doubt tap; live 29.86 s: 80 px
    travelled, off the floor's end) is asked for room as a turning jump-shot is, or waits for the tap's end - say which
    and why; nothing a real hand could not do.
+5. `_room` judges a moving hop from where it will TAKE OFF: `x_cast` + what the gesture itself walks before its
+   take-off (the walk key's lead before the jump key + the take-off lag; from the registry and the hands' own
+   numbers, no constant). The case: "2b-0, the close", part g - the final state, seed 1 on the rectangle's arena,
+   78.1 s (167.0 px of floor against 165.2 wanted, 45 px walked before the take-off, the hop ended 13 px past the
+   floor's end); its table (`arena_fall.py --hops`: 298 of 1,640 moving hops take off more than 30 px past the
+   decision's `x_cast`) again after the change.
 Also: file the fork's turn count as tools/brain/turn_no_cast.py (a docstring with its definition and the numbers of
 "The turn mark"; the scratch copy:
 C:\Users\Yoav\AppData\Local\Temp\claude\s\187652353618\scratchpad\turn_no_cast.py - if it is gone, write it again from
@@ -2930,10 +2981,16 @@ the definition and report its numbers beside the plan's).
 
 Then 2b-1's part d again, beside 2b-1's numbers (outputs in a new folder,
 F:\dev\maple-corpus\work\utility-plan\step2b1b\): the utility, combat, hunt-loop and registry tests; the fit and the
-open loop (`replay_combat.py fit`, `grade`) - a row worse than 2b-1's: stop with the numbers; the arena gate
-(--seconds 600 --seeds 1 2 3): every gated row, 0 landings off the floor, and `stuck` on all nine runs - at 0 the
-expected-failure mark of `test_the_arena_is_never_stuck` is removed (it is strict: it fails the day it passes); not
-at 0: stop with the case, the mark stays; the whole suite; `bot speed`. M1b's rows are not run again unless a fact
+open loop (`replay_combat.py fit`, `grade`) - beside 2b-0's accepted rows (429 / 451 / 324; `step2b0\build\
+open_loop\`), a row worse than those: stop with the numbers; the arena gate (--seconds 600 --seeds 1 2 3; since
+2b-0 the arena's game judges a throw by the BAND - beside `step2b0\close\arena\`): every gated row, 0 landings off
+the floor, and `stuck` on all nine runs. The marks (strict: each fails the day its case passes; "2b-0, the close",
+the user's answers): `casts at nothing` is marked on JenkinsJob2 and the final state with three owners - YOUR row is
+"our x / both" of the cause table (`tools/brain/arena_air.py`, the nine runs: 124 of 437 dry casts today), reported
+beside it with the other causes; it must fall, or stop with the numbers; the mark comes off only if the whole row
+passes (the rise is the design item's, JenkinsJob2's mob on us PLAN-damage's). `stuck`: JenkinsJob2's mark stays
+unless it is at 0 (a mob standing on us is PLAN-damage's: report what is left by cause). The whole suite; `bot
+speed`. M1b's rows are not run again unless a fact
 changes. Commit and push on utility-build.
 
 Live, with the user: as part e of the 2b-1 prompt and part d of its continuation (JenkinsJob2, Perion Street Corner's
