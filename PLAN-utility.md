@@ -2929,6 +2929,25 @@ with 2b-1b's style; `open_loop\` (`fit.log`, `grade.log`, `lost_turning.txt` + i
   2b-2's list, the damage plan's input, or a fact to measure (it needs footage of a walk let go)? (4) **The four
   readings of part a** (the median of what each instance walks; the start where we land; `_room`, the touch cost and
   `_track` untouched; the order of the test) - as built? (5) **The live run** waits for (1) and (2).
+- **The user's answers (2026-12-14, to the plan manager's "Do you approve 1 (accept the open loop), 2 (non-strict
+  marks on all of JenkinsJob2's arena tests, owned by the damage plan, then commit), 3 (the slide to the damage plan,
+  measured from the bank), 4 and 5?"): "yes".** So: **(1) = (a)** - the open loop accepted as measured, **419 / 443
+  / 310** the numbers a later step is held to. **(2) = the manager's, not one of the session's options:** every
+  arena test that reads JenkinsJob2's run (`stuck[JenkinsJob2]`, `shoots_at_mobs[JenkinsJob2]`,
+  `keeps_the_rhythm_and_never_jumps_early[JenkinsJob2]`, `test_the_arenas_approach_holds_its_walk_key` if it reads
+  that run) carries a NON-strict expected-failure mark naming PLAN-damage and this section - the stuck case (a mob
+  standing on us, no shot offered) swallows a whole run and which seed moves with every fit, so a strict mark flips
+  for no cause; JenkinsJob2's arena rows are still printed and reported beside the step before, they do not gate
+  until the damage plan gives it an answer, and taking these marks off is a gate of that plan. The reference and the
+  final state stay gated as they are (`shoots_at_mobs[the final state]` keeps its strict mark). Then the commit.
+  **(3) the slide after a key-up = the damage plan's input, as a fact to measure** on the bank's captures (walk
+  key-ups with our x a frame; the manager's reading that no new footage is needed - that session checks it).
+  **(4) the four readings as built** (the test written after the code: accepted as reported). **(5) the live run
+  after the commit.** The manager's re-check: the open loop's totals, the nine arena runs, `stuck_jj2.txt`, the
+  suite's count line (3 failed, 1,020 passed, 2 xfailed) - as written; the forecast's and the cause tables and the
+  lost casts taken as written. Noted for the damage plan: the arena has no punch and no knockback, so its stuck case
+  is likely overstated (2b-1's live run: waits of 4-8 s) - the live run says how real it is. The last session's
+  prompt: after the continuation's ("step 2b-1b, the commit and the live run").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -3423,6 +3442,38 @@ c. LIVE, with the user, as the 2b-1b prompt's live part says (JenkinsJob2, Perio
 NOT built here: the step away, any score for damage, a jump-shot's forecast rise (the design item), coming back to
 a floor we left. Numbers into the plan under "2b-1b" ("the continuation"); the six items closed or kept open by the
 user's word. A gate missed, or stop rule 5 or 7: stop with the numbers, no workaround. End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-1b: the commit and the live run (the user's answers of 2026-12-14; Opus, high). The six
+changes are BUILT and stand UNCOMMITTED in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch
+utility-build; python: the main folder's .venv\Scripts\python.exe): `git status` must show exactly the nine files
+modified and the two new tools that "2b-1b, the continuation" lists - anything else: stop and say so. Read
+PLAN-utility.md "Steps 2a-2c": "2b-1b" and "2b-1b, the continuation" whole with the user's answers, the 2b-1b
+prompt's live part and the continuation's part c, the stop rules. Build nothing new; no gate is run again but the
+suite.
+a. THE MARKS (the user's answer 2): a NON-strict expected-failure mark, its reason naming PLAN-damage and "2b-1b,
+   the continuation" (a mob standing on us, no shot offered: the stuck case swallows a run), on every arena test
+   that reads JenkinsJob2's run - `stuck[JenkinsJob2]` (its strict mark made non-strict), `shoots_at_mobs
+   [JenkinsJob2]` (likewise), `keeps_the_rhythm_and_never_jumps_early[JenkinsJob2]`, and
+   `test_the_arenas_approach_holds_its_walk_key` only if it reads that run (say what it reads; if it can read the
+   reference's run with no loss of what it tests, say so and ask - do not change it). The reference's and the final
+   state's cases are not touched. Each marked test still prints JenkinsJob2's rows.
+b. The whole suite with its count line (one `-q`): 0 failed. `bot speed` beside 16.6 ms. Commit and push: the six
+   changes, the tests, the tools, .claude/rules/brain.md, the style as fitted (subjects under 72 characters, no
+   attribution). A failure that is not a marked case: stop with it, commit nothing.
+c. LIVE, with the user (JenkinsJob2, Perion Street Corner's middle stretch, 10 minutes, `--video`, an elevated
+   console, any running bot stopped first, hands off the Claude window - say so before starting;
+   `runs\v2\utility_step2b1b`): step 2's seven rows; the damage plan's baseline table beside `utility_step2b1`'s
+   column (the dry close casts and their classes, the casts and frames with a surviving mob within 30 px, the
+   punches, the hits a kill); the casts with our x off the forecast at the key, with the error; **the stuck case
+   live: every wait of 2 s or more with a mob's body on ours and no shot offered - its length, what ended it (a
+   knockback, the mob's walk, a punch), beside the arena's 541 s**; the waits with a turned-for mob behind us; the
+   runs of turn - cast - turn at one mob (the new mark); the time on the starting floor and every leaving of it with
+   its cause. `x_cast` and the chosen option's target id in the tick record if it costs no gate. Read by the
+   run-analyst agent.
+NOT built here: the step away, any score for damage, a jump-shot's forecast rise, coming back to a floor we left.
+Numbers into the plan under "2b-1b" ("the commit and the live run"); ask the user for the word on the six items and
+the close of 2b-1b. A gate missed, or stop rule 5 or 7: stop with the numbers. End with the `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
