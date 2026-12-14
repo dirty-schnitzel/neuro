@@ -595,7 +595,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
-| **2b-1b** | **The five changes and the sixth BUILT, uncommitted - the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
+| **2b-1b** | **COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -2948,6 +2948,91 @@ with 2b-1b's style; `open_loop\` (`fit.log`, `grade.log`, `lost_turning.txt` + i
   lost casts taken as written. Noted for the damage plan: the arena has no punch and no knockback, so its stuck case
   is likely overstated (2b-1's live run: waits of 4-8 s) - the live run says how real it is. The last session's
   prompt: after the continuation's ("step 2b-1b, the commit and the live run").
+
+**2b-1b, the commit and the live run (2026-12-14): the build COMMITTED and pushed (1875f3f, c1bbbe4); the live run
+made and STOPPED at its gate (stop rule 1) - rows 2 and 3 of step 2's seven MISSED. The run is no baseline for the
+damage plan as it stands: no mob was on the screen for 307 s of it and it made 72 casts (2b-1's: 229). For the user's
+word.** Outputs: `F:\dev\maple-corpus\work\utility-plan\step2b1b\commit\` (`suite.log` with its count line;
+`suite_two_q.log`, `suite_first.log`); the run `runs\v2\utility_step2b1b` (609 s, ended "ok", every frame on video),
+read by the `run-analyst` agent: its scripts, tables and sheets in the run's `analyst\`.
+- **a, the marks.** One NON-strict expected-failure mark (`JJ2_RUN`: PLAN-damage and "2b-1b, the continuation" in its
+  reason) on `stuck[JenkinsJob2]`, `shoots_at_mobs[JenkinsJob2]`, `keeps_the_rhythm_and_never_jumps_early
+  [JenkinsJob2]` and `test_the_arenas_approach_holds_its_walk_key` - it READS JenkinsJob2's run (`arena_of
+  ("JenkinsJob2").run(600.0)`, the same seed), so it is marked. Each prints JenkinsJob2's rows (`jj2_rows`): stuck
+  53, casts 46, kills 9, casts at nothing 0.087, rhythm 0.0561 s apart on 23 gaps, early 0, off the floor 0. The
+  reference's and the final state's cases untouched (`shoots_at_mobs[the final state]` keeps its strict mark).
+  **Asked, nothing changed:** the approach test's subject (why a short approach press ends) is not JenkinsJob2's own;
+  it could likely read the reference's run and gate again - not checked that the reference makes its 10 presses.
+- **b, the suite: 1,020 passed, 4 xfailed, 1 xpassed, 0 failed** (the unexpected pass: `shoots_at_mobs[JenkinsJob2]`,
+  on 46 casts). `bot speed`: tick 16.3 ms (p90 17.8); the run before 16.6 (18.4) - not moved. (pyproject's addopts
+  already holds `-q`: the count line is written only when none is added.)
+- **The tick record** (it cost one test: step 1's schema test gained the field): `timings.track.x_cast` and
+  `timings.u.choices[].target` (the chosen option's mob id; None with no mob). `x_move`, `x_turn`, `x_back` and the
+  turn mark are still not in it (the analyst could grade only the shots that read `x_cast`).
+- **c, the live run: step 2's seven rows** (in brackets `utility_step2b1`):
+  | Row | This run | |
+  |---|---|---|
+  | 1 casts with an MP step, >= 95 % | 71 of 72 (lag 0.129 s, 0.017-0.255) [224 of 229]; the one: 458.13 s, no cast - an MP potion key inside a held attack ended the hold, the brain counted a re-cast | MET |
+  | 2 no seen live mob's body in the box at the key-down, <= 0.124 | by the rectangle 18 of 72 = 0.250, by the band 15 of 72 = 0.208 [0.106]. 12 of the 18: the target already dying or gone at the key (the cast before still in flight when the next was decided); 6 at targets 90-130 px above on the cliff. Without the dying targets 6 of 60 = 0.10 | **MISSED** |
+  | 3 the steady rhythm within 0.04 s | moving 0.948 (n 10, 0.843-1.054) against 0.990: 0.042 [0.956, n 51]; in place 0.879 (n 13) against 0.908 [0.920] | **MISSED by 0.002 on n 10** |
+  | 4 ground shots with a mob in the punch zone | 0 of 14 | MET |
+  | 5-7 no profile line; no death (HP never under 443 of 532), the potion's step; no key left down | - | MET |
+  Stop rule 5: none (no death, no Lie Detector, no pause, no cast at a remembered-only mob). Tick p50 19.4 / p90
+  22.6 ms, the brain p50 0.173 ms, late ticks 0.08 %.
+- **The whole run (596.5 s of the brain; `analyst\account.txt`): fighting happened in about 180 s.** No mob seen
+  339.2 s (56.9 %; 48.8-356.4 s without a break: 9,137 ticks in which neither the fit nor the tracker saw a mob,
+  six frames checked by eye; another player, GrantedX, just below us for most of it - whether they cleared the area
+  is not determined); mobs only on other floors 94.2 s; a mob at our height over 330 px away on the cliffs, no
+  approach offered, 36.5 s; casting 70.7 s; walking 15.7 s; a mob in the dead zone 15.5 s; a mob on us 13.0 s. Casts:
+  30 in 12-48 s, 0 in 48-367 s, 42 in 367-501 s, 0 after. **The bot never left its starting floor** (2b-1: left at
+  29.9 s) - and has nothing that goes looking for mobs (step 3's).
+- **The damage plan's baseline table** (too few casts to stand as the baseline):
+  | | `utility_step2b1` | this run |
+  |---|---|---|
+  | close casts (a mob within 150 px) with no reaction | 77 of 176 | 17 of 45 |
+  | ... its centre behind us at the release | 25 | 4 |
+  | ... a jump-shot within 30 px or overlapping | 31 | 5 |
+  | ... the tracker missed a number / unknown | 9 / 10 | 2 / 6 (all six: a jump-shot in place at a Red Snail 100-148 px away) |
+  | casts with a surviving mob within 30 px | 39.2 % | 12 of 72 = 16.7 % |
+  | frames with one | 17.9 % | 5.4 % (21.1 % of the frames with a live mob at our floor's height) |
+  | punches | 1 | 0 |
+  | hits on us; a kill | 27; 0.63 | 6; 0.26 (23 deaths seen) |
+- **Our x against `x_cast` at the key** (`forecast.txt`; our x less the forecast, toward the side shot): the shots that
+  read `x_cast` (in place or ground, no turn; n 32) median 0.0, p10 -2.4, p90 +1.9, min -33.1, max +19.8; 6 over 15
+  px - three ground shots +18..+20 (we walked on 18-25 px after the decision), three in place -15, -29, -33 (the
+  forecast expected a walk on, we stood). Every turning jump-shot "in place" (6) travelled 61-80 px, as the sixth
+  change models.
+- **The stuck case live: no wait of 2 s with a mob's body on ours** (15 episodes, 13.2 s in all, the longest 1.86 s;
+  the arena: one stretch of 541 s - a live mob walks on through us). **What the user saw is the DEAD ZONE:** a mob's
+  centre within 87 px and only "wait" offered - 16 episodes, 29.4 s, seven of 2.1-3.5 s (360.75, 364.15, 390.08,
+  394.24, 460.05, 463.68, 467.68 s), all Red Snails; five ended by the snail's walk out past 87 px, one by its touch,
+  one by its leaving the level. Why no shot: the punch zone forbids a ground shot inside 87 px; the band starts at
+  65 px and between 65 and 87 px a jump-shot's rise of 22-36 px at the attack key lifts it over a 34 px snail.
+- **A turned-for mob behind us in a wait:** 1 (466.28 s, 2.3 s - the dead zone, not the mark). **Runs of turn - cast
+  - turn at one mob: 0** (9 turning casts of 69).
+- **The user's three points (watching, 2026-12-14), each against the frames:**
+  1. "At around 400 sec it was clearly not tracking nearby snails": tracked, not shot at - 390-397 s a Red Snail
+     walks through us, boxed on every tick, only "wait" offered (the dead zone; `analyst\L1_400s_sheet.png`,
+     `D_snail_on_us_sheet.png`); 401-421 s no snail on our floor (the log's `stuck` lines count mobs 520-600 px away
+     on the cliff and one 154 px below); 426-433 s the red thing beside us is a dropped shell. No mob near us that
+     the tracker did not hold (`fit_vs_track.txt`).
+  2. "Lots of shooting above snails, still": 33 casts at a snail kind, 12 missed - 5 flew OVER it (jump-shots in
+     place at a Red Snail 104-156 px away, one moving at 208 px: inside the band at the key by only 1-15 px, our
+     feet already 22-43 px up; `L2_over_snail_470.png`), 2 + 1 at a snail already dying, 3 beyond reach or above,
+     the phantom held cast. At Red Snails: in place 5 of 10 hit, moving 8 of 9, ground 4 of 5. **Stop rule 7, both
+     numbers: 19 of the 64 casts whose target was inside the band at the key had no reaction.**
+  3. "Some very good humanlike kills, but not most of them": 21 deaths, casts a kill median 2 (1-8), 8 clean (1-2
+     casts, all hit); the long ones Dark Stump 5 casts 14.1 s, Stump 7 casts 7.6 s, Red Snail 8 casts 16.7 s (6 dry).
+- **Found, not fixed:** a cast decided at a mob the star in flight is about to kill (12 of row 2's 18); a potion key
+  inside a held attack ends the hold and the brain counts a re-cast (458.13 s); one ground shot sent two attack taps
+  0.156 s apart (424.79 s; the second cast nothing); two ground shots taken back at the landing (18.59, 384.31 s).
+- **For the user:** (1) **the run** - (a) made again when the map is ours alone (the same command, a new folder): this
+  one says little on 72 casts, and rows 2 and 3 are read there again; (b) accepted as measured with rows 2 and 3
+  MISSED; (c) other. The session's advice: (a). (2) **The dying target** (a cast at a mob the flight in the air
+  kills: 12 dry casts) - a fix before the baseline, the damage plan's, or 2b-2's list? (3) **The dead zone and the
+  stars over a small mob** (no shot within 87 px; a jump-shot at a 34 px snail held by the band's edge) - the damage
+  plan's input, as the mob on us is? (4) **The approach test** reading the reference's run: wanted checked? (5) the
+  six items and the close of 2b-1b wait for (1).
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
