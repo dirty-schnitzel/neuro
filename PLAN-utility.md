@@ -3033,6 +3033,40 @@ read by the `run-analyst` agent: its scripts, tables and sheets in the run's `an
   stars over a small mob** (no shot within 87 px; a jump-shot at a 34 px snail held by the band's edge) - the damage
   plan's input, as the mob on us is? (4) **The approach test** reading the reference's run: wanted checked? (5) the
   six items and the close of 2b-1b wait for (1).
+- **The plan manager's re-check (2026-12-14, a new manager; files only).** Against `analyst\grade.txt`,
+  `account.txt`, `episodes.txt`, `row2_why.txt` and `suite.log`: the suite's count line, rows 1-7, the account's
+  classes (no mob seen 339.2 s, of it one stretch of 307.5 s), the dead zone's 16 episodes and the mob on us' 15, the
+  21 deaths - all as written. One difference: row 2's 18 dry casts are 10 at a dying target, 1 at a gone one and 7
+  above in `row2_why.txt`; the "12 and 6" counts the cast at 46.53 s (above, live at the key, dying 0.076 s after it)
+  with the dying ones. Without them row 2 is 0.100 or 0.115, under 0.124 either way. Taken as written: the baseline
+  table, the 19 of 64, the forecast's numbers, the three by-eye points. **Measured for question 2 (the run-analyst;
+  `runs\v2\utility_step2b1\analyst\dying_check\`, the target rebuilt from the tick record on 2b-1's run - on this
+  run the rebuild agrees with the logged target on all 18 dry casts):** dry casts at a dying or gone target, 2b-1's
+  run 15 of 24 (of 229 casts: 6.6 %; Stump 12, Dark Stump 3), this run 11 of 18 (of 72: 15.3 %; Red Snail 6, Stump 3,
+  Dark Stump 2) - 62 % and 61 % of the dry casts. In all 26 an earlier cast of ours at that mob had its key-down
+  0.62-0.98 s before the dying onset, and the target was still live on the decision tick (the onset 0.03-0.20 s
+  after the decision; onset to key-down median 0.246 / 0.159 s). So the case is not new with 2b-1b: 2b-1 already
+  skipped a mob a star in flight will kill and still made these 15. Test cases for a fix: the decision ticks of
+  2b-1's 13 single-candidate casts (`dying_check.json`, `act_t`) and this run's 30.23, 424.79, 472.63 s.
+- **The user's answers (2026-12-14, to the plan manager, who put the five with this advice: (1) the run made again;
+  (2) the dying target on 2b-2's list, not holding up the second run; (3) the dead zone and the stars over a small
+  mob = the damage plan's input; (4) the approach test checked by the second run's session; (5) the six items
+  accepted as committed, rows 2 and 3 read on the second run, 2b-1b closed there):** "approve all but I think re
+  running will not help - the problem is that I was alone on the map and the mobs did not respawn on the middle
+  platform, re running on the bottom platform might solve this since there are more mobs, but far fewer snails.
+  verdict?" (Before it, asking for the manager's prompt: "2b1b complete".) **The manager's verdict: the second run
+  on the bottom platform.** The brain has nothing that goes looking for mobs (step 3's), so the floor it starts on
+  must hold them; fewer snails cost the baseline nothing that is not already measured - the dead zone and the stars
+  over a 34 px snail go to the damage plan with THIS run's cases and sheets, which stays beside the new one for
+  them. So: **(1)** the run again, JenkinsJob2 started on Perion Street Corner's BOTTOM platform,
+  `runs\v2\utility_step2b1b_2`: rows 2 and 3 are read there and it is the damage plan's baseline, with
+  `utility_step2b1` and `utility_step2b1b` beside it. **(2)** on 2b-2's list. **(3)** the damage plan's input
+  (docs/prompts/damage-plan.md on dev, added). **(4)** checked by the second run's session, nothing changed without
+  the user's word. **(5)** the six items accepted as committed; the close of 2b-1b at the second run's rows. Noted,
+  not settled: the account above says another player (GrantedX) was just below us for most of the empty stretch;
+  the user says they were alone and the middle platform's mobs did not respawn - a spawning question
+  (`docs/game_rules.md` E1-E2: the map's capacity, the 5 s cooldown), the second run's analyst reports what it sees.
+  The prompt: after the commit's ("step 2b-1b, the second live run").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -3141,6 +3175,12 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, 2b-1's live run) **6 more jump-shots at a Stump or Dark Stump 5-65 px ABOVE our feet on a slope** (gap
   31-137 px, inside the facts' box) drew no number (`analyst\D_unknown_sheet.png`; 324.90, 459.37, 461.27 s looked
   at) - "the box against the game", at a slope's lip above.
+- (2026-12-14, 2b-1b's live run; the user: "approve all") **A cast decided at a mob our star in flight kills** - dry
+  casts at a target dying or gone at the key-down: 15 of 2b-1's 229 casts (Stumps, Dark Stumps), 11 of 2b-1b's 72
+  (Red Snails 6); in every one the earlier cast's key-down came 0.62-0.98 s before the dying onset and the target
+  was live on the decision tick - the flights rule (a cast in flight takes one cast off its mob's count) expected
+  one cast more. The numbers and the test cases: "2b-1b, the commit and the live run", the manager's re-check;
+  `runs\v2\utility_step2b1\analyst\dying_check\`.
 - The user's finds, each dated.
 **Not 2b's:** the waiting with mobs on other floors (step 3); a map not recognised, a graph or a perception fault on
 a new map - written down for its owner (HANDOFF's open items), the run moved to another map.
@@ -3559,6 +3599,31 @@ c. LIVE, with the user (JenkinsJob2, Perion Street Corner's middle stretch, 10 m
 NOT built here: the step away, any score for damage, a jump-shot's forecast rise, coming back to a floor we left.
 Numbers into the plan under "2b-1b" ("the commit and the live run"); ask the user for the word on the six items and
 the close of 2b-1b. A gate missed, or stop rule 5 or 7: stop with the numbers. End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-1b: the second live run (the user's answers of 2026-12-14; Opus, medium). The build is
+committed (1875f3f, c1bbbe4); nothing is built here. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build
+(branch utility-build, clean; python: the main folder's .venv\Scripts\python.exe). Read PLAN-utility.md "Steps
+2a-2c": "2b-1b, the commit and the live run" whole with the manager's re-check and the user's answers, the commit
+prompt's part c, the stop rules.
+a. LIVE, with the user: JenkinsJob2 standing on Perion Street Corner's BOTTOM platform (the user's choice: the
+   middle platform's mobs did not respawn; the brain does not go looking for mobs), 10 minutes, an elevated console,
+   any running bot stopped first, hands off the Claude window - say so before starting:
+   `neuro run runs\v2\utility_step2b1b_2 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`.
+   Before the 10 minutes count: if no mob is on the screen for 60 s running, stop and say so (no third empty run).
+b. Read by the run-analyst agent, with the first run's `runs\v2\utility_step2b1b\analyst\` scripts as its method
+   (copied into the new run's own `analyst\`, the first run's files not touched): the same tables as the commit
+   prompt's part c - step 2's seven rows; the damage plan's baseline table with three columns (`utility_step2b1`,
+   `utility_step2b1b`, this run); our x against `x_cast`; the stuck case, the dead zone's episodes, the turned-for
+   mob behind us, the runs of turn - cast - turn; the time on the starting floor and every leaving of it with its
+   cause; the account of the whole run (`account.py`). Row 2 with the 2b-2 list's case counted apart: the dry casts
+   at a target dying or gone at the key (the log's target id; `dying_check.py`'s classes: a target live at the key
+   counts as live). What it sees of spawning on our platform (mobs alive over time, other players on the screen).
+c. The approach test (the user's answer 4; a check, nothing committed): does
+   `test_the_arenas_approach_holds_its_walk_key` pass reading the reference's arena run in place of JenkinsJob2's,
+   with no loss of what it tests (the reference makes its short approach presses: how many)? Report; change nothing.
+Numbers into the plan under "2b-1b, the second live run"; ask the user for the close of 2b-1b. A row missed, or stop
+rule 5 or 7: stop with the numbers. End with the `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
