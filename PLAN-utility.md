@@ -2405,6 +2405,27 @@ committed.** The worktree was clean at the start. Outputs: `F:\dev\maple-corpus\
   for `stuck`)? (3) **The two readings** in "d, built": the mobs at the floor's height for the punch zone and the
   touch (`Situation.level`), and the style's 15 px margin on the overlap's depth - as built? (4) **The arena's
   simulated game** judges a throw by the rectangle (B): left so, or changed to the band?
+- **The user's answers (2026-12-13 / 14, to the plan manager, who put the four questions in ITS order and asked: "Do
+  you approve all four: (1) accept the open loop and record the timed attack key as a design item for the damage plan
+  and step 3, (2) trace the fall, mark it for 2b-1b if confirmed, then commit, (3) the arena judges by the band, and
+  (4) the session's two readings?"): "1. (a) 2. ok 3. yes, band 4. accepted".** In this block's own numbering:
+  - **(1) the open loop = (a):** rows 1-3 accepted as measured (444 -> 429, 474 -> 451, 354 -> 324; no row changes
+    its state: JenkinsJob2's middle third still meets rows 1 and 2, M2 and REF were MISSED and wait for step 3), the
+    build committed as it stands. **(b) is NOT built here; it is a design item, recorded:** "the attack key timed in
+    the jump" - the user picks the chord's offset by the target (early, 0.007-0.06 s and 6-24 px up, at a low mob
+    50-120 px ahead on our floor: 10 of the 25 lost casts; late, 0.19-0.23 s and 69-78 px up, at a mob 63-126 px
+    above the floor: 5), the brain takes one median offset. It touches the Motor's gestures and PLAN-motor M2's
+    likeness rows, so it is designed before it is built: its close-mob half is input to the damage plan session
+    (`docs/prompts/damage-plan.md` on `dev`), its mob-above half to step 3. The data: `step2b0\build\lost.txt`.
+  - **(2) the arena's fall = traced before the commit, the fix 2b-1b's:** "ok" to - the trace on that seed first; if
+    it is 2b-1b's forecast item (or line 3's shorter `x_cast` uncovering it), a strict expected-failure mark on that
+    one case naming 2b-1b, and the commit; if it is something else, back to the user with the numbers.
+  - **(3) the two readings = "accepted":** `Situation.level` for the punch zone and the touch; the style's 15 px
+    margin on the overlap's depth. Noted by the manager for the damage plan's input: the fit moved `touch_s` 0.64 ->
+    1.28 and `tau_s` 11.56 -> 7.82.
+  - **(4) the arena's simulated game = "yes, band":** `tests/arena.py` judges a throw by the band; its rows are
+    reported once both ways (the rectangle's are `build\arena\`).
+  The close is one more executor session (its prompt after the build's: "step 2b-0, the close").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2713,6 +2734,44 @@ f. The additions ("2b-0, measured", "The user's answers"; "2b-0, the build", "Th
 No live run here: 2b-1b's live 10 minutes follow and check the shape on slopes. 2b-2's list: "the box against the
 game" and the raised box cut down to what the grade left open, each by the user's word. Numbers into the plan under
 "Steps 2a-2c" ("2b-0"); a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-0, the close (the user's answers of 2026-12-14; Opus, high). The band is BUILT and stands
+UNCOMMITTED in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python: the main
+folder's .venv\Scripts\python.exe): `git status` must show exactly the build's ten files modified (neuro/brain/
+utility/combat.py, situation.py, style.py, value.py, neuro/runtime/hunt_utility.py, neuro/track/facts.py,
+styles/user.brain.json, tests/test_track_registry.py, test_utility.py, test_utility_combat.py) - anything else:
+stop and say so. Read PLAN-utility.md - "Steps 2a-2c" from "2b-0, measured" to the end of "2b-0, the build, again"
+(what was built, the stop, "The user's answers"), the stop rules, the 2b-1b prompt (its items); tests/arena.py;
+neuro/brain/utility/situation.py (`x_cast`, the boxes, `band_depth`) and combat.py (`_room`); the outputs in
+F:\dev\maple-corpus\work\utility-plan\step2b0\build\ (arena\, lost.txt, suite.log). Nothing of a gate is restated by
+you. The open loop is NOT run again: its rows are accepted as measured (answer 1 (a)); "the attack key timed in the
+jump" is a design item, not built here.
+
+g. THE FALL, traced first, on the code as it stands (no fix): the final state, seed 1, 78.1 -> 83.87 s - the decision
+   at 78.1 s, `x_cast`, what `_room` read of the floor's end, the keys down, where we were against the floor's end
+   (-1373) tick by tick until we left it. Is it 2b-1b's forecast item (`x_cast` with a walk key down in a swing, or
+   line 3's shorter `x_cast` uncovering that hole)? The trace's numbers into the plan. Something else: STOP with the
+   numbers, commit nothing.
+h. THE ARENA'S GAME BY THE BAND (the user: "yes, band"): a test first, seen failing - tests/arena.py judges a throw
+   by the registry's `us.throw_band` (the mob's body overlapping it, from our feet at the moment the simulated game
+   takes the attack key), in place of `_in_box`'s rectangle. Then the arena gate again (--seconds 600 --seeds 1 2 3,
+   outputs in step2b0\close\arena\): every row beside the rectangle's (build\arena\) and beside 2b-1's, once, both
+   ways. A gated row MISSED under the band, or a run that falls or crashes: trace it as g; 2b-1b's forecast item ->
+   it joins g's; something else: stop with the numbers.
+i. THE MARK: only for a case that still fails after h AND whose trace is 2b-1b's - a strict expected-failure mark on
+   that one case, naming 2b-1b and the plan's "2b-0, the close" (as 2b-1 marked `stuck`); the case and its trace
+   added to 2b-1b's items in the plan, and to 2b-1b's prompt the line that its session removes the mark. No case
+   fails after h: no mark, g's trace still goes on 2b-1b's list.
+j. LINE 8's texts: docs/game_rules.md F3 (our footage first, meowdb second; the rectangle kept as the tracker's and
+   as the replaced rule), PLAN-motor E7's row, measurement 7's and B6's sentence on the platform above. 2b-2's list:
+   write the proposed cuts ("the box against the game" down to the slopes and the lower edge - the user's
+   `star-shape` footage; the close jump-shot's item; the raised box) and ASK the user: each is cut by their word.
+k. The whole suite (the two expected failures of `test_the_arena_is_never_stuck` stay: 2b-1b's), `bot speed` beside
+   16.6 ms. Green but for marked cases: commit and push the build, the arena and the docs (subjects under 72
+   characters, no attribution). Not fixed, said in the report: the two one-off tools that read `f.box`.
+Numbers into the plan under "Steps 2a-2c" ("2b-0, the close"); ask the user for the word that closes 2b-0; end with
+the `handoff` skill. A gate missed: stop with the numbers, no workaround.
 ```
 ```text
 Utility brain, step 2b-1b: the forecast and the turn mark (the user, 2026-12-13; Opus, high). Runs BEFORE the damage
