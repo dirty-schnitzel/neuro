@@ -5209,3 +5209,7 @@ The title: START HERE (2026-12-13): PLAN-utility 2b is SPLIT - 2b-1 (the box at 
 **Its worktree holds 2b-1's build, UNCOMMITTED** (`combat.py`, `situation.py`, `track/facts.py`, `styles/user.brain.json`, three test files, `docs/game_rules.md`, PLAN-motor.md, the untracked `tools/brain/close_offer.py`) - the continuation session's to commit; leave it.
 
 - **2b-1 (2026-12-13):** to start the continuation session (the prompt in PLAN-utility.md, after the 2b-1 prompt) and be at the game for its live 10 minutes with video; then a word on each [2b-1] item of the list (close or keep open).
+
+## 2026-12-14 - the landing fix's first question, answered (moved from HANDOFF.md)
+- **The landing fix, one answer (2026-12-14; PLAN-utility "2b-1b, the forecast at the landing", "For the user"):** (a) fix `x_cast`'s walk-key-down branch for the in-place and ground shots (carried to the landing, or the measured ground slide on the ground; whether `x_cast`'s other readers keep it as it stands is part of it), test first, then the prompt's parts c-d; or (b) put it on 2b-2's list. On (a) the prompt in the plan is re-run with that branch in scope.
+- The user's answer (2026-12-14): "(a) Fix it now" - built in the session after (PLAN-utility "2b-1b, the forecast at the landing, the fix").
