@@ -80,6 +80,20 @@ than moving jump shot (forward) when mobs are close by"; in 5 of the bot's 6 inc
   forecast is 15-19 px long with the away key down; a step away is a walk and a stop). (8) The open loop is now 419
   / 443 / 310 (2b-1: 444 / 474 / 354), the loss traced to two moves of the user's the bot lacks - the timed attack
   key and "walk past the mob, then turn".
+- **Added 2026-12-14, from 2b-1b's live runs (PLAN-utility "2b-1b, the commit and the live run" and the user's
+  answers):** **the baseline is the SECOND run, `runs\v2\utility_step2b1b_2`** (JenkinsJob2 on Perion Street
+  Corner's bottom platform; the user: the middle platform's mobs did not respawn) with `utility_step2b1` and
+  `utility_step2b1b` beside it - if it is not made and 2b-1b not closed, say so and ask. The first run
+  (`utility_step2b1b`: 72 casts, no mob for 307 s running) is no baseline but holds two inputs handed to this
+  session (the user: "approve all"): (9) **the dead zone** - a mob's centre within 87 px and only "wait" offered: 16
+  episodes, 29.4 s, seven of 2.1-3.5 s, all Red Snails (the punch zone forbids a ground shot inside 87 px, the band
+  starts at 65 px, and between them a jump-shot's rise lifts the star over a 34 px snail); live the mob on us is
+  short (15 episodes, the longest 1.86 s - a live mob walks on through us; the arena: 541 s). (10) **The stars over
+  a small mob** - 19 of 64 casts whose target was inside the band at the key had no reaction; jump-shots in place at
+  a Red Snail 104-156 px away, inside the band by 1-15 px with our feet 22-43 px up (the design item "the attack key
+  timed in the jump" seen live). The cases and sheets: that run's `analyst\` (`episodes.txt`, `targets.txt`,
+  `L1_400s_sheet.png`, `D_snail_on_us_sheet.png`, `L2_over_snail_470.png`). NOT this plan's: a cast decided at a mob
+  our star in flight kills (2b-2's list).
 
 ## How
 CLAUDE.md, "Working with the user": measure and prototype first; every measurement of 3 calls or more goes to a
