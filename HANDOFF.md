@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-13): PLAN-utility 2b-1 is BUILT, COMMITTED and run live (step 2's seven rows MET; the damage numbers worse than every run before) and CLOSED by the user; THE PLAN STOPS FOR THE STAR'S SHAPE (the user): 2b-0's MEASUREMENT is DONE and its nine lines APPROVED by the user (meowdb's widening band in place of the rectangle); next 2b-0's BUILD session, then 2b-1b (the forecast and the turn mark, a fix session with a new baseline run), then the damage plan session (PLAN-damage.md), then 2b-2 (combat by eye in serve)
+## START HERE (2026-12-14): PLAN-utility 2b-1 and 2b-0 are CLOSED by the user - 2b-0, the star's shape: shots are offered by meowdb's widening band in place of the rectangle, and the arena's game judges by it (its "casts at nothing" row is an expected failure with three owners); next 2b-1b (the forecast and the turn mark, a fix session with a new baseline run), then the damage plan session (PLAN-damage.md), then 2b-2 (combat by eye in serve)
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
