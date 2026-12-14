@@ -2760,6 +2760,20 @@ hunt_utility.py`, `.claude/rules/brain.md`, `tests/test_utility_combat.py`, `sty
   left as it is, the swing's walk added to the moving shot's forecast only (item 2); a mark dropped with a gesture
   that was refused or taken back (item 1) - as built? (4) **Item 4 by room** (not by waiting), with its limit (a
   body still sliding after a key-up is not covered) - as built?
+- **The user's answers (2026-12-14, to the plan manager's "Do you approve 1 (accept the open loop), 2 (build the
+  turning shots' forecast now as a sixth change), 3 and 4?"): "approved all".** So: **(1) = (a)** - rows 1 and 3
+  accepted as measured (426 / 451 / 309: the new numbers a later step is held to); **(2) the turning shots' forecast
+  is BUILT IN THIS STEP as a sixth change** (the turn tap's own walk before the jump key or the attack key, the same
+  rule as item 5; test first; the row "our x / both" again beside 101); **(3) both readings as built** (`x_cast`
+  unchanged, the swing's walk in the moving shot's forecast only; a mark dropped with a gesture refused or taken
+  back); **(4) item 4 by room, as built**, its limit known. The manager's re-check: the open loop's rows
+  (`open_loop\grade.log`), the nine runs' casts at nothing (`arena\arena.log`), `bot speed` - as written; the
+  forecast's table, the cause table and the lost casts taken as written. **Noted by the manager, for the damage
+  plan's input (`docs/prompts/damage-plan.md`):** row 3 fell 354 -> 324 -> 309 over 2b-0 and 2b-1b, 11 of the last 25
+  lost casts the user's "walk on past the mob, then turn and hit it" - the step away should win them back, read on
+  the open loop; the fit's `touch_s` doubled at each refit (0.64 -> 1.28 -> 2.56): is it pinned by the data, or at
+  the edge of the fit's search? The suite's count line was not written (counted from the progress lines): the
+  continuation writes it. The continuation's prompt: after 2b-1b's ("step 2b-1b, the continuation").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -3220,6 +3234,40 @@ Read by the run-analyst agent. NOT built here: the step away, any score for dama
 (PLAN-damage's); coming back to a floor we left (step 3's).
 Numbers into the plan under "Steps 2a-2c" ("2b-1b"); the four items closed or kept open by the user's word. A gate
 missed, or stop rule 5 or 7: stop with the numbers, no workaround. End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-1b: the continuation (the user's answers of 2026-12-14; Opus, high). The five changes are
+BUILT and stand UNCOMMITTED in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python:
+the main folder's .venv\Scripts\python.exe): `git status` must show exactly the nine files modified and the two new
+tools that "2b-1b" lists in the plan - anything else: stop and say so. Read PLAN-utility.md "Steps 2a-2c": "2b-1b"
+whole with the user's answers, "2b-0, the close" (the cause table, the marks), the 2b-1b prompt (its gates and its
+live part), the stop rules; .claude/rules/brain.md; situation.py (`x_cast`, `x_off`, `x_move`, `box_move`, `drift`)
+and combat.py. Nothing of a gate is restated by you; no constant in the brain (stop rule 10).
+
+a. THE SIXTH CHANGE (the user: built in this step): a shot that must TURN first - the jump-shot in place and the
+   ground shot - is judged from where the game takes its attack key, with the turn tap's own walk toward its side in
+   it (the hands' numbers and the registry's, as item 5 took the moving shot's lead); its band, its near end and the
+   punch zone read that place. Test first, seen failing on today's code, from its cases: the casts that hit show the
+   body a median +20..+26 px past `x_cast` (`step2b1b\try1\air.txt`), and a mob 65-90 px in front at the choice is
+   nearer than the band's start at the key (16 + 8 of JenkinsJob2's 35 in the row). `arena_forecast.py` gains the
+   turning shots' row, before and after.
+b. THE GATES, beside 2b-1b's numbers (outputs in step2b1b\cont\): the utility, combat, hunt-loop and registry tests;
+   the fit and the open loop - beside the accepted 426 / 451 / 309, a row worse: stop with the numbers; the arena
+   gate (--seconds 600 --seeds 1 2 3): every gated row, 0 landings off the floor; `arena_air.py`'s cause table - "our
+   x / both" beside 101, with its split (moving, turning in place, others): it must fall, or stop with the numbers;
+   `stuck` by cause. The marks as they are: one comes off only if its case passes. The whole suite WITH ITS COUNT
+   LINE in the log (one `-q` only); `bot speed` beside 17.1 ms. Commit and push the build (2b-1b's five changes and
+   the sixth, the tools, .claude/rules/brain.md; subjects under 72 characters, no attribution).
+c. LIVE, with the user, as the 2b-1b prompt's live part says (JenkinsJob2, Perion Street Corner's middle stretch, 10
+   minutes, `--video`, an elevated console, any running bot stopped first, hands off the Claude window - say so
+   before starting; `runs\v2\utility_step2b1b`): step 2's seven rows; the damage plan's baseline table beside
+   `utility_step2b1`'s column; the "behind at the key" casts with the forecast's error; the waits of 2 s or more with
+   a turned-for mob behind us or a mob standing on us; how often we turn for one mob (the new mark: a turn, a cast,
+   a turn - count the runs of it); the time on the starting floor and every leaving of it with its cause. `x_cast`
+   and the chosen option's target id in the tick record if it costs no gate. Read by the run-analyst agent.
+NOT built here: the step away, any score for damage, a jump-shot's forecast rise (the design item), coming back to
+a floor we left. Numbers into the plan under "2b-1b" ("the continuation"); the six items closed or kept open by the
+user's word. A gate missed, or stop rule 5 or 7: stop with the numbers, no workaround. End with the `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
