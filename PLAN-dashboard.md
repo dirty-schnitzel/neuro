@@ -162,6 +162,53 @@ exclusion: 7,488 px); the Qt overlay costs 3.2 % of one core for 30 boxes at 30 
 1.1 -> 1.8 ms. On this Windows build (22000) `SetWindowDisplayAffinity` fails silently (error 8) on a per-pixel-alpha
 layered window: set it BEFORE adding `WS_EX_LAYERED`, and draw nothing unless `GetWindowDisplayAffinity` reads 0x11.
 
+**M8. What the chosen widgets need: the keys and the recording** (a code lookup on `utility-build` 378be5b,
+2026-12-15). A utility hunt always sends through the Motor (`hunt_utility.py:260`). `KeyClock.down` is the keys down
+now (key name -> the write's time); `Motor._drain` gives every key-down and key-up as `{t, key, down, late}` - the
+real key names, stamped at the write (+ `motor.link_ms` behind the board), written to the hunt's `keys.jsonl` and
+returned by `Motor.tick(t)` each tick. The tick record holds none of it: `actions` is the literal `[]`, `held` /
+`down` are end-of-tick sets (a 6-24 ms tap is in neither). Roles -> keys: `G.roles_of(prof)`; JenkinsJob2's game
+keys: space, q, shift, z, 1, 2, delete, end and the four arrows. The recorder's hook (`KeyLogger`) runs in `record`
+and in serve's F5 recording, not in a plain hunt; on the Arduino path the bot's keys reach it without the injected
+flag (docs/arduino.md; not run here), so there the hook cannot tell the bot's keys from the user's.
+**Recording:** serve's F5 / F6 (`Tape`, record.py:315) records every frame at 60 a second into the bank, during a
+hunt or between hunts (manual play), and files itself at F6 - but with `labels: []` always (serve has no
+`--label`); the character is the active profile. `neuro record` is its own process and loop (F7 / F8, `--label`,
+`--character`), sharing the writer, the hook and the filing with the Tape. Labels exist only as command-line words
+and in the bank's folder names (farming 66, traveling 30, exploration 29, thief 10, assassin 9, aoe 9,
+backwards-jump-shot 6, clouds 5 ... ; no list in code).
+
+**M9. What the chosen widgets need: the rates** (the same lookup). Live in the bot today: EXP points (the HUD's
+digits, a median of 3 reads; `ExpMeter`: the session's total and rate, the last 5 minutes' rate, level-ups by a
+fall of the points), the brain's counters `combat.stats` (casts, "casts with no mob in the box", "casts with no
+reaction", each shot's count) and `potions` (asked / presses / steps) - all printed only at a hunt's end. **Not
+live:** kills (the registry's `mob_died` with `by` us runs in every hunt through the Perceiver and reaches
+`brain.step`, but nothing reads or records it; the plans' kill counts were rebuilt after the run from tracks that
+turned `dying`, the user's from EXP steps); hits on us (`tools/brain/threat_lib.py` `hp_falls`, a forward scan over
+the finished run); the plan's "casts at nothing" (the analyst's `grade.py` / `band.py`: no live mob's body in the
+band at the key-down). **Not read at all:** the EXP percentage in brackets, the level number (hand-set in the
+profile), the meso count; no Classic World EXP table in the assets (`docs/meowdb.md` 8 has the formula). The
+user's reference on the same map (JenkinsJob2, `20261210_001917_1#0`): 6,595 EXP an hour, 30.9 casts a minute,
+0.036 hits on us a kill; the bot's `utility_step2b1b_2`: 2,270 an hour. No kills-an-hour figure of the user's on
+file. Whether `mob_died` is reliable live is not tested.
+
+**M10. What the chosen widgets need: why no shot** (`tools\dash\data\why_no_shot.py`; the open-loop replay of
+JenkinsJob2's capture, 9,980 ticks, a line-for-line copy of `Combat._shots` with a note at every drop point - its
+options equal the original's on every tick; outputs `...\data\whyno\`). Every known mob without a shot has an
+honest reason at one of ten drop points: not seen / dying (situation.py:540); outside the band - near, far, above,
+below, or its centre behind the box's x (s:570-575; the five-way split is a few new comparisons); a nearer mob in
+the box is the target; our stars in flight will kill it; a hold not offered to this side; the turn mark; an
+approach under way; the punch zone; no room for the hop; no floor behind for the backward shot (combat.py:498-534;
+`_punches` and `_room` return a bool today and must return which mob / the distances). **There is no MP reason**
+(Combat offers shots whatever the MP is) and **no "other floor" reason** (the band alone decides; the floor is a
+flag beside the reason). Cost: the notes +20.8 microseconds a tick at p50 (p99 229; a first run 14.8), the
+classing 15.0 (p99 43, max 147), `json.dumps` 8.8 (p99 17.6) - **together about 40-45 microseconds p50 against the
+step's 340; 132 bytes a tick p50, 387 p99, 497 max**; known mobs a tick p50 4, max 9. The 28,533 mob-ticks with
+no shot: far 40.4 % (half of them on another floor), unseen 21.4 %, above 20.2 % (all on another floor), a nearer
+target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code under 1 %; the turn mark and the
+approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
+mob node, HP, speeds, the Motor's times or the turn mark in it).
+
 **The mock-up** of the first version's screen, from the board prototype with a real frame and its tick's real data
 (tick 12545 of `utility_step2b1b_2`; `tools\dash\layout\mockup.py`): `...\mock\mockup_1920x1080.png` (with the
 boxes), `mockup_1920x1080_noboxes.png`, `mockup_1920x1032.png` (the taskbar kept). All 33 colours in it are
@@ -420,6 +467,15 @@ snapshot; where the record lacks a field today, it says so.
 Smaller ones: the potions' lines drawn on the HP / MP gauges and the counts left; the buffs' time left; the facing
 as believed with its doubt; the Lie Detector look's last score; the spawn points with the time since each kill.
 
+**The user's choice (2026-12-15), in their words - "here are the widgets we go for ... the rest no":**
+- a: "ok". b: "excellent idea". h: "ok".
+- c: "I actually thought of this, but a full keyboard with the keys being pressed by the bot lighting up, with a
+  side scrolling log of the pressed keys".
+- i: "good, exp per hour, kills per hour, mesos per hour (later down the line not now), number of kills, total exp,
+  total exp percentage gain of a level... any other suggestions".
+- j: "no but a record button to start recording either serve or manual play is cool".
+- Not wanted: d, e, f, g and the smaller ones.
+
 ## Open questions for the user (the plan becomes PROPOSED when these are answered)
 1. **The title's map:** Henesys Hunting Ground I or II / III (II and III are the same shape), and which drawing -
    the real ledges and ropes as bars, a 12-platform pick of the graph, or the banner's emblem
@@ -433,6 +489,9 @@ as believed with its doubt; the Lie Detector look's last score; the spawn points
    events to it (each cast and its result, a goal change, a potion, a hit on us)?
 6. **Widgets wanted later,** beyond the first version's: which of the candidates a-j above (or others), and
    whether any belongs in the first version - b costs one command and a log line.
+   **Answered 2026-12-15:** a, b, c (as a full keyboard), h, i (as the user's list) and a record button; the rest
+   no (the words: under the candidates' table). Still open under it: which of them are in the first version; c's
+   log as lanes or as a row of key names; the record button's labels; i's extra rows.
 7. The mock-up itself: the arrangement, the colours, anything to change before step 2 takes it as its reference.
 
 ## Session prompts
