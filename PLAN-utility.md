@@ -595,7 +595,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
-| **2b-1b** | **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
+| **2b-1b** | **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers). That session STOPPED at its part a 2026-12-14, nothing built: every error had a walk key DOWN at the decision, let go by the chosen shot - the branch the prompt kept out ("2b-1b, the forecast at the landing"; for the user's word).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -3174,6 +3174,67 @@ first run's folders not touched; new: `stuck_lines.py`, `slope_timeline.py`, `fl
   (docs/prompts/damage-plan.md on dev, added). **One short session before the damage plan's build steps** (the
   planner does not wait for it): `x_cast` at a landing, test first, and the approach test on the reference's run -
   the prompt after the second run's ("step 2b-1b: the forecast at the landing").
+
+**2b-1b, the forecast at the landing (2026-12-14): STOPPED at part a - the case is something else (the prompt's own
+stop): every one of the errors had a walk key DOWN at the decision, none had "no walk key down". Nothing built,
+nothing in the code changed; parts b-d not run. For the user's word.** The worktree was clean at the start. Outputs:
+`F:\dev\maple-corpus\work\utility-plan\step2b1b\landing\` (`cases_live.py` / `.txt` = the 12 cases from the tick
+record; `slide.py`, `slide.txt`, `slide.json`, `outliers.py` / `.txt` = the slide, measured by a subagent).
+- **a, the case.** The 54 casts (in place or ground, no turn; the analyst's `forecast.json`) split by the keys at the
+  decision (`timings.down` of the tick before = the keys physically down as the Situation was built):
+  | At the decision | n | our x at the key less `x_cast`, median (min..max) | over 15 px |
+  |---|---|---|---|
+  | no walk key down, in the air | 7 | 0.0 (-13.0..0.0) | 0 |
+  | no walk key down, standing | 26 | 0.0 (0.0..+9.0) | 0 |
+  | **a walk key down**, in the air | 2 | -58.5 (-66.7..-50.2) | **2** |
+  | **a walk key down**, standing | 19 | -13.6 (-55.3..+21.9) | **10** |
+  With no walk key down the forecast is exact today. **All 12 errors had the walk key down (toward our speed) and the
+  brain let it go 0.009-0.061 s after the decision: the shot chosen (in place, ground) never keeps a walk key (the
+  Motor's `want` on the decision tick held no walk key on any of the 21).** The analyst's "no walk key down" was the
+  state AFTER the decision.
+  **The rule that produced it:** `x_cast`'s "the walk key down that way" branch (`situation.py`, `go = ahead if s.walk
+  and s.walk * s.vx > 0`): our tracked speed carried through the whole time to the key (the free moment + the hands'
+  gap + `at_key`, 0.25-0.50 s) although the chosen shot lets that key go at once. (On the two air cases the branch is
+  certain: 51-79 px in under 0.1 s of air is no air speed.)
+  **The 12, from the tick record** (time to the landing: the tracker's first `stand` tick, which it sees one frame late;
+  dry = no reaction of the target):
+  | Cast | Decision tick (t) | landing / key after the decision | walk key up after | our x: decision / landing / key | `x_cast` | error | dry |
+  |---|---|---|---|---|---|---|---|
+  | 19.00 in place | 276 (18.616) | -0.033 / 0.384 s | 0.054 | -156 / -155 / -157 | -200.7 | -43.7 | no |
+  | 43.63 in place | 1014 (43.215, air) | +0.101 / 0.411 | 0.032 | -406 / -396 / -394 | -327.3 | -66.7 | no |
+  | 76.65 in place | 2007 (76.315) | 0.000 / 0.336 | 0.038 | -136 / -136 / -138 | -193.3 | -55.3 | no |
+  | 119.10 in place | 3283 (118.848) | -0.066 / 0.254 | 0.009 | -69 / -69 / -69 | -51.9 | -17.1 | no |
+  | 232.19 in place | 6674 (231.882) | -0.066 / 0.310 | 0.061 | 640 / 640 / 640 | 659.1 | -19.1 | **yes** |
+  | 418.38 in place | 12254 (417.882) | -0.033 / 0.497 | 0.046 | -935 / -934 / -935 | -976.6 | -41.6 | no |
+  | 431.73 in place | 12661 (431.449) | 0.000 / 0.283 | 0.041 | -298 / -298 / -298 | -257.0 | -41.0 | no |
+  | 438.92 ground | 12871 (438.449, air) | +0.033 / 0.473 | 0.035 | 191 / 192 / 192 | 242.2 | -50.2 | no |
+  | 470.73 in place | 13832 (470.483) | -0.067 / 0.246 | 0.014 | 55 / 56 / 55 | 33.0 | -22.0 | no |
+  | 450.41 in place | 13222 (450.149) | walking on the ground | 0.025 | 854 / - / 875 | 893.1 | -18.1 | **yes** |
+  | 588.67 ground | 17370 (588.416) | walking on the ground | 0.041 | 1683 / - / 1706 | 1722.9 | -16.9 | **yes** |
+  | 407.07 in place | 11919 (406.716) | standing, a swing | 0.038 | 301 / - / 278 | 299.9 | **+21.9** | **yes** |
+  So 9 at a landing (1 dry), 2 walking on flat ground (both dry), and 407.07 the other way: the walk key's up came in a
+  swing (the game drops it, rules/brain.md) and the body walked 23 px on after the swing.
+- **What our x really does (the subagent's `slide.py`; "stopped" = x unchanged for 0.1 s; flat = y moves 1 px or
+  less):**
+  | Moment | Source | n stopped | slide, px: min / p10 / median / p90 / max |
+  |---|---|---|---|
+  | a landing, the walk key let go in the air | the user, `20261210_001917_1#0` | 70 (of 123) | -4 / 0 / **2** / 3 / 5 (speed before it a median 129 px/s); stopped within 0.1 s |
+  | a landing, no walk key in the whole air | the user | 91 (of 117) | 0 / 0 / 0 / 2 / 20 (at 100 px/s or more, n 14: 1 / 1 / 3 / 10.7 / 20 - the 20 a slope, the 14 at 732.47 s likely a knock-back) |
+  | a landing, the walk key let go in the air | the bot, this run | 7 | -1 / 0.2 / **1** / 2 / 2 |
+  | a landing, no walk key | the bot | 42 (of 51) | flat 0-1 (n 39); slopes +7, +10, +7 (in-place jumps sliding down the slope) |
+  | a walk key-up on the ground, walking | the user | 38 (of 111) | 0 / 9.4 / **15.5** / 18.3 / 23; flat at 100 px/s or more (n 25) 13 / 14 / 16 / 18.6 / 20; stopped in 0.2 s |
+  | a walk key-up on the ground, walking | the bot | 7 (of 22) | 1 / 4 / 14 / 17.6 / 20 (flat at 100 px/s or more 14-16) |
+  The air keeps its speed after the walk key goes up, but a landing stops the body within 1-3 px; a key let go ON the
+  ground slides about 16 px over 0.2 s. Today's `x_cast` carried 17-79 px past a landing and 39-40 px past a ground
+  key-up.
+- **For the user (one decision):** the fix is in the WALK KEY DOWN branch, which the prompt kept out ("A walk key down
+  ... NOT touched"). Proposed, the session's reading: for the shots that read `x_cast` and let the walk key go (in
+  place, ground: 21 of 21), the walk key's speed is carried to the landing in the air and stops there (the slide
+  1-2 px), and on the ground it is carried as the measured ground slide (about 16 px, a registry fact from the
+  capture, not a constant); the moving and turning shots' forecasts (`x_move`, `x_off`, `x_turn`) untouched; slopes
+  not built (PLAN-damage's). Open with it: whether `x_cast`'s other readers (the hold, `level`, `box_back`, the
+  turning jump-shot's `_room`) keep "the walk keys as they stand" - a new field for the two shots, or `x_cast` itself.
+  (a) build it so, test first on the 11 decision ticks, then parts c-d as written; (b) 2b-2's list.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
