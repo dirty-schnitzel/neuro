@@ -1,6 +1,6 @@
 ---
 name: fable-dev
-description: A side helper with its own small context, for a question or check that should not grow the main conversation - a measurement on recorded footage or a kept replay, a live check with an existing tool (the Arduino key path, a bench), a lookup in the code, the docs, HISTORY.md, meowdb or the v83 sources. Use it when the user addresses @fable-dev, or for a side question whose answer rests on judgement more than on a number - explaining a trend, weighing a design idea against the data, checking another session's reasoning. For a plain measurement or lookup use opus-dev, which is cheaper.
+description: A side helper with its own small context, for a question or check that should not grow the main conversation - a measurement on recorded footage or a kept replay, a live check with an existing tool (the Arduino key path, a bench), a lookup in the code, the docs, HISTORY.md, meowdb or the v83 sources. Use it when the user addresses @fable-dev, or for a side question whose answer rests on judgement more than on a number - explaining a trend, weighing a design idea against the data, checking another session's reasoning. For a measurement use opus-dev and for a plain lookup sonnet-dev, which are cheaper.
 tools: Read, Grep, Glob, Bash, PowerShell, Write, WebSearch, WebFetch
 model: fable
 effort: medium

@@ -143,7 +143,8 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 
 **Ending a session: use the `handoff` skill** (also when the user says "update handoff"). **Raw run logs, tick
 records and frames go to the `run-analyst` agent**, not into the main conversation. **A side question or check
-in a big session goes to `@opus-dev`** (a measurement, a lookup, a live check with an existing tool) **or
-`@fable-dev`** (an answer that rests on judgement): each has its own small context and returns a short report.
+in a big session goes to `@opus-dev`** (a measurement, a live check with an existing tool), **`@fable-dev`** (an
+answer that rests on judgement) **or `@sonnet-dev`** (a plain lookup in the code, the docs, meowdb or v83): each
+has its own small context and returns a short report.
 
 @HANDOFF.md
