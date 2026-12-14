@@ -2427,6 +2427,129 @@ committed.** The worktree was clean at the start. Outputs: `F:\dev\maple-corpus\
     reported once both ways (the rectangle's are `build\arena\`).
   The close is one more executor session (its prompt after the build's: "step 2b-0, the close").
 
+**2b-0, the close (2026-12-14): STOPPED at parts g and h (the prompt's two stops) - the fall is NOT 2b-1b's forecast
+item as it is written, and with the arena's game judged by the band the gated row "casts at nothing" is MISSED on 6
+of the 9 runs. The build is still UNCOMMITTED; no mark placed (part i), line 8's texts not written (part j), no
+commit (part k). For the user's word.** The worktree held exactly the build's ten files at the start. It now also
+holds, uncommitted: `tests/arena.py` (the game by the band), `tests/test_utility_combat.py` + 2 tests (6 cases),
+`tools/brain/arena_fall.py` and `arena_air.py` (the traces). Outputs: `F:\dev\maple-corpus\work\utility-plan\
+step2b0\close\` (`fall_trace.txt`, `hops_2b0.txt` / `hops_2b1.txt` + `.json`, `arena\`, `air.txt` / `air.json`,
+`stuck_jj2.txt`, `suite.log`).
+- **g, the fall, traced on the build as it stood (`arena_fall.py`; the rectangle's arena = `tests/arena.py` of
+  e5bb663): the gesture's OWN walk before its take-off, from a standing start.** The final state, seed 1 (walk 200
+  px/s, `us.hop_px` 135.2, the style's `edge_px` 30: `_room` wants 165.2 px of floor from `x_cast`). From 76.33 s
+  we stood still at x -1206.0 - no key down, no swing running (the last cast 75.83 s), on the ground, "wait"
+  chosen - 167.0 px from the floor's left end (-1373). At 78.100 s: `x_cast` = our x = -1206.0 (no walk key, no
+  speed: nothing is forecast), `_room` read 167.0 >= 165.2 - room, by 1.8 px - and the moving jump-shot left was
+  handed over. The Motor's gesture: the left key down at 78.420 s, the jump key at 78.657 s - **0.237 s of walking
+  before the jump key** - the take-off 0.045 s later at x -1251 (**45 px walked**, 122 px from the end), the attack
+  key 78.811 s; a hop of 135.2 px from there ends 13 px past the floor's end: our x passed -1373 at 79.33 s, 29 px
+  above the floor's height, and fell (the left key stayed down; "fell out of the map" at 83.87 s).
+  **Against the prompt's question:** it is not "`x_cast` with a walk key down in a swing" (no swing, no walk key
+  down), and not line 3's shorter `x_cast` (standing with no walk key `x_cast` = our x on 2b-1's code too). It IS
+  the same hole by a third way in: `_room` judges a moving hop from `x_cast`, and `x_cast` holds nothing of what the
+  gesture itself walks between the decision and its take-off (the walk key's lead before the jump key + the take-off
+  lag).
+- **g, how general it is (`arena_fall.py --hops`, the gate's nine runs; the same on 2b-1's code = HEAD exported to a
+  scratch folder): the hole is 2b-1's too, on every character, about a fifth of the moving hops.** A moving
+  jump-shot decided on the ground whose take-off lay more than the margin (30 px) past the decision's `x_cast`
+  (the take-off's x = the landing's less a hop; the landing matched within 2.5 s - the negative tail is hops
+  matched to another landing, the count over the margin is the number to read):
+  | The body at the decision | 2b-1's code: over 30 px / n | the band's build: over 30 px / n |
+  |---|---|---|
+  | free, no walk key (the fall's class) | 78 / 333 (max 54 / 67 / 143 px a character) | 58 / 314 (46 / 152 / 66) |
+  | free, the walk key down | 156 / 753 | 161 / 857 |
+  | a swing, the walk key down (2b-1b's item) | 67 / 257 | 68 / 207 |
+  | a swing, no walk key | 9 / 262 | 11 / 262 |
+  | together | **310 / 1,605** | **298 / 1,640** |
+  The fall needs such a hop decided within those px of `_room`'s own limit: decisions with less than a hop + 60 px
+  of floor - 2 of 1,605 on 2b-1's code, 1 of 1,640 on the build, + the fall. So: not uncovered by line 3 (the
+  counts did not move), present before, hit by this run's path. The closest landings to the floor's end otherwise:
+  41.5 px (2b-1's code), 52.8 px (the build).
+- **h, the arena's game by the band - BUILT, uncommitted (the user: "yes, band").** `tests/arena.py` `_in_band`
+  (written out in the arena, not the brain's `band_depth`): the nearest live mob whose body box overlaps the
+  registry's `us.throw_band` from our x and feet, the band's height taken at the farthest x the body reaches inside
+  it; a key-down's cast fixes its target `us.takeoff_lag_s` after the key-down - the path's lag the arena's jump key
+  already waits before its take-off, so a jump-shot's rise at the attack key is the curve at the chord's offset (the
+  user's answer 2 of "2b-0, the build") -, a held key's next cast at the swing's end; the MP step stays `us.cast_lag_s`
+  after. **A reading of the session's, for the user's word:** that moment (the arena has no picture, so "less a
+  frame" has nothing to act on there). Tests first, 3 of the 6 cases seen failing on the rectangle's arena (a mob
+  standing on us and a low mob 100 px ahead from 60 px up were hit; a target that left after the key was taken was
+  lost), 3 shared; green now.
+- **h, the arena gate again (`close\arena\arena.log`; 600 s, seeds 1 2 3): no run falls or crashes; "casts at
+  nothing" MISSED on 6 of 9 - the stop.** The limit is the habit's 0.1045. Rhythm, early, backward landings: MET on
+  all nine (rhythm 0.0023-0.0185 s from target, early 0, 0 landings off the floor of any jump).
+  | | 2b-1 (the rectangle's game) | the build, the rectangle's game (`build\arena\`) | **the build, the band's game** |
+  |---|---|---|---|
+  | casts at nothing, JenkinsJob2 | 0.028-0.035 | 0.024 / 0.015 / 0.019 | **0.159 / 0.200 / 0.194 - MISSED x 3** |
+  | ... the reference | 0.039-0.065 | 0.075 / 0.072 / 0.083 | 0.100 / **0.124 MISSED** / 0.080 |
+  | ... the final state | 0.034-0.044 | fell / 0.082 / 0.102 | **0.143 / 0.116 MISSED** / 0.100 |
+  | `stuck`, JenkinsJob2 (the others 0) | 29 / 0 / 0 | 11 / 7 / 0 | 14 / 38 / 37 |
+  | casts, JenkinsJob2 | 230 / 466 / 466 | 380 / 400 / 468 | 353 / 160 / 155 |
+  | hits taken, JenkinsJob2 | 318 / 236 / 227 | 278 / 270 / 260 | 294 / 352 / 341 |
+  | casts, the reference; the final state | | 479 / 500 / 460; - / 498 / 489 | 490 / 445 / 487; 489 / 490 / 488 |
+  | hits taken, the reference; the final state | | 105 / 114 / 111; - / 134 / 126 | 135 / 144 / 119; 133 / 143 / 115 |
+  The final state's seed 1 does not fall under the band (another path: 489 casts in 600 s) - the hole of g stands.
+- **h, the casts at nothing, traced (`arena_air.py` -> `air.txt`): each cast's forecast against where the game took
+  its key.** A cast = the last shot handed over before it: its target, `x_cast` (`x_back`), the forecast rise; at
+  the moment the game takes the key our x, our feet, the target. One cause a dry cast, the first that holds: the
+  target inside the band from the forecast's place with the mob as it stood, outside with the mob where it is now =
+  "the mob walked"; inside at our real x with the forecast's rise = "the rise"; inside at the forecast's x with the
+  real rise = "our x"; only with both = "both". 437 dry casts of 3,557:
+  | Cause | JenkinsJob2 | the reference | the final state | all | whose |
+  |---|---|---|---|---|---|
+  | **the rise**: our feet higher at the key than the one forecast rise (a median +19 / +38 / +43 px, p10-p90 +7..+30 / +17..+47 / +14..+60); the target under the band on 174 | 28 | 60 | 91 | **179** | the design item "the attack key timed in the jump" (answer 1 (b) of "the build, again": not built) - the Motor draws each chord's offset, the brain takes the median |
+  | **our x** / **both**: our x further toward the side than `x_cast` (a median +32 / +31 / +25 px; "both" +42 / +46 / +60); the target nearer than the band's start or behind us on 90; 95 of the 124 moving jump-shots | 23 + 15 | 25 + 13 | 25 + 23 | **124** | 2b-1b's forecast items 2 and 3, + g's hole (the walk before the take-off) |
+  | **the mob walked** at us since the decision (a median 11-14 px) with our x + 19..+28 px on | 45 | 23 | 18 | **86** | nobody's item of its own (2b-1's live run counted it with 2b-1b's two: 19 of 25) |
+  | its mob gone (dying by then) | 2 | 15 | 13 | 30 | 2b-2's "5 casts at a mob already dying" |
+  | the simulated body faced the other side than the shot's at the key | 3 | 6 | 4 | 13 | a turn not in effect yet (not looked into) |
+  | the held key's cast; the offer itself outside the band; the floor's height at `x_cast` on a slope | 1; 1; 0 | 1; 0; 0 | 0; 1; 1 | 5 | |
+  Beside them the casts that HIT (n 3,073 with a decision of their own): a moving jump-shot's x a median +18..+25 px
+  past `x_cast` (p90 +42..+51), a jump-shot's rise a median +1..-9 px from the forecast with p10-p90 -23..+15
+  (JenkinsJob2) to -32..+36 px (the final state): the forecast is this far off on every cast, and the band's start is 24.5 px tall. No one owner
+  brings JenkinsJob2 under the limit: 118 of 668 = 0.177; without 2b-1b's 38: 0.120; without the rise's 28: 0.135.
+- **h, JenkinsJob2's `stuck` (`stuck_jj2.txt`): a mob standing on us that nothing can reach.** Under the band no
+  throw reaches a mob on us (the band begins 65 px ahead), the brain offers no ground cast in the punch zone, and
+  the arena has no punch: "wait" with a live mob's body on ours and no shot offered for 159 / 379 / 405 s of the 600
+  (the longest stretch 143 / 369 / 306 s; a mob's body on ours 398 / 508 / 499 s). It is 2b-1's `stuck` case
+  (PLAN-damage's step away), now most of a JenkinsJob2 run; the reference and the final state kill in one or two
+  casts and show 0.
+- **The whole suite with the arena by the band (`close\suite.log`): 1,009 passed, 3 FAILED, 1 expected failure**
+  (1,013 = the build's 1,007 + the 6 new cases; the log's last count line was not written - counted from its
+  progress lines): `test_the_arena_keeps_the_rhythm_never_jumps_early_and_shoots_at_mobs[JenkinsJob2]` (casts at
+  nothing 0.1586 > 0.1045) and `[the final state]` (0.1431 > 0.1045) - the stop's row; and
+  `test_the_arena_is_never_stuck[the final state]` - its strict expected-failure mark now fails because the case
+  PASSES (`stuck` 0 on that run under the band): the mark would come off that one case, JenkinsJob2's stays (14).
+  **`bot speed`: tick 16.6 ms (p90 18.4)** beside the build's 16.6 (18.1) - not moved; the brain 0.1 ms.
+- **Not done, waiting:** part i (no mark placed); part j - line 8's texts (`docs/game_rules.md` F3, PLAN-motor
+  E7's row, measurement 7's and B6's sentence) - only 2b-2's cuts are proposed, below; part k (nothing committed
+  but this text and the handoff). Not fixed, as the prompt says: the two one-off tools that read the Situation's
+  old `f.box` (`tools/brain/offer_refusals.py`, `back_proto_front.py`) no longer run.
+- **For the user:** (1) **the fall (g)** - (a) it goes on 2b-1b's list as a fifth item of its own ("`_room` judges
+  a moving hop from where it will take off: `x_cast` + what the gesture walks before its take-off", with this trace
+  and the table above), 2b-1b's prompt gains it, and the close goes on; under the band's arena no run falls today,
+  so by part i no mark is needed for it; (b) fixed here, test first, before the commit; (c) other. The session's
+  advice: (a). (2) **The arena's "casts at nothing" under the band (h)** - the row is MISSED on 6 of 9 runs and the
+  suite fails on it; (a) the band's arena is committed with the build and the failing cases get a strict
+  expected-failure mark naming their owners (2b-1b for our x; the design item for the rise; PLAN-damage for
+  JenkinsJob2's mob on us), each owner's session runs the gate again and removes its part; (b) the arena goes back
+  to the rectangle for the commit and the band's arena waits, uncommitted or on a branch of its own, for 2b-1b and
+  the design item; (c) the close waits, the build uncommitted, until those are built. The session's advice: (a) -
+  the band's arena now shows in 10 s what the live runs showed (the dry casts), which is what 2b-1b, the damage plan
+  and the design item need to be measured against; but its marks would cover the gate's main row on two of three
+  characters, so it is the user's call. (3) **The moment the arena takes the attack key** (the key-down +
+  `us.takeoff_lag_s`): as built? (4) **2b-2's list, the cuts proposed (each cut by the user's word):** (i) "the
+  box against the game" cut down to three open cases, all read from the `star-shape` footage - a mob above us on a
+  slope or at the lip (neither shape explains it: the band wrongly holds 20 of the bot's 34 such dry casts), a mob
+  far below down the slope, the band's lower edge; cut from it: the box's near end (settled: the band's 65 px
+  start explains 48 of the user's 54 close dry casts) and "a jump-shot's raised box" (settled: the band is taken at
+  the attack key, not raised to the release); (ii) "[2b-1] a jump-shot at a CLOSE mob flies over it": cut - the
+  band no longer offers it (103 of the bot's 126 dry close casts); what the brain does there instead is
+  PLAN-damage's, and the casts the arena still loses close by are "the rise" above; (iii) "a raised box" (the
+  backward jump-shot's, M2 72.6 s): cut - "2b-0, measured" named case 4 answers it (the band holds that mob only
+  with our feet 40 px or more up at the attack key). Kept: the 6 jump-shots at a mob 5-65 px above us on a slope
+  (the footage), and the rest of the list.
+
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
 run read by the `run-analyst` agent, names the case, and fixes it. **The three conditions (the user's OK, 2026-12-12):**
