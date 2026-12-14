@@ -23,6 +23,14 @@ bot controls like the F keys, an abort button and visualizations ... and more."
    Ground's map as 8-bit art underneath - a static picture, not the live map of point 6. The `draw-map` skill already
    draws a map's platform graph as 8-bit art with the platforms in their real places ("8bit", "as on the map"); the
    font must be one we may ship (an open licence, e.g. SIL OFL).
+2b. **The look** (the user, 2026-12-14): it should "look like a cool addition to the existing UI" - the game's own.
+   **White as the base: the same white as the game's hotkey (quickslot) buttons.** **Colourful buttons drawn from the
+   game's menu bar colours:** its black and grey, the MP blue, the HP red, the EXP yellow, and so on. The colours are
+   taken from the game's own pixels - a native frame of the bank (the status bar and the quickslots;
+   `perception/hud.py` and `perception/slots.py` know where they are) or the client export's UI pictures
+   (`C:\Users\Yoav\dev\cw-data\export\`) - never guessed; the palette goes into the plan with each colour's source.
+   Show the user a mock-up of the first version's screen (a PNG at 1920x1080 with the game picture in place) before
+   the plan is PROPOSED.
 3. **Customizable layout:** a menu of every available widget, drag and drop anywhere in the L area (or a similar
    solution that gets the job done).
 4. **Several screen sizes, nice to have:** FHD, 4K, 3440x1440. The machine today: DISPLAY1 3440x1440 primary,
