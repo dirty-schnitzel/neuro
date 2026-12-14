@@ -2599,6 +2599,12 @@ step2b0\close\` (`fall_trace.txt`, `hops_2b0.txt` / `hops_2b1.txt` + `.json`, `a
     close's 16.6 (18.4) - not moved (no perception or brain code changed since the close); the brain 0.1 ms.
   - **Not fixed, as the prompt says:** the two one-off tools of step 2a that read the Situation's old `f.box`
     (`tools/brain/offer_refusals.py`, `back_proto_front.py`) no longer run.
+- **2b-0 CLOSED by the user, 2026-12-14** (to the plan manager's "Do you close 2b-0?", asked with what stays open
+  listed - the open loop's rows 1-3 lower than 2b-1's, accepted; the arena's dry casts over the limit on two of three
+  characters, each cause with its owner; JenkinsJob2 with no answer to a mob standing on it until the damage plan;
+  the slopes waiting for the `star-shape` footage; the two one-off tools): **"Yes close"**. The manager's re-check:
+  the suite's count line (1,013 passed, 3 xfailed), `bot speed` 16.8 ms, the commits 980a82a / fd9f110 / 0997077
+  and a clean worktree; the texts of F3 and E7 and the list's cuts taken as written. **Next: 2b-1b.**
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -2993,7 +2999,9 @@ the `handoff` skill. A failure that is not a marked case: stop with it, commit n
 ```
 ```text
 Utility brain, step 2b-1b: the forecast and the turn mark (the user, 2026-12-13; Opus, high). Runs BEFORE the damage
-plan session and AFTER 2b-0 (the star's shape: if "2b-0" is not closed in the plan, say so and ask); 2b-1 is closed. Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
+plan session; 2b-1 and 2b-0 are closed (2b-0, 2026-12-14: the brain's shots are offered by the star's BAND, the fact
+`us.throw_band`, from our x and feet at the attack key - read "2b-0, measured" line 3, "2b-0, the build, again" part
+d and "2b-0, the close" whole with its answers before anything else: `x_cast` and the boxes are not what 2b-1 left). Work in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build;
 python: the main folder's .venv\Scripts\python.exe). Start only when the worktree is clean: `git status` first, else
 stop. Read PLAN-utility.md - B5, B6, B12, "Steps 2a-2c" from "2b-1, the build" to its end (the stuck case, the
 prototype, the live run's "behind" casts, "The stuck case live", the user's finds, "The turn mark", "The order from
@@ -3015,8 +3023,9 @@ one design item - the user, 2026-12-14).
    gain the rule in the same commit.
 2. `x_cast` adds the walking of a walk key that is down while a swing pins us (the trace at 524.27 s; live: `x_cast` =
    our x on 23 of the 25 "behind" casts, the walk key down on 14 of 15 moving shots).
-3. A moving jump-shot's box and its `_room` hold the hop's own progress by the release (a mob 0-60 px in front at the
-   choice was behind us at the release on 19 casts).
+3. A moving jump-shot's box (since 2b-0 the band) and its `_room` hold the hop's own progress by the moment the game
+   takes the attack key - 2b-0's moment, not the release (a mob 0-60 px in front at the choice was behind us at the
+   release on 19 casts of 2b-1's live run; under the band's arena: "our x / both", 124 dry casts).
 4. A jump-shot "in place" that follows a turn tap still down or just let go (the doubt tap; live 29.86 s: 80 px
    travelled, off the floor's end) is asked for room as a turning jump-shot is, or waits for the tap's end - say which
    and why; nothing a real hand could not do.
