@@ -19,7 +19,10 @@ bot controls like the F keys, an abort button and visualizations ... and more."
 2. **First version's widgets** (the user: "let's start with"): **buttons for every function of the bot and exit**;
    **the running log**; **the utility AI's scoreboard at both levels** - the goals (Potion / Combat / Rest / Buff...,
    their scores and urgency) and Combat's inner scores (every shot option's terms and score, the chosen one, its
-   target).
+   target). **And a title widget** (the user, 2026-12-14): "NEUROMAPLE" in a cool font, with Henesys Hunting
+   Ground's map as 8-bit art underneath - a static picture, not the live map of point 6. The `draw-map` skill already
+   draws a map's platform graph as 8-bit art with the platforms in their real places ("8bit", "as on the map"); the
+   font must be one we may ship (an open licence, e.g. SIL OFL).
 3. **Customizable layout:** a menu of every available widget, drag and drop anywhere in the L area (or a similar
    solution that gets the job done).
 4. **Several screen sizes, nice to have:** FHD, 4K, 3440x1440. The machine today: DISPLAY1 3440x1440 primary,
@@ -98,6 +101,8 @@ bot controls like the F keys, an abort button and visualizations ... and more."
 - **Local mode snaps to the FHD monitor's top-right corner** (client at (-1366, 261) on today's layout).
 
 ## Ask the user, don't fill in
+- The title widget: which Henesys Hunting Ground (I, II or III), and the font - show two or three candidates drawn
+  with the real title.
 - Any widget beyond the first version's three that they already want later.
 - The second PC had the game's chat open on 2026-12-14 (the standing rule: minimized) - say it when card footage is
   taken.
