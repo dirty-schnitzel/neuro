@@ -71,6 +71,15 @@ than moving jump shot (forward) when mobs are close by"; in 5 of the bot's 6 inc
   JenkinsJob2 stands with a mob's body on ours and no shot offered for 215-461 s of 600 (`step2b1b\arena\
   stuck_jj2.txt`); the arena has no punch and no knockback - say what the live baseline shows of it. (4) The new
   turn mark lets a mob that walks through us be turned for again after each cast: the live baseline counts it.
+- **Added 2026-12-14, from 2b-1b's continuation (PLAN-utility "2b-1b, the continuation" and the user's answers):**
+  (5) every arena test on JenkinsJob2's run carries a non-strict expected-failure mark OWNED BY THIS PLAN (a mob
+  standing on us swallows a run: 541 s, 46 casts) - taking those marks off is one of this plan's gates. (6) The
+  arena has no punch and no knockback: say what it must model of being hit before its JenkinsJob2 rows and "hits a
+  kill" mean anything (the simulator's rule changes on the user's word). (7) A fact to measure, on the bank's
+  captures: how far we slide after a walk key-up (the sim slides 12-14 px, the brain forecasts none: turning shots'
+  forecast is 15-19 px long with the away key down; a step away is a walk and a stop). (8) The open loop is now 419
+  / 443 / 310 (2b-1: 444 / 474 / 354), the loss traced to two moves of the user's the bot lacks - the timed attack
+  key and "walk past the mob, then turn".
 
 ## How
 CLAUDE.md, "Working with the user": measure and prototype first; every measurement of 3 calls or more goes to a
