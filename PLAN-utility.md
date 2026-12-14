@@ -595,7 +595,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
-| **2b-1b** | **BUILT, uncommitted - STOPPED at the open loop 2026-12-14 (rows 1 and 3 lower than 2b-0's accepted: "2b-1b" under "Steps 2a-2c"; for the user's word).** **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
+| **2b-1b** | **The five changes and the sixth BUILT, uncommitted - the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -2774,6 +2774,161 @@ hunt_utility.py`, `.claude/rules/brain.md`, `tests/test_utility_combat.py`, `sty
   the open loop; the fit's `touch_s` doubled at each refit (0.64 -> 1.28 -> 2.56): is it pinned by the data, or at
   the edge of the fit's search? The suite's count line was not written (counted from the progress lines): the
   continuation writes it. The continuation's prompt: after 2b-1b's ("step 2b-1b, the continuation").
+
+**2b-1b, the continuation (2026-12-14): the sixth change BUILT, everything still UNCOMMITTED - STOPPED at the gates, on
+two counts: (1) the open loop's rows 1 and 2 are lower than the accepted ones (419 / 443 / 310 against 426 / 451 /
+309); (2) under the build's own fit the arena's JenkinsJob2, seed 1, stands under a mob for 541 s running (46 casts
+in 600 s) and three arena tests fail on that one run. The row "our x / both" fell 101 -> 44. No commit, no live run.
+For the user's word.** The worktree held exactly the nine modified files and the two new tools at the start. Changed
+by this session, uncommitted: `neuro/brain/utility/situation.py`, `combat.py`, `tests/test_utility_combat.py` (+ 2
+tests), `tools/brain/arena_forecast.py`, `arena_air.py`, `styles/user.brain.json` (the build's own fit; 2b-1b's is
+`step2b1b\user.brain.fit2b1b.json`, this one `cont\user.brain.fitcont.json`). Outputs:
+`F:\dev\maple-corpus\work\utility-plan\step2b1b\cont\` (`before\forecast.txt` = 2b-1b's build; `arena\` = the build
+with its own fit: `arena.log`, `air.txt`, `forecast.txt`, `hops.txt`, `stuck_jj2.txt`; `arena_style2b1b\` = the build
+with 2b-1b's style; `open_loop\` (`fit.log`, `grade.log`, `lost_turning.txt` + its script), `open_loop_style2b1b\`;
+`suite.log`, and `suite_two_q.log` = the first run, its count line lost to a second `-q`).
+- **a, the sixth change, as built.** The Situation's new `turn` (the side we do not face), `x_turn["jump"]`,
+  `x_turn["ground"]` (where the game takes the attack key of a jump-shot in place / a ground shot that must turn
+  first) and `box_turn` (the band from there; a jump-shot's at the jump's rise). The turn tap is a walk key: from
+  where we land it walks us toward the shot's side from its down - its lead before the gesture's anchor, never
+  before the body is free - until the hand lets it go, at the latest the take-off (the jump key +
+  `us.takeoff_lag_s`) or - a ground shot - its attack key; a tap still down at the take-off makes the jump travel
+  (PLAN-motor M3), so the hop carries us on to the attack key (the chord's offset, as the moving shot's). Combat
+  reads that place for a turning jump-shot in place and a turning ground shot: the band and the near end
+  (`box_turn`), the target's distance (the chance, the habit's distance band, an approach's drawn distance) and - a
+  ground shot - the punch zone (`_punches` from `x_turn`). A shot that needs no turn, the hold, the moving and the
+  backward shot read what they read before. No constant: the lag and the speed are the registry's, the times the
+  hands'.
+  **Readings of the session's, for the user's word:** (i) **the hands' number is not one median.** The style's
+  turn taps are two kinds - 47 of JenkinsJob2's tier's 86 jump-shot taps (144 of the reference's 202) are still down
+  at the take-off, the others let go before it - so a median lead and a median up would put every jump on one side
+  of that line. `hand_gaps` hands over every instance's (lead, up) - the instances the Motor itself draws the tap
+  from: the gesture's own that press the walk key and let it go, else a jump-shot's - and the Situation takes the
+  MEDIAN OF WHAT EACH WALKS (`turn_walk`, remembered by its arguments). (ii) **The start is where we land, not
+  `x_cast`** - as the moving shot's forecast: a walk key to the OTHER side that is down is let go by the brain at
+  the decision, so its walking on (what `x_cast` holds) is not added. (iii) **Not changed, outside the prompt's
+  three:** `_room` of a turning jump-shot (still a hop + the margin from `x_cast`), the touch cost's place, and
+  `_track`'s boxes for a cast's target. (iv) **The order:** the code was written before its test; the test was then
+  seen failing with today's forecast put back into the new fields (`x_turn` = 1000.0 against 969.25 wanted), as
+  2b-1b's four were.
+- **Tests** (`tests/test_utility_combat.py`, 2 new): the turning shot's place by the hands' tap and the registry
+  (150 px/s: 30.75 px for a jump whose tap outlives the take-off, 22.5 px for a ground shot); a mob 70 px behind us
+  at the choice - inside the band from where we stand, nearer than its start from where the key is taken - is no
+  target of the turning jump-shot (with hands that hold no turn tap it still is); a wide mob whose centre is 15 px
+  toward that side is passed by then (the near end); a low mob 110 px away is inside the turning ground shot's punch
+  zone at its key (87.5 px against 87 + the margin), one at 130 px is not; a tap let go before the take-off walks
+  until then only; handed over before the body is free, the walk starts at the free moment; the side we face keeps
+  `x_cast`. And `hand_gaps`' turn taps = the Motor's own turning instances. The utility, combat (without the arena
+  runs), hunt-loop and registry tests (`-k "not arena"`): 140 passed.
+- **The forecast against the arena's body (`arena_forecast.py`, its new rows; the body's x less the forecast's where
+  the game takes the attack key, px toward the side shot; the nine runs):**
+  | A shot that must turn | before (2b-1b's build: `x_cast`) | the sixth change, its own fit |
+  |---|---|---|
+  | jump-shot in place: median (p10..p90), n | **+28.0** (+7.3..+51.3), 339 | **-8.8** (-37.1..+12.9), 281 |
+  | ... JenkinsJob2 / the reference / the final state, median | +22.8 / +27.8 / +31.3 | -13.8 / -4.5 / -4.8 |
+  | ... more than 15 px PAST the forecast (the mob nearer than judged) | 247 of 339 | 22 of 281 |
+  | ground shot: median (p10..p90), n | **+24.9** (+13.5..+46.4), 67 | **-9.5** (-37.1..+7.2), 68 |
+  | ... more than 15 px past the forecast | 57 of 67 | 1 of 68 |
+  The moving jump-shot's rows did not move (the take-off more than the margin past `x_off`: 25 of 2,264; 2b-1b 11
+  of 2,099; with 2b-1b's style 26 of 2,399).
+  **Found, not built - the forecast now errs LONG, and why:** on the build with 2b-1b's style (`arena_style2b1b\forecast.txt`), with no walk key down at the decision the
+  turning jump-shot is a median +3.5 / -0.6 / -10.1 px from its forecast; with the OTHER side's walk key down (we
+  were walking away: 90 of JenkinsJob2's 122) -15.0 / -19.0 / -48.4 px. Traced (JenkinsJob2, seed 1,
+  47.93 s and five more): the brain lets that key go at once (up 0.026 s after the decision) and the simulated body
+  SLIDES ON 12-14 px after the key-up, and the tap's first 0.09 s then move it 2 px (the sim's own stopping and
+  starting, `nav/sim.py`). A stopping distance is no fact of ours (`docs/game_rules.md`: the two sources disagree;
+  2b-1b's item 4 met the same limit), so nothing is forecast for it. Long is the cautious side for the punch zone
+  and the wrong one for the band's start: a mob is judged up to that much nearer than it will be.
+- **THE STOP, 1 - the open loop** (`grade`; "accepted" = `step2b1b\open_loop\`):
+  | Stretch | 1 the side: accepted / now | 2 offered | 3 the kind, matches |
+  |---|---|---|---|
+  | M2 | 141 / 141 of 193 | 155 / 155 of 184 | 123 / 123 of 199 |
+  | JJ2's middle third | 97 / 98 of 108 | 101 / 101 of 105 | 66 / 67 of 113 |
+  | REF part 3 | 89 / **87** of 143 | 88 / **86** of 140 | 55 / 55 of 129 |
+  | REF part 6 | 99 / **93** of 140 | 107 / **101** of 140 | 65 / 65 of 127 |
+  | together | 426 / **419** of 584 | 451 / **443** of 569 | 309 / 310 of 568 |
+  Row 4 MET, unchanged (apart 0.027 / 0.041 / 0.019 R). **The code, not the fit:** the build graded on 2b-1b's style
+  (`open_loop_style2b1b\`) gives the same 419 / 443 / 310. JenkinsJob2's middle third still meets rows 1 and 2
+  (90.7 %, 96.2 %).
+  **What the lost casts are (`open_loop\lost_turning.txt`: each cast that changed, its decision replayed, `x_turn`
+  beside where the user really was at their jump key and attack key): 8 casts, each lost on both rows, all of them
+  the user's TURNS - REF part 3: 1,517.09 and 1,601.89 s; REF part 6: 3,136.09, 3,229.20, 3,257.27, 3,356.30,
+  3,383.31 and 3,448.46 s; 1 gained (JJ2, 579.26 s, row 1).** On all 8 the other side's walk key was down at
+  the decision (on 7 the user was still moving AWAY at 108-212 px/s), and on all 8 the user was 35-58 px further
+  AWAY from the side shot at their jump key - then turned and hit a mob that stood 31-97 px in front of the new side
+  at the decision and 81-181 px away at their cast. 2b-1b's build offered a turning shot there from `x_cast` - "the
+  keys as they stand", the walk away going on 20-34 px (123 px once, none once) - which held that by chance; the turning shot's
+  own forecast is the BOT'S gesture, which lets the away key go and taps toward the mob (+15..+22 px), so the mob is
+  nearer than the band's start from there and no shot is offered on the user's side. It is the same loss as 2b-1b's
+  accepted one, by its other door: the user's "walk on past the mob, then turn and hit it" (the step away's shape,
+  PLAN-damage's), held against a forecast of the bot's own gesture. It is still two rows worse than accepted: the
+  stop.
+- **The fit** (`open_loop\fit.log`): tau_s 7.82 (2b-1b 9.18), kappa 1.00, touch_s 2.56 (2.56 - it did not double
+  again); log likelihood -936.7 on 1,223 choices (an even choice -1,622.5).
+- **The arena gate (`--seconds 600 --seeds 1 2 3`; "2b-1b" = `step2b1b\arena\`):** early 0, backward landings off
+  the floor 0, any jump's 0 on all nine runs; the landing nearest a floor's end 36.9 px inside it (`hops.txt`).
+  Rhythm within 0.03 s on eight runs (0.0039-0.0232 s) and **0.0561 s on JenkinsJob2's seed 1 (n 23) - MISSED,
+  the stop's second count, below.**
+  | | 2b-1b | the sixth change, 2b-1b's style | **the sixth change, its own fit** |
+  |---|---|---|---|
+  | casts at nothing, JenkinsJob2 | 0.246 / 0.181 / 0.252 | 0.137 / 0.125 / 0.161 | **0.087 (46 casts) / 0.112 / 0.167** |
+  | ... the reference | 0.095 / 0.095 / 0.087 | 0.090 / 0.094 / 0.091 | **0.065 / 0.090 / 0.098 - MET x 3** |
+  | ... the final state | 0.131 M / 0.101 / 0.148 M | 0.120 M / 0.115 M / 0.118 M | 0.114 M / 0.109 M / 0.121 M |
+  | `stuck`, JenkinsJob2 (the others 0) | 17 / 36 / 44 | not read | **53** / 13 / 13 |
+  | casts, JenkinsJob2 | 301 / 182 / 107 | 379 / 327 / 155 | **46** / 349 / 353 |
+  | hits taken, JenkinsJob2 | 300 / 347 / 362 | 281 / 298 / 355 | 387 / 293 / 292 |
+  | the brain, p50 ms | 0.24-0.33 | 0.28-0.38 | 0.26-0.37 |
+  (With 2b-1b's style the gate's log marks the reference's seed 3 MISSED on a row other than the casts at nothing -
+  0.091 there; not traced, that style is not the build's.)
+- **The cause table - my row fell (`arena_air.py`, the nine runs, the build with its own fit):**
+  | Cause | 2b-1b | the sixth change (JenkinsJob2 / the reference / the final state) |
+  |---|---|---|
+  | **our x / both** | **101** (35 / 30 / 36) | **44** (12 / 14 / 18) |
+  | ... a moving jump-shot, no turn / with a turn | 25 / 8 | 28 / 5 |
+  | ... **a jump-shot in place that had to turn** | **59** (28 / 18 / 13) | **1** (0 / 0 / 1) |
+  | ... others (a jump-shot in place with no turn; a ground shot) | 9 | 10 (5; 5) |
+  | the rise (the design item's) | 186 | 195 (32 / 60 / 103) |
+  | the mob walked | 114 | 94 (44 / 24 / 26) |
+  | dry casts of all | 448 of 3,452 | 384 of 3,573 |
+  With 2b-1b's style the row is 42 (11 / 14 / 17). "The mob walked" still holds 28 turning jump-shots in place (18 /
+  7 / 3), their target nearer than the band's start at the key - the mob's own walk at us, nobody's item.
+- **THE STOP, 2 - JenkinsJob2's seed 1 under the build's own fit: one run lost to the stuck case, three tests fail
+  on it.** `stuck` by cause (`arena\stuck_jj2.txt`), all of it a mob's body on ours, as before: free with no shot
+  offered and a mob at the floor's height, every second of it with a live mob's body on ours - **544** / 160 / 142 s
+  of the 600 (2b-1b: 215 / 385 / 461), the longest stretch **541** / 92 / 137 s; with a turned-for mob behind us 0
+  s; other 1 / 0 / 1 s. Over the three runs the seconds under a mob fell (1,061 -> 846), but the suite reads seed 1,
+  and there the run makes 46 casts and 9 kills. **The whole suite
+  (`suite.log`, its count line written): 3 failed, 1,020 passed, 2 expected failures** (1,025 = 2b-1b's 1,023 + the
+  2 new tests), all three on that run: `test_the_arena_keeps_the_rhythm_and_never_jumps_early[JenkinsJob2]` (46
+  casts against the test's "it fights" line of 150; its rhythm row 0.0561 s against 0.03 on 23 gaps),
+  `test_the_arenas_approach_holds_its_walk_key` (2 approach presses against 10 wanted) and
+  `test_the_arena_shoots_at_mobs[JenkinsJob2]` - its STRICT expected-failure mark fails because the case passes
+  (0.087 under the habit's 0.1045, on 46 casts; seeds 2 and 3 are 0.112 and 0.167, over it). The two expected
+  failures left: `stuck[JenkinsJob2]`, `shoots_at_mobs[the final state]`.
+  None of the three is a row the sixth change is about, and all three are the one run: which seed the stuck case
+  swallows moves with the fit and the path (2b-1b: seed 3, 107 casts - under the test's own 150 too, on a seed the
+  suite does not read; with 2b-1b's style on this build: seed 3, 155 casts, and seed 1 makes 379).
+- **`bot speed`: tick 16.6 ms (p90 18.4)**; the first run 16.9 (18.5); beside 2b-1b's 17.1 (18.5) and the baseline's 18.4 - not moved; the brain 0.1 ms (the
+  arena's p50 0.26-0.37 ms beside 0.24-0.33: the two turning boxes).
+- **Not done (after the stops):** the commit of the build; the live 10 minutes and its tables; `x_cast` and the
+  chosen option's target id in the tick record (the live part's).
+- **For the user:** (1) **the open loop** - (a) rows 1 and 2 accepted as measured (419 / 443 / 310: the 8 lost
+  casts are the user's walk-past-then-turn, as 2b-1b's 11 were); (b) the sixth change set aside - the five changes
+  committed alone on the accepted 426 / 451 / 309, the row "our x / both" back at 101 with its 59 turning shots;
+  (c) other. The session's advice: (a) - the forecast is measured against the bot's own body (28 px short before,
+  9 px long now), and holding it to those casts would mean forecasting a walk away that the bot does not make.
+  (2) **JenkinsJob2's seed 1** - the three failing tests are the stuck case (a mob standing on us: PLAN-damage's)
+  taking a whole run: (a) the three cases get a strict expected-failure mark naming PLAN-damage and this section,
+  as `stuck[JenkinsJob2]` has (`shoots_at_mobs[JenkinsJob2]` keeps its mark with a second condition: it "passes"
+  today only because the run casts 46 times; seeds 2 and 3 are 0.112 and 0.167), and the build is committed; (b)
+  the build is committed with 2b-1b's style file kept (no refit: seed 1 makes 379 casts there) - the session
+  advises against it: the style would no longer be the one this code fits, and the next refit meets the same run;
+  (c) the build waits uncommitted for the damage plan; (d) other. The session has no advice between (a) and (c):
+  (a) hides most of JenkinsJob2's gate behind marks until the damage plan, (c) leaves six changes uncommitted
+  across a plan session. (3) **The slide after a key-up** (the forecast's 15-19 px long with the away key down): on
+  2b-2's list, the damage plan's input, or a fact to measure (it needs footage of a walk let go)? (4) **The four
+  readings of part a** (the median of what each instance walks; the start where we land; `_room`, the touch cost and
+  `_track` untouched; the order of the test) - as built? (5) **The live run** waits for (1) and (2).
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
