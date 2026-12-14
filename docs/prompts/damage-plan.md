@@ -54,6 +54,15 @@ than moving jump shot (forward) when mobs are close by"; in 5 of the bot's 6 inc
 - The gates: the casts with a surviving mob within 30 / 60 px beside the user's; hits a kill reported beside
   0.036-0.077; step 2's and 2a's tests, open loop and arena not worse; the live run's rows. What likeness 0 does.
 - The session prompts for its executor steps, and the lines PLAN-utility.md needs (B5, B6, the step table).
+- **Added 2026-12-14, from step 2b-0 (PLAN-utility "2b-0, measured", "2b-0, the build, again" and the user's
+  answers):** a throw is judged by meowdb's band from our feet at the attack key, not by a rectangle (the fact
+  `us.throw_band`); a jump-shot at a close low mob flies over it and is no longer offered. **A design item handed to
+  this session (the user's 1 (a)): "the attack key timed in the jump"** - the user picks the chord's offset by the
+  target (early, 0.007-0.06 s after the jump key and 6-24 px up, at a low mob 50-120 px ahead on our floor), the
+  brain takes one median offset; it touches the Motor's gestures and PLAN-motor M2's likeness rows. The close-mob
+  half is this plan's to design or to refuse with numbers (the mob-above half is step 3's); the data:
+  `F:\dev\maple-corpus\work\utility-plan\step2b0\build\lost.txt`. Also: 2b-0's fit moved the style's `touch_s`
+  0.64 -> 1.28 and `tau_s` 11.56 -> 7.82.
 
 ## How
 CLAUDE.md, "Working with the user": measure and prototype first; every measurement of 3 calls or more goes to a
