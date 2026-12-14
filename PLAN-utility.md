@@ -3235,6 +3235,74 @@ record; `slide.py`, `slide.txt`, `slide.json`, `outliers.py` / `.txt` = the slid
   not built (PLAN-damage's). Open with it: whether `x_cast`'s other readers (the hold, `level`, `box_back`, the
   turning jump-shot's `_room`) keep "the walk keys as they stand" - a new field for the two shots, or `x_cast` itself.
   (a) build it so, test first on the 11 decision ticks, then parts c-d as written; (b) 2b-2's list.
+- **The user's answer (2026-12-14): "(a) Fix it now".** The same prompt again with the walk-key-down branch in scope,
+  for the shots that read `x_cast` (in place, ground, the hold); `x_move`, `x_off`, `x_turn` untouched; no slope work.
+
+**2b-1b, the forecast at the landing, the fix (2026-12-14): BUILT, test first, UNCOMMITTED in the worktree - STOPPED at
+part d (the prompt's stop: a row worse). The forecast is right now - live and in the arena - but the open loop's rows
+1 and 2 are one cast lower (418 / 442 / 311 against 419 / 443 / 310) and "casts at nothing" rose on JenkinsJob2's
+seed 2 and the final state's seeds 1-2. For the user's word.** Outputs: `F:\dev\maple-corpus\work\utility-plan\
+step2b1b\landing\` (`walk_on*.py` / `.txt` = the helper's measurement; `recompute54.py` / `.txt` / `.json`;
+`open_loop\`, `open_loop_fit\`, `fit.log`, `user.brain.refit.json`; `arena\` (`arena.log`, `forecast.txt`,
+`air.txt`); `fix.diff` = the uncommitted change).
+- **The case, measured again (a subagent, `walk_on*.py`; the user's capture 58 + 25 cases, the bot's 9 + 1): the pause
+  after those landings is the JUMP-SHOT'S SWING, not the landing.** With an attack key down in the 0.8 s before a
+  landing, a held walk key leaves us within -4..+5 px of the landing; the walk resumes 0.79 s after the attack
+  key-down (the user: p10 0.769, median 0.790, p90 0.811; the bot 0.760-0.827) = the swing's end. With no attack a
+  held walk key walks on from the landing frame (+0.1 s: a median 14 px, +0.2 s: 29). All 9 bot moments were
+  jump-shot landings decided 0.14-0.20 s before the swing's end: the key-up fell inside the swing and was TAKEN (we
+  stood). `x_cast` gated the walk on the tracker's vx, which still held the hop's speed. 407.07 (part a's "other
+  way") is the same rule: the swing ended 0.079 s before the decision and we walked on. A walk from standing (the
+  user, n 102): 0 / 2 / 4.5 / 9 / 14 / 18 / 33.5 px at +0.033 ... +0.3 s - the game's walk force from rest.
+- **The fix (`situation.py`, its text; `OurFacts.drag`, `walk_force`; the new fact `game.walk_force` = Physics.img
+  walkForce 1400 px/s^2, beside `game.drag` 800):** for the shots that read `x_cast`, a walk key that is down walks
+  us only while the body is free and the key is down - from the later of its key-down, the swing's end and the
+  landing (each + `at_key`) to its key-up (sent within a tick period: the run's 0.009-0.061 s, a median 0.038) - from
+  rest at the walk force up to the walk speed (from a landing with no swing at the air's speed), then the drag's
+  slide (v^2 / 2 drag: 14 px from 150 px/s; the user's capture a median 16, 13-20), not past the attack key's moment.
+  In the air: our speed to the landing (as before). `KeyBelief.walk_from` = the walk key's key-down. No constant.
+  The first build (the walk at full speed from the free moment) put 564.33 18 px on (a swing ended 0.001 s before
+  the decision, the key-up 0.034 s after it: no speed to slide on) - the walk force answers it.
+- **b, the test** (`test_a_walk_key_the_shot_lets_go_walks_us_only_while_the_body_is_free`, 14 rows: the 12 + 564.33
+  + 40.26, the decision ticks' inputs from the tick record; within 8 px): **13 FAIL on today's code** (the rig
+  reproduces the logged `x_cast` to the decimal; 564.33 passes there - the guard row), all pass on the fix. Three
+  older tests restated (the walk key 0.1 s before the decision is a start from rest now): the near end (> 1015 px,
+  the key at 0.2 s), the moment (`walked` to the key-up + the slide), the backward box (`x_cast` holds more than the
+  hop's progress). `test_track_registry`'s game facts gain `game.walk_force`.
+- **c, the approach test** reads the reference's run, off `JJ2_RUN`: 74 presses, 2 under 0.2 s ('new shot', 'its mob
+  gone') - passes, today's code and the fix.
+- **d, offline on the second run (`recompute54.txt`; the 54 casts at their decision ticks, the walk key as part a
+  read it):** over 15 px off **12 -> 0**; all 54 -13.0..+9.0 px (before -66.7..+21.9); the 21 with a walk key down
+  -3.5..+8.2 (median 0.0), the 33 without unchanged by construction. **The arena's own forecast (`arena\forecast.txt`
+  beside `cont\arena_style2b1b\`):** a jump-shot in place / ground shot with its walk key down, in the air: medians
+  -54.1 / -63.9 (JenkinsJob2), -38.1 / -34.2 (the reference), -34.4 / -38.4 (the final state) -> +0.2 / +0.1, +0.2 /
+  +0.1, -0.2 / -1.2 px; free: -6.0 / -19.6, -8.4 / -9.7, -5.2 / -8.4 -> +0.6 / -0.2, +0.3 / -0.6, +2.0 / -0.8.
+- **d, the fit: b changes what it reads** (the shots offered at the user's decision moments): refitted into a copy -
+  66 of the habit table's 4,892 counts moved, tau_s 7.82 -> 11.56, kappa 1.00, touch_s 2.56; log likelihood -939.1
+  on 1,224 choices (before -936.7 on 1,223). Not kept (`user.brain.refit.json`).
+- **d, the open loop (rows 1-3 against 419 / 443 / 310): the committed style 418 / 442 / 311; the refit 417 / 442 /
+  311 - rows 1 and 2 worse by one cast: THE STOP.** Row 4 MET, unchanged (apart 0.027 / 0.041 / 0.019 R).
+- **d, the arena gate (600 s, seeds 1 2 3; beside `cont\arena_style2b1b\` = the committed build):** early 0, off the
+  floor 0, the rhythm's medians 0.0015-0.023 s on all nine runs.
+  | casts at nothing | the committed build | the fix |
+  |---|---|---|
+  | JenkinsJob2 | 0.137 / 0.125 / 0.161 (casts 379 / 327 / 155) | 0.113 / **0.160** / 0.149 (302 / 376 / 370); stuck 16 / 7 / 11 |
+  | the reference | 0.090 / 0.094 / 0.091 (seed 3 MISSED on another row) | 0.062 / 0.062 / 0.097 - MET x 3 |
+  | the final state | 0.120 / 0.115 / 0.118 | **0.137 / 0.128** / 0.115 |
+  The cause table (`arena\air.txt`, the three seeds summed, before -> after): "our x" 3 -> 4, 15 -> 13, 9 -> 8
+  (JenkinsJob2, the final state, the reference); the rise 50 -> 57, 118 -> 111, 66 -> 54; the mob walked 47 -> 57,
+  22 -> 28, 28 -> 21; both / another shape / its mob gone 15 -> 26, 15 -> 31, 31 -> 29. The rise is in other causes,
+  none of them the forecast's: with `x_cast` exact the brain offers other shots (JenkinsJob2's jump-shots in place
+  197 -> 257). JenkinsJob2's seed 1 is no longer the stuck case's (46 -> 302 casts): the suite's
+  `keeps_the_rhythm_and_never_jumps_early[JenkinsJob2]` XPASSES (its mark is not strict). The brain p50 0.375-0.400
+  ms (before 0.370-0.382).
+- **Not run (after the stop):** the whole suite and `bot speed` (the utility, combat and registry tests: 155 passed,
+  3 expected failures, 1 unexpected pass); no commit of the code.
+- **For the user:** (a) accept the open loop's rows 1-2 one cast lower and the arena's dry casts as measured (the
+  forecast's own row did not rise), keep the committed style file, then the whole suite, `bot speed`, commit; (b)
+  the same with the refitted style file (417 / 442 / 311); (c) leave the fix uncommitted for the damage plan to
+  take up. The session's reading: (a) - the forecast is what changed, and it is right on the live run and in the
+  arena; the dry casts moved within causes owned by the design item and nobody.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
