@@ -49,6 +49,15 @@ Re-recording gates and maps at 1920 is fine with me where it is needed."
 - **Today's window** (`tools/wide/shot.py`'s `info.json`, 2026-12-14): class `MapleStoryClass`, style 0x14CE0000
   (a caption and a resizable frame), client (8, 31) 1366x768 on DISPLAY1 (3440x1440, primary; DISPLAY2 is
   1366x768). A 1920x1080 window fits on DISPLAY1 with its title bar: "windowed does not fit" does not hold on this PC.
+- **Playing stretched and resizing back to 1366x768 loses the exact pixels** (the user's question, 2026-12-14;
+  `tools/wide/stretch_loss.py` on those grabs, static HUD art only, the stretched grab resized back four ways, the
+  best whole-pixel shift taken; three grabs, identical to the digit). Pixels within +-4 of the native grab (the
+  scene model's tolerance) / exactly equal: the status bar's buttons 51-60 % / 38-46 %, its level and name 75-80 % /
+  51-62 %, the minimap's title 60-72 % / 54-57 %; native against native: 100 % / 100 %. Flat areas survive, edges
+  and text do not (1.406 is no whole factor: the client's upscale mixes neighbours and no downscale takes that
+  back). The perception rests on exact pixels (`vote.py`: difference 0 on 98.6 % of a sprite's opaque pixels at
+  native); HISTORY's numbers from the weeks it ran that way: sighting scores p50 0.90 against 1.00, weak sightings
+  28 % against 7 %. Not measured: a whole factor (2x = 2732x1536 does not fit this monitor).
 - **Not asked further:** whether the client has any setting that draws 1:1 at a larger size - the user knows of
   none ("fhd only stretches the game"). If one ever appears, measurements 3 and 4 below are the starting point.
 
