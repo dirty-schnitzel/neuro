@@ -322,7 +322,7 @@
   "first_values": "tier1.margin_s, tier1.stay_s (PLAN-utility B4), potion.urge_s, likeness (B11) are the plan's first values: nothing was fitted to them",
   "combat": {
    "by": "tools/brain/replay_combat.py fit",
-   "date": "2026-12-13",
+   "date": "2026-12-14",
    "on": [
     "M1",
     "M3",
@@ -337,12 +337,12 @@
    ],
    "n": {
     "casts": 1962,
-    "choices": 1263,
+    "choices": 1223,
     "both_sides": 382,
     "openings": 401
    },
-   "loglik": -983.4,
-   "loglik_even_choice": -1707.5,
+   "loglik": -936.7,
+   "loglik_even_choice": -1622.5,
    "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)"
   }
  },
@@ -371,97 +371,97 @@
    ],
    "table": {
     "-": {
-     "single.jump.moving": 728,
-     "single.jump.place": 192,
-     "single.ground": 94,
+     "single.jump.moving": 703,
+     "single.jump.place": 185,
+     "single.ground": 91,
      "single.jump.back": 10
     },
     "-|m": {
-     "single.jump.moving": 712,
-     "single.jump.place": 157,
-     "single.ground": 90,
+     "single.jump.moving": 686,
+     "single.jump.place": 150,
+     "single.ground": 87,
      "single.jump.back": 10
     },
     "-|m|f": {
-     "single.jump.moving": 481,
-     "single.jump.place": 53,
-     "single.ground": 68,
+     "single.jump.moving": 461,
+     "single.jump.place": 46,
+     "single.ground": 65,
      "single.jump.back": 6
     },
     "-|m|f|0": {
-     "single.jump.moving": 41,
-     "single.jump.place": 4
+     "single.jump.moving": 32,
+     "single.jump.place": 5
     },
     "-|m|f|1": {
-     "single.jump.moving": 79,
-     "single.jump.place": 17,
-     "single.ground": 5,
+     "single.jump.moving": 86,
+     "single.jump.place": 13,
+     "single.ground": 4,
      "single.jump.back": 2
     },
     "-|m|f|2": {
-     "single.jump.moving": 89,
-     "single.jump.place": 13,
-     "single.ground": 20,
+     "single.jump.moving": 69,
+     "single.jump.place": 11,
+     "single.ground": 18,
      "single.jump.back": 2
     },
     "-|m|f|3": {
-     "single.jump.moving": 98,
+     "single.jump.moving": 114,
      "single.jump.place": 11,
-     "single.ground": 17,
+     "single.ground": 18,
      "single.jump.back": 2
     },
     "-|m|f|4": {
-     "single.jump.moving": 149,
-     "single.jump.place": 5,
-     "single.ground": 17
+     "single.jump.moving": 135,
+     "single.jump.place": 3,
+     "single.ground": 19
     },
     "-|m|f|5": {
      "single.jump.moving": 25,
-     "single.ground": 9,
-     "single.jump.place": 3
+     "single.jump.place": 3,
+     "single.ground": 6
     },
     "-|m|l": {
-     "single.jump.moving": 231,
+     "single.jump.moving": 225,
      "single.jump.place": 104,
      "single.ground": 22,
      "single.jump.back": 4
     },
     "-|m|l|0": {
-     "single.jump.moving": 24,
+     "single.jump.moving": 31,
      "single.jump.place": 9
     },
     "-|m|l|1": {
-     "single.jump.moving": 69,
+     "single.jump.moving": 64,
      "single.jump.place": 29,
-     "single.ground": 1,
+     "single.ground": 4,
      "single.jump.back": 1
     },
     "-|m|l|2": {
-     "single.jump.moving": 66,
+     "single.jump.moving": 72,
      "single.jump.place": 36,
      "single.ground": 9,
      "single.jump.back": 3
     },
     "-|m|l|3": {
-     "single.jump.moving": 47,
+     "single.jump.moving": 40,
      "single.jump.place": 27,
-     "single.ground": 5
+     "single.ground": 2
     },
     "-|m|l|4": {
      "single.jump.place": 3,
-     "single.jump.moving": 19,
+     "single.jump.moving": 15,
      "single.ground": 7
     },
     "-|m|l|5": {
-     "single.jump.moving": 6
+     "single.jump.moving": 3
     },
     "-|s": {
      "single.jump.place": 35,
-     "single.jump.moving": 16,
+     "single.jump.moving": 17,
      "single.ground": 4
     },
     "-|s|f": {
-     "single.jump.moving": 6,
+     "single.jump.moving": 7,
      "single.jump.place": 5,
      "single.ground": 3
     },
@@ -469,10 +469,11 @@
      "single.jump.moving": 1
     },
     "-|s|f|1": {
-     "single.ground": 1
+     "single.ground": 1,
+     "single.jump.moving": 1
     },
     "-|s|f|2": {
-     "single.jump.moving": 4,
+     "single.jump.moving": 3,
      "single.jump.place": 1
     },
     "-|s|f|3": {
@@ -481,6 +482,9 @@
     },
     "-|s|f|4": {
      "single.jump.place": 1,
+     "single.jump.moving": 1
+    },
+    "-|s|f|5": {
      "single.jump.moving": 1
     },
     "-|s|l": {
@@ -493,14 +497,14 @@
     },
     "-|s|l|1": {
      "single.jump.place": 4,
-     "single.jump.moving": 1
+     "single.jump.moving": 3
     },
     "-|s|l|2": {
      "single.jump.place": 14,
-     "single.jump.moving": 4
+     "single.jump.moving": 5
     },
     "-|s|l|3": {
-     "single.jump.moving": 5,
+     "single.jump.moving": 2,
      "single.jump.place": 9,
      "single.ground": 1
     },
@@ -508,71 +512,70 @@
      "single.jump.place": 2
     },
     "g": {
-     "single.jump.moving": 87,
+     "single.jump.moving": 82,
      "single.jump.place": 25,
      "single.ground": 24,
      "single.hold": 103
     },
     "g|m": {
-     "single.jump.moving": 80,
+     "single.jump.moving": 76,
      "single.jump.place": 15,
      "single.ground": 19,
      "single.hold": 42
     },
     "g|m|f": {
-     "single.jump.moving": 47,
+     "single.jump.moving": 45,
      "single.jump.place": 4,
      "single.ground": 10,
      "single.hold": 7
     },
     "g|m|f|0": {
-     "single.jump.moving": 7,
+     "single.jump.moving": 9,
      "single.jump.place": 1
     },
     "g|m|f|1": {
-     "single.jump.place": 1,
-     "single.jump.moving": 10
+     "single.jump.moving": 14,
+     "single.jump.place": 1
     },
     "g|m|f|2": {
-     "single.jump.moving": 14,
+     "single.jump.moving": 10,
      "single.jump.place": 1,
      "single.ground": 5,
      "single.hold": 1
     },
     "g|m|f|3": {
-     "single.jump.moving": 8,
+     "single.jump.moving": 7,
      "single.jump.place": 1,
      "single.ground": 3,
      "single.hold": 4
     },
     "g|m|f|4": {
-     "single.jump.moving": 6,
+     "single.jump.moving": 5,
      "single.hold": 1,
      "single.ground": 2
     },
     "g|m|f|5": {
-     "single.hold": 1,
-     "single.jump.moving": 2
+     "single.hold": 1
     },
     "g|m|l": {
-     "single.jump.moving": 33,
+     "single.jump.moving": 31,
+     "single.hold": 35,
      "single.jump.place": 11,
-     "single.ground": 9,
-     "single.hold": 35
+     "single.ground": 9
     },
     "g|m|l|0": {
-     "single.jump.moving": 9,
+     "single.jump.moving": 6,
      "single.jump.place": 5
     },
     "g|m|l|1": {
-     "single.jump.moving": 10,
+     "single.jump.moving": 13,
      "single.hold": 5,
      "single.jump.place": 3,
      "single.ground": 1
     },
     "g|m|l|2": {
      "single.jump.place": 2,
-     "single.jump.moving": 10,
+     "single.jump.moving": 8,
      "single.ground": 3,
      "single.hold": 14
     },
@@ -587,7 +590,7 @@
      "single.ground": 3
     },
     "g|s": {
-     "single.jump.moving": 7,
+     "single.jump.moving": 6,
      "single.jump.place": 10,
      "single.hold": 61,
      "single.ground": 5
@@ -602,10 +605,10 @@
      "single.jump.moving": 2
     },
     "g|s|f|1": {
-     "single.jump.moving": 1,
      "single.jump.place": 1
     },
     "g|s|f|2": {
+     "single.jump.moving": 1,
      "single.jump.place": 1,
      "single.hold": 2
     },
@@ -623,21 +626,20 @@
      "single.hold": 3
     },
     "g|s|l": {
-     "single.jump.moving": 4,
+     "single.jump.moving": 3,
      "single.jump.place": 6,
      "single.hold": 48,
      "single.ground": 3
     },
     "g|s|l|0": {
-     "single.jump.place": 2,
-     "single.jump.moving": 1
+     "single.jump.place": 2
     },
     "g|s|l|1": {
-     "single.jump.moving": 1,
+     "single.jump.moving": 2,
      "single.hold": 4
     },
     "g|s|l|2": {
-     "single.jump.moving": 2,
+     "single.jump.moving": 1,
      "single.jump.place": 2,
      "single.hold": 13,
      "single.ground": 1
@@ -1061,7 +1063,7 @@
    1.1475,
    1.2775
   ],
-  "touch_s": 1.28,
+  "touch_s": 2.56,
   "air_share": 0.1045,
   "casts_a_kill": [
    {

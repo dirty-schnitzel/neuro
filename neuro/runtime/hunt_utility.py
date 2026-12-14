@@ -82,6 +82,19 @@ class Expected:
         tracker's belief follows the keys already sent, a tick or two behind a gesture just handed over."""
         return {"left": -1, "right": 1}.get(self.m.expect.facing(float("inf")), 0)
 
+    @property
+    def walking(self) -> int:
+        """The side of a walk key the Motor has PLANNED and not yet let go - down now or still to go down, its
+        key-up not yet due (-1 / +1; 0: none): a turn tap or a gesture's own walk key handed over, whether or not it
+        has been sent (the Situation's `drift`: a jump made meanwhile can travel)."""
+        m = self.m
+        with m.lock:
+            now = m.clock()
+            for side, role in ((-1, "left"), (1, "right")):
+                if any(e[1] > now for e in m.plan.get(m.roles.get(role, role), ())):
+                    return side
+        return 0
+
 
 class Door:
     """The brain's intents -> the Motor's verbs, and - the brain's part of PLAN-motor E4 - what perception saw of
@@ -183,12 +196,13 @@ def track_log(s, records, half) -> dict | None:
     """What the brain acted on, for the tick's record - no more than a row on "a seen live mob's body in the box at a
     moment" needs: us = [x, y, place, the side faced] (the Situation's) and every mob record the Situation took (the
     tracker's confirmed ones) = [id, kind, x, y of its feet, its body's half width (`half(kind)`: the Look's), its
-    state, seen on this frame]. The box itself is the registry's (`us.throw_px`; the brain's: the star's band,
+    state, seen on this frame]; x_cast = the Situation's forecast of our x at the next cast's key. The box itself is the registry's (`us.throw_px`; the brain's: the star's band,
     `us.throw_band`; the tracker's: `us.throw_box`)."""
     if s is None:
         return None
     r = lambda v: None if v is None else round(float(v), 1)             # noqa: E731
     return {"us": [r(s.x), r(s.y), s.place, int(s.facing)] if s.seen else None,
+            "x_cast": r(getattr(s, "x_cast", None)),        # where the brain expects the next cast's key to find us
             "mobs": [[int(m.id), int(m.kind), r(m.x), r(m.y), r(half(m.kind)), m.state, bool(m.seen)]
                      for m in records or () if m.confirmed]}
 

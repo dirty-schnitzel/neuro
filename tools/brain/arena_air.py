@@ -5,7 +5,9 @@ jump's rise at the hands' median chord offset). For every cast of the gate's run
 
     python tools/brain/arena_air.py [--seconds 600] [--seeds 1 2 3] [--out FILE]
 
-A cast = the last shot handed over before it (its option's target, `x_cast` or `x_back`, the forecast rise). At the
+A cast = the last shot handed over before it (its option's target; the forecast of our x for that shot - `x_cast`, a
+moving jump-shot's `x_move` since PLAN-utility 2b-1b, a backward one's `x_back`; the forecast rise; "a turn" = the
+shot had to turn first). At the
 moment the game takes the key: our x, our feet above the floor, the target's place. A cast at nothing (no mob in the
 band) gets ONE cause, the first that holds:
   its mob gone        the target dying or dead by then (our star in flight killed it)
@@ -88,7 +90,11 @@ def run(who, seed, seconds):
                 sh, side = o.data["shot"], o.data["side"]
                 mx = next((m["x"] for m in ar.mobs if m["id"] == o.data["target"]), None)
                 plays.append({"t": tk, "what": p.what, "name": sh.name, "side": side, "target": o.data["target"],
-                              "x": s.x_back.get(side, s.x_cast) if sh.back else s.x_cast, "mob_x": mx,
+                              "x": (s.x_back.get(side, s.x_cast) if sh.back else
+                                    getattr(s, "x_move", {}).get(side, s.x_cast) if sh.moving else
+                                    getattr(s, "x_turn", {}).get("jump" if sh.jump else "ground", s.x_cast)
+                                    if o.data.get("turn") and not sh.held else s.x_cast),
+                              "turn": bool(o.data.get("turn")), "mob_x": mx,
                               "rise": s.rise_back if sh.back else s.rise if sh.jump else 0.0,
                               "floor_y": s.floor_y})
             if not go:
@@ -102,7 +108,8 @@ def run(who, seed, seconds):
         p = next((p for p in reversed(plays) if p["t"] <= rec["t"] + 1e-6), None)
         if tkn is None or p is None:
             continue
-        row = {"who": who, "seed": seed, "t": round(rec["t"], 3), "name": p["name"], "held": rec["held"],
+        row = {"who": who, "seed": seed, "t": round(rec["t"], 3), "name": p["name"] + (", a turn" if p["turn"] else ""),
+               "held": rec["held"],
                "hit": rec["target"] is not None, "cause": None, "where": None}
         out.append(row)
         if rec["target"] is not None:

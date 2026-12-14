@@ -27,7 +27,9 @@ WHO = {"JenkinsJob2": lambda **kw: Arena("recorded/JenkinsJob2-2026-12-10", powe
 
 def hops(seconds: float, seeds, out) -> None:
     """`--hops`: every moving jump-shot handed over in the gate's runs - how far we walked between the decision's
-    `x_cast` (what `_room` judged the floor's end from) and the take-off, by what the body did at the decision."""
+    `x_cast` (what `_room` judged the floor's end from until PLAN-utility 2b-1b) and the take-off, by what the body
+    did at the decision; beside it, since 2b-1b, the take-off against the Situation's `x_off` - the brain's forecast
+    of it, what `_room` judges a moving hop from now (the exact trace, a gesture a row: arena_forecast.py)."""
     import json
     import statistics
     rows, lines = [], []
@@ -62,7 +64,8 @@ def hops(seconds: float, seeds, out) -> None:
                                    "a swing, no walk key" if s.swing_until > tk else
                                    "free, the walk key down" if s.walk else "free, no walk key")
                             mine.append({"who": who, "seed": seed, "t": round(tk, 3), "side": p.side, "how": how,
-                                         "x": s.x, "x_cast": s.x_cast, "room": (end - s.x_cast) * p.side})
+                                         "x": s.x, "x_cast": s.x_cast, "room": (end - s.x_cast) * p.side,
+                                         "x_off": getattr(s, "x_off", {}).get(p.side, s.x_cast)})
                     if not go:
                         break
             finally:
@@ -75,6 +78,8 @@ def hops(seconds: float, seeds, out) -> None:
                 r["walked"] = round((ld["x"] - r["side"] * hop - r["x_cast"]) * r["side"], 1)
                 r["clear"] = round(((ar.hi if r["side"] > 0 else ar.lo) - ld["x"]) * r["side"], 1)
                 r["over"] = r["walked"] > edge
+                # (2b-1b) against where the brain forecast the take-off - what `_room` judges the floor's end from
+                r["past_off"] = round((ld["x"] - r["side"] * hop - r["x_off"]) * r["side"], 1)
             done = [r for r in mine if "walked" in r]
             rows += mine
             say(f"[{who}, seed {seed}] hop_px {hop:g}, edge_px {edge:g}, walk_speed {reg['us.walk_speed']:g}; moving "
@@ -84,7 +89,8 @@ def hops(seconds: float, seeds, out) -> None:
                 w = sorted(r["walked"] for r in done if r["how"] == how)
                 say(f"   {how:28s} n {len(w):4d}: walked before the take-off, px: median {statistics.median(w):6.1f}, "
                     f"p10 {w[int(0.1 * (len(w) - 1))]:6.1f}, p90 {w[int(0.9 * (len(w) - 1))]:6.1f}, max {w[-1]:6.1f}; "
-                    f"over the margin {sum(1 for x in w if x > edge)}")
+                    f"over the margin {sum(1 for x in w if x > edge)}; past the take-off's forecast (`x_off`) by more "
+                    f"than the margin {sum(1 for r in done if r['how'] == how and r['past_off'] > edge)}")
             near = sorted(done, key=lambda r: r["clear"])[:3]
             say("   the landings nearest the floor's end: " + "; ".join(
                 f"{r['t']} s {r['clear']:+.1f} px (room at the decision {r['room']:.1f}, walked {r['walked']:.1f}, {r['how']})"

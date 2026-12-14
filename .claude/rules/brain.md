@@ -23,7 +23,9 @@ the code; a header describes the logic as a whole, not a history of patches.
   direction keys during a swing and in knockback, so the belief can be wrong: when combat looks wrong, check
   facing first (a mob "in front" that never reacts = we face the other way).
 - **No left-right-left-right.** Turn round at most once per target, then one or two short taps, and "close
-  enough" counts. Ladders are taken like a player: walk at it, press down while passing over.
+  enough" counts. In the utility brain (the user, 2026-12-13): one turn, then a cast, before another turn at the
+  same mob - the turn mark clears at the first cast after the turn, hit or miss, whatever that cast reached; "just
+  turn again with no cast" is not built (`brain/utility/combat.py`, THE TURN MARK). Ladders are taken like a player: walk at it, press down while passing over.
 - **Breaks** (`v2/breaks.py`): short pauses when nothing is near; every few minutes 5-20 s on a rope or a safe
   spot, never between mobs; any HP drop ends a break; never stop with the head above the platform at a ladder's
   top.
