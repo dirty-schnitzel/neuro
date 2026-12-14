@@ -63,6 +63,14 @@ than moving jump shot (forward) when mobs are close by"; in 5 of the bot's 6 inc
   half is this plan's to design or to refuse with numbers (the mob-above half is step 3's); the data:
   `F:\dev\maple-corpus\work\utility-plan\step2b0\build\lost.txt`. Also: 2b-0's fit moved the style's `touch_s`
   0.64 -> 1.28 and `tau_s` 11.56 -> 7.82.
+- **Added 2026-12-14, from step 2b-1b (PLAN-utility "2b-1b" and the user's answers):** (1) the open loop's row 3
+  fell 354 -> 324 -> 309 over 2b-0 and 2b-1b; 11 of the last 25 lost casts are the user's "walk on past the mob,
+  then turn and hit it" (`step2b1b\open_loop\kind_diff.txt`, `lost_moving.txt`) - the step away's shape: say whether
+  the design wins them back, and read it on the open loop. (2) `touch_s` doubled at each refit (0.64 -> 1.28 ->
+  2.56): check FIRST whether the data pins it or the fit rides the edge of its search. (3) Under the band's arena
+  JenkinsJob2 stands with a mob's body on ours and no shot offered for 215-461 s of 600 (`step2b1b\arena\
+  stuck_jj2.txt`); the arena has no punch and no knockback - say what the live baseline shows of it. (4) The new
+  turn mark lets a mob that walks through us be turned for again after each cast: the live baseline counts it.
 
 ## How
 CLAUDE.md, "Working with the user": measure and prototype first; every measurement of 3 calls or more goes to a
