@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-14): PLAN-utility 2b-0 is BUILT and COMMITTED (the band; the arena's game by it, two cases marked) - the user's word closes it, then 2b-1b
+## START HERE (2026-12-14): PLAN-utility 2b-0 is CLOSED by the user; **2b-1b (the forecast and the turn mark) is BUILT, UNCOMMITTED in the `utility-build` worktree and STOPPED at the open loop** - rows 1 and 3 are lower than 2b-0's accepted rows (the side 429 -> 426 of 584, the kind 324 -> 309 of 568; offered 451 = 451), so no commit and no live run; the numbers, the cause and four questions for the user: PLAN-utility.md, "Steps 2a-2c", the block "2b-1b (2026-12-14)". After the user's word: a continuation session (Opus, high; branch `utility-build`; its prompt is written by the plan manager from the answers) - the commit, then the live 10 minutes with video; then the damage plan session, 2b-2
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -135,6 +135,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
 
 ## Waiting on the user
+- **2b-1b (2026-12-14), four answers** (PLAN-utility "2b-1b", "For the user"): (1) the open loop's rows 1 and 3 accepted as measured (the lost casts are the user's walk-past-then-turn shots; the session's advice: accept) or the build set aside; (2) the turning shots' forecast (the turn tap's own walk, 20-26 px: 59 of the 101 dry casts of the row "our x / both") - a sixth change now, the damage plan's, or 2b-2's list; (3) the two readings (`x_cast` left as it is; a mark dropped with a gesture that was taken back); (4) item 4 by room, not by waiting. **Do not `git checkout` or clean the `utility-build` worktree: the build stands uncommitted in it** (9 changed files and 2 new tools; the style before the fit: `F:\dev\maple-corpus\work\utility-plan\step2b1b\user.brain.before2b1b.json`). `origin/dev`'s HANDOFF.md is the plan manager's copy: it still says 2b-1b is next.
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live
