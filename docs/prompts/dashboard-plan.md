@@ -52,9 +52,16 @@ bot controls like the F keys, an abort button and visualizations ... and more."
   monitors (0 / 2 / 10 s, after a focus change), restore exact. Frame: 8 px left / right / bottom, 31 px title;
   `SetWindowPos(x = Cx - (client.left - window.left), y = Cy - (client.top - window.top))`, offsets measured at run
   time. **Win11's rounded corners change 37 px in the client's bottom corners** - perception compares exact pixels,
-  so `DWMWA_WINDOW_CORNER_PREFERENCE = DONOTROUND` is needed (settable from another process: S_OK, not checked on
-  pixels, not on the real game). Not topmost, another window's drop shadow fell across it. **Not checked on the real
-  game window** - do it in this session with the game open on this PC (ask the user).
+  so `DWMWA_WINDOW_CORNER_PREFERENCE = DONOTROUND` is needed. Not topmost, another window's drop shadow fell across it.
+- **The snap on the real game window** (`snap-game\`, `tools\dash\snap_game.py`, `snap_game_corners.py`; one run,
+  the user's request): the game's frame is the stand-in's (client 8 / 31 / 8 / 8 px inside the window rect);
+  `DwmSetWindowAttribute(hwnd, 33, 1)` then `SetWindowPos(x = monRight - 1366 - 8, y = monTop - 31, 1382x807,
+  SWP_NOACTIVATE)` put the client exactly at (-1366, 261); held at 0 / 2 / 10 / 30 s, non-topmost and topmost, and
+  with the game in front; the game reset neither position nor corners in 60 s. Squaring from our process works on
+  the pixels: 18 px per bottom corner (world picture, not HUD) differ rounded vs square. `capture.Screen` on it:
+  dxcam on DISPLAY2's output, "1366x768 native (no resize)". Restore exact (rect, style, topmost, corners). Needs High
+  integrity. **Not checked:** across a map change, the Lie Detector window, minimize / restore, a device reset, a
+  drop shadow on the non-topmost window - a `serve` hunt with the window snapped settles them.
 - **Frames between processes** (`ui_shm.py`): shared memory, 1366x768 copy p50 0.18 ms; without a sequence counter
   ~10 % of frames torn, with a seqlock 0.
 - **Drawing** (`ui_qt.py`, `ui_web.py`): PySide6 at 30 a second: 1.6 % of one core (p50), paint 0.48 ms; Edge 15-28 %
@@ -80,12 +87,17 @@ bot controls like the F keys, an abort button and visualizations ... and more."
 - What the scoreboard shows on the 28 % of ticks without a decision, and whether the full option list and the turn
   mark go into the record (their cost on the tick).
 - The abort: what it does in each mode and when the bot does not answer.
-- The snap on the real game window: offsets, no drift, the corners squared, dxcam's grab 1:1 after it
-  (`Screen.describe()` still "1366x768 native (no resize)"), snapped back on exit and on a crash.
+- The snap's open cases (above, "Not checked"), snapped back on exit and on a crash (who restores the window if the
+  dashboard dies).
 - The order of steps; the heat map last, gated on PLAN-utility step 3.
 
+## Answered by the user (2026-12-14)
+- **The first target: full screen on the FHD monitor** (DISPLAY2, 1920x1080). Other sizes stay requirement 4's
+  nice to have.
+- **Claude runs on another monitor** and is not one of the widgets.
+- **Local mode snaps to the FHD monitor's top-right corner** (client at (-1366, 261) on today's layout).
+
 ## Ask the user, don't fill in
-- Which monitor the dashboard opens on by default, and where the Claude terminal goes during a run.
 - Any widget beyond the first version's three that they already want later.
 - The second PC had the game's chat open on 2026-12-14 (the standing rule: minimized) - say it when card footage is
   taken.
