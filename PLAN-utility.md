@@ -595,7 +595,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
-| **2b-1b** | **The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057) - the damage plan's baseline, for the user's close ("2b-1b, the second live run").** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
+| **2b-1b** | **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -3157,6 +3157,23 @@ first run's folders not touched; new: `stuck_lines.py`, `slope_timeline.py`, `fl
   accepted as measured, this run the damage plan's baseline? (2) the dead zone on a slope (the user's Stump) - the
   damage plan's input with the first run's dead-zone cases? (3) `x_cast` at the landing - 2b-2's list, or a fix
   before the damage plan? (4) the approach test reading the reference's run - change it?
+- **The user's answers (2026-12-14, to the plan manager).** First, three questions: "why not solve the slopes before
+  damage plan? I have no problem with going either way"; "explain forcast after landing"; "4. why?". The manager
+  explained (the slopes are two things - the star's shape below and above us, waiting on the `star-shape` footage,
+  and the dead zone, the damage plan's own subject; `x_cast` carries the hop's speed past the landing with no walk
+  key down; the approach test gates nothing on JenkinsJob2's run and passes on the reference's) and put four: (1)
+  2b-1b closed with rows 2 (by the band) and 3 (moving) MISSED as measured, this run the damage plan's baseline; (2)
+  the slope's shape in its own short session before the damage plan's build steps, the planner beside it; (3) the
+  forecast at the landing - a short fix session now, or 2b-2's list; (4) the approach test changed to read the
+  reference's run in that session. **The answers: "1. yes"; "2. no, all slope work at once, in damage plan"; "3.
+  yes give prompt now for such a session"; "4. ok".** So: **2b-1b is CLOSED** (rows 2 and 3 MISSED as measured;
+  `utility_step2b1b_2` is the damage plan's baseline, the two runs before beside it). **All slope work is the
+  damage plan's, in one piece:** the dead zone on a slope, and the star's shape on slopes - the three open cases of
+  2b-2's item "the box against the game" (a mob above on a slope or at the lip, a mob far below, the band's lower
+  edge: 3 hits under it in this run) MOVE from 2b-2's list to PLAN-damage, with the `star-shape` footage read there
+  (docs/prompts/damage-plan.md on dev, added). **One short session before the damage plan's build steps** (the
+  planner does not wait for it): `x_cast` at a landing, test first, and the approach test on the reference's run -
+  the prompt after the second run's ("step 2b-1b: the forecast at the landing").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -3182,7 +3199,8 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.
-- **The box against the game - CUT DOWN 2026-12-14 (the user, to "2b-0, the close", (4) (i): "approved 1 to 4") to
+- **MOVED to PLAN-damage 2026-12-14 (the user, to "2b-1b, the second live run": "all slope work at once, in damage
+  plan") - the three cases below are no longer 2b-2's.** The box against the game - CUT DOWN 2026-12-14 (the user, to "2b-0, the close", (4) (i): "approved 1 to 4") to
   three open cases, all read from the `star-shape` footage ("2b-0, measured", line 9):** (a) a mob above us on a
   slope or at the lip (neither shape explains it: the band wrongly holds 20 of the bot's 34 such dry casts); (b) a
   mob far below down the slope; (c) the band's lower edge. **Cut from it:** the box's near end (settled: the band's
@@ -3714,6 +3732,39 @@ c. The approach test (the user's answer 4; a check, nothing committed): does
    with no loss of what it tests (the reference makes its short approach presses: how many)? Report; change nothing.
 Numbers into the plan under "2b-1b, the second live run"; ask the user for the close of 2b-1b. A row missed, or stop
 rule 5 or 7: stop with the numbers. End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-1b: the forecast at the landing (the user's answers of 2026-12-14; Opus, medium). 2b-1b is
+closed; this is its one short fix, before the damage plan's build steps. Work in
+C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build, clean: `git status` first, else
+stop; python: the main folder's .venv\Scripts\python.exe). Read PLAN-utility.md "Steps 2a-2c": "2b-1b" (changes 2,
+3 and 5, the moving shot's forecast), "2b-1b, the continuation" (the sixth change) and "2b-1b, the second live run"
+whole with the user's answers; the stop rules; .claude/rules/brain.md; `x_cast` in neuro/brain/utility/situation.py
+and combat.py. No live run.
+a. THE CASE, named first. In `runs\v2\utility_step2b1b_2` 12 of 54 casts (in place or ground, no turn) had our x
+   over 15 px off `x_cast` at the key; 10 of them: decided 0.14-0.20 s before we were free (the landing), no walk
+   key down, the tracked speed still the hop's 80-242 px/s, and `x_cast` carried it 17-67 px on (19.00, 43.63,
+   76.65, 418.38 s; the run's `analyst\forecast.txt` / `.json`). From the tick record say, for each of the 10: the
+   decision tick, the time to the landing and to the cast, our x at the landing and at the key, and whether the
+   cast was dry. Say which rule of the forecast produced it, and what our x really does between a landing with no
+   walk key down and the key (how far we slide: min, median, max on these and on the same moment in the bank's
+   JenkinsJob2 capture `20261210_001917_1#0` - a measurement of 3 calls or more goes to a subagent, no expected
+   answer).
+b. THE FIX, test first (seen failing on today's code, on the decision ticks of a): with no walk key down the
+   forecast carries the air's speed to the landing and no further than the measured slide. A walk key down, the
+   moving and turning shots' own forecasts (changes 2-6) are NOT touched; if the measurement says the case is
+   something else, stop with it.
+c. The approach test (the user: "ok"): `test_the_arenas_approach_holds_its_walk_key` reads the reference's arena
+   run (74 presses, 2 short: `F:\dev\maple-corpus\work\utility-plan\step2b1b\second\approach_check.txt`) and comes
+   off `JJ2_RUN`; every other JenkinsJob2 mark stays.
+d. THE GATES, beside 2b-1b's numbers ("2b-1b, the continuation"): tests/test_utility*.py; the fit NOT run again
+   unless b changes what it reads (say so); the open loop's rows 1-3 against 419 / 443 / 310 and the arena gate
+   (600 s, seeds 1 2 3) - a row worse = stop with the numbers, commit nothing; offline on the second run's tick
+   record, the 54 casts' error again (the brain replayed on its decisions, or the forecast recomputed at the 10
+   ticks). The whole suite with its count line beside 1,020 / 4 / 1; `bot speed` beside 16.3 ms.
+Green: commit and push (subjects under 72 characters, no attribution). Numbers into the plan under "2b-1b, the
+forecast at the landing". NOT built here: anything for a slope, the dead zone, the dying target, the step away.
+End with the `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
