@@ -1,10 +1,12 @@
 # PLAN-wide-view: the game at 1920x1080 - a wider view for the bot's where-to-go choices
 
-**Status (2026-12-14): NOT A PLAN YET. The planner session STOPPED at measurement 1** - the evidence on this PC says
-the Classic World client lays out a 1366x768 screen and stretches it to a larger window (the user's stop condition:
-"If it stretches: stop and report - no 1920 plan"). No 1920x1080 picture of today's client exists, so the stop waits
-for one screenshot from the user ("Asked of the user"). Nothing is designed below; this file holds the measurements
-made so far, so that the next session does not repeat them. Nothing was built in `neuro/`.
+**Status (2026-12-14): CLOSED - NO 1920 PLAN. The client stretches.** The planner session stopped at measurement 1
+(the user's stop condition: "If it stretches: stop and report - no 1920 plan"): the user's lossless screenshots of
+today's client at 1366x768 and at 1920x1080, taken at the same spot, show the same view enlarged 1.406 times (the
+user, 2026-12-14: "I am under the impression fhd only stretches the game, no added pixels or bigger fov" -
+confirmed). Nothing is designed below and nothing was built in `neuro/`; this file is the report: the measurements
+made, of which measurement 6 (what the 1366 view hides when the user chooses where to go) stays as input for utility
+step 3. The game stays at its native 1366x768 window; PLAN-utility is not amended.
 
 ## The user's goal and what is decided (2026-12-14, their words)
 "From utility step 3 (Combat: where) on, the bot plays with the game at 1920x1080, so that perception covers a larger
@@ -25,7 +27,16 @@ Re-recording gates and maps at 1920 is fine with me where it is needed."
   Corner; Beeperz on Line 1 <Area 1>; Beeperz on Ant Tunnel IV twice; Beeperz on The Murky Swamp II).
 - **Kept replay**: the Perceiver's facts for every frame of a capture (`F:\dev\maple-corpus\work\<capture>\track\`).
 
-## Measurement 1: does the client draw 1:1 at 1920x1080? - the evidence says NO (to be confirmed on today's client)
+## Measurement 1: does the client draw 1:1 at 1920x1080? - NO: it stretches (confirmed on today's client)
+- **The user's screenshots, 2026-12-14 21:50-21:52** (`tools/wide/shot.py one`, lossless, dxcam;
+  `F:\dev\maple-corpus\work\wide-view-plan\shots\psc_1366\` and `psc_1920\`, three grabs each, the same spot on Perion
+  Street Corner, the same window - handle 0xEF0AD8 - resized from a client area of 1366x768 to 1920x1080). The 1920
+  picture shows the same part of the map between the same rocks at both edges; the status bar spans x 400-1520 (at
+  1366: 285-1081, x 1.406), the minimap window is about 357 px wide against 254, our character and its name tag are
+  enlarged by the same factor and blurred. No more map in either direction.
+- The window at 1920x1080: the same style (a caption, a resizable frame), on DISPLAY1; dxcam grabbed it (not black,
+  not stale); the focus guard counts it as focused; `Screen.check()` says "size" and `record` refuses it - as they
+  should for a stretched picture.
 - **The client's own screenshots** (`C:\Nexon\Library\maplestorycw\appdata\Maple_A_*.jpg`, saved at window size; 90
   files: 3440x1440 until 2026-11-01, 2560x1440 until 2026-11-09, 1366x768 since 2026-11-28; none at 1920x1080).
   `Maple_A_261109_072048.jpg` (2560x1440, Ant Tunnel IV) against `Maple_A_261210_195507.jpg` (1366x768): the status
@@ -38,11 +49,11 @@ Re-recording gates and maps at 1920 is fine with me where it is needed."
 - **Today's window** (`tools/wide/shot.py`'s `info.json`, 2026-12-14): class `MapleStoryClass`, style 0x14CE0000
   (a caption and a resizable frame), client (8, 31) 1366x768 on DISPLAY1 (3440x1440, primary; DISPLAY2 is
   1366x768). A 1920x1080 window fits on DISPLAY1 with its title bar: "windowed does not fit" does not hold on this PC.
-- **Not known:** whether the client of 2026-12-09 and later has a resolution setting that draws 1:1 (the evidence
-  above is from 2026-11-09 and 2026-11-15, with a stretched or maximised window). One screenshot settles it.
+- **Not asked further:** whether the client has any setting that draws 1:1 at a larger size - the user knows of
+  none ("fhd only stretches the game"). If one ever appears, measurements 3 and 4 below are the starting point.
 
-## Measurement 2: the 1920 frame against the 1366 frame - NOT STARTED (needs measurement 1's pictures)
-Open for it, found by the other measurements: where the 1366 view sits inside a 1920 view (the camera's offset; the
+## Measurement 2: the 1920 frame against the 1366 frame - NOT RUN (no 1:1 picture exists)
+What it would have had to settle, found by the other measurements: where the 1366 view sits inside a 1920 view (the camera's offset; the
 background's centre constants `WOFF, HOFF = 683, 468` in `scene.py:41`, measured at 1366); the status bar's height
 and the 11 HUD places of measurement 3; the clamp at the map's edges (at 1366: camera x = the left bound, x + 1366 =
 the right, y = the top, y + 768 = the bottom - the whole window, the HUD included; seen on all five captures); what
@@ -109,9 +120,7 @@ replays' metadata, every label file.
 ## Measurement 5: speed at 1920 - STOPPED before any number (2026-12-14)
 Stopped when measurement 1's evidence came in (a GPU prototype, wasted if the client stretches). What exists:
 `tools/wide/m5_synth.py` (builds 1920x1080 frames: the scene model's render with a real 1366 frame's play area pasted
-in), two look pictures in `...\wide-view-plan\m5\`, a detached copy of `dev` in the session's scratchpad
-(`proto1920`; unreviewed, removed at the session's end). To resume: the brief is in the session's transcript; the
-numbers wanted are per stage, 1366 against 1920, three runs, pinned to the performance cores.
+in; unreviewed) and two look pictures in `...\wide-view-plan\m5\`. Not resumed: there is no 1920 view to perceive.
 
 ## Measurement 6: the view check for step 3 - DONE (a subagent; kept replays, no GPU)
 Scripts `tools/wide/m6_lib.py`, `m6_view.py all`, `m6_summary.py`; every decision as a row in
@@ -186,7 +195,7 @@ REF 221 / 607 / 381 (940 px; 107 of the near-edge ones at the bottom edge); M1 9
 - At 1366 the user's next target is on screen when they start toward it on 69 % (REF) to 80-86 % (the other four)
   of switches (the rest: not yet seen, or remembered off screen - 3, 60, 2, 2, 1); the walk-offs are
   the blind part: the destination was partly or wholly out of view on 26 of 37 (JJ2), 586 of 741 (REF), 11-23 of
-  44-58 (M1-M3), and the first mob shot there had not been seen on 40-60 %.
+  44-58 (M1-M3), and the first mob shot there had not been seen on 35-59 %.
 - A 1920 view would hold most of the unseen-but-spawned targets (REF: 11 -> 211-220 of 276) and raise the spawn
   points in view from 0.27-0.30 to 0.34-0.58; it would not help with mobs that had not spawned (M2: 27 of 30
   "unseen" targets) or with floors longer than the view.
@@ -195,22 +204,26 @@ REF 221 / 607 / 381 (940 px; 107 of the near-edge ones at the bottom edge); M1 9
   seen it" is not "invisible" (REF frame 18222: a Bubbling half cut by the right edge, not held; one of three eye
   checks); REF's walk-off decision often hits the 10 s cap; how the game places and clamps a 1920 view is not known.
 
-## Asked of the user (2026-12-14) - what the stop waits for
-1. Which display modes the client offers; whether 1920x1080 is a setting of its own (windowed, borderless or
-   fullscreen) or a resized window; whether there is a UI-scale setting.
-2. Two runs of the screenshot tool at the same spot on Perion Street Corner's long floor, from this worktree (a
-   normal console; it sends no input, waits for the game in front, beeps, grabs losslessly through dxcam and mss):
-   `.venv\Scripts\python tools\wide\shot.py one --label psc_1366 --count 3` at today's 1366x768, then
-   `... --label psc_1920 --count 3` at 1920x1080 as the user means to play it. Output:
-   `F:\dev\maple-corpus\work\wide-view-plan\shots\<label>\` (pictures + `info.json`: the window's style, monitor,
-   what `Screen.check()` and the focus guard say). The game's own screenshot key (the appdata folder) also serves.
-
-## From here
-- **The status bar still 68 px high and more map shown (1:1):** resume - measurement 2 on those pictures (plus a map
-  edge, a narrow map such as The Cave of Evil Eye I, the chat open, an HP meter, a name tag, and a 20 s
-  `shot.py burst` while walking and fighting: `record` refuses anything but 1366x768), measurement 5, then the
-  design, the steps, the PLAN-utility amendment and the session prompts.
-- **The same view enlarged (stretched):** no 1920 plan (the user's stop rule). Measurement 6 then stands as step 3's
-  input at 1366: what the view hides at a walk-off, and how much of it is mobs not yet spawned.
-- Noted, not scoped: PLAN-card-perception captures the HDMI signal; if the client stretches, a 1920 signal holds
-  the 1366 view enlarged 1.406 times (resampled once, never 1:1), and a 1366x768 signal is the 1:1 one.
+## What stays, and what the stop means
+- **The order is unchanged:** utility 2b-0 .. 2c, then step 3, all at the native 1366x768 window. No step before
+  step 3, no amendment of PLAN-utility, no re-recording.
+- **For step 3's planner or executor (not scoped here):** measurement 6 is the size of the problem the wider view
+  was meant to solve - at a walk-off the destination is partly or wholly out of view on most of JJ2's and REF's
+  walk-offs (70 and 79 %) and 25-48 % of M1-M3's, and the first mob shot there was unseen on 35-59 %, a quarter to nine tenths
+  of those not spawned yet. The user's own choices were made under the same view, so the open loop grades like
+  with like; what the bot can add without a wider view is what it already holds off screen: the map's spawn points
+  (`track/spawns.py`) and remembered mobs. Whether step 3 leans on them is its own question.
+- **PLAN-card-perception (noted, not scoped):** the HDMI signal should carry the game's native 1366x768 picture
+  1:1. A 1920x1080 signal holds the same view enlarged 1.406 times - resampled, never 1:1 - so "a 1920 signal, no
+  window to cut out" gains nothing in view and loses the exact-pixel match.
+- **Kept on the branch `wide-view-plan`:** this file and `tools/wide/` (`shot.py`: raw lossless grabs and bursts of
+  the game window at any size, no input sent, no elevation needed; the measurement scripts `m3_*`, `m4_*`, `m6_*`).
+  Outputs: `F:\dev\maple-corpus\work\wide-view-plan\` (`m3`, `m4`, `m6`, `shots`; `shots\test-*` and `m5` are
+  deletable). The session's two detached scratch worktrees (`proto1920`, `ub-m6`) are removed: to re-run
+  `m6_view.py`, set the environment variable `M6_UB` to a checkout that holds utility-build's `tools/brain/`
+  (measured on 4752110).
+- **Found beside the measurements, for HANDOFF's open items:** `mobs._crosses_edge` uses the window's bottom (768)
+  where every other edge rule uses the play area's (700); a kept replay's `meta.json` and its bitmaps store no frame
+  size; M3's kept replay is in `mmask`, not `track`; three kept replays have no bitmaps; dxcam and mss differ by 1
+  level on about 100 pixels of a still screen (compare dxcam with dxcam); `capture.py`'s comments describe an older
+  dxcam's internals.

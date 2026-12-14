@@ -38,8 +38,8 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
 - **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
   Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
-- **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
-  13 (windows over drops: "inventory will come much later down the line and is not a part of tracking").
+- **2026-12-14, the game's view - no 1920 plan:** the client stretches its 1366x768 view to a larger window (1920x1080 = the same view enlarged 1.406 times, on the user's lossless screenshots; the user: "fhd only stretches the game, no added pixels or bigger fov"). The native 1366x768 window stays; PLAN-utility is not amended. PLAN-wide-view.md (CLOSED, a report; branch `wide-view-plan`): its measurement 6 - what the 1366 view hides at the user's walk-offs - is input for step 3; its last section lists what was found beside it (none looked into).
+- **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section 13 (windows over drops: "inventory will come much later down the line and is not a part of tracking").
 
 ### What the next sessions build on
 - **`docs/state_model.md` (OK'd) + `PLAN-tracker.md` (APPROVED 2026-11-24).** The model: the map's graph, the
@@ -128,7 +128,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **`utility-build`** (worktree `.claude/worktrees/utility-build`, pushed, 9b85d06; it has no `.venv`: run the main folder's `.venv\Scripts\python.exe` from it): PLAN-utility steps 1, 2 and 2a (the Combat goal, `tests/arena.py`, `tools/brain/replay_combat.py`, the backward shot: `BackShot`, the fifth shot, `motor-check --only back`, the false-stop fix), M3 merged in (560ba2c); the plan with 2b's split, and the measurement tools `tools/brain/threat_*.py`, `retreat_*.py` (the damage plan's) and `close_*.py` (2b-1's). **2b-1's build is committed (0561584) and its live run is in the plan; the worktree is clean.** The main folder's `dev` is behind `origin/dev`: pull it when no session runs there.
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
-- `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
+- `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt). **`wide-view-plan`** (worktree `.claude/worktrees/wide-view-plan`, off `dev` at e3b675a, pushed): PLAN-wide-view.md (closed) and `tools/wide/` (`shot.py`: raw lossless grabs of the game window at any size) - docs and tools only, into `dev` on the user's word.
 
 ## Waiting on the user
 - **2b-0 (2026-12-13):** to start its session (the prompt in PLAN-utility.md, before 2b-1b's) and give the OK on its measured shape; then 2b-1b's session and its live 10 minutes with video.
