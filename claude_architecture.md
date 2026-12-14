@@ -85,7 +85,7 @@ a detached copy of `dev`. A fix bigger than a note or a question becomes an exec
 |---|---|---|
 | `handoff` skill | built | the step that keeps HANDOFF.md small; Claude may also start it itself at the end of a session |
 | `run-analyst` agent (`.claude/agents/`) | built | Opus, high effort, read-only on code and runs; reports at most ~60 lines with times, numbers, commands, frame paths |
-| `opus-dev`, `fable-dev`, `sonnet-dev` agents (`.claude/agents/`) | built 2026-12-13 / 14 | side helpers for a big session: one question, its own context, a report of at most ~40 lines. The same instructions on three models (all medium effort): Opus for measurements and live checks, Fable when the answer rests on judgement, Sonnet for a plain lookup. They write only new files, in the corpus's `work\side\`; no Edit tool, no commits, no sub-agents of their own |
+| `opus-dev`, `sonnet-dev` agents (`.claude/agents/`) | built 2026-12-13 / 14 | side helpers for a big session: one question, its own context, a report of at most ~40 lines. The same instructions on two models (both medium effort): Opus for measurements and live checks, Sonnet for a plain lookup. A `fable-dev` was built and deleted the next day (the user, 2026-12-14): Fable is the designer, not a worker, and judgement without the session's context is worth little - design reasoning stays in the main session. They write only new files, in the corpus's `work\side\`; no Edit tool, no commits, no sub-agents of their own |
 | `corpus-check` skill | built (optional) | the existing "more recordings" procedure needed a home; delete the folder to undo |
 | `tools/claude/session_stats.py` | built (optional) | reprints the numbers of section 1 for any date range |
 | `.claude/settings.json` | built | one setting: a new worktree starts from the current branch, not from `main` (section 7) |
@@ -146,7 +146,7 @@ A second session pays off when all three hold:
 |---|---|---|
 | A question, a review, reading logs: nothing is edited | a second session in the same folder | reading conflicts with nothing |
 | A side job inside a session that reads a lot and returns a conclusion | the `run-analyst` agent | its reading never enters the main conversation |
-| A side question or check in a manager, planner or exploratory session (a measurement on footage, a live check with an existing tool, a rules lookup) | `@opus-dev`; `@fable-dev` when it needs judgement, `@sonnet-dev` for a plain lookup | only the report enters the big session's context; a follow-up goes to the same agent |
+| A side question or check in a manager, planner or exploratory session (a measurement on footage, a live check with an existing tool, a rules lookup) | `@opus-dev`; `@sonnet-dev` for a plain lookup | only the report enters the big session's context; a follow-up goes to the same agent |
 | A second job that edits code or docs while another session works | a worktree = its own folder on its own branch | neither session sees the other's half-done files or branch switches |
 | A long offline job nobody needs to watch (a replay over the bank, labelling, a gate run) | a background session: `claude --bg "<prompt>"`, watched in `claude agents` | the terminal stays free; the list shows which session needs an answer |
 | Anything that presses keys into the game | never in parallel | one game window, one keyboard focus |

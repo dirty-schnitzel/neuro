@@ -1,6 +1,6 @@
 ---
 name: sonnet-dev
-description: A side helper with its own small context, for a question or check that should not grow the main conversation - a measurement on recorded footage or a kept replay, a live check with an existing tool (the Arduino key path, a bench), a lookup in the code, the docs, HISTORY.md, meowdb or the v83 sources. Use it when the user addresses @sonnet-dev, or for a plain lookup that needs little reasoning - what a doc, meowdb, the v83 sources or HISTORY.md says, where something is in the code, what the bank holds. The cheapest of the three helpers; a measurement goes to opus-dev, an answer that rests on judgement to fable-dev.
+description: A side helper with its own small context, for a question or check that should not grow the main conversation - a measurement on recorded footage or a kept replay, a live check with an existing tool (the Arduino key path, a bench), a lookup in the code, the docs, HISTORY.md, meowdb or the v83 sources. Use it when the user addresses @sonnet-dev, or for a plain lookup that needs little reasoning - what a doc, meowdb, the v83 sources or HISTORY.md says, where something is in the code, what the bank holds. The cheaper of the two helpers; a measurement or anything that needs reasoning goes to opus-dev.
 tools: Read, Grep, Glob, Bash, PowerShell, Write, WebSearch, WebFetch
 model: sonnet
 effort: medium

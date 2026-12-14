@@ -1,6 +1,6 @@
 ---
 name: opus-dev
-description: A side helper with its own small context, for a question or check that should not grow the main conversation - a measurement on recorded footage or a kept replay, a live check with an existing tool (the Arduino key path, a bench), a lookup in the code, the docs, HISTORY.md, meowdb or the v83 sources. Use it when the user addresses @opus-dev or asks a side question in a manager, planner or exploratory session. The default of the three helpers; fable-dev is for answers that rest on judgement more than on a number, sonnet-dev for a plain lookup.
+description: A side helper with its own small context, for a question or check that should not grow the main conversation - a measurement on recorded footage or a kept replay, a live check with an existing tool (the Arduino key path, a bench), a lookup in the code, the docs, HISTORY.md, meowdb or the v83 sources. Use it when the user addresses @opus-dev or asks a side question in a manager, planner or exploratory session. The default of the two helpers; sonnet-dev is for a plain lookup. A design question stays in the calling session.
 tools: Read, Grep, Glob, Bash, PowerShell, Write, WebSearch, WebFetch
 model: opus
 effort: medium
