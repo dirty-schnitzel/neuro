@@ -631,7 +631,8 @@ def test_the_decision_logs_schema():
     assert set(g["terms"]) >= {"share", "line", "critical", "state", "left"}
     assert g["terms"]["share"] == pytest.approx(200 / 510, abs=1e-3) and g["terms"]["line"] == pytest.approx(0.44)
     (c,) = log["choices"]
-    assert set(c) == {"goal", "context", "options", "chosen"} and c["goal"] == "potion.hp" and c["chosen"] == "hp 1"
+    assert set(c) == {"goal", "context", "options", "chosen", "target"} and c["target"] is None     # a potion: no mob
+    assert c["goal"] == "potion.hp" and c["chosen"] == "hp 1"
     (o,) = c["options"]
     assert set(o) == {"name", "gain", "secs", "V", "habit", "u", "p"}
     assert log["acts"] == [{"act": "tap", "role": "hp", "n": 0, "urgent": False, "goal": "potion.hp"}]

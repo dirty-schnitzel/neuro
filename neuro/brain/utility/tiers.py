@@ -25,7 +25,8 @@ hands to the Motor.
 
 THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; fg = the active goal; rho; goals =
 {name: G, V, urge, urgent, best = its best option, terms = the goal's own numbers}; choices = [goal, context,
-options (name, gain, secs, V, habit, u, p), chosen] for every choice made on this tick; fired = the background
+options (name, gain, secs, V, habit, u, p), chosen, target = the chosen option's mob id] for every choice made on
+this tick; fired = the background
 goals that acted; acts = the intents; ms = what the brain cost (set by the brain).
 """
 import math
@@ -199,11 +200,13 @@ class Tiers:
 
     def _decide(self, g, s, opts, acts, choices):
         o = choose(opts, self.style.tau(g.name, s.rho), self.style.kappa(g.name), self.likeness, self.hz)
+        at = o.data.get("target") if isinstance(o.data, dict) else None
         choices.append({"goal": g.name, "context": g.context(s),
                         "options": [{"name": x.name, "gain": round(x.gain, 3), "secs": round(x.secs, 3),
                                      "V": round(x.V, 3), "habit": round(x.habit, 4), "u": round(x.u, 4),
                                      "p": None if x.p is None else round(x.p, 4)} for x in opts],
-                        "chosen": o.name})
+                        "chosen": o.name,       # ... and the mob it is at, when the goal's option names one
+                        "target": None if at is None else int(at)})
         g.take(s, o, acts)
 
     def step(self, s) -> list:
