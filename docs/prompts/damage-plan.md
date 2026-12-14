@@ -83,7 +83,18 @@ than moving jump shot (forward) when mobs are close by"; in 5 of the bot's 6 inc
 - **Added 2026-12-14, from 2b-1b's live runs (PLAN-utility "2b-1b, the commit and the live run" and the user's
   answers):** **the baseline is the SECOND run, `runs\v2\utility_step2b1b_2`** (JenkinsJob2 on Perion Street
   Corner's bottom platform; the user: the middle platform's mobs did not respawn) with `utility_step2b1` and
-  `utility_step2b1b` beside it - if it is not made and 2b-1b not closed, say so and ask. The first run
+  `utility_step2b1b` beside it - made, and 2b-1b CLOSED by the user 2026-12-14 with step 2's rows 2 and 3 MISSED
+  as measured (PLAN-utility "2b-1b, the second live run": the baseline table, 7 hits = 0.18 a kill, 12.7 % of the
+  casts with a surviving mob within 30 px; on flat ground 76 of 83 casts hit - the user: "On stumps on a flat
+  surface the behavior is beautiful" - on slopes 28 of 39). **ALL SLOPE WORK IS THIS PLAN'S, in one piece (the
+  user, 2026-12-14: "all slope work at once, in damage plan"):** (a) the dead zone on a slope - the user's Dark
+  Stump at 554.94 s (hopped over, landed 25-38 px from it, only "wait" offered) and Dark Stump 28 at 134.8-157.5 s
+  (8 casts over 22.2 s, 3 hits on us; decision ticks 16359, 16383-16429, 3787-4074); (b) the star's shape on
+  slopes, moved here from 2b-2's list ("the box against the game": a mob above on a slope or at the lip, a mob far
+  below, the band's lower edge - 3 hits 2-17 px under it in this run): measured on the `star-shape` footage
+  (PLAN-utility "2b-0, measured", line 9; ask the user for it first), the facts' shape changed only on the user's
+  word with M1b's rows run again. Beside this session a short fix runs (`x_cast` at a landing; PLAN-utility, "step
+  2b-1b: the forecast at the landing"): read its numbers if they are in. The first run
   (`utility_step2b1b`: 72 casts, no mob for 307 s running) is no baseline but holds two inputs handed to this
   session (the user: "approve all"): (9) **the dead zone** - a mob's centre within 87 px and only "wait" offered: 16
   episodes, 29.4 s, seven of 2.1-3.5 s, all Red Snails (the punch zone forbids a ground shot inside 87 px, the band
