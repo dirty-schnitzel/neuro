@@ -1,4 +1,4 @@
-"""The dashboard's mock-up, ninth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
+"""The dashboard's mock-up, tenth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
 keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
 / EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup9_1920x1080.png (the first version: no boxes),
-mockup9_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup10_1920x1080.png (the first version: no boxes),
+mockup10_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -723,18 +723,19 @@ def mock_qss(t):
 def arrange(b, L):
     """White space only: every widget's CONTENT starts on the same margins, the column's gaps are equal."""
     col = ("title", "buttons", "status", "exp", "tick")
-    gap = (L.game.bottom() + 1 - sum(INK[i][1] for i in col)) / len(col)  # the last: above the keyboard
+    gap = (L.game.bottom() + 1 - sum(INK[i][1] for i in col)) / len(col)  # the last: above Combat
     y = SPACE
     for i in col:
         b.tiles[i].setGeometry(SPACE - INSET[i], round(y) - INK[i][0], *SPECS[i][2])
         y += INK[i][1] + gap
-    top = L.game.bottom() + 1 + SPACE                        # the bottom row: the keyboard, Combat, the log
+    top = L.game.bottom() + 1 + SPACE                        # the bottom row: Combat, the keyboard, the log
     h = L.h - SPACE - top
-    b.tiles["keyboard"].setGeometry(SPACE, top, *SPECS["keyboard"][2])
+    b.tiles["combat"].setGeometry(SPACE - INSET["combat"], top - 6, SPECS["combat"][2][0], h + 12)
+    x = b.tiles["combat"].geometry().right() + 1 - 4 + SPACE # (Combat's own panel ends 4 px inside its tile)
+    b.tiles["keyboard"].setGeometry(x, top, *SPECS["keyboard"][2])
     k = b.tiles["keyboard"].geometry()                       # the presses right beside the keyboard
     b.tiles["keylog"].setGeometry(k.right() + 1 + 6, k.y(), *SPECS["keylog"][2])
-    b.tiles["combat"].setGeometry(L.game.left() - INSET["combat"], top - 6, SPECS["combat"][2][0], h + 12)
-    x = b.tiles["combat"].geometry().right() + 1 - 4 + SPACE - INSET["log"]
+    x = b.tiles["keylog"].geometry().right() + 1 - 6 + SPACE - INSET["log"]
     b.tiles["log"].setGeometry(x, top - 6, L.w - SPACE - x, h + 12)
     print("the column's gap", round(gap, 1), "px, the bottom row's", SPACE)
     for t in b.tiles.values():                               # borderless: no title strip, no grip outside edit mode
@@ -819,14 +820,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup9_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup10_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup9_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup9_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup10_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup10_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 
