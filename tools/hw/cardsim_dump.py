@@ -9,6 +9,7 @@ CORPUS/work/card-sim/NAME/<cap with # -> _>/ (meta.json, rows_*.pkl, bits_*.pkl:
 own folder. NAME defaults to VARIANT (a section: VARIANT_t0-t1).
 """
 import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT / "tools" / "perc" / "track"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cardsim_model as M  # noqa: E402
 
-SIM = Path(r"F:\dev\maple-corpus\work\card-sim")
+SIM = Path(os.environ.get("CARDSIM_ROOT", r"F:\dev\maple-corpus\work\card-sim"))   # CARDSIM_ROOT: another output root
 ASSASSIN_TAG = r"F:\dev\maple-corpus\work\20261126_200826_2#0\self_tag_gray.npy"
 
 
@@ -36,8 +37,7 @@ def main():
     ap.add_argument("--name", default=None)
     ap.add_argument("--self-tag", default="assassin", help="`assassin` (Beeperz's), `none` (the warrior's), or a path")
     a = ap.parse_args()
-    if a.variant != "exact":
-        M.parse(a.variant)
+    M.check(a.variant)
     name = a.name or (a.variant if a.t1 >= 1e9 and a.t0 == 0 else f"{a.variant}_{a.t0:g}-{a.t1:g}")
     import dump
     import frames as rec

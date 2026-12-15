@@ -15,6 +15,7 @@ REF / SIM: `track` = the plan's kept replay (CORPUS/work/SESSION#K/track), anyth
 Outputs CORPUS/work/card-sim/cmp_<cap>_<sim>_vs_<ref>.json (with the frames of every outlier) + a printed summary.
 """
 import argparse
+import os
 import json
 import pickle
 import re
@@ -26,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-SIM = Path(r"F:\dev\maple-corpus\work\card-sim")
+SIM = Path(os.environ.get("CARDSIM_ROOT", r"F:\dev\maple-corpus\work\card-sim"))   # CARDSIM_ROOT: another output root
 CORPUS_WORK = Path(r"F:\dev\maple-corpus\work")
 PLAY_H, SW = 700, 1366
 

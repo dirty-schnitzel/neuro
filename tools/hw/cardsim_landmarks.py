@@ -2,7 +2,9 @@
 scene model's landmarks that match at the TRUE camera (the exact kept replay's C), per variant and per tolerance -
 Scene.register called directly (radius 0 = the true camera only; radius 12 = the best offset near it and how far off).
 
-    python tools/hw/cardsim_landmarks.py [CAP] [--n 60] [--variants a,b,...]
+    python tools/hw/cardsim_landmarks.py [CAP] [--n 60] [--variants a,b,...] [--kept NAME]
+
+--kept: the exact replay whose C is the true camera (default `track`; a card-sim dump NAME: its folder under SIM).
 
 Nothing in the Perceiver is changed or run: this only says how far the landmark test is from its min_share (0.2) on
 these frames, and at which tolerance it would hold. No UI mask (the play area, rows 0-699, minimap included).
@@ -32,10 +34,14 @@ def main():
     ap.add_argument("cap", nargs="?", default="20261126_202434_4#0")
     ap.add_argument("--n", type=int, default=60)
     ap.add_argument("--variants", default=None)
+    ap.add_argument("--kept", default="track")
     a = ap.parse_args()
     import dump
     import frames as rec
     import run as replay
+    from cardsim_dump import kept_dir
+    if a.kept != "track":
+        dump.KEPT = str(kept_dir(a.kept, a.cap))
     c = rec.clip(a.cap)
     rows = [r for r in dump.rows(a.cap) if r["C"] is not None]
     pick = [rows[i] for i in np.linspace(0, len(rows) - 1, a.n).round().astype(int)]
@@ -68,7 +74,7 @@ def main():
         res["v"][v] = {str(t): {k: w for k, w in d.items() if k not in ("true", "best")} for t, d in out.items()}
         print(f"{v:18s} " + " | ".join(line[:4]), flush=True)
         print(f"{'':18s} " + " | ".join(line[4:]), flush=True)
-    p = SIM / f"landmarks_{a.cap.replace('#', '_')}.json"
+    p = SIM / f"landmarks_{a.cap.replace('#', '_')}{'' if a.kept == 'track' else '_' + a.kept}.json"
     p.write_text(json.dumps(res, indent=1), encoding="utf-8")
     print("->", p)
 

@@ -144,7 +144,10 @@ F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not n
   0.53-0.56, p99 1.2, max 1.5 of the native frame's, without growing errors (the inverse's row sum is 1.0), 0.23 ms on
   the GPU untuned - except beside clipped pixels (Y 0 or 255: 1.4-1.7 % of the window, 5.3-7.5 % with their 3 px
   neighbours), where 23-29 % stay more than 4 off.
-- **Not measured:** today's perception on this picture; the delay (P4); a long run.
+- **Later the same day (PLAN-card-perception, findings 2 and 6):** the brightness arithmetic is known exactly, every byte of
+  pictures 3 and 4 (`card_exact.py`; U / V within 1). **cv2's DirectShow read gives converted BGR whatever is asked, never
+  the raw YUY2**: the even gaps above are of that converted stream.
+- **Not measured:** the delay (P4); a long run.
 
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
