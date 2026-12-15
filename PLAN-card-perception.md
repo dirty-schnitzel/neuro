@@ -166,8 +166,20 @@ lost tag". ms, p50 / p90 / p99 / max:
 - **Not in these numbers:** the card's read itself (another thread; not measured with the tick), the utility brain (0.1 ms
   in its own bench) and the live events.
 
-**The gate's measurement** (2026-12-15, the plan manager; `speed_gate.sh`, `speed_gate.txt`): RUNNING - filled in before
-step 1 starts.
+**The gate's measurement** (2026-12-15, the plan manager; `speed_gate.sh`, `speed_gate.txt`): today's
+code and the card version back to back, 58 s a run, lost-tag ticks left out as above; two parts of Ant Tunnel IV three
+times each, Perion twice. ms:
+
+| | Today's, p50; p99 (the runs' range) | Card, p50; p99 (range) | The card's share, p50; p99 | Over 33.3 ms (today's; card) |
+|---|---|---|---|---|
+| Ant Tunnel IV, 6 pairs | 16.8-19.3; 22.6-25.7 | **21.3-23.2; 27.3-29.1** (max 34.7) | +3.0 to +4.5; +2.5 to +4.9 | 0; **1 of 9,635** |
+| Perion (clouds), 2 pairs | 21.8-22.3; 45.0-45.3 | 25.5-25.7; 40.5-40.7 | +3.2 to +3.9; -4.6 to -4.5 | 61 of 3,458; 138 of 3,456 |
+
+**The gate set from it (step 3), on the card version's own speed:** p99 <= 31 ms (the worst run, 29.1, plus the runs' whole
+spread, 1.8; the 30 proposed first left 0.9 ms) and at most 1 tick in 1,000 over 33.3 ms, over the whole 10 minutes
+(measured 0.1 in 1,000). Not in these runs: the card's read in its thread, the live events, the utility brain. **A control, so
+that the machine's state cannot fail it:** the same day `cardspeed.py` runs today's code on Ant Tunnel IV (240 s, 60 s long);
+its p99 over 27 ms = the machine, not the code: put that right first, then grade.
 
 ### 6. Reading the card
 - **cv2 does not give the card's planes:** OpenCV 5's DirectShow read returns converted BGR whatever is asked (raw mode
@@ -215,9 +227,9 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 ## Steps (one executor session each)
 | # | Builds | Gate |
 |---|---|---|
-| 1 | **The card's frames.** `neuro/card/space.py` (the exact integer model for simulating, the linear part for comparing), `neuro/card/source.py` (raw YUY2, the newest frame and its time; the game window found by itself at any column), `record --card` (raw planes, lossless, readable by `tools/perc/frames.py`), **with the keys played through `neuro forward`** in its keys.jsonl, on the frames' clock (forward keeps the board's port; how the two meet is the session's choice, and forward without a recording behaves as today), **and a live window while it runs** (the card is then not free for ffplay, and the user plays by that picture): it shows the newest frame only, drops what it cannot show, and never waits for the encoder or the disk. **The delay, measured part by part** (PLAN-second-pc P4's Notepad half): 200 key presses into Notepad on the second PC, each from the hook to the board's answer, to the first card frame that shows it, to this PC's screen showing it - the last for ffplay with the user's options, ffplay with leaner ones, and `record --card`'s window | The model = the card's bytes on P1's pictures 3 and 4: Y 100 %, U / V 100 % within 1. Live 10 minutes: 59.9-60.0 frames a second, no frame's time off the card's own 60-a-second beat by more than 2 ms, none older than 34 ms when taken at 30 looks a second. The window's place right on walk3, farm2 and 3 places the user drags it to, even and odd. A recording read back = the bytes that came in. Keys: 100 presses through `neuro forward` during a recording: each one's down and up in keys.jsonl once, none added. The window open: the frame rows above still met, **and its delay while recording, frame on the card to this PC's screen, no more than the user's plain ffplay's at p50 and p90, and the user's word after 2 minutes of play**. **The rest of the delay: reported, no bar** - p50 / p90 / max of each part, what each possible speed-up saves in ms; only this PC's viewer is changed, the firmware and its poll only on the user's word |
+| 1 | **The card's frames.** `neuro/card/space.py` (the exact integer model for simulating, the linear part for comparing), `neuro/card/source.py` (raw YUY2, the newest frame and its time; the game window found by itself at any column), `record --card` (raw planes, lossless, readable by `tools/perc/frames.py`), **with the keys played through `neuro forward`** in its keys.jsonl, on the frames' clock (forward keeps the board's port; how the two meet is the session's choice, and forward without a recording behaves as today), **and a live window while it runs** (the card is then not free for ffplay, and the user plays by that picture): it shows the newest frame only, drops what it cannot show, and never waits for the encoder or the disk. The delay itself is measured before this step by its own session (`docs/prompts/card-delay.md`; its findings: PLAN-second-pc, P4): its viewer is the starting point | The model = the card's bytes on P1's pictures 3 and 4: Y 100 %, U / V 100 % within 1. Live 10 minutes: 59.9-60.0 frames a second, no frame's time off the card's own 60-a-second beat by more than 2 ms, none older than 34 ms when taken at 30 looks a second. The window's place right on walk3, farm2 and 3 places the user drags it to, even and odd. A recording read back = the bytes that came in. Keys: 100 presses through `neuro forward` during a recording: each one's down and up in keys.jsonl once, none added. The window open: the frame rows above still met, **and its delay while recording, frame on the card to this PC's screen, no more than the user's plain ffplay's at p50 and p90, and the user's word after 2 minutes of play**. |
 | 2 | **The scene side.** `neuro/card/`: landmarks, the expected scene, movers, clouds, the fit and its vote, the drops; a test for the twin pictures (Stump / Axe Stump) | **Simulated, the whole Ant Tunnel IV capture** (392 s) against its exact replay: the camera the same on every frame; mobs found >= 97.5 %, extra <= 0.4 %, wrong kinds <= 10, solid mobs with >= 200 visible px missed <= 10; drops >= 96.5 %, extra <= 0.5 %. **Real, the 62 labelled frames:** >= 219 of the 231 mobs of the maps' kinds, no clear false mob by eye; no visible mob out for one look on East Domain of Perion more often than 1 in 500. Host: `gate.py` identical, `bot speed` within noise |
-| 3 | **The readers and the whole.** Hotkeys, meters, tags on the card; `CardPerceiver`; `serve --card --observe` (nothing pressed; the trackers and events run) | **Simulated:** hotkeys, HP, MP, EXP: no wrong value, >= 99.9 % read; meters >= 99 % found, fills equal; the Lie Detector sections as exact. The trackers' graders on the whole capture: live mobs found within 1.5 points of the exact replay, deaths and drops within 2 %, casts the same, the id kept across a cover within 5 points. **Real:** the replays of finding 3 made again: no look without a camera, HUD 100 %, our tag within 1 point of finding 3's. **Speed, live, 10 minutes, the game of the second PC on screen:** without the ticks of a lost tag, on a map without clouds: p99 <= 30 ms and at most 1 tick in 1,000 over 33.3 ms (TO BE SET from finding 5's gate measurement) |
+| 3 | **The readers and the whole.** Hotkeys, meters, tags on the card; `CardPerceiver`; `serve --card --observe` (nothing pressed; the trackers and events run) | **Simulated:** hotkeys, HP, MP, EXP: no wrong value, >= 99.9 % read; meters >= 99 % found, fills equal; the Lie Detector sections as exact. The trackers' graders on the whole capture: live mobs found within 1.5 points of the exact replay, deaths and drops within 2 %, casts the same, the id kept across a cover within 5 points. **Real:** the replays of finding 3 made again: no look without a camera, HUD 100 %, our tag within 1 point of finding 3's. **Speed, live, 10 minutes, the game of the second PC on screen:** without the ticks of a lost tag, on a map without clouds: p99 <= 31 ms and at most 1 tick in 1,000 over 33.3 ms, after the control run (finding 5, "The gate set from it") |
 | 4 | **Live, graded.** The footage below recorded and labelled; P4's delay taken off the frames' times; the trackers' thresholds looked at only where a row misses | On the assassin's card footage against the labels: mobs >= 95 % of the map's kinds outside the masked rectangles, no false mob on 2 looks in a row, our feet within 3 px on >= 95 %; a cast for >= 95 % of the MP steps that are a skill's price; each Lie Detector over the bar on every frame it shows. Any tracker change: a numbered finding for the user |
 
 ## Stop rules
@@ -234,7 +246,7 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
   standard graphics settings, chat minimized, minimap open; 20 s standing still first; 2 potions, some loot, a rope.
   **Played through `neuro forward`, so the keys are logged:** casts and "hit by us" cannot be graded without them, and
   neither recording of 2026-12-15 has any. (b) A Lie Detector of each kind that shows up, from its first second.
-- **P4 (PLAN-second-pc):** the 200 key presses in Notepad in step 1; the 100 jumps before step 4, about 5 minutes.
+- **P4 (PLAN-second-pc):** the delay session before step 1 (`docs/prompts/card-delay.md`), about 20 minutes.
 
 ## Questions for the user
 All four answered 2026-12-15: "Decided by the user".
@@ -255,7 +267,7 @@ the prototype. Measure step N's gate with the prototype's tools pointed at the n
 session uses the GPU. Report each gate row beside the plan's number. A missed row: the stop rules. PyAV is OK'd for .venv
 (step 1, pinned in requirements.txt); ask before any other package. End with the handoff skill.
 ```
-- **Step 1 (Opus, medium)** adds: "Needs the card plugged in and the user at the second PC for about 25 minutes; ask for them when you are ready, not before. First the open
+- **Step 1 (Opus, medium)** adds: "Needs the card plugged in and the user at the second PC for about 20 minutes; ask for them when you are ready, not before. First the open
   item of finding 6: raw bytes at an even rate; show the user the numbers of the candidates before building on one. The
   model is tools/hw/card_exact.py (brightness exact); the window is found on the HUD's fixed pictures. The keys
   played through neuro forward go into the recording (finding 6): never start or stop the user's running `neuro forward`
@@ -271,4 +283,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
   mobs on 2026-12-15)."
 
 ## Status
-APPROVED 2026-12-15 (the four answers above). Next: step 1 (Opus, medium), in the `card-build` worktree.
+APPROVED 2026-12-15 (the four answers above). Next: the delay session (`docs/prompts/card-delay.md`, on `card-p1`), then step 1 (Opus, medium), in the
+`card-build` worktree.
