@@ -1,4 +1,4 @@
-# PLAN-dashboard - DRAFT 2026-12-15 (open: the Record button's start, the word on the second mock-up; then PROPOSED)
+# PLAN-dashboard - PROPOSED 2026-12-15 (every question answered; waits for the user's OK)
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
@@ -18,7 +18,7 @@ the utility brain's two levels - which goal (Potion, Combat ...), and which acti
 - Two picture sources: card mode is the main one; local mode is optional, the real window **snapped** into the
   FHD monitor's top-right corner (client at (-1366, 261) on today's layout) and **snapped back on exit**.
 - The first version: buttons for every function of the bot and exit, the running log, the utility AI's scoreboard
-  at both tiers, a title widget ("NEUROMAPLE" in an open-licence font over Henesys Hunting Ground as 8-bit art).
+  (asked at both tiers; since 2026-12-15 Combat's alone, the other goals later), a title widget ("NEUROMAPLE" in an open-licence font over Henesys Hunting Ground as 8-bit art).
 - The look: an addition to the game's own UI - the quickslot keys' white as the base, buttons in the status bar's
   colours, every colour taken from the game's pixels.
 - A customizable layout: a menu of every widget, drag and drop anywhere in the L. Other screen sizes: nice to have.
@@ -212,11 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up, second round** (2026-12-15, the user's answers; `tools\dash\layout\mockup.py`, its added data
+**The mock-up, third round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
 `tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
-`...\mock\mockup2_1920x1080.png` = the first version; `mockup2_1920x1080_boxes.png` = with step 5's boxes;
-`title\fonts_with_map.png` = the title widget in the eight fonts. The gear is drawn for step 7. All 33 colours are
-entries of `palette.json` (the script stops otherwise). The first round: `mockup_1920x1080.png`.
+`...\mock\mockup3_1920x1080.png` = the first version; `mockup3_1920x1080_boxes.png` = with step 5's boxes. The gear
+is drawn for step 7. All 33 colours are entries of `palette.json` (the script stops otherwise). The earlier rounds:
+`mockup_1920x1080.png`, `mockup2_1920x1080.png`; the fonts: `title\fonts_with_map.png`.
 
 ## The design
 
@@ -239,11 +239,11 @@ no socket in the bot. `neuro/dash/channel.py` (no Qt in it) is the only code bot
   step 5 the `draw` list. The dashboard shows what the record holds and nothing else - so **a finished run can be
   replayed into the same blocks** (`tools\dash\replay.py RUN`: its ticks and its video at real time). The replayer
   is how every dashboard step is gated without the game.
-- **The decision log grows** (M2: +17 microseconds p50, +767 bytes): `options` = every goal's rows on every tick
-  (name, target, gain, secs, V, habit, u, p, and Combat's side / turn / gain before touch / touch / habit parts);
-  Combat's `terms` get `turned` (the turn mark's mob ids), `state` (deciding / air / swing / approach / again /
-  wait / unseen - the brain says it, the dashboard does not infer it) and `due`; tier 1 gets the margin and the stay
-  left. A change of the log only: no decision may change (gate G1.2).
+- **The decision log grows** (M2, Combat's part of it: under +17 microseconds p50 and +767 bytes, which were every
+  goal's): `options` = Combat's rows on every tick (name, target, gain, secs, V, habit, u, p, side, turn, gain before
+  touch, touch, habit parts); Combat's `terms` get `turned` (the turn mark's mob ids), `state` (deciding / air /
+  swing / approach / again / wait / unseen - the brain says it, the dashboard does not infer it) and `due`. A change
+  of the log only: no decision may change (gate G1.2). The other goals' rows come with their widget, later.
 - **The snapshot also carries** (M8, M9; nothing new is computed): the Motor's key-downs and key-ups since the last
   tick and the keys down now - they go into the tick record too, which closes "a utility run logs no physical keys";
   `ExpMeter`'s total, session rate and last-5-minutes rate; the tick's parts and the gap to the tick before.
@@ -256,6 +256,12 @@ no socket in the bot. `neuro/dash/channel.py` (no Qt in it) is the only code bot
   header names the program. One writer a block: a second program started beside a running one says so and runs
   without the channel. A recording started by the button gets the label **`ui-recording`** (beside `record`'s own
   `--label` words); one started by its key is as today.
+- **Record with neither program running** (the user: "start neuro record and record"): the dashboard starts `python -m
+  neuro record` as a child (no console window; its lines come through the log block), with the dashboard's own
+  `--character`; the button reads "starting" until the child's heartbeat; then the focus goes back to the game and
+  `rec_start` is written - one click. After Rec stop and the filing's start the dashboard quits the child it
+  started, so that a `serve` started later finds the blocks free; its Exit does the same. It never quits a `record`
+  the user started, except by Exit.
 - **Commands:** `hunt`, `stop`, `rec_start`, `rec_stop`, `mark`, `mode` = serve's F7, F8, F5, F6, F9, F10 (in
   `record`: `rec_start`, `rec_stop` = its F7, F8), through a `Hotkeys` subclass whose `pressed(name)` is true for a
   key's edge or one pending command of that name, so every existing branch works unchanged; and the new `flag`,
@@ -305,28 +311,32 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
   enabled by the program's kind and phase (with `record` running: Record, Rec stop, Exit); pressed, it stays down
   until the ack; no ack in 0.5 s -> "no answer". **Exit** sends `quit` (serve ends as on Ctrl+C: keys released, a
   running recording filed), waits up to 2 s for the heartbeat to stop, snaps the game back and closes.
-- **Status:** the map, the character, the bot's phase, the mode, the run time, the tick's ms, HP and MP as the
-  game's own gauges, the EXP points (no percentage: not read); and the bot's pulse - "bot ok" (heartbeat under 0.5 s old), "bot busy: <phase>", "bot not
-  answering N s" (red), "no bot".
-- **Goals (tier 1):** a row a goal - G as a gauge with its number (no option = an empty trough), V, urge, urgent,
-  the best option, the goal's own terms in one line, a sparkline of G over the last 10 s; the active goal marked;
-  the margin and the stay left.
+- **Status:** the map, the character, the bot's phase, the mode, the run time, the tick's ms, the mobs tracked; and
+  the bot's pulse - "bot ok" (heartbeat under 0.5 s old), "bot busy: <phase>", "bot not answering N s" (red), "no
+  bot". No HP / MP / EXP bars (the user: "redundant and viewable from the game").
+- **No goals tile** (the user: "remove the potion and other goals completely for now, to be added later"): the other
+  goals' scoreboard (G, V, urge, urgent, the margin) joins the pool later; its drawing is in the second round.
 - **Combat (tier 2):** this tick's options, on every tick - option, target, gain, secs, V, habit, u, p (p also a
   bar). **Three markers**, because they differ (M2): "best V" (sets the goal's G), "top u", "drawn" (kept, greyed,
   with its age, until the next draw). A header line: the tick's state from the brain (deciding / in the air / in a
   swing / approach / wait), the context, rho, **what was played** (the acts sent) and "the drawn shot was not
   played" when so. Outside a decision tick u and p carry the label "if it chose now". Beside the table "Combat
-  now": facing, the turn mark, the box, free at, the approach. One line "last shot: <option> at <target>, N s ago",
+  now": the goal's G, facing, the turn mark, the box, free at, the approach. One line "last shot: <option> at <target>, N s ago",
   since "wait" is the only option most of the time.
 - **EXP:** an hour over the session, an hour over the last 5 minutes, the total.
 - **Keyboard:** a plain keyboard without the number pad, no bindings on it; the keys the bot holds are lit (the
   Motor's sends, so it works with the keys going to another PC). A tap shorter than a repaint is lit for one repaint.
-- **Keys:** the presses one above the other, newest at the bottom: the time, the key, how long it was held.
+- **Keys:** right beside the keyboard, small: the presses one above the other, newest at the bottom - the key, how
+  long it was held ("down" while it is).
 - **Tick:** this tick's parts as one stacked bar against the 33.3 ms period with their numbers, and the last 300
   ticks with the late ones marked (a gap over 40 ms), their count and the longest.
 - **Log:** the ring's lines (the bot's own and the brain's events), time in grey, wrapped, newest at the bottom, 5,000 kept, the wheel scrolls it.
 - **Title:** a picture made once: NEUROMAPLE in Press Start 2P, the EXP yellow with black borders, over the banner's 8-bit map (9 platforms of Henesys Hunting
   Ground I, `title\maps\hg1_banner_rows_9p_s2586_nodrophide.txt`) (`tools\dash\title\`), in the palette's colours.
+
+**Where they sit** (the user, third round): the column, from the top - Title, Controls, Status, EXP, the Keyboard
+with the Keys to its right, then free white space; the bottom row from the right - the Log, Combat, the Tick. Free
+space is fine: nothing is stretched to fill the screen.
 
 ### D4. Abort
 What it must do: every key up now, and the bot stops acting.
@@ -373,7 +383,7 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 | # | Step | Run as | Needs the game |
 |---|---|---|---|
 | 1 | The channel and the bot's side (`serve` and `record`): the four blocks, the hooks, the commands, the phases, the grown decision log, the keys, the events, the replayer | Opus, high | the last gate rows |
-| 2 | The dashboard on the replayer: the fixed layout, the look, the ten widgets of D3 | Opus, high | no |
+| 2 | The dashboard on the replayer: the fixed layout, the look, the nine widgets of D3, Record's own start of `neuro record` | Opus, high | G2.6 only |
 | 3 | Local mode: the snap and its guard, the masked full-screen window, the focus given back, no popups; live | Opus, high | yes |
 | 4 | The abort, both key paths | Opus, medium | no (a key hook) + one live check |
 | 5 | The bot's boxes, both modes | Opus, high | yes |
@@ -409,10 +419,10 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 - G1.7 A recording by the button in `serve` (in a hunt and between hunts) and in `neuro record`: filed in the bank
   with the label `ui-recording`; one by the key without it. `record` beside a running `serve`: no block written.
 
-**Step 2 - gates** (all on the replayer; no game).
+**Step 2 - gates** (on the replayer, no game, but for G2.6).
 - G2.1 The board at 1920x1080 (QTest, offscreen): the fixed layout as the mock-up's; no tile over the hole or outside
   the L; no strip, X or grip; **0 top-level windows beside the board** after every button was clicked.
-- G2.2 The widgets show the record: on 200 sampled ticks of G1.3's hunt, replayed, a test hook's dump of what Goals,
+- G2.2 The widgets show the record: on 200 sampled ticks of G1.3's hunt, replayed, a test hook's dump of what
   Combat, Status, EXP and Tick show equals `ticks.jsonl` (0 mismatches, the three markers and "played" included);
   the Log's lines equal `log.txt`'s and the Keys' rows `keys.jsonl`'s, 0 lost, 0 repeated; every press lit its key.
 - G2.3 Cost on a real screen, 10 minutes: the dashboard's process <= 10 % of one core at p50 without the picture
@@ -420,6 +430,9 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 - G2.4 Every colour of the theme is an entry of the palette file kept in `assets/dash/` with its source (a test);
   the font's licence file is beside the font; `StatusBar.img` is in the client export's script.
 - G2.5 By the user's eye: the screen against the approved mock-up.
+- G2.6 Record with nothing running, on the real game: one click -> a recording filed with `ui-recording` and the
+  character given; click to recording started, reported (n >= 5); after Rec stop no child process is left; with a
+  `serve` or a `record` running no child is started.
 
 **Step 3 - gates.**
 - G3.1 On the stand-in window (`tools\dash\window\standin.py`) with the REAL dashboard: **0 differing pixels** of
@@ -489,7 +502,7 @@ record's on sampled ticks; the paint's cost; the user's eye).
 
 ## What this plan does NOT do
 - No live map (PLAN-livemap.md). No card reader in `neuro/` and no change to perception. No mouse.
-- The dashboard does not start the bot (it attaches to a running `serve`); a "start bot" button with a saved
+- The dashboard does not start the bot (it attaches to a running `serve`; only `neuro record` is started by it); a "start bot" button with a saved
   command line is easy to add later.
 - No new reader and no new counter for the rates (the user: "no perception changes"): no kills, no level percentage,
   no mesos, no hits a kill - to rethink after the first version, from M9.
@@ -548,8 +561,12 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    widgets are unlocked, deletable and you can choose which widgets from a pool of available widgets - this doesn't
    have to be present at the first prototype and can be done at a later step".
 
-**Still open:** the word on the second mock-up (7); whether the Record button, with neither `serve` nor `record` running, starts `neuro
-record` itself (as written here it does not: the dashboard attaches to what runs).
+   The third round's words: "remoe the hp/mp/exp bar it's redundant and viewable from the game"; "lets remove the
+   potion and other goals completely for now, to be added later start with only combat utility tracking"; "pressed
+   keys scroll should be adjacent (to the right) of the keyboard itself, and smaller"; "bottom right is the bot log,
+   next to it the combat scoreboard, and then ticks"; "you don't have to fully fill the screen, its okay to leave some
+   white space if there aren't enough widgets at the moment". -> `mockup3_1920x1080.png`.
+8. **Record with neither program running:** "start neuro record and record" (D1).
 
 ## Session prompts
 Each is pasted as it is. Every executor: follow the step's gates exactly, stop with numbers when one fails, no
@@ -569,14 +586,14 @@ are live with the user - ask for the game when the rest is green. Stop rules 2, 
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`mockup.py` first - `mockup2_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`tools\dash\layout\` (`mockup.py` first - `mockup3_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
 `theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
-the chosen font with its licence file, the title's picture), D3's ten widgets in the mock-up's fixed layout
+the chosen font with its licence file, the title's picture), D3's nine widgets in the mock-up's fixed layout
 (borderless, no edit mode: step 7's), and `python -m neuro dash --mode card | local | window` (`window` = a plain window for development). Every
 widget reads only the blocks; develop and gate on `tools\dash\replay.py` with the hunt of step 1's
 gate G1.3 (its folder: step 1's report). Add
-`StatusBar.img` to the client export's script. Gates G2.1-G2.5; for G2.5 show the user a grab of the real screen
+`StatusBar.img` to the client export's script. Build Record's start of `neuro record` (D1). Gates G2.1-G2.6; G2.6 needs the game; for G2.5 show the user a grab of the real screen
 beside the mock-up. Stop rules 5, 8."
 
 **Step 3.** "You are the executor of PLAN-dashboard.md step 3 (local mode). Read M3, D2's 'Local mode's window' and
@@ -619,5 +636,5 @@ the user".
 (none yet)
 
 ## Status
-DRAFT 2026-12-15: measured, designed, every question answered but the Record button's start; the second mock-up is with
-the user. With that answer and their word on the mock-up: PROPOSED. Nothing built in `neuro/`.
+PROPOSED 2026-12-15: measured, designed, every question answered, the third mock-up with the user. Waits for their OK
+on the plan and the mock-up; then step 1. Nothing built in `neuro/`.

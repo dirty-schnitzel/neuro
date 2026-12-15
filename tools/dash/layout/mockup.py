@@ -1,6 +1,6 @@
-"""The dashboard's mock-up, second round (the user's answers of 2026-12-15: borderless widgets, the settings gear, the
-keyboard and the key log, EXP, the tick's budget, the brain's events in the log): the snapping board (proto_grid.Board) dressed in the game's own colours and
-filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
+"""The dashboard's mock-up, third round (the user's answers of 2026-12-15: borderless widgets, the settings gear, the
+keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
+/ EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
 Inputs (F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\): frame.png (the game picture), u.json (the brain's
 decision log), tick.json (the whole tick record), status.json, log_tail.txt, u_series.json (300 ticks of G);
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup2_1920x1080.png (the first version: no boxes),
-mockup2_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup3_1920x1080.png (the first version: no boxes),
+mockup3_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -227,7 +227,7 @@ class Controls(QWidget):
 class Status(QWidget):
     def __init__(self, theme):
         super().__init__()
-        self.setMinimumSize(200, 80)
+        self.setMinimumSize(200, 60)
 
     def paintEvent(self, e):
         s = D["status"]
@@ -247,94 +247,6 @@ class Status(QWidget):
         line = (f"run {s['run_time_s']['value']:.1f} s    tick {s['tick_ms']['value']} ms    "
                 f"brain {s['brain_ms']['value']:.2f} ms    mobs tracked {s['mobs_tracked']['value']}")
         text(p, (10, 40, w - 20, 16), line, "ink", 11, mono=True)
-        # the status row: gloss over slate, as the game's
-        band = QRectF(0, self.height() - 40, w, 40)
-        g = QLinearGradient(0, band.top(), 0, band.bottom())
-        g.setColorAt(0, C("strip_top"))
-        g.setColorAt(0.25, C("strip_mid"))
-        g.setColorAt(1, C("strip"))
-        p.fillRect(band, QBrush(g))
-        y0 = band.top() + 4
-        hp, mp = s["hp"]["value"], s["mp"]["value"]
-        cw = (w - 30) / 3
-        for i, (lab, (now, mx), kind) in enumerate([("HP", hp, "hp"), ("MP", mp, "mp")]):
-            x = 10 + i * (cw + 5)
-            text(p, (x, y0, 30, 16), lab, "white", 13, True)
-            lw = QFontMetrics(F(13, True)).horizontalAdvance(lab)
-            bracket(p, x + lw + 3, y0, f"{now}/{mx}")
-            gauge(p, QRectF(x, y0 + 18, cw, 13), now / mx, kind)
-        x = 10 + 2 * (cw + 5)
-        text(p, (x, y0, 40, 16), "EXP.", "white", 13, True)
-        text(p, (x + 38, y0, cw, 16), f"{s['exp_points']['value']:,}", "white", 11)
-        p.end()
-
-    def feed(self, k):
-        pass
-
-
-# ------------------------------------------------------------------------------------------------ goals
-class Goals(QWidget):
-    def __init__(self, theme):
-        super().__init__()
-        self.setMinimumSize(200, 80)
-
-    def paintEvent(self, e):
-        u, series = D["u"], D["series"]
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        w = self.width()
-        cols = {"goal": (10, 92), "G": (104, 112), "V": (216, 40), "urge": (258, 40), "urgent": (312, 46),
-                "spark": (362, w - 372)}
-        p.fillRect(QRectF(0, 0, w, 20), C("panel"))
-        for k, (x, cw) in cols.items():
-            lab = {"spark": "G over the last 300 ticks", "urgent": "urgent"}.get(k, k)
-            al = Qt.AlignRight | Qt.AlignVCenter if k in ("V", "urge") else Qt.AlignLeft | Qt.AlignVCenter
-            text(p, (x, 0, cw, 20), lab, "ink", 11, True, align=al)
-        gmax = max(r["G"]["combat"] for r in series if r["G"]["combat"] is not None)
-        rows = list(u["goals"].items())
-        rh = (self.height() - 22) / len(rows)
-        for n, (name, g) in enumerate(rows):
-            y = 21 + n * rh
-            if n:
-                p.fillRect(QRectF(6, y - 1, w - 12, 1), C("panel"))
-            if name == u["fg"]:
-                p.fillRect(QRectF(0, y + 2, 4, rh - 4), C("yellow"))
-            text(p, (cols["goal"][0], y + 3, 92, 18), name, "ink", 12, True)
-            bx = cols["G"][0]
-            gauge(p, QRectF(bx, y + 7, 66, 11), None if g["G"] is None else g["G"] / gmax, "mp")
-            text(p, (bx + 68, y + 3, 42, 18), fmt(g["G"]), "ink", 12, mono=True,
-                 align=Qt.AlignRight | Qt.AlignVCenter)
-            text(p, (cols["V"][0], y + 3, 40, 18), fmt(g["V"]), "ink", 12, mono=True,
-                 align=Qt.AlignRight | Qt.AlignVCenter)
-            text(p, (cols["urge"][0], y + 3, 40, 18), fmt(g["urge"]), "ink", 12, mono=True,
-                 align=Qt.AlignRight | Qt.AlignVCenter)
-            text(p, (cols["urgent"][0], y + 3, 46, 18), "yes" if g["urgent"] else "no",
-                 "red" if g["urgent"] else "grey", 11, True)
-            t = g["terms"]
-            if name.startswith("potion"):
-                second = (f"state {t['state']}  ·  share {t['share']:.2f} against line {t['line']:.2f}  ·  "
-                          f"{t['left']} left  ·  best -")
-            else:
-                face = {1: "right", -1: "left"}.get(t["facing"], str(t["facing"]))
-                second = (f"best: {g['best']}  ·  facing {face}  ·  box {t['box']}  ·  walk {t['walk']}  ·  "
-                          f"dry {t['dry']}")
-            text(p, (cols["goal"][0] + 2, y + 22, w - 20, 16), second, "slate", 11)
-            # the sparkline
-            sx, sw = cols["spark"]
-            vals = [r["G"][name] for r in series]
-            sr = QRectF(sx, y + 4, sw, 16)
-            p.fillRect(sr, C("panel"))
-            if all(v is None for v in vals):
-                text(p, sr, "G is null on all 300 ticks", "grey", 10,
-                     align=Qt.AlignCenter)
-            else:
-                pts = [QPointF(sx + i * sw / (len(vals) - 1), sr.bottom() - 1 - (v / gmax) * (sr.height() - 2))
-                       for i, v in enumerate(vals) if v is not None]
-                p.setPen(QPen(C("blue"), 1.3))
-                p.drawPolyline(QPolygonF(pts))
-                p.setPen(Qt.NoPen)
-                p.setBrush(C("accent"))
-                p.drawEllipse(pts[-1], 2.5, 2.5)
         p.end()
 
     def feed(self, k):
@@ -403,7 +315,7 @@ class Combat(QWidget):
         p.setBrush(C("panel"))
         p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 3, 3)
         text(p, (r.x() + 10, r.y() + 4, pw - 20, 18), "Now", "ink", 12, True)
-        rows = [("state", "deciding"), ("facing", {1: "right", -1: "left"}.get(t["facing"], "-")),
+        rows = [("state", "deciding"), ("G (its score)", fmt(u["goals"]["combat"]["G"])), ("facing", {1: "right", -1: "left"}.get(t["facing"], "-")),
                 ("turn mark", "none"), ("box [left, right]", str(t["box"])), ("free at", f"{t['free_at']:.3f} s"),
                 ("walk / hold", f"{t['walk']} / {t['hold']}"), ("approach", "-" if t["approach"] is None
                                                                 else str(t["approach"])),
@@ -477,24 +389,23 @@ class Keyboard(QWidget):
 
 
 class KeyLog(QWidget):
-    """The presses one above the other, newest at the bottom: when, the key, how long it was held."""
+    """The presses one above the other, newest at the bottom: the key, how long it was held."""
     def __init__(self, theme):
         super().__init__()
-        self.setMinimumSize(120, 80)
+        self.setMinimumSize(100, 80)
 
     def paintEvent(self, e):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        w, h, rh = self.width(), self.height(), 21
+        w, h, rh = self.width(), self.height(), 17
         n = (h - 8) // rh
         rows = D["extra"]["keys"][-n:]
         y = h - 4 - len(rows) * rh
         for t, name, held in rows:
-            text(p, (8, y, 54, rh), f"{t:.2f}s", "grey", 11, mono=True)
             cap = CAPS.get(name, name)
-            kw = max(22, QFontMetrics(F(11)).horizontalAdvance(cap) + 14)
-            key_cap(p, QRectF(64.5, y + 2.5, kw, rh - 5), cap, held is None, 11)
-            text(p, (w - 70, y, 62, rh), "down" if held is None else f"{held * 1000:.0f} ms", "ink", 11, held is None,
+            kw = max(18, QFontMetrics(F(10)).horizontalAdvance(cap) + 10)
+            key_cap(p, QRectF(6.5, y + 1.5, kw, rh - 3), cap, held is None, 10)
+            text(p, (w - 66, y, 60, rh), "down" if held is None else f"{held * 1000:.0f} ms", "ink", 10, held is None,
                  mono=held is not None, align=Qt.AlignRight | Qt.AlignVCenter)
             y += rh
         p.end()
@@ -553,15 +464,17 @@ class Tick(QWidget):
             vals.append((lab, v, col))
             p.fillRect(QRectF(x, bar.y(), v / 33.333 * bar.width(), bar.height()), C(col))
             x += v / 33.333 * bar.width()
-        cw = (w - 20) / 2
+        nc = 3 if w > 400 else 2
+        cw = (w - 20) / nc
         for i, (lab, v, col) in enumerate(vals):
-            lx, ly = 10 + (i % 2) * cw, 44 + (i // 2) * 16
+            lx, ly = 10 + (i % nc) * cw, 44 + (i // nc) * 16
             p.fillRect(QRectF(lx, ly + 4, 8, 8), C(col))
             text(p, (lx + 13, ly, cw, 16), lab, "ink", 11)
-            text(p, (lx, ly, cw - 10, 16), f"{v:.1f}", "ink", 11, mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
+            text(p, (lx, ly, cw - (24 if nc == 3 else 10), 16), f"{v:.1f}", "ink", 11, mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
         ticks = D["extra"]["ticks"]
         late = [t[0] > 40 for t in ticks]
-        sr = QRectF(10, 98, w - 20, h - 98 - 26)
+        top_y = 50 + 16 * -(-len(vals) // nc)
+        sr = QRectF(10, top_y, w - 20, h - top_y - 26)
         p.fillRect(sr, C("panel"))
         top = 60.0
         bw = sr.width() / len(ticks)
@@ -613,7 +526,7 @@ class Log(QWidget):
         f = F(11)
         fm = QFontMetrics(f)
         tw = 58
-        wrap = self.width() - tw - 16
+        wrap = self.width() - tw - 40                   # (clear of the settings gear)
         blocks = []
         for ln in D["log"]:
             m = re.match(r"\s*([\d.]+s)\s(.*)", ln)
@@ -776,14 +689,13 @@ def overlay(img):
 SPECS = {
     "title": ("Title", Title, (548, 214), True),
     "buttons": ("Controls", Controls, (548, 72), True),
-    "status": ("Status", Status, (548, 100), True),
+    "status": ("Status", Status, (548, 62), True),
     "exp": ("EXP", Exp, (548, 50), True),
-    "goals": ("Goals", Goals, (548, 156), True),
-    "keyboard": ("Keyboard", Keyboard, (548, 182), True),
-    "log": ("Log", Log, (548, 300), True),
-    "combat": ("Combat", Combat, (900, 306), True),
-    "keylog": ("Keys", KeyLog, (190, 306), True),
-    "tick": ("Tick", Tick, (260, 306), True),
+    "keyboard": ("Keyboard", Keyboard, (431, 160), True),
+    "keylog": ("Keys", KeyLog, (114, 160), True),
+    "tick": ("Tick", Tick, (548, 306), True),
+    "combat": ("Combat", Combat, (886, 306), True),
+    "log": ("Log", Log, (474, 306), True),
 }
 
 
@@ -803,16 +715,21 @@ def mock_qss(t):
 
 def arrange(b, L):
     g = 3
-    gx = L.game.left()
     y = g
-    for i in ("title", "buttons", "status", "exp", "goals", "keyboard", "log"):
-        hh = SPECS[i][2][1] if i != "log" else L.h - g - y
-        b.tiles[i].setGeometry(g, y, gx - 2 * g, hh)
-        y += hh + g
-    top = L.game.bottom() + 1 + g
-    x, right = gx, L.w - g
-    for i in ("combat", "keylog", "tick"):
-        ww = SPECS[i][2][0] if i != "tick" else right - x
+    for i in ("title", "buttons", "status", "exp", "keyboard"):
+        b.tiles[i].setGeometry(g, y, *SPECS[i][2])
+        y += SPECS[i][2][1] + g
+    k = b.tiles["keyboard"].geometry()                       # the presses right beside the keyboard
+    b.tiles["keylog"].setGeometry(k.right() + 1 + g, k.y(), *SPECS["keylog"][2])
+    top = L.game.bottom() + 1 + g                            # the bottom row: the tick, Combat, the log
+    blank = QWidget(b)                                       # free space: plain white, for the widgets to come
+    blank.setObjectName("tile")
+    blank.setAttribute(Qt.WA_StyledBackground)
+    blank.setGeometry(g, y, SPECS["title"][2][0], top - g - y)
+    blank.show()
+    x = g
+    for i in ("tick", "combat", "log"):
+        ww = SPECS[i][2][0] if i != "log" else L.w - g - x
         b.tiles[i].setGeometry(x, top, ww, L.h - g - top)
         x += ww + g
     for t in b.tiles.values():                               # borderless: no title strip, no grip outside edit mode
@@ -890,14 +807,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup2_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup3_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup2_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup2_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup3_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup3_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 
