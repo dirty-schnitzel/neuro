@@ -1,4 +1,4 @@
-"""The dashboard's mock-up, fifth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
+"""The dashboard's mock-up, sixth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
 keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
 / EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup5_1920x1080.png (the first version: no boxes),
-mockup5_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup6_1920x1080.png (the first version: no boxes),
+mockup6_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -190,18 +190,17 @@ class GameButton(QPushButton):
 
 
 class Controls(QWidget):
-    ROWS = [[("Hunt", "F7", "blue", 3), ("Stop", "F8", "black", 3), ("Record", "F5", "green", 3),
-             ("Rec stop", "F6", "grey", 3), ("Mark", "F9", "blue", 3)],
-            [("Flag", "", "key", 2), ("Mode: auto", "F10", "blue", 4), ("Character", "", "key", 3),
-             ("Abort", "", "red", 3), ("Exit", "", "slate", 2)]]
+    ROWS = [[("Hunt", "F7", "blue", 3), ("Stop", "F8", "blue", 3), ("Record", "F5", "blue", 3),
+             ("Rec stop", "F6", "blue", 3), ("Mark", "F9", "blue", 3)],
+            [("Flag", "", "blue", 2), ("Mode: auto", "F10", "blue", 4), ("Character", "", "blue", 3),
+             ("Abort", "", "red", 3), ("Exit", "", "red", 2)]]
 
     def __init__(self, theme):
         super().__init__()
         self.btn = {}
         for row in self.ROWS:
             for label, key, style, _ in row:
-                b = GameButton(label, key, style, 12 if style in ("blue", "red", "black", "green") and
-                               label not in ("Mark", "Mode: auto") else 11)
+                b = GameButton(label, key, style, 12)
                 b.setParent(self)
                 self.btn[label] = b
         self.btn["Layout"] = QPushButton(self)       # the board prototype wants one; the Gear takes its place
@@ -811,14 +810,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup5_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup6_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup5_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup5_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup6_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup6_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 

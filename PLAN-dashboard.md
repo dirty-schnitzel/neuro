@@ -212,11 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up, fifth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
+**The mock-up, sixth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
 `tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
-`...\mock\mockup5_1920x1080.png` = the first version; `mockup5_1920x1080_boxes.png` = with step 5's boxes. The gear
+`...\mock\mockup6_1920x1080.png` = the first version; `mockup6_1920x1080_boxes.png` = with step 5's boxes. The gear
 is drawn for step 7. All 33 colours are entries of `palette.json` (the script stops otherwise). The earlier rounds:
-`mockup_1920x1080.png`, `mockup2_...` to `mockup4_...`; the fonts: `title\fonts_with_map.png`.
+`mockup_1920x1080.png`, `mockup2_...` to `mockup5_...`; the fonts: `title\fonts_with_map.png`.
 
 ## The design
 
@@ -318,14 +318,15 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
 
 ### D3. The first version's widgets (the mock-up shows them with real data)
 - **Controls:** two rows - Hunt F7, Stop F8, Record F5, Rec stop F6, Mark F9; then Flag, Mode F10 (showing its value),
-  Character, and at the bottom right **Abort and Exit** (the user).
+  Character, and at the bottom right **Abort and Exit**. Abort and Exit are red, all the others blue (the user).
   Drawn like the status bar's big buttons (face, a lighter top line, darker bottom lines, white bold text). Each is
   enabled by the program's kind and phase (with `record` running: Record, Rec stop, Exit); pressed, it stays down
   until the ack; no ack in 0.5 s -> "no answer". **Exit** sends `quit` (serve ends as on Ctrl+C: keys released, a
   running recording filed), waits up to 2 s for the heartbeat to stop, snaps the game back and closes.
 - **The Character button** opens the character's file in Notepad - the path from the bot's header (the folder the bot
   runs from), without a bot the `--character`'s. Saving is all the user does: the bot reads it within about a second
-  and the log says what changed. The button is red while the file does not read. In local mode Notepad opens on the
+  and the log says what changed. The button is orange while the file does not read
+  (red is Abort's and Exit's). In local mode Notepad opens on the
   other monitor, at least 80 px from the game's picture, and **keeps the focus**: a running hunt pauses until the game is
   clicked again (it reads the file when it goes on). In card mode the hunt goes on while the file is edited.
 - **Status:** the map, the character, the bot's phase, the mode, the run time, the tick's ms, the mobs tracked; and
@@ -456,7 +457,7 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
   character given; click to recording started, reported (n >= 5); after Rec stop no child process is left; with a
   `serve` or a `record` running no child is started.
 - G2.7 The Character button opens the running bot's own file, and the `--character`'s without a bot; the button turns
-  red on a bad file and back on a good one.
+  orange on a bad file and back on a good one.
 
 **Step 3 - gates.**
 - G3.1 On the stand-in window (`tools\dash\window\standin.py`) with the REAL dashboard: **0 differing pixels** of
@@ -592,10 +593,10 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    keys scroll should be adjacent (to the right) of the keyboard itself, and smaller"; "bottom right is the bot log,
    next to it the combat scoreboard, and then ticks"; "you don't have to fully fill the screen, its okay to leave some
    white space if there aren't enough widgets at the moment". The fourth round's: "completely remove the black lines
-   between widgets, more or less even spacing between widgets". -> `mockup5_1920x1080.png`.
+   between widgets, more or less even spacing between widgets". -> `mockup6_1920x1080.png`.
    The fifth round's: "a button to edit the live character file ... manually opens the json file with notepad to be
    edited, it should be with the other buttons, after saving serve is updated"; "abort and exit should be the bottom
-   right buttons in the buttons bar". -> `mockup5_1920x1080.png`.
+   right buttons in the buttons bar". The sixth's: "change button colors: abort, exit red - the rest blue". -> `mockup6_1920x1080.png`.
 8. **Record with neither program running:** "start neuro record and record" (D1).
 
 ## Session prompts
@@ -616,7 +617,7 @@ are live with the user - ask for the game when the rest is green. Stop rules 2, 
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`mockup.py` first - `mockup5_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`tools\dash\layout\` (`mockup.py` first - `mockup6_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
 `theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
 the chosen font with its licence file, the title's picture), D3's nine widgets in the mock-up's fixed layout
@@ -666,5 +667,5 @@ the user".
 (none yet)
 
 ## Status
-PROPOSED 2026-12-15: measured, designed, every question answered, the fifth mock-up with the user. Waits for their OK
+PROPOSED 2026-12-15: measured, designed, every question answered, the sixth mock-up with the user. Waits for their OK
 on the plan and the mock-up; then step 1. Nothing built in `neuro/`.
