@@ -27,6 +27,9 @@ What it looks like: `F:\dev\maple-corpus\work\card-perception\sheet_real.png`.
      under 100 px often missed; late ticks on maps with weather clouds; the card's live read measured first in step 1.
      The Delinquent Rudolphs may be missed: the user adds them to the map's kinds later.
   4. **walk3 and farm2 are from the challenge server.**
+- 2026-12-15, step 1's additions: the key log "is ok"; "add an item to check the arduino delay and if it can be sped up,
+  playing through the card + forward-keys has noticeable delay (still playable)". The user plays at this PC: `neuro forward
+  --arduino COM8` for the keys, ffplay on the card for the picture (so ffplay holds the card: one program at a time).
 - 2026-11-30: Ant Tunnel IV style maps, the assassin; the Lie Detector and the drops are in the first version; the
   tracker, the events, the brain and the Motor stay as they are (a change to tracker code is a numbered finding the user
   approves); host play does not change.
@@ -171,6 +174,10 @@ step 1 starts.
 - **Found by the plan manager (2026-12-15), for step 1:** `neuro forward` writes no key log (its hook has only an in-memory
   list, for a bench), and the recorder's own key log sees nothing played through it: the keys are swallowed, and the game's
   window is not on this PC. Without a log step 4 could grade neither casts nor "hit by us".
+- **The delay the user feels, what is known (the plan manager):** the board's part is small - key command to Windows seeing the
+  key 5.3 ms median, 9.0 max (`docs/arduino.md`, "Timing", on this PC, without `neuro forward`'s hook); of it the 8 ms
+  keyboard poll costs about 4 ms on average, a 1 ms poll would save about 3.5 (a firmware build; the 8 ms is the user's
+  choice of 2026-12-05, the receiver's own value). Not measured: forward's hook, the second PC, the card, ffplay's window.
 - **Open, for step 1:** raw bytes AND even arrival. Candidates: ffmpeg's library inside our process (PyAV: a new
   package, the user's OK 2026-12-15), or the pipe with each frame's time taken from the card's steady 60 a second instead of
   from its arrival. Neither was tried live here.
@@ -206,7 +213,7 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 ## Steps (one executor session each)
 | # | Builds | Gate |
 |---|---|---|
-| 1 | **The card's frames.** `neuro/card/space.py` (the exact integer model for simulating, the linear part for comparing), `neuro/card/source.py` (raw YUY2, the newest frame and its time; the game window found by itself at any column), `record --card` (raw planes, lossless, readable by `tools/perc/frames.py`), **with the keys played through `neuro forward`** in its keys.jsonl, on the frames' clock (forward keeps the board's port; how the two meet is the session's choice, and forward without a recording behaves as today) | The model = the card's bytes on P1's pictures 3 and 4: Y 100 %, U / V 100 % within 1. Live 10 minutes: 59.9-60.0 frames a second, no frame's time off the card's own 60-a-second beat by more than 2 ms, none older than 34 ms when taken at 30 looks a second. The window's place right on walk3, farm2 and 3 places the user drags it to, even and odd. A recording read back = the bytes that came in. Keys: 100 presses through `neuro forward` during a recording: each one's down and up in keys.jsonl once, none added |
+| 1 | **The card's frames.** `neuro/card/space.py` (the exact integer model for simulating, the linear part for comparing), `neuro/card/source.py` (raw YUY2, the newest frame and its time; the game window found by itself at any column), `record --card` (raw planes, lossless, readable by `tools/perc/frames.py`), **with the keys played through `neuro forward`** in its keys.jsonl, on the frames' clock (forward keeps the board's port; how the two meet is the session's choice, and forward without a recording behaves as today), **and a live window while it runs** (the card is then not free for ffplay, and the user plays by that picture). **The delay, measured part by part** (PLAN-second-pc P4's Notepad half): 200 key presses into Notepad on the second PC, each from the hook to the board's answer, to the first card frame that shows it, to this PC's screen showing it - the last for ffplay with the user's options, ffplay with leaner ones, and `record --card`'s window | The model = the card's bytes on P1's pictures 3 and 4: Y 100 %, U / V 100 % within 1. Live 10 minutes: 59.9-60.0 frames a second, no frame's time off the card's own 60-a-second beat by more than 2 ms, none older than 34 ms when taken at 30 looks a second. The window's place right on walk3, farm2 and 3 places the user drags it to, even and odd. A recording read back = the bytes that came in. Keys: 100 presses through `neuro forward` during a recording: each one's down and up in keys.jsonl once, none added. The window open: the frame rows above still met. **The delay: reported, no bar** - p50 / p90 / max of each part, what each possible speed-up saves in ms; only this PC's viewer is changed, the firmware and its poll only on the user's word |
 | 2 | **The scene side.** `neuro/card/`: landmarks, the expected scene, movers, clouds, the fit and its vote, the drops; a test for the twin pictures (Stump / Axe Stump) | **Simulated, the whole Ant Tunnel IV capture** (392 s) against its exact replay: the camera the same on every frame; mobs found >= 97.5 %, extra <= 0.4 %, wrong kinds <= 10, solid mobs with >= 200 visible px missed <= 10; drops >= 96.5 %, extra <= 0.5 %. **Real, the 62 labelled frames:** >= 219 of the 231 mobs of the maps' kinds, no clear false mob by eye; no visible mob out for one look on East Domain of Perion more often than 1 in 500. Host: `gate.py` identical, `bot speed` within noise |
 | 3 | **The readers and the whole.** Hotkeys, meters, tags on the card; `CardPerceiver`; `serve --card --observe` (nothing pressed; the trackers and events run) | **Simulated:** hotkeys, HP, MP, EXP: no wrong value, >= 99.9 % read; meters >= 99 % found, fills equal; the Lie Detector sections as exact. The trackers' graders on the whole capture: live mobs found within 1.5 points of the exact replay, deaths and drops within 2 %, casts the same, the id kept across a cover within 5 points. **Real:** the replays of finding 3 made again: no look without a camera, HUD 100 %, our tag within 1 point of finding 3's. **Speed, live, 10 minutes, the game of the second PC on screen:** without the ticks of a lost tag, on a map without clouds: p99 <= 30 ms and at most 1 tick in 1,000 over 33.3 ms (TO BE SET from finding 5's gate measurement) |
 | 4 | **Live, graded.** The footage below recorded and labelled; P4's delay taken off the frames' times; the trackers' thresholds looked at only where a row misses | On the assassin's card footage against the labels: mobs >= 95 % of the map's kinds outside the masked rectangles, no false mob on 2 looks in a row, our feet within 3 px on >= 95 %; a cast for >= 95 % of the MP steps that are a skill's price; each Lie Detector over the bar on every frame it shows. Any tracker change: a numbered finding for the user |
@@ -225,7 +232,7 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
   standard graphics settings, chat minimized, minimap open; 20 s standing still first; 2 potions, some loot, a rope.
   **Played through `neuro forward`, so the keys are logged:** casts and "hit by us" cannot be graded without them, and
   neither recording of 2026-12-15 has any. (b) A Lie Detector of each kind that shows up, from its first second.
-- **P4 (PLAN-second-pc), before step 4:** 200 key presses in Notepad and 100 jumps, about 10 minutes.
+- **P4 (PLAN-second-pc):** the 200 key presses in Notepad in step 1; the 100 jumps before step 4, about 5 minutes.
 
 ## Questions for the user
 All four answered 2026-12-15: "Decided by the user".
@@ -246,7 +253,7 @@ the prototype. Measure step N's gate with the prototype's tools pointed at the n
 session uses the GPU. Report each gate row beside the plan's number. A missed row: the stop rules. PyAV is OK'd for .venv
 (step 1, pinned in requirements.txt); ask before any other package. End with the handoff skill.
 ```
-- **Step 1 (Opus, medium)** adds: "Needs the card plugged in and the user at the second PC for 15 minutes; ask for them when you are ready, not before. First the open
+- **Step 1 (Opus, medium)** adds: "Needs the card plugged in and the user at the second PC for about 25 minutes; ask for them when you are ready, not before. First the open
   item of finding 6: raw bytes at an even rate; show the user the numbers of the candidates before building on one. The
   model is tools/hw/card_exact.py (brightness exact); the window is found on the HUD's fixed pictures. The keys
   played through neuro forward go into the recording (finding 6): never start or stop the user's running `neuro forward`
