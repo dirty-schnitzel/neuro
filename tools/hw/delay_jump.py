@@ -5,8 +5,8 @@
     python tools/hw/delay_jump.py STEM --tag SECOND X Y W H [--scan N]   the numbers
 
 STEM: the run's path without its ending. The character's name tag (its box on one frame, by eye, the character
-standing) is followed on every frame around each press by its own picture. A press counts when the tag was at rest in the
-0.15 s before it and rose 20 px or more within 0.4 s; the take-off is the first frame with the tag 2 px or more above its
+standing) is looked for in the whole game window on every frame around each press, by its own picture, so the character
+may walk. A press counts when the tag's height was at rest in the 0.15 s before it and rose 20 px or more within 0.4 s; the take-off is the first frame with the tag 2 px or more above its
 rest, its time that frame's arrival on this PC. `--scan`: the jump key's scan code (default: the key pressed most often).
 The presses' time is the hook's call: forward's own part is inside the number, as it is for the player.
 """
@@ -24,6 +24,7 @@ sys.path.append(str(Path(__file__).resolve().parent))
 from delay import line  # noqa: E402
 
 W, H = 1920, 1080
+GX, GY, GW, GH = 262, 142, 1368, 640                # the game window on the second PC's desktop, without its bottom bars
 
 
 def luma(path: Path, vf: str, w: int, h: int, start: float = 0.0, n: int = 0):
@@ -62,10 +63,15 @@ def main() -> int:
     sec, x, y, tw, th = a.tag
     x, y, tw, th = int(x), int(y), int(tw), int(th)
     tpl = next(luma(mkv, "extractplanes=y", W, H, sec, 1))[y:y + th, x:x + tw]
-    px, up_, dn = 40, 130, 40                         # how far from its place the tag is looked for
-    cx, cy, cw, ch = max(0, x - px) & ~1, max(0, y - up_), (tw + 2 * px + 1) & ~1, th + up_ + dn
+    near = np.zeros(len(times) + 60, bool)            # only the frames around a press are looked at
+    for t in presses:
+        i = int(np.searchsorted(times, t))
+        near[max(0, i - 9):i + 24] = True
     ys, score = [], []
-    for g in luma(mkv, f"extractplanes=y,crop={cw}:{ch}:{cx}:{cy}:exact=1", cw, ch):
+    for i, g in enumerate(luma(mkv, f"extractplanes=y,crop={GW}:{GH}:{GX}:{GY}:exact=1", GW, GH)):
+        if i >= len(near) or not near[i]:
+            ys.append(-1)
+            continue
         _, s, _, at = cv2.minMaxLoc(cv2.matchTemplate(g, tpl, cv2.TM_CCOEFF_NORMED))
         ys.append(at[1] if s > 0.6 else -1)
         score.append(s)
