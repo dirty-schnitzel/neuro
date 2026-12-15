@@ -1,4 +1,4 @@
-# PLAN-card-perception - PROPOSED 2026-12-15 (rewritten for the MS2130; waits for the user's OK)
+# PLAN-card-perception - APPROVED 2026-12-15 (rewritten for the MS2130; the user's answers: "Decided by the user")
 
 The bot plays on the challenge server: a second PC with no software of ours, seen only through the MS2130 HDMI capture
 card. This plan makes perception run on the card's picture and fill the same facts, so the tracker, the brain and the
@@ -18,6 +18,15 @@ What it looks like: `F:\dev\maple-corpus\work\card-perception\sheet_real.png`.
 - 2026-12-15: at the very least a stable 30 looks a second: the whole tick fits in 33.3 ms in its slow ticks too.
   Later that day: "you have explicit approval to ignore latency caused by lost tag and proceed, wide maps will be fixed
   down the line".
+- 2026-12-15, the answers to the plan's four questions ("the plan can proceed"):
+  1. **Speed:** the gate is a limit on the card version's own speed ("it should be set for the card speed"), set from
+     measured runs "so it doesn't fail without reason". Today's speed without the card is measured beside it only to know
+     the card's share. The numbers: finding 5, "The gate's measurement".
+  2. **PyAV:** "yes install" - step 1 installs it in `.venv` without asking again.
+  3. **The gates with their weak spots: accepted** for the first version ("a non issue"): faint fading mobs and slivers
+     under 100 px often missed; late ticks on maps with weather clouds; the card's live read measured first in step 1.
+     The Delinquent Rudolphs may be missed: the user adds them to the map's kinds later.
+  4. **walk3 and farm2 are from the challenge server.**
 - 2026-11-30: Ant Tunnel IV style maps, the assassin; the Lie Detector and the drops are in the first version; the
   tracker, the events, the brain and the Motor stay as they are (a change to tracker code is a numbered finding the user
   approves); host play does not change.
@@ -152,12 +161,18 @@ lost tag". ms, p50 / p90 / p99 / max:
 - **Not in these numbers:** the card's read itself (another thread; not measured with the tick), the utility brain (0.1 ms
   in its own bench) and the live events.
 
+**The gate's measurement** (2026-12-15, the plan manager; `speed_gate.sh`, `speed_gate.txt`): RUNNING - filled in before
+step 1 starts.
+
 ### 6. Reading the card
 - **cv2 does not give the card's planes:** OpenCV 5's DirectShow read returns converted BGR whatever is asked (raw mode
   and YUY2 set in five orders). The conversion clips what the sharpening pushed past the limits. The even gaps P1
   measured (p50 16.7, max 18.6 ms) are cv2's; an ffmpeg pipe gives the raw bytes with uneven gaps (19.9 / 32 / 33.5 ms).
+- **Found by the plan manager (2026-12-15), for step 1:** `neuro forward` writes no key log (its hook has only an in-memory
+  list, for a bench), and the recorder's own key log sees nothing played through it: the keys are swallowed, and the game's
+  window is not on this PC. Without a log step 4 could grade neither casts nor "hit by us".
 - **Open, for step 1:** raw bytes AND even arrival. Candidates: ffmpeg's library inside our process (PyAV: a new
-  package, on the user's word), or the pipe with each frame's time taken from the card's steady 60 a second instead of
+  package, the user's OK 2026-12-15), or the pipe with each frame's time taken from the card's steady 60 a second instead of
   from its arrival. Neither was tried live here.
 
 ## Design
@@ -191,9 +206,9 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 ## Steps (one executor session each)
 | # | Builds | Gate |
 |---|---|---|
-| 1 | **The card's frames.** `neuro/card/space.py` (the exact integer model for simulating, the linear part for comparing), `neuro/card/source.py` (raw YUY2, the newest frame and its time; the game window found by itself at any column), `record --card` (raw planes, lossless, readable by `tools/perc/frames.py`) | The model = the card's bytes on P1's pictures 3 and 4: Y 100 %, U / V 100 % within 1. Live 10 minutes: 59.9-60.0 frames a second, no frame's time off the card's own 60-a-second beat by more than 2 ms, none older than 34 ms when taken at 30 looks a second. The window's place right on walk3, farm2 and 3 places the user drags it to, even and odd. A recording read back = the bytes that came in |
+| 1 | **The card's frames.** `neuro/card/space.py` (the exact integer model for simulating, the linear part for comparing), `neuro/card/source.py` (raw YUY2, the newest frame and its time; the game window found by itself at any column), `record --card` (raw planes, lossless, readable by `tools/perc/frames.py`), **with the keys played through `neuro forward`** in its keys.jsonl, on the frames' clock (forward keeps the board's port; how the two meet is the session's choice, and forward without a recording behaves as today) | The model = the card's bytes on P1's pictures 3 and 4: Y 100 %, U / V 100 % within 1. Live 10 minutes: 59.9-60.0 frames a second, no frame's time off the card's own 60-a-second beat by more than 2 ms, none older than 34 ms when taken at 30 looks a second. The window's place right on walk3, farm2 and 3 places the user drags it to, even and odd. A recording read back = the bytes that came in. Keys: 100 presses through `neuro forward` during a recording: each one's down and up in keys.jsonl once, none added |
 | 2 | **The scene side.** `neuro/card/`: landmarks, the expected scene, movers, clouds, the fit and its vote, the drops; a test for the twin pictures (Stump / Axe Stump) | **Simulated, the whole Ant Tunnel IV capture** (392 s) against its exact replay: the camera the same on every frame; mobs found >= 97.5 %, extra <= 0.4 %, wrong kinds <= 10, solid mobs with >= 200 visible px missed <= 10; drops >= 96.5 %, extra <= 0.5 %. **Real, the 62 labelled frames:** >= 219 of the 231 mobs of the maps' kinds, no clear false mob by eye; no visible mob out for one look on East Domain of Perion more often than 1 in 500. Host: `gate.py` identical, `bot speed` within noise |
-| 3 | **The readers and the whole.** Hotkeys, meters, tags on the card; `CardPerceiver`; `serve --card --observe` (nothing pressed; the trackers and events run) | **Simulated:** hotkeys, HP, MP, EXP: no wrong value, >= 99.9 % read; meters >= 99 % found, fills equal; the Lie Detector sections as exact. The trackers' graders on the whole capture: live mobs found within 1.5 points of the exact replay, deaths and drops within 2 %, casts the same, the id kept across a cover within 5 points. **Real:** the replays of finding 3 made again: no look without a camera, HUD 100 %, our tag within 1 point of finding 3's. **Speed, live, 10 minutes, the game of the second PC on screen:** without the ticks of a lost tag, on a map without clouds: p99 <= 30 ms and at most 1 tick in 1,000 over 33.3 ms (question 1) |
+| 3 | **The readers and the whole.** Hotkeys, meters, tags on the card; `CardPerceiver`; `serve --card --observe` (nothing pressed; the trackers and events run) | **Simulated:** hotkeys, HP, MP, EXP: no wrong value, >= 99.9 % read; meters >= 99 % found, fills equal; the Lie Detector sections as exact. The trackers' graders on the whole capture: live mobs found within 1.5 points of the exact replay, deaths and drops within 2 %, casts the same, the id kept across a cover within 5 points. **Real:** the replays of finding 3 made again: no look without a camera, HUD 100 %, our tag within 1 point of finding 3's. **Speed, live, 10 minutes, the game of the second PC on screen:** without the ticks of a lost tag, on a map without clouds: p99 <= 30 ms and at most 1 tick in 1,000 over 33.3 ms (TO BE SET from finding 5's gate measurement) |
 | 4 | **Live, graded.** The footage below recorded and labelled; P4's delay taken off the frames' times; the trackers' thresholds looked at only where a row misses | On the assassin's card footage against the labels: mobs >= 95 % of the map's kinds outside the masked rectangles, no false mob on 2 looks in a row, our feet within 3 px on >= 95 %; a cast for >= 95 % of the MP steps that are a skill's price; each Lie Detector over the bar on every frame it shows. Any tracker change: a numbered finding for the user |
 
 ## Stop rules
@@ -213,16 +228,7 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 - **P4 (PLAN-second-pc), before step 4:** 200 key presses in Notepad and 100 jumps, about 10 minutes.
 
 ## Questions for the user
-1. **The speed margin.** Proposed: p99 <= 30 ms and at most 1 tick in 1,000 over 33.3 ms, on maps without clouds, lost-tag
-   ticks left out. Measured on the prototype: 28.6 ms, 1 of 1,619. On the cloud maps 2-4 % of the ticks stay late (today's
-   perception: 2 %) unless the cloud finder is reworked. OK, or is the cloud finder to be done here after all?
-2. **The package for step 1:** may PyAV (ffmpeg's library for Python) be installed in `.venv` if it gives the raw bytes
-   evenly? If not, the ffmpeg pipe with computed frame times is tried alone.
-3. **The gates** of the four steps, and the losses behind them: faint fading mobs and slivers under 100 px are often
-   missed, 2.3 % of all sightings. Accepted for the first version?
-4. **Which server is in the recordings?** walk3 and farm2 show a populated world: strangers' name tags, and traders in
-   the chat with channel numbers. The plan is for your friend's challenge server only. Please confirm that these are from
-   it: step 4 records there, and PLAN-motor's M4 will press keys there.
+All four answered 2026-12-15: "Decided by the user".
 
 ## Not in this plan
 Sending keys and the guard without a local window (PLAN-motor M4-M5). Wide maps (row 4b). Event mobs (one line in the
@@ -232,16 +238,19 @@ map's list of kinds, for whoever owns that item). Windows over the game other th
 ```text
 Card perception, step N (N = 1..4). Read PLAN-card-perception.md (the findings, the design, step N's row, the stop
 rules), .claude/rules/perception.md and the docstrings of tools/perc/card/ - the prototype is the reference and its
-numbers are the plan's. Branch card-build off utility-build (merge card-p1 into it first, step 1 only), in its own
-worktree, assets/scene linked in (else nothing here runs); python = the main folder's .venv. Build only step N, test first: new
+numbers are the plan's. Branch card-build in its worktree .claude/worktrees/card-build (made by the plan
+manager off utility-build with card-p1 merged in, assets/scene linked; from step 2 on, merge utility-build's newest commit
+first); python = the main folder's .venv, run from the worktree. Build only step N, test first: new
 files in neuro/card/, in today's files only hooks whose default is today's behaviour. Do not tune: the settings are in
 the prototype. Measure step N's gate with the prototype's tools pointed at the new code; no speed number while another
-session uses the GPU. Report each gate row beside the plan's number. A missed row: the stop rules. Ask before installing a
-package. End with the handoff skill.
+session uses the GPU. Report each gate row beside the plan's number. A missed row: the stop rules. PyAV is OK'd for .venv
+(step 1, pinned in requirements.txt); ask before any other package. End with the handoff skill.
 ```
-- **Step 1 (Opus, medium)** adds: "Needs the card plugged in and the user at the second PC for 15 minutes. First the open
+- **Step 1 (Opus, medium)** adds: "Needs the card plugged in and the user at the second PC for 15 minutes; ask for them when you are ready, not before. First the open
   item of finding 6: raw bytes at an even rate; show the user the numbers of the candidates before building on one. The
-  model is tools/hw/card_exact.py (brightness exact); the window is found on the HUD's fixed pictures."
+  model is tools/hw/card_exact.py (brightness exact); the window is found on the HUD's fixed pictures. The keys
+  played through neuro forward go into the recording (finding 6): never start or stop the user's running `neuro forward`
+  yourself, ask."
 - **Step 2 (Opus, high)** adds: "Port cardspace.py, cardscene.py, cardmovers.py, cardclouds.py, cardfit.py and
   carddrops.py. The exact replay is damage\exact (Ant Tunnel IV, whole), the simulated one is yours to make in a new
   folder; misses.py, fitsweep.py, parity.py and cardlabels.py grade."
@@ -253,4 +262,4 @@ package. End with the handoff skill.
   mobs on 2026-12-15)."
 
 ## Status
-PROPOSED 2026-12-15. Next: the user's OK and answers, then step 1.
+APPROVED 2026-12-15 (the four answers above). Next: step 1 (Opus, medium), in the `card-build` worktree.
