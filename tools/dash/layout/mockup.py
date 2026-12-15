@@ -1,4 +1,4 @@
-"""The dashboard's mock-up, thirteenth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
+"""The dashboard's mock-up, fourteenth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
 keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
 / EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup13_1920x1080.png (the first version: no boxes),
-mockup13_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup14_1920x1080.png (the first version: no boxes),
+mockup14_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -518,21 +518,20 @@ class Gear(QWidget):
 
 
 class Rim(QWidget):
-    """The white part as ONE raised quickslot key: the key's flat grey rim, 1 px on top, 2 at the sides, 4 at the bottom,
-    and a white face with round corners. Beside the game it is the same key's edge: 2 px on the game's left (a side), 1 px
-    under it (a top) - beside its pixels, never on them."""
+    """The white part as ONE raised quickslot key: a white face with round corners, the key's flat grey rim around it (thin
+    on top, wider at the sides, deep at the bottom) and a dark foot under it. Beside the game it is the same key's edge:
+    a side on the game's left, a top under it - beside its pixels, never on them."""
     def __init__(self, board, L):
         super().__init__(board)
         self.L = L
         self.setGeometry(0, 0, L.w, L.h)
 
-    def paintEvent(self, e):
-        L, t, m, bt = self.L, RIM["top"], RIM["side"], RIM["bottom"]
+    def shape(self, top, side, bottom):
+        """The L with its edges moved in by these px, its corners round."""
+        L = self.L
         gx, gy = L.game.left(), L.game.bottom() + 1
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.fillRect(self.rect(), C("grey"))
-        pts = [(m, t), (gx - m, t), (gx - m, gy + t), (L.w - m, gy + t), (L.w - m, L.h - bt), (m, L.h - bt)]
+        pts = [(side, top), (gx - side, top), (gx - side, gy + top), (L.w - side, gy + top),
+               (L.w - side, L.h - bottom), (side, L.h - bottom)]
         path = QPainterPath()
         for i, (x, y) in enumerate(pts):
             (ax, ay), (bx, by) = pts[i - 1], pts[(i + 1) % len(pts)]
@@ -544,7 +543,14 @@ class Rim(QWidget):
             path.lineTo(toward(ax, ay)) if i else path.moveTo(toward(ax, ay))
             path.quadTo(QPointF(x, y), toward(bx, by))
         path.closeSubpath()
-        p.fillPath(path, C("base"))
+        return path
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.fillRect(self.rect(), C("slate"))
+        p.fillPath(self.shape(0, 0, RIM["foot"]), C("grey"))
+        p.fillPath(self.shape(RIM["top"], RIM["side"], RIM["bottom"]), C("base"))
         p.end()
 
 
@@ -730,7 +736,8 @@ SPECS = {
     "combat": ("Combat", Combat, (814, 256), True),
     "log": ("Log", Log, (456, 256), True),
 }
-RIM = {"top": 1, "side": 2, "bottom": 4}                     # the grey rim around the white part = the quickslot key's own edges
+RIM = {"top": 1, "side": 3, "bottom": 8, "foot": 2}          # the rim around the white part: the quickslot key's edges (1, 2, 4 px)
+#        made deeper for the raised look; the foot = the dark line the key stands on, the last rows of its bottom
 RIM_R = 7                                                    # the white face's corner radius (2 at the game's corner)
 SPACE = 28                                                   # the white space between widgets and at the edges
 INSET = {"title": 12, "buttons": 6, "status": 10, "exp": 10, "keyboard": 0, "tick": 10, "combat": 6, "log": 8}
@@ -849,14 +856,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup13_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup14_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup13_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup13_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup14_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup14_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 
