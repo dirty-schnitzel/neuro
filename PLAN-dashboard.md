@@ -212,11 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up, tenth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
+**The mock-up, eleventh round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
 `tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
-`...\mock\mockup10_1920x1080.png` = the first version; `mockup10_1920x1080_boxes.png` = with step 5's boxes. The gear
+`...\mock\mockup11_1920x1080.png` = the first version; `mockup11_1920x1080_boxes.png` = with step 5's boxes. The gear
 is drawn for step 7. All 33 colours are entries of `palette.json` (the script stops otherwise). The earlier rounds:
-`mockup_1920x1080.png`, `mockup2_...` to `mockup9_...`; the fonts: `title\fonts_with_map.png`.
+`mockup_1920x1080.png`, `mockup2_...` to `mockup10_...`; the fonts: `title\fonts_with_map.png`.
 
 ## The design
 
@@ -357,8 +357,8 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
 - **Title:** a picture made once: NEUROMAPLE in Press Start 2P, the EXP yellow with black borders, over the banner's 8-bit map (9 platforms of Henesys Hunting
   Ground I, `title\maps\hg1_banner_rows_9p_s2586_nodrophide.txt`) (`tools\dash\title\`), in the palette's colours.
 
-**Where they sit** (the user, rounds three to ten): the column, from the top - Title, Controls, Status, EXP, the
-Tick; the bottom row from the left - Combat, the Keyboard with the Keys to its right, the Log. Free
+**Where they sit** (the user, rounds three to eleven): the column, from the top - Title, Controls, Status, EXP, the
+Tick; the bottom row from the left - Combat, the Keyboard (450x192, in the row's middle height) with the Keys to its right, the Log. Free
 space is fine: nothing is stretched to fill the screen. Spacing "more or less even": the content starts 28 px from the
 screen's edges, the column's gaps are equal to the eye (43 px), the bottom row's are 28 px (`arrange` in `mockup.py`).
 
@@ -598,10 +598,10 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    keys scroll should be adjacent (to the right) of the keyboard itself, and smaller"; "bottom right is the bot log,
    next to it the combat scoreboard, and then ticks"; "you don't have to fully fill the screen, its okay to leave some
    white space if there aren't enough widgets at the moment". The fourth round's: "completely remove the black lines
-   between widgets, more or less even spacing between widgets". -> `mockup10_1920x1080.png`.
+   between widgets, more or less even spacing between widgets". -> `mockup11_1920x1080.png`.
    The fifth round's: "a button to edit the live character file ... manually opens the json file with notepad to be
    edited, it should be with the other buttons, after saving serve is updated"; "abort and exit should be the bottom
-   right buttons in the buttons bar". The sixth's: "change button colors: abort, exit red - the rest blue"; the seventh's: "hunt in exp yellow"; the eighth's: "add a black border just around the game window itself"; the ninth's: "switch keyboard and tick locations"; the tenth's: "switch between keyboard and combat scoreboard". -> `mockup10_1920x1080.png`.
+   right buttons in the buttons bar". The sixth's: "change button colors: abort, exit red - the rest blue"; the seventh's: "hunt in exp yellow"; the eighth's: "add a black border just around the game window itself"; the ninth's: "switch keyboard and tick locations"; the tenth's: "switch between keyboard and combat scoreboard"; the eleventh's: "enlarge the keyboard a little bit at the expense of the scoreboard, and center it on the y axis". -> `mockup11_1920x1080.png`.
 8. **Record with neither program running:** "start neuro record and record" (D1).
 
 ## Session prompts
@@ -622,7 +622,7 @@ are live with the user - ask for the game when the rest is green. Stop rules 2, 
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`mockup.py` first - `mockup10_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`tools\dash\layout\` (`mockup.py` first - `mockup11_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
 `theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
 the chosen font with its licence file, the title's picture), D3's nine widgets in the mock-up's fixed layout
@@ -672,5 +672,5 @@ the user".
 (none yet)
 
 ## Status
-PROPOSED 2026-12-15: measured, designed, every question answered, the tenth mock-up with the user. Waits for their OK
+PROPOSED 2026-12-15: measured, designed, every question answered, the eleventh mock-up with the user. Waits for their OK
 on the plan and the mock-up; then step 1. Nothing built in `neuro/`.

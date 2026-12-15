@@ -1,4 +1,4 @@
-"""The dashboard's mock-up, tenth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
+"""The dashboard's mock-up, eleventh round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
 keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
 / EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup10_1920x1080.png (the first version: no boxes),
-mockup10_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup11_1920x1080.png (the first version: no boxes),
+mockup11_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -269,14 +269,14 @@ class Combat(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         w, h = self.width(), self.height()
-        pw = 236                                       # the "Combat now" panel
+        pw = 204                                       # the "Combat now" panel
         tw = w - pw - 16
         played = " and ".join(("turn " + {1: "right", -1: "left"}[a["side"]] if a["act"] == "turn"
                                else f"{a['act']} {a['side']}") for a in u["acts"] if a["act"] == "turn")
         head = f"Combat: deciding  ·  played: turn right (facing doubt)  ·  the drawn shot was not played"
         text(p, (10, 3, tw, 18), head, "ink", 12, True)
         cols = [("", 10, 6), ("option", 18, 152), ("target", 172, 40), ("gain", 204, 44), ("secs", 250, 44),
-                ("V", 296, 48), ("habit", 346, 48), ("u", 396, 48), ("p", 456, 120), ("", 580, tw - 580)]
+                ("V", 296, 48), ("habit", 346, 48), ("u", 396, 48), ("p", 456, 94), ("", 554, tw - 554)]
         y0 = 24
         p.fillRect(QRectF(6, y0, tw, 20), C("panel"))
         for lab, x, cw in cols:
@@ -298,9 +298,9 @@ class Combat(QWidget):
                 v = o[key]
                 text(p, (x, y, cw, rh), f"{v:.{nd}f}", "red" if key == "u" and v < 0 else "ink", 12,
                      mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
-            gauge(p, QRectF(456, y + rh / 2 - 5, 70, 10), o["p"] / pmax, "exp")
-            text(p, (526, y, 44, rh), f"{o['p']:.3f}", "ink", 12, mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
-            x = 580
+            gauge(p, QRectF(456, y + rh / 2 - 5, 44, 10), o["p"] / pmax, "exp")
+            text(p, (500, y, 44, rh), f"{o['p']:.3f}", "ink", 12, mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
+            x = 554
             cy = y + (rh - 15) / 2
             if o["name"] == best_v:
                 x += chip(p, x, cy, "best V", "blue", "white") + 5
@@ -325,7 +325,7 @@ class Combat(QWidget):
         for i, (k, v) in enumerate(rows):
             yy = r.y() + 26 + i * lh
             text(p, (r.x() + 10, yy, 120, lh), k, "slate", 11)
-            text(p, (r.x() + 104, yy, pw - 108, lh), v, "ink", 12, k == "state", mono=k not in ("state",))
+            text(p, (r.x() + 94, yy, pw - 96, lh), v, "ink", 12, k == "state", mono=k not in ("state",))
         p.end()
 
     def feed(self, k):
@@ -380,7 +380,7 @@ class Keyboard(QWidget):
             for cap, name, at, w in row:
                 x = x if at is None else at
                 r = QRectF(6 + x * u + 0.5, y + 0.5, w * u - 3, rh - 3)
-                key_cap(p, r, cap, name in D["extra"]["down"], 11 if len(cap) == 1 else 9)
+                key_cap(p, r, cap, name in D["extra"]["down"], 12 if len(cap) == 1 else 10)
                 x += w
         p.end()
 
@@ -691,10 +691,10 @@ SPECS = {
     "buttons": ("Controls", Controls, (510, 84), True),
     "status": ("Status", Status, (518, 58), True),
     "exp": ("EXP", Exp, (518, 46), True),
-    "keyboard": ("Keyboard", Keyboard, (392, 170), True),
-    "keylog": ("Keys", KeyLog, (100, 170), True),
+    "keyboard": ("Keyboard", Keyboard, (450, 192), True),
+    "keylog": ("Keys", KeyLog, (100, 192), True),
     "tick": ("Tick", Tick, (518, 200), True),
-    "combat": ("Combat", Combat, (872, 256), True),
+    "combat": ("Combat", Combat, (814, 256), True),
     "log": ("Log", Log, (456, 256), True),
 }
 BORDER = 4                                                   # the black line around the game picture
@@ -732,7 +732,7 @@ def arrange(b, L):
     h = L.h - SPACE - top
     b.tiles["combat"].setGeometry(SPACE - INSET["combat"], top - 6, SPECS["combat"][2][0], h + 12)
     x = b.tiles["combat"].geometry().right() + 1 - 4 + SPACE # (Combat's own panel ends 4 px inside its tile)
-    b.tiles["keyboard"].setGeometry(x, top, *SPECS["keyboard"][2])
+    b.tiles["keyboard"].setGeometry(x, top + (h - SPECS["keyboard"][2][1]) // 2, *SPECS["keyboard"][2])  # centred
     k = b.tiles["keyboard"].geometry()                       # the presses right beside the keyboard
     b.tiles["keylog"].setGeometry(k.right() + 1 + 6, k.y(), *SPECS["keylog"][2])
     x = b.tiles["keylog"].geometry().right() + 1 - 6 + SPACE - INSET["log"]
@@ -820,14 +820,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup10_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup11_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup10_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup10_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup11_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup11_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 
