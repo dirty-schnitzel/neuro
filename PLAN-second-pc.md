@@ -146,6 +146,18 @@ F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not n
   neighbours), where 23-29 % stay more than 4 off.
 - **Not measured:** today's perception on this picture; the delay (P4); a long run.
 
+### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
+`F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
+planes, exact on 120 frames; the whole 1920x1080 desktop, the game's client area at 263,142). Neuralz, Rogue lv 11, from
+The Hill East of Henesys through Ellinia's forest to Perion Street Corner. `check\`: `scan.json`, `sheet0-2.jpg` (one
+picture every 10 s), `dmg.png`.
+- 50,738 frames in 845.6 s, 60.0 a second, no gap in the timestamps; 17 loading screens.
+- **898 game pictures equal to the one before (1.8 %)**, 493 of them outside the loading screens, in bursts (seconds 67,
+  197, 209, 281-283, 501-502, 525-538, 563-572: up to 34 of 60). The card, the game or the second PC: not looked into.
+- The minimap is collapsed for about the first 50 s, the chat minimized throughout.
+- **Damage numbers at the normal size, not the small one** (`dmg.png`: the bank's at the left, the walk's beside it).
+- Perion Street Corner only from second 760 to the end: about 85 s, not the 5 minutes asked.
+
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
 file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4-P7 are still PROPOSED.
