@@ -133,7 +133,7 @@ F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not n
   column, the 1366x768 window only): Y mean 0.43-0.57, p99 2, max 3; U / V mean 0.66-0.82, p99 1-2, max 2. Without the
   two filters: Y p99 30-32, max 74, 39-44 % of the window's pixels over 2. PLAN-card-perception step 1's gate (p99 <= 2)
   is met on these two frames.
-- **Repeated frames:** the live game, 30 s: 2 of 1,800 equal to the one before. 10 s earlier, on the card's first USB
+- **Repeated frames:** the live game, 30 s: 2 of 1,800 equal to the one before. An earlier 10 s recording, on the card's first USB
   port: 23 of 600, most within frames 331-401 (cause not looked into).
 - **Torn frames:** 0 of 1,800 on the motion picture (a counter at five heights). It cannot count dropped frames: its
   counter moved by 2-5 at a time and only 683 different pictures came in 30 s, most likely Chrome decoding a 1920x1080
