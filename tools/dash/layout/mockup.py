@@ -1,4 +1,4 @@
-"""The dashboard's mock-up, twelfth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
+"""The dashboard's mock-up, thirteenth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
 keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
 / EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup12_1920x1080.png (the first version: no boxes),
-mockup12_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup13_1920x1080.png (the first version: no boxes),
+mockup13_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -276,14 +276,14 @@ class Combat(QWidget):
         head = f"Combat: deciding  ·  played: turn right (facing doubt)  ·  the drawn shot was not played"
         text(p, (10, 3, tw, 18), head, "ink", 12, True)
         cols = [("", 10, 6), ("option", 18, 152), ("target", 172, 40), ("gain", 204, 44), ("secs", 250, 44),
-                ("V", 296, 48), ("habit", 346, 48), ("u", 396, 48), ("p", 456, 94), ("", 554, tw - 554)]
+                ("V", 296, 48), ("habit", 346, 48), ("u", 396, 48), ("p", 456, 138)]
         y0 = 24
         p.fillRect(QRectF(6, y0, tw, 20), C("panel"))
         for lab, x, cw in cols:
             num = lab in ("gain", "secs", "V", "habit", "u")
             text(p, (x, y0, cw, 20), lab, "ink", 11, True,
                  align=(Qt.AlignRight if num else Qt.AlignLeft) | Qt.AlignVCenter)
-        rh = min(26.0, (h - y0 - 22) / len(opts))
+        rh = min(26.0, (h - y0 - 22 - 24) / len(opts))
         pmax = max(o["p"] for o in opts)
         for n, o in enumerate(opts):
             y = y0 + 21 + n * rh
@@ -296,18 +296,20 @@ class Combat(QWidget):
             text(p, (172, y, 34, rh), str(ch["target"]) if o["name"] == drawn else "-", "ink", 12, mono=True)
             for (lab, x, cw), key, nd in zip(cols[3:8], ("gain", "secs", "V", "habit", "u"), (2, 2, 2, 3, 2)):
                 v = o[key]
-                text(p, (x, y, cw, rh), f"{v:.{nd}f}", "red" if key == "u" and v < 0 else "ink", 12,
-                     mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
-            gauge(p, QRectF(456, y + rh / 2 - 5, 44, 10), o["p"] / pmax, "exp")
-            text(p, (500, y, 44, rh), f"{o['p']:.3f}", "ink", 12, mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
-            x = 554
-            cy = y + (rh - 15) / 2
-            if o["name"] == best_v:
-                x += chip(p, x, cy, "best V", "blue", "white") + 5
-            if o["name"] == top_u:
-                x += chip(p, x, cy, "top u", "accent", "ink") + 5
-            if o["name"] == drawn:
-                x += chip(p, x, cy, "drawn", "yellow", "ink") + 5
+                mark = "blue" if key == "V" and o["name"] == best_v else "accent" if key == "u" and o["name"] == top_u else None
+                if mark:                                     # the markers are the numbers' own cells: they cannot collide
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(C(mark))
+                    p.drawRoundedRect(QRectF(x + 4, y + (rh - 18) / 2, cw, 18), 3, 3)
+                text(p, (x, y, cw, rh), f"{v:.{nd}f}", "white" if mark == "blue" else "ink" if mark else
+                     "red" if key == "u" and v < 0 else "ink", 12, bool(mark), mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
+            gauge(p, QRectF(456, y + rh / 2 - 5, 88, 10), o["p"] / pmax, "exp")
+            text(p, (546, y, 44, rh), f"{o['p']:.3f}", "ink", 12, mono=True, align=Qt.AlignRight | Qt.AlignVCenter)
+        x, y = 18, h - 25                                  # the colours' key, under the table
+        for col, lab in (("blue", "best V"), ("accent", "top u"), ("yellow", "drawn")):
+            p.fillRect(QRectF(x, y + 5, 4 if col == "yellow" else 10, 10), C(col))
+            text(p, (x + (9 if col == "yellow" else 15), y, 60, 20), lab, "slate", 11)
+            x += 66
         # the "Combat now" panel
         t = u["goals"]["combat"]["terms"]
         r = QRectF(w - pw - 4, 4, pw, h - 8)
@@ -516,23 +518,25 @@ class Gear(QWidget):
 
 
 class Rim(QWidget):
-    """The white part as ONE quickslot key: the key's flat grey rim (its bottom edge is 4 px) along every border of the L,
-    the game's left and bottom included (beside its pixels, never on them), and a white face with round corners."""
+    """The white part as ONE raised quickslot key: the key's flat grey rim, 1 px on top, 2 at the sides, 4 at the bottom,
+    and a white face with round corners. Beside the game it is the same key's edge: 2 px on the game's left (a side), 1 px
+    under it (a top) - beside its pixels, never on them."""
     def __init__(self, board, L):
         super().__init__(board)
         self.L = L
         self.setGeometry(0, 0, L.w, L.h)
 
     def paintEvent(self, e):
-        L, m, r = self.L, BORDER, RIM_R
+        L, t, m, bt = self.L, RIM["top"], RIM["side"], RIM["bottom"]
         gx, gy = L.game.left(), L.game.bottom() + 1
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         p.fillRect(self.rect(), C("grey"))
-        pts = [(m, m), (gx - m, m), (gx - m, gy + m), (L.w - m, gy + m), (L.w - m, L.h - m), (m, L.h - m)]
+        pts = [(m, t), (gx - m, t), (gx - m, gy + t), (L.w - m, gy + t), (L.w - m, L.h - bt), (m, L.h - bt)]
         path = QPainterPath()
         for i, (x, y) in enumerate(pts):
             (ax, ay), (bx, by) = pts[i - 1], pts[(i + 1) % len(pts)]
+            r = 2 if i == 2 else RIM_R                       # (a larger one at the game's corner would bare its pixels)
 
             def toward(tx, ty):                              # the point r px from the corner, toward a neighbour
                 d = abs(tx - x) + abs(ty - y)
@@ -726,8 +730,8 @@ SPECS = {
     "combat": ("Combat", Combat, (814, 256), True),
     "log": ("Log", Log, (456, 256), True),
 }
-BORDER = 4                                                   # the grey rim around the white part, the game's side included
-RIM_R = 7                                                    # the white face's corner radius
+RIM = {"top": 1, "side": 2, "bottom": 4}                     # the grey rim around the white part = the quickslot key's own edges
+RIM_R = 7                                                    # the white face's corner radius (2 at the game's corner)
 SPACE = 28                                                   # the white space between widgets and at the edges
 INSET = {"title": 12, "buttons": 6, "status": 10, "exp": 10, "keyboard": 0, "tick": 10, "combat": 6, "log": 8}
 #        ^ where a widget's own content begins inside its tile, from the left
@@ -845,14 +849,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup12_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup13_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup12_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup12_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup13_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup13_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 

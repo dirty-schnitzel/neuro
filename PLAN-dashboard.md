@@ -212,11 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up, twelfth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
+**The mock-up, thirteenth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
 `tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
-`...\mock\mockup12_1920x1080.png` = the first version; `mockup12_1920x1080_boxes.png` = with step 5's boxes. The gear
+`...\mock\mockup13_1920x1080.png` = the first version; `mockup13_1920x1080_boxes.png` = with step 5's boxes. The gear
 is drawn for step 7. All 33 colours are entries of `palette.json` (the script stops otherwise). The earlier rounds:
-`mockup_1920x1080.png`, `mockup2_...` to `mockup11_...`; the fonts: `title\fonts_with_map.png`.
+`mockup_1920x1080.png`, `mockup2_...` to `mockup12_...`; the fonts: `title\fonts_with_map.png`.
 
 ## The design
 
@@ -291,10 +291,10 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
   layout is saved as JSON per L size and restored exactly; a size never seen starts from its preset.
 - **Borderless, and locked by default** (the user): outside the edit mode a tile has no title strip, no X, no rim and
   no grip, and **no line between tiles**: the board itself is the base white, only white space separates them.
-  **The white part is drawn as one quickslot key**: the key's flat grey rim (#798396, `qs.key_face_bevel_bottom`; 4 px, as
-  the key's bottom edge) along every border of the L, and a white face with round corners (`Rim` in `mockup.py`). The
-  game's border is the same rim, on its left and below, beside its pixels and never on them (its top and right are the
-  monitor's own edges). In local mode the game's window brings 1 px of grey frame and a soft
+  **The white part is drawn as one raised quickslot key**: the key's flat grey rim (#798396, `qs.key_face_bevel_bottom`)
+  with the key's own edges - 1 px on top, 2 px at the sides, 4 px at the bottom - and a white face with round corners
+  (`Rim` in `mockup.py`). The game's border is the same rim: 2 px on its left (a side), 1 px below it (a top), beside its
+  pixels and never on them (its top and right are the monitor's own edges). In local mode the game's window brings 1 px of grey frame and a soft
   shadow of its own there (seen on the stand-in's grabs): step 3 tries to give that pixel the rim's grey
   (`DWMWA_BORDER_COLOR`, not tried yet; restored with the rest of the snap), else it stays. **The first version has one fixed
   layout, the mock-up's, and no settings button.** Step 7 adds the gear in the bottom-right corner: in the edit mode
@@ -342,8 +342,10 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
 - **No goals tile** (the user: "remove the potion and other goals completely for now, to be added later"): the other
   goals' scoreboard (G, V, urge, urgent, the margin) joins the pool later; its drawing is in the second round.
 - **Combat (tier 2):** this tick's options, on every tick - option, target, gain, secs, V, habit, u, p (p also a
-  bar). **Three markers**, because they differ (M2): "best V" (sets the goal's G), "top u", "drawn" (kept, greyed,
-  with its age, until the next draw). A header line: the tick's state from the brain (deciding / in the air / in a
+  bar). **Three markers**, because they can differ (M2): "best V" (sets the goal's G) = a blue cell under that V, "top u" = an
+  orange cell under that u, "drawn" = the yellow bar and the bold row (kept, greyed, with its age, until the next
+  draw); the colours' key is one line under the table. Colours and not labels, because in 12,701 of the 12,883 choices
+  of `utility_step2b1b_2` (98.6 %) one option holds all three, and a row had room for one label. A header line: the tick's state from the brain (deciding / in the air / in a
   swing / approach / wait), the context, rho, **what was played** (the acts sent) and "the drawn shot was not
   played" when so. Outside a decision tick u and p carry the label "if it chose now". Beside the table "Combat
   now": the goal's G, facing, the turn mark, the box, free at, the approach. One line "last shot: <option> at <target>, N s ago",
@@ -359,7 +361,7 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
 - **Title:** a picture made once: NEUROMAPLE in Press Start 2P, the EXP yellow with black borders, over the banner's 8-bit map (9 platforms of Henesys Hunting
   Ground I, `title\maps\hg1_banner_rows_9p_s2586_nodrophide.txt`) (`tools\dash\title\`), in the palette's colours.
 
-**Where they sit** (the user, rounds three to twelve): the column, from the top - Title, Controls, Status, EXP, the
+**Where they sit** (the user, rounds three to thirteen): the column, from the top - Title, Controls, Status, EXP, the
 Tick; the bottom row from the left - Combat, the Keyboard (450x192, in the row's middle height) with the Keys to its right, the Log. Free
 space is fine: nothing is stretched to fill the screen. Spacing "more or less even": the content starts 28 px from the
 screen's edges, the column's gaps are equal to the eye (43 px), the bottom row's are 28 px (`arrange` in `mockup.py`).
@@ -600,10 +602,10 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    keys scroll should be adjacent (to the right) of the keyboard itself, and smaller"; "bottom right is the bot log,
    next to it the combat scoreboard, and then ticks"; "you don't have to fully fill the screen, its okay to leave some
    white space if there aren't enough widgets at the moment". The fourth round's: "completely remove the black lines
-   between widgets, more or less even spacing between widgets". -> `mockup12_1920x1080.png`.
+   between widgets, more or less even spacing between widgets". -> `mockup13_1920x1080.png`.
    The fifth round's: "a button to edit the live character file ... manually opens the json file with notepad to be
    edited, it should be with the other buttons, after saving serve is updated"; "abort and exit should be the bottom
-   right buttons in the buttons bar". The sixth's: "change button colors: abort, exit red - the rest blue"; the seventh's: "hunt in exp yellow"; the eighth's: "add a black border just around the game window itself"; the ninth's: "switch keyboard and tick locations"; the tenth's: "switch between keyboard and combat scoreboard"; the eleventh's: "enlarge the keyboard a little bit at the expense of the scoreboard, and center it on the y axis"; the twelfth's: "add a grey shadow along the borders of the white part, similarly to the bottom of each hotkey key", "change the black border along the game to match it too". -> `mockup12_1920x1080.png`.
+   right buttons in the buttons bar". The sixth's: "change button colors: abort, exit red - the rest blue"; the seventh's: "hunt in exp yellow"; the eighth's: "add a black border just around the game window itself"; the ninth's: "switch keyboard and tick locations"; the tenth's: "switch between keyboard and combat scoreboard"; the eleventh's: "enlarge the keyboard a little bit at the expense of the scoreboard, and center it on the y axis"; the twelfth's: "add a grey shadow along the borders of the white part, similarly to the bottom of each hotkey key", "change the black border along the game to match it too"; the thirteenth's: "do the raised look", and on the markers as colours: "I accept your suggestion". -> `mockup13_1920x1080.png`.
 8. **Record with neither program running:** "start neuro record and record" (D1).
 
 ## Session prompts
@@ -624,7 +626,7 @@ are live with the user - ask for the game when the rest is green. Stop rules 2, 
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`mockup.py` first - `mockup12_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`tools\dash\layout\` (`mockup.py` first - `mockup13_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
 `theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
 the chosen font with its licence file, the title's picture), D3's nine widgets in the mock-up's fixed layout
@@ -674,5 +676,5 @@ the user".
 (none yet)
 
 ## Status
-PROPOSED 2026-12-15: measured, designed, every question answered, the twelfth mock-up with the user. Waits for their OK
+PROPOSED 2026-12-15: measured, designed, every question answered, the thirteenth mock-up with the user. Waits for their OK
 on the plan and the mock-up; then step 1. Nothing built in `neuro/`.
