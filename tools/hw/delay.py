@@ -20,7 +20,7 @@ in every frame of 1.2 s, twice - so the blinking caret never counts. A press cou
 than half-way. Nothing seen on the first press, or on 3 in a row = the run stops. Every run ends with release-all.
 
 `jump`: what `neuro forward` does, with the times of each key (the hook called, the command written, the board's answer)
-and card_view.py beside it as the user's picture, recording. Print Screen = off / on, Ctrl+C = quit while off. The
+and card_view.py beside it as the user's picture, recording. One beep = play, two = over (after --seconds). Print Screen = off / on. The
 take-offs are read from the recording afterwards (delay_jump.py).
 
 `loop`: the second PC taken out of the chain. The card is this PC's extra screen (X Y = any point on it, 1920x1080 at
@@ -40,6 +40,7 @@ import subprocess
 import sys
 import threading
 import time
+import winsound
 from ctypes import wintypes as w
 from pathlib import Path
 
@@ -61,6 +62,8 @@ USER = ("ffplay -hide_banner -nostats -loglevel error -f dshow -pixel_format yuy
         "-rtbufsize 200M -fflags nobuffer -flags low_delay -framedrop").split()
 CARD_IN = ["-i", f"video={card_view.CARD}"]
 VIEW = [sys.executable, str(HERE / "card_view.py")]
+AT = (-1920, 261)                                     # the screen the user plays on (1920x1080, 60 Hz): its corner
+FULL = ["--borderless", "--x", str(AT[0]), "--y", str(AT[1])]
 NOVSYNC = {"SDL_RENDER_VSYNC": "0"}
 # name -> (the command, extra environment, how many separate starts share the presses)
 RUNS = {
@@ -69,9 +72,8 @@ RUNS = {
     "ffplay_ext": (USER + ["-sync", "ext"] + CARD_IN, {}, 2),
     "ffplay_fast": (USER + ["-vf", "setpts=PTS/2"] + CARD_IN, {}, 4),          # shows a frame as soon as it is there
     "ffplay_fast_novsync": (USER + ["-vf", "setpts=PTS/2"] + CARD_IN, NOVSYNC, 2),
-    "view": (VIEW, {}, 2),
-    "view_tear": (VIEW + ["--tear"], {}, 2),
-    "view_rec": (VIEW + ["--record", "{out}.mkv"], {}, 2),
+    "view": (VIEW + FULL, {}, 4),
+    "view_rec": (VIEW + FULL + ["--record", "{out}.mkv"], {}, 4),
 }
 
 
@@ -118,6 +120,8 @@ class Watch:
     """Frames from somewhere, on a thread: `frame(t, t_got, grey)`. While `lo` is an array it keeps the darkest and the
     brightest value of every pixel (learning); once `mask` is set it follows the character and times each change."""
 
+    area = None                                       # x, y, w, h of the picture where the character is looked for
+
     def __init__(self):
         self.lock = threading.Lock()
         self.lo = self.hi = self.mask = None
@@ -160,6 +164,12 @@ class Watch:
         on_lo, on_hi = cv2.min(on[0][0], on[1][0]), cv2.max(on[0][1], on[1][1])
         dark = on_hi.astype(int) < off_lo.astype(int) - 40
         light = on_lo.astype(int) > off_hi.astype(int) + 40
+        if self.area:                                 # elsewhere the game moves, and Notepad's title and status follow
+            x, y, cw, ch = self.area
+            for a in (dark, light):
+                keep = a[y:y + ch, x:x + cw].copy()
+                a[:] = False
+                a[y:y + ch, x:x + cw] = keep
         mask = dark if dark.sum() >= light.sum() else light
         if mask.sum() < 6:
             return f"the character was not found ({int(mask.sum())} pixels follow the key)"
@@ -286,7 +296,8 @@ class ScreenWatch(Watch):
 
 
 def window_of(pid: int, wait: float = 10.0):
-    """The client rectangle (screen coordinates) of the process's window; the window is put above all others."""
+    """The client rectangle (screen coordinates) of the process's window; the window is put above all others,
+    its picture at AT (the title bar then lies outside the screen): as the user watches it."""
     u = ctypes.WinDLL("user32")
     proc = ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
     u.SetWindowPos.argtypes = [w.HWND, w.HWND] + [ctypes.c_int] * 4 + [w.UINT]
@@ -306,9 +317,12 @@ def window_of(pid: int, wait: float = 10.0):
         u.EnumWindows(proc(each), 0)
         if found:
             h, cw, ch = found[0]
-            u.SetWindowPos(h, w.HWND(-1), 0, 0, 0, 0, 0x13)
-            pt = w.POINT(0, 0)
+            pt, r = w.POINT(0, 0), w.RECT()
             u.ClientToScreen(w.HWND(h), ctypes.byref(pt))
+            u.GetWindowRect(w.HWND(h), ctypes.byref(r))
+            u.SetWindowPos(h, w.HWND(-1), AT[0] - (pt.x - r.left), AT[1] - (pt.y - r.top), 0, 0, 0x11)
+            time.sleep(0.3)
+            u.ClientToScreen(w.HWND(h), ctypes.byref(pt := w.POINT(0, 0)))
             return pt.x, pt.y, pt.x + cw, pt.y + ch
         time.sleep(0.1)
     return None
@@ -577,8 +591,8 @@ def jump(port: str, seconds: float, extra: list) -> int:
     view = subprocess.Popen(VIEW + ["--record", f"{stem}.mkv", "--log", f"{stem}.view.npz"] + extra, stdout=log,
                             stderr=log)
     hook = StampedHook(Forwarder(board, remote=True), switch_vk=0x2C).start()
-    print(hook.error or f"forwarding ON for {seconds:g} s: Print Screen = off / on; close the picture's window to end",
-          flush=True)
+    print(hook.error or f"forwarding ON for {seconds:g} s: Print Screen = off / on", flush=True)
+    winsound.Beep(1100, 300)                          # one beep: play; two: over, the keyboard is this PC's
     end = time.perf_counter() + seconds
     rc = 0
     try:
@@ -590,6 +604,8 @@ def jump(port: str, seconds: float, extra: list) -> int:
         hook.stop()
         board.close()
         print("forwarding ended: your keys are this PC's", flush=True)
+        winsound.Beep(700, 200)
+        winsound.Beep(700, 200)
         close_viewer(view)
         log.close()
         Path(f"{stem}.json").write_text(json.dumps({"hook": hook.calls, "board": board.keylog,
@@ -618,6 +634,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     k = sub.add_parser("keys")
     k.add_argument("port")
+    k.add_argument("--area", default="", metavar="X,Y,W,H", help="where in the card's picture the character appears")
     f = sub.add_parser("fake")
     for s in (k, f):
         s.add_argument("runs", nargs="+", choices=list(RUNS))
@@ -625,7 +642,7 @@ def main() -> int:
     j = sub.add_parser("jump")
     j.add_argument("port")
     j.add_argument("--seconds", type=float, default=180)
-    j.add_argument("--borderless", action="store_true")
+    j.add_argument("--window", action="store_true", help="a window with a title bar, not the whole screen at AT")
     o = sub.add_parser("loop")
     o.add_argument("x", type=int)
     o.add_argument("y", type=int)
@@ -641,10 +658,12 @@ def main() -> int:
     card_view.k32.SetPriorityClass(card_view.k32.GetCurrentProcess(), card_view.HIGH)
     sys.setswitchinterval(0.0005)
     if a.cmd == "jump":
-        return jump(a.port, a.seconds, ["--borderless"] if a.borderless else [])
+        return jump(a.port, a.seconds, [] if a.window else FULL)
     if a.cmd == "loop":
         loop(a.x, a.y, a.presses, (a.only,) if a.only else ("loop_screen", "loop_card"))
         return 0
+    if getattr(a, "area", ""):
+        Watch.area = tuple(map(int, a.area.split(",")))
     board = Board(a.port) if a.cmd == "keys" else FakeBoard()
     try:
         for name in a.runs:

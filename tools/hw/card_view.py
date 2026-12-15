@@ -9,7 +9,9 @@ How it works, and why each piece:
     is dropped, so no queue can build up (ffplay shows every frame on the stream's own clock);
   - the window is a Direct3D 11 flip-model swap chain: the raw bytes go to the GPU as they are, a small shader makes
     RGB of them (BT.709 limited range: what the card really sends, card_exact.py), Present with no wait for the
-    screen's refresh (`--vsync` waits, to compare);
+    screen's refresh and DXGI's tearing flag. The flag is what makes it fast: without it Windows queued our 60 frames a
+    second in front of the 60 Hz screen's own 60, 35-59 ms from a drawn picture to the desktop against 9-12 with it
+    (2026-12-15, p50s of 40 presses; `--no-tear`, `--vsync` to compare). Its price: a line across the picture may show;
   - `--record`: the reader also hands each frame to a writer thread, which pipes it into an ffmpeg process of its own
     (H.264 lossless, yuv422p = the card's planes), at a lower priority. The window never waits for it. Beside the file:
     FILE.times.npy, the arrival of each frame (perf_counter seconds = the PC-wide clock). Frames wait in memory when
@@ -340,7 +342,7 @@ def main() -> int:
     ap.add_argument("--source", default="card")
     ap.add_argument("--out", choices=("flip", "null"), default="flip")
     ap.add_argument("--vsync", action="store_true", help="wait for the screen's refresh at each frame")
-    ap.add_argument("--tear", action="store_true", help="allow a torn picture on the screen (DXGI's tearing flag)")
+    ap.add_argument("--no-tear", action="store_true", help="never a torn picture: 25-50 ms slower on a 60 Hz screen")
     ap.add_argument("--borderless", action="store_true", help="no title bar: fills a 1920x1080 screen")
     ap.add_argument("--x", type=int, default=None)
     ap.add_argument("--y", type=int, default=None)
@@ -367,7 +369,7 @@ def main() -> int:
         taps.append(log)
     src = card_frames(a.name) if a.source == "card" else fake_frames(a.source.split(":", 1)[1])
     win = Window("card_view", a.x, a.y, a.borderless) if a.out == "flip" else None
-    out = Flip(win.hwnd, a.vsync, a.tear) if win else None
+    out = Flip(win.hwnd, a.vsync, not (a.no_tear or a.vsync)) if win else None
     reader = Reader(src, taps).start()
     t0, missed, last = time.perf_counter(), 0, 0
     rc = 0
