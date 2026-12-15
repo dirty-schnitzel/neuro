@@ -1,4 +1,4 @@
-# PLAN-dashboard - DRAFT 2026-12-15 (not PROPOSED yet: the user's answers to "Open questions" first)
+# PLAN-dashboard - DRAFT 2026-12-15 (answered but for the title's font and the Record button's start; then PROPOSED)
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
@@ -22,10 +22,13 @@ the utility brain's two levels - which goal (Potion, Combat ...), and which acti
 - The look: an addition to the game's own UI - the quickslot keys' white as the base, buttons in the status bar's
   colours, every colour taken from the game's pixels.
 - A customizable layout: a menu of every widget, drag and drop anywhere in the L. Other screen sizes: nice to have.
-- **The bot's boxes (mobs, target, throw area, our floor) are wanted, over the game in BOTH modes** (2026-12-15).
-  Local mode: a topmost, click-through, non-activating overlay window marked `WDA_EXCLUDEFROMCAPTURE` over the real
-  game window. Card mode: drawn on the dashboard's own copy of the picture. Whether they are in the first version
-  or the step right after it: open question 3.
+- **The bot's boxes (mobs, target, throw area, our floor) are wanted, over the game in BOTH modes** (2026-12-15):
+  the "step right after" the first version. Local mode: a topmost, click-through, non-activating overlay window
+  marked `WDA_EXCLUDEFROMCAPTURE` over the real game window. Card mode: drawn on the dashboard's own copy.
+- **The answers of 2026-12-15, second round** (the words: "The user's answers"): the first version = what the bot
+  already knows, no new reader and no perception change; local mode full screen over the taskbar, a click may take
+  the game's focus; borderless widgets; the edit mode behind a settings button is a later step; "why no shot" is a
+  possibility after the first release.
 - The heat map of the navigation graph is the last step, only after PLAN-utility step 3. The live map is not in
   this plan (PLAN-livemap.md stays its own).
 - Claude runs on another monitor and is not a widget. Focus lost to a click is a non-issue in local mode.
@@ -209,10 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up** of the first version's screen, from the board prototype with a real frame and its tick's real data
-(tick 12545 of `utility_step2b1b_2`; `tools\dash\layout\mockup.py`): `...\mock\mockup_1920x1080.png` (with the
-boxes), `mockup_1920x1080_noboxes.png`, `mockup_1920x1032.png` (the taskbar kept). All 33 colours in it are
-entries of `palette.json` (the script stops otherwise).
+**The mock-up, second round** (2026-12-15, the user's answers; `tools\dash\layout\mockup.py`, its added data
+`tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
+`...\mock\mockup2_1920x1080.png` = the first version; `mockup2_1920x1080_boxes.png` = with step 5's boxes;
+`title\fonts_with_map.png` = the title widget in the eight fonts. The gear is drawn for step 7. All 33 colours are
+entries of `palette.json` (the script stops otherwise). The first round: `mockup_1920x1080.png`.
 
 ## The design
 
@@ -240,10 +244,23 @@ no socket in the bot. `neuro/dash/channel.py` (no Qt in it) is the only code bot
   Combat's `terms` get `turned` (the turn mark's mob ids), `state` (deciding / air / swing / approach / again /
   wait / unseen - the brain says it, the dashboard does not infer it) and `due`; tier 1 gets the margin and the stay
   left. A change of the log only: no decision may change (gate G1.2).
-- **Commands:** `hunt`, `stop`, `rec_start`, `rec_stop`, `mark`, `mode` = serve's F7, F8, F5, F6, F9, F10 (a
-  `Hotkeys` subclass whose `pressed(name)` is true for a key's edge or one pending command of that name: every
-  existing branch of serve works unchanged), and the new `abort` and `quit`. (F12 "note" is `record`'s key, not
-  serve's: no button.) The bot polls once a tick in a hunt and every ~30 ms between hunts.
+- **The snapshot also carries** (M8, M9; nothing new is computed): the Motor's key-downs and key-ups since the last
+  tick and the keys down now - they go into the tick record too, which closes "a utility run logs no physical keys";
+  `ExpMeter`'s total, session rate and last-5-minutes rate; the tick's parts and the gap to the tick before.
+- **The brain's events go into the log** (the user, question 5), as lines of the bot's own `say`, so `log.txt` has
+  them: each cast (the shot, its target) and its result as the brain already judges it (`combat.py:381`: a reaction
+  or none), the active goal's changes, a potion and its step, a hit on us (a fall of the HP still there 0.5 s later:
+  `threat_lib.hp_falls`' rule as a forward scan). About 15 lines a minute on `utility_step2b1b_2` (90 in 428 s).
+- **`neuro record` gets the channel as well** (the user: "record through both serve and neuro record"): the `state`
+  header, the log and the commands, no snapshot of a brain. Its `hotkeys` argument takes the same subclass. The
+  header names the program. One writer a block: a second program started beside a running one says so and runs
+  without the channel. A recording started by the button gets the label **`ui-recording`** (beside `record`'s own
+  `--label` words); one started by its key is as today.
+- **Commands:** `hunt`, `stop`, `rec_start`, `rec_stop`, `mark`, `mode` = serve's F7, F8, F5, F6, F9, F10 (in
+  `record`: `rec_start`, `rec_stop` = its F7, F8), through a `Hotkeys` subclass whose `pressed(name)` is true for a
+  key's edge or one pending command of that name, so every existing branch works unchanged; and the new `flag`,
+  `abort` and `quit`. **`flag`** writes a numbered line into the log ("FLAG 3") and the same number into that tick's
+  record: the moment the user saw, findable. (F12 "note" is `record`'s key, not serve's: no button.) The bot polls once a tick in a hunt and every ~30 ms between hunts.
 - **Any process of the user can write the blocks** (M1). Accepted, not built against: the same process can already
   press F7 by SendInput; a command can start, stop or abort a hunt and nothing more.
 
@@ -253,20 +270,28 @@ whenever they appear and survives the bot's restarts; the bot never imports PySi
 It polls at 60 a second and repaints a widget only on a new sequence number.
 - **The board** (from `proto_grid.py`): ONE frameless window; every widget is a child tile with a title strip,
   dragged and resized with the mouse, snapping to an 8 px grid, kept inside the L and out of the hole, stopped by
-  the next tile; a drop on another tile's title swaps them. The widget menu is an in-window panel (the Layout
-  button): show / hide each. The layout is saved as JSON per L size and restored exactly; a size never seen starts
-  from its preset (made by rule: sub-columns of ~540 px, each tile's preferred height, free space left).
+  the next tile; a drop on another tile's title swaps them - **all of this only in the edit mode (step 7)**. The
+  layout is saved as JSON per L size and restored exactly; a size never seen starts from its preset.
+- **Borderless, and locked by default** (the user): outside the edit mode a tile has no title strip, no X, no rim and
+  no grip - the content on the base white, 3 px of the board's dark between tiles. **The first version has one fixed
+  layout, the mock-up's, and no settings button.** Step 7 adds the gear in the bottom-right corner: in the edit mode
+  the tiles get their strips, can be dragged, resized and deleted, and an in-window panel lists the pool of widgets
+  to add; leaving it locks and saves.
 - **Why the board and not Qt's docks** (M4): with every tile a child of one masked window nothing of the layout
   can be over the game BY CONSTRUCTION; with docks it holds only as long as a dock never unplugs. Tiles keep their
   sizes on larger screens, and free space stays free for the widgets to come (the heat map, a bot's view). Its
   price: twice the code, no tabs, a layout does not follow to a smaller screen.
-- **Local mode's window:** the board's size is the monitor's work area (1920x1032 with the taskbar - M3; open
-  question 4), masked to the L, **never activating**: a click on a button leaves the game the foreground window, so
-  the bot does not pause. **No popup windows at all** in this mode - no QMenu, no combo box, no tooltip (panels in
-  the window instead) - with M3's popup filter and Qt's UI effects off as the second guard. No text entry in the
-  first version.
+- **Local mode's window:** a normal frameless 1920x1080 window, masked to the L, above the taskbar (M3: it covers it
+  active or not). It takes the focus when clicked, and the user accepts that; **the dashboard gives the foreground
+  back to the game at the click's release, before it writes the command** - `hunt`, `rec_start` and `record`'s start
+  are refused while the game is not the focused window (runner.py, record.py:348, :556). **`abort` is the exception:
+  written at the press, before anything else.** The bot pauses for that
+  moment (keys up, then `window.wait_back`'s looks, ~0.2 s each), and a running recording gets a gap of that length.
+  **No popup windows** in this mode - no QMenu, combo box or tooltip (they land on the client, M3) - with M3's popup
+  filter and Qt's UI effects off as the second guard. No text entry.
 - **Card mode's window:** a normal frameless full-screen window (it covers the taskbar: 1920x1080); the hole is the
-  picture widget, drawn from the `frame` block on each new sequence number.
+  picture widget, drawn from the `frame` block on each new sequence number. A click here cannot touch the game's
+  focus: the game is on the other PC. What is left is the bot's own check that the game is focused on THIS PC (D6).
 - **The snap (local mode):** at start - restore from a left-over state file, save the game window's state, set
   square corners (`DWMWA_WINDOW_CORNER_PREFERENCE` = DONOTROUND), move it so the client is exactly in the corner
   (the frame's offsets measured at run time), make it topmost, start the guard. On exit, a crash or a kill: the
@@ -275,13 +300,13 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
   snapped game, `docs/prompts/dashboard-plan.md`); start the dashboard before F7.
 
 ### D3. The first version's widgets (the mock-up shows them with real data)
-- **Controls:** Hunt F7, Stop F8, Record F5, Rec stop F6, Mark F9, Mode F10 (showing its value), Abort, Exit,
-  Layout. Drawn like the status bar's big buttons (face, a lighter top line, darker bottom lines, white bold text).
-  Each is enabled by the bot's phase; pressed, it stays down until the bot's ack; no ack in 0.5 s -> "no answer".
-  **Exit** sends `quit` (serve ends as on Ctrl+C: keys released, a running recording filed), waits up to 2 s for
-  the heartbeat to stop, snaps the game back and closes.
+- **Controls:** Hunt F7, Stop F8, Record F5, Rec stop F6, Exit; Abort, Flag, Mark F9, Mode F10 (showing its value).
+  Drawn like the status bar's big buttons (face, a lighter top line, darker bottom lines, white bold text). Each is
+  enabled by the program's kind and phase (with `record` running: Record, Rec stop, Exit); pressed, it stays down
+  until the ack; no ack in 0.5 s -> "no answer". **Exit** sends `quit` (serve ends as on Ctrl+C: keys released, a
+  running recording filed), waits up to 2 s for the heartbeat to stop, snaps the game back and closes.
 - **Status:** the map, the character, the bot's phase, the mode, the run time, the tick's ms, HP and MP as the
-  game's own gauges, EXP; and the bot's pulse - "bot ok" (heartbeat under 0.5 s old), "bot busy: <phase>", "bot not
+  game's own gauges, the EXP points (no percentage: not read); and the bot's pulse - "bot ok" (heartbeat under 0.5 s old), "bot busy: <phase>", "bot not
   answering N s" (red), "no bot".
 - **Goals (tier 1):** a row a goal - G as a gauge with its number (no option = an empty trough), V, urge, urgent,
   the best option, the goal's own terms in one line, a sparkline of G over the last 10 s; the active goal marked;
@@ -293,8 +318,15 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
   played" when so. Outside a decision tick u and p carry the label "if it chose now". Beside the table "Combat
   now": facing, the turn mark, the box, free at, the approach. One line "last shot: <option> at <target>, N s ago",
   since "wait" is the only option most of the time.
-- **Log:** the ring's lines, time in grey, wrapped, newest at the bottom, 5,000 kept, the wheel scrolls it.
-- **Title:** a picture made once from the chosen font and map art (`tools\dash\title\`), in the palette's colours.
+- **EXP:** an hour over the session, an hour over the last 5 minutes, the total.
+- **Keyboard:** a plain keyboard without the number pad, no bindings on it; the keys the bot holds are lit (the
+  Motor's sends, so it works with the keys going to another PC). A tap shorter than a repaint is lit for one repaint.
+- **Keys:** the presses one above the other, newest at the bottom: the time, the key, how long it was held.
+- **Tick:** this tick's parts as one stacked bar against the 33.3 ms period with their numbers, and the last 300
+  ticks with the late ones marked (a gap over 40 ms), their count and the longest.
+- **Log:** the ring's lines (the bot's own and the brain's events), time in grey, wrapped, newest at the bottom, 5,000 kept, the wheel scrolls it.
+- **Title:** a picture made once from the chosen font over the banner's 8-bit map (9 platforms of Henesys Hunting
+  Ground I, `title\maps\hg1_banner_rows_9p_s2586_nodrophide.txt`) (`tools\dash\title\`), in the palette's colours.
 
 ### D4. Abort
 What it must do: every key up now, and the bot stops acting.
@@ -312,7 +344,7 @@ What it must do: every key up now, and the bot stops acting.
    itself (the keys `Keyboard.release_all` covers, listed in the snapshot). A kill loses what a hunt had not
    written yet (its video's tail): that is the price of the second press.
 
-### D5. The bot's boxes
+### D5. The bot's boxes (step 5, right after the first version)
 The bot says what it believes in FRAME coordinates: the snapshot's `draw` list - a rectangle a tracked mob (its
 pose's sprite box), the target, our place and facing, the throw area as the brain's own box at its forecast
 `x_cast`, the floor under us (the graph node's extent through the scene camera). The dashboard only draws. The
@@ -340,17 +372,18 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 
 | # | Step | Run as | Needs the game |
 |---|---|---|---|
-| 1 | The channel and the bot's side: the four blocks, the hooks, the commands, the phases, the grown decision log, the replayer | Opus, high | the last gate rows |
-| 2 | The dashboard on the replayer: the board, the look, Controls / Status / Goals / Combat / Log / Title | Opus, high | no |
-| 3 | Local mode: the snap and its guard, the masked never-activating window, no popups; live | Opus, high | yes |
+| 1 | The channel and the bot's side (`serve` and `record`): the four blocks, the hooks, the commands, the phases, the grown decision log, the keys, the events, the replayer | Opus, high | the last gate rows |
+| 2 | The dashboard on the replayer: the fixed layout, the look, the ten widgets of D3 | Opus, high | no |
+| 3 | Local mode: the snap and its guard, the masked full-screen window, the focus given back, no popups; live | Opus, high | yes |
 | 4 | The abort, both key paths | Opus, medium | no (a key hook) + one live check |
 | 5 | The bot's boxes, both modes | Opus, high | yes |
 | 6 | Card mode: the picture widget and the stand-in owner | Opus, medium | the card |
-| 7 | Other screen sizes (nice to have) | Opus, medium | no |
-| 8 | The heat map of the navigation graph - **only after PLAN-utility step 3 is closed** | planned then | - |
+| 7 | The edit mode: the settings button, unlocked tiles, delete, the pool of widgets | Opus, medium | no |
+| 8 | Other screen sizes (nice to have) | Opus, medium | no |
+| 9 | The heat map of the navigation graph - **only after PLAN-utility step 3 is closed** | planned then | - |
 
-Steps 4, 5, 6 and 7 do not depend on each other; 6 can run beside 3. If the boxes belong to the first version
-(question 3), the first version is steps 1-5; otherwise 1-4.
+**The first version is steps 1-4** (the user: the boxes "step right after"). Steps 4-7 do not depend on each other;
+6 can run beside 3; 8 needs 7.
 
 **Step 1 - gates.**
 - G1.1 The channel's own tests (no game): 0 torn or repeated snapshots and frames in 60 s at 30 / 60 a second; the
@@ -365,19 +398,23 @@ Steps 4, 5, 6 and 7 do not depend on each other; 6 can run beside 3. If the boxe
   ms, p99 <= 0.25 ms; frames wanted (a headless reader, 2 of the minutes) p50 <= 0.40 ms, p99 <= 0.80 ms; the late
   ticks' share and the Motor's `late` line no worse than a same-day 5 minutes without the publisher.
 - G1.4 Every command from a headless client in a live serve - hunt, stop, record start / stop, mark, mode, abort,
-  quit - does what its key does; ack in a hunt p99 <= 60 ms (n >= 30); the phases and "keys up" are right in every
+  quit, flag - does what its key does (a flag: its line and its tick's field); ack in a hunt p99 <= 60 ms (n >= 30); the phases and "keys up" are right in every
   stretch M1 lists.
 - G1.5 The replayer plays `utility_step2b1b_2` into the blocks at real time: a reader gets every tick once, in
-  order. The tick record's growth is reported (expected about +12 %).
+  order. The tick record's growth is reported (expected about +12 %). G1.3's hunt is recorded with `--video` and replayed the
+  same way: it has the new fields, so it is **step 2's run** (an older run shows empty places for them).
+- G1.6 The new lines and fields are right, on G1.3's hunt: the cast, "no reaction" and potion events equal in number
+  to the hunt's own end lines (`combat {...}`, `potions {...}`); the hits on us equal `threat_lib.hp_falls` on the
+  finished run; the snapshots' key events equal `keys.jsonl`, every one once; the EXP figures equal `ExpMeter`'s.
+- G1.7 A recording by the button in `serve` (in a hunt and between hunts) and in `neuro record`: filed in the bank
+  with the label `ui-recording`; one by the key without it. `record` beside a running `serve`: no block written.
 
 **Step 2 - gates** (all on the replayer; no game).
-- G2.1 The board's self-tests (QTest, offscreen) at 1920x1080, 1920x1032, 2560x1440, 3440x1440, 3840x2160: every
-  drag, swap and resize as aimed; no tile ever over the hole or outside the L; **0 top-level windows beside the
-  board** at every step of every drag and with the layout panel open; save / restore identical (hidden tiles, a
-  widget the file does not know); an unknown size starts from its preset.
-- G2.2 The widgets show the record: on 200 sampled ticks of the replayed run a test hook's dump of what Goals,
-  Combat and Status show equals `ticks.jsonl` (0 mismatches, the three markers and "played" included); the Log's
-  lines equal `log.txt`'s, 0 lost, 0 repeated.
+- G2.1 The board at 1920x1080 (QTest, offscreen): the fixed layout as the mock-up's; no tile over the hole or outside
+  the L; no strip, X or grip; **0 top-level windows beside the board** after every button was clicked.
+- G2.2 The widgets show the record: on 200 sampled ticks of G1.3's hunt, replayed, a test hook's dump of what Goals,
+  Combat, Status, EXP and Tick show equals `ticks.jsonl` (0 mismatches, the three markers and "played" included);
+  the Log's lines equal `log.txt`'s and the Keys' rows `keys.jsonl`'s, 0 lost, 0 repeated; every press lit its key.
 - G2.3 Cost on a real screen, 10 minutes: the dashboard's process <= 10 % of one core at p50 without the picture
   and <= 15 % with it at 58 a second; whole-window paint p99 <= 5 ms.
 - G2.4 Every colour of the theme is an entry of the palette file kept in `assets/dash/` with its source (a test);
@@ -386,10 +423,12 @@ Steps 4, 5, 6 and 7 do not depend on each other; 6 can run beside 3. If the boxe
 
 **Step 3 - gates.**
 - G3.1 On the stand-in window (`tools\dash\window\standin.py`) with the REAL dashboard: **0 differing pixels** of
-  the client, dxcam and mss - shown, every button clicked, a tile dragged along the hole's border, the layout panel
-  open, 60 s of repainting; and the foreground window unchanged by 30 clicks.
+  the client, dxcam and mss - shown, every button clicked, the game in front, the dashboard in front, every button
+  clicked again, 60 s of repainting; the taskbar covered; the stand-in the foreground window again <= 0.2 s after
+  the release of each of 30 clicks, and before the command is written.
 - G3.2 Live, a `serve` hunt of 10 minutes with the game snapped: the log says `1366x768 native (no resize)`; 30
-  button clicks cause 0 pauses; one map change and back, one minimize and restore: where the client was after each,
+  button clicks: the hunt goes on after each without the user touching the game, each pause reported (p50 / max),
+  none over 2 s; Hunt and Record by the button accepted at the first click; one map change and back, one minimize and restore: where the client was after each,
   the re-snaps counted; the scene camera's and the tracker's numbers in the range of a same-day stretch without
   the dashboard. A Lie Detector and a device reset cannot be ordered: checked when one comes (an open item).
 - G3.3 Snap back on the real game, 3 times each: Exit, an exception, `taskkill /F` of the dashboard - restored
@@ -418,10 +457,17 @@ Steps 4, 5, 6 and 7 do not depend on each other; 6 can run beside 3. If the boxe
 0 torn; the frame's age at the paint p50 <= 25 ms, p99 <= 45 ms, and at minute 10 within 5 ms of minute 1 (no
 buffering); the dashboard <= 20 % of one core; boxes on the picture from a replayed run.
 
-**Step 7 - gates.** The presets at 2560x1440, 3440x1440, 3840x2160 by the user's eye; a layout saved at a larger
-size and opened at a smaller one is cut to fit when every tile keeps its minimum size, else the preset.
+**Step 7 - gates** (QTest, offscreen, 1920x1080; then by the user's eye). The gear opens and closes the edit mode;
+outside it nothing can be moved. In it: every drag, swap, resize, delete and add from the pool as aimed; no tile ever
+over the hole or outside the L; 0 top-level windows beside the board at every step of every drag and with the pool
+open; save / restore identical (hidden tiles, a widget the file does not know). On the stand-in: 0 differing pixels
+while a tile is dragged along the hole's border.
 
-**Step 8.** A tile that draws the map's graph (43-59 nodes, 167-248 node pairs on the two farming maps:
+**Step 8 - gates.** The presets at 2560x1440, 3440x1440, 3840x2160 by the user's eye, step 7's checks at each; a
+layout saved at a larger size and opened at a smaller one is cut to fit when every tile keeps its minimum size, else
+the preset.
+
+**Step 9.** A tile that draws the map's graph (43-59 nodes, 167-248 node pairs on the two farming maps:
 `data\graph_stats.json`) with nodes and edges coloured by the score PLAN-utility step 3 gives them, from the
 snapshot. Its session starts by reading what step 3 logs; its gates are written then (the colours equal the
 record's on sampled ticks; the paint's cost; the user's eye).
@@ -435,21 +481,23 @@ record's on sampled ticks; the paint's cost; the user's eye).
 5. The dashboard never opens the card, the board's COM port or the game's process, and sends the game nothing -
    except the key-ups of D4's kill path on the SendInput path.
 6. Nothing is drawn over the real game window but the excluded overlay, and that only with the affinity read back.
-7. A click on the dashboard that pauses the bot in local mode (G3.2): stop.
+7. A click on the dashboard after which the game does not get its focus back by itself (G3.1, G3.2): stop.
 8. No workaround for a missed gate: it is a finding, written down as it is.
 9. One live test at a time; before a live run say "hands off the Claude window" (typing there takes the game's
    focus and pauses the bot).
-10. Step 8 does not start before PLAN-utility step 3 is closed by the user.
+10. Step 9 does not start before PLAN-utility step 3 is closed by the user.
 
 ## What this plan does NOT do
 - No live map (PLAN-livemap.md). No card reader in `neuro/` and no change to perception. No mouse.
 - The dashboard does not start the bot (it attaches to a running `serve`); a "start bot" button with a saved
   command line is easy to add later.
+- No new reader and no new counter for the rates (the user: "no perception changes"): no kills, no level percentage,
+  no mesos, no hits a kill - to rethink after the first version, from M9.
 - No text entry (so no note field); no settings editor; no second dashboard at once (one writer of the commands).
 - No faster release after a kill on the Arduino path (opening the port and sending the release command after the
   bot is dead would save about half a second: an option, not planned).
 
-## Widget candidates beyond the first version (the user asked 2026-12-15; none planned - question 6)
+## Widget candidates (asked 2026-12-15; b, c, h, i are in the first version, a after the first release, the rest no)
 Each names the problem it would have shown. "Overlay" = a layer of D5's boxes; the rest are tiles. All read the
 snapshot; where the record lacks a field today, it says so.
 | # | Candidate | What it shows | The problem it would have shown |
@@ -476,53 +524,64 @@ as believed with its doubt; the Lie Detector look's last score; the spawn points
 - j: "no but a record button to start recording either serve or manual play is cool".
 - Not wanted: d, e, f, g and the smaller ones.
 
-## Open questions for the user (the plan becomes PROPOSED when these are answered)
-1. **The title's map:** Henesys Hunting Ground I or II / III (II and III are the same shape), and which drawing -
-   the real ledges and ropes as bars, a 12-platform pick of the graph, or the banner's emblem
-   (`title\maps\maps_sheet.png`).
-2. **The title's font** (`title\fonts_sheet.png`, eight candidates; `combo_sheet.png` shows three as whole widgets).
-3. **The boxes:** in the first version (steps 1-5) or the step right after it?
-4. **The taskbar on the FHD monitor.** A window that never takes the focus cannot cover it, so local mode is
-   1920x1032 (the strip 264 px high instead of 312). The other ways: you switch the taskbar off on that monitor in
-   Windows, or the window takes the focus and every click pauses the bot for about a second.
-5. **The log** is 75 lines in 10 minutes, mostly "stuck" lines. Leave it the bot's own lines, or add the brain's
-   events to it (each cast and its result, a goal change, a potion, a hit on us)?
-6. **Widgets wanted later,** beyond the first version's: which of the candidates a-j above (or others), and
-   whether any belongs in the first version - b costs one command and a log line.
-   **Answered 2026-12-15:** a, b, c (as a full keyboard), h, i (as the user's list) and a record button; the rest
-   no (the words: under the candidates' table). Still open under it: which of them are in the first version; c's
-   log as lanes or as a row of key names; the record button's labels; i's extra rows.
-7. The mock-up itself: the arrangement, the colours, anything to change before step 2 takes it as its reference.
+**a, "why no shot", is a possibility after the first release** (the user, 2026-12-15: "let's drop it from the plan and
+add it as p2 possiblity after initial release"). Its reasons and cost are measured (M10); it needs step 5's boxes. The
+table's row a predates M10: "no MP" and "other floor" are not reasons the brain has.
+
+## The user's answers (2026-12-15)
+1. **The title's map:** "start with just our original 8 bit drawing" - the session banner's (the drawing pasted is
+   `hg1_banner_rows_9p_s2586_nodrophide.txt`, the same character for character).
+2. **The font:** "show me the candidates" -> `title\fonts_with_map.png`. **OPEN.**
+3. **The boxes:** "step right after".
+4. **The taskbar:** "fullscreen, taskbar hidden. loss of focus focus on maple when running on host is approved, it's a
+   non issue with capture card right?" - right: D2, card mode's window.
+5. **The log:** "add brain events".
+6. **The widgets:** the choice under the candidates' table, then: the rates "lets just add the existing tracked exp per
+   hour and total exp only, no readers or perception changes at first stage", "lets drop the hud reader for now"; the
+   key log "just a scrolling log of the keys one above the other"; the keyboard "no need to show the bindings just a
+   plain keyboard that reflects the presses"; the record button "record through both serve and neuro record, add the
+   generic label ui-recording for now"; the split "lets drop why no shot for now, drop the rates that require
+   perception changes and start with what we have".
+7. **The mock-up:** "Good work with the mockup, I like it. One requested change is to remove the widget window borders
+   (that have X), make them borderless and add a settings button on the bottom right to edit the widgets - edit mode
+   widgets are unlocked, deletable and you can choose which widgets from a pool of available widgets - this doesn't
+   have to be present at the first prototype and can be done at a later step".
+
+**Still open:** the font (2); whether the Record button, with neither `serve` nor `record` running, starts `neuro
+record` itself (as written here it does not: the dashboard attaches to what runs).
 
 ## Session prompts
 Each is pasted as it is. Every executor: follow the step's gates exactly, stop with numbers when one fails, no
 workaround; new measurements of 3 calls or more go to a subagent; end with the `handoff` skill.
 
 **Step 1.** "You are the executor of PLAN-dashboard.md step 1 (the channel and the bot's side). Read the plan's
-'Measured' M1-M2 and 'The design' D1 and D4 first, then the prototypes `tools\dash\pub\` and their outputs. Work on
+'Measured' M1-M2, M8-M9 and 'The design' D1 and D4 first, then the prototypes `tools\dash\pub\` and their outputs. Work on
 branch `dashboard-build` (off `utility-build`, its own worktree; the main folder's `.venv`). Build
 `neuro/dash/channel.py` from the prototype (the four blocks; one writer a block; the ack, heartbeat, process id,
 phase and 'keys up' in `state`'s header; the command ring; frames copied only when wanted; a restarted bot reuses
-the blocks), the hooks M1 names (`serve`, `until`, `hunt_utility.py` beside `rec.tick`, `Recorder.say`, serve's
-`say`), a `Hotkeys` subclass for the commands, `abort` and `quit`, the phases around every stretch that does not
+the blocks; `serve` and `record` both, the header naming the program), the hooks M1 names (`serve`, `until`, `hunt_utility.py` beside `rec.tick`, `Recorder.say`, serve's
+`say`), a `Hotkeys` subclass for the commands, `flag`, `abort` and `quit`, the label
+`ui-recording`, the Motor's key events, ExpMeter's figures, the brain's events as log lines, the phases around every stretch that does not
 poll, a poll inside the Lie Detector clip's loop; in `tiers.py` / `combat.py` the log's new fields (D1); the
-publisher's time as `timings.parts.publish`; `tools\dash\replay.py`. Test first. Gates G1.1-G1.5; G1.3 and G1.4
+publisher's time as `timings.parts.publish`; `tools\dash\replay.py`. Test first. Gates G1.1-G1.7; G1.3, G1.4, G1.6 and G1.7
 are live with the user - ask for the game when the rest is green. Stop rules 2, 3, 8, 9."
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`proto_grid.py`, `mockup.py`, `widgets.py`, `theme.json`). Add PySide6 to `requirements.txt`
+`tools\dash\layout\` (`mockup.py` first - `mockup2_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
-the chosen font with its licence file, the title's picture), the widgets Controls, Status, Goals, Combat, Log,
-Title, and `python -m neuro dash --mode card | local | window` (`window` = a plain window for development). Every
-widget reads only the blocks; develop and gate on `tools\dash\replay.py` with `utility_step2b1b_2`. Add
+the chosen font with its licence file, the title's picture), D3's ten widgets in the mock-up's fixed layout
+(borderless, no edit mode: step 7's), and `python -m neuro dash --mode card | local | window` (`window` = a plain window for development). Every
+widget reads only the blocks; develop and gate on `tools\dash\replay.py` with the hunt of step 1's
+gate G1.3 (its folder: step 1's report). Add
 `StatusBar.img` to the client export's script. Gates G2.1-G2.5; for G2.5 show the user a grab of the real screen
 beside the mock-up. Stop rules 5, 8."
 
 **Step 3.** "You are the executor of PLAN-dashboard.md step 3 (local mode). Read M3, D2's 'Local mode's window' and
 'The snap', and the prototypes `tools\dash\window\` (`snapguard.py`, `snapowner.py`, `q1_share.py`, `standin.py`)
-and `tools\dash\snap_game.py`. Build the snap and its guard, the masked never-activating window sized to the
-monitor's work area, the no-popup rule with its filter, the once-a-second check of the game's client. Run elevated.
+and `tools\dash\snap_game.py`. Build the snap and its guard, the masked full-screen window over the
+taskbar, the foreground given back to the game before the command is written, the no-popup rule with its filter, the once-a-second check of the game's client. Run elevated.
 G3.1 on the stand-in first; only when it is 0 ask the user for the live run of G3.2 and G3.3 (say before it: hands
 off the Claude window; the dashboard is started before F7). Stop rules 1, 4, 6, 7, 8, 9."
 
@@ -545,7 +604,11 @@ plan.md`'s card measurements (`tools\dash\card\`). Build the picture widget from
 `tools\dash\card_feed.py` (the stand-in owner of the card: ffmpeg's crop piped as raw BGR into the block). The
 gates of step 6 on the MS2109; tell the user the second PC's chat must be minimized. Stop rules 5, 8."
 
-**Step 7.** "You are the executor of PLAN-dashboard.md step 7 (other screen sizes): the presets and the cut-to-fit
+**Step 7.** "You are the executor of PLAN-dashboard.md step 7 (the edit mode). Read M3-M4, D2's board and
+`tools\dash\layout\proto_grid.py` (drag, snap, swap, save / restore are in it). Build the settings button, the edit
+mode and the pool of widgets. The gates of step 7. Stop rules 1, 8."
+
+**Step 8.** "You are the executor of PLAN-dashboard.md step 8 (other screen sizes): the presets and the cut-to-fit
 rule; its gates."
 
 **The plan manager** (Opus, medium), beside the executors from the review to the last step: CLAUDE.md, "Working with
@@ -555,5 +618,5 @@ the user".
 (none yet)
 
 ## Status
-DRAFT 2026-12-15: measured and designed, the mock-up rendered; waiting for the user's answers to the open
-questions, then PROPOSED. Nothing built in `neuro/`.
+DRAFT 2026-12-15: measured, designed, every question answered but the font and the Record button's start; the second
+mock-up is with the user. With those two and their word on the mock-up: PROPOSED. Nothing built in `neuro/`.
