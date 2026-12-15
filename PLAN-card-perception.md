@@ -1,4 +1,9 @@
-# PLAN-card-perception - PROPOSED 2026-11-30 (a layout; the planner session measures and fixes its numbers)
+# PLAN-card-perception - TO BE REWRITTEN (the user, 2026-12-15; the layout of 2026-11-30 below)
+
+**This layout is replaced.** It was written before the card was here. The new plan session rewrites this file from
+`docs/prompts/card-perception-plan.md`: do not execute the steps below or run the session prompts at the end. What still
+counts: the first-cut damage report's tools and method ("Findings"), and "What the code shows today". The other version,
+for the old MJPEG card (branch `card-plan`), is never merged: kept as reference until the new plan is approved.
 
 **What it is for (the user, 2026-11-30):** perception made modular - "1 perception when running on host, 1 for
 running with low quality card and possible a third one with a good quality card, while keeping tracking and all the
