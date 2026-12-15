@@ -153,10 +153,18 @@ The Hill East of Henesys through Ellinia's forest to Perion Street Corner. `chec
 picture every 10 s), `dmg.png`.
 - 50,738 frames in 845.6 s, 60.0 a second, no gap in the timestamps; 17 loading screens.
 - **898 game pictures equal to the one before (1.8 %)**, 493 of them outside the loading screens, in bursts (seconds 67,
-  197, 209, 281-283, 501-502, 525-538, 563-572: up to 34 of 60). The card, the game or the second PC: not looked into.
+  197, 209, 281-283, 501-502, 525-538, 563-572: up to 34 of 60). The user (2026-12-15): the second PC is very old, the stutters are probably its own.
+  `farm2.mkv` through the same card has none outside its loading screens.
 - The minimap is collapsed for about the first 50 s, the chat minimized throughout.
 - **Damage numbers at the normal size, not the small one** (`dmg.png`: the bank's at the left, the walk's beside it).
-- Perion Street Corner only from second 760 to the end: about 85 s, not the 5 minutes asked.
+- Perion Street Corner only from second 760 to the end: about 85 s (so `farm2.mkv`).
+
+`farm2.mkv`, beside it (4.2 GB, the same format; `check_farm2\`): 21,780 frames in 363 s, 60.0 a second, no gap in the
+timestamps; 66 repeated pictures (0.3 %), no run of 4 or more outside the two loading screens (237 and 240 s). Farming on
+Perion Street Corner. A quest window, then the settings window are open until about second 80: from there the damage
+numbers are small and the effects' opacity is lowered. Delinquent Rudolphs from about second 150. MP is 380 of 380 in
+every sample (no skill seen), HP 245-275 of 466. No keys were recorded with either file. Recorded by ffmpeg
+(`-f dshow -pixel_format yuyv422 ... -c:v libx264 -preset ultrafast -qp 0`), the challenge server (the user).
 
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
