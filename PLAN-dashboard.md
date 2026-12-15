@@ -212,11 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up, fourth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
+**The mock-up, fifth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
 `tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
-`...\mock\mockup4_1920x1080.png` = the first version; `mockup4_1920x1080_boxes.png` = with step 5's boxes. The gear
+`...\mock\mockup5_1920x1080.png` = the first version; `mockup5_1920x1080_boxes.png` = with step 5's boxes. The gear
 is drawn for step 7. All 33 colours are entries of `palette.json` (the script stops otherwise). The earlier rounds:
-`mockup_1920x1080.png`, `mockup2_...`, `mockup3_...`; the fonts: `title\fonts_with_map.png`.
+`mockup_1920x1080.png`, `mockup2_...` to `mockup4_...`; the fonts: `title\fonts_with_map.png`.
 
 ## The design
 
@@ -262,6 +262,17 @@ no socket in the bot. `neuro/dash/channel.py` (no Qt in it) is the only code bot
   `rec_start` is written - one click. After Rec stop and the filing's start the dashboard quits the child it
   started, so that a `serve` started later finds the blocks free; its Exit does the same. It never quits a `record`
   the user started, except by Exit.
+- **The character's file, edited while the bot runs** (the user: "a button to edit the live character file, e.g. after
+  leveling up and spending points in keen eyes"; the file is `profiles/<character>.toml`). In a hunt this exists: the
+  Perceiver's `profile.Watcher` looks once a second, the facts, the brain and the Motor's keys take the new profile
+  (hunt_utility.py:310), and a file that does not read keeps the last good one. **What is missing** (read in the code
+  of 378be5b, not run): nothing tells the user about an unreadable file (`Watcher.error` is read nowhere); between
+  hunts the file is looked at only at the next F7, through `active()`, which raises on a bad file; serve's
+  recordings store the profile's text as it was at serve's START (`facts`, runner.py:562, :574). To build: serve
+  looks once a second between hunts too; every re-read says what changed ("character file read: Keen Eyes 9 -> 10")
+  or why not ("character file NOT read: <the reason>; the last good one stays"); F7 with an unreadable file is
+  refused with that reason; a recording stores the text as it is when the recording starts. The header carries the
+  file's path and its state.
 - **Commands:** `hunt`, `stop`, `rec_start`, `rec_stop`, `mark`, `mode` = serve's F7, F8, F5, F6, F9, F10 (in
   `record`: `rec_start`, `rec_stop` = its F7, F8), through a `Hotkeys` subclass whose `pressed(name)` is true for a
   key's edge or one pending command of that name, so every existing branch works unchanged; and the new `flag`,
@@ -306,11 +317,17 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
   snapped game, `docs/prompts/dashboard-plan.md`); start the dashboard before F7.
 
 ### D3. The first version's widgets (the mock-up shows them with real data)
-- **Controls:** Hunt F7, Stop F8, Record F5, Rec stop F6, Exit; Abort, Flag, Mark F9, Mode F10 (showing its value).
+- **Controls:** two rows - Hunt F7, Stop F8, Record F5, Rec stop F6, Mark F9; then Flag, Mode F10 (showing its value),
+  Character, and at the bottom right **Abort and Exit** (the user).
   Drawn like the status bar's big buttons (face, a lighter top line, darker bottom lines, white bold text). Each is
   enabled by the program's kind and phase (with `record` running: Record, Rec stop, Exit); pressed, it stays down
   until the ack; no ack in 0.5 s -> "no answer". **Exit** sends `quit` (serve ends as on Ctrl+C: keys released, a
   running recording filed), waits up to 2 s for the heartbeat to stop, snaps the game back and closes.
+- **The Character button** opens the character's file in Notepad - the path from the bot's header (the folder the bot
+  runs from), without a bot the `--character`'s. Saving is all the user does: the bot reads it within about a second
+  and the log says what changed. The button is red while the file does not read. In local mode Notepad opens on the
+  other monitor, at least 80 px from the game's picture, and **keeps the focus**: a running hunt pauses until the game is
+  clicked again (it reads the file when it goes on). In card mode the hunt goes on while the file is edited.
 - **Status:** the map, the character, the bot's phase, the mode, the run time, the tick's ms, the mobs tracked; and
   the bot's pulse - "bot ok" (heartbeat under 0.5 s old), "bot busy: <phase>", "bot not answering N s" (red), "no
   bot". No HP / MP / EXP bars (the user: "redundant and viewable from the game").
@@ -419,6 +436,10 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
   finished run; the snapshots' key events equal `keys.jsonl`, every one once; the EXP figures equal `ExpMeter`'s.
 - G1.7 A recording by the button in `serve` (in a hunt and between hunts) and in `neuro record`: filed in the bank
   with the label `ui-recording`; one by the key without it. `record` beside a running `serve`: no block written.
+- G1.8 The character's file (a test copy, then once live): a saved level is taken in a hunt within 2 s and between
+  hunts within 2 s, with a line naming the change; Keen Eyes one level up changes the throw's reach fact
+  (`us.throw_px`) as the profile rule says; an unreadable file: its reason in the log, the last good one kept, F7
+  refused, serve alive; the next recording's `session.json` holds the new text.
 
 **Step 2 - gates** (on the replayer, no game, but for G2.6).
 - G2.1 The board at 1920x1080 (QTest, offscreen): the fixed layout as the mock-up's; no tile over the hole or outside
@@ -434,6 +455,8 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 - G2.6 Record with nothing running, on the real game: one click -> a recording filed with `ui-recording` and the
   character given; click to recording started, reported (n >= 5); after Rec stop no child process is left; with a
   `serve` or a `record` running no child is started.
+- G2.7 The Character button opens the running bot's own file, and the `--character`'s without a bot; the button turns
+  red on a bad file and back on a good one.
 
 **Step 3 - gates.**
 - G3.1 On the stand-in window (`tools\dash\window\standin.py`) with the REAL dashboard: **0 differing pixels** of
@@ -445,6 +468,8 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
   none over 2 s; Hunt and Record by the button accepted at the first click; one map change and back, one minimize and restore: where the client was after each,
   the re-snaps counted; the scene camera's and the tracker's numbers in the range of a same-day stretch without
   the dashboard. A Lie Detector and a device reset cannot be ordered: checked when one comes (an open item).
+- G3.4 The Character button in a live hunt: Notepad on the other monitor, 0 differing pixels of the client while it is
+  open; a save, a click on the game: the hunt goes on with the new value.
 - G3.3 Snap back on the real game, 3 times each: Exit, an exception, `taskkill /F` of the dashboard - restored
   exactly (rect, style, extended style, topmost, corners); the dashboard and the guard both killed -> restored at
   the next start.
@@ -507,7 +532,7 @@ record's on sampled ticks; the paint's cost; the user's eye).
   command line is easy to add later.
 - No new reader and no new counter for the rates (the user: "no perception changes"): no kills, no level percentage,
   no mesos, no hits a kill - to rethink after the first version, from M9.
-- No text entry (so no note field); no settings editor; no second dashboard at once (one writer of the commands).
+- No text entry (so no note field); no settings editor of our own (the character's file opens in Notepad); no second dashboard at once (one writer of the commands).
 - No faster release after a kill on the Arduino path (opening the port and sending the release command after the
   bot is dead would save about half a second: an option, not planned).
 
@@ -567,7 +592,10 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    keys scroll should be adjacent (to the right) of the keyboard itself, and smaller"; "bottom right is the bot log,
    next to it the combat scoreboard, and then ticks"; "you don't have to fully fill the screen, its okay to leave some
    white space if there aren't enough widgets at the moment". The fourth round's: "completely remove the black lines
-   between widgets, more or less even spacing between widgets". -> `mockup4_1920x1080.png`.
+   between widgets, more or less even spacing between widgets". -> `mockup5_1920x1080.png`.
+   The fifth round's: "a button to edit the live character file ... manually opens the json file with notepad to be
+   edited, it should be with the other buttons, after saving serve is updated"; "abort and exit should be the bottom
+   right buttons in the buttons bar". -> `mockup5_1920x1080.png`.
 8. **Record with neither program running:** "start neuro record and record" (D1).
 
 ## Session prompts
@@ -581,28 +609,28 @@ branch `dashboard-build` (off `utility-build`, its own worktree; the main folder
 phase and 'keys up' in `state`'s header; the command ring; frames copied only when wanted; a restarted bot reuses
 the blocks; `serve` and `record` both, the header naming the program), the hooks M1 names (`serve`, `until`, `hunt_utility.py` beside `rec.tick`, `Recorder.say`, serve's
 `say`), a `Hotkeys` subclass for the commands, `flag`, `abort` and `quit`, the label
-`ui-recording`, the Motor's key events, ExpMeter's figures, the brain's events as log lines, the phases around every stretch that does not
+`ui-recording`, the Motor's key events, ExpMeter's figures, the character file's re-read in and between hunts (D1), the brain's events as log lines, the phases around every stretch that does not
 poll, a poll inside the Lie Detector clip's loop; in `tiers.py` / `combat.py` the log's new fields (D1); the
-publisher's time as `timings.parts.publish`; `tools\dash\replay.py`. Test first. Gates G1.1-G1.7; G1.3, G1.4, G1.6 and G1.7
+publisher's time as `timings.parts.publish`; `tools\dash\replay.py`. Test first. Gates G1.1-G1.8; G1.3, G1.4 and G1.6-G1.8
 are live with the user - ask for the game when the rest is green. Stop rules 2, 3, 8, 9."
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`mockup.py` first - `mockup4_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`tools\dash\layout\` (`mockup.py` first - `mockup5_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
 `theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
 the chosen font with its licence file, the title's picture), D3's nine widgets in the mock-up's fixed layout
 (borderless, no edit mode: step 7's), and `python -m neuro dash --mode card | local | window` (`window` = a plain window for development). Every
 widget reads only the blocks; develop and gate on `tools\dash\replay.py` with the hunt of step 1's
 gate G1.3 (its folder: step 1's report). Add
-`StatusBar.img` to the client export's script. Build Record's start of `neuro record` (D1). Gates G2.1-G2.6; G2.6 needs the game; for G2.5 show the user a grab of the real screen
+`StatusBar.img` to the client export's script. Build Record's start of `neuro record` (D1) and the Character button (D3). Gates G2.1-G2.7; G2.6 needs the game; for G2.5 show the user a grab of the real screen
 beside the mock-up. Stop rules 5, 8."
 
 **Step 3.** "You are the executor of PLAN-dashboard.md step 3 (local mode). Read M3, D2's 'Local mode's window' and
 'The snap', and the prototypes `tools\dash\window\` (`snapguard.py`, `snapowner.py`, `q1_share.py`, `standin.py`)
 and `tools\dash\snap_game.py`. Build the snap and its guard, the masked full-screen window over the
 taskbar, the foreground given back to the game before the command is written, the no-popup rule with its filter, the once-a-second check of the game's client. Run elevated.
-G3.1 on the stand-in first; only when it is 0 ask the user for the live run of G3.2 and G3.3 (say before it: hands
+G3.1 on the stand-in first; only when it is 0 ask the user for the live run of G3.2-G3.4 (say before it: hands
 off the Claude window; the dashboard is started before F7). Stop rules 1, 4, 6, 7, 8, 9."
 
 **Step 4.** "You are the executor of PLAN-dashboard.md step 4 (the abort). Read D4 and M1's list of where the bot
@@ -638,5 +666,5 @@ the user".
 (none yet)
 
 ## Status
-PROPOSED 2026-12-15: measured, designed, every question answered, the fourth mock-up with the user. Waits for their OK
+PROPOSED 2026-12-15: measured, designed, every question answered, the fifth mock-up with the user. Waits for their OK
 on the plan and the mock-up; then step 1. Nothing built in `neuro/`.
