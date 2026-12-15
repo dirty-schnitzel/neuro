@@ -140,6 +140,10 @@ F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not n
   animated PNG too slowly - the live game through the same card gave 1,798 different frames of 1,800.
 - **For P4:** read through cv2 (DirectShow) the frames arrive evenly (gaps p50 16.7, p99 17.5, max 18.6 ms over 600
   frames); through an ffmpeg pipe they do not (19.9 / 32 / 33.5 ms). The driver offers no sharpness setting by cv2.
+- **The sharpening can be undone on the incoming frame** (`p1_undo.py`, the two game frames): brightness back to mean
+  0.53-0.56, p99 1.2, max 1.5 of the native frame's, without growing errors (the inverse's row sum is 1.0), 0.23 ms on
+  the GPU untuned - except beside clipped pixels (Y 0 or 255: 1.4-1.7 % of the window, 5.3-7.5 % with their 3 px
+  neighbours), where 23-29 % stay more than 4 off.
 - **Not measured:** today's perception on this picture; the delay (P4); a long run.
 
 ## Status
