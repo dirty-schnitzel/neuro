@@ -251,6 +251,11 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 ## Questions for the user
 All four answered 2026-12-15: "Decided by the user".
 
+**Kept for later (the user, 2026-12-15), for step 4 and PLAN-motor's M4:** what is the delay when the keys come from the Motor
+and not from forward's hook? By the code the Motor skips the hook and the viewer's window; it shares the board (5.3 ms median,
+9.0 max), the second PC and the card; it adds the wait for the next look (0-33 ms) and the tick (about 23 ms on Ant Tunnel
+IV). To measure with the delay session's tool: a Motor key -> the first card frame that shows it, and picture -> key.
+
 ## Not in this plan
 Sending keys and the guard without a local window (PLAN-motor M4-M5). Wide maps (row 4b). Event mobs (one line in the
 map's list of kinds, for whoever owns that item). Windows over the game other than the Lie Detector. The MS2109.
