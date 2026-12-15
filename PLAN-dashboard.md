@@ -141,7 +141,7 @@ highlight row at alpha 122, black shading rising to alpha 151 at the bottom).
 |---|---|---|
 | base: a tile's face | #f8f9fa | the quickslot key's face (95 % of 12,672 px; export equal) |
 | a tile's rim | #798396 | the key's bevel and rim (1 value) |
-| the board behind the tiles | #171717 | the gap between the keys (1 value, n 3,744) |
+| dark marks (not the board: it is the base white since 2026-12-15) | #171717 | the gap between the keys (1 value, n 3,744) |
 | panel tint, table headers | #eaf1f5 | the small-button tray (rows 714 on; gradient from #b5c2cb) |
 | a tile's title strip | #767a7d -> #333b40, then #313a3f | the status row's gloss and slate |
 | dark buttons, ink | #1b1b1b | the level plate |
@@ -212,11 +212,11 @@ target 6.1 %, near 4.4 %, stars in flight 3.4 %, behind 1.9 %, each other code u
 approach cannot appear in an open loop (0). The live run's reasons cannot be rebuilt from its `ticks.jsonl` (no
 mob node, HP, speeds, the Motor's times or the turn mark in it).
 
-**The mock-up, third round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
+**The mock-up, fourth round** (2026-12-15, the user's changes; `tools\dash\layout\mockup.py`, its added data
 `tools\dash\data\mock_extra.py`; a real frame and its tick's real data, tick 12545 of `utility_step2b1b_2`):
-`...\mock\mockup3_1920x1080.png` = the first version; `mockup3_1920x1080_boxes.png` = with step 5's boxes. The gear
+`...\mock\mockup4_1920x1080.png` = the first version; `mockup4_1920x1080_boxes.png` = with step 5's boxes. The gear
 is drawn for step 7. All 33 colours are entries of `palette.json` (the script stops otherwise). The earlier rounds:
-`mockup_1920x1080.png`, `mockup2_1920x1080.png`; the fonts: `title\fonts_with_map.png`.
+`mockup_1920x1080.png`, `mockup2_...`, `mockup3_...`; the fonts: `title\fonts_with_map.png`.
 
 ## The design
 
@@ -279,7 +279,7 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
   the next tile; a drop on another tile's title swaps them - **all of this only in the edit mode (step 7)**. The
   layout is saved as JSON per L size and restored exactly; a size never seen starts from its preset.
 - **Borderless, and locked by default** (the user): outside the edit mode a tile has no title strip, no X, no rim and
-  no grip - the content on the base white, 3 px of the board's dark between tiles. **The first version has one fixed
+  no grip, and **no line between tiles**: the board itself is the base white, only white space separates them. **The first version has one fixed
   layout, the mock-up's, and no settings button.** Step 7 adds the gear in the bottom-right corner: in the edit mode
   the tiles get their strips, can be dragged, resized and deleted, and an in-window panel lists the pool of widgets
   to add; leaving it locks and saves.
@@ -334,9 +334,10 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
 - **Title:** a picture made once: NEUROMAPLE in Press Start 2P, the EXP yellow with black borders, over the banner's 8-bit map (9 platforms of Henesys Hunting
   Ground I, `title\maps\hg1_banner_rows_9p_s2586_nodrophide.txt`) (`tools\dash\title\`), in the palette's colours.
 
-**Where they sit** (the user, third round): the column, from the top - Title, Controls, Status, EXP, the Keyboard
-with the Keys to its right, then free white space; the bottom row from the right - the Log, Combat, the Tick. Free
-space is fine: nothing is stretched to fill the screen.
+**Where they sit** (the user, third and fourth round): the column, from the top - Title, Controls, Status, EXP, the Keyboard
+with the Keys to its right; the bottom row from the right - the Log, Combat, the Tick. Free
+space is fine: nothing is stretched to fill the screen. Spacing "more or less even": the content starts 28 px from the
+screen's edges, the column's gaps are equal to the eye (47 px), the bottom row's are 28 px (`arrange` in `mockup.py`).
 
 ### D4. Abort
 What it must do: every key up now, and the bot stops acting.
@@ -565,7 +566,8 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    potion and other goals completely for now, to be added later start with only combat utility tracking"; "pressed
    keys scroll should be adjacent (to the right) of the keyboard itself, and smaller"; "bottom right is the bot log,
    next to it the combat scoreboard, and then ticks"; "you don't have to fully fill the screen, its okay to leave some
-   white space if there aren't enough widgets at the moment". -> `mockup3_1920x1080.png`.
+   white space if there aren't enough widgets at the moment". The fourth round's: "completely remove the black lines
+   between widgets, more or less even spacing between widgets". -> `mockup4_1920x1080.png`.
 8. **Record with neither program running:** "start neuro record and record" (D1).
 
 ## Session prompts
@@ -586,7 +588,7 @@ are live with the user - ask for the game when the rest is green. Stop rules 2, 
 
 **Step 2.** "You are the executor of PLAN-dashboard.md step 2 (the dashboard on the replayer). Read M3-M6, D2 and
 D3, look at the approved mock-up (`F:\dev\maple-corpus\work\dashboard-plan\mock\`) and the prototypes
-`tools\dash\layout\` (`mockup.py` first - `mockup3_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
+`tools\dash\layout\` (`mockup.py` first - `mockup4_1920x1080.png` is the reference - `proto_grid.py`, `widgets.py`,
 `theme.json`). Add PySide6 to `requirements.txt`
 and install it. Build `neuro/dash/`: the board, the theme (the palette file with its sources into `assets/dash/`,
 the chosen font with its licence file, the title's picture), D3's nine widgets in the mock-up's fixed layout
@@ -636,5 +638,5 @@ the user".
 (none yet)
 
 ## Status
-PROPOSED 2026-12-15: measured, designed, every question answered, the third mock-up with the user. Waits for their OK
+PROPOSED 2026-12-15: measured, designed, every question answered, the fourth mock-up with the user. Waits for their OK
 on the plan and the mock-up; then step 1. Nothing built in `neuro/`.
