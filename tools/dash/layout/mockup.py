@@ -662,8 +662,9 @@ def title_picture(w, h):
     import title_art
     import title_fonts
     entry = next(e for e in title_fonts.FONTS if e[0] == D["font"])
-    cols = {"ink": T["dark"], "blue": T["blue"], "orange": T["accent"], "base": T["base"], "light": T["panel"]}
-    word, _ = title_fonts.title_image(entry, TITLE / "fonts", w - 30, cols, True, ("blue", "orange"))
+    # the user, 2026-12-15: "press start 2p in exp yellow inside, black borders"
+    cols = {"ink": T["black"], "exp": T["exp_l"], "base": T["base"], "light": T["panel"]}
+    word, _ = title_fonts.title_image(entry, TITLE / "fonts", w - 30, cols, True, ("exp", "exp"))
     art_h = h - word.height - 18
     art = title_art.render_width(D["art"].read_text(encoding="utf-8"), w - 20, {"base": T["base"], "ink": T["slate"]},
                                  max_h=art_h, plat="ink", move="ink", shadow=None, bg="base")

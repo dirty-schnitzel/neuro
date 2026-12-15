@@ -1,4 +1,4 @@
-# PLAN-dashboard - DRAFT 2026-12-15 (answered but for the title's font and the Record button's start; then PROPOSED)
+# PLAN-dashboard - DRAFT 2026-12-15 (open: the Record button's start, the word on the second mock-up; then PROPOSED)
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
@@ -325,7 +325,7 @@ It polls at 60 a second and repaints a widget only on a new sequence number.
 - **Tick:** this tick's parts as one stacked bar against the 33.3 ms period with their numbers, and the last 300
   ticks with the late ones marked (a gap over 40 ms), their count and the longest.
 - **Log:** the ring's lines (the bot's own and the brain's events), time in grey, wrapped, newest at the bottom, 5,000 kept, the wheel scrolls it.
-- **Title:** a picture made once from the chosen font over the banner's 8-bit map (9 platforms of Henesys Hunting
+- **Title:** a picture made once: NEUROMAPLE in Press Start 2P, the EXP yellow with black borders, over the banner's 8-bit map (9 platforms of Henesys Hunting
   Ground I, `title\maps\hg1_banner_rows_9p_s2586_nodrophide.txt`) (`tools\dash\title\`), in the palette's colours.
 
 ### D4. Abort
@@ -531,7 +531,8 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
 ## The user's answers (2026-12-15)
 1. **The title's map:** "start with just our original 8 bit drawing" - the session banner's (the drawing pasted is
    `hg1_banner_rows_9p_s2586_nodrophide.txt`, the same character for character).
-2. **The font:** "show me the candidates" -> `title\fonts_with_map.png`. **OPEN.**
+2. **The font:** "lets start with press start 2p in exp yellow inside, black borders / hg1 banner rows 9p logo below".
+   Drawn so in the mock-up: the fill #d2e700 (the EXP gauge's left end), the border #000000.
 3. **The boxes:** "step right after".
 4. **The taskbar:** "fullscreen, taskbar hidden. loss of focus focus on maple when running on host is approved, it's a
    non issue with capture card right?" - right: D2, card mode's window.
@@ -547,7 +548,7 @@ table's row a predates M10: "no MP" and "other floor" are not reasons the brain 
    widgets are unlocked, deletable and you can choose which widgets from a pool of available widgets - this doesn't
    have to be present at the first prototype and can be done at a later step".
 
-**Still open:** the font (2); whether the Record button, with neither `serve` nor `record` running, starts `neuro
+**Still open:** the word on the second mock-up (7); whether the Record button, with neither `serve` nor `record` running, starts `neuro
 record` itself (as written here it does not: the dashboard attaches to what runs).
 
 ## Session prompts
@@ -618,5 +619,5 @@ the user".
 (none yet)
 
 ## Status
-DRAFT 2026-12-15: measured, designed, every question answered but the font and the Record button's start; the second
-mock-up is with the user. With those two and their word on the mock-up: PROPOSED. Nothing built in `neuro/`.
+DRAFT 2026-12-15: measured, designed, every question answered but the Record button's start; the second mock-up is with
+the user. With that answer and their word on the mock-up: PROPOSED. Nothing built in `neuro/`.
