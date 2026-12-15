@@ -1,4 +1,4 @@
-"""The dashboard's mock-up, eleventh round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
+"""The dashboard's mock-up, twelfth round (the user's answers of 2026-12-15: no lines between widgets, the settings gear, the
 keyboard with the key log beside it, EXP, the tick's budget, the brain's events in the log; no goals tile, no HP / MP
 / EXP bars): the snapping board (proto_grid.Board) dressed in the game's own colours and filled with ONE real tick of the live run utility_step2b1b_2 (tick 12545, t 427.58 s), rendered offscreen.
 
@@ -20,8 +20,8 @@ above the feet, half height 12.25 + d / 4 px); the floor under us = the map's fo
         [--font PressStart2P] [--map-art F:\\...\\title\\maps\\hg1_footholds.txt] [--out OUT.png] [--screen N]
     uivenv\\Scripts\\python.exe tools\\dash\\layout\\mockup.py --fonts      # ...\\title\\fonts_with_map.png
 --screen N shows it on a real monitor (never used by the renders, which run with QT_QPA_PLATFORM=offscreen).
-Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup11_1920x1080.png (the first version: no boxes),
-mockup11_1920x1080_boxes.png (the step after it).
+Outputs: F:\\dev\\maple-corpus\\work\\dashboard-plan\\mock\\mockup12_1920x1080.png (the first version: no boxes),
+mockup12_1920x1080_boxes.png (the step after it).
 """
 import argparse
 import json
@@ -515,6 +515,35 @@ class Gear(QWidget):
         p.end()
 
 
+class Rim(QWidget):
+    """The white part as ONE quickslot key: the key's flat grey rim (its bottom edge is 4 px) along every border of the L,
+    the game's left and bottom included (beside its pixels, never on them), and a white face with round corners."""
+    def __init__(self, board, L):
+        super().__init__(board)
+        self.L = L
+        self.setGeometry(0, 0, L.w, L.h)
+
+    def paintEvent(self, e):
+        L, m, r = self.L, BORDER, RIM_R
+        gx, gy = L.game.left(), L.game.bottom() + 1
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.fillRect(self.rect(), C("grey"))
+        pts = [(m, m), (gx - m, m), (gx - m, gy + m), (L.w - m, gy + m), (L.w - m, L.h - m), (m, L.h - m)]
+        path = QPainterPath()
+        for i, (x, y) in enumerate(pts):
+            (ax, ay), (bx, by) = pts[i - 1], pts[(i + 1) % len(pts)]
+
+            def toward(tx, ty):                              # the point r px from the corner, toward a neighbour
+                d = abs(tx - x) + abs(ty - y)
+                return QPointF(x + (tx - x) * r / d, y + (ty - y) * r / d)
+            path.lineTo(toward(ax, ay)) if i else path.moveTo(toward(ax, ay))
+            path.quadTo(QPointF(x, y), toward(bx, by))
+        path.closeSubpath()
+        p.fillPath(path, C("base"))
+        p.end()
+
+
 # ------------------------------------------------------------------------------------------------ log, title
 class Log(QWidget):
     def __init__(self, theme):
@@ -697,7 +726,8 @@ SPECS = {
     "combat": ("Combat", Combat, (814, 256), True),
     "log": ("Log", Log, (456, 256), True),
 }
-BORDER = 4                                                   # the black line around the game picture
+BORDER = 4                                                   # the grey rim around the white part, the game's side included
+RIM_R = 7                                                    # the white face's corner radius
 SPACE = 28                                                   # the white space between widgets and at the edges
 INSET = {"title": 12, "buttons": 6, "status": 10, "exp": 10, "keyboard": 0, "tick": 10, "combat": 6, "log": 8}
 #        ^ where a widget's own content begins inside its tile, from the left
@@ -709,7 +739,6 @@ def mock_qss(t):
     return f"""
     * {{ font-family: "{t['font']}"; font-size: {t['font_px']}px; color: {t['ink']}; }}
     #board {{ background: {t['base']}; }}
-    #border {{ background: {t['black']}; }}
     #tile {{ background: {t['base']}; border: none; }}
     #tilestrip {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {t['strip_top']},
                   stop:0.35 {t['strip_mid']}, stop:1 {t['strip']});
@@ -743,13 +772,9 @@ def arrange(b, L):
         t.grip.hide()
         t.layout().setContentsMargins(0, 0, 0, 0)
         t.show()
-    gx, gy = L.game.left(), L.game.bottom() + 1              # the game's border: beside its pixels, never on them - the
-    for r in (QRect(gx - BORDER, 0, BORDER, gy + BORDER), QRect(gx, gy, L.w - gx, BORDER)):   # left and the bottom
-        line = QWidget(b)                                    # (its top and right are the monitor's own edges)
-        line.setObjectName("border")
-        line.setAttribute(Qt.WA_StyledBackground)
-        line.setGeometry(r)
-        line.show()
+    rim = Rim(b, L)
+    rim.lower()                                              # under every tile and under the game picture
+    rim.show()
     gear = Gear(b)
     gear.move(L.w - SPACE - 24, L.h - SPACE - 24)
     gear.show()
@@ -820,14 +845,14 @@ def main():
     D["log"] = sorted(D["log"] + ev, key=lambda ln: float(ln.split("s")[0]))
     if a.size or a.screen is not None:
         w, h = map(int, (a.size or "1920x1080").lower().split("x"))
-        out = a.out or MOCK / f"mockup11_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
+        out = a.out or MOCK / f"mockup12_{w}x{h - a.taskbar}{'_noboxes' if a.no_boxes else ''}.png"
         keep = render((w, h), a.taskbar, not a.no_boxes, out, a.screen)
         if a.screen is not None:
             app.exec()
             del keep
     else:
-        render((1920, 1080), 0, False, MOCK / "mockup11_1920x1080.png")
-        render((1920, 1080), 0, True, MOCK / "mockup11_1920x1080_boxes.png")
+        render((1920, 1080), 0, False, MOCK / "mockup12_1920x1080.png")
+        render((1920, 1080), 0, True, MOCK / "mockup12_1920x1080_boxes.png")
     print("floor:", D.get("floor"))
 
 
