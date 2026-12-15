@@ -149,6 +149,44 @@ F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not n
   the raw YUY2**: the even gaps above are of that converted stream.
 - **Not measured:** the delay (P4); a long run.
 
+### P4, the delay, key to picture: 2026-12-15 / 16 (the MS2130, the user's 1920x1080 60 Hz screen)
+Tools: `tools/hw/delay.py` (presses, the user's forwarding with times, the table), `delay_jump.py` (the take-offs),
+`card_view.py` (the viewer); outputs `F:\dev\maple-corpus\work\second-pc\delay\`. One clock (perf_counter). Notepad over
+the running game on the second PC; M and Backspace at random moments; 1,100 presses counted, none unseen. In ms, from
+the key command written to the board:
+
+| What | n | p50 | p90 | max | p90 - p10 |
+|---|---|---|---|---|---|
+| a. the hook called -> the board's answer (the hook itself: under 0.1) | 585 | 1.9 | 2.3 | 2.5 | 0.8 |
+| b. key -> the first card frame with it, in our hands | 200 | 89.6 | 99.1 | 115.1 | 18.0 |
+| c. key -> this PC's screen, **the user's ffplay** (4 starts) | 200 | 112.2 | 129.5 | 147.1 | 29.1 |
+| ffplay, `-sync ext` added | 100 | 117.6 | 131.5 | 141.7 | 24.3 |
+| ffplay, `-vf setpts=PTS/2` added | 100 | 101.3 | 112.9 | 133.0 | 19.8 |
+| the same and no vsync (`SDL_RENDER_VSYNC=0`) | 100 | 102.2 | 112.5 | 121.8 | 21.5 |
+| **`card_view.py`** | 200 | **93.4** | **102.3** | 120.1 | 18.9 |
+| **`card_view.py --record`** (lossless, the bar: ffplay's) | 200 | **93.3** | **104.2** | 120.7 | 22.0 |
+| d. in the game, jump press -> take-off frame on the card | 105 | 145.6 | 164.7 | 181.2 | 35.7 |
+
+- **c's clock:** the desktop's own time of the picture that holds the change (`LastPresentTime`); the grab had it 1.5-1.8 ms
+  later (p50), which is not in the numbers. After it comes the monitor, not measured: up to one refresh (17 ms), then its panel.
+- **d against this PC:** the same gap here is p30 / p50 / p90 40 / 49 / 64 (capture `20261126_200826_2#0`), so the path adds about 97 at
+  p50 and 101 at p90: b's number, from another program. 163 presses in the user's normal play (Perion, 5 minutes); 56 left
+  out (not at a steady height before the press), 2 without a jump.
+- **Stop rule 2:** not met by key -> picture (b: p90 99, spread 18; the viewer's c: 102, 19; ffplay's spread 29 is at the limit). d's raw
+  p90 is over 150 and its spread over 30, with the game's own 49 ms and its spread inside.
+- **Where the time is:** about 85 of the 90 ms lie between the board's USB plug and the frame in this PC's memory: the
+  second PC and the card. The board's answer takes 2, a key's arrival in Windows 5.3 (docs/arduino.md), the viewer 4.
+- **ffplay's share is 23 ms and changes with each start** (p50 by start 123 / 106 / 114 / 108): it shows every frame on the
+  stream's clock, so what piled up while it opened stays. The viewer keeps the newest frame only.
+- **The viewer's one trap:** without DXGI's tearing flag Windows queued its frames on the 60 Hz screen: 35-59 ms from a drawn
+  picture to the desktop, 9-12 with it. Its price: a torn line may show.
+- **PyAV answers PLAN-card-perception's open item (raw bytes at an even rate):** gaps over 5 minutes of the game, 18,032 frames,
+  with the window and the recording running: p1 16.50, p50 16.66, p99 16.89, max 18.08; 0 not shown, 0 dropped by the recorder,
+  never one waiting; frame arrived -> shown 1.3 (p50), 3.8 (p99). A recording read back = the bytes that came in (168
+  frames, of a black picture only).
+- **A 1 ms poll on the board instead of 8** would save the mean wait, 4 -> 0.5: about 3.5 ms at p50 and 6-7 at p90 (computed from the
+  poll, not measured). Not done: the 8 ms is the user's choice.
+
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
 planes, exact on 120 frames; the whole 1920x1080 desktop, the game's client area at 263,142). Neuralz, Rogue lv 11, from
@@ -171,4 +209,5 @@ every sample (no skill seen), HP 245-275 of 466. No keys were recorded with eith
 
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
-file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4-P7 are still PROPOSED.
+file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4 measured
+2026-12-15 / 16 (Findings). P5-P7 are still PROPOSED.

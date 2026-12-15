@@ -6,8 +6,9 @@
 
 STEM: the run's path without its ending. The character's name tag (its box on one frame, by eye, the character
 standing) is looked for in the whole game window on every frame around each press, by its own picture, so the character
-may walk. A press counts when the tag's height was at rest in the 0.15 s before it and rose 20 px or more within 0.4 s; the take-off is the first frame with the tag 2 px or more above its
-rest, its time that frame's arrival on this PC. `--scan`: the jump key's scan code (default: the key pressed most often).
+may walk. A press counts when the tag's height was at rest in the 0.15 s before it and rose 20 px or more within 0.4 s. The take-off is the first frame of the fast rise (7 px
+or more a frame; the first frame may hold a part of it, 2 px or more), its time that frame's arrival on this PC. Not "2 px
+above the rest": the camera still settling moves the tag 1 px every few frames (9 false take-offs of 105, 2026-12-16). `--scan`: the jump key's scan code (default: the key pressed most often).
 The presses' time is the hook's call: forward's own part is inside the number, as it is for the player.
 """
 import argparse
@@ -52,14 +53,14 @@ def main() -> int:
         return 0
     times = np.load(a.stem + ".times.npy")
     d = json.loads(Path(a.stem + ".json").read_text(encoding="utf-8"))
-    downs = [c for c in d["hook"] if c[4] and not c[3]]
-    scan = a.scan or collections.Counter(c[2] for c in downs).most_common(1)[0][0]
-    held, presses = False, []
+    held, by = {}, collections.defaultdict(list)
     for t, _, sc, up, sw in d["hook"]:                # an auto-repeat is a down with the key already down
-        if sc == scan and sw:
-            if not up and not held:
-                presses.append(t)
-            held = not up
+        if sw:
+            if not up and not held.get(sc):
+                by[sc].append(t)
+            held[sc] = not up
+    scan = a.scan or max(by, key=lambda k: len(by[k]))
+    presses = by[scan]
     sec, x, y, tw, th = a.tag
     x, y, tw, th = int(x), int(y), int(tw), int(th)
     tpl = next(luma(mkv, "extractplanes=y", W, H, sec, 1))[y:y + th, x:x + tw]
@@ -90,8 +91,13 @@ def main() -> int:
         if not (ok & (rise >= 20)).any():
             why["no jump followed"] += 1
             continue
-        k = int(np.argmax(ok & (rise >= 2)))
-        out.append((t, times[i + k] - t, int(rise[k])))
+        step = np.diff(np.concatenate([[rest - before[-1]], rise]))
+        fast = [j for j in range(len(step)) if step[j] >= 7 and ok[j]]
+        if not fast:
+            why["no jump followed"] += 1
+            continue
+        k = fast[0] - (fast[0] > 0 and step[fast[0] - 1] >= 2)
+        out.append((t, times[i + k] - t, int(step[k])))
     print(f"the key with scan code {scan:#x}: {len(presses)} presses, {len(out)} jumps timed; left out: {dict(why)}; the "
           f"tag's match p10 {np.percentile(score, 10):.2f}")
     print("the hook called -> the take-off frame arrived  " + line([o[1] for o in out]))
