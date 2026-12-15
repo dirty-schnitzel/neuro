@@ -118,8 +118,30 @@ software grid, repeat and jitter model are needed on this path. End with the `ha
 ```
 
 ## Findings
-(none yet)
+
+### P1, the picture, still: DONE 2026-12-15 (the MS2130, `345f:2130`, "USB3 Video")
+Tools `tools/hw/p1_charts.py` (the test pictures), `p1_grab.py`, `p1_model.py`; outputs
+`F:\dev\maple-corpus\work\second-pc\p1\` (charts, grabs, `model.json`, `model.txt`). The pictures were shown by Chrome,
+F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not needed with this card).
+- **Stop rule 1 is not met:** 1920x1080 YUY2 at 59.9-60.0 frames a second, the desktop's pixels 1:1.
+- **No noise:** on each of the four still pictures 600 of 600 frames were byte for byte the same.
+- **What the card does** (`p1_model.card`): RGB -> BT.709 limited range (the driver's label says BT.601: wrong),
+  colour about 3 % weaker than the standard; the colour halved at the even pixel with 1/4 1/2 1/4 along the row;
+  **the brightness sharpened along the row**, `Y + 0.227 (2 Y - left - right)`, clipped to 0..255, exactly linear.
+  The sharpening is the card's: it gives Y under 16 and over 235, which no RGB picture of the second PC can.
+- **The model on game frames it was not fitted on** (two native bank frames, left edge on an even and on an odd
+  column, the 1366x768 window only): Y mean 0.43-0.57, p99 2, max 3; U / V mean 0.66-0.82, p99 1-2, max 2. Without the
+  two filters: Y p99 30-32, max 74, 39-44 % of the window's pixels over 2. PLAN-card-perception step 1's gate (p99 <= 2)
+  is met on these two frames.
+- **Repeated frames:** the live game, 30 s: 2 of 1,800 equal to the one before. 10 s earlier, on the card's first USB
+  port: 23 of 600, most within frames 331-401 (cause not looked into).
+- **Torn frames:** 0 of 1,800 on the motion picture (a counter at five heights). It cannot count dropped frames: its
+  counter moved by 2-5 at a time and only 683 different pictures came in 30 s, most likely Chrome decoding a 1920x1080
+  animated PNG too slowly - the live game through the same card gave 1,798 different frames of 1,800.
+- **For P4:** read through cv2 (DirectShow) the frames arrive evenly (gaps p50 16.7, p99 17.5, max 18.6 ms over 600
+  frames); through an ffmpeg pipe they do not (19.9 / 32 / 33.5 ms). The driver offers no sharpness setting by cv2.
+- **Not measured:** today's perception on this picture; the delay (P4); a long run.
 
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
-file). P1, P4-P7 are still PROPOSED and wait for the MS2130 and the user's OK.
+file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4-P7 are still PROPOSED.
