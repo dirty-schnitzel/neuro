@@ -107,7 +107,8 @@ class Perception:
                                     # camera's seed); every tick otherwise (step 2.6)
     lie_gpu: bool = True            # the Lie Detector look on the uploaded frame (liedetector.GpuLieLook, ~3.5 ms each
                                     # `every_s`) instead of the CPU thread (step 2.8)
-    lie_gone_s: float = 5.0         # `serve` records every Lie Detector it sees (runtime/record.py record_lie): the clip
+    lie_gone_s: float = 5.0         # `serve` records every Lie Detector it sees, `record` every one met between its
+                                    # recordings (runtime/record.py record_lie): the clip
                                     # ends once no look has seen it for this long (the warning panel and the mini-game
                                     # can be seconds apart: corpus.py LIE_JOIN_S) ...
     lie_clip_max_s: float = 300.0   # ... or after this long at most

@@ -118,8 +118,57 @@ software grid, repeat and jitter model are needed on this path. End with the `ha
 ```
 
 ## Findings
-(none yet)
+
+### P1, the picture, still: DONE 2026-12-15 (the MS2130, `345f:2130`, "USB3 Video")
+Tools `tools/hw/p1_charts.py` (the test pictures), `p1_grab.py`, `p1_model.py`; outputs
+`F:\dev\maple-corpus\work\second-pc\p1\` (charts, grabs, `model.json`, `model.txt`). The pictures were shown by Chrome,
+F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not needed with this card).
+- **Stop rule 1 is not met:** 1920x1080 YUY2 at 59.9-60.0 frames a second, the desktop's pixels 1:1.
+- **No noise:** on each of the four still pictures 600 of 600 frames were byte for byte the same.
+- **What the card does** (`p1_model.card`): RGB -> BT.709 limited range (the driver's label says BT.601: wrong),
+  colour about 3 % weaker than the standard; the colour halved at the even pixel with 1/4 1/2 1/4 along the row;
+  **the brightness sharpened along the row**, `Y + 0.227 (2 Y - left - right)`, clipped to 0..255, exactly linear.
+  The sharpening is the card's: it gives Y under 16 and over 235, which no RGB picture of the second PC can.
+- **The model on game frames it was not fitted on** (two native bank frames, left edge on an even and on an odd
+  column, the 1366x768 window only): Y mean 0.43-0.57, p99 2, max 3; U / V mean 0.66-0.82, p99 1-2, max 2. Without the
+  two filters: Y p99 30-32, max 74, 39-44 % of the window's pixels over 2. PLAN-card-perception step 1's gate (p99 <= 2)
+  is met on these two frames.
+- **Repeated frames:** the live game, 30 s: 2 of 1,800 equal to the one before. An earlier 10 s recording, on the card's first USB
+  port: 23 of 600, most within frames 331-401 (cause not looked into).
+- **Torn frames:** 0 of 1,800 on the motion picture (a counter at five heights). It cannot count dropped frames: its
+  counter moved by 2-5 at a time and only 683 different pictures came in 30 s, most likely Chrome decoding a 1920x1080
+  animated PNG too slowly - the live game through the same card gave 1,798 different frames of 1,800.
+- **For P4:** read through cv2 (DirectShow) the frames arrive evenly (gaps p50 16.7, p99 17.5, max 18.6 ms over 600
+  frames); through an ffmpeg pipe they do not (19.9 / 32 / 33.5 ms). The driver offers no sharpness setting by cv2.
+- **The sharpening can be undone on the incoming frame** (`p1_undo.py`, the two game frames): brightness back to mean
+  0.53-0.56, p99 1.2, max 1.5 of the native frame's, without growing errors (the inverse's row sum is 1.0), 0.23 ms on
+  the GPU untuned - except beside clipped pixels (Y 0 or 255: 1.4-1.7 % of the window, 5.3-7.5 % with their 3 px
+  neighbours), where 23-29 % stay more than 4 off.
+- **Later the same day (PLAN-card-perception, findings 2 and 6):** the brightness arithmetic is known exactly, every byte of
+  pictures 3 and 4 (`card_exact.py`; U / V within 1). **cv2's DirectShow read gives converted BGR whatever is asked, never
+  the raw YUY2**: the even gaps above are of that converted stream.
+- **Not measured:** the delay (P4); a long run.
+
+### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
+`F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
+planes, exact on 120 frames; the whole 1920x1080 desktop, the game's client area at 263,142). Neuralz, Rogue lv 11, from
+The Hill East of Henesys through Ellinia's forest to Perion Street Corner. `check\`: `scan.json`, `sheet0-2.jpg` (one
+picture every 10 s), `dmg.png`.
+- 50,738 frames in 845.6 s, 60.0 a second, no gap in the timestamps; 17 loading screens.
+- **898 game pictures equal to the one before (1.8 %)**, 493 of them outside the loading screens, in bursts (seconds 67,
+  197, 209, 281-283, 501-502, 525-538, 563-572: up to 34 of 60). The user (2026-12-15): the second PC is very old, the stutters are probably its own.
+  `farm2.mkv` through the same card has none outside its loading screens.
+- The minimap is collapsed for about the first 50 s, the chat minimized throughout.
+- **Damage numbers at the normal size, not the small one** (`dmg.png`: the bank's at the left, the walk's beside it).
+- Perion Street Corner only from second 760 to the end: about 85 s (so `farm2.mkv`).
+
+`farm2.mkv`, beside it (4.2 GB, the same format; `check_farm2\`): 21,780 frames in 363 s, 60.0 a second, no gap in the
+timestamps; 66 repeated pictures (0.3 %), no run of 4 or more outside the two loading screens (237 and 240 s). Farming on
+Perion Street Corner. A quest window, then the settings window are open until about second 80: from there the damage
+numbers are small and the effects' opacity is lowered. Delinquent Rudolphs from about second 150. MP is 380 of 380 in
+every sample (no skill seen), HP 245-275 of 466. No keys were recorded with either file. Recorded by ffmpeg
+(`-f dshow -pixel_format yuyv422 ... -c:v libx264 -preset ultrafast -qp 0`), the challenge server (the user).
 
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
-file). P1, P4-P7 are still PROPOSED and wait for the MS2130 and the user's OK.
+file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4-P7 are still PROPOSED.
