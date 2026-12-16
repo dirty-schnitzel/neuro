@@ -149,6 +149,96 @@ F11, on the second PC. Uncompressed YUY2, 1920x1080; MJPEG was not graded (not n
   the raw YUY2**: the even gaps above are of that converted stream.
 - **Not measured:** the delay (P4); a long run.
 
+### P4, the delay, key to picture: 2026-12-15 / 16 (the MS2130, the user's 1920x1080 60 Hz screen)
+Tools: `tools/hw/delay.py` (presses, the user's forwarding with times, the table), `delay_jump.py` (the take-offs),
+`card_view.py` (the viewer); outputs `F:\dev\maple-corpus\work\second-pc\delay\`. One clock (perf_counter). Notepad over
+the running game on the second PC; M and Backspace at random moments; 1,100 presses counted, none unseen. In ms, from
+the key command written to the board:
+
+| What | n | p50 | p90 | max | p90 - p10 |
+|---|---|---|---|---|---|
+| a. the hook called -> the board's answer (the hook itself: under 0.1) | 585 | 1.9 | 2.3 | 2.5 | 0.8 |
+| b. key -> the first card frame with it, in our hands | 200 | 89.6 | 99.1 | 115.1 | 18.0 |
+| c. key -> this PC's screen, **the user's ffplay** (4 starts) | 200 | 112.2 | 129.5 | 147.1 | 29.1 |
+| ffplay, `-sync ext` added | 100 | 117.6 | 131.5 | 141.7 | 24.3 |
+| ffplay, `-vf setpts=PTS/2` added | 100 | 101.3 | 112.9 | 133.0 | 19.8 |
+| the same and no vsync (`SDL_RENDER_VSYNC=0`) | 100 | 102.2 | 112.5 | 121.8 | 21.5 |
+| **`card_view.py`** | 200 | **93.4** | **102.3** | 120.1 | 18.9 |
+| **`card_view.py --record`** (lossless, the bar: ffplay's) | 200 | **93.3** | **104.2** | 120.7 | 22.0 |
+| d. in the game, jump press -> take-off frame on the card | 105 | 145.6 | 164.7 | 181.2 | 35.7 |
+
+- **c's clock:** the desktop's own time of the picture that holds the change (`LastPresentTime`); the grab had it 1.5-1.8 ms
+  later (p50), which is not in the numbers. After it comes the monitor, not measured: up to one refresh (17 ms), then its panel.
+- **d against this PC:** the same gap here is p30 / p50 / p90 40 / 49 / 64 (capture `20261126_200826_2#0`), so the path adds about 97 at
+  p50 and 101 at p90: b's number, from another program. 163 presses in the user's normal play (Perion, 5 minutes); 56 left
+  out (not at a steady height before the press), 2 without a jump.
+- **Stop rule 2:** not met by key -> picture (b: p90 99, spread 18; the viewer's c: 102, 19; ffplay's spread 29 is at the limit). d's raw
+  p90 is over 150 and its spread over 30, with the game's own 49 ms and its spread inside.
+- **The card alone** (`delay.py loop`: the card's HDMI input on this PC's own output, 1920x1080 60 Hz, this tool drawing the
+  character): drawn -> composed p50 12.1 (n 200), drawn -> the frame in our hands 47.8-64.8 by start (10 starts, 800 presses). So
+  composed -> in hand is **36-53 ms, about 40 in the middle of the starts**: the cable, the card, USB and our reader. It moves by up
+  to one frame (17 ms) between starts and can move inside one: 2 of 8 starts by 6-10 ms within 20 s; in the game the jumps of the
+  first 50 s read 163 at p50 (n 17), later ones 142-148 (n 85). What moves it was not looked into; nothing seen here chooses the good one. The card offers no mode above 60 Hz at
+  1920x1080 (its list of modes), so a faster refresh is no way out.
+- **Where the time is** (b's 90, p50): the board to Windows 5 (docs/arduino.md), **the second PC about 45** (by subtraction: key
+  in -> its desktop composed; 32-49 over the card's range), the card about 40; then the viewer 4 (ffplay 23). In the game the
+  second PC is slow too: 146 less 5 and 40 leaves about 100 from key to picture, against 49 on this PC.
+- **What is left to save, p50:** the second PC up to about 45 in Notepad and 50 in the game, how much of it by settings is not known;
+  the card's wandering, up to 17, by luck only; the board's poll 3.5; the viewer at most 4.
+- **The second PC, by hand, nothing installed** (tried on 2026-12-16: "The second PC's settings" below; one at a time, each read again by `delay.py keys COM8 card --presses 100
+  --area X,Y,W,H`, a minute, the area being the caret's place in Notepad): (1) its graphics driver's panel: low latency mode on / ultra (older
+  drivers: maximum pre-rendered frames 1), power management at maximum performance, vertical sync off; (2) Windows'
+  power plan at high performance; (3) the programs in its task bar that draw or update closed; (4) the card its only
+  screen, not a duplicate of another one; (5) hardware-accelerated GPU scheduling the other way, if its Windows shows it.
+- **The card's port is not the limit:** it hangs directly on this PC's USB 3 root hub, and all 60 frames a second arrive evenly.
+- **The user's word on the viewer (2026-12-16, 5 minutes of play):** "It did feel faster and completely playable"; a torn line was seen, "it
+  disappeared".
+- **ffplay's share is 23 ms and changes with each start** (p50 by start 123 / 106 / 114 / 108): it shows every frame on the
+  stream's clock, so what piled up while it opened stays. The viewer keeps the newest frame only.
+- **The viewer's one trap:** without DXGI's tearing flag Windows queued its frames on the 60 Hz screen: 35-59 ms from a drawn
+  picture to the desktop, 9-12 with it. Its price: a torn line may show.
+- **PyAV answers PLAN-card-perception's open item (raw bytes at an even rate):** gaps over 5 minutes of the game, 18,032 frames,
+  with the window and the recording running: p1 16.50, p50 16.66, p99 16.89, max 18.08; 0 not shown, 0 dropped by the recorder,
+  never one waiting; frame arrived -> shown 1.3 (p50), 3.8 (p99). A recording read back = the bytes that came in (168
+  frames, of a black picture only).
+- **A 1 ms poll on the board instead of 8** would save the mean wait, 4 -> 0.5: about 3.5 ms at p50 and 6-7 at p90 (computed from the
+  poll, not measured). Not done: the 8 ms is the user's choice.
+
+#### The second PC's settings, 2026-12-16 (by hand, the user; nothing installed there)
+**The lowest delay so far: key -> first card frame 70.4 ms p50, 77.9 p90 (HDMI, 10:38), against 107.0 / 117.6 the same morning. What
+brought it down is NOT known: no single setting is proven.**
+The second PC: an old laptop, i7-4710HQ, 16 GB, Intel HD 4600 + GeForce GTX 850M; CPU 8-10 % with the game running. dxdiag shows the
+Intel chip as the display and the GeForce as "Render" only (seen on HDMI). Measured by `delay.py keys COM8 card --area 296,200,40,20`, an
+empty Notepad over the running game, 3 starts each; "middle" = the start with the middle p50. No key unseen. In ms:
+
+| State, in the order measured | Presses a start | p50 of the 3 starts | p90 of the 3 starts | Middle p50 / p90 | Keep or undo |
+|---|---|---|---|---|---|
+| Before, HDMI (10:06) | 60 | 107.0 / 110.3 / 104.8 | 117.6 / 117.0 / 113.8 | 107.0 / 117.6 | - |
+| Power plan High performance, HDMI (10:13) | 60 | 108.0 / 105.6 / 106.4 | 117.0 / 114.7 / 116.8 | 106.4 / 116.8 | not proven (0.6); left on |
+| The card on DisplayPort (10:36) | 20 | 80.0 / 78.3 / 67.9 | 85.6 / 82.1 / 75.3 | 78.3 / 82.1 | not the cause: see the next row |
+| **Back on HDMI (10:38)** | 20 | 67.7 / 76.6 / 70.4 | 73.6 / 84.8 / 77.9 | **70.4 / 77.9** | **keep: the lowest so far** |
+
+- **The second PC's own share** (key in -> its picture composed; a subtraction, the plan manager: the p50 less the board's 5 and
+  the card's 40, so off by up to the card's wandering, 17): **about 45 on 2026-12-15, 62 before and 61 with the power plan, 33 on
+  DisplayPort, 25 back on HDMI.** In the game (2026-12-15 only): about 100 from key to take-off picture, 49 of it the game's own.
+- **The drop, 36 ms, came between 10:15 and 10:35** and stayed when the cable went back to HDMI. In that time: the game was started again, the
+  Arduino was unplugged and plugged in again, the card's cable was plugged in again. Not answered by the user: whether the
+  Arduino went into the same USB port, whether a program was closed or a setting changed, which power plan was on before and
+  whether it was still on in the "before" runs (a "Create a Power Plan" window was open then).
+- **The two fast rows are short tests** (20 presses a start). The 8 ms between them is under the 10 ms limit: no port is proven faster.
+- **Not tried:** the NVIDIA panel (not found on that PC, only GeForce Experience; Notepad is probably not drawn by the GeForce, so
+  this test could not show it); background programs closed (not confirmed: Chrome and GeForce Experience were open in the fast rows); transparency and
+  animations off. The card as the only screen was already so. No jump was measured in the game: the user wants Notepad only.
+- **After the cable was plugged back, the game drew itself shifted in its own window** (about 8 px left, 31 up, black bands right and
+  below): start the game again before the card perception reads it. DisplayPort's picture had HDMI's exact brightness on Notepad's parts;
+  colours and the game's picture were not compared.
+- **The Arduino's link was lost about 10:30.** At 10:31:40 the board did not answer, then answered with its clock at 0.38 s (just
+  started: a replug or a lost power, not known which); after that 160 of 160 commands in 40 s. `neuro forward` must be started again after a replug.
+- **Next:** on HDMI, restart the game only, then 3 x 60 presses. Still about 70-80 = the gain holds, and it is confirmed at full length; back at about
+  106 = it depends on how the game starts. Then, one at a time: the Arduino replugged, the card's cable replugged.
+- Results: `F:\dev\maple-corpus\work\second-pc\delay\settings\` (`0_before_r1-3`, `1a_power_r1-3`, `5_dp_short_r1-3`,
+  `6_hdmi_again_short_r1-3`); the run of 2026-12-15 (90 ms) is kept in `delay\baseline\`.
+
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
 planes, exact on 120 frames; the whole 1920x1080 desktop, the game's client area at 263,142). Neuralz, Rogue lv 11, from
@@ -171,4 +261,12 @@ every sample (no skill seen), HP 245-275 of 466. No keys were recorded with eith
 
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
-file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4-P7 are still PROPOSED.
+file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). **P4 is DONE**
+(2026-12-15 / 16, Findings): key -> picture 90 ms on 2026-12-15, 70 at the lowest on 2026-12-16 (why is not known). The user plays with
+`tools/hw/card_view.py` in place of ffplay. P5-P7 are still PROPOSED.
+Open from P4, none of it needed by PLAN-card-perception step 1: (1) does the 70 ms hold after the game is started again ("The second
+PC's settings", "Next": about 5 minutes of the user's); (2) the game shifted in its own window after the cable was replugged: started
+again before any card footage, and the second PC's output checked: 1920x1080, 60 Hz, RGB, full range.
+For step 1 (for the plan manager): the raw frames at an even rate are answered (PyAV, pinned in requirements.txt on `card-p1` as
+av==19.1.0, installed in .venv); `card_view.py` is the starting point of the live window and of the recorder; the delay prompt
+the delay prompt is used up and deleted (2026-12-16). The restart test (1) is taken with step 1's live part.
