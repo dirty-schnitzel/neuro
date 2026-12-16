@@ -214,10 +214,10 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
     except KeyboardInterrupt:
         pass
     t_end = time.perf_counter()
+    if looks:
+        looks.close()                                 # before the reader: a look after its last frame is no look
     reader.close()
     finder.close()
-    if looks:
-        looks.close()
     got = keys.end(t_end)
     meta = video.close()
     wfile.close()
