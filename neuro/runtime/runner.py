@@ -695,6 +695,7 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
         for k in (mark_key, mode_key):
             if hk.pressed(k):
                 say(f"{k.upper()} ignored: a hunt is running ({stop_key.upper()} first)")
+        link.settle()
         if why is not None:
             ended.append(why)
         return why

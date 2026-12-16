@@ -151,14 +151,19 @@ class Link:
         """Once a pass: what nobody took on the last one is dropped, the next command is offered."""
         if self.pub is None:
             return
-        if self._offer is not None:
-            cmd, self._offer = self._offer, None
-            self._drop(cmd, f"not while the bot is at {self.name!r}")
+        self.settle()
         self._queue += self._news() or ()
         k = next((k for k, c in enumerate(self._queue) if c[1] == "abort"), 0)
         for _ in range(k):
             self._drop(self._queue.popleft(), "an abort came after it")
         self._offer = self._queue.popleft() if self._queue else None
+
+    def settle(self) -> None:
+        """The pass is over: a command none of its branches took is dropped (a hunt says so at once; elsewhere the next
+        `poll` does)."""
+        if self._offer is not None:
+            cmd, self._offer = self._offer, None
+            self._drop(cmd, f"not while the bot is at {self.name!r}")
 
     @_safe
     def _news(self) -> list:
