@@ -258,5 +258,12 @@ every sample (no skill seen), HP 245-275 of 466. No keys were recorded with eith
 
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
-file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). P4 measured
-2026-12-15 / 16 (Findings). P5-P7 are still PROPOSED.
+file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). **P4 is DONE**
+(2026-12-15 / 16, Findings): key -> picture 90 ms on 2026-12-15, 70 at the lowest on 2026-12-16 (why is not known). The user plays with
+`tools/hw/card_view.py` in place of ffplay. P5-P7 are still PROPOSED.
+Open from P4, none of it needed by PLAN-card-perception step 1: (1) does the 70 ms hold after the game is started again ("The second
+PC's settings", "Next": about 5 minutes of the user's); (2) the game shifted in its own window after the cable was replugged: started
+again before any card footage, and the second PC's output checked: 1920x1080, 60 Hz, RGB, full range.
+For step 1 (for the plan manager): the raw frames at an even rate are answered (PyAV, pinned in requirements.txt on `card-p1` as
+av==19.1.0, installed in .venv); `card_view.py` is the starting point of the live window and of the recorder; the delay prompt
+`docs/prompts/card-delay.md` is used up: delete it with its mentions in HANDOFF.md and PLAN-card-perception.md.
