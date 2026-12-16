@@ -396,9 +396,19 @@ def test_the_snapshots_hold_what_the_records_hold_and_every_key_once(tmp_path, m
     link, r, snaps = linked
     monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 510 - 440 * min(t, 1.0)))
     monkeypatch.setattr(Sight, "heal", 40)
+    put, order = link._put, []
+    link._put = lambda n, d: (order.append(n), put(n, d))
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    real = runner._setup
+
+    def setup(cfg, say, focus):                              # (after `_run`'s own patch of sleep)
+        monkeypatch.setattr(time, "sleep", lambda s: order.append(s))
+        return real(cfg, say, focus)
+    monkeypatch.setattr(runner, "_setup", setup)
     code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0)
     ticks = _ticks(out)
     assert code == 0 and len(snaps) == len(ticks) + 1 and snaps[-1]["end"]
+    assert order[-3] == len(ticks) and order[-2] >= 1 / 30 and order[-1] == len(ticks) + 1   # a tick's time between
     for s, k in zip(snaps, ticks):
         tm = k["timings"]
         assert (s["tick"], s["mode"], s["u"], s["exp"], s["parts"], s["keys"], s["down"]) == \

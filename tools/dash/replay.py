@@ -69,7 +69,8 @@ def snaps(run: Path, where: dict):
             exp = tm.get("exp")
             hud = {"hp": o["hp_now"], "hp_max": o["hp_max"], "mp": o["mp_now"], "mp_max": o["mp_max"]}
             yield t, n, r.get("frame"), snapshot(n, t, r["mode"], hud, tm, where, r.get("flags") or ())
-    yield t, n + 1, None, {"tick": n + 1, "t": t, **where, "mode": "END", "end": True, "keys": keys[at:], "down": [],
+    t += 1 / 30                                              # (as live: the last tick's snapshot is left its time)
+    yield t, n + 1, None, {"tick": n + 1, "t": round(t, 4), **where, "mode": "END", "end": True, "keys": keys[at:], "down": [],
                            "exp": exp}
 
 

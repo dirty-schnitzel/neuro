@@ -413,6 +413,8 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
         motor.stop()
         rig.kb.release_all()
         link.phase("hunt ending", True)
+        if link.on:                              # (the block holds one snapshot: the last tick's is left a tick's time)
+            time.sleep(1.0 / cfg.perception.bot_fps)
         link.last(rec.n + 1, time.perf_counter() - t0,
                   owed + [[k["t"], k["key"], k["down"]] for k in motor.sent_events], exp_now(exp))
         for line in brain.finish("the hunt ended"):
