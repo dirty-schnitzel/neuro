@@ -41,6 +41,10 @@ the stop key, and it is filed as any recording (`add`: the Lie Detector into lie
 recording at any moment of a normal serve - in a hunt, between hunts, over several. The same folder, files and
 filing; the frames are the ones serve's own loops grab (a hunt's ticks, every frame between hunts), the keys are
 the player's and the bot's (keys.jsonl marks the bot's "inj"), and session.json lists the hunts that ran in it.
+
+**The dashboard** (PLAN-dashboard.md D1; `link`, neuro/dash/link.py): its Record and Rec stop buttons are this
+program's two keys, a recording its button started gets the label `ui-recording` beside the others, every line goes into
+its log, Exit quits as Ctrl+C does; Abort has nothing to do here - no key is ever pressed.
 """
 import shutil
 import subprocess
@@ -52,12 +56,14 @@ from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
+from .. import profile
 from ..capture import H, W, Screen, find_window
 from ..config import Config
+from ..dash.link import UI_LABEL, Link
 from ..humanize import Humanizer
 from ..keyboard import FocusLost, Keyboard, foreground_title
 from . import session, window
-from .runner import ASSETS, Hotkeys, _picture, blip, chirp, lie_alarm
+from .runner import ASSETS, Hotkeys, LinkedKeys, _picture, blip, chirp, lie_alarm
 from .video import DARK_RUN, VideoWriter, is_dark
 
 MIN_FREE_GB = 30            # no recording starts on a drive with less room than this (an hour is 20-40 GB)
@@ -211,14 +217,15 @@ def _numbers(say, status: str, cfg: Config, out: Path, keylog, vw, n: int, activ
 
 
 def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = "", facts: dict | None = None,
-               mouse=None, lie_clip: bool = False, turn=None) -> str:
+               mouse=None, lie_clip: bool = False, turn=None, tee=None, notes: list | None = None) -> str:
     """One recording into `out` until `until()` gives a reason. Returns the status (the reason / why it was
     aborted). `where`: the log's words about the captured picture. `facts`: session.json's content known before
     the start (session.facts). `mouse()`: the mouse buttons held, asked once per frame (session.buttons).
     `lie_clip` (`record_lie`): it began with the Lie Detector on screen and ends by itself once no look has seen it
     for cfg.perception.lie_gone_s, or after cfg.perception.lie_clip_max_s - unless `turn()`, asked at every frame
-    of the clip, says True (`record`'s start key): from that frame on it is an ordinary recording, ended by
-    `until` alone."""
+    of the clip, says True (`record`'s start key; a list = the labels it adds): from that frame on it is an ordinary
+    recording, ended by `until` alone. `tee(line)`: every line of its log goes there too (the dashboard). `notes`:
+    lines waiting for this log (a FLAG), taken out at every frame."""
     mouse = mouse or session.buttons
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -230,6 +237,8 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
         line = f"{time.perf_counter() - t0:7.2f}s {msg}"
         print(line.encode("ascii", "replace").decode(), flush=True)
         log.write(line + "\n")
+        if tee is not None:
+            tee(line)
 
     say(f"recording -> {out} ({where}); {free_gb(out):.0f} GB free on the drive")
     from .keylog import KeyLogger
@@ -244,6 +253,8 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
     black, loads = 0, 0                                      # dark frames in a row; loading screens so far
     try:
         while (reason := until()) is None:
+            while notes:
+                say(notes.pop(0))
             try:
                 if not kb.focused():
                     raise FocusLost()
@@ -267,8 +278,10 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
                 if vw.error:
                     status = f"aborted: {vw.error}"
                     break
-                if lie_clip and turn is not None and turn():
+                if lie_clip and turn is not None and (how := turn()):
                     lie_clip = False
+                    if how is not True:
+                        session.add_labels(out, how)
                     say("the start key: this Lie Detector clip goes on as an ordinary recording (filed as one)")
                 if lie_clip and now - watch.last_seen > gone_s:
                     status = f"the Lie Detector not seen for {gone_s:g} s"
@@ -305,7 +318,7 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
 
 
 def record_lie(root: Path, cfg: Config, kb, screen, lie, hz, say, facts: dict | None = None, file: bool = True,
-               turn=None, until=None):
+               turn=None, until=None, tee=None):
     """A Lie Detector `serve` saw (between hunts, in a hunt or an observe run) or `record` saw while idle: every
     frame from now on, with the player's keys and mouse, into its own recording ROOT/<date_time>_lie (`record_one`
     with `lie_clip`: the siren from its LieWatch, the end once the window has been gone for a while), then filed in
@@ -313,8 +326,8 @@ def record_lie(root: Path, cfg: Config, kb, screen, lie, hz, say, facts: dict | 
     is kept). Nothing before the sighting: the warning panel stays up for seconds, the look comes every ~0.3 s
     (`record`'s idle look: 1 s). `turn` / `until` (`record`: its start and stop keys): once `turn()` says True
     the clip goes on as an ordinary recording until `until()` gives a reason, and is filed as one (`corpus.py add`:
-    its Lie Detector into lie/, its stays into maps/). -> (the folder, its status); (None, why) when nothing could
-    be recorded."""
+    its Lie Detector into lie/, its stays into maps/). serve's `until`: the dashboard's abort or Exit ends the clip.
+    `tee`: record_one's. -> (the folder, its status); (None, why) when nothing could be recorded."""
     root = Path(root)
     try:
         root.mkdir(parents=True, exist_ok=True)
@@ -328,14 +341,14 @@ def record_lie(root: Path, cfg: Config, kb, screen, lie, hz, say, facts: dict | 
     where = _picture(screen) if getattr(screen, "cols", None) else ""
     turned = []
 
-    def flip() -> bool:
-        if turn():
+    def flip():
+        how = turn()
+        if how:
             turned.append(True)
-            return True
-        return False
+        return how
 
     status = record_one(out, cfg, kb, screen, lie, hz, until or (lambda: None), where, facts, lie_clip=True,
-                        turn=flip if turn is not None else None)
+                        turn=flip if turn is not None else None, tee=tee)
     cmd = "add" if turned else "lie-add"
     say(f"the {'recording begun as a Lie Detector clip' if turned else 'Lie Detector clip'} ended: {status}")
     if file and not status.startswith("aborted"):
@@ -371,8 +384,8 @@ class Tape:
         self._closing = []               # threads closing earlier recordings
 
     # ------------------------------------------------------------------ the two hotkeys
-    def start(self, calibrate: bool = False) -> bool:
-        """The start key. `calibrate`: no hunt is running, so the game picture is measured first (as `record` does
+    def start(self, calibrate: bool = False, labels=()) -> bool:
+        """The start key. `labels`: this recording's own (the dashboard's button). `calibrate`: no hunt is running, so the game picture is measured first (as `record` does
         at its start key; a hunt measured it at its own start and its capture must not be re-made under it)."""
         key, end = self.cfg.keys.rec_start.upper(), self.cfg.keys.rec_stop.upper()
         if self.on:
@@ -399,7 +412,8 @@ class Tape:
                                 pauses=0, next_room=0.0, hunts=[], vw=None, keylog=None,
                                 log=open(out / "log.txt", "w", buffering=1, encoding="utf-8"))
             r.t0, epoch = time.perf_counter(), time.time()   # the same moment on both clocks
-            session.write(out, self.facts, epoch, capture={"picture": where})
+            session.write(out, session.with_labels(self.facts, labels) if labels else self.facts, epoch,
+                          capture={"picture": where})
             from .keylog import KeyLogger
             r.vw = VideoWriter(out, note={"by": "serve", "pieces": True})
             r.keylog = KeyLogger(out / "keys.jsonl", r.t0, focused=self.kb.focused).start()
@@ -486,6 +500,11 @@ class Tape:
             r.hunts[-1]["t"][1] = round(time.perf_counter() - r.t0, 2)
             self._log(r, f"hunt #{r.hunts[-1]['n']} ended: {status}")
 
+    def note(self, line: str) -> None:
+        """A line for the running recording's log (none runs: nothing)."""
+        if self._r is not None:
+            self._log(self._r, line)
+
     # ------------------------------------------------------------------ inside
     def _log(self, r, msg: str) -> None:
         try:
@@ -536,17 +555,22 @@ class Tape:
 
 
 def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: float = 0.03,
-           max_recordings: int | None = None, labels=(), file: bool = True) -> int:
+           max_recordings: int | None = None, labels=(), file: bool = True, link: Link | None = None) -> int:
     """Stay loaded: cfg.keys.start starts a recording, cfg.keys.stop ends it; Ctrl+C in the console quits.
     `labels`: the words the player gave these recordings (`--label exploration`: what they set out to do), kept
     in each recording's session.json and, once it is filed, in the names of its captures. `max_recordings`: for
-    tests."""
+    tests. `link`: the dashboard's (the module's text)."""
     out_root = Path(out_root)
     t0 = time.perf_counter()
+    link = link or Link()
 
     def say(msg):
-        print(f"{time.perf_counter() - t0:7.2f}s {msg}".encode("ascii", "replace").decode(), flush=True)
+        line = f"{time.perf_counter() - t0:7.2f}s {msg}"
+        print(line.encode("ascii", "replace").decode(), flush=True)
+        link.log(line)
 
+    link.say = say
+    link.phase("starting up", True)                          # (every key is up in every phase: none is ever pressed)
     hwnd = find_window()
     if not hwnd:
         say("MapleStory window not found")
@@ -564,7 +588,9 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
     from ..perception.liedetector import LieDetector
     lie = LieDetector.load(ASSETS, background=False)
     start_key, stop_key = cfg.keys.start, cfg.keys.stop
-    hk = hotkeys or Hotkeys([start_key, stop_key])
+    hk = hotkeys or LinkedKeys([start_key, stop_key], link, {start_key: "rec_start", stop_key: "rec_stop"})
+    watch = profile.Watcher(profile.active())                # the character's file: its state, for the dashboard
+    news = profile.News(watch)
     say(f"ready: {start_key.upper()} = start recording (you play, nothing is pressed; your keys are recorded), "
         f"{stop_key.upper()} = stop, Ctrl+C here = quit. Recordings -> {out_root} ({free_gb(out_root):.0f} GB free). "
         "The minimap open in its usual place; a Lie Detector between recordings is recorded too"
@@ -572,12 +598,49 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
     idle = LieWatch(lie, say, out_root, hand_over=True)      # a sighting -> the clip below (it sounds the siren)
     aim = window.Aim(screen, say)
     done, next_look = 0, 0.0
+    ended, leave, notes = [], [], []                         # why this recording ends (once said it stays: a pause asks
+                                                             # too); Exit was pressed; a FLAG for the recording's log
+    hushed = False                                           # an abort ended the clip of the window still on screen
+
+    def asked(running: str | None) -> str | None:
+        """The dashboard's own buttons, on every pass (`running`: "recording", "clip", None). -> why that ends."""
+        link.poll()
+        if link.take("flag"):
+            line = f"FLAG {link.flag()}"
+            notes.append(line) if running else say(line)
+        if link.take("abort"):
+            say("ABORT: `record` presses no key" + ("; the Lie Detector clip ends" if running == "clip" else ""))
+            if running == "clip":
+                return "ABORT"
+        if link.take("quit"):
+            leave.append(True)
+            return "stopped by the dashboard's Exit"
+        return None
 
     def until():
-        return f"stopped by {stop_key.upper()}" if hk.pressed(stop_key) else None
+        if not ended:
+            why = asked("recording") or (f"stopped by {stop_key.upper()}" if hk.pressed(stop_key) else None)
+            if why is not None:
+                ended.append(why)
+                link.phase("recording ending", True)
+        return ended[0] if ended else None
 
     try:
         while max_recordings is None or done < max_recordings:
+            link.phase("idle", True)
+            link.set(rec=False)
+            ended.clear()
+            if leave or asked(None):
+                say("quit")
+                break
+            watch.poll(time.perf_counter())
+            for line in news.lines(watch):
+                say(line)
+            link.character(watch)
+            if hushed and idle.spotted.is_set():
+                idle.spotted.clear()
+            elif hushed and time.perf_counter() - idle.last_seen > 3 * idle.every_s:
+                hushed = False
             if idle.spotted.is_set():
                 turned = []
 
@@ -588,29 +651,39 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
                         say(f"{start_key.upper()} ignored: only {room:.0f} GB free on the drive of {out_root}")
                         return False
                     turned.append(done + 1)
+                    link.phase("recording", True)
                     chirp(True)
                     say(f"{start_key.upper()}: the Lie Detector clip goes on as recording #{done + 1} "
                         f"({stop_key.upper()} ends it)")
-                    return True
+                    return [UI_LABEL] if getattr(hk, "by_ui", False) else True
 
                 def clip_until():                             # the stop key ends only a recording
                     if turned:
                         return until()
+                    if not ended and (why := asked("clip")) is not None:
+                        ended.append(why)
+                    if ended:
+                        return ended[0]
                     if hk.pressed(stop_key):
                         say(f"{stop_key.upper()} ignored: no recording runs (the Lie Detector clip ends by itself)")
                     return None
 
                 say("LIE DETECTOR on screen while no recording runs -> recorded until its window is gone (siren); "
                     f"{start_key.upper()} = that recording goes on as yours")
-                out, status = record_lie(out_root, cfg, kb, screen, lie, hz, say, facts, file, turn, clip_until)
+                link.phase("lie detector", True)
+                link.set(rec=True)
+                out, status = record_lie(out_root, cfg, kb, screen, lie, hz, say, facts, file, turn, clip_until,
+                                         tee=link.log)
                 if out is None:
                     say(f"the Lie Detector NOT recorded: {status} -> siren until its window is gone")
-                    lie_alarm(lambda: lie.seen(screen.grab()))
-                    say("lie detector window gone")
+                    link.phase("siren", True)
+                    lie_alarm(lambda: clip_until() is None and lie.seen(screen.grab()))
+                    say("lie detector window gone" if not ended else f"the siren ended: {ended[0]}")
                 elif turned:
                     done += 1
                     chirp(False)
                     say(f"recording #{done} ended: {status} -> {out}; {start_key.upper()} to start another")
+                hushed = ended == ["ABORT"]
                 idle.spotted.clear()
                 next_look = time.perf_counter() + idle.every_s
                 if status == QUIT:
@@ -639,7 +712,11 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
             done += 1
             out = out_root / f"{datetime.now():%Y%m%d_%H%M%S}_{done}"
             chirp(True)
-            status = record_one(out, cfg, kb, screen, lie, hz, until, _picture(screen, cols), facts)
+            link.phase("recording", True)
+            link.set(rec=True)
+            own = session.with_labels(facts, [UI_LABEL]) if getattr(hk, "by_ui", False) else facts
+            status = record_one(out, cfg, kb, screen, lie, hz, until, _picture(screen, cols), own, tee=link.log,
+                                notes=notes)
             chirp(False)
             say(f"recording #{done} ended: {status} -> {out}; {start_key.upper()} to start another")
             if file and not status.startswith("aborted"):
@@ -653,4 +730,5 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
     finally:
         idle.close()
         screen.close()
+        link.close()
     return 0

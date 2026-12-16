@@ -390,3 +390,45 @@ def test_a_recording_keeps_the_profile(tmp_path):
     s = session.facts(Config(), "test", ROOT / "assets")
     assert s["profile"]["name"] == "JenkinsJob" and "[[skill]]" in s["profile"]["text"]
     assert s["config"]["keys"]["attack"] == "q"
+
+
+# ---- every re-read is said (PLAN-dashboard D1) ------------------------------------------------------------------
+def test_an_edit_is_said_in_the_files_own_words_and_a_bad_one_with_its_reason(tmp_path):
+    p = tmp_path / "Thief.toml"
+    text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
+    p.write_text(text, encoding="utf-8")
+    w = Watcher(profile.load(p))
+    news = profile.News(w)
+    level = profile.load(p).skill("Keen Eyes").level
+    assert news.lines(w) == []
+    up = re.sub(r'(name = "Keen Eyes"[^\n]*\nlevel = )\d+', rf"\g<1>{level + 1}", text)
+    _touch(p, up)
+    assert w.look().skill("Keen Eyes").level == level + 1
+    assert news.lines(w) == [f"character file read: Keen Eyes {level} -> {level + 1}"] and news.lines(w) == []
+    _touch(p, up + "\n[[skill]\nname = ")
+    assert w.look() is None
+    (line,) = news.lines(w)
+    assert line.startswith("character file NOT read: ProfileError") and line.endswith("the last good one stays")
+    _touch(p, up + "\n# a note\n")
+    assert w.look() is None and w.error is None
+    assert news.lines(w) == ["character file read: nothing in it changed"]
+    p.unlink()
+    assert w.look() is None and "no profile" in w.error and len(news.lines(w)) == 1 and w.look() is None
+    _touch(p, text + '\n[[skill]]\nname = "Claw Mastery"\nlevel = 3\n')
+    w.look()
+    assert sorted(news.lines(w)[0].removeprefix("character file read: ").split(", ")) == \
+        sorted([f"Keen Eyes {level + 1} -> {level}", "skill Claw Mastery added"])
+
+
+def test_keen_eyes_one_level_up_lengthens_the_throw_by_the_profiles_rule(tmp_path):
+    """200 px of a throw + the skill's `range` at its level (skills.json): 6 -> 100, 7 -> 110."""
+    from neuro.track import facts as F
+    p = tmp_path / "Thief.toml"
+    text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
+    p.write_text(text, encoding="utf-8")
+    w, f = Watcher(profile.load(p)), F.base()
+    F.add_profile(f, w.profile)
+    assert (w.profile.skill("Keen Eyes").level, f["us.throw_px"]) == (6, 300)
+    _touch(p, re.sub(r'(name = "Keen Eyes"[^\n]*\nlevel = )6', r"\g<1>7", text))
+    F.add_profile(f, w.look())
+    assert f["us.throw_px"] == 310

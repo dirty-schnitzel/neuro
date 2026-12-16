@@ -364,12 +364,13 @@ def active() -> Profile:
 
 class Watcher:
     """Re-reads a profile's file when it changes while running. `poll(t)` -> the new Profile when the file changed
-    and reads well, else None; a file that does not read (half saved, a mistake) keeps the last good profile and
-    is named in `error` until it reads again."""
+    and reads well, else None; a file that does not read (half saved, a mistake, gone) keeps the last good profile
+    and is named in `error` until it reads again. `reads` counts the files looked into (`News` says each one)."""
 
     def __init__(self, profile: Profile, every_s: float = 1.0):
         self.profile, self.every_s = profile, every_s
         self.error = None
+        self.reads = 0
         self._t = None
         self._stamp = self._stat()
 
@@ -384,10 +385,15 @@ class Watcher:
         if self._t is not None and t - self._t < self.every_s:
             return None
         self._t = t
+        return self.look()
+
+    def look(self) -> Profile | None:
+        """`poll` now, whatever the time of the last one."""
         stamp = self._stat()
-        if stamp == self._stamp or stamp is None:
+        if stamp == self._stamp:
             return None
         self._stamp = stamp
+        self.reads += 1
         try:
             new = load(self.profile.path)
         except (ValueError, OSError, TypeError, KeyError, AttributeError) as e:   # ProfileError, and whatever else
@@ -398,3 +404,41 @@ class Watcher:
             return None
         self.profile = new
         return new
+
+    def adopt(self, other: "Watcher") -> None:
+        """Go on from another watcher of the same file (a hunt's own, which looked last)."""
+        self.profile, self.error, self._stamp = other.profile, other.error, other._stamp
+        self._t = None
+
+
+def changes(old: Profile, new: Profile) -> list:
+    """What an edit changed, in the file's own words: ["Keen Eyes 9 -> 10", "speed 100 -> 103", "Haste added"]."""
+    a, b = old.flat(), new.flat()
+    show = lambda v: UNKNOWN if v is None else str(v)               # noqa: E731
+    whole, out = {}, []
+    for k in list(a) + [k for k in b if k not in a]:
+        head, _, what = k.removeprefix("profile.").rpartition(".")
+        if head and (k in a) != (k in b):                            # a whole skill / action / item came or went
+            kind, _, name = head.partition(".")
+            whole[f"{kind} {name}"] = "added" if k in b else "removed"
+        elif a.get(k) != b.get(k):
+            name = head.partition(".")[2]
+            words = what if not name else name if what == "level" else f"{name}'s {what}"
+            out.append(f"{words} {show(a.get(k))} -> {show(b.get(k))}")
+    return out + [f"{k} {v}" for k, v in whole.items()]
+
+
+class News:
+    """The log's words for every re-read of a character's file: what changed, or why it did not read."""
+
+    def __init__(self, watch):
+        self.reads, self.profile = getattr(watch, "reads", 0), watch.profile
+
+    def lines(self, watch) -> list:
+        if getattr(watch, "reads", 0) == self.reads:
+            return []
+        self.reads = watch.reads
+        if watch.error:
+            return [f"character file NOT read: {watch.error}; the last good one stays"]
+        was, self.profile = self.profile, watch.profile
+        return [f"character file read: {', '.join(changes(was, self.profile)) or 'nothing in it changed'}"]
