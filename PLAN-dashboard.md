@@ -430,7 +430,8 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
   arrive in order; a bot restart reuses the blocks and the reader sees the new start number; a click 3 s old is
   skipped; the dashboard's heartbeat going stale stops the frame copies within 1.5 s; importing `neuro.runtime`
   imports no PySide6.
-- G1.2 No decision changes: the arena gate and the open loop (419 / 443 / 310) equal to the digit; the whole suite
+- G1.2 No decision changes: the arena gate and the open loop equal to the digit to the base's own (419 / 443 / 310
+  on 2b-1b's code; the landing fix's numbers if it is committed first); the whole suite
   green (the brain and the hunt loop are touched); the `bot speed` line within 5 % of the same day's run without
   the change.
 - G1.3 The cost, as a part of the tick (`timings.parts.publish`) in a live 10-minute hunt: no dashboard p50 <= 0.10
@@ -615,7 +616,8 @@ workaround; new measurements of 3 calls or more go to a subagent; end with the `
 
 **Step 1.** "You are the executor of PLAN-dashboard.md step 1 (the channel and the bot's side). Read the plan's
 'Measured' M1-M2, M8-M9 and 'The design' D1 and D4 first, then the prototypes `tools\dash\pub\` and their outputs. Work on
-branch `dashboard-build` (off `utility-build`, its own worktree; the main folder's `.venv`). Build
+branch `dashboard-build` (off `utility-build`, its own worktree; the main folder's `.venv`); merge `dashboard-plan` into
+it first (this plan, the prototypes `tools\dash\`; docs and tools only). Build
 `neuro/dash/channel.py` from the prototype (the four blocks; one writer a block; the ack, heartbeat, process id,
 phase and 'keys up' in `state`'s header; the command ring; frames copied only when wanted; a restarted bot reuses
 the blocks; `serve` and `record` both, the header naming the program), the hooks M1 names (`serve`, `until`, `hunt_utility.py` beside `rec.tick`, `Recorder.say`, serve's
