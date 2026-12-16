@@ -185,7 +185,7 @@ the key command written to the board:
   second PC is slow too: 146 less 5 and 40 leaves about 100 from key to picture, against 49 on this PC.
 - **What is left to save, p50:** the second PC up to about 45 in Notepad and 50 in the game, how much of it by settings is not known;
   the card's wandering, up to 17, by luck only; the board's poll 3.5; the viewer at most 4.
-- **The second PC, by hand, nothing installed** (none tried; one at a time, each read again by `delay.py keys COM8 card --presses 100
+- **The second PC, by hand, nothing installed** (tried on 2026-12-16: "The second PC's settings" below; one at a time, each read again by `delay.py keys COM8 card --presses 100
   --area X,Y,W,H`, a minute, the area being the caret's place in Notepad): (1) its graphics driver's panel: low latency mode on / ultra (older
   drivers: maximum pre-rendered frames 1), power management at maximum performance, vertical sync off; (2) Windows'
   power plan at high performance; (3) the programs in its task bar that draw or update closed; (4) the card its only
@@ -203,6 +203,38 @@ the key command written to the board:
   frames, of a black picture only).
 - **A 1 ms poll on the board instead of 8** would save the mean wait, 4 -> 0.5: about 3.5 ms at p50 and 6-7 at p90 (computed from the
   poll, not measured). Not done: the 8 ms is the user's choice.
+
+#### The second PC's settings, 2026-12-16 (by hand, the user; nothing installed there)
+**The lowest delay so far: key -> first card frame 70.4 ms p50, 77.9 p90 (HDMI, 10:38), against 107.0 / 117.6 the same morning. What
+brought it down is NOT known: no single setting is proven.**
+The second PC: an old laptop, i7-4710HQ, 16 GB, Intel HD 4600 + GeForce GTX 850M; CPU 8-10 % with the game running. dxdiag shows the
+Intel chip as the display and the GeForce as "Render" only (seen on HDMI). Measured by `delay.py keys COM8 card --area 296,200,40,20`, an
+empty Notepad over the running game, 3 starts each; "middle" = the start with the middle p50. No key unseen. In ms:
+
+| State, in the order measured | Presses a start | p50 of the 3 starts | p90 of the 3 starts | Middle p50 / p90 | Keep or undo |
+|---|---|---|---|---|---|
+| Before, HDMI (10:06) | 60 | 107.0 / 110.3 / 104.8 | 117.6 / 117.0 / 113.8 | 107.0 / 117.6 | - |
+| Power plan High performance, HDMI (10:13) | 60 | 108.0 / 105.6 / 106.4 | 117.0 / 114.7 / 116.8 | 106.4 / 116.8 | not proven (0.6); left on |
+| The card on DisplayPort (10:36) | 20 | 80.0 / 78.3 / 67.9 | 85.6 / 82.1 / 75.3 | 78.3 / 82.1 | not the cause: see the next row |
+| **Back on HDMI (10:38)** | 20 | 67.7 / 76.6 / 70.4 | 73.6 / 84.8 / 77.9 | **70.4 / 77.9** | **keep: the lowest so far** |
+
+- **The drop, 36 ms, came between 10:15 and 10:35** and stayed when the cable went back to HDMI. In that time: the game was started again, the
+  Arduino was unplugged and plugged in again, the card's cable was plugged in again. Not answered by the user: whether the
+  Arduino went into the same USB port, whether a program was closed or a setting changed, which power plan was on before and
+  whether it was still on in the "before" runs (a "Create a Power Plan" window was open then).
+- **The two fast rows are short tests** (20 presses a start). The 8 ms between them is under the 10 ms limit: no port is proven faster.
+- **Not tried:** the NVIDIA panel (not found on that PC, only GeForce Experience; Notepad is probably not drawn by the GeForce, so
+  this test could not show it); background programs closed (not confirmed: Chrome and GeForce Experience were open in the fast rows); transparency and
+  animations off. The card as the only screen was already so. No jump was measured in the game: the user wants Notepad only.
+- **After the cable was plugged back, the game drew itself shifted in its own window** (about 8 px left, 31 up, black bands right and
+  below): start the game again before the card perception reads it. DisplayPort's picture had HDMI's exact brightness on Notepad's parts;
+  colours and the game's picture were not compared.
+- **The Arduino's link was lost about 10:30.** At 10:31:40 the board did not answer, then answered with its clock at 0.38 s (just
+  started: a replug or a lost power, not known which); after that 160 of 160 commands in 40 s. `neuro forward` must be started again after a replug.
+- **Next:** on HDMI, restart the game only, then 3 x 60 presses. Still about 70-80 = the gain holds, and it is confirmed at full length; back at about
+  106 = it depends on how the game starts. Then, one at a time: the Arduino replugged, the card's cable replugged.
+- Results: `F:\dev\maple-corpus\work\second-pc\delay\settings\` (`0_before_r1-3`, `1a_power_r1-3`, `5_dp_short_r1-3`,
+  `6_hdmi_again_short_r1-3`); the run of 2026-12-15 (90 ms) is kept in `delay\baseline\`.
 
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
