@@ -118,6 +118,7 @@ def world(tmp_path, monkeypatch, hunting):                  # noqa: F811
             d.cmd.close()
         if d.error is not None:
             raise d.error
+        assert not [x.name for x in threading.enumerate() if x.name in ("lie-watch", "lie-siren")]
         for name, up, held in w.phases:
             assert not (up and held), (name, held)
         return code
@@ -297,7 +298,10 @@ def test_an_abort_ends_a_lie_detector_clip_and_its_window_gets_no_second_one(wor
         d.phase("lie detector")
         d.until(lambda: world.sirens)
         d.press("abort")
+        t = time.perf_counter()
         d.said("the Lie Detector clip ended: ABORT by the dashboard")
+        assert time.perf_counter() - t < 2.0                # the siren ends with the clip, its window still there
+        assert not [x for x in threading.enumerate() if x.name == "lie-watch"]
         d.phase("idle")
         t = time.perf_counter()
         d.until(lambda: time.perf_counter() - t > 1.5)      # still on screen: looked at, not filmed again

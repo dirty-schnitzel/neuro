@@ -123,8 +123,9 @@ class LieWatch:
                 self.out.mkdir(parents=True, exist_ok=True)
                 cv2.imwrite(str(self.out / f"lie_{datetime.now():%H%M%S}_{self.seen}.png"), frame)
                 self.say("LIE DETECTOR on screen -> siren until its window is gone (the recording goes on)")
-                self.alarm(lambda: self._frame is not None and self._there(self._frame))
-                self.say("lie detector window gone")
+                # (`close` ends the siren too: an aborted clip's last frame still shows the window)
+                self.alarm(lambda: not self._stop and self._frame is not None and self._there(self._frame))
+                self.say("the siren ended with the recording" if self._stop else "lie detector window gone")
             except Exception as e:                           # noqa: BLE001 - a failed look must not end the watch
                 self.say(f"lie detector look failed: {type(e).__name__}: {e}")
 
