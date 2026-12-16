@@ -3313,6 +3313,10 @@ step2b1b\landing\` (`walk_on*.py` / `.txt` = the helper's measurement; `recomput
   the same with the refitted style file (417 / 442 / 311); (c) leave the fix uncommitted for the damage plan to
   take up. The session's reading: (a) - the forecast is what changed, and it is right on the live run and in the
   arena; the dry casts moved within causes owned by the design item and nobody.
+- **The user's answer (2026-12-16, to the plan manager, who put the gates' rows beside the committed build's and
+  advised (a)): "1. yes" ... "I accept forcast" = (a).** The open loop's rows 1-2 one cast lower (418 / 442 / 311
+  from here) and the arena's casts at nothing accepted as measured; the committed style file stays. NEXT: the
+  commit session ("step 2b-1b: the landing fix, the commit").
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
