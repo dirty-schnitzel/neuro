@@ -3235,6 +3235,16 @@ record; `slide.py`, `slide.txt`, `slide.json`, `outliers.py` / `.txt` = the slid
   not built (PLAN-damage's). Open with it: whether `x_cast`'s other readers (the hold, `level`, `box_back`, the
   turning jump-shot's `_room`) keep "the walk keys as they stand" - a new field for the two shots, or `x_cast` itself.
   (a) build it so, test first on the 11 decision ticks, then parts c-d as written; (b) 2b-2's list.
+- **2026-12-16, "forecast a" (the user, to the plan manager).** The manager's question was still the one above -
+  build it, or 2b-2's list - put without having seen that the fix was already built and stopped at its gates (the
+  next block). So the word is recorded as "build it", which is done; it is NOT recorded as the answer to that
+  block's own (a), which accepts rows measured worse: asked again.
+- **Knockback into the damage plan (2026-12-16).** The user: "maybe we should add knockback mechanics into
+  consideration in the damage plan?" The manager advised yes - the cost of a hit, our place after it, the window
+  with no damage, the stuck case - measured first on the bank and the bot's three runs; the user: "1. yes". Asked
+  whether there is a short window after a hit in which touching mobs does no damage, and whether they use it on
+  purpose: "yes there is and yes it is used rarely to go through a mob without taking a second tick". Added to
+  docs/prompts/damage-plan.md on dev.
 - **The user's answer (2026-12-14): "(a) Fix it now".** The same prompt again with the walk-key-down branch in scope,
   for the shots that read `x_cast` (in place, ground, the hold); `x_move`, `x_off`, `x_turn` untouched; no slope work.
 
@@ -3894,6 +3904,22 @@ d. THE GATES, beside 2b-1b's numbers ("2b-1b, the continuation"): tests/test_uti
 Green: commit and push (subjects under 72 characters, no attribution). Numbers into the plan under "2b-1b, the
 forecast at the landing". NOT built here: anything for a slope, the dead zone, the dying target, the step away.
 End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-1b: the landing fix, the commit (Opus, medium). START ONLY when PLAN-utility.md, "2b-1b, the
+forecast at the landing, the fix", holds the user's recorded (a) to its "For the user" - else stop and ask. Work in
+C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python: the main folder's
+.venv\Scripts\python.exe). `git status` must show exactly four changed code files - neuro/brain/utility/
+situation.py, neuro/track/facts.py, tests/test_track_registry.py, tests/test_utility_combat.py - and their diff must
+equal `F:\dev\maple-corpus\work\utility-plan\step2b1b\landing\fix.diff`; a PLAN-damage.md of another session is
+left alone; anything else: stop and say so. Build nothing new; the committed style file stays (the refit is not
+taken); the open loop and the arena gate are not run again.
+a. The whole suite with its count line, beside 1,020 passed / 4 xfailed / 1 xpassed (the approach test is off
+   `JJ2_RUN` now): 0 failed. `bot speed` beside 16.3 ms. A failure: stop with it, commit nothing.
+b. Commit the four files by name and push (subjects under 72 characters, no attribution). .claude/rules/brain.md only
+   if a sentence there is no longer true of `x_cast`.
+c. The numbers into the plan under that block; the open loop's reference from here: 418 / 442 / 311. End with the
+   `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
