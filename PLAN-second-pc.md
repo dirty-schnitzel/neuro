@@ -218,6 +218,9 @@ empty Notepad over the running game, 3 starts each; "middle" = the start with th
 | The card on DisplayPort (10:36) | 20 | 80.0 / 78.3 / 67.9 | 85.6 / 82.1 / 75.3 | 78.3 / 82.1 | not the cause: see the next row |
 | **Back on HDMI (10:38)** | 20 | 67.7 / 76.6 / 70.4 | 73.6 / 84.8 / 77.9 | **70.4 / 77.9** | **keep: the lowest so far** |
 
+- **The second PC's own share** (key in -> its picture composed; a subtraction, the plan manager: the p50 less the board's 5 and
+  the card's 40, so off by up to the card's wandering, 17): **about 45 on 2026-12-15, 62 before and 61 with the power plan, 33 on
+  DisplayPort, 25 back on HDMI.** In the game (2026-12-15 only): about 100 from key to take-off picture, 49 of it the game's own.
 - **The drop, 36 ms, came between 10:15 and 10:35** and stayed when the cable went back to HDMI. In that time: the game was started again, the
   Arduino was unplugged and plugged in again, the card's cable was plugged in again. Not answered by the user: whether the
   Arduino went into the same USB port, whether a program was closed or a setting changed, which power plan was on before and
@@ -266,4 +269,4 @@ PC's settings", "Next": about 5 minutes of the user's); (2) the game shifted in 
 again before any card footage, and the second PC's output checked: 1920x1080, 60 Hz, RGB, full range.
 For step 1 (for the plan manager): the raw frames at an even rate are answered (PyAV, pinned in requirements.txt on `card-p1` as
 av==19.1.0, installed in .venv); `card_view.py` is the starting point of the live window and of the recorder; the delay prompt
-`docs/prompts/card-delay.md` is used up: delete it with its mentions in HANDOFF.md and PLAN-card-perception.md.
+the delay prompt is used up and deleted (2026-12-16). The restart test (1) is taken with step 1's live part.
