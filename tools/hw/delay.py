@@ -10,7 +10,7 @@ Windows' QueryPerformanceCounter, the same in every process and the one the desk
 `keys`: the key M, then Backspace, then M, ... one character that comes and goes at one place, each press at a random
 moment after the last one was seen. RUN is a name of `RUNS`:
     card          our own reader on the card, no window: a press -> the first card frame that shows it (P4's b)
-    everything else: a viewer this tool starts and ends itself; a press -> this PC's screen shows it (P4's c), read from
+    everything else: a viewer this tool starts and ends itself (`record` = `python -m neuro record --card`, recording); a press -> this PC's screen shows it (P4's c), read from
     the desktop (DXGI desktop duplication). The time taken is the desktop's own (`LastPresentTime`: when the picture
     with the change was composed); `grab` is how much later this tool had it in hand, which is NOT part of the delay.
     The monitor itself comes after that and is not measured: up to one refresh (6 ms on the 160 Hz one, 17 ms on the 60
@@ -74,6 +74,8 @@ RUNS = {
     "ffplay_fast_novsync": (USER + ["-vf", "setpts=PTS/2"] + CARD_IN, NOVSYNC, 2),
     "view": (VIEW + FULL, {}, 4),
     "view_rec": (VIEW + FULL + ["--record", "{out}.mkv"], {}, 4),
+    # `record --card` (PLAN-card-perception step 1): its window while it records; the recordings go to OUT/record_N/
+    "record": ([sys.executable, "-m", "neuro", "record", "--card", "{out}"] + FULL, {}, 4),
 }
 
 
@@ -392,7 +394,7 @@ def run(name: str, start: int, board, presses: int, fake: bool) -> dict:
             elif fake:
                 return {"error": "ffplay needs the card"}
             log = open(f"{stem}.txt", "w", encoding="utf-8")
-            p = subprocess.Popen(cmd, env={**os.environ, **env}, stdout=log, stderr=log)
+            p = subprocess.Popen(cmd, env={**os.environ, **env}, stdout=log, stderr=log, cwd=str(HERE.parent.parent))
             rect = window_of(p.pid) if cmd[0] != sys.executable else window_of_tree(p)
             if rect is None:
                 return {"error": f"no window; see {stem}.txt"}
@@ -639,6 +641,8 @@ def main() -> int:
     for s in (k, f):
         s.add_argument("runs", nargs="+", choices=list(RUNS))
         s.add_argument("--presses", type=int, default=200, help="per run, shared by its starts")
+        s.add_argument("--out", type=Path, default=None, help="the outputs into this folder instead of OUT (a run "
+                       "overwrites the files of an earlier run of the same name)")
     j = sub.add_parser("jump")
     j.add_argument("port")
     j.add_argument("--seconds", type=float, default=180)
@@ -665,6 +669,8 @@ def main() -> int:
         return 0
     if getattr(a, "area", ""):
         Watch.area = tuple(map(int, a.area.split(",")))
+    if getattr(a, "out", None):
+        globals()["OUT"] = a.out
     board = Board(a.port) if a.cmd == "keys" else FakeBoard()
     try:
         for name in a.runs:

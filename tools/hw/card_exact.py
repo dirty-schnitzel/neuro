@@ -1,4 +1,5 @@
-"""The MS2130's RGB -> YUY2 in integers: bit-exact on Y, within 1 level on U / V (P1's grabs).
+"""The MS2130's RGB -> YUY2 in integers: bit-exact on Y, within 1 level on U / V (P1's grabs). The model itself is
+neuro/card/space.py (card_int); this tool measures it.
 
     python tools/hw/card_exact.py [P1_DIR] [--out DIR]     (CPU only; prints the table, writes results.json)
 
@@ -50,51 +51,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-LUT = np.array([int(s) for s in (
-    "16,16,17,18,19,20,21,22,22,23,24,25,26,27,28,28,29,30,31,32,33,34,34,35,36,37,38,39,40,40,41,42,43,44,45,46,"
-    "47,47,48,49,50,51,52,53,53,54,55,56,57,58,59,59,60,61,62,63,64,65,65,66,67,68,69,70,71,71,72,73,74,75,76,77,"
-    "77,78,79,80,81,82,83,83,84,85,86,87,88,89,90,90,91,92,93,94,95,96,96,97,98,99,100,101,102,102,103,104,105,106,"
-    "107,108,108,109,110,111,112,113,114,115,115,116,117,118,119,120,121,121,122,123,124,125,126,127,127,128,129,"
-    "130,131,132,133,133,134,135,136,137,138,139,139,140,141,142,143,144,145,145,146,147,148,149,150,151,151,152,"
-    "153,154,155,156,157,158,158,159,160,161,162,163,164,164,165,166,167,168,169,170,170,171,172,173,174,175,176,"
-    "176,177,178,179,180,181,182,183,183,184,185,186,187,188,189,189,190,191,192,193,194,195,195,196,197,198,199,"
-    "200,201,201,202,203,204,205,206,207,207,208,209,210,211,212,213,213,214,215,216,217,218,219,219,220,221,222,"
-    "223,224,225,226,226,227,228,229,230,231,232,232,233,234,235").split(",")], np.int64)
-KY, Y_ROUND = (3483, 11718, 1182), 8
-KU, KV, C_ROUND = (-1877, -6315, 8192), (8192, -7441, -751), 9
-SHARP, SHARP_ROUND = 29, 16
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from neuro.card.space import (C_ROUND, KU, KV, KY, LUT, SHARP, SHARP_ROUND, Y_ROUND,  # noqa: E402  (the model lives
+                              _dot, card_int, chroma_z)                                # in neuro/card/space.py)
 
 P1 = Path(r"F:\dev\maple-corpus\work\second-pc\p1")
 OUT = Path(r"F:\dev\maple-corpus\work\card-perception\card_exact")
 NAMES = {1: "1_colours", 2: "2_edges", 3: "3_game_even", 4: "4_game_odd"}
 WINDOW = {3: (276, 148), 4: (263, 142)}   # = p1_model.WINDOW: the 1366x768 game frame's top-left in 3 and 4
-
-
-def _dot(L, k):
-    return (k[0] * L[..., 0] >> 8) + (k[1] * L[..., 1] >> 8) + (k[2] * L[..., 2] >> 8)
-
-
-def _g(S):
-    return np.where(S < 0, (S + 2) >> 2, np.maximum(0, (S >> 2) - 1))
-
-
-def chroma_z(L, k):
-    """The 8-bit signed chroma of every pixel, before the filter (step 3)."""
-    return (_dot(L, k) + C_ROUND) >> 6
-
-
-def card_int(rgb: np.ndarray, x0: int = 0) -> tuple:
-    """rgb uint8 (H, W, 3) in RGB order -> (Y (H, W), U, V (H, n)) uint8, as the card's YUY2 carries them."""
-    L = LUT[rgb.astype(np.intp)]
-    y0 = (_dot(L, KY) + Y_ROUND) >> 6
-    p = np.pad(y0, ((0, 0), (1, 1)))
-    y = np.clip(y0 + ((SHARP * (2 * y0 - p[:, :-2] - p[:, 2:]) + SHARP_ROUND) >> 7), 0, 255)
-    out = [y.astype(np.uint8)]
-    for k in (KU, KV):
-        p = np.pad(chroma_z(L, k), ((0, 0), (1, 1)), mode="edge")
-        S = (p[:, :-2] + 2 * p[:, 1:-1] + p[:, 2:])[:, x0 % 2::2]
-        out.append(np.clip(128 + _g(S), 0, 255).astype(np.uint8))
-    return tuple(out)
 
 
 def _load(p1: Path, n: int):
