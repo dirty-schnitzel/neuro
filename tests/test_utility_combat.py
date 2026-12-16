@@ -237,9 +237,9 @@ def test_a_mob_whose_centre_is_behind_us_is_the_other_sides_target(side):
 
 def test_the_near_end_is_judged_where_the_release_finds_us():
     c, look, f = rig()
-    walk = [key(f, "attack", 0.0, False), {"t": 0.9, "key": "right", "down": True}]
-    x_cast = see(look, keys=walk, vx=150.0).x_cast                      # where the next cast will find us
-    assert x_cast > 1020.0
+    walk = [key(f, "attack", 0.0, False), {"t": 0.2, "key": "right", "down": True}]
+    x_cast = see(look, keys=walk, vx=150.0).x_cast                      # where the next cast will find us: walking,
+    assert x_cast > 1015.0                                              # the key-up's walk and the drag's slide
     s = see(look, 1.0, mobs=[a_mob(1, x_cast - 10.0, kind=WIDE)], vx=150.0)     # in front now; we walk through its
                                                                         # centre
     assert s.x_cast == x_cast
@@ -285,33 +285,94 @@ def test_a_shot_is_judged_from_where_the_cast_will_find_us():
     assert names(c, see(look, mobs=far)) == ["approach right", "wait"]
     walk = [key(f, "attack", 0.0, False), {"t": 0.9, "key": "right", "down": True}]
     s = see(look, mobs=far, keys=walk, vx=150.0)                        # walking at it: inside by the cast
-    assert s.x_cast > 1025.0 and "moving jump-shot right" in names(c, s)
+    assert s.x_cast > 1015.0 and "moving jump-shot right" in names(c, s)
+
+
+# 2b-1b, the forecast at the landing (runs/v2/utility_step2b1b_2; PLAN-utility "2b-1b, the forecast at the landing"):
+# the decision ticks of the 12 casts - in place or ground, no turn - whose key found us over 15 px off `x_cast`, each
+# with a walk key DOWN at the decision that the chosen shot let go 0.009-0.061 s later, and two more of that run with
+# a walk key down: 564.33 (a jump-shot's swing ended 0.001 s before the decision, the key-up 0.034 s after it: no
+# walk - the first build of the fix put it 18 px on) and 40.26 (the key pressed from standing 0.008 s before). A row:
+# (the cast, the decision t, our x, place, the walk key's side, the jump-shot's attack key-down before it (None: none
+# in the 0.8 s before), the landing (the tracker's first stand tick less a frame; None: walking or standing long),
+# the key's moment after the decision, our x there, the x_cast the run logged, the walk key's key-down (None: long
+# before)). The tracker's vx is not in the record: the one that gives the logged x_cast (the old rule carried it).
+LANDING_CASES = [
+    ("19.00", 18.616, -156.0, "stand", -1, 18.034, 18.566, 0.384, -157.0, -200.7, None),
+    ("43.63", 43.215, -406.0, "air", 1, 42.644, 43.299, 0.411, -394.0, -327.3, None),
+    ("76.65", 76.315, -136.0, "stand", -1, 75.763, 76.298, 0.336, -138.0, -193.3, None),
+    ("119.10", 118.848, -69.0, "stand", 1, 118.239, 118.765, 0.254, -69.0, -51.9, None),
+    ("232.19", 231.882, 640.0, "stand", 1, 231.320, 231.799, 0.310, 640.0, 659.1, None),
+    ("407.07", 406.716, 301.0, "stand", -1, 405.887, None, 0.355, 278.0, 299.9, 405.606),
+    ("418.38", 417.882, -935.0, "stand", -1, 417.305, 417.832, 0.497, -935.0, -976.6, None),
+    ("431.73", 431.449, -298.0, "stand", 1, 430.896, 431.432, 0.283, -298.0, -257.0, None),
+    ("438.92", 438.449, 191.0, "air", 1, 437.886, 438.465, 0.473, 192.0, 242.2, None),
+    ("450.41", 450.149, 854.0, "stand", 1, None, None, 0.257, 875.0, 893.1, None),
+    ("470.73", 470.483, 55.0, "stand", -1, 469.897, 470.399, 0.246, 55.0, 33.0, None),
+    ("588.67", 588.416, 1683.0, "stand", 1, None, None, 0.254, 1706.0, 1722.9, None),
+    ("564.33", 563.849, 1174.0, "stand", -1, 563.098, 563.662, 0.479, 1174.0, 1174.0, 562.925),
+    ("40.26", 40.049, -539.0, "stand", 1, None, None, 0.206, -530.0, -539.0, 40.041),
+]
+
+
+@pytest.mark.parametrize("case", LANDING_CASES, ids=[c[0] for c in LANDING_CASES])
+def test_a_walk_key_the_shot_lets_go_walks_us_only_while_the_body_is_free(case):
+    """`x_cast` (the jump-shot in place, the ground shot, the hold) with a walk key DOWN at the decision: the shot
+    lets it go at once, so it walks us only while the body is free - a jump-shot's swing runs past its landing and a
+    key-up inside it leaves us standing (9 of the 12; the helper's measurement: the walk resumes 0.79 s after the
+    attack key-down, on the user's capture and the bot's) - from rest pushed by the game's walk force, and then we
+    slide on its walk drag (450.41, 588.67: walking; 407.07: free at the decision, the swing over; 564.33: freed just
+    before the key-up, so no speed to slide on). In the air we keep our speed to the landing. Today's rule carried the
+    tracker's speed - still the hop's after a landing - to the key: 17-67 px off."""
+    name, t, x, place, side, attack_t, landed, lead, x_key, logged, walk_t = case
+    c, look, f = rig(character="recorded/JenkinsJob2-2026-12-12")
+    swing = f["us.swing_s"]
+    free = max(0.0, (attack_t + swing if attack_t else -1e9) - t, (landed - t) if landed and place == "air" else 0.0)
+    at_key = f["us.takeoff_lag_s"] - 1 / 30
+    look.off_of = lambda _f: (COMBAT["off_s"], lead - free - at_key)    # the key's moment as the run had it
+    vx = (logged - x) / lead
+    expect = body(swing_until=attack_t + swing if attack_t else -1e9, air_until=landed if landed else -1e9)
+    walk = {"t": t - 0.4 if walk_t is None else walk_t, "key": "right" if side > 0 else "left", "down": True}
+    for tt in (t - 2 / 30, t - 1 / 30, t):
+        keys = [walk] if walk is not None and walk["t"] <= tt else []
+        walk = None if keys else walk
+        s = look.of(tt, dict(US, x=x, place=place, facing=side, vx=vx), [], keys, [], 2.0, 2.0, None, expect)
+    assert s.walk == side and s.period == pytest.approx(1 / 30)
+    assert abs(s.x_cast - x_key) <= 8.0, (name, round(s.x_cast, 1), x_key)
 
 
 # ---- step 2b-0: the star's band, from our feet where the game takes the attack key (PLAN-utility "2b-0, measured",
 # lines 3, 5 and 7; "2b-0, the build", the user's answers 1 (b) and 2) ------------------------------------------
 def test_the_boxes_moment_is_the_attack_key_not_the_stars_release():
     """Line 3 with the answers: a jump-shot's rise is the jump's curve at the chord's offset ITSELF (the same lag on
-    the jump key and the attack key cancels); `x_cast` / `x_back` forecast our x to the attack key's moment - its
-    key-down + `us.takeoff_lag_s` less one frame period -, not past it: `us.cast_lag_s` (the press to the MP step) is
-    no part of either."""
+    the jump key and the attack key cancels); the game takes a key - its key-down + `us.takeoff_lag_s` less one frame
+    period -: `x_cast` holds the walk of a walk key that is down until the game takes its key-up (sent within a tick
+    period, taken that moment later; PLAN-utility 2b-1b, "the forecast at the landing"), then the drag's slide up to
+    the attack key's moment, not past it: `us.cast_lag_s` (the press to the MP step) is no part of either."""
     c, look, f = rig()
     off = COMBAT["off_s"]
-    walk = [key(f, "attack", 0.0, False), {"t": 0.9, "key": "right", "down": True}]
+    v, drag = f["us.walk_speed"], f["game.drag"]
+
+    def walked(up, ahead):                                              # walking at full speed: to the key-up, then
+        slide = min(ahead - up, v / drag)                               # the slide
+        return v * up + v * slide - drag * slide * slide / 2
+
+    walk = [key(f, "attack", 0.0, False), {"t": 0.2, "key": "right", "down": True}]
     s = see(look, mobs=[a_mob(1, 1200.0)], keys=walk, vx=150.0)
     assert s.rise == pytest.approx(s.f.rise(off)) == s.rise_back and 25 < s.rise < 35
     lag = f["us.takeoff_lag_s"]
     assert lag > 1 / 30
     ahead = COMBAT["gap_s"] + off                                       # the body is free: the gap + the chord's offset
-    assert s.period == 0.0 and s.x_cast == pytest.approx(1000.0 + 150.0 * (ahead + lag))      # (no period known yet)
+    assert s.period == 0.0 and s.x_cast == pytest.approx(1000.0 + walked(lag, ahead + lag))   # (no period known yet)
     f.put("us.cast_lag_s", 0.30, "s", "measured: test")                 # the press -> the MP step: the server's answer
     s2 = see(look, mobs=[a_mob(1, 1200.0)], vx=150.0)
     assert (s2.rise, s2.rise_back, s2.x_cast) == (s.rise, s.rise_back, s.x_cast)
     s3 = run(c, look, 1.0, 2.0, [a_mob(1, 1200.0)], vx=150.0)           # ticks: a frame period of 1 / 30 s
-    assert s3.period == pytest.approx(1 / 30) and s3.x_cast == pytest.approx(1000.0 + 150.0 * (ahead + lag - 1 / 30))
+    p = 1 / 30
+    assert s3.period == pytest.approx(p) and s3.x_cast == pytest.approx(1000.0 + walked(p + lag - p, ahead + lag - p))
     f.put("us.takeoff_lag_s", 0.02, "s", "measured: test")              # a lag under a period: the key itself, and
     s4 = see(look, 2.0 + 1 / 30, [a_mob(1, 1200.0)], vx=150.0)          # the rise does not move (the lags cancel)
-    assert s4.x_cast == pytest.approx(1000.0 + 150.0 * ahead) and s4.rise == s.rise
+    assert s4.x_cast == pytest.approx(1000.0 + walked(p, ahead)) and s4.rise == s.rise
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1200.0)])                              # standing: the backward hop's progress by its
     assert s.x_back[1] == pytest.approx(1000.0 - f["us.walk_speed"] * off)     # attack key (its own offset)
@@ -421,7 +482,7 @@ def test_a_backward_shots_box_is_where_its_hop_has_carried_us_by_the_cast():
     assert "backward jump-shot left" not in names(c, s) and "jump-shot in place left" in names(c, s)
     away = [{"t": 0.9, "key": "left", "down": True}]                    # walking away from a mob on the right
     s = see(look, mobs=[a_mob(1, 1150.0)], keys=away, vx=-150.0, facing=-1)
-    assert s.x_cast < 1000.0 - 20.0
+    assert 1000.0 - s.x_cast > shift                                    # it holds more than the hop's progress
     s = see(look, 1.1, mobs=[a_mob(1, s.x_cast + 330.0 - 15.0)], vx=-150.0, facing=-1)
     assert s.x_back[1] == s.x_cast
     assert "backward jump-shot right" in names(c, s)                    # from x_cast itself
@@ -919,14 +980,14 @@ JJ2_RUN = pytest.mark.xfail(strict=False, reason=(
     "rows are still printed and reported beside the step before; taking this mark off is a gate of that plan"))
 
 
-@JJ2_RUN
 def test_the_arenas_approach_holds_its_walk_key():
     """The CAUSE, not a share (the user, 2026-12-12; PLAN-utility 2a, "Answered" after the third round and part f):
     every approach press under 0.2 s ended by one of the approved rule's own endings - a NEW shot offered, the
     approach's arrival at the distance drawn as the brain judges it (from x_cast; a shot at its own mob is an
     arrival), or its mob gone (no longer seen, alive or on our floor); none let go for nothing, no side change, no
-    distance drawn again. The share is printed."""
-    r = arena_of("JenkinsJob2").run(600.0).report()["approach"]       # the gate's own 600 s
+    distance drawn again. The share is printed. It reads the reference's run (the user, 2026-12-14, "2b-1b, the
+    second live run", answer 4): JenkinsJob2's arena run, the stuck case's, makes 2 approach presses in 600 s."""
+    r = arena_of("the reference").run(600.0).report()["approach"]     # the gate's own 600 s
     p = r["presses"]
     print(f"\napproach presses under 0.2 s: {p['under_0.2']} of {p['n']} "
           f"({p['under_0.2'] / max(p['n'], 1):.1%}), by cause {p['short_why']}")

@@ -192,6 +192,8 @@ def base(cfg: Config | None = None) -> Facts:
     f.put("us.cast_lag_s", ev.cast_lag_s, "s", start)
     f.put("game.fall_cap", sim.FALL_SPEED, "px/s", "Physics.img fallSpeed (nav/sim.py)")
     f.put("game.drag", moves.DRAG, "px/s^2", "Physics.img walkDrag (brain/moves.py)")
+    f.put("game.walk_force", sim.WALK_FORCE, "px/s^2", "Physics.img walkForce (nav/sim.py): a walk key down pushes "
+          "us up to the walk speed")
     f.put("mob.speed_x", MOB_SPEED_X, "x the files' speed", MOB_SPEED_SOURCE, rule=1.0,
           rule_source=V83 + " C1: (speed + 100) x 0.625 px/s; a flyer (flySpeed + 100) x 1.25")
     f.put("mob.knock_v", tr.knock_v, "px/s", "config.Track: the frame-to-frame bound of any mob, x mob.speed_x")

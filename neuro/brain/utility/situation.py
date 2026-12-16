@@ -43,12 +43,19 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              the registry's take-off speed and gravity - at the chord's offset). So a mob on the platform above,
              far out, is inside a jump-shot's box and outside a ground shot's, and a low mob close by is inside a
              ground shot's only.
-             Both are taken from `x_cast`, where the next cast's key will find us: our x + our sideways speed for as
-             long as we still fly, or - the walk key down that way - until that key is taken (the body's free moment
-             + the player's gap + the chord's offset + `OurFacts.at_key`).
-             `x_cast` is the forecast AS THE WALK KEYS STAND and for a shot that walks no further: the jump-shot in
-             place, the ground shot, the hold (a walk key that is down while a swing pins us adds nothing to it - a
-             shot that is not moving lets that key go inside the swing).
+             Both are taken from `x_cast`, where the next cast's key will find us (the body's free moment + the
+             player's gap + the chord's offset + `OurFacts.at_key`), for a shot that walks no further - the jump-shot
+             in place, the ground shot, the hold - and so LETS A WALK KEY THAT IS DOWN GO at once: sent within a tick
+             period (this tick's work + the Motor's dither; the bot's run: 0.009-0.061 s), every key acting `at_key`
+             after it is sent, on the picture's clock. From our x: our sideways speed for as long as we still fly (a
+             landing stops us); a walk key that is down walks us only while the body is FREE and the key is down -
+             from the later of its key-down, the swing's end (a swing pins us; a jump-shot's runs past its landing, so
+             a key-up inside it leaves us standing) and the landing - to that key-up: from rest pushed by the game's
+             walk force (`game.walk_force`) up to the walk speed, from a landing with no swing at the air's speed;
+             then we slide on the game's walk drag (`game.drag`: v x v / (2 x drag), 14 px from 150 px/s; the user's
+             capture: a median 16, 13-20), not past the attack key's moment. Not the tracker's speed on the ground:
+             just after a landing it still holds the hop's (PLAN-utility 2b-1b, "the forecast at the landing": 12
+             casts 17-67 px off).
     box_move, x_move, x_off   A MOVING JUMP-SHOT'S OWN FORECAST, to each side {-1, +1} (PLAN-utility 2b-1b): the
              gesture walks before its hop and the hop carries us on, at the walk speed throughout (`us.hop_px` is the
              walk speed x the air time). `x_off[side]` = where the hop will TAKE OFF - what the floor's end is judged
@@ -130,7 +137,7 @@ PERIODS = 30                    # the tick period: the median of this many gaps
 FACTS = {"walk_speed": "us.walk_speed", "climb_speed": "us.climb_speed", "jump_speed": "us.jump_speed",
          "air_s": "us.air_s", "apex_px": "us.apex_px", "hop_px": "us.hop_px", "swing_s": "us.swing_s",
          "reach": "us.throw_px", "punch_px": "game.punch_px", "punch_back_px": "game.punch_back_px",
-         "gravity": "game.gravity",
+         "gravity": "game.gravity", "drag": "game.drag", "walk_force": "game.walk_force",
          "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
          "attack_speed": "us.attack_speed"}
 OUT = -INF                                  # `band_depth` of a body that is not inside the band sideways
@@ -153,6 +160,19 @@ def band_depths(band, lo, hi, top, feet) -> np.ndarray:
     x0, x1, up, half, widen = band
     h = half + widen * (np.clip(hi, x0, x1) - x0)
     return np.where((hi >= x0) & (lo <= x1), np.minimum(feet + up + h, h - up - top), OUT)
+
+
+def walk_on(v0: float, force: float | None, top: float, dt: float) -> tuple:
+    """A walk key down for dt s from the speed v0, pushed by `force` up to `top` (None: at `top` at once) -> (px
+    walked, the speed at its end)."""
+    if dt <= 0:
+        return 0.0, v0
+    if not force or v0 >= top:
+        return top * dt, top
+    up = (top - v0) / force
+    if dt <= up:
+        return v0 * dt + force * dt * dt / 2, v0 + force * dt
+    return v0 * up + force * up * up / 2 + top * (dt - up), top
 
 
 def turn_walk(taps, cap: float, end: float, hop_s: float | None) -> float:
@@ -191,6 +211,8 @@ class OurFacts:
     punch_px: float | None = None           # the punch zone: a mob's centre this far in front of our x ...
     punch_back_px: float | None = None      # ... to this far behind it (a cast from the ground punches)
     gravity: float | None = None
+    drag: float | None = None               # the walk's drag, px/s^2: a walk key let go slides us v^2 / (2 drag)
+    walk_force: float | None = None         # ... and its push, px/s^2: a walk key down speeds us up to the walk speed
     takeoff_lag_s: float | None = None
     cast_lag_s: float | None = None
     speed: float | None = None
@@ -329,6 +351,7 @@ class KeyBelief:
     def __init__(self):
         self.held: set = set()
         self.swing_until = self.air_until = self.walk_t = -INF
+        self.walk_from = -INF                   # the walk key that is down: its key-down
         self.walk = 0
 
     def _held_casts(self, t: float, f, new: list) -> None:
@@ -353,6 +376,8 @@ class KeyBelief:
                     self.air_until = te + (f.takeoff_lag_s or 0.0) + f.air_s
                 elif k in WALK:
                     self.walk, self.walk_t = WALK[k], te
+                    if first:
+                        self.walk_from = te
             else:
                 if k in WALK and k in self.held:
                     self.walk_t = te
@@ -481,12 +506,25 @@ class Look:
         s.free_at = max(s.swing_until, s.air_until)
         s.facing = getattr(expect, "facing", 0) or s.facing        # the keys planned say more than the keys sent
         if s.seen and s.x is not None:
-            # where the next cast's key will find us: we keep our sideways speed while we fly, and while the walk key
-            # is down
+            # where the next cast's key will find us: we keep our sideways speed while we fly; a walk key that is
+            # down walks us only while the body is free, until the game takes its key-up, then we slide (the text)
             ahead = max(0.0, s.free_at - t) + self.ahead_s + f.at_key(s.period)
-            go = ahead if s.walk and s.walk * s.vx > 0 else min(ahead, max(0.0, s.air_until - t) if place == "air" else 0.0)
             top = 1.2 * (f.walk_speed or 0.0)
-            s.x_cast = s.x + min(max(s.vx, -top), top) * go
+            vx = min(max(s.vx, -top), top)
+            go = min(ahead, max(0.0, s.air_until - t)) if place == "air" else 0.0
+            s.x_cast = s.x + vx * go
+            if s.walk and f.walk_speed:
+                k = f.at_key(s.period)          # a key acts this long after it is sent, on the picture's clock
+                land, freed = s.air_until, s.swing_until + k
+                begin = max(self.body.walk_from + k, freed, land)       # the walk: from the body free, the key down
+                end = min(t + ahead, t + s.period + k)                  # ... to its key-up, sent within a tick
+                if end > begin:
+                    v, push = f.walk_speed, f.walk_force
+                    v0 = max(0.0, s.walk * vx) if begin == land > freed else 0.0    # a landing keeps the air's speed
+                    _, now = walk_on(v0, push, v, t - begin)
+                    far, v_up = walk_on(now, push, v, end - max(t, begin))
+                    slide = min(t + ahead - end, v_up / f.drag) if f.drag else 0.0
+                    s.x_cast += s.walk * (far + v_up * slide - (f.drag or 0.0) * slide * slide / 2)
             s.drift = s.walk or int(getattr(expect, "walking", 0) or 0)
             # a moving jump-shot's own forecast, to each side (the module's text): where its hop takes off, where
             # the game takes its attack key
