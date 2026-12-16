@@ -10,12 +10,11 @@ itself off and says so once: the dashboard never ends a hunt.
     link.log(line)                      a `say` line into the ring
     link.tick(...)                      a hunt's tick: the picture when a dashboard wants it, then the snapshot
 
-THE COMMANDS ARE OFFERED ONE A PASS, in the order they were written, as one press of the key they stand for (runner.py
-`LinkedKeys`):
-the pass's own branches take it or not. Nobody took it -> it is dropped and said ("stop ignored: not while the bot is
-at 'idle'"): a Stop clicked between hunts must not end the next one. An `abort` goes before everything that waits, and what waited
-before it is dropped. THE ACK is written when a command is taken or dropped; AN ABORT'S when every key is up (the next
-`phase(..., keys_up=True)`) - at once where they are up already.
+THE COMMANDS ARE OFFERED ONE A PASS, in the order they were written, as one press of the key they stand for
+(runner.py `LinkedKeys`): the pass's own branches take it or not. Nobody took it -> it is dropped and said ("stop
+ignored: not while the bot is at 'idle'"): a Stop clicked between hunts must not end the next one. An `abort` goes
+before everything that waits, and what waited before it is dropped. THE ACK is written when a command is taken or
+dropped; AN ABORT'S when every key is up (the next `phase(..., keys_up=True)`) - at once where they are up already.
 
 THE SNAPSHOT (`snapshot`) is made of a tick's record - the same values that go into ticks.jsonl, so that a finished run
 replays into the same blocks (tools/dash/replay.py calls the same function). `timings.parts.publish` = what this module
