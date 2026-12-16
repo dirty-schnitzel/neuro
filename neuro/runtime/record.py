@@ -26,8 +26,16 @@ quits. Each recording is its own folder OUT/<date_time>_<k>:
 
 Only while the game window is focused, at its native 1366x768 and where the capture is aimed (runtime/window.py):
 otherwise the recording pauses (said in the log, a gap in the times) - another window's picture never gets in.
-The Lie Detector is looked for once a second on its own thread (the siren, as `watch`), between recordings too; a
-frame of it is saved. The loop itself only grabs and queues: it never waits for the encoder, the disk or a look.
+The Lie Detector is looked for once a second on its own thread (the siren, as `watch`); in a recording a frame of
+it is saved, and `corpus.py add` copies it into lie/. The loop itself only grabs and queues: it never waits for the
+encoder, the disk or a look.
+
+**Between recordings a Lie Detector is recorded too** (the user, 2026-11-28: "record EVERY lie detector, even when
+not recording"; until 2026-12-12 only a still, incoming/lie_*.png): the idle look hands it to `record_lie`, serve's
+clip - every frame from the sighting until it has been gone cfg.perception.lie_gone_s, into incoming/<date_time>_lie,
+filed by `corpus.py lie-add` into lie/ alone. Inside the clip the stop key is ignored (no recording runs) and **the
+start key turns the clip into the recording**: the same folder and video go on from that frame, no frame lost, until
+the stop key, and it is filed as any recording (`add`: the Lie Detector into lie/, the stays into maps/).
 
 **`serve` records too** (`Tape`, the user 2026-12-03): Keys.rec_start (F5) starts and Keys.rec_stop (F6) ends a
 recording at any moment of a normal serve - in a hunt, between hunts, over several. The same folder, files and
@@ -69,12 +77,14 @@ def free_gb(path: Path) -> float:
 class LieWatch:
     """A look for the Lie Detector at most once every `every_s`, on its own thread: `offer` hands it the newest
     frame and returns at once. Seen -> the frame saved, the siren until its window is gone (judged on the frames
-    still being offered)."""
+    still being offered). `hand_over` (`record` while idle): seen -> only `spotted` is set, for the loop to record
+    the Lie Detector (`record_lie`: the clip saves and sounds it); the loop clears it."""
 
-    def __init__(self, lie, say, out: Path, every_s: float = 1.0, alarm=None):
+    def __init__(self, lie, say, out: Path, every_s: float = 1.0, alarm=None, hand_over: bool = False):
         self.lie, self.say, self.out, self.every_s = lie, say, Path(out), every_s
         self.alarm = alarm or lie_alarm
         self.seen = 0
+        self.spotted = threading.Event() if hand_over else None
         self.last_seen = time.perf_counter()         # the last look that saw it (from the start: `serve`'s clip
                                                      # begins with it on screen)
         self._frame, self._next = None, 0.0
@@ -100,6 +110,9 @@ class LieWatch:
                 if frame is None or not self._there(frame):
                     continue
                 self.seen += 1
+                if self.spotted is not None:
+                    self.spotted.set()
+                    continue
                 import cv2
                 self.out.mkdir(parents=True, exist_ok=True)
                 cv2.imwrite(str(self.out / f"lie_{datetime.now():%H%M%S}_{self.seen}.png"), frame)
@@ -198,12 +211,14 @@ def _numbers(say, status: str, cfg: Config, out: Path, keylog, vw, n: int, activ
 
 
 def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = "", facts: dict | None = None,
-               mouse=None, lie_clip: bool = False) -> str:
+               mouse=None, lie_clip: bool = False, turn=None) -> str:
     """One recording into `out` until `until()` gives a reason. Returns the status (the reason / why it was
     aborted). `where`: the log's words about the captured picture. `facts`: session.json's content known before
     the start (session.facts). `mouse()`: the mouse buttons held, asked once per frame (session.buttons).
     `lie_clip` (`record_lie`): it began with the Lie Detector on screen and ends by itself once no look has seen it
-    for cfg.perception.lie_gone_s, or after cfg.perception.lie_clip_max_s."""
+    for cfg.perception.lie_gone_s, or after cfg.perception.lie_clip_max_s - unless `turn()`, asked at every frame
+    of the clip, says True (`record`'s start key): from that frame on it is an ordinary recording, ended by
+    `until` alone."""
     mouse = mouse or session.buttons
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -218,7 +233,8 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
 
     say(f"recording -> {out} ({where}); {free_gb(out):.0f} GB free on the drive")
     from .keylog import KeyLogger
-    vw = VideoWriter(out, note={"by": "serve", "lie": True, "pieces": True} if lie_clip else {"by": "record", "pieces": True})
+    by = (facts or {}).get("by") or "serve"                   # (a clip: serve's, or record's while it is idle)
+    vw = VideoWriter(out, note={"by": by, "lie": True, "pieces": True} if lie_clip else {"by": "record", "pieces": True})
     keylog = KeyLogger(out / "keys.jsonl", t0, focused=kb.focused).start()        # the same clock as frames.jsonl
     say("recording your keys -> keys.jsonl" + (f" - FAILED: {keylog.error}" if keylog.error else "")
         + f"; marker key {cfg.keys.note.upper()} (optional: one line per press in notes.txt afterwards)")
@@ -251,6 +267,9 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
                 if vw.error:
                     status = f"aborted: {vw.error}"
                     break
+                if lie_clip and turn is not None and turn():
+                    lie_clip = False
+                    say("the start key: this Lie Detector clip goes on as an ordinary recording (filed as one)")
                 if lie_clip and now - watch.last_seen > gone_s:
                     status = f"the Lie Detector not seen for {gone_s:g} s"
                     break
@@ -285,13 +304,17 @@ def record_one(out: Path, cfg: Config, kb, screen, lie, hz, until, where: str = 
     return status
 
 
-def record_lie(root: Path, cfg: Config, kb, screen, lie, hz, say, facts: dict | None = None, file: bool = True):
-    """A Lie Detector `serve` saw (between hunts, in a hunt or an observe run): every frame from now on, with the
-    player's keys and mouse, into its own recording ROOT/<date_time>_lie (`record_one` with `lie_clip`: the siren
-    from its LieWatch, the end once the window has been gone for a while), then filed in the background straight
-    into the corpus' lie/ (`corpus.py lie-add`: no stay under maps/ - only the Lie Detector is kept). Nothing
-    before the sighting: the warning panel stays up for seconds, the look comes every ~0.3 s. -> (the folder,
-    its status); (None, why) when nothing could be recorded."""
+def record_lie(root: Path, cfg: Config, kb, screen, lie, hz, say, facts: dict | None = None, file: bool = True,
+               turn=None, until=None):
+    """A Lie Detector `serve` saw (between hunts, in a hunt or an observe run) or `record` saw while idle: every
+    frame from now on, with the player's keys and mouse, into its own recording ROOT/<date_time>_lie (`record_one`
+    with `lie_clip`: the siren from its LieWatch, the end once the window has been gone for a while), then filed in
+    the background straight into the corpus' lie/ (`corpus.py lie-add`: no stay under maps/ - only the Lie Detector
+    is kept). Nothing before the sighting: the warning panel stays up for seconds, the look comes every ~0.3 s
+    (`record`'s idle look: 1 s). `turn` / `until` (`record`: its start and stop keys): once `turn()` says True
+    the clip goes on as an ordinary recording until `until()` gives a reason, and is filed as one (`corpus.py add`:
+    its Lie Detector into lie/, its stays into maps/). -> (the folder, its status); (None, why) when nothing could
+    be recorded."""
     root = Path(root)
     try:
         root.mkdir(parents=True, exist_ok=True)
@@ -303,12 +326,22 @@ def record_lie(root: Path, cfg: Config, kb, screen, lie, hz, say, facts: dict | 
     out = root / f"{datetime.now():%Y%m%d_%H%M%S}_lie"
     say(f"recording the Lie Detector -> {out}")
     where = _picture(screen) if getattr(screen, "cols", None) else ""
-    status = record_one(out, cfg, kb, screen, lie, hz, lambda: None, where, facts, lie_clip=True)
-    say(f"the Lie Detector clip ended: {status}")
+    turned = []
+
+    def flip() -> bool:
+        if turn():
+            turned.append(True)
+            return True
+        return False
+
+    status = record_one(out, cfg, kb, screen, lie, hz, until or (lambda: None), where, facts, lie_clip=True,
+                        turn=flip if turn is not None else None)
+    cmd = "add" if turned else "lie-add"
+    say(f"the {'recording begun as a Lie Detector clip' if turned else 'Lie Detector clip'} ended: {status}")
     if file and not status.startswith("aborted"):
-        file_later(out, say, "lie-add")
+        file_later(out, say, cmd)
     else:
-        say(f"not filed: python tools/data/corpus.py lie-add {out}")
+        say(f"not filed: python tools/data/corpus.py {cmd} {out}")
     return out, status
 
 
@@ -534,9 +567,9 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
     hk = hotkeys or Hotkeys([start_key, stop_key])
     say(f"ready: {start_key.upper()} = start recording (you play, nothing is pressed; your keys are recorded), "
         f"{stop_key.upper()} = stop, Ctrl+C here = quit. Recordings -> {out_root} ({free_gb(out_root):.0f} GB free). "
-        "The minimap open in its usual place; the Lie Detector is watched between recordings too"
+        "The minimap open in its usual place; a Lie Detector between recordings is recorded too"
         + (f". Labels: {', '.join(labels)}" if labels else ""))
-    idle = LieWatch(lie, say, out_root)
+    idle = LieWatch(lie, say, out_root, hand_over=True)      # a sighting -> the clip below (it sounds the siren)
     aim = window.Aim(screen, say)
     done, next_look = 0, 0.0
 
@@ -545,6 +578,44 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
 
     try:
         while max_recordings is None or done < max_recordings:
+            if idle.spotted.is_set():
+                turned = []
+
+                def turn():                                   # the start key in the clip: it is the recording
+                    if not hk.pressed(start_key):
+                        return False
+                    if (room := free_gb(out_root)) < MIN_FREE_GB:
+                        say(f"{start_key.upper()} ignored: only {room:.0f} GB free on the drive of {out_root}")
+                        return False
+                    turned.append(done + 1)
+                    chirp(True)
+                    say(f"{start_key.upper()}: the Lie Detector clip goes on as recording #{done + 1} "
+                        f"({stop_key.upper()} ends it)")
+                    return True
+
+                def clip_until():                             # the stop key ends only a recording
+                    if turned:
+                        return until()
+                    if hk.pressed(stop_key):
+                        say(f"{stop_key.upper()} ignored: no recording runs (the Lie Detector clip ends by itself)")
+                    return None
+
+                say("LIE DETECTOR on screen while no recording runs -> recorded until its window is gone (siren); "
+                    f"{start_key.upper()} = that recording goes on as yours")
+                out, status = record_lie(out_root, cfg, kb, screen, lie, hz, say, facts, file, turn, clip_until)
+                if out is None:
+                    say(f"the Lie Detector NOT recorded: {status} -> siren until its window is gone")
+                    lie_alarm(lambda: lie.seen(screen.grab()))
+                    say("lie detector window gone")
+                elif turned:
+                    done += 1
+                    chirp(False)
+                    say(f"recording #{done} ended: {status} -> {out}; {start_key.upper()} to start another")
+                idle.spotted.clear()
+                next_look = time.perf_counter() + idle.every_s
+                if status == QUIT:
+                    break
+                continue
             if not hk.pressed(start_key):
                 if time.perf_counter() >= next_look:          # idle: only the Lie Detector look, once a second
                     next_look = time.perf_counter() + idle.every_s

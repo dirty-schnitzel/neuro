@@ -144,6 +144,9 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | How this layout is meant to work | claude_architecture.md | on demand |
 
 **Ending a session: use the `handoff` skill** (also when the user says "update handoff"). **Raw run logs, tick
-records and frames go to the `run-analyst` agent**, not into the main conversation.
+records and frames go to the `run-analyst` agent**, not into the main conversation. **A side question or check
+in a big session goes to `@opus-dev`** (a measurement, a live check with an existing tool) **or `@sonnet-dev`**
+(a plain lookup in the code, the docs, meowdb or v83): each has its own small context and returns a short
+report. Design reasoning stays in the main session.
 
 @HANDOFF.md

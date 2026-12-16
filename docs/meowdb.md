@@ -11,6 +11,16 @@ EXP from players' logs. The spawn page and the damage page name no source; the d
 "confirmed" and others "a model". The one spawn number we have measured ourselves disagrees with it (the round,
 section 9).
 
+**Above v83, always.** Where a page here has a rule, it replaces v83 code (HC, CO, RU); only our own measurements
+stand over it (`docs/game_rules.md`, the order; `.claude/rules/gamedata.md`). The pages are about Classic World
+itself, and the glossary says so in its own words: pre-Big Bang and "old school" behaviour is no evidence of
+Classic World's rules.
+
+**Re-read 2026-12-13** (the user's list of eight: the damage formula, EXP, HP / MP gain, attack speed, spawning,
+the glossary, weapon reach, mob hit boxes): every page carries the banner "The database is being updated to v3.0",
+so numbers may still move. What changed since the first reading is marked **(changed 2026-12-13)**; sections 10-11
+are the two pages read for the first time.
+
 ## 1. The guides (42 on 2026-11-25)
 
 Prefix every path with `https://meowdb.com/msclassic/`. **Read** = read for this file (date = the page's "updated").
@@ -20,26 +30,26 @@ Prefix every path with `https://meowdb.com/msclassic/`. **Read** = read for this
 | Classes | `guides/beginners-guide-first-steps-in-maple-world` | Maple Island, first job, AP, potions, quests to 55 | - |
 | | `guides/thief-class-guide`, `warrior-class-guide`, `bowman-class-guide`, `magician-class-guide` | build and levelling 1-30 | - |
 | | `guides/fighter-`, `spearman-`, `page-`, `il-wizard-`, `bandit-`, `fp-wizard-`, `cleric-`, `hunter-`, `crossbowman-`, `assassin-class-guide` | second job builds, 30-70 | - |
-| Mechanics | `guides/explaining-the-damage-formula` | physical / magic damage, defence, hit chance, timing | 2026-11-18 |
+| Mechanics | `guides/explaining-the-damage-formula` | physical / magic damage, defence, hit chance, timing | 2026-12-09 (re-read 12-13; first 11-18) |
 | | `guides/class-dps-rankings` | second-job DPS at 70, one-minute damage | - |
-| | `guides/exp-table-level-1-to-100` | EXP per level, cumulative | 2026-11-11 |
-| | `guides/hp-mp-gain-explained` | HP / MP per level | - |
-| | `guides/attack-speed-and-animation-times` | weapon speed, skill times, Booster | 2026-12-09 |
+| | `guides/exp-table-level-1-to-100` | EXP per level, cumulative, party EXP | 2026-11-30 (re-read 12-13; first 11-11) |
+| | `guides/hp-mp-gain-explained` | HP / MP per level and per job advancement | 2026-10-29 (read 12-13) |
+| | `guides/attack-speed-and-animation-times` | weapon speed, skill times, Booster | 2026-12-09 (re-read 12-13) |
 | | `guides/best-grind-maps-every-level` | grind maps 1-70 by EXP / hour | 2026-11-22 |
-| | `guides/spawn-engine-respawn-and-map-capacity` | respawn and map capacity | 2026-11-20 |
+| | `guides/spawn-engine-respawn-and-map-capacity` | respawn and map capacity | 2026-12-10 (re-read 12-13; first 11-20) |
 | | `npc-shops/item-efficiency`, `crafting/exp-table`, `crafting/efficiency` | shops, crafting | - |
-| | `guides/maplestory-classic-glossary` | terms | - |
-| | `guides/weapon-reach` | hit distance per weapon and animation | 2026-11-19 |
-| | `guides/mob-hit-boxes` | mobs' touch and attack boxes by pose | 2026-11-05 |
+| | `guides/maplestory-classic-glossary` | terms | 2026-12-10 (read 12-13) |
+| | `guides/weapon-reach` | hit distance per weapon and animation | 2026-12-10 (re-read 12-13; first 11-19) |
+| | `guides/mob-hit-boxes` | mobs' touch and attack boxes by pose | 2026-11-05 (re-read 12-13: same date, new counts) |
 | | `guides/guard-mechanic-explained` | shield guard | - |
 | | `guides/attacks-you-can-use-mid-jump` | attacks in the air, by class | - |
 | | `guides/speed-jump-and-movement` | speed, jump, climbing, Teleport | 2026-11-13 |
 | World | `guides/what-is-maplestory-classic-worlds`, `forgotten-hollow-the-new-endgame-area`, `maplestory-classic-worlds-release-date`, `founders-package-outfits`, `mark-of-the-beta-event-guide`, `caretakers-ledger-quest-guide`, `kerning-city-party-quest-kpq-guide`, `jump-quests`, `controls-and-settings`, `moon-bunny-party-quest-guide`, `thanksgiving-event-guide` | the game, events, quests, PQs, key settings | - |
 
 Not read and worth a look when a job needs them: `attacks-you-can-use-mid-jump` (the warrior's skills in the air),
-`controls-and-settings` (the default keys), `hp-mp-gain-explained`, `class-dps-rankings`.
+`controls-and-settings` (the default keys), `class-dps-rankings`.
 
-## 2. Spawning (`spawn-engine-respawn-and-map-capacity`, 2026-11-20; no source named)
+## 2. Spawning (`spawn-engine-respawn-and-map-capacity`, 2026-12-10, first read 2026-11-20; no source named)
 
 - **One respawn check for the whole server every 7.56 s.** At a check, a map under its capacity gets up to one mob
   from every spawn point that is ready; all of them appear together. After an area attack clears a map it refills in
@@ -63,14 +73,15 @@ Not read and worth a look when a job needs them: `attacks-you-can-use-mid-jump` 
   | Map | Spawn points | mobRate | Capacity |
   |---|---|---|---|
   | Sleepy Dungeon IV | 30 | 0.7 | 18 |
-  | Dangerous Croko I | 54 | 1.0 | 40 |
+  | Dangerous Croko I | 35 | 0.7 | 29 |
   | Henesys Hunting Ground I | 39 | 0.9 | 18 |
   | Henesys Hunting Ground II | 47 | 1.3 | 15 |
   | Construction Site North of Kerning City | 54 | 0.5 | 17 |
-  | Ant Tunnel III | 99 | 0.5 | 21 |
+  | Ant Tunnel III | 99 | 0.6 | 26 |
 
+  **(changed 2026-12-13)** Dangerous Croko I was 54 / 1.0 / 40, Ant Tunnel III 99 / 0.5 / 21 on 2026-11-25.
 - Spawns per hour, the ceiling (every mob killed the moment it appears): 3600 / 7.56 = ~476 per point; a 60 s timed
-  point ~56.
+  point ~56; Ant Tunnel III's 26 over 99 points = ~125 per point (new 2026-12-13).
 - Not on the page: where a new mob is placed, what it does first, flyers, players' distance to a point, Classic
   World against older versions.
 
@@ -141,11 +152,25 @@ Not read and worth a look when a job needs them: `attacks-you-can-use-mid-jump` 
     and Claw Boosters changes the attack speed. So every claw above level 25 ends at tier 2 with any Booster level
     (600 ms), Meba at 1 (570), a Garnier at 3 (660) - by the rule on swordOL's frame delays, exactly the page's.
     PLAN-motor decision 8 calls Fast (4) + Claw Booster the terminal speed.
+- **Re-read 2026-12-13** (still "Updated 2026-12-09"): nothing changed; the whole ladder by tier, the ordinary swing /
+  a spear's stab / a crossbow, ms: 0 510 / 480 / 540; 1 570 / 540 / 570; 2 600 / 570 / 630; 3 660 / 630 / 690; 4 720 /
+  660 / 720; 5 750 / 720 / 780; 6 810 / 750 / 840; 7 870 / 810 / 870; 8 900 / 870 / 930; 9 960 / 900 / 990; 10-12
+  1,020 / 960 / 1,050. "Confirmed": the frame lengths and the speed conversion, Savage Blow included; "a model": the
+  rounding up to 30 ms only. Best tier with Booster by type: dagger / claw 1, 1H sword / axe / mace 2, 2H sword / axe,
+  bow 3, 2H mace, spear, crossbow 4, polearm 5, wand / staff 6 (no Booster).
 
-## 5. Weapon reach (`weapon-reach`, 2026-11-19; from the game's own hit rectangles)
+## 5. Weapon reach (`weapon-reach`, 2026-12-10, first read 2026-11-19; from the game's own hit rectangles)
 
 - Every number is the horizontal distance ahead of us (the box's far edge); each box also has a near edge it
-  cannot hit inside, and a height.
+  cannot hit inside, and a height. **(changed 2026-12-13)** the page now gives every box's near edge ("hits A-B px
+  out") and height: the appendix, "Reach, every card".
+- **Projectiles: no shape on this page** (re-read 2026-12-13). Only the distances: a star 200 px, + Keen Eyes up to
+  200 = 400; an arrow or bolt 300, + Eye of Amazon up to 120 = 420; "checked in August 2026", the launch skill texts
+  give the same. The page says a projectile's distance "uses a different measurement" from the close-range
+  rectangles and does not give it: **no near width, far width, height or widening band, no rule for which mob is
+  hit.** (The widening band PLAN-utility 2b-0 names is not on this page.)
+- **A claw's close-range poke shares the 1H sword / axe set** (new 2026-12-13): the claw's melee is that set's thrusts
+  (thrust 1 20-84 px, 15 tall; thrust 2 12-83, 14 tall), and the damage page says a claw used close always stabs.
 - **A plain attack picks swing 60 % / stab 40 %** for sword, axe, blunt, spear, polearm, dagger; a bow always
   swings, a crossbow 50 / 50. Power Strike, Slash Blast and Final Attack's extra hit use the same split and the
   weapon's boxes (no reach of their own).
@@ -154,8 +179,8 @@ Not read and worth a look when a job needs them: `attacks-you-can-use-mid-jump` 
   The side swing reaches 125 px above the feet; the thrusts ~30 px.
 - Other families' basic maximum: 2H sword 98 (the long set - Scimitar, Blade of Harmony, Lion's Fang, Sparta,
   Doombringer - 127), 2H axe / blunt 99, 1H axe and most 1H swords 102 (Long Sword, Gladius ... 85), 1H blunt 94,
-  dagger 85-102, wand / staff 69, bow 92, crossbow 86, bare hands 64. Arrows 300 px (+120 with Eye of Amazon),
-  stars 200 px (+200 with Keen Eyes).
+  dagger 85-102, wand / staff 69, bow 92, crossbow 85 **(changed 2026-12-13: was 86)**, bare hands 64. Arrows 300
+  px (+120 with Eye of Amazon), stars 200 px (+200 with Keen Eyes).
 
 ## 5b. A throw's targeting search (`skills/thief/lucky-seven`, `skills/thief/keen-eyes`, read 2026-12-13)
 
@@ -206,8 +231,18 @@ Against our footage: PLAN-utility.md, "2b-0, measured".
 - Biggest: Zombie Mushmom's attack reaches 220 px up (standing 99); King Slime mid-hop 212 (125); Taurospear's
   attack 2 +73 px further ahead; Shade's skill +70. Jumping bosses lift the whole box (Mushmom 94 px for ~0.2 s).
 - Boxes that start above the ground: Jr. Boogie 22 px, **Stirge 19**, Fairy 19, Wraith 16, Jr. Wraith 11, Shade 4.
+- **(changed 2026-12-13; the page's date unchanged)** now 77 mobs: knocked back higher on 58 / wider on 25 of 77;
+  move higher 38 / wider 45 of 74; jump higher 17 / wider 4 of 29; attack higher 16 / wider 16 of 18; skill higher 5
+  / wider 7 of 15; attack 2 higher 5 / wider 4 of 5. New rows: Stumpy's attack 127 -> 160 px up; Darkwood's attack
+  3 +32 px in front; Commander Skeleton knocked back -25 in front / +29 behind. Attacks stretch the box toward the
+  side the mob faces. Of the mobs we farm, only Stirge, Wraith and Jr. Wraith are named (no Stump, Dark Stump, Axe
+  Stump, Wild Boar, Fire Boar, Bubbling, Horny / Zombie Mushroom, Evil Eye or Delinquent Rudolph); each mob's own
+  page (`monsters/<id>`, "Touch Zones") plays its boxes frame by frame - not read.
 
-## 7. Damage, defence, hit chance (`explaining-the-damage-formula`, 2026-11-18; the site's calculator method, no source named)
+## 7. Damage, defence, hit chance (`explaining-the-damage-formula`, 2026-12-09, first read 2026-11-18; the site's calculator method, no source named)
+
+**(changed 2026-12-13)** The weapon multipliers W below are the page of 2026-12-09; the old ones and the other
+changes follow the table.
 
 S = the skill's damage % / 100 (1 for a plain attack); W = the weapon's action multiplier; P / Q = the primary /
 secondary stat (sword, axe, blunt, spear, polearm: STR / DEX; bow, crossbow: DEX / STR; dagger, claw: LUK / STR +
@@ -220,18 +255,22 @@ DEX); A = Attack Power from buffs (0 without); WATK = all weapon attack worn.
 
   | Weapon | Swing | Stab | Shoot | Mixed |
   |---|---|---|---|---|
-  | 1H sword | 1.8 | 1.8 | 1.8 | 1.8 |
+  | 1H sword | 2.0 | 2.0 | 2.0 | 2.0 |
   | 2H sword | 2.5 | 2.5 | 2.5 | 2.5 |
-  | 1H axe / blunt | 2.4 | 1.2 | - | 1.8 |
+  | 1H axe / blunt | 2.6 | 1.4 | - | 2.0 |
   | 2H axe / blunt | 3.0 | 2.0 | - | 2.5 |
   | **Spear** | **1.5** | **3.5** | - | 2.5 |
   | **Polearm** | **3.5** | **1.5** | - | 2.5 |
   | Dagger | 1.0 | 2.0 | - | 1.5 |
-  | Bow / crossbow / claw | 1.0 | 1.0 | 2.5 | 1.0 |
-  | Wand / staff hit | 1.8 | 1.8 | 1.8 | 1.8 |
+  | Bow / claw | 1.0 | 1.0 | 2.5 | 1.0 |
+  | Crossbow | 1.0 | 1.0 | 2.7 | 1.0 |
+  | Wand / staff hit (physical only) | 2.0 | 2.0 | 2.0 | 2.0 |
 
-  With the 60 / 40 swing / stab split the expected W: spear 2.30, polearm 2.70. A crouched attack: W 1.0, the stat
-  divided by 300 instead of 100, the base 0.2-0.3.
+  On 2026-11-25 the page had 1H sword 1.8, 1H axe / blunt 2.4 / 1.2 / 1.8, crossbow's shot 2.5, wand / staff 1.8;
+  spear, polearm, dagger, 2H, bow and claw are unchanged. With the 60 / 40 swing / stab split the expected W: 1H axe
+  / blunt 2.12, 2H axe / blunt 2.60, spear 2.30, polearm 2.70, dagger 1.40. A crouched attack: W 1.0, the stat
+  divided by 300 instead of 100, Attack Power by 150, the base 0.2-0.3. Lucky Seven W 3.0, M 0.5; Drain (a claw)
+  W 2.5; a claw's or bow's shot W 2.5, a crossbow's 2.7 (stat / 100, Attack Power / 50).
 - **Against the mob, in order:** x 100 / (DEF + 100); x the element (0, 0.25, 0.5, 0.75, 1, 1.25, 1.5); x the
   level gap scale (gap = mob level - ours: <= 0 -> 1; 1-9 -> 1 / (1 + gap^2 x 0.005); >= 10 -> 1 / (1 + gap x
   0.05)); x a critical (1 + d); cut to whole 1..99,999. Base critical: chance 5 %, +20 %.
@@ -239,15 +278,33 @@ DEX); A = Attack Power from buffs (0 without); WATK = all weapon attack worn.
   exp((a - mob EVA) / 12)); a hit when a x uniform(1 - f, 1 + f) >= mob EVA; always a hit when a - EVA >= 25 + L x
   (0.5 x our level + 15). Warrior ACC = floor((1.2 DEX + 2 level + 0.6 LUK) / 2.5 + 10).
 - **A mob's hit on us:** G = max(0, our level - mob level); a = mob ACC x 100 / (5 (G + 51)); e = our EVA / (1 +
-  EVA / 80) / (1 + G / 40); the same f and roll give a chance, at least 2-3 % when far behind, then + (1 - it) x
-  0.08. Damage = the mob's attack x (1.2 + 0.2 U), then x (1 - DEF / (DEF + 300 + 2 raw)) - (DEF / 25 + our level
+  EVA / 80) / (1 + G / 40); the same f and roll give a chance; **(made exact 2026-12-13)** when e > a x (1 + f) the
+  chance is exp((a - e) / 18) x 0.03 held to 0.02..0.03; then + (1 - it) x 0.08. Our hit chance in closed form, q =
+  EVA / a: 1 if q <= 1 - f, 0 if q >= 1 + f, else (1 + f - q) / (2f). Damage = the mob's attack x (1.2 + 0.2 U), then x (1 - DEF / (DEF + 300 + 2 raw)) - (DEF / 25 + our level
   / 10), whole, at least 1. Shield guard: max(0.05, shield WDEF / (shield WDEF + 500)).
 - Our stats: WDEF = floor(STR / 4); EVA = floor(LUK / 3) + floor(DEX / 6) + 5.
-- Its example: a level-30 warrior, Gladius, 132 STR, 30 DEX, 47 WATK: 59-172 without mastery, 137-172 with it;
-  Power Strike (S 2.6) 357-449.
+- Its example: a level-30 warrior, Gladius, 132 STR, 30 DEX, 47 WATK: **(changed 2026-12-13, by the new W 2.0)**
+  60-185 without mastery, 147-185 with Sword Mastery 10; Power Strike (S 2.6) 157-481 / 382-481 (on 2026-11-25:
+  59-172, 137-172, 357-449). Its stats: ACC 49, EVA 11, WDEF 33.
+- New on 2026-12-13: the order of the factors is defence, element, level scale, critical, Iron Arrow's fall-off (0.8
+  per further target), then cut to whole 1..99,999; a mob's hit on us is cut to 1..50,000,000; Claw Guard (a
+  Hermit's) 3 / 4 / 5 % at levels 1-6 / 7-13 / 14-20, the larger of it and the shield's chance; a guard cancels a
+  physical hit whole; close to a mob, 1 Attack Power = 6 of the secondary stat for a claw's or crossbow's stab, 2
+  otherwise; Rage +40 Attack Power = +80 DEX on a warrior. Damage over time: the level scale applies "since the
+  November 18 update"; "confirmed": the DoT total, Heal's undead branch, the frame lengths.
 - Magic, Heal, damage over time, the class buffs (Combo, Charges, Shadow Partner ...): on the page, not copied.
 
-## 8. EXP (`exp-table-level-1-to-100`, 2026-11-11) and grinding (`best-grind-maps-every-level`, 2026-11-22)
+## 8. EXP (`exp-table-level-1-to-100`, 2026-11-30, first read 2026-11-11) and grinding (`best-grind-maps-every-level`, 2026-11-22)
+
+**Re-read 2026-12-13:** the EXP numbers are unchanged; new on the page, a cumulative column (to reach 31 / 51 / 71 / 100
+in the appendix; level 50's total 7,561,307), kill counts by example and **the party's EXP** (our rule "EXP is split by damage" in its exact form):
+- Pool = the mob's EXP x the party's damage / the mob's max HP; Share = max(1, round(Pool x (0.8 x our level / the
+  eligible members' levels summed + 0.2 x our damage / the party's damage))); Bonus = min(0.30, 0.10 x (eligible -
+  1)) + 0.05 x (members who hit it - 1), Bonus EXP = max(1, round(Share x Bonus)) when Bonus > 0. Eligible = on the
+  map and attacked, was hit or used a skill in the last 10 s. Rounded share first, halves up.
+- Kills for a level, solo, by example: Stirge (level 20, 37 EXP) ~547 kills for 20 -> 21; Ribbon Pig (10, 19 EXP) ~91.
+- Level 30 in about 10-20 hours by class (the closed tests: 3-4 h for 10 -> 20, 8-9 h for 20 -> 30). LUK lowers the
+  EXP lost at a death (no number).
 
 - **EXP to the next level:** levels 1-5 (floor(L^2 / 2) + 15) x L; levels 6-50 q = floor(L^2 / 3), (q + 19) x q;
   51-89 trunc(the last x 1.0548); 90-99 trunc(the last x 2.1). The page: levels 1-89 as before Big Bang.
@@ -300,6 +357,32 @@ DEX); A = Attack Power from buffs (0 without); WATK = all weapon attack worn.
 | Mastery on a 0-10 scale | Classic World's Spear / Polearm Mastery `mastery` 1 / 5 / 10 (F6) | agrees (v83's was 10-60) |
 | Capacity, the 5 s cooldown, the 100 px block | not measured | open: checkable on the kept replay (most mobs alive at once, the time between two spawns on a point, a mob near a ready point) |
 
+## 10. HP and MP gain (`hp-mp-gain-explained`, 2026-10-29; read 2026-12-13; from the status bars of the second closed test, frame by frame, and a player's level-100 totals)
+
+- **Each level:** Beginner +16 HP / +12 MP, Warrior +28 / +12, Bowman +22 / +17, **Thief +22 / +17** (Assassin and
+  Bandit take the thief's), Magician +16 / +22. "Confirmed" for all five, no spread in the level-ups sampled.
+- **Each job advancement** (1st, 2nd, 3rd), 500 in all: Warrior +350 HP / +150 MP, Bowman +250 / +250, **Thief +250 /
+  +250**, Magician +150 / +350. An advancement raises the maximum only; it does not heal.
+- The start: 50 HP, 5 MP (a level-10 Beginner: 194 / 113). Gear adds HP / MP; the warrior's Max HP and the
+  magician's Max MP skills +25 % of the base at max level, applied after the flat part, rounded down.
+- A late advancement catches up (a level-11 Beginner made Warrior had 572 / 275, as an on-time one). "HP washing is
+  dead in MSCW": INT gives no extra MP. No rule for potions on this page.
+
+## 11. Glossary (`maplestory-classic-glossary`, 2026-12-10; read 2026-12-13): the entries that state a rule
+
+- Classic World copies no one regional build; pre-Big Bang or "old school" behaviour is no evidence of its rules.
+- Respawn: a 7.56 s round, some mobs on their own timers (section 2; ours measured 7.08-7.20 s, section 9);
+  `mobRate` 0.3-1.9, capacity 1-40 for all kinds, "a seventh player in combat adds a little more".
+- **Knock-back: a mob with KB 500 needs a hit of 500 or more to be staggered.**
+- Party: up to 6; the bonus +10 % a further eligible member (to +30 %), +5 % a further member hitting the same mob, to
+  +55 %; a member must attack, be hit or use a skill every 10 s to share. Pick-up rights (since the 18 November
+  update): by default the top contributor has 1 minute, then anyone; a boss's drops are open to the party at once.
+- AP 5 a level; SP 3 a level from 10, +1 at the first advancement, 61 by level 30; first-job attacks usually max at
+  20, passives 15; a Booster = 2 speed stages; mastery raises the minimum hit. Advancements at 10, 30, 70 (third job
+  not at launch). Scrolls: Lesser 100 %, Intermediate 60 %, Greater 10 %, Chaos 10 % (a failure destroys the item at
+  50 %). Trades: 5 % tax on mesos; a shop permit's sales 3 %.
+- Mushmom level 40, Jr. Balrog 80; Forgotten Hollow (levels 39-60) opened 18 November.
+
 ## Appendix: the rest of what was read
 
 **EXP to the next level, 51-99:** 51 748,608; 52 789,631; 53 832,902; 54 878,545; 55 926,689; 56 977,471; 57
@@ -336,14 +419,33 @@ with five +2 shoe scrolls 125; Red Whip + the same 130 -> 187.5 (with scrolls 14
 row 55 px over the floor, each row 52 px more; floor to the top barrel 159 px (out of reach). Golem's Temple I needs
 Jump 110, IV 113, Kerning Construction Site 114, Forest Up North I 116.
 
-**Reach, the other sets** (basic unless noted; FA = Final Attack's): 2H sword standard: swing 1 86, swing 3 78,
-swing 2 75, thrusts 98, crouched 92, FA wide swing 92 / deep thrust 123; 2H sword long set: swing 1 100, swing 3 87,
-swing 2 86, thrust 2 127, thrust 1 110, crouched 109, FA 116 / 135; 2H axe / blunt: swing 1 99, crouched 86, FA 114
-/ 116; 1H axe and most 1H swords: swing 3 102, crouched 74, FA 123 / 110; 1H short set (Long Sword, Gladius, Traus,
-Jeweled Katar, umbrellas): swing 1 85, crouched 66, FA 100 / 95; 1H blunt: swing 3 94, crouched 72, FA 118 / 108;
-dagger short set: swing 1 85, swing 3 78, swing 2 64, thrust 1 74, thrust 2 70, crouched 66; wand / staff: swing 2
-69 (the only plain attack), swing 3 94, swing 1 77, thrusts 82; bow: overhead 86, uppercut 78, crouched 92;
-crossbow: overhead 86, thrust 84, crouched 85; bare hands: punch 1 64, punch 2 60, crouched 56.
+**Reach, every card** (the page of 2026-12-10; each: near edge - far edge px ahead of us, then the box's height; B
+= a plain attack, FA = Final Attack's, NU = in the art but played by nothing):
+- Spear / polearm (one set): full sweep FA (polearm) 67-144, 146 tall; overhead swing B 51-133, 144; side swing B
+  52-120, 145; short swing B 47-116, 142; thrust 1 B 36-130, 29; deep thrust FA (spear) 10-124, 33; thrust 2 B
+  24-111, 46; crouched B 23-113, 28.
+- 2H sword, Wooden Sword set (every 2H sword but the long five): wide swing FA 55-92, 98; swing 1 47-86, 86; swing 3
+  30-78, 87; swing 2 35-75, 80; deep thrust FA 50-123, 21; thrust 2 36-98, 14; thrust 1 30-98, 14; crouched 24-92, 13.
+- 2H sword, long set (Scimitar, Blade of Harmony, Lion's Fang, Sparta, Doombringer): wide swing FA 55-116, 116; swing
+  1 47-100, 97; swing 3 28-87, 107; swing 2 31-86, 79; deep thrust FA 50-135, 28; thrust 2 44-127, 22; thrust 1
+  16-110, 22; crouched 25-109, 22.
+- 2H axe / blunt: wide swing FA (always) 56-114, 119; swing 1 51-99, 108; swing 3 0-85, 107; swing 2 35-84, 93; deep
+  thrust NU 26-116, 31; thrusts 1 and 2 9-90, 30; crouched 0-86, 28.
+- 1H sword / 1H axe (also the Zamadar daggers, Forked Dagger, Cass, Shinkita; **a claw's poke**): wide swing FA
+  0-123, 47; swing 3 22-102, 40; swing 1 18-88, 56; swing 2 0-73, 67; deep thrust FA (1H sword) 40-110, 21; thrust 1
+  20-84, 15; thrust 2 12-83, 14; crouched 15-74, 12.
+- Short set (most daggers; Long Sword, Beginner's Long Sword, Gladius, Old / Hero's Gladius, Traus, Jeweled Katar,
+  the two umbrellas): wide swing 20-100, 29 (FA on those swords, NU on daggers); swing 3 18-78, 27; swing 1 11-85, 40;
+  swing 2 0-64, 52; deep thrust 42-95, 18 (the same); thrust 1 27-74, 10; thrust 2 27-70, 11; crouched 12-66, 12.
+- 1H blunt, wand, staff: wide swing 3-118, 41 (FA on a 1H blunt); swing 3 20-94, 36; swing 1 0-77, 52; swing 2
+  0-69, 66 (a wand's or staff's only plain attack); deep thrust NU 36-108, 22; thrust 1 17-82, 16; thrust 2 14-82,
+  18; crouched 9-72, 19.
+- Bow (close): overhead whack 47-60, 86; uppercut whack 30-60, 87; crouched 24-92, 13 (always a swing).
+  **(changed 2026-12-13:** on 2026-11-25 this file had "overhead 86, uppercut 78" - those were heights, the reach is
+  60.)
+- Crossbow (close, 50 / 50): overhead whack 47-60, 86; thrust 21-60, 16; crouched 20-85, 15 (this file had 86 / 84
+  / 85).
+- Bare hands: punch 1 27-64, 15; punch 2 27-60, 16; crouched 12-56, 12.
 
 **Mob boxes, the largest changes from standing:** up - Zombie Mushmom attack +121 (99 -> 220), Mushmom attack +109,
 Rotten Mushmom attack +92, King Slime move +87, Jr. Balrog attack +37 (156 -> 193), Iron Hog skill +36, Taurospear

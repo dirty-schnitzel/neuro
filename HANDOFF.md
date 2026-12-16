@@ -84,9 +84,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
   bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
 - **A lost scene camera** releases every key until it is found again, even on a 1-tick miss: to be handled as cases come up live (HISTORY.md "The deletion (DONE 2026-11-17)").
-- **Found by meowdb (2026-11-25, `docs/game_rules.md` A1, E1-E2):** `Nav.walk_speed` is 125 where the rule is 150 px/s -
-  measured 2026-12-10: 150.6 px/s at Speed 100, the rule holds (PLAN-motor part 7; M1b puts it into the facts); meowdb's
-  map capacity, 5 s spawn cooldown and 100 px block are checkable on the kept replay - when a job needs spawning.
+- **meowdb's** map capacity, 5 s spawn cooldown and 100 px block (`docs/game_rules.md` E1-E2) are checkable on the kept replay - when a job needs spawning.
 - **The bank's farming label** still counts only the attack and the plain attack (`Keys().swing_keys`), not `w` / `e`.
 - **Perception, found by the tracker plan (not in its scope):** the fit sights "mobs" in slivers of players at the
   screen's edge; the play area's bottom two rows (y 698-699) are not masked; our tag reader misses our tag when front
@@ -107,11 +105,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   command for a walk cut in the wrong place; "ONE gate list" on the bank agreed as a future plan session.
 - **To delete in the near future (the user, 2026-12-06):** `C:\Users\Yoav\.claude\projects\C--Users-Yoav-dev-maple-work`
   (~270 old transcripts, 4.3 GB; `memory\` already gone) and its 8 `...-claude-worktrees-*` siblings, on the user's day.
-- **Found by M1's live run (2026-12-10; detail: PLAN-motor "Step M1", and HISTORY.md, "2026-12-10 - M1's live run's
-  findings"):** Perion Street Corner was not recognised at serve's start after the 12-09 client patch (a ready offline
-  test frame exists) and run 1 lost our place, then the scene camera - **to settle before M3 and the utility plan's
-  live gates, which run on that map**; brain v2 sends taps of 6-24 ms.
-- **The 30-a-second loop's timing, left as it is (the user, 2026-12-10: "no cloud finder fix for now, no work on dxcam"; `work\fps30\REPORT-bot-fps.md`, step 4, with the fixes proposed):** the cloud finder (`clouds.py`) costs 15-58 ms in one tick once a second on cloud maps -> 1.94 % late ticks, gaps to 143 ms;
+- **Perion Street Corner, live:** not recognised at serve's start on 2026-12-10 00:06 (after the 12-09 client patch; a ready offline test frame, the cause not looked into: HISTORY.md, "2026-12-10 - M1's live run's findings"); recognised since (utility step 1's run and M3's two of 2026-12-11: 0.98-0.99, the camera never lost). **Its long floor is level only for 743, 900, 810, 180 and 743 px** (slopes between; motor-check lays its list on the middle 900). Brain v2 sends taps of 6-24 ms.
+- **Found by utility step 1's live run (2026-12-11; PLAN-utility "Step 1", "The close"; none looked into):** a potion's HUD step comes 0.46-0.58 s after the key-down, close to the 0.6 s the goal waits before one more press; the Red Potion gave +100 HP, the MP potion +200 MP (v83: 50 / 100; not in game_rules.md); a utility run logs no physical keys; `timings.held` shows no tap; the log's `stats` fps counts the pauses. **Typing into the Claude window during a live run takes the game's focus and pauses the bot** (that run lost 85 s so): say it before a live run.
+- **The 30-a-second loop's timing, left as it is (the user, 2026-12-10: "no cloud finder fix for now, no work on dxcam"; `work\fps30\REPORT-bot-fps.md`, step 4, with the fixes proposed):** the cloud finder (`clouds.py`) costs 15-58 ms in one tick once a second on cloud maps -> 1.94 % late ticks, gaps to 143 ms (utility step 1's run, 2026-12-11: 0.30 % late, the longest gap 131 ms);
   the Pacer reads only dxcam's newest frame, so after a long tick a hunt's recording loses frames (57.4 a second); frames.jsonl's `t` = when the loop took the frame (gaps uneven); serve's between-hunts Lie Detector look: 60 ms on the CPU every 0.3 s (53.5 a second).
 - **Found by the amendment session (2026-12-10; none looked into - PLAN-motor parts 7 and 9, PLAN-utility measurement 7):**
   a recording's keys sit at another offset to its picture in each capture (0.013 / 0.035 / 0.080 s); November's key
@@ -137,6 +133,9 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
 
 ## Waiting on the user
+- **To start (2026-12-14), side by side:** the fix session (PLAN-utility.md, "step 2b-1b: the forecast at the landing"; no game needed) and the damage plan session (`docs/prompts/damage-plan.md`). Not decided: the Delinquent Rudolph is not among the map's tracked kinds (its sprites are in the assets) - a tracker session for event mobs, or its hits counted apart. **Footage promised by the user ("2b-0, measured", line 9; now read by the damage plan - all slope work is its own):** JenkinsJob2 on Perion Street Corner, one mob at a time, damage numbers in view, `record --character JenkinsJob2 --label thief --label star-shape`, 120-150 casts - (a) ground shots and jump-shots in place at a Stump 30-90 px UP the slope from about 100, 150, 200, 280 px and at the lip, about 8 a position; (b) about 30 ground shots at a mob 50-110 px below, 150-350 px away; (c) 20-30 ground shots at a mob 0-60 px below, 70-150 px away.
+- **A merge to expect:** `docs/meowdb.md` was changed on `dev` (e3b675a, the re-read of eight pages) and on `utility-build` (section 5b, the throw's targeting search): it will conflict when `utility-build` is merged.
+- **For 2b-2 (PLAN-utility "Steps 2a-2c", the list):** footage for the box - **GROUND shots at mobs 65-130 px below** (`record --character JenkinsJob2 --label thief --label ground-shot-depth`; from the floor at y 2025, x 470-630 or -630..-450, down at the floor at 2145 - the session's spots, not checked on the map) and at a slope's lip above. **Not asked yet, would close what 2b-1's measurement left open:** ground shots stepping out from 40 to 100 px; jump-shots in place at a Stump from 10, 20, 30, 40 px; held re-casts while a mob walks in. The footage is asked again only if 2b-0's measurement says the casts we have cannot settle the shape. Delinquent Rudolphs were still on the map on 2026-12-13 (2b-1's live run, 36.43 s: one knocked us off a ledge; the tracker cannot see them).
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live
