@@ -105,6 +105,16 @@ than moving jump shot (forward) when mobs are close by"; in 5 of the bot's 6 inc
   timed in the jump" seen live). The cases and sheets: that run's `analyst\` (`episodes.txt`, `targets.txt`,
   `L1_400s_sheet.png`, `D_snail_on_us_sheet.png`, `L2_over_snail_470.png`). NOT this plan's: a cast decided at a mob
   our star in flight kills (2b-2's list).
+- **Added 2026-12-16: KNOCKBACK (the user: "maybe we should add knockback mechanics into consideration in the damage
+  plan?"; to the manager's proposal of what follows: "yes").** Measure it FIRST, on the bank's captures and the
+  bot's three runs (our footage > meowdb > v83; a subagent, no expected answer): how far and which way a hit throws
+  us, how long until we can act again, how long touching a mob does no damage, what happens to the held keys, and
+  whether a slope or the air changes it. **The user on the no-damage window: "yes there is and yes it is used rarely
+  to go through a mob without taking a second tick"** - so look for it in the recordings, and expect few cases. Then
+  say what uses it: (a) the cost of a hit as time lost (`touch_s` doubled at each refit: does this pin it?); (b) our
+  place after a hit, in the forecast, and a throw off a ledge (2b-1's run); (c) walking through a mob inside the
+  window - an option, or refused with numbers; (d) what the arena must model (point 6 above; a mob on us lasts 541 s
+  there, under 4 s live). A Delinquent Rudolph's hits (140-170 px; the tracker does not see it) are counted apart.
 
 ## How
 CLAUDE.md, "Working with the user": measure and prototype first; every measurement of 3 calls or more goes to a
