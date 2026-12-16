@@ -1,4 +1,4 @@
-# PLAN-dashboard - PROPOSED 2026-12-15 (every question answered; waits for the user's OK)
+# PLAN-dashboard - APPROVED 2026-12-16 (the mock-up `mockup14_1920x1080.png`; the widgets may still change)
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
@@ -677,5 +677,8 @@ the user".
 (none yet)
 
 ## Status
-PROPOSED 2026-12-15: measured, designed, every question answered, the fourteenth mock-up with the user. Waits for their OK
-on the plan and the mock-up; then step 1. Nothing built in `neuro/`.
+**APPROVED by the user 2026-12-16** ("I approve the plan, subject to widget changes"), with the fourteenth mock-up,
+`...\mock\mockup14_1920x1080.png` (and `_boxes` for step 5). **The widgets may still change:** a change asked before
+step 2 is one more mock-up round (`mockup.py`, the next number), with D3 and this file brought to match, and step 2
+builds the newest picture the user OK'd; one asked during step 2 is G2.5's. Step 1 (the bot's side) does not depend on
+the widgets' look and starts now. Nothing built in `neuro/` yet.
