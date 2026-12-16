@@ -622,7 +622,7 @@ def test_the_decision_logs_schema():
     acts, stop = b.step(1.0, us, [], [], [])
     assert stop is None and acts == [Tap("hp", 0, urgent=False, goal="potion.hp")]
     log = json.loads(json.dumps(b.log))                                 # JSON as it goes into ticks.jsonl
-    assert set(log) == {"t", "fg", "rho", "goals", "choices", "fired", "acts", "ms"}
+    assert set(log) == {"t", "fg", "rho", "goals", "choices", "options", "fired", "acts", "ms"}
     assert log["fg"] is None and log["fired"] == ["potion.hp"]
     assert set(log["goals"]) == {"potion.hp", "potion.mp"}
     g = log["goals"]["potion.hp"]

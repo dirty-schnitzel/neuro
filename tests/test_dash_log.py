@@ -1,0 +1,189 @@
+"""What the brain adds to its log for the dashboard (PLAN-dashboard D1; neuro/brain/utility, neuro/runtime/hits.py):
+Combat's rows on every tick, its state, the turn mark, its events - one line a cast, equal in number to the goal's own
+counters - and a hit on us. The log changes no decision: the arena gate and the open loop, to the digit (G1.2)."""
+import random
+
+import pytest
+
+from neuro.brain.utility.tiers import Play, Tiers
+from neuro.runtime.hits import HitWatch
+from test_utility import a_mob, a_style, off, on
+from test_utility_combat import body, combat_style, key, rig, run, see, tap
+
+ROW = {"name", "gain", "secs", "V", "habit", "u", "p", "target"}
+SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit"}
+
+
+def test_combats_rows_are_in_the_log_on_every_tick_with_the_choices_own_numbers():
+    c, look, f = rig(hz=on(3))
+    tiers = Tiers([c], combat_style(), on(3))
+    mobs = [a_mob(1, 1200.0), a_mob(2, 850.0)]
+    tiers.step(see(look, 1.0, mobs))
+    log = tiers.log
+    (ch,) = log["choices"]
+    rows = log["options"]
+    assert [{k: r[k] for k in ("name", "gain", "secs", "V", "habit", "u", "p")} for r in rows] == ch["options"]
+    for r in rows:
+        assert set(r) == (SHOT if "shot" in r["name"] else ROW)
+    assert {r["target"] for r in rows if r["name"].endswith("right")} == {1} and rows[-1]["target"] is None
+    assert sum(r["p"] for r in rows) == pytest.approx(1.0, abs=1e-3)
+    tiers.step(see(look, 1.1, mobs, expect=body(swing_until=2.0)))      # in a swing nothing is chosen: the rows are
+    assert tiers.log["choices"] == [] and tiers.log["options"]          # there, u and p as if it chose now
+    assert all(r["p"] is not None for r in tiers.log["options"])
+    tiers.step(see(look, 2.2, (), seen=False))
+    assert tiers.log["options"] == []
+
+
+def test_the_rows_take_nothing_from_the_dice():
+    c, look, f = rig(hz=on(5))
+    tiers = Tiers([c], combat_style(), on(5))
+    s = see(look, 1.0, [a_mob(1, 1200.0)], expect=body(swing_until=2.0))
+    tiers.step(s)
+    was = tiers.hz.rng.getstate(), c.hz.rng.getstate()
+    tiers.step(s)
+    assert tiers.log["options"] and (tiers.hz.rng.getstate(), c.hz.rng.getstate()) == was
+
+
+def test_the_state_says_what_the_goal_is_doing():
+    c, look, f = rig()
+    tiers = Tiers([c], combat_style(), off())
+    near, far = [a_mob(1, 1200.0)], [a_mob(1, 1600.0)]
+
+    def state(t, mobs=near, **kw):
+        tiers.step(see(look, t, mobs, **kw))
+        x = tiers.log["goals"]["combat"]["terms"]
+        return x["state"], x["due"], bool(tiers.log["choices"])
+
+    assert state(1.0, ()) == ("wait", True, True)                       # it chooses, and waiting is all there is
+    assert state(2.0, seen=False)[:2] == ("unseen", False)
+    assert state(3.0, expect=body(swing_until=4.0)) == ("swing", False, False)
+    assert state(3.1, expect=body(swing_until=4.0, air_until=3.6), place="air", y=260.0) == ("air", False, False)
+    assert state(5.0) == ("deciding", True, True)
+    assert state(5.1) == ("again", False, False)                        # a shot was asked for a moment ago
+    c, look, f = rig()
+    tiers = Tiers([c], combat_style(), off())
+    assert state(6.0, far) == ("deciding", True, True) and c.walk == 1
+    assert state(6.1, far) == ("approach", False, False)
+
+
+def test_the_turn_mark_is_in_the_terms():
+    c, look, f = rig()
+    tiers = Tiers([c], combat_style(), off())
+    mob = [a_mob(7, 800.0)]
+    acts = tiers.step(see(look, 1.0, mob, facing=1))
+    assert any(isinstance(a, Play) and a.side == -1 for a in acts)
+    tiers.step(see(look, 1.1, mob, facing=1))
+    assert tiers.log["goals"]["combat"]["terms"]["turned"] == [7]
+
+
+# ---- the events -------------------------------------------------------------------------------------------------
+def test_each_cast_is_one_line_with_the_brains_own_verdict():
+    c, look, f = rig()
+    acts = []
+    c.take(see(look, 0.9, [a_mob(1, 1200.0)]), next(o for o in c.options(see(look, 0.9, [a_mob(1, 1200.0)]))
+                                                    if o.name == "ground shot right"), acts)
+    run(c, look, 1.0, 1.4, [a_mob(1, 1200.0)], tap(f, 1.05))
+    assert c.events == []                                               # the star is in the air
+    run(c, look, 1.45, 2.5, [a_mob(1, 1200.0, hp=0.6)])
+    (line,) = c.events
+    assert line == "cast at 1.05 s: ground shot right at mob 1 -> hit"
+    run(c, look, 3.0, 5.0, [a_mob(2, 1200.0)], tap(f, 3.05))
+    assert c.events[1].startswith("cast at 3.05 s: ") and c.events[1].endswith("-> no reaction")
+    run(c, look, 6.0, 6.5, (), tap(f, 6.05))
+    assert c.events[2].endswith("-> no mob in the box")
+    run(c, look, 7.0, 7.1, [a_mob(3, 1200.0)], tap(f, 7.02))
+    c.finish("the hunt ended")
+    assert c.events[3].endswith("-> not judged: the hunt ended")
+    st = c.stats
+    assert len(c.events) == st["casts"] == 4
+    assert sum(x.endswith("no reaction") for x in c.events) == st["casts with no reaction"] == 1
+    assert sum(x.endswith("no mob in the box") for x in c.events) == st["casts with no mob in the box"] == 1
+
+
+def test_a_pause_leaves_no_cast_without_its_line():
+    c, look, f = rig()
+    run(c, look, 1.0, 1.2, [a_mob(1, 1200.0)], tap(f, 1.05))
+    c.reset()
+    assert len(c.events) == c.stats["casts"] == 1 and c.events[0].endswith("-> not judged: a pause")
+
+
+def test_the_potions_events_add_up_to_their_counters():
+    from neuro.brain.utility.potion import Potion
+    from neuro.config import Config
+    from test_utility import sit
+    p = Potion("hp", a_style(), Config().utility, off())
+    items = {"hp": (("a", 5),)}
+
+    def at(t, hp, downs=None):
+        s = sit(t, hp=hp, hp_max=510, items=items, downs=downs or {})
+        for o in p.options(s)[:1]:
+            p.take(s, o, [])
+
+    at(1.0, 150)                                                        # asked
+    at(1.1, 150, {"a": 1.05})
+    at(1.4, 250)                                                        # its step
+    at(3.0, 240)
+    at(3.1, 240, {"a": 3.05})                                           # the user's own press
+    for k in range(40):
+        at(3.2 + k / 10, 240)
+    assert (p.asked, p.steps) == (p.presses - sum("nobody" in x for x in p.events), 1)
+    assert sum("step" in x and "+100" in x for x in p.events) == p.steps
+
+
+# ---- a hit on us ------------------------------------------------------------------------------------------------
+def _falls(T, hp, downs=(), buffs=()):
+    """tools/brain/threat_lib.py hp_falls' rule, over the finished run (that file loads the bank: not in a test;
+    tools/dash/gate_hunt.py holds HitWatch against the original on real runs)."""
+    seq, falls, k = [(t, h) for t, h in zip(T, hp) if h is not None], [], 1
+    while k < len(seq):
+        if seq[k][1] < seq[k - 1][1]:
+            j = k
+            while j + 1 < len(seq) and seq[j + 1][1] < seq[j][1] and seq[j + 1][0] - seq[j][0] <= 0.25:
+                j += 1
+            falls.append((seq[k][0], seq[k - 1][1], seq[j][1], j))
+            k = j + 1
+        else:
+            k += 1
+    out = []
+    for t, before, after, j in falls:
+        back = any(x[0] - t <= 0.5 and x[1] >= before for x in seq[j + 1:])
+        pot = any(t - 0.3 <= d <= t + 0.5 for d in downs)
+        if not (back and not pot) and not any(0 <= t - d <= 1.5 for d in buffs):
+            out.append((t, before, after))
+    return out
+
+
+def _watch(T, hp, downs=(), buffs=()):
+    w, out, d, b = HitWatch(), [], list(downs), list(buffs)
+    for t, h in zip(T, hp):
+        out += w.update(t, h, [x for x in d if x <= t], [x for x in b if x <= t])
+        d, b = [x for x in d if x > t], [x for x in b if x > t]
+    return [(h["t"], h["before"], h["after"]) for h in out + w.finish()]
+
+
+def test_a_hit_is_a_fall_still_there_half_a_second_later():
+    T = [k / 30 for k in range(120)]
+    hp = [500] * 30 + [470] * 90
+    assert _watch(T, hp) == [(1.0, 500, 470)]
+    w = HitWatch()
+    when = [t for t, h in zip(T, hp) if w.update(t, h)]
+    assert when and 1.5 < when[0] < 1.6                                 # said as soon as it is sure, not before
+    assert _watch(T, [500] * 30 + [50] * 3 + [500] * 87) == []          # a misread comes back
+    assert _watch(T, [500] * 30 + [470] * 5 + [510] * 85, downs=[0.95]) == [(1.0, 500, 470)]   # ... a potion may too
+    assert _watch(T, hp, buffs=[0.5]) == []                             # the cost of a buff of ours
+    assert _watch(T, [500] * 118 + [470] * 2) == [(T[118], 500, 470)]   # the run ended before it could come back
+
+
+def test_the_forward_scan_finds_what_the_finished_runs_rule_finds():
+    for seed in range(300):
+        r = random.Random(seed)
+        T, hp, t, h = [], [], 0.0, 500
+        for _ in range(400):
+            t += r.choice((1 / 30, 1 / 30, 1 / 30, 0.1, 0.3))
+            x = r.random()
+            h = max(1, h - r.randint(1, 60)) if x < 0.08 else min(510, h + r.randint(1, 90)) if x < 0.16 else h
+            T.append(round(t, 4))
+            hp.append(None if r.random() < 0.05 else h)
+        downs = sorted(r.uniform(0, t) for _ in range(6))
+        buffs = sorted(r.uniform(0, t) for _ in range(2))
+        assert _watch(T, hp, downs, buffs) == _falls(T, hp, downs, buffs), seed

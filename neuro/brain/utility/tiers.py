@@ -26,7 +26,10 @@ hands to the Motor.
 THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; fg = the active goal; rho; goals =
 {name: G, V, urge, urgent, best = its best option, terms = the goal's own numbers}; choices = [goal, context,
 options (name, gain, secs, V, habit, u, p), chosen, target = the chosen option's mob id] for every choice made on
-this tick; fired = the background
+this tick; options = THE ROWS of the goal that asks for them (`Goal.rows`: Combat) on every tick, a choice or not:
+name, target, gain, secs, V, habit, u, p and the goal's own numbers of an option (Combat's shots: side, turn, gain0 =
+the gain before the touch penalty, touch = the mobs it counts, kind_habit and side_habit = the habit's two parts) -
+on a tick with no choice u and p mean "if it chose now", and nothing is drawn for them; fired = the background
 goals that acted; acts = the intents; ms = what the brain cost (set by the brain).
 """
 import math
@@ -123,6 +126,7 @@ class Goal:
     """What a goal gives the tiers. `background`: acts beside the foreground goal."""
     name = ""
     background = False
+    rows = None                     # the numbers of `Option.data` its rows in the log carry; None: no rows
 
     def options(self, s) -> list:
         """Its options now, each with its gain, time and habit ([]: nothing to do)."""
@@ -153,6 +157,30 @@ class Goal:
     def terms(self, s) -> dict:
         """Its own numbers behind this tick's score, for the log."""
         return {}
+
+
+def option_rows(options, keys, tau: float, kappa: float, L: float) -> list:
+    """The log's rows of a goal's options now (the module's text): the choice rule's own u and p, nothing drawn and
+    nothing set on the options."""
+    if not options:
+        return []
+    u = utilities(options, tau, kappa, L)
+    top = max(u)
+    e = [math.exp(x - top) for x in u]
+    tot = sum(e)
+    out = []
+    for o, x, w in zip(options, u, e):
+        d = o.data if isinstance(o.data, dict) else {}
+        at = d.get("target")
+        r = {"name": o.name, "target": None if at is None else int(at), "gain": round(o.gain, 3),
+             "secs": round(o.secs, 3), "V": round(o.V, 3), "habit": round(o.habit, 4), "u": round(x, 4),
+             "p": round(w / tot, 4)}
+        for k in keys:
+            if k in d:
+                v = d[k]
+                r[k] = round(v, 4) if isinstance(v, float) else v
+        out.append(r)
+    return out
 
 
 def utilities(options, tau: float, kappa: float, L: float) -> list:
@@ -258,6 +286,9 @@ class Tiers:
             if G[g.name] is not None and G[g.name] > 0:
                 fired.append(g.name)
                 self._decide(g, s, opts[g.name], acts, choices)
+        shown = next((g for g in self.goals if g.rows is not None), None)
+        table = [] if shown is None else option_rows(opts[shown.name], shown.rows, self.style.tau(shown.name, rho),
+                                                     self.style.kappa(shown.name), self.likeness)
         self.log = {"t": round(s.t, 4), "fg": self.active, "rho": round(rho, 4), "goals": rows, "choices": choices,
-                    "fired": fired, "acts": [x.as_dict() for x in acts], "ms": None}
+                    "options": table, "fired": fired, "acts": [x.as_dict() for x in acts], "ms": None}
         return acts

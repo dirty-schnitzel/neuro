@@ -14,7 +14,8 @@
 the critical line with no HP potion left; MP under one cast with no MP potion left; Combat's (out of stars; a cast's
 cost that is not the profile's). The Lie Detector, the focus, the window and a lost scene camera stay outside the
 brain (the hunt loop). `Utility.log` = the tick's decision log (tiers.py) with `ms`, what the Situation and both tiers
-cost; `Utility.lines()` = the goals' own log lines since the last call (Combat's expectations).
+cost; `Utility.lines()` = the goals' own log lines since the last call (Combat's expectations); `Utility.events()` =
+what happened, for the log and the dashboard: one line a cast with its result, a potion's step (PLAN-dashboard D1).
 The Combat goal exists when the style has its `combat` part and the profile's attack skill gives a shot
 (combat.shots_of); `hands` = the Motor's style library, whose gaps Combat's times are made of.
 """
@@ -75,6 +76,21 @@ class Utility:
         out, self.combat.lines = self.combat.lines, []
         return out
 
+    def events(self) -> list:
+        """What happened since the last call, a line each: the casts judged, the potions' steps."""
+        out = []
+        for g in self.tiers.goals:
+            if getattr(g, "events", None):
+                out += g.events
+                g.events = []
+        return out
+
+    def finish(self, why: str) -> list:
+        """The hunt ended: the events still owed (a cast whose star was in the air)."""
+        if self.combat is not None:
+            self.combat.finish(why)
+        return self.events()
+
     @property
     def mode(self) -> str:
         """The tick in one word, for the ticks log."""
@@ -109,7 +125,7 @@ class Utility:
         stop = self._stop(s)
         if stop is not None:
             self.log = {"t": round(t, 4), "fg": None, "rho": round(rho, 4), "goals": {}, "choices": [], "fired": [],
-                        "acts": [], "ms": None, "stop": stop}
+                        "options": [], "acts": [], "ms": None, "stop": stop}
             return [], stop
         acts = self.tiers.step(s)
         self.log = self.tiers.log

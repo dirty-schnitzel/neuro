@@ -144,7 +144,7 @@ def test_the_loop_drinks_under_the_line_logs_its_decisions_and_leaves_nothing_do
     assert max(u - d for d, u in zip(downs, ups)) < 0.3                 # short taps: nothing held
     ticks = _ticks(out)
     us = [t["timings"]["u"] for t in ticks]
-    assert all(set(u) == {"t", "fg", "rho", "goals", "choices", "fired", "acts", "ms"} for u in us)
+    assert all(set(u) == {"t", "fg", "rho", "goals", "choices", "options", "fired", "acts", "ms"} for u in us)
     fired = [u for u in us if u["fired"]]
     assert fired and all(u["fired"] == ["potion.hp"] for u in fired)
     first = fired[0]["goals"]["potion.hp"]["terms"]

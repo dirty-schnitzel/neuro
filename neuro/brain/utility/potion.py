@@ -43,6 +43,7 @@ class Potion(Goal):
         self.prev = None                # the value on the tick before
         self.key = None                 # the key of the press on its way (the profile's: read off the Situation)
         self.tap = None                 # ... its intent (the Door puts the Motor's handle on it)
+        self.events: list = []          # what happened, for the hunt's log (drained by it: Utility.events)
         self.new_episode()
 
     # ---- the line ---------------------------------------------------------------------------------------------
@@ -96,16 +97,20 @@ class Potion(Goal):
             elif s.t - self.asked_t > self.cfg.potion_down_s and not self._on_its_way():    # it never did: ask again
                 self.presses -= 1
                 self.asked_t = None
+                self.events.append(f"{self.use.upper()} potion: its key never went down")
         elif self.asked_t is None:                                  # a press of one of our keys nobody asked for
             for key, _ in items:
                 if key in s.downs:
                     self.key, self.asked_t, self.down_t, self.again_t = key, s.downs[key], s.downs[key], None
                     self.presses += 1
+                    self.events.append(f"{self.use.upper()} potion: a press nobody asked for")
                     break
         if self.down_t is not None:                                 # waiting for the potion's step
             by = self.down_t + self.cfg.potion_step_s + s.period
             if self.prev is not None and val > self.prev and s.t > self.down_t:
                 self.steps += 1
+                self.events.append(f"{self.use.upper()} potion: its step, +{val - self.prev} "
+                                   f"{s.t - self.down_t:.2f} s after the key")
                 self.new_episode()
                 share, line, _, urgent = self._read(s)
             elif self.again_t is None and s.t > by:

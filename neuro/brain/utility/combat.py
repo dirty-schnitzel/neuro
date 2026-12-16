@@ -131,6 +131,11 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 running: the facing is DOUBTED (a belief: the game drops direction keys) -> a turn tap to the side
                 we believe we face, then on.
   stuck         `stuck_s` with no cast, no move and no EXP while a mob is known: a `stuck` line (a gate counts it).
+
+FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick;
+the terms, as they stood when this tick's options were made, before its choice: `turned` = the turn mark, `due` = a
+choice is due, `state` = what the goal is doing (`state`); `events` = ONE LINE A CAST - the shot handed over last and its mob, and
+the result by THE REACTION above: hit, no reaction, no mob in the box, or not judged (a pause, the hunt's end).
 """
 import math
 import statistics
@@ -220,6 +225,7 @@ def hand_gaps(lib, swing: float, st: dict) -> dict:
 
 class Combat(Goal):
     name = "combat"
+    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit")
 
     def __init__(self, style, cfg, hz, registry, profile, likeness: float | None = None, hands=None):
         """`style`: the brain's (style.py, its `combat` part); `cfg`: config.Config; `hands`: the Motor's style
@@ -240,6 +246,9 @@ class Combat(Goal):
         self.hold_planned = self.hold_done = 0  # a planted key: the casts it is down for, the ones begun
         self.opts: list = []                    # this tick's options (the open loop reads them)
         self.lines: list = []                   # the expectations' lines, for the hunt's log (drained by it)
+        self.events: list = []                  # a line a cast with its result (drained by the hunt: Utility.events)
+        self.drawn = None                       # (the shot handed over last, its mob)
+        self.unjudged: dict = {}                # when a cast began -> its words, until its result is known
         self.stop_reason = None
         self.stats = Counter()
         self.live = True                        # False (open loop): the expectations stop nothing
@@ -269,10 +278,21 @@ class Combat(Goal):
 
     def reset(self) -> None:
         """After a pause: nothing is waited for, nothing of ours is down."""
+        self.finish("a pause")
         self.last, self.again_t, self.run, self.walk, self.approach = None, -INF, None, 0, None
         self.waiting, self.watching, self.flights, self.still, self.doubt = [], [], [], None, False
         self.late = []
         self.hold_planned = self.hold_done = 0
+
+    def finish(self, why: str) -> None:
+        """The casts not judged yet get their line (a pause, the hunt's end)."""
+        for tc in list(self.unjudged):
+            self._result(tc, f"not judged: {why}")
+
+    def _result(self, tc: float, what: str) -> None:
+        words = self.unjudged.pop(tc, None)
+        if words is not None:
+            self.events.append(f"cast at {tc:.2f} s: {words} -> {what}")
 
     # ---- what our keys did: the run, the targets, the expectations ---------------------------------------------
     def _in_front(self, s, side: int, air: bool) -> list:
@@ -311,6 +331,9 @@ class Combat(Goal):
                                       {int(s.mob_id[j]): float(s.mob_hp[j]) for j in front}])
             self.stats["casts"] += 1
             self.stats["casts with no mob in the box"] += i is None
+            self.unjudged[tc] = "a shot the brain did not ask for" if self.drawn is None else "{} at mob {}".format(*self.drawn)
+            if i is None:
+                self._result(tc, "no mob in the box")
         if self.flights:                        # a star is in flight until its mob's meter shows the hit (the oldest
             where = {int(m): k for k, m in enumerate(s.mob_id)}         # star's first), its mob is gone, or the
             keep, landed = [], set()                                    # flight line's moment has passed
@@ -376,9 +399,11 @@ class Combat(Goal):
                         break
                 if hit:
                     self.dry = 0                # one died, or its meter appeared or fell: we face where we believe
+                    self._result(w[0], "hit")
                 elif s.t > w[1]:
                     self.dry += 1
                     self.stats["casts with no reaction"] += 1
+                    self._result(w[0], "no reaction")
                     if self.dry >= c.dry_casts and not self.doubt:
                         self.doubt = True
                         self.lines.append(f"expected: no reaction on {self.dry} casts running with a mob in the box "
@@ -654,6 +679,21 @@ class Combat(Goal):
             return False                        # an approach under way and no new shot: nothing is chosen again
         return not (s.place == "air" and s.t >= s.free_at)      # an air we did not plan (a knock-back, a fall)
 
+    def state(self, s) -> str:
+        """What the goal is doing on this tick, for the log - `decision_due`'s own reasons, in its order: "unseen" (no
+        options: we are not seen, or on a rope), "air" / "swing" (the body is not free yet), "again" (a gesture was
+        just asked for), "approach" (under way, no new shot), "deciding" (a choice is due), "wait" (it is, and
+        waiting is the only option)."""
+        if not self.opts:
+            return "unseen"
+        if self.decision_due(s):
+            return "wait" if all(o.data["do"] == "wait" for o in self.opts) else "deciding"
+        if s.t < s.free_at - self.cfg.lead_s:
+            return "swing" if s.place != "air" and s.t < s.swing_until else "air"
+        if s.t < self.again_t:
+            return "again"
+        return "approach" if self._approaching(s) is not None else "air"
+
     def context(self, s) -> str:
         return ("g" if self._ground_run(s) else "-") + "|" + ("m" if s.moving else "s")
 
@@ -661,7 +701,8 @@ class Combat(Goal):
         r = lambda v: None if v is None or abs(v) == INF else round(v, 3)      # noqa: E731
         return {"free_at": r(s.free_at), "facing": s.facing, "walk": self.walk, "hold": self._hold_side(s),
                 "approach": None if self.approach is None else [self.approach[0], round(self.approach[1], 3)],
-                "dry": self.dry, "no_mp": self.no_mp, "box": [len(s.box_jump[-1]), len(s.box_jump[1])]}
+                "dry": self.dry, "no_mp": self.no_mp, "box": [len(s.box_jump[-1]), len(s.box_jump[1])],
+                "state": self.state(s), "due": bool(self.opts) and self.decision_due(s), "turned": sorted(self.turned)}
 
     def _plant(self, s, o: Option) -> bool:
         """At a ground shot's press: would the hold win at this cast's end, as things stand (the module's text)?"""
@@ -727,6 +768,7 @@ class Combat(Goal):
         shot, side = d["shot"], d["side"]
         self.again_t = s.t + self.hz.between(*self.st["again_s"])
         if shot.held:
+            self.drawn = (option.name, d["target"])
             self.stats["hold: one more cast"] += 1
             if self.hold_planned <= self.hold_done:
                 self.hold_planned = self.hold_done + 1
@@ -747,6 +789,7 @@ class Combat(Goal):
         if not shot.jump and self._plant(s, option):
             what, casts = "held_shot", 2
         self.last = Play(what, side, shot.moving, "free" if s.t < s.free_at else None, casts, self.name)
+        self.drawn = (option.name, d["target"])
         self.hold_planned, self.hold_done = (casts, 0) if what == "held_shot" else (0, 0)
         acts.append(self.last)
         if shot.moving:
