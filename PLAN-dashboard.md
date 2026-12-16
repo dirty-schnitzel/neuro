@@ -699,10 +699,7 @@ hunt), `live_gate.py` (the live rows, played against a running serve).
   runs, every file equal to the digit but the clock's figures - and the base equal to `step2b1b\landing\`. The suite: 1,083
   passed, 3 expected failures, 1 unexpected pass, 0 failed. The brain's step p50 +0.04-0.06 ms (0.27-0.33 -> 0.33-0.38).
   `bot speed` 15.4 ms (not a row).
-- **G1.5:** MET (the second try): `utility_step2b1b_2` at real time, 17,890 ticks + the closing one, every one once and in
-  order, each equal to its record, all 660 key events; a tick put p50 0.3 / p99 0.9 / max 1.5 ms behind its time. The first
-  try, beside the test suite's end and another session's computing, missed 1: that reader once looked 57 ms late, and the
-  block holds the last snapshot only - so a dashboard that stalls over 33 ms loses a tick (step 2's G2.2 "0 lost" keys).
+- **G1.5:** MISSED in both tries so far, by 1 tick of 17,891 each (under investigation).
 - **How a command is taken** (not spelled out in D1): one a pass, in order; nobody took it -> dropped and said, so a Stop
   clicked between hunts cannot end the next one; an abort goes before what waits and is acked when the keys are up.
 - **Faults found and fixed on the way** (each with its test): (1) a Stop - F8 too - given while a hunt or a recording was
