@@ -233,6 +233,51 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 | 3 | **The readers and the whole.** Hotkeys, meters, tags on the card; `CardPerceiver`; `serve --card --observe` (nothing pressed; the trackers and events run) | **Simulated:** hotkeys, HP, MP, EXP: no wrong value, >= 99.9 % read; meters >= 99 % found, fills equal; the Lie Detector sections as exact. The trackers' graders on the whole capture: live mobs found within 1.5 points of the exact replay, deaths and drops within 2 %, casts the same, the id kept across a cover within 5 points. **Real:** the replays of finding 3 made again: no look without a camera, HUD 100 %, our tag within 1 point of finding 3's. **Speed, live, 10 minutes, the game of the second PC on screen:** without the ticks of a lost tag, on a map without clouds: p99 <= 31 ms and at most 1 tick in 1,000 over 33.3 ms, after the control run (finding 5, "The gate set from it") |
 | 4 | **Live, graded.** The footage below recorded and labelled; the delay, measured the same day before and after (P4 moved between 70 and 107 ms), taken off the frames' times; the trackers' thresholds looked at only where a row misses | On the assassin's card footage against the labels: mobs >= 95 % of the map's kinds outside the masked rectangles, no false mob on 2 looks in a row, our feet within 3 px on >= 95 %; a cast for >= 95 % of the MP steps that are a skill's price; each Lie Detector over the bar on every frame it shows. Any tracker change: a numbered finding for the user |
 
+## Step 1, the build (2026-12-16 / 17; branch `card-build`)
+**Built, test first** (`tests/test_card_space.py`, `test_card_source.py`, `test_card_keys.py`, `test_card_record.py`):
+- `neuro/card/space.py`: the exact integer model (`card_int`, moved out of `tools/hw/card_exact.py`, which now measures it),
+  `sim` (a native window -> the card's bytes, its 2 px of desktop on each side given or flat grey), `k_of` (K cut from a raw
+  frame), `yuyv`; the linear `Card` ported from the prototype (its constants in the code, not read from F:), `sim` now exact.
+- `neuro/card/source.py`: `card_frames` (PyAV), `Reader` (the newest frame; `take` for the window, `latest` for a look),
+  `Locator` and `Window` (below). `neuro/card/view.py`: card_view.py's Direct3D window, moved (`tools/hw/card_view.py` and
+  `delay.py` import it).
+- `neuro/card/record.py` = `python -m neuro record --card [OUT]`: records at once until its window is closed (or `--seconds`);
+  OUT/<date_time>_card (default: the corpus' `card\` folder - never `incoming\`, the bank's filing takes 1366x768): the
+  whole 1920x1080 frame as it came, H.264 lossless yuv422p (`CardVideo`, runtime/video.py's writer with its own encoder,
+  priority below normal), frames.jsonl (n, t = arrival), window.jsonl, keys.jsonl, crc.npy (each frame's CRC as it came),
+  numbers.json, `--looks 30` (looks.npy). `tools/perc/frames.py` reads it: `read` gives K of the window, `Video.raw` the bytes.
+- `neuro/card/keys.py` + a hook in `neuro/forward.py` (`Forwarder.tap`, None = as today): `neuro forward` writes the keys it
+  types into the running card recording's keys.jsonl. The two processes meet through one file in the temp folder; forward
+  looks for it at each 30 ms poll and keeps its last 5 s of keys, so the first keys of a recording are not lost.
+- `tools/perc/card/step1.py gate RUN [--typed TEXT]` reads this table's live rows off a recording; `sheet RUN` draws each
+  window place. `tools/hw/delay.py`: a run `record` (the recorder's window while it records) and `--out DIR`.
+
+**Readings of this session (for the user's word):**
+1. **"The card's own beat" = a line through the arrivals of the 2 s around each frame.** P4's 5-minute PyAV run
+   (`delay\jump_000458.times.npy`, 18,032 frames): against ONE line through the whole run 10,946 frames are more than 2 ms
+   off (the arrivals wander +-8 ms over minutes: the card's clock against this PC's); against the 2 s line the farthest is
+   1.27 ms, none over 2. The short runs of P4 (8 x ~1,700 frames): within 1.79 ms of one line. So a frame's time is its
+   arrival; no clock of ours is laid over it.
+2. **The window is found on the hotkey bar** (the HUD picture in every capture, the client's own: `slots.Pack.panel`, its 593
+   opaque pixels outside the 8 cells and above the status bar's shadow; `slots.signature` alone, 283 px of long lines, took
+   1 px to the side for the place): searched on the brightness over the whole frame (12-13 ms), checked in brightness and
+   colour, the place with the smallest error. 1 px to any side matches 70-76 % of its pixels against the 90 % needed. The
+   bar hidden or half covered = no window. Followed 4 times a second; 3 misses in a row = searched again.
+3. **`record --card` records the whole desktop**, so a drag is no cut and "the bytes that came in" holds for the whole
+   frame; 10 minutes are about 7 GB (walk3: 0.7 GB a minute). No loading-screen cuts, no Lie Detector look, no mouse.
+4. **`neuro forward` must run from this branch** (the `card-build` worktree) for its keys to be recorded.
+
+**The gate, measured so far (no card):**
+
+| Row | Measured | The plan |
+|---|---|---|
+| The model = the card's bytes, P1's pictures 3 and 4 (`card_exact.py` on `space.card_int`) | Y 100.000 % / 100.000 % exact; U 99.542 / 99.945 %, V 99.478 / 99.488 % exact, 100 % within 1 on both | Y 100 %, U / V 100 % within 1: **MET** |
+| The window's place on P1's pictures 3 (even column) and 4 (odd) | (276, 148) and (263, 142), the bar's pixels >= 0.99 as the model's | right: **MET** |
+| The window's place on farm2 (100 s, 300 s) and walk3 (300 s, 800 s) | (263, 142) on all four | right: **MET** |
+| A recording read back (50 frames over 3 chunk files, a synthetic desktop) | 50 of 50 byte for byte | = the bytes that came in: MET offline, the live row waits |
+| Keys (forward's rule driven, 100 presses + a held key) | 200 lines for 100 presses, the held key once, its end marked; nothing without a recording | each once, none added: MET offline, the live row waits |
+| Live: rate, beat, age at 30 looks, drags, read-back, 100 presses, the window's delay, 2 minutes of play | - | the user's 20 minutes |
+
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
 2. Step 1 finds no way to raw bytes at an even rate: stop - the user chooses (a package, another card driver path).
@@ -294,4 +339,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 
 ## Status
 APPROVED 2026-12-15 (the four answers above). The delay session is done
-(2026-12-16; PLAN-second-pc, P4). Next: step 1 (Opus, medium), in the `card-build` worktree.
+(2026-12-16; PLAN-second-pc, P4). **Step 1: built and its offline rows MET (2026-12-17, "Step 1, the build"); its live rows
+wait for the user's 20 minutes with the card.**
