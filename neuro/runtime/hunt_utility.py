@@ -11,7 +11,8 @@ THE RECORD OF A TICK also holds what the dashboard shows (PLAN-dashboard.md D1; 
 into its snapshot, so a finished run replays): timings.keys = OUR key events sent since the last tick, [t, key, down] -
 the last ones, the release at the end, are in keys.jsonl alone -, timings.exp = the ExpMeter's total, rate over the hunt
 and over the last 5 minutes, timings.gap_ms = since the frame perceived before (null after a pause), timings.serve =
-F10's mode, a recording runs; timings.parts.publish = the dashboard's own cost.
+F10's mode, a recording runs, a dashboard watches (1) and takes the picture (2); timings.parts.publish = the
+dashboard's own cost.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure), every re-read of the
 character's file (profile.News).
@@ -373,7 +374,7 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                            "track": None if lost_n else track_log(brain.situation, perceiver.mob_tracker.records,
                                                                   brain.look._half),
                            "paused": "scene camera" if lost_n else None,
-                           "keys": owed, "exp": exp_now(exp), "serve": {"mode": link.mode, "rec": link.rec}}
+                           "keys": owed, "exp": exp_now(exp), "serve": link.state()}
                 tg0, owed = tg, []
                 if getattr(perceiver, "parts", None) or link.on:
                     timings["parts"] = {**perceiver.parts, "publish": link.spent()} if link.on else perceiver.parts

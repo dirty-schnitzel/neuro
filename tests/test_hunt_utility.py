@@ -322,6 +322,7 @@ def cli(monkeypatch):
     monkeypatch.setattr("neuro.procperf.prefer_performance", lambda: "")
     monkeypatch.setattr(runner, "run", lambda out, seconds, cfg, **kw: got.update(cfg=cfg) or 0)
     monkeypatch.setattr(runner, "serve", lambda out, cfg, **kw: got.update(cfg=cfg) or 0)
+    monkeypatch.setattr("neuro.dash.link.open_link", lambda program: None)     # (never the real blocks in a test)
     return main.main, got
 
 
@@ -406,7 +407,7 @@ def test_the_snapshots_hold_what_the_records_hold_and_every_key_once(tmp_path, m
                             "mp_max": k["obs"]["mp_max"]} and s["ms"]["gap"] == tm["gap_ms"]
     assert ticks[0]["timings"]["gap_ms"] is None and ticks[1]["timings"]["gap_ms"] > 0
     assert set(ticks[5]["timings"]["exp"]) == {"total", "hour", "last5", "level_ups"}
-    assert ticks[5]["timings"]["parts"]["publish"] > 0 and ticks[5]["timings"]["serve"] == {"mode": "auto", "rec": False}
+    assert ticks[5]["timings"]["parts"]["publish"] > 0 and ticks[5]["timings"]["serve"] == {"mode": "auto", "rec": False, "dash": 0}
     sent = [(k["t"], k["key"], k["down"]) for k in _keys(out)]
     assert sent and sorted(tuple(x) for s in snaps for x in s["keys"]) == sorted(sent)      # every one, once
 

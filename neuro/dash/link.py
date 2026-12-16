@@ -10,9 +10,10 @@ itself off and says so once: the dashboard never ends a hunt.
     link.log(line)                      a `say` line into the ring
     link.tick(...)                      a hunt's tick: the picture when a dashboard wants it, then the snapshot
 
-THE COMMANDS ARE OFFERED ONE A PASS, in the order they were written, as one press of the key they stand for (`Keys`):
-the pass's own branches take it or not. Nobody took it -> it is dropped and said ("stop ignored: the bot is idle"): a
-Stop clicked between hunts must not end the next one. An `abort` goes before everything that waits, and what waited
+THE COMMANDS ARE OFFERED ONE A PASS, in the order they were written, as one press of the key they stand for (runner.py
+`LinkedKeys`):
+the pass's own branches take it or not. Nobody took it -> it is dropped and said ("stop ignored: not while the bot is
+at 'idle'"): a Stop clicked between hunts must not end the next one. An `abort` goes before everything that waits, and what waited
 before it is dropped. THE ACK is written when a command is taken or dropped; AN ABORT'S when every key is up (the next
 `phase(..., keys_up=True)`) - at once where they are up already.
 
@@ -35,8 +36,8 @@ def snapshot(n: int, t: float, mode: str, hud: dict, timings: dict, where: dict,
     """The dashboard's view of one tick. `hud`: hp, hp_max, mp, mp_max; `timings`: the record's; `where`: the hunt's
     number, the map, its name, the character."""
     tr = timings.get("track") or {}
-    return {"tick": n, "t": round(t, 4), **where, "mode": mode, "hud": hud, "us": tr.get("us"), "x_cast": tr.get("x_cast"),
-            "mobs": len(tr.get("mobs") or ()),
+    return {"tick": n, "t": round(t, 4), **where, "mode": mode, "hud": hud,
+            "us": tr.get("us"), "x_cast": tr.get("x_cast"), "mobs": len(tr.get("mobs") or ()),
             "ms": {k: timings.get(k + "_ms") for k in ("grab", "perceive", "brain", "total", "gap")},
             "parts": timings.get("parts"), "serve": timings.get("serve"), "exp": timings.get("exp"),
             "keys": timings.get("keys") or [], "down": timings.get("down") or [], "paused": timings.get("paused"),
@@ -78,6 +79,15 @@ class Link:
     @property
     def on(self) -> bool:
         return self.pub is not None
+
+    @property
+    def seen_by(self) -> int:
+        """0: no dashboard is watching; 1: one is; 2: and it asks for the picture."""
+        return 0 if self.pub is None else int(self.pub.watched) + int(self.pub.want_frame)
+
+    def state(self) -> dict:
+        """serve's part of a tick's record."""
+        return {"mode": self.mode, "rec": self.rec, "dash": self.seen_by}
 
     # ---- what the program is doing
     def phase(self, name: str, keys_up: bool) -> None:
@@ -144,7 +154,7 @@ class Link:
             return
         if self._offer is not None:
             cmd, self._offer = self._offer, None
-            self._drop(cmd, f"the bot is {self.name}")
+            self._drop(cmd, f"not while the bot is at {self.name!r}")
         self._queue += self._news() or ()
         k = next((k for k, c in enumerate(self._queue) if c[1] == "abort"), 0)
         for _ in range(k):

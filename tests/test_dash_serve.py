@@ -163,7 +163,7 @@ def test_every_button_does_what_its_key_does(world, monkeypatch):
         d.press("rec_stop")
         d.until(lambda: not d.r.bot()["rec"])
         d.press("hunt")                                     # nothing takes it in a hunt
-        d.until(lambda: any("hunt (the dashboard) ignored: the bot is hunting" in x for x in d.lines))
+        d.until(lambda: any("hunt (the dashboard) ignored: not while the bot is at 'hunting'" in x for x in d.lines))
         d.press("stop")
         d.said("hunt #1 ended: stopped by F8")
         d.phase("idle")
@@ -205,7 +205,7 @@ def test_a_stop_clicked_between_hunts_does_not_end_the_next(world):
     def play(d):
         d.phase("idle")
         d.press("stop")
-        d.said("stop (the dashboard) ignored: the bot is idle")
+        d.said("stop (the dashboard) ignored: not while the bot is at 'idle'")
         d.press("hunt")
         d.phase("hunting")
         t = time.perf_counter()
@@ -315,6 +315,32 @@ def test_an_abort_ends_a_lie_detector_clip_and_its_window_gets_no_second_one(wor
     assert [c for _, c in world.filed] == ["lie-add", "lie-add"]
 
 
+def test_an_abort_in_an_observe_runs_clip_ends_the_run_too(world, monkeypatch):
+    """Going on, the run would meet the same window at its next look: clip after clip of nothing."""
+    monkeypatch.setattr(LieScreen, "there", True)
+    world.screen = LieScreen
+    world.cfg.perception.lie_gone_s = 0.5
+    monkeypatch.setattr(runner, "Perceiver", FakeSight)
+
+    def play(d):
+        d.phase("lie detector")
+        LieScreen.there = False                             # (met while idle: let it go, then observe)
+        d.phase("idle")
+        d.press("hunt")
+        d.phase("hunting")
+        LieScreen.there = True
+        d.phase("lie detector")
+        d.press("abort")
+        d.said("hunt #1 ended: ABORT by the dashboard")
+        n = len(world.filed)
+        t = time.perf_counter()
+        d.until(lambda: time.perf_counter() - t > 1.0)
+        assert len(world.filed) == n and d.r.bot()["phase"] == "idle"
+        d.press("quit")
+    world.serve(play, observe=True)
+    assert world.kb.events == []                            # the player plays: never a key of ours
+
+
 def _thief(tmp_path):
     p = tmp_path / "Thief.toml"
     text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
@@ -373,7 +399,7 @@ def test_records_buttons_its_label_and_exit(world):
         d.phase("idle")
         assert d.r.bot()["program"] == "record" and d.r.bot()["keys_up"]
         d.press("hunt")                                     # serve's: not here
-        d.said("hunt (the dashboard) ignored: the bot is idle")
+        d.said("hunt (the dashboard) ignored: not while the bot is at 'idle'")
         d.press("abort")
         d.said("ABORT: `record` presses no key")
         d.press("rec_start")

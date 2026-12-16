@@ -702,6 +702,8 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
     def lie_until():
         if not lie_ended and (why := asked("lie")) is not None:
             lie_ended.append(why)
+            if now and not ended:                        # (an observe run goes on after a clip: it ends with this one,
+                ended.append(why)                        # or its next look would film the same window again)
         return lie_ended[0] if lie_ended else None
 
     rig.lie_until = lie_until

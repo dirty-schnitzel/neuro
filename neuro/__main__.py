@@ -100,6 +100,8 @@ def main(argv=None) -> int:
     v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
+    v.add_argument("--no-dash", action="store_true", help="no channel for the dashboard (neuro/dash/): for measuring "
+                   "what it costs")
     c = sub.add_parser("record", help=f"you play, everything the game shows is recorded as lossless video + your keys "
                                       f"(no perception, nothing pressed); {Keys.start.upper()} starts a recording, "
                                       f"{Keys.stop.upper()} ends it (game focused, native 1366x768 window)")
@@ -237,7 +239,9 @@ def main(argv=None) -> int:
                 ap.error(f"hotkeys must be F1-F12, got {k!r}")
         cfg = Config()
         cfg.keys.start, cfg.keys.stop, cfg.keys.note = a.start_key, a.stop_key, a.note_key
-        return record(a.out or (a.corpus or corpus_root()) / "incoming", cfg, labels=a.label, file=not a.no_file)
+        from .dash.link import open_link                      # the dashboard's channel (PLAN-dashboard.md D1)
+        return record(a.out or (a.corpus or corpus_root()) / "incoming", cfg, labels=a.label, file=not a.no_file,
+                      link=open_link("record"))
     if a.cmd == "goto":
         from .config import Config
         from .keyboard import validate
@@ -344,7 +348,9 @@ def main(argv=None) -> int:
             ap.error("--video already holds every frame, lossless: JPEG frame files beside it are not written "
                      "(--frames-png adds PNG files of every Nth frame)")
         every = a.frames_every if a.frames_every is not None else (3 if a.frames or a.frames_png else 0)
-        return serve(a.out, cfg, frames=every, observe=a.observe, frames_png=a.frames_png, video=a.video)
+        from .dash.link import open_link                      # the dashboard's channel (PLAN-dashboard.md D1)
+        return serve(a.out, cfg, frames=every, observe=a.observe, frames_png=a.frames_png, video=a.video,
+                     link=None if a.no_dash else open_link("serve"))
     return 2
 
 
