@@ -431,11 +431,11 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
   skipped; the dashboard's heartbeat going stale stops the frame copies within 1.5 s; importing `neuro.runtime`
   imports no PySide6.
 - G1.2 No decision changes: the arena gate and the open loop equal to the digit to the base's own - the base is
-  `utility-build` with the landing fix committed (the user, 2026-12-16): the open loop 418 / 442 / 311, the arena as
+  `utility-build` 8d56e1e, the landing fix committed (f8bc50c): the open loop 418 / 442 / 311, the arena as
   PLAN-utility's "2b-1b, the forecast at the landing, the fix" measured it (`...\utility-plan\step2b1b\landing\arena\`),
-  both run again on the base before the first change; the whole suite
-  green (the brain and the hunt loop are touched); the `bot speed` line within 5 % of the same day's run without
-  the change.
+  both run again on the base before the first change; the whole suite green (the brain and the hunt loop are
+  touched). No `bot speed` row (the user, 2026-12-17): `bench.py` times brain v2, not the utility brain, so it cannot
+  see this step - the cost is G1.3's, live. The line is still reported.
 - G1.3 The cost, as a part of the tick (`timings.parts.publish`) in a live 10-minute hunt: no dashboard p50 <= 0.10
   ms, p99 <= 0.25 ms; frames wanted (a headless reader, 2 of the minutes) p50 <= 0.40 ms, p99 <= 0.80 ms; the late
   ticks' share and the Motor's `late` line no worse than a same-day 5 minutes without the publisher.
@@ -618,8 +618,9 @@ workaround; new measurements of 3 calls or more go to a subagent; end with the `
 
 **Step 1.** "You are the executor of PLAN-dashboard.md step 1 (the channel and the bot's side). Read the plan's
 'Measured' M1-M2, M8-M9 and 'The design' D1 and D4 first, then the prototypes `tools\dash\pub\` and their outputs. Work on
-branch `dashboard-build` (off `utility-build` AFTER the landing fix's commit - PLAN-utility, 'step 2b-1b: the landing
-fix, the commit'; if `utility-build` does not hold it, stop and ask; its own worktree; the main folder's `.venv`); merge
+branch `dashboard-build`, worktree `C:\Users\Yoav\dev\neuro\.claude\worktrees\dashboard-build` (made by the plan
+manager off `utility-build` 8d56e1e, the landing fix committed; `assets\scene` linked in; no upstream - push with
+`git push -u origin dashboard-build`; the main folder's `.venv`); merge
 `dashboard-plan` into it first (this plan, the prototypes `tools\dash\`; docs and tools only). Before the first change
 run the arena gate and the open loop on that base: G1.2's reference. Build
 `neuro/dash/channel.py` from the prototype (the four blocks; one writer a block; the ack, heartbeat, process id,
@@ -693,3 +694,13 @@ the widgets' look. Nothing built in `neuro/` yet.
 `utility-build` ("yes"), so the dashboard is built on the code the bot runs; G1.2's reference is that base's
 (418 / 442 / 311). Order: the landing fix's commit session -> the manager creates the `dashboard-build` worktree off
 it -> step 1's executor.
+
+**2026-12-17:** the landing fix is committed (f8bc50c; `utility-build` 8d56e1e) and the `dashboard-build` worktree is
+made off it. G1.2's `bot speed` row is dropped (the user: "dropping the gate thing"; the arena and open loop to the
+digit stay). **The card has arrived (the MS2130)** and PLAN-card-perception is under way (`card-build`: its step 1
+built - `neuro/card/source.py` reads the card, `record --card` with its own live window; its live rows wait). The user:
+**the first prototype runs with the game's own window (local mode), card mode follows shortly after.** That is steps
+1-4 as planned, then step 6. Step 6 is to be re-read before its session: D6's "nothing in `neuro/` opens the card"
+and its stand-in `card_feed.py` / the MS2109 predate `card-build`'s reader; who owns the card and writes the `frame`
+block then (the card-mode bot, or `record --card` with its own window beside the dashboard's picture) is decided
+with the card plan's step 3, not now.
