@@ -654,6 +654,11 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
     now = {}                         # the hunt's recorder and clock, while one runs
     hushed = False                   # an abort ended the clip of a Lie Detector still on screen: no new one for it
 
+    def read_again():
+        for line in news.lines(rig.watch):
+            say(line)
+            link.character(rig.watch)
+
     def asked(what: str) -> str | None:
         """The dashboard's own buttons, on every pass of every loop (`what` runs: "hunt", "lie", "" = nothing).
         -> why that ends now, or None."""
@@ -711,9 +716,7 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
             if leave or asked("") is not None:
                 raise KeyboardInterrupt                  # (Exit: as Ctrl+C in the console)
             rig.watch.poll(time.perf_counter())
-            for line in news.lines(rig.watch):
-                say(line)
-            link.character(rig.watch)
+            read_again()
             if not observe and hk.pressed(mode_key):
                 say(f"mode: {marks.next_mode()}" + (f" - {mark_key.upper()} on each platform to hunt on"
                                                      if marks.mode == "platform" else ""))
@@ -756,9 +759,7 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
                 say(f"{start_key.upper()} ignored: the game isn't the focused window")
                 continue
             rig.watch.look()                                 # the character's file as it is now
-            for line in news.lines(rig.watch):
-                say(line)
-            link.character(rig.watch)
+            read_again()
             if rig.watch.error is not None:
                 chirp(False)
                 say(f"{start_key.upper()} refused: the character file does not read ({rig.watch.error}) - correct it, "
@@ -806,6 +807,7 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
                 rec.close()
                 tape.hunt_ended(status)
                 news = profile.News(rig.watch)           # (a hunt said its own re-reads)
+                link.character(rig.watch)
             chirp(False)
             say(f"hunt #{hunts} ended: {status} - {start_key.upper()} to start again")
     except KeyboardInterrupt:

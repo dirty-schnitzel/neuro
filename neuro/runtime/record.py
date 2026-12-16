@@ -591,6 +591,7 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
     hk = hotkeys or LinkedKeys([start_key, stop_key], link, {start_key: "rec_start", stop_key: "rec_stop"})
     watch = profile.Watcher(profile.active())                # the character's file: its state, for the dashboard
     news = profile.News(watch)
+    link.character(watch)
     say(f"ready: {start_key.upper()} = start recording (you play, nothing is pressed; your keys are recorded), "
         f"{stop_key.upper()} = stop, Ctrl+C here = quit. Recordings -> {out_root} ({free_gb(out_root):.0f} GB free). "
         "The minimap open in its usual place; a Lie Detector between recordings is recorded too"
@@ -636,7 +637,7 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
             watch.poll(time.perf_counter())
             for line in news.lines(watch):
                 say(line)
-            link.character(watch)
+                link.character(watch)
             if hushed and idle.spotted.is_set():
                 idle.spotted.clear()
             elif hushed and time.perf_counter() - idle.last_seen > 3 * idle.every_s:
@@ -684,6 +685,7 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
                     chirp(False)
                     say(f"recording #{done} ended: {status} -> {out}; {start_key.upper()} to start another")
                 hushed = ended == ["ABORT"]
+                idle.last_seen = time.perf_counter()         # (the clip had its own looks meanwhile)
                 idle.spotted.clear()
                 next_look = time.perf_counter() + idle.every_s
                 if status == QUIT:

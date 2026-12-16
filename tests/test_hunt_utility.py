@@ -360,3 +360,105 @@ def test_f9_marks_the_graph_node_we_stand_on(capsys):
     assert "not standing on a node" in capsys.readouterr().out
     rig.kit.graph = None
     assert runner._node_here(rig, print, SimpleNamespace(x=x, y=y)) is None
+
+
+# ---- the dashboard's side of a hunt (PLAN-dashboard D1) -----------------------------------------------------------
+@pytest.fixture
+def linked(monkeypatch):
+    """A real channel under a name of its own, its link and a reader on it; `run` is given the link through the Rig
+    (serve makes it; tests/test_dash_serve.py)."""
+
+    import os
+    from neuro.dash import channel as C
+    from neuro.dash.link import Link
+    prefix = f"neuro.dash.test.{os.getpid()}.hunt{next(linked_n)}"
+    link, r = Link(C.Publisher(prefix)), C.Reader(prefix, retry_s=0)
+    assert r.attach()
+    real = runner._setup
+
+    def setup(cfg, say, focus):
+        rig = real(cfg, say, focus)
+        rig.link = link
+        return rig
+    monkeypatch.setattr(runner, "_setup", setup)
+    put, snaps = link._put, []
+    link._put = lambda n, d: (put(n, d), snaps.append(json.loads(r.state()[2])))
+    yield link, r, snaps
+    link.close()
+    r.close()
+
+
+linked_n = iter(range(1000))
+
+
+def test_the_snapshots_hold_what_the_records_hold_and_every_key_once(tmp_path, monkeypatch, hunting, linked):
+    link, r, snaps = linked
+    monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 510 - 440 * min(t, 1.0)))
+    monkeypatch.setattr(Sight, "heal", 40)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0)
+    ticks = _ticks(out)
+    assert code == 0 and len(snaps) == len(ticks) + 1 and snaps[-1]["end"]
+    for s, k in zip(snaps, ticks):
+        tm = k["timings"]
+        assert (s["tick"], s["mode"], s["u"], s["exp"], s["parts"], s["keys"], s["down"]) == \
+            (k["n"], k["mode"], tm["u"], tm["exp"], tm["parts"], tm["keys"], tm["down"])
+        assert s["hud"] == {"hp": k["obs"]["hp_now"], "hp_max": k["obs"]["hp_max"], "mp": k["obs"]["mp_now"],
+                            "mp_max": k["obs"]["mp_max"]} and s["ms"]["gap"] == tm["gap_ms"]
+    assert ticks[0]["timings"]["gap_ms"] is None and ticks[1]["timings"]["gap_ms"] > 0
+    assert set(ticks[5]["timings"]["exp"]) == {"total", "hour", "last5", "level_ups"}
+    assert ticks[5]["timings"]["parts"]["publish"] > 0 and ticks[5]["timings"]["serve"] == {"mode": "auto", "rec": False}
+    sent = [(k["t"], k["key"], k["down"]) for k in _keys(out)]
+    assert sent and sorted(tuple(x) for s in snaps for x in s["keys"]) == sorted(sent)      # every one, once
+
+
+def test_a_hunt_without_a_dashboard_writes_the_same_record_but_the_publishers_time(tmp_path, monkeypatch, hunting):
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=0.6)
+    tm = _ticks(out)[5]["timings"]
+    assert {"keys", "exp", "gap_ms", "serve"} <= set(tm) and "publish" not in tm.get("parts", {})
+
+
+def test_the_potions_steps_the_goals_and_a_hit_on_us_are_lines_of_the_log(tmp_path, monkeypatch, hunting):
+    monkeypatch.setattr(Sight, "script", staticmethod(lambda t: 510 if t < 0.4 else 430 if t < 1.5 else 150))
+    monkeypatch.setattr(Sight, "observe", _with_hp(Sight.observe))
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.6)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "goal: none -> combat" in log
+    assert re.search(r"hit on us at 0\.4\d s: HP 510 -> 430", log) and re.search(r"hit on us at 1\.5\d s: HP 430 -> 150", log)
+    steps = json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]["steps"]
+    assert steps >= 1 and len(re.findall(r"HP potion: its step, \+60", log)) == steps
+    assert log.count("under its line") + log.count("under the critical line ->") == \
+        json.loads(re.search(r"potions (\{.*\}); taps the hand", log).group(1))["hp"]["asked"]
+
+
+def _with_hp(observe):
+    """The stand-in's frame shows the same HP its tracker reads (the hits are read off the observation)."""
+    def f(self, frame, t, cursor=None, keys=None):
+        obs = observe(self, frame, t, cursor, keys)
+        obs.hp_now, obs.hp_max = self.state()["hp"]
+        return obs
+    return f
+
+
+def test_an_edit_of_the_characters_file_in_a_hunt_is_said(tmp_path, monkeypatch, hunting):
+    p = tmp_path / "Thief.toml"
+    text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
+    p.write_text(text, encoding="utf-8")
+    real, init, done = Sight.observe, Sight.__init__, []
+
+    def start(self, *a, **k):
+        init(self, *a, **k)
+        self.profile_watch = profile.Watcher(profile.load(p), every_s=0.0)
+    monkeypatch.setattr(Sight, "__init__", start)
+
+    def observe(self, frame, t, cursor=None, keys=None):
+        if t > 0.5 and not done:
+            done.append(p.write_text(re.sub(r'(name = "Keen Eyes"[^\n]*\nlevel = )6', r"\g<1>7", text), encoding="utf-8"))
+        if t > 1.0 and len(done) == 1:
+            done.append(p.write_text(text + "\n[[skill]\nname = ", encoding="utf-8"))
+        self.profile_watch.poll(t)
+        return real(self, frame, t, cursor, keys)
+    monkeypatch.setattr(Sight, "observe", observe)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=1.6)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and "character file read: Keen Eyes 6 -> 7" in log
+    assert re.search(r"character file NOT read: ProfileError.*the last good one stays", log)
