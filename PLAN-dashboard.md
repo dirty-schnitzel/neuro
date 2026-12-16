@@ -430,8 +430,10 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
   arrive in order; a bot restart reuses the blocks and the reader sees the new start number; a click 3 s old is
   skipped; the dashboard's heartbeat going stale stops the frame copies within 1.5 s; importing `neuro.runtime`
   imports no PySide6.
-- G1.2 No decision changes: the arena gate and the open loop equal to the digit to the base's own (419 / 443 / 310
-  on 2b-1b's code; the landing fix's numbers if it is committed first); the whole suite
+- G1.2 No decision changes: the arena gate and the open loop equal to the digit to the base's own - the base is
+  `utility-build` with the landing fix committed (the user, 2026-12-16): the open loop 418 / 442 / 311, the arena as
+  PLAN-utility's "2b-1b, the forecast at the landing, the fix" measured it (`...\utility-plan\step2b1b\landing\arena\`),
+  both run again on the base before the first change; the whole suite
   green (the brain and the hunt loop are touched); the `bot speed` line within 5 % of the same day's run without
   the change.
 - G1.3 The cost, as a part of the tick (`timings.parts.publish`) in a live 10-minute hunt: no dashboard p50 <= 0.10
@@ -616,8 +618,10 @@ workaround; new measurements of 3 calls or more go to a subagent; end with the `
 
 **Step 1.** "You are the executor of PLAN-dashboard.md step 1 (the channel and the bot's side). Read the plan's
 'Measured' M1-M2, M8-M9 and 'The design' D1 and D4 first, then the prototypes `tools\dash\pub\` and their outputs. Work on
-branch `dashboard-build` (off `utility-build`, its own worktree; the main folder's `.venv`); merge `dashboard-plan` into
-it first (this plan, the prototypes `tools\dash\`; docs and tools only). Build
+branch `dashboard-build` (off `utility-build` AFTER the landing fix's commit - PLAN-utility, 'step 2b-1b: the landing
+fix, the commit'; if `utility-build` does not hold it, stop and ask; its own worktree; the main folder's `.venv`); merge
+`dashboard-plan` into it first (this plan, the prototypes `tools\dash\`; docs and tools only). Before the first change
+run the arena gate and the open loop on that base: G1.2's reference. Build
 `neuro/dash/channel.py` from the prototype (the four blocks; one writer a block; the ack, heartbeat, process id,
 phase and 'keys up' in `state`'s header; the command ring; frames copied only when wanted; a restarted bot reuses
 the blocks; `serve` and `record` both, the header naming the program), the hooks M1 names (`serve`, `until`, `hunt_utility.py` beside `rec.tick`, `Recorder.say`, serve's
@@ -683,4 +687,9 @@ the user".
 `...\mock\mockup14_1920x1080.png` (and `_boxes` for step 5). **The widgets may still change:** a change asked before
 step 2 is one more mock-up round (`mockup.py`, the next number), with D3 and this file brought to match, and step 2
 builds the newest picture the user OK'd; one asked during step 2 is G2.5's. Step 1 (the bot's side) does not depend on
-the widgets' look and starts now. Nothing built in `neuro/` yet.
+the widgets' look. Nothing built in `neuro/` yet.
+
+**2026-12-16, the user to the plan manager:** step 1 waits for PLAN-utility's landing fix to be committed on
+`utility-build` ("yes"), so the dashboard is built on the code the bot runs; G1.2's reference is that base's
+(418 / 442 / 311). Order: the landing fix's commit session -> the manager creates the `dashboard-build` worktree off
+it -> step 1's executor.
