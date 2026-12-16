@@ -3911,7 +3911,8 @@ forecast at the landing, the fix", holds the user's recorded (a) to its "For the
 C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python: the main folder's
 .venv\Scripts\python.exe). `git status` must show exactly four changed code files - neuro/brain/utility/
 situation.py, neuro/track/facts.py, tests/test_track_registry.py, tests/test_utility_combat.py - and their diff must
-equal `F:\dev\maple-corpus\work\utility-plan\step2b1b\landing\fix.diff`; a PLAN-damage.md of another session is
+equal `F:\dev\maple-corpus\work\utility-plan\step2b1b\landing\fix.diff` (which also holds a PLAN-utility.md part,
+already committed; the four code files matched it on 2026-12-16); a PLAN-damage.md of another session is
 left alone; anything else: stop and say so. Build nothing new; the committed style file stays (the refit is not
 taken); the open loop and the arena gate are not run again.
 a. The whole suite with its count line, beside 1,020 passed / 4 xfailed / 1 xpassed (the approach test is off
