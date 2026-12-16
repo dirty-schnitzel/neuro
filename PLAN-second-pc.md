@@ -174,8 +174,21 @@ the key command written to the board:
   out (not at a steady height before the press), 2 without a jump.
 - **Stop rule 2:** not met by key -> picture (b: p90 99, spread 18; the viewer's c: 102, 19; ffplay's spread 29 is at the limit). d's raw
   p90 is over 150 and its spread over 30, with the game's own 49 ms and its spread inside.
-- **Where the time is:** about 85 of the 90 ms lie between the board's USB plug and the frame in this PC's memory: the
-  second PC and the card. The board's answer takes 2, a key's arrival in Windows 5.3 (docs/arduino.md), the viewer 4.
+- **The card alone** (`delay.py loop`: the card's HDMI input on this PC's own output, 1920x1080 60 Hz, this tool drawing the
+  character): drawn -> composed p50 12.1 (n 200), drawn -> the frame in our hands 47.8-64.8 by start (10 starts, 800 presses). So
+  composed -> in hand is **36-53 ms, about 40 in the middle of the starts**: the cable, the card, USB and our reader. A start decides
+  up to one frame (17 ms) of it and keeps it; nothing seen here chooses the good one. The card offers no mode above 60 Hz at
+  1920x1080 (its list of modes), so a faster refresh is no way out.
+- **Where the time is** (b's 90, p50): the board to Windows 5 (docs/arduino.md), **the second PC about 45** (by subtraction: key
+  in -> its desktop composed; 32-49 over the card's range), the card about 40; then the viewer 4 (ffplay 23). In the game the
+  second PC is slow too: 146 less 5 and 40 leaves about 100 from key to picture, against 49 on this PC.
+- **What is left to save, p50:** the second PC up to about 45 in Notepad and 50 in the game, how much of it by settings is not known;
+  the card's start, up to 17, by luck only; the board's poll 3.5; the viewer at most 4.
+- **The second PC, by hand, nothing installed** (none tried; one at a time, each read again by `delay.py keys COM8 card --presses 100
+  --area X,Y,W,H`, a minute, the area being the caret's place in Notepad): (1) its graphics driver's panel: low latency mode on / ultra (older
+  drivers: maximum pre-rendered frames 1), power management at maximum performance, vertical sync off; (2) Windows'
+  power plan at high performance; (3) the programs in its task bar that draw or update closed; (4) the card its only
+  screen, not a duplicate of another one; (5) hardware-accelerated GPU scheduling the other way, if its Windows shows it.
 - **ffplay's share is 23 ms and changes with each start** (p50 by start 123 / 106 / 114 / 108): it shows every frame on the
   stream's clock, so what piled up while it opened stays. The viewer keeps the newest frame only.
 - **The viewer's one trap:** without DXGI's tearing flag Windows queued its frames on the 60 Hz screen: 35-59 ms from a drawn

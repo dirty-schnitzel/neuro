@@ -457,21 +457,21 @@ def screen_at(x, y):
     return i.mon.left, i.mon.top, i.mon.right, i.mon.bottom
 
 
-def loop(x, y, presses, parts=("loop_screen", "loop_card")) -> None:
+def loop(x, y, presses, parts=("loop_screen", "loop_card"), starts=1) -> None:
     r = screen_at(x, y)
     print(f"the screen: {r}")
     if (r[2] - r[0], r[3] - r[1]) != (W, H):
         raise SystemExit("it must be 1920x1080")
-    for name in parts:
+    for name, start in [(n, i + 1) for n in parts for i in range(starts)]:
         board = DrawBoard(r[0], r[1])
         time.sleep(1.0)
         watch = ScreenWatch(r) if name == "loop_screen" else CardWatch(card_view.card_frames())
         time.sleep(1.0)
-        d = type_keys(board, watch, presses, random.Random(name))
+        d = type_keys(board, watch, presses, random.Random(f"{name}{start}"))
         watch.close()
         board.close()
-        np.save(OUT / f"{name}.series.npy", np.array(d.pop("series", [])))
-        (OUT / f"{name}_1.json").write_text(json.dumps({"run": name, "start": 1, **d}), encoding="utf-8")
+        np.save(OUT / f"{name}_{start}.series.npy", np.array(d.pop("series", [])))
+        (OUT / f"{name}_{start}.json").write_text(json.dumps({"run": name, "start": start, **d}), encoding="utf-8")
         print(f"{name}: " + (d.get("error") or line([v[0] for v in delays(d)])), flush=True)
 
 
@@ -547,7 +547,7 @@ def table(folder: Path) -> None:
     by: dict = {}
     for f in sorted(folder.glob("*.json")):
         r = json.loads(f.read_text(encoding="utf-8"))
-        if r.get("run") in RUNS or str(r.get("run")).startswith("loop"):
+        if isinstance(r, dict) and (r.get("run") in RUNS or str(r.get("run")).startswith("loop")):
             by.setdefault(r["run"], []).append(r)
     for name in (*RUNS, "loop_screen", "loop_card"):
         rs = by.get(name, [])
@@ -647,6 +647,7 @@ def main() -> int:
     o.add_argument("x", type=int)
     o.add_argument("y", type=int)
     o.add_argument("--presses", type=int, default=200)
+    o.add_argument("--starts", type=int, default=1, help="the card opened this many times, --presses each")
     o.add_argument("--only", choices=("loop_screen", "loop_card"))
     t = sub.add_parser("table")
     t.add_argument("--folder", type=Path, default=OUT)
@@ -660,7 +661,7 @@ def main() -> int:
     if a.cmd == "jump":
         return jump(a.port, a.seconds, [] if a.window else FULL)
     if a.cmd == "loop":
-        loop(a.x, a.y, a.presses, (a.only,) if a.only else ("loop_screen", "loop_card"))
+        loop(a.x, a.y, a.presses, (a.only,) if a.only else ("loop_screen", "loop_card"), a.starts)
         return 0
     if getattr(a, "area", ""):
         Watch.area = tuple(map(int, a.area.split(",")))
