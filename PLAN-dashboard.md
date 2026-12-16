@@ -681,7 +681,37 @@ rule; its gates."
 the user".
 
 ## Step reports
-(none yet)
+
+### Step 1 (2026-12-17): BUILT on `dashboard-build`, every gate that needs no game MET; the live rows WAIT for the user
+Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step1\` (`base\`, `final\` = the arena gate and the open loop before and
+after; `channel.json`; `suite.txt`; `g15_*`). New tools, each docstring its command: `tools\dash\replay.py`, `client.py` (a
+headless dashboard), `gate_channel.py` (G1.1), `same_decisions.py` (G1.2), `gate_hunt.py` (G1.3, G1.6 on a finished
+hunt), `live_gate.py` (the live rows, played against a running serve).
+- **What was built:** `neuro/dash/channel.py` (the blocks), `neuro/dash/link.py` (the bot's side: phases, the offered
+  commands, the snapshot - not named in D1), `runtime/hits.py` (a hit on us, live), `LinkedKeys` in `runner.py`, the hooks,
+  the log's fields in `tiers.py` / `combat.py`, `profile.News`. `serve --no-dash` = without the channel, for G1.3's
+  comparison. The merge of `dashboard-plan` also brought three code commits that are on `dev` (408e1dd, e704ce3, cd181cc:
+  `record`'s idle clip, the sound quiz, HUD glyphs), so it was not docs and tools only.
+- **G1.1 MET** (60 s each, 30 and 60 looks a second, snapshots p50 2,062 / max 4,506 bytes): 0 torn, 0 repeated, 0 lines
+  lost or wrong, every command in order; a reader hung mid-copy: the frames stop ~1.0 s after its last beat, the cost
+  unchanged; the ring, the restart, the 3 s old click: `tests/test_dash_channel.py`.
+- **G1.2 MET:** base (the merge, before the first change) and final code: the open loop 418 / 442 / 311 and the nine arena
+  runs, every file equal to the digit but the clock's figures - and the base equal to `step2b1b\landing\`. The suite: 1,083
+  passed, 3 expected failures, 1 unexpected pass, 0 failed. The brain's step p50 +0.04-0.06 ms (0.27-0.33 -> 0.33-0.38).
+  `bot speed` 15.4 ms (not a row).
+- **G1.5:** MET (the second try): `utility_step2b1b_2` at real time, 17,890 ticks + the closing one, every one once and in
+  order, each equal to its record, all 660 key events; a tick put p50 0.3 / p99 0.9 / max 1.5 ms behind its time. The first
+  try, beside the test suite's end and another session's computing, missed 1: that reader once looked 57 ms late, and the
+  block holds the last snapshot only - so a dashboard that stalls over 33 ms loses a tick (step 2's G2.2 "0 lost" keys).
+- **How a command is taken** (not spelled out in D1): one a pass, in order; nobody took it -> dropped and said, so a Stop
+  clicked between hunts cannot end the next one; an abort goes before what waits and is acked when the keys are up.
+- **Faults found and fixed on the way** (each with its test): (1) a Stop - F8 too - given while a hunt or a recording was
+  PAUSED was lost and it went on when the game came back; a click on the dashboard is such a pause. (2) A Lie Detector clip
+  ended by anything but the window's going (now the abort; before, its 300 s limit, F8) left the siren sounding for up to
+  120 s. After an abort the window still on screen gets no second clip until a look has not seen it.
+- **`timings.parts.publish` is the tick before's**: a tick's own cost is not known while its record is written.
+- **Not in the record:** the keys sent after the last tick (the release at the end) are in `keys.jsonl` and in the closing
+  snapshot only; the replayer adds them.
 
 ## Status
 **APPROVED by the user 2026-12-16** ("I approve the plan, subject to widget changes"), with the fourteenth mock-up,
