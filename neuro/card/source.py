@@ -65,6 +65,7 @@ class Reader:
     def __init__(self, frames, taps=()):
         self.frames, self.taps = frames, list(taps)
         self.event = k32.CreateEventW(None, False, False, None)
+        self.events = [self.event]
         self.newest, self.n, self.error, self.ended = None, 0, "", False
         self._last = None
         self.stop = False
@@ -74,6 +75,15 @@ class Reader:
         self.thread.start()
         return self
 
+    def subscribe(self):
+        """One more event set at each frame (`event` wakes one waiter only: the window's)."""
+        self.events = self.events + [k32.CreateEventW(None, False, False, None)]
+        return self.events[-1]
+
+    def _wake(self):
+        for e in self.events:
+            k32.SetEvent(e)
+
     def _run(self):
         try:
             for t, f in self.frames:
@@ -81,7 +91,7 @@ class Reader:
                     break
                 self.n += 1
                 self.newest = self._last = (self.n, t, f)
-                k32.SetEvent(self.event)
+                self._wake()
                 for tap in self.taps:
                     tap(self.n, t, f)
         except Exception as e:                        # noqa: BLE001 - told by whoever reads
@@ -90,7 +100,7 @@ class Reader:
         if close:
             close()
         self.ended = True
-        k32.SetEvent(self.event)
+        self._wake()
 
     def take(self):
         """The newest frame if it was not taken yet (the window shows each frame once), else None."""

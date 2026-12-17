@@ -9,7 +9,7 @@ blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their pro
 
 **2b-1b (the forecast and the turn mark) is CLOSED on `utility-build`**: its build 1875f3f, c1bbbe4; its last piece, the forecast at a landing (`x_cast` with a walk key down), f8bc50c: the second live run's 54 casts went from 12 to 0 over 15 px off. The suite: 1,035 passed, 3 expected failures, 1 unexpected pass, 0 failed. **The open loop's reference is now 418 / 442 / 311**, accepted by the user 2026-12-16 with the arena's casts at nothing as measured. `bot speed` read 17.1 ms beside 16.3, with other sessions computing on the machine; the user dropped that gate for this commit only (2026-12-17), so the next session that gates on speed must measure it. The damage plan's baseline is the second live run, `runs\v2\utility_step2b1b_2` (136 casts; rows 2 and 3 of step 2's seven MISSED, accepted). **Now: the damage plan session** (`docs/prompts/damage-plan.md` on `dev`; damage taken, spacing, the dead zone, ALL slope work, knockback) is working in the `utility-build` worktree: its untracked `tools/brain/damage_*.py` are its own. After it: PLAN-damage's steps on the user's OK, then 2b-2, 2c, step 3. The numbers: PLAN-utility.md, "Steps 2a-2c".
 
-**The card perception (row 4c): step 2 (the scene side) CLOSED by the user 2026-12-18 (two simulated rows missed by a little, accepted); NEXT step 3 (the readers, `serve --card --observe`, a live part), on `card-build`.**
+**The card perception (row 4c): step 2 (the scene side) CLOSED by the user 2026-12-18 (two simulated rows missed by a little, accepted); step 3 (the readers, `serve --card --observe`) BUILT 2026-12-17, every offline row MET; NEXT its live part with the user (10 minutes, the speed), on `card-build`.**
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -139,7 +139,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
 
 ## Waiting on the user
-- **Card perception, step 3:** to start (Opus, high). It ends with a live part at the second PC (about 15 minutes: 10 of play on a map without clouds). To know: the user plays by `tools/hw/card_view.py` or `record --card`'s window, not ffplay; `neuro forward` is started from the `card-build` worktree, else its keys are not recorded.
+- **Card perception, step 3's live part** (about 15 minutes at the second PC: 10 of play on The Rain-Forest East of Henesys; Neuralz needs a profile first: its weapon, skills and keys). To know: the user plays by `tools/hw/card_view.py` or the window of `record --card` / `serve --card --observe`, not ffplay; `neuro forward` is started from the `card-build` worktree, else its keys are not recorded.
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live

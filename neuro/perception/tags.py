@@ -10,20 +10,22 @@ def text_mask(frame, hsv=None) -> np.ndarray:
     return ((hsv[:, :, 2] > 180) & (hsv[:, :, 1] < 50)).astype(np.uint8)
 
 
-def find_tags(frame, rows=None, minimap=None) -> list:
+def find_tags(frame, rows=None, minimap=None, text=None) -> list:
     """(x, y, w, h) of name tags. Needs >= 4 separate glyphs (a pale mob body is one solid shape).
     `rows` (y0, y1): only look in that band (cheaper; boxes are still in frame coordinates). `minimap`: the minimap
-    window's measured rectangle (hud.ui_mask)."""
+    window's measured rectangle (hud.ui_mask). `text`: the light pixels (uint8 (h, w)) when they are read elsewhere (the
+    card's picture: neuro/card/readers.py `glyphs`); None: `text_mask` of the frame."""
     ui = ui_mask(frame.shape, minimap)
     if rows is not None:
         y0, y1 = max(0, int(rows[0])), min(frame.shape[0], int(rows[1]))
-        return [(x, y + y0, w, h) for x, y, w, h in _find_tags(frame[y0:y1], ui[y0:y1])]
-    return _find_tags(frame, ui)
+        return [(x, y + y0, w, h) for x, y, w, h in _find_tags(frame[y0:y1], ui[y0:y1],
+                                                                    None if text is None else text[y0:y1])]
+    return _find_tags(frame, ui, text)
 
 
-def _find_tags(frame, world) -> list:
+def _find_tags(frame, world, light=None) -> list:
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)                     # once: the text mask and the box brightness
-    text = text_mask(frame, hsv) & world
+    text = (text_mask(frame, hsv) if light is None else light) & world
     line = cv2.dilate(text, np.ones((3, 7), np.uint8))
     n, _, st, _ = cv2.connectedComponentsWithStats(line)
     v = hsv[:, :, 2].astype(np.float32)

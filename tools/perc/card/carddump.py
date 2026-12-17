@@ -1,4 +1,4 @@
-"""A kept replay (tools/perc/track/dump.py's layout, its own code) made by the card perception prototype (cardperc.py).
+"""A kept replay (tools/perc/track/dump.py's layout, its own code) made by the card's perception (cardperc.py: neuro/card).
 
     python tools/perc/card/carddump.py sim CAP --t0 S --t1 S --name NAME [--self-tag NPY] [--x0 263] [--step N]
                                                      a bank capture through the card's exact model (Card.sim)
@@ -68,12 +68,12 @@ def main():
     c.frames = lambda t0=0, t1=1e9, every=1: fr
     dump.clip_of = lambda cap: c
     dump.KEPT = out.name
-    per = cardperc.build(c.map_id, a.x0, tag, a.tol)
+    per = cardperc.build(c.map_id, a.x0, tag)
     if a.search:
         import torch
         from walkcam import first_camera
         _, K = next(footage.frames(a.cap, round(a.t0 * 60), 1))
-        r = first_camera(per.cscene, torch.from_numpy(K).cuda(), None, a.tol)
+        r = first_camera(per.cscene, torch.from_numpy(K).cuda(), None, cardperc.TOL)
         print("whole-map search:", r, flush=True)
         per.scene_cam.C = r[0]
     mod = replay.bench_module()

@@ -347,6 +347,52 @@ Step 3's live map (the user, 2026-12-18): **The Rain-Forest East of Henesys** (1
 **Found on the way: 6 of the 2,082 drop pictures cannot be found through the card, even lying alone** - Sword, Lionheart, Composite Bow, Blossom Antennae, Moonlight
 Antennae always, Mokbi Throwing Stars on one of the two column parities. They are thin: fewer than 16 features for the vote. The prototype has the same.
 
+## Step 3, the build (2026-12-17; branch `card-build`): the offline part DONE, the live part waits for the user
+**Built, test first** (`tests/test_card_readers.py`, `test_card_perceiver.py`, `test_card_live.py`, on an odd and an even window column):
+- `neuro/card/readers.py` (`CardSlots`, `CardMeters`, the tags' letters), `perceiver.py` (`CardPerceiver`, `card_kit`), `live.py` = `serve --card --observe`
+  (its docstring says how it works: a run starts by itself on each recognised map, the play window has its own thread, the keys come from `neuro forward`).
+- Today's files got hooks, today's behaviour the default: the Perceiver's `_new_slots` / `_new_camera` / `_new_movers` / `_new_clouds` / `_new_meters` / `_upload` /
+  `_find_tags`, `tags.find_tags(text=)`; `source.Reader.subscribe`.
+- The prototype's seven ported files are deleted (in git until 9c28ab1). New tools in `tools/perc/card/`: `samefacts.py`, `liecheck.py`, `splice.py`, `trackmiss.py`,
+  `livecheck.py` (the live process on a recording), `step3.py` (the live gate off a run). Outputs: `F:\dev\maple-corpus\work\card-perception\step3\`.
+
+**The port is the prototype:** 0 facts differ on the 15,765 real looks and on the 23,537 simulated frames.
+
+| Row | Measured | The plan |
+|---|---|---|
+| Simulated: HP, MP, EXP; the hotkeys | 23,537 of 23,537 each; 188,296 of 188,296, none wrong | none wrong, >= 99.9 %: **MET** |
+| Simulated: the mobs' HP meters | 4,626 of 4,631 = 99.89 %; every fill read on both is equal | >= 99 %, fills equal: **MET** |
+| The Lie Detector, 5 sections, 1,953 looks, both columns | the same answer as natively on every look | as exact: **MET** |
+| Live mobs found (exact 97.50 %) | **96.26 %**, 1.24 points less; without the buddy list's frames 96.29 % | within 1.5: **MET** |
+| An id kept across a cover (exact 86.55 %) | 82.86 %; without 82.98 % | within 5: **MET** |
+| Deaths; drops (exact 249; 179) | 248; 181, the same without | within 2 %: **MET** |
+| Casts: Lucky Seven / Haste / Claw Booster (exact 236 / 5 / 5) | 236 / 5 / 5, the same without | the same: **MET** |
+| Real, finding 3's replays again | no look without a camera; HP, MP, EXP on all 15,765; our tag as finding 3's to the look | 0; 100 %; within 1 point: **MET** |
+| Host: the suite; `bot speed` | no failure (3 expected ones, 1 unexpected pass, as before); tick 14.6 ms (step 2: 14.6) | not moved: **MET** |
+| Host: `gate.py --base 9c28ab1` | SAME, 100.0 / 100.0 % on all 6 clips | identical: **MET** |
+| Speed, live, 10 minutes | waits | p99 <= 31 ms, <= 1 in 1,000 over 33.3 |
+
+**The misses' causes** (`trackmiss.py`; 1,961 of 143,855 live mob-frames lost, 167 won): fading mobs 0.95 points, solid mobs under 200 visible pixels 0.38, the buddy list
+0.02 - step 2's - and the tracker itself 0.01 (20 frames). Beside the rows: blows by us 192 (exact 196), deaths credited to us 154 (156; without the buddy list 156).
+Three drops' tracks ended and began again at one place (exact: 0) though the drop pass saw them on the same number of frames: cause not found.
+The exact replay was graded again with today's code (`exact_today`): finding 3's 199 / 159 came from the code before `utility-build`'s star-flight rule.
+
+**The plan's fix for the cooldown was not enough.** A cell under a cooldown is not searched on every look: it changes once in 8 s (Recovery, walk3), and each change cost one
+search of 17-20 ms - so once a second changes nothing. The search itself is now 0.3-0.5 ms with the same result (32 of the 160 pixels first; tested against the
+whole comparison). The once-a-second rule is built as well. The "one tick of 30 ms in the tracker" was Python's garbage collector walking a loaded map's ~195,000 objects: `live.py` sets
+them aside after loading (`gc.freeze`). **For the user: the host's hunt loop has the same stall (not changed).**
+
+**Speed offline** (2026-12-17; the control, today's code on Ant Tunnel IV: p99 25.5 ms, limit 27). ms, without the looks of a lost tag:
+
+| | p50 / p90 / p99 / max | Over 33.3 |
+|---|---|---|
+| Ant Tunnel IV, simulated, `cardspeed.py` | 21.9 / 25.1 / 27.5 / 32.4 | 0 of 1,622 |
+| The Rain-Forest, walk3, `cardspeed.py` (the cooldown running; before the garbage collector's fix) | 21.2 / 24.1 / 26.7 / 49.6 | 1 of 1,642 (finding 5: 6) |
+| The same, the whole live process without its window, 79 s (`livecheck.py`) | 21.4 / 23.9 / 26.1 / 29.3 | 0 of 2,292 |
+| ... with its window and made-up keys, 78 s | 21.0 / 23.6 / 25.7 / 31.2 | 0 of 2,297 |
+
+Not in these: the card's own read. The window shows a frame 0.6 ms after its arrival (p50; p99 1.5).
+
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
 2. Step 1 finds no way to raw bytes at an even rate: stop - the user chooses (a package, another card driver path).
@@ -411,4 +457,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
 MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: CLOSED by the user 2026-12-18** (two simulated rows missed by a little,
-accepted as measured: "Step 2, the build"). **Next: step 3 (Opus, high).**
+accepted as measured: "Step 2, the build"). **Step 3: built, every offline row MET (2026-12-17; "Step 3, the build"); its live
+part (10 minutes, the speed) waits for the user.**
