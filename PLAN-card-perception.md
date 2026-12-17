@@ -295,8 +295,8 @@ one: the beat, 1 frame of 39,576.** The main run `c`: 660 s of `record --card --
   the delay runs had 1 in 7,381 (3.9 ms). Not Python's garbage collector (each collection logged: none near a late frame). The cause is not known.
 - **Finding 6's other way, the time taken from the steady beat, does not mend the row:** tried offline on the same arrivals (a causal line through the last 60 frames): the
   late frame 2.02 ms off instead of 4.03, so still 1 over 2 ms, and p99 0.79 instead of 0.50. Not built.
-- **For the user (the stop rules: no workaround):** accept the row as measured, or not. The session's reading: accept - one frame in 11 minutes whose time is 4 ms late changes
-  nothing the trackers read (a look comes every 33 ms); its picture is whole.
+- **ACCEPTED by the user 2026-12-17 ("accepted, close"): the beat row as measured; step 1 is CLOSED.** One frame in 11 minutes whose time is 4 ms late changes nothing the
+  trackers read (a look comes every 33 ms); its picture is whole.
 - **Found on the way:** the card ran at 61.3 frames a second from 09:29 until its USB cable was replugged (PLAN-second-pc, "The card ran at 61.3"): read the rate before any
   footage. `neuro forward` started from the main folder (`dev`) logs no keys, and only a line in the recorder's console says so: start it from this worktree, and
   look for its line "a card recording runs: your keys -> ...". The whole desktop of the second PC is in the recording: private windows closed first.
@@ -363,5 +363,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 
 ## Status
 APPROVED 2026-12-15 (the four answers above). The delay session is done
-(2026-12-16; PLAN-second-pc, P4). **Step 1: DONE but for one word of the user's (2026-12-17, "The live part"): every
-row MET but the beat, 1 frame of 39,576 more than 2 ms late. Next: that word, then step 2 (Opus, high), in this worktree.**
+(2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
+MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured. Next: step 2 (Opus, high), in this worktree.**
