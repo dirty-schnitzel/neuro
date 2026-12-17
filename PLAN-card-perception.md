@@ -292,7 +292,8 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
   standard graphics settings, chat minimized, minimap open; 20 s standing still first; 2 potions, some loot, a rope.
   **Played through `neuro forward`, so the keys are logged:** casts and "hit by us" cannot be graded without them, and
   neither recording of 2026-12-15 has any. (b) A Lie Detector of each kind that shows up, from its first second.
-- **P4 (PLAN-second-pc): done 2026-12-16.** It is no constant: key -> card frame read 90, 107 and 70 ms (p50) within a day, and the card alone
+- **P4 (PLAN-second-pc): done 2026-12-16.** It is no constant: key -> card frame read 90, 107 and 70 ms (p50) within a day (72 on 2026-12-17,
+  after a restart, the game behind Notepad: step 1's 3 x 60 presses are done), and the card alone
   wanders by up to 17. So step 4 measures it again on the day of its footage, before and after it, and takes off that day's number.
 
 ## Questions for the user

@@ -217,6 +217,8 @@ empty Notepad over the running game, 3 starts each; "middle" = the start with th
 | Power plan High performance, HDMI (10:13) | 60 | 108.0 / 105.6 / 106.4 | 117.0 / 114.7 / 116.8 | 106.4 / 116.8 | not proven (0.6); left on |
 | The card on DisplayPort (10:36) | 20 | 80.0 / 78.3 / 67.9 | 85.6 / 82.1 / 75.3 | 78.3 / 82.1 | not the cause: see the next row |
 | **Back on HDMI (10:38)** | 20 | 67.7 / 76.6 / 70.4 | 73.6 / 84.8 / 77.9 | **70.4 / 77.9** | **keep: the lowest so far** |
+| 2026-12-17, after the user's restart, no game running (about 08:30) | 60 | 87.2 / 87.4 / 91.1 | 98.5 / 98.7 / 99.8 | 87.4 / 98.7 | - |
+| **2026-12-17, the game behind Notepad (08:35)** | 60 | 73.5 / 71.7 / 70.9 | 85.0 / 79.6 / 83.0 | **71.7 / 79.6** | **the gain holds, at full length** |
 
 - **The second PC's own share** (key in -> its picture composed; a subtraction, the plan manager: the p50 less the board's 5 and
   the card's 40, so off by up to the card's wandering, 17): **about 45 on 2026-12-15, 62 before and 61 with the power plan, 33 on
@@ -234,10 +236,16 @@ empty Notepad over the running game, 3 starts each; "middle" = the start with th
   colours and the game's picture were not compared.
 - **The Arduino's link was lost about 10:30.** At 10:31:40 the board did not answer, then answered with its clock at 0.38 s (just
   started: a replug or a lost power, not known which); after that 160 of 160 commands in 40 s. `neuro forward` must be started again after a replug.
-- **Next:** on HDMI, restart the game only, then 3 x 60 presses. Still about 70-80 = the gain holds, and it is confirmed at full length; back at about
-  106 = it depends on how the game starts. Then, one at a time: the Arduino replugged, the card's cable replugged.
+- **The restart test, 2026-12-17: the gain holds** (the last two rows; all 180 presses with the game behind: p50 71.9, p90 83.6, max 92.4, none
+  unseen). What brought it down is still not known. The second PC's share by the same subtraction: about 27 with the game, 42 without.
+- **Without the game it was about 17 ms slower** (all 180: p50 88.9, p90 98.7), and 2 presses took 426 and 453 ms (none with the game). One
+  pair of runs, minutes apart, and the card alone wanders by up to 17: not proven; the laptop's power saving is a guess, not tested. So
+  compare runs only with the game behind Notepad, as in the rows of 2026-12-16 (the caret's area follows Notepad: 529,243,40,20 in the last row).
+- **Open: before these runs two tries failed** (08:26, 08:27): the board answered every command, 0 refused, but no character showed in
+  Notepad while the card's picture was live. Then a single M showed and every later press was seen; nothing was changed here, the cause not known.
+- **Not tried, only if the delay goes up again,** one at a time: the Arduino replugged, the card's cable replugged.
 - Results: `F:\dev\maple-corpus\work\second-pc\delay\settings\` (`0_before_r1-3`, `1a_power_r1-3`, `5_dp_short_r1-3`,
-  `6_hdmi_again_short_r1-3`); the run of 2026-12-15 (90 ms) is kept in `delay\baseline\`.
+  `6_hdmi_again_short_r1-3`, `7_pc2_restart_r1-3`, `8_pc2_restart_game_r1-3`); the run of 2026-12-15 (90 ms) is kept in `delay\baseline\`.
 
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
@@ -264,9 +272,9 @@ every sample (no skill seen), HP 245-275 of 466. No keys were recorded with eith
 file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). **P4 is DONE**
 (2026-12-15 / 16, Findings): key -> picture 90 ms on 2026-12-15, 70 at the lowest on 2026-12-16 (why is not known). The user plays with
 `tools/hw/card_view.py` in place of ffplay. P5-P7 are still PROPOSED.
-Open from P4, none of it needed by PLAN-card-perception step 1: (1) does the 70 ms hold after the game is started again ("The second
-PC's settings", "Next": about 5 minutes of the user's); (2) the game shifted in its own window after the cable was replugged: started
+Open from P4, none of it needed by PLAN-card-perception step 1: (1) does the 70 ms hold after a restart: **yes, 2026-12-17, 72 ms
+with the game behind Notepad** ("The second PC's settings"); (2) the game shifted in its own window after the cable was replugged: started
 again before any card footage, and the second PC's output checked: 1920x1080, 60 Hz, RGB, full range.
 For step 1 (for the plan manager): the raw frames at an even rate are answered (PyAV, pinned in requirements.txt on `card-p1` as
 av==19.1.0, installed in .venv); `card_view.py` is the starting point of the live window and of the recorder; the delay prompt
-the delay prompt is used up and deleted (2026-12-16). The restart test (1) is taken with step 1's live part.
+the delay prompt is used up and deleted (2026-12-16). The restart test (1) is done (2026-12-17).
