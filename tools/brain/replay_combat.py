@@ -6,6 +6,7 @@ Combat offered at THE USER'S OWN DECISION MOMENT and its choice are held against
     python tools/brain/replay_combat.py fit   [--style user] [--dry] [--decide TAU_S TOUCH_S --why TEXT]
                                                    -> styles/<style>.brain.json gets `combat`, `choice.combat` (--dry: printed only)
     python tools/brain/replay_combat.py grade [--style user]     -> the gate's four rows, step2/grade.json, the sheets
+    python tools/brain/replay_combat.py step  [--style user]     -> the step away's habit alone, refitted in the file
     python tools/brain/replay_combat.py cases SPEC [--n 40]      -> a stretch's misses, one line a cast
 
 STOP RULE 6: fitted on M1, M3, JJ2's first and last thirds and REF's parts 1, 2, 4, 5, 7, 8; graded on M2, JJ2's
@@ -48,6 +49,13 @@ fit   (one pass over the fitted stretches with an empty habit table - what is OF
                     3: 4 and 4.8, the hop onto a surviving mob - `grade`'s row 5) stand in the file's
                     `fitted.combat.decided` with why, and every later fit keeps them and writes its own best beside
                     them (`fitted.combat.best`); `--decide` sets them
+      step_habit, step_px   (PLAN-damage D4) THE STEP AWAY, last, with every number above as it is in use: its habit beside the
+                    most usual shot's 1, one number, by maximum likelihood on the user's choices between the shots and a
+                    step (`step_fit`; a best point on the grid's edge is refused). A choice = a cast whose own shot was
+                    offered, or one of their steps away (STEPS: damage_spacing_q3.py's rows) at which that step was
+                    offered, STEP_S before its walk key-down; at a cast that ends a step the step is no option (one step,
+                    then a cast). step_px = those steps' px walked. It rests on nothing of the shots' table and the table on
+                    nothing of it: the shots' pass reads the shots alone
 grade the four rows of step 2's open-loop gate, on each graded stretch and on all together:
       1. the side = the user's on >= 83 % of casts with a mob in the box (some side)
       2. a shot is offered on the user's side at >= 90 % of their casts with a mob in the box in front
@@ -59,6 +67,10 @@ grade the four rows of step 2's open-loop gate, on each graded stretch and on al
          often a moving jump-shot that ends on a surviving mob was on offer, how often they took one, how often the
          choice rule expects one with the style's numbers (`hops_onto`); gated on JenkinsJob2's middle third: <= 1.3
          x theirs
+      6. (PLAN-damage D-3) THE STEP AWAY: the steps the choice rule expects in all against the user's own; gated on
+         JenkinsJob2's middle third: 0.5 .. 2 x theirs. And row 2 again with the step: a shot on the user's side, or a step
+         away from a mob on it, at their casts with a mob in the box in front (reported). A step chosen is no shot: it
+         never counts as the user's side or kind in rows 1 and 3
 """
 import argparse
 import bisect
@@ -90,15 +102,17 @@ from neuro.motor.library import Library  # noqa: E402
 
 OUT = corpus_root() / "work" / "utility-plan" / "step2"
 SHOT = corpus_root() / "work" / "utility-plan" / "amend" / "shot"
+STEPS = corpus_root() / "work" / "utility-plan" / "damage" / "spacing" / "v3" / "q3d.json"
 FLIGHTS = corpus_root() / "work" / "utility-plan" / "step2a" / "backshot.json"
-BACK_S, LEAD_S = 0.3, 0.2
+BACK_S, LEAD_S, STEP_S = 0.3, 0.2, 0.05
+STEP_PX = (8.0, Config().utility.step_max_px)   # a step's px (two of the 73 fitted ones are longer walks)
 BACK_AFTER_S = Config().motor.back_after_s
 ROWS = {"moving jump": "single.jump.moving", "jump in place": "single.jump.place", "back": "single.jump.back",
         "ground": "single.ground", "held": "single.hold"}
 NAMES = {v: k for k, v in ROWS.items()}
 STEP2 = ("moving jump", "jump in place", "ground", "held")     # the kinds step 2's row 3 held (measurement 7's)
 FIRST = {"alpha": 4.0, "touch_px": 20.0, "turn_s": 0.1, "far_R": 0.1, "band_px": 15.0, "punch_px": 15.0,
-         "edge_px": 30.0, "again_s": [0.2, 0.3], "gap_s": 0.12, "off_s": 0.06}      # first values: nothing fitted
+         "edge_px": 30.0, "again_s": [0.2, 0.3], "gap_s": 0.12, "off_s": 0.06, "step_habit": 1.0, "step_px": [32.0]}      # first values: nothing fitted
 _json = {}
 
 
@@ -106,6 +120,12 @@ def rows_of(name) -> dict:
     if name not in _json:
         _json[name] = json.loads((SHOT / f"{name}.json").read_text(encoding="utf-8"))
     return _json[name]
+
+
+def user_steps(specs) -> list:
+    """The user's recorded steps away on these stretches (damage_spacing_q3.py), by their walk key's down."""
+    rows = json.loads(STEPS.read_text(encoding="utf-8"))
+    return sorted((r for r in rows if r["cls"] == "step away" and r["spec"] in specs), key=lambda r: r["press"][0])
 
 
 def keys_rule(W, wd, tj, ta) -> bool:
@@ -264,9 +284,20 @@ def decisions(spec, style, hands, likeness=1.0) -> list:
     order = sorted(range(len(casts)), key=lambda k: casts[k]["t_dec"])
     nxt = [0]
     off = Humanizer(0.0, 1)
+    steps = [{"t": r["t"], "t_dec": r["press"][0] - STEP_S, "f": r["f"], "walked": r["walked"]} for r in user_steps([spec])]
+
+    def offered(c):
+        return [{"name": o.name, "do": o.data["do"], "side": o.data.get("side"), "secs": o.secs, "gain": o.gain,
+                 "habit": o.habit, "V": o.V,
+                 **({"gain0": o.data["gain0"], "touch": o.data["touch"]} if o.data["do"] in ("shot", "step", "cross") else {}),
+                 **({"row": o.data["shot"].row, "turn": o.data["turn"], "ctx": o.data["ctx"], "kh": o.data["kind_habit"],
+                     "sh": o.data["side_habit"]} if o.data["do"] == "shot" else {})} for o in c.opts]
 
     def on_tick(t, brain):
         c = brain.combat
+        for r in steps:
+            if r["t_dec"] <= t < r["t_dec"] + 0.2 and "opts" not in r:
+                r["rho"], r["facing"], r["opts"] = brain.situation.rho, brain.situation.facing, offered(c)
         while nxt[0] < len(order) and casts[order[nxt[0]]]["t_dec"] <= t:
             r = casts[order[nxt[0]]]
             nxt[0] += 1
@@ -274,15 +305,11 @@ def decisions(spec, style, hands, likeness=1.0) -> list:
             if t - r["t_dec"] > 0.2:            # a cut between two intervals: no tick near its moment
                 continue
             r["rho"], r["facing"], r["seen"] = s.rho, s.facing, s.seen
-            r["opts"] = [{"name": o.name, "do": o.data["do"], "side": o.data.get("side"), "secs": o.secs,
-                          "gain": o.gain, "habit": o.habit, "V": o.V,
-                          **({"row": o.data["shot"].row, "gain0": o.data["gain0"], "touch": o.data["touch"],
-                              "turn": o.data["turn"], "ctx": o.data["ctx"], "kh": o.data["kind_habit"],
-                              "sh": o.data["side_habit"]} if o.data["do"] == "shot" else {})} for o in c.opts]
+            r["opts"] = offered(c)
             r["choice"] = None
             if c.opts:
                 best = choose(c.opts, style.tau("combat", s.rho), style.kappa("combat"), likeness, off)
-                r["choice"] = {"name": best.name, "do": best.data["do"], "side": best.data.get("side"),
+                r["choice"] = {"name": best.name, "do": best.data["do"], "side": None if best.data["do"] in ("step", "cross") else best.data.get("side"),
                                "row": best.data["shot"].row if best.data["do"] == "shot" else None}
 
     t0 = time.perf_counter()
@@ -290,7 +317,7 @@ def decisions(spec, style, hands, likeness=1.0) -> list:
     ms = sorted(brain.ms)
     info = {"ticks": len(ms), "p50_ms": round(ms[len(ms) // 2], 4), "p90_ms": round(ms[int(0.9 * (len(ms) - 1))], 4),
             "max_ms": round(ms[-1], 3), "took_s": round(time.perf_counter() - t0, 1),
-            "stats": dict(brain.combat.stats), "lines": len(brain.combat.lines)}
+            "stats": dict(brain.combat.stats), "lines": len(brain.combat.lines), "steps": steps}
     return casts, info
 
 
@@ -399,6 +426,111 @@ def hops_onto(casts, tau_s, kappa, touch_s) -> tuple:
     return n, took, expected, own
 
 
+# ---- the step away (the module's text, step_habit)
+STEP_GRID = [0.005, 0.01, 0.02, 0.03, 0.05, 0.07, 0.1, 0.15, 0.2, 0.3, 0.5, 0.7, 1.0, 2.0]
+
+
+def step_recs(casts, steps, log_habits) -> tuple:
+    """The user's choices between the shots and a step: ([(the value part of each option, s, its touches, its log habit -
+    0 for a step -, which are steps, which one is theirs)], how many of their steps were not on offer). `log_habits(r)`: of
+    the shots offered at r, in order."""
+    out, missed, ends = [], 0, [r["t"] for r in steps]
+
+    def rec(r, opts, mine):
+        rho = max(r["rho"], 1e-9)
+        lh = iter(log_habits(r))
+        step = np.array([o["do"] == "step" for o in opts])
+        out.append((np.array([o["gain0"] / rho - o["secs"] for o in opts]), np.array([float(o["touch"]) for o in opts]),
+                    np.array([0.0 if o["do"] == "step" else next(lh) for o in opts]), step,
+                    next(i for i, o in enumerate(opts) if o is mine)))
+    for r in casts:
+        mine = user_option(r) if r["ok"] and r["kind"] in ROWS else None
+        if mine is not None:
+            ended = any(abs(r["t"] - e) < 0.05 for e in ends)
+            rec(r, [o for o in r["opts"] if o["do"] == "shot" or (o["do"] == "step" and not ended)], mine)
+    for r in steps:
+        opts = [o for o in r.get("opts") or () if o["do"] in ("shot", "step")]
+        mine = next((o for o in opts if o["do"] == "step" and o["side"] == -r["f"]), None)
+        if mine is None:
+            missed += 1
+        else:
+            rec(r, opts, mine)
+    return out, missed
+
+
+def _step_p(rec, tau_s, kappa, price, habit) -> np.ndarray:
+    v, t, h, step, _ = rec
+    u = v / tau_s - price * t + kappa * np.where(step, math.log(max(habit, 1e-9)), h)
+    e = np.exp(u - u.max())
+    return e / e.sum()
+
+
+def step_fit(recs, tau_s, kappa, price) -> tuple:
+    """(the best log likelihood, the step's habit) over STEP_GRID, then twice finer; OnTheEdge at its first or last."""
+    recs = [r for r in recs if r[3].any()]
+    ax = STEP_GRID
+    for fine in range(3):
+        at = [sum(math.log(max(_step_p(r, tau_s, kappa, price, h)[r[4]], 1e-12)) for r in recs) for h in ax]
+        i = int(np.argmax(at))
+        if not fine and i in (0, len(ax) - 1):
+            raise OnTheEdge(f"the fit's best point is on the grid's edge: step_habit {ax[i]:g} (the grid: {ax[0]:g} .. {ax[-1]:g})")
+        best = (at[i], ax[i])
+        ax = sorted({*np.geomspace(ax[max(i - 1, 0)], ax[i], 5).tolist(), *np.geomspace(ax[i], ax[min(i + 1, len(ax) - 1)], 5).tolist()})
+    return best
+
+
+def steps_expected(recs, tau_s, kappa, price, habit) -> tuple:
+    """(the steps the user took among these choices, the steps the choice rule expects)."""
+    return (sum(bool(r[3][r[4]]) for r in recs),
+            float(sum(_step_p(r, tau_s, kappa, price, habit)[r[3]].sum() for r in recs)))
+
+
+def shot_habits(style):
+    """The log habits of the shots offered at a record, as the brain weighs them (the options' own `habit`: combat.py)."""
+    return lambda r: [math.log(max(o["habit"], 1e-9)) for o in r["opts"] if o["do"] == "shot"]
+
+
+def fit_step(d: dict, path, hands) -> dict:
+    """The step away's two numbers into the style dict `d`, whose other numbers stand (the module's text)."""
+    steps = [r for r in user_steps(FIT) if STEP_PX[0] <= r["walked"] <= STEP_PX[1]]
+    d["combat"]["step_px"] = sorted(float(r["walked"]) for r in steps)
+    style = styles.parse(d, path)
+    c = style.choice["combat"]
+    tau_s, kappa, price = c["tau_s"], c["kappa"], style.combat["touch_s"] / c["tau_s"]
+    recs, rows, missed = [], {}, 0
+    for spec in FIT:
+        casts, info = decisions(spec, style, hands)
+        rows[spec], lost = step_recs(casts, info["steps"], shot_habits(style))
+        recs += rows[spec]
+        missed += lost
+    ll, habit = step_fit(recs, tau_s, kappa, price)
+    d["combat"]["step_habit"] = round(habit, 4)
+    d.setdefault("fitted", {})["step"] = {
+        "by": "tools/brain/replay_combat.py", "date": date.today().isoformat(), "on": list(FIT),
+        "n": {"choices": len(recs), "with_a_step": sum(1 for r in recs if r[3].any()),
+              "steps": sum(bool(r[3][r[4]]) for r in recs), "steps_not_offered": missed, "step_px": len(steps)}, "loglik": round(ll, 1)}
+    few = [r for r in recs if r[3].any()]
+    print(f"  THE STEP AWAY: habit {habit:.3f} beside the most usual shot's 1 (log likelihood {ll:.1f} on the {len(few)} choices with a "
+          f"step on offer); {d['fitted']['step']['n']}; px walked p10 / p50 / p90 {q3(d['combat']['step_px'])}")
+    print("  its profile: " + " ".join(f"{h:g}:{sum(math.log(max(_step_p(r, tau_s, kappa, price, h)[r[4]], 1e-12)) for r in few) - ll:+.1f}"
+                                       for h in STEP_GRID))
+    print("  steps a stretch, the user's on offer against the expected: " + "; ".join(
+        "{} {} / {:.1f}".format(s, *steps_expected(r, tau_s, kappa, price, habit)) for s, r in rows.items()))
+    return d
+
+
+def step_only(a):
+    """`step`: the step away's numbers refitted in the style file, nothing else of it touched."""
+    path = styles.path_of(a.style)
+    d = json.loads(path.read_text(encoding="utf-8"))
+    for k in ("step_habit", "step_px"):
+        d["combat"].setdefault(k, FIRST[k])
+    d = fit_step(d, path, hands_lib())
+    if not a.dry:
+        path.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
+    print(f"{path}: the step" + (" - NOT WRITTEN (--dry)" if a.dry else ""))
+
+
 def kills_of(specs) -> list:
     """The style's `casts_a_kill` on these stretches: a recorded character's and mob kind's median casts from a
     target's first cast to its death."""
@@ -487,6 +619,7 @@ def fit(a):
         "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing "
                         "was fitted to them (gap_s and off_s stand only where no hands' style is given)"}
     styles.parse(d, path)
+    fit_step(d, path, hands)
     if not a.dry:
         path.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
     print(f"{path}: combat fitted on {', '.join(FIT)}" + (" - NOT WRITTEN (--dry)" if a.dry else ""))
@@ -561,6 +694,15 @@ def grade(a):
         c = style.choice["combat"]
         n5, took5, exp5, own5 = hops_onto(ok, c["tau_s"], c["kappa"], style.combat["touch_s"])
         row["onto"] = {"offered": n5, "user": took5, "expected": round(exp5, 2), "expected_own_gains": round(own5, 2)}
+        away = [x or any(o["do"] == "step" and o["side"] == -r["f"] for o in r["opts"]) for r, x in zip(front, off)]
+        srecs, missed = step_recs(casts, info["steps"], shot_habits(style))
+        took6, exp6 = steps_expected(srecs, c["tau_s"], c["kappa"], style.combat["touch_s"] / c["tau_s"], style.combat["step_habit"])
+        row["step"] = {"offered_or_step": [sum(away), len(away)], "user": took6, "expected": round(exp6, 2), "not_offered": missed,
+                       "chosen_at_casts": sum(1 for r in ok if r["choice"] and r["choice"]["do"] == "step"),
+                       "on_offer_at_casts": sum(1 for r in ok if any(o["do"] == "step" for o in r["opts"])),
+                       "crossings_on_offer_at_casts": sum(1 for r in ok if any(o["do"] == "cross" for o in r["opts"]))}
+        info["steps"] = len(info["steps"])
+        pooled["away"] += away
         res["stretches"][spec] = row
         for k, v in (("side", side), ("off", off), ("kind", kind), ("opening", opening), ("four", [r["kind"] for r in four])):
             pooled[k] += v
@@ -585,6 +727,10 @@ def grade(a):
         print(f"   4 the user's first casts after an approach, in R: {row['opening']} (n {len(opening)})")
         print(f"   5 a hop onto a surviving mob on offer at {n5} of their casts: taken {took5}, expected {exp5:.2f} "
               f"({own5:.2f} by the brain's own gains)")
+        st = row["step"]
+        print(f"   6 a shot on the user's side, or a step away from a mob on it: {pct(st['offered_or_step'])}; steps: the user's "
+              f"{st['user']} (+ {st['not_offered']} not on offer), expected {st['expected']:.2f}; at their casts a step on offer at "
+              f"{st['on_offer_at_casts']}, chosen at {st['chosen_at_casts']}, a crossing on offer at {st['crossings_on_offer_at_casts']}")
         print(f"     the brain: {info['ticks']} ticks, p50 {info['p50_ms']} ms, p90 {info['p90_ms']} ms, max "
               f"{info['max_ms']} ms; the replay {info['took_s']} s")
         (OUT / f"{spec.replace(':', '_P')}_casts.json").write_text(json.dumps(
@@ -616,7 +762,10 @@ def grade(a):
     o5 = res["stretches"]["JJ2:2"]["onto"]
     ok5 = o5["expected"] <= 1.3 * o5["user"]
     res["rows"]["onto"] = {**o5, "ok": ok5}
-    res["gate_met"] = bool(ok1 and ok2 and ok3 and ok4 and ok5)
+    o6 = res["stretches"]["JJ2:2"]["step"]
+    ok6 = 0.5 * o6["user"] <= o6["expected"] <= 2 * o6["user"]
+    res["rows"]["step"] = {**o6, "offered_or_step": tot("away"), "ok": ok6}
+    res["gate_met"] = bool(ok1 and ok2 and ok3 and ok4 and ok5 and ok6)
     ms = sorted(x["p50_ms"] for x in ms_all)
     print(f"\nTOGETHER: 1 the side {tot('side')}  {'MET' if ok1 else 'MISSED'} (>= 83 % on every graded stretch); "
           f"2 offered {tot('off')}  {'MET' if ok2 else 'MISSED'} (>= 90 %); 3 the kind {tot('kind')}, the best single "
@@ -626,6 +775,8 @@ def grade(a):
           f"(within 0.08 R); each stretch apart: {each_apart}")
     print(f"5 a hop onto a surviving mob, JenkinsJob2's middle third: expected {o5['expected']} against the user's {o5['user']} of "
           f"{o5['offered']}  {'MET' if ok5 else 'MISSED'} (<= 1.3 x theirs)")
+    print(f"6 a shot on the user's side, or a step away from a mob on it: {tot('away')}; steps, JenkinsJob2's middle third: expected "
+          f"{o6['expected']} against the user's {o6['user']}  {'MET' if ok6 else 'MISSED'} (0.5 .. 2 x theirs)")
     print(f"the brain's cost per stretch, p50 ms: {ms}")
     print(f"OPEN LOOP: {'every row MET' if res['gate_met'] else 'a row MISSED'} -> {OUT / 'grade.json'}")
     (OUT / "grade.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
@@ -663,6 +814,9 @@ def main():
     g.add_argument("--style", default="user")
     g.add_argument("--draws", type=int, default=10000)
     g.add_argument("--out", help="the outputs' folder (default: step 2's)")
+    s = sub.add_parser("step")
+    s.add_argument("--style", default="user")
+    s.add_argument("--dry", action="store_true", help="print the fit, write nothing")
     c = sub.add_parser("cases")
     c.add_argument("spec")
     c.add_argument("--n", type=int, default=40)
@@ -670,7 +824,7 @@ def main():
     a = ap.parse_args()
     if getattr(a, "out", None) and a.cmd == "cases":
         globals()["OUT"] = Path(a.out)
-    return {"fit": fit, "grade": grade, "cases": cases}[a.cmd](a) or 0
+    return {"fit": fit, "grade": grade, "step": step_only, "cases": cases}[a.cmd](a) or 0
 
 
 if __name__ == "__main__":

@@ -83,6 +83,8 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
     depth(i, x0, y0, side)   how deep mob i's body is inside the band of that side from (x0, y0), px (a shot's chance
              falls over the style's margin as this gets shallow: value.chance)
     in_band(x0, y0, side)    the mobs a throw to that side from (x0, y0) can hit, nearest first (the band, the near end)
+    surface(xs)              the height (y) of the floor under us at each of those x - on a slope it changes; where the
+             floor has none, or no graph is known: `floor_y` (the step away and the jump over a mob ask it: Combat)
     mob_ok   the seen live mobs (what any box is made of)
     level    THE MOBS AT THE FLOOR'S HEIGHT, either side, nearest first from `x_cast` - indices of the seen live mobs
              whose feet are 75 px above to 110 px below the floor under us (`OurFacts.level`: the up-and-down span of
@@ -299,6 +301,15 @@ class Situation:
     turn: int = 0
     x_turn: float | None = None
     box_turn: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
+    ground: object = field(default=None, repr=False)                            # the map's graph
+
+    def surface(self, xs) -> np.ndarray:
+        """The floor's own height at each x (the module's text)."""
+        xs = np.asarray(xs, np.float64)
+        if self.ground is None or int(self.floor) not in self.ground.index:
+            return np.full(len(xs), self.floor_y)
+        y = np.asarray(self.ground.surface_y([int(self.floor)] * len(xs), xs), np.float64)
+        return np.where(np.isnan(y), self.floor_y, y)
 
     @property
     def hp_share(self) -> float | None:
@@ -534,6 +545,7 @@ class Look:
                 s.x_turn = x_land + s.turn * v * self._turn_s(h, cap)
             s.floor_y = s.y
             g = self.graph
+            s.ground = g
             k = None if g is None else g.index.get(int(s.floor))
             if k is not None and k < len(g.left):
                 s.floor_lo, s.floor_hi = float(g.left[k]), float(g.right[k])

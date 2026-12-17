@@ -469,6 +469,9 @@ class Utility:
     off_deep_px: float = 4.0        # ... this deep inside the band where that share of the offsets is (the mob walks)
     off_min_s: float = 0.007        # a jump-shot's attack key is asked no sooner than this after its jump key: with it
                                     # or before it no jump starts (PLAN-damage 4: 56 cases)
+    step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
+                                    # D4: the user's own steps begin at 13-149 px)
+    step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)

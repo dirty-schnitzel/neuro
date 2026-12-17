@@ -45,7 +45,8 @@ without one the Motor is the shell above, unchanged):
 - An intent names ROLES (gestures.py); the key comes from the profile. The times come from one draw of the library
   (library.py: a whole recorded instance of the wanted context and attack-speed tier, smoothed, carried by the tempo).
 - A jump-shot may name SPANS its draw must fit (`JumpShot.off`, `.lead`, `BackShot.off`: gestures.py): one of the
-  library's instances inside them; a turning tap whose own lead is outside is taken from an instance inside.
+  library's instances inside them; a turning tap whose own lead is outside is taken from an instance inside. So is
+  the walk key's lead of a moving `Jump` (`Jump.lead`).
 - ANCHORS. `anchor=None`: now + a reaction delay (the style's, with half a frame period and the tick's own time
   taken off, never under 0.02 s). `("free", gap)`: the body's free moment - `expect.free_at`, the later of the
   swing's end (the cast's key-down + `us.swing_s`) and the landing (the jump's key-down + `us.takeoff_lag_s` +
@@ -505,7 +506,7 @@ class Motor:
                     step = moving or ex.facing(T) != side
                 if step and not is_down:
                     wup = not moving
-                    span = getattr(intent, "lead", None) if wup else None
+                    span = getattr(intent, "lead", None) if wup or isinstance(intent, G.Jump) else None
                     if "lead" not in d or ("wup" in d) != wup or (span and not span[0] <= d["lead"] <= span[1]):
                         has, lk = (("lead", "wup"), ()) if wup else (("lead",), ("wup",))
                         f = (lib.field(kind, swing, ("lead", "wup", "tgap"), has=has, lacks=lk,

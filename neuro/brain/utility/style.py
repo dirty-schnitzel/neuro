@@ -39,6 +39,8 @@ file, which is a merge of two dicts once both exist.
                    the margins of B3's chance (far_R x the reach at the band's far end, band_px at its upper and
                    lower edges - the star's band itself has none), of the punch zone and of the floor's end; again_s [lo, hi]: the wait before a gesture
                    nobody played is asked again; air_share: the user's share of casts with no mob in the box
+                 step_habit: the habit of a step away from a mob too close, beside the most usual shot's 1 (fitted on
+                   the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
                  choice.combat: {"tau_s", "kappa"} - tau in SECONDS of rho (an EXP of difference means another thing
@@ -170,9 +172,13 @@ def parse(d: dict, path: Path | None = None) -> Style:
         ap = _need(combat, "approach_R", cw, list)
         if not ap or not all(isinstance(x, (int, float)) and x >= 0 for x in ap):
             raise StyleError(f"{cw}: `approach_R` is not a list of distances in units of the reach")
-        for k in ("keep", "touch_s", "touch_px", "turn_s", "far_R", "band_px", "punch_px", "edge_px", "air_share"):
+        for k in ("keep", "touch_s", "touch_px", "turn_s", "far_R", "band_px", "punch_px", "edge_px", "air_share",
+                  "step_habit"):
             _need(combat, k, cw, (int, float))
-        combat = {**combat, "approach_R": sorted(float(x) for x in ap), "again_s": _range(combat, "again_s", cw)}
+        px = _need(combat, "step_px", cw, list)
+        if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
+            raise StyleError(f"{cw}: `step_px` is not a list of distances, px")
+        combat = {**combat, "approach_R": sorted(float(x) for x in ap), "step_px": sorted(float(x) for x in px), "again_s": _range(combat, "again_s", cw)}
         _need(_need(d, "choice", where, dict), "combat", where + " choice", dict)
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:

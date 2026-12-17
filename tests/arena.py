@@ -51,6 +51,12 @@ THE GATE'S NUMBERS (`report`):
   touches    the touches, `hits_taken` the hits among them, `touches_a_kill` (None: no kill)
   dead       THE DEAD ZONE: the seconds we stood with the body free, no walk key asked down, no shot on offer and a
              mob at the floor's height within DEAD_PX of us: `s` together, `longest`, `stretches` each
+  steps      (PLAN-damage D-3) THE STEP AWAY and the jump over a mob: `n` / `crossings`; of the steps whose walk key went down
+             and came up at the step's end (not held on into a walk: `went_on`), `px` = our way from its down to 0.05 s after
+             its up (as the user's recorded steps were measured) and `hold`, p10 / p50 / p90, `in_swing` = the share whose
+             key went down inside a swing; `clear` = by how much
+             each crossing was forecast to clear the mob's body, px; `touched` = the steps and the crossings with a touch
+             before the next cast. Their walk key is no approach's
   falls      the landings off the floor we hunt on, a hit's flights apart (`fell`: the run ended out of the map)
   air        the casts that found no live mob's body in the star's band in front where the game took the attack
              key, as a share of the casts
@@ -61,7 +67,7 @@ THE GATE'S NUMBERS (`report`):
              go for nothing / swapped for the other side's while its mob was still seen, alive and beyond the distance
              drawn for it; `drawn_again` = a new distance drawn for the mob we were already walking up to; `presses` =
              the approach's own walk key presses with their hold (a press is the approach's when the last intent for
-             that key before its key-down was a `Walk`), and for each under 0.2 s WHY it was let go (`short_why`:
+             that key before its key-down was a `Walk`, and not a step away's), and for each under 0.2 s WHY it was let go (`short_why`:
              "new shot" = the rule's own case, readings (a) and (b) of 2026-12-12; "at its distance" = the
              approach's own arrival, allowed by the user 2026-12-12; `_approach`); `px_s` = our way
              over the approaches' time, an approach
@@ -180,6 +186,7 @@ class Arena:
         self.plays: list = []
         self.intents: list = []                 # (when, the intent) of every Walk and Play
         self.flips = Counter()
+        self.steps: list = []                   # every step away and crossing (the module's text, `steps`)
         self.approaches: list = []              # [from, x then, until, x then] of each approach (the module's text)
         self._ap = None
         self.endings: dict = {}                 # tick -> why an approach's walk key was let go there (`_approach`)
@@ -374,8 +381,11 @@ class Arena:
     def _send(self, key, up) -> None:
         self._world(self.now[0])
         role = self.key_role[key]
-        self.sent.append({"t": self.now[0], "role": role, "down": not up})
+        rec = {"t": self.now[0], "role": role, "down": not up, "x": self.sim.b.x, "swing": self.now[0] < self.swing_until}
+        self.sent.append(rec)
         self._key(role, not up)
+        if up and role in G.WALK:
+            self._later(self.now[0] + 0.05, lambda: rec.update(x=self.sim.b.x))
 
     def _world(self, until: float) -> None:
         """The world up to `until`, in steps of DT at most."""
@@ -472,8 +482,13 @@ class Arena:
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
         c = self.brain.combat
-        was_walk, was_ap, was_passed = c.walk, c.approach, set(c.passed)
+        was_walk, was_ap, was_passed, was_step = c.walk, c.approach, set(c.passed), c.step
         acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
+        if c.step is not None and c.step is not was_step:
+            o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
+            self.steps.append({"t": tk, "x": us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
+        elif was_step is not None and c.step is None and self.steps:
+            self.steps[-1]["over"] = tk
         self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed)
         self._dead_zone(self.brain.situation)
         if stop is not None:
@@ -541,16 +556,36 @@ class Arena:
                 self.flips["drawn_again"] += 1
         offered = any(o.data["do"] == "approach" for o in c.opts)
         if self._ap is None:
-            if any(type(a).__name__ == "Walk" and a.side for a in acts):
+            if c.approach is not None and any(type(a).__name__ == "Walk" and a.side for a in acts):
                 self._ap = [tk, x, None, None]
         elif "Play" in names or not (offered or (c.walk and c.approach is not None)):
             self._ap[2:] = [tk, x]
             self.approaches.append(self._ap)
             self._ap = None
 
+    def steps_report(self) -> dict:
+        side, q = {"left": -1, "right": 1}, lambda v: [round(float(x), 3) for x in sorted(v)]
+        away, cross = ([x for x in self.steps if x["do"] == k] for k in ("step", "cross"))
+        for x in away:
+            d = next((e for e in self.sent if e["t"] >= x["t"] and e["down"] and side.get(e["role"]) == x["side"]), None)
+            u = d and next((e for e in self.sent if e["t"] > d["t"] and not e["down"] and e["role"] == d["role"]), None)
+            x["went_on"] = not (u and u["t"] <= x.get("over", -1.0) + 0.15)
+            if not x["went_on"] and d["t"] - x["t"] < 0.2:      # (its key was not down already: a step on from a walk)
+                x.update(walked=abs(u["x"] - d["x"]), hold=u["t"] - d["t"], in_swing=d["swing"])
+        for x in self.steps:
+            nxt = next((c["t"] for c in self.casts if c["t"] > x["t"]), math.inf)
+            x["touched"] = any(x["t"] <= t < nxt for t, _ in self.touches)
+        made = [x for x in away if "walked" in x]
+        at = lambda k: [q(x[k] for x in made)[round(p * (len(made) - 1))] for p in (0.1, 0.5, 0.9)] if made else None      # noqa: E731
+        return {"n": len(away), "went_on": sum(x["went_on"] for x in away), "crossings": len(cross), "px": at("walked"), "hold": at("hold"),
+                "in_swing": round(sum(x["in_swing"] for x in made) / len(made), 3) if made else None,
+                "clear": [round(x["clear"], 1) for x in cross], "touched": [sum(x["touched"] for x in away), sum(x["touched"] for x in cross)],
+                "touch_forecast": [sum(x["touch"] >= 1 for x in away), sum(x["touch"] >= 1 for x in cross)]}
+
     def approach_report(self) -> dict:
         side = {"left": -1, "right": 1}
         presses, down, short = [], {}, []
+        away = {x["t"] for x in self.steps}
         ends = sorted(self.endings)
         for e in self.sent:
             if e["role"] not in side:
@@ -561,7 +596,7 @@ class Arena:
                 t0 = down.pop(e["role"])
                 last = next(((t, a) for t, a in reversed(self.intents) if t <= t0 and (
                     type(a).__name__ == "Play" or a.side == side[e["role"]])), (None, None))
-                if type(last[1]).__name__ == "Walk":
+                if type(last[1]).__name__ == "Walk" and last[0] not in away:
                     presses.append(round(e["t"] - t0, 4))
                     if e["t"] - t0 < 0.2:       # why it was let go: the last ending after its own Walk, before its up
                         tk = next((t for t in reversed(ends) if last[0] < t <= e["t"]), None)
@@ -672,7 +707,7 @@ class Arena:
                 "falls": sum(1 for x in self.landings if x["what"] != "hit" and not x["floor"]) + (self.fell is not None),
                 "fell": self.fell,
                 "stuck": c.stats["stuck"], "stats": dict(c.stats), "refused": self.door.refused,
-                "approach": self.approach_report(),
+                "approach": self.approach_report(), "steps": self.steps_report(),
                 "confirmed": dict(self.door.confirmed), "missed": self.door.missed,
                 "late_landings": self.door.late_landings,
                 "down_at_end": sorted(self.motor.held()),

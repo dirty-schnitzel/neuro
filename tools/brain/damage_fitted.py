@@ -76,47 +76,54 @@ def hands(a) -> list:
     return lines
 
 
+def bot_run(run):
+    """A live run's tick record and keys through today's brain in open loop (damage_bot_replay.py's way: no HP meters, the
+    mobs' nodes by the surface under them) -> after every tick (t, the tick's record, the Combat goal, the Situation)."""
+    from arena import Arena
+    ar = Arena("JenkinsJob2", power=48, humanize=False)     # (its registry, graph and brain: the run's character and map)
+    ar.reg.put("us.takeoff_lag_s", 0.025, "s", "the run's (damage_offset_bot.py)")
+    b, g, c = ar.brain, ar.graph, ar.brain.combat
+    c.live = False
+    ids = [int(n) for n, k in g.index.items() if k < len(g.left)]
+
+    def node(x, y):
+        best = min(((abs(float(g.surface_y([n], [x])[0]) - y), n) for n in ids
+                    if g.left[g.index[n]] <= x <= g.right[g.index[n]]), default=(99, 0))
+        return best[1] if best[0] < 30 else 0
+    keys = sorted((json.loads(x) for x in open(RUNS / run / "keys.jsonl", encoding="utf-8")), key=lambda e: e["t"])
+    kt, k, last, floor = [e["t"] for e in keys], 0, None, 0
+    for line in open(RUNS / run / "ticks.jsonl", encoding="utf-8"):
+        d = json.loads(line)
+        t, tr = d["obs"]["t"], (d.get("timings") or {}).get("track")
+        k1 = bisect.bisect_right(kt, t)
+        ks, k = keys[k:k1], k1
+        if not tr or not tr.get("us"):
+            continue
+        x, y, place, face = tr["us"]
+        vx = 0.0 if last is None or t - last[0] > 0.2 else (x - last[1]) / (t - last[0])
+        last = (t, x)
+        if place == "stand":
+            floor = node(x, y) or floor
+        o = d["obs"]
+        us = {"seen": True, "x": x, "y": y, "place": place, "node": floor, "from_node": floor, "facing": face, "vx": vx,
+              "hp": [o["hp_now"], o["hp_max"]], "mp": [o["mp_now"], o["mp_max"]], "exp": o["exp_points"], "slots": {}}
+        ms = [SimpleNamespace(id=m[0], kind=m[1], x=m[2], y=m[3], node=node(m[2], m[3]), state=m[5], seen=m[6], hp=None,
+                              confirmed=True) for m in tr["mobs"]]
+        b.step(t, us, ms, [{"t": e["t"], "key": e["key"], "down": e["down"]} for e in ks], [])
+        yield t, d, c, b.situation
+
+
 def dry(a) -> list:
     from arena import Arena
     cases = [r for r in pickle.load(open(DAMAGE / "offset" / "bot_v3.pkl", "rb")) if not r["presumed"]
              and r["run"] != "utility_step2b1" and r["reacted"] is False and r["alive"] and not r["own_held"] and r["pool_any"]]
     lines, good = [], 0
     for run in ("utility_step2b1b", "utility_step2b1b_2"):
-        ar = Arena("JenkinsJob2", power=48, humanize=False)     # (its registry, graph and brain: the run's character and map)
-        ar.reg.put("us.takeoff_lag_s", 0.025, "s", "the run's (damage_offset_bot.py)")
-        b, g, c = ar.brain, ar.graph, ar.brain.combat
-        c.live = False
-        ids = [int(n) for n, k in g.index.items() if k < len(g.left)]
-
-        def node(x, y):
-            best = min(((abs(float(g.surface_y([n], [x])[0]) - y), n) for n in ids
-                        if g.left[g.index[n]] <= x <= g.right[g.index[n]]), default=(99, 0))
-            return best[1] if best[0] < 30 else 0
-        keys = sorted((json.loads(x) for x in open(RUNS / run / "keys.jsonl", encoding="utf-8")), key=lambda e: e["t"])
-        kt, k, last, floor = [e["t"] for e in keys], 0, None, 0
         mine = sorted((r for r in cases if r["run"] == run), key=lambda r: r["tj"])
         found: dict = {}
-        for line in open(RUNS / run / "ticks.jsonl", encoding="utf-8"):
-            d = json.loads(line)
-            t, tr = d["obs"]["t"], (d.get("timings") or {}).get("track")
-            k1 = bisect.bisect_right(kt, t)
-            ks, k = keys[k:k1], k1
-            if not tr or not tr.get("us"):
-                continue
-            x, y, place, face = tr["us"]
-            vx = 0.0 if last is None or t - last[0] > 0.2 else (x - last[1]) / (t - last[0])
-            last = (t, x)
-            if place == "stand":
-                floor = node(x, y) or floor
-            o = d["obs"]
-            us = {"seen": True, "x": x, "y": y, "place": place, "node": floor, "from_node": floor, "facing": face, "vx": vx,
-                  "hp": [o["hp_now"], o["hp_max"]], "mp": [o["mp_now"], o["mp_max"]], "exp": o["exp_points"], "slots": {}}
-            ms = [SimpleNamespace(id=m[0], kind=m[1], x=m[2], y=m[3], node=node(m[2], m[3]), state=m[5], seen=m[6], hp=None,
-                                  confirmed=True) for m in tr["mobs"]]
-            b.step(t, us, ms, [{"t": e["t"], "key": e["key"], "down": e["down"]} for e in ks], [])
+        for t, d, c, s in bot_run(run):
             if not any(ch["goal"] == "combat" and "shot" in ch["chosen"] for ch in ((d["timings"].get("u") or {}).get("choices") or ())):
                 continue
-            s = b.situation
             for n, r in enumerate(mine):
                 if 0.0 <= r["tj"] - t <= 1.0:
                     js = c.aims(s).get((NAMES[r["kind"]], r["f"]), ())

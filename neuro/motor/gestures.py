@@ -31,7 +31,8 @@ The intents:
 A SHOT DRAWN TO FIT ITS TARGET (PLAN-damage D3; the brain's, from where the mob stands in the star's band): `off` =
 (lo, hi), s: the attack key this long after the jump key - one of the user's own chords inside that span; `lead` =
 (lo, hi), s: the turning tap's walk key this long before the jump key (a JumpShot that is not `moving` and presses its
-own walk key), likewise. None, or a span none of the recorded instances fits: the free draw.
+own walk key), likewise. None, or a span none of the recorded instances fits: the free draw. A moving `Jump` takes a `lead`
+too (PLAN-damage D4, the jump over a mob): its own walk key this long before the jump key.
 
 `events(intent, draw, swing)` -> [(seconds from the anchor, role, up)]: the anchor is the gesture's first action
 key-down (a chord's jump key, a shot's attack key, a burst's first press); the walk key's own down comes BEFORE it
@@ -104,6 +105,7 @@ class Jump:
     moving: bool = False
     step: bool | None = None
     ctx: str | None = None              # "rope" / "drop": a jump made to grab a rope or to drop down (its own hold)
+    lead: tuple | None = None
     kind = "jump"
 
 

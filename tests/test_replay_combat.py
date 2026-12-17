@@ -71,3 +71,41 @@ def test_the_fit_counts_the_touches_with_the_casts_a_kill_it_has_fitted(monkeypa
     with pytest.raises(Seen) as e:
         rc.fit(SimpleNamespace(style="user", dry=True, decide=None, why=""))
     assert e.value.args == (4.0, 1.0)                                   # a target's first cast counts, the median
+
+
+# ---- the step away's habit (PLAN-damage D4) ------------------------------------------------------------------------
+def step_choices(habit, n=5000, seed=2, tau=4.0, kappa=1.0, price=1.2):
+    """`n` choices between 3 shots and a step (not on offer at every one), drawn by the choice rule itself."""
+    rng, out = np.random.default_rng(seed), []
+    for _ in range(n):
+        has = rng.random() < 0.7
+        v, t = rng.normal(0, 3, 3 + has), rng.integers(0, 2, 3 + has).astype(float)
+        h = np.append(np.log([1.0, 0.5, 0.2]), [0.0] * has)
+        step = np.array([False] * 3 + [True] * has)
+        u = v / tau - price * t + kappa * np.where(step, np.log(habit), h)
+        e = np.exp(u - u.max())
+        out.append((v, t, h, step, int(min((rng.random() > np.cumsum(e / e.sum())).sum(), 2 + has))))
+    return out
+
+
+def test_the_steps_habit_is_the_one_the_choices_were_made_with():
+    recs = step_choices(0.3)
+    ll, habit = rc.step_fit(recs, 4.0, 1.0, 1.2)
+    assert habit == pytest.approx(0.3, rel=0.15) and ll < 0
+    took, expected = rc.steps_expected(recs, 4.0, 1.0, 1.2, habit)
+    assert took == sum(bool(r[3][r[4]]) for r in recs) and expected == pytest.approx(took, rel=0.05)
+    with pytest.raises(rc.OnTheEdge, match="step_habit"):
+        rc.step_fit(step_choices(1e-6), 4.0, 1.0, 1.2)
+
+
+def test_the_steps_choices_are_the_users_casts_and_their_steps():
+    """A cast that ends a step was no choice between the shots and a step; a step at whose moment none was on offer is no
+    choice at all, and is counted."""
+    def opt(do, side, **kw):
+        return {"do": do, "side": side, "gain0": 2.0, "secs": 1.0, "touch": 0, "habit": 0.5, **({"row": rc.ROWS["ground"]} if do == "shot" else {}), **kw}
+    cast = lambda t: {"ok": True, "kind": "ground", "f": 1, "t": t, "rho": 2.0, "opts": [opt("shot", 1), opt("step", -1), {"do": "wait"}]}      # noqa: E731
+    steps = [{"t": 2.0, "f": 1, "rho": 2.0, "opts": [opt("shot", 1), opt("step", -1)]},
+             {"t": 5.0, "f": 1, "rho": 2.0, "opts": [opt("shot", 1), opt("step", 1)]}]
+    recs, missed = rc.step_recs([cast(1.0), cast(2.0)], steps, lambda r: [0.0 for o in r["opts"] if o["do"] == "shot"])
+    assert [r[3].tolist() for r in recs] == [[False, True], [False], [False, True]] and [r[4] for r in recs] == [0, 0, 1]
+    assert missed == 1 and recs[0][0].tolist() == [0.0, 0.0]            # 2 EXP / rho 2 - 1 s

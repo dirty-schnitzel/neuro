@@ -11,6 +11,7 @@ The plan's own numbers (PLAN-damage.md) were made on commit 8b1d94b: run it from
 
 SINCE STEP D-2 `timed` and `tap` are in neuro/ too (Combat's `aims` and `tap`) and the boxes this file patches are gone:
 with any switch on it runs only from a copy of commit 0bf444a. What D-2 measures: tools/brain/damage_fitted.py.
+SINCE STEP D-3 `step` is too (Combat's `_steps`, its habit fitted by replay_combat.py). What D-3 measures: damage_step.py.
 
 SWITCHES
   timed    THE ATTACK KEY TIMED IN THE JUMP. A jump-shot's band is asked for over the offsets THE HANDS HOLD (the pool

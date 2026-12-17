@@ -16,6 +16,8 @@ The gate's rows (tests/arena.py `report` says how each is measured):
   air      the casts with no live mob's body in the star's band in front: a share <= the style's `air_share`
   back     (step 2a) the backward jump-shots' share of the casts, reported; their landings off the floor: 0
   stuck, falls   (PLAN-damage D-1) 0 each: no 10 s of nothing with a mob known, no jump that lands off the floor
+  dead     (PLAN-damage D-3) the longest wait in the dead zone under 0.5 s; reported: the steps away and the jumps over a mob
+           (how far, how long held, how many with a touch before the next cast), each character's together at the end
   touches  (PLAN-damage D-1) reported a run: touches, the hits among them, touches a kill, the seconds waited in the
            dead zone. `--beside FILE`: another brain's arena.json made in the same arena - a character's touches over
            its kills, its seeds together, against that file's; with `--cut`, a share a character (JenkinsJob2, the
@@ -82,7 +84,7 @@ def main():
             rh, j, air = r["rhythm"], r["jumps"], r["air"]
             bk = r["back"]
             ok = (rh["all"]["apart"] is not None and rh["all"]["apart"] <= 0.03 and j["early"] == 0
-                  and air["share"] <= air["habit"] and bk["off_floor"] == 0 and r["stuck"] == r["falls"] == 0)
+                  and air["share"] <= air["habit"] and bk["off_floor"] == 0 and r["stuck"] == r["falls"] == 0 and r["dead"]["longest"] < 0.5)
             ok_all &= ok
             res[f"{who} seed {seed}"] = {**r, "met": ok}
             kinds = ", ".join(f"{k} {v}" for k, v in sorted(r["kinds"].items(), key=lambda kv: -kv[1]))
@@ -105,6 +107,9 @@ def main():
             d = r["dead"]
             print(f"   touches {r['touches']} = {r['touches_a_kill']} a kill, hits {r['hits_taken']}; waited in the dead zone "
                   f"{d['s']} s (the longest {d['longest']}); falls {r['falls']}" + (f" ({r['fell']})" if r["fell"] else ""))
+            q = r["steps"]
+            print(f"   steps away {q['n']} ({q['went_on']} went on walking; px {q['px']}, held {q['hold']}, the key inside the swing {q['in_swing']}; touched "
+                  f"{q['touched'][0]}), jumps over a mob {q['crossings']} (clear by {q['clear']}; touched {q['touched'][1]})")
     print("touches a kill, the seeds together:")
     old = json.loads(Path(a.beside).read_text(encoding="utf-8")) if a.beside else None
     for n, who in enumerate(WHO):
@@ -117,6 +122,10 @@ def main():
             if a.cut:
                 ok_all &= less >= a.cut[n]
                 line += f" (>= {100 * a.cut[n]:g} %)  {'MET' if less >= a.cut[n] else 'MISSED'}"
+        rows = [r for k, r in res.items() if k.startswith(who + " seed ")]
+        line += (f"; falls {sum(r['falls'] for r in rows)}, the longest dead wait {max(r['dead']['longest'] for r in rows)} s, "
+                 f"casts at nothing <= {max(r['air']['share'] for r in rows):.3f}, steps {sum(r['steps']['n'] for r in rows)}, jumps over "
+                 f"{sum(r['steps']['crossings'] for r in rows)}")
         print(line)
     out.mkdir(parents=True, exist_ok=True)
     (out / "arena.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
