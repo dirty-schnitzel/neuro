@@ -341,6 +341,8 @@ simulation: 0.8 %), never more than 3.1. Pictures: `F:\dev\maple-corpus\work\car
 **ACCEPTED by the user 2026-12-18 ("I accept missed rows"): mobs found 97.39 % and extra 0.47 % on the exact simulation, as measured; step 2 is
 CLOSED.** For step 3 (the plan manager): its tracker rows were set on the float simulation too (live mobs 96.4 against 97.5, 1.1 points of the 1.5
 allowed), so it reports them both on the whole capture and without the buddy list's frames 2925-3182, and says which misses come from step 2's two causes.
+Step 3's live map (the user, 2026-12-18): **The Rain-Forest East of Henesys** (10001070; no weather clouds; walk3's stay there: finding 5's
+"Real, walk3, The Rain-Forest", 27.9 ms p99 with 6 ticks over 33.3 from a hotkey cell under a cooldown - step 3's fix).
 
 **Found on the way: 6 of the 2,082 drop pictures cannot be found through the card, even lying alone** - Sword, Lionheart, Composite Bow, Blossom Antennae, Moonlight
 Antennae always, Mokbi Throwing Stars on one of the two column parities. They are thin: fewer than 16 features for the vote. The prototype has the same.
