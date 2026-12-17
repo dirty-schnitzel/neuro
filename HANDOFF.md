@@ -144,7 +144,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **Step 5b, to look at** (the plan, "Step 5b, 2026-11-29"): the corpse check made exact (step 5's loose check listed 3
   pairs on the assassin captures - each two mobs on the sheets `...\step5b\sheets\<cap>_corpse.png`); two rules came
   from the first chance run's cases (a meter fall taken back = a misread; no pad around a box measured at the key-down).
-- **PLAN-damage, two proposals before D-2** (end of "Step D-1, 2026-12-17"): the habit table refitted at D-2's start; D-3's touches row on 20 seeds. **Promised by the user: the `--label star-shape` footage** (PLAN-utility "2b-0, measured", line 9), for PLAN-damage D-5 (part E for D-3); what to record: PLAN-damage.md, "Footage asked of the user". `origin/dev`'s HANDOFF.md is the plan manager's copy.
+- **Promised by the user: the `--label star-shape` footage** (PLAN-utility "2b-0, measured", line 9), for PLAN-damage D-5 (part E for D-3); what to record: PLAN-damage.md, "Footage asked of the user". `origin/dev`'s HANDOFF.md is the plan manager's copy.
 - **The fade-in measured: 0.82 s** (v83 E3: 0.32; PLAN-tracker "Step 3b, try 2") - into game_rules.md E3? (not asked)
 - Footage welcome: the tracker plan's ("Footage asked of the user": a map with flying mobs), PLAN-moving-scenery's for its steps 6-7 (and its last section's questions, if open), more walks (`record --label NAME`, chat minimized).
 - The "explained" reading of PLAN-data's stop rule (REPORT-track-before.md 3), to confirm or change.
