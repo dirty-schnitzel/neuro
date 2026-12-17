@@ -276,7 +276,30 @@ the card, 60 a second (raw YUY2) -> the newest frame's game window -> GPU: K
 | The window's place on farm2 (100 s, 300 s) and walk3 (300 s, 800 s) | (263, 142) on all four | right: **MET** |
 | A recording read back (50 frames over 3 chunk files, a synthetic desktop) | 50 of 50 byte for byte | = the bytes that came in: MET offline, the live row waits |
 | Keys (forward's rule driven, 100 presses + a held key) | 200 lines for 100 presses, the held key once, its end marked; nothing without a recording | each once, none added: MET offline, the live row waits |
-| Live: rate, beat, age at 30 looks, drags, read-back, 100 presses, the window's delay, 2 minutes of play | - | the user's 20 minutes |
+
+**The live part, 2026-12-17** (the user; the PC quiet; outputs `F:\dev\maple-corpus\work\card-perception\step1\`: `a`, `b_delay`, `c`). **Every row MET but
+one: the beat, 1 frame of 39,576.** The main run `c`: 660 s of `record --card --looks 30`, its window on the play screen:
+
+| Row | Measured | The plan |
+|---|---|---|
+| Rate | 59.999 a second over 39,576 frames, none missing, none dropped | 59.9-60.0: **MET** |
+| No frame off the card's beat by more than 2 ms (the 2 s line, reading 1) | **1 of 39,576: 4.05 ms late** (gaps 20.8 then 12.7 ms, at 86 s); p99 0.50 ms | none: **MISSED** |
+| Age at 30 looks a second | 19,789 looks: p50 8.5, p99 15.0, max 16.9 ms | none older than 34: **MET** |
+| A recording read back | 39,576 of 39,576 frames byte for byte (CRC) | all: **MET** |
+| The window's place, dragged | 5 places held 13 s or more: (305, 97), (499, 57), (501, 253), (47, 83), (466, 60), odd and even; the bar 1.000 / 1.000 as the model's; both corners right to the pixel by eye; lost only while something covered the bar | right: **MET** |
+| 100 presses through `neuro forward` | 120 digits typed, 120 downs and 120 ups, in order; Notepad on the second PC shows column 121. The whole run: 325 presses, 650 lines, none twice, none without its pair | each once, none added: **MET** |
+| The window's delay while recording (key -> screen, 120 presses each, 8 starts in two alternating rounds, none unseen) | **75.2 / 82.8 ms** p50 / p90 (max 117.9) against `card_view.py`'s **75.9 / 83.9** (max 93.3); the difference's 95 % range over the starts -4.8 to +3.1 at p50 | no more than the viewer the user plays by: **MET**. The bar was ffplay's; the user, 2026-12-17: "go with card view" (they no longer play by ffplay; P4: it is slower) |
+| 2 minutes of play | "some lines as usual but nothing too noticable, felt just like card view" | the user's word: **MET** |
+
+- **The late frames are not ours:** a bare loop that only reads the card has them too (1 in 180 s with other sessions on 6.5 cores, 5.1 ms; 0 in 90 s quiet);
+  the delay runs had 1 in 7,381 (3.9 ms). Not Python's garbage collector (each collection logged: none near a late frame). The cause is not known.
+- **Finding 6's other way, the time taken from the steady beat, does not mend the row:** tried offline on the same arrivals (a causal line through the last 60 frames): the
+  late frame 2.02 ms off instead of 4.03, so still 1 over 2 ms, and p99 0.79 instead of 0.50. Not built.
+- **For the user (the stop rules: no workaround):** accept the row as measured, or not. The session's reading: accept - one frame in 11 minutes whose time is 4 ms late changes
+  nothing the trackers read (a look comes every 33 ms); its picture is whole.
+- **Found on the way:** the card ran at 61.3 frames a second from 09:29 until its USB cable was replugged (PLAN-second-pc, "The card ran at 61.3"): read the rate before any
+  footage. `neuro forward` started from the main folder (`dev`) logs no keys, and only a line in the recorder's console says so: start it from this worktree, and
+  look for its line "a card recording runs: your keys -> ...". The whole desktop of the second PC is in the recording: private windows closed first.
 
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
@@ -340,5 +363,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 
 ## Status
 APPROVED 2026-12-15 (the four answers above). The delay session is done
-(2026-12-16; PLAN-second-pc, P4). **Step 1: built and its offline rows MET (2026-12-17, "Step 1, the build"); its live rows
-wait for the user's 20 minutes with the card.**
+(2026-12-16; PLAN-second-pc, P4). **Step 1: DONE but for one word of the user's (2026-12-17, "The live part"): every
+row MET but the beat, 1 frame of 39,576 more than 2 ms late. Next: that word, then step 2 (Opus, high), in this worktree.**

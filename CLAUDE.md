@@ -74,6 +74,7 @@ lives: the last section.
 .venv\Scripts\python -m neuro serve runs\v2 [--frames-png | --video]   # stays loaded: F7 hunt, F8 stop, F5 / F6 record -> the bank, Ctrl+C quit
 .venv\Scripts\python -m neuro run runs\v2\NAME --seconds 180 [--frames-png] [--brain utility --character NAME [--likeness L]]
 .venv\Scripts\python -m neuro record [--label NAME]              # the user plays -> the bank (F7 / F8); no perception, nothing pressed
+.venv\Scripts\python -m neuro record --card [OUT]               # the second PC's game through the card, every frame + its window; closing it ends it
 .venv\Scripts\python -m neuro goto OUT [--to P [X]]              # movement test
 .venv\Scripts\python -m neuro assets build                       # client export -> assets/mcw (assets/README.md)
 .venv\Scripts\python -m neuro assets scene                       # -> assets/scene, every map (not in git)
@@ -98,6 +99,7 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | `motor/` | the execution layer (PLAN-motor.md; `--motor new` on run / serve / goto, the KeyDriver stays the default): `clock.py` the key clock (a thread: each key event written at its due time), `motor.py` the Motor (the KeyDriver's verbs, the board's heartbeat from `motor.tick`, the bot's keys -> keys.jsonl and the tracker) |
 | `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py`; `utility/` the utility brain (PLAN-utility.md, `--brain utility`: `situation.py`, `value.py`, `tiers.py`, `potion.py`, `style.py` reading `../styles/<name>.brain.json`) |
 | `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `hunt_utility.py` (the utility brain's, on the tracker's state and the Motor), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `goto.py` |
+| `card/` | the game seen through the capture card (PLAN-card-perception.md): `space.py` the card's model, `source.py` its frames + the game window found, `view.py` the live window, `record.py` `record --card`, `keys.py` `neuro forward`'s keys in it |
 | `gamedata.py`, `livemap.py` | `assets build`; the console map |
 
 ## Measuring
