@@ -290,6 +290,25 @@ the second and third always worked. The same at 08:26 and 08:27, before the firs
   send or a suspended USB link with its own status; if it is the suspend, wake the link and wait before the first key. A reflash, not OK'd yet.
 - Data: `F:\dev\maple-corpus\work\second-pc\delay\settings\9_over_time\` (`series.jsonl`: one line a measurement; `scripts\`: the series, the single-M check, the fit).
 
+#### The card ran at 61.3 frames a second, 2026-12-17
+**The card's rate can jump by itself, and only cutting its power put it right.** Read from the arrival times of every kept run (`card_*.series.npy`)
+and by a bare PyAV loop (20 to 90 s):
+
+| State | Frames a second |
+|---|---|
+| Every run of 2026-12-15 to 12-17 09:29 (`9_over_time` m08_r2 is the last) | 59.97-60.01 |
+| From m08_r3 (09:29) to the series' end, 9 runs | 61.22-61.30 |
+| 10:44, two reads | 61.28 / 61.31 |
+| 10:51, the second PC's output set from 59.940 to 60 Hz | 61.29 / 61.26 |
+| The card's video device disabled and enabled again in this PC's Windows | 61.28 / 61.31 |
+| **10:54, its USB cable unplugged and plugged back in** | **59.97 / 60.00** |
+
+- **What it shows:** the state sat in the card (or in what the replug makes the card and the second PC agree on again), not in our reader or
+  this PC's driver. What set it off is NOT known: nobody reported touching anything at 09:29.
+- **How to tell:** the arrivals' rate; the driver's own timestamp is a counter and hides it (60.017 in the fast state, 60.000 in the good one). The frames came evenly in
+  both. So the rate is read before any footage or timing; off 60 = replug the card's USB cable.
+- **The delay of the same hour did not change with it:** p50 87.9-90.2 before the jump, 88.7-91.4 from the row it falls in.
+
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
 planes, exact on 120 frames; the whole 1920x1080 desktop, the game's client area at 263,142). Neuralz, Rogue lv 11, from
