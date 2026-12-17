@@ -1,7 +1,7 @@
 # PLAN-damage: taking fewer touches - spacing with a mob that will survive the cast
 
-**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is BUILT and STOPPED at its
-gate, uncommitted ("Step D-1, 2026-12-17"): three questions wait for the user.** Written by the damage plan session
+**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is BUILT and ACCEPTED by
+the user as measured ("Step D-1, 2026-12-17"), uncommitted until "D-1, the close"; then D-2.** Written by the damage plan session
 (Fable; worktree `utility-build`, on f8bc50c). Nothing is built in `neuro/` or `tests/`. Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
 `F:\dev\maple-corpus\work\utility-plan\damage\` (called `damage\` below).
@@ -197,6 +197,12 @@ Not run, because of the stop: the whole suite, a `bot speed` comparison, the com
 - **For the user:** (1) D-1 accepted as measured, JenkinsJob2's row by the 20 seeds? The final state is then 24.0 % for 25. (2) The
   `DRY` mark comes off in D-2, not here? (3) The rho-0 fix (a floor, so a touch keeps its price): in D-2, or left? After the answers:
   the whole suite, `bot speed`, the commit, the lines for PLAN-utility.md.
+- **ANSWERED by the user 2026-12-17 ("I accept the 3 suggestions"):** (1) D-1 accepted as measured, read on the 20 seeds: JenkinsJob2
+  27.5 %, the reference 24.7 %, the final state 24.0 % for its 25. (2) The `DRY` mark stays here and comes off in D-2 (correction 3 was
+  the manager's misjudgement: it rested on one seed of the prototype). (3) The rho-0 fix is D-2's.
+- **PROPOSED by the manager for D-2 and D-3, for the user's word before D-2 starts:** (a) the habit table is refitted at D-2's START,
+  not in D-3: the refit alone moves the open loop's kind row by about -5 (321 -> 316), and in D-3 it would read as a row under D-2's
+  that D4 did not cause; (b) D-3's touches-a-kill row is read on 20 seeds: on 3 it fails by chance, as here.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
@@ -247,7 +253,7 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
 - **The step table, "Damage":** D-1 to D-5 with these gates; 2b-2's slope cases are D-5's.
 
 ## Session prompts (Opus, high; each ends with the `handoff` skill)
-**D-1, the close** (Opus, medium; after the user's answers, which go under the step). "Work in the `utility-build` worktree; it holds
+**D-1, the close** (Opus, medium; the user's answers are under the step). "Work in the `utility-build` worktree; it holds
 D-1's uncommitted build (equal to `damage\d1\d1.diff`; another difference: stop). Read PLAN-damage.md's 'Step D-1, 2026-12-17' and
 the user's answers. Build nothing new but what they say. The whole suite, `bot speed` (against 16.3 ms, pinned if it is off), the
 lines for PLAN-utility.md, commit, push."
@@ -256,7 +262,10 @@ lines for PLAN-utility.md, commit, push."
 rules, do not copy its patches). Build step D-1: D1, then D2, tests first. The touch price is decided (tau_s 4, touch_s
 4.8). Run its gate, every row, beside today's brain in the new arena; both expected-failure marks come off here. A row missed: stop with the numbers. Met: the whole suite, `bot speed`, commit, push, the numbers under the step."
 **D-2.** "The same start; D-1 must be closed. Read also PLAN-motor.md E3, E4 and 'Step M2'. Build D3: one array operation for every
-shot and side, the old boxes of the jump-shots gone - the brain's ms is a gate row. Run step D-2's gate."
+shot and side, the old boxes of the jump-shots gone - the brain's ms is a gate row. With it, the user's answers under 'Step D-1': (a) THE RHO-0 FIX, first and on its own, test first (120 s with no
+EXP: a touch and a second keep a price). Two readings, both measured on the open loop and the hop check by the brain's own gains (5.37
+today, limit 5.2): Combat never prices under rho's start value (the rule `Rho.price` already holds for an urge), or the start
+value only when the window holds no EXP. Keep the one whose rows are not worse, report both. (b) THE `DRY` MARK comes off here. Run step D-2's gate."
 **D-3.** "The same start; D-2 must be closed. Build D4, the crossing by a jump (answer 5) with it. The recorded steps go into the brain's style file through
 `replay_combat.py fit` (fitted stretches only). Run step D-3's gate."
 **D-4.** "The same start; D-3 must be closed. Tell the user to keep their hands off this window, then
