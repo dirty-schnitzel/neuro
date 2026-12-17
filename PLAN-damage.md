@@ -321,9 +321,9 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
 1.2 is the decision. (3) The `DRY` mark is strict and the test's run (the final state, seed 1) already passes under D-1's rules
 (0.084-0.085 against 0.1045): it comes off in D-1.
 
-## Footage asked of the user (picture: `damage\star_shape_guide.png`)
+## Footage asked of the user (picture, parts A-E: `damage\star_shape_guide_2.png`)
 1. **`star-shape`** (`record --character JenkinsJob2 --label thief --label star-shape`; from this worktree: `dev` has no
-   JenkinsJob2 profile). One Stump or Dark Stump at a time, each cast its own press, about a second apart. Wanted for D-5; part E for D-3.
+   JenkinsJob2 profile). One Stump or Dark Stump at a time, each cast its own press, about a second apart. Wanted for D-5; part E checks D-3's jump over.
    - **A** (84 casts; alone decides the lip rule): the bowl's right-hand slope (x 450-630; the left one, -450..-630, is its mirror and
      counts the same), the mob on the upper flat. From a third up, two thirds up and just under the edge: about 100 and about
      220 px past the edge, 6 ground shots + 6 jump-shots in place each. From the foot: 100 px only. **Corrected by the manager:** the
@@ -331,7 +331,9 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
    - **B** (32): the same at a 60 px step further right (x 1440-1530 or 1710-1800), the mob about 100 px past the edge, 4 + 4 a place.
    - **C** (20): from the bowl's edge down at a mob in the bowl, 150-320 px away.
    - **D** (20): a mob 0-60 px lower, 70-150 px away.
-   - **E** (20; added for answer 5): jumps over a Stump on the slope, then turn and shoot: 10 from above, 10 from below.
+   - **E** (20; added for answer 5, split after D-3): getting past a Stump ON the slope, then turn and shoot. From above 10, from below 10; in each, 5
+     walking at it from two or more Stump widths away and 5 starting still, right beside it (under one width, 35-45 px: where the bot
+     stood at six of D-3's seven jumps, all forecast to touch). In the second five the user does what they would really do, a step back first included.
 2. Welcome, blocking nothing: 30 minutes of JenkinsJob2 farming Perion Street Corner (more steps, more close mobs);
    `--label knock-direction`: a mob walking into our back, we into a mob's back, a dozen each, standing still.
 
@@ -375,9 +377,24 @@ brain, in a new tool or that one repaired.
 Run step D-3's gate, the touches on 20 seeds (limits 0.905 / 0.275 / 0.249), the falls on the 20 seeds reported. Part E of the footage, when
 it is in the bank: each crossing's clearance beside it. A row missed: stop with the numbers, uncommitted. Met: the whole suite, `bot
 speed` (14.7 ms), commit, push, the numbers under the step, the lines for PLAN-utility.md, the `handoff` skill."
-**D-4.** "The same start; D-3 must be closed. Tell the user to keep their hands off this window, then
-`neuro run runs\v2\damage_d4 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`. The run-analyst reads it
-beside `utility_step2b1b_2`. Report step D-4's rows and every touch."
+**D-4.** "The live 10 minutes of PLAN-damage.md. Work in the `utility-build` worktree (python: the main folder's). `git status` first: not
+clean, stop. Nothing is built here: a tool may learn the new run's name, `neuro/` and `styles/` are not touched. Read PLAN-damage.md ('What was
+measured' 1-2, D4, 'Step D-3', step D-4's row, the stop rules) and PLAN-utility.md '2b-1b, the second live run' (the baseline's tables).
+1. BEFORE: ask the user whether JenkinsJob2's level, skills or gear changed since 2026-12-14; if so, its profile first. JenkinsJob2 stands on
+Perion Street Corner's BOTTOM platform, MP and HP potions in their slots, an elevated console, any running bot stopped, the user's hands off the
+Claude window - say so, and start on their word.
+2. LIVE: `neuro run runs\v2\damage_d4 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`. No mob on the screen for 60 s
+running: stop and say so. Ask the user what they saw before telling them any number.
+3. READ by the run-analyst, the baseline's scripts (`runs\v2\utility_step2b1b_2\analyst\`) copied into the new run's own `analyst\`, the
+baseline's files not touched; kills = the tracker's deaths, as the baseline's 39. The touches: `damage_hits.py`, `damage_hits_purple.py`,
+`damage_hits_touch.py`, `damage_hits_events.py` with the run added to `damage_hits_lib.BOT`, into new output files. Beside `utility_step2b1b_2`:
+every row of step D-4's gate; step 2's seven rows; every touch with who closed the gap (our hop, our walk, a step, a jump over, the mob) and its
+place, slope or flat; every step and every jump over a mob: the mob's distance, where it ended, touched or not, the next cast and whether it hit;
+the waits beside a mob; x_cast; the account.
+4. THE VERDICT, touches a kill: <= 0.45 met. Over 0.45 up to 0.55: a second run (`damage_d4_2`) on the user's word, the two read together,
+touches over kills. Over 0.55: stop with the numbers. Over 0.69: stop rule 4 - D-3 has no switch in the config, so say what switching it off
+takes and build nothing. Under 25 kills: say that the run is too thin to judge.
+The numbers under the step, the docs committed and pushed, the `handoff` skill."
 **D-5.** "The same start; the `star-shape` capture must be in the bank. Grade it with the commands of
 `tools/brain/damage_slope.py`'s docstring (refit the threshold: `--fit-from v3` holds -15, not the -5 argued here). Nothing is
 built before the user has seen the numbers."
