@@ -463,6 +463,12 @@ class Utility:
     hands: str = "yoav-thief-m2fit"  # the Motor's style (styles/<name>.json: the gestures) when config Motor.style
                                     # names none - the brain's own part of the style is `style` above
     lead_s: float = 0.2             # tier 2 chooses the next shot this long before the body is free (B6, the rhythm)
+    off_share: float = 0.10         # a mob is a jump-shot's target when this share or more of the offsets (jump key ->
+                                    # attack key) in the pool the Motor draws it from brings the star's band onto it:
+                                    # under it the hand has too few instances to draw from (PLAN-damage D3)
+    off_deep_px: float = 4.0        # ... this deep inside the band where that share of the offsets is (the mob walks)
+    off_min_s: float = 0.007        # a jump-shot's attack key is asked no sooner than this after its jump key: with it
+                                    # or before it no jump starts (PLAN-damage 4: 56 cases)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)

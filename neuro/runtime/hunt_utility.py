@@ -22,7 +22,7 @@ the Motor's gestures (`motor.play`, PLAN-motor E4; the Motor is built with the H
 Utility.hands - the profile's roles and the facts registry, as `motor-check` builds it):
     Tap(role, n, urgent)      -> play(Tap(role)): a potion beside the body - in a flight at its own place, urgent at once
     Play(what, side, ...)     -> play(JumpShot / BackShot / GroundShot / HeldShot / Turn), anchor ("free", None)
-                                 for a run
+                                 for a run; a jump-shot's spans (`off`, `lead`) go with it
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
     Keep(play) / LetGo(play)  -> keep(handle) / let_go(handle): the hold goes on one more cast / ends now
 The handle goes back on the intent (the goal reads: refused, and until when its attack key is planned down).
@@ -130,8 +130,9 @@ class Door:
                 self.refused += bool(a.handle.refused)
             elif isinstance(a, Play):
                 side = SIDE[a.side]
-                intent = (G.Turn(side) if a.what == "turn" else G.JumpShot(side, a.moving) if a.what == "jump_shot"
-                          else G.BackShot(side) if a.what == "back_shot"
+                intent = (G.Turn(side) if a.what == "turn"
+                          else G.JumpShot(side, a.moving, off=a.off, lead=a.lead) if a.what == "jump_shot"
+                          else G.BackShot(side, a.off) if a.what == "back_shot"
                           else G.GroundShot(side) if a.what == "ground_shot" else G.HeldShot(side, a.casts, False))
                 a.handle = m.play(intent, ("free", None) if a.anchor == "free" else None)
                 self.last_play = a

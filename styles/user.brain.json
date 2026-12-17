@@ -15,7 +15,7 @@
  "choice": {
   "combat": {
    "tau_s": 4.0,
-   "kappa": 1.0
+   "kappa": 1.0167
   }
  },
  "rho": [
@@ -322,7 +322,7 @@
   "first_values": "tier1.margin_s, tier1.stay_s (PLAN-utility B4), potion.urge_s, likeness (B11) are the plan's first values: nothing was fitted to them",
   "combat": {
    "by": "tools/brain/replay_combat.py fit",
-   "date": "2026-12-14",
+   "date": "2026-12-17",
    "on": [
     "M1",
     "M3",
@@ -337,27 +337,25 @@
    ],
    "n": {
     "casts": 1962,
-    "choices": 1223,
+    "choices": 1187,
     "both_sides": 382,
     "openings": 401
    },
-   "loglik": -936.7,
-   "loglik_even_choice": -1622.5,
-   "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)",
+   "loglik": -828.8,
+   "loglik_even_choice": -1531.9,
    "best": {
     "tau_s": 5.1111,
     "touch_s": 6.1333,
     "price": 1.2,
-    "loglik": -828.5,
-    "date": "2026-12-17",
-    "note": "the wide search on D-1's touches, with this fit's own refitted habit table (not in this file)"
+    "loglik": -828.5
    },
    "decided": {
     "tau_s": 4.0,
     "touch_s": 4.8,
     "why": "PLAN-damage.md 3: the hop onto a surviving mob (JenkinsJob2: the user's 17 of 67 and 4 of 23; price 1.2 expects 17.6 and 4.7)",
     "date": "2026-12-17"
-   }
+   },
+   "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)"
   }
  },
  "combat": {
@@ -385,98 +383,98 @@
    ],
    "table": {
     "-": {
-     "single.jump.moving": 703,
-     "single.jump.place": 185,
-     "single.ground": 91,
-     "single.jump.back": 10
+     "single.jump.moving": 681,
+     "single.jump.place": 180,
+     "single.ground": 90,
+     "single.jump.back": 9
     },
     "-|m": {
-     "single.jump.moving": 686,
-     "single.jump.place": 150,
-     "single.ground": 87,
-     "single.jump.back": 10
+     "single.jump.moving": 665,
+     "single.jump.place": 145,
+     "single.ground": 86,
+     "single.jump.back": 9
     },
     "-|m|f": {
-     "single.jump.moving": 461,
-     "single.jump.place": 46,
-     "single.ground": 65,
-     "single.jump.back": 6
+     "single.jump.moving": 549,
+     "single.jump.place": 64,
+     "single.ground": 67,
+     "single.jump.back": 5
     },
     "-|m|f|0": {
      "single.jump.moving": 32,
-     "single.jump.place": 5
+     "single.jump.place": 7
     },
     "-|m|f|1": {
-     "single.jump.moving": 86,
-     "single.jump.place": 13,
+     "single.jump.moving": 90,
+     "single.jump.place": 16,
      "single.ground": 4,
      "single.jump.back": 2
     },
     "-|m|f|2": {
-     "single.jump.moving": 69,
-     "single.jump.place": 11,
-     "single.ground": 18,
+     "single.jump.moving": 87,
+     "single.jump.place": 21,
+     "single.ground": 17,
      "single.jump.back": 2
     },
     "-|m|f|3": {
-     "single.jump.moving": 114,
-     "single.jump.place": 11,
+     "single.jump.moving": 152,
+     "single.jump.place": 12,
      "single.ground": 18,
-     "single.jump.back": 2
+     "single.jump.back": 1
     },
     "-|m|f|4": {
-     "single.jump.moving": 135,
-     "single.jump.place": 3,
-     "single.ground": 19
+     "single.jump.moving": 160,
+     "single.jump.place": 5,
+     "single.ground": 20
     },
     "-|m|f|5": {
-     "single.jump.moving": 25,
+     "single.jump.moving": 28,
      "single.jump.place": 3,
-     "single.ground": 6
+     "single.ground": 8
     },
     "-|m|l": {
-     "single.jump.moving": 225,
-     "single.jump.place": 104,
-     "single.ground": 22,
+     "single.jump.moving": 116,
+     "single.jump.place": 81,
+     "single.ground": 19,
      "single.jump.back": 4
     },
     "-|m|l|0": {
-     "single.jump.moving": 31,
-     "single.jump.place": 9
+     "single.jump.moving": 13,
+     "single.jump.place": 5
     },
     "-|m|l|1": {
-     "single.jump.moving": 64,
-     "single.jump.place": 29,
+     "single.jump.place": 18,
+     "single.jump.moving": 29,
      "single.ground": 4,
      "single.jump.back": 1
     },
     "-|m|l|2": {
-     "single.jump.moving": 72,
-     "single.jump.place": 36,
-     "single.ground": 9,
+     "single.jump.moving": 42,
+     "single.jump.place": 33,
+     "single.ground": 8,
      "single.jump.back": 3
     },
     "-|m|l|3": {
-     "single.jump.moving": 40,
-     "single.jump.place": 27,
-     "single.ground": 2
+     "single.jump.moving": 19,
+     "single.jump.place": 24
     },
     "-|m|l|4": {
-     "single.jump.place": 3,
-     "single.jump.moving": 15,
-     "single.ground": 7
+     "single.jump.moving": 10,
+     "single.ground": 6,
+     "single.jump.place": 1
     },
     "-|m|l|5": {
-     "single.jump.moving": 3
+     "single.jump.moving": 3,
+     "single.ground": 1
     },
     "-|s": {
      "single.jump.place": 35,
-     "single.jump.moving": 17,
+     "single.jump.moving": 16,
      "single.ground": 4
     },
     "-|s|f": {
      "single.jump.moving": 7,
-     "single.jump.place": 5,
+     "single.jump.place": 7,
      "single.ground": 3
     },
     "-|s|f|0": {
@@ -484,6 +482,7 @@
     },
     "-|s|f|1": {
      "single.ground": 1,
+     "single.jump.place": 1,
      "single.jump.moving": 1
     },
     "-|s|f|2": {
@@ -495,23 +494,20 @@
      "single.jump.place": 3
     },
     "-|s|f|4": {
-     "single.jump.place": 1,
+     "single.jump.place": 2,
      "single.jump.moving": 1
     },
     "-|s|f|5": {
      "single.jump.moving": 1
     },
     "-|s|l": {
-     "single.jump.place": 30,
-     "single.jump.moving": 10,
+     "single.jump.place": 28,
+     "single.jump.moving": 9,
      "single.ground": 1
     },
-    "-|s|l|0": {
-     "single.jump.place": 1
-    },
     "-|s|l|1": {
-     "single.jump.place": 4,
-     "single.jump.moving": 3
+     "single.jump.place": 3,
+     "single.jump.moving": 2
     },
     "-|s|l|2": {
      "single.jump.place": 14,
@@ -526,94 +522,95 @@
      "single.jump.place": 2
     },
     "g": {
-     "single.jump.moving": 82,
+     "single.jump.moving": 78,
      "single.jump.place": 25,
-     "single.ground": 24,
+     "single.ground": 21,
      "single.hold": 103
     },
     "g|m": {
-     "single.jump.moving": 76,
-     "single.jump.place": 15,
-     "single.ground": 19,
-     "single.hold": 42
+     "single.jump.moving": 72,
+     "single.jump.place": 14,
+     "single.ground": 17,
+     "single.hold": 40
     },
     "g|m|f": {
-     "single.jump.moving": 45,
-     "single.jump.place": 4,
-     "single.ground": 10,
-     "single.hold": 7
+     "single.jump.moving": 58,
+     "single.jump.place": 10,
+     "single.ground": 15,
+     "single.hold": 12
     },
     "g|m|f|0": {
      "single.jump.moving": 9,
      "single.jump.place": 1
     },
     "g|m|f|1": {
-     "single.jump.moving": 14,
-     "single.jump.place": 1
+     "single.jump.moving": 15,
+     "single.jump.place": 2
     },
     "g|m|f|2": {
-     "single.jump.moving": 10,
-     "single.jump.place": 1,
-     "single.ground": 5,
-     "single.hold": 1
+     "single.jump.place": 2,
+     "single.jump.moving": 12,
+     "single.ground": 4,
+     "single.hold": 2
     },
     "g|m|f|3": {
-     "single.jump.moving": 7,
-     "single.jump.place": 1,
-     "single.ground": 3,
-     "single.hold": 4
+     "single.jump.moving": 9,
+     "single.jump.place": 4,
+     "single.ground": 5,
+     "single.hold": 5
     },
     "g|m|f|4": {
-     "single.jump.moving": 5,
-     "single.hold": 1,
-     "single.ground": 2
+     "single.jump.moving": 11,
+     "single.jump.place": 1,
+     "single.hold": 3,
+     "single.ground": 3
     },
     "g|m|f|5": {
-     "single.hold": 1
+     "single.hold": 2,
+     "single.ground": 3,
+     "single.jump.moving": 2
     },
     "g|m|l": {
-     "single.jump.moving": 31,
-     "single.hold": 35,
-     "single.jump.place": 11,
-     "single.ground": 9
+     "single.jump.moving": 14,
+     "single.jump.place": 4,
+     "single.hold": 28,
+     "single.ground": 2
     },
     "g|m|l|0": {
-     "single.jump.moving": 6,
-     "single.jump.place": 5
+     "single.jump.moving": 3,
+     "single.jump.place": 1
     },
     "g|m|l|1": {
-     "single.jump.moving": 13,
-     "single.hold": 5,
-     "single.jump.place": 3,
-     "single.ground": 1
+     "single.jump.moving": 6,
+     "single.hold": 4,
+     "single.jump.place": 1
     },
     "g|m|l|2": {
-     "single.jump.place": 2,
-     "single.jump.moving": 8,
-     "single.ground": 3,
-     "single.hold": 14
+     "single.jump.moving": 4,
+     "single.hold": 12,
+     "single.jump.place": 1
     },
     "g|m|l|3": {
-     "single.jump.moving": 4,
-     "single.ground": 2,
      "single.jump.place": 1,
-     "single.hold": 7
+     "single.hold": 5,
+     "single.ground": 1,
+     "single.jump.moving": 1
     },
     "g|m|l|4": {
-     "single.hold": 9,
-     "single.ground": 3
+     "single.hold": 7,
+     "single.ground": 1
     },
     "g|s": {
      "single.jump.moving": 6,
-     "single.jump.place": 10,
-     "single.hold": 61,
-     "single.ground": 5
+     "single.ground": 4,
+     "single.jump.place": 11,
+     "single.hold": 63
     },
     "g|s|f": {
-     "single.jump.moving": 3,
-     "single.jump.place": 4,
-     "single.hold": 13,
-     "single.ground": 2
+     "single.jump.moving": 6,
+     "single.ground": 2,
+     "single.jump.place": 5,
+     "single.hold": 17
     },
     "g|s|f|0": {
      "single.jump.moving": 2
@@ -622,46 +619,43 @@
      "single.jump.place": 1
     },
     "g|s|f|2": {
-     "single.jump.moving": 1,
-     "single.jump.place": 1,
-     "single.hold": 2
-    },
-    "g|s|f|3": {
-     "single.ground": 1,
+     "single.jump.moving": 2,
      "single.jump.place": 1,
      "single.hold": 3
     },
+    "g|s|f|3": {
+     "single.jump.moving": 2,
+     "single.ground": 1,
+     "single.jump.place": 2,
+     "single.hold": 4
+    },
     "g|s|f|4": {
      "single.jump.place": 1,
-     "single.hold": 5,
+     "single.hold": 7,
      "single.ground": 1
     },
     "g|s|f|5": {
      "single.hold": 3
     },
     "g|s|l": {
-     "single.jump.moving": 3,
      "single.jump.place": 6,
-     "single.hold": 48,
-     "single.ground": 3
+     "single.hold": 46,
+     "single.ground": 2
     },
     "g|s|l|0": {
-     "single.jump.place": 2
+     "single.jump.place": 1
     },
     "g|s|l|1": {
-     "single.jump.moving": 2,
-     "single.hold": 4
+     "single.hold": 3
     },
     "g|s|l|2": {
-     "single.jump.moving": 1,
      "single.jump.place": 2,
      "single.hold": 13,
      "single.ground": 1
     },
     "g|s|l|3": {
-     "single.hold": 16,
-     "single.jump.place": 1,
-     "single.ground": 1
+     "single.hold": 14,
+     "single.jump.place": 2
     },
     "g|s|l|4": {
      "single.jump.place": 1,
@@ -669,7 +663,7 @@
      "single.ground": 1
     },
     "g|s|l|5": {
-     "single.hold": 3
+     "single.hold": 4
     }
    }
   },

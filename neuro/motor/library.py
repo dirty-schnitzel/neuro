@@ -25,6 +25,10 @@ two holds moving together, which key comes up first):
   `MIN_SD`), mirrored back inside the pool's own range: no hold under the user's shortest, nothing replayed
   verbatim (`_fresh`: no three neighbouring events keep both their gaps to 0.1 ms), and no grid (the device makes
   its own: E2).
+- A DRAW THAT FITS ITS TARGET (`within={"off": (lo, hi)}`; PLAN-damage D3): only the instances of the pool whose time
+  of that name lies in the span are drawn from - the tempo's target names the rank among THEM, so a stretch of quick
+  presses stays quick -, and the smoothing keeps that time inside. Nobody inside: the free draw (`spans` counts the
+  draws asked with a span and the ones nobody fitted).
 Humanizing off (`humanize=False`, the tests): each pool's most central instance, as recorded.
 """
 from __future__ import annotations
@@ -93,13 +97,19 @@ class Pool:
             self.rlin = float(np.clip(np.corrcoef([i[fields[0]] for i in items], [i[fields[1]] for i in items])[0, 1],
                                       0.0, 0.95))
 
-    def at(self, u: float, avoid: bool) -> int:
-        """The instance at the rank a standard-normal target names."""
-        n = len(self.order)
+    def at(self, u: float, avoid: bool, among: list | None = None) -> int:
+        """The instance at the rank a standard-normal target names (`among`: of these, quickest first)."""
+        order = self.order if among is None else among
+        n = len(order)
         k = min(n - 1, int(0.5 * (1.0 + math.erf(u / math.sqrt(2.0))) * n))
-        if avoid and self.order[k] == self.last and n > 1:
+        if avoid and order[k] == self.last and n > 1:
             k = k + 1 if k + 1 < n else k - 1
-        return self.order[k]
+        return order[k]
+
+    def inside(self, within: dict) -> list:
+        """The instances whose times lie in the spans {time: (lo, hi)}, quickest first (no speed score: as recorded)."""
+        return [k for k in (self.order or range(len(self.items)))
+                if all(lo - 1e-9 <= self.items[k].get(f, math.inf) <= hi + 1e-9 for f, (lo, hi) in within.items())]
 
 
 class Library:
@@ -119,6 +129,7 @@ class Library:
         self._pools: dict = {}
         self._gaps: dict = {}
         self.draws = 0
+        self.spans = {"asked": 0, "nobody": 0}          # the draws asked with a span; the ones no instance fitted
 
     @classmethod
     def load(cls, path, **kw) -> "Library":
@@ -162,50 +173,71 @@ class Library:
         return math.sqrt(c) * z + math.sqrt(max(0.0, 1 - c)) * g(0, 1)
 
     # ---- a draw ----------------------------------------------------------------------------------------------
+    def _among(self, p: Pool, within: dict | None) -> tuple:
+        """(the pool's instances inside the spans - None: all of them -, the spans in force)."""
+        if not within:
+            return None, None
+        self.spans["asked"] += 1
+        ok = p.inside(within)
+        if ok:
+            return ok, within
+        self.spans["nobody"] += 1
+        return None, None
+
     def draw(self, kind: str, swing: float | None = None, prefer: dict | None = None, has: tuple = (),
-             n: int | None = None) -> dict | None:
+             n: int | None = None, within: dict | None = None) -> dict | None:
         """One instance of `kind`, smoothed: a new dict of its times (s). None: the style holds no such instance.
-        `n` (loot, buff): the number of presses wanted."""
+        `n` (loot, buff): the number of presses wanted. `within`: {time: (lo, hi)} (the module's text)."""
         p = self.pool(kind, swing, prefer, has)
         if p is None:
             return None
         self.draws += 1
         if kind in ("loot", "buff"):
             return self._burst(p, n)
+        ok, within = self._among(p, within)
         if not self.humanize:
-            return dict(p.items[p.at(0.0, False) if p.order else len(p.items) // 2])
+            return dict(p.items[p.at(0.0, False, ok) if p.order else ok[len(ok) // 2] if ok else len(p.items) // 2])
         if p.order:
-            i = p.at(self._target(TEMPO[kind][1]), True)
+            i = p.at(self._target(TEMPO[kind][1]), True, ok)
         else:
-            i = self.rng.randrange(len(p.items))
-            if i == p.last and len(p.items) > 1:
-                i = (i + 1) % len(p.items)
+            some = range(len(p.items)) if ok is None else ok
+            k = self.rng.randrange(len(some))
+            if some[k] == p.last and len(some) > 1:
+                k = (k + 1) % len(some)
+            i = some[k]
         p.last = i
         src = p.items[i]
         for _ in range(20):
-            d = self._smooth(p, src)
+            d = self._smooth(p, src, within)
             if self._fresh(kind, d, src):
                 break
         return d
 
     def field(self, kind: str, swing: float | None, names: tuple, prefer: dict | None = None, has: tuple | None = None,
-              lacks: tuple = ()) -> dict | None:
+              lacks: tuple = (), within: dict | None = None) -> dict | None:
         """The parts `names` of one instance (a gesture's gap, its walk key's own down), smoothed - for a draw whose
-        own instance lacks them. The instance holds `has` (the first name, if not given) and none of `lacks`."""
+        own instance lacks them. The instance holds `has` (the first name, if not given) and none of `lacks`; its times
+        lie in the spans `within`, when somebody's do."""
         p = self.pool(kind, swing, prefer, tuple(names[:1]) if has is None else tuple(has), lacks)
         if p is None:
             return None
+        ok, within = self._among(p, within)
+        items = p.items if ok is None else [p.items[k] for k in ok]
         if not self.humanize:
-            src = sorted(p.items, key=lambda i: i[names[0]])[len(p.items) // 2]
+            src = sorted(items, key=lambda i: i[names[0]])[len(items) // 2]
             return {k: src[k] for k in names if k in src}
-        src = p.items[self.rng.randrange(len(p.items))]
-        d = self._smooth(p, src)
+        src = items[self.rng.randrange(len(items))]
+        d = self._smooth(p, src, within)
         return {k: d[k] for k in names if k in d}
 
-    def _move(self, p: Pool, f: str, x: float, unit: float | None = None) -> float:
+    def _move(self, p: Pool, f: str, x: float, unit: float | None = None, span: tuple | None = None) -> float:
         sd = max(self.smooth * p.spread.get(f, 0.0), MIN_SD)
         x += sd * (self.rng.gauss(0.0, 1.0) if unit is None else unit)
         lo, hi = p.lo.get(f, x), p.hi.get(f, x)
+        if span is not None:
+            lo, hi = max(lo, span[0]), min(hi, span[1])
+            if hi - lo < 2 * MIN_SD:
+                return min(max(x, lo), hi)
         if hi - lo < 2 * MIN_SD:
             return x
         if x < lo:
@@ -214,8 +246,8 @@ class Library:
             x = hi - (x - hi)
         return min(max(x, lo), hi)
 
-    def _smooth(self, p: Pool, src: dict) -> dict:
-        d = dict(src)
+    def _smooth(self, p: Pool, src: dict, within: dict | None = None) -> dict:
+        d, within = dict(src), within or {}
         unit = {}
         if p.rlin:                      # a chord's two holds are moved together, as they vary together in the pool
             f0, f1 = TEMPO[p.kind][0]
@@ -223,7 +255,7 @@ class Library:
             unit = {f0: g0, f1: p.rlin * g0 + math.sqrt(1 - p.rlin ** 2) * g1}
         for f in TIMES.get(p.kind, ()):
             if f in d:
-                d[f] = self._move(p, f, d[f], unit.get(f))
+                d[f] = self._move(p, f, d[f], unit.get(f), within.get(f))
         if p.kind == "back_shot" and "ad" in d and "off" in d:     # the attack after A's down, as recorded: A's
             lo_aa = p.lo.get("aa", 0.0)                             # down moves back to leave the least `aa`
             d["ad"] = max(p.lo.get("ad", d["ad"]), min(d["ad"], d["off"] - lo_aa))

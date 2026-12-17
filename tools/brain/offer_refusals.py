@@ -9,6 +9,9 @@ the Combat goal's state, and evaluates every condition of combat.py's `_shots` /
 in the box in front at the cast) and on every mob of box_back.
 
     python tools/brain/offer_refusals.py      -> F:/dev/maple-corpus/work/utility-plan/step2a/offer/offer_cases.json
+
+SINCE PLAN-damage D-2 (2026-12-17) the jump-shots have no box in the Situation (Combat's `aims`): run this from a copy of
+commit 0bf444a.
 """
 import json
 import sys

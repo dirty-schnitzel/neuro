@@ -9,6 +9,9 @@ SINCE STEP D-1 (2026-12-17) `ends`, the price and the arena's touch are in neuro
 in every run (the approach's touch is the real Combat's), so "today" is no longer what this file runs without switches.
 The plan's own numbers (PLAN-damage.md) were made on commit 8b1d94b: run it from a copy of that commit to get them.
 
+SINCE STEP D-2 `timed` and `tap` are in neuro/ too (Combat's `aims` and `tap`) and the boxes this file patches are gone:
+with any switch on it runs only from a copy of commit 0bf444a. What D-2 measures: tools/brain/damage_fitted.py.
+
 SWITCHES
   timed    THE ATTACK KEY TIMED IN THE JUMP. A jump-shot's band is asked for over the offsets THE HANDS HOLD (the pool
            the Motor draws this gesture from), not at their median alone: a mob is a target when a share MIN_SHARE or

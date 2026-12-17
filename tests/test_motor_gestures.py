@@ -671,3 +671,59 @@ def test_the_shell_is_unchanged_without_a_style():
     m.hold({"right"})
     m.keys.pump(0.1)
     assert ev == [("right", False)]
+
+
+# ---- a draw that fits its target (PLAN-damage D3): the user's own instances inside a span ---------------------------
+def test_a_draw_inside_a_span_is_one_of_the_users_instances_in_it_by_the_tempo_as_ever():
+    """The chord's offset limited to a span: every draw's is inside it, every instance in it is used, the holds keep
+    the pool's distribution and the tempo still makes neighbouring holds alike."""
+    lib = Library(make_style(n=120), seed=2, humanize=True)
+    pool, within = lib.pool("jump_shot", 0.75), {"off": (0.06, 0.075)}
+    inside = [i for i in pool.items if 0.06 <= i["off"] <= 0.075]
+    assert 10 < len(inside) < 0.6 * len(pool.items)
+    got, used = [], set()
+    for _ in range(3000):
+        d = lib.draw("jump_shot", 0.75, within=within)
+        assert 0.06 - 1e-9 <= d["off"] <= 0.075 + 1e-9
+        used.add(d["t"])
+        got.append(d["ah"])
+    assert used == {i["t"] for i in inside}
+    want = sorted(i["ah"] for i in inside)
+    assert abs(sorted(got)[len(got) // 2] - want[len(want) // 2]) < 0.01
+    r = np.corrcoef(got[:-1], got[1:])[0, 1]
+    assert r > 0.15, r
+    assert lib.spans["asked"] == 3000 and lib.spans["nobody"] == 0
+
+
+def test_a_span_nobody_fits_is_a_free_draw_and_counted():
+    lib, free = (Library(make_style(), seed=4, humanize=True) for _ in range(2))
+    assert lib.draw("jump_shot", 0.75, within={"off": (0.5, 0.6)}) == free.draw("jump_shot", 0.75)
+    assert lib.spans == {"asked": 1, "nobody": 1}
+    off = Library(make_style(), humanize=False)
+    d = off.draw("jump_shot", 0.75, within={"off": (0.08, 0.09)})       # humanizing off: the middle one of those inside
+    assert 0.08 <= d["off"] <= 0.09 and d == off.draw("jump_shot", 0.75, within={"off": (0.08, 0.09)})
+
+
+def test_a_backward_draw_inside_a_span_keeps_its_keys_in_order():
+    lib = Library(make_style(), seed=3, humanize=True)
+    rec = lib.kinds["back_shot"]
+    for _ in range(800):
+        d = lib.draw("back_shot", 0.75, {"walk": 0, "after": "shot"}, within={"off": (0.08, 0.13)})
+        assert 0.08 - 1e-9 <= d["off"] <= 0.13 + 1e-9 and d["ad"] >= min(i["ad"] for i in rec) > 0
+        assert close(d["off"], d["ad"] + d["aa"], 1e-9) and d["aa"] >= min(i["aa"] for i in rec) - 1e-9
+
+
+def test_the_motor_plays_a_chord_and_a_turn_tap_inside_the_spans_asked():
+    for seed in range(1, 25):
+        rig = Rig(facts=JJ2, humanize=True, seed=seed)
+        rig.m.play(G.Turn("right"))
+        rig.run(1.0)
+        h = rig.m.play(G.JumpShot("left", off=(0.05, 0.06), lead=(0.07, 0.085)))
+        rig.run(3.0)
+        (jd,), ad, ld, lu = rig.downs("shift")[:1], rig.downs("space"), rig.downs("left"), rig.ups("left")
+        assert not h.refused and 0.05 - 1e-6 <= ad[0] - jd <= 0.06 + 1e-6
+        assert 0.07 - 1e-6 <= jd - ld[0] <= 0.085 + 1e-6 and len(ld) == len(lu) == 1
+        h = rig.m.play(G.BackShot("left", off=(0.09, 0.14)))
+        rig.run(5.0)
+        assert 0.09 - 1e-6 <= h.draw["off"] <= 0.14 + 1e-6
+    assert G.JumpShot("left") == G.JumpShot("left", off=None, lead=None)

@@ -4,6 +4,9 @@ near end there), not only after the hop - so a mob behind us that the hop carrie
 replay_combat.py's `grade` with that rule patched into the Situation.
 
     python tools/brain/back_proto_front.py --out DIR
+
+SINCE PLAN-damage D-2 (2026-12-17) the jump-shots have no box in the Situation (Combat's `aims`): run this from a copy of
+commit 0bf444a.
 """
 import sys
 from pathlib import Path

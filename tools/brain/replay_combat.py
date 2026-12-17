@@ -377,8 +377,8 @@ def search(arr) -> tuple:
 def hops_onto(casts, tau_s, kappa, touch_s) -> tuple:
     """THE HOP ONTO A SURVIVING MOB at a stretch's casts (the module's text, row 5): (on offer, taken by the user,
     expected by the choice rule in the terms the fit reads - a touch costs touch_s / tau_s at any rho -, expected with
-    the options' own gains: the same but where rho is 0, after 120 s with no EXP, where the brain's gain holds no
-    price and its seconds cost nothing)."""
+    the options' own gains: the same since PLAN-damage D-2 - before it, rho was 0 after 120 s with no EXP, and the
+    brain's gain then held no price and its seconds cost nothing)."""
     n, took, expected, own = 0, 0, 0.0, 0.0
     for r in casts:
         mine = user_option(r) if r["ok"] and r["kind"] in ROWS else None
@@ -584,7 +584,7 @@ def grade(a):
               f"backward flights, by their kind (not gated): {bk['other_backward_flights']}")
         print(f"   4 the user's first casts after an approach, in R: {row['opening']} (n {len(opening)})")
         print(f"   5 a hop onto a surviving mob on offer at {n5} of their casts: taken {took5}, expected {exp5:.2f} "
-              f"({own5:.2f} by the brain's own gains: no price at rho 0)")
+              f"({own5:.2f} by the brain's own gains)")
         print(f"     the brain: {info['ticks']} ticks, p50 {info['p50_ms']} ms, p90 {info['p90_ms']} ms, max "
               f"{info['max_ms']} ms; the replay {info['took_s']} s")
         (OUT / f"{spec.replace(':', '_P')}_casts.json").write_text(json.dumps(

@@ -28,6 +28,11 @@ The intents:
                              rules do not hold it back
     BuffCast(role, n)        a buff's key tapped n times (None: as often as the drawn instance was)
 
+A SHOT DRAWN TO FIT ITS TARGET (PLAN-damage D3; the brain's, from where the mob stands in the star's band): `off` =
+(lo, hi), s: the attack key this long after the jump key - one of the user's own chords inside that span; `lead` =
+(lo, hi), s: the turning tap's walk key this long before the jump key (a JumpShot that is not `moving` and presses its
+own walk key), likewise. None, or a span none of the recorded instances fits: the free draw.
+
 `events(intent, draw, swing)` -> [(seconds from the anchor, role, up)]: the anchor is the gesture's first action
 key-down (a chord's jump key, a shot's attack key, a burst's first press); the walk key's own down comes BEFORE it
 (a negative time). A draw's fields are the style file's (style_fit.py's `cut`).
@@ -80,12 +85,15 @@ class JumpShot:
     side: str | None = None
     moving: bool = False
     step: bool | None = None            # the walk key's own press inside the gesture: None = when it is needed
+    off: tuple | None = None            # the spans its draw fits (the module's text)
+    lead: tuple | None = None
     kind = "jump_shot"
 
 
 @dataclass(frozen=True)
 class BackShot:
     side: str = "left"                  # where the star goes; the hop goes the other way
+    off: tuple | None = None
     moving = False
     kind = "back_shot"
 
