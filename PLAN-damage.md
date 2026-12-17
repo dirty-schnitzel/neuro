@@ -1,6 +1,6 @@
 # PLAN-damage: taking fewer touches - spacing with a mob that will survive the cast
 
-**Status: PROPOSED 2026-12-17, until the user's OK on "Questions for the user".** Written by the damage plan session
+**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"); D-1 is next.** Written by the damage plan session
 (Fable; worktree `utility-build`, on f8bc50c). Nothing is built in `neuro/` or `tests/`. Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
 `F:\dev\maple-corpus\work\utility-plan\damage\` (called `damage\` below).
@@ -124,7 +124,8 @@ within 90 px), and `early` without the keys that fall in a knock's flight.
 
 **D2. The price, where the body ends** (`combat.py`, `replay_combat.py`). A touch is counted at the end of the shot's own
 movement: a turning jump-shot "in place" ends where its tap carries it; an approach pays for a surviving mob it walks
-through. The fit searches a wide grid and refuses a best point on the grid's edge. `tau_s`, `touch_s` as it finds them.
+through. The fit searches a wide grid and refuses a best point on the grid's edge. **The numbers are decided: `tau_s` 4, `touch_s` 4.8
+(price 1.2)**, by the hop check of measurement 3; the fit's own best (0.9) is reported beside them.
 
 **D3. The gesture fitted to its target** (`combat.py`, `situation.py`, `library.py`, `motor.py`, the Door).
 - *The offset:* a mob is a jump-shot's target when 10 % or more of the offsets in the pool the Motor draws this gesture from bring
@@ -137,11 +138,12 @@ through. The fit searches a wide grid and refuses a best point on the grid's edg
 **D4. The step** (`combat.py`; one option a side, `do` = "step").
 - *Offered* standing, for the nearest surviving mob within 150 px (its body's gap): to the side away from it, when a place within
   160 px there has a shot at it (the floor's surface, the band, the punch zone) and the floor goes on. Not with another live mob
-  within the reach on that side while a shot is on offer. With no shot on offer and no such place: to the mob's own side.
+  within the reach on that side while a shot is on offer. With no shot on offer and no such place: to the mob's own side, **by a jump over it** (the user, answer 5; the
+  `Jump` gesture, moving, the library's own), then the turn and the shot.
   Not twice with no cast between.
-- *Its value:* the cast's worth, less the walk + the turn + the cycle, less the touches where it ends (+ 1 when it passes
-  the mob). *Its habit:* one number beside the most usual shot's 1, fitted (the prototype: 0.3; the graded stretches alone 0.15).
-- *Played* as a `Walk` for one of your recorded steps, then the shots choose again; still none on offer: walk on until one
+- *Its value:* the cast's worth, less the walk + the turn + the cycle, less the touches where it ends (+ 1 for a crossing
+  whose arc does not clear the mob's body: from above it can, from below it does not). *Its habit:* one number beside the most usual shot's 1, fitted (the prototype: 0.3; the graded stretches alone 0.15).
+- *Played* (but for a crossing) as a `Walk` for one of your recorded steps, then the shots choose again; still none on offer: walk on until one
   is, 160 px at most. The key may go down inside the swing, held through its end, as you do it.
 - **Expected:** on JenkinsJob2's graded stretch 6.8 steps against your 7; on Beeperz's three 11.8 against 4 - it steps
   more than you there.
@@ -154,10 +156,10 @@ Every step: tests first and seen failing; its area's tests, then the whole suite
 p90 <= 1.5 (**the prototype is at 0.65: it computes the old boxes too**). The numbers go under the step in this file.
 | # | What | Gate |
 |---|---|---|
-| **D-1** | D1 + D2 | **Arena** (3 characters, seeds 1-3, 600 s, beside today's brain in the same world): `stuck` 0, 0 falls by a hop, the rhythm within 0.03 s, early 0; touches a kill at least a quarter under today's brain's on all three (the prototype's D1 + D2 alone: 1.00 / 0.27 / 0.24). **The `JJ2_RUN` mark off.** **Fit:** no best point on an edge. **Open loop:** no row under 414 / 440 / 311 (the prototype: 416 / 442 / 321 - the side row 2 casts under today's until D-2 brings it to 425); the hop onto a surviving mob on JenkinsJob2's middle third: expected <= 1.3 x yours (4 of 23) |
-| **D-2** | D3 | **Open loop:** no row under 418 / 448 / 318. **Arena:** casts at nothing <= 0.06 on all nine runs (the prototype 0.011-0.052), **the `DRY` mark off**; `early` 0. **Hands:** PLAN-motor M2's gate again, no row worse; holds' AUC against the pool 0.45-0.55. **Offline:** of the 13 dry casts another offset would have hit (`damage\offset\bot_v3.txt`), >= 10 given a span that holds the mob |
-| **D-3** | D4 | **Arena:** no stretch of 0.5 s or more waiting in the dead zone; touches a kill not above D-2's + 0.05. **Offline:** a step on offer at all eleven slope moments of `damage_bot_replay.py`. **Open loop:** rows not under D-2's; a new row "a shot on your side, or a step from that mob"; steps expected on JenkinsJob2's middle third 0.5-2 x yours. **In the swing:** on your 41 steps the walk begins at the swing's end |
-| **D-4** | **The live 10 minutes** (JenkinsJob2, Perion Street Corner's bottom platform, video, the user watching), read by the run-analyst with `damage_hits_events.py` | **Touches a kill <= 0.45** (baseline 0.69, yours 0.09); casts with a surviving mob within 30 px <= 8 % (12.7); no wait of 2 s or more beside a mob; step 2's seven rows, rows 2-3 not worse than the baseline's. Reported: hits a kill, steps a minute beside your 2.4, every touch with who closed the gap |
+| **D-1** | D1 + D2 | **Arena** (3 characters, seeds 1-3, 600 s, beside today's brain in the same world): `stuck` 0, 0 falls by a hop, the rhythm within 0.03 s, early 0; touches a kill under today's brain's by at least 25 % on JenkinsJob2 and the final state, 15 % on the reference (the prototype's D1 + D2 alone: 1.00 / 0.27 / 0.24 = 34 / 21 / 34 %). **The `JJ2_RUN` and `DRY` marks off.** **Fit:** no best point on an edge. **Open loop:** no row under 414 / 440 / 311 (the prototype: 416 / 442 / 321 - the side row 2 casts under today's until D-2 brings it to 425); the hop onto a surviving mob on JenkinsJob2's middle third: expected <= 1.3 x yours (4 of 23) |
+| **D-2** | D3 | **Open loop:** no row under 418 / 448 / 318. **Arena:** casts at nothing <= 0.06 on all nine runs (the prototype 0.011-0.052); `early` 0. **Hands:** PLAN-motor M2's gate again, no row worse; holds' AUC against the pool 0.45-0.55. **Offline:** of the 13 dry casts another offset would have hit (`damage\offset\bot_v3.txt`), >= 10 given a span that holds the mob |
+| **D-3** | D4 | **Arena:** no stretch of 0.5 s or more waiting in the dead zone; touches a kill not above D-2's + 0.05. **Offline:** a step or a crossing on offer at all eleven slope moments of `damage_bot_replay.py`; reported: each crossing's clearance, beside part E of the footage when it is in. **Open loop:** rows not under D-2's; a new row "a shot on your side, or a step from that mob"; steps expected on JenkinsJob2's middle third 0.5-2 x yours. **In the swing:** on your 41 steps the walk begins at the swing's end |
+| **D-4** | **The live 10 minutes** (JenkinsJob2, Perion Street Corner's bottom platform, video, the user watching), read by the run-analyst with `damage_hits_events.py` | **Touches a kill <= 0.45** (baseline 0.69, yours 0.09; a miss up to 0.55: a second run, the two read together); casts with a surviving mob within 30 px <= 8 % (12.7); no wait of 2 s or more beside a mob; step 2's seven rows, rows 2-3 not worse than the baseline's. Reported: hits a kill, steps a minute beside your 2.4, every touch with who closed the gap |
 | **D-5** | D5, when the `star-shape` capture is in (before or after D-4) | The lip rule on the capture, its threshold from part A's fitted half, graded on the rest: >= 75 % of the dry casts up the slope explained, <= 5 % of the hits lost; else back to the user with the map of cases. Then M1b's rows, the arena, the open loop |
 
 ## Stop rules
@@ -165,20 +167,33 @@ PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround
 rates are not the game's (1.52 a kill there, 0.69 live). (3) A number that must move to pass a gate goes back to the fit, never
 into the code. (4) D-4 worse than the baseline on touches a kill: stop, D-3 is switched off first and measured again.
 
-## Questions for the user
-1. **The design, D1-D4: OK to build in this order?**
-2. **The arena's rules (D1):** a simulator rule changes on your word. As measured, with "thrown away from the mob" as the
-   unsettled part?
-3. **D-1 alone costs 2 casts on the open loop's side row** (416 against 418); D-2 wins them back. Accepted for one step?
-4. **D-4's line, 0.45 touches a kill:** it is a third off the baseline, not your level. Right for a first step?
-5. **On a slope with no shot anywhere else, the step may walk through the mob** (one touch) to shoot back from below. Would you?
+## The user's answers (2026-12-17: "yes to all, approved with the three corrections")
+1. **D1-D4 in this order: yes.** 2. **The arena's rules as measured: yes**, "thrown away from the mob" its unsettled part.
+3. **D-1's 416 on the side row: accepted for that one step.** 4. **D-4's line 0.45: yes, with a second run on a narrow miss**
+   (the manager's reading of "narrow": over 0.45, up to 0.55; the two runs are then read together, touches over kills, against
+   0.45. Why: at about 39 kills a run, a brain truly at 0.37 misses the line one time in five by chance).
+5. **Passing the mob on a slope: by a JUMP, not a walk.** "if coming from above I would jump above it, if coming from below I
+   would still attempt to jump and probably touch it and get it". The arithmetic agrees (Jump 100, 150 px/s, a Stump 51 px
+   high and 54 wide, the slope 0.667, our feet's x against its body): at the best take-off, 42 px before its centre, a jump
+   from above clears it by 22 px, on the flat it misses clearing by 6, from below by 34. In D4.
 
-## Footage asked of the user
-1. **`star-shape`** (D-5; about 170 casts; `record --character JenkinsJob2 --label thief --label star-shape`; one Stump at a
-   time, nobody near). A: from the bowl's right-hand slope - its foot, a third up, two thirds up, just under its edge - at a mob
-   on the upper flat about 100 and 220 px past the edge, 6 ground shots + 6 jump-shots in place each (96). B: the same at
-   the 60 px step further right (32). C: from the edge down at a mob in the bowl, 150-320 px away (20). D: a mob 0-60 px
-   lower, 70-150 px away (20). A alone decides the rule.
+**The three corrections (the plan manager's, each from the prototype's own outputs; all approved):** (1) D-1's "a quarter
+fewer touches" was missed by the prototype on the reference (`e_d1` against `c_base`: 34 / 21 / 34 %): 15 % there. (2) The price:
+D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop check expects 5.8 against D-1's limit of 5.2:
+1.2 is the decision. (3) The `DRY` mark is strict and the test's run (the final state, seed 1) already passes under D-1's rules
+(0.084-0.085 against 0.1045): it comes off in D-1.
+
+## Footage asked of the user (picture: `damage\star_shape_guide.png`)
+1. **`star-shape`** (`record --character JenkinsJob2 --label thief --label star-shape`; from this worktree: `dev` has no
+   JenkinsJob2 profile). One Stump or Dark Stump at a time, each cast its own press, about a second apart. Wanted for D-5; part E for D-3.
+   - **A** (84 casts; alone decides the lip rule): the bowl's right-hand slope (x 450-630; the left one, -450..-630, is its mirror and
+     counts the same), the mob on the upper flat. From a third up, two thirds up and just under the edge: about 100 and about
+     220 px past the edge, 6 ground shots + 6 jump-shots in place each. From the foot: 100 px only. **Corrected by the manager:** the
+     foot with the mob at 220 was asked too; that is 400 px, a throw reaches 330.
+   - **B** (32): the same at a 60 px step further right (x 1440-1530 or 1710-1800), the mob about 100 px past the edge, 4 + 4 a place.
+   - **C** (20): from the bowl's edge down at a mob in the bowl, 150-320 px away.
+   - **D** (20): a mob 0-60 px lower, 70-150 px away.
+   - **E** (20; added for answer 5): jumps over a Stump on the slope, then turn and shoot: 10 from above, 10 from below.
 2. Welcome, blocking nothing: 30 minutes of JenkinsJob2 farming Perion Street Corner (more steps, more close mobs);
    `--label knock-direction`: a mob walking into our back, we into a mob's back, a dozen each, standing still.
 
@@ -188,21 +203,21 @@ into the code. (4) D-4 worse than the baseline on touches a kill: stop, D-3 is s
 - The style's jump-shot pool holds chords sent attack key first (6 of 254 at JenkinsJob2's tier): they start no jump.
 - 2b-0's reading of the bot's hits took the flying star for a number 13 times (`damage_slope.py` has the stricter rule).
 
-## Lines for PLAN-utility.md, on the user's OK
+## Lines for PLAN-utility.md (OK'd 2026-12-17; each goes in with the step that builds it)
 - **B5:** "tau_s and touch_s come from a wide search, never a point on its edge (PLAN-damage 3)."
 - **B6, "Keeping off a mob":** "A touch is priced per surviving mob where the shot's own movement ends (PLAN-damage D2)." New row:
-  "**step** away from (or, with no shot anywhere, toward) mob m | a surviving mob within 150 px, a place within 160 px with a shot |
+  "**step** away from (or, with no shot anywhere, over) mob m | a surviving mob within 150 px, a place within 160 px with a shot |
   the cast's worth | the walk + a turn + the cycle". The jump-shots: "drawn to fit the target: the offset, the turn tap (D3)."
 - **The step table, "Damage":** D-1 to D-5 with these gates; 2b-2's slope cases are D-5's.
 
 ## Session prompts (Opus, high; each ends with the `handoff` skill)
 **D-1.** "Work in the `utility-build` worktree. `git status` first: not clean, stop. Read PLAN-damage.md whole, then
 `tests/arena.py` and the docstrings of `combat.py`, `replay_combat.py`, `tools/brain/damage_proto.py` (a prototype: read its
-rules, do not copy its patches). Build step D-1: D1, then D2, tests first. Run its gate, every row, beside today's brain in the
-new arena. A row missed: stop with the numbers. Met: the whole suite, `bot speed`, commit, push, the numbers under the step."
+rules, do not copy its patches). Build step D-1: D1, then D2, tests first. The touch price is decided (tau_s 4, touch_s
+4.8). Run its gate, every row, beside today's brain in the new arena; both expected-failure marks come off here. A row missed: stop with the numbers. Met: the whole suite, `bot speed`, commit, push, the numbers under the step."
 **D-2.** "The same start; D-1 must be closed. Read also PLAN-motor.md E3, E4 and 'Step M2'. Build D3: one array operation for every
 shot and side, the old boxes of the jump-shots gone - the brain's ms is a gate row. Run step D-2's gate."
-**D-3.** "The same start; D-2 must be closed. Build D4. The recorded steps go into the brain's style file through
+**D-3.** "The same start; D-2 must be closed. Build D4, the crossing by a jump (answer 5) with it. The recorded steps go into the brain's style file through
 `replay_combat.py fit` (fitted stretches only). Run step D-3's gate."
 **D-4.** "The same start; D-3 must be closed. Tell the user to keep their hands off this window, then
 `neuro run runs\v2\damage_d4 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`. The run-analyst reads it
