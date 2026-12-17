@@ -696,10 +696,15 @@ hunt), `live_gate.py` (the live rows, played against a running serve).
   lost or wrong, every command in order; a reader hung mid-copy: the frames stop ~1.0 s after its last beat, the cost
   unchanged; the ring, the restart, the 3 s old click: `tests/test_dash_channel.py`.
 - **G1.2 MET:** base (the merge, before the first change) and final code: the open loop 418 / 442 / 311 and the nine arena
-  runs, every file equal to the digit but the clock's figures - and the base equal to `step2b1b\landing\`. The suite: 1,083
+  runs, every file equal to the digit but the clock's figures - and the base equal to `step2b1b\landing\`. The suite: 1,084
   passed, 3 expected failures, 1 unexpected pass, 0 failed. The brain's step p50 +0.04-0.06 ms (0.27-0.33 -> 0.33-0.38).
-  `bot speed` 15.4 ms (not a row).
-- **G1.5:** MISSED in both tries so far, by 1 tick of 17,891 each (under investigation).
+  `bot speed` 14.7 ms (not a row).
+- **G1.5 MET on the third try** (`g15_final.txt`): `utility_step2b1b_2` at real time, 17,890 ticks + the closing snapshot,
+  every one once and in order, 0 different from its record, all 660 key events; put p50 0.3 / p99 1.0 / max 1.3 ms behind
+  its time. The first two tries missed 1 tick each, always the LAST: the closing snapshot was put right after it and
+  overwrote it before a reader at 60 a second looked - the live hunt did the same. Both now leave it one tick's time (the
+  keys are up by then). The block holds the last snapshot only: a dashboard that stalls longer than a tick loses one.
+  The record's growth: from G1.3's hunt.
 - **How a command is taken** (not spelled out in D1): one a pass, in order; nobody took it -> dropped and said, so a Stop
   clicked between hunts cannot end the next one; an abort goes before what waits and is acked when the keys are up.
 - **Faults found and fixed on the way** (each with its test): (1) a Stop - F8 too - given while a hunt or a recording was
