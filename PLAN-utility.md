@@ -595,7 +595,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2a** | **The backward moving jump-shot** (added by the user, 2026-12-12; a new gesture of the Motor and a new shot of B6): measured on the user's capture first, a design of at most 30 lines, the user's OK, then built. **CLOSED by the user 2026-12-13:** the gesture proven by the scripted check (12 of 12, every row MET, the stars by the user's eye); the live rows as reported (399 s; rows 1 and 4 MISSED, ACCEPTED); the false out-of-stars stop fixed | "Steps 2a-2c" below | xhigh |
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
-| **2b-1b** | **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers). That session STOPPED at its part a 2026-12-14, nothing built: every error had a walk key DOWN at the decision, let go by the chosen shot - the branch the prompt kept out ("2b-1b, the forecast at the landing"; for the user's word).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
+| **2b-1b** | **CLOSED; its last piece, the landing forecast's fix, COMMITTED 2026-12-17 (f8bc50c; the open loop's reference 418 / 442 / 311; "2b-1b, the forecast at the landing, the fix").** Before it: **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers). That session STOPPED at its part a 2026-12-14, nothing built: every error had a walk key DOWN at the decision, let go by the chosen shot - the branch the prompt kept out ("2b-1b, the forecast at the landing"; for the user's word).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
 | **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
@@ -3235,6 +3235,16 @@ record; `slide.py`, `slide.txt`, `slide.json`, `outliers.py` / `.txt` = the slid
   not built (PLAN-damage's). Open with it: whether `x_cast`'s other readers (the hold, `level`, `box_back`, the
   turning jump-shot's `_room`) keep "the walk keys as they stand" - a new field for the two shots, or `x_cast` itself.
   (a) build it so, test first on the 11 decision ticks, then parts c-d as written; (b) 2b-2's list.
+- **2026-12-16, "forecast a" (the user, to the plan manager).** The manager's question was still the one above -
+  build it, or 2b-2's list - put without having seen that the fix was already built and stopped at its gates (the
+  next block). So the word is recorded as "build it", which is done; it is NOT recorded as the answer to that
+  block's own (a), which accepts rows measured worse: asked again.
+- **Knockback into the damage plan (2026-12-16).** The user: "maybe we should add knockback mechanics into
+  consideration in the damage plan?" The manager advised yes - the cost of a hit, our place after it, the window
+  with no damage, the stuck case - measured first on the bank and the bot's three runs; the user: "1. yes". Asked
+  whether there is a short window after a hit in which touching mobs does no damage, and whether they use it on
+  purpose: "yes there is and yes it is used rarely to go through a mob without taking a second tick". Added to
+  docs/prompts/damage-plan.md on dev.
 - **The user's answer (2026-12-14): "(a) Fix it now".** The same prompt again with the walk-key-down branch in scope,
   for the shots that read `x_cast` (in place, ground, the hold); `x_move`, `x_off`, `x_turn` untouched; no slope work.
 
@@ -3303,6 +3313,20 @@ step2b1b\landing\` (`walk_on*.py` / `.txt` = the helper's measurement; `recomput
   the same with the refitted style file (417 / 442 / 311); (c) leave the fix uncommitted for the damage plan to
   take up. The session's reading: (a) - the forecast is what changed, and it is right on the live run and in the
   arena; the dry casts moved within causes owned by the design item and nobody.
+- **The user's answer (2026-12-16, to the plan manager, who put the gates' rows beside the committed build's and
+  advised (a)): "1. yes" ... "I accept forcast" = (a).** The open loop's rows 1-2 one cast lower (418 / 442 / 311
+  from here) and the arena's casts at nothing accepted as measured; the committed style file stays. NEXT: the
+  commit session ("step 2b-1b: the landing fix, the commit").
+- **The commit (2026-12-17): f8bc50c, pushed.** The four code files were byte-equal to `fix.diff`; nothing new was
+  built, the style file is the committed one, the open loop and the arena gate were not run again. The whole suite:
+  **1,035 passed, 3 expected failures, 1 unexpected pass, 0 failed** (before 1,020 / 4 / 1: the new test's 14 rows, and
+  the approach test now passes on the reference's run). The expected failures: JenkinsJob2's `never_stuck` and
+  `shoots_at_mobs`, the final state's `shoots_at_mobs`; the unexpected pass: JenkinsJob2's `keeps_the_rhythm` (a
+  non-strict mark). `bot speed`: tick 17.1 ms (p90 19.2) beside 16.3, measured once, other sessions computing on the
+  machine minutes before; not re-run pinned and NOT a gate here - the user, 2026-12-17: "explicit approval to drop the
+  speed gate, only this time - it will be checked in other sessions anyways". So 17.1 is neither a regression nor
+  cleared: the next session that gates on speed measures it. `.claude/rules/brain.md` says nothing of `x_cast`:
+  unchanged. **The open loop's reference from here: 418 / 442 / 311.** 2b-1b has nothing left; NEXT: PLAN-damage.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -3894,6 +3918,23 @@ d. THE GATES, beside 2b-1b's numbers ("2b-1b, the continuation"): tests/test_uti
 Green: commit and push (subjects under 72 characters, no attribution). Numbers into the plan under "2b-1b, the
 forecast at the landing". NOT built here: anything for a slope, the dead zone, the dying target, the step away.
 End with the `handoff` skill.
+```
+```text
+Utility brain, step 2b-1b: the landing fix, the commit (Opus, medium). START ONLY when PLAN-utility.md, "2b-1b, the
+forecast at the landing, the fix", holds the user's recorded (a) to its "For the user" - else stop and ask. Work in
+C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build (branch utility-build; python: the main folder's
+.venv\Scripts\python.exe). `git status` must show exactly four changed code files - neuro/brain/utility/
+situation.py, neuro/track/facts.py, tests/test_track_registry.py, tests/test_utility_combat.py - and their diff must
+equal `F:\dev\maple-corpus\work\utility-plan\step2b1b\landing\fix.diff` (which also holds a PLAN-utility.md part,
+already committed; the four code files matched it on 2026-12-16); a PLAN-damage.md of another session is
+left alone; anything else: stop and say so. Build nothing new; the committed style file stays (the refit is not
+taken); the open loop and the arena gate are not run again.
+a. The whole suite with its count line, beside 1,020 passed / 4 xfailed / 1 xpassed (the approach test is off
+   `JJ2_RUN` now): 0 failed. `bot speed` beside 16.3 ms. A failure: stop with it, commit nothing.
+b. Commit the four files by name and push (subjects under 72 characters, no attribution). .claude/rules/brain.md only
+   if a sentence there is no longer true of `x_cast`.
+c. The numbers into the plan under that block; the open loop's reference from here: 418 / 442 / 311. End with the
+   `handoff` skill.
 ```
 ```text
 Utility brain, step 2b-2: one-platform combat by the user's eye (the user, 2026-12-12; Opus, high; 2c = this prompt
