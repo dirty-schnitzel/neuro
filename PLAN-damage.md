@@ -1,8 +1,8 @@
 # PLAN-damage: taking fewer touches - spacing with a mob that will survive the cast
 
-**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is BUILT and ACCEPTED by
-the user as measured ("Step D-1, 2026-12-17"), uncommitted until "D-1, the close"; then D-2.** Written by the damage plan session
-(Fable; worktree `utility-build`, on f8bc50c). Nothing is built in `neuro/` or `tests/`. Its steps run before
+**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is CLOSED: built,
+accepted by the user as measured, committed 2026-12-17 (0bf444a; "Step D-1, 2026-12-17"). NEXT: D-2.** Written by the damage plan
+session (Fable; worktree `utility-build`, on f8bc50c). Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
 `F:\dev\maple-corpus\work\utility-plan\damage\` (called `damage\` below).
 
@@ -163,7 +163,7 @@ p90 <= 1.5 (**the prototype is at 0.65: it computes the old boxes too**). The nu
 | **D-4** | **The live 10 minutes** (JenkinsJob2, Perion Street Corner's bottom platform, video, the user watching), read by the run-analyst with `damage_hits_events.py` | **Touches a kill <= 0.45** (baseline 0.69, yours 0.09; a miss up to 0.55: a second run, the two read together); casts with a surviving mob within 30 px <= 8 % (12.7); no wait of 2 s or more beside a mob; step 2's seven rows, rows 2-3 not worse than the baseline's. Reported: hits a kill, steps a minute beside your 2.4, every touch with who closed the gap |
 | **D-5** | D5, when the `star-shape` capture is in (before or after D-4) | The lip rule on the capture, its threshold from part A's fitted half, graded on the rest: >= 75 % of the dry casts up the slope explained, <= 5 % of the hits lost; else back to the user with the map of cases. Then M1b's rows, the arena, the open loop |
 
-### Step D-1, 2026-12-17: built, STOPPED at two rows (uncommitted in the worktree; `damage\d1\`, `d1.diff`)
+### Step D-1, 2026-12-17: CLOSED - built, two rows MISSED and accepted as measured, committed 0bf444a (`damage\d1\`)
 **Built, tests first (each seen failing):** D1 in `tests/arena.py`; D2 in `combat.py` (the touches of `_shots`, the approach's),
 `replay_combat.py` (the wide search, refused on an edge; row 5 = the hop check) and `styles/user.brain.json` (tau_s 4, touch_s 4.8
 in `fitted.combat.decided`, which later fits keep). `arena_gate.py`: `--procs`, `--beside FILE`, `--cut`.
@@ -178,7 +178,7 @@ in `fitted.combat.decided`, which later fits keep). `arena_gate.py`: `--procs`, 
 | Open loop, rows 1-3 (>= 414 / 440 / 311) | 416 / 442 / 321, the prototype's own numbers | MET |
 | The hop onto a surviving mob (<= 5.2; yours 4, on offer 21) | 5.04 by measurement 3's formula; 5.37 by the brain's own gains (below) | MET, see rho |
 | The brain, p50 / p90 (<= 0.5 / 1.5 ms) | at most 0.42 / 0.56 | MET |
-Not run, because of the stop: the whole suite, a `bot speed` comparison, the commit. The area's tests pass (`DRY` the one expected failure).
+Not run at the stop, done in the close (the last bullet): the whole suite, a `bot speed` comparison, the commit. The area's tests pass (`DRY` the one expected failure).
 - **Three seeds cannot hold a 25 % line.** Twenty seeds a brain, for diagnosis only (`seeds20.txt`): JenkinsJob2 1.476 -> 1.070 =
   **27.5 %** (95 %: 24-31), the reference 0.347 -> 0.261 = **24.7 %** (18-30), the final state 0.334 -> 0.254 = **24.0 %**
   (20-28). Three seeds drawn from them give JenkinsJob2 17-36 % and miss its line 3 times in 10, the final state's 6 in 10. The
@@ -203,6 +203,13 @@ Not run, because of the stop: the whole suite, a `bot speed` comparison, the com
 - **Two changes to D-2 and D-3, the manager's, APPROVED by the user 2026-12-17 ("1. ok 2. ok"):** (a) the habit table is refitted at D-2's START,
   not in D-3: the refit alone moves the open loop's kind row by about -5 (321 -> 316), and in D-3 it would read as a row under D-2's
   that D4 did not cause; (b) D-3's touches-a-kill row is read on 20 seeds: on 3 it fails by chance, as here.
+- **The close (2026-12-17): 0bf444a, pushed.** The worktree was equal to `d1.diff`; nothing new was built, and the fit, the open loop and
+  the arena gate were not run again. The whole suite: **1,070 passed, 1 expected failure (`DRY`, the final state), 0 failed.**
+  **`bot speed`: not slower** - three runs with no other Python process on the machine: tick 15.6 / 14.7 / 14.7 ms (p90 17.1 / 16.3 /
+  16.4) beside 16.3, not pinned, no A/B needed. (The suite's own line, 16.5 (18.2), and a fourth run, 15.3, are not counted: another session was or
+  may have been computing.) This also settles the 17.1 ms left open at 2b-1b. The bench replays brain v2, so it does not hold D-1's own
+  code: that cost is the row "The brain" above. PLAN-utility's B5 and B6 have D-1's lines.
+  **The open loop's reference from here: 416 / 442 / 321.**
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
@@ -246,6 +253,7 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
 - 2b-0's reading of the bot's hits took the flying star for a number 13 times (`damage_slope.py` has the stricter rule).
 
 ## Lines for PLAN-utility.md (OK'd 2026-12-17; each goes in with the step that builds it)
+**In since D-1's close: B5's line and B6's sentence on the touch price.** Left: B6's jump-shots (D-2), its "step" row (D-3).
 - **B5:** "tau_s and touch_s come from a wide search, never a point on its edge (PLAN-damage 3)."
 - **B6, "Keeping off a mob":** "A touch is priced per surviving mob where the shot's own movement ends (PLAN-damage D2)." New row:
   "**step** away from (or, with no shot anywhere, over) mob m | a surviving mob within 150 px, a place within 160 px with a shot |
@@ -253,11 +261,7 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
 - **The step table, "Damage":** D-1 to D-5 with these gates; 2b-2's slope cases are D-5's.
 
 ## Session prompts (Opus, high; each ends with the `handoff` skill)
-**D-1, the close** (Opus, medium; the user's answers are under the step). "Work in the `utility-build` worktree; it holds
-D-1's uncommitted build (equal to `damage\d1\d1.diff`; another difference: stop). Read PLAN-damage.md's 'Step D-1, 2026-12-17' and
-the user's answers. Build nothing new but what they say. The whole suite, `bot speed` (against 16.3 ms, pinned if it is off), the
-lines for PLAN-utility.md, commit, push."
-**D-1.** "Work in the `utility-build` worktree. `git status` first: not clean, stop. Read PLAN-damage.md whole, then
+**D-1 (done; kept for "the same start").** "Work in the `utility-build` worktree. `git status` first: not clean, stop. Read PLAN-damage.md whole, then
 `tests/arena.py` and the docstrings of `combat.py`, `replay_combat.py`, `tools/brain/damage_proto.py` (a prototype: read its
 rules, do not copy its patches). Build step D-1: D1, then D2, tests first. The touch price is decided (tau_s 4, touch_s
 4.8). Run its gate, every row, beside today's brain in the new arena; both expected-failure marks come off here. A row missed: stop with the numbers. Met: the whole suite, `bot speed`, commit, push, the numbers under the step."
