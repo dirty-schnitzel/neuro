@@ -21,8 +21,9 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import footage  # noqa: E402
-from cardspace import Card  # noqa: E402
+from neuro.card.space import Card  # noqa: E402
 
 ROOT = Path(r"F:\dev\maple-corpus\work\card-perception")
 LAB = ROOT / "labels"

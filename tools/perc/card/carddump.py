@@ -1,7 +1,7 @@
 """A kept replay (tools/perc/track/dump.py's layout, its own code) made by the card perception prototype (cardperc.py).
 
     python tools/perc/card/carddump.py sim CAP --t0 S --t1 S --name NAME [--self-tag NPY] [--x0 263] [--step N]
-                                                     a bank capture through the card model (Card.sim: p1_model.card)
+                                                     a bank capture through the card's exact model (Card.sim)
     python tools/perc/card/carddump.py card farm2|walk3 --map ID --t0 S --t1 S --name NAME [--self-tag NPY] [--step N]
                                                      a recording through the real card
 --step 2 = 30 looks a second. Output: CORPUS/work/card-perception/replay/NAME/<cap>/ - never a capture's own folder.

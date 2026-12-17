@@ -50,7 +50,7 @@ def frames(name: str, first: int, n: int, step: int = 1):
 
 if __name__ == "__main__":
     import cv2
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from cardspace import Card
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+    from neuro.card.space import Card
     _, k = next(frames(sys.argv[1], round(float(sys.argv[2]) * FPS), 1))
     cv2.imwrite(sys.argv[3], Card(X0, "cpu").to_bgr(k))

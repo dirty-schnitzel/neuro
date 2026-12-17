@@ -1,7 +1,8 @@
 """The card fit's settings against the exact fit on the same frames (simulated card), no tracker: missed / false by group.
 
     python tools/perc/card/fitsweep.py CAP EXACT_DIR [--n 240] name=value[,value..] ...     one setting swept at a time
-settings: votes, tol, inf, step, cellmin, strong, amin (the lowest opacity searched), range"""
+settings: votes, tol, inf, step, cellmin, strong (fade_cands), amin (the lowest opacity searched), range, tie (near_tie);
+the base = CardFitConfig"""
 import argparse
 import pickle
 import sys
@@ -12,9 +13,8 @@ import numpy as np
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cardperc import ROOT, Card, CardFitter, CardScene  # noqa: E402
+from cardperc import ROOT, Card, CardFitConfig, CardFitter, CardScene  # noqa: E402
 import frames as rec  # noqa: E402
-from neuro.perception.fit import FitConfig  # noqa: E402
 from neuro.perception import hud  # noqa: E402
 from neuro.scene import Scene  # noqa: E402
 
@@ -37,13 +37,10 @@ def main():
     Ks = [card.sim(rec.read(c.run, r["frame"])) for r in rows]
 
     def run(**kw):
-        cfg = FitConfig(cand_votes=int(kw.get("votes", 16)), fade_cell_min=int(kw.get("cellmin", 12)))
-        fz = CardFitter(cs, c.map_id, ROOT / "assets" / "mcw", card, cfg=cfg, tol=kw.get("tol", 3.0),
-                        inf=kw.get("inf", 10.0), step=int(kw.get("step", 8)))
-        if "amin" in kw:
-            fz._alphas = torch.arange(kw["amin"], 0.985, 0.02, device="cuda")
-        if "strong" in kw:
-            fz.strong = kw["strong"]
+        names = {"votes": ("cand_votes", int), "cellmin": ("fade_cell_min", int), "tol": ("tol", float), "inf": ("inf", float),
+                 "step": ("step", int), "strong": ("fade_cands", int), "range": ("min_range", int), "tie": ("near_tie", float),
+                 "amin": ("fade_alphas", lambda v: (v, 0.985, 0.02))}
+        fz = CardFitter(cs, c.map_id, ROOT / "assets" / "mcw", CardFitConfig(**{names[k][0]: names[k][1](v) for k, v in kw.items()}))
         tot, miss, ex, cand = Counter(), Counter(), 0, 0
         for r, K in zip(rows, Ks):
             EK, known = cs.expected(r["C"])

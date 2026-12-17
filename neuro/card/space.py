@@ -45,6 +45,7 @@ MODEL = {"Y": (0.1826436040293042, 0.6149526916669711, 0.06199117348673622, 15.3
          "U": (-0.09766372675960198, -0.32892225758978344, 0.4256870578195766, 127.30806452897251),
          "V": (0.42572036678081315, -0.3874088007975483, -0.0390355154866458, 127.2835847874547),
          "gain": 0.22725122864236685}
+TOL = 3.0                                        # levels: the one tolerance of every comparison in the card's picture
 BIAS = (-0.1, 0.35, -0.2)                        # the roundings' mean, fitted on P1's two game grabs (the prototype's)
 
 
@@ -127,6 +128,8 @@ class Card:
     which columns carry the colour sample).
       lin(q)        L of a BGR float picture (..., h, w, 3) whose first column is window column `col0`
       expected(E)   card(E) unclipped, as float, with the rounding's mean offset: compare clip(it) with K
+      both(s)       a picture's two card pictures: its column 0 on an even, on an odd desktop column (`by_parity` reads
+                    a pixel's two colours out of them)
       sim(bgr)      the EXACT card on the window (surroundings flat grey 90) -> K uint8 tensor
       to_bgr(K)     a BGR picture (the brightness's sharpening undone when asked) for the CPU readers"""
 
@@ -170,6 +173,18 @@ class Card:
     def expected(self, E):
         return self._filters(E @ self.M + self.off, 0, "edge") + self.bias
 
+    def both(self, s):
+        """A BGR float picture (h, w, 3) -> [its card picture with column 0 on an even desktop column, on an odd one],
+        clipped."""
+        c = s @ self.M + self.off
+        return [self.clip(self._filters(c, (self.p + k) & 1, "edge") + self.bias) for k in (0, 1)]
+
+    def by_parity(self, both, y, x):
+        """Pixels (y, x) of a picture in `both`'s stack (2, h, w, 3) -> (n, 2, 3): their colours when THEY fall on an even
+        desktop column, and on an odd one."""
+        par = x & 1                                                      # picture k has column 0 at parity k
+        return self.torch.stack([both[par, y, x], both[1 - par, y, x]], 1)
+
     def spread(self, ok):
         """bool (h, w): the pixels whose card value depends on `ok` pixels only (2 px each way along the row)."""
         F = self.torch.nn.functional
@@ -187,9 +202,25 @@ class Card:
         return out
 
     def sim(self, bgr, gray: int = 90):
-        """The card's exact bytes for a native window (uint8 (h, w, 3) BGR, array or tensor) -> K uint8 tensor."""
-        a = bgr.cpu().numpy() if self.torch.is_tensor(bgr) else np.asarray(bgr)
-        return self.torch.from_numpy(sim(a, self.x0, gray)).to(self.dev)
+        """The card's exact bytes for a native window (uint8 (h, w, 3) BGR, array or tensor) -> K uint8 tensor: `sim`'s
+        integer arithmetic on this device (2 ms a frame on the GPU, `sim` 145)."""
+        torch = self.torch
+        t = bgr if torch.is_tensor(bgr) else torch.from_numpy(np.ascontiguousarray(bgr))
+        h, w = t.shape[:2]
+        pad = torch.full((h, w + 4, 3), gray, dtype=torch.long, device=self.dev)           # 2 px of desktop each side
+        pad[:, 2:-2] = t.to(self.dev).long()
+        L = torch.from_numpy(LUT).to(self.dev)[pad.flip(2)]                                # RGB, as `card_int`
+        dot = lambda k: (k[0] * L[..., 0] >> 8) + (k[1] * L[..., 1] >> 8) + (k[2] * L[..., 2] >> 8)      # noqa: E731
+        y0 = (dot(KY) + Y_ROUND) >> 6
+        m = y0[:, 2:-2]
+        out = [(m + ((SHARP * (2 * m - y0[:, 1:-3] - y0[:, 3:-1]) + SHARP_ROUND) >> 7)).clamp(0, 255)]
+        at = torch.arange(w, device=self.dev)
+        at = at + 2 - ((at + self.p) & 1)                                                  # each column's colour sample
+        for k in (KU, KV):
+            z = (dot(k) + C_ROUND) >> 6
+            S = z[:, at - 1] + 2 * z[:, at] + z[:, at + 1]
+            out.append((128 + torch.where(S < 0, (S + 2) >> 2, ((S >> 2) - 1).clamp(min=0))).clamp(0, 255))
+        return torch.stack(out, 2).to(torch.uint8)
 
     def _undo(self, w: int) -> np.ndarray:
         A = np.diag(np.full(w, 1 + 2 * self.g)) - self.g * (np.eye(w, k=1) + np.eye(w, k=-1))

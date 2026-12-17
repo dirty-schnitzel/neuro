@@ -27,7 +27,7 @@ OUT = Path(r"F:\dev\maple-corpus\work\card-perception")
 
 
 def first_camera(cs, k, ui, tol):
-    s, best = cs.s, None
+    s, best = cs, None
     for cy in range(s.y0 - 90, s.y0 + max(91, s.meta["h"] - 500), 90):
         for cx in range(s.x0 - 90, s.x0 + max(91, s.meta["w"] - 1100), 90):
             r = cs.register(k, (cx, cy), 48, tol, PLAY_H, ui)
@@ -79,7 +79,7 @@ def main():
             sc = Scene.load(cur["map"])
             cs = CardScene(sc, card)
             cur["clean"], cur["cloud"] = bool(sc.clean), sc.meta.get("cloud", 0)
-            mv = CardMovers(cs, card, Config().perception, a.tol) if any(b.get("mover") is not None for b, _ in sc.backs) else None
+            mv = CardMovers(cs, Config().perception) if any(b.get("mover") is not None for b, _ in sc.backs) else None
             cam = SceneCamera(cs, tol=a.tol)
         win = find_window(card.to_bgr_gpu(k[:260, :420]).cpu().numpy()) if n % 60 == 0 or "mm" not in cur else None
         if win is not None:

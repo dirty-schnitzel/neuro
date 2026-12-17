@@ -301,6 +301,46 @@ one: the beat, 1 frame of 39,576.** The main run `c`: 660 s of `record --card --
   footage. `neuro forward` started from the main folder (`dev`) logs no keys, and only a line in the recorder's console says so: start it from this worktree, and
   look for its line "a card recording runs: your keys -> ...". The whole desktop of the second PC is in the recording: private windows closed first.
 
+## Step 2, the build (2026-12-17; branch `card-build`): built, two of the simulated rows MISSED - waits for the user
+**Built, test first** (`tests/test_card_scene.py`, `test_card_fit.py`, `test_card_drops.py`, each with the window on an odd and an even column):
+- `neuro/card/scene.py` (`CardScene`: the expected scene through the card, the landmarks; `CardMovers`), `clouds.py`, `fit.py`
+  (`CardVoter`, `CardFitter`, `CardFitConfig`), `drops.py`: they subclass today's classes; the settings are the prototype's.
+- Today's files got hooks, each with today's behaviour as its default (no change of a result): `Scene._mark_seen`, `MoverFollow._sample_seen`,
+  `Clouds.clear` (the Perceiver calls it instead of `undo`), `Fitter._voter` / `_search` / `_opacity` / `_packed`, `DropFinder._voter` / `_blocks` /
+  `_features` / `_looked` / `_more_inputs`.
+- `Card.sim` runs the exact model on the GPU (1.4 ms a frame, the numpy form 145; byte for byte the same, a test).
+- The prototype's tools run on the new code (`cardperc.py` imports it; only its readers are still the prototype's, for step 3). The six ported prototype
+  files stay until step 3 is ported too, then they can go. New grader: `tools/perc/card/blinks.py` (a mob out for one look).
+
+**The port is the prototype, output for output:** on all 15,765 looks of the real recordings no fact differs; on the simulated capture made with the
+prototype's float simulation 0 of 23,537 frames differ (150,384 found, 381 extra, as finding 3). The one addition: a mob's `cloud` number, as natively.
+
+| Row | Measured | The plan (prototype, float simulation) |
+|---|---|---|
+| Camera, the whole Ant Tunnel IV capture | the same on every frame (23,475; 0 px off) | the same: **MET** |
+| Mobs found | **97.39 %** (149,934 of 153,957) | >= 97.5 % (97.7): **MISSED by 0.11 points** |
+| Extra mobs | **0.47 %** (730) | <= 0.4 % (0.25): **MISSED** |
+| Wrong kinds; solid mobs with >= 200 px missed | 6; 6 of 136,843 | <= 10; <= 10 (2; 1): **MET** |
+| Drops found; extra | 96.97 %; 0.22 % | >= 96.5 %; <= 0.5 % (97.0; 0.2): **MET** |
+| Real, the 62 labelled frames | 221 of 231; the same 12 unlabelled finds as finding 3's, looked at then | >= 219, no clear false mob: **MET** |
+| East Domain of Perion, a mob out for one look (seen with >= 200 px before and after) | 0 of 10,938; from 60 px: 3 of 11,283 | at most 1 in 500: **MET** (before the twin fix: 1 in 71) |
+| Host: `gate.py --base eb40664`, all 6 clips | SAME, 100.0 / 100.0 % on each; every fact of 624 frames of 4 maps identical | identical: **MET** |
+| Host: the suite; `bot speed` | no failure (3 expected ones, 1 unexpected pass, as before); tick 14.6 ms (eb40664: 14.9) | within noise: **MET** |
+| Window on column 263 / 276 (654 frames) | the camera, HP, MP, EXP, hotkeys the same on both; mobs missed 106 / 102 of 4,260 | - |
+
+**Why the two rows miss: the simulation is stricter, not the code worse.** Finding 3's frames came from a float model of the card; these come from step 1's
+exact one, which is what the card sends. Against it the fit's linear model is off by more than 1.5 levels on 2.3 % of the scenery's pixels (the float
+simulation: 0.8 %), never more than 3.1. Pictures: `F:\dev\maple-corpus\work\card-perception\step2\`.
+- **Missed (`missed.png`):** 3,385 of the 4,027 are fading mobs: 75 % of those under opacity 0.3 (finding 3: 68), 20 % at 0.3-0.6 (18), 10 % at 0.6-0.97
+  (9); solid ones with 60-100 px 40 % (37), 100-200 px 8 % (6). The accepted weak spots, a little weaker. (`misses.py` matches within 5 px, hence 4,027.)
+- **Extra (`extra_window.png`):** 514 of 734 fall in the 4.3 s the buddy list was open (frames 2925-3182): its orange button passes for 3-5 % of a mushroom.
+  Windows over the game are outside this plan. Without those frames: 220, 0.14 %.
+- **No setting mends it** (`fitsweep.py`, 480 frames, 3,158 mobs): a tolerance of 2.5 / 3 / 3.5 / 4 misses 93 / 94 / 91 / 91; the expected scene through the exact
+  model instead of the linear one 104. So there was no second try, and nothing was tuned. (2.5 leaves 4 extras instead of 12: the button.)
+
+**Found on the way: 6 of the 2,082 drop pictures cannot be found through the card, even lying alone** - Sword, Lionheart, Composite Bow, Blossom Antennae, Moonlight
+Antennae always, Mokbi Throwing Stars on one of the two column parities. They are thin: fewer than 16 features for the vote. The prototype has the same.
+
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
 2. Step 1 finds no way to raw bytes at an even rate: stop - the user chooses (a package, another card driver path).
@@ -364,4 +404,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 ## Status
 APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
-MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured. Next: step 2 (Opus, high), in this worktree.**
+MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: BUILT 2026-12-17 ("Step 2, the build"), two simulated
+rows missed by a little (mobs found 97.39 of 97.5 %, extra 0.47 of 0.4 %): the user accepts them as measured or not. Then step 3 (Opus, high).**

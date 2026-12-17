@@ -97,6 +97,9 @@ class FitMob:
 
 
 class Fitter:
+    N_EXP = 3                   # values per pixel of the expected picture stage 2 reads (`_run`)
+    N_META = 3                  # columns of a `_meta` row besides the box's rows / columns
+
     def __init__(self, scene, map_id: int, assets: Path, cfg: FitConfig | None = None, types=None):
         """`scene`: a Scene (its layers' front alphas, if built); `assets`: assets/mcw (maps/<id>/map.json, mobs/).
         ~0.12-0.18 s on the clean maps + `warm` ~0.03-0.06 (2026-11-17): built at map load, no thread."""
@@ -106,7 +109,7 @@ class Fitter:
         assets = Path(assets)
         poses = load_poses(map_id, assets, types)
         tints = TINTS if self.cfg.tints else {}
-        self.voter = Voter(poses, self.cfg.max_entries, self.dev, tints=tints)
+        self.voter = self._voter(poses, tints)
         self.poses, self.G = poses, len(poses)
         self.tint_names = [""] + list(tints)            # variant k: sprite plane k * G + g
         # one common box around the feet for every pose: column L / row T = the feet
@@ -167,6 +170,10 @@ class Fitter:
         self.taken = None                               # ... and the pixels its accepted mobs explained
         self._cloud = None                              # ... and its weather clouds (alpha, too thick) or None
 
+    def _voter(self, poses, tints):
+        """The candidate search's table (neuro/card: the card's own)."""
+        return Voter(poses, self.cfg.max_entries, self.dev, tints=tints)
+
     def warm(self):
         """Capture stage 2's CUDA graphs and run the vote once (at map load: the first live fit would stall)."""
         if self.dev == "cpu":
@@ -222,10 +229,10 @@ class Fitter:
         cost ~0.5 ms of launches each call, a replay one. Static inputs: the frame, expected, valid, the meta."""
         torch = self.torch
         self._sf = torch.zeros((PLAY_H, SW, 3), dtype=torch.uint8, device=self.dev)
-        self._se = torch.zeros((PLAY_H, SW, 3), device=self.dev)
+        self._se = torch.zeros((PLAY_H, SW, self.N_EXP), device=self.dev)
         self._sv = torch.zeros((PLAY_H, SW), dtype=torch.bool, device=self.dev)
         self._g = {}
-        ncol = 3 * (self.KH + self.KW) + 3
+        ncol = 3 * (self.KH + self.KW) + self.N_META
         for n in self.BUCKETS:
             mt = torch.zeros((n, ncol), dtype=torch.long, device=self.dev)
             s = torch.cuda.Stream()
@@ -269,7 +276,7 @@ class Fitter:
         """Stage 2 on the GPU, no sync (graph-capturable) -> one uint8 tensor: bits (n*KH*KW), counts (n x 3
         int32), o (n float32)."""
         torch, c = self.torch, self.cfg
-        n, KH, KW = mt.shape[0], self.KH, self.KW
+        KH, KW = self.KH, self.KW
         o0 = KH + KW
         Rt, Qt = mt[:, :KH, None], mt[:, KH:o0, None].transpose(1, 2)
         on = (mt[:, o0:o0 + KH, None] > 0) & (mt[:, o0 + KH:2 * o0, None] > 0).transpose(1, 2)
@@ -285,7 +292,18 @@ class Fitter:
         rq, qq = (r * q).sum(dim=3), (q * q).sum(dim=3).clamp_(min=1e-6)
         ratio = (rq / qq).flatten(1)
         use = (V & (qn > c.inf)).flatten(1)
-        nb = c.o_bins
+        o = self._opacity(ratio, rq, qq, use, mt[:, -1].float() / 1000)
+        inf = on & (o[:, None, None] * qn > c.inf)
+        iv = inf & V
+        seen = iv & ((r - o[:, None, None, None] * q).abs().amax(dim=3) <= c.tol)
+        absent = iv & ~seen & (r.abs().amax(dim=3) <= c.tol)
+        return self._packed(inf, seen, absent, o)
+
+    def _opacity(self, ratio, rq, qq, use, floor):
+        """Each candidate's opacity (n,): the mode of its pixels' `ratio` (n, px) over the pixels `use`, refined by least
+        squares (`rq`, `qq` (n, KH, KW): r.q and q.q per pixel), at least `floor` (n,)."""
+        torch = self.torch
+        n, nb = len(ratio), self.cfg.o_bins
         b = (ratio * nb).round_().clamp_(-1, nb + 1).long()
         ok = use & (b >= 0)
         ok &= b <= nb
@@ -296,11 +314,11 @@ class Fitter:
         near = (use & (ratio - at[:, None] / nb).abs().le(1.5 / nb)).float()   # refined: least squares on the
         o = (rq.flatten(1) * near).sum(1) / (qq.flatten(1) * near).sum(1).clamp(min=1e-6)  # mode's pixels
         o = torch.where(mx > 0, o, torch.ones_like(o)).clamp_(0, 1)
-        o = torch.maximum(o, mt[:, -1].float() / 1000)                 # the hints' floor (the fit: 0)
-        inf = on & (o[:, None, None] * qn > c.inf)
-        iv = inf & V
-        seen = iv & ((r - o[:, None, None, None] * q).abs().amax(dim=3) <= c.tol)
-        absent = iv & ~seen & (r.abs().amax(dim=3) <= c.tol)
+        return torch.maximum(o, floor)                                 # the hints' floor (the fit: 0)
+
+    def _packed(self, inf, seen, absent, o):
+        """Stage 2's answer as one uint8 tensor (`_core`)."""
+        torch = self.torch
         bits = inf.to(torch.uint8) | (seen.to(torch.uint8) << 1) | (absent.to(torch.uint8) << 2)
         cnt = torch.stack([inf.flatten(1).sum(1), seen.flatten(1).sum(1), absent.flatten(1).sum(1)], 1).to(torch.int32)
         return torch.cat([bits.flatten(), cnt.flatten().view(torch.uint8), o.float().contiguous().view(torch.uint8)])
@@ -491,17 +509,8 @@ class Fitter:
         t0 = time.perf_counter()
         valid = known if ui is None else known & ui
         self._cloud = cloud
-        ids, r, mag = self.voter.ids(frame, exp, known, c.tol, resid=True, cloud=None if cloud is None else cloud[0])
-        tf = time.perf_counter()
-        alphas, fc = None, {}
-        if c.fade:
-            ids, alphas, fc = self.voter.fade(ids, r, mag, exp, valid, me, c.tol, c.fade_strong, c.fade_n_min,
-                                              c.fade_cell, c.fade_cell_min, c.fade_lo, c.fade_hi, c.fade_step,
-                                              c.fade_ratio, c.fade_scale, c.fade_report)
-            if self.dev != "cpu":
-                torch.cuda.synchronize()            # the vote's first step syncs anyway: the part's ms are honest
-        tf = time.perf_counter() - tf
-        g, fx, fy, nv, ex, vc = self.voter.cells(ids, c.cand_votes)
+        g, fx, fy, nv, ex, vc = self._search(frame, exp, known, valid, ui, me, cloud)
+        tf = vc["fade_s"]
         t1 = time.perf_counter()
         mobs, cands = [], []
         C = (int(C[0]), int(C[1]))
@@ -537,5 +546,22 @@ class Fitter:
         t3 = time.perf_counter()
         self.ms = {"fit": (t3 - t0) * 1000, "vote": (t1 - t0 - tf) * 1000, "fade": tf * 1000, "s2": (t2 - t1) * 1000,
                    "pick": (t3 - t2) * 1000, "cands": len(g), "feat": vc["feat"], "votes": vc["votes"],
-                   "pairs": fc.get("pairs", 0), "alphas": alphas}
+                   "pairs": vc.get("pairs", 0), "alphas": vc.get("alphas")}
         return (mobs, cands) if keep_cands else mobs
+
+    def _search(self, frame, exp, known, valid, ui, me, cloud):
+        """The candidates (`fit`'s arguments; `valid` = known & ui): the vote with the fades' un-blended residue -> (pose g,
+        feet x, feet y, votes, exclusive votes, counters: feat, votes, fade_s = the fade search's seconds, pairs, alphas)."""
+        c = self.cfg
+        ids, r, mag = self.voter.ids(frame, exp, known, c.tol, resid=True, cloud=None if cloud is None else cloud[0])
+        tf = time.perf_counter()
+        alphas, fc = None, {}
+        if c.fade:
+            ids, alphas, fc = self.voter.fade(ids, r, mag, exp, valid, me, c.tol, c.fade_strong, c.fade_n_min,
+                                              c.fade_cell, c.fade_cell_min, c.fade_lo, c.fade_hi, c.fade_step,
+                                              c.fade_ratio, c.fade_scale, c.fade_report)
+            if self.dev != "cpu":
+                self.torch.cuda.synchronize()       # the vote's first step syncs anyway: the part's ms are honest
+        tf = time.perf_counter() - tf
+        g, fx, fy, nv, ex, vc = self.voter.cells(ids, c.cand_votes)
+        return g, fx, fy, nv, ex, {**vc, "fade_s": tf, "pairs": fc.get("pairs", 0), "alphas": alphas}

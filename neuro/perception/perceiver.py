@@ -395,8 +395,7 @@ class Perceiver:
             on = self.clouds.update(self.frame_u8, ek[0], ek[1] & self._world_ui(frame.shape), exact, obs.t)
             f.clouds, f.clouds_ms = self.clouds.facts(), dict(self.clouds.ms)
             if on:                                      # ... undone: D, the fit and the drops see the frame without
-                fu, thick = self.clouds.undo(self.frame_u8)     # them; too thick to undo -> not valid
-                ek = (ek[0], ek[1] & ~thick)
+                fu, ek, thick = self.clouds.clear(self.frame_u8, ek)    # them; too thick to undo -> not valid
                 cloud = (self.clouds.A[..., 0].float(), thick)
             self._mark("clouds")
         drops = self.drops is not None and self.cfg.perception.drops

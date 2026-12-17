@@ -624,10 +624,15 @@ class Scene:
         yy = (sy[:, None, None] - d[None, :, None]).expand(-1, -1, len(d))
         xx = (sx[:, None, None] - d[None, None, :]).expand(-1, len(d), -1)
         got = f[yy, xx].float()                                       # (N, 2r+1, 2r+1, 3)
-        ok = ((got - col[:, None, None, :]).abs().amax(dim=3) <= tol).float().mean(dim=0)
+        ok = self._mark_seen(got, col, xx, tol).float().mean(dim=0)
         best = int(ok.argmax())
         iy, ix = divmod(best, len(d))
         return (gx + int(d[ix]), gy + int(d[iy])), float(ok[iy, ix]), int(len(sx))
+
+    def _mark_seen(self, got, col, xx, tol):
+        """(N, D, D) bool: the landmarks' colours `col` (N, 3) at the looked-at pixels `got` (N, D, D, 3), screen
+        columns `xx` (neuro/card: its colours differ between even and odd columns)."""
+        return (got - col[:, None, None, :]).abs().amax(dim=3) <= tol
 
     def locate(self, frame, C_guess=None, seed=None, tol: int = 4, h: int = PLAY_H, mask=None, wide: int = 48,
                min_share: float = 0.2, last_share: float | None = None):
@@ -818,8 +823,13 @@ class MoverFollow:
         else:                                          # a camera far outside the map: nothing there
             tiles = torch.zeros((h, w), dtype=torch.bool, device=self.dev)
         free = ok & ~tiles[syc, sxc]
-        hit = free & ((got - col[:, None]).abs().amax(dim=3) <= self.tol)
+        hit = free & self._sample_seen(got, col, sx)
         return hit.sum(dim=2).float(), free.sum(dim=2).float()
+
+    def _sample_seen(self, got, col, sx):
+        """(J, K, N) bool: the samples' colours `col` (J, N, 3) at the pixels `got` (J, K, N, 3) of screen columns `sx`
+        (neuro/card: its colours differ between even and odd columns)."""
+        return (got - col[:, None]).abs().amax(dim=3) <= self.tol
 
     def _peak(self, hits):
         """(best index (J,), found (J,)) by the peak rule over each row of `hits` (J, K)."""

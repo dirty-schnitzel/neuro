@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import torch  # noqa: E402
-from cardspace import Card  # noqa: E402
+from neuro.card.space import Card  # noqa: E402
 from footage import frames  # noqa: E402
 from neuro.perception.selfpos import find_self  # noqa: E402
 

@@ -95,3 +95,13 @@ def test_the_card_picture_made_back_to_bgr_is_close_to_the_native_frame(n):
     back = space.Card(x0, "cpu").to_bgr(space.k_of(f, x0, y0)).astype(int)
     d = np.abs(back - rgb[y0:y0 + 768, x0:x0 + 1366, ::-1])
     assert np.median(d) <= 3
+
+
+@pytest.mark.parametrize("x0", [263, 276])
+def test_the_gpu_simulation_is_the_exact_model_byte_for_byte(x0):
+    torch = pytest.importorskip("torch")
+    win = np.ascontiguousarray(_desktop(5)[:768, :1366, ::-1])
+    for dev in ["cpu"] + (["cuda"] if torch.cuda.is_available() else []):
+        got = space.Card(x0, dev).sim(win)
+        assert got.dtype == torch.uint8 and (got.cpu().numpy() == space.sim(win, x0)).all(), dev
+        assert (space.Card(x0, dev).sim(torch.from_numpy(win).to(dev), gray=0).cpu().numpy() == space.sim(win, x0, 0)).all()

@@ -1,6 +1,7 @@
 """Today's Perceiver on the card's picture: the scene parts (camera, D, fit, drops, clouds, the tracker's evidence) in the
-card's picture space, the readers of drawn text on a BGR picture made back from it. Prototype of PLAN-card-perception:
-nothing in neuro/ changes; the trackers, the brain's facts and every rule are today's code.
+card's picture space - neuro/card/ since PLAN-card-perception's step 2 - and the readers of drawn text (cardreaders.py,
+still the prototype's: step 3 ports them and this file) on a BGR picture made back from it. The trackers, the brain's
+facts and every rule are today's code.
 
     per = build(map_id, x0, self_tag)        a CardPerceiver
     per.observe(K, t)                        K = the card picture of the game window (footage.frames / Card.sim)
@@ -16,17 +17,15 @@ for p in (ROOT, ROOT / "tools" / "perc", ROOT / "tools" / "perc" / "replay", Pat
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from cardclouds import CardClouds  # noqa: E402
-from carddrops import CardDropFinder  # noqa: E402
-from cardfit import CardFitter  # noqa: E402
-from cardmovers import CardMovers  # noqa: E402
-from cardscene import CardScene  # noqa: E402
 import cardreaders  # noqa: E402
-from cardspace import Card  # noqa: E402
+from neuro.card.clouds import CardClouds  # noqa: E402
+from neuro.card.drops import CardDropConfig, CardDropFinder  # noqa: E402
+from neuro.card.fit import CardFitConfig, CardFitter  # noqa: E402, F401
+from neuro.card.scene import CardMovers, CardScene  # noqa: E402
+from neuro.card.space import TOL, Card  # noqa: E402
 from neuro.perception import perceiver  # noqa: E402
 from neuro.perception.perceiver import Perceiver  # noqa: E402
 
-TOL = 3.0
 _drops = {}
 
 
@@ -79,24 +78,22 @@ def build(map_id: int, x0: int = 263, self_tag=None, tol: float = TOL, drops: bo
     per.__class__ = CardPerceiver
     per.card = per_card
     per.scene_cam.scene, per.scene_cam.tol = cs, tol
-    fz = CardFitter(cs, map_id, MCW, card, types=types, tol=tol)
+    fz = CardFitter(cs, map_id, MCW, CardFitConfig(tol=tol), types)
     per.fitter = per.kit.fitter = fz
     if per.evidence is not None:
         per.evidence.__init__(fz, tol)
     if per.drops is not None:
         if drops:
             if x0 & 1 not in _drops:
-                _drops[x0 & 1] = CardDropFinder(card, tol)
+                _drops[x0 & 1] = CardDropFinder(card, cfg=CardDropConfig(tol=tol))
             per.drops = per.kit.drops = _drops[x0 & 1]
-            per.drops.cscene = cs
-            per.drops.set_map(map_id, cs.s)
+            per.drops.set_map(map_id, cs)
         else:
             per.drops = None
     if per.clouds is not None:
-        per.clouds = CardClouds(per.dev, card, per.cfg.perception)
-        per.clouds.cscene = cs
+        per.clouds = CardClouds(cs, per.cfg.perception)
     if per.movers is not None:
-        per.movers = CardMovers(cs, card, per.cfg.perception, tol)
+        per.movers = CardMovers(cs, per.cfg.perception)
     per.cscene = cs
     per.slot_reader = None
     per.cslots = cardreaders.CardSlots(card, tol)
