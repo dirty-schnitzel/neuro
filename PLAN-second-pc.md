@@ -242,10 +242,53 @@ empty Notepad over the running game, 3 starts each; "middle" = the start with th
   pair of runs, minutes apart, and the card alone wanders by up to 17: not proven; the laptop's power saving is a guess, not tested. So
   compare runs only with the game behind Notepad, as in the rows of 2026-12-16 (the caret's area follows Notepad: 529,243,40,20 in the last row).
 - **Open: before these runs two tries failed** (08:26, 08:27): the board answered every command, 0 refused, but no character showed in
-  Notepad while the card's picture was live. Then a single M showed and every later press was seen; nothing was changed here, the cause not known.
+  Notepad while the card's picture was live. Then a single M showed and every later press was seen; nothing was changed here. It came back after
+  every pause: "The delay over an hour, and the false starts" below.
 - **Not tried, only if the delay goes up again,** one at a time: the Arduino replugged, the card's cable replugged.
 - Results: `F:\dev\maple-corpus\work\second-pc\delay\settings\` (`0_before_r1-3`, `1a_power_r1-3`, `5_dp_short_r1-3`,
   `6_hdmi_again_short_r1-3`, `7_pc2_restart_r1-3`, `8_pc2_restart_game_r1-3`); the run of 2026-12-15 (90 ms) is kept in `delay\baseline\`.
+
+#### The delay over an hour, and the false starts (2026-12-17)
+**No trend: about 89 ms for the whole hour, the game closed.** 13 measurements, one every 5 minutes, an empty Notepad in front, `delay.py keys
+COM8 card --presses 60 --area 529,243,40,20`, 3 starts each, of which the first always failed (below): 120 presses a row. In ms:
+
+| Time | Minute | p50 | p50 of the 2 starts | p90 | Max | Over 130 |
+|---|---|---|---|---|---|---|
+| 08:48 | 0 | 89.6 | 89.7 / 89.3 | 100.2 | 108 | 0 |
+| 08:53 | 5 | 90.2 | 87.5 / 92.9 | 101.7 | 107 | 0 |
+| 08:58 | 10 | 89.2 | 88.7 / 90.0 | 100.0 | 108 | 0 |
+| 09:03 | 15 | 87.9 | 88.2 / 86.7 | 98.2 | 105 | 0 |
+| 09:08 | 20 | 88.6 | 90.5 / 86.7 | 101.0 | 476 | 1 |
+| 09:13 | 25 | 88.3 | 90.8 / 85.7 | 99.9 | 425 | 1 |
+| 09:18 | 30 | 88.4 | 87.9 / 88.5 | 100.9 | 106 | 0 |
+| 09:23 | 35 | 88.9 | 89.7 / 88.0 | 98.1 | 427 | 1 |
+| 09:28 | 40 | 91.4 | 92.0 / 91.2 | 99.7 | 431 | 3 |
+| 09:33 | 45 | 89.4 | 89.2 / 89.6 | 97.4 | 104 | 0 |
+| 09:38 | 50 | 90.3 | 88.0 / 91.6 | 98.8 | 105 | 0 |
+| 09:43 | 55 | 90.2 | 91.1 / 89.7 | 98.9 | 107 | 0 |
+| 09:48 | 60 | 88.7 | 88.4 / 90.6 | 99.2 | 403 | 1 |
+| **All** | | **89.2** | 85.7 to 92.9 | **99.5** | 476 | **7 of 1,560** |
+
+- **The slope of the 13 medians: +0.6 ms an hour, standard error 0.9** = none seen. No measured press was unseen. Time alone did not move the delay towards the
+  107 or the 70 of 2026-12-16.
+- **With the game behind Notepad it read 72 the same morning, below all 13:** the game open probably makes it faster, but that is still one run with the game.
+- **Rare slow presses:** 7 of 1,560 (0.4 %) took 403-476 ms, none between 108 and 403. The cause is not known. None in the 180 presses with the game: too few to tell.
+
+**The false starts: a key is lost after a pause.** The first start after each pause (about 3 minutes of no keys) ended with "the character was not found", 13 of 13;
+the second and third always worked. The same at 08:26 and 08:27, before the first runs of the day.
+- **What it proves:** a start types M, Backspace, M, Backspace to learn the character, and M must show both times. So at least one M was lost, probably the
+  first; not that all four were. A failed start times nothing: the delays above are not touched by it.
+- **Our firmware hides the loss (read from the code):** `LogiHID_::keyboard` (logi_hid.cpp) drops what the core's `USB_Send` returns (-1 = not sent) and
+  `act` (leonardo_hid.ino) answers status 0 all the same. "Answered, 0 refused" = the board got the command over the serial wire, NOT that the PC got
+  the key. The bot would take a lost key for a pressed one. The heartbeat makes no USB traffic to the second PC, so it keeps nothing awake.
+- **The cause is NOT known.** Guess 1: Windows there suspends the quiet USB keyboard and the key that wakes it is lost. Guess 2: the waking goes wrong on the
+  board's side (our firmware has no code for it; the core asks for the wake-up and writes the report at once). Against a plain "pause = loss":
+  the 08:27 start failed soon after the user had typed through the board, and a single M worked about a minute after that failure. The one run
+  with the game open (08:35) lost nothing.
+- **Next (the user, 2026-12-17: later):** (1) no reflash: pauses of 10, 30, 60 and 180 s, then single Ms, which of them show; then the same with USB power
+  saving off for the keyboard on the second PC (Device Manager, the user's hand), and with the game open. (2) The firmware, whatever the cause: answer a failed
+  send or a suspended USB link with its own status; if it is the suspend, wake the link and wait before the first key. A reflash, not OK'd yet.
+- Data: `F:\dev\maple-corpus\work\second-pc\delay\settings\9_over_time\` (`series.jsonl`: one line a measurement; `scripts\`: the series, the single-M check, the fit).
 
 ### Footage through the card: the walk of 2026-12-15 (for PLAN-card-perception's planner)
 `F:\dev\maple-corpus\work\second-pc\20261215_card_walk\walk3.mkv` (9.9 GB; H.264 lossless, yuv422p = the card's YUY2
@@ -274,7 +317,8 @@ file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK
 `tools/hw/card_view.py` in place of ffplay. P5-P7 are still PROPOSED.
 Open from P4, none of it needed by PLAN-card-perception step 1: (1) does the 70 ms hold after a restart: **yes, 2026-12-17, 72 ms
 with the game behind Notepad** ("The second PC's settings"); (2) the game shifted in its own window after the cable was replugged: started
-again before any card footage, and the second PC's output checked: 1920x1080, 60 Hz, RGB, full range.
+again before any card footage, and the second PC's output checked: 1920x1080, 60 Hz, RGB, full range; (3) **a key is lost after a pause, and the
+board still answers "done"** (2026-12-17, "The delay over an hour, and the false starts", with the next steps; to settle before the bot plays there).
 For step 1 (for the plan manager): the raw frames at an even rate are answered (PyAV, pinned in requirements.txt on `card-p1` as
 av==19.1.0, installed in .venv); `card_view.py` is the starting point of the live window and of the recorder; the delay prompt
 the delay prompt is used up and deleted (2026-12-16). The restart test (1) is done (2026-12-17).
