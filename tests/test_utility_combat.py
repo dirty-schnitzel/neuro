@@ -921,6 +921,74 @@ def test_a_mob_our_stars_in_flight_will_kill_is_no_target():
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
 
 
+# ---- the touch's price, where the body ends (PLAN-damage D2) -------------------------------------------------------
+def tapping(c, look, **turn):
+    """The hands' gaps with these turn taps, read by the goal and by its Look alike."""
+    g = {**hand_gaps(None, 0.75, COMBAT), "lead": 0.0, "react": 0.1, "turn": {"jump": (), "ground": (), **turn}}
+    c.gaps = look.hand_of = lambda f: g
+
+
+def test_a_turning_jump_in_place_ends_where_its_turn_tap_carries_it():
+    """The baseline's hit at a jump-shot "in place" whose turn tap carried it 59 px (PLAN-damage 2): a turn tap still
+    down at the take-off makes the jump travel a hop, so its end is a hop on for that share of the hands' taps."""
+    for taps, share in ((((0.1, 0.1),) * 3 + ((0.1, 0.02),), 0.75), (((0.1, 0.02),) * 4, 0.0), (((0.1, 0.1),), 1.0)):
+        c, look, f = rig()
+        tapping(c, look, jump=taps)
+        s = see(look, mobs=[a_mob(1, 850.0)])                           # we face right; it needs 3 casts: it survives
+        assert abs(850.0 - s.x_turn["jump"]) > 50.0 > abs(850.0 - (s.x_turn["jump"] - f["us.hop_px"]))
+        o = pick(c, s, "jump-shot in place left")
+        assert o.data["touch"] == pytest.approx(share), taps
+        assert o.gain == pytest.approx(o.data["gain0"] - s.rho * COMBAT["touch_s"] * share)
+    s = see(look, mobs=[a_mob(1, 850.0)], facing=-1)                    # no turn, no tap: it ends where it stands
+    assert pick(c, s, "jump-shot in place left").data["touch"] == 0
+
+
+def test_a_turning_ground_shot_ends_where_its_turn_tap_has_walked_us():
+    c, look, f = rig()
+    tapping(c, look, ground=((0.16, -0.01),))                           # 22.5 px to the left, then the swing pins us
+    s = see(look, mobs=[a_mob(1, 850.0), a_mob(2, 1045.0)])
+    assert abs(1045.0 - s.x_cast) < 50.0 < abs(1045.0 - s.x_turn["ground"])
+    assert pick(c, s, "ground shot left").data["touch"] == 0
+    s = see(look, mobs=[a_mob(1, 850.0), a_mob(2, 1045.0)], facing=-1)
+    assert pick(c, s, "ground shot left").data["touch"] == 1
+
+
+def test_a_mob_our_stars_in_flight_will_kill_costs_no_touch():
+    c, look, f = rig(REF)                                               # one cast a kill
+    s = see(look, 1.5, [a_mob(1, 1140.0), a_mob(2, 1300.0)])
+    o = pick(c, s, "moving jump-shot right")                            # it ends one hop on, beside mob 1: its target,
+    assert o.data["target"] == 1 and o.data["touch"] == 0               # dead by this cast
+    s = see(look, 2.0, [a_mob(1, 1140.0), a_mob(2, 1300.0)], keys=tap(f, 1.98, hold=0.01))      # our cast went at mob 1
+    o = pick(c, s, "moving jump-shot right")
+    assert c.flights and o.data["target"] == 2 and o.data["touch"] == 0
+    c.trust = False
+    o = pick(c, s, "moving jump-shot right")
+    assert o.data["target"] == 1 and o.data["touch"] == 0
+
+
+@pytest.mark.parametrize("other, touches", [
+    (None, 0), (1200.0, 1), (1440.0, 1), (1560.0, 0),                   # on the way; reached at its end; past its end
+    (900.0, 0), ("above", 0)])                                          # behind us; on a platform above
+def test_an_approach_pays_for_a_surviving_mob_it_walks_into(other, touches):
+    """The baseline's hit by an approach that walked through another mob (PLAN-damage 2)."""
+    c, look, f = rig()
+    mobs = [a_mob(1, 1700.0)]                                           # the walk: 370 px to the reach + (1 - 0.7) of it
+    if other is not None:
+        mobs.append(a_mob(2, 1200.0, y=100.0, node=8) if other == "above" else a_mob(2, other))
+    s = see(look, mobs=mobs)
+    got = [o for o in c.options(s) if o.name == "approach right"]
+    if other in (1440.0, 1560.0):                                       # (beyond the reach: the approach is to it)
+        assert got[0].data["target"] == 2
+        c.approach, c.walk = (1, 0.7), 1                                # the one under way goes on to mob 1
+        got = [o for o in c.options(s) if o.name == "approach right"]
+    worth = 10.0 / 3
+    assert got[0].data["target"] == 1 and got[0].gain == pytest.approx(worth - s.rho * COMBAT["touch_s"] * touches)
+    if other == 1200.0:                                                 # one our stars in flight will kill: nothing
+        c.flights = [[9.0, 2, float("nan")]] * 3
+        (o,) = [o for o in c.options(s) if o.name == "approach right"]
+        assert o.gain == pytest.approx(worth)
+
+
 # ---- the approach and its drawn distance ---------------------------------------------------------------------------
 def test_an_approach_walks_to_its_drawn_distance_then_the_shots_take_over():
     c, look, f = rig()
@@ -971,13 +1039,6 @@ def test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_go
     assert "wait" in names(c, s) and c.decision_due(s)
     c.take(s, pick(c, s, "wait"), acts)
     assert acts[-1] == Walk(0, "combat") and c.approach is None
-
-
-JJ2_RUN = pytest.mark.xfail(strict=False, reason=(
-    "JenkinsJob2's arena run does not gate until PLAN-damage.md gives it an answer to a mob standing on us with no "
-    "shot offered: the stuck case swallows a whole run (541 s of 600, 46 casts), and which seed it takes moves with "
-    "every fit, so the mark is NOT strict - PLAN-utility \"2b-1b, the continuation\" (the user, 2026-12-14). The "
-    "rows are still printed and reported beside the step before; taking this mark off is a gate of that plan"))
 
 
 def test_the_arenas_approach_holds_its_walk_key():
@@ -1254,27 +1315,168 @@ def test_the_arenas_throw_is_judged_where_the_game_takes_the_attack_key():
     assert a.casts[-1]["target"] is None
 
 
+# ---- the arena's touch, as measured (PLAN-damage 1 and D1) --------------------------------------------------------------
+def arena_mob(monkeypatch, dx=0.0, share=1.0, **kw):
+    """An arena with one Stump that stands `dx` px in front of us and never walks; `share`: how many touches are hits."""
+    import arena
+    monkeypatch.setattr(arena, "HIT_SHARE", share)
+    return arena_throw(dx, **kw)
+
+
+def test_the_arenas_touch_comes_every_one_and_a_half_seconds_and_one_in_three_is_a_hit(monkeypatch):
+    a, m = arena_mob(monkeypatch, share=0.0)                            # every touch a MISS: it starts the 1.50 s too
+    a._world(4.0)
+    assert [round(t, 1) for t, _ in a.touches] == [0.0, 1.5, 3.0] and not any(h for _, h in a.touches)
+    assert a.hp == a.hp_max and a.hits_taken == 0 and a.sim.b.state == "ground"
+    import arena
+    monkeypatch.undo()
+    assert arena.HIT_SHARE == pytest.approx(1 / 3)
+    a, m = arena_throw(0.0)
+    for k in range(600):                                                # on us at every touch: the share of hits
+        a.sim.b.x, a.sim.b.y, a.sim.b.state, a.sim.b.platform = m["x"], a._floor_y(m["x"]), "ground", a.node
+        a.hp, a.safe_until = a.hp_max, 0.0
+        a._mobs_step(a.wt, 0.0)
+    assert len(a.touches) == 600 and a.hits_taken == pytest.approx(200, abs=40)
+
+
+@pytest.mark.parametrize("dx, up, touched", [
+    (0.0, 0.0, True), (28.0, 0.0, True), (45.0, 0.0, False),            # its body holds our feet's x, or does not
+    (0.0, 40.0, True), (0.0, 60.0, False)])                             # in a jump: inside its 51 px, over its head
+def test_the_arenas_mob_touches_us_where_its_body_holds_our_feet(monkeypatch, dx, up, touched):
+    a, m = arena_mob(monkeypatch, dx, share=0.0, up=up)
+    a._mobs_step(0.0, 0.0)
+    assert bool(a.touches) == touched
+
+
+@pytest.mark.parametrize("held, px", [(None, 74.0), ("toward", 25.0), ("away", 74.0)])
+@pytest.mark.parametrize("side", [1, -1])
+def test_the_arenas_hit_throws_us_away_from_the_mob(monkeypatch, side, held, px):
+    a, m = arena_mob(monkeypatch, 10.0 * side)                          # the mob a little to that side of us
+    x, y = a.sim.b.x, a.sim.b.y
+    if held:
+        a._key("right" if (side > 0) == (held == "toward") else "left", True)
+    a._mobs_step(0.0, 0.0)
+    assert a.hits_taken == 1 and a.hp < a.hp_max and a.sim.b.state == "air"
+    m["x"] += 5000.0 * side
+    top, t = y, 0.0
+    while a.sim.b.state == "air":
+        a._world(a.wt + 0.005)
+        top = min(top, a.sim.b.y)
+    assert (x - a.sim.b.x) * side == pytest.approx(px, abs=4.0)
+    assert y - top == pytest.approx(19.0, abs=1.5) and a.wt == pytest.approx(0.28, abs=0.015)
+
+
+def test_a_hit_drops_a_planned_take_off_and_a_jump_key_until_we_land_but_no_attack_key(monkeypatch):
+    a, m = arena_mob(monkeypatch)
+    a._key("jump", True)                                                # its take-off is `us.takeoff_lag_s` away
+    assert a.takeoff_at is not None
+    a._mobs_step(0.0, 0.0)
+    assert a.takeoff_at is None
+    a._key("jump", False)
+    m["x"] += 5000.0
+    a._world(0.1)
+    a._key("jump", True)                                                # in the flight, still down at the landing: lost
+    a._key("attack", True)                                              # ... an attack key works
+    assert len(a.casts) == 1 and a.casts[0]["air"]
+    a._world(0.27)
+    a._key("attack", False)
+    a._world(1.4)
+    assert a.sim.b.state == "ground" and a.takeoff_at is None and len(a.landings) == 1
+    a._key("jump", False)
+    a._key("jump", True)                                                # landed, the swing over: a new press jumps
+    a._world(1.6)
+    assert a.sim.b.state == "air"
+    assert [(r["role"], r["knocked"]) for r in a.firsts] == [
+        ("jump", False), ("jump", True), ("attack", True), ("jump", False)]     # (`early` leaves the knocked ones out)
+
+
+def test_the_floors_end_holds_a_body_a_hit_has_thrown_never_a_hop(monkeypatch):
+    for thrown in (True, False):
+        a, m = arena_mob(monkeypatch)
+        b = a.sim.b
+        b.x = a.hi - 12.0
+        b.y = a._floor_y(b.x)
+        if thrown:
+            m["x"] = b.x - 10.0
+            a._mobs_step(0.0, 0.0)
+            assert b.vx > 0
+        else:
+            b.state, b.vx, b.vy, b.platform = "air", 150.0, -300.0, None
+        m["x"] -= 5000.0
+        a._world(0.5)
+        assert (b.x <= a.hi and b.state == "ground" and b.platform == a.node) == thrown, (b, a.hi)
+
+
+def test_the_arenas_mobs_walk_on_through_us_and_one_hit_in_ten_brings_one_after_us():
+    a, m = arena_throw(0.0)
+    a.safe_until = float("inf")                                         # (no touch: only where it walks)
+    n = 0
+    for k in range(1000):
+        m.update(left=9, aggro=False, state="live")
+        a._land(m)
+        n += m["aggro"]
+    assert n == pytest.approx(100, abs=35)
+    for aggro in (False, True):                                         # on us it neither turns nor stops
+        m.update(x=a.sim.b.x - 40.0, home=a.sim.b.x, dir=1, state="live", aggro=aggro, walk_until=0.0 if aggro else 9.0)
+        a.wt = 0.0
+        a._world(60.0 / m["v"])
+        assert m["x"] > a.sim.b.x + 15.0
+    m.update(x=a.sim.b.x + 5.0, dir=0, aggro=True)                      # one that stood beside us when it was hit
+    a._world(a.wt + 1.0)
+    assert abs(m["x"] - a.sim.b.x) > 15.0
+    for k in range(60):                                                 # a walk that ends while it is on us goes on
+        m.update(x=a.sim.b.x, dir=1, aggro=False, walk_until=0.0)
+        a._mobs_step(1.0, 0.0)
+        assert m["dir"] != 0
+
+
+def test_a_walk_key_moves_a_body_at_rest_a_little_after_a_jump_key_would():
+    import arena
+    a, m = arena_throw(2000.0)
+    late = float(a.reg["us.takeoff_lag_s"]) + arena.START_S
+    assert arena.START_S == 0.04
+    x = a.sim.b.x
+    a._key("right", True)
+    a._world(late - 0.006)
+    assert a.sim.b.x == x and a.facing == 1                             # (it turns us at once)
+    a._world(late + 0.1)
+    assert a.sim.b.x > x + 3.0
+    a, m = arena_throw(2000.0)                                          # a key that is down as we land walks us at once
+    a.sim.b.state, a.sim.b.vy, a.sim.b.y, a.sim.b.platform = "air", 0.0, a.sim.b.y - 10.0, None
+    a._key("right", True)
+    while a.sim.b.state == "air":
+        a._world(a.wt + 0.005)
+    a.wt = t = max(a.wt, late)
+    x = a.sim.b.x
+    a._world(t + 0.05)
+    assert a.sim.b.x > x + 0.5
+
+
+def test_the_arena_reports_touches_and_the_wait_in_the_dead_zone(monkeypatch):
+    a, m = arena_mob(monkeypatch, 60.0, share=0.0)                      # a mob that stands at 60 px, and no shot on offer
+    m["left"] = m["hits"] = 5
+    a.brain.combat.shots = ()
+    r = a.run(3.0).report()
+    assert r["dead"]["s"] == pytest.approx(3.0, abs=0.3) and r["dead"]["longest"] == r["dead"]["s"]
+    assert r["dead"]["stretches"] == [r["dead"]["s"]]
+    m["x"] = a.sim.b.x
+    a.safe_until = 0.0
+    a.run(6.0)
+    r = a.report()
+    assert r["touches"] == 2 and r["hits_taken"] == 0 and r["touches_a_kill"] is None       # (no kill: no rate)
+
+
 @functools.lru_cache(maxsize=None)
 def arena_run(who):
     """The gate's own 600 s (the user, 2026-12-12), run once a character: both arena tests read the same run."""
     return arena_of(who).run(600.0)
 
 
-def jj2_rows(who, r):
-    """JenkinsJob2's rows, printed by every test that carries JJ2_RUN: reported, not gated, until PLAN-damage."""
-    if who == "JenkinsJob2":
-        print(f"\nJenkinsJob2's arena run: stuck {r['stuck']}, casts {r['casts']}, kills {r['kills']}, casts at "
-              f"nothing {r['air']['share']:.3f} (the habit {r['air']['habit']:.4f}), rhythm apart "
-              f"{r['rhythm']['all']['apart']:.4f} s on {r['rhythm']['all']['n']} gaps, jumps early "
-              f"{r['jumps']['early']}, backward landings off the floor {r['back']['off_floor']}")
-
-
-@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=JJ2_RUN), "the reference", "the final state"])
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
 def test_the_arena_is_never_stuck(who):
-    """JenkinsJob2's case: a mob standing on us, no shot offered, so the brain waits - PLAN-utility "2b-1, the
-    build" (the stop's case), left to PLAN-damage.md (the step away) on the user's word, 2026-12-13."""
+    """JenkinsJob2's case, a mob standing on us with no shot offered for 541 s, was the arena's own: its mobs stopped
+    on us. With a touch as measured (PLAN-damage.md D1) none does, and the case gates again (2026-12-17)."""
     r = arena_run(who).report()
-    jj2_rows(who, r)
     assert r["stuck"] == 0, r
 
 
@@ -1287,22 +1489,19 @@ DRY = pytest.mark.xfail(strict=True, reason=(
     "the mark goes from a case the day that case passes"))
 
 
-@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=JJ2_RUN), "the reference",
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference",
                                  pytest.param("the final state", marks=DRY)])
 def test_the_arena_shoots_at_mobs(who):
     """The one row the marks excuse, split from the test below (2b-0's commit) so that every other row of the gate
-    stays asserted on all three characters. JenkinsJob2's case carries JJ2_RUN in DRY's place (2b-1b's commit): it
-    is over the habit's share on two seeds of three and under it only where the stuck case leaves 46 casts."""
+    stays asserted on all three characters. JenkinsJob2's case gates again since PLAN-damage.md D-1."""
     r = arena_run(who).report()
-    jj2_rows(who, r)
     assert r["air"]["share"] <= r["air"]["habit"], r["air"]             # no cast at nothing beyond the habit's share
 
 
-@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=JJ2_RUN), "the reference", "the final state"])
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
 def test_the_arena_keeps_the_rhythm_and_never_jumps_early(who):
     a = arena_run(who)
     r = a.report()
-    jj2_rows(who, r)
     assert r["stop"] is None and r["refused"] == 0 and r["hp"] > 0, r
     assert r["casts"] >= 150 and r["kills"] >= 30, r                    # it fights (no number of the game's)
     assert r["jumps"]["own"] >= 80 and r["jumps"]["early"] == 0, r["jumps"]         # no jump key before the body is free

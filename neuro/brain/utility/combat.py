@@ -67,9 +67,13 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                 needs one cast less, and a mob our stars in flight will kill is no target - the next one in the
                 box is (none: no shot to that side). `trust` False (a comparison in open loop) counts none.
                 + (a moving jump) rho x the walk seconds the hop saves toward the next mob beyond the reach on s
-                - rho x the style's `touch_s` for every seen live mob that will SURVIVE the cast and whose body is
-                  within `touch_px` of where the shot ends with us (a moving jump: one hop on; a backward one: one
-                  hop behind): keeping off a mob
+                - rho x the style's `touch_s` x THE TOUCHES (PLAN-damage D2, `_touching`): one for every seen live
+                  mob at the floor's height that will SURVIVE - it still needs a cast after the ones in flight and
+                  this one - and whose body is within `touch_px` of where THE SHOT'S OWN MOVEMENT ENDS: a moving
+                  jump one hop on from its take-off; a backward one one hop behind; a turning ground shot where its
+                  turn tap has walked us; a turning jump-shot "in place" there too, or a hop further on for the
+                  share of the hands' turn taps that are still down at the take-off (its touches are the mean of
+                  the two ends); any other where the cast finds us
       time    = a jump-shot: the cycle - the body's free moment (the later of the swing's end and the landing) +
                 the player's gap (a backward one: its own offset and gap, the hands' `back_shot`); a ground shot:
                 the swing + their gap; the hold: the swing; + a turn's time
@@ -82,7 +86,8 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       its distance is the one DRAWN for this approach - from the user's first casts after an approach, in units of
       the reach, narrowed toward the box's far end by the likeness dial (B11) - then the shots take over (until
       then a shot at m is held back: the drawn distance and "shoot once it is inside" are one habit).
-      gain = the cast's worth on m; time = the walk + one cycle
+      gain = the cast's worth on m - rho x `touch_s` for every other mob on our floor that will survive and whose
+      body (+ `touch_px`) the walk reaches (PLAN-damage D2); time = the walk + one cycle
       THE APPROACH IS KEPT (`_approaching`): once drawn it is an action under way, like a jump - its side and its
       drawn distance stand while its mob is seen, alive, on our floor and beyond that distance. Until then tier 2
       chooses nothing while no NEW shot is offered - a shot at a mob that was on offer when the approach was chosen
@@ -483,7 +488,9 @@ class Combat(Goal):
         g = self.gaps(f)
         mov = "m" if s.moving else "s"
         x = s.x_cast
-        flying = Counter(fl[1] for fl in self.flights) if self.trust else {}
+        flying = self._flying()
+        near = self._survivors(s, flying)
+        hops = self._tap_hops(f)
         out = []
         for side in (-1, 1):
             turn = bool(s.facing) and side != s.facing
@@ -539,17 +546,19 @@ class Combat(Goal):
                         f.cycle(g["off"], g["move" if shot.moving else "stand"]) if shot.jump else f.swing_s + g["ground"])
                 if turn and not shot.held:
                     secs += st["turn_s"]
-                x_end = s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else x
+                more = [(i, 1)] + ([(hit, 1)] if hit is not None else [])       # this cast, the one looked ahead over
+                if own == "jump":               # (a turn tap still down at the take-off makes the jump travel)
+                    touch = (1.0 - hops) * self._touching(near, xs, more)
+                    if hops:
+                        touch += hops * self._touching(near, xs + side * hop, more)
+                else:
+                    touch = self._touching(near, s.x_off.get(side, x) + side * hop if shot.moving else
+                                          x - side * hop if shot.back else xs, more)
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
                     if far is not None:
                         saved = min(hop, far[1]) / f.walk_speed
-                touch = 0
-                for j in s.level:               # the mobs at the floor's height, either side
-                    j = int(j)
-                    if abs(float(s.mob_x[j]) - x_end) <= float(s.mob_half[j]) + st["touch_px"] and (j != i or left > 1):
-                        touch += 1
                 band = min(BANDS, int(d / R * BANDS))
                 first = "l" if (mid in self.shot_at or hit == i or s.mob_hp[i] == s.mob_hp[i]) else "f"
                 kind_habit = self.style.habit(shot.row, prev, mov, first, band)
@@ -570,6 +579,48 @@ class Combat(Goal):
             for o in out:
                 o.habit /= top
         return out
+
+    # ---- the touches (the module's text) -------------------------------------------------------------------------
+    def _flying(self) -> dict:
+        """{mob id: our stars in flight at it} (none where a cast in flight is not trusted)."""
+        return Counter(fl[1] for fl in self.flights) if self.trust else {}
+
+    def _survivors(self, s, flying) -> list:
+        """[(index, x, how near its centre is a touch, the casts it needs after the ones in flight)] of the mobs at
+        the floor's height that will outlive our stars in flight."""
+        px, out = self.st["touch_px"], []
+        for j in s.level.tolist():
+            left = self._left(s, j, flying.get(int(s.mob_id[j]), 0))
+            if left >= 1:
+                out.append((j, float(s.mob_x[j]), float(s.mob_half[j]) + px, left))
+        return out
+
+    @staticmethod
+    def _touching(near, x: float, more=()) -> int:
+        """How many of the mobs `near` (`_survivors`) touch us at x; `more`: [(index, casts)] more casts at a mob - one
+        they kill touches nobody."""
+        n = 0
+        for j, mx, r, left in near:
+            if abs(mx - x) <= r and left - sum(k for i, k in more if i == j) >= 1:
+                n += 1
+        return n
+
+    def _tap_hops(self, f) -> float:
+        """The share of the hands' turn taps of a turning jump-shot in place that are still down at its take-off."""
+        taps, lag = self.gaps(f)["turn"]["jump"], f.takeoff_lag_s or 0.0
+        return sum(1 for _, up in taps if up >= lag) / len(taps) if taps else 0.0
+
+    def _walked_into(self, s, side: int, px: float, target: int) -> int:
+        """The mobs on our floor that will outlive our stars in flight and whose body a walk of `px` to that side
+        reaches - the one we walk up to (`target`, an index) apart."""
+        d = (s.mob_x - s.x) * side
+        ok = (s.mob_seen & s.mob_live & (s.mob_node == int(s.floor)) & (d > 0)
+              & (d - s.mob_half - self.st["touch_px"] <= px))
+        ok[target] = False
+        if not ok.any():
+            return 0
+        flying = self._flying()
+        return sum(1 for j in np.flatnonzero(ok).tolist() if self._left(s, j, flying.get(int(s.mob_id[j]), 0)) >= 1)
 
     def _beyond(self, s, side: int):
         """(index, how far beyond the reach its body is) of the nearest seen live mob on our floor beyond the reach
@@ -623,7 +674,8 @@ class Combat(Goal):
                 if self._r50 is None:
                     self._r50 = self.shoot_R(0.5)       # an approach not drawn yet is priced at the user's median
                 j, px = far[0], far[1] + (1.0 - self._r50) * f.reach
-            out.append(Option(f"approach {SIDES[side]}", self._worth(s, j, self._left(s, j)),
+            out.append(Option(f"approach {SIDES[side]}", self._worth(s, j, self._left(s, j))
+                              - s.rho * self.st["touch_s"] * self._walked_into(s, side, px, j),
                               px / f.walk_speed + f.cycle(g["off"], g["move"]),
                               data={"do": "approach", "side": side, "target": int(s.mob_id[j])}))
         if on is None:

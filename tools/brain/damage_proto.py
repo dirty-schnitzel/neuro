@@ -5,6 +5,10 @@ real ones at run time; the executor builds the real thing test first from PLAN-d
     python tools/brain/damage_proto.py arena [--on timed ...] [--seconds 600] [--seeds 1 2 3] [--out NAME]
     python tools/brain/damage_proto.py open  [--on timed ...]          (the open loop's rows 1-3 on the GRADE stretches)
 
+SINCE STEP D-1 (2026-12-17) `ends`, the price and the arena's touch are in neuro/ and tests/arena.py: here they are on
+in every run (the approach's touch is the real Combat's), so "today" is no longer what this file runs without switches.
+The plan's own numbers (PLAN-damage.md) were made on commit 8b1d94b: run it from a copy of that commit to get them.
+
 SWITCHES
   timed    THE ATTACK KEY TIMED IN THE JUMP. A jump-shot's band is asked for over the offsets THE HANDS HOLD (the pool
            the Motor draws this gesture from), not at their median alone: a mob is a target when a share MIN_SHARE or
@@ -307,13 +311,6 @@ class Proto(C.Combat):
         f = s.f
         if not out or not f.walk_speed:
             return out
-        if "ends" in ON:
-            for o in out:
-                if o.data["do"] == "approach":
-                    side, x1 = o.data["side"], s.x + o.data["side"] * (o.secs * f.walk_speed)
-                    n = sum(1 for j in s.level if int(s.mob_id[int(j)]) != o.data["target"] and self._survives(s, int(j))
-                            and s.x * side < float(s.mob_x[int(j)]) * side < x1 * side)
-                    o.gain -= s.rho * self.st["touch_s"] * n
         if "step" in ON and self._step is None and not self._stepped and s.place != "rope" and self._approaching(s) is None:
             x = s.x_cast
             lv = [int(j) for j in s.level]

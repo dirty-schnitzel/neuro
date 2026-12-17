@@ -14,7 +14,7 @@
  },
  "choice": {
   "combat": {
-   "tau_s": 7.82,
+   "tau_s": 4.0,
    "kappa": 1.0
   }
  },
@@ -343,7 +343,21 @@
    },
    "loglik": -936.7,
    "loglik_even_choice": -1622.5,
-   "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)"
+   "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them (gap_s and off_s stand only where no hands' style is given)",
+   "best": {
+    "tau_s": 5.1111,
+    "touch_s": 6.1333,
+    "price": 1.2,
+    "loglik": -828.5,
+    "date": "2026-12-17",
+    "note": "the wide search on D-1's touches, with this fit's own refitted habit table (not in this file)"
+   },
+   "decided": {
+    "tau_s": 4.0,
+    "touch_s": 4.8,
+    "why": "PLAN-damage.md 3: the hop onto a surviving mob (JenkinsJob2: the user's 17 of 67 and 4 of 23; price 1.2 expects 17.6 and 4.7)",
+    "date": "2026-12-17"
+   }
   }
  },
  "combat": {
@@ -1063,7 +1077,7 @@
    1.1475,
    1.2775
   ],
-  "touch_s": 2.56,
+  "touch_s": 4.8,
   "air_share": 0.1045,
   "casts_a_kill": [
    {
