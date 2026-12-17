@@ -6,7 +6,7 @@ appended to. Everything older is in HISTORY.md (grep it). Rules that stay true: 
 
 ## START HERE (2026-12-17): PLAN-damage's step D-2 is DONE, every gate row met; NEXT is D-3, the step away
 
-**D-2 (the jump-shot drawn to fit its target: the attack key timed in the jump, the turn tap by the mobs' distance; rho with no EXP) is COMMITTED and pushed on `utility-build`** (fa17630; the worktree is clean). The open loop: 429 / 457 / 328 (its gate 418 / 448 / 318) - **the reference from here**. In the arena, casts at nothing 0.021-0.048 (gate 0.06); touches a kill on twenty seeds **0.855 / 0.225 / 0.199** on JenkinsJob2, the reference and the final state (D-1: 1.070 / 0.261 / 0.254): D-3 is judged against these. The suite: 1,086 passed, no expected failure left (`DRY` is off). `bot speed`: tick 14.7 ms, not moved. **NOW: D-3** (Opus, high; the step away, and the jump over a mob where a slope gives no shot), after the user's answer on its fit ("Waiting on the user"). Then D-4 (the live 10 minutes, against `runs\v2\utility_step2b1b_2`), D-5 (the slopes: needs the `star-shape` footage) - one Opus session each, high. After them: 2b-2, 2c, step 3. The numbers: PLAN-damage.md, "Step D-2, 2026-12-17".
+**D-2 (the jump-shot drawn to fit its target: the attack key timed in the jump, the turn tap by the mobs' distance; rho with no EXP) is COMMITTED and pushed on `utility-build`** (fa17630; the worktree is clean). The open loop: 429 / 457 / 328 (its gate 418 / 448 / 318) - **the reference from here**. In the arena, casts at nothing 0.021-0.048 (gate 0.06); touches a kill on twenty seeds **0.855 / 0.225 / 0.199** on JenkinsJob2, the reference and the final state (D-1: 1.070 / 0.261 / 0.254): D-3 is judged against these. The suite: 1,086 passed, no expected failure left (`DRY` is off). `bot speed`: tick 14.7 ms, not moved. **NOW: D-3** (Opus, high; the step away, and the jump over a mob where a slope gives no shot), its prompt in the plan; the user: the shot habits are refitted first. Then D-4 (the live 10 minutes, against `runs\v2\utility_step2b1b_2`), D-5 (the slopes: needs the `star-shape` footage) - one Opus session each, high. After them: 2b-2, 2c, step 3. The numbers: PLAN-damage.md, "Step D-2, 2026-12-17".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -136,7 +136,6 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - `main` has not moved since 2026-11-09 (02a639a) and has no CLAUDE.md. Parked: `vnc-keys` (the VM attempt).
 
 ## Waiting on the user
-- **D-3's fit, before D-3 runs:** D-2 puts more of the user's casts on offer (1,187 -> 1,263 choices), so `replay_combat.py fit` now moves the shots' habit table, which D-3's prompt expects to stand. Refit it at D-3's start and report its rows first (as D-2 did; recommended), or keep D-2's table and fit the step's habit alone?
 - **The rename's last leftover:** `.idea\maple-work.iml` (the IDE's project file, not in git).
 - **A Lie Detector on video** (`record`): the miss of 2026-11-29 is likely explained (the client's new white-bar windows,
   a fifth template: 5cfe36d); a whole new-style one on video confirms it (detail: HISTORY.md, "2026-12-10 - M1's live

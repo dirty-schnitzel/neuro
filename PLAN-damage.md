@@ -160,7 +160,7 @@ p90 <= 1.5 (**the prototype is at 0.65: it computes the old boxes too**). The nu
 |---|---|---|
 | **D-1** | D1 + D2 | **Arena** (3 characters, seeds 1-3, 600 s, beside today's brain in the same world): `stuck` 0, 0 falls by a hop, the rhythm within 0.03 s, early 0; touches a kill under today's brain's by at least 25 % on JenkinsJob2 and the final state, 15 % on the reference (the prototype's D1 + D2 alone: 1.00 / 0.27 / 0.24 = 34 / 21 / 34 %). **The `JJ2_RUN` and `DRY` marks off.** **Fit:** no best point on an edge. **Open loop:** no row under 414 / 440 / 311 (the prototype: 416 / 442 / 321 - the side row 2 casts under today's until D-2 brings it to 425); the hop onto a surviving mob on JenkinsJob2's middle third: expected <= 1.3 x yours (4 of 23) |
 | **D-2** | D3 | **Open loop:** no row under 418 / 448 / 318. **Arena:** casts at nothing <= 0.06 on all nine runs (the prototype 0.011-0.052); `early` 0. **Hands:** PLAN-motor M2's gate again, no row worse; holds' AUC against the pool 0.45-0.55. **Offline:** of the 13 dry casts another offset would have hit (`damage\offset\bot_v3.txt`), >= 10 given a span that holds the mob |
-| **D-3** | D4 | **Arena:** no stretch of 0.5 s or more waiting in the dead zone; touches a kill not above D-2's + 0.05, both on 20 seeds a character (the other arena rows on seeds 1-3). **Offline:** a step or a crossing on offer at all eleven slope moments of `damage_bot_replay.py`; reported: each crossing's clearance, beside part E of the footage when it is in. **Open loop:** rows not under D-2's; a new row "a shot on your side, or a step from that mob"; steps expected on JenkinsJob2's middle third 0.5-2 x yours. **In the swing:** on your 41 steps the walk begins at the swing's end |
+| **D-3** | D4 | **Arena:** no stretch of 0.5 s or more waiting in the dead zone; touches a kill not above D-2's + 0.05, both on 20 seeds a character (the other arena rows on seeds 1-3). **Offline:** a step or a crossing on offer at all eleven slope moments of `damage_bot_replay.py`; reported: each crossing's clearance, beside part E of the footage when it is in. **Open loop:** rows not under those of D-2's brain with the refitted table; a new row "a shot on your side, or a step from that mob"; steps expected on JenkinsJob2's middle third 0.5-2 x yours. **In the swing:** on your 41 steps the walk begins at the swing's end |
 | **D-4** | **The live 10 minutes** (JenkinsJob2, Perion Street Corner's bottom platform, video, the user watching), read by the run-analyst with `damage_hits_events.py` | **Touches a kill <= 0.45** (baseline 0.69, yours 0.09; a miss up to 0.55: a second run, the two read together); casts with a surviving mob within 30 px <= 8 % (12.7); no wait of 2 s or more beside a mob; step 2's seven rows, rows 2-3 not worse than the baseline's. Reported: hits a kill, steps a minute beside your 2.4, every touch with who closed the gap |
 | **D-5** | D5, when the `star-shape` capture is in (before or after D-4) | The lip rule on the capture, its threshold from part A's fitted half, graded on the rest: >= 75 % of the dry casts up the slope explained, <= 5 % of the hits lost; else back to the user with the map of cases. Then M1b's rows, the arena, the open loop |
 
@@ -258,6 +258,9 @@ Not run at the stop, done in the close (the last bullet): the whole suite, a `bo
   slope moments (`damage_bot_replay.py`) need the real brain there. (4) A turning GROUND shot's forecast is 20 px too far (a median;
   its tap is still read at the full walk speed).
 - **For the user:** D-3's fit (2) - the table refitted on D-2's offers, or D-2's kept and only the step's habit fitted?
+- **ANSWERED by the user 2026-12-17: refitted.** At D-3's start, before any build, so that its effect is read apart from the step's: D-3's
+  open-loop rows are held against the refit's, the refit's against D-2's gate. tau_s 4 / touch_s 4.8 stay: the fit's own best (3.4,
+  price 0.86) is 1.8 better in log likelihood, the hop check decides (measurement 3). Found (1) and (4) go on 2b-2's list.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
@@ -320,8 +323,20 @@ gate's lines unchanged. Then (a) THE RHO-0 FIX, on its own, test first (120 s wi
 EXP: a touch and a second keep a price). Two readings, both measured on the open loop and the hop check by the brain's own gains (5.37
 today, limit 5.2): Combat never prices under rho's start value (the rule `Rho.price` already holds for an urge), or the start
 value only when the window holds no EXP. Keep the one whose rows are not worse, report both. (b) THE `DRY` MARK comes off here. Run step D-2's gate, and the touches a kill on 20 seeds a character: D-3 is judged against them."
-**D-3.** "The same start; D-2 must be closed. Build D4, the crossing by a jump (answer 5) with it. The recorded steps go into the brain's style file through
-`replay_combat.py fit` (fitted stretches only; the shots' habit table is D-2's refit and should not move: say so if it does). Run step D-3's gate."
+**D-3.** "Work in the `utility-build` worktree. `git status` first: not clean, stop. Read PLAN-damage.md whole (D4, the user's answer 5,
+'Step D-2' with its end), then `tests/arena.py` and the docstrings of `combat.py`, `replay_combat.py`, `tools/brain/damage_proto.py` (a
+prototype: read its rules, do not copy its patches). Tests first, each seen failing.
+1. THE REFIT, before any build (the user, 2026-12-17: the shot habits refitted on D-2's offers): `replay_combat.py fit`, tau_s 4 / touch_s 4.8
+kept. Report the open loop's rows, the hop check and the touches a kill on 20 seeds beside D-2's (429 / 457 / 328; 4.36; 0.855 / 0.225 /
+0.199). A row under D-2's gate (418 / 448 / 318) or the hop over 5.2: stop. The refit's open-loop rows are the ones D4 is judged against.
+2. BUILD D4: the step away, and the crossing by a jump over the mob. Both ask the floor for the distance really drawn, never for a
+median (D-2's one fall came from that).
+3. THE STEP'S HABIT, fitted on the fitted stretches only. The shots' table should not move again: say so if it does.
+4. The eleven slope moments: `damage_bot_replay.py` runs only from a copy of 0bf444a, so its moments (`LOOK`) go through the real
+brain, in a new tool or that one repaired.
+Run step D-3's gate, the touches on 20 seeds (limits 0.905 / 0.275 / 0.249), the falls on the 20 seeds reported. Part E of the footage, when
+it is in the bank: each crossing's clearance beside it. A row missed: stop with the numbers, uncommitted. Met: the whole suite, `bot
+speed` (14.7 ms), commit, push, the numbers under the step, the lines for PLAN-utility.md, the `handoff` skill."
 **D-4.** "The same start; D-3 must be closed. Tell the user to keep their hands off this window, then
 `neuro run runs\v2\damage_d4 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`. The run-analyst reads it
 beside `utility_step2b1b_2`. Report step D-4's rows and every touch."

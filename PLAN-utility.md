@@ -3356,6 +3356,9 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, noted) A jump-shot chord sent attack key first (the Motor's draw of the user's own 2 %) beside a mob:
   the game attacks from the ground - a punch - and no jump happens (2a's live run: 3 of 141 chords; 256.24 and
   377.94 s punched).
+- (2026-12-17, from PLAN-damage "Step D-2", found, not fixed) `_room` reads the hands' MEDIAN gap: one drawn at 0.70 s with the walk key down
+  walked 140 px and fell past the floor's end (1 fall in 60 arena runs: the final state, seed 4, 245 s).
+- (2026-12-17, the same) A turning GROUND shot's forecast is 20 px too far (a median): its tap is read at the full walk speed.
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.
