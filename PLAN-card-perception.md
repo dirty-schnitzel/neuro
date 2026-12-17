@@ -301,7 +301,7 @@ one: the beat, 1 frame of 39,576.** The main run `c`: 660 s of `record --card --
   footage. `neuro forward` started from the main folder (`dev`) logs no keys, and only a line in the recorder's console says so: start it from this worktree, and
   look for its line "a card recording runs: your keys -> ...". The whole desktop of the second PC is in the recording: private windows closed first.
 
-## Step 2, the build (2026-12-17; branch `card-build`): built, two of the simulated rows MISSED - waits for the user
+## Step 2, the build (2026-12-17; branch `card-build`): CLOSED by the user 2026-12-18 - two simulated rows MISSED, accepted
 **Built, test first** (`tests/test_card_scene.py`, `test_card_fit.py`, `test_card_drops.py`, each with the window on an odd and an even column):
 - `neuro/card/scene.py` (`CardScene`: the expected scene through the card, the landmarks; `CardMovers`), `clouds.py`, `fit.py`
   (`CardVoter`, `CardFitter`, `CardFitConfig`), `drops.py`: they subclass today's classes; the settings are the prototype's.
@@ -337,6 +337,10 @@ simulation: 0.8 %), never more than 3.1. Pictures: `F:\dev\maple-corpus\work\car
   Windows over the game are outside this plan. Without those frames: 220, 0.14 %.
 - **No setting mends it** (`fitsweep.py`, 480 frames, 3,158 mobs): a tolerance of 2.5 / 3 / 3.5 / 4 misses 93 / 94 / 91 / 91; the expected scene through the exact
   model instead of the linear one 104. So there was no second try, and nothing was tuned. (2.5 leaves 4 extras instead of 12: the button.)
+
+**ACCEPTED by the user 2026-12-18 ("I accept missed rows"): mobs found 97.39 % and extra 0.47 % on the exact simulation, as measured; step 2 is
+CLOSED.** For step 3 (the plan manager): its tracker rows were set on the float simulation too (live mobs 96.4 against 97.5, 1.1 points of the 1.5
+allowed), so it reports them both on the whole capture and without the buddy list's frames 2925-3182, and says which misses come from step 2's two causes.
 
 **Found on the way: 6 of the 2,082 drop pictures cannot be found through the card, even lying alone** - Sword, Lionheart, Composite Bow, Blossom Antennae, Moonlight
 Antennae always, Mokbi Throwing Stars on one of the two column parities. They are thin: fewer than 16 features for the vote. The prototype has the same.
@@ -404,5 +408,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 ## Status
 APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
-MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: BUILT 2026-12-17 ("Step 2, the build"), two simulated
-rows missed by a little (mobs found 97.39 of 97.5 %, extra 0.47 of 0.4 %): the user accepts them as measured or not. Then step 3 (Opus, high).**
+MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: CLOSED by the user 2026-12-18** (two simulated rows missed by a little,
+accepted as measured: "Step 2, the build"). **Next: step 3 (Opus, high).**
