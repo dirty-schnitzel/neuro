@@ -408,6 +408,8 @@ in the worktree, graded by `tools/perc/card/step3.py gate`): 600 s of looks, 17,
 - **Our tag found on 66.4 % of the looks** (finding 3's replay of this map: 94.2 %): 0 % from 180 to 300 s, 45-49 % from 540 s; 87-98 % in the other half-minutes. The
   run kept no pictures: the cause is not known. The scene camera was found after 7.7 s at the start, then held to the end (205 looks without one).
 - The Recovery key (Insert) was unread on 7,659 looks: its cooldown drawn over it - refused, as designed.
+- **The user's answers, 2026-12-19:** the tag's 0 % from 180 to 300 s = "sat on a chair behind a tree, expected to miss name"; the window was not moved by the user
+  at 564-571 s ("lets proceed"). **CLOSED by the user 2026-12-19: "close step 3".**
 
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
@@ -473,5 +475,5 @@ session uses the GPU. Report each gate row beside the plan's number. A missed ro
 APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
 MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: CLOSED by the user 2026-12-18** (two simulated rows missed by a little,
-accepted as measured: "Step 2, the build"). **Step 3: built, every offline row MET (2026-12-17; "Step 3, the build"); its live
-part (10 minutes, the speed) waits for the user.**
+accepted as measured: "Step 2, the build"). **Step 3: CLOSED by the user 2026-12-19 ("close step 3"): every row MET, offline ("Step 3, the
+build") and live ("The live part, 2026-12-18").** **Next: step 4 (Opus, medium), once its footage and that day's delay are in.**
