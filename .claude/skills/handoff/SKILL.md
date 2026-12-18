@@ -16,14 +16,20 @@ The user's note for this handoff (may be empty): $ARGUMENTS
 ## The one rule
 HANDOFF.md is the current state, and it is loaded into every session through CLAUDE.md. **Rewrite it; never
 append to it.** A dated story of what this session did does not belong in it - only what is true now and what
-comes next. If it grows past 150 lines, something in it belongs elsewhere.
+comes next. If it grows past 150 lines or 15,000 characters, something in it belongs elsewhere.
+
+**A session that works on a plan does not write HANDOFF.md** (claude_architecture.md, section 10). An executor
+leaves its step's report in the plan; the plan's manager keeps the plan's status block true; `/director` writes
+HANDOFF.md's row for the plan from that block. In such a session skip step 3, and in step 7 say that the plan
+(its status block, through the manager) holds the state. A session with no plan - exploratory work, a one-off
+fix - writes HANDOFF.md as below: the parts that belong to no plan.
 
 ## Where each thing you learned goes
 | What it is | Where it goes |
 |---|---|
 | True until a decision changes: a rule of the user, the environment, a command | CLAUDE.md; a rule about one area -> `.claude/rules/<area>.md`. The user's words and the date. |
-| True now, or next: what is done, what is open, who waits for whom | HANDOFF.md |
-| A plan's progress: a step's result, a gate's numbers, an amendment | that PLAN-<topic>.md (its status / result section) |
+| True now, or next, and owned by no plan: what is done, what is open, who waits for whom | HANDOFF.md |
+| A plan's progress: a step's result, a gate's numbers, an amendment | that PLAN-<topic>.md (the step's section). Where the plan stands now: its status block, by its manager |
 | A rule of the game | `docs/game_rules.md` |
 | How a tool works or is used | its docstring / README |
 | Finished work, old numbers, a decision that was replaced | HISTORY.md, at the end, moved word for word |
@@ -34,7 +40,7 @@ comes next. If it grows past 150 lines, something in it belongs elsewhere.
    Name anything left uncommitted or half done. Never report a gate as passed that was not run.
 2. **Sort what is new** by the table. Write a stable rule into CLAUDE.md or a rules file only when the user
    stated it or agreed to it; otherwise put it in HANDOFF.md as proposed.
-3. **Rewrite HANDOFF.md in place.** Keep its sections (START HERE with the goal, the order table, what the user
+3. **Rewrite HANDOFF.md in place** (not in a plan's session: the rule above). Keep its sections (START HERE with the goal, the order table, what the user
    decided, what the next sessions build on; open items; branches; waiting on the user). Replace what changed.
    Each next step names: what, its branch, the model and effort to run it as, and where its prompt is.
 4. **Move what is finished to HISTORY.md**: cut the paragraphs that are no longer current and add them at the
