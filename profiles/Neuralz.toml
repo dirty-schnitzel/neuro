@@ -4,11 +4,18 @@
 
 [character]
 name = "Neuralz"
-job = 400                               # Thief, the first job ("Rogue" on the HUD; level 11 on 2026-12-18), no skill of it learned yet
+job = 400                               # Thief, the first job ("Rogue" on the HUD; level 12 on 2026-12-19)
 speed = 100                             # no Speed or Jump from items (the user, 2026-12-18)
 jump = 100
 tag = "Neuralz_tag.npy"                 # our own name tag's picture, cut from the card recording walk3 (tools/perc/card/owntag.py)
 weapon = "Beginner's Garnier"           # a claw, the same as JenkinsJob2's (the user, 2026-12-18)
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 3                               # learned 2026-12-19 (the user); its MP price not yet seen
+use = "single"
+hold = true                             # as Beeperz's: a held key casts again with no key-down
 
 [[skill]]
 name = "Recovery"                       # a Beginner skill: HP over 30 s, a cooldown of 2 minutes
@@ -25,8 +32,8 @@ use = "buff"
 hold = false
 
 [[basic_action]]
-name = "attack"                         # the plain throw, no MP: the only attack until Lucky Seven is learned
-key = "space"
+name = "attack"                         # the plain throw, no MP (moved from Space when Lucky Seven came, 2026-12-19)
+key = "q"
 
 [[basic_action]]
 name = "jump"
