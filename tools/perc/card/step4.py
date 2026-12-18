@@ -17,8 +17,10 @@ The rows (the plan, step 4; mobs of the map's kinds):
             does (25 px, the kind's 30 px penalty)
   false     no false mob on 2 looks in a row: a fit mob on a labelled look that matches no label (nor an "unsure"), and
             that the fit has again on the next look (the same kind within 12 px)
-  feet      our feet (the tracker's: me_map less the camera, on screen) within 3 px of the label on >= 95 % of the looks
-            whose label has feet; beside it our tag against "us" (cardlabels.py's 6 px)
+  feet      our place (me_map less the camera, on screen: the tag's middle, its top less 1 - track/us.py) within 3 px of
+            the labelled tag's top middle ("us") on >= 95 % of the looks that have one (the user, 2026-12-19: "grade the
+            feet against tag middle"); beside it the label "feet" (the sprite's base, which moves with the pose) and our
+            tag against "us" (cardlabels.py's 6 px)
   casts     a cast (events.py) for >= 95 % of the HUD's MP steps that equal a skill's price
 """
 import argparse
@@ -137,9 +139,21 @@ def grade(run: Path, kept: str) -> None:
         if who == "fit":
             print("   false on 2 looks in a row", twice)
     c, bad, d = Counter(), [], []
+    pos, pos_bad = Counter(), []
     for key, lab in L.items():
         r = R[int(key)]
-        feet, C, mm = lab.get("feet"), r["C"], r["me_map"]
+        us, C, mm = lab.get("us"), r["C"], r["me_map"]
+        if us is not None:                        # THE ROW: our place (the tag's middle, its top less 1) against the label
+            if mm is None or C is None:
+                pos["unread"] += 1
+                pos_bad.append((key, us, None))
+            else:
+                sx, sy = mm[0] - C[0], mm[1] - C[1] + 1
+                ok = max(abs(sx - us[0]), abs(sy - us[1])) <= 3
+                pos["ok" if ok else "off"] += 1
+                if not ok:
+                    pos_bad.append((key, us, (sx, sy)))
+        feet = lab.get("feet")
         if feet is not None:
             if mm is None or C is None:
                 c["feet unread"] += 1
@@ -155,8 +169,12 @@ def grade(run: Path, kept: str) -> None:
         k = "tag " + ("none" if us is None and t is None else "missed" if t is None else "extra" if us is None else
                       "ok" if abs(t[0] + t[2] / 2 - us[0]) <= 6 and abs(t[1] - us[1]) <= 6 else "WRONG")
         c[k] += 1
+    npos = sum(pos.values())
+    print(f"== our place within 3 px of the labelled tag's top middle: {pos['ok']} of {npos} = "
+          f"{100 * pos['ok'] / max(1, npos):.1f} % (the plan: >= 95 %) {dict(pos)} off / unread: {pos_bad}")
     nf = c["feet ok"] + c["feet off"] + c["feet unread"]
-    print(f"== feet within 3 px: {c['feet ok']} of {nf} = {100 * c['feet ok'] / max(1, nf):.1f} % (the plan: >= 95 %)")
+    print(f"== beside it, against the sprite's base (not the row: it moves with the pose): {c['feet ok']} of {nf} = "
+          f"{100 * c['feet ok'] / max(1, nf):.1f} %")
     if d:
         a = np.array(d)
         print("   ours - label px: x p10/50/90", np.percentile(a[:, 0], [10, 50, 90]), "y", np.percentile(a[:, 1], [10, 50, 90]))

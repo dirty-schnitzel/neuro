@@ -37,6 +37,8 @@ What it looks like: `F:\dev\maple-corpus\work\card-perception\sheet_real.png`.
   with little in front of the character. The gate rows stay; Ant Tunnel IV is covered by steps 2-3's simulated replay and graded live later, when
   Neuralz gets there. The footage is recorded by the user alone; the delay is measured by step 4's session right after it, the same day, with
   nothing replugged or restarted in between (P4: steady for an hour then, about 89 ms).
+- 2026-12-19, step 4's answers: the false-mob row with the inventory window's looks left out ("accepted": 0 false outside it); the Lie Detector row
+  "I will grade them when we get them and not block" (hard to get on the challenge server).
 - 2026-11-30: Ant Tunnel IV style maps, the assassin; the Lie Detector and the drops are in the first version; the
   tracker, the events, the brain and the Motor stay as they are (a change to tracker code is a numbered finding the user
   approves); host play does not change.
@@ -431,7 +433,7 @@ Grades: `step4.py grade` / `casts` (outputs `grade.txt`, `casts.txt`, `casts_del
 |---|---|---|
 | Mobs of the map's kinds outside the masked rectangles | **fit 414 of 425 = 97.41 %** (the tracker 410 = 96.47 %); 1 wrong kind; 9 of the 11 missed are cut by the screen's edge with feet labelled past it | >= 95 %: **MET** |
 | No false mob on 2 looks in a row | **46**: 38 of them inside the inventory window (open from ~313 s to ~510 s over the top left: the fit sees Orange Mushrooms in its empty cells, `false_inventory.png`); the other 8 are real mobs by eye and by their tracks - two overlapping mobs that move apart later (4928, 15230, 15916), two slimes / two stumps (6302, 27592), mobs cut by the top edge (11796: its label 28 px off; 20724: not labelled), 24158 two stumps by the picture (`false_sheet.png`, `false_zoom.png`) | 0: **MISSED as written; 0 outside the inventory window** ("Not in this plan": windows over the game other than the Lie Detector) |
-| Our feet within 3 px | **21 of 58 = 36 %**: y within 3 px on 52 of 55, x on 23. Our place is the tag's middle (the tracker of us gives the same); the label is the middle of the sprite's base, which moves with the pose: a throw 18-22 px forward (11110, 13856, 15230, 37894), standing 5-7 px to the facing side (`feet_sheet.png`). **Our tag through the card against the labelled tag: 54 of 56 within 3 px** (x p50 -0.5, max 3.5) | >= 95 %: **MISSED as written; the cause is the label's point, not the card** |
+| Our feet within 3 px - **graded against the tag's middle** (the user, 2026-12-19): our place (the tag's middle, its top less 1: `track/us.py`, the host's code) against the labelled tag's top middle | **54 of 60 = 90.0 %**: 2 off by 3.5 px (35148, 39956); 4 with no tag found - 3 hidden (a dropped cap over it 7674, a Slime 14544, the ladder's posts in front 25532: HANDOFF's open item) and 1 clear in a fall (20724, `tag_missed.png`). Against the sprite's base instead: 21 of 58 = 36 % (it moves with the pose: a throw 18-22 px forward, standing 5-7 px to the facing side; `feet_sheet.png`) | >= 95 %: **MISSED** |
 | A cast for the MP steps of a skill's price | **223 of 228 = 97.8 %** (Lucky Seven, 8 MP; the keys 88.7 ms later; key -> MP step p5 / 50 / 95 0.013 / 0.106 / 0.22 s); the keys not moved: 228 of 228 (14 "its step late", 0.30-0.33 s) | >= 95 %: **MET** |
 | Each Lie Detector over the bar | **none showed** (the best score on any look 0.58) | not graded: needs footage (b) |
 
@@ -441,9 +443,12 @@ Grades: `step4.py grade` / `casts` (outputs `grade.txt`, `casts.txt`, `casts_del
   in the chat at 39268 (654 s).
 - **Not rows, seen in the events' report** (`casts.txt`): 91 blows and 21 killing blows judged "another" and 32 % of the whole-EXP kills not `ours`, though
   neither labeller saw another player on the 60 looks - not looked into (the plain throw, Q, 50 presses, has no window in the events: a guess). HP steps 24, MP 310.
-- **The user's to decide:** (1) the false row: the inventory's looks left out (the plan's scope) - or a row for windows over the game; (2) the feet row:
-  graded against the game's own point (the tag's middle; the labels then need "our position" = the tag's middle, or the sprite's origin) - or what "our feet"
-  was meant to be; (3) the Lie Detector row: graded when one shows up on card footage.
+- **Our tag on the whole replay:** lost on 254 of 20,381 looks (1.2 %), 49 stretches; the five longest (0.70-0.97 s, at 340-362 s and 646-650 s) are all
+  falls with the tag clear (`tag_lost_stretches.png`): the reader looks near our last place and a fall outruns it - M3 saw it on the host (HANDOFF: "the tag
+  reader lost us 0.33 s after a fall"). The reader is the host's code (selfpos.py), the card only its picture: not changed (stop rule 4's spirit; no tuning).
+- **Answered 2026-12-19:** (1) the false row accepted, the inventory's looks left out; (2) the feet row graded against the tag's middle (above: 90.0 %,
+  MISSED); (3) the Lie Detector graded when one comes, not blocking. **Open: the feet row at 90.0 %** - accept as measured, or the tag reader's falls and
+  covers first (host code, its own session).
 
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
@@ -510,5 +515,5 @@ APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
 MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: CLOSED by the user 2026-12-18** (two simulated rows missed by a little,
 accepted as measured: "Step 2, the build"). **Step 3: CLOSED by the user 2026-12-19 ("close step 3"): every row MET, offline ("Step 3, the
-build") and live ("The live part, 2026-12-18").** **Step 4: graded 2026-12-19 ("Step 4, the grading"): mobs and casts MET; the false-mob and feet rows MISSED as written (the inventory window;
-the label's point), no Lie Detector in the footage - the user's to decide.**
+build") and live ("The live part, 2026-12-18").** **Step 4: graded 2026-12-19 ("Step 4, the grading"): mobs and casts MET; false mobs accepted (0 outside the inventory window); the Lie Detector
+graded when one comes; our place 90.0 % against the tag's middle, MISSED (falls, covers) - the user's to decide.**
