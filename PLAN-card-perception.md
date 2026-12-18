@@ -416,6 +416,35 @@ in the worktree, graded by `tools/perc/card/step3.py gate`): 600 s of looks, 17,
 - **The user's answers, 2026-12-19:** the tag's 0 % from 180 to 300 s = "sat on a chair behind a tree, expected to miss name"; the window was not moved by the user
   at 564-571 s ("lets proceed"). **CLOSED by the user 2026-12-19: "close step 3".**
 
+## Step 4, the grading (2026-12-19; branch `card-build`): two rows MISSED as written, both for the user
+**The footage** (`F:\dev\maple-corpus\card\20261219_002407_card`, Neuralz on Henesys Hunting Ground II, the user alone): 680 s, 40,761 frames, 59.998 a
+second, 0 missing, the farthest 1.82 ms off the beat; keys.jsonl 2,276 lines from `neuro forward`. End (the MP potion) pressed 36 times, Delete (HP) never;
+`i` (the inventory) 3 times, Esc once. The frozen profile: `profiles/recorded/Neuralz-2026-12-19.toml` (the potion keys: the user, 2026-12-19).
+**The delay, right after it** (00:39, nothing replugged; `delay.py keys COM8 card --area 556,212,40,20 --presses 60`, 3 runs, every press seen; outputs
+`F:\dev\maple-corpus\work\second-pc\delay\card_step4_20261219\r1-3`): p50 88.6 / 83.1 / 94.4, all 180: **p50 88.7 ms**, p10 79.2, p90 99.4, max 106.5 - P4's hour of
+2026-12-17 (about 89) again. **The kept replay:** `carddump.py rec` (new: a `record --card` folder), 30 looks a second, `work\card-perception\replay\step4\` -
+20,381 looks, a camera on every one, our tag on 98.8 %, HP / MP / EXP on 100 %. **Labels:** 60 looks spread over the footage (`tools/perc/card/step4.py sheets`),
+two helpers that saw only the pictures, 30 each: 470 mobs, 36 unsure (`...\step4\20261219_002407_card\labels\labels.json`; their notes: the next paragraph).
+Grades: `step4.py grade` / `casts` (outputs `grade.txt`, `casts.txt`, `casts_delay0.txt` in that folder).
+
+| Row | Measured | The plan |
+|---|---|---|
+| Mobs of the map's kinds outside the masked rectangles | **fit 414 of 425 = 97.41 %** (the tracker 410 = 96.47 %); 1 wrong kind; 9 of the 11 missed are cut by the screen's edge with feet labelled past it | >= 95 %: **MET** |
+| No false mob on 2 looks in a row | **46**: 38 of them inside the inventory window (open from ~313 s to ~510 s over the top left: the fit sees Orange Mushrooms in its empty cells, `false_inventory.png`); the other 8 are real mobs by eye and by their tracks - two overlapping mobs that move apart later (4928, 15230, 15916), two slimes / two stumps (6302, 27592), mobs cut by the top edge (11796: its label 28 px off; 20724: not labelled), 24158 two stumps by the picture (`false_sheet.png`, `false_zoom.png`) | 0: **MISSED as written; 0 outside the inventory window** ("Not in this plan": windows over the game other than the Lie Detector) |
+| Our feet within 3 px | **21 of 58 = 36 %**: y within 3 px on 52 of 55, x on 23. Our place is the tag's middle (the tracker of us gives the same); the label is the middle of the sprite's base, which moves with the pose: a throw 18-22 px forward (11110, 13856, 15230, 37894), standing 5-7 px to the facing side (`feet_sheet.png`). **Our tag through the card against the labelled tag: 54 of 56 within 3 px** (x p50 -0.5, max 3.5) | >= 95 %: **MISSED as written; the cause is the label's point, not the card** |
+| A cast for the MP steps of a skill's price | **223 of 228 = 97.8 %** (Lucky Seven, 8 MP; the keys 88.7 ms later; key -> MP step p5 / 50 / 95 0.013 / 0.106 / 0.22 s); the keys not moved: 228 of 228 (14 "its step late", 0.30-0.33 s) | >= 95 %: **MET** |
+| Each Lie Detector over the bar | **none showed** (the best score on any look 0.58) | not graded: needs footage (b) |
+
+- **The labellers' notes:** kind 4 (Shroom) is a small orange-capped mushroom (the brief said blue: the helper went by the sprites); the top floor's scenery
+  mushrooms look like Orange / Green Mushrooms but have no face; the Slime's drop looks like a small faceless Slime; the mouse cursor (a white glove) looks like
+  a drop; from 26906 to 33088 white bodies show above a platform at the screen's top edge (y 0-8, labelled unsure). "You have used up all of your throwing-stars"
+  in the chat at 39268 (654 s).
+- **Not rows, seen in the events' report** (`casts.txt`): 91 blows and 21 killing blows judged "another" and 32 % of the whole-EXP kills not `ours`, though
+  neither labeller saw another player on the 60 looks - not looked into (the plain throw, Q, 50 presses, has no window in the events: a guess). HP steps 24, MP 310.
+- **The user's to decide:** (1) the false row: the inventory's looks left out (the plan's scope) - or a row for windows over the game; (2) the feet row:
+  graded against the game's own point (the tag's middle; the labels then need "our position" = the tag's middle, or the sprite's origin) - or what "our feet"
+  was meant to be; (3) the Lie Detector row: graded when one shows up on card footage.
+
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
 2. Step 1 finds no way to raw bytes at an even rate: stop - the user chooses (a package, another card driver path).
@@ -481,4 +510,5 @@ APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
 MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: CLOSED by the user 2026-12-18** (two simulated rows missed by a little,
 accepted as measured: "Step 2, the build"). **Step 3: CLOSED by the user 2026-12-19 ("close step 3"): every row MET, offline ("Step 3, the
-build") and live ("The live part, 2026-12-18").** **Next: step 4 (Opus, medium), once its footage and that day's delay are in.**
+build") and live ("The live part, 2026-12-18").** **Step 4: graded 2026-12-19 ("Step 4, the grading"): mobs and casts MET; the false-mob and feet rows MISSED as written (the inventory window;
+the label's point), no Lie Detector in the footage - the user's to decide.**

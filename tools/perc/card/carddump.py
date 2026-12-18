@@ -4,6 +4,8 @@
                                                      a bank capture through the card's exact model (Card.sim)
     python tools/perc/card/carddump.py card farm2|walk3 --map ID --t0 S --t1 S --name NAME [--self-tag NPY] [--step N]
                                                      a recording through the real card
+    python tools/perc/card/carddump.py rec RUN --map ID --x0 X --name NAME [--self-tag NPY] [--step N]
+                                                     a `record --card` folder (step 4); X = window.jsonl's x (its parity)
 --step 2 = 30 looks a second. Output: CORPUS/work/card-perception/replay/NAME/<cap>/ - never a capture's own folder.
 """
 import argparse
@@ -22,7 +24,7 @@ OUT = Path(r"F:\dev\maple-corpus\work\card-perception\replay")
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", choices=("sim", "card"))
+    ap.add_argument("src", choices=("sim", "card", "rec"))
     ap.add_argument("cap")
     ap.add_argument("--map", type=int, default=None)
     ap.add_argument("--t0", type=float, default=0.0)
@@ -40,7 +42,7 @@ def main():
     import frames as rec
     import run as replay
     tag = None if a.self_tag is None else np.load(a.self_tag)
-    out = OUT / a.name / a.cap.replace("#", "_")
+    out = OUT / a.name / (Path(a.cap).name if a.src == "rec" else a.cap.replace("#", "_"))
     out.parent.mkdir(parents=True, exist_ok=True)
 
     class C:
@@ -53,6 +55,11 @@ def main():
         orig = rec.read
         card = cardperc.Card(a.x0)
         rec.read = lambda run, name, shift=None: card.sim(orig(run, name, shift))
+    elif a.src == "rec":                                  # a `record --card` folder: frames.py reads its K itself
+        run = Path(a.cap)
+        c.map_id, c.name, c.run = a.map, run.name, run
+        v = rec.video(run)
+        fr = [(n, rec.name_of(n), t) for n, t in zip(v.n, v.t) if a.t0 <= t <= a.t1][::a.step]
     else:
         c.map_id, c.name, c.run = a.map, a.cap, footage.DIR
         n0, n1 = round(a.t0 * 60), round(a.t1 * 60)
