@@ -216,6 +216,25 @@ class Maps:
         """The map the minimap shows (nav.identify.MapMatch)."""
         return self.ident.identify(pictures)
 
+    def warm(self, map_id: int, reader, finder, looks: int = 8) -> bool:
+        """A throw-away Perceiver looks at the newest frames first: the first passes of the GPU's parts at the picture's size
+        took 49-56 ms (2026-12-18, livecheck.py: 4 looks over 33.3 ms in a run's first 0.4 s), and they are no part of a run.
+        -> True when it looked."""
+        from .perceiver import cut
+        at = finder.where
+        per = None if at is None else self.perceiver(map_id, at[0] & 1)[0]
+        seen, i = 0, 0
+        while per is not None and i < looks:
+            got, now = reader.latest(), finder.where
+            if got is None or now != at or reader.ended:
+                break
+            if got[0] == seen:
+                time.sleep(0.005)
+                continue
+            seen, i = got[0], i + 1
+            per.observe(cut(source.as_frame(got[2]), *at), i / 30.0)
+        return per is not None
+
     def perceiver(self, map_id: int, parity: int):
         """-> (CardPerceiver, None), or (None, why) when the map has no clean scene model."""
         from ..runtime.runner import _load_map
@@ -303,6 +322,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                 time.sleep(1.0)
                 continue
             wait("")
+            if maps.warm(m.map_id, reader, finder):               # the first looks of a map's parts on the GPU are slow
+                per, _ = maps.perceiver(m.map_id, at[0] & 1)       # (a fresh one: the run's trackers begin empty)
             n += 1
             run = out_root / f"{datetime.now():%Y%m%d_%H%M%S}_card_{n}"
             status, took = _observe(run, cfg, maps, per, m.map_id, at, grab, finder, over, Pacer, seconds and seconds - looked,

@@ -43,6 +43,10 @@ class FakeMaps:
     def which(self, pictures):
         return SimpleNamespace(map_id=self.ids.pop(0) if len(self.ids) > 1 else self.ids[0], why="")
 
+    def warm(self, map_id, reader, finder):
+        self.warmed = getattr(self, "warmed", 0) + 1
+        return False
+
     def perceiver(self, map_id, parity):
         self.made.append((map_id, parity))
         return (self.pers.pop(0) if len(self.pers) > 1 else self.pers[0]), None
@@ -109,7 +113,7 @@ def test_another_map_ends_the_run_and_the_next_one_starts(tmp_path, monkeypatch)
     a, b = FakePerceiver(camera=lambda i: (0, 0) if i < 20 else None), FakePerceiver()
     maps = FakeMaps([a, b], [104, 105])
     _, runs, _ = _serve(tmp_path, [_desktop((263, 142), 0)] * 240, maps)
-    assert maps.made == [(104, 1), (105, 1)] and len(runs) == 2
+    assert maps.made == [(104, 1), (105, 1)] and len(runs) == 2 and maps.warmed == 2
     assert 28 <= len(a.got) <= 33 and len(b.got) > 20                            # 20 looks, then 0.3 s without a camera
     assert "another map (105)" in (runs[0] / "log.txt").read_text(encoding="utf-8")
 
