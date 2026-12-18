@@ -729,8 +729,8 @@ hunt), `live_gate.py` (the live rows, played against a running serve).
   - **G1.7 MET:** filed with `ui-recording` - the button in a hunt (`2026-12-18_1831_ui-recording_bot_0m59s_s00`),
     between hunts (`..._1832_` / `..._1833_ui-recording_traveling`, one recording cut at a map change) and in `neuro
     record` (`2026-12-19_0129_ui-recording_traveling_0m09s_s00`); F5 in the `--no-dash` hunt without it
-    (`2026-12-19_0123_bot_0m11s_s00`). `record` beside a `serve` that holds the channel: the blocks stayed serve's
-    (program, pid, start), nothing written. In `record` alone the first click's ack was 505 ms: with no dashboard
+    (`2026-12-19_0123_bot_0m11s_s00`). `record` beside a `serve` that holds the channel said "another bot program has
+    the dashboard's channel: this `record` runs without it"; the blocks stayed serve's (program, pid, start). In `record` alone the first click's ack was 505 ms: with no dashboard
     attached the bot opens the command block once a second (D1), and the client attached just before it; the next 11 ms.
   - **G1.8 MET:** a level up, an unreadable file and the file's own bytes back, each said 0.15-0.76 s after the save, in a
     hunt and between hunts; the header shows the file's state; F7 refused while it is bad, serve alive, the hunt goes on.
