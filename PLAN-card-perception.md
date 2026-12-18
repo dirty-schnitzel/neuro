@@ -393,6 +393,22 @@ them aside after loading (`gc.freeze`). **For the user: the host's hunt loop has
 
 Not in these: the card's own read. The window shows a frame 0.6 ms after its arrival (p50; p99 1.5).
 
+**The live part, 2026-12-18** (the user, Neuralz on The Rain-Forest East of Henesys; the control run first: today's code p99 26.4 ms; run `runs\card\20261218_234219_card_1`
+in the worktree, graded by `tools/perc/card/step3.py gate`): 600 s of looks, 17,973 looks, the keys of `neuro forward` in it (2,154 key events).
+
+| Row | Measured | The plan |
+|---|---|---|
+| Speed: p99 without the 919 looks of a lost tag | **27.5 ms** (p50 21.5, p90 24.5; with the look's line written 27.7) | <= 31: **MET** |
+| Ticks over 33.3 ms | **8 of 17,054 = 0.47 in 1,000**; 7 of them at 564-571 s, when the game window was not seen and moved (the hotkey search under what lay over the bar, to 44 ms); the 8th the run's first Lie Detector look (36 ms) | <= 1 in 1,000: **MET** |
+| HP, MP, EXP | read on 99.99 / 100 / 99.99 % of the looks | - |
+
+- The card during the run: 36,112 frames, 60.003 a second, 1 missing, the farthest 18 ms off its beat (83 over 2 ms). The process' whole line ("141 missing, 282 ms") counts the
+  map's loading before the run too: the loading holds the reader thread back. The window showed a frame 0.8 ms after its arrival (p50; p99 1.5).
+- Garbage collections: 136, the longest 0.8 ms. The frame's age when taken: p99 2.9 ms, max 16.4.
+- **Our tag found on 66.4 % of the looks** (finding 3's replay of this map: 94.2 %): 0 % from 180 to 300 s, 45-49 % from 540 s; 87-98 % in the other half-minutes. The
+  run kept no pictures: the cause is not known. The scene camera was found after 7.7 s at the start, then held to the end (205 looks without one).
+- The Recovery key (Insert) was unread on 7,659 looks: its cooldown drawn over it - refused, as designed.
+
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
 2. Step 1 finds no way to raw bytes at an even rate: stop - the user chooses (a package, another card driver path).
