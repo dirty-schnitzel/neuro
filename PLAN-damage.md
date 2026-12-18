@@ -3,7 +3,8 @@
 **Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is CLOSED: built,
 accepted by the user as measured, committed 2026-12-17 (0bf444a; "Step D-1, 2026-12-17"). D-2 is DONE: every gate row met
 ("Step D-2, 2026-12-17"). D-3 is CLOSED: built, one gate row missed by one cast and accepted by the user as measured ("Step D-3, 2026-12-17"). D-4, the live 10 minutes, is CLOSED by the user 2026-12-18: every gate row MET, touches a kill 0.24 against the baseline's 0.69
-("Step D-4, the reading, 2026-12-18"); its six findings are placed (its last bullet). NEXT: D-5 (the slopes), then D-6 (added by the
+("Step D-4, the reading, 2026-12-18"); its six findings are placed (its last bullet). D-5 MEASURED 2026-12-19, stopped for the user's word
+before any build ("Step D-5, measured"). NEXT: D-5's build or a new recording, then D-6 (added by the
 user 2026-12-18: the hop back onto the mob after a step, the approach through a mob that is not its target; its gate PROPOSED).** Written by the damage plan
 session (Fable; worktree `utility-build`, on f8bc50c). Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
@@ -391,6 +392,53 @@ within 30 px, row 2's dying-target split, `x_cast`, the account. The session re-
   (3) and (5) = a new step D-6, after D-5 (the steps' table; its gate is the manager's proposal, for the user's OK). (1), (2) and (4)
   are on 2b-2's list (PLAN-utility.md, "Steps 2a-2c", dated 2026-12-18), (1) first: it needs the user's farming at Lucky Seven 4 (the
   30 minutes on Perion Street Corner of "Footage asked of the user", line 2). (6) is fixed at D-5's start, test first.
+
+### Step D-5, measured (2026-12-19): STOPPED FOR THE USER before any build - the lip rule passes by one tie-break on thin footage (`damage\d5\`)
+Nothing of `neuro/` or `styles/` built. New tools: `damage_d5_parts.py` (the parts, the lip refit, B-D), `damage_d5_cross.py` (part E);
+the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 14 overs, 1 hit-trk; left out 16 no MP step, 7 unclear).
+- **1. The filing: no fault.** `20261218_001422_1#0` is filed (`maps\Perion Street Corner (10004040)\2026-12-18_0014_thief_star-shape_farming_10m14s_s00`;
+  `filing.log` clean; `sessions\` keeps only the session's own files). `corpus.py list` shows maps; the stay is in `list --stays` (row "Rogue lv 15").
+- **The parts: the capture is farming on the slopes, not the drill** (`parts\overview.png`, `sheet_A/B/C/E_follow_up/other.png`, `parts.txt`).
+  A 24 of 84 asked (A_R 11, A_L 13; no ground shot from the foot or a third, no jump-shot at ~220, almost nothing under the edge; only
+  "a third ~100 jump" 8 and "two thirds ~220 ground" 7 hold more than 2); B 18 of 32 (7 with no MP step: 5 key-downs 0.15 s apart);
+  C 2 of 20; D 0 of 20; E 5 crossings of 20 (below); other 104.
+- **2. The touch tool (D-4's finding 6): FIXED, test first** (`tests/test_damage_hits_purple.py`, 9 tests, 2 seen failing on today's
+  behaviour). The cause on the frames: 27.30 s is a MISS drawn behind the map's front mist (its pale half fails G < 90: 738 px uncut), our
+  jump took ~85 px more; the baseline's 468.65 MISS followed an unread frame, so no onset fired. The fix: the event sized in the crop
+  anchored at its first frame; a violet count (B > R + 30, B - G > 100, B > 150) - MISS when size >= 800 OR violet >= 500 (numbers on us
+  210-313, MISSes 677+, our pink criticals 0); one unread frame skipped (<= 0.12 s). Touches: **D-4 12 -> 13 (by eye 13); the baseline
+  27 -> 29 (by eye 28: the new 162.92 MISS is real on the frames - the eye count likely missed it); JJ2-ref 12 -> 13.** D-4's 8 criticals stay
+  `other`. No event lost or turned from miss / hit. JJ2-ref's three MISSes by an untracked Delinquent Rudolph stay `miss?` (`damage_hits_events.dedupe`, not changed).
+- **3. The lip rule (`pen_hm_above`), refit on part A's fit half** (13 casts, 10 hits, 3 overs - one at d 380, out of reach: **2 overs
+  inform it, one mob 2 s apart**). The plateau: theta -3..+2 (score 2.000); `fit_grid` takes the first, **-3**; the whole capture's fit half: the same plateau.
+  | theta | slope-up overs explained (band alone 2 of 7) | graded (all but A's fit half) | hits lost, all / graded / slope-up |
+  |---|---|---|---|
+  | -15 (v3) | 7 / 7 | 4 / 4 | 10 / 117, 6 / 107, 10 / 62 |
+  | -5 (measurement 7) | 6 / 7 | 3 / 4 | 5 / 117, 2 / 107, 5 / 62 |
+  | **-3 (the refit)** | **6 / 7** | **3 / 4 = 75 %: the line** | **1 / 117, 1 / 107, 1 / 62** |
+  | 0 (the plateau's middle) | 5 / 7 | 2 / 4 = 50 % | 0 |
+  The gate (>= 75 % of the dry casts up the slope, <= 5 % of the hits): **MET at -3 by the letter, MISSED at 0, both equally fitted.** Of the 4
+  graded overs one (519.55, d 385) is out of reach and 30.66 (pen -7.2, B2) is explained by no theta of the plateau. The user's hits reach
+  pen -2.4 / -3.0 / -3.2 / -4.0 / -4.0; the lip overs start at +2.0. **On the bot's casts (`slope\v3`, `grade_d5lip-3.txt`) -3 explains 28
+  of the 50 dry casts up the slope (the band 19; measurement 7's -5: 39), no bot hit lost: the bot's dry casts sit at -5..-3, where the
+  user's hits are - one threshold does not separate the two sources.**
+- **Parts B, C, D, the band:** B 6 / 6 hits, 0 / 1 over (535.01: two mobs inside); C 1 / 1; D none. Down a slope, the whole capture: 38 / 39
+  hits, 3 / 4 dry (measurement 7: 73 / 77, 33 / 42). Under the lower edge: one hit, 543.40, by 4.2 px (measurement 7: 10, 4-19 px).
+- **4. Part E** (`cross\crossings.txt`, `sheet_00..04`): 5 slope crossings, all running jumps (128-164 px/s): from above 1 walking, from
+  below 3 walking + 1 from still, level 1. Take-off -24..-83 px before the centre (the plan's best: -42). Touched 3 of 5, all from below
+  (a hit at 40.02 and 541.23, a MISS at 131.49); clean from above (343.50: +6 px) and level. The 7 flat jumps over a Stump beside them: 4 touched.
+  **The one start from still (541.23): stood 3.2 s at -17 px, took a MISS, stepped back 97 px (1.21 s), ran 0.34 s, jumped at -55: hit.**
+  **`Combat.arc` beside it:** the body's path right (feet within +-1 px median, landing within 5 px in 9 of 12), but **it forecasts a touch
+  for all 12 (-39 to -60 px) and 5 were clean: it holds the mob still, and every crossed mob walked 20-25 px toward us in the jump.** The
+  touches came at the landing (every landing within 40 px past the moving mob's centre touched, every one at 50+ did not). No take-off
+  clears by arc at walk speed on the flat (best -16) or from below; from above +12 at 40-48 px before the centre (the hand arithmetic
+  22 / -6 / -34: the registry's body is 62 px wide, not 54). D-3's own pick from the user's take-off x: forecast to touch in all 12.
+- **For the user, before any build:** (a) record part A again as a drill (the ground shots from the foot, a third and under the edge at
+  ~220, one mob at a time: about 40 casts, 10 minutes), and E (10 from above, 10 from below, half from still); or (b) build the lip at -3 as
+  measured; or (c) no lip rule now. The proposed facts line, for (b): beside `us.throw_band` in `track/facts.py`, `THROW_LIP = (28.0, -3.0, 4.0)`:
+  "a mob whose floor is more than [2] px higher than ours is not hit when the line from [0] px above our feet to its body's middle passes
+  less than 3 px above the ground of our floor's chain (theta [1]: + = under it); refit on the `star-shape` capture, PLAN-damage D-5" -
+  read in `situation.py`'s boxes with `surface`. Part E's finding (arc's still mob) goes to D-6 or 2b-2 on the user's word.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
