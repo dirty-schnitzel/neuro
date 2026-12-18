@@ -3363,6 +3363,16 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-17, from PLAN-damage "Step D-3", found, not fixed) One jump key-down 0.05 s before a landing on a slope (1 in 60 arena runs): the landing
   came later than the Motor forecast it, and the hands' gap was 0.016 s.
 - (2026-12-17, from "Step D-2") A turning GROUND shot's forecast is 20 px too far (a median): its tap is read at the full walk speed.
+- (2026-12-18, from PLAN-damage "Step D-4, the reading", placed by the user; FIRST on this list) The style's casts a kill and reach R are
+  Lucky Seven 1's (Stump 3.0, Dark Stump 5.0; `runs\v2\damage_d4`: casts that hit, a kill, 2.56 / 4.06): 8 of that run's casts were decided
+  while the star before still counted. Refitted on the user's farming at Lucky Seven 4 (footage asked: 30 minutes on Perion Street Corner).
+- (2026-12-18, the same; the user's observation "stars launched after the mob died") About 0.11 s between the moment the brain stops counting
+  a star in flight (the hit line) and the die pose the tracker sees: casts with no live mob left for the star 20 of 173 = 11.6 % (the user's
+  2.6 %), and 8 of 28 steps away chosen 0.03-0.13 s before their mob died, then walked on 153-160 px (`analyst\obs\dying2.txt`, `surplus_why.txt`).
+- (2026-12-18, the same; the user's observation "walks right up to the mob ... I would attack with a jump shot on the way") The distance
+  drawn for an approach holds every shot at its target until it is reached, and `approach_R` (n 401) is the wrong pool for a far mob (walks
+  begun inside the reach, mostly Beeperz's): the first cast at p10 / p50 / p90 0.30 / 0.73 / 0.985 R, the user's 0.54 / 0.82 / 1.03; a moving
+  jump-shot was the best option by u on 366 of 551 held ticks (`analyst\obs\openings.txt`, `approach_offer.txt`).
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.

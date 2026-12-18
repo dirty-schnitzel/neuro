@@ -2,8 +2,9 @@
 
 **Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is CLOSED: built,
 accepted by the user as measured, committed 2026-12-17 (0bf444a; "Step D-1, 2026-12-17"). D-2 is DONE: every gate row met
-("Step D-2, 2026-12-17"). D-3 is CLOSED: built, one gate row missed by one cast and accepted by the user as measured ("Step D-3, 2026-12-17"). D-4, the live 10 minutes, is READ: every gate row MET, touches a kill 0.24 against the baseline's 0.69
-("Step D-4, the reading, 2026-12-18"); for the user: its close, and where its six findings go. NEXT: D-5 (the slopes).** Written by the damage plan
+("Step D-2, 2026-12-17"). D-3 is CLOSED: built, one gate row missed by one cast and accepted by the user as measured ("Step D-3, 2026-12-17"). D-4, the live 10 minutes, is CLOSED by the user 2026-12-18: every gate row MET, touches a kill 0.24 against the baseline's 0.69
+("Step D-4, the reading, 2026-12-18"); its six findings are placed (its last bullet). NEXT: D-5 (the slopes), then D-6 (added by the
+user 2026-12-18: the hop back onto the mob after a step, the approach through a mob that is not its target; its gate PROPOSED).** Written by the damage plan
 session (Fable; worktree `utility-build`, on f8bc50c). Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
 `F:\dev\maple-corpus\work\utility-plan\damage\` (called `damage\` below).
@@ -164,6 +165,7 @@ p90 <= 1.5 (**the prototype is at 0.65: it computes the old boxes too**). The nu
 | **D-3** | D4 | **Arena:** no stretch of 0.5 s or more waiting in the dead zone; touches a kill not above D-2's + 0.05, both on 20 seeds a character (the other arena rows on seeds 1-3). **Offline:** a step or a crossing on offer at all eleven slope moments of `damage_bot_replay.py`; reported: each crossing's clearance, beside part E of the footage when it is in. **Open loop:** rows not under those of D-2's brain with the refitted table; a new row "a shot on your side, or a step from that mob"; steps expected on JenkinsJob2's middle third 0.5-2 x yours. **In the swing:** on your 41 steps the walk begins at the swing's end |
 | **D-4** | **The live 10 minutes** (JenkinsJob2, Perion Street Corner's bottom platform, video, the user watching), read by the run-analyst with `damage_hits_events.py` | **Touches a kill <= 0.45** (baseline 0.69, yours 0.09; a miss up to 0.55: a second run, the two read together); casts with a surviving mob within 30 px <= 8 % (12.7); no wait of 2 s or more beside a mob; step 2's seven rows, rows 2-3 not worse than the baseline's. Reported: hits a kill, steps a minute beside your 2.4, every touch with who closed the gap |
 | **D-5** | D5, when the `star-shape` capture is in (before or after D-4) | The lip rule on the capture, its threshold from part A's fitted half, graded on the rest: >= 75 % of the dry casts up the slope explained, <= 5 % of the hits lost; else back to the user with the map of cases. Then M1b's rows, the arena, the open loop |
+| **D-6** | **Added by the user 2026-12-18 ("3 and 5 become d6"), after D-5: D-4's findings 3 and 5.** (3) A turned jump-shot "in place" hops a median 74 px to its side, back onto the mob after a step away (4 of D-4's 13 touches, 5 more landings 0-4 px from it). (5) An approach walks through a surviving mob that is not its target (2 touches), which D2 already prices. Measured first, each by its cause: `x_turn`, `x_move`, `x_back` and the turn mark go into the tick record; D-4's ticks through today's brain again at the 15 turned casts and the 2 approaches | **PROPOSED by the plan manager, for the user's OK before the build.** **Offline, `damage_d4`'s ticks:** the forecast of a turned jump-shot in place within 15 px of where the body landed (a median, n 15); of the 9 landings on or 0-4 px from the mob after a step, at least 7 no longer chosen or forecast clear of it; both approaches priced with the mob they crossed. **Arena, 20 seeds:** touches a kill not above D-3's (0.838 / 0.203 / 0.196) + 0.02, 0 falls, the other rows on seeds 1-3. **Open loop:** no row under 428 / 457 / 329. **Hands:** M2's gate, no row worse. Then a live 10 minutes read as D-4's, reported beside it: no line of its own (13 touches are too few for one) |
 
 ### Step D-1, 2026-12-17: CLOSED - built, two rows MISSED and accepted as measured, committed 0bf444a (`damage\d1\`)
 **Built, tests first (each seen failing):** D1 in `tests/arena.py`; D2 in `combat.py` (the touches of `_shots`, the approach's),
@@ -314,7 +316,7 @@ Not run at the stop, done in the close (the last bullet): the whole suite, a `bo
   after killing a mob - on many occasions I saw stars launched after the mob died - this can happen to me too but it seems to me
   less frequently". Both are measured in D-4's reading; their fixes belong to 2b-2's list unless the numbers say otherwise.
 
-### Step D-4, the reading (2026-12-18): every gate row MET; nothing built, nothing run live
+### Step D-4, the reading (2026-12-18): CLOSED by the user - every gate row MET; nothing built, nothing run live
 Read by two run-analysts, the baseline's scripts copied into `runs\v2\damage_d4\analyst\` (only `Y_START` 2026 and the run's name
 changed; the baseline's folders not touched), the touch tools with `"bot-d4"` added to `damage_hits_lib.BOT`, their outputs in a new
 folder `damage\d4\` (nothing under `damage\hits\` written). Reproduced on the baseline first: 39 kills, 27 touches / 7 hits, 17 of 134
@@ -382,6 +384,13 @@ within 30 px, row 2's dying-target split, `x_cast`, the account. The session re-
   (2) the 0.11 s between the flight's counted end and the die pose - the dying-target casts and (A)'s 8 steps; (3) (B), the turned
   jump-shot in place's 74 px after a step; (4) the approach's pool, walks from beyond the reach alone; (5) an approach through a mob
   that is not its target (2 touches); (6) `damage_hits_purple.py`'s MISS cut by our jump, and the critical numbers' colour.
+- **ANSWERED by the user 2026-12-18: "close d4, 3 and 5 become d6".** D-4 is closed as met. The plan manager re-checked against the
+  output files: 12 of 50 and 27 of 39 (`analyst\d4_gate.txt`), 12 of 173 within 30 px (`close_run.txt` B2), the events 9 MISS + 3 hits
+  (`damage\d4\events.txt`), the exposure's arithmetic (`d4_compare.txt`: 89.1 s / 39 and 66.6 s / 50; its "touches a minute of that
+  time" divides ALL touches by the time near a mob, 27 and 12, not only the 23 and 10 that fell inside it). **Where the six go:**
+  (3) and (5) = a new step D-6, after D-5 (the steps' table; its gate is the manager's proposal, for the user's OK). (1), (2) and (4)
+  are on 2b-2's list (PLAN-utility.md, "Steps 2a-2c", dated 2026-12-18), (1) first: it needs the user's farming at Lucky Seven 4 (the
+  30 minutes on Perion Street Corner of "Footage asked of the user", line 2). (6) is fixed at D-5's start, test first.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
@@ -480,9 +489,34 @@ star in flight, a share of casts, beside the user's own share.
 Over 0.55: stop with the numbers. Over 0.69: stop rule 4 - D-3 has no switch in the config, so say what switching it off takes and build
 nothing. Under 25 kills: say that the run is too thin to judge.
 The numbers under the step, the docs committed and pushed, the `handoff` skill."
-**D-5.** "The same start; the `star-shape` capture must be in the bank. Grade it with the commands of
-`tools/brain/damage_slope.py`'s docstring (refit the threshold: `--fit-from v3` holds -15, not the -5 argued here). Nothing is
-built before the user has seen the numbers."
+**D-5.** "Work in the `utility-build` worktree (python: the main folder's `.venv`). `git status` first: not clean, stop. Read PLAN-damage.md
+(measurement 7, D5, step D-5's row, 'Step D-3' - the jump over a mob - 'Step D-4, the reading' with its end, 'Footage asked of the user', the
+stop rules), `tools/brain/damage_slope.py`'s docstring and `damage_slope_look.py`'s. Nothing of `neuro/` or `styles/` is built before the user has
+seen the numbers. Every measurement that will take three or more calls goes to a subagent (Opus or Sonnet, medium), with no expected answer.
+1. THE CAPTURE: `20261218_001422_1#0` (JenkinsJob2 at level 15, Lucky Seven 4; 157 presses, 141 with an MP step), its kept replay
+`F:\dev\maple-corpus\work\20261218_001422_1#0\track` (36,560 frames, complete), its drawn numbers `damage\slope\20261218_001422_1_0_lines.pkl`
+(made already: do not run `damage_slope_look.py` over it). D-4's session did not see it in `corpus.py list`: check its filing first and say what
+you find; a filing fault is reported, not repaired by hand. Say which of the parts A-E (`damage\star_shape_guide_2.png`) it holds, by our
+place and the mob's at each cast, with a picture sheet of the casts by part; a part missing or thin: say so, the user records more easily.
+2. THE TOUCH TOOL (D-4's finding 6), test first: `damage_hits_purple.py` loses a MISS whose text our jump cuts (`damage_d4`, 27.30 s: 654 px
+under its 800) and must keep leaving out our own critical numbers over mobs (pink, new at Lucky Seven 4). D-4's and the baseline's counts
+again: 13 and 28 by eye are the targets; a count that moves another way is reported.
+3. THE LIP RULE: `damage_slope.py build --label <new> --caps 20261218_001422_1#0 --no-default`, then `grade`. The threshold is REFITTED on part
+A's fitted half and graded on the rest (`--fit-from v3` holds -15, not the -5 argued in measurement 7; a new label, nothing overwritten).
+The gate: >= 75 % of the dry casts up the slope explained, <= 5 % of the hits lost. Missed: stop, back to the user with the map of cases
+(`map_dxdy.png`) and what the footage shows instead. Parts B, C and D: the band's rows beside measurement 7's (down a slope, the lower edge).
+4. PART E, the jump over a Stump on a slope: each of the user's crossings - the take-off's distance from the mob's centre, the speed, the
+clearance, touched or not - beside `Combat.arc`'s forecast for that moment and D-3's (all seven of the bot's forecast to touch, -32 to -57
+px; answer 5's arithmetic 22 / -6 / -34). And what the user really did starting still beside it: a step back first, how far.
+5. FOR THE USER, before any build: the numbers, the sheet, and the proposed lines of the facts beside `us.throw_band`. On the user's word:
+the build, tests first, then M1b's rows, the arena (20 seeds: 0.838 / 0.203 / 0.196) and the open loop (428 / 457 / 329) again, the whole suite,
+`bot speed` (14.5 ms), commit, push. The numbers under a new 'Step D-5' in the plan, the `handoff` skill."
+**D-6 (after D-5; its gate needs the user's OK first).** "The same start; D-5 must be closed. Read also 'Step D-4, the reading' (the steps, (A) and (B), the
+touches by who closed the gap) and `runs\v2\damage_d4\analyst\d4_tables.txt`, `d4_step_hop.txt`, `d4_turn_taps.txt`, `obs\`. Tests first, each seen
+failing. 1. THE TICK RECORD: `x_turn`, `x_move`, `x_back` and the turn mark, written by the hunt loop. 2. MEASURE, before any fix: D-4's ticks
+through today's brain again at the 15 turned jump-shots in place and at the two approaches (386.80, 396.90 s): what the brain forecast, what
+it was offered, what happened. Report it; the cause decides the fix, and a cause outside D2 / D3 / D4 goes back to the user. 3. THE FIX, then
+step D-6's gate, every row. A row missed: stop with the numbers, uncommitted."
 
 ## Commands (repo root, `.venv\Scripts\python`; no game, no GPU)
 ```powershell
