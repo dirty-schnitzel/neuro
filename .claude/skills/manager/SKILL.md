@@ -76,6 +76,16 @@ When the user closes a step (their word, quoted in the plan), and no executor is
 3. Under the stub it leaves, write the gate's row with its numbers and the path - a few lines, no more.
 4. Commit the plan and the report together; update the status block's **Done** and **Now**.
 
+## Before this session is cleared ("wrap up", "I will clear you", a prompt for the next manager)
+The next manager is a fresh `/manager $ARGUMENTS`: it gets no prompt from you, only the plan. So:
+1. List for the user what you know that the plan does not say: an answer not yet recorded, a discussion that
+   is not decided, a check you were about to make, something the user said about how they want this plan run.
+2. Write each into the plan where it belongs - the status block, the decisions in force, the open step's
+   section, the plan's questions for the user - and commit the plan file alone, then push.
+3. Say "safe to clear" and the one line to type next. If the list in 1 was long, say so: the plan was being
+   kept in this session instead of on disk.
+The best moment is right after a step closes and with no question open; do not wait for the context to force it.
+
 ## What you do not do
 - A step's own work: code in `neuro/`, a gate's measurement. A fix bigger than a note or a question becomes an
   executor session with its own prompt.
