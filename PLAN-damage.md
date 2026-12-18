@@ -300,6 +300,19 @@ Not run at the stop, done in the close (the last bullet): the whole suite, a `bo
   Found (1) was on 2b-2's list already, (2) is now. **From here the open loop's reference is 428 / 457 / 329 (a shot or a step: 471), the arena's
   touches a kill on 20 seeds 0.838 / 0.203 / 0.196.**
 
+### Step D-4, the run (2026-12-18): MADE by the user, to be read (`runs\v2\damage_d4`)
+- **The run:** `neuro run runs\v2\damage_d4 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`, started by the user
+  at 11:12; 600 s, no pause, late ticks 0.07 %, tick p50 21.5 ms, the brain p50 / p90 0.405 / 0.578 ms; 173 casts, 28 steps away. The
+  69 s run in `runs\v2\scratch` (00:45) ran beside a GPU replay (tick 28.5 ms, late 3.1 %, a pause): not judged.
+- **Changed since the baseline:** JenkinsJob2 is level 15 and Lucky Seven level 4 (was 1; 97a1f47): still 8 MP a cast (141 of 141 casts of
+  the `star-shape` capture), but more damage, so fewer casts a kill and fewer mobs that survive a cast. The style file's casts a kill
+  are still level 1's.
+- **The user's observations (2026-12-18):** "Overall very very impressed with the semblance to my own gameplay, the gameplay was much
+  safer, much more human, far lesser hits from mobs". (1) "with far away mobs, the bot tends to walk right up to the mob, stop very
+  shortly and then start attacking. I would attack the mob with a jump shot on the way to it, whenever I'm in range". (2) "attacking
+  after killing a mob - on many occasions I saw stars launched after the mob died - this can happen to me too but it seems to me
+  less frequently". Both are measured in D-4's reading; their fixes belong to 2b-2's list unless the numbers say otherwise.
+
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
 rates are not the game's (1.52 a kill there, 0.69 live). (3) A number that must move to pass a gate goes back to the fit, never
@@ -377,23 +390,25 @@ brain, in a new tool or that one repaired.
 Run step D-3's gate, the touches on 20 seeds (limits 0.905 / 0.275 / 0.249), the falls on the 20 seeds reported. Part E of the footage, when
 it is in the bank: each crossing's clearance beside it. A row missed: stop with the numbers, uncommitted. Met: the whole suite, `bot
 speed` (14.7 ms), commit, push, the numbers under the step, the lines for PLAN-utility.md, the `handoff` skill."
-**D-4.** "The live 10 minutes of PLAN-damage.md. Work in the `utility-build` worktree (python: the main folder's). `git status` first: not
-clean, stop. Nothing is built here: a tool may learn the new run's name, `neuro/` and `styles/` are not touched. Read PLAN-damage.md ('What was
-measured' 1-2, D4, 'Step D-3', step D-4's row, the stop rules) and PLAN-utility.md '2b-1b, the second live run' (the baseline's tables).
-1. BEFORE: ask the user whether JenkinsJob2's level, skills or gear changed since 2026-12-14; if so, its profile first. JenkinsJob2 stands on
-Perion Street Corner's BOTTOM platform, MP and HP potions in their slots, an elevated console, any running bot stopped, the user's hands off the
-Claude window - say so, and start on their word.
-2. LIVE: `neuro run runs\v2\damage_d4 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video`. No mob on the screen for 60 s
-running: stop and say so. Ask the user what they saw before telling them any number.
-3. READ by the run-analyst, the baseline's scripts (`runs\v2\utility_step2b1b_2\analyst\`) copied into the new run's own `analyst\`, the
+**D-4.** "Read the live 10 minutes of PLAN-damage.md: THE RUN IS MADE (`runs\v2\damage_d4`, the user, 2026-12-18; 'Step D-4, the run').
+Work in the `utility-build` worktree (python: the main folder's). `git status` first: not clean, stop. Nothing is built and nothing is run
+live: a tool may learn the new run's name, `neuro/` and `styles/` are not touched. Read PLAN-damage.md ('What was measured' 1-2, D4,
+'Step D-3', step D-4's row and 'Step D-4, the run', the stop rules) and PLAN-utility.md '2b-1b, the second live run' (the baseline's tables).
+1. READ by the run-analyst, the baseline's scripts (`runs\v2\utility_step2b1b_2\analyst\`) copied into the new run's own `analyst\`, the
 baseline's files not touched; kills = the tracker's deaths, as the baseline's 39. The touches: `damage_hits.py`, `damage_hits_purple.py`,
 `damage_hits_touch.py`, `damage_hits_events.py` with the run added to `damage_hits_lib.BOT`, into new output files. Beside `utility_step2b1b_2`:
 every row of step D-4's gate; step 2's seven rows; every touch with who closed the gap (our hop, our walk, a step, a jump over, the mob) and its
 place, slope or flat; every step and every jump over a mob: the mob's distance, where it ended, touched or not, the next cast and whether it hit;
 the waits beside a mob; x_cast; the account.
-4. THE VERDICT, touches a kill: <= 0.45 met. Over 0.45 up to 0.55: a second run (`damage_d4_2`) on the user's word, the two read together,
-touches over kills. Over 0.55: stop with the numbers. Over 0.69: stop rule 4 - D-3 has no switch in the config, so say what switching it off
-takes and build nothing. Under 25 kills: say that the run is too thin to judge.
+2. LUCKY SEVEN 1 -> 4: casts a kill on both runs, and touches a minute with a surviving mob within 150 px beside touches a kill, so that the
+damage's share of the change is seen. The brain's casts a kill (the style file) against the run's.
+3. THE USER'S TWO OBSERVATIONS, measured on both runs, and on the user's own captures where a tool already reads them: (1) an approach to a far
+mob - the distance at the first cast against R and against the user's (open loop row 4: the user's p10 / p50 / p90 0.26 / 0.68 / 0.95 R), the
+stop before it, whether a moving jump-shot was on offer during the walk and why not; (2) casts at a mob dying or dead at the key or killed by a
+star in flight, a share of casts, beside the user's own share.
+4. THE VERDICT, touches a kill: <= 0.45 met. Over 0.45 up to 0.55: a second run (`damage_d4_2`) on the user's word, the two read together.
+Over 0.55: stop with the numbers. Over 0.69: stop rule 4 - D-3 has no switch in the config, so say what switching it off takes and build
+nothing. Under 25 kills: say that the run is too thin to judge.
 The numbers under the step, the docs committed and pushed, the `handoff` skill."
 **D-5.** "The same start; the `star-shape` capture must be in the bank. Grade it with the commands of
 `tools/brain/damage_slope.py`'s docstring (refit the threshold: `--fit-from v3` holds -15, not the -5 argued here). Nothing is
