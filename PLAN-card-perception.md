@@ -38,7 +38,8 @@ What it looks like: `F:\dev\maple-corpus\work\card-perception\sheet_real.png`.
   Neuralz gets there. The footage is recorded by the user alone; the delay is measured by step 4's session right after it, the same day, with
   nothing replugged or restarted in between (P4: steady for an hour then, about 89 ms).
 - 2026-12-19, step 4's answers: the false-mob row with the inventory window's looks left out ("accepted": 0 false outside it); the Lie Detector row
-  "I will grade them when we get them and not block" (hard to get on the challenge server).
+  "I will grade them when we get them and not block" (hard to get on the challenge server); the feet row graded against the tag's middle ("yes grade the
+  feet against tag middle"), its 90.0 % "accepted" - **step 4 CLOSED**.
 - 2026-11-30: Ant Tunnel IV style maps, the assassin; the Lie Detector and the drops are in the first version; the
   tracker, the events, the brain and the Motor stay as they are (a change to tracker code is a numbered finding the user
   approves); host play does not change.
@@ -447,8 +448,8 @@ Grades: `step4.py grade` / `casts` (outputs `grade.txt`, `casts.txt`, `casts_del
   falls with the tag clear (`tag_lost_stretches.png`): the reader looks near our last place and a fall outruns it - M3 saw it on the host (HANDOFF: "the tag
   reader lost us 0.33 s after a fall"). The reader is the host's code (selfpos.py), the card only its picture: not changed (stop rule 4's spirit; no tuning).
 - **Answered 2026-12-19:** (1) the false row accepted, the inventory's looks left out; (2) the feet row graded against the tag's middle (above: 90.0 %,
-  MISSED); (3) the Lie Detector graded when one comes, not blocking. **Open: the feet row at 90.0 %** - accept as measured, or the tag reader's falls and
-  covers first (host code, its own session).
+  MISSED); (3) the Lie Detector graded when one comes, not blocking. **The feet row's 90.0 % accepted as measured (the user, 2026-12-19): step 4 CLOSED.**
+  Left open (host code, not this plan's): the tag reader loses us in a fall and under a cover.
 
 ## Stop rules
 1. A gate missed after two tries: stop with the numbers and, where cases can be seen, a picture sheet. No workaround.
@@ -515,5 +516,5 @@ APPROVED 2026-12-15 (the four answers above). The delay session is done
 (2026-12-16; PLAN-second-pc, P4). **Step 1: CLOSED by the user 2026-12-17 ("The live part"): every row
 MET but the beat, 1 frame of 39,576 more than 2 ms late, accepted as measured.** **Step 2: CLOSED by the user 2026-12-18** (two simulated rows missed by a little,
 accepted as measured: "Step 2, the build"). **Step 3: CLOSED by the user 2026-12-19 ("close step 3"): every row MET, offline ("Step 3, the
-build") and live ("The live part, 2026-12-18").** **Step 4: graded 2026-12-19 ("Step 4, the grading"): mobs and casts MET; false mobs accepted (0 outside the inventory window); the Lie Detector
-graded when one comes; our place 90.0 % against the tag's middle, MISSED (falls, covers) - the user's to decide.**
+build") and live ("The live part, 2026-12-18").** **Step 4: CLOSED by the user 2026-12-19 ("Step 4, the grading"): mobs and casts MET; false mobs accepted (0 outside the inventory window); our
+place 90.0 % against the tag's middle, accepted as measured; the Lie Detector graded when one comes. Every step of the plan is closed.**
