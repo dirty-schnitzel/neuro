@@ -27,8 +27,9 @@ reads at its start is paid again on each of its several hundred steps.
 |---|---|---|---|
 | Always true: the goal, how to work with the user, safety rules, git, environment, commands, code map, measuring, gotchas | `CLAUDE.md` | every session; put back after a compaction | under 200 lines; a rule enters only on the user's word |
 | True for one area of the code | `.claude/rules/{brain,perception,nav,corpus,gamedata}.md` | when a file of that area is read or edited (the `paths:` line) | thin: the user's rules + pointers to the code's own docs, no architecture descriptions |
-| True now and next: START HERE, the order of sessions, what the user decided, open items, branches | `HANDOFF.md` | every session (`@HANDOFF.md` in CLAUDE.md) | under 150 lines; rewritten, never appended to, by the `handoff` skill |
-| A plan and its progress | `PLAN-<topic>.md` | when working on it | results and gate numbers go here, not into HANDOFF.md |
+| True now and next: START HERE, the order of sessions, what the user decided, open items, branches | `HANDOFF.md` | every session (`@HANDOFF.md` in CLAUDE.md) | under 150 lines and 15,000 characters; rewritten, never appended to - a running plan's row by `/director`, the rest by the `handoff` skill (section 10) |
+| A plan, where it stands now and its open step | `PLAN-<topic>.md` | when working on it | results and gate numbers go here, not into HANDOFF.md; its first lines are the status block, kept by its manager (section 10) |
+| A closed step's report | `docs/plans/<topic>/<step>.md` | on demand | moved word for word by `tools/claude/file_step.py` when the user closes the step; the plan keeps the gate's row and the decisions in force |
 | A prompt for a session that has no plan file | `docs/prompts/<name>.md` | when run ("run docs/prompts/x.md") | deleted when its session is done |
 | The game's rules (v83) | `docs/game_rules.md` | on demand | - |
 | How a tool works | its docstring / README | on demand | - |
@@ -63,21 +64,12 @@ First used for PLAN-tracker.md on 2026-11-24.
 even a small action there - a question answered, a note added, a prompt written - is costly and crowds the step's
 own work. The manager's context holds the plan and the conversation about it, not a step's working files.
 
-**What it does:**
-- Walks the user through the plan before the OK: the steps in normal technical English, the questions with a recommendation
-  each, the footage asked; records the answers in the plan and marks it APPROVED on the user's word.
-- Writes each executor's start: the step's prompt (the plan's, plus what changed since it was written), the
-  worktree and branch when steps run side by side (section 7), the model and effort per step.
-- Explains each step's findings when it ends or stops (a gate missed, a decision left to the user), recommends,
-  and writes the user's decision into the plan; a fix session for a missed gate gets its prompt here.
-- Checks things itself: that footage is in the bank, a step's numbers against the plan, a source the plan rests
-  on (v83 code, a client file), a small measurement on the kept data.
-- Resolves small things: notes and questions added to the plan, HANDOFF.md and REWORKS.md kept true, memory
-  updated, merges and branches on the user's word.
-
-**What it does not do:** a step's own work (code in `neuro/`, a gate's measurement), or anything an
-executor is running on: it never switches a folder an executor works in, and edits docs from its own worktree or
-a detached copy of `dev`. A fix bigger than a note or a question becomes an executor session with its own prompt.
+**What it does and what it does not do:** since 2026-12-19 the one place is the `manager` skill
+(`.claude/skills/manager/SKILL.md`), started with `/manager PLAN-<topic>.md` (section 10). In short: it walks
+the user through the plan before the OK, writes each executor's start, explains each step's findings and
+records the user's decisions in the plan, checks small things itself, keeps the plan's status block true and
+files a closed step's report. It does none of a step's own work, touches nothing an executor is running on, and
+no longer writes HANDOFF.md.
 
 ## 4. What was built, what was decided against
 
@@ -86,10 +78,12 @@ a detached copy of `dev`. A fix bigger than a note or a question becomes an exec
 | `handoff` skill | built | the step that keeps HANDOFF.md small; Claude may also start it itself at the end of a session |
 | `run-analyst` agent (`.claude/agents/`) | built | Opus, high effort, read-only on code and runs; reports at most ~60 lines with times, numbers, commands, frame paths |
 | `opus-dev`, `sonnet-dev` agents (`.claude/agents/`) | built 2026-12-13 / 14 | side helpers for a big session: one question, its own context, a report of at most ~40 lines. The same instructions on two models (both medium effort): Opus for measurements and live checks, Sonnet for a plain lookup. A `fable-dev` was built and deleted the next day (the user, 2026-12-14): Fable is the designer, not a worker, and judgement without the session's context is worth little - design reasoning stays in the main session. They write only new files, in the corpus's `work\side\`; no Edit tool, no commits, no sub-agents of their own |
+| `manager`, `director` skills | built 2026-12-19 | section 10. Started by the user only (`/manager PLAN-<topic>.md`, `/director`); the director's `gather.sh` prints every worktree's git facts and every plan's status block |
+| `tools/claude/file_step.py` | built 2026-12-19 | moves a closed step's report out of its plan on bytes, word for word, with a sha256 it can verify later (section 10) |
 | `corpus-check` skill | built (optional) | the existing "more recordings" procedure needed a home; delete the folder to undo |
 | `tools/claude/session_stats.py` | built (optional) | reprints the numbers of section 1 for any date range |
 | `.claude/settings.json` | built | one setting: a new worktree starts from the current branch, not from `main` (section 7) |
-| `execute` / `plan-rework` skills | **decided against** (the user, 2026-11-21) | plan and executor sessions stay flexible. Nothing is lost: what such a skill would have added - the standing rules, the state, the wrap-up - now comes from CLAUDE.md, HANDOFF.md and the `handoff` skill |
+| `execute` / `plan-rework` skills | **decided against** (the user, 2026-11-21; unchanged on 2026-12-19) | plan and executor sessions stay flexible. Nothing is lost: what such a skill would have added - the standing rules, the state, the wrap-up - now comes from CLAUDE.md, HANDOFF.md and the `handoff` skill |
 | Hooks | **none** (the user, 2026-11-21) | the three proposed (block stopping `watch`, block `sed -i`, block commits on `main`) were declined. Reconsider when a written rule keeps being broken: a hook is a script Claude Code runs itself, so it can enforce what text only advises |
 | `live-test`, `assets-update` skills | not built | optional; build one when its procedure is next retyped |
 
@@ -224,3 +218,87 @@ outside git is best finished before the next one starts). Separate folders keep 
       section 1. Expected to move: a session's 10th step well under 63k tokens, no session opening with "read
       handoff", a lower average context per step, HANDOFF.md under 150 lines. If HANDOFF.md is growing again,
       the `handoff` skill is not being used or needs sharpening - fix that, not the file.
+- [ ] Section 10: each running plan's manager writes its status block and its decisions in force
+      (`docs/prompts/status-block.md`); the first `/director`; the first `/director write` brings HANDOFF.md
+      under 15,000 characters; the closed steps' reports of PLAN-utility.md filed (about 351K of its 445K).
+
+## 10. Roles, the status block and the director (the user, 2026-12-19)
+
+By December the user's work had a fixed shape: exploratory sessions until a subject is ripe; a prompt for a plan
+session; the planner writes `PLAN-<topic>.md`; a manager session per plan; an executor session per step. On
+2026-12-18 four managers (card, dashboard, utility, damage) and three executors were open at once. The user
+asked to write the roles down, and added one: **the director**, a status table over every running plan with the
+user's own actions and advice on how the plans affect each other.
+
+**Measured 2026-12-18 / 19:**
+- PLAN-utility.md is 4,241 lines and 445K characters: about 95K is the plan (goal, measurements, design, steps,
+  stop rules, prompts) and about 351K is step reports, most of them of closed steps. PLAN-tracker.md is 320K.
+  No session reads such a file whole, so a decision that binds later steps can sit unread inside a closed
+  step's fourth round of questions.
+- A plan's copies differ between branches: PLAN-damage.md had 530 lines in `utility-build` and 221 in
+  `card-build`. Nothing said which copy is the live one.
+- HANDOFF.md on `origin/dev`: 149 lines but 29,131 bytes, its longest line 2,257 characters - the 150-line rule
+  kept, the size doubled. The main folder's own copy was 8 commits (four days) behind `origin/dev`.
+
+### The roles
+| Role | Started with | Run as | Writes | Written down in |
+|---|---|---|---|---|
+| Exploratory | a free request | any | nothing lasting; a prompt for a plan session when the subject is ripe | - |
+| Planner | "run docs/prompts/<topic>-plan.md" | Fable, high or max | `PLAN-<topic>.md`, PROPOSED | CLAUDE.md, "Working with the user"; the prompt |
+| Manager | `claude -n mgr-<topic> --model opus`, then `/manager PLAN-<topic>.md` | Opus, medium | the plan: the user's answers, the status block, the decisions in force, the filing of closed steps | the `manager` skill |
+| Executor | the step's prompt, written by the manager; `/goal` when Claude can check the gates | Opus (the plan says the effort) | code on the plan's branch; the step's report in the plan | the plan's "Session prompts" |
+| Director | a fresh session in the main folder, then `/director` | Opus, medium | HANDOFF.md, on the user's word (`/director write`) | the `director` skill |
+
+A named session comes back with `claude --resume mgr-<topic>`.
+
+### The status block
+The first lines of every running plan, kept true by its manager and read by the director. Its exact shape is in
+the `manager` skill (the one place): the plan's state, its **home** (the branch and worktree that hold the live
+copy), when it was updated, the step that is open, who is running, what waits on the user with the options,
+what blocks it, what it needs (the game, a speed number, the user at the keyboard), what comes next, what it
+touches of other plans, what is done. Every field one line, the block under 2,000 characters, rewritten in
+place and committed alone whenever one of its lines stops being true.
+
+Why it is the centre of the layout: the director can only be cheap if each plan can be read in fifteen lines,
+and a manager can only be replaced - closed, compacted, lost - if what it knows is in the plan. The test of
+both is the same: a fresh `/director` and a fresh `/manager PLAN-<topic>.md` must go on from the files alone.
+
+Under the block sits `## Decisions in force`: one line for each decision that binds a later step or another
+plan - the decision, the date, the user's words when short, the report it comes from. It is what a session must
+not miss; everything else in a closed step is looked up when needed.
+
+### A closed step's report leaves the plan
+Section 2's rule - content is filed by how long it stays true - applied to plans. When the user closes a step,
+the manager adds what binds to the decisions in force, moves the report word for word to
+`docs/plans/<topic>/<step>.md` (`tools/claude/file_step.py`: on bytes, the mixed line endings kept, a sha256
+in the report's header and in the stub, `--verify` later), and leaves under the stub the gate's row with its
+numbers. A heading that is filed stays in the plan, so the files that cite it by its quoted title still find it.
+
+### HANDOFF.md
+A session that works on a plan no longer writes HANDOFF.md. The reasons: it lives on `dev` while the plans live
+on their branches; each manager knows only its own plan and rewrote the whole file; and the same paragraph kept
+in the plan and in HANDOFF.md drifts apart. Now the director writes one row per running plan from its block
+(under 300 characters, with the block's date), and HANDOFF.md keeps what belongs to no single plan: the goal and
+the priorities, the order after the running plans, decisions that span plans, open items no plan owns, the
+branches. A row can be a day old between two director runs: it carries its date and points at the block. A
+session with no plan uses the `handoff` skill as before. Limits: 150 lines and 15,000 characters.
+
+### Why skills, and what was decided against
+- **A skill, not `claude --agent`.** An agent's body replaces Claude Code's own system prompt when it runs as
+  the main session, and effort for the main session is not documented there. A skill's `model:` holds for one
+  turn only, so the model is still chosen when the session starts (section 5).
+- **No executor or planner skill** (the decision of 2026-11-21 stands): the manager's step prompt and
+  `docs/prompts/` already write those roles down.
+- **Not `claude agents` as the director:** it lists background sessions only; interactive sessions in other
+  terminals do not appear.
+- **Not cross-session messages for status:** waking a manager with a large context to ask where it stands costs
+  far more than reading fifteen lines from disk.
+- **The director is not a standing session.** It is run fresh, so that it proves the blocks are enough.
+
+### Bringing it to plans that are already running
+Not on the next plan: the running plans are the ones the director must read, and PLAN-utility has many steps
+left. Each running plan's manager gets one message, `docs/prompts/status-block.md`: write the block and the
+decisions in force from what the session knows, show them to the user, commit. That takes one turn of a session
+that already holds the answer. A branch gets the two skills and the tool at its next merge of `dev`; until then
+its sessions read them with `git show origin/dev:<path>`. Filing the reports of steps that are already closed is
+a separate moment per plan: on the user's word, while no executor is writing to that plan.

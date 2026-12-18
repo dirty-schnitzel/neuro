@@ -26,7 +26,9 @@ lives: the last section.
   review to its last step, so that small things never cost an executor's big context: it explains the plan and
   each step's findings, records the user's answers, writes the step prompts and worktrees, re-checks a step's
   numbers, makes small doc fixes and merges on the user's word (claude_architecture.md section 3, "The plan
-  manager"). Redoing a whole pillar: REWORKS.md first.
+  manager"). It is started with `/manager PLAN-<topic>.md` and keeps the plan's status block - the plan's first
+  lines - true. `/director` reads every running plan's block: one status table, the user's actions in order, how
+  the plans affect each other (claude_architecture.md section 10). Redoing a whole pillar: REWORKS.md first.
 - A planner delegates every measurement it expects to take 3 or more calls (a new script that will need
   re-runs and fixes) to a subagent (Opus or Sonnet, medium): each of its own calls re-reads its whole context,
   ~350K late in a session. A one-call check stays inline, and so does design reasoning. The brief: the
@@ -133,8 +135,9 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 |---|---|---|
 | Rules that stay true | CLAUDE.md (this file, under 200 lines) | every session |
 | Rules for one area | `.claude/rules/*.md` | when that area's files are touched |
-| The current state and the next step | HANDOFF.md (under 150 lines) | every session (imported below) |
-| A plan and its progress | PLAN-<topic>.md | when working on it |
+| The current state across the plans, and the next step | HANDOFF.md (under 150 lines and 15,000 characters; a running plan's row is written by `/director`) | every session (imported below) |
+| A plan, where it stands now (the status block on top, kept by its manager) and its open step | PLAN-<topic>.md | when working on it |
+| A closed step's report, moved word for word (`tools/claude/file_step.py`) | `docs/plans/<topic>/` | on demand |
 | A prompt for a session that has no plan | `docs/prompts/` | when run |
 | The game's rules: our footage > meowdb's Classic World guides > v83 code | `docs/game_rules.md`; what meowdb says: `docs/meowdb.md` | on demand |
 | How a tool works | its docstring or README | on demand |
