@@ -38,6 +38,11 @@ fix - writes HANDOFF.md as below: the parts that belong to no plan.
 ## Steps
 1. **Check before writing.** If code changed: pytest green, and quote its `bot speed` line (say if it moved).
    Name anything left uncommitted or half done. Never report a gate as passed that was not run.
+   **A step that stops unfinished** (the context is full, the user must leave): write "Where the step stands"
+   into the step's section of the plan before anything else - what is committed and what is left uncommitted
+   in the worktree (the files), each gate as run with its number or not run, what was tried and ruled out and
+   why, the scripts and outputs with their paths, and the next action. Only this session knows these; the
+   manager writes the next executor's prompt from that note.
 2. **Sort what is new** by the table. Write a stable rule into CLAUDE.md or a rules file only when the user
    stated it or agreed to it; otherwise put it in HANDOFF.md as proposed.
 3. **Rewrite HANDOFF.md in place** (not in a plan's session: the rule above). Keep its sections (START HERE with the goal, the order table, what the user

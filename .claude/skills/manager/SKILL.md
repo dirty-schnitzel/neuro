@@ -31,6 +31,10 @@ what waits is written into the plan when it happens, not at the end.
   worktree and branch when steps run side by side (section 7), the model and effort.
 - **When a step ends or stops:** explain its findings, recommend, and write the user's decision into the plan.
   A missed gate's fix session gets its prompt here.
+- **When an executor runs out of context before its step is done:** have it write "Where the step stands"
+  into the plan first (the `handoff` skill) - you do not know what it tried and ruled out. Then write the next
+  executor's prompt: the step's own prompt, where that note is, what must not be redone, the first action. If
+  the same step overflows twice, it is too big: propose to the user where to split it, at a gate.
 - **Check things yourself:** that footage is in the bank, a step's numbers against the plan, a source the plan
   rests on, a small measurement on kept data. A check of three calls or more goes to `@opus-dev`, a plain
   lookup to `@sonnet-dev`, raw run logs and frames to the `run-analyst` agent.
