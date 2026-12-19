@@ -584,6 +584,12 @@ def record(out_root: Path, cfg: Config, hotkeys: Hotkeys | None = None, poll_s: 
                 def turn():                                   # the start key in the clip: it is the recording
                     if not hk.pressed(start_key):
                         return False
+                    if not kb.focused():                      # the start key's own checks (below), but no
+                        say(f"{start_key.upper()} ignored: the game isn't the focused window")
+                        return False                          # calibrate: the clip's video has its frame size
+                    if (why := _native(screen)) is not None:
+                        say(f"{start_key.upper()} ignored: {why} (the clip stays a Lie Detector clip)")
+                        return False
                     if (room := free_gb(out_root)) < MIN_FREE_GB:
                         say(f"{start_key.upper()} ignored: only {room:.0f} GB free on the drive of {out_root}")
                         return False

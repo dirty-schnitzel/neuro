@@ -324,8 +324,8 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "prints
         pass
     finally:
         hook.stop()
-        fwd.tap.close()
-        leo.close()
+        leo.close()                                # the board first: the key log's trouble never keeps it open
+        fwd.tap.close()                            # (it says its own errors: card/keys.py, KeyTap._drop)
         say(hook.fwd.stats() + f"; hook lag max {hook.lag_max} ms" + (f"; error {hook.error}" if hook.error else ""))
         say(leo.stats())
     return rc

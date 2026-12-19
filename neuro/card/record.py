@@ -314,6 +314,7 @@ class Tape:
             if i > off:
                 return None
             return yuyv_of(f)
+        self._it = None                                 # the decode ran out: the next call seeks again
         return None
 
     def close(self):

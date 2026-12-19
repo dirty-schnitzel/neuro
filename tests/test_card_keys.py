@@ -144,3 +144,44 @@ def test_forwards_loop_polls_the_tap_every_tick():
     remote_loop(type("F", (), {"enabled": True})(), Link(), lambda: False, polls=3, sleep=lambda s: None,
                 tick=lambda: calls.append(1))
     assert calls == [1, 1, 1]
+
+
+def test_a_file_left_by_a_killed_recording_is_not_taken_for_a_live_one(tmp_path):
+    """record --card killed: its rendezvous file stays (Announce.end never ran). forward must not append to the old
+    recording's keys.jsonl, not even for the second before its pid check (code review of 2026-12-19)."""
+    fwd, _, clock, said = rig(tmp_path, alive=lambda pid: False)
+    out = tmp_path / "rec"
+    out.mkdir()
+    Announce(out, t0=clock.t, path=tmp_path / "rv.json")
+    fwd.tap.poll()
+    tap(fwd, clock, Q)
+    fwd.tap.poll()
+    fwd.tap.close()
+    assert not (out / "keys.jsonl").exists() and not (out / "keys.json").exists()
+    assert fwd.tap.rec is None and any("process is gone" in s for s in said)
+
+
+def test_a_key_log_that_cannot_be_written_is_given_up_and_forward_goes_on(tmp_path):
+    """The recording's drive gone (an OSError at each write): the tap says so and drops the log; poll and close
+    raise nothing, so forward's loop and its closing of the board go on (code review of 2026-12-19)."""
+    fwd, ser, clock, said = rig(tmp_path)
+    out = tmp_path / "rec"
+    out.mkdir()
+    Announce(out, t0=clock.t, path=tmp_path / "rv.json")
+    fwd.tap.poll()
+
+    class Gone:
+        def write(self, s):
+            raise OSError(5, "the device is not ready")
+
+        def close(self):
+            raise OSError(5, "the device is not ready")
+
+    fwd.tap._f = Gone()
+    tap(fwd, clock, Q)
+    fwd.tap.poll()                                             # raises nothing
+    assert fwd.tap.rec is None and any("key log failed" in s for s in said)
+    tap(fwd, clock, Q)
+    fwd.tap.poll()
+    fwd.tap.close()
+    assert ser.frames().count(("D", ord("q"), 0)) == 2         # the board typed both

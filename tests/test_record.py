@@ -334,6 +334,26 @@ def test_f7_in_an_idle_lie_detector_clip_turns_it_into_the_recording_with_no_fra
     assert f"recording #1 ended: stopped by {STOP.upper()}" in said
 
 
+def test_f7_in_an_idle_lie_detector_clip_is_refused_for_a_window_that_is_not_native(tmp_path, monkeypatch, capsys):
+    """The start key in the clip makes the same checks as the start key alone (code review of 2026-12-19): a
+    picture that is not the native 1366x768 is no recording - the clip stays a clip, filed into lie/ alone."""
+    screens, Screen, sirens, marks, cfg = _idle_lie(monkeypatch)
+
+    class Scaled(Screen):
+        box, cols = ScaledScreen.box, ScaledScreen.cols
+
+    deadline = time.perf_counter() + 10
+    f7 = lambda name, n: (name == START and FakeVideo.last is not None  # noqa: E731
+                          and 10 <= len(FakeVideo.last.frames) <= 11)
+    code, kb, inc = _record(tmp_path, monkeypatch, f7, screen=Scaled, cfg=cfg,
+                            quit_when=lambda: bool(FakeVideo.filed) or time.perf_counter() > deadline)
+    said = capsys.readouterr().out
+    (clip,) = list(inc.iterdir())
+    assert code == 0 and FakeVideo.filed == [clip] and FakeVideo.cmds == ["lie-add"]
+    assert f"{START.upper()} ignored: the game picture is 1920x1080, not the native 1366x768" in said
+    assert "recording #" not in said
+
+
 def test_gaps_line_counts_late_frames():
     line = record._gaps([1 / 60] * 98 + [0.034, 0.051])
     assert "p50 16.7" in line and "max 51.0 ms" in line and "2 over 25 ms" in line

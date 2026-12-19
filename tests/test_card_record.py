@@ -105,3 +105,18 @@ def test_the_beat_follows_a_slow_wander_and_counts_late_and_missing_frames():
 def test_the_looks_age_is_the_time_since_the_frame_came():
     a = record.ages([(1.010, 1, 1.000), (1.043, 3, 1.004), (1.080, 3, 1.034)])
     assert a["n"] == 3 and a["over_34ms"] == 2 and a["ms"][2] == pytest.approx(46.0)
+
+
+def test_a_frame_past_the_chunks_end_is_none_every_time(tmp_path):
+    """Tape.raw: a frame the chunk file does not hold -> None, and the call after it (the decode ran out after a
+    seek) neither crashes nor loses the frames that are there (code review of 2026-12-19)."""
+    pics = [_desktop((263, 142), i % 3) for i in range(12)]
+    rc = record.record_card(tmp_path / "card", frames=paced(pics), view=False, gop=4, chunk=20,
+                            rendezvous=tmp_path / "rv.json", looks_hz=30, say=lambda m: None)
+    assert rc == 0
+    tape = record.Tape(next((tmp_path / "card").iterdir()))
+    try:
+        assert tape.raw(0, 15) is None and tape.raw(0, 16) is None and tape.raw(0, 30) is None
+        assert np.array_equal(tape.raw(0, 5), pics[5].reshape(tape.raw(0, 5).shape))
+    finally:
+        tape.close()

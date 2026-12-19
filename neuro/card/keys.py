@@ -101,6 +101,33 @@ class KeyTap:
         self.notes.append((t, key, up, why))
 
     def poll(self) -> None:
+        try:
+            self._poll()
+        except OSError as e:                            # the log's drive gone, its folder deleted: forward goes on
+            self._drop(e)
+
+    def close(self) -> None:
+        """forward ends: a recording still running gets every note and its keys' ends now."""
+        try:
+            if self.rec is not None:
+                while self.notes:
+                    self._write(*self.notes.popleft())
+                self._close(self.clock())
+        except OSError as e:
+            self._drop(e)
+
+    # ---- inside
+    def _drop(self, e: OSError) -> None:
+        """The recording's key log can't be written: said, given up; forward and the board are not touched."""
+        self.say(f"the card recording's key log failed ({e}): no more keys written to it")
+        if self._f is not None:
+            try:
+                self._f.close()
+            except OSError:
+                pass
+        self.rec, self._f, self._state = None, None, None
+
+    def _poll(self) -> None:
         now = self.clock()
         self._read()
         if self.rec is not None and now - self._pid_at > 1.0:
@@ -118,14 +145,6 @@ class KeyTap:
         if until is not None:
             self._close(until)
 
-    def close(self) -> None:
-        """forward ends: a recording still running gets every note and its keys' ends now."""
-        if self.rec is not None:
-            while self.notes:
-                self._write(*self.notes.popleft())
-            self._close(self.clock())
-
-    # ---- inside
     def _read(self) -> None:
         try:
             st = self.path.stat()
@@ -152,6 +171,9 @@ class KeyTap:
                 self._write(*self.notes.popleft())
             self._close(min(self.clock(), d["t0"]))
         if d.get("until") is not None:                  # a recording that ended before we saw it
+            return
+        if not self.alive(int(d.get("pid", 0))):        # left by a recording that was killed: not a live one
+            self.say(f"{self.path}: left by a card recording whose process is gone - not used")
             return
         try:
             self._f = open(d["keys"], "a", buffering=1, encoding="utf-8")
