@@ -439,6 +439,18 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
   "a mob whose floor is more than [2] px higher than ours is not hit when the line from [0] px above our feet to its body's middle passes
   less than 3 px above the ground of our floor's chain (theta [1]: + = under it); refit on the `star-shape` capture, PLAN-damage D-5" -
   read in `situation.py`'s boxes with `surface`. Part E's finding (arc's still mob) goes to D-6 or 2b-2 on the user's word.
+- **Where the step stands (2026-12-19).**
+  - *What failed:* not a gate row outright, but the gate's verdict. The lip rule meets it only at -3, the first value of a plateau
+    (-3..+2) that the fit cannot split; at the plateau's middle, 0, it misses (2 of 4). The fit rests on 2 dry casts at one mob, the
+    grade on 4 (one out of reach). One threshold does not separate the user's hits (pen -2.4..-4.0) from the bot's dry casts (-5..-3):
+    on the bot's 50, -3 explains 28. The footage cannot decide it: part A 24 of 84 casts, D 0 of 20, E 5 of 20.
+  - *Ruled out:* a filing fault (the stay is filed; `list --stays` shows it); v3's -15 (loses 10 of the 62 hits up a slope) and
+    measurement 7's -5 (loses 5 of 62) on the user's casts; the band down a slope (38 / 39 hits); the touch tool's lost MISSes (fixed,
+    test first: D-4 13 touches, as by eye); `arc`'s body path as the cause of its touch forecasts (within 1 px at the median: the cause is
+    the mob held still).
+  - *Next action:* the user's word on (a) / (b) / (c) and on where part E's finding goes. On (a): the new recording, then D-5's steps 1,
+    3 and 4 again on it under a new label (`d5b`; nothing under `slope\d5` or `damage\d5` overwritten), the same gate. On (b): step 5's
+    build, tests first. On (c): D-5 closed with no lip, D-6 next.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
