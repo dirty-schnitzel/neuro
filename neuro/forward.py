@@ -41,6 +41,8 @@ was taken for the first tap's echo and stayed on this PC), and every repeat of a
 (the other PC repeats the board's key itself). The switch key (Print Screen; `--switch-key`) switches the forwarding
 off / on; off, every key is this PC's, and a key that went down on this PC while off stays this PC's until it is let
 go, even past a switch on (its repeats and key-up swallowed would leave it held on this PC: a Ctrl down for good).
+While `record --card` records, `neuro forward` writes the keys it types into that recording's keys.jsonl (card/keys.py:
+`Forwarder.tap`); with no recording nothing is written.
 """
 from __future__ import annotations
 
@@ -104,6 +106,8 @@ class Forwarder:
         self.echo: dict = {}                       # key code -> deque of (up, when) the board was told to make
         self.rep: dict = {}                        # (scan, ext) -> when the first repeat of a pair was swallowed
         self.local: set = set()                    # (scan, ext) down on THIS PC (pressed while switched off)
+        self.tap = None                            # `note(key, up, t, why)` of each key event the board is told to
+                                                   # make for the user (card/keys.py: a card recording's key log)
         self.n = {"forwarded": 0, "echo": 0, "repeat_swallowed": 0, "repeat_through": 0, "board": 0, "other": 0,
                   "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0}
         sender.on_key = self.sent
@@ -134,11 +138,17 @@ class Forwarder:
                     del q[i]
                     break
             self.n["refused"] += 1
+            if not up:
+                for key, c in self.phys.items():
+                    if c == code:
+                        self._note(key, True, "refused")
 
     def reset(self) -> None:
         """The firmware's dead-man let go of every key: no echo is owed, and the user holds nothing on the board.
         (A key the user still holds comes back as a new press at its next auto-repeat.)"""
         with self.lock:
+            for key in self.phys:
+                self._note(key, True, "deadman")
             self.echo.clear()
             self.phys.clear()
             self.rep.clear()
@@ -190,6 +200,7 @@ class Forwarder:
                 del self.phys[key]
                 self.rep.pop(key, None)
                 self.n["forwarded"] += 1
+                self._note(key, True, t=now)
                 self.sender.send_code(code, True)
                 return True
             q = self.echo.get(code)
@@ -209,15 +220,21 @@ class Forwarder:
                 return False
             self.phys[key] = code
             self.n["forwarded"] += 1
+            self._note(key, False, t=now)
             self.sender.send_code(code, False)
             return True
 
     def stop(self) -> None:
         """Every key the user still holds goes up on the board."""
         with self.lock:
-            for code in list(self.phys.values()):
+            for key, code in list(self.phys.items()):
+                self._note(key, True)
                 self.sender.send_code(code, True)
             self.phys.clear()
+
+    def _note(self, key, up: bool, why: str = "", t: float | None = None) -> None:
+        if self.tap is not None:
+            self.tap.note(key, up, self.clock() if t is None else t, why)
 
     def stats(self) -> str:
         n = self.n
@@ -237,13 +254,16 @@ SWITCH_KEYS.update({f"f{i}": 0x6F + i for i in range(1, 13)})
 
 
 def remote_loop(fwd: Forwarder, link, pressed, say=print, poll_s: float = 0.03, sleep=time.sleep,
-                polls: int | None = None, signal=None, key: str = "printscreen") -> int:
+                polls: int | None = None, signal=None, key: str = "printscreen", tick=None) -> int:
     """`neuro forward`'s loop while the hook runs: `pressed()` (True once per press of the switch key) switches the
     forwarding off / on; `signal(on)` sounds each switch (the user looks at the other PC). Returns 1 when the link
     to the board is lost (the keyboard is already this PC's again: forward.py's rule), 0 after `polls` polls
-    (tests). Ctrl+C reaches this console only while the forwarding is off."""
+    (tests). Ctrl+C reaches this console only while the forwarding is off. `tick()`: called at every poll (the card
+    recording's key log, card/keys.py)."""
     n = 0
     while polls is None or n < polls:
+        if tick is not None:
+            tick()
         if not link.ok:
             say(f"the link to the board is lost ({getattr(link, 'error', '')}): your keyboard is this PC's again")
             return 1
@@ -280,7 +300,10 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "prints
     except Exception as e:                         # noqa: BLE001 - the reason is in the message
         say(f"--arduino {port}: {e}")
         return 1
-    hook = KeyHook(Forwarder(leo, remote=True), say=say, switch_vk=SWITCH_KEYS[switch]).start()
+    from .card.keys import KeyTap
+    fwd = Forwarder(leo, remote=True)
+    fwd.tap = KeyTap(say=say)                      # a card recording's key log (`record --card`); none: nothing written
+    hook = KeyHook(fwd, say=say, switch_vk=SWITCH_KEYS[switch]).start()
     if hook.error:
         leo.close()
         say(f"the keyboard hook: {hook.error}")
@@ -296,12 +319,13 @@ def run_remote(port: str, tick_ms: float = 0.0, say=print, switch: str = "prints
         "Ctrl+C here = quit, while off")
     rc = 0
     try:
-        rc = remote_loop(hook.fwd, leo, hook.take_switch, say, signal=signal, key=switch)
+        rc = remote_loop(hook.fwd, leo, hook.take_switch, say, signal=signal, key=switch, tick=fwd.tap.poll)
     except KeyboardInterrupt:
         pass
     finally:
         hook.stop()
-        leo.close()
+        leo.close()                                # the board first: the key log's trouble never keeps it open
+        fwd.tap.close()                            # (it says its own errors: card/keys.py, KeyTap._drop)
         say(hook.fwd.stats() + f"; hook lag max {hook.lag_max} ms" + (f"; error {hook.error}" if hook.error else ""))
         say(leo.stats())
     return rc

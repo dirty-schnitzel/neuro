@@ -172,7 +172,7 @@ class DropFinder:
             self.meta.append((it, fr))
         self.poses = poses
         c = self.cfg
-        v = self.voter = Voter(poses, c.max_entries, device, max_cells=256, tints={}, fades=False)
+        v = self.voter = self._voter(poses, device)
         self.dev = v.dev
         dev = self.dev
         # the pictures in K x K boxes (picture at (M, M)): colours, opaque, drawn, features, box + ring
@@ -224,11 +224,11 @@ class DropFinder:
                       "cut": len(cut), "colours": v.n_colors}
         self.g_uk, self.g_places, self.g_places2, self.g_cut = T(uk), T(places), T(places2), T(cut_row)
         v.off = v.uk = v.start = v.count = None                         # the eager vote's table: not used here
-        self.W1 = SW - 1
+        self.W1, self.NS = self._blocks()
         self.g_arange = torch.arange((PLAY_H - 1) * self.W1, device=dev)
-        self.g_slot = torch.arange(c.NF, device=dev)
+        self.g_slot = torch.arange(self.NS, device=dev)
         self.g_slot2 = torch.arange(c.NF2, device=dev)
-        self.NV = c.NF * c.MAXP + c.NF2 * self.MAXP2
+        self.NV = self.NS * c.MAXP + c.NF2 * self.MAXP2
         self.l_w = T((1 << np.arange(NL)).astype(np.uint8))[:, None, None, None]
         # static inputs of the graph
         self.s_f = torch.zeros((PLAY_H, SW, 3), dtype=torch.uint8, device=dev)
@@ -241,6 +241,48 @@ class DropFinder:
         self.slot_of, self._n_front = {}, 0
         self.build_s = time.perf_counter() - t0
         self.ms = {}
+
+    # ---- what the card's finder replaces (neuro/card/drops.py)
+    def _voter(self, poses, device):
+        return Voter(poses, self.cfg.max_entries, device, max_cells=256, tints={}, fades=False)
+
+    def _blocks(self) -> tuple:
+        """(feature blocks in a row of the screen, key slots a frame: NF blocks x the keys each has)."""
+        return SW - 1, self.cfg.NF
+
+    def _first(self, ok):
+        """The first NF set places of `ok` (flat bool), fixed size -> (places (NF,) long, how many are set)."""
+        torch, NF = self.torch, self.cfg.NF
+        pos = torch.cumsum(ok.to(torch.int32), 0) - 1
+        tgt = torch.where(ok & (pos < NF), pos, torch.full_like(pos, NF)).long()
+        return torch.zeros(NF + 1, dtype=torch.long, device=self.dev).scatter_(0, tgt, self.g_arange)[:NF], pos[-1] + 1
+
+    def _features(self, expl):
+        """The frame's features where `expl` (bool: the scene explains it) is not set -> (keys (NS,), each key's screen
+        place in the voter's cell space (NS,), which slots are filled (NS,), the feature count)."""
+        torch, v = self.torch, self.voter
+        fi = self.s_f.int()
+        ids = v.lut[fi[..., 0] | (fi[..., 1] << 8) | (fi[..., 2] << 16)]
+        ids = torch.where(~expl & self.s_ui, ids, torch.zeros_like(ids))
+        a, b, cc, d = ids[:-1, :-1], ids[:-1, 1:], ids[1:, :-1], ids[1:, 1:]
+        mn = torch.minimum(torch.minimum(a, b), torch.minimum(cc, d))
+        mx = torch.maximum(torch.maximum(a, b), torch.maximum(cc, d))
+        p, nfeat = self._first(((mn > 0) & (mx != mn)).view(-1))
+        r = v.radix
+        key = ((a.reshape(-1)[p].long() * r + b.reshape(-1)[p]) * r + cc.reshape(-1)[p]) * r + d.reshape(-1)[p]
+        return key, (p // self.W1) * v.WW + p % self.W1, self.g_slot < nfeat, nfeat
+
+    def _looked(self, g, Rc, Qc, x0, okb, cl):
+        """The cells' pictures `g` against the frame at the boxes' rows / columns `Rc`, `Qc` (left edges `x0`; `okb` on
+        screen, `cl` the frame shows the scene) -> (the pixels that count as the picture's, those SEEN): (NC, K, K) bool."""
+        op = self.op[g] & okb
+        seen = op & ((self.s_f[Rc, Qc].to(self.torch.int16) - self.col[g]).abs().amax(dim=3) <= self.cfg.tol)
+        return op, seen
+
+    def _more_inputs(self) -> tuple:
+        """Tensors a subclass' graph reads besides `launch`'s, copied into its static ones here (on the pass' stream) ->
+        the sources."""
+        return ()
 
     def describe(self) -> str:
         t = self.table
@@ -259,27 +301,12 @@ class DropFinder:
     # ---- the GPU program (fixed shapes, no sync: graph-capturable)
     def _core(self):
         torch, c, v = self.torch, self.cfg, self.voter
-        NF, MAXP, NC, K = c.NF, c.MAXP, c.NC, self.K
-        f = self.s_f
-        close = (f.float() - self.s_exp).abs().amax(dim=2) <= c.tol    # the frame shows the expected scene
+        NS, MAXP, NC = self.NS, c.MAXP, c.NC
+        close = (self.s_f.float() - self.s_exp).abs().amax(dim=2) <= c.tol    # the frame shows the expected scene
         expl = close & self.s_known
-        fi = f.int()
-        ids = v.lut[fi[..., 0] | (fi[..., 1] << 8) | (fi[..., 2] << 16)]
-        ids = torch.where(~expl & self.s_ui, ids, torch.zeros_like(ids))
-        a, b, cc, d = ids[:-1, :-1], ids[:-1, 1:], ids[1:, :-1], ids[1:, 1:]
-        mn = torch.minimum(torch.minimum(a, b), torch.minimum(cc, d))
-        mx = torch.maximum(torch.maximum(a, b), torch.maximum(cc, d))
-        ok = ((mn > 0) & (mx != mn)).view(-1)
-        pos = torch.cumsum(ok.to(torch.int32), 0) - 1
-        nfeat = pos[-1] + 1
-        tgt = torch.where(ok & (pos < NF), pos, torch.full_like(pos, NF)).long()
-        p = torch.zeros(NF + 1, dtype=torch.long, device=self.dev).scatter_(0, tgt, self.g_arange)[:NF]
-        valid = self.g_slot < nfeat
-        r = v.radix
-        key = ((a.reshape(-1)[p].long() * r + b.reshape(-1)[p]) * r + cc.reshape(-1)[p]) * r + d.reshape(-1)[p]
+        key, pix, valid, nfeat = self._features(expl)
         j = torch.searchsorted(self.g_uk, key).clamp_(max=len(self.g_uk) - 1)
         hit = (self.g_uk[j] == key) & valid
-        pix = (p // self.W1) * v.WW + p % self.W1
         SENT = int(self.SENT)
         pl = self.g_places[j]
         cellm = torch.where(hit[:, None] & (pl < self.SENT), pl + pix[:, None], torch.full_like(pl, SENT))
@@ -302,9 +329,9 @@ class DropFinder:
         nv = zero.index_add(0, rid, isv)[rid] * isv                     # each vote: its cell's votes
         inv = torch.empty_like(perm).scatter_(0, perm, torch.arange(self.NV, device=self.dev))
         nv_o = nv[inv]                                                  # back in (feature, place) order
-        n1 = NF * MAXP
+        n1 = NS * MAXP
         wins = []
-        for x in (nv_o[:n1].view(NF, MAXP), nv_o[n1:].view(c.NF2, self.MAXP2)):
+        for x in (nv_o[:n1].view(NS, MAXP), nv_o[n1:].view(c.NF2, self.MAXP2)):
             wins.append(((x == x.amax(dim=1, keepdim=True)) & (x > 0)).view(-1))   # exclusive: the feature's best
         ex_run = zero.index_add(0, rid[inv], torch.cat(wins).long())               # cell(s)
         top, at = torch.topk(ex_run, NC)
@@ -318,12 +345,10 @@ class DropFinder:
         R, Q = y0[:, None] + self.ar[None], x0[:, None] + self.ar[None]
         okb = ((R >= 0) & (R < PLAY_H))[:, :, None] & ((Q >= 0) & (Q < SW))[:, None, :]
         Rc, Qc = R.clamp(0, PLAY_H - 1)[:, :, None], Q.clamp(0, SW - 1)[:, None, :]
-        I = f[Rc, Qc]
         cl = close[Rc, Qc] & okb
         kn = self.s_known[Rc, Qc] & okb
         ex = cl & kn
-        op = self.op[g] & okb
-        seen = op & ((I.to(torch.int16) - self.col[g]).abs().amax(dim=3) <= c.tol)
+        op, seen = self._looked(g, Rc, Qc, x0, okb, cl)
         uns = op & ~seen
         absent = uns & cl
         fr = self.s_front[:, Rc, Qc]                                    # (NL, NC, K, K): front planes per slot
@@ -410,9 +435,10 @@ class DropFinder:
             self.s_known.copy_(known)
             self.s_ui.copy_(ui)
             self._fronts(C, front)
+            more = self._more_inputs()
             self.graph.replay()
         if self.side is not None:                                       # inputs read on the side stream: not
-            for t in (frame, exp, known, ui):                           # reused by the allocator before it ran
+            for t in (frame, exp, known, ui, *more):                    # reused by the allocator before it ran
                 if torch.is_tensor(t) and t.is_cuda:
                     t.record_stream(self.side)
         self._out, self._C = self._out_s, (int(C[0]), int(C[1]))

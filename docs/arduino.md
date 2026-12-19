@@ -200,6 +200,10 @@ board silent, or an answer that never reached this PC. Read from the code, not s
 
 Now a lost link prints the commands left open with their age, and the board is asked once more with `R`, past
 the lost flag (`Leonardo._probe`, on the heartbeat's thread or at `close`; a board that hears lets go at once).
+**An answer is not a delivered key (found 2026-12-17, open):** status 0 = the command arrived over the serial wire; the firmware drops
+`USB_Send`'s result. On the second PC a key was lost after every pause of about 3 minutes, answered all the same: PLAN-second-pc.md,
+"The delay over an hour, and the false starts".
+
 How to read it:
 | The line | What happened |
 |---|---|

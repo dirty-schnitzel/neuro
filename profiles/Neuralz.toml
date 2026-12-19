@@ -1,0 +1,40 @@
+# Neuralz - the challenge server's character, played on the second PC and seen through the capture card
+# (PLAN-card-perception step 3's live part). Its keys are the user's, 2026-12-18. One file per character
+# (neuro/profile.py says what each field means): edit it as the character grows - Lucky Seven comes with a level.
+
+[character]
+name = "Neuralz"
+job = 400                               # Thief, the first job ("Rogue" on the HUD; level 12 on 2026-12-19)
+speed = 100                             # no Speed or Jump from items (the user, 2026-12-18)
+jump = 100
+tag = "Neuralz_tag.npy"                 # our own name tag's picture, cut from the card recording walk3 (tools/perc/card/owntag.py)
+weapon = "Beginner's Garnier"           # a claw, the same as JenkinsJob2's (the user, 2026-12-18)
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 3                               # learned 2026-12-19 (the user); its MP price not yet seen
+use = "single"
+hold = true                             # as Beeperz's: a held key casts again with no key-down
+
+[[skill]]
+name = "Recovery"                       # a Beginner skill: HP over 30 s, a cooldown of 2 minutes
+key = "insert"
+level = "?"
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Nimble Feet"                    # a Beginner skill: Speed for 30 s, a cooldown of 3 minutes
+key = "home"
+level = "?"
+use = "buff"
+hold = false
+
+[[basic_action]]
+name = "attack"                         # the plain throw, no MP (moved from Space when Lucky Seven came, 2026-12-19)
+key = "q"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
