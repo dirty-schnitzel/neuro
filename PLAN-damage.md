@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-19 21:51
-- **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, the first value of a plateau (-3..+2) the fit cannot split, on thin footage ("Step D-5, measured", its "Where the step stands")
+- **Updated:** 2026-12-19 22:40
+- **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, a 1-px grid's tie-break on a plateau (-3..+2); the step's own tool fits 0, which misses; thin footage ("Step D-5, measured", "Where the step stands", the manager's re-check)
 - **Running:** nobody
 - **Waiting on the user:** 1. D-5's slopes footage: (a) record the drill again - part A about 40 casts, one mob at a time; part E 10 crossings from above, 10 from below, half from still ("Footage asked of the user"); (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
 - **Blocked by:** footage, if the user chooses (a)
@@ -475,8 +475,15 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
     build, tests first. On (c): D-5 closed with no lip, D-6 next.
 
 - **From the plan manager, before its session was cleared (2026-12-19; none of it is the user's decision).**
-  - *Not re-checked:* D-5's numbers were read from this report only, not against `damage\d5\` and `slope\d5\`: re-check the lip table
-    (the plateau -3..+2, 3 of 4 graded, 1 hit of 117 lost) and part E's 5 crossings before the user's choice is built on. D-1 to D-4 were re-checked.
+  - *D-5's numbers RE-CHECKED against `damage\d5\` and `slope\d5\`, `slope\v3\` (the manager's helper, 2026-12-19, read-only): they hold* -
+    the cast counts, the parts, the lip table's four rows to the cell, the pen values, 28 / 19 / 39 of the bot's 50, part E's 5 crossings
+    and 12 forecasts. Corrections to the report above: 131 judged = 134 less 3 "hit mob not live at the moment" (not said); 30.66 is in part
+    `other`, not B2; the crossings from below are 2 walking + 1 from still (3, not 4), 1 from above, 1 level; the MISS at 541 s while
+    standing is not in `crossings.txt`. **What the report does not say: -3 comes only from the 1-px grid's tie-break. On the 5-px grid
+    `lip.txt` has one best value, theta 0, and `damage_slope.py grade --label d5` (the tool the prompt names) wrote theta 0 into
+    `slope\d5\fit.json` - at 0 the gate is MISSED (2 of 4).** On the bot's 50 dry casts -3 and 0 explain the same 28; its 31 overs the band
+    calls hits spread from pen -26.5 to +13.6 (11 at -4.9..-3.5, 11 at -26.5..-8.8, 9 at +0.5..+13.6): no plateau value reaches most.
+    The lip's whole evidence is 4 overs at 2 mobs (119: 489.80, 491.42; 132: 533.14, 535.01 - both of 132's with two live mobs in the band).
   - *Not re-checked either:* the dashboard's merge into this branch (6169503, 2026-12-19). Its message says no decision changed, the open
     loop 428 / 457 / 329 and the arena to the digit, the brain + 0.03-0.04 ms p50. The manager had asked that session for an arena run
     that plays a step away (the move the dashboard's option rows had never seen): whether it was run is in PLAN-dashboard.md, not checked.
