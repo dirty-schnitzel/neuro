@@ -1,4 +1,22 @@
 # PLAN-motor: the execution layer - humanized input
+<!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
+## Status
+- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10)
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
+- **Updated:** 2026-12-19 21:50, written by PLAN-damage's manager (this plan has no live manager)
+- **Now:** M4 (phase 2: the Motor with no game window on this PC) - waiting to start
+- **Running:** nobody
+- **Waiting on the user:** 1. The tick-phase bound of PLAN-utility's live rows: M3's 3 or E5 (e)'s 4.6 (the manager of 2026-12-12 advised 4.6; no answer found recorded). 2. Question 5: a recording of the user's keys through the board, before M4
+- **Blocked by:** PLAN-card-perception's step 5 and PLAN-second-pc P4 (the capture card's perception, the second PC)
+- **Needs:** the game, the board and the second PC
+- **Next:** M4, then M5 (the steps' table; "Session prompts")
+- **Touches other plans:** PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11 (reports: still in this file)
+<!-- /status -->
+
+## Decisions in force
+- **Nothing is added to M2's fitted or graded stretches:** the approved gate's ranges stand (E5 e); a wider range for JenkinsJob2
+  only on the user's word (the plan manager's prompts of 2026-12-11 and 2026-12-12, in git at f4feccb; "Step M2").
 
 **Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). M4-M5 (phase 2) wait.**
 
@@ -1456,48 +1474,8 @@ and a change of habit are not told apart.
    when JenkinsJob2 outgrows it?
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
-```text
-Plan manager for PLAN-motor and PLAN-utility (Opus, medium; claude_architecture.md section 3, "The plan manager").
-You run beside the executors: explain the plans and each step's findings to the user, record the user's answers in the
-plans, write the step prompts and worktrees, re-check a step's numbers (raw run logs, ticks and frames go to the
-run-analyst agent), make small doc fixes, and merge only on the user's word. You build nothing in neuro/ and loosen no
-gate. Reports to the user: short, normal technical English, the decision they must make first.
-Read: HANDOFF.md (loaded), PLAN-utility.md (the top paragraphs, the steps table, "Step 2" - its heading, both live
-runs, every "Answered" paragraph -, "Steps 2a-2c" whole, "Questions for the user", "Session prompts"), PLAN-motor.md
-(the steps table, E5 (e), E7, "Step M2" to "Built", "Step M3"). PLAN-utility.md is edited on utility-build (worktree
-C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build), PLAN-motor.md on motor-build (...\worktrees\motor-build);
-HANDOFF.md lives on dev in the main folder. Never commit a plan file while an executor session is working in that
-worktree: `git commit FILE` would take its half-made edits with it - check `git status` and the file's time first,
-and wait or ask.
-Where it stands (2026-12-12):
-- PLAN-motor phase 1 (M1, M1b, M2, M3) DONE and merged into utility-build (560ba2c). M4-M5 wait for the capture card.
-- PLAN-utility step 1 DONE. Step 2 closed by the user 2026-12-12 ("Step 2 finished"): tests and arena MET, the second
-  live run's seven rows MET; its open loop's rows 1-3 MISSED on M2 and REF's parts and graded again with step 3 (the
-  user's 1 (b)). First small fix: the plan's "Step 2" heading still says BUILT - set it to the user's close.
-- Added by the user 2026-12-12, before step 3 ("Steps 2a-2c", both prompts there): 2a the backward moving jump-shot
-  (Opus, xhigh; its own session; it measures, writes a design of 30 lines and STOPS for the user's OK - explain that
-  design to the user when it comes); 2b one-platform combat by the user's eye in serve (Opus, high; the three
-  conditions; the list; closed by the user's "2b done"); 2c = 2b again if its list is not empty. The 2a prompt was
-  given to the user on 2026-12-12; hand over the 2b prompt when 2a closes.
-- Owed by the manager, not done: re-check M3's numbers (runs\motor\m3-live\20261211_125528, PLAN-motor "Step M3") and
-  step 2's second live run (runs\v2\utility_step2b, "The second close") against their gates - the run-analyst agent.
-- Open with the user: the tick-phase bound of the utility plan's live rows (M3's old sqrt(3 / n) or E5 (e)'s 4.6:
-  the manager advised 4.6; whether M3's session recorded an answer is not checked); the box against the game (the
-  facts' box changes only on the user's word, after 2b's measurement; footage asked: HANDOFF "Waiting on the user");
-  to the planner before step 3 leans on it: tau is so large that the habit, not the value, decides among shots.
-- The user's answers already in the plans: the spearman's buff = Iron Body 1 on key "1" (into profiles/JenkinsJob.toml
-  by utility step 5's session); Beeperz's Critical Throw 0, also in the recorded profiles (done by step 1's close).
-- Footage: PLAN-utility "Footage asked of the user" (the block of 2026-12-11) - JenkinsJob2's 15-20 minutes at level
-  14 and Beeperz on a 2-3 hit map are not recorded yet. A new capture: the `corpus-check` skill, then a kept replay in
-  its own folder (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches.
-Next, in order: 1 step 2a (re-check its numbers; M2's gate must show no changed verdict); 2 step 2b, 2c if needed;
-3 step 3 (Opus, xhigh; its prompt carries four items of step 2 and the open loop's re-grade - add what 2a and 2b leave
-for it); then steps 4-7. One live run and one speed number at a time; say before a live run that typing into the
-Claude window takes the game's focus and pauses the bot.
-Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
-Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
-machine (a timing line). End with the `handoff` skill.
-```
+(The plan manager's prompt was here, last as of 2026-12-12: in git at f4feccb. The manager's role is now
+`.claude/skills/manager/SKILL.md` - `/manager PLAN-motor.md`; where the plan stands: the status block.)
 (The amendment session's prompt was here: run on 2026-12-10; in git at 21fa860.)
 ```text
 Motor, step M1b (the character's facts; Opus, high). The amendment of 2026-12-10 is APPROVED (question 7: yes).
