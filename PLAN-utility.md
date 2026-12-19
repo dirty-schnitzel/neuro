@@ -3385,6 +3385,11 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-18, from PLAN-damage "Step D-4, the reading", placed by the user; FIRST on this list) The style's casts a kill and reach R are
   Lucky Seven 1's (Stump 3.0, Dark Stump 5.0; `runs\v2\damage_d4`: casts that hit, a kill, 2.56 / 4.06): 8 of that run's casts were decided
   while the star before still counted. Refitted on the user's farming at Lucky Seven 4 (footage asked: 30 minutes on Perion Street Corner).
+  **The user, 2026-12-20, on this item (a steer, the design not decided):** "we went more for general approach - damage and range cannot be
+  individually recorded for each individual distance or number of hits, instead we calculate (e.g. keen eyes in the char file) or use
+  broader categories (easy to kill mobs, hard to kill mobs, flying mobs)". As built (`combat.py` `_left`): the registry's `hits.<kind>.<attack>`
+  fact first, else the style file's table recorded per character and kind - the table is what is level 1's. So the item is not a refit on
+  new footage but the casts a kill calculated from the character file and the mob's HP (or by category); the footage is then not needed for it.
 - (2026-12-18, the same; the user's observation "stars launched after the mob died") About 0.11 s between the moment the brain stops counting
   a star in flight (the hit line) and the die pose the tracker sees: casts with no live mob left for the star 20 of 173 = 11.6 % (the user's
   2.6 %), and 8 of 28 steps away chosen 0.03-0.13 s before their mob died, then walked on 153-160 px (`analyst\obs\dying2.txt`, `surplus_why.txt`).
