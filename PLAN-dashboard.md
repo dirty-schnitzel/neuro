@@ -10,8 +10,8 @@
 - **Waiting on the user:** 1. step 3's shape ("Questions for the user"): (a) as planned, full local mode; (b) a thin slice - a plain window on the other monitor that gives the game its focus back, card mode next, the snap deferred; (c) card mode first. Recommended (b). Step 2 does not depend on it 2. the word to file step 1's report into `docs/plans/dashboard/`
 - **Blocked by:** nothing
 - **Needs:** nothing for step 2 until G2.6 (the game, the user at the keyboard)
-- **Next:** step 2, Opus high, its prompt in "Session prompts" with the manager's additions; then step 3 as answered
-- **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash`; step 2 adds PySide6 to the main `.venv`; card mode will need hooks in `card-build`'s `record --card`
+- **Next:** step 2, Opus high, its prompt in "Session prompts" + "The manager's additions to step 2"; then step 3 as answered
+- **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); the turn mark is in the tick record (`terms.turned`), so D-6's item 1 needs only `x_turn` / `x_move` / `x_back`; step 2 adds PySide6 to the main `.venv`; card mode will need hooks in `card-build`'s `record --card`
 - **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed)
 <!-- /status -->
 
@@ -665,6 +665,15 @@ widget reads only the blocks; develop and gate on `tools\dash\replay.py` with th
 gate G1.3 (its folder: step 1's report). Add
 `StatusBar.img` to the client export's script. Build Record's start of `neuro record` (D1) and the Character button (D3). Gates G2.1-G2.7; G2.6 needs the game; for G2.5 show the user a grab of the real screen
 beside the mock-up. Stop rules 5, 8."
+
+*The manager's additions to step 2 (2026-12-19), given with the prompt:* the worktree `.claude/worktrees/dashboard-build`
+(python: the main folder's `.venv`; `git status` first, not clean: stop); merge `utility-build` in first if it has moved
+since 54891fc (2026-12-19: only plan files moved); read "Step 1" and "Step 1, merged into `utility-build`" too; PySide6
+pinned at 6.12.1 (the prototypes' version), installed into the main `.venv` (shared: it only adds a package); the order of
+card and local mode is under question 1, so the picture source and the window's mode stay apart from the widgets and the
+board, and no snap, guard or focus handling is built (step 3's); step 2's run is `runs\v2\dash_g1\20261218_182251_1`;
+test first; G2.6 live: "hands off the Claude window" first; commit and push on green; at the end the `handoff` skill
+(the step's state into this plan, not HANDOFF.md).
 
 **Step 3.** "You are the executor of PLAN-dashboard.md step 3 (local mode). Read M3, D2's 'Local mode's window' and
 'The snap', and the prototypes `tools\dash\window\` (`snapguard.py`, `snapowner.py`, `q1_share.py`, `standin.py`)
