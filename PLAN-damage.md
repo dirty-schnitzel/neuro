@@ -549,6 +549,12 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
      (the crossings: the forecast's still mob is already shown by 12 jumps; starts from still stay at one case), the flat-on-flat cells,
      slope-down-at-the-bowl (38 / 39 hits in the first capture). The manager's arithmetic from the proposed lip line (not measured): the
      hit / dry flip lies near 67 px below the edge for a mob 100 px past it, 49 px for 220 - between spots 2 and 4.
+   - **The drill less what the `star-shape` capture already holds (the user's ask, 2026-12-19; a helper on `damage\d5\parts\parts.json`,
+     judged casts on the bowl's two slopes, at most 2 casts of a kind credited a mob; not OK'd): 20 of the 60 are there, 40 missing** =
+     ground + jump: spot 2 -> flat 6 + 0; spot 3 -> flat 2 (a third mob) + 5; spot 4 -> flat 4 + 5; spot 1 -> flat 2 + 1; low on the slope
+     -> higher on it 2 + 1; C -> the slope under the edge 4 + 4; C -> the bowl 2 + 2; the bowl's floor -> the slope: covered (14 casts at
+     7 mobs). Caveats: the capture's jump-shots are farming's (likely moving, not straight up); all but three matched casts are hits, so
+     it adds almost no dry casts, which the lip needs most; two of spot 4's three were 7-8 px past the edge.
 2. Welcome, blocking nothing: 30 minutes of JenkinsJob2 farming Perion Street Corner (more steps, more close mobs);
    `--label knock-direction`: a mob walking into our back, we into a mob's back, a dozen each, standing still.
 
