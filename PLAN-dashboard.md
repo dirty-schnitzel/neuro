@@ -1,5 +1,27 @@
 # PLAN-dashboard - APPROVED 2026-12-16 (the mock-up `mockup14_1920x1080.png`; the widgets may still change)
 
+<!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
+## Status
+- **Plan:** dashboard - APPROVED 2026-12-16
+- **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
+- **Updated:** 2026-12-19 21:58
+- **Now:** step 2 (the dashboard on the replayer, no game but for G2.6) - waiting to start
+- **Running:** nobody
+- **Waiting on the user:** 1. step 3's shape ("Questions for the user"): (a) as planned, full local mode; (b) a thin slice - a plain window on the other monitor that gives the game its focus back, card mode next, the snap deferred; (c) card mode first. Recommended (b). Step 2 does not depend on it 2. the word to file step 1's report into `docs/plans/dashboard/`
+- **Blocked by:** nothing
+- **Needs:** nothing for step 2 until G2.6 (the game, the user at the keyboard)
+- **Next:** step 2, Opus high, its prompt in "Session prompts" with the manager's additions; then step 3 as answered
+- **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash`; step 2 adds PySide6 to the main `.venv`; card mode will need hooks in `card-build`'s `record --card`
+- **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed)
+<!-- /status -->
+
+## Decisions in force
+- **Widgets:** a change asked before step 2 is one more mock-up round (`mockup.py`, next number, D3 brought to match); one asked during step 2 is G2.5's (2026-12-16, "I approve the plan, subject to widget changes").
+- **The brain's cost line is 0.6 ms p50** (`test_the_brain_with_combat_costs_under_its_line`; the damage plan's 0.5 is read against the merge's figures): the dashboard's log adds 0.03-0.04 ms - "I accept 0.5ms if it's the cost of running the dashboard" (2026-12-19; "Step 1, merged into `utility-build`").
+- **Every live run publishes to the channel; `serve --no-dash` runs without it** - a run compared to one made before 2026-12-19 says which (2026-12-19; "Step 1, merged into `utility-build`").
+- **Card mode:** the first prototype runs with the game's own window, card mode follows shortly after (2026-12-17); step 6 is re-read before its session - D6's ffmpeg stand-in and the MS2109 predate `card-build`'s reader; who owns the card and writes the `frame` block is decided with the card plan's step 3. Under review by question 1 of the status block.
+- **Each dashboard step starts by merging `utility-build` in** ("The steps"); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
+
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
 requirements and what was decided: `docs/prompts/dashboard-plan.md`). **Nothing is built in `neuro/` until the
@@ -770,25 +792,19 @@ references with the new moves in play.
   the merge 2 of 3 (0.507-0.544) - the line was marginal before the dashboard. On the user's acceptance its p50 line is 0.6 ms
   (a commit of its own; its file 158 passed). `bot speed` 15.7 ms (p90 17.2; not a row).
 
-## Status
-**APPROVED by the user 2026-12-16** ("I approve the plan, subject to widget changes"), with the fourteenth mock-up,
-`...\mock\mockup14_1920x1080.png` (and `_boxes` for step 5). **The widgets may still change:** a change asked before
-step 2 is one more mock-up round (`mockup.py`, the next number), with D3 and this file brought to match, and step 2
-builds the newest picture the user OK'd; one asked during step 2 is G2.5's. Step 1 (the bot's side) does not depend on
-the widgets' look. **Step 1 DONE 2026-12-19** on `dashboard-build` (every gate met; its report above); NEXT: step 2 on
-the replayer, its run `runs\v2\dash_g1\20261218_182251_1` (in the `dashboard-build` worktree).
-
-**2026-12-16, the user to the plan manager:** step 1 waits for PLAN-utility's landing fix to be committed on
-`utility-build` ("yes"), so the dashboard is built on the code the bot runs; G1.2's reference is that base's
-(418 / 442 / 311). Order: the landing fix's commit session -> the manager creates the `dashboard-build` worktree off
-it -> step 1's executor.
-
-**2026-12-17:** the landing fix is committed (f8bc50c; `utility-build` 8d56e1e) and the `dashboard-build` worktree is
-made off it. G1.2's `bot speed` row is dropped (the user: "dropping the gate thing"; the arena and open loop to the
-digit stay). **The card has arrived (the MS2130)** and PLAN-card-perception is under way (`card-build`: its step 1
-built - `neuro/card/source.py` reads the card, `record --card` with its own live window; its live rows wait). The user:
-**the first prototype runs with the game's own window (local mode), card mode follows shortly after.** That is steps
-1-4 as planned, then step 6. Step 6 is to be re-read before its session: D6's "nothing in `neuro/` opens the card"
-and its stand-in `card_feed.py` / the MS2109 predate `card-build`'s reader; who owns the card and writes the `frame`
-block then (the card-mode bot, or `record --card` with its own window beside the dashboard's picture) is decided
-with the card plan's step 3, not now.
+## Questions for the user
+**1. Step 3's shape (asked 2026-12-19; a costing by a side session, nothing changed or committed).** Card mode first
+would save step 3 whole (the snap, the guard, the mask, the focus given back, G3.1-G3.4; stop rules 1 and 7) and the
+local half of step 5 (the excluded overlay). Its costs: (i) card mode has no bot to show until the card plan's step 3
+(`CardPerceiver`, `serve --card --observe`), motor M4-M5 and PLAN-second-pc P5-P7 exist, and until F7's "the game is
+focused on this PC" is dropped for it - until then the picture, Record, the keys, the log and part of Status, but no
+Combat, Tick, EXP, Hunt / Stop / Mode / Mark / Abort; (ii) `record --card` (the card's only owner, `card-build`'s own
+file) needs the channel's hooks - the header, the log, the 1366x768 cut converted to BGR (CPU cost not measured;
+`card-build`'s finding 6 rules out an ffmpeg pipe); (iii) two pictures of the game: `record --card`'s window and the
+dashboard's copy (frame age gate p50 <= 25, p99 <= 45 ms) - which one the user plays by, and a delay gate if the
+dashboard's; (iv) the plan's step order, D6 and step 6 rewritten (the mock-up unchanged). Meanwhile the bot runs on
+this PC, where `--mode window` (step 2's) on the other monitor watches fine but a click takes the game's focus and
+pauses the bot. **Options:** (a) as planned; (b) a thin step 3 - `--mode window` on the other monitor with the focus
+given back to the game at the click's release (no snap, no guard, no mask, no full screen), card mode next, the rest
+of local mode deferred; (c) card mode first. **The manager recommends (b):** the bot runs on this PC for weeks either
+way, and (b) builds nothing the card replaces.
