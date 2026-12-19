@@ -1637,7 +1637,10 @@ def test_the_brain_with_combat_costs_under_its_line():
         ms.append(b.log["ms"])
     ms.sort()
     assert b.log["fg"] == "combat" and set(b.log["goals"]["combat"]["terms"]) >= {"free_at", "facing", "hold", "box"}
-    assert ms[len(ms) // 2] <= 0.5 and ms[int(0.9 * len(ms))] <= 1.5, (ms[len(ms) // 2], ms[int(0.9 * len(ms))])
+    # p50 0.6 ms since 2026-12-19 (was 0.5): the dashboard's log (Combat's option rows on every tick) adds 0.03-0.04 ms -
+    # the user: "I accept 0.5ms if it's the cost of running the dashboard" (PLAN-dashboard, "Step 1, merged into
+    # `utility-build`"); before it this test already read 0.50-0.55 on the machine, 1 run in 3 over the old line
+    assert ms[len(ms) // 2] <= 0.6 and ms[int(0.9 * len(ms))] <= 1.5, (ms[len(ms) // 2], ms[int(0.9 * len(ms))])
 
 
 # ---- the Motor: the hold goes on, the hold ends ----------------------------------------------------------------------
