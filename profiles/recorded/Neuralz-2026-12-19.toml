@@ -1,0 +1,53 @@
+# Neuralz AS RECORDED on 2026-12-19 - a frozen copy, never edited: the character's state in the card recording named
+# under [recorded] (PLAN-card-perception step 4). The live character is profiles/Neuralz.toml; this copy adds the
+# potion keys the user gave for this footage (2026-12-19: HP -> Delete, MP -> End).
+
+[recorded]
+captures = ["20261219_002407_card"]      # Henesys Hunting Ground II, 680 s through the card (F:\dev\maple-corpus\card\)
+
+[character]
+name = "Neuralz"
+job = 400                               # Thief, the first job, level 12
+speed = 100                             # no Speed or Jump from items (the user, 2026-12-18)
+jump = 100
+tag = "../Neuralz_tag.npy"
+weapon = "Beginner's Garnier"           # a claw
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 3
+use = "single"
+hold = true
+
+[[skill]]
+name = "Recovery"
+key = "insert"
+level = "?"
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Nimble Feet"
+key = "home"
+level = "?"
+use = "buff"
+hold = false
+
+[[basic_action]]
+name = "attack"                         # the plain throw, no MP
+key = "q"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
+
+[[item]]
+name = "?"                              # an HP potion (the user, 2026-12-19)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (the user, 2026-12-19)
+key = "end"
+use = "mp"

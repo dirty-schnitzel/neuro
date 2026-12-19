@@ -84,6 +84,7 @@ own state is its status block, the plan's first lines. Where everything else liv
 .venv\Scripts\python -m neuro serve runs\v2 [--frames-png | --video]   # stays loaded: F7 hunt, F8 stop, F5 / F6 record -> the bank, Ctrl+C quit
 .venv\Scripts\python -m neuro run runs\v2\NAME --seconds 180 [--frames-png] [--brain utility --character NAME [--likeness L]]
 .venv\Scripts\python -m neuro record [--label NAME]              # the user plays -> the bank (F7 / F8); no perception, nothing pressed
+.venv\Scripts\python -m neuro record --card [OUT]               # the second PC's game through the card, every frame + its window; closing it ends it
 .venv\Scripts\python -m neuro goto OUT [--to P [X]]              # movement test
 .venv\Scripts\python -m neuro assets build                       # client export -> assets/mcw (assets/README.md)
 .venv\Scripts\python -m neuro assets scene                       # -> assets/scene, every map (not in git)
@@ -109,6 +110,7 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py`; `utility/` the utility brain (PLAN-utility.md, `--brain utility`: `situation.py`, `value.py`, `tiers.py`, `potion.py`, `style.py` reading `../styles/<name>.brain.json`) |
 | `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `hunt_utility.py` (the utility brain's, on the tracker's state and the Motor), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `hits.py`, `goto.py` |
 | `dash/` | the dashboard (PLAN-dashboard.md): `channel.py` the shared memory between the bot and it, `link.py` the bot's side (serve, record, the utility hunt); its tools are in `../tools/dash/` (`replay.py` plays a finished hunt into it, `client.py` is a headless dashboard) |
+| `card/` | the game seen through the capture card (PLAN-card-perception.md): `space.py` the card's model, `source.py` its frames + the game window found, `view.py` the live window, `record.py` `record --card`, `perceiver.py` + `readers.py` + `live.py` `serve --card --observe`, `keys.py` `neuro forward`'s keys in it |
 | `gamedata.py`, `livemap.py` | `assets build`; the console map |
 
 ## Measuring

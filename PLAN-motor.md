@@ -1,4 +1,22 @@
 # PLAN-motor: the execution layer - humanized input
+<!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
+## Status
+- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10)
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
+- **Updated:** 2026-12-19 21:50, written by PLAN-damage's manager (this plan has no live manager)
+- **Now:** M4 (phase 2: the Motor with no game window on this PC) - waiting to start
+- **Running:** nobody
+- **Waiting on the user:** 1. The tick-phase bound of PLAN-utility's live rows: M3's 3 or E5 (e)'s 4.6 (the manager of 2026-12-12 advised 4.6; no answer found recorded). 2. Question 5: a recording of the user's keys through the board, before M4
+- **Blocked by:** PLAN-card-perception's step 5 and PLAN-second-pc P4 (the capture card's perception, the second PC)
+- **Needs:** the game, the board and the second PC
+- **Next:** M4, then M5 (the steps' table; "Session prompts")
+- **Touches other plans:** PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11 (reports: still in this file)
+<!-- /status -->
+
+## Decisions in force
+- **Nothing is added to M2's fitted or graded stretches:** the approved gate's ranges stand (E5 e); a wider range for JenkinsJob2
+  only on the user's word (the plan manager's prompts of 2026-12-11 and 2026-12-12, in git at f4feccb; "Step M2").
 
 **Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). M4-M5 (phase 2) wait.**
 
@@ -1349,6 +1367,18 @@ JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long 
   in both (the step, not the cast, is late in the air; n 4 standing); two attack animations exist (the usual one, and
   an upright one with a low throw: held cast 3, jump-shot 9); the run's stars killed the Dark Stump at 47.3 s (5 hits
   by us in the tracker's events); the turn taps before two ground shots slid us about 20 px while the attack ran.
+- **Re-checked by the plan manager (2026-12-12; a run-analyst agent, its own script on run 2's raw files, not the
+  grader: `analyst\manager\recheck.py`, `recheck.json`, `extra.py`, `extra2.py`): every verdict and every number of
+  the table above stands.** 10 rows recomputed to the printed digit (`late` on 98 of the 106 events - the 8 walk-key
+  events have no planned time in check.json: p99 0.303 ms); the board's line has no raw record in the run's folder (only
+  check.json's text; the hook saw 106 of 106); the facing row not re-checked. Two differences, both in the text beside
+  the table: the MP step's delay "in the air 0.12-0.26, standing 0.04-0.14" is not reproduced - by the tick before
+  the press: in the air 0.087-0.262, standing 0.041-0.252 (three jump-shots pressed on the last standing frame); by
+  gesture: jump-shots 0.087-0.262, ground and held 0.041-0.137; sd 0.071-0.074, not 0.069. **Found, for the open
+  question on the tick row's bound: the row's 2.98 is all the key-UPS'** - the 53 key-downs alone are uniform (R 0.056,
+  n x R^2 0.17), the 53 key-ups alone give R 0.32, n x R^2 5.48, over both bounds (3 and 4.6); their phase clusters
+  (median 0.40). Not looked into (a scripted list; the holds' ends seem tied to the ticks): to look at before
+  PLAN-utility's live rows use the statistic.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
@@ -1444,52 +1474,8 @@ and a change of habit are not told apart.
    when JenkinsJob2 outgrows it?
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
-```text
-Plan manager for PLAN-motor and PLAN-utility (Opus, medium; claude_architecture.md section 3, "The plan manager").
-You run beside the executors: explain the plans and each step's findings to the user, record the user's answers in the
-plans, write the step prompts and worktrees, re-check a step's numbers (raw run logs, ticks and frames go to the
-run-analyst agent), make small doc fixes, and merge only on the user's word. You build nothing in neuro/ and loosen no
-gate. Reports to the user: short, normal technical English, the decision they must make first.
-Read: HANDOFF.md (loaded), PLAN-motor.md (the top paragraphs; the steps table; E5 (e); "Step M1b"; "Step M2" from its
-heading to "Built"; "Session prompts"), PLAN-utility.md (the top paragraphs, the steps table, "Step 1", "Questions for
-the user", "Session prompts"). PLAN-motor.md is edited on branch motor-build (worktree
-C:\Users\Yoav\dev\neuro\.claude\worktrees\motor-build), PLAN-utility.md on utility-build (worktree
-...\worktrees\utility-build); HANDOFF.md lives on dev in the main folder. Never commit a plan file while an executor
-session is working in that worktree: `git commit FILE` would take its half-made edits with it - check `git status`
-and the file's time first, and wait or ask.
-Where it stands (2026-12-11):
-- M1, M1b DONE. bot-fps is in dev (c1f8f2b) and dev in motor-build (57338d4): the bot looks 30 times a second; what
-  its live step 4 left open: docs/prompts/bot-fps.md "State" and HANDOFF's open items - read them before a live gate.
-- M2: the gate against the user's own range APPROVED (E5 e). The user's two decisions answered and applied (2fa9489):
-  a row is judged only when 5 % of its range's re-samples are; JJ2-2's miss (3 unusual of 17, none beyond) ACCEPTED as
-  explained. REF3, REF6 and M2 pass every fake-clock row (re-checked by the manager against
-  ...\work\motor\m2\gate\run_decision1.md). The board row RUN 2026-12-11 on the user's go and MET (`m2_board.py
-  grade` -> ...\work\motor\m2\board\board.md: 0 unusual of 19, AUC 0.639, `late` p99 0.459 / 0.548 ms, 0 lost /
-  doubled / out of order; re-checked by the manager against the two runs' own report.json: 918 + 918 events seen of
-  1,836). **M2 is DONE.** The landing row stays MISSED (66.4 % / 61.8 % against 90 %): the tracker sees a landing a
-  frame late - an open item, not the Motor's, not blocking M3.
-- motor-build MERGED into utility-build on the user's word (2026-12-11, c2cce10; HANDOFF.md dev's, HISTORY.md both
-  sides; whole suite green, tick 14.9 ms). After M3: merge motor-build into it again (preview with `git merge-tree`).
-- PLAN-utility step 1: BUILT; tests and open loop MET; its two readings answered "yes to both". Its close (the Pacer
-  into hunt_utility.py - the utility loop does not use the rate yet -, Critical Throw 0 into the profiles, the live 5
-  minutes) has its own prompt in PLAN-utility "Session prompts" - given to the user 2026-12-11.
-- Given 2026-12-11 (PLAN-utility "Answered 2026-12-11"): the spearman's buff = Iron Body, level 1, key "1" - into
-  profiles/JenkinsJob.toml by utility step 5's session (its prompt says so); Beeperz's Critical Throw = 0, in the
-  recorded captures too - by step 1's closing session (on utility-build only: it reaches motor-build with no merge).
-- Footage: what the user was asked to record next is in PLAN-utility "Footage asked of the user", the block of
-  2026-12-11. When a capture arrives: the `corpus-check` skill, then a kept replay in its own folder
-  (tools/perc/track/dump.py, a GPU job). Nothing is added to M2's fitted or graded stretches (the approved gate's
-  ranges stand); a wider range for JenkinsJob2 only on the user's word.
-- M3 DONE 2026-12-11 ("Step M3"; motor-build 0772d27): 11 rows met, the run of 12's median gap (0.951 s against 0.908
-  +- 0.04) and the held key's spacing by the MP step missed and ACCEPTED by the user; utility step 1 DONE the same day
-  (utility-build 674505a). Phase 1 of the motor is complete; M4-M5 wait for the card perception and the second PC.
-Next, in order: 1 on the user's word motor-build into utility-build again (M3's commits 91f8c6d..0772d27; preview with
-`git merge-tree`); 2 utility step 2 (Opus, xhigh): it needs step 1, M2 and M3 - a cast's moment comes from our pose,
-not from the MP step, and the first shot after a turn travels a hop ("Step M3", the held row and "Found").
-Later, not now: fatigue (PLAN-motor E6), question 5 (a recording through the board, before M4).
-Known: tests/test_track_registry.py's ..._rebuilds_the_edges_on_the_worker fails about once in 8 runs on a busy
-machine (a timing line). End with the `handoff` skill.
-```
+(The plan manager's prompt was here, last as of 2026-12-12: in git at f4feccb. The manager's role is now
+`.claude/skills/manager/SKILL.md` - `/manager PLAN-motor.md`; where the plan stands: the status block.)
 (The amendment session's prompt was here: run on 2026-12-10; in git at 21fa860.)
 ```text
 Motor, step M1b (the character's facts; Opus, high). The amendment of 2026-12-10 is APPROVED (question 7: yes).

@@ -1,4 +1,18 @@
 # PLAN-utility: the brain - a two-tier utility AI for an assassin's farming loop
+<!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
+## Status
+- **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`)
+- **Updated:** 2026-12-19 21:50, written by PLAN-damage's manager (this plan has no live manager)
+- **Now:** step 2b-2 (one-platform combat by the user's eye) - waiting to start: PLAN-damage runs first (the order of 2026-12-13)
+- **Running:** nobody
+- **Waiting on the user:** 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
+- **Blocked by:** PLAN-damage's D-5 and D-6
+- **Needs:** the game and the user at the keyboard (2b-2 is a `serve` loop the user plays and marks)
+- **Next:** 2b-2 (Opus, high; "Session prompts"), 2c only if its list is not empty, then step 3 (Opus, xhigh) and steps 4-7
+- **Touches other plans:** PLAN-damage and PLAN-dashboard change the same brain code on this branch; PLAN-motor's likeness rows; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19: `docs/meowdb.md` no longer does)
+- **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c")
+<!-- /status -->
 
 **Status: APPROVED 2026-11-29 (the user: "utility plan is the following plan after tracking, all ai and learning
 options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) stays open

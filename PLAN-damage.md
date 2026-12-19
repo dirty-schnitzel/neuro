@@ -1,11 +1,33 @@
 # PLAN-damage: taking fewer touches - spacing with a mob that will survive the cast
+<!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
+## Status
+- **Plan:** damage - APPROVED 2026-12-17
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`)
+- **Updated:** 2026-12-19 22:40
+- **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, a 1-px grid's tie-break on a plateau (-3..+2); the step's own tool fits 0, which misses; thin footage ("Step D-5, measured", "Where the step stands", the manager's re-check)
+- **Running:** nobody
+- **Waiting on the user:** 1. D-5's slopes footage: (a) record the drill again - part A about 40 casts, one mob at a time; part E 10 crossings from above, 10 from below, half from still ("Footage asked of the user"); (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
+- **Blocked by:** footage, if the user chooses (a)
+- **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
+- **Next:** D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
+- **Touches other plans:** PLAN-utility (the same brain code and style file; its 2b-2 waits for this plan and holds three of D-4's findings); PLAN-dashboard takes `utility-build` in at each of its steps' start
+- **Done:** D-1, D-2, D-3, D-4 (reports: still in this file; to `docs/plans/damage/` on the user's word)
+<!-- /status -->
 
-**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is CLOSED: built,
-accepted by the user as measured, committed 2026-12-17 (0bf444a; "Step D-1, 2026-12-17"). D-2 is DONE: every gate row met
-("Step D-2, 2026-12-17"). D-3 is CLOSED: built, one gate row missed by one cast and accepted by the user as measured ("Step D-3, 2026-12-17"). D-4, the live 10 minutes, is CLOSED by the user 2026-12-18: every gate row MET, touches a kill 0.24 against the baseline's 0.69
-("Step D-4, the reading, 2026-12-18"); its six findings are placed (its last bullet). D-5 MEASURED 2026-12-19, stopped for the user's word
-before any build ("Step D-5, measured"). NEXT: D-5's build or a new recording, then D-6 (added by the
-user 2026-12-18: the hop back onto the mob after a step, the approach through a mob that is not its target; its gate PROPOSED).** Written by the damage plan
+## Decisions in force
+- **The touch price: `tau_s` 4, `touch_s` 4.8 (price 1.2)**, by the hop check, kept by every later fit (2026-12-17, correction 2 of "yes to all, approved with the three corrections"; "Step D-1").
+- **A step's touches-a-kill row in the arena is read on 20 seeds a character**, never on 3 (2026-12-17, "1. ok 2. ok"; "Step D-1").
+- **The references:** the open loop 428 / 457 / 329 (a shot or a step: 471); the arena's touches a kill on 20 seeds 0.838 / 0.203 / 0.196 (2026-12-17, "accept 428 as measured, close and commit D-3"; "Step D-3").
+- **The live reference is `runs\v2\damage_d4`:** touches a kill 13 of 50 = 0.26 by the touch tool as fixed in D-5 (12 = 0.24 when read; the baseline 29 of 39), JenkinsJob2 at level 15 with Lucky Seven 4, no dashboard (2026-12-18, "close d4"; "Step D-4, the reading", "Step D-5, measured" 2).
+- **Passing a mob on a slope is a JUMP, not a walk** (2026-12-17, answer 5; "The user's answers").
+- **No walking through a mob inside the 1.50 s; no HP term** ("lets ignore that for now and go for constant rate for simplicity"; "The answers the prompt asked for").
+- **D-4's six findings:** 3 and 5 are step D-6; 1, 2 and 4 are on PLAN-utility's 2b-2 list, the casts a kill at Lucky Seven 4 first; 6 is fixed (2026-12-18, "close d4, 3 and 5 become d6").
+- **The style's casts a kill and reach are Lucky Seven 1's** until 2b-2 refits them: a step's live numbers carry that ("Step D-4, the reading").
+- **The slope's facts change only on the user's word**, after they have seen the numbers (D-5's row and prompt).
+- **The brain's cost line is 0.6 ms p50** since the dashboard's merge (the user, 2026-12-19; commit 54891fc): it replaces the 0.5 of "Steps".
+
+**APPROVED by the user 2026-12-17 with three corrections ("The user's answers"); where each step stands: the status
+block above.** Written by the damage plan
 session (Fable; worktree `utility-build`, on f8bc50c). Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
 `F:\dev\maple-corpus\work\utility-plan\damage\` (called `damage\` below).
@@ -439,6 +461,46 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
   "a mob whose floor is more than [2] px higher than ours is not hit when the line from [0] px above our feet to its body's middle passes
   less than 3 px above the ground of our floor's chain (theta [1]: + = under it); refit on the `star-shape` capture, PLAN-damage D-5" -
   read in `situation.py`'s boxes with `surface`. Part E's finding (arc's still mob) goes to D-6 or 2b-2 on the user's word.
+- **Where the step stands (2026-12-19).**
+  - *What failed:* not a gate row outright, but the gate's verdict. The lip rule meets it only at -3, the first value of a plateau
+    (-3..+2) that the fit cannot split; at the plateau's middle, 0, it misses (2 of 4). The fit rests on 2 dry casts at one mob, the
+    grade on 4 (one out of reach). One threshold does not separate the user's hits (pen -2.4..-4.0) from the bot's dry casts (-5..-3):
+    on the bot's 50, -3 explains 28. The footage cannot decide it: part A 24 of 84 casts, D 0 of 20, E 5 of 20.
+  - *Ruled out:* a filing fault (the stay is filed; `list --stays` shows it); v3's -15 (loses 10 of the 62 hits up a slope) and
+    measurement 7's -5 (loses 5 of 62) on the user's casts; the band down a slope (38 / 39 hits); the touch tool's lost MISSes (fixed,
+    test first: D-4 13 touches, as by eye); `arc`'s body path as the cause of its touch forecasts (within 1 px at the median: the cause is
+    the mob held still).
+  - *Next action:* the user's word on (a) / (b) / (c) and on where part E's finding goes. On (a): the new recording, then D-5's steps 1,
+    3 and 4 again on it under a new label (`d5b`; nothing under `slope\d5` or `damage\d5` overwritten), the same gate. On (b): step 5's
+    build, tests first. On (c): D-5 closed with no lip, D-6 next.
+
+- **From the plan manager, before its session was cleared (2026-12-19; none of it is the user's decision).**
+  - *D-5's numbers RE-CHECKED against `damage\d5\` and `slope\d5\`, `slope\v3\` (the manager's helper, 2026-12-19, read-only): they hold* -
+    the cast counts, the parts, the lip table's four rows to the cell, the pen values, 28 / 19 / 39 of the bot's 50, part E's 5 crossings
+    and 12 forecasts. Corrections to the report above: 131 judged = 134 less 3 "hit mob not live at the moment" (not said); 30.66 is in part
+    `other`, not B2; the crossings from below are 2 walking + 1 from still (3, not 4), 1 from above, 1 level; the MISS at 541 s while
+    standing is not in `crossings.txt`. **What the report does not say: -3 comes only from the 1-px grid's tie-break. On the 5-px grid
+    `lip.txt` has one best value, theta 0, and `damage_slope.py grade --label d5` (the tool the prompt names) wrote theta 0 into
+    `slope\d5\fit.json` - at 0 the gate is MISSED (2 of 4).** On the bot's 50 dry casts -3 and 0 explain the same 28; its 31 overs the band
+    calls hits spread from pen -26.5 to +13.6 (11 at -4.9..-3.5, 11 at -26.5..-8.8, 9 at +0.5..+13.6): no plateau value reaches most.
+    The lip's whole evidence is 4 overs at 2 mobs (119: 489.80, 491.42; 132: 533.14, 535.01 - both of 132's with two live mobs in the band).
+  - *Not re-checked either:* the dashboard's merge into this branch (6169503, 2026-12-19). Its message says no decision changed, the open
+    loop 428 / 457 / 329 and the arena to the digit, the brain + 0.03-0.04 ms p50. The manager had asked that session for an arena run
+    that plays a step away (the move the dashboard's option rows had never seen): whether it was run is in PLAN-dashboard.md, not checked.
+  - *On (a), the manager writes the prompt when the capture is filed:* D-5's prompt with the new capture's id, its steps 1, 3 and 4 only
+    (the touch tool is fixed), the label `d5b`, the gate unchanged, and the brain's line 0.6 ms. The user records from this worktree, so
+    not while the branch is being merged or fast-forwarded. `F12 marks a set` ("Footage asked of the user") is the old utility manager's
+    word, not checked in the code.
+  - *Why (a) is recommended:* 2 dry casts at one mob fit the threshold; -3 and 0 fit equally and only -3 meets the gate; the bot's dry casts
+    (-5..-3) sit where the user's hits are, so (b) would put a number into the facts that the bot's own casts already contradict.
+  - *For D-6's prompt, when its gate is OK'd:* the dashboard's log may already record `x_turn`, `x_move`, `x_back` and the turn mark -
+    look before adding them to the tick record; live runs now have the dashboard on and D-4 had none (`--no-dash`, or said in the report);
+    part E's finding goes in if the user says D-6; D-4's touches are 13 by the fixed tool, so the gate's "9 landings" and "13 touches" stand.
+  - *How the user wants this plan run:* each report leads with the decision they must make, with a recommendation; a step's deciding
+    numbers are re-checked against its output files before they are explained; `git fetch`, `git log`, `git status` and the newest
+    transcripts' times before advising or touching the worktree, because sessions finish mid-conversation.
+  - *Outside the plan:* the user's settings file gained read-only allow rules and two extra folders (`C:\Users\Yoav\dev\neuro\runs`,
+    `F:\dev\maple-corpus\work`) on 2026-12-18, after an executor asked about ten times; whether that cured it is not known.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
@@ -462,7 +524,8 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
 (0.084-0.085 against 0.1045): it comes off in D-1.
 
 ## Footage asked of the user (picture, parts A-E: `damage\star_shape_guide_2.png`)
-1. **`star-shape`** (`record --character JenkinsJob2 --label thief --label star-shape`; from this worktree: `dev` has no
+1. **`star-shape`** (`record --character JenkinsJob2 --label thief --label star-shape`, an elevated console, chat minimized: F7 starts, F8
+   stops, F12 marks a set; the bank checked afterwards with the `corpus-check` skill; from this worktree: `dev` has no
    JenkinsJob2 profile). One Stump or Dark Stump at a time, each cast its own press, about a second apart. Wanted for D-5; part E checks D-3's jump over.
    - **A** (84 casts; alone decides the lip rule): the bowl's right-hand slope (x 450-630; the left one, -450..-630, is its mirror and
      counts the same), the mob on the upper flat. From a third up, two thirds up and just under the edge: about 100 and about
