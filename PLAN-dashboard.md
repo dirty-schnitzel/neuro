@@ -4,15 +4,15 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-19 23:40
-- **Now:** step 2 (the dashboard on the replayer, no game but for G2.6) - waiting to start
+- **Updated:** 2026-12-20 01:30
+- **Now:** step 2 DONE 2026-12-20 (G2.3 missed on the picture's CPU and the paint p99 - accepted as measured by the user, (a); G2.6 with n 4 on the user's word); the card-mode rewrite next
 - **Running:** nobody
 - **Waiting on the user:** 1. who rewrites the card-mode step (D6, step 6, the step order; "Card mode first: what the rewrite must settle"): a short planner session beside step 2 (recommended: two things are to be measured) or the manager from the code alone 2. the word to file step 1's report into `docs/plans/dashboard/`
 - **Blocked by:** nothing
-- **Needs:** nothing for step 2 until G2.6 (the game, the user at the keyboard)
-- **Next:** step 2, Opus high, its prompt in "Session prompts" + "The manager's additions to step 2"; then card mode (step 6, rewritten first), not step 3: local mode is deferred (the user, 2026-12-19)
+- **Needs:** nothing
+- **Next:** the card-mode rewrite (D6, step 6, the step order) - it inherits step 2's picture cost (G2.3: 22.5 % of one core at 57 pictures a second on the real screen); then card mode, not step 3: local mode is deferred (the user, 2026-12-19)
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); the turn mark is in the tick record (`terms.turned`), so D-6's item 1 needs only `x_turn` / `x_move` / `x_back`; step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
-- **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed)
+- **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed); step 2 (2026-12-20, `dashboard-build`; report: "Step reports")
 <!-- /status -->
 
 ## Decisions in force
@@ -799,6 +799,57 @@ references with the new moves in play.
   0.555 ms against its 0.5). Run alone three times on each, alternating: `utility-build` 0862f12 over the line 1 of 3 (0.552),
   the merge 2 of 3 (0.507-0.544) - the line was marginal before the dashboard. On the user's acceptance its p50 line is 0.6 ms
   (a commit of its own; its file 158 passed). `bot speed` 15.7 ms (p90 17.2; not a row).
+
+### Step 2 (2026-12-19..20): DONE on `dashboard-build`; G2.3 missed on two rows, accepted as measured by the user
+Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step2\` (`g22_200*.`, `g22_all*` = G2.2; `cost_*.json` = G2.3;
+`shot_*` = the grabs; `g26_dash.txt` = the dashboard's own words in G2.6 / G2.7). New tools, each docstring its command:
+`tools\dash\gate_board.py` (`shot`, `g22`, `cost`), `tools\dash\make_assets.py`; `tools\dash\replay.py --picture-hz`.
+- **What was built:** `neuro/dash/view.py` (what each widget shows, as data, no Qt: the widgets format nothing, so its
+  `dump()` is the screen; its docstring holds the three reading rules - the drawn option, "played", the last shot),
+  `widgets.py` (the nine of D3, drawn as `mockup.py` draws them), `board.py` (ONE window in the mock-up's fixed layout,
+  the `Rim`; `card` / `local` / `window`: the picture widget, the mask, a plain window), `app.py` (`python -m neuro dash`:
+  the 60-a-second poll, the buttons by program and phase, down until the ack, "no answer" after 0.5 s; Record's own
+  start of `neuro record`; the Character button; Exit). `assets/dash/`: `palette.json` (the look's, with every entry's
+  source), `theme.json`, Press Start 2P + `OFL.txt` + `METADATA.pb`, `title.png` (522x244). `export.ps1` exports
+  `StatusBar.img` and `StatusBar3.img` (not run: it rewrites `cw-data\export`). **PySide6 is pinned as
+  `PySide6-Essentials==6.12.1`** (Qt's core modules; the full `PySide6` adds WebEngine and the add-ons, nothing here
+  uses them), installed into the main `.venv`. No snap, guard or focus handling (step 3's), but D1's own "the focus goes
+  back to the game" before Record's `rec_start` (`game_to_front`: SetForegroundWindow, nothing sent to the game).
+- **The child `record`:** a venv's `python.exe` is a launcher, so the bot's header names the launcher's CHILD: the
+  dashboard knows its `record` by the header's process id or that process' parent (`parent_of`, Toolhelp).
+- **G2.1 MET** (`tests/test_dash_board.py`, offscreen): every widget's rect equal to the mock-up's in all three modes, in
+  the L, no overlaps; no strip, X or grip; 0 top-level windows beside the board after every button was clicked.
+- **G2.2 MET on every tick** (`g22_all.json`): a random 200 (`g22_200.json`: 0 mismatches) held 1 tick with acts and none
+  of the 5 "drawn shot not played", so the whole hunt was dumped: 17,647 of 17,647 ticks, 0 mismatches (13,458 decision
+  ticks, 148 with acts, 5 not played, 445 with key events); the Log 220 of 220 lines in order, 0 repeated, 0 lost; the
+  Keys 480 of 480 events, 0 repeated; every press lit its key. Compared with `ticks.jsonl` read and formatted by the gate
+  itself, not by `view.py`.
+- **G2.3 MISSED on two rows** (the real FHD screen, 10 minutes each, the replayer feeding): no picture (`local`) CPU
+  **5.9 %** (<= 10: met), whole-window paint p50 2.50 / **p99 5.24** / max 26.9 ms (<= 5: missed); with the picture at
+  58 a second (`card`, 57 a second painted) CPU **22.5 %** (<= 15: missed), paint p50 2.32 / **p99 5.78** / max 54.3 ms.
+  The cause: the gate came from M4's offscreen run (paint p50 0.46 ms); our own work per picture is ~0.4 ms (the two
+  3 MB copies and the BGR -> ARGB drawing, offscreen), the rest is the real screen's flush - ~2.9 ms of CPU a picture.
+  **The user, 2026-12-20: "(a)"** - accepted as measured; the picture's cost goes to the card-mode rewrite (its step 6
+  allows 20 %; e.g. the picture through OpenGL), the 5.24 ms p99 stays a finding.
+- **G2.4 MET** (tests): every theme colour an entry of `assets/dash/palette.json` with its source; no colour literal in
+  the code; the font's licence beside it; `StatusBar.img` in `export.ps1`.
+- **G2.5 MET:** the real screen grabbed beside the mock-up (`shot_card_400s_screen_beside_mockup.png`) - **the user,
+  2026-12-20: "MATCHED"**. The gear is step 7's; buttons not offered are dimmed.
+- **G2.6 MET with n 4** (live, JenkinsJob2, `--mode window` on the ultrawide; the user: "proceed with 4"): one click ->
+  recording filed with `ui-recording` and JenkinsJob2's profile text; the child up 0.90-0.98 s after the click, the
+  recording started **1.45 / 1.46 / 1.49 / 1.52 s** after it; after each Rec stop the child quit (code 0), no process
+  left; with `serve` running no child was started.
+- **G2.7 MET** (the user: "all pass"): Notepad on the running bot's own file and on the `--character`'s without a bot;
+  orange on a bad file and back.
+- **Found, not fixed:** (1) **a bank name collision:** `incoming\20261220_010642_1` was NOT ADDED - its stay's name
+  `2026-12-20_0106_ui-recording_traveling_0m01s_s00` (minute + labels + length) is the one `20261220_010635_1` took
+  7 s before; it waits in `incoming\` (`tools/data/corpus.py`'s naming, not the dashboard's; nothing touched). (2) The
+  one recording with `serve` running (`2026-12-20_0109_traveling_0m03s_s00`) has no `ui-recording` label: started by
+  F5, or the button's `rec_start` refused because a click on a window on THIS PC takes the game's focus ("ignored: the
+  game isn't the focused window") - local mode's focus given back is step 3's (deferred); card mode does not have it.
+  (3) The game window does not follow a moved dashboard: by design - the snap is step 3's (deferred).
+- **Tests:** `tests/test_dash_board.py` 16 + the CLI's and the channel's files: 144 passed. No `bot speed` row (nothing of
+  the bot changed but `neuro/__main__.py`'s dispatch to `neuro dash`; the bot imports no PySide6).
 
 ## Questions for the user
 **1. Card mode first: what the rewrite must settle (ANSWERED 2026-12-19: option (c), the user's words in "Decisions
