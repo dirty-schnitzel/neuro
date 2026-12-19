@@ -6,8 +6,8 @@ automatically plays in a 2D combat game setting, specifically MapleStory; and to
 effectiveness of AI models and other software solutions in mimicking human gameplay. The focus is strictly the
 software and its performance: the loss of characters, items or play time is secondary.
 
-The current state and the next step are in HANDOFF.md, loaded at the end of this file. Where everything else
-lives: the last section.
+The state across the plans and the next step are in HANDOFF.md, loaded at the end of this file; a running plan's
+own state is its status block, the plan's first lines. Where everything else lives: the last section.
 
 ## Working with the user
 - Senior Python test-automation dev (Windows, infra, security QA). Wants evidence - logs, frames, numbers - and
@@ -17,16 +17,23 @@ lives: the last section.
   sentences: standard software terms are fine. Define a plan's own labels (L5, carry-over 2, stop rule 4) and
   game-specific terms the first time they appear. Lead with the decision the user must make. Do not copy the
   compressed style of HANDOFF.md or the plans.
-- Hard problems run as three kinds of session. A planner (Fable, max) measures and prototypes first, then writes
-  PLAN-<topic>.md with a gate per step, stop rules and session prompts: PROPOSED until the user's OK, nothing
-  built in neuro/. An executor (Opus, or Fable at medium) follows the plan's steps and gates exactly and stops with numbers
-  when one fails - no workarounds. When its question to the user is about cases that can be seen, it draws a
-  picture sheet of exactly those cases and names its path in the plan (the user, 2026-11-26: not required - a
-  question with nothing to show needs none). A plan manager (Opus, medium) runs beside the executors from the plan's
-  review to its last step, so that small things never cost an executor's big context: it explains the plan and
-  each step's findings, records the user's answers, writes the step prompts and worktrees, re-checks a step's
-  numbers, makes small doc fixes and merges on the user's word (claude_architecture.md section 3, "The plan
-  manager"). Redoing a whole pillar: REWORKS.md first.
+- Work runs in five kinds of session (claude_architecture.md section 10). Redoing a whole pillar: REWORKS.md first.
+  - **Exploratory** (any model): a subject is explored until it is ripe for a plan session.
+  - **Planner** (Fable, high or max): measures and prototypes first, then writes PLAN-<topic>.md with a gate per
+    step, stop rules and session prompts: PROPOSED until the user's OK, nothing built in neuro/.
+  - **Manager** (Opus, medium; `/manager PLAN-<topic>.md`): one per plan, beside its executors from the plan's
+    review to its last step, so that small things never cost an executor's big context. It keeps the plan's
+    status block true. Its duties: the `manager` skill.
+  - **Executor** (Opus, or Fable at medium): follows the plan's steps and gates exactly and stops with numbers
+    when one fails - no workarounds. When its question to the user is about cases that can be seen, it draws a
+    picture sheet of exactly those cases and names its path in the plan (the user, 2026-11-26: not required - a
+    question with nothing to show needs none).
+  - **Director** (Opus, medium; `/director` in a fresh session): reads every running plan's status block - one
+    status table, the user's actions in order, how the plans affect each other.
+- Plans, for every session. A plan's live copy is on its home branch (the status block's **Home** line); other
+  branches carry older copies: check before reading or citing one. Never read a plan whole: the status block,
+  "Decisions in force" and the open step; grep the rest. A session that works on a plan writes its state into
+  the plan, not into HANDOFF.md; the director writes the plan's row.
 - A planner delegates every measurement it expects to take 3 or more calls (a new script that will need
   re-runs and fixes) to a subagent (Opus or Sonnet, medium): each of its own calls re-reads its whole context,
   ~350K late in a session. A one-call check stays inline, and so does design reasoning. The brief: the
@@ -38,7 +45,7 @@ lives: the last section.
 - Discussing a plan session before it runs, Claude helps the user structure it: the goal in the user's words,
   the requirements (what it must output, how good, how fast), what is decided and what is left to the session,
   the user's game knowledge it needs, and what the user supplies first (footage, answers). Claude asks for a
-  missing piece rather than filling it in.
+  missing piece rather than filling it in. The result is the plan session's prompt, `docs/prompts/<topic>-plan.md`.
 - An executor session whose gates Claude can check itself is started with `/goal <condition>`.
 - Do no work that a later step of the plan replaces.
 
@@ -46,7 +53,10 @@ lives: the last section.
 - Code: work on a side branch; commit and push there without asking once its tests are green. The user merges into
   `dev` and `main`. Never commit to or rewrite `main`. A big change starts on a new branch.
 - Docs only (HANDOFF.md, CLAUDE.md, `.claude/rules/`, plans, `docs/`): commit and push straight on `dev`, no
-  pytest needed.
+  pytest needed. A running plan's file is committed alone, on its home branch: `git commit -- PLAN-<topic>.md`.
+  Never `git add -A` in a worktree another session works in.
+- The main folder can be behind `origin/dev`: when the current state matters, `git fetch` and read
+  `git show origin/dev:HANDOFF.md`.
 - Commit subjects stay under 72 characters; the details go in the body.
 - No Claude attribution of any kind in commits or PRs. The commit email stays the GitHub no-reply address set in
   .git/config.
@@ -133,8 +143,9 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 |---|---|---|
 | Rules that stay true | CLAUDE.md (this file, under 200 lines) | every session |
 | Rules for one area | `.claude/rules/*.md` | when that area's files are touched |
-| The current state and the next step | HANDOFF.md (under 150 lines) | every session (imported below) |
-| A plan and its progress | PLAN-<topic>.md | when working on it |
+| The current state across the plans, and the next step | HANDOFF.md (under 150 lines and 15,000 characters; a running plan's row is written by `/director`) | every session (imported below) |
+| A plan, where it stands now (the status block on top, kept by its manager) and its open step | PLAN-<topic>.md | when working on it |
+| A closed step's report, moved word for word (`tools/claude/file_step.py`) | `docs/plans/<topic>/` | on demand |
 | A prompt for a session that has no plan | `docs/prompts/` | when run |
 | The game's rules: our footage > meowdb's Classic World guides > v83 code | `docs/game_rules.md`; what meowdb says: `docs/meowdb.md` | on demand |
 | How a tool works | its docstring or README | on demand |
