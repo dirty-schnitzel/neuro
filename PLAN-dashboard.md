@@ -843,10 +843,11 @@ Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step2\` (`g22_200*.`, `g22_all
   orange on a bad file and back.
 - **Found, not fixed:** (1) **a bank name collision:** `incoming\20261220_010642_1` was NOT ADDED - its stay's name
   `2026-12-20_0106_ui-recording_traveling_0m01s_s00` (minute + labels + length) is the one `20261220_010635_1` took
-  7 s before; it waits in `incoming\` (`tools/data/corpus.py`'s naming, not the dashboard's; nothing touched). (2) The
-  one recording with `serve` running (`2026-12-20_0109_traveling_0m03s_s00`) has no `ui-recording` label: started by
-  F5, or the button's `rec_start` refused because a click on a window on THIS PC takes the game's focus ("ignored: the
-  game isn't the focused window") - local mode's focus given back is step 3's (deferred); card mode does not have it.
+  7 s before; it waits in `incoming\` (`tools/data/corpus.py`'s naming, not the dashboard's; nothing touched) - **the
+  user, 2026-12-20: not to be fixed** ("lets skip fixing this"). (2) The one recording with `serve` running
+  (`2026-12-20_0109_traveling_0m03s_s00`) has no `ui-recording` label: the button's click took the game's focus, serve's
+  focus guard refused the start, and the user pressed F5 - **the user, 2026-12-20: not to be fixed, "non issue in card
+  mode"** (local mode's focus given back stays step 3's, deferred).
   (3) The game window does not follow a moved dashboard: by design - the snap is step 3's (deferred).
 - **Tests:** `tests/test_dash_board.py` 16 + the CLI's and the channel's files: 144 passed. No `bot speed` row (nothing of
   the bot changed but `neuro/__main__.py`'s dispatch to `neuro dash`; the bot imports no PySide6).
