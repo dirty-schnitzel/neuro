@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2 amended 2026-12-19: PROPOSED until the user's OK**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-19 23:50, written by the amendment session of phase 2 (a planner; this plan has no live manager)
+- **Updated:** 2026-12-19 23:55 (the plan manager, started today; the amendment of phase 2 is being reviewed with the user)
 - **Now:** M4a (phase 2: the second PC's key path made trustworthy) - waits for the amendment's OK
 - **Running:** nobody
 - **Waiting on the user:** 1. The OK of the amendment of 2026-12-19 with its decisions D1-D5 ("Phase 2 as it turned out", 7). 2. Then about an hour at both PCs for M4a
