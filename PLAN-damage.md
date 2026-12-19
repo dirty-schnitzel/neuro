@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-19 22:40
 - **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, a 1-px grid's tie-break on a plateau (-3..+2); the step's own tool fits 0, which misses; thin footage ("Step D-5, measured", "Where the step stands", the manager's re-check)
 - **Running:** nobody
-- **Waiting on the user:** 1. D-5's slopes footage: (a) record the drill again - part A about 40 casts, one mob at a time; part E 10 crossings from above, 10 from below, half from still ("Footage asked of the user"); (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
+- **Waiting on the user:** 1. D-5's slopes footage: (a) record again - the user asked 2026-12-19 for a simpler drill, PROPOSED under "Footage asked of the user" (15 sets, about 60 casts, label `slope-drill`), to OK and record; (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
 - **Blocked by:** footage, if the user chooses (a)
 - **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
 - **Next:** D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
@@ -537,6 +537,18 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
    - **E** (20; added for answer 5, split after D-3): getting past a Stump ON the slope, then turn and shoot. From above 10, from below 10; in each, 5
      walking at it from two or more Stump widths away and 5 starting still, right beside it (under one width, 35-45 px: where the bot
      stood at six of D-3's seven jumps, all forecast to touch). In the second five the user does what they would really do, a step back first included.
+   - **The drill, simplified on the user's request (2026-12-19: "one side only, just mirror", "less passes for the same hit", "break down
+     by where I stand and where the mob is", "I don't mind hurting the quality here a little bit"). PROPOSED by the manager, not yet OK'd;
+     it replaces A-E for D-5's second recording.** Label `slope-drill` (`--label thief --label slope-drill`). A set = ONE mob, up to 4 casts
+     from one standing spot: 2 ground shots, 2 jump-shots straight up; each its own press, a second apart, a second still before the
+     first; only one mob within reach; F12 before a set (the record's note key; whether D-5's tools read it: not checked). Either slope
+     counts, the mob's distance is taken as it comes (the tools measure it). Spots 1-4 and C as in the guide picture's panels A and C.
+     15 sets, about 60 casts: **mob on the upper flat** from spot 2, 3, 4 - three mobs each (9 sets: the lip, 9 mobs where the first
+     capture had 2), from spot 1 one set; **mob on the slope** from the bowl's floor 1 set, from lower on the slope 1 set, from C (the mob
+     close under the edge) 2 sets; **mob in the bowl** from C 1 set. Dropped: B (the 60 px step: the lip stays unchecked on a step), D, E
+     (the crossings: the forecast's still mob is already shown by 12 jumps; starts from still stay at one case), the flat-on-flat cells,
+     slope-down-at-the-bowl (38 / 39 hits in the first capture). The manager's arithmetic from the proposed lip line (not measured): the
+     hit / dry flip lies near 67 px below the edge for a mob 100 px past it, 49 px for 220 - between spots 2 and 4.
 2. Welcome, blocking nothing: 30 minutes of JenkinsJob2 farming Perion Street Corner (more steps, more close mobs);
    `--label knock-direction`: a mob walking into our back, we into a mob's back, a dozen each, standing still.
 
