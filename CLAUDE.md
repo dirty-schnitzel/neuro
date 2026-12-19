@@ -21,14 +21,14 @@ own state is its status block, the plan's first lines. Where everything else liv
   - **Exploratory** (any model): a subject is explored until it is ripe for a plan session.
   - **Planner** (Fable, high or max): measures and prototypes first, then writes PLAN-<topic>.md with a gate per
     step, stop rules and session prompts: PROPOSED until the user's OK, nothing built in neuro/.
-  - **Manager** (Opus, medium; `/manager PLAN-<topic>.md`): one per plan, beside its executors from the plan's
+  - **Manager** (Opus at high or Fable at medium; `/manager PLAN-<topic>.md`): one per plan, beside its executors from the plan's
     review to its last step, so that small things never cost an executor's big context. It keeps the plan's
     status block true. Its duties: the `manager` skill.
   - **Executor** (Opus, or Fable at medium): follows the plan's steps and gates exactly and stops with numbers
     when one fails - no workarounds. When its question to the user is about cases that can be seen, it draws a
     picture sheet of exactly those cases and names its path in the plan (the user, 2026-11-26: not required - a
     question with nothing to show needs none).
-  - **Director** (Opus, medium; `/director` in a fresh session): reads every running plan's status block - one
+  - **Director** (Opus, high; `/director` in a fresh session): reads every running plan's status block - one
     status table, the user's actions in order, how the plans affect each other.
 - Plans, for every session. A plan's live copy is on its home branch (the status block's **Home** line); other
   branches carry older copies: check before reading or citing one. Never read a plan whole: the status block,
