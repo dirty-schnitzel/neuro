@@ -3,7 +3,9 @@ draws (the offset and the turn tap limited to what fits the target) and with tod
 (the style's pool at that tier): the chord's offset, its two holds, the turn tap's lead - medians, p10 / p90, and the
 AUC of telling one from the other (0.5 = not at all). The likeness gate itself is PLAN-motor M2's.
 
-    python tools/brain/damage_hands.py      -> .../damage/proto/hands.txt
+    python tools/brain/damage_hands.py      -> .../damage/proto/hands.txt   (from a copy of commit 0bf444a: damage_proto.py)
+
+The real brain's fitted draws since step D-2: tools/brain/damage_fitted.py hands.
 """
 import sys
 from pathlib import Path

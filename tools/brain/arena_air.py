@@ -1,13 +1,13 @@
 """PLAN-utility "2b-0, the close", part h: THE ARENA'S CASTS AT NOTHING UNDER THE BAND, traced - nothing is fixed.
 The arena's simulated game (tests/arena.py) judges a throw by the star's band from our x and feet where it takes the
 attack key; the brain offered that shot by the same band from where it FORECAST the key would find us (`x_cast`, the
-jump's rise at the hands' median chord offset). For every cast of the gate's runs this compares the two.
+jump's rise at its chord's offset). For every cast of the gate's runs this compares the two.
 
     python tools/brain/arena_air.py [--seconds 600] [--seeds 1 2 3] [--out FILE]
 
-A cast = the last shot handed over before it (its option's target; the forecast of our x for that shot - `x_cast`, a
-moving jump-shot's `x_move` since PLAN-utility 2b-1b, a backward one's `x_back`; the forecast rise; "a turn" = the
-shot had to turn first). At the
+A cast = the last shot handed over before it (its option's target; the forecast of our x for that shot - the option's
+`x`: for a jump-shot where its span's middle offset finds us (PLAN-damage D3) -; the forecast rise: the jump's curve at
+the offset the Motor drew; "a turn" = the shot had to turn first). At the
 moment the game takes the key: our x, our feet above the floor, the target's place. A cast at nothing (no mob in the
 band) gets ONE cause, the first that holds:
   its mob gone        the target dying or dead by then (our star in flight killed it)
@@ -90,12 +90,8 @@ def run(who, seed, seconds):
                 sh, side = o.data["shot"], o.data["side"]
                 mx = next((m["x"] for m in ar.mobs if m["id"] == o.data["target"]), None)
                 plays.append({"t": tk, "what": p.what, "name": sh.name, "side": side, "target": o.data["target"],
-                              "x": (s.x_back.get(side, s.x_cast) if sh.back else
-                                    getattr(s, "x_move", {}).get(side, s.x_cast) if sh.moving else
-                                    getattr(s, "x_turn", {}).get("jump" if sh.jump else "ground", s.x_cast)
-                                    if o.data.get("turn") and not sh.held else s.x_cast),
-                              "turn": bool(o.data.get("turn")), "mob_x": mx,
-                              "rise": s.rise_back if sh.back else s.rise if sh.jump else 0.0,
+                              "x": o.data["x"], "turn": bool(o.data.get("turn")), "mob_x": mx,
+                              "rise": s.f.rise((p.handle.draw or {}).get("off", 0.0)) if sh.jump else 0.0,
                               "floor_y": s.floor_y})
             if not go:
                 break

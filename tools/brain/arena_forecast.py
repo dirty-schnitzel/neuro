@@ -1,11 +1,10 @@
 """PLAN-utility 2b-1b: THE BRAIN'S FORECAST OF OUR X AGAINST THE ARENA'S BODY, shot by shot - nothing is fixed here.
 For every shot handed to the Motor in the gate's runs (tests/arena.py): where the brain forecast the game would take
-its attack key (`x_cast`; a moving jump-shot's `x_move[side]`, a backward one's `x_back[side]`, and - the sixth change -
-`x_turn` of a jump-shot in place or a ground shot that must TURN first: named ", a turn") and - a moving
+its attack key (the chosen option's `x`: a jump-shot's, where its span's middle offset finds us - PLAN-damage D3 -; a
+shot that must TURN first is named ", a turn") and - a moving
 jump-shot - where its hop would take off (`x_off[side]`: what `_room` judges the floor's end from), against where the
 simulated body really was at those two moments (the gesture's own jump key-down + `us.takeoff_lag_s`; its first
-cast's key-down + `us.takeoff_lag_s`). A Situation without `x_move` / `x_off` (the code before 2b-1b) or without `x_turn` (before
-its continuation) is read by its `x_cast`.
+cast's key-down + `us.takeoff_lag_s`).
 
     python tools/brain/arena_forecast.py [--seconds 600] [--seeds 1 2 3] [--out FILE]
 
@@ -71,11 +70,10 @@ def run(who, seed, seconds):
                 name += ", a turn" if turn else ""
                 body = ("in the air" if s.place != "stand" else "a swing" if s.swing_until > tk else "free")
                 key = "its walk key down" if s.walk == side else "the other walk key down" if s.walk else "no walk key"
-                x_key = (s.x_back.get(side, s.x_cast) if p.what == "back_shot" else
-                         getattr(s, "x_move", {}).get(side, s.x_cast) if p.moving else
-                         getattr(s, "x_turn", {}).get("jump" if p.what == "jump_shot" else "ground", s.x_cast) if turn
-                         else s.x_cast)
-                x_off = getattr(s, "x_off", {}).get(side, s.x_cast) if p.moving else None
+                ch = next((x["chosen"] for x in ar.brain.log.get("choices", ()) if x["goal"] == "combat"), None)
+                o = next((o for o in ar.brain.combat.opts if o.name == ch and o.data.get("do") == "shot"), None)
+                x_key = s.x_cast if o is None else o.data["x"]
+                x_off = s.x_off.get(side, s.x_cast) if p.moving else None
                 end = s.floor_hi if side > 0 else s.floor_lo
                 rows.append({"who": who, "seed": seed, "t": round(tk, 3), "name": name, "side": side,
                              "how": f"{body}, {key}", "x": s.x, "x_key": x_key, "x_off": x_off, "h": p.handle,

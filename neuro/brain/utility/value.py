@@ -6,6 +6,9 @@ RHO = our EXP a second on this map: the average over the last `window_s` (120 s)
 run is that old the part of the window it has not seen counts at the START value - the style file's EXP a second for
 that recorded character on that map, or with none half the map's best platform rate (`start_rate`). It is what a
 second is worth: every comparison scales with the map by it.
+  A WINDOW THAT HOLDS NO EXP STEP says nothing of what a second is worth here (a long lull, a walk, the run's
+  start): rho is the start value then, not 0 - at 0 the brain priced neither a touch nor a second until the next EXP
+  (PLAN-damage D-2; measured there beside "never under the start value").
   The HUD's EXP points only rise. A fall is a level-up (the points start again: nothing gained, nothing lost) - or
   a misread: a rise taken back in full within MISREAD_S is dropped again.
 THE PRICE OF AN URGE (`price`): an urge says what EXP does not show (HP is low). It is priced at rho, but never
@@ -45,7 +48,7 @@ class Rho:
         while self.steps and self.steps[0][0] <= t - self.window_s:
             self.gained -= self.steps.popleft()[1]
         unseen = max(0.0, self.window_s - (t - self.t0))
-        self.value = (self.gained + self.start * unseen) / self.window_s
+        self.value = (self.gained + self.start * unseen) / self.window_s if self.steps else self.start
         return self.value
 
     def price(self) -> float:

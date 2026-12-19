@@ -56,7 +56,7 @@ SECTION_5 = {
                    "mob.{k}.touch_damage", "mob.{k}.knockback_at", "mob.{k}.body_box", "mob.{k}.anim_s", "mob.speed_x"],
     "a mob kind: its look-alike poses": ["mob.{k}.alike"],
     "the map": ["map.bounds", "map.spawn_points", "map.portals", "map.town", "map.cloud"],
-    "the game": ["game.gravity", "game.fall_cap", "game.drag", "game.walk_force"],
+    "the game": ["game.gravity", "game.fall_cap", "game.drag", "game.walk_force", "game.walk_start_s"],
     "a drop's life, the bob, the fade-in, die1": ["drop.life_s", "drop.bob_period_s", "mob.fade_in_s", "mob.{k}.die_s"],
 }
 

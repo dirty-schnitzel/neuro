@@ -52,7 +52,8 @@ USER = {
     "BZ-M3": "20261127_235920_1#2",
 }
 BOT = {"bot-2": "utility_step2", "bot-2a": "utility_step2a", "bot-2b": "utility_step2b",
-       "bot-2b1": "utility_step2b1", "bot-2b1b": "utility_step2b1b", "bot-2b1b_2": "utility_step2b1b_2"}
+       "bot-2b1": "utility_step2b1", "bot-2b1b": "utility_step2b1b", "bot-2b1b_2": "utility_step2b1b_2",
+       "bot-d4": "damage_d4"}
 LOOK_S, TOUCH_DY = 0.6, 60.0
 
 _src = {}

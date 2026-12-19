@@ -44,9 +44,8 @@ class Utility:
             c = Combat(style, cfg, hz, registry, profile, self.likeness, hands)
             self.combat = c if c.shots else None
         self.look = Look(registry, profile, area, graph)
-        if self.combat is not None:             # the chord's offset at our swing's tier: the jump-shot's box
+        if self.combat is not None:             # the chord's median offset at our swing's tier: the next cast's moment
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
-            self.look.back_of = self.combat.back_off        # ... and the backward one's: its own box
             self.look.hand_of = self.combat.gaps            # the hands' medians: a moving jump-shot's own forecast
         goals = list(self.potions.values()) + ([self.combat] if self.combat is not None else [])
         self.tiers = Tiers(goals, style, hz, self.likeness)
