@@ -36,16 +36,14 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              us is not hit by a throw to that side, however far its body reaches past us - it is the other side's
              target, a turn; one at our x exactly is both sides'). `box`: from our x and feet NOW. Empty while we
              are not seen.
-    box_floor, box_jump   THE BOX A SHOT WILL HAVE (step 2), from where we will stand: `box_floor` at the height of
-             the floor under us (`floor_y`: standing, our feet; in the air, the surface of the floor we left at our
-             x) - a ground shot's; `box_jump` at our feet's height WHERE THE GAME TAKES THE ATTACK KEY of a
-             jump-shot: the floor less the jump's own rise by then (`rise` = `OurFacts.rise`: the jump's curve -
-             the registry's take-off speed and gravity - at the chord's offset). So a mob on the platform above,
-             far out, is inside a jump-shot's box and outside a ground shot's, and a low mob close by is inside a
-             ground shot's only.
-             Both are taken from `x_cast`, where the next cast's key will find us (the body's free moment + the
-             player's gap + the chord's offset + `OurFacts.at_key`), for a shot that walks no further - the jump-shot
-             in place, the ground shot, the hold - and so LETS A WALK KEY THAT IS DOWN GO at once: sent within a tick
+    box_floor, rise, x_cast   WHERE A SHOT WILL BE CAST FROM (step 2): `box_floor` = the band from `x_cast` at the
+             height of the floor under us (`floor_y`: standing, our feet; in the air, the surface of the floor we left at our
+             x) - a ground shot's. A jump-shot has no box here: its band is asked for at every offset THE HANDS HOLD
+             (Combat's `aims`; PLAN-damage D3), our feet up by the jump's own curve at each (`OurFacts.rise`: the
+             registry's take-off speed and gravity); `rise` = that at the hands' median offset.
+             `x_cast` = where the next cast's key will find us (the body's free moment + the player's gap + the chord's
+             median offset + `OurFacts.at_key`), for a shot that walks no further - the jump-shot in place, the ground
+             shot, the hold - and so LETS A WALK KEY THAT IS DOWN GO at once: sent within a tick
              period (this tick's work + the Motor's dither; the bot's run: 0.009-0.061 s), every key acting `at_key`
              after it is sent, on the picture's clock. From our x: our sideways speed for as long as we still fly (a
              landing stops us); a walk key that is down walks us only while the body is FREE and the key is down -
@@ -56,11 +54,10 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              capture: a median 16, 13-20), not past the attack key's moment. Not the tracker's speed on the ground:
              just after a landing it still holds the hop's (PLAN-utility 2b-1b, "the forecast at the landing": 12
              casts 17-67 px off).
-    box_move, x_move, x_off   A MOVING JUMP-SHOT'S OWN FORECAST, to each side {-1, +1} (PLAN-utility 2b-1b): the
-             gesture walks before its hop and the hop carries us on, at the walk speed throughout (`us.hop_px` is the
-             walk speed x the air time). `x_off[side]` = where the hop will TAKE OFF - what the floor's end is judged
-             from (Combat's `_room`); `x_move[side]` = where the game takes its attack key; `box_move[side]` = the
-             band from there at the jump's rise (a mob we will have passed by then is no target: the near end).
+    x_off    A MOVING JUMP-SHOT'S OWN FORECAST, to each side {-1, +1} (PLAN-utility 2b-1b): the gesture walks before its
+             hop: `x_off[side]` = where the hop will TAKE OFF - what the floor's end is judged
+             from (Combat's `_room`), and where the hop carries us on from at the walk speed (`us.hop_px` is the walk
+             speed x the air time) up to the attack key (Combat's `aims`).
              The walk: from our x where we land (in the air: our sideways speed until the landing) we walk to that
              side from the moment its walk key is down AND the body is free (a swing on the ground pins us) until
              the take-off = the jump key + `us.takeoff_lag_s`. The jump key: handed over before the body is free
@@ -68,35 +65,27 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              the standing one's without; with the body free it follows the decision by the hands' reaction (less
              half a frame period: the Motor's own) and - the walk key not down - by the gesture's own lead, the walk
              key's down before the jump key. The walk key: down already (as our keys were sent), or the gesture's
-             own press, its lead before the jump key. Then the hop up to the attack key: the chord's offset, on the
-             picture's clock (`at_key` less the take-off lag). Every time is the hands' median (`Look.hand_of`:
+             own press, its lead before the jump key. Every time is the hands' median (`Look.hand_of`:
              Combat.gaps) or the registry's; their spread is the style's margin (`edge_px`).
-    turn, x_turn, box_turn   A SHOT THAT MUST TURN FIRST - the jump-shot in place and the ground shot to the side we do
-             not face (`turn` = that side, 0: we face none) - walks too: its own TURN TAP is a walk key, down from
-             its lead before the gesture's anchor (a jump-shot's jump key, a ground shot's attack key) until the hand
-             lets it go. `x_turn["jump"]`, `x_turn["ground"]` = where the game takes that shot's attack key;
-             `box_turn[...][turn]` = the band from there (a jump-shot's at the jump's rise): the turning shot's
-             band, its near end and its punch zone read that place, the shots that need no turn keep `x_cast`.
-             The walk, from where we land: on the ground from the tap's down (not before the body is free: handed
-             over with the anchor "free" the anchor follows the free moment by the hands' gap) to its up, at the
-             latest the take-off (the jump key + `us.takeoff_lag_s`) or - a ground shot - its attack key (the swing
-             pins us); a tap still down at the take-off makes the jump travel (PLAN-motor M3): the hop carries us
-             on to the attack key (the chord's offset, as a moving shot's). Seconds walked = the MEDIAN over the
-             hands' own turning instances of that gesture (`Look.hand_of`: `turn` - each one's walk key's lead and
-             up), the lag and the speed the registry's (`turn_walk`); hands with none: no walk.
+    turn, x_turn, box_turn   A GROUND SHOT THAT MUST TURN FIRST, to the side we do not face (`turn` = that side, 0: we
+             face none), walks too: its own TURN TAP is a walk key, down from its lead before the attack key until the
+             hand lets it go. `x_turn` = where the game takes the attack key; `box_turn[turn]` = the band from there:
+             the turning shot's band, its near end and its punch zone read that place. The walk, from where we land:
+             from the tap's down (not before the body is free: handed over with the anchor "free" the anchor follows the
+             free moment by the hands' gap) to its up, at the latest the attack key (the swing pins us). Seconds walked
+             = the MEDIAN over the hands' own turning instances (`Look.hand_of`: `turn` - each one's walk key's lead and
+             up), the speed the registry's (`turn_walk`); hands with none: no walk. (A turning jump-shot's tap is
+             Combat's: which of the hands' taps depends on the mobs - `tap`, PLAN-damage D3.)
     drift    the side a jump made now could travel to although it is "in place": a walk key that is DOWN as our keys
              were sent, or that the Motor has PLANNED and not yet let go (`expect.walking`: a turn tap handed over
              a tick ago) - -1 / +1, 0: none. The jump keeps the walk's direction at its take-off (PLAN-motor M3; 2b-1's
              live run, 29.86 s: a tap let go 0.04 s before the jump key, 80 px travelled).
-    box_back THE BOX OF A BACKWARD JUMP-SHOT to each side (PLAN-utility step 2a: the hop goes away from the side
-             shot), {-1, +1}: from `x_back[side]` = `x_cast` less the hop's progress by its attack key - walk speed
-             x its own chord's offset, less what `x_cast` holds of a move that way already (walking away) - at the
-             jump's rise at that key (`rise_back`: the curve at its own offset); the mob must ALSO be in front of
-             our feet where we stand at the decision - the box's near end at `x_cast`, its centre not behind us
-             there: a mob behind us that the hop carries us onto, "in front" by its cast, is no target (the user,
-             2026-12-12). Empty with no backward shot (`Look.back_of`).
     depth(i, x0, y0, side)   how deep mob i's body is inside the band of that side from (x0, y0), px (a shot's chance
              falls over the style's margin as this gets shallow: value.chance)
+    in_band(x0, y0, side)    the mobs a throw to that side from (x0, y0) can hit, nearest first (the band, the near end)
+    surface(xs)              the height (y) of the floor under us at each of those x - on a slope it changes; where the
+             floor has none, or no graph is known: `floor_y` (the step away and the jump over a mob ask it: Combat)
+    mob_ok   the seen live mobs (what any box is made of)
     level    THE MOBS AT THE FLOOR'S HEIGHT, either side, nearest first from `x_cast` - indices of the seen live mobs
              whose feet are 75 px above to 110 px below the floor under us (`OurFacts.level`: the up-and-down span of
              the tracker's rectangle, `us.throw_box`) and whose body is within the reach. What a cast FROM THE GROUND
@@ -108,7 +97,6 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
     loop the user's): held = the keys down; walk = the walk key down (-1 / +1 / 0); moving = a walk key was down
     in the last second (the habit's context: B5); casts = the casts that began since the last tick [(when, by the
     held key, in a jump)] - an attack key-down with no swing running, and the held key again at each swing's end;
-    rise = how far our feet are above the floor where the game takes a jump-shot's attack key;
     swing_until / air_until / free_at = until when a swing runs, we are in the air, and the later of the two.
     With the Motor's expectations handed in (`expect`: live, on the run's clock) those three are the Motor's - it
     knows the keys PLANNED, not only the ones sent.
@@ -138,7 +126,7 @@ FACTS = {"walk_speed": "us.walk_speed", "climb_speed": "us.climb_speed", "jump_s
          "air_s": "us.air_s", "apex_px": "us.apex_px", "hop_px": "us.hop_px", "swing_s": "us.swing_s",
          "reach": "us.throw_px", "punch_px": "game.punch_px", "punch_back_px": "game.punch_back_px",
          "gravity": "game.gravity", "drag": "game.drag", "walk_force": "game.walk_force",
-         "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
+         "walk_start_s": "game.walk_start_s", "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
          "attack_speed": "us.attack_speed"}
 OUT = -INF                                  # `band_depth` of a body that is not inside the band sideways
 
@@ -175,21 +163,15 @@ def walk_on(v0: float, force: float | None, top: float, dt: float) -> tuple:
     return v0 * up + force * up * up / 2 + top * (dt - up), top
 
 
-def turn_walk(taps, cap: float, end: float, hop_s: float | None) -> float:
-    """How long a turning shot's own turn tap walks us before the game takes its attack key, s: the median over the
-    hands' instances `taps` [(the walk key's lead before the anchor, its up after it), ...] (the module's text).
-    `cap`: the tap's walk cannot begin earlier than this before the anchor (the body is not free); `end`: the
-    anchor -> the moment the ground walk ends at the latest (a jump-shot: the take-off lag; a ground shot: 0);
-    `hop_s`: the take-off -> the attack key taken, walked on in the air by a tap still down at the take-off (None:
-    no jump)."""
+def turn_walk(taps, cap: float) -> float:
+    """How long a turning ground shot's own turn tap walks us before the game takes its attack key, s: the median over
+    the hands' instances `taps` [(the walk key's lead before the anchor, its up after it), ...] (the module's text).
+    `cap`: the tap's walk cannot begin earlier than this before the anchor (the body is not free)."""
     out = []
     for lead, up in taps:
         down = -lead
         up = max(up, down + MIN_GAP)            # (as the gesture plays it: motor/gestures.events)
-        w = max(0.0, min(up, end) - max(down, -cap))
-        if hop_s is not None and down < end <= up:
-            w += hop_s
-        out.append(w)
+        out.append(max(0.0, min(up, 0.0) - max(down, -cap)))
     n = len(out)
     if not n:
         return 0.0
@@ -213,6 +195,7 @@ class OurFacts:
     gravity: float | None = None
     drag: float | None = None               # the walk's drag, px/s^2: a walk key let go slides us v^2 / (2 drag)
     walk_force: float | None = None         # ... and its push, px/s^2: a walk key down speeds us up to the walk speed
+    walk_start_s: float | None = None       # ... which begins this long after the key acts, s
     takeoff_lag_s: float | None = None
     cast_lag_s: float | None = None
     speed: float | None = None
@@ -310,20 +293,23 @@ class Situation:
     mob_half: np.ndarray = field(default_factory=lambda: EMPTY_F)
     mob_body: np.ndarray = field(default_factory=lambda: np.zeros((0, 3)))      # a row a mob: its body's left edge,
                                                                                 # top and right edge around its feet
+    mob_ok: np.ndarray = field(default_factory=lambda: EMPTY_B)
     level: np.ndarray = field(default_factory=lambda: EMPTY_I)
     box_floor: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
-    box_jump: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
-    box_back: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
-    x_back: dict = field(default_factory=dict)
-    rise_back: float = 0.0
-    box_move: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
-    x_move: dict = field(default_factory=dict)
     x_off: dict = field(default_factory=dict)
     drift: int = 0
     turn: int = 0
-    x_turn: dict = field(default_factory=dict)
-    box_turn: dict = field(default_factory=lambda: {"jump": {-1: EMPTY_I, 1: EMPTY_I},
-                                                    "ground": {-1: EMPTY_I, 1: EMPTY_I}})
+    x_turn: float | None = None
+    box_turn: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
+    ground: object = field(default=None, repr=False)                            # the map's graph
+
+    def surface(self, xs) -> np.ndarray:
+        """The floor's own height at each x (the module's text)."""
+        xs = np.asarray(xs, np.float64)
+        if self.ground is None or int(self.floor) not in self.ground.index:
+            return np.full(len(xs), self.floor_y)
+        y = np.asarray(self.ground.surface_y([int(self.floor)] * len(xs), xs), np.float64)
+        return np.where(np.isnan(y), self.floor_y, y)
 
     @property
     def hp_share(self) -> float | None:
@@ -340,6 +326,18 @@ class Situation:
         dx, dy = (float(self.mob_x[i]) - x0) * side, float(self.mob_y[i]) - y0
         lo, hi = (dx + left, dx + right) if side > 0 else (dx - right, dx - left)
         return band_depth(self.f.band, lo, hi, dy + top, dy)
+
+    def in_band(self, x0: float, y0: float, side: int) -> np.ndarray:
+        """The seen live mobs a throw to that side from (x0, y0) can hit, nearest first (indices): the body box overlaps
+        THE STAR'S BAND, and - THE NEAR END - its centre is not behind x0 (the module's text)."""
+        if not len(self.mob_ok) or self.f.band is None:
+            return EMPTY_I
+        left, top, right = self.mob_body.T
+        d = (self.mob_x - x0) * side
+        dy = self.mob_y - y0
+        lo, hi = (d + left, d + right) if side > 0 else (d - right, d - left)
+        i = np.flatnonzero(self.mob_ok & (d >= 0) & (band_depths(self.f.band, lo, hi, dy + top, dy) >= 0))
+        return i[np.argsort(d[i], kind="stable")]
 
 
 class KeyBelief:
@@ -404,14 +402,12 @@ class Look:
         self.graph, self.off_s = graph, off_s
         self.ahead_s = 0.0                      # the body's free moment -> the next cast's key (the gap + the offset)
         self.off_of = None                      # f -> (off_s, ahead_s) at our swing's tier (the brain sets it)
-        self.back_of = None                     # f -> a backward jump-shot's chord offset, None: none (the brain's)
         self.hand_of = None                     # f -> the hands' medians, s (Combat.gaps: `stand`, `move` = the free
                                                 # moment -> a jump-shot's jump key, `lead` = a moving one's own walk
                                                 # key -> its jump key, `react` = a decision -> the first key,
-                                                # `ground` = a swing's end -> a ground shot's key, `turn` = the
-                                                # turn taps of a turning jump-shot / ground shot: {"jump": ((lead,
-                                                # up), ...), "ground": ...}); None: the gap `ahead_s` holds for
-                                                # the gaps, no lead, no turn tap
+                                                # `ground` = a swing's end -> a ground shot's key, `turn` = the turn
+                                                # taps: {"ground": ((lead, up), ...), ...}); None: the gap `ahead_s`
+                                                # holds for the gaps, no lead, no turn tap
         self._turns = {}                        # `turn_walk`, kept by what it was asked with
         self.body = KeyBelief()
         self.half = {}
@@ -439,17 +435,17 @@ class Look:
                 float(max(-b[0], b[2], 0)), float(b[0]), float(b[1]), float(b[2]))
         return v
 
-    def _turn_s(self, h, kind: str, cap: float, end: float, hop_s: float | None) -> float:
-        """`turn_walk` of the hands' turning instances of that gesture, remembered by its arguments."""
-        taps = (h.get("turn") or {}).get(kind) if h else None
+    def _turn_s(self, h, cap: float) -> float:
+        """`turn_walk` of the hands' turning ground shots, remembered by its arguments."""
+        taps = (h.get("turn") or {}).get("ground") if h else None
         if not taps:
             return 0.0
-        key = (id(taps), kind, round(cap, 3), round(end, 4), None if hop_s is None else round(hop_s, 3))
+        key = (id(taps), round(cap, 3))
         w = self._turns.get(key)
         if w is None:
             if len(self._turns) > 256:
                 self._turns.clear()
-            w = self._turns[key] = turn_walk(taps, cap, end, hop_s)
+            w = self._turns[key] = turn_walk(taps, cap)
         return w
 
     def _period(self) -> float:
@@ -526,8 +522,7 @@ class Look:
                     slide = min(t + ahead - end, v_up / f.drag) if f.drag else 0.0
                     s.x_cast += s.walk * (far + v_up * slide - (f.drag or 0.0) * slide * slide / 2)
             s.drift = s.walk or int(getattr(expect, "walking", 0) or 0)
-            # a moving jump-shot's own forecast, to each side (the module's text): where its hop takes off, where
-            # the game takes its attack key
+            # a moving jump-shot's own forecast, to each side (the module's text): where its hop takes off
             h = self.hand_of(f) if self.hand_of is not None and f.swing_s else None
             gap = max(0.0, self.ahead_s - self.off_s)
             lead = h["lead"] if h else 0.0
@@ -543,17 +538,14 @@ class Look:
                     jump_in = react + (0.0 if down else lead)
                 walk_from = max(free_in, 0.0 if down else jump_in - lead)
                 s.x_off[side] = x_land + side * v * max(0.0, jump_in + lag - walk_from)
-                s.x_move[side] = s.x_off[side] + side * v * (self.off_s + f.at_key(s.period) - lag)
-            # a shot that must turn first: its own turn tap's walk (the module's text)
+            # a ground shot that must turn first: its own turn tap's walk (the module's text)
             s.turn = -s.facing
-            if s.turn:
-                held = free_in > 0              # handed over with the anchor "free": the free moment + the gap
-                gap_j, gap_g = ((h["stand"], h.get("ground", gap)) if h else (gap, gap)) if held else (INF, INF)
-                hop_s = max(0.0, self.off_s + f.at_key(s.period) - lag)
-                s.x_turn["jump"] = x_land + s.turn * v * self._turn_s(h, "jump", gap_j, lag, hop_s)
-                s.x_turn["ground"] = x_land + s.turn * v * self._turn_s(h, "ground", gap_g, 0.0, None)
+            if s.turn:                          # (handed over with the anchor "free": the free moment + the gap)
+                cap = (h.get("ground", gap) if h else gap) if free_in > 0 else INF
+                s.x_turn = x_land + s.turn * v * self._turn_s(h, cap)
             s.floor_y = s.y
             g = self.graph
+            s.ground = g
             k = None if g is None else g.index.get(int(s.floor))
             if k is not None and k < len(g.left):
                 s.floor_lo, s.floor_hi = float(g.left[k]), float(g.right[k])
@@ -574,41 +566,16 @@ class Look:
             body = np.array([self._body(m.kind) for m in ms], np.float64)
             s.mob_half, s.mob_body = body[:, 0], body[:, 1:]
             if s.seen and s.x is not None and f.band is not None:
-                left, top, right = body[:, 1], body[:, 2], body[:, 3]
-                alive = s.mob_seen & np.fromiter((m.state in ALIVE for m in ms), bool, n)
+                alive = s.mob_ok = s.mob_seen & np.fromiter((m.state in ALIVE for m in ms), bool, n)
                 if f.level is not None:         # the mobs at the floor's height (the punch zone's, the touch's)
                     dy, adx = s.mob_y - s.floor_y, np.abs(s.mob_x - s.x_cast)
                     i = np.flatnonzero(alive & (dy >= f.level[0]) & (dy <= f.level[1]) & (adx <= f.reach + body[:, 0]))
                     s.level = i[np.argsort(adx[i], kind="stable")]
-                rise = s.rise = f.rise(self.off_s)      # the jump's curve at the chord's offset (the lags cancel)
-                todo = [(s.box, s.x, s.y, (-1, 1)), (s.box_floor, s.x_cast, s.floor_y, (-1, 1)),
-                        (s.box_jump, s.x_cast, s.floor_y - rise, (-1, 1))]
-                todo += [(s.box_move, s.x_move[side], s.floor_y - rise, (side,)) for side in (-1, 1)]
+                s.rise = f.rise(self.off_s)     # the jump's curve at the chord's median offset (the lags cancel)
+                same = s.floor_y == s.y and s.x_cast == s.x
+                for side in (-1, 1):
+                    s.box[side] = s.in_band(s.x, s.y, side)
+                    s.box_floor[side] = s.box[side] if same else s.in_band(s.x_cast, s.floor_y, side)
                 if s.turn:
-                    todo += [(s.box_turn["jump"], s.x_turn["jump"], s.floor_y - rise, (s.turn,)),
-                             (s.box_turn["ground"], s.x_turn["ground"], s.floor_y, (s.turn,))]
-                back = None if self.back_of is None else self.back_of(f)
-                if back is not None:            # the backward shot's: where its hop has carried us by its attack key
-                    s.rise_back = f.rise(back)
-                    step = (f.walk_speed or 0.0) * back
-                    for side in (-1, 1):
-                        have = max(0.0, (s.x - s.x_cast) * side)        # x_cast's own move away from that side
-                        s.x_back[side] = s.x_cast - side * max(0.0, step - have)
-                        todo.append((s.box_back, s.x_back[side], s.floor_y - s.rise_back, (side,)))
-                for box, x0, y0, sides in todo:
-                    if (box is s.box_floor or box is s.box_jump) and y0 == s.y and x0 == s.x:
-                        box.update(s.box)
-                        continue
-                    dx = s.mob_x - x0
-                    adx = np.abs(dx)
-                    dy = s.mob_y - y0
-                    for side in sides:
-                        d = dx * side
-                        lo, hi = (d + left, d + right) if side > 0 else (d - right, d - left)
-                        ok = alive & (band_depths(f.band, lo, hi, dy + top, dy) >= 0)      # THE STAR'S BAND
-                        near = d >= 0           # THE NEAR END: its centre not behind us (the module's text)
-                        if box is s.box_back:   # ... and where we stand now: a mob behind us that the hop carries us
-                            near &= (s.mob_x - s.x_cast) * side >= 0            # onto is none (2a's rule)
-                        i = np.flatnonzero(ok & near)
-                        box[side] = i[np.argsort(adx[i], kind="stable")]
+                    s.box_turn[s.turn] = s.in_band(s.x_turn, s.floor_y, s.turn)
         return s

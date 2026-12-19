@@ -5,7 +5,7 @@
 
 [character]
 name = "JenkinsJob2"
-job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 14 on 2026-12-11 (13 on 2026-12-10)
+job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 15 on 2026-12-18 (14 on 2026-12-11, 13 on 2026-12-10)
 speed = 100                             # the base value with the items only, no skills. Measured on its reference capture:
 jump = 100                              # the walk 150.7 px/s = Speed 100, the apex 77.3 px = Jump 100 (PLAN-motor measurement 7)
 tag = "JenkinsJob2_tag.npy"             # our own name tag's picture: the kept replay's of 20261210_001917_1#0
@@ -14,7 +14,7 @@ weapon = "Beginner's Garnier"           # a claw, id 1472022, attackSpeed 5 (the
 [[skill]]
 name = "Lucky Seven"
 key = "space"
-level = 1                               # the user, 2026-12-10; 8 MP a cast, seen on 399 of 417 presses
+level = 4                               # the user, 2026-12-18 (1 on 2026-12-10: 8 MP a cast, seen on 399 of 417 presses)
 use = "single"
 hold = true                             # a held key casts again with no key-down (the game's rule, seen on Beeperz)
 

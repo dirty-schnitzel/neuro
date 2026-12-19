@@ -12,7 +12,7 @@ import pytest
 from neuro import profile
 from neuro.brain.utility import Utility, style as style_mod
 from neuro.brain.utility.combat import Combat, hand_gaps, shots_of
-from neuro.brain.utility.situation import Look
+from neuro.brain.utility.situation import Look, walk_on
 from neuro.brain.utility.tiers import Keep, LetGo, Play, Tiers, Walk
 from neuro.config import Config, Humanize
 from neuro.humanize import Humanizer
@@ -25,6 +25,7 @@ from test_utility import JJ2_REF, REF, US, a_mob, a_style, off, on
 
 KIND = 1210100                  # test_utility's mob kind: a body 30 px to each side, 40 px tall
 LOW = 100100                    # a low mob, a Snail's size: 18 px to each side, 26 px tall
+STUMP = 130100                  # 27 px to each side, 51 px tall (PLAN-damage, the user's answer 5)
 WIDE = 9300000                  # a body wider than the band's start is far: 80 px to each side, 60 px tall
 ROWS = ["single.jump.moving", "single.jump.place", "single.ground", "single.hold"]
 ROWS5 = ["single.jump.moving", "single.jump.place", "single.jump.back", "single.ground", "single.hold"]
@@ -34,7 +35,7 @@ COMBAT = {"habit": {"alpha": 2.0, "rows": ROWS, "table": {
               "g|s": {ROWS[3]: 70, ROWS[2]: 10, ROWS[1]: 15, ROWS[0]: 5}}},
           "keep": 0.8, "approach_R": [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "touch_s": 1.0, "touch_px": 20.0,
           "turn_s": 0.1, "far_R": 0.1, "band_px": 15.0, "punch_px": 15.0, "edge_px": 30.0, "again_s": [0.25, 0.25],
-          "air_share": 0.1, "gap_s": 0.1, "off_s": 0.06,
+          "air_share": 0.1, "gap_s": 0.1, "off_s": 0.06, "step_habit": 0.3, "step_px": [20.0, 32.0, 60.0],
           "casts_a_kill": [{"character": "JenkinsJob2", "kind": KIND, "casts": 3},
                            {"character": "Beeperz", "kind": KIND, "casts": 1}]}
 
@@ -53,20 +54,22 @@ class Floor:
         return np.full(len(xs), self.y)
 
 
-def rig(character=JJ2_REF, hz=None, graph=None, style=None, likeness=1.0):
-    """(the Combat goal, its Look, the registry) of a character, on a floor."""
+def rig(character=JJ2_REF, hz=None, graph=None, style=None, likeness=1.0, hands=None):
+    """(the Combat goal, its Look, the registry) of a character, on a floor; `hands`: the Motor's library."""
     cfg = Config()
     f = F.base(cfg)
     prof = profile.load(character)
     F.add_profile(f, prof)
     f.put(f"mob.{KIND}.body_box", [-30, -40, 30, 0], "px around the feet", "test")
     f.put(f"mob.{KIND}.exp", 10, "", "test")
-    for kind, box in ((LOW, [-18, -26, 18, 0]), (WIDE, [-80, -60, 80, 0])):
+    for kind, box in ((LOW, [-18, -26, 18, 0]), (WIDE, [-80, -60, 80, 0]), (STUMP, [-27, -51, 27, 0])):
         f.put(f"mob.{kind}.body_box", box, "px around the feet", "test")
         f.put(f"mob.{kind}.exp", 10, "", "test")
-    c = Combat(style or combat_style(), cfg, hz or off(), f, prof, likeness, None)
+    c = Combat(style or combat_style(), cfg, hz or off(), f, prof, likeness, hands)
     look = Look(f, prof, graph=graph or Floor())
-    look.off_of, look.back_of = c.ahead, c.back_off                    # (as the Utility wires them)
+    look.off_of = c.ahead                                               # (as the Utility wires them)
+    if hands is not None:
+        look.hand_of = c.gaps
     return c, look, f
 
 
@@ -75,11 +78,24 @@ def see(look, t=1.0, mobs=(), keys=(), expect=None, **us):
 
 
 def names(c, s):
-    return [o.name for o in c.options(s)]
+    """The options by name - but for the step away and the crossing, whose own tests read `steps`."""
+    return [o.name for o in c.options(s) if o.data["do"] not in ("step", "cross")]
+
+
+def steps(c, s):
+    return {o.name: o for o in c.options(s) if o.data["do"] in ("step", "cross")}
 
 
 def pick(c, s, name):
     return next(o for o in c.options(s) if o.name == name)
+
+
+PLACE, MOVE, BACK = "jump-shot in place", "moving jump-shot", "backward jump-shot"
+
+
+def aimed(c, s, shot=PLACE, side=1):
+    """The mobs a jump-shot to that side can be drawn to hit, nearest first (their ids)."""
+    return [int(s.mob_id[a.i]) for a in c.aims(s).get((shot, side), ())]
 
 
 def key(f, role, t, down=True):
@@ -218,10 +234,11 @@ def test_a_mob_whose_centre_is_behind_us_is_the_other_sides_target(side):
     word, other = ("right", "left") if side > 0 else ("left", "right")
     s = see(look, mobs=[a_mob(1, 1000.0 - side * 10.0, kind=WIDE)], facing=side)    # its body reaches 70 px past our
                                                                         # feet: into the band of the side we face
-    for box in (s.box, s.box_floor, s.box_jump):
+    for box in (s.box, s.box_floor):
         assert len(box[side]) == 0                                      # no target of a throw to the side we face
         assert [int(s.mob_id[i]) for i in box[-side]] == [1]            # ... the other side's
-    assert len(s.box_back[side]) == 0                                   # (nor of a backward shot to it: below)
+    assert aimed(c, s, PLACE, side) == [] and aimed(c, s, PLACE, -side) == [1]
+    assert aimed(c, s, BACK, side) == []                                # (nor of a backward shot to it: below)
     got = names(c, s)
     assert [n for n in got if word in n] == [] and f"jump-shot in place {other}" in got
     o = pick(c, s, f"jump-shot in place {other}")
@@ -244,8 +261,8 @@ def test_the_near_end_is_judged_where_the_release_finds_us():
                                                                         # centre
     assert s.x_cast == x_cast
     assert [int(s.mob_id[i]) for i in s.box[1]] == [1]                  # in front of our feet now
-    assert len(s.box_floor[1]) == len(s.box_jump[1]) == 0               # ... behind us by the release
-    assert [int(s.mob_id[i]) for i in s.box_floor[-1]] == [int(s.mob_id[i]) for i in s.box_jump[-1]] == [1]
+    assert len(s.box_floor[1]) == 0 and aimed(c, s) == []               # ... behind us by the release
+    assert [int(s.mob_id[i]) for i in s.box_floor[-1]] == aimed(c, s, PLACE, -1) == [1]
 
 
 @pytest.mark.parametrize("side", [-1, 1])
@@ -257,10 +274,10 @@ def test_a_backward_shots_near_end_is_our_feet_where_we_stand_at_the_decision(si
     shift = f["us.walk_speed"] * COMBAT["off_s"]                        # the hop's progress by its attack key
     assert shift > 4.0
     s = see(look, mobs=[a_mob(1, 1000.0 - side * 4.0, kind=WIDE)], facing=side)     # its centre 4 px behind us, its
-    assert (1000.0 - side * 4.0 - s.x_back[side]) * side > 0            # body over us: in front of where the cast
-    assert len(s.box_back[side]) == 0 and f"backward jump-shot {word}" not in names(c, s)      # finds us
+    assert aimed(c, s, BACK, side) == [] and f"backward jump-shot {word}" not in names(c, s)    # body over us: in
+                                                                        # front of where the cast finds us
     s = see(look, 1.1, mobs=[a_mob(1, 1000.0 + side * 4.0, kind=WIDE)], facing=side)
-    assert [int(s.mob_id[i]) for i in s.box_back[side]] == [1] and f"backward jump-shot {word}" in names(c, s)
+    assert aimed(c, s, BACK, side) == [1] and f"backward jump-shot {word}" in names(c, s)
 
 
 def test_the_box_is_at_our_feets_height_at_the_casts_moment():
@@ -270,7 +287,7 @@ def test_the_box_is_at_our_feets_height_at_the_casts_moment():
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1280.0, y=300.0 - 110.0)])             # on the platform above, far out: the band's
     assert 25 < s.rise < 35                                             # top is 99 px up at the reach; our feet are
-    assert [int(s.mob_id[i]) for i in s.box_jump[1]] == [1] and len(s.box_floor[1]) == 0       # 29 px up at the key
+    assert aimed(c, s) == [1] and len(s.box_floor[1]) == 0              # 29 px up at the key
     assert names(c, s) == ["moving jump-shot right", "jump-shot in place right", "backward jump-shot right",
                            "wait"]                                      # in a jump, not from the ground
     s = see(look, mobs=[a_mob(1, 1150.0, y=300.0 - 110.0)])             # the same platform close by: over the band
@@ -359,14 +376,14 @@ def test_the_boxes_moment_is_the_attack_key_not_the_stars_release():
 
     walk = [key(f, "attack", 0.0, False), {"t": 0.2, "key": "right", "down": True}]
     s = see(look, mobs=[a_mob(1, 1200.0)], keys=walk, vx=150.0)
-    assert s.rise == pytest.approx(s.f.rise(off)) == s.rise_back and 25 < s.rise < 35
+    assert s.rise == pytest.approx(s.f.rise(off)) and 25 < s.rise < 35
     lag = f["us.takeoff_lag_s"]
     assert lag > 1 / 30
     ahead = COMBAT["gap_s"] + off                                       # the body is free: the gap + the chord's offset
     assert s.period == 0.0 and s.x_cast == pytest.approx(1000.0 + walked(lag, ahead + lag))   # (no period known yet)
     f.put("us.cast_lag_s", 0.30, "s", "measured: test")                 # the press -> the MP step: the server's answer
     s2 = see(look, mobs=[a_mob(1, 1200.0)], vx=150.0)
-    assert (s2.rise, s2.rise_back, s2.x_cast) == (s.rise, s.rise_back, s.x_cast)
+    assert (s2.rise, s2.x_cast) == (s.rise, s.x_cast)
     s3 = run(c, look, 1.0, 2.0, [a_mob(1, 1200.0)], vx=150.0)           # ticks: a frame period of 1 / 30 s
     p = 1 / 30
     assert s3.period == pytest.approx(p) and s3.x_cast == pytest.approx(1000.0 + walked(p + lag - p, ahead + lag - p))
@@ -375,7 +392,7 @@ def test_the_boxes_moment_is_the_attack_key_not_the_stars_release():
     assert s4.x_cast == pytest.approx(1000.0 + walked(p, ahead)) and s4.rise == s.rise
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1200.0)])                              # standing: the backward hop's progress by its
-    assert s.x_back[1] == pytest.approx(1000.0 - f["us.walk_speed"] * off)     # attack key (its own offset)
+    assert c.aims(s)[(BACK, 1)][0].x == pytest.approx(1000.0 - f["us.walk_speed"] * off)       # attack key (its own)
 
 
 def test_a_jump_shot_at_a_close_mob_the_band_does_not_hold_is_not_offered():
@@ -384,7 +401,7 @@ def test_a_jump_shot_at_a_close_mob_the_band_does_not_hold_is_not_offered():
     target of that shot; the ground shot stays where the band from the floor holds it."""
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1110.0, kind=LOW)])                    # a Snail-sized mob 110 px in front, our floor
-    assert len(s.box_jump[1]) == 0 and [int(s.mob_id[i]) for i in s.box_floor[1]] == [1]
+    assert aimed(c, s) == [] and [int(s.mob_id[i]) for i in s.box_floor[1]] == [1]
     assert names(c, s) == ["ground shot right", "wait"]
     s = see(look, mobs=[a_mob(1, 1200.0, kind=LOW)])                    # farther out the band has widened down to it
     assert names(c, s) == ["moving jump-shot right", "jump-shot in place right", "backward jump-shot right",
@@ -459,8 +476,8 @@ def test_no_backward_jump_shot_when_its_hop_back_would_leave_the_floor():
     assert "backward jump-shot left" in names(c, see(look, mobs=[a_mob(1, 850.0)], facing=-1))
 
 
-def s_x_back(look):
-    return see(look, mobs=[a_mob(1, 1150.0)]).x_back[1]
+def s_x_back(c, look):
+    return c.aims(see(look, mobs=[a_mob(1, 1150.0)]))[(BACK, 1)][0].x
 
 
 def test_a_backward_shots_box_is_where_its_hop_has_carried_us_by_the_cast():
@@ -469,11 +486,11 @@ def test_a_backward_shots_box_is_where_its_hop_has_carried_us_by_the_cast():
     out; walking away already, `x_cast` holds that progress and nothing is taken off twice."""
     c, look, f = rig()
     shift = f["us.walk_speed"] * COMBAT["off_s"]
-    assert s_x_back(look) == pytest.approx(1000.0 - shift)
+    assert s_x_back(c, look) == pytest.approx(1000.0 - shift)
     edge = 1000.0 + 300.0 + 30.0 - 5.0                                  # its body 5 px inside the box from where we stand
     s = see(look, mobs=[a_mob(1, edge)])
     assert "jump-shot in place right" in names(c, s) and "backward jump-shot right" not in names(c, s)
-    assert len(s.box_back[1]) == 0 and [int(s.mob_id[i]) for i in s.box_jump[1]] == [1]
+    assert aimed(c, s, BACK) == [] and aimed(c, s) == [1]
     s = see(look, mobs=[a_mob(1, edge - shift - 2.0)])
     assert "backward jump-shot right" in names(c, s)
     s = see(look, mobs=[a_mob(1, 1000.0 - 300.0 - 30.0 + 5.0 + shift + 2.0)], facing=-1)       # mirrored
@@ -484,7 +501,7 @@ def test_a_backward_shots_box_is_where_its_hop_has_carried_us_by_the_cast():
     s = see(look, mobs=[a_mob(1, 1150.0)], keys=away, vx=-150.0, facing=-1)
     assert 1000.0 - s.x_cast > shift                                    # it holds more than the hop's progress
     s = see(look, 1.1, mobs=[a_mob(1, s.x_cast + 330.0 - 15.0)], vx=-150.0, facing=-1)
-    assert s.x_back[1] == s.x_cast
+    assert c.aims(s)[(BACK, 1)][0].x == s.x_cast
     assert "backward jump-shot right" in names(c, s)                    # from x_cast itself
 
 
@@ -498,8 +515,8 @@ def test_a_mob_behind_us_that_the_backward_hop_carries_us_onto_is_no_target(side
     shift = f["us.walk_speed"] * COMBAT["off_s"]
     behind = 1000.0 - side * 85.0                                       # its body ends 5 px behind our feet now
     s = see(look, mobs=[a_mob(1, behind, kind=WIDE)], facing=side)
-    assert (behind - s.x_back[side]) * side >= -80.0                    # after the hop its body reaches past our feet
-    assert f"backward jump-shot {word}" not in names(c, s) and len(s.box_back[side]) == 0
+    assert (behind - (1000.0 - side * shift)) * side >= -80.0           # after the hop its body reaches past our feet
+    assert f"backward jump-shot {word}" not in names(c, s) and aimed(c, s, BACK, side) == []
     s = see(look, mobs=[a_mob(1, 1000.0 + side * 5.0, kind=WIDE)], facing=side)     # its centre in front of our feet
     assert f"backward jump-shot {word}" in names(c, s)                  # now: the box's own near end, as for every shot
     assert shift > 5.0
@@ -685,10 +702,10 @@ def test_a_turn_with_no_cast_leaves_no_mark_that_outlives_it():
     assert not c.turned
 
 
-def hands_of(look, **over):
-    """The hands' medians the Look forecasts a gesture's own keys with (`Look.hand_of`: Combat.gaps)."""
-    h = {"stand": 0.1, "move": 0.1, "off": COMBAT["off_s"], "lead": 0.2, "react": 0.2, **over}
-    look.hand_of = lambda f: h
+def hands_of(look, c, **over):
+    """The hands' medians the Look and the goal forecast a gesture's own keys with (`Combat.gaps`)."""
+    h = {**hand_gaps(None, 0.75, COMBAT), "lead": 0.2, "react": 0.2, **over}
+    c.gaps = look.hand_of = lambda f: h
     return h
 
 
@@ -714,22 +731,22 @@ def test_a_moving_hop_is_forecast_with_the_walk_of_a_key_that_is_down_in_a_swing
 
 def test_a_moving_jump_shots_band_holds_the_hops_own_progress_by_its_attack_key():
     """2b-1b item 3 (2b-1's live run: a mob 0-60 px in front at the choice was behind us where the game took the
-    key on 19 casts): a moving jump-shot's box is taken from `x_move` - where its own walk and hop have carried us
-    by its attack key -, so a mob we will have passed by then is no target of it (the near end); the jump-shot in
-    place keeps `x_cast`."""
+    key on 19 casts): a moving jump-shot's band is taken from where its own walk and hop have carried us by its
+    attack key, so a mob we will have passed by then is no target of it (the near end); the jump-shot in place keeps
+    `x_cast`."""
     c, look, f = rig()
-    h = hands_of(look)
+    h = hands_of(look, c)
     s = see(look, mobs=[a_mob(1, 1020.0, kind=WIDE)])                   # its centre 20 px in front, its body over us
     v, lag = f["us.walk_speed"], f["us.takeoff_lag_s"]
     assert s.x_off[1] == pytest.approx(1000.0 + v * (h["lead"] + lag))  # the walk key's lead before the jump key + the
-    assert s.x_move[1] == pytest.approx(s.x_off[1] + v * h["off"])      # take-off lag; then the hop up to the attack key
-    assert s.x_move[1] > 1035.0 and s.x_move[-1] == pytest.approx(2000.0 - s.x_move[1])
-    assert [int(s.mob_id[i]) for i in s.box_jump[1]] == [1] and len(s.box_move[1]) == 0
+    x_key = s.x_off[1] + v * h["off"]                                   # take-off lag; then the hop up to the attack key
+    assert x_key > 1035.0 and aimed(c, s) == [1] and aimed(c, s, MOVE) == []
     got = names(c, s)
     assert "jump-shot in place right" in got and "moving jump-shot right" not in got
     s = see(look, mobs=[a_mob(1, 1250.0)])                              # far out: its distance from where the key is
     o = pick(c, s, "moving jump-shot right")                            # taken (the habit's band, the chance)
-    assert o.data["ctx"].endswith(f"|{int((1250.0 - s.x_move[1]) / 300.0 * 5)}")
+    assert c.aims(s)[(MOVE, 1)][0].x == pytest.approx(x_key)
+    assert o.data["ctx"].endswith(f"|{int((1250.0 - x_key) / 300.0 * 5)}")
     walk = [key(f, "attack", 0.0, False), {"t": 0.9, "key": "right", "down": True}]
     s = see(look, keys=walk, vx=150.0)                                  # the walk key down already: no lead of its own,
     assert s.x_off[1] == pytest.approx(1000.0 + v * (h["react"] + lag))             # a reaction to the jump key
@@ -748,7 +765,7 @@ def test_room_for_a_moving_hop_is_judged_from_where_it_will_take_off():
     assert "moving jump-shot left" not in names(c, s)                   # 1.8 px of room from where we stand: none
     for lead, offered in ((0.0, True), (0.237, False)):
         c, look, f = rig(graph=Floor(lo=1000.0 - need - v * lag - 10.0))
-        hands_of(look, lead=lead)
+        hands_of(look, c, lead=lead)
         s = see(look, mobs=[a_mob(1, 850.0)], facing=-1)
         assert s.x_off[-1] == pytest.approx(1000.0 - v * (lead + lag))
         assert ("moving jump-shot left" in names(c, s)) == offered, lead
@@ -786,49 +803,54 @@ def test_a_shot_that_must_turn_is_judged_from_where_its_turn_tap_has_walked_us()
     for a jump-shot in place that had to turn and +23..+26 px for a turning ground shot - `step2b1b\\try1\\air.txt`; a
     mob 65-90 px in front at the choice is nearer than the band's start where the key is taken: 16 + 8 of
     JenkinsJob2's 35 dry casts of the row "our x / both"). The turn tap is a walk key: down its lead before the
-    gesture's anchor, it walks us toward the shot's side until it is let go, the take-off or - a ground shot - the
-    attack key; a tap still down at the take-off makes the jump travel on to its attack key. The turning shot's band,
-    near end and punch zone are read from there; a shot that needs no turn keeps `x_cast`."""
+    gesture's anchor, it walks us toward the shot's side; a jump keeps the speed it gave us at the take-off - the
+    walk force x (the lead - 0.04 s): PLAN-damage 5. The turning shot's band, near end and punch zone are read from
+    there; a shot that needs no turn keeps `x_cast`."""
     def left(mobs, turn=TURN, **kw):
         c, look, f = rig()
-        h = hands_of(look, turn=turn, ground=0.1)
+        h = hands_of(look, c, turn=turn, ground=0.1)
         s = see(look, mobs=mobs, **kw)
         return s, [n for n in names(c, s) if "left" in n and "backward" not in n], f, h, c
 
     s, got, f, h, c = left([a_mob(1, 900.0)])                           # we face right; the mob 100 px behind us
-    v, lag = f["us.walk_speed"], f["us.takeoff_lag_s"]
+    v, force = f["us.walk_speed"], f["game.walk_force"]
     assert s.x_cast == 1000.0 and s.turn == -1
-    assert s.x_turn["jump"] == pytest.approx(1000.0 - v * (0.1 + lag + h["off"]))   # the lead, the take-off lag and -
-    assert s.x_turn["ground"] == pytest.approx(1000.0 - v * 0.15)       # the tap still down - the hop to the attack key;
-    assert 1000.0 - s.x_turn["jump"] > 25.0 and "jump-shot in place left" in got    # a ground shot: up to its key
+    push = 0.1 - f["game.walk_start_s"]                                 # the tap pushes us this long before the take-off
+    x_key = 1000.0 - force * push * push / 2 - force * push * h["off"]  # ... and the hop keeps that speed up to the key
+    aim = c.aims(s)[(PLACE, -1)][0]
+    assert force * push < v and aim.x == pytest.approx(x_key) and "jump-shot in place left" in got
+    assert s.x_turn == pytest.approx(1000.0 - v * 0.15)                 # a ground shot: up to its attack key
     o = pick(c, s, "jump-shot in place left")                           # its distance: from where the key is taken
-    assert o.data["ctx"].endswith(f"|{int((s.x_turn['jump'] - 900.0) / 300.0 * 5)}")
-    # THE BAND'S START: 70 px behind us at the choice - its body inside the band from where we stand, nearer than its
-    # start (65 px) from where the key is taken
-    s, got, *_ = left([a_mob(1, 930.0)])
-    assert [int(s.mob_id[i]) for i in s.box_jump[-1]] == [1] and len(s.box_turn["jump"][-1]) == 0
-    assert "jump-shot in place left" not in got
-    s, got, *_ = left([a_mob(1, 930.0)], turn={"jump": [], "ground": []})           # hands with no turn tap: as before
-    assert s.x_turn["jump"] == 1000.0 and "jump-shot in place left" in got
-    # THE NEAR END: a wide mob whose centre is 15 px toward that side - we will have passed it by the key
-    s, got, *_ = left([a_mob(1, 985.0, kind=WIDE)])
-    assert [int(s.mob_id[i]) for i in s.box_jump[-1]] == [1] and "jump-shot in place left" not in got
+    assert o.data["ctx"].endswith(f"|{int((x_key - 900.0) / 300.0 * 5)}")
+    # THE BAND: 57 px behind us at the choice - inside the band from where we stand, under it from where the key is taken
+    s, got, f, h, c = left([a_mob(1, 943.0)])
+    assert "jump-shot in place left" not in got and aimed(c, s, PLACE, -1) == []
+    s, got, f, h, c = left([a_mob(1, 943.0)], turn={"jump": [], "ground": []})      # hands with no turn tap: as before
+    assert c.aims(s)[(PLACE, -1)][0].x == 1000.0 and "jump-shot in place left" in got
+    # THE NEAR END: a wide mob whose centre is 5 px toward that side - we will have passed it by the key
+    s, got, *_ = left([a_mob(1, 995.0, kind=WIDE)])
+    assert 1000.0 - x_key > 5.0 and "jump-shot in place left" not in got
     # THE PUNCH ZONE of a turning ground shot (87 px + the margin 15): a low mob 110 px away is 87.5 px away at its key
     s, got, *_ = left([a_mob(1, 890.0, kind=LOW)])
     assert [int(s.mob_id[i]) for i in s.box_floor[-1]] == [1] and "ground shot left" not in got
     assert "ground shot left" in left([a_mob(1, 870.0, kind=LOW)])[1]   # 130 px: 107.5 at the key, outside it   
-    # a tap let go before the take-off walks until then only: no hop
-    s, *_ = left([a_mob(1, 900.0)], turn={"jump": [(0.1, 0.02)], "ground": []})
-    assert s.x_turn["jump"] == pytest.approx(1000.0 - v * 0.12) and s.x_turn["ground"] == 1000.0
-    # handed over before the body is free (the anchor "free"): the tap walks from the free moment, the hands' gap
-    # before the jump key
-    s, *_ = left([a_mob(1, 900.0)], expect=body(air_until=1.1), place="air")
-    assert s.x_turn["jump"] == pytest.approx(1000.0 - v * (h["stand"] + lag + h["off"]))
+    # a tap let go 0.02 s before the jump key: pushed that much less, then the walk drag slows us to the take-off - the
+    # jump still travels with what is left (PLAN-motor M3: let go 0.04 s before the jump key, 80 px)
+    s, _, f, h, c = left([a_mob(1, 900.0)], turn={"jump": [(0.1, -0.02)], "ground": []})
+    less, slow = push - 0.02, f["game.drag"] * 0.02
+    px = force * less * less / 2 + (force * less - slow / 2) * 0.02
+    assert c.aims(s)[(PLACE, -1)][0].x == pytest.approx(1000.0 - px - (force * less - slow) * h["off"])
+    assert s.x_turn == 1000.0
+    # handed over before the body is free (the anchor "free"): the tap pushes from the free moment at the earliest, the
+    # hands' gap before the jump key
+    s, _, f, h, c = left([a_mob(1, 900.0)], expect=body(air_until=1.1), place="air", turn={"jump": [(0.2, 0.1)], "ground": []})
+    px = v * h["stand"] - v * v / (2 * force) if force * h["stand"] > v else force * h["stand"] ** 2 / 2
+    assert c.aims(s)[(PLACE, -1)][0].x == pytest.approx(1000.0 - px - min(v, force * h["stand"]) * h["off"])
     # ... and the side we face reads `x_cast`, whatever the hands' turn taps
     c, look, f = rig()
-    hands_of(look, turn=TURN)
+    hands_of(look, c, turn=TURN)
     s = see(look, mobs=[a_mob(1, 1070.0)])
-    assert "jump-shot in place right" in names(c, s) and len(s.box_turn["jump"][1]) == 0
+    assert "jump-shot in place right" in names(c, s) and c.aims(s)[(PLACE, 1)][0].x == s.x_cast
 
 
 def test_the_hands_turn_taps_are_the_motors_own_turning_instances():
@@ -842,6 +864,115 @@ def test_the_hands_turn_taps_are_the_motors_own_turning_instances():
         assert (p is None and g["turn"][name] == ()) or sorted(g["turn"][name]) == sorted(
             (i["lead"], i["wup"]) for i in p.items)
     assert hand_gaps(None, 0.6, COMBAT)["turn"] == {"jump": (), "ground": ()}
+
+
+# ---- the attack key timed in the jump (PLAN-damage D3) -------------------------------------------------------------
+def hands_with(*offs, back=(), n=40):
+    """Hands whose chords hold these offsets, evenly, in every context (a swing of 0.75 s); `back`: the backward ones'."""
+    st = make_style()
+    g = st["gestures"]
+    src = [i for i in g["jump_shot"] if i["sw"] == 0.75 and "lead" not in i and "x" not in i]
+    g["jump_shot"] = [{**{k: v for k, v in src[k % len(src)].items() if k != "gap"}, "t": len(offs) * 9 * k, "off": offs[k % len(offs)],
+                       "walk": w, **({"after": "shot", "gap": 0.1} if a else {"after": None})}
+                      for k in range(n) for w in (0, 1) for a in (0, 1)]
+    if back:
+        one = next(i for i in g["back_shot"] if i["sw"] == 0.75)
+        g["back_shot"] = [{**one, "t": k, "walk": w, "jh": 0.15 + 0.0005 * k, "ah": 0.10 + 0.0007 * (k * 7 % n), "ad": 0.02, "aa": back[k % len(back)] - 0.02, "off": back[k % len(back)]}
+                          for k in range(n) for w in (0, 1)]
+    return Library(st, seed=1, humanize=False)
+
+
+EVEN = [0.01, 0.03, 0.05, 0.07, 0.09, 0.11, 0.13, 0.15, 0.17, 0.19]
+
+
+def spans(mob, *offs, shot=PLACE, facing=1, character=JJ2_REF, **kw):
+    c, look, f = rig(character, hands=hands_with(*(offs or EVEN), **kw))
+    s = see(look, mobs=[mob], facing=facing)
+    side = 1 if mob.x > 1000.0 else -1
+    got = [(round(a.lo, 4), round(a.hi, 4)) for a in c.aims(s).get((shot, side), ())]
+    return (got[0] if got else None), c, s
+
+
+def test_a_low_mob_close_by_is_a_jump_shots_target_by_the_early_offsets_only():
+    """At the median offset (0.10 s) our feet are up and the band is over a Snail 110 px away; the hands' quick chords
+    reach it. The span of those offsets - 4 px or more inside the band - goes with the Play."""
+    span, c, s = spans(a_mob(1, 1110.0, kind=LOW))
+    deep = [o for o in EVEN if 28.0 - (s.f.rise(o) - 26.0) - 28.0 >= 4.0]       # (its far edge 128 px: the band's bottom
+    assert 2 <= len(deep) < 5 and span == (0.007, max(deep))                    # edge at our feet there)
+    o = pick(c, s, "jump-shot in place right")
+    assert o.data["target"] == 1
+    for name, moving in (("jump-shot in place right", False), ("moving jump-shot right", True)):
+        acts = []
+        got = next((o for o in c.options(s) if o.name == name), None)
+        if got is not None:
+            c.take(s, got, acts)
+            assert acts[-1].moving == moving and acts[-1].off[0] == 0.007 and acts[-1].off[1] <= 0.05
+    acts = []
+    c.take(s, pick(c, s, "ground shot right"), acts)
+    assert acts[-1].off is None and "off" not in acts[-1].as_dict()             # a shot with no jump names none
+
+
+def test_a_mob_on_a_platform_above_close_by_is_reached_by_the_late_offsets():
+    span, c, s = spans(a_mob(1, 1200.0, y=300.0 - 100.0))
+    late = [o for o in EVEN if -100.0 + s.f.rise(o) + 28.0 + 53.5 >= 4.0]
+    assert 0.03 < min(late) < 0.10 and span == (min(late), 0.19)
+    assert spans(a_mob(1, 1250.0))[0] == (0.007, 0.19)                          # on our floor, far out: every offset
+
+
+def test_a_tenth_of_the_hands_offsets_must_reach_it():
+    """Under a tenth the hand has too few instances to draw from: the mob is no target of that shot."""
+    low = a_mob(1, 1110.0, kind=LOW)
+    assert spans(low, *([0.02] * 4 + [0.15] * 36))[0] == (0.007, 0.02)
+    assert spans(low, *([0.02] * 3 + [0.15] * 37))[0] is None
+
+
+def test_a_shallow_offset_serves_only_where_no_deeper_one_does():
+    low = a_mob(1, 1110.0, kind=LOW)
+    for offs, span in (([0.05] * 5 + [0.15] * 5, (0.007, 0.05)), ([0.03, 0.05] * 3 + [0.15] * 4, (0.007, 0.03))):
+        got, c, s = spans(low, *offs)
+        assert 0.0 < 26.0 - s.f.rise(0.05) < 4.0 < 26.0 - s.f.rise(0.03)        # how deep each brings the band onto it
+        assert got == span
+
+
+def test_a_span_never_holds_an_attack_key_that_starts_no_jump():
+    """The hands' pool holds chords sent attack key first, and with it: a span begins 0.007 s after the jump key."""
+    span, c, s = spans(a_mob(1, 1200.0), *([-0.03, 0.0] * 5 + [0.05] * 5))
+    assert span == (0.007, 0.05)
+    assert spans(a_mob(1, 1200.0), -0.03, 0.0)[0] is None                       # nothing else in the pool: no target
+
+
+def test_a_backward_shots_offsets_are_its_own_and_each_one_finds_us_elsewhere():
+    """The later the attack key, the farther behind the hop has carried us: a mob at the reach's end is held by the
+    early ones only."""
+    c, look, f = rig(hands=hands_with(0.06, back=(0.08, 0.12, 0.16, 0.20)))
+    v = f["us.walk_speed"]
+    s = see(look, mobs=[a_mob(1, 1000.0 + 300.0 + 30.0 - v * 0.14)])
+    (a,) = c.aims(s)[(BACK, 1)]
+    assert (a.lo, a.hi) == (0.007, 0.12) and 1000.0 - v * 0.12 <= a.x <= 1000.0 - v * 0.08
+    acts = []
+    c.take(s, pick(c, s, "backward jump-shot right"), acts)
+    assert acts[-1].what == "back_shot" and acts[-1].off == (a.lo, a.hi)
+
+
+def test_the_span_reaches_the_motors_draw():
+    from neuro.runtime.hunt_utility import Door
+    now, sent = [0.0], []
+    m = a_motor(now, sent)
+    door = Door(m, combat_style(), off())
+    p = Play("jump_shot", 1, goal="combat", off=(0.08, 0.09), lead=(0.1, 0.12))
+    door.do([p], None)
+    assert p.handle.intent == G.JumpShot("right", False, off=(0.08, 0.09), lead=(0.1, 0.12))
+    assert 0.08 <= p.handle.draw["off"] <= 0.09 and p.as_dict()["off"] == [0.08, 0.09]
+    p = Play("back_shot", 1, goal="combat", off=(0.1, 0.2))
+    run_to(m, now, 3.0)
+    door.do([p], None)
+    assert p.handle.intent == G.BackShot("right", (0.1, 0.2)) and 0.1 <= p.handle.draw["off"] <= 0.2
+
+
+def test_the_old_boxes_of_the_jump_shots_are_gone():
+    c, look, f = rig()
+    s = see(look, mobs=[a_mob(1, 1200.0)])
+    assert not [n for n in ("box_jump", "box_move", "box_back", "x_move", "x_back", "rise_back") if hasattr(s, n)]
 
 
 # ---- the hold ----------------------------------------------------------------------------------------------------
@@ -921,6 +1052,382 @@ def test_a_mob_our_stars_in_flight_will_kill_is_no_target():
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
 
 
+# ---- the touch's price, where the body ends (PLAN-damage D2) -------------------------------------------------------
+def tapping(c, look, **turn):
+    """The hands' gaps with these turn taps, read by the goal and by its Look alike."""
+    g = {**hand_gaps(None, 0.75, COMBAT), "lead": 0.0, "react": 0.1, "turn": {"jump": (), "ground": (), **turn}}
+    c.gaps = look.hand_of = lambda f: g
+
+
+LEADS = [0.06, 0.08, 0.10, 0.12, 0.21, 0.22, 0.23]         # turn taps: pushed 0.02-0.08 s, 0.17-0.19 s
+
+
+def test_a_turning_jump_in_place_ends_where_its_turn_tap_carries_it():
+    """The baseline's hit at a jump-shot "in place" whose turn tap carried it 59 px (PLAN-damage 2): the jump travels at
+    the speed the tap gave it, so a long tap ends a hop on and a short one near where we stood."""
+    for lead, touch in ((0.22, 1), (0.06, 0)):
+        c, look, f = rig()
+        tapping(c, look, jump=((lead, 0.1),))
+        s = see(look, mobs=[a_mob(1, 850.0)])                           # we face right; it needs 3 casts: it survives
+        o = pick(c, s, "jump-shot in place left")
+        assert o.data["touch"] == touch, lead
+        assert o.gain == pytest.approx(o.data["gain0"] - s.rho * COMBAT["touch_s"] * touch)
+    s = see(look, mobs=[a_mob(1, 850.0)], facing=-1)                    # no turn, no tap: it ends where it stands
+    assert pick(c, s, "jump-shot in place left").data["touch"] == 0
+
+
+def test_the_turn_tap_is_the_shortest_ones_that_end_on_the_fewest_surviving_mobs():
+    """PLAN-damage D3: the user turns with a short tap at a near mob and a long one at a far mob; the bot drew it at
+    random. The span of leads goes with the Play; every tap as good as the next: none."""
+    def left(*xs, character=JJ2_REF):
+        c, look, f = rig(character)
+        tapping(c, look, jump=tuple((x, 0.1) for x in LEADS))
+        s = see(look, mobs=[a_mob(k + 1, x) for k, x in enumerate(xs)])
+        o = pick(c, s, "jump-shot in place left")
+        acts = []
+        c.take(s, o, acts)
+        return o, acts[-1]
+
+    o, p = left(850.0)                                                  # 150 px away: a long tap lands us on it
+    assert o.data["touch"] == 0 and p.what == "jump_shot" and not p.moving
+    assert p.lead == pytest.approx((0.06, 0.12))
+    o, p = left(700.0)                                                  # far: no tap reaches it
+    assert o.data["touch"] == 0 and p.lead is None
+    o, p = left(850.0, 1010.0)                                          # a mob over us too: a short tap stays under it,
+    assert o.data["touch"] == 0 and p.lead == pytest.approx((0.10, 0.12))       # the long ones land on the other
+    o, p = left(850.0, 950.0)                                           # one in between: every tap ends on one of them
+    assert o.data["touch"] == 1 and p.lead is None
+
+
+def test_a_turning_ground_shot_ends_where_its_turn_tap_has_walked_us():
+    c, look, f = rig()
+    tapping(c, look, ground=((0.16, -0.01),))                           # 22.5 px to the left, then the swing pins us
+    s = see(look, mobs=[a_mob(1, 850.0), a_mob(2, 1045.0)])
+    assert abs(1045.0 - s.x_cast) < 50.0 < abs(1045.0 - s.x_turn)
+    assert pick(c, s, "ground shot left").data["touch"] == 0
+    s = see(look, mobs=[a_mob(1, 850.0), a_mob(2, 1045.0)], facing=-1)
+    assert pick(c, s, "ground shot left").data["touch"] == 1
+
+
+def test_a_mob_our_stars_in_flight_will_kill_costs_no_touch():
+    c, look, f = rig(REF)                                               # one cast a kill
+    s = see(look, 1.5, [a_mob(1, 1140.0), a_mob(2, 1300.0)])
+    o = pick(c, s, "moving jump-shot right")                            # it ends one hop on, beside mob 1: its target,
+    assert o.data["target"] == 1 and o.data["touch"] == 0               # dead by this cast
+    s = see(look, 2.0, [a_mob(1, 1140.0), a_mob(2, 1300.0)], keys=tap(f, 1.98, hold=0.01))      # our cast went at mob 1
+    o = pick(c, s, "moving jump-shot right")
+    assert c.flights and o.data["target"] == 2 and o.data["touch"] == 0
+    c.trust = False
+    o = pick(c, s, "moving jump-shot right")
+    assert o.data["target"] == 1 and o.data["touch"] == 0
+
+
+def test_after_two_minutes_with_no_exp_a_touch_and_a_second_keep_a_price():
+    """PLAN-damage D-2, the rho-0 fix: the whole brain, 130 s with no EXP step, then mobs - the moving jump-shot that
+    ends on a surviving mob costs its touch, and a second costs something."""
+    _, _, f = rig()
+    b = Utility(Config(), f, profile.load(JJ2_REF), combat_style(), off(), 10004040)
+    for n in range(131):
+        b.step(float(n), dict(US, exp=5000), [], [], [])
+    b.step(131.0, dict(US, exp=5000), [a_mob(1, 1140.0)], [], [])
+    assert b.situation.rho == pytest.approx(b.rho.start) and b.rho.start > 0
+    o = next(o for o in b.combat.opts if o.name == "moving jump-shot right")
+    assert o.data["touch"] == 1 and o.gain == pytest.approx(o.data["gain0"] - b.rho.start * COMBAT["touch_s"])
+    assert o.V == pytest.approx(o.gain - b.rho.start * o.secs) and o.V < o.gain
+
+
+@pytest.mark.parametrize("other, touches", [
+    (None, 0), (1200.0, 1), (1440.0, 1), (1560.0, 0),                   # on the way; reached at its end; past its end
+    (900.0, 0), ("above", 0)])                                          # behind us; on a platform above
+def test_an_approach_pays_for_a_surviving_mob_it_walks_into(other, touches):
+    """The baseline's hit by an approach that walked through another mob (PLAN-damage 2)."""
+    c, look, f = rig()
+    mobs = [a_mob(1, 1700.0)]                                           # the walk: 370 px to the reach + (1 - 0.7) of it
+    if other is not None:
+        mobs.append(a_mob(2, 1200.0, y=100.0, node=8) if other == "above" else a_mob(2, other))
+    s = see(look, mobs=mobs)
+    got = [o for o in c.options(s) if o.name == "approach right"]
+    if other in (1440.0, 1560.0):                                       # (beyond the reach: the approach is to it)
+        assert got[0].data["target"] == 2
+        c.approach, c.walk = (1, 0.7), 1                                # the one under way goes on to mob 1
+        got = [o for o in c.options(s) if o.name == "approach right"]
+    worth = 10.0 / 3
+    assert got[0].data["target"] == 1 and got[0].gain == pytest.approx(worth - s.rho * COMBAT["touch_s"] * touches)
+    if other == 1200.0:                                                 # one our stars in flight will kill: nothing
+        c.flights = [[9.0, 2, float("nan")]] * 3
+        (o,) = [o for o in c.options(s) if o.name == "approach right"]
+        assert o.gain == pytest.approx(worth)
+
+
+# ---- the step away from a mob that will survive the cast, and the jump over it (PLAN-damage D4) ----------------------
+class Slope(Floor):
+    """One floor that falls `k` px a px to the right through (1000, 300) (under 0: it rises)."""
+
+    def __init__(self, k, **kw):
+        super().__init__(**kw)
+        self.k = k
+
+    def surface_y(self, ids, xs):
+        return self.y + self.k * (np.asarray(xs, float) - 1000.0)
+
+    def mob(self, i, x, kind=STUMP, **kw):
+        return a_mob(i, x, y=self.y + self.k * (x - 1000.0), kind=kind, **kw)
+
+
+def test_a_step_away_is_offered_from_a_surviving_mob_close_by():
+    """The user's own step: about 32 px off whatever the mob's distance, then the shot back (PLAN-damage 6)."""
+    c, look, f = rig()
+    s = see(look, mobs=[a_mob(1, 1060.0)])                              # its body 30 px off; it needs 3 casts
+    ((name, o),) = steps(c, s).items()
+    assert name == "step left" and o.data["side"] == -1 and o.data["target"] == 1 and o.data["need"] == 32.0
+    g = c.gaps(s.f)
+    assert o.secs == pytest.approx(32.0 / 150.0 + COMBAT["turn_s"] + s.f.cycle(g["off"], g["stand"]))
+    assert o.data["touch"] == 0 and o.gain == pytest.approx(10.0 / 3) and o.habit == COMBAT["step_habit"]
+    (o,) = steps(c, see(look, mobs=[a_mob(1, 1010.0)])).values()        # on us: 32 px leaves us 42 from its centre, its
+    assert o.data["need"] > 42.0 or o.data["touch"] == 1                # body + `touch_px` still reaches us
+
+
+@pytest.mark.parametrize("case, mobs, offered", [
+    ("its body 145 px off", [a_mob(1, 1175.0)], ["step left"]),
+    ("its body 155 px off", [a_mob(1, 1185.0)], []),
+    ("dying", [a_mob(1, 1060.0, state="dying")], []),
+    ("on a platform above", [a_mob(1, 1060.0, y=180.0, node=8)], []),
+    ("another 250 px off on the side we would step to, a shot on offer", [a_mob(1, 1060.0), a_mob(2, 750.0)], []),
+    ("another beyond the reach there", [a_mob(1, 1060.0), a_mob(2, 640.0)], ["step left"]),
+    ("one close on either side, a shot on offer", [a_mob(1, 1060.0), a_mob(2, 930.0)], []),
+])
+def test_where_no_step_is_offered(case, mobs, offered):
+    c, look, f = rig()
+    s = see(look, mobs=mobs)
+    assert list(steps(c, s)) == offered, case
+    if len(mobs) == 2 and not offered:                                  # (the user: 0 of 24 with a mob on that side) -
+        assert any("shot" in n for n in names(c, s))                    # with no shot on offer the step is open again
+        c._shots = lambda *a, **k: []
+        assert steps(c, s)
+
+
+def test_no_step_from_a_mob_our_stars_in_flight_will_kill():
+    c, look, f = rig()
+    s = see(look, mobs=[a_mob(1, 1060.0)])
+    c.flights = [[9.0, 1, float("nan")]] * 3
+    assert steps(c, s) == {}
+
+
+def test_the_floor_is_asked_for_the_step_really_drawn():
+    """D-2's one fall came from a median: the floor must hold the step the hand will make, not the usual one."""
+    for px, offered in ((32.0, True), (60.0, True), (100.0, False)):
+        c, look, f = rig(graph=Floor(lo=1000.0 - 60.0 - COMBAT["edge_px"]))
+        c.step_px = px
+        assert bool(steps(c, see(look, mobs=[a_mob(1, 1060.0)]))) == offered, px
+    c, look, f = rig(hz=on(3))
+    s, seen = see(look, mobs=[a_mob(1, 1060.0)]), set()
+    for _ in range(60):                                                 # the hand draws one of the user's own at every step,
+        o = steps(c, s)["step left"]                                    # and the option is about that one
+        assert o.data["px"] == c.step_px and o.data["need"] >= c.step_px
+        seen.add(c.step_px)
+        c.take(s, o, [])
+        c.reset()
+    assert seen == set(COMBAT["step_px"])
+
+
+def test_no_second_step_before_a_cast():
+    c, look, f = rig()
+    mob = [a_mob(1, 1060.0)]
+    s = see(look, 1.0, mob)
+    c.take(s, steps(c, s)["step left"], [])
+    c.step = None                                                       # (walked)
+    assert steps(c, see(look, 2.0, mob)) == {}
+    assert steps(c, see(look, 3.0, mob, keys=tap(f, 2.95, hold=0.02))) == {}       # a cast, its swing runs; at its end
+    assert "step left" in steps(c, see(look, 3.6, mob))                 # the next step is open
+
+
+def test_no_step_while_an_approach_is_under_way_or_on_a_rope():
+    c, look, f = rig()
+    mobs = [a_mob(1, 1060.0), a_mob(2, 1700.0)]
+    c.approach, c.walk = (2, 0.7), 1
+    assert steps(c, see(look, mobs=mobs)) == {}
+    c.approach, c.walk = None, 0
+    assert "step left" in steps(c, see(look, mobs=mobs))
+    assert steps(c, see(look, mobs=mobs, place="rope")) == {}
+
+
+def test_a_step_is_a_walk_whose_key_may_go_down_inside_the_swing():
+    """On the user's 31 steps whose key went down inside the swing the walk began at the swing's end, every time."""
+    c, look, f = rig()
+    busy = body(swing_until=10.75, air_until=10.60)
+    s = see(look, 10.60, [a_mob(1, 1060.0)], expect=busy)
+    acts = []
+    c.take(s, steps(c, s)["step left"], acts)
+    assert acts == [Walk(-1, "combat")] and c.walk == -1
+    left = [{"t": 10.61, "key": "left", "down": True}]
+    for t, x, due in ((10.64, 1000.0, False), (10.80, 996.0, False), (10.90, 985.0, False), (11.0, 972.0, True)):
+        s = see(look, t, [a_mob(1, 1060.0)], keys=left, expect=busy, x=x, facing=-1)
+        left = []
+        got = names(c, s)
+        assert got and not [n for n in got if "shot" not in n]          # (the shots choose then: no wait, no approach)
+        assert c.decision_due(s) == due, (t, x)                         # the drawn 32 px, then the shots choose
+
+
+def test_a_step_with_no_shot_at_its_end_walks_on_until_one_is_offered():
+    c, look, f = rig()
+    mob = [a_mob(1, 1060.0)]
+    s = see(look, 1.0, mob)
+    c.take(s, steps(c, s)["step left"], acts := [])
+    c._shots = lambda *a, **k: []                                       # nothing on offer
+    now = [{"t": 1.0, "key": "left", "down": True}]
+    for n in range(31, 70):
+        x = 1000.0 - 150.0 * (n / 30 - 1.0)
+        s = see(look, n / 30, mob, keys=now, x=x, facing=-1)
+        now = []
+        c.options(s)
+        if c.decision_due(s):
+            break
+    assert 1000.0 - 165.0 <= x <= 1000.0 - 135.0                        # 160 px at most
+    c.take(s, next(o for o in c.options(s) if o.name == "wait"), acts)
+    assert acts == [Walk(-1, "combat"), Walk(0, "combat")] and c.step is None
+    c, look, f = rig(graph=Floor(lo=900.0))                             # ... and never off the floor
+    s = see(look, 1.0, mob)
+    c.take(s, steps(c, s)["step left"], [])
+    c._shots = lambda *a, **k: []
+    s = see(look, 1.5, mob, keys=[{"t": 1.0, "key": "left", "down": True}], x=940.0, facing=-1)
+    c.options(s)
+    assert c.decision_due(s)
+
+
+def test_a_step_settles_a_doubted_facing():
+    c, look, f = rig()
+    s = see(look, mobs=[a_mob(1, 1060.0)])
+    c.doubt, c.dry = True, 2
+    c.take(s, steps(c, s)["step left"], acts := [])
+    assert acts == [Walk(-1, "combat")] and not c.doubt and c.dry == 0  # its walk key turns us: no tap before it
+
+
+def test_the_users_arithmetic_of_a_jump_over_a_stump():
+    """The user's answer 5, at the best take-off, 42 px before its centre: from above a slope of 0.667 the jump clears it by
+    22 px, on the flat it misses by 6, from below by 34."""
+    for k, clear in ((0.667, 22.0), (0.0, -6.0), (-0.667, -34.0)):
+        g = Slope(k)
+        c, look, f = rig(graph=g)
+        s = see(look, mobs=[g.mob(1, 1042.0)])
+        (land,), (secs,), ((got,),) = c.arc(s, 1000.0, 1, f["us.walk_speed"], [0])
+        assert got == pytest.approx(clear, abs=1.6), k
+        assert land == pytest.approx(1000.0 + f["us.walk_speed"] * secs) and (secs > f["us.air_s"] + 0.01) == (k > 0)
+        assert np.isnan(c.arc(s, 1100.0, 1, f["us.walk_speed"], [0])[2]).all()  # it is never over that body
+
+
+def crossing(k=0.667, x=1085.0, hands=True, **kw):
+    """A Stump below us on a slope: from nowhere uphill does a shot reach it (PLAN-damage 7)."""
+    lib = None
+    if hands:
+        st = make_style()
+        st["gestures"]["jump"] += [{"s": 1, "t": n, "sw": 0.75, "walk": 0, "ctx": "travel", "jh": 0.16 + 0.0004 * n,
+                                    "lead": 0.05 + 0.005 * n} for n in range(40)]
+        lib = Library(st, seed=1, humanize=False)
+    g = Slope(k, **kw)
+    c, look, f = rig(graph=g, hands=lib)
+    return c, look, f, [g.mob(1, x)]
+
+
+def test_with_no_shot_and_no_place_away_a_jump_over_the_mob_is_offered():
+    c, look, f, mob = crossing()
+    s = see(look, mobs=mob)
+    assert not [n for n in names(c, s) if "shot" in n]
+    ((name, o),) = steps(c, s).items()
+    assert name == "cross right" and o.data["do"] == "cross" and o.data["side"] == 1 and o.data["target"] == 1
+    assert o.data["land"] > 1085.0 and o.habit == COMBAT["step_habit"]
+    acts = []
+    c.take(s, o, acts)
+    (p,) = acts
+    assert p.what == "jump" and p.side == 1 and p.moving and p.casts == 0 and p.lead == o.data["lead"]
+    assert c.walk == 1                                                  # the walk key stays down through it
+    assert steps(c, see(look, 5.0, mob)) == {}                          # one, then a cast
+
+
+def test_a_crossing_is_no_option_beside_a_shot_a_place_away_or_a_busy_body():
+    c, look, f, mob = crossing(k=0.0, x=1060.0)                         # on the flat the step away has its place
+    assert list(steps(c, see(look, mobs=mob))) == ["step left"]
+    c, look, f, mob = crossing()
+    assert steps(c, see(look, 1.0, mob, expect=body(swing_until=1.1))) == {}        # (its draw is known on a free body only)
+    c.walk = 0
+    s = see(look, 2.0, mob, keys=[{"t": 1.9, "key": "right", "down": True}])
+    assert steps(c, s) == {}                                            # a walk key down: let go first
+    c, look, f, mob = crossing(hi=1085.0 + 60.0)                        # no floor where it lands
+    assert steps(c, see(look, mobs=mob)) == {}
+
+
+def test_a_crossing_that_does_not_clear_the_mobs_body_costs_its_touch():
+    for k, x, touch in ((0.667, 1062.0, 0), (-0.667, 1062.0, 1)):
+        c, look, f, mob = crossing(k=k, x=x)
+        c._shots, c._shot_from = (lambda *a, **kw: []), (lambda s, m, xs: (np.asarray(xs) - 1000.0) >= 0)
+        o = steps(c, see(look, mobs=mob))["cross right"]
+        assert (o.data["clear"] >= 0) == (touch == 0) and o.data["touch"] == touch
+        assert o.gain == pytest.approx(o.data["gain0"] - 2.0 * COMBAT["touch_s"] * touch)
+
+
+def test_a_crossings_floor_is_asked_for_every_draw_its_span_allows():
+    """The Motor draws the walk key's lead inside the span that goes with the Play: the longest of them still lands on the
+    floor, the edge's margin short of its end."""
+    for room in (110.0, 125.0, 140.0, 200.0):
+        c, look, f, mob = crossing(k=0.0, x=1050.0, hi=1000.0 + room + COMBAT["edge_px"])
+        c._shots, c._shot_from = (lambda *a, **kw: []), (lambda s, m, xs: (np.asarray(xs) - 1000.0) >= 0)
+        o = steps(c, see(look, mobs=mob)).get("cross right")
+        if o is not None:
+            px, v = walk_on(0.0, f["game.walk_force"], 150.0, o.data["lead"][1] - f["game.walk_start_s"])
+            assert o.data["land_max"] == pytest.approx(1000.0 + px + v * f["us.air_s"], abs=1.0)
+            assert o.data["land_max"] <= 1000.0 + room
+    assert o is not None
+
+
+def test_after_a_crossing_the_walk_goes_on_until_a_shot_is_offered():
+    c, look, f, mob = crossing()
+    s = see(look, 1.0, mob)
+    c.take(s, steps(c, s)["cross right"], acts := [])
+    fly = body(air_until=1.9)
+    assert not c.decision_due(see(look, 1.5, mob, expect=fly, place="air", x=1060.0, y=290.0))
+    s = see(look, 1.95, mob, expect=fly, x=1130.0, y=386.0)             # landed beyond it, no shot yet: on
+    c._shots = lambda *a, **k: []
+    c.options(s)
+    assert not c.decision_due(s) and c.walk == 1
+    del c._shots
+    s = see(look, 2.2, mob, expect=fly, x=1165.0, y=410.0)
+    got = names(c, s)
+    assert any("shot left" in n for n in got) and c.decision_due(s)     # the shot back at it
+
+
+def test_a_jump_the_motor_refused_is_no_crossing():
+    c, look, f, mob = crossing()
+    s = see(look, 1.0, mob)
+    c.take(s, steps(c, s)["cross right"], acts := [])
+    acts[0].handle = SimpleNamespace(refused=True, cancelled=False)
+    assert "cross right" in steps(c, see(look, 1.5, mob)) and c.walk == 0
+
+
+def test_the_door_plays_a_jump_with_its_span():
+    from neuro.runtime.hunt_utility import Door
+    now, sent = [0.0], []
+    st = make_style()
+    st["gestures"]["jump"] += [{"s": 1, "t": n, "sw": 0.75, "walk": 0, "ctx": "travel", "jh": 0.16 + 0.0004 * n,
+                                "lead": 0.05 + 0.005 * n} for n in range(40)]
+    for humanize in (False, True):
+        for seed in range(8):
+            now, sent = [0.0], []
+            m = a_motor(now, sent)
+            m.lib = Library(st, seed=seed, humanize=humanize)
+            p = Play("jump", 1, True, casts=0, goal="combat", lead=(0.12, 0.15))
+            Door(m, combat_style(), off()).do([p], None)
+            assert p.handle.intent == G.Jump("right", True, lead=(0.12, 0.15)) and not p.handle.refused
+            run_to(m, now, 3.0)
+            t = {k: next(t for t, q, d in sent if q == k and d) for k in ("right", ROLES["jump"])}
+            assert 0.119 <= t[ROLES["jump"]] - t["right"] <= 0.151 and not p.handle.casts
+            assert not [1 for _, q, d in sent if q == "right" and not d]        # the walk key stays down
+
+
+def test_a_style_without_the_step_is_refused_by_name():
+    for k in ("step_habit", "step_px"):
+        with pytest.raises(style_mod.StyleError, match=k):
+            combat_style(**{k: None})
+
+
 # ---- the approach and its drawn distance ---------------------------------------------------------------------------
 def test_an_approach_walks_to_its_drawn_distance_then_the_shots_take_over():
     c, look, f = rig()
@@ -971,13 +1478,6 @@ def test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_go
     assert "wait" in names(c, s) and c.decision_due(s)
     c.take(s, pick(c, s, "wait"), acts)
     assert acts[-1] == Walk(0, "combat") and c.approach is None
-
-
-JJ2_RUN = pytest.mark.xfail(strict=False, reason=(
-    "JenkinsJob2's arena run does not gate until PLAN-damage.md gives it an answer to a mob standing on us with no "
-    "shot offered: the stuck case swallows a whole run (541 s of 600, 46 casts), and which seed it takes moves with "
-    "every fit, so the mark is NOT strict - PLAN-utility \"2b-1b, the continuation\" (the user, 2026-12-14). The "
-    "rows are still printed and reported beside the step before; taking this mark off is a gate of that plan"))
 
 
 def test_the_arenas_approach_holds_its_walk_key():
@@ -1128,7 +1628,8 @@ def test_the_brain_with_combat_costs_under_its_line():
     prof = profile.load(JJ2_REF)
     F.add_profile(f, prof)
     f.put(f"mob.{KIND}.body_box", [-30, -40, 30, 0], "px around the feet", "test")
-    b = Utility(cfg, f, prof, combat_style(), on(1), map_id=10004040, graph=Floor())
+    hands = Library.load(style_mod.STYLES / f"{cfg.utility.hands}.json", seed=1)        # (every offset of their pools)
+    b = Utility(cfg, f, prof, combat_style(), on(1), map_id=10004040, graph=Floor(), hands=hands)
     mobs = [a_mob(i, 500.0 + 60 * i) for i in range(20)]
     ms = []
     for k in range(600):
@@ -1254,55 +1755,192 @@ def test_the_arenas_throw_is_judged_where_the_game_takes_the_attack_key():
     assert a.casts[-1]["target"] is None
 
 
+# ---- the arena's touch, as measured (PLAN-damage 1 and D1) --------------------------------------------------------------
+def arena_mob(monkeypatch, dx=0.0, share=1.0, **kw):
+    """An arena with one Stump that stands `dx` px in front of us and never walks; `share`: how many touches are hits."""
+    import arena
+    monkeypatch.setattr(arena, "HIT_SHARE", share)
+    return arena_throw(dx, **kw)
+
+
+def test_the_arenas_touch_comes_every_one_and_a_half_seconds_and_one_in_three_is_a_hit(monkeypatch):
+    a, m = arena_mob(monkeypatch, share=0.0)                            # every touch a MISS: it starts the 1.50 s too
+    a._world(4.0)
+    assert [round(t, 1) for t, _ in a.touches] == [0.0, 1.5, 3.0] and not any(h for _, h in a.touches)
+    assert a.hp == a.hp_max and a.hits_taken == 0 and a.sim.b.state == "ground"
+    import arena
+    monkeypatch.undo()
+    assert arena.HIT_SHARE == pytest.approx(1 / 3)
+    a, m = arena_throw(0.0)
+    for k in range(600):                                                # on us at every touch: the share of hits
+        a.sim.b.x, a.sim.b.y, a.sim.b.state, a.sim.b.platform = m["x"], a._floor_y(m["x"]), "ground", a.node
+        a.hp, a.safe_until = a.hp_max, 0.0
+        a._mobs_step(a.wt, 0.0)
+    assert len(a.touches) == 600 and a.hits_taken == pytest.approx(200, abs=40)
+
+
+@pytest.mark.parametrize("dx, up, touched", [
+    (0.0, 0.0, True), (28.0, 0.0, True), (45.0, 0.0, False),            # its body holds our feet's x, or does not
+    (0.0, 40.0, True), (0.0, 60.0, False)])                             # in a jump: inside its 51 px, over its head
+def test_the_arenas_mob_touches_us_where_its_body_holds_our_feet(monkeypatch, dx, up, touched):
+    a, m = arena_mob(monkeypatch, dx, share=0.0, up=up)
+    a._mobs_step(0.0, 0.0)
+    assert bool(a.touches) == touched
+
+
+@pytest.mark.parametrize("held, px", [(None, 74.0), ("toward", 25.0), ("away", 74.0)])
+@pytest.mark.parametrize("side", [1, -1])
+def test_the_arenas_hit_throws_us_away_from_the_mob(monkeypatch, side, held, px):
+    a, m = arena_mob(monkeypatch, 10.0 * side)                          # the mob a little to that side of us
+    x, y = a.sim.b.x, a.sim.b.y
+    if held:
+        a._key("right" if (side > 0) == (held == "toward") else "left", True)
+    a._mobs_step(0.0, 0.0)
+    assert a.hits_taken == 1 and a.hp < a.hp_max and a.sim.b.state == "air"
+    m["x"] += 5000.0 * side
+    top, t = y, 0.0
+    while a.sim.b.state == "air":
+        a._world(a.wt + 0.005)
+        top = min(top, a.sim.b.y)
+    assert (x - a.sim.b.x) * side == pytest.approx(px, abs=4.0)
+    assert y - top == pytest.approx(19.0, abs=1.5) and a.wt == pytest.approx(0.28, abs=0.015)
+
+
+def test_a_hit_drops_a_planned_take_off_and_a_jump_key_until_we_land_but_no_attack_key(monkeypatch):
+    a, m = arena_mob(monkeypatch)
+    a._key("jump", True)                                                # its take-off is `us.takeoff_lag_s` away
+    assert a.takeoff_at is not None
+    a._mobs_step(0.0, 0.0)
+    assert a.takeoff_at is None
+    a._key("jump", False)
+    m["x"] += 5000.0
+    a._world(0.1)
+    a._key("jump", True)                                                # in the flight, still down at the landing: lost
+    a._key("attack", True)                                              # ... an attack key works
+    assert len(a.casts) == 1 and a.casts[0]["air"]
+    a._world(0.27)
+    a._key("attack", False)
+    a._world(1.4)
+    assert a.sim.b.state == "ground" and a.takeoff_at is None and len(a.landings) == 1
+    a._key("jump", False)
+    a._key("jump", True)                                                # landed, the swing over: a new press jumps
+    a._world(1.6)
+    assert a.sim.b.state == "air"
+    assert [(r["role"], r["knocked"]) for r in a.firsts] == [
+        ("jump", False), ("jump", True), ("attack", True), ("jump", False)]     # (`early` leaves the knocked ones out)
+
+
+def test_the_floors_end_holds_a_body_a_hit_has_thrown_never_a_hop(monkeypatch):
+    for thrown in (True, False):
+        a, m = arena_mob(monkeypatch)
+        b = a.sim.b
+        b.x = a.hi - 12.0
+        b.y = a._floor_y(b.x)
+        if thrown:
+            m["x"] = b.x - 10.0
+            a._mobs_step(0.0, 0.0)
+            assert b.vx > 0
+        else:
+            b.state, b.vx, b.vy, b.platform = "air", 150.0, -300.0, None
+        m["x"] -= 5000.0
+        a._world(0.5)
+        assert (b.x <= a.hi and b.state == "ground" and b.platform == a.node) == thrown, (b, a.hi)
+
+
+def test_the_arenas_mobs_walk_on_through_us_and_one_hit_in_ten_brings_one_after_us():
+    a, m = arena_throw(0.0)
+    a.safe_until = float("inf")                                         # (no touch: only where it walks)
+    n = 0
+    for k in range(1000):
+        m.update(left=9, aggro=False, state="live")
+        a._land(m)
+        n += m["aggro"]
+    assert n == pytest.approx(100, abs=35)
+    for aggro in (False, True):                                         # on us it neither turns nor stops
+        m.update(x=a.sim.b.x - 40.0, home=a.sim.b.x, dir=1, state="live", aggro=aggro, walk_until=0.0 if aggro else 9.0)
+        a.wt = 0.0
+        a._world(60.0 / m["v"])
+        assert m["x"] > a.sim.b.x + 15.0
+    m.update(x=a.sim.b.x + 5.0, dir=0, aggro=True)                      # one that stood beside us when it was hit
+    a._world(a.wt + 1.0)
+    assert abs(m["x"] - a.sim.b.x) > 15.0
+    for k in range(60):                                                 # a walk that ends while it is on us goes on
+        m.update(x=a.sim.b.x, dir=1, aggro=False, walk_until=0.0)
+        a._mobs_step(1.0, 0.0)
+        assert m["dir"] != 0
+
+
+def test_a_walk_key_moves_a_body_at_rest_a_little_after_a_jump_key_would():
+    import arena
+    a, m = arena_throw(2000.0)
+    late = float(a.reg["us.takeoff_lag_s"]) + arena.START_S
+    assert arena.START_S == 0.04
+    x = a.sim.b.x
+    a._key("right", True)
+    a._world(late - 0.006)
+    assert a.sim.b.x == x and a.facing == 1                             # (it turns us at once)
+    a._world(late + 0.1)
+    assert a.sim.b.x > x + 3.0
+    a, m = arena_throw(2000.0)                                          # a key that is down as we land walks us at once
+    a.sim.b.state, a.sim.b.vy, a.sim.b.y, a.sim.b.platform = "air", 0.0, a.sim.b.y - 10.0, None
+    a._key("right", True)
+    while a.sim.b.state == "air":
+        a._world(a.wt + 0.005)
+    a.wt = t = max(a.wt, late)
+    x = a.sim.b.x
+    a._world(t + 0.05)
+    assert a.sim.b.x > x + 0.5
+
+
+def test_the_arena_reports_touches_and_the_wait_in_the_dead_zone(monkeypatch):
+    a, m = arena_mob(monkeypatch, 60.0, share=0.0)                      # a mob that stands at 60 px, and no shot on offer
+    m["left"] = m["hits"] = 5
+    a.brain.combat.shots = ()
+    r = a.run(3.0).report()
+    assert r["dead"]["s"] == pytest.approx(3.0, abs=0.3) and r["dead"]["longest"] == r["dead"]["s"]
+    assert r["dead"]["stretches"] == [r["dead"]["s"]]
+    m["x"] = a.sim.b.x
+    a.safe_until = 0.0
+    a.run(6.0)
+    r = a.report()
+    assert r["touches"] == 2 and r["hits_taken"] == 0 and r["touches_a_kill"] is None       # (no kill: no rate)
+
+
 @functools.lru_cache(maxsize=None)
 def arena_run(who):
     """The gate's own 600 s (the user, 2026-12-12), run once a character: both arena tests read the same run."""
     return arena_of(who).run(600.0)
 
 
-def jj2_rows(who, r):
-    """JenkinsJob2's rows, printed by every test that carries JJ2_RUN: reported, not gated, until PLAN-damage."""
-    if who == "JenkinsJob2":
-        print(f"\nJenkinsJob2's arena run: stuck {r['stuck']}, casts {r['casts']}, kills {r['kills']}, casts at "
-              f"nothing {r['air']['share']:.3f} (the habit {r['air']['habit']:.4f}), rhythm apart "
-              f"{r['rhythm']['all']['apart']:.4f} s on {r['rhythm']['all']['n']} gaps, jumps early "
-              f"{r['jumps']['early']}, backward landings off the floor {r['back']['off_floor']}")
-
-
-@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=JJ2_RUN), "the reference", "the final state"])
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
 def test_the_arena_is_never_stuck(who):
-    """JenkinsJob2's case: a mob standing on us, no shot offered, so the brain waits - PLAN-utility "2b-1, the
-    build" (the stop's case), left to PLAN-damage.md (the step away) on the user's word, 2026-12-13."""
+    """JenkinsJob2's case, a mob standing on us with no shot offered for 541 s, was the arena's own: its mobs stopped
+    on us. With a touch as measured (PLAN-damage.md D1) none does, and the case gates again (2026-12-17)."""
     r = arena_run(who).report()
-    jj2_rows(who, r)
     assert r["stuck"] == 0, r
 
 
-DRY = pytest.mark.xfail(strict=True, reason=(
-    "the row \"casts at nothing\" under the band's arena (the game judges a throw by `us.throw_band`): over the "
-    "habit's share on JenkinsJob2 and the final state - PLAN-utility \"2b-0, the close\" (the user, 2026-12-14). "
-    "Three owners, each gated on its own row of the cause table (`tools/brain/arena_air.py`, the nine runs): "
-    "2b-1b - \"our x / both\", 124 dry casts; the design item \"the attack key timed in the jump\" - \"the rise\", "
-    "179; PLAN-damage.md - JenkinsJob2's mob standing on us (`stuck`). Each reports its row beside today's number; "
-    "the mark goes from a case the day that case passes"))
-
-
-@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=JJ2_RUN), "the reference",
-                                 pytest.param("the final state", marks=DRY)])
-def test_the_arena_shoots_at_mobs(who):
-    """The one row the marks excuse, split from the test below (2b-0's commit) so that every other row of the gate
-    stays asserted on all three characters. JenkinsJob2's case carries JJ2_RUN in DRY's place (2b-1b's commit): it
-    is over the habit's share on two seeds of three and under it only where the stuck case leaves 46 casts."""
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
+def test_the_arena_never_waits_beside_a_mob_with_no_shot(who):
+    """PLAN-damage D-3: with a mob too close for any shot we step away, or jump over it (the bot's live run waited 18.9 s
+    there in 7 stretches)."""
     r = arena_run(who).report()
-    jj2_rows(who, r)
+    assert r["dead"]["longest"] < 0.5 and r["falls"] == 0, (r["dead"], r["fell"])
+    assert r["steps"]["n"] >= 3, r["steps"]
+
+
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
+def test_the_arena_shoots_at_mobs(who):
+    """Split from the test below at 2b-0's commit, when two characters were excused. All three gate: JenkinsJob2 since
+    PLAN-damage D-1, the final state since D-2 - the attack key timed in the jump (0.118 -> 0.03 of its casts)."""
+    r = arena_run(who).report()
     assert r["air"]["share"] <= r["air"]["habit"], r["air"]             # no cast at nothing beyond the habit's share
 
 
-@pytest.mark.parametrize("who", [pytest.param("JenkinsJob2", marks=JJ2_RUN), "the reference", "the final state"])
+@pytest.mark.parametrize("who", ["JenkinsJob2", "the reference", "the final state"])
 def test_the_arena_keeps_the_rhythm_and_never_jumps_early(who):
     a = arena_run(who)
     r = a.report()
-    jj2_rows(who, r)
     assert r["stop"] is None and r["refused"] == 0 and r["hp"] > 0, r
     assert r["casts"] >= 150 and r["kills"] >= 30, r                    # it fights (no number of the game's)
     assert r["jumps"]["own"] >= 80 and r["jumps"]["early"] == 0, r["jumps"]         # no jump key before the body is free

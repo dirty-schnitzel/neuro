@@ -26,16 +26,38 @@ WHAT IS MADE UP, as simply as the questions allow:
   feet where the game takes the attack key, the mob's body box overlapping it: `_in_band`; until PLAN-utility "2b-0,
   the close" the tracker's rectangle `us.throw_box` at the release - the user, 2026-12-14: "yes, band") after the
   flight line's time (config Events.flight); a mob dies
-  after its hits (its kind's HP / `power`, rounded up), shows its HP meter from the first hit and walks at us after
-  it; its body on ours costs HP once in 1.5 s (no knock-back). Every 7.1 s each empty spawn point gets its mob back.
+  after its hits (its kind's HP / `power`, rounded up) and shows its HP meter from the first hit; it stops for
+  0.5 s at a hit and then walks on as before - one hit in ten (CHASE) brings it after us. None stops on us: a chaser
+  within 60 px keeps its way and walks through, a walk that ends with its body on us is drawn on. Every 7.1 s each
+  empty spawn point gets its mob back.
   A mob farther than half a screen from us is not seen (remembered, as the tracker has it). After 5 kills of a kind
   the registry gets its `hits.<kind>.<skill>` fact, as the tracker's own measure gives it in a live run.
+- A TOUCH, AS MEASURED (PLAN-damage.md 1 and D1): a live mob whose body box holds our feet's x with our feet from its
+  top to 20 px under its own (a slope) touches us; the next touch, any mob's, comes TOUCH_S later at the earliest. One
+  touch in three (HIT_SHARE, seeded) is a hit, the rest a MISS that costs nothing. A HIT costs HP and throws us away
+  from the mob (KNOCK_VX sideways, a third of it with a walk key held against it, KNOCK_UP px up: about 75 px in 0.28 s)
+  from the ground and from the air alike; a take-off under way is dropped, a jump key pressed in that flight is
+  lost (also when it is still down at the landing), an attack key works. The floor's end holds a thrown body, never a
+  hop. Which way it throws is not settled on the recordings (away from the mob 81 of 117).
+- A walk key moves a body at rest START_S after a jump key would have taken off (it turns us at once); one that is
+  down when we land walks us at once.
 
 THE GATE'S NUMBERS (`report`):
   rhythm     the cast -> cast gaps of a run (between the swing + 0.07 s and the swing + 0.33 s: PLAN-utility Words),
              by the second shot's kind, against the rule's cycle with the style's own gaps for that kind
              (OurFacts.cycle: the later of the swing's end and the landing + the gap)
-  early      a gesture's own (first) jump key-down that found the body in a swing or in the air
+  early      a gesture's own (first) jump key-down that found the body in a swing or in the air - but for the ones
+             that fell in a hit's flight, which no plan can know (`knocked`: how many)
+  touches    the touches, `hits_taken` the hits among them, `touches_a_kill` (None: no kill)
+  dead       THE DEAD ZONE: the seconds we stood with the body free, no walk key asked down, no shot on offer and a
+             mob at the floor's height within DEAD_PX of us: `s` together, `longest`, `stretches` each
+  steps      (PLAN-damage D-3) THE STEP AWAY and the jump over a mob: `n` / `crossings`; of the steps whose walk key went down
+             and came up at the step's end (not held on into a walk: `went_on`), `px` = our way from its down to 0.05 s after
+             its up (as the user's recorded steps were measured) and `hold`, p10 / p50 / p90, `in_swing` = the share whose
+             key went down inside a swing; `clear` = by how much
+             each crossing was forecast to clear the mob's body, px; `touched` = the steps and the crossings with a touch
+             before the next cast. Their walk key is no approach's
+  falls      the landings off the floor we hunt on, a hit's flights apart (`fell`: the run ended out of the map)
   air        the casts that found no live mob's body in the star's band in front where the game took the attack
              key, as a share of the casts
   back       (step 2a) the backward jump-shots: their share of the casts, and every landing whose jump was one's:
@@ -45,7 +67,7 @@ THE GATE'S NUMBERS (`report`):
              go for nothing / swapped for the other side's while its mob was still seen, alive and beyond the distance
              drawn for it; `drawn_again` = a new distance drawn for the mob we were already walking up to; `presses` =
              the approach's own walk key presses with their hold (a press is the approach's when the last intent for
-             that key before its key-down was a `Walk`), and for each under 0.2 s WHY it was let go (`short_why`:
+             that key before its key-down was a `Walk`, and not a step away's), and for each under 0.2 s WHY it was let go (`short_why`:
              "new shot" = the rule's own case, readings (a) and (b) of 2026-12-12; "at its distance" = the
              approach's own arrival, allowed by the user 2026-12-12; `_approach`); `px_s` = our way
              over the approaches' time, an approach
@@ -81,6 +103,14 @@ DT = 0.005
 SCREEN = 650.0                  # a mob farther than this from us is off the screen: not seen
 ROUND_S = 7.1
 POTION = {"hp": 100, "mp": 200}
+# a touch (PLAN-damage.md 1: 13 captures, 6 bot runs)
+TOUCH_S = 1.5                   # from a touch, a hit or a MISS, to the next one at the earliest
+HIT_SHARE = 1 / 3               # of the touches
+KNOCK_VX, KNOCK_UP = 264.0, 19.0        # a hit's throw: px/s sideways, px up
+KNOCK_HELD = 1 / 3              # ... of the sideways part with a walk key held against it
+CHASE = 0.1                     # a mob our star hits comes after us
+START_S = 0.04                  # a walk key moves a body at rest this long after the jump key's lag
+DEAD_PX = 90.0
 
 
 def final_profile():
@@ -156,12 +186,18 @@ class Arena:
         self.plays: list = []
         self.intents: list = []                 # (when, the intent) of every Walk and Play
         self.flips = Counter()
+        self.steps: list = []                   # every step away and crossing (the module's text, `steps`)
         self.approaches: list = []              # [from, x then, until, x then] of each approach (the module's text)
         self._ap = None
         self.endings: dict = {}                 # tick -> why an approach's walk key was let go there (`_approach`)
         self.landings: list = []                # every landing: {"t", "x", "floor": on the floor we hunt on, "what"}
         self._jump_what = None                  # the body gesture whose jump key went down last
         self._last_walk = None                  # the walk key pressed last
+        self.touches: list = []                 # (when, a hit) of every touch
+        self.thrown = False                     # in a hit's flight
+        self.walk_since = dict.fromkeys(G.WALK, -math.inf)      # each walk key's last key-down
+        self.dead = [0.0]                       # the stretches of the dead zone, s (the last one may still run)
+        self.fell = None                        # why the run ended out of the map
         self.hits_taken = self.kills = self.ticks = 0
         self.stop = None
 
@@ -202,22 +238,45 @@ class Arena:
                 continue
             if m["aggro"]:
                 d = me.x - m["x"]
-                m["dir"] = 0 if abs(d) < 10 else (1 if d > 0 else -1)
+                if abs(d) > 60 or not m["dir"]:
+                    m["dir"] = 1 if d > 0 else -1
             elif t >= m["walk_until"]:
-                m["dir"] = self.rng.choice((-1, 0, 1))
+                on_us = m["dir"] and m["x"] + m["body"][0] <= me.x <= m["x"] + m["body"][2]
+                m["dir"] = m["dir"] if on_us else self.rng.choice((-1, 0, 1))
                 m["walk_until"] = t + self.rng.uniform(0.6, 3.0)
             nx = m["x"] + m["dir"] * m["v"] * dt
             if not m["aggro"] and abs(nx - m["home"]) > 250:
                 m["dir"] = -m["dir"]
                 continue
             m["x"] = min(max(nx, self.lo + 30), self.hi - 30)
-        if t >= self.safe_until and me.state == "ground":
-            for m in self.mobs:
-                if m["state"] != "dying" and abs(m["x"] - me.x) <= m["half"] + 12:
-                    self.hp = max(0, self.hp - round(1.15 * float(self.reg.get(f"mob.{m['kind']}.touch_damage") or 1)))
-                    self.safe_until = t + 1.5
-                    self.hits_taken += 1
-                    break
+        if t >= self.safe_until:
+            m = next((m for m in self.mobs if m["state"] != "dying" and self._on_us(m)), None)
+            if m is not None:
+                self._touch(t, m)
+
+    def _on_us(self, m) -> bool:
+        """Its body box holds our feet's x, our feet from its top to 20 px under its own."""
+        me, (left, top, right) = self.sim.b, m["body"]
+        return m["x"] + left <= me.x <= m["x"] + right and -20 <= self._floor_y(m["x"]) - me.y <= -top
+
+    def _touch(self, t: float, m) -> None:
+        """A touch, and one in three times a hit: the module's text, A TOUCH, AS MEASURED."""
+        self.safe_until = t + TOUCH_S
+        hit = self.rng.random() < HIT_SHARE
+        self.touches.append((t, hit))
+        if not hit:
+            return
+        self.hits_taken += 1
+        self.hp = max(0, self.hp - round(1.15 * float(self.reg.get(f"mob.{m['kind']}.touch_damage") or 1)))
+        b = self.sim.b
+        away = 1 if b.x >= m["x"] else -1
+        against = "left" if away > 0 else "right"
+        if b.state == "ground":
+            b.y -= 1.0
+        b.state, b.platform, b.through = "air", None, None
+        b.vx = KNOCK_VX * away * (KNOCK_HELD if against in self.down else 1.0)
+        b.vy = -math.sqrt(2.0 * float(self.reg["game.gravity"]) * KNOCK_UP)
+        self.takeoff_at, self.thrown, self._jump_new = None, True, False
 
     # ---- the game's rules for our keys ---------------------------------------------------------------------------
     def _later(self, when: float, what) -> None:
@@ -274,7 +333,7 @@ class Arena:
         if m["state"] == "dying":
             return
         m["left"] -= 1
-        m["aggro"] = True
+        m["aggro"] = m["aggro"] or self.rng.random() < CHASE
         if m["left"] <= 0:
             m["state"] = "dying"
             self.kills += 1
@@ -293,12 +352,14 @@ class Arena:
         if role in G.WALK and down:
             self.belief = 1 if role == "right" else -1
             self._last_walk = role
+            self.walk_since[role] = t
         if not down:
             return
         b = self.sim.b
         free = b.state == "ground" and self.takeoff_at is None and t >= self.swing_until
         if role in ("jump", "attack"):
-            rec = {"t": t, "role": role, "free": free, "swing": t < self.swing_until, "by": 0.0}
+            rec = {"t": t, "role": role, "free": free, "swing": t < self.swing_until, "by": 0.0,
+                   "knocked": self.thrown}
             self.firsts.append(rec)
             if not free:
                 self._early.append(rec)
@@ -306,7 +367,8 @@ class Arena:
             self.jumps.append((t, free))
             p = self.brain.combat.last
             self._jump_what = None if p is None else p.what
-            self._jump_new = not free           # a press the body was not free for: it counts if still down then
+            self._jump_new = not free and not self.thrown       # a press the body was not free for: it counts if
+                                                # still down then (in a hit's flight: lost)
             if free:
                 self.takeoff_at = t + float(self.reg["us.takeoff_lag_s"])
         elif role == "attack" and t >= self.swing_until:
@@ -319,8 +381,11 @@ class Arena:
     def _send(self, key, up) -> None:
         self._world(self.now[0])
         role = self.key_role[key]
-        self.sent.append({"t": self.now[0], "role": role, "down": not up})
+        rec = {"t": self.now[0], "role": role, "down": not up, "x": self.sim.b.x, "swing": self.now[0] < self.swing_until}
+        self.sent.append(rec)
         self._key(role, not up)
+        if up and role in G.WALK:
+            self._later(self.now[0] + 0.05, lambda: rec.update(x=self.sim.b.x))
 
     def _world(self, until: float) -> None:
         """The world up to `until`, in steps of DT at most."""
@@ -341,15 +406,21 @@ class Arena:
                 if b.state == "ground":
                     self.sim.b.held = self.sim.b.held - {"jump"}
                     keys.add("jump")
+            if b.state == "ground" and abs(b.vx) < 20:          # at rest: a walk key needs its moment
+                late = float(self.reg["us.takeoff_lag_s"]) + START_S
+                keys = {k for k in keys if k not in G.WALK or self.wt - self.walk_since[k] >= late}
             was_air = b.state == "air"
             self.sim.step(keys, dt)
             b = self.sim.b
+            if self.thrown and b.state == "air":                # the floor's end holds a thrown body
+                b.x = min(max(b.x, self.lo + 5), self.hi - 5)
             if b.state == "air" and b.vy >= 0 and self.lo <= b.x <= self.hi and b.y >= self._floor_y(b.x):
                 # (nav/sim.py lands only on a surface crossed from above: a jump INTO a rising slope falls through)
                 b.y, b.state, b.platform, b.vx, b.vy, b.through = self._floor_y(b.x), "ground", self.node, 0.0, 0.0, None
             if was_air and b.state != "air":
-                self.landings.append({"t": t, "x": round(b.x, 1), "what": self._jump_what,
+                self.landings.append({"t": t, "x": round(b.x, 1), "what": "hit" if self.thrown else self._jump_what,
                                       "floor": b.state == "ground" and b.platform == self.node and self.lo <= b.x <= self.hi})
+                self.thrown = False
             self._mobs_step(t, dt)
             self.wt = t
             if b.state == "ground" and self.takeoff_at is None and t >= self.swing_until:
@@ -411,9 +482,15 @@ class Arena:
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
         c = self.brain.combat
-        was_walk, was_ap, was_passed = c.walk, c.approach, set(c.passed)
+        was_walk, was_ap, was_passed, was_step = c.walk, c.approach, set(c.passed), c.step
         acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
+        if c.step is not None and c.step is not was_step:
+            o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
+            self.steps.append({"t": tk, "x": us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
+        elif was_step is not None and c.step is None and self.steps:
+            self.steps[-1]["over"] = tk
         self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed)
+        self._dead_zone(self.brain.situation)
         if stop is not None:
             self.stop = stop
             self.motor.release_all()
@@ -422,6 +499,16 @@ class Arena:
         self.door.do(acts, self.brain.situation)
         self.plays += [(tk, a) for a in acts if type(a).__name__ == "Play"]
         return True
+
+    def _dead_zone(self, s) -> None:
+        """The module's text, `dead`."""
+        c = self.brain.combat
+        if (s is not None and s.place == "stand" and s.t >= s.free_at and not c.walk
+                and not any(o.data["do"] == "shot" for o in c.opts)
+                and any(abs(float(s.mob_x[j]) - s.x) < DEAD_PX for j in s.level)):
+            self.dead[-1] += 1.0 / self.fps
+        elif self.dead[-1]:
+            self.dead.append(0.0)
 
     def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset()) -> None:
         """The approach's record (the module's text, `approach`). `endings`: at a tick whose intents can let an
@@ -469,16 +556,36 @@ class Arena:
                 self.flips["drawn_again"] += 1
         offered = any(o.data["do"] == "approach" for o in c.opts)
         if self._ap is None:
-            if any(type(a).__name__ == "Walk" and a.side for a in acts):
+            if c.approach is not None and any(type(a).__name__ == "Walk" and a.side for a in acts):
                 self._ap = [tk, x, None, None]
         elif "Play" in names or not (offered or (c.walk and c.approach is not None)):
             self._ap[2:] = [tk, x]
             self.approaches.append(self._ap)
             self._ap = None
 
+    def steps_report(self) -> dict:
+        side, q = {"left": -1, "right": 1}, lambda v: [round(float(x), 3) for x in sorted(v)]
+        away, cross = ([x for x in self.steps if x["do"] == k] for k in ("step", "cross"))
+        for x in away:
+            d = next((e for e in self.sent if e["t"] >= x["t"] and e["down"] and side.get(e["role"]) == x["side"]), None)
+            u = d and next((e for e in self.sent if e["t"] > d["t"] and not e["down"] and e["role"] == d["role"]), None)
+            x["went_on"] = not (u and u["t"] <= x.get("over", -1.0) + 0.15)
+            if not x["went_on"] and d["t"] - x["t"] < 0.2:      # (its key was not down already: a step on from a walk)
+                x.update(walked=abs(u["x"] - d["x"]), hold=u["t"] - d["t"], in_swing=d["swing"])
+        for x in self.steps:
+            nxt = next((c["t"] for c in self.casts if c["t"] > x["t"]), math.inf)
+            x["touched"] = any(x["t"] <= t < nxt for t, _ in self.touches)
+        made = [x for x in away if "walked" in x]
+        at = lambda k: [q(x[k] for x in made)[round(p * (len(made) - 1))] for p in (0.1, 0.5, 0.9)] if made else None      # noqa: E731
+        return {"n": len(away), "went_on": sum(x["went_on"] for x in away), "crossings": len(cross), "px": at("walked"), "hold": at("hold"),
+                "in_swing": round(sum(x["in_swing"] for x in made) / len(made), 3) if made else None,
+                "clear": [round(x["clear"], 1) for x in cross], "touched": [sum(x["touched"] for x in away), sum(x["touched"] for x in cross)],
+                "touch_forecast": [sum(x["touch"] >= 1 for x in away), sum(x["touch"] >= 1 for x in cross)]}
+
     def approach_report(self) -> dict:
         side = {"left": -1, "right": 1}
         presses, down, short = [], {}, []
+        away = {x["t"] for x in self.steps}
         ends = sorted(self.endings)
         for e in self.sent:
             if e["role"] not in side:
@@ -489,7 +596,7 @@ class Arena:
                 t0 = down.pop(e["role"])
                 last = next(((t, a) for t, a in reversed(self.intents) if t <= t0 and (
                     type(a).__name__ == "Play" or a.side == side[e["role"]])), (None, None))
-                if type(last[1]).__name__ == "Walk":
+                if type(last[1]).__name__ == "Walk" and last[0] not in away:
                     presses.append(round(e["t"] - t0, 4))
                     if e["t"] - t0 < 0.2:       # why it was let go: the last ending after its own Walk, before its up
                         tk = next((t for t in reversed(ends) if last[0] < t <= e["t"]), None)
@@ -514,6 +621,10 @@ class Arena:
         try:
             while self.ticks / self.fps < seconds and self.tick():
                 pass
+        except RuntimeError as e:
+            if "out of the map" not in str(e):  # (nav/sim.py's own word for it)
+                raise
+            self.fell = f"{e} at {self.wt:.2f} s, the last landing {self.landings[-1:]}"
         finally:
             simmod.WALK_SPEED, simmod.JUMP_SPEED, simmod.GRAVITY, simmod.JUMP_VX = saved
         self.seconds = self.ticks / self.fps
@@ -526,7 +637,8 @@ class Arena:
         g = c.gaps(f)
         sw = f.swing_s
         # each cast's own gesture: the Motor's handle that planned it (its draw says which of the style's gaps it took)
-        planned = sorted((ct, p, p.handle) for _, p in self.plays if p.handle is not None for ct in p.handle.casts)
+        planned = sorted(((ct, p, p.handle) for _, p in self.plays if p.handle is not None for ct in p.handle.casts),
+                         key=lambda x: x[0])
         for x in self.casts:
             k = min(range(len(planned)), key=lambda k: abs(planned[k][0] - x["t"]), default=None)
             x["play"], x["h"] = (planned[k][1], planned[k][2]) if k is not None and abs(planned[k][0] - x["t"]) < 0.1 else (None, None)
@@ -566,6 +678,7 @@ class Arena:
             if ds and p.what in ("jump_shot", "back_shot") and ds[0][1] == jk:
                 own.add(round(ds[0][0], 4))
         first = [r for r in self.firsts if r["role"] == "jump" and any(abs(r["t"] - o) < 0.002 for o in own)]
+        knocked, first = sum(1 for r in first if r["knocked"]), [r for r in first if not r["knocked"]]
         tol = 0.5 / self.fps + DT
         air = sum(1 for x in self.casts if x["target"] is None)
         kinds = Counter(("hold" if x["held"] else "backward jump-shot" if x["what"] == "back_shot" else
@@ -573,10 +686,12 @@ class Arena:
                          "moving jump-shot" if x["moving"] else "jump-shot in place") for x in self.casts)
         backs = [x for x in self.casts if x["what"] == "back_shot" and not x["held"]]
         ms = sorted(self.brain.ms)
+        dead = [round(x, 2) for x in self.dead if x]
         return {"seconds": round(self.seconds, 1), "casts": len(self.casts), "kinds": dict(kinds), "rhythm": rhythm,
                 "jumps": {"keys": len(self.jumps), "own": len(first), "raw": sum(1 for r in first if not r["free"]),
                           "early": sum(1 for r in first if not r["free"] and r["by"] > tol),
-                          "early_by_max": round(max((r["by"] for r in first if not r["free"]), default=0.0), 4)},
+                          "early_by_max": round(max((r["by"] for r in first if not r["free"]), default=0.0), 4),
+                          "knocked": knocked},
                 "air": {"n": air, "share": round(air / max(len(self.casts), 1), 4),
                         "habit": self.style.combat["air_share"]},
                 "wrong_way": sum(1 for x in self.casts if x["belief"] != x["facing"]),
@@ -586,8 +701,13 @@ class Arena:
                          "off_floor": sum(1 for x in self.landings if x["what"] == "back_shot" and not x["floor"]),
                          "landings_off": sum(1 for x in self.landings if not x["floor"])},
                 "kills": self.kills, "hits_taken": self.hits_taken, "hp": self.hp, "stop": self.stop,
+                "touches": len(self.touches),
+                "touches_a_kill": round(len(self.touches) / self.kills, 4) if self.kills else None,
+                "dead": {"s": round(sum(self.dead), 2), "longest": max(dead, default=0.0), "stretches": dead},
+                "falls": sum(1 for x in self.landings if x["what"] != "hit" and not x["floor"]) + (self.fell is not None),
+                "fell": self.fell,
                 "stuck": c.stats["stuck"], "stats": dict(c.stats), "refused": self.door.refused,
-                "approach": self.approach_report(),
+                "approach": self.approach_report(), "steps": self.steps_report(),
                 "confirmed": dict(self.door.confirmed), "missed": self.door.missed,
                 "late_landings": self.door.late_landings,
                 "down_at_end": sorted(self.motor.held()),

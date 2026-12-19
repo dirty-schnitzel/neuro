@@ -401,12 +401,24 @@ def test_an_unread_hud_offers_nothing():
 def test_rho_starts_from_its_start_value_and_becomes_the_last_120_s_of_exp_steps():
     r = value.Rho(2.0, window_s=120.0)
     assert r.update(0.0, 1000) == pytest.approx(2.0)
-    assert r.update(60.0, 1000) == pytest.approx(1.0)                   # half the window seen, nothing gained
     assert r.update(60.0, 1240) == pytest.approx(3.0)                   # + 240 EXP: (240 + 2 x 60) / 120
     assert r.update(120.0, 1240) == pytest.approx(2.0)
-    assert r.update(181.0, 1240) == pytest.approx(0.0)                  # that step is over 120 s old
+    assert r.update(179.0, 1270) == pytest.approx(2.25)
+    assert r.update(181.0, 1270) == pytest.approx(0.25)                 # the first step is over 120 s old
     assert r.price() == pytest.approx(2.0)                              # an urge's price: never under the start value
     assert value.Rho(0.0).price() > 0
+
+
+def test_a_window_with_no_exp_in_it_is_priced_at_the_start_value():
+    """PLAN-damage D-2: 120 s with no EXP made rho exactly 0, and the brain then priced neither a touch nor a second
+    until the next EXP (6 of JenkinsJob2's 129 graded decisions)."""
+    r = value.Rho(2.0, window_s=120.0)
+    r.update(0.0, 1000)
+    assert r.update(60.0, 1000) == pytest.approx(2.0)                   # no EXP yet: the start value, not half of it
+    assert r.update(60.0, 1012) == pytest.approx((12 + 2.0 * 60) / 120)
+    assert r.update(179.0, 1012) == pytest.approx(0.1)                  # a window with EXP in it: what it holds
+    assert r.update(181.0, 1012) == pytest.approx(2.0)                  # ... with none: the start value again
+    assert r.update(900.0, 1012) == pytest.approx(2.0)
 
 
 def test_rho_takes_a_level_up_and_a_misread_for_what_they_are():

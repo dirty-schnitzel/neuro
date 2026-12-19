@@ -329,7 +329,8 @@ Motor's expectation.
 - **rho** = our EXP a second on this map: the average over the last 120 s of the HUD's EXP steps, starting from the
   style file's value for that recorded character on that map (measurement 7: 1.83 a second for JenkinsJob2 on Perion
   Street Corner, 8.4 on the reference, 17.9 on Ant Tunnel IV) or, with none, half the map's best platform rate. It is
-  what a second is worth; it makes every comparison below scale with the map.
+  what a second is worth; it makes every comparison below scale with the map. **A window that holds no EXP step is
+  priced at that start value, not at 0 (PLAN-damage D-2, 2026-12-17).**
 - **A cast's worth** on mob m = EXP(kind) / casts left, casts left = the kind's casts a kill (the tracker's `hits`
   fact; until 5 kills of the kind are seen: the style file's value for that recorded character and kind - measurement
   7 - else 2) x its HP meter's share, rounded up, at least 1: a mob already hit is worth more a cast.
@@ -367,6 +368,7 @@ u(o) = V(o) / tau  +  L x kappa x log habit(o | context)
 and one is chosen: the highest with humanizing off; with it on, drawn in proportion to exp(u) - the multinomial
 choice model that is standard for fitting human choices. **tau** (how many EXP of difference matter) and **kappa**
 (how much the habit weighs) are fitted per goal by maximum likelihood on the user's own choices in open loop;
+tau_s and touch_s come from a wide search, never a point on its edge (PLAN-damage 3).
 **L** is the likeness dial (B11). `habit` is a small table from the recordings (Combat: the shot's kind by
 **whether we were moving** - a walk key in the second before -, by **the first cast at a target or a later one**, and by
 the nearest mob's distance band in units of the reach; the side by "already faced". Amended 2026-12-10: "the casts the
@@ -384,6 +386,8 @@ it).
 | **ground shot** to s | the same, and none within the punch zone + a margin on s | chance x the cast's worth | the facts' swing + your gap (+ a turn) |
 | **held ground shot** to s (the attack key kept down: the game casts again with no new press - the profile's `hold`) | as a ground shot, and the target needs 2 casts or more | chance x the cast's worth, for each cast of the hold | the swing a cast; the hold ends when no live mob it can hit is left in the box in front, or when another option wins at a swing's end (measurement 7: never because a mob came close; **2026-12-13, 2b-1: but not offered with a mob inside the punch zone - the key's next cast would punch**) |
 | **approach** mob m on our floor | m outside the box, or no shot offered | the cast's worth on m | the walk or jumps to the shooting distance + one cycle |
+| **step** away to side s from mob m (PLAN-damage D4; built by D-3, 2026-12-17) | m will survive our stars in flight, its body within 150 px behind s; from the end of the step - one of the user's own, drawn before it is offered - on, within 160 px, some place on the floor has a shot at m; while a shot is on offer, no other live mob within the reach on s; not twice with no cast between | the cast's worth on m, less the touches on the way and at the end | the walk + a turn + the cycle; its habit one fitted number beside the most usual shot's 1 |
+| **jump over** mob m to side s (the same; the user: "by a JUMP, not a walk") | no shot on offer and no step away; the body free, no walk key down; the jump lands past m on the floor, with a shot at m from there on | the cast's worth on m, less a touch for every body its arc does not clear | the jump + the walk on + a turn + the cycle; the step's habit |
 | **hop** to node N by way w | N in the area, a route exists | N's worth at arrival + the best next node's (two ahead: measurement 5) | the route's seconds + a clear time a mob, for both |
 | **wait** at a spot | always | the worth of this node's spawn points due within the horizon | the horizon (one round) |
 - **The side:** shots on the side already faced carry the habit (84 %); a turn costs its time. No left-right-left
@@ -398,10 +402,15 @@ it).
   distance and "shoot once it is inside" are one habit; under the dial it narrows toward the box's far end (B11).
 - **Keeping off a mob that will survive the cast:** a shot option that ends with us inside that mob's reach pays a
   cost - the HP a touch takes, priced as the potion's time and the knockback's (fitted in step 2 from the user's
-  HP losses on both captures). It is meant to explain why moving jump-shots fall from 65 % of the attack presses on
+  HP losses on both captures). **A touch is priced per surviving mob where the shot's own movement ends (PLAN-damage
+  D2; built by D-1, 2026-12-17).** It is meant to explain why moving jump-shots fall from 65 % of the attack presses on
   capture 1 to 39 % on capture 3 with no rule per map; step 2's gate says whether it does. (2026-12-10: the kind
   follows whether we were moving and whether the target was already hit - B5; the touch stays a cost, in shares of
   our HP: 4-5 % a touch on the reference, 7-14 % on JenkinsJob2, 8-11 % on capture 1.)
+- **The jump-shots are drawn to fit the target: the offset, the turn tap (PLAN-damage D3; built 2026-12-17).** A mob is
+  a jump-shot's target when a tenth or more of the hands' own offsets (jump key -> attack key) bring the star's band
+  onto it; the Motor draws one of those instances. A turning jump-shot's tap is one of the shortest that end on the
+  fewest surviving mobs.
 - **The shot after our kill** and **air shots** come from the habit: a run is continued for one more cast at the
   user's rate (their next cast came a median 0.33 s after an EXP step; 24 of 265 casts had no mob in the box).
 - **Which way across** (a rope or a jump, a drop or a walk round): each way is its own hop option, so the choice rule
@@ -596,7 +605,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
 | **2b-1b** | **CLOSED; its last piece, the landing forecast's fix, COMMITTED 2026-12-17 (f8bc50c; the open loop's reference 418 / 442 / 311; "2b-1b, the forecast at the landing, the fix").** Before it: **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers). That session STOPPED at its part a 2026-12-14, nothing built: every error had a walk key DOWN at the decision, let go by the chosen shot - the branch the prompt kept out ("2b-1b, the forecast at the landing"; for the user's word).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
-| **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; PROPOSED until the user's OK | plan: Fable, high |
+| **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; **APPROVED by the user 2026-12-17: steps D-1 to D-5; D-1 (0bf444a), D-2 (fa17630) and D-3 CLOSED 2026-12-17, D-4 (the live 10 minutes) next** | plan: Fable, high; steps: Opus, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
 | **3** | **Combat: where** (hop with its ways, wait, the area, off the area and the leash; `travel.py` / `moves.py` through the Motor, their seconds from the facts' walk, climb and jump) | **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the first choice = the user's next node at least as often as the nearest-node rule on each, and on >= 50 %. **Arena** (Ant Tunnel IV's and Perion Street Corner's graphs; JenkinsJob2's facts and the final state's): no target off the area but a mob in the box; back on the area within the leash + the route + 15 s after forced drops; 0 `stuck`; changes of goal and of platform a minute <= 1.5 x the user's on that map. **Live, works on any character** (JenkinsJob2, Perion Street Corner, the area the user marks, 10 minutes): 0 `stuck`; 0 deaths; no target off the area but a mob in the box; every route's seconds within 20 % of the graph's (the facts' speeds). **Like the user** (reported beside JJ2's reference): EXP an hour (6,595), a visit's length and the share ended empty (9.1 s; 36 of 39), the shooting / moving shares (34 / 41 %) | xhigh |
@@ -3326,7 +3335,7 @@ step2b1b\landing\` (`walk_on*.py` / `.txt` = the helper's measurement; `recomput
   machine minutes before; not re-run pinned and NOT a gate here - the user, 2026-12-17: "explicit approval to drop the
   speed gate, only this time - it will be checked in other sessions anyways". So 17.1 is neither a regression nor
   cleared: the next session that gates on speed measures it. `.claude/rules/brain.md` says nothing of `x_cast`:
-  unchanged. **The open loop's reference from here: 418 / 442 / 311.** 2b-1b has nothing left; NEXT: PLAN-damage.
+  unchanged. **The open loop's reference from here: 418 / 442 / 311** (since PLAN-damage D-1, 2026-12-17: 416 / 442 / 321). 2b-1b has nothing left; NEXT: PLAN-damage.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
@@ -3349,6 +3358,21 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-13, noted) A jump-shot chord sent attack key first (the Motor's draw of the user's own 2 %) beside a mob:
   the game attacks from the ground - a punch - and no jump happens (2a's live run: 3 of 141 chords; 256.24 and
   377.94 s punched).
+- (2026-12-17, from PLAN-damage "Step D-2", found, not fixed) `_room` reads the hands' MEDIAN gap: one drawn at 0.70 s with the walk key down
+  walked 140 px and fell past the floor's end (1 fall in 60 arena runs: the final state, seed 4, 245 s).
+- (2026-12-17, from PLAN-damage "Step D-3", found, not fixed) One jump key-down 0.05 s before a landing on a slope (1 in 60 arena runs): the landing
+  came later than the Motor forecast it, and the hands' gap was 0.016 s.
+- (2026-12-17, from "Step D-2") A turning GROUND shot's forecast is 20 px too far (a median): its tap is read at the full walk speed.
+- (2026-12-18, from PLAN-damage "Step D-4, the reading", placed by the user; FIRST on this list) The style's casts a kill and reach R are
+  Lucky Seven 1's (Stump 3.0, Dark Stump 5.0; `runs\v2\damage_d4`: casts that hit, a kill, 2.56 / 4.06): 8 of that run's casts were decided
+  while the star before still counted. Refitted on the user's farming at Lucky Seven 4 (footage asked: 30 minutes on Perion Street Corner).
+- (2026-12-18, the same; the user's observation "stars launched after the mob died") About 0.11 s between the moment the brain stops counting
+  a star in flight (the hit line) and the die pose the tracker sees: casts with no live mob left for the star 20 of 173 = 11.6 % (the user's
+  2.6 %), and 8 of 28 steps away chosen 0.03-0.13 s before their mob died, then walked on 153-160 px (`analyst\obs\dying2.txt`, `surplus_why.txt`).
+- (2026-12-18, the same; the user's observation "walks right up to the mob ... I would attack with a jump shot on the way") The distance
+  drawn for an approach holds every shot at its target until it is reached, and `approach_R` (n 401) is the wrong pool for a far mob (walks
+  begun inside the reach, mostly Beeperz's): the first cast at p10 / p50 / p90 0.30 / 0.73 / 0.985 R, the user's 0.54 / 0.82 / 1.03; a moving
+  jump-shot was the best option by u on 366 of 551 held ticks (`analyst\obs\openings.txt`, `approach_offer.txt`).
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.
