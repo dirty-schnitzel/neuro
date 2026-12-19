@@ -1,14 +1,14 @@
 # PLAN-motor: the execution layer - humanized input
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2 amended 2026-12-19: PROPOSED until the user's OK**
+- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-20 00:05 (the plan manager; the amendment of phase 2 is being reviewed with the user; M4a's lost-key series cut on the user's word)
-- **Now:** M4a (phase 2: the second PC's key path made trustworthy) - waits for the amendment's OK
+- **Updated:** 2026-12-20 00:10 (the plan manager)
+- **Now:** M4a (phase 2: the second PC's key path made trustworthy) - waiting to start
 - **Running:** nobody
-- **Waiting on the user:** 1. The OK of the amendment of 2026-12-19 with its decisions D1-D5 ("Phase 2 as it turned out", 7). 2. Then about an hour at both PCs for M4a
+- **Waiting on the user:** 1. Under an hour at this PC's keys for M4a (the second PC set up first: "Decisions in force"), then its executor started with the plan's prompt
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
-- **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at both PCs (M4a, the live rows of M4b, M5)
+- **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
 - **Next:** M4a, M4b, M5 (the steps' table; "Session prompts")
 - **Touches other plans:** PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
 - **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11 (reports: still in this file)
@@ -24,14 +24,19 @@
   ever have an issue remind me about device manager suspend check. You can check it but no extensive tests" - a key
   lost in any phase-2 run: stop and remind the user of the second PC's keyboard device's "Allow the computer to turn
   off this device to save power" (Device Manager) before anything else (M4a's row).
-- **Phase 2, proposed with the amendment of 2026-12-19:** the board's answer is no proof that a key arrived - the picture
+- **The user sits at this PC (PC 1) while phase 2's tests run on the second PC (the user, 2026-12-20):** "I want to be
+  at the keys of pc1 while the plan runs tests on pc2". Where a row or a prompt says "the user at both PCs", this
+  holds: the user watches the second PC by the card's window here and stops a run with F8 here. Whatever needs hands
+  on the second PC (the game or Notepad put in front, a setting, a cable) is named by the executor as one list BEFORE
+  a run starts, never asked in the middle of one; a row that cannot be run so is said, not worked around.
+- **Phase 2's amendment of 2026-12-19, APPROVED by the user 2026-12-20 ("plan approved"; D1-D5 as written):** the board's answer is no proof that a key arrived - the picture
   is (stop rule 11); the frames' times are moved by the card's lateness, measured in the game by each run's own jumps,
   never by a constant (stop rule 12); the two-PC forwarder is `neuro forward` as it is - M4 builds none.
 
 **Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). Phase 2 (M4a, M4b, M5)
-waits for the OK of its amendment.**
+is approved (2026-12-20); M4a is next.**
 
-**AMENDED 2026-12-19 (the amendment session of phase 2, Fable; PROPOSED until the user's OK):** M4 and M5 as the card,
+**AMENDED 2026-12-19 (the amendment session of phase 2, Fable; APPROVED by the user 2026-12-20, "plan approved"):** M4 and M5 as the card,
 the board and the second PC turned out to be - not a redesign, E1-E7 stand. What it changes: "The key path" (three
 cells of its table), the steps' table (M4 is now M4a and M4b; M5), the new section "Phase 2 as it turned out" below
 it (what was measured, the decisions D1-D5), stop rules 7 and 9 and the new 11 and 12, the questions' last block, the
@@ -656,7 +661,7 @@ missed: stop (stop rules). **The branch** `motor-build` exists since 2026-12-08:
 replay and the live runs use the main folder's - claude_architecture.md, "What a worktree lacks here").
 **Phase 1** = M1-M3, on this PC through the board (done). **Phase 2** = M4a, M4b, M5, the second PC: on
 `utility-build`, where `motor-build` and the card perception are merged; their rows were rewritten on 2026-12-19
-("Phase 2 as it turned out", below the table) and are **PROPOSED until the user's OK**.
+("Phase 2 as it turned out", below the table) and **APPROVED 2026-12-20**.
 
 | # | What | Gate | Effort |
 |---|---|---|---|
@@ -689,7 +694,7 @@ can start as soon as the amendment of 2026-12-19 is OK'd (its inputs exist). Whe
 PLAN-utility's live gates repeated there, a forwarder inside the bot's process, the reaction's share of the card's
 lateness - is decided after M5.
 
-## Phase 2 as it turned out (the amendment of 2026-12-19: PROPOSED until the user's OK)
+## Phase 2 as it turned out (the amendment of 2026-12-19: APPROVED 2026-12-20)
 An amendment, not a redesign: E1-E7 stand as built and gated in phase 1. It rewrites M4 (now M4a and M4b) and M5,
 stop rules 7 and 9, the new rules 11 and 12 and the three prompts to what the card, the board and the second PC turned
 out to be. Measured for it: on what is already recorded, by three helpers (their scripts `tools/brain/m4_*.py`, the
@@ -1656,7 +1661,9 @@ closed for phase 2:** 21 minutes of the user's play through the board on the sec
 (`F:\dev\maple-corpus\card\20261219_002407_card`, `runs\card\20261218_234219_card_1` in the card-build worktree) and
 measured against the user's own range ("Phase 2 as it turned out", 4); the recording through the board on THIS PC
 (the board's own grid as a PC's hook sees it) was never made and nothing in M4-M5 needs it.
-**Open, the amendment's own decisions D1-D5:** "Phase 2 as it turned out", 7.
+**Answered 2026-12-20 (to the plan manager):** the amendment's decisions D1-D5 ("Phase 2 as it turned out", 7) -
+"plan approved"; no lost-key test series, and the user at this PC's keys during the second PC's tests ("Decisions in
+force").
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
 (The plan manager's prompt was here, last as of 2026-12-12: in git at f4feccb. The manager's role is now
@@ -1721,7 +1728,8 @@ the plan under "Step M3"; a gate missed: stop with the numbers, no workaround. E
 ```
 ```text
 Motor, step M4a (phase 2: the second PC's key path made trustworthy; Opus, medium; no code in neuro/). Needs the
-user at both PCs for about an hour: the board's USB plug in the second PC, the adapter on COM8, the card free
+user for under an hour, at THIS PC's keys ("Decisions in force": what needs hands on the second PC is listed for the
+user before a run, never in the middle of one): the board's USB plug in the second PC, the adapter on COM8, the card free
 (card_view, serve --card and neuro forward closed), an empty Notepad in front on the second PC. Read PLAN-motor.md -
 the status block, "Decisions in force", "Phase 2 as it turned out", step M4a's row, stop rules 6-8, 11, 12 -
 PLAN-second-pc.md ("The delay over an hour, and the false starts", row P7, its stop rules), docs/arduino.md, the
