@@ -1,11 +1,33 @@
 # PLAN-damage: taking fewer touches - spacing with a mob that will survive the cast
+<!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
+## Status
+- **Plan:** damage - APPROVED 2026-12-17
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`)
+- **Updated:** 2026-12-19 21:50
+- **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, the first value of a plateau (-3..+2) the fit cannot split, on thin footage ("Step D-5, measured", its "Where the step stands")
+- **Running:** nobody
+- **Waiting on the user:** 1. D-5's slopes footage: (a) record the drill again - part A about 40 casts, one mob at a time; part E 10 crossings from above, 10 from below, half from still ("Footage asked of the user"); (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
+- **Blocked by:** footage, if the user chooses (a)
+- **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
+- **Next:** D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
+- **Touches other plans:** PLAN-utility (the same brain code and style file; its 2b-2 waits for this plan and holds three of D-4's findings); PLAN-dashboard takes `utility-build` in at each of its steps' start
+- **Done:** D-1, D-2, D-3, D-4 (reports: still in this file; to `docs/plans/damage/` on the user's word)
+<!-- /status -->
 
-**Status: APPROVED by the user 2026-12-17 with three corrections ("The user's answers"). D-1 is CLOSED: built,
-accepted by the user as measured, committed 2026-12-17 (0bf444a; "Step D-1, 2026-12-17"). D-2 is DONE: every gate row met
-("Step D-2, 2026-12-17"). D-3 is CLOSED: built, one gate row missed by one cast and accepted by the user as measured ("Step D-3, 2026-12-17"). D-4, the live 10 minutes, is CLOSED by the user 2026-12-18: every gate row MET, touches a kill 0.24 against the baseline's 0.69
-("Step D-4, the reading, 2026-12-18"); its six findings are placed (its last bullet). D-5 MEASURED 2026-12-19, stopped for the user's word
-before any build ("Step D-5, measured"). NEXT: D-5's build or a new recording, then D-6 (added by the
-user 2026-12-18: the hop back onto the mob after a step, the approach through a mob that is not its target; its gate PROPOSED).** Written by the damage plan
+## Decisions in force
+- **The touch price: `tau_s` 4, `touch_s` 4.8 (price 1.2)**, by the hop check, kept by every later fit (2026-12-17, correction 2 of "yes to all, approved with the three corrections"; "Step D-1").
+- **A step's touches-a-kill row in the arena is read on 20 seeds a character**, never on 3 (2026-12-17, "1. ok 2. ok"; "Step D-1").
+- **The references:** the open loop 428 / 457 / 329 (a shot or a step: 471); the arena's touches a kill on 20 seeds 0.838 / 0.203 / 0.196 (2026-12-17, "accept 428 as measured, close and commit D-3"; "Step D-3").
+- **The live reference is `runs\v2\damage_d4`:** touches a kill 13 of 50 = 0.26 by the touch tool as fixed in D-5 (12 = 0.24 when read; the baseline 29 of 39), JenkinsJob2 at level 15 with Lucky Seven 4, no dashboard (2026-12-18, "close d4"; "Step D-4, the reading", "Step D-5, measured" 2).
+- **Passing a mob on a slope is a JUMP, not a walk** (2026-12-17, answer 5; "The user's answers").
+- **No walking through a mob inside the 1.50 s; no HP term** ("lets ignore that for now and go for constant rate for simplicity"; "The answers the prompt asked for").
+- **D-4's six findings:** 3 and 5 are step D-6; 1, 2 and 4 are on PLAN-utility's 2b-2 list, the casts a kill at Lucky Seven 4 first; 6 is fixed (2026-12-18, "close d4, 3 and 5 become d6").
+- **The style's casts a kill and reach are Lucky Seven 1's** until 2b-2 refits them: a step's live numbers carry that ("Step D-4, the reading").
+- **The slope's facts change only on the user's word**, after they have seen the numbers (D-5's row and prompt).
+- **The brain's cost line is 0.6 ms p50** since the dashboard's merge (the user, 2026-12-19; commit 54891fc): it replaces the 0.5 of "Steps".
+
+**APPROVED by the user 2026-12-17 with three corrections ("The user's answers"); where each step stands: the status
+block above.** Written by the damage plan
 session (Fable; worktree `utility-build`, on f8bc50c). Its steps run before
 PLAN-utility's 2b-2 and step 3. The measurements and the prototype are `tools/brain/damage_*.py`; their outputs
 `F:\dev\maple-corpus\work\utility-plan\damage\` (called `damage\` below).
@@ -474,7 +496,8 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
 (0.084-0.085 against 0.1045): it comes off in D-1.
 
 ## Footage asked of the user (picture, parts A-E: `damage\star_shape_guide_2.png`)
-1. **`star-shape`** (`record --character JenkinsJob2 --label thief --label star-shape`; from this worktree: `dev` has no
+1. **`star-shape`** (`record --character JenkinsJob2 --label thief --label star-shape`, an elevated console, chat minimized: F7 starts, F8
+   stops, F12 marks a set; the bank checked afterwards with the `corpus-check` skill; from this worktree: `dev` has no
    JenkinsJob2 profile). One Stump or Dark Stump at a time, each cast its own press, about a second apart. Wanted for D-5; part E checks D-3's jump over.
    - **A** (84 casts; alone decides the lip rule): the bowl's right-hand slope (x 450-630; the left one, -450..-630, is its mirror and
      counts the same), the mob on the upper flat. From a third up, two thirds up and just under the edge: about 100 and about
