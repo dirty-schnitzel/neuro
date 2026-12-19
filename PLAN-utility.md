@@ -3390,6 +3390,11 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   broader categories (easy to kill mobs, hard to kill mobs, flying mobs)". As built (`combat.py` `_left`): the registry's `hits.<kind>.<attack>`
   fact first, else the style file's table recorded per character and kind - the table is what is level 1's. So the item is not a refit on
   new footage but the casts a kill calculated from the character file and the mob's HP (or by category); the footage is then not needed for it.
+  **The user, 2026-12-20:** "yes we could fully calculate the number of hits with meowdb damage formula - if all attack damage items and
+  offensive skill levels are present in the file." What the manager saw (not a design): `docs/meowdb.md` holds the formula (a claw: LUK / STR +
+  DEX; Lucky Seven W 3.0, M 0.5; the defence line); `profiles/JenkinsJob2.toml` holds the weapon by name and the skills' levels, but NO stats
+  (LUK, DEX, STR), no character level, no throwing star, no other worn item with attack; the fact `hits.<kind>.<skill>` is measured live
+  (`track/measure.py`, after 5 kills of a kind), so the calculated value is what the brain reads before that - in the place of the style's table.
 - (2026-12-18, the same; the user's observation "stars launched after the mob died") About 0.11 s between the moment the brain stops counting
   a star in flight (the hit line) and the die pose the tracker sees: casts with no live mob left for the star 20 of 173 = 11.6 % (the user's
   2.6 %), and 8 of 28 steps away chosen 0.03-0.13 s before their mob died, then walked on 153-160 px (`analyst\obs\dying2.txt`, `surplus_why.txt`).
