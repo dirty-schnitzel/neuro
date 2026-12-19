@@ -219,8 +219,9 @@ outside git is best finished before the next one starts). Separate folders keep 
       handoff", a lower average context per step, HANDOFF.md under 150 lines. If HANDOFF.md is growing again,
       the `handoff` skill is not being used or needs sharpening - fix that, not the file.
 - [ ] Section 10: each running plan's manager writes its status block and its decisions in force
-      (`docs/prompts/status-block.md`); the first `/director`; the first `/director write` brings HANDOFF.md
-      under 15,000 characters; the closed steps' reports of PLAN-utility.md filed (about 351K of its 445K).
+      (`docs/prompts/status-block.md`) - done 2026-12-19 for damage, utility, motor and dashboard; the first
+      `/director` - done; HANDOFF.md under 15,000 characters - done (113 lines, 14,044 bytes). Still open: the
+      closed steps' reports of PLAN-utility.md filed (about 351K of its 445K).
 
 ## 10. Roles, the status block and the director (the user, 2026-12-19)
 
@@ -247,7 +248,7 @@ user's own actions and advice on how the plans affect each other.
 | Planner | "run docs/prompts/<topic>-plan.md" | Fable, high or max | `PLAN-<topic>.md`, PROPOSED | CLAUDE.md, "Working with the user"; the prompt |
 | Manager | `claude -n mgr-<topic> --model opus`, then `/manager PLAN-<topic>.md` | Opus, medium | the plan: the user's answers, the status block, the decisions in force, the filing of closed steps | the `manager` skill |
 | Executor | the step's prompt, written by the manager; `/goal` when Claude can check the gates | Opus (the plan says the effort) | code on the plan's branch; the step's report in the plan | the plan's "Session prompts" |
-| Director | a fresh session in the main folder, then `/director` | Opus, medium | HANDOFF.md, on the user's word (`/director write`) | the `director` skill |
+| Director | a fresh session in the main folder, then `/director` | Opus, medium | HANDOFF.md's plan rows, after every report, without being asked (the user, 2026-12-19: no separate `write` command) | the `director` skill |
 
 A named session comes back with `claude --resume mgr-<topic>`.
 
