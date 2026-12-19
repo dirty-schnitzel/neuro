@@ -9,6 +9,10 @@ k % chunk of chunk file k // chunk (chunk = 18,000 frames = 5 minutes; video.jso
 forward when the wanted frame is near (decoding runs at ~400 frames a second) and jumps otherwise (~0.25 s).
 Tools that open RUN/frames/*.png themselves get the files from `python tools/data/unpack.py RUN [names]`.
 
+**Card recordings** (`record --card`, neuro/card/record.py; video.json `kind` "card"): `read` / `Video.frame` give the
+card picture K of the game window where window.jsonl places it - Y, U, V in the place of B, G, R, not a BGR picture
+(neuro/card/space.py; `Card.to_bgr` makes one) - and `Video.raw(i)` the whole frame's bytes as the card sent them.
+
 **The column error.** 2026-11-16: until the fix in `capture.game_columns`, a dark left edge column at calibration
 made the native crop (1, 1367): the whole picture 1 px LEFT of its place and the last column from outside the
 window. Recordings hit (Ant Tunnel IV 20261116_012059_1, Dangerous Steam 20261116_084844_2) carry a file
@@ -85,6 +89,10 @@ class Video:
             del self.n[meta["frames"]:], self.t[meta["frames"]:]      # a cut recording: the queued tail never got in
         self.at = {n: i for i, n in enumerate(self.n)}
         self._cap, self._k, self._pos = None, None, 0
+        self.card = None                                 # a card recording (neuro/card/record.py): its own reader
+        if meta.get("kind") == "card":
+            from neuro.card.record import Tape
+            self.card = Tape(self.run, meta.get("pattern", "frames_%04d.mkv"))
 
     def __len__(self) -> int:
         return len(self.n)
@@ -109,9 +117,16 @@ class Video:
         return self.run / (self.meta.get("pattern", "frames_%04d.mkv") % k)
 
     def frame(self, i: int) -> np.ndarray | None:
-        """The picture of video frame `i` (BGR, as captured), or None when the file doesn't hold it."""
+        """The picture of video frame `i` (BGR, as captured), or None when the file doesn't hold it. A card recording:
+        the card picture K of the game window (Y, U, V: neuro/card/space.py), None where the window was not seen."""
         if not 0 <= i < len(self.n):
             return None
+        if self.card is not None:
+            f, at = self.raw(i), self.card.window(self.n[i])
+            if f is None or at is None:
+                return None
+            from neuro.card.space import k_of
+            return k_of(f, *at)
         k, off = self.where(i)
         if k != self._k:
             self.close()
@@ -132,11 +147,19 @@ class Video:
             return None
         return f
 
+    def raw(self, i: int) -> np.ndarray | None:
+        """A card recording's video frame `i` as the card sent it: (1080, 1920, 2) YUYV, the whole desktop."""
+        if self.card is None or not 0 <= i < len(self.n):
+            return None
+        return self.card.raw(*self.where(i))
+
     def read(self, name: str) -> np.ndarray | None:
         i = self.index(name)
         return None if i is None else self.frame(i)
 
     def close(self) -> None:
+        if self.card is not None:
+            self.card.close()
         if self._cap is not None:
             self._cap.release()
         self._cap, self._k = None, None

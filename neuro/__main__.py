@@ -100,6 +100,15 @@ def main(argv=None) -> int:
     v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
+    v.add_argument("--card", action="store_true", help="with --observe: the second PC's game through the capture card "
+                   "(neuro/card/live.py, PLAN-card-perception step 3): play by its window, your keys through `neuro "
+                   "forward`; a run starts by itself on each map and nothing is pressed. Default OUT: runs/card")
+    v.add_argument("--card-name", default="USB3 Video", help="--card: the card's DirectShow name")
+    v.add_argument("--seconds", type=float, default=0.0, help="--card: end by itself after this long of looking")
+    v.add_argument("--no-view", action="store_true", help="--card: no window (Ctrl+C ends it)")
+    v.add_argument("--borderless", action="store_true", help="--card: the window without a title bar")
+    v.add_argument("--x", type=int, default=None, help="--card: the window's left edge on the desktop")
+    v.add_argument("--y", type=int, default=None, help="--card: the window's top edge on the desktop")
     c = sub.add_parser("record", help=f"you play, everything the game shows is recorded as lossless video + your keys "
                                       f"(no perception, nothing pressed); {Keys.start.upper()} starts a recording, "
                                       f"{Keys.stop.upper()} ends it (game focused, native 1366x768 window)")
@@ -118,6 +127,21 @@ def main(argv=None) -> int:
                    "and written into its captures' names, beside the label the tool works out (farming, traveling)")
     c.add_argument("--no-file", action="store_true", help="do not file a recording into the corpus when it stops "
                    "(default: the stop key starts tools/data/corpus.py add on it, in the background)")
+    c.add_argument("--card", action="store_true", help="the second PC's game through the capture card instead "
+                   "(neuro/card/record.py, PLAN-card-perception step 1): records at once, every card frame lossless "
+                   "+ where the game window is + the keys played through `neuro forward`, with a window to play by; "
+                   "closing the window ends it. Default OUT: the corpus' card folder")
+    c.add_argument("--card-name", default="USB3 Video", help="--card: the card's DirectShow name")
+    c.add_argument("--seconds", type=float, default=0.0, help="--card: end by itself after this long")
+    c.add_argument("--no-view", action="store_true", help="--card: no window (Ctrl+C ends it)")
+    c.add_argument("--borderless", action="store_true", help="--card: the window without a title bar")
+    c.add_argument("--x", type=int, default=None, help="--card: the window's left edge on the desktop")
+    c.add_argument("--y", type=int, default=None, help="--card: the window's top edge on the desktop")
+    c.add_argument("--looks", type=float, default=0.0, metavar="HZ", help="--card: look at the newest frame HZ times "
+                   "a second and keep each look's age (looks.npy; the gate's 30)")
+    c.add_argument("--log", type=Path, default=None, metavar="FILE.npz", help="--card: each frame's arrival and "
+                   "the window's present times (tools/hw/delay.py)")
+    c.add_argument("--source", default=None, help=argparse.SUPPRESS)       # fake:NAME = tools/hw/delay.py fake
     g = sub.add_parser("goto", help="brain-v2 movement test: travel to a platform, or a tour of random goals "
                        "(elevated; clean maps, native window)")
     g.add_argument("out", type=Path)
@@ -188,13 +212,16 @@ def main(argv=None) -> int:
     if a.cmd == "forward":
         from .forward import run_remote
         return run_remote(a.arduino, a.arduino_tick, switch=a.switch_key)
+    if a.cmd == "serve" and a.card and (not a.observe or a.arduino or a.forward_keys):
+        ap.error("--card perceives only: add --observe, and leave out --arduino / --forward-keys (your keys go through "
+                 "`neuro forward` in another console)")
     if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check"):   # before any Config(): its game keys come from
         from .profile import ProfileError, load, set_active   # this profile (--character, MAPLE_CHARACTER, else
         try:                                                  # JenkinsJob): one that does not read is named here
             set_active(a.character) if getattr(a, "character", None) else load()
         except ProfileError as e:
             ap.error(str(e))
-    if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check"):   # beside the game: a background process, else on the slow cores
+    if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check") and not (a.cmd == "record" and a.card):   # beside the game: a background process, else on the slow cores
         from .procperf import prefer_performance
         print(prefer_performance())
     if a.cmd in ("run", "serve", "goto", "motor-check") and a.arduino:      # every key through the Leonardo, not SendInput
@@ -228,6 +255,10 @@ def main(argv=None) -> int:
     if a.cmd == "watch":
         from .runtime.runner import watch
         return watch(a.out, a.seconds, a.every, a.gpu)
+    if a.cmd == "record" and a.card:                 # the second PC's game through the card (high priority, as P4)
+        from .card.record import main as record_card
+        from .config import Config
+        return record_card(a, Config())
     if a.cmd == "record":
         from .config import Config
         from .runtime.record import record
@@ -285,6 +316,18 @@ def main(argv=None) -> int:
             return 0
         build(a.export or EXPORT)
         return 0
+    if a.cmd == "serve" and a.card:                  # the second PC's game through the card, perceived (nothing pressed)
+        from .card.live import main as serve_card
+        from .config import Config
+        from .runtime.pace import every
+        cfg = Config()
+        cfg.perception.bot_fps = a.bot_fps or cfg.perception.bot_fps
+        try:
+            every(cfg.perception.bot_fps)
+        except ValueError as e:
+            ap.error(f"--bot-fps: {e}")
+        a.out = Path("runs/card") if a.out == Path("runs/manual") else a.out
+        return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
         from .config import Config
         from .keyboard import validate

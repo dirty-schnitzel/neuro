@@ -121,7 +121,7 @@ class Perceiver:
                                                         # it; one misread must not)
         self.slot_hist = {}                             # key -> recent slot readings (majority vote)
         self.hud_text = hud.HudText()                   # HP / MP / EXP text, re-read only when it changed
-        self.slot_reader = _slot_reader()               # the 8 hotkeys, exact (slots.py); None: no pack built
+        self.slot_reader = self._new_slots()            # the 8 hotkeys, exact (slots.py); None: no pack built
         self.points_hist = deque(maxlen=3)
         self.last_t = 0.0
         # the CPU readers' threads (2.9b): our tag + grey, HUD, players' tags - one each, beside the GPU work
@@ -139,25 +139,21 @@ class Perceiver:
                 lie_detector.use_gpu(self.dev)
         self.world = self.scene_cam = self.fitter = self.drops = self.movers = self.clouds = None
         if kit is not None and kit.perceive and self.dev is not None:
-            from ..scene import SceneCamera
             from .world import World
             self.world = World(kit.nav, kit.mobs, cover=kit.cover)
-            self.scene_cam = SceneCamera(kit.scene, tol=cfg.perception.scene_tol)
+            self.scene_cam = self._new_camera(kit)
             # the moving backgrounds' places (PLAN-moving-scenery.md step 3): None on a map without one
             if any(b.get("mover") is not None for b, _ in kit.scene.backs):
-                from ..scene import MoverFollow
-                self.movers = MoverFollow(kit.scene, cfg.perception)
+                self.movers = self._new_movers(kit)
             if kit.scene.meta.get("cloud"):             # the weather clouds: followed, undone (steps 4-5)
-                from .clouds import Clouds
-                self.clouds = Clouds(self.dev, cfg.perception)
+                self.clouds = self._new_clouds(kit)
             self.fitter = kit.fitter
             if kit.drops is not None:                   # drops (PLAN-loot.md, in shadow): this map's footholds and
                 self.drops = kit.drops                  # front planes
                 self.drops.set_map(kit.map_id, kit.scene)
         self.meters = None                              # the HP meters over the mobs we hit (PLAN-tracker step 5a)
         if self.fitter is not None and cfg.perception.meters:
-            from .meters import MeterReader
-            self.meters = MeterReader(kit.mobs, cfg.perception.meter_tol, cfg.perception.meter_tie)
+            self.meters = self._new_meters(kit)
         # the mob tracker in shadow (PLAN-tracker step 3; track/mobs.py): beside world.py, nothing reads it yet
         # + us and the other players (step 4b; track/us.py, players.py): the tag list sorted, so the mob tracker's
         # covers name us / players by it
@@ -193,6 +189,33 @@ class Perceiver:
         self._fit_ui = (None, None)                     # (hud.ui_mask array, the fit's GPU mask of it)
         self._look_ms = 0.0                             # this tick's looks (the search around tracks)
         self.minimap_t = -1e9                           # last minimap read (only ~1 / s while the scene camera holds)
+
+    # ---- what depends on the picture the frames are: here the host's BGR; the capture card's: neuro/card/perceiver.py
+    def _new_slots(self):
+        return _slot_reader()
+
+    def _new_camera(self, kit):
+        from ..scene import SceneCamera
+        return SceneCamera(kit.scene, tol=self.cfg.perception.scene_tol)
+
+    def _new_movers(self, kit):
+        from ..scene import MoverFollow
+        return MoverFollow(kit.scene, self.cfg.perception)
+
+    def _new_clouds(self, kit):
+        from .clouds import Clouds
+        return Clouds(self.dev, self.cfg.perception)
+
+    def _new_meters(self, kit):
+        from .meters import MeterReader
+        return MeterReader(kit.mobs, self.cfg.perception.meter_tol, self.cfg.perception.meter_tie)
+
+    def _upload(self, frame):
+        """This tick's frame on the GPU (uint8 h, w, 3)."""
+        return self.torch.from_numpy(np.ascontiguousarray(frame)).to(self.dev)
+
+    def _find_tags(self, frame, minimap) -> list:
+        return find_tags(frame, None, minimap)
 
     @property
     def minimap(self) -> tuple | None:
@@ -302,11 +325,11 @@ class Perceiver:
         for fut in self._pending:                       # a tick that raised: its readers end before new ones start
             fut.result()
         if self.dev is not None:
-            self.frame_u8 = self.torch.from_numpy(np.ascontiguousarray(frame)).to(self.dev)
+            self.frame_u8 = self._upload(frame)
         mm = self.minimap
         rd_self = self.readers.submit(self._read_self, frame, self.me_near, mm)
         rd_hud = self.readers.submit(self._read_hud, frame, cursor)
-        tags = self.readers.submit(find_tags, frame, None, mm) if self.world is not None else None
+        tags = self.readers.submit(self._find_tags, frame, mm) if self.world is not None else None
         self._pending = [x for x in (rd_self, rd_hud, tags) if x is not None]
         self._mark("upload")
         if self.lie_detector is not None:
@@ -395,8 +418,7 @@ class Perceiver:
             on = self.clouds.update(self.frame_u8, ek[0], ek[1] & self._world_ui(frame.shape), exact, obs.t)
             f.clouds, f.clouds_ms = self.clouds.facts(), dict(self.clouds.ms)
             if on:                                      # ... undone: D, the fit and the drops see the frame without
-                fu, thick = self.clouds.undo(self.frame_u8)     # them; too thick to undo -> not valid
-                ek = (ek[0], ek[1] & ~thick)
+                fu, ek, thick = self.clouds.clear(self.frame_u8, ek)    # them; too thick to undo -> not valid
                 cloud = (self.clouds.A[..., 0].float(), thick)
             self._mark("clouds")
         drops = self.drops is not None and self.cfg.perception.drops

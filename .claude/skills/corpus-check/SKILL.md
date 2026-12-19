@@ -19,7 +19,10 @@ Lie Detector the recorder saw is copied into `lie\`. The result is printed in th
 ## Steps
 1. `ls F:\dev\maple-corpus\incoming` - a folder still there is either being recorded (never touch it, never
    stop `record`), being filed (`F:\dev\maple-corpus\.filing` exists), or NOT FILED: read
-   `work\filing\<folder>.log` for why. `incoming\lie_*.png` = Lie Detectors met while no recording ran: leave.
+   `work\filing\<folder>.log` for why. `incoming\<date_time>_lie` = a Lie Detector met while no recording ran
+   (or one `serve` saw): a clip that `corpus.py lie-add` files into `lie\` by itself (F7 inside it makes it a
+   recording, filed by `add`). `incoming\lie_*.png` = stills from before 2026-12-12, when `record` kept only
+   those: leave.
 2. Not filed because a stretch has no map name: `corpus.py add --dry <folder>` draws the frames into
    `work\cuts\<folder>\` - look at them. A map whose minimap is on screen but not named = a gap in the
    recogniser (`nav/identify.py`) to close first, then `corpus.py add <folder>`; a shop / a closed minimap =
