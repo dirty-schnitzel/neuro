@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-19 21:50
+- **Updated:** 2026-12-19 21:51
 - **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, the first value of a plateau (-3..+2) the fit cannot split, on thin footage ("Step D-5, measured", its "Where the step stands")
 - **Running:** nobody
 - **Waiting on the user:** 1. D-5's slopes footage: (a) record the drill again - part A about 40 casts, one mob at a time; part E 10 crossings from above, 10 from below, half from still ("Footage asked of the user"); (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
@@ -473,6 +473,27 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
   - *Next action:* the user's word on (a) / (b) / (c) and on where part E's finding goes. On (a): the new recording, then D-5's steps 1,
     3 and 4 again on it under a new label (`d5b`; nothing under `slope\d5` or `damage\d5` overwritten), the same gate. On (b): step 5's
     build, tests first. On (c): D-5 closed with no lip, D-6 next.
+
+- **From the plan manager, before its session was cleared (2026-12-19; none of it is the user's decision).**
+  - *Not re-checked:* D-5's numbers were read from this report only, not against `damage\d5\` and `slope\d5\`: re-check the lip table
+    (the plateau -3..+2, 3 of 4 graded, 1 hit of 117 lost) and part E's 5 crossings before the user's choice is built on. D-1 to D-4 were re-checked.
+  - *Not re-checked either:* the dashboard's merge into this branch (6169503, 2026-12-19). Its message says no decision changed, the open
+    loop 428 / 457 / 329 and the arena to the digit, the brain + 0.03-0.04 ms p50. The manager had asked that session for an arena run
+    that plays a step away (the move the dashboard's option rows had never seen): whether it was run is in PLAN-dashboard.md, not checked.
+  - *On (a), the manager writes the prompt when the capture is filed:* D-5's prompt with the new capture's id, its steps 1, 3 and 4 only
+    (the touch tool is fixed), the label `d5b`, the gate unchanged, and the brain's line 0.6 ms. The user records from this worktree, so
+    not while the branch is being merged or fast-forwarded. `F12 marks a set` ("Footage asked of the user") is the old utility manager's
+    word, not checked in the code.
+  - *Why (a) is recommended:* 2 dry casts at one mob fit the threshold; -3 and 0 fit equally and only -3 meets the gate; the bot's dry casts
+    (-5..-3) sit where the user's hits are, so (b) would put a number into the facts that the bot's own casts already contradict.
+  - *For D-6's prompt, when its gate is OK'd:* the dashboard's log may already record `x_turn`, `x_move`, `x_back` and the turn mark -
+    look before adding them to the tick record; live runs now have the dashboard on and D-4 had none (`--no-dash`, or said in the report);
+    part E's finding goes in if the user says D-6; D-4's touches are 13 by the fixed tool, so the gate's "9 landings" and "13 touches" stand.
+  - *How the user wants this plan run:* each report leads with the decision they must make, with a recommendation; a step's deciding
+    numbers are re-checked against its output files before they are explained; `git fetch`, `git log`, `git status` and the newest
+    transcripts' times before advising or touching the worktree, because sessions finish mid-conversation.
+  - *Outside the plan:* the user's settings file gained read-only allow rules and two extra folders (`C:\Users\Yoav\dev\neuro\runs`,
+    `F:\dev\maple-corpus\work`) on 2026-12-18, after an executor asked about ten times; whether that cured it is not known.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
