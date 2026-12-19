@@ -45,6 +45,10 @@ VIDEO_HELP = ("every frame into a lossless video in the run folder (frames_0000.
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["dash"]:                                 # the dashboard: its own arguments (neuro/dash/app.py)
+        from .dash.app import main as dash
+        return dash(argv[1:])
     ap = argparse.ArgumentParser(prog="neuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="hunt live (elevated)")
@@ -199,6 +203,8 @@ def main(argv=None) -> int:
     lm.add_argument("--speed", type=float, default=1.0)
     lm.add_argument("--t0", type=float, default=0.0, help="--replay: start at this second")
     lm.add_argument("--map", type=int, default=None, help="the map id (default: from the hunt logs)")
+    sub.add_parser("dash", help="the dashboard (PLAN-dashboard.md): `neuro dash --mode card|local|window "
+                   "[--character NAME]` (its own --help); elevated, beside serve or record", add_help=False)
     w = sub.add_parser("watch", help="no hunt: siren if the Lie Detector shows up (keep running between runs)")
     w.add_argument("out", type=Path, nargs="?", default=Path("runs/watch"))
     w.add_argument("--seconds", type=float, default=4 * 3600)

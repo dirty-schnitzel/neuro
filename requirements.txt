@@ -13,3 +13,5 @@ pillow==13.0.0
 pytest==9.2.0
 pyserial==3.5
 av==19.1.0
+# the dashboard (neuro/dash/, PLAN-dashboard.md; LGPL): Qt's core modules only - the bot never imports it
+PySide6-Essentials==6.12.1

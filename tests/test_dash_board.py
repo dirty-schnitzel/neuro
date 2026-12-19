@@ -1,0 +1,373 @@
+"""PLAN-dashboard step 2: the dashboard's board, theme, buttons and data model (offscreen Qt; no game, no bot).
+G2.1 (the fixed layout, nothing over the hole, no second top-level window), G2.4 (the theme's colours are palette
+entries; the font's licence; StatusBar.img in the client export), the View's reading rules (neuro/dash/view.py)."""
+import json
+import os
+import re
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("PySide6")
+
+from PySide6.QtCore import QPoint, Qt  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from neuro.dash import app as A  # noqa: E402
+from neuro.dash import board as B  # noqa: E402
+from neuro.dash import channel as CH  # noqa: E402
+from neuro.dash.view import View  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets" / "dash"
+# the approved mock-up's rects (tools/dash/layout/mockup.py --size 1920x1080 --no-boxes, round 14)
+MOCKUP = {"title": [16, 20, 522, 244], "buttons": [22, 277, 510, 84], "status": [18, 390, 518, 58],
+          "exp": [18, 479, 518, 46], "keyboard": [860, 828, 450, 192], "keylog": [1316, 828, 100, 192],
+          "tick": [18, 558, 518, 200], "combat": [22, 790, 814, 268], "log": [1430, 790, 462, 268]}
+
+
+@pytest.fixture(scope="module")
+def qapp():
+    return B.app()
+
+
+def rect(w):
+    g = w.geometry()
+    return [g.x(), g.y(), g.width(), g.height()]
+
+
+def toplevels(main):
+    return [w for w in QApplication.topLevelWidgets() if w is not main and w.isVisible()]
+
+
+# ---------------------------------------------------------------------------------------------- G2.4
+def test_every_theme_colour_is_a_palette_entry_with_its_source():
+    pal = json.loads((ASSETS / "palette.json").read_text(encoding="utf-8"))
+    theme = json.loads((ASSETS / "theme.json").read_text(encoding="utf-8"))
+    hexes = {e["hex"].lower() for k, e in pal.items() if k != "_meta" and "hex" in e}
+    raw = (ASSETS / "palette.json").read_text(encoding="utf-8").lower()
+    for name, v in theme.items():
+        if not isinstance(v, list):
+            continue
+        colour, source = v
+        entry = source.split()[0]
+        assert entry in pal, f"{name}: its source {entry!r} is not a palette entry"
+        assert f'"{colour.lower()}"' in raw, f"{name}: {colour} is nowhere in the palette"
+    assert hexes                                     # (the palette holds entries with their hex)
+    for e in (x for k, x in pal.items() if k != "_meta"):
+        assert "rect" in e or "note" in e            # every entry says where it was measured
+
+
+def test_the_code_draws_only_theme_colours():
+    """No colour literal in the dashboard's drawing code: every colour is a theme name."""
+    for f in ("widgets.py", "board.py", "app.py", "view.py"):
+        src = (ROOT / "neuro" / "dash" / f).read_text(encoding="utf-8")
+        assert not re.findall(r"#[0-9a-fA-F]{6}\b", src.replace("#board", "")), f
+        assert "QColor(" not in src.replace("QColor(T[name])", ""), f
+
+
+def test_the_title_font_ships_with_its_licence_and_the_export_has_the_status_bar():
+    font = ASSETS / "fonts" / "PressStart2P"
+    assert (font / "PressStart2P-Regular.ttf").exists()
+    assert "SIL OPEN FONT LICENSE" in (font / "OFL.txt").read_text(encoding="utf-8").upper()
+    assert (ASSETS / "title.png").exists()
+    ps = (ROOT / "tools" / "cwdata" / "export.ps1").read_text(encoding="utf-8")
+    assert "'StatusBar.img'" in ps and "'StatusBar3.img'" in ps
+
+
+# ---------------------------------------------------------------------------------------------- G2.1
+@pytest.mark.parametrize("mode", ["card", "local", "window"])
+def test_the_board_is_the_mockups_fixed_layout(qapp, mode):
+    b = B.Board(mode)
+    b.show()
+    qapp.processEvents()
+    try:
+        assert {k: rect(w) for k, w in b.w.items()} == MOCKUP
+        for k, w in b.w.items():
+            assert b.L.fits(w.geometry()), k
+        ws = list(b.w.values())
+        assert not [(a, c) for i, a in enumerate(ws) for c in ws[i + 1:] if a.geometry().intersects(c.geometry())]
+        assert b.windowFlags() & Qt.FramelessWindowHint if mode != "window" else True
+        if mode == "local":
+            assert b.pic is None and not b.mask().contains(b.L.game.center())
+        else:
+            assert b.pic.geometry() == b.L.game
+    finally:
+        b.close()
+
+
+def test_no_strip_x_or_grip_and_no_second_window(qapp):
+    """Borderless (no title strip, X or grip: the widgets are the board's children, nothing else), and 0 top-level
+    windows beside the board after every button was clicked."""
+    d = dashboard(qapp)
+    try:
+        d.board.show()
+        qapp.processEvents()
+        kids = {type(c).__name__ for c in d.board.children() if hasattr(c, "isWidgetType") and c.isWidgetType()}
+        assert kids <= {"Rim", "Picture", "Title", "Controls", "Status", "Exp", "Tick", "Combat", "Keyboard",
+                        "KeyLog", "Log"}
+        for name, btn in d.btn.items():
+            if name == "exit":
+                continue
+            btn.set("ready")
+            QTest.mouseClick(btn, Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
+            qapp.processEvents()
+            assert toplevels(d.board) == [], name
+    finally:
+        d.finish()
+        d.board.close()
+
+
+# ---------------------------------------------------------------------------------------------- the buttons
+def dashboard(qapp, mode="card", **kw):
+    a = SimpleNamespace(mode=mode, character="JenkinsJob2", screen=None, prefix=f"neuro.test.{uuid.uuid4().hex[:8]}",
+                        seconds=0, dump=None, dump_ticks=None, measure=None, **kw)
+    d = A.Dashboard(a, say=lambda *_: None)
+    d.opened, d.started = [], []
+    d.open_character = lambda: d.opened.append(str(d.character_file()))
+    d.start_child = lambda: d.started.append(True)
+    return d
+
+
+def test_buttons_follow_the_bots_program_and_phase_and_wait_for_the_ack(qapp):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        d.tick()
+        assert {k for k, v in d.offered().items() if v} == {"record", "character", "exit"}     # no bot
+        pub.status(CH.pack_status("serve", "idle", True))
+        pub.beat()
+        d.tick()
+        on = {k for k, v in d.offered().items() if v}
+        assert on == {"hunt", "record", "mark", "flag", "mode", "character", "abort", "exit"}
+        d.press("hunt")
+        assert d.btn["hunt"].state == "down"
+        got = pub.poll()
+        assert [c[1] for c in got] == ["hunt"]
+        pub.ack(got[-1][0], got[-1][3])
+        d.tick()
+        assert "hunt" not in d.pending
+        pub.status(CH.pack_status("serve", "hunting", False))
+        d.tick()
+        assert {k for k, v in d.offered().items() if v} >= {"stop", "abort", "flag", "record"}
+        assert not d.offered()["hunt"]
+        d.press("flag")                                  # no ack in 0.5 s -> "no answer"
+        d.pending["flag"] = (d.pending["flag"][0], d.pending["flag"][1] - 1.0)
+        pub.beat()
+        d.tick()
+        assert d.btn["flag"].state == "note" and d.btn["flag"].note == "no answer"
+        pub.status(CH.pack_status("record", "idle", True))
+        pub.beat()
+        d.tick()
+        assert {k for k, v in d.offered().items() if v} == {"record", "character", "exit"}
+        pub.status(CH.pack_status("record", "recording", True, rec=True))
+        d.tick()
+        assert {k for k, v in d.offered().items() if v} == {"rec_stop", "character", "exit"}
+    finally:
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+def test_the_character_button_is_orange_on_a_bad_file_and_opens_the_bots_own(qapp, tmp_path):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        pub.status(CH.pack_status("serve", "idle", True))
+        pub.beat()
+        pub.about({"program": "serve", "file": str(tmp_path / "Bot.toml"), "file_ok": False, "file_error": "x"})
+        d.tick()
+        assert d.btn["character"].style == "orange"
+        d.press("character")
+        assert d.opened == [str(tmp_path / "Bot.toml")]
+        pub.about({"program": "serve", "file": str(tmp_path / "Bot.toml"), "file_ok": True})
+        d.tick()
+        assert d.btn["character"].style == "blue"
+        pub.status(CH.pack_status("none", "gone", True))      # no bot: the --character's own file, looked at by us
+        d.tick()
+        assert Path(d.character_file()).name == "JenkinsJob2.toml"
+        bad = tmp_path / "Bad.toml"
+        bad.write_text("this is = = not toml", encoding="utf-8")
+        d.a.character, d._file_t = str(bad), 0.0
+        d.tick()
+        assert d.btn["character"].style == "orange"
+    finally:
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+def test_record_with_no_bot_starts_the_child_then_asks_the_recording(qapp):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        d.tick()
+        d.press("record")
+        assert d.started == [True]                       # (start_child: the test's stand-in)
+        d.child = SimpleNamespace(pid=os.getpid(), poll=lambda: None, returncode=None, kill=lambda: None)
+        d.child_t, d.child_rec, d._kin = 0.0, None, {}
+        A.game_to_front = lambda: False
+        pub.status(CH.pack_status("record", "idle", True))
+        pub.beat()
+        d.tick()
+        assert d.child_rec == "asked" and [c[1] for c in pub.poll()] == ["rec_start"]
+        pub.status(CH.pack_status("record", "recording", True, rec=True))
+        pub.beat()
+        d.tick()
+        assert d.child_rec == "running"
+        pub.status(CH.pack_status("record", "idle", True, rec=False))
+        pub.beat()
+        d.tick()
+        assert d.child_rec == "quit" and [c[1] for c in pub.poll()] == ["quit"]
+    finally:
+        d.child = None
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+def test_parent_of_finds_our_own_parent():
+    assert A.parent_of(os.getpid()) == os.getppid()
+
+
+def test_the_picture_shows_the_frame_block(qapp):
+    d = dashboard(qapp, mode="card")
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        img = np.zeros(CH.FRAME_SHAPE, np.uint8)
+        img[100, 200] = (1, 2, 3)
+        d.board.show()
+        for _ in range(3):
+            d.tick()
+            pub.poll()
+            pub.frame(img, 7)
+        d.tick()
+        assert d.board.pic.tick == 7 and tuple(d.board.pic.buf[100, 200]) == (1, 2, 3)
+    finally:
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+# ---------------------------------------------------------------------------------------------- the View's rules
+class FakeReader:
+    def __init__(self):
+        self.b = {"alive": True, "age_ms": 5.0, "ack": 0, "pid": 1, "start": 1, "program": "serve", "phase": "hunting",
+                  "keys_up": False, "rec": False, "mode": "auto", "since_ms": 0}
+        self.snaps, self.new_lines = [], []
+
+    def attach(self):
+        return True
+
+    def bot(self):
+        return dict(self.b)
+
+    def about(self):
+        return {}
+
+    def state(self):
+        return (1, 0, json.dumps(self.snaps.pop(0)).encode()) if self.snaps else None
+
+    def lines(self):
+        out, self.new_lines = self.new_lines, []
+        return out
+
+    def frame(self):
+        return None
+
+
+OPTS = [{"name": "jump-shot in place right", "target": 3, "gain": 5.0, "secs": 0.9, "V": 4.7, "habit": 0.46, "u": 1.02,
+         "p": 0.23, "side": 1, "turn": False},
+        {"name": "backward jump-shot left", "target": 4, "gain": 9.15, "secs": 1.22, "V": 8.74, "habit": 0.002,
+         "u": -2.97, "p": 0.004, "side": -1, "turn": True},
+        {"name": "moving jump-shot right", "target": 3, "gain": 4.16, "secs": 1.0, "V": 3.82, "habit": 1.0, "u": 1.47,
+         "p": 0.36, "side": 1, "turn": False},
+        {"name": "wait", "target": None, "gain": 0.0, "secs": 7.1, "V": -2.37, "habit": 1.0, "u": -0.91, "p": 0.03}]
+
+
+def snap(tick, t, acts=(), chosen=None, keys=(), down=()):
+    u = {"rho": 0.333, "ms": 0.53, "goals": {"combat": {"G": 8.74, "terms": {"state": "deciding" if chosen else "wait",
+         "facing": 1, "turned": [], "box": [1, 2], "free_at": 1.5, "walk": 1, "hold": 0, "approach": None, "dry": 0,
+         "no_mp": 0}}}, "options": OPTS, "acts": list(acts),
+         "choices": [{"goal": "combat", "context": "-|m", "chosen": chosen, "target": 3}] if chosen else []}
+    return {"tick": tick, "t": t, "hunt": 1, "map_name": "Victoria Road / Perion Street Corner", "character": "JJ",
+            "mobs": 5, "ms": {"gap": 33.0, "perceive": 20.0, "brain": 0.5, "total": 28}, "parts": {"fit": 7.0},
+            "exp": {"total": 234, "hour": 2015, "last5": 1236}, "keys": [list(k) for k in keys], "down": list(down),
+            "u": u}
+
+
+def test_the_three_markers_the_drawn_row_and_played():
+    r = FakeReader()
+    v = View(r, "card")
+    r.snaps.append(snap(1, 10.0, acts=[{"act": "turn", "side": 1, "goal": "combat"}],
+                        chosen="jump-shot in place right"))
+    v.poll()
+    m = v.combat()
+    marks = {row["name"]: row["marks"] for row in m["rows"]}
+    assert marks["backward jump-shot left"] == ["best V"]
+    assert marks["moving jump-shot right"] == ["top u"]
+    assert marks["jump-shot in place right"] == ["drawn"]
+    assert m["head"] == ["Combat: deciding", "played: turn right (facing doubt)", "the drawn shot was not played"]
+    assert m["drawn"] == {"name": "jump-shot in place right", "target": 3, "age": 0.0, "now": True}
+    assert m["last_shot"] == "last shot: none yet"
+    r.snaps.append(snap(2, 10.5, acts=[{"act": "jump_shot", "side": 1, "moving": False, "goal": "combat"}],
+                        chosen="jump-shot in place right"))
+    v.poll()
+    m = v.combat()
+    assert "the drawn shot was not played" not in m["head"] and m["head"][1] == "played: jump shot right"
+    r.snaps.append(snap(3, 12.0))                        # not a decision tick: the draw kept, greyed, with its age
+    v.poll()
+    m = v.combat()
+    assert m["drawn"] == {"name": "jump-shot in place right", "target": 3, "age": 1.5, "now": False}
+    assert m["if_now"] and m["last_shot"] == "last shot: jump-shot in place right at 3, 1.5 s ago"
+
+
+def test_keys_rows_and_the_lit_keys():
+    r = FakeReader()
+    v = View(r, "card")
+    r.snaps.append(snap(1, 1.0, keys=[(0.95, "shift", True), (0.97, "space", True), (0.99, "space", False)],
+                        down=["shift"]))
+    v.poll()
+    k = v.keys()
+    assert set(k["lit"]) == {"shift", "space"}          # a tap shorter than the tick is lit for its snapshot
+    assert k["rows"] == [("shift", "down"), ("space", "20 ms")]
+    r.snaps.append(snap(2, 1.03, keys=[(1.02, "shift", False)]))
+    v.poll()
+    assert v.keys() == {"lit": [], "rows": [("shift", "70 ms"), ("space", "20 ms")]}
+
+
+def test_the_pulse_and_the_tick_history():
+    r = FakeReader()
+    v = View(r, "card")
+    v.poll()
+    assert v.status()["pulse"] == "bot ok"
+    r.b.update(age_ms=3000.0)
+    v.poll()
+    assert v.status()["pulse"] == "bot not answering 3 s"
+    r.b.update(phase="hunt ending")
+    v.poll()
+    assert v.status()["pulse"] == "bot busy: hunt ending"
+    r.b.update(program="none", phase="gone")
+    v.poll()
+    assert v.status()["pulse"] == "no bot"
+    for n in range(400):
+        s = snap(n, n / 30)
+        s["ms"]["gap"] = 55.0 if n % 100 == 0 else 33.0
+        r.snaps.append(s)
+        v.poll()
+    t = v.tick()
+    assert len(t["history"]) == 300 and t["late"] == 3 and t["line"] == "last 10 s: 3 late, longest 55 ms"
+    assert t["work"] == "20.5 of 33.3 ms"
+
+
+def test_log_lines_keep_their_time_apart():
+    r = FakeReader()
+    v = View(r, "card")
+    r.new_lines = [(1, " 407.34s MP 25% under its line 26% -> MP potion 1"), (2, "map recognised: 10004040")]
+    v.poll()
+    assert v.log() == [(1, "407.34s", "MP 25% under its line 26% -> MP potion 1"), (2, "", "map recognised: 10004040")]

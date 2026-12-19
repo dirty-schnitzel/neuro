@@ -1,0 +1,198 @@
+"""The board (PLAN-dashboard.md D2): ONE window the size of the screen; every widget is its child, in the approved
+mock-up's fixed layout (mockup14_1920x1080.png, tools/dash/layout/mockup.py `arrange`); nothing of ours is ever a
+second top-level window. Borderless and locked: no title strips, no lines between widgets - the white part is drawn
+as one raised quickslot key (`Rim`). The edit mode (drag, resize, the pool of widgets) is step 7's.
+
+THE HOLE (the game's 1366x768 rectangle, the screen's top-right corner) by the window's mode:
+  card    a frameless full-screen window; the hole is the picture widget, drawn from the `frame` block
+  local   a frameless full-screen window MASKED to the L: the hole is not ours (the game's own window sits there;
+          snapping it there, the focus and the popup guard are step 3's)
+  window  a plain window of the same size, for development: the picture widget as in card mode
+The picture's source and the window's mode stay apart from the widgets: a widget reads `View` only.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+from PySide6.QtCore import QEvent, QObject, QPointF, QRect, Qt
+from PySide6.QtGui import QFontDatabase, QImage, QPainter, QPainterPath, QRegion
+from PySide6.QtWidgets import QApplication, QWidget
+
+from . import widgets as W
+
+GW, GH = 1366, 768
+ASSETS = W.ASSETS
+SPECS = {  # id -> (widget class, (w, h)) at 1920x1080: the mock-up's
+    "title": (W.Title, (522, 244)), "buttons": (W.Controls, (510, 84)), "status": (W.Status, (518, 58)),
+    "exp": (W.Exp, (518, 46)), "keyboard": (W.Keyboard, (450, 192)), "keylog": (W.KeyLog, (100, 192)),
+    "tick": (W.Tick, (518, 200)), "combat": (W.Combat, (814, 256)), "log": (W.Log, (456, 256)),
+}
+RIM = {"top": 1, "side": 3, "bottom": 8, "foot": 2}          # the quickslot key's edges, made deeper; the foot = its dark line
+RIM_R = 7                                                    # the white face's corner radius (2 at the game's corner)
+SPACE = 28                                                   # the white space between widgets and at the edges
+INSET = {"title": 12, "buttons": 6, "status": 10, "exp": 10, "keyboard": 0, "tick": 10, "combat": 6, "log": 8}
+INK = {"title": (8, 212), "buttons": (6, 71), "status": (8, 46), "exp": (8, 34), "tick": (7, 188)}
+SYSTEM_FONTS = ("tahoma.ttf", "tahomabd.ttf", "consola.ttf", "consolab.ttf")
+
+
+def load_theme() -> dict:
+    """The theme (assets/dash/theme.json): name -> hex; every colour an entry of assets/dash/palette.json."""
+    t = json.loads((ASSETS / "theme.json").read_text(encoding="utf-8"))
+    W.T.update({k: (v[0] if isinstance(v, list) else v) for k, v in t.items() if not k.startswith("_")})
+    return W.T
+
+
+def fonts() -> None:
+    """Tahoma and Consolas from the system's folder (an offscreen Qt sees no system fonts)."""
+    for f in SYSTEM_FONTS:
+        if (Path(r"C:\Windows\Fonts") / f).exists():
+            QFontDatabase.addApplicationFont(str(Path(r"C:\Windows\Fonts") / f))
+
+
+class LGeom:
+    """The screen (w x h), the game rect at its top-right, the L = the rest."""
+
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+        self.game = QRect(w - GW, 0, GW, GH)
+        self.screen = QRect(0, 0, w, h)
+
+    def fits(self, r) -> bool:
+        return self.screen.contains(r) and not self.game.intersects(r)
+
+    def region(self) -> QRegion:
+        return QRegion(self.screen).subtracted(QRegion(self.game))
+
+
+class Picture(QWidget):
+    """The game's picture (card and window modes), from the `frame` block: copied on each new frame, then painted."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.buf = np.zeros((GH, GW, 3), np.uint8)
+        self.img = QImage(self.buf.data, GW, GH, GW * 3, QImage.Format_BGR888)
+        self.tick, self.paints = None, 0
+        self.setAttribute(Qt.WA_OpaquePaintEvent)
+        self.setFixedSize(GW, GH)
+
+    def refresh(self, view, changed) -> None:
+        if "frame" in changed and view.frame is not None:
+            np.copyto(self.buf, view.frame[2])
+            self.tick = view.frame[0]
+            self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.drawImage(0, 0, self.img)
+        p.end()
+        self.paints += 1
+
+
+class Rim(QWidget):
+    """The white part as ONE raised quickslot key: a white face with round corners, the key's flat grey rim around
+    it (thin on top, wider at the sides, deep at the bottom) and a dark foot. Beside the game it is the same key's
+    edge, beside its pixels and never on them."""
+
+    def __init__(self, board, L):
+        super().__init__(board)
+        self.L = L
+        self.setGeometry(0, 0, L.w, L.h)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+
+    def shape(self, top, side, bottom):
+        L = self.L
+        gx, gy = L.game.left(), L.game.bottom() + 1
+        pts = [(side, top), (gx - side, top), (gx - side, gy + top), (L.w - side, gy + top),
+               (L.w - side, L.h - bottom), (side, L.h - bottom)]
+        path = QPainterPath()
+        for i, (x, y) in enumerate(pts):
+            (ax, ay), (bx, by) = pts[i - 1], pts[(i + 1) % len(pts)]
+            r = 2 if i == 2 else RIM_R
+
+            def toward(tx, ty):
+                d = abs(tx - x) + abs(ty - y)
+                return QPointF(x + (tx - x) * r / d, y + (ty - y) * r / d)
+            path.lineTo(toward(ax, ay)) if i else path.moveTo(toward(ax, ay))
+            path.quadTo(QPointF(x, y), toward(bx, by))
+        path.closeSubpath()
+        return path
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setClipRegion(self.L.region())
+        p.fillRect(self.rect(), W.C("slate"))
+        p.fillPath(self.shape(0, 0, RIM["foot"]), W.C("grey"))
+        p.fillPath(self.shape(RIM["top"], RIM["side"], RIM["bottom"]), W.C("base"))
+        p.end()
+
+
+class NoPopups(QObject):
+    """App-wide: swallows tooltip and what's-this requests (a tooltip is a top-level window)."""
+
+    def eventFilter(self, obj, ev):
+        return ev.type() in (QEvent.ToolTip, QEvent.WhatsThis, QEvent.QueryWhatsThis)
+
+
+class Board(QWidget):
+    def __init__(self, mode: str = "window", size=(1920, 1080)):
+        super().__init__()
+        self.mode = mode
+        self.L = L = LGeom(*size)
+        self.setObjectName("board")
+        self.setWindowTitle("neuro dashboard")
+        self.setAttribute(Qt.WA_StyledBackground)
+        self.setStyleSheet(f"#board {{ background: {W.T['base']}; }}")
+        if mode in ("card", "local"):
+            self.setWindowFlags(Qt.FramelessWindowHint)
+        self.setFixedSize(L.w, L.h)
+        self.rim = Rim(self, L)
+        self.pic = Picture(self) if mode in ("card", "window") else None
+        if self.pic is not None:
+            self.pic.move(L.game.topLeft())
+        if mode == "local":
+            self.setMask(L.region())
+        self.w = {k: cls() for k, (cls, _) in SPECS.items()}
+        for k, w in self.w.items():
+            w.setParent(self)
+        self.arrange()
+
+    def arrange(self) -> None:
+        """White space only: every widget's CONTENT starts on the same margins, the column's gaps are equal."""
+        L, w = self.L, self.w
+        col = ("title", "buttons", "status", "exp", "tick")
+        gap = (L.game.bottom() + 1 - sum(INK[i][1] for i in col)) / len(col)
+        y = SPACE
+        for i in col:
+            w[i].setGeometry(SPACE - INSET[i], round(y) - INK[i][0], *SPECS[i][1])
+            y += INK[i][1] + gap
+        top = L.game.bottom() + 1 + SPACE                        # the bottom row: Combat, the keyboard, the log
+        h = L.h - SPACE - top
+        w["combat"].setGeometry(SPACE - INSET["combat"], top - 6, SPECS["combat"][1][0], h + 12)
+        x = w["combat"].geometry().right() + 1 - 4 + SPACE
+        w["keyboard"].setGeometry(x, top + (h - SPECS["keyboard"][1][1]) // 2, *SPECS["keyboard"][1])
+        k = w["keyboard"].geometry()
+        w["keylog"].setGeometry(k.right() + 1 + 6, k.y(), *SPECS["keylog"][1])
+        x = w["keylog"].geometry().right() + 1 - 6 + SPACE - INSET["log"]
+        w["log"].setGeometry(x, top - 6, L.w - SPACE - x, h + 12)
+        self.rim.lower()
+
+    def refresh(self, view, changed) -> None:
+        for wd in self.w.values():
+            wd.refresh(view, changed)
+        if self.pic is not None:
+            self.pic.refresh(view, changed)
+
+
+def app(argv=None) -> QApplication:
+    """The QApplication with the theme, the fonts, no UI effects and no popups."""
+    a = QApplication.instance() or QApplication(argv or [])
+    for eff in (Qt.UI_AnimateMenu, Qt.UI_FadeMenu, Qt.UI_AnimateCombo, Qt.UI_AnimateTooltip, Qt.UI_FadeTooltip,
+                Qt.UI_AnimateToolBox):
+        QApplication.setEffectEnabled(eff, False)
+    if not hasattr(a, "_nopopups"):
+        a._nopopups = NoPopups()
+        a.installEventFilter(a._nopopups)
+    load_theme()
+    fonts()
+    return a

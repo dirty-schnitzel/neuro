@@ -165,8 +165,11 @@ Export-Sets "$D\Effect\Effect_*.wz" "$Out\Effect" @('BasicEff.img')
 
 # the Lie Detector's windows (PLAN-perception.md step 2.8: native title templates, perception/liedetector.py)
 #   UI\AntiMacro.img.xml + UI\png\AntiMacro\..., UI\LieDetector.img.xml + UI\png\LieDetector\...
+# and the status bar's (PLAN-dashboard, the look: the dashboard's palette assets/dash/palette.json was measured on
+# the frames and checked against these pictures; tools/dash/look/): UI\StatusBar.img.xml + UI\png\StatusBar\...,
+# UI\StatusBar3.img.xml + UI\png\StatusBar3\...
 if (Test-Path "$Out\UI") { Remove-Item -Recurse -Force "$Out\UI" }
-Export-Sets "$D\UI\UI_*.wz" "$Out\UI" @('AntiMacro.img', 'LieDetector.img')
+Export-Sets "$D\UI\UI_*.wz" "$Out\UI" @('AntiMacro.img', 'LieDetector.img', 'StatusBar.img', 'StatusBar3.img')
 
 # what a DROP shows (PLAN-loot.md S1): the picture the client draws for an item lying on the ground = info/iconRaw,
 # 1:1 and opaque (info/icon = the same + a shadow, drawn in windows only: not exported)

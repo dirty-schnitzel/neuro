@@ -2,13 +2,15 @@
 them live: its ticks (ticks.jsonl -> the same `snapshot` the hunt loop makes), its lines (log.txt, each at its own
 time), its keys, and - while a dashboard asks for frames - its video. No game, nothing pressed, the run only read.
 
-    .venv\\Scripts\\python tools\\dash\\replay.py RUN [--speed 1] [--from S] [--seconds S] [--prefix NAME]
+    .venv\\Scripts\\python tools\\dash\\replay.py RUN [--speed 1] [--from S] [--seconds S] [--prefix NAME] [--picture-hz HZ]
 
 A run made before the log grew (PLAN-dashboard step 1) lacks fields: they are empty in the snapshot - but the keys,
 which are then taken from keys.jsonl by the hunt loop's rule (each on the first tick at or after it). The keys sent
 after the last tick (the release) come from keys.jsonl in the closing snapshot, as live. The dashboard's Stop, Abort and
 Exit end the replay. It takes the real block names, so it does not start beside a running serve or record. At the end it
-says how far behind its time a tick was put.
+says how far behind its time a tick was put. `--picture-hz 58`: between ticks the tick's picture is put again at that
+rate (a new frame each time, as the card's 58-60 a second would be: the dashboard's cost with the picture, gate G2.3;
+a hunt's video holds one frame a tick).
 """
 import argparse
 import json
@@ -74,13 +76,15 @@ def snaps(run: Path, where: dict):
                            "exp": exp}
 
 
-def replay(run: Path, link: Link, speed: float = 1.0, t_from: float = 0.0, seconds: float | None = None) -> dict:
+def replay(run: Path, link: Link, speed: float = 1.0, t_from: float = 0.0, seconds: float | None = None,
+           picture_hz: float = 0.0) -> dict:
     """-> what it did: ticks, frames, the delay of each tick behind its time (s), and how much later it all became."""
     import frames
     log = lines_of(run)
     link.where = where_of(run, log)
     video = frames.video(run)
     late, n_frames, sent, start, ended, slipped = [], 0, 0, None, None, 0.0
+    shown, shown_n, next_pic = None, 0, 0.0                  # --picture-hz: the last picture, put again between ticks
     link.phase("hunting", False)
     for t, n, name, snap in snaps(run, link.where):
         if t < t_from and not snap.get("end"):
@@ -100,12 +104,19 @@ def replay(run: Path, link: Link, speed: float = 1.0, t_from: float = 0.0, secon
             start, due = start + behind, due + behind        # never in a burst no reader could follow
             slipped += behind
         while (wait := due - time.perf_counter()) > 0:
-            time.sleep(min(wait, 0.01))
+            now = time.perf_counter()
+            if picture_hz and shown is not None and now >= next_pic:
+                n_frames += bool(link.pub.frame(shown, shown_n))
+                next_pic = max(next_pic + 1 / picture_hz, now)
+                link.poll()                                  # (the heartbeat, and frames still wanted)
+                continue
+            time.sleep(max(0.0, min(wait, 0.01, next_pic - now if picture_hz and shown is not None else 0.01)))
         while sent < len(log) and (log[sent][0] <= t or snap.get("end")):
             link.log(log[sent][1])
             sent += 1
         if picture is not None:
             n_frames += bool(link.pub.frame(picture, n))
+            shown, shown_n, next_pic = picture, n, time.perf_counter() + 1 / picture_hz if picture_hz else 0.0
         link._put(n, snap)
         late.append(time.perf_counter() - due)
         link.poll()
@@ -123,12 +134,13 @@ def main():
     ap.add_argument("--from", dest="t_from", type=float, default=0.0, metavar="S", help="start at this second of the hunt")
     ap.add_argument("--seconds", type=float, default=None, help="play this much")
     ap.add_argument("--prefix", default=PREFIX, help="other block names (a test beside a running serve)")
+    ap.add_argument("--picture-hz", type=float, default=0.0, help="put the picture again between ticks at this rate")
     a = ap.parse_args()
     link = open_link("replay", prefix=a.prefix)
     if not link.on:
         return 1
     try:
-        r = replay(a.run, link, a.speed, a.t_from, a.seconds)
+        r = replay(a.run, link, a.speed, a.t_from, a.seconds, a.picture_hz)
     except KeyboardInterrupt:
         return 0
     finally:
