@@ -1,24 +1,38 @@
 # PLAN-motor: the execution layer - humanized input
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10)
+- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2 amended 2026-12-19: PROPOSED until the user's OK**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-19 21:50, written by PLAN-damage's manager (this plan has no live manager)
-- **Now:** M4 (phase 2: the Motor with no game window on this PC) - waiting to start
+- **Updated:** 2026-12-19 23:50, written by the amendment session of phase 2 (a planner; this plan has no live manager)
+- **Now:** M4a (phase 2: the second PC's key path made trustworthy) - waits for the amendment's OK
 - **Running:** nobody
-- **Waiting on the user:** 1. The tick-phase bound of PLAN-utility's live rows: M3's 3 or E5 (e)'s 4.6 (the manager of 2026-12-12 advised 4.6; no answer found recorded). 2. Question 5: a recording of the user's keys through the board, before M4
-- **Blocked by:** PLAN-card-perception's step 5 and PLAN-second-pc P4 (the capture card's perception, the second PC)
-- **Needs:** the game, the board and the second PC
-- **Next:** M4, then M5 (the steps' table; "Session prompts")
-- **Touches other plans:** PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Waiting on the user:** 1. The OK of the amendment of 2026-12-19 with its decisions D1-D5 ("Phase 2 as it turned out", 7). 2. Then about an hour at both PCs for M4a
+- **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
+- **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at both PCs (M4a, the live rows of M4b, M5)
+- **Next:** M4a, M4b, M5 (the steps' table; "Session prompts")
+- **Touches other plans:** PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
 - **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11 (reports: still in this file)
 <!-- /status -->
 
 ## Decisions in force
 - **Nothing is added to M2's fitted or graded stretches:** the approved gate's ranges stand (E5 e); a wider range for JenkinsJob2
   only on the user's word (the plan manager's prompts of 2026-12-11 and 2026-12-12, in git at f4feccb; "Step M2").
+- **The tick-phase bound of every live row is n x R^2 <= 4.6** (the user, 2026-12-13; "Step M3").
+- **Phase 2, the user (2026-12-19):** M5 runs on Neuralz at Henesys Hunting Ground II; P7 is inside M4 (M4a's rows); the
+  firmware may be flashed for the lost-key fix alone, "careful and ... revertable" (stop rule 7's exception).
+- **Phase 2, proposed with the amendment of 2026-12-19:** the board's answer is no proof that a key arrived - the picture
+  is (stop rule 11); the frames' times are moved by the card's lateness, measured in the game by each run's own jumps,
+  never by a constant (stop rule 12); the two-PC forwarder is `neuro forward` as it is - M4 builds none.
 
-**Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). M4-M5 (phase 2) wait.**
+**Progress: M1, M1b, M2, M3 DONE (2026-12-11: phase 1 complete; each step's section below). Phase 2 (M4a, M4b, M5)
+waits for the OK of its amendment.**
+
+**AMENDED 2026-12-19 (the amendment session of phase 2, Fable; PROPOSED until the user's OK):** M4 and M5 as the card,
+the board and the second PC turned out to be - not a redesign, E1-E7 stand. What it changes: "The key path" (three
+cells of its table), the steps' table (M4 is now M4a and M4b; M5), the new section "Phase 2 as it turned out" below
+it (what was measured, the decisions D1-D5), stop rules 7 and 9 and the new 11 and 12, the questions' last block, the
+three session prompts. Where an older paragraph of this file speaks of M4's "two inputs", a delay "fixed before the
+session" or a forwarder M4 builds, the steps' table and that section are what holds.
 
 **Status: APPROVED 2026-11-29 (the user: questions 1-3 "yes yes yes"; `motor-build` starts from the current
 `tracker-build`, rebased onto a33531f). Proposed 2026-11-28** by the utility-brain plan session (branch `utility-plan`, worktree
@@ -120,7 +134,7 @@ keys are sent there, P2 would require a perception overhaul for capture card per
  phase 1 (M1-M3)  brain -> Motor -> key clock -> keyboard._send -> leonardo.Leonardo(COM8) -> USB-to-TTL adapter
                   -> the Leonardo -> USB HID -> THIS PC: the game here, grabbed by dxcam (today's perception)
  phase 2 (M4-M5)  the same up to the Leonardo; its USB plug sits in THE SECOND PC: the game there, seen by this PC
-                  only through the HDMI capture card (PLAN-card-perception.md, branch `card-plan`)
+                  only through the HDMI capture card (PLAN-card-perception.md, done 2026-12-19: `neuro/card/`)
 ```
 - **Phase 1, the first goal:** one PC. The Motor's keys leave exactly as `serve --arduino COM8` sends them today
   (`docs/arduino.md`): through `keyboard._send` to the board, which this PC sees as a USB keyboard. `--forward-keys`
@@ -128,9 +142,10 @@ keys are sent there, P2 would require a perception overhaul for capture card per
   SendInput (tests, a PC without the board): no gate is measured there.
 - **Phase 2** (the user's "P2"; not PLAN-second-pc's test P2, which is the link): the same board, adapter and
   commands - only the board's USB plug moves to the second PC, which carries no software of ours (PLAN-second-pc.md).
-  This PC then sees the game only through the capture card, so phase 2 **waits for the card perception**
-  (PLAN-card-perception.md: PROPOSED 2026-11-30, nothing built in `neuro/` - work in progress) and for the delay
-  from a key to its picture (PLAN-second-pc P4, not measured).
+  This PC then sees the game only through the capture card. **Both of phase 2's inputs exist since 2026-12-19:** the
+  card perception (PLAN-card-perception.md, every step closed; `serve --card --observe`, merged into `utility-build`)
+  and the delay from a key to its picture (PLAN-second-pc P4). What they turned out to be, and what it changes in
+  M4-M5: "Phase 2 as it turned out" below the steps' table.
 - PLAN-second-pc.md held this plan (2026-11-29) for a re-evaluation against its findings. For the key path that
   re-evaluation is the table below, from the link's numbers on the board as it is flashed today (measurement 5).
   Its picture tests (P1, P4-P7) feed phase 2.
@@ -142,10 +157,10 @@ keys are sent there, P2 would require a perception overhaul for capture card per
 | The clock re-sends a held key (a keyboard's repeat) | Windows repeats the board's held key itself, as any keyboard's; `Leonardo.send` drops a key-down for a key already down. **No repeat is sent** | the second PC's own repeat (its delay and rate set by hand as this PC's: PLAN-second-pc, "The setup") |
 | The dead-man lives in the clock: no heartbeat for 1.0 s, or its pipe closed | The board's: every key up 1.001-1.008 s after the last command. It covers the bot dead, the cable out, and - with the heartbeat tied to the Motor's tick (E2) - the hunt loop hung | the same; it is the only one that can act there |
 | The focus guard before each send | stays (`Keyboard.focused`: the game in front on this PC; a lost link counts as "not focused") | no window of this PC to ask: the guard becomes "the card's picture shows the game in its place" (M4) |
-| "Sent" = the SendInput time | the command's write time + the link's delay: 5.3 ms at the median, 9.0 at most (the poll's phase is not known per key) | the same; only the picture confirms that a key arrived |
+| "Sent" = the SendInput time | the command's write time + the link's delay: 5.3 ms at the median, 9.0 at most (the poll's phase is not known per key) | the same; only the picture confirms that a key arrived - the board's answer does not (2026-12-17: it answers "done" for a key the second PC never got; stop rule 11) |
 | Windows marks our keys injected (E6: not a goal) | not marked: all 62 key names arrive as a keyboard's keys, none flagged injected | the same |
-| A frame's time = its grab | holds | its arrival minus the path's delay (`FrameFacts.t` of PLAN-card-perception; PLAN-second-pc P4) |
-| The bot's keys are compared with the user's own keyboard's (the bank, a 7.5 ms grid) | the hand's statistics as approved; the keyboard's own statistics only between streams of one device - the user's keys forwarded through the board (E5, question 5) | the user's keys on the second PC exist on record only when forwarded from this PC (M4) |
+| A frame's time = its grab | holds | its arrival minus **the card's lateness**, measured in the game by each run's own jumps ("Phase 2 as it turned out", 2) - not a constant, and not Notepad's key -> picture delay |
+| The bot's keys are compared with the user's own keyboard's (the bank, a 7.5 ms grid) | the hand's statistics as approved; the keyboard's own statistics only between streams of one device - the user's keys forwarded through the board (E5, question 5) | the user's keys on the second PC exist on record only when forwarded from this PC: `neuro forward` writes them into a card recording (21 minutes on record since 2026-12-19) |
 
 ## In short
 - **What your hands do, measured** (21.5 minutes of assassin keys, 41 minutes of spearman keys): every key event sits
@@ -635,8 +650,9 @@ missed: stop (stop rules). **The branch** `motor-build` exists since 2026-12-08:
 (the tracker and the Arduino key path are both in `dev`), with `utility-plan` merged in (this file, PLAN-utility.md,
 `tools/brain/`); its worktree is `.claude/worktrees/motor-build` (no `runs\`, no `assets\scene` there: the bench's
 replay and the live runs use the main folder's - claude_architecture.md, "What a worktree lacks here").
-**Phase 1** = M1-M3, on this PC through the board. **Phase 2** = M4-M5, the second PC. The gates' numbers of
-M1 and M3-M5 are proposed (the amendment of 2026-12-06).
+**Phase 1** = M1-M3, on this PC through the board (done). **Phase 2** = M4a, M4b, M5, the second PC: on
+`utility-build`, where `motor-build` and the card perception are merged; their rows were rewritten on 2026-12-19
+("Phase 2 as it turned out", below the table) and are **PROPOSED until the user's OK**.
 
 | # | What | Gate | Effort |
 |---|---|---|---|
@@ -644,8 +660,9 @@ M1 and M3-M5 are proposed (the amendment of 2026-12-06).
 | **M1b** | **The character's facts** (new 2026-12-10; no key is pressed). `track/facts.py` calculates what E7's first table lists from the profile and the client files (walk, climb, jump speed, air time, apex, hop, the reach, the throw's box; gravity and the jump's factor as measured, the rule's numbers beside them), and again whenever a buff is cast or runs out: the buffs running (the events' buff casts + each buff's length from the files) are handed to `add_profile(active=)`, so `us.speed`, `us.jump`, `us.attack_speed` and what follows from them change as `fact` events. The live lags (`us.takeoff_lag_s`, `us.cast_lag_s`) join `track/measure.py`; a measured walk or air time that leaves its calculated value by over 3 % is a log line naming the fact (the profile lacks an item or a buff), not a new value. `config.Events`' reach and flight, measured for one character, come from the facts: the box of E7, and the hit and die poses' delay as a share of the swing + the star's flight a px + the path's lag (fitted in this step on the five kept replays; this session's first look: 0.58 and 0.76 of the swing, 1.1-1.4 ms a px). `tools/brain/capload.py` gives a capture its recorded character | **Tests:** the three recorded states give E7's table (walk 150 / 162.5, air 0.563 / 0.569, apex 77 / 79, hop 85 / 92, swing 0.75 / 0.55 / 0.60, reach 300 / 400) and the final state's column; Haste cast and run out = two `fact` events for each of speed, walk, climb, hop; a Booster's for the swing; Nimble Feet's 30 s; a buff whose level is "?" adds nothing and is named. **Against the footage** (the five kept replays, no GPU): the calculated walk within 1 % of part 7's, the air time within 0.01 s, the apex within 2 px, the hop within 5 %, climbing within 2 %; no gap between two casts under `us.swing_s` but the double MP steps part 7 names, each listed; the mob that reacted inside the box on >= 99 % of casts. **The events** (`tools/perc/track/replay_events.py`): on the two Ant Tunnel IV captures every row of PLAN-tracker step 5b as it was, or one case apart with the case named; on JJ2's and REF's kept replays the casts confirmed, our hits and "by us" by chance reported, by chance <= 1.5 % (step 5b: 0.97 / 0.88 %). `bot speed` not slower than the baseline | high |
 | **M2** | **Phase 1. The style file, the gestures, the likeness score** (amended 2026-12-10; needs M1b). `tools/brain/style_fit.py` (each capture with its recorded state: E3, E7), `motor/library.py` (instances by tier), `motor/gestures.py`, the anchor "free", the hand rules and the frame rule in `motor.py`, `tools/brain/likeness.py` (dithering, the 30 ms lattice, the classifier, the two tick checks), the re-synthesis harness with its 30 ticks a second | **Fit and grade** as E5 (c) (stop rule 3). **Per graded state** (REF's parts 3 and 6; JJ2's middle third; M2), on the fake clock: every hand statistic of E5 within that state's floor + 0.05 (the table printed); the classifier's AUC <= that state's floor AUC + 0.05, today's KeyDriver's beside it; the steady rhythm (the median of the cast -> cast gaps between the swing + 0.07 s and the swing + 0.33 s) within 0.03 s of the graded stretch's own; the tick-phase R <= sqrt(3 / n) and the blind check (E5 b); a landing predicted from the take-off at every second frame within 0.035 s of the landing seen at every frame on >= 90 % of JJ2's same-platform jumps. **The final state** (no footage: arithmetic only): with E7's last column, 10 synthesized minutes hold no jump key-down before `free_at`, no attack key-down inside a swing beyond the user's double-tap rate, and a steady rhythm = the later of the swing's end and the landing + the drawn gaps, within 0.03 s. No instance replayed: in 10 synthesized minutes no three neighbouring events share their gaps to 0.1 ms with a recorded instance. Deterministic with humanizing off. A draw costs <= 0.05 ms. **Through the board** (E5 d; the user's go, Notepad in front, two runs of at most 5 minutes): the stream this PC's hook saw passes the same statistics table and AUC as the fake clock's for REF's part 3; `late` p99 <= 1.0 ms; 0 keys lost, doubled or out of order; the grid as seen and the share of events in one report reported | xhigh |
 | **M3** | **Phase 1. The gestures live, through the board, on JenkinsJob2** (amended 2026-12-10; needs the rate session merged: the bot at 30 a second). `python -m neuro motor-check --character JenkinsJob2 --arduino COM8` on Perion Street Corner (its reference's map; question 9), about 90 s on a quiet stretch of the long floor, the user watching: walk both ways 3 s each, turns, 6 jumps in place, 6 with a walk key, a run of 12 jump-shots at nothing, 3 ground shots, the attack key held through 4 casts | **Works on any character** (pass / fail; every number from the facts of the profile in use): a take-off after >= 95 % of the jump presses made standing with no swing running, inside the run's own median lag +- (one frame period + 0.02 s), the median <= 0.12 s; an MP step of the skill's cost after >= 95 % of the attack presses made with MP for a cast and no swing running, within 0.35 s + a period; the held key casts every `us.swing_s` +- 0.05 s; in the run of 12 no jump key-down before the swing's end, and the median cast -> cast gap within 0.04 s of `us.swing_s` + the style's two gaps for that state (JenkinsJob2: 0.75 + 0.094 + 0.067 = 0.91 s; the user's own: 0.915); measured against calculated: the walk within 3 %, the air time within 0.02 s, a walking jump's distance within 8 % (150 px/s, 0.563 s, 85 px); the facing belief right on every shot (the star flies where we believe: by the user's eye); the tick-phase R <= sqrt(3 / n) (E5 b); the board's line: 0 refused, dead-man 0; `late` p99 <= 1.0 ms; nothing down at the end. **Like the user** (reported beside JJ2's reference, not gated): the live stream's hand statistics by M2's table (this PC's key hook's log, dithered), the chord's offset beside the user's 0.067 s, the grid as seen | medium |
-| **M4** | **Phase 2. The Motor with no game window on this PC.** Waits for PLAN-card-perception's step 5 (the card perception feeding the tracker, `serve --card --observe`) and PLAN-second-pc P4 (the delay from a key to its picture). The board's USB plug in the second PC; `--card` beside `--arduino PORT`: no window of this PC is looked for, focused or guarded; the guard = the card's picture shows the game in its place (the window found, the scene camera found), else every key up; the path's delay in the windows of `motor.expect`'s checks and taken off the drawn reaction delays (never under the style's floor); the forwarder for two PCs (the user's keyboard here, typed by the board there and logged here - the only record of the user's keys on the second PC; nothing to swallow there) | **Tests:** the picture lost -> every key up within one tick, and nothing pressed by itself when it is back; the delay's arithmetic on a recorded card stream. **On the second PC** (the user at both PCs; judged by the card's picture and the user's eye): with a walk key held, the bot killed, then the serial cable pulled - the character stops within 1.0 s + the path's delay + 0.1 s, 3 of 3 each (PLAN-second-pc stop rule 3); the HDMI cable pulled - it stops, by the user's eye on the second PC's own screen, 3 of 3; nothing held after F8, 5 of 5; 2 minutes of the user's forwarded play: 0 commands refused, dead-man 0, and the user's word that it plays as their own keyboard does there | high |
-| **M5** | **Phase 2. The gestures on the second PC:** M3's run through the card (`motor-check --card --arduino PORT`, the user watching the second PC) | M3's gates with every frame's time corrected by the path's delay: the take-off, the MP step, the rhythm, the facing; the board's line: 0 refused, dead-man 0; the likeness on the Motor's own log (no hook can run there) against the user's forwarded keys of M4, on the hand's statistics. The windows that depend on the delay's spread (the take-off's) are fixed when P4 is measured, before the session starts | medium |
+| **M4a** | **Phase 2. The second PC's key path made trustworthy** (new 2026-12-19; no code in `neuro/`; the user at both PCs, about an hour; the board's USB plug in the second PC, `neuro forward` closed). What the Motor's live rows rest on: the key lost after a pause ("Phase 2 as it turned out", 3), PLAN-second-pc's P7 (the user, 2026-12-19: "Folded into M4") and the day's numbers. Tools: `tools/hw/lost_key.py` (exists, tested), `tools/hw/delay.py`, a new `tools/hw/p7_keys.py` (exact key sequences written straight to the board; in the game beside `record --card`, which keeps the frames) | **The lost key** (an empty Notepad in front on the second PC; `lost_key.py COM8 --area X,Y,W,H`): the runs of 2026-12-19 ("Phase 2 as it turned out", 3: nothing lost) are not repeated. Added: the six pauses (180, 60, 30, 10, 180, 180 s) once with the game open behind Notepad; one pause of 600 s with the link open and one with `--closed`; and, since the loss of 2026-12-17 came in the path's slow state (key -> picture about 89 ms) and 2026-12-19 was in its fast one (59-89), the six pauses again with `--closed` whenever `delay.py` reads a p50 of 85 ms or more in M4a's hour (it does not come by itself: said, not forced). The first tap after every pause shows: 0 lost. A tap lost: the fix in this order, the same runs after each - (a) on the second PC by the user's hand, the keyboard device's own "Allow the computer to turn off this device to save power" (Device Manager; the power plan's USB selective suspend was already off on 2026-12-17: the user); (b) the firmware, under stop rule 7's exception. Not cured by (b): stop. **P7, in Notepad** (`p7_keys.py`, read from the card's picture): M held 3.0 s - the characters counted and the first repeat's delay give the second PC's repeat delay and rate, each within 10 % of this PC's (PLAN-second-pc, "The setup": set by hand as this PC's), else the user sets it and the row runs again; four letter keys down 20 ms apart and up together - each shows once before any repeat, 5 of 5. **P7, in the game** (Neuralz on Henesys Hunting Ground II's bottom floor, stars and MP stocked, `record --card` running, the user watching its window): the attack key held 3.0 s - an MP step of the skill's price for each `us.swing_s` in it (4), 3 of 3; a walk key held 3.0 s - 450 px within 3 % and no look without movement inside it, 3 of 3; a chord, the attack key 37 ms after the jump key - a take-off for each and an MP step for at least 9 of 10, the one without named with its frames; both walk keys down (one, the other 0.2 s later, the first let go 1 s after that) - what the character does on each of 5, a row of frames each, beside the bank's own cases of that pattern (the user's keyboard on this PC: a third of the user's turns): the user's word that it is the same. **The day's numbers:** `delay.py keys COM8 card`, 3 x 60 presses, the game behind Notepad: every press seen, p90 <= 150 ms and p90 - p10 <= 30 ms (PLAN-second-pc stop rule 2), the presses over 200 ms counted (2026-12-17: 7 of 1,560 at 403-476 ms, none with the game open); the card's rate 59.9-60.1 a second (off: its USB cable replugged, then read again). Numbers into PLAN-second-pc.md ("Findings", P7 and the lost key) and under "Step M4a" here | medium |
+| **M4b** | **Phase 2. The Motor with no game window on this PC** (needs M4a closed). `motor-check --card --arduino PORT`: M3's script on the card's loop - `neuro/card/live.py`'s reader, pacer, `CardPerceiver` and play window (the card is the second PC's only screen: the user watches by it); no window of this PC is looked for, focused or guarded; F8 on this PC stops it (`neuro forward` is not running then: it holds the board's port; a busy port is said and nothing is pressed). In `motor.py` and the loop three things, each off on the host: **(1) the guard** - the `focused()` handed to the Motor = the link alive, the card's newest frame under 0.1 s old, its rate 59.9-60.1 and the game window found at its last look; else every key up, and nothing pressed by itself when it is back. **(2) The card's lateness L** ("Phase 2 as it turned out", 2): every frame's time handed on is its arrival - L (the perceiver, the tracker and its events, the script, `motor.tick`, `motor.confirm`; our keys go to the tracker up to that time, as today); an open expectation is given up only L after its window's end; the tick's own time is counted from the arrival, so nothing of L is taken off a reaction (decision D2). **(3) The part `late`**, first in every run that sends keys through the card: 12 jumps in place, each asked when the one before has landed; L = the median of key written -> first air look, less the host's 0.038 s (a new config value, `MotorCheck.host_takeoff_lag_s`: M3's two runs, 47 take-offs); set for the rest of the run and logged; outside 0.030-0.110 s the run ends there (stop rule 12). **Not built:** a forwarder inside the bot's process (`neuro forward` exists; the two never run together in M4-M5), anything in `forward.py` or the firmware, the reaction's share of the lateness (PLAN-utility step 6), a hunt through the card (decided after M5) | **Tests** (no board, no card): with L = 0 and the window's guard the Motor is today's to the digit - `tests/test_motor*.py`, `test_motor_check.py`, `test_m3_grade.py` unchanged and green, M2's deterministic stream and the arena's numbers the same; the whole suite (`motor.py` is the hunt's). The guard: the frames stop, the window is not found, the rate is off, the link is lost - each: every key up within one tick, nothing pressed when it is back. The lateness, on the kept replay of the card recording `20261219_002407_card` with its own keys (227 judged jump presses): L from its first 12 jumps is within 0.010 s of the whole recording's (0.063); with it every judged take-off falls inside its expectation's window and none is given up before its frame comes; the landing predicted from a confirmed take-off, less the landing seen, has its median within 0.015 s of the same number on M3's run 2 (the host: `runs\motor\m3-live\20261211_125528`); with L = 0 it is off by L (the test fails - shown once, then restored); a reaction drawn with L = 0.063 equals the one drawn with L = 0 (same seed). **Live** (the user at both PCs; Neuralz on Henesys Hunting Ground II's bottom floor, standing at x -9..1076; `neuro forward` closed; one run at a time): the part `late` twice, 5 minutes apart - 24 of 24 jump presses with a take-off, both L inside 0.030-0.110 s and within 0.010 s of each other, reported beside the day's Notepad delay. A walk key held, then the bot's process killed: the character's place once it stands (read by the next start's first looks) within `us.walk_speed` x (1.0 s + L + 0.1 s) + 20 px of its place at the bot's last look, 3 of 3; the serial cable pulled: the same bound from the look at which the link was lost, and every key up in the Motor's log within one tick, 3 of 3 (PLAN-second-pc stop rule 3). F8 during a held walk key: no movement on any look from 0.5 s to 2.5 s after it, 5 of 5. `motor-check` started while `neuro forward` runs: it names the busy port and presses nothing; forward started again afterwards types as before (the user, 10 keys into Notepad). The run's speed with the Motor and the window in the process: 30.0 looks a second, the tick's p99 <= 31 ms and at most 1 in 1,000 over 33.3 without the looks of a lost tag (PLAN-card-perception step 3's bar); `late` p99 <= 1.0 ms. **Last, the HDMI cable pulled** with a walk key held: every key up in the Motor's log within 0.5 s of the first frame without the game, 3 of 3, nothing pressed when the picture is back (afterwards the game is started again and the card's rate read: 2026-12-16, 12-17). `bot speed` not slower than the baseline | high |
+| **M5** | **Phase 2. The gestures on the second PC** (needs M4b closed): M3's list through the card, `python -m neuro motor-check OUT --card --character Neuralz --arduino COM8`, on **Neuralz at Henesys Hunting Ground II** (the user, 2026-12-19; map 10001011): the bottom floor (y -85, level for 1,385 px, x -309..1076; the list fits from any standing x of -9..1076, the part `back` too), the user watching the play window, about 110 s (the part `late`, then the list). Before it, by the user: the floor cleared through `neuro forward`, then forward closed; throwing stars and MP potions stocked (M3's run 1 was void: no stars); the profile's levels as on the day | **Every number from the facts of the profile in use and from this run's own L.** A take-off after >= 95 % of the jump presses made standing with no swing running and with us seen on every look up to it: within the run's median lag +- (one frame period + 0.02 s); that median within 0.015 s of L + 0.038 s; the presses left out for a lost tag <= 10 % (the recording of this map: 3 %; over it: stop rule 9). An MP step of the skill's price after >= 95 % of the attack presses made with MP and no swing running, within 0.35 s + a period + L. The held key: an MP step for each of the 4 casts asked, the mean of their gaps within 0.05 s of `us.swing_s` (M3's reading, accepted 2026-12-11: single gaps cannot be read from the MP step). The run of 12: no jump key-down before the swing's end (the keys' own times); its median cast -> cast gap inside 0.886-0.962 s (one run's own p5-p95 at this tier: M3's table of 100 runs; decision D4). Measured against calculated: the walk within 3 %, the air time within 0.02 s (the parabola), a walking jump's distance within 8 % (stop rule 10). The facing belief right on every shot (the user's eye, by the window). The tick-phase n x R^2 <= 4.6 (the user, 2026-12-13), the key-downs' and the key-ups' own beside it. **Arrival, from the picture** (stop rule 11): the run's first key and the first key after its longest pause have their effect; no two presses in a row without theirs. The board's line: 0 refused, dead-man 0 (reported: it is no proof of arrival); `late` p99 <= 1.0 ms; nothing down at the end - the Motor's log, and no movement on the last 2 s of looks. **Reported, not gated:** key written -> first air look (p10 / p50 / p90 / max) beside the forwarded recording's 83 / 101 / 120 / 144 ms; the frame's age and the tick's time (p50 / p99); the looks a second and the late ticks; like the user - the Motor's own log by M2's hand table beside the two forwarded recordings and JenkinsJob2's range ("Phase 2 as it turned out", 4) | medium |
 
 **M2's gate, APPROVED 2026-12-11 (it replaces the row's text from "Per graded state" to
 "the blind check (E5 b)", and the final state's first clause).** Per graded stretch (REF3, REF6, JJ2-2, M2), the seeds
@@ -663,8 +680,138 @@ as mechanism; the gate is not touched again.
 M1b comes before M2 and before PLAN-utility's step 1: both read the facts. M2 is offline but for its last row and can
 run beside PLAN-utility's step 1 (different files). Loot bursts, potion taps and
 buff casts are checked live inside PLAN-utility's steps (they need drops, damage and a buff running out). **Phase 2
-blocks nothing of phase 1 or of PLAN-utility**, whose steps and live gates all run on this PC through the board. M4
-starts when its two inputs exist; whether PLAN-utility's live gates are repeated on the second PC is decided then.
+blocks nothing of phase 1 or of PLAN-utility**, whose steps and live gates all run on this PC through the board. M4a
+can start as soon as the amendment of 2026-12-19 is OK'd (its inputs exist). Whether a hunt runs on the second PC -
+PLAN-utility's live gates repeated there, a forwarder inside the bot's process, the reaction's share of the card's
+lateness - is decided after M5.
+
+## Phase 2 as it turned out (the amendment of 2026-12-19: PROPOSED until the user's OK)
+An amendment, not a redesign: E1-E7 stand as built and gated in phase 1. It rewrites M4 (now M4a and M4b) and M5,
+stop rules 7 and 9, the new rules 11 and 12 and the three prompts to what the card, the board and the second PC turned
+out to be. Measured for it: on what is already recorded, by three helpers (their scripts `tools/brain/m4_*.py`, the
+outputs `F:\dev\maple-corpus\work\utility-plan\m4-amend\`), and on the second PC with the user (`tools/hw/lost_key.py`,
+new, with `tests/test_lost_key.py`). The user's answers: "Questions", "Answered 2026-12-19".
+
+**1. The inputs exist.** PLAN-card-perception has four steps, all closed on 2026-12-19 (the old row waited for a "step
+5"): `serve --card --observe` perceives the second PC's game at 30 looks a second (the tick's p99 27.5 ms, live) and runs
+the trackers and the events with the keys of `neuro forward`. PLAN-second-pc's P4 is measured: key -> first card frame
+p50 89.6 ms, p90 99.1, max 115 (n 200, Notepad).
+
+**2. The card's lateness L: what the Motor needs is not P4's number, and it is no constant.**
+- Notepad's key -> picture delay read 70, 90 and 107 ms (p50) between replugs and restarts, steady within an hour
+  (+0.6 ms an hour over 13 medians); 88.7 on 2026-12-19, right after the recording of the second row below.
+- In the game, on the user's own forwarded play (`m4_lag.py`; a key's time = this PC's hook, under 0.1 ms before the
+  command is written; a jump press made standing, with no swing running and us seen on every look up to the take-off):
+
+  | Jump key written -> | n | p10 | p50 | p90 | max |
+  |---|---|---|---|---|---|
+  | the first air look, 30 a second: Henesys Hunting Ground II, 2026-12-19 (`20261219_002407_card`) | 227 | 83 | 101 | 120 | 144 ms |
+  | the same presses on every card frame, 60 a second | 227 | 81 | 96 | 108 | 128 |
+  | the first air look: The Rain-Forest East of Henesys, 2026-12-18 (live, `20261218_234219_card_1`) | 226 | 87 | 104 | 128 | 144 |
+  | the host: M3's run 2, JenkinsJob2 through the board, 30 looks a second | 23 | - | 39 | - | 67 (min 11) |
+
+- So the card shows a key's effect **0.063 s later than the host's grab would** (101 less 38), on a day when Notepad
+  said 0.089: Notepad draws a key about 26 ms slower than the game shows a take-off. **L is defined on the game:** the
+  median of key written -> first air look, less the host's 0.038 s (M3's two runs, 47 take-offs). With every frame's
+  time moved by L a key and its effect stand to each other as on the host, so the Motor's windows, the landing it
+  predicts from a take-off seen, the facts' two lags and the events' windows keep their host values. Moved by
+  Notepad's 0.089 instead, the earliest take-offs (69 ms) land on the edge of the Motor's window (it opens 0.02 s
+  before the key); not moved at all, every landing predicted from a take-off - and each gesture anchored on it - is
+  0.063 s late.
+- **L is measured by each run's own first 12 jumps** (M4b's part `late`; the median of 12 is good to about 5 ms; the
+  recording's four quarters show no drift). That is also the Motor's own key -> picture path, measured: from the
+  command's write on it is `neuro forward`'s path, before the write it is the Motor's `late`, after the frame it is the
+  look's wait and the tick - all three logged in every run.
+- **The tail.** 7 of 1,560 Notepad presses took 403-476 ms (2026-12-17, the game closed; the cause not known); none of
+  the 453 judged jumps in the game did (max 144). An effect that comes after its window is an expectation missed, as
+  on the host: counted by M5's 95 % rows, never retried.
+- The MP step is no clock on the card either: 77-332 ms after the key (p50 190, n 192; standing and in the air alike).
+
+**3. The lost key.**
+- **2026-12-17** (PLAN-second-pc, "The delay over an hour, and the false starts"): the first start after each pause
+  of about 3 minutes failed, 13 of 13 - at least one M of a start's M, Backspace, M, Backspace did not show - while
+  the board answered 0 ("done") for every command. Read from the firmware: it drops `USB_Send`'s result, so its answer
+  says only that the command came over the serial wire. The user (2026-12-19): the power plan's USB selective suspend
+  was already off in that test.
+- **2026-12-19, 23:17-23:45, with the user: not reproduced** (`tools/hw/lost_key.py COM8 --area 556,212,40,20`; an empty
+  Notepad in front, the game closed; the card 60.00 frames a second; outputs `...\m4-amend\lost_key\`). Each tap is the
+  key that changes the picture (M, then Backspace); "shown" = the card's frame shows it within 1 s:
+
+  | Run | Quiet before the first tap | First tap | All taps | Key -> card frame, ms |
+  |---|---|---|---|---|
+  | One M by hand (`one.py`), 23:17:46 | not known (minutes) | shown | 2 of 2 | - |
+  | The link kept open, as the bot keeps it (`open1`): its start | 173 s, the port closed | shown | - | - |
+  | ... its pauses 180, 60, 30, 10, 180, 180 s | no USB report at all in the pause | shown, 6 of 6 | 30 of 30 | 59-82 (by block: 63, 75, 65, 73, 67, 82 -> 66) |
+  | The port closed in each pause, a new link 2.6 s before the tap, as on 2026-12-17 (`closed1`): 180, 180, 240 s | the link's opening sends one all-keys-up report 2.6 s before | shown, 3 of 3 | 15 of 15 | 70-89 |
+
+  The board's line said "0 refused" in every run, as it did on 2026-12-17: it tells nothing either way.
+- **What differs from 2026-12-17 is not known.** The same tool family, the same Notepad, the game closed on both days,
+  pauses as long or longer. The path's state differs: key -> card frame read about 89 ms then and 59-89 today (the
+  slow and the fast state of PLAN-second-pc's "The second PC's settings", whose cause is not known either).
+- **In play:** neither forwarded recording has a pause of 3 minutes; after 58 s the first key (Esc) closed the
+  inventory 71.5 ms later, after 134 s the first key acted (`m4_lag.py`, part e).
+- **For M4-M5:** the loss can come back with the path's state, and the board cannot report it. So arrival is read
+  from the picture in every live row (stop rule 11), M4a repeats the check in the cases not yet run (its row), and a
+  fix - the second PC's setting, then the firmware - is made only when a tap is lost again.
+
+**4. The forwarder exists; the user's play through it.** `neuro forward` (`forward.run_remote`) types the user's keys
+on the second PC and writes them into a card recording's keys.jsonl (`neuro/card/keys.py`). Verified by use: 4,430
+lines of the user's play in the two recordings above, 0 of 453 judged jump presses without a take-off, the four walk
+presses without effect each explained (seated on a chair, a knock-back); the user (2026-12-16): "completely playable".
+M4 builds no forwarder. One board has one serial port: forward and a bot run never hold it together, and while the
+bot plays the user's keyboard is this PC's own (F8 works).
+- **Against the user's own range** (E5 e, JenkinsJob2's state: the same swing; `m4_fwd_gate.py`, 1,000 re-samples): the
+  recording of 2026-12-18 lies inside it as one more of the user's stretches would (its pieces pass 3 times in 6; the
+  user's own thirds: 3 in 6). The one of 2026-12-19 passes 2 in 6 and differs on three rows: the chord's two holds
+  moving together (r 0.07; the range 0.35-0.58), the attack key up first (14 %; 23-33 %), both walk keys down at a turn
+  (31 %; 45-54 %). The classifier tells neither from the user's play (AUC 0.62 and 0.67; two of the user's own thirds:
+  up to 0.72). The character, the map and the build differ from the reference, and the two forwarded sessions differ
+  from each other as much (AUC 0.70): **nothing here separates the forwarder and the card from the map and the build.**
+- These logs are the user's keyboard before the board (a 7.5 ms grid, R 0.98), as the Motor's own log is the bot's
+  keys before the board: like for like, and all that M5 reports (no hook can run on the second PC).
+
+**5. The character and the map.** Neuralz (`profiles/Neuralz.toml`: a Thief, Speed 100 and Jump 100, the Beginner's
+Garnier - so JenkinsJob2's facts: walk 150 px/s, air 0.563 s, hop 84.5 px, swing 0.75 s; Lucky Seven 3 costs 8 MP by
+the recording). Henesys Hunting Ground II by motor-check's own rule (`m4_floors.py`; Perion Street Corner's known
+stretches reproduced first): the list needs 807 px of level floor, 568.5 one way and 238.5 the other. The bottom floor
+(y -85, x -309..1076, 1,385 px; a wall at its left end, a slope at its right) and the next one (y -325, 1,338 px) take
+the whole list with the part `back`; the two above take it without `back`. The mobs' touch damage is 5-17 (the four
+Green Mushrooms, 54, only on the top platform).
+
+**6. Why the Motor changes in three places and no more** (read in `motor.py`). An expectation is given up when its
+window's end has passed on the real clock; with the frames' times moved, the frame that confirms it arrives L later -
+so the end waits L. The tick's own time (frame -> the brain's call, taken off a reaction, capped at 0.1 s) would
+swallow L if counted from the moved time - so it is counted from the arrival. The guard is already a function handed
+in (`Motor(send, focused, ...)`). Due times, the anchors, the hand rules, the frame rule and the clock are untouched:
+the anchors are predictions from the keys' own times and the facts, and hold as they are once a frame's time is moved.
+
+**7. The amendment's own decisions, for the user's OK (D1-D5).**
+- **D1. M4 in two sessions:** M4a (the hardware: about an hour with the user, no code) before M4b (the build, then
+  20-30 minutes with the user). A firmware change, if one is needed, then never lands in the middle of the build.
+- **D2. Nothing of the card's lateness is taken off a reaction.** The text of 2026-12-06 took "the path's delay" off
+  the drawn reaction delays. Of the 0.063-0.089 s only the card's own share is lateness of what we see (about 0.040 s
+  by PLAN-second-pc's loop test, which needs the cables moved: not measurable in a session); the rest a human at the
+  second PC's own keyboard has too. Left on, the bot reacts as the user does through the forwarder and the window
+  (their play has this lateness and 4 ms more); it costs about 0.04 s a reaction and needs no number that cannot be
+  measured. M4b and M5 play a scripted list with no stimulus in it; fitting reactions is PLAN-utility step 6's, which
+  can take the card's share off there if a hunt on the second PC is wanted.
+- **D3. L from each run's own 12 jumps in place** - not Notepad's delay, not a config value, not typed in.
+- **D4. M5's rows where they leave M3's letter:** (a) the take-off row judges the presses with us seen on every look
+  (the live tag reader lost us at 18 % of the take-offs on The Rain-Forest, at 3 % on Henesys Hunting Ground II: over
+  10 % is perception's, stop rule 9); (b) the held row is M3's accepted reading - 4 steps for 4 casts and the mean
+  gap; (c) the run's median gap is judged against one run's own p5-p95 (0.886-0.962 s) and not 0.908 +- 0.04, which
+  one run in five to six misses by its draws alone (M3's table; M3's own 0.951 was accepted as that).
+- **D5. The firmware's conditions** as stop rule 7's exception states them (the old firmware flashed back first, so
+  the way back is proven before the new one goes on).
+
+**8. Found, not looked into.** Seven of 199 Lucky Seven presses made with MP and no swing gave no MP step: 3 at the
+moment the stars ran out, 4 not explained (86.71, 193.82, 585.44, 587.53 s of `20261219_002407_card`; most chorded
+with a jump) - M4a's chord row and M5's 95 % allow for it. At 60 frames a second the first air frame comes 96 ms after
+the key where P4's row d read 145.6 (its rule: a rise of 7 px): one path, two rules. Seated on a chair, Right did not
+stand us up three times and Left did. PLAN-card-perception step 4's "32 % of the whole-EXP kills not ours" was graded
+with the keys moved by Notepad's 88.7 ms and with no window for the plain throw: to grade again with L before a hunt
+on the second PC. The card's rate (61.3 a second until replugged, 2026-12-17) is read at every start
+(`live.RATE_OK`).
 
 ## Step M1 (2026-12-08 / 10): DONE - every gate row met (the live run: below, "The live run")
 **Built** (branch `motor-build`): `neuro/motor/clock.py` (`KeyClock`: the events to come with their due times, a
@@ -1395,14 +1542,36 @@ JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long 
    front, never the terminal; it lasts at most 5 minutes and ends with release-all. (M2's gate plays two such runs: E5 d.)
 7. A step would need a change in the firmware, the board's USB identity or the forwarder's rule: stop and ask - they
    are measured as they are (`docs/arduino.md`). `leonardo.py`'s heartbeat is M1's to change, nothing else of it;
-   M4's forwarder for two PCs is a new mode beside the one-PC rule, which stays as it is.
+   the forwarder for two PCs exists (`neuro forward`) and M4-M5 change nothing of it.
+   **One exception (the user, 2026-12-19: "reflash but careful and make sure it's revertable"):** M4a may flash a
+   firmware change that does nothing but the lost-key fix - a failed or suspended USB send answered with its own
+   status, the link woken and waited for before the first key - and only when the second PC's own setting did not
+   cure the loss. Careful and revertible means, in this order: (a) the diff shown to the user and OK'd before
+   anything is flashed; (b) the firmware as flashed today built again from its commit and kept as a .hex beside the
+   new one (`F:\dev\maple-corpus\work\second-pc\firmware\`), and that old .hex flashed FIRST and checked - so the way
+   back is proven before the new one goes on; (c) flashed with the board's USB plug in THIS PC (`firmware/build.ps1`,
+   `docs/arduino.md` "Flashing"), nothing on the second PC; (d) after each flash, before anything else: the USB
+   identity as `docs/arduino.md` has it (`usb_dump.py`, `hid_caps.py`), `keys_check.py`'s 62 keys, the dead-man's
+   time (1.001-1.008 s), and M1's timing rows by `motor_bench.py` (0 keys lost, doubled or out of order, `late` and
+   the seen delay inside M1's gate); any of them off = the old .hex back and stop; (e) `tests/test_leonardo.py`
+   and `test_forward.py` green with `leonardo.py` reading the new status.
 8. Phase 2: nothing is installed or run on the second PC, and nothing is sent to it while the user's hands are on it
    but the user's own forwarded keys (PLAN-second-pc stop rules 4 and 5).
-9. Phase 2: a step would need the card perception to behave differently: stop and ask - the fix goes into
-   PLAN-card-perception. M4 or M5 started without its two inputs: stop and say which is missing.
+9. Phase 2: a step would need the card perception to behave differently (our tag lost at a take-off more often
+   than M5's row allows, a tick over its bar): stop and ask - the fix goes into PLAN-card-perception. M4b started
+   before M4a is closed, or M5 before M4b: stop and say which is missing.
 10. A fact calculated from the character file leaves what the footage or the run shows by more than its tolerance
     (M1b, M3): stop with both numbers. The profile lacks an item or a buff, or a rule is wrong: no constant is tuned,
     and no fact is replaced by a measured value, to make a gate pass.
+11. Phase 2 (2026-12-19): the board's answer is never taken for a key's arrival - "0 refused" means the board got the
+    command over the serial wire. Arrival is read from the picture. A key whose effect the picture must show and
+    does not - the run's first key, the first key after a pause, or two presses in a row: every key up, stop with
+    the frames and the key log. No retry is built around a lost key, and no key is sent only to keep the link awake
+    (`.claude/rules/brain.md`: only input a real hand could make).
+12. Phase 2 (2026-12-19): the card's lateness outside 0.030-0.110 s, Notepad's key -> picture p90 over 150 ms or its
+    p90 - p10 over 30 ms (PLAN-second-pc stop rule 2), or the card's rate outside 59.9-60.1 a second: stop. The fix is
+    the hardware's state (the card's USB cable replugged for the rate; PLAN-second-pc, "The second PC's settings"),
+    never a wider window, and no lateness is typed in by hand to make a row pass.
 
 ## Questions for the user
 **Answered 2026-11-29: all three "yes"** - the 7.5 ms grid, the clock as its own elevated process, the presses that do
@@ -1473,6 +1642,17 @@ and a change of habit are not told apart.
    run did not recognise the map at its start (after the client patch of 2026-12-09). OK - with Line 1 <Area 1> next,
    when JenkinsJob2 outgrows it?
 
+**Answered 2026-12-19 (the user, to the amendment session of phase 2):** M5 runs on **Neuralz at Henesys Hunting
+Ground II**; the lost-key check may end in a firmware reflash - "reflash but careful and make sure it's revertable"
+(stop rule 7's exception); P7 is "Folded into M4" (M4a's rows); "usb selective suspend (in advanced power options) was
+disabled during the 12/12 lost keys test, no need to retest". **Answered earlier, found recorded:** the tick-phase
+bound of the live rows is n x R^2 <= 4.6 (the user, 2026-12-13: "Step M3", PLAN-utility "Decisions"). **Question 5 is
+closed for phase 2:** 21 minutes of the user's play through the board on the second PC are on record
+(`F:\dev\maple-corpus\card\20261219_002407_card`, `runs\card\20261218_234219_card_1` in the card-build worktree) and
+measured against the user's own range ("Phase 2 as it turned out", 4); the recording through the board on THIS PC
+(the board's own grid as a PC's hook sees it) was never made and nothing in M4-M5 needs it.
+**Open, the amendment's own decisions D1-D5:** "Phase 2 as it turned out", 7.
+
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
 (The plan manager's prompt was here, last as of 2026-12-12: in git at f4feccb. The manager's role is now
 `.claude/skills/manager/SKILL.md` - `/manager PLAN-motor.md`; where the plan stands: the status block.)
@@ -1535,14 +1715,49 @@ run-analyst agent. Every gate number comes from the facts of the profile in use,
 the plan under "Step M3"; a gate missed: stop with the numbers, no workaround. End with the `handoff` skill.
 ```
 ```text
-Motor, step M4, then M5 in its own session (phase 2: the second PC). Start only when PLAN-card-perception's step 5 is
-built and PLAN-second-pc P4's delay is measured - else stop and say which is missing (stop rule 9). Read
-PLAN-motor.md - "The key path", E2, E5's last point, steps M4-M5, the stop rules - PLAN-second-pc.md (the setup, its
-stop rules), PLAN-card-perception.md (the facts table, `FrameFacts.t`, its step 5), docs/arduino.md. Branch
-motor-build with the card perception's branch merged in. M4: `--card` beside `--arduino PORT` (no window of this PC;
-the guard from the card's picture), the path's delay in the Motor's checks and reaction delays, the forwarder for two
-PCs; its tests, then the checks on the second PC with the user at both PCs. M5: `motor-check --card`. Nothing is
-installed or run on the second PC. Numbers into the plan under "Step M4" / "Step M5"; a gate missed: stop.
+Motor, step M4a (phase 2: the second PC's key path made trustworthy; Opus, medium; no code in neuro/). Needs the
+user at both PCs for about an hour: the board's USB plug in the second PC, the adapter on COM8, the card free
+(card_view, serve --card and neuro forward closed), an empty Notepad in front on the second PC. Read PLAN-motor.md -
+the status block, "Decisions in force", "Phase 2 as it turned out", step M4a's row, stop rules 6-8, 11, 12 -
+PLAN-second-pc.md ("The delay over an hour, and the false starts", row P7, its stop rules), docs/arduino.md, the
+docstrings of tools/hw/lost_key.py and delay.py. Worktree .claude/worktrees/utility-build (no .venv there: the main
+folder's .venv\Scripts\python.exe, run from the worktree). Order: the card's rate; the lost key (what the amendment
+session already measured on 2026-12-19 is in "Phase 2 as it turned out", 3: do not repeat a run that is there, add
+the missing ones); a tap lost -> the fix in the row's order, the firmware only under stop rule 7's exception, its
+diff shown to the user first; then P7 (write tools/hw/p7_keys.py test-first on a fake board, then Notepad, then the
+game with record --card and the user watching); then the day's delay. Every run that types starts on the user's
+word, hands off, at most 5 minutes without a word but for lost_key's pauses, and ends with release-all. Nothing is
+installed or run on the second PC. Numbers under "Step M4a" here and in PLAN-second-pc.md's Findings; a row missed:
+stop with the numbers. End with the handoff skill.
+```
+```text
+Motor, step M4b (phase 2: the Motor with no game window on this PC; Opus, high). Needs M4a closed - else stop (stop
+rule 9). Read PLAN-motor.md - the status block, "Decisions in force", "The key path", "Phase 2 as it turned out",
+E2, E4, step M4b's row, "Step M3" (what motor-check is and how it was graded), the stop rules - the docstrings of
+neuro/motor/motor.py, neuro/runtime/motor_check.py, neuro/card/live.py, source.py, keys.py and perceiver.py,
+neuro/forward.py (run_remote), tools/brain/m4_lag.py (how a take-off was judged on a card recording). Worktree
+.claude/worktrees/utility-build (python: the main folder's .venv). Tests first. Build `motor-check --card`: M3's
+script on the card's loop with its play window; the guard handed to the Motor; the card's lateness (the frames'
+times, the expectations' end, the tick's own time counted from the arrival); the part `late`. With L = 0 and a
+window the Motor must be today's to the digit: prove it before anything else is changed. Nothing in forward.py, the
+firmware or the card perception (a change it would need: stop rule 9). Then the live rows with the user at both PCs,
+Neuralz on Henesys Hunting Ground II's bottom floor, neuro forward closed, one run at a time on the user's word, the
+HDMI row last. Runs are read by the run-analyst agent. Numbers under "Step M4b"; a row missed: stop with the numbers,
+no workaround. End with the handoff skill.
+```
+```text
+Motor, step M5 (phase 2: the gestures on the second PC; Opus, medium). Needs M4b closed - else stop. Read
+PLAN-motor.md - the status block, "Decisions in force", "Phase 2 as it turned out", step M5's row, "Step M3" (the
+rows, the grader, what its two runs found), "Step M4b", stop rules 4-6 and 8-12 - tools/brain/m3_grade.py,
+profiles/Neuralz.toml. Worktree .claude/worktrees/utility-build. Tests first: m3_grade.py reads a card run (the
+frames' times less the run's L, the rows as M5 states them), each changed row failing on its own fault. Before the
+run, asked of the user: Neuralz on the bottom floor of Henesys Hunting Ground II at x -9..1076, the floor cleared,
+stars and MP potions stocked, the profile's levels and potion keys as on the day, neuro forward closed, hands off
+the keyboard and the Claude window while it runs. Run `motor-check OUT --card --character Neuralz --arduino COM8`
+with the user watching its window; a void run (no stars, a Lie Detector, a hit that ends a part) is said and run
+again, a missed row is not. Read the run with the run-analyst agent. Every gate number from the facts of the profile
+in use and the run's own L, none from this prompt. Numbers under "Step M5"; a row missed: stop with the numbers.
+End with the handoff skill.
 ```
 
 ## Commands (from the repo root, `.venv\Scripts\python`; no game, no GPU, nothing pressed)
