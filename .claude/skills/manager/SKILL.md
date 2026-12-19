@@ -80,16 +80,10 @@ When the user closes a step (their word, quoted in the plan), and no executor is
 3. Under the stub it leaves, write the gate's row with its numbers and the path - a few lines, no more.
 4. Commit the plan and the report together; update the status block's **Done** and **Now**.
 
-## Taking anything else out of the plan
-The rule for a step's report holds for any text you remove - an old status paragraph the block replaced, a
-prompt a skill replaced, a design that was superseded. It is moved, never deleted:
-1. What it says that still binds goes into the status block or "Decisions in force" first, the user's own
-   words included.
-2. The text moves word for word with `tools/claude/file_step.py` (`--from` / `--until` by the text the lines
-   open with; `--dry-run` first, and show the user its first, last and "stays next" lines) to
-   `docs/plans/<topic>/<what>-<date>.md`. The plan keeps the stub's pointer and, where it helps, one sentence.
-3. An addition and a cut are separate commits, so the cut can be taken back alone.
-Rewording a line in place is editing, not removing: this is for text that leaves.
+## Text the block or this skill replaces
+An old status paragraph, or a manager's prompt written into the plan, that now only repeats the status block
+or this skill is simply deleted (the user, 2026-12-19): git keeps it. Check first that it says nothing that
+still binds and is written nowhere else; if it does, that line goes into "Decisions in force".
 
 ## Before this session is cleared ("wrap up", "I will clear you", a prompt for the next manager)
 The next manager is a fresh `/manager $ARGUMENTS`: it gets no prompt from you, only the plan. So:
