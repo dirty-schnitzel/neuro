@@ -16,7 +16,11 @@ and to hear how the plans affect each other. You hold no plan's detail and you d
 ## First: gather
 Run `bash .claude/skills/director/gather.sh` (from the folder you were started in) and read its whole output.
 It prints, for every worktree, the git facts and the status block of each plan that lives there. The status
-block is the first lines of a plan, kept true by that plan's manager. HANDOFF.md is already in your context.
+block is the first lines of a plan, kept true by that plan's manager.
+
+HANDOFF.md in your context is the copy of the folder you were started in, and that folder can be behind. If
+the output shows it behind `origin/dev`: on `dev` with nothing uncommitted, `git pull --ff-only` and Read
+HANDOFF.md again; otherwise read `git show origin/dev:HANDOFF.md`. Say in the report which copy you used.
 
 **Read nothing else of a plan.** Plans run to hundreds of thousands of characters; the blocks are the contract.
 If a block does not say what you need, say so in the report - the fix is a better block, not a director that
