@@ -56,8 +56,8 @@ comments and the user's own words all say "handoff".
 4. `/clear`, or a new terminal, and back to 1.
 
 ### The plan manager (the user, 2026-11-24)
-Between a plan being written and its last step there is a third session: **the plan manager**, usually Opus at
-medium effort, started when the planner's session ends (the plan PROPOSED) and kept open while the executors run.
+Between a plan being written and its last step there is a third session: **the plan manager**, Opus at high
+effort or Fable at medium (the user, 2026-12-19), started when the planner's session ends (the plan PROPOSED) and kept open while the executors run.
 First used for PLAN-tracker.md on 2026-11-24.
 
 **Why:** an executor's context is big by the middle of its step (the code, the measurements, the replays), so
@@ -246,9 +246,9 @@ user's own actions and advice on how the plans affect each other.
 |---|---|---|---|---|
 | Exploratory | a free request | any | nothing lasting; a prompt for a plan session when the subject is ripe | - |
 | Planner | "run docs/prompts/<topic>-plan.md" | Fable, high or max | `PLAN-<topic>.md`, PROPOSED | CLAUDE.md, "Working with the user"; the prompt |
-| Manager | `claude -n mgr-<topic> --model opus`, then `/manager PLAN-<topic>.md` | Opus, medium | the plan: the user's answers, the status block, the decisions in force, the filing of closed steps | the `manager` skill |
+| Manager | `claude -n mgr-<topic> --model opus`, then `/manager PLAN-<topic>.md` | Opus at high, or Fable at medium (the user, 2026-12-19) | the plan: the user's answers, the status block, the decisions in force, the filing of closed steps | the `manager` skill |
 | Executor | the step's prompt, written by the manager; `/goal` when Claude can check the gates | Opus (the plan says the effort) | code on the plan's branch; the step's report in the plan | the plan's "Session prompts" |
-| Director | a fresh session in the main folder, then `/director` | Opus, medium | HANDOFF.md's plan rows, after every report, without being asked (the user, 2026-12-19: no separate `write` command) | the `director` skill |
+| Director | a fresh session in the main folder, then `/director` | Opus, high (the user, 2026-12-19) | HANDOFF.md's plan rows, after every report, without being asked (the user, 2026-12-19: no separate `write` command) | the `director` skill |
 
 A named session comes back with `claude --resume mgr-<topic>`.
 
