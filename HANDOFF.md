@@ -6,7 +6,7 @@ appended to. Everything older is in HISTORY.md (grep it; what left this file on 
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
 ## START HERE (2026-12-19): PLAN-damage's D-5 is STOPPED at its gate for the user's answer; the dashboard's step 2 can start
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: D-5 (the slopes) -> D-6 -> PLAN-utility 2b-2 -> 2c -> step 3;** beside it the dashboard's step 2. `card-build` is done and merged nowhere yet. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: D-5 (the slopes) -> D-6 -> PLAN-utility 2b-2 -> 2c -> step 3;** beside it the dashboard's step 2. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -28,7 +28,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 | 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1b closed. 2b-2 waits for D-5 and D-6; then 2c, step 3, 4-7 | 30 minutes of JenkinsJob2 at Perion Street Corner, Lucky Seven 4; the Delinquent Rudolph; question 2 (rest) | 12-19 21:50 |
 | 4a | **PLAN-motor** (`utility-build`) | Phase 1 (M1-M3) done. M4 waits for the card's perception and PLAN-second-pc P4 | The tick-phase bound (3 or 4.6); a recording of the user's keys through the board | 12-19 21:50 |
 | 4d | **PLAN-dashboard** (`dashboard-build`) | Step 1 done, merged into `utility-build` (54891fc). **Step 2 can start** (Opus, high) | Step 3's shape (a / b / c; the manager's pick (b)); the word to file step 1's report | 12-19 21:58 |
-| 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Next for the card: PLAN-second-pc P4, PLAN-motor M4 | The merge of `card-build` | - |
+| 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: a Fable amendment of PLAN-motor M4 / M5 | Start that session | - |
 
 ### The order after them
 | # | Session | Run as | Status | Prompt |
@@ -98,7 +98,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 - **The Arduino key path is in `dev`** (088162e, `docs/arduino.md`).
 - **`utility-build`** (worktree `.claude/worktrees/utility-build`, pushed; it has no `.venv`: run the main folder's `.venv\Scripts\python.exe` from it): the home of PLAN-utility, PLAN-damage and PLAN-motor; `motor-build` (f4feccb) and the dashboard's step 1 (54891fc) are merged in. 219 commits ahead of `dev`; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (the trial of 2026-12-19).
 - **`dashboard-build`** (worktree `.claude/worktrees/dashboard-build`, pushed): PLAN-dashboard's home; it takes `utility-build` in at each step's start (15 commits behind it now). `dashboard-plan` is merged into it; its outputs and PySide6 venv: `F:\dev\maple-corpus\work\dashboard-plan\`.
-- **`card-build`** (worktree `.claude/worktrees/card-build`, pushed, 97856de): done; `utility-build` and `dashboard-build` each lack its 53 commits, `dev` 213.
+- **`card-build`** (worktree `.claude/worktrees/card-build`, pushed, 97856de): done; merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362), 2026-12-19; `dev` lacks it.
 - **Worktrees whose work is merged or closed, removable on the user's word:** `bot-fps`, `motor-build`, `wide-view-plan` (two untracked files there, `overlay_qt.py` and `overlay_raw.py`: look first). `bot-fps-step1` (28feee3, `[candidate]`) is never merged as it is.
 - **`tmp-assassin-brain`** (pushed, 8315a69, no worktree): the `[no-merge] brain:` Beginner fixes on top of `dev` -
   for hunts with the Arduino on the JenkinsJob profile; never merged.
