@@ -27,14 +27,47 @@ If a block does not say what you need, say so in the report - the fix is a bette
 reads plans. One fact that decides something goes to `@sonnet-dev` (a lookup) or back to that plan's manager
 through the user.
 
-## Then: report, in this order
-1. **The table**, one row per running plan, the most urgent first:
-   `Plan | State | Now | Running | You owe | Blocked by | Block updated`. Short cells; "-" when nothing.
-2. **Your actions, in order.** A numbered list of what the user must do: the decision or the footage, in which
-   session it is answered (the plan's manager), and what it unblocks. An answer that unblocks an executor that
-   is stopped comes before one that only starts new work. Copy a decision's options from the block; do not
-   re-word them into a different question.
-3. **Across the plans.** Only what is true of two or more plans together:
+## Then: report
+The style is the one the user chose (2026-12-19, from their first director session). A report looks like this:
+
+```
+State at 21:24. **Card perception is finished and the dashboard is merged.** Damage is still waiting for your D-5 answer.
+
+| Plan | State | Now | Needs from you |
+|---|---|---|---|
+| **↳ Damage** (under Utility) | 🟠 **Waiting for you** | D-5 is measured, nothing built: stopped for your answer | **Decide:** D-5's (a) re-record the drill, (b) build as measured, or (c) no slope rule. The manager picks (a) |
+| **Dashboard** | 🟢 **Can proceed** | Step 1 is merged into `utility-build` | **Start step 2:** the dashboard window, on a replayed hunt |
+| **Motor** | 🟡 **Next in line** | M4 can use the card now; its prompt is not refreshed yet | **Merge the card first,** then start M4 |
+| **Utility** | 🔴 **Waiting on Damage** | 2b-2 comes after D-5 and D-6 | Nothing |
+| **Card perception** | ✅ **Done** | Every step is closed; a pull request is open | **Merge the card pull request** |
+
+**Damage, D-5:** <two sentences on why it stopped, then the options as they stand in the block>
+
+**To note:** <what is true of two plans together>
+
+**Your list:**
+1. **Answer D-5.** It is the only thing holding up Damage, and through it Utility.
+2. **Merge the card pull request into `utility-build`.** M4 needs the card code there.
+```
+
+1. **The opening line:** "State at <hour:minute>." Then one bold sentence with what changed since the last
+   report (or the biggest fact, on a first report), and one plain sentence on what still waits.
+2. **The table,** four columns: `Plan | State | Now | Needs from you`.
+   - **Plan:** its name in bold; a plan that runs under another is `**↳ Damage** (under Utility)`.
+   - **State:** one marker and a bold label - 🟠 **Waiting for you**, 🟢 **Can proceed**, 🟡 **Next in line**,
+     🔴 **Waiting on <the plan, the footage, the merge>**, ✅ **Done**. The block's "Blocked by" becomes the
+     red label; nothing else of the block gets a column.
+   - **Now:** one or two plain sentences - the step, what happened to it, who is running if anyone.
+   - **Needs from you:** a bold verb first (**Decide:**, **Merge**, **Start step 2:**, **Record**), then the
+     thing; "Nothing" when nothing. A decision's options are the block's own, with whose recommendation it is.
+   - Rows in this order: waiting for you, can proceed, next in line, waiting on something else, done.
+3. **One short paragraph per decision** that needs more than its cell: `**<Plan>, <step>:**` and what the
+   block says about it. Do not re-word the options into a different question.
+4. **Your list:** numbered, a bold action and then why or what it unblocks. An answer that unblocks a stopped
+   executor comes before one that only starts new work; say in which session it is answered when that is not
+   obvious.
+5. **To note** (between the decisions and the list, only when there is something). What is true of two or more
+   plans together:
    - one game window and one keyboard focus - two "Needs: the game" at once is a conflict, name the order;
    - one GPU - nothing else computes while a plan measures speed;
    - code two plans touch (the blocks' "Touches other plans"), and a branch far behind `origin/dev` or with
@@ -43,7 +76,7 @@ through the user.
    - the order against the user's stated priorities (HANDOFF.md, the goal and "The order from here").
    Your advice here is your own judgment: say it as advice, in a line or two each, with the reason. The
    decisions are the user's.
-4. **What does not add up.** A block older than the work under it (commits in its worktree since the plan file
+6. **What does not add up** (last, only when there is something). A block older than the work under it (commits in its worktree since the plan file
    last changed, or the plan file edited and not committed), a block over its limit, a running plan with no
    block, uncommitted files in a worktree where the block says nobody runs, unpushed commits, a worktree whose
    work is merged and can go. One line each, with the command or the sentence to give the manager.
