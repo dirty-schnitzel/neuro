@@ -4,7 +4,7 @@
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
 - **Updated:** 2026-12-20 00:10 (the plan manager)
-- **Now:** M4a (phase 2: the second PC's key path made trustworthy) - waiting to start
+- **Now:** M4a RUN 2026-12-20 ("Step M4a"): every row met but the attack key held (6 / 5 / 4 casts against 4) - STOPPED for the user; the both-walk-keys row waits on the user's word
 - **Running:** nobody
 - **Waiting on the user:** 1. Under an hour at this PC's keys for M4a (the second PC set up first: "Decisions in force"), then its executor started with the plan's prompt
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
@@ -1536,6 +1536,49 @@ JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long 
   n x R^2 0.17), the 53 key-ups alone give R 0.32, n x R^2 5.48, over both bounds (3 and 4.6); their phase clusters
   (median 0.40). Not looked into (a scripted list; the holds' ends seem tied to the ticks): to look at before
   PLAN-utility's live rows use the statistic.
+
+## Step M4a (2026-12-20, 00:50-01:30): every row MET but one - the attack key held: 6 / 5 / 4 casts against 4 each; STOPPED for the user
+The user at this PC's keys, the second PC set up by hand before each run (one list each). Tools: `tools/hw/p7_keys.py`
+(new, e3ce014: `rate`, `notepad`, `game`; tests `tests/test_p7_keys.py`, 16 on a fake board and drawn strips),
+`tools/hw/p7_grade.py` and `tools/brain/p7_bank_both.py` (c306929, the graders). Outputs
+`F:\dev\maple-corpus\work\second-pc\p7\` (`notepad_20261220_010259.json` + PNGs, `game_20261220_011628.json`,
+`rec\20261220_011622_card` (150 s, 0 dropped), `grade\`, `bank\`) and `...\second-pc\delay\m4a_20261220\r1-3\`.
+- **The card's rate:** 59.97 (20 s, before anything), 60.01 (the Notepad run), 60.003 (the recording): inside 59.9-60.1. MET.
+- **The lost key: no test run (the user).** No key was seen lost in any run (the Notepad run's first M, every trial,
+  180 delay presses, the game's first key: an MP step 0.147 s after it). The Device Manager setting was not read.
+- **P7 in Notepad** (Notepad not maximized: the line read from x 557 to 1441; Consolas, an advance of 8 px):
+
+  | Row | Measured | This PC's (delay 1, speed 31) | |
+  |---|---|---|---|
+  | M held 3.0 s, 2 times | 77 / 77 characters; the repeat delay 516.6 / 499.8 ms; the rate 30.3 / 30.2 a second; the first character 76 / 71 ms after the key | 500 ms, 30.0 a second | within 10 %: MET |
+  | H, N, U, W down 20 ms apart, up together 0.25 s after the last | 4 characters, 5 of 5 (by the steps and by the line's end; the picture reads "hnuw"); shown 64-78 ms after the first down, 128-149 after it the last | - | MET |
+- **The day's delay** (`delay.py keys COM8 card --presses 60 --area 556,212,40,20`, 3 starts, the game behind Notepad):
+  180 of 180 seen; p10 63.4, **p50 70.9, p90 80.2**, max 86.9 ms; **p90 - p10 16.8**; over 200 ms: 0 (starts: p50 69.0 /
+  76.5 / 69.9). MET (p90 <= 150, spread <= 30). The fast state of 2026-12-16 (70-72), not the 89 of 2026-12-17.
+- **P7 in the game** (Neuralz, Henesys Hunting Ground II's bottom floor; the keys written into the recording's key log
+  by `neuro/card/keys.py`'s rendezvous, 72 events; graded from a kept replay at 30 looks a second, `carddump.py rec
+  ... --step 2`, our tag seen on 2,310 of 2,310 looks; times after the key-down as written):
+  - **The attack key held 3.0 s: MISSED by the letter.** MP steps of -8: **hold 1: 6** (0.147, 1.013, 1.747, 2.347,
+    2.880, 3.113 - a knock-back at +1.18, 89 px, by an Orange Mushroom; 2.880 and 3.113 only 0.23 s apart, not
+    explained), **hold 2: 5** (0.313, 1.013, 1.780, 2.346, 3.080 - the last 0.08 s after the key-up was written),
+    **hold 3: 4** (0.146, 0.846, 1.679, 2.479). Two MP rises (+11, +3) inside holds, not determined. What the row did not
+    allow for: 3.0 s is four swings to 4 ms (4 x 0.749 = 2.996 s), so whether a fifth cast starts at the key-up is a
+    race of a few ms, and the MP step is no clock (77-332 ms after a cast: "Phase 2 as it turned out", 2). Casts were
+    not counted by pose.
+  - **A walk key held 3.0 s:** +462 / -462 / +458 px (436.5-463.5); 0 looks without movement inside a hold; started
+    0.146-0.147 s after the key, still 0.28 s after its up. MET, 3 of 3.
+  - **The chord, the attack key 37 ms after the jump key:** a take-off 10 of 10 (0.078-0.118 s after the jump key,
+    peaks 77-78 px), an MP step 10 of 10 (0.093-0.305 s after the attack key). MET.
+  - **Both walk keys** (one, the other 0.2 s later, the first up 1.0 s after that, the second 0.5 s later), 5 of 5 the
+    same: we walk the first way 33-38 px, **stand still for all ~0.8 s with both keys down**, then walk the second way
+    from 0.105-0.139 s after the first key's up (78-85 px). Sheet `grade\both_sheet.png`. **The bank's cases
+    (`bank\both_bank_sheet.png`, `both_bank_longest_sheet.png`):** the user's keyboard never holds both walk keys that
+    long - 378 overlaps in JenkinsJob2's 8 captures, both down for at most 0.33 s; in the reference 94 of 192 turns
+    overlap (49 %, not a third), both down p50 0.030 s, max 0.060. The one longer level case (0.238 s, `20261211_224146_1#0`
+    140.31 s) slows to a stop while both are down (x 212, 206, 205), as here; v83 (HeavenClient PlayerStates.cpp
+    33-41): both down = no walk. **The row's comparison has no like case in the bank: the user's word is asked.**
+- **Found:** the user's "both walk keys down" is a roll of 0.007-0.06 s, not a hold: the scripted 1.0 s is no human
+  case (it tests the game only).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.

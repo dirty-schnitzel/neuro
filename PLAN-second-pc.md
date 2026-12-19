@@ -329,6 +329,18 @@ numbers are small and the effects' opacity is lowered. Delinquent Rudolphs from 
 every sample (no skill seen), HP 245-275 of 466. No keys were recorded with either file. Recorded by ffmpeg
 (`-f dshow -pixel_format yuyv422 ... -c:v libx264 -preset ultrafast -qp 0`), the challenge server (the user).
 
+### P7, the lost key and the day's delay: 2026-12-20 (inside PLAN-motor M4a; every number: PLAN-motor.md, "Step M4a")
+- **The held key and the hand's cases** (`tools/hw/p7_keys.py`, exact sequences written to the board, read from the
+  card): the second PC's repeat delay 516.6 / 499.8 ms and rate 30.3 / 30.2 a second against this PC's 500 ms / 30
+  (within 10 %); four keys down 20 ms apart, up together: 4 characters, 5 of 5. In the game: a walk key held 3.0 s
+  458-462 px with no stall, 3 of 3; the chord at 37 ms: a take-off and an MP step 10 of 10; both walk keys down: we stand
+  still while both are down, 5 of 5 (the user's own play never holds both that long: PLAN-motor's "Step M4a"); the
+  attack key held 3.0 s: 6 / 5 / 4 casts by the MP steps against 4 - open with the user.
+- **The lost key:** no test series (the user, 2026-12-19); nothing lost in any run of the day.
+- **The day's delay** (`delay.py keys COM8 card`, 3 x 60, the game behind Notepad, `...\delay\m4a_20261220\`): 180 of 180
+  seen, p50 70.9, p90 80.2, p90 - p10 16.8, max 86.9 ms, none over 200: the fast state of 2026-12-16. The card's rate
+  59.97-60.01.
+
 ## Status
 2026-12-08: P2 and P3 done outside this file (`docs/arduino.md`); the hold on PLAN-motor lifted (the top of this
 file). 2026-12-15: the MS2130 is here and P1 is done (Findings, on the user's OK). **P4 is DONE**
