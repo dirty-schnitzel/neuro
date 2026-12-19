@@ -1,7 +1,7 @@
 ---
 name: director
-description: The director - one status table over every plan that is running (its state, who works on it, what the user owes it, what blocks it), the user's actions in order, and advice on how the plans affect each other. Started by the user with "/director"; "/director write" also rewrites HANDOFF.md.
-argument-hint: "[a question | write]"
+description: The director - one status table over every plan that is running (its state, who works on it, what the user owes it, what blocks it), the user's actions in order, and advice on how the plans affect each other. Started by the user with "/director". After each report it brings HANDOFF.md's plan rows up to date.
+argument-hint: "[a question]"
 disable-model-invocation: true
 allowed-tools: Bash(bash .claude/skills/director/gather.sh)
 ---
@@ -84,21 +84,20 @@ State at 21:24. **Card perception is finished and the dashboard is merged.** Dam
 The whole report fits one screen and a half. Normal technical English, full sentences outside the table; define
 a plan's own label the first time it appears (CLAUDE.md, "Working with the user").
 
-## "/director write": HANDOFF.md
-Only on the user's word. You are HANDOFF.md's only writer for plan state: managers and executors write their
-plan's status block and leave HANDOFF.md alone.
-- Where: on `dev`, up to date with `origin/dev` - the main folder when it is on `dev` and no session is working
-  in it, else a detached worktree of `origin/dev` and `git push origin HEAD:dev`.
-- **The plans now:** one row per running plan, condensed from its block - the plan, its home, its state and
-  step, what waits on the user, the block's date. A row stays under 300 characters and points at the block for
-  the rest. A plan's detail never enters HANDOFF.md.
-- Keep what belongs to no single plan: the user's goal and priorities, the order of what comes after the
-  running plans, the decisions that span plans, the open items no plan owns, the branches, what waits on the
-  user outside any plan.
-- **Limits: 150 lines and 15,000 characters.** Print both after writing.
-- What leaves HANDOFF.md is moved to the END of HISTORY.md word for word, under
-  `## <date> - <topic> (moved from HANDOFF.md)` (HISTORY.md is CRLF: the Edit tool or Python on bytes, never
-  sed). Nothing is dropped. Then commit and push on `dev` (docs only; no Claude attribution).
+## Last: keep HANDOFF.md true
+After every report, without being asked (the user, 2026-12-19). You are HANDOFF.md's only writer for plan
+state: managers and executors write their plan's status block and leave HANDOFF.md alone.
+- Compare HANDOFF.md's plan rows with the blocks. Rewrite the rows that differ; if none does, change nothing.
+- A row is condensed from its block - the plan, its home, its state and step, what waits on the user, the
+  block's date - stays under 300 characters and points at the block for the rest. The old row is simply
+  replaced. A plan's detail never enters HANDOFF.md.
+- What belongs to no single plan (the goal and priorities, the order after the running plans, decisions that
+  span plans, open items, branches) stays as it is, unless the user tells you to change it in this session.
+- Where: on `dev`, up to date with `origin/dev` - the main folder when it is on `dev`, else a detached
+  worktree of `origin/dev` and `git push origin HEAD:dev`. Commit and push (docs only; no Claude attribution).
+- **Limits: 150 lines and 15,000 characters.** If the file is over, say so and name what could move to
+  HISTORY.md; move it (word for word, to its end) on the user's word.
+- End the report with one line: which rows changed and the commit, or "HANDOFF.md is current".
 
 ## Do not
 - Do not edit a plan, a status block or anything in a worktree: name what is stale and who fixes it.
