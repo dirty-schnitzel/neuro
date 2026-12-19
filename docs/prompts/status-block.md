@@ -21,9 +21,8 @@ the plans, and a closed step's report leaves the plan. Nothing of your plan's co
    (`git commit -m "<subject>" -- <the plan file>`) and push. Do not `git add -A`: an executor may have
    uncommitted work in the same worktree.
 
-An older status paragraph, or a manager's prompt written into the plan, now says what the block or the skill
-says. Shorten it only as "Taking anything else out of the plan" in the skill says: what binds is recorded
-first, the text is moved word for word, and the cut is its own commit after the block's.
+An older status paragraph, or a manager's prompt written into the plan, that now only repeats the block or the
+skill: delete it (git keeps it), after checking that it says nothing binding that is written nowhere else.
 
 ## From now on
 - Rewrite the block in place whenever one of its lines stops being true, and commit it at once.
