@@ -4,15 +4,15 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 22:10
-- **Now:** step 10 (the card hunt's seam: `control` in the channel, `about`'s `keys` / `hunts`, the Control button in Abort's place) - waiting to start; the first version (1, 2, 6a, 6b) DONE 2026-12-20 and in `utility-build`
+- **Updated:** 2026-12-21 00:10
+- **Now:** no step open: step 10 DONE 2026-12-20 (Control in Abort's place, the card hunt's seam) and merged into `utility-build`; the dashboard waits for PLAN-card-hunt step 2 to be tried on a real hunt
 - **Running:** nobody
-- **Waiting on the user:** 1. to start step 10's executor 2. the main monitor's windows kept off the FHD monitor's right edge
-- **Blocked by:** nothing for step 10; card mode's Hunt / Stop / Mark / Mode live: PLAN-card-hunt step 2
+- **Waiting on the user:** 1. which step next: step 5's card half (the boxes on the picture; recommended after PLAN-card-hunt step 2, whose `live.py` it shares) or step 7 (the edit mode, no game, can run now) 2. the main monitor's windows kept off the FHD monitor's right edge
+- **Blocked by:** nothing for step 7; step 5's card half is better after PLAN-card-hunt step 2 (both change `neuro/card/live.py`)
 - **Needs:** nothing
-- **Next:** step 10, Opus medium, its prompt in "Session prompts"; when it is done the manager merges `dashboard-build` into `utility-build` - PLAN-card-hunt step 2 waits for that (its step 1 is done, 9565929 on `card-hunt-build`); then step 5's card half, 7, 8, 9; steps 3, 4 and step 5's local half are not built now
+- **Next:** step 7 (Opus, medium) or step 5's card half (Opus, high), on the user's word; then 8, 9; steps 3, 4 and step 5's local half are not built now
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
-- **Done:** steps 1, 2, 6a, 6b = the first version, 2026-12-20 (reports: `docs/plans/dashboard/`)
+- **Done:** steps 1, 2, 6a, 6b = the first version, and step 10, 2026-12-20 (reports: `docs/plans/dashboard/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -897,30 +897,8 @@ Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-6b.md` (57 l
 Every gate MET: 200 of 200 looks equal to the record, 1,198 of 1,198 keys, Record's click to the first frame 0.62-0.69 s (n 5), `parts.publish` 0.043 / 0.061 ms p50 / p99, the dashboard 14.3 % of one core. Found, not fixed: the scene camera never came back after the game window moved to the other column parity (PLAN-card-perception's code; 280 s of a run); the heartbeat in card mode is the reader thread's, so a hung loop still reads "bot ok"; `--seconds` counts looks on a known map only.
 
 ### Step 10 (2026-12-20): DONE on `dashboard-build` (7fbad78), every gate MET
-`utility-build` 2874a35 merged in at the start (c2b6a48, no conflict). Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step10\`
-(`same_view.py` + `same_view.txt`, `sheet.py` + `control_states.png`).
-- **What was built:** `channel.py`: `control` appended to `KINDS` and `PHASES` (the bot's side: nothing else). The
-  board: no Abort button in any mode; Control (style "orange" = the theme's accent, the Character button's bad-file
-  style) in Abort's exact place (327, 44, 102, 33 in the Controls), `GameButton.lit` (drawn pressed in, the face bright,
-  a ring of the top line's colour) while `about.keys` is `user`; a click sends `control` with an empty argument. With
-  `about.hunts` a card serve offers Hunt / Mark / Mode in "observing", Stop in "hunt starting" / "hunting" / "paused" /
-  "control", Flag and Control in those and in `POLLED`; Record and Rec stop dimmed. Control is offered also to an
-  observing card program whose `about` has `keys` (card-hunt step 1's program, to try it outside a hunt); step 6b's
-  lists are unchanged without `keys`. `view.py`: in the phase "control" Combat and EXP say "control: the user plays"; a
-  card hunt's snapshot in a hunt phase is shown as the host's; the Status adds "L 63 ms" from the snapshot's TOP-LEVEL
-  `L` (seconds). `tools/dash/client.py press KIND=ARG` (`control=on`); `tools/dash/card/standin_hunt.py` (G10.2's
-  stand-in owner, C3-C4's switching, no card, no board).
-- **G10.1 MET:** the dashboard's and the channel's tests 88 passed (new: the old names' numbers and a command written by
-  step 6b's code; Control in Abort's place in the three modes; the card hunt's offers by phase; one click = one
-  `control` with "", lit on `user` only, 0 top-level windows; the "control" words and L). Checked to fail with the lit
-  line removed. A run recorded before this step replays as before: every snapshot through step 6b's `view.py` and
-  today's, every model compared - the host run `runs\v2\dash_g1\20261218_182251_1` 17,648 of 17,648 equal, the card
-  observe run of G6b.3 18,001 of 18,001 (the Status's new `late` key, empty there, set aside). Not run: the whole suite
-  (no brain or perception code changed), `bot speed`.
-- **G10.2 MET** (the user, on the real board with the stand-in: "Bravo G10.2 full pass").
-- **For PLAN-card-hunt step 2 (the seam):** the dashboard reads `L` (s) and `age_ms` at the snapshot's top level -
-  `link.snapshot` does not carry `timings` through, so that step puts them there. PLAN-card-hunt's "For the dashboard's
-  manager" item 2 still lists Abort among the offered buttons: replaced by the user's decision (no Abort button).
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-10.md` (26 lines, sha256 ca786444d5d7).
+G10.1 and G10.2 MET (the user: "Bravo G10.2 full pass"): 88 tests, older runs replay equal (17,648 of 17,648 and 18,001 of 18,001 snapshots). Control sits at Abort's place; no Abort button in any mode. For PLAN-card-hunt step 2: the dashboard reads `L` (seconds) and `age_ms` at the snapshot's top level.
 
 ## Questions for the user
 Nothing open (question 1, step 3's shape, was answered on 2026-12-19: "Decisions in force").
