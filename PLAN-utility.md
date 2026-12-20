@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-19 21:50, written by PLAN-damage's manager (this plan has no live manager)
+- **Updated:** 2026-12-20, written by PLAN-damage's manager (this plan has no live manager)
 - **Now:** step 2b-2 (one-platform combat by the user's eye) - waiting to start: PLAN-damage runs first (the order of 2026-12-13)
 - **Running:** nobody
 - **Waiting on the user:** 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
@@ -13,6 +13,11 @@
 - **Touches other plans:** PLAN-damage and PLAN-dashboard change the same brain code on this branch; PLAN-motor's likeness rows; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19: `docs/meowdb.md` no longer does)
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c")
 <!-- /status -->
+
+## Decisions in force
+- **"Functional" means step 7 is finished** (the user, 2026-12-20): the switch made, the utility brain and the new Motor the defaults. It is the user's condition of 2026-11-29 for starting the AI and learning work.
+- **The live gates move to the second PC (the board, the card, Neuralz) as soon as PLAN-motor is finished (M5 closed) and the setup allows it; until then they run on this PC as written** (the user, 2026-12-20). The steps' live gates and prompts are rewritten for it (character, map, `--card` / `--arduino`) when that happens, not before. It replaces "the second PC is in no step here" (the note of 2026-12-06, "What each step needs").
+- **Open, not decided (noted stale 2026-12-20):** step 5's Buff live gate is still carried to JenkinsJob, the spearman (answer 9), which the move to the second PC's character may replace; the Delinquent Rudolph is mapped to no step after 2b-2 (the status block's question 2).
 
 **Status: APPROVED 2026-11-29 (the user: "utility plan is the following plan after tracking, all ai and learning
 options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) stays open
@@ -27,7 +32,7 @@ what was kept, changed and dropped is in "Against PLAN-brain.md". Like that plan
 
 **2026-12-06 (the user; PLAN-motor's amendment, "The key path"):** the keys leave through the Arduino Leonardo. Every
 live gate of this plan runs on this PC with `--arduino PORT` (PLAN-motor's phase 1). The second PC (its phase 2,
-which waits for the capture card's perception) is in no step here. Nothing else changes in this file: the brain talks
+which waits for the capture card's perception) is in no step here (**replaced 2026-12-20: "Decisions in force"**). Nothing else changes in this file: the brain talks
 to the Motor's verbs, not to the key path.
 
 **2026-12-08 (the user; PLAN-motor.md, "DECIDED 2026-12-08"):** this plan's live gates run on this PC **through
@@ -580,7 +585,7 @@ are all that is made now, and step 2's tests state Lucky Seven's options by name
   the kill counts of steps 2-6 and the `hits` fact come from it. Steps 1 and 2 can start without it (a cast = our
   key + its MP step, as the prototypes read it).
 - **PLAN-motor M1** before step 1; **M2** before step 2 (the jump-shot is a gesture). Both are its phase 1 (the keys
-  through the Arduino board on this PC); its phase 2 (M4-M5, the second PC) is needed by no step here.
+  through the Arduino board on this PC); its phase 2 (M4-M5, the second PC) is needed by no step here - **until M5 closes: then the live gates move there (the user, 2026-12-20, "Decisions in force").**
 - **PLAN-motor M1b** (2026-12-10) before step 1: the facts calculated from the character file, and the events' reach
   and flight from them. Without it the tracker's casts and hits are Beeperz's with Meba on any other character.
 - **Captures to grade on.** Capture 3 (`20261127_235920_1#2`, Murky Swamp II) has a kept replay since 2026-11-29
@@ -619,7 +624,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2b-1** | **The box at close range, measured** (the user, 2026-12-13: split off 2b and run first): the punch zone, the box's near end, a jump-shot at a close mob - the user's recording, a measurement, a picture sheet; the facts change only on the user's word. No `serve` loop | "Steps 2a-2c" below, "The order from 2026-12-13" | high |
 | **2b-0** | **MEASURED and its nine lines APPROVED 2026-12-13; BUILT and COMMITTED 2026-12-14 ("2b-0, the close", "The commit": the open loop's rows accepted as measured, the arena's game by the band with a strict expected-failure mark on "casts at nothing" for JenkinsJob2 and the final state, the suite 1,013 passed + 3 expected failures) - waits for the user's word that closes it.** **The star's shape** (the user, 2026-12-13: the plan stops for it; before 2b-1b): the facts' rectangle against meowdb's widening band, graded on the casts we have; on the user's OK `us.throw_box` becomes the measured shape in the three shot boxes | Part 1's table per shape (hits and misses predicted, by distance and height) and its three questions answered; the user's OK; then tests first, PLAN-motor M1b's rows, the fit, the open loop and the arena beside 2b-1's (a row worse = stop), the whole suite, `bot speed` | high |
 | **2b-1b** | **CLOSED; its last piece, the landing forecast's fix, COMMITTED 2026-12-17 (f8bc50c; the open loop's reference 418 / 442 / 311; "2b-1b, the forecast at the landing, the fix").** Before it: **CLOSED by the user 2026-12-14 ("1. yes"): rows 2 and 3 MISSED as measured, the second run the damage plan's baseline; one short fix session left, the forecast at the landing and the approach test ("2b-1b, the second live run", the user's answers). That session STOPPED at its part a 2026-12-14, nothing built: every error had a walk key DOWN at the decision, let go by the chosen shot - the branch the prompt kept out ("2b-1b, the forecast at the landing"; for the user's word).** The second live run (bottom platform, 2026-12-14): 136 casts, STOPPED at rows 2 (by the band 0.134; the rectangle 0.112) and 3 (moving, off 0.057).** Before it: COMMITTED 2026-12-14 (c1bbbe4; JenkinsJob2's arena tests under a non-strict mark); the live run STOPPED at its gate - rows 2 and 3 MISSED on a run with no mob on screen for 307 s and 72 casts ("2b-1b, the commit and the live run"; for the user's word).** Before it: the six changes built, the continuation STOPPED at the gates 2026-12-14 (the open loop's rows 1 and 2 lower than accepted; JenkinsJob2's seed 1 lost to the stuck case, three arena tests fail: "2b-1b, the continuation" under "Steps 2a-2c"; for the user's word).** Before it: stopped at the open loop (rows 1 and 3 lower than 2b-0's accepted), answered "approved all". **The forecast and the turn mark** (the user, 2026-12-13: before the damage plan; after 2b-0): the turn mark cleared by the first cast after the turn; `x_cast` with a walk key down in a swing; a moving hop's progress in its box; an in-place jump after a turn tap at a floor's end. Ends with the damage plan's baseline run | 2b-1's part d again (tests first, the fit, the open loop and the arena beside 2b-1's: a row worse = stop), the arena's `stuck`, a live 10 minutes with video | high |
-| **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; **APPROVED by the user 2026-12-17: steps D-1 to D-5; D-1 (0bf444a), D-2 (fa17630) and D-3 CLOSED 2026-12-17, D-4 (the live 10 minutes) next** | plan: Fable, high; steps: Opus, high |
+| **Damage** | **Spacing with a surviving mob** (PLAN-damage.md: a plan session, then its own executor steps; the user, 2026-12-13: before the by-eye loop): not closing the gap to a mob that will survive the cast, and the step away. Its plan session starts after 2b-1 is complete (the user, 2026-12-13) | PLAN-damage.md's own gates; **APPROVED by the user 2026-12-17: steps D-1 to D-5, D-6 added 2026-12-18; D-1 to D-4 CLOSED, D-5 STOPPED for the user's footage, then D-6 (PLAN-damage.md's status block)** | plan: Fable, high; steps: Opus, high |
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
 | **3** | **Combat: where** (hop with its ways, wait, the area, off the area and the leash; `travel.py` / `moves.py` through the Motor, their seconds from the facts' walk, climb and jump) | **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the first choice = the user's next node at least as often as the nearest-node rule on each, and on >= 50 %. **Arena** (Ant Tunnel IV's and Perion Street Corner's graphs; JenkinsJob2's facts and the final state's): no target off the area but a mob in the box; back on the area within the leash + the route + 15 s after forced drops; 0 `stuck`; changes of goal and of platform a minute <= 1.5 x the user's on that map. **Live, works on any character** (JenkinsJob2, Perion Street Corner, the area the user marks, 10 minutes): 0 `stuck`; 0 deaths; no target off the area but a mob in the box; every route's seconds within 20 % of the graph's (the facts' speeds). **Like the user** (reported beside JJ2's reference): EXP an hour (6,595), a visit's length and the share ended empty (9.1 s; 36 of 39), the shooting / moving shares (34 / 41 %) | xhigh |
@@ -3380,6 +3385,16 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
 - (2026-12-18, from PLAN-damage "Step D-4, the reading", placed by the user; FIRST on this list) The style's casts a kill and reach R are
   Lucky Seven 1's (Stump 3.0, Dark Stump 5.0; `runs\v2\damage_d4`: casts that hit, a kill, 2.56 / 4.06): 8 of that run's casts were decided
   while the star before still counted. Refitted on the user's farming at Lucky Seven 4 (footage asked: 30 minutes on Perion Street Corner).
+  **The user, 2026-12-20, on this item (a steer, the design not decided):** "we went more for general approach - damage and range cannot be
+  individually recorded for each individual distance or number of hits, instead we calculate (e.g. keen eyes in the char file) or use
+  broader categories (easy to kill mobs, hard to kill mobs, flying mobs)". As built (`combat.py` `_left`): the registry's `hits.<kind>.<attack>`
+  fact first, else the style file's table recorded per character and kind - the table is what is level 1's. So the item is not a refit on
+  new footage but the casts a kill calculated from the character file and the mob's HP (or by category); the footage is then not needed for it.
+  **The user, 2026-12-20:** "yes we could fully calculate the number of hits with meowdb damage formula - if all attack damage items and
+  offensive skill levels are present in the file." What the manager saw (not a design): `docs/meowdb.md` holds the formula (a claw: LUK / STR +
+  DEX; Lucky Seven W 3.0, M 0.5; the defence line); `profiles/JenkinsJob2.toml` holds the weapon by name and the skills' levels, but NO stats
+  (LUK, DEX, STR), no character level, no throwing star, no other worn item with attack; the fact `hits.<kind>.<skill>` is measured live
+  (`track/measure.py`, after 5 kills of a kind), so the calculated value is what the brain reads before that - in the place of the style's table.
 - (2026-12-18, the same; the user's observation "stars launched after the mob died") About 0.11 s between the moment the brain stops counting
   a star in flight (the hit line) and the die pose the tracker sees: casts with no live mob left for the star 20 of 173 = 11.6 % (the user's
   2.6 %), and 8 of 28 steps away chosen 0.03-0.13 s before their mob died, then walked on 153-160 px (`analyst\obs\dying2.txt`, `surplus_why.txt`).
