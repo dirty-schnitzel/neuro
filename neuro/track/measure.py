@@ -36,8 +36,10 @@ the Motor (`--motor new`, PLAN-motor M1: perception/perceiver.py `_ours`).
            = the most frequent one.
 `MobSpeed.update(t, mobs)` per frame with the tracker's mob records: per kind the median speed over WINDOW_S of
 seen frames in a move (fly) pose on one node, against the files' rule -> `mob.<id>.speed_x`.
-`Hits`: hits per kill by kind and skill, from step 5's events (`mob_hit` / `mob_died` by us).
+`Hits`: casts a kill by kind and skill, from step 5's events (`mob_hit` / `mob_died` by us): a window of the newest
+kills (PLAN-utility 2b-1c; config `Events.hits_*`).
 """
+import math
 from collections import Counter, deque
 
 import numpy as np
@@ -48,7 +50,7 @@ STAND, ROPE = PLACES.index("stand"), PLACES.index("rope")
 WINDOW_S = 0.25                 # one speed sample (tools/model/self_measure.py: 15 frames at 60 a second)
 PLATEAU = 0.9                   # the plateau: samples at least this x their 90th percentile
 KEEP = 2000                     # samples kept per value (the newest: a value that changes is followed)
-MIN_N = {"walk": 20, "climb": 10, "jump": 5, "potion": 3, "mob": 100, "hits": 5, "lag": 5}
+MIN_N = {"walk": 20, "climb": 10, "jump": 5, "potion": 3, "mob": 100, "lag": 5}
 MOVED = 0.01                    # a new estimate is a fact when it differs from the last by more than this share
 OFF = 0.03                      # PLAN-motor M1b: seen this far from its CALCULATED fact = a log line naming the fact
 SETTLE_S = 1.0                  # after a calculated value moved (a buff began or ended) nothing is sampled this long
@@ -58,7 +60,6 @@ LAG_MOVED_S = 0.004             # a lag is a new fact when its median moved by m
 LAG_KEEP = 200                  # ... over the newest cases
 AIR_BAND_S = 0.04               # the air time = the mean of the cases this near their median (frame steps average out)
 MOVED_MOB = 0.03                # ... a mob kind's speed factor (its median wanders 1.98-2.02 on 30 windows)
-MOVED_HITS = 0.1                # ... hits per kill (a mean of small counts)
 CAST_STEP_S = 0.30              # the MP step shows at most this long after the cast's key-down (seen 0.04-0.26)
 BUSY = 0.995                    # x the rule's shortest swing stance (the prototype's BUSY: 0.84 of a stab's 0.844 s)
 SWING_GAP_MAX = 1.3             # a longer gap between two casts is a pause, not a swing
@@ -400,16 +401,34 @@ class MobSpeed:
         return {i: (v.value(), v.n) for i, v in self.val.items() if v.n}
 
 
-class Hits:
-    """Hits per kill by mob kind and skill, from the events (`on_hit` / `on_died`: a mob_hit / mob_died BY US of
-    PLAN-tracker step 5). The fact `hits.<kind>.<skill>` = the mean hits of the mobs we killed with that skill
-    alone, seen from their first hit."""
+def casts_a_kill(counts, rank: int, window: int) -> float:
+    """THE PUBLISHED CASTS A KILL of a window of kills (their counts, newest last; PLAN-utility 2b-1c): the
+    `rank`-th smallest of the newest `window`; with fewer kills the same place in proportion. Above the middle: one
+    or two odd high kills in nine are ignored, a kind split between two counts publishes the higher one once three
+    of nine took it (planning one cast too few leaves a mob alive)."""
+    w = sorted(list(counts)[-window:])
+    return float(w[max(0, math.ceil(rank / window * len(w) - 1e-9) - 1)])
 
-    def __init__(self, facts):
-        self.facts = facts
+
+class Hits:
+    """Casts a kill by mob kind and skill, from the events (`on_hit` / `on_died`: a mob_hit / mob_died BY US of
+    PLAN-tracker step 5). The unit is OUR CASTS: events.py makes every witness of one cast (Lucky Seven's two stars)
+    one blow (PLAN-utility 2b-1c (a): Hits' count = the casts on the mob for 1,558 of 1,559 kills). The fact
+    `hits.<kind>.<skill>` = `casts_a_kill` over the newest kills of the mobs we killed with that skill alone, seen
+    from their first hit: published from the config's `hits_first`-th kill, again on every kill. The windows of a
+    skill are cleared - the fact back to None, the style's table the fallback - when the character file's level of
+    that skill or its weapon changes. No full-HP filter: the kills begun on a mob already hurt are 1-4 % (config
+    `hits_hurt_filter`)."""
+
+    def __init__(self, facts, cfg=None):
+        if cfg is None:
+            from ..config import Events
+            cfg = Events()
+        self.facts, self.cfg = facts, cfg
         self.open = {}                                  # mob id -> [kind, {skill: hits}]
         self.kills = {}                                 # (kind, skill) -> Counter of hits
-        self.val = {}
+        self.win = {}                                   # (kind, skill) -> the newest kills' counts
+        self._watched = set()
 
     def on_hit(self, t: float, mid: int, kind: int, skill: str) -> None:
         h = self.open.setdefault(mid, [kind, Counter()])
@@ -424,12 +443,28 @@ class Hits:
             return
         (sk, n), = h[1].items()
         self.kills.setdefault((kind, sk), Counter())[n] += 1
-        v = self.val.get((kind, sk))
-        if v is None:
-            v = self.val[(kind, sk)] = _Value(self.facts, f"hits.{kind}.{sk}", "hits per kill", "the mean hits of the "
-                                              "mobs killed with that skill alone (track/measure.py)", MIN_N["hits"],
-                                              lambda s: float(np.mean(s)) if len(s) else None, 2, MOVED_HITS)
-        v.add(n, t)
+        self._watch(sk)
+        w = self.win.setdefault((kind, sk), deque(maxlen=self.cfg.hits_window))
+        w.append(n)
+        if len(w) >= self.cfg.hits_first:
+            self.facts.measured(f"hits.{kind}.{sk}", casts_a_kill(w, self.cfg.hits_rank, self.cfg.hits_window),
+                                f"measured live: the {self.cfg.hits_rank}th smallest casts of the newest "
+                                f"{self.cfg.hits_window} mobs killed with that skill alone (track/measure.py)", t,
+                                len(w), "casts a kill")
+
+    def _watch(self, skill: str) -> None:
+        if skill in self._watched:
+            return
+        self._watched.add(skill)
+        self.facts.watch({f"profile.skill.{skill}.level", "profile.weapon"}, lambda *_: self._clear(skill))
+
+    def _clear(self, skill: str) -> None:
+        """The character file's level of `skill` or its weapon changed: what was counted under the old is dropped."""
+        for kind, sk in list(self.win):
+            if sk == skill:
+                del self.win[(kind, sk)]
+                self.facts.measured(f"hits.{kind}.{sk}", None, "measured live: cleared - the skill's level or the "
+                                    "weapon changed in the character file (track/measure.py)", unit="casts a kill")
 
     def gone(self, mid: int) -> None:
         self.open.pop(mid, None)
