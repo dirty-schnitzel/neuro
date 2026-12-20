@@ -163,6 +163,13 @@ it (stop rule 6).
 5. **What unblocks what:** step 1 lets the Control button be built and tried outside a hunt; **step 2 unblocks the
    dashboard's step 4 and the card-mode Hunt / Stop / Mark / Mode / Control buttons.**
 
+**From the dashboard's manager, 2026-12-20 (PLAN-dashboard step 10, done and in `utility-build` at cfdc965; its report:
+`docs/plans/dashboard/step-10.md`):** item 1 exists - `control` is in `channel.KINDS` and `channel.PHASES`. The dashboard
+reads `L` (in seconds) and `age_ms` at the snapshot's TOP level, so step 2 puts them there (item 3). The board has no
+Abort button any more (the user: "let's add that Control button instead of Abort, same location"): item 2's list is
+Hunt, Stop, Mark, Mode, Flag, Control, Exit, and item 4 is not built; the `abort` command stays and G2 tests it with
+`tools/dash/client.py` as written. A stand-in owner for the dashboard's side: `tools/dash/card/standin_hunt.py`.
+
 ## The steps (branch `card-hunt-build`; one executor session each; every live gate with the dashboard running)
 | # | Builds | The gate | Who, and what it needs |
 |---|---|---|---|
