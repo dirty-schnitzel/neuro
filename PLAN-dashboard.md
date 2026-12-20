@@ -4,15 +4,15 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 17:10
-- **Now:** step 6b (card mode, the programs: the log, the snapshot and the buttons in `serve --card --observe` and `record --card`, Record's own start) - running; step 6a DONE 2026-12-20 (G6a.3 missed on two rows, "accepted" as measured)
-- **Running:** step 6b's executor in `.claude/worktrees/dashboard-build` since 2026-12-20
-- **Waiting on the user:** 1. the main monitor's windows kept off the FHD monitor's right edge (step 6a's finding) 2. step 6b's live gates when its executor asks
-- **Blocked by:** step 4 and card mode's Hunt / Stop / Mark / Mode / Abort / Control: the second PC's hunt, a new plan ("Decisions in force"); step 6b and step 5's card half: nothing
-- **Needs:** G6b.3-G6b.5: the card free, the second PC's game on a map (1366x768, the minimap open, chat minimized), the user at the keyboard
-- **Next:** when 6b ends the manager files the reports of steps 1, 2 and 6a into `docs/plans/dashboard/` (the user, 2026-12-20: "yes file the reports"; not while an executor reads and writes the plan); then step 5's card half, 4, 7, 8, 9 ("The order"); step 3 and step 5's local half are deferred with local mode
+- **Updated:** 2026-12-20 20:20
+- **Now:** the first version (steps 1, 2, 6a, 6b) is DONE 2026-12-20 (the user: "6b complete"); `dashboard-build` is being merged into `utility-build` so that PLAN-card-hunt's branch can be cut
+- **Running:** nobody
+- **Waiting on the user:** 1. which comes next: the card hunt's names and the Control button (recommended, beside PLAN-card-hunt step 1), or step 5's card half 2. the main monitor's windows kept off the FHD monitor's right edge
+- **Blocked by:** step 4 and card mode's Hunt / Stop / Mark / Mode / Abort: PLAN-card-hunt step 2 (`utility-build`); the Control button can be tried after its step 1
+- **Needs:** nothing
+- **Next:** a small step for PLAN-card-hunt's list ("For the dashboard's manager": `control` in `channel.KINDS` and `PHASES` before its step 2, `about`'s `keys` / `hunts`, the Control button after one mock-up round) - to be written into "The steps" on the user's word; then step 5's card half, 4, 7, 8, 9; step 3 and step 5's local half are deferred
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
-- **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed); step 2 (2026-12-20, `dashboard-build`; report: "Step reports"); step 6a (2026-12-20, c7a2cec; report: "Step reports")
+- **Done:** steps 1, 2, 6a, 6b = the first version, 2026-12-20 (reports: `docs/plans/dashboard/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -854,269 +854,23 @@ the user".
 ## Step reports
 
 ### Step 1 (2026-12-17..19): DONE on `dashboard-build`, every gate MET (G1.3's late ticks: met on the user's word)
-Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step1\` (`base\`, `final\` = the arena gate and the open loop before and
-after; `channel.json`; `suite.txt`; `g15_*`; `live\` = the live rows: `live_<part>.json`, `snaps_*`, `lines_*`,
-`gate_hunt_beside.txt`). New tools, each docstring its command: `tools\dash\replay.py`, `client.py` (a
-headless dashboard), `gate_channel.py` (G1.1), `same_decisions.py` (G1.2), `gate_hunt.py` (G1.3, G1.6 on a finished
-hunt), `live_gate.py` (the live rows, played against a running serve).
-- **What was built:** `neuro/dash/channel.py` (the blocks), `neuro/dash/link.py` (the bot's side: phases, the offered
-  commands, the snapshot - not named in D1), `runtime/hits.py` (a hit on us, live), `LinkedKeys` in `runner.py`, the hooks,
-  the log's fields in `tiers.py` / `combat.py`, `profile.News`. `serve --no-dash` = without the channel, for G1.3's
-  comparison. The merge of `dashboard-plan` also brought three code commits that are on `dev` (408e1dd, e704ce3, cd181cc:
-  `record`'s idle clip, the sound quiz, HUD glyphs), so it was not docs and tools only.
-- **G1.1 MET** (60 s each, 30 and 60 looks a second, snapshots p50 2,062 / max 4,506 bytes): 0 torn, 0 repeated, 0 lines
-  lost or wrong, every command in order; a reader hung mid-copy: the frames stop ~1.0 s after its last beat, the cost
-  unchanged; the ring, the restart, the 3 s old click: `tests/test_dash_channel.py`.
-- **G1.2 MET:** base (the merge, before the first change) and final code: the open loop 418 / 442 / 311 and the nine arena
-  runs, every file equal to the digit but the clock's figures - and the base equal to `step2b1b\landing\`. The suite: 1,084
-  passed, 3 expected failures, 1 unexpected pass, 0 failed. The brain's step p50 +0.04-0.06 ms (0.27-0.33 -> 0.33-0.38).
-  `bot speed` 14.7 ms (not a row).
-- **G1.5 MET on the third try** (`g15_final.txt`): `utility_step2b1b_2` at real time, 17,890 ticks + the closing snapshot,
-  every one once and in order, 0 different from its record, all 660 key events; put p50 0.3 / p99 1.0 / max 1.3 ms behind
-  its time. The first two tries missed 1 tick each, always the LAST: the closing snapshot was put right after it and
-  overwrote it before a reader at 60 a second looked - the live hunt did the same. Both now leave it one tick's time (the
-  keys are up by then). The block holds the last snapshot only: a dashboard that stalls longer than a tick loses one.
-  **The record's growth** (G1.3's hunt beside `utility_step2b1b_2`): a tick's record p50 7,126 bytes against 6,570
-  (+8.5 %; expected about +12 %), the brain's log in it p50 1,001 against 833.
-- **Step 2's run:** `runs\v2\dash_g1\20261218_182251_1` in this worktree (`--video`, 17,647 ticks, 592 s, JenkinsJob2 on
-  Perion Street Corner), its snapshots as published `live\snaps_hunt.jsonl`.
-- **The live rows (2026-12-18..19, JenkinsJob2, `live_gate.py` parts hunt / file / abort, then by hand):**
-  - **G1.3 MET** (`gate_hunt_beside.txt`): publish with no dashboard p50 0.060 / p99 0.085 / max 0.197 ms (n 7,721);
-    watching, no picture p50 0.059 / p99 0.087; frames wanted p50 0.263 / p99 0.393 / max 1.750 (n 3,600). Late ticks
-    30 of 17,647 = 0.170 % beside the `--no-dash` hunt's 15 of 9,634 = 0.156 % (`runs\v2\dash_g1_nodash\20261219_011816_1`,
-    ~320 s) - strictly 0.01 points worse; at the no-dash rate 27.5 are expected and 30 or more come 34 % of the time:
-    **the user, 2026-12-19: "G1.3. met".** The Motor: 19 of 480 key events late by 0.5 ms or more (4.0 %) beside 5 of 90
-    (5.6 %), p99 0.731 / 0.717 ms. A tick's work p50 21.2 beside 19.3 ms (not a row; the publisher is 0.06 of it, the
-    runs differ in fighting: 480 key events against 90).
-  - **G1.4 MET:** Hunt, Stop, Mode, Mark (node 54), Record / Rec stop, flag (41 flags, the same 41 in the records and the
-    log), abort (every key up, ack 8.2 ms, ABORT in the log), Exit (phase "gone", serve quit); mode, mark, hunt and
-    rec_stop given where their key does nothing are dropped and said as their key's. Ack in a hunt n 45, p50 16.4 /
-    p99 34.2 / max 34.2 ms. The phases and "keys up" right in every stretch the parts passed (idle, hunt starting,
-    hunting, hunt ending, marking a platform, recording, gone).
-  - **G1.6 MET** on step 2's run: casts 124 = 124 (hit 89, no reaction 12 = 12, no mob in the box 23 = 23, not judged 0),
-    the MP potion asked / pressed / stepped 3 / 3 / 3, HP 0; the record's and the snapshots' keys 480 of 480, each
-    once; 17,648 snapshots, 0 missed, 0 different from the record; EXP 0 of 17,647 ticks off ExpMeter's; hits on us 4 =
-    `threat_lib.hp_falls` 4, said 4.
-  - **G1.7 MET:** filed with `ui-recording` - the button in a hunt (`2026-12-18_1831_ui-recording_bot_0m59s_s00`),
-    between hunts (`..._1832_` / `..._1833_ui-recording_traveling`, one recording cut at a map change) and in `neuro
-    record` (`2026-12-19_0129_ui-recording_traveling_0m09s_s00`); F5 in the `--no-dash` hunt without it
-    (`2026-12-19_0123_bot_0m11s_s00`). `record` beside a `serve` that holds the channel said "another bot program has
-    the dashboard's channel: this `record` runs without it"; the blocks stayed serve's (program, pid, start). In `record` alone the first click's ack was 505 ms: with no dashboard
-    attached the bot opens the command block once a second (D1), and the client attached just before it; the next 11 ms.
-  - **G1.8 MET:** a level up, an unreadable file and the file's own bytes back, each said 0.15-0.76 s after the save, in a
-    hunt and between hunts; the header shows the file's state; F7 refused while it is bad, serve alive, the hunt goes on.
-    `profiles/JenkinsJob2.toml` restored byte for byte. The throw's reach (Keen Eyes +1 -> `us.throw_px`) and the next
-    recording's `session.json` holding the new text are the tests' (`tests/test_profile.py`), not seen live: the live
-    recording came after the file was restored.
-- **How a command is taken** (not spelled out in D1): one a pass, in order; nobody took it -> dropped and said, so a Stop
-  clicked between hunts cannot end the next one; an abort goes before what waits and is acked when the keys are up.
-- **Faults found and fixed on the way** (each with its test): (1) a Stop - F8 too - given while a hunt or a recording was
-  PAUSED was lost and it went on when the game came back; a click on the dashboard is such a pause. (2) A Lie Detector clip
-  ended by anything but the window's going (now the abort; before, its 300 s limit, F8) left the siren sounding for up to
-  120 s. After an abort the window still on screen gets no second clip until a look has not seen it.
-- **`timings.parts.publish` is the tick before's**: a tick's own cost is not known while its record is written.
-- **Not in the record:** the keys sent after the last tick (the release at the end) are in `keys.jsonl` and in the closing
-  snapshot only; the replayer adds them.
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-1.md` (65 lines, sha256 54033bbc950a).
+G1.1-G1.6 MET (G1.3's late ticks on the user's word). The publisher costs 0.03-0.04 ms of the brain's tick.
 
 ### Step 1, merged into `utility-build` (2026-12-19, the plan manager; the user: "merge now")
-`utility-build` 0862f12 (PLAN-damage D-1 to D-5's measurement) merged into `dashboard-build`, checked, then `utility-build`
-fast-forwarded to the merge. Outputs: `F:\dev\maple-corpus\work\dashboard-plan\merge1\` (`base\` = 0862f12, `merge\`,
-`same.txt`, `suite.txt`). The two checks the damage plan's manager added: the brain's cost, and the damage plan's own
-references with the new moves in play.
-- **Conflicts:** `combat.py` twice - `terms()` keeps D-2's `box` (the aimed boxes) and adds step 1's `state` / `due` /
-  `turned`; a shot's `Play` keeps D-2's `off` / `lead` and step 1's `self.drawn`. `tools/data/hud_glyphs.json`: `utility-build`'s
-  (a superset: the digit 5 as well). HISTORY.md both sides; HANDOFF.md `utility-build`'s side + the day's block. The option rows
-  read every field with `.get`, so D-3's step and crossing options pass through them.
-- **No decision changed** (`same_decisions.py`): the open loop 428 / 457 / 329 on both (the damage plan's reference) and the nine
-  arena runs equal to the digit but the clock's figures. The arena plays the new moves: steps away 99 / 59 / 59 (JenkinsJob2, the
-  reference, the final state), one jump over a mob.
-- **The brain's cost, the arena's p50 / p90 ms, base -> merge** (run one after the other, 5 processes each):
-  JenkinsJob2 0.472-0.484 / 0.563-0.574 -> **0.507-0.520** / 0.594-0.623; the reference 0.426-0.452 / 0.536-0.561 -> 0.453-0.480 /
-  0.559-0.595; the final state 0.441-0.451 / 0.547-0.551 -> 0.478-0.488 / 0.579-0.611. The open loop's p50 a stretch 0.246-0.395
-  -> 0.256-0.427. About +0.03-0.04 ms, the dashboard's log (Combat's option rows on every tick); **JenkinsJob2 crosses PLAN-damage's
-  0.5 ms line.** **The user, 2026-12-19: "I accept 0.5ms if it's the cost of running the dashboard"** - it is (the same decisions, the
-  same machine, the log the only difference): the damage plan's brain line is read against this merge's figures from here.
-- **The suite:** 1,172 passed, 1 failed - `test_the_brain_with_combat_costs_under_its_line` (20 mobs, 600 ticks: p50
-  0.555 ms against its 0.5). Run alone three times on each, alternating: `utility-build` 0862f12 over the line 1 of 3 (0.552),
-  the merge 2 of 3 (0.507-0.544) - the line was marginal before the dashboard. On the user's acceptance its p50 line is 0.6 ms
-  (a commit of its own; its file 158 passed). `bot speed` 15.7 ms (p90 17.2; not a row).
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-1-merge.md` (23 lines, sha256 0105300196e2).
 
 ### Step 2 (2026-12-19..20): DONE on `dashboard-build`; G2.3 missed on two rows, accepted as measured by the user
-Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step2\` (`g22_200*.`, `g22_all*` = G2.2; `cost_*.json` = G2.3;
-`shot_*` = the grabs; `g26_dash.txt` = the dashboard's own words in G2.6 / G2.7). New tools, each docstring its command:
-`tools\dash\gate_board.py` (`shot`, `g22`, `cost`), `tools\dash\make_assets.py`; `tools\dash\replay.py --picture-hz`.
-- **What was built:** `neuro/dash/view.py` (what each widget shows, as data, no Qt: the widgets format nothing, so its
-  `dump()` is the screen; its docstring holds the three reading rules - the drawn option, "played", the last shot),
-  `widgets.py` (the nine of D3, drawn as `mockup.py` draws them), `board.py` (ONE window in the mock-up's fixed layout,
-  the `Rim`; `card` / `local` / `window`: the picture widget, the mask, a plain window), `app.py` (`python -m neuro dash`:
-  the 60-a-second poll, the buttons by program and phase, down until the ack, "no answer" after 0.5 s; Record's own
-  start of `neuro record`; the Character button; Exit). `assets/dash/`: `palette.json` (the look's, with every entry's
-  source), `theme.json`, Press Start 2P + `OFL.txt` + `METADATA.pb`, `title.png` (522x244). `export.ps1` exports
-  `StatusBar.img` and `StatusBar3.img` (not run: it rewrites `cw-data\export`). **PySide6 is pinned as
-  `PySide6-Essentials==6.12.1`** (Qt's core modules; the full `PySide6` adds WebEngine and the add-ons, nothing here
-  uses them), installed into the main `.venv`. No snap, guard or focus handling (step 3's), but D1's own "the focus goes
-  back to the game" before Record's `rec_start` (`game_to_front`: SetForegroundWindow, nothing sent to the game).
-- **The child `record`:** a venv's `python.exe` is a launcher, so the bot's header names the launcher's CHILD: the
-  dashboard knows its `record` by the header's process id or that process' parent (`parent_of`, Toolhelp).
-- **G2.1 MET** (`tests/test_dash_board.py`, offscreen): every widget's rect equal to the mock-up's in all three modes, in
-  the L, no overlaps; no strip, X or grip; 0 top-level windows beside the board after every button was clicked.
-- **G2.2 MET on every tick** (`g22_all.json`): a random 200 (`g22_200.json`: 0 mismatches) held 1 tick with acts and none
-  of the 5 "drawn shot not played", so the whole hunt was dumped: 17,647 of 17,647 ticks, 0 mismatches (13,458 decision
-  ticks, 148 with acts, 5 not played, 445 with key events); the Log 220 of 220 lines in order, 0 repeated, 0 lost; the
-  Keys 480 of 480 events, 0 repeated; every press lit its key. Compared with `ticks.jsonl` read and formatted by the gate
-  itself, not by `view.py`.
-- **G2.3 MISSED on two rows** (the real FHD screen, 10 minutes each, the replayer feeding): no picture (`local`) CPU
-  **5.9 %** (<= 10: met), whole-window paint p50 2.50 / **p99 5.24** / max 26.9 ms (<= 5: missed); with the picture at
-  58 a second (`card`, 57 a second painted) CPU **22.5 %** (<= 15: missed), paint p50 2.32 / **p99 5.78** / max 54.3 ms.
-  The cause: the gate came from M4's offscreen run (paint p50 0.46 ms); our own work per picture is ~0.4 ms (the two
-  3 MB copies and the BGR -> ARGB drawing, offscreen), the rest is the real screen's flush - ~2.9 ms of CPU a picture.
-  **The user, 2026-12-20: "(a)"** - accepted as measured; the picture's cost goes to the card-mode rewrite (its step 6
-  allows 20 %; e.g. the picture through OpenGL), the 5.24 ms p99 stays a finding.
-- **G2.4 MET** (tests): every theme colour an entry of `assets/dash/palette.json` with its source; no colour literal in
-  the code; the font's licence beside it; `StatusBar.img` in `export.ps1`.
-- **G2.5 MET:** the real screen grabbed beside the mock-up (`shot_card_400s_screen_beside_mockup.png`) - **the user,
-  2026-12-20: "MATCHED"**. The gear is step 7's; buttons not offered are dimmed.
-- **G2.6 MET with n 4** (live, JenkinsJob2, `--mode window` on the ultrawide; the user: "proceed with 4"): one click ->
-  recording filed with `ui-recording` and JenkinsJob2's profile text; the child up 0.90-0.98 s after the click, the
-  recording started **1.45 / 1.46 / 1.49 / 1.52 s** after it; after each Rec stop the child quit (code 0), no process
-  left; with `serve` running no child was started.
-- **G2.7 MET** (the user: "all pass"): Notepad on the running bot's own file and on the `--character`'s without a bot;
-  orange on a bad file and back.
-- **Found, not fixed:** (1) **a bank name collision:** `incoming\20261220_010642_1` was NOT ADDED - its stay's name
-  `2026-12-20_0106_ui-recording_traveling_0m01s_s00` (minute + labels + length) is the one `20261220_010635_1` took
-  7 s before; it waits in `incoming\` (`tools/data/corpus.py`'s naming, not the dashboard's; nothing touched) - **the
-  user, 2026-12-20: not to be fixed** ("lets skip fixing this"). (2) The one recording with `serve` running
-  (`2026-12-20_0109_traveling_0m03s_s00`) has no `ui-recording` label: the button's click took the game's focus, serve's
-  focus guard refused the start, and the user pressed F5 - **the user, 2026-12-20: not to be fixed, "non issue in card
-  mode"** (local mode's focus given back stays step 3's, deferred).
-  (3) The game window does not follow a moved dashboard: by design - the snap is step 3's (deferred).
-- **Tests:** `tests/test_dash_board.py` 16 + the CLI's and the channel's files: 144 passed. No `bot speed` row (nothing of
-  the bot changed but `neuro/__main__.py`'s dispatch to `neuro dash`; the bot imports no PySide6).
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-2.md` (52 lines, sha256 f4cf4ccd156d).
+G2.3 MISSED on two rows, accepted as measured: the Qt picture 22.5 % of one core at 57 pictures a second (<= 15), the paint's p99 over 5 ms; G2.6 with n 4 on the user's word; the rest MET. Its two findings are not to be fixed (the user).
 
 ### Step 6a (2026-12-20): DONE on `dashboard-build` (c7a2cec + the gate tools); G6a.3 missed on two rows, accepted as measured by the user
-Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step6a\` (`channel.json` G6a.1; `picture.json` + `picture_x34*_*.png`
-G6a.2, earlier tries in `picture_try1..3\`; `delay.json` G6a.3, the first try in `delay_try1\`; `live\<arm>\arm.json`
-G6a.4-G6a.6, `live\g6a8\g6a8.json` + `hole_*.png` / `column_*.png` G6a.8, its first runs in `live\g6a8_1\`,
-`live\g6a8_disconnected\`). Tools, each docstring its command: `tools\dash\card\gate_6a.py` (`channel`, `picture`,
-`delay`), `tools\dash\card\gate_6a_live.py` (`serve_dash`, `serve_own`, `record_dash`, `record_own`, `g6a8`).
-- **What was built:** `channel.py`: the `frame` block's card form (the length word = the form: `F_BGR` / `F_CARD`, +
-  `F_CORNER`; tick = the card frame's number, time = its arrival, a / b = the window's x / y; the block keeps its size),
-  the named event `<prefix>.frame.event` set after every write (not the block's own name: events and mappings share one
-  name space), `Publisher.card`, `Publisher.watch` (the heartbeat and "frames wanted" without the commands; `poll` calls
-  it), `Reader.frame` BGR only, `Frames` (the picture thread's reader). `neuro/card/share.py`: `Share` = the owners'
-  channel; its `tap` is the card reader's FIRST tap in `record.py` and `live.py` (the header: program, phase "recording" /
-  "observing" - a new phase, keys up, `about` card); the window not seen = the corner's cut (1920-1366, 0); `record` gets
-  `--no-dash`. `view.Flip`: size, texture width, the column's parity (a constant buffer, `set_par`), tearing with a
-  fallback; the card window's own use unchanged. The dashboard: `hole.py` (`Presenter`: the swap chain made on the GUI
-  thread, presented from a thread woken by the event, highest priority), `board.py` (`GpuHole` the native child, `Face`
-  the reason; step 2's `Picture` for a BGR block), `app.py` (the hole's face each tick; the Status' words when the corner
-  is cut; `pid_alive` so a killed owner is "gone" before its beat is 1 s old; `FACE_S` = 0.8 s, so that G6a.8's "within
-  1 s" holds - D6 says "for 1 s"; the hidden `--stop FILE`). Nothing of perception changed.
-- **G1.2 at the start:** `utility-build` merged in (14 commits, tools and plans only); `same_decisions.py`: NO DECISION
-  CHANGED (the open loop's four files and the arena's nine runs equal to the digit).
-- **G6a.1 MET** (60.9 s, two processes): 3,653 frames read, 60.02 a second, 0 torn, 0 repeated, 0 passed over; the
-  copies stopped 0.999 s after the dashboard's last beat; the tap 0.11 / 0.14 / 0.24 / 0.32 ms copying (min / p50 / p99
-  / max), 0.00 / 0.01 ms with the dashboard hung; frames again after the hang.
-- **G6a.2 MET**, twice in a row: 0 differing pixels at x 348 and x 349. The first tries differed only in the hole's
-  right 49 columns, by a smooth shade down to 0.66 at the monitor's edge: the drop shadow of a window of the main
-  monitor (a terminal at x -7) lying over the FHD monitor's right edge. The data path was checked apart (the block's cut
-  = the recorded frame byte for byte); the reference window is now placed so that its game window lies on the hole's own
-  screen pixels.
-- **G6a.3 MISSED on two rows; the user, 2026-12-20: "accepted"** (as measured). With the FHD monitor cleared of the
-  main monitor's windows: p50 **2.32** / p99 **8.12** / max 15.87 ms (<= 4 / 8), 59.99 a second, **3 passed over** (0),
-  minutes 1-3 p50 2.32 / 2.30 / 2.34 (p99 4.84 / 4.84 / 9.27); the dashboard 8.8 % of one core. The prototype `p2b` back
-  to back: 2.48 / 12.01 / 29.04 ms, 9 passed over - worse than the build; on D6's day 2.26 / 5.58, 0. The machine's
-  desktop updated 63-74 times a second (D6's day: 60). Before the windows were moved: 3.94 / 11.75 ms, 4 passed over,
-  110 updates a second (the prototype 2.53 / 10.45, 3).
-- **G6a.4 MET; the tick's p99 row accepted as met by the user** ("no accept this as met"). `serve --card --observe
-  --no-view --character Neuralz` with the dashboard, 604 s (two runs: Henesys Hunting Ground II, then III): arrival ->
-  Present returned 1.12 / **1.80** ms p50 / p99 (<= 2.5 / 6), 59.99 a second, 10 of 36,270 passed over = 0.03 % (<= 0.1),
-  minute 10 1.10 against minute 1 1.13; the copy 0.16 / 0.38 / **0.83** / 1.45 ms (p99 <= 1.0). The owner's loop against
-  its own window (600 s): tick p99 **28.99 / 28.57** against 26.03 (<= +2: 0.5-1.0 ms over), looks over 33.3 ms 0.02 /
-  0.031 % against 0 % (<= +0.5 point), the card's missing frames during the looks 1 / 1 against 1. The two runs' play
-  differed: 1,184 key events by the hole, 22 by the own window.
-- **G6a.5 MET** (`record --card --no-view` with the dashboard, 300 s): 0 of 17,972 dropped by the video, 0 missing on
-  the beat (farthest 0.71 ms), the read-back 17,972 of 17,972 byte for byte; the picture 1.39 / 3.76 ms, 60.0 a second,
-  0 passed over, minute 5 1.36 against minute 1 1.39; the copy 0.22 / 0.33 ms p50 / p99.
-- **G6a.6 MET:** the dashboard 7.1 % (serve) / 10.9 % (record) / 8.8 % (the synthetic source) of one core (<= 12); the
-  owner with the copy against its own window: `serve` 181 % against 206 %, `record` 18.1 % against 26.2 %.
-- **G6a.7:** forward's refused keys **0** (1,184 key events by the hole, none refused); the user: "hole play was great,
-  felt just like card". Whether a key reached this PC was asked and not answered. `tools\hw\delay.py keys` (reported, not
-  gated) was not run.
-- **G6a.8 MET:** 49 changes of the window's place, both parities (244, 284, 288 ... and 547, 551 ...), each picture at
-  its new place 0.001-0.018 s after the owner saw it; the hotkey bar on its column at rest at an even x ((244, 150):
-  difference 6.08 at shift 0 against 49 at +-1) and at an odd one ((547, 14): the same); not seen -> the corner's cut and
-  the Status' "the game window is not seen: the hole shows the card's top-right corner" (`column_036_status.png` in
-  `g6a8_1\`); the owner killed -> the plain face in 0.87 / 0.90 s; started again -> the picture back in 0.55 s, the
-  dashboard not restarted, its bar on the right column.
-- **The suite:** green (exit 0, before the commit); `bot speed` tick 16.7 ms (step 1: 14.7) - no perception or brain
-  code changed; the machine was busy that day.
-- **Found, not fixed:**
-  - **The FHD monitor's right edge:** windows of the main monitor (a terminal at x -7, Chrome at -8) lie over the hole's
-    right edge. Their drop shadow is drawn over the hole when they are above the dashboard, and their redraws made the
-    desktop update 110-148 times a second, against 60. It concerns the user's play by the hole too.
-  - **Step 6b's buttons:** in `serve --card --observe` the buttons still offer Record, Flag and Abort as for a serve.
-  - **The second PC's window:** at the first try the cut held the window's own title bar - the client was not 1366x768
-    (fixed by the user), and the minimap was closed.
-  - **The runner's first run** loaded the default profile instead of `--character` (`gate_6a_live.py` now does
-    `set_active`; that run is set aside in `live\serve_dash_wrong_character\`).
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-6a.md` (68 lines, sha256 c2da076e89a6).
+G6a.3 MISSED on two rows, "accepted": 2.32 / 8.12 ms p50 / p99 to the screen (<= 4 / 8), 3 frames passed over (0); G6a.4's tick p99 accepted as met; the rest MET. Open from it: windows of the main monitor over the FHD monitor's right edge shade the hole and raise the desktop's update rate; the hole's face comes after 0.8 s (D6: 1 s).
 
 ### Step 6b (2026-12-20): DONE on `dashboard-build` (623c3c5 + the gate tool), every gate MET
-Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step6b\` (`merge\` = G1.2 at the start + the suite; `live\serve\` G6b.3 /
-G6b.5, `live\nodash_2\` G6b.5's reference, `live\nodash\` its first try (not used: finding 1), `live\record\` +
-`live\record_2\` G6b.4; each `arm.json`). Tool, its docstring the command: `tools\dash\card\gate_6b_live.py` (`serve`,
-`nodash`, `record`, `report`, `analyse`).
-- **What was built:** `live.py`: `Panel` (the buttons once a look and every 30 ms while it waits: Flag, Exit; the rest
-  dropped with its line), the phases "starting up" / "waiting for the game window" / "asking the map" / "observing" /
-  "siren" (the two new ones appended to `channel.PHASES`), `about` = card, the window's place (`Share.place`, from the
-  loop: `about` has one writer), the character, the map; every `say` line of the program and of its runs (`rec.tee`)
-  into the ring; a snapshot a look (`link.look_snapshot` / `Link.look`). The look's record grew: `gap_ms`, `keys` (the
-  Motor's form [t, key, down]), `down`, `mobs`, `parts.publish` (with a channel). `record.py`: every line into the ring,
-  the phases "recording" -> "recording ending" -> "gone", Rec stop and Exit end it, numbers.json's `t0`. `link.py`: the
-  reader thread's calls (`watch`, `card`) are not counted in `parts.publish` (`_safe(apart=True)`); `channel.py`: the
-  `cmd` block's first open under a lock (two threads call `watch`). The dashboard: D6's buttons by program and phase
-  (`serve --card --observe`: Flag while it reads the buttons, `POLLED`; `record --card`: Rec stop while it records;
-  Character, Exit), Record with no owner in card mode starts `record --card --no-view --label ui-recording` (it records
-  at once and ends itself at Rec stop), Combat and EXP say "observing: no brain" / "recording: no brain". The replayer
-  plays a card observe run (`look_snapshot`).
-- **G1.2 at the start:** `utility-build` 3525486 merged in (73fbb07, no conflict); `same_decisions.py` against
-  `utility-build`'s head: NO DECISION CHANGED (the open loop's four files and the arena's nine runs equal to the digit).
-  The suite: 1,297 passed, 0 failed; `bot speed` tick 14.9 ms (p90 16.5). (The suite ran on, modules loaded, while the
-  first edits began.)
-- **G6b.1 MET** (`tests/test_dash_card_programs.py`, 8 tests on a fake source): the phases in order, `about` with the
-  window's place, every line in the ring, a snapshot a look equal to the look's record with the keys as keys.jsonl,
-  Flag's line and the look's `flags`, quit within 1 s (numbers.json written), hunt / abort / rec_start dropped with their
-  lines, `record --card` ended by rec_stop and by quit with its video closed, the channel taken -> said, runs without.
-  Checked to fail with the record's ring line removed.
-- **G6b.2 MET** (QTest, `tests/test_dash_board.py`): D6's list by program and phase, no owner, the plain serve as before;
-  Record's child command in card and in window mode; the card child gets no rec_start and no quit.
-- **G6b.3 MET** (live, Neuralz on Henesys Hunting Ground II, 600 s, by the hole): 200 of 200 sampled looks' Status and
-  Tick equal to ticks.jsonl (0 never seen by the dashboard); the Log 14 lines = every line of the owner and of the run's
-  log.txt, in order, 0 repeated, 0 lost; the Keys 1,198 of 1,198 events of keys.jsonl, 0 lost, 0 repeated; the lit keys
-  right on every sampled look. No Flag was pressed live (the tests hold it).
-- **G6b.4 MET** (n 5, two sessions of the dashboard alone): every recording in the bank's `card\` with `ui-recording` and
-  Neuralz's profile, 0 dropped; click -> the first recorded frame **0.694 / 0.675 / 0.633 / 0.627 / 0.624 s** (the child
-  recording 0.33-0.52 s after the click); every child ended with code 0, none left, the next click recorded again. With
-  an owner running Record is not offered (G6b.2's test).
-- **G6b.5 MET:** `parts.publish` p50 **0.043** / p99 **0.061** / max 0.231 ms (<= 0.10 / 0.25); looks over 33.3 ms **7 of
-  18,000 = 0.039 %** (with the record written 9) against the `--no-dash` reference's **2 of 8,971 = 0.022 %** (<= + 0.5
-  point); the dashboard **14.3 %** of one core by its cycles (<= 20). The look's work on Hunting Ground II, not gated:
-  p50 / p99 23.6 / 29.5 ms with the dashboard, 22.1 / 28.8 without.
-- **G6b.6 MET** (the user: "done"; "rec - shows maplestory; stops - black screen with a message; before rec - black
-  screen with a message": with no owner the hole shows its face, as D6 means - the dashboard never opens the card).
-- **G6a.7's open question:** no key reached this PC while `neuro forward` ran (the user, 2026-12-20: "no").
-- **Found, not fixed:**
-  1. **The scene camera after the window's move to the other parity** (PLAN-card-perception's code): in the first
-     `--no-dash` try the game window went from (553, 31) to (550, 35) at 18-33 s (the finder: (545, 32), not seen,
-     (551, 29), (552, 33), (550, 35); the user moved nothing they know of; the next try began at (550, 35)); the run made
-     the other parity's parts and never found the scene camera again: 603 of 7,606 looks with one, 280 s, the minimap
-     saying the same map. `live\nodash\` holds its logs (no frames kept).
-  2. **The heartbeat in card mode is the reader thread's:** a hung loop still shows "bot ok"; only the commands go
-     unanswered ("no answer").
-  3. **The hole's face after 0.8 s** (`FACE_S`), D6 says 1 s: left as step 6a set it.
-  4. **`--seconds` of `serve --card --observe` counts looks on a known map:** maps with no scene model (10001000,
-     10001040 here) add no time, so a run there goes on past its wall time.
-  5. **My first tests held 900-1,800 separate 4 MB card frames** (up to ~7 GB): they now repeat three by reference.
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-6b.md` (57 lines, sha256 072d99518eb9).
+Every gate MET: 200 of 200 looks equal to the record, 1,198 of 1,198 keys, Record's click to the first frame 0.62-0.69 s (n 5), `parts.publish` 0.043 / 0.061 ms p50 / p99, the dashboard 14.3 % of one core. Found, not fixed: the scene camera never came back after the game window moved to the other column parity (PLAN-card-perception's code; 280 s of a run); the heartbeat in card mode is the reader thread's, so a hung loop still reads "bot ok"; `--seconds` counts looks on a known map only.
 
 ## Questions for the user
 Nothing open (question 1, step 3's shape, was answered on 2026-12-19: "Decisions in force").
