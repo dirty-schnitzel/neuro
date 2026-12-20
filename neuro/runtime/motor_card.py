@@ -21,6 +21,10 @@ go to the tracker up to that time, as on the host. The looks whose moved time is
 (two, at the switch) are passed over. The Motor gives an expectation up L after its window and counts the tick's own
 time from the arrival (motor.py, "THE CARD'S LATENESS").
 
+BEFORE THE FIRST LOOK the run's own perceiver looks at 8 frames (its GPU parts' first passes took 40-70 ms a look in
+M4b's first live runs) and Python's garbage collection is frozen for the run (card/live.py's `Collections`: a full
+collection walks the loaded map, ~30 ms inside one tick, once a run in those runs).
+
 AFTER IT STOPS (F8, the guard, the list's end, the cap): `MotorCheck.after_s` (3 s) more looks, nothing pressed and the
 script not asked (mode `after` in ticks.jsonl) - where we stand once every key is up (M4b's stop rows); a card that
 gives no frame ends them.
@@ -48,6 +52,7 @@ from .motor_check import FACTS, ROOT, Script, cast_cost, view_of
 
 RATE_N = 300                                    # the card's rate over its last this many frames (5 s)
 MAX_AGE_S = 0.1                                 # the newest frame older than this: the card has stopped
+WARM_LOOKS = 8                                  # the run's own perceiver looks this often before the script's first
 
 
 def card_rate(arrivals) -> float | None:
@@ -243,7 +248,7 @@ def card_check(out, cfg, frames_every: int = 3, video: bool = False, frames=None
 
 def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, viewer, hotkeys) -> str:
     from ..card import source
-    from ..card.live import NoFrame, Siren
+    from ..card.live import Collections, NoFrame, Siren
     from ..card.perceiver import cut
     from ..card.record import beat
     from ..humanize import Humanizer
@@ -331,6 +336,21 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
                      parts.get("self_wide", 0) > 0 or parts.get("locate", 0) > 2))
         rec.tick(per.picture if rec.every else None, obs, [], mode, timings, facts=per.facts)
 
+    warmed = 0                                      # THE RUN'S OWN PERCEIVER'S FIRST PASSES: its GPU parts' first
+    seen_n = None                                   # looks took 40-70 ms (M4b's first live runs, 2026-12-20) - made
+    while warmed < WARM_LOOKS:                      # here, before the script's first look, on the newest frames
+        got, at = reader.latest(), finder.where
+        if got is None or at is None or reader.ended:
+            break
+        if got[0] == seen_n:
+            time.sleep(0.005)
+            continue
+        seen_n = got[0]
+        per.observe(cut(source.as_frame(got[2]), *at), got[1] - t0, None, keys=None)
+        warmed += 1
+    given = (reader.latest() or (0, t0))[1] - t0 if warmed else None
+    swept = Collections().start()                   # a full garbage collection walks the loaded map: ~30 ms in a tick
+    say(f"the perceiver warmed on {warmed} looks; garbage collection frozen for the run (card/live.py's Collections)")
     end = time.perf_counter() + c.seconds
     after, left = False, None
     try:
@@ -399,6 +419,7 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
             status = f"aborted: {type(e).__name__}: {e}"
         rec.log.write(traceback.format_exc())
     finally:
+        gc_line = swept.stop()
         if hotkeys is None:
             hk.close()
         left = sorted(motor.held()) if left is None else left
@@ -408,7 +429,8 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
     say(status)
     late = sorted(motor.late)
     q = (lambda p: round(1000 * late[min(len(late) - 1, int(p * len(late)))], 3)) if late else (lambda p: None)
-    nums = {"looks": len(work), "passed_at_the_switch": passed, "card": beat(arrivals[first:])}
+    nums = {"looks": len(work), "passed_at_the_switch": passed, "card": beat(arrivals[first:]), "gc": gc_line,
+            "warmed": warmed}
     if work:
         W = np.array([x[:3] for x in work])
         lost = np.array([x[3] for x in work], bool)

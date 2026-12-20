@@ -517,6 +517,9 @@ def test_the_card_loop_measures_L_then_moves_every_frames_time(tmp_path, monkeyp
     assert ck["status"] == "ok" and ck["list"] == ["settle", "late", "place", "jumps", "end"]
     assert ck["card"]["late"]["took_off"] == 5 and 0.030 <= L <= 0.110 and ck["board"] is True
     assert 59.9 <= ck["card"]["rate"] <= 60.1 and ck["held_at_exit"] == [] and not board.down
+    nums = ck["card"]["numbers"]
+    assert nums["warmed"] == 8 and "n" in nums["gc"]             # the run's own perceiver warmed; collections frozen
+    assert len(sight.seen_t) == nums["looks"] + 8 + nums["passed_at_the_switch"] * 0
     ticks = [json.loads(x) for x in (out / "ticks.jsonl").read_text(encoding="utf-8").splitlines()]
     before = [r for r in ticks if r["timings"]["L"] is None]
     after = [r for r in ticks if r["timings"]["L"] is not None]
@@ -524,7 +527,7 @@ def test_the_card_loop_measures_L_then_moves_every_frames_time(tmp_path, monkeyp
     assert all(abs(r["obs"]["t"] - r["timings"]["arrival"]) < 1e-3 for r in before)
     assert all(abs(r["obs"]["t"] - (r["timings"]["arrival"] - L)) < 1e-3 for r in after)
     assert all(b > a for a, b in zip(sight.seen_t, sight.seen_t[1:]))       # the times handed on never go back
-    n_before = len(before)
+    n_before = len(before) + 8                                   # (the 8 warming looks first)
     assert all(k is None for k in sight.keys[:n_before]) and any(sight.keys[n_before:])   # our keys: only from L on
     assert ck["confirmed"]["takeoff"] >= 3 and not [m for m in ck["missed"] if m["phase"] != "late"]
     assert "the card's lateness L =" in log and "set for the rest of the run" in log
