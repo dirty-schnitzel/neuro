@@ -138,7 +138,8 @@ FACTS = {"walk_speed": "us.walk_speed", "climb_speed": "us.climb_speed", "jump_s
          "air_s": "us.air_s", "apex_px": "us.apex_px", "hop_px": "us.hop_px", "swing_s": "us.swing_s",
          "reach": "us.throw_px", "punch_px": "game.punch_px", "punch_back_px": "game.punch_back_px",
          "gravity": "game.gravity", "drag": "game.drag", "walk_force": "game.walk_force",
-         "walk_start_s": "game.walk_start_s", "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
+         "walk_start_s": "game.walk_start_s", "jump_kick": "game.jump_kick", "kick_s": "game.kick_s",
+         "takeoff_lag_s": "us.takeoff_lag_s", "cast_lag_s": "us.cast_lag_s", "speed": "us.speed", "jump": "us.jump",
          "attack_speed": "us.attack_speed"}
 OUT = -INF                                  # `band_depth` of a body that is not inside the band sideways
 
@@ -230,6 +231,8 @@ class OurFacts:
     drag: float | None = None               # the walk's drag, px/s^2: a walk key let go slides us v^2 / (2 drag)
     walk_force: float | None = None         # ... and its push, px/s^2: a walk key down speeds us up to the walk speed
     walk_start_s: float | None = None       # ... which begins this long after the key acts, s
+    jump_kick: float | None = None          # a walk key held as we jump adds this share of the walk speed (capped at it)
+    kick_s: float | None = None             # ... at the jump's moment, this long after the jump key, s
     takeoff_lag_s: float | None = None
     cast_lag_s: float | None = None
     speed: float | None = None
