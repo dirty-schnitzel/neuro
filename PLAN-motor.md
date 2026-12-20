@@ -1644,6 +1644,44 @@ kept). F8 here = every key up and the run's end (GetAsyncKeyState). No key hook 
   the looks after. The command line: `--card` without `--arduino` refused; a busy port named, nothing pressed; `--only
   late` without `--card` refused.
 
+**The live rows, 2026-12-20 11:59-12:24 (STOPPED: two rows missed; the HDMI row not run).** The user at this PC's keys,
+Neuralz on Henesys Hunting Ground II's bottom floor; runs `C:\Users\Yoav\dev\neuro\runs\motor\m4b-live\` (15 folders).
+Three faults of the build found and fixed on the way, each with its test (commits after 028fc38): **the guard's rate**
+read 67.33 on a card at 60.01 in the first run (the arrivals came in bursts while the map loaded; counting the gaps by the
+beat took each late gap for several frames) - now 1 / the slope of a line through (the frame's number, its arrival) over
+300 frames, read again on 300 frames after the load; nothing was pressed. **F8 missed once** (the user pressed, the walk
+went on: looked at once a look, a short press fell between two) - now its own thread every 5 ms. `--late-jumps N` added:
+**the user, 2026-12-20: 2 jumps for the cable and HDMI runs** (L enters their bound at 150 px/s: 10 ms = 1.5 px).
+- **The busy port: MET.** `neuro forward` running -> "the port is BUSY - another program holds it (`neuro forward`?):
+  close it first; nothing was pressed"; no run folder. Forward closed, started again: 10 keys into Notepad, 10 shown (the user).
+- **The part `late` twice: MISSED (the two L 17.4 ms apart, the row 10).** Run 1 (12:02, `120221`): 12 of 12 take-offs,
+  key -> first air look median 114.5 ms (98-137), **L 76.6 ms**; run 2 (12:23, `122333`): 12 of 12, median 97.2 (66-136),
+  **L 59.2 ms**; both inside 30-110. Every walk run measured L too - the eleven of 12 jumps in time order: 76.6, 67.8,
+  58.5, 57.2, 54.0, 61.0, 52.0, 57.3, 62.8, 59.5, 59.2 ms (the 2-jump ones 65.5, 53.7, 68.2): L moves by ~25 ms in 20
+  minutes, run 1 the high one; "the median of 12 is good to about 5 ms" (the amendment, from one recording) does not
+  hold between runs. Run 2 was not quiet: a mob knocked us 90 px back (HP -6), its jump 2 landed on the platform above
+  (y -148, node 34) and jumps 3-12 were made there; its `place` then stopped at that platform's end (the edge rule).
+  The day's Notepad delay (M4a, 00:50-01:30): p50 70.9, p90 80.2 ms.
+- **A walk key held, the process killed (TerminateProcess, 0.7 s into the walk): MET, 3 of 3.** Moved from the last look
+  to where the next start's first looks stand: 174 / 169 / 177 px against `us.walk_speed` x (1.0 + L + 0.1) + 20 =
+  195 / 194 / 194 px.
+- **F8 during a held walk key: MET, 5 of 5** (after the fix; the missed press is the run `120947`). The key-up in the
+  Motor's log 2-8 ms after F8 was seen; the last movement 0.21-0.24 s after; 0.5-2.5 s after: 60 of 60 looks seen,
+  0 px moved, each.
+- **The serial cable pulled** (the USB-to-TTL adapter's USB plug at this PC; a first try with the wrong cable played to
+  its end, `121828`): **MET, 3 of 3.** The link lost (twice a read error, once a write timeout), the guard stopped the
+  run at its next tick, the key-up in the Motor's log 2-7 ms after; moved from the look at the stop to where we stood:
+  102 / 177 / 165 px against 195 / 193 / 195 (the board's dead-man let go 1.1-1.2 s after). Run 1: a mob hit us at
+  the same moment (HP -8, a knock-back of ~20 px), then the walk went on until the dead-man.
+- **The speed: MISSED on the share over 33.3 ms and the rate.** 30 of 7,507 looks (without the 1 of a lost tag a run)
+  over 33.3 = 4.0 in 1,000 (the bar: 1); looks a second 29.1-29.8 a run (late ticks 0.23-2.2 %). The tick's p99 26.6-28.8
+  ms a run (one short cable run 60.7: 5 of its 267) - met (31); `late` p99 0.23-0.59 ms - met. Where the 30+ fall: the
+  first 1-4 looks of every run (the GPU's first passes: fit 34, diff 18 ms) and ONE look ~4.5 s into every run with
+  `track` or `world` 30-37 ms - Python's full garbage collection, which `card/live.py` takes out with `gc.freeze`
+  (`Collections`): **left out of `motor_card.py` - the build's omission.**
+- **No key was lost** (every jump of every part `late` took off, 0 refused, 0 dead-man in every run's board line).
+- **Not run: the HDMI cable** (last; stopped before it).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
