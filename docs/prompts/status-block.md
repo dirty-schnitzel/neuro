@@ -28,9 +28,9 @@ skill: delete it (git keeps it), after checking that it says nothing binding tha
 - Rewrite the block in place whenever one of its lines stops being true, and commit it at once.
 - **Do not write HANDOFF.md any more.** The director writes the plan's row from your block. What another plan
   must know goes on your "Touches other plans" or "Blocked by" line.
-- When the user closes a step: "Closing a step" in the skill.
+- When a step is done: "Closing a step" in the skill - its report is filed without asking.
 
-## Later, on the user's word: the reports of the steps already closed
+## The reports of the steps already done: file them now, without asking
 Only while no executor is writing to the plan. `tools/claude/file_step.py` reaches your branch with its next
 merge of `dev`; before that, `git show origin/dev:tools/claude/file_step.py` into your scratch folder and run it
 from there (it needs only Python's own library). One closed step at a time, `--dry-run` first: read the first
