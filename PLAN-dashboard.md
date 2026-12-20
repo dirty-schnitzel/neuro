@@ -417,13 +417,70 @@ layers switch on and off from a small panel.
   it. The boxes run behind the game by the tick's perception time plus a poll (~40-60 ms: a mob at 38 px a second
   2 px, us walking more) - reported, not hidden.
 
-### D6. Card mode today
-Nothing in `neuro/` opens the card yet (PLAN-second-pc P1, P4-P7 and PLAN-card-perception wait for the MS2130; the
-measured version of PLAN-card-perception is on `card-plan`, unmerged - this plan depends on neither). The rule: one
-program owns the card and writes the `frame` block; the dashboard never opens it. Until the card-mode bot exists a
-stand-in owner feeds the block (`tools\dash\card_feed.py`: ffmpeg crops the client at (245, 155) and pipes raw BGR,
-`-fps_mode passthrough`, a small `-rtbufsize`: 58.27 a second, ~54 % of one core). For that later bot, noted here
-and not built: F7's "the game must be the focused window" does not hold when the keys go to another PC.
+### D6. Card mode (PROPOSED 2026-12-20, the card-mode plan session; nothing of it is built until the user's OK)
+The user plays the second PC's game by the picture in the hole (the user, 2026-12-20: "In the dashboard's hole"; today
+the card's own 1920x1080 window on the FHD monitor), so the hole's picture must be as fresh as that window's. Only
+the game's 1366x768 is shown (the user: "I want only the maplestory screen to be viewable in the dash hole").
+Measured for this section (2026-12-20; tools `tools\dash\card\cut_cost*.py`, `paths_*.py`, `real_*.py`; outputs
+`F:\dev\maple-corpus\work\dashboard-plan\card-first\cut_cost\`, `paths\`, `real\`):
+
+| From a frame's arrival to the composed desktop (a 60-a-second source with the frame's number drawn in it, read off the FHD monitor by desktop duplication; 11,290 frames a row) | p50 / p99 / max ms | passed over |
+|---|---|---|
+| the card's own window (`view.Flip`), today | 2.82 / 5.23 / 13.3 | 0 |
+| the dashboard as step 2 built it: BGR in the block, Qt paints it | 14.33 / 25.39 / 30.08; 7 % of the desktops held two frames (a tear) | 69 |
+| the card's bytes in the block, drawn on the GPU in the dashboard's 60-a-second poll | 11.31 / 18.56 / 26.39 | 79 |
+| the same, the dashboard woken by an event the owner sets | **2.26 / 5.58 / 11.57** | 0 |
+| the owner's own window placed in the hole beside a masked dashboard | 2.06 / 5.47 / 16.85 (with a boxes overlay over it: p99 10) | 0 |
+
+On the real card (`serve --card --observe` 300 s, `record --card` 180 s; each against the same program with its own
+window, back to back; the game window at (551, 12), an odd column): the copy into the block 0.16 / 0.25 / 0.68 / 1.34
+ms a frame (min / p50 / p99 / max, n 17,928); arrival -> the dashboard's Present returned 0.64 / 1.31 / 3.56 / 13.95
+ms, 60.01 a second, 0 passed over, minute 5 as minute 1 (the own window: 0.39 / 1.15 / 3.47 / 13.07); the owner's
+loop no worse (looks over 33.3 ms 163 against 363 with its own window, the card's missing frames 1 against 3 -
+that run had the wrong character's profile, so its ticks are not a normal run's: G6a.4 measures it again); under
+`record` 0 frames dropped in both, the picture 2.84 / 5.39 ms p50 / p99 because the copy ran after the video's tap.
+CPU by `QueryProcessCycleTime` (`time.process_time`, G2.3's method, read 0.06 % where the cycles gave 31.7 %, and
+26.2 % where they gave 21.8 %): the dashboard with the GPU picture and idle widgets 8.9-10.3 % of one core; with
+step 2's replayer and no picture 9.7 %, with the Qt picture 21.8 %; the owner 148 % with the copy against 160 % with
+its own window (`serve`), 17.8 against 26.9 % (`record`).
+
+- **The owner** is whichever card program runs - `record --card`, `serve --card --observe`, later PLAN-motor M4's
+  `serve --card` with the Motor - one at a time (the card opens once; the channel's one-writer mutex). In card mode
+  it runs with `--no-view`: no window of its own (that window costs it 9-12 % of a core). The dashboard never opens
+  the card (stop rule 5). Each owner opens the channel as `serve` and `record` do (D1).
+- **The `frame` block in card mode carries the card's own bytes**, which amends D1's row for this mode: the game
+  window's YUYV cut from the even column at or left of its x (768 x 1368 x 2 = 2,101,248 bytes; the block keeps its
+  size, a word of its header says which form it holds, BGR stays the replayer's and local mode's), the card frame's
+  number as its tick, the frame's ARRIVAL as its time, the window's place. Written by a tap on the card reader's
+  thread - the FIRST tap, before `record`'s video - on every frame while a dashboard asks for frames; then a named
+  event is set. The owner waits for nothing. Why not BGR: cv2's conversion costs 27-31 % of a core in the owner (its
+  20 threads spin; one thread: 3-4 %, and the setting is the whole process', perception's too) and its colours are
+  not the card model's (5-6 levels off on average); the model's own BGR costs 1.4 ms on the GPU or 69 ms on the CPU.
+- **The picture widget in card mode** is a native child window of the board in the hole with a 1366x768 flip swap
+  chain: `neuro/card/view.py`'s `Flip` and shader, given the texture's size and the column's parity; a thread woken
+  by the event copies the cut under the seqlock and presents. Step 2's Qt `Picture` stays for the replayer and for
+  the boxes (below). The game window not seen: the cut is the frame's top-right 1366x768 (where the user keeps the
+  game's window on the second PC, 2026-12-20) and the Status says so. No fresh frame for 1 s: a plain face with the
+  reason (no owner, the owner gone).
+- **The boxes (step 5's card half)** are drawn by Qt on step 2's `Picture`, as D5 says for the frame of the same
+  tick: the dashboard keeps the last 8 cuts by frame number, and with a layer on it shows the cut whose number the
+  snapshot names, converted in its own process (0.16 ms), with that look's `draw` list - 30 pictures a second, older
+  by the look's time, said on the layers' panel. With every layer off the hole is the fast picture again.
+- **The buttons until PLAN-motor M4-M5** (no program presses a key in card mode). `serve --card --observe` (phase
+  "observing", `about` says card): Flag, Character, Exit; Hunt, Stop, Mark, Mode, Abort, Record and Rec stop are
+  dimmed. It publishes a snapshot a look - the Status, the Tick, the user's own keys as `neuro forward` writes them
+  (the Keyboard and the Keys show the user's hand); Combat and EXP stay empty ("observing: no brain"). `record --card`
+  (it records from its start): Rec stop and Exit, both end the recording and the program. With no owner running,
+  Record starts `python -m neuro record --card --no-view` as the dashboard's child (D1's rule; the label
+  `ui-recording`) and Rec stop ends it. Exit sends `quit`: with no window to close it is how an owner is ended,
+  beside Ctrl+C.
+- **When M4-M5 exist:** Hunt, Stop, Mark, Mode, Flag and Abort are offered as D1 and D4 say. They are then the bot's
+  only controls - while the keys are forwarded this PC's F7-F10 reach no program here. F7's "the game is the focused
+  window on this PC" is not asked in card mode: the dashboard gives no focus back (a click cannot touch the second
+  PC), and Hunt is accepted or refused by M4's own guard ("the card's picture shows the game in its place"), the
+  reason said in the log. Abort is D4 on the Arduino path alone.
+- **One elevation** for the dashboard, the owner and `neuro forward`: a keyboard hook of a lower one sees no key
+  while a higher one's window is in front, and the dashboard is in front whenever it was clicked (G6a.7).
 
 ## The steps
 One executor session each, on branch `dashboard-build` off `utility-build` (the utility brain is not in `dev`), in
@@ -438,13 +495,27 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 | 3 | Local mode: the snap and its guard, the masked full-screen window, the focus given back, no popups; live | Opus, high | yes |
 | 4 | The abort, both key paths | Opus, medium | no (a key hook) + one live check |
 | 5 | The bot's boxes, both modes | Opus, high | yes |
-| 6 | Card mode: the picture widget and the stand-in owner | Opus, medium | the card |
+| 6a | Card mode, the picture: the block's card form and its event, the owners' copy, the GPU picture widget (D6) | Opus, high | the card |
+| 6b | Card mode, the programs: the channel's hooks in `record --card` and `serve --card --observe`, their buttons, Record's own start of `record --card` (D6) | Opus, high | the card |
 | 7 | The edit mode: the settings button, unlocked tiles, delete, the pool of widgets | Opus, medium | no |
 | 8 | Other screen sizes (nice to have) | Opus, medium | no |
 | 9 | The heat map of the navigation graph - **only after PLAN-utility step 3 is closed** | planned then | - |
 
-**The first version is steps 1-4** (the user: the boxes "step right after"). Steps 4-7 do not depend on each other;
-6 can run beside 3; 8 needs 7.
+**The order (PROPOSED 2026-12-20, until the user's OK; card mode first, the user, 2026-12-19): 1, 2 (done) -> 6a ->
+6b -> 5's card half -> 4 -> 7 -> 8 -> 9.** Step 3 and step 5's local half (the excluded overlay, G5.1, G5.3's overlay
+and grab rows) are deferred with local mode.
+- **The first version is steps 1, 2, 6a and 6b:** the dashboard in card mode on the user's own play - the picture
+  they play by, `serve --card --observe` watched (the Status, the Tick, their own keys, the log, Flag) and `record
+  --card` started and stopped by the button. It needs nothing of another plan: PLAN-card-perception is closed and
+  its code is in `utility-build`.
+- **Step 5's card half comes right after** (the user's "step right after" holds): the `draw` list of `serve --card
+  --observe`'s looks (the tracked mobs, us and our facing, the floor) on the dashboard's copy (D6); its gates are
+  G5.2, G5.3's `draw` row and G5.4's card row on a live observe. The target and the throw area are drawn when a
+  brain runs in card mode (M4): the same list, no new step.
+- **Step 4 waits for PLAN-motor M4** (the Motor on the second PC): until a bot presses keys in card mode Abort is
+  dimmed there. It is then D4 with G4.1-G4.3 on the Arduino path; G4.2's SendInput row is local mode's, deferred.
+  With it the bot's buttons in card mode are checked (Hunt, Stop, Mark, Mode: G1.4's list on M4's `serve`).
+- Steps 7 and 8 do not depend on 4 or 5; 8 needs 7.
 
 **Step 1 - gates.**
 - G1.1 The channel's own tests (no game): 0 torn or repeated snapshots and frames in 60 s at 30 / 60 a second; the
@@ -528,9 +599,56 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 - G5.4 By the user's eye in a live hunt, both modes' drawing (card mode on the replayer): the boxes sit on the
   mobs; the lag reported (tick to drawn, p50 / p99).
 
-**Step 6 - gates** (the MS2109; the second PC's chat minimized). The picture shown >= 57 a second over 10 minutes;
-0 torn; the frame's age at the paint p50 <= 25 ms, p99 <= 45 ms, and at minute 10 within 5 ms of minute 1 (no
-buffering); the dashboard <= 20 % of one core; boxes on the picture from a replayed run.
+**Step 6a - gates (PROPOSED 2026-12-20)** (the MS2130; the second PC's game windowed 1366x768, chat minimized; every
+CPU figure by `QueryProcessCycleTime`, as `tools\dash\card\paths_run.py` takes it; the limits are set from D6's
+measured rows).
+- G6a.1 The channel (tests, no card): the card form - 0 torn or repeated frames in 60 s at 60 a second with the
+  reader in another process; the form's word, the frame's number, its arrival and the window's place arrive as
+  written; a BGR writer (the replayer) still shows through the same block; the event wakes the reader; the copies
+  stop within 1.5 s of the dashboard's last beat, and the owner's copy takes no longer with a hung dashboard.
+- G6a.2 The picture is the card window's (no card, a recorded card frame, the window at an even and at an odd
+  column): the hole's pixels grabbed off the screen against `view.Flip`'s own window of the same frame - 0 differing.
+- G6a.3 The delay to the screen (the synthetic source and the desktop meter of `paths_*.py`, 3 minutes): 60 pictures
+  a second, 0 passed over; arrival -> the composed desktop p50 <= 4 ms, p99 <= 8 ms (measured 2.26 / 5.58), minute 3
+  within 1 ms of minute 1.
+- G6a.4 On the card, `serve --card --observe --no-view --character <the one on screen>` with the dashboard, 10
+  minutes of the user's play, and the same day 10 minutes with its own window and no dashboard: arrival -> Present
+  returned p50 <= 2.5 ms, p99 <= 6 ms (measured 1.31 / 3.56); >= 59.9 pictures a second, <= 0.1 % passed over;
+  minute 10 within 1 ms of minute 1; the copy p99 <= 1.0 ms (0.68). The owner's loop against the own-window run: the
+  tick's p99 <= its + 2 ms, the looks over 33.3 ms <= its share + 0.5 point, the card's missing frames during the
+  looks <= its + 3.
+- G6a.5 `record --card --no-view` with the dashboard, 5 minutes: 0 frames dropped by the video, 0 missing on the
+  card's beat, the read-back check as `record`'s own; the picture's rows as G6a.4 (measured with the copy after the
+  video's tap: 2.84 / 5.39; it goes first).
+- G6a.6 CPU: the dashboard with the picture and idle widgets <= 12 % of one core (8.9-10.3); the owner with the copy
+  <= the same program's with its own window.
+- G6a.7 The user's play, 2 minutes by the hole's picture with the dashboard the window in front, the keys through
+  `neuro forward`: its count of refused keys 0, no key typed into this PC, and the user's word against the card's
+  own window. Reported beside it, not gated: `tools\hw\delay.py keys` through the hole and through the card's
+  window, back to back (PLAN-second-pc P4's method).
+- G6a.8 The game window dragged on the second PC to the other column parity, covered, uncovered: the picture right
+  again <= 0.5 s after the hotkey bar is seen (no shifted column: G6a.2's check on a grab); not seen -> the corner's
+  cut and the Status' words. The owner killed: the hole says so within 1 s; started again: the picture is back
+  without a restart of the dashboard.
+
+**Step 6b - gates (PROPOSED 2026-12-20).**
+- G6b.1 The owners' side (tests on a fake source, `frames=`): the program, the phase and `about` right in every
+  stretch of both programs (waiting for the game window, the map asked, observing, the siren; recording, ending);
+  `quit` ends `serve --card --observe` as the closing of its window does (the run's files closed, `numbers.json`
+  written) and `record --card` with its video closed; `rec_stop` the same for `record`; `flag`: its line and the
+  look's field; every other command dropped with its line. The channel taken by another program: the owner says so
+  and runs without it.
+- G6b.2 The buttons offered (QTest): D6's list for each program and phase, and with no owner.
+- G6b.3 The widgets show the record, on a live `serve --card --observe` of 10 minutes with G2.2's dump hook on: on
+  200 sampled looks the Status' and the Tick's dump equals `ticks.jsonl`; the Log's lines equal `log.txt`'s; the
+  Keys' rows equal `keys.jsonl`'s, 0 lost, 0 repeated, every press lit its key.
+- G6b.4 Record with no owner running, on the card: one click -> a recording in the bank's `card\` folder with
+  `ui-recording` in its `session.json`; click to the first recorded frame, reported (n >= 5); after Rec stop no
+  child is left and the card is free (the next click records again); with an owner running no child is started.
+- G6b.5 The cost: the channel's part of a look (`parts.publish`) p50 <= 0.10 ms, p99 <= 0.25 ms (G1.3's); the looks
+  over 33.3 ms <= the share of the same day's 5 minutes with `--no-dash` + 0.5 point; the dashboard on that live run
+  <= 20 % of one core (measured apart: 9.7 the widgets, 8.9 the picture).
+- G6b.6 By the user's eye: an observe session and a recording run from the dashboard alone.
 
 **Step 7 - gates** (QTest, offscreen, 1920x1080; then by the user's eye). The gear opens and closes the edit mode;
 outside it nothing can be moved. In it: every drag, swap, resize, delete and add from the pool as aimed; no tile ever
@@ -695,10 +813,31 @@ tick. Dashboard's side: the layers' switches; card mode on the picture widget fo
 the excluded overlay - the affinity set before the layered style, nothing drawn unless it reads back 0x11. Gates
 G5.1-G5.4. Stop rules 1, 2, 6, 8, 9."
 
-**Step 6.** "You are the executor of PLAN-dashboard.md step 6 (card mode). Read D6 and `docs/prompts/dashboard-
-plan.md`'s card measurements (`tools\dash\card\`). Build the picture widget from the `frame` block and
-`tools\dash\card_feed.py` (the stand-in owner of the card: ffmpeg's crop piped as raw BGR into the block). The
-gates of step 6 on the MS2109; tell the user the second PC's chat must be minimized. Stop rules 5, 8."
+**Step 6a (PROPOSED 2026-12-20).** "You are the executor of PLAN-dashboard.md step 6a (card mode, the picture). Read
+the status block, 'Decisions in force', D1's table, D2's 'Card mode's window', D6 and step 6a's gates; then
+`neuro/card/source.py`, `view.py`, `record.py`, `live.py`, `neuro/dash/channel.py`, `board.py`, `app.py`, and the
+prototypes that were measured: `tools\dash\card\paths_common.py` (`CutFlip`, `RawBlock`, the synthetic source, the
+desktop meter), `paths_dash.py`, `real_owner.py`, `real_dash.py` (their numbers: D6). Worktree
+`.claude/worktrees/dashboard-build`, the main folder's `.venv`; `git status` first; merge `utility-build` in. Build,
+test first: the `frame` block's card form and its event in `channel.py`; the owners' copy as the card reader's first
+tap, in a file of `neuro/card/` both `record --card` and `serve --card --observe` use, with the channel opened and
+polled there (the header, the heartbeat, 'frames wanted' - the log, the commands and the snapshot are step 6b's);
+`view.Flip` given the texture's size and the column's parity; the dashboard's picture in card mode as a native child
+window presented from a thread the event wakes, step 2's `Picture` kept for a BGR block; the corner's cut when the
+game window is not seen, the plain face when no frame comes. Nothing else of `neuro/card/` changes: no line of
+perception. G6a.1-G6a.3 need no card. Before G6a.4-G6a.8 ask the user that nothing holds the card, that the second
+PC shows the game on a map, chat minimized, which character is on screen, and that the dashboard, the owner and
+`neuro forward` run at one elevation; one owner of the card at a time. Stop rules 5, 8, 9."
+
+**Step 6b (PROPOSED 2026-12-20).** "You are the executor of PLAN-dashboard.md step 6b (card mode, the programs).
+Read the status block, 'Decisions in force', D1, D3's Controls, D6, 'Step 2' and step 6a's report under 'Step
+reports', and step 6b's gates; then `neuro/dash/link.py`, `app.py`, `neuro/card/live.py`, `record.py`, `keys.py` and
+how `runner.py` and `runtime/record.py` use the link. Same worktree; merge `utility-build` in. Build, test first:
+the link in `serve --card --observe` (the phases, `about` with the card and the window's place, every `say` line, a
+snapshot a look with the user's forwarded keys in the Motor's form, `flag`, `quit`) and in `record --card` (the
+phase, the log, `rec_stop`, `quit`); the dashboard's offers for both and with no owner; Record's own start of
+`record --card --no-view` in card mode with the label `ui-recording`; Combat's and EXP's words when no brain runs.
+G6b.1 and G6b.2 need no card; for the rest ask the user as step 6a does. Stop rules 2, 5, 8, 9."
 
 **Step 7.** "You are the executor of PLAN-dashboard.md step 7 (the edit mode). Read M3-M4, D2's board and
 `tools\dash\layout\proto_grid.py` (drag, snap, swap, save / restore are in it). Build the settings button, the edit
