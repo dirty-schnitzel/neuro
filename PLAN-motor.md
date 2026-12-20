@@ -1,16 +1,16 @@
 # PLAN-motor: the execution layer - humanized input
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
+- **Plan:** motor - DONE 2026-12-20 (APPROVED 2026-11-29; amended 2026-12-06, 2026-12-10 and 2026-12-19)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-20 15:25 (the plan manager)
+- **Updated:** 2026-12-20 16:20 (the plan manager)
 - **Now:** the plan is DONE - M5 closed 2026-12-20 ("Step M5": every row met but the held key and the run's median gap, both ACCEPTED by the user as explained, "(a)")
 - **Running:** nobody (M5's executor ended 2026-12-20)
 - **Waiting on the user:** whether a hunt runs on the second PC (decided after M5: the steps' section)
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
-- **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
-- **Next:** after M5 the plan is done; whether a hunt runs on the second PC is decided then (the steps' section)
-- **Touches other plans:** M4b changed `neuro/motor/motor.py` (`Motor.lateness`, 0 on the host: the stream identical to the digit); PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Needs:** nothing
+- **Next:** no step of this plan; a hunt on the second PC, if wanted, is its own plan session (a forwarder inside the bot's process, PLAN-utility's live gates there, the reaction's share of the card's lateness, PLAN-card-perception step 4's kills graded again with L)
+- **Touches other plans:** M5 found for PLAN-utility ("Step M5", "Found, not fixed"): the style draws a negative chord offset, the part `back` can start under a platform, a server echo of the MP reads as one more cast; M4b changed `neuro/motor/motor.py` (`Motor.lateness`, 0 on the host: the stream identical to the digit); PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
 - **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a, M4b, M5 = phase 2, 2026-12-20 (reports: still in this file)
 <!-- /status -->
 
