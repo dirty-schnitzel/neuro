@@ -4,14 +4,14 @@
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20
-- **Now:** D-6 - BUILT and COMMITTED 2026-12-20; its live run READ 2026-12-21: touches a kill 0.58 against D-4's 0.18-0.26 (p 0.01-0.02) - STOPPED for the user ("Step D-6, the live run")
-- **Running:** the D-6 executor session, waiting on the user
-- **Waiting on the user:** 1. D-6: an offline A/B of the run's ticks (D-5's brain beside D-6's) and / or a second live run. 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
+- **Now:** DONE - D-6 CLOSED by the user 2026-12-21 (2bc27c4; its live run's touch rise mostly the place, by the A/B: "Step D-6, the live run")
+- **Running:** nobody
+- **Waiting on the user:** 1. Whether D-6's arena (0.863 / 0.210 / 0.202) and open loop (426 / 455 / 330) become 2b-2's references. 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
 - **Blocked by:** nothing
-- **Needs:** nothing now; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
-- **Next:** after D-6 the plan is done: PLAN-utility's 2b-2 follows (D-6: the hop back onto the mob after a step; an approach through a mob that is not its target - Opus high, its prompt under "Session prompts")
+- **Needs:** nothing
+- **Next:** nothing in this plan: PLAN-utility's 2b-2 follows (its prompt in PLAN-utility.md, "Session prompts")
 - **Touches other plans:** PLAN-utility (the same brain code and style file; its 2b-2 waits for this plan and holds three of D-4's findings); PLAN-dashboard takes `utility-build` in at each of its steps' start
-- **Done:** D-1, D-2, D-3, D-4, D-5 (reports: still in this file; to `docs/plans/damage/` on the user's word)
+- **Done:** D-1, D-2, D-3, D-4, D-5, D-6 (reports: still in this file; to `docs/plans/damage/` on the user's word)
 <!-- /status -->
 
 ## Decisions in force
@@ -728,7 +728,10 @@ Nothing of the fix built. Two measurements by subagents (Opus, medium), each re-
   jump key and not one let go 0.065 s or more before (the run-analyst, item 1) - against `game.kick_s` 0.0225 s AFTER it, fitted on
   the user's keyboard: on the bot's key path the kick's moment reads earlier. The place: 0.87 mobs at our height a tick (D-4 0.51),
   exposure 2.05 s a kill (1.30), 104 s on slopes, Stump 26's 6 touches in 21 s.
-- **Where the step stands (2026-12-21): the user's word on closing it** (the report of 2026-12-21).
+- **CLOSED by the user 2026-12-21 ("close D-6 as it is").** The build stays as committed (2bc27c4). Placed on PLAN-utility's 2b-2
+  list (dated 2026-12-21): the jump's kick on the bot's own key path; an approach whose target walks away; the Motor's turn is not
+  the user's (for PLAN-motor). **PLAN-damage is DONE: D-1 to D-6.** Not answered: whether the arena's game should know the lip;
+  whether D-6's arena (0.863 / 0.210 / 0.202) and open loop (426 / 455 / 330) become the references.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
