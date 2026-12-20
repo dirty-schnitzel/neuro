@@ -57,6 +57,25 @@ rows and its own verdict (`back_passes`) beside the gate's; each BackShot of the
 NOT PLAYED: a row whose part was not in the list asked (check.json `list`; `--only back`) is not judged (None) and
 does not count in the verdict: held (`held`), the run's two (`shots`), walk (`walk`), hop (`walk_jumps`), the part
 `back`'s (`back`). A run older than the part had M3's list.
+A CARD RUN (PLAN-motor step M5; `motor-check --card`, check.json `card`): the rows as M5 states them. Every frame's
+time = its arrival - the run's L (the part `late`'s looks too: one clock); the keys' "sent" times as they are; no
+hook. Changed rows (`md_card` prints them):
+  take-off   the presses after the part `late` (its 12 measured L), judged strictly (the user, 2026-12-20): the look
+             before the key (on the moved clock) seen and `stand`, under 0.1 s old; no swing running; up / down not
+             held; us seen on every look to the take-off (else: left out for a lost tag, <= 10 %, stop rule 9); a
+             flight that rises under 30 px in 0.5 s is a knock-back, left out. >= 95 % within the median +- (a period
+             + 0.02 s); the median within 0.030 s of the host's lag (the part `late`'s median - its L: L + 0.038 on
+             the arrival clock).
+  cast       the window 0.35 s + a period on the moved clock = + L from the key to the look's arrival.
+  held       4 or 5 MP steps for the 4 casts (a fifth: a cast begun at the key-up, counted to the key-up + the window,
+             listed with its time), the MEAN gap within 0.05 s of `us.swing_s`.
+  run gap    the median inside one run's p5-p95 at the tier (RUN_BAND: M3's table of 100 runs, decision D4).
+  tick       on the looks' arrivals; n x R^2 <= 4.6; the key-downs' and key-ups' own beside it.
+  arrival    (new; stop rule 11) `arrival_row`: the run's first key and the first after its longest pause have their
+             effect, no two judged presses in a row without.
+  nothing down  also: every key's last event in the Motor's log an up; no movement on the last 2 s of looks.
+  back       PLAN-utility 2a's rows, not M5's gate (A after the jump key on the Motor's own log).
+Reported: key sent -> first air look on the arrival clock, the frame's age, the tick, the looks a second.
 THE CAST MODEL (the game's rule, PLAN-motor E4): an attack key-down with no swing running begins a cast; while
 the key stays down (the profile's `hold`) another begins at each swing's end; a swing lasts `us.swing_s`.
 
@@ -95,6 +114,20 @@ ROW_PART = {"held": "held", "run_order": "shots", "run_gap": "shots", "walk": "w
             "back_hop": "back", "back_floor": "back", "back_a_after": "back", "back_confirmed": "back",
             "back_side": "back"}                                            # a row -> the part it is judged on
 BACK_ROWS = ("back_hop", "back_floor", "back_a_after", "back_confirmed", "back_side")
+CAST_PARTS = ("shots", "ground", "held", "back")            # the parts that press the attack key
+# ---- a card run (PLAN-motor step M5; check.json `card`): the rows as M5 states them
+CARD = {"stand_age_s": 0.1,         # "standing": the look before the key under this old (m5_lag_check.py's strict judge)
+        "hop_px": 30.0, "peak_s": 0.5,  # a take-off whose flight rises less than this in this long: a knock-back, not a hop
+        "median_s": 0.030,          # the take-off median within this of L + the host's lag (the user, 2026-12-20)
+        "lost_share": 0.10,         # the presses left out for a lost tag (stop rule 9)
+        "tick_nr2": 4.6,            # the live rows' tick-phase bound (the user, 2026-12-13)
+        "still_s": 2.0, "still_px": 1.0,    # nothing down: no movement (a read step under 1 px is none) on the last 2 s
+        "still_looks": 30,
+        "effect_px": 2.0,           # a walk key's effect: our x moved this far
+        "walk_effect_s": 0.2}       # ... by its key-up (at least this long after its key-down) + a look
+# the run's median cast -> cast gap: one run's own p5-p95 at a tier, M3's table of 100 simulated runs (PLAN-motor "Step
+# M3", decision D4) - keyed by the swing, for the style target it was drawn at (swing + the style's two gaps)
+RUN_BAND = {0.75: {"want": 0.9076, "band": (0.886, 0.962)}}
 
 
 # ============================================================================================================ read
@@ -102,16 +135,29 @@ def jsonl(path: Path) -> list:
     return [json.loads(s) for s in path.read_text(encoding="utf-8").splitlines() if s.strip()]
 
 
+def card_L(ck: dict):
+    """A card run's lateness L (check.json `card`), None for a run on the host."""
+    return (ck.get("card") or {}).get("lateness")
+
+
 def read(run: Path) -> dict:
+    """A card run (check.json `card` with its L): every frame's time = its arrival - the run's L (the part `late`'s and
+    `settle`'s looks too, whose `obs.t` is their arrival: one clock for the whole run); `arrival` kept beside it."""
     run = Path(run)
+    ck = json.loads((run / "check.json").read_text(encoding="utf-8"))
+    L = card_L(ck)
     frames = []
     for r in jsonl(run / "ticks.jsonl"):
-        u, c = r["timings"].get("us") or {}, r["timings"].get("check") or {}
-        frames.append({"t": r["obs"]["t"], "seen": bool(u.get("seen")), "place": u.get("place"), "x": u.get("x"),
+        tm = r["timings"]
+        u, c = tm.get("us") or {}, tm.get("check") or {}
+        arr = tm.get("arrival")
+        frames.append({"t": r["obs"]["t"] if L is None or arr is None else arr - L, "arrival": arr,
+                       "seen": bool(u.get("seen")), "place": u.get("place"), "x": u.get("x"),
                        "y": u.get("y"), "node": u.get("node"), "mp": (u.get("mp") or [None])[0],
-                       "phase": c.get("phase"), "attempt": c.get("attempt")})
+                       "phase": c.get("phase"), "attempt": c.get("attempt"), "mode": r.get("mode"),
+                       "age_ms": tm.get("age_ms"), "tick_ms": tm.get("tick_ms")})
     hook = run / "hook.jsonl"
-    return {"check": json.loads((run / "check.json").read_text(encoding="utf-8")), "keys": jsonl(run / "keys.jsonl"),
+    return {"check": ck, "keys": jsonl(run / "keys.jsonl"),
             "hook": jsonl(hook) if hook.exists() else None, "frames": frames}
 
 
@@ -128,11 +174,13 @@ def presses(events: list) -> dict:
     return {k: sorted(v) for k, v in out.items()}
 
 
-def cast_model(att: list, swing: float, holds: bool) -> tuple:
-    """The attack presses [(d, u)] -> (casts [(t, press index, begun by the key-down)], the presses inside a swing)."""
+def cast_model(att: list, swing: float, holds: bool, end: float | None = None) -> tuple:
+    """The attack presses [(d, u)] -> (casts [(t, press index, begun by the key-down)], the presses inside a swing).
+    A press never let go in the log (u None) is held to `end` (the run's last look; none given: its own key-down) -
+    held to infinity it cast forever (2026-12-20: a test that took a key-up out grew to 87 GB)."""
     casts, inside, until = [], [], -math.inf
     for i, (d, u) in enumerate(att):
-        u = math.inf if u is None else u
+        u = max(d, d if end is None else end) if u is None else u
         if d >= until - 1e-9:
             t, by = d, True
         elif holds and u > until:
@@ -183,6 +231,7 @@ class Frames:
         self.x = np.array([nan if f["x"] is None else f["x"] for f in frames], float)
         self.y = np.array([nan if f["y"] is None else f["y"] for f in frames], float)
         self.mp = [f["mp"] for f in frames]
+        self.arrival = np.array([nan if f.get("arrival") is None else f["arrival"] for f in frames], float)
 
     def before(self, t: float):
         """The last frame at or before t, None when there is none."""
@@ -310,21 +359,184 @@ def tick_phase(events: list, ticks) -> dict:
     return {"n": n, "R": round(R, 4), "bound": round(math.sqrt(3 / n), 4), "nR2": round(n * R * R, 3)}
 
 
+# ============================================================================================================ a card run
+def held_at(P: dict, key, t: float) -> bool:
+    return any(dd <= t < (math.inf if u is None else u) for dd, u in P.get(key, ()))
+
+
+def takeoff_card(F: Frames, ck: dict, jumps: list, P: dict, roles: dict, swinging, period: float):
+    """M5's take-off row (the module's text, "A CARD RUN") -> (the row, met, the judged cases as the host's)."""
+    card, late = ck["card"], ck["card"].get("late") or {}
+    L = card["lateness"]
+    host = None if late.get("median_s") is None or late.get("L") is None else late["median_s"] - late["L"]
+    late_keys = [j["key"] for j in late.get("jumps", []) if j.get("key") is not None]
+    skipped = {"the part `late`'s own (L's)": 0, "not seen standing on the look before": 0, "a swing running": 0,
+               "up / down held": 0, "us not seen on a look before the take-off (a lost tag)": 0,
+               "a knock-back, not a hop": 0}
+    lost, knocks, cases = [], [], []
+    for dn, up in jumps:
+        if any(abs(dn - k) < 0.002 for k in late_keys):
+            skipped["the part `late`'s own (L's)"] += 1
+            continue
+        i = F.before(dn)
+        if not (i is not None and F.stand[i] and dn - F.t[i] <= CARD["stand_age_s"]):
+            skipped["not seen standing on the look before"] += 1
+            continue
+        if swinging(dn):
+            skipped["a swing running"] += 1
+            continue
+        if held_at(P, roles.get("up"), dn) or held_at(P, roles.get("down"), dn):
+            skipped["up / down held"] += 1
+            continue
+        fl = flight(F, dn)
+        end = F.t[fl["j"]] if fl is not None else dn + TAKEOFF_S
+        span = (F.t > dn) & (F.t <= end)
+        if not F.seen[span].all():
+            skipped["us not seen on a look before the take-off (a lost tag)"] += 1
+            lost.append(r4(dn))
+            continue
+        if fl is not None:
+            k = np.nonzero((F.t >= F.t[fl["j"]]) & (F.t <= F.t[fl["j"]] + CARD["peak_s"]) & F.seen)[0]
+            rise = float(F.y[i] - np.nanmin(F.y[k])) if len(k) else 0.0
+            if rise < CARD["hop_px"]:
+                skipped["a knock-back, not a hop"] += 1
+                knocks.append({"t": r4(dn), "rise_px": r4(rise)})
+                continue
+        cases.append({"t": r4(dn), "phase": F.phase(dn), "lag": None if fl is None else r4(fl["lag"]), "fl": fl})
+    lags = [c["lag"] for c in cases if c["lag"] is not None]
+    m = med(lags)
+    band = period + GATE["takeoff_band_s"]
+    for c in cases:
+        c["ok"] = c["lag"] is not None and m is not None and abs(c["lag"] - m) <= band
+    share = sum(c["ok"] for c in cases) / len(cases) if cases else None
+    lost_share = len(lost) / (len(cases) + len(lost)) if cases or lost else None
+    off = None if m is None or host is None else m - host
+    row = {"presses": len(jumps), "judged": len(cases), "skipped": skipped, "passed": sum(c["ok"] for c in cases),
+           "share": r4(share), "median_lag_s": r4(m), "band_s": r4(band), "lags": spread(lags),
+           "host_lag_s": r4(host), "L_s": r4(L), "median_off_s": r4(off), "median_bound_s": CARD["median_s"],
+           "median_lag_arrival_s": None if m is None else r4(m + L),
+           "lost_tag": lost, "lost_share": r4(lost_share), "lost_bound": CARD["lost_share"], "knock_backs": knocks,
+           "failed": [{k: c[k] for k in ("t", "phase", "lag")} for c in cases if not c["ok"]]}
+    ok = bool(cases) and share >= GATE["takeoff_share"] and off is not None and abs(off) <= CARD["median_s"] \
+        and lost_share <= CARD["lost_share"]
+    return row, ok, cases
+
+
+def still_at_end(F: Frames, keys: list) -> tuple:
+    """Nothing down at the end: (the Motor's log - each key's last event an up -, no movement on the last
+    CARD["still_s"] of looks)."""
+    last = {}
+    for e in sorted(keys, key=lambda e: e["t"]):
+        last[e["key"]] = e["down"]
+    log = {"down_at_its_end": sorted(k for k, dn in last.items() if dn)}
+    if not len(F.t):
+        return log, {"ok": False, "why": "no looks"}
+    k = np.nonzero((F.t >= F.t[-1] - CARD["still_s"]) & F.seen)[0]
+    moved = float(max(np.ptp(F.x[k]), np.ptp(F.y[k]))) if len(k) else None
+    ok = len(k) >= CARD["still_looks"] and moved is not None and moved < CARD["still_px"]
+    return log, {"looks_seen": int(len(k)), "moved_px": r4(moved), "bound_px": CARD["still_px"],
+                 "modes": sorted({str(F.f[i]["mode"]) for i in k}), "ok": ok}
+
+
+def arrival_row(F: Frames, keys: list, roles: dict, casts: list, swinging, cost: int, win: float) -> dict:
+    """Arrival, from the picture (stop rule 11): each key-down whose effect the picture must show - a jump key made
+    standing (a take-off), a walk key made standing with no swing running and no other walk key down (our x moves
+    CARD["effect_px"]), an attack key that begins a cast with MP for it (its MP step) - judged; the run's first key and
+    the first key after its longest pause (the first such judged press from there), and no two judged presses in a
+    row without their effect."""
+    key_role = {k: r for r, k in roles.items()}
+    P = presses(keys)
+    starts = {round(t, 6) for t, _, by in casts if by}
+    out = []
+    for key, prs in P.items():
+        for dn, up in prs:
+            out.append({"t": dn, "up": up, "key": key, "role": key_role.get(key, key)})
+    out.sort(key=lambda p: p["t"])
+    reasons = {}
+    for p in out:
+        dn, up, role = p["t"], p["up"], p["role"]
+        i = F.before(dn)
+        standing = i is not None and F.stand[i] and dn - F.t[i] <= STAND_AGE_S
+        eff, why = None, None
+        if role == "jump":
+            eff, why = (flight(F, dn) is not None, None) if standing else (None, "a jump key not made standing")
+        elif role in ("left", "right"):
+            other = roles.get(OTHER[role])
+            if not standing or swinging(dn) or held_at(P, other, dn):
+                why = "a walk key not made standing, in a swing, or with the other walk key down"
+            else:
+                end = max(dn + CARD["walk_effect_s"], dn if up is None else up) + 0.1
+                k = np.nonzero((F.t > dn) & (F.t <= end) & F.seen)[0]
+                eff = bool(len(k)) and bool(np.nanmax(np.abs(F.x[k] - F.x[i])) >= CARD["effect_px"])
+        elif role == "attack":
+            have = F.mp_at(dn)
+            if round(dn, 6) not in starts or have is None or have < cost:
+                why = "an attack key in a swing or without MP for a cast"
+            else:
+                eff = any(s[1] == -cost and dn < s[0] <= dn + win for s in F.mp_steps())
+        else:
+            why = f"a key whose effect this grader does not read ({role})"
+        p.update(effect=eff, t=r4(dn), up=r4(up))
+        if why:
+            reasons[why] = reasons.get(why, 0) + 1
+    judged = [p for p in out if p["effect"] is not None]
+    ev = sorted(e["t"] for e in keys)
+    gaps = [(b - a, b) for a, b in zip(ev, ev[1:])]
+    pause, after = max(gaps) if gaps else (0.0, ev[0] if ev else 0.0)
+    first = judged[0] if judged else None
+    after_pause = next((p for p in judged if p["t"] >= r4(after) - 1e-9), None)
+    pairs = [[a, b] for a, b in zip(judged, judged[1:]) if not a["effect"] and not b["effect"]]
+    ok = first is not None and first["effect"] and after_pause is not None and after_pause["effect"] and not pairs
+    return {"presses": len(out), "judged": len(judged), "with_effect": sum(1 for p in judged if p["effect"]),
+            "not_judged": reasons, "first": first, "the_runs_first_key": out[0] if out else None,
+            "longest_pause_s": r4(pause), "after_the_longest_pause": after_pause,
+            "without_effect": [p for p in judged if not p["effect"]], "two_in_a_row": pairs, "ok": bool(ok)}
+
+
+def card_numbers(F: Frames, ck: dict, cases: list, L: float) -> dict:
+    """Reported, not gated: key -> first air look on the arrival clock, the frame's age, the tick, the looks."""
+    late = ck["card"].get("late") or {}
+    late_lags = [j["lag"] for j in late.get("jumps", []) if j.get("lag") is not None]
+    later = [c["lag"] + L for c in cases if c["lag"] is not None]
+    allx = np.asarray(late_lags + later, float)
+    pct = (lambda v: {"n": int(len(v)), "p10": r4(np.percentile(v, 10)), "p50": r4(np.percentile(v, 50)),
+                      "p90": r4(np.percentile(v, 90)), "max": r4(v.max())} if len(v) else {"n": 0})
+    run = [f for f in F.f if f.get("mode") != "after" and f.get("arrival") is not None]
+    arr = np.array([f["arrival"] for f in run], float)
+    period = ck["period"]
+    gaps = np.diff(arr) if len(arr) > 1 else np.array([])
+    q = (lambda name: (lambda v: {"p50": r4(np.percentile(v, 50)), "p99": r4(np.percentile(v, 99)), "n": int(len(v))}
+                       if len(v) else {"n": 0})(np.asarray([f[name] for f in run if f.get(name) is not None], float)))
+    return {"L_s": r4(L), "rate": r4(ck["card"].get("rate")), "late": {k: late.get(k) for k in ("n", "took_off", "median_s",
+            "min_s", "max_s", "L")}, "key_to_first_air_look_s": pct(allx), "part_late_s": pct(np.asarray(late_lags, float)),
+            "later_presses_s": pct(np.asarray(later, float)), "age_ms": q("age_ms"), "tick_ms": q("tick_ms"),
+            "looks_a_second": r4((len(arr) - 1) / (arr[-1] - arr[0])) if len(arr) > 1 else None,
+            "late_ticks": int((gaps > 1.5 * period).sum()), "looks": int(len(arr)),
+            "numbers": ck["card"].get("numbers"), "guard": ck["card"].get("guard")}
+
+
 def grade(d: dict) -> dict:
     ck, F = d["check"], Frames(d["frames"])
     facts, roles, period, cost, link = ck["facts"], ck["roles"], ck["period"], ck["cost"], ck["link_ms"] / 1000.0
     swing, jk, ak = facts["us.swing_s"], roles["jump"], roles["attack"]
     P = presses(d["keys"])
     att, jumps = P.get(ak, []), P.get(jk, [])
-    casts, inside = cast_model(att, swing, ck["attack_holds"])
+    last_t = [float(F.t[-1])] if len(F.t) else []
+    casts, inside = cast_model(att, swing, ck["attack_holds"],
+                               end=max(last_t + [e["t"] for e in d["keys"]] + [0.0]))
     rows, met = {}, {}
 
     def swinging(t):
         return any(c <= t < c + swing - 1e-9 for c, _, _ in casts)
 
+    L = card_L(ck)
+    card = L is not None
+
     # ---- take-off
     cases, skipped = [], {"in the air or not seen standing": 0, "a swing running": 0}
-    for dn, up in jumps:
+    if card:
+        rows["takeoff"], met["takeoff"], cases = takeoff_card(F, ck, jumps, P, roles, swinging, period)
+    for dn, up in ([] if card else jumps):
         i = F.before(dn)
         standing = i is not None and F.stand[i] and dn - F.t[i] <= STAND_AGE_S
         if not standing:
@@ -334,16 +546,19 @@ def grade(d: dict) -> dict:
         else:
             fl = flight(F, dn)
             cases.append({"t": r4(dn), "phase": F.phase(dn), "lag": None if fl is None else r4(fl["lag"]), "fl": fl})
-    lags = [c["lag"] for c in cases if c["lag"] is not None]
-    m = med(lags)
-    band = period + GATE["takeoff_band_s"]
-    for c in cases:
-        c["ok"] = c["lag"] is not None and abs(c["lag"] - m) <= band
-    share = sum(c["ok"] for c in cases) / len(cases) if cases else None
-    rows["takeoff"] = {"presses": len(jumps), "judged": len(cases), "skipped": skipped, "passed": sum(c["ok"] for c in cases),
-                       "share": r4(share), "median_lag_s": r4(m), "band_s": r4(band), "lags": spread(lags),
-                       "failed": [{k: c[k] for k in ("t", "phase", "lag")} for c in cases if not c["ok"]]}
-    met["takeoff"] = bool(cases) and share >= GATE["takeoff_share"] and m is not None and m <= GATE["takeoff_median_s"]
+    if not card:
+        lags = [c["lag"] for c in cases if c["lag"] is not None]
+        m = med(lags)
+        band = period + GATE["takeoff_band_s"]
+        for c in cases:
+            c["ok"] = c["lag"] is not None and abs(c["lag"] - m) <= band
+        share = sum(c["ok"] for c in cases) / len(cases) if cases else None
+        rows["takeoff"] = {"presses": len(jumps), "judged": len(cases), "skipped": skipped,
+                           "passed": sum(c["ok"] for c in cases), "share": r4(share), "median_lag_s": r4(m),
+                           "band_s": r4(band), "lags": spread(lags),
+                           "failed": [{k: c[k] for k in ("t", "phase", "lag")} for c in cases if not c["ok"]]}
+        met["takeoff"] = bool(cases) and share >= GATE["takeoff_share"] and m is not None \
+            and m <= GATE["takeoff_median_s"]
 
     # ---- cast: an MP step after the attack presses that begin a cast
     steps = F.mp_steps()
@@ -367,6 +582,8 @@ def grade(d: dict) -> dict:
                     "passed": len(okc), "share": r4(cshare), "window_s": r4(win), "cost": cost,
                     "lags": spread([c["lag"] for c in okc]), "failed": [c for c in ccases if c["lag"] is None]}
     met["cast"] = bool(ccases) and cshare >= GATE["cast_share"]
+    if card:                                                # the frames are moved by L: the row's 0.35 + a period + L
+        rows["cast"]["window_on_the_arrival_clock_s"] = r4(win + L)
 
     # ---- the list as played: the last try of each part
     last = {}
@@ -391,14 +608,26 @@ def grade(d: dict) -> dict:
             continue
         i = att.index(pr[0])
         mine = [t for t, pi, _ in casts if pi == i]
-        got = [s[0] for s in steps if s[1] == -cost and pr[0][0] < s[0] <= (mine[-1] if mine else pr[0][0]) + win]
+        last = mine[-1] if mine else pr[0][0]
+        if card and pr[0][1] is not None:                   # a cast begun at the key-up (the race: "Step M4a")
+            last = max(last, pr[0][1])
+        got = [s[0] for s in steps if s[1] == -cost and pr[0][0] < s[0] <= last + win]
         gaps = [b - a for a, b in zip(got, got[1:])]
-        ok = len(got) == len(mine) == len(g["casts"]) and all(abs(x - swing) <= GATE["held_s"] for x in gaps)
+        asked = len(g["casts"])
+        if card:                                            # 4 or 5 steps for 4 casts, the mean gap (the user, 2026-12-20)
+            ok = len(mine) == asked and len(got) in (asked, asked + 1) and bool(gaps) \
+                and abs(float(np.mean(gaps)) - swing) <= GATE["held_s"]
+        else:
+            ok = len(got) == len(mine) == asked and all(abs(x - swing) <= GATE["held_s"] for x in gaps)
         hok &= ok
         hrow["cases"].append({"key_down": r4(pr[0][0]), "key_up": r4(pr[0][1]), "casts_modelled": len(mine),
                               "mp_steps": len(got), "gaps_s": [r4(x) for x in gaps], "mean_gap_s": r4(np.mean(gaps)) if gaps else None,
-                              "first_step_lag_s": r4(got[0] - pr[0][0]) if got else None, "ok": ok})
+                              "first_step_lag_s": r4(got[0] - pr[0][0]) if got else None, "ok": ok,
+                              **({"fifth_step_s": r4(got[-1]), "fifth_step_arrival_s": r4(got[-1] + L)}
+                                 if card and len(got) == asked + 1 else {})})
     hrow["want_s"] = swing
+    hrow["rule"] = ("4 or 5 MP steps for the 4 casts, the mean gap within 0.05 s of the swing" if card
+                    else "as many steps as casts, every gap within 0.05 s of the swing")
     rows["held"] = hrow
     met["held"] = hok
 
@@ -430,6 +659,15 @@ def grade(d: dict) -> dict:
                    "style_n": sg.get("n"), "mid_flight_jump_presses": extra, "attack_key_first": int(attack_first)}
     met["run_order"] = len(gaps) >= 3 and not early
     met["run_gap"] = len(gaps) >= 3 and want is not None and abs(med(gaps) - want) <= GATE["run_s"]
+    if card:                                                # one run's own p5-p95 at this tier (decision D4)
+        tb = RUN_BAND.get(round(swing, 3))
+        if tb is None or want is None or abs(want - tb["want"]) > 0.002:
+            rows["run"]["band_s"] = None
+            rows["run"]["band_why"] = f"no table of 100 runs for the swing {swing} and the style's target {r4(want)}"
+            met["run_gap"] = False
+        else:
+            rows["run"]["band_s"] = list(tb["band"])
+            met["run_gap"] = len(gaps) >= 3 and tb["band"][0] <= med(gaps) <= tb["band"][1]
 
     # ---- measured against calculated (stop rule 10)
     w = walk_speed(F, P)
@@ -474,7 +712,8 @@ def grade(d: dict) -> dict:
     backs = [g for g in G if g["phase"] == "back" and g["kind"] == "BackShot" and not g["refused"]]
     want = ck.get("back_shots") or 0
     quarter, after_s = GATE["back_hop"] * facts["us.hop_px"], ck.get("back_after_s")
-    hook_p = presses([e for e in d["hook"] if not e.get("end")]) if d["hook"] else None
+    hook_p = presses([e for e in d["hook"] if not e.get("end")]) if d["hook"] else P if card else None
+    # (a card run has no hook - the board's keys go to the other PC: the Motor's own log, named in the row)
     case_at, cast_at = {c["t"]: c for c in cases}, {c["t"]: c for c in ccases}
     hops, lands, turns, conf, eye = [], [], [], [], []
     for n, g in enumerate(backs, 1):
@@ -535,7 +774,8 @@ def grade(d: dict) -> dict:
     rows["back_floor"] = {"judged": len(lands), "on_floor": sum(x["ok"] for x in lands), "level_px": LEVEL_PX,
                           "failed": [x for x in lands if not x["ok"]]}
     met["back_floor"] = full and all(x["ok"] for x in lands)
-    rows["back_a_after"] = {"stream": "the hook's" if hook_p is not None else "none (no hook log)", "min_s": after_s,
+    rows["back_a_after"] = {"stream": "the hook's" if d["hook"] else "the Motor's own (a card run: no hook)" if card
+                            else "none (no hook log)", "min_s": after_s,
                             "judged": len(turns), "passed": sum(x["ok"] for x in turns),
                             "a_after_s": spread([x["a_after_s"] for x in turns if "a_after_s" in x]),
                             "failed": [x for x in turns if not x["ok"]]}
@@ -551,9 +791,17 @@ def grade(d: dict) -> dict:
     met["back_side"] = None                                 # the user's eye
 
     # ---- the tick phase
-    tp = tick_phase(d["keys"], F.t)
-    rows["tick"] = {**tp, "hook": tick_phase(d["hook"], F.t) if d["hook"] else None}
-    met["tick"] = tp["n"] > 0 and tp["nR2"] <= GATE["tick_nr2"]
+    if card:                                                # the loop's ticks are the looks' ARRIVALS (the real clock)
+        ticks = F.arrival[~np.isnan(F.arrival)]
+        tp = tick_phase(d["keys"], ticks)
+        rows["tick"] = {**tp, "hook": None, "bound_nR2": CARD["tick_nr2"],
+                        "downs": tick_phase([e for e in d["keys"] if e["down"]], ticks),
+                        "ups": tick_phase([e for e in d["keys"] if not e["down"]], ticks)}
+        met["tick"] = tp["n"] > 0 and tp["nR2"] <= CARD["tick_nr2"]
+    else:
+        tp = tick_phase(d["keys"], F.t)
+        rows["tick"] = {**tp, "hook": tick_phase(d["hook"], F.t) if d["hook"] else None}
+        met["tick"] = tp["n"] > 0 and tp["nR2"] <= GATE["tick_nr2"]
 
     # ---- the board, the lateness, nothing down
     bl = ck.get("board_line") or ""
@@ -578,6 +826,13 @@ def grade(d: dict) -> dict:
     late = (ck.get("late_ms") or {}).get("p99")
     met["late"] = late is not None and late <= GATE["late_p99_ms"]
     met["nothing_down"] = ck.get("held_at_end") == [] and not ck.get("held_at_exit") and not closed
+    if card:
+        rows["board"]["motors_log"], rows["board"]["still"] = still_at_end(F, d["keys"])
+        met["nothing_down"] = met["nothing_down"] and not rows["board"]["motors_log"]["down_at_its_end"] \
+            and rows["board"]["still"]["ok"]
+        rows["arrival"] = arrival_row(F, d["keys"], roles, casts, swinging, cost, win)
+        met["arrival"] = rows["arrival"]["ok"]
+        rows["card"] = card_numbers(F, ck, cases, L)
 
     # ---- the list, and like the user (reported)
     want_list = {}
@@ -605,13 +860,16 @@ def grade(d: dict) -> dict:
         c.pop("fl", None)
     asked = ck.get("list") or M3_LIST                       # (a run older than the part `back`: M3's list)
     not_played = [k for k, part in ROW_PART.items() if part not in asked]
+    if not set(CAST_PARTS) & set(asked):                    # (no part of the list casts: M4b's `--only walk ... `)
+        not_played.append("cast")
     for k in not_played:
         met[k] = None
     back = [met[k] for k in BACK_ROWS if met[k] is not None]
+    gated = {k: v for k, v in met.items() if v is not None and not (card and k in BACK_ROWS)}   # M5's: not `back`'s
     return {"run": {k: ck.get(k) for k in ("character", "profile", "map", "style", "bot_fps", "board", "link_ms", "skill",
                                            "cost", "status")},
-            "facts": facts, "rows": rows, "met": met, "not_played": not_played,
-            "passes": all(v for k, v in met.items() if v is not None),
+            "card": card, "L": L, "facts": facts, "rows": rows, "met": met, "not_played": not_played,
+            "passes": all(gated.values()),
             "back_passes": None if "back" not in asked else all(back)}
 
 
@@ -631,7 +889,93 @@ def seen_minus_sent(P: dict, S: dict) -> dict:
 
 
 # ============================================================================================================ report
+def md_card(res: dict) -> str:
+    """PLAN-motor step M5's table: a card run's rows as M5 states them."""
+    R, M, f, NP = res["rows"], res["met"], res["facts"], res.get("not_played", [])
+    ok = lambda k: "not played" if k in NP else "by the user's eye" if M[k] is None else ("met" if M[k] else "**MISSED**")     # noqa: E731
+    t, c, h, r, w, a, hp, tk, b, ar, cd = (R[k] for k in ("takeoff", "cast", "held", "run", "walk", "air", "hop", "tick",
+                                                          "board", "arrival", "card"))
+    pc = lambda x: "-" if x is None else f"{100 * x:.1f} %"         # noqa: E731
+    s = lambda d: "n 0" if not d or not d.get("n") else f"{d['median']} ({d['min']}..{d['max']}, n {d['n']})"   # noqa: E731
+    p = lambda d: "n 0" if not d or not d.get("n") else f"{d['p10']} / {d['p50']} / {d['p90']} / {d['max']} (n {d['n']})"  # noqa: E731
+    hc = "; ".join(f"{x.get('mp_steps')} steps of {x.get('casts_modelled')} casts, gaps {x.get('gaps_s')}, mean "
+                   f"{x.get('mean_gap_s')}" + (f" - a fifth at {x['fifth_step_s']} s (its frames: arrival "
+                                               f"{x['fifth_step_arrival_s']} s)" if "fifth_step_s" in x else "")
+                   if "gaps_s" in x else x["why"] for x in h["cases"]) or "no held shot played"
+    run, L = res["run"], res["L"]
+    fe = lambda x: "none" if x is None else f"{x['role']} at {x['t']} s: " + ("its effect seen" if x["effect"] else "NO EFFECT")  # noqa: E731
+    out = [f"## Step M5's run: {run['character']} on map {run['map']} through the card, L = {r4(L)} s (the part `late`), "
+           f"style {run['style']}, {run['bot_fps']} looks a second - status `{run['status']}`", "",
+           "Every frame's time is its arrival less L (the part `late`'s looks too); the keys' times are their \"sent\" "
+           "times.", "",
+           "| Row | Gate (from this character's facts and this run's L) | The run | |", "|---|---|---|---|",
+           f"| a take-off after a jump press made standing, no swing running, us seen on every look to it (after the "
+           f"part `late`) | >= 95 % within the run's median lag +- {t['band_s']} s; the median within "
+           f"{t['median_bound_s']} s of the host's {t['host_lag_s']} (= L + {t['host_lag_s']} on the arrival clock); "
+           f"left out for a lost tag <= {pc(t['lost_bound'])} | {t['passed']} of {t['judged']} = {pc(t['share'])}; lag "
+           f"{s(t['lags'])} s, the median off by {t['median_off_s']} s; lost tag {len(t['lost_tag'])} = "
+           f"{pc(t['lost_share'])}; not judged: {t['skipped']} | {ok('takeoff')} |",
+           f"| an MP step of {c['cost']} after an attack press made with MP, no swing running | >= 95 % within "
+           f"{c['window_s']} s (+ L = {c.get('window_on_the_arrival_clock_s')} s from the key to the look's arrival) | "
+           f"{c['passed']} of {c['judged']} = {pc(c['share'])}; lag {s(c['lags'])} s; presses inside a swing "
+           f"{c['inside_a_swing']}, without MP {c['without_mp']} | {ok('cast')} |",
+           f"| the held key | {h['rule']} ({h['want_s']} s), {h['asked']} casts asked | {hc} | {ok('held')} |",
+           f"| the run of {r['shots']}: no jump key-down before the swing's end | 0 | "
+           f"{len(r['jump_down_before_the_swings_end'])}; the jump key goes down {s(r['jump_down_after_the_swings_end_s'])}"
+           f" s after it | {ok('run_order')} |",
+           f"| ... its median cast -> cast gap | inside {r.get('band_s') or r.get('band_why')} (one run's p5-p95 at "
+           f"this tier; the style's target {r['want_s']}) | {s(r['gap'])} s | {ok('run_gap')} |",
+           f"| the walk | {w['calculated']} px/s +- 3 % | {r4(w['value'])} px/s ({pc(w.get('off'))}; {w['n']} windows) "
+           f"| {ok('walk')} |",
+           f"| the air time | {a['calculated']} +- {GATE['air_s']} s | {a['value']} s by the parabola ({s(a['jumps'])}); "
+           f"by the tracker's frames {s(a['by_the_trackers_frames_s'])} | {ok('air')} |",
+           f"| a walking jump's distance | {hp['calculated']} px +- 8 % | {hp['value']} px ({pc(hp.get('off'))}; each "
+           f"{hp['hops']}) | {ok('hop')} |",
+           f"| the facing belief on every shot | the user's eye | {len(R['facing'])} shots listed below | {ok('facing')} |",
+           f"| the tick phase (on the looks' arrivals) | n x R^2 <= {tk['bound_nR2']} | n x R^2 {tk['nR2']} (R {tk['R']}, "
+           f"n {tk['n']}); the key-downs' {tk['downs']['nR2']}, the key-ups' {tk['ups']['nR2']} | {ok('tick')} |",
+           f"| arrival, from the picture | the run's first key and the first key after its longest pause have their "
+           f"effect; no two in a row without | first: {fe(ar['first'])}; after the longest pause ({ar['longest_pause_s']}"
+           f" s): {fe(ar['after_the_longest_pause'])}; {ar['with_effect']} of {ar['judged']} judged presses with their "
+           f"effect, two in a row without: {len(ar['two_in_a_row'])} | {ok('arrival')} |",
+           f"| the board's line (no proof of arrival) | 0 refused, dead-man 0 | {b['line'] or 'no board'} | {ok('board')} |",
+           f"| `late` p99 | <= {GATE['late_p99_ms']} ms | {b['late_ms']} | {ok('late')} |",
+           f"| nothing down at the end | none in the Motor's log; no movement on the last {CARD['still_s']} s of looks | "
+           f"at the list's end {b['held_at_end']}, at the exit {b['held_at_exit']}, down at the log's end "
+           f"{b['motors_log']['down_at_its_end']}; moved {b['still']['moved_px']} px on {b['still']['looks_seen']} "
+           f"looks ({b['still']['modes']}) | {ok('nothing_down')} |", ""]
+    L_ = R["list"]
+    out += [f"The list as played (the last try of each part): {L_['played']}; tries {L_['tries']}; refused {L_['refused']}; "
+            f"confirmed by the script {L_['confirmed']}; expected and not seen {L_['expected_not_seen'] or 'none'}; the 3 % "
+            f"lines {L_['fact_lines'] or 'none'}; facts that moved in the run {L_['facts_moved'] or 'none'}.", "",
+            f"**Reported, not gated:** key sent -> first air look (arrival) p10 / p50 / p90 / max: all judged "
+            f"{p(cd['key_to_first_air_look_s'])} s (the part `late` {p(cd['part_late_s'])}; later "
+            f"{p(cd['later_presses_s'])}) - the forwarded recording's 0.083 / 0.101 / 0.120 / 0.144; the frame's age "
+            f"{cd['age_ms']} ms; the tick {cd['tick_ms']} ms; {cd['looks_a_second']} looks a second, {cd['late_ticks']} "
+            f"late of {cd['looks']}; the card's rate {cd['rate']}; take-offs left out as knock-backs {t['knock_backs']}.", "",
+            "The shots, for the user's eye (asked = believed on every one: "
+            + ("yes" if all(x["asked"] == x["believed"] for x in R["facing"]) else "NO") + "): "
+            + ", ".join(f"{x['n']} {x['kind']} {x['at_s']} s {str(x['believed']).upper()}" for x in R["facing"]), "",
+            "**" + ("Every gated row of M5 is met (the facing row is the user's)." if res["passes"]
+                    else "MISSED: " + ", ".join(k for k, v in M.items() if v is False and k not in BACK_ROWS)) + "**"]
+    if NP:
+        out.append(f"\nNot played (their parts were not in the list asked), not judged: {', '.join(NP)}.")
+    for name, key in (("take-offs", "takeoff"), ("casts", "cast")):
+        if R[key]["failed"]:
+            out.append(f"\nThe {name} not passed: {R[key]['failed']}")
+    if ar["without_effect"]:
+        out.append(f"\nPresses without their effect: {ar['without_effect']}")
+    if r["jump_down_before_the_swings_end"]:
+        out.append(f"\nJump key-downs before the swing's end: {r['jump_down_before_the_swings_end']}")
+    if "back_hop" not in NP:
+        out += ["", "(The part `back` is PLAN-utility step 2a's, not M5's gate; A after the jump key on the Motor's own "
+                "log.)"] + md_back(res, ok, s)
+    return "\n".join(out)
+
+
 def md(res: dict) -> str:
+    if res.get("card"):
+        return md_card(res)
     R, M, f, NP = res["rows"], res["met"], res["facts"], res.get("not_played", [])
     ok = lambda k: "not played" if k in NP else "by the user's eye" if M[k] is None else ("met" if M[k] else "**MISSED**")     # noqa: E731
     t, c, h, r, w, a, hp, tk, b = (R[k] for k in ("takeoff", "cast", "held", "run", "walk", "air", "hop", "tick", "board"))
