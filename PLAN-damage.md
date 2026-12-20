@@ -4,9 +4,9 @@
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20
-- **Now:** D-6 - waiting to start: its gate OK'd by the user 2026-12-20, part E's finding in it. D-5 CLOSED 2026-12-20 (579592f) and PLAN-utility's 2b-1c CLOSED 2026-12-20 (32b2f6e)
-- **Running:** nobody
-- **Waiting on the user:** 1. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838). 2. Starting D-6's session ("Session prompts"); its live 10 minutes at the end
+- **Now:** D-6 - MEASURED 2026-12-20, STOPPED for the user before any fix ("Step D-6, measured"); its part 1 (the tick record) built
+- **Running:** the D-6 executor session, waiting on the user
+- **Waiting on the user:** 1. D-6: row (E) (its premise refuted), (B)'s fix (the tap's take-off speed), the approach's fix, the gate's count (7 landings, not 9). 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
 - **Blocked by:** nothing
 - **Needs:** nothing now; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
 - **Next:** after D-6 the plan is done: PLAN-utility's 2b-2 follows (D-6: the hop back onto the mob after a step; an approach through a mob that is not its target - Opus high, its prompt under "Session prompts")
@@ -547,6 +547,63 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
   instead of one an offset - not built); (c) move the line. And whether the arena's game should know the lip.
 - **ANSWERED by the user 2026-12-20: "(a)" - the arena's p50 accepted as measured; the build COMMITTED and pushed (579592f).**
   D-5 is CLOSED. Not answered: whether the arena's game should know the lip (JenkinsJob2's +0.044 there).
+
+### Step D-6, measured (2026-12-20): STOPPED FOR THE USER before any fix - part (E)'s premise refuted, the gate's count is 7 not 9 (`damage\d6\`)
+Nothing of the fix built. Two measurements by subagents (Opus, medium), each re-checked against its files by the session.
+- **1. The tick record (built, tests first: 2 new tests + 1 widened in `tests/test_dash_log.py`, seen failing).** The turn mark was
+  there already (`timings.u.goals.combat.terms.turned`); `x_move` / `x_back` no longer exist in the brain (`aims` replaced them).
+  Added: every shot's and move's row (`timings.u.options`) carries `x` (where the game takes its attack key) and `x_end` (where its
+  own movement ends = where its touches are counted: a moving jump-shot one hop on from `x_off`, a backward one one hop behind, a
+  turning one in place at `Tap.end`, a step at its walk's end, a crossing at its landing); `timings.track` carries `x_off`
+  [left, right] and `x_turn`. (`"end"` is a game key in a profile: stop rule 10's test refuses it in the brain's code.)
+- **2a. D-4's ticks through today's brain** (`tools/brain/damage_d6_replay.py`, `--variant lip|nolip|both`; `damage\d6\replay\`:
+  `tables.txt`, `hop_cause.txt`, `hop_fit*.txt`, `approach_walk.txt`; `d6_replay.txt` is stale). Open loop, the run's us, mobs,
+  keys; `approach`, `walk`, `step` and the turn mark injected from the record. Fidelity: the best option = the logged one on
+  16,286 of 17,878 ticks (91.1 %; the lip off 92.5 %); the logged choices' option set 98.6 %, their top-p option 98.6 %; the tap
+  span the brain fits = D-4's logged `act.lead` at all 15 turned casts. **The lip and the rolling casts a kill explain none of the
+  25 decisions** (the lip moves 176.34's p 0.504 -> 0.565 only; the rolling window cannot act in a replay - `track/measure.py` is
+  not run and D-4 logged no `hits.*` fact: both used the style's table).
+  - **(B) The turned jump-shot "in place" (n 15, a walk key down at the jump key): `x_end` - the landing, toward the side: median
+    -57 px (-95..+33), 2 of 15 within 15 px** (28.76, 51.61: both hops of 4-17 px). The brain forecast a hop of 0-35 px; the body
+    hopped a median 74. **Cause (D3's `Combat.tap`): the take-off speed = 1400 px/s^2 x (lead - 0.04 s), nothing after the jump
+    key** - for the drawn leads 0.001-0.069 s, 0-14 px/s; the run's jumps reached 105-149 px/s from those leads in 6 of the 10
+    measured cleanly. On 36 standing jumps with the key down at the jump key: tap's formula mean |error| 48.9 px/s, "the walk
+    speed" 25.1, a refit `min(147, v_key + 4050 x max(0, lead + 0.005))` 16.3 (in-sample; leave-one-out on the 22 leads < 0.12 s
+    29-32, max 118). The 4 near-zero hops all had the body still sliding away at the key (`v_key` -30..-94 px/s), but 341.53 and
+    408.64 (-59, -88) still reached 105-121. **The user's own hops (`damage\hop\hop.json`, leads < 0.1 s, n 69): the key let go
+    < 0.08 s after the take-off -> a median hop 9-20 px; held 0.08 s or more -> 67-78 (n 19).** Both contradict "nothing after the
+    jump key counts"; the 30-a-second ticks cannot separate the time after the key from the speed at it (60 fps footage can).
+  - **The landings after a step: 7, not 9** (the next cast within 3 s of a step, the step's mob's body gap <= 4 px at its landing):
+    27.25, 50.50, 284.80, 286.25, 341.61 in place, 558.70, 577.40 moving; 4 of them are the touches 27.30, 285.26, 286.76, 577.90 -
+    "4 touches + 5 more landings" counted 2 twice; no rule tried gives an 8th. Today's brain: still the top option at 4 of 7
+    (27.25 p 0.99 with a touch forecast - the backward shot's habit 0.004 outweighs it; 50.50, 286.25, 341.61 p 1.0, no touch
+    forecast); 3 of 7 forecast to touch (558.70, 577.40 - a replay limit: no HP meters, so the target "survives"; live it carried
+    none).
+  - **(5) The approaches.** 386.80: the approach to Dark Stump 75 WAS priced with Stump 74 (1 touch) and won - its only rival was
+    `wait`. 396.90: at the choice (395.30) the approach was priced at the user's median distance - a 114 px walk, short of Stump 79,
+    0 touches; the distance drawn after the choice, 0.163 R, made it 283 px, through Stump 79; a kept approach is not chosen again.
+    **Cause (D2): the approach is priced at a median and drawn after the choice** (the step away draws first: D4).
+- **2b. Part (E), the 12 jumps of `crossings.json`** (`tools/brain/damage_d6_arc.py jumps | walks`; `damage\d6\arc\`). Agreement
+  with what happened (7 touched, 5 clean): **the mob frozen (today) 7 of 12; moved as it really moved 7; our real feet + the real
+  mob 8; every forecast a brain could make (its tracked speed over 0.25 / 0.5 s, the kind's `mob.<kind>.speed` 37.5 px/s toward
+  its facing, at the decision or the key) 7.** The forecasts follow the mob well (within ~4 px of the real motion at the far
+  edge); **what fails is `_cross`'s touch rule:** BODY (our feet under the body's top anywhere in its +-31 px) fires on 11-12 of 12
+  under every model, LAND (the landing within 31 + `touch_px` 20 = 51 px) on 9-12. The touches come 0.02-0.08 s before the
+  landing frame, in the descent through the body's far half. A descriptive scan (not a fit): "feet under the top within w px of the
+  centre", no LAND - the moved mob 10 of 12 at w 21-24, the frozen one 11 at w 0-5 (every mob walked ~21 px toward us: the shift
+  and a narrower box cannot be told apart here); the touched far edges reach +21, the clean start at +24. Stump walks (79 tracks,
+  9,442 moments, H 0.6 s): frozen |error| p50 22 px; the tracked speed p50 1.7 (p90 17.6, -66..+63); a moving mob keeps walking 80 %,
+  turns 6 %, stops 14 %. The Situation holds neither a mob's `vx` nor its facing (the tracker's `Mob` record has both).
+  Also: 204.35 took off INSIDE a Stump with no touch 1.07 s after a MISS on us, 541.23 was touched 1.67 s after one - a time we
+  cannot be hit again after a touch, not modelled (v83: 2 s, `docs/game_rules.md` B3; two cases, not measured).
+- **Where the step stands (2026-12-20).**
+  - *What failed:* nothing built yet; the measurement refutes row (E)'s premise (the mob held still is not why `arc` misses: 7 of
+    12 whatever the mob does) and row (B)'s count (7 landings, not 9).
+  - *Ruled out:* the lip and the rolling casts a kill as causes of any replayed decision; the arc's body path (its feet within ~4 px
+    of the real-motion case); the mob's motion as (E)'s cause.
+  - *Next action:* the user's word on (E), on (B)'s fix and on the gate's count (the report of 2026-12-20).
+- **Found, not this step's:** at 27.25 the habit (the backward shot's 0.004) outweighs a forecast touch at p 0.99; the time we cannot
+  be hit after a touch (above).
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
