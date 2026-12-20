@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-20, written by step 2b-1c's executor
-- **Now:** PLAN-damage's D-6, then 2b-2 (2b-1c CLOSED 2026-12-20, 32b2f6e: the arena's references 0.882 / 0.201 / 0.205)
+- **Updated:** 2026-12-21, written by PLAN-damage D-6's executor
+- **Now:** 2b-2, ready to start: PLAN-damage is DONE (D-6 closed 2026-12-21, 2bc27c4; three of its findings on 2b-2's list, dated 2026-12-21). D-6's arena: touches a kill 0.863 / 0.210 / 0.202; the open loop 426 / 455 / 330 (471) - whether they replace 0.882 / 0.201 / 0.205 and 428 / 457 / 329 as 2b-2's references: the user's word
 - **Running:** nobody
 - **Waiting on the user:** 1. Nothing for 2b-2's start (the 30 minutes of farming are no longer asked: 2b-1c replaced that item). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
-- **Blocked by:** D-6 (2b-2)
+- **Blocked by:** nothing
 - **Needs:** the game and the user at the keyboard (2b-2 is a `serve` loop the user plays and marks)
 - **Next:** 2b-2 (Opus, high; "Session prompts"), 2c only if its list is not empty, then step 3 (Opus, xhigh) and steps 4-7
 - **Touches other plans:** PLAN-damage and PLAN-dashboard change the same brain code on this branch; PLAN-motor's likeness rows; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19: `docs/meowdb.md` no longer does)
@@ -3521,6 +3521,18 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
   drawn for an approach holds every shot at its target until it is reached, and `approach_R` (n 401) is the wrong pool for a far mob (walks
   begun inside the reach, mostly Beeperz's): the first cast at p10 / p50 / p90 0.30 / 0.73 / 0.985 R, the user's 0.54 / 0.82 / 1.03; a moving
   jump-shot was the best option by u on 366 of 551 held ticks (`analyst\obs\openings.txt`, `approach_offer.txt`).
+- (2026-12-21, from PLAN-damage "Step D-6, the live run", placed by the user at D-6's close) **The jump's kick on the bot's own key
+  path:** `game.kick_s` (0.0225 s after the jump key; `hop_of`) was fitted on the user's keyboard; on the bot's keys the game kicked
+  a turn tap let go up to 0.04 s BEFORE the jump key and not one let go 0.065 s or more before (`damage_d6` 28.49, 48.11, 50.68,
+  213.17, 217.64, 279.83, 300.99 s; D-4's 15 turned casts: `damage\d6\gate\replay\gate.txt`). So the tap fitted to the mobs hands
+  over long taps let go early, forecast to hop ~0, which the game kicks (51.16, 218.16: 44-78 px). The two live runs' 32 turned
+  taps can fit the bot's moment offline (one run fitted, the other checked); a drill (turn taps after a step at leads 0.02-0.12 s,
+  the attack key 0-50 ms after the jump key) would settle the 4 short taps that got no kick.
+- (2026-12-21, the same) **An approach whose target walks away:** `x_end` holds the target still; at `damage_d6` 195.86 s the
+  target walked 66 px away and the walk followed it 223 px into Stump 26 (a touch at 197.39), priced clean.
+- (2026-12-21, the same; for PLAN-motor's list) **The Motor's turn is not the user's:** the user keeps the walk key away down until
+  the turn tap and the kick only cancels the slide (a hop of 5-20 px); the Motor lets it go first, so the same turn hops a full hop
+  (D-6's open loop: 4 of the user's casts now not chosen, rows 1-2 at 426 / 455, accepted).
 - (2026-12-13, noted) The swing, a hint at n = 1: a key-down 0.752 s after the one before was swallowed (2a's live run,
   395.21 s), every one 0.796 s or more after cast; the facts' swing is 0.75 s. A recording of presses 0.70-0.80 s after
   a cast would settle it.
