@@ -558,6 +558,16 @@ class MotorCheck:
     edge_px: float = 60.0           # a walk key down this near the floor's end ahead -> every key up, stopped
     place_tol: float = 0.15         # the list starts within this x `us.walk_speed` px (a second's share) of its spot
     potion_wait_s: float = 2.0      # an MP potion's step is waited for this long at most
+    # ---- the card (`motor-check --card`, PLAN-motor M4b: the game on the second PC, seen through the capture card)
+    late_jumps: int = 12            # the part `late`, first in every run through the card: jumps in place, each asked
+                                    # once the one before has landed; L = the median of key -> first air look ...
+    host_takeoff_lag_s: float = 0.038   # ... less the host's own (M3's two runs, 47 take-offs: the key's "sent" time
+                                    # -> the first air frame, as `us.takeoff_lag_s`)
+    late_band_s: tuple = (0.030, 0.110)  # L outside it: the run ends there (PLAN-motor stop rule 12)
+    late_takeoff_s: float = 0.6     # a jump key made standing with no take-off seen this long after it: the run ends
+                                    # (stop rule 11: a key the picture must show and does not)
+    after_s: float = 3.0            # looks kept after the run has stopped (F8, the guard, the list's end), nothing
+                                    # pressed: where we stand once every key is up (M4b's stop rows)
 
 
 @dataclass

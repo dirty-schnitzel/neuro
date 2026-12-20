@@ -31,6 +31,13 @@ the hold ended.)
   "Sent" (`t`) = the write + `link_ms` behind a board (PLAN-motor measurement 5: 5.3 ms at the median, the poll's
   phase is not known per key), on the run's clock (`t0`).
 
+THE CARD'S LATENESS (PLAN-motor M4b; `lateness`, 0 = the host): on the second PC the game is seen through a capture
+card, and a frame's time handed on - to `tick`, `confirm`, the perceiver - is its arrival - `lateness` (L, measured by
+the run's own jumps: runtime/motor_check.py's part `late`), so a key and its effect stand to each other as on the host.
+Two things here count it back: an open expectation is given up only L after its window's end (the frame that confirms
+it arrives L later), and the tick's own time is counted from the frame's arrival (`t` + L), so nothing of L is taken
+off a reaction (decision D2). Due times, anchors, the hand rules and the clock are untouched.
+
 THE GESTURES (step M2; with a style - `Motor(style=library.Library, roles=gestures.roles_of(profile), facts=...)`;
 without one the Motor is the shell above, unchanged):
 
@@ -199,6 +206,7 @@ class Motor:
         self.plan: dict = {}                   # key -> [[down due, up due (INF: stays down), id, id]] planned presses
         self.missed: list = []                 # expectations unseen in their window: {"what", "t", "until"}
         self.tick_own = 0.0                    # the tick's own time: a frame -> the brain's call (a running mean)
+        self.lateness = 0.0                    # s: L, a frame's arrival less its time handed on (the card; 0: the host)
         self.keys = KeyClock(send, focused, clock, repeat=None if link is not None else windows_repeat(
             (self.hcfg.repeat_delay_s, self.hcfg.repeat_s)), spin_s=self.cfg.spin_s, on_lost=self._forget)
         self.lock = self.keys.lock
@@ -310,16 +318,16 @@ class Motor:
                 self._mine()
             if self.lib is not None:
                 if t is not None:                          # the tick's own time: the frame -> this call
-                    own = min(max(now - self.t0 - t, 0.0), 0.1)
+                    own = min(max(now - self.t0 - t - self.lateness, 0.0), 0.1)     # (from the arrival)
                     self.tick_own += 0.1 * (own - self.tick_own) if self.tick_own else own
                 for k in list(self.plan):                  # the presses long past
                     self.plan[k] = [e for e in self.plan[k] if e[1] > now - 1.0]
                     if not self.plan[k]:
                         del self.plan[k]
                 ex = self.expect
-                late = [e for e in ex.open if e["until"] < now]
+                late = [e for e in ex.open if e["until"] + self.lateness < now]     # (its frame comes L later)
                 if late:
-                    ex.open = [e for e in ex.open if e["until"] >= now]
+                    ex.open = [e for e in ex.open if e["until"] + self.lateness >= now]
                     ex.missed += late
                     self.missed += late
         if self.link is not None and not self._own and (self._beat_t is None or now - self._beat_t >= self.cfg.beat_s):
