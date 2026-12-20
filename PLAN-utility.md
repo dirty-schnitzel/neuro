@@ -4155,6 +4155,9 @@ user closes the step with "2b done"; what is still on the list is written as 2c'
 the plan under "Steps 2a-2c". End with the `handoff` skill.
 ```
 
+**2b-2, the offline pass (2026-12-21; the rules: "Decisions in force"; branch `2b2-offline`; the plan manager starts one Opus agent an item and writes each entry here; every agent's full report: `F:\dev\maple-corpus\work\utility-plan\step2b2\offline\REPORT-<item>.md`, its brief `BRIEF.md` there).** The order: lip, early, turn-forecast, gap-fall, chord, walks-away, dying, kick, approach, punch (a sheet only). The arena on 20 seeds takes 3 minutes, so every item runs it. For the user's word in the morning: each item kept or reverted, the new references, and what each entry marks "for the user".
+- **1. `lip`, the arena's game knows the lip: COMMITTED d8af8ce, FLAGGED.** The case: 14 of ~4,600 arena casts (seeds 1-3; 1 / 4 / 9 by character) hit a mob the lip hides; after: 0. `tests/arena.py` only (`Arena._lip`, the fact written out on the map's footholds); test `test_the_arenas_game_judges_a_throw_over_a_lip_as_the_fact_says`. **The arena on 20 seeds: touches a kill 0.861 / 0.212 / 0.203** (D-6: 0.863 / 0.210 / 0.202), falls 0, stuck 0; the open loop 426 / 455 / 330 unchanged; the area's tests 208 passed. **The flag:** the final state has 2 early jump keys (seeds 4 and 8: a chord's jump key 36 and 14 ms before a landing) - the list's "jump key before a landing on a slope" hole met on new paths, so that item runs second. Found: D-5's rise 0.838 -> 0.882 was not the arena counting hidden shots (JenkinsJob2 moved 0.002). **For the user:** the three numbers as the references; a hidden nearest mob lets the star go on to the next mob (as the brain's box; the other reading, the star stops at the ground, differs on 0 / 1 / 3 casts and D-5's two mobs cannot decide).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
