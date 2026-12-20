@@ -1682,6 +1682,28 @@ went on: looked at once a look, a short press fell between two) - now its own th
 - **No key was lost** (every jump of every part `late` took off, 0 refused, 0 dead-man in every run's board line).
 - **Not run: the HDMI cable** (last; stopped before it).
 
+**The user's answers (2026-12-20, 12:27):** the part `late`'s row - "(a)": **ACCEPTED as measured** (both L inside the
+band, 24 of 24 take-offs; L moves ~25 ms between runs: each run measures its own, D3); the speed - "fix and proceed";
+the HDMI row - "ok", then **"change it to 1 run and not 3"**.
+- **The speed, again, after the fix** (9709df4: the run's own perceiver looks at 8 frames before the script's first
+  look; garbage collection frozen for the run, `card/live.py`'s `Collections`): two runs of `--only walk turns jumps
+  walk_jumps` (`123038`, `123204`; L 59.0 / 56.7 ms; 24 + 24 jump presses, every one after L confirmed): **30.0 looks
+  a second, 0 late ticks of 1,535 and 1,514, 0 of 3,046 looks over 33.3 ms; the tick's p99 27.2 / 26.6 ms, max 30.4 /
+  29.4; `late` p99 0.41 ms: MET.**
+- **The HDMI cable pulled** (at the capture card's input; `--late-jumps 2`; 1 run, the user's word; `123420`): the
+  card went on at 60 frames a second, black; the first black frame arrived between 34.849 and 34.882 s (the looks on
+  each side), the window finder lost the game, the guard stopped the run and the `right` key-up was written at 35.028 s
+  - **0.15-0.18 s after the first frame without the game (the row: 0.5 s): MET, 1 of 1.** Nothing pressed after it (the
+  run ended). The HDMI back: the card's rate 59.996 a second (7 s, nothing pressed), the game window found at (545, 0)
+  (before: (551, 12)).
+- **`bot speed`** (the whole suite on the build, 1,334 passed): tick 15.5 ms (p90 17.6) against the baseline's 18.4 -
+  not slower (the two references before it 14.5 / 14.7: no perception code changed).
+- **M4b: every row MET or decided by the user** - the part `late`'s two L 17.4 ms apart ACCEPTED as measured; the HDMI
+  row on 1 run. Found and not fixed: the card's key -> first air look in the part `late` ranged 64-137 ms within runs
+  and L 51-77 ms between runs within 30 minutes (the amendment's "good to about 5 ms" was one recording's); mobs on the
+  bottom floor near x 0-100 hit us twice (the cable run 1, the part `late` run 2) and once knocked us onto the platform
+  above (y -148): the part `late` judges every take-off of a jump key, a knock-back's too (M5's floor is to be cleared).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
