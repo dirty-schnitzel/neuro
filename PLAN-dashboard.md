@@ -4,13 +4,13 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 01:30
+- **Updated:** 2026-12-20 08:50
 - **Now:** step 2 DONE 2026-12-20 (G2.3 missed on the picture's CPU and the paint p99 - accepted as measured by the user, (a); G2.6 with n 4 on the user's word); the card-mode rewrite next
 - **Running:** nobody
-- **Waiting on the user:** 1. who rewrites the card-mode step (D6, step 6, the step order; "Card mode first: what the rewrite must settle"): a short planner session beside step 2 (recommended: two things are to be measured) or the manager from the code alone 2. the word to file step 1's report into `docs/plans/dashboard/`
+- **Waiting on the user:** 1. to start the card-mode plan session (the prompt given in the manager's chat, 2026-12-20) 2. the word to file step 1's report into `docs/plans/dashboard/`
 - **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** the card-mode rewrite (D6, step 6, the step order) - it inherits step 2's picture cost (G2.3: 22.5 % of one core at 57 pictures a second on the real screen); then card mode, not step 3: local mode is deferred (the user, 2026-12-19)
+- **Next:** the card-mode rewrite (D6, step 6, the step order) by a small plan session, Fable high, PROPOSED until the user's OK (the user, 2026-12-20: "ok small plan session for card") - it inherits step 2's picture cost (G2.3: 22.5 % of one core at 57 pictures a second on the real screen); then card mode, not step 3: local mode is deferred (the user, 2026-12-19)
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); the turn mark is in the tick record (`terms.turned`), so D-6's item 1 needs only `x_turn` / `x_move` / `x_back`; step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
 - **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed); step 2 (2026-12-20, `dashboard-build`; report: "Step reports")
 <!-- /status -->
