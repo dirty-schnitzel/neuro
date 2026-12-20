@@ -116,7 +116,7 @@ def _guarded(now):
     from neuro.runtime.motor_card import CardGuard
     reader, finder, link, arrivals = Reader(), type("F", (), {"where": (100, 50)})(), type("L", (), {"ok": True})(), []
     for k in range(400):                        # 60 frames a second up to now
-        arrivals.append(now[0] - (400 - k) / 60.0)
+        arrivals.append(now[0] - (399 - k) / 60.0)
     reader.frame = (400, arrivals[-1], None)
     guard = CardGuard(reader, finder, link, arrivals, clock=lambda: now[0])
     guard.update()
@@ -167,7 +167,7 @@ def test_the_guard_lets_go_of_everything_within_one_tick_and_presses_nothing_whe
     assert guard.why and not guard()
     n = len(sent)
     finder.where, link.ok = (100, 50), True     # everything back
-    arrivals[:] = [now[0] - (400 - k) / 60.0 for k in range(400)]
+    arrivals[:] = [now[0] - (399 - k) / 60.0 for k in range(400)]
     reader.frame = (reader.frame[0] + 1, arrivals[-1], None)
     _run_for(m, now, 2.0, reader, arrivals, guard)
     assert guard() and len(sent) == n and not m.held()  # nothing pressed by itself
@@ -176,7 +176,7 @@ def test_the_guard_lets_go_of_everything_within_one_tick_and_presses_nothing_whe
 def test_the_guard_is_off_until_the_cards_rate_is_known():
     from neuro.runtime.motor_card import CardGuard
     now = [10.0]
-    reader, arrivals = Reader(), [now[0] - (100 - k) / 60.0 for k in range(100)]
+    reader, arrivals = Reader(), [now[0] - (99 - k) / 60.0 for k in range(100)]
     reader.frame = (100, arrivals[-1], None)
     g = CardGuard(reader, type("F", (), {"where": (0, 0)})(), type("L", (), {"ok": True})(), arrivals, clock=lambda: now[0])
     g.update()
@@ -568,3 +568,18 @@ def test_the_cli_card_needs_the_board_and_names_a_busy_port(monkeypatch, tmp_pat
     assert e.value.code == 2 and "BUSY" in err and "neuro forward" in err and "nothing was pressed" in err and not got
     with pytest.raises(SystemExit):                         # the part `late` is the card's
         main(["motor-check", str(tmp_path), "--character", "Neuralz", "--only", "late"])
+
+
+def test_the_cards_rate_is_not_moved_by_a_burst_of_late_arrivals():
+    """2026-12-20, M4b's first live run: the main thread loading a map held the interpreter, the reader thread got the
+    frames late and then in bursts - counting the gaps by the beat read 67.33 a second on a card at 60.01."""
+    from neuro.runtime.motor_card import card_rate
+    rng = np.random.default_rng(3)
+    t = 100.0 + np.arange(301) / 60.0 + rng.normal(0, 0.0003, 301)
+    late = t.copy()
+    for start in (40, 120, 200, 260):           # the reader starved 100 ms, then the frames come in a burst
+        late[start:start + 6] = t[start + 6] + np.arange(6) * 0.0005
+    assert card_rate(list(t)) == pytest.approx(60.0, abs=0.02)
+    assert 59.9 <= card_rate(list(late)) <= 60.1
+    assert card_rate(list(100.0 + np.arange(301) / 61.3)) == pytest.approx(61.3, abs=0.01)
+    assert card_rate(list(t[:300])) is None

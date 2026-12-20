@@ -51,16 +51,19 @@ MAX_AGE_S = 0.1                                 # the newest frame older than th
 
 
 def card_rate(arrivals) -> float | None:
-    """The card's frames a second over its last RATE_N + 1 arrivals, a missing frame counted by the beat (a gap of two
-    periods = two frames); None: fewer than that."""
+    """The card's frames a second over its last RATE_N + 1 arrivals: 1 / the slope of a straight line through
+    (the frame's number, its arrival). The arrival is when this process's reader thread got the frame: while the main
+    thread holds the interpreter (a map loading) frames come late, then in a burst - counting gaps by the beat read
+    67.33 a second on a card at 60.01 (2026-12-20, M4b's first run); the line is moved by such a burst only in
+    proportion to its share of the frames. A frame the card never gave lowers it (one in 300: 59.8). None: fewer than
+    RATE_N + 1."""
     a = np.asarray(arrivals[-(RATE_N + 1):], float)
     if len(a) < RATE_N + 1:
         return None
-    g = np.diff(a)
-    period = float(np.median(g))
-    if period <= 0:
-        return None
-    return float(np.maximum(1, np.rint(g / period)).sum() / (a[-1] - a[0]))
+    k = np.arange(len(a), dtype=float)
+    k -= k.mean()
+    slope = float((k * (a - a.mean())).sum() / (k * k).sum())
+    return 1.0 / slope if slope > 0 else None
 
 
 class CardGuard:
@@ -178,7 +181,13 @@ def card_check(out, cfg, frames_every: int = 3, video: bool = False, frames=None
         if maps.warm(map_id, reader, finder):       # the first looks of a map's parts on the GPU are slow (live.py)
             per, _ = maps.perceiver(map_id, at[0] & 1)
         cfg.perception.map_id = map_id
-        say(f"map {map_id}; the game window at {at}")
+        mark, end = len(arrivals), time.perf_counter() + 30.0     # the rate again on frames that came after the load
+        while not (len(arrivals) - mark > RATE_N and (guard.update() or guard())):
+            if reader.ended or time.perf_counter() > end:
+                say(f"NOT STARTED: {guard.why or 'no frames from the card after the map was loaded'}")
+                return 1
+            time.sleep(0.1)
+        say(f"map {map_id}; the game window at {at}; the card's rate after the load {guard.rate:.3f} a second")
         status = _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, viewer, hotkeys)
     finally:
         if viewer is not None:
