@@ -4,9 +4,9 @@
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20
-- **Now:** D-6 - BUILT, the gate read, STOPPED for the user: (B) 21.6 px against 15 and the open loop's rows 1-2 (2 casts each) MISSED; the build UNCOMMITTED in the worktree ("Step D-6, the build")
-- **Running:** the D-6 executor session, waiting on the user
-- **Waiting on the user:** 1. D-6: accept the two misses as measured and commit (then the live 10 minutes), or a drill / a Motor change first. 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
+- **Now:** D-6 - BUILT and COMMITTED 2026-12-20, two gate rows MISSED and accepted as measured by the user ("Step D-6, the build"); its live 10 minutes next
+- **Running:** the D-6 executor session, waiting for the user's live run
+- **Waiting on the user:** 1. D-6's live 10 minutes (`runs\v2\damage_d6`, `--no-dash`; the command in "Step D-6, the build"). 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
 - **Blocked by:** nothing
 - **Needs:** nothing now; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
 - **Next:** after D-6 the plan is done: PLAN-utility's 2b-2 follows (D-6: the hop back onto the mob after a step; an approach through a mob that is not its target - Opus high, its prompt under "Session prompts")
@@ -676,6 +676,10 @@ Nothing of the fix built. Two measurements by subagents (Opus, medium), each re-
   the slide at the tap's down, the two facts; tests). *What failed:* (B) 21.6 px against 15; the open loop's rows 1-2, 2 casts
   each under. *Ruled out:* the tap span drawn as (B)'s cause (the real taps give 21.9 too); the slide (fixed); the lip and the
   rolling casts a kill. *Next action:* the user's word (the report of 2026-12-20, evening).
+- **ANSWERED by the user 2026-12-20: "yes" - both misses ACCEPTED as measured; the build COMMITTED and pushed.** For PLAN-motor's
+  list: the Motor's turn like the user's (the walk key away kept down until the turn tap, so the kick cancels the slide - the
+  open loop's 4 moved casts); for a drill when wanted: the bot's turn taps after a step at leads 0.02-0.12 s and the attack key
+  at 0-50 ms after the jump key (what decides the kick on short taps). NEXT: the live 10 minutes (`runs\v2\damage_d6`, `--no-dash`).
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
