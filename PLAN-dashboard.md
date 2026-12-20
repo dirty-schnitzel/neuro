@@ -4,13 +4,13 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 00:40
-- **Now:** no step open: step 10 DONE 2026-12-20 (Control in Abort's place, the card hunt's seam) and merged into `utility-build`; the dashboard waits for PLAN-card-hunt step 2 to be tried on a real hunt
+- **Updated:** 2026-12-21 00:15
+- **Now:** step 5's card half (the bot's boxes on the card picture) waiting to start; the order from here is 5's card half -> 7 -> 8 -> 9 (the user, 2026-12-21)
 - **Running:** nobody
-- **Waiting on the user:** 1. which step next: step 5's card half (the boxes on the picture; recommended after PLAN-card-hunt step 2, whose `live.py` it shares) or step 7 (the edit mode, no game, can run now) 2. the main monitor's windows kept off the FHD monitor's right edge
-- **Blocked by:** nothing for step 7; step 5's card half is better after PLAN-card-hunt step 2 (both change `neuro/card/live.py`)
-- **Needs:** nothing
-- **Next:** step 7 (Opus, medium) or step 5's card half (Opus, high), on the user's word; then 8, 9; steps 3, 4 and step 5's local half are not built now
+- **Waiting on the user:** 1. step 5's card half before or after PLAN-card-hunt step 2 (recommended after: both change `neuro/card/live.py`, and a brain then runs in card mode, so the target and the throw area are drawn in the same step) 2. a hung bot: should Exit or a second Stop kill a bot that gives no ack ("Questions for the user", 2) 3. the main monitor's windows kept off the FHD monitor's right edge
+- **Blocked by:** nothing hard; step 5's card half and PLAN-card-hunt step 2 both change `neuro/card/live.py` and both need the card: one at a time
+- **Needs:** step 5's card half: the card and the second PC's game for its live rows (G5.4's card row), the user's eye
+- **Next:** step 7 (Opus, medium; "Session prompts"), then 8, then 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
 - **Done:** steps 1, 2, 6a, 6b = the first version, and step 10, 2026-12-20 (reports: `docs/plans/dashboard/`)
 <!-- /status -->
@@ -22,6 +22,7 @@
 - **Card mode comes first; local mode (step 3 and step 5's local half) is deferred** (the user, 2026-12-19: "(c) card is here and utility-build has card record and display capablities, motor M4 and M5 are on the way for full card neuro serve support"). Its design is D6 and its order "The order" in "The steps", both APPROVED 2026-12-20 ("all proposed decisions accepted"): the first version is steps 1, 2, 6a and 6b; the user plays by the picture in the hole; the owner runs with `--no-view`; no Hunt / Stop / Mark / Mode / Abort in card mode before PLAN-motor M4-M5.
 - **The hunt on the second PC is its own plan** (the user, 2026-12-20: "running served via arduino + card was not part of the plan" - PLAN-motor is DONE without it): D6's "When M4-M5 exist" reads "when that plan's `serve --card` hunts". The seam: that plan owns the bot program (phases, commands, snapshot, guard) and builds to D1 and D6 as they are; this plan owns what is drawn and clicked. The dashboard is the main way to run it, the command line is kept.
 - **The Control button takes Abort's place on the board, orange** (the user, 2026-12-20: "let's add that Control button instead of Abort, same location (what was abort anyways), orange color"; its meaning, the same day: "when pressed the bot is paused and arduino keys take over, never both at the same time. When toggled off the bot resumes play if it was active"). No Abort button on the board in any mode, so step 4 (the abort's dashboard side, D4) is not built until the user asks for it; the bot's `abort` command stays in the channel (PLAN-card-hunt C7 tests it with `tools/dash/client.py`). No mock-up round: the place is Abort's. Built by step 10.
+- **The order from here: step 5's card half -> 7 -> 8 -> 9** (the user, 2026-12-21: "yeah 5card-7-8-9 is the order"). It replaces "The order" of "The steps" from step 5 on: step 4 is not in it (the Control decision above), step 3 and step 5's local half stay deferred, step 9 still waits for PLAN-utility step 3.
 - **Each dashboard step starts by merging `utility-build` in** ("The steps"); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
@@ -901,9 +902,13 @@ Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-10.md` (26 l
 G10.1 and G10.2 MET (the user: "Bravo G10.2 full pass"): 88 tests, older runs replay equal (17,648 of 17,648 and 18,001 of 18,001 snapshots). Control sits at Abort's place; no Abort button in any mode. For PLAN-card-hunt step 2: the dashboard reads `L` (seconds) and `age_ms` at the snapshot's top level.
 
 ## Questions for the user
-**1. The next step (asked 2026-12-21, not answered):** step 7 (the edit mode; no game, only `neuro/dash/`, can run beside
-PLAN-card-hunt step 2) or step 5's card half (the boxes; it changes `neuro/card/live.py`, which PLAN-card-hunt step 2
-extends - the manager recommends it waits for that step).
+**1. The next step: ANSWERED 2026-12-21** - step 5's card half, then 7, 8, 9 ("Decisions in force"). **Left of it (asked
+2026-12-21, not answered):** step 5's card half before or after PLAN-card-hunt step 2. Both change `neuro/card/live.py`
+and both need the card, so they run one at a time. The manager recommends after: step 2's program runs a brain in card
+mode, so the `draw` list gets the target and the throw area in the same step and G5.4 is seen on a real hunt; before it,
+the step draws only `serve --card --observe`'s looks (the mobs, us, the floor) and PLAN-card-hunt step 2 starts from its
+merge. The step's prompt is written by the manager on the answer (the "Step 5" prompt covers both modes: its local
+half - the overlay, G5.1, G5.3's overlay and grab rows - is left out).
 **2. A hung bot (not asked yet):** with the Abort button gone the board has Stop, Control and Exit, and none of them
 kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
 (step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
