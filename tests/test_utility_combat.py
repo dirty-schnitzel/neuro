@@ -1860,6 +1860,47 @@ def test_the_arenas_throw_is_judged_where_the_game_takes_the_attack_key():
     assert a.casts[-1]["target"] is None
 
 
+def arena_lip(who, us_x, *mob_xs, lip=True):
+    """An arena with us standing at `us_x` on Perion Street Corner's long floor (it steps up 2025 -> 1965 at x
+    1440-1530 and -> 1905 at 1710-1800) and Stumps standing still at `mob_xs`, facing right -> the target of one cast
+    (a mob's x; None). `lip`: False = the registry's `us.throw_lip` taken away (the band alone)."""
+    a = arena_of(who)
+    if not lip:
+        a.reg.put("us.throw_lip", None, "px", "test: the band alone")
+    b = a.sim.b
+    b.x = float(us_x)
+    b.y = a._floor_y(b.x)
+    a.mobs = [dict(a.mobs[0], id=1000 + k, x=float(x), home=float(x), dir=0, walk_until=float("inf"))
+              for k, x in enumerate(mob_xs)]
+    a.facing = a.belief = 1
+    a._key("attack", True)
+    a._world(0.3)
+    t = a.casts[-1]["target"]
+    return None if t is None else next(m["x"] for m in a.mobs if m["id"] == t)
+
+
+def test_the_arenas_game_judges_a_throw_over_a_lip_as_the_fact_says():
+    """2b-2's offline pass, its first item (the user, 2026-12-21: "1. yes"): the arena's game knows THE LIP (the
+    registry's `us.throw_lip`, PLAN-damage D-5), as the brain does since D-5 - before it the arena hit by the band
+    alone, so a throw the brain refuses up a slope would have hit there (JenkinsJob2's arena runs, seed 2, 290.69 s:
+    a Stump 303 px ahead and 60 px up, behind the step's edge, hit). The cases: JenkinsJob2 standing at 1403 on the
+    2025 floor, a Stump on the 1965 floor beyond the step's edge at 1530 - inside the band, hidden by the ground."""
+    from neuro.brain.utility.situation import lip_pen
+    a = arena_of("JenkinsJob2")
+    hand, theta, higher = a.reg["us.throw_lip"]
+    ol = a.graph.outline(a.node)
+    for mx, hidden in ((1650.0, True), (1700.0, True)):
+        pen = lip_pen(ol[0], ol[1], 1403.0, 2025.0 - hand, mx, a._floor_y(mx) - 51 / 2, ol[2])[0]
+        assert bool(pen > theta) is hidden, (mx, pen)                      # the fact's own line (the brain's code)
+        assert arena_lip("JenkinsJob2", 1403, mx, lip=False) == mx      # the band holds it
+        assert arena_lip("JenkinsJob2", 1403, mx) is None, mx           # the lip hides it: no hit
+    assert arena_lip("JenkinsJob2", 1560, 1700) == 1700                 # from the step's top, our floor's height: hit
+    # two mobs in the band, the nearer hidden: the star goes to the nearest the lip does not hide (the brain's box,
+    # `Situation.in_band`) - the reference's reach 400 holds both; 1800 is on the 1905 floor, its line 5.8 px clear
+    assert arena_lip("the reference", 1403, 1700, 1800, lip=False) == 1700
+    assert arena_lip("the reference", 1403, 1700, 1800) == 1800
+
+
 # ---- the arena's touch, as measured (PLAN-damage 1 and D1) --------------------------------------------------------------
 def arena_mob(monkeypatch, dx=0.0, share=1.0, **kw):
     """An arena with one Stump that stands `dx` px in front of us and never walks; `share`: how many touches are hits."""
