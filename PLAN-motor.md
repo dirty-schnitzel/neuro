@@ -4,14 +4,14 @@
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
 - **Updated:** 2026-12-20 15:25 (the plan manager)
-- **Now:** M5 STOPPED 2026-12-20 ("Step M5"): its live run met every row but two - the held key (the HUD's server echo counted as a fifth step; the pose shows 4 casts, mean gap 0.744 s) and the run's median gap (0.8852 against 0.886: the draws)
-- **Running:** M5's executor (waiting for the user's word on the two rows)
-- **Waiting on the user:** M5's two missed rows - each accepted as explained, or a fix (the grader's held row merging the server's echo) and a new run
+- **Now:** the plan is DONE - M5 closed 2026-12-20 ("Step M5": every row met but the held key and the run's median gap, both ACCEPTED by the user as explained, "(a)")
+- **Running:** nobody (M5's executor ended 2026-12-20)
+- **Waiting on the user:** whether a hunt runs on the second PC (decided after M5: the steps' section)
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
 - **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
 - **Next:** after M5 the plan is done; whether a hunt runs on the second PC is decided then (the steps' section)
 - **Touches other plans:** M4b changed `neuro/motor/motor.py` (`Motor.lateness`, 0 on the host: the stream identical to the digit); PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
-- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a, M4b 2026-12-20 (reports: still in this file)
+- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a, M4b, M5 = phase 2, 2026-12-20 (reports: still in this file)
 <!-- /status -->
 
 ## Decisions in force
@@ -1722,7 +1722,7 @@ parts `late` of 12: median 8.3 ms apart, max 21.9, 3 of 14 over 15 (the lags' sp
 No drift inside a run (+0.28, -0.32 ms/s). The 2-jump run `123420` gave L 46.5 ms (the day's range is 46-77, not
 51-77). **The row's bound is the user's to decide before M5 (the status block).**
 
-## Step M5 (2026-12-20): STOPPED - two rows missed (the held key on the HUD's server echo, the run's median gap by 0.8 ms), every other row MET; for the user
+## Step M5 (2026-12-20): DONE - every row MET but two, both ACCEPTED by the user as explained (the held key: the HUD's server echo counted as a fifth step; the run's median gap 0.8 ms under the band: the draws)
 **Built** (`utility-build`, 0025b5e + the fixes after the run): `tools/brain/m3_grade.py` grades a card run (check.json
 `card`) by M5's rows - every frame at its arrival - L, the take-off row on the strict judge after the part `late` with
 the median within 0.030 s of L + the host's lag (the user, 2026-12-20) and the lost-tag share, the held key's 4 or 5
@@ -1779,6 +1779,8 @@ their absolute value by the gesture); the part `back` starts at x -84 under the 
 floor, x ~-36..+20, under our 77 px apex): its first hop landed on them and the floor's-end rule stopped the run (the
 level-stretch check in `motor_check.py` sees no platform above); the part `late`'s 7 "expected take-off not seen"
 lines are its own lags (94-128 ms) against the 0.12 s window before L is set.
+
+**The user's answer (2026-12-20): "(a)"** - both rows ACCEPTED as explained; M5 is closed and the plan is done.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
