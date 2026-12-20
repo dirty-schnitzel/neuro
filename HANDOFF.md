@@ -5,8 +5,8 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-20): PLAN-motor is DONE and the dashboard's first version merged; PLAN-card-hunt (the bot on the second PC) is APPROVED, its step 1 next; 2b-1c is being built
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-utility 2b-1c -> D-6 -> 2b-2 -> 2c -> step 3;** beside it PLAN-card-hunt (the hunt on the second PC) and the dashboard's step for it. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+## START HERE (2026-12-21): PLAN-damage's D-6 is being read (its live run made); PLAN-card-hunt's step 2 can start; the dashboard waits for the user's pick of its next step
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: D-6 (closes PLAN-damage) -> PLAN-utility 2b-2 -> 2c -> step 3;** beside it PLAN-card-hunt (the hunt on the second PC) and the dashboard's step for it. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -21,14 +21,14 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-20 20:01)
+### The plans now (by `/director` from the status blocks, 2026-12-21 00:07)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
-| 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | D-1 to D-5 done (D-5: the lip at -3, 2026-12-20). Next: PLAN-utility's 2b-1c, then D-6 | Whether the arena knows the lip; part E's finding; D-6's gate (its arena row to D-5's numbers) | 12-20 |
-| 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1b closed. **2b-1c (the hits a kill): the block says STOPPED for the user; its build is uncommitted in the worktree.** Then D-6, 2b-2, 2c, step 3, 4-7 | 30 minutes of JenkinsJob2 at Perion Street Corner, Lucky Seven 4; the Delinquent Rudolph; question 2 (rest) | 12-20 |
+| 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | D-1 to D-5 done. **D-6 built and committed; its live run made 2026-12-21 (340 s, out of MP potions), being read.** After D-6 the plan is done | Whether the arena knows the lip | 12-20 |
+| 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1c closed (2b-1c 2026-12-20). **Next: 2b-2** after D-6, then 2c, step 3, 4-7 | The Delinquent Rudolph; question 2 (rest) | 12-20 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | The first version (steps 1, 2, 6a, 6b) DONE 2026-12-20, merged into `utility-build` (dfe7de5). **Next: a step for PLAN-card-hunt** (its list, the Control button), beside card-hunt step 1 | One mock-up round for the Control button's place | 12-20 21:00 |
-| 4e | **PLAN-card-hunt** (`utility-build`; executors on `card-hunt-build`) | APPROVED 2026-12-20. **Step 1 next** (Opus, high), then 2, 3 | Step 1's live gate: 15 minutes at this PC (the card, the board, Neuralz on the second PC) | 12-20 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | The first version and step 10 (the card hunt's seam) DONE 2026-12-20, in `utility-build`. No step open | Which next: step 7 (edit mode, now) or step 5's card half (after card-hunt step 2) | 12-21 00:10 |
+| 4e | **PLAN-card-hunt** (`card-hunt-build`) | Step 1 DONE 2026-12-20. **Step 2 can start** (Opus, high), then step 3 | Start step 2; its live rows: 30 minutes at this PC, the board free of D-6's run | 12-21 00:30 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
 
 ### The order after them
@@ -40,14 +40,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
 
 ### Decided by the user (also in the rules files: `.claude/rules/gamedata.md` - the sources, movement, no server data;
 `perception.md` - the graphics settings, a death's credit (question 8); PLAN-tracker - step 5 accepted; earlier: HISTORY.md)
-- **2026-12-08, the way forward:** "arduino work is done, challenge server initial phase passed"; the key path as it is
-  (USB-to-TTL, the board, its 8 ms grid) "is good enough to proceed and doesn't require more work for now". The motor
-  and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
-  reference). **2026-12-15: the MS2130 is here and P1 is done** (row 4c); PLAN-second-pc P4-P7 and motor M4-M5 are still to do.
-- **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
-  30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
-- **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
-  Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
+- **The decisions of 2026-12-08 and 2026-12-10** (the way forward, the bot's rate, the characters): HISTORY.md, "2026-12-21 - the decisions of 2026-12-08 and 2026-12-10".
 - **Not wanted now:** the two bot hunts for PLAN-data gate (b)'s tick cost; loot scene 3 of PLAN-loot.md section
   13 (windows over drops: "inventory will come much later down the line and is not a part of tracking").
 

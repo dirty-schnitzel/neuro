@@ -5289,3 +5289,14 @@ The title: START HERE (2026-12-13): PLAN-utility 2b is SPLIT - 2b-1 (the box at 
 - **To confirm (utility step 1's close, 2026-12-11):** `profile.py` reads level 0 as a passive not learned (Beeperz's Critical Throw, in all three files) and refuses level 0 on a skill with a key - the session's reading.
   **Footage asked 2026-12-11, after JenkinsJob2's new capture:** PLAN-utility "Footage asked of
   the user", the block of 2026-12-11 (JenkinsJob2 with HP potions and loot; a 2-3 hit map; held shots in a jump).
+
+## 2026-12-21 - the decisions of 2026-12-08 and 2026-12-10 (moved from HANDOFF.md, "Decided by the user")
+
+- **2026-12-08, the way forward:** "arduino work is done, challenge server initial phase passed"; the key path as it is
+  (USB-to-TTL, the board, its 8 ms grid) "is good enough to proceed and doesn't require more work for now". The motor
+  and utility plans run now on this PC through the board; the bank is not re-recorded for the card (it is the exact
+  reference). **2026-12-15: the MS2130 is here and P1 is done** (row 4c); PLAN-second-pc P4-P7 and motor M4-M5 are still to do.
+- **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
+  30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
+- **2026-12-10, the characters (PLAN-motor DECIDED 11):** Beeperz wears no Speed or Jump items; Claw Mastery 11, Nimble
+  Body max; JenkinsJob2's keys 1 / 2 = Nimble Feet / Recovery. **The final state is at the caps: Speed 140, Jump 120.**
