@@ -8,10 +8,10 @@ import pytest
 from neuro.brain.utility.tiers import Play, Tiers
 from neuro.runtime.hits import HitWatch
 from test_utility import a_mob, a_style, off, on
-from test_utility_combat import body, combat_style, key, rig, run, see, tap
+from test_utility_combat import body, combat_style, crossing, key, rig, run, see, steps, tap, tapping
 
 ROW = {"name", "gain", "secs", "V", "habit", "u", "p", "target"}
-SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit"}
+SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit", "x", "x_end"}
 
 
 def test_combats_rows_are_in_the_log_on_every_tick_with_the_choices_own_numbers():
@@ -74,6 +74,47 @@ def test_the_turn_mark_is_in_the_terms():
     assert any(isinstance(a, Play) and a.side == -1 for a in acts)
     tiers.step(see(look, 1.1, mob, facing=1))
     assert tiers.log["goals"]["combat"]["terms"]["turned"] == [7]
+
+
+def test_each_shot_row_says_where_its_key_is_taken_and_where_its_own_movement_ends():
+    """PLAN-damage D-6, part 1: D-4's turned jump-shots "in place" hopped a median 74 px, and whether the brain's
+    forecast held that hop was not in the tick record. A shot's row carries `x` - where the game takes its attack key -
+    and `x_end` - where its own movement ends, the place its touches are counted at: a moving jump-shot one hop on from
+    its take-off (`x_off`), a backward one one hop behind, a turning jump-shot in place where its turn tap carries the
+    jump, any other where the cast finds us. A step away's and a crossing's row: where the walk or the jump ends."""
+    c, look, f = rig()
+    tapping(c, look, jump=((0.22, 0.1),))
+    tiers = Tiers([c], combat_style(), off())
+    s = see(look, 1.0, [a_mob(1, 850.0), a_mob(2, 1200.0)])             # we face right: the left one is a turn
+    tiers.step(s)
+    rows = {r["name"]: r for r in tiers.log["options"]}
+    hop, tp = f["us.hop_px"], c.tap(s, c._survivors(s, c._flying()))
+    assert rows["jump-shot in place left"]["x_end"] == pytest.approx(tp.end, abs=1e-3) and tp.end < s.x_cast - 30.0
+    assert rows["jump-shot in place right"]["x_end"] == pytest.approx(rows["jump-shot in place right"]["x"], abs=1e-3)
+    assert rows["moving jump-shot right"]["x_end"] == pytest.approx(s.x_off[1] + hop, abs=1e-3)
+    assert rows["backward jump-shot right"]["x_end"] == pytest.approx(s.x_cast - hop, abs=1e-3)
+    g = rows["ground shot right"]
+    assert g["x"] == pytest.approx(s.x_cast) and g["x_end"] == pytest.approx(s.x_cast)
+    c, look, f, mob = crossing()
+    (o,) = steps(c, see(look, mobs=mob)).values()
+    assert o.data["x_end"] == o.data["land"]
+    c, look, f, mob = crossing(k=0.0, x=1060.0)
+    s = see(look, mobs=mob)
+    (o,) = steps(c, s).values()
+    assert o.data["x_end"] == pytest.approx(s.x_cast - o.data["need"])
+
+
+def test_the_track_record_holds_the_moving_and_the_turning_shots_own_forecasts():
+    """`x_cast` was there; `x_off` (where a moving jump-shot takes off, each side) and `x_turn` (where a turning ground
+    shot's key is taken) were not (PLAN-damage D-6, part 1)."""
+    from neuro.runtime.hunt_utility import track_log
+    c, look, f = rig()
+    tapping(c, look, ground=((0.16, -0.01),))
+    s = see(look, 1.0, [a_mob(1, 850.0)])
+    got = track_log(s, [], lambda kind: 20.0)
+    assert got["x_cast"] == pytest.approx(s.x_cast, abs=0.05)
+    assert got["x_off"] == [pytest.approx(s.x_off[-1], abs=0.05), pytest.approx(s.x_off[1], abs=0.05)]
+    assert got["x_turn"] == pytest.approx(s.x_turn, abs=0.05) and s.x_turn < s.x_cast
 
 
 # ---- the events -------------------------------------------------------------------------------------------------

@@ -176,7 +176,9 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 we believe we face, then on.
   stuck         `stuck_s` with no cast, no move and no EXP while a mob is known: a `stuck` line (a gate counts it).
 
-FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick;
+FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick -
+a shot's and a move's `x` (where the game takes its attack key) and `x_end` (where its own movement ends: the place its
+touches are counted at, above; PLAN-damage D-6) among them;
 the terms, as they stood when this tick's options were made, before its choice: `turned` = the turn mark, `due` = a
 choice is due, `state` = what the goal is doing (`state`); `events` = ONE LINE A CAST - the shot handed over last and its mob, and
 the result by THE REACTION above: hit, no reaction, no mob in the box, or not judged (a pause, the hunt's end).
@@ -294,7 +296,7 @@ def hand_gaps(lib, swing: float, st: dict) -> dict:
 
 class Combat(Goal):
     name = "combat"
-    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit")
+    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit", "x", "x_end")
 
     def __init__(self, style, cfg, hz, registry, profile, likeness: float | None = None, hands=None):
         """`style`: the brain's (style.py, its `combat` part); `cfg`: config.Config; `hands`: the Motor's style
@@ -785,9 +787,9 @@ class Combat(Goal):
                     secs += st["turn_s"]
                 more = [(i, 1)] + ([(hit, 1)] if hit is not None else [])       # this cast, the one looked ahead over
                 turns = turn and shot.jump and not (shot.back or shot.moving)
-                touch = self._touching(near, s.x_off.get(side, x) + side * hop if shot.moving else
-                                       x - side * hop if shot.back else
-                                       (x if tap is None else tap.end) if turns else xs, more)
+                end = (s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
+                       (x if tap is None else tap.end) if turns else xs)
+                touch = self._touching(near, end, more)
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
@@ -801,7 +803,7 @@ class Combat(Goal):
                            data={"do": "shot", "shot": shot, "side": side, "target": mid, "i": i, "turn": turn,
                                  "gain0": gain + rho * saved, "touch": touch, "kind_habit": kind_habit,
                                  "side_habit": side_habit, "ctx": f"{prev}|{mov}|{first}|{band}",
-                                 "x": xs, "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
+                                 "x": float(xs), "x_end": float(end), "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
                                  "lead": tap.lead if turns and tap is not None else None})
                 out.append(o)
         # THE SIDE FIRST, THEN THE KIND: within a side the most usual kind carries the side's habit whole
@@ -877,7 +879,8 @@ class Combat(Goal):
             need = self.step_px + on
             touch = sum(1 for j, mx, r, left in near if abs(mx - s.x_cast - side * need) <= r
                         or 0 < (mx - s.x_cast) * side <= need + r)
-            out.append(self._move(s, "step", side, m, touch, need / f.walk_speed, px=self.step_px, need=need))
+            out.append(self._move(s, "step", side, m, touch, need / f.walk_speed, px=self.step_px, need=need,
+                                  x_end=float(s.x_cast + side * need)))
         if not out and not shot:
             out = [o for side in (-1, 1) for o in self._cross(s, side, near, close)]
         return out
@@ -946,7 +949,7 @@ class Combat(Goal):
         if on is None:
             return []
         return [self._move(s, "cross", side, m, int(touch[k]), float(lead[k] + (f.takeoff_lag_s or 0.0) + secs[k]) + on / f.walk_speed,
-                           lead=(float(lead[a]), float(lead[b])), land=float(land[k]),
+                           lead=(float(lead[a]), float(lead[b])), land=float(land[k]), x_end=float(land[k]),
                            land_max=float(max(land[a:b + 1] * side) * side), clear=float(clear[k, js.index(m)]))]
 
     def _step_over(self, s) -> bool:
