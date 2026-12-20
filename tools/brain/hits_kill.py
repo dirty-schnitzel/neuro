@@ -289,9 +289,9 @@ class _Reg:
 
 
 def rule_old():
-    from neuro.track.measure import MIN_N, MOVED_HITS, _Value
-    reg = _Reg()
-    val = _Value(reg, "x", "", "", MIN_N["hits"], lambda s: float(np.mean(s)) if len(s) else None, 2, MOVED_HITS)
+    from neuro.track.measure import _Value
+    reg = _Reg()           # before 2b-1c: the mean, from the 5th kill, a new value when it moved by 10 %
+    val = _Value(reg, "x", "", "", 5, lambda s: float(np.mean(s)) if len(s) else None, 2, 0.1)
     return (lambda: reg.v), (lambda n, t: val.add(n, t))
 
 
@@ -305,8 +305,40 @@ def rule_median(window, first):
     return get, (lambda n, t: hist.append(n))
 
 
+def rule_rank(window, k, first):
+    """The k-th smallest count of the newest `window` kills; with fewer kills the same place in proportion
+    (index ceil(k / window x n) - 1): one rule above the middle, so a kind split between two counts publishes
+    the higher one once enough of the window took it."""
+    hist = []
+
+    def get():
+        if len(hist) < first:
+            return None
+        w = sorted(hist[-window:])
+        return float(w[max(0, math.ceil(k / window * len(w) - 1e-9) - 1)])
+    return get, (lambda n, t: hist.append(n))
+
+
 RULES = {"old": rule_old, "med9_1": lambda: rule_median(9, 1), "med9_3": lambda: rule_median(9, 3),
-         "med11_1": lambda: rule_median(11, 1), "med11_3": lambda: rule_median(11, 3)}
+         "med11_1": lambda: rule_median(11, 1), "med11_3": lambda: rule_median(11, 3),
+         **{f"rank9_{k}_{f}": (lambda k=k, f=f: rule_rank(9, k, f)) for k in (6, 7, 8) for f in (1, 3)},
+         "built": lambda: rule_built()}
+
+
+def rule_built():
+    """The rule as built (2b-1c): neuro's own Hits, fed one kill at a time."""
+    from neuro.track.measure import Hits
+    reg = _Reg()
+    reg.watch = lambda *a: None
+    h = Hits(reg)
+    mid = [0]
+
+    def add(n, t):
+        mid[0] += 1
+        for _ in range(int(n) - 1):
+            h.on_hit(t, mid[0], 0, "s")
+        h.on_died(t, mid[0], 0, "s")
+    return (lambda: reg.v), add
 
 
 def simulate(K, rule, fallback, unit="casts_n", feed="hits_n"):

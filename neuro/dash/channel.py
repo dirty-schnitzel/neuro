@@ -60,11 +60,12 @@ CMD_N, CMD_S, CMD_ARG = 64, 256, 256 - 24
 FRESH_NS = 1_000_000_000                # a heartbeat older than this: the other side is gone, hung or busy
 STALE_NS = 2_000_000_000                # at the bot's first sight of the commands: older ones are skipped
 LOOK_S = 1.0                            # the bot looks for a dashboard's block this often
-KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit")
+KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit",
+         "control")                    # (only appended; control: "on" / "off", empty = switch - PLAN-card-hunt C2-C4)
 PROGRAMS = ("none", "serve", "record", "replay")
 PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused", "hunt ending", "marking a platform",
           "lie detector", "siren", "recording", "recording ending", "gone", "observing", "waiting for the game window",
-          "asking the map")             # (only appended: a dashboard of another age reads the numbers it knows)
+          "asking the map", "control")  # (only appended: a dashboard of another age reads the numbers it knows)
 CARD_SHAPE = (768, 1368, 2)             # the card form: the game window's rows, from the even column at or left of its x
 F_BGR, F_CARD, F_CORNER = 0, 1, 0x100   # the frame block's form word
 CORNER = (1920 - 1366, 0)               # the card frame's top-right 1366x768: where the user keeps the game's window

@@ -5,7 +5,9 @@ paints: the widgets format nothing of their own, so `dump()` is what is on the s
 run's ticks.jsonl).
 
 EVERY VALUE COMES FROM THE BLOCKS: the snapshot (link.snapshot: a tick's record), the header (phase, program, keys up,
-F10's mode, the heartbeat) and `about` (the character's file). Nothing is inferred that the bot did not say, with
+F10's mode, the heartbeat) and `about` (the character's file; a card hunt's `hunts` and `keys`). A card hunt's snapshot
+(PLAN-card-hunt C4, the dashboard's step 10) is the host's plus `L` (s: the card's lateness, on the Status) and
+`age_ms`; in the phase "control" the user plays, and Combat and EXP say so. Nothing is inferred that the bot did not say, with
 three rules of reading, written here once:
 - THE DRAWN OPTION: on a decision tick (the brain's `u.choices` holds Combat's draw) its `chosen` and `target`; kept,
   with its age, until the next draw.
@@ -154,6 +156,7 @@ class View:
         u = s.get("u") or {}
         ms = s.get("ms") or {}
         tick_ms = ms.get("total")
+        late = s.get("L")
         return {"map": s.get("map_name") or "-", "character": s.get("character") or a.get("character") or "-",
                 "phase": (b or {}).get("phase", "none") if live else "no bot", "program": (b or {}).get("program"),
                 "mode": self.mode, "pulse": pulse[0], "pulse_colour": pulse[1],
@@ -161,12 +164,17 @@ class View:
                 "tick": f"tick {tick_ms:.0f} ms" if tick_ms is not None else "tick -",
                 "brain": f"brain {u['ms']:.2f} ms" if u.get("ms") is not None else "brain -",
                 "mobs": f"mobs tracked {s['mobs']}" if s.get("mobs") is not None else "mobs tracked -",
-                "hole": self.hole}
+                "late": f"L {late * 1000:.0f} ms" if isinstance(late, (int, float)) else "", "hole": self.hole}
 
     def no_brain(self) -> str:
-        """A card program runs no brain (D6, until PLAN-motor M4-M5): Combat's and EXP's words then; "" otherwise."""
+        """No brain runs now - a card program that only observes or records (D6), or the user has the keys (the phase
+        "control"): Combat's and EXP's words then; "" otherwise (a card hunt is shown as the host's)."""
         b, a = self.bot, self.about_d or {}
+        if b and b.get("phase") == "control":
+            return "control: the user plays"
         if not b or not a.get("card") or b.get("phase") in ("gone", "none"):
+            return ""
+        if a.get("hunts") and b.get("phase") in ("hunt starting", "hunting", "paused", "hunt ending"):
             return ""
         return {"serve": "observing: no brain", "record": "recording: no brain"}.get(b.get("program"), "")
 

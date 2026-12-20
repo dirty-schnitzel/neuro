@@ -4,14 +4,14 @@
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20, written by step 2b-1c's executor
-- **Now:** step 2b-1c (the hits a kill) - MEASURED, STOPPED at part 1 (c) for the user, nothing built ("Step 2b-1c, measured"); then D-6, then 2b-2
+- **Now:** PLAN-damage's D-6, then 2b-2 (2b-1c CLOSED 2026-12-20, 32b2f6e: the arena's references 0.882 / 0.201 / 0.205)
 - **Running:** nobody
-- **Waiting on the user:** 0. 2b-1c: the published value for a kind split between two counts (Red Snail 1 / 2: 11 / 10; Stump at Lucky Seven 4: 2 / 3: 9 / 13) - the median as designed, the higher count, or another rule - and whether the gate's "not worse on either side" stands for such kinds. 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
-- **Blocked by:** the user's answer (2b-1c); D-6 (2b-2)
+- **Waiting on the user:** 1. Nothing for 2b-2's start (the 30 minutes of farming are no longer asked: 2b-1c replaced that item). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
+- **Blocked by:** D-6 (2b-2)
 - **Needs:** the game and the user at the keyboard (2b-2 is a `serve` loop the user plays and marks)
 - **Next:** 2b-2 (Opus, high; "Session prompts"), 2c only if its list is not empty, then step 3 (Opus, xhigh) and steps 4-7
 - **Touches other plans:** PLAN-damage and PLAN-dashboard change the same brain code on this branch; PLAN-motor's likeness rows; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19: `docs/meowdb.md` no longer does)
-- **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c")
+- **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c")
 <!-- /status -->
 
 ## Decisions in force
@@ -353,7 +353,7 @@ Motor's expectation.
   what a second is worth; it makes every comparison below scale with the map. **A window that holds no EXP step is
   priced at that start value, not at 0 (PLAN-damage D-2, 2026-12-17).**
 - **A cast's worth** on mob m = EXP(kind) / casts left, casts left = the kind's casts a kill (the tracker's `hits`
-  fact; until 5 kills of the kind are seen: the style file's value for that recorded character and kind - measurement
+  fact - since 2b-1c the 7th smallest casts of the kind's newest 9 kills, from its 3rd kill; before it: the style file's value for that recorded character and kind - measurement
   7 - else 2) x its HP meter's share, rounded up, at least 1: a mob already hit is worth more a cast.
 - **The chance a shot lands** on side s = 1 for the nearest seen live mob well inside the box, falling to 0 over a
   margin at the box's far end, at the band's edges and at the punch zone for a ground shot; 0 for a mob that is only
@@ -3421,6 +3421,59 @@ BUILT.** The measurement: a subagent, `tools/brain/hits_kill.py` (`events`, `kil
 - **For the user:** (1) the published value for a kind split between two counts - the median as designed (worse
   under, better over), the higher of the two (a quantile above the middle: not simulated), or another rule; (2) whether
   the gate's "not worse on either side" stands for such kinds. `hits_kill.py sim --rules` re-runs any rule on the three.
+
+**Step 2b-1c, the build (2026-12-20): BUILT, test first, UNCOMMITTED in the worktree - STOPPED for the user's word: the
+arena moved (the final state) and the "one too few" side is worse than the old on two sources.** The user's answer
+("go with this"): option 2 written as one rule, the 6th / 7th / 8th smallest of a 9-kill window side by side, chosen on
+the table (`hits_kill.py sim`, rules `rank9_<k>_<first>`):
+
+| Rule | JJ2 too few / too many / flips | BZ | d4 too few / too many / flips |
+|---|---|---|---|
+| old (mean from the 5th, ceil) | 4.1 / 29.3 % / 1 | 1.3 / 0 % | 0 / 64.3 % / 1 |
+| median of 9, first at 3 | 8.1 / 10.6 % / 3 | 1.3 / 0 % | 26.2 / 35.7 % / 4 |
+| 6th of 9, first at 1 / 3 | 7.3 / 11.4-12.2 % / 4 | 1.3 / 0 % | 19.0-16.7 / 35.7-40.5 % / 7-5 |
+| **7th of 9, first at 3 (chosen)** | **5.7 / 14.6 % / 3** | **1.3 / 0 %** | **4.8 / 42.9 % / 0** |
+| 7th of 9, first at 1 | 5.7 / 13.8 % / 4 | 1.3 / 0 % | 7.1 / 38.1 % / 1 |
+| 8th of 9, first at 1 / 3 | 4.9 / 23.6-24.4 % / 6-5 | 1.3 / 1.1 % / 6 | 7.1-4.8 / 47.6-52.4 % / 3-2 |
+
+The 7th from the 3rd kill: the fewest short plans of the window rules on d4 and as few as any but the 8th on JJ2 (the 8th
+gives back most of the median's gain on the "too many" side and flips BZ); first at 3 rather than 1: one short plan
+fewer on d4 (Stump's 2nd kill), the first-three errors otherwise alike.
+- **Built** (4 tests, each seen failing on today's code; the old test's expected value 1.2 -> 1): `measure.casts_a_kill`
+  (the rank-th smallest of the newest window, the same place in proportion below 9 kills); `Hits` keeps a window per
+  (kind, skill), publishes from the `hits_first`-th kill on every kill (the old `_Value`: the 5th kill, then every 5th
+  that moved 10 %), and clears a skill's windows - the fact back to None, the style's table the fallback - when the
+  registry's `profile.skill.<name>.level` or `profile.weapon` changes (`Facts.watch`). Config `Events.hits_window` 9,
+  `hits_rank` 7, `hits_first` 3, `hits_hurt_filter` 0.15 (the filter not built: 4.1 / 1.2 %). `MIN_N["hits"]` and
+  `MOVED_HITS` gone. `casts_left` unchanged (already in casts: (a)); `perceiver.py` passes `cfg.events`; the arena
+  publishes by `casts_a_kill` and the config (it published the mean from the 5th kill). B3's text updated.
+- **The evidence, old beside new** (the built code itself: `hits_kill.py sim --rules old built`, identical to
+  `rank9_7_3`), by kind: JJ2 Stump (48 kills, 2-6 casts) over 19 -> 1, under 3 -> 3, first number at kill 5 -> 3; Dark
+  Stump (41, 4-6) over 4 -> 5, under 2 -> 2, flips 0 -> 1; **Red Snail (21, 1-2) over 11 -> 10, under 0 -> 2**, flips 0 -> 2;
+  Snail (11, 1) exact both. BZ kind 14 (1,436, 1-2): identical (under 19, the 2-cast kills). d4 Stump (25, 1-3) over 12
+  -> 12, under 0 -> 0; **Dark Stump (17, 2-5) over 15 -> 6, under 0 -> 2**. The first three kills' errors: the same on
+  all three sources.
+
+| Gate row | Result | |
+|---|---|---|
+| Not worse than the old on any of the three, both sides | too many: better on JJ2 and d4, equal on BZ; **too few: JJ2 5 -> 7 kills (Red Snail's 2), d4 0 -> 2 (Dark Stump's 5-cast kills)**, BZ equal | **MISSED on "too few"** |
+| Arena, 20 seeds, touches a kill beside D-5's 0.882 / 0.201 / 0.195 | 0.882 / 0.201 / **0.205**; falls: the final state 1 (seed 15, as D-5), the reference 0 (D-5: seed 11) | **MOVED (the final state)** |
+| Open loop beside 428 / 457 / 329 (471) | 428 / 457 / 329 (471) | MET |
+| The brain's p50 <= 0.6 ms | the open loop 0.27-0.52; the arena's runs 0.50-0.59 (seeds 14-20) - D-5 missed it in the arena (accepted) | as D-5 |
+| The whole suite; `bot speed` | passed (1,400 collected, exit 0); tick 15.1 ms (p90 16.8) beside D-5's 15.3 - not moved | MET |
+
+  Why the arena moves only on the final state: every arena kill of a kind takes the same count, so the value is
+  the mean's; only the first publish moved (kill 5 -> 3), and only the final state's power differs from the style's
+  table it falls back on. The arena's summary: `F:\dev\maple-corpus\work\utility-plan\2b-1c\arena\arena.json`.
+- **For the user:** (1) the arena's final state 0.195 -> 0.205 (inside D-3's 95 % band 0.19-0.21) and its fall moved
+  seed - new references, or not; (2) the "too few" row: the 7th of 9 is short on 2 more kills of 123 (JJ2) and of 42
+  (d4) than the mean rounded up, which is short on none of a split kind because it plans the higher count always
+  (and over on 11 of 21 Red Snails, 15 of 17 d4 Dark Stumps) - accept the trade, or another rank. Commit on the word.
+
+**Step 2b-1c, the close (2026-12-20): CLOSED by the user** ("take the new arena numbers as the references, accept the
+'one too few' trade, and commit and push the build? yes"): the build COMMITTED and pushed (32b2f6e). **The arena's
+references from here: touches a kill on 20 seeds 0.882 / 0.201 / 0.205** (JenkinsJob2, the reference, the final state;
+falls: the final state's seed 15); the open loop's stay 428 / 457 / 329 (471). 2b-1c has nothing left; NEXT: PLAN-damage's D-6.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the

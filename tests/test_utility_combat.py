@@ -798,30 +798,88 @@ def test_a_jump_in_place_with_a_walk_key_down_or_planned_needs_a_hops_room():
 TURN = {"jump": [(0.1, 0.1)], "ground": [(0.16, -0.01)]}       # the hands' turn taps: (the walk key's lead, its up)
 
 
+def test_the_turn_taps_hop_is_the_ground_speed_at_the_jumps_moment_and_the_kick():
+    """PLAN-damage D-6 (D-4's turned jump-shots "in place" hopped a median 74 px where the brain forecast 0-35: it gave the
+    jump the walk force x (the lead - 0.04 s) and counted nothing after the jump key). The game's rule (RU; the user's
+    495 standing jumps, `damage\\d6\\hop\\fit.txt`): on the ground the tap pushes at the walk force from its down + 0.04 s
+    while it is down, the walk drag slows us when it is up; at the jump's moment (`game.kick_s` after the jump key) a
+    tap still down adds 0.8 x the walk speed, capped at it; the air keeps that speed. -> (px from the tap's down to the
+    jump's moment, the jump's speed), toward the tap's side."""
+    from neuro.brain.utility.combat import hop_of
+    c, look, f = rig()
+    s = see(look)
+    F = s.f
+    assert (F.walk_speed, F.walk_force, F.drag, F.walk_start_s, F.kick_s, F.jump_kick) == (150.0, 1400.0, 800.0, 0.04, 0.0225, 0.8)
+    px, v = hop_of(0.0, 0.04, 0.09, F)                  # D-4's median tap from rest: pushed 0.0225 s, then the kick
+    assert px == pytest.approx(1400 * 0.0225 ** 2 / 2) and v == pytest.approx(150.0)
+    px, v = hop_of(0.0, 0.1, 0.01, F)                   # let go before the jump's moment: no kick, the drag after it
+    assert px == pytest.approx(1400 * 0.07 ** 2 / 2 + 98 * 0.0125 - 800 * 0.0125 ** 2 / 2) and v == pytest.approx(88.0)
+    px, v = hop_of(-150.0, 0.1, 0.1, F)                 # the user's turn: still sliding away at the walk speed
+    assert px == pytest.approx(-150 * 0.04 + 800 * 0.04 ** 2 / 2 - 118 * 0.0825 + 1400 * 0.0825 ** 2 / 2)
+    assert v == pytest.approx(-2.5 + 120.0)             # the kick cancels the slide: the hop lands near where it took off
+    px, v = hop_of(0.0, 0.2, 0.1, F, cap=0.05)          # handed over before the body is free: no push before that
+    assert px == pytest.approx(1400 * 0.0725 ** 2 / 2) and v == pytest.approx(150.0)
+    tapping(c, look, jump=((0.04, 0.09),))
+    s = see(look, mobs=[a_mob(1, 850.0)])               # we face right; a turning jump-shot in place left, from rest
+    tp = c.tap(s, [])
+    assert tp.x == pytest.approx(1000.0 - px_of(0.04, 0.09, F)) and tp.v == pytest.approx(150.0)
+    assert tp.end == pytest.approx(tp.x - 150.0 * F.air_s)
+
+
+def test_the_slide_of_a_walk_key_let_go_for_the_turn_is_read_at_the_taps_down():
+    """D-6's gate (the replay of D-4): the slide was read at the decision, the walk key away still down (-120..-150 px/s);
+    the Motor lets it go first and presses the tap the hands' reaction later, by when the walk drag has mostly stopped us
+    (D-4: the away key up 0.15-0.37 s before the jump key; the body's speed at the key -0..-129 px/s). The speed at the
+    tap's down = the slide less the drag over the hands' reaction (less half a tick, as the Situation's own)."""
+    c, look, f = rig()
+    tapping(c, look, jump=((0.04, 0.09),))
+    g = c.gaps(None)
+    away = [{"t": 0.5, "key": "left", "down": True}]                    # walking away from the side we turn to
+    s = see(look, mobs=[a_mob(1, 1200.0)], keys=away, facing=-1, vx=-150.0)
+    assert s.walk == -1 and s.turn == 1
+    react = max(0.0, g["react"] - s.period / 2)
+    v_down = min(0.0, -150.0 + f["game.drag"] * react)
+    tp = c.tap(s, [])
+    px, v = px_of(0.04, 0.09, s.f, v_down), c.tap(s, []).v
+    assert tp.x == pytest.approx(s.x_cast + px) and v == pytest.approx(hop_v(0.04, 0.09, s.f, v_down))
+
+
+def hop_v(lead, up, f, v0=0.0):
+    from neuro.brain.utility.combat import hop_of
+    return hop_of(v0, lead, up, f)[1]
+
+
+def px_of(lead, up, f, v0=0.0):
+    from neuro.brain.utility.combat import hop_of
+    return hop_of(v0, lead, up, f)[0]
+
+
 def test_a_shot_that_must_turn_is_judged_from_where_its_turn_tap_has_walked_us():
     """2b-1b's sixth change (the arena's nine runs: the casts that hit show the body a median +20..+26 px past `x_cast`
     for a jump-shot in place that had to turn and +23..+26 px for a turning ground shot - `step2b1b\\try1\\air.txt`; a
     mob 65-90 px in front at the choice is nearer than the band's start where the key is taken: 16 + 8 of
     JenkinsJob2's 35 dry casts of the row "our x / both"). The turn tap is a walk key: down its lead before the
-    gesture's anchor, it walks us toward the shot's side; a jump keeps the speed it gave us at the take-off - the
-    walk force x (the lead - 0.04 s): PLAN-damage 5. The turning shot's band, near end and punch zone are read from
-    there; a shot that needs no turn keeps `x_cast`."""
+    gesture's anchor, it walks us toward the shot's side; a jump keeps the speed it has at the jump's moment, with the
+    kick of a tap still down then (`hop_of`: PLAN-damage D-6). The turning shot's band, near end and punch zone are
+    read from there; a shot that needs no turn keeps `x_cast`."""
+    from neuro.brain.utility.combat import hop_of
+
     def left(mobs, turn=TURN, **kw):
         c, look, f = rig()
         h = hands_of(look, c, turn=turn, ground=0.1)
         s = see(look, mobs=mobs, **kw)
         return s, [n for n in names(c, s) if "left" in n and "backward" not in n], f, h, c
 
-    s, got, f, h, c = left([a_mob(1, 900.0)])                           # we face right; the mob 100 px behind us
+    s, got, f, h, c = left([a_mob(1, 850.0)])                           # we face right; the mob 150 px behind us
     v, force = f["us.walk_speed"], f["game.walk_force"]
     assert s.x_cast == 1000.0 and s.turn == -1
-    push = 0.1 - f["game.walk_start_s"]                                 # the tap pushes us this long before the take-off
-    x_key = 1000.0 - force * push * push / 2 - force * push * h["off"]  # ... and the hop keeps that speed up to the key
+    px, va = hop_of(0.0, 0.1, 0.1, s.f)                                 # the tap still down at the jump's moment: kicked
+    x_key = 1000.0 - px - va * h["off"]                                 # ... and the hop keeps that speed up to the key
     aim = c.aims(s)[(PLACE, -1)][0]
-    assert force * push < v and aim.x == pytest.approx(x_key) and "jump-shot in place left" in got
+    assert va == pytest.approx(v) and aim.x == pytest.approx(x_key) and "jump-shot in place left" in got
     assert s.x_turn == pytest.approx(1000.0 - v * 0.15)                 # a ground shot: up to its attack key
     o = pick(c, s, "jump-shot in place left")                           # its distance: from where the key is taken
-    assert o.data["ctx"].endswith(f"|{int((x_key - 900.0) / 300.0 * 5)}")
+    assert o.data["ctx"].endswith(f"|{int((x_key - 850.0) / 300.0 * 5)}")
     # THE BAND: 57 px behind us at the choice - inside the band from where we stand, under it from where the key is taken
     s, got, f, h, c = left([a_mob(1, 943.0)])
     assert "jump-shot in place left" not in got and aimed(c, s, PLACE, -1) == []
@@ -834,18 +892,17 @@ def test_a_shot_that_must_turn_is_judged_from_where_its_turn_tap_has_walked_us()
     s, got, *_ = left([a_mob(1, 890.0, kind=LOW)])
     assert [int(s.mob_id[i]) for i in s.box_floor[-1]] == [1] and "ground shot left" not in got
     assert "ground shot left" in left([a_mob(1, 870.0, kind=LOW)])[1]   # 130 px: 107.5 at the key, outside it   
-    # a tap let go 0.02 s before the jump key: pushed that much less, then the walk drag slows us to the take-off - the
-    # jump still travels with what is left (PLAN-motor M3: let go 0.04 s before the jump key, 80 px)
+    # a tap let go 0.02 s before the jump key: no kick, the walk drag slows us to the jump's moment - the jump still
+    # travels with what is left
     s, _, f, h, c = left([a_mob(1, 900.0)], turn={"jump": [(0.1, -0.02)], "ground": []})
-    less, slow = push - 0.02, f["game.drag"] * 0.02
-    px = force * less * less / 2 + (force * less - slow / 2) * 0.02
-    assert c.aims(s)[(PLACE, -1)][0].x == pytest.approx(1000.0 - px - (force * less - slow) * h["off"])
+    px, va = hop_of(0.0, 0.1, -0.02, s.f)
+    assert 0.0 < va < 0.5 * v and c.aims(s)[(PLACE, -1)][0].x == pytest.approx(1000.0 - px - va * h["off"])
     assert s.x_turn == 1000.0
     # handed over before the body is free (the anchor "free"): the tap pushes from the free moment at the earliest, the
     # hands' gap before the jump key
     s, _, f, h, c = left([a_mob(1, 900.0)], expect=body(air_until=1.1), place="air", turn={"jump": [(0.2, 0.1)], "ground": []})
-    px = v * h["stand"] - v * v / (2 * force) if force * h["stand"] > v else force * h["stand"] ** 2 / 2
-    assert c.aims(s)[(PLACE, -1)][0].x == pytest.approx(1000.0 - px - min(v, force * h["stand"]) * h["off"])
+    px, va = hop_of(0.0, 0.2, 0.1, s.f, cap=h["stand"])
+    assert c.aims(s)[(PLACE, -1)][0].x == pytest.approx(1000.0 - px - va * h["off"])
     # ... and the side we face reads `x_cast`, whatever the hands' turn taps
     c, look, f = rig()
     hands_of(look, c, turn=TURN)
@@ -1101,9 +1158,9 @@ def test_a_turning_jump_in_place_ends_where_its_turn_tap_carries_it():
 def test_the_turn_tap_is_the_shortest_ones_that_end_on_the_fewest_surviving_mobs():
     """PLAN-damage D3: the user turns with a short tap at a near mob and a long one at a far mob; the bot drew it at
     random. The span of leads goes with the Play; every tap as good as the next: none."""
-    def left(*xs, character=JJ2_REF):
+    def left(*xs, character=JJ2_REF, ups=0.1):
         c, look, f = rig(character)
-        tapping(c, look, jump=tuple((x, 0.1) for x in LEADS))
+        tapping(c, look, jump=tuple((x, ups) for x in LEADS))
         s = see(look, mobs=[a_mob(k + 1, x) for k, x in enumerate(xs)])
         o = pick(c, s, "jump-shot in place left")
         acts = []
@@ -1115,8 +1172,10 @@ def test_the_turn_tap_is_the_shortest_ones_that_end_on_the_fewest_surviving_mobs
     assert p.lead == pytest.approx((0.06, 0.12))
     o, p = left(700.0)                                                  # far: no tap reaches it
     assert o.data["touch"] == 0 and p.lead is None
-    o, p = left(850.0, 1010.0)                                          # a mob over us too: a short tap stays under it,
-    assert o.data["touch"] == 0 and p.lead == pytest.approx((0.10, 0.12))       # the long ones land on the other
+    o, p = left(850.0, 1010.0)                                          # a mob over us too: every tap here is held through
+    assert o.data["touch"] == 0 and p.lead == pytest.approx((0.06, 0.12))       # the jump and kicked off it (D-6)
+    o, p = left(845.0, 1000.0, ups=0.0)                                 # let go at the jump key: no kick - a short tap stays
+    assert o.data["touch"] == 0 and p.lead == pytest.approx((0.12, 0.23))       # under it; the longer ones get off it
     o, p = left(850.0, 950.0)                                           # one in between: every tap ends on one of them
     assert o.data["touch"] == 1 and p.lead is None
 
@@ -1261,6 +1320,27 @@ def test_no_second_step_before_a_cast():
     assert steps(c, see(look, 2.0, mob)) == {}
     assert steps(c, see(look, 3.0, mob, keys=tap(f, 2.95, hold=0.02))) == {}       # a cast, its swing runs; at its end
     assert "step left" in steps(c, see(look, 3.6, mob))                 # the next step is open
+
+
+def test_an_approach_is_priced_with_the_distance_it_will_walk():
+    """PLAN-damage D-6 (D-4's touch at 396.90 s): the approach was priced at the user's median shooting distance - a
+    114 px walk, short of the Stump in its way - and its distance was drawn after the choice: 0.163 of the reach, 283 px,
+    through it. The distance is drawn BEFORE the approach is offered (as the step away's), priced so, and walked so;
+    drawn again once an approach has begun."""
+    c, look, f = rig(hz=on(1))
+    draws = iter([0.3, 0.8])
+    c.shoot_R = lambda u=None: 1.0 if u is not None else next(draws)    # the median: shoot from the reach's end
+    mobs = [a_mob(1, 1400.0), a_mob(2, 1200.0)]                         # mob 1 40 px beyond the reach; mob 2 in front
+    s = see(look, mobs=mobs)
+    o = pick(c, s, "approach right")                                    # drawn 0.3: a 271 px walk reaches mob 2
+    assert o.data["target"] == 1 and o.data["touch"] == 1
+    assert o.gain == pytest.approx(10.0 / 3 - s.rho * COMBAT["touch_s"])
+    assert pick(c, s, "approach right").data["touch"] == 1               # the same draw on every tick until it is taken
+    acts = []
+    c.take(s, o, acts)
+    assert c.approach == (1, 0.3)                                       # walked as priced
+    c.approach, c.walk = None, 0
+    assert pick(c, see(look, 2.0, mobs), "approach right").data["touch"] == 0   # the next approach: its own draw
 
 
 def test_no_step_while_an_approach_is_under_way_or_on_a_rope():

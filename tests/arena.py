@@ -30,8 +30,8 @@ WHAT IS MADE UP, as simply as the questions allow:
   0.5 s at a hit and then walks on as before - one hit in ten (CHASE) brings it after us. None stops on us: a chaser
   within 60 px keeps its way and walks through, a walk that ends with its body on us is drawn on. Every 7.1 s each
   empty spawn point gets its mob back.
-  A mob farther than half a screen from us is not seen (remembered, as the tracker has it). After 5 kills of a kind
-  the registry gets its `hits.<kind>.<skill>` fact, as the tracker's own measure gives it in a live run.
+  A mob farther than half a screen from us is not seen (remembered, as the tracker has it). From the 3rd kill of a kind
+  (config Events.hits_first) the registry gets its `hits.<kind>.<skill>` fact, as the tracker's own measure gives it in a live run.
 - A TOUCH, AS MEASURED (PLAN-damage.md 1 and D1): a live mob whose body box holds our feet's x with our feet from its
   top to 20 px under its own (a slope) touches us; the next touch, any mob's, comes TOUCH_S later at the earliest. One
   touch in three (HIT_SHARE, seeded) is a hit, the rest a MISS that costs nothing. A HIT costs HP and throws us away
@@ -86,7 +86,7 @@ import neuro.nav.sim as simmod
 from neuro import profile
 from neuro.brain.utility import Utility
 from neuro.brain.utility import style as styles
-from neuro.config import Config
+from neuro.config import Config, Events
 from neuro.humanize import Humanizer
 from neuro.motor import gestures as G
 from neuro.motor.library import Library
@@ -96,6 +96,7 @@ from neuro.nav.sim import Sim
 from neuro.runtime.hunt_utility import Door, Expected
 from neuro.track import facts as F
 from neuro.track.graph import Graph
+from neuro.track.measure import casts_a_kill
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets" / "mcw"
@@ -339,8 +340,10 @@ class Arena:
             self.kills += 1
             done = self.killed.setdefault(m["kind"], [])
             done.append(m["hits"])
-            if len(done) >= 5:                  # the tracker's `hits` fact (track/measure.Hits): after 5 kills of a kind
-                self.reg.put(f"hits.{m['kind']}.{self.skill}", sum(done) / len(done), "hits per kill", "the arena")
+            ev = Events()                       # the tracker's `hits` fact (track/measure.Hits): its window and rule
+            if len(done) >= ev.hits_first:
+                self.reg.put(f"hits.{m['kind']}.{self.skill}", casts_a_kill(done, ev.hits_rank, ev.hits_window),
+                             "casts a kill", "the arena")
             self._later(self.wt + 0.1, lambda: setattr(self, "exp", self.exp + int(self.reg.get(f"mob.{m['kind']}.exp") or 0)))
             self._later(self.wt + 0.6, lambda: self.mobs.remove(m))
         else:

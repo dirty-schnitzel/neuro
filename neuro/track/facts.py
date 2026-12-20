@@ -208,6 +208,12 @@ def base(cfg: Config | None = None) -> Facts:
           "us up to the walk speed")
     f.put("game.walk_start_s", 0.04, "s", "measured: PLAN-damage 5 (a hop's speed at the take-off = the walk force x (the "
           "walk key's lead before the jump key - this), on every character; tools/brain/damage_hop.py)")
+    f.put("game.jump_kick", 0.8, "x the walk speed", "RU's rule (docs/game_rules.md, the jump): a walk key held as we jump "
+          "adds this share of the walk speed to the ground speed then, capped at the walk speed; no air control after it "
+          "(the user's 1,215 jumps: -0.4 px/s from the air's first half to its second)")
+    f.put("game.kick_s", 0.0225, "s", "measured: PLAN-damage D-6 (the jump's moment after the jump key: the walk key down "
+          "then, the other one up, gives the kick; the user's 495 standing jumps, leave-one-capture-out 0.0225-0.025; "
+          "tools/brain/damage_d6_hop.py)")
     f.put("mob.speed_x", MOB_SPEED_X, "x the files' speed", MOB_SPEED_SOURCE, rule=1.0,
           rule_source=V83 + " C1: (speed + 100) x 0.625 px/s; a flyer (flySpeed + 100) x 1.25")
     f.put("mob.knock_v", tr.knock_v, "px/s", "config.Track: the frame-to-frame bound of any mob, x mob.speed_x")
