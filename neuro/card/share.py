@@ -10,10 +10,13 @@
                                             the block's event set. The owner waits for nothing.
     sh.finder = source.Window(...)          where the window is; not seen -> the corner's cut (the frame's top-right
                                             1366x768, where the user keeps the game's window) and the form says so
+    sh.place()                              `about`'s window place, from the program's loop
+    sh.link                                 the rest (step 6b): the phases, every `say` line, the commands, a look's
+                                            snapshot - live.py and record.py use it as serve and record do
     sh.close()                              the phase "gone", the channel freed
 
-The log, the commands and the snapshot are step 6b's. Measured: D6 (the copy 0.16 / 0.25 / 0.68 / 1.34 ms a frame,
-min / p50 / p99 / max, on the real card).
+Measured: D6 (the copy 0.16 / 0.25 / 0.68 / 1.34 ms a frame, min / p50 / p99 / max, on the real card). The tap's time
+is not counted in a look's `parts.publish` (link.py `_safe(apart=True)`): it is the reader thread's.
 """
 from __future__ import annotations
 
@@ -25,16 +28,22 @@ GH, CW = CARD_SHAPE[0], CARD_SHAPE[1]
 
 
 class Share:
-    def __init__(self, program: str, say=print, prefix: str = PREFIX):
+    def __init__(self, program: str, say=print, prefix: str = PREFIX, phase: str | None = None):
         self.link = open_link(program, say, prefix)
         self.finder, self.copies = None, 0
         self.link.set(rec=program == "record")
-        self.link.phase("recording" if program == "record" else "observing", True)
-        self.link.about(card=True)
+        self.link.phase(phase or ("recording" if program == "record" else "observing"), True)
+        self.link.about(card=True, window=None)
 
     @property
     def on(self) -> bool:
         return self.link.on
+
+    def place(self) -> None:
+        """`about`'s window: where the game window is on the card's picture, or None (not seen). From the program's
+        loop, never from the finder's thread: `about` has one writer."""
+        at = getattr(self.finder, "where", None)
+        self.link.about(window=None if at is None else [int(at[0]), int(at[1])])
 
     def tap(self, n: int, t: float, f) -> None:
         """The reader's first tap: (the frame's number, its arrival, its bytes)."""

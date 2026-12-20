@@ -8,7 +8,10 @@ THE BUTTONS (D3) are offered by the program's kind and phase - serve: Hunt betwe
 Rec stop by "a recording runs", Mark and Mode between hunts, Flag and Abort always; `record`: Record and Rec stop;
 the replayer: Stop and Abort; no bot: Record (below). Character and Exit always. A command's button stays down until
 the bot's ack; no ack in 0.5 s -> "no answer". Exit sends `quit` to a running bot, waits up to 2 s for its heartbeat
-to stop, and closes.
+to stop, and closes. A CARD PROGRAM (`about` says card; D6, until PLAN-motor M4-M5 nothing presses a key there):
+`serve --card --observe` Flag while it reads the buttons (`POLLED`); `record --card` Rec stop while it records - both
+end the program; with no owner in card mode Record starts `record --card --no-view --label ui-recording` as the child,
+which records at once and ends itself at Rec stop.
 
 RECORD WITH NOTHING RUNNING (D1): the dashboard starts `python -m neuro record --character NAME` as its child (no
 console window; its words come through the log block). The button reads "starting" until the child's heartbeat;
@@ -37,6 +40,7 @@ from PySide6.QtWidgets import QApplication
 
 from . import board as B
 from .channel import PREFIX, Commands, Reader, Taken
+from .link import UI_LABEL
 from .view import View
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -46,6 +50,7 @@ QUIT_WAIT_S = 2.0
 CHILD_WAIT_S = 20.0
 POLL_MS = 16
 FACE_S = 0.8                    # no fresh picture this long: the hole's plain face (D6: "for 1 s"; G6a.8: said within 1 s)
+POLLED = ("waiting for the game window", "observing", "siren")   # `serve --card --observe`'s phases that read the buttons
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 kernel32.OpenProcess.restype = ctypes.c_void_p
@@ -255,7 +260,12 @@ class Dashboard:
         rec = bool(b and b["rec"])
         on = dict.fromkeys(self.btn, False)
         on.update(character=True, exit=True)
-        if prog == "serve":
+        card = b is not None and bool((self.view.about_d or {}).get("card"))
+        if prog == "serve" and card:                # D6: nothing presses a key in card mode before PLAN-motor M4-M5
+            on.update(flag=ph in POLLED)
+        elif prog == "record" and card:             # it records from its start; Rec stop ends it and the program
+            on.update(rec_stop=rec and ph == "recording")
+        elif prog == "serve":
             on.update(hunt=ph == "idle", stop=ph in ("hunt starting", "hunting", "paused"), record=not rec,
                       rec_stop=rec, mark=ph == "idle", flag=True, mode=ph == "idle", abort=True)
         elif prog == "record":
@@ -304,11 +314,17 @@ class Dashboard:
 
     # ---- record with nothing running
     def start_child(self) -> None:
-        cmd = [sys.executable, "-m", "neuro", "record"] + (["--character", self.a.character] if self.a.character else [])
+        """Card mode: `record --card --no-view` with the label `ui-recording` (D6; it records at once, the dashboard's hole
+        is its window); else `record` (D1: asked to start once it is up)."""
+        self.child_card = self.a.mode == "card"
+        cmd = [sys.executable, "-m", "neuro", "record"] + (["--card", "--no-view", "--label", UI_LABEL]
+                                                           if self.child_card else [])
+        cmd += ["--character", self.a.character] if self.a.character else []
+        self.child_t, self.child_rec, self._kin = time.perf_counter(), None, {}
         self.child = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        self.child_t, self.child_rec, self._kin = time.perf_counter(), None, {}
-        self.say(f"started `neuro record` (pid {self.child.pid}): {' '.join(cmd[1:])}")
+        self.say(f"started `neuro record` (pid {self.child.pid}, {self.child_t:.4f} s on perf_counter): "
+                 f"{' '.join(cmd[1:])}")
 
     def childcare(self) -> None:
         c = self.child
@@ -320,6 +336,14 @@ class Dashboard:
             return
         b = self.bot()
         ours = b is not None and b["program"] == "record" and self.is_child(b["pid"])
+        if getattr(self, "child_card", False):          # `record --card`: no rec_start, it ends itself at Rec stop
+            if self.child_rec is None and ours and b["rec"]:
+                self.child_rec = "running"
+                self.say(f"`record --card` is up and recording {time.perf_counter() - self.child_t:.2f} s after the click")
+            elif self.child_rec is None and time.perf_counter() - self.child_t > CHILD_WAIT_S:
+                self.say(f"the `record --card` we started gave no heartbeat in {CHILD_WAIT_S:g} s: ended")
+                c.kill()
+            return
         if self.child_rec is None and ours and b["phase"] == "idle":
             front = game_to_front()
             self.child_rec = "asked"
@@ -440,6 +464,7 @@ class Dashboard:
         if self.dump_ticks is not None and tick not in self.dump_ticks:
             return
         d = v.dump()
+        d["run"] = (v.snap or {}).get("run")                    # (a card observe's runs number their looks afresh)
         d["painted"] = {k: w.model for k, w in self.board.w.items() if hasattr(w, "model")}
         self.dump_out.write(json.dumps(d, default=str) + "\n")
 

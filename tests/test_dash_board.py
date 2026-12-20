@@ -371,3 +371,92 @@ def test_log_lines_keep_their_time_apart():
     r.new_lines = [(1, " 407.34s MP 25% under its line 26% -> MP potion 1"), (2, "map recognised: 10004040")]
     v.poll()
     assert v.log() == [(1, "407.34s", "MP 25% under its line 26% -> MP potion 1"), (2, "", "map recognised: 10004040")]
+
+
+# ------------------------------------------------------------------------------- card mode's programs (step 6b, G6b.2)
+def _offered(d, pub, program, phase, rec=False, card=True):
+    pub.status(CH.pack_status(program, phase, True, rec=rec))
+    pub.about({"program": program, "card": True} if card else {"program": program})
+    pub.beat()
+    d.tick()
+    return {k for k, v in d.offered().items() if v}
+
+
+def test_card_programs_offer_d6s_buttons_by_program_and_phase(qapp):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        assert _offered(d, pub, "none", "none") == {"record", "character", "exit"}             # no owner
+        for ph in ("waiting for the game window", "observing", "siren"):                     # serve --card --observe,
+            assert _offered(d, pub, "serve", ph) == {"flag", "character", "exit"}, ph       # where it reads them
+        for ph in ("starting up", "asking the map"):                                        # (loading: no poll)
+            assert _offered(d, pub, "serve", ph) == {"character", "exit"}, ph
+        assert _offered(d, pub, "record", "recording", rec=True) == {"rec_stop", "character", "exit"}
+        assert _offered(d, pub, "record", "recording ending", rec=True) == {"character", "exit"}
+        on = _offered(d, pub, "serve", "idle", card=False)                                   # a plain serve: as before
+        assert on == {"hunt", "record", "mark", "flag", "mode", "character", "abort", "exit"}
+    finally:
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+@pytest.mark.parametrize("mode, want", [("card", ["record", "--card", "--no-view", "--label", "ui-recording"]),
+                                        ("window", ["record"])])
+def test_record_with_no_owner_starts_record_card_in_card_mode(qapp, monkeypatch, mode, want):
+    d = dashboard(qapp, mode=mode)
+    del d.start_child                                    # the real one, with Popen stood in for
+    made = []
+    monkeypatch.setattr(A.subprocess, "Popen", lambda cmd, **k: made.append(cmd) or SimpleNamespace(pid=1))
+    try:
+        d.tick()
+        d.press("record")
+        assert made and made[0][1:] == ["-m", "neuro"] + want + ["--character", "JenkinsJob2"]
+    finally:
+        d.child = None
+        d.finish()
+        d.board.close()
+
+
+def test_a_card_child_records_from_its_start_and_rec_stop_ends_it(qapp):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        d.tick()
+        d.press("record")
+        d.child = SimpleNamespace(pid=os.getpid(), poll=lambda: None, returncode=None, kill=lambda: None)
+        d.child_t, d.child_rec, d._kin, d.child_card = 0.0, None, {}, True
+        assert _offered(d, pub, "record", "starting up") == {"character", "exit"}
+        assert d.child_rec is None and pub.poll() == []                  # no rec_start: it records at once
+        assert _offered(d, pub, "record", "recording", rec=True) == {"rec_stop", "character", "exit"}
+        assert d.child_rec == "running"
+        d.press("rec_stop")
+        assert [c[1] for c in pub.poll()] == ["rec_stop"]
+        pub.status(CH.pack_status("record", "recording ending", True, rec=True))
+        pub.beat()
+        d.tick()
+        assert pub.poll() == []                                          # it ends itself: no quit is sent
+    finally:
+        d.child = None
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+def test_combat_and_exp_say_no_brain_runs_in_a_card_program():
+    r = FakeReader()
+    r.about = lambda: {"program": "serve", "card": True}
+    r.b.update(program="serve", phase="observing")
+    v = View(r, "card")
+    r.snaps.append({"tick": 1, "t": 1.0, "mode": "OBSERVE", "ms": {"perceive": 9.0}, "keys": [], "down": []})
+    v.poll()
+    assert v.combat()["head"] == ["observing: no brain"] and v.combat()["rows"] == []
+    assert v.exp()["note"] == "observing: no brain"
+    r.b.update(program="record", phase="recording")
+    r.about = lambda: {"program": "record", "card": True}
+    v.poll()
+    assert v.combat()["head"] == ["recording: no brain"] and v.exp()["note"] == "recording: no brain"
+    r.b.update(program="serve", phase="hunting")                       # a brain's serve: its own words
+    r.about = lambda: {"program": "serve"}
+    v.poll()
+    assert v.combat()["head"][0].startswith("Combat:") and v.exp()["note"] == ""

@@ -163,10 +163,18 @@ class View:
                 "mobs": f"mobs tracked {s['mobs']}" if s.get("mobs") is not None else "mobs tracked -",
                 "hole": self.hole}
 
+    def no_brain(self) -> str:
+        """A card program runs no brain (D6, until PLAN-motor M4-M5): Combat's and EXP's words then; "" otherwise."""
+        b, a = self.bot, self.about_d or {}
+        if not b or not a.get("card") or b.get("phase") in ("gone", "none"):
+            return ""
+        return {"serve": "observing: no brain", "record": "recording: no brain"}.get(b.get("program"), "")
+
     def exp(self) -> dict:
         e = (self.snap or {}).get("exp") or {}
         f = lambda v: "-" if v is None else f"{v:,.0f}"        # noqa: E731
-        return {"hour": f(e.get("hour")), "last5": f(e.get("last5")), "total": f(e.get("total"))}
+        return {"hour": f(e.get("hour")), "last5": f(e.get("last5")), "total": f(e.get("total")),
+                "note": self.no_brain()}
 
     def tick(self) -> dict:
         s = self.snap or {}
@@ -194,6 +202,10 @@ class View:
         return {"lit": sorted(self.lit), "rows": rows}
 
     def combat(self) -> dict:
+        words = self.no_brain()
+        if words:
+            return {"head": [words], "rows": [], "decided": False, "if_now": False, "drawn": None, "now": [],
+                    "last_shot": "", "has_u": False}
         s = self.snap or {}
         u = s.get("u") or {}
         cg = (u.get("goals") or {}).get("combat") or {}

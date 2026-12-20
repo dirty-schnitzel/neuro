@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "perc"))
 from neuro.dash.channel import PREFIX  # noqa: E402
-from neuro.dash.link import Link, open_link, snapshot  # noqa: E402
+from neuro.dash.link import Link, look_snapshot, open_link, snapshot  # noqa: E402
 
 SLIP_S = 0.02
 LINE = re.compile(r"\s*(\d+\.\d+)s ")
@@ -70,7 +70,10 @@ def snaps(run: Path, where: dict):
                 tm["keys"] = keys[k0:at]
             exp = tm.get("exp")
             hud = {"hp": o["hp_now"], "hp_max": o["hp_max"], "mp": o["mp_now"], "mp_max": o["mp_max"]}
-            yield t, n, r.get("frame"), snapshot(n, t, r["mode"], hud, tm, where, r.get("flags") or ())
+            card = "tick_ms" in tm and "perceive_ms" not in tm                        # a card observe's look (live.py)
+            make = (lambda: look_snapshot(n, t, hud, tm, where, r.get("flags") or ())) if card else \
+                (lambda: snapshot(n, t, r["mode"], hud, tm, where, r.get("flags") or ()))
+            yield t, n, r.get("frame"), make()
     t += 1 / 30                                              # (as live: the last tick's snapshot is left its time)
     yield t, n + 1, None, {"tick": n + 1, "t": round(t, 4), **where, "mode": "END", "end": True, "keys": keys[at:], "down": [],
                            "exp": exp}

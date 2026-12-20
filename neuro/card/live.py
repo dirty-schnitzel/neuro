@@ -16,10 +16,20 @@ A RUN    starts by itself when the game window is found and its map recognised f
          after --seconds of looking, at Ctrl+C. The game window dragged to the other column parity: the same run, with that
          parity's parts (built once each; seconds without looks). The window not seen: no looks until it is.
 LIE DETECTOR  the siren sounds until its window is gone (at most 120 s); the run goes on.
+THE DASHBOARD (PLAN-dashboard.md D6, step 6b; share.py, `Panel`; `--no-dash`: none): the card's picture from the reader's
+         first tap; every `say` line - the program's and its runs' - into the log ring; the phases ("starting up", "waiting
+         for the game window", "asking the map", "observing", "siren", "gone"; every key up in each: nothing is pressed);
+         `about`: card, the window's place, the character, the map; a snapshot a look (link.look_snapshot: the look's
+         record). Its buttons here: Flag (a numbered line in the run's log and that number in the next look's record) and
+         Exit (`quit`: ends it as closing the window does); every other command is dropped with its line. The commands are
+         polled once a look, and every 30 ms while it waits.
 
 What a run writes: log.txt, ticks.jsonl (runtime/recorder.py: obs, facts, timings: `tick_ms` = the window cut + observe, what
-the gate grades; `ev` = the look's events, the casts and hits with our keys; `age_ms` = how old the frame was when taken; `parts`),
-keys.jsonl, keys.json, session.json, numbers.json. tools/perc/card/step3.py grades it."""
+the gate grades; `ev` = the look's events, the casts and hits with our keys; `age_ms` = how old the frame was when taken; `parts`
+(+ `publish`, the dashboard's part since the look before, with a dashboard's channel); `gap_ms` = since the frame looked at
+before (null after a pause); `keys` = the keys played since the look before, in the Motor's form [t, key, down], `down` = the
+keys down now; `mobs` = the mobs the tracker holds), keys.jsonl, keys.json, session.json, numbers.json.
+tools/perc/card/step3.py grades it."""
 from __future__ import annotations
 
 import ctypes
@@ -35,6 +45,7 @@ import numpy as np
 
 from . import source
 from ..dash.channel import PREFIX
+from ..dash.link import Link
 from .keys import RENDEZVOUS, Announce
 from .record import beat
 from .share import Share
@@ -185,6 +196,48 @@ class Siren:
         return True
 
 
+class Panel:
+    """The dashboard's buttons and phases in `serve --card --observe` (the module's text). `look()` once a look and from
+    every wait: the window's place into `about`, the commands - Flag, Exit; the rest dropped with its line. `run_say`:
+    the run's own log while a run is on (a FLAG goes there, its number into the run's next look)."""
+
+    def __init__(self, sh, say):
+        self.sh, self.say = sh, say
+        self.link = sh.link if sh is not None else Link()
+        self.quit = False
+        self.run_say = self.rec = None
+
+    def phase(self, name: str) -> None:
+        if name != self.link.name:
+            self.link.phase(name, True)
+
+    def look(self) -> None:
+        if not self.link.on:
+            return
+        self.sh.place()
+        self.link.poll()
+        if self.link.take("flag"):
+            line = f"FLAG {self.link.flag()}"
+            if self.rec is not None:
+                self.run_say(line)
+                self.rec.flags.append(self.link.flagged)
+            else:
+                self.say(line)
+        if self.link.take("quit"):
+            self.quit = True
+        self.link.settle()
+
+    def wait(self, s: float, over) -> None:
+        """`s` seconds of nothing but the buttons (every 30 ms)."""
+        end = time.perf_counter() + s
+        while not over():
+            self.look()
+            left = end - time.perf_counter()
+            if left <= 0:
+                return
+            time.sleep(min(0.03, left))
+
+
 class Maps:
     """What a map needs for the card, each made once: the host's kit (runner._load_map), the card's kit per parity, the
     drop pass per parity."""
@@ -196,7 +249,7 @@ class Maps:
         from ..nav.identify import MapIdentifier
         prof = active()
         say(f"character: {prof.name} ({prof.path})")
-        self.cfg, self.say = cfg, say
+        self.cfg, self.say, self.profile = cfg, say, prof
         self.rig = Rig(cfg, None, None, None, None, LieDetector.load(ASSETS), prof.self_tag())
         self.rig.drops = False                                      # (not None: runner builds no drop pass of the host's)
         self.ident = MapIdentifier.load(ASSETS / "mcw")
@@ -268,9 +321,18 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
     t00 = time.perf_counter()
-    say = say or (lambda m: print(f"{time.perf_counter() - t00:7.2f}s {m}".encode("ascii", "replace").decode(), flush=True))
+    out = say or (lambda line: print(line.encode("ascii", "replace").decode(), flush=True))
+    sh = None
+
+    def say(m):                                                     # (from the finder's thread too: the ring has a lock)
+        line = f"{time.perf_counter() - t00:7.2f}s {m}"
+        out(line)
+        if sh is not None:
+            sh.link.log(line)
+
     arrivals = []
-    sh = Share("serve", say, dash_prefix) if dash_prefix else None
+    sh = Share("serve", say, dash_prefix, phase="starting up") if dash_prefix else None
+    panel = Panel(sh, say)
     reader = source.Reader(frames if frames is not None else source.card_frames(name),
                            ([sh.tap] if sh else []) + [lambda n, t, f: arrivals.append(t)])   # the dashboard's copy first
     grab = Frames(reader)
@@ -284,20 +346,28 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     rc, n, looked, told_rate, told_wait = 0, 0, 0.0, False, ""
 
     def over():
-        return bool(viewer and viewer.closed) or bool(seconds and looked >= seconds)
+        return panel.quit or bool(viewer and viewer.closed) or bool(seconds and looked >= seconds)
 
-    def wait(why):
+    def wait(why, phase=None, s=0.25):
         nonlocal told_wait
+        if phase:
+            panel.phase(phase)
         if why != told_wait:
             told_wait = why
             if why:
                 say(why)
         if why:
-            time.sleep(0.25)
+            panel.wait(s, over)
 
     try:
         maps = maps or Maps(cfg, say)
+        prof = getattr(maps, "profile", None)
+        if prof is not None:
+            panel.link.about(character=prof.name, file=str(prof.path), file_ok=True)
         while not over():
+            panel.look()
+            if over():
+                break
             if reader.ended:
                 rc = 1 if reader.error else 0
                 break
@@ -307,8 +377,9 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                     " - NOT 60: replug the card's USB cable before anything is measured (PLAN-second-pc P4)"))
             at = finder.where
             if at is None:
-                wait("waiting for the game window (the hotkey bar uncovered, 1366x768)")
+                wait("waiting for the game window (the hotkey bar uncovered, 1366x768)", "waiting for the game window")
                 continue
+            panel.phase("asking the map")
             shots, seen = [], 0
             for _ in range(3):                                      # three moments of the minimap, 0.1 s apart
                 got, at = reader.latest(), finder.where
@@ -326,8 +397,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                 continue
             per, why = maps.perceiver(m.map_id, at[0] & 1)
             if per is None:
-                wait(f"map {m.map_id}: {why}: no looks here")
-                time.sleep(1.0)
+                wait(f"map {m.map_id}: {why}: no looks here", s=1.25)
                 continue
             wait("")
             if maps.warm(m.map_id, reader, finder):               # the first looks of a map's parts on the GPU are slow
@@ -335,9 +405,11 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
             n += 1
             run = out_root / f"{datetime.now():%Y%m%d_%H%M%S}_card_{n}"
             status, took = _observe(run, cfg, maps, per, m.map_id, at, grab, finder, over, Pacer, seconds and seconds - looked,
-                                    every, rendezvous, alarm, arrivals, t00, viewer)
+                                    every, rendezvous, alarm, arrivals, t00, viewer, panel, n)
             looked += took
             say(f"run {n} ended after {took:.0f} s of looks: {status} -> {run}")
+        if panel.quit:
+            say("stopped by the dashboard's Exit")
     except KeyboardInterrupt:
         say("quit")
     finally:
@@ -348,8 +420,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                 rc = 1
         finder.close()
         reader.close()
-        if sh:
-            sh.close()
+        if sh and sys.exc_info()[0] is not None and not isinstance(sys.exc_info()[1], KeyboardInterrupt):
+            sh.close()                                              # (an error on its way out: the channel freed now)
     if reader.error:
         say(f"the card: {reader.error}")
     if viewer:
@@ -358,21 +430,32 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     if "fps" in b:
         say(f"the card: {b['n']} frames, {b['fps']:.3f} a second, missing {b['missing']}; farthest from its beat "
             f"{b['off_max_ms']:.2f} ms")
+    if sh:
+        sh.close()                                                  # (after the last line: it goes to the log ring too)
     return rc
 
 
 def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, seconds, every, rendezvous, alarm,
-             arrivals, t00, viewer) -> tuple:
+             arrivals, t00, viewer, panel=None, n_run: int = 1) -> tuple:
     """One run on one map -> (how it ended, the seconds it looked)."""
     from ..runtime import session
     from ..runtime.recorder import Recorder
     from ..runtime.runner import ASSETS, _map_name
+    panel = panel or Panel(None, print)
+    link = panel.link
     rec = Recorder(run, every=every, png=True)
+    rec.tee = link.log if link.on else None
     t0, epoch = time.perf_counter(), time.time()
     first = len(arrivals)
 
     def say(msg):
         rec.say(f"{time.perf_counter() - t0:7.2f}s {msg}")
+
+    panel.rec, panel.run_say = rec, say
+    link.where = {"run": n_run, "map": map_id, "map_name": _map_name(map_id),
+                  "character": getattr(getattr(maps, "profile", None), "name", None)}
+    link.about(map=map_id, map_name=_map_name(map_id))
+    panel.phase("observing")
 
     facts = session.facts(cfg, "serve --card --observe", ASSETS, (), {"kind": "card"})
     facts["inputs"] = {**facts.get("inputs", {}), "keys.jsonl": "the keys played through `neuro forward`: t, key, down"}
@@ -385,10 +468,14 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
     say(f"looks {pacer.bot_fps} times a second; the frames' times are their arrival")
     parity, status, start, heard, lost_t, ask_t = at[0] & 1, "stopped", time.perf_counter(), None, None, 0.0
     paused, work, shadow = 0.0, [], per.mob_tracker is not None
+    t_prev, down = None, set()                          # the frame looked at before (None after a pause); keys down
     from .perceiver import cut
     swept = Collections().start()
     try:
         while not over():
+            panel.look()
+            if over():
+                continue                                # (the loop's `else` says why it ended)
             if seconds and time.perf_counter() - start - paused >= seconds:
                 status = "time"
                 break
@@ -400,23 +487,37 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
                 w0 = time.perf_counter()
                 if at is None:
                     say("the game window is not seen: no looks")
+                    panel.phase("waiting for the game window")
                     while finder.where is None and not over():
-                        time.sleep(0.05)
+                        panel.wait(0.05, over)
+                    panel.phase("observing")
                 else:
                     say(f"the window moved to {at}: the other column parity, its parts are made")
                     per, _ = maps.perceiver(map_id, at[0] & 1)
                     parity = at[0] & 1
                 paused += time.perf_counter() - w0
                 pacer.reset()
+                t_prev = None
                 continue
             raw = cut(source.as_frame(f), *at)
             ks = tail.read()
             obs = per.observe(raw, t, None, keys=ks)
             b = time.perf_counter()
-            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2), "parts": dict(per.parts)}
+            keyed = [[k["t"], k["key"], k["down"]] for k in ks or ()]          # the Motor's form (D6)
+            for _, key, is_down in keyed:
+                (down.add if is_down else down.discard)(key)
+            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2), "parts": dict(per.parts),
+                       "gap_ms": None if t_prev is None else round(1000 * (grab.t - t_prev), 2),
+                       "keys": keyed, "down": sorted(down),
+                       "mobs": None if per.mob_tracker is None else
+                       sum(1 for m in getattr(per.mob_tracker, "records", ()) if m.confirmed)}
+            t_prev = grab.t
             events = (per.mob_events if ks is None else per.our_events) or None
             if events:
                 timings["ev"] = events
+            if link.on:
+                timings["parts"]["publish"] = link.spent()
+                link.look(rec.n + 1, obs, timings, rec.flags)
             rec.tick(per.picture if every else None, obs, [], "OBSERVE", timings, facts=per.facts)
             c = time.perf_counter()
             work.append((1000 * (b - a), 1000 * (c - a), age, per.parts.get("self_wide", 0) > 0 or per.parts.get("locate", 0) > 2))
@@ -429,6 +530,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
                 say("your keys come now")
             if siren.see(obs.lie_detector):
                 say(f"LIE DETECTOR on screen (score {per.facts.lie[1]:.2f}): the siren, until its window is gone")
+            panel.phase("siren" if siren.on else "observing")
             if shadow and per.mob_tracker is None:
                 shadow = False
                 say(f"THE TRACKERS STOPPED: {per.shadow_error}")
@@ -447,7 +549,8 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
                     say(f"no scene camera for {t - lost_t:.1f} s (the minimap: {m.map_id or m.why})")
                     pacer.reset()
         else:
-            status = "the window was closed" if viewer and viewer.closed else "time"
+            status = ("stopped by the dashboard's Exit" if panel.quit else
+                      "the window was closed" if viewer and viewer.closed else "time")
     except NoFrame as e:
         status = f"the card: {e}"
     except KeyboardInterrupt:
@@ -476,6 +579,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
                 f"{nums['total_over_33']}); the frame's age when taken {nums['age']} ms")
         say(f"keys: {got['lines']} key events from neuro forward" if got else "keys: none (no `neuro forward` answered)")
         (run / "numbers.json").write_text(json.dumps(nums, indent=1), encoding="utf-8")
+        panel.rec = panel.run_say = None                # (a FLAG between runs goes to the program's own log)
         rec.close()
     return status, took
 

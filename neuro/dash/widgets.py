@@ -243,6 +243,10 @@ class Exp(Data):
         return view.exp()
 
     def draw(self, p, x):
+        if x.get("note"):                               # no brain runs (a card program): its words, no numbers
+            text(p, (10, 5, self.width() - 20, 15), "EXP", "slate", 11)
+            text(p, (10, 20, self.width() - 20, 26), x["note"], "slate", 14)
+            return
         cw = (self.width() - 20) / 3
         for i, (lab, v) in enumerate([("EXP an hour", x["hour"]), ("last 5 minutes", x["last5"]),
                                       ("total EXP", x["total"])]):
@@ -357,7 +361,7 @@ class Combat(Data):
         p.setBrush(C("panel"))
         p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 3, 3)
         text(p, (r.x() + 10, r.y() + 4, pw - 20, 18), "Now", "ink", 12, True)
-        lh = min(19.0, (r.height() - 28) / len(m["now"]))
+        lh = min(19.0, (r.height() - 28) / max(1, len(m["now"])))
         for i, (k, v) in enumerate(m["now"]):
             yy = r.y() + 26 + i * lh
             text(p, (r.x() + 10, yy, 120, lh), k, "slate", 11)

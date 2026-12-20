@@ -20,6 +20,12 @@ filing takes native 1366x768 pictures):
 tools/perc/frames.py reads it: `read(run, name)` gives the card picture K of the game window (Y, U, V: space.py), not
 BGR; `Video.raw(i)` the frame's bytes as they came.
 
+The dashboard (PLAN-dashboard.md D6, step 6b; share.py; `--no-dash`: none): the card's picture from the reader's first
+tap; every line into its log ring; the phases "recording" (a recording runs from the start) and "recording ending",
+then "gone"; `about`: card and the window's place. Its Rec stop and Exit (`rec_stop`, `quit`) both end the recording and
+the program, as closing the window does; every other command is dropped with its line. numbers.json's `t0` = this
+recording's t = 0 on perf_counter (the dashboard's click -> the first frame).
+
 The window: neuro/card/view.py (the newest frame only, never the encoder's or the disk's pace). The process runs at
 high priority, the encoder at below normal, as measured in PLAN-second-pc P4 (`card_view.py --record`: key -> screen
 93.3 / 104.2 ms p50 / p90 against ffplay's 112.2 / 129.5).
@@ -146,11 +152,14 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
     out.mkdir(parents=True, exist_ok=True)
     t0, epoch = time.perf_counter(), time.time()
     logf = open(out / "log.txt", "w", buffering=1, encoding="utf-8")
+    sh = None
 
-    def tell(msg):
+    def tell(msg):                                        # (from the finder's thread too: the ring has a lock)
         line = f"{time.perf_counter() - t0:7.2f}s {msg}"
         (say or (lambda m: print(m.encode("ascii", "replace").decode(), flush=True)))(line)
         logf.write(line + "\n")
+        if sh is not None:
+            sh.link.log(line)
 
     facts = session.facts(cfg, "record --card", Path(__file__).resolve().parents[2] / "assets", labels,
                           {"kind": "card", "device": name}) if cfg is not None else {"v": session.V, "by": "record --card"}
@@ -192,8 +201,18 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
         win = v.Window("neuro record --card", x, y, borderless)
         flip = v.Flip(win.hwnd, False, True)
     shown, missed, last, rc, heard_at = [], 0, 0, 0, t0 + 1.0
+    link = sh.link if sh is not None else None
     try:
         while not (win and win.closed):
+            if link is not None and link.on:              # the dashboard's Rec stop and Exit: both end it (D6)
+                sh.place()
+                link.poll()
+                why = next((f"stopped by the dashboard's {word}" for kind, word in (("rec_stop", "Rec stop"),
+                            ("quit", "Exit")) if link.take(kind)), None)
+                link.settle()                             # (any other command: dropped, with its line)
+                if why:
+                    tell(why)
+                    break
             if win:
                 win.wait(reader.event)
             else:
@@ -221,12 +240,12 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
     except KeyboardInterrupt:
         pass
     t_end = time.perf_counter()
+    if link is not None:
+        link.phase("recording ending", True)
     if looks:
         looks.close()                                 # before the reader: a look after its last frame is no look
     reader.close()
     finder.close()
-    if sh:
-        sh.close()
     got = keys.end(t_end)
     meta = video.close()
     wfile.close()
@@ -248,11 +267,14 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
              + " / ".join(f"{x:.1f}" for x in a.get("ms", [])) + f" ms, {a.get('over_34ms', 0)} older than 34 ms")
     summary = {"beat": b, "video": {k: meta.get(k) for k in ("frames", "dropped", "queue_max", "error")},
                "keys": got, "window": finder.where, "looks": ages(looks.rows) if looks else None,
-               "shown": len(shown), "not_shown": missed}
+               "shown": len(shown), "not_shown": missed,
+               "t0": t0}                              # perf_counter at frames.jsonl's t = 0 (one clock for every process)
     (out / "numbers.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     if log:
         log.parent.mkdir(parents=True, exist_ok=True)
         np.savez(log, arrival=np.array(arrivals), shown=np.array(shown), crops=np.zeros(0), crop="")
+    if sh:
+        sh.close()                                    # (after the last line: it goes to the log ring too)
     logf.close()
     return rc if not meta.get("error") else 1
 

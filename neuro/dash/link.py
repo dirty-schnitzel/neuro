@@ -9,6 +9,7 @@ itself off and says so once: the dashboard never ends a hunt.
     link.take("stop")                   is THIS command asked for on this pass?
     link.log(line)                      a `say` line into the ring
     link.tick(...)                      a hunt's tick: the picture when a dashboard wants it, then the snapshot
+    link.look(...)                      a card look's snapshot (`serve --card --observe`; its picture: card/share.py)
 
 THE COMMANDS ARE OFFERED ONE A PASS, in the order they were written, as one press of the key they stand for
 (runner.py `LinkedKeys`): the pass's own branches take it or not. Nobody took it -> it is dropped and said ("stop
@@ -43,8 +44,24 @@ def snapshot(n: int, t: float, mode: str, hud: dict, timings: dict, where: dict,
             "flags": list(flags), "u": timings.get("u")}
 
 
-def _safe(fn):
-    """A call into the blocks: off -> nothing; an error -> off, said once; its time is the publisher's."""
+def look_snapshot(n: int, t: float, hud: dict, timings: dict, where: dict, flags=()) -> dict:
+    """The dashboard's view of one look of `serve --card --observe` (D6; neuro/card/live.py's record of it): no brain,
+    so no `u`, EXP or serve's state; the look's work (the window's cut + observe, `tick_ms`) is the perception's part and
+    the whole; the user's keys as `neuro forward` wrote them, in the Motor's form."""
+    ms = timings.get("tick_ms")
+    return {"tick": n, "t": round(t, 4), **where, "mode": "OBSERVE", "hud": hud, "us": None, "x_cast": None,
+            "mobs": timings.get("mobs"),
+            "ms": {"grab": None, "perceive": ms, "brain": None, "total": ms, "gap": timings.get("gap_ms")},
+            "parts": timings.get("parts"), "serve": None, "exp": None, "keys": timings.get("keys") or [],
+            "down": timings.get("down") or [], "paused": None, "flags": list(flags), "u": None}
+
+
+def _safe(fn=None, *, apart: bool = False):
+    """A call into the blocks: off -> nothing; an error -> off, said once; its time is the publisher's (`apart`: not
+    counted - a card program's reader thread, whose copy is no part of a look)."""
+    if fn is None:
+        return lambda f: _safe(f, apart=apart)
+
     def call(self, *a, **k):
         if self.pub is None:
             return None
@@ -60,7 +77,8 @@ def _safe(fn):
             self.say(f"the dashboard's channel FAILED ({type(e).__name__}: {e}): the bot goes on without it")
             return None
         finally:
-            self._spent += time.perf_counter() - t
+            if not apart:
+                self._spent += time.perf_counter() - t
     call.__doc__ = fn.__doc__
     return call
 
@@ -203,19 +221,25 @@ class Link:
         self._put(n, snapshot(n, obs.t, mode, hud, timings, self.where, flags))
 
     @_safe
+    def look(self, n: int, obs, timings: dict, flags=()) -> None:
+        """A card look's snapshot (`look_snapshot`); its picture went to the block on the card reader's thread."""
+        hud = {"hp": obs.hp_now, "hp_max": obs.hp_max, "mp": obs.mp_now, "mp_max": obs.mp_max}
+        self._put(n, look_snapshot(n, obs.t, hud, timings, self.where, flags))
+
+    @_safe
     def last(self, n: int, t: float, keys: list, exp=None) -> None:
         """The hunt's end: one more snapshot, with the key events no tick carried (the release)."""
         self._put(n, {"tick": n, "t": round(t, 4), **self.where, "mode": "END", "end": True, "keys": keys, "down": [],
                       "exp": exp})
 
-    # ---- a card program's picture (D6: neuro/card/share.py, on the card reader's thread)
-    @_safe
+    # ---- a card program's picture (D6: neuro/card/share.py, on the card reader's thread: its time is not a look's)
+    @_safe(apart=True)
     def watch(self) -> bool:
         """The heartbeat; -> a dashboard asks for frames."""
         self.pub.watch()
         return self.pub.want_frame
 
-    @_safe
+    @_safe(apart=True)
     def card(self, cut, n: int, t: float, x: int, y: int, seen: bool) -> bool:
         return self.pub.card(cut, n, t, x, y, seen)
 

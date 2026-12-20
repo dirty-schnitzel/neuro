@@ -63,7 +63,8 @@ LOOK_S = 1.0                            # the bot looks for a dashboard's block 
 KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit")
 PROGRAMS = ("none", "serve", "record", "replay")
 PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused", "hunt ending", "marking a platform",
-          "lie detector", "siren", "recording", "recording ending", "gone", "observing")
+          "lie detector", "siren", "recording", "recording ending", "gone", "observing", "waiting for the game window",
+          "asking the map")             # (only appended: a dashboard of another age reads the numbers it knows)
 CARD_SHAPE = (768, 1368, 2)             # the card form: the game window's rows, from the even column at or left of its x
 F_BGR, F_CARD, F_CORNER = 0, 1, 0x100   # the frame block's form word
 CORNER = (1920 - 1366, 0)               # the card frame's top-right 1366x768: where the user keeps the game's window
@@ -165,7 +166,8 @@ def unpack_status(w: int) -> dict:
 
 
 class Publisher:
-    """The bot's side. Not for two threads at once, but for `log`: a line may come from any of the bot's threads."""
+    """The bot's side. Not for two threads at once, but for `log` (a line may come from any of the bot's threads) and
+    `watch` (a card program's reader thread beats while its loop polls the commands)."""
 
     def __init__(self, prefix: str = PREFIX):
         self.prefix, self._own = prefix, owner(prefix + ".bot")
@@ -185,7 +187,7 @@ class Publisher:
         self.fcard = np.ndarray(CARD_SHAPE, np.uint8, self.b["frame"].buf, HDR)
         self.event = frame_event(prefix)
         self.slot = int(self.b["log"].h[W_SEQ])             # (a block taken over: the numbering goes on)
-        self.lock = threading.Lock()
+        self.lock, self._open = threading.Lock(), threading.Lock()
         self.cmd, self._look, self._gen = None, 0.0, None
         self.seen = 0                                       # the last command handed out
         self.want_frame = self.watched = False              # a dashboard with a fresh beat: asks for frames / is there
@@ -281,14 +283,15 @@ class Publisher:
         reader thread, every frame). With no dashboard its block is looked for once every LOOK_S. -> the block is open."""
         self.beat()
         if self.cmd is None:
-            now = time.perf_counter()
-            if now < self._look:
-                return False
-            self._look = now + LOOK_S
-            try:
-                self.cmd = Block(f"{self.prefix}.cmd", SIZES["cmd"], readonly=True)
-            except OSError:
-                return False
+            with self._open:                                # (a card program: its reader's thread and its loop)
+                now = time.perf_counter()
+                if self.cmd is None and now < self._look:
+                    return False
+                self._look = now + LOOK_S
+                try:
+                    self.cmd = self.cmd or Block(f"{self.prefix}.cmd", SIZES["cmd"], readonly=True)
+                except OSError:
+                    return False
         c = self.cmd
         self.watched = time.perf_counter_ns() - int(c.h[W_TNS]) < FRESH_NS
         self.want_frame = self.watched and bool(c.h[W_A])
