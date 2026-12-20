@@ -4,14 +4,14 @@
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20, written by step 2b-1c's executor
-- **Now:** step 2b-1c (the hits a kill) - BUILT (the 7th smallest of 9, from the 3rd kill), UNCOMMITTED in the worktree, STOPPED for the user's word ("Step 2b-1c, the build"); then D-6, then 2b-2
+- **Now:** PLAN-damage's D-6, then 2b-2 (2b-1c CLOSED 2026-12-20, 32b2f6e: the arena's references 0.882 / 0.201 / 0.205)
 - **Running:** nobody
-- **Waiting on the user:** 0. 2b-1c: the arena's final state 0.195 -> 0.205 touches a kill (new references or not), and the "one too few" row (JJ2 5 -> 7 kills, d4 0 -> 2): accept, or another rank. Commit on the word. 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
-- **Blocked by:** the user's answer (2b-1c); D-6 (2b-2)
+- **Waiting on the user:** 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
+- **Blocked by:** D-6 (2b-2)
 - **Needs:** the game and the user at the keyboard (2b-2 is a `serve` loop the user plays and marks)
 - **Next:** 2b-2 (Opus, high; "Session prompts"), 2c only if its list is not empty, then step 3 (Opus, xhigh) and steps 4-7
 - **Touches other plans:** PLAN-damage and PLAN-dashboard change the same brain code on this branch; PLAN-motor's likeness rows; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19: `docs/meowdb.md` no longer does)
-- **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c")
+- **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c")
 <!-- /status -->
 
 ## Decisions in force
@@ -3469,6 +3469,11 @@ fewer on d4 (Stump's 2nd kill), the first-three errors otherwise alike.
   seed - new references, or not; (2) the "too few" row: the 7th of 9 is short on 2 more kills of 123 (JJ2) and of 42
   (d4) than the mean rounded up, which is short on none of a split kind because it plans the higher count always
   (and over on 11 of 21 Red Snails, 15 of 17 d4 Dark Stumps) - accept the trade, or another rank. Commit on the word.
+
+**Step 2b-1c, the close (2026-12-20): CLOSED by the user** ("take the new arena numbers as the references, accept the
+'one too few' trade, and commit and push the build? yes"): the build COMMITTED and pushed (32b2f6e). **The arena's
+references from here: touches a kill on 20 seeds 0.882 / 0.201 / 0.205** (JenkinsJob2, the reference, the final state;
+falls: the final state's seed 15); the open loop's stay 428 / 457 / 329 (471). 2b-1c has nothing left; NEXT: PLAN-damage's D-6.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
