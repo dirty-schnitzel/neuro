@@ -29,7 +29,14 @@ the gate grades; `ev` = the look's events, the casts and hits with our keys; `ag
 (+ `publish`, the dashboard's part since the look before, with a dashboard's channel); `gap_ms` = since the frame looked at
 before (null after a pause); `keys` = the keys played since the look before, in the Motor's form [t, key, down], `down` = the
 keys down now; `mobs` = the mobs the tracker holds), keys.jsonl, keys.json, session.json, numbers.json.
-tools/perc/card/step3.py grades it."""
+tools/perc/card/step3.py grades it.
+
+`serve --card --arduino PORT` (PLAN-card-hunt step 1; `hands`, card/hands.py): the same program holding the board too - no
+`neuro forward` beside it (the port would be busy). The user's keys are forwarded by a hook on a thread of this process and
+reach each look straight from it (hands.RunKeys: the same keys.jsonl); every command the board is told -> OUT/<date_time>_
+board.jsonl. The program's keys, caught by the hook in every state: Print Screen = Control (outside a hunt: the keyboard to
+the second PC / back to this PC), F7-F10 (hunt, stop, mark, mode: no hunt in this step - each said, nothing done); the
+dashboard's commands for them come the same way (`Panel.look`). A lost board is said once and the keyboard is this PC's."""
 from __future__ import annotations
 
 import ctypes
@@ -48,6 +55,7 @@ from ..dash.channel import PREFIX
 from ..dash.link import Link
 from .keys import RENDEZVOUS, Announce
 from .record import beat
+from .hands import KINDS, HandsError
 from .share import Share
 
 LOST_S = 2.0                                        # no scene camera this long: is it another map?
@@ -201,21 +209,42 @@ class Panel:
     every wait: the window's place into `about`, the commands - Flag, Exit; the rest dropped with its line. `run_say`:
     the run's own log while a run is on (a FLAG goes there, its number into the run's next look)."""
 
-    def __init__(self, sh, say):
-        self.sh, self.say = sh, say
+    def __init__(self, sh, say, hands=None):
+        """`hands`: card/hands.Hands with `serve --card --arduino` (its keys and the program's own keys), else None."""
+        self.sh, self.say, self.hands = sh, say, hands
         self.link = sh.link if sh is not None else Link()
         self.quit = False
         self.run_say = self.rec = None
+        if hands is not None:
+            hands.keys.link = self.link
+            hands.on_owner = lambda owner: self.link.about(keys=owner)
+            self.link.about(keys=hands.owner)
 
     def phase(self, name: str) -> None:
         if name != self.link.name:
             self.link.phase(name, True)
 
+    def _keys(self) -> None:
+        """The program's keys and the dashboard's commands for them (hands.py): Control switches the keyboard; F7-F10 have
+        nothing to do before PLAN-card-hunt step 2's hunt."""
+        h = self.hands
+        h.tick()
+        if h.keys.pressed("printscreen"):
+            h.control()
+        for name in ("f7", "f8", "f9", "f10"):
+            if h.keys.pressed(name):
+                by = "the dashboard's " if h.keys.by_ui else ""
+                self.say(f"{by}{KINDS[name]} ({name.upper()}): no hunt in this program yet - nothing done")
+
     def look(self) -> None:
         if not self.link.on:
+            if self.hands is not None:
+                self._keys()
             return
         self.sh.place()
         self.link.poll()
+        if self.hands is not None:
+            self._keys()
         if self.link.take("flag"):
             line = f"FLAG {self.link.flag()}"
             if self.rec is not None:
@@ -313,26 +342,45 @@ class Maps:
 
 def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = source.CARD, view: bool = True, x=None, y=None,
                borderless: bool = False, every: int = 0, maps=None, rendezvous=RENDEZVOUS, say=None, alarm=None,
-               dash_prefix: str | None = PREFIX) -> int:
+               dash_prefix: str | None = PREFIX, port: str | None = None, port_tick: float = 0.0, hands=None) -> int:
     """`seconds`: the looking time after which it ends (0: until the window is closed). `every`: every Nth look's picture
     into the run's frames (0: none). `frames`, `maps`, `alarm`: the source, `Maps`, the siren (tests). `dash_prefix`: the
-    dashboard's channel (share.py; None: none)."""
+    dashboard's channel (share.py; None: none). `port`: the board's (`--arduino`; `port_tick` its `--arduino-tick`) - the
+    program holds it (card/hands.py); `hands`: one made already (tests). Either is closed by this call."""
     from ..runtime.pace import Pacer
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
     t00 = time.perf_counter()
     out = say or (lambda line: print(line.encode("ascii", "replace").decode(), flush=True))
-    sh = None
+    sh, kept = None, []
 
     def say(m):                                                     # (from the finder's thread too: the ring has a lock)
         line = f"{time.perf_counter() - t00:7.2f}s {m}"
         out(line)
         if sh is not None:
             sh.link.log(line)
+        if kept:                                                    # the program's lines in board.jsonl too (one clock)
+            kept[0].log.note({"say": m})
 
     arrivals = []
     sh = Share("serve", say, dash_prefix, phase="starting up") if dash_prefix else None
-    panel = Panel(sh, say)
+    if hands is None and port:
+        from .hands import open_hands
+        try:
+            hands = open_hands(port, port_tick, out_root, say)
+        except HandsError as e:
+            say(f"NOT STARTED: {e}")
+            if sh:
+                sh.close()
+            return 1
+    panel = Panel(sh, say, hands)
+    if hands is not None:
+        kept.append(hands)
+        say(f"keys: the board on {getattr(hands.leo, 'port', '?')}, this program holds it; board.jsonl: "
+            f"{getattr(hands.log, 'path', None)}")
+        say("WITH THE KEYBOARD FORWARDED YOUR TYPING GOES INTO THE GAME on the second PC. Print Screen = your keyboard to "
+            "this PC / back to the game; F7-F10 are this program's (no hunt in it yet); Ctrl+C here works only while "
+            "the keyboard is this PC's")
     reader = source.Reader(frames if frames is not None else source.card_frames(name),
                            ([sh.tap] if sh else []) + [lambda n, t, f: arrivals.append(t)])   # the dashboard's copy first
     grab = Frames(reader)
@@ -420,8 +468,14 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                 rc = 1
         finder.close()
         reader.close()
+        if hands is not None:
+            hands.close(keep_log=True)                              # (every key up on the board, the hook out)
         if sh and sys.exc_info()[0] is not None and not isinstance(sys.exc_info()[1], KeyboardInterrupt):
             sh.close()                                              # (an error on its way out: the channel freed now)
+    if hands is not None:
+        for line in hands.lines():
+            say(line)
+        hands.log.close()
     if reader.error:
         say(f"the card: {reader.error}")
     if viewer:
@@ -457,11 +511,18 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
     link.about(map=map_id, map_name=_map_name(map_id))
     panel.phase("observing")
 
-    facts = session.facts(cfg, "serve --card --observe", ASSETS, (), {"kind": "card"})
-    facts["inputs"] = {**facts.get("inputs", {}), "keys.jsonl": "the keys played through `neuro forward`: t, key, down"}
+    hands = panel.hands
+    by = "neuro forward" if hands is None else "this program's hook (--arduino)"
+    facts = session.facts(cfg, "serve --card --observe" if hands is None else "serve --card --arduino", ASSETS, (),
+                          {"kind": "card"})
+    facts["inputs"] = {**facts.get("inputs", {}), "keys.jsonl": f"the keys played through {by}: t, key, down"}
     session.write(run, facts, epoch)
-    keys = Announce(run, t0, rendezvous)
-    tail, siren = KeysTail(keys.keys), Siren(alarm)
+    if hands is None:
+        keys = Announce(run, t0, rendezvous)
+        tail = KeysTail(keys.keys)
+    else:
+        keys = tail = hands.run_keys(run, t0)                       # (the hook's keys straight: one process)
+    siren = Siren(alarm)
     rec.log.write(f"map {map_id} {_map_name(map_id)}\n")
     say(f"observing map {map_id} {_map_name(map_id)}, the window at {at}; nothing is pressed")
     pacer = Pacer(grab.grab, cfg.perception.bot_fps)
@@ -523,7 +584,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
             work.append((1000 * (b - a), 1000 * (c - a), age, per.parts.get("self_wide", 0) > 0 or per.parts.get("locate", 0) > 2))
             if heard is None and (ks is not None or t > 2.0):
                 heard = ks is not None
-                say("your keys through `neuro forward` -> keys.jsonl, the trackers and the events" if heard else
+                say(f"your keys through {by} -> keys.jsonl, the trackers and the events" if heard else
                     "NO KEYS: `neuro forward` is not running from this folder: no casts, no hits by us, until it does")
             elif heard is False and ks is not None:
                 heard = True
@@ -567,7 +628,8 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
         tail.close()
         say(status)
         say(pacer.line())
-        nums = {"gc": swept.stop(), "map": map_id, "status": status, "seconds": round(took, 1), "keys": got, "card": beat(arrivals[first:])}
+        nums = {"gc": swept.stop(), "map": map_id, "status": status, "seconds": round(took, 1), "keys": got, "card": beat(arrivals[first:]),
+                "t0_perf": t0}                          # (a look's t + this = perf_counter: board.jsonl's clock)
         if work:
             W = np.array([x[:3] for x in work])
             lost = np.array([x[3] for x in work], bool)
@@ -577,7 +639,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
             say(f"a tick p50 / p90 / p99 / max {nums['tick']} ms without the {nums['lost_tag']} looks of a lost tag, "
                 f"{nums['over_33']} of {len(work) - nums['lost_tag']} over 33.3 (with its line written {nums['total']}, "
                 f"{nums['total_over_33']}); the frame's age when taken {nums['age']} ms")
-        say(f"keys: {got['lines']} key events from neuro forward" if got else "keys: none (no `neuro forward` answered)")
+        say(f"keys: {got['lines']} key events from {by}" if got else "keys: none (no `neuro forward` answered)")
         (run / "numbers.json").write_text(json.dumps(nums, indent=1), encoding="utf-8")
         panel.rec = panel.run_say = None                # (a FLAG between runs goes to the program's own log)
         rec.close()
@@ -590,4 +652,5 @@ def main(a, cfg) -> int:
     sys.setswitchinterval(0.0005)                                    # the viewer's and the reader's turns come at once
     every = a.frames_every if a.frames_every is not None else (3 if a.frames or a.frames_png else 0)
     return serve_card(a.out, cfg, a.seconds, name=a.card_name, view=not a.no_view, x=a.x, y=a.y, borderless=a.borderless,
-                      every=every, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX)
+                      every=every, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX,
+                      port=getattr(a, "arduino", None), port_tick=getattr(a, "arduino_tick", 0.0) or 0.0)

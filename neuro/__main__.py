@@ -108,7 +108,9 @@ def main(argv=None) -> int:
                    "what it costs")
     v.add_argument("--card", action="store_true", help="with --observe: the second PC's game through the capture card "
                    "(neuro/card/live.py, PLAN-card-perception step 3): play by its window, your keys through `neuro "
-                   "forward`; a run starts by itself on each map and nothing is pressed. Default OUT: runs/card")
+                   "forward`; a run starts by itself on each map and nothing is pressed. With --arduino PORT instead: this "
+                   "program holds the board and forwards your keys itself (Print Screen = keyboard to this PC / the "
+                   "game; neuro/card/hands.py, PLAN-card-hunt). Default OUT: runs/card")
     v.add_argument("--card-name", default="USB3 Video", help="--card: the card's DirectShow name")
     v.add_argument("--seconds", type=float, default=0.0, help="--card: end by itself after this long of looking")
     v.add_argument("--no-view", action="store_true", help="--card: no window (Ctrl+C ends it)")
@@ -226,9 +228,10 @@ def main(argv=None) -> int:
     if a.cmd == "forward":
         from .forward import run_remote
         return run_remote(a.arduino, a.arduino_tick, switch=a.switch_key)
-    if a.cmd == "serve" and a.card and (not a.observe or a.arduino or a.forward_keys):
-        ap.error("--card perceives only: add --observe, and leave out --arduino / --forward-keys (your keys go through "
-                 "`neuro forward` in another console)")
+    if a.cmd == "serve" and a.card and (a.forward_keys or not (a.observe or a.arduino)):
+        ap.error("--card: add --observe (your keys through `neuro forward` in another console) or --arduino PORT (this "
+                 "program holds the board and forwards your keys itself, PLAN-card-hunt); --forward-keys is the one-PC "
+                 "path, not the card's")
     if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check"):   # before any Config(): its game keys come from
         from .profile import ProfileError, load, set_active   # this profile (--character, MAPLE_CHARACTER, else
         try:                                                  # JenkinsJob): one that does not read is named here
@@ -238,7 +241,8 @@ def main(argv=None) -> int:
     if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check") and not (a.cmd == "record" and a.card):   # beside the game: a background process, else on the slow cores
         from .procperf import prefer_performance
         print(prefer_performance())
-    if a.cmd in ("run", "serve", "goto", "motor-check") and a.arduino:      # every key through the Leonardo, not SendInput
+    if a.cmd in ("run", "serve", "goto", "motor-check") and a.arduino and not (a.cmd == "serve" and a.card):
+        # every key through the Leonardo, not SendInput (`serve --card` opens the board itself: card/hands.py)
         import atexit
         from . import keyboard
         from .leonardo import Leonardo

@@ -26,6 +26,12 @@ THE RULE, for one key event the hook sees (`Forwarder.event`; True = swallow it)
   - a key-up:
       the user holds this key: the user let go                                   -> swallow, the board lets go
       else (the board's dead-man, the bot's release)                             -> through
+  - LATE: the event reached the hook more than `LATE_MS` after it was made (the interpreter held by another
+    thread: PLAN-card-hunt, measurement 3). Windows stops waiting for a hook after ~300 ms and gives the key to
+    this PC, so it is never forwarded - it would be doubled: a late key-down is this PC's until its key-up (as
+    a key pressed while switched off); a late repeat of a key the user holds is swallowed (the other PC repeats
+    it itself); a late key-up of a key the board holds for the user still lets go of it there (a key-up is never
+    a doubled key, and a key left down on the other PC would walk on for ever).
 
 The rule is decided under the board's own lock (`Leonardo.keys`): who holds a key and what the board was told
 change in one step, as the hook sees it.
@@ -85,6 +91,8 @@ def code_of(usage: int) -> int:
 KEYS = {k: code_of(u) for k, u in USAGE.items()}
 KEYS.update({(SCAN[n], False): c for n, c in CODES.items() if n in SCAN})
 KEYS.update({(EXTENDED[n], True): c for n, c in CODES.items() if n in EXTENDED})
+LATE_MS = 250                                      # a key event that reached the hook later than this: never forwarded
+SLOW_MS = 50                                       # ... this late or more: noted (KeyHook.slow)
 BACK: dict = {}                                    # the firmware's key code -> the (scan, extended) it comes back as
 for _k, _c in KEYS.items():
     BACK.setdefault(_c, []).append(_k)
@@ -109,7 +117,8 @@ class Forwarder:
         self.tap = None                            # `note(key, up, t, why)` of each key event the board is told to
                                                    # make for the user (card/keys.py: a card recording's key log)
         self.n = {"forwarded": 0, "echo": 0, "repeat_swallowed": 0, "repeat_through": 0, "board": 0, "other": 0,
-                  "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0}
+                  "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0,
+                  "late": 0}
         sender.on_key = self.sent
         sender.on_drop = self.dropped
         sender.on_reset = self.reset
@@ -169,7 +178,8 @@ class Forwarder:
                 return True
         return False
 
-    def event(self, scan: int, extended: bool, up: bool, injected: bool = False) -> bool:
+    def event(self, scan: int, extended: bool, up: bool, injected: bool = False, late: bool = False) -> bool:
+        """`late`: the event reached the hook more than `LATE_MS` after it was made (the module's text)."""
         key = (scan, extended)
         code = KEYS.get(key)
         with self.lock:
@@ -188,6 +198,13 @@ class Forwarder:
                 if up:
                     self.local.discard(key)
                 self.n["off"] += 1
+                return False
+            if late and not (up and key in self.phys):
+                self.n["late"] += 1
+                if key in self.phys:               # a repeat of a key the user holds: the other PC repeats it
+                    return True
+                if not up:                         # this PC has it: so its repeats and its key-up
+                    self.local.add(key)
                 return False
             now = self.clock()
             if self._is_echo(code, up, now):
@@ -243,7 +260,8 @@ class Forwarder:
                 f"{n['repeat_swallowed']} swallowed; {n['board']} of the board's own, {n['late_repeat']} repeats "
                 f"after a release, {n['other']} not forwarded; {n['refused']} refused by the board, "
                 f"{n['echo_skipped']} echoes skipped, dead-man {n['deadman']}"
-                + (f"; {n['off']} let through while switched off" if n["off"] else ""))
+                + (f"; {n['off']} let through while switched off" if n["off"] else "")
+                + (f"; {n['late']} too late for the hook, not forwarded" if n["late"] else ""))
 
 
 # ------------------------------------------------------------------------------- `neuro forward`: another PC
@@ -346,26 +364,34 @@ class KeyHook:
     `lag_max` (ms) = the longest a key waited for this thread (the GIL is shared with the bot). `rehook()` puts
     this hook in front of hooks installed since (the recorder's key log must see only what the game gets)."""
 
-    def __init__(self, forwarder: Forwarder, say=print, switch_vk: int | None = None):
+    def __init__(self, forwarder: Forwarder, say=print, switch_vk: int | None = None, program=None,
+                 late_ms: float = LATE_MS):
         """`switch_vk`: a key the hook keeps from every PC and only notes (`take_switch`): `neuro forward`'s
-        switch key. Caught here, not polled: the hook sees every press, however short."""
-        self.fwd, self.say, self.switch_vk = forwarder, say, switch_vk
+        switch key. Caught here, not polled: the hook sees every press, however short. `program(vk, up)`: the
+        program's own keys (card/hands.py) - True / False = swallow it or not, None = not one of them: the
+        forwarder's rule. `slow`: (perf_counter, lag ms) of each event that waited `SLOW_MS` or more."""
+        self.fwd, self.say, self.switch_vk, self.program, self.late_ms = forwarder, say, switch_vk, program, late_ms
         self._switched = threading.Event()
         self.lag_max, self.error = 0, ""
+        self.events, self.slow = 0, []
         self.log = None                            # a list: (when, vk, scan, flags, swallowed) per event (bench)
         self._ready = threading.Event()
         self._tid = 0
         self._thread = None
         self._again = False
 
-    def handle(self, vk: int, scan: int, flags: int) -> bool:
-        """One key event as the hook gets it; True = swallow it."""
+    def handle(self, vk: int, scan: int, flags: int, lag: float = 0) -> bool:
+        """One key event as the hook gets it, `lag` ms after it was made; True = swallow it."""
         if vk == self.switch_vk and not flags & LLKHF_INJECTED:
             if not flags & LLKHF_UP:
                 self._switched.set()
             return True
+        if self.program is not None and not flags & LLKHF_INJECTED:
+            mine = self.program(vk, bool(flags & LLKHF_UP))
+            if mine is not None:
+                return mine
         return self.fwd.event(scan, bool(flags & LLKHF_EXTENDED), bool(flags & LLKHF_UP),
-                              bool(flags & LLKHF_INJECTED))
+                              bool(flags & LLKHF_INJECTED), lag > self.late_ms)
 
     def take_switch(self) -> bool:
         """True once per press of the switch key since the last call."""
@@ -400,9 +426,13 @@ class KeyHook:
                 try:
                     k = ctypes.cast(lparam, ctypes.POINTER(_KBD)).contents
                     lag = (k32.GetTickCount() - k.time) & 0xFFFFFFFF
-                    if lag < 60000:
-                        self.lag_max = max(self.lag_max, lag)
-                    swallow = self.handle(k.vk, k.scan, k.flags)
+                    if lag >= 60000:                   # (an event stamped by another clock: not a wait)
+                        lag = 0
+                    self.lag_max = max(self.lag_max, lag)
+                    self.events += 1
+                    if lag >= SLOW_MS:
+                        self.slow.append((time.perf_counter(), lag))
+                    swallow = self.handle(k.vk, k.scan, k.flags, lag)
                     if self.log is not None:
                         self.log.append((time.perf_counter(), k.vk, k.scan, k.flags, swallow))
                     if swallow:

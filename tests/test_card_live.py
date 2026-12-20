@@ -191,3 +191,56 @@ def test_a_key_line_half_written_waits_for_its_end(tmp_path):
         f.flush()
         assert tail.read() == [{"t": 1.1, "key": "q", "down": False}] and tail.read() == []
     tail.close()
+
+
+def test_with_the_board_held_the_users_keys_reach_the_looks_and_the_programs_keys_act(tmp_path):
+    """`serve --card --arduino` (PLAN-card-hunt step 1): the hook's keys straight into the looks and keys.jsonl, no
+    `neuro forward`; Print Screen switches the keyboard to this PC, F7 is said and does nothing; the board closed at the
+    end, every command in board.jsonl, never two owners."""
+    from neuro.card.hands import BoardLog, Hands, check_board
+    from neuro.forward import LLKHF_UP
+    from test_leonardo import link
+    leo, ser, _ = link(clock=time.perf_counter)
+    told = []                                                         # (open_hands gives it the program's own `say`)
+    hands = Hands(leo, BoardLog(tmp_path / "board.jsonl"), told.append, signal=None)
+    stop, n = threading.Event(), [0]
+
+    def user():
+        while not stop.is_set():
+            hands.hook.handle(0x51, 0x10, 0)                          # q down, up: forwarded while the owner is user
+            hands.hook.handle(0x51, 0x10, LLKHF_UP)
+            n[0] += 1
+            if n[0] == 12:
+                hands.hook.handle(0x76, 0, 0)                         # F7
+                hands.hook.handle(0x76, 0, LLKHF_UP)
+            if n[0] == 20:
+                hands.hook.handle(0x2C, 0x37, 0)                      # Print Screen: the keyboard to this PC
+                hands.hook.handle(0x2C, 0x37, LLKHF_UP)
+            time.sleep(0.05)
+
+    pics = [_desktop((263, 142), s % 3) for s in range(240)]
+    th = threading.Thread(target=user, daemon=True)
+    th.start()
+    per = FakePerceiver()
+    rc, runs, said = _serve(tmp_path, pics, FakeMaps([per], [104]), hands=hands)
+    stop.set()
+    th.join(2)
+    assert rc == 0 and len(runs) == 1 and ser.closed
+    keys = [k for g in per.got if g[2] for k in g[2]]
+    lines = [json.loads(x) for x in (runs[0] / "keys.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert len(keys) >= 6 and keys == [{k: x[k] for k in ("t", "key", "down")} for x in lines][:len(keys)]
+    assert {k["key"] for k in keys} == {"q"} and all(0 <= k["t"] <= 9 for k in keys)
+    assert hands.owner == "pc1" and any("keys -> this PC" in s for s in told)
+    assert any("hunt (F7): no hunt" in s for s in said) and any("WITH THE KEYBOARD FORWARDED" in s for s in said)
+    assert any("the hook:" in s and "the longest wait" in s for s in said)
+    board = [json.loads(x) for x in (tmp_path / "board.jsonl").read_text(encoding="utf-8").splitlines()]
+    got = check_board(board)
+    assert got["ok"] and got["switches"] == 1 and got["downs"] >= 6
+    cmds = [r for r in board if "op" in r]
+    assert cmds[-1]["op"] == "T" and any(r.get("op") == "R" and r["by"] == "close" for r in cmds)
+    assert any("hunt (F7)" in r.get("say", "") for r in board)          # the program's lines on the board's clock
+    assert any(r.get("say", "").startswith("the hook:") for r in board)
+    n = json.loads((runs[0] / "numbers.json").read_text(encoding="utf-8"))
+    opened = next(r["t"] for r in board if r.get("say", "").startswith("the card is open"))
+    assert 0 <= n["t0_perf"] - opened < 2                                # one clock: the run began just after
+    assert json.loads((runs[0] / "keys.json").read_text(encoding="utf-8"))["by"] == "serve --card --arduino"

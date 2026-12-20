@@ -32,6 +32,9 @@ Two owners of keys: the bot (`send`, by name, `down`) and the user's own keyboar
 leaves the user's keys down. Three threads change who holds what (the bot's key thread, the forwarder's hook, the
 reader on a dead-man): each change, with its `on_key` and its write, is one step under `keys`, the lock the
 forwarder decides under too - so the hook never sees a key that left `down` but is not yet announced.
+
+Every command written is told to `on_write(op, a, by)` (card/hands.py: board.jsonl), `by` = who made it: `bot`
+(`send`, `release_all`), `user` (`send_code`), the caller's word for `all_up`, `beat`, `start`, `close`.
 """
 from __future__ import annotations
 
@@ -77,6 +80,7 @@ class Leonardo:
         self.on_key = None                     # called (code, up) for every key event the board is told to make
         self.on_drop = None                    # called (code, up) for one of them the firmware refused
         self.on_reset = None                   # called () when the firmware's dead-man let go of everything
+        self.on_write = None                   # called (op, a, by) for every command written (under `lock`)
         self.seq = 0
         self._ok, self.error = True, ""
         self.sent = self.answered = self.refused = self.deadman = 0
@@ -97,8 +101,8 @@ class Leonardo:
         self._threads = []
         if threads:
             self._spawn(self._read_loop)
-        self._write("R")
-        self._write("T", 1 if tick_ms else 0, round(tick_ms * 2) if tick_ms else 15)
+        self._write("R", by="start")
+        self._write("T", 1 if tick_ms else 0, round(tick_ms * 2) if tick_ms else 15, by="start")
         end = time.perf_counter() + start_s
         while self.answered + self.refused < 2 and self._ok and time.perf_counter() < end:
             if threads:
@@ -205,7 +209,7 @@ class Leonardo:
         return f", the board's clock is {off / 1000:+.0f} ms off its own last answer"
 
     # ---- out ---------------------------------------------------------------------------------------------
-    def _write(self, op: str, a: int = 0, b: int = 0) -> None:
+    def _write(self, op: str, a: int = 0, b: int = 0, by: str = "") -> None:
         with self.lock:
             if not self._ok:
                 return
@@ -224,6 +228,8 @@ class Leonardo:
                 return
             self.sent += 1
             self.last_write = self.clock()
+            if self.on_write is not None:
+                self.on_write(op, a, by)
 
     def send(self, key: str, up: bool) -> None:
         """The bot's key. A key the user holds through the forwarder (`user`) is left as it is."""
@@ -238,7 +244,7 @@ class Leonardo:
                     return
                 self.down.add(key)
             if code not in self.user:
-                self._key(code, up)
+                self._key(code, up, "bot")
 
     def send_code(self, code: int, up: bool) -> None:
         """The user's own key, by the firmware's key code (forward.py). A key the bot holds is left as it is."""
@@ -252,7 +258,7 @@ class Leonardo:
                     return
                 self.user.add(code)
             if code not in self._bot_codes():
-                self._key(code, up)
+                self._key(code, up, "user")
 
     def _bot_codes(self) -> set:
         return {CODES[k] for k in tuple(self.down)}
@@ -262,12 +268,12 @@ class Leonardo:
         with self.keys:
             return self._bot_codes() | set(self.user)
 
-    def _key(self, code: int, up: bool) -> None:
+    def _key(self, code: int, up: bool, by: str) -> None:
         if self.on_key is not None:
             self.on_key(code, up)                      # before the write: the key comes back within milliseconds
-        self._write("U" if up else "D", code)
+        self._write("U" if up else "D", code, by=by)
 
-    def release_all(self) -> None:
+    def release_all(self, by: str = "bot") -> None:
         """The bot lets go of everything. While the user holds keys through the forwarder only the bot's own
         keys go up, one by one; else the firmware's release-everything."""
         with self.keys:
@@ -275,21 +281,26 @@ class Leonardo:
             self.down.clear()
             if self.user:
                 for code in sorted(mine):
-                    self._key(code, True)
+                    self._key(code, True, by)
                 return
             if self.on_key is not None:
                 for code in sorted(mine):
                     self.on_key(code, True)
-            self._write("R")
+            self._write("R", by=by)
+
+    def all_up(self, by: str) -> None:
+        """Every key up, the bot's and the user's: the firmware's release-everything (card/hands.py's switch of
+        the keys' owner)."""
+        with self.keys:
+            self.user.clear()
+            self.release_all(by)
 
     def close(self) -> None:
         if not self._ok:
             self._probe()                              # (done already, or waited for, when the heartbeat asked)
         self._stop.set()
-        with self.keys:
-            self.user.clear()
-            self.release_all()
-        self._write("T", 0, 15)
+        self.all_up("close")
+        self._write("T", 0, 15, by="close")
         for t in self._threads:
             t.join(0.5)
         try:
@@ -375,12 +386,12 @@ class Leonardo:
         if not self.ok:                                # (asking also finds a board that went silent)
             self._probe()
         elif self.own_beat and self.clock() - self.last_write >= self.heartbeat_s:
-            self._write("H")
+            self._write("H", by="beat")
 
     def beat(self) -> None:
         """One heartbeat now, from the caller (PLAN-motor E2: `motor.tick`, while `own_beat` is False - a hunt
         loop that hangs stops calling, and the firmware's dead-man lets go 1 s later)."""
-        self._write("H")
+        self._write("H", by="beat")
 
     def mark(self) -> tuple:
         """The counters now: `stats(mark)` then counts from here (one hunt of a serve that stays loaded)."""
