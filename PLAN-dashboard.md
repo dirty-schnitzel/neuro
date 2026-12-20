@@ -4,13 +4,13 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 15:10
-- **Now:** step 6b (card mode, the programs: the log, the snapshot and the buttons in `serve --card --observe` and `record --card`, Record's own start) - waiting to start; step 6a DONE 2026-12-20 (G6a.3 missed on two rows, "accepted" as measured)
-- **Running:** nobody
-- **Waiting on the user:** 1. to start step 6b's executor 2. the word to file the reports of steps 1, 2 and 6a into `docs/plans/dashboard/` 3. the main monitor's windows kept off the FHD monitor's right edge (step 6a's finding)
+- **Updated:** 2026-12-20 15:25
+- **Now:** step 6b (card mode, the programs: the log, the snapshot and the buttons in `serve --card --observe` and `record --card`, Record's own start) - running; step 6a DONE 2026-12-20 (G6a.3 missed on two rows, "accepted" as measured)
+- **Running:** step 6b's executor in `.claude/worktrees/dashboard-build` since 2026-12-20
+- **Waiting on the user:** 1. the main monitor's windows kept off the FHD monitor's right edge (step 6a's finding) 2. step 6b's live gates when its executor asks
 - **Blocked by:** nothing
 - **Needs:** G6b.1-G6b.2 nothing; G6b.3-G6b.5 the card free, the second PC's game windowed 1366x768 on a map, the minimap open, chat minimized, the user at the keyboard
-- **Next:** step 6b, Opus high, its prompt in "Session prompts" + the manager's additions given in chat; then step 5's card half, 4, 7, 8, 9 ("The order"); step 3 and step 5's local half are deferred with local mode
+- **Next:** when 6b ends the manager files the reports of steps 1, 2 and 6a into `docs/plans/dashboard/` (the user, 2026-12-20: "yes file the reports"; not while an executor reads and writes the plan); then step 5's card half, 4, 7, 8, 9 ("The order"); step 3 and step 5's local half are deferred with local mode
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
 - **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed); step 2 (2026-12-20, `dashboard-build`; report: "Step reports"); step 6a (2026-12-20, c7a2cec; report: "Step reports")
 <!-- /status -->
