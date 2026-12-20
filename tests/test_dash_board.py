@@ -109,8 +109,8 @@ def test_no_strip_x_or_grip_and_no_second_window(qapp):
         d.board.show()
         qapp.processEvents()
         kids = {type(c).__name__ for c in d.board.children() if hasattr(c, "isWidgetType") and c.isWidgetType()}
-        assert kids <= {"Rim", "Picture", "Title", "Controls", "Status", "Exp", "Tick", "Combat", "Keyboard",
-                        "KeyLog", "Log"}
+        assert kids <= {"Rim", "Picture", "GpuHole", "Face", "Title", "Controls", "Status", "Exp", "Tick", "Combat",
+                        "Keyboard", "KeyLog", "Log"}
         for name, btn in d.btn.items():
             if name == "exit":
                 continue

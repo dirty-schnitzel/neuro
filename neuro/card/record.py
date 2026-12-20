@@ -40,7 +40,9 @@ import numpy as np
 from ..runtime import session
 from ..runtime.video import VideoWriter
 from . import source
+from ..dash.channel import PREFIX
 from .keys import Announce
+from .share import Share
 
 BELOW_NORMAL = 0x4000
 LOOK_OLD_S = 0.034                     # the gate: no look older than this at 30 a second
@@ -136,9 +138,10 @@ class Looks:
 def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, name: str = source.CARD, view: bool = True,
                 x: int | None = None, y: int | None = None, borderless: bool = False, log: Path | None = None,
                 looks_hz: float = 0.0, labels=(), say=None, gop: int = 120, chunk: int = 60 * 300,
-                rendezvous: Path | None = None) -> int:
+                rendezvous: Path | None = None, dash_prefix: str | None = PREFIX) -> int:
     """One recording into OUT_ROOT/<date_time>_card until the window is closed, `seconds` passed or the source ended.
-    `frames`: the source (default: the card `name`). Returns 0, or 1 when the card failed."""
+    `frames`: the source (default: the card `name`). `dash_prefix`: the dashboard's channel (share.py; None: none).
+    Returns 0, or 1 when the card failed."""
     out = Path(out_root) / f"{datetime.now():%Y%m%d_%H%M%S}_card"
     out.mkdir(parents=True, exist_ok=True)
     t0, epoch = time.perf_counter(), time.time()
@@ -174,8 +177,12 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
              f"colour {sh[1]:.3f})" if at else f"the game window is not seen (frame {n - 1})")
 
     keys = Announce(out, t0, **({"path": rendezvous} if rendezvous else {}))
-    reader = source.Reader(frames if frames is not None else source.card_frames(name), [tape]).start()
+    sh = Share("record", tell, dash_prefix) if dash_prefix else None
+    reader = source.Reader(frames if frames is not None else source.card_frames(name),
+                           ([sh.tap] if sh else []) + [tape]).start()          # the dashboard's copy first (D6)
     finder = source.Window(reader, moved)
+    if sh:
+        sh.finder = finder
     finder.start()
     looks = Looks(reader, looks_hz) if looks_hz else None
     tell(f"recording the card -> {out}" + (" (the window: close it to end)" if view else ""))
@@ -218,6 +225,8 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
         looks.close()                                 # before the reader: a look after its last frame is no look
     reader.close()
     finder.close()
+    if sh:
+        sh.close()
     got = keys.end(t_end)
     meta = video.close()
     wfile.close()
@@ -265,7 +274,7 @@ def main(a, cfg) -> int:
         frames = card_view.fake_frames(a.source.split(":", 1)[1])
     root = a.out or (a.corpus or corpus_root()) / "card"
     return record_card(root, cfg, a.seconds, frames, a.card_name, not a.no_view, a.x, a.y, a.borderless, a.log,
-                       a.looks, a.label)
+                       a.looks, a.label, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX)
 
 
 # ------------------------------------------------------------------------------------------------------- reading back

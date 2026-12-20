@@ -208,6 +208,17 @@ class Link:
         self._put(n, {"tick": n, "t": round(t, 4), **self.where, "mode": "END", "end": True, "keys": keys, "down": [],
                       "exp": exp})
 
+    # ---- a card program's picture (D6: neuro/card/share.py, on the card reader's thread)
+    @_safe
+    def watch(self) -> bool:
+        """The heartbeat; -> a dashboard asks for frames."""
+        self.pub.watch()
+        return self.pub.want_frame
+
+    @_safe
+    def card(self, cut, n: int, t: float, x: int, y: int, seen: bool) -> bool:
+        return self.pub.card(cut, n, t, x, y, seen)
+
     def _put(self, n: int, d: dict) -> None:
         self.pub.state(json.dumps(d, separators=(",", ":"), default=str).encode(), n)
 

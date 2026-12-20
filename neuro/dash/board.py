@@ -4,7 +4,8 @@ second top-level window. Borderless and locked: no title strips, no lines betwee
 as one raised quickslot key (`Rim`). The edit mode (drag, resize, the pool of widgets) is step 7's.
 
 THE HOLE (the game's 1366x768 rectangle, the screen's top-right corner) by the window's mode:
-  card    a frameless full-screen window; the hole is the picture widget, drawn from the `frame` block
+  card    a frameless full-screen window; the hole is drawn from the `frame` block: its card form on `GpuHole` (a native
+          child, hole.Presenter's GPU picture, D6), a BGR block on `Picture` (the replayer), else `Face` (the reason)
   local   a frameless full-screen window MASKED to the L: the hole is not ours (the game's own window sits there;
           snapping it there, the focus and the popup guard are step 3's)
   window  a plain window of the same size, for development: the picture widget as in card mode
@@ -88,6 +89,44 @@ class Picture(QWidget):
         self.paints += 1
 
 
+class GpuHole(QWidget):
+    """Card mode's picture (D6): a native child window in the hole that Qt never paints - hole.Presenter draws the
+    card's bytes on it with the GPU, from its own thread."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        for at in (Qt.WA_NativeWindow, Qt.WA_PaintOnScreen, Qt.WA_NoSystemBackground, Qt.WA_OpaquePaintEvent):
+            self.setAttribute(at)
+        self.setFixedSize(GW, GH)
+
+    def paintEngine(self):
+        return None
+
+    def paintEvent(self, e):
+        pass
+
+
+class Face(QWidget):
+    """The hole when no fresh picture comes: a plain face with the reason."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setAttribute(Qt.WA_OpaquePaintEvent)
+        self.setFixedSize(GW, GH)
+        self.reason = ""
+
+    def say(self, reason: str) -> None:
+        if reason != self.reason:
+            self.reason = reason
+            self.update()
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.fillRect(self.rect(), W.C("hole"))
+        W.text(p, (0, 0, GW, GH), self.reason, "white", 16, True, align=Qt.AlignCenter)
+        p.end()
+
+
 class Rim(QWidget):
     """The white part as ONE raised quickslot key: a white face with round corners, the key's flat grey rim around
     it (thin on top, wider at the sides, deep at the bottom) and a dark foot. Beside the game it is the same key's
@@ -148,8 +187,14 @@ class Board(QWidget):
         self.setFixedSize(L.w, L.h)
         self.rim = Rim(self, L)
         self.pic = Picture(self) if mode in ("card", "window") else None
+        self.gpu = self.face = None
+        self.shows = None                                        # what the hole shows: "card", "bgr", "face"
         if self.pic is not None:
             self.pic.move(L.game.topLeft())
+            self.gpu, self.face = GpuHole(self), Face(self)
+            self.gpu.move(L.game.topLeft())
+            self.face.move(L.game.topLeft())
+            self.hole("face", "no picture: no card program runs (record --card or serve --card --observe)")
         if mode == "local":
             self.setMask(L.region())
         self.w = {k: cls() for k, (cls, _) in SPECS.items()}
@@ -176,6 +221,17 @@ class Board(QWidget):
         x = w["keylog"].geometry().right() + 1 - 6 + SPACE - INSET["log"]
         w["log"].setGeometry(x, top - 6, L.w - SPACE - x, h + 12)
         self.rim.lower()
+
+    def hole(self, shows: str, reason: str = "") -> None:
+        """The hole's face: "card" (the GPU's picture), "bgr" (the Qt picture of a BGR block) or "face" (the reason)."""
+        if self.face is None:
+            return
+        if shows == "face":
+            self.face.say(reason)
+        if shows != self.shows:
+            self.shows = shows
+            for wd, on in ((self.gpu, shows == "card"), (self.pic, shows == "bgr"), (self.face, shows == "face")):
+                wd.setVisible(on)
 
     def refresh(self, view, changed) -> None:
         for wd in self.w.values():

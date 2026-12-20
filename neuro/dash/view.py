@@ -69,6 +69,7 @@ class View:
         self.shot = None                          # {name, target, t}
         self.hunt = None
         self.frame = None                         # (tick, time, picture) of the last new frame
+        self.hole = ""                            # what the hole's picture lacks, said on the Status (app.py sets it)
         self.snaps = 0                            # snapshots taken
         self.attached = False
 
@@ -159,7 +160,8 @@ class View:
                 "run": f"run {s['t']:.1f} s" if s.get("t") is not None else "run -",
                 "tick": f"tick {tick_ms:.0f} ms" if tick_ms is not None else "tick -",
                 "brain": f"brain {u['ms']:.2f} ms" if u.get("ms") is not None else "brain -",
-                "mobs": f"mobs tracked {s['mobs']}" if s.get("mobs") is not None else "mobs tracked -"}
+                "mobs": f"mobs tracked {s['mobs']}" if s.get("mobs") is not None else "mobs tracked -",
+                "hole": self.hole}
 
     def exp(self) -> dict:
         e = (self.snap or {}).get("exp") or {}

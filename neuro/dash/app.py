@@ -45,8 +45,23 @@ NOTE_S = 1.5
 QUIT_WAIT_S = 2.0
 CHILD_WAIT_S = 20.0
 POLL_MS = 16
+FACE_S = 0.8                    # no fresh picture this long: the hole's plain face (D6: "for 1 s"; G6a.8: said within 1 s)
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+kernel32.OpenProcess.restype = ctypes.c_void_p
+kernel32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+
+
+def pid_alive(pid: int) -> bool:
+    """The process is still running (a killed owner's heartbeat is fresh for up to 1 s more)."""
+    h = kernel32.OpenProcess(0x100000, False, pid)                      # SYNCHRONIZE
+    if not h:
+        return ctypes.get_last_error() == 5                             # (denied: it is there, of another elevation)
+    try:
+        return kernel32.WaitForSingleObject(h, 0) == 258                # WAIT_TIMEOUT: not signalled = running
+    finally:
+        kernel32.CloseHandle(h)
 
 
 def elevated() -> bool:
@@ -141,6 +156,7 @@ class Dashboard:
         self.dump_out = open(a.dump, "w", encoding="utf-8") if a.dump else None
         self.measure = PaintTimer(self.board) if a.measure else None
         self.t0, self.c0 = time.perf_counter(), time.process_time()
+        self.presenter, self.pres_error, self.bgr_t = None, "", 0.0
         self.timer = QTimer()
         self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self.tick)
@@ -151,20 +167,79 @@ class Dashboard:
             screens = QApplication.screens()
             self.board.move(screens[min(self.a.screen, len(screens) - 1)].geometry().topLeft())
         self.board.show()
+        QTimer.singleShot(0, self.start_presenter)
         self.timer.start(POLL_MS)
         if self.a.seconds:
             QTimer.singleShot(int(self.a.seconds * 1000), self.close)
+        if getattr(self.a, "stop", None):                          # (a test's end: closed as by Exit)
+            self._stop_t = QTimer()
+            self._stop_t.timeout.connect(lambda: Path(self.a.stop).exists() and self.close())
+            self._stop_t.start(250)
         self.qapp.exec()
         return 0
 
     def tick(self) -> None:
         self.cmd.beat(self.board.pic is not None and self.board.isVisible())
         changed = self.view.poll(frames=self.board.pic is not None)
+        if "frame" in changed:
+            self.bgr_t = time.perf_counter()
+        self.hole(changed)
         self.board.refresh(self.view, changed)
         self.buttons()
         self.childcare()
         if self.dump_out is not None and "snap" in changed:
             self._dump()
+
+    # ---- the hole (D6)
+    def start_presenter(self) -> None:
+        """The GPU picture on the hole's native child (a real Windows window only: not on the offscreen platform)."""
+        if self.board.gpu is None or self.presenter is not None:
+            return
+        if QApplication.platformName() != "windows":
+            self.pres_error = f"no GPU picture on the {QApplication.platformName()} platform"
+            return
+        from .hole import Presenter
+        try:
+            self.presenter = Presenter(int(self.board.gpu.winId()), self.a.prefix).start()
+        except OSError as e:
+            self.pres_error = f"the GPU picture could not start ({e})"
+            self.say(self.pres_error)
+            return
+        if self.presenter.note:
+            self.say(f"the hole's picture: {self.presenter.note}")
+
+    def hole(self, changed) -> None:
+        """The hole's face: the card's picture while it comes, a BGR block's on Qt, else the reason; the Status says
+        when the game window is not seen (the corner's cut)."""
+        if self.board.face is None:
+            return
+        now, pres, note, reason = time.perf_counter(), self.presenter, "", ""
+        if pres is not None and pres.form == "card" and now - pres.got < FACE_S:
+            shows = "card"
+            if pres.last and pres.last["corner"]:
+                note = "the game window is not seen: the hole shows the card's top-right corner"
+        elif now - self.bgr_t < FACE_S:
+            shows = "bgr"
+        else:
+            shows, reason = "face", self.face_reason(now)
+        self.board.hole(shows, reason)
+        if note != self.view.hole:
+            self.view.hole = note
+            changed.add("hole")
+
+    def face_reason(self, now: float) -> str:
+        b, pres = self.view.bot, self.presenter
+        if b is None or b["program"] == "none":
+            return "no picture: no card program runs (record --card or serve --card --observe)"
+        if b["phase"] == "gone" or not b["alive"] or (b["age_ms"] > 100 and not pid_alive(b["pid"])):
+            return "no picture: the card program is gone"
+        if pres is None and self.pres_error:
+            return f"no picture: {self.pres_error}"
+        if pres is not None and pres.error:
+            return f"no picture: {pres.error}"
+        last = max(pres.got if pres else 0.0, self.bgr_t)
+        return (f"no picture: no frame from the card program for {now - last:.0f} s" if last else
+                "no picture: no frame from the card program yet")
 
     # ---- the buttons
     def bot(self) -> dict | None:
@@ -338,8 +413,13 @@ class Dashboard:
             res = {"seconds": round(wall, 2), "cpu_pct_of_one_core": round(cpu, 2), "snapshots": self.view.snaps,
                    "paint_ms": summary(self.measure.ms), "picture_paints": self.board.pic.paints if self.board.pic else 0,
                    "mode": self.a.mode, "frames_asked": self.board.pic is not None}
-            Path(self.a.measure).write_text(json.dumps(res, indent=1), encoding="utf-8")
-            self.say(json.dumps(res))
+            pres = self.presenter
+            hole = {"note": pres.note if pres else "", "error": pres.error if pres else self.pres_error,
+                    "shown": list(pres.shown) if pres else []}
+            self.say(json.dumps({**res, "hole_shown": len(hole["shown"]), "hole_error": hole["error"]}))
+            Path(self.a.measure).write_text(json.dumps({**res, "hole": hole}), encoding="utf-8")
+        if self.presenter is not None:
+            self.presenter.close()
         if self.dump_out is not None:
             v = self.view
             self.dump_out.write(json.dumps({"end": True, "lines": [list(x) for x in v.lines],
@@ -384,6 +464,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dump", default=None, help=argparse.SUPPRESS)          # the test hook: what the widgets show
     ap.add_argument("--dump-ticks", default=None, help=argparse.SUPPRESS)    # ... on these ticks (a JSON list)
     ap.add_argument("--measure", default=None, help=argparse.SUPPRESS)       # the cost: CPU and paint times -> FILE
+    ap.add_argument("--stop", default=None, help=argparse.SUPPRESS)          # closes as by Exit when FILE appears
     a = ap.parse_args(argv)
     if not elevated():
         print("note: not elevated - an elevated bot's blocks cannot be opened from here (run the console as admin)")

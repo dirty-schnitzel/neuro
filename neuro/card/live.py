@@ -34,8 +34,10 @@ from pathlib import Path
 import numpy as np
 
 from . import source
+from ..dash.channel import PREFIX
 from .keys import RENDEZVOUS, Announce
 from .record import beat
+from .share import Share
 
 LOST_S = 2.0                                        # no scene camera this long: is it another map?
 ASK_S = 2.0                                         # ... asked this often
@@ -257,19 +259,25 @@ class Maps:
 
 
 def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = source.CARD, view: bool = True, x=None, y=None,
-               borderless: bool = False, every: int = 0, maps=None, rendezvous=RENDEZVOUS, say=None, alarm=None) -> int:
+               borderless: bool = False, every: int = 0, maps=None, rendezvous=RENDEZVOUS, say=None, alarm=None,
+               dash_prefix: str | None = PREFIX) -> int:
     """`seconds`: the looking time after which it ends (0: until the window is closed). `every`: every Nth look's picture
-    into the run's frames (0: none). `frames`, `maps`, `alarm`: the source, `Maps`, the siren (tests)."""
+    into the run's frames (0: none). `frames`, `maps`, `alarm`: the source, `Maps`, the siren (tests). `dash_prefix`: the
+    dashboard's channel (share.py; None: none)."""
     from ..runtime.pace import Pacer
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
     t00 = time.perf_counter()
     say = say or (lambda m: print(f"{time.perf_counter() - t00:7.2f}s {m}".encode("ascii", "replace").decode(), flush=True))
     arrivals = []
-    reader = source.Reader(frames if frames is not None else source.card_frames(name), [lambda n, t, f: arrivals.append(t)])
+    sh = Share("serve", say, dash_prefix) if dash_prefix else None
+    reader = source.Reader(frames if frames is not None else source.card_frames(name),
+                           ([sh.tap] if sh else []) + [lambda n, t, f: arrivals.append(t)])   # the dashboard's copy first
     grab = Frames(reader)
     reader.start()
     finder = source.Window(reader, lambda n, t, at: say(f"the game window at {at}" if at else "the game window is not seen"))
+    if sh:
+        sh.finder = finder
     finder.start()
     viewer = Viewer(reader, "neuro serve --card --observe", x, y, borderless).start() if view else None
     say("the card is open" + (": play by its window; close it to end" if view else " (no window: Ctrl+C ends it)"))
@@ -340,6 +348,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                 rc = 1
         finder.close()
         reader.close()
+        if sh:
+            sh.close()
     if reader.error:
         say(f"the card: {reader.error}")
     if viewer:
@@ -476,4 +486,4 @@ def main(a, cfg) -> int:
     sys.setswitchinterval(0.0005)                                    # the viewer's and the reader's turns come at once
     every = a.frames_every if a.frames_every is not None else (3 if a.frames or a.frames_png else 0)
     return serve_card(a.out, cfg, a.seconds, name=a.card_name, view=not a.no_view, x=a.x, y=a.y, borderless=a.borderless,
-                      every=every)
+                      every=every, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX)

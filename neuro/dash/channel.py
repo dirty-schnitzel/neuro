@@ -6,8 +6,9 @@ ONE WRITER A BLOCK (names `<prefix>.<block>`, PREFIX by default; Windows file ma
   state  the bot        a header (below) and one JSON snapshot a tick, up to STATE_MAX bytes
   log    the bot        a ring of the last LOG_N slots of LOG_S bytes: every `say` line, numbered by slot (a line
                         longer than a slot goes on in the next one: nothing is cut)
-  frame  the picture's  1366x768 BGR with its tick; copied only while a dashboard asks for frames
-         owner
+  frame  the picture's  1366x768 BGR with its tick, OR (card mode, D6) the card's own bytes of the game window: 768
+         owner          rows x 1368 columns x 2 (YUYV from the even column at or left of the window's x); copied only
+                        while a dashboard asks for frames; the named event `<prefix>.frame.event` is set after each
   cmd    the dashboard  a ring of CMD_N commands (number, kind, time, argument), "frames wanted", its heartbeat
 
 THE COMMON HEADER, 64 bytes of little-endian words (the W_ numbers): magic + version | the writer's start number |
@@ -17,6 +18,8 @@ when seq was even and the same before and after. In log and cmd seq is the last 
 seqlock word of its own (2k - 1 while number k is written, 2k when it is done). Tick 0 = nothing published yet.
   state: a = THE ACK, the last command number the bot is done with; b = the bot's heartbeat
   cmd:   a = frames wanted; time = the dashboard's heartbeat
+  frame: the length word = the FORM (F_BGR / F_CARD, + F_CORNER: the game window not seen, the card frame's top-right
+         1366x768 cut instead); card form: tick = the card frame's number, time = its ARRIVAL, a / b = the window's x / y
 THE STATE HEADER'S SECOND PART (the X_ numbers, from byte 64), single aligned words, written outside the seqlock:
   status  the program, the phase, "keys up" (no key of the bot's is down and none will be pressed before the phase
           changes), a recording runs, F10's mode (`pack_status`) | since when that phase
@@ -29,8 +32,9 @@ as the process lives: a second writer of the same blocks gets Taken (two bots, t
 STALE_NS when the bot first sees the commands is skipped; the frames stop FRESH_NS after the dashboard's last beat.
 Any process of the user can write the blocks (the plan's M1): accepted.
 
-The bot: `Publisher` (frame, state, log, poll, ack, status, about). The dashboard: `Reader` (frame, state, lines, bot)
-and `Commands` (send, beat). Measured: tools/dash/gate_channel.py.
+The bot: `Publisher` (frame, card, state, log, watch, poll, ack, status, about). The dashboard: `Reader` (frame, state,
+lines, bot), `Commands` (send, beat) and `Frames` (the card form, for the picture's own thread: `wait` on the event,
+`read`). Measured: tools/dash/gate_channel.py, tools/dash/card/gate_6a.py.
 """
 import _winapi
 import ctypes
@@ -59,7 +63,25 @@ LOOK_S = 1.0                            # the bot looks for a dashboard's block 
 KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit")
 PROGRAMS = ("none", "serve", "record", "replay")
 PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused", "hunt ending", "marking a platform",
-          "lie detector", "siren", "recording", "recording ending", "gone")
+          "lie detector", "siren", "recording", "recording ending", "gone", "observing")
+CARD_SHAPE = (768, 1368, 2)             # the card form: the game window's rows, from the even column at or left of its x
+F_BGR, F_CARD, F_CORNER = 0, 1, 0x100   # the frame block's form word
+CORNER = (1920 - 1366, 0)               # the card frame's top-right 1366x768: where the user keeps the game's window
+k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+k32.CreateEventW.restype = ctypes.c_void_p
+k32.CreateEventW.argtypes = (ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_wchar_p)
+k32.SetEvent.argtypes = (ctypes.c_void_p,)
+k32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint)
+k32.CloseHandle.argtypes = (ctypes.c_void_p,)
+
+
+def frame_event(prefix: str) -> int:
+    """The frame block's named event (auto-reset: it wakes the one thread that waits), made or opened. (Not the block's
+    own name: events and mappings share one name space.)"""
+    h = k32.CreateEventW(None, 0, 0, f"Local\\{prefix}.frame.event")
+    if not h:
+        raise OSError(f"CreateEvent {ctypes.get_last_error()}")
+    return h
 MODES = ("auto", "platform")
 
 W_GEN, W_SEQ, W_TICK, W_TNS, W_A, W_B = 1, 2, 3, 4, 6, 7
@@ -160,6 +182,8 @@ class Publisher:
         if int(self.b["state"].x[X_ABOUT]) & 1:
             self.b["state"].x[X_ABOUT] += 1
         self.fimg = np.ndarray(FRAME_SHAPE, np.uint8, self.b["frame"].buf, HDR)
+        self.fcard = np.ndarray(CARD_SHAPE, np.uint8, self.b["frame"].buf, HDR)
+        self.event = frame_event(prefix)
         self.slot = int(self.b["log"].h[W_SEQ])             # (a block taken over: the numbering goes on)
         self.lock = threading.Lock()
         self.cmd, self._look, self._gen = None, 0.0, None
@@ -177,12 +201,31 @@ class Publisher:
     def frame(self, img, tick: int) -> bool:
         if not self.want_frame:
             return False
-        h = self.b["frame"].h
-        h[W_SEQ] += 1
+        b = self.b["frame"]
+        b.h[W_SEQ] += 1
         np.copyto(self.fimg, img)
-        h[W_TICK] = tick
-        h[W_TNS] = time.perf_counter_ns()
-        h[W_SEQ] += 1
+        struct.pack_into("<I", b.buf, 40, F_BGR)
+        b.h[W_TICK] = tick
+        b.h[W_TNS] = time.perf_counter_ns()
+        b.h[W_SEQ] += 1
+        k32.SetEvent(self.event)
+        return True
+
+    def card(self, cut, n: int, arrival: float, x: int, y: int, seen: bool = True) -> bool:
+        """The card form (D6): `cut` = the game window's rows from the even column at or left of x (up to 1368 columns;
+        at the frame's right edge 1366), the card frame's number `n`, its arrival (perf_counter s), the window's place;
+        `seen` False = the corner's cut. Only while a dashboard asks (`watch`)."""
+        if not self.want_frame:
+            return False
+        b = self.b["frame"]
+        b.h[W_SEQ] += 1
+        np.copyto(self.fcard[:, :cut.shape[1]], cut)
+        struct.pack_into("<I", b.buf, 40, F_CARD | (0 if seen else F_CORNER))
+        b.h[W_TICK] = n
+        b.h[W_TNS] = int(arrival * 1e9)
+        b.h[W_A], b.h[W_B] = x, y
+        b.h[W_SEQ] += 1
+        k32.SetEvent(self.event)
         return True
 
     def state(self, data: bytes, tick: int) -> None:
@@ -233,22 +276,30 @@ class Publisher:
     def beat(self) -> None:
         self.b["state"].h[W_B] = time.perf_counter_ns()
 
-    def poll(self) -> list:
-        """The heartbeat, whether frames are wanted, and the commands written since the last call, in their order:
-        [(number, kind, argument, time)]. With no dashboard its block is looked for once every LOOK_S."""
+    def watch(self) -> bool:
+        """The heartbeat and whether a dashboard watches / asks for frames, without its commands (a card program's
+        reader thread, every frame). With no dashboard its block is looked for once every LOOK_S. -> the block is open."""
         self.beat()
-        now = time.perf_counter()
         if self.cmd is None:
+            now = time.perf_counter()
             if now < self._look:
-                return []
+                return False
             self._look = now + LOOK_S
             try:
                 self.cmd = Block(f"{self.prefix}.cmd", SIZES["cmd"], readonly=True)
             except OSError:
-                return []
-        c, now = self.cmd, time.perf_counter_ns()
-        self.watched = now - int(c.h[W_TNS]) < FRESH_NS
+                return False
+        c = self.cmd
+        self.watched = time.perf_counter_ns() - int(c.h[W_TNS]) < FRESH_NS
         self.want_frame = self.watched and bool(c.h[W_A])
+        return True
+
+    def poll(self) -> list:
+        """The heartbeat, whether frames are wanted, and the commands written since the last call, in their order:
+        [(number, kind, argument, time)]. With no dashboard its block is looked for once every LOOK_S."""
+        if not self.watch():
+            return []
+        c, now = self.cmd, time.perf_counter_ns()
         gen, head = int(c.h[W_GEN]), int(c.h[W_SEQ])
         if gen != self._gen:
             if not c.ok():
@@ -286,7 +337,10 @@ class Publisher:
     def close(self) -> None:
         with getattr(self, "lock", threading.Lock()):
             blocks, self.b = self.b, {}
-            self.fimg = None
+            self.fimg = self.fcard = None
+            if getattr(self, "event", None):
+                k32.CloseHandle(self.event)
+                self.event = None
             for blk in blocks.values():
                 blk.close()
             if getattr(self, "cmd", None) is not None:
@@ -373,13 +427,24 @@ class Reader:
         return None
 
     def frame(self):
-        """-> (tick, time, picture: this reader's own buffer) or None."""
+        """-> (tick, time, picture: this reader's own buffer) or None. The BGR form only: the card form is `Frames`'."""
         self._same_bot()
-        r = self._read(self.b["frame"], self.f_seq, lambda: np.copyto(self.dst, self._src))
+        blk = self.b["frame"]
+        if struct.unpack_from("<I", blk.buf, 40)[0] & 0xFF != F_BGR:
+            return None
+
+        def copy():
+            np.copyto(self.dst, self._src)
+            return struct.unpack_from("<I", blk.buf, 40)[0] & 0xFF      # (inside the seqlock: the form copied)
+        r = self._read(blk, self.f_seq, copy)
         if r is None:
             return None
         self.f_seq = r[0]
-        return (r[1], r[2], self.dst) if r[1] else None
+        return (r[1], r[2], self.dst) if r[1] and r[3] == F_BGR else None
+
+    def form(self) -> int:
+        """The frame block's form word as it is now (F_BGR / F_CARD, + F_CORNER)."""
+        return struct.unpack_from("<I", self.b["frame"].buf, 40)[0]
 
     def state(self):
         """-> (tick, time, the snapshot's bytes) or None."""
@@ -423,6 +488,71 @@ class Reader:
         for blk in self.b.values():
             blk.close()
         self.b = {}
+
+
+class Frames:
+    """The dashboard's picture thread: the `frame` block and its event, read-only, for ONE thread. `open()` when the
+    block exists (looked for every `retry_s`); `wait(ms)` until the event or the time; `read()` -> the newest picture
+    not read yet or None: {"seq", "form": "card" | "bgr", "n", "t" (arrival / write, perf_counter s), "x", "y", "corner",
+    "cut": this reader's own (768, 1368, 2) copy (card form only)}. A restarted owner writes into the same block."""
+
+    def __init__(self, prefix: str = PREFIX, retry_s: float = 0.25):
+        self.prefix, self.retry_s, self._look = prefix, retry_s, 0.0
+        self.blk, self.seq, self.torn = None, 0, 0
+        self.event = frame_event(prefix)
+        self.cut = np.empty(CARD_SHAPE, np.uint8)
+
+    def open(self) -> bool:
+        if self.blk is not None:
+            return True
+        now = time.perf_counter()
+        if now < self._look:
+            return False
+        self._look = now + self.retry_s
+        try:
+            blk = Block(f"{self.prefix}.frame", SIZES["frame"], readonly=True)
+        except OSError:
+            return False
+        if not blk.ok():
+            blk.close()
+            return False
+        self.blk, self._src = blk, np.ndarray(CARD_SHAPE, np.uint8, blk.buf, HDR)
+        return True
+
+    def wait(self, ms: int) -> bool:
+        """-> True when the event was set (a picture was written) within `ms`."""
+        return k32.WaitForSingleObject(self.event, int(ms)) == 0
+
+    def read(self):
+        if not self.open():
+            return None
+        b, h = self.blk, self.blk.h
+        for _ in range(3):
+            s0 = int(h[W_SEQ])
+            if s0 == self.seq or s0 & 1:
+                return None
+            form = struct.unpack_from("<I", b.buf, 40)[0]
+            if form & 0xFF == F_CARD:
+                np.copyto(self.cut, self._src)
+            n, t, x, y = int(h[W_TICK]), int(h[W_TNS]), int(h[W_A]), int(h[W_B])
+            if int(h[W_SEQ]) == s0:
+                self.seq = s0
+                if not n:
+                    return None
+                card = form & 0xFF == F_CARD
+                return {"seq": s0, "form": "card" if card else "bgr", "n": n, "t": t / 1e9, "x": x if card else 0,
+                        "y": y if card else 0, "corner": bool(form & F_CORNER), "cut": self.cut if card else None}
+            self.torn += 1
+        return None
+
+    def close(self) -> None:
+        if self.blk is not None:
+            self._src = None
+            self.blk.close()
+            self.blk = None
+        if self.event:
+            k32.CloseHandle(self.event)
+            self.event = None
 
 
 class Commands:

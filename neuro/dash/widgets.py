@@ -205,7 +205,7 @@ class Controls(QWidget):
 
 # ------------------------------------------------------------------------------------------------ status, EXP
 class Status(Data):
-    PARTS = ("snap", "bot", "about")
+    PARTS = ("snap", "bot", "about", "hole")
 
     def __init__(self):
         super().__init__(200, 40)
@@ -226,6 +226,9 @@ class Status(Data):
         x += QFontMetrics(F(12, True)).horizontalAdvance(s["character"]) + 10
         x += chip(p, x, 24, s["phase"].upper(), "blue" if s["phase"] != "no bot" else "chat", "white") + 8
         text(p, (x, 22, 200, 18), f"mode  {s['mode']}", "ink", 11)
+        if s.get("hole"):                                       # card mode: the picture's own words (D6)
+            text(p, (10, 40, w - 20, 16), s["hole"], "red", 11, True)
+            return
         line = f"{s['run']}    {s['tick']}    {s['brain']}    {s['mobs']}"
         text(p, (10, 40, w - 20, 16), line, "ink", 11, mono=True)
 

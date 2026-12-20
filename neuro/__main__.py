@@ -147,6 +147,7 @@ def main(argv=None) -> int:
                    "a second and keep each look's age (looks.npy; the gate's 30)")
     c.add_argument("--log", type=Path, default=None, metavar="FILE.npz", help="--card: each frame's arrival and "
                    "the window's present times (tools/hw/delay.py)")
+    c.add_argument("--no-dash", action="store_true", help="--card: no channel for the dashboard (neuro/card/share.py)")
     c.add_argument("--source", default=None, help=argparse.SUPPRESS)       # fake:NAME = tools/hw/delay.py fake
     g = sub.add_parser("goto", help="brain-v2 movement test: travel to a platform, or a tour of random goals "
                        "(elevated; clean maps, native window)")
