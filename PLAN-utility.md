@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-21, written by PLAN-damage D-6's executor
-- **Now:** 2b-2, ready to start: PLAN-damage is DONE (D-6 closed 2026-12-21, 2bc27c4; three of its findings on 2b-2's list, dated 2026-12-21). D-6's arena: touches a kill 0.863 / 0.210 / 0.202; the open loop 426 / 455 / 330 (471) - whether they replace 0.882 / 0.201 / 0.205 and 428 / 457 / 329 as 2b-2's references: the user's word
+- **Updated:** 2026-12-21, written by PLAN-damage's manager at its wrap-up (this plan has no live manager)
+- **Now:** 2b-2, ready to start: PLAN-damage is DONE (2bc27c4). Its references are D-6's - the arena 0.863 / 0.210 / 0.202, the open loop 426 / 455 / 330 (471) - taken again after 2b-2's first item, the arena's game knowing the lip (the user, 2026-12-21)
 - **Running:** nobody
 - **Waiting on the user:** 1. Nothing for 2b-2's start (the 30 minutes of farming are no longer asked: 2b-1c replaced that item). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
 - **Blocked by:** nothing
@@ -18,6 +18,8 @@
 - **"Functional" means step 7 is finished** (the user, 2026-12-20): the switch made, the utility brain and the new Motor the defaults. It is the user's condition of 2026-11-29 for starting the AI and learning work.
 - **The hits a kill are measured, not calculated: step 2b-1c, run before PLAN-damage's D-6** (the user, 2026-12-20: "accepted your proposal, measure only on existing recordings no new recordings for this"; "full damage formula can wait"). It replaces the two notes of 2026-12-20 under 2b-2's first item (the calculation from the character file: dropped for now, "the character file would need manual upkeep at every level"). The style's casts-a-kill table stays only the fallback before a kind's first number.
 - **A mob's HP meter is drawn only for mobs we hit ourselves** (the user's game knowledge, 2026-12-20: "No - HP meters are only my own mobs"): another player's damage on a mob cannot be seen before our first hit.
+- **2b-2's references are PLAN-damage D-6's, and the arena's game is to know the lip rule** (the user, 2026-12-21: "1. yes 2. yes"): the arena 0.863 / 0.210 / 0.202 on 20 seeds, the open loop 426 / 455 / 330; first on 2b-2's list the arena's game learns `us.throw_lip`, then the arena's numbers are taken again as the references, on the user's word.
+- **Open, not decided: a planner session for step 3's "where"** (discussed with the user 2026-12-20; they asked for its prompt, the writing was interrupted, nothing is saved). The manager's case: the where-next rule rests on 39 decisions of one capture, tuned on the same, from PLAN-brain's prototype (a ratio, mobs over seconds; B3's form, EXP less priced time, was never graded), and step 3's executor would have to fit it. What the session would measure on existing footage: a value choice or a habitual circuit; where on a long floor (the sweep and the turn back - Perion Street Corner is one floor); meowdb's 5 s spawn cooldown and capacity on the kept replays; a term for the touches on a crowded platform. Fable, high, its own worktree, its output an amendment of step 3's design, gate and prompt. Asked of the user first: how they decide where to go next, and which map step 3's live gate runs on.
 - **The live gates move to the second PC (the board, the card, Neuralz) as soon as PLAN-motor is finished (M5 closed) and the setup allows it; until then they run on this PC as written** (the user, 2026-12-20). The steps' live gates and prompts are rewritten for it (character, map, `--card` / `--arduino`) when that happens, not before. It replaces "the second PC is in no step here" (the note of 2026-12-06, "What each step needs").
 - **Open, not decided (noted stale 2026-12-20):** step 5's Buff live gate is still carried to JenkinsJob, the spearman (answer 9), which the move to the second PC's character may replace; the Delinquent Rudolph is mapped to no step after 2b-2 (the status block's question 2).
 
@@ -3486,6 +3488,7 @@ run read by the `run-analyst` agent, names the case, and fixes it. **The three c
    again and reported beside step 2's numbers (the open loop on M2 and REF's parts stays MISSED until step 3: answer
    1 (b)). The close: the user's word on a last 10 minutes on Perion Street Corner, its seven rows read as step 2's.
 **The list at the start** (from "The second close", D1, D2, "Beside it"):
+- **FIRST (the user, 2026-12-21: "1. yes"): the arena's game knows the lip rule** (`tests/arena.py` judges a throw by the band alone; the brain refuses by `us.throw_lip` since PLAN-damage D-5: JenkinsJob2's touches a kill rose 0.838 -> 0.882 there). Test first; then the arena on 20 seeds again, and those numbers are the references on the user's word (until then D-6's: 0.863 / 0.210 / 0.202).
 - **[2b-1] FIRST (the user, 2026-12-13): the punch zone against the game** - a mob whose body overlaps ours, either side,
   against the facts' `game.punch_px` 65 px in front by the mob's centre. Cases: 2a's live run (`runs\v2\
   utility_step2a`, its `analyst\punch_29_*.png`, `punch_377_*.png`): a held ground shot at 29.71 s and its re-cast at
