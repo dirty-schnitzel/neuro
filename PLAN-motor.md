@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-20 15:25 (the plan manager)
 - **Now:** M5 (the gestures on the second PC) - waiting to start; M4b DONE 2026-12-20 ("Step M4b": the two L 17.4 ms apart accepted as measured, the HDMI row on 1 run - the user)
 - **Running:** nobody (M4b's executor ended 2026-12-20)
-- **Waiting on the user:** M5's executor started with the plan's prompt (about 110 s live at this PC's keys, the floor cleared first; the card and the board free)
+- **Waiting on the user:** 1. M5's take-off median row (within 0.015 s of L + 0.038 s): one press decides it on M4b's runs ("Step M4b", its last paragraph) - 0.030 s on the strict "standing" judge (the manager's recommendation), or 0.015 kept and a miss read as scatter. 2. Then M5's executor started with the plan's prompt (about 110 s live at this PC's keys, the floor cleared first)
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
 - **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
 - **Next:** after M5 the plan is done; whether a hunt runs on the second PC is decided then (the steps' section)
@@ -1705,6 +1705,19 @@ the HDMI row - "ok", then **"change it to 1 run and not 3"**.
   bottom floor near x 0-100 hit us twice (the cable run 1, the part `late` run 2) and once knocked us onto the platform
   above (y -148): the part `late` judges every take-off of a jump key, a knock-back's too (M5's floor is to be cleared).
 
+**Before M5, the manager's check (2026-12-20; a helper, `tools/brain/m5_lag_check.py [--loose]`, outputs
+`F:\dev\maple-corpus\work\utility-plan\m4-amend\m5_lag_check\`): M5's row "that median within 0.015 s of L + 0.038 s"
+on M4b's two runs with jumps after the part `late`** (`123038`, `123204`; the lag = key sent -> the first air look's
+arrival, the part `late`'s own clock; a press judged when the look before the key is seen and `stand`, no attack key
+0.749 s before, us seen on every look to the take-off): the later presses' median less (L + 0.038) = **+6.5 ms (n 7)**
+and **-10.5 ms (n 8)** - inside 15, but one press decides it: with the 4 presses whose landing was read one look late
+(`air` at the floor's height) taken in, `123204` reads **-20.2 ms (n 9)**. Why: 11 of the 26 later jump presses are
+not made standing (the script chains them at the landing: 5 still 4-10 px up, 4 the landing read late, 2 the gesture's
+own second press), and a median of 6 is good to about +-20 ms, not 5 - the first 6 against the last 6 jumps of the 14
+parts `late` of 12: median 8.3 ms apart, max 21.9, 3 of 14 over 15 (the lags' spread within a part: sd 8.5-20.9 ms).
+No drift inside a run (+0.28, -0.32 ms/s). The 2-jump run `123420` gave L 46.5 ms (the day's range is 46-77, not
+51-77). **The row's bound is the user's to decide before M5 (the status block).**
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,
@@ -1940,13 +1953,20 @@ workaround. End with the handoff skill.
 Motor, step M5 (phase 2: the gestures on the second PC; Opus, medium). Needs M4b closed - else stop. Read
 PLAN-motor.md - the status block, "Decisions in force", "Phase 2 as it turned out", step M5's row, "Step M3" (the
 rows, the grader, what its two runs found), "Step M4b", stop rules 4-6 and 8-12 - tools/brain/m3_grade.py,
-profiles/Neuralz.toml. Worktree .claude/worktrees/utility-build. Tests first: m3_grade.py reads a card run (the
-frames' times less the run's L, the rows as M5 states them), each changed row failing on its own fault. Before the
-run, asked of the user: Neuralz on the bottom floor of Henesys Hunting Ground II at x -9..1076, the floor cleared,
-stars and MP potions stocked, the profile's levels and potion keys as on the day, neuro forward closed, hands off
-the keyboard and the Claude window while it runs. Run `motor-check OUT --card --character Neuralz --arduino COM8`
-with the user watching its window; a void run (no stars, a Lie Detector, a hit that ends a part) is said and run
-again, a missed row is not. Read the run with the run-analyst agent. Every gate number from the facts of the profile
+profiles/Neuralz.toml, neuro/runtime/motor_card.py's docstring, tools/brain/m5_lag_check.py (how a card run's
+take-off lag was read on the part `late`'s own clock, and which presses count as made standing). Worktree
+.claude/worktrees/utility-build (python: the main folder's .venv; other plans' executors share it: check `git status`
+first, commit only your own files). Tests first: m3_grade.py reads a card run (the frames' times less the run's L,
+the rows as M5 states them and as "Decisions in force" changed them - the held key's 4 or 5 steps, the take-off
+median's bound), each changed row failing on its own fault; M4b's runs `runs\motor\m4b-live\...123038` and `123204`
+(the main folder) are real card runs to try it on. The user sits at THIS PC's keys ("Decisions in force"): before
+the run ONE list of what the second PC needs - Neuralz on the bottom floor of Henesys Hunting Ground II at x
+-9..1076, the floor cleared right before (M4b: mobs near x 0-100 knocked us back twice, once onto the platform
+above), stars and MP potions stocked, the profile's levels and potion keys as on the day, neuro forward closed,
+hands off the keyboard and the Claude window while it runs. Run `motor-check OUT --card --character Neuralz
+--arduino COM8` (the part `late` at its 12 jumps) with the user watching its window; F8 here stops it; a void run (no
+stars, a Lie Detector, a hit or knock-back that ends or spoils a part) is said and run again, a missed row is not. A
+key seen lost: stop and remind the user of the Device Manager setting ("Decisions in force"). Read the run with the run-analyst agent. Every gate number from the facts of the profile
 in use and the run's own L, none from this prompt. Numbers under "Step M5"; a row missed: stop with the numbers.
 End with the handoff skill.
 ```
