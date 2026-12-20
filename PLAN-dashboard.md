@@ -4,7 +4,7 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 00:10
+- **Updated:** 2026-12-21 00:40
 - **Now:** no step open: step 10 DONE 2026-12-20 (Control in Abort's place, the card hunt's seam) and merged into `utility-build`; the dashboard waits for PLAN-card-hunt step 2 to be tried on a real hunt
 - **Running:** nobody
 - **Waiting on the user:** 1. which step next: step 5's card half (the boxes on the picture; recommended after PLAN-card-hunt step 2, whose `live.py` it shares) or step 7 (the edit mode, no game, can run now) 2. the main monitor's windows kept off the FHD monitor's right edge
@@ -901,4 +901,23 @@ Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-10.md` (26 l
 G10.1 and G10.2 MET (the user: "Bravo G10.2 full pass"): 88 tests, older runs replay equal (17,648 of 17,648 and 18,001 of 18,001 snapshots). Control sits at Abort's place; no Abort button in any mode. For PLAN-card-hunt step 2: the dashboard reads `L` (seconds) and `age_ms` at the snapshot's top level.
 
 ## Questions for the user
-Nothing open (question 1, step 3's shape, was answered on 2026-12-19: "Decisions in force").
+**1. The next step (asked 2026-12-21, not answered):** step 7 (the edit mode; no game, only `neuro/dash/`, can run beside
+PLAN-card-hunt step 2) or step 5's card half (the boxes; it changes `neuro/card/live.py`, which PLAN-card-hunt step 2
+extends - the manager recommends it waits for that step).
+**2. A hung bot (not asked yet):** with the Abort button gone the board has Stop, Control and Exit, and none of them
+kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
+(step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
+
+## The manager's notes (2026-12-21, before its session was cleared)
+- D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
+  Abort's place") overrides them; they are brought to match when a later step touches them.
+- The merge of step 10 into `utility-build` (cfdc965) was made without the arena and the open loop run again:
+  `utility-build` had not moved since the step's own merge and the step changed only `neuro/dash/`, its tests and tools.
+  The merge before it (dfe7de5): NO DECISION CHANGED on 6 files, the suite 1,397 passed
+  (`F:\dev\maple-corpus\work\dashboard-plan\merge-20261220\`). Step 6b's report says "1,297 passed"; its own
+  `step6b\merge\suite.txt` shows 1,369.
+- The worktree `.claude/worktrees/dashboard-plan` (branch `dashboard-plan`) holds the plan's copy of 2026-12-17 and
+  nothing newer: deletable on the user's word. A manager of this plan starts in `.claude/worktrees/dashboard-build`.
+- `card-hunt-build`'s worktree was cut by this manager (2026-12-20) with `assets/scene` linked in as a junction.
+- The user about quick plans (2026-12-20, said of PLAN-card-hunt): short plans, one gate a step, no repeated edge-case
+  series ("minimal but effective").
