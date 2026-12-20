@@ -216,7 +216,7 @@ user starts the hunt. Hand the run's folder to the `run-analyst` for G3's rows a
 rows of steps 1 and 2, PLAN-damage D-4's table with `runs\v2\damage_d4\analyst\`'s method, the host's values beside each).
 Write the action items that stand out, each with its evidence, into this file's step report. Stop rules 1-3, 7.
 
-## Step 1, the report (2026-12-20; executor, Opus high; `card-hunt-build` 59de2be)
+## Step 1, the report (2026-12-20; executor, Opus high; `card-hunt-build` 59de2be): G1 MET, every row
 **Built (C1-C3, no brain, no Motor):** `neuro/card/hands.py` (the board, `Forwarder(remote=True)` and its `KeyHook` on a
 thread of the program; `Hands.switch` the one way the owner `bot` / `user` / `pc1` changes, under `Leonardo.keys`: the
 leaving owner's keys up, `R`, the new owner; `BotKeys` writes only while the owner is `bot` - step 2's Motor sender;
@@ -244,7 +244,7 @@ the all-up removed -> 8,811 key-downs before it. Suite 1,417 passed; `bot speed`
 | 5 min of play: 0 keys refused | 0 refused, dead-man 0, 1,931 of 1,932 commands answered (the last on the wire at close) | met |
 | nothing down 2 s after hands off | nothing down at the last command; longest hold 11.6 s (right), ended by its key-up | met |
 | 30 looks a second | run 1, 287 s: 30.0, 1 late tick of 8,605 | met |
-| the user's word: plays as `neuro forward` | 772 key events typed, 1,058 repeats swallowed | **asked, not given yet** |
+| the user's word: plays as `neuro forward` | 772 key events typed, 1,058 repeats swallowed; the user: "yes, it plays as neuro forward" | met |
 | Print Screen x10 with a walk key held: standing within 0.3 s | 10 of 10: 0.241-0.279 s (+1 switch with nothing held) | met |
 | the next key typed lands on this PC | 71 key events let through while switched off | met |
 | F7-F10 while forwarded: each logged, none in the game | 7 presses, 7 lines, 0 written to the board | met |
