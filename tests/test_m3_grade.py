@@ -496,6 +496,27 @@ def test_movement_on_the_last_looks_or_a_key_down_in_the_motors_log_misses_nothi
     assert res["met"]["nothing_down"] is False and res["rows"]["board"]["motors_log"]["down_at_its_end"] == [key]
 
 
+def test_a_jump_key_inside_a_swing_is_not_judged_by_the_arrival_row(card, tmp_path):
+    """The chord with the attack key first (M2's decision 4; M5's live run, 76.04 s): the game takes no jump in a
+    swing, so the picture owes it no take-off."""
+    d = mg.read(card_folder(tmp_path / "a", card))
+    F = mg.Frames(d["frames"])
+    jk, ak = ROLES["jump"], ROLES["attack"]
+    dn = next(t for t, _ in mg.presses(d["keys"])[jk] if F.f[F.before(t)]["phase"] == "jumps")
+    d["keys"] += [{"t": dn - 0.04, "key": ak, "down": True}, {"t": dn - 0.02, "key": ak, "down": False}]
+    _effect_gone(d, {"t": dn}, F)                           # (the game took no jump, and no cast is seen either)
+    a = grade_card(d)["rows"]["arrival"]
+    assert all(abs(p["t"] - dn) > 1e-3 for p in a["without_effect"]) and a["not_judged"]
+    assert any(abs(p["t"] - (dn - 0.04)) < 1e-3 for p in a["without_effect"])      # (its attack key is judged)
+
+
+def test_a_run_stopped_in_a_part_is_judged_by_the_motors_log_and_the_last_looks(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card, held_at_end=None, status="stopped: the floor's end"))
+    assert grade_card(d)["met"]["nothing_down"]
+    d = mg.read(card_folder(tmp_path / "b", card, held_at_end=None, held_at_exit=["left"]))
+    assert grade_card(d)["met"]["nothing_down"] is False
+
+
 @pytest.mark.parametrize("name", ["20261220_123038_card", "20261220_123204_card"])
 def test_m4bs_real_card_runs_are_graded(name):
     run = M4B / name

@@ -458,8 +458,9 @@ def arrival_row(F: Frames, keys: list, roles: dict, casts: list, swinging, cost:
         i = F.before(dn)
         standing = i is not None and F.stand[i] and dn - F.t[i] <= STAND_AGE_S
         eff, why = None, None
-        if role == "jump":
-            eff, why = (flight(F, dn) is not None, None) if standing else (None, "a jump key not made standing")
+        if role == "jump":                                  # (in a swing the game takes no jump: E4, the take-off row)
+            eff, why = (flight(F, dn) is not None, None) if standing and not swinging(dn) else \
+                (None, "a jump key not made standing, or in a swing")
         elif role in ("left", "right"):
             other = roles.get(OTHER[role])
             if not standing or swinging(dn) or held_at(P, other, dn):
@@ -828,8 +829,10 @@ def grade(d: dict) -> dict:
     met["nothing_down"] = ck.get("held_at_end") == [] and not ck.get("held_at_exit") and not closed
     if card:
         rows["board"]["motors_log"], rows["board"]["still"] = still_at_end(F, d["keys"])
-        met["nothing_down"] = met["nothing_down"] and not rows["board"]["motors_log"]["down_at_its_end"] \
-            and rows["board"]["still"]["ok"]
+        # M5's row: the Motor's log and the last looks; the script's own look at the list's `end` only when it got
+        # there (a run stopped in a part never does: held_at_end None)
+        met["nothing_down"] = ck.get("held_at_end") in ([], None) and not ck.get("held_at_exit") \
+            and not rows["board"]["motors_log"]["down_at_its_end"] and rows["board"]["still"]["ok"]
         rows["arrival"] = arrival_row(F, d["keys"], roles, casts, swinging, cost, win)
         met["arrival"] = rows["arrival"]["ok"]
         rows["card"] = card_numbers(F, ck, cases, L)
