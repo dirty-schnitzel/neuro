@@ -4,13 +4,13 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 08:50
-- **Now:** step 2 DONE 2026-12-20 (G2.3 missed on the picture's CPU and the paint p99 - accepted as measured by the user, (a); G2.6 with n 4 on the user's word); the card-mode rewrite next
+- **Updated:** 2026-12-20 11:40
+- **Now:** step 6a (card mode, the picture: the card's bytes in the `frame` block, the GPU picture widget in the hole) - waiting to start; card mode's design (D6, steps 6a / 6b, the order) APPROVED 2026-12-20
 - **Running:** nobody
-- **Waiting on the user:** 1. to start the card-mode plan session (the prompt given in the manager's chat, 2026-12-20) 2. the word to file step 1's report into `docs/plans/dashboard/`
+- **Waiting on the user:** 1. to start step 6a's executor 2. the word to file step 1's and step 2's reports into `docs/plans/dashboard/`
 - **Blocked by:** nothing
-- **Needs:** nothing
-- **Next:** the card-mode rewrite (D6, step 6, the step order) by a small plan session, Fable high, PROPOSED until the user's OK (the user, 2026-12-20: "ok small plan session for card") - it inherits step 2's picture cost (G2.3: 22.5 % of one core at 57 pictures a second on the real screen); then card mode, not step 3: local mode is deferred (the user, 2026-12-19)
+- **Needs:** G6a.1-G6a.3 nothing; G6a.4-G6a.8 the card free, the second PC's game windowed 1366x768 with chat minimized, the user at the keyboard (G6a.7: two minutes of play by the hole's picture)
+- **Next:** step 6a, Opus high, its prompt in "Session prompts"; then 6b (Opus, high), step 5's card half, 4, 7, 8, 9 ("The order"); step 3 and step 5's local half are deferred with local mode
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); the turn mark is in the tick record (`terms.turned`), so D-6's item 1 needs only `x_turn` / `x_move` / `x_back`; step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
 - **Done:** step 1 (2026-12-19; merged into `utility-build` 54891fc; report: "Step reports", not yet filed); step 2 (2026-12-20, `dashboard-build`; report: "Step reports")
 <!-- /status -->
@@ -19,7 +19,7 @@
 - **Widgets:** a change asked before step 2 is one more mock-up round (`mockup.py`, next number, D3 brought to match); one asked during step 2 is G2.5's (2026-12-16, "I approve the plan, subject to widget changes").
 - **The brain's cost line is 0.6 ms p50** (`test_the_brain_with_combat_costs_under_its_line`; the damage plan's 0.5 is read against the merge's figures): the dashboard's log adds 0.03-0.04 ms - "I accept 0.5ms if it's the cost of running the dashboard" (2026-12-19; "Step 1, merged into `utility-build`").
 - **Every live run publishes to the channel; `serve --no-dash` runs without it** - a run compared to one made before 2026-12-19 says which (2026-12-19; "Step 1, merged into `utility-build`").
-- **Card mode comes first; local mode (step 3 and the local half of step 5) is deferred** (the user, 2026-12-19: "(c) card is here and utility-build has card record and display capablities, motor M4 and M5 are on the way for full card neuro serve support"; this replaces "the first prototype runs with the game's own window" of 2026-12-17). After step 2 comes the card-mode step: D6, step 6 and the step order are rewritten before its session ("Card mode first: what the rewrite must settle") - D6's ffmpeg stand-in and the MS2109 predate `neuro/card/`'s reader. Step 2 builds no snap, guard or focus handling.
+- **Card mode comes first; local mode (step 3 and step 5's local half) is deferred** (the user, 2026-12-19: "(c) card is here and utility-build has card record and display capablities, motor M4 and M5 are on the way for full card neuro serve support"). Its design is D6 and its order "The order" in "The steps", both APPROVED 2026-12-20 ("all proposed decisions accepted"): the first version is steps 1, 2, 6a and 6b; the user plays by the picture in the hole; the owner runs with `--no-view`; no Hunt / Stop / Mark / Mode / Abort in card mode before PLAN-motor M4-M5.
 - **Each dashboard step starts by merging `utility-build` in** ("The steps"); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
@@ -992,26 +992,4 @@ Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step2\` (`g22_200*.`, `g22_all
   the bot changed but `neuro/__main__.py`'s dispatch to `neuro dash`; the bot imports no PySide6).
 
 ## Questions for the user
-**1. Card mode first: what the rewrite must settle (ANSWERED 2026-12-19: option (c), the user's words in "Decisions
-in force"; the costing below was written before `card-build` was merged into `utility-build` at e46ad68, so its
-item (i) is half out of date: `CardPerceiver`, `record --card` and `serve --card --observe` exist, the Motor on the
-second PC is PLAN-motor M4-M5).** Left for the rewrite of D6 and step 6: which program owns the card and writes the
-`frame` block (`record --card` and `serve --card --observe` each open it today, each with its own window,
-`neuro/card/view.py`); the cost of the 1366x768 cut converted to BGR for the block (not measured); whether the
-dashboard's copy replaces the card's own window, and its frame-age gate if the user plays by it; what the buttons do
-until M4-M5 (no Hunt / Stop / Mode / Mark / Abort in card mode before them); F7's "the game is focused on this PC"
-dropped for card mode. Open with the user: who writes it (the status block, 1). The costing as asked: Card mode first
-would save step 3 whole (the snap, the guard, the mask, the focus given back, G3.1-G3.4; stop rules 1 and 7) and the
-local half of step 5 (the excluded overlay). Its costs: (i) card mode has no bot to show until the card plan's step 3
-(`CardPerceiver`, `serve --card --observe`), motor M4-M5 and PLAN-second-pc P5-P7 exist, and until F7's "the game is
-focused on this PC" is dropped for it - until then the picture, Record, the keys, the log and part of Status, but no
-Combat, Tick, EXP, Hunt / Stop / Mode / Mark / Abort; (ii) `record --card` (the card's only owner, `card-build`'s own
-file) needs the channel's hooks - the header, the log, the 1366x768 cut converted to BGR (CPU cost not measured;
-`card-build`'s finding 6 rules out an ffmpeg pipe); (iii) two pictures of the game: `record --card`'s window and the
-dashboard's copy (frame age gate p50 <= 25, p99 <= 45 ms) - which one the user plays by, and a delay gate if the
-dashboard's; (iv) the plan's step order, D6 and step 6 rewritten (the mock-up unchanged). Meanwhile the bot runs on
-this PC, where `--mode window` (step 2's) on the other monitor watches fine but a click takes the game's focus and
-pauses the bot. **Options:** (a) as planned; (b) a thin step 3 - `--mode window` on the other monitor with the focus
-given back to the game at the click's release (no snap, no guard, no mask, no full screen), card mode next, the rest
-of local mode deferred; (c) card mode first. **The manager recommends (b):** the bot runs on this PC for weeks either
-way, and (b) builds nothing the card replaces.
+Nothing open (question 1, step 3's shape, was answered on 2026-12-19: "Decisions in force").
