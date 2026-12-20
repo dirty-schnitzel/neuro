@@ -609,13 +609,13 @@ class Combat(Goal):
         taps, v = g["turn"]["jump"], f.walk_speed or 0.0
         if not s.turn or not taps or not v:
             return None
-        cap = g["stand"] if s.t < s.free_at else INF        # handed over before the body is free: no push before that
+        cap = g["stand"] if s.now < s.free_at else INF        # handed over before the body is free: no push before that
         # our speed toward the side at the tap's down: a walk key AWAY from it that is down is let go first, and the tap
         # goes down the hands' reaction later - the walk drag slows the slide until then (the user's own turn, the key
         # let go at the tap: the kick cancels what is left); else from rest - standing free, or stopped by the swing or
         # the landing
         slide = 0.0
-        if s.walk == -s.turn and s.place == "stand" and s.t >= s.free_at:
+        if s.walk == -s.turn and s.place == "stand" and s.now >= s.free_at:
             react = max(0.0, g["react"] - s.period / 2)
             slide = min(0.0, max(-v, s.vx * s.turn) + (f.drag or 0.0) * react)
         key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3))
@@ -655,7 +655,7 @@ class Combat(Goal):
         if not len(near):
             return out
         at, q, rise, count, most = self._offsets(f)
-        after, on = "shot" if s.t < s.free_at else None, f.at_key(s.period) - (f.takeoff_lag_s or 0.0)
+        after, on = "shot" if s.now < s.free_at else None, f.at_key(s.period) - (f.takeoff_lag_s or 0.0)
         rows, pool, x0s, v0s = [], [], [], []   # (the shot, the side); its pool's row, where we take off, how fast
         for shot in self.jumps:
             for side in (-1, 1):
@@ -914,7 +914,7 @@ class Combat(Goal):
         f, c, out = s.f, self.cfg, []
         if (self.stepped or self.step is not None or not f.walk_speed or s.place == "rope" or self._approaching(s) is not None
                 or (s.place == "air" and s.t >= s.free_at)
-                or (self.live and (s.t < s.free_at - c.lead_s or s.t < self.again_t))):     # (nothing is chosen then)
+                or (self.live and (s.now < s.free_at - c.lead_s or s.t < self.again_t))):     # (nothing is chosen then)
             return out
         near = self._survivors(s, self._flying())
         close = [(j, mx) for j, mx, r, left in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
@@ -979,7 +979,7 @@ class Combat(Goal):
         f = s.f
         m = next((j for j, mx in close if (mx - s.x_cast) * side > 0), None)
         leads = self._leads(f) if m is not None and f.jump_speed and f.gravity else ()
-        if not len(leads) or s.place != "stand" or s.t < s.free_at or s.walk or s.drift or self.walk:
+        if not len(leads) or s.place != "stand" or s.now < s.free_at or s.walk or s.drift or self.walk:
             return []
         lead, px, v = (np.array(x) for x in zip(*leads))
         js = [j for j, *_ in near]
@@ -1142,10 +1142,10 @@ class Combat(Goal):
         return (k, over) if over > 0 else None
 
     def at_yield(self, s) -> bool:
-        return s.place != "air" and s.t >= s.free_at
+        return s.place != "air" and s.now >= s.free_at
 
     def decision_due(self, s) -> bool:
-        if s.t < s.free_at - self.cfg.lead_s or s.t < self.again_t:
+        if s.now < s.free_at - self.cfg.lead_s or s.t < self.again_t:
             return False                        # in the air, in a swing: nothing is re-planned
         if self.step is not None:               # a step away, a crossing: to its end
             if not self._step_over(s):
@@ -1154,7 +1154,8 @@ class Combat(Goal):
         if self._approaching(s) is not None and not any(
                 o.data["do"] == "shot" and o.data["target"] not in self.passed for o in self.opts):
             return False                        # an approach under way and no new shot: nothing is chosen again
-        return not (s.place == "air" and s.t >= s.free_at)      # an air we did not plan (a knock-back, a fall)
+        return not (s.place == "air" and s.t >= s.free_at)        # an air we did not plan (a knock-back, a fall;
+                                                                  # the frame's place: its own time `t`)
 
     def state(self, s) -> str:
         """What the goal is doing on this tick, for the log - `decision_due`'s own reasons, in its order: "unseen" (no
@@ -1165,7 +1166,7 @@ class Combat(Goal):
             return "unseen"
         if self.decision_due(s):
             return "wait" if all(o.data["do"] == "wait" for o in self.opts) else "deciding"
-        if s.t < s.free_at - self.cfg.lead_s:
+        if s.now < s.free_at - self.cfg.lead_s:
             return "swing" if s.place != "air" and s.t < s.swing_until else "air"
         if s.t < self.again_t:
             return "again"
@@ -1272,7 +1273,7 @@ class Combat(Goal):
         what, casts = ("back_shot", 1) if shot.back else ("jump_shot", 1) if shot.jump else ("ground_shot", 1)
         if not shot.jump and self._plant(s, option):
             what, casts = "held_shot", 2
-        self.last = Play(what, side, shot.moving, "free" if s.t < s.free_at else None, casts, self.name, off=d["off"],
+        self.last = Play(what, side, shot.moving, "free" if s.now < s.free_at else None, casts, self.name, off=d["off"],
                          lead=d["lead"])
         self.drawn = (option.name, d["target"])
         self.hold_planned, self.hold_done = (casts, 0) if what == "held_shot" else (0, 0)
@@ -1301,7 +1302,7 @@ class Combat(Goal):
         if self.walk != side:
             self.walk = side
             acts.append(Walk(side, self.name))
-        self.step = {"side": side, "x0": s.x_cast, "px": d["px"], "until": max(s.t, s.free_at) + walk_s}
+        self.step = {"side": side, "x0": s.x_cast, "px": d["px"], "until": max(s.now, s.free_at) + walk_s}
         self.step_px = self._draw_step()
         self.stats["a step away"] += 1
 
