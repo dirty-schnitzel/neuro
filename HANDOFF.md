@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-20): D-5 is closed; PLAN-utility's 2b-1c is next on the chain; the dashboard's 6b is running; PLAN-motor's block lags M4b's close
+## START HERE (2026-12-20): PLAN-utility's 2b-1c and PLAN-motor's M5 are STOPPED for the user's answers; the dashboard's 6b is running
 A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-utility 2b-1c -> D-6 -> 2b-2 -> 2c -> step 3;** beside it the dashboard's card mode and PLAN-motor's M4a-M5 (the second PC). `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
@@ -21,12 +21,12 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-20 15:09)
+### The plans now (by `/director` from the status blocks, 2026-12-20 16:12)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | D-1 to D-5 done (D-5: the lip at -3, 2026-12-20). Next: PLAN-utility's 2b-1c, then D-6 | Whether the arena knows the lip; part E's finding; D-6's gate (its arena row to D-5's numbers) | 12-20 |
-| 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1b closed. **Next: 2b-1c** (the hits a kill; Opus, high), then D-6, 2b-2, 2c, step 3, 4-7 | 30 minutes of JenkinsJob2 at Perion Street Corner, Lucky Seven 4; the Delinquent Rudolph; question 2 (rest) | 12-20 |
-| 4a | **PLAN-motor** (`utility-build`) | Phase 1 done; M4a DONE 2026-12-20. The block: M4b next (its commit 7030330 says M4b done: block to update). Then M5 | Per the block, M4b's live part; see the block once updated | 12-20 10:40 |
+| 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1b closed. **2b-1c (the hits a kill) MEASURED, STOPPED for the user, nothing built.** Then D-6, 2b-2, 2c, step 3, 4-7 | 2b-1c: the value for a kind split between two counts; 30 minutes of JenkinsJob2 at Perion Street Corner, Lucky Seven 4; the Delinquent Rudolph; question 2 (rest) | 12-20 |
+| 4a | **PLAN-motor** (`utility-build`) | Phase 1, M4a, M4b done. **M5 STOPPED 2026-12-20: every row met but two** (the held key, the median gap). After M5 the plan is done | M5's two rows: accepted as explained, or a fix and a new run | 12-20 15:25 |
 | 4d | **PLAN-dashboard** (`dashboard-build`) | Steps 1, 2, 6a done (6a: G6a.3 missed on two rows, accepted). **Step 6b (card mode, the programs) running.** Then step 5's card half, 4, 7, 8, 9; local mode deferred | 6b's live gates when asked; the main monitor's windows off the FHD monitor's right edge | 12-20 15:25 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-motor M4a-M5, PLAN-dashboard's card mode | Nothing | - |
 
