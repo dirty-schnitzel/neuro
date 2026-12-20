@@ -28,7 +28,7 @@ THE CHARACTER AS A VARIABLE (PLAN-motor.md E7, step M1b): what follows from the 
 skills is CALCULATED here, never tuned and never replaced by a measurement - `motion()` (walk, climb, the jump's
 take-off speed, air time, apex, a walking jump's distance), `throw()` (the reach of a throw; with it its box
 `us.throw_box` - the tracker's rectangle at the star's release - and `us.throw_band`, the star's band from our feet
-at the attack key, which the brain is offered shots by: THROW_BAND), the swing by the rule, each skill's MP, time and cooldown. `add_profile(active=)` calculates them for the buffs running;
+at the attack key, which the brain is offered shots by: THROW_BAND, with its lip up a slope `us.throw_lip`: THROW_LIP), the swing by the rule, each skill's MP, time and cooldown. `add_profile(active=)` calculates them for the buffs running;
 `Buffs` keeps that list from the `cast` events and each buff's Skill.img time, so a buff's start and its end are
 `fact` events for every value that moved. What the footage shows beside a calculated value is track/measure.py's
 (`us.walk_seen` ...): over 3 % apart is a log line naming the fact (the profile lacks an item or a buff), no new
@@ -66,6 +66,17 @@ THROW_DY = (-75.0, 110.0)   # the mob's feet from ours AT THE CAST'S MOMENT, px 
 THROW_BAND = (65.0, 28.0, 12.25, 0.25)
 THROW_BAND_SOURCE = ("meowdb's target search (docs/meowdb.md 5b), graded on our casts: PLAN-utility 2b-0 "
                      "(tools/brain/star_*.py; the recording 20261213_101643_2#0, the five captures' pairs, the bot's runs)")
+# THE LIP (`us.throw_lip`), beside the band: a mob whose floor is more than THROW_LIP[2] px higher than ours is not hit
+# when the line from THROW_LIP[0] px above our feet to its body's middle passes less than 3 px above the ground of our
+# floor's chain (theta THROW_LIP[1]: + = under it) - a throw up a slope past its edge. Refit on the `star-shape`
+# capture (20261218_001422_1#0), PLAN-damage D-5: the threshold -3 is the first value of a plateau (-3..+2) that part
+# A's fitted half cannot split, resting on 4 dry casts at 2 mobs; the user's word, 2026-12-20 ("build the lip at -3").
+# On the capture it explains 6 of the 7 dry casts up the slope and loses 1 of its 117 hits; on the bot's runs 28 of
+# their 50 dry casts up a slope, no hit lost. The line is sampled every 2 px, as measured (Situation.lip).
+THROW_LIP = (28.0, -3.0, 4.0)
+THROW_LIP_SOURCE = ("the rule found on the bot's casts (PLAN-damage measurement 7), refit on the `star-shape` capture "
+                    "20261218_001422_1#0: PLAN-damage D-5 (tools/brain/damage_d5_parts.py), -3 on the user's word "
+                    "2026-12-20")
 # THE PUNCH ZONE: a claw cast from the ground punches (no MP, no star) when a mob's CENTRE is this close in front of
 # our x - and up to PUNCH_BACK_PX behind it, the mob's body over ours. MEASURED (PLAN-utility "2b-1, measured": the
 # capture 20261213_101643_2#0, 53 casts from the ground, tools/brain/close_*.py; approved by the user 2026-12-13):
@@ -183,6 +194,7 @@ def base(cfg: Config | None = None) -> Facts:
     f.put("us.throw_px", None, "px", "no profile yet")
     f.put("us.throw_box", None, "px", "no profile yet")
     f.put("us.throw_band", None, "px", "no profile yet")
+    f.put("us.throw_lip", None, "px", "no profile yet")
     f.put("game.punch_px", PUNCH_PX, "px", PUNCH_SOURCE, rule=PUNCH_PX_RULE,
           rule_source="the user, 2026-11-28; meowdb")
     f.put("game.punch_back_px", PUNCH_BACK_PX, "px", PUNCH_SOURCE)
@@ -390,7 +402,10 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
           "overlapping the band that begins [0] in front of our x and ends at [1] (the reach), its centre line [2] "
           "above our feet, its half height [3] at its start + [4] a px forward - from our x and feet where the game "
           "takes the attack key", f"{THROW_BAND_SOURCE}; its end, the reach, {how}", t)
-    buffs = tuple(s.name for s in prof.skills if s.name in active and s.use == "buff")
+    f.put("us.throw_lip", None if reach is None else list(THROW_LIP), "px: a mob whose floor is more than [2] higher "
+          "than ours is not hit when the line from [0] above our feet to its body's middle runs deeper than [1] under "
+          "the ground of our floor (+ = under it; -3: less than 3 above it)", THROW_LIP_SOURCE, t)
+    buffs =tuple(s.name for s in prof.skills if s.name in active and s.use == "buff")
     if "us.buffs" not in f:
         f.put("us.buffs", (), "the buffs running", "track/facts.Buffs: the `cast` events + each buff's Skill.img time", t)
     f.put("us.buffs", buffs, "the buffs running", "track/facts.Buffs: the `cast` events + each buff's Skill.img time", t)

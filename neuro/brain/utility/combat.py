@@ -20,7 +20,9 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       overlaps THE STAR'S BAND (the registry's `us.throw_band`, the Situation's text; PLAN-utility 2b-0) taken from
       our x and our feet where the game takes that shot's attack key - a ground shot's on the floor (the Situation's
       `box_floor`), a jump-shot's by THE ATTACK KEY TIMED IN THE JUMP (below) -; in each a mob whose CENTRE is behind
-      us there is no target of that side - it is the other side's, a turn: PLAN-utility 2b-1 -, and:
+      us there is no target of that side - it is the other side's, a turn: PLAN-utility 2b-1 -, nor one THE LIP hides
+      (a mob up a slope past its edge: the Situation's text, PLAN-damage D-5 - for a jump-shot at each offset, so a
+      later key lifts the hand over the edge; the step's places, `_shot_from`, ask it too), and:
         ground shot   no mob in THE PUNCH ZONE of s (`_punches`): a seen live mob at the floor's height whose centre
                       is from `game.punch_back_px` behind our x to `game.punch_px` in front of it on s - the style's
                       margin added at both ends -, from where the cast will find us. There a claw cast from the
@@ -631,6 +633,8 @@ class Combat(Goal):
         depth = band_depths(f.band, d + lo, d + hi, dy + top[:, None], dy)
         depth[d < 0] = OUT                      # THE NEAR END: its centre behind us where the key is taken
         depth[np.broadcast_to(np.arange(q.shape[1]) >= n[:, None, None], depth.shape)] = OUT
+        if s.lip_line is not None:              # THE LIP (situation.py): a later key lifts the hand over the edge
+            depth[s.lip(near[None, :, None], x[:, None, :], (s.floor_y - rise[pool])[:, None, :], depth >= 0)] = OUT
         least = np.maximum(n * c.off_share, 1)[:, None] - 1e-6
         deep = (depth >= c.off_deep_px).sum(axis=2) >= least
         r, k = np.nonzero((depth >= 0).sum(axis=2) >= least)
@@ -821,16 +825,22 @@ class Combat(Goal):
         r = at[False, 0, None]
         left, top, right = s.mob_body[m]
         d = float(s.mob_x[m]) - np.asarray(xs, float)
-        dy = float(s.mob_y[m]) - s.surface(xs)
+        feet = s.surface(xs)
+        dy = float(s.mob_y[m]) - feet
         plus = d >= 0
         far = np.abs(d)
         lo, hi = far + np.where(plus, left, -right), far + np.where(plus, right, -left)
         margin = self.st["punch_px"]
         ground = (band_depths(f.band, lo, hi, dy + top, dy) >= c.off_deep_px) & (far > (f.punch_px or 0.0) + margin)
+        lip = s.lip_line is not None            # THE LIP (situation.py)
+        if lip and ground.any():
+            ground &= ~s.lip(m, np.asarray(xs, float), feet, ground)
         if self.in_place is None or not count[r]:
             return ground
         up = dy[:, None] + rise[r, :count[r]][None, :]
         deep = band_depths(f.band, lo[:, None], hi[:, None], up + top, up) >= c.off_deep_px
+        if lip and deep.any():
+            deep &= ~s.lip(m, np.asarray(xs, float)[:, None], feet[:, None] - rise[r, :count[r]][None, :], deep)
         return ground | (deep.sum(axis=1) >= max(count[r] * c.off_share, 1) - 1e-6)
 
     def _place(self, s, m: int, side: int, x: float) -> float | None:
