@@ -1,12 +1,12 @@
 # PLAN-card-hunt: a hunt on the second PC - the card's perception, the utility brain and the Motor in one program
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** card-hunt - PROPOSED 2026-12-20 (nothing is built in `neuro/` until the user's OK)
+- **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "1 approved, 2 approved, 3. approved, 4 approved")
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); the executors' branch is `card-hunt-build`, cut off `utility-build` AFTER `dashboard-build` is merged into it (the dashboard's manager, when its step 6b is closed)
 - **Updated:** 2026-12-20 (the plan session)
-- **Now:** waiting for the user's OK of the plan and of "Decisions for the user"
+- **Now:** approved; step 1 starts once `dashboard-build` is merged into `utility-build` and `card-hunt-build` is cut
 - **Running:** nobody
-- **Waiting on the user:** the OK; then step 1's live gate (15 minutes at this PC)
+- **Waiting on the user:** step 1's live gate when its executor asks (15 minutes at this PC)
 - **Blocked by:** `dashboard-build` merged into `utility-build` (the channel's card side, `neuro/card/share.py`, must be under the branch); the two names of "For the dashboard's manager" before step 2
 - **Needs:** steps 1-3: the card free (one owner), the board on its port, the second PC's game on Henesys Hunting Ground II as Neuralz (1366x768, the minimap open, chat minimized), the user at this PC
 - **Next:** step 1 (Opus, high), step 2 (Opus, high), step 3 (Opus, medium)
@@ -27,6 +27,11 @@
 - **The user starts the bot program in a console; the dashboard attaches** (the user). No start button is asked of the dashboard.
 - **A Lie Detector in a hunt:** every key up, the siren, the hunt ends, and the keyboard is switched to the second PC at
   once so the user answers from this seat; a new hunt is the user's word (the user).
+- **Approved by the user, 2026-12-20, by the report's numbers:** 1 the plan as a whole; 2 the keyboard hook on a thread
+  inside the bot's process, with the load path's slow call replaced and a key over 250 ms late never forwarded (C1); 3
+  `Situation.late` built in step 2 (C5); 4 L by twelve jumps in place at each hunt's start (C5). The report's items 5-8
+  (where the keyboard goes when a hunt ends, a lost board = the program started again, the host path by the shared body
+  with no host live run, the two names for the dashboard) were not answered one by one: they stand as written under 1.
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; L (the card's
   lateness) is measured by each hunt's own jumps, never a constant; a key lost: stop and remind the user of the second
