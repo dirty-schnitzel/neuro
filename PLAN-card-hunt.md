@@ -2,16 +2,16 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
-- **Home:** `utility-build` (`.claude/worktrees/utility-build`); the executors' branch is `card-hunt-build`, cut off `utility-build` AFTER `dashboard-build` is merged into it (the dashboard's manager, when its step 6b is closed)
-- **Updated:** 2026-12-20 (the plan session)
-- **Now:** approved; step 1 starts once `dashboard-build` is merged into `utility-build` and `card-hunt-build` is cut
+- **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
+- **Updated:** 2026-12-20 23:59
+- **Now:** step 1 DONE (G1 met, every row); step 2 waiting to start - blocked
 - **Running:** nobody
-- **Waiting on the user:** step 1's live gate when its executor asks (15 minutes at this PC)
-- **Blocked by:** `dashboard-build` merged into `utility-build` (the channel's card side, `neuro/card/share.py`, must be under the branch); the two names of "For the dashboard's manager" before step 2
-- **Needs:** steps 1-3: the card free (one owner), the board on its port, the second PC's game on Henesys Hunting Ground II as Neuralz (1366x768, the minimap open, chat minimized), the user at this PC
-- **Next:** step 1 (Opus, high), step 2 (Opus, high), step 3 (Opus, medium)
-- **Touches other plans:** PLAN-dashboard (the seam: "For the dashboard's manager"), PLAN-utility (`Situation.late`; its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (their code reused; findings handed over)
-- **Done:** -
+- **Waiting on the user:** nothing for this plan (step 2 waits on the dashboard's step 10, below)
+- **Blocked by:** PLAN-dashboard step 10 (`control` in `channel.KINDS` / `PHASES`, `about`'s `keys` / `hunts`) done and `dashboard-build` merged into `utility-build`; then `utility-build` merged into `card-hunt-build` at step 2's start
+- **Needs:** step 2: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's bottom floor, the user 30 minutes
+- **Next:** step 2 (Opus, high; "Session prompts"), then step 3 (Opus, medium)
+- **Touches other plans:** PLAN-dashboard (its step 10 is this plan's seam), PLAN-utility (`Situation.late`; its live gates run on this program), PLAN-damage (the same brain files; D-6's commits must come in at step 2's merge), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
+- **Done:** step 1, 2026-12-20 (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -37,6 +37,12 @@
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; L (the card's
   lateness) is measured by each hunt's own jumps, never a constant; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
+- **Step 1 (the user, 2026-12-20, "1 and 2, ok"):** Print Screen is swallowed in every state, as in `neuro forward` (no
+  Snipping Tool); a key event over 250 ms late at the hook is never forwarded - a late key-down stays this PC's until its
+  key-up, a late key-up of a key the board holds for the user still lets go there. `docs/plans/card-hunt/step-1.md`.
+- **Found by step 1, for step 2 (C7):** while a map's parts are built (~5 s) the program's loop polls nothing - a board
+  lost then is said 5.1 s late; poll once a look as soon as the map is loaded. The first second after a map load has
+  1-1.6 % late ticks. `docs/plans/card-hunt/step-1.md`.
 
 Words used here. **The board**: the Arduino Leonardo, its USB plug in the second PC, its serial port (COM8) on this PC.
 **L**: how much later the card shows a key's effect than this PC's own screen grab would (0.046-0.078 s, PLAN-motor
@@ -217,42 +223,8 @@ rows of steps 1 and 2, PLAN-damage D-4's table with `runs\v2\damage_d4\analyst\`
 Write the action items that stand out, each with its evidence, into this file's step report. Stop rules 1-3, 7.
 
 ## Step 1, the report (2026-12-20; executor, Opus high; `card-hunt-build` 59de2be): G1 MET, every row
-**Built (C1-C3, no brain, no Motor):** `neuro/card/hands.py` (the board, `Forwarder(remote=True)` and its `KeyHook` on a
-thread of the program; `Hands.switch` the one way the owner `bot` / `user` / `pc1` changes, under `Leonardo.keys`: the
-leaving owner's keys up, `R`, the new owner; `BotKeys` writes only while the owner is `bot` - step 2's Motor sender;
-`board.jsonl` = every command with `by` and `owner`, the switches, the board's news, the program's own lines as `say`;
-`check_board`; the program's keys F7-F10 / Print Screen in the hook; `RunKeys` = a run's keys.jsonl straight from the hook).
-`serve --card --arduino PORT [--arduino-tick MS]` (`live.py`: `Panel` extended with `hands`, `about.keys` = the owner;
-F7-F10 said "no hunt in this program yet"; a run's `numbers.json` gets `t0_perf`). `leonardo.py`: `on_write(op, a, by)`,
-`all_up(by)`. `forward.py`: a key event over `LATE_MS` 250 at the hook is never forwarded (a late key-down is this PC's until
-its key-up; a late key-up of a key the board holds for the user still lets go there - the user's OK, 2026-12-20); `KeyHook`
-gets `program`, `slow`, `events`. `fit.py`: `unique_pairs` (two stable argsorts) for `np.unique(axis=0)`. Nothing under
-`neuro/dash/` changed. **The user's OK (2026-12-20, "1 and 2, ok"):** Print Screen is swallowed in every state (as `neuro
-forward`: no Snipping Tool), not only while the owner is `user`; the late key-up rule above.
-**C1's sort:** the kit of Henesys Hunting Ground II (10001011) old and new - the fit's voter, 865,436 entries, `uk` / `start`
-/ `count` / `off` equal (`tools/card_hunt/sort_equal.py`; the drop pass' voter is empty at load in both); `hook_gil.py` run
-again (`F:\dev\maple-corpus\work\card-hunt-plan\hook\after_c1\`): the longest stall of another thread 31.7 ms (before: 621
-and 554 ms in `_unique1d`), no `unique` among the long C calls; on 1M rows 441 ms held -> 2 ms.
-**G1, the tests:** 2,000 random interleavings of the bot's writes, the user's key events and switches
-(`tests/test_card_hands.py`): 0 overlaps, 0 keys written by a non-owner, 0 key-downs between a switch and its all-up (> 3,000
-switches); the same on three real threads for 1 s. Proven to catch: the owner check removed -> 2,714 overlaps / 8,741 stale;
-the all-up removed -> 8,811 key-downs before it. Suite 1,417 passed; `bot speed` tick 14.6 ms (D-3 14.5; not moved).
-**G1, live** (2026-12-20, the user, the dashboard running; `runs\card_hunt\g1` in this worktree, read by
-`tools/card_hunt/g1.py` -> `g1.json`):
-| Row | Number | |
-|---|---|---|
-| 5 min of play: 0 keys refused | 0 refused, dead-man 0, 1,931 of 1,932 commands answered (the last on the wire at close) | met |
-| nothing down 2 s after hands off | nothing down at the last command; longest hold 11.6 s (right), ended by its key-up | met |
-| 30 looks a second | run 1, 287 s: 30.0, 1 late tick of 8,605 | met |
-| the user's word: plays as `neuro forward` | 772 key events typed, 1,058 repeats swallowed; the user: "yes, it plays as neuro forward" | met |
-| Print Screen x10 with a walk key held: standing within 0.3 s | 10 of 10: 0.241-0.279 s (+1 switch with nothing held) | met |
-| the next key typed lands on this PC | 71 key events let through while switched off | met |
-| F7-F10 while forwarded: each logged, none in the game | 7 presses, 7 lines, 0 written to the board | met |
-| 3 portal walks, walk key held: none typed here, hook wait < 100 ms | 6 map changes; the hook's longest wait 15 ms of 1,959 events, 0 of 50 ms or more, 0 late; a walk key down at 2 of the 6 | met |
-| the adapter pulled x2, walk key held: standing within 1.3 s, keyboard this PC's, the board said lost | 1.119 s and 1.238 s after the board's last command; "THE BOARD IS LOST" said; the hook 0 ms | met |
-| never both (`board.jsonl`, all four sessions) | 0 overlaps / stale / key before the all-up; 25 switches, 420 key-downs | met |
-A third pull (`20261220_231815`) came during the map's load (8.1 s; the looks began at 13.2 s): no picture to time it;
-the board's own line came 0.06 s after its last command, the keyboard was this PC's at once.
-**Found, for step 2 (not fixed):** while a map's parts are built (~5 s) the program's loop polls nothing - that pull's
-"THE BOARD IS LOST" came 5.1 s late (C7 asks a poll a look once the map is loaded). The short runs between portals (2-9 s)
-had 1-1.6 % late ticks, all in their first second after a map load.
+Filed 2026-12-20: moved word for word to `docs/plans/card-hunt/step-1.md` (40 lines, sha256 d068371628f2).
+G1 MET on every row: 2,000 interleavings, 0 overlaps (the owner check removed: 2,714); live (`runs\card_hunt\g1`):
+0 refused, 30.0 looks a second, Print Screen x10 standing in 0.241-0.279 s, F7-F10 0 written, the hook's longest wait
+15 ms, the adapter pulled x2 standing in 1.119 / 1.238 s; the user: "yes, it plays as neuro forward". Suite 1,417, tick 14.6 ms.
+
