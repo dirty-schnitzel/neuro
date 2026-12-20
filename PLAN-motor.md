@@ -1,16 +1,17 @@
 # PLAN-motor: the execution layer - humanized input
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
+- **Plan:** motor - DONE 2026-12-20 (APPROVED 2026-11-29; amended 2026-12-06, 2026-12-10 and 2026-12-19)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-20 10:40 (the plan manager)
-- **Now:** M4a DONE 2026-12-20 ("Step M4a": the attack row accepted as explained, both walk keys "the same as this pc" - the user); M4b next
-- **Running:** nobody (M4a's executor ended 2026-12-20)
-- **Waiting on the user:** M4b's executor started with the plan's prompt (its live part: 20-30 minutes at this PC's keys; the card and the board free).- **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
-- **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
-- **Next:** M4b, M5 (the steps' table; "Session prompts")
-- **Touches other plans:** M4b changes `neuro/motor/motor.py` and the loop in this worktree, the home of PLAN-damage and PLAN-utility too: no second code executor here while it runs; PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
-- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a 2026-12-20 (reports: still in this file)
+- **Updated:** 2026-12-20 16:20 (the plan manager)
+- **Now:** the plan is DONE - M5 closed 2026-12-20 ("Step M5": every row met but the held key and the run's median gap, both ACCEPTED by the user as explained, "(a)")
+- **Running:** nobody (M5's executor ended 2026-12-20)
+- **Waiting on the user:** whether a hunt runs on the second PC (decided after M5: the steps' section)
+- **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
+- **Needs:** nothing
+- **Next:** no step of this plan; a hunt on the second PC, if wanted, is its own plan session (a forwarder inside the bot's process, PLAN-utility's live gates there, the reaction's share of the card's lateness, PLAN-card-perception step 4's kills graded again with L)
+- **Touches other plans:** M5 found for PLAN-utility ("Step M5", "Found, not fixed"): the style draws a negative chord offset, the part `back` can start under a platform, a server echo of the MP reads as one more cast; M4b changed `neuro/motor/motor.py` (`Motor.lateness`, 0 on the host: the stream identical to the digit); PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a, M4b, M5 = phase 2, 2026-12-20 (reports: still in this file)
 <!-- /status -->
 
 ## Decisions in force
@@ -30,6 +31,10 @@
   a run starts, never asked in the middle of one; a row that cannot be run so is said, not worked around.
 - **M5's held-key row passes on 4 or 5 MP steps for its 4 casts (the user, 2026-12-20: "accepted your recommendation"):**
   a fifth is shown with its frames (M4a's holds gave 6 / 5 / 4: a cast starting at the key-up is a race of a few ms).
+- **M5's take-off median row: within 0.030 s of L + 0.038 s, on the strict "standing" judge** (the user, 2026-12-20,
+  to M5's executor: the manager's recommendation; "Step M4b", its last paragraph - a median of 6-9 presses is good to
+  about +-20 ms). Strict = `m5_lag_check.py`'s: the look before the key seen and `stand`, no attack key down a swing
+  before, us seen on every look to the take-off, a hop and not a knock-back.
 - **The serial cable and the HDMI cable are reachable from the user's seat at PC 1** (the user, 2026-12-20: "everything
   is reachable from my seat"): M4b's cable rows run as written.
 - **Phase 2's amendment of 2026-12-19, APPROVED by the user 2026-12-20 ("plan approved"; D1-D5 as written):** the board's answer is no proof that a key arrived - the picture
@@ -1585,7 +1590,7 @@ The user at this PC's keys, the second PC set up by hand before each run (one li
 - **Found:** the user's "both walk keys down" is a roll of 0.007-0.06 s, not a hold: the scripted 1.0 s is no human
   case (it tests the game only).
 
-## Step M4b (2026-12-20): the build DONE, its tests MET; the live rows next
+## Step M4b (2026-12-20): DONE - every row MET or decided by the user (the part `late`'s two L 17.4 ms apart ACCEPTED as measured; the HDMI row on 1 run)
 **Built** (`utility-build`): `python -m neuro motor-check OUT --card --arduino PORT --character NAME [--only PART ...]`
 (`neuro/runtime/motor_card.py`; `--card` without `--arduino` is refused - SendInput would type on this PC; a port
 another program holds is named "BUSY ... (`neuro forward`?)" and nothing is pressed). M3's script on the card's loop:
@@ -1703,6 +1708,79 @@ the HDMI row - "ok", then **"change it to 1 run and not 3"**.
   and L 51-77 ms between runs within 30 minutes (the amendment's "good to about 5 ms" was one recording's); mobs on the
   bottom floor near x 0-100 hit us twice (the cable run 1, the part `late` run 2) and once knocked us onto the platform
   above (y -148): the part `late` judges every take-off of a jump key, a knock-back's too (M5's floor is to be cleared).
+
+**Before M5, the manager's check (2026-12-20; a helper, `tools/brain/m5_lag_check.py [--loose]`, outputs
+`F:\dev\maple-corpus\work\utility-plan\m4-amend\m5_lag_check\`): M5's row "that median within 0.015 s of L + 0.038 s"
+on M4b's two runs with jumps after the part `late`** (`123038`, `123204`; the lag = key sent -> the first air look's
+arrival, the part `late`'s own clock; a press judged when the look before the key is seen and `stand`, no attack key
+0.749 s before, us seen on every look to the take-off): the later presses' median less (L + 0.038) = **+6.5 ms (n 7)**
+and **-10.5 ms (n 8)** - inside 15, but one press decides it: with the 4 presses whose landing was read one look late
+(`air` at the floor's height) taken in, `123204` reads **-20.2 ms (n 9)**. Why: 11 of the 26 later jump presses are
+not made standing (the script chains them at the landing: 5 still 4-10 px up, 4 the landing read late, 2 the gesture's
+own second press), and a median of 6 is good to about +-20 ms, not 5 - the first 6 against the last 6 jumps of the 14
+parts `late` of 12: median 8.3 ms apart, max 21.9, 3 of 14 over 15 (the lags' spread within a part: sd 8.5-20.9 ms).
+No drift inside a run (+0.28, -0.32 ms/s). The 2-jump run `123420` gave L 46.5 ms (the day's range is 46-77, not
+51-77). **The row's bound is the user's to decide before M5 (the status block).**
+
+## Step M5 (2026-12-20): DONE - every row MET but two, both ACCEPTED by the user as explained (the held key: the HUD's server echo counted as a fifth step; the run's median gap 0.8 ms under the band: the draws)
+**Built** (`utility-build`, 0025b5e + the fixes after the run): `tools/brain/m3_grade.py` grades a card run (check.json
+`card`) by M5's rows - every frame at its arrival - L, the take-off row on the strict judge after the part `late` with
+the median within 0.030 s of L + the host's lag (the user, 2026-12-20) and the lost-tag share, the held key's 4 or 5
+steps on the mean gap, the run's gap in one run's p5-p95 (`RUN_BAND`), the tick on the looks' arrivals at 4.6, the new
+arrival row, nothing down by the Motor's log and the last 2 s of looks (`md_card`; the docstring's "A CARD RUN"); tests
+`tests/test_m3_grade.py` (+20; each changed row failing on its own fault). **Found on the way:** `cast_model` held an
+attack press with no key-up forever - a test that took the log's last key-up out grew to 87 GB (the user saw it,
+killed); now held to the run's last look, with a unit test. On M4b's runs `123038` / `123204`: every row played met,
+the take-off median off by +0.7 ms (n 11) and -10.1 ms (n 12) - the "look before" on the moved clock keeps more presses
+than `m5_lag_check.py`'s arrival clock (n 7 / 8). `profiles/Neuralz.toml`: the HP / MP potion keys delete / end (the user).
+**After the run, two faults of the new rows fixed** (each with its test; the arrival one shown failing without the
+fix): the arrival row judged a jump key inside a swing (a chord with the attack key first: the game takes no jump);
+nothing down asked for the script's look at the list's `end`, which a run stopped in a part never reaches.
+
+**The live run, 2026-12-20 15:44 (`C:\Users\Yoav\dev\neuro\runs\motor\m5-live\20261220_154435_card`; the user at this
+PC, Neuralz on Henesys Hunting Ground II's bottom floor; graded `m3.md`, read by the run-analyst `analyst\`).** The list
+whole through `held`; stopped in the part `back` (PLAN-utility 2a's, not M5's gate: below). L = **78.2 ms** (part `late`:
+12 of 12, key -> first air look median 116.2 ms, 91-128).
+
+| Row | Gate | The run | |
+|---|---|---|---|
+| take-off, made standing (strict), after the part `late` | >= 95 % within median +- 0.053 s; median within 0.030 s of L + 0.038; lost tag <= 10 % | 25 of 25; lag (moved) 0.0276 s (0.011-0.051), **off -10.4 ms**; lost tag 0; not judged: 1 not standing, 1 in a swing | MET |
+| an MP step of 8 after an attack press with MP | >= 95 % within 0.383 s (+ L = 0.462 from the key to the arrival) | 17 of 17; lag 0.148 s (0.025-0.247) | MET |
+| the held key | 4 or 5 MP steps for 4 casts, mean gap 0.75 +- 0.05 s | 5 steps, gaps 0.567 / 0.533 / 0.233 / 0.800, mean 0.533 | **MISSED** |
+| the run of 12: no jump key-down before the swing's end | 0 | 0 (the jump key 0.005-0.281 s after it) | MET |
+| ... its median cast -> cast gap | 0.886-0.962 s | **0.8852** (0.790-1.086, 11 gaps) | **MISSED by 0.8 ms** |
+| the walk / the air time / a walking jump | 150 px/s +- 3 % / 0.563 +- 0.02 s / 84.5 px +- 8 % | 150.2 (34 windows) / 0.560 (23 jumps) / 84.2 (6) | MET |
+| the facing belief | the user's eye | 12 RIGHT, then LEFT, RIGHT, LEFT, the held RIGHT: as asked | the user's |
+| the tick phase (arrivals) | n x R^2 <= 4.6 | 1.87 (n 148); downs 1.32, ups 0.64 | MET |
+| arrival, from the picture | the first key, the first after the longest pause (3.18 s); no two in a row without | 70 of 70 judged presses with their effect | MET |
+| the board / `late` p99 / nothing down | 0 refused, dead-man 0 / <= 1.0 ms / none, still | 805 commands, 0 refused, dead-man 0 / 0.43 ms / none down, 0.0 px on the last 61 looks | MET |
+
+**Reported:** key sent -> first air look (arrival) p10 / p50 / p90 / max 93 / 110 / 126 / 129 ms (n 37; the forwarded
+recording's 83 / 101 / 120 / 144); the frame's age p50 / p99 0.02 / 0.09 ms; the tick 22.7 / 29.5 ms; 30.0 looks a second,
+0 late ticks of 2,420 (the loop's count), 5 of 2,418 looks over 33.3 ms.
+
+**Why the two rows missed (the run-analyst, on the frames):**
+- **The held key: the character cast 4 times, not 5.** The 275 between 264 and 267 is a TRUE HUD value (the frame
+  `frames\002064.jpg` reads 275/397, the bar rose 2 px with it): the server showed 272 + a +3 MP recovery before it had
+  charged cast 2, then charged it (the tracker's own events: "shown back by a server value (+3)", "subtracted again by
+  the server"; 280 - 4 x 8 + 3 = 251). The grader counts that echo's second -8 as a step. By our pose (M3's method,
+  `analyst\throws.py`) the four throws are 0.733 / 0.767 / 0.733 s apart (mean 0.744), each cast within a look of the
+  plan's 93.695 / 94.445 / 95.195 / 95.945; no fifth (standing still to 97.3 s). With the echo's pair taken as the +3
+  it is: 4 steps, mean gap 0.711 s - inside. The same echo (-8 / +11 / -8) came in the part `shots` too (84.5-84.8 s);
+  the +3 recoveries 10.17 and 9.97 s apart.
+- **The run's gap: the draws.** Every sent gap is the planned one to 0.2 ms (the board's link 5.4-5.6 ms), the game
+  threw each star on its key's beat (throw gap less key gap -24..+29 ms, mean -0.9); the drawn gap's median 0.0816 and
+  offset's 0.0571 against the style's 0.090 / 0.0676 - one run's draws at the band's low edge, as M3's 0.951 was at its
+  high one.
+
+**Found, not fixed:** the style draws a negative chord offset (shot 3: the attack key 32 ms before the jump key) - that
+jump-shot cannot take off and cast from the ground (M2 decision 4's 2.3 %; the run's 4 negative gaps were folded to
+their absolute value by the gesture); the part `back` starts at x -84 under the hay bales (node 34, ~66 px above the
+floor, x ~-36..+20, under our 77 px apex): its first hop landed on them and the floor's-end rule stopped the run (the
+level-stretch check in `motor_check.py` sees no platform above); the part `late`'s 7 "expected take-off not seen"
+lines are its own lags (94-128 ms) against the 0.12 s window before L is set.
+
+**The user's answer (2026-12-20): "(a)"** - both rows ACCEPTED as explained; M5 is closed and the plan is done.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
@@ -1939,13 +2017,20 @@ workaround. End with the handoff skill.
 Motor, step M5 (phase 2: the gestures on the second PC; Opus, medium). Needs M4b closed - else stop. Read
 PLAN-motor.md - the status block, "Decisions in force", "Phase 2 as it turned out", step M5's row, "Step M3" (the
 rows, the grader, what its two runs found), "Step M4b", stop rules 4-6 and 8-12 - tools/brain/m3_grade.py,
-profiles/Neuralz.toml. Worktree .claude/worktrees/utility-build. Tests first: m3_grade.py reads a card run (the
-frames' times less the run's L, the rows as M5 states them), each changed row failing on its own fault. Before the
-run, asked of the user: Neuralz on the bottom floor of Henesys Hunting Ground II at x -9..1076, the floor cleared,
-stars and MP potions stocked, the profile's levels and potion keys as on the day, neuro forward closed, hands off
-the keyboard and the Claude window while it runs. Run `motor-check OUT --card --character Neuralz --arduino COM8`
-with the user watching its window; a void run (no stars, a Lie Detector, a hit that ends a part) is said and run
-again, a missed row is not. Read the run with the run-analyst agent. Every gate number from the facts of the profile
+profiles/Neuralz.toml, neuro/runtime/motor_card.py's docstring, tools/brain/m5_lag_check.py (how a card run's
+take-off lag was read on the part `late`'s own clock, and which presses count as made standing). Worktree
+.claude/worktrees/utility-build (python: the main folder's .venv; other plans' executors share it: check `git status`
+first, commit only your own files). Tests first: m3_grade.py reads a card run (the frames' times less the run's L,
+the rows as M5 states them and as "Decisions in force" changed them - the held key's 4 or 5 steps, the take-off
+median's bound), each changed row failing on its own fault; M4b's runs `runs\motor\m4b-live\...123038` and `123204`
+(the main folder) are real card runs to try it on. The user sits at THIS PC's keys ("Decisions in force"): before
+the run ONE list of what the second PC needs - Neuralz on the bottom floor of Henesys Hunting Ground II at x
+-9..1076, the floor cleared right before (M4b: mobs near x 0-100 knocked us back twice, once onto the platform
+above), stars and MP potions stocked, the profile's levels and potion keys as on the day, neuro forward closed,
+hands off the keyboard and the Claude window while it runs. Run `motor-check OUT --card --character Neuralz
+--arduino COM8` (the part `late` at its 12 jumps) with the user watching its window; F8 here stops it; a void run (no
+stars, a Lie Detector, a hit or knock-back that ends or spoils a part) is said and run again, a missed row is not. A
+key seen lost: stop and remind the user of the Device Manager setting ("Decisions in force"). Read the run with the run-analyst agent. Every gate number from the facts of the profile
 in use and the run's own L, none from this prompt. Numbers under "Step M5"; a row missed: stop with the numbers.
 End with the handoff skill.
 ```

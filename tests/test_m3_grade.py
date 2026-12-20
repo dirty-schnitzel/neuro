@@ -4,6 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from test_motor_check import COST, FACTS, Game, P, Run
@@ -226,12 +227,319 @@ def test_the_run_rows_two_halves_are_judged_apart_and_a_hop_against_its_walk_key
     assert len(hops) == 6 and sum(1 for h in hops if h < 0) == 1
 
 
+# ---- a card run (PLAN-motor step M5): the rows as M5 states them, each fault failing its own ------------------------
+from test_motor_card import CardGame, CardRun                       # noqa: E402
+
+M4B = Path(r"C:\Users\Yoav\dev\neuro\runs\motor\m4b-live")        # M4b's real card runs (the main folder; not in git)
+
+
+@pytest.fixture(scope="module")
+def card():
+    """The whole list through a simulated card (the keys reach the game 0.06 s late), then 3 s of looks with nothing
+    pressed, as motor_card writes them (mode `after`)."""
+    from neuro.config import MotorCheck
+    r = CardRun(game=CardGame(), seed=1, check=MotorCheck()).go(200)
+    assert r.script.status == "ok", r.said[-5:]
+    r.after = []
+    for k in range(1, 91):
+        tk = r.ticks[-1] + k * P
+        while r.queue and r.queue[0][0] <= tk:
+            r.game.key(*r.queue.pop(0))
+        r.after.append((tk, r.game.view(tk)))
+    return r
+
+
+def card_folder(tmp, run, **over) -> Path:
+    """The run as motor_card writes it: no hook.jsonl, ticks.jsonl with `obs.t` = the arrival (- L from L on),
+    `timings.arrival`, `timings.L`, `mode`; check.json with `card`."""
+    tmp.mkdir(parents=True, exist_ok=True)
+    ck = run.script.record()
+    L = ck["late"]["L"]
+    ck.update({"character": "Test", "profile": "-", "map": 1, "style": "test", "bot_fps": 30, "period": P, "board": True,
+               "link_ms": 0.0, "skill": "Lucky Seven", "cost": COST, "attack_holds": True, "roles": ROLES,
+               "facts_start": dict(FACTS), "facts": dict(FACTS), "measured": {}, "fact_lines": [], "held_at_exit": [],
+               "late_ms": {"n": len(run.sent), "p50": 0.1, "p99": 0.4, "max": 0.7}, "board_line": BOARD, "hook": None,
+               "card": {"rate": 60.0, "lateness": L, "late": ck["late"], "guard": "", "numbers": {}}})
+    ck.update(over)
+    (tmp / "check.json").write_text(json.dumps(ck), encoding="utf-8")
+    (tmp / "keys.jsonl").write_text("\n".join(json.dumps(e) for e in run.sent), encoding="utf-8")
+    lines = []
+    rows = [(tk, v, ph, ph) for tk, (v, ph) in zip(run.ticks, run.frames)] + [(tk, v, None, "after") for tk, v in run.after]
+    for tk, v, phase, mode in rows:
+        moved = mode != "after" and abs(v.t - tk) > 1e-9
+        t = tk - L if mode == "after" else v.t
+        lines.append(json.dumps({"mode": mode, "obs": {"t": t}, "timings": {
+            "arrival": tk, "L": round(L, 4) if moved or mode == "after" else None, "age_ms": 0.1, "tick_ms": 20.0,
+            "us": {"seen": v.seen, "place": v.place, "x": v.x, "y": v.y, "node": 7, "mp": [v.mp, v.mp_max]},
+            "check": {"phase": phase, "attempt": 1} if phase else {}}}))
+    (tmp / "ticks.jsonl").write_text("\n".join(lines), encoding="utf-8")
+    return tmp
+
+
+def grade_card(d: dict) -> dict:
+    """The simulated style's target has no table of 100 runs: its band laid at M3's table's offsets (0.886 / 0.962
+    around 0.9076) for this test alone."""
+    sg = d["check"]["style_gaps"]
+    want = round(FACTS["us.swing_s"] + sg["gap"] + sg["off"], 4)
+    saved = dict(mg.RUN_BAND)
+    mg.RUN_BAND[0.75] = {"want": want, "band": (want - 0.0216, want + 0.0544)}
+    try:
+        return mg.grade(d)
+    finally:
+        mg.RUN_BAND.clear()
+        mg.RUN_BAND.update(saved)
+
+
+M5_ROWS = ("takeoff", "cast", "held", "run_order", "run_gap", "walk", "air", "hop", "tick", "arrival", "board", "late",
+           "nothing_down")
+
+
+def others_met(res, but) -> None:
+    for k in M5_ROWS:
+        if k not in but:
+            assert res["met"][k], (k, res["rows"].get(k))
+
+
+def test_a_card_run_meets_every_row_of_m5(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    L = d["check"]["card"]["lateness"]
+    assert all(abs(f["t"] - (f["arrival"] - L)) < 1e-9 for f in d["frames"])        # one clock: arrival - L
+    res = grade_card(d)
+    assert res["card"] and res["L"] == L
+    others_met(res, ())
+    assert res["passes"] and res["met"]["facing"] is None
+    t = res["rows"]["takeoff"]
+    assert t["skipped"]["the part `late`'s own (L's)"] == 12 and t["judged"] >= 20 and t["lost_tag"] == []
+    assert abs(t["median_off_s"]) <= 0.030 and t["median_bound_s"] == 0.030
+    assert abs(t["host_lag_s"] - HOST_LAG) < 1e-6                          # from the run's own `late` record
+    assert res["rows"]["held"]["cases"][0]["mp_steps"] == 4
+    assert res["rows"]["tick"]["bound_nR2"] == 4.6 and res["rows"]["tick"]["downs"]["n"] > 0
+    a = res["rows"]["arrival"]
+    assert a["first"]["role"] == "jump" and a["first"]["effect"] and a["after_the_longest_pause"]["effect"]
+    assert a["without_effect"] == [] and a["judged"] >= 40
+    assert res["rows"]["board"]["still"]["ok"] and res["rows"]["board"]["still"]["modes"] == ["after"]
+    assert res["rows"]["back_a_after"]["stream"].startswith("the Motor's own")
+    text = mg.md(res)
+    assert "Step M5's run" in text and "Every gated row of M5 is met" in text
+
+
+HOST_LAG = 0.038
+
+
+def test_a_card_slower_after_the_part_late_misses_the_take_off_median_alone(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    for f in d["frames"]:                                   # the picture 0.045 s later from the list on
+        if f["phase"] not in ("settle", "late"):
+            f["t"] += 0.045
+            f["arrival"] += 0.045
+    res = grade_card(d)
+    t = res["rows"]["takeoff"]
+    assert res["met"]["takeoff"] is False and t["median_off_s"] > 0.030 and t["share"] >= 0.95
+    others_met(res, ("takeoff",))
+
+
+def test_a_lost_tag_on_over_a_tenth_of_the_presses_misses_the_take_off_row(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    t0 = grade_card(d)["rows"]["takeoff"]
+    F = mg.Frames(d["frames"])
+    late = [j["key"] for j in d["check"]["card"]["late"]["jumps"]]
+    later = [dn for dn, _ in mg.presses(d["keys"])[ROLES["jump"]] if all(abs(dn - k) > 0.002 for k in late)]
+
+    def lose(n):
+        dd = mg.read(tmp_path / "a")
+        for t in later[:n]:
+            dd["frames"][int(np.searchsorted(F.t, t, "right"))]["seen"] = False     # the look after the key: lost
+        return grade_card(dd)
+
+    few, many = lose(1), lose(int(0.15 * t0["judged"]) + 1)
+    assert few["met"]["takeoff"] and 0 < few["rows"]["takeoff"]["lost_share"] <= 0.10
+    assert many["met"]["takeoff"] is False and many["rows"]["takeoff"]["lost_share"] > 0.10
+    assert many["rows"]["takeoff"]["share"] >= 0.95
+
+
+def _held(d, res):
+    c = res["rows"]["held"]["cases"][0]
+    steps = [s[0] for s in mg.Frames(d["frames"]).mp_steps() if c["key_down"] < s[0] <= c["key_up"] + 0.5]
+    return c, steps
+
+
+def _shift_mp(d, t, by):
+    for f in d["frames"]:
+        if f["t"] >= t and f["mp"] is not None:
+            f["mp"] += by
+
+
+def test_a_fifth_mp_step_of_the_held_key_passes_and_is_shown_three_or_six_miss(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    c, steps = _held(d, grade_card(d))
+    assert len(steps) == 4
+    swing = FACTS["us.swing_s"]
+    up = round(c["key_down"] + 4 * swing - 0.002, 4)        # the race ("Step M4a"): the key let go 2 ms before the
+    t5 = steps[-1] + swing                                  # 4th swing's end, and the game began a fifth cast
+
+    def raced():
+        dd = mg.read(tmp_path / "a")
+        e = next(e for e in dd["keys"] if e["key"] == ROLES["attack"] and not e["down"] and abs(e["t"] - c["key_up"]) < 1e-3)
+        e["t"] = up
+        return dd
+
+    assert grade_card(raced())["met"]["held"]               # the key-up moved alone: still 4 casts, 4 steps
+    five = raced()
+    _shift_mp(five, t5, -COST)
+    r5 = grade_card(five)
+    h = r5["rows"]["held"]["cases"][0]
+    assert r5["met"]["held"] and h["mp_steps"] == 5 and h["casts_modelled"] == 4 and abs(h["fifth_step_s"] - t5) < P
+    assert "a fifth at" in mg.md(r5)
+    six = raced()
+    _shift_mp(six, t5, -COST)
+    _shift_mp(six, t5 + 0.1, -COST)
+    assert grade_card(six)["met"]["held"] is False
+    three = mg.read(tmp_path / "a")                         # the fourth step not seen
+    _shift_mp(three, steps[3], +COST)
+    r3 = grade_card(three)
+    assert r3["met"]["held"] is False and r3["rows"]["held"]["cases"][0]["mp_steps"] == 3
+
+
+def test_a_held_mean_gap_off_the_swing_misses_the_held_row(tmp_path):
+    from neuro.config import MotorCheck
+    r = CardRun(game=CardGame(swing=0.85), seed=1, check=MotorCheck(only=("held",))).go(120)
+    r.after = []
+    res = grade_card(mg.read(card_folder(tmp_path / "a", r)))
+    assert res["met"]["held"] is False and abs(res["rows"]["held"]["cases"][0]["mean_gap_s"] - 0.85) < 0.05
+
+
+def test_the_card_runs_gap_is_judged_inside_one_runs_p5_p95(card, tmp_path, monkeypatch):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    assert mg.RUN_BAND[0.75] == {"want": 0.9076, "band": (0.886, 0.962)}           # M3's table (decision D4)
+    res = mg.grade(d)                                       # the simulated style's target: no table for it
+    assert res["met"]["run_gap"] is False and "no table" in res["rows"]["run"]["band_why"]
+    sg = d["check"]["style_gaps"]
+    want = round(FACTS["us.swing_s"] + sg["gap"] + sg["off"], 4)
+    monkeypatch.setitem(mg.RUN_BAND, 0.75, {"want": want, "band": (want + 0.1, want + 0.2)})
+    res = mg.grade(d)
+    assert res["met"]["run_gap"] is False and res["met"]["run_order"]
+    others_met(res, ("run_gap",))
+
+
+def test_keys_at_a_fixed_lag_after_the_arrivals_miss_the_card_tick_row(card, tmp_path):
+    ticks = card.ticks
+    keys = [{"t": ticks[min(len(ticks) - 1, 40 + 3 * i)] + 0.005, "key": "left", "down": i % 2 == 0}
+            for i in range(120)]
+    d = mg.read(card_folder(tmp_path / "a", card))
+    d["keys"] = keys
+    res = grade_card(d)
+    assert res["met"]["tick"] is False and res["rows"]["tick"]["R"] > 0.9
+
+
+def _effect_gone(d, p, F):
+    """The picture shows nothing of the press p (arrival_row's dict): we stand still where we were, on the ground."""
+    i = F.before(p["t"])
+    for f in d["frames"]:
+        if p["t"] < f["t"] <= p["t"] + 0.9:
+            f.update(x=d["frames"][i]["x"], y=d["frames"][i]["y"], place="stand")
+
+
+def test_the_runs_first_key_without_its_effect_misses_the_arrival_row(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    first = grade_card(d)["rows"]["arrival"]["first"]
+    assert first["t"] == round(min(e["t"] for e in card.sent), 4)                # the part `late`'s first jump
+    _effect_gone(d, first, mg.Frames(d["frames"]))
+    res = grade_card(d)
+    assert res["met"]["arrival"] is False and res["rows"]["arrival"]["first"]["effect"] is False
+    others_met(res, ("arrival",))
+
+
+def test_the_first_key_after_the_longest_pause_without_its_effect_misses_the_arrival_row(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    p = grade_card(d)["rows"]["arrival"]["after_the_longest_pause"]
+    _effect_gone(d, p, mg.Frames(d["frames"]))
+    res = grade_card(d)
+    a = res["rows"]["arrival"]
+    assert res["met"]["arrival"] is False and a["after_the_longest_pause"]["effect"] is False
+    assert a["two_in_a_row"] == []
+
+
+def test_two_presses_in_a_row_without_their_effect_miss_the_arrival_row(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    a = grade_card(d)["rows"]["arrival"]
+    F = mg.Frames(d["frames"])                              # the part `turns`: four walk taps in a row
+    P_ = mg.presses(d["keys"])
+    taps = sorted((dn, k) for k in ("left", "right") for dn, up in P_.get(k, [])
+                  if d["frames"][F.before(dn)]["phase"] == "turns")
+    assert len(taps) == 4
+    one = mg.read(tmp_path / "a")
+    _effect_gone(one, {"t": taps[1][0]}, F)
+    r1 = grade_card(one)
+    assert r1["met"]["arrival"] and len(r1["rows"]["arrival"]["without_effect"]) == 1
+    two = mg.read(tmp_path / "a")
+    for dn, _ in taps[1:3]:
+        for f in two["frames"]:                             # (only to the next tap: the second's own effect gone too)
+            if dn < f["t"] <= dn + 0.3:
+                f.update(x=two["frames"][F.before(dn)]["x"])
+    r2 = grade_card(two)
+    assert r2["met"]["arrival"] is False and len(r2["rows"]["arrival"]["two_in_a_row"]) == 1
+    assert a["ok"]
+
+
+def test_movement_on_the_last_looks_or_a_key_down_in_the_motors_log_misses_nothing_down(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card))
+    for f in d["frames"][-20:]:
+        f["x"] += 6.0
+    res = grade_card(d)
+    assert res["met"]["nothing_down"] is False and res["rows"]["board"]["still"]["moved_px"] >= 6.0
+    others_met(res, ("nothing_down",))
+    d = mg.read(card_folder(tmp_path / "b", card))
+    last_up = max(i for i, e in enumerate(d["keys"]) if not e["down"])
+    key = d["keys"][last_up]["key"]
+    del d["keys"][last_up]
+    res = grade_card(d)
+    assert res["met"]["nothing_down"] is False and res["rows"]["board"]["motors_log"]["down_at_its_end"] == [key]
+
+
+def test_a_jump_key_inside_a_swing_is_not_judged_by_the_arrival_row(card, tmp_path):
+    """The chord with the attack key first (M2's decision 4; M5's live run, 76.04 s): the game takes no jump in a
+    swing, so the picture owes it no take-off."""
+    d = mg.read(card_folder(tmp_path / "a", card))
+    F = mg.Frames(d["frames"])
+    jk, ak = ROLES["jump"], ROLES["attack"]
+    dn = next(t for t, _ in mg.presses(d["keys"])[jk] if F.f[F.before(t)]["phase"] == "jumps")
+    d["keys"] += [{"t": dn - 0.04, "key": ak, "down": True}, {"t": dn - 0.02, "key": ak, "down": False}]
+    _effect_gone(d, {"t": dn}, F)                           # (the game took no jump, and no cast is seen either)
+    a = grade_card(d)["rows"]["arrival"]
+    assert all(abs(p["t"] - dn) > 1e-3 for p in a["without_effect"]) and a["not_judged"]
+    assert any(abs(p["t"] - (dn - 0.04)) < 1e-3 for p in a["without_effect"])      # (its attack key is judged)
+
+
+def test_a_run_stopped_in_a_part_is_judged_by_the_motors_log_and_the_last_looks(card, tmp_path):
+    d = mg.read(card_folder(tmp_path / "a", card, held_at_end=None, status="stopped: the floor's end"))
+    assert grade_card(d)["met"]["nothing_down"]
+    d = mg.read(card_folder(tmp_path / "b", card, held_at_end=None, held_at_exit=["left"]))
+    assert grade_card(d)["met"]["nothing_down"] is False
+
+
+@pytest.mark.parametrize("name", ["20261220_123038_card", "20261220_123204_card"])
+def test_m4bs_real_card_runs_are_graded(name):
+    run = M4B / name
+    if not (run / "ticks.jsonl").exists():
+        pytest.skip("M4b's runs are in the main folder's runs\\ (not in git)")
+    res = mg.grade(mg.read(run))
+    assert res["card"] and set(res["not_played"]) >= {"held", "run_order", "run_gap", "cast"}
+    for k in ("takeoff", "walk", "air", "hop", "tick", "arrival", "board", "late", "nothing_down"):
+        assert res["met"][k], (k, res["rows"][k])
+    t = res["rows"]["takeoff"]
+    assert t["skipped"]["the part `late`'s own (L's)"] == 12 and abs(t["median_off_s"]) <= 0.030
+    assert res["passes"]
+
+
 def test_the_cast_model_is_the_games_rule():
     casts, inside = mg.cast_model([(0.0, 0.1), (0.3, 0.4), (1.0, 2.7), (2.8, 2.9)], 0.75, True)
     assert [round(t, 2) for t, _, _ in casts] == [0.0, 1.0, 1.75, 2.5]     # the held press casts at each swing's end
     assert [by for _, _, by in casts] == [True, True, False, False]
     assert inside == [1, 3]
     assert len(mg.cast_model([(1.0, 2.7)], 0.75, False)[0]) == 1           # a profile whose key does not hold
+    # a press the log never lets go of is held to the run's end, not forever (it once grew a test to 87 GB)
+    assert len(mg.cast_model([(1.0, None)], 0.75, True, end=4.0)[0]) == 4     # 1.0, 1.75, 2.5, 3.25
+    assert len(mg.cast_model([(1.0, None)], 0.75, True)[0]) == 1
 
 
 def test_the_real_style_on_jenkinsjob2s_facts_plays_the_list_and_is_graded(tmp_path):
