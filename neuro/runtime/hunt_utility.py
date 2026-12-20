@@ -258,7 +258,7 @@ class HuntBody:
     the Door, the log's lines, the tick's record and the dashboard's snapshot. The host's loop (`hunt_utility`: the
     Pacer on the screen, the focus) and the card's (card/hunt.py: the card's frames, L, the guard, the owner of the keys)
     both call it, so PLAN-utility's later steps land in both. `on_lie(say)`: the program's own answer to a Lie Detector
-    (the keys are up already); `alarm()`: the siren of a stop; `publish(n, frame, obs, mode, timings)`: the snapshot
+    (the keys are up already); `alarm()`: the siren of a stop; `publish(n, frame, obs, mode, timings, flags)`: the snapshot
     (None: `link.tick`, the host's)."""
 
     def __init__(self, cfg, rec, say, link, perceiver, brain, door, motor, prof, expected, on_lie, alarm, publish=None):
@@ -356,7 +356,7 @@ class HuntBody:
             timings["parts"] = {**perceiver.parts, "publish": link.spent()} if link.on else perceiver.parts
         self.speed.append((1000 * (tb - tg), dict(getattr(perceiver, "parts", None) or {})))
         mode = "PAUSED" if lost_n else brain.mode
-        self.publish(rec.n + 1, frame, obs, mode, timings)
+        self.publish(rec.n + 1, frame, obs, mode, timings, rec.flags)
         rec.tick(frame, obs, [], mode, timings, facts=getattr(perceiver, "facts", None))
         if stop:
             motor.release_all()
