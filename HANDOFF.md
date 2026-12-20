@@ -5,7 +5,7 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-20): PLAN-damage's D-5 and PLAN-motor's M4a are STOPPED for the user's answers; the dashboard's card-mode plan session can start
+## START HERE (2026-12-20): PLAN-damage's D-5 is STOPPED for the user's answer; PLAN-motor's M4b and the dashboard's step 6a (card mode) are next, both on the card
 A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: D-5 (the slopes) -> D-6 -> PLAN-utility 2b-2 -> 2c -> step 3;** beside it the dashboard's card mode and PLAN-motor's M4a-M5 (the second PC). `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
@@ -21,13 +21,13 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-20 08:48)
+### The plans now (by `/director` from the status blocks, 2026-12-20 11:21)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | D-1 to D-4 done. **D-5 (the slopes) STOPPED at its gate, nothing built.** Next: D-6 | D-5: (a) OK and record the simpler drill (`slope-drill`, the manager's pick), (b) build the lip at -3, (c) no lip rule; part E's finding; D-6's gate | 12-19 22:40 |
 | 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1b closed. 2b-2 waits for D-5 and D-6; then 2c, step 3, 4-7 | 30 minutes of JenkinsJob2 at Perion Street Corner, Lucky Seven 4; the Delinquent Rudolph; question 2 (rest) | 12-20 |
-| 4a | **PLAN-motor** (`utility-build`) | Phase 1 done; phase 2 amended 2026-12-20. **M4a RUN: every row met but the held attack key (6 / 5 / 4 casts against 4), STOPPED.** Then M4b, M5 | M4a's held attack key; the both-walk-keys row | 12-20 00:10 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | Steps 1-2 done (step 2 2026-12-20, G2.3 accepted as measured). **Next: the card-mode plan session** (Fable, high); local mode deferred | Start that session (its prompt is in the manager's chat); the word to file step 1's report | 12-20 08:50 |
+| 4a | **PLAN-motor** (`utility-build`) | Phase 1 done; phase 2 amended 2026-12-20; M4a DONE 2026-12-20. **Next: M4b**, then M5 | Start M4b's executor (its live part: 20-30 minutes at this PC's keys, the card and the board free) | 12-20 10:40 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | Steps 1-2 done; card mode's design APPROVED 2026-12-20. **Next: step 6a** (card mode, the picture; Opus, high), then 6b; local mode deferred | Start 6a's executor (its live gates: the card free, the user at the keyboard); the word to file steps 1-2's reports | 12-20 11:40 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-motor M4a-M5, PLAN-dashboard's card mode | Nothing | - |
 
 ### The order after them
