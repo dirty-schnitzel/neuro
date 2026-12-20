@@ -5,13 +5,19 @@ restarts; the bot never imports any of this. It polls 60 times a second and a wi
 changed. It writes only the `cmd` block (one dashboard at a time: a second one says so and ends).
 
 THE BUTTONS (D3) are offered by the program's kind and phase - serve: Hunt between hunts, Stop in a hunt, Record /
-Rec stop by "a recording runs", Mark and Mode between hunts, Flag and Abort always; `record`: Record and Rec stop;
-the replayer: Stop and Abort; no bot: Record (below). Character and Exit always. A command's button stays down until
+Rec stop by "a recording runs", Mark and Mode between hunts, Flag always; `record`: Record and Rec stop; the
+replayer: Stop; no bot: Record (below). Character and Exit always. No Abort button in any mode (the user, 2026-12-20:
+Control takes its place; the `abort` command stays in the channel). A command's button stays down until
 the bot's ack; no ack in 0.5 s -> "no answer". Exit sends `quit` to a running bot, waits up to 2 s for its heartbeat
 to stop, and closes. A CARD PROGRAM (`about` says card; D6, until PLAN-motor M4-M5 nothing presses a key there):
 `serve --card --observe` Flag while it reads the buttons (`POLLED`); `record --card` Rec stop while it records - both
 end the program; with no owner in card mode Record starts `record --card --no-view --label ui-recording` as the child,
 which records at once and ends itself at Rec stop.
+THE CARD HUNT (PLAN-card-hunt C2-C4, the dashboard's step 10): `about`'s `hunts` = the owner can hunt - Hunt, Mark and
+Mode while "observing", Stop in a hunt and in "control", Flag and Control wherever it reads the buttons, Record and Rec
+stop dimmed. `about`'s `keys` (bot / user / pc1) = who has the keys: CONTROL is offered wherever a program that owns the
+keys reads the buttons, sends `control` with an empty argument (a switch: the program says what it did), and is drawn
+lit (pressed in) while `keys` is `user`.
 
 RECORD WITH NOTHING RUNNING (D1): the dashboard starts `python -m neuro record --character NAME` as its child (no
 console window; its words come through the log block). The button reads "starting" until the child's heartbeat;
@@ -51,6 +57,7 @@ CHILD_WAIT_S = 20.0
 POLL_MS = 16
 FACE_S = 0.8                    # no fresh picture this long: the hole's plain face (D6: "for 1 s"; G6a.8: said within 1 s)
 POLLED = ("waiting for the game window", "observing", "siren")   # `serve --card --observe`'s phases that read the buttons
+IN_HUNT = ("hunt starting", "hunting", "paused", "control")      # a card hunt's phases (PLAN-card-hunt C4): read them too
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 kernel32.OpenProcess.restype = ctypes.c_void_p
@@ -260,18 +267,23 @@ class Dashboard:
         rec = bool(b and b["rec"])
         on = dict.fromkeys(self.btn, False)
         on.update(character=True, exit=True)
-        card = b is not None and bool((self.view.about_d or {}).get("card"))
-        if prog == "serve" and card:                # D6: nothing presses a key in card mode before PLAN-motor M4-M5
-            on.update(flag=ph in POLLED)
+        about = (self.view.about_d or {}) if b is not None else {}
+        card = bool(about.get("card"))
+        if prog == "serve" and card and about.get("hunts"):         # the card hunt (step 10)
+            reads = ph in POLLED or ph in IN_HUNT
+            on.update(hunt=ph == "observing", stop=ph in IN_HUNT, mark=ph == "observing", mode=ph == "observing",
+                      flag=reads, control=reads)
+        elif prog == "serve" and card:              # D6: an observing owner presses no key of the bot's
+            on.update(flag=ph in POLLED, control="keys" in about and ph in POLLED)
         elif prog == "record" and card:             # it records from its start; Rec stop ends it and the program
             on.update(rec_stop=rec and ph == "recording")
         elif prog == "serve":
             on.update(hunt=ph == "idle", stop=ph in ("hunt starting", "hunting", "paused"), record=not rec,
-                      rec_stop=rec, mark=ph == "idle", flag=True, mode=ph == "idle", abort=True)
+                      rec_stop=rec, mark=ph == "idle", flag=True, mode=ph == "idle")
         elif prog == "record":
             on.update(record=not rec and ph == "idle", rec_stop=rec)
         elif prog == "replay":
-            on.update(stop=True, abort=True)
+            on.update(stop=True)
         elif b is None:
             on.update(record=self.child is None)
         return on
@@ -298,6 +310,7 @@ class Dashboard:
         b = self.bot()
         self.btn["mode"].set(label=f"Mode: {b['mode']}" if b and b["program"] == "serve" else "Mode: -")
         self.btn["character"].set(style="orange" if self.file_bad() else "blue")
+        self.btn["control"].set(lit=b is not None and (self.view.about_d or {}).get("keys") == "user")
 
     def press(self, name: str) -> None:
         if self.btn[name].state in ("off", "down"):

@@ -144,7 +144,7 @@ def test_buttons_follow_the_bots_program_and_phase_and_wait_for_the_ack(qapp):
         pub.beat()
         d.tick()
         on = {k for k, v in d.offered().items() if v}
-        assert on == {"hunt", "record", "mark", "flag", "mode", "character", "abort", "exit"}
+        assert on == {"hunt", "record", "mark", "flag", "mode", "character", "exit"}
         d.press("hunt")
         assert d.btn["hunt"].state == "down"
         got = pub.poll()
@@ -154,7 +154,7 @@ def test_buttons_follow_the_bots_program_and_phase_and_wait_for_the_ack(qapp):
         assert "hunt" not in d.pending
         pub.status(CH.pack_status("serve", "hunting", False))
         d.tick()
-        assert {k for k, v in d.offered().items() if v} >= {"stop", "abort", "flag", "record"}
+        assert {k for k, v in d.offered().items() if v} == {"stop", "flag", "record", "character", "exit"}
         assert not d.offered()["hunt"]
         d.press("flag")                                  # no ack in 0.5 s -> "no answer"
         d.pending["flag"] = (d.pending["flag"][0], d.pending["flag"][1] - 1.0)
@@ -394,7 +394,7 @@ def test_card_programs_offer_d6s_buttons_by_program_and_phase(qapp):
         assert _offered(d, pub, "record", "recording", rec=True) == {"rec_stop", "character", "exit"}
         assert _offered(d, pub, "record", "recording ending", rec=True) == {"character", "exit"}
         on = _offered(d, pub, "serve", "idle", card=False)                                   # a plain serve: as before
-        assert on == {"hunt", "record", "mark", "flag", "mode", "character", "abort", "exit"}
+        assert on == {"hunt", "record", "mark", "flag", "mode", "character", "exit"}
     finally:
         d.finish()
         d.board.close()
@@ -460,3 +460,111 @@ def test_combat_and_exp_say_no_brain_runs_in_a_card_program():
     r.about = lambda: {"program": "serve"}
     v.poll()
     assert v.combat()["head"][0].startswith("Combat:") and v.exp()["note"] == ""
+
+
+# ------------------------------------------------------------------------------- the card hunt's seam (step 10, G10.1)
+ABORT_AT = (327, 44, 102, 33)                            # Abort's place in the Controls at step 6b (row 2, the 4th)
+
+
+def _hunts(d, pub, phase, keys="pc1", **about):
+    pub.status(CH.pack_status("serve", phase, True))
+    pub.about({"program": "serve", "card": True, "hunts": True, "keys": keys, **about})
+    pub.beat()
+    d.tick()
+    return {k for k, v in d.offered().items() if v}
+
+
+def test_control_is_in_aborts_place_orange_and_no_abort_in_any_mode(qapp):
+    for mode in ("card", "local", "window"):
+        b = B.Board(mode)
+        b.show()
+        qapp.processEvents()
+        try:
+            btn = b.w["buttons"].btn
+            assert "abort" not in btn, mode
+            g = btn["control"].geometry()
+            assert (g.x(), g.y(), g.width(), g.height()) == ABORT_AT, mode
+            assert btn["control"].style == "orange" and btn["control"].label == "Control"
+        finally:
+            b.close()
+
+
+def test_a_card_hunt_program_offers_its_buttons_by_phase(qapp):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    try:
+        between = {"hunt", "mark", "mode", "flag", "control", "character", "exit"}
+        assert _hunts(d, pub, "observing") == between
+        for ph in ("waiting for the game window", "siren"):                       # the guard / the siren: no Hunt
+            assert _hunts(d, pub, ph) == {"flag", "control", "character", "exit"}, ph
+        for ph in ("hunt starting", "hunting", "control"):
+            assert _hunts(d, pub, ph, keys="bot") == {"stop", "flag", "control", "character", "exit"}, ph
+        for ph in ("starting up", "asking the map", "hunt ending"):              # (no poll there)
+            assert _hunts(d, pub, ph) == {"character", "exit"}, ph
+        assert not d.btn["record"].state == "ready" and not d.btn["rec_stop"].state == "ready"
+        # step 6b's lists unchanged without `hunts` (test_card_programs_offer_d6s_buttons_by_program_and_phase)
+        assert _offered(d, pub, "serve", "observing") == {"flag", "character", "exit"}
+    finally:
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+def test_one_click_on_control_is_one_control_command_and_it_is_lit_on_user_only(qapp):
+    d = dashboard(qapp)
+    pub = CH.Publisher(d.a.prefix)
+    d.board.show()
+    try:
+        _hunts(d, pub, "hunting", keys="bot")
+        assert not d.btn["control"].lit
+        QTest.mouseClick(d.btn["control"], Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))
+        qapp.processEvents()
+        got = pub.poll()
+        assert [(k, arg) for _, k, arg, _ in got] == [("control", "")]
+        assert d.btn["control"].state == "down"
+        QTest.mouseClick(d.btn["control"], Qt.LeftButton, Qt.NoModifier, QPoint(10, 10))   # down: no second one
+        assert pub.poll() == []
+        pub.ack(got[-1][0], got[-1][3])
+        assert _hunts(d, pub, "control", keys="user") >= {"control"}
+        assert d.btn["control"].lit and d.btn["control"].state == "ready"
+        assert toplevels(d.board) == []
+        _hunts(d, pub, "hunting", keys="bot")
+        assert not d.btn["control"].lit
+        _hunts(d, pub, "observing", keys="pc1")
+        assert not d.btn["control"].lit
+        _hunts(d, pub, "observing", keys="user")
+        assert d.btn["control"].lit
+        pub.status(CH.pack_status("none", "gone", True))                        # no bot: nothing lit, nothing offered
+        pub.beat()
+        d.tick()
+        assert not d.btn["control"].lit and not d.offered()["control"]
+    finally:
+        d.finish()
+        d.board.close()
+        pub.close()
+
+
+def test_in_control_combat_and_exp_say_the_user_plays_and_a_hunt_is_shown_as_the_hosts():
+    r = FakeReader()
+    r.about = lambda: {"program": "serve", "card": True, "hunts": True, "keys": "bot"}
+    r.b.update(program="serve", phase="hunting")
+    v = View(r, "card")
+    s = snap(1, 10.0, acts=[{"act": "jump_shot", "side": 1, "goal": "combat"}], chosen="jump-shot in place right")
+    s.update(L=0.0633, age_ms=4.2)
+    r.snaps.append(s)
+    v.poll()
+    assert v.combat()["head"][0] == "Combat: deciding" and v.exp()["note"] == "" and v.exp()["total"] == "234"
+    assert v.status()["late"] == "L 63 ms"
+    r.b.update(phase="control")
+    r.about = lambda: {"program": "serve", "card": True, "hunts": True, "keys": "user"}
+    v.poll()
+    assert v.combat()["head"] == ["control: the user plays"] and v.combat()["rows"] == []
+    assert v.exp()["note"] == "control: the user plays"
+    r.b.update(phase="observing")
+    v.poll()
+    assert v.combat()["head"] == ["observing: no brain"]
+    r.about = lambda: {"program": "serve"}                                       # the host's: no L
+    r.b.update(phase="hunting")
+    r.snaps.append(snap(2, 10.5))
+    v.poll()
+    assert v.status()["late"] == ""

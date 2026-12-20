@@ -243,3 +243,26 @@ def test_the_bots_code_imports_no_qt():
             "print([m for m in sys.modules if m.startswith(('PySide', 'PyQt', 'shiboken'))])")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert out.stdout.strip() == "[]", out.stderr
+
+
+# step 10 (PLAN-dashboard, G10.1): `control` appended; the old names keep their numbers
+OLD_KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit")
+OLD_PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused", "hunt ending", "marking a platform",
+              "lie detector", "siren", "recording", "recording ending", "gone", "observing",
+              "waiting for the game window", "asking the map")
+
+
+def test_control_is_appended_and_the_old_names_keep_their_numbers(ends):
+    assert C.KINDS == OLD_KINDS + ("control",) and C.PHASES == OLD_PHASES + ("control",)
+    for n, phase in enumerate(OLD_PHASES):                  # a header written by step 6b's code reads the same
+        old = n | C.PROGRAMS.index("serve") << 8 | 1 << 16
+        assert C.unpack_status(old) == {"program": "serve", "phase": phase, "keys_up": True, "rec": False,
+                                        "mode": "auto"}
+        assert C.pack_status("serve", phase, True) == old
+    p, r, d = _bot(ends), _reader(ends), _dash(ends)
+    r.attach()
+    sent = [(d.send(k), k) for k in OLD_KINDS] + [(d.send("control"), "control"), (d.send("control", "on"), "control")]
+    got = _seen(p)
+    assert [(n, k) for n, k, _, _ in got] == sent and [a for _, _, a, _ in got[-2:]] == ["", "on"]
+    off = C.HDR + (sent[7][0] - 1) % C.CMD_N * C.CMD_S      # the kind's number in the block is step 6b's
+    assert int.from_bytes(bytes(d.blk.buf[off + 8:off + 12]), "little") == 7

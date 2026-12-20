@@ -6,8 +6,8 @@ time), its keys, and - while a dashboard asks for frames - its video. No game, n
 
 A run made before the log grew (PLAN-dashboard step 1) lacks fields: they are empty in the snapshot - but the keys,
 which are then taken from keys.jsonl by the hunt loop's rule (each on the first tick at or after it). The keys sent
-after the last tick (the release) come from keys.jsonl in the closing snapshot, as live. The dashboard's Stop, Abort and
-Exit end the replay. It takes the real block names, so it does not start beside a running serve or record. At the end it
+after the last tick (the release) come from keys.jsonl in the closing snapshot, as live. The dashboard's Stop and Exit
+(and the `abort` command) end the replay. It takes the real block names, so it does not start beside a running serve or record. At the end it
 says how far behind its time a tick was put. `--picture-hz 58`: between ticks the tick's picture is put again at that
 rate (a new frame each time, as the card's 58-60 a second would be: the dashboard's cost with the picture, gate G2.3;
 a hunt's video holds one frame a tick).

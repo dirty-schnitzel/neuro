@@ -101,27 +101,30 @@ STYLES = {  # face, top line, two bottom lines, text colour (the status bar's bi
     "blue": ("blue", "blue_top", ("blue_b1", "blue_b2"), "white"),
     "exp": ("exp_l", "exp_light", ("exp_r", "exp_r"), "ink"),
     "red": ("red", "red_top", ("red_b1", "red_b2"), "white"),
-    "orange": ("accent", "yellow", ("red_b1", "red_b2"), "ink"),    # the Character button on a bad file
+    "orange": ("accent", "yellow", ("red_b1", "red_b2"), "ink"),    # Control; the Character button on a bad file
     "grey": ("chat", "chat_light", ("chat_frame", "chat_frame"), "white"),
 }
 
 
 class GameButton(QWidget):
     """A button drawn like the status bar's. `state`: "ready", "off" (not offered now), "down" (sent, waiting for
-    the ack), "note" (a word in place of the label: "no answer", "starting"). Clicked on the release over it."""
+    the ack), "note" (a word in place of the label: "no answer", "starting"). Clicked on the release over it.
+    `lit` (a switch that is on - Control while the user has the keys): drawn pressed in, its face as bright as when
+    up, a ring of the top line's colour inside its edge."""
     clicked = Signal()
 
     def __init__(self, label, key, style, px=12):
         super().__init__()
         self.label, self.key, self.style, self.px = label, key, style, px
-        self.state, self.note = "ready", ""
+        self.state, self.note, self.lit = "ready", "", False
         self.setFocusPolicy(Qt.NoFocus)
         self._press = False
 
-    def set(self, state=None, label=None, style=None, note=None):
-        new = (state or self.state, label or self.label, style or self.style, self.note if note is None else note)
-        if new != (self.state, self.label, self.style, self.note):
-            self.state, self.label, self.style, self.note = new
+    def set(self, state=None, label=None, style=None, note=None, lit=None):
+        new = (state or self.state, label or self.label, style or self.style, self.note if note is None else note,
+               self.lit if lit is None else bool(lit))
+        if new != (self.state, self.label, self.style, self.note, self.lit):
+            self.state, self.label, self.style, self.note, self.lit = new
             self.update()
 
     def mousePressEvent(self, e):
@@ -137,7 +140,7 @@ class GameButton(QWidget):
 
     def paintEvent(self, e):
         face, top, bots, ink = STYLES[self.style]
-        down = self._press or self.state == "down"
+        down = self._press or self.state == "down" or self.lit
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         if self.state == "off":
@@ -145,8 +148,11 @@ class GameButton(QWidget):
         r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         path = QPainterPath()
         path.addRoundedRect(r, 3, 3)
-        p.fillPath(path, C(bots[0] if down else face))
+        p.fillPath(path, C(face if self.lit else bots[0] if down else face))
         p.setClipPath(path)
+        if self.lit:                                    # on: pressed in, ringed inside by the top line's colour
+            p.setPen(QPen(C(top), 2))
+            p.drawRoundedRect(r.adjusted(2, 2, -2, -2), 2, 2)
         if not down:
             p.fillRect(QRectF(1, 1, self.width() - 2, 1), C(top))
             p.fillRect(QRectF(1, self.height() - 3, self.width() - 2, 1), C(bots[0]))
@@ -175,7 +181,8 @@ class Controls(QWidget):
     ROWS = [[("hunt", "Hunt", "F7", "exp", 3), ("stop", "Stop", "F8", "blue", 3), ("record", "Record", "F5", "blue", 3),
              ("rec_stop", "Rec stop", "F6", "blue", 3), ("mark", "Mark", "F9", "blue", 3)],
             [("flag", "Flag", "", "blue", 2), ("mode", "Mode: auto", "F10", "blue", 4),
-             ("character", "Character", "", "blue", 3), ("abort", "Abort", "", "red", 3), ("exit", "Exit", "", "red", 2)]]
+             ("character", "Character", "", "blue", 3), ("control", "Control", "", "orange", 3),
+             ("exit", "Exit", "", "red", 2)]]          # Control in Abort's place (the user, 2026-12-20): no Abort
 
     def __init__(self):
         super().__init__()
@@ -230,6 +237,8 @@ class Status(Data):
             text(p, (10, 40, w - 20, 16), s["hole"], "red", 11, True)
             return
         line = f"{s['run']}    {s['tick']}    {s['brain']}    {s['mobs']}"
+        if s.get("late"):                                       # a card hunt's L (step 10)
+            line += f"    {s['late']}"
         text(p, (10, 40, w - 20, 16), line, "ink", 11, mono=True)
 
 

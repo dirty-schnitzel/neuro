@@ -1,7 +1,8 @@
 """A headless dashboard: what the gates of PLAN-dashboard step 1 measure the bot with, and a console to press its
 buttons by hand. It reads the real blocks of a running serve / record / replay.py.
 
-    python tools/dash/client.py press KIND [KIND ...]         one command after the other, each with its ack's time
+    python tools/dash/client.py press KIND[=ARG] [...]        one command after the other, each with its ack's time
+                                                              (control=on, control=off; `control` alone = a switch)
     python tools/dash/client.py watch [--seconds S] [--frames] [--hz 60] [--out FILE]
                                                               every snapshot (-> FILE, a JSON line each) and every line;
                                                               --frames: asks for the picture too
@@ -51,10 +52,11 @@ def ack(r, d, n, wait=15.0, frames=False) -> float | None:
 
 
 def press(a, r, d):
-    for kind in a.kinds:
+    for item in a.kinds:
+        kind, _, arg = item.partition("=")
         b = r.bot()
-        ms = ack(r, d, d.send(kind))
-        print(f"{kind:10s} while {b['phase']!r}: " + ("NO ACK in 15 s" if ms is None else f"ack {ms:.1f} ms"))
+        ms = ack(r, d, d.send(kind, arg))
+        print(f"{item:10s} while {b['phase']!r}: " + ("NO ACK in 15 s" if ms is None else f"ack {ms:.1f} ms"))
         time.sleep(0.2)
         for _, x in r.lines():
             print("   ", x)
@@ -117,12 +119,18 @@ def phases(a, r, d):
         time.sleep(0.001)
 
 
+def kind_arg(item: str) -> str:
+    if item.partition("=")[0] not in C.KINDS:
+        raise argparse.ArgumentTypeError(f"{item!r}: the kind is not one of {', '.join(C.KINDS)}")
+    return item
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--prefix", default=C.PREFIX)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("press")
-    p.add_argument("kinds", nargs="+", choices=C.KINDS)
+    p.add_argument("kinds", nargs="+", type=kind_arg, metavar="KIND[=ARG]", help=f"KIND: one of {', '.join(C.KINDS)}")
     p = sub.add_parser("watch")
     p.add_argument("--seconds", type=float, default=60.0)
     p.add_argument("--hz", type=float, default=60.0)
