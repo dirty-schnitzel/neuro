@@ -247,7 +247,8 @@ def record(a):
                      "frames": (n.get("video") or {}).get("frames"), "dropped": (n.get("video") or {}).get("dropped"),
                      "click_to_first_frame_s": None if click is None else round(t_first - click, 3)})
     left = subprocess.run(["powershell", "-NoProfile", "-Command",
-                           "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*neuro record --card*' } "
+                           "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*neuro record --card*' -and "
+                           "$_.Name -eq 'python.exe' } "
                            "| ForEach-Object { $_.ProcessId }"], capture_output=True, text=True).stdout.split()
     delays = [r["click_to_first_frame_s"] for r in recs if r["click_to_first_frame_s"] is not None]
     res = {"clicks": len(starts), "child_exits": ends, "recordings": recs,
