@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-20 00:10 (the plan manager)
+- **Updated:** 2026-12-20 10:40 (the plan manager)
 - **Now:** M4a DONE 2026-12-20 ("Step M4a": the attack row accepted as explained, both walk keys "the same as this pc" - the user); M4b next
 - **Running:** nobody (M4a's executor ended 2026-12-20)
-- **Waiting on the user:** M4b's executor started with the plan's prompt (its live part: 20-30 minutes at this PC's keys; the card and the board free)
+- **Waiting on the user:** 1. M4b's executor started with the plan's prompt (its live part: 20-30 minutes at this PC's keys; the card and the board free). 2. Before M5, not M4b: its held-key row asks exactly 4 MP steps for 4 casts, and M4a's 3.0 s holds gave 6 / 5 / 4 - keep the row, or 4 or 5 with the extra one shown (the manager recommends the second)
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
 - **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
 - **Next:** M4b, M5 (the steps' table; "Session prompts")
-- **Touches other plans:** PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Touches other plans:** M4b changes `neuro/motor/motor.py` and the loop in this worktree, the home of PLAN-damage and PLAN-utility too: no second code executor here while it runs; PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
 - **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a 2026-12-20 (reports: still in this file)
 <!-- /status -->
 
@@ -1798,10 +1798,20 @@ neuro/forward.py (run_remote), tools/brain/m4_lag.py (how a take-off was judged 
 script on the card's loop with its play window; the guard handed to the Motor; the card's lateness (the frames'
 times, the expectations' end, the tick's own time counted from the arrival); the part `late`. With L = 0 and a
 window the Motor must be today's to the digit: prove it before anything else is changed. Nothing in forward.py, the
-firmware or the card perception (a change it would need: stop rule 9). Then the live rows with the user at both PCs,
-Neuralz on Henesys Hunting Ground II's bottom floor, neuro forward closed, one run at a time on the user's word, the
-HDMI row last. Runs are read by the run-analyst agent. Numbers under "Step M4b"; a row missed: stop with the numbers,
-no workaround. End with the handoff skill.
+firmware or the card perception (a change it would need: stop rule 9). Other plans' executors (PLAN-damage,
+PLAN-utility) have this worktree as their home: before the first edit check `git status` and their status blocks'
+"Running" lines - if one is running here, stop and ask for an own worktree; commit only your own files, never
+`git add -A`; no speed number while another session computes on the GPU. Then the live rows with the user at THIS
+PC's keys ("Decisions in force": the user watches by the card's window and stops with F8 here; before the first run
+give ONE list of everything that needs hands on the second PC or on a cable - the game in front, Neuralz on Henesys
+Hunting Ground II's bottom floor at x -9..1076 with the floor cleared (M4a: a knock-back by an Orange Mushroom
+spoiled a hold), stars and MP potions stocked, which end of the serial cable and of the HDMI cable is pulled and
+when; a row that cannot be run from this PC's seat is said, not worked around), neuro forward closed, one run at a
+time on the user's word, hands off this PC's keyboard and the Claude window while a run plays, the HDMI row last.
+From "Step M4a": the day's Notepad delay was p50 70.9 ms (the fast state) and the card's rate 59.97-60.01; no key
+was lost; a key seen lost in any run: stop and remind the user of the Device Manager setting ("Decisions in force").
+Runs are read by the run-analyst agent. Numbers under "Step M4b"; a row missed: stop with the numbers, no
+workaround. End with the handoff skill.
 ```
 ```text
 Motor, step M5 (phase 2: the gestures on the second PC; Opus, medium). Needs M4b closed - else stop. Read
