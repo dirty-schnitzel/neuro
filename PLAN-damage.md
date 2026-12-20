@@ -4,9 +4,9 @@
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20
-- **Now:** D-6 - BUILT and COMMITTED 2026-12-20, two gate rows MISSED and accepted as measured by the user ("Step D-6, the build"); its live 10 minutes next
-- **Running:** the D-6 executor session, waiting for the user's live run
-- **Waiting on the user:** 1. D-6's live 10 minutes (`runs\v2\damage_d6`, `--no-dash`; the command in "Step D-6, the build"). 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
+- **Now:** D-6 - BUILT and COMMITTED 2026-12-20; its live run READ 2026-12-21: touches a kill 0.58 against D-4's 0.18-0.26 (p 0.01-0.02) - STOPPED for the user ("Step D-6, the live run")
+- **Running:** the D-6 executor session, waiting on the user
+- **Waiting on the user:** 1. D-6: an offline A/B of the run's ticks (D-5's brain beside D-6's) and / or a second live run. 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
 - **Blocked by:** nothing
 - **Needs:** nothing now; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
 - **Next:** after D-6 the plan is done: PLAN-utility's 2b-2 follows (D-6: the hop back onto the mob after a step; an approach through a mob that is not its target - Opus high, its prompt under "Session prompts")
@@ -679,7 +679,44 @@ Nothing of the fix built. Two measurements by subagents (Opus, medium), each re-
 - **ANSWERED by the user 2026-12-20: "yes" - both misses ACCEPTED as measured; the build COMMITTED and pushed.** For PLAN-motor's
   list: the Motor's turn like the user's (the walk key away kept down until the turn tap, so the kick cancels the slide - the
   open loop's 4 moved casts); for a drill when wanted: the bot's turn taps after a step at leads 0.02-0.12 s and the attack key
-  at 0-50 ms after the jump key (what decides the kick on short taps). NEXT: the live 10 minutes (`runs\v2\damage_d6`, `--no-dash`).
+  at 0-50 ms after the jump key (what decides the kick on short taps). NEXT: the live 10 minutes (`runs\v2\damage_d6`).
+
+### Step D-6, the live run (2026-12-21): MADE by the user, being read (`runs\v2\damage_d6`)
+- **The run:** `neuro run runs\v2\damage_d6 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video` (from the
+  worktree, on 2bc27c4; `run` opens no dashboard channel - `--no-dash` is `serve`'s only: as D-4). **340.8 s: STOPPED, MP 4 under
+  one cast and no MP potion left** (2 in the slots). 105 casts (moving 51, in place 45, ground 4, backward 2, hold 1), 17 steps
+  away, 11 `stuck` lines; 4,597 EXP an hour; the brain p50 / p90 0.519 / 0.797 ms; late ticks 0.49 %. The user: "run looked
+  great, a massive improvement over last serve"; read for the gate (the user, 2026-12-21: "proceed with this footage").
+- **The reading (the run-analyst; `runs\v2\damage_d6\analyst\d6_tables.txt`, the events `damage\d6\live\`; re-checked against
+  `d6_tables.txt` and `d6_touch_forecast.txt` by the session): WORSE THAN D-4 ON TOUCHES.** The game was unfocused 136.93-176.91 s
+  (the foreground window 'EXECUTOR-dmg', no ticks): 285.5 s active, so "D-4 first" = D-4 to 298.53 s, the same active length.
+  | Row | D-4 whole | D-4 first | D-6 |
+  |---|---|---|---|
+  | Touches a kill (kills = ids ever dying) | 13 / 50 = 0.26 | 5 / 28 = 0.18 | **18 / 31 = 0.58** (0.34-0.92; all 18 real by eye; p 0.010 against D-4 first, 0.020 against D-4 whole) |
+  | Hits a kill | 0.06 | 0.07 | 0.03 (1 HP fall, 554 -> 512; 17 of the 18 are MISSes) |
+  | Casts with a surviving mob within 30 px | 6.9 % | 4.8 % | **20.4 %** (8 of 21 at Stump 26) |
+  | Waits >= 2 s beside a mob | 0 | 0 | 0 (the longest 0.57 s) |
+  | Step 2's rows 1-7 | met | met | met (row 2 0.095; the rhythm moving 0.031, in place 0.026) |
+  | Steps a minute | 2.82 | 3.78 | 3.57 (the user's 2.4) |
+  - **Who closed the gap (by eye): our hop 12, the mob 4, a spawn 1, our approach walk 1.** 6 of the hops were MOVING jump-shots
+    the chosen option itself forecast to touch, drawn at p 0.11-0.65 (14.79, 26.02, 39.42, 215.56, 279.09, 304.09; at 14.79,
+    26.02, 215.56, 279.09 a clean jump-shot in place was on offer at p 0.44-0.74); 3 moving ones with no touch forecast; 2 turned
+    in place whose hop the model missed (51.16 after a step: forecast -4, real +57; 218.16: +17 against +89). Stump 26 alone, on
+    the slope at the upper right (x 1616-1782), made 6 touches in 197.4-218.2 s while we shot Dark Stumps above it.
+  - **D-6's items:** (1) the turned in-place `x_end` (n 17): signed median +0.1 px, median |error| 20.6, 7 within 15 px (D-4 live
+    -57 signed, 2 of 15; the offline gate 21.6) - the bias is gone; the 8 large errors: the game kicked taps let go up to 0.04 s
+    BEFORE the jump key and not those let go 0.065 s or more before - against `hop_of`'s rule (down at 0.0225 s after it); (2) after
+    a step: 4 landings 0-4 px from the step's mob of 14, 1 touch (D-4: 7 landings, 4 touches of 28 steps); (3) approaches: 3 walked
+    through a mob not their target, 2 touched (195.86: priced with no touch, its target walked 66 px away during the walk - `x_end`
+    holds the target still); (4) the 11 `stuck` lines = 4 stretches, only `wait` on offer, every known mob 295-542 px above (step 3's,
+    as D-4's; 78 s on the slope at x 552). Also D-4's (A): steps chosen 0.03-0.1 s before their mob died, then 156-160 px walked.
+  - **Comparability:** more mobs at our height (0.87 a tick against 0.54), 104 s on slopes (40), little at the upper right (28 s
+    against 158); exposure a kill 2.05 s (1.30), touches a minute of it 17.0 (6.6); casts a kill unchanged (Stump 3.20 / 3.08, Dark
+    Stump 5.29 / 5.33); other players 1.68 / 1.40; late ticks 0.49 % (0.07), the brain p50 0.519 ms (0.405).
+  - **Not determined:** whether the rise is the build or the place - nothing of the reading separates them.
+- **Where the step stands (2026-12-21): STOPPED FOR THE USER** (stop rule 4's spirit: a live run worse than the one before on touches
+  a kill). *Next action:* the user's word - an offline A/B of `damage_d6`'s ticks through D-5's brain (32b2f6e) and D-6's at the 18
+  touch moments, and / or a second live run (10 minutes, MP potions enough).
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
