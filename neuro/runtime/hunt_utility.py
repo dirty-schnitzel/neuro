@@ -167,16 +167,25 @@ class Door:
     def _air(self, s) -> float | None:
         """This jump's own air time when the floor under its landing is lower or higher than under its take-off (a
         moving jump on a slope: the jump's curve - the registry's take-off speed and gravity - down to that
-        height); None: level, or not known - the Motor's `us.air_s` stands."""
+        height, where that air time itself lands us: a longer flight down a slope carries us on to a lower floor, a
+        shorter one up it stops short of the higher - 2b-2's offline pass, item `early`); None: level, or not known
+        - the Motor's `us.air_s` stands."""
         g, f = self.graph, s.f
         if g is None or not (f.jump_speed and f.gravity and f.air_s) or abs(s.vx) < 20.0 or s.floor_y is None:
             return None
-        y1 = float(g.surface_y([int(s.floor)], [s.x + s.vx * f.air_s])[0])
-        drop = y1 - s.floor_y                   # (+: the landing is lower)
-        disc = f.jump_speed ** 2 + 2.0 * f.gravity * drop
-        if y1 != y1 or abs(drop) < 3.0 or disc <= 0:
+        air, drop = f.air_s, None
+        for _ in range(6):                      # (a fixed point: 2-3 rounds to the millisecond on the map's slopes)
+            y1 = float(g.surface_y([int(s.floor)], [s.x + s.vx * air])[0])
+            disc = f.jump_speed ** 2 + 2.0 * f.gravity * (y1 - s.floor_y)
+            if y1 != y1 or disc <= 0:           # past the floor's end, or above the curve: the last air time stands
+                break
+            drop, was = y1 - s.floor_y, air     # (+: the landing is lower)
+            air = (f.jump_speed + math.sqrt(disc)) / f.gravity
+            if abs(air - was) < 5e-4:
+                break
+        if drop is None or abs(drop) < 3.0:
             return None
-        return (f.jump_speed + math.sqrt(disc)) / f.gravity
+        return air
 
     def see(self, s) -> None:
         """A take-off (the first air frame after a standing one) and a cast's MP step (a fall of the skill's cost, the

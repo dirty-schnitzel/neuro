@@ -576,6 +576,27 @@ def test_the_door_plays_a_backward_shot_and_we_then_face_its_side_and_land_a_hop
     assert ex.air_until == pytest.approx(jd + 0.045 + 0.563, abs=1e-3)      # (`sent` keeps 0.1 ms)
 
 
+def test_the_air_time_of_a_jump_down_a_slope_is_to_the_floor_where_that_air_time_lands_it():
+    """2b-2's offline pass, item `early` (the final state's arena, seed 4, 149.03 s): a moving jump-shot off the
+    step's top at x 1850 (y 1905) to the left, down the slope. The Door gave the Motor the air time to the floor
+    under the LEVEL hop's landing (x 1735, 43 px lower: 0.737 s) while that longer flight carries us on to x 1723,
+    52 px lower (0.747 s; the arena landed us at 1722.5 after 0.75 s): the landing forecast was 0.01 s early. The air
+    time must be the one whose own landing x gives that drop (the jump's curve: the registry's take-off speed and
+    gravity)."""
+    import math
+    from neuro.runtime.hunt_utility import Door
+    from neuro.track.graph import Graph
+    from test_utility import PERION, ROOT
+    g = Graph.for_map(PERION, ROOT / "assets" / "mcw", edges=False)
+    v, grav = 658.2, 1947.0                                             # the final state's (arena_gate's facts)
+    s = SimpleNamespace(f=SimpleNamespace(jump_speed=v, gravity=grav, air_s=0.6761), x=1849.5, vx=-169.5,
+                        floor=54, floor_y=1905.0)
+    air = Door(None, None, None, graph=g)._air(s)
+    y = float(g.surface_y([54], [s.x + s.vx * air])[0])
+    assert y - s.floor_y > 48.0                                         # the landing's own floor (52 px lower)
+    assert air == pytest.approx((v + math.sqrt(v * v + 2.0 * grav * (y - s.floor_y))) / grav, abs=0.002)
+
+
 def test_a_backward_shots_cast_expects_its_mp_step_and_its_targets_reaction():
     c, look, f = rig()
     mobs = [a_mob(1, 850.0)]                                            # the mob on the left; we hop right

@@ -161,13 +161,13 @@ class Expect:
         return casts
 
     def jump(self, d: float, u: float, air: float, lag: float):
-        self.jump_t = d
         if d >= self.free_at - 1e-9:
             t = d
         elif u > self.free_at:
             t = self.free_at
         else:
-            return None
+            return None                 # (a press that does nothing - in mid-flight, let go before the landing - is no
+        self.jump_t = d                 # jump: the take-off seen must still answer the one that took off)
         self.air_until = t + lag + air
         return t
 
