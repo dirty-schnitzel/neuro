@@ -31,6 +31,10 @@
   a run starts, never asked in the middle of one; a row that cannot be run so is said, not worked around.
 - **M5's held-key row passes on 4 or 5 MP steps for its 4 casts (the user, 2026-12-20: "accepted your recommendation"):**
   a fifth is shown with its frames (M4a's holds gave 6 / 5 / 4: a cast starting at the key-up is a race of a few ms).
+- **M5's take-off median row: within 0.030 s of L + 0.038 s, on the strict "standing" judge** (the user, 2026-12-20,
+  to M5's executor: the manager's recommendation; "Step M4b", its last paragraph - a median of 6-9 presses is good to
+  about +-20 ms). Strict = `m5_lag_check.py`'s: the look before the key seen and `stand`, no attack key down a swing
+  before, us seen on every look to the take-off, a hop and not a knock-back.
 - **The serial cable and the HDMI cable are reachable from the user's seat at PC 1** (the user, 2026-12-20: "everything
   is reachable from my seat"): M4b's cable rows run as written.
 - **Phase 2's amendment of 2026-12-19, APPROVED by the user 2026-12-20 ("plan approved"; D1-D5 as written):** the board's answer is no proof that a key arrived - the picture
