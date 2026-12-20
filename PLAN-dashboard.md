@@ -4,13 +4,13 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 20:20
-- **Now:** the first version (steps 1, 2, 6a, 6b) is DONE 2026-12-20 (the user: "6b complete"); `dashboard-build` is being merged into `utility-build` so that PLAN-card-hunt's branch can be cut
+- **Updated:** 2026-12-20 21:00
+- **Now:** the first version (steps 1, 2, 6a, 6b) is DONE 2026-12-20 and merged into `utility-build` (dfe7de5: no decision changed, the suite 1,397 passed); the next step is the card hunt's list and the Control button (the user, 2026-12-20: "yes next step is card hunt") - to be written into "The steps"
 - **Running:** nobody
-- **Waiting on the user:** 1. which comes next: the card hunt's names and the Control button (recommended, beside PLAN-card-hunt step 1), or step 5's card half 2. the main monitor's windows kept off the FHD monitor's right edge
+- **Waiting on the user:** 1. one mock-up round for the Control button's place on the board 2. the main monitor's windows kept off the FHD monitor's right edge
 - **Blocked by:** step 4 and card mode's Hunt / Stop / Mark / Mode / Abort: PLAN-card-hunt step 2 (`utility-build`); the Control button can be tried after its step 1
 - **Needs:** nothing
-- **Next:** a small step for PLAN-card-hunt's list ("For the dashboard's manager": `control` in `channel.KINDS` and `PHASES` before its step 2, `about`'s `keys` / `hunts`, the Control button after one mock-up round) - to be written into "The steps" on the user's word; then step 5's card half, 4, 7, 8, 9; step 3 and step 5's local half are deferred
+- **Next:** the step for PLAN-card-hunt's list ("For the dashboard's manager" there: `control` in `channel.KINDS` and `PHASES` before its step 2, `about`'s `keys` / `hunts`, the Control button) - its gates and prompt written by the manager, run beside PLAN-card-hunt step 1 (branch `card-hunt-build`); then step 5's card half, 4, 7, 8, 9; step 3 and step 5's local half are deferred
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
 - **Done:** steps 1, 2, 6a, 6b = the first version, 2026-12-20 (reports: `docs/plans/dashboard/`)
 <!-- /status -->
