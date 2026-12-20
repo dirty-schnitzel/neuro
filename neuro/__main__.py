@@ -181,6 +181,8 @@ def main(argv=None) -> int:
     mc.add_argument("--only", nargs="+", default=None, choices=PARTS + ("late",), metavar="PART",
                     help="play only these parts of the list (with the settling, the placing and the end they need): "
                     + ", ".join(PARTS) + "; with --card also `late` (it comes first in every --card run)")
+    mc.add_argument("--late-jumps", type=int, default=None, metavar="N", help="--card: the part `late`'s jumps (default "
+                    "config MotorCheck.late_jumps, 12; the user, 2026-12-20: 2 for M4b's cable and HDMI runs)")
     mc.add_argument("--card", action="store_true", help="PLAN-motor M4b: the game on the SECOND PC - the keys through "
                     "the board (--arduino PORT: its USB plug in that PC), the picture through the capture card; no window "
                     "of this PC is used; F8 here stops it; `neuro forward` must be closed (it holds the port)")
@@ -324,6 +326,8 @@ def main(argv=None) -> int:
             except ValueError as e:
                 ap.error(f"--only: {e}")
             cfg.check.only = tuple(a.only)
+        if a.late_jumps is not None:
+            cfg.check.late_jumps = max(1, a.late_jumps)
         if a.card:
             from .runtime.motor_card import card_check
             return card_check(a.out, cfg, frames_every=a.frames_every, video=a.video)
