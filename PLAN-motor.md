@@ -3,14 +3,15 @@
 ## Status
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
-- **Updated:** 2026-12-20 10:40 (the plan manager)
-- **Now:** M4a DONE 2026-12-20 ("Step M4a": the attack row accepted as explained, both walk keys "the same as this pc" - the user); M4b next
-- **Running:** nobody (M4a's executor ended 2026-12-20)
-- **Waiting on the user:** M4b's executor started with the plan's prompt (its live part: 20-30 minutes at this PC's keys; the card and the board free).- **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
+- **Updated:** 2026-12-20 15:25 (the plan manager)
+- **Now:** M5 (the gestures on the second PC) - waiting to start; M4b DONE 2026-12-20 ("Step M4b": the two L 17.4 ms apart accepted as measured, the HDMI row on 1 run - the user)
+- **Running:** nobody (M4b's executor ended 2026-12-20)
+- **Waiting on the user:** M5's executor started with the plan's prompt (about 110 s live at this PC's keys, the floor cleared first; the card and the board free)
+- **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
 - **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
-- **Next:** M4b, M5 (the steps' table; "Session prompts")
-- **Touches other plans:** M4b changes `neuro/motor/motor.py` and the loop in this worktree, the home of PLAN-damage and PLAN-utility too: no second code executor here while it runs; PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
-- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a 2026-12-20 (reports: still in this file)
+- **Next:** after M5 the plan is done; whether a hunt runs on the second PC is decided then (the steps' section)
+- **Touches other plans:** M4b changed `neuro/motor/motor.py` (`Motor.lateness`, 0 on the host: the stream identical to the digit); PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
+- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a, M4b 2026-12-20 (reports: still in this file)
 <!-- /status -->
 
 ## Decisions in force
@@ -1585,7 +1586,7 @@ The user at this PC's keys, the second PC set up by hand before each run (one li
 - **Found:** the user's "both walk keys down" is a roll of 0.007-0.06 s, not a hold: the scripted 1.0 s is no human
   case (it tests the game only).
 
-## Step M4b (2026-12-20): the build DONE, its tests MET; the live rows next
+## Step M4b (2026-12-20): DONE - every row MET or decided by the user (the part `late`'s two L 17.4 ms apart ACCEPTED as measured; the HDMI row on 1 run)
 **Built** (`utility-build`): `python -m neuro motor-check OUT --card --arduino PORT --character NAME [--only PART ...]`
 (`neuro/runtime/motor_card.py`; `--card` without `--arduino` is refused - SendInput would type on this PC; a port
 another program holds is named "BUSY ... (`neuro forward`?)" and nothing is pressed). M3's script on the card's loop:
