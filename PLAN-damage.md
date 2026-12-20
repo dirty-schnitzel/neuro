@@ -714,9 +714,21 @@ Nothing of the fix built. Two measurements by subagents (Opus, medium), each re-
     against 158); exposure a kill 2.05 s (1.30), touches a minute of it 17.0 (6.6); casts a kill unchanged (Stump 3.20 / 3.08, Dark
     Stump 5.29 / 5.33); other players 1.68 / 1.40; late ticks 0.49 % (0.07), the brain p50 0.519 ms (0.405).
   - **Not determined:** whether the rise is the build or the place - nothing of the reading separates them.
-- **Where the step stands (2026-12-21): STOPPED FOR THE USER** (stop rule 4's spirit: a live run worse than the one before on touches
-  a kill). *Next action:* the user's word - an offline A/B of `damage_d6`'s ticks through D-5's brain (32b2f6e) and D-6's at the 18
-  touch moments, and / or a second live run (10 minutes, MP potions enough).
+- **Where the step stood (2026-12-21): STOPPED FOR THE USER** (stop rule 4's spirit). The user: "(a)" - the offline A/B.
+- **The A/B (a subagent; `damage\d6\ab\`: `ab.py before|after|after_drawn|live`, `report.txt`, `turned.txt`): THE PLACE, mostly.**
+  `damage_d6`'s 8,550 ticks in open loop through d77a2ce's brain (BEFORE: D-5's + 2b-1c's, `gate\replay\before_src`, byte-checked)
+  and 2bc27c4's (AFTER). Fidelity: the top-p option = the live one on 90.0 % / 89.7 % of ticks; AFTER's rows against the live
+  ones: `touch` 94.4 %, `x_end` median 0.15 px. **At 17 of the 18 touches BEFORE draws the same option at the same p (+-0.05) with
+  the same top option; of the 173 decisions the two brains' top option differs at 3-5.** The mass on options forecast to touch
+  0.192 / 0.217 (live 0.164); kinds chosen alike (in place 68 / 69, moving 41 / 38, approach 40 / 42). **The build's share, 3 of 18
+  at most:** 197.39 (the approach priced at the distance drawn: clean for where its target stood, p 0.18 -> 0.47; the target
+  walked 66 px away and the walk followed it into Stump 26 - no forecast moves a target); 51.16 and 218.16 maybe (AFTER handed the
+  hands a LONG tap, lead 0.127 s, let go before the jump key and forecast to hop ~0; the game kicked it: 44-78 px; BEFORE would have
+  handed a short one, its hop forecast 47-95 px short too). The live keys say the game kicks a tap let go up to 0.04 s BEFORE the
+  jump key and not one let go 0.065 s or more before (the run-analyst, item 1) - against `game.kick_s` 0.0225 s AFTER it, fitted on
+  the user's keyboard: on the bot's key path the kick's moment reads earlier. The place: 0.87 mobs at our height a tick (D-4 0.51),
+  exposure 2.05 s a kill (1.30), 104 s on slopes, Stump 26's 6 touches in 21 s.
+- **Where the step stands (2026-12-21): the user's word on closing it** (the report of 2026-12-21).
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
