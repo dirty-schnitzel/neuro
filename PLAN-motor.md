@@ -1585,6 +1585,125 @@ The user at this PC's keys, the second PC set up by hand before each run (one li
 - **Found:** the user's "both walk keys down" is a roll of 0.007-0.06 s, not a hold: the scripted 1.0 s is no human
   case (it tests the game only).
 
+## Step M4b (2026-12-20): the build DONE, its tests MET; the live rows next
+**Built** (`utility-build`): `python -m neuro motor-check OUT --card --arduino PORT --character NAME [--only PART ...]`
+(`neuro/runtime/motor_card.py`; `--card` without `--arduino` is refused - SendInput would type on this PC; a port
+another program holds is named "BUSY ... (`neuro forward`?)" and nothing is pressed). M3's script on the card's loop:
+`card/live.py`'s reader, `Frames`, `Viewer` (the play window), `Maps` -> `CardPerceiver`, the Pacer at 30 looks a
+second; the window finder with `lose=1` (one missed look of the bar = searched again at once; found at the same place =
+kept). F8 here = every key up and the run's end (GetAsyncKeyState). No key hook (the board's keys never come back here).
+- **(1) The guard** (`CardGuard`, the Motor's `focused()`): the link `ok`, the newest frame under 0.1 s old, the card's
+  rate over its last 300 frames by the beat (a missing frame counted: one drop does not move it; not known before 300 =
+  off) inside 59.9-60.1, the game window found at its parity. Off -> the key clock lets go of everything (it asks before
+  every write and every 0.05 s) and **the run ends** - nothing is pressed again by itself; a new run is the user's word
+  (the second PC may need the user's hands: stop rule 8).
+- **(2) L** in `motor.py` (`Motor.lateness`, 0 = the host): an open expectation is given up when its window's end + L
+  has passed; the tick's own time = now - t0 - (t + L). Nothing else of the Motor changed. In the loop: until L is
+  measured the frames' times are their arrival and **the perceiver gets none of our keys** (`track/measure.py` keeps
+  its newest 200 take-off lags: the part `late`'s 12 would teach it the card's lateness as `us.takeoff_lag_s`); from L
+  on every frame's time handed on is its arrival - L, our keys go to the tracker up to it, and the looks not later than
+  the last one handed on are passed over (2 at the switch).
+- **(3) The part `late`** (`Script(card=True)`, first after `settle`; config `MotorCheck.late_jumps` 12,
+  `host_takeoff_lag_s` 0.038, `late_band_s` 0.030-0.110, `late_takeoff_s` 0.6): each `Jump` asked once the one before
+  has landed and we stood `settle_s`; its key-down's "sent" time (keys.jsonl's `t`, the write + `link_ms`: the clock
+  the host's 0.038 was measured on - M3's `us.takeoff_lag_s`, key "sent" -> first air frame) -> the first air look's
+  arrival. L = the median less 0.038, logged, set; outside the band the run ends (stop rule 12); a jump with no take-off
+  in 0.6 s ends it (stop rule 11). `--only late` plays it alone.
+- **After any stop** (F8, the guard, the list's end): `MotorCheck.after_s` = 3 s more looks with nothing pressed (mode
+  `after`): the stop rows' "where we stand once every key is up" (not in the row's text: the row reads looks after F8).
+- ticks.jsonl: `obs.t` = the time handed on, `timings.arrival`, `timings.L`, `age_ms`, `tick_ms` (the cut + observe);
+  check.json: the host's fields + `card` (rate, L, the part `late`'s jumps, the guard's last word, the looks' numbers).
+
+**Tests** (`tests/test_motor_card.py`, 19; no board, no card):
+- **With L = 0 the Motor is today's to the digit:** `tools/brain/m4b_golden.py` wrote, on c6d6a7e before any change, the
+  real Motor's whole stream on M3's simulated game for 5 cases (seeds 1 and 7; a second unseen; the part `back`; two
+  jump presses the game ignores = 2 expectations given up): every key event's time, every gesture's anchor, casts and
+  end, the missed, the tick's own time. After `motor.py`'s change, lateness 0 and an always-true guard: identical
+  (json's exact floats). `tests/test_motor*.py`, `test_motor_check.py`, `test_m3_grade.py` unchanged: 140 green on the
+  Motor's change alone, before anything else was changed.
+- The Motor: an expectation given up at its window's end + 0.03 s with L 0, only after + 0.063 with L 0.063; the tick's
+  own time the same with the frames moved by L (to 1e-12 s: (t - L) + L is no exact float); a reaction drawn with L
+  0.063 = the one with L 0, same seed (exact).
+- **The guard** (the real Motor and clock on a fake clock, a walk key down): the frames stop (every key up 0.1 s + at
+  most a tick after the last frame), the window not found, the rate off (61.3), the link lost (each: within one tick) -
+  then everything back for 2 s: nothing pressed. Off until the card's rate is known.
+- **The part `late`** on the simulated game with a card's 0.06 s: L 0.045 + 0.06 + the look's wait - 0.038, set in the
+  Motor and the script, each jump asked after the one before landed; L outside the band (a card's 0.13) ends the run
+  with nothing down; a jump the game ignores ends it (stop rule 11).
+- **The kept replay of `20261219_002407_card` with its own keys** (the amendment's looks table and its 227 judged jump
+  presses): L from its first 12 jumps **0.0665 s**, the whole recording's 0.0633 (within 0.010: met). With L every
+  judged take-off inside its expectation's window, **227 of 227**, each by its own first air look, **none given up
+  before its frame came**; with L = 0 (shown once, then restored): **114 of 227**, the other 113 given up before their
+  frame came. The landing predicted from a confirmed take-off less the landing seen (on the key clock: its look's
+  arrival - 0.063): median **-0.0566 s** (n 162 level jumps, p10 / p90 -0.0575 / -0.0565) against the host's **-0.0533**
+  (M3's run 2, n 23, -0.086..-0.020): 3.3 ms apart, met; with L = 0 **+0.0099** (83 jumps): off by L, as asked.
+- **The card loop end to end** with stand-ins (a 60-a-second card, a board whose keys reach M3's simulated game 0.06 s
+  late, the tracker's parts on that game): `--only late jumps` -> L in the band, every tick before it at its arrival
+  and none of our keys to the perceiver, every tick after it at arrival - L, the times handed on never back, 0 missed
+  after `late`, the 3 s after with nothing down; F8 during the walk -> "stopped by F8", nothing down, standing still on
+  the looks after. The command line: `--card` without `--arduino` refused; a busy port named, nothing pressed; `--only
+  late` without `--card` refused.
+
+**The live rows, 2026-12-20 11:59-12:24 (STOPPED: two rows missed; the HDMI row not run).** The user at this PC's keys,
+Neuralz on Henesys Hunting Ground II's bottom floor; runs `C:\Users\Yoav\dev\neuro\runs\motor\m4b-live\` (15 folders).
+Three faults of the build found and fixed on the way, each with its test (commits after 028fc38): **the guard's rate**
+read 67.33 on a card at 60.01 in the first run (the arrivals came in bursts while the map loaded; counting the gaps by the
+beat took each late gap for several frames) - now 1 / the slope of a line through (the frame's number, its arrival) over
+300 frames, read again on 300 frames after the load; nothing was pressed. **F8 missed once** (the user pressed, the walk
+went on: looked at once a look, a short press fell between two) - now its own thread every 5 ms. `--late-jumps N` added:
+**the user, 2026-12-20: 2 jumps for the cable and HDMI runs** (L enters their bound at 150 px/s: 10 ms = 1.5 px).
+- **The busy port: MET.** `neuro forward` running -> "the port is BUSY - another program holds it (`neuro forward`?):
+  close it first; nothing was pressed"; no run folder. Forward closed, started again: 10 keys into Notepad, 10 shown (the user).
+- **The part `late` twice: MISSED (the two L 17.4 ms apart, the row 10).** Run 1 (12:02, `120221`): 12 of 12 take-offs,
+  key -> first air look median 114.5 ms (98-137), **L 76.6 ms**; run 2 (12:23, `122333`): 12 of 12, median 97.2 (66-136),
+  **L 59.2 ms**; both inside 30-110. Every walk run measured L too - the eleven of 12 jumps in time order: 76.6, 67.8,
+  58.5, 57.2, 54.0, 61.0, 52.0, 57.3, 62.8, 59.5, 59.2 ms (the 2-jump ones 65.5, 53.7, 68.2): L moves by ~25 ms in 20
+  minutes, run 1 the high one; "the median of 12 is good to about 5 ms" (the amendment, from one recording) does not
+  hold between runs. Run 2 was not quiet: a mob knocked us 90 px back (HP -6), its jump 2 landed on the platform above
+  (y -148, node 34) and jumps 3-12 were made there; its `place` then stopped at that platform's end (the edge rule).
+  The day's Notepad delay (M4a, 00:50-01:30): p50 70.9, p90 80.2 ms.
+- **A walk key held, the process killed (TerminateProcess, 0.7 s into the walk): MET, 3 of 3.** Moved from the last look
+  to where the next start's first looks stand: 174 / 169 / 177 px against `us.walk_speed` x (1.0 + L + 0.1) + 20 =
+  195 / 194 / 194 px.
+- **F8 during a held walk key: MET, 5 of 5** (after the fix; the missed press is the run `120947`). The key-up in the
+  Motor's log 2-8 ms after F8 was seen; the last movement 0.21-0.24 s after; 0.5-2.5 s after: 60 of 60 looks seen,
+  0 px moved, each.
+- **The serial cable pulled** (the USB-to-TTL adapter's USB plug at this PC; a first try with the wrong cable played to
+  its end, `121828`): **MET, 3 of 3.** The link lost (twice a read error, once a write timeout), the guard stopped the
+  run at its next tick, the key-up in the Motor's log 2-7 ms after; moved from the look at the stop to where we stood:
+  102 / 177 / 165 px against 195 / 193 / 195 (the board's dead-man let go 1.1-1.2 s after). Run 1: a mob hit us at
+  the same moment (HP -8, a knock-back of ~20 px), then the walk went on until the dead-man.
+- **The speed: MISSED on the share over 33.3 ms and the rate.** 30 of 7,507 looks (without the 1 of a lost tag a run)
+  over 33.3 = 4.0 in 1,000 (the bar: 1); looks a second 29.1-29.8 a run (late ticks 0.23-2.2 %). The tick's p99 26.6-28.8
+  ms a run (one short cable run 60.7: 5 of its 267) - met (31); `late` p99 0.23-0.59 ms - met. Where the 30+ fall: the
+  first 1-4 looks of every run (the GPU's first passes: fit 34, diff 18 ms) and ONE look ~4.5 s into every run with
+  `track` or `world` 30-37 ms - Python's full garbage collection, which `card/live.py` takes out with `gc.freeze`
+  (`Collections`): **left out of `motor_card.py` - the build's omission.**
+- **No key was lost** (every jump of every part `late` took off, 0 refused, 0 dead-man in every run's board line).
+- **Not run: the HDMI cable** (last; stopped before it).
+
+**The user's answers (2026-12-20, 12:27):** the part `late`'s row - "(a)": **ACCEPTED as measured** (both L inside the
+band, 24 of 24 take-offs; L moves ~25 ms between runs: each run measures its own, D3); the speed - "fix and proceed";
+the HDMI row - "ok", then **"change it to 1 run and not 3"**.
+- **The speed, again, after the fix** (9709df4: the run's own perceiver looks at 8 frames before the script's first
+  look; garbage collection frozen for the run, `card/live.py`'s `Collections`): two runs of `--only walk turns jumps
+  walk_jumps` (`123038`, `123204`; L 59.0 / 56.7 ms; 24 + 24 jump presses, every one after L confirmed): **30.0 looks
+  a second, 0 late ticks of 1,535 and 1,514, 0 of 3,046 looks over 33.3 ms; the tick's p99 27.2 / 26.6 ms, max 30.4 /
+  29.4; `late` p99 0.41 ms: MET.**
+- **The HDMI cable pulled** (at the capture card's input; `--late-jumps 2`; 1 run, the user's word; `123420`): the
+  card went on at 60 frames a second, black; the first black frame arrived between 34.849 and 34.882 s (the looks on
+  each side), the window finder lost the game, the guard stopped the run and the `right` key-up was written at 35.028 s
+  - **0.15-0.18 s after the first frame without the game (the row: 0.5 s): MET, 1 of 1.** Nothing pressed after it (the
+  run ended). The HDMI back: the card's rate 59.996 a second (7 s, nothing pressed), the game window found at (545, 0)
+  (before: (551, 12)).
+- **`bot speed`** (the whole suite on the build, 1,334 passed): tick 15.5 ms (p90 17.6) against the baseline's 18.4 -
+  not slower (the two references before it 14.5 / 14.7: no perception code changed).
+- **M4b: every row MET or decided by the user** - the part `late`'s two L 17.4 ms apart ACCEPTED as measured; the HDMI
+  row on 1 run. Found and not fixed: the card's key -> first air look in the part `late` ranged 64-137 ms within runs
+  and L 51-77 ms between runs within 30 minutes (the amendment's "good to about 5 ms" was one recording's); mobs on the
+  bottom floor near x 0-100 hit us twice (the cable run 1, the part `late` run 2) and once knocked us onto the platform
+  above (y -148): the part `late` judges every take-off of a jump key, a knock-back's too (M5's floor is to be cleared).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
 2. M1's timing gate missed with the clock as a thread: stop with the profile and the bench's numbers. The next try,

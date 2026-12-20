@@ -20,6 +20,14 @@ THE MOMENT (the user's answers, 2026-12-13): on the picture's clock the game tak
 key-down - the run's `us.takeoff_lag_s` less one frame period (the frame's age the measured lag holds); the same lag
 sits on a chord's jump key and on its attack key, so a jump-shot's rise at the attack key is the jump's curve at the
 chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's answer) is no part of it.
+THE LIP (the registry's `us.throw_lip`; PLAN-damage D-5, the user's word 2026-12-20): up a slope the ground itself
+hides a mob from the band. A mob whose floor (its node's surface at its x) is more than lip[2] px (4) higher than ours
+(our floor's surface at the x the throw is taken from) is not hit when the line from lip[0] px (28) above our feet to
+its body's middle (its feet + half its body's top) runs deeper than lip[1] px (-3: less than 3 px above it) under the
+ground of the floor under us (`Graph.outline`: its corners; off its ends the line is not judged) - `lip_pen`, the line
+sampled every 2 px as it was measured. A mob on our floor's height or lower is never refused by it. The band's every
+user takes it in: the boxes (`in_band`), a jump-shot's offsets (Combat's `aims`: a later key lifts the hand over the
+edge), the places a step looks for (Combat's `_shot_from`). With no graph that knows the floor's outline: no lip.
 
     us       seen (our tag found on this frame: else the last values stand), x, y (feet, map px), place (stand /
              air / rope), node, floor (the node under us; in the air: the one we left), facing (a belief), act;
@@ -34,8 +42,8 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              hit, nearest first: the mob's body box overlaps THE STAR'S BAND on that side (above), and its CENTRE is
              not behind our x (THE NEAR END, PLAN-utility 2b-1, kept beside the band: a mob whose centre is behind
              us is not hit by a throw to that side, however far its body reaches past us - it is the other side's
-             target, a turn; one at our x exactly is both sides'). `box`: from our x and feet NOW. Empty while we
-             are not seen.
+             target, a turn; one at our x exactly is both sides'), and THE LIP (above) does not hide it. `box`: from
+             our x and feet NOW. Empty while we are not seen.
     box_floor, rise, x_cast   WHERE A SHOT WILL BE CAST FROM (step 2): `box_floor` = the band from `x_cast` at the
              height of the floor under us (`floor_y`: standing, our feet; in the air, the surface of the floor we left at our
              x) - a ground shot's. A jump-shot has no box here: its band is asked for at every offset THE HANDS HOLD
@@ -82,7 +90,9 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              live run, 29.86 s: a tap let go 0.04 s before the jump key, 80 px travelled).
     depth(i, x0, y0, side)   how deep mob i's body is inside the band of that side from (x0, y0), px (a shot's chance
              falls over the style's margin as this gets shallow: value.chance)
-    in_band(x0, y0, side)    the mobs a throw to that side from (x0, y0) can hit, nearest first (the band, the near end)
+    in_band(x0, y0, side)    the mobs a throw to that side from (x0, y0) can hit, nearest first (the band, the near
+             end, the lip)
+    lip(i, x0, y0)           whether THE LIP hides mob i from a throw taken from (x0, y0) (arrays: Combat's)
     surface(xs)              the height (y) of the floor under us at each of those x - on a slope it changes; where the
              floor has none, or no graph is known: `floor_y` (the step away and the jump over a mob ask it: Combat)
     mob_ok   the seen live mobs (what any box is made of)
@@ -106,6 +116,7 @@ chord's offset itself. `us.cast_lag_s` (the press to the MP step: the server's a
              read off the picture); free_at: the Motor's expectation (PLAN-motor M2), None until it exists
 Step 3 adds the nodes of the area (mobs known, spawn points due, seconds from here), step 4 the drops.
 """
+import bisect
 import math
 from collections import deque
 from dataclasses import dataclass, field
@@ -117,6 +128,7 @@ from ...motor.gestures import MIN_GAP
 EMPTY_I = np.zeros(0, np.int64)
 EMPTY_F = np.zeros(0, np.float64)
 EMPTY_B = np.zeros(0, bool)
+NONE = np.False_                            # THE LIP hides none: as a mask it selects nothing (`Situation.lip`)
 ALIVE = ("live", "hit")
 INF = float("inf")
 WALK = {"left": -1, "right": 1}             # the walk keys (their own names: motor/gestures.WALK) -> the side
@@ -148,6 +160,28 @@ def band_depths(band, lo, hi, top, feet) -> np.ndarray:
     x0, x1, up, half, widen = band
     h = half + widen * (np.clip(hi, x0, x1) - x0)
     return np.where((hi >= x0) & (lo <= x1), np.minimum(feet + up + h, h - up - top), OUT)
+
+
+def lip_pen(xs, ys, ax, ay, bx, by, crests=None) -> np.ndarray:
+    """THE LIP's depth (the module's text): how deep each line (ax, ay) -> (bx, by) runs under the floor whose corners
+    are (xs, ys), left to right, px - + = under it somewhere, -inf: no point of it over the floor. Sampled as it was
+    measured (tools/brain/damage_slope_grade.pen): n = max(2, int(|bx - ax| / 2)) pieces, their inner points. The line
+    and the floor are straight between the floor's corners, so the most is at a point next to a corner where the line
+    goes from rising over the ground to falling towards it - one where the ground turns down (`crests`, x: the
+    outline's; None: every corner) - or the floor's end, or the first or the last point: only those are computed."""
+    ax, ay, bx, by = (a.ravel() for a in np.broadcast_arrays(*(np.asarray(v, np.float64) for v in (ax, ay, bx, by))))
+    if not len(ax):
+        return EMPTY_F
+    dx = bx - ax
+    n = np.maximum(2.0, np.floor(np.abs(dx) / 2.0))[:, None]
+    cx = xs if crests is None else crests
+    cx = cx[(cx > min(ax.min(), bx.min())) & (cx < max(ax.max(), bx.max()))]
+    t = np.floor((cx[None, :] - ax[:, None]) * n / np.where(dx == 0.0, 1.0, dx)[:, None])
+    k = np.clip(np.concatenate([np.ones_like(n), n - 1.0, t, t + 1.0], axis=1), 1.0, n - 1.0)
+    x = ax[:, None] + dx[:, None] * k / n
+    y = ay[:, None] + (by - ay)[:, None] * k / n
+    v = y - np.interp(x, xs, ys, left=np.nan, right=np.nan)
+    return np.where(np.isnan(v), -INF, v).max(axis=1)
 
 
 def walk_on(v0: float, force: float | None, top: float, dt: float) -> tuple:
@@ -203,7 +237,9 @@ class OurFacts:
     attack_speed: int | None = None
     band: tuple | None = None               # the star's band (the module's text): (its start, its end = the reach,
                                             # its centre line above our feet, its half height there, px a px forward)
-    level: tuple | None = None              # "at the floor's height": a mob's feet this far above .. below it, px -
+    lip: tuple | None = None                # THE LIP (the module's text): (the hand above our feet, the threshold, how
+                                            # much higher the mob's floor), px
+    level: tuple | None = None             # "at the floor's height": a mob's feet this far above .. below it, px -
                                             # the up-and-down span of the tracker's rectangle (`us.throw_box`)
     attack: str | None = None               # the attack skill (the profile's first `single` skill)
     cast_mp: int | None = None              # ... what a cast of it costs
@@ -218,8 +254,9 @@ class OurFacts:
         key = get("key.role.attack")
         bound = get(f"key.{key}") if key else None
         attack = bound.split(":", 1)[1] if bound and bound.startswith("skill:") else None
-        band, box = get("us.throw_band"), get("us.throw_box")
+        band, box, lip = get("us.throw_band"), get("us.throw_box"), get("us.throw_lip")
         return cls(**{name: get(fact) for name, fact in FACTS.items()}, band=None if band is None else tuple(band),
+                   lip=None if lip is None else tuple(lip),
                    level=None if box is None else (float(box[2]), float(box[3])),
                    attack=attack, cast_mp=get(f"skill.{attack}.mp") if attack else None,
                    buffs=tuple(get("us.buffs") or ()), attack_key=key, jump_key=get("key.role.jump"),
@@ -302,6 +339,8 @@ class Situation:
     x_turn: float | None = None
     box_turn: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     ground: object = field(default=None, repr=False)                            # the map's graph
+    lip_line: tuple | None = None                               # THE LIP's floor outline (`set_lip`)
+    _lipc: dict = field(default_factory=dict, repr=False)       # ... "mob" -> each mob's floor, "mid" -> its middle
 
     def surface(self, xs) -> np.ndarray:
         """The floor's own height at each x (the module's text)."""
@@ -337,7 +376,74 @@ class Situation:
         dy = self.mob_y - y0
         lo, hi = (d + left, d + right) if side > 0 else (d - right, d - left)
         i = np.flatnonzero(self.mob_ok & (d >= 0) & (band_depths(self.f.band, lo, hi, dy + top, dy) >= 0))
+        if len(i) and self.lip_line is not None:
+            i = i[~self.lip(i, float(x0), float(y0))]
         return i[np.argsort(d[i], kind="stable")]
+
+    def set_lip(self) -> None:
+        """THE LIP's own facts of this tick (the module's text; Look.of calls it before the boxes): `lip_line` = the
+        outline of the floor under us (`Graph.outline`), None when there is no lip to ask - no fact, no graph that
+        knows the floor's outline -, and every mob's floor (its node's surface at its x; NaN: on none) and its body's
+        middle."""
+        line = getattr(self.ground, "outline", None)
+        ol = self.lip_line = None if self.f is None or self.f.lip is None or line is None else line(int(self.floor))
+        if ol is None:
+            return
+        nodes = set(self.mob_node.tolist())
+        if len(nodes) == 1:                     # (the usual: every mob on one floor)
+            o = line(nodes.pop())
+            mob = np.full(len(self.mob_x), np.nan) if o is None else \
+                np.interp(self.mob_x, o[0], o[1], left=np.nan, right=np.nan)
+        else:
+            mob = np.full(len(self.mob_x), np.nan)
+            for node in nodes:
+                o = line(node)
+                if o is not None:
+                    k = self.mob_node == node
+                    mob[k] = np.interp(self.mob_x[k], o[0], o[1], left=np.nan, right=np.nan)
+        self._lipc["mob"] = mob
+        self._lipc["mid"] = self.mob_y + self.mob_body[:, 1] / 2.0
+
+    def lip(self, i, x0, y0, want=None) -> np.ndarray:
+        """THE LIP (the module's text): True where mob i is hidden from a throw taken from (x0, y0) - our x and our
+        feet where the game takes the attack key - by the ground of the floor under us. `i`, `x0`, `y0` and `want`
+        (only where it is True is the lip asked) broadcast together; one place (the boxes): `i` an array, the rest
+        numbers. Arrays: NONE (False) when it hides none - a mask that selects nothing."""
+        ol = self.lip_line
+        if ol is None:
+            return NONE
+        hand, theta, higher = self.f.lip
+        if want is None and type(x0) is float and type(y0) is float:
+            xl, yl = ol[3], ol[4]                       # our floor's height at x0 (off its ends: `floor_y`)
+            k = bisect.bisect_right(xl, x0)
+            ours = yl[-1] if x0 == xl[-1] else self.floor_y if k == 0 or k == len(xl) else \
+                yl[k - 1] + (x0 - xl[k - 1]) * (yl[k] - yl[k - 1]) / (xl[k] - xl[k - 1])
+            up = self._lipc["mob"][i] < ours - higher   # (NaN: on no floor)
+            if not up.any():
+                return up
+            up = np.flatnonzero(up)
+            out = np.zeros(len(i), bool)
+            ii = i[up]
+            out[up[lip_pen(ol[0], ol[1], x0, y0 - hand, self.mob_x[ii], self._lipc["mid"][ii], ol[2]) > theta]] = True
+            return out
+        ours = np.interp(x0, ol[0], ol[1], left=self.floor_y, right=self.floor_y) - higher
+        mob = self._lipc["mob"][i]
+        if not (mob < ours.max()).any():                # no mob higher than our floor anywhere asked
+            return NONE
+        up = mob < ours                                 # (NaN: on no floor)
+        if want is not None:
+            up = up & want
+        if not up.any():
+            return NONE
+        i, x0, y0 = np.asarray(i, np.int64), np.asarray(x0, np.float64), np.asarray(y0, np.float64)
+        shape = np.broadcast_shapes(i.shape, x0.shape, y0.shape)
+        at = np.nonzero(np.broadcast_to(up, shape))
+        ii = np.broadcast_to(i, shape)[at]
+        pen = lip_pen(ol[0], ol[1], np.broadcast_to(x0, shape)[at], np.broadcast_to(y0, shape)[at] - hand,
+                      self.mob_x[ii], self._lipc["mid"][ii], ol[2])
+        out = np.zeros(shape, bool)
+        out[tuple(a[pen > theta] for a in at)] = True
+        return out
 
 
 class KeyBelief:
@@ -572,6 +678,7 @@ class Look:
                     i = np.flatnonzero(alive & (dy >= f.level[0]) & (dy <= f.level[1]) & (adx <= f.reach + body[:, 0]))
                     s.level = i[np.argsort(adx[i], kind="stable")]
                 s.rise = f.rise(self.off_s)     # the jump's curve at the chord's median offset (the lags cancel)
+                s.set_lip()
                 same = s.floor_y == s.y and s.x_cast == s.x
                 for side in (-1, 1):
                     s.box[side] = s.in_band(s.x, s.y, side)

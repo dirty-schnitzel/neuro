@@ -603,6 +603,69 @@ def test_the_stars_band_begins_ahead_of_us_and_widens_to_the_reach():
                                                                         # its top (40 px up from its feet) inside
 
 
+# ---- THE LIP (PLAN-damage D-5; the user, 2026-12-20: "build the lip at -3"): the capture's own casts ------------------
+# `20261218_001422_1#0` (JenkinsJob2, Keen Eyes 9: a throw reaches 330 px) on Perion Street Corner's ground, our feet
+# and every mob where the game took the attack key (`damage\d5\parts\lip.txt`; pen = how deep the line from the hand
+# runs under the ground, as measured there). The mobs are Stumps' size: 31 px to each side, 51 px tall.
+JJ2_330 = "recorded/JenkinsJob2-2026-12-12"
+PERION = 10004040
+LIP_KIND = 130100
+
+
+@pytest.fixture(scope="module")
+def perion():
+    from neuro.track.graph import Graph
+    return Graph.for_map(PERION, ROOT / "assets" / "mcw", edges=False)
+
+
+def lip_box(perion, us, side, mobs, lip=True):
+    """The ids in the box to `side` with us standing at `us` (x, feet y) and `mobs` [(id, x, feet y)] where they stood
+    on the capture; lip=False: the band alone (the fact taken away)."""
+    look, f = look_for(JJ2_330, graph=perion)
+    f.put(f"mob.{LIP_KIND}.body_box", [-31, -51, 31, 0], "px around the feet", "test")
+    if not lip:
+        f.put("us.throw_lip", None, "px", "test: the band alone")
+    x, y = us
+    node = int(perion.place(np.array([x]), np.array([y])).node[0])
+    ms = [a_mob(i, mx, y=my, kind=LIP_KIND, node=int(perion.place(np.array([mx]), np.array([my])).node[0]))
+          for i, mx, my in mobs]
+    s = look.of(1.0, dict(US, x=x, y=y, node=node, from_node=node, facing=side), ms, [], [], 2.0, 2.0)
+    return [int(s.mob_id[i]) for i in s.box[side]]
+
+
+def test_the_lip_refuses_the_captures_dry_casts_up_the_slope(perion):
+    """The four dry casts the lip explains (pen +2.0 .. +3.6: the line from the hand runs under the slope's edge): the
+    band alone holds their mob, the lip does not - also the second live mob in the band of 533.14 and 535.01."""
+    cases = (((-580.0, 2061.0), -1, [(119, -915.0, 2025.0)]),                          # 489.80, pen +3.0
+             ((-577.0, 2063.0), -1, [(119, -854.0, 2025.0)]),                          # 491.42, pen +3.1
+             ((1461.0, 2012.0), 1, [(132, 1748.0, 1940.0), (135, 1777.0, 1921.0)]),    # 533.14, +2.0 / -0.6
+             ((1469.0, 2007.0), 1, [(132, 1674.0, 1965.0), (135, 1711.0, 1964.0)]))    # 535.01, +2.0 / +3.6
+    for us, side, mobs in cases:
+        assert lip_box(perion, us, side, mobs, lip=False) == [m[0] for m in mobs], us
+        assert lip_box(perion, us, side, mobs) == [], us
+
+
+def test_the_lip_keeps_the_users_hits_up_the_slope_but_the_one_the_table_loses(perion):
+    """The user's hits up the slope at pen -3.0 .. -4.0 stay in the box; 521.36 (pen -2.4) is the one hit of 117 the
+    lip at -3 loses (`lip.txt`)."""
+    kept = (((-589.0, 2055.0), -1, (119, -813.0, 2025.0)),                             # 492.49, pen -3.2
+            ((-591.0, 2054.0), -1, (119, -806.0, 2025.0)),                             # 493.81, pen -4.0
+            ((-591.0, 2054.0), -1, (119, -802.0, 2025.0)),                             # 494.87, pen -4.0
+            ((1758.0, 1934.0), 1, (138, 2035.0, 1905.0)))                              # 551.78, pen -3.0
+    for us, side, mob in kept:
+        assert lip_box(perion, us, side, [mob]) == [mob[0]], us
+    us, mob = (589.0, 2054.0), (128, 915.0, 2025.0)                                    # 521.36, pen -2.4
+    assert lip_box(perion, us, 1, [mob], lip=False) == [128] and lip_box(perion, us, 1, [mob]) == []
+
+
+def test_the_lip_never_refuses_a_mob_on_our_own_floors_height_or_lower(perion):
+    """A mob on the flat at our height, and one down the slope (492.49 turned round: we stand where its mob stood and
+    throw down at the place we threw from) - the lip asks only of a mob whose floor is more than 4 px higher."""
+    flat = lip_box(perion, (-813.0, 2025.0), -1, [(1, -1013.0, 2025.0)])                # the level floor at 2025
+    assert flat == [1]
+    assert lip_box(perion, (-813.0, 2025.0), 1, [(2, -589.0, 2055.0)]) == [2]           # 30 px lower, down the slope
+
+
 def test_in_the_air_the_floor_is_the_one_we_left_and_an_unseen_us_keeps_no_box():
     look, _ = look_for("JenkinsJob2")
     us = dict(US, place="air", node=12, from_node=7)

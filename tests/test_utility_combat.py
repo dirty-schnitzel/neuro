@@ -919,6 +919,28 @@ def test_a_mob_on_a_platform_above_close_by_is_reached_by_the_late_offsets():
     assert spans(a_mob(1, 1250.0))[0] == (0.007, 0.19)                          # on our floor, far out: every offset
 
 
+def test_the_lip_takes_the_early_offsets_from_a_jump_shot_up_the_slope():
+    """PLAN-damage D5: "D3's spans take it in: a later key lifts the hand over the edge". The capture's 491.42 (a dry
+    ground shot, pen +3.1: test_utility's lip cases) as a jump-shot in place: the band alone reaches the Stump from the
+    first offsets; with the lip the span begins where the jump has lifted the hand over the slope's edge."""
+    from neuro.track.graph import Graph
+    from test_utility import JJ2_330, PERION, ROOT
+    g = Graph.for_map(PERION, ROOT / "assets" / "mcw", edges=False)
+    us = (-577.0, 2063.0)
+    node = int(g.place(np.array([us[0]]), np.array([us[1]])).node[0])
+    got = {}
+    for lip in (False, True):
+        c, look, f = rig(JJ2_330, graph=g, hands=hands_with(*EVEN))
+        if not lip:
+            f.put("us.throw_lip", None, "px", "test: the band alone")
+        mob = a_mob(1, -854.0, y=2025.0, kind=STUMP, node=node)
+        s = see(look, mobs=[mob], facing=-1, x=us[0], y=us[1], node=node, from_node=node)
+        a = c.aims(s).get((PLACE, -1), ())
+        got[lip] = (a[0].lo, a[0].hi) if a else None
+    assert got[False] is not None and got[False][0] == 0.007            # the band alone: from the first offsets
+    assert got[True] is not None and got[True][0] > got[False][0] and got[True][1] == got[False][1]
+
+
 def test_a_tenth_of_the_hands_offsets_must_reach_it():
     """Under a tenth the hand has too few instances to draw from: the mob is no target of that shot."""
     low = a_mob(1, 1110.0, kind=LOW)

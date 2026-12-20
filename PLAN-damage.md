@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-19 22:40
-- **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, a 1-px grid's tie-break on a plateau (-3..+2); the step's own tool fits 0, which misses; thin footage ("Step D-5, measured", "Where the step stands", the manager's re-check)
+- **Updated:** 2026-12-20
+- **Now:** D-5 CLOSED 2026-12-20 - the lip at -3 built and committed (579592f); the arena's brain p50 (+0.085 ms, 19 of 60 runs over 0.6) accepted as measured by the user ("Step D-5, the build")
 - **Running:** nobody
-- **Waiting on the user:** 1. D-5's slopes footage: (a) record again - the user asked 2026-12-19 for a simpler drill, PROPOSED under "Footage asked of the user" (15 sets, about 60 casts, label `slope-drill`), to OK and record; (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
-- **Blocked by:** footage, if the user chooses (a)
-- **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
-- **Next:** D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
+- **Waiting on the user:** 1. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs - its arena row reads D-3's 0.838 / 0.203 / 0.196, which D-5 moved to 0.882 / 0.201 / 0.195
+- **Blocked by:** nothing; D-6 waits for PLAN-utility's step 2b-1c (hits a kill)
+- **Needs:** nothing now; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
+- **Next:** PLAN-utility's 2b-1c (the hits a kill, Opus high, its prompt in that plan), then D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
 - **Touches other plans:** PLAN-utility (the same brain code and style file; its 2b-2 waits for this plan and holds three of D-4's findings); PLAN-dashboard takes `utility-build` in at each of its steps' start
-- **Done:** D-1, D-2, D-3, D-4 (reports: still in this file; to `docs/plans/damage/` on the user's word)
+- **Done:** D-1, D-2, D-3, D-4, D-5 (reports: still in this file; to `docs/plans/damage/` on the user's word)
 <!-- /status -->
 
 ## Decisions in force
@@ -24,7 +24,10 @@
 - **D-4's six findings:** 3 and 5 are step D-6; 1, 2 and 4 are on PLAN-utility's 2b-2 list, the casts a kill at Lucky Seven 4 first; 6 is fixed (2026-12-18, "close d4, 3 and 5 become d6").
 - **The style's casts a kill and reach are Lucky Seven 1's** until 2b-2 refits them: a step's live numbers carry that ("Step D-4, the reading").
 - **The slope's facts change only on the user's word**, after they have seen the numbers (D-5's row and prompt).
+- **The lip rule is built at -3, with no new footage** (the user, 2026-12-20, after the re-check's numbers: "let's skip it alltogether and go with (b) build the lip at -3"). The slope drill and the `star-shape` parts A-E are no longer asked. The manager had advised recording again (-3 is a tie-break; 4 dry casts at 2 mobs).
+- **The hits a kill are amended before D-6** (the user, 2026-12-20: "accepted your proposal"): PLAN-utility's step 2b-1c. Its close may move this plan's references.
 - **The brain's cost line is 0.6 ms p50** since the dashboard's merge (the user, 2026-12-19; commit 54891fc): it replaces the 0.5 of "Steps".
+- **The lip's cost is accepted as measured** (the user, 2026-12-20, "(a)"): the arena's p50 0.56-0.57 (the median of runs; today's before it 0.48), 19 of 60 runs over 0.6; the open loop 0.27-0.51. The open loop's and the arena's references are unchanged by D-5 but for the arena's touches a kill: 0.882 / 0.201 / 0.195 on 20 seeds ("Step D-5, the build").
 
 **APPROVED by the user 2026-12-17 with three corrections ("The user's answers"); where each step stands: the status
 block above.** Written by the damage plan
@@ -502,6 +505,49 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
   - *Outside the plan:* the user's settings file gained read-only allow rules and two extra folders (`C:\Users\Yoav\dev\neuro\runs`,
     `F:\dev\maple-corpus\work`) on 2026-12-18, after an executor asked about ten times; whether that cured it is not known.
 
+### Step D-5, the build (2026-12-20): CLOSED - every row MET but the brain's cost in the arena, ACCEPTED as measured by the user; committed 579592f (`damage\d5\build\`)
+- **The build, tests first** (5 new, 4 seen failing on the band alone; the 5th - a mob on our floor's height or lower is never
+  refused - cannot fail before it): `THROW_LIP = (28.0, -3.0, 4.0)` and `us.throw_lip` beside `us.throw_band` (`track/facts.py`,
+  the sentence of "For the user"); `Graph.outline` (a chain's corners, its crests; footholds join end to end on all 396
+  maps); `situation.py`: `lip_pen` (sampled every 2 px as measured - only the samples next to a crest or an end, exact),
+  `Situation.set_lip` / `lip`, read in every box (`in_band`); `combat.py`: a jump-shot's offsets (`aims`: 491.42 as a jump-shot
+  in place, the span 0.007-0.19 -> 0.03-0.19 - a later key lifts the hand over the edge) and the step's places (`_shot_from`).
+  The floor is the graph's node; it gives the measurement's chain surface to 1e-12 px on all 474 of the capture's mob lines.
+- **2. Offline (`damage_d5_build.py`, labels d5 and v3, nothing re-built): MET, identical to the measurement cast for cast**
+  (0 verdicts and 0 mobs in the band differ). The capture: 6 of the 7 dry casts up the slope explained, 1 of 117 hits lost
+  (521.36, pen -2.41). The bot's: 28 of the 50 dry casts up a slope, 106 of 109 hits kept, no other hit of any family lost;
+  one tracker-only hit (`hit-trk`, utility_step2 62.47, pen -2.67) is lost by both.
+- **3. The references:**
+  | Row | Result | |
+  |---|---|---|
+  | M1b's rows (a subagent; 13 stored files backed up, restored, hash-checked) | identical; the only new event in the five events pickles is the `us.throw_lip` fact, which no row reads | MET |
+  | Open loop beside 428 / 457 / 329 (471) | 428 / 457 / 329 (471) | MET |
+  | Arena, 20 seeds, touches a kill beside 0.838 / 0.203 / 0.196 | **0.882** / 0.201 / 0.195 | reported |
+  | Arena, seeds 1-3: stuck, falls, early, rhythm, casts at nothing | 0, 0, 0, met, <= 0.047 | MET |
+  | Arena, 20 seeds: falls | **2** (the reference seed 11, the final state seed 15; D-3: 0) | reported |
+  | The brain's p50 <= 0.6 ms | the open loop 0.27-0.51; **the arena: 19 of 60 runs over 0.6** (medians of the runs 0.615 / 0.584 / 0.556) | **MISSED in the arena** |
+  | The whole suite; `bot speed` | 1,341 passed; tick 15.3 ms (p90 17.9) beside 14.7 - perception untouched, the bench replays brain v2: the machine | MET |
+- **The cost, A/B in the same conditions** (arena seeds 1-5, five runs at once, today's commit in a detached worktree, run
+  alternately): today's 0.476 / 0.486 (the slowest run 0.538 / 0.534), the build 0.562 / 0.575 (0.630 / 0.609): **+0.085 ms**.
+  The lip with its fact off, the same build and seed: 0.53-0.56 against 0.64-0.65. Cut by the build from +0.23 (its first
+  form) to +0.085 without a decision moving (the 5-seed touches identical through every version): the mob floors once a tick,
+  a scalar path for the boxes, the crests. What is left, a tick: `set_lip` ~8 us, three box calls ~6 us each, `aims`' call
+  ~12 us + the line tests ~20 us (in a third of the ticks: up to 760 lines). On Perion's long floor nearly every tick has a mob
+  higher than our floor's low point; on a flat map the lip costs one check a call.
+- **The two falls are D-2's hole** (2b-2's list; `fall_ref11.txt`, `fall_final15.txt`): a moving jump-shot chosen 171 / 228 px
+  from the floor's end (the margin wants 122 / 165), then the hands' drawn gap walked 0.7 s before the take-off and the hop
+  went off the end. The lip only changed the path that led there.
+- **JenkinsJob2's touches a kill +0.044 in the arena**: not looked into. The arena's game hits by the band alone (tests/arena.py
+  `_in_band`), so a shot the lip refuses up a slope would have hit there - the arena now prices the lip as lost shots.
+- **Found, not fixed:** `Graph.surface_y` gives ~-2.5e11 instead of NaN a fraction of a px past a chain's right end (node 54 at
+  2543.25; `Situation.surface` and Combat's `_shot_from` / `arc` read it; the lip does not). A Notepad process with ~36 h of CPU
+  time on the machine (not touched).
+- **For the user:** (a) accept the arena's p50 as measured (the open loop and the cost test stay under 0.6; +0.085 ms on a
+  sloped floor) and commit; (b) a further cut first (the in-place offsets are monotone in the rise: one line test a row
+  instead of one an offset - not built); (c) move the line. And whether the arena's game should know the lip.
+- **ANSWERED by the user 2026-12-20: "(a)" - the arena's p50 accepted as measured; the build COMMITTED and pushed (579592f).**
+  D-5 is CLOSED. Not answered: whether the arena's game should know the lip (JenkinsJob2's +0.044 there).
+
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
 rates are not the game's (1.52 a kill there, 0.69 live). (3) A number that must move to pass a gate goes back to the fit, never
@@ -538,7 +584,7 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
      walking at it from two or more Stump widths away and 5 starting still, right beside it (under one width, 35-45 px: where the bot
      stood at six of D-3's seven jumps, all forecast to touch). In the second five the user does what they would really do, a step back first included.
    - **The drill, simplified on the user's request (2026-12-19: "one side only, just mirror", "less passes for the same hit", "break down
-     by where I stand and where the mob is", "I don't mind hurting the quality here a little bit"). PROPOSED by the manager, not yet OK'd;
+     by where I stand and where the mob is", "I don't mind hurting the quality here a little bit"). **DROPPED 2026-12-20, never recorded: the user chose to build the lip at -3 ("Decisions in force").** It was PROPOSED by the manager;
      it replaces A-E for D-5's second recording.** Label `slope-drill` (`--label thief --label slope-drill`). A set = ONE mob, up to 4 casts
      from one standing spot: 2 ground shots, 2 jump-shots straight up; each its own press, a second apart, a second still before the
      first; only one mob within reach; F12 before a set (the record's note key; whether D-5's tools read it: not checked). Either slope
@@ -640,6 +686,22 @@ px; answer 5's arithmetic 22 / -6 / -34). And what the user really did starting 
 5. FOR THE USER, before any build: the numbers, the sheet, and the proposed lines of the facts beside `us.throw_band`. On the user's word:
 the build, tests first, then M1b's rows, the arena (20 seeds: 0.838 / 0.203 / 0.196) and the open loop (428 / 457 / 329) again, the whole suite,
 `bot speed` (14.5 ms), commit, push. The numbers under a new 'Step D-5' in the plan, the `handoff` skill."
+**D-5, the build (the user, 2026-12-20: "let's skip it alltogether and go with (b) build the lip at -3"; Opus, high).** "Work in the
+`utility-build` worktree (python: the main folder's `.venv`). `git fetch`, `git status` first: not clean, stop. Read PLAN-damage.md: the status
+block, 'Decisions in force', 'Step D-5, measured' whole (the manager's re-check at its end included), D-5's row, the stop rules; `tools/brain/
+damage_slope.py`'s docstring. No new footage and no refit: the lip is -3, the user's decision, known to rest on 4 dry casts at 2 mobs.
+1. THE FACT, test first and seen failing: beside `us.throw_band` in `track/facts.py`, `THROW_LIP = (28.0, -3.0, 4.0)` with the sentence of
+'Step D-5, measured' ('For the user'), read in `situation.py`'s boxes with `surface`; a mob on our own floor or lower is never refused by it.
+The tests: the capture's lip cases by their numbers (overs at pen +2.0 .. +3.6 refused; the user's hits at -2.4 .. -4.0 kept but the one the
+table loses), a mob on the flat, a mob down a slope.
+2. OFFLINE, the same casts as the measurement (`damage_slope.py`, labels `d5` and `v3`, nothing overwritten: a new label): through the built
+code the user's capture loses at most 1 of its 117 hits and explains 6 of the 7 dry casts up the slope; of the bot's 50 dry casts up a slope
+at least 28 are no longer offered and no bot hit is lost (106 of 109 stay). A number that differs from the measurement's: stop, say why.
+3. THE REFERENCES AGAIN: M1b's rows identical; the arena on 20 seeds beside 0.838 / 0.203 / 0.196 and its other rows on seeds 1-3; the open
+loop beside 428 / 457 / 329 (a row under its reference: stop with the casts that moved - the manager's line, for the user); the brain's p50
+<= 0.6 ms; the whole suite; `bot speed` beside 14.7 ms. Then commit, push.
+Not in this step: part E's finding (the jump's forecast holds the mob still), the lip on a step (the drill's part B was never recorded).
+The numbers under a new 'Step D-5, the build' in the plan; the `handoff` skill."
 **D-6 (after D-5; its gate needs the user's OK first).** "The same start; D-5 must be closed. Read also 'Step D-4, the reading' (the steps, (A) and (B), the
 touches by who closed the gap) and `runs\v2\damage_d4\analyst\d4_tables.txt`, `d4_step_hop.txt`, `d4_turn_taps.txt`, `obs\`. Tests first, each seen
 failing. 1. THE TICK RECORD: `x_turn`, `x_move`, `x_back` and the turn mark, written by the hunt loop. 2. MEASURE, before any fix: D-4's ticks

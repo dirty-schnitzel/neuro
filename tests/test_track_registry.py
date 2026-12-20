@@ -188,6 +188,17 @@ def test_the_stars_band_is_a_fact_beside_the_throws_box():
     assert character("JenkinsJob")[0]["us.throw_band"] is None          # a polearm throws nothing
 
 
+def test_the_lip_is_a_fact_beside_the_stars_band():
+    """PLAN-damage D-5 (the user, 2026-12-20: "build the lip at -3"): `us.throw_lip` = (the hand's height above our
+    feet, the threshold, how much higher the mob's floor must be), px - refit on the `star-shape` capture."""
+    f, _ = character(JJ2_REF)
+    assert f["us.throw_lip"] == [28.0, -3.0, 4.0]
+    b = f.fact("us.throw_lip")
+    assert "D-5" in b.source and "star-shape" in b.source
+    assert F.base()["us.throw_lip"] is None                             # no profile: no throw
+    assert character("JenkinsJob")[0]["us.throw_lip"] is None           # a polearm throws nothing
+
+
 def test_a_buff_cast_and_its_end_are_fact_events_for_everything_that_follows_from_it():
     """Haste cast and run out = two `fact` events for each of speed, walk, climb, hop (and the jump's); a Booster's
     for the swing; a cast again while it runs only moves its end."""

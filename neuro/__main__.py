@@ -183,9 +183,14 @@ def main(argv=None) -> int:
                     "gate of M3 is measured so")
     mc.add_argument("--arduino-tick", type=float, default=0.0, metavar="MS", help=ARDUINO_TICK_HELP)
     from .runtime.motor_check import PARTS
-    mc.add_argument("--only", nargs="+", default=None, choices=PARTS, metavar="PART",
+    mc.add_argument("--only", nargs="+", default=None, choices=PARTS + ("late",), metavar="PART",
                     help="play only these parts of the list (with the settling, the placing and the end they need): "
-                    + ", ".join(PARTS))
+                    + ", ".join(PARTS) + "; with --card also `late` (it comes first in every --card run)")
+    mc.add_argument("--late-jumps", type=int, default=None, metavar="N", help="--card: the part `late`'s jumps (default "
+                    "config MotorCheck.late_jumps, 12; the user, 2026-12-20: 2 for M4b's cable and HDMI runs)")
+    mc.add_argument("--card", action="store_true", help="PLAN-motor M4b: the game on the SECOND PC - the keys through "
+                    "the board (--arduino PORT: its USB plug in that PC), the picture through the capture card; no window "
+                    "of this PC is used; F8 here stops it; `neuro forward` must be closed (it holds the port)")
     fw = sub.add_parser("forward", help="your keyboard types on ANOTHER PC, the one the Arduino's USB plug is in "
                         "(no game window, no bot; forward.py run_remote): Print Screen = off / on, Ctrl+C = quit while off; "
                         "the mouse is not forwarded. On one PC use serve --arduino PORT --forward-keys")
@@ -240,6 +245,9 @@ def main(argv=None) -> int:
         try:
             leo = Leonardo(a.arduino, tick_ms=a.arduino_tick)
         except Exception as e:
+            if "PermissionError" in repr(e) or "Access is denied" in str(e):    # (pyserial's word for a held port)
+                ap.error(f"--arduino {a.arduino}: the port is BUSY - another program holds it (`neuro forward`?): "
+                         f"close it first; nothing was pressed ({e})")
             ap.error(f"--arduino {a.arduino}: {e}")
         keyboard.use_sender(leo)
         atexit.register(lambda: (leo.close(), print(leo.stats())))
@@ -293,6 +301,9 @@ def main(argv=None) -> int:
         cfg.safety.hp_stop, cfg.perception.map_id = a.hp_stop, a.map
         to = (int(a.to[0]), a.to[1] if len(a.to) > 1 else None) if a.to else None
         return goto(a.out, cfg, a.seconds, to, focus=not a.no_focus, frames_every=a.frames_every, seed=a.seed)
+    if a.cmd == "motor-check" and a.card and not a.arduino:
+        ap.error("--card sends its keys through the board on the second PC: add --arduino PORT (SendInput would type "
+                 "on this PC)")
     if a.cmd == "motor-check":
         from .config import Config
         from .keyboard import validate
@@ -316,7 +327,17 @@ def main(argv=None) -> int:
         if a.seconds is not None:
             cfg.check.seconds = a.seconds
         if a.only:
+            from .runtime.motor_check import phases_of
+            try:
+                phases_of(tuple(a.only), a.card)
+            except ValueError as e:
+                ap.error(f"--only: {e}")
             cfg.check.only = tuple(a.only)
+        if a.late_jumps is not None:
+            cfg.check.late_jumps = max(1, a.late_jumps)
+        if a.card:
+            from .runtime.motor_card import card_check
+            return card_check(a.out, cfg, frames_every=a.frames_every, video=a.video)
         return motor_check(a.out, cfg, focus=not a.no_focus, frames_every=a.frames_every, video=a.video)
     if a.cmd == "assets":
         from .gamedata import EXPORT, ROOT, build

@@ -26,6 +26,15 @@ the gate is calculated from the profile in use, none is written here). The list 
                  twice - about half the reach)
     end          nothing asked; nothing may be down
 
+THROUGH THE CARD (`--card`, PLAN-motor M4b: the game on the second PC, seen only through the capture card -
+runtime/motor_card.py's loop) the list begins with one more part, after `settle`:
+
+    late         12 jumps in place (`MotorCheck.late_jumps`), each asked once the one before has landed: L = the median
+                 of key -> first air look (the key's "sent" time, the look's arrival) less the host's own
+                 (`host_takeoff_lag_s`). Set for the rest of the run (`lateness`, `Motor.lateness`): from then on every
+                 frame's time handed on is its arrival - L. Outside `late_band_s` the run ends there (stop rule 12); a
+                 jump with no take-off in `late_takeoff_s` ends it too (stop rule 11: the picture shows no key's effect)
+
 Between two parts a drawn pause; a part begins once we are seen standing. Before a part that casts, MP under what
 its casts cost -> an MP potion first (`Tap("mp")`), else it is said and the part runs (the grader counts only the
 presses made with MP for a cast).
@@ -99,14 +108,16 @@ class View:
     floor_right: float | None = None
 
 
-def phases_of(only=()) -> tuple:
+def phases_of(only=(), card: bool = False) -> tuple:
     """The list as played: every part, or only the parts named (config MotorCheck.only) with settle, place and end,
-    in the list's order. A name that is no part -> ValueError."""
-    if not only:
-        return PHASES
+    in the list's order; through the card (`card`) the part `late` after `settle` (`only` may name it alone). A name
+    that is no part -> ValueError."""
+    named = tuple(only)
+    only = tuple(p for p in only if not (card and p == "late"))
     if bad := sorted(set(only) - set(PARTS)):
         raise ValueError(f"no such part of the list: {', '.join(bad)} (the parts: {', '.join(PARTS)})")
-    return tuple(p for p in PHASES if p in only or p not in PARTS)
+    out = PHASES if not named else tuple(p for p in PHASES if p in only or p not in PARTS)
+    return out[:1] + ("late",) + out[1:] if card else out
 
 
 class Script:
@@ -114,9 +125,13 @@ class Script:
     "not started: ...", "stopped: ..."). `motor`: a Motor with a style; `check`: config.MotorCheck; `hz`: the
     Humanizer the waits are drawn from; `cost`: the attack skill's MP a cast; `say(line)`: the log."""
 
-    def __init__(self, motor, check, hz, cost: int, say):
+    def __init__(self, motor, check, hz, cost: int, say, card: bool = False):
         self.m, self.c, self.hz, self.cost, self.say = motor, check, hz, cost, say
-        self.list = phases_of(check.only)
+        self.card = card
+        self.list = phases_of(check.only, card)
+        self.lateness: float | None = None      # L, once the part `late` has measured it (the card)
+        self.late: dict | None = None           # the part `late` as played
+        self._downs: list = []                  # our jump key-downs' "sent" times (the keys handed to `step`)
         self.v: View | None = None
         self.status: str | None = None
         self.i, self.attempt, self.gen = 0, 1, None
@@ -137,9 +152,13 @@ class Script:
         return self.list[self.i] if self.i < len(self.list) else "done"
 
     # ---- once a tick -----------------------------------------------------------------------------------------
-    def step(self, v: View) -> bool:
+    def step(self, v: View, keys=None) -> bool:
+        """`keys`: our key events sent since the last call (`motor.tick`'s; the part `late` times its jumps by them)."""
         if self.status is not None:
             return False
+        if keys:
+            jk = self.m.roles.get("jump")
+            self._downs += [k["t"] for k in keys if k["key"] == jk and k["down"]]
         self.v = v
         self._see(v)
         if not v.seen:
@@ -349,6 +368,66 @@ class Script:
     def _place(self):
         yield from self._walk_to(self.start_x, "the list's start")
 
+    def _late(self):
+        """The card's lateness L from `late_jumps` jumps in place (the module's text)."""
+        c = self.c
+        jumps = []
+        self.late = {"n": c.late_jumps, "jumps": jumps, "L": None}
+        for i in range(c.late_jumps):
+            yield from self._standing()
+            h = self._play(G.Jump(None, False))
+            if h.refused:
+                self.m.release_all()
+                self.status = f"stopped: the part `late`'s jump {i + 1} was refused ({h.why})"
+                self.say(self.status)
+                return
+            j = {"asked": round(self.v.t, 4)}
+            jumps.append(j)
+            n0 = len(self._downs)
+            while len(self._downs) == n0:               # its key-down, as the clock sent it
+                yield
+            key, prev = self._downs[n0], None
+            j["key"] = round(key, 4)
+            while True:
+                v = self.v
+                if v.seen and v.place == "air" and prev is not None and prev.place == "stand" and v.t > key:
+                    j["air"], j["lag"] = round(v.t, 4), round(v.t - key, 4)
+                    break
+                if v.t - key > c.late_takeoff_s:
+                    self.m.release_all()
+                    self.status = (f"stopped: the jump key at {key:.3f} s (the part `late`'s jump {i + 1}) showed no "
+                                   f"take-off in {c.late_takeoff_s:g} s - a key the picture must show and does not "
+                                   "(stop rule 11) -> every key up")
+                    self.say(self.status)
+                    return
+                prev = v if v.seen else prev
+                yield
+            while not (self.v.seen and self.v.place == "stand"):
+                yield
+            j["landed"] = round(self.v.t, 4)
+            self.say(f"the part `late`: jump {i + 1}: key {key:.3f} s -> first air look {j['air']:.3f} s "
+                     f"({1000 * j['lag']:.0f} ms)")
+        lags = sorted(j["lag"] for j in jumps)
+        med = statistics.median(lags)
+        L = med - c.host_takeoff_lag_s
+        self.late.update(L=round(L, 4), took_off=len(lags), median_s=round(med, 4), min_s=lags[0], max_s=lags[-1])
+        lo, hi = c.late_band_s
+        line = (f"the card's lateness L = {1000 * L:.1f} ms: key -> first air look median {1000 * med:.1f} ms (min "
+                f"{1000 * lags[0]:.0f}, max {1000 * lags[-1]:.0f}; {len(lags)} jumps) less the host's "
+                f"{1000 * c.host_takeoff_lag_s:.0f}")
+        if not lo <= L <= hi:
+            self.late["L"] = None
+            self.late["measured"] = round(L, 4)
+            self.m.release_all()
+            self.status = (f"stopped: the card's lateness {1000 * L:.1f} ms is outside {1000 * lo:.0f}-{1000 * hi:.0f} "
+                           "(stop rule 12: the hardware's state - the card's USB cable, the second PC's settings)")
+            self.say(line)
+            self.say(self.status)
+            return
+        self.lateness = self.m.lateness = L
+        self.say(line + " - set for the rest of the run: every frame's time handed on is its arrival - L")
+        yield from self._pause()
+
     def _walk(self):
         yield from self._standing()
         a, b, c = self.first, G.OTHER[self.first], self.c
@@ -535,7 +614,7 @@ class Script:
                 "back_after_s": self.m.cfg.back_after_s,         # the game frame A must follow the jump key by
                 # (config Motor.back_after_s: docs/game_rules.md A4)
                 "confirmed": dict(self.confirmed), "missed": list(self.missed), "held_at_end": self.held_at_end,
-                "style_gaps": self.style_gaps()}
+                "style_gaps": self.style_gaps(), **({"late": self.late, "lateness": self.lateness} if self.card else {})}
 
 
 # ======================================================================================================= live
