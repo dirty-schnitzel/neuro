@@ -38,3 +38,13 @@ key = "q"
 [[basic_action]]
 name = "jump"
 key = "shift"
+
+[[item]]
+name = "?"                              # an HP potion (the hotkey reader: item 2020001; the user, 2026-12-20)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (the hotkey reader: item 2000003; the user, 2026-12-20)
+key = "end"
+use = "mp"
