@@ -4,14 +4,14 @@
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20
-- **Now:** D-5, the build - BUILT and STOPPED FOR THE USER: the brain's p50 over 0.6 ms in 19 of 60 arena runs (+0.085 ms); every other row met; the code UNCOMMITTED in the worktree ("Step D-5, the build")
+- **Now:** D-5 CLOSED 2026-12-20 - the lip at -3 built and committed (579592f); the arena's brain p50 (+0.085 ms, 19 of 60 runs over 0.6) accepted as measured by the user ("Step D-5, the build")
 - **Running:** nobody
-- **Waiting on the user:** 1. D-5's cost row: accept as measured and commit, a further cut, or the line moved; and whether the arena's game should know the lip. 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
-- **Blocked by:** nothing; D-6 waits for D-5's build and for PLAN-utility's step 2b-1c (hits a kill), which runs between them
-- **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
+- **Waiting on the user:** 1. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs - its arena row reads D-3's 0.838 / 0.203 / 0.196, which D-5 moved to 0.882 / 0.201 / 0.195
+- **Blocked by:** nothing; D-6 waits for PLAN-utility's step 2b-1c (hits a kill)
+- **Needs:** nothing now; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
 - **Next:** PLAN-utility's 2b-1c (the hits a kill, Opus high, its prompt in that plan), then D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
 - **Touches other plans:** PLAN-utility (the same brain code and style file; its 2b-2 waits for this plan and holds three of D-4's findings); PLAN-dashboard takes `utility-build` in at each of its steps' start
-- **Done:** D-1, D-2, D-3, D-4 (reports: still in this file; to `docs/plans/damage/` on the user's word)
+- **Done:** D-1, D-2, D-3, D-4, D-5 (reports: still in this file; to `docs/plans/damage/` on the user's word)
 <!-- /status -->
 
 ## Decisions in force
@@ -27,6 +27,7 @@
 - **The lip rule is built at -3, with no new footage** (the user, 2026-12-20, after the re-check's numbers: "let's skip it alltogether and go with (b) build the lip at -3"). The slope drill and the `star-shape` parts A-E are no longer asked. The manager had advised recording again (-3 is a tie-break; 4 dry casts at 2 mobs).
 - **The hits a kill are amended before D-6** (the user, 2026-12-20: "accepted your proposal"): PLAN-utility's step 2b-1c. Its close may move this plan's references.
 - **The brain's cost line is 0.6 ms p50** since the dashboard's merge (the user, 2026-12-19; commit 54891fc): it replaces the 0.5 of "Steps".
+- **The lip's cost is accepted as measured** (the user, 2026-12-20, "(a)"): the arena's p50 0.56-0.57 (the median of runs; today's before it 0.48), 19 of 60 runs over 0.6; the open loop 0.27-0.51. The open loop's and the arena's references are unchanged by D-5 but for the arena's touches a kill: 0.882 / 0.201 / 0.195 on 20 seeds ("Step D-5, the build").
 
 **APPROVED by the user 2026-12-17 with three corrections ("The user's answers"); where each step stands: the status
 block above.** Written by the damage plan
@@ -504,7 +505,7 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
   - *Outside the plan:* the user's settings file gained read-only allow rules and two extra folders (`C:\Users\Yoav\dev\neuro\runs`,
     `F:\dev\maple-corpus\work`) on 2026-12-18, after an executor asked about ten times; whether that cured it is not known.
 
-### Step D-5, the build (2026-12-20): BUILT, STOPPED FOR THE USER on the brain's cost - every other row MET; UNCOMMITTED (`damage\d5\build\`)
+### Step D-5, the build (2026-12-20): CLOSED - every row MET but the brain's cost in the arena, ACCEPTED as measured by the user; committed 579592f (`damage\d5\build\`)
 - **The build, tests first** (5 new, 4 seen failing on the band alone; the 5th - a mob on our floor's height or lower is never
   refused - cannot fail before it): `THROW_LIP = (28.0, -3.0, 4.0)` and `us.throw_lip` beside `us.throw_band` (`track/facts.py`,
   the sentence of "For the user"); `Graph.outline` (a chain's corners, its crests; footholds join end to end on all 396
@@ -544,6 +545,8 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
 - **For the user:** (a) accept the arena's p50 as measured (the open loop and the cost test stay under 0.6; +0.085 ms on a
   sloped floor) and commit; (b) a further cut first (the in-place offsets are monotone in the rise: one line test a row
   instead of one an offset - not built); (c) move the line. And whether the arena's game should know the lip.
+- **ANSWERED by the user 2026-12-20: "(a)" - the arena's p50 accepted as measured; the build COMMITTED and pushed (579592f).**
+  D-5 is CLOSED. Not answered: whether the arena's game should know the lip (JenkinsJob2's +0.044 there).
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
