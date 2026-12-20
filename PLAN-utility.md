@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-20, written by step 2b-1c's executor
 - **Now:** PLAN-damage's D-6, then 2b-2 (2b-1c CLOSED 2026-12-20, 32b2f6e: the arena's references 0.882 / 0.201 / 0.205)
 - **Running:** nobody
-- **Waiting on the user:** 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
+- **Waiting on the user:** 1. Nothing for 2b-2's start (the 30 minutes of farming are no longer asked: 2b-1c replaced that item). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
 - **Blocked by:** D-6 (2b-2)
 - **Needs:** the game and the user at the keyboard (2b-2 is a `serve` loop the user plays and marks)
 - **Next:** 2b-2 (Opus, high; "Session prompts"), 2c only if its list is not empty, then step 3 (Opus, xhigh) and steps 4-7
