@@ -9,7 +9,8 @@
     hands.keys.pressed(name)                       the program's own keys, as LinkedKeys on the host
     hands.control()                                Print Screen (and the dashboard's `control`, once the channel has it)
     hands.run_keys(run, t0)                        a run's keys.jsonl and its looks' keys (the user's, through the board)
-    hands.bot                                      the bot's way to the board (step 2: the Motor's sender)
+    hands.bot                                      the bot's way to the board: the hunt's Motor writes through it
+                                                   (card/hunt.py) - only while the owner is `bot`
     hands.close()
 
 THE OWNER of the keys: `bot`, `user` (the user's keyboard is forwarded) or `pc1` (nobody types on the second PC; the
@@ -162,6 +163,15 @@ class BotKeys:
     @property
     def ok(self) -> bool:
         return self.hands.leo.ok
+
+    @property
+    def own_beat(self) -> bool:
+        """Who feeds the board's dead-man (the Motor sets it: motor._beats) - the board's own flag."""
+        return self.hands.leo.own_beat
+
+    @own_beat.setter
+    def own_beat(self, on: bool) -> None:
+        self.hands.leo.own_beat = on
 
     def mine(self) -> bool:
         return self.hands.owner == "bot"

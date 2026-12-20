@@ -55,7 +55,7 @@ from ..dash.channel import PREFIX
 from ..dash.link import Link
 from .keys import RENDEZVOUS, Announce
 from .record import beat
-from .hands import KINDS, HandsError
+from .hands import HandsError
 from .share import Share
 
 LOST_S = 2.0                                        # no scene camera this long: is it another map?
@@ -209,42 +209,86 @@ class Panel:
     every wait: the window's place into `about`, the commands - Flag, Exit; the rest dropped with its line. `run_say`:
     the run's own log while a run is on (a FLAG goes there, its number into the run's next look)."""
 
-    def __init__(self, sh, say, hands=None):
-        """`hands`: card/hands.Hands with `serve --card --arduino` (its keys and the program's own keys), else None."""
+    def __init__(self, sh, say, hands=None, hunts: bool = False):
+        """`hands`: card/hands.Hands with `serve --card --arduino` (its keys and the program's own keys), else None.
+        `hunts`: the program can hunt (--brain utility with the board: PLAN-card-hunt step 2)."""
+        from ..runtime.marks import Marks
         self.sh, self.say, self.hands = sh, say, hands
         self.link = sh.link if sh is not None else Link()
         self.quit = False
         self.run_say = self.rec = None
+        self.hunts = bool(hunts and hands is not None)
+        self.hunt_asked = False                                     # F7 / Hunt while observing: the run ends, a hunt starts
+        self.marks = Marks()                                        # F10's mode, F9's graph nodes (runtime/marks.py)
+        self.here = None                                            # () -> (map id, node, label) we stand on, or None
         if hands is not None:
             hands.keys.link = self.link
             hands.on_owner = lambda owner: self.link.about(keys=owner)
-            self.link.about(keys=hands.owner)
+            self.link.about(keys=hands.owner, hunts=self.hunts)
+            self.link.set(mode=self.marks.mode)
 
     def phase(self, name: str) -> None:
         if name != self.link.name:
             self.link.phase(name, True)
 
-    def _keys(self) -> None:
-        """The program's keys and the dashboard's commands for them (hands.py): Control switches the keyboard; F7-F10 have
-        nothing to do before PLAN-card-hunt step 2's hunt."""
+    def _observing(self, keys) -> None:
+        """The program's keys and the dashboard's commands for them while observing (hands.py): Control switches the
+        keyboard; F7 asks for a hunt; F9 marks / unmarks the graph node we stand on (platform mode), F10 the next mode;
+        F8 has no hunt to stop; an abort makes the keys this PC's."""
+        h, say = self.hands, self.say
+        if self.link.on and self.link.take("abort"):
+            h.switch("pc1", "abort")
+            say("ABORT (the dashboard): every key up, your keyboard is this PC's")
+        if keys.pressed("printscreen"):
+            h.control()
+        by = "the dashboard's " if keys.by_ui else ""
+        if keys.pressed("f7"):
+            if self.hunts:
+                self.hunt_asked = True
+                say(f"{by}hunt (F7): the hunt starts")
+            else:
+                say(f"{by}hunt (F7): this program hunts with --brain utility - nothing done")
+        if keys.pressed("f8"):
+            say(f"{by}stop (F8): no hunt runs - nothing done")
+        if keys.pressed("f10"):
+            say(f"{by}mode: {self.marks.next_mode()}" + (" - F9 on each graph node to hunt on"
+                                                          if self.marks.mode == "platform" else ""))
+            self.link.set(mode=self.marks.mode)
+        if keys.pressed("f9"):
+            self._mark(by)
+
+    def _mark(self, by: str) -> None:
+        if self.marks.mode != "platform":
+            self.say(f"{by}mark (F9): marks are for platform mode (F10 to switch)")
+            return
+        got = self.here() if self.here is not None else None
+        if got is None:
+            self.say(f"{by}mark (F9): not standing on a node of the map's graph (rope / air / no map): stand on it and "
+                     "try again")
+            return
+        map_id, node, label = got
+        on = self.marks.toggle(map_id, node)
+        self.say(f"{'marked' if on else 'unmarked'} {label}; marked on map {map_id}: "
+                 + (", ".join(map(str, sorted(self.marks.area(map_id)))) or "none"))
+
+    def _keys(self, handler=None) -> None:
         h = self.hands
         h.tick()
-        if h.keys.pressed("printscreen"):
-            h.control()
-        for name in ("f7", "f8", "f9", "f10"):
-            if h.keys.pressed(name):
-                by = "the dashboard's " if h.keys.by_ui else ""
-                self.say(f"{by}{KINDS[name]} ({name.upper()}): no hunt in this program yet - nothing done")
+        cmd = getattr(self.link, "_offer", None)                    # (n, kind, arg, the sender's perf_counter_ns)
+        (handler or self._observing)(h.keys)
+        if cmd is not None and getattr(self.link, "_offer", None) is None:     # taken: in board.jsonl on one clock
+            h.log.note({"command": cmd[1], "arg": cmd[2], "sent": round(cmd[3] / 1e9, 6)})
 
-    def look(self) -> None:
+    def look(self, handler=None) -> None:
+        """Once a look and from every wait. `handler(keys)`: the state's own (a hunt's: card/hunt.py); None: observing."""
         if not self.link.on:
             if self.hands is not None:
-                self._keys()
+                self._keys(handler)
             return
         self.sh.place()
         self.link.poll()
         if self.hands is not None:
-            self._keys()
+            self._keys(handler)
         if self.link.take("flag"):
             line = f"FLAG {self.link.flag()}"
             if self.rec is not None:
@@ -342,11 +386,13 @@ class Maps:
 
 def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = source.CARD, view: bool = True, x=None, y=None,
                borderless: bool = False, every: int = 0, maps=None, rendezvous=RENDEZVOUS, say=None, alarm=None,
-               dash_prefix: str | None = PREFIX, port: str | None = None, port_tick: float = 0.0, hands=None) -> int:
+               dash_prefix: str | None = PREFIX, port: str | None = None, port_tick: float = 0.0, hands=None,
+               stop_alarm=None) -> int:
     """`seconds`: the looking time after which it ends (0: until the window is closed). `every`: every Nth look's picture
     into the run's frames (0: none). `frames`, `maps`, `alarm`: the source, `Maps`, the siren (tests). `dash_prefix`: the
     dashboard's channel (share.py; None: none). `port`: the board's (`--arduino`; `port_tick` its `--arduino-tick`) - the
-    program holds it (card/hands.py); `hands`: one made already (tests). Either is closed by this call."""
+    program holds it (card/hands.py); `hands`: one made already (tests). Either is closed by this call. `stop_alarm`: a
+    hunt's stop beeps (tests; None: runner.alarm)."""
     from ..runtime.pace import Pacer
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -373,7 +419,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
             if sh:
                 sh.close()
             return 1
-    panel = Panel(sh, say, hands)
+    panel = Panel(sh, say, hands, hunts=cfg.utility.use)
     if hands is not None:
         kept.append(hands)
         say(f"keys: the board on {getattr(hands.leo, 'port', '?')}, this program holds it; board.jsonl: "
@@ -391,7 +437,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     finder.start()
     viewer = Viewer(reader, "neuro serve --card --observe", x, y, borderless).start() if view else None
     say("the card is open" + (": play by its window; close it to end" if view else " (no window: Ctrl+C ends it)"))
-    rc, n, looked, told_rate, told_wait = 0, 0, 0.0, False, ""
+    rc, n, looked, told_rate, told_wait, hunts = 0, 0, 0.0, False, "", 0
 
     def over():
         return panel.quit or bool(viewer and viewer.closed) or bool(seconds and looked >= seconds)
@@ -456,6 +502,12 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
                                     every, rendezvous, alarm, arrivals, t00, viewer, panel, n)
             looked += took
             say(f"run {n} ended after {took:.0f} s of looks: {status} -> {run}")
+            if panel.hunt_asked:
+                panel.hunt_asked = False
+                hunts += 1
+                status = _hunt(cfg, out_root, hunts, panel, maps, m.map_id, grab, finder, reader, arrivals, over,
+                               alarm, stop_alarm, every)
+                say(f"hunt {hunts} ended: {status}")
         if panel.quit:
             say("stopped by the dashboard's Exit")
     except KeyboardInterrupt:
@@ -487,6 +539,44 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     if sh:
         sh.close()                                                  # (after the last line: it goes to the log ring too)
     return rc
+
+
+def _here(per, map_id: int):
+    """F9's node: the graph node we stand on, by the tracker's own placement -> (map id, node, label) or None."""
+    from ..track.graph import STAND
+    u = getattr(per, "us", None)
+    p = None if u is None else u.place
+    if p is None or not u.seen or p.place != STAND or not int(p.node):
+        return None
+    g, node = p.g, int(p.node)
+    k = g.index.get(node)
+    return map_id, node, f"node {node}" + ("" if k is None or k >= len(g.left) else
+                                           f" (x {g.left[k]:.0f}..{g.right[k]:.0f})")
+
+
+def _hunt(cfg, out_root: Path, n: int, panel, maps, map_id: int, grab, finder, reader, arrivals, over, alarm, stop_alarm,
+          every) -> str:
+    """A hunt on this map (card/hunt.py), in its own folder; then observing again. Platform mode: on the marked nodes
+    only (none marked: not started)."""
+    from .hunt import Hunt
+    at = finder.where
+    if at is None:
+        panel.say("hunt: the game window is not seen - not started")
+        return "not started: the game window is not seen"
+    area = None
+    if panel.marks.mode == "platform":
+        area = panel.marks.area(map_id)
+        if not area:
+            panel.say("platform mode: no graph node marked on this map - F9 on at least one first (not started)")
+            return "not started: no node marked"
+    run = out_root / f"{datetime.now():%Y%m%d_%H%M%S}_card_hunt_{n}"
+    from ..runtime.runner import _map_name
+    panel.link.where = {"hunt": n, "map": map_id, "map_name": _map_name(map_id),
+                        "character": getattr(getattr(maps, "profile", None), "name", None)}
+    panel.say(f"hunt {n} -> {run}")
+    h = Hunt(cfg, run, panel, maps, map_id, at, reader, grab, finder, arrivals, over, area=area, alarm=stop_alarm,
+             siren=Siren(alarm), n=n, every=every)
+    return h.run()
 
 
 def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, seconds, every, rendezvous, alarm,
@@ -531,10 +621,14 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
     paused, work, shadow = 0.0, [], per.mob_tracker is not None
     t_prev, down = None, set()                          # the frame looked at before (None after a pause); keys down
     from .perceiver import cut
+    panel.here = lambda: _here(per, map_id)
     swept = Collections().start()
     try:
         while not over():
             panel.look()
+            if panel.hunt_asked:
+                status = "a hunt is asked (F7 / Hunt)"
+                break
             if over():
                 continue                                # (the loop's `else` says why it ended)
             if seconds and time.perf_counter() - start - paused >= seconds:
@@ -572,6 +666,9 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
                        "keys": keyed, "down": sorted(down),
                        "mobs": None if per.mob_tracker is None else
                        sum(1 for m in getattr(per.mob_tracker, "records", ()) if m.confirmed)}
+            p = getattr(getattr(per, "us", None), "place", None)          # our place by the tracker (PLAN-card-hunt
+            if p is not None and per.us.seen and p.x is not None:         # G2: where we stand after a hunt's end)
+                timings["us"] = {"x": round(float(p.x), 1), "y": round(float(p.y), 1), "place": int(p.place)}
             t_prev = grab.t
             events = (per.mob_events if ks is None else per.our_events) or None
             if events:
@@ -641,7 +738,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
                 f"{nums['total_over_33']}); the frame's age when taken {nums['age']} ms")
         say(f"keys: {got['lines']} key events from {by}" if got else "keys: none (no `neuro forward` answered)")
         (run / "numbers.json").write_text(json.dumps(nums, indent=1), encoding="utf-8")
-        panel.rec = panel.run_say = None                # (a FLAG between runs goes to the program's own log)
+        panel.rec = panel.run_say = panel.here = None   # (a FLAG between runs goes to the program's own log)
         rec.close()
     return status, took
 

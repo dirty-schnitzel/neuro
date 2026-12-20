@@ -363,6 +363,23 @@ def main(argv=None) -> int:
         except ValueError as e:
             ap.error(f"--bot-fps: {e}")
         a.out = Path("runs/card") if a.out == Path("runs/manual") else a.out
+        if a.brain == "utility":                     # PLAN-card-hunt step 2: F7 / Hunt hunts with the utility brain
+            if not a.arduino:
+                ap.error("--card --brain utility hunts through the board: add --arduino PORT")
+            cfg.utility.use, cfg.utility.likeness, cfg.motor.use = True, a.likeness, "new"
+            if a.likeness is not None and not 0 <= a.likeness <= 1:
+                ap.error(f"--likeness {a.likeness:g} is not 0..1")
+            try:
+                cfg.utility.area = tuple(int(x) for x in a.area.split(",") if x.strip()) if a.area else ()
+            except ValueError:
+                ap.error(f"--area {a.area!r}: graph node ids, comma separated (--area 12,31)")
+            from .brain.utility import style as styles
+            try:
+                styles.load(cfg.utility.style)
+            except styles.StyleError as e:
+                ap.error(str(e))
+        elif a.likeness is not None or a.area:
+            ap.error("--likeness and --area are the utility brain's: add --brain utility")
         return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
         from .config import Config
