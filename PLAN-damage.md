@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-20
+- **Updated:** 2026-12-21
 - **Now:** DONE - D-6 CLOSED by the user 2026-12-21 (2bc27c4; its live run's touch rise mostly the place, by the A/B: "Step D-6, the live run")
 - **Running:** nobody
 - **Waiting on the user:** 1. Whether D-6's arena (0.863 / 0.210 / 0.202) and open loop (426 / 455 / 330) become 2b-2's references. 2. Whether the arena's game should know the lip (JenkinsJob2's touches a kill there 0.882 against 0.838)
@@ -681,7 +681,7 @@ Nothing of the fix built. Two measurements by subagents (Opus, medium), each re-
   open loop's 4 moved casts); for a drill when wanted: the bot's turn taps after a step at leads 0.02-0.12 s and the attack key
   at 0-50 ms after the jump key (what decides the kick on short taps). NEXT: the live 10 minutes (`runs\v2\damage_d6`).
 
-### Step D-6, the live run (2026-12-21): MADE by the user, being read (`runs\v2\damage_d6`)
+### Step D-6, the live run (2026-12-21): MADE by the user, READ, the step CLOSED (`runs\v2\damage_d6`)
 - **The run:** `neuro run runs\v2\damage_d6 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video` (from the
   worktree, on 2bc27c4; `run` opens no dashboard channel - `--no-dash` is `serve`'s only: as D-4). **340.8 s: STOPPED, MP 4 under
   one cast and no MP potion left** (2 in the slots). 105 casts (moving 51, in place 45, ground 4, backward 2, hold 1), 17 steps
