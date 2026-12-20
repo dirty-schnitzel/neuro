@@ -335,7 +335,8 @@ every sample (no skill seen), HP 245-275 of 466. No keys were recorded with eith
   (within 10 %); four keys down 20 ms apart, up together: 4 characters, 5 of 5. In the game: a walk key held 3.0 s
   458-462 px with no stall, 3 of 3; the chord at 37 ms: a take-off and an MP step 10 of 10; both walk keys down: we stand
   still while both are down, 5 of 5 (the user's own play never holds both that long: PLAN-motor's "Step M4a"); the
-  attack key held 3.0 s: 6 / 5 / 4 casts by the MP steps against 4 - open with the user.
+  attack key held 3.0 s: 6 / 5 / 4 casts by the MP steps against 4 - accepted as explained (the user, 2026-12-20); the
+  both-walk-keys case "the same as this pc" (the user). P7 is DONE.
 - **The lost key:** no test series (the user, 2026-12-19); nothing lost in any run of the day.
 - **The day's delay** (`delay.py keys COM8 card`, 3 x 60, the game behind Notepad, `...\delay\m4a_20261220\`): 180 of 180
   seen, p50 70.9, p90 80.2, p90 - p10 16.8, max 86.9 ms, none over 200: the fast state of 2026-12-16. The card's rate

@@ -4,14 +4,14 @@
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
 - **Updated:** 2026-12-20 00:10 (the plan manager)
-- **Now:** M4a RUN 2026-12-20 ("Step M4a"): every row met but the attack key held (6 / 5 / 4 casts against 4) - STOPPED for the user; the both-walk-keys row waits on the user's word
-- **Running:** nobody
-- **Waiting on the user:** 1. Under an hour at this PC's keys for M4a (the second PC set up first: "Decisions in force"), then its executor started with the plan's prompt
+- **Now:** M4a DONE 2026-12-20 ("Step M4a": the attack row accepted as explained, both walk keys "the same as this pc" - the user); M4b next
+- **Running:** nobody (M4a's executor ended 2026-12-20)
+- **Waiting on the user:** M4b's executor started with the plan's prompt (its live part: 20-30 minutes at this PC's keys; the card and the board free)
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
 - **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
-- **Next:** M4a, M4b, M5 (the steps' table; "Session prompts")
+- **Next:** M4b, M5 (the steps' table; "Session prompts")
 - **Touches other plans:** PLAN-second-pc gets M4a's findings (P7, the lost key); a perception change M4b or M5 would need goes to PLAN-card-perception (stop rule 9); PLAN-utility's live rows use this plan's likeness statistics - the re-check of 2026-12-12 found the tick row's 2.98 is all the key-ups', to look at before they do ("Step M3"); the landing row missed is the tracker's
-- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11 (reports: still in this file)
+- **Done:** M1, M1b, M2, M3 = phase 1, 2026-12-11; M4a 2026-12-20 (reports: still in this file)
 <!-- /status -->
 
 ## Decisions in force
@@ -1537,7 +1537,9 @@ JenkinsJob2 level 14 on the middle level stretch of Perion Street Corner's long 
   (median 0.40). Not looked into (a scripted list; the holds' ends seem tied to the ticks): to look at before
   PLAN-utility's live rows use the statistic.
 
-## Step M4a (2026-12-20, 00:50-01:30): every row MET but one - the attack key held: 6 / 5 / 4 casts against 4 each; STOPPED for the user
+## Step M4a (2026-12-20, 00:50-01:30): DONE - every row MET but the attack key held (6 / 5 / 4 casts against 4), ACCEPTED by the user as explained; both walk keys "the same as this pc" (the user)
+**The user's answers, 2026-12-20:** the attack row (a) - accepted as explained (four swings to 4 ms in 3.0 s, a
+knock-back in hold 1, the MP step no clock); the both-walk-keys row: "the same as this pc". M4a is closed; M4b next.
 The user at this PC's keys, the second PC set up by hand before each run (one list each). Tools: `tools/hw/p7_keys.py`
 (new, e3ce014: `rate`, `notepad`, `game`; tests `tests/test_p7_keys.py`, 16 on a fake board and drawn strips),
 `tools/hw/p7_grade.py` and `tools/brain/p7_bank_both.py` (c306929, the graders). Outputs
