@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-21, written by PLAN-damage's manager at its wrap-up (this plan has no live manager)
+- **Updated:** 2026-12-21 00:33
 - **Now:** 2b-2, ready to start: PLAN-damage is DONE (2bc27c4). Its references are D-6's - the arena 0.863 / 0.210 / 0.202, the open loop 426 / 455 / 330 (471) - taken again after 2b-2's first item, the arena's game knowing the lip (the user, 2026-12-21)
 - **Running:** nobody
 - **Waiting on the user:** 1. Nothing for 2b-2's start (the 30 minutes of farming are no longer asked: 2b-1c replaced that item). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
