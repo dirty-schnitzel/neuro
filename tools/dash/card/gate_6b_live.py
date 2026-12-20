@@ -49,8 +49,11 @@ def pct(v, qs=(50, 99, 100)):
 
 # ------------------------------------------------------------------------------------------------- running
 def owner_cmd(a, out, dash: bool):
-    return [PY, "-m", "neuro", "serve", "--card", "--observe", "--no-view", "--character", a.character,
-            "--seconds", str(a.seconds), str(out)] + ([] if dash else ["--no-dash"])
+    """With the dashboard: --no-view (the user plays by the hole); without: its own window where step 6a's own-window
+    arms had it (the user plays by it), --no-dash."""
+    view = ["--no-view"] if dash else ["--no-dash", "--borderless", "--x", "-1920", "--y", "261"]
+    return [PY, "-m", "neuro", "serve", "--card", "--observe", "--character", a.character, "--seconds", str(a.seconds),
+            str(out)] + view
 
 
 def dash_cmd(d, extra=()):
@@ -86,7 +89,7 @@ def serve(a, dash=True):
     own = subprocess.Popen(owner_cmd(a, runs, dash), cwd=str(C.ROOT), stdout=open(d / "owner_stdout.txt", "w",
                            encoding="utf-8"), stderr=subprocess.STDOUT)
     print(f"{'serve' if dash else 'nodash'}: the owner runs for {a.seconds:.0f} s of looks - play by "
-          f"{'the hole' if dash else 'nothing: no window (the card window is not open; watch the game on the second PC)'}",
+          f"{"the hole" if dash else "the card's own window"}",
           flush=True)
     cpu = sample_cpu(lambda: block_pid("neuro.dash.v1.cmd"), lambda: own.poll() is None) if dash else []
     own.wait()
