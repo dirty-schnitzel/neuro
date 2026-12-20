@@ -66,6 +66,45 @@ def card_rate(arrivals) -> float | None:
     return 1.0 / slope if slope > 0 else None
 
 
+class KeyWatch:
+    """The bot's stop key (F8) on its own thread, looked at every `every_s` (GetAsyncKeyState: down now): a press is
+    held from its key-down until `pressed` is asked. Asked once a look (33 ms) it missed a short press (2026-12-20, M4b's
+    second F8 run: the user pressed, the run walked on)."""
+
+    def __init__(self, names, every_s: float = 0.005, key_down=None):
+        import threading
+        from .runner import VK, _key_down
+        self.key_down, self.every_s = key_down or _key_down, every_s
+        self.vk = {n: VK[n] for n in names}
+        self.hit = {n: False for n in names}
+        self.was = {n: self.key_down(v) for n, v in self.vk.items()}      # a key already down does not count
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._run, name="stop-key", daemon=True)
+
+    def start(self) -> "KeyWatch":
+        self.thread.start()
+        return self
+
+    def look(self) -> None:
+        for n, v in self.vk.items():
+            now = self.key_down(v)
+            if now and not self.was[n]:
+                self.hit[n] = True
+            self.was[n] = now
+
+    def _run(self) -> None:
+        while not self.stop.wait(self.every_s):
+            self.look()
+
+    def pressed(self, name) -> bool:
+        hit, self.hit[name] = self.hit.get(name, False), False
+        return hit
+
+    def close(self) -> None:
+        self.stop.set()
+        self.thread.join(1)
+
+
 class CardGuard:
     """The Motor's `focused()` on the card (the module's text). `update()` once a tick: the card's rate; `__call__`
     (from any thread) -> True when keys may be written; `why` = what is off ("" when nothing). `parity`: the column
@@ -214,7 +253,7 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
     from ..profile import active
     from .hunt_v2 import speed_line
     from .pace import Pacer
-    from .runner import Hotkeys, alarm
+    from .runner import alarm
     c = cfg.check
     hz = Humanizer(cfg.humanize.jitter, cfg.humanize.seed)
     kb = Keyboard(None, hz, cfg.humanize)           # (its send and release_all only: no window to guard)
@@ -246,7 +285,7 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
     script = Script(motor, c, hz, cost, say, card=True)
     say("the list: " + ", ".join(script.list))
     stop_key = cfg.keys.stop
-    hk = hotkeys or Hotkeys([stop_key])
+    hk = hotkeys or KeyWatch([stop_key]).start()
     sent0 = sender_mark()
     pacer = Pacer(grab.grab, cfg.perception.bot_fps)
     siren = Siren()
@@ -360,6 +399,8 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
             status = f"aborted: {type(e).__name__}: {e}"
         rec.log.write(traceback.format_exc())
     finally:
+        if hotkeys is None:
+            hk.close()
         left = sorted(motor.held()) if left is None else left
         motor.release_all()
         motor.stop()

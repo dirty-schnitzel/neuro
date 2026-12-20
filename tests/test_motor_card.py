@@ -583,3 +583,20 @@ def test_the_cards_rate_is_not_moved_by_a_burst_of_late_arrivals():
     assert 59.9 <= card_rate(list(late)) <= 60.1
     assert card_rate(list(100.0 + np.arange(301) / 61.3)) == pytest.approx(61.3, abs=0.01)
     assert card_rate(list(t[:300])) is None
+
+
+def test_a_short_press_of_the_stop_key_is_not_missed_between_two_looks():
+    """The stop key looked at on its own thread every 5 ms: a 20 ms press between two looks (33 ms apart) is kept."""
+    import time
+    from neuro.runtime.motor_card import KeyWatch
+    down = [False]
+    w = KeyWatch(["f8"], key_down=lambda vk: down[0]).start()
+    try:
+        assert not w.pressed("f8")
+        down[0] = True
+        time.sleep(0.02)
+        down[0] = False
+        time.sleep(0.03)                        # the next look comes after the key is up again
+        assert w.pressed("f8") and not w.pressed("f8")
+    finally:
+        w.close()
