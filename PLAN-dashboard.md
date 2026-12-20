@@ -4,13 +4,13 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-20 21:00
-- **Now:** the first version (steps 1, 2, 6a, 6b) is DONE 2026-12-20 and merged into `utility-build` (dfe7de5: no decision changed, the suite 1,397 passed); the next step is the card hunt's list and the Control button (the user, 2026-12-20: "yes next step is card hunt") - to be written into "The steps"
+- **Updated:** 2026-12-20 22:10
+- **Now:** step 10 (the card hunt's seam: `control` in the channel, `about`'s `keys` / `hunts`, the Control button in Abort's place) - waiting to start; the first version (1, 2, 6a, 6b) DONE 2026-12-20 and in `utility-build`
 - **Running:** nobody
-- **Waiting on the user:** 1. one mock-up round for the Control button's place on the board 2. the main monitor's windows kept off the FHD monitor's right edge
-- **Blocked by:** step 4 and card mode's Hunt / Stop / Mark / Mode / Abort: PLAN-card-hunt step 2 (`utility-build`); the Control button can be tried after its step 1
+- **Waiting on the user:** 1. to start step 10's executor 2. the main monitor's windows kept off the FHD monitor's right edge
+- **Blocked by:** nothing for step 10; card mode's Hunt / Stop / Mark / Mode live: PLAN-card-hunt step 2
 - **Needs:** nothing
-- **Next:** the step for PLAN-card-hunt's list ("For the dashboard's manager" there: `control` in `channel.KINDS` and `PHASES` before its step 2, `about`'s `keys` / `hunts`, the Control button) - its gates and prompt written by the manager, run beside PLAN-card-hunt step 1 (branch `card-hunt-build`); then step 5's card half, 4, 7, 8, 9; step 3 and step 5's local half are deferred
+- **Next:** step 10, Opus medium, its prompt in "Session prompts"; when it is done the manager merges `dashboard-build` into `utility-build` - PLAN-card-hunt step 2 waits for that (its step 1 is done, 9565929 on `card-hunt-build`); then step 5's card half, 7, 8, 9; steps 3, 4 and step 5's local half are not built now
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
 - **Done:** steps 1, 2, 6a, 6b = the first version, 2026-12-20 (reports: `docs/plans/dashboard/`)
 <!-- /status -->
@@ -21,7 +21,7 @@
 - **Every live run publishes to the channel; `serve --no-dash` runs without it** - a run compared to one made before 2026-12-19 says which (2026-12-19; "Step 1, merged into `utility-build`").
 - **Card mode comes first; local mode (step 3 and step 5's local half) is deferred** (the user, 2026-12-19: "(c) card is here and utility-build has card record and display capablities, motor M4 and M5 are on the way for full card neuro serve support"). Its design is D6 and its order "The order" in "The steps", both APPROVED 2026-12-20 ("all proposed decisions accepted"): the first version is steps 1, 2, 6a and 6b; the user plays by the picture in the hole; the owner runs with `--no-view`; no Hunt / Stop / Mark / Mode / Abort in card mode before PLAN-motor M4-M5.
 - **The hunt on the second PC is its own plan** (the user, 2026-12-20: "running served via arduino + card was not part of the plan" - PLAN-motor is DONE without it): D6's "When M4-M5 exist" reads "when that plan's `serve --card` hunts". The seam: that plan owns the bot program (phases, commands, snapshot, guard) and builds to D1 and D6 as they are; this plan owns what is drawn and clicked. The dashboard is the main way to run it, the command line is kept.
-- **A "Control" button is wanted** (the user, 2026-12-20: "when pressed the bot is paused and arduino keys take over, never both at the same time. When toggled off the bot resumes play if it was active"): the bot's side is the new plan's, the button this plan's - its place on the board is one more mock-up round ("Widgets" above), its step set when the new plan is approved.
+- **The Control button takes Abort's place on the board, orange** (the user, 2026-12-20: "let's add that Control button instead of Abort, same location (what was abort anyways), orange color"; its meaning, the same day: "when pressed the bot is paused and arduino keys take over, never both at the same time. When toggled off the bot resumes play if it was active"). No Abort button on the board in any mode, so step 4 (the abort's dashboard side, D4) is not built until the user asks for it; the bot's `abort` command stays in the channel (PLAN-card-hunt C7 tests it with `tools/dash/client.py`). No mock-up round: the place is Abort's. Built by step 10.
 - **Each dashboard step starts by merging `utility-build` in** ("The steps"); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
@@ -667,6 +667,22 @@ the preset.
 snapshot. Its session starts by reading what step 3 logs; its gates are written then (the colours equal the
 record's on sampled ticks; the paint's cost; the user's eye).
 
+**Step 10 - the card hunt's seam and the Control button (the user, 2026-12-20; PLAN-card-hunt, "For the dashboard's
+manager"; Opus, medium; no game).** Builds: `control` appended to `channel.KINDS` (argument `on` / `off`, empty = switch)
+and to `channel.PHASES`; the dashboard reads `about`'s `keys` (`bot` / `user` / `pc1`) and `hunts`; with `hunts` true it
+offers Hunt, Stop, Mark, Mode, Flag, Control, Character and Exit by the phase, Record and Rec stop dimmed; the Control
+button where Abort was, in the theme's orange, down and lit while `keys` is `user`, sending `control` with an empty
+argument; the Abort button gone from the board in every mode; in the phase `control` Combat and EXP say that the user
+plays; a hunt's snapshot with `timings.arrival`, `L` and `age_ms` is shown as the host's (the Status shows L).
+- G10.1 Tests: the old names keep their numbers (a header and a command written by step 6b's code read the same) and a
+  run recorded before this step replays as before; QTest - the offers for each program, phase and `about` (step 6b's
+  lists unchanged but for Abort), no Abort button on the board, one click on Control = one `control` command with an
+  empty argument, lit on `user` and not on `bot` / `pc1`, 0 top-level windows beside the board; the suite's dashboard
+  and channel tests green.
+- G10.2 By the user's eye on the real board with a stand-in owner (a script that publishes `about` with `hunts` and
+  switches `keys` at each `control` it reads): the button's place, its orange beside the Character button's bad-file
+  orange, its lit state. The real program's rows are PLAN-card-hunt's G2 and G3.
+
 ## Stop rules
 1. A differing pixel in the game's client from anything of ours (G3.1, G5.1): stop with the picture of it.
 2. The publisher over its cost gate, or the late ticks' share worse with it: stop with the numbers. No thread, no
@@ -850,6 +866,14 @@ rule; its gates."
 
 **The plan manager** (Opus, medium), beside the executors from the review to the last step: CLAUDE.md, "Working with
 the user".
+
+**Step 10.** "You are the executor of PLAN-dashboard.md step 10 (the card hunt's seam and the Control button). Read the
+status block, 'Decisions in force', D1's commands and phases, D3's Controls, D6's buttons, step 10's paragraph and gates
+in 'The steps', `docs/plans/dashboard/step-6b.md`, and in PLAN-card-hunt.md its 'Decisions in force' (Control), C2-C4
+and 'For the dashboard's manager'; then `neuro/dash/channel.py`, `link.py`, `app.py`, `board.py`, `widgets.py`,
+`tools/dash/client.py` and `tests/test_dash_board.py`. Worktree `.claude/worktrees/dashboard-build`, the main folder's
+`.venv`; `git status` first; merge `utility-build` in. Test first. Change nothing under `neuro/card/` and nothing of
+the bot's side beyond the two appended names. Every colour is an entry of the palette (G2.4's test). Stop rules 5, 8."
 
 ## Step reports
 
