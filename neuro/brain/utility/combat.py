@@ -69,10 +69,12 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
               instances inside it, by their tempo as ever: early at a low mob close by, late at one on a platform
               above. The shot's distance is read at the span's middle, its depth is the median of the span's.
               One array operation for every jump-shot and side
-      THE TURN TAP FITTED TO THE MOBS (`tap`; PLAN-damage 5 and D3): a jump keeps the speed the turn tap gave us - the
-              game's walk force x (the tap's lead before the jump key - `game.walk_start_s`), up to the walk speed; a
-              tap let go before the jump key slows on the walk drag until the take-off. So a long tap hops and a short
-              one hardly moves: the user turns short at a near mob, long at a far one. Of seven of the hands' own turn
+      THE TURN TAP FITTED TO THE MOBS (`tap`, `hop_of`; PLAN-damage D3, its speed D-6): on the ground the tap pushes
+              at the game's walk force from its down + `game.walk_start_s` while it is down (the walk drag slows us when
+              it is up); at THE JUMP'S MOMENT (`game.kick_s` after the jump key) a tap still down adds `game.jump_kick` x
+              the walk speed, capped at it (RU's rule), and the air keeps that speed. So a tap held through the jump
+              hops about a hop whatever its lead, and one let go before it hardly moves; sliding away at its down (a walk
+              key away from it let go first: the user's own turn) the kick cancels the slide. Of seven of the hands' own turn
               taps, by their lead, the SHORTEST ONES that end on the fewest surviving mobs are kept; their span of
               leads goes with the `Play` (none when every tap is as good), and where the shot is cast and where it
               ends are read at their middle
@@ -102,7 +104,10 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
   approach m on side s   m = the nearest seen live mob on OUR floor beyond the reach on s: the walk key held until
       its distance is the one DRAWN for this approach - from the user's first casts after an approach, in units of
       the reach, narrowed toward the box's far end by the likeness dial (B11) - then the shots take over (until
-      then a shot at m is held back: the drawn distance and "shoot once it is inside" are one habit).
+      then a shot at m is held back: the drawn distance and "shoot once it is inside" are one habit). The distance
+      is DRAWN BEFORE THE APPROACH IS OFFERED, as the step away's, and kept until an approach begins (then drawn
+      again): the walk priced is the walk made (PLAN-damage D-6: priced at the median, drawn after, D-4's walked 283 px
+      through a Stump where the priced one stopped 114 px on).
       gain = the cast's worth on m - rho x `touch_s` for every other mob on our floor that will survive and whose
       body (+ `touch_px`) the walk reaches (PLAN-damage D2); time = the walk + one cycle
       THE APPROACH IS KEPT (`_approaching`): once drawn it is an action under way, like a jump - its side and its
@@ -176,7 +181,9 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 we believe we face, then on.
   stuck         `stuck_s` with no cast, no move and no EXP while a mob is known: a `stuck` line (a gate counts it).
 
-FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick;
+FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick -
+a shot's and a move's `x` (where the game takes its attack key) and `x_end` (where its own movement ends: the place its
+touches are counted at, above; PLAN-damage D-6) among them;
 the terms, as they stood when this tick's options were made, before its choice: `turned` = the turn mark, `due` = a
 choice is due, `state` = what the goal is doing (`state`); `events` = ONE LINE A CAST - the shot handed over last and its mob, and
 the result by THE REACTION above: hit, no reaction, no mob in the box, or not judged (a pause, the hunt's end).
@@ -239,6 +246,45 @@ class Tap(NamedTuple):
     end: float
 
 
+def _pushed(v: float, dt: float, force: float, top: float) -> tuple:
+    """A walk key down for dt s: pushed at `force` up to `top` (a speed above it is kept) -> (px, the speed then)."""
+    if v >= top or force <= 0:
+        return v * dt, v
+    t = min(dt, (top - v) / force)
+    v1 = v + force * t
+    return v * t + force * t * t / 2 + v1 * (dt - t), v1
+
+
+def _slid(v: float, dt: float, drag: float) -> tuple:
+    """No walk key for dt s: the walk drag slows us toward 0 -> (px, the speed then)."""
+    if drag <= 0 or v == 0:
+        return v * dt, v
+    sg = 1.0 if v > 0 else -1.0
+    t = min(dt, abs(v) / drag)
+    return v * t - sg * drag * t * t / 2, v - sg * drag * t
+
+
+def hop_of(v0: float, lead: float, up: float, f, cap: float = INF) -> tuple:
+    """THE TURN TAP'S HOP (the module's text, THE TURN TAP FITTED TO THE MOBS; PLAN-damage D-6): a walk key down `lead` s
+    before the jump key and up `up` s after it (< 0: before), our speed toward its side `v0` at its down (< 0: sliding
+    away). On the ground it pushes at `game.walk_force` from its down + `game.walk_start_s` (not more than `cap` before
+    the jump key: a gesture handed over before the body is free) while it is down; up, the walk drag slows us. At THE
+    JUMP'S MOMENT, `game.kick_s` after the jump key, a key still down adds `game.jump_kick` x the walk speed, capped at
+    the walk speed (RU's rule; a speed above it is kept), and the air keeps that speed - no air control. -> (px from the
+    key's down to the jump's moment, the jump's speed; both toward the key's side)."""
+    top, force, drag = f.walk_speed or 0.0, f.walk_force or 0.0, f.drag or 0.0
+    tau, push0 = f.kick_s or 0.0, max(-lead + (f.walk_start_s or 0.0), -cap)
+    px, v = 0.0, v0
+    for a, b, on in ((-lead, push0, False), (push0, up, True), (max(up, push0), tau, False)):
+        a, b = max(a, -lead), min(b, tau)
+        if b > a:
+            dx, v = _pushed(v, b - a, force, top) if on else _slid(v, b - a, drag)
+            px += dx
+    if up > tau and -lead < tau and f.jump_kick:
+        v = max(v, min(top, v + f.jump_kick * top))
+    return px, v
+
+
 def shots_of(profile, registry) -> tuple:
     """The kinds of shot the profile's attack skill gives (the module's text): () for a profile with no skill on
     the attack role, or one whose reach has no rule here."""
@@ -294,7 +340,7 @@ def hand_gaps(lib, swing: float, st: dict) -> dict:
 
 class Combat(Goal):
     name = "combat"
-    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit")
+    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit", "x", "x_end")
 
     def __init__(self, style, cfg, hz, registry, profile, likeness: float | None = None, hands=None):
         """`style`: the brain's (style.py, its `combat` part); `cfg`: config.Config; `hands`: the Motor's style
@@ -331,7 +377,7 @@ class Combat(Goal):
         self._aimed = (None, None, {})          # (the Situation, its turn tap, `aims` of it)
         self.step = None                        # the step away or the crossing under way (`_step_over`)
         self.stepped = False                    # one was made and no cast has begun since
-        self._r50 = None
+        self.shoot = None                       # the shooting distance drawn for the next approach, units of the reach
         self.flights: list = []                 # our stars in flight: [by when it lands, its mob, the meter at the cast]
         self.waiting: list = []                 # the casts whose MP step is awaited: [when, until]
         self.late: list = []                    # ... whose window passed: when (a late step may still settle them)
@@ -564,20 +610,27 @@ class Combat(Goal):
         if not s.turn or not taps or not v:
             return None
         cap = g["stand"] if s.t < s.free_at else INF        # handed over before the body is free: no push before that
-        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, round(cap, 3))
-        picks = self._taps.get(key)
+        # our speed toward the side at the tap's down: a walk key AWAY from it that is down is let go first, and the tap
+        # goes down the hands' reaction later - the walk drag slows the slide until then (the user's own turn, the key
+        # let go at the tap: the kick cancels what is left); else from rest - standing free, or stopped by the swing or
+        # the landing
+        slide = 0.0
+        if s.walk == -s.turn and s.place == "stand" and s.t >= s.free_at:
+            react = max(0.0, g["react"] - s.period / 2)
+            slide = min(0.0, max(-v, s.vx * s.turn) + (f.drag or 0.0) * react)
+        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3))
+        picks = self._taps.get(key) if slide == 0.0 else None
         if picks is None:
             rows = []
             for lead, up in taps:
-                up = min(0.0, max(up, MIN_GAP - lead))      # (as the gesture plays it); still down at the take-off: 0
-                px, v0 = walk_on(0.0, f.walk_force, v, up - max((f.walk_start_s or 0.0) - lead, -cap))
-                if up < 0 and f.drag:                       # let go before it: the walk drag, until the take-off
-                    dt = min(-up, v0 / f.drag)
-                    px, v0 = px + v0 * dt - f.drag * dt * dt / 2, v0 - f.drag * dt
+                up = max(up, MIN_GAP - lead)                # (as the gesture plays it)
+                px, v0 = hop_of(slide, lead, up, f, cap)
                 rows.append((lead, px, v0, px + v0 * (f.air_s or 0.0)))
             rows.sort()
             n = min(TAPS, len(rows))
-            picks = self._taps[key] = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
+            picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
+            if slide == 0.0:
+                self._taps[key] = picks
         hit = [self._touching(near, s.x_cast + s.turn * r[3]) for r in picks] if near else [0] * len(picks)
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
@@ -785,9 +838,9 @@ class Combat(Goal):
                     secs += st["turn_s"]
                 more = [(i, 1)] + ([(hit, 1)] if hit is not None else [])       # this cast, the one looked ahead over
                 turns = turn and shot.jump and not (shot.back or shot.moving)
-                touch = self._touching(near, s.x_off.get(side, x) + side * hop if shot.moving else
-                                       x - side * hop if shot.back else
-                                       (x if tap is None else tap.end) if turns else xs, more)
+                end = (s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
+                       (x if tap is None else tap.end) if turns else xs)
+                touch = self._touching(near, end, more)
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
@@ -801,7 +854,7 @@ class Combat(Goal):
                            data={"do": "shot", "shot": shot, "side": side, "target": mid, "i": i, "turn": turn,
                                  "gain0": gain + rho * saved, "touch": touch, "kind_habit": kind_habit,
                                  "side_habit": side_habit, "ctx": f"{prev}|{mov}|{first}|{band}",
-                                 "x": xs, "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
+                                 "x": float(xs), "x_end": float(end), "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
                                  "lead": tap.lead if turns and tap is not None else None})
                 out.append(o)
         # THE SIDE FIRST, THEN THE KIND: within a side the most usual kind carries the side's habit whole
@@ -877,7 +930,8 @@ class Combat(Goal):
             need = self.step_px + on
             touch = sum(1 for j, mx, r, left in near if abs(mx - s.x_cast - side * need) <= r
                         or 0 < (mx - s.x_cast) * side <= need + r)
-            out.append(self._move(s, "step", side, m, touch, need / f.walk_speed, px=self.step_px, need=need))
+            out.append(self._move(s, "step", side, m, touch, need / f.walk_speed, px=self.step_px, need=need,
+                                  x_end=float(s.x_cast + side * need)))
         if not out and not shot:
             out = [o for side in (-1, 1) for o in self._cross(s, side, near, close)]
         return out
@@ -946,7 +1000,7 @@ class Combat(Goal):
         if on is None:
             return []
         return [self._move(s, "cross", side, m, int(touch[k]), float(lead[k] + (f.takeoff_lag_s or 0.0) + secs[k]) + on / f.walk_speed,
-                           lead=(float(lead[a]), float(lead[b])), land=float(land[k]),
+                           lead=(float(lead[a]), float(lead[b])), land=float(land[k]), x_end=float(land[k]),
                            land_max=float(max(land[a:b + 1] * side) * side), clear=float(clear[k, js.index(m)]))]
 
     def _step_over(self, s) -> bool:
@@ -1060,13 +1114,15 @@ class Combat(Goal):
                 far = self._beyond(s, side)
                 if far is None:
                     continue
-                if self._r50 is None:
-                    self._r50 = self.shoot_R(0.5)       # an approach not drawn yet is priced at the user's median
-                j, px = far[0], far[1] + (1.0 - self._r50) * f.reach
+                if self.shoot is None:          # drawn before it is offered: priced as it will be walked
+                    self.shoot = self.shoot_R()
+                j, px = far[0], far[1] + (1.0 - self.shoot) * f.reach
+            touch = self._walked_into(s, side, px, j)
             out.append(Option(f"approach {SIDES[side]}", self._worth(s, j, self._left(s, j))
-                              - s.rho * self.st["touch_s"] * self._walked_into(s, side, px, j),
+                              - s.rho * self.st["touch_s"] * touch,
                               px / f.walk_speed + f.cycle(g["off"], g["move"]),
-                              data={"do": "approach", "side": side, "target": int(s.mob_id[j])}))
+                              data={"do": "approach", "side": side, "target": int(s.mob_id[j]), "touch": touch,
+                                    "x_end": float(s.x + side * px)}))
         out += self._steps(s, any(o.data["do"] == "shot" for o in out))
         if on is None:
             out.append(Option("wait", 0.0, self.cfg.round_s, data={"do": "wait"}))
@@ -1185,7 +1241,8 @@ class Combat(Goal):
                 return                          # a walk key first pressed inside a swing may be dropped: at its end
             offered = {o.data["target"] for o in self.opts if o.data["do"] == "shot"}
             if self.approach is None or self.approach[0] != d["target"]:
-                self.approach, self.passed = (d["target"], self.shoot_R()), offered
+                drawn = self.shoot if self.shoot is not None else self.shoot_R()
+                self.approach, self.passed, self.shoot = (d["target"], drawn), offered, None
             else:
                 self.passed |= offered          # going on: the shots on offer now were weighed against it
             if self.walk != d["side"]:

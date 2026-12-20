@@ -438,6 +438,14 @@ class Events:
                                     # (track/measure.py: the median after 5 cases -> the facts `us.takeoff_lag_s`,
                                     # `us.cast_lag_s`); three recordings on one PC gave 0.02 / 0.04-0.05 / 0.09 s and
                                     # 0.11 / 0.14-0.16 / 0.19 s, so no recording's number is a constant
+    hits_window: int = 9            # THE CASTS A KILL (track/measure.Hits, PLAN-utility 2b-1c): the newest this many
+    hits_rank: int = 7              # kills of a (kind, skill), published = the hits_rank-th smallest of them (fewer
+    hits_first: int = 3             # kills: the same place in proportion), from the hits_first-th kill on, on every
+                                    # kill (tools/brain/hits_kill.py sim on JJ2, BZ and damage_d4: the 7th of 9 from the
+                                    # 3rd kill is short least of the window rules - 5.7 / 1.3 / 4.8 % of kills - and
+                                    # over 14.6 / 0 / 42.9 % against the mean rounded up's 29.3 / 0 / 64.3 %)
+    hits_hurt_filter: float = 0.15  # a kill whose count began on a mob already hurt is left out only when such kills
+                                    # are this share or more: measured 4.1 % (JJ2) and 1.2 % (BZ), so no filter is built
 
 
 @dataclass

@@ -532,7 +532,7 @@ class Perceiver:
             prof, skills = self.profile_watch.profile, load_skills()
             self.ours = (SelfMeasure(self.registry, prof, skills, log=self._fact_line),
                          Events(prof, skills, self.kit_mobs, self.registry.get("us.stance_ms"), self.cfg.events,
-                                hits=Hits(self.registry), facts=self.registry))
+                                hits=Hits(self.registry, self.cfg.events), facts=self.registry))
             self.buffs = Buffs(self.registry, prof, skills)     # the buffs running -> the character's facts (M1b)
         from ..track.graph import PLACES
         measure, evs = self.ours

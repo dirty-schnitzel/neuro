@@ -535,4 +535,65 @@ def test_hits_per_kill_from_the_events():
     h.on_hit(3.5, 99, 14, "w")
     h.on_died(4.0, 99, 14, "w")                         # two skills: not a "kills with q" case
     assert h.report() == {(14, "q"): {1: 8, 2: 2}}
-    assert f["hits.14.q"] == pytest.approx(1.2)
+    assert f["hits.14.q"] == 1                          # the newest 9 kills' 7th smallest (2b-1c), not the mean 1.2
+
+
+def _kills(h, counts, kind=6, skill="Lucky Seven", t0=0.0, mid0=0):
+    """One kill per count: count - 1 hits, then the killing blow."""
+    for i, n in enumerate(counts):
+        mid, t = mid0 + i, t0 + i
+        for _ in range(n - 1):
+            h.on_hit(t, mid, kind, skill)
+        h.on_died(t + 0.5, mid, kind, skill)
+
+
+def test_hits_a_kill_first_published_at_the_third_kill_and_updated_on_every_kill():
+    """PLAN-utility 2b-1c (1): a window per (kind, skill), its value published from the 3rd kill on, then on every
+    kill - not from the 5th and only when it moved by 10 % (today's)."""
+    f = F.base()
+    h = Hits(f)
+    _kills(h, [3, 3])
+    assert f.get("hits.6.Lucky Seven") is None          # the style's table stays the fallback
+    _kills(h, [3], mid0=2)
+    assert f["hits.6.Lucky Seven"] == 3
+    _kills(h, [4] * 7, mid0=3)                          # the window's newest 9: 3, 3, 3, 3 x 4 ... -> follows each kill
+    assert f["hits.6.Lucky Seven"] == 4
+
+
+def test_hits_a_kill_is_the_windows_seventh_smallest():
+    """2b-1c (3): the newest 9 kills' 7th smallest count, never a mean rounded up. One or two odd high kills in nine
+    are ignored; a kind split between two counts (Red Snail: 1 x11, 2 x10) publishes the higher once 3 of 9 took it."""
+    f = F.base()
+    h = Hits(f)
+    _kills(h, [3, 3, 3, 3, 6, 3, 3, 3, 3])              # today: mean 3.33 -> 4 casts planned
+    assert f["hits.6.Lucky Seven"] == 3
+    _kills(h, [3, 3, 3, 3, 3, 3, 3, 6], mid0=10)       # two 6s in the newest nine: still 3
+    assert f["hits.6.Lucky Seven"] == 3
+    g = F.base()
+    s = Hits(g)
+    _kills(s, [1, 2, 1, 1, 1, 1, 2, 1, 2], kind=5)      # three of nine took 2
+    assert g["hits.5.Lucky Seven"] == 2
+    _kills(s, [1] * 7, kind=5, mid0=20)                 # the 2s leave the window: 1
+    assert g["hits.5.Lucky Seven"] == 1
+
+
+def test_hits_a_kill_windows_cleared_when_the_skill_level_or_the_weapon_changes():
+    """2b-1c (1): the windows of a skill are cleared when the character file's level of that skill or its weapon
+    changes - the fact goes back to None (the style's table) until the 3rd kill under the new one."""
+    f = F.base()
+    f.put("profile.skill.Lucky Seven.level", 4, "", "profile")
+    f.put("profile.skill.Haste.level", 1, "", "profile")
+    f.put("profile.weapon", "Garnier", "", "profile")
+    h = Hits(f)
+    _kills(h, [3] * 5)
+    _kills(h, [5] * 5, kind=11, mid0=10)
+    f.put("profile.skill.Haste.level", 2, "", "profile")        # another skill: nothing cleared
+    assert f["hits.6.Lucky Seven"] == 3
+    f.put("profile.skill.Lucky Seven.level", 5, "", "profile")
+    assert f.get("hits.6.Lucky Seven") is None and f.get("hits.11.Lucky Seven") is None
+    _kills(h, [2] * 3, mid0=20)
+    assert f["hits.6.Lucky Seven"] == 2                 # the new level's kills alone
+    f.put("profile.weapon", "Steel Titans", "", "profile")
+    assert f.get("hits.6.Lucky Seven") is None
+    _kills(h, [2, 2], mid0=30)
+    assert f.get("hits.6.Lucky Seven") is None          # 2 kills since the change: not yet

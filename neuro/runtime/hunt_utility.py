@@ -210,13 +210,19 @@ def track_log(s, records, half) -> dict | None:
     """What the brain acted on, for the tick's record - no more than a row on "a seen live mob's body in the box at a
     moment" needs: us = [x, y, place, the side faced] (the Situation's) and every mob record the Situation took (the
     tracker's confirmed ones) = [id, kind, x, y of its feet, its body's half width (`half(kind)`: the Look's), its
-    state, seen on this frame]; x_cast = the Situation's forecast of our x at the next cast's key. The box itself is the registry's (`us.throw_px`; the brain's: the star's band,
+    state, seen on this frame]; x_cast = the Situation's forecast of our x at the next cast's key; x_off = [left, right]
+    where a moving jump-shot to that side takes off, x_turn = where a turning ground shot's key is taken (None: we face
+    no side) - the moving and turning shots' own forecasts (PLAN-damage D-6; each option's row holds its `x` and `end`).
+    The box itself is the registry's (`us.throw_px`; the brain's: the star's band,
     `us.throw_band`; the tracker's: `us.throw_box`)."""
     if s is None:
         return None
     r = lambda v: None if v is None else round(float(v), 1)             # noqa: E731
+    off = getattr(s, "x_off", None) or {}
     return {"us": [r(s.x), r(s.y), s.place, int(s.facing)] if s.seen else None,
             "x_cast": r(getattr(s, "x_cast", None)),        # where the brain expects the next cast's key to find us
+            "x_off": [r(off.get(-1)), r(off.get(1))] if off else None,
+            "x_turn": r(getattr(s, "x_turn", None)),
             "mobs": [[int(m.id), int(m.kind), r(m.x), r(m.y), r(half(m.kind)), m.state, bool(m.seen)]
                      for m in records or () if m.confirmed]}
 
