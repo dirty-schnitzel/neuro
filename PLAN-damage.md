@@ -4,9 +4,9 @@
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-20
-- **Now:** D-5, the build - waiting to start: the user chose (b) 2026-12-20, the lip at -3 with no new footage ("Session prompts", "D-5, the build")
+- **Now:** D-5, the build - BUILT and STOPPED FOR THE USER: the brain's p50 over 0.6 ms in 19 of 60 arena runs (+0.085 ms); every other row met; the code UNCOMMITTED in the worktree ("Step D-5, the build")
 - **Running:** nobody
-- **Waiting on the user:** 1. Starting D-5's build session. 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
+- **Waiting on the user:** 1. D-5's cost row: accept as measured and commit, a further cut, or the line moved; and whether the arena's game should know the lip. 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
 - **Blocked by:** nothing; D-6 waits for D-5's build and for PLAN-utility's step 2b-1c (hits a kill), which runs between them
 - **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
 - **Next:** PLAN-utility's 2b-1c (the hits a kill, Opus high, its prompt in that plan), then D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
@@ -503,6 +503,47 @@ the casts `damage_slope.py build --label d5` (157 casts, 131 judged: 119 hits, 1
     transcripts' times before advising or touching the worktree, because sessions finish mid-conversation.
   - *Outside the plan:* the user's settings file gained read-only allow rules and two extra folders (`C:\Users\Yoav\dev\neuro\runs`,
     `F:\dev\maple-corpus\work`) on 2026-12-18, after an executor asked about ten times; whether that cured it is not known.
+
+### Step D-5, the build (2026-12-20): BUILT, STOPPED FOR THE USER on the brain's cost - every other row MET; UNCOMMITTED (`damage\d5\build\`)
+- **The build, tests first** (5 new, 4 seen failing on the band alone; the 5th - a mob on our floor's height or lower is never
+  refused - cannot fail before it): `THROW_LIP = (28.0, -3.0, 4.0)` and `us.throw_lip` beside `us.throw_band` (`track/facts.py`,
+  the sentence of "For the user"); `Graph.outline` (a chain's corners, its crests; footholds join end to end on all 396
+  maps); `situation.py`: `lip_pen` (sampled every 2 px as measured - only the samples next to a crest or an end, exact),
+  `Situation.set_lip` / `lip`, read in every box (`in_band`); `combat.py`: a jump-shot's offsets (`aims`: 491.42 as a jump-shot
+  in place, the span 0.007-0.19 -> 0.03-0.19 - a later key lifts the hand over the edge) and the step's places (`_shot_from`).
+  The floor is the graph's node; it gives the measurement's chain surface to 1e-12 px on all 474 of the capture's mob lines.
+- **2. Offline (`damage_d5_build.py`, labels d5 and v3, nothing re-built): MET, identical to the measurement cast for cast**
+  (0 verdicts and 0 mobs in the band differ). The capture: 6 of the 7 dry casts up the slope explained, 1 of 117 hits lost
+  (521.36, pen -2.41). The bot's: 28 of the 50 dry casts up a slope, 106 of 109 hits kept, no other hit of any family lost;
+  one tracker-only hit (`hit-trk`, utility_step2 62.47, pen -2.67) is lost by both.
+- **3. The references:**
+  | Row | Result | |
+  |---|---|---|
+  | M1b's rows (a subagent; 13 stored files backed up, restored, hash-checked) | identical; the only new event in the five events pickles is the `us.throw_lip` fact, which no row reads | MET |
+  | Open loop beside 428 / 457 / 329 (471) | 428 / 457 / 329 (471) | MET |
+  | Arena, 20 seeds, touches a kill beside 0.838 / 0.203 / 0.196 | **0.882** / 0.201 / 0.195 | reported |
+  | Arena, seeds 1-3: stuck, falls, early, rhythm, casts at nothing | 0, 0, 0, met, <= 0.047 | MET |
+  | Arena, 20 seeds: falls | **2** (the reference seed 11, the final state seed 15; D-3: 0) | reported |
+  | The brain's p50 <= 0.6 ms | the open loop 0.27-0.51; **the arena: 19 of 60 runs over 0.6** (medians of the runs 0.615 / 0.584 / 0.556) | **MISSED in the arena** |
+  | The whole suite; `bot speed` | 1,341 passed; tick 15.3 ms (p90 17.9) beside 14.7 - perception untouched, the bench replays brain v2: the machine | MET |
+- **The cost, A/B in the same conditions** (arena seeds 1-5, five runs at once, today's commit in a detached worktree, run
+  alternately): today's 0.476 / 0.486 (the slowest run 0.538 / 0.534), the build 0.562 / 0.575 (0.630 / 0.609): **+0.085 ms**.
+  The lip with its fact off, the same build and seed: 0.53-0.56 against 0.64-0.65. Cut by the build from +0.23 (its first
+  form) to +0.085 without a decision moving (the 5-seed touches identical through every version): the mob floors once a tick,
+  a scalar path for the boxes, the crests. What is left, a tick: `set_lip` ~8 us, three box calls ~6 us each, `aims`' call
+  ~12 us + the line tests ~20 us (in a third of the ticks: up to 760 lines). On Perion's long floor nearly every tick has a mob
+  higher than our floor's low point; on a flat map the lip costs one check a call.
+- **The two falls are D-2's hole** (2b-2's list; `fall_ref11.txt`, `fall_final15.txt`): a moving jump-shot chosen 171 / 228 px
+  from the floor's end (the margin wants 122 / 165), then the hands' drawn gap walked 0.7 s before the take-off and the hop
+  went off the end. The lip only changed the path that led there.
+- **JenkinsJob2's touches a kill +0.044 in the arena**: not looked into. The arena's game hits by the band alone (tests/arena.py
+  `_in_band`), so a shot the lip refuses up a slope would have hit there - the arena now prices the lip as lost shots.
+- **Found, not fixed:** `Graph.surface_y` gives ~-2.5e11 instead of NaN a fraction of a px past a chain's right end (node 54 at
+  2543.25; `Situation.surface` and Combat's `_shot_from` / `arc` read it; the lip does not). A Notepad process with ~36 h of CPU
+  time on the machine (not touched).
+- **For the user:** (a) accept the arena's p50 as measured (the open loop and the cost test stay under 0.6; +0.085 ms on a
+  sloped floor) and commit; (b) a further cut first (the in-place offsets are monotone in the rise: one line test a row
+  instead of one an offset - not built); (c) move the line. And whether the arena's game should know the lip.
 
 ## Stop rules
 PLAN-utility's, and: (1) a gate row missed: stop with the numbers, no workaround. (2) Nothing is tuned on the arena's touches: its
