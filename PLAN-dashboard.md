@@ -417,7 +417,7 @@ layers switch on and off from a small panel.
   it. The boxes run behind the game by the tick's perception time plus a poll (~40-60 ms: a mob at 38 px a second
   2 px, us walking more) - reported, not hidden.
 
-### D6. Card mode (PROPOSED 2026-12-20, the card-mode plan session; nothing of it is built until the user's OK)
+### D6. Card mode (the card-mode plan session; APPROVED 2026-12-20, the user: "all proposed decisions accepted")
 The user plays the second PC's game by the picture in the hole (the user, 2026-12-20: "In the dashboard's hole"; today
 the card's own 1920x1080 window on the FHD monitor), so the hole's picture must be as fresh as that window's. Only
 the game's 1366x768 is shown (the user: "I want only the maplestory screen to be viewable in the dash hole").
@@ -501,7 +501,7 @@ channel.py`, hook lines in `runner.py`, `hunt_utility.py`, `recorder.py`, and th
 | 8 | Other screen sizes (nice to have) | Opus, medium | no |
 | 9 | The heat map of the navigation graph - **only after PLAN-utility step 3 is closed** | planned then | - |
 
-**The order (PROPOSED 2026-12-20, until the user's OK; card mode first, the user, 2026-12-19): 1, 2 (done) -> 6a ->
+**The order (APPROVED 2026-12-20; card mode first, the user, 2026-12-19): 1, 2 (done) -> 6a ->
 6b -> 5's card half -> 4 -> 7 -> 8 -> 9.** Step 3 and step 5's local half (the excluded overlay, G5.1, G5.3's overlay
 and grab rows) are deferred with local mode.
 - **The first version is steps 1, 2, 6a and 6b:** the dashboard in card mode on the user's own play - the picture
@@ -599,7 +599,7 @@ and grab rows) are deferred with local mode.
 - G5.4 By the user's eye in a live hunt, both modes' drawing (card mode on the replayer): the boxes sit on the
   mobs; the lag reported (tick to drawn, p50 / p99).
 
-**Step 6a - gates (PROPOSED 2026-12-20)** (the MS2130; the second PC's game windowed 1366x768, chat minimized; every
+**Step 6a - gates (APPROVED 2026-12-20)** (the MS2130; the second PC's game windowed 1366x768, chat minimized; every
 CPU figure by `QueryProcessCycleTime`, as `tools\dash\card\paths_run.py` takes it; the limits are set from D6's
 measured rows).
 - G6a.1 The channel (tests, no card): the card form - 0 torn or repeated frames in 60 s at 60 a second with the
@@ -631,7 +631,7 @@ measured rows).
   cut and the Status' words. The owner killed: the hole says so within 1 s; started again: the picture is back
   without a restart of the dashboard.
 
-**Step 6b - gates (PROPOSED 2026-12-20).**
+**Step 6b - gates (APPROVED 2026-12-20).**
 - G6b.1 The owners' side (tests on a fake source, `frames=`): the program, the phase and `about` right in every
   stretch of both programs (waiting for the game window, the map asked, observing, the siren; recording, ending);
   `quit` ends `serve --card --observe` as the closing of its window does (the run's files closed, `numbers.json`
@@ -813,7 +813,7 @@ tick. Dashboard's side: the layers' switches; card mode on the picture widget fo
 the excluded overlay - the affinity set before the layered style, nothing drawn unless it reads back 0x11. Gates
 G5.1-G5.4. Stop rules 1, 2, 6, 8, 9."
 
-**Step 6a (PROPOSED 2026-12-20).** "You are the executor of PLAN-dashboard.md step 6a (card mode, the picture). Read
+**Step 6a.** "You are the executor of PLAN-dashboard.md step 6a (card mode, the picture). Read
 the status block, 'Decisions in force', D1's table, D2's 'Card mode's window', D6 and step 6a's gates; then
 `neuro/card/source.py`, `view.py`, `record.py`, `live.py`, `neuro/dash/channel.py`, `board.py`, `app.py`, and the
 prototypes that were measured: `tools\dash\card\paths_common.py` (`CutFlip`, `RawBlock`, the synthetic source, the
@@ -829,7 +829,7 @@ perception. G6a.1-G6a.3 need no card. Before G6a.4-G6a.8 ask the user that nothi
 PC shows the game on a map, chat minimized, which character is on screen, and that the dashboard, the owner and
 `neuro forward` run at one elevation; one owner of the card at a time. Stop rules 5, 8, 9."
 
-**Step 6b (PROPOSED 2026-12-20).** "You are the executor of PLAN-dashboard.md step 6b (card mode, the programs).
+**Step 6b.** "You are the executor of PLAN-dashboard.md step 6b (card mode, the programs).
 Read the status block, 'Decisions in force', D1, D3's Controls, D6, 'Step 2' and step 6a's report under 'Step
 reports', and step 6b's gates; then `neuro/dash/link.py`, `app.py`, `neuro/card/live.py`, `record.py`, `keys.py` and
 how `runner.py` and `runtime/record.py` use the link. Same worktree; merge `utility-build` in. Build, test first:
