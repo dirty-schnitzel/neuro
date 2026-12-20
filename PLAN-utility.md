@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-20, written by PLAN-damage's manager (this plan has no live manager)
-- **Now:** step 2b-1c (the hits a kill, added 2026-12-20) - waiting to start, after PLAN-damage's D-5 build; then D-6, then 2b-2
+- **Updated:** 2026-12-20, written by step 2b-1c's executor
+- **Now:** step 2b-1c (the hits a kill) - MEASURED, STOPPED at part 1 (c) for the user, nothing built ("Step 2b-1c, measured"); then D-6, then 2b-2
 - **Running:** nobody
-- **Waiting on the user:** 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
-- **Blocked by:** PLAN-damage's D-5 build (2b-1c); D-6 (2b-2)
+- **Waiting on the user:** 0. 2b-1c: the published value for a kind split between two counts (Red Snail 1 / 2: 11 / 10; Stump at Lucky Seven 4: 2 / 3: 9 / 13) - the median as designed, the higher count, or another rule - and whether the gate's "not worse on either side" stands for such kinds. 1. Footage for 2b-2's first item: 30 minutes of JenkinsJob2 farming Perion Street Corner at Lucky Seven 4 (`record --character JenkinsJob2 --label thief`, from this worktree). 2. The Delinquent Rudolph, an event mob the tracker does not hold: a tracker session for event mobs, or its hits counted apart for good (open since 2026-12-17; no recommendation recorded). 3. Question 2 (rest), open until the reference recording is analysed
+- **Blocked by:** the user's answer (2b-1c); D-6 (2b-2)
 - **Needs:** the game and the user at the keyboard (2b-2 is a `serve` loop the user plays and marks)
 - **Next:** 2b-2 (Opus, high; "Session prompts"), 2c only if its list is not empty, then step 3 (Opus, xhigh) and steps 4-7
 - **Touches other plans:** PLAN-damage and PLAN-dashboard change the same brain code on this branch; PLAN-motor's likeness rows; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19: `docs/meowdb.md` no longer does)
@@ -3378,6 +3378,49 @@ count and the 15 % go into config. The style's casts-a-kill table stays the fall
 3. THE EVIDENCE and the gate: step 2b-1c's row, every part, old measure beside new on the same footage. The arena or the open loop moved
 against PLAN-damage's references (0.838 / 0.203 / 0.196; 428 / 457 / 329): stop for the user's word. A row missed: stop with the numbers,
 uncommitted, no workaround. Met: the whole suite, `bot speed`, commit, push. The numbers under 'Step 2b-1c' in the plan; the `handoff` skill."
+
+**Step 2b-1c, measured (2026-12-20): STOPPED at part 1 (c) - two kinds split about evenly between two counts; NOTHING
+BUILT.** The measurement: a subagent, `tools/brain/hits_kill.py` (`events`, `kills`, `live`, `sim --rules`); outputs
+`F:\dev\maple-corpus\work\utility-plan\2b-1c\` (`unit.txt`, `kills_{JJ2,BZ,d4}.jsonl`, `sim_hits_n.txt`,
+`sim_casts_n.txt`). Today's `events.py` over step 5's frame caches (no re-cache: `mobs.py` unchanged since them).
+- **(a) The unit: CASTS, not stars.** Hits' count = the distinct casts on the mob for 1,558 of 1,559 kills (JJ2 123 of
+  123, BZ 1,435 of 1,436: one double count, on_hit + on_died on one cast). events.py merges every witness judged to one
+  cast into one blow (JJ2 Stump 16: cast 39's two numbers, 22 and 31, one blow - `look\003850.png`). The brain has not
+  read stars as casts; `casts_left` is in the right unit. **On `damage_d4` it planned one cast too many** for another
+  reason: the style's fallback (Stump 3.0, Dark Stump 5.0, fitted at a lower Lucky Seven) until the 5th kill, then
+  `ceil(mean)` (2.2-2.47 -> 3; 4.2 -> 5): more than the kill took in 27 of 42 kills (64 %), never fewer. The run logged
+  no `hits.*` fact, so what it read is rebuilt: the d4 casts a kill are tied to targets (the analyst's `casts.json`),
+  not judged by the tracker - rough (8 of 50 kills left out).
+- **(b) The hurt share: JJ2 5 of 123 = 4.1 %, BZ 17 of 1,436 = 1.2 %** (a meter before our first blow, or a first
+  reading under 1 - 1.6 x (1 - the kind's median); BZ's 17 all read 0.89-0.94 before our first blow, cause not looked
+  at). Under 15 %: the full-HP filter would not be built.
+- **(c) The spread, casts a kill** (JJ2): Stump 3 x44 (2 x1, 4 x2, 6 x1); Dark Stump 5 x35 (4 x4, 6 x2); **Red Snail
+  1 x11, 2 x10**; Snail 1 x11; Blue Snail 1 x2. BZ kind 14: 1 x1,417, 2 x19. **d4 (Lucky Seven 4): Stump 1 x3, 2 x9,
+  3 x13**; Dark Stump 2 x1, 3 x2, 4 x12, 5 x2.
+- **Why it stops the design:** on a kind split between two counts the window's median flips between them and plans one
+  too few on about half the kills; the old `ceil(mean)` plans the higher count and is never under. The simulation
+  (planned = `casts_left(value, 1.0)` at each kill's first cast, against the casts it took):
+
+  | Source | Rule | one too few | one too many | exact | flips |
+  |---|---|---|---|---|---|
+  | JJ2 | old | 4.1 % | 29.3 % | 66.7 % | 1 |
+  | JJ2 | median 9, first at 3 | 8.1 % | 10.6 % | 81.3 % | 3 (all Red Snail: 5 under, 6 over) |
+  | JJ2 | median 11, first at 3 | 8.9 % | 10.6 % | 80.5 % | 3 |
+  | BZ | every rule | 1.3 % | 0 % | 98.7 % | 0 |
+  | d4 | old | 0 % | 64.3 % | 35.7 % | 1 |
+  | d4 | median 9, first at 3 | 26.2 % | 35.7 % | 38.1 % | 4 (Stump: 9 under, 9 over) |
+  | d4 | median 11, first at 1 | 28.6 % | 31.0 % | 40.5 % | 7 |
+
+  On single-count kinds the median wins clearly (JJ2 Stump: over 19 -> 1; the stale old value took a 6-cast outlier to
+  plan 4). On the split kinds it is worse on the "one too few" side on JJ2 and d4 - the gate's "not worse on any of the
+  three, both error sides" would be missed there.
+- **Also found:** `Hits.open` is never cleared for a track lost without dying (only `gone` on a death not ours): a
+  reborn mob counts from 0 (JJ2 6, BZ 54 kills on reborn tracks); the old value refreshes only on every 5th kill AND a
+  move over 10 %; JJ2 Stump 125 and Dark Stump 127 overlapped at 384 s and both got the same 6 casts; a live run logs
+  neither `hits.*` nor `_left`'s inputs.
+- **For the user:** (1) the published value for a kind split between two counts - the median as designed (worse
+  under, better over), the higher of the two (a quantile above the middle: not simulated), or another rule; (2) whether
+  the gate's "not worse on either side" stands for such kinds. `hits_kill.py sim --rules` re-runs any rule on the three.
 
 **2b-2, one-platform combat by the user's eye.** How it runs: the user plays `serve` with the utility brain on a map
 (F7 hunt, F8 stop, every run recorded), presses the marker key at a quirk and says what they saw; the session has the
