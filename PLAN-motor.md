@@ -4,9 +4,9 @@
 - **Plan:** motor - APPROVED 2026-11-29 (amended 2026-12-06 and 2026-12-10); **phase 2's amendment of 2026-12-19 APPROVED 2026-12-20**
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `motor-build` is merged into it whole (f4feccb, 2026-12-19)
 - **Updated:** 2026-12-20 15:25 (the plan manager)
-- **Now:** M5 (the gestures on the second PC) - waiting to start; M4b DONE 2026-12-20 ("Step M4b": the two L 17.4 ms apart accepted as measured, the HDMI row on 1 run - the user)
-- **Running:** nobody (M4b's executor ended 2026-12-20)
-- **Waiting on the user:** 1. M5's take-off median row (within 0.015 s of L + 0.038 s): one press decides it on M4b's runs ("Step M4b", its last paragraph) - 0.030 s on the strict "standing" judge (the manager's recommendation), or 0.015 kept and a miss read as scatter. 2. Then M5's executor started with the plan's prompt (about 110 s live at this PC's keys, the floor cleared first)
+- **Now:** M5 STOPPED 2026-12-20 ("Step M5"): its live run met every row but two - the held key (the HUD's server echo counted as a fifth step; the pose shows 4 casts, mean gap 0.744 s) and the run's median gap (0.8852 against 0.886: the draws)
+- **Running:** M5's executor (waiting for the user's word on the two rows)
+- **Waiting on the user:** M5's two missed rows - each accepted as explained, or a fix (the grader's held row merging the server's echo) and a new run
 - **Blocked by:** nothing - the card perception (PLAN-card-perception, done 2026-12-19) and PLAN-second-pc's P4 exist
 - **Needs:** the second PC with Neuralz on Henesys Hunting Ground II, the board, the card, the user at THIS PC's keys (M4a, the live rows of M4b, M5)
 - **Next:** after M5 the plan is done; whether a hunt runs on the second PC is decided then (the steps' section)
@@ -1721,6 +1721,64 @@ own second press), and a median of 6 is good to about +-20 ms, not 5 - the first
 parts `late` of 12: median 8.3 ms apart, max 21.9, 3 of 14 over 15 (the lags' spread within a part: sd 8.5-20.9 ms).
 No drift inside a run (+0.28, -0.32 ms/s). The 2-jump run `123420` gave L 46.5 ms (the day's range is 46-77, not
 51-77). **The row's bound is the user's to decide before M5 (the status block).**
+
+## Step M5 (2026-12-20): STOPPED - two rows missed (the held key on the HUD's server echo, the run's median gap by 0.8 ms), every other row MET; for the user
+**Built** (`utility-build`, 0025b5e + the fixes after the run): `tools/brain/m3_grade.py` grades a card run (check.json
+`card`) by M5's rows - every frame at its arrival - L, the take-off row on the strict judge after the part `late` with
+the median within 0.030 s of L + the host's lag (the user, 2026-12-20) and the lost-tag share, the held key's 4 or 5
+steps on the mean gap, the run's gap in one run's p5-p95 (`RUN_BAND`), the tick on the looks' arrivals at 4.6, the new
+arrival row, nothing down by the Motor's log and the last 2 s of looks (`md_card`; the docstring's "A CARD RUN"); tests
+`tests/test_m3_grade.py` (+20; each changed row failing on its own fault). **Found on the way:** `cast_model` held an
+attack press with no key-up forever - a test that took the log's last key-up out grew to 87 GB (the user saw it,
+killed); now held to the run's last look, with a unit test. On M4b's runs `123038` / `123204`: every row played met,
+the take-off median off by +0.7 ms (n 11) and -10.1 ms (n 12) - the "look before" on the moved clock keeps more presses
+than `m5_lag_check.py`'s arrival clock (n 7 / 8). `profiles/Neuralz.toml`: the HP / MP potion keys delete / end (the user).
+**After the run, two faults of the new rows fixed** (each with its test; the arrival one shown failing without the
+fix): the arrival row judged a jump key inside a swing (a chord with the attack key first: the game takes no jump);
+nothing down asked for the script's look at the list's `end`, which a run stopped in a part never reaches.
+
+**The live run, 2026-12-20 15:44 (`C:\Users\Yoav\dev\neuro\runs\motor\m5-live\20261220_154435_card`; the user at this
+PC, Neuralz on Henesys Hunting Ground II's bottom floor; graded `m3.md`, read by the run-analyst `analyst\`).** The list
+whole through `held`; stopped in the part `back` (PLAN-utility 2a's, not M5's gate: below). L = **78.2 ms** (part `late`:
+12 of 12, key -> first air look median 116.2 ms, 91-128).
+
+| Row | Gate | The run | |
+|---|---|---|---|
+| take-off, made standing (strict), after the part `late` | >= 95 % within median +- 0.053 s; median within 0.030 s of L + 0.038; lost tag <= 10 % | 25 of 25; lag (moved) 0.0276 s (0.011-0.051), **off -10.4 ms**; lost tag 0; not judged: 1 not standing, 1 in a swing | MET |
+| an MP step of 8 after an attack press with MP | >= 95 % within 0.383 s (+ L = 0.462 from the key to the arrival) | 17 of 17; lag 0.148 s (0.025-0.247) | MET |
+| the held key | 4 or 5 MP steps for 4 casts, mean gap 0.75 +- 0.05 s | 5 steps, gaps 0.567 / 0.533 / 0.233 / 0.800, mean 0.533 | **MISSED** |
+| the run of 12: no jump key-down before the swing's end | 0 | 0 (the jump key 0.005-0.281 s after it) | MET |
+| ... its median cast -> cast gap | 0.886-0.962 s | **0.8852** (0.790-1.086, 11 gaps) | **MISSED by 0.8 ms** |
+| the walk / the air time / a walking jump | 150 px/s +- 3 % / 0.563 +- 0.02 s / 84.5 px +- 8 % | 150.2 (34 windows) / 0.560 (23 jumps) / 84.2 (6) | MET |
+| the facing belief | the user's eye | 12 RIGHT, then LEFT, RIGHT, LEFT, the held RIGHT: as asked | the user's |
+| the tick phase (arrivals) | n x R^2 <= 4.6 | 1.87 (n 148); downs 1.32, ups 0.64 | MET |
+| arrival, from the picture | the first key, the first after the longest pause (3.18 s); no two in a row without | 70 of 70 judged presses with their effect | MET |
+| the board / `late` p99 / nothing down | 0 refused, dead-man 0 / <= 1.0 ms / none, still | 805 commands, 0 refused, dead-man 0 / 0.43 ms / none down, 0.0 px on the last 61 looks | MET |
+
+**Reported:** key sent -> first air look (arrival) p10 / p50 / p90 / max 93 / 110 / 126 / 129 ms (n 37; the forwarded
+recording's 83 / 101 / 120 / 144); the frame's age p50 / p99 0.02 / 0.09 ms; the tick 22.7 / 29.5 ms; 30.0 looks a second,
+0 late ticks of 2,420 (the loop's count), 5 of 2,418 looks over 33.3 ms.
+
+**Why the two rows missed (the run-analyst, on the frames):**
+- **The held key: the character cast 4 times, not 5.** The 275 between 264 and 267 is a TRUE HUD value (the frame
+  `frames\002064.jpg` reads 275/397, the bar rose 2 px with it): the server showed 272 + a +3 MP recovery before it had
+  charged cast 2, then charged it (the tracker's own events: "shown back by a server value (+3)", "subtracted again by
+  the server"; 280 - 4 x 8 + 3 = 251). The grader counts that echo's second -8 as a step. By our pose (M3's method,
+  `analyst\throws.py`) the four throws are 0.733 / 0.767 / 0.733 s apart (mean 0.744), each cast within a look of the
+  plan's 93.695 / 94.445 / 95.195 / 95.945; no fifth (standing still to 97.3 s). With the echo's pair taken as the +3
+  it is: 4 steps, mean gap 0.711 s - inside. The same echo (-8 / +11 / -8) came in the part `shots` too (84.5-84.8 s);
+  the +3 recoveries 10.17 and 9.97 s apart.
+- **The run's gap: the draws.** Every sent gap is the planned one to 0.2 ms (the board's link 5.4-5.6 ms), the game
+  threw each star on its key's beat (throw gap less key gap -24..+29 ms, mean -0.9); the drawn gap's median 0.0816 and
+  offset's 0.0571 against the style's 0.090 / 0.0676 - one run's draws at the band's low edge, as M3's 0.951 was at its
+  high one.
+
+**Found, not fixed:** the style draws a negative chord offset (shot 3: the attack key 32 ms before the jump key) - that
+jump-shot cannot take off and cast from the ground (M2 decision 4's 2.3 %; the run's 4 negative gaps were folded to
+their absolute value by the gesture); the part `back` starts at x -84 under the hay bales (node 34, ~66 px above the
+floor, x ~-36..+20, under our 77 px apex): its first hop landed on them and the floor's-end rule stopped the run (the
+level-stretch check in `motor_check.py` sees no platform above); the part `late`'s 7 "expected take-off not seen"
+lines are its own lags (94-128 ms) against the 0.12 s window before L is set.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no lowered gate.
