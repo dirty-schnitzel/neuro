@@ -1,7 +1,7 @@
 # PLAN-card-hunt: a hunt on the second PC - the card's perception, the utility brain and the Motor in one program
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "1 approved, 2 approved, 3. approved, 4 approved")
+- **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); the executors' branch is `card-hunt-build`, cut off `utility-build` AFTER `dashboard-build` is merged into it (the dashboard's manager, when its step 6b is closed)
 - **Updated:** 2026-12-20 (the plan session)
 - **Now:** approved; step 1 starts once `dashboard-build` is merged into `utility-build` and `card-hunt-build` is cut
@@ -29,9 +29,10 @@
   once so the user answers from this seat; a new hunt is the user's word (the user).
 - **Approved by the user, 2026-12-20, by the report's numbers:** 1 the plan as a whole; 2 the keyboard hook on a thread
   inside the bot's process, with the load path's slow call replaced and a key over 250 ms late never forwarded (C1); 3
-  `Situation.late` built in step 2 (C5); 4 L by twelve jumps in place at each hunt's start (C5). The report's items 5-8
-  (where the keyboard goes when a hunt ends, a lost board = the program started again, the host path by the shared body
-  with no host live run, the two names for the dashboard) were not answered one by one: they stand as written under 1.
+  `Situation.late` built in step 2 (C5); 4 L by twelve jumps in place at each hunt's start (C5); 5 where the keyboard
+  goes when a hunt ends (C4); 6 a lost board = the program is started again, no reconnect (C6); 7 the host path kept by
+  the shared body, no host live run (C8); 8 the two names for the dashboard ("For the dashboard's manager", item 1) -
+  "yes I approve 1-8 explicitely".
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; L (the card's
   lateness) is measured by each hunt's own jumps, never a constant; a key lost: stop and remind the user of the second
