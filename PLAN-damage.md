@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** damage - APPROVED 2026-12-17
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-19 22:40
-- **Now:** D-5 (the slopes) - STOPPED at its gate, nothing built: the lip rule passes only at -3, a 1-px grid's tie-break on a plateau (-3..+2); the step's own tool fits 0, which misses; thin footage ("Step D-5, measured", "Where the step stands", the manager's re-check)
+- **Updated:** 2026-12-20
+- **Now:** D-5, the build - waiting to start: the user chose (b) 2026-12-20, the lip at -3 with no new footage ("Session prompts", "D-5, the build")
 - **Running:** nobody
-- **Waiting on the user:** 1. D-5's slopes footage: (a) record again - the user asked 2026-12-19 for a simpler drill, PROPOSED under "Footage asked of the user" (15 sets, about 60 casts, label `slope-drill`), to OK and record; (b) build the lip at -3 as measured; (c) no lip rule now. Recommended: (a). 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
-- **Blocked by:** footage, if the user chooses (a)
+- **Waiting on the user:** 1. Starting D-5's build session. 2. Part E's finding (the jump's forecast holds the mob still): into D-6 (recommended) or 2b-2's list. 3. D-6's gate, PROPOSED by the manager (the steps' table), to OK before D-6 runs
+- **Blocked by:** nothing; D-6 waits for D-5's build and for PLAN-utility's step 2b-1c (hits a kill), which runs between them
 - **Needs:** nothing for D-5; D-6 ends in a live 10 minutes (the game, the user watching; `--no-dash`, or said, to compare with D-4)
-- **Next:** D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
+- **Next:** PLAN-utility's 2b-1c (the hits a kill, Opus high, its prompt in that plan), then D-6 (the hop back onto the mob after a step; an approach through a mob that is not its target), Opus high, its prompt under "Session prompts"
 - **Touches other plans:** PLAN-utility (the same brain code and style file; its 2b-2 waits for this plan and holds three of D-4's findings); PLAN-dashboard takes `utility-build` in at each of its steps' start
 - **Done:** D-1, D-2, D-3, D-4 (reports: still in this file; to `docs/plans/damage/` on the user's word)
 <!-- /status -->
@@ -24,6 +24,8 @@
 - **D-4's six findings:** 3 and 5 are step D-6; 1, 2 and 4 are on PLAN-utility's 2b-2 list, the casts a kill at Lucky Seven 4 first; 6 is fixed (2026-12-18, "close d4, 3 and 5 become d6").
 - **The style's casts a kill and reach are Lucky Seven 1's** until 2b-2 refits them: a step's live numbers carry that ("Step D-4, the reading").
 - **The slope's facts change only on the user's word**, after they have seen the numbers (D-5's row and prompt).
+- **The lip rule is built at -3, with no new footage** (the user, 2026-12-20, after the re-check's numbers: "let's skip it alltogether and go with (b) build the lip at -3"). The slope drill and the `star-shape` parts A-E are no longer asked. The manager had advised recording again (-3 is a tie-break; 4 dry casts at 2 mobs).
+- **The hits a kill are amended before D-6** (the user, 2026-12-20: "accepted your proposal"): PLAN-utility's step 2b-1c. Its close may move this plan's references.
 - **The brain's cost line is 0.6 ms p50** since the dashboard's merge (the user, 2026-12-19; commit 54891fc): it replaces the 0.5 of "Steps".
 
 **APPROVED by the user 2026-12-17 with three corrections ("The user's answers"); where each step stands: the status
@@ -538,7 +540,7 @@ D2 said "as the fit finds them" (0.9), measurement 3 said 1.2; at 0.9 the hop ch
      walking at it from two or more Stump widths away and 5 starting still, right beside it (under one width, 35-45 px: where the bot
      stood at six of D-3's seven jumps, all forecast to touch). In the second five the user does what they would really do, a step back first included.
    - **The drill, simplified on the user's request (2026-12-19: "one side only, just mirror", "less passes for the same hit", "break down
-     by where I stand and where the mob is", "I don't mind hurting the quality here a little bit"). PROPOSED by the manager, not yet OK'd;
+     by where I stand and where the mob is", "I don't mind hurting the quality here a little bit"). **DROPPED 2026-12-20, never recorded: the user chose to build the lip at -3 ("Decisions in force").** It was PROPOSED by the manager;
      it replaces A-E for D-5's second recording.** Label `slope-drill` (`--label thief --label slope-drill`). A set = ONE mob, up to 4 casts
      from one standing spot: 2 ground shots, 2 jump-shots straight up; each its own press, a second apart, a second still before the
      first; only one mob within reach; F12 before a set (the record's note key; whether D-5's tools read it: not checked). Either slope
@@ -640,6 +642,22 @@ px; answer 5's arithmetic 22 / -6 / -34). And what the user really did starting 
 5. FOR THE USER, before any build: the numbers, the sheet, and the proposed lines of the facts beside `us.throw_band`. On the user's word:
 the build, tests first, then M1b's rows, the arena (20 seeds: 0.838 / 0.203 / 0.196) and the open loop (428 / 457 / 329) again, the whole suite,
 `bot speed` (14.5 ms), commit, push. The numbers under a new 'Step D-5' in the plan, the `handoff` skill."
+**D-5, the build (the user, 2026-12-20: "let's skip it alltogether and go with (b) build the lip at -3"; Opus, high).** "Work in the
+`utility-build` worktree (python: the main folder's `.venv`). `git fetch`, `git status` first: not clean, stop. Read PLAN-damage.md: the status
+block, 'Decisions in force', 'Step D-5, measured' whole (the manager's re-check at its end included), D-5's row, the stop rules; `tools/brain/
+damage_slope.py`'s docstring. No new footage and no refit: the lip is -3, the user's decision, known to rest on 4 dry casts at 2 mobs.
+1. THE FACT, test first and seen failing: beside `us.throw_band` in `track/facts.py`, `THROW_LIP = (28.0, -3.0, 4.0)` with the sentence of
+'Step D-5, measured' ('For the user'), read in `situation.py`'s boxes with `surface`; a mob on our own floor or lower is never refused by it.
+The tests: the capture's lip cases by their numbers (overs at pen +2.0 .. +3.6 refused; the user's hits at -2.4 .. -4.0 kept but the one the
+table loses), a mob on the flat, a mob down a slope.
+2. OFFLINE, the same casts as the measurement (`damage_slope.py`, labels `d5` and `v3`, nothing overwritten: a new label): through the built
+code the user's capture loses at most 1 of its 117 hits and explains 6 of the 7 dry casts up the slope; of the bot's 50 dry casts up a slope
+at least 28 are no longer offered and no bot hit is lost (106 of 109 stay). A number that differs from the measurement's: stop, say why.
+3. THE REFERENCES AGAIN: M1b's rows identical; the arena on 20 seeds beside 0.838 / 0.203 / 0.196 and its other rows on seeds 1-3; the open
+loop beside 428 / 457 / 329 (a row under its reference: stop with the casts that moved - the manager's line, for the user); the brain's p50
+<= 0.6 ms; the whole suite; `bot speed` beside 14.7 ms. Then commit, push.
+Not in this step: part E's finding (the jump's forecast holds the mob still), the lip on a step (the drill's part B was never recorded).
+The numbers under a new 'Step D-5, the build' in the plan; the `handoff` skill."
 **D-6 (after D-5; its gate needs the user's OK first).** "The same start; D-5 must be closed. Read also 'Step D-4, the reading' (the steps, (A) and (B), the
 touches by who closed the gap) and `runs\v2\damage_d4\analyst\d4_tables.txt`, `d4_step_hop.txt`, `d4_turn_taps.txt`, `obs\`. Tests first, each seen
 failing. 1. THE TICK RECORD: `x_turn`, `x_move`, `x_back` and the turn mark, written by the hunt loop. 2. MEASURE, before any fix: D-4's ticks
