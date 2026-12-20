@@ -71,7 +71,10 @@ The first lines of the plan, right under its title, in exactly this shape:
   another plan must know goes on your "Touches other plans" or "Blocked by" line.
 
 ## Closing a step: its report leaves the plan
-When the user closes a step (their word, quoted in the plan), and no executor is writing to the plan:
+Automatic (the user, 2026-12-20): as soon as a step is done - its gates met, or its result accepted by the
+user - file its report without asking, at the first moment no executor is writing to the plan. Do not put
+it on the "Waiting on the user" line. Tell the user in one line afterwards. A step that is stopped or still
+has an open question is not done.
 1. Add what binds later steps or other plans to the plan's `## Decisions in force` list, right under the
    status block: one line each - the decision, the date, the user's words when short, the report it comes from.
    A decision that is replaced leaves the list.

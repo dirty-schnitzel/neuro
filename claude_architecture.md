@@ -269,7 +269,7 @@ plan - the decision, the date, the user's words when short, the report it comes 
 not miss; everything else in a closed step is looked up when needed.
 
 ### A closed step's report leaves the plan
-Section 2's rule - content is filed by how long it stays true - applied to plans. When the user closes a step,
+Section 2's rule - content is filed by how long it stays true - applied to plans. When a step is done (automatic since 2026-12-20, no word of the user needed),
 the manager adds what binds to the decisions in force, moves the report word for word to
 `docs/plans/<topic>/<step>.md` (`tools/claude/file_step.py`: on bytes, the mixed line endings kept, a sha256
 in the report's header and in the stub, `--verify` later), and leaves under the stub the gate's row with its
@@ -302,4 +302,4 @@ left. Each running plan's manager gets one message, `docs/prompts/status-block.m
 decisions in force from what the session knows, show them to the user, commit. That takes one turn of a session
 that already holds the answer. A branch gets the two skills and the tool at its next merge of `dev`; until then
 its sessions read them with `git show origin/dev:<path>`. Filing the reports of steps that are already closed is
-a separate moment per plan: on the user's word, while no executor is writing to that plan.
+done by the plan's manager without asking, while no executor is writing to that plan.
