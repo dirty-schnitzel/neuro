@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-20 23:59
-- **Now:** step 1 DONE (G1 met, every row); step 2 waiting to start - blocked
+- **Updated:** 2026-12-21 00:30
+- **Now:** step 2 waiting to start: unblocked (the dashboard's step 10 is in `utility-build`, cfdc965)
 - **Running:** nobody
-- **Waiting on the user:** nothing for this plan (step 2 waits on the dashboard's step 10, below)
-- **Blocked by:** PLAN-dashboard step 10 (`control` in `channel.KINDS` / `PHASES`, `about`'s `keys` / `hunts`) done and `dashboard-build` merged into `utility-build`; then `utility-build` merged into `card-hunt-build` at step 2's start
+- **Waiting on the user:** 1. start step 2's executor 2. its live rows: 30 minutes at this PC, the board free of D-6's live run
+- **Blocked by:** nothing (the board and the card are shared with PLAN-damage D-6's live run: one at a time)
 - **Needs:** step 2: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's bottom floor, the user 30 minutes
 - **Next:** step 2 (Opus, high; "Session prompts"), then step 3 (Opus, medium)
 - **Touches other plans:** PLAN-dashboard (its step 10 is this plan's seam), PLAN-utility (`Situation.late`; its live gates run on this program), PLAN-damage (the same brain files; D-6's commits must come in at step 2's merge), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
@@ -156,9 +156,11 @@ it (stop rule 6).
    Needed before step 2 starts.
 2. `about` gets two keys from this program: `keys` = `bot` / `user` / `pc1` (the Control button is lit on `user`) and
    `hunts` = true (this owner can hunt: Hunt, Stop, Mark, Mode, Flag, Abort, Control, Exit are offered; Record and Rec stop
-   stay dimmed).
+   stay dimmed). **Abort is not offered: replaced by the user's decision (PLAN-dashboard, step 10) - the Control button
+   sits in Abort's place; the bot's `abort` command stays, tried with `tools/dash/client.py`.**
 3. The snapshot in a hunt is the host's (`link.tick`: the status, `u`, the keys, the EXP, the parts) with `timings.arrival`,
-   `L` and `age_ms`; in `observing` and `control` it is step 6b's look snapshot with the user's keys.
+   `L` and `age_ms` - **`L` (seconds) and `age_ms` at the snapshot's TOP level: the dashboard reads them there, and
+   `link.snapshot` does not carry `timings` through (PLAN-dashboard step 10's report)**; in `observing` and `control` it is step 6b's look snapshot with the user's keys.
 4. Abort's second press in card mode: kill only - no key-ups are sent from this PC.
 5. **What unblocks what:** step 1 lets the Control button be built and tried outside a hunt; **step 2 unblocks the
    dashboard's step 4 and the card-mode Hunt / Stop / Mark / Mode / Control buttons.**
@@ -222,6 +224,10 @@ must exist in `neuro/dash/channel.py`, else stop) and G2; `neuro/runtime/motor_c
 body with the host proven unchanged, then `Situation.late`, then the card's loop on M4b's stand-ins, then the live rows.
 Before them: the card free, the second PC's list (Neuralz on Henesys Hunting Ground II's bottom floor, away from the hay
 bales at x -84..+20), where the user's typing goes. Stop rules 1-7. Report the gate's rows with numbers.
+*Since this prompt was written (the manager, 2026-12-21):* this plan's live copy is on `card-hunt-build`; step 1's report is
+`docs/plans/card-hunt/step-1.md` and its finding for C7 is in "Decisions in force"; the merge brings PLAN-damage D-6's brain
+commits (`same_decisions.py` is run after it, on the merged host); "For the dashboard's manager" items 2-3 carry step 10's
+two notes (no Abort button; `L` and `age_ms` at the snapshot's top level); the board is shared with D-6's live run - ask the user that it is free.
 
 **Step 3 (Opus, medium).** You are the executor of PLAN-card-hunt.md step 3 on `card-hunt-build`. Nothing is built. Ask
 the user for stars and potions for 10 minutes and that nothing holds the card; start the program and the dashboard; the
