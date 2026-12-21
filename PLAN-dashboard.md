@@ -997,6 +997,11 @@ inventory opened and closed, the Cash Shop in and out, a portal out and back twi
   (8 MP; the client's table: 9 MP = levels 5-7, 10 MP = levels 8-9). **No fix (the user, 2026-12-21: "bug 3 is the
   skill level right, no need to fix it, we can rely on the character toml to be updated").**
 
+- **Found 2026-12-21, not fixed (the user: "my bad ... we are good"):** a character file the parser refuses ends the card
+  program (`neuro play`, run `20261221_193928_program.log`: `ProfileError` out of `live.py:549`, `maps.perceiver`, exit
+  code 1; the file had `level = "3"`, a quoted number). On the host, G1.8 keeps `serve` alive with the reason in the log
+  and the last good file; the card program has no such catch. PLAN-card-hunt's code: a fix on the user's word.
+
 ## The manager's notes (2026-12-21, before its session was cleared)
 - D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
   Abort's place") overrides them; they are brought to match when a later step touches them.
