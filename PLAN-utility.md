@@ -2,11 +2,11 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
-- **Home:** `utility-build` (`.claude/worktrees/utility-build`); until the offline pass is merged the live copy is on `2b2-offline`, checked out in that worktree
-- **Updated:** 2026-12-21 10:59
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`)
+- **Updated:** 2026-12-21 12:31
 - **Now:** between steps. 2b-2's offline pass is MERGED (the user, 2026-12-21: six commits, the new references in "Decisions in force"). Step 3 is next and waits for two answers of the user
 - **Running:** nobody
-- **Waiting on the user:** 1. For step 3: the live gate's map (Perion Street Corner is one floor), and how they decide where to go next. 2. Six small decisions the offline pass left, none blocking (the stub "Step 2b-2, the offline pass"): the turn forecast's diff, the kick's diff and design, the flat-ground early key, their attack-first chords, the punch zone's front, the arena's hidden mob. 3. The Delinquent Rudolph. 4. Question 2 (rest)
+- **Waiting on the user:** 1. For step 3: the live gate's map (Perion Street Corner is one floor; every JenkinsJob2 recording is on it, so another map needs a reference recording there), and how they decide where to go next. 2. Six small decisions the offline pass left, none blocking (the stub "Step 2b-2, the offline pass"): the turn forecast's diff, the kick's diff and design, the flat-ground early key, their attack-first chords, the punch zone's front, the arena's hidden mob. 3. The Delinquent Rudolph: a tracker session for event mobs, or its hits counted apart
 - **Blocked by:** nothing
 - **Needs:** nothing now; step 3's live gate needs the game and the user
 - **Next:** step 3 (Opus, xhigh; "Session prompts"; the manager proposes grading its where-next rule offline first), then 4 and 5, then the live 2b-2 and 2c (Opus, high), then 6 and 7
@@ -15,6 +15,7 @@
 <!-- /status -->
 
 ## Decisions in force
+- **Rest (question 2) is answered (the user, 2026-12-10): (a), like the user, capped at 90 s** unless they name another cap. The status block and the paragraph of 2026-11-29 below still called it open until 2026-12-21. Source: "Questions for the user", "Answered 2026-12-10".
 - **"Functional" means step 7 is finished** (the user, 2026-12-20): the switch made, the utility brain and the new Motor the defaults. It is the user's condition of 2026-11-29 for starting the AI and learning work.
 - **The hits a kill are measured, not calculated: step 2b-1c, run before PLAN-damage's D-6** (the user, 2026-12-20: "accepted your proposal, measure only on existing recordings no new recordings for this"; "full damage formula can wait"). It replaces the two notes of 2026-12-20 under 2b-2's first item (the calculation from the character file: dropped for now, "the character file would need manual upkeep at every level"). The style's casts-a-kill table stays only the fallback before a kind's first number.
 - **A mob's HP meter is drawn only for mobs we hit ourselves** (the user's game knowledge, 2026-12-20: "No - HP meters are only my own mobs"): another player's damage on a mob cannot be seen before our first hit.
@@ -25,7 +26,7 @@
 - **Step 3 before it starts (2026-12-21, not decided):** the user asked "Step 3 is actually not navigation at the decision level - just the decisions on how to move to the location determined by the navmap algorithm? Why does it have to be redesigned?" The manager's answer: step 3 IS the decision (which platform next, the wait, the area and the leash - B6's hop and wait rows); the navmap only gives the route and its seconds, and `travel.py` / `moves.py` are used as they are; nothing has to be redesigned. In place of the planner session below the manager proposed, twice, a helper's offline grading of the where-next rule as B3 specifies it (EXP less priced time, two ahead) on the existing recordings before the executor starts - the user has not answered it, so it is NOT started. Asked of the user and not answered: the live gate's map, and how they decide where to go next.
 - **Open, not decided: a planner session for step 3's "where"** (discussed with the user 2026-12-20; they asked for its prompt, the writing was interrupted, nothing is saved). The manager's case: the where-next rule rests on 39 decisions of one capture, tuned on the same, from PLAN-brain's prototype (a ratio, mobs over seconds; B3's form, EXP less priced time, was never graded), and step 3's executor would have to fit it. What the session would measure on existing footage: a value choice or a habitual circuit; where on a long floor (the sweep and the turn back - Perion Street Corner is one floor); meowdb's 5 s spawn cooldown and capacity on the kept replays; a term for the touches on a crowded platform. Fable, high, its own worktree, its output an amendment of step 3's design, gate and prompt. Asked of the user first: how they decide where to go next, and which map step 3's live gate runs on.
 - **The live gates move to the second PC (the board, the card, Neuralz) as soon as PLAN-motor is finished (M5 closed) and the setup allows it; until then they run on this PC as written** (the user, 2026-12-20). The steps' live gates and prompts are rewritten for it (character, map, `--card` / `--arduino`) when that happens, not before. It replaces "the second PC is in no step here" (the note of 2026-12-06, "What each step needs").
-- **Open, not decided (noted stale 2026-12-20):** step 5's Buff live gate is still carried to JenkinsJob, the spearman (answer 9), which the move to the second PC's character may replace; the Delinquent Rudolph is mapped to no step after 2b-2 (the status block's question 2).
+- **Open, not decided (noted stale 2026-12-20):** step 5's Buff live gate is still carried to JenkinsJob, the spearman (answer 9), which the move to the second PC's character may replace; the Delinquent Rudolph is mapped to no step after 2b-2 (the status block's question 3).
 
 **Status: APPROVED 2026-11-29 (the user: "utility plan is the following plan after tracking, all ai and learning
 options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) stays open
