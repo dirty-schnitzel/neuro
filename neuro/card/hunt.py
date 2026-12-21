@@ -155,6 +155,13 @@ class Hunt:
             self.link.phase("hunting", False)
             say("CONTROL OFF: the bot hunts again (the brain starts afresh)")
         self.controls = getattr(self, "controls", 0) + 1
+        self._taped("control", on)
+
+    def _taped(self, what: str, *a) -> None:
+        """The program's recording told (record.CardTape: Control's periods; a look's Lie Detector), if there is one."""
+        tape = getattr(self.panel, "tape", None)
+        if tape is not None:
+            getattr(tape, what)(*a)
 
     # ---- the hunt
     def run(self) -> str:
@@ -315,6 +322,7 @@ class Hunt:
                 mine = sorted(keys + user, key=lambda k: k["t"]) if self.control_on or user else keys
                 obs = per.observe(raw, t, None, keys=mine)
                 tp = time.perf_counter()
+                self._taped("lie_seen", bool(obs.lie_detector))
                 extra = {"arrival": round(arrival, 4), "L": round(L, 4), "age_ms": age}
                 self._age = age
                 if self.control_on and (obs.lie_detector or per.mob_tracker is None):
@@ -376,6 +384,7 @@ class Hunt:
                     continue
                 self.given = t
                 obs = per.observe(cut(source.as_frame(frame), *at), t, None, keys=self.user.read())
+                self._taped("lie_seen", bool(obs.lie_detector))
                 p = getattr(per.us, "place", None)
                 us = ({"x": round(float(p.x), 1), "y": round(float(p.y), 1), "place": int(p.place)}
                       if p is not None and per.us.seen and p.x is not None else None)
@@ -415,6 +424,8 @@ class Hunt:
 
     def _finish(self) -> None:
         hands, link, say = self.hands, self.link, self.say
+        if self.control_on:
+            self._taped("control", False)               # (a recording's Control period ends with the hunt)
         motor, body = getattr(self, "motor", None), getattr(self, "body", None)
         if motor is not None:
             left = sorted(motor.held())

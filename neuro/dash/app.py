@@ -399,7 +399,9 @@ class Dashboard:
         if prog == "serve" and card and about.get("hunts"):         # the card hunt (step 10)
             reads = ph in POLLED or ph in IN_HUNT
             on.update(hunt=ph == "observing", stop=ph in IN_HUNT, mark=ph == "observing", mode=ph == "observing",
-                      flag=reads, control=reads)
+                      flag=reads, control=reads,
+                      record=not rec and (reads or ph in ("hunt ending", "asking the map")),
+                      rec_stop=rec)                                   # (PLAN-card-hunt C10: in every state)
         elif prog == "serve" and card:              # D6: an observing owner presses no key of the bot's
             on.update(flag=ph in POLLED, control="keys" in about and ph in POLLED)
         elif prog == "record" and card:             # it records from its start; Rec stop ends it and the program

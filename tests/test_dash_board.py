@@ -493,15 +493,21 @@ def test_a_card_hunt_program_offers_its_buttons_by_phase(qapp):
     d = dashboard(qapp)
     pub = CH.Publisher(d.a.prefix)
     try:
-        between = {"hunt", "mark", "mode", "flag", "control", "character", "exit"}
+        between = {"hunt", "mark", "mode", "flag", "control", "character", "exit", "record"}
         assert _hunts(d, pub, "observing") == between
         for ph in ("waiting for the game window", "siren"):                       # the guard / the siren: no Hunt
-            assert _hunts(d, pub, ph) == {"flag", "control", "character", "exit"}, ph
+            assert _hunts(d, pub, ph) == {"flag", "control", "character", "exit", "record"}, ph
         for ph in ("hunt starting", "hunting", "control"):
-            assert _hunts(d, pub, ph, keys="bot") == {"stop", "flag", "control", "character", "exit"}, ph
-        for ph in ("starting up", "asking the map", "hunt ending"):              # (no poll there)
-            assert _hunts(d, pub, ph) == {"character", "exit"}, ph
-        assert not d.btn["record"].state == "ready" and not d.btn["rec_stop"].state == "ready"
+            assert _hunts(d, pub, ph, keys="bot") == {"stop", "flag", "control", "character", "exit", "record"}, ph
+        for ph in ("asking the map", "hunt ending"):                             # (a poll within a second: Record too)
+            assert _hunts(d, pub, ph) == {"character", "exit", "record"}, ph
+        assert _hunts(d, pub, "starting up") == {"character", "exit"}            # (the map's parts built: no poll)
+        # PLAN-card-hunt step 2d (C10): Record in every state, Rec stop while a recording runs
+        pub.status(CH.pack_status("serve", "hunting", True, rec=True))
+        pub.beat()
+        d.tick()
+        on = {k for k, v in d.offered().items() if v}
+        assert "rec_stop" in on and "record" not in on, on
         # step 6b's lists unchanged without `hunts` (test_card_programs_offer_d6s_buttons_by_program_and_phase)
         assert _offered(d, pub, "serve", "observing") == {"flag", "character", "exit"}
     finally:

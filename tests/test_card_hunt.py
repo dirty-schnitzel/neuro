@@ -42,6 +42,7 @@ class Ctx:
         self.script, self.delay, self.f7_at, self.hp, self.seconds = script, delay, f7_at, hp, seconds
         self.hunts, self.lie, self.looks, self.hunt_looks = [], False, 0, 0
         self.done = threading.Event()
+        self.watch = None                       # called at each observing look (c, its number): PLAN-card-hunt step 2d
 
     def now(self):
         return time.perf_counter() - self.base
@@ -94,6 +95,8 @@ class Sight:
             c.looks += 1
             if c.looks == c.f7_at and not c.hunts:
                 c.hands.keys.inject("f7")
+            if c.watch is not None:
+                c.watch(c, c.looks)
         return Observation(t=t, me=(683.0, 400.0), scene_cam=(0.0, 0.0), cam=(0.0, 0.0), cam_src="exact",
                            mp=v.mp / v.mp_max, mp_now=v.mp, mp_max=v.mp_max, mp_potions=True, hp_now=c.hp(v.t),
                            hp_max=510, hp_potions=True, lie_detector=c.lie, exp_points=1000)
@@ -141,9 +144,13 @@ def frames():
         yield t, buf                            # (its beat: a thread held up here is no card's fault)
 
 
-def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: None, L0=None, weight=None, **kw):
-    """The program with a hunt asked at the observing run's `f7_at`th look -> (rc, ctx, said, board lines, hands)."""
+def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: None, L0=None, weight=None, watch=None,
+          tweak=None, window=None, **kw):
+    """The program with a hunt asked at the observing run's `f7_at`th look -> (rc, ctx, said, board lines, hands).
+    `watch(ctx, n)`: at each observing look; `tweak(cfg)`: the config changed first. Its recordings (Record / F5, the Lie
+    Detector's clips) go to tmp_path's card\\ and lie\\."""
     ctx = Ctx(script, **kw)
+    ctx.watch = watch
     ctx.base = time.perf_counter()
     leo, ser, _ = link(clock=time.perf_counter)
     hands = Hands(leo, BoardLog(tmp_path / "board.jsonl"), lambda s: None, owner=owner, signal=None)
@@ -172,7 +179,7 @@ def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: 
             ctx.hunts.append(self)
 
     monkeypatch.setattr(HUNT, "Hunt", Recorded)
-    monkeypatch.setattr(source, "Window", Finder)
+    monkeypatch.setattr(source, "Window", window or Finder)
     monkeypatch.setattr(profile, "_active", {"name": CHARACTER, "key": None, "profile": None})
     monkeypatch.setattr(hunt_utility.styles, "load", lambda name: combat_style())
     cfg = Config()
@@ -183,10 +190,12 @@ def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: 
         LATE.keep(L0, cfg.check)
     if weight is not None:
         cfg.check.late_weight = weight
+    if tweak is not None:
+        tweak(cfg)
     said = []
     rc = live.serve_card(tmp_path / "out", cfg, seconds=ctx.seconds, frames=frames(), view=False, maps=Maps(ctx),
                          say=said.append, rendezvous=tmp_path / "rv.json", hands=hands, alarm=lambda on: None,
-                         stop_alarm=beeps, dash_prefix=dash)
+                         stop_alarm=beeps, dash_prefix=dash, rec_root=tmp_path / "card", lie_root=tmp_path / "lie")
     board = [json.loads(x) for x in (tmp_path / "board.jsonl").read_text(encoding="utf-8").splitlines()]
     return rc, ctx, said, board, hands
 

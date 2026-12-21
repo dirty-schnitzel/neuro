@@ -22,8 +22,9 @@ as its write, so no key of one is written after the hand-over. Every command the
 who made it (`by`) and the owner at that moment; `check_board` reads "never both" from it. A process that dies takes the
 hook with it (the keyboard is this PC's again) and the board's dead-man lets go 1 s later.
 
-THE PROGRAM'S KEYS (C3): the hook notes F7 (hunt), F8 (stop), F9 (mark), F10 (mode) and Print Screen (control) in every
-state. F7-F10 are swallowed while the owner is `user` (they would be typed on the second PC), let through otherwise; a key's
+THE PROGRAM'S KEYS (C3): the hook notes F5 (record), F6 (rec stop; step 2d, C10), F7 (hunt), F8 (stop), F9 (mark), F10
+(mode) and Print Screen (control) in every state. F5-F10 are swallowed while the owner is `user` (they would be typed on
+the second PC), let through otherwise; a key's
 key-up goes where its key-down went. Print Screen is swallowed always, as `neuro forward` does (this PC's Snipping Tool).
 A held key's auto-repeat is one press. Outside a hunt, Control switches `user` <-> `pc1` (`neuro forward`'s switch).
 
@@ -43,8 +44,9 @@ from ..runtime.keylog import KeyState
 from .keys import KEEP_S, name_of
 
 OWNERS = ("bot", "user", "pc1")
-PROGRAM_VK = {0x76: "f7", 0x77: "f8", 0x78: "f9", 0x79: "f10", 0x2C: "printscreen"}
-KINDS = {"f7": "hunt", "f8": "stop", "f9": "mark", "f10": "mode", "printscreen": "control"}   # the dashboard's commands
+PROGRAM_VK = {0x74: "f5", 0x75: "f6", 0x76: "f7", 0x77: "f8", 0x78: "f9", 0x79: "f10", 0x2C: "printscreen"}
+KINDS = {"f5": "rec_start", "f6": "rec_stop", "f7": "hunt", "f8": "stop", "f9": "mark", "f10": "mode",
+         "printscreen": "control"}                                   # the dashboard's commands
 
 
 class HandsError(Exception):
@@ -59,12 +61,16 @@ class BoardLog:
     def __init__(self, path: Path | None, clock=time.perf_counter):
         self.clock, self.q, self.kept = clock, deque(), []
         self.path, self.f = (Path(path) if path else None), None
+        self.tee = None                                              # also told every line (card/record.py CardTape)
         if self.path is not None:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             self.f = open(self.path, "a", encoding="utf-8")
 
     def note(self, d: dict) -> None:
-        self.q.append({"t": round(self.clock(), 6), **d})
+        r = {"t": round(self.clock(), 6), **d}
+        self.q.append(r)
+        if self.tee is not None:
+            self.tee(r)
 
     def flush(self) -> None:
         while self.q:
