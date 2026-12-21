@@ -61,7 +61,7 @@ FRESH_NS = 1_000_000_000                # a heartbeat older than this: the other
 STALE_NS = 2_000_000_000                # at the bot's first sight of the commands: older ones are skipped
 LOOK_S = 1.0                            # the bot looks for a dashboard's block this often
 KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit",
-         "control")                    # (only appended; control: "on" / "off", empty = switch - PLAN-card-hunt C2-C4)
+         "control", "pc_view")         # (only appended; both: "on" / "off", empty = switch - PLAN-card-hunt C2-C4, C9)
 PROGRAMS = ("none", "serve", "record", "replay")
 PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused", "hunt ending", "marking a platform",
           "lie detector", "siren", "recording", "recording ending", "gone", "observing", "waiting for the game window",

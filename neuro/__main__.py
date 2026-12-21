@@ -1,5 +1,6 @@
 """python -m neuro run <out_dir> [--seconds 60] [--character NAME] [--attack KEY] [--jump KEY]
    python -m neuro record [OUT]                  (you play, everything is recorded as lossless video; PLAN-data.md)
+   python -m neuro play                          (the second PC's game: the dashboard + the bot program; PLAN-card-hunt)
    python -m neuro assets build [--export DIR]   (game data from the client export, see assets/README.md)
 
 Must run elevated (the game is elevated; Windows drops simulated keys from a lower-integrity process).
@@ -49,6 +50,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["dash"]:                                 # the dashboard: its own arguments (neuro/dash/app.py)
         from .dash.app import main as dash
         return dash(argv[1:])
+    if argv[:1] == ["play"]:                                 # the dashboard, and by it the bot program (PLAN-card-hunt C9)
+        from .dash.app import play
+        return play(argv[1:])
     ap = argparse.ArgumentParser(prog="neuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="hunt live (elevated)")
@@ -211,6 +215,8 @@ def main(argv=None) -> int:
     lm.add_argument("--speed", type=float, default=1.0)
     lm.add_argument("--t0", type=float, default=0.0, help="--replay: start at this second")
     lm.add_argument("--map", type=int, default=None, help="the map id (default: from the hunt logs)")
+    sub.add_parser("play", help="one command for the second PC's game (PLAN-card-hunt C9): the dashboard, and by it the bot "
+                   "program with the card and the board (its own --help); elevated", add_help=False)
     sub.add_parser("dash", help="the dashboard (PLAN-dashboard.md): `neuro dash --mode card|local|window "
                    "[--character NAME]` (its own --help); elevated, beside serve or record", add_help=False)
     w = sub.add_parser("watch", help="no hunt: siren if the Lie Detector shows up (keep running between runs)")

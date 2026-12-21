@@ -22,7 +22,9 @@ THE DASHBOARD (PLAN-dashboard.md D6, step 6b; share.py, `Panel`; `--no-dash`: no
          `about`: card, the window's place, the character, the map; a snapshot a look (link.look_snapshot: the look's
          record). Its buttons here: Flag (a numbered line in the run's log and that number in the next look's record) and
          Exit (`quit`: ends it as closing the window does); every other command is dropped with its line. The commands are
-         polled once a look, and every 30 ms while it waits.
+         polled once a look, and every 30 ms while it waits. With `--no-view` also PC VIEW (`pc_view`, read wherever Flag
+         is, in a hunt too; `PcView`): the second PC's whole screen in a window that opens and ends alone. `about`'s
+         `board`: "lost" once the board is lost.
 
 What a run writes: log.txt, ticks.jsonl (runtime/recorder.py: obs, facts, timings: `tick_ms` = the window cut + observe, what
 the gate grades; `ev` = the look's events, the casts and hits with our keys; `age_ms` = how old the frame was when taken; `parts`
@@ -95,7 +97,7 @@ class Viewer:
 
     def __init__(self, reader, title: str, x=None, y=None, borderless=False):
         self.reader, self.args = reader, (title, x, y, borderless)
-        self.closed, self.error, self.shown, self.stop = False, "", [], False
+        self.closed, self.error, self.shown, self.stop, self.hwnd = False, "", [], False, None
         self.thread = threading.Thread(target=self._run, name="card-view", daemon=True)
 
     def start(self):
@@ -103,6 +105,7 @@ class Viewer:
         return self
 
     def _run(self):
+        win = flip = None
         try:
             from . import view as v
             k = ctypes.WinDLL("kernel32")
@@ -110,6 +113,7 @@ class Viewer:
             k.SetThreadPriority.argtypes = [ctypes.c_void_p, ctypes.c_int]
             k.SetThreadPriority(k.GetCurrentThread(), 2)             # THREAD_PRIORITY_HIGHEST
             win = v.Window(*self.args)
+            self.hwnd = win.hwnd
             flip = v.Flip(win.hwnd, False, True)
             while not (win.closed or self.stop):
                 win.wait(self.reader.event)
@@ -119,6 +123,13 @@ class Viewer:
                     self.shown.append((f[0], f[1], time.perf_counter()))
         except Exception as e:                                       # noqa: BLE001 - told by the loop
             self.error = f"{type(e).__name__}: {e}"
+        try:                                                         # (PC View comes and goes: nothing is left behind)
+            if flip is not None:
+                flip.close()
+            if win is not None:
+                win.destroy()
+        except Exception as e:                                       # noqa: BLE001
+            self.error = self.error or f"{type(e).__name__}: {e}"
         self.closed = True
 
     def close(self):
@@ -132,6 +143,42 @@ class Viewer:
         ms = 1000 * (s[:, 2] - s[:, 1])
         return (f"the window: {len(s)} frames shown, {int(s[-1, 0] - s[0, 0]) + 1 - len(s)} passed over; arrival -> shown p50 / "
                 f"p99 / max " + " / ".join(f"{x:.1f}" for x in np.percentile(ms, (50, 99, 100))) + " ms")
+
+
+class PcView:
+    """PC View (PLAN-card-hunt C9): the second PC's whole screen in a window of this program (`Viewer`: the card's full
+    frame, on the main monitor), opened and closed by the dashboard's `pc_view` command (`press`: "on", "off", empty = the
+    other one). Its X, or a failure, ends the window alone: `look`, once a look and in every wait, notices it. It does not
+    move the keyboard (Control does). `about`'s `pc_view`: its window is open. Nothing here waits for the window - it opens
+    and ends on its own thread, a hunt's looks go on."""
+
+    def __init__(self, reader, link, say):
+        self.reader, self.link, self.say, self.v = reader, link, say, None
+        link.about(pc_view=False)
+
+    def press(self, arg: str = "") -> None:
+        on = {"on": True, "off": False}.get(arg, self.v is None)
+        if on and self.v is None:
+            self.v = Viewer(self.reader, "neuro PC View - the second PC's screen").start()
+            self.link.about(pc_view=True)
+            self.say("PC View: open (the keyboard stays where it is; Control moves it)")
+        elif not on and self.v is not None:
+            self.v.stop = True                                       # (it ends itself within 0.1 s)
+            self._gone("closed")
+
+    def look(self) -> None:
+        if self.v is not None and self.v.closed:
+            self._gone(f"FAILED ({self.v.error})" if self.v.error else "closed by its window")
+
+    def _gone(self, how: str) -> None:
+        self.v = None
+        self.link.about(pc_view=False)
+        self.say(f"PC View: {how}")
+
+    def close(self) -> None:
+        if self.v is not None:
+            self.v.close()
+            self._gone("closed, the program ends")
 
 
 class KeysTail:
@@ -221,6 +268,7 @@ class Panel:
         self.hunt_asked = False                                     # F7 / Hunt while observing: the run ends, a hunt starts
         self.marks = Marks()                                        # F10's mode, F9's graph nodes (runtime/marks.py)
         self.here = None                                            # () -> (map id, node, label) we stand on, or None
+        self.view = None                                            # PcView, in a program with no window of its own
         if hands is not None:
             hands.keys.link = self.link
             hands.on_owner = lambda owner: self.link.about(keys=owner)
@@ -274,7 +322,9 @@ class Panel:
     def _keys(self, handler=None) -> None:
         h = self.hands
         h.tick()
-        cmd = getattr(self.link, "_offer", None)                    # (n, kind, arg, the sender's perf_counter_ns)
+        if h.lost:
+            self.link.about(board="lost")                           # (the dashboard's Hunt button reads "Start" then: C9)
+        cmd =getattr(self.link, "_offer", None)                    # (n, kind, arg, the sender's perf_counter_ns)
         (handler or self._observing)(h.keys)
         if cmd is not None and getattr(self.link, "_offer", None) is None:     # taken: in board.jsonl on one clock
             h.log.note({"command": cmd[1], "arg": cmd[2], "sent": round(cmd[3] / 1e9, 6)})
@@ -296,6 +346,11 @@ class Panel:
                 self.rec.flags.append(self.link.flagged)
             else:
                 self.say(line)
+        if self.view is not None:
+            self.view.look()
+            cmd = getattr(self.link, "_offer", None)
+            if self.link.take("pc_view"):
+                self.view.press(cmd[2] or "")
         if self.link.take("quit"):
             self.quit = True
         self.link.settle()
@@ -436,6 +491,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
         sh.finder = finder
     finder.start()
     viewer = Viewer(reader, "neuro serve --card --observe", x, y, borderless).start() if view else None
+    if sh and not view:
+        panel.view = PcView(reader, panel.link, say)
     say("the card is open" + (": play by its window; close it to end" if view else " (no window: Ctrl+C ends it)"))
     rc, n, looked, told_rate, told_wait, hunts = 0, 0, 0.0, False, "", 0
 
@@ -513,6 +570,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     except KeyboardInterrupt:
         say("quit")
     finally:
+        if panel.view is not None:
+            panel.view.close()
         if viewer:
             viewer.close()
             if viewer.error:

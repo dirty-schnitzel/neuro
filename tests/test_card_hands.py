@@ -296,3 +296,45 @@ def test_serve_card_takes_the_board_itself_and_refuses_the_one_pc_forwarder(monk
     for bad in (["serve", "--card"], ["serve", "--card", "--arduino", "COM8", "--forward-keys"]):
         with pytest.raises(SystemExit):
             main(bad)
+
+
+# ---- Win, Tab and Backspace (step 2c) -----------------------------------------------------------------------
+WIN, TAB, BACK = (0x5B, True), (0x0F, False), (0x0E, False)
+
+
+def test_win_tab_and_backspace_go_down_and_up_on_the_second_pc_and_up_at_every_switch():
+    from test_forward import firmware_usage
+    want = {WIN: (0, 0x08), TAB: (0x2B, 0), BACK: (0x2A, 0)}            # the firmware's (usage, modifier): left GUI
+    for key in (WIN, TAB, BACK):
+        hands, leo, ser, clock, _ = rig("user")
+        ser.out.clear()
+        assert press(hands, key, False) is True                         # swallowed here: no Start menu on this PC
+        assert press(hands, key, False) is True                         # (its repeats too)
+        assert press(hands, key, True) is True
+        got = keyed(ser)
+        assert [f[0] for f in got] == ["D", "U"] and got[0][1] == got[1][1]
+        assert firmware_usage(got[0][1]) == want[key]
+        for new in ("bot", "pc1"):                                      # held at a switch: up, then the all-up
+            hands.switch("user")
+            press(hands, key, False)
+            ser.out.clear()
+            hands.switch(new, "test")
+            assert keyed(ser) == [("U", got[0][1], 0), ("R", 0, 0)] and not leo.user
+            assert press(hands, key, True) is False                     # its key-up is this PC's: nothing typed there
+            assert len(keyed(ser)) == 2
+        hands.log.flush()
+        assert check_board(hands.log.kept)["ok"]
+
+
+def test_alt_tab_win_and_backspace_reach_a_runs_log_by_their_names(tmp_path):
+    hands, leo, ser, clock, _ = rig("user")
+    run = hands.run_keys(tmp_path, clock.t)
+    alt = (SCAN["alt"], False)
+    for key, up in ((alt, False), (TAB, False), (TAB, True), (alt, True), (WIN, False), (WIN, True), (BACK, False),
+                    (BACK, True)):
+        clock.t += 0.02
+        assert press(hands, key, up) is True
+    assert [(k["key"], k["down"]) for k in run.read()] == [
+        ("alt", True), ("tab", True), ("tab", False), ("alt", False), ("lwin", True), ("lwin", False),
+        ("backspace", True), ("backspace", False)]
+    run.close()

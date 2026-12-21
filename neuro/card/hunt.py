@@ -36,7 +36,8 @@ seat). The brain's own stop, an error: every key up, the alarm, the owner as rem
 the host (keys up, no brain step until it is found).
 
 THE END: every key up, the owner switched, then `MotorCheck.after_s` (3 s) more looks with nothing pressed (mode AFTER:
-where we stand once every key is up - G2's stop rows, as motor-check's).
+where we stand once every key is up - G2's stop rows, as motor-check's). After Exit none: the program must be gone within
+the 2 s the dashboard gives it (dash/app.py).
 
 THE RUN'S FOLDER (`OUT/<date_time>_card_hunt_<n>/`): log.txt, ticks.jsonl (the host's record + `arrival`, `L`,
 `age_ms`; mode CONTROL / AFTER for the looks with no brain step), keys.jsonl (the Motor's), user/keys.jsonl (the user's
@@ -427,7 +428,7 @@ class Hunt:
             say(f"the hunt ended: keys down before the release {', '.join(left) or 'none'}; the owner of the keys "
                 f"now {hands.owner}")
             link.phase("hunt ending", True)             # (every key is up: an abort is acked now, not after the looks)
-            if getattr(self, "pacer", None) is not None:
+            if getattr(self, "pacer", None) is not None and not self.panel.quit:
                 self._after(self.cfg.check.after_s)
             late = getattr(self, "late", None)
             if late is not None and getattr(self, "pacer", None) is not None:       # (it had looks)

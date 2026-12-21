@@ -253,7 +253,7 @@ OLD_PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused
 
 
 def test_control_is_appended_and_the_old_names_keep_their_numbers(ends):
-    assert C.KINDS == OLD_KINDS + ("control",) and C.PHASES == OLD_PHASES + ("control",)
+    assert C.KINDS == OLD_KINDS + ("control", "pc_view") and C.PHASES == OLD_PHASES + ("control",)
     for n, phase in enumerate(OLD_PHASES):                  # a header written by step 6b's code reads the same
         old = n | C.PROGRAMS.index("serve") << 8 | 1 << 16
         assert C.unpack_status(old) == {"program": "serve", "phase": phase, "keys_up": True, "rec": False,
