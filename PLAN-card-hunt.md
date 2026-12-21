@@ -375,6 +375,9 @@ of at its end). No merge: `utility-build` had not moved.
 | one USB pull, then Start | said at once, the owner `pc1`; Start brought the program back, no hunt by itself | met |
 | Exit | no neuro process, no key down, all four times | met |
 
+**Stopped by stop rule 1** (a gate row missed: stop with the numbers): the 2-minute hunt, 88.7 s against 120. The gate was not lowered
+and nothing was worked around; the user was asked - make the hunt again, or accept - and accepted. Every other row is met.
+
 A real failed start came first: the second PC had crashed, so the board gave no answer; the program ended with its reason, twice,
 and the user saw it in the dashboard's log. The user: "it worked flawlessly", "nothing looked odd", "PC View is exactly as requested,
 great"; and a test of their own: the whole second PC restarted with the dashboard open - with the game on a map again "it snapped
