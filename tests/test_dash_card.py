@@ -278,6 +278,7 @@ def test_the_hole_shows_the_reason_a_bgr_block_or_says_the_corner(ends):
             def close(self):
                 pass
         d.presenter, d.bgr_t = Pres(), 0.0
+        d.next_beat = None                                             # (the Status is shown on its beat: app.SLOW_S)
         d.tick()
         assert d.board.shows == "card" and d.board.gpu.isVisible() and not d.board.face.isVisible()
         assert "not seen" in d.view.status()["hole"] and "not seen" in d.board.w["status"].model["hole"]

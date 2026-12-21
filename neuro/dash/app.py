@@ -2,7 +2,8 @@
 
 It attaches to the bot's blocks whenever they appear (serve, record, tools/dash/replay.py) and survives the bot's
 restarts; the bot never imports any of this. It polls 60 times a second and a widget repaints only when what it shows
-changed. It writes only the `cmd` block (one dashboard at a time: a second one says so and ends).
+changed; Combat, Tick, Status and EXP only on a common beat every SLOW_S. It writes only the `cmd` block (one dashboard
+at a time: a second one says so and ends).
 
 THE BUTTONS (D3) are offered by the program's kind and phase - serve: Hunt between hunts, Stop in a hunt, Record /
 Rec stop by "a recording runs", Mark and Mode between hunts, Flag always; `record`: Record and Rec stop; the
@@ -72,6 +73,8 @@ PROGRAM_WAIT_S = 60.0           # the bot program gave no sign this long after i
 TAIL_N = 8                      # the last lines of an ended program's output that are looked at
 FHD = (1920, 1080)
 POLL_MS = 16
+SLOW_S = 1 / 9                  # Combat, Tick, Status and EXP show the newest snapshot this often, all on one beat: 30 a second
+#                                 is too fast to read, 3 too slow (the user, 2026-12-21). The rest follows every poll.
 FACE_S = 0.8                    # no fresh picture this long: the hole's plain face (D6: "for 1 s"; G6a.8: said within 1 s)
 POLLED = ("waiting for the game window", "observing", "siren")   # `serve --card --observe`'s phases that read the buttons
 IN_HUNT = ("hunt starting", "hunting", "paused", "control")      # a card hunt's phases (PLAN-card-hunt C4): read them too
@@ -267,6 +270,7 @@ class Dashboard:
         self.dump_out = open(a.dump, "w", encoding="utf-8") if a.dump else None
         self.measure = PaintTimer(self.board) if a.measure else None
         self.t0, self.c0 = time.perf_counter(), time.process_time()
+        self.clock, self.next_beat = time.perf_counter, None       # the slow widgets' beat (a test sets the clock)
         self.presenter, self.pres_error, self.bgr_t = None, "", 0.0
         self.timer = QTimer()
         self.timer.setTimerType(Qt.PreciseTimer)
@@ -300,11 +304,23 @@ class Dashboard:
         if self.play is not None:
             self.programcare(changed)
         self.hole(changed)
-        self.board.refresh(self.view, changed)
+        self.board.refresh(self.view, changed, self.beat())
         self.buttons()
         self.childcare()
         if self.dump_out is not None and "snap" in changed:
             self._dump()
+
+    def beat(self) -> bool:
+        """The slow widgets refresh on this poll: every SLOW_S, a poll's lateness not added up. With the test hook
+        (--dump) on every poll: it compares what is painted with each tick's record."""
+        now = self.clock()
+        if self.a.dump or self.next_beat is None or now - self.next_beat >= SLOW_S:
+            self.next_beat = now + SLOW_S
+            return True
+        if now < self.next_beat:
+            return False
+        self.next_beat += SLOW_S
+        return True
 
     # ---- the hole (D6)
     def start_presenter(self) -> None:

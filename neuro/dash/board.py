@@ -28,6 +28,7 @@ SPECS = {  # id -> (widget class, (w, h)) at 1920x1080: the mock-up's
     "exp": (W.Exp, (518, 46)), "keyboard": (W.Keyboard, (450, 192)), "keylog": (W.KeyLog, (100, 192)),
     "tick": (W.Tick, (518, 200)), "combat": (W.Combat, (814, 256)), "log": (W.Log, (456, 256)),
 }
+SLOW = ("combat", "tick", "status", "exp")                   # numbers to read: refreshed on a common beat (app.SLOW_S)
 RIM = {"top": 1, "side": 3, "bottom": 8, "foot": 2}          # the quickslot key's edges, made deeper; the foot = its dark line
 RIM_R = 7                                                    # the white face's corner radius (2 at the game's corner)
 SPACE = 28                                                   # the white space between widgets and at the edges
@@ -198,6 +199,7 @@ class Board(QWidget):
         if mode == "local":
             self.setMask(L.region())
         self.w = {k: cls() for k, (cls, _) in SPECS.items()}
+        self.waiting = set()                                     # what changed since the slow widgets' last beat
         for k, w in self.w.items():
             w.setParent(self)
         self.arrange()
@@ -233,9 +235,17 @@ class Board(QWidget):
             for wd, on in ((self.gpu, shows == "card"), (self.pic, shows == "bgr"), (self.face, shows == "face")):
                 wd.setVisible(on)
 
-    def refresh(self, view, changed) -> None:
-        for wd in self.w.values():
-            wd.refresh(view, changed)
+    def refresh(self, view, changed, beat: bool = True) -> None:
+        """`beat`: the SLOW widgets take what changed since their last one (app.SLOW_S); between two they keep what they
+        show. A widget that shows nothing yet does not wait."""
+        self.waiting |= changed
+        for k, wd in self.w.items():
+            if k not in SLOW:
+                wd.refresh(view, changed)
+            elif beat or wd.model is None:
+                wd.refresh(view, self.waiting)
+        if beat:
+            self.waiting = set()
         if self.pic is not None:
             self.pic.refresh(view, changed)
 
