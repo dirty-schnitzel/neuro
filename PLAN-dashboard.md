@@ -4,11 +4,11 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 00:15
-- **Now:** step 5's card half (the bot's boxes on the card picture) waiting to start; the order from here is 5's card half -> 7 -> 8 -> 9 (the user, 2026-12-21)
+- **Updated:** 2026-12-21 16:55
+- **Now:** two breaking bugs reported by the user from the card hunt's live runs (the hole loses the game window on any menu, Cash Shop or portal; the scene once never found again) are being looked into by the manager ("Reported by the user, 2026-12-21"); step 5's card half waiting to start; the order from here is 5's card half -> 7 -> 8 -> 9
 - **Running:** nobody
-- **Waiting on the user:** 1. step 5's card half before or after PLAN-card-hunt step 2 (recommended after: both change `neuro/card/live.py`, and a brain then runs in card mode, so the target and the throw area are drawn in the same step) 2. a hung bot: should Exit or a second Stop kill a bot that gives no ack ("Questions for the user", 2) 3. the main monitor's windows kept off the FHD monitor's right edge
-- **Blocked by:** nothing hard; step 5's card half and PLAN-card-hunt step 2 both change `neuro/card/live.py` and both need the card: one at a time
+- **Waiting on the user:** 1. the two bugs' fix session, once the manager's findings are in 2. a hung bot: should Exit or a second Stop kill a bot that gives no ack ("Questions for the user", 2) 3. the main monitor's windows kept off the FHD monitor's right edge
+- **Blocked by:** step 5's card half needs PLAN-card-hunt's code (steps 1-2c done on `card-hunt-build`, 32 commits ahead of `utility-build`, one of them the dashboard's: 40bcdd3): its merge into `utility-build` is asked of the user there, recommended after its step 3
 - **Needs:** step 5's card half: the card and the second PC's game for its live rows (G5.4's card row), the user's eye
 - **Next:** step 7 (Opus, medium; "Session prompts"), then 8, then 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
 - **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
@@ -902,16 +902,34 @@ Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-10.md` (26 l
 G10.1 and G10.2 MET (the user: "Bravo G10.2 full pass"): 88 tests, older runs replay equal (17,648 of 17,648 and 18,001 of 18,001 snapshots). Control sits at Abort's place; no Abort button in any mode. For PLAN-card-hunt step 2: the dashboard reads `L` (seconds) and `age_ms` at the snapshot's top level.
 
 ## Questions for the user
-**1. The next step: ANSWERED 2026-12-21** - step 5's card half, then 7, 8, 9 ("Decisions in force"). **Left of it (asked
-2026-12-21, not answered):** step 5's card half before or after PLAN-card-hunt step 2. Both change `neuro/card/live.py`
-and both need the card, so they run one at a time. The manager recommends after: step 2's program runs a brain in card
-mode, so the `draw` list gets the target and the throw area in the same step and G5.4 is seen on a real hunt; before it,
-the step draws only `serve --card --observe`'s looks (the mobs, us, the floor) and PLAN-card-hunt step 2 starts from its
-merge. The step's prompt is written by the manager on the answer (the "Step 5" prompt covers both modes: its local
-half - the overlay, G5.1, G5.3's overlay and grab rows - is left out).
+**1. The next step: ANSWERED 2026-12-21** - step 5's card half, then 7, 8, 9 ("Decisions in force"). "Before or after
+PLAN-card-hunt step 2" answered itself: that plan's steps 1-2c were done the same day, so step 5's card half comes after
+them and starts from a base that holds `card-hunt-build` (its merge into `utility-build`: that plan's question to the
+user). A brain runs in card mode there, so the `draw` list gets the target and the throw area in the same step. The
+step's prompt is written by the manager at its start (the "Step 5" prompt covers both modes: its local half - the
+overlay, G5.1, G5.3's overlay and grab rows - is left out).
 **2. A hung bot (not asked yet):** with the Abort button gone the board has Stop, Control and Exit, and none of them
 kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
 (step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
+
+## Reported by the user, 2026-12-21 (live, the card hunt's program with the dashboard; "2 bugs that are actually breaking")
+1. **The hole loses the game window.** "Any menu opened in the game (even pressing esc) breaks the scene camera and then
+   the game snaps back to it's original location on pc2's screen. cash shop completely changes the map and it breaks the
+   same way - once the window is 'snapped' (copied) to the hole, it should stay there. The phenomenon also appears while
+   going through a portal - the map snaps and snaps back quickly." The requirement is the user's sentence: once found
+   and shown, the window stays in the hole.
+2. **The scene never found again** - once, after a loss as in 1, "even though the map was clearly visible. After restart
+   it worked". Beside it: step 6b's finding (the scene camera never came back after the window moved to the other column
+   parity, 280 s) and HANDOFF's (never back after a 6.4 s hole in a recording).
+- The same day's hunt `card-hunt-build\runs\card_hunt\20261221_151649_card_hunt_1` ended at 135.6 s, under Control, with
+  "stopped by the guard: the game window is not seen in the card's picture" (PLAN-card-hunt's guard).
+- The manager's look into the code (a helper's report, `neuro/card/` on `card-hunt-build`): findings and the fix
+  session's prompt follow here.
+- A third report of the same message is not this plan's: the hunt `20261221_152037_card_hunt_2` stopped at 16 s with "3
+  casts running cost 10 MP, not the profile's 8" - PLAN-utility's rule (B12, "The profile against what is seen"). Found:
+  every MP fall of the day's hunts before 15:17 was 9 (n 70; taken for the profile's 8 by the check's +1), then
+  Neuralz levelled up (MP max 414 -> 431) and every fall was 10 (n 23); `profiles/Neuralz.toml` says Lucky Seven level 3
+  (8 MP; the client's table: 9 MP = levels 5-7, 10 MP = levels 8-9). The fix's prompt was given to the user in chat.
 
 ## The manager's notes (2026-12-21, before its session was cleared)
 - D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
