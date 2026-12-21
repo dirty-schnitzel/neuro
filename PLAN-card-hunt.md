@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-21 (the manager's wrap-up)
-- **Now:** step 3 (the 10-minute hunt) waiting to start; steps 1-2c are done and filed
+- **Updated:** 2026-12-22 (the manager)
+- **Now:** step 3 (the 10-minute hunt) waiting to start, after PLAN-dashboard step 11; steps 1-2c are done and filed
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 3's executor 2. its hunt: 10 minutes, stars and potions, best with no Control 3. `card-hunt-build` merged into `utility-build` after step 3? (asked 2026-12-21, not answered; recommended: yes, PLAN-utility's live gates and the dashboard's step 5 need its code)
-- **Blocked by:** nothing (PLAN-damage is closed: its live run holds the board no more)
+- **Waiting on the user:** 1. start step 3's executor once step 11 is done 2. its hunt: 10 minutes, stars and potions, no Control 3. Neuralz's profile at Lucky Seven 9 committed (uncommitted in the worktree since 2026-12-21 19:47)
+- **Blocked by:** PLAN-dashboard step 11 (the hole holds the window's place; the scene camera found again by the minimap): its executor works in this worktree, uncommitted - no bot run here until it ends
 - **Needs:** step 3: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, stars and potions for 10 minutes, the user 15 minutes
 - **Next:** step 3 (Opus, medium; "Session prompts")
 - **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2; its window once measured 3840x2160 for 5 s, cause not known: step-2c.md), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
@@ -41,6 +41,7 @@
   goes when a hunt ends (C4); 6 a lost board = the program is started again, no reconnect (C6); 7 the host path kept by
   the shared body, no host live run (C8); 8 the two names for the dashboard ("For the dashboard's manager", item 1) -
   "yes I approve 1-8 explicitely".
+- **`card-hunt-build` is merged into `utility-build` after step 3 (the user, 2026-12-22: "yes, record the merge into utility-build after step 3"):** PLAN-utility's live gates and PLAN-dashboard step 5's card half need its code.
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
