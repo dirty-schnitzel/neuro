@@ -26,7 +26,7 @@ def say(m):
 class Drive:
     def __init__(self):
         self.r, self.d = attach(C.PREFIX), C.Commands(C.PREFIX)
-        self.snap = None
+        self.snap, self.began = None, False
 
     def look(self):
         self.d.beat(False)
@@ -36,6 +36,7 @@ class Drive:
         return self.r.bot()["phase"]
 
     def send(self, kind, arg=""):
+        self.began = False
         t = time.perf_counter()
         ms = ack(self.r, self.d, self.d.send(kind, arg), wait=20.0)
         say(f"{kind}{'=' + arg if arg else ''} sent at {t:.3f}, while {self.r.bot()['phase']!r}: "
@@ -48,18 +49,23 @@ class Drive:
             ph = self.look()
             if ok(ph):
                 return True
+            self.began = self.began or ph == "hunting"
+            if self.began and ph == "observing":        # (the hunt ended by itself: no use waiting on)
+                break
             time.sleep(0.01)
         say(f"NOT IN {limit:g} s: {what} (phase {self.r.bot()['phase']!r})")
         return False
 
     def brain(self, secs):
         """The hunt's brain looks for `secs` (L's jumps first: mode LATE)."""
-        self.until(lambda ph: ph == "hunting" and self.snap and self.snap.get("mode") not in ("LATE", "OBSERVE", "END"),
-                   60, "the brain's looks")
+        if not self.until(lambda ph: ph == "hunting" and self.snap and self.snap.get("mode") not in
+                          ("LATE", "OBSERVE", "END", "AFTER"), 60, "the brain's looks"):
+            return False
         end = time.perf_counter() + secs
         while time.perf_counter() < end:
             self.look()
             time.sleep(0.02)
+        return True
 
 
 def main():
@@ -83,7 +89,9 @@ def main():
     if a.part in ("all", "aborts"):
         for i in range(a.aborts):
             dr.send("hunt")
-            dr.brain(0.0)                       # (watched from the brain's first look: a floor's few mobs go fast)
+            if not dr.brain(0.0):               # (watched from the brain's first look: a floor's few mobs go fast)
+                say(f"abort {i + 1}: NOT SENT - the hunt ended by itself (its log.txt says why)")
+                break
             ok = dr.until(lambda ph: ph == "hunting" and dr.snap and WALK & set(dr.snap.get("down") or ())
                           and dr.snap.get("mode") not in ("LATE", "END"), 150, "a walk key down")
             t = dr.send("abort")

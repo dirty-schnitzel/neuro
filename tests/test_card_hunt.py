@@ -419,7 +419,16 @@ def test_abort_makes_the_keys_this_pcs_at_once_and_ends_the_hunt(tmp_path, monke
             dash["cmd"] = C.Commands(dash["prefix"])
         if k == 25:
             dash["t_abort"] = time.perf_counter()
-            dash["cmd"].send("abort")
+            n = dash["cmd"].send("abort")
+            r = C.Reader(dash["prefix"], retry_s=0)
+            r.attach()
+
+            def acked():                                                  # when the bot's ack reaches the abort
+                while r.bot()["ack"] < n and time.perf_counter() - dash["t_abort"] < 10:
+                    time.sleep(0.002)
+                dash["ack_s"] = time.perf_counter() - dash["t_abort"]
+                r.close()
+            threading.Thread(target=acked, daemon=True).start()
     rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), dash=dash["prefix"])
     h = ctx.hunts[0]
     assert h.status.startswith("aborted by the dashboard"), h.status
@@ -430,6 +439,7 @@ def test_abort_makes_the_keys_this_pcs_at_once_and_ends_the_hunt(tmp_path, monke
     sent = [r["sent"] for r in board if r.get("command") == "abort"]
     assert sent and abs(sent[0] - dash["t_abort"]) < 0.002              # the command's own time, in board.jsonl
     assert alls and alls[0]["t"] - sent[0] < 0.07                        # the all-up within 0.07 s of the command
+    assert dash["ack_s"] < 1.0, dash["ack_s"]                            # acked at the keys up, not after the 3 s of looks
     assert not bot_after(board, t)
 
 

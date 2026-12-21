@@ -520,6 +520,7 @@ class Hunt:
                 hands.switch(owner, "the hunt ended")
             say(f"the hunt ended: keys down before the release {', '.join(left) or 'none'}; the owner of the keys "
                 f"now {hands.owner}")
+            link.phase("hunt ending", True)             # (every key is up: an abort is acked now, not after the looks)
             if getattr(self, "pacer", None) is not None:
                 self._after(self.cfg.check.after_s)
             if getattr(self, "swept", None) is not None:
