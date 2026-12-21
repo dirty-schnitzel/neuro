@@ -4,6 +4,8 @@ hunts (`*_card_hunt_<n>/`: ticks.jsonl, keys.jsonl, log.txt, numbers.json) and t
 (`*_card_<n>/`). Reads only.
 
     python tools/card_hunt/g2_live.py OUT [OUT2 ...] [--character Neuralz] [--json FILE]
+    python tools/card_hunt/g2_live.py RUN --host --character JenkinsJob2     the x_cast row alone on a host hunt's
+                                                                             folder (its frame's time = the decision's)
 
 THE ROWS
   never both     board.jsonl -> hands.check_board: a key down while another owner's is down (overlaps), a key of the bot or
@@ -12,15 +14,18 @@ THE ROWS
   abort          per `abort` command (board.jsonl's note: the dashboard's sent time): the first all-up (R) after it ->
                  the delay; our x on every look 0.5-2.5 s after the command (the hunt's last looks, then the observing
                  run's) -> the spread (standing = under 1 px)
-  a guard stop   per hunt ended by the guard: its reason; the keys of the Motor's log after the last look; the owner after;
-                 the place once standing in the next run's looks against the last look's: within us.walk_speed x (1.0 s
-                 + L + 0.1 s) + 20 px (M4b's bound)
+  a guard stop   per hunt ended by the guard: its reason, the owner after, the keys down at its last look, the key events
+                 of the Motor's log after it (the first frame without the game comes a frame later); the place once
+                 standing (the hunt's looks after its end, mode AFTER) against the last look's: within us.walk_speed x
+                 (1.0 s + L + 0.1 s) + 20 px (M4b's bound)
   a kill         a hunt folder with no numbers.json (the process died): the same bound, from the next program's first
                  standing look (give both folders)
-  x_cast         per attack key-down of the bot (the first down of a press, keys.jsonl) in a brain look's hunt: the
-                 decision look = the last brain look whose frame arrived before the key; moving = in the air or a walk key
-                 down there; seen = our x between the two looks around key + at_key (us.takeoff_lag_s 0.038 less a
-                 look; both seen, <= 0.1 s apart) -> |x_cast - seen|: n, median, p90, max
+  x_cast         per shot the brain chose (a look whose `acts` hand Combat's shot to the Motor): the chosen option's own
+                 forecast of our x at its cast (its `x`: for an in-place or a ground shot the look's x_cast, for a
+                 moving jump-shot the take-off's forecast carried to the cast) against our x seen at the cast = the
+                 first attack key-down after the decision (keys.jsonl; none before the next decision, else taken back:
+                 left out) + at_key (us.takeoff_lag_s 0.038 less a look), between the two looks around it (both seen,
+                 <= 0.1 s apart). Moving = our seen speed there over 20 px/s. -> |x - seen|: n, median, p90, max, by shot
   late ticks     the hunt's pacer line
 """
 import argparse
@@ -36,6 +41,7 @@ sys.path.insert(0, str(ROOT))
 from neuro.card.hands import check_board  # noqa: E402
 
 AT_KEY = max(0.0, 0.038 - 1 / 30)
+SHOTS = ("jump_shot", "ground_shot", "back_shot", "held_shot")
 
 
 def jsonl(p: Path) -> list:
@@ -74,6 +80,7 @@ def main():
     ap.add_argument("out", nargs="+", type=Path)
     ap.add_argument("--character", default="Neuralz")
     ap.add_argument("--json", type=Path)
+    ap.add_argument("--host", action="store_true", help="OUT is one host hunt's folder: the x_cast row alone")
     a = ap.parse_args()
     from neuro import profile
     attack = profile.load(a.character).roles().get("attack")
@@ -86,7 +93,7 @@ def main():
             board += jsonl(p)
         got = check_board(board)
         res["board"].append({k: (len(got[k]) if isinstance(got[k], list) else got[k]) for k in got})
-        runs = sorted(p for p in out.iterdir() if p.is_dir())
+        runs = [out] if a.host else sorted(p for p in out.iterdir() if p.is_dir())
         looks = {r: looks_of(r) for r in runs}
         alls = sorted(r["t"] for r in board if r.get("op") == "R")
         for c in [r for r in board if r.get("command") == "abort"]:
@@ -98,14 +105,14 @@ def main():
         res["control"].append({"switches": len([r for r in sw if r.get("why") == "control"]),
                                "by_command": len([r for r in board if r.get("command") == "control"])})
         for i, r in enumerate(runs):
-            if "_card_hunt_" not in r.name:
+            if "_card_hunt_" not in r.name and not a.host:
                 continue
             n = json.loads((r / "numbers.json").read_text(encoding="utf-8")) if (r / "numbers.json").exists() else None
             log = (r / "log.txt").read_text(encoding="utf-8") if (r / "log.txt").exists() else ""
             ticks = jsonl(r / "ticks.jsonl")
             L = (n or {}).get("L")
             rate = re.findall(r"late ticks (\d+) of (\d+)", log)
-            brain = [t for t in ticks if t["mode"] not in ("LATE", "CONTROL")]
+            brain = [t for t in ticks if t["mode"] not in ("LATE", "CONTROL", "AFTER")]
             h = {"run": r.name, "status": (n or {}).get("status"), "L": L, "controls": (n or {}).get("controls"),
                  "looks": len(ticks), "brain_looks": len(brain), "late_ticks": rate[-1] if rate else None,
                  "polls": (n or {}).get("polls")}
@@ -116,47 +123,78 @@ def main():
             bound = None if L is None else v * (1.0 + L + 0.1) + 20
             if n is None or (n.get("status") or "").startswith("stopped by the guard"):
                 keys = jsonl(r / "keys.jsonl")
-                after = [k for k in keys if last is not None and k["t"] + n.get("t0_perf", 0) > last[0]] if n else []
+                hl = [(t["obs"]["t"], (t["timings"].get("track") or {}).get("us"), t["timings"].get("arrival"))
+                      for t in ticks if t["mode"] != "AFTER"]
+                hl = [(t, u[0], ar) for t, u, ar in hl if u]
+                last = hl[-1] if hl else None                  # (our place at the hunt's last look with us seen)
+                aft = [(t["timings"].get("us") or {}).get("x") for t in ticks if t["mode"] == "AFTER"]
+                aft = [x for x in aft if x is not None]
+                stand = aft[-1] if aft else (None if n is not None else stand)     # (a kill: the next run's first)
+                Lk = L if L is not None else next((t["timings"].get("L") for t in reversed(ticks)
+                                                   if t["timings"].get("L")), None)
+                bound = None if Lk is None else v * (1.0 + Lk + 0.1) + 20
                 row = {"run": r.name, "status": (n or {}).get("status", "no numbers.json: the process died"),
+                       "owner_at_end": (n or {}).get("owner_at_end"),
+                       "down_at_last_look": ticks and next((t["timings"].get("down") for t in reversed(ticks)
+                                                            if t["mode"] != "AFTER"), None),
                        "last_x": None if last is None else round(last[1], 1),
-                       "next_x": None if stand is None else round(stand, 1),
+                       "stand_x": None if stand is None else round(stand, 1),
                        "moved_px": None if last is None or stand is None else round(abs(stand - last[1]), 1),
                        "bound_px": None if bound is None else round(bound, 1),
-                       "keys_after_last_look": [(round(k["t"], 3), k["key"], k["down"]) for k in after][:10]}
+                       "after_spread_px": round(max(aft[15:]) - min(aft[15:]), 1) if len(aft) > 15 else None,
+                       "last_look_arrival": last[2] if last else None,
+                       "key_events_after_it": [(round(k["t"], 3), k["key"], k["down"]) for k in keys
+                                               if last and last[2] and k["t"] > last[2]][:12]}
                 (res["kills"] if n is None else res["guard"]).append(row)
-            # x_cast
-            first, down = [], set()
+            # x_cast: each shot the brain chose, its own forecast of our x at the cast, against the cast's key
+            downs, down = [], set()
             for k in jsonl(r / "keys.jsonl"):
                 if k["key"] != attack:
                     continue
                 if k["down"] and attack not in down:
-                    first.append(k["t"])
+                    downs.append(k["t"])
                 (down.add if k["down"] else down.discard)(attack)
             seen = [(t["obs"]["t"], (t["timings"].get("track") or {}).get("us")) for t in ticks]
             seen = [(t, u[0]) for t, u in seen if u]
-            st = np.array([s[0] for s in seen]) if seen else np.zeros(0)
-            for kt in first:
-                dec = [t for t in brain if t["timings"].get("arrival", 1e9) <= kt]
-                if not dec:
+            st = np.array([q[0] for q in seen]) if seen else np.zeros(0)
+            shots = []
+            for t in brain:
+                u = t["timings"].get("u") or {}
+                acts = [x for x in u.get("acts") or () if x.get("act") in SHOTS]
+                ch = next((c for c in u.get("choices") or () if c.get("goal") == "combat"), None)
+                if not acts or ch is None:
                     continue
-                d = dec[-1]
-                tr = d["timings"].get("track") or {}
-                us, xc = tr.get("us"), tr.get("x_cast")
-                if not us or xc is None:
+                row = next((o for o in u.get("options") or () if o.get("name") == ch.get("chosen")), None)
+                if row is None or row.get("x") is None:
                     continue
-                moving = us[2] == "air" or bool({"left", "right"} & set(d["timings"].get("down") or []))
+                tr = t["timings"].get("track") or {}
+                shots.append((t["timings"].get("arrival", t["obs"]["t"]), row["x"], ch["chosen"], tr.get("x_cast"),
+                              t["obs"]["t"]))
+            for i, (ta, x_f, name, xc, t_state) in enumerate(shots):
+                nxt_dec = shots[i + 1][0] if i + 1 < len(shots) else 1e9
+                kt = next((k for k in downs if k > ta), None)
+                if kt is None or kt > nxt_dec or kt - ta > 2.0:
+                    continue                    # (taken back, or another decision's cast)
                 tm = kt + AT_KEY
                 j = int(np.searchsorted(st, tm))
                 if j == 0 or j >= len(st) or st[j] - st[j - 1] > 0.1:
                     continue
                 (t1, x1), (t2, x2) = seen[j - 1], seen[j]
                 x = x1 + (x2 - x1) * (tm - t1) / (t2 - t1)
-                errs.append((moving, abs(xc - x), r.name, round(kt, 3)))
+                vx = (x2 - x1) / (t2 - t1)
+                errs.append((abs(vx) > 20.0, abs(x_f - x), r.name, round(kt, 3), name, round(kt - t_state, 3),
+                             None if xc is None else round(abs(xc - x), 2)))
     mov = [e for m, e, *_ in errs if m]
     q = (lambda v: [round(float(x), 2) for x in np.percentile(v, (50, 90, 100))]) if mov else (lambda v: None)
+    by = {}
+    for m, e, run, kt, name, h, exc in errs:
+        by.setdefault(name.rsplit(" ", 1)[0], []).append(e)
     res["x_cast"] = {"moving_n": len(mov), "moving_p50_p90_max": q(mov),
                      "standing_n": len(errs) - len(mov), "standing_p50_p90_max": q([e for m, e, *_ in errs if not m])
-                     if len(errs) > len(mov) else None}
+                     if len(errs) > len(mov) else None,
+                     "by_shot": {k: [len(v)] + [round(float(x), 2) for x in np.percentile(v, (50, 90, 100))]
+                                 for k, v in by.items()},
+                     "horizon_s_p50": round(float(np.median([e[5] for e in errs])), 3) if errs else None}
     print(json.dumps(res, indent=1))
     if a.json:
         a.json.write_text(json.dumps({**res, "x_cast_cases": errs}, indent=1), encoding="utf-8")

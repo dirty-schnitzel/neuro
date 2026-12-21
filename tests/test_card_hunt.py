@@ -241,10 +241,10 @@ def test_a_hunt_measures_L_hunts_hands_control_back_and_forth_and_stops_with_the
     quiet_after_the_hunt(board)
     run, ticks = hunt_ticks(tmp_path)
     modes = [r["mode"] for r in ticks]
-    assert modes[0] == "LATE" and "CONTROL" in modes and modes[-1] not in ("LATE", "CONTROL")
+    assert modes[0] == "LATE" and "CONTROL" in modes and modes[-1] == "AFTER"
     L = h.numbers["L"]
     assert 0.030 <= L <= 0.110 and h.numbers["late"]["jumps"] and len(h.numbers["late"]["jumps"]) == 3
-    brain = [r for r in ticks if r["mode"] not in ("LATE", "CONTROL")]
+    brain = [r for r in ticks if r["mode"] not in ("LATE", "CONTROL", "AFTER")]
     assert brain and all(r["timings"]["L"] == round(L, 4) for r in brain)
     assert all(abs(r["obs"]["t"] - (r["timings"]["arrival"] - L)) < 1e-3 for r in brain)
     assert all(r["timings"]["u"] is not None and "age_ms" in r["timings"] for r in brain)
@@ -252,6 +252,10 @@ def test_a_hunt_measures_L_hunts_hands_control_back_and_forth_and_stops_with_the
     assert all(r["timings"]["L"] is None and abs(r["obs"]["t"] - r["timings"]["arrival"]) < 1e-3 for r in late)
     log = (run / "log.txt").read_text(encoding="utf-8")
     assert "CONTROL ON" in log and "CONTROL OFF" in log and "the card's lateness L =" in log
+    aft = [r for r in ticks if r["mode"] == "AFTER"]
+    assert len(aft) >= 60 and all(r["timings"]["down"] == [] and r["timings"]["us"] for r in aft)   # 3 s, nothing down
+    xs = [r["timings"]["us"]["x"] for r in aft[15:]]
+    assert max(xs) - min(xs) < 1.0                                        # standing from 0.5 s after the stop
     assert "the owner of the keys now user" in log
     # C7: polled at every look of the hunt - never a gap longer than a few looks
     assert h.numbers["polls"]["gap_max_ms"] < 150, h.numbers["polls"]

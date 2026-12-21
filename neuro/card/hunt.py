@@ -33,8 +33,11 @@ next record. The Lie Detector: every key up, the siren, the hunt ends, the owner
 seat). The brain's own stop, an error: every key up, the alarm, the owner as remembered. The scene camera lost: as on
 the host (keys up, no brain step until it is found).
 
+THE END: every key up, the owner switched, then `MotorCheck.after_s` (3 s) more looks with nothing pressed (mode AFTER:
+where we stand once every key is up - G2's stop rows, as motor-check's).
+
 THE RUN'S FOLDER (`OUT/<date_time>_card_hunt_<n>/`): log.txt, ticks.jsonl (the host's record + `arrival`, `L`,
-`age_ms`; mode CONTROL / LATE for the looks with no brain step), keys.jsonl (the Motor's), user/keys.jsonl (the user's
+`age_ms`; mode CONTROL / LATE / AFTER for the looks with no brain step), keys.jsonl (the Motor's), user/keys.jsonl (the user's
 keys through the board in this hunt), numbers.json. The snapshot a look: the host's (link.snapshot) with `L` (s) and
 `age_ms` at its top level; in Control the look's (link.look_snapshot) with the user's keys. board.jsonl is the
 program's (hands.BoardLog).
@@ -425,13 +428,49 @@ class Hunt:
                 if not body.look(t, per.picture if self.every else None, obs, keys, tick0, self.grab.taken, tp, extra):
                     self.status = body.status
                     break
-                self.work.append((1000 * (tp - tick0), 1000 * (time.perf_counter() - tick0), age))
+                taken = self.grab.taken                 # (the work of a look: from its frame taken, not the wait)
+                self.work.append((1000 * (tp - taken), 1000 * (time.perf_counter() - taken), age))
         except NoFrame as e:
             motor.release_all()
             self.end_owner = "pc1"
             self.status = f"stopped: the card: {e}"
         self.numbers.update(passed_at_the_switch=passed, L=L)
         return self.status
+
+    def _after(self, secs: float) -> None:
+        """THE LOOKS AFTER THE END (as motor-check's, M4b): `secs` more looks, nothing pressed and no brain step, the
+        commands still polled - where we stand once every key is up (G2's stop rows). Mode AFTER, our place in
+        `timings.us`. A card that gives no frame ends them."""
+        from . import source
+        from .live import NoFrame
+        from .perceiver import cut
+        per, L, n = self.per, getattr(self.motor, "lateness", 0.0) or 0.0, 0
+        end = time.perf_counter() + secs
+        try:
+            while time.perf_counter() < end:
+                self.poll(in_hunt=False)
+                tick0 = time.perf_counter()
+                frame, _ = self.pacer.next()
+                at = self.finder.where
+                if at is None:
+                    continue
+                arrival = self.grab.t - self.t0
+                t = arrival - L
+                if self.given is not None and t <= self.given:
+                    continue
+                self.given = t
+                obs = per.observe(cut(source.as_frame(frame), *at), t, None, keys=self.user.read())
+                p = getattr(per.us, "place", None)
+                us = ({"x": round(float(p.x), 1), "y": round(float(p.y), 1), "place": int(p.place)}
+                      if p is not None and per.us.seen and p.x is not None else None)
+                timings = {"tick_ms": round(1000 * (time.perf_counter() - tick0), 2), "arrival": round(arrival, 4),
+                           "L": round(L, 4) if L else None, "us": us, "down": sorted(self.motor.held())}
+                self.rec.tick(None, obs, [], "AFTER", timings, facts=None)
+                n += 1
+        except NoFrame as e:
+            self.say(f"the looks after the end: the card: {e}")
+        self.numbers["after_looks"] = n
+        self.say(f"{n} looks after the end, nothing pressed (where we stand once every key is up)")
 
     def _quiet_look(self, t, obs, keys, shown, tick0, tp, extra, mode) -> None:
         """A look with no brain step (L's jumps, Control): its record and the look's snapshot."""
@@ -481,6 +520,8 @@ class Hunt:
                 hands.switch(owner, "the hunt ended")
             say(f"the hunt ended: keys down before the release {', '.join(left) or 'none'}; the owner of the keys "
                 f"now {hands.owner}")
+            if getattr(self, "pacer", None) is not None:
+                self._after(self.cfg.check.after_s)
             if getattr(self, "swept", None) is not None:
                 self.numbers["gc"] = self.swept.stop()
             if body is not None:
