@@ -4,14 +4,14 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 16:55
-- **Now:** two breaking bugs reported by the user from the card hunt's live runs (the hole loses the game window on any menu, Cash Shop or portal; the scene once never found again) are being looked into by the manager ("Reported by the user, 2026-12-21"); step 5's card half waiting to start; the order from here is 5's card half -> 7 -> 8 -> 9
+- **Updated:** 2026-12-21 17:15
+- **Now:** step 11 (the hole holds the game window; the scene camera comes back) PROPOSED for the user's two breaking bugs of 2026-12-21, waiting for the OK and a recording; then step 5's card half -> 7 -> 8 -> 9
 - **Running:** nobody
-- **Waiting on the user:** 1. the two bugs' fix session, once the manager's findings are in 2. a hung bot: should Exit or a second Stop kill a bot that gives no ack ("Questions for the user", 2) 3. the main monitor's windows kept off the FHD monitor's right edge
-- **Blocked by:** step 5's card half needs PLAN-card-hunt's code (steps 1-2c done on `card-hunt-build`, 32 commits ahead of `utility-build`, one of them the dashboard's: 40bcdd3): its merge into `utility-build` is asked of the user there, recommended after its step 3
-- **Needs:** step 5's card half: the card and the second PC's game for its live rows (G5.4's card row), the user's eye
-- **Next:** step 7 (Opus, medium; "Session prompts"), then 8, then 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
-- **Touches other plans:** the brain's log fields in `combat.py` / `tiers.py` and the brain-cost test's 0.6 ms line are in `utility-build` (PLAN-damage, PLAN-utility); live runs publish to the channel unless `serve --no-dash` (D-6's run: say which); step 2 adds PySide6 to the main `.venv`; card mode comes first, so the channel's hooks go into `neuro/card/` (`record.py`, `live.py`; PLAN-card-perception's code, in `utility-build` since e46ad68) and its bot side waits for PLAN-motor M4-M5
+- **Waiting on the user:** ("Questions for the user" 2-4) 1. step 11's OK, its perception change included, and a 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. a hunt PAUSED, not ended, while the window is not seen (recommended) 3. a hung bot: should Exit or a second Stop kill it 4. the main monitor's windows kept off the FHD monitor's right edge
+- **Blocked by:** step 5's card half needs `card-hunt-build` (32 commits ahead, one the dashboard's: 40bcdd3) in `utility-build`: asked of the user in PLAN-card-hunt, recommended after its step 3
+- **Needs:** step 11: the card for the recording, the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
+- **Next:** step 5's card half (Opus, high), then 7 (Opus, medium), 8, and 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
+- **Touches other plans:** step 11 runs in `card-hunt-build` and changes PLAN-card-perception's window finder (`neuro/card/source.py`), what PLAN-card-hunt's loops read from it, and the host's scene camera seed (`perception/perceiver.py`: every plan's perception); the brain's log fields and the 0.6 ms cost line are in `utility-build` (PLAN-utility); live runs publish to the channel unless `--no-dash`
 - **Done:** steps 1, 2, 6a, 6b = the first version, and step 10, 2026-12-20 (reports: `docs/plans/dashboard/`)
 <!-- /status -->
 
@@ -684,6 +684,35 @@ plays; a hunt's snapshot with `timings.arrival`, `L` and `age_ms` is shown as th
   switches `keys` at each `control` it reads): the button's place, its orange beside the Character button's bad-file
   orange, its lit state. The real program's rows are PLAN-card-hunt's G2 and G3.
 
+**Step 11 - the hole holds the game window; the scene camera comes back (PROPOSED 2026-12-21 by the manager for the
+user's two bugs, "Reported by the user, 2026-12-21"; not OK'd yet; Opus, high; first in the order if OK'd).** It runs in
+`.claude/worktrees/card-hunt-build` (the card hunt's code is only there until that branch is merged into
+`utility-build`), one session at a time in that folder. Part B changes perception, which "What this plan does NOT do"
+rules out: it is in this step on the user's bug report and needs their OK with the step.
+- **Part A, the hold.** The window finder keeps its last found place and says apart whether the bar is seen NOW. The
+  hole and the cut use the held place; the corner cut stays only for before the first find. A window found at another
+  place replaces the held one. Perception and the hunt's guard read "seen now" and behave as today (what a hunt does
+  while the window is not seen is the user's open question, "Questions for the user", 3).
+- **Part B, the camera.** After a loss the scene camera is found again wherever the game's camera now is on the same
+  map (the seed: the executor's design, measured first).
+- **G11.1 (A):** tests on a fake source - found, lost, found at the same and at another place; and the user's recording
+  (`record --card`: Esc, a game window, the Cash Shop, a portal out and back) replayed: after the first find 0 frames
+  where the hole's place is not the window's; a moved window followed <= 0.5 s after its bar is seen (G6a.8's line);
+  the looks and the guard's stops equal to today's on that recording.
+- **G11.2 (B):** test first on `20261118_232410_1#11` (today: 22 s blind after a 6.4 s hole) and on a spliced case as
+  `123550_card_4`'s (a loss, the camera 700 px away at its end): back <= 2 s after the picture is back (a map entry
+  takes ~1 s today; the figure reported with its spread); on the user's recording back <= 2 s after each loss;
+  `tools/perc/replay/gate.py`: the same tracks before and after; the whole suite; the `bot speed` line not moved.
+- **Its prompt:** "You are the executor of PLAN-dashboard.md step 11 (the plan's live copy: `dashboard-build`; read its
+  status block, 'Reported by the user, 2026-12-21' whole, and step 11 with G11.1-G11.2). Work in
+  `.claude/worktrees/card-hunt-build`; `git status` first - another session may have just worked there. Test first, part
+  A then part B, a commit each, pushed when its gate is green. The recording is in the bank's `card\` folder (the
+  manager names it). Read `neuro/card/source.py` (`Window`), `share.py`, `live.py`, `hunt.py`, `motor_card.py`'s guard
+  and the dashboard's picture widget for A; `neuro/scene.py` (`SceneCamera`, `locate`), `perception/perceiver.py`
+  around the seed and `perception/world.py`'s `cam` for B. Stop with numbers when a gate row fails: no workaround. Do
+  not change what the guard or the loops do while the window is not seen. Write the step's report into
+  PLAN-dashboard.md on `dashboard-build` (that file alone), under 'Step reports'."
+
 ## Stop rules
 1. A differing pixel in the game's client from anything of ours (G3.1, G5.1): stop with the picture of it.
 2. The publisher over its cost gate, or the late ticks' share worse with it: stop with the numbers. No thread, no
@@ -911,6 +940,14 @@ overlay, G5.1, G5.3's overlay and grab rows - is left out).
 **2. A hung bot (not asked yet):** with the Abort button gone the board has Stop, Control and Exit, and none of them
 kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
 (step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
+**3. A hunt while the game window is not seen (asked 2026-12-21, not answered):** today the guard ends the hunt after
+0.5-0.75 s without the hotkey bar - a menu, the Cash Shop, a portal's fade - also under Control, where the user's own
+rule is "when toggled off the bot resumes play if it was active" (hunt `151649` was ended so at 135.6 s). The manager
+recommends: every key up and the hunt PAUSED while the window is not seen, going on when it is seen again; never ended
+by it under Control. It is PLAN-card-hunt's guard: on a yes it is one more line of step 11 and a note to that plan.
+**4. Step 11 (asked 2026-12-21):** its OK, part B's perception change included, and its recording - one `record --card`
+(or the board's Record) of about 2 minutes on the hunt's map: Esc open and closed 3 times, the skill window and the
+inventory opened and closed, the Cash Shop in and out, a portal out and back twice.
 
 ## Reported by the user, 2026-12-21 (live, the card hunt's program with the dashboard; "2 bugs that are actually breaking")
 1. **The hole loses the game window.** "Any menu opened in the game (even pressing esc) breaks the scene camera and then
@@ -923,8 +960,29 @@ kills a bot that does not answer; in card mode the heartbeat is the reader threa
    parity, 280 s) and HANDOFF's (never back after a 6.4 s hole in a recording).
 - The same day's hunt `card-hunt-build\runs\card_hunt\20261221_151649_card_hunt_1` ended at 135.6 s, under Control, with
   "stopped by the guard: the game window is not seen in the card's picture" (PLAN-card-hunt's guard).
-- The manager's look into the code (a helper's report, `neuro/card/` on `card-hunt-build`): findings and the fix
-  session's prompt follow here.
+- **Found (the manager's helper, 2026-12-21, on `card-hunt-build` fe2bc7f; code read, the day's logs and ticks; its
+  script and output `F:\dev\maple-corpus\work\side\2026-12-21_window-loss\cam_gap.py`, `cam_gap.json`; the day's runs
+  kept no frames, so which pixels an Esc menu changes is NOT determined):**
+  - The window finder (`neuro/card/source.py`, the `Window` thread, a look every 0.25 s) matches only the hotkey bar's
+    panel pixels (90 % of them within 3 of brightness). After 3 misses running (0.5-0.75 s) and an empty whole-frame
+    search its place becomes None at once: no last place is kept (`source.py:210-225`).
+  - With no place, the hole gets the card frame's fixed top-right corner, `CORNER` = (554, 0), with `seen=False`
+    (`share.py:52-56`; the dashboard only adds a status note, `app.py:349-352`). The window was at (550, 35) that day:
+    4 px and 35 px off the corner - that is the "snap back". The observe loop and the hunt loop take no look
+    (`live.py:699-707`, `hunt.py:309-311`), and the hunt's guard ends the hunt (`motor_card.py:143-144`,
+    `hunt.py:290-297`) - also while the user holds the keys under Control (hunt `151649`: Control on from 40.4 s, ended
+    by the guard at 135.6 s).
+  - The Cash Shop has no HUD, a portal's fade darkens the bar: both lose the bar. The day's 7 window losses lasted
+    0.26-53.0 s; each scene camera loss began 0.6-0.7 s before the window's (the 3 misses).
+  - **Bug 2's cause:** the scene camera searches within 48 px of its last camera and of its seed, and the seed is
+    `world.cam.C`, which is never reset (`perceiver.py:394-396`, `world.py:91-96`, `scene.py:648`); the minimap's seed
+    is used only before the first find. So it comes back only when the game's camera returns to within about 48 px of
+    where it was lost. `123550_card_4`: never back in 13 s of looks, the minimap's camera 700-760 px off the stale
+    one; `151919_card_2`: back after 29.0 s, once it was near. Only a new Perceiver recovers it (a restart, a new hunt
+    - F7 does it -, a parity change). The host's path shares the code: HANDOFF's "never came back after a 6.4 s hole"
+    (`20261118_232410_1#11`) fits it. Step 6b's parity finding likely no longer applies (a parity change now builds a
+    new Perceiver; not tested).
+- **The fix: step 11, PROPOSED** ("The steps", its end).
 - A third report of the same message is not this plan's: the hunt `20261221_152037_card_hunt_2` stopped at 16 s with "3
   casts running cost 10 MP, not the profile's 8" - PLAN-utility's rule (B12, "The profile against what is seen"). Found:
   every MP fall of the day's hunts before 15:17 was 9 (n 70; taken for the profile's 8 by the check's +1), then
