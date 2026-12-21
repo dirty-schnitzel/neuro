@@ -889,7 +889,7 @@ Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-2.md` (52 li
 G2.3 MISSED on two rows, accepted as measured: the Qt picture 22.5 % of one core at 57 pictures a second (<= 15), the paint's p99 over 5 ms; G2.6 with n 4 on the user's word; the rest MET. Its two findings are not to be fixed (the user).
 
 ### Step 6a (2026-12-20): DONE on `dashboard-build` (c7a2cec + the gate tools); G6a.3 missed on two rows, accepted as measured by the user
-Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-6a.md` (68 lines, sha256 c2da076e89a6).
+Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-6a.md` (68 lines, sha256 64e54a7a24d7).
 G6a.3 MISSED on two rows, "accepted": 2.32 / 8.12 ms p50 / p99 to the screen (<= 4 / 8), 3 frames passed over (0); G6a.4's tick p99 accepted as met; the rest MET. Open from it: windows of the main monitor over the FHD monitor's right edge shade the hole and raise the desktop's update rate; the hole's face comes after 0.8 s (D6: 1 s).
 
 ### Step 6b (2026-12-20): DONE on `dashboard-build` (623c3c5 + the gate tool), every gate MET
