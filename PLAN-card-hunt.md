@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-21 (step 2c, during its live rows)
-- **Now:** step 2c built (84be29e), its tests met, its live rows met but one: a 2-minute hunt (88.7 s was the longest)
-- **Running:** step 2c's executor
-- **Waiting on the user:** 1. a 2-minute hunt with no Control in it (`neuro play`), or the five hunts of 171 s accepted in its place 2. where the false "out of stars" after Control is fixed (step 2c's report, "Found")
+- **Updated:** 2026-12-21 (step 2c's end, by its executor)
+- **Now:** step 2c DONE (84be29e): G2c met but the 2-minute hunt (88.7 s), accepted by the user; its report is still to be filed
+- **Running:** nobody
+- **Waiting on the user:** 1. start step 3's executor 2. its hunt: 10 minutes, stars and potions for them, best with no Control (step 2c's report, "Found")
 - **Blocked by:** nothing (the board and the card are shared with PLAN-damage D-6's live run: one at a time)
-- **Needs:** step 2c: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, the second PC's own mouse connected, the user 15 minutes
-- **Next:** step 2c (Opus, high; "Session prompts"), then step 3 (Opus, medium)
-- **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half waits for 2c; 2c's kill at Exit answers its open question 2), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
-- **Done:** steps 1, 2, 2b (reports: `docs/plans/card-hunt/`)
+- **Needs:** step 3: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, stars and potions for 10 minutes, the user 15 minutes
+- **Next:** step 3 (Opus, medium; "Session prompts")
+- **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
+- **Done:** steps 1, 2, 2b (reports: `docs/plans/card-hunt/`), 2c (its report: this file's end)
 <!-- /status -->
 
 ## Decisions in force
@@ -56,6 +56,8 @@
 - **Step 2, accepted by the user, 2026-12-21:** `x_cast` missed (moving casts 9.4 px against 4; the host 7.1 by the same
   method; what the card adds is not explained - step 3 reports it again); one USB pull in place of three; the HDMI row
   passed; a new start of the program after a USB pull. `docs/plans/card-hunt/step-2.md`.
+- **Step 2c, accepted by the user, 2026-12-21** ("Accept what we have"): 88.7 s in place of the 2-minute hunt. The false "out of
+  stars" after a Control in a held shot: "Document it, will fix later if I encounter it naturally". The report below, "Found".
 - **From step 2, for the live rows:** start on the y -325 floor (mobs on it); after the HDMI cable was out, move the game's
   window on the second PC; no F7 in the first seconds (the card's rate is not yet read). `docs/plans/card-hunt/step-2.md`.
 
@@ -340,7 +342,7 @@ G2b met, the 5 minutes in three hunts (accepted): the brain's first step 0.57-0.
 L 65.0 -> 66.9 -> 72.8 -> 75.2 ms, each within 6.1 ms of its own jumps' median; 0 overlaps in 4,597 commands; late ticks 9 of 12,399;
 the host: no decision changed. `x_cast` 9.8 px (step 2: 9.4). Suite 1,466, tick 15.1 ms. The user: "amazing results".
 
-## Step 2c, the report (2026-12-21; executor, Opus high; `card-hunt-build` 84be29e): G2c NOT YET CLOSED - the 2-minute hunt is still to be made; every other row measured
+## Step 2c, the report (2026-12-21; executor, Opus high; `card-hunt-build` 84be29e): G2c MET but for one row, the 2-minute hunt - MISSED (88.7 s) and ACCEPTED by the user
 **Built.** `python -m neuro play` (`dash/app.py` `play`, `Program`): the dashboard on the 1920x1080 monitor, the bot program as its child
 with no console, its output in `OUT\<date_time>_program.log`; attach, Start, Exit with the kill as C9 says. **A lost board does not
 end the program** (step 2's rule), so it says `board: "lost"` in `about`; Start then sends `quit` and starts a new one. PC View:
@@ -366,7 +368,7 @@ of at its end). No merge: `utility-build` had not moved.
 |---|---|---|
 | the dashboard fills the FHD monitor, no second game window | 1920x1080 at (-1920, 261), four starts; one odd moment, below | met |
 | PC View opened and closed 3 times in a hunt | closed 4 times (once by its X), opened 3; the hunt went on 51 s after the last; the longest gap between looks within 1 s of any of them 33.7 ms | met |
-| a 2-minute hunt | the longest was 88.7 s: a false "out of stars" after Control, below; five hunts, 171 s together | **OPEN** |
+| a 2-minute hunt | the longest was 88.7 s: a false "out of stars" after Control, below; five hunts, 171 s together | **MISSED, accepted by the user** ("Accept what we have") |
 | 0 overlaps; late ticks <= 1 % | 0 in 4,009 commands; 5 of 5,590, the worst hunt 0.21 % | met |
 | the game closed and reopened | not seen for 53 s, found at another place, observing again with no restart, a hunt after it | met |
 | Win, Tab, Backspace on the second PC | typed by the board, down and up: Win 7, Tab 5 (with Alt too), Backspace 5; the user: "win, tab, backspace works" | met |
@@ -383,8 +385,10 @@ right in".
   this step's).** Hunt `20261221_123301_card_hunt_1`: the attack key went down at 83.55 s for a held shot planned to about 89 s;
   Control let go of it at 84.44; the planned casts of 85.05-88.80 stayed on the brain's list, and at Control off (89.20) five of them
   "gave no MP step": STOPPED. Any Control of about 4 s or more inside a held shot does it. The casts not begun must be taken back
-  when Control releases the keys. For step 3: no Control in the ten minutes until it is fixed.
-- At 12:28:07 the dashboard's window measured 3840x2160 at (0, 0) for 5 s, then was back in its place by itself (asked the user).
+  when Control releases the keys. **The user: "Document it, will fix later if I encounter it naturally"** - not scheduled. Until
+  then a hunt that stops as "out of stars" just after a Control is this; for step 3: best no Control in the ten minutes.
+- At 12:28:07 the dashboard's window measured 3840x2160 at (0, 0) for 5 s, then was back in its place by itself. The cause is not
+  known (asked, not answered; the user saw nothing odd).
 - F7 pressed while the program waits for the game window is kept: a hunt would start when the window is found (read in the code, not
   tried). The log's "the dashboard's" before "hunt (F7)" can be the press before's.
 - As before, the keyboard goes to the second PC as soon as the program starts - with `neuro play` that is every start and every Start.
