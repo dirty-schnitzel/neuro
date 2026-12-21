@@ -121,6 +121,8 @@ class Lateness:
                     j["air"], j["lag"] = round(v.t, 4), round(v.t - key, 4)
                     break
                 if v.t - key > c.late_takeoff_s:
+                    if low0 is not None and low is not None and low < low0:
+                        break                           # (a mob's hit: the key came in its knock-back, no jump)
                     return self._stop(f"stopped: the jump key at {key:.3f} s (L's jump {len(self.jumps)}) showed no "
                                       f"take-off in {c.late_takeoff_s:g} s - a key the picture must show and does not "
                                       "(PLAN-motor stop rule 11) -> every key up")

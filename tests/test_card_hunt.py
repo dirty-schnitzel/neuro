@@ -523,9 +523,10 @@ class _Motor:
         self.released += 1
 
 
-def _jumps(c, lag, hp_during=None, n=3):
+def _jumps(c, lag, hp_during=None, n=3, dead=(), hp_after=None):
     """Drive Lateness through `n` jumps: each key sent, the take-off seen `lag` later; `hp_during`: the HP seen in the
-    air on those jumps (by count)."""
+    air on those jumps (by count); `dead`: the jumps whose key shows no take-off, `hp_after`: the HP 0.3 s after such a key
+    (a mob's knock-back took the jump: live, 2026-12-21)."""
     m, said = _Motor(), []
     late = HUNT.Lateness(m, c, said.append)
     t, k, j = 0.0, 0, 0
@@ -539,7 +540,12 @@ def _jumps(c, lag, hp_during=None, n=3):
             key_t = t
             keys = [{"t": key_t, "key": "space", "down": True}]
             phase = "wait"
-        if phase == "wait" and t >= key_t + lag:
+        if phase == "wait" and j in dead:
+            if t >= key_t + 0.3:
+                hp = (hp_after or {}).get(j, hp)
+            if len(m.played) > j:
+                phase = "stand"
+        elif phase == "wait" and t >= key_t + lag:
             phase, air_t = "air", t
             hp = (hp_during or {}).get(j, hp)
         if phase == "air" and t >= air_t + 0.56:
@@ -556,6 +562,16 @@ def test_L_is_the_median_take_off_less_the_hosts_and_a_jump_with_a_hit_is_made_a
     late, said, m = _jumps(c, 0.12, hp_during={2: 400})
     assert late.L is not None and 0.030 <= late.L <= 0.110
     assert late.again == 1 and len(m.played) == 4 and any("made again" in s for s in said)
+
+
+def test_a_jump_a_mobs_hit_took_is_made_again_and_a_key_with_no_effect_and_no_hit_stops_the_hunt():
+    c = Config().check
+    c.late_jumps, c.settle_s = 3, 0.2
+    late, said, m = _jumps(c, 0.12, dead={2}, hp_after={2: 480})
+    assert late.why is None and late.L is not None
+    assert late.again == 1 and len(m.played) == 4 and any("made again" in s for s in said)
+    late, said, m = _jumps(c, 0.12, dead={2})
+    assert late.L is None and "showed no take-off" in late.why and len(m.played) == 2
 
 
 def test_L_outside_its_band_stops_the_hunt():
