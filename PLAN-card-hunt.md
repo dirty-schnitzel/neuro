@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-21 00:30
-- **Now:** step 2 waiting to start: unblocked (the dashboard's step 10 is in `utility-build`, cfdc965)
+- **Updated:** 2026-12-21 (after step 2's close)
+- **Now:** step 2 DONE (G2 met but `x_cast`, accepted by the user); step 2b (a hunt with no start jumps) approved, waiting to start
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 2's executor 2. its live rows: 30 minutes at this PC, the board free of D-6's live run
+- **Waiting on the user:** 1. start step 2b's executor 2. its live rows: about 15 minutes at this PC, the board free of D-6's live run
 - **Blocked by:** nothing (the board and the card are shared with PLAN-damage D-6's live run: one at a time)
-- **Needs:** step 2: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's bottom floor, the user 30 minutes
-- **Next:** step 2 (Opus, high; "Session prompts"), then step 3 (Opus, medium)
-- **Touches other plans:** PLAN-dashboard (its step 10 is this plan's seam), PLAN-utility (`Situation.late`; its live gates run on this program), PLAN-damage (the same brain files; D-6's commits must come in at step 2's merge), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
-- **Done:** step 1, 2026-12-20 (reports: `docs/plans/card-hunt/`)
+- **Needs:** step 2b: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, stars and potions, the user 15 minutes
+- **Next:** step 2b (Opus, high; "Session prompts"), then step 3 (Opus, medium)
+- **Touches other plans:** PLAN-dashboard (its card-mode buttons and step 5's card half can go on now; 2b changes `card/hunt.py`), PLAN-utility (`Situation.late`; its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
+- **Done:** steps 1, 2 (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -29,13 +29,12 @@
   once so the user answers from this seat; a new hunt is the user's word (the user).
 - **Approved by the user, 2026-12-20, by the report's numbers:** 1 the plan as a whole; 2 the keyboard hook on a thread
   inside the bot's process, with the load path's slow call replaced and a key over 250 ms late never forwarded (C1); 3
-  `Situation.late` built in step 2 (C5); 4 L by twelve jumps in place at each hunt's start (C5); 5 where the keyboard
+  `Situation.late` built in step 2 (C5); ~~4 L by twelve jumps in place at each hunt's start (C5)~~ (replaced 2026-12-21, below); 5 where the keyboard
   goes when a hunt ends (C4); 6 a lost board = the program is started again, no reconnect (C6); 7 the host path kept by
   the shared body, no host live run (C8); 8 the two names for the dashboard ("For the dashboard's manager", item 1) -
   "yes I approve 1-8 explicitely".
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
-- **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; L (the card's
-  lateness) is measured by each hunt's own jumps, never a constant; a key lost: stop and remind the user of the second
+- **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
 - **Step 1 (the user, 2026-12-20, "1 and 2, ok"):** Print Screen is swallowed in every state, as in `neuro forward` (no
   Snipping Tool); a key event over 250 ms late at the hook is never forwarded - a late key-down stays this PC's until its
@@ -43,6 +42,14 @@
 - **Found by step 1, for step 2 (C7):** while a map's parts are built (~5 s) the program's loop polls nothing - a board
   lost then is said 5.1 s late; poll once a look as soon as the map is loaded. The first second after a map load has
   1-1.6 % late ticks. `docs/plans/card-hunt/step-1.md`.
+- **No jumps at a hunt's start (the user, 2026-12-21: "jumping like that gives you away as a non human"; "just the last
+  value + correction is good enough"):** L starts at the last hunt's value and is corrected by the jumps the bot makes in
+  play; not from the user's own jumps. Replaces decision 4 and, for a hunt, PLAN-motor's "never a constant". Step 2b, C5b.
+- **Step 2, accepted by the user, 2026-12-21:** `x_cast` missed (moving casts 9.4 px against 4; the host 7.1 by the same
+  method; what the card adds is not explained - step 3 reports it again); one USB pull in place of three; the HDMI row
+  passed; a new start of the program after a USB pull. `docs/plans/card-hunt/step-2.md`.
+- **From step 2, for the live rows:** start on the y -325 floor (mobs on it); after the HDMI cable was out, move the game's
+  window on the second PC; no F7 in the first seconds (the card's rate is not yet read). `docs/plans/card-hunt/step-2.md`.
 
 Words used here. **The board**: the Arduino Leonardo, its USB plug in the second PC, its serial port (COM8) on this PC.
 **L**: how much later the card shows a key's effect than this PC's own screen grab would (0.046-0.078 s, PLAN-motor
@@ -129,6 +136,28 @@ their cases. **What the brain still needs (measurement 1): `Situation.late`** = 
 branch's horizon in the three places named there, the `s.t < s.free_at` tests made against `s.t + late`, and the walk
 belief taken from the Motor's keys up to now, not up to the frame. Nothing of L is taken off a reaction (PLAN-motor's
 D2 stands: the bot reacts as the user does through the card). Mobs are not forecast (as on the host): reported.
+*The twelve jumps are taken out by C5b (step 2b); the rest of C5 stands.*
+
+**C5b. L with no start jumps (step 2b; the user, 2026-12-21).** The brain plays from the hunt's first look.
+- **The start value:** the last hunt's final L, kept in a small file outside git so that it outlives the program; 65 ms
+  when there is none or it is outside 30-110.
+- **The correction:** the bot's own jumps in play. A case = `m5_lag_check.py`'s strict judge (the look before the key seen
+  and standing, no swing running, us seen on every look to the take-off, no mob's hit); its value = the first air look's
+  ARRIVAL less the key's sent time less the host's 0.038 s, so it does not depend on the L in use. L = a median that holds
+  the start value as a few cases (6 in the measurement); an average is pulled off by outliers. L moves by at most 1 ms a
+  look, and the times handed on never go back.
+- **One place only.** The tracker's `us.takeoff_lag_s` is measured on the moved clock and takes up an error of L by
+  itself: a change of L must not be counted there a second time (its cases moved with L, or dropped as today, or the
+  host's value held: the executor's choice, proven by the test).
+- **What the start jumps also checked stays:** the hunt ends when the median of 12 or more cases is outside 30-110 ms, and
+  when two jump keys in a row show no take-off with no HP lost (an open chat box; stop rule 3's reminder).
+- `motor-check --card` keeps its part `late`: a measuring tool, not a hunt.
+- **Measured (the manager, 2026-12-21; `F:\dev\maple-corpus\work\card-hunt-plan\late\`: scripts, `out.txt`):** today's 21
+  hunts read L 55-86 ms by twelve jumps (one jump's sd 12.6 ms, so a median of twelve is good to about 4.4); 65 ms is off
+  by 5.5 ms (p50), 21 at most; the last hunt's value by 5.3, 22.6 at most. By measurement 1 (7.2 px for 63 ms) that is
+  0.6 px of `x_cast`, 2.4 at most. The one long hunt: twelve jumps said 69.4, its 51 jumps in play 79.4 - why they differ
+  is not known (noise, a drift or a bias of jumps in play). Usable jumps: about 10 a minute. The brain's first step came
+  17.5-19.3 s after F7; 5 of 35 starts ended in the jumps.
 
 **C6. The guard.** `CardGuard` as built: the board's link alive, the newest frame under 0.1 s old, the card's rate
 59.9-60.1, the game window found at its column parity. It replaces "the game is the focused window on this PC" for Hunt
@@ -177,13 +206,15 @@ Hunt, Stop, Mark, Mode, Flag, Control, Exit, and item 4 is not built; the `abort
 |---|---|---|---|
 | **1** | C1-C3 without a brain: `serve --card --arduino PORT` = observing + the user's keys in one process; `hands.py`, the switch, `board.jsonl`, the program's keys through the hook, the `control` command | **G1.** Tests on a fake serial port: 2,000 random interleavings of the bot's writes, the user's key events and switches - in the board's commands no key goes down while another owner's is down, every switch starts with the all-up. Live: the user plays 5 minutes through it - 0 keys refused, nothing down 2 s after hands off, 30 looks a second, the user's word that it plays as `neuro forward`; Print Screen 10 times with a walk key held - standing within 0.3 s of each "off", the next key typed lands on this PC; F7-F10 pressed while forwarded - each logged, none acts in the game; 3 walks through a portal with a walk key held - no key typed on this PC, the hook's longest wait under 100 ms; the adapter's USB plug pulled 2 times with a walk key held - standing within 1.3 s, the keyboard this PC's, the program says the board is lost | Opus, high. The card, the board, the user 15 minutes |
 | **2** | C4-C8: the hunt on the card's loop (`neuro/card/hunt.py`), the shared body, `Situation.late`, L in a hunt, the guard, the Lie Detector's stop, the commands, Abort | **G2.** Tests: the loop on M4b's stand-ins - hunt, Control on and off, Stop, a Lie Detector, the guard false, `abort` - no two owners down in the board's commands, nothing written for 2 s after each stop; the host unchanged (the three checks of C8). Live, a 5-minute hunt started by F7: Control 5 times by Print Screen - 0 overlaps in `board.jsonl`, the hunt goes on after each; with `tools/dash/client.py` in the dashboard's place: `hunt`, `control` on / off, `stop`, and `abort` 3 times with a walk key down - the all-up within 0.07 s of the command, standing 0.5-2.5 s after; the process killed once - moved no more than M4b's bound; the adapter's USB plug pulled 3 times and the HDMI cable once in a hunt - M4b's bounds, the owner `pc1`, nothing pressed after; the logged `x_cast` against where we are seen at the cast, moving casts (n >= 30): median absolute error <= 4 px | Opus, high. The card, the board, the user 30 minutes; item 1 of the dashboard's list |
-| **3** | Nothing new: the 10-minute hunt, read by the `run-analyst` | **G3.** One hunt of 600 s on Henesys Hunting Ground II's bottom floor, started by the dashboard's Hunt button if it exists by then, else F7: no stop of the program's making (the guard, an error, the tracker, a key without its effect twice in a row), 0 overlaps in `board.jsonl`, nothing down at the end, late ticks <= 1 %, the board's line 0 refused and dead-man 0. A stop of the brain's own (out of stars, HP) is not the program's: the cause is removed and the hunt made once more. **Reported, not gated:** PLAN-utility's live rows of steps 1 and 2 and PLAN-damage D-4's table beside their host values, L, the `x_cast` error, the share of kills judged ours, the lost-tag share, EXP; then the action items | Opus, medium. The card, the board, the user 15 minutes; stars and potions for 10 minutes |
+| **2b** | C5b: a hunt with no start jumps - L from the last hunt's value, corrected by the jumps in play | **G2b.** Tests: the correction on recorded jumps (`lag.json` rec1, 234; the long hunt `20261221_090354_card_hunt_2`, 51) from starts of 55, 66 and 86 ms - after 25 cases p90 of |L - the run's own median| <= 12 ms; on the stand-ins, a true L of 85 ms with a start of 65 - L within 5 ms after 40 cases and `us.takeoff_lag_s` within 10 ms of 0.038 s (not counted twice), no step over 1 ms a look, no time handed on going back; a mob's hit is no case; the two stops of C5b; the last value read, written, and missing; the host unchanged (`same_decisions.py`). Live, a 5-minute hunt by F7 on the y -325 floor, then a second start of 1 minute: no jump before the brain's first step, that step within 2 s of F7; the second hunt starts at the first's final L; that final L within 10 ms of the median of the hunt's own cases (n >= 20, else the hunt is made longer); 0 overlaps, late ticks <= 1 %; the user's word that the start looks natural. Reported: L over the hunt, `x_cast` | Opus, high. The card, the board, the user 15 minutes |
+| **3** | Nothing new: the 10-minute hunt, read by the `run-analyst` | **G3.** One hunt of 600 s on Henesys Hunting Ground II's y -325 floor (step 2: mobs on it), started by the dashboard's Hunt button if it exists by then, else F7: no stop of the program's making (the guard, an error, the tracker, a key without its effect twice in a row), 0 overlaps in `board.jsonl`, nothing down at the end, late ticks <= 1 %, the board's line 0 refused and dead-man 0. A stop of the brain's own (out of stars, HP) is not the program's: the cause is removed and the hunt made once more. **Reported, not gated:** PLAN-utility's live rows of steps 1 and 2 and PLAN-damage D-4's table beside their host values, L, the `x_cast` error, the share of kills judged ours, the lost-tag share, EXP; then the action items | Opus, medium. The card, the board, the user 15 minutes; stars and potions for 10 minutes |
 
 ## Stop rules
 1. A gate row missed: stop with the numbers. No workaround, no lowered gate.
 2. Keys of two owners down together once, in a test or live: stop; no live run until it is explained.
 3. A key without its effect in the picture twice in a row: stop; the Device Manager reminder first (PLAN-motor).
-4. L outside 30-110 ms, or a jump of its measurement with no take-off: the hunt does not start (PLAN-motor's rules 11, 12).
+4. L by 12 or more jumps in play outside 30-110 ms, or two jump keys in a row with no take-off and no HP lost: the hunt ends
+   (C5b; PLAN-motor's rules 11, 12).
 5. A change needed in the dashboard's files (`neuro/dash/`: the app, the widgets, the channel's names) or in the card's
    perception: listed for that plan, not made. The one exception is C1's sort on the load path, which changes no value.
 6. `same_decisions.py` reports a changed decision on the host, or the hunt's body does not come out of `hunt_utility()`
@@ -200,8 +231,7 @@ Hunt, Stop, Mark, Mode, Flag, Control, Exit, and item 4 is not built; the `abort
 - **PLAN-damage:** it changes the same brain files on `utility-build`: `card-hunt-build` merges `utility-build` in at each
   step's start. D-6's run says which path it was made on.
 - **PLAN-motor (done):** `CardGuard` and the part `late` are taken from `motor_card.py` / `motor_check.py` as they are;
-  `motor-check --card` keeps working. **Possible improvement:** L from the user's own forwarded jumps while `observing`,
-  in place of the twelve jumps at a hunt's start.
+  `motor-check --card` keeps working, with its twelve jumps.
 - **PLAN-card-perception (done):** the open inventory window gives false mobs (54 blows in the recording): after a Control
   with the inventory left open the bot would aim at them - to mask, or the hunt refuses to resume while it is seen.
 
@@ -229,6 +259,16 @@ bales at x -84..+20), where the user's typing goes. Stop rules 1-7. Report the g
 commits (`same_decisions.py` is run after it, on the merged host); "For the dashboard's manager" items 2-3 carry step 10's
 two notes (no Abort button; `L` and `age_ms` at the snapshot's top level); the board is shared with D-6's live run - ask the user that it is free.
 
+**Step 2b (Opus, high).** You are the executor of PLAN-card-hunt.md step 2b on `card-hunt-build`: a hunt no longer jumps
+twelve times at its start. Merge `origin/utility-build` in first if it moved. Read the status block, "Decisions in force",
+C5, C5b, G2b and stop rules 1-7; `neuro/card/hunt.py` (`Lateness`, `Hunt`), `neuro/track/measure.py` (`us.takeoff_lag_s`),
+`tools/brain/m5_lag_check.py` (the strict judge), `F:\dev\maple-corpus\work\card-hunt-plan\late\` (the measurement).
+Order: the correction as a part of its own, tested on the recorded jumps; then the hunt on the stand-ins, the start jumps
+taken out; then `same_decisions.py`; then the live rows. Before them: ask the user that nothing holds the card or the
+board (PLAN-damage D-6's live run uses the same board), give the second PC's list (Neuralz on Henesys Hunting Ground II's
+y -325 floor, 1366x768, the minimap open, chat minimized and no chat box open, stars and potions), say where the user's
+typing goes. `x_cast` is reported, not worked on. Report G2b's rows with numbers.
+
 **Step 3 (Opus, medium).** You are the executor of PLAN-card-hunt.md step 3 on `card-hunt-build`. Nothing is built. Ask
 the user for stars and potions for 10 minutes and that nothing holds the card; start the program and the dashboard; the
 user starts the hunt. Hand the run's folder to the `run-analyst` for G3's rows and the reported table (PLAN-utility's live
@@ -242,67 +282,8 @@ G1 MET on every row: 2,000 interleavings, 0 overlaps (the owner check removed: 2
 15 ms, the adapter pulled x2 standing in 1.119 / 1.238 s; the user: "yes, it plays as neuro forward". Suite 1,417, tick 14.6 ms.
 
 ## Step 2, the report (2026-12-21; executor, Opus high; `card-hunt-build` 959d2aa): G2 MET but for one row, `x_cast` - MISSED (9.4 px against 4) and ACCEPTED by the user
-**Built.** `HuntBody` in `neuro/runtime/hunt_utility.py` (the per-look body both loops call; `NotStarted`, `load_style`, `area_of`,
-`make_brain`, `attack_holds`; `Expected.pending`). `Situation.late`, `now = t + late` (`situation.py`; ten `free_at` comparisons of
-`combat.py` on `now`, the two that judge the frame's own air on `t`). `neuro/card/hunt.py`: `Lateness` (L by twelve jumps), `Hunt`
-(the guard, Control, Stop, Abort, the Lie Detector, 3 s of looks after the end in mode AFTER, `numbers.json`), `publish_hunt` (`L`
-and `age_ms` at the snapshot's top level). `card/live.py`: F7-F10 and the dashboard's commands start and drive hunts, each command
-noted in `board.jsonl`. `serve --card --arduino PORT --brain utility [--likeness] [--area]`. Nothing under `neuro/dash/` or in the
-card's perception changed. Tools: `tools/card_hunt/g2_drive.py`, `g2_kill.py`, `g2_live.py`. Commits 2a98c26 (the merge), 3a2b515,
-40c09a8, 6cd8d46, d08223d, 36a7b60, 09c9566, 959d2aa.
+Filed 2026-12-21: moved word for word to `docs/plans/card-hunt/step-2.md` (65 lines, sha256 a16a636da8f4).
+G2 met but one row: 0 overlaps in 31,533 commands and 111 switches; a 334 s hunt, Control on / off 7 times; `abort` x3 all-up in
+23-28 ms, standing after; the kill 155 px and the USB pull 114 px (the bound 194); the HDMI pull's key-up 23 ms; the host: no
+decision changed; late ticks 0.07 %. **`x_cast` 9.4 px against 4: MISSED, accepted by the user.** Suite 1,448, tick 15.0 ms.
 
-**G2, the tests**
-| Row | Number | |
-|---|---|---|
-| the loop on M4b's stand-ins (`tests/test_card_hunt.py`, 17 tests) | hunt, Control on / off (also inside L's jumps), Stop, Lie Detector, the guard (board, window), `abort`: no two owners down, nothing of the bot's written for 2 s after each stop | met |
-| the host unchanged (C8's three) | `same_decisions.py`, the merged host 2a98c26 against 959d2aa: NO DECISION CHANGED (the open loop and the arena to the digit; `...\card-hunt-plan\step2\same\final`); `m4b_golden` (in `test_motor_card.py`) and `test_hunt_utility.py` pass | met |
-| the whole suite | 1,448 tests, run in four parts at once: 1,444 passed; 4 timing tests failed under that load and pass alone. `bot speed`: 15.0 ms earlier in the step (step 1: 14.6); at the end tick 20.0 ms, with the user's program on the GPU | met |
-
-**G2, live** (Neuralz, Henesys Hunting Ground II; `runs\card_hunt\g2` in this worktree, six programs; read by `g2_live.py` ->
-`g2_part6.json`)
-| Row | Number | |
-|---|---|---|
-| 5 min by F7, Control x5, the hunt goes on after each | 334 s; on / off 7 times (6 Print Screen, 1 the dashboard's button), the brain's looks back after each | met |
-| 0 overlaps in `board.jsonl` | 0 overlaps / stale / key before the all-up in all six files: 31,533 commands, 111 switches | met |
-| `client.py`'s commands: hunt, control on / off, stop | acks 32.5 / 3.1 / 31.3 / 28.7 ms, the phases followed | met |
-| `abort` x3, a walk key down: all-up <= 0.07 s, standing 0.5-2.5 s after | 27.6 / 27.8 / 22.7 ms; 0.0 px on 60 looks each (the third series; the two before it: below) | met |
-| the process killed once: M4b's bound | `left` down; 155 px, the bound 194; then 0.0 px on 179 looks (`g2_kill3.txt`) | met |
-| the adapter's USB plug pulled (**once: the user, "lets change to 1 usb pull"; the gate said 3**) | `left` down, in the air; 114 px, the bound 194; the owner `pc1` 0.02 s after the loss; nothing pressed after | met |
-| the HDMI cable once | `right` down: its key-up 23 ms after the first frame without the game (the bound 0.5 s), the owner `pc1` 0.64 s after it, nothing pressed after. The place once standing was not seen (no picture) | met; the user: "accept this hdmi test as passed" |
-| **`x_cast`, moving casts, median <= 4 px** | **9.4 px** (n 68, p90 40.2, max 63.8). All of the day's hunts: 8.9 (n 84) | **MISSED; the user: "accept the x_cast missed gate"** |
-
-- **`x_cast`:** by shot (all hunts): moving jump-shot 15.3 (n 59), in place 4.5 (n 37); the shot is decided 0.42 s before its cast.
-  D-6's host hunt by the same method: 7.1 px (n 71), moving jump-shot 8.5, in place 2.0 - the host misses 4 px too. What the card
-  adds is not explained. Step 3 reports the row again.
-- **L of the 23 hunts that got one:** 55-86 ms (inside 30-110; the plan expected 46-78; three hunts above 78).
-- **Late ticks:** the 5-minute hunt 7 of 10,009 = 0.07 %, the others 0 or 1. A look with the brain and the record p50 24.7 / p99 29.9 ms.
-- **The aborts before:** the first nine (three drivers) had the all-up in 4-34 ms but no looks after them (added: d08223d). Then one
-  at 0.0 px and one at **19 px**: jump went down 37 ms before the all-up, the jump flew on and landed 0.70 s after the command, still
-  from there on; nothing was pressed. An abort in a jump can always read so.
-
-**"A key without its effect": four of the day's five were a mob's hit.** Five hunts ended in L's jumps by "showed no take-off". The
-place and the HP around each key: in four (09:48, 10:32 twice, 10:42) a knock-back of 80-90 px began within 0.15 s of the key and the
-HP fell 0.2-0.4 s after it - the key came in the air. Such a jump is now made again (959d2aa), a key with no effect and no HP loss
-still ends the hunt. **One stays open (09:03:20, the day's first hunt):** no move, no hit. The user's own keys had gone through the
-board until 0.04 s before; Return came right after - an open chat box would fit, not confirmed. Not twice in a row (stop rule 3 not
-reached). The Device Manager setting was ticked on the three "Logitech USB Input Device" entries of the board and is off since 10:21
-(the user); nothing measured here says it mattered.
-
-**Found by the live rows and fixed, each with its test:**
-- An abort was acked after the 3 s of looks (3.0 s): now when the keys are up (36a7b60).
-- A guard's stop played 1.5 s of beeps before the owner changed, with no poll and no look (the first HDMI pull: the owner `pc1` 2.05 s
-  after the first frame without the game; no key was down): the alarm has its own thread (09c9566; the second pull is the row above).
-- `g2_live.py` joined the programs' board files: a killed program's last key has no release in its file, and read as 34 overlaps with
-  the next one's keys. Each file alone now.
-
-**Found, not fixed:**
-- **C7 is not met to the letter:** the longest time between two polls was 83-115 ms in every hunt - in the hunt's start, before its first
-  look (no key is down there); the brain's first look after L passes over one or two frames (67-100 ms).
-- **After the HDMI cable is back the game's window has black borders on the second PC and the hunt does not start until the window is moved
-  (the user: "solved by moving the window anywhere").** Beside it: F7 within the first seconds is refused, the card's rate not yet 59.9-60.1.
-- The finder says "the window is not seen" 0.54-0.64 s after the picture goes (three misses at 0.25 s); until then the lost scene camera's
-  pause holds the keys up.
-- After a USB pull the program must be started again: as decided (item 6); the user again: "I can accept this".
-- The brain stands still on a floor with no mob ("stuck", hunts 3-9): it does not change floors (PLAN-utility step 3).
-
-**For step 3:** start on the y -325 floor (mobs on it); Lucky Seven's stars and the HP before it (HP was at 43 % once today).
