@@ -4,12 +4,12 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 19:45
-- **Now:** step 11 (the hole holds the game window; the scene camera comes back) running; its recording is not in the bank yet
-- **Running:** step 11's executor in `.claude/worktrees/card-hunt-build` since 2026-12-21 (uncommitted work there: no bot run from that folder meanwhile)
-- **Waiting on the user:** ("Questions for the user" 2-5) 1. step 11's 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. `card-hunt-build` merged into `dashboard-build` now, so `neuro play` and PC View run from the user's usual folder (recommended) 3. a hunt PAUSED, not ended, while the window is not seen (recommended) 4. a hung bot: should Exit or a second Stop kill it
-- **Blocked by:** step 5's card half needs `card-hunt-build` (32 commits ahead, one the dashboard's: 40bcdd3) in `utility-build`: asked of the user in PLAN-card-hunt, recommended after its step 3
-- **Needs:** step 11: the card for the recording, the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
+- **Updated:** 2026-12-22 (the morning)
+- **Now:** step 11 running: both parts committed on `card-hunt-build` (a6a4e58 the hold, 0052ac5 the camera found again by the minimap, 29ddbc7 its gate tool); the gate on the recording `20261222_002159_card` is not reported yet
+- **Running:** step 11's executor in `.claude/worktrees/card-hunt-build` since 2026-12-21 (`tools/dash/card/gate_11.py` uncommitted there)
+- **Waiting on the user:** ("Questions for the user" 2-5) 1. a hunt PAUSED, not ended, while the window is not seen (recommended) 2. a hung bot: should Exit or a second Stop kill it 3. `card-hunt-build` merged into `dashboard-build`, so `neuro play` runs from that folder too (the user runs it from `card-hunt-build` now; PLAN-card-hunt merges into `utility-build` after its step 3)
+- **Blocked by:** step 5's card half needs `card-hunt-build` in `utility-build`: PLAN-card-hunt does that merge after its step 3, which waits on step 11
+- **Needs:** step 11: the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
 - **Next:** step 5's card half (Opus, high), then 7 (Opus, medium), 8, and 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
 - **Touches other plans:** step 11 runs in `card-hunt-build` and changes PLAN-card-perception's window finder (`neuro/card/source.py`), what PLAN-card-hunt's loops read from it, and the host's scene camera seed (`perception/perceiver.py`: every plan's perception); the brain's log fields and the 0.6 ms cost line are in `utility-build` (PLAN-utility); live runs publish to the channel unless `--no-dash`
 - **Done:** steps 1, 2, 6a, 6b = the first version, and step 10, 2026-12-20 (reports: `docs/plans/dashboard/`)
