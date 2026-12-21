@@ -579,6 +579,12 @@ class MotorCheck:
     late_band_s: tuple = (0.030, 0.110)  # L outside it: the run ends there (PLAN-motor stop rule 12)
     late_takeoff_s: float = 0.6     # a jump key made standing with no take-off seen this long after it: the run ends
                                     # (stop rule 11: a key the picture must show and does not)
+    # ---- a hunt's L through the card, no start jumps (card/lateness.py; PLAN-card-hunt C5b): the band, the host's lag and
+    # `late_takeoff_s` above are its too
+    late_start_s: float = 0.065     # begun here when there is no last hunt's value (21 hunts of 2026-12-21: 55-86 ms)
+    late_weight: int = 6            # the start value counts as this many jumps in the median
+    late_step_s: float = 0.001      # L moves by this much a look at most
+    late_stop_n: int = 12           # from this many jumps in play on, their median outside the band ends the hunt
     after_s: float = 3.0            # looks kept after the run has stopped (F8, the guard, the list's end), nothing
                                     # pressed: where we stand once every key is up (M4b's stop rows)
 

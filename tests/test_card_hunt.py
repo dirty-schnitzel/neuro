@@ -4,7 +4,7 @@ card's lateness later, a card of 60 frames a second whose last 300 are already t
 window always found, a perceiver that reads the simulated game. The real program, the real hands (card/hands.py), the
 real Motor and the real utility brain. Each case: the owners in board.jsonl never down together, nothing of the bot
 written after a stop; the host unchanged is shown by tests/test_hunt_utility.py, test_motor_card.py's golden Motor and
-tools/dash/same_decisions.py. Also `Situation.late` alone, and L's jumps."""
+tools/dash/same_decisions.py. Also `Situation.late` alone. L's correction alone: tests/test_card_lateness.py."""
 import json
 import threading
 import time
@@ -15,6 +15,7 @@ import pytest
 
 from neuro import profile
 from neuro.card import hunt as HUNT
+from neuro.card import lateness as LATE
 from neuro.card import live, source
 from neuro.card.hands import BoardLog, Hands, check_board
 from neuro.config import Config
@@ -140,7 +141,7 @@ def frames():
         yield t, buf                            # (its beat: a thread held up here is no card's fault)
 
 
-def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: None, **kw):
+def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: None, L0=None, weight=None, **kw):
     """The program with a hunt asked at the observing run's `f7_at`th look -> (rc, ctx, said, board lines, hands)."""
     ctx = Ctx(script, **kw)
     ctx.base = time.perf_counter()
@@ -177,7 +178,11 @@ def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: 
     cfg = Config()
     cfg.utility.use = True
     cfg.perception.map_id = MAP
-    cfg.check.late_jumps, cfg.check.settle_s = 3, 0.2
+    monkeypatch.setattr(LATE, "LAST", tmp_path / "card_lateness.json")
+    if L0 is not None:
+        LATE.keep(L0, cfg.check)
+    if weight is not None:
+        cfg.check.late_weight = weight
     said = []
     rc = live.serve_card(tmp_path / "out", cfg, seconds=ctx.seconds, frames=frames(), view=False, maps=Maps(ctx),
                          say=said.append, rendezvous=tmp_path / "rv.json", hands=hands, alarm=lambda on: None,
@@ -186,12 +191,10 @@ def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: 
     return rc, ctx, said, board, hands
 
 
-def after_L(ctx, n_after, act):
-    """A script: `act(ctx, k)` at the k-th look after L was set (k from 1)."""
+def in_hunt(act):
+    """A script: `act(ctx, k)` at the hunt's k-th look after the warm ones (k from 1)."""
     def script(c, i):
-        h = c.hunts[-1]
-        m = getattr(h, "motor", None)
-        if m is None or not m.lateness:
+        if getattr(c.hunts[-1], "pacer", None) is None:
             return
         c.k = getattr(c, "k", 0) + 1
         act(c, c.k)
@@ -220,14 +223,13 @@ def switch_t(board, why):
 
 
 # ============================================================================== the hunt, Control, Stop
-def test_a_hunt_measures_L_hunts_hands_control_back_and_forth_and_stops_with_the_owner_as_before(tmp_path,
-                                                                                                  monkeypatch):
+def test_a_hunt_plays_at_once_hands_control_back_and_forth_and_stops_with_the_owner_as_before(tmp_path, monkeypatch):
     def act(c, k):
         if k in (20, 50):
             c.hands.keys.inject("printscreen")                          # Control on, then off
         if k == 80:
             c.hands.keys.inject("f8")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act))
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act))
     h = ctx.hunts[0]
     assert rc == 0 and h.status == "stopped by F8", h.status
     got = check_board(board)
@@ -241,17 +243,17 @@ def test_a_hunt_measures_L_hunts_hands_control_back_and_forth_and_stops_with_the
     quiet_after_the_hunt(board)
     run, ticks = hunt_ticks(tmp_path)
     modes = [r["mode"] for r in ticks]
-    assert modes[0] == "LATE" and "CONTROL" in modes and modes[-1] == "AFTER"
+    assert modes[0] not in ("LATE", "CONTROL", "AFTER") and "CONTROL" in modes and modes[-1] == "AFTER"
     L = h.numbers["L"]
-    assert 0.030 <= L <= 0.110 and h.numbers["late"]["jumps"] and len(h.numbers["late"]["jumps"]) == 3
-    brain = [r for r in ticks if r["mode"] not in ("LATE", "CONTROL", "AFTER")]
+    assert L == 0.065 and h.numbers["late"]["cases"] == 0                # no last hunt's value, no jump of the bot's
+    assert not [r for r in board if r.get("by") == "bot" and r.get("op") == "D"]     # no mob, no jump for L either
+    brain = [r for r in ticks if r["mode"] not in ("CONTROL", "AFTER")]
+    assert brain[0]["timings"]["arrival"] < 2.0                            # the brain's first step within 2 s of F7
     assert brain and all(r["timings"]["L"] == round(L, 4) for r in brain)
     assert all(abs(r["obs"]["t"] - (r["timings"]["arrival"] - L)) < 1e-3 for r in brain)
     assert all(r["timings"]["u"] is not None and "age_ms" in r["timings"] for r in brain)
-    late = [r for r in ticks if r["mode"] == "LATE"]
-    assert all(r["timings"]["L"] is None and abs(r["obs"]["t"] - r["timings"]["arrival"]) < 1e-3 for r in late)
     log = (run / "log.txt").read_text(encoding="utf-8")
-    assert "CONTROL ON" in log and "CONTROL OFF" in log and "the card's lateness L =" in log
+    assert "CONTROL ON" in log and "CONTROL OFF" in log and "the card's lateness L starts at 65.0 ms (no last hunt's value" in log
     aft = [r for r in ticks if r["mode"] == "AFTER"]
     assert len(aft) >= 60 and all(r["timings"]["down"] == [] and r["timings"]["us"] for r in aft)   # 3 s, nothing down
     xs = [r["timings"]["us"]["x"] for r in aft[15:]]
@@ -262,40 +264,61 @@ def test_a_hunt_measures_L_hunts_hands_control_back_and_forth_and_stops_with_the
     assert ctx.leo.on_write is not None and not ctx.leo.down
 
 
-def test_control_in_the_middle_of_Ls_jumps_makes_them_again_once_it_is_off(tmp_path, monkeypatch):
-    def script(c, i):
-        if i in (20, 50):
-            c.hands.keys.inject("printscreen")
-        m = c.hunts[-1].motor
-        if m.lateness:
-            c.k = getattr(c, "k", 0) + 1
-            if c.k == 20:
-                c.hands.keys.inject("f8")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, script)
-    h = ctx.hunts[0]
-    assert h.status == "stopped by F8" and 0.030 <= h.numbers["L"] <= 0.110
-    run, ticks = hunt_ticks(tmp_path)
-    log = (run / "log.txt").read_text(encoding="utf-8")
-    assert "L's jumps begin again" in log and check_board(board)["ok"]
-    on, off = switch_t(board, "control")
-    assert not [r for r in board if r.get("by") == "bot" and on < r["t"] < off and "op" in r]
-
-
-def test_the_brain_gets_the_card_lateness_and_the_tracker_no_keys_before_it(tmp_path, monkeypatch):
+def test_the_brain_and_the_tracker_get_the_last_hunts_lateness_and_our_keys_from_the_first_look(tmp_path, monkeypatch):
     def act(c, k):
         if k == 30:
             c.hands.keys.inject("f8")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act))
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), L0=0.0721)
     h = ctx.hunts[0]
-    per = next(p for p in [h.per])
-    L = h.numbers["L"]
-    assert h.body.brain.look.late == pytest.approx(L) and h.motor.lateness == pytest.approx(L)
-    warmed = h.numbers["warmed"]
-    got = per.got[warmed:]
-    first = next(i for i, g in enumerate(got) if g[1] is not None)
-    assert first >= 10 and all(g[1] is None for g in got[:first])        # the jumps' looks: no keys of ours ...
-    assert all(g[1] is not None for g in got[first:])                    # ... from L on, our keys (each look's list)
+    assert h.numbers["L"] == h.body.brain.look.late == h.motor.lateness == 0.0721
+    got = h.per.got
+    assert h.numbers["warmed"] == 8 and all(g[1] is not None for g in got)   # (each look's list: ours from the start)
     assert all(b[0] > a[0] for a, b in zip(got, got[1:]))                 # the times handed on never go back
+    run, ticks = hunt_ticks(tmp_path)
+    assert all(abs(r["timings"]["arrival"] - r["obs"]["t"] - 0.0721) < 1e-3 for r in ticks)
+
+
+def test_the_bots_jumps_in_play_correct_L_and_the_next_hunt_starts_there(tmp_path, monkeypatch):
+    from neuro.motor import gestures as G
+    moved = []
+
+    def act(c, k):
+        h = c.hunts[-1]
+        if k == 1:
+            h.per.ours = [SimpleNamespace(clock_moved=lambda d, t: moved.append(d))]
+        v = h.per.v
+        if v.place == "stand" and not h.motor.held() and k - getattr(c, "last", -99) >= 28:
+            c.last = k
+            h.motor.play(G.Jump(None, False))                             # (the brain's: no mob here to jump for)
+        if len(h.late.values) >= 6 and h.late.L == h.late.target:
+            c.hands.keys.inject("f8")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), L0=0.050, weight=2, delay=0.09, seconds=1.0)
+    h = ctx.hunts[0]
+    assert h.status == "stopped by F8" and check_board(board)["ok"]
+    late = h.numbers["late"]
+    assert late["cases"] >= 6 and not late["left_out"].get("no take-off")
+    assert abs(h.numbers["L"] - late["median"]) < 0.02 and h.numbers["L"] > 0.060
+    run, ticks = hunt_ticks(tmp_path)
+    Ls = [r["timings"]["L"] for r in ticks]
+    assert Ls[0] == 0.050 and max(abs(b - a) for a, b in zip(Ls, Ls[1:])) <= 0.0011
+    assert all(b["obs"]["t"] > a["obs"]["t"] for a, b in zip(ticks, ticks[1:]))
+    assert sum(moved) == pytest.approx(h.numbers["L"] - 0.050, abs=1e-4)      # the tracker's lags moved by as much
+    assert h.motor.lateness == h.body.brain.look.late == pytest.approx(h.numbers["L"], abs=1e-5)
+    assert LATE.start(Config().check)[0] == h.numbers["L"]                   # the next hunt's start
+
+
+def test_two_jump_keys_with_no_effect_end_the_hunt_and_its_L_is_not_kept(tmp_path, monkeypatch):
+    from neuro.motor import gestures as G
+
+    def act(c, k):
+        c.game.deaf_jumps = {1, 2, 3, 4}                                   # (an open chat box)
+        if k in (10, 40, 70):
+            c.hunts[-1].motor.play(G.Jump(None, False))
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), L0=0.07, seconds=1.0)
+    h = ctx.hunts[0]
+    assert "two jump keys in a row showed no take-off" in h.status and hands.owner == "user"
+    assert len(h.late.jumps) == 2 and not bot_after(board, switch_t(board, "the hunt ended")[0])
+    assert json.loads(LATE.LAST.read_text(encoding="utf-8"))["run"] == ""     # the start's file, as it was
 
 
 # ============================================================================== the stops that hand the keys elsewhere
@@ -305,7 +328,7 @@ def test_a_lie_detector_stops_the_hunt_and_gives_the_keyboard_to_the_user(tmp_pa
             c.lie = True
         if k == 40:
             c.lie = False
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), owner="pc1")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1")
     h = ctx.hunts[0]
     assert h.status == "STOPPED: lie detector" and hands.owner == "user"
     assert check_board(board)["ok"]
@@ -319,7 +342,7 @@ def test_a_lost_board_ends_the_hunt_by_the_guard_and_the_keys_are_this_pcs(tmp_p
         if k == 20:
             c.leo.down.add("left")                                        # (a key down as it goes)
             c.leo._lose("a test: the cable")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act))
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act))
     h = ctx.hunts[0]
     assert h.status.startswith("stopped by the guard: the link to the board is lost"), h.status
     assert hands.owner == "pc1" and hands.lost
@@ -341,7 +364,7 @@ def test_the_alarm_of_a_lost_window_holds_up_neither_the_switch_nor_the_looks_af
     def beeps():
         time.sleep(1.5)
         played.append(time.perf_counter())
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), beeps=beeps)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps)
     h = ctx.hunts[0]
     assert h.status.startswith("stopped by the guard: the game window is not seen"), h.status
     assert switch_t(board, "the hunt ended")[0] - lost[0] < 0.3 and hands.owner == "pc1"
@@ -353,7 +376,7 @@ def test_the_brains_own_stop_gives_the_keys_back_as_they_were(tmp_path, monkeypa
         if k == 20:                             # the brain's own stop (out of potions, HP critical: its reason)
             brain = c.hunts[-1].body.brain
             brain.step = lambda *a, **kw: ([], "a test: the brain stops")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), owner="pc1")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1")
     h = ctx.hunts[0]
     assert h.status == "STOPPED: a test: the brain stops", h.status
     assert hands.owner == "pc1" and check_board(board)["ok"]
@@ -420,7 +443,7 @@ def test_the_dashboards_hunt_control_stop_and_the_snapshot_with_L_at_its_top(tmp
                 snaps.append(json.loads(got[2]))
         if k == 70:
             dash["cmd"].send("stop")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), dash=dash["prefix"])
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), dash=dash["prefix"])
     h = ctx.hunts[0]
     assert h.status == "stopped by the dashboard's Stop", h.status
     sw = [r["switch"] for r in board if "switch" in r]
@@ -434,10 +457,9 @@ def test_the_dashboards_hunt_control_stop_and_the_snapshot_with_L_at_its_top(tmp
 
 def test_abort_makes_the_keys_this_pcs_at_once_and_ends_the_hunt(tmp_path, monkeypatch, dash):
     C = dash["C"]
+    dash["cmd"] = C.Commands(dash["prefix"])                              # (a dashboard that runs before the hunt)
 
     def act(c, k):
-        if "cmd" not in dash:
-            dash["cmd"] = C.Commands(dash["prefix"])
         if k == 25:
             dash["t_abort"] = time.perf_counter()
             n = dash["cmd"].send("abort")
@@ -450,7 +472,7 @@ def test_abort_makes_the_keys_this_pcs_at_once_and_ends_the_hunt(tmp_path, monke
                 dash["ack_s"] = time.perf_counter() - dash["t_abort"]
                 r.close()
             threading.Thread(target=acked, daemon=True).start()
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), dash=dash["prefix"])
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), dash=dash["prefix"])
     h = ctx.hunts[0]
     assert h.status.startswith("aborted by the dashboard"), h.status
     assert hands.owner == "pc1" and check_board(board)["ok"]
@@ -505,77 +527,3 @@ def test_the_walk_key_the_motor_sent_after_the_frame_counts():
     assert s.walk == 0
     s, _ = _look(0.0, pending=[{"t": 10.02, "key": "left", "down": True}])
     assert s.walk == 0                                                     # the host: the keys up to the frame only
-
-
-# ============================================================================== L's jumps
-class _Motor:
-    def __init__(self):
-        self.roles, self.played, self.released = {"jump": "space"}, [], 0
-
-    def held(self):
-        return set()
-
-    def play(self, intent):
-        self.played.append(intent)
-        return SimpleNamespace(refused=False)
-
-    def release_all(self):
-        self.released += 1
-
-
-def _jumps(c, lag, hp_during=None, n=3, dead=(), hp_after=None):
-    """Drive Lateness through `n` jumps: each key sent, the take-off seen `lag` later; `hp_during`: the HP seen in the
-    air on those jumps (by count); `dead`: the jumps whose key shows no take-off, `hp_after`: the HP 0.3 s after such a key
-    (a mob's knock-back took the jump: live, 2026-12-21)."""
-    m, said = _Motor(), []
-    late = HUNT.Lateness(m, c, said.append)
-    t, k, j = 0.0, 0, 0
-    phase = "stand"
-    hp = 500
-    for _ in range(4000):
-        t += 1 / 30
-        keys = []
-        if len(m.played) > j and phase == "stand":
-            j = len(m.played)
-            key_t = t
-            keys = [{"t": key_t, "key": "space", "down": True}]
-            phase = "wait"
-        if phase == "wait" and j in dead:
-            if t >= key_t + 0.3:
-                hp = (hp_after or {}).get(j, hp)
-            if len(m.played) > j:
-                phase = "stand"
-        elif phase == "wait" and t >= key_t + lag:
-            phase, air_t = "air", t
-            hp = (hp_during or {}).get(j, hp)
-        if phase == "air" and t >= air_t + 0.56:
-            phase = "stand"
-        v = SimpleNamespace(t=t, seen=True, place="air" if phase == "air" else "stand")
-        if late.step(v, keys, hp):
-            return late, said, m
-    raise AssertionError("L's jumps never ended")
-
-
-def test_L_is_the_median_take_off_less_the_hosts_and_a_jump_with_a_hit_is_made_again():
-    c = Config().check
-    c.late_jumps, c.settle_s = 3, 0.2
-    late, said, m = _jumps(c, 0.12, hp_during={2: 400})
-    assert late.L is not None and 0.030 <= late.L <= 0.110
-    assert late.again == 1 and len(m.played) == 4 and any("made again" in s for s in said)
-
-
-def test_a_jump_a_mobs_hit_took_is_made_again_and_a_key_with_no_effect_and_no_hit_stops_the_hunt():
-    c = Config().check
-    c.late_jumps, c.settle_s = 3, 0.2
-    late, said, m = _jumps(c, 0.12, dead={2}, hp_after={2: 480})
-    assert late.why is None and late.L is not None
-    assert late.again == 1 and len(m.played) == 4 and any("made again" in s for s in said)
-    late, said, m = _jumps(c, 0.12, dead={2})
-    assert late.L is None and "showed no take-off" in late.why and len(m.played) == 2
-
-
-def test_L_outside_its_band_stops_the_hunt():
-    c = Config().check
-    c.late_jumps, c.settle_s = 3, 0.2
-    late, said, m = _jumps(c, 0.25)
-    assert late.L is None and "stop rule 4" in late.why and m.released

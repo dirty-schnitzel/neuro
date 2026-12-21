@@ -8,14 +8,16 @@ the Door, the record, the snapshot - which the host's loop calls too (runtime/hu
 
 THE START (refused with its reason in the log, nothing pressed: no --brain utility, the guard false, the style, the area,
 the tracker): the owner at that moment is remembered; the phase "hunt starting", the owner -> `bot`; a fresh perceiver
-looks at 8 frames (its GPU parts' first passes); garbage collection frozen (card/live.Collections); then "hunting":
-FIRST L - `late_jumps` (12) jumps in place, each asked once we have stood `settle_s`, the take-off seen against the
-jump key's sent time (MotorCheck: L = their median less the host's take-off lag; outside `late_band_s` or a jump
-with no take-off in `late_takeoff_s`: the hunt ends - PLAN-motor's rules 11, 12, this plan's stop rule 4). A jump during
-which our HP fell is made again (at most `late_jumps` times). Until L is known the times handed on are the arrivals
-and the perceiver gets no keys of ours (its take-off lag would learn L as the host's); from then on the Motor's
-`lateness` and the Situation's `late` (brain/utility/situation.py: the free branch's horizon, the walk up to now) are
-L, and our keys go to the tracker up to the moved time. Then the brain, every look.
+looks at 8 frames (its GPU parts' first passes); garbage collection frozen (card/live.Collections); then "hunting": the
+brain, from the first look on. No jumps are made for L (the user, 2026-12-21).
+
+L (card/lateness.py; PLAN-card-hunt C5b): begun at the last hunt's final value, corrected by the bot's own jumps in play,
+1 ms a look at most; written for the next hunt at the end. The Motor's `lateness`, the Situation's `late`
+(brain/utility/situation.py: the free branch's horizon, the walk up to now) and the times handed on (arrival - L) are
+always the same L; the tracker's two lags are moved with it (track/measure.py `clock_moved`), so an error of L is not
+counted twice. Our keys go to the tracker up to the moved time. The hunt ends when 12 or more jumps say L is outside
+its band, or when two jump keys in a row show no take-off and no hit (stop rule 4). The user's jumps in Control do not
+count.
 
 THE GUARD (motor_card.CardGuard: the board's link, the card's newest frame under 0.1 s, its rate 59.9-60.1, the window
 at its column parity). The Motor's `focused()` = the guard AND the owner is `bot` (BotKeys asks the owner again under
@@ -26,7 +28,7 @@ THE PROGRAM'S KEYS AND THE DASHBOARD'S COMMANDS, polled every look and in every 
 goes without a poll for longer than a look): Control (Print Screen / `control` on, off, or empty = switch) -> the phase
 "control": every key of the bot up, the owner `user` (the user's keyboard types on the second PC), the looks go on
 with the user's keys handed to the tracker, no brain step; again -> the owner `bot`, `brain.reset()`, the EXP meter's
-pause closed, "hunting". Control in the middle of L's jumps: they begin again once it is off. Stop (F8 / `stop`), the viewer closed, Exit: every key up, the hunt ends, the owner as
+pause closed, "hunting". Stop (F8 / `stop`), the viewer closed, Exit: every key up, the hunt ends, the owner as
 remembered. Abort (`abort`): the owner `pc1` at once (the board's all-up), the hunt ends, the ack once the keys are
 up. F7 (a hunt runs), F9, F10 (between hunts): said, nothing done. Flag: a numbered line and that number in the
 next record. The Lie Detector: every key up, the siren, the hunt ends, the owner `user` (the user answers from this
@@ -37,7 +39,7 @@ THE END: every key up, the owner switched, then `MotorCheck.after_s` (3 s) more 
 where we stand once every key is up - G2's stop rows, as motor-check's).
 
 THE RUN'S FOLDER (`OUT/<date_time>_card_hunt_<n>/`): log.txt, ticks.jsonl (the host's record + `arrival`, `L`,
-`age_ms`; mode CONTROL / LATE / AFTER for the looks with no brain step), keys.jsonl (the Motor's), user/keys.jsonl (the user's
+`age_ms`; mode CONTROL / AFTER for the looks with no brain step), keys.jsonl (the Motor's), user/keys.jsonl (the user's
 keys through the board in this hunt), numbers.json. The snapshot a look: the host's (link.snapshot) with `L` (s) and
 `age_ms` at its top level; in Control the look's (link.look_snapshot) with the user's keys. board.jsonl is the
 program's (hands.BoardLog).
@@ -45,7 +47,6 @@ program's (hands.BoardLog).
 from __future__ import annotations
 
 import json
-import statistics
 import threading
 import time
 import traceback
@@ -54,108 +55,9 @@ from pathlib import Path
 import numpy as np
 
 from ..motor import gestures as G
+from . import lateness as LATE
 
 WARM_LOOKS = 8                                      # the hunt's own perceiver looks this often first (motor_card)
-
-
-class Lateness:
-    """L by the hunt's own jumps (the module's text). `step(view, keys, hp)` once a look -> True once it is over: `L`
-    set, or `why` (the hunt does not go on). `motor`: the hunt's Motor; `c`: config.MotorCheck."""
-
-    def __init__(self, motor, c, say):
-        self.m, self.c, self.say = motor, c, say
-        self.jk = motor.roles.get("jump")
-        self.v, self.hp = None, None
-        self.downs: list = []
-        self.L: float | None = None
-        self.why: str | None = None
-        self.jumps: list = []
-        self.again = 0
-        self.gen = self._run()
-
-    def step(self, v, keys, hp) -> bool:
-        if keys:
-            self.downs += [k["t"] for k in keys if k["key"] == self.jk and k["down"]]
-        self.v, self.hp = v, hp
-        try:
-            next(self.gen)
-            return False
-        except StopIteration:
-            return True
-
-    def _standing(self):
-        since = None
-        while True:
-            v = self.v
-            if v.seen and v.place == "stand" and not self.m.held():
-                since = v.t if since is None else since
-                if v.t - since >= self.c.settle_s:
-                    return
-            else:
-                since = None
-            yield
-
-    def _stop(self, why: str) -> None:
-        self.m.release_all()
-        self.why = why
-        self.say(why)
-
-    def _run(self):
-        c, lags = self.c, []
-        while len(lags) < c.late_jumps:
-            yield from self._standing()
-            h = self.m.play(G.Jump(None, False))
-            if h.refused:
-                return self._stop(f"L: jump {len(self.jumps) + 1} was refused ({h.why})")
-            j = {"asked": round(self.v.t, 4)}
-            self.jumps.append(j)
-            n0, low0 = len(self.downs), self.hp
-            while len(self.downs) == n0:                # its key-down, as the clock sent it
-                yield
-            key, prev, low = self.downs[n0], None, self.hp
-            j["key"] = round(key, 4)
-            while True:
-                v = self.v
-                low = self.hp if low is None or (self.hp is not None and self.hp < low) else low
-                if v.seen and v.place == "air" and prev is not None and prev.place == "stand" and v.t > key:
-                    j["air"], j["lag"] = round(v.t, 4), round(v.t - key, 4)
-                    break
-                if v.t - key > c.late_takeoff_s:
-                    if low0 is not None and low is not None and low < low0:
-                        break                           # (a mob's hit: the key came in its knock-back, no jump)
-                    return self._stop(f"stopped: the jump key at {key:.3f} s (L's jump {len(self.jumps)}) showed no "
-                                      f"take-off in {c.late_takeoff_s:g} s - a key the picture must show and does not "
-                                      "(PLAN-motor stop rule 11) -> every key up")
-                prev = v if v.seen else prev
-                yield
-            while not (self.v.seen and self.v.place == "stand"):
-                low = self.hp if low is None or (self.hp is not None and self.hp < low) else low
-                yield
-            j["landed"] = round(self.v.t, 4)
-            if low0 is not None and low is not None and low < low0:
-                j["hit"] = [low0, low]
-                self.again += 1
-                self.say(f"L: jump {len(self.jumps)}: HP {low0} -> {low} during it - made again")
-                if self.again > c.late_jumps:
-                    return self._stop(f"stopped: L's jumps were hit {self.again} times - the hunt needs a quiet spot "
-                                      "to start")
-                continue
-            lags.append(j["lag"])
-            self.say(f"L: jump {len(self.jumps)}: key {key:.3f} s -> first air look {j['air']:.3f} s "
-                     f"({1000 * j['lag']:.0f} ms)")
-        lags.sort()
-        med = statistics.median(lags)
-        L = med - c.host_takeoff_lag_s
-        lo, hi = c.late_band_s
-        line = (f"the card's lateness L = {1000 * L:.1f} ms: key -> first air look median {1000 * med:.1f} ms (min "
-                f"{1000 * lags[0]:.0f}, max {1000 * lags[-1]:.0f}; {len(lags)} jumps, {self.again} made again) less the "
-                f"host's {1000 * c.host_takeoff_lag_s:.0f}")
-        self.say(line)
-        if not lo <= L <= hi:
-            return self._stop(f"stopped: the card's lateness {1000 * L:.1f} ms is outside {1000 * lo:.0f}-"
-                              f"{1000 * hi:.0f} (stop rule 4: the hardware's state - the card's USB cable, the second "
-                              "PC's settings)")
-        self.L = L
 
 
 def offered_arg(link) -> str | None:
@@ -237,15 +139,13 @@ class Hunt:
             self.motor_release()
             h.switch("user", "control")
             self.control_on, self.control_t = True, time.perf_counter()
+            if getattr(self, "late", None) is not None:
+                self.late.clear()                       # (the bot's keys not judged yet: the user's turn now)
             self.link.phase("control", True)
             say("CONTROL ON: the bot is paused, your keyboard types on the second PC (Print Screen = back to the bot)")
         else:
             h.switch("bot", "control")
             self.control_on = False
-            late = getattr(self, "late", None)
-            if late is not None and late.L is None and late.why is None:    # L's jumps begin again
-                self.late = Lateness(self.motor, self.cfg.check, say)
-                say("L's jumps begin again (Control came while they were made)")
             body = getattr(self, "body", None)
             if body is not None:
                 body.exp.pause(time.perf_counter() - self.control_t)
@@ -328,6 +228,11 @@ class Hunt:
         self.sent0 = hands.leo.mark()
         say(f"the owner of the keys before the hunt: {self.before} (back to it when the hunt ends by a stop); the bot's "
             "now")
+        L0, whence = LATE.start(cfg.check)
+        self.late = LATE.Lateness(cfg.check, L0, motor.roles.get("jump"),
+                                  lambda: per.registry.get("us.swing_s") if per.registry is not None else None)
+        motor.lateness = brain.look.late = L0
+        say(f"the card's lateness L starts at {1000 * L0:.1f} ms ({whence}); corrected by the bot's own jumps in play")
         self._warm()
         if self.status is not None:
             return self.status
@@ -338,7 +243,7 @@ class Hunt:
     def _warm(self) -> None:
         from . import source
         from .perceiver import cut
-        seen, warmed = None, 0
+        seen, warmed, self.given = None, 0, None
         while warmed < WARM_LOOKS and self.status is None:
             self.poll(in_hunt=False)
             got, at = self.reader.latest(), self.finder.where
@@ -348,10 +253,20 @@ class Hunt:
                 time.sleep(0.005)
                 continue
             seen = got[0]
-            self.per.observe(cut(source.as_frame(got[2]), *at), got[1] - self.t0, None, keys=None)
+            self.given = got[1] - self.t0 - self.late.L
+            self.per.observe(cut(source.as_frame(got[2]), *at), self.given, None, keys=[])  # (what needs our keys is
+            #                                                                                 built now)
             warmed += 1
         self.numbers["warmed"] = warmed
-        self.given = (self.reader.latest() or (0, self.t0))[1] - self.t0 if warmed else None
+
+    def _move_L(self) -> None:
+        """L goes on towards what the jumps say, before a look's time is made: everything that holds it, together."""
+        d = self.late.step()
+        if d:
+            self.motor.lateness = self.body.brain.look.late = self.late.L
+            ours = getattr(self.per, "ours", None)
+            if ours is not None:
+                ours[0].clock_moved(d, self.given or 0.0)
 
     def _loop(self, per, guard, motor, body, brain) -> str:
         from ..runtime.motor_check import view_of
@@ -360,8 +275,7 @@ class Hunt:
         from .live import NoFrame
         from .perceiver import cut
         cfg, hands, say = self.cfg, self.hands, self.say
-        late = self.late = Lateness(motor, cfg.check, say)
-        L, level, passed = None, {}, 0
+        late, level, passed, told = self.late, {}, 0, self.late.L
         pacer = self.pacer = Pacer(self.grab.grab, cfg.perception.bot_fps)
         self.work, self.lates = [], []
         try:
@@ -384,9 +298,11 @@ class Hunt:
                 frame, _ = pacer.next()
                 arrival = self.grab.t - self.t0
                 age = round(1000 * (self.grab.taken - self.grab.t), 2)
-                t = arrival - (L or 0.0)
+                self._move_L()
+                L = late.L
+                t = arrival - L
                 if self.given is not None and t <= self.given:
-                    passed += 1                         # (the switch to moved times)
+                    passed += 1                         # (a frame the warm looks had)
                     continue
                 self.given = t
                 at = self.finder.where
@@ -395,14 +311,12 @@ class Hunt:
                 raw = cut(source.as_frame(frame), *at)
                 keys = motor.tick(t)
                 user = self.user.read()
-                mine = keys if L is not None else None
-                if self.control_on or user:
-                    mine = sorted((mine or []) + user, key=lambda k: k["t"])
+                mine = sorted(keys + user, key=lambda k: k["t"]) if self.control_on or user else keys
                 obs = per.observe(raw, t, None, keys=mine)
                 tp = time.perf_counter()
-                extra = {"arrival": round(arrival, 4), "L": None if L is None else round(L, 4), "age_ms": age}
+                extra = {"arrival": round(arrival, 4), "L": round(L, 4), "age_ms": age}
                 self._age = age
-                if (L is None or self.control_on) and (obs.lie_detector or per.mob_tracker is None):
+                if self.control_on and (obs.lie_detector or per.mob_tracker is None):
                     motor.release_all()                 # (in a brain look the body says it)
                     if obs.lie_detector:
                         self._on_lie(say)
@@ -412,22 +326,19 @@ class Hunt:
                         self.alarm()
                     break
                 if self.control_on:                     # the user's turn: looks, no brain step
-                    self._quiet_look(t, obs, user, user, tick0, tp, extra, "CONTROL")
+                    self._control_look(t, obs, user, tick0, tp, extra)
                     continue
-                if L is None:                           # FIRST L: the jumps in place, no brain step
-                    late = self.late
-                    v = view_of(per, obs, t, level)
-                    done = late.step(v, keys, obs.hp_now)
-                    self._quiet_look(t, obs, keys, user, tick0, tp, extra, "LATE")
-                    if done:
-                        self.numbers["late"] = {"L": late.L, "jumps": late.jumps, "again": late.again}
-                        if late.L is None:
-                            self.status = late.why
-                            break
-                        L = motor.lateness = brain.look.late = late.L
-                        say("L set for the rest of the hunt: every frame's time handed on is its arrival - L; the brain "
-                            "now")
-                    continue
+                v = view_of(per, obs, t, level)
+                why = late.look(arrival, keys, v.seen, v.place, v.y, obs.hp_now)
+                if why and not obs.lie_detector:        # (stop rule 4; a Lie Detector is the body's)
+                    motor.release_all()
+                    self.status = why
+                    self.alarm()
+                    break
+                if abs(late.target - told) >= 0.002:
+                    say(f"L -> {1000 * late.target:.1f} ms (from {1000 * told:.1f}; {len(late.values)} jumps in play, "
+                        f"their median {1000 * late.median():.1f})")
+                    told = late.target
                 body.begin(keys)
                 if not body.look(t, per.picture if self.every else None, obs, keys, tick0, self.grab.taken, tp, extra):
                     self.status = body.status
@@ -438,7 +349,7 @@ class Hunt:
             motor.release_all()
             self.end_owner = "pc1"
             self.status = f"stopped: the card: {e}"
-        self.numbers.update(passed_at_the_switch=passed, L=L)
+        self.numbers["passed_at_the_start"] = passed
         return self.status
 
     def _after(self, secs: float) -> None:
@@ -476,26 +387,17 @@ class Hunt:
         self.numbers["after_looks"] = n
         self.say(f"{n} looks after the end, nothing pressed (where we stand once every key is up)")
 
-    def _quiet_look(self, t, obs, keys, shown, tick0, tp, extra, mode) -> None:
-        """A look with no brain step (L's jumps, Control): its record and the look's snapshot."""
-        body, link = self.body, self.link
-        body.frames_n += 1
-        if mode == "LATE":
-            body.owed += [[k["t"], k["key"], k["down"]] for k in keys]
-        tb = time.perf_counter()
-        timings = {"tick_ms": round(1000 * (tp - tick0), 2), "total_ms": round(1000 * (tb - tick0), 2), **extra,
-                   "keys": [[k["t"], k["key"], k["down"]] for k in shown] if mode == "CONTROL" else body.owed,
-                   "down": sorted(self.motor.held()) if mode == "LATE" else sorted(self.user.state.down),
+    def _control_look(self, t, obs, user, tick0, tp, extra) -> None:
+        """A look of the user's turn (no brain step): its record and the look's snapshot."""
+        link = self.link
+        self.body.frames_n += 1
+        timings = {"tick_ms": round(1000 * (tp - tick0), 2), "total_ms": round(1000 * (time.perf_counter() - tick0), 2),
+                   **extra, "keys": [[k["t"], k["key"], k["down"]] for k in user], "down": sorted(self.user.state.down),
                    "parts": dict(self.per.parts)}
-        if mode == "LATE":
-            body.owed = []
         if link.on:
             timings["parts"]["publish"] = link.spent()
-            if mode == "CONTROL":
-                link.look(self.rec.n + 1, obs, timings, self.rec.flags)
-            else:
-                publish_hunt(link, self.rec.n + 1, obs, mode, timings, self.rec.flags, extra["L"], extra["age_ms"])
-        self.rec.tick(self.per.picture if self.every else None, obs, [], mode, timings, facts=self.per.facts)
+            link.look(self.rec.n + 1, obs, timings, self.rec.flags)
+        self.rec.tick(self.per.picture if self.every else None, obs, [], "CONTROL", timings, facts=self.per.facts)
 
     def _publish(self, n, frame, obs, mode, timings, flags=()) -> None:
         publish_hunt(self.link, n, obs, mode, timings, flags, timings.get("L"), timings.get("age_ms"))
@@ -527,6 +429,11 @@ class Hunt:
             link.phase("hunt ending", True)             # (every key is up: an abort is acked now, not after the looks)
             if getattr(self, "pacer", None) is not None:
                 self._after(self.cfg.check.after_s)
+            late = getattr(self, "late", None)
+            if late is not None and getattr(self, "pacer", None) is not None:       # (it had looks)
+                self.numbers.update(L=round(late.L, 5), late=late.numbers())
+                kept = late.why is None and LATE.keep(late.L, self.cfg.check, len(late.values), self.run_dir.name)
+                say(late.line() + (" - kept for the next hunt" if kept else ""))
             if getattr(self, "swept", None) is not None:
                 self.numbers["gc"] = self.swept.stop()
             if body is not None:
