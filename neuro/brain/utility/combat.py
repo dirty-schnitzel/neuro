@@ -90,9 +90,12 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                 lower edges - how deep the target's body is inside it) x the cast's worth - the
                 mob kind's EXP / the casts it still needs (value.casts_left: the run's `hits.<kind>.<skill>` fact,
                 else the style's value for that recorded character and kind, else 2, x its HP meter's share)
-                A CAST IN FLIGHT COUNTS (`flights`: each cast's star until the flight line's moment): its mob
-                needs one cast less, and a mob our stars in flight will kill is no target - the next one in the
-                box is (none: no shot to that side). `trust` False (a comparison in open loop) counts none.
+                A CAST IN FLIGHT COUNTS (`flights`: each cast's star until its effect is seen - its mob's meter
+                steps, or the mob is dying or gone - or config `flight_seen_s` after the flight line's moment, a
+                miss: a killing star's die pose is seen 0.03-0.13 s after that moment, and a mob dropped at it was
+                shot at again - 2b-2 offline, `dying`): its mob needs one cast less, and a mob our stars in flight
+                will kill is no target - the next one in the box is (none: no shot to that side); the step away,
+                the crossing and the touches read the same count. `trust` False (a comparison in open loop) counts none.
                 + (a moving jump) rho x the walk seconds the hop saves toward the next mob beyond the reach on s
                 - rho x the style's `touch_s` x THE TOUCHES (PLAN-damage D2, `_touching`): one for every seen live
                   mob at the floor's height that will SURVIVE - it still needs a cast after the ones in flight and
@@ -392,7 +395,7 @@ class Combat(Goal):
         self.step = None                        # the step away or the crossing under way (`_step_over`)
         self.stepped = False                    # one was made and no cast has begun since
         self.shoot = None                       # the shooting distance drawn for the next approach, units of the reach
-        self.flights: list = []                 # our stars in flight: [by when it lands, its mob, the meter at the cast]
+        self.flights: list = []                 # our stars in flight: [counted until, its mob, the meter at the cast]
         self.waiting: list = []                 # the casts whose MP step is awaited: [when, until]
         self.late: list = []                    # ... whose window passed: when (a late step may still settle them)
         self.step_t = -INF                      # the last MP step of the cast's cost
@@ -476,7 +479,7 @@ class Combat(Goal):
                 self.shot_at[mid] = tc
                 share, per_px = (self.events_cfg.flight.get(self.registry.get("us.weapon_class")) or {}).get("hit", FLIGHT)
                 due = tc + share * f.swing_s + per_px * abs(float(s.mob_x[i]) - s.x) + (f.takeoff_lag_s or 0.0)
-                self.flights.append([due + s.period, mid, float(s.mob_hp[i])])
+                self.flights.append([due + s.period + c.flight_seen_s, mid, float(s.mob_hp[i])])
                 self.watching.append([tc, due + c.react_margin_s + s.period, mid, float(s.mob_hp[i]),
                                       {int(s.mob_id[j]): float(s.mob_hp[j]) for j in front}])
             self.stats["casts"] += 1
@@ -485,8 +488,8 @@ class Combat(Goal):
             if i is None:
                 self._result(tc, "no mob in the box")
         if self.flights:                        # a star is in flight until its mob's meter shows the hit (the oldest
-            where = {int(m): k for k, m in enumerate(s.mob_id)}         # star's first), its mob is gone, or the
-            keep, landed = [], set()                                    # flight line's moment has passed
+            where = {int(m): k for k, m in enumerate(s.mob_id)}         # star's first), its mob is dying or gone, or
+            keep, landed = [], set()                                    # `flight_seen_s` past the flight line's moment
             for fl in self.flights:
                 k = where.get(fl[1])
                 if fl[0] <= s.t or k is None or not s.mob_live[k]:

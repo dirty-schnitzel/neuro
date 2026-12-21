@@ -1215,6 +1215,29 @@ def test_a_mob_our_stars_in_flight_will_kill_is_no_target():
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
 
 
+def test_a_star_in_flight_counts_past_its_hit_line_until_its_effect_is_seen():
+    """2b-2 offline, `dying` (runs\\v2\\damage_d4 17.07 s, 175.0, 290.4 ... and damage_d6 181.29 s): a killing star's
+    die pose is seen 0.03-0.13 s after the hit line, where the brain stopped counting it - in that window the mob was
+    alive with no star on its way and was shot at again (11 of D-4's 22 surplus casts, 5 of its 28 steps away). The
+    star counts until its effect is seen - the meter's step, the mob dying or gone - or `flight_seen_s` after the
+    hit line (a miss)."""
+    c, look, f = rig(REF)                                               # one cast a kill
+    mobs = [a_mob(1, 1150.0)]
+    s = see(look, 2.0, mobs, keys=tap(f, 1.98, hold=0.01))              # our cast went at mob 1
+    share, per_px = c.events_cfg.flight[c.registry.get("us.weapon_class")]["hit"]
+    line = 1.98 + share * s.f.swing_s + per_px * abs(1150.0 - s.x) + (s.f.takeoff_lag_s or 0.0) + s.period
+    assert [n for n in names(c, s) if "shot" in n] == []
+    s = see(look, line + 0.04, mobs)                                    # past the hit line: no die pose seen yet
+    assert [n for n in names(c, s) if "shot" in n] == []
+    s = see(look, line + c.cfg.flight_seen_s + 0.04, mobs)              # nothing seen by then: a miss, a target again
+    assert pick(c, s, "jump-shot in place right").data["target"] == 1
+    c, look, f = rig(REF)
+    s = see(look, 2.0, mobs, keys=tap(f, 1.98, hold=0.01))
+    c.options(s)
+    s = see(look, line + 0.04, [a_mob(1, 1150.0, hp=0.5)])              # its meter stepped: it landed and lives on
+    assert pick(c, s, "jump-shot in place right").data["target"] == 1
+
+
 # ---- the touch's price, where the body ends (PLAN-damage D2) -------------------------------------------------------
 def tapping(c, look, **turn):
     """The hands' gaps with these turn taps, read by the goal and by its Look alike."""

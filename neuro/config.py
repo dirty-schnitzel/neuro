@@ -485,7 +485,12 @@ class Utility:
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
                                     # + this (B12; the HP meter is read a moment after the pose begins)
-    dry_casts: int = 2              # no reaction on this many casts running with a mob in the box in front -> the
+    flight_seen_s: float = 0.122    # a star in flight counts against its mob until its effect is seen (the meter's
+                                    # step, the mob dying or gone) or this long after its hit line (the flight line's
+                                    # moment + a tick): a killing star's die pose comes later than a hit's - the hit
+                                    # line -> the die pose seen, p95 of 67 kills on runs\v2\damage_d4 + damage_d6 (min
+                                    # 0.033, median 0.072, max 0.945; 2b-2 offline `dying`, tools/brain/b2_dying_case.py)
+    dry_casts: int = 2             # no reaction on this many casts running with a mob in the box in front -> the
                                     # facing is doubted: a turn tap to the side we believe we face (B12; v2's rule)
     no_cast_stop: int = 3           # this many casts running with MP enough and no MP step -> out of stars: a stop
     mp_late_s: float = 1.0          # ... a step of the cost after a cast's window, this long after its key-down at most,
