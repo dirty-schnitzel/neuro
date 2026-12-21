@@ -7,6 +7,7 @@ Combat offered at THE USER'S OWN DECISION MOMENT and its choice are held against
                                                    -> styles/<style>.brain.json gets `combat`, `choice.combat` (--dry: printed only)
     python tools/brain/replay_combat.py grade [--style user]     -> the gate's four rows, step2/grade.json, the sheets
     python tools/brain/replay_combat.py step  [--style user]     -> the step away's habit alone, refitted in the file
+    python tools/brain/replay_combat.py approach [--style user] [--dry]  -> the pool approach_R alone, refitted in it
     python tools/brain/replay_combat.py cases SPEC [--n 40]      -> a stretch's misses, one line a cast
 
 STOP RULE 6: fitted on M1, M3, JJ2's first and last thirds and REF's parts 1, 2, 4, 5, 7, 8; graded on M2, JJ2's
@@ -36,7 +37,10 @@ fit   (one pass over the fitted stretches with an empty habit table - what is OF
                     both); keep = their share of casts to the side faced at the decision moment, of the casts with
                     a mob in the box on both sides; approach_R = the target's distance in units of R at the first
                     cast after an approach (amend_shot_more.py's opening cast, "a: we approached" - no cast in the
-                    1.5 s before, we moved 40 px or more toward the target in them); casts_a_kill = per recorded
+                    1.5 s before, we moved 40 px or more toward the target in them) WHOSE WALK BEGAN WITH THE
+                    TARGET'S BODY BEYOND THE REACH (`from_beyond`; 2b-2's item `approach`: the brain approaches only
+                    such a mob, and the walks begun inside the reach, 142 of 401, drew the distance down to 0.26 R
+                    at p10); casts_a_kill = per recorded
                     character and mob kind the median casts from a target's first cast to its death; air_share =
                     the share of casts with no mob in the box in front
       tau_s, kappa, touch_s   by maximum likelihood on the user's choice among the shots offered (B5: the
@@ -62,7 +66,8 @@ grade the four rows of step 2's open-loop gate, on each graded stretch and on al
       3. the kind = the user's at least as often as the best single answer, and >= 10 points above it where that
          answer is under 50 %
       4. the drawn approach distance's p10 / p50 / p90 within 0.08 R of the user's first casts after an approach
-         (10,000 draws of Combat.shoot_R at likeness 1; the graded stretches together, each beside it)
+         begun beyond the reach (10,000 draws of Combat.shoot_R at likeness 1; the graded stretches together, each
+         beside it; the openings begun inside the reach reported beside it, not gated)
       5. (PLAN-damage D-1) THE HOP ONTO A SURVIVING MOB, at the user's casts where their own shot was on offer: how
          often a moving jump-shot that ends on a surviving mob was on offer, how often they took one, how often the
          choice rule expects one with the style's numbers (`hops_onto`); gated on JenkinsJob2's middle third: <= 1.3
@@ -137,6 +142,29 @@ def keys_rule(W, wd, tj, ta) -> bool:
     return any(W[n][2] != W[na][2] and W[n][0] < tj < W[n][1] for n in range(na - 1, -1, -1))
 
 
+def walk_began(W, key, fk, back=1.5, chain=0.35):
+    """When the walk toward a cast's target BEGAN: the press of `key` down at the cast's first key `fk` or let go in
+    the `back` s before it, and the presses of that key before it with gaps under `chain` s - their first key-down;
+    None with no such press. W = the walk presses (down, up, key)."""
+    mine = [w for w in W if w[2] == key and w[0] <= fk and (w[1] is None or w[1] >= fk - back)]
+    if not mine:
+        return None
+    start = mine[-1][0]
+    for p in reversed([p for p in W if p[2] == key and p[0] < start]):
+        if p[1] is not None and start - p[1] < chain:
+            start = p[0]
+        else:
+            break
+    return start
+
+
+def from_beyond(casts) -> list:
+    """The pool `approach_R`: the openings (the first casts after an approach, in R) whose walk BEGAN with the target's
+    body beyond the reach (`opening_from` > 1: the brain's own approach, `_beyond`) - not the walks begun inside it,
+    which the brain never makes an approach of (the case of 2b-2's item `approach`)."""
+    return sorted(r["opening"] for r in casts if r.get("opening") is not None and (r.get("opening_from") or 0.0) > 1.0)
+
+
 def flights() -> dict:
     """(capture, the cast's time) -> our flight's class (step 2a part 1: "back", "fwd", "place", ...)."""
     if "_flights" not in _json:
@@ -145,10 +173,31 @@ def flights() -> dict:
     return _json["_flights"]
 
 
+def began_from(cp, W, r, side, R):
+    """An opening's target's body's near edge at the start of the walk toward it (`walk_began`), in R; None with no
+    walk key toward it (the body's half: the registry's `mob.<kind>.body_box`, as the Situation's)."""
+    start = walk_began(W, "right" if side > 0 else "left", r["tj"] if r["tj"] is not None else r["t"])
+    if start is None:
+        return None
+    key = ("_halves", cp.cap)
+    if key not in _json:
+        _json[key] = registry_of(cp)
+    b = _json[key].get(f"mob.{int(r['tkind'])}.body_box")
+    half = 0.0 if not b else float(max(-b[0], b[2], 0))
+    i = cp.at(start)
+    while i < cp.n - 1 and cp.T[i] <= r["t"]:
+        m = next((m for m in cp.mobs[i] if m[0] == r["tid"]), None)
+        if m is not None and not np.isnan(cp.me[i, 0]):
+            return (abs(m[2] - cp.me[i, 0]) - half) / R
+        i += 1
+    return None
+
+
 def user_casts(spec) -> list:
     """Measurement 7's casts inside the stretch, each with what the grade needs: f (the side), tj (its jump press),
     t_dec, front / back (a live mob in the box there, at the cast), tid + tdx (its target: the mob that reacted,
-    else the nearest in the box in front), opening (the first cast after an approach: its distance in R, or None)."""
+    else the nearest in the box in front), opening (the first cast after an approach: its distance in R, or None),
+    opening_from (where that approach's walk began: the target's body's near edge, in R - `began_from`)."""
     name = spec.partition(":")[0]
     cp, d = cap_of(name), rows_of(name)
     R, band, iv = d["R"], d["band"], intervals(spec)
@@ -187,7 +236,7 @@ def user_casts(spec) -> list:
         r["t_dec"] = c["t"] - LEAD_S if c["how"] == "held" else (r["tj"] if r["tj"] is not None else c["t"]) - BACK_S
         r["f_dec"] = facing(r["t_dec"])
         r["front"] = r["back"] = False
-        r["tid"] = r["tdx"] = r["opening"] = None
+        r["tid"] = r["tdx"] = r["opening"] = r["opening_from"] = None
         # the cast's SCOPE: "platform" = decided standing or in a jump on one floor, and its own jump landed on the
         # floor it left; "move" = decided on a rope, or its jump ended on another floor or on a rope (a hop: step 3's)
         i_d = cp.at(r["t_dec"])
@@ -217,6 +266,7 @@ def user_casts(spec) -> list:
                     side = 1 if m1[2] > me[i, 0] else -1
                     if (me[i, 0] - me[i0, 0]) * side >= 40:
                         r["opening"] = r["tdx"] / R
+                        r["opening_from"] = began_from(cp, W, r, side, R)
         out.append(r)
     return out
 
@@ -531,6 +581,26 @@ def step_only(a):
     print(f"{path}: the step" + (" - NOT WRITTEN (--dry)" if a.dry else ""))
 
 
+def approach_only(a):
+    """`approach`: the pool `approach_R` refitted in the style file (the openings of the fitted stretches whose walk
+    began beyond the reach: `from_beyond`), nothing else of it touched."""
+    path = styles.path_of(a.style)
+    d = json.loads(path.read_text(encoding="utf-8"))
+    rows = [r for spec in FIT for r in user_casts(spec) if r["ok"] and r["opening"] is not None]
+    pool = from_beyond(rows)
+    old = d["combat"]["approach_R"]
+    d["combat"]["approach_R"] = sorted(round(x, 4) for x in pool)
+    d.setdefault("fitted", {})["approach"] = {
+        "by": "tools/brain/replay_combat.py approach", "date": date.today().isoformat(), "on": list(FIT),
+        "n": {"openings": len(pool), "begun_inside": len(rows) - len(pool)},
+        "rule": "the first casts after an approach whose walk began with the target's body beyond the reach"}
+    styles.parse(d, path)
+    if not a.dry:
+        path.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
+    print(f"{path}: approach_R {q3(old)} (n {len(old)}) -> {q3(pool)} (n {len(pool)}; {len(rows) - len(pool)} begun inside the "
+          f"reach left out)" + (" - NOT WRITTEN (--dry)" if a.dry else ""))
+
+
 def kills_of(specs) -> list:
     """The style's `casts_a_kill` on these stretches: a recorded character's and mob kind's median casts from a
     target's first cast to its death."""
@@ -563,7 +633,7 @@ def fit(a):
             okn += 1
             air += not r["front"]
             if r["opening"] is not None:
-                opening.append(r["opening"])
+                opening.append(r)
             if r["front"] and r["back"] and r["f_dec"]:
                 both += 1
                 keep_n += r["f"] == r["f_dec"]
@@ -589,6 +659,8 @@ def fit(a):
         for n in range(1, 5):
             full["|".join(parts[:n])].update(c)
     keep = keep_n / max(both, 1)
+    near = len(opening) - len(from_beyond(opening))
+    opening = from_beyond(opening)
     combat = {**FIRST, "habit": {"alpha": FIRST["alpha"], "rows": list(ROWS.values()),
                                  "table": {k: dict(v) for k, v in sorted(full.items())}},
               "keep": round(keep, 4), "approach_R": sorted(round(x, 4) for x in opening), "touch_s": 0.0,
@@ -614,7 +686,7 @@ def fit(a):
     at = loglik(arr, use["tau_s"], ka, use["touch_s"] / use["tau_s"])
     d.setdefault("fitted", {})["combat"] = {
         "by": "tools/brain/replay_combat.py fit", "date": date.today().isoformat(), "on": list(FIT),
-        "n": {"casts": okn, "choices": len(recs), "both_sides": both, "openings": len(opening)},
+        "n": {"casts": okn, "choices": len(recs), "both_sides": both, "openings": len(opening), "openings_begun_inside": near},
         "loglik": round(at, 1), "loglik_even_choice": round(null, 1), "best": best, **({"decided": decided} if decided else {}),
         "first_values": "alpha, touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing "
                         "was fitted to them (gap_s and off_s stand only where no hands' style is given)"}
@@ -631,8 +703,9 @@ def fit(a):
               f"likelihood {at:.1f}, {at - ll:+.1f} beside the best - {use['why']}")
     print("  the price's profile (the best tau_s and kappa at each): " + " ".join(
         f"{q:g}:{max(loglik(arr, t, k, q) for t in GRID['tau_s'] for k in GRID['kappa']) - ll:+.1f}" for q in GRID["price"]))
-    print(f"  keep the side {keep:.3f} (n {both} with a mob on both sides); the first cast after an approach, in R: "
-          f"{q3(opening)} (n {len(opening)}); casts with no mob in the box in front {combat['air_share']:.3f}")
+    print(f"  keep the side {keep:.3f} (n {both} with a mob on both sides); the first cast after an approach begun beyond "
+          f"the reach, in R: {q3(opening)} (n {len(opening)}; {near} begun inside it left out); casts with no mob in the "
+          f"box in front {combat['air_share']:.3f}")
     print("  casts a kill: " + ", ".join(f"{r['character']} kind {r['kind']}: {r['casts']:g} (n {r['n']})"
                                          for r in combat["casts_a_kill"]))
     for ctx in sorted(k for k in full if k.count("|") == 2):
@@ -667,8 +740,9 @@ def grade(a):
         shares = Counter(r["kind"] for r in four)
         single, single_n = shares.most_common(1)[0] if shares else (None, 0)
         ours = Counter(NAMES.get(r["choice"]["row"], r["choice"]["do"]) if r["choice"] else "nothing" for r in four)
-        opening = [r["opening"] for r in ok if r["opening"] is not None]
-        other = Counter(r["kind"] for r in ok if r["kind"] not in ROWS)
+        opening = from_beyond(ok)               # row 4: the approaches begun beyond the reach (the brain's own)
+        near = [r["opening"] for r in ok if r["opening"] is not None and not (r["opening_from"] or 0.0) > 1.0]
+        other =Counter(r["kind"] for r in ok if r["kind"] not in ROWS)
         back_keys = [r for r in ok if r["kind"] == "back"]
         back_other = Counter(r["kind"] for r in ok if r.get("flight") == "back" and r["kind"] != "back")
         def on(rows, flags):
@@ -679,7 +753,8 @@ def grade(a):
         row = {"casts": len(casts), "ok": len(ok),
                "side": [sum(side), len(side)], "offered": [sum(off), len(off)], "kind": [sum(kind), len(kind)],
                "single": [single, single_n], "user_kinds": dict(shares), "our_kinds": dict(ours),
-               "other_kinds": dict(other), "opening": q3(opening), "opening_n": len(opening), "cost": info,
+               "other_kinds": dict(other), "opening": q3(opening), "opening_n": len(opening),
+               "opening_near": q3(near), "opening_near_n": len(near), "cost": info,
                "back": {"by_keys": len(back_keys), "chosen_back": sum(1 for r in back_keys if r["choice"] and
                                                                        r["choice"]["row"] == ROWS["back"]),
                         "offered": sum(1 for r in back_keys if user_option(r) is not None),
@@ -704,7 +779,8 @@ def grade(a):
         info["steps"] = len(info["steps"])
         pooled["away"] += away
         res["stretches"][spec] = row
-        for k, v in (("side", side), ("off", off), ("kind", kind), ("opening", opening), ("four", [r["kind"] for r in four])):
+        for k, v in (("side", side), ("off", off), ("kind", kind), ("opening", opening), ("near", near),
+                     ("four", [r["kind"] for r in four])):
             pooled[k] += v
         ms_all.append(info)
         pct = lambda x: f"{100 * x[0] / max(x[1], 1):.1f} % ({x[0]} of {x[1]})"      # noqa: E731
@@ -724,7 +800,8 @@ def grade(a):
               f"flight {bk['their_flight']}; measurement 7 called them {bk['measurement7_kind']})")
         print(f"   - beside (step 2a): our backward choices at the casts of row 3 {bk['ours_back']}; the user's OTHER "
               f"backward flights, by their kind (not gated): {bk['other_backward_flights']}")
-        print(f"   4 the user's first casts after an approach, in R: {row['opening']} (n {len(opening)})")
+        print(f"   4 the user's first casts after an approach begun beyond the reach, in R: {row['opening']} (n {len(opening)}); "
+              f"begun inside it (no approach of the brain's, not gated): {row['opening_near']} (n {len(near)})")
         print(f"   5 a hop onto a surviving mob on offer at {n5} of their casts: taken {took5}, expected {exp5:.2f} "
               f"({own5:.2f} by the brain's own gains)")
         st = row["step"]
@@ -740,8 +817,9 @@ def grade(a):
     cp = cap_of(GRADE[0].partition(":")[0])
     c = Combat(style, Config(), Humanizer(0.25, 1), registry_of(cp), cp.profile, 1.0, hands)
     drawn = [c.shoot_R() for _ in range(a.draws)]
-    dq, uq = q3(drawn), q3(pooled["opening"])
+    dq, uq, nq = q3(drawn), q3(pooled["opening"]), q3(pooled["near"])
     apart = [round(abs(x - y), 3) for x, y in zip(dq, uq)]
+    apart_near = None if nq[0] is None else [round(abs(x - y), 3) for x, y in zip(dq, nq)]
     each_apart = {s: [None if y is None else round(abs(x - y), 3) for x, y in zip(dq, r["opening"])]
                   for s, r in res["stretches"].items()}
     ok1 = all(r["side"][0] / max(r["side"][1], 1) >= 0.83 for r in res["stretches"].values())
@@ -758,7 +836,8 @@ def grade(a):
     res["rows"] = {"side": {"each_ok": ok1, "together": tot("side")}, "offered": {"each_ok": ok2, "together": tot("off")},
                    "kind": {"each_ok": ok3, "together": tot("kind"), "single_together": list(best_all)},
                    "approach": {"drawn": dq, "user_together": uq, "n": len(pooled["opening"]), "apart": apart,
-                                "each_apart": each_apart, "ok": ok4}}
+                                "each_apart": each_apart, "ok": ok4,
+                                "begun_inside": {"user_together": nq, "n": len(pooled["near"]), "apart": apart_near}}}
     o5 = res["stretches"]["JJ2:2"]["onto"]
     ok5 = o5["expected"] <= 1.3 * o5["user"]
     res["rows"]["onto"] = {**o5, "ok": ok5}
@@ -770,9 +849,10 @@ def grade(a):
     print(f"\nTOGETHER: 1 the side {tot('side')}  {'MET' if ok1 else 'MISSED'} (>= 83 % on every graded stretch); "
           f"2 offered {tot('off')}  {'MET' if ok2 else 'MISSED'} (>= 90 %); 3 the kind {tot('kind')}, the best single "
           f"answer {best_all}  {'MET' if ok3 else 'MISSED'} (every stretch)")
-    print(f"4 the drawn approach distance p10 / p50 / p90 {dq} against the user's first casts after an approach, the "
-          f"graded stretches together {uq} (n {len(pooled['opening'])}): apart {apart}  {'MET' if ok4 else 'MISSED'} "
-          f"(within 0.08 R); each stretch apart: {each_apart}")
+    print(f"4 the drawn approach distance p10 / p50 / p90 {dq} against the user's first casts after an approach begun "
+          f"beyond the reach, the graded stretches together {uq} (n {len(pooled['opening'])}): apart {apart}  "
+          f"{'MET' if ok4 else 'MISSED'} (within 0.08 R); each stretch apart: {each_apart}; beside it (not gated), the "
+          f"walks begun inside the reach {nq} (n {len(pooled['near'])}): apart {apart_near}")
     print(f"5 a hop onto a surviving mob, JenkinsJob2's middle third: expected {o5['expected']} against the user's {o5['user']} of "
           f"{o5['offered']}  {'MET' if ok5 else 'MISSED'} (<= 1.3 x theirs)")
     print(f"6 a shot on the user's side, or a step away from a mob on it: {tot('away')}; steps, JenkinsJob2's middle third: expected "
@@ -817,6 +897,9 @@ def main():
     s = sub.add_parser("step")
     s.add_argument("--style", default="user")
     s.add_argument("--dry", action="store_true", help="print the fit, write nothing")
+    p = sub.add_parser("approach")
+    p.add_argument("--style", default="user")
+    p.add_argument("--dry", action="store_true", help="print the fit, write nothing")
     c = sub.add_parser("cases")
     c.add_argument("spec")
     c.add_argument("--n", type=int, default=40)
@@ -824,7 +907,7 @@ def main():
     a = ap.parse_args()
     if getattr(a, "out", None) and a.cmd == "cases":
         globals()["OUT"] = Path(a.out)
-    return {"fit": fit, "grade": grade, "step": step_only, "cases": cases}[a.cmd](a) or 0
+    return {"fit": fit, "grade": grade, "step": step_only, "approach": approach_only, "cases": cases}[a.cmd](a) or 0
 
 
 if __name__ == "__main__":

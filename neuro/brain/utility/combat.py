@@ -112,7 +112,8 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                 turn), divided by the largest of the offered shots' - so the most usual shot competes with the
                 approach and the wait on its value alone
   approach m on side s   m = the nearest seen live mob on OUR floor beyond the reach on s: the walk key held until
-      its distance is the one DRAWN for this approach - from the user's first casts after an approach, in units of
+      its distance is the one DRAWN for this approach - from the user's first casts after an approach whose walk
+      began with its target beyond the reach (the walks begun inside it are no approach of ours), in units of
       the reach, narrowed toward the box's far end by the likeness dial (B11) - then the shots take over (until
       then a shot at m is held back: the drawn distance and "shoot once it is inside" are one habit). The distance
       is DRAWN BEFORE THE APPROACH IS OFFERED, as the step away's, and kept until an approach begins (then drawn

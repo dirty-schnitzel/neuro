@@ -32,8 +32,9 @@ file, which is a merge of two dicts once both exist.
                    fifths of the reach (0..4; 5 = beyond). table[situation][row] = the user's casts. `habit()` backs
                    off band -> first -> moving -> prev with `alpha` pseudo-casts of the wider situation.
                  keep: the user's share of casts to the side already faced when both sides held a mob (B6, the side)
-                 approach_R: the user's first casts after an approach, the target's distance in units of the reach,
-                   sorted - a shooting distance is drawn from them per approach (B6)
+                 approach_R: the user's first casts after an approach whose walk began with the target beyond the
+                   reach, the target's distance in units of the reach, sorted - a shooting distance is drawn from
+                   them per approach (B6; replay_combat.py `approach` refits it alone)
                  touch_s: what a touch by a mob that survives the cast costs, in seconds (fitted: B6); touch_px: how
                    near its body's edge counts as a touch; turn_s: a turn's time; far_R, band_px, punch_px, edge_px:
                    the margins of B3's chance (far_R x the reach at the band's far end, band_px at its upper and
