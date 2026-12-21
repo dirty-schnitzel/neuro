@@ -4,10 +4,10 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 17:15
-- **Now:** step 11 (the hole holds the game window; the scene camera comes back) PROPOSED for the user's two breaking bugs of 2026-12-21, waiting for the OK and a recording; then step 5's card half -> 7 -> 8 -> 9
+- **Updated:** 2026-12-21 19:35
+- **Now:** step 11 (the hole holds the game window; the scene camera comes back) waiting to start: the user asked for its prompt 2026-12-21 ("give prompt for 1 and 2"), given in chat; its recording is not in the bank yet
 - **Running:** nobody
-- **Waiting on the user:** ("Questions for the user" 2-4) 1. step 11's OK, its perception change included, and a 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. a hunt PAUSED, not ended, while the window is not seen (recommended) 3. a hung bot: should Exit or a second Stop kill it 4. the main monitor's windows kept off the FHD monitor's right edge
+- **Waiting on the user:** ("Questions for the user" 2-4) 1. start step 11's executor; its 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. a hunt PAUSED, not ended, while the window is not seen (recommended; not answered) 3. a hung bot: should Exit or a second Stop kill it 4. the main monitor's windows kept off the FHD monitor's right edge
 - **Blocked by:** step 5's card half needs `card-hunt-build` (32 commits ahead, one the dashboard's: 40bcdd3) in `utility-build`: asked of the user in PLAN-card-hunt, recommended after its step 3
 - **Needs:** step 11: the card for the recording, the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
 - **Next:** step 5's card half (Opus, high), then 7 (Opus, medium), 8, and 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
@@ -684,8 +684,9 @@ plays; a hunt's snapshot with `timings.arrival`, `L` and `age_ms` is shown as th
   switches `keys` at each `control` it reads): the button's place, its orange beside the Character button's bad-file
   orange, its lit state. The real program's rows are PLAN-card-hunt's G2 and G3.
 
-**Step 11 - the hole holds the game window; the scene camera comes back (PROPOSED 2026-12-21 by the manager for the
-user's two bugs, "Reported by the user, 2026-12-21"; not OK'd yet; Opus, high; first in the order if OK'd).** It runs in
+**Step 11 - the hole holds the game window; the scene camera comes back (proposed 2026-12-21 by the manager for the
+user's two bugs, "Reported by the user, 2026-12-21"; the user the same day: "give prompt for 1 and 2" - taken as its
+go-ahead, part B's perception change with it; Opus, high; first in the order).** It runs in
 `.claude/worktrees/card-hunt-build` (the card hunt's code is only there until that branch is merged into
 `utility-build`), one session at a time in that folder. Part B changes perception, which "What this plan does NOT do"
 rules out: it is in this step on the user's bug report and needs their OK with the step.
@@ -987,7 +988,8 @@ inventory opened and closed, the Cash Shop in and out, a portal out and back twi
   casts running cost 10 MP, not the profile's 8" - PLAN-utility's rule (B12, "The profile against what is seen"). Found:
   every MP fall of the day's hunts before 15:17 was 9 (n 70; taken for the profile's 8 by the check's +1), then
   Neuralz levelled up (MP max 414 -> 431) and every fall was 10 (n 23); `profiles/Neuralz.toml` says Lucky Seven level 3
-  (8 MP; the client's table: 9 MP = levels 5-7, 10 MP = levels 8-9). The fix's prompt was given to the user in chat.
+  (8 MP; the client's table: 9 MP = levels 5-7, 10 MP = levels 8-9). **No fix (the user, 2026-12-21: "bug 3 is the
+  skill level right, no need to fix it, we can rely on the character toml to be updated").**
 
 ## The manager's notes (2026-12-21, before its session was cleared)
 - D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
