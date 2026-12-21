@@ -4,10 +4,10 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-21 19:35
-- **Now:** step 11 (the hole holds the game window; the scene camera comes back) waiting to start: the user asked for its prompt 2026-12-21 ("give prompt for 1 and 2"), given in chat; its recording is not in the bank yet
-- **Running:** nobody
-- **Waiting on the user:** ("Questions for the user" 2-4) 1. start step 11's executor; its 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. a hunt PAUSED, not ended, while the window is not seen (recommended; not answered) 3. a hung bot: should Exit or a second Stop kill it 4. the main monitor's windows kept off the FHD monitor's right edge
+- **Updated:** 2026-12-21 19:45
+- **Now:** step 11 (the hole holds the game window; the scene camera comes back) running; its recording is not in the bank yet
+- **Running:** step 11's executor in `.claude/worktrees/card-hunt-build` since 2026-12-21 (uncommitted work there in `neuro/card/` and `neuro/dash/`: do not run the bot from that folder meanwhile)
+- **Waiting on the user:** ("Questions for the user" 2-5) 1. step 11's 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. `card-hunt-build` merged into `dashboard-build` now, so `neuro play` and PC View run from the user's usual folder (recommended; a test merge is clean) 3. a hunt PAUSED, not ended, while the window is not seen (recommended) 4. a hung bot: should Exit or a second Stop kill it
 - **Blocked by:** step 5's card half needs `card-hunt-build` (32 commits ahead, one the dashboard's: 40bcdd3) in `utility-build`: asked of the user in PLAN-card-hunt, recommended after its step 3
 - **Needs:** step 11: the card for the recording, the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
 - **Next:** step 5's card half (Opus, high), then 7 (Opus, medium), 8, and 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
@@ -946,6 +946,12 @@ kills a bot that does not answer; in card mode the heartbeat is the reader threa
 rule is "when toggled off the bot resumes play if it was active" (hunt `151649` was ended so at 135.6 s). The manager
 recommends: every key up and the hunt PAUSED while the window is not seen, going on when it is seen again; never ended
 by it under Control. It is PLAN-card-hunt's guard: on a yes it is one more line of step 11 and a note to that plan.
+**5. `neuro play` and PC View are not in `dashboard-build` (the user, 2026-12-21: from the usual terminal "I see no 'PC
+View' button" and "no picture" with ffplay showing the second PC):** both came with PLAN-card-hunt step 2c (84be29e),
+on `card-hunt-build` only; the board of `dashboard-build` shows a picture only while a card program runs beside it
+(`serve --card --observe`, `record --card`), and none ran. Asked: merge `origin/card-hunt-build` into `dashboard-build`
+now (`git merge-tree`: no conflict), the manager recommends it; the main monitor's windows off the FHD monitor's
+right edge (step 6a) stays asked here too.
 **4. Step 11 (asked 2026-12-21):** its OK, part B's perception change included, and its recording - one `record --card`
 (or the board's Record) of about 2 minutes on the hunt's map: Esc open and closed 3 times, the skill window and the
 inventory opened and closed, the Cash Shop in and out, a portal out and back twice.
