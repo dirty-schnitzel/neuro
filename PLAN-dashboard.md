@@ -6,8 +6,8 @@
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
 - **Updated:** 2026-12-21 19:45
 - **Now:** step 11 (the hole holds the game window; the scene camera comes back) running; its recording is not in the bank yet
-- **Running:** step 11's executor in `.claude/worktrees/card-hunt-build` since 2026-12-21 (uncommitted work there in `neuro/card/` and `neuro/dash/`: do not run the bot from that folder meanwhile)
-- **Waiting on the user:** ("Questions for the user" 2-5) 1. step 11's 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. `card-hunt-build` merged into `dashboard-build` now, so `neuro play` and PC View run from the user's usual folder (recommended; a test merge is clean) 3. a hunt PAUSED, not ended, while the window is not seen (recommended) 4. a hung bot: should Exit or a second Stop kill it
+- **Running:** step 11's executor in `.claude/worktrees/card-hunt-build` since 2026-12-21 (uncommitted work there: no bot run from that folder meanwhile)
+- **Waiting on the user:** ("Questions for the user" 2-5) 1. step 11's 2-minute `record --card` (Esc, game windows, the Cash Shop, a portal) 2. `card-hunt-build` merged into `dashboard-build` now, so `neuro play` and PC View run from the user's usual folder (recommended) 3. a hunt PAUSED, not ended, while the window is not seen (recommended) 4. a hung bot: should Exit or a second Stop kill it
 - **Blocked by:** step 5's card half needs `card-hunt-build` (32 commits ahead, one the dashboard's: 40bcdd3) in `utility-build`: asked of the user in PLAN-card-hunt, recommended after its step 3
 - **Needs:** step 11: the card for the recording, the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
 - **Next:** step 5's card half (Opus, high), then 7 (Opus, medium), 8, and 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
