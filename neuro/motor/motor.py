@@ -51,9 +51,10 @@ without one the Motor is the shell above, unchanged):
 
 - An intent names ROLES (gestures.py); the key comes from the profile. The times come from one draw of the library
   (library.py: a whole recorded instance of the wanted context and attack-speed tier, smoothed, carried by the tempo).
-- A jump-shot may name SPANS its draw must fit (`JumpShot.off`, `.lead`, `BackShot.off`: gestures.py): one of the
-  library's instances inside them; a turning tap whose own lead is outside is taken from an instance inside. So is
-  the walk key's lead of a moving `Jump` (`Jump.lead`).
+- A jump-shot may name SPANS its draw must fit (`JumpShot.off`, `.lead`, `.gap`, `BackShot.off`: gestures.py): one of
+  the library's instances inside them; a turning tap whose own lead is outside is taken from an instance inside. So is
+  the walk key's lead of a moving `Jump` (`Jump.lead`), and the gap after the free moment when the instance's own is
+  not of this context (`.gap`).
 - ANCHORS. `anchor=None`: now + a reaction delay (the style's, with half a frame period and the tick's own time
   taken off, never under 0.02 s). `("free", gap)`: the body's free moment - `expect.free_at`, the later of the
   swing's end (the cast's key-down + `us.swing_s`) and the landing (the jump's key-down + `us.takeoff_lag_s` +
@@ -161,13 +162,13 @@ class Expect:
         return casts
 
     def jump(self, d: float, u: float, air: float, lag: float):
-        self.jump_t = d
         if d >= self.free_at - 1e-9:
             t = d
         elif u > self.free_at:
             t = self.free_at
         else:
-            return None
+            return None                 # (a press that does nothing - in mid-flight, let go before the landing - is no
+        self.jump_t = d                 # jump: the take-off seen must still answer the one that took off)
         self.air_until = t + lag + air
         return t
 
@@ -462,7 +463,9 @@ class Motor:
             else:
                 prefer = {}
             off = getattr(intent, "off", None)             # (every kind: of the tier nearest to ours - E7)
-            d = lib.draw(kind, swing, prefer, n=n, within={"off": off} if off else None)
+            span = getattr(intent, "gap", None)            # the gap after the free moment (a moving JumpShot's)
+            within = {k: v for k, v in (("off", off), ("gap", span)) if v}
+            d = lib.draw(kind, swing, prefer, n=n, within=within or None)
             if d is None and isinstance(intent, G.HeldShot):  # no held shot recorded at all: a shot's own times
                 d = lib.draw("jump_shot" if intent.jump else "ground_shot", swing, {"walk": walk, "after": after})
                 d = d and {**d, "ex": lib.rng.uniform(0.2, 0.8) if lib.humanize else 0.5}
@@ -482,13 +485,15 @@ class Motor:
                     for _ in range(4):                     # a jump pressed well before the body was free: not a run's
                         if gap is not None and (gap >= -0.06 or not jumps):
                             break
-                        f = lib.field(kind, swing, ("gap",), {"after": after})
+                        f = lib.field(kind, swing, ("gap",), {"after": after}, within={"gap": span} if span else None)
                         gap = None if f is None else f.get("gap")
                         if f is None:
                             break
                     gap = 0.1 if gap is None else gap
                 if jumps and gap < 0:
                     gap = min(-gap, 0.3)                   # no jump key-down before the body is free
+                    if span:
+                        gap = min(gap, max(span[1], 0.0))  # (... and still inside the span asked)
                 h.gap = gap
                 if ref > -INF:
                     T = ref + gap if named else max(T, ref + gap)

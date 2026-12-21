@@ -663,6 +663,25 @@ def test_what_perception_should_show_and_what_it_did_not():
     assert [e["what"] for e in rig.m.missed] == ["cast"] and ex.open == []
 
 
+def test_a_jump_press_planned_in_mid_flight_does_not_keep_the_take_off_from_its_landing():
+    """2b-2's offline pass, item `early` (the final state's arena, seed 4, 149.74 s): a jump-shot whose instance holds a
+    second jump press in mid-flight (`xj`: made to do nothing) set the Motor's last jump to that press when it was
+    PLANNED, so the take-off seen 0.05 s later no longer answered the last jump and its landing stayed the level one -
+    the slope's longer air time the Door gave was dropped, the next chord went down 0.037 s before the real landing."""
+    P = 1 / 30
+    style = make_style()
+    for c in style["gestures"]["jump_shot"]:
+        c["xj"] = [[c["jh"] + 0.10, 0.06]]
+    rig = Rig(facts=FINAL, period=P, style=style)
+    h = rig.m.play(G.JumpShot())
+    ex = rig.m.expect
+    assert len([e for e in h.presses if e[4] == "shift"]) == 2         # the in-flight press is planned
+    rig.run(0.05)
+    assert rig.m.confirm("takeoff", 0.045, air=0.737)["t"] == h.takeoff
+    assert close(ex.air_until, 0.045 - P / 2 + 0.737)                  # the slope's own air time is the landing
+    assert close(ex.jump_t, h.takeoff)                                  # the jump press is the one that took off
+
+
 def test_the_shell_is_unchanged_without_a_style():
     t = [0.0]
     ev = []

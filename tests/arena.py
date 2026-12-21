@@ -24,7 +24,9 @@ WHAT IS MADE UP, as simply as the questions allow:
 - THE MOBS: points on the floor, one a spawn point of the map (the graph's), walking about their spawn point at
   their kind's speed; A SHOT HITS THE NEAREST IN THE STAR'S BAND (the registry's `us.throw_band` from our x and our
   feet where the game takes the attack key, the mob's body box overlapping it: `_in_band`; until PLAN-utility "2b-0,
-  the close" the tracker's rectangle `us.throw_box` at the release - the user, 2026-12-14: "yes, band") after the
+  the close" the tracker's rectangle `us.throw_box` at the release - the user, 2026-12-14: "yes, band") that THE LIP
+  does not hide (the registry's `us.throw_lip`, PLAN-damage D-5: a mob up a slope behind its edge; `_lip` - since
+  2b-2's offline pass, the user 2026-12-21; before it the arena hit such a mob) after the
   flight line's time (config Events.flight); a mob dies
   after its hits (its kind's HP / `power`, rounded up) and shows its HP meter from the first hit; it stops for
   0.5 s at a hit and then walks on as before - one hit in ten (CHASE) brings it after us. None stops on us: a chaser
@@ -81,6 +83,8 @@ from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+
+import numpy as np
 
 import neuro.nav.sim as simmod
 from neuro import profile
@@ -173,6 +177,9 @@ class Arena:
         self.next_round = ROUND_S
         k = self.graph.index[node]
         self.lo, self.hi = float(self.graph.left[k]), float(self.graph.right[k])
+        segs = self.nav.platforms[node].segs                    # the floor's corners, left to right (THE LIP: `_lip`)
+        self.ground = (np.array([segs[0].x1] + [s.x2 for s in segs], float),
+                       np.array([segs[0].y1] + [s.y2 for s in segs], float))
         self.spawns = [(float(sx), int(kind)) for sx, kind, nd in
                        zip(self.graph.spawn_x, self.graph.spawn_kind, self.graph.spawn_node) if int(nd) == node]
         for sp in range(len(self.spawns)):
@@ -302,9 +309,34 @@ class Arena:
                 continue
             h = half + widen * (min(hi, x1) - x0)
             feet = self._floor_y(m["x"]) - me.y         # the mob's feet from ours, + = lower
-            if feet + top <= -up + h and feet >= -up - h and (best is None or abs(d) < best[1]):
+            if (feet + top <= -up + h and feet >= -up - h and (best is None or abs(d) < best[1])
+                    and not self._lip(m)):
                 best = (m, abs(d))
         return best
+
+    def _lip(self, m) -> bool:
+        """THE LIP (the registry's `us.throw_lip`, PLAN-damage D-5; the brain's text: situation.py): the ground of the
+        floor under us hides mob m from a throw taken from our x and our feet now - its floor (its surface at its x)
+        more than lip[2] px higher than ours (at our x), and the line from lip[0] px above our feet to its body's
+        middle (its feet + half its body's top) passing less than -lip[1] px over that ground somewhere (+ = under
+        it), sampled every 2 px as measured; off the floor's ends the line is not judged. A hidden mob is not hit: the
+        star goes to the nearest the lip does not hide, as the brain's box has it. No fact: no lip. Written out here
+        on the map's own footholds (nav), not the brain's code."""
+        lip = self.reg.get("us.throw_lip")
+        if lip is None:
+            return False
+        hand, theta, higher = (float(v) for v in lip)
+        me = self.sim.b
+        floor = self._floor_y(m["x"])
+        if self._floor_y(me.x) - floor <= higher:
+            return False
+        ax, ay, bx, by = me.x, me.y - hand, m["x"], floor + m["body"][1] / 2.0
+        n = max(2, int(abs(bx - ax) / 2.0))
+        k = np.arange(1, n) / n
+        gx, gy = self.ground
+        v = ay + (by - ay) * k - np.interp(ax + (bx - ax) * k, gx, gy, left=np.nan, right=np.nan)
+        v = v[~np.isnan(v)]
+        return bool(len(v) and v.max() > theta)
 
     def _cast(self, t: float, held: bool) -> None:
         swing = float(self.reg["us.swing_s"])
@@ -485,14 +517,14 @@ class Arena:
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
         c = self.brain.combat
-        was_walk, was_ap, was_passed, was_step = c.walk, c.approach, set(c.passed), c.step
+        was_walk, was_ap, was_passed, was_step, was_priced = c.walk, c.approach, set(c.passed), c.step, c.priced
         acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
         if c.step is not None and c.step is not was_step:
             o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
             self.steps.append({"t": tk, "x": us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
         elif was_step is not None and c.step is None and self.steps:
             self.steps[-1]["over"] = tk
-        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed)
+        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed, was_priced)
         self._dead_zone(self.brain.situation)
         if stop is not None:
             self.stop = stop
@@ -513,11 +545,13 @@ class Arena:
         elif self.dead[-1]:
             self.dead.append(0.0)
 
-    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset()) -> None:
+    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset(), was_priced=0) -> None:
         """The approach's record (the module's text, `approach`). `endings`: at a tick whose intents can let an
         approach's walk key go (a shot handed over, or a Walk to another side or none), WHY - "new shot" = a shot
         at a mob other than the approach's was offered that the approach had not been weighed against (`passed`:
-        PLAN-utility step 2's second close, readings (a) and (b)); "let go for nothing" / "side change" = a flip
+        PLAN-utility step 2's second close, readings (a) and (b)); "its walk grew" = the approach's walk, priced from
+        the places as they are now, reaches more surviving mobs than it was chosen with (`priced`: 2b-2, an approach
+        whose target walks away); "let go for nothing" / "side change" = a flip
         while its mob was still valid; "at its distance" = the approach's own arrival AS THE BRAIN JUDGES IT - its
         mob no longer beyond the distance drawn from `x_cast`, where the cast will find us, or a shot at the
         approach's own mob handed over (the user, 2026-12-12); "its mob gone" = no longer seen, alive or on our
@@ -534,13 +568,15 @@ class Arena:
         if was_ap is not None and was_walk and ends:
             new = any(o.data["do"] == "shot" and o.data["target"] not in was_passed and o.data["target"] != was_ap[0]
                       for o in c.opts)
+            grew = any(o.data["do"] == "approach" and o.data["touch"] > was_priced for o in c.opts)
             flip = next((a for a in ends if type(a).__name__ == "Walk"), None)
             ch = next((x["chosen"] for x in self.brain.log.get("choices", ()) if x["goal"] == "combat"), None)
             took = next((o for o in c.opts if o.name == ch), None)
             own = ("Play" in names and took is not None and took.data["do"] == "shot"
                    and took.data["target"] == was_ap[0])                # a shot at its own mob: it arrived
             why = ("let go for nothing" if flip.side == 0 else "side change") if valid and "Play" not in names \
-                and flip is not None else "new shot" if new else "at its distance" if own or (here and not valid) \
+                and flip is not None else "new shot" if new else "its walk grew" if grew and valid and not own \
+                else "at its distance" if own or (here and not valid) \
                 else "its mob gone" if not here else "other"
             if k is None:
                 how = "gone from the state"

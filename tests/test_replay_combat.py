@@ -73,6 +73,20 @@ def test_the_fit_counts_the_touches_with_the_casts_a_kill_it_has_fitted(monkeypa
     assert e.value.args == (4.0, 1.0)                                   # a target's first cast counts, the median
 
 
+# ---- the approach's pool (2b-2's item `approach`) ------------------------------------------------------------------
+def test_the_approach_pool_holds_only_walks_begun_with_the_target_beyond_the_reach():
+    """The brain approaches only a mob whose body is beyond the reach (`Combat._beyond`), so its shooting distance is
+    drawn from the user's first casts after such walks: the pool of 401 held 142 begun inside the reach (133 of them
+    Beeperz's), which drew it to 0.26 R at p10 - the bot walked up to 0.30 R of a far mob (runs\\v2\\damage_d4)."""
+    W = [(0.0, 0.5, "right"), (0.7, 1.4, "right"), (1.0, 1.2, "left"), (3.0, 3.2, "right"), (3.8, 5.0, "right")]
+    assert rc.walk_began(W, "right", 1.3) == 0.0                         # one walk: presses 0.2 s apart are chained
+    assert rc.walk_began(W, "right", 4.5) == 3.8                         # 0.6 s apart: a new walk
+    assert rc.walk_began(W, "left", 4.5) is None                         # let go more than 1.5 s before: none
+    casts = [{"opening": 0.2, "opening_from": 0.6}, {"opening": 0.8, "opening_from": 1.4},
+             {"opening": 0.9, "opening_from": 2.1}, {"opening": 0.4, "opening_from": None}, {"opening": None}]
+    assert rc.from_beyond(casts) == [0.8, 0.9]
+
+
 # ---- the step away's habit (PLAN-damage D4) ------------------------------------------------------------------------
 def step_choices(habit, n=5000, seed=2, tau=4.0, kappa=1.0, price=1.2):
     """`n` choices between 3 shots and a step (not on offer at every one), drawn by the choice rule itself."""

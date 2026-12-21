@@ -21,7 +21,10 @@ what waits is written into the plan when it happens, not at the end.
 2. Read the plan's top through `<!-- /status -->`, its "Decisions in force", its step list, and the section of
    the step that is open. **Do not read the plan whole**: grep it for the rest when a question needs it.
 3. If the plan has no status block, write one first from the plan and HANDOFF.md's row, and show it to the user.
-4. Tell the user in a few lines where the plan stands and what waits on them. Suggest `/rename mgr-<topic>` if
+4. Tell the user in a few lines where the plan stands and what waits on them, then show a table of the plan's
+   steps in order, `Step | Status | Blocked by | Footage it needs`: one row per step that is open or still to
+   come, with what the step is in a few words, "nothing" written out, and the closed steps together in one
+   first row. It is built from the status block and the step list, with nothing more read for it. Suggest `/rename mgr-<topic>` if
    the session has no name, so `claude --resume mgr-<topic>` finds it.
 
 ## What you do

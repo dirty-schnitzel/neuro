@@ -75,7 +75,9 @@ class Play:
     no shot), "turn" (a tap of the side's walk key). `side`: -1 left / +1 right; `moving`: the side's walk key stays down through the jump;
     `anchor`: "free" = placed on the body's free moment + the player's gap (a run keeps its rhythm), None = now + a
     reaction; `off`, `lead`: the spans, s, a jump-shot's draw must fit - the attack key after the jump key, the turn tap's
-    walk key before it (PLAN-damage D3; None: any of the player's) - a moving jump's `lead`: its own walk key's (D4). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
+    walk key before it (PLAN-damage D3; None: any of the player's) - a moving jump's `lead`: its own walk key's (D4);
+    `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
+    (PLAN-utility 2b-2, Combat's `_gap`). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
     key is planned down, the run's clock)."""
     what: str
     side: int = 0
@@ -87,11 +89,12 @@ class Play:
     key_until: float | None = None
     off: tuple | None = None
     lead: tuple | None = None
+    gap: tuple | None = None
 
     def as_dict(self) -> dict:
         d = {"act": self.what, "side": self.side, "moving": self.moving, "anchor": self.anchor, "casts": self.casts,
              "goal": self.goal}
-        for k in ("off", "lead"):
+        for k in ("off", "lead", "gap"):
             if getattr(self, k) is not None:
                 d[k] = [round(float(x), 4) for x in getattr(self, k)]
         return d

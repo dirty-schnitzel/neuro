@@ -576,6 +576,27 @@ def test_the_door_plays_a_backward_shot_and_we_then_face_its_side_and_land_a_hop
     assert ex.air_until == pytest.approx(jd + 0.045 + 0.563, abs=1e-3)      # (`sent` keeps 0.1 ms)
 
 
+def test_the_air_time_of_a_jump_down_a_slope_is_to_the_floor_where_that_air_time_lands_it():
+    """2b-2's offline pass, item `early` (the final state's arena, seed 4, 149.03 s): a moving jump-shot off the
+    step's top at x 1850 (y 1905) to the left, down the slope. The Door gave the Motor the air time to the floor
+    under the LEVEL hop's landing (x 1735, 43 px lower: 0.737 s) while that longer flight carries us on to x 1723,
+    52 px lower (0.747 s; the arena landed us at 1722.5 after 0.75 s): the landing forecast was 0.01 s early. The air
+    time must be the one whose own landing x gives that drop (the jump's curve: the registry's take-off speed and
+    gravity)."""
+    import math
+    from neuro.runtime.hunt_utility import Door
+    from neuro.track.graph import Graph
+    from test_utility import PERION, ROOT
+    g = Graph.for_map(PERION, ROOT / "assets" / "mcw", edges=False)
+    v, grav = 658.2, 1947.0                                             # the final state's (arena_gate's facts)
+    s = SimpleNamespace(f=SimpleNamespace(jump_speed=v, gravity=grav, air_s=0.6761), x=1849.5, vx=-169.5,
+                        floor=54, floor_y=1905.0)
+    air = Door(None, None, None, graph=g)._air(s)
+    y = float(g.surface_y([54], [s.x + s.vx * air])[0])
+    assert y - s.floor_y > 48.0                                         # the landing's own floor (52 px lower)
+    assert air == pytest.approx((v + math.sqrt(v * v + 2.0 * grav * (y - s.floor_y))) / grav, abs=0.002)
+
+
 def test_a_backward_shots_cast_expects_its_mp_step_and_its_targets_reaction():
     c, look, f = rig()
     mobs = [a_mob(1, 850.0)]                                            # the mob on the left; we hop right
@@ -769,6 +790,69 @@ def test_room_for_a_moving_hop_is_judged_from_where_it_will_take_off():
         s = see(look, mobs=[a_mob(1, 850.0)], facing=-1)
         assert s.x_off[-1] == pytest.approx(1000.0 - v * (lead + lag))
         assert ("moving jump-shot left" in names(c, s)) == offered, lead
+
+
+def final_rig(graph, seed=1):
+    """(the Combat goal, its Look, the registry, the hands' library) of the arena's final state (Speed 140, Jump 120,
+    Haste and the Booster: the 0.6 s tier) with the Motor's real style, on a floor."""
+    from arena import final_profile
+    cfg = Config()
+    f = F.base(cfg)
+    prof = final_profile()
+    F.add_profile(f, prof, active=("Haste", "Claw Booster"))
+    f.put(f"mob.{KIND}.body_box", [-30, -40, 30, 0], "px around the feet", "test")
+    f.put(f"mob.{KIND}.exp", 10, "", "test")
+    lib = Library.load(style_mod.STYLES / f"{cfg.utility.hands}.json", seed=seed)
+    c = Combat(combat_style(), cfg, off(), f, prof, 1.0, lib)
+    look = Look(f, prof, graph=graph)
+    look.off_of, look.hand_of = c.ahead, c.gaps
+    return c, look, f, lib, prof
+
+
+def test_a_moving_hop_after_the_swing_keeps_its_room_with_the_gap_the_hands_draw():
+    """2b-2's list (PLAN-damage D-2: the final state, seed 4, 245 s - a gap drawn at 0.70 s with the walk key down
+    walked 140 px and the hop landed past the floor's end): handed over in a swing with the walk key down, a moving
+    jump-shot walks from the swing's end through the hands' gap to its take-off. `_room` judges that take-off at the
+    hands' MEDIAN gap (`x_off`); the Motor draws one of the user's own - at the final state's tier up to 0.6975 s,
+    112 px more walk. With the floor's end near, the Play carries the span of the user's gaps that keep the room - a
+    hop + the margin from the take-off - and the Motor draws inside it; with the end far there is no span."""
+    from neuro.runtime.hunt_utility import Door
+    t, busy = 10.6, body(swing_until=10.75)
+    down = [{"t": 10.3, "key": "right", "down": True}]
+    c, look, f, lib, prof = final_rig(Floor(hi=5000.0))
+    v, lag, hop, edge = f["us.walk_speed"], f["us.takeoff_lag_s"], f["us.hop_px"], COMBAT["edge_px"]
+    s = see(look, t, [a_mob(1, 1200.0)], keys=down, expect=busy)
+    g = c.gaps(s.f)
+    assert s.walk == 1 and s.x_cast == 1000.0
+    assert s.x_off[1] == pytest.approx(1000.0 + v * (g["move"] + lag))     # the take-off at the median gap
+    assert pick(c, s, "moving jump-shot right").data.get("gap") is None     # the end far: the free draw, as before
+    pool = lib.pool("jump_shot", s.f.swing_s, {"walk": 1, "after": "shot"})
+    end = s.x_off[1] + hop + edge + 1.0                                     # `_room` passes by 1 px
+    limit = g["move"] + 1.0 / v                                             # the longest gap that keeps that room
+    assert pool.hi["gap"] > limit + 0.5                                     # the user's own reach 0.6975 s
+    c, look, f, lib, prof = final_rig(Floor(hi=end))
+    s = see(look, t, [a_mob(1, 1200.0)], keys=down, expect=busy)
+    o = pick(c, s, "moving jump-shot right")                                # still offered
+    acts = []
+    c.take(s, o, acts)
+    play = next(a for a in acts if isinstance(a, Play))
+    assert play.what == "jump_shot" and play.moving and play.anchor == "free"
+    gaps = []
+    for seed in range(40):                                                  # the Motor's draws, as the arena's
+        lib = Library.load(style_mod.STYLES / f"{Config().utility.hands}.json", seed=seed)
+        now = [0.0]
+        m = Motor(lambda k, up: None, lambda: True, Humanizer(0.0, seed), Humanize(seed=seed), clock=lambda: now[0],
+                  style=lib, roles=G.roles_of(prof), facts=f, period=1 / 30)
+        m.keys.repeat = None
+        m.hold({"right"})
+        run_to(m, now, 0.3)
+        m.play(G.GroundShot("right"))                                       # a swing runs, the walk key down
+        p = dataclasses.replace(play, handle=None)
+        Door(m, combat_style(), off()).do([p], None)
+        assert not p.handle.refused
+        gaps.append(p.handle.gap)
+    assert max(gaps) <= limit + 1e-9, (max(gaps), limit)
+    assert min(gaps) >= 0.0 and len(set(round(x, 4) for x in gaps)) > 10   # the user's, varied - not one number
 
 
 def test_a_jump_in_place_with_a_walk_key_down_or_planned_needs_a_hops_room():
@@ -1128,6 +1212,29 @@ def test_a_mob_our_stars_in_flight_will_kill_is_no_target():
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
     c.trust = False
     s = see(look, 4.0, mobs, keys=tap(f, 3.98, hold=0.01))
+    assert pick(c, s, "jump-shot in place right").data["target"] == 1
+
+
+def test_a_star_in_flight_counts_past_its_hit_line_until_its_effect_is_seen():
+    """2b-2 offline, `dying` (runs\\v2\\damage_d4 17.07 s, 175.0, 290.4 ... and damage_d6 181.29 s): a killing star's
+    die pose is seen 0.03-0.13 s after the hit line, where the brain stopped counting it - in that window the mob was
+    alive with no star on its way and was shot at again (11 of D-4's 22 surplus casts, 5 of its 28 steps away). The
+    star counts until its effect is seen - the meter's step, the mob dying or gone - or `flight_seen_s` after the
+    hit line (a miss)."""
+    c, look, f = rig(REF)                                               # one cast a kill
+    mobs = [a_mob(1, 1150.0)]
+    s = see(look, 2.0, mobs, keys=tap(f, 1.98, hold=0.01))              # our cast went at mob 1
+    share, per_px = c.events_cfg.flight[c.registry.get("us.weapon_class")]["hit"]
+    line = 1.98 + share * s.f.swing_s + per_px * abs(1150.0 - s.x) + (s.f.takeoff_lag_s or 0.0) + s.period
+    assert [n for n in names(c, s) if "shot" in n] == []
+    s = see(look, line + 0.04, mobs)                                    # past the hit line: no die pose seen yet
+    assert [n for n in names(c, s) if "shot" in n] == []
+    s = see(look, line + c.cfg.flight_seen_s + 0.04, mobs)              # nothing seen by then: a miss, a target again
+    assert pick(c, s, "jump-shot in place right").data["target"] == 1
+    c, look, f = rig(REF)
+    s = see(look, 2.0, mobs, keys=tap(f, 1.98, hold=0.01))
+    c.options(s)
+    s = see(look, line + 0.04, [a_mob(1, 1150.0, hp=0.5)])              # its meter stepped: it landed and lives on
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
 
 
@@ -1582,10 +1689,41 @@ def test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_go
     assert acts[-1] == Walk(0, "combat") and c.approach is None
 
 
+def test_an_approach_whose_walk_grows_into_another_mob_is_chosen_again():
+    """PLAN-utility 2b-2, "An approach whose target walks away" (`damage_d6` 195.86 s): the approach to a Stump 104 px
+    beyond the reach was priced clean - its walk of 158 px ended 33 px short of Stump 26, in the box, whose shots it was
+    chosen over. The target walked 64 px away (40 px/s) and the walk followed it 218 px, into Stump 26 (a touch at
+    197.39 s). From 196.19 s the approach's own row, priced from the places as they are, reached Stump 26 - but no NEW
+    shot came, so nothing was chosen again for 1.23 s. A walk that now reaches more surviving mobs than it was chosen
+    with is a change: the choice is made again, its shots against the approach as it now stands."""
+    c, look, f = rig()
+    c.shoot_R = lambda u=None: 1.0                                      # shoot from the reach's end (300 px)
+    mobs = [a_mob(1, 1400.0), a_mob(2, 1200.0)]                         # 1: 70 px beyond the reach; 2: in the box
+    s = see(look, 1.0, mobs)
+    o = pick(c, s, "approach right")
+    assert o.data["target"] == 1 and o.data["touch"] == 0               # its 70 px walk ends short of mob 2
+    assert any(x.data["do"] == "shot" and x.data["target"] == 2 for x in c.opts)        # (weighed against it)
+    acts = []
+    c.take(s, o, acts)
+    assert acts == [Walk(1, "combat")]
+    s = see(look, 1.2, [a_mob(1, 1408.0), a_mob(2, 1200.0)], x=1028.0)  # under way, nothing changed: on
+    assert not c.decision_due(s)
+    s = see(look, 2.0, [a_mob(1, 1500.0), a_mob(2, 1200.0)], x=1100.0)  # the target walked 100 px away, we 100 px on
+    o = pick(c, s, "approach right")
+    assert o.data["target"] == 1 and o.data["touch"] == 1               # the walk as it now stands reaches mob 2
+    assert c.decision_due(s)                                            # ... so it is chosen again
+    assert any(x.data["do"] == "shot" and x.data["target"] == 2 for x in c.opts)
+    assert "wait" not in names(c, s)                                    # (still under way: a shot, or on)
+    c.take(s, o, acts)                                                  # on, priced with the touch
+    assert c.approach[0] == 1 and len(acts) == 1
+    s = see(look, 2.1, [a_mob(1, 1504.0), a_mob(2, 1200.0)], x=1114.0)
+    assert not c.decision_due(s)                                        # no new choice while nothing more changes
+
+
 def test_the_arenas_approach_holds_its_walk_key():
     """The CAUSE, not a share (the user, 2026-12-12; PLAN-utility 2a, "Answered" after the third round and part f):
     every approach press under 0.2 s ended by one of the approved rule's own endings - a NEW shot offered, the
-    approach's arrival at the distance drawn as the brain judges it (from x_cast; a shot at its own mob is an
+    approach's walk grown into a surviving mob it was not priced with (2b-2), its arrival at the distance drawn as the brain judges it (from x_cast; a shot at its own mob is an
     arrival), or its mob gone (no longer seen, alive or on our floor); none let go for nothing, no side change, no
     distance drawn again. The share is printed. It reads the reference's run (the user, 2026-12-14, "2b-1b, the
     second live run", answer 4): JenkinsJob2's arena run, the stuck case's, makes 2 approach presses in 600 s."""
@@ -1594,7 +1732,7 @@ def test_the_arenas_approach_holds_its_walk_key():
     print(f"\napproach presses under 0.2 s: {p['under_0.2']} of {p['n']} "
           f"({p['under_0.2'] / max(p['n'], 1):.1%}), by cause {p['short_why']}")
     assert p["n"] >= 10, r
-    assert [x for x in p["short"] if x["why"] not in ("new shot", "at its distance", "its mob gone")] == [], p["short"]
+    assert [x for x in p["short"] if x["why"] not in ("new shot", "its walk grew", "at its distance", "its mob gone")] == [], p["short"]
     assert r["to_wait"] == r["sides"] == r["drawn_again"] == 0, r
 
 
@@ -1858,6 +1996,47 @@ def test_the_arenas_throw_is_judged_where_the_game_takes_the_attack_key():
     m["x"] += 1000.0                                                    # gone before the key is taken: no target
     a._world(0.3)
     assert a.casts[-1]["target"] is None
+
+
+def arena_lip(who, us_x, *mob_xs, lip=True):
+    """An arena with us standing at `us_x` on Perion Street Corner's long floor (it steps up 2025 -> 1965 at x
+    1440-1530 and -> 1905 at 1710-1800) and Stumps standing still at `mob_xs`, facing right -> the target of one cast
+    (a mob's x; None). `lip`: False = the registry's `us.throw_lip` taken away (the band alone)."""
+    a = arena_of(who)
+    if not lip:
+        a.reg.put("us.throw_lip", None, "px", "test: the band alone")
+    b = a.sim.b
+    b.x = float(us_x)
+    b.y = a._floor_y(b.x)
+    a.mobs = [dict(a.mobs[0], id=1000 + k, x=float(x), home=float(x), dir=0, walk_until=float("inf"))
+              for k, x in enumerate(mob_xs)]
+    a.facing = a.belief = 1
+    a._key("attack", True)
+    a._world(0.3)
+    t = a.casts[-1]["target"]
+    return None if t is None else next(m["x"] for m in a.mobs if m["id"] == t)
+
+
+def test_the_arenas_game_judges_a_throw_over_a_lip_as_the_fact_says():
+    """2b-2's offline pass, its first item (the user, 2026-12-21: "1. yes"): the arena's game knows THE LIP (the
+    registry's `us.throw_lip`, PLAN-damage D-5), as the brain does since D-5 - before it the arena hit by the band
+    alone, so a throw the brain refuses up a slope would have hit there (JenkinsJob2's arena runs, seed 2, 290.69 s:
+    a Stump 303 px ahead and 60 px up, behind the step's edge, hit). The cases: JenkinsJob2 standing at 1403 on the
+    2025 floor, a Stump on the 1965 floor beyond the step's edge at 1530 - inside the band, hidden by the ground."""
+    from neuro.brain.utility.situation import lip_pen
+    a = arena_of("JenkinsJob2")
+    hand, theta, higher = a.reg["us.throw_lip"]
+    ol = a.graph.outline(a.node)
+    for mx, hidden in ((1650.0, True), (1700.0, True)):
+        pen = lip_pen(ol[0], ol[1], 1403.0, 2025.0 - hand, mx, a._floor_y(mx) - 51 / 2, ol[2])[0]
+        assert bool(pen > theta) is hidden, (mx, pen)                      # the fact's own line (the brain's code)
+        assert arena_lip("JenkinsJob2", 1403, mx, lip=False) == mx      # the band holds it
+        assert arena_lip("JenkinsJob2", 1403, mx) is None, mx           # the lip hides it: no hit
+    assert arena_lip("JenkinsJob2", 1560, 1700) == 1700                 # from the step's top, our floor's height: hit
+    # two mobs in the band, the nearer hidden: the star goes to the nearest the lip does not hide (the brain's box,
+    # `Situation.in_band`) - the reference's reach 400 holds both; 1800 is on the 1905 floor, its line 5.8 px clear
+    assert arena_lip("the reference", 1403, 1700, 1800, lip=False) == 1700
+    assert arena_lip("the reference", 1403, 1700, 1800) == 1800
 
 
 # ---- the arena's touch, as measured (PLAN-damage 1 and D1) --------------------------------------------------------------

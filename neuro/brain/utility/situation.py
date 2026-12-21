@@ -74,7 +74,9 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              half a frame period: the Motor's own) and - the walk key not down - by the gesture's own lead, the walk
              key's down before the jump key. The walk key: down already (as our keys were sent), or the gesture's
              own press, its lead before the jump key. Every time is the hands' median (`Look.hand_of`:
-             Combat.gaps) or the registry's; their spread is the style's margin (`edge_px`).
+             Combat.gaps) or the registry's; their spread is the style's margin (`edge_px`) - but the gap's with the
+             walk key down, which can walk 112 px past it: near the floor's end Combat's `_gap` holds the hands' draw
+             to the gaps that keep the room (PLAN-utility 2b-2).
     turn, x_turn, box_turn   A GROUND SHOT THAT MUST TURN FIRST, to the side we do not face (`turn` = that side, 0: we
              face none), walks too: its own TURN TAP is a walk key, down from its lead before the attack key until the
              hand lets it go. `x_turn` = where the game takes the attack key; `box_turn[turn]` = the band from there:
