@@ -220,6 +220,8 @@ it (stop rule 6).
 4. Abort's second press in card mode: kill only - no key-ups are sent from this PC.
 5. **What unblocks what:** step 1 lets the Control button be built and tried outside a hunt; **step 2 unblocks the
    dashboard's step 4 and the card-mode Hunt / Stop / Mark / Mode / Control buttons.**
+6. **Changed here on 2026-12-21, asked for by the user** (stop rule 5 does not cover it): Combat, Tick, Status and EXP refresh together
+   about 9 times a second, not 30 (`SLOW_S` = 1/9 s in `neuro/dash/app.py`; 1/3 s was too slow for the user); the rest as before.
 
 **From the dashboard's manager, 2026-12-20 (PLAN-dashboard step 10, done and in `utility-build` at cfdc965; its report:
 `docs/plans/dashboard/step-10.md`):** item 1 exists - `control` is in `channel.KINDS` and `channel.PHASES`. The dashboard
