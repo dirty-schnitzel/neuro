@@ -196,7 +196,8 @@ class Perceiver:
 
     def _new_camera(self, kit):
         from ..scene import SceneCamera
-        return SceneCamera(kit.scene, tol=self.cfg.perception.scene_tol)
+        p = self.cfg.perception
+        return SceneCamera(kit.scene, tol=p.scene_tol, reach=p.scene_reach, sure=p.scene_sure)
 
     def _new_movers(self, kit):
         from ..scene import MoverFollow
@@ -238,8 +239,8 @@ class Perceiver:
         return me
 
     def _exact(self) -> bool:
-        """The scene camera had the camera on the last tick: the minimap is then read only ~1 / s."""
-        return self.scene_cam is not None and self.scene_cam.found
+        """The scene camera surely had the camera on the last tick: the minimap is then read only ~1 / s."""
+        return self.scene_cam is not None and not self.scene_cam.weak
 
     def _locate(self, frame, obs, fresh: bool = False):
         """Minimap dot -> obs.dot; with a locator also our map position, platform and rope. The minimap canvas is
@@ -389,13 +390,14 @@ class Perceiver:
         bodies hide mobs, drawn over them). Not found: no camera, no mobs this tick (the tracks wait as they are)."""
         f, sc = self.facts, self.scene_cam
         me_s = (me[0] + me[2] / 2, me[1]) if me is not None else None
-        # the camera registered on the scene model (step 2.6), on the uploaded frame. Seed: the last camera; at the
-        # start (or after a map change) the minimap's (our map position - our screen position)
-        seed = self.world.cam.C
-        if seed is None and obs.map_pos is not None and me_s is not None:
+        # the camera registered on the scene model (step 2.6), on the uploaded frame: around its last place, and - at the
+        # start, lost, or not sure - around the minimap's (our map position - our screen position); our tag not seen: a
+        # lost one is swept for from our map position
+        seed = None
+        if obs.map_pos is not None and me_s is not None:
             seed = (obs.map_pos[0] - me_s[0], obs.map_pos[1] - me_s[1])
         ui = hud.ui_mask(frame.shape, self.minimap)
-        exact = sc.update(self.frame_u8, seed=seed, mask=ui)
+        exact = sc.update(self.frame_u8, seed=seed, mask=ui, dot=obs.map_pos if me_s is None else None)
         self._mark("scenecam")
         if exact is None:
             f.tags = tags.result()

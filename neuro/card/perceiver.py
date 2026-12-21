@@ -82,7 +82,8 @@ class CardPerceiver(Perceiver):
 
     def _new_camera(self, kit):
         from ..scene import SceneCamera
-        return SceneCamera(kit.scene, tol=space.TOL)
+        p = self.cfg.perception
+        return SceneCamera(kit.scene, tol=space.TOL, reach=p.scene_reach, sure=p.scene_sure)
 
     def _new_movers(self, kit):
         from .scene import CardMovers

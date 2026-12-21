@@ -79,6 +79,11 @@ class Perception:
     map_id: int | None = None       # Classic World map id (42 = Snail Hunting Ground III); None: recognised at F7
     scene_tol: int = 4              # scene camera (scene.SceneCamera, clean maps with `assets scene`): a landmark matches
                                     # within this many levels - native PNG frames are exact (+-4); the bench's JPEG 30
+    scene_reach: int = 64           # ... the minimap's camera is rough, never this many px off (53 at most, 12,700 looks):
+                                    # a lost scene camera is looked for this far around it (SceneCamera)
+    scene_sure: float = 0.5         # ... a match under this share could be another place's (one floor tile over: 0.31 at
+                                    # most; a game window over the scene leaves the true one 0.31-0.45): the minimap is
+                                    # then read every tick, and a match farther than scene_reach from it is refused
     scene_diff: bool = True         # scene camera found: D = frame - expected scene -> FrameFacts.patches (step 3.1;
                                     # nothing reads them yet); tolerance = scene_tol
     mover_samples: int = 4000       # scene.MoverFollow (PLAN-moving-scenery.md design 2): opaque pixels of a mover's
