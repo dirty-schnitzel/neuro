@@ -5,8 +5,8 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-21): PLAN-damage's D-6 is being read (its live run made); PLAN-card-hunt's step 2 can start; the dashboard waits for the user's pick of its next step
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: D-6 (closes PLAN-damage) -> PLAN-utility 2b-2 -> 2c -> step 3;** beside it PLAN-card-hunt (the hunt on the second PC) and the dashboard's step for it. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+## START HERE (2026-12-22): PLAN-damage is DONE; PLAN-utility waits for the movement plan session; PLAN-card-hunt's step 3 waits for the dashboard's step 11 (running)
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: the movement plan session (Fable, max) -> its first step in place of PLAN-utility step 3 -> 4, 5 -> the live 2b-2, 2c -> 6, 7;** beside it PLAN-card-hunt (the hunt on the second PC) and the dashboard. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -21,14 +21,14 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-21 00:07)
+### The plans now (by `/director` from the status blocks, 2026-12-22 00:30)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
-| 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | D-1 to D-5 done. **D-6 built and committed; its live run made 2026-12-21 (340 s, out of MP potions), being read.** After D-6 the plan is done | Whether the arena knows the lip | 12-20 |
-| 4a | **PLAN-utility** (`utility-build`) | Steps 1 to 2b-1c closed (2b-1c 2026-12-20). **Next: 2b-2** after D-6, then 2c, step 3, 4-7 | The Delinquent Rudolph; question 2 (rest) | 12-20 |
+| 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | **DONE 2026-12-21** (D-1 to D-6; reports in `docs/plans/damage/`). Its findings go to PLAN-utility's 2b-2 | Nothing | 12-21 |
+| 4a | **PLAN-utility** (`utility-build`) | 1 to 2b-1c done, 2b-2's offline pass done. **Step 3 is redone with the movement code: the movement plan session waits to start** (`docs/prompts/movement-plan.md`) | Start it (footage welcome: 20-30 min of Beeperz on Line 1 <Area 1>); six small decisions; the Delinquent Rudolph | 12-21 20:23 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | The first version and step 10 (the card hunt's seam) DONE 2026-12-20, in `utility-build`. No step open | Which next: step 7 (edit mode, now) or step 5's card half (after card-hunt step 2) | 12-21 00:10 |
-| 4e | **PLAN-card-hunt** (`card-hunt-build`) | Step 1 DONE 2026-12-20. **Step 2 can start** (Opus, high), then step 3 | Start step 2; its live rows: 30 minutes at this PC, the board free of D-6's run | 12-21 00:30 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | First version and step 10 done. **Step 11 (the hole holds the game window) running, in `card-hunt-build`.** Then step 5's card half, 7, 8, 9 | Step 11's 2-minute `record --card`; merge `card-hunt-build` into `dashboard-build`; pause or end a hunt when the window is lost; a hung bot | 12-21 19:45 |
+| 4e | **PLAN-card-hunt** (`card-hunt-build`) | Steps 1, 2, 2b, 2c done. **Step 3 (the 10-minute hunt) waits for the dashboard's step 11** | Start step 3 after step 11; Neuralz's profile at Lucky Seven 9 to commit | 12-22 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
 
 ### The order after them
@@ -57,15 +57,7 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   without a date: by-eye validation of every map (PLAN-data Sessions 2-3), the one gate list on the bank, the CPU mode.
 
 ## Open items (not scheduled; the detail is in the named file, or in HISTORY.md under the quoted words)
-- **Neuralz BANNED on the challenge server during the night of 2026-12-20/21** (the user, 2026-12-21: "caught"; exact time and message not recorded yet).
-  Checked on this PC (every file written 23:22-08:33, the processes): nothing sent keys to the second PC that night. The bot's own
-  presses there were only PLAN-motor's drills of 2026-12-20 with the user at the keys (M4a ~01:25, M4b ~12:00-12:40, M5 ~15:50,
-  jumps included); PLAN-card-hunt step 1 (23:09-23:22) only observed the user's play; then the character stood idle in Henesys
-  Hunting Ground II, if still logged in. The user's readings (2026-12-21), none separable from our data: the motor drills (a
-  machine-regular rhythm is visible in packet timing); AFK and reported by a player; a roaming GM at a bot spot, or an unanswered
-  Lie Detector (nothing watched PC2; what Classic World does then is unchecked); the setup's latency seen server-side (unlikely:
-  +90 ms only slows reactions, the 8 ms grid is under network jitter); the board still detectable on PC2 (it answers as a Logitech
-  receiver, 046D:C52B, `docs/arduino.md`; left open: the bootloader's 2341:0036 after a double reset, Windows' device history). For the paper (detection): add the ban's time and message, whether it was logged in, the account's total bot minutes.
+- **Neuralz BANNED on the challenge server during the night of 2026-12-20/21** ("involved in botting activities", blocked until 05:21 local on 12-21): the record, the candidate causes and what is open are in `docs/challenge-server-bans.md` (entry #1).
 - **Still open, the list moved to HISTORY.md ("2026-12-08 - open items: tracker findings, ideas from another bot,
   the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
   bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
