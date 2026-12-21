@@ -89,10 +89,11 @@ def main():
     errs = []
     for out in a.out:
         board = []
-        for p in sorted(out.glob("*_board.jsonl")):
-            board += jsonl(p)
-        got = check_board(board)
-        res["board"].append({k: (len(got[k]) if isinstance(got[k], list) else got[k]) for k in got})
+        for p in sorted(out.glob("*_board.jsonl")):     # (each program's alone: a killed one's last key has no release in
+            one = jsonl(p)                              #  its file - the dead-man let go with nobody left to note it)
+            board += one
+            got = check_board(one)
+            res["board"].append({"file": p.name, **{k: (len(got[k]) if isinstance(got[k], list) else got[k]) for k in got}})
         runs = [out] if a.host else sorted(p for p in out.iterdir() if p.is_dir())
         looks = {r: looks_of(r) for r in runs}
         alls = sorted(r["t"] for r in board if r.get("op") == "R")
@@ -129,7 +130,7 @@ def main():
                 last = hl[-1] if hl else None                  # (our place at the hunt's last look with us seen)
                 aft = [(t["timings"].get("us") or {}).get("x") for t in ticks if t["mode"] == "AFTER"]
                 aft = [x for x in aft if x is not None]
-                stand = aft[-1] if aft else (None if n is not None else stand)     # (a kill: the next run's first)
+                stand = aft[-1] if aft else stand       # (a kill, a stop with us not seen after it: the next run's first)
                 Lk = L if L is not None else next((t["timings"].get("L") for t in reversed(ticks)
                                                    if t["timings"].get("L")), None)
                 bound = None if Lk is None else v * (1.0 + Lk + 0.1) + 20
@@ -141,6 +142,7 @@ def main():
                        "stand_x": None if stand is None else round(stand, 1),
                        "moved_px": None if last is None or stand is None else round(abs(stand - last[1]), 1),
                        "bound_px": None if bound is None else round(bound, 1),
+                       "stand_from": "the looks after the end" if aft else "the next run's first look",
                        "after_spread_px": round(max(aft[15:]) - min(aft[15:]), 1) if len(aft) > 15 else None,
                        "last_look_arrival": last[2] if last else None,
                        "key_events_after_it": [(round(k["t"], 3), k["key"], k["down"]) for k in keys

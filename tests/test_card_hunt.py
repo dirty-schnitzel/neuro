@@ -140,7 +140,7 @@ def frames():
         yield t, buf                            # (its beat: a thread held up here is no card's fault)
 
 
-def serve(tmp_path, monkeypatch, script, owner="user", dash=None, **kw):
+def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: None, **kw):
     """The program with a hunt asked at the observing run's `f7_at`th look -> (rc, ctx, said, board lines, hands)."""
     ctx = Ctx(script, **kw)
     ctx.base = time.perf_counter()
@@ -181,7 +181,7 @@ def serve(tmp_path, monkeypatch, script, owner="user", dash=None, **kw):
     said = []
     rc = live.serve_card(tmp_path / "out", cfg, seconds=ctx.seconds, frames=frames(), view=False, maps=Maps(ctx),
                          say=said.append, rendezvous=tmp_path / "rv.json", hands=hands, alarm=lambda on: None,
-                         stop_alarm=lambda: None, dash_prefix=dash)
+                         stop_alarm=beeps, dash_prefix=dash)
     board = [json.loads(x) for x in (tmp_path / "board.jsonl").read_text(encoding="utf-8").splitlines()]
     return rc, ctx, said, board, hands
 
@@ -325,6 +325,27 @@ def test_a_lost_board_ends_the_hunt_by_the_guard_and_the_keys_are_this_pcs(tmp_p
     assert hands.owner == "pc1" and hands.lost
     run, ticks = hunt_ticks(tmp_path)
     assert "nothing is pressed again" in (run / "log.txt").read_text(encoding="utf-8")
+
+
+def test_the_alarm_of_a_lost_window_holds_up_neither_the_switch_nor_the_looks_after(tmp_path, monkeypatch):
+    """The HDMI cable, live 2026-12-21: the owner changed 1.5 s late, after the alarm's beeps, with no poll and no look."""
+    lost, played = [], []
+
+    def act(c, k):
+        if k == 20:
+            lost.append(time.perf_counter())
+            f = c.hunts[-1].finder
+            f.where = None
+            threading.Timer(1.0, lambda: setattr(f, "where", Finder.where)).start()      # (plugged in again)
+
+    def beeps():
+        time.sleep(1.5)
+        played.append(time.perf_counter())
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, after_L(None, 0, act), beeps=beeps)
+    h = ctx.hunts[0]
+    assert h.status.startswith("stopped by the guard: the game window is not seen"), h.status
+    assert switch_t(board, "the hunt ended")[0] - lost[0] < 0.3 and hands.owner == "pc1"
+    assert h.numbers["polls"]["gap_max_ms"] < 500 and played
 
 
 def test_the_brains_own_stop_gives_the_keys_back_as_they_were(tmp_path, monkeypatch):

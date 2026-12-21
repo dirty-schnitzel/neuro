@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import json
 import statistics
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -185,7 +186,8 @@ class Hunt:
         self.area, self.n, self.every = area, n, every
         if alarm is None:
             from ..runtime.runner import alarm
-        self.alarm = alarm
+        # (on its own thread: 1.5 s of beeps, and the switch, the polls and the looks after the end wait for no sound)
+        self.alarm = lambda: threading.Thread(target=alarm, name="stop-alarm", daemon=True).start()
         self.siren = siren
         self.hands, self.link = panel.hands, panel.link
         self.status: str | None = None
