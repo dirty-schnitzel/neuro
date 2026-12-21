@@ -57,6 +57,12 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   without a date: by-eye validation of every map (PLAN-data Sessions 2-3), the one gate list on the bank, the CPU mode.
 
 ## Open items (not scheduled; the detail is in the named file, or in HISTORY.md under the quoted words)
+- **Neuralz BANNED on the challenge server during the night of 2026-12-20/21** (the user, 2026-12-21: "caught"; exact time and message not recorded yet).
+  Checked on this PC (every file written 23:22-08:33, the processes): nothing sent keys to the second PC that night. The bot's own
+  presses there were only PLAN-motor's drills of 2026-12-20 with the user at the keys (M4a ~01:25, M4b ~12:00-12:40, M5 ~15:50,
+  jumps included); PLAN-card-hunt step 1 (23:09-23:22) only observed the user's play; then the character stood idle in Henesys
+  Hunting Ground II, if still logged in. The user's two readings: the motor drills, or AFK and reported - not separable from our
+  data. For the paper (detection): add the ban's time and message, whether it was logged in, the account's total bot minutes.
 - **Still open, the list moved to HISTORY.md ("2026-12-08 - open items: tracker findings, ideas from another bot,
   the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
   bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
