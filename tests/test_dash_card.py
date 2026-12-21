@@ -95,7 +95,7 @@ def test_the_corner_cut_is_said_and_a_cut_one_column_short_is_taken(ends):
     p.watch()
     f = _card_frame(2)
     cut = f[0:768, 554:1920]                                # the frame's top-right: 1366 columns only
-    assert p.card(cut, 3, 1.0, 554, 0, seen=False)
+    assert p.card(cut, 3, 1.0, 554, 0, seen=False, corner=True)
     got = fr.read()
     assert got["corner"] and (got["x"], got["y"]) == (554, 0)
     assert np.array_equal(got["cut"][:, :1366], cut)
@@ -170,17 +170,22 @@ def test_the_owners_tap_cuts_the_window_from_the_even_column_or_the_corner(ends)
     f = _card_frame(8)
 
     class Finder:
-        where = (263, 142)
+        where = held = None
     sh.finder = Finder()
-    sh.tap(1, 10.0, f.reshape(-1))
+    sh.tap(1, 9.9, f.reshape(-1))                           # before the first find: the corner
     got = fr.read()
-    assert (got["x"], got["y"], got["corner"], got["n"]) == (263, 142, False, 1)
+    assert (got["x"], got["y"], got["corner"], got["seen"]) == (554, 0, True, False)
+    assert np.array_equal(got["cut"][:, :1366], f[0:768, 554:1920])
+    Finder.where = Finder.held = (263, 142)
+    sh.tap(2, 10.0, f.reshape(-1))
+    got = fr.read()
+    assert (got["x"], got["y"], got["corner"], got["seen"], got["n"]) == (263, 142, False, True, 2)
     assert np.array_equal(got["cut"], f[142:142 + 768, 262:262 + 1368])
     Finder.where = None
-    sh.tap(2, 10.1, f.reshape(-1))
+    sh.tap(3, 10.1, f.reshape(-1))
     got = fr.read()
-    assert (got["x"], got["y"], got["corner"]) == (554, 0, True)
-    assert np.array_equal(got["cut"][:, :1366], f[0:768, 554:1920])
+    assert (got["x"], got["y"], got["corner"], got["seen"]) == (263, 142, False, False)       # lost: its place held
+    assert np.array_equal(got["cut"], f[142:142 + 768, 262:262 + 1368])
 
 
 def test_the_owner_says_its_program_and_phase_and_goes_at_its_end(ends):
@@ -273,7 +278,7 @@ def test_the_hole_shows_the_reason_a_bgr_block_or_says_the_corner(ends):
 
         class Pres:                                                    # what hole.Presenter tells the GUI
             form, got, error, note = "card", time.perf_counter(), "", ""
-            last = {"n": 1, "t": 0.0, "x": 554, "y": 0, "corner": True}
+            last = {"n": 1, "t": 0.0, "x": 554, "y": 0, "corner": True, "seen": False}
 
             def close(self):
                 pass
@@ -281,7 +286,15 @@ def test_the_hole_shows_the_reason_a_bgr_block_or_says_the_corner(ends):
         d.next_beat = None                                             # (the Status is shown on its beat: app.SLOW_S)
         d.tick()
         assert d.board.shows == "card" and d.board.gpu.isVisible() and not d.board.face.isVisible()
-        assert "not seen" in d.view.status()["hole"] and "not seen" in d.board.w["status"].model["hole"]
+        assert "corner" in d.view.status()["hole"] and "not seen" in d.board.w["status"].model["hole"]
+        Pres.last = {**Pres.last, "x": 263, "y": 142, "corner": False}  # lost after a find: its place held
+        d.next_beat = None
+        d.tick()
+        assert "not seen" in d.view.status()["hole"] and "last place" in d.board.w["status"].model["hole"]
+        Pres.last = {**Pres.last, "seen": True}
+        d.next_beat = None
+        d.tick()
+        assert d.view.status()["hole"] == ""
         Pres.got -= 0.9                                                # no fresh picture
         d.tick()
         assert d.board.shows == "face" and "no frame from the card program" in d.board.face.reason

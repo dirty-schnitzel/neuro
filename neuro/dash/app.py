@@ -342,7 +342,7 @@ class Dashboard:
 
     def hole(self, changed) -> None:
         """The hole's face: the card's picture while it comes, a BGR block's on Qt, else the reason; the Status says
-        when the game window is not seen (the corner's cut)."""
+        when the game window is not seen (its last place is held; the corner's cut before the first find)."""
         if self.board.face is None:
             return
         now, pres, note, reason = time.perf_counter(), self.presenter, "", ""
@@ -350,6 +350,8 @@ class Dashboard:
             shows = "card"
             if pres.last and pres.last["corner"]:
                 note = "the game window is not seen: the hole shows the card's top-right corner"
+            elif pres.last and not pres.last["seen"]:
+                note = "the game window is not seen: the hole shows its last place"
         elif now - self.bgr_t < FACE_S:
             shows = "bgr"
         else:
