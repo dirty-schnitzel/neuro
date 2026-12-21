@@ -4,9 +4,9 @@
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
 - **Updated:** 2026-12-21 (step 2c, during its live rows)
-- **Now:** step 2c built (84be29e), its tests met, its live rows met but two: a 2-minute hunt, and what Win / Tab / Backspace did on the second PC
+- **Now:** step 2c built (84be29e), its tests met, its live rows met but one: a 2-minute hunt (88.7 s was the longest)
 - **Running:** step 2c's executor
-- **Waiting on the user:** 1. a 2-minute hunt with no Control in it (`neuro play`) 2. the word on the three keys 3. where the false "out of stars" after Control is fixed (step 2c's report, "Found")
+- **Waiting on the user:** 1. a 2-minute hunt with no Control in it (`neuro play`), or the five hunts of 171 s accepted in its place 2. where the false "out of stars" after Control is fixed (step 2c's report, "Found")
 - **Blocked by:** nothing (the board and the card are shared with PLAN-damage D-6's live run: one at a time)
 - **Needs:** step 2c: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, the second PC's own mouse connected, the user 15 minutes
 - **Next:** step 2c (Opus, high; "Session prompts"), then step 3 (Opus, medium)
@@ -364,16 +364,19 @@ of at its end). No merge: `utility-build` had not moved.
 **G2c, live** (Neuralz; `runs\card_hunt\20261221_12*`; read by `tools/card_hunt/g2c_live.py` -> `...\card-hunt-plan\step2c\`)
 | Row | Number | |
 |---|---|---|
-| the dashboard fills the FHD monitor, no second game window | 1920x1080 at (-1920, 261), five starts; one odd moment, below | met |
+| the dashboard fills the FHD monitor, no second game window | 1920x1080 at (-1920, 261), four starts; one odd moment, below | met |
 | PC View opened and closed 3 times in a hunt | closed 4 times (once by its X), opened 3; the hunt went on 51 s after the last; the longest gap between looks within 1 s of any of them 33.7 ms | met |
-| a 2-minute hunt | the longest was 88.7 s: a false "out of stars" after Control, below | **OPEN** |
+| a 2-minute hunt | the longest was 88.7 s: a false "out of stars" after Control, below; five hunts, 171 s together | **OPEN** |
 | 0 overlaps; late ticks <= 1 % | 0 in 4,009 commands; 5 of 5,590, the worst hunt 0.21 % | met |
 | the game closed and reopened | not seen for 53 s, found at another place, observing again with no restart, a hunt after it | met |
-| Win, Tab, Backspace on the second PC | typed by the board, down and up: Win 7, Tab 5 (with Alt too), Backspace 5; what they did there: the user's word, to come | **OPEN** |
+| Win, Tab, Backspace on the second PC | typed by the board, down and up: Win 7, Tab 5 (with Alt too), Backspace 5; the user: "win, tab, backspace works" | met |
 | one USB pull, then Start | said at once, the owner `pc1`; Start brought the program back, no hunt by itself | met |
 | Exit | no neuro process, no key down, all four times | met |
 
-A real failed start came first: the board gave no answer (the second PC's side); the program ended with its reason, twice.
+A real failed start came first: the second PC had crashed, so the board gave no answer; the program ended with its reason, twice,
+and the user saw it in the dashboard's log. The user: "it worked flawlessly", "nothing looked odd", "PC View is exactly as requested,
+great"; and a test of their own: the whole second PC restarted with the dashboard open - with the game on a map again "it snapped
+right in".
 
 **Found, not fixed.**
 - **Control during a held shot can end the hunt with a false "out of stars" (since step 2; the brain's / the Motor's files, so not
