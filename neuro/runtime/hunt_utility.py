@@ -143,7 +143,7 @@ class Door:
             elif isinstance(a, Play):
                 side = SIDE[a.side]
                 intent = (G.Turn(side) if a.what == "turn"
-                          else G.JumpShot(side, a.moving, off=a.off, lead=a.lead) if a.what == "jump_shot"
+                          else G.JumpShot(side, a.moving, off=a.off, lead=a.lead, gap=a.gap) if a.what == "jump_shot"
                           else G.BackShot(side, a.off) if a.what == "back_shot"
                           else G.Jump(side, a.moving, lead=a.lead) if a.what == "jump"
                           else G.GroundShot(side) if a.what == "ground_shot" else G.HeldShot(side, a.casts, False))

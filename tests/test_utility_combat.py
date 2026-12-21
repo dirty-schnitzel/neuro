@@ -792,6 +792,69 @@ def test_room_for_a_moving_hop_is_judged_from_where_it_will_take_off():
         assert ("moving jump-shot left" in names(c, s)) == offered, lead
 
 
+def final_rig(graph, seed=1):
+    """(the Combat goal, its Look, the registry, the hands' library) of the arena's final state (Speed 140, Jump 120,
+    Haste and the Booster: the 0.6 s tier) with the Motor's real style, on a floor."""
+    from arena import final_profile
+    cfg = Config()
+    f = F.base(cfg)
+    prof = final_profile()
+    F.add_profile(f, prof, active=("Haste", "Claw Booster"))
+    f.put(f"mob.{KIND}.body_box", [-30, -40, 30, 0], "px around the feet", "test")
+    f.put(f"mob.{KIND}.exp", 10, "", "test")
+    lib = Library.load(style_mod.STYLES / f"{cfg.utility.hands}.json", seed=seed)
+    c = Combat(combat_style(), cfg, off(), f, prof, 1.0, lib)
+    look = Look(f, prof, graph=graph)
+    look.off_of, look.hand_of = c.ahead, c.gaps
+    return c, look, f, lib, prof
+
+
+def test_a_moving_hop_after_the_swing_keeps_its_room_with_the_gap_the_hands_draw():
+    """2b-2's list (PLAN-damage D-2: the final state, seed 4, 245 s - a gap drawn at 0.70 s with the walk key down
+    walked 140 px and the hop landed past the floor's end): handed over in a swing with the walk key down, a moving
+    jump-shot walks from the swing's end through the hands' gap to its take-off. `_room` judges that take-off at the
+    hands' MEDIAN gap (`x_off`); the Motor draws one of the user's own - at the final state's tier up to 0.6975 s,
+    112 px more walk. With the floor's end near, the Play carries the span of the user's gaps that keep the room - a
+    hop + the margin from the take-off - and the Motor draws inside it; with the end far there is no span."""
+    from neuro.runtime.hunt_utility import Door
+    t, busy = 10.6, body(swing_until=10.75)
+    down = [{"t": 10.3, "key": "right", "down": True}]
+    c, look, f, lib, prof = final_rig(Floor(hi=5000.0))
+    v, lag, hop, edge = f["us.walk_speed"], f["us.takeoff_lag_s"], f["us.hop_px"], COMBAT["edge_px"]
+    s = see(look, t, [a_mob(1, 1200.0)], keys=down, expect=busy)
+    g = c.gaps(s.f)
+    assert s.walk == 1 and s.x_cast == 1000.0
+    assert s.x_off[1] == pytest.approx(1000.0 + v * (g["move"] + lag))     # the take-off at the median gap
+    assert pick(c, s, "moving jump-shot right").data.get("gap") is None     # the end far: the free draw, as before
+    pool = lib.pool("jump_shot", s.f.swing_s, {"walk": 1, "after": "shot"})
+    end = s.x_off[1] + hop + edge + 1.0                                     # `_room` passes by 1 px
+    limit = g["move"] + 1.0 / v                                             # the longest gap that keeps that room
+    assert pool.hi["gap"] > limit + 0.5                                     # the user's own reach 0.6975 s
+    c, look, f, lib, prof = final_rig(Floor(hi=end))
+    s = see(look, t, [a_mob(1, 1200.0)], keys=down, expect=busy)
+    o = pick(c, s, "moving jump-shot right")                                # still offered
+    acts = []
+    c.take(s, o, acts)
+    play = next(a for a in acts if isinstance(a, Play))
+    assert play.what == "jump_shot" and play.moving and play.anchor == "free"
+    gaps = []
+    for seed in range(40):                                                  # the Motor's draws, as the arena's
+        lib = Library.load(style_mod.STYLES / f"{Config().utility.hands}.json", seed=seed)
+        now = [0.0]
+        m = Motor(lambda k, up: None, lambda: True, Humanizer(0.0, seed), Humanize(seed=seed), clock=lambda: now[0],
+                  style=lib, roles=G.roles_of(prof), facts=f, period=1 / 30)
+        m.keys.repeat = None
+        m.hold({"right"})
+        run_to(m, now, 0.3)
+        m.play(G.GroundShot("right"))                                       # a swing runs, the walk key down
+        p = dataclasses.replace(play, handle=None)
+        Door(m, combat_style(), off()).do([p], None)
+        assert not p.handle.refused
+        gaps.append(p.handle.gap)
+    assert max(gaps) <= limit + 1e-9, (max(gaps), limit)
+    assert min(gaps) >= 0.0 and len(set(round(x, 4) for x in gaps)) > 10   # the user's, varied - not one number
+
+
 def test_a_jump_in_place_with_a_walk_key_down_or_planned_needs_a_hops_room():
     """2b-1b item 4 (2b-1's live run, 29.86 s: a doubt turn tap, right key 29.686-29.815 s, the jump key of a
     "jump-shot in place right" 0.04 s after it at x 531 - 80 px travelled, past the floor's end at x 564): a jump made

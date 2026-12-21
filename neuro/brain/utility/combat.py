@@ -32,7 +32,14 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                       floor goes on one hop + the margin on s FROM WHERE THE HOP
                       WILL TAKE OFF (`_room` from the Situation's `x_off`: our x + what a walk key that is down
                       carries us on after a swing + what the gesture itself walks before its take-off - the walk
-                      key's lead before the jump key and the take-off lag; no moving jump off the floor's end)
+                      key's lead before the jump key and the take-off lag; no moving jump off the floor's end).
+                      THE GAP DRAWN TO FIT THE FLOOR (`_gap`; PLAN-utility 2b-2, PLAN-damage D-2's fall): handed over
+                      in a swing or a flight with that side's walk key down, we walk from the free moment through the
+                      hands' gap to the jump key, and `x_off` holds their median gap - the Motor draws one of the
+                      user's own, up to 0.70 s at the 0.6 s tier (+112 px at the final state's walk). With the floor's
+                      end near, the span of gaps that keep a hop + the margin from the take-off goes with the `Play`,
+                      and the Motor draws one of the user's instances inside it (the crossing's lead does the same);
+                      with the end far, none - the draw is as ever. No offer is taken away
         a jump with a walk key about   a jump-shot that must TURN first needs a hop's room on s too: its own turn
                       tap can still be down at the jump key, and then it travels a hop (PLAN-motor M3's finding).
                       So does a jump-shot in place made while a walk key is down or planned and not yet let go (the
@@ -312,10 +319,11 @@ def hand_gaps(lib, swing: float, st: dict) -> dict:
     draws a turning jump-shot's / ground shot's own walk tap from (the ones that press the walk key inside the gesture
     and let it go), that key's down before the gesture's anchor and its up after it (a ground shot's: the Situation's
     `turn_walk` takes the median of what each walks; a jump-shot's: `Combat.tap` picks among them); with no style:
-    none."""
+    none. `move_span` = (the least, the largest) gap the Motor can draw for a moving jump-shot after a shot - its pool's
+    range, which its smoothing keeps every draw inside (None: no style)."""
     out = {"stand": st.get("gap_s", 0.12), "move": st.get("gap_s", 0.12), "ground": st.get("gap_s", 0.12),
            "back": st.get("gap_s", 0.12), "off": st.get("off_s", 0.06), "back_off": st.get("off_s", 0.06),
-           "lead": 0.0, "react": st.get("gap_s", 0.12), "turn": {"jump": (), "ground": ()}}
+           "lead": 0.0, "react": st.get("gap_s", 0.12), "turn": {"jump": (), "ground": ()}, "move_span": None}
     if lib is None:
         return out
     out["react"] = lib.reaction_median()
@@ -333,6 +341,8 @@ def hand_gaps(lib, swing: float, st: dict) -> dict:
         own = [i["gap"] for i in items if i.get("after") == "shot" and "gap" in i]
         if own:
             out[name] = max(0.0, statistics.median(own))
+        if name == "move" and p is not None and "gap" in p.hi:
+            out["move_span"] = (p.lo["gap"], p.hi["gap"])
         if name in ("stand", "back") and items:
             out["off" if name == "stand" else "back_off"] = statistics.median(i["off"] for i in items if "off" in i)
     return out
@@ -753,6 +763,18 @@ class Combat(Goal):
         end = s.floor_hi if side > 0 else s.floor_lo
         return end is None or (end - (s.x_cast if x0 is None else x0)) * side >= (f.hop_px or 0.0) + self.st["edge_px"]
 
+    def _gap(self, s, side: int, f, g: dict) -> tuple | None:
+        """THE GAP DRAWN TO FIT THE FLOOR (the module's text, the moving jump): handed over in a swing or a flight with
+        that side's walk key down, the walk goes on from the free moment through the hands' gap to the jump key, and
+        `x_off` (what `_room` judged) holds their median gap. -> the span of gaps (s) that keep a hop + the margin of
+        floor from the take-off, when the hands can draw a longer one; None: any of theirs keeps it."""
+        end = s.floor_hi if side > 0 else s.floor_lo
+        span = g.get("move_span")
+        if end is None or span is None or s.walk != side or s.t >= s.free_at or not f.walk_speed:
+            return None
+        hi = g["move"] + ((end - s.x_off[side]) * side - (f.hop_px or 0.0) - self.st["edge_px"]) / f.walk_speed
+        return (span[0], hi) if hi < span[1] else None
+
     def _punches(self, s, side: int, x0: float | None = None) -> bool:
         """A cast from the ground to that side would punch (the module's text, THE PUNCH ZONE): a seen live mob at
         the floor's height - the Situation's `level`, either side; not the star's band, which begins beyond most
@@ -823,10 +845,12 @@ class Combat(Goal):
                             punches = self._punches(s, side)
                         if punches:
                             continue
+                gap = None
                 if shot.jump and not shot.back:     # a jump that travels, or may: the floor's end
                     if shot.moving:
                         if not self._room(s, side, f, s.x_off.get(side)):
                             continue
+                        gap = self._gap(s, side, f, g)
                     elif (turn and not self._room(s, side, f)) or (s.drift and not self._room(s, s.drift, f)):
                         continue
                 depth = aim.depth if aim is not None else s.depth(i, xs, s.floor_y, side)
@@ -855,7 +879,7 @@ class Combat(Goal):
                                  "gain0": gain + rho * saved, "touch": touch, "kind_habit": kind_habit,
                                  "side_habit": side_habit, "ctx": f"{prev}|{mov}|{first}|{band}",
                                  "x": float(xs), "x_end": float(end), "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
-                                 "lead": tap.lead if turns and tap is not None else None})
+                                 "lead": tap.lead if turns and tap is not None else None, "gap": gap})
                 out.append(o)
         # THE SIDE FIRST, THEN THE KIND: within a side the most usual kind carries the side's habit whole
         for side in (-1, 1):
@@ -1273,7 +1297,7 @@ class Combat(Goal):
         if not shot.jump and self._plant(s, option):
             what, casts = "held_shot", 2
         self.last = Play(what, side, shot.moving, "free" if s.t < s.free_at else None, casts, self.name, off=d["off"],
-                         lead=d["lead"])
+                         lead=d["lead"], gap=d.get("gap"))
         self.drawn = (option.name, d["target"])
         self.hold_planned, self.hold_done = (casts, 0) if what == "held_shot" else (0, 0)
         acts.append(self.last)
