@@ -1,15 +1,16 @@
 # PLAN-dashboard: Step 6a
 
 Moved word for word from `PLAN-dashboard.md` (lines 865-932 of it) on 2026-12-20. Not edited after the move: `python tools/claude/file_step.py --verify` on this file checks it.
+Edited once, 2026-12-21, on the user's word: the path of a deleted output folder removed, the sha256 renewed.
 
-sha256: c2da076e89a67f4602000374f9ff8f1ba9c73cf28cca6aadaa2ff9a587258c88
+sha256: 64e54a7a24d704b8b013dc24a1dc983fd91929666a57a47a91b19efdcb7147f4
 
 <!-- moved text below, word for word -->
 ### Step 6a (2026-12-20): DONE on `dashboard-build` (c7a2cec + the gate tools); G6a.3 missed on two rows, accepted as measured by the user
 Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step6a\` (`channel.json` G6a.1; `picture.json` + `picture_x34*_*.png`
 G6a.2, earlier tries in `picture_try1..3\`; `delay.json` G6a.3, the first try in `delay_try1\`; `live\<arm>\arm.json`
-G6a.4-G6a.6, `live\g6a8\g6a8.json` + `hole_*.png` / `column_*.png` G6a.8, its first runs in `live\g6a8_1\`,
-`live\g6a8_disconnected\`). Tools, each docstring its command: `tools\dash\card\gate_6a.py` (`channel`, `picture`,
+G6a.4-G6a.6, `live\g6a8\g6a8.json` + `hole_*.png` / `column_*.png` G6a.8, its first run in `live\g6a8_1\`).
+Tools, each docstring its command: `tools\dash\card\gate_6a.py` (`channel`, `picture`,
 `delay`), `tools\dash\card\gate_6a_live.py` (`serve_dash`, `serve_own`, `record_dash`, `record_own`, `g6a8`).
 - **What was built:** `channel.py`: the `frame` block's card form (the length word = the form: `F_BGR` / `F_CARD`, +
   `F_CORNER`; tick = the card frame's number, time = its arrival, a / b = the window's x / y; the block keeps its size),
