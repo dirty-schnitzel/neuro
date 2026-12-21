@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-22 (the manager)
-- **Now:** step 3 (the 10-minute hunt) waiting to start, after PLAN-dashboard step 11; steps 1-2c are done and filed
+- **Updated:** 2026-12-22 (the manager: step 2d added)
+- **Now:** step 2d (Record, Rec stop and the Lie Detector in `neuro play`) waiting to start, after PLAN-dashboard step 11; steps 1-2c are done and filed
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 3's executor once step 11 is done 2. its hunt: 10 minutes, stars and potions, no Control 3. Neuralz's profile at Lucky Seven 9 committed (uncommitted in the worktree since 2026-12-21 19:47)
+- **Waiting on the user:** 1. start step 2d's executor once step 11 is done 2. before 2d's live rows: the game's face expressions moved off F5 / F6 3. Neuralz's profile at Lucky Seven 9 committed (uncommitted since 2026-12-21 19:47) 4. step 3 after 2d: 10 minutes, stars and potions, no Control
 - **Blocked by:** PLAN-dashboard step 11 (the hole holds the window's place; the scene camera found again by the minimap): its executor works in this worktree, uncommitted - no bot run here until it ends
-- **Needs:** step 3: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, stars and potions for 10 minutes, the user 15 minutes
-- **Next:** step 3 (Opus, medium; "Session prompts")
+- **Needs:** step 2d, then step 3: the card free, the board on its port, Neuralz on the y -325 floor, the user 15 minutes each
+- **Next:** step 2d (Opus, high), then step 3 (Opus, medium); both in "Session prompts"
 - **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2; its window once measured 3840x2160 for 5 s, cause not known: step-2c.md), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
 - **Done:** steps 1, 2, 2b, 2c (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
@@ -42,6 +42,7 @@
   the shared body, no host live run (C8); 8 the two names for the dashboard ("For the dashboard's manager", item 1) -
   "yes I approve 1-8 explicitely".
 - **`card-hunt-build` is merged into `utility-build` after step 3 (the user, 2026-12-22: "yes, record the merge into utility-build after step 3"):** PLAN-utility's live gates and PLAN-dashboard step 5's card half need its code.
+- **Step 2d, approved by the user 2026-12-22 ("Start the plan"):** Record, Rec stop, F5 / F6 and the Lie Detector clip in `neuro play`, as on the host (C10; the user: "all buttons should work in neuro play just like in the other mode"). It replaces C4's "Recording is not in this program", "Not in this plan"'s recording and item 2's dimmed Record. Late ticks up to 5 % while a recording runs (the user; "if it's really problematic we can drop this"). Mark and Mode (platform mode) unavailable: OK (the user).
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
@@ -136,7 +137,7 @@ is `user` (they would be typed on the second PC), let through otherwise. They an
 - The Lie Detector: every key up, the siren, the hunt ends, the owner is `user`.
 - The guard false in a hunt (C6), Abort (C7): the hunt ends with the owner `pc1`.
 Mark and Mode work outside a hunt as on the host: Mark adds or removes the graph node we stand on. A hunt writes its own
-run folder, as on the host. Recording is not in this program (`rec_start` / `rec_stop` are dropped with a line).
+run folder, as on the host. ~~Recording is not in this program (`rec_start` / `rec_stop` are dropped with a line).~~ Replaced by step 2d (C10, 2026-12-22).
 
 **C5. The card's lateness in the loop.** The loop is M4b's (`motor_card._live`): a frame's time handed on is its arrival
 less L; `Motor.lateness` already makes the Motor right (an expectation waits L longer, the tick's own time is counted from
@@ -208,12 +209,29 @@ it (stop rule 6).
 - **Win, Tab and Backspace** are forwarded like the other keys (`CODES` has none of the three today), up at every switch.
 - **The screen:** the dashboard opens on the monitor of exactly 1920x1080, without one on the main monitor; `--screen` overrides.
 
+**C10. Recording in the card program (step 2d; the user, 2026-12-22).**
+- **Record and Rec stop** (and F5 / F6, caught by the hook like F7-F10: never in the game; the user moves the game's face expressions off
+  them) work in every state: observing, waiting for the game window, in a hunt, in Control. Rec stop ends the recording only: a hunt
+  goes on, Control stays. A recording spans hunts started and stopped, Control on and off, the window lost and found. One at a time.
+- **What it writes:** what `record --card` writes (every card frame at 60 a second lossless, `frames.jsonl`, `window.jsonl`, `crc.npy`,
+  `session.json`), from the program's own reader by a tap like `record --card`'s `tape()`, into the bank's `card\` folder.
+  `keys.jsonl` holds the bot's keys (the Motor's) and the user's (the hook's), each with its owner; the facts list the hunts and
+  Control periods inside it. **A recording in which a hunt ran gets the label `bot` by itself** (the user: "ok recommendation taken").
+- **The Lie Detector** is always recorded by `neuro play`, in every state, hunting or not (the user: "Lie detector should be always
+  recorded by neuro play, at all times even when not hunting"), as serve does: a clip of its own into the bank's lie folder until its
+  window is gone, beside the siren and the hunt's stop as today; during a manual recording it goes into that one (serve's rule,
+  2026-12-04). Tests only: "It's not live testable so do it with only internal tests".
+- **Exit or a lost board while recording:** the recording closed and complete before the program ends.
+- **Buttons:** `offered()` gives Record and Rec stop to the card program; every other button of `neuro play` checked against serve
+  on the host, a non-working one reported with a fix proposed. Mark and Mode (platform mode) stay unavailable (the user: OK).
+- **The risk:** lossless 1920x1080 at 60 a second has never run beside the perception and a hunt: measured first on the stand-ins.
+
 ## For the dashboard's manager (the one list; nothing of it is made by this plan but by step 2c, C9)
 1. `channel.KINDS` gets `control` (argument `on` / `off`; empty = switch) and `channel.PHASES` gets `control`, both appended.
    Needed before step 2 starts.
 2. `about` gets two keys from this program: `keys` = `bot` / `user` / `pc1` (the Control button is lit on `user`) and
    `hunts` = true (this owner can hunt: Hunt, Stop, Mark, Mode, Flag, Abort, Control, Exit are offered; Record and Rec stop
-   stay dimmed). **Abort is not offered: replaced by the user's decision (PLAN-dashboard, step 10) - the Control button
+   stay dimmed - offered from step 2d, C10). **Abort is not offered: replaced by the user's decision (PLAN-dashboard, step 10) - the Control button
    sits in Abort's place; the bot's `abort` command stays, tried with `tools/dash/client.py`.**
 3. The snapshot in a hunt is the host's (`link.tick`: the status, `u`, the keys, the EXP, the parts) with `timings.arrival`,
    `L` and `age_ms` - **`L` (seconds) and `age_ms` at the snapshot's TOP level: the dashboard reads them there, and
@@ -238,6 +256,7 @@ Hunt, Stop, Mark, Mode, Flag, Control, Exit, and item 4 is not built; the `abort
 | **2** | C4-C8: the hunt on the card's loop (`neuro/card/hunt.py`), the shared body, `Situation.late`, L in a hunt, the guard, the Lie Detector's stop, the commands, Abort | **G2.** Tests: the loop on M4b's stand-ins - hunt, Control on and off, Stop, a Lie Detector, the guard false, `abort` - no two owners down in the board's commands, nothing written for 2 s after each stop; the host unchanged (the three checks of C8). Live, a 5-minute hunt started by F7: Control 5 times by Print Screen - 0 overlaps in `board.jsonl`, the hunt goes on after each; with `tools/dash/client.py` in the dashboard's place: `hunt`, `control` on / off, `stop`, and `abort` 3 times with a walk key down - the all-up within 0.07 s of the command, standing 0.5-2.5 s after; the process killed once - moved no more than M4b's bound; the adapter's USB plug pulled 3 times and the HDMI cable once in a hunt - M4b's bounds, the owner `pc1`, nothing pressed after; the logged `x_cast` against where we are seen at the cast, moving casts (n >= 30): median absolute error <= 4 px | Opus, high. The card, the board, the user 30 minutes; item 1 of the dashboard's list |
 | **2b** | C5b: a hunt with no start jumps - L from the last hunt's value, corrected by the jumps in play | **G2b.** Tests: the correction on recorded jumps (`lag.json` rec1, 234; the long hunt `20261221_090354_card_hunt_2`, 51) from starts of 55, 66 and 86 ms - after 25 cases p90 of |L - the run's own median| <= 12 ms; on the stand-ins, a true L of 85 ms with a start of 65 - L within 5 ms after 40 cases and `us.takeoff_lag_s` within 10 ms of 0.038 s (not counted twice), no step over 1 ms a look, no time handed on going back; a mob's hit is no case; the two stops of C5b; the last value read, written, and missing; the host unchanged (`same_decisions.py`). Live, a 5-minute hunt by F7 on the y -325 floor, then a second start of 1 minute: no jump before the brain's first step, that step within 2 s of F7; the second hunt starts at the first's final L; that final L within 10 ms of the median of the hunt's own cases (n >= 20, else the hunt is made longer); 0 overlaps, late ticks <= 1 %; the user's word that the start looks natural. Reported: L over the hunt, `x_cast` | Opus, high. The card, the board, the user 15 minutes |
 | **2c** | C9: `neuro play`, the bot program as the dashboard's child, PC View, Win / Tab / Backspace, the dashboard on the FHD monitor | **G2c.** Tests: one start gives one bot program; attach; a failed start shown; Exit, and a hung program killed; Start after an end; PC View on / off / closed in a hunt, and the hunt goes on; the three keys down, up and released at a switch; the screen's choice; the host unchanged (`same_decisions.py`). Live: `neuro play` gives a dashboard filling the FHD monitor and no second game window; a 2-minute hunt with PC View opened and closed 3 times - the hunt goes on, 0 overlaps, late ticks <= 1 %; the game closed on the second PC and reopened by the user through PC View, Control and its mouse - the program finds it again with no restart, Win, Tab and Backspace each work there; one USB pull, then Start brings the program back; Exit leaves no neuro process and no key down | Opus, high. The card, the board, the user 15 minutes |
+| **2d** | C10: Record, Rec stop, F5 / F6 and the Lie Detector clip in `neuro play`; every button checked against the host | **G2d.** First, on the stand-ins: the encoder and 30 looks a second together - late ticks <= 5 %, else stop with the numbers. Tests: rec_start / rec_stop in each phase; a recording across a hunt's start and stop, Control on and off, the window lost and found - frame numbers contiguous; Exit while recording - complete files; every key in `keys.jsonl` with its owner; the label `bot` when a hunt ran; a Lie Detector on recorded card frames (observing, in a hunt, in Control, in a manual recording) - its clip, or into the running recording, ended when its window is gone (tests only); the host unchanged (`same_decisions.py`). Live, a 3-minute recording from the dashboard (observing, Hunt, Control on and off, Stop, Rec stop): 0 frames dropped by the encoder, late ticks <= 5 % while recording, 0 overlaps in `board.jsonl`, every frame's read-back matches its CRC (`tools/perc/frames.py`), the bot's and the user's keys both in `keys.jsonl`, F5 / F6 work and never reach the game, the user's word that every button works | Opus, high. The card, the board, the user 15 minutes; the face expressions off F5 / F6 |
 | **3** | Nothing new: the 10-minute hunt, read by the `run-analyst` | **G3.** One hunt of 600 s on Henesys Hunting Ground II's y -325 floor (step 2: mobs on it), started by the dashboard's Hunt button if it exists by then, else F7: no stop of the program's making (the guard, an error, the tracker, a key without its effect twice in a row), 0 overlaps in `board.jsonl`, nothing down at the end, late ticks <= 1 %, the board's line 0 refused and dead-man 0. A stop of the brain's own (out of stars, HP) is not the program's: the cause is removed and the hunt made once more. **Reported, not gated:** PLAN-utility's live rows of steps 1 and 2 and PLAN-damage D-4's table beside their host values, L, the `x_cast` error, the share of kills judged ours, the lost-tag share, EXP; then the action items | Opus, medium. The card, the board, the user 15 minutes; stars and potions for 10 minutes |
 
 ## Stop rules
@@ -249,7 +268,7 @@ Hunt, Stop, Mark, Mode, Flag, Control, Exit, and item 4 is not built; the `abort
 5. A change needed in the dashboard's files (`neuro/dash/`: the app, the widgets, the channel's names) or in the card's
    perception: listed for that plan, not made. The exceptions: C1's sort on the load path, which
    changes no value; and step 2c (the user, 2026-12-21): `neuro/dash/`'s `app.py`, `widgets.py`, `view.py` and `channel.py` (one
-   command's name added at the end).
+   command's name added at the end); and step 2d (the user, 2026-12-22): `app.py`'s `offered()` for Record and Rec stop.
 6. `same_decisions.py` reports a changed decision on the host, or the hunt's body does not come out of `hunt_utility()`
    mechanically: stop; the fallback (the host's file untouched, the card's loop a copy) is the user's word.
 7. Before anything on the real card the executor asks the user that nothing holds it, names what the second PC needs as
@@ -271,7 +290,7 @@ Hunt, Stop, Mark, Mode, Flag, Control, Exit, and item 4 is not built; the `abort
   with the inventory left open the bot would aim at them - to mask, or the hunt refuses to resume while it is seen.
 
 ## Not in this plan
-Recording from the hunting program; a reconnect to a lost board; the mouse forwarded (later: the user); reactions fitted for the
+A reconnect to a lost board; the mouse forwarded (later: the user); reactions fitted for the
 card (PLAN-utility step 6); floors and looking for mobs (PLAN-utility step 3: the hunt stays on the floor it starts on).
 
 ## Session prompts (each: `/goal` on its gate; ends with the `handoff` skill; the plan's state goes into this file)
@@ -322,6 +341,8 @@ Mind:
 Order: tests first; the command and the child's life; the screen; PC View; the three keys; then the live rows. Before anything on the real card: ask the user that nothing holds the card or the board (PLAN-damage D-6's live run uses the same board). Give the second PC's needs as one list: Neuralz on Henesys Hunting Ground II's y -325 floor, 1366x768, the minimap open, chat minimized and no chat box open, stars and potions, its own mouse connected. Say where the user's typing goes in each state (Control on: into the second PC; Alt+Tab and Win too), and that they should not type into the Claude window during a hunt.
 
 Stop rules 1-7. Report G2c's rows with numbers as "Step 2c, the report" at the end of the plan, commit the plan file alone (git commit -- PLAN-card-hunt.md) and push; end with the handoff skill.
+
+**Step 2d (Opus, high).** You are the executor of PLAN-card-hunt.md step 2d on `card-hunt-build`, in the worktree .claude/worktrees/card-hunt-build. First check that PLAN-dashboard step 11's executor has finished (`git status`: no uncommitted work of its own here; else stop and ask the user); merge `origin/utility-build` in if it moved and run `tools/dash/same_decisions.py` on the merged host. Read the status block, "Decisions in force", C1, C4, C9, C10, G2d and stop rules 1-7. Code: `neuro/card/record.py` (`record_card`, `tape()`, `CardVideo`), `neuro/card/live.py` (the program, its commands, the Lie Detector's siren), `neuro/card/hunt.py`, `neuro/card/hands.py` (the hook, the keys it catches), `neuro/runtime/runner.py` (serve: `Tape`, `_lie_clip`, `_lie_taped`, one recording at a time) and `neuro/runtime/record.py` (`record_lie`), `neuro/dash/app.py` (`offered()`). Order: the encoder beside 30 looks a second on the stand-ins (over 5 % late: stop with the numbers); the list of every button in `neuro play` against serve on the host; tests first; the recording; the keys with their owner and the label `bot`; F5 / F6 in the hook; the Lie Detector clip; `offered()`; then the live rows. Before them: ask the user that nothing holds the card or the board and that the face expressions are off F5 / F6; give the second PC's needs as one list (Neuralz on Henesys Hunting Ground II's y -325 floor, 1366x768, the minimap open, chat minimized and no chat box open, stars and potions); say where the user's typing goes in each state. Stop rules 1-7. Report G2d's rows with numbers as "Step 2d, the report" at the end of the plan, commit the plan file alone and push; end with the handoff skill.
 
 **Step 3 (Opus, medium).** You are the executor of PLAN-card-hunt.md step 3 on `card-hunt-build`. Nothing is built. Ask
 the user for stars and potions for 10 minutes and that nothing holds the card; `python -m neuro play`; the
