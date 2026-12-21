@@ -61,8 +61,11 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   Checked on this PC (every file written 23:22-08:33, the processes): nothing sent keys to the second PC that night. The bot's own
   presses there were only PLAN-motor's drills of 2026-12-20 with the user at the keys (M4a ~01:25, M4b ~12:00-12:40, M5 ~15:50,
   jumps included); PLAN-card-hunt step 1 (23:09-23:22) only observed the user's play; then the character stood idle in Henesys
-  Hunting Ground II, if still logged in. The user's two readings: the motor drills, or AFK and reported - not separable from our
-  data. For the paper (detection): add the ban's time and message, whether it was logged in, the account's total bot minutes.
+  Hunting Ground II, if still logged in. The user's readings (2026-12-21), none separable from our data: the motor drills (a
+  machine-regular rhythm is visible in packet timing); AFK and reported by a player; a roaming GM at a bot spot, or an unanswered
+  Lie Detector (nothing watched PC2; what Classic World does then is unchecked); the setup's latency seen server-side (unlikely:
+  +90 ms only slows reactions, the 8 ms grid is under network jitter); the board still detectable on PC2 (it answers as a Logitech
+  receiver, 046D:C52B, `docs/arduino.md`; left open: the bootloader's 2341:0036 after a double reset, Windows' device history). For the paper (detection): add the ban's time and message, whether it was logged in, the account's total bot minutes.
 - **Still open, the list moved to HISTORY.md ("2026-12-08 - open items: tracker findings, ideas from another bot,
   the rename"):** the tracker's findings of steps 4b, 5 and 5b (PLAN-tracker's step reports); the ideas from another
   bot, each for its phase (the user, 2026-11-22; the wide maps' agreeing patches below); the rename's leftovers.
