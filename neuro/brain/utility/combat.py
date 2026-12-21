@@ -120,8 +120,11 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       THE APPROACH IS KEPT (`_approaching`): once drawn it is an action under way, like a jump - its side and its
       drawn distance stand while its mob is seen, alive, on our floor and beyond that distance. Until then tier 2
       chooses nothing while no NEW shot is offered - a shot at a mob that was on offer when the approach was chosen
-      (`passed`) has been weighed against it already - and when one is (another mob came into a box) it chooses
-      between the shots and going on: the wait and the other side's approach are not offered. With its mob gone,
+      (`passed`) has been weighed against it already - and while its walk, priced on every tick from the places as
+      they are now (to its mob's present place), reaches no more surviving mobs than it was chosen with (`priced`: a
+      target that walks away lengthens the walk, a mob walks into it - `damage_d6` 195.86 s: the target walked 64 px
+      away, the walk followed it 218 px into a Stump its shots had been passed over for); when either changes it
+      chooses between the shots and going on: the wait and the other side's approach are not offered. With its mob gone,
       or at the drawn distance, every option is offered again. (Drawn again on every tick of a free body, a wait,
       the other side or a shot passed over a tick before won within a few ticks: the walk key was tapped - the live
       run of 2026-12-11.)
@@ -368,6 +371,7 @@ class Combat(Goal):
         self.walk = 0                           # the walk key we asked down
         self.approach = None                    # (mob id, the shooting distance drawn for it, in units of the reach)
         self.passed: set = set()                # the shot targets this approach was chosen over (no choice again for them)
+        self.priced = 0                         # ... and the touches its walk was priced with then (more: chosen again)
         self.hold_planned = self.hold_done = 0  # a planted key: the casts it is down for, the ones begun
         self.opts: list = []                    # this tick's options (the open loop reads them)
         self.lines: list = []                   # the expectations' lines, for the hunt's log (drained by it)
@@ -1176,8 +1180,10 @@ class Combat(Goal):
                 return False
             self.step = None
         if self._approaching(s) is not None and not any(
-                o.data["do"] == "shot" and o.data["target"] not in self.passed for o in self.opts):
-            return False                        # an approach under way and no new shot: nothing is chosen again
+                (o.data["do"] == "shot" and o.data["target"] not in self.passed)
+                or (o.data["do"] == "approach" and o.data["touch"] > self.priced) for o in self.opts):
+            return False                        # an approach under way, no new shot, its walk no worse: nothing is
+        #                                         chosen again
         return not (s.place == "air" and s.t >= s.free_at)      # an air we did not plan (a knock-back, a fall)
 
     def state(self, s) -> str:
@@ -1269,6 +1275,7 @@ class Combat(Goal):
                 self.approach, self.passed, self.shoot = (d["target"], drawn), offered, None
             else:
                 self.passed |= offered          # going on: the shots on offer now were weighed against it
+            self.priced = d["touch"]            # ... and so was the walk, with these touches
             if self.walk != d["side"]:
                 self.walk = d["side"]
                 acts.append(Walk(self.walk, self.name))

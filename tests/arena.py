@@ -517,14 +517,14 @@ class Arena:
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
         c = self.brain.combat
-        was_walk, was_ap, was_passed, was_step = c.walk, c.approach, set(c.passed), c.step
+        was_walk, was_ap, was_passed, was_step, was_priced = c.walk, c.approach, set(c.passed), c.step, c.priced
         acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
         if c.step is not None and c.step is not was_step:
             o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
             self.steps.append({"t": tk, "x": us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
         elif was_step is not None and c.step is None and self.steps:
             self.steps[-1]["over"] = tk
-        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed)
+        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed, was_priced)
         self._dead_zone(self.brain.situation)
         if stop is not None:
             self.stop = stop
@@ -545,11 +545,13 @@ class Arena:
         elif self.dead[-1]:
             self.dead.append(0.0)
 
-    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset()) -> None:
+    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset(), was_priced=0) -> None:
         """The approach's record (the module's text, `approach`). `endings`: at a tick whose intents can let an
         approach's walk key go (a shot handed over, or a Walk to another side or none), WHY - "new shot" = a shot
         at a mob other than the approach's was offered that the approach had not been weighed against (`passed`:
-        PLAN-utility step 2's second close, readings (a) and (b)); "let go for nothing" / "side change" = a flip
+        PLAN-utility step 2's second close, readings (a) and (b)); "its walk grew" = the approach's walk, priced from
+        the places as they are now, reaches more surviving mobs than it was chosen with (`priced`: 2b-2, an approach
+        whose target walks away); "let go for nothing" / "side change" = a flip
         while its mob was still valid; "at its distance" = the approach's own arrival AS THE BRAIN JUDGES IT - its
         mob no longer beyond the distance drawn from `x_cast`, where the cast will find us, or a shot at the
         approach's own mob handed over (the user, 2026-12-12); "its mob gone" = no longer seen, alive or on our
@@ -566,13 +568,15 @@ class Arena:
         if was_ap is not None and was_walk and ends:
             new = any(o.data["do"] == "shot" and o.data["target"] not in was_passed and o.data["target"] != was_ap[0]
                       for o in c.opts)
+            grew = any(o.data["do"] == "approach" and o.data["touch"] > was_priced for o in c.opts)
             flip = next((a for a in ends if type(a).__name__ == "Walk"), None)
             ch = next((x["chosen"] for x in self.brain.log.get("choices", ()) if x["goal"] == "combat"), None)
             took = next((o for o in c.opts if o.name == ch), None)
             own = ("Play" in names and took is not None and took.data["do"] == "shot"
                    and took.data["target"] == was_ap[0])                # a shot at its own mob: it arrived
             why = ("let go for nothing" if flip.side == 0 else "side change") if valid and "Play" not in names \
-                and flip is not None else "new shot" if new else "at its distance" if own or (here and not valid) \
+                and flip is not None else "new shot" if new else "its walk grew" if grew and valid and not own \
+                else "at its distance" if own or (here and not valid) \
                 else "its mob gone" if not here else "other"
             if k is None:
                 how = "gone from the state"

@@ -1666,10 +1666,41 @@ def test_an_approach_once_drawn_is_kept_until_a_shot_is_offered_or_its_mob_is_go
     assert acts[-1] == Walk(0, "combat") and c.approach is None
 
 
+def test_an_approach_whose_walk_grows_into_another_mob_is_chosen_again():
+    """PLAN-utility 2b-2, "An approach whose target walks away" (`damage_d6` 195.86 s): the approach to a Stump 104 px
+    beyond the reach was priced clean - its walk of 158 px ended 33 px short of Stump 26, in the box, whose shots it was
+    chosen over. The target walked 64 px away (40 px/s) and the walk followed it 218 px, into Stump 26 (a touch at
+    197.39 s). From 196.19 s the approach's own row, priced from the places as they are, reached Stump 26 - but no NEW
+    shot came, so nothing was chosen again for 1.23 s. A walk that now reaches more surviving mobs than it was chosen
+    with is a change: the choice is made again, its shots against the approach as it now stands."""
+    c, look, f = rig()
+    c.shoot_R = lambda u=None: 1.0                                      # shoot from the reach's end (300 px)
+    mobs = [a_mob(1, 1400.0), a_mob(2, 1200.0)]                         # 1: 70 px beyond the reach; 2: in the box
+    s = see(look, 1.0, mobs)
+    o = pick(c, s, "approach right")
+    assert o.data["target"] == 1 and o.data["touch"] == 0               # its 70 px walk ends short of mob 2
+    assert any(x.data["do"] == "shot" and x.data["target"] == 2 for x in c.opts)        # (weighed against it)
+    acts = []
+    c.take(s, o, acts)
+    assert acts == [Walk(1, "combat")]
+    s = see(look, 1.2, [a_mob(1, 1408.0), a_mob(2, 1200.0)], x=1028.0)  # under way, nothing changed: on
+    assert not c.decision_due(s)
+    s = see(look, 2.0, [a_mob(1, 1500.0), a_mob(2, 1200.0)], x=1100.0)  # the target walked 100 px away, we 100 px on
+    o = pick(c, s, "approach right")
+    assert o.data["target"] == 1 and o.data["touch"] == 1               # the walk as it now stands reaches mob 2
+    assert c.decision_due(s)                                            # ... so it is chosen again
+    assert any(x.data["do"] == "shot" and x.data["target"] == 2 for x in c.opts)
+    assert "wait" not in names(c, s)                                    # (still under way: a shot, or on)
+    c.take(s, o, acts)                                                  # on, priced with the touch
+    assert c.approach[0] == 1 and len(acts) == 1
+    s = see(look, 2.1, [a_mob(1, 1504.0), a_mob(2, 1200.0)], x=1114.0)
+    assert not c.decision_due(s)                                        # no new choice while nothing more changes
+
+
 def test_the_arenas_approach_holds_its_walk_key():
     """The CAUSE, not a share (the user, 2026-12-12; PLAN-utility 2a, "Answered" after the third round and part f):
     every approach press under 0.2 s ended by one of the approved rule's own endings - a NEW shot offered, the
-    approach's arrival at the distance drawn as the brain judges it (from x_cast; a shot at its own mob is an
+    approach's walk grown into a surviving mob it was not priced with (2b-2), its arrival at the distance drawn as the brain judges it (from x_cast; a shot at its own mob is an
     arrival), or its mob gone (no longer seen, alive or on our floor); none let go for nothing, no side change, no
     distance drawn again. The share is printed. It reads the reference's run (the user, 2026-12-14, "2b-1b, the
     second live run", answer 4): JenkinsJob2's arena run, the stuck case's, makes 2 approach presses in 600 s."""
@@ -1678,7 +1709,7 @@ def test_the_arenas_approach_holds_its_walk_key():
     print(f"\napproach presses under 0.2 s: {p['under_0.2']} of {p['n']} "
           f"({p['under_0.2'] / max(p['n'], 1):.1%}), by cause {p['short_why']}")
     assert p["n"] >= 10, r
-    assert [x for x in p["short"] if x["why"] not in ("new shot", "at its distance", "its mob gone")] == [], p["short"]
+    assert [x for x in p["short"] if x["why"] not in ("new shot", "its walk grew", "at its distance", "its mob gone")] == [], p["short"]
     assert r["to_wait"] == r["sides"] == r["drawn_again"] == 0, r
 
 
