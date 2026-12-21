@@ -432,6 +432,8 @@ class Hunt:
             late = getattr(self, "late", None)
             if late is not None and getattr(self, "pacer", None) is not None:       # (it had looks)
                 self.numbers.update(L=round(late.L, 5), late=late.numbers())
+                reg = self.per.registry
+                self.numbers["lags"] = {n: reg.get(n) for n in ("us.takeoff_lag_s", "us.cast_lag_s")} if reg else None
                 kept = late.why is None and LATE.keep(late.L, self.cfg.check, len(late.values), self.run_dir.name)
                 say(late.line() + (" - kept for the next hunt" if kept else ""))
             if getattr(self, "swept", None) is not None:
