@@ -33,13 +33,15 @@ OUT = Path(r"F:\dev\maple-corpus\work\dashboard-plan\step11")
 LOOK, STEP, FPS = 15, 2, 60.0                 # the finder's look every 0.25 s; the bot's looks 30 a second
 
 
-def tape(rec):
-    """[(frame number, its raw (H, W, 2) bytes)] of a card recording, in order."""
+def tape(rec, t0=0.0, t1=1e9):
+    """[(frame number, its time, its raw (H, W, 2) bytes)] of a card recording, in order, from t0 to t1 s."""
     from neuro.card.record import Tape
     t, chunk = Tape(rec), json.loads((rec / "video.json").read_text())["chunk"]
     for line in (rec / "frames.jsonl").read_text().splitlines():
         r = json.loads(line)
-        if not r.get("drop"):
+        if r["t"] > t1:
+            break
+        if not r.get("drop") and r["t"] >= t0:
             f = t.raw(*divmod(r["n"], chunk))
             if f is not None:
                 yield r["n"], r["t"], f
@@ -100,13 +102,14 @@ def hold(rec, old_ref):
         if at is not None and at not in ({bar} if bar else {last, ahead[i]}):
             wrong.append(round(t, 3))
     res = {"rec": rec.name, "frames": len(rows), "seconds": round(rows[-1][0], 1), "before_first_find": n_corner,
-           "bar_not_on_frame": sum(b is None for _, _, b in rows), "held_wrong": len(wrong), "held_wrong_t": wrong[:20],
+           "bar_not_on_frame": sum(b is None for _, _, b in rows), "held_wrong": len(wrong),
+           "held_wrong_span": [wrong[0], wrong[-1]] if wrong else None, "held_wrong_t": wrong,
            "moves": moves, "same_where": differ == 0, "stops": dict(guards[0].offs), "stops_old": dict(guards[1].offs),
            "places": [[round(t, 2), at] for (t, at, _), p in zip(rows, [(0, 0, 0)] + rows) if at != p[1]]}
     return res
 
 
-def camera(rec, character, map_id):
+def camera(rec, character, map_id, t0=0.0, t1=1e9):
     from neuro import profile
     from neuro.card import source
     from neuro.card.live import Maps
@@ -118,10 +121,11 @@ def camera(rec, character, map_id):
     cfg = Config()
     maps, win, per, shots = Maps(cfg, print), source.Window(None), None, []
     looks, losses, kept, lost, prev = [], [], deque(maxlen=150), None, None
-    for i, (n, t, f) in enumerate(tape(rec)):
+    for i, (n, t, f) in enumerate(tape(rec, t0, t1)):
         if i % LOOK == 0:
             win.look(n, t, f)
-        if i % STEP or win.held is None:
+        held = getattr(win, "held", None) or win.where                   # (--old-code: no held place)
+        if i % STEP or held is None:
             continue
         if per is None:
             if win.where is None:
@@ -138,7 +142,7 @@ def camera(rec, character, map_id):
                 raise SystemExit(f"map {map_id}: {why}")
             print(f"map {map_id}, from {t:.2f} s", flush=True)
             sc = per.scene_cam
-        raw = cut(f, *win.held)
+        raw = cut(f, *held)
         a = time.perf_counter()
         C = share = seed = None
         if win.where is not None:
@@ -185,11 +189,18 @@ def main():
     ap.add_argument("--old", default="fe2bc7f")
     ap.add_argument("--character", default="Neuralz")
     ap.add_argument("--map", type=int)
+    ap.add_argument("--t0", type=float, default=0.0, help="camera: from this second of the recording (a fresh Perceiver)")
+    ap.add_argument("--t1", type=float, default=1e9)
+    ap.add_argument("--old-code", action="store_true", help="camera: neuro's code from --old (the cost of a look before)")
     a = ap.parse_args()
+    if a.old_code:
+        sys.path.insert(0, str(ROOT / "tools" / "perc" / "replay"))
+        import run
+        sys.meta_path.insert(0, run.GitSource(a.old))
     t = time.perf_counter()
-    res = hold(a.rec, a.old) if a.part == "hold" else camera(a.rec, a.character, a.map)
+    res = hold(a.rec, a.old) if a.part == "hold" else camera(a.rec, a.character, a.map, a.t0, a.t1)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{a.rec.name}_{a.part}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (OUT / f"{a.rec.name}_{a.part}{'' if a.part == 'hold' else f'_{a.t0:g}'}{'_old' * a.old_code}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     for k, v in res.items():
         print(f"{k}: " + ("\n  " + "\n  ".join(json.dumps(x) for x in v) if isinstance(v, list) and v and isinstance(v[0], dict) else json.dumps(v)))
     print(f"{time.perf_counter() - t:.0f} s")

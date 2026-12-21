@@ -696,11 +696,13 @@ class SceneCamera:
       - it brings a lost camera back wherever the game's view moved meanwhile: a look `reach` px around it
       - it refuses a weak match farther from it than that: floors repeat every 90 px, and a camera one tile over
         matched 0.20-0.24 and was followed for 35 s. A weak match alone says nothing: a game window over the scene
-        leaves the true camera 0.31-0.45 (then our tag is mostly hidden too, there is no seed, and it stands while it
-        was never lost).
+        leaves the true camera 0.31-0.45, and it stands while it was never lost).
+      After a loss only a sure match brings it back, whatever agrees with it: through a portal to a look-alike map
+      (Henesys Hunting Ground I seen by II's Perceiver) the scene matched 0.20-0.45, the minimap - read with the other
+      map's canvas - beside it.
     Our tag not seen while lost (another player's over it): the minimap says where we are on the map (`dot`), not where
     on the screen - `_sweep` looks for the camera window by window over the screen's places, the usual ones first,
-    SWEEP a frame (all of them in 0.8 s at 30 a second). Then only a sure match counts."""
+    SWEEP a frame (all of them in 0.8 s at 30 a second)."""
 
     SWEEP = 3
 
@@ -768,8 +770,8 @@ class SceneCamera:
         if seed is not None and (reg is None or reg[1] < self.sure):
             by_last, reg = reg, self._by_minimap(frame, seed, reg, m)
             followed = followed and reg is by_last
-        elif seed is None and self.misses and reg is not None and reg[1] < self.sure:
-            reg = None                               # lost, and nothing says this weak match is the place
+        if self.misses and self.C is not None and reg is not None and reg[1] < self.sure:
+            reg = None                               # lost: a weak match is none (a look-alike map: 0.20-0.45)
         if reg is None and seed is None and dot is not None:
             reg = self._sweep(frame, dot, m)
             followed = False

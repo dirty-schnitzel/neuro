@@ -244,12 +244,17 @@ class Perceiver:
 
     def _locate(self, frame, obs, fresh: bool = False):
         """Minimap dot -> obs.dot; with a locator also our map position, platform and rope. The minimap canvas is
-        searched (3.6 ms) until found, at most about once a second (window closed / covered). A window showing only
-        part of the canvas scrolls with us: followed every tick, before the dot is read against it. `fresh`: not read
-        for a while (the scene camera held): a scrolled window may have moved past `follow`'s reach - found anew."""
+        searched (3.6 ms) until found, at most about once a second (window closed / covered); while the scene camera is
+        lost or weak, checked at its place every tick (`still`). A window showing only part of the canvas scrolls with
+        us: followed every tick, before the dot is read against it. `fresh`: not read for a while (the scene camera
+        held): a scrolled window may have moved past `follow`'s reach - found anew."""
         loc = self.locator
         if fresh and loc is not None and loc.view is not None and loc.origin is not None:
             loc.lost, self.canvas_try = True, -1e9
+        if loc is not None and not self._exact() and loc.origin is not None and not loc.lost and not loc.still(frame):
+            self.canvas_try = -1e9                      # the scene camera lost or weak: is it still this map's canvas?
+            #   (a portal to a look-alike map - Henesys Hunting Ground II -> I - shows scenery II has, and the minimap's
+            #   place would seed the camera there: step 11)
         if loc is not None and (loc.origin is None or loc.lost) and obs.t - self.canvas_try >= 1.0:
             self.canvas_try = obs.t
             loc.calibrate(frame)

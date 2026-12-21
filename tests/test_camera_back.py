@@ -37,3 +37,18 @@ def test_the_camera_comes_back_700_px_from_where_it_was_lost():
     res = cb.run_cap(PERION, 3, 700, 1)
     assert [r["kind"] for r in res] == ["hole", "black", "menu"] and all(r["started"] for r in res)
     assert all(r["back_s"] is not None and r["back_s"] <= 2.0 and not r["wrong_end"] for r in res), res
+
+
+REC = "20261222_002159_card"            # the user's recording for step 11 (record --card, Neuralz, 2026-12-22)
+
+
+def test_through_a_portal_to_a_look_alike_map_the_camera_stays_lost():
+    """Henesys Hunting Ground II -> I at 163.1 s: the two share stretches of scenery (II's Perceiver matched 0.76 there),
+    so the minimap decides - its canvas looked for again after a loss, as it is only on its own map."""
+    rec = corpus_root() / "card" / REC
+    if not rec.exists() or not Scene.have(10001011):
+        pytest.skip(f"needs the bank's card recording {REC} and the map's scene")
+    sys.path.insert(0, str(ROOT / "tools" / "dash" / "card"))
+    import gate_11
+    r = gate_11.camera(rec, "Neuralz", 10001011, 162.5, 170.0)
+    assert r["looks"] > 150 and r["losses"][-1]["t"] < 163.2 and r["losses"][-1]["until"] is None, r["losses"]

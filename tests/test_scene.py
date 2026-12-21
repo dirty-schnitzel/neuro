@@ -359,6 +359,9 @@ def test_a_weak_match_far_from_the_minimaps_camera_is_not_the_camera():
     assert lost().update(f) is None                                           # after a loss a weak match is none
     assert lost().update(f, seed=(C[0] + 40, C[1] - 30)) == C                 # the minimap does: the right one
     assert lost().update(f, seed=(C[0], C[1] + 250)) is None                  # nothing by the minimap: no camera
+    assert lost().update(f, seed=(alias[0] + 30, alias[1])) is None           # after a loss a weak match never counts:
+    #       a look-alike map (Henesys Hunting Ground I from II's Perceiver, the user's recording of 2026-12-22, 148-166 s)
+    #       matched 0.20-0.45 where the minimap - read with the other map's canvas - put us
     cam = lost()
     cam.misses = 0
     assert cam.update(f) == alias and cam.weak                                # followed there (a leap in one look) ...
