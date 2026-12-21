@@ -2,9 +2,9 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
-- **Home:** `utility-build` (`.claude/worktrees/utility-build`)
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`); until the offline pass is merged the live copy is on `2b2-offline`, checked out in that worktree
 - **Updated:** 2026-12-21 05:29
-- **Now:** 2b-2's offline pass is RUN, on the night branch `2b2-offline` (not merged): 5 items committed (lip, early, gapfall, walksaway, dying, approach = 6 commits with the lip), 3 skipped (turnfc and kick with a diff kept, chord already fixed by D-3), the punch zone measured. It waits for the user's `serve` session and their word per item ("2b-2, the offline pass")
+- **Now:** 2b-2's offline pass is RUN, on the night branch `2b2-offline` (not merged): 6 items committed (lip, early, gapfall, walksaway, dying, approach), 3 skipped (turnfc and kick with a diff kept, chord already fixed by D-3), the punch zone measured. It waits for the user's `serve` session and their word per item ("2b-2, the offline pass")
 - **Running:** nobody
 - **Waiting on the user:** 1. One `serve` session on `2b2-offline`, then per item keep or revert, and the merge into `utility-build`. 2. The new references (arena 0.848 / 0.195 / 0.189 with one `stuck` in 60 runs, open loop 426 / 455 / 325). 3. Seven decisions the pass left ("the offline pass", "For the user, in order"). 4. For step 3: the live gate's map, how they decide where to go next. 5. The Delinquent Rudolph. 6. Question 2 (rest)
 - **Blocked by:** nothing
