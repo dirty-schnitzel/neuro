@@ -260,7 +260,9 @@ commits (`same_decisions.py` is run after it, on the merged host); "For the dash
 two notes (no Abort button; `L` and `age_ms` at the snapshot's top level); the board is shared with D-6's live run - ask the user that it is free.
 
 **Step 2b (Opus, high).** You are the executor of PLAN-card-hunt.md step 2b on `card-hunt-build`: a hunt no longer jumps
-twelve times at its start. Merge `origin/utility-build` in first if it moved. Read the status block, "Decisions in force",
+twelve times at its start. Merge `origin/utility-build` in first: it holds PLAN-utility 2b-2's offline pass, brain changes in
+files step 2 changed too (`combat.py`, `situation.py`, `hunt_utility.py`; `motor.py`). `same_decisions.py`: the merged host
+against `origin/utility-build`, and again at the step's end against the merge. Read the status block, "Decisions in force",
 C5, C5b, G2b and stop rules 1-7; `neuro/card/hunt.py` (`Lateness`, `Hunt`), `neuro/track/measure.py` (`us.takeoff_lag_s`),
 `tools/brain/m5_lag_check.py` (the strict judge), `F:\dev\maple-corpus\work\card-hunt-plan\late\` (the measurement).
 Order: the correction as a part of its own, tested on the recorded jumps; then the hunt on the stand-ins, the start jumps
