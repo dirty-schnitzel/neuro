@@ -10,7 +10,7 @@
 - **Blocked by:** nothing (PLAN-damage is closed: its live run holds the board no more)
 - **Needs:** step 3: the card free, the board on its port, Neuralz on Henesys Hunting Ground II's y -325 floor, stars and potions for 10 minutes, the user 15 minutes
 - **Next:** step 3 (Opus, medium; "Session prompts")
-- **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
+- **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2; its window once measured 3840x2160 for 5 s, cause not known: step-2c.md), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
 - **Done:** steps 1, 2, 2b, 2c (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
 
@@ -57,7 +57,7 @@
   method; what the card adds is not explained - step 3 reports it again); one USB pull in place of three; the HDMI row
   passed; a new start of the program after a USB pull. `docs/plans/card-hunt/step-2.md`.
 - **Step 2c, accepted by the user, 2026-12-21** ("Accept what we have"): 88.7 s in place of the 2-minute hunt. The false "out of
-  stars" after a Control in a held shot: "Document it, will fix later if I encounter it naturally". The report below, "Found".
+  stars" after a Control in a held shot: "Document it, will fix later if I encounter it naturally". `docs/plans/card-hunt/step-2c.md`, "Found".
 - **From step 2, for the live rows:** start on the y -325 floor (mobs on it); after the HDMI cable was out, move the game's
   window on the second PC; no F7 in the first seconds (the card's rate is not yet read). `docs/plans/card-hunt/step-2.md`.
 
