@@ -88,7 +88,13 @@ def main():
                 ex = (f"rope {d['rope']} x0 {d['x0']:.0f} x1 {d['x1']:.0f} closest {d['closest']:.0f} up {d['up_s']:.2f}s from {d['src']} "
                       f"y {d['y0']:.0f} top reached {d['ymin']:.0f} rope {d['rt']:.0f}..{d['rb']:.0f} regrab {d['regrab']}")
             print(f"[{len(P)}]", line(a, i, j, ex))
-            P.append(panel(a, a.T[i] - 0.5, a.T[j] + 0.6, f"[{len(P)}] {a.T[i]:.1f} {L:.2f}s {ex[:60]}"))
+            s0 = a.ix(a.T[i] - 0.5)
+            while s0 < j and np.isnan(a.x[s0]):
+                s0 += 1
+            if np.isnan(a.x[s0]):
+                P.append(np.full((330, 620, 3), 24, np.uint8))
+                continue
+            P.append(panel(a, a.T[s0], a.T[j] + 0.6, f"[{len(P)}] {a.T[i]:.1f} {L:.2f}s {ex[:60]}"))
         while len(P) % 4:
             P.append(np.full_like(P[0], 24))
         f = OUT / f"cases_{o.cap}_{w}.png"

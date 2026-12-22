@@ -9,6 +9,8 @@ What differs from mv_h_features.py:
                    key twice (24 % / 48 % of presses) and the first wave's reader blamed the second tap, 0.09 s late; the
                    casts whose MP fall the pet's potion hid (+150 - 16 / 13) are put back. Every claw capture is read so.
   a floor          graph nodes that are one ground to a player are joined (Transfer Area's slopes); --rawnodes: not
+  the plain throw  (key c, no MP) counts as an attack on the card captures (K3: 25 presses)
+  _blind           share of the window spent on a floor where our position is often hidden (BLIND); _missing its holes
   _loot            loot key presses in the window (the pet loots on the card captures)
   --raw            the card's keys as recorded (0.05 s less key -> picture than aligned); the host captures are the same
   REFlate          REF with its own keys 0.05 s earlier: a picture 0.05 s later behind the keys, nothing else changed
@@ -33,6 +35,7 @@ OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\H2")
 OLD = Path(r"F:\dev\maple-corpus\work\movement-plan\H\streams")
 CLAWS = ("REF", "M1", "M2", "M3", "JJ2")
 CHAIN = 0.25
+BLIND = {"K3": (60,), "M3": (60,)}          # The Murky Swamp II's ground floor: grass hides our tag 31 % of the time
 SEAMS = "--rawnodes" not in sys.argv        # off: the graph's nodes as they are (the first wave's), files ..._rawnodes.json
 
 
@@ -63,13 +66,36 @@ def casts(c, pr, cost):
 def stream(name, card, align):
     """_stream with one ground cut into several graph nodes joined into one floor (mv_a2_lib's seams)"""
     s = _stream(name, card, align)
+    raw = s.node
     own = name in H.PLAY or (name in H.BOT and H.BOT[name][1] != "utility")     # brain v2's own platforms: its place jumps
     s.seams = seams(s, a2_seams(name, card)) if SEAMS and not own else []       # floor to floor with no air between
     if s.seams:
         for a, b in s.seams:
             s.node = np.where(s.node == b, a, s.node)
         s = H.derive(s)
+    s.rawnode = raw
     return s
+
+
+def events(s):
+    """mv_h_features' events; "the last mob here is dead" only where our position is known from the kill to 0.8 s after it (with
+    no position no mob is in reach: on K3's ground floor 5 of 12 cases were that)"""
+    E = F.events(s)
+    E["go"] = [e for e in E["go"] if np.isfinite(s.x[e[0]:e[0] + 17]).all()]
+    return E
+
+
+def on_ground(s, W):
+    """the no-walk stretches with the rope time cut out of them (a climb needs no walk key), windows' p50 / p90 / share"""
+    off = [[] for _ in W]
+    for a, b in H.runs_of(~s.walk & s.play):
+        n = (s.place[a:b] != "r").sum() * H.DT
+        if n > 0 and s.win[a] >= 0:
+            off[s.win[a]].append(n)
+    for i, (w, v) in enumerate(zip(W, off)):
+        m = s.win == i
+        w["_off_p50"], w["_off_p90"] = (float(q) for q in np.percentile(v, [50, 90])) if v else (np.nan, np.nan)
+        w["_off_share"] = float((~s.walk[m] & (s.place[m] != "r")).sum() / max(1, (s.place[m] != "r").sum()))
 
 
 def a2_seams(name, card):
@@ -119,7 +145,10 @@ def _stream(name, card, align):
             c = Cap(capid)
             s.atk_old = s.atk
             a, s.npress = casts(c, [p for k in ak for p in c.pr.get(k, [])], cost)
-            s.atk = np.array(a)
+            throws = sorted(d for d, _ in c.pr.get("c", [])) if name in card else []       # the plain throw: no MP
+            a += [t for i, t in enumerate(throws) if not i or t - throws[i - 1] >= CHAIN]
+            s.nplain = len(a) - s.npress
+            s.atk = np.array(sorted(a))
             s.loot = np.array(sorted(d for d, _ in c.pr.get("z", [])))
             s.attack_presses = np.array(sorted(d for k in ak for d, _ in c.pr.get(k, [])))
             f.parent.mkdir(parents=True, exist_ok=True)
@@ -139,11 +168,17 @@ def one(a):
     name, card, align, win = a
     H.WIN_S = float(win)
     s = stream(name, card, align)
-    E = F.events(s)
+    E = events(s)
     W = F.windows(s, E)
+    on_ground(s, W)
     lw = s.win[np.searchsorted(s.t, s.loot).clip(0, len(s.t) - 1)] if hasattr(s, "loot") and len(s.loot) else np.zeros(0, int)
+    k = np.where((s.place == "s") & (s.rawnode > 0), np.arange(len(s.t)), 0)
+    last = s.rawnode[np.maximum.accumulate(k)]             # the floor we stood on last (through the air and the holes)
     for i, w in enumerate(W):
         w["_loot"] = int((lw == i).sum())
+        m = s.win == i
+        w["_blind"] = float(np.isin(last[m], BLIND.get(name, ())).mean())
+        w["_missing"] = float((s.place[m] == "?").mean())
     ev = {"_go": [[int(e[0]), 6.0 if np.isnan(e[1]) else round(float(e[1]), 2)] for e in E["go"]],
           "_react": [[int(e[0]), None if np.isnan(e[1]) else round(float(e[1]), 2), bool(e[2])] for e in E["react"]],
           "_kill_change": [round(float(e[1]), 3) for e in E["kill"]],
@@ -164,7 +199,7 @@ def main():
         print(n, "joined nodes", stream(n, card, align).seams)       # the caches, one process
     for win in (60, 30, 15):
         rows, evs, caps = [], {}, {}
-        with ProcessPoolExecutor(6) as ex:
+        with ProcessPoolExecutor(4) as ex:
             for n, W, ev, c in ex.map(one, [(n, card, align, win) for n in names]):
                 rows += [dict(src=n, k=i, **w) for i, w in enumerate(W)]
                 evs[n], caps[n] = ev, c

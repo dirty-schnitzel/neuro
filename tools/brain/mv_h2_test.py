@@ -64,6 +64,7 @@ def two(a, b, fs, nbs=(4, 5, 6, 7)):
     return [r2(np.median(v)), r2(min(v)), r2(max(v))]
 
 
+MIN = 20                                                    # windows a range needs
 THIRDS = [("REF", 0, 1 / 3), ("REF", 1 / 3, 2 / 3), ("REF", 2 / 3, 1)]
 
 
@@ -181,7 +182,7 @@ def maps(card):
 def bounds(ref, f, lo=2.5, hi=97.5):
     """the user's range of a feature, each capture alike by the root of its windows (mv_h_extra.outside)"""
     r = [v for v in (col(s, f) for s in ref) if len(v)]
-    if sum(map(len, r)) < 20:                               # too few windows of the user hold it: not judged
+    if sum(map(len, r)) < MIN:                              # too few windows of the user hold it: not judged
         return np.nan, np.nan
     v = np.concatenate(r)
     w = np.concatenate([np.full(len(x), 1 / np.sqrt(len(x))) for x in r])

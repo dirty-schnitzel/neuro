@@ -10,7 +10,6 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import mv_h_features as F  # noqa: E402
 import mv_h_look as K  # noqa: E402
 import mv_h2_features as M  # noqa: E402
 
@@ -20,7 +19,7 @@ def main():
     n = int(sys.argv[3]) if len(sys.argv) > 3 else 6
     rng = np.random.default_rng(int(sys.argv[4]) if len(sys.argv) > 4 else 0)
     s = M.stream(name, [name] if name not in M.CLAWS else [], True)
-    c = F.events(s)[kind]
+    c = M.events(s)[kind]
     if kind == "nowalk":
         c = [e for e in c if e[1] >= 1.0]
     print(f"{name} {kind}: {len(c)} cases")

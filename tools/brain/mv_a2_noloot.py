@@ -41,4 +41,6 @@ for s in sys.argv[1:]:
     r["approach_runs"] = dict(q(ap), pct_time_in_runs_to_03=round(100 * sum(x for x in ap if x <= .3) / sum(ap), 1), pct_runs_to_03=round(100 * np.mean(np.array(ap) <= .3), 1))
     res[s] = r
     print(s, json.dumps(r, indent=0, default=float).replace("\n", " "))
-(OUT / "noloot.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
+f = OUT / "noloot.json"
+res = {**(json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}), **res}
+f.write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")

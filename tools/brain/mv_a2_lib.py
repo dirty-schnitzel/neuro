@@ -7,9 +7,16 @@ Changed against mv_a_lib, each one switchable so that its effect on REF can be s
   tap      the cast's key = the FIRST attack press up to 0.35 s before the MP fall and later than 0.3 s after the cast
            before (mv_a_lib: the last one). The user double-taps on the card captures; with the last press the key came
            0.11 s before the fall on K2 (p50 0.10), with the first 0.19 - REF's 0.21. On every capture.
+  plain    a throw with the plain attack key (`c`, no MP) is a cast too, where the user made 10 or more of them (K3: 25 presses,
+           10 kills without a cast before); presses under 0.3 s after another cast are none
+  hits     a "hit" of size 30 is Claw Booster's own cost: dropped on a card capture
   players  M["players"] = mv_i0_players.others (no pet, no EXP lines, 1 s or longer); `moving` = those that move > 60 px
   seams    two graph nodes we walked between in under 0.15 s (no air, no rope: one ground cut into several nodes; Transfer
            Area 74 + 279 + 29, 8 + 280 + 66, 259 + 277) are one floor. Line 1 has none. seams=False = mv_a_lib's.
+  hidden   (HIDDEN: K3's ground, node 60, grass over our tag) a landing or a take-off there is often not seen, and the fight on it
+           stayed inside the "trip". A trip to it ends at the first frame with our feet within 14 px of its ground (else the
+           first frame without a position after a fall of 100 px); a trip from it starts at the last such frame before the
+           first rope frame or rise of 80 px. hidden=False = mv_a_lib's.
   flying   (own="geo"; the default where the map's killed kinds have no floor: FLY) a mob is "on our floor" when it can be shot
            from somewhere on it: its x within the floor's ends +- R, its height -130..+80 px of the floor's
            ground at that x - the band of `shootable`. Its node is never read. own="node" = mv_a_lib's.
@@ -28,10 +35,12 @@ from mv_a_lib import A, HELD, LIVE, R, UP, DOWN, q, qs  # noqa: E402, F401
 OUT = I.WORK / "movement-plan" / "A2"
 OUT.mkdir(parents=True, exist_ok=True)
 FLY = ("K2",)
+HIDDEN = {"K3": 60, "M3": 60}
 
 
 class A2(A):
-    def __init__(self, s, tap=True, own=None, seams=True):
+    def __init__(self, s, tap=True, own=None, seams=True, hidden=True):
+        self.hid = HIDDEN.get(s) if hidden else None
         self.seams, self.tap, self.own_by = seams, tap, own or ("geo" if s in FLY else "node")
         super().__init__(s)
 
@@ -52,6 +61,31 @@ class A2(A):
             self.lines[a] = self.lines[b] = (x[o], y[o])
             self.outl[a] = self.outl[b] = (float(x.min()), float(x.max()), float(np.median(y)))
             super()._stays()
+        self.touched = []
+        if self.hid is None:
+            return
+        h = self.rep[self.hid]
+        lx, ly = self.g.outline(self.hid)[:2]
+        near = np.abs(np.interp(np.nan_to_num(self.x, nan=1e9), lx, ly) - self.y) <= 14          # nan: False
+        gap = np.isnan(self.cp.me[:, 0])
+        for x in self.X:
+            i0, i1 = x["i0"], x["i1"]
+            seg, k = np.arange(i0 + 1, i1), None
+            if not len(seg):
+                continue
+            if x["b"] == h:
+                c = seg[near[seg]]
+                if not len(c):
+                    c = seg[gap[seg] & (np.maximum.accumulate(np.nan_to_num(self.y[seg], nan=-1e9)) > self.y[i0] + 100)]
+                k = c[0] if len(c) else None
+            elif x["a"] == h:
+                up = seg[(self.pl[seg] == self.cp.ROPE) | (self.y[seg] < self.y[i0] - 80)]
+                c = seg[near[seg] & (seg < (up[0] if len(up) else i1))]
+                k = c[-1] if len(c) else None
+            if k is not None:
+                self.pl[k], self.nd[k] = self.cp.STAND, h
+                self.touched.append((float(self.T[k]), x["a"], x["b"], round(float(x["s"]), 2)))
+        super()._stays()
 
     def _casts(self):
         c = self.c
@@ -64,8 +98,21 @@ class A2(A):
                 if k:
                     new.append([k[0], k[0] + 0.1])
             c.pr["space"] = new
+        l7, self.plain = c.l7, []
+        if len(c.pr.get("c", [])) >= 10:
+            at = np.array([z[1] for z in l7]) - 0.2
+            for t, _ in c.pr["c"]:
+                if np.abs(at - t).min() >= 0.3 and (not self.plain or t - self.plain[-1] >= 0.3):
+                    self.plain.append(t)
+            c.pr["space"] = sorted(c.pr["space"] + [[t, t + 0.1] for t in self.plain])
+            c.l7 = sorted(l7 + [(t + 0.2, t + 0.21, -16.0, self.ix(t + 0.2)) for t in self.plain])
         super()._casts()
-        c.pr["space"] = keep
+        c.pr["space"], c.l7 = keep, l7
+
+    def _hits(self):
+        super()._hits()
+        if self.s in I.CARD:
+            self.hits = [h for h in self.hits if abs(h["size"]) != 30]
 
     def _mobs(self, step=6):
         super()._mobs(step)
