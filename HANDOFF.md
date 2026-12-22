@@ -21,14 +21,14 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-22 17:10)
+### The plans now (by `/director` from the status blocks, 2026-12-22 23:45)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | **DONE 2026-12-21** (D-1 to D-6; reports in `docs/plans/damage/`). Its findings go to PLAN-utility's 2b-2 | Nothing | 12-21 |
 | 4a | **PLAN-utility** (`utility-build`) | To 3a done (the Buff goal, live gate met 12-22; the card merged in, 549e6f5). **Step 3 waits for PLAN-movement** (not written yet) | Step 4 (Loot) now, or nothing (the manager); MP +150 with no key: a pet?; six small decisions; the Delinquent Rudolph | 12-22 17:00 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
 | 4d | **PLAN-dashboard** (`dashboard-build`) | First version and step 10 done. Step 11 (the hole holds the game window): its report is committed (a4ea9b9), the block still says running. Then step 5's card half (after the merge into `utility-build`), 7, 8, 9 | Pause or end a hunt when the window is lost; a hung bot; merge `card-hunt-build` into `dashboard-build` | 12-22 |
-| 4e | **PLAN-card-hunt** (`card-hunt-build`) | **DONE 2026-12-22** (steps 1-3, G3 met; reports in `docs/plans/card-hunt/`). Merged into `utility-build` (549e6f5); its block still names the merge as left | Nothing | 12-22 16:08 |
+| 4e | **PLAN-card-hunt** (`card-hunt-build`) | Steps 1-3 done; reopened 12-22 for step 4, **done** (G4 met). Merged into `utility-build` to 82610bf (7d2fd70); 2 later commits not yet | Close step 4 and the plan; merge the rest into `utility-build` | 12-22 21:52 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
 
 ### The order after them
