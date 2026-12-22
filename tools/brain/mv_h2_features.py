@@ -1,0 +1,179 @@
+"""PLAN-movement, measurement H, wave 2: the first wave's movement features (mv_h_features.py, unchanged) on the card
+captures beside all of the first wave's streams, for windows of 60, 30 and 15 s of play.
+
+    python tools/brain/mv_h2_features.py K1 K2 [K3 K4] [--raw]      -> <H2>/windows_<win>_<aligned|raw>.json (+ _t, _loot
+                                                                      a window), events_*.json, capture_*.json
+
+What differs from mv_h_features.py:
+  a cast's time    the FIRST press of a chain (presses under 0.25 s apart): on the card recordings the user taps the attack
+                   key twice (24 % / 48 % of presses) and the first wave's reader blamed the second tap, 0.09 s late; the
+                   casts whose MP fall the pet's potion hid (+150 - 16 / 13) are put back. Every claw capture is read so.
+  a floor          graph nodes that are one ground to a player are joined (Transfer Area's slopes); --rawnodes: not
+  _loot            loot key presses in the window (the pet loots on the card captures)
+  --raw            the card's keys as recorded (0.05 s less key -> picture than aligned); the host captures are the same
+  REFlate          REF with its own keys 0.05 s earlier: a picture 0.05 s later behind the keys, nothing else changed
+                   (what the card's delay alone does)
+The old streams (bots, spearman, runs/play) are read from the first wave's cache, never rebuilt.
+"""
+import bisect
+import json
+import pickle
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import mv_i0_card as I  # noqa: E402
+import mv_h_features as F  # noqa: E402
+import mv_h_lib as H  # noqa: E402
+
+OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\H2")
+OLD = Path(r"F:\dev\maple-corpus\work\movement-plan\H\streams")
+CLAWS = ("REF", "M1", "M2", "M3", "JJ2")
+CHAIN = 0.25
+SEAMS = "--rawnodes" not in sys.argv        # off: the graph's nodes as they are (the first wave's), files ..._rawnodes.json
+
+
+def casts(c, pr, cost):
+    """every fall of the MP by the cost (less 0 / 3 / 6), also under a potion of 150; its time = the first press of the
+    chain at most 0.6 s before it, else the fall less 0.2 s (REF's median)"""
+    dn = sorted(d for d, _ in pr)
+    out, last, used, npress = [], None, set(), 0
+    for i, v in enumerate(c.mp):
+        if v is None:
+            continue
+        if last is not None and (last - v in (cost, cost - 3, cost - 6)
+                                 or (cost == 16 and v - last in (134, 137, 140))):
+            t = float(c.T[i])
+            j = bisect.bisect_right(dn, t) - 1
+            while j > 0 and dn[j] - dn[j - 1] < CHAIN and t - dn[j - 1] <= 0.6:
+                j -= 1
+            if j >= 0 and t - dn[j] <= 0.6 and j not in used:
+                used.add(j)
+                out.append(dn[j])
+                npress += 1
+            else:
+                out.append(t - 0.2)
+        last = v
+    return sorted(out), npress
+
+
+def stream(name, card, align):
+    """_stream with one ground cut into several graph nodes joined into one floor (mv_a2_lib's seams)"""
+    s = _stream(name, card, align)
+    own = name in H.PLAY or (name in H.BOT and H.BOT[name][1] != "utility")     # brain v2's own platforms: its place jumps
+    s.seams = seams(s, a2_seams(name, card)) if SEAMS and not own else []       # floor to floor with no air between
+    if s.seams:
+        for a, b in s.seams:
+            s.node = np.where(s.node == b, a, s.node)
+        s = H.derive(s)
+    return s
+
+
+def a2_seams(name, card):
+    """the pairs mv_a2_lib joined on this capture (its 60-a-second visits), kept in H2/seams.json"""
+    if name not in card and name not in ("REF", "M1", "M2", "M3"):
+        return []
+    f = OUT / "seams.json"
+    d = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if name not in d:
+        import mv_a2_lib as A2
+        d[name] = [[int(a), int(b)] for a, b in A2.load(name).merged]
+        f.write_text(json.dumps(d), encoding="utf-8")
+    return d[name]
+
+
+def seams(s, known=()):
+    """[(kept node, joined node)]: two floors we walked between with no air and no rope (standing on one, 0.05 s later on
+    the other, no step of 25 px or more in height), as mv_a2_lib's; each group under its smallest node"""
+    i = np.flatnonzero((s.place[1:] == "s") & (s.place[:-1] == "s") & (s.node[1:] != s.node[:-1]) & (s.node[1:] > 0)
+                       & (s.node[:-1] > 0) & (np.abs(np.diff(s.y)) < 25) & (np.abs(np.diff(s.x)) < 25))
+    rep = {}
+
+    def top(v):
+        while rep.get(v, v) != v:
+            v = rep[v]
+        return v
+    for p, q in [(s.node[k], s.node[k + 1]) for k in i] + list(known):
+        a, b = sorted((top(int(p)), top(int(q))))
+        if a != b:
+            rep[b] = a
+    return [(top(v), v) for v in rep]
+
+
+def _stream(name, card, align):
+    """a Stream, the cast times put right for the claws; cached in H2/streams"""
+    if name in CLAWS or name in card:
+        tag = "raw" if name in card and not align else "aligned"
+        f = OUT / "streams" / f"{name}_{tag}.pkl"
+        if not f.exists():
+            I.register(*card, align=align)
+            from capload import Cap
+            old = H.CACHE / f"{name}.pkl"
+            if name in card:
+                H.load(name)                            # made by the adapter's own way when it is not there yet
+            s = pickle.loads((old if name in card else OLD / f"{name}.pkl").read_bytes())
+            capid, _, _, ak, cost = H.USER[name]
+            c = Cap(capid)
+            s.atk_old = s.atk
+            a, s.npress = casts(c, [p for k in ak for p in c.pr.get(k, [])], cost)
+            s.atk = np.array(a)
+            s.loot = np.array(sorted(d for d, _ in c.pr.get("z", [])))
+            s.attack_presses = np.array(sorted(d for k in ak for d, _ in c.pr.get(k, [])))
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_bytes(pickle.dumps(s, protocol=pickle.HIGHEST_PROTOCOL))
+        return H.derive(pickle.loads(f.read_bytes()))
+    if name == "REFlate":
+        s = pickle.loads((OUT / "streams" / "REF_aligned.pkl").read_bytes())
+        for k in "LRUD":
+            a = getattr(s, k)
+            setattr(s, k, np.r_[a[1:], a[-1:]])         # the key comes one grid step earlier
+        s.atk, s.keydown = s.atk - 0.05, s.keydown - 0.05
+        return H.derive(s)
+    return H.derive(pickle.loads((OLD / f"{name}.pkl").read_bytes()))
+
+
+def one(a):
+    name, card, align, win = a
+    H.WIN_S = float(win)
+    s = stream(name, card, align)
+    E = F.events(s)
+    W = F.windows(s, E)
+    lw = s.win[np.searchsorted(s.t, s.loot).clip(0, len(s.t) - 1)] if hasattr(s, "loot") and len(s.loot) else np.zeros(0, int)
+    for i, w in enumerate(W):
+        w["_loot"] = int((lw == i).sum())
+    ev = {"_go": [[int(e[0]), 6.0 if np.isnan(e[1]) else round(float(e[1]), 2)] for e in E["go"]],
+          "_react": [[int(e[0]), None if np.isnan(e[1]) else round(float(e[1]), 2), bool(e[2])] for e in E["react"]],
+          "_kill_change": [round(float(e[1]), 3) for e in E["kill"]],
+          "_kill_leave": [round(6.0 if np.isnan(e[2]) else float(e[2]), 2) for e in E["kill"]],
+          "_jump_rise": [round(e[5]["rise"], 1) for e in E["jump"]],
+          "atk": len(s.atk), "kills": len(s.kt)}
+    return name, W, ev, F.capture(s, E) if win == 60 else None
+
+
+def main():
+    card = [a for a in sys.argv[1:] if not a.startswith("--")]
+    align = "--raw" not in sys.argv
+    tag = ("aligned" if align else "raw") + ("" if SEAMS else "_rawnodes")
+    I.register(*card, align=align)
+    names = list(CLAWS) + card + (["REFlate"] if align else []) + (
+        ["SP", "SP2", "SPC"] + list(H.PLAY) + list(H.BOT) if align else [])
+    for n in names[:len(CLAWS) + len(card)]:
+        print(n, "joined nodes", stream(n, card, align).seams)       # the caches, one process
+    for win in (60, 30, 15):
+        rows, evs, caps = [], {}, {}
+        with ProcessPoolExecutor(6) as ex:
+            for n, W, ev, c in ex.map(one, [(n, card, align, win) for n in names]):
+                rows += [dict(src=n, k=i, **w) for i, w in enumerate(W)]
+                evs[n], caps[n] = ev, c
+        (OUT / f"windows_{win}_{tag}.json").write_text(json.dumps({"features": F.FEATURES, "rows": rows}), encoding="utf-8")
+        if win == 60:
+            (OUT / f"events_{tag}.json").write_text(json.dumps(evs), encoding="utf-8")
+            (OUT / f"capture_{tag}.json").write_text(json.dumps(caps, indent=1), encoding="utf-8")
+        print(win, tag, {n: sum(r["src"] == n for r in rows) for n in names})
+
+
+if __name__ == "__main__":
+    main()
