@@ -505,7 +505,7 @@ class Combat(Goal):
             self.flights = keep
         # ---- the MP step of a cast
         if s.mp is not None:
-            fall, cost = (self.mp_was - s.mp, f.cast_mp or 0) if self.mp_was is not None else (0, 0)
+            fall, cost = (self.mp_was - s.mp - s.mp_buff, f.cast_mp or 0) if self.mp_was is not None else (0, 0)
             fits = lambda k: k * cost - k * c.mp_recover <= fall <= k * cost + 1            # noqa: E731
             if fall > 0 and cost and (fits(1) or fits(2)):
                 self.step_t = s.t               # a step of the cost, awaited or not: stars are being thrown

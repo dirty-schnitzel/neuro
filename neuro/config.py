@@ -465,6 +465,9 @@ class Utility:
                                     # period); none: one more press (PLAN-utility B8; seen 0.46-0.51 s after the key)
     potion_down_s: float = 0.25     # our tap's key-down is expected this soon after it was asked for; none (the hand
                                     # refused it, the focus was lost): asked again
+    buff_tries: int = 3             # a buff's casts running with no HUD step before it is put off by the longest lead
+                                    # (brain/utility/buff.py; a step is awaited `potion_step_s`: 79 casts of the user's on
+                                    # the reference show it 0.06-0.44 s after the key)
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
                                     # measured on Classic World) - a map's platform rate with no style value

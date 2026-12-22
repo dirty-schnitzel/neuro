@@ -35,7 +35,10 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
     items    {use: ((key, left), ...)}: the profile's items of that use in its order, each with the count the hotkey
              reader shows on its key (None: not read; 0: the slot holds no item)
     downs    {key: when}: our key-downs the Motor sent since the last tick
-    buffs    {skill: seconds left}
+    buffs    {skill: seconds left} of the buffs that run; None: nobody told us (no tracker of buffs)
+    mp_buff  how much of this tick's MP fall is a buff's cost: an MP fall of exactly the cost of one of our buffs whose
+             key went down in the BUFF_S before it, once a cast - it is no step of the attack skill (Haste's 15 passes
+             for Lucky Seven's 16)
     mobs     arrays, one entry a mob in the state (a tentative track is not one yet): mob_id, mob_kind, mob_x,
              mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN)
     box      {-1: [...], +1: [...]}: THE BOX ON EACH SIDE - indices of the SEEN LIVE mobs a throw to that side can
@@ -134,6 +137,7 @@ NONE = np.False_                            # THE LIP hides none: as a mask it s
 ALIVE = ("live", "hit")
 INF = float("inf")
 WALK = {"left": -1, "right": 1}             # the walk keys (their own names: motor/gestures.WALK) -> the side
+BUFF_S = 1.5                    # a buff's MP step comes this soon after its key at the latest (runtime/hits.py's)
 MOVING_S = 1.0                              # "we were moving": a walk key down in the last second (B5)
 PERIODS = 30                    # the tick period: the median of this many gaps
 FACTS = {"walk_speed": "us.walk_speed", "climb_speed": "us.climb_speed", "jump_speed": "us.jump_speed",
@@ -304,7 +308,8 @@ class Situation:
     exp: int | None = None
     items: dict = field(default_factory=dict)
     downs: dict = field(default_factory=dict)
-    buffs: dict = field(default_factory=dict)
+    buffs: dict | None = field(default_factory=dict)
+    mp_buff: int = 0
     f: object = None
     rho: float = 0.0
     price: float = 0.0
@@ -524,6 +529,7 @@ class Look:
         self.half = {}
         self.gaps = deque(maxlen=PERIODS)
         self.last_t = None
+        self.buff_downs, self.mp_was = [], None     # the buffs' key-downs whose MP step is not seen: (when, key, cost)
         self.set_profile(profile)
 
     def set_profile(self, profile) -> None:
@@ -532,6 +538,7 @@ class Look:
         self.item_keys = {}
         for i in profile.items:
             self.item_keys.setdefault(i.use, []).append(i.key)
+        self.buff_mp = {k.key: self.registry.get(f"skill.{k.name}.mp") for k in profile.skills if k.use == "buff" and k.key}
 
     def _half(self, kind: int) -> float:
         return self._body(kind)[0]
@@ -558,6 +565,22 @@ class Look:
                 self._turns.clear()
             w = self._turns[key] = turn_walk(taps, cap)
         return w
+
+    def _mp_buff(self, t: float, mp, keys) -> int:
+        """`Situation.mp_buff` of this tick (the module's text)."""
+        for k in keys or ():
+            cost = self.buff_mp.get(k["key"]) if k["down"] else None
+            if cost and not any(key == k["key"] for _, key, _ in self.buff_downs):
+                self.buff_downs.append((k["t"], k["key"], cost))        # (its taps are one cast)
+        self.buff_downs = [d for d in self.buff_downs if t - d[0] <= BUFF_S]
+        if mp is None:
+            return 0
+        fall, self.mp_was = (self.mp_was - mp if self.mp_was is not None else 0), mp
+        for d in self.buff_downs:
+            if fall == d[2]:
+                self.buff_downs.remove(d)
+                return fall
+        return 0
 
     def _period(self) -> float:
         """The tick period: the median of the last gaps (plain Python: this runs on every tick)."""
@@ -605,7 +628,8 @@ class Look:
             hp=None if hp is None else hp[0], hp_max=None if hp is None else hp[1],
             mp=None if mp is None else mp[0], mp_max=None if mp is None else mp[1], exp=us.get("exp"), items=items,
             downs={k["key"]: k["t"] for k in keys or () if k["down"]},
-            buffs={n: u - t for n, u in (buffs_until or {}).items()}, f=f, rho=rho, price=price, area=self.area,
+            buffs=None if buffs_until is None else {n: u - t for n, u in buffs_until.items()},
+            mp_buff=self._mp_buff(t, None if mp is None else mp[0], keys), f=f, rho=rho, price=price, area=self.area,
             events=events or [], vx=us.get("vx") or 0.0, held=frozenset(self.body.held), walk=self.body.walk,
             moving=t - self.body.walk_t <= MOVING_S, casts=tuple(casts))
         b = self.body if getattr(expect, "swing_until", None) is None else expect

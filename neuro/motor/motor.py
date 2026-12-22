@@ -75,6 +75,9 @@ without one the Motor is the shell above, unchanged):
   until it fits (no loot press while jump or attack is down, no buff key in a chord, and the reverse); a potion tap
   in a flight goes to its own place (the instance's time after the jump press, 0.10-0.95 s) and not within 60 ms
   of a chord's key-downs - unless `urgent`: at once.
+- A BUFF (`BuffCast`, PLAN-utility step 3a) goes down only with the body free and keeps it busy for its own action (the
+  registry's `skill.<name>.action_s`, from the first tap): what follows is placed after it, as after a swing.
+  `("free", gap)`: its first tap that long after the free moment. `cancel` drops the taps still to come at its HUD step.
 - THE FRAME RULE (E7): the brain acts only at ticks, so no key event may be due a fixed lag after one. Every due
   time here is an anchor + a draw at least one frame period wide (a reaction; a gap after a moment that is itself a
   key's time); what would be due at once - a key let go, a new held key, an intent handed after its moment - gets a
@@ -160,6 +163,11 @@ class Expect:
                 break
         self.last_att = d
         return casts
+
+    def act(self, d: float, secs: float) -> None:
+        """A skill's own action (a buff's): the body is busy for `secs` from its key-down, when it was free then."""
+        if d >= self.free_at - 1e-9:
+            self.swing_until = d + secs
 
     def jump(self, d: float, u: float, air: float, lag: float):
         if d >= self.free_at - 1e-9:
@@ -465,7 +473,8 @@ class Motor:
             off = getattr(intent, "off", None)             # (every kind: of the tier nearest to ours - E7)
             span = getattr(intent, "gap", None)            # the gap after the free moment (a moving JumpShot's)
             within = {k: v for k, v in (("off", off), ("gap", span)) if v}
-            d = lib.draw(kind, swing, prefer, n=n, within=within or None)
+            buff = isinstance(intent, G.BuffCast)          # (a buff's taps hang on no attack speed: its role's own pool)
+            d = lib.draw(kind, None if buff else swing, prefer, n=n, within=within or None)
             if d is None and isinstance(intent, G.HeldShot):  # no held shot recorded at all: a shot's own times
                 d = lib.draw("jump_shot" if intent.jump else "ground_shot", swing, {"walk": walk, "after": after})
                 d = d and {**d, "ex": lib.rng.uniform(0.2, 0.8) if lib.humanize else 0.5}
@@ -499,6 +508,8 @@ class Motor:
                     T = ref + gap if named else max(T, ref + gap)
                 if T < now + EPS:
                     T = now + EPS + self._dither()         # handed after its moment: the frame rule
+            elif named and buff and len(anchor) > 1 and anchor[1] is not None and ex.free_at + anchor[1] > now + EPS:
+                T = ex.free_at + anchor[1]                 # (a pair's second: the gap after the first one's action)
             elif named:
                 T = now + EPS + self._dither()             # nothing to follow: at once
             if isinstance(intent, G.Tap) and kind == "pot":
@@ -563,6 +574,8 @@ class Motor:
             urgent = getattr(intent, "urgent", False)
             for _ in range(12):
                 need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot")
+                if buff:                                   # (ignored inside a swing or a flight: not before the body is free)
+                    need = max(need, ex.free_at + EPS - min(e[0] for e in ev))
                 if need <= 0:
                     break
                 need += self._dither() if need > 0 and _ == 0 and min(e[0] for e in ev) < now + EPS else 0.0
@@ -841,6 +854,8 @@ class Motor:
         jk, ak = self.roles.get("jump"), self.roles.get("attack")
         for key, d, u in sorted(presses, key=lambda p: p[1]):
             self._press(key, d, u, h)
+            if isinstance(intent, G.BuffCast):
+                ex.act(d, self._fact(f"skill.{intent.role.split(':', 1)[-1]}.action_s", swing))
             if key == jk:
                 t = ex.jump(d, u, air, lag)
                 if t is not None:

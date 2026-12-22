@@ -21,6 +21,12 @@ file, which is a merge of two dicts once both exist.
                  hp / mp: {"shares": the user's HP / MP shares at their presses (hp: the ones above the critical
                  line), sorted - a line is drawn from them per episode (B8)}; mp also "keys": the user's share of
                  presses on the profile's first, second ... MP item (Two keys: "at the user's ratio")
+    buff         (step 3a; None in a file fitted before it - the Buff goal then does not exist) - `tools/brain/
+                 replay_buff.py fit` writes it:
+                 lead_s [lo, hi]: how long before a buff's end its recast is due, drawn evenly an episode (decided, not
+                   the user's own: they recast late - question 5)
+                 gap_s: the body free after a pair's first cast -> the tap that casts the second, s, the user's, sorted
+                 first: the share of the user's pairs cast in the profile's order
     combat       (step 2; None in a file fitted before it - the Combat goal then does not exist, and a hunt with
                  this brain is refused by name) - `tools/brain/replay_combat.py fit` writes it:
                  habit {"alpha", "rows", "table"}: THE HABIT TABLE (B5) - how often the user chose each kind of
@@ -75,6 +81,7 @@ class Style:
     path: Path | None = field(default=None, compare=False)
     raw: dict = field(default_factory=dict, compare=False, repr=False)
     combat: dict | None = field(default=None, compare=False)
+    buff: dict | None = field(default=None, compare=False)
     _habit: dict = field(default_factory=dict, compare=False, repr=False)
 
     def tau(self, goal: str, rho: float = 0.0) -> float:
@@ -181,12 +188,20 @@ def parse(d: dict, path: Path | None = None) -> Style:
             raise StyleError(f"{cw}: `step_px` is not a list of distances, px")
         combat = {**combat, "approach_R": sorted(float(x) for x in ap), "step_px": sorted(float(x) for x in px), "again_s": _range(combat, "again_s", cw)}
         _need(_need(d, "choice", where, dict), "combat", where + " choice", dict)
+    buff = d.get("buff")
+    if buff is not None:
+        bw = where + " buff"
+        gaps = _need(buff, "gap_s", bw, list)
+        if not gaps or not all(isinstance(x, (int, float)) and x >= 0 for x in gaps):
+            raise StyleError(f"{bw}: `gap_s` is not a list of gaps, s")
+        buff = {"lead_s": _range(buff, "lead_s", bw), "gap_s": sorted(float(x) for x in gaps),
+                "first": float(_need(buff, "first", bw, (int, float)))}
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:
         raise StyleError(f"{where}: `likeness` = {like} is not 0..1")
     return Style(str(_need(d, "name", where, str)), like, _range(t1, "margin_s", where + " tier1"),
                  _range(t1, "stay_s", where + " tier1"), potion, dict(d.get("choice") or {}),
-                 tuple(d.get("rho") or ()), path, d, combat)
+                 tuple(d.get("rho") or ()), path, d, combat, buff)
 
 
 def path_of(name) -> Path:

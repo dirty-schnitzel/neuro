@@ -33,6 +33,7 @@ Utility.hands - the profile's roles and the facts registry, as `motor-check` bui
     Tap(role, n, urgent)      -> play(Tap(role)): a potion beside the body - in a flight at its own place, urgent at once
     Play(what, side, ...)     -> play(JumpShot / BackShot / GroundShot / HeldShot / Jump / Turn), anchor ("free", None)
                                  for a run; a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
+    Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
     Keep(play) / LetGo(play)  -> keep(handle) / let_go(handle): the hold goes on one more cast / ends now
 The handle goes back on the intent (the goal reads: refused, and until when its attack key is planned down).
@@ -56,7 +57,7 @@ from pathlib import Path
 from .. import keyboard, profile
 from ..brain.utility import Utility
 from ..brain.utility import style as styles
-from ..brain.utility.tiers import Keep, LetGo, Play, Tap, Walk
+from ..brain.utility.tiers import Cast, Keep, LetGo, Play, Tap, Walk
 from ..dash.link import Link
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
@@ -119,6 +120,7 @@ class Door:
         self.missed = 0                         # the Motor's expectations unseen in their window, counted
         self.lines: list = []
         self.last_play = None                   # the last body gesture handed to the Motor
+        self.last_buff = None                   # the last buff's cast, until its step is seen
         self.late_landings = 0                  # gestures taken back: we were still in the air at the landing expected
         self._place = self._place_t = self._mp = None
 
@@ -154,6 +156,12 @@ class Door:
                     self.lines.append(f"REFUSED {a.what} {side}: {a.handle.why}")
                 else:
                     self._until(a)
+            elif isinstance(a, Cast):
+                a.handle = m.play(G.BuffCast(a.role), None if a.gap is None else ("free", a.gap))
+                self.last_buff = a
+                if a.handle.refused:
+                    self.refused += 1
+                    self.lines.append(f"REFUSED {a.role}: {a.handle.why}")
             elif isinstance(a, Walk):
                 m.hold({SIDE[a.side]} if a.side else set())
             elif isinstance(a, Keep):
@@ -193,6 +201,10 @@ class Door:
         m = self.motor
         if m.lib is None:
             return
+        b = self.last_buff
+        if b is not None and b.over:            # its HUD step: the taps still to come are dropped
+            m.cancel(b.handle)
+            self.last_buff = None
         if s.seen:
             if self._place == "stand" and s.place == "air" and s.t - self._place_t < 0.2:
                 self.confirmed["takeoff"] += m.confirm("takeoff", s.t, self._air(s)) is not None
@@ -209,7 +221,7 @@ class Door:
                 self.late_landings += 1
         if s.mp is not None:
             cost, less = s.f.cast_mp, (self.cfg.mp_recover if self.cfg is not None else 0)
-            if self._mp is not None and cost and cost - less <= self._mp - s.mp <= cost + 1:
+            if self._mp is not None and cost and cost - less <= self._mp - s.mp - s.mp_buff <= cost + 1:
                 self.confirmed["cast"] += m.confirm("cast", s.t) is not None
             self._mp = s.mp
         self.missed = len(m.missed)

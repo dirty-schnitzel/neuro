@@ -8,8 +8,10 @@ where the urge says what EXP does not show (HP is low, a buff ran out), in the s
 has no score.
   FOREGROUND goals own the body, one at a time. The active goal `a` stays unless another goal g has
   G(g) > G(a) + margin  AND  a's action is at a yield point  AND  a has been active for its minimum stay.
-  An URGENT urge skips the margin and the stay - never the yield point. The margin (seconds, turned into EXP by
-  rho) and the stay are drawn anew at every change, from the style's ranges: two close goals do not alternate.
+  An URGENT urge skips the margin and the stay - never the yield point. While a change is due and `a` is not at its
+  yield point yet, `a` chooses nothing more: its action in hand ends, then the other goal has the body (Combat hands
+  its next shot over before the body is free, so a run of shots alone never comes to a yield point). The margin
+  (seconds, turned into EXP by rho) and the stay are drawn anew at every change, from the style's ranges: two close goals do not alternate.
   A goal left with no option is left at its next yield point, with no margin and no stay; with no goal that has an
   option nothing is active.
   BACKGROUND goals act beside the foreground one with a spare finger (Potion): each fires when its G > 0.
@@ -98,6 +100,21 @@ class Play:
             if getattr(self, k) is not None:
                 d[k] = [round(float(x), 4) for x in getattr(self, k)]
         return d
+
+
+@dataclass
+class Cast:
+    """An intent: a cast of a buff - its own role's key (`buff:<skill>`) tapped until the cast's HUD step, at most as often
+    as the player's own instance was. `gap`: s after the body is free (the anchor "free"); None = after a reaction. The
+    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped."""
+    role: str
+    gap: float | None = None
+    goal: str = ""
+    over: bool = False
+    handle: object = field(default=None, compare=False, repr=False)
+
+    def as_dict(self) -> dict:
+        return {"act": "buff", "role": self.role, "gap": None if self.gap is None else round(self.gap, 4), "goal": self.goal}
 
 
 @dataclass
@@ -268,20 +285,18 @@ class Tiers:
         cands = [g for g in self.fg if G[g.name] is not None]
         best = max(cands, key=lambda g: G[g.name]) if cands else None
         new = a
-        if a is None:
+        if a is None or G[a.name] is None:
             new = best
-        elif a.at_yield(s):
-            if G[a.name] is None:
+        elif best is not None and best is not a:
+            lead = G[best.name] - G[a.name]
+            if urgent[best.name]:
+                ok = lead > 0
+            else:
+                ok = lead > self.margin_s * rho and s.t - self.since >= self.stay_s
+            if ok:
                 new = best
-            elif best is not None and best is not a:
-                lead = G[best.name] - G[a.name]
-                if urgent[best.name]:
-                    ok = lead > 0
-                else:
-                    ok = lead > self.margin_s * rho and s.t - self.since >= self.stay_s
-                if ok:
-                    new = best
-        if new is not a:
+        due = new is not a and a is not None and not a.at_yield(s)     # a change that waits for a's yield point
+        if new is not a and not due:
             if a is not None:
                 a.stop(s, acts)
             self.active = None if new is None else new.name
@@ -289,7 +304,7 @@ class Tiers:
             self._draw(s.t)
             a = new
         # ---- tier 2, the active goal's action
-        if a is not None and opts[a.name] and a.decision_due(s):
+        if a is not None and not due and opts[a.name] and a.decision_due(s):
             self._decide(a, s, opts[a.name], acts, choices)
         # ---- the background goals: each fires when its G is over 0
         for g in self.bg:

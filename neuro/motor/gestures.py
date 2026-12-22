@@ -26,7 +26,8 @@ The intents:
     LootBurst(n)             the loot key tapped n times
     Tap(role, urgent)        one press of a role's key (a potion, the plain attack); urgent = at once, the hand
                              rules do not hold it back
-    BuffCast(role, n)        a buff's key tapped n times (None: as often as the drawn instance was)
+    BuffCast(role, n)        a buff's own key (`role`: buff:<skill name>, always named) tapped n times (None: as often as
+                             the drawn instance was)
 
 A SHOT DRAWN TO FIT ITS TARGET (PLAN-damage D3; the brain's, from where the mob stands in the star's band): `off` =
 (lo, hi), s: the attack key this long after the jump key - one of the user's own chords inside that span; `lead` =
@@ -151,7 +152,7 @@ class Tap:
 
 @dataclass(frozen=True)
 class BuffCast:
-    role: str = "buff"
+    role: str
     n: int | None = None
     kind = "buff"
 

@@ -6,7 +6,7 @@
         -> tiers.py       TIER 1 which goal owns the body (commitment, yield points), which background goal fires;
                           TIER 2 which of a goal's options (the choice rule); the decision log
         -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot on one platform).
-                          Loot, Buff, Rest: steps 4-5
+                          buff.py (foreground, short; step 3a: the buffs kept up). Loot, Rest: steps 4-5
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
     style.py              the player's numbers (styles/<name>.brain.json): none of them is in this code
 
@@ -23,6 +23,7 @@ import time
 from collections import Counter
 
 from . import value
+from .buff import Buff
 from .combat import Combat
 from .potion import Potion
 from .situation import Look
@@ -48,7 +49,8 @@ class Utility:
         if self.combat is not None:             # the chord's median offset at our swing's tier: the next cast's moment
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
             self.look.hand_of = self.combat.gaps            # the hands' medians: a moving jump-shot's own forecast
-        goals = list(self.potions.values()) + ([self.combat] if self.combat is not None else [])
+        self.buff = None if style.buff is None else Buff(style, cfg, hz, registry, profile, hands)
+        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff) if g is not None]
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
         self.log = {}
@@ -60,13 +62,16 @@ class Utility:
         self.look.set_profile(profile)
         if self.combat is not None:
             self.combat.set_profile(profile)
+        if self.buff is not None:
+            self.buff.set_profile(profile)
 
     def reset(self) -> None:
         """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
-        if self.combat is not None:
-            self.combat.reset()
+        for g in (self.combat, self.buff):
+            if g is not None:
+                g.reset()
 
     def lines(self) -> list:
         """The goals' own log lines since the last call."""
@@ -76,7 +81,7 @@ class Utility:
         return out
 
     def events(self) -> list:
-        """What happened since the last call, a line each: the casts judged, the potions' steps."""
+        """What happened since the last call, a line each: the casts judged, the potions' steps, the buffs."""
         out = []
         for g in self.tiers.goals:
             if getattr(g, "events", None):
@@ -103,7 +108,9 @@ class Utility:
         return (f"utility brain: style {s.name!r}, likeness {self.likeness:g}; goals " +
                 ", ".join(g.name for g in self.tiers.goals) + f"; rho starts at {self.rho.start:.2f} EXP a second "
                 f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}"
-                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)))
+                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots))
+                + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
+                    f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept)))
 
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]

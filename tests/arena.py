@@ -41,6 +41,11 @@ WHAT IS MADE UP, as simply as the questions allow:
   from the ground and from the air alike; a take-off under way is dropped, a jump key pressed in that flight is
   lost (also when it is still down at the landing), an attack key works. The floor's end holds a thrown body, never a
   hop. Which way it throws is not settled on the recordings (away from the mob 81 of 117).
+- A BUFF (`live_buffs`; PLAN-utility step 3a), as measured on the reference: a buff key-down with the body standing and
+  no swing running casts - the body stands for the buff's own action (`skill.<name>.action_s`); its MP and HP step comes
+  BUFF_LAG later (the user's own steps), and with it the tracker's word that it runs (the real `track/facts.Buffs`: Speed, Jump, the
+  swing move in the registry, and our body with them) until its length is over; a key-down inside a swing, a flight or
+  another buff's action does nothing. Without `live_buffs` the buffs `active` run for the whole run and nobody tells the brain of any.
 - A walk key moves a body at rest START_S after a jump key would have taken off (it turns us at once); one that is
   down when we land walks us at once.
 
@@ -59,6 +64,11 @@ THE GATE'S NUMBERS (`report`):
              key went down inside a swing; `clear` = by how much
              each crossing was forecast to clear the mob's body, px; `touched` = the steps and the crossings with a touch
              before the next cast. Their walk key is no approach's
+  buffs      (`live_buffs`, PLAN-utility step 3a) `up` = each buff's share of the run's time running, its casts, and the longest
+             stretch without it after its first cast; `late_max` = the longest a recast came after its end; `leads` = the
+             recasts' leads before the end; `with_a_mob_in_the_box` = the casts asked for with a live mob in the box
+             (`Situation.box`) while no due buff's end had come; `pairs` = [the casts of a second buff within 2 s of the
+             first's, the press to press p50]; `unconfirmed` = the casts asked for with no HUD step; `taps` = the taps a cast
   falls      the landings off the floor we hunt on, a hit's flights apart (`fell`: the run ended out of the map)
   air        the casts that found no live mob's body in the star's band in front where the game took the attack
              key, as a share of the casts
@@ -116,6 +126,7 @@ KNOCK_HELD = 1 / 3              # ... of the sideways part with a walk key held 
 CHASE = 0.1                     # a mob our star hits comes after us
 START_S = 0.04                  # a walk key moves a body at rest this long after the jump key's lag
 DEAD_PX = 90.0
+BUFF_LAG = (0.10, 0.29)         # a buff's key-down -> its HUD step: the user's p10 .. p90 on the reference (79 casts)
 
 
 def final_profile():
@@ -129,7 +140,7 @@ def final_profile():
 
 class Arena:
     def __init__(self, character, power: float, active=(), map_id=10004040, node=54, x=0.0, seed=1,
-                 likeness: float = 1.0, humanize=True, style="user", fps=30, trust=True):
+                 likeness: float = 1.0, humanize=True, style="user", fps=30, trust=True, live_buffs=False):
         """`character`: a profile's name, or a Profile; `power`: the damage of one cast (a mob's hits = its HP /
         power, rounded up); `active`: the buffs running; `node`, `x`: the floor and where we start."""
         cfg = self.cfg = Config()
@@ -208,6 +219,10 @@ class Arena:
         self.fell = None                        # why the run ended out of the map
         self.hits_taken = self.kills = self.ticks = 0
         self.stop = None
+        self.buffs = F.Buffs(reg, prof) if live_buffs else None
+        self.buff_casts: list = []              # {"name", "t", "was": its end before} of every buff cast
+        self.buff_asks: list = []               # {"t", "name", "late", "box"} of every cast the brain asked for
+        self.buff_runs: list = []               # (when, the buffs running) at every change
 
     def _kinds(self, map_id) -> None:
         import json
@@ -362,6 +377,27 @@ class Arena:
         self._later(t + (0.0 if held else float(self.reg["us.takeoff_lag_s"])), take)
         self._later(t + float(self.reg["us.cast_lag_s"]), lambda: setattr(self, "mp", self.mp - self.cost))
 
+    def _buff(self, t: float, name: str) -> None:
+        """The module's text, A BUFF."""
+        mp, hp = (int(self.reg.get(f"skill.{name}.{k}") or 0) for k in ("mp", "hp"))
+        if self.mp < mp or self.hp <= hp:
+            return
+        self.swing_until = t + float(self.reg[f"skill.{name}.action_s"])
+
+        def step():
+            self.mp, self.hp = self.mp - mp, self.hp - hp
+            ends = {c["name"]: c["end"] for c in self.buff_casts}
+            self.buffs.on_cast(t, name, self.wt)
+            self.buff_casts.append({"name": name, "t": t, "was": ends.get(name), "end": self.buffs.until[name]})
+            self._body()
+        self._later(t + self.rng.uniform(*BUFF_LAG), step)
+
+    def _body(self) -> None:
+        """Our body's constants are the registry's, now."""
+        simmod.WALK_SPEED, simmod.JUMP_SPEED = float(self.reg["us.walk_speed"]), float(self.reg["us.jump_speed"])
+        if self.buffs is not None and (not self.buff_runs or self.buff_runs[-1][1] != self.buffs.active):
+            self.buff_runs.append((self.wt, self.buffs.active))
+
     def _land(self, m) -> None:
         if m["state"] == "dying":
             return
@@ -408,6 +444,8 @@ class Arena:
                 self.takeoff_at = t + float(self.reg["us.takeoff_lag_s"])
         elif role == "attack" and t >= self.swing_until:
             self._cast(t, False)
+        elif role.startswith("buff:") and self.buffs is not None and free:
+            self._buff(t, role.split(":", 1)[1])
         elif role.split(":")[0] in POTION and self.left[role.split(":")[0]] > 0:
             use = role.split(":")[0]
             self.left[use] -= 1
@@ -516,9 +554,18 @@ class Arena:
         us, mobs = self._view()
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
+        if self.buffs is not None:
+            self.buffs.update(tk)
+            self._body()
         c = self.brain.combat
         was_walk, was_ap, was_passed, was_step, was_priced = c.walk, c.approach, set(c.passed), c.step, c.priced
-        acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
+        acts, stop = self.brain.step(tk, us, mobs, keys, [], None if self.buffs is None else self.buffs.until,
+                                     self.expected)
+        for a in acts:
+            if type(a).__name__ == "Cast":
+                s = self.brain.situation
+                self.buff_asks.append({"t": tk, "name": a.role.split(":", 1)[1], "late": self.brain.buff.late,
+                                       "box": len(s.box[-1]) + len(s.box[1]), "play": a})
         if c.step is not None and c.step is not was_step:
             o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
             self.steps.append({"t": tk, "x": us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
@@ -653,9 +700,30 @@ class Arena:
                 "approaches": len(self.approaches), "seconds": round(secs, 1),
                 "px_s": round(px / secs, 1) if secs else None, "walk_speed": float(self.reg["us.walk_speed"])}
 
+    def buffs_report(self) -> dict | None:
+        """The module's text, `buffs`."""
+        if self.buffs is None:
+            return None
+        up, casts = {}, self.buff_casts
+        ends = [t for t, _ in self.buff_runs[1:]] + [self.seconds]
+        for name in {c["name"] for c in casts}:
+            runs = [(t0, t1) for (t0, on), t1 in zip(self.buff_runs, ends) if name in on]
+            holes = [b[0] - a[1] for a, b in zip(runs, runs[1:])]
+            up[name] = {"share": round(sum(b - a for a, b in runs) / self.seconds, 4),
+                        "casts": sum(c["name"] == name for c in casts), "longest_without": round(max(holes, default=0.0), 2)}
+        lead = sorted(round(c["was"] - c["t"], 2) for c in casts if c["was"] is not None)
+        pair = sorted(b["t"] - a["t"] for a, b in zip(casts, casts[1:]) if a["name"] != b["name"] and b["t"] - a["t"] < 2.0)
+        downs = {n: [e["t"] for e in self.sent if e["down"] and e["role"] == f"buff:{n}"] for n in up}
+        return {"up": up, "late_max": round(max((-x for x in lead), default=0.0), 2), "leads": lead,
+                "with_a_mob_in_the_box": sum(1 for a in self.buff_asks if a["box"] and not a["late"]),
+                "urgent": sum(1 for a in self.buff_asks if a["late"]), "asked": len(self.buff_asks),
+                "pairs": [len(pair), round(statistics.median(pair), 3) if pair else None],
+                "unconfirmed": sum(1 for a in self.buff_asks if not a["play"].over and a["t"] < self.seconds - 2.0),
+                "taps": round(sum(map(len, downs.values())) / max(len(casts), 1), 2)}
+
     def run(self, seconds: float) -> "Arena":
         saved = (simmod.WALK_SPEED, simmod.JUMP_SPEED, simmod.GRAVITY, simmod.JUMP_VX)
-        simmod.WALK_SPEED, simmod.JUMP_SPEED = float(self.reg["us.walk_speed"]), float(self.reg["us.jump_speed"])
+        self._body()
         simmod.GRAVITY, simmod.JUMP_VX = float(self.reg["game.gravity"]), 1.0
         try:
             while self.ticks / self.fps < seconds and self.tick():
@@ -746,7 +814,7 @@ class Arena:
                 "falls": sum(1 for x in self.landings if x["what"] != "hit" and not x["floor"]) + (self.fell is not None),
                 "fell": self.fell,
                 "stuck": c.stats["stuck"], "stats": dict(c.stats), "refused": self.door.refused,
-                "approach": self.approach_report(), "steps": self.steps_report(),
+                "buffs": self.buffs_report(), "approach": self.approach_report(), "steps": self.steps_report(),
                 "confirmed": dict(self.door.confirmed), "missed": self.door.missed,
                 "late_landings": self.door.late_landings,
                 "down_at_end": sorted(self.motor.held()),
