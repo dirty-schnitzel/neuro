@@ -864,6 +864,9 @@ def main(a, cfg) -> int:
     sys.setswitchinterval(0.0005)                                    # the viewer's and the reader's turns come at once
     every = a.frames_every if a.frames_every is not None else (3 if a.frames or a.frames_png else 0)
     from ..config import corpus_root
+    from ..runtime.record import file_later
+    from .record import CardTape
+    CardTape.file = staticmethod(file_later)
     bank = getattr(a, "corpus", None) or corpus_root()
     return serve_card(a.out, cfg, a.seconds, name=a.card_name, view=not a.no_view, x=a.x, y=a.y, borderless=a.borderless,
                       every=every, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX,
