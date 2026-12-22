@@ -142,6 +142,18 @@ For such a recording:
 A recording made before that, a hunt, an old PNG recording, `--recut`, `--keep`, a recording outside incoming/
 or one whose recorder was killed: cut by the minimap (step 2 above) and written again (step 4 above).
 
+**A capture card recording** (the second PC's game: `record --card`, the card program's Record; PLAN-card-hunt step
+4, from the bank's card/) holds the game window as the card picture K (neuro/card/space.py: Y, U, V where B, G, R go;
+video.json `kind` "card", `picture` "K"; frames.jsonl `at` = where the window was cut, its column's parity). It is filed
+like any other: the minimap is looked at on K made back into BGR (tools/perc/frames.py `picture`), as the card
+program names its map (no log decides: its log is the program's, of every hunt); its writer cut it at its loading
+screens as `record` does (K's black: `card_dark`), so from card/ as from incoming/ its files are MOVED into the stays and
+the original is removed (`arrived`); elsewhere, or a recording of before, it is cut by the minimap and written again as
+K. Its manifest lines say `source` "card" and `by` "card", sessions/
+keeps its window.jsonl, the class and level and the Lie Detector are read on the BGR made back. Tools take such a stay
+only when they read K (`clip(..., card=True)`). A recording of the whole desktop (before 2026-12-22) is refused:
+tools/card_hunt/refile_card.py cuts it first.
+
 **Groups.** A map new to the corpus is `holdout` when crc32(its id as text) % 4 == 0 (about every 4th map), with
 every later recording of it; the 7 maps used before the corpus (DEV_FIRST) and the maps of `add --dev` are `dev`.
 Nobody tunes on hold-out maps: tools take stays through tools/perc/frames.py `clip`, which refuses a hold-out
@@ -172,7 +184,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "perc"))
 sys.path.insert(0, str(Path(__file__).parent))
 import frames as fr  # noqa: E402
-from neuro.runtime.video import DARK_RUN, is_dark  # noqa: E402
+from neuro.runtime.video import DARK, DARK_RUN, is_dark  # noqa: E402
 
 MCW = ROOT / "assets" / "mcw"
 DEV_FIRST = (10003061, 10003062, 10004040, 10004041, 10005063, 10005064, 10005065)   # recorded before the corpus
@@ -190,7 +202,8 @@ IDLE_S = 180.0          # this long on a map with mobs without fighting = standi
 WITH_FRAMES = ("xshift.txt",)                                # goes wherever a recording's frames go
 ONE_MAP_FILES = ("ticks.jsonl", "log.txt", "notes.txt")      # a one-stay recording's own files: into its stay
 LABEL_FILES = ("labels.json", "labels/cams.json", "labels/patches.json")     # its by-eye labels: into labels/
-SESSION_FILES = ("session.json", "log.txt", "notes.txt", "keys.jsonl", "frames.jsonl", "video.json")
+SESSION_FILES = ("session.json", "log.txt", "notes.txt", "keys.jsonl", "frames.jsonl", "video.json",
+                 "window.jsonl")                             # (the last: a card recording's - where the window was)
 LOCKED = ("frames.jsonl", "keys.jsonl", "ticks.jsonl")       # read-only in a stay's folder, with its video files
 LIE_EVERY_S = 1.0       # the Lie Detector is looked for this often in a session's filed frames (it stays 10+ s)
 LIE_PAD_S = 3.0         # a section holds this long before the first and after the last frame it is on screen
@@ -419,6 +432,9 @@ def check(run: Path, full: bool = False, say=print) -> dict:
         if not (run / need).exists():
             raise Problem(f"no {need} in {run}")
     meta = json.loads((run / "video.json").read_text(encoding="utf-8"))
+    if meta.get("kind") == "card" and meta.get("picture") != "K":
+        raise Problem("a capture card recording of the whole desktop (made before PLAN-card-hunt step 4): cut it to the "
+                      "game window first - python tools/card_hunt/refile_card.py")
     if (meta["w"], meta["h"]) != (1366, 768):
         raise Problem(f"the video is {meta['w']}x{meta['h']}, not the native 1366x768")
     rows = [json.loads(l) for l in open(run / "frames.jsonl", encoding="utf-8")]
@@ -522,7 +538,8 @@ class Namer:
 
     def __call__(self, i: int) -> int | None:
         if i not in self.seen:
-            f = fr.read(self.run, self.rows[i][1])
+            f = fr.picture(self.run, self.rows[i][1])        # (a card recording's K made back into BGR, as the card
+                                                             # program names its map: PLAN-card-hunt step 4)
             m = self.ident.identify([f]).map_id if f is not None else None
             if m is not None:
                 self.wins[i] = (m, self.window(f))
@@ -721,7 +738,7 @@ def sheet(run: Path, rows: list, c: dict, name: Namer, path: Path) -> None:
     mid = sorted({a, (a + b) // 2, b}) if b >= a else []
 
     def tile(i):
-        f = fr.read(run, rows[i][1])
+        f = fr.picture(run, rows[i][1])
         m = name(i)
         small = cv2.resize(f, (455, 256), interpolation=cv2.INTER_AREA)
         label = f"frame {rows[i][0]}  t {rows[i][2]:.2f}  {m if m is not None else 'no name'}"
@@ -842,8 +859,9 @@ def given_labels(facts: dict) -> list:
     return out
 
 
-def stay_name(began: datetime, labels: list, seconds: float, k: int) -> str:
-    return "_".join([f"{began:%Y-%m-%d_%H%M}", *labels, length(seconds), f"s{k:02d}"])
+def stay_name(began: datetime, labels: list, seconds: float, k: int, to_the_second: bool = False) -> str:
+    return "_".join([f"{began:%Y-%m-%d_%H%M%S}" if to_the_second else f"{began:%Y-%m-%d_%H%M}", *labels, length(seconds),
+                     f"s{k:02d}"])
 
 
 def began_at(run: Path, facts: dict, meta: dict) -> datetime:
@@ -994,8 +1012,10 @@ def fill_char(again: bool = False, say=print) -> int:
         if not again and l.get("job") and l.get("level") is not None:
             continue
         v = fr.Video(stay_dir(l))
+        read = (lambda i: None if (f := v.frame(i)) is None else fr.card_bgr(f)) if l.get("source") == "card" \
+            else v.frame
         try:
-            got = char_fields(v.frame, l["arrive"], len(v) - 1)
+            got = char_fields(read, l["arrive"], len(v) - 1)
         finally:
             v.close()
         l.pop("level_to", None)
@@ -1048,13 +1068,26 @@ def _sheet(tiles: list, line: dict, path: Path) -> None:
         buf.tofile(str(path))
 
 
+def arrived(run: Path) -> bool:
+    """Is the recording where recordings wait to be filed - incoming/, or card/ (the capture card's, PLAN-card-hunt
+    step 4)? Only such an original is moved / removed by its filing."""
+    return run.parent in ((root() / "incoming").resolve(), (root() / "card").resolve())
+
+
+def card_dark(k: np.ndarray) -> bool:
+    """`is_dark` on the card picture K (neuro/card/space.py `black`)."""
+    from neuro.card.space import black
+    return black(k, DARK)
+
+
 def file_stay(src: Path, rows: list, line: dict, bound: tuple, index: list, keys: list, one_map: bool,
-              say=print) -> dict:
+              say=print, card: bool = False) -> dict:
     """One stay into its folder (module docstring): the rows `bound` of the recording `src` read in order and
     written as lossless video, each frame's fingerprint taken from the pixels as read; then its small files.
     `index`: the recorder's own lines per frame (frames.jsonl; [] when the recording has none), `keys`: `_keys`.
-    Fills in `line` (files, bytes) and returns it. The proof is `read_back`, which the caller runs before it
-    trusts the stay. Raises Problem; the caller removes what was made."""
+    `card`: a capture card recording - its frames, the card picture K, are filed as they are (video.json says so),
+    the sheet shows them made back into BGR. Fills in `line` (files, bytes) and returns it. The proof is
+    `read_back`, which the caller runs before it trusts the stay. Raises Problem; the caller removes what was made."""
     from neuro.runtime.video import VideoWriter
     dest = stay_dir(line)
     if dest.exists():
@@ -1065,7 +1098,9 @@ def file_stay(src: Path, rows: list, line: dict, bound: tuple, index: list, keys
     on, n_on = fa + line["arrive"], line["n_frames"]
     picks = {on + round(j * (n_on - 1) / 8) for j in range(9)}
     extra = {r["n"]: r for r in index}
-    vw = VideoWriter(dest, pattern=stem + "_%03d.mkv", note={"by": "corpus", "seg": line["seg"]})
+    dark_of, people = (card_dark, fr.card_bgr) if card else (is_dark, lambda f: f)
+    vw = VideoWriter(dest, pattern=stem + "_%03d.mkv", note={"by": "corpus", "seg": line["seg"],
+                                                             **({"kind": "card", "picture": "K"} if card else {})})
     prints, tiles, dark, fades = [], [], [], []
     try:
         for i in range(fa, fb + 1):
@@ -1075,14 +1110,14 @@ def file_stay(src: Path, rows: list, line: dict, bound: tuple, index: list, keys
                 raise Problem(f"frame {name} of {src.name} does not read as a 1366x768 picture")
             f = np.ascontiguousarray(f)
             prints.append(fingerprint(f))
-            if on <= i < on + n_on and is_dark(f):
+            if on <= i < on + n_on and dark_of(f):
                 dark.append(n)                               # black, on the map: part of a loading screen?
             else:
                 if len(dark) >= DARK_RUN:
                     fades.append([dark[0], dark[-1]])
                 dark = []
             if i in picks:
-                tiles.append((n, t, cv2.resize(f, (455, 256), interpolation=cv2.INTER_AREA)))
+                tiles.append((n, t, cv2.resize(people(f), (455, 256), interpolation=cv2.INTER_AREA)))
             r = extra.get(n) or {}
             if not vw.put(f, n, t, r.get("cur"), wait=True, buttons=r.get("b", 0)):
                 raise Problem(f"the encoder stopped at frame {name}: {vw.error}")
@@ -1154,7 +1189,8 @@ def move_stay(src: Path, rows: list, line: dict, bound: tuple, fs: list, meta: d
     (dest / "video.json").write_text(json.dumps(
         {"v": 1, "w": meta["w"], "h": meta["h"], "fps": meta["fps"], "gop": meta.get("gop"), "chunk": meta["chunk"],
          "pattern": stem + "_%03d.mkv", "counts": counts, "frames": sum(counts), "closed": True, "by": "corpus",
-         "seg": line["seg"], "moved": True, "cmd": meta.get("cmd")}, indent=1), encoding="utf-8")
+         "seg": line["seg"], "moved": True, "cmd": meta.get("cmd"),
+         **{k: meta[k] for k in ("kind", "picture") if k in meta}}, indent=1), encoding="utf-8")   # (a card's: K)
     lo, hi = rows[fa][0], rows[fb][0]
     with open(dest / "frames.jsonl", "w", encoding="utf-8") as f:
         for r in index:
@@ -1173,6 +1209,7 @@ def move_stay(src: Path, rows: list, line: dict, bound: tuple, fs: list, meta: d
         for i in sorted({on + round(j * (n_on - 1) / 8) for j in range(9)}):
             g = v.frame(i - fa)
             if g is not None:
+                g = fr.card_bgr(g) if meta.get("kind") == "card" else g
                 tiles.append((rows[i][0], rows[i][2], cv2.resize(g, (455, 256), interpolation=cv2.INTER_AREA)))
     finally:
         v.close()
@@ -1205,14 +1242,19 @@ def read_back(dest: Path) -> str | None:
 def preview(dest: Path, line: dict, speed: float = 1.0):
     """preview.mp4: the stay at half size, 30 frames a second, lossy - for watching (many players can't show the
     lossless files). Made by a second ffmpeg while the filing goes on -> the process (None: it did not start).
-    `speed`: how many video frames one real 60th of a second is (an old recording kept every 3rd tick's frame)."""
+    `speed`: how many video frames one real 60th of a second is (an old recording kept every 3rd tick's frame).
+    A capture card stay (`source` "card"): its planes are K's Y, U, V where B, G, R go - taken as the card's BT.709
+    YUV (the sharpening not undone: for eyes)."""
     names = [f["name"] for f in line["files"]]
     (dest / "preview.txt").write_text("".join("file '" + n.replace("'", "'\\''") + "'\n" for n in names),
                                       encoding="utf-8")
     slow = f"setpts={1 / speed:.3f}*PTS," if speed < 0.8 else ""
+    yuv = ("format=gbrp,mergeplanes=map0s=0:map0p=1:map1s=0:map1p=0:map2s=0:map2p=2:format=yuv444p,"   # (gbrp: G B R)
+           "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,"
+           if line.get("source") == "card" else "")
     try:
         return subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
-                                 "-i", "preview.txt", "-vf", f"{slow}fps=30,scale=684:384:flags=area",    # (even sizes)
+                                 "-i", "preview.txt", "-vf", f"{yuv}{slow}fps=30,scale=684:384:flags=area",    # (even)
                                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
                                  "-an", "preview.mp4"], cwd=dest, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL)
@@ -1325,8 +1367,10 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
         segs, cuts, namer, bnds, files = cut_pieces(run, rows, pieces, ident, say)
     else:
         segs, cuts, namer = cut(run, rows, ident, say, look_s=look_s)
-    logged = fr._log_map(run)
-    if logged is not None:                                   # a hunt / an observe run: one map, and its log names it
+    card = fr.is_card(run)                                   # the second PC's game through the capture card (its frames
+    logged = None if card else fr._log_map(run)              # K; its log is the program's, of every hunt and map: the
+    if logged is not None:                                   # minimap names its stays) / a hunt, an observe run: one map,
+                                                             # and its log names it
         other = sorted({s["map"] for s in segs if s["map"] not in (None, logged)})
         if other:
             raise Problem(f"the log says map {logged} {map_name(logged)}, the minimap names {other}: look at "
@@ -1335,14 +1379,20 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
     attack, marks = presses(run, (facts.get("config") or {}).get("keys"))
     keys = _keys(run)
     ticks = (run / "ticks.jsonl").exists()
-    by = ("record" if (facts.get("by") or meta.get("by")) == "record" else
+    by = ("card" if card else "record" if (facts.get("by") or meta.get("by")) == "record" else
           "bot" if ticks and bot_keys(run) else "observe" if ticks else meta.get("by"))
     dev = dev_maps()
     bnds = bnds if files else bounds(segs, len(rows))
     lines = [_line(ses, k, s, b, rows, attack, marks, keys, start, facts, by, dev)
              for k, (s, b) in enumerate(zip(segs, bnds))]
     for l, s in zip(lines, segs):                            # who played: read off the status bar
-        l.update(char_fields(lambda i: fr.read(run, rows[i][1], shift=0), s["i"][0], s["i"][1]))
+        l.update(char_fields(lambda i: fr.picture(run, rows[i][1], shift=0), s["i"][0], s["i"][1]))
+        if card:
+            l["source"] = "card"                             # its frames are the card picture K (frames.py)
+    for l in lines:                                          # two recordings begun in one minute, as long and with the
+        if stay_dir(l).exists():                             # same labels (short clips): the name to the second
+            l["stay"] = stay_name(datetime.fromisoformat(l["began"]), l["labels"], l["t"][1] - l["t"][0], l["k"], True)
+            l["path"] = f"{l['path'].rsplit('/', 1)[0]}/{l['stay']}"
     out = root() / "work" / "cuts" / ses
     if out.exists():
         _remove(out)                                         # (an earlier dry run's)
@@ -1390,7 +1440,7 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
             if d.exists():
                 raise Problem(f"{d} exists already")
     made, shown, proofs, moved, t0 = [], [], [], [], time.perf_counter()
-    move = bool(files) and not keep and run.parent == (root() / "incoming").resolve()
+    move = bool(files) and not keep and arrived(run)
     reader = ThreadPoolExecutor(1)                           # a stay is read back while the next one is written
     try:
         if move:                                             # (let go of the recording's files: they are moved)
@@ -1402,7 +1452,7 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
             if move:
                 move_stay(run, rows, l, b, files[k], meta, index, keys, moved)
             else:
-                file_stay(run, rows, l, b, index, keys, len(lines) == 1, say)
+                file_stay(run, rows, l, b, index, keys, len(lines) == 1, say, card=card)
                 proofs.append((l, reader.submit(read_back, stay_dir(l))))
             if shown and shown[-1][1] is not None:
                 shown[-1][1].wait()                          # (one preview at a time beside the encoder)
@@ -1455,9 +1505,9 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
         lie_sections([ses], say=say)
     except Problem as e:                                     # (the recording is filed all the same: `lie` redoes it)
         say(f"  the Lie Detector sections were NOT made: {e}")
-    if not keep and run.parent == (root() / "incoming").resolve():
+    if not keep and arrived(run):
         _remove(run)
-        say("  the original in incoming/ is removed: every frame of it is in a stay")
+        say(f"  the original in {run.parent.name}/ is removed: every frame of it is in a stay")
         log = root() / "work" / "filing" / f"{ses}.log"      # (what `record` kept of this filing: in sessions/ now)
         if log.exists() and (root() / "sessions" / ses).is_dir():
             shutil.copy2(log, root() / "sessions" / ses / "filing.log")
@@ -1512,8 +1562,9 @@ def lie_find(order: list, vids: list, seen, hints: list | None = None) -> list:
     """[(a, b)]: the stretches of `order` with the Lie Detector on screen (first and last frame, inclusive).
     `hints` (`lie_hints`): only the frames from LIE_BEFORE_S before to LIE_JOIN_S after each are looked at."""
     def look(g):
-        f = vids[order[g][0]][1].frame(order[g][1])
-        return f is not None and seen(f)
+        line, v = vids[order[g][0]]
+        f = v.frame(order[g][1])
+        return f is not None and seen(fr.card_bgr(f) if line.get("source") == "card" else f)
     looks, last = [], -1e9
     for g, (_, _, r) in enumerate(order):
         if hints is not None and not any(a - LIE_BEFORE_S <= r["t"] <= b + LIE_JOIN_S for a, b in hints):
@@ -1568,8 +1619,10 @@ def file_lie(ses: str, k: int, a: int, b: int, order: list, vids: list, keys: li
     if dest.exists():
         raise Problem(f"{dest} exists already")
     dest.mkdir(parents=True)
+    card = line.get("source") == "card"                      # (K is copied as it is; the sheet shows it as BGR)
     try:
-        vw = VideoWriter(dest, pattern=name + "_%03d.mkv", note={"by": "corpus", "lie": f"{ses}@ld{k}"})
+        vw = VideoWriter(dest, pattern=name + "_%03d.mkv", note={"by": "corpus", "lie": f"{ses}@ld{k}",
+                                                                 **({"kind": "card", "picture": "K"} if card else {})})
         picks = {lo + round(j * (hi - lo) / 8) for j in range(9)}
         tiles = []
         try:
@@ -1581,7 +1634,8 @@ def file_lie(ses: str, k: int, a: int, b: int, order: list, vids: list, keys: li
                 f = np.ascontiguousarray(f)
                 rows[g - lo] = r if r.get("h") else {**r, "h": fingerprint(f)}
                 if g in picks:
-                    tiles.append((r["n"], r["t"], cv2.resize(f, (455, 256), interpolation=cv2.INTER_AREA)))
+                    tiles.append((r["n"], r["t"], cv2.resize(fr.card_bgr(f) if card else f, (455, 256),
+                                                             interpolation=cv2.INTER_AREA)))
                 if not vw.put(f, r["n"], r["t"], r.get("cur"), wait=True, buttons=r.get("b", 0)):
                     raise Problem(f"the encoder stopped at frame {r['n']}: {vw.error}")
         finally:
@@ -1609,7 +1663,7 @@ def file_lie(ses: str, k: int, a: int, b: int, order: list, vids: list, keys: li
                 "clicks": sum(1 for p, q in zip(rows, rows[1:]) if q.get("b", 0) & ~p.get("b", 0)),
                 "held": _held(keys, t0),
                 "files": [{"name": p.name, "bytes": p.stat().st_size, "sha256": _sha(p)} for p in files],
-                "added": datetime.now().isoformat(timespec="seconds")}
+                "added": datetime.now().isoformat(timespec="seconds"), **({"source": "card"} if card else {})}
         info["bytes"] = sum(f["bytes"] for f in info["files"])
         (dest / "lie.json").write_text(json.dumps(info, indent=1), encoding="utf-8")
         _sheet(tiles, {"t": [t0, t1], "map": line["map"], "stay": name, "seg": info["id"]}, dest / "sheet.jpg")

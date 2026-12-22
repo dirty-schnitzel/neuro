@@ -9,11 +9,15 @@ window shows the newest frame only (source.Reader.take): a frame it could not sh
 
 Flip(hwnd)        the swap chain: `show(buffer)` puts one YUYV frame (1920 x 1080 x 2 bytes) on the window; given a size,
                   the texture's width and the column's parity it shows the dashboard's cut of the game window (D6)
-Window(title, x, y, borderless)   a plain Win32 window; `wait(event)` until the event is set or a message came
+                  `close()` lets go of all it took (PC View opens and closes one again and again)
+Window(title, x, y, borderless)   a plain Win32 window; `wait(event)` until the event is set or a message came;
+                  `destroy()` on the thread that made it. Each has a class of its own: Windows keeps the first
+                  window's procedure for a class, and that one goes with its Window
 """
 from __future__ import annotations
 
 import ctypes
+import itertools
 from ctypes import wintypes as w
 
 import numpy as np
@@ -108,6 +112,7 @@ class Flip:
         call(self.dev, 0, guid("77db970f-6276-48ba-ba28-070143b4392c"), ctypes.byref(dxdev), types=(P, P))
         call(dxdev, 12, 1, types=(U,))                # IDXGIDevice1::SetMaximumFrameLatency(1)
         dxgi.CreateDXGIFactory2(0, guid("50c83a1c-e072-4c48-87b0-3630fa36a6d0"), ctypes.byref(fac))
+        self._com = [self.dev, self.ctx, dxdev, fac]  # what `close` releases, the last one first
         self.note = ""
         for t in ((tear, False) if tear and fallback else (tear,)):
             self.flags = 2048 if t else 0             # ALLOW_TEARING
@@ -145,6 +150,17 @@ class Flip:
         self.cb = P()
         call(self.dev, 3, ctypes.byref(BufDesc(16, 0, 4, 0, 0, 0)), ctypes.byref(SubData(ctypes.cast(self._par, P), 0, 0)),
              ctypes.byref(self.cb), types=(P, P, P))                                       # CreateBuffer: constants
+        self._com += [self.sc, self.tex, self.srv, back, self.rtv, *self.shaders, self.cb]
+
+    def close(self) -> None:
+        """Everything released, on the thread that shows; nothing can be shown after it."""
+        com, self._com = self._com, []
+        if com:
+            call(self.ctx, 110, res=None)                                                  # ClearState
+            call(self.ctx, 111, res=None)                                                  # Flush
+        for o in reversed(com):
+            if o:
+                call(o, 2, res=U)                                                          # Release
 
     def set_par(self, par: int) -> None:
         """The column's parity for the next pictures (on the thread that shows them)."""
@@ -199,9 +215,12 @@ class WndClass(ctypes.Structure):
                 ("name", w.LPCWSTR)]
 
 
+_CLASS_N = itertools.count(1)
+
+
 class Window:
     def __init__(self, title: str, x: int | None, y: int | None, borderless: bool):
-        self.closed = False
+        self.closed, self.cls = False, f"card_view_{next(_CLASS_N)}"
 
         def proc(h, msg, wp, lp):
             if msg == 0x10:                           # WM_CLOSE: the loop ends, then the process
@@ -212,7 +231,7 @@ class Window:
         self._proc = WNDPROC(proc)
         inst = k32.GetModuleHandleW(None)
         u32.LoadCursorW.restype = w.HANDLE
-        wc = WndClass(0, self._proc, 0, 0, inst, None, u32.LoadCursorW(None, P(32512)), None, None, "card_view")
+        wc = WndClass(0, self._proc, 0, 0, inst, None, u32.LoadCursorW(None, P(32512)), None, None, self.cls)
         u32.RegisterClassW(ctypes.byref(wc))
         style = 0x80000000 if borderless else 0x00CA0000      # WS_POPUP, or caption + system menu + minimize box
         r = w.RECT(0, 0, W, H)
@@ -222,10 +241,17 @@ class Window:
             x = (u32.GetSystemMetrics(0) - ww) // 2
         if y is None:
             y = max(0, (u32.GetSystemMetrics(1) - hh) // 2)
-        self.hwnd = u32.CreateWindowExW(0, "card_view", title, style | 0x10000000, x, y, ww, hh, None, None, inst,
+        self.hwnd = u32.CreateWindowExW(0, self.cls, title, style | 0x10000000, x, y, ww, hh, None, None, inst,
                                         None)
         if not self.hwnd:
             raise OSError(f"CreateWindowEx {ctypes.get_last_error()}")
+
+    def destroy(self) -> None:
+        """The window gone and its class with it, on the thread that made it."""
+        if self.hwnd:
+            u32.DestroyWindow(w.HWND(self.hwnd))
+            u32.UnregisterClassW(w.LPCWSTR(self.cls), w.HINSTANCE(k32.GetModuleHandleW(None)))
+            self.hwnd = None
 
     def wait(self, event, ms: int = 100) -> None:
         """Until the event is set or a message came; the messages are handled."""

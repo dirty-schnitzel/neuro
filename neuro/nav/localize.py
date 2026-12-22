@@ -124,7 +124,7 @@ class MinimapLocator:
         self.view = None                                 # Window, when it shows only part of the canvas (else None)
         self.window = None                               # Window: the inside of the minimap window, as last measured
         self.row = 0                                     # scrolled: the canvas row at the window's top
-        self.lost = False                                # scrolled: the picture stopped matching, position unknown
+        self.lost = False                                # the picture stopped matching (`follow`, `still`): no position
 
     @classmethod
     def from_json(cls, m: dict, cfg: Nav | None = None, navmap=None) -> "MinimapLocator":
@@ -203,6 +203,19 @@ class MinimapLocator:
                 self.origin = found
             self.lost = self.lost and found is None
         return self.origin is not None and not self.lost
+
+    def still(self, frame) -> bool:
+        """An unscrolled canvas still at `origin` (+-2 px), else `lost` (a portal to a map whose minimap window is where
+        this one's was: Henesys Hunting Ground II -> I); a scrolled one is checked by `follow`. -> found there."""
+        if self.origin is None or self.lost or self.view is not None:
+            return self.origin is not None and not self.lost
+        h, w = self.canvas.shape[:2]
+        x, y = max(int(round(self.origin[0])) - 2, 0), max(int(round(self.origin[1])) - 2, 0)
+        region = np.ascontiguousarray(frame[y:y + h + 4, x:x + w + 4])
+        if region.shape[0] < h or region.shape[1] < w or float(_match(region, self.canvas, self.opaque).max()) < \
+                self.cfg.canvas_score:
+            self.lost = True
+        return not self.lost
 
     def follow(self, frame) -> None:
         """Scrolled window, every tick: how far did it move? Only rows near the last one (~1 ms); no match there

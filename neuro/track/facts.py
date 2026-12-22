@@ -322,6 +322,7 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
     re-read profile, every changed value is a `fact` event. `active`: the buffs running now (their names).
     -> the skills the profile names that the files lack."""
     from ..gamedata import load_skills
+    from ..brain.reach import stance_ms
     skills = load_skills(root) if skills is None else skills
     attacks = _attacks(root) if attacks is None else attacks
     src = f"profile {prof.path.name if prof.path else prof.name}"
@@ -380,6 +381,12 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
             how = f"assets/mcw/skills.json, level {s.level}" if row is not None else "the level is not known"
             row = row or {}
             f.put(p + ".mp", row.get("mpCon"), "MP a cast", how, t)
+            f.put(p + ".hp", row.get("hpCon"), "HP a cast", how, t)
+            own = [a for a in (d or {}).get("action") or () if a in (attacks.get("action_frames") or {})]
+            f.put(p + ".action_s", max(stance_ms(attacks["action_frames"][a], prof.attack_speed) for a in own) / 1000
+                  if own and prof.attack_speed is not None else None, "s",
+                  "the rule on the skill's own body action (Skill.img `action`) at the weapon's own attack speed: no Booster "
+                  "speeds it (docs/game_rules.md F1; PLAN-tracker step 5b)", t)
             f.put(p + ".time_s", row.get("time"), "s", how, t)
             f.put(p + ".cooldown_s", row.get("cooltime"), "s", how, t)
     from ..profile import JUMP_CAP, SPEED_CAP

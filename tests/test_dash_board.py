@@ -493,15 +493,21 @@ def test_a_card_hunt_program_offers_its_buttons_by_phase(qapp):
     d = dashboard(qapp)
     pub = CH.Publisher(d.a.prefix)
     try:
-        between = {"hunt", "mark", "mode", "flag", "control", "character", "exit"}
+        between = {"hunt", "mark", "mode", "flag", "control", "character", "exit", "record"}
         assert _hunts(d, pub, "observing") == between
         for ph in ("waiting for the game window", "siren"):                       # the guard / the siren: no Hunt
-            assert _hunts(d, pub, ph) == {"flag", "control", "character", "exit"}, ph
+            assert _hunts(d, pub, ph) == {"flag", "control", "character", "exit", "record"}, ph
         for ph in ("hunt starting", "hunting", "control"):
-            assert _hunts(d, pub, ph, keys="bot") == {"stop", "flag", "control", "character", "exit"}, ph
-        for ph in ("starting up", "asking the map", "hunt ending"):              # (no poll there)
-            assert _hunts(d, pub, ph) == {"character", "exit"}, ph
-        assert not d.btn["record"].state == "ready" and not d.btn["rec_stop"].state == "ready"
+            assert _hunts(d, pub, ph, keys="bot") == {"stop", "flag", "control", "character", "exit", "record"}, ph
+        for ph in ("asking the map", "hunt ending"):                             # (a poll within a second: Record too)
+            assert _hunts(d, pub, ph) == {"character", "exit", "record"}, ph
+        assert _hunts(d, pub, "starting up") == {"character", "exit"}            # (the map's parts built: no poll)
+        # PLAN-card-hunt step 2d (C10): Record in every state, Rec stop while a recording runs
+        pub.status(CH.pack_status("serve", "hunting", True, rec=True))
+        pub.beat()
+        d.tick()
+        on = {k for k, v in d.offered().items() if v}
+        assert "rec_stop" in on and "record" not in on, on
         # step 6b's lists unchanged without `hunts` (test_card_programs_offer_d6s_buttons_by_program_and_phase)
         assert _offered(d, pub, "serve", "observing") == {"flag", "character", "exit"}
     finally:
@@ -568,3 +574,114 @@ def test_in_control_combat_and_exp_say_the_user_plays_and_a_hunt_is_shown_as_the
     r.snaps.append(snap(2, 10.5))
     v.poll()
     assert v.status()["late"] == ""
+
+
+# ------------------------------------------------------------------------------- the slow widgets' beat (app.SLOW_S)
+class Played:
+    """The real dashboard on a FakeReader and a clock of the test's: polled every POLL_MS, as its timer does."""
+
+    def __init__(self, qapp):
+        self.now = 100.0
+        self.d = dashboard(qapp, mode="window")
+        self.r = FakeReader()
+        self.d.view, self.d.clock = View(self.r, "window"), lambda: self.now
+        self.polls = []                                  # (when, the names of the widgets whose model is a new one)
+
+    def poll(self, *snaps):
+        self.r.snaps.extend(snaps)
+        was = {k: w.model for k, w in self.d.board.w.items() if hasattr(w, "model")}
+        self.d.tick()
+        self.polls.append((self.now, {k for k, m in was.items() if self.model(k) is not m}))
+        self.now += A.POLL_MS / 1000
+
+    def model(self, name):
+        return self.d.board.w[name].model
+
+    def to_beat(self):
+        """Polls with nothing new until the next beat has passed."""
+        for _ in range(int(A.SLOW_S * 1000 / A.POLL_MS) + 2):
+            self.poll()
+
+    def close(self):
+        self.d.finish()
+        self.d.board.close()
+
+
+@pytest.fixture
+def played(qapp):
+    p = Played(qapp)
+    yield p
+    p.close()
+
+
+def moving(n, **kw):
+    """The snapshot of tick n, 30 a second: every slow widget has something new in each."""
+    s = snap(n, n / 30, **kw)
+    s["exp"]["total"] = n
+    s["u"]["goals"]["combat"]["G"] = float(n)
+    return s
+
+
+def test_thirty_snapshots_a_second_change_the_slow_widgets_on_their_beat_together(played):
+    n, t0 = 0, played.now
+    while played.now < t0 + 10:
+        played.poll(*([moving(n := n + 1)] if (played.now - t0) * 30 >= n else []))
+    assert n >= 299 and played.d.view.snaps == n                     # the View took every one
+    beats = [(t, ks & set(B.SLOW)) for t, ks in played.polls if ks & set(B.SLOW)]
+    assert all(ks == set(B.SLOW) for _, ks in beats)                   # together
+    assert abs(len(beats) - 10 / A.SLOW_S) <= 2                      # (10 s)
+    gaps = [b - a for (a, _), (b, _) in zip(beats, beats[1:])]
+    assert max(gaps) <= A.SLOW_S + 0.017 and min(gaps) >= A.SLOW_S - 0.017
+    assert beats[0][0] == t0                                         # the first model at once
+    assert len(played.model("tick")["history"]) > 280                # the strip is complete
+
+
+def test_a_shot_drawn_between_two_beats_is_on_the_scoreboard_at_the_next(played):
+    played.poll(moving(1))
+    played.poll(moving(2, acts=[{"act": "jump_shot", "side": 1, "moving": False, "goal": "combat"}],
+                       chosen="jump-shot in place right"))
+    played.poll(moving(3))
+    assert played.model("combat")["drawn"] is None                   # not yet
+    n = 3
+    while played.model("combat")["drawn"] is None and n < 20:
+        played.poll(moving(n := n + 1))
+        played.poll()
+    m = played.model("combat")
+    age = round((n - 2) / 30, 2)
+    assert 0 < age <= A.SLOW_S + 0.04
+    assert m["drawn"] == {"name": "jump-shot in place right", "target": 3, "age": age, "now": False}
+    assert "drawn" in next(r for r in m["rows"] if r["name"] == "jump-shot in place right")["marks"]
+    assert m["last_shot"].startswith("last shot: jump-shot in place right at 3")
+
+
+def test_the_last_change_before_a_silence_is_shown_on_the_next_beat(played):
+    played.poll(moving(1))
+    played.poll(moving(2))
+    assert played.model("exp")["total"] == "1"
+    played.to_beat()                                                 # no newer snapshot comes
+    assert played.model("exp")["total"] == "2" and played.model("status")["run"] == "run 0.1 s"
+    assert played.model("combat") == played.d.view.combat() and played.model("tick") == played.d.view.tick()
+    played.r.about = lambda: {"character": "Neuralz"}                # a new `about`, and the hunt's end
+    played.r.b.update(phase="idle")
+    played.d.view.snap.pop("character")
+    played.to_beat()
+    assert played.model("status")["character"] == "Neuralz" and played.model("status")["phase"] == "idle"
+
+
+def test_a_tap_of_one_snapshot_is_lit_and_the_log_is_not_delayed(played):
+    played.poll(moving(1))
+    played.r.new_lines = [(1, " 1.00s a line")]
+    played.poll(moving(2, keys=[(0.05, "space", True), (0.06, "space", False)]))
+    assert played.model("keyboard") == ["space"] and played.model("keylog") == [("space", "10 ms")]
+    assert [x[2] for x in played.d.board.w["log"].lines] == ["a line"]
+    assert played.model("exp")["total"] == "1"                       # (between two beats)
+    played.poll(moving(3))
+    assert played.model("keyboard") == []
+
+
+def test_the_test_hooks_dump_shows_every_snapshot(played):
+    """gate_board.py g22 compares what is painted with each tick's record: with --dump every poll is a beat."""
+    played.d.a.dump = "x"
+    for n in range(1, 6):
+        played.poll(moving(n))
+        assert played.model("exp")["total"] == str(n)

@@ -1,5 +1,6 @@
 """python -m neuro run <out_dir> [--seconds 60] [--character NAME] [--attack KEY] [--jump KEY]
    python -m neuro record [OUT]                  (you play, everything is recorded as lossless video; PLAN-data.md)
+   python -m neuro play                          (the second PC's game: the dashboard + the bot program; PLAN-card-hunt)
    python -m neuro assets build [--export DIR]   (game data from the client export, see assets/README.md)
 
 Must run elevated (the game is elevated; Windows drops simulated keys from a lower-integrity process).
@@ -49,6 +50,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["dash"]:                                 # the dashboard: its own arguments (neuro/dash/app.py)
         from .dash.app import main as dash
         return dash(argv[1:])
+    if argv[:1] == ["play"]:                                 # the dashboard, and by it the bot program (PLAN-card-hunt C9)
+        from .dash.app import play
+        return play(argv[1:])
     ap = argparse.ArgumentParser(prog="neuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="hunt live (elevated)")
@@ -108,7 +112,9 @@ def main(argv=None) -> int:
                    "what it costs")
     v.add_argument("--card", action="store_true", help="with --observe: the second PC's game through the capture card "
                    "(neuro/card/live.py, PLAN-card-perception step 3): play by its window, your keys through `neuro "
-                   "forward`; a run starts by itself on each map and nothing is pressed. Default OUT: runs/card")
+                   "forward`; a run starts by itself on each map and nothing is pressed. With --arduino PORT instead: this "
+                   "program holds the board and forwards your keys itself (Print Screen = keyboard to this PC / the "
+                   "game; neuro/card/hands.py, PLAN-card-hunt). Default OUT: runs/card")
     v.add_argument("--card-name", default="USB3 Video", help="--card: the card's DirectShow name")
     v.add_argument("--seconds", type=float, default=0.0, help="--card: end by itself after this long of looking")
     v.add_argument("--no-view", action="store_true", help="--card: no window (Ctrl+C ends it)")
@@ -209,6 +215,8 @@ def main(argv=None) -> int:
     lm.add_argument("--speed", type=float, default=1.0)
     lm.add_argument("--t0", type=float, default=0.0, help="--replay: start at this second")
     lm.add_argument("--map", type=int, default=None, help="the map id (default: from the hunt logs)")
+    sub.add_parser("play", help="one command for the second PC's game (PLAN-card-hunt C9): the dashboard, and by it the bot "
+                   "program with the card and the board (its own --help); elevated", add_help=False)
     sub.add_parser("dash", help="the dashboard (PLAN-dashboard.md): `neuro dash --mode card|local|window "
                    "[--character NAME]` (its own --help); elevated, beside serve or record", add_help=False)
     w = sub.add_parser("watch", help="no hunt: siren if the Lie Detector shows up (keep running between runs)")
@@ -226,9 +234,10 @@ def main(argv=None) -> int:
     if a.cmd == "forward":
         from .forward import run_remote
         return run_remote(a.arduino, a.arduino_tick, switch=a.switch_key)
-    if a.cmd == "serve" and a.card and (not a.observe or a.arduino or a.forward_keys):
-        ap.error("--card perceives only: add --observe, and leave out --arduino / --forward-keys (your keys go through "
-                 "`neuro forward` in another console)")
+    if a.cmd == "serve" and a.card and (a.forward_keys or not (a.observe or a.arduino)):
+        ap.error("--card: add --observe (your keys through `neuro forward` in another console) or --arduino PORT (this "
+                 "program holds the board and forwards your keys itself, PLAN-card-hunt); --forward-keys is the one-PC "
+                 "path, not the card's")
     if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check"):   # before any Config(): its game keys come from
         from .profile import ProfileError, load, set_active   # this profile (--character, MAPLE_CHARACTER, else
         try:                                                  # JenkinsJob): one that does not read is named here
@@ -238,7 +247,8 @@ def main(argv=None) -> int:
     if a.cmd in ("run", "serve", "goto", "watch", "record", "motor-check") and not (a.cmd == "record" and a.card):   # beside the game: a background process, else on the slow cores
         from .procperf import prefer_performance
         print(prefer_performance())
-    if a.cmd in ("run", "serve", "goto", "motor-check") and a.arduino:      # every key through the Leonardo, not SendInput
+    if a.cmd in ("run", "serve", "goto", "motor-check") and a.arduino and not (a.cmd == "serve" and a.card):
+        # every key through the Leonardo, not SendInput (`serve --card` opens the board itself: card/hands.py)
         import atexit
         from . import keyboard
         from .leonardo import Leonardo
@@ -359,6 +369,23 @@ def main(argv=None) -> int:
         except ValueError as e:
             ap.error(f"--bot-fps: {e}")
         a.out = Path("runs/card") if a.out == Path("runs/manual") else a.out
+        if a.brain == "utility":                     # PLAN-card-hunt step 2: F7 / Hunt hunts with the utility brain
+            if not a.arduino:
+                ap.error("--card --brain utility hunts through the board: add --arduino PORT")
+            cfg.utility.use, cfg.utility.likeness, cfg.motor.use = True, a.likeness, "new"
+            if a.likeness is not None and not 0 <= a.likeness <= 1:
+                ap.error(f"--likeness {a.likeness:g} is not 0..1")
+            try:
+                cfg.utility.area = tuple(int(x) for x in a.area.split(",") if x.strip()) if a.area else ()
+            except ValueError:
+                ap.error(f"--area {a.area!r}: graph node ids, comma separated (--area 12,31)")
+            from .brain.utility import style as styles
+            try:
+                styles.load(cfg.utility.style)
+            except styles.StyleError as e:
+                ap.error(str(e))
+        elif a.likeness is not None or a.area:
+            ap.error("--likeness and --area are the utility brain's: add --brain utility")
         return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
         from .config import Config

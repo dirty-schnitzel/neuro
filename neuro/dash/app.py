@@ -2,7 +2,8 @@
 
 It attaches to the bot's blocks whenever they appear (serve, record, tools/dash/replay.py) and survives the bot's
 restarts; the bot never imports any of this. It polls 60 times a second and a widget repaints only when what it shows
-changed. It writes only the `cmd` block (one dashboard at a time: a second one says so and ends).
+changed; Combat, Tick, Status and EXP only on a common beat every SLOW_S. It writes only the `cmd` block (one dashboard
+at a time: a second one says so and ends).
 
 THE BUTTONS (D3) are offered by the program's kind and phase - serve: Hunt between hunts, Stop in a hunt, Record /
 Rec stop by "a recording runs", Mark and Mode between hunts, Flag always; `record`: Record and Rec stop; the
@@ -26,6 +27,19 @@ focused window) and `rec_start` is written - one click. When that recording has 
 (the child back at "idle" with no recording), the child is sent `quit`, so that a `serve` started later finds the
 blocks free; Exit does the same. A `record` the user started is never quit, but by Exit.
 
+`python -m neuro play` (PLAN-card-hunt C9; `play`, `Program`): this dashboard in card mode, which also starts THE BOT PROGRAM -
+`serve OUT --card --arduino PORT --brain utility --character NAME --no-view` - as its child with no console; two processes, so
+that no drawing delays the bot's keys and a crash of one is not the other's. One that runs already is attached to, never a
+second one started. Its output goes to OUT/<date_time>_program.log; when it ends, what that file says and the log does not
+show yet is shown there. No program, or one whose board is lost (`about`'s `board`): the Hunt button reads START - the program
+(again), never a hunt. Exit sends `quit`; what has not ended after 2 s is killed, the launcher's child too (the board's
+dead-man lets go of every key 1 s later). The dashboard gone, the program goes on.
+PC VIEW (`about`'s `pc_view`: there is one, and its window is open - then the button is lit) sends `pc_view`, wherever Flag is
+read: the second PC's whole screen in the bot program's own window (card/live.PcView).
+
+THE SCREEN: the monitor of exactly 1920x1080, without one the main monitor; `--screen` overrides (`--mode window`: Windows'
+own place).
+
 THE CHARACTER BUTTON (D3) opens the character's file in Notepad: the running bot's own (its header's `file`), or
 without a bot the `--character`'s. Orange while the file does not read: the bot's word, or without a bot the
 dashboard's own look at the file once a second.
@@ -39,6 +53,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
@@ -47,14 +62,19 @@ from PySide6.QtWidgets import QApplication
 from . import board as B
 from .channel import PREFIX, Commands, Reader, Taken
 from .link import UI_LABEL
-from .view import View
+from .view import View, split
 
 ROOT = Path(__file__).resolve().parents[2]
 ACK_S = 0.5
 NOTE_S = 1.5
 QUIT_WAIT_S = 2.0
 CHILD_WAIT_S = 20.0
+PROGRAM_WAIT_S = 60.0           # the bot program gave no sign this long after its start (it loads torch first): ended
+TAIL_N = 8                      # the last lines of an ended program's output that are looked at
+FHD = (1920, 1080)
 POLL_MS = 16
+SLOW_S = 1 / 9                  # Combat, Tick, Status and EXP show the newest snapshot this often, all on one beat: 30 a second
+#                                 is too fast to read, 3 too slow (the user, 2026-12-21). The rest follows every poll.
 FACE_S = 0.8                    # no fresh picture this long: the hole's plain face (D6: "for 1 s"; G6a.8: said within 1 s)
 POLLED = ("waiting for the game window", "observing", "siren")   # `serve --card --observe`'s phases that read the buttons
 IN_HUNT = ("hunt starting", "hunting", "paused", "control")      # a card hunt's phases (PLAN-card-hunt C4): read them too
@@ -63,6 +83,7 @@ kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 kernel32.OpenProcess.restype = ctypes.c_void_p
 kernel32.WaitForSingleObject.argtypes = (ctypes.c_void_p, ctypes.c_uint)
 kernel32.CloseHandle.argtypes = (ctypes.c_void_p,)
+kernel32.TerminateProcess.argtypes = (ctypes.c_void_p, ctypes.c_uint)
 
 
 def pid_alive(pid: int) -> bool:
@@ -108,23 +129,99 @@ class PROCESSENTRY32(ctypes.Structure):
                 ("szExeFile", ctypes.c_char * 260)]
 
 
-def parent_of(pid: int) -> int | None:
-    """The parent process of `pid` (a venv's python.exe is a launcher: the program runs in its child)."""
+def parents() -> dict:
+    """Every process's number -> its parent's."""
     kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
-    snap = kernel32.CreateToolhelp32Snapshot(2, 0)                     # TH32CS_SNAPPROCESS
+    snap, out = kernel32.CreateToolhelp32Snapshot(2, 0), {}            # TH32CS_SNAPPROCESS
     if not snap or snap == ctypes.c_void_p(-1).value:
-        return None
+        return out
     try:
         e = PROCESSENTRY32()
         e.dwSize = ctypes.sizeof(e)
         ok = kernel32.Process32First(ctypes.c_void_p(snap), ctypes.byref(e))
         while ok:
-            if e.th32ProcessID == pid:
-                return e.th32ParentProcessID
+            out[e.th32ProcessID] = e.th32ParentProcessID
             ok = kernel32.Process32Next(ctypes.c_void_p(snap), ctypes.byref(e))
     finally:
         kernel32.CloseHandle(ctypes.c_void_p(snap))
-    return None
+    return out
+
+
+def parent_of(pid: int) -> int | None:
+    """The parent process of `pid` (a venv's python.exe is a launcher: the program runs in its child)."""
+    return parents().get(pid)
+
+
+class Proc:
+    """A process held by its handle: its number cannot become another process's meanwhile."""
+
+    def __init__(self, pid: int):
+        self.pid, self.h = pid, kernel32.OpenProcess(0x100001, False, pid)      # SYNCHRONIZE | PROCESS_TERMINATE
+        self.denied = not self.h and ctypes.get_last_error() == 5
+
+    def alive(self) -> bool:
+        if not self.h:
+            return self.denied and pid_alive(self.pid)
+        return kernel32.WaitForSingleObject(self.h, 0) == 258
+
+    def kill(self) -> None:
+        if self.h:
+            kernel32.TerminateProcess(self.h, 1)
+
+    def __del__(self):
+        if self.h:
+            kernel32.CloseHandle(self.h)
+
+
+class Program:
+    """The bot program `neuro play` starts (the module's text), one process at a time. `args`: python's; `out`: the folder
+    of its output file. `seen`: its channel was seen up."""
+
+    def __init__(self, args, out):
+        self.args, self.out = list(args), Path(out)
+        self.proc, self.log, self.t, self.seen = None, None, 0.0, False
+
+    def start(self) -> None:
+        self.out.mkdir(parents=True, exist_ok=True)
+        stamp, n = f"{datetime.now():%Y%m%d_%H%M%S}", 1
+        self.log = self.out / f"{stamp}_program.log"
+        while self.log.exists():
+            n += 1
+            self.log = self.out / f"{stamp}_{n}_program.log"
+        self.t, self.seen = time.perf_counter(), False
+        with open(self.log, "wb") as f:
+            self.proc = subprocess.Popen([sys.executable] + self.args, cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=f,
+                                         stderr=subprocess.STDOUT,
+                                         env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUNBUFFERED": "1"},
+                                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+    def alive(self) -> bool:
+        return self.proc is not None and self.proc.poll() is None
+
+    def owns(self, pid: int) -> bool:
+        return self.proc is not None and (pid == self.proc.pid or parent_of(pid) == self.proc.pid)
+
+    def kill(self) -> None:
+        """The program in the launcher's child first, then the launcher."""
+        if self.alive():
+            for p in [Proc(k) for k, up in parents().items() if up == self.proc.pid]:
+                p.kill()
+            self.proc.kill()
+
+    def tail(self) -> list:
+        """Its output's last lines."""
+        try:
+            text = self.log.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return []
+        return [x for x in text.splitlines() if x.strip()][-TAIL_N:]
+
+
+def pick_screen(sizes, main: int, want: int | None = None) -> int:
+    """The monitor the dashboard opens on: `want` (--screen), else the one of exactly 1920x1080, else the main one."""
+    if want is not None:
+        return min(max(want, 0), len(sizes) - 1)
+    return next((i for i, s in enumerate(sizes) if tuple(s) == FHD), main)
 
 
 class PaintTimer(QObject):
@@ -161,6 +258,11 @@ class Dashboard:
         self.notes = {}                                            # button -> (word, until)
         self.child = None                                          # the `record` we started
         self.child_rec = None                                      # its recording: None / "asked" / "running"
+        bot = getattr(a, "bot", None)                              # `neuro play`: the bot program's command line
+        self.play = Program(bot, a.bot_out) if bot else None
+        self.restarting = None                                     # Start pressed at a lost board: `quit` sent at ...
+        self.had, self.noted, self.mark = False, False, None
+        self._bkey, self._bproc = None, None                       # the bot in the header: (process, start), its Proc
         self.closing = False
         self.file_state = (None, None)                             # without a bot: (the file's stamp, it reads)
         self._file_t = 0.0
@@ -168,6 +270,7 @@ class Dashboard:
         self.dump_out = open(a.dump, "w", encoding="utf-8") if a.dump else None
         self.measure = PaintTimer(self.board) if a.measure else None
         self.t0, self.c0 = time.perf_counter(), time.process_time()
+        self.clock, self.next_beat = time.perf_counter, None       # the slow widgets' beat (a test sets the clock)
         self.presenter, self.pres_error, self.bgr_t = None, "", 0.0
         self.timer = QTimer()
         self.timer.setTimerType(Qt.PreciseTimer)
@@ -175,10 +278,13 @@ class Dashboard:
 
     # ---- the loop
     def run(self) -> int:
-        if self.a.screen is not None:
+        if self.a.screen is not None or self.a.mode != "window":
             screens = QApplication.screens()
-            self.board.move(screens[min(self.a.screen, len(screens) - 1)].geometry().topLeft())
+            k = pick_screen([(s.geometry().width(), s.geometry().height()) for s in screens],
+                            screens.index(QApplication.primaryScreen()), self.a.screen)
+            self.board.move(screens[k].geometry().topLeft())
         self.board.show()
+        self.begin()
         QTimer.singleShot(0, self.start_presenter)
         self.timer.start(POLL_MS)
         if self.a.seconds:
@@ -195,12 +301,26 @@ class Dashboard:
         changed = self.view.poll(frames=self.board.pic is not None)
         if "frame" in changed:
             self.bgr_t = time.perf_counter()
+        if self.play is not None:
+            self.programcare(changed)
         self.hole(changed)
-        self.board.refresh(self.view, changed)
+        self.board.refresh(self.view, changed, self.beat())
         self.buttons()
         self.childcare()
         if self.dump_out is not None and "snap" in changed:
             self._dump()
+
+    def beat(self) -> bool:
+        """The slow widgets refresh on this poll: every SLOW_S, a poll's lateness not added up. With the test hook
+        (--dump) on every poll: it compares what is painted with each tick's record."""
+        now = self.clock()
+        if self.a.dump or self.next_beat is None or now - self.next_beat >= SLOW_S:
+            self.next_beat = now + SLOW_S
+            return True
+        if now < self.next_beat:
+            return False
+        self.next_beat += SLOW_S
+        return True
 
     # ---- the hole (D6)
     def start_presenter(self) -> None:
@@ -222,7 +342,7 @@ class Dashboard:
 
     def hole(self, changed) -> None:
         """The hole's face: the card's picture while it comes, a BGR block's on Qt, else the reason; the Status says
-        when the game window is not seen (the corner's cut)."""
+        when the game window is not seen (its last place is held; the corner's cut before the first find)."""
         if self.board.face is None:
             return
         now, pres, note, reason = time.perf_counter(), self.presenter, "", ""
@@ -230,6 +350,8 @@ class Dashboard:
             shows = "card"
             if pres.last and pres.last["corner"]:
                 note = "the game window is not seen: the hole shows the card's top-right corner"
+            elif pres.last and not pres.last["seen"]:
+                note = "the game window is not seen: the hole shows its last place"
         elif now - self.bgr_t < FACE_S:
             shows = "bgr"
         else:
@@ -241,6 +363,9 @@ class Dashboard:
 
     def face_reason(self, now: float) -> str:
         b, pres = self.view.bot, self.presenter
+        if self.play is not None and self.running() is None:
+            return ("no picture: the bot program is starting" if self.play.alive() or self.restarting is not None else
+                    "no picture: no bot program runs (Start starts it; the log says why it ended)")
         if b is None or b["program"] == "none":
             return "no picture: no card program runs (record --card or serve --card --observe)"
         if b["phase"] == "gone" or not b["alive"] or (b["age_ms"] > 100 and not pid_alive(b["pid"])):
@@ -259,6 +384,8 @@ class Dashboard:
         b = self.view.bot
         if b is None or b["program"] == "none" or b["phase"] in ("gone", "none") or not b["alive"]:
             return None
+        if self.play is not None and self.running() is None:        # (killed: its heartbeat is fresh for 1 s more)
+            return None
         return b
 
     def offered(self) -> dict:
@@ -272,7 +399,9 @@ class Dashboard:
         if prog == "serve" and card and about.get("hunts"):         # the card hunt (step 10)
             reads = ph in POLLED or ph in IN_HUNT
             on.update(hunt=ph == "observing", stop=ph in IN_HUNT, mark=ph == "observing", mode=ph == "observing",
-                      flag=reads, control=reads)
+                      flag=reads, control=reads,
+                      record=not rec and (reads or ph in ("hunt ending", "asking the map")),
+                      rec_stop=rec)                                   # (PLAN-card-hunt C10: in every state)
         elif prog == "serve" and card:              # D6: an observing owner presses no key of the bot's
             on.update(flag=ph in POLLED, control="keys" in about and ph in POLLED)
         elif prog == "record" and card:             # it records from its start; Rec stop ends it and the program
@@ -285,7 +414,12 @@ class Dashboard:
         elif prog == "replay":
             on.update(stop=True)
         elif b is None:
-            on.update(record=self.child is None)
+            free = self.child is None and not (self.play is not None and self.there())
+            on.update(record=free, hunt=free and self.play is not None)          # (Hunt reads Start then)
+        if prog == "serve" and card:
+            on.update(pc_view="pc_view" in about and (ph in POLLED or ph in IN_HUNT))
+        if self.lost():
+            on.update(hunt=True, mark=False, mode=False)                         # (Start)
         return on
 
     def buttons(self) -> None:
@@ -305,16 +439,24 @@ class Dashboard:
                 note = None
             if name == "record" and self.child is not None and self.child_rec is None and self.bot() is None:
                 note = ("starting", now + 1)
-            state = "down" if name in self.pending else "note" if note else "ready" if on[name] else "off"
+            if name == "hunt" and self.starting():
+                note = ("starting", now + 1)
+            state ="down" if name in self.pending else "note" if note else "ready" if on[name] else "off"
             b.set(state, note=note[0] if note else "")
         b = self.bot()
         self.btn["mode"].set(label=f"Mode: {b['mode']}" if b and b["program"] == "serve" else "Mode: -")
         self.btn["character"].set(style="orange" if self.file_bad() else "blue")
-        self.btn["control"].set(lit=b is not None and (self.view.about_d or {}).get("keys") == "user")
+        about = (self.view.about_d or {}) if b is not None else {}
+        self.btn["control"].set(lit=about.get("keys") == "user")
+        self.btn["pc_view"].set(lit=bool(about.get("pc_view")))
+        start = on["hunt"] and self.start_not_hunt()
+        self.btn["hunt"].set(label="Start" if start else "Hunt", key="" if start else "F7")
 
     def press(self, name: str) -> None:
-        if self.btn[name].state in ("off", "down"):
+        if self.btn[name].state in ("off", "down") or not self.offered()[name]:
             return
+        if name == "hunt" and self.start_not_hunt():
+            return self.restart()
         if name == "exit":
             return self.close()
         if name == "character":
@@ -324,6 +466,133 @@ class Dashboard:
         kind = {"record": "rec_start"}.get(name, name)
         self.pending[name] = (self.cmd.send(kind), time.perf_counter())
         self.btn[name].set("down")
+
+    # ---- the bot program of `neuro play` (C9)
+    def note(self, text: str) -> None:
+        """Said on the console and in the dashboard's log."""
+        self.view.note(text)
+        self.noted = True
+        self.say(text)
+
+    def running(self) -> dict | None:
+        """The header of the program that has the channel while its process lives, answering or not; else None."""
+        b = self.view.bot
+        if b is None or b["program"] == "none" or b["phase"] in ("gone", "none"):
+            return None
+        if (b["pid"], b["start"]) != self._bkey:
+            self._bkey, self._bproc = (b["pid"], b["start"]), Proc(b["pid"])
+        return b if self._bproc.alive() else None
+
+    def left(self) -> list:
+        """What of the bot program is alive: the process in the header (a card `serve`, ours or attached to), our child."""
+        out, b = [], self.view.bot
+        self.running()
+        if (self._bproc is not None and b is not None and b["program"] == "serve" and (self.view.about_d or {}).get("card")
+                and self._bproc.alive()):
+            out.append(self._bproc)
+        return out + ([self.play] if self.play.alive() else [])
+
+    def there(self) -> bool:
+        return self.play.alive() or self.running() is not None or self.restarting is not None
+
+    def starting(self) -> bool:
+        return self.play is not None and (self.restarting is not None or (self.play.alive() and not self.play.seen))
+
+    def lost(self) -> bool:
+        """The program's board is lost: it hunts no more (hands.py), Start ends it and starts it again."""
+        b = self.running() if self.play is not None and self.restarting is None else None
+        return b is not None and b["phase"] in POLLED and (self.view.about_d or {}).get("board") == "lost"
+
+    def start_not_hunt(self) -> bool:
+        return self.play is not None and (self.lost() or not self.there())
+
+    def begin(self) -> None:
+        """At the dashboard's start: the program that runs is attached to; none: it is started."""
+        if self.play is None:
+            return
+        self.view.poll()
+        b = self.running()
+        if b is None:
+            return self.start_program()
+        self.had = True
+        self.note(f"attached to the `{b['program']}` that runs already (process {b['pid']}): none started")
+
+    def start_program(self) -> None:
+        if self.play.alive() or self.running() is not None:
+            return
+        self.play.start()
+        self.restarting = None
+        self.note(f"the bot program starts (its output: {self.play.log})")
+        self.mark = self.view.lines[-1][0]
+
+    def restart(self) -> None:
+        """The button's Start."""
+        if self.running() is None:
+            return self.start_program()
+        self.cmd.send("quit")
+        self.restarting = time.perf_counter()
+        self.note("Start: the program whose board is lost ends and is started again")
+
+    def programcare(self, changed: set) -> None:
+        p, b, now = self.play, self.running(), time.perf_counter()
+        if p.proc is not None:
+            if p.proc.poll() is not None:
+                changed |= self.view.poll()                        # (its last lines)
+                self.ended(p.proc.returncode)
+            elif not p.seen and b is not None and p.owns(b["pid"]):
+                p.seen = True
+                self.say(f"the bot program is up {now - p.t:.2f} s after its start (process {b['pid']})")
+            elif not p.seen and now - p.t > PROGRAM_WAIT_S:
+                self.note(f"the bot program gave no sign in {PROGRAM_WAIT_S:g} s: killed")
+                p.kill()
+        elif self.had and b is None and self.restarting is None:
+            self.note("the bot program has ended: Start starts it again")
+        self.had = p.proc is None and b is not None
+        if self.restarting is not None:
+            if not self.left():
+                self.start_program()
+            elif now - self.restarting > QUIT_WAIT_S:
+                for x in self.left():
+                    x.kill()
+        if self.noted:
+            self.noted = False
+            changed.add("lines")
+
+    def ended(self, code: int) -> None:
+        """Our child has ended: what its output says and the log does not show since its start, then that it ended."""
+        p = self.play
+        if code or not p.seen:
+            shown = set()
+            for k, _, text in reversed(self.view.lines):
+                if k == self.mark:
+                    break
+                shown.add(text)
+            for line in p.tail():
+                if split(line)[1] not in shown:
+                    self.note(line)
+        if self.restarting is None:
+            self.note(f"the bot program has ended (code {code}): Start starts it again")
+        p.proc = None
+
+    def end_program(self) -> None:
+        """Exit: `quit`; what is alive after 2 s is killed. (A `record` in its place: `quit` alone, as without play.)"""
+        if self.running() is None and not self.play.alive():
+            return
+        n, t = self.cmd.send("quit"), time.perf_counter()
+        while self.left() and time.perf_counter() - t < QUIT_WAIT_S:
+            self.cmd.beat(False)
+            self.view.poll()
+            time.sleep(0.01)
+        left = self.left()
+        if not left:
+            return self.say(f"Exit: quit sent (command {n}), the bot program ended in {time.perf_counter() - t:.2f} s")
+        for x in left:
+            x.kill()
+        t = time.perf_counter()
+        while self.left() and time.perf_counter() - t < QUIT_WAIT_S:
+            time.sleep(0.01)
+        self.say(f"Exit: the bot program did not end in {QUIT_WAIT_S:g} s: killed (the board lets go of every key in 1 s)"
+                 + (" - AND STILL THERE" if self.left() else ""))
 
     # ---- record with nothing running
     def start_child(self) -> None:
@@ -425,7 +694,9 @@ class Dashboard:
         if self.closing:
             return
         self.closing = True
-        if self.bot() is not None:                                 # Exit quits any bot, a `record` the user
+        if self.play is not None:
+            self.end_program()
+        elif self.bot() is not None:                               # Exit quits any bot, a `record` the user
             n = self.cmd.send("quit")                              # started too (D1)
             end = time.perf_counter() + QUIT_WAIT_S
             while time.perf_counter() < end:
@@ -496,14 +767,40 @@ def main(argv=None) -> int:
                     help="card: full screen, the game's picture from the bot's frame block; local: full screen with "
                          "the game's own window in the hole; window: a plain window, for development")
     ap.add_argument("--character", default=None, help="the character for Record (with no bot running) and Character")
-    ap.add_argument("--screen", type=int, default=None, help="the monitor to show it on (Qt's screen number)")
+    common(ap)
+    return show(ap.parse_args(argv))
+
+
+def play(argv=None) -> int:
+    """`python -m neuro play` (C9): the dashboard, and by it the bot program."""
+    ap = argparse.ArgumentParser(prog="neuro play", allow_abbrev=False, description="one command for the second PC's game: "
+                                 "the dashboard, and by it the bot program with the capture card and the Arduino "
+                                 "(PLAN-card-hunt C9). An option not listed here goes to `neuro serve` as it is (--likeness, "
+                                 "--area ...)")
+    ap.add_argument("--arduino", default="COM8", metavar="PORT", help="the USB-to-TTL adapter's port (default COM8)")
+    ap.add_argument("--character", default="Neuralz", metavar="NAME", help="the character (default Neuralz)")
+    ap.add_argument("--brain", default="utility", help="the brain (default utility)")
+    ap.add_argument("--out", type=Path, default=ROOT / "runs" / "card_hunt", help="the runs' folder (default runs/card_hunt)")
+    common(ap)
+    a, more = ap.parse_known_args(argv)
+    a.mode, a.bot_out = "card", str(a.out.resolve())
+    a.bot = ["-m", "neuro", "serve", a.bot_out, "--card", "--arduino", a.arduino, "--brain", a.brain, "--character",
+             a.character, "--no-view", *more]
+    return show(a)
+
+
+def common(ap) -> None:
+    ap.add_argument("--screen", type=int, default=None, help="the monitor to show it on (Qt's screen number; default: the one "
+                    "of exactly 1920x1080, else the main one)")
     ap.add_argument("--prefix", default=PREFIX, help=argparse.SUPPRESS)
     ap.add_argument("--seconds", type=float, default=0.0, help=argparse.SUPPRESS)
     ap.add_argument("--dump", default=None, help=argparse.SUPPRESS)          # the test hook: what the widgets show
     ap.add_argument("--dump-ticks", default=None, help=argparse.SUPPRESS)    # ... on these ticks (a JSON list)
     ap.add_argument("--measure", default=None, help=argparse.SUPPRESS)       # the cost: CPU and paint times -> FILE
     ap.add_argument("--stop", default=None, help=argparse.SUPPRESS)          # closes as by Exit when FILE appears
-    a = ap.parse_args(argv)
+
+
+def show(a) -> int:
     if not elevated():
         print("note: not elevated - an elevated bot's blocks cannot be opened from here (run the console as admin)")
     try:

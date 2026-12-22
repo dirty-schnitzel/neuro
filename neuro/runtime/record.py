@@ -148,7 +148,7 @@ def file_later(out: Path, say=print, cmd: str = "add"):
     in a corpus' incoming folder - said, not filed)."""
     out = Path(out)
     tool = Path(__file__).resolve().parents[2] / "tools" / "data" / "corpus.py"
-    if out.parent.name != "incoming" or not tool.exists():
+    if out.parent.name not in ("incoming", "card") or not tool.exists():
         say(f"not filed by itself (not in a corpus' incoming folder): python tools/data/corpus.py {cmd} {out}")
         return None
     root = out.parent.parent

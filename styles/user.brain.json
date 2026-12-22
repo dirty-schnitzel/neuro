@@ -401,6 +401,11 @@
     "begun_inside": 142
    },
    "rule": "the first casts after an approach whose walk began with the target's body beyond the reach"
+  },
+  "buff": {
+   "source": "REF's pairs (tools/brain/replay_buff.py fit)",
+   "pairs": 39,
+   "lead_s": "decided: on or before the end (the user, 2026-11-29), 0-10 s before it (B9)"
   }
  },
  "combat": {
@@ -1108,5 +1113,52 @@
     "n": 18
    }
   ]
+ },
+ "buff": {
+  "lead_s": [
+   0.0,
+   10.0
+  ],
+  "gap_s": [
+   0.0,
+   0.0001,
+   0.0075,
+   0.0087,
+   0.015,
+   0.015,
+   0.0151,
+   0.03,
+   0.03,
+   0.0374,
+   0.0375,
+   0.0375,
+   0.043,
+   0.045,
+   0.045,
+   0.0524,
+   0.0525,
+   0.06,
+   0.06,
+   0.0675,
+   0.0804,
+   0.0809,
+   0.09,
+   0.0901,
+   0.0974,
+   0.0976,
+   0.1125,
+   0.1125,
+   0.135,
+   0.135,
+   0.1501,
+   0.1575,
+   0.1575,
+   0.1875,
+   0.2551,
+   0.3674,
+   0.555,
+   0.585
+  ],
+  "first": 0.9744
  }
 }

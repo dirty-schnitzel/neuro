@@ -233,3 +233,18 @@ def test_a_mob_under_a_weather_cloud_is_found(x0):
     assert sum(m is not None for _, m, _ in res) >= 22, [am for am, m, _ in res if m is None]
     assert sum(x for _, _, x in res) == 0
     assert all(abs(m.cloud - am) < 0.15 for am, m, _ in res if m is not None)    # the mob's cloud number, as natively
+
+
+def test_unique_pairs_is_unique_over_rows_without_holding_the_interpreter():
+    """PLAN-card-hunt C1: the voter's table is built by two stable argsorts, not np.unique(axis=0) - the same rows,
+    in the same order, negatives and repeats included."""
+    from neuro.card.fit import unique_pairs
+    rng = np.random.default_rng(7)
+    for n in (0, 1, 5, 3000):
+        k = rng.integers(-40, 40, n, dtype=np.int64)
+        o = rng.integers(-(2 ** 40), 2 ** 40, n, dtype=np.int64)
+        o[: n // 2] = o[n // 2: 2 * (n // 2)]                     # repeated rows
+        k[: n // 2] = k[n // 2: 2 * (n // 2)]
+        want = np.unique(np.stack([k, o], 1).reshape(-1, 2), axis=0)
+        got_k, got_o = unique_pairs(k, o)
+        assert np.array_equal(np.stack([got_k, got_o], 1).reshape(-1, 2), want)

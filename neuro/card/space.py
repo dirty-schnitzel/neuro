@@ -106,6 +106,12 @@ def yuyv(rgb: np.ndarray) -> np.ndarray:
     return out
 
 
+def black(k: np.ndarray, below: float = 1.0) -> bool:
+    """Is K a loading screen's frame? runtime/video.py `is_dark` on the card picture: the brightness at the card's black
+    (16; the colour sits at 128), every 16th pixel."""
+    return float(k[::16, ::16, 0].mean()) < 16 + below
+
+
 def k_of(frame: np.ndarray, x0: int, y0: int, w: int = W, h: int = H) -> np.ndarray:
     """The card picture K (h, w, 3) of the window at desktop (x0, y0) in a raw YUYV frame (H, W, 2) (or its flat
     buffer of 1920 x 1080)."""

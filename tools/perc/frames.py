@@ -9,9 +9,13 @@ k % chunk of chunk file k // chunk (chunk = 18,000 frames = 5 minutes; video.jso
 forward when the wanted frame is near (decoding runs at ~400 frames a second) and jumps otherwise (~0.25 s).
 Tools that open RUN/frames/*.png themselves get the files from `python tools/data/unpack.py RUN [names]`.
 
-**Card recordings** (`record --card`, neuro/card/record.py; video.json `kind` "card"): `read` / `Video.frame` give the
-card picture K of the game window where window.jsonl places it - Y, U, V in the place of B, G, R, not a BGR picture
-(neuro/card/space.py; `Card.to_bgr` makes one) - and `Video.raw(i)` the whole frame's bytes as the card sent them.
+**Card recordings** (the second PC's game through the capture card, neuro/card/record.py; video.json `kind` "card"; a
+corpus stay's manifest line `source` "card"): `read` / `Video.frame` give the card picture K of the game window - Y, U, V
+in the place of B, G, R, never a BGR picture (neuro/card/space.py) - and `picture(run, name)` the BGR picture made back
+from it (`Card.to_bgr`, as the card program makes it for its readers; a host recording's: `read`'s). Since PLAN-card-hunt
+step 4 (2026-12-22) the video holds K itself, cut where the window was (video.json `picture` "K"; frames.jsonl `at`);
+before, the whole desktop as the card sent it (`Video.raw(i)` gives its bytes; K is cut where window.jsonl places it).
+`clip` refuses a card stay unless the tool says it reads K (`card=True`): the host's tools take BGR.
 
 **The column error.** 2026-11-16: until the fix in `capture.game_columns`, a dark left edge column at calibration
 made the native crop (1, 1367): the whole picture 1 px LEFT of its place and the last column from outside the
@@ -89,8 +93,8 @@ class Video:
             del self.n[meta["frames"]:], self.t[meta["frames"]:]      # a cut recording: the queued tail never got in
         self.at = {n: i for i, n in enumerate(self.n)}
         self._cap, self._k, self._pos = None, None, 0
-        self.card = None                                 # a card recording (neuro/card/record.py): its own reader
-        if meta.get("kind") == "card":
+        self.card = None                                 # a whole-desktop card recording: its own reader
+        if meta.get("kind") == "card" and meta.get("picture") != "K":
             from neuro.card.record import Tape
             self.card = Tape(self.run, meta.get("pattern", "frames_%04d.mkv"))
 
@@ -118,7 +122,8 @@ class Video:
 
     def frame(self, i: int) -> np.ndarray | None:
         """The picture of video frame `i` (BGR, as captured), or None when the file doesn't hold it. A card recording:
-        the card picture K of the game window (Y, U, V: neuro/card/space.py), None where the window was not seen."""
+        the card picture K of the game window (Y, U, V: neuro/card/space.py); of a whole-desktop one None where the
+        window was not seen."""
         if not 0 <= i < len(self.n):
             return None
         if self.card is not None:
@@ -194,6 +199,30 @@ def read(run: Path, name: str, shift: int | None = None) -> np.ndarray | None:
     if frame is None:
         return None
     return unshift(frame, xshift(run) if shift is None else shift)
+
+
+def is_card(run: Path) -> bool:
+    """Is it a card recording (its frames the card picture K)?"""
+    v = video(run)
+    return v is not None and v.meta.get("kind") == "card"
+
+
+_CARD = []
+
+
+def picture(run: Path, name: str, shift: int | None = None) -> np.ndarray | None:
+    """Frame `name` as a BGR picture: `read`'s, and for a card recording the one made back from K (space.Card.to_bgr,
+    the brightness's sharpening undone - the card program's own way for its readers)."""
+    f = read(run, name) if shift is None else read(run, name, shift)
+    return f if f is None or not is_card(run) else card_bgr(f)
+
+
+def card_bgr(k: np.ndarray) -> np.ndarray:
+    """The card picture K (768, 1366, 3) -> the BGR picture made back from it (space.Card.to_bgr)."""
+    if not _CARD:
+        from neuro.card.space import Card
+        _CARD.append(Card(0, dev="cpu"))                 # (to_bgr does not depend on the column's parity)
+    return _CARD[0].to_bgr(k)
 
 
 def map_of(run: Path) -> int:
@@ -294,10 +323,18 @@ def _log_map(run: Path) -> int | None:
         return None
 
 
-def clip(arg, holdout: bool = False, tool: str = "") -> Clip:
+def clip(arg, holdout: bool = False, tool: str = "", card: bool = False) -> Clip:
     """`arg` -> Clip: a run folder, or a stay of the corpus - its id `SESSION#K` or its folder. Raises SystemExit
-    with the reason when it is neither, or a hold-out stay asked for without `holdout` (a use WITH it is logged in
-    the corpus, by `tool`)."""
+    with the reason when it is neither, a hold-out stay asked for without `holdout` (a use WITH it is logged in
+    the corpus, by `tool`), or a card recording's (its frames are K) without `card`: the tool reads K."""
+    c = _clip(arg, holdout, tool)
+    if not card and ((c.seg or {}).get("source") == "card" or is_card(c.run)):
+        raise SystemExit(f"{c.name} is the capture card's: its frames are the card picture K (Y, U, V), not BGR - this "
+                         "tool reads host pictures (a tool that reads K asks for it: clip(..., card=True))")
+    return c
+
+
+def _clip(arg, holdout: bool, tool: str) -> Clip:
     sys.path.insert(0, str(ROOT / "tools" / "data"))
     import corpus
     p = Path(arg)
