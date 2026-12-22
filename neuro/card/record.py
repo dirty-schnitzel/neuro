@@ -365,6 +365,8 @@ class CardTape:
     hunt ran in it), numbers.json, log.txt (+ the program's lines meanwhile). `stop` returns at once: the files are closed
     on a thread; `close` (the program ends) waits for them."""
 
+    file = None                                           # files a closed recording and logs it (live.main: file_later)
+
     def __init__(self, root: Path, lie_root: Path, facts: dict, say, finder=None, gone_s: float = 5.0,
                  max_s: float = 300.0, beep=None, gop: int = 120, chunk: int = 60 * 300, clock=time.perf_counter,
                  lost_s: float | None = None):
@@ -661,6 +663,8 @@ class CardTape:
                 r.log.close()
             except Exception:                             # noqa: BLE001
                 pass
+        if self.file and not r.lie:
+            self.file(r.out, self.say)
 
 
 def main(a, cfg) -> int:
