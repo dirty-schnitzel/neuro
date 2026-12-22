@@ -9,7 +9,8 @@ The stand-in card: 600 frames of a card recording (`--rec`, frames `--start` .. 
 into RAM as the card's YUYV bytes) played ping-pong (0..599, 598..1, ...) at 60 a second from a timed generator, its
 first 300 frames back-dated (the card's rate known at once; they are NOT given to the encoder, which takes only the timed
 frames, as a real recording's would come). Arms: A no encoder; B the writer as it starts today (its ffmpeg child inherits
-this process' affinity). (Step 2d's arm C, the old writer's ffmpeg on the efficiency cores, went with that writer.) The process is set up as `serve` is: procperf.prefer_performance(), sys.setswitchinterval(0.0005),
+this process' affinity); C the cut and its CRC only (no encoder); D the encoder only, fed K cut beforehand (PLAN-card-hunt
+step 4: which half of B costs the looks). (Step 2d's arm C, the old writer's ffmpeg on the efficiency cores, went with that writer.) The process is set up as `serve` is: procperf.prefer_performance(), sys.setswitchinterval(0.0005),
 the character Neuralz. One process, one Maps for every arm (loaded once). Each arm -> OUT/<i>_<arm>/ (the run folder of
 serve_card, the encoder's folder video/ whose frames_*.mkv are deleted after the read-back check), OUT/summary.json.
 CPU load: GetSystemTimes and per-logical-processor times (NtQuerySystemInformation) over each arm; the ffmpeg's and this
@@ -117,6 +118,28 @@ def run_arm(arm, k, frames, cfg, maps, seconds, out, cpus, at=None):
     d.mkdir(parents=True, exist_ok=True)
     live, crcs, video, info, tap = {}, [], None, {"arm": arm, "repeat": k}, []
     t0 = time.perf_counter()
+    if arm == "C":                                           # the cut and its CRC alone, no encoder
+        from neuro.card.space import k_of
+
+        def tape(n, t, f):
+            if t < live.get("t", 1e18):
+                return
+            crcs.append(zlib.crc32(k_of(source.as_frame(f), *at)))
+        tap.append(tape)
+    if arm == "D":                                           # the encoder alone, fed K cut beforehand
+        from neuro.card.space import k_of
+        from neuro.runtime.video import VideoWriter
+        ks = [k_of(source.as_frame(f), *at) for f in frames[:120]]
+        video = VideoWriter(d / "video")
+        h = k32.OpenProcess(PROCESS_ALL, False, video.proc.pid)
+        video.i, video.crcs = 0, [zlib.crc32(k) for k in ks]
+
+        def tape(n, t, f):
+            if t < live.get("t", 1e18):
+                return
+            video.put(ks[video.i % len(ks)], video.i, t - t0)
+            video.i += 1
+        tap.append(tape)
     if arm == "B":
         video = CutVideo(d / "video")                        # (PLAN-card-hunt step 4: the game window's K, cut)
         video.place(0.0, at)
@@ -155,7 +178,8 @@ def run_arm(arm, k, frames, cfg, maps, seconds, out, cpus, at=None):
         info["ffmpeg_cpu_s_per_s"] = round(proc_times(h) / (w1 - w0), 2)
         info["video"] = {x: meta.get(x) for x in ("frames", "dropped", "queue_max", "error", "put_ms", "bytes")}
         info["video"]["given"] = video.i
-        info["readback"] = check(d / "video", video.crcs)
+        info["readback"] = check(d / "video", video.crcs if arm == "B" else
+                                  [video.crcs[i % len(video.crcs)] for i in range(video.i)])
         for p in (d / "video").glob("frames_*.mkv"):
             p.unlink()
         k32.CloseHandle(h)
