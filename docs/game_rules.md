@@ -169,26 +169,42 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 
 ### A7. Ropes and ladders
 - **Grab (HC):** each tick, while not attacking, sitting or already climbing: with **up** held (and not down) the
-  ladder is taken if its x is within **10 px** of ours and the point 5 px above our feet is between its y1 and y2;
-  with **down** held, if the point 5 px below our feet is. Works in the air too (so jump + up grabs). After
-  leaving a rope by a jump or off its end, **no grab for 1 s** (`climb_cooldown`). On the grab our x snaps to the
-  rope's x and both speeds become 0. Source: `Gameplay/Stage.cpp:159-168, 235-242`,
-  `Gameplay/MapleMap/MapInfo.cpp:126-136`, `Player.cpp:439-463`. Field: map.json `ladderRopes` (x, y1, y2,
-  isLadder = the client's `l`).
-- **Climbing speed:** **measured: 128 px/s** (one rope, 1808: 160 px in 1.25 s; `Nav.climb_speed` 125) - the
-  rule while it is our only measurement. MW (Classic World): Speed + 20 px/s = 120 at Speed 100, 160 at the cap,
-  ladders the same, Haste counts. HC (v83, replaced): speed stat / 100 px/tick = 125 px/s at 100 %, 0 with no key
-  or both keys (`Player.cpp:475-478`, `PlayerStates.cpp:381-394`). RU does not give it.
+  ladder is taken if its x is near ours and the point 5 px above our feet is between its y1 and y2; with **down**
+  held, if the point 5 px below our feet is. On the grab our x snaps to the rope's x and both speeds become 0.
+  Source: `Gameplay/Stage.cpp:159-168, 235-242`, `Gameplay/MapleMap/MapInfo.cpp:126-136`, `Player.cpp:439-463`.
+  Field: map.json `ladderRopes` (x, y1, y2, isLadder = the client's `l`).
+  **Measured on our footage (PLAN-movement.md, measurements G and "E again", 2026-12-22 / 23; put in on the user's
+  word, 2026-12-23: "update the rules by the footage"):**
+  - **The reach is about 25 px**, not 10: the pull onto the rope begins p50 20-24 px, p90 25-27 px, at most 30 px
+    from it (344 catches from the air on five captures, `tools/nav/mv_g_rules.py`). (HC, replaced: within 10 px.)
+  - **In the air a rope is caught only from the jump's top on:** 0 of the 344 catches while rising faster than
+    90 px/s; up held while the body passes the rope on the way up catches nothing (11 of 24 missed tries on the
+    80.9-minute Line 1 capture). (HC, replaced: "works in the air too", with no such limit.)
+  - **Never in a swing** (as HC's "while not attacking"): 4 of 74 missed tries on three captures had one running.
+  - **After leaving a rope:** over its TOP there is no wait - a rope is taken again under 1 s in 67 of 158 exits on
+    three captures, the shortest 0.03-0.12 s. After a LEAP a grab with **down** at another rope's top came at
+    0.50-0.92 s (4 cases). A grab with **up** after a leap was never seen under 1.03 s (26 cases) and never seen
+    refused either - no try within 0.95 s exists in six captures. So HC's `climb_cooldown` (no grab for 1 s after
+    leaving a rope by a jump or off its end) is refuted for the top exit and for the down grab, and **neither
+    shown nor refuted for an up grab after a leap** (`tools/nav/mv_e2_regrab.py`).
+  - **A jump key within 0.05 s of climbing out at a rope's top is lost.**
+- **Climbing speed: Speed + 20 px/s (MW) - confirmed by the footage:** 121.2 px/s without Haste and 130.4 with it
+  (the facts: 120 and 130; `tools/nav/mv_e_moves.py`), and 1.01 / 0.99 / 0.99 of the facts' value on three
+  captures (n 94 / 43 / 57, `mv_e2_tables.py`). 120 at Speed 100, 160 at the cap, ladders the same, Haste counts.
+  (Replaced: our one-rope measurement of 128 px/s; HC, v83: speed stat / 100 px/tick = 125 px/s at 100 %, 0 with
+  no key or both keys, `Player.cpp:475-478`, `PlayerStates.cpp:381-394`. RU does not give it.)
 - **Off the ends (HC):** climbing ends (a fall starts) when our y + 5 is above the rope's top, or, going down, our
   y + 5 is below its bottom (`MapInfo.cpp:138-143`, `PlayerStates.cpp:411-419`).
-- **Jumping off:** needs jump + left or right.
+- **Jumping off:** needs jump + left or right. **Measured: with down held the leap is refused** (0 of 21 against
+  134 of 136 with down not held, five captures, `mv_g_rules.py`).
   RU (original): up-speed = half the jump speed = 277.5 px/s, sideways 1.3 x the walking speed = 162.5 px/s.
   HC: up 4.5/1.5 = 3 px/tick = 375 px/s, sideways 8 x walk force = 1.28 px/tick = 160 px/s
   (`PlayerStates.cpp:396-408`). RU is the rule.
 - No attack on a rope or ladder (`Player.cpp:230-241`).
-- Ours: `nav/sim.py:14-17` climb 125 **same**; grab within 10 px **same**; rope jump 300 up / 125 sideways
-  **differs** (277.5 / 162.5); the 1 s no-grab time **missing**; `config.py:108-115` (`rope_grab`, `rope_leap` ...)
-  are measured numbers with no counterpart in the sources.
+- Ours: `nav/sim.py:14-17` climb 125 **differs** (Speed + 20); grab within 10 px **differs** (about 25 px, from
+  the jump's top on); rope jump 300 up / 125 sideways **differs** (277.5 / 162.5); the leap refused with down held
+  **missing**; `config.py:108-115` (`rope_grab`, `rope_leap` ...) are measured numbers with no counterpart in the
+  sources. PLAN-movement.md's body model replaces `nav/sim.py` for the utility brain.
 
 ### A8. Lying down
 - **HC:** down held on the ground with no direction key and not up = lying (prone). Any direction key starts a
