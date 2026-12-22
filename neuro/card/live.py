@@ -508,7 +508,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
         facts = session.facts(cfg, "serve --card --arduino", ASSETS, (), {"kind": "card", "device": name})
         tape = panel.tape = CardTape(rec_root, lie_root if lie_root is not None else Path(rec_root).parent / "lie", facts,
                                      say, gone_s=cfg.perception.lie_gone_s, max_s=cfg.perception.lie_clip_max_s,
-                                     beep=None if frames is not None else blip)
+                                     beep=None if frames is not None else blip, lost_s=cfg.perception.rec_lost_s)
         hands.log.tee = tape.board
     if hands is not None:
         kept.append(hands)

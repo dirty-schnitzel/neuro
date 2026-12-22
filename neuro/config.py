@@ -117,6 +117,9 @@ class Perception:
                                     # ends once no look has seen it for this long (the warning panel and the mini-game
                                     # can be seconds apart: corpus.py LIE_JOIN_S) ...
     lie_clip_max_s: float = 300.0   # ... or after this long at most
+    rec_lost_s: float = 5.0         # a card recording (card/record.py CutVideo) ends once the game window has not been seen
+                                    # for longer than this; a shorter loss is cut at the last place (the user, 2026-12-22:
+                                    # a portal's 0.25 s goes on, the Cash Shop's 5.5 s ends it)
     drops: bool = True              # drops on the ground (perception/drops.py, PLAN-loot.md; in shadow: FrameFacts.drops,
                                     # nothing reads them): a CUDA graph beside the fit, on clean maps
     meters: bool = True             # the HP meters over the mobs WE hit (perception/meters.py, PLAN-tracker step 5a; in

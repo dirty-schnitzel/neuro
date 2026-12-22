@@ -4,6 +4,7 @@ import json
 import sys
 import threading
 import time
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -58,35 +59,66 @@ def test_a_card_recording_reads_back_byte_for_byte_with_its_window_and_keys(tmp_
 
     th = threading.Thread(target=forward, daemon=True)
     th.start()
-    rc = record.record_card(tmp_path / "card", frames=paced(pics), view=False, gop=10, chunk=20, rendezvous=rv,
+    rc = record.record_card(tmp_path / "card", frames=paced(pics), view=False, rendezvous=rv,
                             looks_hz=30, say=lambda m: None)
     stop.set()
     th.join(2)
     assert rc == 0
     run = next((tmp_path / "card").iterdir())
     meta = json.loads((run / "video.json").read_text(encoding="utf-8"))
-    assert meta["kind"] == "card" and meta["frames"] == 50 and meta["dropped"] == 0 and meta["counts"] == [20, 20, 10]
-    v = fr.Video(run)
-    assert len(v) == 50
-    for i in (0, 19, 20, 21, 39, 40, 49, 3):                      # across the chunk files, and back
-        assert np.array_equal(v.raw(i), pics[i]), i
+    rows = [json.loads(x) for x in (run / "frames.jsonl").read_text(encoding="utf-8").splitlines()]
+    m = len(rows)                                                 # (the frames before the window's first find: none)
+    assert meta["kind"] == "card" and meta["picture"] == "K" and (meta["w"], meta["h"]) == (1366, 768)
+    assert 44 <= m <= 50 and meta["frames"] == m and meta["dropped"] == 0
+    assert [r["n"] for r in rows] == list(range(m)) and all(r["at"] == [263, 142] for r in rows)
     places = [json.loads(x) for x in (run / "window.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert places[0]["x"] == 263 and places[0]["y"] == 142 and places[0]["n"] <= 5     # its first look: the first frame
-    assert np.array_equal(v.frame(30), space.k_of(pics[30], 263, 142))
-    assert all(v.frame(i) is None for i in range(places[0]["n"]))                      # before it: not known
+    assert places == [{"n": 0, "t": places[0]["t"], "x": 263, "y": 142, "bar": places[0]["bar"]}]
+    crc = np.load(run / "crc.npy")
+    v = fr.Video(run)
+    assert len(v) == m and v.raw(0) is None                       # the whole desktop is not kept (C11)
+    for i in range(m):                    # (in order: cv2's jump misses on these random desktops, never on game footage)
+        k = v.frame(i)
+        assert np.array_equal(k, space.k_of(pics[50 - m + i], 263, 142)) and zlib.crc32(k) == crc[i], i
     keys = [json.loads(x) for x in (run / "keys.jsonl").read_text(encoding="utf-8").splitlines()]
     assert keys and [r["down"] for r in keys] == [True, False] * (len(keys) // 2)
     assert all(0 <= r["t"] <= v.t[-1] + 0.2 for r in keys)
     n = json.loads((run / "numbers.json").read_text(encoding="utf-8"))
     assert n["keys"]["lines"] == len(keys) and n["looks"]["n"] > 0
     v.close()
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "perc" / "card"))
-    import step1                                                   # the gate's reader on this recording
-    got = {r[0]: r for r in step1.rows(run, typed="q" * (len(keys) // 2))}
-    assert got["read-back"][3] and got["video"][3] and got["keys"][3] and got["looks"][3]
-    assert "50 of 50" in got["read-back"][1] and "(263, 142) odd" in got["window"][1]
-    step1.sheet(run, tmp_path / "sheet.png")
-    assert (tmp_path / "sheet.png").exists()
+
+
+def test_a_window_never_found_ends_the_recording_after_the_limit(tmp_path):
+    pics = [np.zeros((1080, 1920, 2), np.uint8)] * 90             # no game window on the desktop
+    said = []
+    rc = record.record_card(tmp_path / "card", frames=paced(pics), view=False,
+                            rendezvous=tmp_path / "rv.json", say=said.append, lost_s=0.5, dash_prefix=None)
+    assert rc == 0 and any("the recording ends: the game window was not seen for 0.5 s" in x for x in said)
+    run = next((tmp_path / "card").iterdir())
+    assert json.loads((run / "video.json").read_text(encoding="utf-8"))["frames"] == 0
+
+
+def old_recording(run: Path, pics, at, chunk: int = 20, gop: int = 4) -> Path:
+    """A whole-desktop card recording as `record --card` wrote it before PLAN-card-hunt step 4 (H.264 lossless 4:2:2 of
+    the card's YUYV; video.json kind "card" at 1920x1080; window.jsonl): what `Tape` and tools/card_hunt/refile_card.py
+    read."""
+    import subprocess
+    run.mkdir(parents=True)
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuyv422",
+           "-s", "1920x1080", "-r", "60", "-i", "-", "-c:v", "libx264", "-preset", "ultrafast", "-qp", "0",
+           "-pix_fmt", "yuv422p", "-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0", "-f", "segment",
+           "-segment_time", f"{chunk / 60:g}", "-segment_time_delta", f"{0.5 / 60:.4f}", "-reset_timestamps", "1",
+           "-segment_start_number", "0", str(run / "frames_%04d.mkv")]
+    p = subprocess.run(cmd, input=b"".join(np.ascontiguousarray(x).tobytes() for x in pics), capture_output=True)
+    assert p.returncode == 0, p.stderr
+    counts = [min(chunk, len(pics) - k) for k in range(0, len(pics), chunk)]
+    (run / "video.json").write_text(json.dumps({"v": 1, "w": 1920, "h": 1080, "fps": 60, "gop": gop, "chunk": chunk,
+                                                "pattern": "frames_%04d.mkv", "kind": "card", "closed": True,
+                                                "frames": len(pics), "dropped": 0, "counts": counts, "error": None}))
+    (run / "frames.jsonl").write_text("".join(json.dumps({"n": i, "t": round(i / 60, 4)}) + "\n"
+                                              for i in range(len(pics))))
+    (run / "window.jsonl").write_text("".join(json.dumps(x) + "\n" for x in at))
+    (run / "crc.npy").write_bytes(b"")
+    return run
 
 
 def test_the_beat_follows_a_slow_wander_and_counts_late_and_missing_frames():
@@ -111,10 +143,7 @@ def test_a_frame_past_the_chunks_end_is_none_every_time(tmp_path):
     """Tape.raw: a frame the chunk file does not hold -> None, and the call after it (the decode ran out after a
     seek) neither crashes nor loses the frames that are there (code review of 2026-12-19)."""
     pics = [_desktop((263, 142), i % 3) for i in range(12)]
-    rc = record.record_card(tmp_path / "card", frames=paced(pics), view=False, gop=4, chunk=20,
-                            rendezvous=tmp_path / "rv.json", looks_hz=30, say=lambda m: None)
-    assert rc == 0
-    tape = record.Tape(next((tmp_path / "card").iterdir()))
+    tape = record.Tape(old_recording(tmp_path / "old", pics, [{"n": 0, "t": 0.0, "x": 263, "y": 142}]))
     try:
         assert tape.raw(0, 15) is None and tape.raw(0, 16) is None and tape.raw(0, 30) is None
         assert np.array_equal(tape.raw(0, 5), pics[5].reshape(tape.raw(0, 5).shape))

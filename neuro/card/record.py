@@ -1,24 +1,27 @@
 """`python -m neuro record --card [OUT]`: the second PC's game recorded through the MS2130, with the window the user plays
 by and the keys the user plays through `neuro forward` (PLAN-card-perception step 1).
 
-Started, it records at once; closing its window (or --seconds, or Ctrl+C with --no-view) ends it. One folder per
-recording, OUT/<date_time>_card (OUT: the corpus' card\\ folder by default; never filed into maps\\ - the bank's
-filing takes native 1366x768 pictures):
-  frames_0000.mkv ...  every frame as the card sent it, lossless: the whole 1920 x 1080 desktop, H.264 lossless 4:2:2 =
-                       the card's own planes, byte for byte (CardVideo: runtime/video.py's writer with its own encoder;
-                       5-minute files; a full queue drops a frame and frames.jsonl says so - the window never waits)
-  frames.jsonl         per frame: n (from 0), t = its arrival on the recording's clock (perf_counter - t0), "drop"
+Started, it records at once; closing its window (or --seconds, or Ctrl+C with --no-view) ends it, and so does the game
+window not seen for over `Perception.rec_lost_s` (5 s: a portal's fade goes on, the Cash Shop ends it). One folder per
+recording, OUT/<date_time>_card (OUT: the corpus' card\\ folder by default); `tools/data/corpus.py add` files it into
+maps\\ like any recording (PLAN-card-hunt C11, step 4):
+  frames_0000.mkv ...  the game window of every frame, lossless: the card picture K (space.k_of: Y, U, V in the places of
+                       B, G, R), 1366x768, cut where window.jsonl places it (CutVideo: runtime/video.py's writer; 5-minute
+                       files; a full queue drops a frame and frames.jsonl says so - the window never waits). The whole
+                       desktop is not kept (before 2026-12-22 it was: `Tape` reads those)
+  frames.jsonl         per frame: n (from 0), t = its arrival on the recording's clock (perf_counter - t0), "at" = where
+                       it was cut (its column's parity is K's), "lost" = cut at the last place, "drop"
   window.jsonl         where the game window is: {"n", "t", "x", "y"} from frame n on, {"n", "t", "lost": true} when
                        the hotkey bar is not seen (source.Window: found by itself, followed when dragged)
   keys.jsonl           the keys played through `neuro forward`, the same clock (card/keys.py; written by forward)
   keys.json            forward's counts (no file: no forward ran)
   session.json         the facts of the day (runtime/session.py), video.json, log.txt (the numbers at the end)
-  crc.npy              the CRC-32 of every frame as it came (frames.jsonl's order): what the read-back is checked by
+  crc.npy              the CRC-32 of every frame's K as written (frames.jsonl's order): what the read-back is checked by
   numbers.json         the numbers of log.txt's end (the beat, the video, the keys, the looks)
   looks.npy            with --looks HZ: (taken, frame n, its arrival) of a look at the newest frame HZ times a second -
                        the age a perception would see (the gate: none older than 34 ms at 30 a second)
-tools/perc/frames.py reads it: `read(run, name)` gives the card picture K of the game window (Y, U, V: space.py), not
-BGR; `Video.raw(i)` the frame's bytes as they came.
+tools/perc/frames.py reads it: `read(run, name)` gives K (Y, U, V: space.py), not BGR; `picture(run, name)` a BGR picture
+made back from it.
 
 The dashboard (PLAN-dashboard.md D6, step 6b; share.py; `--no-dash`: none): the card's picture from the reader's first
 tap; every line into its log ring; the phases "recording" (a recording runs from the start) and "recording ending",
@@ -33,7 +36,6 @@ high priority, the encoder at below normal, as measured in PLAN-second-pc P4 (`c
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import threading
 import time
@@ -45,41 +47,81 @@ from types import SimpleNamespace
 
 import numpy as np
 
+from ..config import Perception
 from ..runtime import session
 from ..runtime.video import VideoWriter
-from . import source
+from . import source, space
 from ..dash.channel import PREFIX
 from .keys import Announce
 from .share import Share
 
-BELOW_NORMAL = 0x4000
-LOOK_OLD_S = 0.034                     # the gate: no look older than this at 30 a second
+LOOK_OLD_S = 0.034                    # the gate: no look older than this at 30 a second
 
 
-class CardVideo(VideoWriter):
-    """runtime/video.py's writer for the card's raw frames: (H, W, 2) YUYV in, H.264 lossless yuv422p out (the planes
-    as they came), the encoder below normal priority."""
+class CutVideo(VideoWriter):
+    """The one writer of a card recording (PLAN-card-hunt C11, step 4: `record --card`, Record / F5 and the Lie Detector's
+    clip in the card program): every card frame cut to the game window - the card picture K of `space.k_of(frame, x, y)`,
+    (768, 1366, 3) uint8, Y, U, V in the places of B, G, R - into runtime/video.py's lossless video, as a host recording
+    holds its BGR frames, so `corpus.py add` files it like one (tools/perc/frames.py reads K back; video.json: kind
+    "card", picture "K"). Not thread-safe: its caller serializes `place` and `cut` (the finder's and the reader's threads).
+      place(t, at)  where the window is from the next frame on: `at` = (x, y) seen there, None = not seen - the cut goes on
+                    at the last place (a portal's fade, a menu; `held`: the place to take when none is known yet), and a
+                    window not seen for over `lost_s` ends the recording (`cut` says so). window.jsonl: one line each,
+                    {"n": the next frame, "t", "x", "y"[, "bar"]} or {"n", "t", "lost": true}
+      cut(t, raw)   one card frame (H, W, 2) or its flat buffer, at t on the recording's clock: cut and handed to the encoder
+                    (frames.jsonl: n, t, "at": [x, y] where it was cut, "lost": 1 when cut at the last place); its CRC
+                    kept. Nothing is written before the window's first place. -> False once the recording must end
+                    (`why`): the window not seen for over `lost_s`, from its loss or from the first frame
+      close()       the video closed, window.jsonl, crc.npy (the CRC-32 of every frame's K as written, frames.jsonl's order)"""
 
-    def __init__(self, out: Path, gop: int = 120, chunk: int = 60 * 300, ffmpeg: str = "ffmpeg", note: dict | None = None):
-        super().__init__(out, w=source.W, h=source.H, fps=60, gop=gop, chunk=chunk, ffmpeg=ffmpeg,
-                         note={"kind": "card", **(note or {})})
-        self.shape = (source.H, source.W, 2)
-        self.meta["cmd"] = self.card_cmd(0)[1:-1]
-        self._write_meta()
+    def __init__(self, out: Path, gop: int = 120, chunk: int = 60 * 300, note: dict | None = None,
+                 lost_s: float | None = None, ffmpeg: str = "ffmpeg"):
+        super().__init__(out, w=space.W, h=space.H, fps=60, gop=gop, chunk=chunk, ffmpeg=ffmpeg,
+                         note={"kind": "card", "picture": "K", **(note or {})})
+        self.lost_s = Perception().rec_lost_s if lost_s is None else lost_s
+        self.at = None                                    # where the window is cut
+        self.since = None                                 # not seen since (the recording's clock); None: seen
+        self.i, self.crcs, self.arrivals, self.why = 0, [], [], None
+        self.wait = False                                 # True: a full queue is waited for (cutting a recording, not live)
+        self._places = open(self.out / "window.jsonl", "w", buffering=1, encoding="utf-8")
 
-    def card_cmd(self, start: int) -> list:
-        w, h, fps, gop, chunk, ffmpeg, pattern = self._args
-        return [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                "-f", "rawvideo", "-pix_fmt", "yuyv422", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
-                "-c:v", "libx264", "-preset", "ultrafast", "-qp", "0", "-pix_fmt", "yuv422p",
-                "-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0",
-                "-f", "segment", "-segment_time", f"{chunk / fps:g}", "-segment_time_delta", f"{0.5 / fps:.4f}",
-                "-reset_timestamps", "1",
-                "-segment_start_number", str(start), str(Path(self.out) / pattern)]
+    def place(self, t: float, at, bar=None, held=None) -> None:
+        if at is not None:
+            self.at, self.since = (int(at[0]), int(at[1])), None
+            rec = {"n": self.i, "t": round(t, 4), "x": self.at[0], "y": self.at[1],
+                   **({"bar": [round(float(x), 4) for x in bar]} if bar else {})}
+        else:
+            if self.at is None and held is not None:
+                self.at = (int(held[0]), int(held[1]))
+            if self.since is None:
+                self.since = t
+            rec = {"n": self.i, "t": round(t, 4), "lost": True}
+        self._places.write(json.dumps(rec) + "\n")
 
-    def _encoder(self, start: int):
-        return subprocess.Popen(self.card_cmd(start), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=self._err,
-                                bufsize=0, creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) | BELOW_NORMAL)
+    def cut(self, t: float, raw) -> bool:
+        if self.why:
+            return False
+        if self.at is None or self.since is not None:
+            if self.since is None:
+                self.since = t                            # (never seen yet: from the first frame on)
+            if t - self.since > self.lost_s:
+                self.why = f"the game window was not seen for {self.lost_s:g} s"
+                return False
+            if self.at is None:
+                return True
+        k = space.k_of(source.as_frame(raw), *self.at)
+        self.crcs.append(zlib.crc32(k))                   # (zlib lets the GIL go meanwhile)
+        self.arrivals.append(t)
+        self.put(k, self.i, t, wait=self.wait, more={"at": list(self.at), **({"lost": 1} if self.since is not None else {})})
+        self.i += 1
+        return True
+
+    def close(self, wait_s: float = 120.0) -> dict:
+        meta = super().close(wait_s)
+        if not self._places.closed:
+            self._places.close()
+            np.save(self.out / "crc.npy", np.array(self.crcs, np.uint32))
+        return meta
 
 
 # ------------------------------------------------------------------------------------------------------- the numbers
@@ -146,10 +188,10 @@ class Looks:
 def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, name: str = source.CARD, view: bool = True,
                 x: int | None = None, y: int | None = None, borderless: bool = False, log: Path | None = None,
                 looks_hz: float = 0.0, labels=(), say=None, gop: int = 120, chunk: int = 60 * 300,
-                rendezvous: Path | None = None, dash_prefix: str | None = PREFIX) -> int:
-    """One recording into OUT_ROOT/<date_time>_card until the window is closed, `seconds` passed or the source ended.
-    `frames`: the source (default: the card `name`). `dash_prefix`: the dashboard's channel (share.py; None: none).
-    Returns 0, or 1 when the card failed."""
+                rendezvous: Path | None = None, dash_prefix: str | None = PREFIX, lost_s: float | None = None) -> int:
+    """One recording into OUT_ROOT/<date_time>_card until the window is closed, `seconds` passed, the source ended or the
+    game window was not seen for over `lost_s` (None: Perception.rec_lost_s). `frames`: the source (default: the card
+    `name`). `dash_prefix`: the dashboard's channel (share.py; None: none). Returns 0, or 1 when the card failed."""
     out = Path(out_root) / f"{datetime.now():%Y%m%d_%H%M%S}_card"
     out.mkdir(parents=True, exist_ok=True)
     t0, epoch = time.perf_counter(), time.time()
@@ -170,22 +212,21 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
                        "frames.jsonl": "one line per card frame: n, t = its arrival, drop = not in the video",
                        "window.jsonl": "where the game window is from frame n on (x, y), or lost"}
     session.write(out, facts, epoch)
-    video = CardVideo(out, gop=gop, chunk=chunk)
-    arrivals, crcs, wlock = [], [], threading.Lock()
-    wfile = open(out / "window.jsonl", "w", buffering=1, encoding="utf-8")
+    video = CutVideo(out, gop=gop, chunk=chunk, note={"by": "record --card"}, lost_s=lost_s)
+    arrivals, wlock, ended = [], threading.Lock(), []
 
     def tape(n, t, f):
         arrivals.append(t)
-        video.put(source.as_frame(f), n - 1, t - t0)
-        crcs.append(zlib.crc32(f))                        # (the read-back check: zlib lets the GIL go meanwhile)
+        with wlock:                                       # (the finder's `place` comes from its own thread)
+            if not video.cut(t - t0, f) and not ended:
+                ended.append(video.why)
 
     def moved(n, t, at):
         sh = [round(x, 4) for x in finder.share] if at else None
         with wlock:
-            rec = {"n": n - 1, "t": round(t - t0, 4), **({"x": at[0], "y": at[1], "bar": sh} if at else {"lost": True})}
-            wfile.write(json.dumps(rec) + "\n")
-        tell(f"the game window at {at} (frame {n - 1}; the hotkey bar's pixels as the model's: brightness {sh[0]:.3f}, "
-             f"colour {sh[1]:.3f})" if at else f"the game window is not seen (frame {n - 1})")
+            video.place(t - t0, at, bar=sh)
+        tell(f"the game window at {at} (card frame {n - 1}; the hotkey bar's pixels as the model's: brightness "
+             f"{sh[0]:.3f}, colour {sh[1]:.3f})" if at else f"the game window is not seen (card frame {n - 1})")
 
     keys = Announce(out, t0, **({"path": rendezvous} if rendezvous else {}))
     sh = Share("record", tell, dash_prefix) if dash_prefix else None
@@ -237,6 +278,9 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
                     tell(f"the card: {reader.error}")
                     rc = 1
                 break
+            if ended:
+                tell(f"the recording ends: {ended[0]}")
+                break
             if seconds and now - t0 > seconds:
                 break
     except KeyboardInterrupt:
@@ -249,9 +293,7 @@ def record_card(out_root: Path, cfg=None, seconds: float = 0.0, frames=None, nam
     reader.close()
     finder.close()
     got = keys.end(t_end)
-    meta = video.close()
-    wfile.close()
-    np.save(out / "crc.npy", np.array(crcs, np.uint32))
+    meta = video.close()                              # (+ window.jsonl, crc.npy)
     b = beat(arrivals)
     tell(f"frames: {b.get('n', 0)}, {b.get('fps', 0):.3f} a second; gaps p50 / p99 / max "
          + " / ".join(f"{x:.2f}" for x in b.get("gap_ms", [])) + f" ms; missing {b.get('missing', 0)}")
@@ -307,8 +349,10 @@ class CardTape:
                                                    2026-12-04): its times in session.json's `lie`.
     `tap(n, t, f)` is the reader's (every frame, on its thread: no wait - the encoder's queue, a full one drops a frame and
     frames.jsonl says so); `board(line)` is board.jsonl's tee (hands.BoardLog: every command the board is told, from any
-    thread: an append). The files: frames_*.mkv, frames.jsonl (n from 0, contiguous; t = the arrival on the recording's
-    clock), window.jsonl (from frame n on; at the start where it is), crc.npy, keys.jsonl (every key the board was told
+    thread: an append). The files (the frames: CutVideo's - the game window's K, cut where the window is, through a short
+    loss at the last place; a loss over `lost_s` ends the recording as Rec stop would, PLAN-card-hunt C11): frames_*.mkv,
+    frames.jsonl (n from 0, contiguous; t = the arrival on the recording's clock; `at` = where it was cut), window.jsonl
+    (from frame n on; at the start where it is), crc.npy (of each K), keys.jsonl (every key the board was told
     to press or let go: t, key, down, `owner` = bot / user; an all-up or the board's dead-man lets go of every key held,
     `all_up` says by what; at the end the keys still down go up with `end`), session.json (+ at the end: `hunts` [n,
     folder, t from / to], `controls` [[from, to]], `lie` [[from, to]], `owners` [[t, owner, why]]; labels + `bot` when a
@@ -316,9 +360,11 @@ class CardTape:
     on a thread; `close` (the program ends) waits for them."""
 
     def __init__(self, root: Path, lie_root: Path, facts: dict, say, finder=None, gone_s: float = 5.0,
-                 max_s: float = 300.0, beep=None, gop: int = 120, chunk: int = 60 * 300, clock=time.perf_counter):
+                 max_s: float = 300.0, beep=None, gop: int = 120, chunk: int = 60 * 300, clock=time.perf_counter,
+                 lost_s: float | None = None):
         self.root, self.lie_root, self.facts, self.say, self.finder = Path(root), Path(lie_root), facts, say, finder
         self.gone_s, self.max_s, self.beep, self.gop, self.chunk, self.clock = gone_s, max_s, beep, gop, chunk, clock
+        self.lost_s = lost_s                              # CutVideo's: the window not seen this long ends a recording
         self.lock = threading.Lock()
         self._r = None                                    # the recording running now
         self._closing = []                                # threads closing earlier ones
@@ -364,23 +410,21 @@ class CardTape:
                 out = root / f"{name}_{k}"
             out.mkdir(parents=True)
             labels = [str(x) for x in labels] + (["lie"] if lie else [])
-            r = SimpleNamespace(out=out, lie=lie, labels=labels, i=0, n0=None, arrivals=[], crcs=[], down={},
-                                keys=0, hunts=[], controls=[], lies=[], owners=[], said=[], video=None, kf=None, wf=None,
+            r = SimpleNamespace(out=out, lie=lie, labels=labels, down={},
+                                keys=0, hunts=[], controls=[], lies=[], owners=[], said=[], video=None, kf=None,
                                 log=open(out / "log.txt", "w", buffering=1, encoding="utf-8"))
             r.t0, epoch = self.clock(), time.time()
             facts = dict(self.facts or {"v": session.V})
             facts["labels"] = list(dict.fromkeys(list(facts.get("labels", [])) + labels))
             session.write(out, facts, epoch)
-            r.video = CardVideo(out, gop=self.gop, chunk=self.chunk, note={"by": "the card program"})
+            r.video = CutVideo(out, gop=self.gop, chunk=self.chunk, note={"by": "the card program"}, lost_s=self.lost_s)
             r.kf = open(out / "keys.jsonl", "w", buffering=1, encoding="utf-8")
-            r.wf = open(out / "window.jsonl", "w", buffering=1, encoding="utf-8")
         except Exception as e:                            # noqa: BLE001 - no recording, the program goes on
             self.say(f"recording NOT started: {type(e).__name__}: {e}")
             if r is not None:
                 self._abandon(r)
             return False
-        at = getattr(self.finder, "where", None)
-        r.wf.write(json.dumps({"n": 0, "t": 0.0, **({"x": at[0], "y": at[1]} if at else {"lost": True})}) + "\n")
+        r.video.place(0.0, getattr(self.finder, "where", None), held=getattr(self.finder, "held", None))
         if self.hunt is not None:
             r.hunts.append({**self.hunt, "t": [0.0, None]})
         if self.control_t is not None:
@@ -392,7 +436,8 @@ class CardTape:
             self._r = r
         self.done.append(out)
         what = "the Lie Detector's clip" if lie else "recording"
-        self._log(r, f"{what} -> {out}; by the card program: every card frame, the keys the board was told (bot / user), "
+        self._log(r, f"{what} -> {out}; by the card program: the game window of every card frame, the keys the board was "
+                     f"told (bot / user), "
                      f"where the game window is" + (f"; labels {', '.join(labels)}" if labels else ""))
         self.say(f"{what} started -> {out}" + ("" if lie else " (Rec stop / F6 ends it)"))
         if self.beep and not lie:
@@ -437,28 +482,22 @@ class CardTape:
             r = self._r
             if r is None:
                 return
-            if r.n0 is None:
-                r.n0 = n
-            r.video.put(source.as_frame(f), r.i, t - r.t0)
-            r.i += 1
-            r.crcs.append(zlib.crc32(f))
-            r.arrivals.append(t)
+            ok = r.video.cut(t - r.t0, f)
             self._flush(r)
+        if not ok:                                        # (outside the lock: `stop` takes it)
+            self.stop(r.video.why, lie=r.lie)
 
     def moved(self, n: int, t: float, at) -> None:
-        """The finder's change (its thread): the window at `at` (None: not seen) from the program's frame `n` on. Never
-        raises: an error here would be the finder's (source.Window: the card's error)."""
+        """The finder's change (its thread): the window at `at` (None: not seen) from the next frame on (CutVideo.place:
+        window.jsonl's line, the cut's place). Never raises: an error here would be the finder's (source.Window: the
+        card's error)."""
         try:
             with self.lock:
                 r = self._r
                 if r is None:
                     return
-                i = 0 if r.n0 is None else max(0, n - r.n0)
                 share = getattr(self.finder, "share", None) if at else None
-                rec = {"n": i, "t": round(t - r.t0, 4),
-                       **({"x": at[0], "y": at[1], **({"bar": [round(x, 4) for x in share]} if share else {})} if at
-                          else {"lost": True})}
-                r.wf.write(json.dumps(rec) + "\n")
+                r.video.place(t - r.t0, at, bar=share)
         except Exception as e:                            # noqa: BLE001 - said; the recording goes on
             self.say(f"the recording's window.jsonl: {type(e).__name__}: {e}")
 
@@ -564,7 +603,7 @@ class CardTape:
             pass
 
     def _abandon(self, r) -> None:
-        for f in (r.kf, r.wf, r.log):
+        for f in (r.kf, r.log):
             try:
                 if f is not None:
                     f.close()
@@ -584,10 +623,8 @@ class CardTape:
                 self._flush(r)
             self._ups(r, t_end, {"end": True})
             r.kf.close()
-            r.wf.close()
-            meta = r.video.close()
-            np.save(r.out / "crc.npy", np.array(r.crcs, np.uint32))
-            b = beat(r.arrivals)
+            meta = r.video.close()                        # (+ window.jsonl, crc.npy)
+            b = beat(r.video.arrivals)
             self._log(r, f"ended: {why}")
             self._log(r, f"frames: {b.get('n', 0)}, {b.get('fps', 0):.3f} a second; gaps p50 / p99 / max "
                          + " / ".join(f"{x:.2f}" for x in b.get("gap_ms", [])) + f" ms; missing {b.get('missing', 0)}")
@@ -637,7 +674,8 @@ def main(a, cfg) -> int:
         frames = card_view.fake_frames(a.source.split(":", 1)[1])
     root = a.out or (a.corpus or corpus_root()) / "card"
     return record_card(root, cfg, a.seconds, frames, a.card_name, not a.no_view, a.x, a.y, a.borderless, a.log,
-                       a.looks, a.label, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX)
+                       a.looks, a.label, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX,
+                       lost_s=cfg.perception.rec_lost_s)
 
 
 # ------------------------------------------------------------------------------------------------------- reading back
