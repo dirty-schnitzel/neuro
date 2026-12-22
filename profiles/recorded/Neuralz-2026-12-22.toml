@@ -1,0 +1,53 @@
+# Neuralz AS RECORDED on 2026-12-22, PLAN-movement.md's recording 5 through the capture card.
+# PROVISIONAL (the movement plan session, 2026-12-23): a copy of the live profiles/Neuralz.toml of that day,
+# until the user says whether anything differed. Frozen once the user has answered.
+
+[recorded]
+captures = ["20261222_235309_card#0"]      # Henesys Hunting Ground II, 11.4 min
+
+[character]
+name = "Neuralz"
+job = 400                               # Thief, the first job ("Rogue" on the HUD; level 12 on 2026-12-19)
+speed = 100                             # no Speed or Jump from items (the user, 2026-12-18)
+jump = 100
+tag = "../Neuralz_tag.npy"                 # our own name tag's picture, cut from the card recording walk3 (tools/perc/card/owntag.py)
+weapon = "Beginner's Garnier"           # a claw, the same as JenkinsJob2's (the user, 2026-12-18)
+
+[[skill]]
+name = "Lucky Seven"
+key = "space"
+level = 9                               # learned 2026-12-19 (the user); 10 MP a cast, seen 2026-12-21
+use = "single"
+hold = true                             # as Beeperz's: a held key casts again with no key-down
+
+[[skill]]
+name = "Recovery"                       # a Beginner skill: HP over 30 s, a cooldown of 2 minutes
+key = "insert"
+level = 3
+use = "buff"
+hold = false
+
+[[skill]]
+name = "Nimble Feet"                    # a Beginner skill: Speed for 30 s, a cooldown of 3 minutes
+key = "home"
+level = 3
+use = "buff"
+hold = false
+
+[[basic_action]]
+name = "attack"                         # the plain throw, no MP (moved from Space when Lucky Seven came, 2026-12-19)
+key = "q"
+
+[[basic_action]]
+name = "jump"
+key = "shift"
+
+[[item]]
+name = "?"                              # an HP potion (the hotkey reader: item 2020001; the user, 2026-12-20)
+key = "delete"
+use = "hp"
+
+[[item]]
+name = "?"                              # an MP potion (the hotkey reader: item 2000003; the user, 2026-12-20)
+key = "end"
+use = "mp"
