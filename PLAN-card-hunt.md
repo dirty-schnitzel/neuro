@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-22 (the manager: step 2d added)
-- **Now:** step 2d (Record, Rec stop and the Lie Detector in `neuro play`) waiting to start, after PLAN-dashboard step 11; steps 1-2c are done and filed
+- **Updated:** 2026-12-22 (the manager: step 2d filed)
+- **Now:** step 3 (the 10-minute hunt) waiting to start; steps 1-2d are done and filed
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 2d's executor once step 11 is done 2. before 2d's live rows: the game's face expressions moved off F5 / F6 3. Neuralz's profile at Lucky Seven 9 committed (uncommitted since 2026-12-21 19:47) 4. step 3 after 2d: 10 minutes, stars and potions, no Control
-- **Blocked by:** PLAN-dashboard step 11 (the hole holds the window's place; the scene camera found again by the minimap): its executor works in this worktree, uncommitted - no bot run here until it ends
-- **Needs:** step 2d, then step 3: the card free, the board on its port, Neuralz on the y -325 floor, the user 15 minutes each
-- **Next:** step 2d (Opus, high), then step 3 (Opus, medium); both in "Session prompts"
+- **Waiting on the user:** 1. start step 3's executor 2. its hunt: 10 minutes, stars and potions, no Control, no game menu 3. after step 3: `card-hunt-build` merged into `utility-build` (decided)
+- **Blocked by:** nothing (PLAN-dashboard step 11's code is committed here; its gate's report is that plan's)
+- **Needs:** step 3: the card free, the board on its port, Neuralz on the y -325 floor, stars and potions for 10 minutes, the user 15 minutes
+- **Next:** step 3 (Opus, medium; "Session prompts"), then the merge into `utility-build`
 - **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2; its window once measured 3840x2160 for 5 s, cause not known: step-2c.md), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
-- **Done:** steps 1, 2, 2b, 2c (reports: `docs/plans/card-hunt/`)
+- **Done:** steps 1, 2, 2b, 2c, 2d (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -45,6 +45,7 @@
 - **Step 2d, approved by the user 2026-12-22 ("Start the plan"):** Record, Rec stop, F5 / F6 and the Lie Detector clip in `neuro play`, as on the host (C10; the user: "all buttons should work in neuro play just like in the other mode"). It replaces C4's "Recording is not in this program", "Not in this plan"'s recording and item 2's dimmed Record. Late ticks up to 5 % while a recording runs (the user; "if it's really problematic we can drop this"). Mark and Mode (platform mode) unavailable: OK (the user).
 - **Step 2d, accepted by the user, 2026-12-22** ("accepted"; the buttons: "everything worked great"): the live recording 92.7 s
   in place of 3 minutes. Character re-reads its file between hunts only at the next hunt (a fix proposed, not built). Step 2d's report.
+- **Step 2d, accepted by the user, 2026-12-22** ("accepted"; "everything worked great"): the live recording 92.7 s in place of 3 minutes. Found, not built: the card program reads the character file only at its start and at each hunt (the host: once a second between hunts) - proposed: `profile.Watcher` polled from `Panel.look`. A look costs ~23 ms on Henesys Hunting Ground II (p99 28-29). `docs/plans/card-hunt/step-2d.md`.
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
@@ -355,6 +356,7 @@ Write the action items that stand out, each with its evidence, into this file's 
 stars" just after a Control is the false one of step 2c's report, not the program's end; pauses on a floor with no mobs are the
 brain's (PLAN-utility step 3); L starts at the last hunt's value (step 2b): report it over the hunt beside its own jumps' median;
 report `x_cast` beside 9.4 / 9.8 px (steps 2, 2b) and the host's 7.1. The keyboard is the second PC's as soon as `neuro play` starts.
+*And since 2026-12-22 (the manager):* Neuralz's profile holds Lucky Seven 9 (10 MP a cast; level 3 stopped a hunt after three casts). The branch holds PLAN-dashboard step 11's fixes (the hole keeps the window's last place; a lost scene camera found again by the minimap) and step 2d's recording: report every loss of the window or the scene camera and how long it took to come back; a loss that ends the hunt is the program's stop (stop rule 1). Ask the user for no game menu, Esc included. Offer to record the hunt (Record before Hunt; the label `bot` comes by itself; step 2d: 0.12 % late ticks while recording) - the user's word. At the end the merge into `utility-build` is the user's, after the report.
 
 ## Step 1, the report (2026-12-20; executor, Opus high; `card-hunt-build` 59de2be): G1 MET, every row
 Filed 2026-12-20: moved word for word to `docs/plans/card-hunt/step-1.md` (40 lines, sha256 d068371628f2).
@@ -382,37 +384,5 @@ met; 0 overlaps in 4,009 commands, late ticks 5 of 5,590; the host: no decision 
 
 
 ## Step 2d, the report (2026-12-22; executor, Opus high; `card-hunt-build` 465325b): G2d MET but for one row, the 3-minute recording - MISSED (92.7 s) and ACCEPTED by the user
-**Built** (465325b, pushed): `record.CardTape` - Record / F5 and Rec stop / F6 in every state (observing, waiting for the window,
-in a hunt, in Control; read in `Panel._keys` after each state's own keys), one recording at a time, from the program's own reader
-(a tap after the dashboard's) into the bank's `card\`: what `record --card` writes, `keys.jsonl` = every key the board was told,
-from board.jsonl's tee (`BoardLog.tee`), with its `owner` (bot / user; an all-up, a dead-man or the end lets go of the keys held),
-session.json + `hunts`, `controls`, `lie`, `owners`, and `bot` when a hunt ran in it; the program's lines in its log.txt. A Lie
-Detector: its own clip into `lie\<date>_card_lie` when nothing records (`corpus.py` reads only `lie\*\lie.json`: left alone),
-ended once the looks have not seen it for `lie_gone_s` (5 s) or at `lie_clip_max_s`; Record waits for a clip, Rec stop leaves it;
-during the user's recording it goes into that one. Exit / a lost board's Start: `tape.close()` first in serve_card's `finally`.
-F5 / F6 in `PROGRAM_VK` / `KINDS` (swallowed while the owner is `user`, as F7-F10). `offered()`: Record wherever the program
-polls (+ "asking the map", "hunt ending"), Rec stop while a recording runs. `serve_card(rec_root, lie_root)`: None = no
-recording (tests, tools); `main` gives the bank's.
-
-| Row | Measured | |
-|---|---|---|
-| first: the encoder beside 30 looks (stand-ins: 10 s of `20261222_002159_card`, Henesys Hunting Ground II, real perception, looped; `tools/card_hunt/g2d_encoder.py`, `...\card-hunt-plan\step2d\encoder\rerun\`) | the Pacer's late ticks 1 of 3,599 with the encoder, 1 of 3,599 without (each time the first look); over 33.3 ms 0 / 0 / 1 / 0 looks (A, B, A, B); encoder 0 dropped, queue max 1; ffmpeg +0.65 core, on the P-cores (it inherits the mask) | met |
-| tests (`tests/test_card_tape.py`, 13): rec_start / rec_stop in each phase; across hunts, Control, the window lost and found - frames 0.. without a gap; Exit while recording - complete files, back in < 2 s; keys with owner; `bot`; the Lie Detector observing / in a hunt / in Control / in a recording - its clip or the running one, ended when gone | all pass; the `bot` label removed -> 2 fail (restored). The Lie Detector is the look's word set by the test: the bank has no card footage of one | met |
-| the host unchanged | `same_decisions.py` against the merge: NO DECISION CHANGED (`...\step2d\same`); the card, dash, record, hunt-utility, Motor-card, forward, leonardo tests: 425 passed | met |
-| live: a 3-minute recording from the dashboard (observing, Hunt, Control on / off, Stop, Rec stop) | `20261222_101349_card`: **92.7 s** (two hunts, 12.6 s and 70.9 s, one Control of 12.8 s) | **MISSED: 92.7 s of 180; accepted by the user ("accepted")** |
-| 0 frames dropped by the encoder | 0 of 5,562, queue max 1 (the card itself missed 7 frames in it: the program's 37 of 16,110 over 269 s, 1-3 per observing run) | met |
-| late ticks <= 5 % while recording | 9 of 7,441 = 0.12 % (every run that touched it; those inside it 6 of 2,534) | met |
-| 0 overlaps in board.jsonl | 0 overlaps, 0 stale, 0 without an all-up; 0 refused, 0 dead-man | met |
-| every frame's read-back = its CRC | 5,562 of 5,562 and 401 of 401 | met |
-| the bot's and the user's keys in keys.jsonl | bot: 54 downs (left, right, shift, space); user: 11 (Control) | met |
-| F5 / F6 work and never reach the game | `20261222_101549_card` started by F5, ended by F6 (6.7 s; the owner `user`, the keyboard forwarded): 0 F5 / F6 commands on the board in the whole program | met |
-| the user's word that every button works | the user, 2026-12-22: "everything worked great"; the log: Record, Rec stop (dashboard and F5 / F6), Hunt, Stop, Control on / off, Flag, Mode (-> platform), Mark (in auto mode: "marks are for platform mode"), PC View open / closed, Character (Notepad, twice), Exit (0.58 s) | met |
-
-**The buttons against serve on the host:** all of them act; Mark was pressed only in auto mode (said so), not on a node in platform
-mode. **Character: not as on the host** - the host re-reads the character file once a second between hunts (its edits said, a
-start refused while it does not read); the card program reads it at its start and at each hunt's perceiver, so an edit between
-hunts is said only at the next hunt. Proposed, not built: `profile.Watcher` polled from `Panel.look` between hunts, as serve's
-`read_again`. **Found:** a look costs ~23 ms on this map (p99 28-29 ms; earlier maps ~10-15 ms): 4-5 ms of room under 33.3 ms;
-the program's card missed 37 of 16,110 frames, its beat's farthest frame 68.8 ms off (a stall of the reader once, not looked into).
-Outputs: `F:\dev\maple-corpus\work\card-hunt-plan\step2d\` (`encoder\`, `same\`, `suite\`, `live\rec1.json`, `rec2.json`);
-`tools/card_hunt/g2d_live.py REC` reads the live rows.
+Filed 2026-12-22: moved word for word to `docs/plans/card-hunt/step-2d.md` (35 lines, sha256 b5d89581023a).
+G2d met but the 3-minute recording: 92.7 s - MISSED, accepted by the user. The encoder beside 30 looks: late ticks 1 of 3,599 with and without it, 0 dropped; live: 0 of 5,562 frames dropped, every CRC read back, late ticks 0.12 %, 0 overlaps, the bot's and the user's keys with their owner, F5 / F6 never on the board, every button works (the user); 13 new tests; the host: no decision changed.
