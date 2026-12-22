@@ -52,7 +52,8 @@ def main():
 
 
 def draft(b, W, K, r, home, lam=1.0, delta=2.5, tk=1.35):
-    """floor -> the plan's score, the best cell of each floor (EXP equal for every kind: counts, not points)"""
+    """floor -> the plan's score, the best cell of each floor (EXP and blows by kind on a mixed map, else every mob alike)"""
+    vs = lambda ks: worth(b.s, ks, tk)  # noqa: E731
     h_out = .025 if b.s == "REF" else .003
     act = b.dt[~b.rest].sum()
     ours = len(b.kills) / act
@@ -64,15 +65,27 @@ def draft(b, W, K, r, home, lam=1.0, delta=2.5, tk=1.35):
     pc = K["ptcell"]
     tau = np.minimum(r.t - r.lt[pc], 1e4)
     pts = dinf * (1 - np.exp(-tau / Tr))
-    val = lam * (W.WP @ pts)
+    pv, ps = vs(W.pk)
+    val, tim = lam * (W.WP @ (pts * pv)), lam * (W.WP @ (pts * ps))
     mobs = r.live2 + [m for m in r.mem]
     if mobs:
         age = np.array([0.0] * len(r.live2) + [m[5] for m in r.mem])
-        val = val + L.win(W, mobs) @ np.exp(-(h_out + .003) * age)
+        mv, ms = vs([k if k is not None else K["kind"].get(m[0]) for m in mobs for k in (m[1],)])
+        wt = np.exp(-(h_out + .003) * age)
+        val, tim = val + L.win(W, mobs) @ (wt * mv), tim + L.win(W, mobs) @ (wt * ms)
     d = W.D[home, :W.nf]
-    sc = val / (d + delta + tk * val)
+    sc = val / (d + delta + tim)
     K["believed"] = {f: float((W.WP[c] @ (pts * (tau > .2))).max()) for f, c in K["cells"].items()}
     return {f: float(sc[c].max()) for f, c in K["cells"].items()}
+
+
+def worth(s, kinds, tk):
+    """(EXP, seconds to kill) of each kind; a map of one kind: 1 and tk"""
+    k = L.KINDS.get(s)
+    if k is None:
+        return np.ones(len(kinds)), np.full(len(kinds), tk)
+    z = [k.get(int(q), (0.0, 1.0)) if q is not None else (39.0, 1.0) for q in kinds]
+    return np.array([a for a, _ in z]), np.array([1.02 * n for _, n in z])
 
 
 def one(s, at):
@@ -80,6 +93,7 @@ def one(s, at):
     W = L.world(b)
     J = L.journeys(b)
     n_all, n_rest = len(J), sum(j["rest"] for j in J)
+    J = [j for j in J if not any(a - 1 <= j["te"] <= z + 1 or a - 1 <= j["t2"] <= z + 1 for a, z in L.PLAIN.get(s, ()))]
     J = [j for j in J if not j["rest"] and np.isfinite(j["x"]) and np.isfinite(j["x2"])]
     look = L.Look(b)
     for j in J:
@@ -90,7 +104,7 @@ def one(s, at):
     SA2 = look.snaps([min(float(b.T[min(j["arr"], b.n - 1)]) + 0.5, j["t2"] - .02) if j["t2"] > b.T[min(j["arr"], b.n - 1)] else j["t2"] for j in J])
     kills = max(1, len(b.kills))
     tk = 1.02 * len(b.casts) / kills
-    K = dict(cells=look.cells, ptcell=np.array([L.cell(W, b.rep.get(int(n), int(n)), x, y) for n, x, y in zip(W.pn, W.px, W.py)]))
+    K = dict(kind={m[0]: m[1] for v in b.mobs for m in v}, cells=look.cells, ptcell=np.array([L.cell(W, b.rep.get(int(n), int(n)), x, y) for n, x, y in zip(W.pn, W.px, W.py)]))
     cnt = collections.Counter(c["floor"] for c in b.casts)
     used = {f for f, n in cnt.items() if n >= 0.01 * len(b.casts) and f in look.cells}
     follow = collections.defaultdict(collections.Counter)
@@ -115,6 +129,7 @@ def one(s, at):
                  aim=int(j["vic"][0][4]) if j["vic"] and s not in L.FLY else None, vic=j["vic"][0][0] if j["vic"] else None, t2=j["t2"],
                  x=float(b.x[i]), y=float(b.y[i]), x2=j["x2"], y2=j["y2"], secs=float(d[look.cells[j["b"]]].min()), kill=j["kill"],
                  sp_seen=bool(np.isfinite(b.cam[i][0]) and 0 <= j["x2"] - b.cam[i][0] <= L.SW and 0 <= j["y2"] - b.cam[i][1] <= L.SH))
+        w["seen"] = {f: (r.t - q[0], q[1]) for f, q in r.seen.items()}
         sn = r.seen.get(j["b"])
         w["unseen_s"], w["held_then"] = (r.t - sn[0], sn[1]) if sn else (None, None)
         w["vic_in_view"] = w["vic"] in {m[0] for m in r.live2} if w["vic"] is not None else None
@@ -125,7 +140,7 @@ def one(s, at):
         loop = [f for f, n in fw.most_common() if n > 0]
         w["orders"], w["cands"] = {}, {}
         for mode in modes:
-            pf = L.per_floor(W, look, d, r.live2, tk, mode)
+            pf = L.per_floor(W, look, d, r.live2, tk, mode, *worth(s, [m[1] for m in r.live2], tk))
             here = pf.pop(j["a"], None)
             w["class_" + mode] = j["b"] in pf
             w["n_floors_" + mode] = len(pf)
@@ -182,6 +197,9 @@ def one(s, at):
             lv = [m for m in sl.live if m[0] not in gone and m[0] != w["vic"]]
             sh = [m for m in lv if abs(m[2] - x) <= 400 and -130 <= m[3] - y <= 80]
             own = [m for m in lv if m[4] == j["a"]] if s not in L.FLY else sh
+            w["left_mobs"] = [dict(id=m[0], kind=m[1], x=m[2], y=m[3], dx=m[2] - x, own=m[4] == j["a"], next=m[0] == w["vic"],
+                                   reach=abs(m[2] - x) <= 400 and -130 <= m[3] - y <= 80) for m in sl.live if m[0] not in gone]
+            w["t_leave"], w["last_kill_no_victim"] = j["t_leave"], bool(b.casts[j["n"]]["exp"] > 0 and not gone)
             w["left_own"], w["left_shoot"] = [round((m[2] - x) * hdg) for m in own], [round((m[2] - x) * hdg) for m in sh]
             w["left_own_abs"] = [round(abs(m[2] - x)) for m in own]
             w["left_next"] = bool(w["vic"] is not None and any(m[0] == w["vic"] for m in sl.live) and
@@ -195,6 +213,10 @@ def one(s, at):
                 w[nm + "_sh"] = sum(abs(m[2] - gx) <= 400 and -130 <= m[3] - gy <= 80 for m in z.live)
         rows.append(w)
     R = report(s, rows, n_all, n_rest, modes, at)              # (adds each row's `hit`, `hit2`)
+    if s in L.GROUND:
+        g = L.GROUND[s]
+        R["without_ground"] = report(s + f" without journeys that start or end on the ground floor ({g})", [r for r in rows if g not in (r["a"], r["b"])],
+                                     n_all, n_rest, modes, at)
     (L.OUT / f"choice_rows_{s}{'' if at == 'end' else '_' + at}.pkl").write_bytes(pickle.dumps(rows))
     return R
 

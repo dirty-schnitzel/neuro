@@ -40,6 +40,10 @@ LIVE = ("live", "hit", "tentative")
 REACH, UP, DOWN = 319.0, -120.0, 70.0
 EXPK = {"REF": 28, "K1": 28, "K2": 37}
 FLY = ("K2",)
+# a mixed map: kind -> (EXP, blows a kill); every other map: one kind, all mobs alike
+KINDS = {"K3": {18: (39.0, 1.0), 29: (58.0, 3.0)}, "M3": {18: (39.0, 1.0), 29: (58.0, 2.0)}}
+GROUND = {"K3": 17, "M3": 17}             # The Murky Swamp II's half blind ground: node 60, joined with its slope 17 -> id 17
+PLAIN = {"K3": ((690, 712), (791, 798), (856, 858), (1160.5, 1161.5))}          # throws with no MP: no cast is seen there
 STEP = 6
 
 
@@ -217,12 +221,14 @@ def win(W, mobs, reach=REACH):
     return (np.abs(mx[None] - W.cx[:nf, None]) <= reach) & (dy >= UP) & (dy <= DOWN)
 
 
-def per_floor(W, L, d, mobs, tk, mode):
+def per_floor(W, L, d, mobs, tk, mode, val=None, sec=None):
     """floor -> (seconds to the nearest cell from which one of its mobs can be shot, how many mobs, the best mobs a second)"""
     out = {}
     if not mobs:
         return out
     M = win(W, mobs)
+    val = np.ones(len(mobs)) if val is None else val              # EXP of each mob, and the seconds to kill it
+    sec = np.full(len(mobs), tk) if sec is None else sec
     if mode == "node":
         nd = np.array([m[4] if m[4] is not None else 0 for m in mobs])
         for f in set(nd.tolist()):
@@ -233,13 +239,13 @@ def per_floor(W, L, d, mobs, tk, mode):
             near = np.abs(W.cx[c, None] - mx[None]).min(1) <= max(REACH, np.abs(W.cx[c, None] - mx[None]).min() + 1)
             s = float(d[c][near].min())
             n = len(mx)
-            out[f] = (s, n, n / (s + tk * n))
+            out[f] = (s, n, float(val[nd == f].sum() / (s + sec[nd == f].sum())))
         return out
-    cnt = M.sum(1)
+    cnt, V, S = M.sum(1), M @ val, M @ sec
     for f, c in L.cells.items():
         z = cnt[c]
         if not z.any():
             continue
         k = z > 0
-        out[f] = (float(d[c][k].min()), int(z.max()), float((z[k] / (d[c][k] + tk * z[k])).max()))
+        out[f] = (float(d[c][k].min()), int(z.max()), float((V[c][k] / (d[c][k] + S[c][k])).max()))
     return out
