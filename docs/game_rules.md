@@ -46,7 +46,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **Server data is parked:** nothing further on Cosmic's side (respawn numbers, aggro, drop lifetime, EXP
   tables: sections D2, E, G, H and their questions) until a job needs it. The questions stay listed, unanswered.
 - **2026-11-25: meowdb over v83 code where it has a rule; what we measured still over both.** Put in: A1 (walking
-  150 px/s), A3, A7, B1, E1-E2 (the spawn cooldown, capacity, `mobRate`; the round stays our measured ~7.1 s), F1
+  150 px/s), A3, A7, B1, E1-E2 (capacity, `mobRate`; the round stays our measured ~7.1 s, and since 2026-12-23
+  the footage also replaces its 5 s cooldown, its one mob a point and its 100 px block by any mob: E1), F1
   (the swing length = ours; the 60 / 40 split), F3, F4 (the damage formula), F6 (Rush), G (Classic World's EXP
   table), K and the tables.
 
@@ -413,16 +414,24 @@ servers of its family, not Classic World's.
   -1 px), foothold, facing `f`, `hide`, `mobTime` (CO `server/maps/MapFactory.java:59-83, 116-129`,
   `MapleMap.java:3013-3021`). **Measured:** a new mob appears ON its point (p50 0.0 px from it, 30 of 30 by eye);
   a flyer at the point's `spriteY`, not at `y`.
-- A spawn point holds **at most one living mob** (CO `SpawnPoint.java:69-74`; MW "up to one from every ready
-  point"). It is ready again (MW):
-  - `mobTime` = 0 (8,268 of our 8,623 spawns, MW's "wave" points): **5 s after the death**, and **not while
-    another mob stands within 100 px of it** (it spawns once that mob walks away). Then at the next round (E2).
-  - `mobTime` > 0: death + `mobTime` **seconds**, at the first round after it (a 300 s boss ~304 s on average).
-  - (v83, replaced: CO frees a `mobTime` 0 point after the mob's `die1` length, `SpawnPoint.java:89-96`, and has
-    no distance rule.)
-  - `mobTime` < 0 (CO; MW silent): spawned once when the map loads, never again.
-- Measured, not yet set against the 5 s: on one point the time between two spawns seen p10 / p50 / p90 7.1 / 120.5
-  / 655 s, min 0.47 s (not looked into). The 100 px block is not measured.
+- **When a point is ready - measured** (PLAN-movement.md, measurement B, 2026-12-22: `tools/brain/mv_b_points.py`,
+  `mv_b_extra.py`, the table `F:\dev\maple-corpus\work\movement-plan\B\extra.json`; three captures of Line 1
+  <Area 1> and two of Ant Tunnel IV; put in on the user's word, 2026-12-23). A `mobTime` = 0 point (8,268 of our
+  8,623 spawns, MW's "wave" points) spawns at a round (E2), and:
+  - **No cooldown after a death.** A free point whose mob died less than 5 s before the round spawns at it as often
+    as one dead for longer: 23 of 228 (10.1 %) against 30 of 436 (6.9 %) on the 80.9-minute Line 1 capture; 10.4 /
+    8.3 % and 31 / 38 % on two more. (MW, replaced: ready "5 s after the death".)
+  - **It is blocked only by a mob of its OWN kind within 100 px.** With one there a point spawned on 0.7-5.7 % of
+    the rounds watched (31 of 2,514 on the five captures); with only a mob of ANOTHER kind there on 26 % and 33 %
+    (22 of 85, 17 of 52: Ant Tunnel IV, the only one of these maps with two kinds) - as often as a free point on
+    that map (33 %, 29 %). (MW, replaced: "not while another mob stands within 100 px of it".)
+  - **It may refill while the mob it spawned earlier still lives** elsewhere (29 spawns at 411 such points and
+    rounds on the five captures, 11 of them checked by eye): a point is not tied to its mob. (Replaced: "a spawn point holds at most
+    one living mob", CO `SpawnPoint.java:69-74`.)
+- `mobTime` > 0 (MW): death + `mobTime` **seconds**, at the first round after it (a 300 s boss ~304 s on average).
+  `mobTime` < 0 (CO; MW silent): spawned once when the map loads, never again. (v83, replaced: CO frees a
+  `mobTime` 0 point after the mob's `die1` length, `SpawnPoint.java:89-96`, and has no distance rule.)
+- Not looked into: on one point the time between two spawns seen p10 / p50 / p90 7.1 / 120.5 / 655 s, min 0.47 s.
 - Fields: map.json mobs `mobTime`, `footholdId`, `flip`, `hidden`, `x`, `y`, `spriteY`.
 
 ### E2. How often the server refills, how many, which points
@@ -437,19 +446,29 @@ servers of its family, not Classic World's.
   with 5-11 only agree. No open field map yet. On the 30-minute capture the beat drifts (R 0.75 at 7.084 s).
 - **How many (MW):** at a round a map under its **capacity** gets up to one mob from every ready point (E1), all
   appearing together; so a map cleared at once refills in one wave at the next round.
+  **Measured (PLAN-movement.md, measurement B): the refill is driven by kills.** Each round fills the map back up
+  to its capacity, on free points; where no death was seen for 5 rounds, 3 of 231 free points spawned (1.3 %), and
+  a free point's chance at a round grows with the deaths of the 7 s before it (2.0 % after none, 11.6 % after six
+  or more, the 80.9-minute Line 1 capture). So mobs pile up where nobody kills, and a spot gives a steady flow
+  only while mobs die somewhere on the map.
   - **capacity = floor(W x (H - 450) x `mobRate` / 128,000)**, W = the map's left-to-right span - 40 px, H = its
-    top-to-bottom span + 330 px (walls and floors not counted in the spans; which coordinates exactly - footholds
-    or VR bounds - MW does not say), W at least 800, H - 450 at least 600, then held to **1..40**. One capacity for
-    all mob kinds of the map. Examples (solo): Ant Tunnel III 99 points, mobRate 0.6 -> 26 (the page of 2026-12-10;
-    it said 0.5 -> 21 before); Henesys Hunting Ground I 39, 0.9 -> 18.
+    top-to-bottom span + 330 px, W at least 800, H - 450 at least 600, then held to **1..40**. One capacity for
+    all mob kinds of the map. **The spans are those of the footholds WITHOUT the walls** (the vertical footholds
+    left out; MW does not say which coordinates): that reading gives all six solo capacities the page lists, the
+    footholds with their walls two of them, the VR bounds one (`tools/brain/mv_b_capacity.py`). Examples
+    (solo): Ant Tunnel III 99 points, mobRate 0.6 -> 26 (the page of 2026-12-10; it said 0.5 -> 21 before);
+    Henesys Hunting Ground I 39, 0.9 -> 18. Ours by it: **Line 1 <Area 1> 16** (64 points), **Ant Tunnel IV 33**
+    (64), Perion Street Corner 16 (40), The Murky Swamp II 16 (26). Against a count of the mobs alive in the
+    footage: 16.8 / 16.7 / 13.7 on three Line 1 captures, 36.2 / 27.5 on two of Ant Tunnel IV (other players
+    present on all five).
   - **never more mobs than ready points.**
   - **players:** up to six share one player's capacity; each further player adds 0.75 mob, rounded down (MW says
     "past five" in one place and "from the seventh" in another). Timed bosses ignore the player count.
-  - Which ready points when there are more than the gap: MW does not say (CO: the points shuffled, the first ones
-    used).
+  - Which ready points when there are more than the gap: **a random draw - measured** (no order found: p 0.10-0.83
+    against random draws of the free points, five captures; MW does not say; CO: the points shuffled, the first
+    ones used).
   - (v83, replaced: CO's target = ceil((0.70 + 0.05 x min(6, players)) x the number of points), 75 % of the points
     solo **(source's own design**, `MapleMap.java:3519-3574`); to spawn = target - mobs alive.)
-  - Not measured yet: the capacity against the most mobs alive at once on a capture of ours.
 - A map with no player on it does not respawn (CO; MW silent).
 - **`mobRate`** (0.3-1.9 on the maps, 1.0 the most common): multiplies the capacity (MW). (CO stores it and reads
   it nowhere, `MapleMap.java:134, 198`; HC does not load it.)
@@ -476,8 +495,8 @@ servers of its family, not Classic World's.
   once: the map starts **full** (`MapleMap.java:3013-3021`; `mobTime` -1 points too). After that only E2 applies,
   and E2 is skipped while nobody is on the map, so a map left empty stays as it was left.
 - Ours: FakeMobs respawn at their own spawn 6-9 s after death (`test_brain_v2.py:472`) - **differs** (the rule:
-  at the next ~7.1 s round at least 5 s after the death, at a ready point with no mob within 100 px, up to the
-  map's capacity).
+  at the next ~7.1 s round, at a random free point with no mob of its own kind within 100 px, up to the map's
+  capacity; the model of it: `tools/brain/mv_b_model.py`).
 
 ---
 
