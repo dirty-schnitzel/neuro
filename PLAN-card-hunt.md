@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-22 (the manager: step 4 added)
 - **Now:** step 4 (C11: a card recording = the game window only, 1366x768, filed into `maps\` like any recording) written, waiting for the user's OK
 - **Running:** nobody
-- **Waiting on the user:** 1. step 4: how long a window loss ends a recording (C11 question 2; the manager: over 1 s - the finder's own 0.27 s blinks are not a loss)
+- **Waiting on the user:** 1. the word to start step 4 (C11's questions all answered)
 - **Blocked by:** nothing
 - **Needs:** step 4: the card, the second PC's game left open on a map (no board, no user at the keyboard)
 - **Next:** step 4, Opus high, its prompt in "Session prompts"; then the plan is done
@@ -248,13 +248,14 @@ it (stop rule 6).
      on an odd desktop column: K is cut as `k_of` cuts it (its first colour sample shared with the column left of it) and
      the column's parity is kept with the recording (`window.jsonl`'s x per frame), as the card's perception uses it live.
   2. ANSWERED (the user, 2026-12-22): "stop recording when window is lost" - the recording ends, closed and complete, as
-     Rec stop ends it. OPEN: how long a loss counts. `window.jsonl` of `20261222_002159_card` holds nine losses of 0.25-0.27 s
-     (the finder's own blinks, the window not moved) and one of 5.53 s; the other 10 recordings none. The manager proposes:
-     a loss over 1 s ends it; a shorter one keeps cutting at the last place.
+     Rec stop ends it. **A loss over 5 s ends it** (the user, 2026-12-22: "it should still record through portal so I'd say
+     5 second window loss stops recording"); a shorter one keeps cutting at the last place. Seen by the user in
+     `20261222_002159_card`: its nine losses of 0.25-0.27 s are portals (the loading screen hides the hotkey bar), the one of
+     5.53 s the Cash Shop opened. So a recording runs through portals, and the filing cuts its stays there, as on the host.
   3. ANSWERED (the user, 2026-12-22): "cut them and file them and delete if filed properly" - the 11 full-desktop recordings
      in `card\` are cut and filed; an original is deleted only when its filing is proper: `corpus.py add` filed every stay
      and every filed frame reads back equal to `k_of` of the original's frame. One that does not file properly stays, with
-     the reason in the report. An old recording's loss over the tolerance of 2 ends a piece; the rest is filed as the next.
+     the reason in the report. An old recording's loss over 5 s ends a piece; the rest is filed as the next (`20261222_002159_card`: two, before and after the Cash Shop).
 - **Odd or even column:** the executor checks that the window's parity changes neither the filing (the map named, the stays cut) nor the card's perception on the cut (the same facts as on the full frame) - a check, not a fix.
 - **Which map:** the host's `nav/identify.py` reads the minimap's colours; on K it is untested. The executor measures it
   first on the recordings in `card\`; if it misses, the map is the program's own (logged in a hunt or while observing, as
