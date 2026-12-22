@@ -277,6 +277,43 @@ def test_a_cast_that_never_took_is_asked_again_and_then_put_off():
     assert any("no HUD step" in e for e in b.events)
 
 
+def on_the_card(character=REF, L=0.2):
+    """The rig through the capture card: the state is a frame's, the decision is made L later (`Situation.now`)."""
+    b, see, f = rig(character)
+
+    def late(*a, **kw):
+        s = see(*a, **kw)
+        s.late = L
+        return s
+    return b, late, f
+
+
+def test_on_the_card_a_key_not_seen_yet_is_no_key_that_never_went_down():
+    """The key goes down after `now`; the frames that hold it come L later. Its taps are over (the handle: the clock's
+    own time) before the state has reached its key-down."""
+    b, see, _ = on_the_card(L=0.2)
+    p = take(b, see(0.0, {}))
+    p.handle = SimpleNamespace(refused=False, cancelled=False, done=True)
+    b.options(see(0.30, {}))                                            # the key at 0.35: 0.2 + a reaction
+    assert b.on is not None and not b.events
+    b.options(see(0.40, {}, keys=[{"t": 0.35, "key": "1", "down": True}]))
+    assert b.on is not None and b.on["taps"] == 1
+
+
+def test_on_the_card_the_moment_the_end_and_the_pairs_gap_are_nows():
+    b, see, _ = on_the_card(L=0.2)
+    end = {HASTE: 100.0, BOOSTER: 100.5}
+    assert names(b, see(94.75, end)) == []                              # the lead's median 5 s: now 94.95
+    assert names(b, see(94.85, end)) == [HASTE, BOOSTER]                # now 95.05
+    b, see, _ = on_the_card(L=0.2)
+    near = [a_mob(1, 1150.0, 300.0, kind=KIND)]
+    s = see(99.85, end, near)
+    assert names(b, s) == [HASTE, BOOSTER] and b.urge(s)[1] is True     # its end is over by the time a key goes
+    b, see, _ = on_the_card(L=0.2)
+    p = take(b, see(95.0, end, expect=SimpleNamespace(swing_until=95.1, air_until=0.0, facing=1)))
+    assert p.gap is None                                                # free at 95.1, now 95.2: a reaction, no anchor
+
+
 def test_the_users_own_cast_moves_the_end():
     b, see, _ = rig()
     b.options(see(10.0, {HASTE: 100.0, BOOSTER: 100.5}))

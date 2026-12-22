@@ -104,6 +104,16 @@ class _Value:
         e = self.est(self.v)
         return None if e is None else round(e, self.nd)
 
+    def shift(self, d, t):
+        """Every case less `d` (`SelfMeasure.clock_moved`); the fact follows once it is off by what makes a new one."""
+        self.v = deque((x - d for x in self.v), maxlen=self.v.maxlen)
+        if self.last is None:
+            return
+        e = round(self.est(self.v), self.nd)
+        if abs(e - self.last) > max(self.moved * abs(self.last), self.moved_abs):
+            self.last = e
+            self.facts.measured(self.name, e, f"measured live: {self.how}", t, self.n, self.unit)
+
 
 class _Seen(_Value):
     """A value measured BESIDE the fact calculated for it (`against`: PLAN-motor E7 - calculated from the character
@@ -230,6 +240,13 @@ class SelfMeasure:
             self._busy_until = max(self._busy_until, until)
         if key == self.attack_key and how == "key":
             self.cast_lag.add(t_mp - t, t_mp)
+
+    def clock_moved(self, d: float, t: float) -> None:
+        """The frames' times handed on are `d` s earlier from now on (the capture card's lateness L grew by d:
+        card/lateness.py). The two lags are measured from a key's own time to such a frame's: their cases move with it,
+        so what L now holds is not counted in them a second time (PLAN-card-hunt C5b)."""
+        self.takeoff.shift(d, t)
+        self.cast_lag.shift(d, t)
 
     # ------------------------------------------------------------------ casts (until step 5's `cast` events)
     def on_cast(self, t: float, key: str, sure: bool = True) -> None:

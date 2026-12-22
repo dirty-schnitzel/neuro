@@ -38,6 +38,8 @@ NO STEP `potion_step_s` + a frame period after the last tap (or the key never we
 the style's gap for a press with no step (`potion.again_s`); `buff_tries` running: put off by the longest lead each time,
 so that a buff the game refuses does not eat the hunt.
 A cast of the user's own hand moves the end like ours.
+THROUGH THE CAPTURE CARD the state is L old when we decide (Situation.now): the moment, the end, the body's free moment and
+the wait for our key are counted from `now`; what is seen (the key-downs, the HUD step) stays on the state's own clock.
 """
 import math
 from dataclasses import dataclass
@@ -122,20 +124,21 @@ class Buff(Goal):
         if self.on is not None:
             self._awaiting(s)
         lo, hi = self.st["lead_s"]
+        now = s.now                             # (through the card the keys go L after the state: Situation.now)
         ends = [(b.name, self.until.get(b.name)) for b in self.kept]
         for name, end in ends:
             if name in self.due:
                 continue
             if end is None:
                 self.due.add(name)
-            elif end - s.t <= hi:
+            elif end - now <= hi:
                 if self.lead is None:
                     self.lead = lo + (self.hz.rng.random() if self.hz.jitter > 0 else 0.5) * (hi - lo)
-                if end - s.t <= self.lead:
+                if end - now <= self.lead:
                     self.due.add(name)
         if self.due:                            # the pair: one that ends within the spread is cast with it
-            self.due |= {name for name, end in ends if end is not None and end - s.t <= hi}
-            self.late = self.late or any(self.until.get(name, INF) <= s.t for name in self.due)
+            self.due |= {name for name, end in ends if end is not None and end - now <= hi}
+            self.late = self.late or any(self.until.get(name, INF) <= now for name in self.due)
         else:
             self.late = False
 
@@ -227,11 +230,11 @@ class Buff(Goal):
 
     def take(self, s, option: Option, acts: list) -> None:
         b, gap = option.data["buff"], None
-        if s.free_at is not None and s.t < s.free_at:       # the body is busy (the pair's first): the user's own gap after
+        if s.free_at is not None and s.now < s.free_at:       # the body is busy (the pair's first): the user's own gap after
             v = self.st["gap_s"]
             gap = v[self.hz.rng.randrange(len(v))] if self.hz.jitter > 0 else v[len(v) // 2]
         play = Cast(b.role, gap, self.name)
-        self.on = {"buff": b, "asked": s.t, "down": None, "last": None, "taps": 0, "play": play}
+        self.on = {"buff": b, "asked": s.now, "down": None, "last": None, "taps": 0, "play": play}
         acts.append(play)
 
     def context(self, s) -> str:

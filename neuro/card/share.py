@@ -8,8 +8,9 @@
                                             window's rows (768 x 1368 x 2 from the even column at or left of its x)
                                             copied into the `frame` block with the frame's number and ARRIVAL, then
                                             the block's event set. The owner waits for nothing.
-    sh.finder = source.Window(...)          where the window is; not seen -> the corner's cut (the frame's top-right
-                                            1366x768, where the user keeps the game's window) and the form says so
+    sh.finder = source.Window(...)          where the window is: the cut is its HELD place, also while it is not seen
+                                            (step 11; the form says so); before the first find the corner's cut (the
+                                            frame's top-right 1366x768, where the user keeps the game's window)
     sh.place()                              `about`'s window place, from the program's loop
     sh.link                                 the rest (step 6b): the phases, every `say` line, the commands, a look's
                                             snapshot - live.py and record.py use it as serve and record do
@@ -40,7 +41,7 @@ class Share:
         return self.link.on
 
     def place(self) -> None:
-        """`about`'s window: where the game window is on the card's picture, or None (not seen). From the program's
+        """`about`'s window: where the game window is SEEN on the card's picture, or None (not seen). From the program's
         loop, never from the finder's thread: `about` has one writer."""
         at = getattr(self.finder, "where", None)
         self.link.about(window=None if at is None else [int(at[0]), int(at[1])])
@@ -49,11 +50,12 @@ class Share:
         """The reader's first tap: (the frame's number, its arrival, its bytes)."""
         if not self.link.on or not self.link.watch():
             return
-        at = getattr(self.finder, "where", None)
+        fd = self.finder
+        at, seen = (None, False) if fd is None else (fd.held, fd.where is not None)
         x, y = at if at is not None else CORNER
         x0 = x & ~1
         fr = source.as_frame(f)
-        if self.link.card(fr[y:y + GH, x0:x0 + CW], n, t, x, y, at is not None):
+        if self.link.card(fr[y:y + GH, x0:x0 + CW], n, t, x, y, seen, corner=at is None):
             self.copies += 1
 
     def close(self) -> None:

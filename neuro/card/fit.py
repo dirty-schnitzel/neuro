@@ -40,6 +40,17 @@ class CardFitConfig(FitConfig):
     fade_alphas: tuple = (0.16, 0.985, 0.02)        # opacities searched: from, below, step
 
 
+def unique_pairs(k: np.ndarray, o: np.ndarray):
+    """np.unique(np.stack([k, o], 1), axis=0) as two columns, the same values in the same order, without holding the
+    interpreter: unique over rows sorts a structured view, which keeps Python's lock for the whole sort (550-620 ms a
+    map's build, the keyboard hook waiting: PLAN-card-hunt measurement 3); two stable argsorts of int64 let it go."""
+    order = np.argsort(o, kind="stable")
+    order = order[np.argsort(k[order], kind="stable")]
+    k, o = k[order], o[order]
+    keep = np.ones(len(k), bool)
+    keep[1:] = (k[1:] != k[:-1]) | (o[1:] != o[:-1])
+    return k[keep], o[keep]
+
 class CardVoter:
     n_colors = 0                # (Voter's palette: none here)
 
@@ -69,8 +80,7 @@ class CardVoter:
                     ks.append(k)
                     offs.append(gi * self.CW + (self.pad - (yy - p.oy)) * self.WW + (self.pad - (xx - p.ox)))
                 self.n_feat[gi] += len(yy)
-        ko = np.unique(np.stack([np.concatenate(ks), np.concatenate(offs)], 1), axis=0)
-        k, o = ko[:, 0], ko[:, 1]
+        k, o = unique_pairs(np.concatenate(ks), np.concatenate(offs))
         _, count = np.unique(k, return_counts=True)
         sel = np.repeat(count <= max_entries, count)                  # a feature in too many places says little
         k, o = k[sel], o[sel]

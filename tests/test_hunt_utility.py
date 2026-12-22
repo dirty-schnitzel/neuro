@@ -473,3 +473,24 @@ def test_an_edit_of_the_characters_file_in_a_hunt_is_said(tmp_path, monkeypatch,
     log = (out / "log.txt").read_text(encoding="utf-8")
     assert code == 0 and "character file read: Keen Eyes 6 -> 7" in log
     assert re.search(r"character file NOT read: ProfileError.*the last good one stays", log)
+
+
+def test_a_flag_reaches_the_hunts_snapshot_and_its_record(tmp_path, monkeypatch, hunting, linked):
+    """The dashboard's FLAG (serve puts its number on the Recorder) goes into that tick's snapshot and its record - the
+    shared hunt body (PLAN-card-hunt C8) hands the flags on as the loop did."""
+    from neuro.runtime import recorder
+    link, r, snaps = linked
+    real = recorder.Recorder.tick
+
+    def tick(self, *a, **k):
+        out = real(self, *a, **k)
+        if self.n == 3:                         # pressed between the third tick and the fourth
+            self.flags.append(7)
+        return out
+    monkeypatch.setattr(recorder.Recorder, "tick", tick)
+    real_put = link._put
+    link._put = lambda n, d: (real_put(n, d), d.get("flags") and snaps.append(("flags", n, d["flags"])))
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=0.6)
+    assert code == 0
+    assert any(s == ("flags", 4, [7]) for s in snaps if isinstance(s, tuple)), [s for s in snaps if isinstance(s, tuple)]
+    assert [k.get("flags") for k in _ticks(out) if k.get("flags")] == [[7]]

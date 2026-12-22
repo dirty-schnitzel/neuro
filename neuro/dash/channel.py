@@ -18,8 +18,9 @@ when seq was even and the same before and after. In log and cmd seq is the last 
 seqlock word of its own (2k - 1 while number k is written, 2k when it is done). Tick 0 = nothing published yet.
   state: a = THE ACK, the last command number the bot is done with; b = the bot's heartbeat
   cmd:   a = frames wanted; time = the dashboard's heartbeat
-  frame: the length word = the FORM (F_BGR / F_CARD, + F_CORNER: the game window not seen, the card frame's top-right
-         1366x768 cut instead); card form: tick = the card frame's number, time = its ARRIVAL, a / b = the window's x / y
+  frame: the length word = the FORM (F_BGR / F_CARD, + F_UNSEEN: the game window not seen now, cut at its last place;
+         + F_CORNER: never found yet, the card frame's top-right 1366x768 cut instead); card form: tick = the card
+         frame's number, time = its ARRIVAL, a / b = the window's x / y
 THE STATE HEADER'S SECOND PART (the X_ numbers, from byte 64), single aligned words, written outside the seqlock:
   status  the program, the phase, "keys up" (no key of the bot's is down and none will be pressed before the phase
           changes), a recording runs, F10's mode (`pack_status`) | since when that phase
@@ -61,13 +62,13 @@ FRESH_NS = 1_000_000_000                # a heartbeat older than this: the other
 STALE_NS = 2_000_000_000                # at the bot's first sight of the commands: older ones are skipped
 LOOK_S = 1.0                            # the bot looks for a dashboard's block this often
 KINDS = ("hunt", "stop", "rec_start", "rec_stop", "mark", "mode", "flag", "abort", "quit",
-         "control")                    # (only appended; control: "on" / "off", empty = switch - PLAN-card-hunt C2-C4)
+         "control", "pc_view")         # (only appended; both: "on" / "off", empty = switch - PLAN-card-hunt C2-C4, C9)
 PROGRAMS = ("none", "serve", "record", "replay")
 PHASES = ("none", "starting up", "idle", "hunt starting", "hunting", "paused", "hunt ending", "marking a platform",
           "lie detector", "siren", "recording", "recording ending", "gone", "observing", "waiting for the game window",
           "asking the map", "control")  # (only appended: a dashboard of another age reads the numbers it knows)
 CARD_SHAPE = (768, 1368, 2)             # the card form: the game window's rows, from the even column at or left of its x
-F_BGR, F_CARD, F_CORNER = 0, 1, 0x100   # the frame block's form word
+F_BGR, F_CARD, F_CORNER, F_UNSEEN = 0, 1, 0x100, 0x200   # the frame block's form word
 CORNER = (1920 - 1366, 0)               # the card frame's top-right 1366x768: where the user keeps the game's window
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 k32.CreateEventW.restype = ctypes.c_void_p
@@ -214,16 +215,17 @@ class Publisher:
         k32.SetEvent(self.event)
         return True
 
-    def card(self, cut, n: int, arrival: float, x: int, y: int, seen: bool = True) -> bool:
+    def card(self, cut, n: int, arrival: float, x: int, y: int, seen: bool = True, corner: bool = False) -> bool:
         """The card form (D6): `cut` = the game window's rows from the even column at or left of x (up to 1368 columns;
         at the frame's right edge 1366), the card frame's number `n`, its arrival (perf_counter s), the window's place;
-        `seen` False = the corner's cut. Only while a dashboard asks (`watch`)."""
+        `seen` False = not seen now; `corner` = the corner's cut, not a place it was found at. Only while a dashboard
+        asks (`watch`)."""
         if not self.want_frame:
             return False
         b = self.b["frame"]
         b.h[W_SEQ] += 1
         np.copyto(self.fcard[:, :cut.shape[1]], cut)
-        struct.pack_into("<I", b.buf, 40, F_CARD | (0 if seen else F_CORNER))
+        struct.pack_into("<I", b.buf, 40, F_CARD | (0 if seen else F_UNSEEN) | (F_CORNER if corner else 0))
         b.h[W_TICK] = n
         b.h[W_TNS] = int(arrival * 1e9)
         b.h[W_A], b.h[W_B] = x, y
@@ -447,7 +449,7 @@ class Reader:
         return (r[1], r[2], self.dst) if r[1] and r[3] == F_BGR else None
 
     def form(self) -> int:
-        """The frame block's form word as it is now (F_BGR / F_CARD, + F_CORNER)."""
+        """The frame block's form word as it is now (F_BGR / F_CARD, + F_CORNER, F_UNSEEN)."""
         return struct.unpack_from("<I", self.b["frame"].buf, 40)[0]
 
     def state(self):
@@ -497,8 +499,8 @@ class Reader:
 class Frames:
     """The dashboard's picture thread: the `frame` block and its event, read-only, for ONE thread. `open()` when the
     block exists (looked for every `retry_s`); `wait(ms)` until the event or the time; `read()` -> the newest picture
-    not read yet or None: {"seq", "form": "card" | "bgr", "n", "t" (arrival / write, perf_counter s), "x", "y", "corner",
-    "cut": this reader's own (768, 1368, 2) copy (card form only)}. A restarted owner writes into the same block."""
+    not read yet or None: {"seq", "form": "card" | "bgr", "n", "t" (arrival / write, perf_counter s), "x", "y",
+    "corner", "seen", "cut": this reader's own (768, 1368, 2) copy (card form only)}. A restarted owner writes into the same block."""
 
     def __init__(self, prefix: str = PREFIX, retry_s: float = 0.25):
         self.prefix, self.retry_s, self._look = prefix, retry_s, 0.0
@@ -545,7 +547,8 @@ class Frames:
                     return None
                 card = form & 0xFF == F_CARD
                 return {"seq": s0, "form": "card" if card else "bgr", "n": n, "t": t / 1e9, "x": x if card else 0,
-                        "y": y if card else 0, "corner": bool(form & F_CORNER), "cut": self.cut if card else None}
+                        "y": y if card else 0, "corner": bool(form & F_CORNER),
+                        "seen": not form & F_UNSEEN, "cut": self.cut if card else None}
             self.torn += 1
         return None
 

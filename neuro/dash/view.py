@@ -56,6 +56,12 @@ def act_text(a: dict) -> str:
     return str(k).replace("_", " ")
 
 
+def split(line: str) -> tuple:
+    """A log line -> (its time's text or "", the rest)."""
+    m = LINE_T.match(line)
+    return (m.group(1), m.group(2)) if m else ("", line.strip())
+
+
 def fmt(v, nd: int = 2) -> str:
     return "-" if v is None else f"{v:.{nd}f}"
 
@@ -66,6 +72,7 @@ class View:
         self.keys_seen = [] if keep_keys else None   # every key event taken (the test hook's)
         self.bot, self.about_d, self.snap = None, {}, None
         self.lines = deque(maxlen=LINES)          # (number, time text, text)
+        self.notes = 0                            # the dashboard's own lines among them (`note`)
         self.key_rows = deque(maxlen=KEY_ROWS)    # [key, t down, held s or None]
         self.lit = set()                          # keys lit on this snapshot: down now + every key pressed since
         self.ticks = deque(maxlen=HISTORY)        # (gap, perceive, brain) ms
@@ -99,9 +106,7 @@ class View:
             self.take(json.loads(s[2]))
             out.add("snap")
         new = self.r.lines()
-        for k, text in new:
-            m = LINE_T.match(text)
-            self.lines.append((k, m.group(1), m.group(2)) if m else (k, "", text.strip()))
+        self.lines.extend((k, *split(text)) for k, text in new)
         if new:
             out.add("lines")
         if frames:
@@ -110,6 +115,11 @@ class View:
                 self.frame = f
                 out.add("frame")
         return out
+
+    def note(self, text: str) -> None:
+        """A line of the dashboard's own in the log (what became of the bot program it started: app.py)."""
+        self.notes += 1
+        self.lines.append((f"dash {self.notes}", *split(text)))
 
     def take(self, s: dict) -> None:
         """One snapshot."""

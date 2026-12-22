@@ -96,6 +96,12 @@ class Expected:
         return {"left": -1, "right": 1}.get(self.m.expect.facing(float("inf")), 0)
 
     @property
+    def pending(self) -> list:
+        """Our key events the Motor sent after the frame handed on (its `tick(t)` keeps them for the next tick): through
+        the card, L of them - the Situation's walk belief up to now (PLAN-card-hunt C5; read only when L > 0)."""
+        return list(self.m.sent_events)
+
+    @property
     def walking(self) -> int:
         """The side of a walk key the Motor has PLANNED and not yet let go - down now or still to go down, its
         key-up not yet due (-1 / +1; 0: none): a turn tap or a gesture's own walk key handed over, whether or not it
@@ -267,6 +273,201 @@ def exp_now(exp: ExpMeter) -> dict:
             "level_ups": exp.level_ups}
 
 
+class HuntBody:
+    """THE HUNT'S PER-LOOK BODY (PLAN-card-hunt C8): everything a look of a utility hunt does once its frame is perceived -
+    the EXP, a hit on us, the character's file, the Lie Detector, the tracker's stop, the scene camera, the brain's step,
+    the Door, the log's lines, the tick's record and the dashboard's snapshot. The host's loop (`hunt_utility`: the
+    Pacer on the screen, the focus) and the card's (card/hunt.py: the card's frames, L, the guard, the owner of the keys)
+    both call it, so PLAN-utility's later steps land in both. `on_lie(say)`: the program's own answer to a Lie Detector
+    (the keys are up already); `alarm()`: the siren of a stop; `publish(n, frame, obs, mode, timings, flags)`: the snapshot
+    (None: `link.tick`, the host's)."""
+
+    def __init__(self, cfg, rec, say, link, perceiver, brain, door, motor, prof, expected, on_lie, alarm, publish=None):
+        self.cfg, self.rec, self.say, self.link, self.perceiver = cfg, rec, say, link, perceiver
+        self.brain, self.door, self.motor, self.prof, self.expected = brain, door, motor, prof, expected
+        self.on_lie, self.alarm = on_lie, alarm
+        self.publish = publish or link.tick
+        self.exp = ExpMeter()
+        self.news = profile.News(perceiver.profile_watch)
+        self.hits, self.hp_keys, self.buff_keys = HitWatch(), keys_of(prof, "hp"), keys_of(prof, "buff")
+        self.goal, self.tg0, self.owed = None, None, []     # the active goal as last said; the last frame's time; the
+        self.status, self.frames_n = "ok", 0                # keys no record holds yet
+        self.speed = []                                     # (tick ms, perceiver parts) per tick
+        self.lost_t, self.lost_n, self.n_lost = 0.0, 0, 0   # the scene camera: lost since (s), ticks so far, pauses
+
+    def begin(self, keys) -> None:
+        """A look's start: its keys (`motor.tick`'s) owed to the next record."""
+        self.frames_n += 1
+        self.owed += [[k["t"], k["key"], k["down"]] for k in keys]
+
+    def look(self, t: float, frame, obs, keys, tick0: float, tg: float, tp: float, extra: dict | None = None) -> bool:
+        """One perceived look. `tick0`: the look's start, `tg`: its frame taken, `tp`: perceived (perf_counter);
+        `extra`: the program's own fields of the record (the card's). -> False: the hunt stops (`status` says why)."""
+        cfg, rec, say, link, perceiver, brain, motor = (self.cfg, self.rec, self.say, self.link, self.perceiver,
+                                                       self.brain, self.motor)
+        if line := self.exp.update(t, obs.exp_points):
+            say(line)
+        downs = [(k["t"], k["key"]) for k in keys if k["down"]]
+        for h in self.hits.update(t, obs.hp_now, [d for d, k in downs if k in self.hp_keys],
+                                  [d for d, k in downs if k in self.buff_keys]):
+            say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}")
+        for line in self.news.lines(perceiver.profile_watch):
+            say(line)
+            link.character(perceiver.profile_watch)
+        if obs.lie_detector:
+            motor.release_all()
+            self.on_lie(say)
+            self.status = "STOPPED: lie detector"
+            return False
+        if perceiver.mob_tracker is None:
+            motor.release_all()
+            self.status = f"STOPPED: the tracker stopped ({perceiver.shadow_error})"
+            link.phase("siren", True)
+            self.alarm()
+            return False
+        stop = None
+        if obs.scene_cam is None:        # no camera: no presses until it is found again
+            if self.lost_n == 0:
+                motor.release_all()
+                self.lost_t, self.n_lost = t, self.n_lost + 1
+                say("PAUSED: scene camera " + ("not found yet" if self.frames_n == 1 else "lost")
+                    + " -> keys released, no presses until it is found")
+            self.lost_n += 1
+        else:
+            if self.lost_n:
+                say(f"scene camera found again after {t - self.lost_t:.2f} s ({self.lost_n} ticks) -> resumed")
+                brain.reset()
+                self.lost_n = 0
+            if perceiver.profile_watch.profile is not self.prof:     # the character's file was edited
+                prof = self.prof = perceiver.profile_watch.profile
+                brain.set_profile(prof)
+                self.hp_keys, self.buff_keys = keys_of(prof, "hp"), keys_of(prof, "buff")
+                motor.roles = G.roles_of(prof)
+                motor.fam = {k: G.family(r) for r, k in motor.roles.items()}
+                say(f"profile read again: the keys of its potions {json.dumps(brain.look.item_keys)}")
+            buffs = perceiver.buffs
+            acts, stop = brain.step(t, perceiver.us.state(), perceiver.mob_tracker.records, keys,
+                                    perceiver.our_events, None if buffs is None else buffs.until, self.expected)
+            self.door.see(brain.situation)
+            self.door.do(acts, brain.situation)
+            for a in acts:
+                if isinstance(a, Tap):
+                    g = brain.log["goals"][a.goal]["terms"]
+                    say(f"{a.role.upper()} {g['share']:.0%} under " + ("the critical line" if a.urgent else
+                        f"its line {g['line']:.0%}") + f" -> {a.role.upper()} potion {a.n + 1}")
+            for line in brain.lines() + self.door.lines + brain.events():
+                say(line)
+            self.door.lines.clear()
+            if brain.log["fg"] != self.goal:
+                say(f"goal: {self.goal or 'none'} -> {brain.log['fg'] or 'none'}")
+                self.goal = brain.log["fg"]
+        tb = time.perf_counter()
+        lost_n, tg0 = self.lost_n, self.tg0
+        timings = {"grab_ms": round(1000 * (tg - tick0)), "perceive_ms": round(1000 * (tp - tg)),
+                   "brain_ms": round(1000 * (tb - tp), 3), "total_ms": round(1000 * (tb - tick0)),
+                   "gap_ms": None if tg0 is None else round(1000 * (tg - tg0), 2),
+                   "held": sorted(motor.want), "down": sorted(motor.held()),
+                   "u": brain.log if not lost_n else None,
+                   "track": None if lost_n else track_log(brain.situation, perceiver.mob_tracker.records,
+                                                          brain.look._half),
+                   "paused": "scene camera" if lost_n else None,
+                   "keys": self.owed, "exp": exp_now(self.exp), "serve": link.state(), **(extra or {})}
+        self.tg0, self.owed = tg, []
+        if getattr(perceiver, "parts", None) or link.on:
+            timings["parts"] = {**perceiver.parts, "publish": link.spent()} if link.on else perceiver.parts
+        self.speed.append((1000 * (tb - tg), dict(getattr(perceiver, "parts", None) or {})))
+        mode = "PAUSED" if lost_n else brain.mode
+        self.publish(rec.n + 1, frame, obs, mode, timings, rec.flags)
+        rec.tick(frame, obs, [], mode, timings, facts=getattr(perceiver, "facts", None))
+        if stop:
+            motor.release_all()
+            self.status = f"STOPPED: {stop}"
+            link.phase("siren", True)
+            self.alarm()
+            return False
+        return True
+
+    def end(self, t: float) -> None:
+        """The hunt's end, every key up already: the last snapshot, the brain's and the hits' last lines. `t`: the run's
+        time now."""
+        link, say = self.link, self.say
+        link.phase("hunt ending", True)
+        if link.on:                              # (the block holds one snapshot: the last tick's is left a tick's time)
+            time.sleep(1.0 / self.cfg.perception.bot_fps)
+        link.last(self.rec.n + 1, t, self.owed + [[k["t"], k["key"], k["down"]] for k in self.motor.sent_events],
+                  exp_now(self.exp))
+        for line in self.brain.finish("the hunt ended"):
+            say(line)
+        for h in self.hits.finish():
+            say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}")
+
+    def summary(self, status: str, elapsed: float) -> None:
+        """The closing lines after the status: EXP, potions, Combat, the scene camera, stats, the costs."""
+        say, brain, door = self.say, self.brain, self.door
+        say(status)
+        say(self.exp.summary())
+        pots = {use: {"asked": p.asked, "presses": p.presses, "steps": p.steps} for use, p in brain.potions.items()}
+        say(f"potions {json.dumps(pots)}; taps the hand refused {door.refused}; rho at the end {brain.rho.value:.2f} EXP "
+            f"a second")
+        if brain.combat is not None:
+            say("combat " + json.dumps(dict(brain.combat.stats)) + f"; the Motor's expectations seen: "
+                f"{door.confirmed['takeoff']} take-offs, {door.confirmed['cast']} casts; not seen in their window: "
+                f"{door.missed}; gestures taken back (still in the air at the landing expected): {door.late_landings}")
+        say(f"scene camera: paused {self.n_lost} time(s)" + (f", still lost at the end ({self.lost_n} ticks)"
+                                                              if self.lost_n else ""))
+        say("stats " + json.dumps(dict(brain.stats, frames=self.frames_n,
+                                       fps=round(self.frames_n / max(elapsed, 1e-6), 1))))
+        say(brain_line(brain.ms))
+        say(speed_line(self.speed))
+
+
+class NotStarted(Exception):
+    """A hunt that cannot start: the reason, said by the caller."""
+
+
+def load_style(cfg):
+    """The brain's style file (styles/<Utility.style>.brain.json) -> the style, or NotStarted."""
+    try:
+        return styles.load(cfg.utility.style)
+    except styles.StyleError as e:
+        raise NotStarted(f"the style file: {e}") from e
+
+
+def area_of(cfg, graph, map_id, area) -> frozenset | None:
+    """The hunt's graph nodes (serve's F9 marks, `--area`; None: the whole map), or NotStarted when the map lacks one."""
+    area = frozenset(area or cfg.utility.area or ()) or None
+    if area is not None:
+        bad = sorted(n for n in area if graph is None or n not in graph.index)
+        if bad:
+            raise NotStarted(f"the area: {', '.join(map(str, bad))} are no nodes of map {map_id}'s graph")
+    return area
+
+
+def make_brain(cfg, perceiver, style, hz, map_id, graph, area, say):
+    """The brain on a perceiver whose tracker runs -> (brain, the hands' library, the profile), the lines said; or
+    NotStarted."""
+    if getattr(perceiver, "mob_tracker", None) is None:
+        raise NotStarted("the tracker: it does not run (config Track.shadow, the map's graph) and the utility brain "
+                         "reads it")
+    prof = perceiver.profile_watch.profile
+    if style.combat is None:
+        raise NotStarted(f"the style file: {style.path} has no `combat` part (tools/brain/replay_combat.py fit writes it)")
+    hands = Path(styles.STYLES) / f"{cfg.motor.style or cfg.utility.hands}.json"
+    if not hands.exists():
+        raise NotStarted(f"the hands' style file: no {hands} (tools/brain/style_fit.py builds it)")
+    lib = Library.load(hands, seed=cfg.humanize.seed, smooth=cfg.motor.smooth)
+    brain = Utility(cfg, perceiver.registry, prof, style, hz, map_id, graph, area=area, hands=lib)
+    say(brain.describe())
+    say(f"the hands: style {hands.name}; the bot looks {cfg.perception.bot_fps} times a second")
+    say(f"character {prof.name}: the keys of its potions " + json.dumps(brain.look.item_keys)
+        + (f"; the area: nodes {', '.join(map(str, sorted(area)))}" if area else "; the area: the whole map"))
+    return brain, lib, prof
+
+
+def attack_holds(prof) -> bool:
+    return bool(next((s.hold for s in prof.skills if s.key and s.key == prof.roles().get("attack")), False))
+
+
 def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     """`area`: the graph nodes to hunt on (serve's F9 marks, `--area`); None: the whole map."""
     from .runner import _on_lie, alarm, refuse
@@ -283,47 +484,24 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     why = refuse(rig)
     if why is not None:
         return no(why)
-    try:
-        style = styles.load(cfg.utility.style)
-    except styles.StyleError as e:
-        return no(f"the style file: {e}")
     graph = getattr(rig.kit, "graph", None)
-    area = frozenset(area or cfg.utility.area or ()) or None
-    if area is not None:
-        bad = sorted(n for n in area if graph is None or n not in graph.index)
-        if bad:
-            return no(f"the area: {', '.join(map(str, bad))} are no nodes of map {rig.kit.map_id}'s graph")
-    rig.locator.origin = None
-    perceiver = Perceiver(cfg, rig.self_tag, rig.kit, lie_detector=rig.lie, locator=rig.locator)
-    if getattr(perceiver, "mob_tracker", None) is None:
-        return no("the tracker: it does not run (config Track.shadow, the map's graph) and the utility brain reads it")
-    prof = perceiver.profile_watch.profile
-    if style.combat is None:
-        return no(f"the style file: {style.path} has no `combat` part (tools/brain/replay_combat.py fit writes it)")
-    hands = Path(styles.STYLES) / f"{cfg.motor.style or cfg.utility.hands}.json"
-    if not hands.exists():
-        return no(f"the hands' style file: no {hands} (tools/brain/style_fit.py builds it)")
-    lib = Library.load(hands, seed=cfg.humanize.seed, smooth=cfg.motor.smooth)
-    brain = Utility(cfg, perceiver.registry, prof, style, hz, rig.kit.map_id, graph, area=area, hands=lib)
-    say(brain.describe())
-    say(f"the hands: style {hands.name}; the bot looks {cfg.perception.bot_fps} times a second")
-    say(f"character {prof.name}: the keys of its potions " + json.dumps(brain.look.item_keys)
-        + (f"; the area: nodes {', '.join(map(str, sorted(area)))}" if area else "; the area: the whole map"))
+    try:
+        style = load_style(cfg)
+        area = area_of(cfg, graph, rig.kit.map_id, area)
+        rig.locator.origin = None
+        perceiver = Perceiver(cfg, rig.self_tag, rig.kit, lie_detector=rig.lie, locator=rig.locator)
+        brain, lib, prof = make_brain(cfg, perceiver, style, hz, rig.kit.map_id, graph, area, say)
+    except NotStarted as e:
+        return no(str(e))
     cfg.motor.use = "new"                        # the tracker needs our keys as sent: always the Motor
-    holds = bool(next((s.hold for s in prof.skills if s.key and s.key == prof.roles().get("attack")), False))
     motor = Motor(kb.send, kb.focused, hz, cfg.humanize, link=keyboard.sender(), mcfg=cfg.motor, t0=t0,
                   log_path=rec.out / "keys.jsonl", style=lib, roles=G.roles_of(prof), facts=perceiver.registry,
-                  period=1.0 / cfg.perception.bot_fps, attack_holds=holds).start()
+                  period=1.0 / cfg.perception.bot_fps, attack_holds=attack_holds(prof)).start()
     door = Door(motor, style, hz, cfg.utility, graph)
-    expected = Expected(motor)
-    exp = ExpMeter()
-    news = profile.News(perceiver.profile_watch)
-    hits, hp_keys, buff_keys = HitWatch(), keys_of(prof, "hp"), keys_of(prof, "buff")
-    goal, tg0, owed = None, None, []             # the active goal as last said; the last frame's time; the keys no
-    sent0 = sender_mark()                        # record holds yet
-    status, start, frames_n = "ok", time.perf_counter(), 0
-    speed = []                                   # (tick ms, perceiver parts) per tick
-    lost_t, lost_n, n_lost = 0.0, 0, 0           # the scene camera: lost since (s), ticks so far, pauses
+    body = HuntBody(cfg, rec, say, link, perceiver, brain, door, motor, prof, Expected(motor),
+                    lambda say: _on_lie(rig, say, "LIE DETECTOR on screen -> keys released"), alarm)
+    sent0 = sender_mark()
+    start = time.perf_counter()
     pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))
     say(f"rate: the bot looks {pacer.bot_fps} times a second (1 of every {pacer.every} frames of the capture's 60; a "
         "recording gets every frame)")
@@ -332,90 +510,11 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
             try:
                 tick0 = time.perf_counter()
                 frame, tg = pacer.next()         # every frame on the way went to serve's F5 / F6 recording
-                frames_n += 1
                 t = tg - t0
                 keys = motor.tick(t)             # the heartbeat; our keys sent up to this frame -> the tracker
-                owed += [[k["t"], k["key"], k["down"]] for k in keys]
+                body.begin(keys)
                 obs = perceiver.observe(frame, t, screen.cursor(), keys=keys)
-                tp = time.perf_counter()
-                if line := exp.update(t, obs.exp_points):
-                    say(line)
-                downs = [(k["t"], k["key"]) for k in keys if k["down"]]
-                for h in hits.update(t, obs.hp_now, [d for d, k in downs if k in hp_keys],
-                                     [d for d, k in downs if k in buff_keys]):
-                    say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}")
-                for line in news.lines(perceiver.profile_watch):
-                    say(line)
-                    link.character(perceiver.profile_watch)
-                if obs.lie_detector:
-                    motor.release_all()
-                    _on_lie(rig, say, "LIE DETECTOR on screen -> keys released")
-                    status = "STOPPED: lie detector"
-                    break
-                if perceiver.mob_tracker is None:
-                    motor.release_all()
-                    status = f"STOPPED: the tracker stopped ({perceiver.shadow_error})"
-                    link.phase("siren", True)
-                    alarm()
-                    break
-                stop = None
-                if obs.scene_cam is None:        # no camera: no presses until it is found again
-                    if lost_n == 0:
-                        motor.release_all()
-                        lost_t, n_lost = t, n_lost + 1
-                        say("PAUSED: scene camera " + ("not found yet" if frames_n == 1 else "lost")
-                            + " -> keys released, no presses until it is found")
-                    lost_n += 1
-                else:
-                    if lost_n:
-                        say(f"scene camera found again after {t - lost_t:.2f} s ({lost_n} ticks) -> resumed")
-                        brain.reset()
-                        lost_n = 0
-                    if perceiver.profile_watch.profile is not prof:     # the character's file was edited
-                        prof = perceiver.profile_watch.profile
-                        brain.set_profile(prof)
-                        hp_keys, buff_keys = keys_of(prof, "hp"), keys_of(prof, "buff")
-                        motor.roles = G.roles_of(prof)
-                        motor.fam = {k: G.family(r) for r, k in motor.roles.items()}
-                        say(f"profile read again: the keys of its potions {json.dumps(brain.look.item_keys)}")
-                    buffs = perceiver.buffs
-                    acts, stop = brain.step(t, perceiver.us.state(), perceiver.mob_tracker.records, keys,
-                                            perceiver.our_events, None if buffs is None else buffs.until, expected)
-                    door.see(brain.situation)
-                    door.do(acts, brain.situation)
-                    for a in acts:
-                        if isinstance(a, Tap):
-                            g = brain.log["goals"][a.goal]["terms"]
-                            say(f"{a.role.upper()} {g['share']:.0%} under " + ("the critical line" if a.urgent else
-                                f"its line {g['line']:.0%}") + f" -> {a.role.upper()} potion {a.n + 1}")
-                    for line in brain.lines() + door.lines + brain.events():
-                        say(line)
-                    door.lines.clear()
-                    if brain.log["fg"] != goal:
-                        say(f"goal: {goal or 'none'} -> {brain.log['fg'] or 'none'}")
-                        goal = brain.log["fg"]
-                tb = time.perf_counter()
-                timings = {"grab_ms": round(1000 * (tg - tick0)), "perceive_ms": round(1000 * (tp - tg)),
-                           "brain_ms": round(1000 * (tb - tp), 3), "total_ms": round(1000 * (tb - tick0)),
-                           "gap_ms": None if tg0 is None else round(1000 * (tg - tg0), 2),
-                           "held": sorted(motor.want), "down": sorted(motor.held()),
-                           "u": brain.log if not lost_n else None,
-                           "track": None if lost_n else track_log(brain.situation, perceiver.mob_tracker.records,
-                                                                  brain.look._half),
-                           "paused": "scene camera" if lost_n else None,
-                           "keys": owed, "exp": exp_now(exp), "serve": link.state()}
-                tg0, owed = tg, []
-                if getattr(perceiver, "parts", None) or link.on:
-                    timings["parts"] = {**perceiver.parts, "publish": link.spent()} if link.on else perceiver.parts
-                speed.append((1000 * (tb - tg), dict(getattr(perceiver, "parts", None) or {})))
-                mode = "PAUSED" if lost_n else brain.mode
-                link.tick(rec.n + 1, frame, obs, mode, timings, rec.flags)
-                rec.tick(frame, obs, [], mode, timings, facts=getattr(perceiver, "facts", None))
-                if stop:
-                    motor.release_all()
-                    status = f"STOPPED: {stop}"
-                    link.phase("siren", True)
-                    alarm()
+                if not body.look(t, frame, obs, keys, tick0, tg, time.perf_counter()):
                     break
             except FocusLost as e:
                 motor.release_all()
@@ -423,9 +522,9 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                 say(window.pause_line(e, foreground_title))
                 paused = time.perf_counter()
                 back = window.wait_back(screen, kb.focused, hz, say, lambda: until() is None, e)
-                exp.pause(time.perf_counter() - paused)
+                body.exp.pause(time.perf_counter() - paused)
                 pacer.reset()                    # no gap counted across the pause; the next frame is perceived
-                tg0 = None
+                body.tg0 = None
                 if back:
                     link.phase("hunting", False)
                     say("resumed")
@@ -433,42 +532,21 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                     time.sleep(hz.vary(1.0))
         else:
             if reason != "time":
-                status = reason
+                body.status = reason
     except Exception as e:                       # noqa: BLE001 - report anything, keys are released below
-        status = f"aborted: {type(e).__name__}: {e}"
+        body.status = f"aborted: {type(e).__name__}: {e}"
         rec.log.write(traceback.format_exc())
     finally:
         motor.release_all()
         motor.stop()
         rig.kb.release_all()
-        link.phase("hunt ending", True)
-        if link.on:                              # (the block holds one snapshot: the last tick's is left a tick's time)
-            time.sleep(1.0 / cfg.perception.bot_fps)
-        link.last(rec.n + 1, time.perf_counter() - t0,
-                  owed + [[k["t"], k["key"], k["down"]] for k in motor.sent_events], exp_now(exp))
-        for line in brain.finish("the hunt ended"):
-            say(line)
-        for h in hits.finish():
-            say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}")
+        body.end(time.perf_counter() - t0)
         if getattr(rig, "watch", None) is not None and isinstance(perceiver.profile_watch, profile.Watcher):
             rig.watch.adopt(perceiver.profile_watch)     # serve goes on from this hunt's last look at the file
         say(f"keys: {motor.sent} key events sent")
         say(motor.late_line())
         if sender_stats(sent0):
             say(sender_stats(sent0))
-    elapsed = time.perf_counter() - start
-    say(status)
-    say(exp.summary())
-    pots = {use: {"asked": p.asked, "presses": p.presses, "steps": p.steps} for use, p in brain.potions.items()}
-    say(f"potions {json.dumps(pots)}; taps the hand refused {door.refused}; rho at the end {brain.rho.value:.2f} EXP a "
-        f"second")
-    if brain.combat is not None:
-        say("combat " + json.dumps(dict(brain.combat.stats)) + f"; the Motor's expectations seen: {door.confirmed['takeoff']} "
-            f"take-offs, {door.confirmed['cast']} casts; not seen in their window: {door.missed}; gestures taken back "
-            f"(still in the air at the landing expected): {door.late_landings}")
-    say(f"scene camera: paused {n_lost} time(s)" + (f", still lost at the end ({lost_n} ticks)" if lost_n else ""))
-    say("stats " + json.dumps(dict(brain.stats, frames=frames_n, fps=round(frames_n / max(elapsed, 1e-6), 1))))
-    say(brain_line(brain.ms))
-    say(speed_line(speed))
+    body.summary(body.status, time.perf_counter() - start)
     say(pacer.line())
-    return status
+    return body.status

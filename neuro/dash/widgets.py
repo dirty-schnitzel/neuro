@@ -120,11 +120,11 @@ class GameButton(QWidget):
         self.setFocusPolicy(Qt.NoFocus)
         self._press = False
 
-    def set(self, state=None, label=None, style=None, note=None, lit=None):
+    def set(self, state=None, label=None, style=None, note=None, lit=None, key=None):
         new = (state or self.state, label or self.label, style or self.style, self.note if note is None else note,
-               self.lit if lit is None else bool(lit))
-        if new != (self.state, self.label, self.style, self.note, self.lit):
-            self.state, self.label, self.style, self.note, self.lit = new
+               self.lit if lit is None else bool(lit), self.key if key is None else key)
+        if new != (self.state, self.label, self.style, self.note, self.lit, self.key):
+            self.state, self.label, self.style, self.note, self.lit, self.key = new
             self.update()
 
     def mousePressEvent(self, e):
@@ -162,7 +162,10 @@ class GameButton(QWidget):
         p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         label, key = (self.note, "") if self.state == "note" else (self.label, self.key)
-        fb, fk = F(self.px, True), F(self.px - 2)
+        px = self.px
+        while px > 8 and QFontMetrics(F(px, True)).horizontalAdvance(label) > self.width() - 6:
+            px -= 1                                     # (a note is longer than a narrow button's label)
+        fb, fk = F(px, True), F(self.px - 2)
         wb = QFontMetrics(fb).horizontalAdvance(label)
         wk = QFontMetrics(fk).horizontalAdvance(key) + 5 if key else 0
         x, dy = (self.width() - wb - wk) / 2, 1 if down else 0
@@ -180,9 +183,10 @@ class Controls(QWidget):
     """Two rows of buttons (D3). The app (neuro/dash/app.py) connects them and sets their states."""
     ROWS = [[("hunt", "Hunt", "F7", "exp", 3), ("stop", "Stop", "F8", "blue", 3), ("record", "Record", "F5", "blue", 3),
              ("rec_stop", "Rec stop", "F6", "blue", 3), ("mark", "Mark", "F9", "blue", 3)],
-            [("flag", "Flag", "", "blue", 2), ("mode", "Mode: auto", "F10", "blue", 4),
-             ("character", "Character", "", "blue", 3), ("control", "Control", "", "orange", 3),
-             ("exit", "Exit", "", "red", 2)]]          # Control in Abort's place (the user, 2026-12-20): no Abort
+            [("flag", "Flag", "", "blue", 44), ("mode", "Mode: auto", "F10", "blue", 124),
+             ("character", "Character", "", "blue", 74), ("pc_view", "PC View", "", "blue", 59),
+             ("control", "Control", "", "orange", 102), ("exit", "Exit", "", "red", 70)]]
+    # (Control in Abort's place, the user 2026-12-20: no Abort; row 2's widths keep it there with PC View beside it)
 
     def __init__(self):
         super().__init__()
@@ -388,7 +392,7 @@ KEYBOARD = [  # rows of (cap, the Motor's key name, x, width) in key units; x No
     [("Caps", "capslock", 0, 1.75)] + [(c.upper(), c, None, 1) for c in "asdfghjkl;'"] + [("Enter", "enter", None, 2.25)],
     [("Shift", "shift", 0, 2.25)] + [(c.upper(), c, None, 1) for c in "zxcvbnm,./"] + [("Shift", "rshift", None, 2.75),
      ("↑", "up", 16.25, 1)],
-    [("Ctrl", "ctrl", 0, 1.25), ("Win", "win", None, 1.25), ("Alt", "alt", None, 1.25), ("Space", "space", None, 6.25),
+    [("Ctrl", "ctrl", 0, 1.25), ("Win", "lwin", None, 1.25), ("Alt", "alt", None, 1.25), ("Space", "space", None, 6.25),
      ("Alt", "ralt", None, 1.25), ("Win", "rwin", None, 1.25), ("Menu", "menu", None, 1.25), ("Ctrl", "rctrl", None, 1.25),
      ("←", "left", 15.25, 1), ("↓", "down", None, 1), ("→", "right", None, 1)],
 ]

@@ -79,6 +79,11 @@ class Perception:
     map_id: int | None = None       # Classic World map id (42 = Snail Hunting Ground III); None: recognised at F7
     scene_tol: int = 4              # scene camera (scene.SceneCamera, clean maps with `assets scene`): a landmark matches
                                     # within this many levels - native PNG frames are exact (+-4); the bench's JPEG 30
+    scene_reach: int = 64           # ... the minimap's camera is rough, never this many px off (53 at most, 12,700 looks):
+                                    # a lost scene camera is looked for this far around it (SceneCamera)
+    scene_sure: float = 0.5         # ... a match under this share could be another place's (one floor tile over: 0.31 at
+                                    # most; a game window over the scene leaves the true one 0.31-0.45): the minimap is
+                                    # then read every tick, and a match farther than scene_reach from it is refused
     scene_diff: bool = True         # scene camera found: D = frame - expected scene -> FrameFacts.patches (step 3.1;
                                     # nothing reads them yet); tolerance = scene_tol
     mover_samples: int = 4000       # scene.MoverFollow (PLAN-moving-scenery.md design 2): opaque pixels of a mover's
@@ -582,6 +587,12 @@ class MotorCheck:
     late_band_s: tuple = (0.030, 0.110)  # L outside it: the run ends there (PLAN-motor stop rule 12)
     late_takeoff_s: float = 0.6     # a jump key made standing with no take-off seen this long after it: the run ends
                                     # (stop rule 11: a key the picture must show and does not)
+    # ---- a hunt's L through the card, no start jumps (card/lateness.py; PLAN-card-hunt C5b): the band, the host's lag and
+    # `late_takeoff_s` above are its too
+    late_start_s: float = 0.065     # begun here when there is no last hunt's value (21 hunts of 2026-12-21: 55-86 ms)
+    late_weight: int = 6            # the start value counts as this many jumps in the median
+    late_step_s: float = 0.001      # L moves by this much a look at most
+    late_stop_n: int = 12           # from this many jumps in play on, their median outside the band ends the hunt
     after_s: float = 3.0            # looks kept after the run has stopped (F8, the guard, the list's end), nothing
                                     # pressed: where we stand once every key is up (M4b's stop rows)
 

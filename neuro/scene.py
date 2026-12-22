@@ -688,18 +688,35 @@ def patches(blob: np.ndarray, min_area: int = 60) -> list:
 class SceneCamera:
     """The camera from the scene, frame after frame (PLAN-perception.md step 2): `Scene.locate` around where the
     camera should be now (the last camera + its last step: a scrolling camera moves up to ~26 px per live tick, the
-    first look reaches 12), the last match share as `last_share` (repeating scenery, see locate), the minimap's
-    camera as the seed that recovers a lost one. Not found -> `C` stays the last camera (the next look starts there)
-    and `found` is False: nothing is guessed."""
+    first look reaches 12), the last match share as `last_share` (repeating scenery, see locate). Not found -> `C`
+    stays the last camera (the next look starts there) and `found` is False: nothing is guessed.
+    THE MINIMAP'S CAMERA (`seed`) is read whenever the scene's is not sure: at the start, lost, or matching under
+    `sure` (`weak`). It is rough, never more than `reach` px off (measured, PLAN-dashboard step 11: 53 at most in
+    12,700 looks), so
+      - it brings a lost camera back wherever the game's view moved meanwhile: a look `reach` px around it
+      - it refuses a weak match farther from it than that: floors repeat every 90 px, and a camera one tile over
+        matched 0.20-0.24 and was followed for 35 s. A weak match alone says nothing: a game window over the scene
+        leaves the true camera 0.31-0.45, and it stands while it was never lost).
+      After a loss only a sure match brings it back, whatever agrees with it: through a portal to a look-alike map
+      (Henesys Hunting Ground I seen by II's Perceiver) the scene matched 0.20-0.45, the minimap - read with the other
+      map's canvas - beside it.
+    Our tag not seen while lost (another player's over it): the minimap says where we are on the map (`dot`), not where
+    on the screen - `_sweep` looks for the camera window by window over the screen's places, the usual ones first,
+    SWEEP a frame (all of them in 0.8 s at 30 a second)."""
 
-    def __init__(self, scene: Scene, tol: int = 4, min_share: float = 0.2, h: int = PLAY_H):
+    SWEEP = 3
+
+    def __init__(self, scene: Scene, tol: int = 4, min_share: float = 0.2, h: int = PLAY_H, reach: int = 64,
+                 sure: float = 0.5):
         self.scene, self.tol, self.min_share, self.h = scene, tol, min_share, h
+        self.reach, self.sure = reach, sure
         self.C = None                  # the last camera found (map = screen + C)
         self.step = (0, 0)             # its last move
         self.share = None              # landmarks matching at the last camera (None: lost)
         self.found = False             # found on the last frame
         self.misses = 0                # frames in a row it wasn't found
         self.n_marks = 0
+        self._windows, self._next = None, 0          # `_sweep`'s places of ours on the screen, the next one's number
         self._mask = (None, None)
 
     def _mask_t(self, mask):
@@ -709,19 +726,63 @@ class SceneCamera:
             self._mask = (mask, self.scene.torch.from_numpy(np.ascontiguousarray(mask[:self.h] > 0)).to(self.scene.dev))
         return self._mask[1]
 
-    def update(self, frame, seed=None, mask=None):
+    @property
+    def weak(self) -> bool:
+        """Not found on the last frame, or found by a match that could be another place's."""
+        return not self.found or self.share < self.sure
+
+    def _by_minimap(self, frame, seed, reg, mask):
+        """The better of `reg` (the look around the last camera, or None) and a look around the minimap's camera `seed`;
+        None when what is left is a weak match away from the minimap's."""
+        near = (self.scene.register(frame, seed, self.reach, self.tol, self.h, mask) or
+                self.scene.register(frame, seed, 48, self.tol, self.h, mask))     # (too few landmarks so far from the
+        #                                                                            frame's edges: a nearer look)
+        if near is not None and near[1] >= self.min_share and (reg is None or near[1] > reg[1]):
+            return near
+        if reg is not None and max(abs(reg[0][0] - seed[0]), abs(reg[0][1] - seed[1])) > self.reach:
+            return None
+        return reg
+
+    def _sweep(self, frame, dot, mask):
+        """The next SWEEP windows for our map place `dot`: the first sure match, or None."""
+        if self._windows is None:
+            w, step = frame.shape[1], 2 * self.reach - 8
+            self._windows = sorted(((x, y) for x in range(0, w + step, step) for y in range(self.h, 0, -step)),
+                                   key=lambda p: abs(p[0] - w / 2) + abs(p[1] - 0.7 * self.h))
+        for _ in range(self.SWEEP):
+            x, y = self._windows[self._next % len(self._windows)]
+            self._next += 1
+            reg = self.scene.register(frame, (dot[0] - x, dot[1] - y), self.reach, self.tol, self.h, mask)
+            if reg is not None and reg[1] >= self.sure:
+                return reg
+        return None
+
+    def update(self, frame, seed=None, mask=None, dot=None):
         """`frame`: the frame (uint8 BGR, GPU tensor or array, >= PLAY_H rows); `seed`: a rough camera (the minimap's)
-        or None; `mask`: the UI mask (hud.ui_mask, 1 = world). -> (Cx, Cy) or None."""
-        guess = None if self.C is None else (self.C[0] + self.step[0], self.C[1] + self.step[1])
-        reg = self.scene.locate(frame, C_guess=guess, seed=seed, tol=self.tol, h=self.h, mask=self._mask_t(mask),
-                                min_share=self.min_share, last_share=self.share)
+        or None; `mask`: the UI mask (hud.ui_mask, 1 = world); `dot`: with no seed, our place on the map by the minimap
+        or None. -> (Cx, Cy) or None."""
+        m, reg = self._mask_t(mask), None
+        if self.C is not None:
+            guess = (self.C[0] + self.step[0], self.C[1] + self.step[1])
+            reg = self.scene.locate(frame, C_guess=guess, seed=None if guess == tuple(self.C) else self.C, tol=self.tol,
+                                    h=self.h, mask=m, min_share=self.min_share, last_share=self.share)
+        followed = reg is not None and self.misses == 0
+        if seed is not None and (reg is None or reg[1] < self.sure):
+            by_last, reg = reg, self._by_minimap(frame, seed, reg, m)
+            followed = followed and reg is by_last
+        if self.misses and self.C is not None and reg is not None and reg[1] < self.sure:
+            reg = None                               # lost: a weak match is none (a look-alike map: 0.20-0.45)
+        if reg is None and seed is None and dot is not None:
+            reg = self._sweep(frame, dot, m)
+            followed = False
         self.found = reg is not None
         self.misses = 0 if self.found else self.misses + 1
         if reg is None:
             self.share, self.step = None, (0, 0)
             return None
+        self._next = 0
         C, self.share, self.n_marks = reg
-        self.step = (0, 0) if self.C is None else (C[0] - self.C[0], C[1] - self.C[1])
+        self.step = (C[0] - self.C[0], C[1] - self.C[1]) if followed else (0, 0)      # (a leap is no step)
         self.C = C
         return C
 

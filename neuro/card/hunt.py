@@ -1,0 +1,483 @@
+"""A hunt on the second PC (PLAN-card-hunt C4-C7): `serve --card --arduino PORT --brain utility --character NAME`, F7 or
+the dashboard's Hunt while observing. The card's perception, the utility brain and the Motor in one program; the keys
+through the board, whose owner (card/hands.py) is the bot for the hunt.
+
+THE LOOK is M4b's (runtime/motor_card.py): the newest card frame due at 30 a second, the game window's bytes cut out, its
+time handed on = its arrival - L; the Motor's tick, the CardPerceiver, then the hunt's per-look body - the brain's step,
+the Door, the record, the snapshot - which the host's loop calls too (runtime/hunt_utility.HuntBody).
+
+THE START (refused with its reason in the log, nothing pressed: no --brain utility, the guard false, the style, the area,
+the tracker): the owner at that moment is remembered; the phase "hunt starting", the owner -> `bot`; a fresh perceiver
+looks at 8 frames (its GPU parts' first passes); garbage collection frozen (card/live.Collections); then "hunting": the
+brain, from the first look on. No jumps are made for L (the user, 2026-12-21).
+
+L (card/lateness.py; PLAN-card-hunt C5b): begun at the last hunt's final value, corrected by the bot's own jumps in play,
+1 ms a look at most; written for the next hunt at the end. The Motor's `lateness`, the Situation's `late`
+(brain/utility/situation.py: the free branch's horizon, the walk up to now) and the times handed on (arrival - L) are
+always the same L; the tracker's two lags are moved with it (track/measure.py `clock_moved`), so an error of L is not
+counted twice. Our keys go to the tracker up to the moved time. The hunt ends when 12 or more jumps say L is outside
+its band, or when two jump keys in a row show no take-off and no hit (stop rule 4). The user's jumps in Control do not
+count.
+
+THE GUARD (motor_card.CardGuard: the board's link, the card's newest frame under 0.1 s, its rate 59.9-60.1, the window
+at its column parity). The Motor's `focused()` = the guard AND the owner is `bot` (BotKeys asks the owner again under
+the board's lock as it writes). The guard false: every key up, the hunt ends with its reason and the alarm, the owner
+`pc1` - nothing is pressed again by itself. A lost board is the guard's too (hands.tick has made the owner `pc1`).
+
+THE PROGRAM'S KEYS AND THE DASHBOARD'S COMMANDS, polled every look and in every wait (C7: no stretch of a loaded map
+goes without a poll for longer than a look): Control (Print Screen / `control` on, off, or empty = switch) -> the phase
+"control": every key of the bot up, the owner `user` (the user's keyboard types on the second PC), the looks go on
+with the user's keys handed to the tracker, no brain step; again -> the owner `bot`, `brain.reset()`, the EXP meter's
+pause closed, "hunting". Stop (F8 / `stop`), the viewer closed, Exit: every key up, the hunt ends, the owner as
+remembered. Abort (`abort`): the owner `pc1` at once (the board's all-up), the hunt ends, the ack once the keys are
+up. F7 (a hunt runs), F9, F10 (between hunts): said, nothing done. Flag: a numbered line and that number in the
+next record. The Lie Detector: every key up, the siren, the hunt ends, the owner `user` (the user answers from this
+seat). The brain's own stop, an error: every key up, the alarm, the owner as remembered. The scene camera lost: as on
+the host (keys up, no brain step until it is found).
+
+THE END: every key up, the owner switched, then `MotorCheck.after_s` (3 s) more looks with nothing pressed (mode AFTER:
+where we stand once every key is up - G2's stop rows, as motor-check's). After Exit none: the program must be gone within
+the 2 s the dashboard gives it (dash/app.py).
+
+THE RUN'S FOLDER (`OUT/<date_time>_card_hunt_<n>/`): log.txt, ticks.jsonl (the host's record + `arrival`, `L`,
+`age_ms`; mode CONTROL / AFTER for the looks with no brain step), keys.jsonl (the Motor's), user/keys.jsonl (the user's
+keys through the board in this hunt), numbers.json. The snapshot a look: the host's (link.snapshot) with `L` (s) and
+`age_ms` at its top level; in Control the look's (link.look_snapshot) with the user's keys. board.jsonl is the
+program's (hands.BoardLog).
+"""
+from __future__ import annotations
+
+import json
+import threading
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+
+from ..motor import gestures as G
+from . import lateness as LATE
+
+WARM_LOOKS = 8                                      # the hunt's own perceiver looks this often first (motor_card)
+
+
+def offered_arg(link) -> str | None:
+    """The argument of the command the dashboard offers on this pass (`control`: "on" / "off" / ""), None: none."""
+    cmd = getattr(link, "_offer", None)
+    return None if cmd is None else (cmd[2] or "")
+
+
+def publish_hunt(link, n: int, obs, mode: str, timings: dict, flags, L, age_ms) -> None:
+    """A hunt look's snapshot (link.snapshot, the host's) with `L` (s) and `age_ms` at its TOP level - where the dashboard
+    reads them (PLAN-dashboard step 10); the card's picture went to the block on the reader's thread."""
+    from ..dash.link import _safe, snapshot
+    if not link.on:
+        return
+    hud = {"hp": obs.hp_now, "hp_max": obs.hp_max, "mp": obs.mp_now, "mp_max": obs.mp_max}
+    snap = snapshot(n, obs.t, mode, hud, timings, link.where, flags)
+    snap.update(L=None if L is None else round(L, 4), age_ms=age_ms)
+    _safe(lambda self, k, d: self._put(k, d))(link, n, snap)
+
+
+class Hunt:
+    """One hunt (the module's text). `run()` -> its status. `panel`: card/live.Panel (the link, the hands, the commands);
+    `maps`: card/live.Maps; `area`: the graph nodes (platform mode's marks; None: the whole map); `alarm`, `siren`: the
+    stop's beeps and the Lie Detector's siren (tests)."""
+
+    def __init__(self, cfg, run: Path, panel, maps, map_id: int, at, reader, grab, finder, arrivals, over, area=None,
+                 alarm=None, siren=None, n: int = 1, every: int = 0):
+        self.cfg, self.run_dir, self.panel, self.maps, self.map_id = cfg, Path(run), panel, maps, map_id
+        self.at, self.reader, self.grab, self.finder, self.arrivals, self.over = at, reader, grab, finder, arrivals, over
+        self.area, self.n, self.every = area, n, every
+        if alarm is None:
+            from ..runtime.runner import alarm
+        # (on its own thread: 1.5 s of beeps, and the switch, the polls and the looks after the end wait for no sound)
+        self.alarm = lambda: threading.Thread(target=alarm, name="stop-alarm", daemon=True).start()
+        self.siren = siren
+        self.hands, self.link = panel.hands, panel.link
+        self.status: str | None = None
+        self.end_owner: str | None = None               # who gets the keys when it ends (None: as remembered)
+        self.control_on = False
+        self.polls: list = []                           # when each poll was made (perf_counter): C7's check
+        self.numbers: dict = {}
+
+    # ---- the commands, every look and in every wait
+    def poll(self, in_hunt: bool = True) -> None:
+        """The program's keys and the dashboard's commands (the module's text): Panel.look with this hunt's handler."""
+        self.polls.append(time.perf_counter())
+        self.panel.look(self._keys if in_hunt else self._keys_before)
+
+    def _keys_before(self, keys) -> None:
+        """Before the hunt's keys are the bot's (the warm looks): only a stop, an abort and Exit count."""
+        self._keys(keys, starting=True)
+
+    def _keys(self, keys, starting: bool = False) -> None:
+        h, link, say = self.hands, self.link, self.say
+        arg = offered_arg(link) if link.on else None
+        if link.take("abort"):
+            self.end_owner = "pc1"
+            h.switch("pc1", "abort")
+            self.motor_release()
+            self.status = self.status or "aborted by the dashboard -> every key up, the keys this PC's"
+        if keys.pressed("printscreen") and not starting and self.status is None:
+            if arg is None or arg == "" or (arg == "on") != self.control_on:
+                self._control(not self.control_on)
+        for name in ("f7", "f9", "f10"):
+            if keys.pressed(name):
+                say(f"{'the dashboard' + chr(39) + 's ' if keys.by_ui else ''}{name.upper()}: "
+                    + ("a hunt runs" if name == "f7" else "between hunts only") + " - nothing done")
+        if keys.pressed("f8") and self.status is None:
+            self.status = "stopped by " + ("the dashboard's Stop" if keys.by_ui else "F8")
+
+    def motor_release(self) -> None:
+        m = getattr(self, "motor", None)
+        if m is not None:
+            m.release_all()
+
+    def _control(self, on: bool) -> None:
+        h, say = self.hands, self.say
+        if on:
+            self.motor_release()
+            h.switch("user", "control")
+            self.control_on, self.control_t = True, time.perf_counter()
+            if getattr(self, "late", None) is not None:
+                self.late.clear()                       # (the bot's keys not judged yet: the user's turn now)
+            self.link.phase("control", True)
+            say("CONTROL ON: the bot is paused, your keyboard types on the second PC (Print Screen = back to the bot)")
+        else:
+            h.switch("bot", "control")
+            self.control_on = False
+            body = getattr(self, "body", None)
+            if body is not None:
+                body.exp.pause(time.perf_counter() - self.control_t)
+                body.tg0 = None
+                body.brain.reset()
+            self.link.phase("hunting", False)
+            say("CONTROL OFF: the bot hunts again (the brain starts afresh)")
+        self.controls = getattr(self, "controls", 0) + 1
+        self._taped("control", on)
+
+    def _taped(self, what: str, *a) -> None:
+        """The program's recording told (record.CardTape: Control's periods; a look's Lie Detector), if there is one."""
+        tape = getattr(self.panel, "tape", None)
+        if tape is not None:
+            getattr(tape, what)(*a)
+
+    # ---- the hunt
+    def run(self) -> str:
+        from ..runtime.recorder import Recorder
+        self.rec = rec = Recorder(self.run_dir, every=self.every, png=True)
+        link = self.link
+        rec.tee = link.log if link.on else None
+        self.t0 = time.perf_counter()
+        self.say(f"hunt {self.n} on map {self.map_id}, the game window at {self.at}")
+        rec.log.write(f"map {self.map_id}\n")
+        if self.area:
+            rec.log.write(f"marked nodes {','.join(map(str, sorted(self.area)))}\n")
+        try:
+            status = self._run()
+        except Exception as e:                          # noqa: BLE001 - reported; keys up below
+            status = self.status = f"aborted: {type(e).__name__}: {e}"
+            rec.log.write(traceback.format_exc())
+            self.motor_release()
+        finally:
+            self._finish()
+        return self.status or status
+
+    def say(self, msg) -> None:
+        self.rec.say(f"{time.perf_counter() - self.t0:7.2f}s {msg}")
+
+    def _not(self, why: str) -> str:
+        self.say(f"NOT STARTED: {why}")
+        self.status = "not started: " + why.split(":")[0]
+        return self.status
+
+    def _run(self) -> str:
+        from ..humanize import Humanizer
+        from ..motor.motor import Motor
+        from ..runtime import hunt_utility as H
+        from ..runtime.motor_card import CardGuard
+        from .live import Collections
+        cfg, hands, link, say = self.cfg, self.hands, self.link, self.say
+        if not cfg.utility.use:
+            return self._not("this program hunts with the utility brain: start it with --brain utility")
+        if hands is None:
+            return self._not("no board: start it with --arduino PORT")
+        guard = self.guard = CardGuard(self.reader, self.finder, hands.leo, self.arrivals, parity=self.at[0] & 1)
+        guard.update()
+        if not guard():
+            return self._not(f"the guard: {guard.why}")
+        per, why = self.maps.perceiver(self.map_id, self.at[0] & 1)       # a fresh one: the hunt's trackers begin empty
+        self.poll()
+        if per is None:
+            return self._not(f"map {self.map_id}: {why}")
+        self.per = per
+        hz = self.hz = Humanizer(cfg.humanize.jitter, cfg.humanize.seed)
+        graph = getattr(getattr(per, "kit", None), "graph", None)
+        try:
+            style = H.load_style(cfg)
+            area = H.area_of(cfg, graph, self.map_id, self.area)
+            brain, lib, prof = H.make_brain(cfg, per, style, hz, self.map_id, graph, area, say)
+        except H.NotStarted as e:
+            return self._not(str(e))
+        self.poll()
+        self.before = hands.owner
+        link.phase("hunt starting", True)
+        hands.switch("bot", "hunt")
+        cfg.motor.use = "new"
+        self.motor = motor = Motor(hands.bot.send, lambda: guard() and hands.owner == "bot", hz, cfg.humanize,
+                                   link=hands.bot, mcfg=cfg.motor, t0=self.t0, log_path=self.rec.out / "keys.jsonl",
+                                   style=lib, roles=G.roles_of(prof), facts=per.registry,
+                                   period=1.0 / cfg.perception.bot_fps, attack_holds=H.attack_holds(prof)).start()
+        door = H.Door(motor, style, hz, cfg.utility, graph)
+        self.body = body = H.HuntBody(cfg, self.rec, say, link, per, brain, door, motor, prof, H.Expected(motor),
+                                      self._on_lie, self.alarm, publish=self._publish)
+        self.user = hands.run_keys(self.rec.out / "user", self.t0)
+        self.sent0 = hands.leo.mark()
+        say(f"the owner of the keys before the hunt: {self.before} (back to it when the hunt ends by a stop); the bot's "
+            "now")
+        L0, whence = LATE.start(cfg.check)
+        self.late = LATE.Lateness(cfg.check, L0, motor.roles.get("jump"),
+                                  lambda: per.registry.get("us.swing_s") if per.registry is not None else None)
+        motor.lateness = brain.look.late = L0
+        say(f"the card's lateness L starts at {1000 * L0:.1f} ms ({whence}); corrected by the bot's own jumps in play")
+        self._warm()
+        if self.status is not None:
+            return self.status
+        self.swept = Collections().start()
+        link.phase("hunting", False)
+        return self._loop(per, guard, motor, body, brain)
+
+    def _warm(self) -> None:
+        from . import source
+        from .perceiver import cut
+        seen, warmed, self.given = None, 0, None
+        while warmed < WARM_LOOKS and self.status is None:
+            self.poll(in_hunt=False)
+            got, at = self.reader.latest(), self.finder.where
+            if got is None or at is None or self.reader.ended:
+                break
+            if got[0] == seen:
+                time.sleep(0.005)
+                continue
+            seen = got[0]
+            self.given = got[1] - self.t0 - self.late.L
+            self.per.observe(cut(source.as_frame(got[2]), *at), self.given, None, keys=[])  # (what needs our keys is
+            #                                                                                 built now)
+            warmed += 1
+        self.numbers["warmed"] = warmed
+
+    def _move_L(self) -> None:
+        """L goes on towards what the jumps say, before a look's time is made: everything that holds it, together."""
+        d = self.late.step()
+        if d:
+            self.motor.lateness = self.body.brain.look.late = self.late.L
+            ours = getattr(self.per, "ours", None)
+            if ours is not None:
+                ours[0].clock_moved(d, self.given or 0.0)
+
+    def _loop(self, per, guard, motor, body, brain) -> str:
+        from ..runtime.motor_check import view_of
+        from ..runtime.pace import Pacer
+        from . import source
+        from .live import NoFrame
+        from .perceiver import cut
+        cfg, hands, say = self.cfg, self.hands, self.say
+        late, level, passed, told = self.late, {}, 0, self.late.L
+        pacer = self.pacer = Pacer(self.grab.grab, cfg.perception.bot_fps)
+        self.work, self.lates = [], []
+        try:
+            while self.status is None:
+                self.poll()
+                if self.status is not None:
+                    break
+                if self.over():
+                    self.status = "stopped: the program is ending (the window closed, Exit)"
+                    break
+                guard.update()
+                if not guard():
+                    motor.release_all()
+                    self.end_owner = "pc1"
+                    self.status = (f"stopped by the guard: {guard.why} -> every key up; nothing is pressed again "
+                                   "(a new hunt is your word)")
+                    self.alarm()
+                    break
+                tick0 = time.perf_counter()
+                frame, _ = pacer.next()
+                arrival = self.grab.t - self.t0
+                age = round(1000 * (self.grab.taken - self.grab.t), 2)
+                self._move_L()
+                L = late.L
+                t = arrival - L
+                if self.given is not None and t <= self.given:
+                    passed += 1                         # (a frame the warm looks had)
+                    continue
+                self.given = t
+                at = self.finder.where
+                if at is None:
+                    continue                            # (the guard ends the hunt at its next look)
+                raw = cut(source.as_frame(frame), *at)
+                keys = motor.tick(t)
+                user = self.user.read()
+                mine = sorted(keys + user, key=lambda k: k["t"]) if self.control_on or user else keys
+                obs = per.observe(raw, t, None, keys=mine)
+                tp = time.perf_counter()
+                self._taped("lie_seen", bool(obs.lie_detector))
+                extra = {"arrival": round(arrival, 4), "L": round(L, 4), "age_ms": age}
+                self._age = age
+                if self.control_on and (obs.lie_detector or per.mob_tracker is None):
+                    motor.release_all()                 # (in a brain look the body says it)
+                    if obs.lie_detector:
+                        self._on_lie(say)
+                        self.status = "STOPPED: lie detector"
+                    else:
+                        self.status = f"STOPPED: the tracker stopped ({per.shadow_error})"
+                        self.alarm()
+                    break
+                if self.control_on:                     # the user's turn: looks, no brain step
+                    self._control_look(t, obs, user, tick0, tp, extra)
+                    continue
+                v = view_of(per, obs, t, level)
+                why = late.look(arrival, keys, v.seen, v.place, v.y, obs.hp_now)
+                if why and not obs.lie_detector:        # (stop rule 4; a Lie Detector is the body's)
+                    motor.release_all()
+                    self.status = why
+                    self.alarm()
+                    break
+                if abs(late.target - told) >= 0.002:
+                    say(f"L -> {1000 * late.target:.1f} ms (from {1000 * told:.1f}; {len(late.values)} jumps in play, "
+                        f"their median {1000 * late.median():.1f})")
+                    told = late.target
+                body.begin(keys)
+                if not body.look(t, per.picture if self.every else None, obs, keys, tick0, self.grab.taken, tp, extra):
+                    self.status = body.status
+                    break
+                taken = self.grab.taken                 # (the work of a look: from its frame taken, not the wait)
+                self.work.append((1000 * (tp - taken), 1000 * (time.perf_counter() - taken), age))
+        except NoFrame as e:
+            motor.release_all()
+            self.end_owner = "pc1"
+            self.status = f"stopped: the card: {e}"
+        self.numbers["passed_at_the_start"] = passed
+        return self.status
+
+    def _after(self, secs: float) -> None:
+        """THE LOOKS AFTER THE END (as motor-check's, M4b): `secs` more looks, nothing pressed and no brain step, the
+        commands still polled - where we stand once every key is up (G2's stop rows). Mode AFTER, our place in
+        `timings.us`. A card that gives no frame ends them."""
+        from . import source
+        from .live import NoFrame
+        from .perceiver import cut
+        per, L, n = self.per, getattr(self.motor, "lateness", 0.0) or 0.0, 0
+        end = time.perf_counter() + secs
+        try:
+            while time.perf_counter() < end:
+                self.poll(in_hunt=False)
+                tick0 = time.perf_counter()
+                frame, _ = self.pacer.next()
+                at = self.finder.where
+                if at is None:
+                    continue
+                arrival = self.grab.t - self.t0
+                t = arrival - L
+                if self.given is not None and t <= self.given:
+                    continue
+                self.given = t
+                obs = per.observe(cut(source.as_frame(frame), *at), t, None, keys=self.user.read())
+                self._taped("lie_seen", bool(obs.lie_detector))
+                p = getattr(per.us, "place", None)
+                us = ({"x": round(float(p.x), 1), "y": round(float(p.y), 1), "place": int(p.place)}
+                      if p is not None and per.us.seen and p.x is not None else None)
+                timings = {"tick_ms": round(1000 * (time.perf_counter() - tick0), 2), "arrival": round(arrival, 4),
+                           "L": round(L, 4) if L else None, "us": us, "down": sorted(self.motor.held())}
+                self.rec.tick(None, obs, [], "AFTER", timings, facts=None)
+                n += 1
+        except NoFrame as e:
+            self.say(f"the looks after the end: the card: {e}")
+        self.numbers["after_looks"] = n
+        self.say(f"{n} looks after the end, nothing pressed (where we stand once every key is up)")
+
+    def _control_look(self, t, obs, user, tick0, tp, extra) -> None:
+        """A look of the user's turn (no brain step): its record and the look's snapshot."""
+        link = self.link
+        self.body.frames_n += 1
+        timings = {"tick_ms": round(1000 * (tp - tick0), 2), "total_ms": round(1000 * (time.perf_counter() - tick0), 2),
+                   **extra, "keys": [[k["t"], k["key"], k["down"]] for k in user], "down": sorted(self.user.state.down),
+                   "parts": dict(self.per.parts)}
+        if link.on:
+            timings["parts"]["publish"] = link.spent()
+            link.look(self.rec.n + 1, obs, timings, self.rec.flags)
+        self.rec.tick(self.per.picture if self.every else None, obs, [], "CONTROL", timings, facts=self.per.facts)
+
+    def _publish(self, n, frame, obs, mode, timings, flags=()) -> None:
+        publish_hunt(self.link, n, obs, mode, timings, flags, timings.get("L"), timings.get("age_ms"))
+
+    def _on_lie(self, say) -> None:
+        """The Lie Detector (the keys are up already): the siren, the keyboard to the second PC for the user."""
+        self.end_owner = "user"
+        self.hands.switch("user", "lie detector")
+        if self.siren is not None:
+            self.siren.see(True)
+        self.link.phase("siren", True)
+        say("LIE DETECTOR on screen -> every key up, the siren; YOUR KEYBOARD TYPES ON THE SECOND PC: answer it; a new "
+            "hunt is your word")
+
+    def _finish(self) -> None:
+        hands, link, say = self.hands, self.link, self.say
+        if self.control_on:
+            self._taped("control", False)               # (a recording's Control period ends with the hunt)
+        motor, body = getattr(self, "motor", None), getattr(self, "body", None)
+        if motor is not None:
+            left = sorted(motor.held())
+            motor.release_all()
+            motor.stop()
+            owner = self.end_owner or self.before
+            if hands.lost:
+                owner = "pc1"
+            if hands.owner != owner:
+                hands.switch(owner, "the hunt ended")
+            say(f"the hunt ended: keys down before the release {', '.join(left) or 'none'}; the owner of the keys "
+                f"now {hands.owner}")
+            link.phase("hunt ending", True)             # (every key is up: an abort is acked now, not after the looks)
+            if getattr(self, "pacer", None) is not None and not self.panel.quit:
+                self._after(self.cfg.check.after_s)
+            late = getattr(self, "late", None)
+            if late is not None and getattr(self, "pacer", None) is not None:       # (it had looks)
+                self.numbers.update(L=round(late.L, 5), late=late.numbers())
+                reg = self.per.registry
+                self.numbers["lags"] = {n: reg.get(n) for n in ("us.takeoff_lag_s", "us.cast_lag_s")} if reg else None
+                kept = late.why is None and LATE.keep(late.L, self.cfg.check, len(late.values), self.run_dir.name)
+                say(late.line() + (" - kept for the next hunt" if kept else ""))
+            if getattr(self, "swept", None) is not None:
+                self.numbers["gc"] = self.swept.stop()
+            if body is not None:
+                body.end(time.perf_counter() - self.t0)
+            say(f"keys: {motor.sent} key events sent")
+            say(motor.late_line())
+            say(hands.leo.stats(self.sent0))
+            if getattr(self, "user", None) is not None:
+                self.numbers["user_keys"] = self.user.end(time.perf_counter())
+        status = self.status or "ended"
+        if body is not None:
+            body.summary(status, time.perf_counter() - self.t0)
+        else:
+            say(status)
+        if getattr(self, "pacer", None) is not None:
+            say(self.pacer.line())
+        if getattr(self, "work", None):
+            w = np.array(self.work)
+            p = lambda v: [round(float(q), 2) for q in np.percentile(v, (50, 90, 99, 100))]     # noqa: E731
+            self.numbers.update(looks=len(w), tick=p(w[:, 0]), total=p(w[:, 1]), age=p(w[:, 2]),
+                                total_over_33=int((w[:, 1] > 33.3).sum()))
+            say(f"a look (the cut + observe) p50 / p90 / p99 / max {self.numbers['tick']} ms, with the brain and the "
+                f"record {self.numbers['total']}, {self.numbers['total_over_33']} over 33.3; the frame's age when taken "
+                f"{self.numbers['age']} ms")
+        if self.polls:
+            gaps = np.diff(self.polls) if len(self.polls) > 1 else np.zeros(1)
+            self.numbers["polls"] = {"n": len(self.polls), "gap_max_ms": round(1000 * float(gaps.max()), 1)}
+            say(f"polls: {len(self.polls)}, the longest gap between two {self.numbers['polls']['gap_max_ms']} ms")
+        self.numbers.update(status=status, controls=getattr(self, "controls", 0), owner_at_end=hands.owner,
+                            t0_perf=self.t0)            # (a look's t + this = perf_counter: board.jsonl's clock)
+        (self.rec.out / "numbers.json").write_text(json.dumps(self.numbers, indent=1, default=str), encoding="utf-8")
+        link.phase("observing", True)
+        self.rec.close()
