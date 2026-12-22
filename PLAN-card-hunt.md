@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** card-hunt - DONE 2026-12-22 (approved 2026-12-20)
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-22 (the manager: step 3 filed, the plan done)
-- **Now:** every step done and filed; only the merge is left
+- **Updated:** 2026-12-22 (the manager's wrap-up)
+- **Now:** every step done and filed; only the merge into `utility-build` is left, made by PLAN-utility step 3a's executor
 - **Running:** nobody
-- **Waiting on the user:** 1. `card-hunt-build` merged into `utility-build` after PLAN-utility step 3a is done (the user, 2026-12-22) - on the user's word
-- **Blocked by:** the merge waits on PLAN-utility step 3a
+- **Waiting on the user:** nothing (the merge: step 3a's executor, on the user's word 2026-12-22: "merging from executor")
+- **Blocked by:** the merge waits for step 3a's executor to commit its build in `utility-build`
 - **Needs:** nothing
-- **Next:** the merge into `utility-build` (the manager, on the user's word); step 3's action items are other plans'
+- **Next:** after the merge the plan is closed; what is left has no step here ("Decisions in force", "Left after the plan")
 - **Touches other plans:** PLAN-utility: step 3's action items 1-2 (ghost approaches at mobs landing on the floor above: `combat._beyond`; a floor runs dry in ~25 s: its step 3), its live gates run on this program; PLAN-dashboard: 2c's and 2d's changes to its files, its step 5's card half needs the merge; PLAN-damage: the same brain files
 - **Done:** steps 1, 2, 2b, 2c, 2d, 3 (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
@@ -47,6 +47,8 @@
   in place of 3 minutes. Character re-reads its file between hunts only at the next hunt (a fix proposed, not built). Step 2d's report.
 - **Step 2d, accepted by the user, 2026-12-22** ("accepted"; "everything worked great"): the live recording 92.7 s in place of 3 minutes. Found, not built: the card program reads the character file only at its start and at each hunt (the host: once a second between hunts) - proposed: `profile.Watcher` polled from `Panel.look`. A look costs ~23 ms on Henesys Hunting Ground II (p99 28-29). `docs/plans/card-hunt/step-2d.md`.
 - **Step 3, G3 met on every row, 2026-12-22:** 604 s of hunt on `neuro play`, no stop of the program's own. Its action items, none built (`docs/plans/card-hunt/step-3.md`): 1 ghost approaches at Slimes landing on the floor above (`Graph.place` gives an airborne mob our floor's node; `combat._beyond`) and 2 a floor runs dry in ~25 s - both PLAN-utility's; 3 L learns slowly (`late_weight` 6: ~15 jumps cannot move it) - to look at if `x_cast` matters; 4 the start line says "F7" when the dashboard's Hunt started it (`card/live.py:297`), cosmetic. **The merge into `utility-build` waits for PLAN-utility step 3a (the user, 2026-12-22: "I will tell you to merge after utility 3a is done").**
+- **The merge (the user, 2026-12-22: "merging from executor"):** PLAN-utility step 3a's executor merges `origin/card-hunt-build` into `utility-build` itself, after committing its build and before its live run (the trial merge on 2026-12-22: no conflict; 5 files overlap its uncommitted work). Replaces "after utility 3a is done".
+- **Left after the plan (no step here; for `/director` and the owners):** the ghost approaches - its fix session's prompt was given to the user 2026-12-22, a session on `utility-build` after 3a's commit and the merge (PLAN-utility's); a floor runs dry in ~25 s (PLAN-utility step 3 / PLAN-movement); L learns slowly (`late_weight`, step-3.md item 3); the "F7" start line for the dashboard's Hunt (cosmetic); the false "out of stars" after a long Control in a held shot (step-2c.md, "fix later if I encounter it naturally"); the character file not re-read between hunts (step-2d.md); the open inventory's false mobs after a Control (PLAN-card-perception's).
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
