@@ -75,7 +75,7 @@ def main():
     if pa is None:
         raise SystemExit(f"no perceiver: {why}")
     stay = fr.Video(c.run)
-    n_looks, same, firsts = 0, 0, []
+    n_looks, same, firsts, seen = 0, 0, [], {"me": 0, "mobs": 0, "cam": 0}
     try:
         for i in range(0, len(rows), 2):                            # 30 looks a second, in order
             r = rows[i]
@@ -88,6 +88,9 @@ def main():
             oa = strip(asdict(pa.observe(cut(raw, *at), r["t"])))
             ob = strip(asdict(pb.observe(k, r["t"])))
             n_looks += 1
+            seen["me"] += oa.get("me") is not None
+            seen["cam"] += oa.get("cam") is not None
+            seen["mobs"] += len(oa.get("mobs") or [])
             d = diff(oa, ob)
             same += not d
             if d and len(firsts) < 10:
@@ -96,7 +99,7 @@ def main():
         orig.close()
         stay.close()
     res = {"original": Path(a.original).name, "stay": c.name, "at": at, "parity": "odd" if at[0] & 1 else "even",
-           "map": c.map_id, "looks": n_looks, "equal": same, "first_differences": firsts}
+           "map": c.map_id, "looks": n_looks, "equal": same, "seen": seen, "first_differences": firsts}
     print(json.dumps(res))
     if a.out:
         p = Path(a.out)

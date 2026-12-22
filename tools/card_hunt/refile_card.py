@@ -199,7 +199,11 @@ def main():
             d = Path(p["dir"])
             crc = np.load(d / "crc.npy")                         # (filing moves the piece's files and removes it)
             try:
-                lines = corpus.add(d, dry=a.dry, unknown=a.unknown, say=lambda m: print(m, flush=True))
+                lines = [l for l in corpus.load() if l["session"] == d.name]     # (filed by an earlier run: proven again)
+                if lines:
+                    print(f"  {d.name}: filed already ({len(lines)} stays) - proven again", flush=True)
+                else:
+                    lines = corpus.add(d, dry=a.dry, unknown=a.unknown, say=lambda m: print(m, flush=True))
             except corpus.Problem as e:
                 p["filed"], ok = f"NOT FILED: {e}", False
                 print(f"  {d.name}: NOT FILED: {e}", flush=True)
