@@ -6,7 +6,11 @@
                                                      a recording through the real card
     python tools/perc/card/carddump.py rec RUN --map ID --x0 X --name NAME [--self-tag NPY] [--step N]
                                                      a `record --card` folder (step 4); X = window.jsonl's x (its parity)
---step 2 = 30 looks a second. Output: CORPUS/work/card-perception/replay/NAME/<cap>/ - never a capture's own folder.
+    python tools/perc/card/carddump.py stay SESSION#K --name track --self-tag NPY [--while-recording]
+                                                     a card stay of the bank -> CORPUS/work/SESSION#K/NAME/, where the
+                                                     readers of a kept replay look; its map and parity are its own;
+                                                     refused when that folder holds a kept replay already
+--step 2 = 30 looks a second. Output of the others: CORPUS/work/card-perception/replay/NAME/<cap>/.
 """
 import argparse
 import json
@@ -24,7 +28,7 @@ OUT = Path(r"F:\dev\maple-corpus\work\card-perception\replay")
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("src", choices=("sim", "card", "rec"))
+    ap.add_argument("src", choices=("sim", "card", "rec", "stay"))
     ap.add_argument("cap")
     ap.add_argument("--map", type=int, default=None)
     ap.add_argument("--t0", type=float, default=0.0)
@@ -36,6 +40,7 @@ def main():
     ap.add_argument("--search", action="store_true", help="the first camera by walkcam's whole-map search (a map wider "
                     "than its minimap window: the minimap's place is wrong there, natively too)")
     ap.add_argument("--tol", type=float, default=cardperc.TOL)
+    ap.add_argument("--while-recording", action="store_true", help="do not wait for a recording in incoming/ to end")
     a = ap.parse_args()
     import dump
     import footage
@@ -43,6 +48,18 @@ def main():
     import run as replay
     tag = None if a.self_tag is None else np.load(a.self_tag)
     out = OUT / a.name / (Path(a.cap).name if a.src == "rec" else a.cap.replace("#", "_"))
+    if a.src == "stay":
+        cl = rec.clip(a.cap, False, "card/carddump.py", card=True)
+        out = cl.out / a.name
+        if (out / "meta.json").exists():
+            raise SystemExit(f"{out} exists: a kept replay is never overwritten, give another --name")
+        with open(cl.run / "frames.jsonl", encoding="utf-8") as fh:
+            parity = {json.loads(line)["at"][0] & 1 for line in fh}
+        if len(parity) != 1:
+            raise SystemExit(f"{a.cap}: the window was at both column parities; one Perceiver reads one")
+        a.x0, a.map = parity.pop(), cl.map_id
+    if a.while_recording:
+        dump.recording = lambda: []
     out.parent.mkdir(parents=True, exist_ok=True)
 
     class C:
@@ -55,6 +72,9 @@ def main():
         orig = rec.read
         card = cardperc.Card(a.x0)
         rec.read = lambda run, name, shift=None: card.sim(orig(run, name, shift))
+    elif a.src == "stay":
+        c.map_id, c.name, c.run = cl.map_id, cl.name, cl.run
+        fr = cl.frames(a.t0, a.t1)[::a.step]
     elif a.src == "rec":                                  # a `record --card` folder: frames.py reads its K itself
         run = Path(a.cap)
         c.map_id, c.name, c.run = a.map, run.name, run
