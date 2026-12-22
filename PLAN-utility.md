@@ -4183,7 +4183,7 @@ the plan under "Steps 2a-2c". End with the `handoff` skill.
 - **The live run: NOT MADE:** `card-hunt-build` (145ae8e) is not merged into `utility-build`.
 - **Decided (the user, 2026-12-22: "yes you may", to "May I drop the open-loop gate for the Buff goal, and let the arena and the live run judge it instead?"):** the open loop's row is no gate of step 3a any more; its numbers stay here as measured. Left of the gate: the live run, once `card-hunt-build` is merged in.
 
-- **Next action (step 3a's executor, 2026-12-22):** merge `card-hunt-build` into `utility-build`, then the live run (its prompt: "Session prompts", "step 3a, the live run"). A trial merge that day conflicts in one file, `neuro/brain/utility/situation.py` (both branches added state to `Look.__init__`; both sides are kept); `combat.py`, `config.py`, `view.py` and `hunt_utility.py` merge by themselves. **Not checked before the live run:** the Buff goal has never run on the card's readers - the buff casts are seen by the HUD's MP step there too, and a cast whose step is not read shows in the log as "no HUD step after N taps".
+- **Next action (step 3a's executor, 2026-12-22):** merge `card-hunt-build` into `utility-build`, then the live run (its prompt: "Session prompts", "step 3a, the live run"). A trial merge that day conflicts in one file, `neuro/brain/utility/situation.py` (one spot: the arguments of the Situation that `Look.of` builds. The result needs `buffs` with its None case and `mp_buff` from here, and `walk=walk` and `late=late` from `card-hunt-build`); `combat.py`, `config.py`, `view.py` and `hunt_utility.py` merge by themselves. **Not checked before the live run:** the Buff goal has never run on the card's readers - the buff casts are seen by the HUD's MP step there too, and a cast whose step is not read shows in the log as "no HUD step after N taps".
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
@@ -4389,8 +4389,8 @@ workaround. End with the `handoff` skill.
 ```text
 Utility brain, step 3a, the live run (Opus, high). Read PLAN-utility.md - the status block, "Step 3a" with its build's
 report, the stop rules - brain/utility/buff.py's docstring, PLAN-card-hunt.md (how `neuro play` runs). Branch
-utility-build in its worktree. `card-hunt-build` must be merged in; if the merge is yours to make, keep both sides of
-situation.py's conflict, then the whole suite, the arena's references (0.848 / 0.195 / 0.189) and `replay_buff.py arena`
+utility-build in its worktree. `card-hunt-build` must be merged in; if the merge is yours to make, solve
+situation.py's conflict as the build's report says ("Next action"), then the whole suite, the arena's references (0.848 / 0.195 / 0.189) and `replay_buff.py arena`
 again. Then the live 5 minutes: Beeperz on Henesys Hunting Ground II through the card in `neuro play`, the user
 watching; say before it: hands off the Claude window. Gate: every cast confirmed by its HUD step, each buff up >= 95 %,
 0 deaths, nothing left down at the end. The run-analyst agent reads the run; reported beside the gate: taps a cast and
