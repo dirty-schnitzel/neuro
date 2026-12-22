@@ -1,0 +1,125 @@
+"""Movement plan, wave 2, measurement E2: one capture's moves between floors, by the first wave's own code (mv_e_lib,
+mv_e_moves.rows, mv_e_fail.rope_attempts / others / travel), plus what its scripts only printed or never kept.
+
+    python tools/nav/mv_e2_rows.py K1 [K2 REF ...]        # -> E2/rows_<capture>.json; one process a capture is fine
+
+moves     mv_e_moves.rows + `cast` (a Lucky Seven MP fall whose key lies in commitment -0.02 .. landing; a held key's
+          next throws counted too, their key time = the fall less the median press -> fall)
+attempts  a rope tried from the air (mv_e_fail)
+hops      every hop back on the same floor: `press` = the attack key in -0.1 .. landing (the first wave's test), `cast` = an
+          MP fall's key in it, mob in reach (400 px, -100..+50), moving > 40 px
+attempts' misses also: `rising` = on the rope with up down only while still going up (no catch then); `swing` = a throw's
+          swing running there
+group2    the group with a top exit whose landing was not read put back from rope_up_off into rope_up
+hang      casts (MP falls) and attack presses on a frame hanging on a rope, with the seconds to the rope's end
+play      minutes outside stretches of 2 s without a play key
+"""
+import bisect
+import json
+import sys
+
+import numpy as np
+
+import mv_e2_lib as Z
+
+
+def one(s, E):
+    import mv_e_fail as F
+    import mv_e_moves as M
+    u = E.load(s)
+    T = u.T
+    fl, lag = Z.falls(u)
+    ct = np.array(sorted(k for k, _, _ in fl))
+    rs = M.rows(u)
+    mv = [m for m in u.moves if m["src"] != m["dst"]]
+    assert len(mv) == len(rs)
+    g = u.g
+    for r, m in zip(rs, mv):
+        r["cast"] = int(len(u.between(ct, m["tc"] - 0.02, m["t1"])))
+        r["hop_px"] = round(Z.hop(u, r["haste"]), 1)
+        i = M.ideal(r, u.fh if r["haste"] else u.f)
+        r["ideal"] = None if i is None else round(float(i), 3)
+        r["how"] = m["steps"][0]["kind"]
+        r["sub"] = m["steps"][0]["sub"]
+        r["leave_kind"] = m["steps"][-1]["kind"]
+        k = g.index[m["src"]]
+        r["open_end"] = bool(g.open_right[k] if r["dir"] > 0 else g.open_left[k])
+        if m["ropes"]:
+            p = g.ropes[-1 - m["ropes"][-1]]
+            f, e = m["steps"][0], m["steps"][-1]
+            r["rope_top"], r["rope_bottom"] = float(p.top), float(p.bottom)
+            r["on_y"], r["off_y"] = float(f["y1"]), float(e["y0"])
+            # over the top with our tag unread there (the first wave calls it left by a jump): no jump key, the top's floor
+            r["group2"] = "rope_up" if e["kind"] == "off_rope?" and e["jk"] is None and abs(e["y1"] - p.top) <= 12 else r["group"]
+        else:
+            r["group2"] = r["group"]
+    at = F.rope_attempts(u)
+    for a in at:
+        x = u.steps[a.pop("n")]
+        if not a["ok"]:                                       # on the rope with up down: was it still rising all the time?
+            p = g.ropes[-1 - a["rope"]]
+            fr = np.arange(x["a"] + 1, x["b"] + 1)
+            nr = fr[(np.abs(u.x[fr] - p.x) <= 10) & (u.y[fr] >= p.top) & (u.y[fr] <= p.bottom + 10) & u.d.heldarr["up"][fr]]
+            a["rising"] = bool(len(nr) and (u.vy[nr] < -30).all())
+            a["swing"] = bool(len(nr) and any(c <= T[nr[-1]] and T[nr[0]] < c + u.d.swing(c) for c in ct))
+    o = F.others(u)
+    kill = lambda ms: [dict(t=m["t0"] - T[0], src=m["src"], dst=m["dst"], kind=m["kind"]) for m in ms]
+    late = [dict(t=x["t0"] - T[0], src=x["src"], dst=x["dst"], after=x["jk"] - x["t0"]) for x in o["late"]]
+    sp = np.array(sorted(d for k in ("space", "c") for d, _ in u.pr.get(k, [])))
+    hops = []
+    for m in u.moves:
+        if m["src"] == m["dst"] and m["kind"].startswith("jump"):
+            i = m["a"]
+            near = any(z[5] in ("live", "hit", "tentative") and abs(z[2] - u.x[i]) <= 400 and -100 <= z[3] - u.y[i] <= 50
+                       for z in u.c.mobs[i])
+            hops.append(dict(t=m["tc"] - T[0], node=m["src"], press=bool(len(u.between(sp, m["tc"] - .1, m["t1"]))),
+                             cast=bool(len(u.between(ct, m["tc"] - .1, m["t1"]))), near=bool(near), dx=abs(m["x1"] - m["x0"])))
+    hang = []
+    for R in u.runs:
+        if R["k"] != "rope":
+            continue
+        a, b = T[R["i0"]], T[R["i1"]]
+        for nm, v in (("cast", ct), ("press", sp)):
+            for t in u.between(v, a, b):
+                hang.append(dict(what=nm, t=t - T[0], after=t - a, before=b - t, rope=R["node"]))
+    steps = dict()
+    for x in u.steps:
+        k = x["kind"] + (":" + x["sub"] if x["sub"] else "")
+        steps[k] = steps.get(k, 0) + 1
+    ropeS = sum(T[R["i1"]] - T[R["i0"]] for R in u.runs if R["k"] == "rope")
+    # leaps off ropes and what they carried
+    leaps = []
+    for x in u.steps:
+        if x["src"] < 0 and x["kind"] == "leap" and x["jk"] is not None and x["dir"]:
+            r = g.ropes[-1 - x["src"]]
+            leaps.append(dict(t=x["t0"] - T[0], rope=x["src"], dst=x["dst"], cast=int(len(u.between(ct, x["jk"] - .02, x["t1"]))),
+                              share=(x["y0"] - r.top) / max(1, r.bottom - r.top), foot=r.bottom - x["y0"]))
+    # play: outside >= 2 s without a play key
+    iv = sorted((d, e) for k in E.PLAY for d, e in u.pr.get(k, []))
+    rest, t = 0.0, float(T[0])
+    for d, e in iv + [(float(T[-1]), float(T[-1]))]:
+        if d - t >= E.REST_S:
+            rest += d - t
+        t = max(t, e)
+    out = dict(cap=s, min=(T[-1] - T[0]) / 60, play=(T[-1] - T[0] - rest) / 60, falls=len(fl),
+               falls_unpressed=sum(1 for f in fl if not f[2]), presses=len(u.pr.get("space", [])), press_to_fall=lag,
+               steps=steps, dropped=len(u.dropped), landings_in_gaps=u.syn, rope_s=float(ropeS), moves=rs, attempts=at,
+               undone=kill(o["undone"]), late=late, late_run=o["run"], drop_tried=o["drop_tried"],
+               drop_failed=[t - T[0] for t in o["drop_fails"]], retry=len(o["retry"]), rope_back=kill(o["rope_back"]),
+               rope_visits=len(o["rope_all"]), travel=F.travel(u), hops=hops, hang=hang, leaps=leaps,
+               ropes=[[r.x, r.top, r.bottom, bool(r.ladder)] for r in g.ropes],
+               facts=dict(walk=u.f["us.walk_speed"], walk_h=u.fh["us.walk_speed"], climb=u.f["us.climb_speed"],
+                          climb_h=u.fh["us.climb_speed"], jump=u.f["us.jump_speed"], jump_h=u.fh["us.jump_speed"]))
+    Z.OUT.mkdir(parents=True, exist_ok=True)
+    (Z.OUT / f"rows_{s}.json").write_text(json.dumps(out, default=lambda v: v.item()), encoding="utf-8")
+    print(s, "moves", len(rs), "tries", len(at), "hops", len(hops), "min", round(out["min"], 1), "play", round(out["play"], 1),
+          "MP falls", len(fl), "without their own press", out["falls_unpressed"], "press->fall", round(lag, 3), "hang", len(hang),
+          "facts", out["facts"], "hop px", round(Z.hop(u, False), 1), round(Z.hop(u, True), 1))
+    print("   steps", dict(sorted(steps.items(), key=lambda z: -z[1])))
+
+
+if __name__ == "__main__":
+    names = sys.argv[1:]
+    E_ = Z.use(names)
+    for n in names:
+        one(n, E_)
