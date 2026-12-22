@@ -19,7 +19,7 @@ rows, SNAP = {}, 12               # the game snaps us on to a rope from 9-14 px 
 for c, d in D.items():
     g = F.load(c).g
     for r in d["price"]:
-        if r["group"] == "rope_up" and r["price"] is not None:
+        if r["group"] == "rope_up" and r["price"] is not None and not r["art"]:
             vw, vj, vc = (d["facts"][k][int(r["haste"])] for k in F.FACTS)
             t = max(vj / 2000, (abs(r["to_rope"]) - SNAP) / vw)
             climb = max(0.0, r["y0"] - (vj * t - 1000 * t * t) - g.ropes[-1 - r["ropes"][0]].top) / vc

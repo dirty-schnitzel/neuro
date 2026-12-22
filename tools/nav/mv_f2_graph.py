@@ -47,6 +47,7 @@ ROOT = HERE.parents[1]
 MP = Path(r"F:\dev\maple-corpus\work\movement-plan")
 OUT = MP / "F2"
 q = L.q
+BLIND = {10003111: (60, 17)}               # map: floors where grass hides our tag (the brief, K3.3)
 CONST = {k.split(" ")[0]: v["const"] for k, v in json.loads((MP / "F" / "price.json").read_text(encoding="utf-8")).items()
          if "REF" in k}
 FACTS = ("us.walk_speed", "us.jump_speed", "us.climb_speed")
@@ -85,9 +86,11 @@ def flags(u, g):
     unseen landing wrong  a landing filled in by gravity while our place was lost, from which the next step cannot be:
                           a walk over > 20 px of height or a jump > 90 px up (both steps are flagged)
     rope's foot           down + jump standing at a rope's foot, read as on the rope for < 0.3 s: a plain drop (both steps)
+    blind floor           it starts or ends on a floor of BLIND and our place was not read there within 3 frames of the
+                          leaving / landing frame, or the landing was filled in: where and when is a guess
     too short             a jump whose feet were in the air for under half its flight (a slope's end or a crossing read as
                           a landing while we rise or fall past it), a jump that rises > 90 px"""
-    out = {}
+    out, blind = {}, BLIND.get(g.map_id, ())
     for i, s in enumerate(u.steps):
         n = u.steps[i + 1] if i + 1 < len(u.steps) else None
         gk, dy = gkind(s), s["y1"] - s["y0"]
@@ -107,6 +110,10 @@ def flags(u, g):
                 out[id(s)] = "too short"
         if s["src"] > 0 and abs(prev_y - s["y0"]) > 60 and s["A"]["i1"] - s["A"]["i0"] < 30 and id(s) not in out:
             out[id(s)] = "unseen landing wrong"
+        a, b = s["a"], s["b"]
+        if id(s) not in out and (s["src"] in blind and not u.ok[max(0, a - 3):a + 4].all() or
+                                 s["dst"] in blind and (s["B"]["syn"] or not u.ok[max(0, b - 3):b + 4].all())):
+            out[id(s)] = "blind floor"
     return out
 
 

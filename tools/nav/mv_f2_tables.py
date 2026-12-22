@@ -49,7 +49,7 @@ table("1. linked share by kind", kinds, lambda c, n: (lambda b: b and f"{b.get('
 cl = ("far jump off", "fall across", "rope beyond reach", "rope out of air", "rope above/below", "leap", "other")
 table("1. not linked, by class (n, share of steps)", cl, lambda c, n: f"{D[c]['links']['classes'].get(n, 0)} ({D[c]['links']['classes'].get(n, 0) / S(c)['steps']:.3f})")
 table("1. linked, without the steps that are no real move", ["share"], lambda c, n: (lambda z: f"{z['linked']} of {z['steps']} = {z['linked'] / z['steps']:.3f}")(D[c]["links"]["clean"]))
-table("1. not linked and no real move", ["unseen landing wrong", "rope's foot", "too short"], lambda c, n: D[c]["links"]["art"].get(n, 0))
+table("1. not linked and no real move", ["unseen landing wrong", "rope's foot", "too short", "blind floor"], lambda c, n: D[c]["links"]["art"].get(n, 0))
 table("1. not linked and real, by class", cl, lambda c, n: f"{D[c]['links']['real'].get(n, 0)} ({D[c]['links']['real'].get(n, 0) / D[c]['links']['clean']['steps']:.3f})")
 table("1. 'other' by kind / level", sorted({(m["kind"], m["level"]) for c in caps for m in D[c]["links"]["missing"] if m["cls"] == "other"}),
       lambda c, n: sum((m["kind"], m["level"]) == n for m in D[c]["links"]["missing"] if m["cls"] == "other"))

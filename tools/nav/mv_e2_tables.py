@@ -113,12 +113,25 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("names", nargs="+")
     ap.add_argument("--same", nargs=2)
+    ap.add_argument("--join", action="store_true", help="leave out the moves along one ground cut into nodes (rows' `seam`)")
+    ap.add_argument("--not-node", type=int, nargs="*", default=[], help="leave out the moves, tries and hops that touch these nodes")
+    ap.add_argument("--rows", default="", help="a subfolder of E2 to read the rows from (last_tap)")
+    ap.add_argument("--tag", default="")
     a = ap.parse_args()
     N = a.names
     for s in set(N) | set(a.same or []):
-        D[s] = json.loads((Z.OUT / f"rows_{s}.json").read_text(encoding="utf-8"))
+        D[s] = json.loads((Z.OUT / a.rows / f"rows_{s}.json").read_text(encoding="utf-8"))
         ok = [r for r in D[s]["moves"] if not (r["group"].startswith("jump") and r["secs"] < (r["ideal"] or .3) - .03)]
         D[s]["false"], D[s]["moves"] = len(D[s]["moves"]) - len(ok), ok
+        if a.join:
+            D[s]["moves"] = [r for r in ok if not r["seam"]]
+        if a.not_node:
+            no = set(a.not_node)
+            D[s]["moves"] = [r for r in D[s]["moves"] if not {r["src"], r["dst"]} & no]
+            D[s]["hops"] = [h for h in D[s]["hops"] if h["node"] not in no]
+            D[s]["travel"] = [r for r in D[s]["travel"] if r["node"] not in no]
+            D[s]["late"] = [r for r in D[s]["late"] if r["src"] not in no]
+            D[s]["attempts"] = [r for r in D[s]["attempts"] if r["src"] not in no and r.get("dst") not in no]
     M = lambda d, k=None, g="group2": [r for r in d["moves"] if r["rest"] < 2 and (k is None or r[g] == k)]  # noqa: E731
     table("Size", [("minutes / play minutes", lambda d: f"{d['min']:.1f} / {d['play']:.1f}"),
                    ("moves floor to floor", lambda d: str(len(d["moves"]))),
@@ -240,7 +253,7 @@ def main():
         both = set(fa) & set(fb)
         say(f"   links used: {A} {len(fa)}, {B} {len(fb)}, both {len(both)}; the share of {B}'s moves on links {A} used too {sum(fb[k] for k in both) / sum(fb.values()):.2f}; "
             f"the links' shares correlate {np.corrcoef([fa[k] / sum(fa.values()) for k in set(fa) | set(fb)], [fb[k] / sum(fb.values()) for k in set(fa) | set(fb)])[0, 1]:.2f}")
-    nm = "_".join(N)
+    nm = "_".join(N) + a.tag
     (Z.OUT / f"tables_{nm}.json").write_text(json.dumps(RES, indent=1, default=lambda v: v.item()), encoding="utf-8")
     (Z.OUT / f"tables_{nm}.txt").write_text("\n".join(LINES), encoding="utf-8")
 

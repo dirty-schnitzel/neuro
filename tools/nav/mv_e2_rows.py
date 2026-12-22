@@ -12,6 +12,8 @@ attempts' misses also: `rising` = on the rope with up down only while still goin
           swing running there
 group2    the group with a top exit whose landing was not read put back from rope_up_off into rope_up
 hang      casts (MP falls) and attack presses on a frame hanging on a rope, with the seconds to the rope's end
+seam      the move goes between two graph nodes that are one ground (mv_e2_lib.seams)
+A double-tapped jump key: the tap that made the move (mv_e2_lib.makers); --last = the first wave's, the last tap.
 play      minutes outside stretches of 2 s without a play key
 """
 import bisect
@@ -23,11 +25,25 @@ import numpy as np
 import mv_e2_lib as Z
 
 
+LAST = False
+
+
+def span(u, n):
+    """the frames of the supports on node n and of the holes / flights that start and end there"""
+    k = np.zeros(u.n, bool)
+    for a, b in zip(u.runs, u.runs[1:] + [None]):
+        if a["node"] == n:
+            k[a["i0"]:(b["i0"] if b and b["node"] == n else a["i1"] + 1)] = True
+    return np.flatnonzero(k)
+
+
 def one(s, E):
     import mv_e_fail as F
     import mv_e_moves as M
     u = E.load(s)
     T = u.T
+    moved = [] if LAST else Z.makers(u)
+    rep, pairs, meet, other = Z.seams(u)
     fl, lag = Z.falls(u)
     ct = np.array(sorted(k for k, _, _ in fl))
     rs = M.rows(u)
@@ -39,6 +55,8 @@ def one(s, E):
         r["hop_px"] = round(Z.hop(u, r["haste"]), 1)
         i = M.ideal(r, u.fh if r["haste"] else u.f)
         r["ideal"] = None if i is None else round(float(i), 3)
+        r["seam"] = rep[m["src"]] == rep[m["dst"]] and not m["ropes"]
+        r["ygap"] = round(u._gap(m["a"], min(u.n - 1, m["b"] + 1)), 2)          # the longest hole in our place inside the move
         r["how"] = m["steps"][0]["kind"]
         r["sub"] = m["steps"][0]["sub"]
         r["leave_kind"] = m["steps"][-1]["kind"]
@@ -101,7 +119,9 @@ def one(s, E):
         if d - t >= E.REST_S:
             rest += d - t
         t = max(t, e)
-    out = dict(cap=s, min=(T[-1] - T[0]) / 60, play=(T[-1] - T[0] - rest) / 60, falls=len(fl),
+    plain = [t - T[0] for t, _ in u.pr.get("c", [])]
+    out = dict(cap=s, taps_moved=[[u.steps[i]["t0"] - T[0], a - b] for i, a, b in moved], seams=pairs, seams_near=meet, plain=plain,
+               hidden={int(n): [float(np.mean(~u.ok[k])), len(k) / 60] for n in np.unique(u.lab[u.lab > 0]) for k in [span(u, n)]}, min=(T[-1] - T[0]) / 60, play=(T[-1] - T[0] - rest) / 60, falls=len(fl),
                falls_unpressed=sum(1 for f in fl if not f[2]), presses=len(u.pr.get("space", [])), press_to_fall=lag,
                steps=steps, dropped=len(u.dropped), landings_in_gaps=u.syn, rope_s=float(ropeS), moves=rs, attempts=at,
                undone=kill(o["undone"]), late=late, late_run=o["run"], drop_tried=o["drop_tried"],
@@ -115,11 +135,14 @@ def one(s, E):
     print(s, "moves", len(rs), "tries", len(at), "hops", len(hops), "min", round(out["min"], 1), "play", round(out["play"], 1),
           "MP falls", len(fl), "without their own press", out["falls_unpressed"], "press->fall", round(lag, 3), "hang", len(hang),
           "facts", out["facts"], "hop px", round(Z.hop(u, False), 1), round(Z.hop(u, True), 1))
+    print("   maker tap put for the last one:", len(moved), "| floors joined", pairs, "| meet but never crossed", sorted(set(meet) - set(pairs)),
+          "| crossed in 0.15 s but apart", other)
     print("   steps", dict(sorted(steps.items(), key=lambda z: -z[1])))
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:]
+    LAST = "--last" in sys.argv                               # the first wave's key: the last tap before the feet leave
+    names = [n for n in sys.argv[1:] if n != "--last"]
     E_ = Z.use(names)
     for n in names:
         one(n, E_)
