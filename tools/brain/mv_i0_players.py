@@ -6,6 +6,9 @@ players: the tracker's players.py over the kept replay, as mv_h_players_run did 
 pet was 3 of K1's 12 and 8 of K2's 12, the EXP lines at the screen's corner 1 and 2, a damage number 2) and tracks under
 1 s are left out: width 65-67; width < 45 with a median distance to us < 200 px (the pet's tag half hidden).
 
+From K3 on also: a track that stays within 40 px of a tracked mob = the mob's own name tag (4 of K3's 12 by eye). Not on K1 / K2,
+whose numbers other agents already use.
+
     python tools/brain/mv_i0_players.py sheet    12 "player" tracks each of K1, K2, by eye -> I0/players_<K>.png
 """
 import json
@@ -18,7 +21,8 @@ import mv_i0_card as I
 import mv_h_players as PL
 
 PATH = {"REF": I.WORK / "movement-plan" / "H" / "players" / "20261210_103325_2_0.pkl",
-        **{k: I.OUT / "players" / (I.CARD[k].replace("#", "_") + ".pkl") for k in ("K1", "K2")}}
+        **{k: I.OUT / "players" / (I.CARD[k].replace("#", "_") + ".pkl") for k in I.CARD
+           if (I.OUT / "players" / (I.CARD[k].replace("#", "_") + ".pkl")).exists()}}
 
 
 def spans(s, least=0.0):
@@ -38,6 +42,11 @@ def others(s, capid=None):
         k = np.searchsorted(c.T, [a[0] for a in v[::10]]).clip(0, c.n - 1)
         d = np.hypot(c.me[k, 0] - [a[1] for a in v[::10]], c.me[k, 1] - [a[2] for a in v[::10]])
         near = np.isfinite(d).any() and np.nanmedian(d) < 200
+        if s not in ("K1", "K2") and not (65 <= w[i] <= 67 or w[i] < 45 and near):
+            # a mob's own name tag ("Lv. 31 ...", shown once it is hit): it stays on a tracked mob, under its feet
+            on = [min((max(abs(m[2] - a[1]), abs(m[3] - a[2])) for m in c.mobs[j]), default=999) for a, j in zip(v[::10], k)]
+            if np.median(on) < 40:
+                continue
         if not (65 <= w[i] <= 67 or w[i] < 45 and near):
             out[i] = v
     return r, out, dur
@@ -109,6 +118,7 @@ def sheet(s):
 
 if __name__ == "__main__":
     if "sheet" in sys.argv:
-        sheet("K1"), sheet("K2")
+        for k in [a for a in sys.argv[1:] if a in I.CARD] or ("K1", "K2"):
+            sheet(k)
     else:
         main()

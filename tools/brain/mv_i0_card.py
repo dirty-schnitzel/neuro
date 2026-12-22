@@ -19,6 +19,8 @@ What is put right (each one a silent error or a crash without it):
   frames.clip       refuses a card stay unless asked with card=True: asked so here (tools/perc/track's load / dump)
   the pet's potions drunk in the very frame of a hit or a cast: HP goes UP by 250 - the hit (K1 7 of 27 hits, K2 29 of 93), MP
                     by 150 - 16 (3 and 6 casts): C.hpch / C.mpch / C.l7 get the hidden fall back (align=True only)
+                    K3 on: by the potion slot's count (healed()): K3's potion gives 160, its hits are up to 208, so a hit with a
+                    potion shows as a fall of 15-48 or a rise of 61-76
   the keys' clock   `register(...)` (align=True) moves a card capture's key times LATER by the card's own delay, the part of
                     key -> picture that is longer than REF's (delay(s): from the level jumps' parabolas, as mv_i0_lag.py;
                     K1 0.051 s, K2 0.053 and from 1545.62 s on 0.0655): then every window and constant measured on
@@ -47,7 +49,10 @@ SCENE = Path(r"C:\Users\Yoav\dev\neuro\assets\scene")
 OUT = WORK / "movement-plan" / "I0"
 LIB = OUT / "lib"
 CARD = {"K1": "20261222_163004_card#0", "K2": "20261222_173034_card#0", "K3": "20261222_205124_card#0",
-        "K4": "20261222_230306_card#0"}
+        "K4": "20261222_230306_card#0", "N5": "20261222_235309_card#0"}
+# N5 is another character: Neuralz, a thief (Lucky Seven 9: 10 MP; the claw's attack speed 5, no Booster; Nimble Feet on
+# `home`, 30 s, takes Haste's place in every library: C.buff["haste"], cap.facts(("Haste",)); a throw reaches 200 px)
+THIEF = {"N5": dict(cost=10, tier=5, haste_key="home", haste="Nimble Feet", haste_s=30.0, reach=200)}
 REF_LAG = 0.0817                 # REF's own key -> first rise, the median of 770 level jumps
 STEP = LIB                       # the step-5 mob cache and mv_b_data's files (keys play no part in the mobs)
 ALIGN = [False]
@@ -85,6 +90,12 @@ def _clean_cap():
         for k in [k for k in self.pr if not isinstance(k, str)]:
             del self.pr[k]
     capload.Cap.__init__ = init
+    old_facts = capload.Cap.facts
+    thief = {CARD[k]: v["haste"] for k, v in THIEF.items()}
+
+    def facts(self, active=()):
+        return old_facts(self, tuple(thief[self.cap] if a == "Haste" else a for a in active) if self.cap in thief else active)
+    capload.Cap.facts = facts
     capload.Cap._i0 = True
 
 
@@ -122,6 +133,64 @@ def delay(s):
     return known[s]
 
 
+def slots(s):
+    """[(t, key, old, new)]: every change of a hotkey slot's reading (item, id, count) -> OUT/slots_<s>.pkl"""
+    f = OUT / f"slots_{s}.pkl"
+    if not f.exists():
+        cur, log = {}, []
+        for p in sorted((WORK / CARD[s] / "track").glob("rows_*.pkl")):
+            with open(p, "rb") as fh:
+                rows = pickle.load(fh)
+            for r in rows:
+                for k, v in (r["facts"].get("slots") or {}).items():
+                    v = tuple(v) if v else None
+                    if cur.get(k) != v:
+                        log.append((r["t"], k, cur.get(k), v))
+                        cur[k] = v
+        f.write_bytes(pickle.dumps(log))
+    return pickle.loads(f.read_bytes())
+
+
+def drunk(s):
+    """{(slot, item): [times its count fell]}"""
+    last, out = {}, {}
+    for t, k, _, v in slots(s):
+        if v and v[0] == "item" and v[2] is not None:
+            if k in last and last[k][0] == v[1] and v[2] < last[k][1]:
+                out.setdefault((k, v[1]), []).append(t)
+            last[k] = (v[1], v[2])
+    return out
+
+
+def healed(s, hpch):
+    """K3 on: an HP potion's count falls 0-0.4 s after (0.05 s before) an HP change of z: the potion gave `full`, the hit in
+    the same frame was full - z (K3: full 160, z -48..+76: hits 84-208, so most show as a SMALL fall). `full` = the commonest rise at the
+    falls of that item's count. -> (hpch with those changes replaced by their hit, the table for a report)"""
+    out, tab = list(hpch), dict(refill={}, hidden=[], plain=[], alone=[])
+    for (k, item), ts in drunk(s).items():
+        hit = []
+        for t in ts:
+            c = [z for z in hpch if t - 0.4 <= z[1] <= t + 0.05 and z[2] != -30]
+            if c:
+                hit.append((t, c[-1]))
+        up = [z[2] for _, z in hit if z[2] > 0]
+        if len(hit) < 0.5 * len(ts) or not up:
+            continue                                         # an MP potion
+        v, n = np.unique(up, return_counts=True)
+        full = float(v[np.argmax(n)])
+        if n.max() < 2:
+            continue
+        tab["refill"][f"{k} {item}"] = [full, len(ts)]
+        for t, z in hit:
+            if z[2] == full:
+                before = [y for y in hpch if z[1] - 1.0 <= y[1] < z[1] and y[2] < 0 and y[2] != -30]
+                tab["plain" if before else "alone"].append((float(z[1]), float(z[2])))
+            elif z in out:
+                out[out.index(z)] = (z[0], z[1], z[2] - full, z[3])
+                tab["hidden"].append((float(z[1]), float(full - z[2]), float(z[2])))
+    return sorted(out), tab
+
+
 def _patch():
     if _PATCHED:
         return
@@ -143,8 +212,19 @@ def _patch():
     old_falls = L.C._falls
 
     def falls(self):
+        if self.s in THIEF:
+            self.cost = THIEF[self.s]["cost"]
+            self.l7sizes = (self.cost, self.cost - 3, self.cost - 6)
         old_falls(self)
-        if self.s in CARD and ALIGN[0]:
+        if self.s in CARD and self.s not in ("K1", "K2") and ALIGN[0]:
+            self.hpch, self.healed = healed(self.s, self.hpch)
+            full = max((z[2] for z in self.mpch if z[2] > 100), key=[z[2] for z in self.mpch].count, default=None)
+            if full:
+                add = [(m, w, z - full, i) for m, w, z, i in self.mpch if full - z in self.l7sizes[:2]]
+                self.mpch = sorted(self.mpch + add)
+            self.l7 = [z for z in self.mpch if -z[2] in self.l7sizes]
+            self.l7t = [z[0] for z in self.l7]
+        elif self.s in CARD and ALIGN[0]:
             for a, lo, hi, full in ((self.hpch, 100, 250, 250), (self.mpch, 130, 140, 150), (self.mpch, 180, 190, 200)):
                 a += [(m, w, z - full, i) for m, w, z, i in a if lo < z < hi]
                 a.sort()
@@ -152,7 +232,26 @@ def _patch():
             self.l7t = [z[0] for z in self.l7]
     L.C._falls = falls
 
+    old_buffs, old_up = L.C._buffs, L.C.up
+
+    def buffs(self):
+        if self.s not in THIEF:
+            return old_buffs(self)
+        self.buff = {"haste": [], "booster": []}             # Nimble Feet: its key with an MP fall within 1.6 s
+        for d, _ in self.pr.get(THIEF[self.s]["haste_key"], []):
+            last = self.buff["haste"][-1] if self.buff["haste"] else -1e9
+            if d - last > THIEF[self.s]["haste_s"] and any(d - 0.02 < z[1] <= d + 1.6 and z[2] < 0 for z in self.mpch):
+                self.buff["haste"].append(d)
+
+    def up(self, name, t):
+        if self.s not in THIEF:
+            return old_up(self, name, t)
+        return any(0 <= t - d < THIEF[self.s]["haste_s"] for d in self.buff.get(name, []))
+    L.C._buffs, L.C.up = buffs, up
+
     def tier(self, t, booster_tiers=2):
+        if self.s in THIEF:
+            return THIEF[self.s]["tier"]
         if self.s in CARD:
             return 4 - (booster_tiers if self.up("booster", t) else 0)
         return old_tier(self, t, booster_tiers)
@@ -173,6 +272,13 @@ def _patch():
     E.OUT = LIB
     G.OUT = V.OUT = GE.OUT = LIB / "G"
     G.OUT.mkdir(parents=True, exist_ok=True)
+    old_t = G.Track1.__init__
+
+    def t_init(self, short):
+        old_t(self, short)
+        if short in THIEF:
+            self.speedup = [(d, d + THIEF[short]["haste_s"]) for d in self.c.buff["haste"]]
+    G.Track1.__init__ = t_init
     H.CACHE = LIB / "streams"                                 # the old streams are read from their own folder
     for f in (WORK / "movement-plan" / "H" / "streams").glob("*.pkl"):
         if f.stem in H.USER and not (H.CACHE / f.name).exists():
@@ -216,8 +322,11 @@ def register(*names, align=True):
         for d in (L.CAPS, AL.CAPS, E.CAPS):
             d[s] = cap
         RS.SHORT[cap], RS.PROF[s] = s, RS.BEEPERZ
-        G.ATTACK[s] = ("space", "c")
-        H.USER[s] = (cap, "claw", 400, ("space",), 16)
+        if s in THIEF:
+            z = THIEF[s]
+            RS.PROF[s] = dict(RS.BEEPERZ, cost=z["cost"], reach=z["reach"], buff=("home", "insert"), mp=("end",), other=("q",))
+        G.ATTACK[s] = ("space", "q" if s in THIEF else "c")
+        H.USER[s] = (cap, "claw", THIEF.get(s, {}).get("reach", 400), ("space",), THIEF.get(s, {}).get("cost", 16))
         B.CAPS[s] = (cap, "events_i0")
         if not (LIB / "move" / f"{s}.npz").exists():
             c = Cap(cap)
@@ -246,7 +355,14 @@ def register(*names, align=True):
             for k in json.loads(ge.read_text(encoding="utf-8"))["knock"]:
                 h["hits"].append(dict(src="BZ-" + s, t_hud=k["hp_t"], onset={"t": k["t"]} if k["t"] else None, size=-k["size"],
                                       place_at_onset=k["place"], toucher=None, by="mv_g_events.knockbacks"))
-            hj.write_text(json.dumps(h), encoding="utf-8")
+            tmp = hj.with_suffix(".tmp")
+            tmp.write_text(json.dumps(h), encoding="utf-8")
+            for _ in range(50):                              # another agent may be reading it
+                try:
+                    tmp.replace(hj)
+                    break
+                except PermissionError:
+                    time.sleep(0.1)
         _DONE.add(s)
 
 
