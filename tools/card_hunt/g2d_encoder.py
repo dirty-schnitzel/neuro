@@ -1,15 +1,16 @@
 """PLAN-card-hunt G2d's first row, on a stand-in card: the card program's observing loop (`serve_card`, 30 looks a
 second, the real Maps / CardPerceiver on the GPU, the real window finder) with and without the card recorder's encoder
-(`CardVideo` fed on the card reader's thread exactly as `record_card`'s `tape()` does: put + crc32 for every frame).
+(since PLAN-card-hunt step 4: `CutVideo`, the game window's K, fed on the card reader's thread exactly as `CardTape.tap`
+does: the cut, its crc32 and the put for every frame; before: the whole desktop's `CardVideo`).
 
     python tools/card_hunt/g2d_encoder.py [--rec DIR] [--start N] [--order A,B,A,B] [--seconds 120] [--out DIR]
 
 The stand-in card: 600 frames of a card recording (`--rec`, frames `--start` .. +599 of frames_0000.mkv, decoded once
 into RAM as the card's YUYV bytes) played ping-pong (0..599, 598..1, ...) at 60 a second from a timed generator, its
 first 300 frames back-dated (the card's rate known at once; they are NOT given to the encoder, which takes only the timed
-frames, as a real recording's would come). Arms: A no encoder; B CardVideo as it starts today (its ffmpeg child inherits
-this process' affinity); C the same with the ffmpeg process' affinity set to the cores the perception does not use
-(the efficiency cores). The process is set up as `serve` is: procperf.prefer_performance(), sys.setswitchinterval(0.0005),
+frames, as a real recording's would come). Arms: A no encoder; B the writer as it starts today (its ffmpeg child inherits
+this process' affinity); C the cut and its CRC only (no encoder); D the encoder only, fed K cut beforehand (PLAN-card-hunt
+step 4: which half of B costs the looks). (Step 2d's arm C, the old writer's ffmpeg on the efficiency cores, went with that writer.) The process is set up as `serve` is: procperf.prefer_performance(), sys.setswitchinterval(0.0005),
 the character Neuralz. One process, one Maps for every arm (loaded once). Each arm -> OUT/<i>_<arm>/ (the run folder of
 serve_card, the encoder's folder video/ whose frames_*.mkv are deleted after the read-back check), OUT/summary.json.
 CPU load: GetSystemTimes and per-logical-processor times (NtQuerySystemInformation) over each arm; the ffmpeg's and this
@@ -109,28 +110,48 @@ def source_gen(frames, live: dict):
         i += 1
 
 
-def run_arm(arm, k, frames, cfg, maps, seconds, out, cpus):
+def run_arm(arm, k, frames, cfg, maps, seconds, out, cpus, at=None):
     from neuro.card import source
     from neuro.card.live import serve_card
-    from neuro.card.record import CardVideo
+    from neuro.card.record import CutVideo
     d = out / f"{k}_{arm}"
     d.mkdir(parents=True, exist_ok=True)
     live, crcs, video, info, tap = {}, [], None, {"arm": arm, "repeat": k}, []
     t0 = time.perf_counter()
-    if arm in ("B", "C"):
-        video = CardVideo(d / "video")
+    if arm == "C":                                           # the cut and its CRC alone, no encoder
+        from neuro.card.space import k_of
+
+        def tape(n, t, f):
+            if t < live.get("t", 1e18):
+                return
+            crcs.append(zlib.crc32(k_of(source.as_frame(f), *at)))
+        tap.append(tape)
+    if arm == "D":                                           # the encoder alone, fed K cut beforehand
+        from neuro.card.space import k_of
+        from neuro.runtime.video import VideoWriter
+        ks = [k_of(source.as_frame(f), *at) for f in frames[:120]]
+        video = VideoWriter(d / "video")
+        h = k32.OpenProcess(PROCESS_ALL, False, video.proc.pid)
+        video.i, video.crcs = 0, [zlib.crc32(k) for k in ks]
+
+        def tape(n, t, f):
+            if t < live.get("t", 1e18):
+                return
+            video.put(ks[video.i % len(ks)], video.i, t - t0)
+            video.i += 1
+        tap.append(tape)
+    if arm == "B":
+        video = CutVideo(d / "video")                        # (PLAN-card-hunt step 4: the game window's K, cut)
+        video.place(0.0, at)
         h = k32.OpenProcess(PROCESS_ALL, False, video.proc.pid)
         info["ffmpeg_affinity_inherited"] = hex(affinity(h))
         info["ffmpeg_priority_class"] = hex(k32.GetPriorityClass(h))
-        if arm == "C":
-            info["set_ok"] = bool(k32.SetProcessAffinityMask(h, E_MASK))
         info["ffmpeg_affinity"] = hex(affinity(h))
 
-        def tape(n, t, f):                                   # record_card's tape(), from the first timed frame on
+        def tape(n, t, f):                                   # CardTape.tap's cut, from the first timed frame on
             if t < live.get("t", 1e18):
                 return
-            video.put(source.as_frame(f), len(crcs), t - t0)
-            crcs.append(zlib.crc32(f))
+            video.cut(t - t0, f)
         tap.append(tape)
 
     class TapReader(Reader):                                 # the tap after serve_card's own, on the reader's thread
@@ -156,8 +177,9 @@ def run_arm(arm, k, frames, cfg, maps, seconds, out, cpus):
         meta = video.close()
         info["ffmpeg_cpu_s_per_s"] = round(proc_times(h) / (w1 - w0), 2)
         info["video"] = {x: meta.get(x) for x in ("frames", "dropped", "queue_max", "error", "put_ms", "bytes")}
-        info["video"]["given"] = len(crcs)
-        info["readback"] = check(d / "video", crcs)
+        info["video"]["given"] = video.i
+        info["readback"] = check(d / "video", video.crcs if arm == "B" else
+                                  [video.crcs[i % len(video.crcs)] for i in range(video.i)])
         for p in (d / "video").glob("frames_*.mkv"):
             p.unlink()
         k32.CloseHandle(h)
@@ -178,20 +200,16 @@ def run_arm(arm, k, frames, cfg, maps, seconds, out, cpus):
 
 
 def check(vdir: Path, crcs, n: int = 120) -> dict:
-    """The first `n` frames of the video against the CRCs given (the read-back of record --card), and its frame count."""
-    import av
+    """The first `n` frames of the video (K, tools/perc/frames.py) against the CRCs given, read in order."""
+    sys.path.insert(0, str(ROOT / "tools" / "perc"))
+    import frames as fr
     files = sorted(vdir.glob("frames_*.mkv"))
     if not files:
         return {"files": 0}
-    from neuro.card.record import yuyv_of
-    ok, total = 0, 0
-    with av.open(str(files[0])) as c:
-        s = c.streams.video[0]
-        total = s.frames
-        for i, f in enumerate(c.decode(s)):
-            if i >= n:
-                break
-            ok += zlib.crc32(np.ascontiguousarray(yuyv_of(f)).tobytes()) == crcs[i]
+    v = fr.Video(vdir)
+    ok = sum(int(zlib.crc32(np.ascontiguousarray(v.frame(i))) == crcs[i]) for i in range(min(n, len(crcs), len(v))))
+    total = len(v)
+    v.close()
     return {"files": len(files), "checked": min(n, len(crcs)), "crc_match": ok, "stream_frames": int(total)}
 
 
@@ -229,7 +247,7 @@ def main():
                "procperf": said, "python_affinity": hex(affinity(me)), "cpu_classes": cls, "E_mask": hex(E_MASK),
                "bot_fps": cfg.perception.bot_fps, "arms": []}
     for k, arm in enumerate(a.order.split(",")):
-        info = run_arm(arm.strip(), k, frames, cfg, maps, a.seconds, a.out, len(cls))
+        info = run_arm(arm.strip(), k, frames, cfg, maps, a.seconds, a.out, len(cls), at)
         summary["arms"].append(info)
         (a.out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
         print(json.dumps({x: info.get(x) for x in ("arm", "late_pct", "video", "cpu_load_pct")}, default=str)[:600])

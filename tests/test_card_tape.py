@@ -4,14 +4,19 @@ gap, the keys of the board with their owner, `bot` on a recording a hunt ran in,
 clip of its own, or a note in the running recording, ended once its window is gone; F5 / F6 by the hook. The tape alone
 on frames handed to it, then the program on M4b's stand-ins (tests/test_card_hunt.py's `serve`)."""
 import json
+import sys
 import threading
 import time
 import zlib
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 from neuro.card import record, source
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "perc"))
+import frames  # noqa: E402
 from neuro.card.hands import KINDS, check_board
 from neuro.leonardo import CODES
 from test_card_hands import Q, press, program, rig
@@ -47,20 +52,21 @@ def lines(path):
 
 
 def complete(out, n_frames=None):
-    """A recording's files read back: every frame's bytes = its CRC, frames.jsonl numbered 0.. without a gap or a drop,
-    the video closed with as many frames."""
+    """A recording's files read back: every frame's picture (the game window's K, PLAN-card-hunt step 4) = its CRC,
+    frames.jsonl numbered 0.. without a gap or a drop, the video closed with as many frames."""
     fr = lines(out / "frames.jsonl")
     assert [r["n"] for r in fr] == list(range(len(fr))) and not [r for r in fr if r.get("drop")]
     video = json.loads((out / "video.json").read_text(encoding="utf-8"))
     crc = np.load(out / "crc.npy")
     assert video["closed"] and video["frames"] == len(fr) == len(crc) and not video["error"], video
+    assert video["kind"] == "card" and video["picture"] == "K" and (video["w"], video["h"]) == (1366, 768)
     if n_frames is not None:
         assert len(fr) == n_frames
-    tape = record.Tape(out)
+    v = frames.Video(out)
     for i in sorted({0, len(fr) // 2, len(fr) - 1}):
-        raw = tape.raw(i // video["chunk"], i % video["chunk"])
-        assert raw is not None and zlib.crc32(raw.tobytes()) == crc[i], i
-    tape.close()
+        k = v.frame(i)
+        assert k is not None and zlib.crc32(k) == crc[i], i
+    v.close()
     num = json.loads((out / "numbers.json").read_text(encoding="utf-8"))
     assert num["video"]["dropped"] == 0
     return fr, json.loads((out / "session.json").read_text(encoding="utf-8"))
@@ -104,7 +110,9 @@ def test_a_recording_spans_a_hunt_control_and_the_window_lost_and_found_without_
     fr, ses = complete(out, 120)
     w = lines(out / "window.jsonl")
     assert w[0] == {"n": 0, "t": 0.0, "x": 100, "y": 50}            # where it is at the start
-    assert [x["n"] for x in w[1:]] == [60, 70] and w[1]["lost"] and (w[2]["x"], w[2]["y"]) == (300, 90)
+    assert [x["n"] for x in w[1:]] == [61, 71] and w[1]["lost"] and (w[2]["x"], w[2]["y"]) == (300, 90)
+    assert [(r["at"], bool(r.get("lost"))) for r in (fr[60], fr[61], fr[70], fr[71])] == \
+        [([100, 50], False), ([100, 50], True), ([100, 50], True), ([300, 90], False)]    # from the next frame cut on
     assert [h["n"] for h in ses["hunts"]] == [4, 5] and ses["hunts"][0]["t"][0] == 0.0
     assert all(h["t"][1] is not None for h in ses["hunts"]) and ses["hunts"][0]["status"] == "stopped by F8"
     assert len(ses["controls"]) == 1 and ses["controls"][0][1] > ses["controls"][0][0]
@@ -112,8 +120,34 @@ def test_a_recording_spans_a_hunt_control_and_the_window_lost_and_found_without_
     assert out.parent == tmp_path / "card" and out.name.endswith("_card")
 
 
+def test_the_window_lost_over_the_limit_ends_the_recording_complete_and_says_why(tmp_path):
+    """C11's answer 2 (the user, 2026-12-22): a portal's short loss goes on, a loss over 5 s ends it as Rec stop would."""
+    clock, finder = Clock(), Finder(None)
+    tape, said = make(tmp_path, clock=clock, finder=finder, lost_s=5.0)
+    assert tape.start()
+    t0, n = clock.t, 0
+    for k in range(400):                                 # 60 a second
+        t = t0 + k / 60
+        if k == 30:
+            tape.moved(n, t, None)                       # a portal ...
+        if k == 45:
+            tape.moved(n, t, (100, 50))                  # ... 0.25 s
+        if k == 60:
+            tape.moved(n, t, None)                       # the Cash Shop
+        n += 1
+        tape.tap(n, t, pic(k))
+        if not tape.on:
+            break
+    assert k == 60 + 5 * 60 + 1 and not tape.on          # the first frame over 5 s ends it
+    for th in tape._closing:
+        th.join()
+    fr, ses = complete(tape.done[0], 361)
+    assert "not seen for 5 s" in ses["ended"] and any("recording ended: the game window was not seen" in x for x in said)
+    assert sum(1 for r in fr if r.get("lost")) == 15 + 301
+
+
 def test_with_no_hunt_in_it_a_recording_has_no_bot_label_and_keeps_its_own(tmp_path):
-    tape, said = make(tmp_path)
+    tape, said = make(tmp_path, finder=Finder(None))
     assert tape.start(labels=["ui-recording"])
     for k in range(10):
         tape.tap(k + 1, time.perf_counter(), pic(k))
@@ -124,7 +158,7 @@ def test_with_no_hunt_in_it_a_recording_has_no_bot_label_and_keeps_its_own(tmp_p
 
 def test_the_boards_keys_go_in_with_their_owner_and_an_all_up_or_the_end_lets_go(tmp_path):
     clock = Clock()
-    tape, said = make(tmp_path, clock=clock)
+    tape, said = make(tmp_path, clock=clock, finder=Finder(None))
     tape.board({"t": 99.0, "op": "D", "a": CODES["left"], "by": "bot"})       # before Record: not this recording's
     tape.start()
     t0 = clock.t
@@ -154,7 +188,7 @@ def test_the_boards_keys_go_in_with_their_owner_and_an_all_up_or_the_end_lets_go
 
 def test_a_lie_detector_with_nothing_recording_gets_its_own_clip_until_its_window_is_gone(tmp_path):
     clock = Clock()
-    tape, said = make(tmp_path, clock=clock, gone_s=2.0, max_s=60.0)
+    tape, said = make(tmp_path, clock=clock, gone_s=2.0, max_s=60.0, finder=Finder(None))
     tape.lie_seen(False)
     assert tape._r is None
     tape.lie_seen(True)                                   # the first look that sees it
@@ -184,7 +218,7 @@ def test_a_lie_detector_with_nothing_recording_gets_its_own_clip_until_its_windo
 
 def test_a_lie_detector_during_the_users_recording_goes_into_it(tmp_path):
     clock = Clock()
-    tape, said = make(tmp_path, clock=clock, gone_s=1.0)
+    tape, said = make(tmp_path, clock=clock, gone_s=1.0, finder=Finder(None))
     tape.start()
     for i in range(12):
         tape.tap(i + 1, clock.t, pic(i))

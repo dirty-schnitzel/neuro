@@ -158,12 +158,13 @@ class VideoWriter:
                 return
 
     def put(self, frame, n: int, t: float, cursor=None, wait: bool = False, buttons: int = 0, cut: bool = False,
-            dark: bool = False) -> bool:
+            dark: bool = False, more: dict | None = None) -> bool:
         """Queue frame number `n` (seen at `t` s) for the video; never waits. False = dropped (the queue is full or
         the encoder stopped): frames.jsonl says so and the video goes on without it. `wait` (copying a recording,
         nothing live): a full queue is waited for instead. `cursor` / `buttons`: the mouse at this frame (its place
         in frame pixels; the buttons held as bits, runtime/session.py BUTTONS). `cut`: a new piece begins with
-        this frame (with the next one in the video when this one is dropped); `dark`: it is a loading screen's."""
+        this frame (with the next one in the video when this one is dropped); `dark`: it is a loading screen's.
+        `more`: fields of the writer's own for the frame's line (a card recording: where the window was cut)."""
         t_in = time.perf_counter()
         ok = self.error is None and frame.shape == self.shape and frame.flags.c_contiguous
         cut = cut or self._cut
@@ -184,7 +185,8 @@ class VideoWriter:
         held = f', "b": {buttons}' if buttons else ""
         mark = (', "d": 1' if dark else "") + (', "cut": 1' if cut and ok else "")
         drop = "" if ok else ', "drop": true'
-        self._index.write(f'{{"n": {n}, "t": {t:.4f}{cur}{held}{mark}{drop}}}\n')
+        own = "".join(f", {json.dumps(k)}: {json.dumps(v)}" for k, v in more.items()) if more else ""
+        self._index.write(f'{{"n": {n}, "t": {t:.4f}{cur}{held}{mark}{own}{drop}}}\n')
         took = time.perf_counter() - t_in
         self.puts, self.put_s, self.put_max = self.puts + 1, self.put_s + took, max(self.put_max, took)
         return ok
