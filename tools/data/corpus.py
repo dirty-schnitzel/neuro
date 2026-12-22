@@ -145,9 +145,11 @@ or one whose recorder was killed: cut by the minimap (step 2 above) and written 
 **A capture card recording** (the second PC's game: `record --card`, the card program's Record; PLAN-card-hunt step
 4, from the bank's card/) holds the game window as the card picture K (neuro/card/space.py: Y, U, V where B, G, R go;
 video.json `kind` "card", `picture` "K"; frames.jsonl `at` = where the window was cut, its column's parity). It is filed
-like any other: cut by the minimap - looked at on K made back into BGR (tools/perc/frames.py `picture`), as the card
-program names its map (no log decides: its log is the program's, of every hunt) - and written again as K; a loading
-screen inside a stay is K's black (`card_dark`). Its manifest lines say `source` "card" and `by` "card", sessions/
+like any other: the minimap is looked at on K made back into BGR (tools/perc/frames.py `picture`), as the card
+program names its map (no log decides: its log is the program's, of every hunt); its writer cut it at its loading
+screens as `record` does (K's black: `card_dark`), so from card/ as from incoming/ its files are MOVED into the stays and
+the original is removed (`arrived`); elsewhere, or a recording of before, it is cut by the minimap and written again as
+K. Its manifest lines say `source` "card" and `by` "card", sessions/
 keeps its window.jsonl, the class and level and the Lie Detector are read on the BGR made back. Tools take such a stay
 only when they read K (`clip(..., card=True)`). A recording of the whole desktop (before 2026-12-22) is refused:
 tools/card_hunt/refile_card.py cuts it first.
@@ -1066,9 +1068,16 @@ def _sheet(tiles: list, line: dict, path: Path) -> None:
         buf.tofile(str(path))
 
 
+def arrived(run: Path) -> bool:
+    """Is the recording where recordings wait to be filed - incoming/, or card/ (the capture card's, PLAN-card-hunt
+    step 4)? Only such an original is moved / removed by its filing."""
+    return run.parent in ((root() / "incoming").resolve(), (root() / "card").resolve())
+
+
 def card_dark(k: np.ndarray) -> bool:
-    """`is_dark` on the card picture K: the brightness channel at the card's black (16) - its colour sits at 128."""
-    return float(k[::16, ::16, 0].mean()) < 16 + DARK
+    """`is_dark` on the card picture K (neuro/card/space.py `black`)."""
+    from neuro.card.space import black
+    return black(k, DARK)
 
 
 def file_stay(src: Path, rows: list, line: dict, bound: tuple, index: list, keys: list, one_map: bool,
@@ -1180,7 +1189,8 @@ def move_stay(src: Path, rows: list, line: dict, bound: tuple, fs: list, meta: d
     (dest / "video.json").write_text(json.dumps(
         {"v": 1, "w": meta["w"], "h": meta["h"], "fps": meta["fps"], "gop": meta.get("gop"), "chunk": meta["chunk"],
          "pattern": stem + "_%03d.mkv", "counts": counts, "frames": sum(counts), "closed": True, "by": "corpus",
-         "seg": line["seg"], "moved": True, "cmd": meta.get("cmd")}, indent=1), encoding="utf-8")
+         "seg": line["seg"], "moved": True, "cmd": meta.get("cmd"),
+         **{k: meta[k] for k in ("kind", "picture") if k in meta}}, indent=1), encoding="utf-8")   # (a card's: K)
     lo, hi = rows[fa][0], rows[fb][0]
     with open(dest / "frames.jsonl", "w", encoding="utf-8") as f:
         for r in index:
@@ -1199,6 +1209,7 @@ def move_stay(src: Path, rows: list, line: dict, bound: tuple, fs: list, meta: d
         for i in sorted({on + round(j * (n_on - 1) / 8) for j in range(9)}):
             g = v.frame(i - fa)
             if g is not None:
+                g = fr.card_bgr(g) if meta.get("kind") == "card" else g
                 tiles.append((rows[i][0], rows[i][2], cv2.resize(g, (455, 256), interpolation=cv2.INTER_AREA)))
     finally:
         v.close()
@@ -1429,7 +1440,7 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
             if d.exists():
                 raise Problem(f"{d} exists already")
     made, shown, proofs, moved, t0 = [], [], [], [], time.perf_counter()
-    move = bool(files) and not keep and run.parent == (root() / "incoming").resolve()
+    move = bool(files) and not keep and arrived(run)
     reader = ThreadPoolExecutor(1)                           # a stay is read back while the next one is written
     try:
         if move:                                             # (let go of the recording's files: they are moved)
@@ -1494,9 +1505,9 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
         lie_sections([ses], say=say)
     except Problem as e:                                     # (the recording is filed all the same: `lie` redoes it)
         say(f"  the Lie Detector sections were NOT made: {e}")
-    if not keep and run.parent == (root() / "incoming").resolve():
+    if not keep and arrived(run):
         _remove(run)
-        say("  the original in incoming/ is removed: every frame of it is in a stay")
+        say(f"  the original in {run.parent.name}/ is removed: every frame of it is in a stay")
         log = root() / "work" / "filing" / f"{ses}.log"      # (what `record` kept of this filing: in sessions/ now)
         if log.exists() and (root() / "sessions" / ses).is_dir():
             shutil.copy2(log, root() / "sessions" / ses / "filing.log")

@@ -134,13 +134,17 @@ def test_nothing_is_written_before_the_window_is_seen_and_a_window_never_seen_en
 
 
 # ============================================================================== the bank
-def card_recording(run: Path, n: int = 180, at=None, facts=None):
-    """A card recording as the card program writes it now: the fixture frames cut where the window is, at 60 a second."""
+BLACK = np.tile(np.array([16, 128], np.uint8), (1080, 1920, 1))     # the card's frame of a loading screen
+
+
+def card_recording(run: Path, n: int = 180, at=None, facts=None, black=()):
+    """A card recording as the card program writes it now: the fixture frames cut where the window is, at 60 a second;
+    the frames `black` a loading screen's."""
     raw, where = real()
     v = record.CutVideo(run, chunk=120, note={"by": "the card program"})
     v.place(0.0, at or where)
     for i in range(n):
-        assert v.cut(i / 60, raw[i % len(raw)])
+        assert v.cut(i / 60, BLACK if i in black else raw[i % len(raw)])
     v.close()
     (run / "keys.jsonl").write_text(json.dumps({"t": 0.5, "key": "q", "down": True, "owner": "user"}) + "\n")
     (run / "session.json").write_text(json.dumps(facts or {"v": 2, "by": "serve --card --arduino", "labels": ["ui-recording"],
@@ -152,7 +156,7 @@ def card_recording(run: Path, n: int = 180, at=None, facts=None):
 @needs_encoder
 @needs_fixture
 def test_add_files_a_card_recording_under_its_map_with_source_card_and_it_reads_back_by_its_crc(home):
-    run = home / "incoming" / "20261222_101349_card"
+    run = home / "card" / "20261222_101349_card"                # (where the card's recordings are written)
     card_recording(run)
     crc = np.load(run / "crc.npy")
     (line,) = corpus.add(run, say=lambda s: None)
@@ -191,11 +195,11 @@ def test_a_whole_desktop_recording_is_cut_filed_proven_and_only_then_deleted(hom
     sys.path.insert(0, str(ROOT / "tools" / "card_hunt"))
     import refile_card
     raw, at = real()
-    pics = [raw[i % len(raw)] for i in range(180)]
+    pics = [raw[i % len(raw)] for i in range(240)]
     run = old_recording(tmp_path / "card" / "20261222_101349_card", pics,
                         [{"n": 0, "t": 0.0, "x": at[0], "y": at[1]}, {"n": 60, "t": 3.0, "lost": True},
                          {"n": 170, "t": 8.5, "x": at[0], "y": at[1]}], chunk=18000, gop=120)
-    (run / "frames.jsonl").write_text("".join(json.dumps({"n": i, "t": round(i * 0.05, 4)}) + "\n" for i in range(180)))
+    (run / "frames.jsonl").write_text("".join(json.dumps({"n": i, "t": round(i * 0.05, 4)}) + "\n" for i in range(240)))
     np.save(run / "crc.npy", np.array([zlib.crc32(np.ascontiguousarray(p)) for p in pics], np.uint32))
     (run / "session.json").write_text(json.dumps({"v": 2, "by": "record --card", "labels": ["window-loss"],
                                                   "epoch": 1797000000.0}))
@@ -204,17 +208,46 @@ def test_a_whole_desktop_recording_is_cut_filed_proven_and_only_then_deleted(hom
     monkeypatch.setattr(sys, "argv", ["refile_card.py", str(run), "--work", str(work), "--delete"])
     refile_card.main()
     r = json.loads((work / "refile.json").read_text(encoding="utf-8"))["20261222_101349_card"]
-    assert r["crc_bad"] == 0 and r["crc_checked"] == 180
+    assert r["crc_bad"] == 0 and r["crc_checked"] == 240
     assert r["not_filed"] == {"before the window was found": 0, "a loss over 5 s": 9}       # t 8.05 .. 8.45
-    assert [p["frames"] for p in r["pieces"]] == [[0, 160], [170, 179]]
+    assert [p["frames"] for p in r["pieces"]] == [[0, 160], [170, 239]]
     assert all(p["proof"]["bad"] == 0 and p["proof"]["all"] for p in r["pieces"])
     assert r["proper"] and r["deleted"] and not run.exists() and not any(work.glob("*_card"))
     lines = corpus.load()
     assert len(lines) == 2 and len({l["session"] for l in lines}) == 2   # (each piece its own session)
     assert all(l["map"] == HHG2 and l["source"] == "card" and "window-loss" in l["labels"] for l in lines)
-    second = next(l for l in lines if l["t"][0] == 0.0 and l["n_file"] == 10)
+    second = next(l for l in lines if l["t"][0] == 0.0 and l["n_file"] == 70)
     keys = (home / second["path"] / "keys.jsonl").read_text(encoding="utf-8")
     assert json.loads(keys)["t"] == pytest.approx(0.2)                  # 8.7 s of the original = 0.2 s of its piece
+
+
+@needs_encoder
+@needs_fixture
+def test_a_card_recording_through_a_portal_is_cut_at_its_loading_screen_and_filed_by_moving_its_files(home, monkeypatch):
+    """As `record` does on the host: K's black frames are marked, the next map's files begin at the 4th of them, and
+    filing moves the files into one stay per map (no frame written again), the original removed from card/."""
+    from test_corpus import _maps
+    run = home / "card" / "20261222_002159_card"
+    card_recording(run, n=300, black=range(100, 112))
+    rows = lines(run / "frames.jsonl")
+    meta = json.loads((run / "video.json").read_text(encoding="utf-8"))
+    assert meta["pieces"] and meta["counts"] == [103, 120, 77]                   # the 4th black frame begins the 2nd file
+    assert [r["n"] for r in rows if r.get("d")] == list(range(100, 112)) and [r["n"] for r in rows if r.get("cut")] == [103]
+    crc = np.load(run / "crc.npy")
+    _maps(monkeypatch, HHG2, 10001010)
+    a, b = corpus.add(run, say=lambda s: None)
+    assert (a["map"], b["map"]) == (HHG2, 10001010) and a["source"] == b["source"] == "card"
+    assert a["frames"] == [0, 69] and b["frames"][0] == 142     # (FADE_S: 0.5 s of fading off each side) and a["n_file"] + b["n_file"] == 300
+    assert not run.exists()
+    for l in (a, b):
+        d = home / l["path"]
+        assert json.loads((d / "video.json").read_text(encoding="utf-8"))["moved"]
+        rs = [r for r in lines(d / "frames.jsonl") if not r.get("drop")]
+        v = fr.Video(d)
+        try:
+            assert fr.is_card(d) and all(zlib.crc32(v.frame(i)) == crc[r["n"]] for i, r in enumerate(rs))
+        finally:
+            v.close()
 
 
 @needs_encoder
@@ -224,12 +257,12 @@ def test_two_recordings_begun_in_one_minute_as_long_get_stays_named_to_the_secon
     and the second one was refused ("exists already"). On a clash the name carries the seconds too."""
     facts = {"v": 2, "by": "serve --card --arduino", "labels": ["ui-recording"], "kind": "card"}
     a, b = home / "incoming" / "20261220_193529_card", home / "incoming" / "20261220_193536_card"
-    card_recording(a, n=40, facts={**facts, "epoch": datetime(2026, 12, 20, 19, 35, 29).timestamp()})
-    card_recording(b, n=40, facts={**facts, "epoch": datetime(2026, 12, 20, 19, 35, 36).timestamp()})
+    card_recording(a, n=70, facts={**facts, "epoch": datetime(2026, 12, 20, 19, 35, 29).timestamp()})
+    card_recording(b, n=70, facts={**facts, "epoch": datetime(2026, 12, 20, 19, 35, 36).timestamp()})
     (la,) = corpus.add(a, say=lambda s: None)
     (lb,) = corpus.add(b, say=lambda s: None)
-    assert la["stay"] == "2026-12-20_1935_ui-recording_traveling_0m00s_s00"
-    assert lb["stay"] == "2026-12-20_193536_ui-recording_traveling_0m00s_s00"
+    assert la["stay"] == "2026-12-20_1935_ui-recording_traveling_0m01s_s00"
+    assert lb["stay"] == "2026-12-20_193536_ui-recording_traveling_0m01s_s00"
     assert lb["path"].endswith("/" + lb["stay"]) and (home / lb["path"] / "stay.json").exists()
     assert json.loads((home / lb["path"] / "stay.json").read_text(encoding="utf-8")) == lb
 

@@ -49,7 +49,7 @@ import numpy as np
 
 from ..config import Perception
 from ..runtime import session
-from ..runtime.video import VideoWriter
+from ..runtime.video import DARK_RUN, VideoWriter
 from . import source, space
 from ..dash.channel import PREFIX
 from .keys import Announce
@@ -63,7 +63,9 @@ class CutVideo(VideoWriter):
     clip in the card program): every card frame cut to the game window - the card picture K of `space.k_of(frame, x, y)`,
     (768, 1366, 3) uint8, Y, U, V in the places of B, G, R - into runtime/video.py's lossless video, as a host recording
     holds its BGR frames, so `corpus.py add` files it like one (tools/perc/frames.py reads K back; video.json: kind
-    "card", picture "K"). Not thread-safe: its caller serializes `place` and `cut` (the finder's and the reader's threads).
+    "card", picture "K"). Like `record`, it starts a new video file at each loading screen (K's black, `space.black`;
+    frames.jsonl "d", "cut"; video.json "pieces"), so filing it moves its files. Not thread-safe: its caller serializes
+    `place` and `cut` (the finder's and the reader's threads).
       place(t, at)  where the window is from the next frame on: `at` = (x, y) seen there, None = not seen - the cut goes on
                     at the last place (a portal's fade, a menu; `held`: the place to take when none is known yet), and a
                     window not seen for over `lost_s` ends the recording (`cut` says so). window.jsonl: one line each,
@@ -77,8 +79,9 @@ class CutVideo(VideoWriter):
     def __init__(self, out: Path, gop: int = 120, chunk: int = 60 * 300, note: dict | None = None,
                  lost_s: float | None = None, ffmpeg: str = "ffmpeg"):
         super().__init__(out, w=space.W, h=space.H, fps=60, gop=gop, chunk=chunk, ffmpeg=ffmpeg,
-                         note={"kind": "card", "picture": "K", **(note or {})})
+                         note={"kind": "card", "picture": "K", "pieces": True, **(note or {})})
         self.lost_s = Perception().rec_lost_s if lost_s is None else lost_s
+        self.black = 0                                    # K's black frames in a row (a loading screen: space.black)
         self.at = None                                    # where the window is cut
         self.since = None                                 # not seen since (the recording's clock); None: seen
         self.i, self.crcs, self.arrivals, self.why = 0, [], [], None
@@ -112,7 +115,10 @@ class CutVideo(VideoWriter):
         k = space.k_of(source.as_frame(raw), *self.at)
         self.crcs.append(zlib.crc32(k))                   # (zlib lets the GIL go meanwhile)
         self.arrivals.append(t)
-        self.put(k, self.i, t, wait=self.wait, more={"at": list(self.at), **({"lost": 1} if self.since is not None else {})})
+        dark = space.black(k)                             # a loading screen: as `record` does, the next map's files
+        self.black = self.black + 1 if dark else 0        # begin at its DARK_RUN-th black frame (corpus.py moves them)
+        self.put(k, self.i, t, wait=self.wait, cut=self.black == DARK_RUN, dark=dark,
+                 more={"at": list(self.at), **({"lost": 1} if self.since is not None else {})})
         self.i += 1
         return True
 

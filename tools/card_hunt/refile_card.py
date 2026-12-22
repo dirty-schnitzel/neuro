@@ -2,20 +2,21 @@
 capture card recording of the WHOLE desktop (`record --card` / the card program's Record before step 4) cut to the game
 window and filed into the bank like a recording made today, its original deleted only once every frame filed is proven.
 
-    python tools/card_hunt/refile_card.py REC [REC ...] [--work DIR] [--unknown] [--delete] [--dry]
+    python tools/card_hunt/refile_card.py REC [REC ...] [--work DIR] [--unknown] [--delete] [--dry]   (WORK: refile.json)
 
 Per recording REC (video.json kind "card" of 1920x1080, closed):
  1. its frames read in order (the lossless 4:2:2 files, neuro/card/record.py Tape) - each one's CRC checked against the
     recording's own crc.npy (what the card sent) - and cut where its window.jsonl places the window, by the one writer
-    (record.CutVideo: K, `at`, a short loss cut at the last place) into WORK/<date_time of its first frame>_card - a
-    recording as the card program writes one now. A loss over Perception.rec_lost_s (5 s) ends a piece; the rest is the
+    (record.CutVideo: K, `at`, a short loss cut at the last place) into incoming/<date_time of its first frame>_card - a
+    recording as the card program writes one now, cut at its loading screens - in the bank's incoming/, so filing moves its
+    files (no second copy: the space it needs is the original's and one copy). A loss over Perception.rec_lost_s (5 s) ends a piece; the rest is the
     next piece (the user: "20261222_002159_card: two, before and after the Cash Shop"). Frames before the window was first
     found, and those of a loss over 5 s, are not filed (no window to cut). session.json (+ `refiled_from`, the hunts' and
     Control's times moved to the piece's clock), keys.jsonl (the piece's time), log.txt go along.
  2. `corpus.py add` files each piece (`--unknown`: its stretches nobody could name too: the minimap covered or closed).
  3. the proof: every frame of every stay of the piece decoded in order; its CRC = the CRC of `space.k_of` of the
     original's frame (the piece's crc.npy, by frame n) - and every frame of the piece is in a stay.
- 4. `--delete`: only when 1-3 hold for every piece, the original and the pieces in WORK are deleted.
+ 4. when 1-3 hold for every piece, a piece filing left behind is deleted, and with `--delete` the original.
 -> WORK/refile.json: per recording its pieces, frames cut / not filed (why), the stays, the proof, deleted or not.
 `--dry`: step 1 only, and `add --dry` on each piece.
 """
@@ -84,7 +85,7 @@ def shift_facts(facts: dict, t0: float, t1: float, src: str, first: int, last: i
     return d
 
 
-def cut_recording(run: Path, work: Path, say) -> dict:
+def cut_recording(run: Path, pieces_to: Path, say) -> dict:
     """Step 1: the pieces of one whole-desktop recording -> {pieces: [...], not_filed: {...}, crc_bad}."""
     lost_s = Perception().rec_lost_s
     facts = json.loads((run / "session.json").read_text(encoding="utf-8")) if (run / "session.json").exists() else {}
@@ -136,7 +137,7 @@ def cut_recording(run: Path, work: Path, say) -> dict:
             continue
         if piece is None:
             start = datetime.fromtimestamp(epoch) + timedelta(seconds=t)
-            d = work / f"{start:%Y%m%d_%H%M%S}_card"
+            d = pieces_to / f"{start:%Y%m%d_%H%M%S}_card"
             if d.exists():
                 shutil.rmtree(d)
             piece = {"dir": d, "first": n, "last": n, "t0": t, "t1": t,
@@ -153,9 +154,8 @@ def cut_recording(run: Path, work: Path, say) -> dict:
     return out
 
 
-def proof(piece_dir: Path, lines: list) -> dict:
+def proof(crc, lines: list) -> dict:
     """Step 3: every stay's frames decoded in order against the piece's crc.npy (by frames.jsonl n)."""
-    crc = np.load(piece_dir / "crc.npy")
     got = {"stays": [l["seg"] for l in lines], "frames": 0, "bad": 0}
     for l in lines:
         d = corpus.stay_dir(l)
@@ -192,11 +192,12 @@ def main():
             continue
         t0 = time.perf_counter()
         print(f"{rec.name}: cutting {meta['frames']} frames", flush=True)
-        r = cut_recording(rec, work, lambda m: print(m, flush=True))
+        r = cut_recording(rec, corpus.root() / "incoming", lambda m: print(m, flush=True))
         r["cut_s"] = round(time.perf_counter() - t0, 1)
         ok = r["crc_bad"] == 0 and all(p["dropped"] == 0 and not p["error"] for p in r["pieces"])
         for p in r["pieces"]:
             d = Path(p["dir"])
+            crc = np.load(d / "crc.npy")                         # (filing moves the piece's files and removes it)
             try:
                 lines = corpus.add(d, dry=a.dry, unknown=a.unknown, say=lambda m: print(m, flush=True))
             except corpus.Problem as e:
@@ -207,15 +208,17 @@ def main():
                 p["filed"] = "dry"
                 continue
             p["filed"] = [l["path"] for l in lines]
-            p["proof"] = proof(d, lines)
+            p["proof"] = proof(crc, lines)
             ok = ok and p["proof"]["bad"] == 0 and p["proof"]["all"]
             print(f"  {d.name}: {p['proof']['frames']} filed frames read back, {p['proof']['bad']} differ from "
                   f"k_of of the original's frame; every frame in a stay: {p['proof']['all']}", flush=True)
         r["proper"] = bool(ok and r["pieces"] and not a.dry)
         r["deleted"] = False
-        if a.delete and r["proper"]:
+        if r["proper"]:                                          # (the pieces are copies on the way: the stays hold them)
             for p in r["pieces"]:
-                corpus._remove(Path(p["dir"]))
+                if Path(p["dir"]).exists():
+                    corpus._remove(Path(p["dir"]))
+        if a.delete and r["proper"]:
             corpus._remove(rec)
             r["deleted"] = True
         print(f"{rec.name}: {'filed properly' if r['proper'] else 'NOT filed properly'}"
