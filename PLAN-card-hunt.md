@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** card-hunt - DONE 2026-12-22 (approved 2026-12-20)
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-22 (the manager's wrap-up)
-- **Now:** every step done and filed; only the merge into `utility-build` is left, made by PLAN-utility step 3a's executor
+- **Updated:** 2026-12-22 (the manager: the merge found made)
+- **Now:** closed: every step done and filed; `card-hunt-build` (145ae8e) merged into `utility-build` 2026-12-22 (549e6f5) by step 3a's executor
 - **Running:** nobody
-- **Waiting on the user:** nothing (the merge: step 3a's executor, on the user's word 2026-12-22: "merging from executor")
-- **Blocked by:** the merge waits for step 3a's executor to commit its build in `utility-build`
+- **Waiting on the user:** nothing
+- **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** after the merge the plan is closed; what is left has no step here ("Decisions in force", "Left after the plan")
+- **Next:** nothing in this plan; what is left belongs to other plans ("Decisions in force", "Left after the plan")
 - **Touches other plans:** PLAN-utility: step 3's action items 1-2 (ghost approaches at mobs landing on the floor above: `combat._beyond`; a floor runs dry in ~25 s: its step 3), its live gates run on this program; PLAN-dashboard: 2c's and 2d's changes to its files, its step 5's card half needs the merge; PLAN-damage: the same brain files
 - **Done:** steps 1, 2, 2b, 2c, 2d, 3 (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
