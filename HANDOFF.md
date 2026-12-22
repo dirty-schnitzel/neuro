@@ -5,8 +5,8 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-22): PLAN-damage is DONE; PLAN-utility waits for the movement plan session; PLAN-card-hunt's step 3 waits for the dashboard's step 11 (running)
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: the movement plan session (Fable, max) -> its first step in place of PLAN-utility step 3 -> 4, 5 -> the live 2b-2, 2c -> 6, 7;** beside it PLAN-card-hunt (the hunt on the second PC) and the dashboard. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+## START HERE (2026-12-22): PLAN-card-hunt is DONE; PLAN-utility's step 3a (the Buff goal) merges it in; the movement plan session is measuring
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-utility step 3a (with the merge of `card-hunt-build`) and, beside it, the movement plan session (Fable, max; worktree `movement-plan`) -> its first step in place of PLAN-utility step 3 -> 4, 5 -> the live 2b-2, 2c -> 6, 7;** beside it the dashboard. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -21,14 +21,14 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-22 00:30)
+### The plans now (by `/director` from the status blocks, 2026-12-22 16:15)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | **DONE 2026-12-21** (D-1 to D-6; reports in `docs/plans/damage/`). Its findings go to PLAN-utility's 2b-2 | Nothing | 12-21 |
-| 4a | **PLAN-utility** (`utility-build`) | 1 to 2b-1c done, 2b-2's offline pass done. **Step 3 is redone with the movement code: the movement plan session waits to start** (`docs/prompts/movement-plan.md`) | Start it (footage welcome: 20-30 min of Beeperz on Line 1 <Area 1>); six small decisions; the Delinquent Rudolph | 12-21 20:23 |
+| 4a | **PLAN-utility** (`utility-build`) | To 2b-2's offline pass done. **Step 3a (the Buff goal) next**; its executor merges `card-hunt-build` first (a merge is in progress there). Step 3 waits for PLAN-movement | Start 3a; confirm its live run via the card; six small decisions; the Delinquent Rudolph | 12-22 16:07 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | First version and step 10 done. **Step 11 (the hole holds the game window) running, in `card-hunt-build`.** Then step 5's card half, 7, 8, 9 | Step 11's 2-minute `record --card`; merge `card-hunt-build` into `dashboard-build`; pause or end a hunt when the window is lost; a hung bot | 12-21 19:45 |
-| 4e | **PLAN-card-hunt** (`card-hunt-build`) | Steps 1, 2, 2b, 2c done. **Step 3 (the 10-minute hunt) waits for the dashboard's step 11** | Start step 3 after step 11; Neuralz's profile at Lucky Seven 9 to commit | 12-22 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | First version and step 10 done. Step 11 (the hole holds the game window): its report is committed (a4ea9b9), the block still says running. Then step 5's card half (after the merge into `utility-build`), 7, 8, 9 | Pause or end a hunt when the window is lost; a hung bot; merge `card-hunt-build` into `dashboard-build` | 12-22 |
+| 4e | **PLAN-card-hunt** (`card-hunt-build`) | **DONE 2026-12-22** (steps 1-3, G3 met; reports in `docs/plans/card-hunt/`). The merge into `utility-build` is made by PLAN-utility step 3a's executor | Nothing | 12-22 16:08 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
 
 ### The order after them
