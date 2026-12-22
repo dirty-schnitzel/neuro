@@ -7,6 +7,7 @@ card program names it), and its frames read back equal to the recording's CRCs. 
 import json
 import sys
 import zlib
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -214,6 +215,23 @@ def test_a_whole_desktop_recording_is_cut_filed_proven_and_only_then_deleted(hom
     second = next(l for l in lines if l["t"][0] == 0.0 and l["n_file"] == 10)
     keys = (home / second["path"] / "keys.jsonl").read_text(encoding="utf-8")
     assert json.loads(keys)["t"] == pytest.approx(0.2)                  # 8.7 s of the original = 0.2 s of its piece
+
+
+@needs_encoder
+@needs_fixture
+def test_two_recordings_begun_in_one_minute_as_long_get_stays_named_to_the_second(home):
+    """Three UI clips of 2026-12-20 19:35, each under a second: the same minute, labels and length gave one stay name,
+    and the second one was refused ("exists already"). On a clash the name carries the seconds too."""
+    facts = {"v": 2, "by": "serve --card --arduino", "labels": ["ui-recording"], "kind": "card"}
+    a, b = home / "incoming" / "20261220_193529_card", home / "incoming" / "20261220_193536_card"
+    card_recording(a, n=40, facts={**facts, "epoch": datetime(2026, 12, 20, 19, 35, 29).timestamp()})
+    card_recording(b, n=40, facts={**facts, "epoch": datetime(2026, 12, 20, 19, 35, 36).timestamp()})
+    (la,) = corpus.add(a, say=lambda s: None)
+    (lb,) = corpus.add(b, say=lambda s: None)
+    assert la["stay"] == "2026-12-20_1935_ui-recording_traveling_0m00s_s00"
+    assert lb["stay"] == "2026-12-20_193536_ui-recording_traveling_0m00s_s00"
+    assert lb["path"].endswith("/" + lb["stay"]) and (home / lb["path"] / "stay.json").exists()
+    assert json.loads((home / lb["path"] / "stay.json").read_text(encoding="utf-8")) == lb
 
 
 @needs_encoder

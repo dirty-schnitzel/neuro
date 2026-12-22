@@ -857,8 +857,9 @@ def given_labels(facts: dict) -> list:
     return out
 
 
-def stay_name(began: datetime, labels: list, seconds: float, k: int) -> str:
-    return "_".join([f"{began:%Y-%m-%d_%H%M}", *labels, length(seconds), f"s{k:02d}"])
+def stay_name(began: datetime, labels: list, seconds: float, k: int, to_the_second: bool = False) -> str:
+    return "_".join([f"{began:%Y-%m-%d_%H%M%S}" if to_the_second else f"{began:%Y-%m-%d_%H%M}", *labels, length(seconds),
+                     f"s{k:02d}"])
 
 
 def began_at(run: Path, facts: dict, meta: dict) -> datetime:
@@ -1377,6 +1378,10 @@ def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unkno
         l.update(char_fields(lambda i: fr.picture(run, rows[i][1], shift=0), s["i"][0], s["i"][1]))
         if card:
             l["source"] = "card"                             # its frames are the card picture K (frames.py)
+    for l in lines:                                          # two recordings begun in one minute, as long and with the
+        if stay_dir(l).exists():                             # same labels (short clips): the name to the second
+            l["stay"] = stay_name(datetime.fromisoformat(l["began"]), l["labels"], l["t"][1] - l["t"][0], l["k"], True)
+            l["path"] = f"{l['path'].rsplit('/', 1)[0]}/{l['stay']}"
     out = root() / "work" / "cuts" / ses
     if out.exists():
         _remove(out)                                         # (an earlier dry run's)
