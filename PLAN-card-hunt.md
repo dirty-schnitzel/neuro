@@ -1,17 +1,17 @@
 # PLAN-card-hunt: a hunt on the second PC - the card's perception, the utility brain and the Motor in one program
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** card-hunt - APPROVED 2026-12-20 (the user: "yes I approve 1-8 explicitely")
+- **Plan:** card-hunt - DONE 2026-12-22 (approved 2026-12-20)
 - **Home:** `card-hunt-build` (`.claude/worktrees/card-hunt-build`); `utility-build`'s copy stops at the approval
-- **Updated:** 2026-12-22 (the manager: step 2d filed)
-- **Now:** step 3 (the 10-minute hunt) waiting to start; steps 1-2d are done and filed
+- **Updated:** 2026-12-22 (the manager: step 3 filed, the plan done)
+- **Now:** every step done and filed; only the merge is left
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 3's executor 2. its hunt: 10 minutes, stars and potions, no Control, no game menu 3. after step 3: `card-hunt-build` merged into `utility-build` (decided)
-- **Blocked by:** nothing (PLAN-dashboard step 11's code is committed here; its gate's report is that plan's)
-- **Needs:** step 3: the card free, the board on its port, Neuralz on the y -325 floor, stars and potions for 10 minutes, the user 15 minutes
-- **Next:** step 3 (Opus, medium; "Session prompts"), then the merge into `utility-build`
-- **Touches other plans:** PLAN-dashboard (2c changes its files - stop rule 5's exception - and `card/live.py`: its step 5's card half can go on, 2c is done; 2c's kill at Exit answers its open question 2; its window once measured 3840x2160 for 5 s, cause not known: step-2c.md), PLAN-utility (its live gates run on this program), PLAN-damage (the same brain files), PLAN-motor and PLAN-card-perception (code reused; findings handed over)
-- **Done:** steps 1, 2, 2b, 2c, 2d (reports: `docs/plans/card-hunt/`)
+- **Waiting on the user:** 1. `card-hunt-build` merged into `utility-build` after PLAN-utility step 3a is done (the user, 2026-12-22) - on the user's word
+- **Blocked by:** the merge waits on PLAN-utility step 3a
+- **Needs:** nothing
+- **Next:** the merge into `utility-build` (the manager, on the user's word); step 3's action items are other plans'
+- **Touches other plans:** PLAN-utility: step 3's action items 1-2 (ghost approaches at mobs landing on the floor above: `combat._beyond`; a floor runs dry in ~25 s: its step 3), its live gates run on this program; PLAN-dashboard: 2c's and 2d's changes to its files, its step 5's card half needs the merge; PLAN-damage: the same brain files
+- **Done:** steps 1, 2, 2b, 2c, 2d, 3 (reports: `docs/plans/card-hunt/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -46,6 +46,7 @@
 - **Step 2d, accepted by the user, 2026-12-22** ("accepted"; the buttons: "everything worked great"): the live recording 92.7 s
   in place of 3 minutes. Character re-reads its file between hunts only at the next hunt (a fix proposed, not built). Step 2d's report.
 - **Step 2d, accepted by the user, 2026-12-22** ("accepted"; "everything worked great"): the live recording 92.7 s in place of 3 minutes. Found, not built: the card program reads the character file only at its start and at each hunt (the host: once a second between hunts) - proposed: `profile.Watcher` polled from `Panel.look`. A look costs ~23 ms on Henesys Hunting Ground II (p99 28-29). `docs/plans/card-hunt/step-2d.md`.
+- **Step 3, G3 met on every row, 2026-12-22:** 604 s of hunt on `neuro play`, no stop of the program's own. Its action items, none built (`docs/plans/card-hunt/step-3.md`): 1 ghost approaches at Slimes landing on the floor above (`Graph.place` gives an airborne mob our floor's node; `combat._beyond`) and 2 a floor runs dry in ~25 s - both PLAN-utility's; 3 L learns slowly (`late_weight` 6: ~15 jumps cannot move it) - to look at if `x_cast` matters; 4 the start line says "F7" when the dashboard's Hunt started it (`card/live.py:297`), cosmetic. **The merge into `utility-build` waits for PLAN-utility step 3a (the user, 2026-12-22: "I will tell you to merge after utility 3a is done").**
 - **Testing is minimal:** one gate a step, small n; a number is gated only when it decides a design choice.
 - **From PLAN-motor, standing:** the board's answer is no proof that a key arrived - the picture is; a key lost: stop and remind the user of the second
   PC's Device Manager setting first.
@@ -387,27 +388,5 @@ met; 0 overlaps in 4,009 commands, late ticks 5 of 5,590; the host: no decision 
 Filed 2026-12-22: moved word for word to `docs/plans/card-hunt/step-2d.md` (35 lines, sha256 b5d89581023a).
 G2d met but the 3-minute recording: 92.7 s - MISSED, accepted by the user. The encoder beside 30 looks: late ticks 1 of 3,599 with and without it, 0 dropped; live: 0 of 5,562 frames dropped, every CRC read back, late ticks 0.12 %, 0 overlaps, the bot's and the user's keys with their owner, F5 / F6 never on the board, every button works (the user); 13 new tests; the host: no decision changed.
 ## Step 3, the report (2026-12-22; executor, Opus medium; `card-hunt-build` 1ab77d9): G3 MET, every row
-The run: `runs\card_hunt\20261222_103707_card_hunt_1` (the program: `..\20261222_103641_program.log`, `..._board.jsonl`), started by `neuro play` and the dashboard's Hunt, ended by its Stop; no Control, no recording, no frames kept. Read by the `run-analyst`: its scripts and outputs in the run's `analyst\` (D-4's scripts copied to `analyst\d4\` with Neuralz's values: 10 MP, reach 200 px, floor y -325).
-
-| G3 row | This run | |
-|---|---|---|
-| 600 s, no stop of the program's own | 604.2 s with the bot as the keys' owner (board 26.56-630.55 s), ended by the dashboard's `stop`; no brain stop either (no potion, no out of stars, no stop rule 4) | met |
-| 0 overlaps in `board.jsonl` | 0 overlaps, 0 switches with a key down (5 switches, each followed at once by the all-up) | met |
-| nothing down at the end | "keys down before the release none"; keys.jsonl 59 downs / 59 ups | met |
-| late ticks <= 1 % | 32 of 18,200 = 0.18 % (30.0 looks a second); two bursts of slow ticks, 334.0-335.2 s and 575.9-577.1 s, every perception part 1.3-1.9x slower at once (the machine; another session's job was running) | met |
-| the board: 0 refused, dead-man 0 | 5,158 commands, 5,158 answered, 0 refused, dead-man 0 | met |
-
-**Reported, not gated** (the user asked to leave EXP an hour and the kills' share out of this run). **The bot fought only in the first 25 s** (18 casts, 9 kills on y -325); for the other 579 s no live mob was on the seen part of our floor (0 tracked, 0 raw fits with feet on it after 25.4 s) - the 7-8 known mobs were on y -565, -805, -868, out of the band's reach: "wait" was the only option on 17,595 ticks, 57 `stuck` lines = 570 s (D-4's account: waiting with mobs only on other floors 96.2 %; D-4 50.9 %). The floor's respawns: 3, at 8.76, 15.82, 22.86 s, then none (map capacity: likely, not proven - x 1067-1279 of the floor was never in view). The user: "idle for 90 % of the time"; "otherwise everything looked good". So the numbers below rest on 25 s of fighting: small n throughout.
-- PLAN-utility step 1 (host `utility_step1`): the HP potion row not computable (0 presses: HP's lowest 521 / 532 = 0.979; the host 0.342); keys held over 3 s 0 (the longest `left` 1.97 s); no death; the brain p50 0.471 / p90 0.570 / max 14.6 ms (the host's step 2b 0.205 / 0.269: 2.3x, under its 0.5 ms line, 97 % of ticks offering only "wait" - the machine not ruled out).
-- PLAN-utility step 2 (host `utility_step2b`, D-4 beside): row 1 MP step 18 of 18 (host 98.9 %, D-4 98.8 %); row 2 casts with no live mob in the box 2 / 17 = 0.118 (host 0.112, D-4 0.116, the line 0.124; both a third cast at a Stump the stars in flight had killed); row 3 the rhythm moving 0.918 s (n 4, 0.072 off its 0.990) and in place 0.902 s (n 6, 0.007 off); row 4 0 of 2; row 5 no `profile` line (the fact check `us.air_s` 0.5634 against 0.587 seen, +4.2 % - the known late landing); rows 6-7 met. Casts a mob reacted to 83 % (host 42 %, the user 63 %); kinds in place / moving / ground / held 61 / 28 / 11 / 0 % (host 26 / 61 / 8 / 6).
-- PLAN-damage D-4's table (this run / D-4 / baseline): touches a kill not computable (a MISS shows only on frames); HP falls a kill 1 of 9 = 0.11 / 0.06 / 0.18 (a moving jump-shot at 6.97 s at a Stump at 0 px, knocked back - D-4's "our hop"); casts with a surviving mob within 30 px 0.118 / 0.069 / 0.127; within 60 px 0.176 / 0.127 / 0.246; waits of 0.5 s beside a mob 0; steps away 3 (no rate over 25 s); `x_cast` of in-place and ground shots with no turn n 11, median 0.0, p90 +2.0, max +3.0 px (D-4 p90 +3.9).
-- **L:** 62.8 ms on every look; the hunt's own 15 jumps (all before 24.3 s) median 69.0 ms (min 43.9, max 86.1, sd 11.4). By design, not a fault: the target is the median of the cases with 6 copies of the start value (`late_weight`); 5 cases under 62.8 and 10 over leave the start value the middle one - it moves only when one side leads by 7. The previous hunt (10:15) also ended at 62.8 with 15 jumps.
-- **`x_cast`, moving casts** (`tools\card_hunt\g2_live.py --host`): n 7, median 7.06 px, p90 13.8, max 16.3 (moving jump-shots alone n 5, 12.1) - beside 9.4 (step 2), 9.8 (2b), the host 7.1; n too small to compare.
-- **Losses:** our tag missed on 8 of 18,109 looks (0.044 %, 9.19-10.79 s, around jumps); the scene camera exact on every look (0 pauses); the game window never lost.
-
-**Action items** (none built; each for its plan):
-1. **Ghost approaches at mobs on the floor above** (PLAN-utility: Combat's approach). 21 approaches offered after 25 s, 17 chosen, all at Slimes on y -565 on the look where the tracker read their feet 1-16 px below that floor as they landed: 16 `right` taps of 20-62 ms (51.2, 123.0-124.2, 220.6, 379.9, 424.1-424.6, 560.4-560.9, 568.5-569.1, 596.4, 603.3 s) walked us from x 204 to 283 with nothing to shoot. Cause, re-run by the executor (`analyst\place_check.py`): `Graph.place` gives a Slime at (538, -563) the place `air` with node 58 (our floor; its own is 86, `from_node` 86), and `combat._beyond` compares that node with our floor. The fix: judge an airborne mob by its `from_node`, or offer approaches only to standing mobs; the 21 ticks for a test: `analyst\ghost_approach.txt`.
-2. **A hunt on one floor runs dry in ~25 s on this map** (PLAN-utility step 3, looking for mobs and changing floors): the reason 96 % of this hunt was waiting. Until step 3, a live row that needs fighting needs a floor with steady mobs, or the user's relocation by Control while the bot waits.
-3. **L learns slowly:** with `late_weight` 6 a hunt with ~15 jumps cannot move L by a steady 6 ms (~0.7 px of `x_cast`); it carries from hunt to hunt unchanged. To look at if `x_cast` matters (PLAN-card-hunt C5b's owner).
-4. **The start's log line is mislabelled:** "hunt (F7): the hunt starts" when the dashboard's `hunt` command started it (`card\live.py:297`, `keys.by_ui`) - cosmetic.
-5. Not determined: touches by MISS, and whether mobs stood at x 1067-1279 of our floor - a hunt with frames kept would answer both.
+Filed 2026-12-22: moved word for word to `docs/plans/card-hunt/step-3.md` (25 lines, sha256 8bc3d8e6833c).
+G3 met on every row: 604.2 s with the bot owning the keys, ended by the dashboard's Stop; 0 overlaps, nothing down at the end, late ticks 0.18 %, 5,158 commands with 0 refused and dead-man 0. The bot fought only in the first 25 s (the floor ran dry); L 62.8 ms throughout against its jumps' median 69.0; `x_cast` moving n 7, median 7.06 px; the window and the scene camera never lost.
