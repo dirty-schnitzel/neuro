@@ -60,16 +60,28 @@ A new branch `movement-plan` off `utility-build`, in its own worktree (no .venv 
   will kill, the turn made in the last 0.3 s before a cast.
 
 ## Ask the user first, all together, before measuring
-1. Which maps should Beeperz be tested on: one for roam and one for platform mode, or one for both?
-2. What does a very skilled player do on such a map that you do not? What do you see bots do that gives them away?
-3. How do you choose where to go next, and when do you wait for a respawn?
-4. Platform mode: may the bot cross unmarked platforms on its way, and shoot at mobs there that are in range? What if
-   the marked platforms are empty: wait, or leave? Which mode is the default when nothing is marked?
-5. What looks wrong or slow in the way the bot moves today?
+1. (Answered, the user 2026-12-22: platform mode is tested on Ant Tunnel IV, roam on Line 1 <Area 1>.) Which
+   platforms of Ant Tunnel IV does platform mode's live gate mark?
+2. (Answered, the user 2026-12-22: "The ant tunnel and line 1 recordings can be considered a skilled player - a more
+   skilled player perhaps makes less mistakes and is slightly more efficient and faster". So the user's Ant Tunnel IV
+   and Line 1 play is the skilled baseline; "very skilled" = the same play with fewer mistakes, slightly more efficient
+   and faster - not a different style.) What do you see bots do that gives them away?
+3. (Partly answered, the user 2026-12-22: "I target clusters of nearby mobs that will yield lots of exp, if there are
+   none I travel to a known platform where there should be" - a seen cluster first, else a platform known to hold
+   mobs; measure both against the captures.) When do you wait for a respawn instead of moving on?
+4. (Mostly answered, the user 2026-12-22, platform mode:) it may cross unmarked platforms on its way, and it shoots
+   mobs it meets on the way. When the marked platforms are empty it stays: it waits, or does human-like idle actions
+   such as jumping in place or walking - it does not leave for unmarked platforms. Still open: which mode is the
+   default when nothing is marked?
+5. (Answered, the user 2026-12-22:) the utility brain does not move between platforms at all yet. Brain v2's tells:
+   missing ropes again and again; walking straight to the next place the instant a kill ends; no jumping while
+   travelling; "overall very fast methodic behavior". The utility brain's Combat partly fixed these; the movement
+   between platforms must avoid them too - the bot's own tells for test H, and its design.
 
 More Beeperz footage can be asked for. Ask early, once, and exactly: the map, the minutes, the label and what it will
 settle. Keep one recording out of every fit, for grading. Already suggested to the user: 20-30 minutes on Line 1
-<Area 1> on another day than the reference, and 15-20 minutes on a new live map. Check the bank for them first.
+<Area 1> on another day than the reference, and 15-20 minutes on Ant Tunnel IV (its two captures are from November,
+with the slower claw Meba). Check the bank for them first.
 
 ## Measure (existing captures and their kept replays, no game)
 Beeperz, each read with its own recorded state (`profiles/recorded/`; the three of November have the slower claw Meba):
