@@ -261,7 +261,9 @@ class Floors(Arena):
         lo, hi = self.sides
         x = min(max(b.x, min(lo, x0)), max(hi, x0))
         for w in self.sim.nav.walls:
-            if min(x0, x) < w.x1 < max(x0, x) and w.y1 < max(y0, b.y) and w.y2 > min(y0, b.y):
+            if w.y1 < max(y0, b.y) and w.y2 > min(y0, b.y) and (min(x0, x) < w.x1 < max(x0, x) or (
+                    x0 == w.x1 and x != x0 and not any(p.left <= x <= p.right and w.y1 <= p.y_at(x) <= w.y2 + 1 for p in
+                                                       self.nav.platforms.values()))):      # from its very line: only onto its floor
                 x = x0
         if x != b.x:
             b.x, b.vx = x, 0.0
@@ -291,10 +293,10 @@ class Floors(Arena):
             b = self.sim.b
             if was_air and b.state == "air":
                 self._sides(x0, y0)
-            if was_air and b.state == "air" and b.vy >= 0:      # into a rising slope: landed on it
+            if b.state == "air" and (was_air or self.thrown):   # into a rising slope, going up it or down: landed on it
                 for p in self.nav.platforms.values():
                     if (p.id != b.through and p.left <= x0 <= p.right and p.left <= b.x <= p.right
-                            and y0 <= p.y_at(x0) + 1e-6 and b.y >= p.y_at(b.x)):
+                            and y0 <= p.y_at(x0) + 1e-6 and b.y >= p.y_at(b.x) + (1e-6 if b.vy < 0 else 0.0)):
                         b.y, b.state, b.platform, b.vx, b.vy, b.through = p.y_at(b.x), "ground", p.id, 0.0, 0.0, None
                         break
             if was_air and b.state != "air":

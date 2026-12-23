@@ -49,6 +49,17 @@ def test_a_throw_at_the_map_s_side_stays_on_the_map(map_id, node, side):
     assert f.fell is None and b.state == "ground" and p.left <= b.x <= p.right
 
 
+def test_a_throw_from_on_a_wall_or_up_a_steep_slope_comes_down_on_the_floor():
+    """Line 1's walled end, thrown from its very line; Ant Tunnel IV's steep right end, thrown up it: under the floor and out."""
+    for map_id, node, x, vx, vy in ((LINE1, 244, -305.0, -264.0, -300.0), (10005063, 148, 2451.6, 264.0, -337.0)):
+        f = Floors("Neuralz", map_id=map_id, seed=1, start=node)
+        p, b = f.nav.platforms[node], f.sim.b
+        b.x, b.y, b.state, b.platform, b.vx, b.vy = x, p.y_at(x), "air", None, vx, vy
+        for i in range(60):
+            f._world(f.wt + 1 / 30)
+        assert f.fell is None and b.state == "ground" and p.left <= b.x <= p.right
+
+
 def test_the_25_px_stub_under_a_floor_s_end_stops_no_flight():
     """PLAN-movement, F on N5: the user flies through them; Line 1's left end is a wall that rises over its floor and stays."""
     f = Floors("Neuralz", map_id=HG2, seed=1, start=63)
