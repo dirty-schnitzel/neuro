@@ -49,6 +49,7 @@ from mv_c_sim import (ADOWN, AUP, Body, DOWN, EXP, LEG, P, REACH, SPEED, STAND, 
 class Body2(Body):
     k: float = 1.                       # casts a kill
     told: float = -1.                   # what the policy believes it is (-1: the truth)
+    kinds: tuple = ()                   # ((mob kind, its blows), ...): instead of k, each kind its own number
     recast0: bool = False               # the next cast at a wounded mob with no delay
 
 
@@ -65,7 +66,9 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
     alive, doom, nser = np.zeros(C, bool), np.full(C, np.inf), 1
     hurt = np.zeros(C, int)
     spd = np.array([SPEED.get(int(k), 112.) for k in range(max(30, W.pk.max() + 1))]) * env.mob_v
-    kf, kr = int(body.k), body.k - int(body.k)
+    KK = np.full(max(50, W.pk.max() + 1), float(body.k))
+    for a, b in body.kinds:
+        KK[a] = b
 
     def turn(i):
         u = rand(len(i))
@@ -85,7 +88,8 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
         p, i = rng.choice(fr, n, replace=False), dead[:n]
         sx[i], sy[i], sk[i], sn[i], slo[i], shi[i] = W.px[p], W.py[p], W.pk[p], W.pn[p], W.plo[p], W.phi[p]
         alive[i], doom[i], hurt[i] = True, np.inf, 0
-        hp[i] = kf + (rand(n) < kr)
+        kk = KK[sk[i]]
+        hp[i] = kk.astype(int) + (rand(n) < kk % 1)
         ser[i] = np.arange(nser, nser + n)
         nser += n
         turn(i)
@@ -229,7 +233,7 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
                 if (vx0 < m[0] < vx1 and vy0 < m[1] < vy1) or t - m[3] > 60:
                     del mem[s]
             for q in np.nonzero(see)[0]:
-                mem[int(ser[q])] = (sx[q], sy[q], sk[q], t, 1 - hurt[q] / body.k if hurt[q] < body.k else .3)
+                mem[int(ser[q])] = (sx[q], sy[q], sk[q], t, 1 - hurt[q] / KK[sk[q]] if hurt[q] < KK[sk[q]] else .3)
         # ------------------------------------------------ lost seconds
         if not air and not incyc and not stopped and tax_debt > tax_at:
             stop_until = t + tax_at
@@ -297,7 +301,19 @@ def tw(v):
     return float(v[np.searchsorted(c, c[-1] / 2)]) if len(v) else math.nan
 
 
-def structure(lg, dist=False):
+def raised(lg, ground):
+    """the same without one floor (the Swamp's half blind ground): its stays, its seconds (with the moves that leave it), its kills"""
+    dt, S = lg["dt"], lg["stays"]
+    n = len(lg["x"])
+    k = np.clip(np.searchsorted([s[1] for s in S], (np.arange(n) + .5) * dt, side="right") - 1, 0, len(S) - 1)
+    up = np.array([s[0] != ground for s in S])
+    r = structure(lg, only=up)
+    r["ground_time"], r["ground_kills"] = float(1 - up[k].mean()), float(np.mean([not up[q[1]] for q in lg["kills"]]))
+    r["low_exp_kills"] = float(np.mean([q[3] < 50 for q in lg["kills"]]))
+    return r
+
+
+def structure(lg, dist=False, only=None):
     dt, T = lg["dt"], lg["seconds"]
     x, y, cyc, lost = lg["x"], lg["y"], lg["cyc"].astype(bool), lg["lost"].astype(bool)
     n = len(x)
@@ -309,6 +325,12 @@ def structure(lg, dist=False):
     tt = (np.arange(n) + .5) * dt
     k = np.clip(np.searchsorted(ta, tt, side="right") - 1, 0, len(S) - 1)
     onstay = tt <= tb[k] + dt / 2
+    if only is not None:                                     # shares and rates over the time whose last floor is one of these
+        mn = float(only[k].sum()) * dt / 60
+        K = max(1, sum(only[q[1]] for q in lg["kills"]))
+        lg = dict(lg, kills=[q for q in lg["kills"] if only[q[1]]], casts=[c for c in lg["casts"] if only[c[1]]])
+    sel = np.ones(n, bool) if only is None else only[k]
+    pick = np.ones(len(S), bool) if only is None else only
     last = np.full(len(S), -1.)
     acts = [(a, s) for a, s in lg["casts"]] + list(lg.get("acts", []))
     for a, s in acts:
@@ -320,15 +342,15 @@ def structure(lg, dist=False):
     leave = free & (tt >= last[k])
     still = np.zeros(n, bool)
     still[3:-3] = np.abs(x[6:] - x[:-6]) <= 12
-    f = lambda m: float(m.mean())  # noqa: E731
-    holds = [cut(x, y * 0, int(a / dt), max(int(a / dt) + 1, min(n, int(b / dt) + 1)), 400, 1) * dt for a, b in zip(ta, tb) if a / dt < n]
+    f = lambda m: float(m[sel].mean())  # noqa: E731
+    holds = [cut(x, y * 0, int(a / dt), max(int(a / dt) + 1, min(n, int(b / dt) + 1)), 400, 1) * dt for a, b in zip(ta[pick], tb[pick]) if a / dt < n]
     holds = np.concatenate(holds)
     area = cut(x, y, 0, n, 800, 300) * dt
-    vis = tb - ta
+    vis, ks, ns = (tb - ta)[pick], ks[pick], int(pick.sum())
     dx = np.abs(np.diff(x))
-    dx = float(dx[dx < 200].sum())
-    r = dict(casts_kill=len(lg["casts"]) / K, kills_min=len(lg["kills"]) / mn, floors_min=(len(S) - 1) / mn, floors_kill=(len(S) - 1) / K, visit_mean=float(vis.mean()), visit_p50=float(np.median(vis)),
-             visit_p90=float(np.percentile(vis, 90)), kills_visit=float(ks.mean()), zero_visits=f(ks == 0), shoot=f(shoot), cyc=f(cyc), trip=f(trip),
+    dx = float(dx[(dx < 200) & sel[1:]].sum())
+    r = dict(casts_kill=len(lg["casts"]) / K, kills_min=len(lg["kills"]) / mn, floors_min=(ns - 1) / mn, floors_kill=(ns - 1) / K, visit_mean=float(vis.mean()), visit_p50=float(np.median(vis)),
+             visit_p90=float(np.percentile(vis, 90)), kills_visit=float(ks.mean()), zero_visits=float((ks == 0).mean()), shoot=f(shoot), cyc=f(cyc), trip=f(trip),
              leave=f(leave), travel=f(trip) + f(leave), engage=f(free & ~leave), lost=f(lost), shoot_of=f(shoot) / max(1e-9, f(shoot) + f(trip) + f(leave)),
              other_floor=float(np.nanmean([q[2] for q in lg["kills"]])) if lg["kills"] else math.nan, px_min=dx / mn, px_kill=dx / K,
              hold_mean=float(holds.mean()), hold_p50=float(np.median(holds)), hold_p90=float(np.percentile(holds, 90)), hold_tw=tw(holds),

@@ -3,6 +3,9 @@ run are counted by the same code (definitions: mv_d2_sim.py's docstring).
 
     python tools/brain/mv_d2_user.py REF K1 M1 M2 M3        -> OUT/user_<name>.json, a table; M1+M2 added when both are given
     python tools/brain/mv_d2_user.py K3 K4                  when their kept replays are prepared (mv_i0_card.register)
+    ... --joined                                            mv_a2_lib's captures: floors cut into several nodes joined, the first
+                                                            tap, the plain throws, the Swamp's half blind ground repaired; written
+                                                            as user_<name>_joined.json. K3 and M3 also without their ground floor
     python tools/brain/mv_d2_user.py --cases K1 12          12 kills and 12 visits with their times, to look at
 
 Rests (mv_a_lib's: 2 s or more with no play key) are cut out of the clock. A lost second = mv_a_lib's knock, unmeant, redo,
@@ -14,12 +17,18 @@ import sys
 import mv_d2_sim as D2
 import numpy as np
 
-from mv_d2_sim import OUT, structure
+from mv_d2_sim import OUT, raised, structure
 
 LOST = ("knock", "unmeant", "redo", "buff", "loot", "lost")
 
 
+A2 = "--joined" in sys.argv
+
+
 def load(s):
+    if A2:
+        from mv_a2_lib import load as l2
+        return l2(s)
     if s[0] in "KN":
         import mv_i0_card as I
         I.register(s)
@@ -119,18 +128,20 @@ def main(names):
         R[s]["check"] = dict(shoot=se["shoot"] / play, trip=(se["trip+"] + se["trip-"]) / play, leave=(se["runup"] + se["pass"]) / play, floors_min=len(a.X) / play * 60, kills_min=len(a.kills) / play * 60)
         R[s]["minutes"], R[s]["shots"] = play / 60, shots(a)
         R[s]["blocks"] = blocks(G[s])
+        if A2 and s in ("K3", "M3"):
+            R[s + "up"] = {**raised(G[s], a.rep[60]), "minutes": play / 60, "blocks": [], "check": {}}
     if "M1" in G and "M2" in G:
         g = join([G["M1"], G["M2"]])
         R["M1+M2"] = {**structure(g, dist=True), "minutes": g["seconds"] / 60, "blocks": blocks(g), "check": {}}
     OUT.mkdir(parents=True, exist_ok=True)
     for s, r in R.items():
-        (OUT / f"user_{s}.json").write_text(json.dumps(r, indent=1, default=float), encoding="utf-8")
-    keys = [k for k in next(iter(R.values())) if k not in ("dist", "check", "blocks", "minutes", "shots")]
+        (OUT / f"user_{s}{'_joined' if A2 else ''}.json").write_text(json.dumps(r, indent=1, default=float), encoding="utf-8")
+    keys = [k for k in next(iter(R.values())) if k not in ("ground_time", "ground_kills", "low_exp_kills", "dist", "check", "blocks", "minutes", "shots")]
     print(" " * 12 + "".join(f"{s} ({r['minutes']:.1f} min)".rjust(28) for s, r in R.items()))
     for k in keys:
         print(k.ljust(12) + "".join((f"{r[k]:.3g}" + (f" [{min(b[k] for b in r['blocks']):.3g}..{max(b[k] for b in r['blocks']):.3g}]" if len(r["blocks"]) > 1 else "")).rjust(28) for r in R.values()))
     for s, r in R.items():
-        print(s, "mv_a_lib's own:", {k: round(v, 3) for k, v in r["check"].items()}, "\n   ", r["dist"], "\n   ", r.get("shots"))
+        print(s, "mv_a_lib's own:", {k: round(v, 3) for k, v in r["check"].items()}, "\n   ", r.get("dist"), "\n   ", r.get("shots"), {k: r[k] for k in ("ground_time", "ground_kills", "low_exp_kills") if k in r})
 
 
 if __name__ == "__main__":
@@ -138,4 +149,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "--cases":
         cases(sys.argv[2], int(sys.argv[3]))
     else:
-        main(sys.argv[1:])
+        main([s for s in sys.argv[1:] if s[0] != "-"])
