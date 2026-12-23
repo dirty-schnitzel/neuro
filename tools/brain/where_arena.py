@@ -88,7 +88,12 @@ def main() -> int:
     bad = 0
     jobs = [(mode, w, m, s, a.seconds) for s in a.seeds for w in a.who for m in a.maps for mode in a.mode]
     with ProcessPoolExecutor(min(a.procs, len(jobs)), initializer=calm) as ex:
-        every = list(ex.map(one, jobs))
+        every = []
+        for r in ex.map(one, jobs):             # in the jobs' order; a miss is told as soon as its run is in
+            every.append(r)
+            if misses(r) or len(every) % 24 == 0:
+                print(f"{len(every)} of {len(jobs)}" + (f"   MISSED {r['mode']} {r['who']}, {r['map']}, seed {r['seed']}: "
+                                                        + "; ".join(misses(r)) if misses(r) else ""), flush=True)
     for mode in a.mode:
         rows = [r for r in every if r["mode"] == mode]
         (a.out / f"where_arena_{mode}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")

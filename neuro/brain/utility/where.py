@@ -5,15 +5,17 @@ source), measured by this run, or the player's (the style file's `where`, in sec
 
 WHAT THE BOT MAY KNOW: the picture, and what the run remembers of it (`observe`, every tick).
     known       every live mob's last sighting: its kind, x, y and floor, when. A walker's x is trusted `where_walk_s` (3 s), its
-                ground for good: after that it is spread evenly over its ground's places out of view. Forgotten when it is seen
-                dying, or its place has been in the picture `where_look_s` without it. A FLYING KIND HAS NO GROUND: it is placed
+                ground for good: after that it is spread evenly over its ground's places out of view that were not looked at since.
+                Forgotten when it is seen dying, or its place - after those seconds every place of its ground, together or
+                one after another - has been in the picture `where_look_s` without it. A FLYING KIND HAS NO GROUND: it is placed
                 by its x and y - which places can shoot it - and left nowhere (its ids break: nothing rests on them).
     away        a place goes OUT of view when none of its points was in the picture for `where_gone_s`, and is BACK when
                 `where_back_share` of them have been for `where_look_s`, or we have stood on it that long (a window over it: no
                 better look is to be had): an ARRIVAL, where found and expected are compared.
     THE CLOCK   (`Clock`) births come in rounds, `respawn_s` (7.083 s) after the last birth seen; with no death known since the
                 last round it waits, and the round comes 0-1 s after the next death. Every birth seen sets it again.
-THE BELIEF: the mobs expected at a place out of view = c x [left + r x free x rounds], at most its spawn points (`believed`).
+THE BELIEF: the mobs expected at a place out of view = c x [left + r x free x rounds], at most its spawn points, or the walkers seen there
+    a moment ago (`believed`).
     left = the walkers last seen there; free = its spawn points with no mob of THEIR kind known within `block_px`; rounds = the
     rounds by the clock since it was last seen (a place never seen: `where_unseen_rounds`), the one due before we are there
     included; r = the births seen per free spawn point in view per round, over the last `where_rounds` rounds; c = this run's
@@ -154,7 +156,7 @@ class Where:
         self.births = self.deaths = self.unpaid = 0
         self.exp: dict = {}                 # kind -> the EXP steps one of it paid in this run, the last ones
         self.found, self.expected, self.ce_t = 2.0, 2.0, None           # c's two sums (2 mobs of 2: 1 at the start)
-        self.arrivals: deque = deque(maxlen=64)                         # (when, the place, expected, found)
+        self.arrivals: deque = deque(maxlen=999)                        # (when, the place, expected, found)
         self.goal = None                    # the place chosen last ...
         self.goal_for: set = set()          # ... and the mobs it was chosen for
         self.margin_s = self.margin_u = 0.0
@@ -175,6 +177,7 @@ class Where:
         self.away = np.ones(n, bool)
         self.out_n = np.full(n, -self.cfg.where_unseen_rounds, np.int64)        # the clock's count when last in view
         self.any_t, self.full_t = np.full(n, -INF), np.full(n, np.nan)
+        self.looked = np.full(n, -INF)      # each place's last look: in the picture, `where_look_s` long
         self.before = np.full(n, np.nan)    # what was expected when a place away came into the picture again
         self.cast_t = np.full(n, -INF)
         self.fly_sum, self.fly_n = np.zeros(n), np.zeros(n)
@@ -283,6 +286,7 @@ class Where:
             some[stood] = full[stood] = True
         self.any_t[some] = t
         self.full_t = np.where(full, np.where(np.isnan(self.full_t), t, self.full_t), np.nan)
+        self.looked[t - self.full_t >= c.where_look_s] = t
         for k in np.flatnonzero(self.away & (t - self.full_t >= c.where_look_s)).tolist():
             self._arrive(t, k)
         gone = ~self.away & (t - self.any_t > c.where_gone_s)
@@ -298,8 +302,8 @@ class Where:
                 gone_now = True
             elif t - m.t <= c.where_walk_s:
                 gone_now = t - self.full_t[m.place] >= c.where_look_s
-            else:                                       # anywhere on its ground: every place of it in view
-                gone_now = not self.away[list(self.P.of_ground(int(self.P.ground[m.place])))].any()
+            else:                                       # anywhere on its ground: each place of it looked at since
+                gone_now = (self.looked[list(self.P.of_ground(int(self.P.ground[m.place])))] >= m.t + c.where_look_s).all()
             if gone_now:
                 del self.known[mid]
 
@@ -356,17 +360,22 @@ class Where:
 
     def left(self, t) -> np.ndarray:
         """The walkers last seen at each place (the module's text)."""
-        out = np.zeros(len(self.P))
+        return sum(self._left(t))
+
+    def _left(self, t) -> tuple:
+        """... the ones whose x is still trusted, and the ones somewhere on their ground."""
+        out, spread = np.zeros(len(self.P)), np.zeros(len(self.P))
         for m in self.known.values():
             if m.place is None:
                 continue
             if t - m.t <= self.cfg.where_walk_s:
                 out[m.place] += 1.0
             else:
-                ks = [k for k in self.P.of_ground(int(self.P.ground[m.place])) if self.away[k]]
+                ks = [k for k in self.P.of_ground(int(self.P.ground[m.place]))
+                      if self.away[k] and self.looked[k] < m.t + self.cfg.where_look_s]
                 for k in ks:
-                    out[k] += 1.0 / len(ks)
-        return out
+                    spread[k] += 1.0 / len(ks)
+        return out, spread
 
     def free(self, t, before: float = INF) -> np.ndarray:
         """Each spawn point: no mob of its own kind known (first seen before `before`) within `block_px` of it."""
@@ -385,7 +394,8 @@ class Where:
         by = self.clock.by(t) if isinstance(way, float) else np.where(
             (self.clock.deaths > 0) & (t + np.where(np.isfinite(way), way, 0.0) >= self.clock.due), self.clock.n + 1, self.clock.n)
         rounds = np.maximum(by - self.out_n, 0)
-        left = self.left(t)
+        sure, spread = self._left(t)
+        left = sure + spread
         births = np.zeros(n)
         pay = np.zeros(n)
         ok = self.free(t) & ~self.sp_fly & (P.spawn_place >= 0)
@@ -399,7 +409,7 @@ class Where:
             if m.place is not None:
                 gain[m.place] += self.pays(m.kind)
         count = left + births
-        cap = np.maximum(P.spawns.astype(float), left)
+        cap = np.maximum(P.spawns.astype(float), sure)
         cut = np.where(count > cap, cap / np.maximum(count, 1e-9), 1.0)
         return count * cut, gain * cut
 

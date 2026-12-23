@@ -195,7 +195,8 @@ def grade_one(job) -> dict:
 
     brain = RC.replay(s, style, RC.hands_lib(), on_tick)
     w = st["w"]
-    return {"name": s, "marks": marks, "rows": rows, "c": round(w.c, 2), "r": round(w.r, 3), "ticks": len(brain.ms)}
+    return {"name": s, "marks": marks, "rows": rows, "c": round(w.c, 2), "r": round(w.r, 3), "ticks": len(brain.ms),
+            "arrivals": list(w.arrivals)}
 
 
 def table(res) -> dict:

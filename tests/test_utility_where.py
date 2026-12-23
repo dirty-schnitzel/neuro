@@ -246,6 +246,21 @@ def test_a_mob_seen_to_die_or_gone_from_its_place_is_forgotten():
     assert not r.w.known
 
 
+def test_a_walker_of_a_ground_wider_than_the_picture_is_forgotten_once_all_of_it_was_looked_at():
+    """Line 1's floors are 3,490 px: never whole in one picture, their dead and gone mobs piled up (15 expected, 1 found)."""
+    r = Rig({1: (0, 3500, 600)}, [spawn(KIND, x, 600, 1) for x in range(125, 3500, 250)])
+    ids, t, most = iter(range(1, 1000)), 0.0, 0.0
+    for sweep in range(6):                                      # there and back; each mob last seen as the picture leaves it
+        right = sweep % 2 == 0
+        for x in (range(600, 3000, 100) if right else range(2900, 500, -100)):
+            t += 0.6
+            r.look(t, (1, x), [(next(ids), KIND, x - 590.0 if right else x + 590.0, 600.0, 1)], (x - 600, 0, x + 600, 700))
+            most = max(most, r.w.raw(t)[0].max())
+    assert most <= 3.0                                          # the mobs seen on a place a moment ago (3 a place here)
+    seen = [m.t for m in r.w.known.values()]
+    assert min(seen) > t - 2 * 24 * 0.6 - 1.0                   # none from before the last sweep there and back
+
+
 def test_a_flying_kind_is_placed_by_x_and_y_and_believed_by_what_was_found():
     """No ground, no spawn-point belief: a place's own mean of the flyers found on arriving."""
     r = Rig(FAR, [spawn(FLYER, 2350, 500, 2)])
