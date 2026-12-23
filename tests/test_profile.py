@@ -432,3 +432,56 @@ def test_keen_eyes_one_level_up_lengthens_the_throw_by_the_profiles_rule(tmp_pat
     _touch(p, re.sub(r'(name = "Keen Eyes"[^\n]*\nlevel = )6', r"\g<1>7", text))
     F.add_profile(f, w.look())
     assert f["us.throw_px"] == 310
+
+
+# ---- the pet (PLAN-movement, "Decisions in force") --------------------------------------------------------------
+PET = '[pet]\nloots = true\nhp = 40\nmp = 10\n'
+
+
+def test_the_pet_is_the_profiles_what_it_takes_and_at_what_share_it_drinks(tmp_path):
+    """One `[pet]` table: it loots, it drinks a potion at the percentage set in the game's menu (the user's setting,
+    no constant of the game). A potion left out it does not drink; "?" = it drinks it, at a share not known."""
+    p = tmp_path / "X.toml"
+    p.write_text(BASE, encoding="utf-8")
+    assert profile.load(p).pet is None and not any("pet" in k for k in profile.load(p).flat())
+    p.write_text(BASE + PET, encoding="utf-8")
+    pet = profile.load(p).pet
+    assert (pet.loots, pet.drinks, pet.hp, pet.mp) == (True, ("hp", "mp"), 40, 10)
+    p.write_text(BASE + '[pet]\nloots = false\nmp = "?"\n', encoding="utf-8")
+    pet = profile.load(p).pet
+    assert (pet.loots, pet.drinks, pet.hp, pet.mp) == (False, ("mp",), None, None)
+
+
+def test_beeperz_has_a_pet_and_neuralz_none():
+    b, was = profile.load("Beeperz").pet, profile.load("recorded/Beeperz-2026-12-22").pet
+    assert (b.loots, b.drinks, b.hp, b.mp) == (True, ("hp", "mp"), 40, 10)
+    # in the four key recordings it drank both, at shares that differ from one to the next: not one number
+    assert (was.loots, was.drinks, was.hp, was.mp) == (True, ("hp", "mp"), None, None)
+    assert profile.load("Neuralz").pet is None and profile.load("recorded/Neuralz-2026-12-22").pet is None
+
+
+@pytest.mark.parametrize("more, says", [
+    ('[pet]\nhp = 40\n', "`loots` is missing"),
+    ('[pet]\nloots = 1\n', "`loots`"),
+    ('[pet]\nloots = true\nhp = 0.4\n', "percentage"),
+    ('[pet]\nloots = true\nmp = 0\n', "percentage"),
+    ('[pet]\nloots = true\nmp = 101\n', "percentage"),
+    ('[pet]\nloots = true\nhp = true\n', "percentage"),
+    ('[pet]\nloots = true\ndrinks = "hp"\n', "`drinks`"),            # a word the table does not know
+    ('[[pet]]\nloots = true\n', r"write it as \[pet\]"),
+])
+def test_a_pet_that_does_not_read_is_refused_by_name(tmp_path, more, says):
+    p = tmp_path / "X.toml"
+    p.write_text(BASE + more, encoding="utf-8")
+    with pytest.raises(ProfileError, match=says):
+        profile.load(p)
+
+
+def test_a_pet_edited_or_put_away_is_said(tmp_path):
+    p = tmp_path / "X.toml"
+    p.write_text(BASE + PET, encoding="utf-8")
+    was = profile.load(p)
+    p.write_text(BASE + PET.replace("40", "55"), encoding="utf-8")
+    assert profile.changes(was, profile.load(p)) == ["the pet's hp 40 -> 55"]
+    p.write_text(BASE, encoding="utf-8")
+    assert profile.changes(was, profile.load(p)) == ["the pet removed"]

@@ -2,8 +2,7 @@
 # A copy of Beeperz-2026-12-10.toml, because the tools read a capture with the character that made it and no
 # profile named these. FROZEN: confirmed accurate by the user on 2026-12-23 ("the rest are accurate"); the walk,
 # the jump and each key's MP cost are checked on the footage (PLAN-movement.md, "The key recordings", item 0).
-# NOT in this file yet: the pet that was out in all four recordings - it takes the loot and drinks the potions
-# (a hit can be hidden by its potion). How the profile says it is open: PLAN-movement.md, "Decisions in force".
+# The pet that was out in all four recordings was added on 2026-12-23 ([pet], at the end; the user's OK).
 
 [recorded]
 captures = [
@@ -84,3 +83,8 @@ use = "mp"
 name = "?"                              # an MP potion (+200 MP seen)
 key = "home"
 use = "mp"
+
+[pet]                                   # in all four recordings: it takes the loot and drinks both potions - a hit it
+loots = true                            # answers with one shows as HP RISING. The percentages were NOT the same in all
+hp = "?"                                # four, measured on the footage: HP about 70 on the first two, 60 on the last two;
+mp = "?"                                # MP about 30, then about 10 (the user's 40 / 10 of 2026-12-23 are today's)

@@ -74,3 +74,8 @@ use = "mp"
 name = "?"                              # an MP potion (+200 MP seen)
 key = "home"
 use = "mp"
+
+[pet]                                   # it is out on every hunt (the user, 2026-12-23): it takes the loot and drinks
+loots = true                            # both potions by itself
+hp = 40                                 # % of the max it drinks at, as set in the game's menu (the user, 2026-12-23:
+mp = 10                                 # "10% MP, 40% HP") - change them here when they are changed there

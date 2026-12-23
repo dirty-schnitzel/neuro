@@ -14,6 +14,10 @@ profile; config.py itself keeps only the bot's own keys (F7-F12).
                        key keeps casting)
     [[basic_action]]   name (attack = the plain attack, jump, loot ...), key
     [[item]]           name (or "?": the hotkey reader names what is on the bar), key, use (hp / mp / ...)
+    [pet]              left out: no pet. loots (it takes our drops), hp, mp: it drinks that potion, with no key of
+                       ours, when the bar is under this percentage of its max - a setting of the user's in the game's
+                       menu, no constant of the game; left out: it does not drink it; "?" = it does, the percentage
+                       not known. (A hit it answers with a potion shows as HP RISING: PLAN-movement.md, V14)
     [recorded]         only in profiles/recorded/<character>-<date>.toml, the character AS IT WAS in a recording,
                        frozen: captures = the capture ids it was in (`recorded(capture)` finds the file by them)
 
@@ -33,6 +37,7 @@ PROFILES = Path(__file__).resolve().parents[1] / "profiles"
 DEFAULT = "JenkinsJob"
 USES = ("single", "area", "mobility", "buff", "passive")
 UNKNOWN = "?"
+PET_DRINKS = ("hp", "mp")               # the potions a pet drinks by itself, by their `use`
 
 # What a skill adds to our Speed / Jump while it applies, by the level field that holds it (Skill.img). The fields
 # named for it first; Polearm Mastery keeps its bonus in the all-purpose `x` (its text: "Polearm Mastery level 1,
@@ -93,6 +98,14 @@ class Item:
 
 
 @dataclass(frozen=True)
+class Pet:
+    loots: bool                         # it takes our drops off the ground
+    drinks: tuple = ()                  # the uses of the potions it drinks by itself: "hp", "mp"
+    hp: int | None = None               # ... each under this percentage of the max (None with the use in `drinks`:
+    mp: int | None = None               # not known)
+
+
+@dataclass(frozen=True)
 class Profile:
     name: str
     job: int
@@ -110,6 +123,7 @@ class Profile:
     weapon_type: str | None = None      # its afterImage: attacks.json's swing boxes (poleArm; a claw's: swordOL)
     attack_speed: int | None = None     # its attackSpeed, the tier with no Booster (2 fastest .. 9)
     captures: tuple = ()                # a recorded character (profiles/recorded/): the captures it was in
+    pet: Pet | None = None              # the pet that is out with this character (None: none)
 
     def attack_speed_now(self, skills: dict, active: tuple = ()) -> tuple:
         """(the attack speed tier now, [(booster, level, its change)], [boosters running whose level is not known]):
@@ -240,6 +254,9 @@ class Profile:
         for n, i in enumerate(self.items):
             p = f"profile.item.{i.key}"
             out.update({p + ".name": i.name, p + ".use": i.use})
+        if self.pet is not None:
+            out["profile.pet.loots"] = self.pet.loots
+            out.update({f"profile.pet.{use}": getattr(self.pet, use) for use in self.pet.drinks})
         return out
 
 
@@ -250,6 +267,22 @@ def _need(d: dict, k: str, where: str, kind=None):
     if kind is not None and (not isinstance(v, kind) or isinstance(v, bool) and kind is not bool):
         raise ProfileError(f"{where}: `{k}` = {v!r} is not {kind.__name__}")
     return v
+
+
+def _pet(d: dict, where: str) -> Pet | None:
+    if "pet" not in d:
+        return None
+    v, w = d["pet"], where + " [pet]"
+    if not isinstance(v, dict):
+        raise ProfileError(f"{where}: `pet` is not one table - write it as [pet]")
+    for k in v:
+        if k not in ("loots", *PET_DRINKS):
+            raise ProfileError(f"{w}: `{k}` is not one of loots / {' / '.join(PET_DRINKS)}")
+        x = v[k]
+        if k != "loots" and x != UNKNOWN and (not isinstance(x, int) or isinstance(x, bool) or not 1 <= x <= 100):
+            raise ProfileError(f"{w}: `{k}` = {x!r} is not a percentage (1-100) or \"?\"")
+    drinks = tuple(k for k in PET_DRINKS if k in v)
+    return Pet(_need(v, "loots", w, bool), drinks, **{k: None if v[k] == UNKNOWN else v[k] for k in drinks})
 
 
 def parse(d: dict, path: Path | None = None, weapons: dict | None = None) -> Profile:
@@ -304,7 +337,7 @@ def parse(d: dict, path: Path | None = None, weapons: dict | None = None) -> Pro
                    _need(c, "jump", where, int), _need(c, "tag", where, str), wname,
                    tuple(skills), tuple(actions), tuple(items), path,
                    weapon_id=wid, weapon_class=w.get("class"), weapon_type=w.get("afterImage"),
-                   attack_speed=int(w["attackSpeed"]), captures=tuple(caps))
+                   attack_speed=int(w["attackSpeed"]), captures=tuple(caps), pet=_pet(d, where))
 
 
 def path_of(name) -> Path:
@@ -420,9 +453,9 @@ def changes(old: Profile, new: Profile) -> list:
         head, _, what = k.removeprefix("profile.").rpartition(".")
         if head and (k in a) != (k in b):                            # a whole skill / action / item came or went
             kind, _, name = head.partition(".")
-            whole[f"{kind} {name}"] = "added" if k in b else "removed"
+            whole[f"{kind} {name}" if name else f"the {kind}"] = "added" if k in b else "removed"
         elif a.get(k) != b.get(k):
-            name = head.partition(".")[2]
+            name = head.partition(".")[2] or (f"the {head}" if head else "")     # `the pet`: one of its kind
             words = what if not name else name if what == "level" else f"{name}'s {what}"
             out.append(f"{words} {show(a.get(k))} -> {show(b.get(k))}")
     return out + [f"{k} {v}" for k, v in whole.items()]
