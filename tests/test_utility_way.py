@@ -1,5 +1,6 @@
 """brain/utility/way.py (PLAN-movement step MV-1; deleted in MV-3): the links a `go` may use, the seconds from where we
 are, and one go under way on the old mover - in the movement simulator."""
+import dataclasses
 import random
 from collections import Counter
 from pathlib import Path
@@ -234,3 +235,40 @@ def test_a_seam_is_walked():
     way, _ = drive(r, sim, 47, 450.0, 2)
     assert way.status == "done" and sim.b.platform == 47
     assert [m[0] for m in way.travel.log] == ["walk", "walk_to"]
+
+
+@pytest.mark.parametrize("walk", [125.0, 152.0])
+@pytest.mark.parametrize("kind", ["jump", "grab"])
+def test_a_running_take_off_jumps_at_a_told_40_px_a_second_whatever_the_walk_speed(walk, kind):
+    """The told speed is 0.1 s old: at a told 90 px/s a run-up of 20-40 px was over, and the move went back to run again."""
+    r = roads(HG2)
+    k = next(k for k in r.nav.links if k.kind == kind and k.dir > 0)
+    y = r.nav.platforms[k.src].y_at
+    nav = dataclasses.replace(r.nav.cfg, walk_speed=walk)
+    for told, x_off, jumps in ((39.0, 0.0, False), (41.0, 0.0, True), (41.0, -12.0, False), (89.0, 0.0, True)):
+        way = Way(r.nav, k.dst if k.dst >= 0 else k.src, 0.0, Humanizer(seed=1), run_up=CFG.run_up_px_s)
+        tr = way.travel
+        tr.route = [k]
+        tr._next(0.0, SelfState(0.0, k.lo, y(k.lo), "tag", "ground", k.src))
+        m = tr.move
+        m.nav.cfg, was = nav, m.nav.cfg
+        try:
+            m.x_t, m.w_lo, m.w_hi, m.phase = (k.lo + k.hi) / 2, k.lo, k.hi, "run"
+            x = m.x_t + x_off
+            wish = m.step(0.1, SelfState(0.1, x, y(x), "tag", "ground", k.src, None, told, 0.0))
+        finally:
+            m.nav.cfg = was
+        assert ([t[0] for t in wish.taps] == ["jump"]) == jumps == (m.phase == "air"), (told, x_off)
+        assert wish.hold == {"right"}
+
+
+def test_the_old_movers_own_run_up_is_not_changed():
+    """brain v2 and `goto` run on moves.py and travel.py as they are."""
+    from neuro.brain.travel import Travel
+    r = roads(HG2)
+    k = next(k for k in r.nav.links if k.kind == "jump" and k.dir > 0)
+    s = SelfState(0.0, k.lo, r.nav.platforms[k.src].y_at(k.lo), "tag", "ground", k.src)
+    tr = Travel(r.nav, k.dst, None, Humanizer(seed=1))
+    tr.route = [k]
+    tr._next(0.0, s)
+    assert "run_up" not in vars(tr.move)

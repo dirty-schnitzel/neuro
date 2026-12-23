@@ -16,16 +16,20 @@ climb to a take-off point + a fixed price a move: graph.ROUTE_COST), every way i
 priced from where each lands.
 ONE GO UNDER WAY (`Way`): `travel.Travel` to a node and an x on it, pressing the walk, up, down and jump keys through a
 driver's `hold` and `tap` (the Motor's: hunt_utility.Door). A move that stands still short of its run-up (`STILL_S`) runs from
-where it is, once; a last walk the old mover ends "close enough" (`CLOSE`) is there; one that fails or lands elsewhere plans again from where it is and BANS NOTHING (Travel's blacklist is kept empty); `news` tells each such move by its link, for the log. `leavable`: it can
+where it is, once; a RUNNING TAKE-OFF jumps at a told speed of config `run_up_px_s` (`_Travel`; moves.py's own 90 is told only
+0.1 s after a short run-up is over: back and forth before the jump); a last walk the old mover ends "close enough" (`CLOSE`) is there; one that fails or lands elsewhere plans again from where it is and BANS NOTHING (Travel's blacklist is kept empty); `news` tells each such move by its link, for the log. `leavable`: it can
 be left now for something else - on the ground or a rope, with no jump of its own under way.
 """
 import heapq
 import threading
+from functools import partial
 
 import numpy as np
 
+from ...config import Utility
 from ...nav.navmap import Link, NavMap
 from ...track.graph import ROUTE_COST
+from ..moves import JUMP_TAP, Grab, Jump, Wish
 from ..travel import Travel
 
 WINDOW = 10.0                   # px
@@ -121,6 +125,32 @@ class Roads:
         return out
 
 
+class _Travel(Travel):
+    """Travel, but each of its running take-offs has the run-up below (`moves.py` and brain v2's Travel stay as they are)."""
+
+    def __init__(self, *a, run_up: float, **k):
+        super().__init__(*a, **k)
+        self.run_up = run_up
+
+    def _next(self, now, s):
+        super()._next(now, s)
+        if isinstance(self.move, (Jump, Grab)):
+            self.move.run_up = partial(_run_up, self.move, self.run_up)
+
+
+def _run_up(m, told: float, now, s, d) -> Wish:
+    """`moves.Move.run_up`, its jump at a told speed of `told` px/s: inside the window, at the drawn take-off point or past it."""
+    if m.phase == "run":
+        far = m.w_hi if m.dir > 0 else m.w_lo
+        lead = abs(s.vx) * 0.06                           # (run_up's own: our reaction + the frame's age)
+        if (s.x - far) * m.dir <= 0 and (s.x - m.x_t) * m.dir >= -lead and s.vx * m.dir >= told:
+            m.go("air", now)
+            return Wish(d, [("jump", JUMP_TAP, 0.0)])
+        if (s.x - far) * m.dir <= 0:
+            return Wish(d)
+    return type(m).run_up(m, now, s, d)                   # the approach; past the window's far end: back and again
+
+
 class _Never(dict):
     """Travel's count of a link's failures, always at its first: nothing is ever banned."""
 
@@ -147,9 +177,9 @@ class _Keys:
 
 
 class Way:
-    def __init__(self, nav, node: int, x: float, hz, jump_key: str = "jump"):
+    def __init__(self, nav, node: int, x: float, hz, jump_key: str = "jump", run_up: float = Utility.run_up_px_s):
         self.nav, self.node, self.x, self.jump_key = nav, int(node), float(x), jump_key
-        self.travel = Travel(nav, self.node, self.x, hz, {"jump": jump_key}, tol=TOL)
+        self.travel = _Travel(nav, self.node, self.x, hz, {"jump": jump_key}, tol=TOL, run_up=run_up)
         self.travel.fails = _Never()
         self.jump_t = -np.inf
         self.held = frozenset()                 # the keys it keeps down now

@@ -1334,7 +1334,7 @@ class Combat(Goal):
             self.stats["go: another floor"] += not p.own
             self.events.append(f"go at {s.t:.2f} s: from {s.node} x {s.x:.0f} to {p.name} (node {p.node} x {p.x:.0f}; "
                                f"{p.tier}, {p.gain:.0f} EXP, the way {p.secs:.1f} s)")
-        self.way = Way(self.where.roads.nav, p.node, p.x, self.hz)
+        self.way = Way(self.where.roads.nav, p.node, p.x, self.hz, run_up=self.cfg.run_up_px_s)
         self.way.held = held
 
     def _end_trip(self, s, why: str) -> None:

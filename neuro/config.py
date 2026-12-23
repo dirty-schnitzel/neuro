@@ -522,6 +522,10 @@ class Utility:
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
                                     # view change (at a yield point only)
     where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)
+    run_up_px_s: float = 40.0       # a running take-off jumps at this told speed, the same for every character: a rule of the
+                                    # game (PLAN-movement stop rule M2) - the walk force is everyone's, 1400 px/s^2, and
+                                    # the told speed 0.10 s old, so the body is then really at 134-150 px/s (1,238 recorded
+                                    # starts). moves.py's own 90 told a run-up of 20-40 px only when it was over
     where_seen_s: float = 0.35      # a live mob is in view while its last sighting is this young (a frame or two missed)
     respawn_s: float = 7.083        # births come this long after the last ones, when something died since (docs/
                                     # game_rules.md E2: p50 7.08-7.12 on five captures; `round_s` above stays the platform
