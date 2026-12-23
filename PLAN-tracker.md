@@ -2684,6 +2684,7 @@ failed on a loaded machine: 2 pass alone, 3 fail the same on 93f5f06 (`test_dash
 `test_window.py` ..._moved_window_..., ..._wrong_size_...). **Bot speed: not moved** - tick 20.7 ms (baseline 18.4); in turns
 with 93f5f06: 20.4 / 21.4 before, 20.9 / 20.3 after. Not run live. The measure: `tools/perc/track/ourtag_check.py`
 (~45 s), the sheets `ourtag_sheet.py`; `F:\dev\maple-corpus\work\track-plan\pet-tag\`. PLAN-movement's MV-3 merges the branch.
+Before the worktree is removed: its `assets/scene` is a junction to the main folder's - take the junction away first (`rmdir`).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
