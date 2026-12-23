@@ -395,6 +395,31 @@ def test_a_mob_we_have_hit_is_not_left_while_it_can_be_shot_from_our_ground():
     assert not r.w.stay and free is not None
 
 
+def test_a_mob_we_have_hit_never_leaves_us_with_nothing_to_do():
+    """Ant Tunnel IV in the arena: the one point of our floor that shoots it was the one we stood at, no shot was on offer there,
+    and the rule let us go nowhere else (90 s on one spot). It holds only while a point of our floor is left to walk to."""
+    r, held = Rig({1: (0, 200, 600), 2: (300, 800, 600), 4: (0, 200, 420)}), 0
+    for x in np.arange(5.0, 200.0, 5.0):
+        for mx in np.arange(310.0, 790.0, 10.0):                # across the gap: shot from all, some or one of our points
+            r.look(0.0, (1, x), [(1, KIND, mx, 600.0, 2)])
+            r.w.goal, r.w.goal_for = None, set()
+            p = r.choose(hit=(1,))
+            held += r.w.stay
+            assert p is not None or not r.w.stay, (x, mx)
+    assert held > 50
+
+
+def test_a_mob_we_have_hit_is_left_once_its_place_here_gave_no_shot():
+    r = Rig({1: (0, 200, 600), 4: (0, 200, 420)})
+    mob = (1, KIND, 190.0 + r.f.reach, 600.0, 1)
+    r.look(0.0, (1, 30), [mob, (2, KIND, 60.0, 420.0, 4)])
+    assert r.choose(hit=(1,)).own and r.w.stay
+    r.look(1.0, (1, 190), [mob, (2, KIND, 60.0, 420.0, 4)])
+    r.w.no_shot(r.s)
+    r.choose(hit=(1,))
+    assert not r.w.stay
+
+
 def test_a_mob_our_star_will_kill_is_counted_nowhere():
     r = Rig(APART)
     r.look(0.0, (1, 60), [(1, KIND, 900.0, 540.0, 2)])

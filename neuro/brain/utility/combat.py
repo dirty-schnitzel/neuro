@@ -187,7 +187,7 @@ none. The answer is ONE option:
   approach               the place is on our own floor, chosen for a mob we see beyond the reach on that side: the approach above
   go to P                the way to it (way.py: the old mover, until MV-3): an intent a tick (`go_on` -> `Go`), its keys the
                          way's own. Its first keys wait for the swing's end
-  linger                 no answer - no place is worth going to, or a mob we have hit is ours from here (never left): stand;
+  linger                 no answer - no place is worth going to: stand;
                          worth the births believed on the place we stand on in one round
 ASKED ONLY AT A YIELD POINT: standing or on a rope with the body free, never in the air (an answer from before a jump is
 forgotten there), and on a way only where the old mover can be left (`Way.leavable`: not between a jump key and the

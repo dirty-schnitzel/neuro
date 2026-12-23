@@ -28,7 +28,8 @@ THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which
     point yet. (b) THE BELIEVED TIER, only when there is none: every place believed to hold something. At likeness 0 there is one tier: both compete, the believed ones at their calibrated weight.
     The marks (`area`) fence the candidates and nothing else: only places of the marked nodes' grounds are gone to; a way may
     cross others, and a neighbour's mob is counted from a marked place that can shoot it.
-    NEVER LEFT: while a mob we have hit lives and can be shot from our ground, only our ground's places are candidates (`stay`).
+    NEVER LEFT: while a mob we have hit lives and a point of our ground can still shoot it - one to walk to: not where we stand
+    with no shot on offer, nor a place that just gave none - only our ground's places are candidates (`stay`).
     With nothing to go for, off the marks or on a rope: the nearest place of the area (tier "back").
 THE VALUE: Gain = the EXP of the mobs counted (the registry's, replaced by the run's own EXP steps); Time = the way's seconds
     to the nearest point that shoots one (a believed place: its middle) + the hands' delay + the clearing (each mob's casts x the
@@ -474,17 +475,18 @@ class Where:
         if mobs:
             i = np.array([m.i for m in mobs])
             can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i])
-            if here is not None:                    # NEVER LEFT: before the fence, a mob hit is ours wherever we stand
-                mine = P.ground[P.point_place] == here
-                if any(m.hit and can[mine, j].any() for j, m in enumerate(mobs)) and (self.home_grounds is None or self.home(node)):
-                    self.stay = True
-                    allowed = allowed & mine
-            can &= (allowed & far_off)[:, None]
+            can &= (far_off & np.isfinite(secs))[:, None]
             self.barren = {k: v for k, v in self.barren.items() if t - v < self.cfg.where_barren_s}
             for j, m in enumerate(mobs):
                 for (mid, k) in self.barren:
                     if mid == int(s.mob_id[m.i]):
                         can[P.point_place == k, j] = False
+            if here is not None:                    # NEVER LEFT: before the fence, a mob hit is ours wherever we stand
+                mine = P.ground[P.point_place] == here
+                if any(m.hit and can[mine, j].any() for j, m in enumerate(mobs)) and (self.home_grounds is None or self.home(node)):
+                    self.stay = True
+                    allowed = allowed & mine
+            can &= allowed[:, None]
             if can.any():
                 at = self._any(can)
                 exp = np.array([self.pays(int(s.mob_kind[m.i])) for m in mobs])
