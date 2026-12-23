@@ -1,13 +1,13 @@
 # PLAN-movement: where the bot goes and how it gets there - the most EXP an hour, passing as human
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved"); nothing is built in `neuro/` yet
+- **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-23 09:55
-- **Now:** MV-1 (several floors live in both modes, on the old mover) - waiting to start
-- **Running:** nobody
-- **Waiting on the user:** 1. start MV-1's executor (Opus, xhigh; "Session prompts") 2. footage, none blocking (Q8's answer): Neuralz on Henesys Hunting Ground II 15-25 min by the reading of MV-1's live run; Beeperz on Ant Tunnel IV before MV-4; a host and a card recording of one map on one day before MV-5 3. is "OK for all" already the word for Beeperz in MV-3 / MV-4 and for MV-4's design parts? (read as no)
-- **Blocked by:** nothing
+- **Updated:** 2026-12-23 15:56
+- **Now:** MV-1 (several floors live in both modes, on the old mover) - BUILT, STOPPED at the arena's row (5 misses in 480 runs, all JenkinsJob2's); every other offline row met; the live runs not made ("Step MV-1")
+- **Running:** nobody (MV-1's executor session is open and idle in `movement-build`)
+- **Waiting on the user:** 1. MV-1's 5 arena misses: accept them as explained and go to the live runs, or a fix first - recommended: accept (Neuralz, the live character, passes all 120 of its runs) 2. footage, none blocking (Q8's answer): Neuralz on Henesys Hunting Ground II 15-25 min by the reading of MV-1's live run; Beeperz on Ant Tunnel IV before MV-4; a host and a card recording of one map on one day before MV-5 3. is "OK for all" already the word for Beeperz in MV-3 / MV-4 and for MV-4's design parts? (read as no)
+- **Blocked by:** the user's word on the arena's misses
 - **Needs:** MV-1's live gate: the second PC, the capture card, `neuro play`, Neuralz on Henesys Hunting Ground II, the user watching
 - **Next:** MV-2 (the body model, links, prices: offline, then in shadow; Opus, xhigh; "Session prompts"). Beside MV-1: PLAN-utility's manager replaces its step 3 by MV-1 to MV-5 ("What it replaces") - not done yet
 - **Touches other plans:** PLAN-utility (its step 3 -> MV-1 to MV-5, B3 / B5 / B6, the order: "What it replaces" - its manager's edit), PLAN-motor (`motor.Expect`'s three rules, new gestures, the double taps), PLAN-tracker, PLAN-card-hunt, PLAN-dashboard step 9 and the characters' files (V14); `profiles/` (Neuralz's Keen Eyes 1, a `[pet]` table proposed); `docs/game_rules.md` (A2, A6, A7, C3, E1-E2)
