@@ -490,8 +490,8 @@ class Perceiver:
     def _shadow_frame(self, f):
         ui =[self.minimap or hud.UI_RECTS[0]] + list(hud.UI_RECTS[1:])
         ev = self.us.update(f) if self.keys is None else self.us.update(f, self.keys)
-        self.players.begin(f, self.evidence, ours=self.us.box, ui=ui)   # its body question rides in the mob
-        self._mark("us_players")                                       # tracker's evidence transfer (step 4b try 2)
+        self.players.begin(f, self.evidence, ours=self.us.box, ui=ui, near=self.us.near)   # its body question rides
+        self._mark("us_players")                        # in the mob tracker's evidence transfer (step 4b try 2)
         done, end_s = [], [0.0]
 
         def tags():                                     # the players' frame finished on the first need

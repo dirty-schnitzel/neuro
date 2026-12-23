@@ -3,13 +3,16 @@ each with its own state and events:
 
 OUR TAG AND FEET (step 4b). The feet = our name tag's centre x, its top y - 1, + the camera (map px). The tag is
 FrameFacts.tag (perception/selfpos.py: exact) or, when that reader misses it, a box of the tag list (FrameFacts.tags)
-taken by our tag's own width and height (constant for our name; the commonest exact size) the way track/players.py
-follows a player's tag: a box of our width by its centre, a narrower one (our tag partly hidden by front scenery or
-an effect: "Jenk", "sJob") or a wider one (ours run together with a neighbour's) by the edge that kept its place, within
-the players' gates of our last place - and only within ours_list_s (2 s) of the last exact tag. The prototype
-(proto_players) took any tag overlapping our last place: on the 30-minute capture its 940 such frames held our tag's
-pieces, but also other players standing there, pets and mobs' own tags (by eye, 20 cases: 11 ours). No tag: our feet
-are not known on this frame (`seen` False; the last values kept). No camera: likewise (cover "blind").
+that can be told to be ours: our tag's height, our tag's width or less (constant for our name; the commonest exact
+size; less = partly hidden by front scenery or an effect: "Jenk", "sJob"), and its left or right edge within ours_edge
+(2 px) of where our own motion puts that edge of our tag by now - our last exact place + our sideways speed over the
+exact sightings of the ours_v_s before it - and only within ours_list_s (2 s) of the last exact tag. NO GUESSING
+(2026-12-24, PLAN-tracker "The pet's tag taken for ours"): a WIDER box is never ours - it is another's whole tag (a
+pet's, a player's, a guild's) or ours run together with one, and nothing says where in it we are; a piece with neither
+edge where ours must be is a piece of another's tag or the middle of ours between a ladder's rails; no speed known: no
+edge known. Until then such boxes were taken by "the edge that kept its place" within the players' gates (16 px): 754
+of the 1,251 graded on five captures were over 10 px off. No tag: our feet are not known on this frame (`seen` False;
+the last values kept). No camera: likewise (cover "blind").
 
 PLACE: the graph's one rule (track/graph.py: stand / rope / air; we climb) with the step since our last sighting.
 ROPES NEED A KEY (the user, 2026-11-26: "They are grabbed by pressing up or down"): when our keys are known, a rope the
@@ -112,22 +115,41 @@ class Slots:
 
 class OurTag:
     """Our name tag on the screen this frame: FrameFacts.tag, else a box of the tag list (the module's docstring).
-    `find(facts)` -> (x, y, w, h, list index or None) or None; `src` "tag" / "list" / None."""
+    `find(facts)` -> (x, y, w, h, list index or None) or None; `src` "tag" / "list" / None; `near`: not found, where
+    our hidden tag must be."""
 
     def __init__(self, cfg: Track):
         self.cfg = cfg
         self.size = Counter()                # the exact tag's (w, h)
         self.wh = None
-        self.last = None                     # (left, top) map px of our tag's last sighting, its t
-        self.last_t = None
-        self.exact_t = None                  # the last exact tag's t
+        self.exact = deque()                 # (t, left, top) map px of our exact tag, the last ours_v_s of them
         self.src = None
+        self.near = None                     # (x, y, w, h) on the screen: our tag not found, where it must be by now
         self.stats = Counter()
+
+    def _near(self, t, C):
+        """Where our hidden tag is by now, as well as we know: `_edge`'s place, without a speed our last exact one.
+        Never our place - only what track/players.py must not take for another's clean sighting."""
+        if C is None or not self.exact or t - self.exact[-1][0] > self.cfg.ours_list_s:
+            return None
+        e = self._edge(t)
+        left, top = e[:2] if e is not None else self.exact[-1][1:]
+        return (left - C[0], top - C[1], *self.wh)
+
+    def _edge(self, t):
+        """(our tag's left edge by now, its top at the last exact sighting, the time since), map px; None: not known
+        (no exact tag within ours_list_s, or our speed was not seen)."""
+        if self.wh is None or not self.exact:
+            return None
+        (t0, l0, _), (t1, l1, top) = self.exact[0], self.exact[-1]
+        if t - t1 > self.cfg.ours_list_s or t1 - t0 < self.cfg.ours_v_s[0]:
+            return None
+        return l1 + (l1 - l0) / (t1 - t0) * (t - t1), top, t - t1
 
     def find(self, facts):
         c = self.cfg
         t, C = facts.t, facts.scene_cam
-        self.src = None
+        self.src = self.near = None
         tag = facts.tag
         if tag is not None:
             x, y, w, h = (int(v) for v in tag[:4])
@@ -135,46 +157,39 @@ class OurTag:
             if self.wh is None or k > self.size[self.wh]:
                 self.wh = (w, h)
             if C is not None:
-                self.last, self.last_t = (x + C[0], y + C[1]), t
-            self.exact_t, self.src = t, "tag"
+                self.exact.append((t, x + C[0], y + C[1]))
+                while t - self.exact[0][0] > c.ours_v_s[1]:
+                    self.exact.popleft()
+            self.src = "tag"
             self.stats["tag"] += 1
             return (x, y, w, h, None)
-        if C is None or self.wh is None or self.last is None or t - self.exact_t > c.ours_list_s:
+        self.near = self._near(t, C)
+        at = None if C is None else self._edge(t)
+        if at is None:
             self.stats["none"] += 1
             return None
         ow, oh = self.wh
-        u = t - self.last_t
-        G0, WT = c.tag_gate, c.tag_w_tol
-        pl, pt = self.last
-        pr = pl + ow
+        left, top, u = at
+        WT = c.tag_w_tol
         best = None
         for i, tg in enumerate(facts.tags or []):
             x, y, w, h = (int(v) for v in tg[:4])
+            if w > ow + WT or abs(h - oh) > WT:
+                continue                     # another's tag is in it / not our tag's height
             L, T = x + C[0], y + C[1]
-            R = L + w
-            ey = min(abs(T - pt), abs(T + h - pt - oh))
-            if ey > G0 + c.tag_vy * u or abs(h - oh) > WT and w <= ow + WT:
-                continue                     # a piece or a whole tag of ours has our height
-            dw = w - ow
-            if abs(dw) <= WT:                # our width: by the centre
-                ex = abs(L + w / 2.0 - pl - ow / 2.0)
-                if ex > G0 + c.tag_vx * u:
-                    continue
-                cost, nl = ex + ey, L + (w - ow) / 2.0
-            else:                            # a piece of ours / a wider box we are in: by the edge that kept its place
-                el, er = abs(L - pl), abs(R - pr)
-                ex = min(el, er)
-                if ex > G0 + 60.0 * u:
-                    continue
-                cost, nl = ex + ey + 8.0, (L if el <= er else R - ow)
-            ny = T if abs(T - pt) <= abs(T + h - pt - oh) else T + h - oh
+            ey = min(abs(T - top), abs(T + h - top - oh))
+            el, er = abs(L - left), abs(L + w - left - ow)
+            if ey > c.tag_gate + c.tag_vy * u or min(el, er) > c.ours_edge:
+                continue
+            cost = min(el, er) + ey
             if best is None or cost < best[0]:
-                best = (cost, i, nl, ny)
+                best = (cost, i, L if el <= er else L + w - ow,
+                        T if abs(T - top) <= abs(T + h - top - oh) else T + h - oh)
         if best is None:
             self.stats["none"] += 1
             return None
         _, i, nl, ny = best
-        self.last, self.last_t, self.src = (nl, ny), t, "list"
+        self.src, self.near = "list", None
         self.stats["list"] += 1
         return (nl - C[0], ny - C[1], ow, oh, i)
 
@@ -324,6 +339,7 @@ class Us:
         self.facing = 0
         self.seen = False
         self.box = None                      # our tag on the screen this frame (x, y, w, h, list index or None)
+        self.near = None                     # box None: where our hidden tag must be (OurTag.near)
         self.sx = self.sy = None
         self.hp = self.mp = None
         self.exp = None
@@ -351,6 +367,7 @@ class Us:
         if facts.exp_points is not None:
             self.exp = facts.exp_points
         self.box = self.tag.find(facts)
+        self.near = self.tag.near
         self.seen, self.cover = False, "blind" if C is None else "none"
         if self.place is None or C is None:
             return events
