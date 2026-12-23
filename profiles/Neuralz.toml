@@ -18,6 +18,10 @@ use = "single"
 hold = true                             # as Beeperz's: a held key casts again with no key-down
 
 [[skill]]
+name = "Keen Eyes"                      # a passive: the stars' range (the user, 2026-12-23: "level 1 keen eyes";
+level = 1                               # the footage of 2026-12-22 shows a reach of 250 px: PLAN-movement.md, Q4)
+
+[[skill]]
 name = "Recovery"                       # a Beginner skill: HP over 30 s, a cooldown of 2 minutes
 key = "insert"
 level = 3

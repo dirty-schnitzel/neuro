@@ -1,6 +1,6 @@
 # Neuralz AS RECORDED on 2026-12-22, PLAN-movement.md's recording 5 through the capture card.
-# PROVISIONAL (the movement plan session, 2026-12-23): a copy of the live profiles/Neuralz.toml of that day,
-# until the user says whether anything differed. Frozen once the user has answered.
+# A copy of the live profiles/Neuralz.toml of that day with Keen Eyes 1 added. FROZEN: confirmed by the user on
+# 2026-12-23 ("Neuralz has Keen Eyes level 1, this was not updated in the toml, the rest are accurate").
 
 [recorded]
 captures = ["20261222_235309_card#0"]      # Henesys Hunting Ground II, 11.4 min
@@ -19,6 +19,10 @@ key = "space"
 level = 9                               # learned 2026-12-19 (the user); 10 MP a cast, seen 2026-12-21
 use = "single"
 hold = true                             # as Beeperz's: a held key casts again with no key-down
+
+[[skill]]
+name = "Keen Eyes"                      # a passive: the stars' range (the user, 2026-12-23: "level 1 keen eyes";
+level = 1                               # the footage of 2026-12-22 shows a reach of 250 px: PLAN-movement.md, Q4)
 
 [[skill]]
 name = "Recovery"                       # a Beginner skill: HP over 30 s, a cooldown of 2 minutes

@@ -1,8 +1,9 @@
 # Beeperz AS RECORDED on 2026-12-22, the four key recordings of PLAN-movement.md through the capture card.
-# PROVISIONAL (the movement plan session, 2026-12-23): a copy of Beeperz-2026-12-10.toml, because the tools read a
-# capture with the character that made it and no profile named these. What changed since 2026-12-10 (level,
-# skills, gear, the pet) is asked of the user; the walk, the jump and each key's MP cost are checked on the
-# footage (PLAN-movement.md, "The key recordings", item 0). Frozen once the user has answered.
+# A copy of Beeperz-2026-12-10.toml, because the tools read a capture with the character that made it and no
+# profile named these. FROZEN: confirmed accurate by the user on 2026-12-23 ("the rest are accurate"); the walk,
+# the jump and each key's MP cost are checked on the footage (PLAN-movement.md, "The key recordings", item 0).
+# NOT in this file yet: the pet that was out in all four recordings - it takes the loot and drinks the potions
+# (a hit can be hidden by its potion). How the profile says it is open: PLAN-movement.md, "Decisions in force".
 
 [recorded]
 captures = [
