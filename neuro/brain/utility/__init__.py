@@ -113,7 +113,8 @@ class Utility:
         return (f"utility brain: style {s.name!r}, likeness {self.likeness:g}; goals " +
                 ", ".join(g.name for g in self.tiers.goals) + f"; rho starts at {self.rho.start:.2f} EXP a second "
                 f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}"
-                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots))
+                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)
+                   + f"; the walk through the last kill: {'on' if self.cfg.walk_on else 'OFF'}")
                 + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
                     f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept)))
 

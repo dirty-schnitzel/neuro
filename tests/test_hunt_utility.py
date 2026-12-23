@@ -337,7 +337,10 @@ def test_brain_utility_on_the_command_line(cli, tmp_path):
     assert got["cfg"].utility.use and got["cfg"].utility.likeness is None and got["cfg"].motor.use == "new"
     assert main(["run", str(tmp_path), "--character", CHARACTER]) == 0  # the default stays brain v2 on the KeyDriver
     assert not got["cfg"].utility.use and got["cfg"].motor.use == "old"
-    for bad in (["--brain", "utility", "--motor", "old"], ["--likeness", "0.5"], ["--area", "5"],
+    assert got["cfg"].utility.walk_on                                   # on; one option turns it off
+    assert main(["serve", str(tmp_path), "--brain", "utility", "--character", CHARACTER, "--no-walk-on"]) == 0
+    assert not got["cfg"].utility.walk_on
+    for bad in (["--brain", "utility", "--motor", "old"], ["--likeness", "0.5"], ["--area", "5"], ["--no-walk-on"],
                 ["--brain", "utility", "--likeness", "1.5"], ["--brain", "utility", "--area", "five"],
                 ["--brain", "v9"]):
         with pytest.raises(SystemExit) as e:

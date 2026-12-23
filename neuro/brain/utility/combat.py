@@ -189,13 +189,21 @@ none. The answer is ONE option:
                          way's own. Its first keys wait for the swing's end
   linger                 no answer - no place is worth going to: stand;
                          worth the births believed on the place we stand on in one round
-ASKED ONLY AT A YIELD POINT: standing or on a rope with the body free, never in the air (an answer from before a jump is
+ASKED ONLY AT A YIELD POINT (and by THE WALK THROUGH THE LAST KILL, below): standing or on a rope with the body free, never in the air (an answer from before a jump is
 forgotten there), and on a way only where the old mover can be left (`Way.leavable`: not between a jump key and the
 landing); again when the live mobs in view change, every config `where_again_s`, and at once after a way or a shot. A way
 is left for a shot, a step or an approach that comes on offer, for another place - only when where.py's margin gives it up
 - and to stay. A move of it that fails or lands elsewhere is a line (`links`: how often each did), plans again from where we
 are and bans nothing. A way that ends where the band reaches a mob and still no shot is on offer (a lip, the punch zone):
 that mob is not counted from that place for a while (`Where.no_shot`).
+THE WALK GOES ON THROUGH THE LAST KILL (V7; `_walk_on`; config `walk_on`, off by `--no-walk-on`): with it on, where.py is asked
+WHILE THE LAST STAR FLIES too - in the last `walk_on_s` before the body is free, in a swing or a flight - when nothing is left
+to do here: no shot, step or crossing on offer, no walk key of ours down, no way, step, approach or hold under way, nothing
+handed over on this tick. The answer (kept until the mobs that will survive change, or `where_again_s`) gives one thing only:
+the SIDE of its way's first walk - toward the take-off point of its first move, or along our own floor - and that key goes down
+now: held through the swing's end it walks us from there on, as the user's does. (The take-off point is right here: the side
+its jump goes.) Not when our floor ends close by on that side or a mob that will survive is in the way (`_walk_blocked`). What is gone to is still chosen at the
+yield point, by the same margin: the way takes the key over; a shot that has come on offer, or staying, ends it.
 THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chosen is on them, and off them no approach is
 offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
 is judged by where it LANDS (`_stays`): one whose hop - or whose jump straight up, under a low step - comes down on a floor
@@ -439,6 +447,7 @@ class Combat(Goal):
         self.trip = None                        # ... and what it was begun for: {"place", "name", "since", "foretold"}
         self.asked = (-INF, None)               # when it was last asked, the mobs in view then
         self.asked_now = False                  # ... on this tick (the log's rows)
+        self.next = (-INF, None, 0)             # the walk through the last kill: asked when, the mobs then, the side
         self.hurt: set = set()                  # the mobs that reacted to a cast of ours
         self.links = Counter()                  # the moves that failed or landed elsewhere, by their link
         self.off = None                         # off the marks: {"since", "leash", "said"}
@@ -467,7 +476,7 @@ class Combat(Goal):
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped = None, False
         self.way = self.trip = self.pick = None
-        self.asked = (-INF, None)
+        self.asked, self.next = (-INF, None), (-INF, None, 0)
 
     def finish(self, why: str) -> None:
         """The casts not judged yet get their line (a pause, the hunt's end)."""
@@ -1134,13 +1143,14 @@ class Combat(Goal):
                 n += 1
         return n
 
-    def _walked_into(self, s, side: int, px: float, target: int) -> int:
+    def _walked_into(self, s, side: int, px: float, target: int | None = None) -> int:
         """The mobs on our floor that will outlive our stars in flight and whose body a walk of `px` to that side
         reaches - the one we walk up to (`target`, an index) apart."""
         d = (s.mob_x - s.x) * side
         ok = (s.mob_seen & s.mob_live & (s.mob_node == int(s.floor)) & (d > 0)
               & (d - s.mob_half - self.st["touch_px"] <= px))
-        ok[target] = False
+        if target is not None:
+            ok[target] = False
         if not ok.any():
             return 0
         flying = self._flying()
@@ -1362,6 +1372,7 @@ class Combat(Goal):
     def go_on(self, s, acts: list) -> None:
         """One look of the way under way; its first keys wait for the swing's end and the ground (the game drops a direction
         key pressed inside a swing). Not seen: its keys stay as they are."""
+        self._walk_on(s, acts)
         if self.way is None or not s.seen or s.x is None or s.t < s.swing_until:
             return
         if self.way.travel.move is None and s.place == "air":
@@ -1373,6 +1384,51 @@ class Combat(Goal):
         if self.way.travel.move is None:
             self.walk = 0                       # the walk key is the way's from here on
         acts.append(Go(self.way, me, self.name))
+
+    def _walk_on(self, s, acts: list) -> None:
+        """The walk goes on through the last kill (the module's text): the walk key to the next place goes down now."""
+        c = self.cfg
+        if (not c.walk_on or not self.live or self.where is None or s.view is None or not s.seen or s.x is None
+                or s.floor is None or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
+                or self.walk or self.step is not None or self.approach is not None or self.hold_planned > self.hold_done
+                or (self.way is not None and self.way.travel.move is not None)
+                or any(isinstance(a, (Play, Walk, Go, Keep)) for a in acts)
+                or any(o.data["do"] in ("shot", "step", "cross") for o in self.opts)):
+            return
+        mobs = self._counted(s, self.where.in_view(s))
+        ids = frozenset(int(s.mob_id[m.i]) for m in mobs)
+        if ids != self.next[1] or s.t - self.next[0] >= c.where_again_s:
+            g = self.gaps(s.f)
+            p = self.where.choose(s, mobs, s.f.cycle(g["off"], g["move"]), g["move"], self._casts_of)
+            self.next = (s.t, ids, 0 if p is None else self._first_side(s, p))
+            self.stats["where: asked in a swing"] += 1
+        side = self.next[2]
+        if side and not self._walk_blocked(s, side):
+            self.walk = side
+            self.stats["walked on through a kill"] += 1
+            acts.append(Walk(side, self.name))
+
+    def _first_side(self, s, p) -> int:
+        """The side of the first walk to the place `p` from where the body will be free (0: none - it is right here)."""
+        x, first = s.x if s.x_cast is None else s.x_cast, None
+        if p.own and p.node == s.floor:
+            to = p.x
+        else:
+            way = self.where.roads.nav.route(int(s.floor), float(x), int(p.node), float(p.x))
+            if not way:
+                return 0
+            first = way[0]
+            to = min(max(x, first.lo), first.hi)
+        if abs(to - x) >= self.cfg.walk_on_near_s * s.f.walk_speed:
+            return 1 if to > x else -1
+        return 0 if first is None else first.dir        # (at the take-off point: the side the jump goes)
+
+    def _walk_blocked(self, s, side: int) -> bool:
+        """Our floor's end is near on that side, or a mob that will survive is in the way."""
+        c, v = self.cfg, s.f.walk_speed
+        p, x = self.where.roads.nav.platforms[int(s.floor)], s.x if s.x_cast is None else s.x_cast
+        return ((p.right - x if side > 0 else x - p.left) < c.walk_on_edge_s * v
+                or self._walked_into(s, side, c.walk_on_clear_s * v) > 0)
 
     def _approaching(self, s):
         """(the index of the mob we are walking up to, how far it still is beyond the distance drawn for it) while an

@@ -27,9 +27,10 @@ def test_it_hunts_on_several_floors_and_is_never_stuck(map_id):
     assert r["go"].get("seen", 0) >= 3 and r["wrong_n"] == 0
 
 
-@pytest.mark.parametrize("map_id", [HG2, LINE1])
-def test_with_two_floors_marked_it_goes_to_no_other_and_comes_home_after_a_drop(map_id):
-    f = marked(map_id)
+@pytest.mark.parametrize("map_id, seed", [(HG2, 3), (LINE1, 1)])
+def test_with_two_floors_marked_it_goes_to_no_other_and_comes_home_after_a_drop(map_id, seed):
+    """(HG2's seed: one whose run is off the marks - on seed 1 every drop comes down on the other marked floor.)"""
+    f = marked(map_id, seed=seed)
     r = f.floors()
     assert r["drops"] >= 1 and r["stuck"] == 0 and r["wrong_n"] == 0 and r["late_home"] == []
     assert any(x[1] is not None for x in r["away"])

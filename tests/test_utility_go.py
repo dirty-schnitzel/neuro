@@ -253,6 +253,79 @@ def test_a_marked_step_roam_and_the_way_home_take_every_jump_shot():
         assert {"moving jump-shot", "jump-shot in place"} <= kinds(r), area
 
 
+# ---- the walk through the last kill ------------------------------------------------------------------------------------
+def last_kill(others, x=600, first=260, on=True, casts=1, until=1.2, look=None, **kw):
+    """One shot from the ground at a mob it kills (`casts` 1), the mobs `others` beside it -> (the Rig, [(s from the body's free
+    moment, the side)] of its walk key's changes, the looks with the way under way)."""
+    r = Rig(**kw)
+    r.cfg.utility.walk_on = on
+    r.reg.put(f"hits.{KIND}.Lucky Seven", casts, "", "test")
+    r.tick(1, x, [(1, 1, x + first), *others])
+    r.tick(1, x, [(1, 1, x + first), *others], keys=[{"t": r.t + 0.01, "key": "space", "down": True}])
+    r.t0, r.free, walks, ways = r.t, r.s.free_at, [], []
+    assert r.free > r.t + 0.5
+    r.c.walk, r.c.approach = 0, None
+    while r.t < r.t0 + until:
+        seen = [m for m in ((1, 1, x + first), *others) if m[0] != 1 or r.t < r.t0 + 0.55]
+        r.tick(1, x, seen, keys=[{"t": r.t + 0.01, "key": "space", "down": False}] if r.t < r.t0 + 0.05 else ())
+        walks += [(r.s.now - r.free, a.side) for a in r.acts if isinstance(a, Walk)]
+        ways += r.gone()
+        if ways:
+            break
+    return r, walks, ways
+
+
+def test_the_walk_to_the_next_place_begins_before_the_last_kills_swing_is_over():
+    r, walks, ways = last_kill([(2, 3, 100)])                   # the next mob: up and to the left
+    assert [side for _, side in walks] == [-1]                  # one key, and it is not let go when the body is free
+    assert -r.cfg.utility.walk_on_s <= walks[0][0] < -r.cfg.utility.walk_on_s + 0.1
+    assert ways and r.c.stats["walked on through a kill"] == 1
+    assert r.c.pick.node in (2, 3) and r.c.walk == 0            # (the key is the way's now)
+
+
+def test_switched_off_nothing_is_asked_before_the_body_is_free():
+    r, walks, ways = last_kill([(2, 3, 100)], on=False)
+    assert walks == [] and ways and r.c.stats["walked on through a kill"] == 0
+
+
+def test_no_walk_on_while_a_shot_will_be_left():
+    assert last_kill([(2, 3, 100)], casts=3, until=0.7)[1] == []           # the mob outlives the star
+    assert last_kill([(2, 3, 100), (3, 1, 760)], until=0.7)[1] == []       # another one in the reach
+
+
+def test_no_walk_on_into_a_mob_nor_near_the_floors_end():
+    r, walks, _ = last_kill([(2, 3, 100)], until=0.7)
+    assert walks
+    walk = r.s.f.walk_speed
+    end = r.cfg.utility.walk_on_edge_s * walk                   # (the floor begins at 0)
+    for x, others, blocked in ((600, [], False), (end - 5, [], True), (end + 5, [], False),
+                               (600, [(4, 1, 600 - walk * r.cfg.utility.walk_on_clear_s + 10)], True),
+                               (600, [(4, 1, 600 - 2 * walk * r.cfg.utility.walk_on_clear_s)], False),
+                               (600, [(4, 2, 600 - 100)], False)):      # (on another floor: in nobody's way)
+        r.tick(1, x, others)
+        assert r.c._walk_blocked(r.s, -1) == blocked, (x, others)
+        assert not r.c._walk_blocked(r.s, 1)
+    r, walks, _ = last_kill([(2, 3, 100)], x=int(end) - 10, until=0.7)
+    assert not any(side < 0 for _, side in walks)
+
+
+def test_with_no_place_worth_going_to_nothing_is_walked_to():
+    r, walks, ways = last_kill([], area=frozenset({1}), first=100)
+    assert walks == [] and not ways
+
+
+def test_the_brain_says_which_way_the_switch_stands():
+    from neuro.brain.utility import Utility
+    for on in (True, False):
+        cfg = Config()
+        cfg.utility.walk_on = on
+        reg = F.base(cfg)
+        prof = profile.load("Neuralz")
+        F.add_profile(reg, prof)
+        text = Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe()
+        assert f"the walk through the last kill: {'on' if on else 'OFF'}" in text
+
+
 # ---- staying ---------------------------------------------------------------------------------------------------------
 def test_lingering_stands_lets_the_walk_key_go_and_is_not_stuck():
     r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])

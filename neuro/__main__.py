@@ -37,6 +37,8 @@ SPEED_HELP = ("the weapon's attackSpeed for this run, sets the swing length (def
 BRAIN_HELP = ("the brain: v2 (default: brain v2 on world.py's tracks) or utility (PLAN-utility.md: the two-tier "
               "utility brain on the tracker's state; it runs on the Motor - `--motor new` is implied - and reads the "
               "player's style file styles/<name>.brain.json)")
+WALK_ON_HELP = ("with --brain utility: the walk to the next place does not begin before the last kill's swing is over "
+                "(config Utility.walk_on; PLAN-movement V7)")
 LIKENESS_HELP = ("with --brain utility: the likeness dial, 0 (EXP only) .. 1 (plays like the user); default: the "
                  "style file's own")
 AREA_HELP = ("with --brain utility: the graph nodes to hunt on, comma separated (track/graph.py's ids; serve marks "
@@ -79,6 +81,7 @@ def main(argv=None) -> int:
     r.add_argument("--brain", default="v2", choices=("v2", "utility"), help=BRAIN_HELP)
     r.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     r.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
+    r.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
                                      f"between hunts {Keys.mode.upper()} = mode (auto / platform), {Keys.mark.upper()} = mark the platform you stand on; "
                                      f"at any moment {Keys.rec_start.upper()} = record every frame + the keys, "
@@ -106,6 +109,7 @@ def main(argv=None) -> int:
     v.add_argument("--brain", default="v2", choices=("v2", "utility"), help=BRAIN_HELP)
     v.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
+    v.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
     v.add_argument("--no-dash", action="store_true", help="no channel for the dashboard (neuro/dash/): for measuring "
@@ -384,8 +388,9 @@ def main(argv=None) -> int:
                 styles.load(cfg.utility.style)
             except styles.StyleError as e:
                 ap.error(str(e))
-        elif a.likeness is not None or a.area:
-            ap.error("--likeness and --area are the utility brain's: add --brain utility")
+        elif a.likeness is not None or a.area or a.no_walk_on:
+            ap.error("--likeness, --area and --no-walk-on are the utility brain's: add --brain utility")
+        cfg.utility.walk_on = not a.no_walk_on
         return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
         from .config import Config
@@ -409,8 +414,9 @@ def main(argv=None) -> int:
                 styles.load(cfg.utility.style)
             except styles.StyleError as e:
                 ap.error(str(e))
-        elif a.likeness is not None or a.area:
-            ap.error("--likeness and --area are the utility brain's: add --brain utility")
+        elif a.likeness is not None or a.area or a.no_walk_on:
+            ap.error("--likeness, --area and --no-walk-on are the utility brain's: add --brain utility")
+        cfg.utility.walk_on = not a.no_walk_on
         cfg.keys.attack, cfg.keys.jump = a.attack or cfg.keys.attack, a.jump or cfg.keys.jump
         cfg.keys.basic_attack = a.basic_attack or cfg.keys.basic_attack
         if miss := cfg.keys.unbound(("attack", "basic_attack", "jump", "hp_potion", "mp_potion")):   # the hunt's

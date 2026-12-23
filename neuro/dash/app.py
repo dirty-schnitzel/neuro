@@ -775,7 +775,7 @@ def play(argv=None) -> int:
     """`python -m neuro play` (C9): the dashboard, and by it the bot program."""
     ap = argparse.ArgumentParser(prog="neuro play", allow_abbrev=False, description="one command for the second PC's game: "
                                  "the dashboard, and by it the bot program with the capture card and the Arduino "
-                                 "(PLAN-card-hunt C9). An option not listed here goes to `neuro serve` as it is (--likeness, "
+                                 "(PLAN-card-hunt C9). An option not listed here goes to `neuro serve` as it is (--no-walk-on, --likeness, "
                                  "--area ...)")
     ap.add_argument("--arduino", default="COM8", metavar="PORT", help="the USB-to-TTL adapter's port (default COM8)")
     ap.add_argument("--character", default="Neuralz", metavar="NAME", help="the character (default Neuralz)")

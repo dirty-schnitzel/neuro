@@ -401,6 +401,8 @@ class Maps:
         from ..nav.identify import MapIdentifier
         prof = active()
         say(f"character: {prof.name} ({prof.path})")
+        if cfg.utility.use:
+            say(f"the walk through the last kill: {'on' if cfg.utility.walk_on else 'OFF (--no-walk-on)'}")
         self.cfg, self.say, self.profile = cfg, say, prof
         self.rig = Rig(cfg, None, None, None, None, LieDetector.load(ASSETS), prof.self_tag())
         self.rig.drops = False                                      # (not None: runner builds no drop pass of the host's)

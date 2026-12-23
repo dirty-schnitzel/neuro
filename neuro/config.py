@@ -522,6 +522,13 @@ class Utility:
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
                                     # view change (at a yield point only)
     where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)
+    walk_on: bool = True            # THE WALK GOES ON THROUGH THE LAST KILL (PLAN-movement V7; combat.py): the next place is
+                                    # chosen and its walk key goes down while the last star flies. `--no-walk-on`: off
+    walk_on_s: float = 0.45         # ... this long before the body is free at most (the amendment's forecast was made
+                                    # with it: walking at 63 % of the last kills, the user on N5 57 %)
+    walk_on_near_s: float = 0.1     # ... to a point further off than this much walk (s at our walk speed, as the two below)
+    walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side
+    walk_on_clear_s: float = 1.0    # ... nor with a mob there that will survive, its body this near or nearer
     hop_off_s: float = 0.1          # on the marks a jump-shot's landing is judged from this much walk either side of where it
                                     # is planned to take off
     run_up_px_s: float = 40.0       # a running take-off jumps at this told speed, the same for every character: a rule of the
