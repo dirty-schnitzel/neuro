@@ -32,6 +32,7 @@ DEFINITIONS
             within 0.25 s that gave no jump (a jump-shot that failed). None = a ground shot that was meant
   band      the target's sideways distance in fifths of the reach (0..4, 5 = beyond)
   moving    a walk key down in the second before the key; first = no earlier cast at this target
+  n100 n200 nR  near(N) at a quarter, a half and the whole of the reach (100, 200, 400 px for Beeperz)
   near(N)   live mobs, not one already killed by a cast before, |dx| <= N px, and -130..+80 px from the ground last stood on
             (between floors: -100..+70 px of our feet)
   need      the casts the target still takes, this one included (hindsight, killed targets only)
@@ -56,7 +57,9 @@ import mv_i0_card as I  # noqa: E402
 OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\S2")
 OUT.mkdir(parents=True, exist_ok=True)
 KINDS = ("jump", "place", "ground", "held", "move")
-REACH = {"JJ2": 300.0}
+REACH = {"JJ2": 300.0, "N5": 250.0}
+WALK = {"N5": 150.0}                          # px/s, the character's own (Beeperz with Haste 162.5)
+OUTSIDE = {"N5": ((101.0, 128.0),)}          # plain throws, no MP: no cast can be seen there
 LIVE = ("live", "hit", "tentative")
 BROKEN = ("Jr. Necki",)                        # a walking kind whose ids break too (the brief, K3.6): joined like a flyer's
 
@@ -323,7 +326,7 @@ def build(s):
     jumps = []
     good = np.isfinite(a.x)
     fx = np.interp(T, T[good], a.x[good])                         # across holes: only for a flight's two ends
-    walkjump = 162.5 * 0.56
+    walkjump = WALK.get(s, 162.5) * 0.56
     off = ~(a.pl == cp.STAND)
     edge = np.flatnonzero(np.diff(np.concatenate([[0], off.astype(int), [0]])))
     fl = [(int(p), int(q)) for p, q in zip(edge[::2], edge[1::2])]
@@ -397,7 +400,7 @@ def build(s):
                     front.append((abs(dx), r, m))
         near.sort()
         cs["near"] = [round(z[0]) for z in near]
-        cs["n100"], cs["n200"], cs["nR"] = (sum(z[0] <= L for z in near) for L in (100, 200, R))
+        cs["n100"], cs["n200"], cs["nR"] = (sum(z[0] <= L for z in near) for L in (R / 4, R / 2, R))        # 100 and 200 px at Beeperz's 400
         cs["nlive"] = len({rid(m[0]) for m in cp.mobs[i] if m[5] in LIVE})
         # a mob in front that a star of an earlier cast is killing already
         over = [abs(m[2] - cs["x"]) for m in cp.mobs[i] if cs["ok"] and t > doomed.get(rid(m[0]), 1e9) + 1e-6

@@ -52,7 +52,7 @@ def prepare(s, raised):
     skip = TB.GROUND.get(s) if raised else None
     cur = None
     for c in d.casts:
-        c["on"] = c["ok"] and c["kind"] != "thrown" and (skip is None or int(c["floor"]) != skip)
+        c["on"] = c["ok"] and c["kind"] != "thrown" and (skip is None or int(c["floor"]) != skip) and not any(x <= c["t"] < y for x, y in L.OUTSIDE.get(s, ()))
         if cur is not None and c["ok"] and abs(c["x"] - cur[0]["x"]) <= 30 and abs(c["gy"] - cur[0]["gy"]) <= 30:
             cur.append(c)
         else:

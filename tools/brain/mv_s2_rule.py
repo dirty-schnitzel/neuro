@@ -28,7 +28,7 @@ import numpy as np
 import mv_s2_lib as L
 from mv_s2_lib import KINDS
 
-FAMILY = {"REF": 1, "K1": 1, "K2": 2, "M1": 3, "M2": 3, "K4": 3, "M3": 4, "K3": 4, "JJ2": 5}
+FAMILY = {"REF": 1, "K1": 1, "K2": 2, "M1": 3, "M2": 3, "K4": 3, "M3": 4, "K3": 4, "JJ2": 5, "N5": 6}
 
 
 def rows(s, floor=False):
@@ -44,6 +44,8 @@ def rows(s, floor=False):
         h = had.get(c["tg"], 0)
         if c["how"] in ("kill", "react"):
             had[c["tg"]] = h + 1
+        if any(x <= c["t"] < y for x, y in L.OUTSIDE.get(s, ())):
+            continue
         if floor and c["kind"] == "move":
             continue
         if c["kind"] == "thrown" or not c["ok"] or c["band"] is None:

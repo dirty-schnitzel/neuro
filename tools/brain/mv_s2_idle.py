@@ -20,7 +20,7 @@ import mv_s2_kinds as SK
 import mv_s2_lib as L
 import mv_s2_tables as TB
 
-TYPED = {"K4": ((350, 400), (1220, 1230))}
+TYPED = {"K4": ((350, 400), (1220, 1230)), **L.OUTSIDE}
 
 
 def base(s):

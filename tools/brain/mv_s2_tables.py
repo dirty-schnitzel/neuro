@@ -63,9 +63,11 @@ def tables(s, rebuild=False):
     d = L.load(s, rebuild=rebuild)
     a, cp, T, R = d.a, d.a.cp, d.a.T, d.R
     good = np.isin(a.floor, keep) if keep else a.floor != skip if skip is not None else np.ones(a.n, bool)
+    for x, y in L.OUTSIDE.get(s, ()):
+        good[a.ix(x):a.ix(y)] = False
     on = lambda t: bool(good[a.ix(t)])  # noqa: E731
     CL = [c for c in d.casts if on(c["t"])]
-    KL = [k for k in d.kills if on(k["t"] - 0.55)]
+    KL = [k for k in d.kills if (s not in L.OUTSIDE or on(k["t"])) and on(k["t"] - 0.55)]
     d.play = d.play & good
     P = float(a.dt[d.play].sum() / 60)
     C = [c for c in CL if c["kind"] != "thrown"]
