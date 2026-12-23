@@ -371,6 +371,46 @@ Commits on `movement-build`: ac56efe (the `[pet]` table), 8ba8110 (the step), 7c
 - **Decided (the user, 2026-12-23: "Recommendation accepted"):** the live line "every time on a small step ends on a long floor within the way's seconds + 5 s" is counted from the last cast made on the step (from the arrival, if none was made): V3 lets a small step be a place to shoot from, and the line is there to find us stranded. Counted from the arrival, 17 of 54 stays in the arena (Neuralz, 2 seeds) and 3 of the user's own 24 on N5 miss it; from the last cast, 1 of 54 and 2 of 24.
 - **The live rows: NOT RUN.** They come with the repairs and the forecast (the amendment, sections 3, 4, 8 and 9). The line on small steps above is reported, no longer a gate: the user's own play would pass it in 6-25 % of 15-minute runs.
 
+### MV-1's rest (2026-12-24): the four repairs BUILT, the forecast MADE and inside the amendment's; one row missed as written - Combat's one-floor references moved with the Motor's repair - ACCEPTED by the user the same day; the live run to come
+Commits on `movement-build`: 93f5f06 (the Motor), bf5b1c3 (the run-up), e2a547a (the marks), 0c6ce22 (the walk through the last kill), and `tools/play/clips.py` for the blind clips. Outputs: `F:\dev\maple-corpus\work\movement-plan\mv1\rest\`; the forecast's rows `...\review\final\forecast_built_*.jsonl`. Every repair's tests were seen failing on the code before it.
+
+- **The Motor's three walk-key faults (PLAN-motor is DONE and has no manager: this is their record).** All three are in `neuro/motor/motor.py` since 2026-12-10. The rule now, in its docstring: a held walk key has ONE press that stays down.
+  1. *A moving gesture inside a turn's drawn gap* (`_schedule`): the brain had swapped the walk keys, the new key's down was still to come, and the gesture pressed the key itself, earlier. Two presses stayed open; letting the key go closed one of them only. Now the gesture's press takes the place of the waiting one.
+  2. *A moving gesture asked while its walk key is down for a tap* (`play`; a turn's tap): the tap's key-up came as planned and the key was in nobody's held set, so the walk ended there. Now that press stays down and the key is held.
+  3. *A moving gesture taken back before any of its keys went out* (`cancel`): its walk key's press was dropped and the key stayed in the held set, so nothing pressed it again. Now it is pressed for the hold.
+- **The run-up:** config `Utility.run_up_px_s` = 40, with the reason beside it; `way.py`'s `_Travel` gives each running jump and running rope grab its own run-up. `moves.py`, `travel.py` and `navmap.py` are not changed.
+- **The walk through the last kill:** config `Utility.walk_on`, on; `--no-walk-on` turns it off on `neuro play`, `serve` and `run`. The program's log says it under the character's line ("the walk through the last kill: on" / "OFF (--no-walk-on)"), each hunt's log in the brain's line. Its distances are seconds of the character's own walk (0.1, 0.4 and 1.0 s; the prototype's 15, 60 and 150 px at Neuralz's 150 px/s). Combat's docstring has the rule, and that Where is asked while the last star flies.
+- **The marks:** a jump-shot - moving, backward, turning - whose hop comes down on an unmarked floor is not offered. **Wider than the prototype:** a jump straight up under a low unmarked step comes down on that step, so it is not offered either. Not covered, not looked into: the jump OVER a mob (`_cross`), which checks our own floor's end only.
+- **The two-marks test** in `tests/test_arena_floors.py` runs on seed 3 on 10001011 (22 s into it the bot is off its marks); its rows are the same.
+
+**MISSED AS WRITTEN: "Combat's one-floor references stay to the digit".** 20 seeds, `arena_gate.py`: touches a kill **0.842 / 0.195 / 0.188** where the reference is 0.848 / 0.195 / 0.189. Falls 0, every row of that gate met (`stuck` 0 of 60; before the repair 1 of 60).
+- *Which change:* the code before the repairs (8979186) gives 0.848 / 0.195 / 0.189 on the same day; the Motor's commit alone gives 0.842 / 0.195 / 0.188; the other three repairs change nothing.
+- *Where* (`onefloor_diverge.txt`, by `diverge.py` beside it): 56 of the 60 runs are the same to the last key. The other 4 (JenkinsJob2 seeds 16 and 20, the final state seeds 10 and 15) each hold ONE moment in which fault 1 happens, and their first differing key comes 1.1-1.9 s after it. No run differs without such a moment.
+- *Why the amendment expected no change:* its check was 5 seeds of 300 s, in which the fault never happens (`review\w3-executor\of_built.txt`). The reviewers' own build of the four repairs (`review\w3-executor\copy`), run through these 60 runs, gives the same keys as this one, 60 of 60 to the last (`onefloor_proto.txt`).
+- **ACCEPTED (the user, 2026-12-24: "accept"):** the repair stays and 0.842 / 0.195 / 0.188 are the references until MV-2's first session records them again. Nothing was changed to make the row pass.
+
+**The forecast** (`forecast.py --name built`, 2026-12-24; median [5-95 %] of 48 runs; the amendment's own numbers were the prototypes'):
+
+| | Hunt 2, built | the amendment | Hunt 1 (`--no-walk-on`), built | the amendment | The user on N5 |
+|---|---|---|---|---|---|
+| **Already walking at the last kill** | **0.62** [0.56-0.70] | 0.63 [0.57-0.71] | **0.36** [0.28-0.47] | 0.36 [0.28-0.47] | 0.57 |
+| Still there 1 s after it | 0.07 [0.04-0.11] | 0.07 [0.04-0.10] | 0.13 [0.05-0.20] | 0.13 [0.05-0.20] | 0.01 |
+| Pauses a minute | 2.76 [2.13-3.56] | 2.7 [2.1-3.6] | 2.60 [1.80-3.36] | 2.6 [1.8-3.4] | 3.1 |
+| Kills a minute | 16.23 [15.40-17.04] | 16.0 [15.2-17.2] | 15.90 [14.90-17.07] | 15.9 [14.9-17.1] | 18.7 |
+| Casts a kill | 2.00 [1.91-2.07] | 2.03 [1.93-2.12] | 2.02 [1.91-2.13] | 2.02 [1.91-2.13] | 1.97 |
+| Floor changes a minute | 10.60 [9.09-11.87] | 10.5 [9.2-12.1] | 11.30 [8.80-13.60] | 11.3 [8.8-13.6] | 8.9 |
+| Changes between long floors a minute | 4.00 [3.69-4.53] | 4.0 [3.7-4.4] | 4.10 [3.64-4.60] | 4.1 [3.6-4.6] | 4.4 |
+| Kills a visit of a long floor | 3.55 [3.06-3.93] | 3.6 [3.1-3.8] | 3.35 [2.80-3.99] | 3.4 [2.8-4.0] | 4.0 |
+| Length of such a visit, s | 10.31 [8.58-12.53] | 10.2 [8.5-12.0] | 9.84 [7.51-12.76] | 9.8 [7.5-12.8] | 10.7 |
+| Failed moves in 10 minutes | 6.00 [2.67-11.10] | 6 [2-11] | 6.00 [1.00-11.00] | 6 [1-11] | - |
+
+- Already walking at more than half of the last kills: 48 of 48 runs of hunt 2 (the lowest 0.51), 1 of 48 of hunt 1 (the highest 0.54). The live rows on hunt 2's runs: 0 deaths, 0 `stuck`, no key down at the end, kills from all 5 long floors, 48 of 48; one link fails 5 times at most (the row: 8), the longest stay on a small step after its last cast 12.7 s (the row: 30). A link that failed twice, three or more of them in a run: 13 of the 48 runs (the prototypes 8; counted).
+- **The simulator's gate (106 runs): MET.** Neuralz on HHG2 40 of 40; the other characters and maps 65 of 66 (3 misses allowed). The miss is the prototypes' own: the final state, Ant Tunnel IV, the marks, seed 1, home late (70.9 s).
+- **The stays on the marks:** 24 of 24 pass; off the marks 0.42 times a stay (the prototypes 0.58), the longest way home 6.0 s, kills a minute 7.5 (7.3).
+- **The whole suite:** 1,732 passed, 0 failed (four parts at once, then `test_window.py` and `test_runner.py` alone).
+- **`bot speed` and the brain's time a look:** not moved. Alone on the machine, turn about with the code before the repairs (8979186): a tick 15.6 / 15.1 / 16.0 ms before, 15.1 / 15.6 / 16.3 now; the brain's p50 on HHG2 in roam 0.57 and 0.62 ms before, 0.58 and 0.61 now (the line: 0.6), on the marks 0.56 and 0.59 before, 0.55 now (its first reading); p99 1.2-1.9 ms on both.
+- **The live run: NOT RUN.** Its reading: `clocks.py --forecast built <hunt 2>` first, then `exam.py read <hunt 2> --off <hunt 1> --forecast built`; the clips with `tools/play/clips.py cut` (tried on two old recordings: the colours, the covering and the key's file are right).
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
