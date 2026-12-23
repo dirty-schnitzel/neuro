@@ -146,7 +146,7 @@ def main():
     table("1. The mix, share of moves", [(n, lambda d, k=k: f"{100 * sum(r['group2'] == k for r in d['moves']) / len(d['moves']):.0f} % ({sum(r['group2'] == k for r in d['moves'])})")
                                          for k, n in KINDS], N)
     table("1. Seconds, commitment to standing: p10 / p50 / p90 (n; min..max)", [(n, lambda d, k=k: q3([r["secs"] for r in M(d, k)])) for k, n in KINDS] +
-          [("rope up, left by a jump, first-wave grouping", lambda d: q3([r["secs"] for r in M(d, "rope_up_off", "group")])),
+          [("rope up, left at the top, BY THE FEET", lambda d: q3([r.get("secs_feet") for r in M(d, "rope_up")])), ("rope up, left by a jump, first-wave grouping", lambda d: q3([r["secs"] for r in M(d, "rope_up_off", "group")])),
            ("walk off, 20 px down or more", lambda d: q3([r["secs"] for r in M(d, "fall") if r["dy"] <= -20]))], N)
     table("1. Seconds over the game's own flight", [(n, lambda d, k=k: q3([r["secs"] - r["ideal"] for r in M(d, k) if r["ideal"] is not None])) for k, n in KINDS if k in
                                                    ("drop", "jump_up", "jump_across", "jump_off", "fall")], N)
@@ -155,7 +155,7 @@ def main():
           [(n, lambda d, k=k: share(r["vx"] >= .8 for r in M(d, k))) for k, n in KINDS], N)
     table("2. Standing still 0.1 s or more in the last 0.5 s before", [("all", lambda d: share(r["still"] >= .1 for r in allk(d)))] +
           [(n, lambda d, k=k: share(r["still"] >= .1 for r in M(d, k))) for k, n in KINDS], N)
-    table("2. The next action within 0.05 s of the landing", [("all but rope tops", lambda d: share(r["after"] <= .05 for r in allk(d) if r["group2"] != "rope_up")), ("all", lambda d: share(r["after"] <= .05 for r in allk(d)))] +
+    table("2. The next action within 0.05 s of the landing", [("rope tops, by the feet", lambda d: share(r["after_feet"] <= .05 for r in M(d, "rope_up") if "after_feet" in r)), ("all but rope tops", lambda d: share(r["after"] <= .05 for r in allk(d) if r["group2"] != "rope_up")), ("all", lambda d: share(r["after"] <= .05 for r in allk(d)))] +
           [(n, lambda d, k=k: share(r["after"] <= .05 for r in M(d, k))) for k, n in KINDS], N)
     table("2. Seconds from the landing to the next action", [(n, lambda d, k=k: q3([r["after"] for r in M(d, k)])) for k, n in KINDS], N)
     jr = lambda d: [r for r in d["moves"] if r["group"].startswith("rope_up") and r["kind"].startswith("rope:jump") and 0 < r.get("to_rope", 0) <= 140]  # noqa: E731
@@ -213,11 +213,11 @@ def main():
         ("down + jump tried / no drop", lambda d: f"{d['drop_tried']} / {len(d['drop_failed'])} = {100 * len(d['drop_failed']) / max(1, d['drop_tried']):.1f} %"),
         ("moves undone within 1.5 s, no throw, no kill", lambda d: f"{len(d['undone'])} of {len(d['moves'])} = {100 * len(d['undone']) / len(d['moves']):.1f} %"),
         ("mistakes a play minute (ropes + late jumps + drops)", lambda d: f"{(len(ms(d)) + len(d['late']) + len(d['drop_failed'])) / d['play']:.2f}")], N)
-    cs = lambda k: (lambda d: share(r["cast"] > 0 for r in d["moves"] if r["group"] in k))  # noqa: E731
-    cp = lambda k: (lambda d: share(r["casts"] > 0 for r in d["moves"] if r["group"] in k))  # noqa: E731
+    cs = lambda k: (lambda d: share(r["cast"] > 0 for r in d["moves"] if r["group"] in k and not r.get("mp_out")))  # noqa: E731
+    cp = lambda k: (lambda d: share(r["casts"] > 0 for r in d["moves"] if r["group"] in k and not r.get("mp_out")))  # noqa: E731
     table("6. Casts in moves (an MP fall whose key is between the commitment and the landing)", [
         ("jumps off", cs(("jump_off",))), ("jumps up and across", cs(("jump_up", "jump_across"))), ("jumps up", cs(("jump_up",))), ("jumps across", cs(("jump_across",))),
-        ("drops", cs(("drop",))), ("walk offs", cs(("fall",))), ("rope leaps (every leap off a rope with a direction)", lambda d: share(x["cast"] > 0 for x in d["leaps"])),
+        ("drops", cs(("drop",))), ("walk offs", cs(("fall",))), ("rope leaps (every leap off a rope with a direction)", lambda d: share(x["cast"] > 0 for x in d["leaps"] if not x.get("mp_out"))),
         ("moves with a rope climbed and left by a jump, the first wave's \"rope leaps\"", cp(("rope_up_off",))), ("jumps off, the first wave's test (a matched press)", cp(("jump_off",))), ("jumps up and across, the same", cp(("jump_up", "jump_across"))), ("drops, the same", cp(("drop",))),
         ("moves with a rope left by a jump, the same", lambda d: share(r["casts"] > 0 for r in d["moves"] if r["group"] in ("rope_up_off", "rope_down") and r["leave_kind"] == "leap")),
         ("casts keyed on a hanging frame", lambda d: str(sum(h["what"] == "cast" for h in d["hang"]))),
@@ -227,7 +227,8 @@ def main():
     trv = lambda d, c: [r for r in d["travel"] if (r["clear"] if c else not r["clear"])]  # noqa: E731
     table("7. Hops on the same floor", [
         ("hops / a play minute", lambda d: f"{len(d['hops'])} / {len(d['hops']) / d['play']:.1f}"),
-        ("with a throw (press, the first wave's test)", lambda d: share(h["press"] for h in d["hops"])), ("with a cast (MP fall)", lambda d: share(h["cast"] for h in d["hops"])),
+        ("with a throw (press, the first wave's test)", lambda d: share(h["press"] for h in d["hops"])), ("with a cast (MP fall)", lambda d: share(h["cast"] for h in d["hops"] if not h.get("mp_out"))),
+        ("px travelled", lambda d: q3([h["dx"] for h in d["hops"]], 0)), ("over half a running hop", lambda d: share(h["dx"] > .5 * d["facts"]["walk"] * d["facts"]["jump"] / 1000 for h in d["hops"])),
         ("bare hops, no press", lambda d: f"{sum(not h['press'] for h in d['hops'])}; a mob in reach {sum(not h['press'] and h['near'] for h in d['hops'])}, none {sum(not h['press'] and not h['near'] for h in d['hops'])}"),
         ("moving over 40 px, of all", lambda d: share(h["dx"] > 40 for h in d["hops"])),
         ("travel stretches (150 px+, no cast), no mob in reach", lambda d: f"{len(trv(d, 1))}, {sum(r['s'] for r in trv(d, 1)):.0f} s"),

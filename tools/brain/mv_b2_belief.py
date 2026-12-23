@@ -185,6 +185,8 @@ def believe(W, C, mode, seed=0, want=None, FK=None):
     ph = np.zeros((NP, MM), int)
     from mv_b_model import LEG, SPEED, STAND
     SPEED.update({18: 134., 29: 74.})            # The Murky Swamp II, moving steps p50 on K3 (mv_b2_kinds.py)
+    if d["name"] == "N5":                             # Henesys Hunting Ground II, moving steps p50 on N5
+        SPEED.update({3: 62., 4: 88., 5: 62., 6: 44., 7: 100., 9: 124., 13: 100.})
     names = sorted(m.lo)
 
     def add(q, px, py, k, n=None):

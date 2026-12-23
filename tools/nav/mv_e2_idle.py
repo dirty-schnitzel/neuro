@@ -16,7 +16,7 @@ import numpy as np
 import mv_e2_lib as Z
 from mv_e2_rows import SKIP, gaps
 
-REACH = {"N5": 200}
+REACH = {"N5": 250}
 
 if __name__ == "__main__":
     names = sys.argv[1:]

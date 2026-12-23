@@ -26,6 +26,7 @@ import mv_e2_lib as Z
 
 
 LAST = False
+MP_OUT = {"N5": [(101, 128)]}                                # MP under one cast's cost: left out where casts are counted
 SKIP = {"K4": [(350, 400), (1220, 1230)]}                    # seconds left out: the user typed in chat
 
 
@@ -61,6 +62,8 @@ def span(u, n):
 def one(s, E):
     import mv_e_fail as F
     import mv_e_moves as M
+    import mv_i0_card as I
+    reach = I.THIEF.get(s, {}).get("reach", 400)
     u = E.load(s)
     T = u.T
     moved = [] if LAST else Z.makers(u)
@@ -75,6 +78,21 @@ def one(s, E):
     for r, m in zip(rs, mv):
         r["cast"] = int(len(u.between(ct, m["tc"] - 0.02, m["t1"])))
         r["hop_px"] = round(Z.hop(u, r["haste"]), 1)
+        r["mp_out"] = any(a <= r["t"] < b for a, b in MP_OUT.get(s, []))
+        # a rope left at its top, by the FEET: the first frame they are at the floor's height. The tracker keeps the label `rope` up
+        # to 0.15 s longer on some tops, and mv_e_lib's landing waits for the label.
+        e = m["steps"][-1]
+        if m["ropes"] and e["kind"] in ("exit", "off_rope?") and e["dst"] > 0:
+            k = np.arange(m["steps"][0]["b"], m["b"] + 1)
+            k = k[(u.y[k] <= m["y1"] + 1) & u.ok[k]]
+            if len(k):
+                k = int(k[0])
+                r["secs_feet"] = round(float(T[k] - m["tc"]), 3)
+                j = k
+                while j + 1 < u.n and T[j] < T[k] + 3 and abs(u.x[j] - u.x[k]) < 5:
+                    j += 1
+                nx = [T[j]] + list(u.between(u.jd, T[k] - .05, T[k] + 3)[:1]) + [c for c in u.casts if T[k] - .05 <= c <= T[k] + 3][:1]
+                r["after_feet"] = round(float(max(0, min(nx) - T[k])), 3)
         i = M.ideal(r, u.fh if r["haste"] else u.f)
         r["ideal"] = None if i is None else round(float(i), 3)
         r["seam"] = rep[m["src"]] == rep[m["dst"]] and not m["ropes"]
@@ -110,9 +128,9 @@ def one(s, E):
     for m in u.moves:
         if m["src"] == m["dst"] and m["kind"].startswith("jump"):
             i = m["a"]
-            near = any(z[5] in ("live", "hit", "tentative") and abs(z[2] - u.x[i]) <= 400 and -100 <= z[3] - u.y[i] <= 50
+            near = any(z[5] in ("live", "hit", "tentative") and abs(z[2] - u.x[i]) <= reach and -100 <= z[3] - u.y[i] <= 50
                        for z in u.c.mobs[i])
-            hops.append(dict(t=m["tc"] - T[0], node=m["src"], press=bool(len(u.between(sp, m["tc"] - .1, m["t1"]))),
+            hops.append(dict(mp_out=any(a <= m["tc"] - T[0] < b for a, b in MP_OUT.get(s, [])), t=m["tc"] - T[0], node=m["src"], press=bool(len(u.between(sp, m["tc"] - .1, m["t1"]))),
                              cast=bool(len(u.between(ct, m["tc"] - .1, m["t1"]))), near=bool(near), dx=abs(m["x1"] - m["x0"])))
     hang = []
     for R in u.runs:
@@ -132,7 +150,7 @@ def one(s, E):
     for x in u.steps:
         if x["src"] < 0 and x["kind"] == "leap" and x["jk"] is not None and x["dir"]:
             r = g.ropes[-1 - x["src"]]
-            leaps.append(dict(t=x["t0"] - T[0], rope=x["src"], dst=x["dst"], cast=int(len(u.between(ct, x["jk"] - .02, x["t1"]))),
+            leaps.append(dict(mp_out=any(a <= x["t0"] - T[0] < b for a, b in MP_OUT.get(s, [])), t=x["t0"] - T[0], rope=x["src"], dst=x["dst"], cast=int(len(u.between(ct, x["jk"] - .02, x["t1"]))),
                               share=(x["y0"] - r.top) / max(1, r.bottom - r.top), foot=r.bottom - x["y0"]))
     # play: outside >= 2 s without a play key
     iv = sorted((d, e) for k in E.PLAY for d, e in u.pr.get(k, []))
@@ -145,13 +163,18 @@ def one(s, E):
             rest += d - t
         t = max(t, e)
     plain = [t - T[0] for t, _ in u.pr.get("c", [])]
-    out = dict(cap=s, taps_moved=[[u.steps[i]["t0"] - T[0], a - b] for i, a, b in moved], seams=pairs, seams_near=meet, plain=plain,
+    mobs = u.c.mobs                                           # mv_e_fail.travel's 400 px is written in it: hide the mobs past our reach
+    if reach < 400:
+        u.c.mobs = [[z for z in v if abs(z[2] - u.x[i]) <= reach] for i, v in enumerate(mobs)]
+    trav = F.travel(u)
+    u.c.mobs = mobs
+    out = dict(cap=s, reach=reach, taps_moved=[[u.steps[i]["t0"] - T[0], a - b] for i, a, b in moved], seams=pairs, seams_near=meet, plain=plain,
                hidden={int(n): [float(np.mean(~u.ok[k])), len(k) / 60] for n in np.unique(u.lab[u.lab > 0]) for k in [span(u, n)]}, min=(T[-1] - T[0]) / 60, play=(T[-1] - T[0] - rest - lost) / 60, falls=len(fl),
                falls_unpressed=sum(1 for f in fl if not f[2]), presses=len(u.pr.get("space", [])), press_to_fall=lag,
                steps=steps, dropped=len(u.dropped), landings_in_gaps=u.syn, rope_s=float(ropeS), moves=rs, attempts=at,
                undone=kill(o["undone"]), late=late, late_run=o["run"], drop_tried=o["drop_tried"],
                drop_failed=[t - T[0] for t in o["drop_fails"]], retry=len(o["retry"]), rope_back=kill(o["rope_back"]),
-               rope_visits=len(o["rope_all"]), travel=F.travel(u), hops=hops, hang=hang, leaps=leaps,
+               rope_visits=len(o["rope_all"]), travel=trav, hops=hops, hang=hang, leaps=leaps,
                ropes=[[r.x, r.top, r.bottom, bool(r.ladder)] for r in g.ropes],
                facts=dict(walk=u.f["us.walk_speed"], walk_h=u.fh["us.walk_speed"], climb=u.f["us.climb_speed"],
                           climb_h=u.fh["us.climb_speed"], jump=u.f["us.jump_speed"], jump_h=u.fh["us.jump_speed"]))
