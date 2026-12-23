@@ -48,6 +48,7 @@ def arc_rounds(nm, x, y, d, n):
 def shape(cap):
     u = F.load(cap)
     g = F.Graph.for_map(u.c.stay["map"], F.ROOT / "assets" / "mcw")
+    F.relabel(u, g)
     nm, D = g.edges.nav, json.loads((OUT / f"{cap}.json").read_text(encoding="utf-8"))
     st, out = D["unused"]["stood"], {}
     print(f"\n######## {cap} {g.name}: {len(g.platforms)} floors, {len(g.ropes)} ropes, {len(nm.links)} links, {len(g.spawn_x)} spawn points,"

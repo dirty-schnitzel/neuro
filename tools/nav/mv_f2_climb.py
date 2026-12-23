@@ -21,6 +21,7 @@ out = {}
 fmt = lambda v, k=2: "-" if not len(v) else f"n{len(v)} " + "/".join(f"{x:.{k}f}" for x in (min(v), *np.percentile(v, (10, 50, 90)), max(v)))  # noqa: E731
 for c in sys.argv[1:]:
     u, D = F.load(c), json.loads((F.OUT / f"{c}.json").read_text(encoding="utf-8"))
+    F.relabel(u, F.Graph.for_map(u.c.stay["map"], F.ROOT / "assets" / "mcw", edges=False))
     mv = {(m["a"], m["b"]): m for m in u.moves}
     rows = []
     for r in D["price"]:

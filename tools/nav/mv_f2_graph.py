@@ -55,6 +55,33 @@ COL = {"far jump off": (60, 60, 255), "fall across": (0, 200, 255), "rope beyond
        "rope out of air": (255, 0, 200), "rope above/below": (200, 160, 0), "leap": (80, 220, 80), "other": (230, 230, 230)}
 
 
+def relabel(u, g):
+    """three steps mv_e_lib names wrongly, seen on K4's case sheet (before anything else reads u.steps / u.moves):
+    a DROP whose small hop rose over 12 px was called a jump: down held at the jump key, lands > 20 px lower, < 15 px aside
+    an EXIT at a rope's top with a jump key pressed as we got there was called a leap: lands level with the top, < 15 px aside
+    a FALL's side was read from where it landed, not from the end it left: the nearer end, when we are within 12 px of it"""
+    n = collections.Counter()
+    for s in u.steps:
+        dx, dy = abs(s["x1"] - s["x0"]), s["y1"] - s["y0"]
+        if s["kind"] == "jump" and s["src"] > 0 and s["dst"] > 0 and s["down"] and dy > 20 and dx < 15:
+            s["kind"], s["sub"] = "drop", "hop"
+            n["a drop called a jump"] += 1
+        elif s["kind"] == "leap" and s["src"] < 0 < s["dst"] and dx < 15:
+            top = g.ropes[-1 - s["src"]].top
+            if abs(s["y1"] - top) <= 10 and s["y0"] <= top + 14:
+                s["kind"], s["sub"] = "exit", "jump key"
+                n["an exit called a leap"] += 1
+        elif s["kind"] == "fall" and s["src"] > 0:
+            p = g.platforms[s["src"]]
+            d = 1 if abs(p.right - s["x0"]) < abs(s["x0"] - p.left) else -1
+            if min(abs(p.right - s["x0"]), abs(s["x0"] - p.left)) <= 12 and d != s["dir"]:
+                s["dir"] = d
+                n["a fall's side"] += 1
+    for i, m in enumerate(u.moves):
+        u.moves[i] = u._move(m["steps"])
+    return n
+
+
 def js(o):
     return o.item() if hasattr(o, "item") else str(o)
 
@@ -379,6 +406,7 @@ def run(cap):
     m = u.c.stay["map"]
     G = {n: Graph.for_map(m, ROOT / "assets" / "mcw", nav=v) for n, v in (("today", None), ("plain", nav_of(u.f)), ("haste", nav_of(u.fh)))}
     g = G["today"]
+    ren = relabel(u, g)
     rows = EM.rows(u)
     for r in rows:
         i = EM.ideal(r, u.fh if r["haste"] else u.f)
@@ -395,7 +423,7 @@ def run(cap):
     leap = (float(np.median(vx)), float(np.sqrt(4000 * np.median(rise)))) if len(vx) >= 5 else (203.0, 370.0)
     pr = price(u, g, rows, bad)
     ld = landings(u, g, bad)
-    d = dict(cap=cap, map=m, name=g.name, minutes=u.c.dur / 60, facts={k: (u.f[k], u.fh[k]) for k in FACTS}, const=CONST,
+    d = dict(cap=cap, relabelled=ren, map=m, name=g.name, minutes=u.c.dur / 60, facts={k: (u.f[k], u.fh[k]) for k in FACTS}, const=CONST,
              leaps=dict(n=len(vx), vx=q(vx, 0), rise=q(rise, 0), used=leap, from_capture=len(vx) >= 5), links=lk,
              unused=unused(u, g, leap), landings=ld, seconds=seconds(u, rows, G), price=pr)
     (OUT / f"{cap}.json").write_text(json.dumps(d, default=js), encoding="utf-8")
@@ -411,7 +439,7 @@ def run(cap):
     step = max(1, len(big) // 24)
     sheet([tile(u, r["a"], r["b"], f"{r['t']}s {r['group']} {r['src']}>{r['dst']} err {r['err']:+.2f} {r['why'][:26]}") for r in big[::step][:28]]
           or [np.zeros((334, 430, 3), np.uint8)], OUT / f"price_cases_{cap}.png")
-    print(cap, g.name, dict(lk["stats"]), dict(lk["real"]), "artefacts", dict(lk["art"]), "clean", dict(lk["clean"]), "moves", len(rows))
+    print(cap, g.name, "relabelled", dict(ren), dict(lk["stats"]), dict(lk["real"]), "artefacts", dict(lk["art"]), "clean", dict(lk["clean"]), "moves", len(rows))
 
 
 if __name__ == "__main__":

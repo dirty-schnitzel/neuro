@@ -17,6 +17,8 @@ Changed against mv_a_lib, each one switchable so that its effect on REF can be s
            stayed inside the "trip". A trip to it ends at the first frame with our feet within 14 px of its ground (else the
            first frame without a position after a fall of 100 px); a trip from it starts at the last such frame before the
            first rope frame or rise of 80 px. hidden=False = mv_a_lib's.
+  chat     (CHAT: the user typed in the chat) those stretches are class rest, no key of theirs is a cast; not in a.rests
+  rest_min a stretch without a play key is a rest from 2 s on (mv_a_lib); rest_min=10 keeps the shorter ones in play
   flying   (own="geo"; the default where the map's killed kinds have no floor: FLY) a mob is "on our floor" when it can be shot
            from somewhere on it: its x within the floor's ends +- R, its height -130..+80 px of the floor's
            ground at that x - the band of `shootable`. Its node is never read. own="node" = mv_a_lib's.
@@ -36,10 +38,12 @@ OUT = I.WORK / "movement-plan" / "A2"
 OUT.mkdir(parents=True, exist_ok=True)
 FLY = ("K2",)
 HIDDEN = {"K3": 60, "M3": 60}
+CHAT = {"K4": [(350.0, 412.3), (1220.0, 1230.0)]}
 
 
 class A2(A):
-    def __init__(self, s, tap=True, own=None, seams=True, hidden=True):
+    def __init__(self, s, tap=True, own=None, seams=True, hidden=True, rest_min=2.0):
+        self.rest_min, self.chat = rest_min, CHAT.get(s, [])
         self.hid = HIDDEN.get(s) if hidden else None
         self.seams, self.tap, self.own_by = seams, tap, own or ("geo" if s in FLY else "node")
         super().__init__(s)
@@ -102,12 +106,21 @@ class A2(A):
         if len(c.pr.get("c", [])) >= 10:
             at = np.array([z[1] for z in l7]) - 0.2
             for t, _ in c.pr["c"]:
+                if any(x <= t < y for x, y in self.chat):
+                    continue
                 if np.abs(at - t).min() >= 0.3 and (not self.plain or t - self.plain[-1] >= 0.3):
                     self.plain.append(t)
             c.pr["space"] = sorted(c.pr["space"] + [[t, t + 0.1] for t in self.plain])
             c.l7 = sorted(l7 + [(t + 0.2, t + 0.21, -16.0, self.ix(t + 0.2)) for t in self.plain])
         super()._casts()
         c.pr["space"], c.l7 = keep, l7
+
+    def _classes(self):
+        self.e.rest_runs = [(x, y, u) for x, y, u in self.e.rest_runs
+                            if (y - x >= self.rest_min or y - x < 2) and not any(p <= x and y <= q for p, q in self.chat)]
+        super()._classes()
+        for x, y in self.chat:
+            self.cl[self.ix(x):self.ix(y)] = "rest"
 
     def _hits(self):
         super()._hits()

@@ -69,6 +69,7 @@ def geometry(g):
 def capture(cap):
     u = F.load(cap)
     g = F.Graph.for_map(u.c.stay["map"], F.ROOT / "assets" / "mcw")
+    F.relabel(u, g)
     ss, rep = geometry(g)
     D = json.loads((F.OUT / f"{cap}.json").read_text(encoding="utf-8"))
     bad = F.flags(u, g)

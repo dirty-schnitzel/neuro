@@ -1,7 +1,8 @@
 """Movement plan, measurement A2: the tables of the first wave's A (mv_a_budget.table, unchanged) and of mv_a_extra on any
 captures, whole and by halves, side by side. Definitions: mv_a_lib, mv_a_budget, mv_a_extra; what changed: mv_a2_lib.
 
-    python tools/brain/mv_a2_budget.py REF K1 K2       # -> A2/budget_<cap>.json, .txt (every line), prints the comparison
+    python tools/brain/mv_a2_budget.py REF K1 K2       # -> A2/budget_<cap>.json, .txt (every line)
+    python tools/brain/mv_a2_budget.py K4 --rest-min=10     # rests under 10 s kept in play -> budget_K4_r10.json
 
 Beside the first wave's:
   halves        the capture cut at its middle second
@@ -150,10 +151,11 @@ def jd(o):
     return o.item() if hasattr(o, "item") else str(o)
 
 
-def main(names):
+def main(names, rest_min=2.0):
     sys.stdout.reconfigure(encoding="utf-8")
     for s in names:
-        a = load(s)
+        a = load(s, rest_min=rest_min)
+        s += "" if rest_min == 2 else f"_r{rest_min:.0f}"
         mid = (a.t0 + a.t1) / 2
         buf, res = io.StringIO(), {}
         with contextlib.redirect_stdout(buf):
@@ -166,4 +168,5 @@ def main(names):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    ns = sys.argv[1:]
+    main([n for n in ns if not n.startswith("--")], next((float(n.split("=")[1]) for n in ns if n.startswith("--rest-min=")), 2.0))
