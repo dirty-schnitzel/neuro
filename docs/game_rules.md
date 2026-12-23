@@ -103,6 +103,11 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   +/-0.5: slower uphill, faster downhill. Source: `Physics.cpp:82-90`. No sliding.
 - Fields: map.json `footholds` (x1,y1,x2,y2); Physics.img `slipForce`, `slipSpeed`.
 - Ours: `nav/sim.py:79-80` same force and cap on any slope - **differs** (no slope term).
+- **A ramp whose low end stands above the floor is not walked onto (footage + the user, 2026-12-23):** on Transfer
+  Area the metal ramps' low ends stand 12-13 px over the floors, which run on 31 px under them; the user walked
+  past a low end with no jump 11 times and stayed on the floor every time, and all 35 ways up were jumps
+  (`20261222_173034_card#0`; `tools/nav/mv_q7_sheet.py`). The user tried it in the game: "walking indeed stays
+  on the platform and goes past this ramp type".
 
 ### A3. The jump: force, the jump stat
 - **MW (Classic World):** jumping "works the old way": take-off 555 px/s at Jump 100, 77 px high, 0.555 s in the
@@ -166,6 +171,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - RU: not covered. Our map.json marks footholds `forbidFallDown` (17,271 of 82,632) and `cantThrough` (150): by
   their names they bear on this, and **no rule found reads them** - HC has only the 600 px rule (question 3).
 - Ours: `nav/sim.py:58-63` drops when any platform is below, no 600 px limit - **differs**.
+- **`forbidFallDown` refuses the drop (the user's try in the game, 2026-12-23):** on Transfer Area's railway
+  floor, all of it marked `forbidFallDown`, "down + jump does not work". One floor, one try; no case on footage
+  (33 jumps on that floor in `20261222_173034_card#0`, none with down held). Answers question 3 for this flag.
 
 ### A7. Ropes and ladders
 - **Grab (HC):** each tick, while not attacking, sitting or already climbing: with **up** held (and not down) the
@@ -186,7 +194,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
     0.50-0.92 s (4 cases). A grab with **up** after a leap was never seen under 1.03 s (26 cases) and never seen
     refused either - no try within 0.95 s exists in six captures. So HC's `climb_cooldown` (no grab for 1 s after
     leaving a rope by a jump or off its end) is refuted for the top exit and for the down grab, and **neither
-    shown nor refuted for an up grab after a leap** (`tools/nav/mv_e2_regrab.py`).
+    shown nor refuted for an up grab after a leap** (`tools/nav/mv_e2_regrab.py`). **The user, 2026-12-23:
+    "ropes can be picked up immediately after leaping off"** - their word, still no case on footage.
   - **A jump key within 0.05 s of climbing out at a rope's top is lost.**
 - **Climbing speed: Speed + 20 px/s (MW) - confirmed by the footage:** 121.2 px/s without Haste and 130.4 with it
   (the facts: 120 and 130; `tools/nav/mv_e_moves.py`), and 1.01 / 0.99 / 0.99 of the facts' value on three
