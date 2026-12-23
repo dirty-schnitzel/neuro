@@ -23,7 +23,7 @@ What is put right (each one a silent error or a crash without it):
                     potion shows as a fall of 15-48 or a rise of 61-76
   the keys' clock   `register(...)` (align=True) moves a card capture's key times LATER by the card's own delay, the part of
                     key -> picture that is longer than REF's (delay(s): from the level jumps' parabolas, as mv_i0_lag.py;
-                    K1 0.051 s, K2 0.053 and from 1545.62 s on 0.0655): then every window and constant measured on
+                    K1 0.051 s, K2 0.053 and from 1545.62 s on 0.0655; K4 0.049 and from 1260.02 s on 0.068): then every window and constant measured on
                     REF holds, `cap.pr`, `cap.keys`, `cap.held` and the places read with the keys included. align=False:
                     the keys as recorded. One mode a process.
 
@@ -51,8 +51,11 @@ LIB = OUT / "lib"
 CARD = {"K1": "20261222_163004_card#0", "K2": "20261222_173034_card#0", "K3": "20261222_205124_card#0",
         "K4": "20261222_230306_card#0", "N5": "20261222_235309_card#0"}
 # N5 is another character: Neuralz, a thief (Lucky Seven 9: 10 MP; the claw's attack speed 5, no Booster; Nimble Feet on
-# `home`, 30 s, takes Haste's place in every library: C.buff["haste"], cap.facts(("Haste",)); a throw reaches 200 px)
-THIEF = {"N5": dict(cost=10, tier=5, haste_key="home", haste="Nimble Feet", haste_s=30.0, reach=200)}
+# `home`, 30 s, takes Haste's place in every library: C.buff["haste"], cap.facts(("Haste",)))
+THIEF = {"N5": dict(cost=10, tier=5, haste_key="home", haste="Nimble Feet", haste_s=30.0, reach=250, plain="q")}
+# The reach: the profile gives 200, the footage 250 = Keen Eyes at level 1 (mv_i0_reach.py), so N5's profile gets that skill here
+# THIEF's plain throw is on another key: Cap gives its presses under `c`, Beeperz's plain throw, which every library knows (the
+# real `c` presses, 3 on N5, are dropped); mv_a_lib.R (400 px, the reach in `shootable`) is the thief's while its A is built.
 REF_LAG = 0.0817                 # REF's own key -> first rise, the median of 770 level jumps
 STEP = LIB                       # the step-5 mob cache and mv_b_data's files (keys play no part in the mobs)
 ALIGN = [False]
@@ -66,6 +69,20 @@ def _clean_cap():
     if getattr(capload.Cap, "_i0", False):
         return
     old = capload.Cap.__init__
+    import copy
+    from neuro import profile
+    rec, thieves = profile.recorded, {CARD[k] for k in THIEF}
+
+    def recorded(cap, *a, **kw):
+        p = rec(cap, *a, **kw)
+        if p is None or cap not in thieves or any(k.name == "Keen Eyes" for k in p.skills):
+            return p
+        p, seen = copy.deepcopy(p), next(k for k in rec("20261210_001917_1#0").skills if k.name == "Keen Eyes")
+        k = copy.deepcopy(seen)
+        object.__setattr__(k, "level", 1)
+        object.__setattr__(p, "skills", type(p.skills)([*p.skills, k]))
+        return p
+    profile.recorded = recorded
 
     def init(self, cap, need_state=True):
         old(self, cap, need_state)
@@ -89,6 +106,9 @@ def _clean_cap():
         self.keys = [e for e in self.keys if isinstance(e["key"], str)]
         for k in [k for k in self.pr if not isinstance(k, str)]:
             del self.pr[k]
+        for q in [THIEF[k]["plain"] for k in THIEF if CARD[k] == cap]:
+            self.keys = [dict(e, key="c") if e["key"] == q else e for e in self.keys if e["key"] != "c"]
+            self.pr["c"] = self.pr.pop(q, [])
     capload.Cap.__init__ = init
     old_facts = capload.Cap.facts
     thief = {CARD[k]: v["haste"] for k, v in THIEF.items()}
@@ -99,38 +119,59 @@ def _clean_cap():
     capload.Cap._i0 = True
 
 
+def split(z, T):
+    """The one step in a capture's jump delays. z = [(key time, delay)]: every cut in two (20 jumps or more a side; those over 40 ms from the median left out), the least
+    squares within the sides = the best split; its 95 % range = the cuts whose likelihood is within 1.92 of the best.
+    The cut = the middle between the best split's two jumps; a frame gap over 25 ms INSIDE the 95 % range decides instead (K2: a slipped
+    frame, 36.6 ms at 1545.62 s). No gap is needed: K4 stepped at about 1260 s with none near (found by G2; the first rule took
+    the longest gap within 60 s, 1347 s, which was wrong). -> dict(t = the t-statistic, cut, range, ms = (before, after))"""
+    z = z[np.abs(z[:, 1] - np.median(z[:, 1])) <= 0.04]          # two misread jumps (3 and 4 ms, at 1360 s) moved K4's split by 100 s
+    t, lag, n = z[:, 0], z[:, 1], len(z)
+    ks = np.arange(20, n - 20)
+    sse = np.array([lag[:i].var() * i + lag[i:].var() * (n - i) for i in ks])
+    b = int(ks[np.argmin(sse)])
+    ok = ks[n / 2 * np.log(sse / sse.min()) <= 1.92]
+    lo, hi = float(t[ok.min() - 1]), float(t[ok.max()])
+    cut = float(t[b - 1] + t[b]) / 2
+    i, j = np.searchsorted(T, lo), np.searchsorted(T, hi)
+    g = np.diff(T[i:j + 1])
+    if len(g) and g.max() > 0.025:
+        cut = float(T[i + int(np.argmax(g))])
+    x, y = lag[:b], lag[b:]
+    return dict(t=float(abs(x.mean() - y.mean()) / np.sqrt(x.var() / len(x) + y.var() / len(y))), cut=cut, best=[float(t[b - 1]), float(t[b])],
+                range=[lo, hi], ms=[float(np.median(lag[t < cut])) * 1000, float(np.median(lag[t >= cut])) * 1000])
+
+
 def delay(s):
     """[(from t, seconds)]: the card's own delay of a capture, measured on it once -> OUT/delay.json. The level jumps
-    (amend_move_lib.C.jumps, RMS < 1.5 px): the median of key -> rise less REF's; cut in two where the two sides' means
-    differ by t >= 5 and >= 8 ms (a frame slipped in the card's path: K2 at 1545.6 s, on a 36.6 ms gap), the cut put on the longest
-    frame gap within 60 s of it."""
+    (amend_move_lib.C.jumps, RMS < 1.5 px): the median of key -> rise less REF's; in two parts, cut by `split`, where they
+    differ by t >= 5 and >= 8 ms."""
     f = OUT / "delay.json"
     known = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     if s not in known:
-        import amend_move_lib as L
-        was, ALIGN[0] = ALIGN[0], False
-        try:
-            c = L.C.__new__(L.C)
-            from capload import Cap
-            k = Cap(CARD[s])
-            c.T, c.me, c.place, c.node, c.n, c.STAND, c.AIR, c.ROPE = k.T, k.me, k.place, k.node, k.n, k.STAND, k.AIR, k.ROPE
-            c.pr = {a: sorted([x, y if y is not None else x + 0.1] for x, y in v) for a, v in k.pr.items()}
-            z = np.array([(j["t"], j["to_fit"]) for j in c.jumps() if j.get("fit") and j["rms"] < 1.5 and j["to_fit"] > -0.02])
-        finally:
-            ALIGN[0] = was
-        lag = z[:, 1]
-        out = [(0.0, float(np.median(lag)) - REF_LAG)]
-        best = max((abs(lag[:i].mean() - lag[i:].mean()) / np.sqrt(lag[:i].var() / i + lag[i:].var() / (len(z) - i)), i)
-                   for i in range(20, len(z) - 20))
-        i = best[1]
-        if best[0] >= 5 and abs(lag[:i].mean() - lag[i:].mean()) >= 0.008:
-            a, b = np.searchsorted(k.T, z[i, 0] - 60), np.searchsorted(k.T, z[i, 0] + 5)
-            cut = float(k.T[a + int(np.argmax(np.diff(k.T[a:b])))])
-            out = [(0.0, float(np.median(lag[z[:, 0] < cut])) - REF_LAG), (cut, float(np.median(lag[z[:, 0] >= cut])) - REF_LAG)]
+        z, T = jump_lags(s)
+        out = [(0.0, float(np.median(z[:, 1])) - REF_LAG)]
+        b = split(z, T)
+        if b["t"] >= 5 and abs(b["ms"][0] - b["ms"][1]) >= 8:
+            out = [(0.0, b["ms"][0] / 1000 - REF_LAG), (b["cut"], b["ms"][1] / 1000 - REF_LAG)]
         known[s] = [[round(t, 2), round(v, 4)] for t, v in out]
-        known[s + " jumps"], known[s + " best t"] = len(z), round(float(best[0]), 1)
+        known[s + " jumps"], known[s + " split"] = len(z), json.loads(json.dumps(b), parse_float=lambda v: round(float(v), 2))
         f.write_text(json.dumps(known, indent=1), encoding="utf-8")
     return known[s]
+
+
+def jump_lags(s):
+    """([(key time as recorded, key -> rise)] of the level jumps, the frame times)"""
+    import amend_move_lib as L
+    from capload import Cap
+    was, ALIGN[0] = ALIGN[0], False
+    try:
+        c, k = L.C.__new__(L.C), Cap(CARD[s])
+        c.T, c.me, c.place, c.node, c.n, c.STAND, c.AIR, c.ROPE = k.T, k.me, k.place, k.node, k.n, k.STAND, k.AIR, k.ROPE
+        c.pr = {a: sorted([x, y if y is not None else x + 0.1] for x, y in v) for a, v in k.pr.items()}
+        return np.array([(j["t"], j["to_fit"]) for j in c.jumps() if j.get("fit") and j["rms"] < 1.5 and j["to_fit"] > -0.02]), k.T
+    finally:
+        ALIGN[0] = was
 
 
 def slots(s):
@@ -257,6 +298,17 @@ def _patch():
             return 4 - (booster_tiers if self.up("booster", t) else 0)
         return old_tier(self, t, booster_tiers)
     L.C.__init__, L.C.tier = init, tier
+    old_a = AL.A.__init__
+
+    def a_init(self, s, *args, **kw):
+        if s not in THIEF:
+            return old_a(self, s, *args, **kw)
+        was, AL.R = AL.R, float(THIEF[s]["reach"])
+        try:
+            old_a(self, s, *args, **kw)
+        finally:
+            AL.R = was
+    AL.A.__init__ = a_init
     # mv_a_lib finds the rests and the hits under CORPUS/work/utility-plan: a small tree of copies + the card's own
     tree = LIB / "corpus" / "work" / "utility-plan"
     for a, b in ((WORK / "utility-plan" / "damage" / "hits" / "hits_5.json", tree / "damage" / "hits" / "hits_5.json"),
@@ -325,8 +377,8 @@ def register(*names, align=True):
         RS.SHORT[cap], RS.PROF[s] = s, RS.BEEPERZ
         if s in THIEF:
             z = THIEF[s]
-            RS.PROF[s] = dict(RS.BEEPERZ, cost=z["cost"], reach=z["reach"], buff=("home", "insert"), mp=("end",), other=("q",))
-        G.ATTACK[s] = ("space", "q" if s in THIEF else "c")
+            RS.PROF[s] = dict(RS.BEEPERZ, cost=z["cost"], reach=z["reach"], buff=("home", "insert"), mp=("end",))
+        G.ATTACK[s] = ("space", "c")
         H.USER[s] = (cap, "claw", THIEF.get(s, {}).get("reach", 400), ("space",), THIEF.get(s, {}).get("cost", 16))
         B.CAPS[s] = (cap, "events_i0")
         if not (LIB / "move" / f"{s}.npz").exists():
@@ -372,6 +424,7 @@ def steps5():
     import mv_b_data as B
     import replay_events as RE
     allow_card_clips()
+    _clean_cap()                                              # (N5's profile with its Keen Eyes)
     RE.OUT = STEP / "step5"
     RE.OUT.mkdir(parents=True, exist_ok=True)
     if not (ROOT / "assets" / "scene").exists():               # not in git: the main folder's, read only
@@ -396,9 +449,10 @@ def mobs(s):
         RE.cache(cap)
     f = RE.path(cap, "frames")
     d = pickle.loads(f.read_bytes())
-    if not d.get("keys_moved"):                               # the throw's flight windows count from the key: the keys on REF's delay
+    if d.get("keys_moved") != delay(s):                       # (raw, or moved by an older delay: from the log again) the throw's flight windows count from the key: the keys on REF's delay
         z = delay(s)
-        d["keys"] = [dict(e, t=e["t"] + [v for t0, v in z if e["t"] >= t0 or t0 == 0][-1]) for e in d["keys"]]
+        import load
+        d["keys"] = [dict(e, t=e["t"] + [v for t0, v in z if e["t"] >= t0 or t0 == 0][-1]) for e in sorted(load.keys(cap), key=lambda e: e["t"])]
         d["keys_moved"] = z
         f.write_bytes(pickle.dumps(d, protocol=pickle.HIGHEST_PROTOCOL))
     RE.run(cap, tag="_i0")
