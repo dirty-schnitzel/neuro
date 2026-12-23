@@ -246,7 +246,7 @@ class User(Q.Policy):
         self.other = other and other.make(self.W0, self.body, self.env, self.rng, self.area)
         W = self.W0
         self.fl = np.array([W.rep[int(q)] for q in W.cn[:W.nf]])
-        self.F = sorted({W.rep[int(n)] for n in W.pn})
+        self.F = sorted({W.rep[int(n)] for n in W.pn if self.area is None or W.rep[int(n)] in self.area})
         self.IN = np.array([self.fl == f for f in self.F])
         self.own = [np.array([W.rep[int(q)] == f for q in W.pn]) for f in self.F]
         self.tgt, self.tcell = None, None

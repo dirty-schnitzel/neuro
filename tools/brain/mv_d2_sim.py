@@ -42,7 +42,7 @@ OUT = Path("F:/dev/maple-corpus/work/movement-plan/D2")
 M.OUT = OUT                                                  # the worlds' cache: never in the first wave's folder
 M.SPEED.update({29: 80., 18: 140.})                          # M3's tracks: the moving mobs' p50 78.6 and 139.6 px/s
 M.EXP.update({29: 58., 18: 39.})                             # M3's EXP steps
-from mv_c_sim import (ADOWN, AUP, Body, DOWN, EXP, LEG, P, REACH, SPEED, STAND, UP, View, begin, env_view)  # noqa: E402
+from mv_c_sim import (ADOWN, AUP, Body, DOWN, Env, EXP, LEG, P, REACH, SPEED, STAND, UP, View, begin, env_view)  # noqa: E402
 
 
 @dataclass
@@ -51,6 +51,16 @@ class Body2(Body):
     told: float = -1.                   # what the policy believes it is (-1: the truth)
     kinds: tuple = ()                   # ((mob kind, its blows), ...): instead of k, each kind its own number
     recast0: bool = False               # the next cast at a wounded mob with no delay
+
+
+@dataclass
+class Env2(Env):
+    """another player who works some floors one after another (K4's), beside the even rates: on the marked floors h_in, on his
+    floors only he, elsewhere h_out"""
+    hunter: tuple = ()                  # ((floor, weight), ...)
+    pace: float = 2.                    # seconds between two of his kills while his floor holds a mob
+    dwell: tuple = (20., 60.)           # seconds on a floor; he also leaves one that is empty for 1 s
+    marks: tuple = ()
 
 
 class View2(View):
@@ -93,6 +103,7 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
         ser[i] = np.arange(nser, nser + n)
         nser += n
         turn(i)
+        return p
     fill()
     ok = [s for s in W.S if area is None or s["node"] in area]
     cell = ok[int(rng.integers(len(ok)))]["cell"]
@@ -113,19 +124,33 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
     def hid(px, py):
         u, w = px - (vx0 - 50), py - (vy0 - 20)
         return ((u >= ui[:, 0:1]) & (u <= ui[:, 2:3]) & (w >= ui[:, 1:2]) & (w <= ui[:, 3:4])).any(0)
-    lg = dict(x=[], y=[], on=[], cyc=[], lost=[], ns=[])
+    lg = dict(x=[], y=[], on=[], cyc=[], lost=[], ns=[], empty=[])
     stays, casts, kills = [[W.rep[node], t, t]], [], []
     by_us = by_other = 0
     first, split, begun, left = {}, 0, 0, 0                    # mob -> the stay of its first cast
     seen_s = alive_s = 0.
+    seen_births = seen_other = 0
+    hunter = getattr(env, "hunter", ())
+    if hunter:
+        HF, HW = np.array([f for f, _ in hunter]), np.array([w for _, w in hunter], float)
+        hn, hend, hnext, hempty = int(rng.choice(HF, p=HW / HW.sum())), t + 30, t, 0.
+        rep = np.zeros(max(W.rep) + 1, int)
+        for a, b in W.rep.items():
+            rep[a] = b
+    mk = None
+    if getattr(env, "marks", ()):
+        mk = np.nonzero([W.rep[int(q)] in env.marks for q in W.cn[:W.nf]])[0]
     k3 = 0
     while t < seconds:
         t += dt
         k3 += 1
         cnt = t >= 0
         if t >= nxt_round:
-            fill()
+            new = fill()
             nxt_round += P
+            if cnt and k3 > 2 and new is not None:
+                q = (W.px[new] > vx0) & (W.px[new] < vx1) & (W.py[new] > vy0) & (W.py[new] < vy1)
+                seen_births += int((q & ~hid(W.px[new], W.py[new])).sum() if len(ui) else q.sum())
         i = np.nonzero(rand(C) < dt / LEG)[0]
         if len(i):
             turn(i)
@@ -139,10 +164,24 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
         vis = alive & (sx > vx0) & (sx < vx1) & (sy > vy0) & (sy < vy1)
         if len(ui):
             vis &= ~hid(sx, sy)
-        z = alive & (doom == np.inf) & (rand(C) < np.where(vis, env.h_in, env.h_out) * dt)
+        haz = np.where(vis, env.h_in, env.h_out)
+        if hunter:
+            f = rep[sn]
+            haz = np.where(np.isin(f, env.marks), env.h_in, np.where(np.isin(f, HF), 0., env.h_out))
+        z = alive & (doom == np.inf) & (rand(C) < haz * dt)
+        if hunter:
+            q = np.nonzero(alive & (doom == np.inf) & (f == hn))[0]
+            hempty = 0. if len(q) else hempty + dt
+            if t > hend or hempty > 1:
+                w = HW * (HF != hn)
+                hn, hend, hnext, hempty = int(rng.choice(HF, p=w / w.sum())), t + 2 + rng.uniform(*env.dwell), t + 2, 0.
+            elif len(q) and t >= hnext:
+                z[q[int(rng.integers(len(q)))]] = True
+                hnext = t + env.pace * rng.uniform(.6, 1.4)
         if z.any():
             alive[z] = False
             by_other += int(z.sum()) * cnt
+            seen_other += int((z & vis).sum()) * cnt
         vis &= alive
         if cnt:
             seen_s += vis.sum() * dt
@@ -252,7 +291,7 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
                 goal = int(g2)
             arrived = goal is None or goal == cell
         if cnt:
-            for n_, u in (("x", x), ("y", y), ("on", not air), ("cyc", incyc), ("lost", stopped and not incyc), ("ns", ns)):
+            for n_, u in (("x", x), ("y", y), ("on", not air), ("cyc", incyc), ("lost", stopped and not incyc), ("ns", ns), ("empty", mk is not None and not shootable(W, mk, sx[vis & (doom == np.inf)], sy[vis & (doom == np.inf)]))):
                 lg[n_].append(u)
         # ------------------------------------------------ walking / the next move
         if not air and goal is not None and goal != cell and (incyc or not stopped and t >= leave_at):
@@ -272,10 +311,60 @@ def run2(W, body, env, policy, seconds=3600., seed=0, area=None, dt=.1):
     k0 = next((i for i, s in enumerate(stays) if s[2] >= 0), 0)
     log = dict(dt=dt, seconds=seconds, stays=[(n, max(a, 0.), b) for n, a, b in stays[k0:]], casts=[(a, max(0, s - k0)) for a, s in casts],
                kills=[(a, max(0, s - k0), o, e) for a, s, o, e in kills], **{k: np.array(z) for k, z in lg.items()})
-    extra = dict(others=by_other / max(1, by_other + by_us), alive=alive_s / seconds, view=seen_s / seconds, shoot0=float(np.mean(log["ns"] == 0)),
+    extra = dict(others=by_other / max(1, by_other + by_us), alive=alive_s / seconds, view=seen_s / seconds, births_min=seen_births / seconds * 60, others_min=seen_other / seconds * 60, shoot0=float(np.mean(log["ns"] == 0)),
                  split=split / max(1, by_us), unfinished=1 - by_us / max(1, begun))
     st = getattr(pol, "stats", None)
     return log, extra, st
+
+
+def shootable(W, cells, mx, my, reach=400.):
+    """can one of these mobs be shot from one of these floor cells (mv_a_lib's band)"""
+    if not len(mx):
+        return False
+    dy = my[None] - W.cy[cells, None]
+    return bool(((np.abs(mx[None] - W.cx[cells, None]) <= reach) & (dy >= UP) & (dy <= DOWN)).any())
+
+
+def marks(lg, area):
+    """platform mode: changes between the marked floors a minute, outings (runs of stays off them), the time off them, the share of
+    time with nothing shootable from the feet, `empty` = no live mob in view that could be shot from anywhere on the marks;
+    during `empty`: still, changes of floor a minute; how long it lasts"""
+    dt, S, n = lg["dt"], lg["stays"], len(lg["x"])
+    on = np.array([s[0] in area for s in S])
+    mn = n * dt / 60
+    t1 = np.array([s[1] for s in S])
+    tt = (np.arange(n) + .5) * dt
+    k = np.clip(np.searchsorted(t1, tt, side="right") - 1, 0, len(S) - 1)
+    # off the marks: from the last stand on a mark to the first stand on one again
+    off, outs, i = 0., [], 0
+    while i < len(S):
+        if on[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(S) and not on[j + 1]:
+            j += 1
+        a = S[i - 1][2] if i else 0.
+        b = S[j + 1][1] if j + 1 < len(S) else n * dt
+        outs.append(b - a)
+        i = j + 1
+    e = lg["empty"].astype(bool)
+    x = lg["x"]
+    still = np.zeros(n, bool)
+    still[3:-3] = np.abs(x[6:] - x[:-6]) <= 12
+    d = np.diff(np.concatenate([[0], e.astype(int), [0]]))
+    runs = (np.flatnonzero(d == -1) - np.flatnonzero(d == 1)) * dt
+    ch = [t1[q] for q in range(1, len(S)) if S[q][0] != S[q - 1][0]]
+    ce = sum(bool(e[min(n - 1, int(t / dt))]) for t in ch)
+    vis = [s[2] - s[1] for s, o in zip(S, on) if o]
+    ks = np.bincount([q[1] for q in lg["kills"]], minlength=len(S))[on] if lg["kills"] else np.zeros(int(on.sum()))
+    r = dict(between_min=sum(a and b for a, b in zip(on, on[1:])) / mn, outings_min=len(outs) / mn, outing_s=float(np.median(outs)) if outs else 0., off=float(sum(outs) / mn / 60),
+             on_visit=float(np.mean(vis)), on_visit_p50=float(np.median(vis)), on_kills_visit=float(ks.mean()), on_zero=float((ks == 0).mean()),
+             nothing=float(np.mean(lg["ns"] == 0)), empty=float(e.mean()), empty_p50=float(np.median(runs)) if len(runs) else 0., empty_p90=float(np.percentile(runs, 90)) if len(runs) else 0.,
+             empty_max=float(runs.max()) if len(runs) else 0., empty_still=float(still[e].mean()) if e.any() else np.nan, empty_changes=ce / max(1e-9, e.sum() * dt / 60),
+             full_still=float(still[~e].mean()) if (~e).any() else np.nan)
+    r["share_" + str(min(area))] = float(np.mean([S[q][0] == min(area) for q in k]))
+    return r
 
 
 def cut(x, y, i0, i1, wx, wy):
