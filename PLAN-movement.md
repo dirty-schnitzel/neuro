@@ -9,7 +9,7 @@
 - **Waiting on the user:** 1. MV-1's 5 arena misses: accept them as explained and go to the live runs, or a fix first - recommended: accept (Neuralz passes all its 120) 2. footage, none blocking (Q8's answer): Neuralz, Henesys Hunting Ground II, by MV-1's live reading; Beeperz, Ant Tunnel IV, before MV-4; host + card, one map, before MV-5 3. is "OK for all" already the word for Beeperz in MV-3 / MV-4 and for MV-4's design parts? (read as no)
 - **Blocked by:** the user's word on the arena's misses
 - **Needs:** MV-1's live gate: the second PC, the capture card, `neuro play`, Neuralz on Henesys Hunting Ground II, the user watching
-- **Next:** MV-2 (the body model, links, prices: offline, then in shadow; Opus, xhigh; "Session prompts"). Beside MV-1: PLAN-utility's manager replaces its step 3 by MV-1 to MV-5 ("What it replaces") - not done yet
+- **Next:** MV-2 (Opus, xhigh; "Session prompts"). Beside MV-1: PLAN-utility's manager replaces its step 3 by MV-1 to MV-5 ("What it replaces") - not done yet
 - **Touches other plans:** PLAN-utility (its step 3 -> MV-1 to MV-5, B3 / B5 / B6, the order: "What it replaces" - its manager's edit), PLAN-motor (`motor.Expect`'s three rules, new gestures, the double taps), PLAN-tracker, PLAN-card-hunt, PLAN-dashboard step 9 and the characters' files (V14); `profiles/` (Neuralz's Keen Eyes 1, a `[pet]` table proposed); `docs/game_rules.md` (A2, A6, A7, C3, E1-E2)
 - **Done:** the measurements and the plan ("Evidence 1-3"; outputs `F:\dev\maple-corpus\work\movement-plan\`); the user's OK and answers. No step closed yet (reports: `docs/plans/movement/`)
 <!-- /status -->
