@@ -24,6 +24,7 @@ import numpy as np
 
 from mv_g2_lib import A, NAMES, R, S, V, args, save, track
 
+STEP = {"K2": 1545.62, "K4": 1347.07}
 ORDER = ("rope top", "chain", "hidden", "hit", "cast without MP", "swing", "rope", "edge", "landing", "other")
 
 
@@ -92,8 +93,8 @@ def main():
             print(f"== {s} {way}: {len(rows)} in {mins:.1f} min = {len(rows) / mins:.2f} a minute;", {k: f"{c[k]} ({c[k] / mins:.2f})" for k in ORDER if c[k]})
             print("   a minute by 5-minute block", blocks)
             print("  ", Counter((x["model"], x["why"], x["seen"]) for x in rows).most_common(8))
-            if s == "K2":
-                for nm, a, b in (("before the step", 0, 1545.62), ("after it", 1545.62, 1e9)):
+            if s in ("K2", "K4"):
+                for nm, a, b in (("before the step", 0, STEP[s]), ("after it", STEP[s], 1e9)):
                     w = ok & (r["t"] >= a) & (r["t"] < b)
                     k = sum(a <= x["t"] < b for x in rows)
                     res[way][nm] = [k, round(float(dt[w].sum()) / 60, 1)]
