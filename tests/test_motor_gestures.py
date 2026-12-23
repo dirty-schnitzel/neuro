@@ -647,6 +647,61 @@ def test_cancel_drops_what_was_not_sent():
     assert len(rig.downs("shift")) == 2 and len(rig.ups("shift")) == 2 and len(rig.downs("space")) == shots
 
 
+def _one_press_of(rig, key="left"):
+    """The walk key is held as asked: down, by one press; let go it comes up, asked again it goes down."""
+    m = rig.m
+    rig.run(rig.t + 1.5)
+    assert key in m.want and key in m.held()
+    assert sum(e[1] == INF for e in m.plan[key]) == 1
+    m.hold(set())
+    rig.run(rig.t + 0.5)
+    assert key not in m.held()
+    m.hold({key})
+    rig.run(rig.t + 0.5)
+    assert key in m.held()
+
+
+def test_a_moving_shot_inside_a_turns_gap_is_the_held_keys_one_press():
+    """The brain turned the walk round and the new key's down is still to come (the drawn gap): the shot's own press of
+    it comes first. Two presses were left open, and the second was never let go."""
+    style = make_style()
+    style["gestures"]["turn"] = [{"s": 0, "t": i, "g": 0.3 + 0.002 * i} for i in range(40)]      # (longer than the user's)
+    waiting = 0
+    for seed in range(40):
+        rig = Rig(humanize=True, seed=seed, style=style)
+        rig.m.hold({"right"})
+        rig.run(rig.t + 0.8)
+        rig.m.hold({"left"})
+        rig.run(rig.t + 0.02)
+        waiting += "left" not in rig.m.held()
+        rig.m.play(G.JumpShot("left", moving=True))
+        _one_press_of(rig)
+    assert waiting >= 5
+
+
+def test_a_moving_shot_on_a_turn_taps_key_keeps_it_down():
+    """The walk key is down for a tap (a turn's) when the moving shot comes: it came up at the tap's end, held by nobody."""
+    for seed in range(40):
+        rig = Rig(humanize=True, seed=seed)
+        rig.m.play(G.Turn("left"))
+        while "left" not in rig.m.held():
+            rig.run(rig.t + 0.005)
+        rig.m.play(G.JumpShot("left", moving=True))
+        _one_press_of(rig)
+
+
+def test_a_moving_shot_taken_back_leaves_its_walk_key_held():
+    """Taken back before any of its keys went out: its walk key stays in the held set, and its press went with it."""
+    for seed in range(20):
+        rig = Rig(humanize=True, seed=seed)
+        rig.m.play(G.JumpShot("right"))
+        rig.run(rig.t + 0.2)
+        h = rig.m.play(G.JumpShot("left", moving=True), ("free", None))
+        assert all(rig.m.keys.pending(e[2]) for e in h.presses)
+        rig.m.cancel(h)
+        _one_press_of(rig)
+
+
 def test_what_perception_should_show_and_what_it_did_not():
     P = 1 / 30
     rig = Rig(facts=JJ2, period=P)
