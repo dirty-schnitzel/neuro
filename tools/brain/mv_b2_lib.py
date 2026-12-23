@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+L_ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import mv_i0_card as I  # noqa: E402
 

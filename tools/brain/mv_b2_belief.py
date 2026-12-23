@@ -15,6 +15,7 @@ Beside it: "even" = the capacity shared by the piece's part of the points (flyer
 when last seen, "held+" = held + the kills since x its points / the free points of the map (F of the belief).
 
     python tools/brain/mv_b2_belief.py K1 K2 REF      -> B2/belief.json, B2/returns_<cap>.json (every return)
+    ... unjoined | novalves    without joining the floors cut into several nodes; without the one-way seams (mv_b2_valves.py)
     ... K2 floors      flyers counted by FLOOR: mv_a2_lib's joined floors (74 + 279 + 29, 8 + 280 + 66, 259 + 277 are one each),
                        cut into pieces of at most 400 px; on it = -130..+80 px of its ground (A2's band) -> belief_floors.json
     ... K2 floors bands   the same, the flyers' model by what mv_b2_hover.py found: a new flyer goes to one of the main bands and
@@ -31,6 +32,7 @@ import mv_b2_lib as L
 
 NP, MM, DT = 60, 64, .5
 FLOORS, BANDS = "floors" in sys.argv, "bands" in sys.argv
+JOIN = "unjoined" not in sys.argv
 TAG = "_bands" if BANDS else "_floors" if FLOORS else ""
 FLY = {17}
 
@@ -46,6 +48,12 @@ class World:
         from mv_b_rounds import ui_of
         self.d, self.m, self.ui = d, Map(d["map"]), ui_of(d)
         self.fly = set(self.m.kind.tolist()) <= FLY
+        self.rep, self.valves = {}, []
+        if not self.fly and JOIN:
+            self._join()
+            if "novalves" not in sys.argv:
+                from mv_b2_valves import valves
+                self.valves = valves(d["map"])
         T = d["T"]
         self.ts = np.arange(T[0], T[-1] - .5, DT)
         self.fr = np.searchsorted(T, self.ts).clip(0, len(T) - 1)
@@ -54,6 +62,23 @@ class World:
         if self.fly:
             self.xb, self.yb, self.bank = self._flights()
         self.pieces = self._pieces()
+
+    def _join(self):
+        """One floor cut into several graph nodes is one floor for a mob too (mv_a2_lib's seams: K3 has some, Line 1 none):
+        without this the belief puts a wall at the seam. `unjoined` on the command line leaves the nodes as they are."""
+        from mv_a2_lib import load
+        a2, m = load(self.d["name"]), self.m
+        self.rep = {int(k): int(v) for k, v in a2.rep.items()}
+        self.joined = [tuple(map(int, z)) for z in a2.merged]
+        new = np.array([a2.rep.get(int(k), int(k)) for k in m.node])
+        lo, hi = {}, {}
+        for k in set(new.tolist()):
+            x = a2.lines[k][0] if k in a2.lines else None
+            old = [int(z) for z, w in zip(m.node, new) if w == k]
+            lo[k], hi[k] = (float(x.min()) + 15, float(x.max()) - 15) if x is not None else (min(m.lo[z] for z in old), max(m.hi[z] for z in old))
+            if not any(k in z for z in self.joined):
+                lo[k], hi[k] = min(m.lo[z] for z in old), max(m.hi[z] for z in old)
+        m.node, m.lo, m.hi = new, lo, hi
 
     def _obs(self):
         d = self.d
@@ -146,7 +171,7 @@ class World:
         return np.array([view_of(d, i, sx, sy, self.ui).mean(1) if not np.isnan(d["cam"][i, 0]) else np.zeros(len(sx)) for i in self.fr])
 
 
-def believe(W, C, mode, seed=0, want=None):
+def believe(W, C, mode, seed=0, want=None, FK=None):
     """-> E[step, piece]: the expected number of mobs on it (believed out of view + seen in view); F: the free points of
     the map at every round; tot: the mobs alive on the whole map, every step."""
     d, m, rng = W.d, W.m, np.random.default_rng(seed)
@@ -159,6 +184,7 @@ def believe(W, C, mode, seed=0, want=None):
     seg = np.zeros((NP, MM), int)
     ph = np.zeros((NP, MM), int)
     from mv_b_model import LEG, SPEED, STAND
+    SPEED.update({18: 134., 29: 74.})            # The Murky Swamp II, moving steps p50 on K3 (mv_b2_kinds.py)
     names = sorted(m.lo)
 
     def add(q, px, py, k, n=None):
@@ -193,12 +219,16 @@ def believe(W, C, mode, seed=0, want=None):
         ok = [(abs(np.median(m.y[m.node == n]) - py) + 1e3 * (not m.lo[n] - 40 <= px <= m.hi[n] + 40), n) for n in names]
         return min(ok)[1]
 
-    def fill(K, ob):
+    def fill(K, ob, kind=None):
         ox, oy = (np.array([v[z] for v in ob.values()], float) for z in (0, 1))
         ok_ = np.array([v[3] for v in ob.values()])
         bl = ((np.hypot(m.x[:, None] - ox[None], m.y[:, None] - oy[None]) < 100) & (m.kind[:, None] == ok_[None])).any(1) if len(ox) else np.zeros(m.n, bool)
         b2 = ((np.hypot(m.x[None, :, None] - x[:, None, :], m.y[None, :, None] - y[:, None, :]) < 100) & al[:, None, :] & (kd[:, None, :] == m.kind[None, :, None])).any(2)
         free = ~(bl[None] | b2)
+        if FK is not None and kind is None:
+            FK.append([float(free[:, m.kind == k].sum(1).mean()) for k in sorted(set(m.kind.tolist()))])
+        if kind is not None:
+            free = free & (m.kind == kind)[None]
         u = np.where(free, rng.random(free.shape), 9)
         o = np.argsort(u, 1)
         nf = free.sum(1)
@@ -230,8 +260,12 @@ def believe(W, C, mode, seed=0, want=None):
         # rounds
         while ri < len(R) and R[ri] <= t:
             K = C - len(inv) - al.sum(1) if mode == "cap" else np.full(NP, int(((D > lastR) & (D <= R[ri])).sum()))
+            if mode == "kind":                        # the rival rule: every kind keeps its own number
+                for q in sorted(W.dk):
+                    fill(np.full(NP, int(((W.dk[q] > lastR) & (W.dk[q] <= R[ri])).sum())), inv, q)
+            else:
+                F.append(fill(np.maximum(0, K), inv))
             lastR = R[ri]
-            F.append(fill(np.maximum(0, K), inv))
             ri += 1
         # move
         if W.fly and BANDS:
@@ -257,10 +291,15 @@ def believe(W, C, mode, seed=0, want=None):
             u = rng.random(x.shape)
             s = np.vectorize(lambda a: SPEED.get(int(a), 110.))(kd) if len(set(m.kind.tolist())) > 1 else SPEED.get(int(m.kind[0]), 110.)
             vx[:] = np.where(z, np.where(u < STAND, 0, np.where(u < STAND + (1 - STAND) / 2, -s, s)), vx)
+            was = x.copy()
             x += vx * DT
             o = (x < lo) | (x > hi)
             np.clip(x, lo, hi, out=x)
             vx[:] = np.where(o, -vx, vx)
+            for v in W.valves:                         # a one-way seam: back at it from its closed side
+                on = al & (np.abs(y - v["y"]) < 60) & (lo < v["x"] - 60) & (hi > v["x"] + 60)
+                shut = on & ((was >= v["x"]) & (x < v["x"]) if v["way"] == "right" else (was <= v["x"]) & (x > v["x"]))
+                x[shut], vx[shut] = was[shut], -vx[shut]
         if not blind:
             al &= ~view_of(d, i, x, y, W.ui)
         for j, p in enumerate(W.pieces):
@@ -293,6 +332,18 @@ def returns(W, V):
     return out
 
 
+HALF_BLIND = {"K3": (60,)}            # grass over the ground floor (the brief, K3.3)
+
+
+def deaths_by_kind(d):
+    """{kind: death times}: our EXP steps by their size (39 = 18 Jr. Necki, 58 = 29 Ligator), the unpaid deaths by their mob."""
+    from mv_b2_kinds import kills_by_kind
+    out = {k: [t for t, q in kills_by_kind(d) if q == k] for k in sorted({p["kind"] for p in d["pts"]})}
+    for x in d["other"]:
+        out.setdefault(x["kind"], []).append(x["t"] - .3)
+    return {k: np.sort(v) for k, v in out.items()}
+
+
 BIN = (0, 5, 10, 20, 40, 60, 90, 120, 180, 300, 1e9)
 
 
@@ -322,7 +373,13 @@ def main():
         dens = np.zeros(len(W.pieces))
         if W.fly:                                            # mean density: the believed map's own long mean
             pass
-        E, F, tot = believe(W, W.C, "cap")
+        FK = []
+        E, F, tot = believe(W, W.C, "cap", FK=FK)
+        r["joined floors"] = getattr(W, "joined", None)
+        if len(set(W.m.kind.tolist())) > 1:
+            r["free points by kind (belief), p50"] = dict(zip([str(k) for k in sorted(set(W.m.kind.tolist()))], np.median(FK, 0).round(2).tolist()))
+            W.dk = deaths_by_kind(d)
+            Ek = believe(W, W.C, "kind")[0]
         E2, F2, tot2 = believe(W, W.C, "kills")
         r["free points on the map at a round (belief)"] = L.pc(F)
         r["alive on the map, belief of the mode kills"] = L.pc(tot2)
@@ -332,12 +389,24 @@ def main():
         for q in Q:
             j, k = q["p"], q["k0"]
             q["cap"], q["kills"], q["even"] = float(E[k, j]), float(E2[k, j]), float(dens[j])
+            if hasattr(W, "dk"):
+                q["kind"] = float(Ek[k, j])
             if q["kh"] is not None:
                 kk = int(((W.deaths > W.ts[q["kh"]]) & (W.deaths <= W.ts[k])).sum())
                 q["held+"] = q["held"] + kk * q["pts"] / Fm
                 q["map_kills"] = kk
         H = [q for q in Q if q["away"] is not None and q["away"] >= 2]
         r["scores, all returns after 2 s and more"] = {a: score([q[a] for q in H], [q["found"] for q in H]) for a in ("cap", "kills", "even", "held", "held+")}
+        if n in HALF_BLIND:
+            raised = [q for q in H if W.pieces[q["p"]]["node"] not in [W.rep.get(z, z) for z in HALF_BLIND[n]]]
+            for nm, G in (("raised floors", raised), ("raised floors, away 20 s and more", [q for q in raised if q["away"] >= 20]), ("the half-blind floor", [q for q in H if q not in raised])):
+                r["scores, " + nm] = {a: score([q[a] for q in G], [q["found"] for q in G]) for a in ("cap", "kills", "kind", "even", "held", "held+") if a in G[0]}
+            r["raised floors, by seconds away"] = {f"{a}-{b:.0f}": dict(n=len(z), held=round(float(np.mean([q["held"] for q in z])), 2), found=round(float(np.mean([q["found"] for q in z])), 2), se=round(float(np.std([q["found"] for q in z]) / np.sqrt(len(z))), 2),
+                                                   cap=[round(float(np.mean([q["cap"] for q in z])), 2), round(float(np.std([q["cap"] - q["found"] for q in z])), 2)], even=round(float(np.mean([q["even"] for q in z])), 2))
+                                                   for a, b in zip(BIN, BIN[1:]) for z in [[q for q in raised if a <= q["away"] < b]] if z}
+            o = sorted(raised, key=lambda q: q["cap"])
+            r["raised floors, calibration (belief, found, share with a mob, n)"] = [(round(float(np.mean([q["cap"] for q in g])), 2), round(float(np.mean([q["found"] for q in g])), 2), round(float(np.mean([q["found"] > 0 for q in g])), 2), len(g))
+                                                                                    for g in np.array_split(np.array(o, object), 6)]
         B = {}
         for a, b in zip(BIN, BIN[1:]):
             z = [q for q in H if a <= q["away"] < b]
