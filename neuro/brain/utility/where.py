@@ -57,6 +57,7 @@ from ...track.facts import nav_of
 from .places import Places
 from .way import CLOSE, Roads
 
+HOP_GRID = 4.0                  # px: a jump's landing is worked out this finely, once
 ROWS = 8                        # candidates in the log
 LOOKS_S = 0.09                  # what is in the picture is read again this often: the waits on it are half a second and more
 FACTS_S = 0.5                   # ... and the registry's walk, climb and jump
@@ -174,6 +175,7 @@ class Where:
 
     def _new_places(self) -> None:
         n = len(self.P)
+        self._hops = (None, {})                     # (the links they were flown with, {(floor, x, side): it lands on the marks})
         self.home_places = np.ones(n, bool) if self.home_grounds is None else np.isin(self.P.ground, list(self.home_grounds))
         self.away = np.ones(n, bool)
         self.out_n = np.full(n, -self.cfg.where_unseen_rounds, np.int64)        # the clock's count when last in view
@@ -202,6 +204,27 @@ class Where:
         """Is this node on the marked grounds (no marks: every floor is)."""
         k = self.P.ground_of(node)
         return k is not None and (self.home_grounds is None or k in self.home_grounds)
+
+    def hop_leaves(self, node, x: float, side: int) -> bool:
+        """On the marks: would a jump from x of this floor - a hop to `side`, 0: straight up - come down on a floor that is not
+        marked? Judged from `hop_off_s` of walk before x to as much past it: where the jump key really finds us."""
+        if self.home_grounds is None or not self.home(node):
+            return False
+        nav = self.roads.nav
+        if self._hops[0] is not nav:                      # (new links: another jump)
+            self._hops = (nav, {})
+        p, out = nav.platforms[int(node)], self._hops[1]
+        off = self.cfg.hop_off_s * nav.cfg.walk_speed
+        for d in (-off, 0.0, off):
+            key = (int(node), round((x + d) / HOP_GRID), side)
+            on = out.get(key)
+            if on is None:
+                x0 = p.clamp(key[1] * HOP_GRID)
+                hit = nav.arc(x0, p.y_at(x0), side)
+                on = out[key] = hit is None or self.home(hit[1].id)
+            if not on:
+                return True
+        return False
 
     # ---- the memory ---------------------------------------------------------------------------------------------------
     def observe(self, s) -> None:

@@ -222,6 +222,37 @@ def test_past_the_leash_no_shot_holds_us_off_the_marks():
     assert "shot" in r.does
 
 
+# (a step 60 px over the marked floor, x 500-700: a jump reaches 77 px)
+LOW_STEP = {1: (0, 1200, 600), 2: (500, 700, 540)}
+
+
+def kinds(r):
+    return {o.data["shot"].name for o in r.c.opts if o.data["do"] == "shot"}
+
+
+def test_on_the_marks_no_jump_shot_comes_down_on_an_unmarked_floor():
+    hop = Rig(floors=LOW_STEP).reg["us.hop_px"]
+    before, inside, clear = 500 - hop + 25, 600, 500 - 2 * hop - 40
+    for x, moving, place in ((before, False, True), (inside, False, False), (clear, True, True)):
+        r = Rig(floors=LOW_STEP, area=frozenset({1}))
+        r.tick(1, x, [(1, 1, x + 200)])                         # to the right, the side faced
+        assert ("jump-shot in place" in kinds(r)) == place, x
+        assert "ground shot" in kinds(r)                        # (its feet stay on the floor)
+        assert ("moving jump-shot" in kinds(r)) == moving, x
+    r = Rig(floors=LOW_STEP, area=frozenset({1}))
+    r.tick(1, 700 + hop - 25, [(1, 1, 700 + hop + 175)])         # the step is behind us: the backward one's hop
+    assert "moving jump-shot" in kinds(r) and "backward jump-shot" not in kinds(r)
+
+
+def test_a_marked_step_roam_and_the_way_home_take_every_jump_shot():
+    hop = Rig(floors=LOW_STEP).reg["us.hop_px"]
+    x = 500 - hop + 25
+    for area, node in ((None, 1), (frozenset({1, 2}), 1), (frozenset({2}), 1)):       # (the last: we are off the marks)
+        r = Rig(floors=LOW_STEP, area=area)
+        r.tick(node, x, [(1, 1, x + 200)])
+        assert {"moving jump-shot", "jump-shot in place"} <= kinds(r), area
+
+
 # ---- staying ---------------------------------------------------------------------------------------------------------
 def test_lingering_stands_lets_the_walk_key_go_and_is_not_stuck():
     r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])

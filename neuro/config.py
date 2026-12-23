@@ -522,6 +522,8 @@ class Utility:
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
                                     # view change (at a yield point only)
     where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)
+    hop_off_s: float = 0.1          # on the marks a jump-shot's landing is judged from this much walk either side of where it
+                                    # is planned to take off
     run_up_px_s: float = 40.0       # a running take-off jumps at this told speed, the same for every character: a rule of the
                                     # game (PLAN-movement stop rule M2) - the walk force is everyone's, 1400 px/s^2, and
                                     # the told speed 0.10 s old, so the body is then really at 134-150 px/s (1,238 recorded

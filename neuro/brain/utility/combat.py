@@ -197,7 +197,9 @@ is left for a shot, a step or an approach that comes on offer, for another place
 are and bans nothing. A way that ends where the band reaches a mob and still no shot is on offer (a lip, the punch zone):
 that mob is not counted from that place for a while (`Where.no_shot`).
 THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chosen is on them, and off them no approach is
-offered. A shot is not fenced: from a mark at a neighbour's mob, and on the way home. OFF THE MARKS (a fall, a throw by a mob,
+offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
+is judged by where it LANDS (`_stays`): one whose hop - or whose jump straight up, under a low step - comes down on a floor
+that is not marked is not offered. OFF THE MARKS (a fall, a throw by a mob,
 a move that landed elsewhere) the way home is the answer; past the drawn leash (config `leash_s`) no shot is taken any more.
 
 THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts our keys began (Situation.casts):
@@ -811,9 +813,14 @@ class Combat(Goal):
 
     def _room(self, s, side: int, f, x0: float | None = None) -> bool:
         """The floor goes on one hop + the margin on that side, from `x0` - where the hop takes off (a moving
-        jump-shot's: the Situation's `x_off`); None: from where the next cast's key will find us (`x_cast`)."""
-        end = s.floor_hi if side > 0 else s.floor_lo
-        return end is None or (end - (s.x_cast if x0 is None else x0)) * side >= (f.hop_px or 0.0) + self.st["edge_px"]
+        jump-shot's: the Situation's `x_off`); None: from where the next cast's key will find us (`x_cast`). On the marks:
+        and the hop comes down on them (`_stays`)."""
+        end, x = s.floor_hi if side > 0 else s.floor_lo, s.x_cast if x0 is None else x0
+        return (end is None or (end - x) * side >= (f.hop_px or 0.0) + self.st["edge_px"]) and self._stays(s, side, x)
+
+    def _stays(self, s, side: int, x: float) -> bool:
+        """Platform mode: a jump from x to `side` (0: straight up) does not take us off the marks (the module's text)."""
+        return self.where is None or s.view is None or s.floor is None or not self.where.hop_leaves(s.floor, x, side)
 
     def _gap(self, s, side: int, f, g: dict) -> tuple | None:
         """THE GAP DRAWN TO FIT THE FLOOR (the module's text, the moving jump): handed over in a swing or a flight with
@@ -903,7 +910,8 @@ class Combat(Goal):
                         if not self._room(s, side, f, s.x_off.get(side)):
                             continue
                         gap = self._gap(s, side, f, g)
-                    elif (turn and not self._room(s, side, f)) or (s.drift and not self._room(s, s.drift, f)):
+                    elif ((turn and not self._room(s, side, f)) or (s.drift and not self._room(s, s.drift, f))
+                          or not self._stays(s, 0, s.x_cast)):
                         continue
                 depth = aim.depth if aim is not None else s.depth(i, xs, s.floor_y, side)
                 p = value.chance(d, half, R, st["far_R"] * R, depth, st["band_px"])
