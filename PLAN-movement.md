@@ -209,6 +209,51 @@ PLAN-utility's ten hold in every step (a gate missed: stop with the numbers, no 
 - **M8.** The fits: the choice's habit on K1 and K3, graded on K2, K4, REF and N5; the prices and the model's numbers on REF's first half; the take-off's description on REF and K1; the staying habit and the kind of shot without the capture graded. A number refitted on a capture it is graded on is a stop.
 - **M9.** A step whose design part needs the user's OK (MV-4's five parts) builds nothing of that part before it.
 
+## Step MV-1 (2026-12-23): BUILT; the tests and the one-floor references MET; the arena MISSED in 5 of 480 runs, all JenkinsJob2's - STOPPED before the live runs, for the user
+Commits on `movement-build`: ac56efe (the `[pet]` table), 8ba8110 (the step), 7cbae26, 10fd97e, 3e9385e, f9fc0cd (faults found by the gate's own runs), 1b256fb (the arena's). Outputs: `F:\dev\maple-corpus\work\movement-plan\mv1\`.
+- **Built as the row says:** `brain/utility/places.py`, `where.py`, `way.py` (the adapter, deleted in MV-3), `go` and `linger` in Combat, the marks as a fence, the log's rows; each file's docstring is its logic end to end. `styles/user.brain.json` holds the choice's habit fitted on K1 + K3 (426 journeys, 1.063 a second of travel): seen 1.71 s, number 0.59, onward 0.09, fresh -0.38 - R's own, reproduced. `moves.py`, `travel.py`, `navmap.py` are not changed.
+- **Decided while building (not in V1-V7's letter; none is a map's or a character's number):** (1) any shot on offer: the old list competes as before; with none, `where.py` gives ONE answer - approach, go or linger. (2) Nothing is asked or acted on in the air; it is asked again when the mobs in view change, each 0.5 s, and at the end of a way or a shot. (3) The place we are going to keeps counting the mob it was chosen for while that mob is remembered out of the picture, until we stand at its point: else two mobs at the picture's two edges send us back and forth. (4) No point within 24 px of us is gone to: the old mover calls up to 22 px short "close enough". A run-up it leaves standing short starts from where it stands, once. (5) In roam a stand of 10 s with a mob known is `stuck`, by choice or not; only the marks excuse one. (6) With no picture of the map (the open loop, one floor) nothing of this is asked, so Combat's references stay to the digit.
+- **Faults of the build that its own gate runs found, each fixed with a test seen failing first:** (a) short walks to one point over and over (`stuck`, platform mode on Line 1); (b) a remembered mob was dropped only when its whole ground was in one picture, which Line 1's 3,490 px floors never are: 15 expected on a place that held 1 (K1: found / expected 0.08; now N5 0.69, K1 0.66, K3 1.02 over the user's arrivals); (c) a stand of 528 s hidden from the `stuck` count (5); (d) "never left" counted the point we stood at: with no shot on offer there it forbade every other place and offered none (90 s on one spot, Ant Tunnel IV, the final state's facts, seed 8). It holds now only while another point of our floor can still shoot the mob.
+- **The arena was wrong too, in `tests/arena_floors.py` only:** a hit threw us out of the map at its sides, at a wall's line and up a steep slope (`docs/game_rules.md` A9 has the sides); the client's 25 px stubs stopped flights the user makes (F on N5); a ledge the client stores twice had a number the tracker never gives.
+- **The tests' row: MET** (96 new ones, every point of the row). The whole suite on f9fc0cd: 1,713 passed, 0 failed (four parts at once, then the loop-timing files `test_window.py` and `test_runner.py` alone: beside other work they fail). **`bot speed`: not moved** - turn about on the free machine, four times each: before the step (ac56efe) 15.7-16.3 ms a tick, now 15.6-16.0; the 14.8 of 2026-12-21 is not reached by either today.
+- **The one-floor references: MET, to the digit** (20 seeds): touches a kill 0.848 / 0.195 / 0.189, falls 0, early jump keys 0, `stuck` 1 of 60 (JenkinsJob2, seed 16); Combat's open loop 426 / 455 / 325, a shot or a step 471.
+- **The arena's row, 4 characters x 3 maps x 20 seeds x 10 minutes, each mode:**
+
+  | character | map | roam: floors with a kill, least-most | kills a run | casts a kill | platform mode: forced drops | times off the marks | the longest way home, s | dry lines |
+  |---|---|---|---|---|---|---|---|---|
+  | Neuralz | Henesys Hunting Ground II | 11-17 | 167-195 | 2.2 | 41 | 72 | 15.1 | 23 |
+  | Neuralz | Line 1 | 8-15 | 116-154 | 2.7 | 142 | 616 | 9.6 | 108 |
+  | Neuralz | Ant Tunnel IV | 16-20 | 111-165 | 2.4 | 19 | 0 | 0 | 25 |
+  | JenkinsJob2 | Henesys Hunting Ground II | 11-16 | 137-158 | 3.0 | 40 | 57 | 17.6 | 21 |
+  | JenkinsJob2 | Line 1 | 2-7 | 29-53 | 10.0 | 157 | 611 | 14.5 | 114 |
+  | JenkinsJob2 | Ant Tunnel IV | 6-11 | 23-43 | 13.6 | 75 | 44 | 69.2 | 63 |
+  | the reference | Henesys Hunting Ground II | 15-23 | 329-377 | 1.2 | 23 | 33 | 12.2 | 22 |
+  | the reference | Line 1 | 10-16 | 178-209 | 2.5 | 164 | 675 | 7.5 | 90 |
+  | the reference | Ant Tunnel IV | 14-20 | 124-150 | 3.4 | 13 | 1 | 3.1 | 24 |
+  | the final state | Henesys Hunting Ground II | 15-23 | 316-376 | 1.2 | 23 | 34 | 12.7 | 21 |
+  | the final state | Line 1 | 8-18 | 188-214 | 2.4 | 160 | 665 | 17.5 | 70 |
+  | the final state | Ant Tunnel IV | 15-19 | 122-152 | 3.5 | 12 | 2 | 21.7 | 21 |
+
+  - **0 `stuck`, 0 falls out of the map, 0 `go` or approach to an unmarked place in 480 runs; the dry-marks line printed on every map. Neuralz, the live character, passes all 120 of its runs.**
+  - **The 5 misses, all JenkinsJob2's (10 to 14 casts a kill on these two maps):** (i) roam, Line 1, seeds 7, 11, 12: kills from 2 floors where 3 are asked. No fault of the choice found: 29-46 kills a run, 48-60 `go`s to another floor in each, never still for more than 0.3 s; the mobs die on its two longest floors. (ii) platform mode, Ant Tunnel IV, seeds 9 and 10: home after 69.2 and 64.8 s where about 60 are allowed (the leash 42 / 39 + the way 6 + 15). The leash ended the shooting on time; then the old mover missed the rope exit `-5>313`, landed one floor lower and went round, with mobs hitting it on the way. MV-2 and MV-3 replace that mover.
+  - A link that failed twice in one ten-minute run: Neuralz on Henesys Hunting Ground II in 6 of 20 roam runs, one link each (stop rule M6: three such links in one live run is a stop).
+- **The brain's cost:** alone on the machine, one floor: about +0.015 ms a tick beside ac56efe (medians of 0.51-0.71 before, 0.53-0.69 now). In the gate, four runs at a time: Neuralz 0.58 ms in roam, 0.35 in platform mode; the other three 0.61 / 0.34-0.48, a hair over the 0.6 line under that load; p99 1.4 ms.
+- **The open loop, information only** - the floor of the user's next cast named first / among the first two, beside R's own policy on the same moments:
+
+| | journeys (n) | R | cast ends (n) | R | the user stays, it goes | R |
+|---|---|---|---|---|---|---|
+| K1 | 52.9 / 67.0 (306) | 49.7 / 63.7 | 60.1 / 73.7 (577) | 58.5 / 67.1 (617) | 20.1 % | 30.9 |
+| K2 | 44.3 / 59.2 (255) | 61.2 / 71.8 | 79.1 / 87.7 (860) | 72.6 / 81.7 (923) | 3.2 | 17.2 |
+| K3 | 65.3 / 86.8 (121) | 68.6 / 85.1 | 88.2 / 90.7 (1,067) | 89.9 / 91.1 (1,184) | 9.0 | 8.3 |
+| K4 | 75.2 / 80.5 (149) | 71.8 / 79.2 | 79.8 / 85.5 (992) | 84.7 / 88.1 (933) | 14.8 | 11.7 |
+| K4, 194 + 231 marked | 83.7 / 87.6 (129) | - | 84.9 / 97.3 (929) | 89.5 / 93.1 (926) | 10.4 | 7.1 |
+| N5 | 50.0 / 76.0 (50) | 58.0 / 68.0 | 86.3 / 90.5 (315) | 88.9 / 91.1 (315) | 6.1 | 6.1 |
+
+  R ranks only the floors the user casts from; ours ranks every place, so a small step between two long floors is often named before the long floor (N5: 14 of the 25 journeys it names wrong). K2's flying mobs: not looked into. Measured again on the final code: the same numbers.
+- **The pet's table (ac56efe):** `neuro/profile.py` reads `[pet]`; Beeperz drinks both potions, HP 40 %, MP 10 %. The recorded copy of 2026-12-22 has "?" for both: measured, the thresholds differ between its four recordings (about 70 / 30, then 60 / 10), so the plan's 40 / 10 would be false for K1-K4. Nothing reads the table yet.
+- **Decided (the user, 2026-12-23: "Recommendation accepted"):** the live line "every time on a small step ends on a long floor within the way's seconds + 5 s" is counted from the last cast made on the step (from the arrival, if none was made): V3 lets a small step be a place to shoot from, and the line is there to find us stranded. Counted from the arrival, 17 of 54 stays in the arena (Neuralz, 2 seeds) and 3 of the user's own 24 on N5 miss it; from the last cast, 1 of 54 and 2 of 24.
+- **The live rows: NOT RUN.** The arena's row is missed, so by the stop rule the user decides first. The runs ready to go: ROAM 15 min, then PLATFORM MODE 10 min, Neuralz, Henesys Hunting Ground II, `neuro play` from this worktree.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
