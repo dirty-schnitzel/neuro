@@ -117,9 +117,11 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
     knows the keys PLANNED, not only the ones sent.
     rho      our EXP a second (value.py); price: what a second is worth to an urge
     area     the graph nodes we may hunt on (None: all); events: the tracker's events of this tick
+    view     what of the map the picture shows: ((x0, y0, x1, y1), the windows over it, each the same), map px; None: not
+             known (no scene camera; the open loop) - then nothing is asked about where to go
     period   the tick period, s: the median of the last ticks' gaps (one frame period is added wherever a moment is
              read off the picture); free_at: the Motor's expectation (PLAN-motor M2), None until it exists
-Step 3 adds the nodes of the area (mobs known, spawn points due, seconds from here), step 4 the drops.
+The mobs remembered out of view and the spawn points due are where.py's; step 4 adds the drops.
 """
 import bisect
 import math
@@ -289,6 +291,18 @@ class OurFacts:
         return max((self.swing_s or 0.0) + off, (self.takeoff_lag_s or 0.0) + (self.air_s or 0.0)) + gap
 
 
+class _Asked(dict):
+    """{side: value}, each computed by `of(side)` when it is first asked for."""
+
+    def __init__(self, of):
+        super().__init__()
+        self.of = of
+
+    def __missing__(self, side):
+        v = self[side] = self.of(side)
+        return v
+
+
 @dataclass
 class Situation:
     t: float
@@ -328,6 +342,7 @@ class Situation:
     swing_until: float = -INF
     air_until: float = -INF
     vx: float = 0.0
+    vy: float = 0.0
     floor_y: float | None = None
     x_cast: float | None = None
     rise: float = 0.0
@@ -351,6 +366,8 @@ class Situation:
     ground: object = field(default=None, repr=False)                            # the map's graph
     lip_line: tuple | None = None                               # THE LIP's floor outline (`set_lip`)
     _lipc: dict = field(default_factory=dict, repr=False)       # ... "mob" -> each mob's floor, "mid" -> its middle
+    view: tuple | None = None           # what of the map the picture shows: ((x0, y0, x1, y1), the windows over it, the
+                                        # same way) - None: not told, and where.py says nothing
     late: float = 0.0                   # THE CARD'S LATENESS L (PLAN-card-hunt C5; 0 on the host): the state is `t`, the
                                         # decision is made L later, at `now` (Look.late)
 
@@ -401,12 +418,21 @@ class Situation:
     def set_lip(self) -> None:
         """THE LIP's own facts of this tick (the module's text; Look.of calls it before the boxes): `lip_line` = the
         outline of the floor under us (`Graph.outline`), None when there is no lip to ask - no fact, no graph that
-        knows the floor's outline -, and every mob's floor (its node's surface at its x; NaN: on none) and its body's
-        middle."""
+        knows the floor's outline -, the floor's highest point and the middle of every mob's body."""
         line = getattr(self.ground, "outline", None)
         ol = self.lip_line = None if self.f is None or self.f.lip is None or line is None else line(int(self.floor))
         if ol is None:
             return
+        self._lipc.clear()
+        self._lipc["mid"] = self.mob_y + self.mob_body[:, 1] / 2.0
+        self._lipc["high"] = min(ol[4])         # our floor's highest point: a line that stays above it is over no lip
+
+    def _mob_floor(self) -> np.ndarray:
+        """Every mob's floor: its node's surface at its x (NaN: on none); computed when a lip is first asked for."""
+        mob = self._lipc.get("mob")
+        if mob is not None:
+            return mob
+        line = self.ground.outline
         nodes = set(self.mob_node.tolist())
         if len(nodes) == 1:                     # (the usual: every mob on one floor)
             o = line(nodes.pop())
@@ -420,7 +446,7 @@ class Situation:
                     k = self.mob_node == node
                     mob[k] = np.interp(self.mob_x[k], o[0], o[1], left=np.nan, right=np.nan)
         self._lipc["mob"] = mob
-        self._lipc["mid"] = self.mob_y + self.mob_body[:, 1] / 2.0
+        return mob
 
     def lip(self, i, x0, y0, want=None) -> np.ndarray:
         """THE LIP (the module's text): True where mob i is hidden from a throw taken from (x0, y0) - our x and our
@@ -436,7 +462,10 @@ class Situation:
             k = bisect.bisect_right(xl, x0)
             ours = yl[-1] if x0 == xl[-1] else self.floor_y if k == 0 or k == len(xl) else \
                 yl[k - 1] + (x0 - xl[k - 1]) * (yl[k] - yl[k - 1]) / (xl[k] - xl[k - 1])
-            up = self._lipc["mob"][i] < ours - higher   # (NaN: on no floor)
+            up = np.maximum(y0 - hand, self._lipc["mid"][i]) - self._lipc["high"] > theta
+            if not up.any():
+                return up
+            up &= self._mob_floor()[i] < ours - higher  # (NaN: on no floor)
             if not up.any():
                 return up
             up = np.flatnonzero(up)
@@ -445,10 +474,13 @@ class Situation:
             out[up[lip_pen(ol[0], ol[1], x0, y0 - hand, self.mob_x[ii], self._lipc["mid"][ii], ol[2]) > theta]] = True
             return out
         ours = np.interp(x0, ol[0], ol[1], left=self.floor_y, right=self.floor_y) - higher
-        mob = self._lipc["mob"][i]
+        over = np.maximum(np.asarray(y0) - hand, self._lipc["mid"][i]) - self._lipc["high"] > theta
+        if not over.any():                              # (neither end of any throw under our floor's highest point)
+            return NONE
+        mob = self._mob_floor()[i]
         if not (mob < ours.max()).any():                # no mob higher than our floor anywhere asked
             return NONE
-        up = mob < ours                                 # (NaN: on no floor)
+        up = over & (mob < ours)                        # (NaN: on no floor)
         if want is not None:
             up = up & want
         if not up.any():
@@ -630,9 +662,10 @@ class Look:
         return (down[0] if len(down) == 1 else walk) if down else 0, walk_from
 
     def of(self, t: float, us: dict, mobs, keys, events, rho: float, price: float, buffs_until: dict | None = None,
-           expect=None) -> Situation:
+           expect=None, view: tuple | None = None) -> Situation:
         """`us`: track/us.Us.state(); `mobs`: the tracker's records (track/state.Mob); `keys`: our key events sent
-        since the last tick; `events`: this tick's; `buffs_until`: track/facts.Buffs.until; `expect`: the Motor's."""
+        since the last tick; `events`: this tick's; `buffs_until`: track/facts.Buffs.until; `expect`: the Motor's;
+        `view`: what of the map the picture shows (Situation.view)."""
         if self.last_t is not None and t > self.last_t:
             self.gaps.append(t - self.last_t)
         self.last_t = t
@@ -663,7 +696,7 @@ class Look:
             downs={k["key"]: k["t"] for k in keys or () if k["down"]},
             buffs=None if buffs_until is None else {n: u - t for n, u in buffs_until.items()},
             mp_buff=self._mp_buff(t, None if mp is None else mp[0], keys), f=f, rho=rho, price=price, area=self.area,
-            events=events or [], vx=us.get("vx") or 0.0, held=frozenset(self.body.held), walk=walk,
+            events=events or [], vx=us.get("vx") or 0.0, vy=us.get("vy") or 0.0, view=view, held=frozenset(self.body.held), walk=walk,
             moving=t - self.body.walk_t <= MOVING_S, casts=tuple(casts), late=late)
         b = self.body if getattr(expect, "swing_until", None) is None else expect
         s.swing_until, s.air_until = b.swing_until, b.air_until
@@ -724,18 +757,18 @@ class Look:
         ms = [m for m in mobs or () if m.confirmed]
         if ms:
             n = len(ms)
-            s.mob_id = np.fromiter((m.id for m in ms), np.int64, n)
-            s.mob_kind = np.fromiter((m.kind for m in ms), np.int64, n)
-            s.mob_x = np.fromiter((m.x for m in ms), np.float64, n)
-            s.mob_y = np.fromiter((m.y for m in ms), np.float64, n)
-            s.mob_node = np.fromiter((m.node or 0 for m in ms), np.int64, n)
-            s.mob_seen = np.fromiter((m.seen for m in ms), bool, n)
-            s.mob_live = np.fromiter((m.state != "dying" for m in ms), bool, n)
-            s.mob_hp = np.fromiter((np.nan if m.hp is None else m.hp for m in ms), np.float64, n)
+            s.mob_id = np.array([m.id for m in ms], np.int64)
+            s.mob_kind = np.array([m.kind for m in ms], np.int64)
+            s.mob_x = np.array([m.x for m in ms], np.float64)
+            s.mob_y = np.array([m.y for m in ms], np.float64)
+            s.mob_node = np.array([m.node or 0 for m in ms], np.int64)
+            s.mob_seen = np.array([bool(m.seen) for m in ms])
+            s.mob_live = np.array([m.state != "dying" for m in ms])
+            s.mob_hp = np.array([np.nan if m.hp is None else m.hp for m in ms], np.float64)
             body = np.array([self._body(m.kind) for m in ms], np.float64)
             s.mob_half, s.mob_body = body[:, 0], body[:, 1:]
             if s.seen and s.x is not None and f.band is not None:
-                alive = s.mob_ok = s.mob_seen & np.fromiter((m.state in ALIVE for m in ms), bool, n)
+                alive = s.mob_ok = s.mob_seen & np.array([m.state in ALIVE for m in ms])
                 if f.level is not None:         # the mobs at the floor's height (the punch zone's, the touch's)
                     dy, adx = s.mob_y - s.floor_y, np.abs(s.mob_x - s.x_cast)
                     i = np.flatnonzero(alive & (dy >= f.level[0]) & (dy <= f.level[1]) & (adx <= f.reach + body[:, 0]))
@@ -743,8 +776,8 @@ class Look:
                 s.rise = f.rise(self.off_s)     # the jump's curve at the chord's median offset (the lags cancel)
                 s.set_lip()
                 same = s.floor_y == s.y and s.x_cast == s.x
+                s.box = _Asked(lambda side: s.in_band(s.x, s.y, side))      # (asked at a cast and a buff only)
                 for side in (-1, 1):
-                    s.box[side] = s.in_band(s.x, s.y, side)
                     s.box_floor[side] = s.box[side] if same else s.in_band(s.x_cast, s.floor_y, side)
                 if s.turn:
                     s.box_turn[s.turn] = s.in_band(s.x_turn, s.floor_y, s.turn)

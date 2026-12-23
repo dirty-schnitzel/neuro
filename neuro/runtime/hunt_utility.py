@@ -35,6 +35,7 @@ Utility.hands - the profile's roles and the facts registry, as `motor-check` bui
                                  for a run; a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
     Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
+    Go(way, me)               -> one look of the way (brain/utility/way.py, the old mover): its own `hold` and `tap` (`Hands`)
     Keep(play) / LetGo(play)  -> keep(handle) / let_go(handle): the hold goes on one more cast / ends now
 The handle goes back on the intent (the goal reads: refused, and until when its attack key is planned down).
 `Door.see`: the brain's part of E4 - the first air frame after a standing one confirms a take-off, an MP fall of the
@@ -57,13 +58,15 @@ from pathlib import Path
 from .. import keyboard, profile
 from ..brain.utility import Utility
 from ..brain.utility import style as styles
-from ..brain.utility.tiers import Cast, Keep, LetGo, Play, Tap, Walk
+from ..brain.utility.tiers import Cast, Go, Keep, LetGo, Play, Tap, Walk
 from ..dash.link import Link
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
 from ..motor.library import Library
 from ..motor.motor import Motor
+from ..perception import hud
 from ..perception.perceiver import Perceiver
+from ..scene import PLAY_H
 from . import window
 from .exp_meter import ExpMeter
 from .hits import HitWatch
@@ -72,6 +75,7 @@ from .pace import Pacer, checked_grab
 
 
 SIDE = {-1: "left", 1: "right"}
+PLAY_W = 1366                       # the picture's width, native
 
 
 class Expected:
@@ -113,6 +117,32 @@ class Expected:
                 if any(e[1] > now for e in m.plan.get(m.roles.get(role, role), ())):
                     return side
         return 0
+
+
+class Hands:
+    """The Motor's `hold` and `tap` by role, for the old mover (brain/utility/way.py; deleted with it)."""
+
+    def __init__(self, motor):
+        self.m, self.key = motor, lambda role: motor.roles.get(role, role)
+
+    def hold(self, roles) -> None:
+        self.m.hold({self.key(r) for r in roles})
+
+    def tap(self, role, secs: float, after: float = 0.0) -> bool:
+        return self.m.tap(self.key(role), secs, after)
+
+    def cancel_taps(self, role=None) -> int:
+        return self.m.cancel_taps(None if role is None else self.key(role))
+
+
+def picture_of(obs, perceiver) -> tuple | None:
+    """What of the map the picture shows (Situation.view): the play area from the scene camera, and the windows over it -
+    the minimap as measured, the game's own at the right and the hotkeys (perception/hud.UI_RECTS; the chat minimized)."""
+    if obs.scene_cam is None:
+        return None
+    cx, cy = float(obs.scene_cam[0]), float(obs.scene_cam[1])
+    ui = [getattr(perceiver, "minimap", None) or hud.UI_RECTS[0], hud.UI_RECTS[1], hud.QUICKSLOT_RECT]
+    return ((cx, cy, cx + PLAY_W, cy + PLAY_H), tuple((cx + a, cy + b, cx + c, cy + d) for a, b, c, d in ui))
 
 
 class Door:
@@ -170,6 +200,8 @@ class Door:
                     self.lines.append(f"REFUSED {a.role}: {a.handle.why}")
             elif isinstance(a, Walk):
                 m.hold({SIDE[a.side]} if a.side else set())
+            elif isinstance(a, Go):
+                a.way.step(s.t, a.me, Hands(m))
             elif isinstance(a, Keep):
                 a.ok = a.play is not None and a.play.handle is not None and m.keep(a.play.handle, a.more)
                 if a.ok:
@@ -347,7 +379,8 @@ class HuntBody:
                 say(f"profile read again: the keys of its potions {json.dumps(brain.look.item_keys)}")
             buffs = perceiver.buffs
             acts, stop = brain.step(t, perceiver.us.state(), perceiver.mob_tracker.records, keys,
-                                    perceiver.our_events, None if buffs is None else buffs.until, self.expected)
+                                    perceiver.our_events, None if buffs is None else buffs.until, self.expected,
+                                    picture_of(obs, perceiver))
             self.door.see(brain.situation)
             self.door.do(acts, brain.situation)
             for a in acts:

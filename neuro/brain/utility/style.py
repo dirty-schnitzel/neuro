@@ -52,6 +52,13 @@ file, which is a merge of two dicts once both exist.
                    mob kind (B3: until this run's own `hits` fact exists)
                  choice.combat: {"tau_s", "kappa"} - tau in SECONDS of rho (an EXP of difference means another thing
                    on every map: tau = tau_s x rho), so the fit holds no character and no map
+    where        (PLAN-movement MV-1; None in a file fitted before it - Combat then has no `go`) - `tools/brain/
+                 replay_where.py fit` writes it, on the captures K1 and K3 (graded on the others):
+                 habit_s {"seen", "number", "onward", "fresh"}: THE HABIT OF THE CHOICE OF A PLACE in seconds of travel
+                   (where.py's text): what the user goes further for - a live mob in view there, each doubling of their
+                   number, a place on the side they last moved to, a place they cast from within `fresh_s` (negative)
+                 fresh_s: "within the last ..."; margin_s [lo, hi]: how many seconds of travel another place must be
+                   better by to be gone to instead (decided, V3: the potion's own scale of tier 1)
 Units: shares of the HP / MP max, seconds, fractions of the reach - none holds a character (PLAN-motor E7).
 """
 import json
@@ -82,6 +89,7 @@ class Style:
     raw: dict = field(default_factory=dict, compare=False, repr=False)
     combat: dict | None = field(default=None, compare=False)
     buff: dict | None = field(default=None, compare=False)
+    where: dict | None = field(default=None, compare=False)
     _habit: dict = field(default_factory=dict, compare=False, repr=False)
 
     def tau(self, goal: str, rho: float = 0.0) -> float:
@@ -196,12 +204,18 @@ def parse(d: dict, path: Path | None = None) -> Style:
             raise StyleError(f"{bw}: `gap_s` is not a list of gaps, s")
         buff = {"lead_s": _range(buff, "lead_s", bw), "gap_s": sorted(float(x) for x in gaps),
                 "first": float(_need(buff, "first", bw, (int, float)))}
+    place = d.get("where")
+    if place is not None:
+        ww = where + " where"
+        h = _need(place, "habit_s", ww, dict)
+        place = {"habit_s": {k: float(_need(h, k, ww + ".habit_s", (int, float))) for k in ("seen", "number", "onward", "fresh")},
+                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww)}
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:
         raise StyleError(f"{where}: `likeness` = {like} is not 0..1")
     return Style(str(_need(d, "name", where, str)), like, _range(t1, "margin_s", where + " tier1"),
                  _range(t1, "stay_s", where + " tier1"), potion, dict(d.get("choice") or {}),
-                 tuple(d.get("rho") or ()), path, d, combat, buff)
+                 tuple(d.get("rho") or ()), path, d, combat, buff, place)
 
 
 def path_of(name) -> Path:

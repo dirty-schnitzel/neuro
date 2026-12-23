@@ -23,7 +23,8 @@ and one is chosen: the highest with humanizing off; with it on, drawn in proport
 choice model). tau = how many EXP of difference matter, kappa = the habit's weight (both the style's, per goal),
 L = the likeness dial, habit = the user's share of that option in that context (1: none known). The goal then
 acts on it (`take`): it adds INTENTS to the tick's list - what to do, by role, never a key - which the hunt loop
-hands to the Motor.
+hands to the Motor. An action that takes many looks (Combat's way to a place) goes on in `go_on`, called for the active goal
+on every tick after its choice.
 
 THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; fg = the active goal; rho; goals =
 {name: G, V, urge, urgent, best = its best option, terms = the goal's own numbers}; choices = [goal, context,
@@ -149,6 +150,18 @@ class LetGo:
         return {"act": "let_go", "goal": self.goal}
 
 
+@dataclass
+class Go:
+    """An intent: one look of the way under way (way.Way) - the Door steps it with the Motor's walk, up, down and jump keys
+    by role; `me`: where we are, as the mover reads it (nav.selfstate.SelfState)."""
+    way: object
+    me: object
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "go", "to": self.way.node, "x": round(self.way.x, 1), "move": self.way.move, "goal": self.goal}
+
+
 class Goal:
     """What a goal gives the tiers. `background`: acts beside the foreground goal."""
     name = ""
@@ -173,6 +186,9 @@ class Goal:
 
     def take(self, s, option: Option, acts: list) -> None:
         """Act on the chosen option: its intents into `acts`."""
+
+    def go_on(self, s, acts: list) -> None:
+        """What the foreground goal does on every tick, after its choice if one was due (an action that takes many looks)."""
 
     def stop(self, s, acts: list) -> None:
         """Another goal takes the body."""
@@ -306,6 +322,8 @@ class Tiers:
         # ---- tier 2, the active goal's action
         if a is not None and not due and opts[a.name] and a.decision_due(s):
             self._decide(a, s, opts[a.name], acts, choices)
+        if a is not None:
+            a.go_on(s, acts)
         # ---- the background goals: each fires when its G is over 0
         for g in self.bg:
             if G[g.name] is not None and G[g.name] > 0:

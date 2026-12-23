@@ -2233,3 +2233,31 @@ def test_the_arena_keeps_the_rhythm_and_never_jumps_early(who):
     assert r["back"]["off_floor"] == 0, r["back"]                       # no backward hop off the floor (step 2a)
     held = [x for x in a.casts if x["held"]]
     assert all(x["what"] == "held_shot" for x in held)                  # the key casts again only where we planted it
+
+
+def test_a_throw_whose_two_ends_are_over_the_floors_highest_point_is_answered_without_the_lip_s_sum():
+    """`Situation.lip` leaves the mobs out that no ground can hide (the hand and the mob's middle over the floor's
+    highest point): the same answer as the whole sum, on throws taken from sloped floors, hidden mobs among them."""
+    from neuro.brain.utility.situation import NONE, Situation
+    from neuro.track.graph import Graph
+    from arena import ASSETS
+    g = Graph.for_map(10005063, ASSETS, edges=False)
+    floors = [k for k in g.index if (o := g.outline(k)) and max(o[4]) - min(o[4]) > 5]
+    rng, hidden = np.random.default_rng(5), 0
+    for _ in range(1500):
+        ol = g.outline(int(rng.choice(floors)))
+        x0 = float(rng.uniform(ol[0][0] - 5, ol[0][-1] + 5))
+        y0, mx = float(np.interp(x0, ol[0], ol[1])), x0 + rng.uniform(-300, 300, 6)
+        my = np.where(rng.random(6) < 0.5, np.interp(mx, ol[0], ol[1]) - rng.uniform(0, 6, 6), y0 - rng.uniform(4, 60, 6))
+        s = Situation.__new__(Situation)
+        s.lip_line, s.floor_y, s.mob_x, s.f = ol, y0, mx, SimpleNamespace(lip=(28.0, -3.0, 4.0))
+        s._lipc = {"mob": my, "mid": my - rng.uniform(2, 30, 6), "high": min(ol[4])}
+        i, q = np.arange(6), rng.uniform(0, 40, (1, 1, 5))
+        for a in ((i, x0, y0), (i[None, :, None], x0 + q, y0 - q * 1.5, rng.random((1, 6, 5)) < 0.8)):
+            s._lipc["high"] = min(ol[4])
+            short = s.lip(*a)
+            s._lipc["high"] = -1e9
+            whole = s.lip(*a)
+            hidden += int(np.sum(whole))
+            assert (short is NONE and not np.any(whole)) or np.array_equal(short, whole) or not (np.any(short) or np.any(whole))
+    assert hidden > 20

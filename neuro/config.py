@@ -514,6 +514,32 @@ class Utility:
                                     # same repaint: track/events.py) or 1 more
     stuck_s: float = 10.0           # no kill, no move and no shot this long while mobs are known -> a `stuck` line
     stuck_px: float = 20.0          # ... "a move" = this far from where the wait began
+    # ---- where to go (PLAN-movement MV-1; brain/utility/places.py, where.py, way.py) ----
+    place_edge_px: float = 24.0     # a place's standing points keep this far off their ground's ends: the mover stops within
+                                    # 10 px of where it is sent (way.TOL) and keeps its take-offs 14 px off an open end
+    leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
+                                    # leash; V5), drawn anew each time
+    where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
+                                    # view change (at a yield point only)
+    where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)
+    where_seen_s: float = 0.35      # a live mob is in view while its last sighting is this young (a frame or two missed)
+    respawn_s: float = 7.083        # births come this long after the last ones, when something died since (docs/
+                                    # game_rules.md E2: p50 7.08-7.12 on five captures; `round_s` above stays the platform
+                                    # rate's own)
+    block_px: float = 100.0         # a spawn point fills only with no mob of its own kind this near (game_rules E1; N5:
+                                    # 0.35 % of the free ones and 0.00 % of the blocked ones a round)
+    where_rounds: int = 5           # r = the births a free spawn point in view a round, over this many rounds (V1); with no
+                                    # birth on the marks for as many the marks are dry (V5)
+    where_rate: float = 0.1         # ... r before anything is seen (R4: 0.06-0.35 by map; one player alone 0.05-0.1) ...
+    where_rate_n: float = 10.0      # ... weighing as many free points as this
+    where_unseen_rounds: int = 3    # a place never in view yet: the rounds it is believed to have filled for (decided)
+    where_walk_s: float = 3.0       # a walker's x out of view is trusted this long, its ground for good (V1)
+    where_look_s: float = 0.5       # a place in view this long is seen: what is on it, what is not (R4's arrivals)
+    where_gone_s: float = 2.0       # ... out of view this long is out of view (R4)
+    where_back_share: float = 0.9   # ... "in view" = this share of its standing points in the picture
+    where_memory_s: float = 150.0   # c = mobs found / expected over the arrivals of the last this long (R4)
+    where_barren_s: float = 7.083   # sent to a place and no shot there at the mobs counted: they are not counted from it
+                                    # for a round (the lip, a mob in the punch zone)
 
 
 @dataclass

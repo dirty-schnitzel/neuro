@@ -5,12 +5,14 @@
         -> value.py       rho, our EXP a second: the price of a second; an option's net value; a cast's worth
         -> tiers.py       TIER 1 which goal owns the body (commitment, yield points), which background goal fires;
                           TIER 2 which of a goal's options (the choice rule); the decision log
-        -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot on one platform).
+        -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot; PLAN-movement MV-1: where
+                          to go, with places.py - the grounds and places of the map -, where.py - what is known and
+                          believed of them, and the choice - and way.py - the old mover, deleted in MV-3).
                           buff.py (foreground, short; step 3a: the buffs kept up). Loot, Rest: steps 4-5
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
     style.py              the player's numbers (styles/<name>.brain.json): none of them is in this code
 
-`Utility.step(t, us, mobs, keys, events)` -> (the intents, a stop reason or None). THE STOPS (B12): we died; HP under
+`Utility.step(t, us, mobs, keys, events, ..., view)` -> (the intents, a stop reason or None). THE STOPS (B12): we died; HP under
 the critical line with no HP potion left; MP under one cast with no MP potion left; Combat's (out of stars; a cast's
 cost that is not the profile's). The Lie Detector, the focus, the window and a lost scene camera stay outside the
 brain (the hunt loop). `Utility.log` = the tick's decision log (tiers.py) with `ms`, what the Situation and both tiers
@@ -28,6 +30,7 @@ from .combat import Combat
 from .potion import Potion
 from .situation import Look
 from .tiers import Tiers
+from .where import Where
 
 
 class Utility:
@@ -45,6 +48,8 @@ class Utility:
         if style.combat is not None:
             c = Combat(style, cfg, hz, registry, profile, self.likeness, hands)
             self.combat = c if c.shots else None
+        if self.combat is not None and style.where is not None and graph is not None and registry.get("us.throw_px"):
+            self.combat.where = Where(style, cfg, hz, registry, graph, area, self.likeness)
         self.look = Look(registry, profile, area, graph)
         if self.combat is not None:             # the chord's median offset at our swing's tier: the next cast's moment
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
@@ -124,10 +129,11 @@ class Utility:
             return f"MP {s.mp} is under one cast ({cast}) and no MP potion is left"
         return None if self.combat is None else self.combat.stop_reason
 
-    def step(self, t: float, us: dict, mobs, keys, events, buffs_until: dict | None = None, expect=None) -> tuple:
+    def step(self, t: float, us: dict, mobs, keys, events, buffs_until: dict | None = None, expect=None,
+             view: tuple | None = None) -> tuple:
         t0 = time.perf_counter()
         rho = self.rho.update(t, us.get("exp"))
-        s = self.situation = self.look.of(t, us, mobs, keys, events, rho, self.rho.price(), buffs_until, expect)
+        s = self.situation = self.look.of(t, us, mobs, keys, events, rho, self.rho.price(), buffs_until, expect, view)
         stop = self._stop(s)
         if stop is not None:
             self.log = {"t": round(t, 4), "fg": None, "rho": round(rho, 4), "goals": {}, "choices": [], "fired": [],

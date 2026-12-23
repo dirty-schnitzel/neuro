@@ -1160,5 +1160,28 @@
    0.585
   ],
   "first": 0.9744
+ },
+ "where": {
+  "habit_s": {
+   "seen": 1.707,
+   "number": 0.587,
+   "onward": 0.086,
+   "fresh": -0.376
+  },
+  "fresh_s": 15.0,
+  "margin_s": [
+   0.2,
+   0.5
+  ],
+  "fitted": {
+   "by": "tools/brain/replay_where.py fit",
+   "date": "2026-12-23",
+   "on": [
+    "K1",
+    "K3"
+   ],
+   "moments": 426,
+   "per_second": 1.063
+  }
  }
 }
