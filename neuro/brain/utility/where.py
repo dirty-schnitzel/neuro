@@ -24,8 +24,8 @@ THE BELIEF: the mobs expected at a place out of view = c x [left + r x free x ro
     mean of the flyers found on arriving. The belief ranks places; it does not predict one.
 THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which a live mob in view can be shot - by its x and
     y - that will outlive our stars in flight; and the place we are going to, while the mob it was chosen for is remembered
-    there (our own walk moves the picture: two mobs at its two edges would send us back and forth). (b) THE BELIEVED TIER, only when there is none: every place believed to hold
-    something. At likeness 0 there is one tier: both compete, the believed ones at their calibrated weight.
+    there (our own walk moves the picture: two mobs at its two edges would send us back and forth) and we do not stand at its
+    point yet. (b) THE BELIEVED TIER, only when there is none: every place believed to hold something. At likeness 0 there is one tier: both compete, the believed ones at their calibrated weight.
     The marks (`area`) fence the candidates and nothing else: only places of the marked nodes' grounds are gone to; a way may
     cross others, and a neighbour's mob is counted from a marked place that can shoot it.
     NEVER LEFT: while a mob we have hit lives and can be shot from our ground, only our ground's places are candidates (`stay`).
@@ -468,6 +468,9 @@ class Where:
         n = len(P)
         seen, gain, clear = np.zeros(n), np.zeros(n), np.zeros(n)
         way, pts, can, was = np.full(n, INF), None, None, self.goal
+        far_off = np.ones(len(P.px), bool)      # no shot from where we stand, nor from as near as the mover may leave us
+        if here is not None:
+            far_off = (P.point_node != node) | (np.minimum(np.abs(P.px - pos), np.abs(P.px - s.x)) > CLOSE + 2.0)
         if mobs:
             i = np.array([m.i for m in mobs])
             can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i])
@@ -476,9 +479,7 @@ class Where:
                 if any(m.hit and can[mine, j].any() for j, m in enumerate(mobs)) and (self.home_grounds is None or self.home(node)):
                     self.stay = True
                     allowed = allowed & mine
-                can &= ~((P.point_node == node) & ((np.abs(P.px - pos) <= CLOSE + 2.0) | (np.abs(P.px - s.x) <= CLOSE + 2.0)))[:, None]
-                #                                   (no shot from where we stand, nor from as near as the mover may leave us)
-            can &= allowed[:, None]
+            can &= (allowed & far_off)[:, None]
             self.barren = {k: v for k, v in self.barren.items() if t - v < self.cfg.where_barren_s}
             for j, m in enumerate(mobs):
                 for (mid, k) in self.barren:
@@ -490,7 +491,7 @@ class Where:
                 seen, gain = at.sum(axis=1).astype(float), at @ exp
                 clear = at @ (np.array([m.casts for m in mobs], float) * cycle)
                 pts = np.where(can.any(axis=1), secs, INF)
-        lost = self._kept_for(s, allowed)           # the place we are going to: the mobs it was chosen for, out of the picture
+        lost = self._kept_for(s, allowed & far_off)           # the place we are going to: the mobs it was chosen for, out of the picture
         if lost is not None:
             at_goal, ids, more = lost
             pts = np.where(at_goal, secs, INF if pts is None else pts)

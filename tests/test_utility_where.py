@@ -410,6 +410,21 @@ def test_a_go_is_never_shorter_than_what_the_mover_calls_close_enough():
         assert p is None or p.tier != "seen" or abs(p.x - 1000.0) > 22.0
 
 
+def test_the_mob_a_place_was_chosen_for_holds_us_there_no_longer_once_we_stand_there():
+    """Remembered, not shown, and no shot from here: walked to the same point again and again (stuck, Line 1 in the arena)."""
+    r = Rig({1: (0, 3000, 600)})
+    r.look(0.0, (1, 1000), [(1, KIND, 1000.0 + r.f.reach + 300.0, 600.0, 1)])
+    p = r.choose()
+    assert p.tier == "seen" and p.x > 1200.0
+    for short in (0.0, 9.0, 17.0, 22.0):
+        #                                                         there, as near as the mover leaves us; the mob is not shown
+        r.look(1.0, (1, p.x - short), [], (p.x - 700, 0, p.x + 100, 700))
+        assert 1 in r.w.known
+        q = r.choose()                                          # a point further on, or none: never the one we stand at
+        assert q is None or q.tier != "seen" or abs(q.x - (p.x - short)) > 22.0
+        r.w.goal, r.w.goal_for = p.place, {1}
+
+
 def test_a_place_that_gave_no_shot_when_we_stood_there_is_passed_over():
     r = Rig({1: (0, 3000, 600)})
     mob = (1, KIND, 1500.0, 600.0, 1)
