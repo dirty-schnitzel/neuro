@@ -319,6 +319,13 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   footholds ahead) or at a wall, and **turns round on the next tick** (if it was in the hit pose it goes to
   stand). It does not walk off a platform. Source: `FootholdTree.cpp:108-118, 279-313` (`TURNATEDGES`),
   `Mob.cpp:185-195`.
+- **A one-way joint between two footholds - measured on one map, not yet confirmed on another** (PLAN-movement.md,
+  K3's B, 2026-12-23: `tools/brain/mv_b2_cross.py`, `mv_b2_valves.py`). Where foothold f names g as its neighbour
+  but g names another foothold back, mobs walk across in one direction only and turn round on the other side: on
+  The Murky Swamp II at x about 304 24 crossings one way, 0 the other, 164 turned back; at x 1,044 8, 0 and 128.
+  Mobs collect on the closed side. The map files have such a joint on 63 of our 243 maps with mobs (two on Ant
+  Tunnel IV, one on Perion Street Corner, none on Line 1 <Area 1>). The player walks over them both ways. It fits
+  HC's rule above (a mob stops where `next` is 0 or leads nowhere back).
 - **The walk range `rx0` / `rx1` (our `walkAreaX1/X2`): no rule found reads it.** HC never loads it; CO stores
   it (`server/life/AbstractLoadedLife.java:33-92`) and never uses it (question 6).
 - **`fs`: no rule found reads it** in either source (question 6).
@@ -440,7 +447,9 @@ servers of its family, not Classic World's.
   - **It is blocked only by a mob of its OWN kind within 100 px.** With one there a point spawned on 0.7-5.7 % of
     the rounds watched (31 of 2,514 on the five captures); with only a mob of ANOTHER kind there on 26 % and 33 %
     (22 of 85, 17 of 52: Ant Tunnel IV, the only one of these maps with two kinds) - as often as a free point on
-    that map (33 %, 29 %). (MW, replaced: "not while another mob stands within 100 px of it".)
+    that map (33 %, 29 %). Again on The Murky Swamp II (two kinds, the user alone; `mv_b2_kinds.py`): own kind
+    within 100 px 1 of 89 point-rounds, only the other kind within 100 px 6 of 37 (16.2 %; a free point there
+    16.9 %; p 0.003). (MW, replaced: "not while another mob stands within 100 px of it".)
   - **It may refill while the mob it spawned earlier still lives** elsewhere (29 spawns at 411 such points and
     rounds on the five captures, 11 of them checked by eye): a point is not tied to its mob. (Replaced: "a spawn point holds at most
     one living mob", CO `SpawnPoint.java:69-74`.)
@@ -451,8 +460,17 @@ servers of its family, not Classic World's.
 - Fields: map.json mobs `mobTime`, `footholdId`, `flip`, `hidden`, `x`, `y`, `spriteY`.
 
 ### E2. How often the server refills, how many, which points
-- **The round: every ~7.1 s - measured** (7.08-7.20 s, R 0.99-1.00 on 10 of 12 captures, on 30 minutes 7.084 s;
-  no 10 s beat). MW says **7.56 s** for the whole server; we searched 6.5-7.6 s and 7.56 lost, so the measured
+- **The round waits on a full map - measured** (PLAN-movement.md, "B again" and K3's B, 2026-12-23:
+  `tools/brain/mv_b2_clock.py`, `mv_b2_kinds.py`; put in on the user's word of that day, "update the rules by the
+  footage"). A round falls 7.08 s after the last one only if the map has lost a mob since. On a full map it waits,
+  and falls **0 to 1 s after the next death** (spread evenly: a server tick of about 1.01 s, 7 ticks a round - the
+  tick is an inference from the phase jumps). Tested where the user was alone on the map (The Murky Swamp II, 2 of
+  521 deaths not ours): after a pause of 7.08 s or more in the killing, the next births came 0-0.92 s after the
+  first death in 12 of 13 pauses; a fixed beat explains 0 of the 13 (chance 18 %). On Line 1 with one player 3 of 3,
+  on Transfer Area 7 of 10. It explains the drift noted below: the phase holds while mobs keep dying and jumps at
+  every pause.
+- **The round: every ~7.1 s while mobs die - measured** (7.08-7.20 s, R 0.99-1.00 on 10 of 12 captures, on 30
+  minutes 7.084 s; no 10 s beat). MW says **7.56 s** for the whole server; we searched 6.5-7.6 s and 7.56 lost, so the measured
   round is the rule. (v83, replaced: CO every 10 s, `config.yaml:175` `RESPAWN_INTERVAL`, `RespawnTask.java`.)
   Checked against chance (the plan manager, 2026-11-25; every confirmed faded-in birth): the best period in
   6.5-7.6 s is 7.01-7.20 s on all 13 captures (12 maps: Line 1, 10 dungeons / caves, Southern Forest III's
@@ -466,7 +484,13 @@ servers of its family, not Classic World's.
   to its capacity, on free points; where no death was seen for 5 rounds, 3 of 231 free points spawned (1.3 %), and
   a free point's chance at a round grows with the deaths of the 7 s before it (2.0 % after none, 11.6 % after six
   or more, the 80.9-minute Line 1 capture). So mobs pile up where nobody kills, and a spot gives a steady flow
-  only while mobs die somewhere on the map.
+  only while mobs die somewhere on the map. **With one player on the map the births equal the kills:** 0 spawns
+  in 406 free-point rounds with no kill of ours before them (Line 1, the user nearly alone), and births seen /
+  births expected from our own kills 155 / 155.4 (The Murky Swamp II, alone; PLAN-movement.md, K3's B).
+  **The capacity is one number shared by all the map's kinds** (as MW says), measured on The Murky Swamp II (16;
+  the census 15.1 +- 1.9 = 4.9 Jr. Neckis + 10.3 Ligators): in rounds where only Jr. Neckis had died, 18 Ligator
+  births were seen (16.3 expected if the kinds share the free points, 0 if each kind kept its own number), and 54
+  where only Ligators had died (54.3 / 103.5). What spawns follows the free points, not what was killed.
   - **capacity = floor(W x (H - 450) x `mobRate` / 128,000)**, W = the map's left-to-right span - 40 px, H = its
     top-to-bottom span + 330 px, W at least 800, H - 450 at least 600, then held to **1..40**. One capacity for
     all mob kinds of the map. **The spans are those of the footholds WITHOUT the walls** (the vertical footholds
