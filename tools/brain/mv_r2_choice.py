@@ -17,6 +17,8 @@ RULES (all over the floors other than the one left; a rule ranks floors, its fir
   draft         the plan's policy (mv_c_policies.UserLike, delta 2.5, lam 1): mobs known (in view + remembered) + mobs believed
                 back on points out of view, over the seconds there + 2.5 + clearing
   draft used    the same among the floors the user cast from at least 1 % of the time
+  seen first    the fitted choice (- seconds + 1.46 + 0.40 log2 of the mobs) among the floors with a live mob in view; `draft used`
+                only when none is in view
   for floors with NO live mob in view, among the floors the user cast from at least 1 % of the time:
   near unseen   the nearest; longest = the longest since it was last in view; loop = as above, those floors only
 chance     the same score for a floor drawn at random from the rule's own candidates
@@ -54,7 +56,7 @@ def main():
 def draft(b, W, K, r, home, lam=1.0, delta=2.5, tk=1.35):
     """floor -> the plan's score, the best cell of each floor (EXP and blows by kind on a mixed map, else every mob alike)"""
     vs = lambda ks: worth(b.s, ks, tk)  # noqa: E731
-    h_out = .025 if b.s == "REF" else .003
+    h_out = L.HAZARD.get(b.s, .003)
     act = b.dt[~b.rest].sum()
     ours = len(b.kills) / act
     A = W.C * .95
@@ -186,6 +188,9 @@ def one(s, at):
         w["draft_stay"] = dr[j["a"]] >= max(v for f, v in dr.items() if f != j["a"])
         w["orders"]["draft"] = sorted((f for f in dr if f != j["a"] and dr[f] > 0), key=lambda f: -dr[f])
         w["orders"]["draft used"] = [f for f in w["orders"]["draft"] if f in used]
+        # seen first (the fitted choice among the floors with a live mob in view), the draft's belief only when none is in view
+        z = {f: -v[0] + 1.46 + .40 * np.log2(v[1]) for f, v in w["pf_shoot"].items()}
+        w["orders"]["seen first"] = sorted(z, key=lambda f: -z[f]) + [f for f in w["orders"]["draft used"] if f not in z]
         w["orders"]["loop"] = loop
         w["n_loop"] = len(set(used) - {j["a"]})
         w["n_draft"] = sum(1 for f in dr if f != j["a"] and dr[f] > 0)
@@ -265,7 +270,7 @@ def report(s, rows, n_all, n_rest, modes, at):
         print(f"  [{m}] destination with NO live mob in view (and one of the floors used):")
         R["rules"][f"{m}: none in view"] = {nm: score(f"{m}|none {nm}", sel, None, False) for nm in ("near unseen", "longest", "loop")}
     print("  over all journeys:")
-    R["rules"]["any"] = {nm: score(nm, rows, None, False) for nm in ("loop", "draft", "draft used")}
+    R["rules"]["any"] = {nm: score(nm, rows, None, False) for nm in ("loop", "draft", "draft used", "seen first")}
     R["stay"] = {m: [sum(r["stay_" + m] for r in rows), n] for m in modes}
     R["draft_stay"] = [sum(r["draft_stay"] for r in rows), n]
     print("  the rule would have stayed on the floor left: rate", {m: pct(*v) for m, v in R["stay"].items()}, "draft", pct(*R["draft_stay"]))

@@ -41,9 +41,13 @@ REACH, UP, DOWN = 319.0, -120.0, 70.0
 EXPK = {"REF": 28, "K1": 28, "K2": 37}
 FLY = ("K2",)
 # a mixed map: kind -> (EXP, blows a kill); every other map: one kind, all mobs alike
-KINDS = {"K3": {18: (39.0, 1.0), 29: (58.0, 3.0)}, "M3": {18: (39.0, 1.0), 29: (58.0, 2.0)}}
+KINDS = {"K3": {18: (39.0, 1.0), 29: (58.0, 3.0)}, "M3": {18: (39.0, 1.0), 29: (58.0, 2.0)},
+         "K4": {19: (41.0, 1.82), 21: (45.0, 1.99)}}
 GROUND = {"K3": 17, "M3": 17}             # The Murky Swamp II's half blind ground: node 60, joined with its slope 17 -> id 17
-PLAIN = {"K3": ((690, 712), (791, 798), (856, 858), (1160.5, 1161.5))}          # throws with no MP: no cast is seen there
+PLAIN = {"K3": ((690, 712), (791, 798), (856, 858), (1160.5, 1161.5)),     # throws with no MP: no cast is seen there
+         "K4": ((350, 400), (1220, 1230), (1316, 1344))}                      # the user typed in chat; plain throws
+WAIT = {"K4": 10.0}                       # platform mode: a rest under this many seconds is a wait for spawns, kept
+HAZARD = {"REF": .025, "K4": .025}        # mobs others take, a second (the draft's belief); K4's is an assumption: REF's value. Else 0.003
 STEP = 6
 
 
@@ -109,6 +113,15 @@ def ix(b, t):
     return int(np.clip(np.searchsorted(b.T, t), 0, b.n - 1))
 
 
+def longest(b, i, j):
+    """seconds of the longest rest between two frames"""
+    best = run = 0.0
+    for r, d in zip(b.rest[i:j], b.dt[i:j]):
+        run = run + d if r else 0.0
+        best = max(best, run)
+    return best
+
+
 def journeys(b):
     vic = collections.defaultdict(list)
     for k in b.kills:
@@ -132,7 +145,7 @@ def journeys(b):
         td = min(te, last["t0"])
         i, e = ix(b, td), ix(b, d["start"])
         r = dict(n=n, a=int(c["floor"]), b=int(d["floor"]), tc=c["t"], te=te, td=float(td), t_leave=float(last["t0"]), leaving=bool(lv),
-                 t2=float(d["start"]), s=float(d["start"] - te), i=i, i0=i0, e=e, hops=len(X), rest=bool(b.rest[i0:e].any()),
+                 t2=float(d["start"]), s=float(d["start"] - te), i=i, i0=i0, e=e, hops=len(X), rest=longest(b, i0, e) > WAIT.get(b.s, 0.0),
                  x=float(b.x[i]), y=float(b.y[i]), xl=float(b.x[last["i0"]]), yl=float(b.y[last["i0"]]), il=int(last["i0"]),
                  x2=float(b.x[e]), y2=float(b.y[e]), via=[int(x["b"]) for x in X[:-1]], vic=vic.get(n + 1, []), kill=bool(d["exp"] > 0),
                  kind=last["kind"], arr=int(X[-1]["i1"]))

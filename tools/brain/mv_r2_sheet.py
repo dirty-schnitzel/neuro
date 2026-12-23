@@ -69,7 +69,8 @@ def main(s, what, n):
             cc = np.flatnonzero(W.fl == r["b"])
             cc = cc[np.argsort(W.cx[cc])]
             cv2.polylines(p, [np.array([(W.cx[q] - c[0], W.cy[q] - c[1] + 4) for q in cc], np.int32)], False, (255, 0, 255), 5)
-            cv2.circle(p, (int(b.x[i] - c[0]), int(b.y[i] - c[1])), 14, (255, 60, 0), 4)
+            if np.isfinite(b.x[i]):
+                cv2.circle(p, (int(b.x[i] - c[0]), int(b.y[i] - c[1])), 14, (255, 60, 0), 4)
             q = cv2.resize(p[:700], (900, 461), interpolation=cv2.INTER_AREA)
             cv2.rectangle(q, (150, 0), (900, 24), (0, 0, 0), -1)
             cv2.putText(q, f"{s} {w} t {t:.1f}  floor {r['a']} -> {r['b']}  leaving {int(r['leaving'])} share in view {r['share']:.2f}", (156, 17), 0, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
