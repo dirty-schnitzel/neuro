@@ -52,26 +52,29 @@ def boot(casts, key, t1, n=1000):
     return {k: (round(100 * lo[i], 1), round(100 * hi[i], 1)) for i, k in enumerate(KINDS)}
 
 
+KEEP = {"K4": (194, 231)}                       # the platforms of "platform mode": NAME-p
 GROUND = {"K3": 17, "M3": 60}                 # the half-blind ground floor (17 = the joined id of 17 + 60)
 
 
 def tables(s, rebuild=False):
     """NAME-r (K3-r): the raised floors only: casts, kills, hits, jumps and time on the ground floor left out"""
-    name, skip = s, GROUND[s[:-2]] if s.endswith("-r") else None
-    s = s[:-2] if s.endswith("-r") else s
+    name, skip, keep = s, GROUND[s[:-2]] if s.endswith("-r") else None, KEEP[s[:-2]] if s.endswith("-p") else None
+    s = s[:-2] if s[-2:] in ("-r", "-p") else s
     d = L.load(s, rebuild=rebuild)
     a, cp, T, R = d.a, d.a.cp, d.a.T, d.R
-    on = lambda t: skip is None or int(a.floor[a.ix(t)]) != skip  # noqa: E731
+    good = np.isin(a.floor, keep) if keep else a.floor != skip if skip is not None else np.ones(a.n, bool)
+    on = lambda t: bool(good[a.ix(t)])  # noqa: E731
     CL = [c for c in d.casts if on(c["t"])]
     KL = [k for k in d.kills if on(k["t"] - 0.55)]
-    if skip is not None:
-        d.play = d.play & (a.floor != skip)
+    d.play = d.play & good
     P = float(a.dt[d.play].sum() / 60)
     C = [c for c in CL if c["kind"] != "thrown"]
     KD = d.info["KD"]
     rid = lambda k: d.root.get(k, k)  # noqa: E731
     r = dict(name=name, minutes=round(d.info["minutes"], 1), play=round(P, 1), R=R, casts=len(CL), kills=len(KL))
     r["casts a play min"], r["kills a play min"] = round(len(CL) / P, 1), round(len(KL) / P, 1)
+    short = sum(min(y, a.t1) - x for x, y, _ in a.rests if y - x < 10) / 60
+    r["rests under 10 s, min"], r["with them kept: casts / kills a min"] = round(short, 1), [round(len(CL) / (P + short), 1), round(len(KL) / (P + short), 1)]
     r["exp a play min"] = round(sum(k["exp"] for k in KL) / P)
     # 1
     r["casts / kills"] = round(len(CL) / len(KL), 2)
@@ -173,7 +176,7 @@ def tables(s, rebuild=False):
         r[lab] = dict(n=len(S), with_cast=len(W), s=q([z["s"] for z in W]), casts=q([z["c"] for z in W]), kills=q([z["k"] for z in W]),
                       time_in_10s=share(sum(z["s"] for z in S if z["s"] >= 10), tt), time_in_20s=share(sum(z["s"] for z in S if z["s"] >= 20), tt),
                       longest=[round(z) for z in sorted((z["s"] for z in S), reverse=True)[:5]])
-    r["floor changes a play min"] = None if skip is not None else round(len(a.X) / P, 1)
+    r["floor changes a play min"] = None if skip is not None or keep else round(len(a.X) / P, 1)
     # 5
     J = [j for j, e in zip(d.jumps, [None] + d.jumps) if e is None or j["to"] > e["to"] + 0.05]        # one a take-off (two taps)
     J = [j for j in J if on(j["to"] - 0.05)]
