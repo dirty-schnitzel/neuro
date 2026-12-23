@@ -39,7 +39,8 @@ I.register(*[s for s in sys.argv[1:] if s in I.CARD])          # before the firs
 import mv_e_moves as EM  # noqa: E402
 from mv_e_cases import FONT, sheet, tile  # noqa: E402
 from mv_e_lib import L, load  # noqa: E402
-from mv_f_graph import arc, gkind, possible  # noqa: E402
+import mv_f_graph as FG  # noqa: E402
+from mv_f_graph import gkind, possible  # noqa: E402
 from neuro.track.facts import nav_of  # noqa: E402
 from neuro.track.graph import ROUTE_COST, Graph  # noqa: E402
 
@@ -80,6 +81,19 @@ def relabel(u, g):
     for i, m in enumerate(u.moves):
         u.moves[i] = u._move(m["steps"])
     return n
+
+
+def _open_air(g, *a, _arc=FG.arc, **k):
+    """mv_f_graph's flight stopped at every wall: the client's 25 px stubs under each floor's ends too. The user flies through them (N5:
+    16 landings one of graph and flight had wrong, 12 right by the flight without the stubs), so only the map's two outer walls stay."""
+    walls, g.walls = g.walls, [w for w in g.walls if w.x1 in (min(g.walls, key=lambda z: z.x1).x1, max(g.walls, key=lambda z: z.x1).x1)]
+    try:
+        return _arc(g, *a, **k)
+    finally:
+        g.walls = walls
+
+
+arc = FG.arc = _open_air                                    # possible() uses it too
 
 
 def js(o):

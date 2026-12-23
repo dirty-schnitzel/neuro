@@ -86,8 +86,9 @@ def worth(s, kinds, tk):
     k = L.KINDS.get(s)
     if k is None:
         return np.ones(len(kinds)), np.full(len(kinds), tk)
+    cast = L.char(s)["cast"]
     z = [k.get(int(q), (0.0, 1.0)) if q is not None else (39.0, 1.0) for q in kinds]
-    return np.array([a for a, _ in z]), np.array([1.02 * n for _, n in z])
+    return np.array([a for a, _ in z]), np.array([cast * n for _, n in z])
 
 
 def one(s, at):
@@ -105,7 +106,8 @@ def one(s, at):
     SA = look.snaps([float(b.T[min(j["arr"], b.n - 1)]) for j in J])
     SA2 = look.snaps([min(float(b.T[min(j["arr"], b.n - 1)]) + 0.5, j["t2"] - .02) if j["t2"] > b.T[min(j["arr"], b.n - 1)] else j["t2"] for j in J])
     kills = max(1, len(b.kills))
-    tk = 1.02 * len(b.casts) / kills
+    tk = L.char(s)["cast"] * len(b.casts) / kills
+    RX, RU, RD = L.char(s)["sh"]
     K = dict(kind={m[0]: m[1] for v in b.mobs for m in v}, cells=look.cells, ptcell=np.array([L.cell(W, b.rep.get(int(n), int(n)), x, y) for n, x, y in zip(W.pn, W.px, W.py)]))
     cnt = collections.Counter(c["floor"] for c in b.casts)
     used = {f for f, n in cnt.items() if n >= 0.01 * len(b.casts) and f in look.cells}
@@ -200,22 +202,22 @@ def one(s, at):
             x, y = float(b.x[il]), float(b.y[il])
             hdg = np.sign(j["x2"] - x) or 1
             lv = [m for m in sl.live if m[0] not in gone and m[0] != w["vic"]]
-            sh = [m for m in lv if abs(m[2] - x) <= 400 and -130 <= m[3] - y <= 80]
+            sh = [m for m in lv if abs(m[2] - x) <= RX and RU <= m[3] - y <= RD]
             own = [m for m in lv if m[4] == j["a"]] if s not in L.FLY else sh
             w["left_mobs"] = [dict(id=m[0], kind=m[1], x=m[2], y=m[3], dx=m[2] - x, own=m[4] == j["a"], next=m[0] == w["vic"],
-                                   reach=abs(m[2] - x) <= 400 and -130 <= m[3] - y <= 80) for m in sl.live if m[0] not in gone]
+                                   reach=abs(m[2] - x) <= RX and RU <= m[3] - y <= RD) for m in sl.live if m[0] not in gone]
             w["t_leave"], w["last_kill_no_victim"] = j["t_leave"], bool(b.casts[j["n"]]["exp"] > 0 and not gone)
             w["left_own"], w["left_shoot"] = [round((m[2] - x) * hdg) for m in own], [round((m[2] - x) * hdg) for m in sh]
             w["left_own_abs"] = [round(abs(m[2] - x)) for m in own]
             w["left_next"] = bool(w["vic"] is not None and any(m[0] == w["vic"] for m in sl.live) and
-                                  any(m[0] == w["vic"] and abs(m[2] - x) <= 400 and -130 <= m[3] - y <= 80 for m in sl.live))
+                                  any(m[0] == w["vic"] and abs(m[2] - x) <= RX and RU <= m[3] - y <= RD for m in sl.live))
         for nm, z in (("arr", sa), ("arr5", sb)):
             if z is not None and not z.blind:
                 x, y = (float(b.x[j["arr"]]), float(b.y[j["arr"]])) if nm == "arr" else (j["x2"], j["y2"])
                 w[nm + "_on"] = sum(m[4] == j["b"] for m in z.live)
                 k = min(max(L.ix(b, z.t), 0), b.n - 1)
                 gx, gy = float(b.x[k]), y
-                w[nm + "_sh"] = sum(abs(m[2] - gx) <= 400 and -130 <= m[3] - gy <= 80 for m in z.live)
+                w[nm + "_sh"] = sum(abs(m[2] - gx) <= RX and RU <= m[3] - gy <= RD for m in z.live)
         rows.append(w)
     R = report(s, rows, n_all, n_rest, modes, at)              # (adds each row's `hit`, `hit2`)
     if s in L.GROUND:
@@ -295,10 +297,10 @@ def report(s, rows, n_all, n_rest, modes, at):
                               nearest=L.q(near, 0), toward=float(np.mean(front)) if front else None)
         print(f"  leaving: live mobs {nm}: at least one {pct(sum(x > 0 for x in c), len(z))}; counts {dict(sorted(collections.Counter(c).items()))}; "
               f"distance {L.qs(dist, 0)}; the nearest {L.qs(near, 0)}; on the side we went to {np.mean(front) if front else 0:.0%}")
-    both = [r for r in z if any(abs(v) <= 400 for v in r["left_own"])]
+    both = [r for r in z if any(abs(v) <= L.char(s.split()[0])["sh"][0] for v in r["left_own"])]
     R["left_own_in_reach"] = [len(both), len(z)]
     R["left_next"] = [sum(r["left_next"] for r in z), len(z)]
-    print(f"  leaving: a live mob on the floor left AND within 400 px sideways: {pct(len(both), len(z))}; its nearest "
+    print(f"  leaving: a live mob on the floor left AND within reach sideways: {pct(len(both), len(z))}; its nearest "
           f"{L.qs([min(abs(v) for v in r['left_own']) for r in both], 0)}; the next cast's own victim was already in reach at the leaving: "
           f"{pct(R['left_next'][0], len(z))}")
     # out of view

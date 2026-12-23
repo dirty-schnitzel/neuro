@@ -37,15 +37,26 @@ if str(HERE) not in sys.path:
 OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\R2")
 SW, SH = 1366, 735
 LIVE = ("live", "hit", "tentative")
-REACH, UP, DOWN = 319.0, -120.0, 70.0
+# a character: `win` the places it can shoot from (3/4 of the reach + 25 px, the heights), `sh` in reach of where we stand, `cast` the
+# seconds of one blow (the chord's gap + the swing + 0.35 s), `facts` whose speeds price the ways. Neuralz: reach 250 px, swing 0.75 s;
+# its heights are my choice: 180 kills were at -61..+66 px of our feet, 94 % at -4..+24 (the floors are 240 px apart)
+BEEPERZ = dict(win=(319.0, -120.0, 70.0), sh=(400.0, -130.0, 80.0), cast=1.02, facts="haste")
+CHAR = {"N5": dict(win=(206.0, -80.0, 60.0), sh=(250.0, -90.0, 70.0), cast=1.17, facts="neuralz")}
+
+
+def char(s):
+    return CHAR.get(s, BEEPERZ)
+
+
 EXPK = {"REF": 28, "K1": 28, "K2": 37}
 FLY = ("K2",)
 # a mixed map: kind -> (EXP, blows a kill); every other map: one kind, all mobs alike
 KINDS = {"K3": {18: (39.0, 1.0), 29: (58.0, 3.0)}, "M3": {18: (39.0, 1.0), 29: (58.0, 2.0)},
-         "K4": {19: (41.0, 1.82), 21: (45.0, 1.99)}}
+         "K4": {19: (41.0, 1.82), 21: (45.0, 1.99)},
+         "N5": {3: (4.0, 1.0), 4: (6.0, 1.0), 5: (8.0, 1.0), 6: (10.0, 2.0), 7: (12.0, 2.0), 9: (15.0, 2.07), 13: (26.0, 2.89)}}
 GROUND = {"K3": 17, "M3": 17}             # The Murky Swamp II's half blind ground: node 60, joined with its slope 17 -> id 17
 PLAIN = {"K3": ((690, 712), (791, 798), (856, 858), (1160.5, 1161.5)),     # throws with no MP: no cast is seen there
-         "K4": ((350, 400), (1220, 1230), (1316, 1344))}                      # the user typed in chat; plain throws
+         "K4": ((350, 400), (1220, 1230), (1316, 1344)), "N5": ((101, 128),)}                      # the user typed in chat; plain throws
 WAIT = {"K4": 10.0}                       # platform mode: a rest under this many seconds is a wait for spawns, kept
 HAZARD = {"REF": .025, "K4": .025}        # mobs others take, a second (the draft's belief); K4's is an assumption: REF's value. Else 0.003
 STEP = 6
@@ -84,8 +95,19 @@ def world(b):
     if b.map not in _W:
         import mv_c_sim as S
         S.OUT = OUT
-        _W[b.map] = S.World.get(b.map, "haste")
+        nm, old = char(b.s)["facts"], (S.char_facts, S.REACH)
+        if nm != "haste":                                     # another character: its own speeds and reach
+            import mv_i0_card as I
+            from capload import Cap
+            I.register(b.s)
+            fc = Cap(b.cap).facts()
+            S.char_facts, S.REACH = (lambda name: fc), char(b.s)["win"][0] / .75
+        try:
+            _W[b.map] = S.World.get(b.map, nm)
+        finally:
+            S.char_facts, S.REACH = old
     W = _W[b.map]
+    W.win_of = char(b.s)["win"]
     W.fl = np.array([b.rep.get(int(q), int(q)) for q in W.cn[:W.nf]])       # the bundle's floors (seams joined), not the graph's
     return W
 
@@ -224,9 +246,9 @@ class Look:
         return res
 
 
-def win(W, mobs, reach=REACH):
+def win(W, mobs):
     """floor cells x mobs: can it be shot from there"""
-    nf = W.nf
+    nf, (reach, UP, DOWN) = W.nf, W.win_of
     if not mobs:
         return np.zeros((nf, 0), bool)
     mx, my = np.array([m[2] for m in mobs]), np.array([m[3] for m in mobs])
@@ -249,7 +271,7 @@ def per_floor(W, L, d, mobs, tk, mode, val=None, sec=None):
                 continue
             c = L.cells[f]
             mx = np.array([m[2] for m, k in zip(mobs, nd) if k == f])
-            near = np.abs(W.cx[c, None] - mx[None]).min(1) <= max(REACH, np.abs(W.cx[c, None] - mx[None]).min() + 1)
+            near = np.abs(W.cx[c, None] - mx[None]).min(1) <= max(W.win_of[0], np.abs(W.cx[c, None] - mx[None]).min() + 1)
             s = float(d[c][near].min())
             n = len(mx)
             out[f] = (s, n, float(val[nd == f].sum() / (s + sec[nd == f].sum())))

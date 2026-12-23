@@ -19,6 +19,9 @@ Changed against mv_a_lib, each one switchable so that its effect on REF can be s
            first rope frame or rise of 80 px. hidden=False = mv_a_lib's.
   chat     (CHAT: the user typed in the chat) those stretches are class rest, no key of theirs is a cast; not in a.rests
   rest_min a stretch without a play key is a rest from 2 s on (mv_a_lib); rest_min=10 keeps the shorter ones in play
+  reach    another character's reach is mv_i0_card's (N5 250 px, set while its A is built); BAND = its shootable heights: up = a jump's
+           top (77 px) + Beeperz's 53 px more x 0.667, the ratio of the throw band's half height (12.25 px + 0.25 a px of
+           distance) at 250 and at 400 px; down the same ratio, but not less than the kills seen (+66 px, +54 between floors)
   flying   (own="geo"; the default where the map's killed kinds have no floor: FLY) a mob is "on our floor" when it can be shot
            from somewhere on it: its x within the floor's ends +- R, its height -130..+80 px of the floor's
            ground at that x - the band of `shootable`. Its node is never read. own="node" = mv_a_lib's.
@@ -38,6 +41,7 @@ OUT = I.WORK / "movement-plan" / "A2"
 OUT.mkdir(parents=True, exist_ok=True)
 FLY = ("K2",)
 HIDDEN = {"K3": 60, "M3": 60}
+BAND = {"N5": (-112.0, 70.0, -67.0, 55.0)}                # else mv_a_lib's -130, 80, -100, 70
 CHAT = {"K4": [(350.0, 412.3), (1220.0, 1230.0)]}
 
 
@@ -46,7 +50,12 @@ class A2(A):
         self.rest_min, self.chat = rest_min, CHAT.get(s, [])
         self.hid = HIDDEN.get(s) if hidden else None
         self.seams, self.tap, self.own_by = seams, tap, own or ("geo" if s in FLY else "node")
-        super().__init__(s)
+        was = AL.UP, AL.DOWN, AL.AUP, AL.ADOWN
+        AL.UP, AL.DOWN, AL.AUP, AL.ADOWN = BAND.get(s, was)
+        try:
+            super().__init__(s)
+        finally:
+            AL.UP, AL.DOWN, AL.AUP, AL.ADOWN = was
 
     def _stays(self):
         super()._stays()

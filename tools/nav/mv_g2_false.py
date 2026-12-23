@@ -24,7 +24,7 @@ import numpy as np
 
 from mv_g2_lib import A, NAMES, R, S, V, args, save, track
 
-STEP = {"K2": 1545.62, "K4": 1347.07}
+STEP = {"K2": 1545.62, "K4": 1260.02}
 ORDER = ("rope top", "chain", "hidden", "hit", "cast without MP", "swing", "rope", "edge", "landing", "other")
 
 
