@@ -162,10 +162,13 @@ def drunk(s):
     return out
 
 
+GIVES = {2010003: 160, 2000001: 250}      # HP a potion gives, seen: K3 / REF (160), K1 / K2 (Orange Potion)
+
+
 def healed(s, hpch):
     """K3 on: an HP potion's count falls 0-0.4 s after (0.05 s before) an HP change of z: the potion gave `full`, the hit in
-    the same frame was full - z (K3: full 160, z -48..+76: hits 84-208, so most show as a SMALL fall). `full` = the commonest rise at the
-    falls of that item's count. -> (hpch with those changes replaced by their hit, the table for a report)"""
+    the same frame was full - z (K3: full 160, z -48..+76: hits 84-208, so most show as a SMALL fall). `full` = what the item gives (GIVES, else the largest rise at the
+    falls of its count). -> (hpch with those changes replaced by their hit, the table for a report)"""
     out, tab = list(hpch), dict(refill={}, hidden=[], plain=[], alone=[])
     for (k, item), ts in drunk(s).items():
         hit = []
@@ -176,10 +179,8 @@ def healed(s, hpch):
         up = [z[2] for _, z in hit if z[2] > 0]
         if len(hit) < 0.5 * len(ts) or not up:
             continue                                         # an MP potion
-        v, n = np.unique(up, return_counts=True)
-        full = float(v[np.argmax(n)])
-        if n.max() < 2:
-            continue
+        # (the commonest rise is no guide: on K4 most potions are drunk WITH a hit of 109-133, only 5 of 60 alone)
+        full = float(GIVES.get(item) or max(up))
         tab["refill"][f"{k} {item}"] = [full, len(ts)]
         for t, z in hit:
             if z[2] == full:
