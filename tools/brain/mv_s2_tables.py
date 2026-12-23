@@ -52,22 +52,33 @@ def boot(casts, key, t1, n=1000):
     return {k: (round(100 * lo[i], 1), round(100 * hi[i], 1)) for i, k in enumerate(KINDS)}
 
 
+GROUND = {"K3": 17, "M3": 60}                 # the half-blind ground floor (17 = the joined id of 17 + 60)
+
+
 def tables(s, rebuild=False):
+    """NAME-r (K3-r): the raised floors only: casts, kills, hits, jumps and time on the ground floor left out"""
+    name, skip = s, GROUND[s[:-2]] if s.endswith("-r") else None
+    s = s[:-2] if s.endswith("-r") else s
     d = L.load(s, rebuild=rebuild)
     a, cp, T, R = d.a, d.a.cp, d.a.T, d.R
-    P = d.info["play_min"]
-    C = [c for c in d.casts if c["kind"] != "thrown"]
+    on = lambda t: skip is None or int(a.floor[a.ix(t)]) != skip  # noqa: E731
+    CL = [c for c in d.casts if on(c["t"])]
+    KL = [k for k in d.kills if on(k["t"] - 0.55)]
+    if skip is not None:
+        d.play = d.play & (a.floor != skip)
+    P = float(a.dt[d.play].sum() / 60)
+    C = [c for c in CL if c["kind"] != "thrown"]
     KD = d.info["KD"]
     rid = lambda k: d.root.get(k, k)  # noqa: E731
-    r = dict(name=s, minutes=round(d.info["minutes"], 1), play=round(P, 1), R=R, casts=len(d.casts), kills=len(d.kills))
-    r["casts a play min"], r["kills a play min"] = round(len(d.casts) / P, 1), round(len(d.kills) / P, 1)
-    r["exp a play min"] = round(sum(k["exp"] for k in d.kills) / P)
+    r = dict(name=name, minutes=round(d.info["minutes"], 1), play=round(P, 1), R=R, casts=len(CL), kills=len(KL))
+    r["casts a play min"], r["kills a play min"] = round(len(CL) / P, 1), round(len(KL) / P, 1)
+    r["exp a play min"] = round(sum(k["exp"] for k in KL) / P)
     # 1
-    r["casts / kills"] = round(len(d.casts) / len(d.kills), 2)
-    r["casts that hit / kills"] = round(sum(not c["dry"] for c in d.casts) / len(d.kills), 2)
+    r["casts / kills"] = round(len(CL) / len(KL), 2)
+    r["casts that hit / kills"] = round(sum(not c["dry"] for c in CL) / len(KL), 2)
     r["kinds of mob"] = {}
-    for m in sorted({k.get("kind") for k in d.kills if k["mob"] is not None}):
-        ch = [k for k in d.kills if k["mob"] is not None and k["kind"] == m and k["chain"]]
+    for m in sorted({k.get("kind") for k in KL if k["mob"] is not None}):
+        ch = [k for k in KL if k["mob"] is not None and k["kind"] == m and k["chain"]]
         N = collections.Counter(min(4, len(k["chain"])) for k in ch)
         S = collections.Counter(min(4, k["sure"]) for k in ch)
         r["kinds of mob"][KD[m]["name"]] = dict(hp=KD[m]["hp"], n=len(ch), mean=round(np.mean([len(k["chain"]) for k in ch]), 2),
@@ -78,12 +89,15 @@ def tables(s, rebuild=False):
     n = collections.Counter(c["kind"] for c in C)
     r["kinds %"] = {k: share(n[k], len(C)) for k in KINDS}
     r["kinds 90%"] = boot(C, lambda c: c["kind"], a.t1)
-    r["thrown"] = len(d.casts) - len(C)
+    r["thrown"] = len(CL) - len(C)
     fl = [c for c in C if c["kind"] != "move"]
     r["ground+held % of floor casts"] = share(sum(c["kind"] in ("ground", "held") for c in fl), len(fl))
     r["moving jump % of floor casts"] = share(sum(c["kind"] == "jump" for c in fl), len(fl))
     G = [c for c in C if c["kind"] in ("ground", "held")]
-    r["ground+held: meant / at a landing / the jump key lost, % of all"] = [share(sum(c["slip"] == z for c in G), len(C)) for z in (None, "landing", "jump key")]
+    r["ground+held: meant / at a landing / the jump key lost, % of all"] = [share(sum(c.get("slip") == z for c in G), len(C)) for z in (None, "landing", "jump key")]
+    r["kind told by the keys (tag hidden) %"] = share(sum(c["by"] == "keys" for c in C), len(C))
+    z = [c for c in C if c["by"] == "place" and c["kind"] != "move"]
+    r["the keys' rule agrees where seen %"] = share(sum(c["kkey"] == c["kind"] for c in z), len(z))
     r["dry %"] = share(sum(c["dry"] for c in C), len(C))
     r["dry: beyond the need %"] = share(sum(c["dry"] and c["over"] for c in C), len(C))
     # 3 contexts
@@ -108,7 +122,7 @@ def tables(s, rebuild=False):
     r["first cast -> death"] = {}
     for lab, f in (("1", lambda z: z == 1), ("2", lambda z: z == 2), ("3+", lambda z: z >= 3), ("all", lambda z: True)):
         dis, path, left, sec = [], [], [], []
-        for k in d.kills:
+        for k in KL:
             if k["mob"] is None or not k["chain"] or not f(len(k["chain"])):
                 continue
             z = d.casts[k["chain"][0]]
@@ -120,7 +134,7 @@ def tables(s, rebuild=False):
                 sec.append(k["td"] - z["t"])
         r["first cast -> death"][lab] = dict(px=q(dis, 0), path=q(path, 0), left_ground=share(sum(left), len(left)), s=q(sec))
     runs, cur = [], None
-    for c in d.casts:
+    for c in CL:
         ok = c["ok"] and np.isfinite(c["gy"])
         if cur and ok and abs(c["x"] - cur["x"]) <= 30 and abs(c["gy"] - cur["gy"]) <= 30:
             cur["n"] += 1
@@ -135,7 +149,7 @@ def tables(s, rebuild=False):
                                   casts_in_3=share(sum(z["n"] for z in runs if z["n"] >= 3), N),
                                   casts_in_5=share(sum(z["n"] for z in runs if z["n"] >= 5), N))
     ct = [c["t"] for c in d.casts]
-    kt = [k["t"] for k in d.kills]
+    kt = [k["t"] for k in KL]
     for lab in ("stay", "area"):
         S, cur = [], None
         for i in range(0, a.n, 6):
@@ -159,18 +173,19 @@ def tables(s, rebuild=False):
         r[lab] = dict(n=len(S), with_cast=len(W), s=q([z["s"] for z in W]), casts=q([z["c"] for z in W]), kills=q([z["k"] for z in W]),
                       time_in_10s=share(sum(z["s"] for z in S if z["s"] >= 10), tt), time_in_20s=share(sum(z["s"] for z in S if z["s"] >= 20), tt),
                       longest=[round(z) for z in sorted((z["s"] for z in S), reverse=True)[:5]])
-    r["floor changes a play min"] = round(len(a.X) / P, 1)
+    r["floor changes a play min"] = None if skip is not None else round(len(a.X) / P, 1)
     # 5
     J = [j for j, e in zip(d.jumps, [None] + d.jumps) if e is None or j["to"] > e["to"] + 0.05]        # one a take-off (two taps)
+    J = [j for j in J if on(j["to"] - 0.05)]
     wt = [bisect.bisect_left(ct, j["land"] - 0.03) - bisect.bisect_left(ct, j["t"] - 0.05) > 0 for j in J]
     r["jumps a play min"], r["jumps with a throw %"] = round(len(J) / P, 1), share(sum(wt), len(J))
-    r["jump-shots a kill"] = round(sum(c["air"] for c in d.casts) / len(d.kills), 2)
+    r["jump-shots a kill"] = round(sum(c["air"] for c in CL) / len(KL), 2)
     # 6
     ok = [c for c in C if c["ok"]]
     r["near at a cast"] = {k: dict(mean=round(np.mean([c[k] for c in ok]), 2), dist={i: share(sum(min(c[k], 4) == i for c in ok), len(ok))
                                                                                      for i in range(5)}) for k in ("n100", "n200", "nR")}
     H = [h for h in d.hits if play[a.ix(h["t"])]]
-    r["hits a play min"], r["hits a 100 kills"] = round(len(H) / P, 2), round(100 * len(H) / len(d.kills), 1)
+    r["hits a play min"], r["hits a 100 kills"] = round(len(H) / P, 2), round(100 * len(H) / len(KL), 1)
     do = collections.Counter()
     for h in H:
         i = a.ix(h["t"] - 0.05)
@@ -190,7 +205,7 @@ def tables(s, rebuild=False):
     nxt, rule = [], collections.defaultdict(list)
     for k, c in enumerate(d.casts[:-1]):
         e = d.casts[k + 1]
-        if not c["ok"]:
+        if not c["ok"] or not on(c["t"]):
             continue
         t1 = min(c["t"] + c["sw"], e["t"])
         i1 = a.ix(t1)
@@ -231,7 +246,7 @@ def tables(s, rebuild=False):
             rule[z].append((abs(e["x"] - c["x"]), e["t"] - c["t"], e["floor"] != c["floor"] or abs(e["gy"] - c["gy"]) > 30,
                             e["kind"] in ("ground", "held", "place"), e["kind"] in ("ground", "held")))
     nn = sum(nx.values())
-    r["a living mob within 150 px after a cast"] = dict(n=nn, share_of_casts=share(nn, len(d.casts)), next={k: share(v, nn) for k, v in nx.most_common()},
+    r["a living mob within 150 px after a cast"] = dict(n=nn, share_of_casts=share(nn, len(CL)), next={k: share(v, nn) for k, v in nx.most_common()},
                                                         next_cast_at_it=share(sum(nxt), len(nxt)))
     r["next cast"] = {}
     for z, V in rule.items():
@@ -242,9 +257,9 @@ def tables(s, rebuild=False):
                                  ground_kind=share(V[:, 4].sum(), len(V)), within_3s=share(near.sum(), len(V)))
     # 7
     wd = sorted(t0 for key in ("left", "right") for t0, _ in a.c.pr.get(key, []))
-    down = [a.c.held(k["t"], "left") or a.c.held(k["t"], "right") for k in d.kills]
+    down = [a.c.held(k["t"], "left") or a.c.held(k["t"], "right") for k in KL]
     tc, tw = [], []
-    for k, w0 in zip(d.kills, down):
+    for k, w0 in zip(KL, down):
         j = bisect.bisect_right(ct, k["t"])
         if j < len(ct):
             tc.append(ct[j] - k["t"])
@@ -252,11 +267,11 @@ def tables(s, rebuild=False):
         if not w0 and j < len(wd):
             tw.append(wd[j] - k["t"])
     already = 0
-    for k in d.kills:
+    for k in KL:
         if k["cast"] is not None:
             already += bisect.bisect_right(ct, k["t"]) - 1 > k["cast"]
     r["at a kill"] = dict(walk_down=share(sum(down), len(down)), to_next_cast=q(tc), to_next_walk_if_up=q(tw),
-                          next_cast_already_made=share(already, len(d.kills)))
+                          next_cast_already_made=share(already, len(KL)))
     # 8
     good = [c for c in C if c["tdg"] is not None and c["ok"]]
     hit = [c for c in good if not c["dry"]]
@@ -317,7 +332,7 @@ def tables(s, rebuild=False):
         last = t
     cc = collections.Counter(ep)
     r["only a mob too high"] = dict(n=len(ep), a_play_min=round(len(ep) / P, 2), then={k: share(v, len(ep)) for k, v in cc.most_common()})
-    (L.OUT / f"tables_{s}.json").write_text(json.dumps(r, indent=1, default=float), encoding="utf-8")
+    (L.OUT / f"tables_{name}.json").write_text(json.dumps(r, indent=1, default=float), encoding="utf-8")
     return r
 
 

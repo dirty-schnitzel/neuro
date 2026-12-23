@@ -17,7 +17,7 @@ DEFINITIONS
   dry       no kill and no reaction (1 and 2 fail).
   kill      an EXP step, given to the cast nearest to 0.55 s before it (0.08-0.9 s).
   chain     the casts given to one mob, in order, to its kill (guesses counted only between two sure casts or when no other
-            mob was hit). A FLYING kind's ids break: a track that ends alive is joined to a track of that kind
+            mob was hit). A FLYING kind's ids break (and Jr. Necki's): a track that ends alive is joined to a track of that kind
             born -0.3..+1.0 s from its end within 60 + 150 x gap px (nearest).
   kind      by OUR PLACE, not the keys: airborne = in the air 0.10-0.20 s after the key.
               move      airborne or roped on the way from one floor to another (stay before != stay after)
@@ -26,6 +26,8 @@ DEFINITIONS
               thrown    airborne, back on the same floor, no jump key: a mob's hit or a ledge (few; left out of the shares)
               held      on the ground, the key kept down from the cast before
               ground    on the ground, a new press
+  by        "keys" where our tag is hidden for 40 % or more of -0.05..+0.45 s, or a same-floor "flight" lasts over 1.1 s: then
+            jump / place = a jump key -0.55..+0.06 s from the cast's key with / without a walk key down at it or 0.1 s later
   slip      of a ground / held cast: "landing" = still in the air at the key, on the floor 0.1 s later; "jump key" = a jump key
             within 0.25 s that gave no jump (a jump-shot that failed). None = a ground shot that was meant
   band      the target's sideways distance in fifths of the reach (0..4, 5 = beyond)
@@ -56,6 +58,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 KINDS = ("jump", "place", "ground", "held", "move")
 REACH = {"JJ2": 300.0}
 LIVE = ("live", "hit", "tentative")
+BROKEN = ("Jr. Necki",)                        # a walking kind whose ids break too (the brief, K3.6): joined like a flyer's
 
 
 def names(argv, default=("REF", "K1", "K2", "M1", "M2", "M3", "JJ2")):
@@ -113,7 +116,7 @@ def stitch(cp, KD):
     first, last = {}, {}
     for i, ms in enumerate(cp.mobs):
         for m in ms:
-            if KD.get(m[1], {}).get("fly"):
+            if KD.get(m[1], {}).get("fly") or KD.get(m[1], {}).get("name") in BROKEN:
                 if m[0] not in first:
                     first[m[0]] = (float(cp.T[i]), m)
                 last[m[0]] = (float(cp.T[i]), m)
@@ -247,6 +250,11 @@ def build(s):
             vic[best[1]] = q
             k["mob"], k["kind"], k["td"] = best[1], best[2][1], best[3]
             cs["tg"], cs["how"] = best[1], "kill"
+    # the kind by the EXP step where one kind of the map gives that much (a kill whose victim was hidden)
+    of = collections.Counter(v["exp"] for v in KD.values())
+    by_exp = {v["exp"]: i for i, v in KD.items() if of[v["exp"]] == 1}
+    for k in kills:
+        k["ekind"] = by_exp.get(k["exp"])
 
     # the lag's lines on reactions with one cast near
     fit = {}
@@ -321,6 +329,9 @@ def build(s):
     fl = [(int(p), int(q)) for p, q in zip(edge[::2], edge[1::2])]
     fs = [z[0] for z in fl]
 
+    def held_(z):
+        return z["held"]
+
     def flight(i):
         k = bisect.bisect_right(fs, i) - 1
         return fl[k] if k >= 0 and i < fl[k][1] else None
@@ -355,6 +366,19 @@ def build(s):
                 if same and not rope and not any(T[p] - 0.35 <= z0 <= T[p] + 0.12 for z0, _ in c.pr.get("shift", [])):
                     cs["kind"] = "thrown"
                 cs["flight"] = (float(T[p]), float(T[q]))
+        # our tag hidden (the swamp's grass), or a "flight" far longer than one: the keys say it, by the rule tried on the seen
+        seen = float(a.ok[a.ix(t - 0.05):a.ix(t + 0.45) + 1].mean())
+        js = [z0 for z0, _ in c.pr.get("shift", []) if t - 0.55 <= z0 <= t + 0.06]
+        kk = "held" if held_(cs) else "ground"
+        if js:
+            wk = any(c.held(z, key) for key in ("left", "right") for z in (js[-1], js[-1] + 0.10))
+            kk = "jump" if wk else "place"
+        cs["kkey"], cs["seen"] = kk, round(seen, 2)
+        fl_ = cs.get("flight")
+        cs["by"] = "place"
+        if seen < 0.6 or (fl_ and cs["kind"] in ("jump", "place", "thrown") and fl_[1] - fl_[0] > 1.1):
+            cs["kind0"], cs["kind"], cs["by"] = cs["kind"], kk if cs["kind"] != "move" else "move", "keys"
+            cs["air"] = cs["kind"] in ("jump", "place", "move")
         cs["walk"] = bool(c.held(t, "left") or c.held(t, "right"))
         cs["moving"] = any(d <= t and u >= t - 1.0 for key in ("left", "right") for d, u in c.pr.get(key, [])
                            if d > t - 30)
@@ -388,6 +412,8 @@ def build(s):
         cs["tdy"] = float(cs["y"] - q[3]) if q is not None else None      # above our feet = +
         cs["tdg"] = float(cs["gy"] - q[3]) if q is not None else None     # above the ground stood on last
         cs["tkind"] = q[1] if q is not None else None
+        if cs.get("kill") is not None and kills[cs["kill"]]["ekind"] is not None:
+            cs["tkind"] = kills[cs["kill"]]["ekind"]
         cs["first"] = cs["tg"] is None or cs["tg"] not in seen_t
         cs["nth"] = count[cs["tg"]] + 1
         if cs["tg"] is not None:
@@ -462,4 +488,4 @@ if __name__ == "__main__":
               sum(x["mob"] is None for x in d.kills), "chain", dict(sorted(collections.Counter(len(x["chain"]) for x in d.kills
                                                                          if x["chain"]).items())))
         print("   |dx| of same-floor flights (15 px bins)", dict(sorted(collections.Counter(
-            int(abs(x["dx_j"]) // 15) * 15 for x in d.casts if x["kind"] in ("jump", "place")).items())))
+            int(abs(x["dx_j"]) // 15) * 15 for x in d.casts if x["kind"] in ("jump", "place") and x["dx_j"] is not None).items())))
