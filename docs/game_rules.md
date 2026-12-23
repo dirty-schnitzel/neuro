@@ -320,12 +320,14 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   stand). It does not walk off a platform. Source: `FootholdTree.cpp:108-118, 279-313` (`TURNATEDGES`),
   `Mob.cpp:185-195`.
 - **A one-way joint between two footholds - measured on one map, not yet confirmed on another** (PLAN-movement.md,
-  K3's B, 2026-12-23: `tools/brain/mv_b2_cross.py`, `mv_b2_valves.py`). Where foothold f names g as its neighbour
-  but g names another foothold back, mobs walk across in one direction only and turn round on the other side: on
-  The Murky Swamp II at x about 304 24 crossings one way, 0 the other, 164 turned back; at x 1,044 8, 0 and 128.
-  Mobs collect on the closed side. The map files have such a joint on 63 of our 243 maps with mobs (two on Ant
-  Tunnel IV, one on Perion Street Corner, none on Line 1 <Area 1>). The player walks over them both ways. It fits
-  HC's rule above (a mob stops where `next` is 0 or leads nowhere back).
+  K3's and K4's B, 2026-12-23: `tools/brain/mv_b2_cross.py`, `mv_b2_valves.py`, `mv_b2_valve_check.py`). Where
+  foothold f names g as its neighbour but g names another foothold back, AND the side the mobs come back to is a
+  dead end, mobs walk across in one direction only and turn round on the other side: on The Murky Swamp II at x
+  about 304 24 crossings one way, 0 the other, 164 turned back; at x 1,044 8, 0 and 128. Mobs collect on the
+  closed side. Without the dead end the joint is no valve: on Ant Tunnel IV's two such joints mobs crossed both
+  ways (19 and 19). The map files have a joint with a dead end on 20 of our 243 maps with mobs (none on Ant Tunnel
+  IV, Perion Street Corner or Line 1 <Area 1>). The player walks over them both ways. It fits HC's rule above (a
+  mob stops where `next` is 0 or leads nowhere back).
 - **The walk range `rx0` / `rx1` (our `walkAreaX1/X2`): no rule found reads it.** HC never loads it; CO stores
   it (`server/life/AbstractLoadedLife.java:33-92`) and never uses it (question 6).
 - **`fs`: no rule found reads it** in either source (question 6).
