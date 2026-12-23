@@ -120,7 +120,12 @@ def main():
     a = ap.parse_args()
     N = a.names
     for s in set(N) | set(a.same or []):
-        D[s] = json.loads((Z.OUT / a.rows / f"rows_{s}.json").read_text(encoding="utf-8"))
+        parts = [json.loads((Z.OUT / a.rows / f"rows_{x}.json").read_text(encoding="utf-8")) for x in s.split("+")]
+        D[s] = parts[0]                                       # "M1+M2": captures of one map pooled
+        for p in parts[1:]:
+            for k, v in p.items():
+                if isinstance(v, (list, int, float)) and k not in ("ropes", "press_to_fall"):
+                    D[s][k] = D[s][k] + v
         ok = [r for r in D[s]["moves"] if not (r["group"].startswith("jump") and r["secs"] < (r["ideal"] or .3) - .03)]
         D[s]["false"], D[s]["moves"] = len(D[s]["moves"]) - len(ok), ok
         if a.join:
@@ -253,7 +258,7 @@ def main():
         both = set(fa) & set(fb)
         say(f"   links used: {A} {len(fa)}, {B} {len(fb)}, both {len(both)}; the share of {B}'s moves on links {A} used too {sum(fb[k] for k in both) / sum(fb.values()):.2f}; "
             f"the links' shares correlate {np.corrcoef([fa[k] / sum(fa.values()) for k in set(fa) | set(fb)], [fb[k] / sum(fb.values()) for k in set(fa) | set(fb)])[0, 1]:.2f}")
-    nm = "_".join(N) + a.tag
+    nm = "_".join(N).replace("+", "") + a.tag
     (Z.OUT / f"tables_{nm}.json").write_text(json.dumps(RES, indent=1, default=lambda v: v.item()), encoding="utf-8")
     (Z.OUT / f"tables_{nm}.txt").write_text("\n".join(LINES), encoding="utf-8")
 

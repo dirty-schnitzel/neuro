@@ -26,6 +26,27 @@ import mv_e2_lib as Z
 
 
 LAST = False
+SKIP = {"K4": [(350, 400), (1220, 1230)]}                    # seconds left out: the user typed in chat
+
+
+def cut(s, out):
+    """out without everything that begins inside SKIP, its play time without theirs"""
+    z = SKIP.get(s, [])
+    inside = lambda t: any(a <= t < b for a, b in z)  # noqa: E731
+    for k in ("moves", "attempts", "undone", "late", "rope_back", "travel", "hops", "hang", "leaps"):
+        out[k] = [r for r in out[k] if not inside(r["t"])]
+    out["drop_failed"] = [t for t in out["drop_failed"] if not inside(t)]
+    return out
+
+
+def gaps(iv, t0, least):
+    """the stretches without a play key of `least` s or more, seconds into the capture"""
+    out, t = [], t0
+    for d, e in iv:
+        if d - t >= least:
+            out.append((t - t0, d - t0))
+        t = max(t, e)
+    return out
 
 
 def span(u, n):
@@ -43,6 +64,7 @@ def one(s, E):
     u = E.load(s)
     T = u.T
     moved = [] if LAST else Z.makers(u)
+    fixed = Z.drops(u)
     rep, pairs, meet, other = Z.seams(u)
     fl, lag = Z.falls(u)
     ct = np.array(sorted(k for k, _, _ in fl))
@@ -115,13 +137,16 @@ def one(s, E):
     # play: outside >= 2 s without a play key
     iv = sorted((d, e) for k in E.PLAY for d, e in u.pr.get(k, []))
     rest, t = 0.0, float(T[0])
+    lost = 0.0                                                # play time inside SKIP
+    for a, b in SKIP.get(s, []):
+        lost += b - a - sum(max(0.0, min(d2, b) - max(d1, a)) for d1, d2 in gaps(iv, float(T[0]), E.REST_S))
     for d, e in iv + [(float(T[-1]), float(T[-1]))]:
         if d - t >= E.REST_S:
             rest += d - t
         t = max(t, e)
     plain = [t - T[0] for t, _ in u.pr.get("c", [])]
     out = dict(cap=s, taps_moved=[[u.steps[i]["t0"] - T[0], a - b] for i, a, b in moved], seams=pairs, seams_near=meet, plain=plain,
-               hidden={int(n): [float(np.mean(~u.ok[k])), len(k) / 60] for n in np.unique(u.lab[u.lab > 0]) for k in [span(u, n)]}, min=(T[-1] - T[0]) / 60, play=(T[-1] - T[0] - rest) / 60, falls=len(fl),
+               hidden={int(n): [float(np.mean(~u.ok[k])), len(k) / 60] for n in np.unique(u.lab[u.lab > 0]) for k in [span(u, n)]}, min=(T[-1] - T[0]) / 60, play=(T[-1] - T[0] - rest - lost) / 60, falls=len(fl),
                falls_unpressed=sum(1 for f in fl if not f[2]), presses=len(u.pr.get("space", [])), press_to_fall=lag,
                steps=steps, dropped=len(u.dropped), landings_in_gaps=u.syn, rope_s=float(ropeS), moves=rs, attempts=at,
                undone=kill(o["undone"]), late=late, late_run=o["run"], drop_tried=o["drop_tried"],
@@ -130,12 +155,13 @@ def one(s, E):
                ropes=[[r.x, r.top, r.bottom, bool(r.ladder)] for r in g.ropes],
                facts=dict(walk=u.f["us.walk_speed"], walk_h=u.fh["us.walk_speed"], climb=u.f["us.climb_speed"],
                           climb_h=u.fh["us.climb_speed"], jump=u.f["us.jump_speed"], jump_h=u.fh["us.jump_speed"]))
+    out = cut(s, out)
     Z.OUT.mkdir(parents=True, exist_ok=True)
     (Z.OUT / f"rows_{s}.json").write_text(json.dumps(out, default=lambda v: v.item()), encoding="utf-8")
     print(s, "moves", len(rs), "tries", len(at), "hops", len(hops), "min", round(out["min"], 1), "play", round(out["play"], 1),
           "MP falls", len(fl), "without their own press", out["falls_unpressed"], "press->fall", round(lag, 3), "hang", len(hang),
           "facts", out["facts"], "hop px", round(Z.hop(u, False), 1), round(Z.hop(u, True), 1))
-    print("   maker tap put for the last one:", len(moved), "| floors joined", pairs, "| meet but never crossed", sorted(set(meet) - set(pairs)),
+    print("   drops that were called jumps off:", fixed, "| maker tap put for the last one:", len(moved), "| floors joined", pairs, "| meet but never crossed", sorted(set(meet) - set(pairs)),
           "| crossed in 0.15 s but apart", other)
     print("   steps", dict(sorted(steps.items(), key=lambda z: -z[1])))
 

@@ -99,3 +99,17 @@ def seams(u, tol=20):
         ra, rb = rep[a], rep[b]
         rep = {k: min(ra, rb) if v in (ra, rb) else v for k, v in rep.items()}
     return rep, pairs, sorted(near), sorted(went - near)
+
+
+def drops(u):
+    """a drop called a jump: mv_e_lib asks that a drop never rises 12 px, but its hop is 10.5 px and the ground's bumps (Ant Tunnel IV) add
+    to it. The jump key with DOWN held, a rise under 25 px (a jump's top is 77 and more) and a landing lower = a drop. -> how many"""
+    import numpy as np
+    n = 0
+    for x in u.steps:
+        if x["src"] > 0 and x["dst"] > 0 and x["kind"] == "jump" and x["down"] and x["y1"] > x["y0"] + 4 \
+                and x["y0"] - np.min(u.y[x["a"]:x["b"] + 1]) < 25:
+            x["kind"], x["sub"] = "drop", ""
+            n += 1
+    u._moves()
+    return n
