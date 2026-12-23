@@ -8,6 +8,8 @@ What differs from mv_h_features.py:
   a cast's time    the FIRST press of a chain (presses under 0.25 s apart): on the card recordings the user taps the attack
                    key twice (24 % / 48 % of presses) and the first wave's reader blamed the second tap, 0.09 s late; the
                    casts whose MP fall the pet's potion hid (+150 - 16 / 13) are put back. Every claw capture is read so.
+  --short          the rests under 10 s stay in the play, for every stream (platform mode waits for spawns)
+  AH1.., AR1..     brain v2's hunts on Ant Tunnel IV of 110 s or more, held to platforms / roaming (ANT)
   a floor          graph nodes that are one ground to a player are joined (Transfer Area's slopes); --rawnodes: not
   the plain throw  (key c, no MP) counts as an attack on the card captures (K3: 25 presses)
   _blind           share of the window spent on a floor where our position is often hidden (BLIND); _missing its holes
@@ -36,6 +38,15 @@ OLD = Path(r"F:\dev\maple-corpus\work\movement-plan\H\streams")
 CLAWS = ("REF", "M1", "M2", "M3", "JJ2")
 CHAIN = 0.25
 BLIND = {"K3": (60,), "M3": (60,)}          # The Murky Swamp II's ground floor: grass hides our tag 31 % of the time
+SHORT = "--short" in sys.argv               # rests under 10 s stay in the play (waits for a spawn), files ..._short.json
+DROP = {"K4": ((350, 400), (1220, 1230))}   # the user typed in the chat
+ANT = {   # brain v2 on Ant Tunnel IV, every hunt of 110 s or more: held to marked platforms / free to roam
+    "AH1": "20261115_201626_3", "AH2": "20261115_200927_1", "AH3": "20261115_015246_2", "AH4": "20261115_201302_2",
+    "AH5": "20261117_094333_1", "AH6": "20261117_111248_1", "AH7": "20261117_093228_1",
+    "AR1": "air1/20261109_085235_6", "AR2": "20261109_003124_1", "AR3": "20261109_013258_1", "AR4": "react1", "AR5": "air1/fix3",
+    "AR6": "press1", "AR7": "20261109_014315_2", "AR8": "air1/20261109_090901_12", "AR9": "air1/20261109_091830_21",
+    "AR10": "air1/20261109_091302_15", "AR11": "20261109_013910_2"}
+H.BOT.update({k: (v, "ant hold" if k[1] == "H" else "ant roam", "melee", 139) for k, v in ANT.items()})
 SEAMS = "--rawnodes" not in sys.argv        # off: the graph's nodes as they are (the first wave's), files ..._rawnodes.json
 
 
@@ -74,7 +85,27 @@ def stream(name, card, align):
             s.node = np.where(s.node == b, a, s.node)
         s = H.derive(s)
     s.rawnode = raw
+    if SHORT or name in DROP:
+        replay_time(s, DROP.get(name, ()))
     return s
+
+
+def replay_time(s, drop):
+    """the play time again: the chat out; with --short the rests under 10 s back in (our position known all through)"""
+    rest = s.rest.copy()
+    if SHORT:
+        lost = (s.place == "?") | np.isnan(s.x)
+        for a, b in H.runs_of(s.rest):
+            if (b - a) * H.DT < 10 and not lost[a:b].any():
+                rest[a:b] = False
+    for a, b in drop:
+        rest[(s.t >= a) & (s.t <= b)] = True
+    s.travel = s.travel & ~rest
+    s.rest, s.play = rest, ~rest
+    s.pt = np.cumsum(s.play) * H.DT
+    s.win = np.where(s.play, (s.pt // H.WIN_S).astype(int), -1)
+    s.nwin = int(s.pt[-1] // H.WIN_S)
+    s.win[s.win >= s.nwin] = -1
 
 
 def events(s):
@@ -145,7 +176,7 @@ def _stream(name, card, align):
             c = Cap(capid)
             s.atk_old = s.atk
             a, s.npress = casts(c, [p for k in ak for p in c.pr.get(k, [])], cost)
-            throws = sorted(d for d, _ in c.pr.get("c", [])) if name in card else []       # the plain throw: no MP
+            throws = sorted(d for d, _ in c.pr.get("c", []) if not any(a <= d <= b for a, b in DROP.get(name, ()))) if name in card else []       # the plain throw: no MP
             a += [t for i, t in enumerate(throws) if not i or t - throws[i - 1] >= CHAIN]
             s.nplain = len(a) - s.npress
             s.atk = np.array(sorted(a))
@@ -153,6 +184,15 @@ def _stream(name, card, align):
             s.attack_presses = np.array(sorted(d for k in ak for d, _ in c.pr.get(k, [])))
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_bytes(pickle.dumps(s, protocol=pickle.HIGHEST_PROTOCOL))
+        return H.derive(pickle.loads(f.read_bytes()))
+    if name in ANT:
+        f = OUT / "streams" / f"{name}.pkl"
+        if not f.exists():
+            was, H.CACHE = H.CACHE, OUT / "streams"
+            try:
+                H.bot(name)
+            finally:
+                H.CACHE = was
         return H.derive(pickle.loads(f.read_bytes()))
     if name == "REFlate":
         s = pickle.loads((OUT / "streams" / "REF_aligned.pkl").read_bytes())
@@ -191,10 +231,12 @@ def one(a):
 def main():
     card = [a for a in sys.argv[1:] if not a.startswith("--")]
     align = "--raw" not in sys.argv
-    tag = ("aligned" if align else "raw") + ("" if SEAMS else "_rawnodes")
+    tag = ("aligned" if align else "raw") + ("" if SEAMS else "_rawnodes") + ("_short" if SHORT else "")
     I.register(*card, align=align)
     names = list(CLAWS) + card + (["REFlate"] if align else []) + (
         ["SP", "SP2", "SPC"] + list(H.PLAY) + list(H.BOT) if align else [])
+    for n in ANT if align else ():
+        stream(n, card, align)
     for n in names[:len(CLAWS) + len(card)]:
         print(n, "joined nodes", stream(n, card, align).seams)       # the caches, one process
     for win in (60, 30, 15):
