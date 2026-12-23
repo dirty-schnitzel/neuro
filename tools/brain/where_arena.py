@@ -8,7 +8,8 @@ result (stop rules 9 and M1).
                                       [--procs 4] [--out DIR]
 
 The gate's rows:
-  roam     kills from 3 or more grounds in every run; 0 `stuck`; no fall out of the map, no stop
+  roam     kills from 3 or more grounds in every run; 0 `stuck` (10 s of nothing with a mob known, standing by choice too);
+           no fall out of the map, no stop
   marks    platform mode on two grounds (`arena_floors.two_marks`), the floor taken away under us each 60 s: 0 `go` and 0
            approaches to an unmarked place, and home again within the leash + the way foretold + 15 s after every time off
            the marks

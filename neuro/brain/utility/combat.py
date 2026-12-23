@@ -215,7 +215,7 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 running: the facing is DOUBTED (a belief: the game drops direction keys) -> a turn tap to the side
                 we believe we face, then on.
   stuck         `stuck_s` with no cast, no move and no EXP while a mob is known: a `stuck` line (a gate counts it). Not while
-                we stay by choice (`linger` with no place worth going to) nor on a climb.
+                we stay on the marks (platform mode: `linger` with no place worth going to) nor on a climb.
 
 FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick -
 a shot's and a move's `x` (where the game takes its attack key) and `x_end` (where its own movement ends: the place its
@@ -1278,9 +1278,10 @@ class Combat(Goal):
         return True
 
     def _elsewhere(self, s) -> bool:
-        """Standing still is no sign of being stuck: we stay because no place is worth going to, or we climb."""
+        """Standing still is no sign of being stuck: the marks hold us and none of them is worth going to, or we climb."""
         return self.where is not None and s.view is not None and (
-            (self.pick is None and any(o.data["do"] == "linger" for o in self.opts)) or (s.place == "rope" and abs(s.vy) > 20.0))
+            (self.where.home_grounds is not None and self.pick is None and any(o.data["do"] == "linger" for o in self.opts))
+            or (s.place == "rope" and abs(s.vy) > 20.0))
 
     def _ask(self, s) -> None:
         """Where to go, asked again at a yield point: when the live mobs in view change, each `where_again_s`, and at the end

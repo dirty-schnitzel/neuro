@@ -236,6 +236,16 @@ def test_lingering_stands_lets_the_walk_key_go_and_is_not_stuck():
     assert r.c.stats["stuck"] == 0
 
 
+def test_in_roam_a_stand_with_mobs_known_is_stuck():
+    """The marks can be empty; the whole map is not: 10 s of nothing there is a fault, however it came about."""
+    r = Rig(spawns=[spawn(KIND, 600, 600, 1)])
+    r.w.choose = lambda *a, **kw: None                          # (no way out, no place known: whatever the cause)
+    for _ in range(15):
+        r.tick(1, 600, [(9, 6, 100)], dt=1.0)
+        assert r.does == {"linger"}
+    assert r.c.stats["stuck"] == 1
+
+
 def test_lingering_is_left_the_moment_a_mob_is_there():
     r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])
     for _ in range(3):

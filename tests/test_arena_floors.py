@@ -72,6 +72,13 @@ def test_the_25_px_stub_under_a_floor_s_end_stops_no_flight():
     assert {(240, 300), (300, 323)} <= set(left)
 
 
+def test_the_floors_are_the_tracker_s():
+    """The client stores Ant Tunnel IV's 5 px ledge twice: the graph has one floor there, and the live tracker names that one."""
+    f = Floors("Neuralz", map_id=10005063, seed=1)
+    assert set(f.nav.platforms) == set(f.sim.nav.platforms) == set(f.graph.platforms)
+    assert all(f.brain.combat.where.P.ground_of(n) is not None for n in f.nav.platforms)
+
+
 def test_no_key_is_left_down_at_the_runs_end():
     f = roam(HG2)
     f.motor.release_all()

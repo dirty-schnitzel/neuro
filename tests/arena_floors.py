@@ -33,6 +33,7 @@ import neuro.nav.sim as simmod
 from arena import ASSETS, DT, POTION, ROUND_S, START_S, Arena
 from neuro.brain.utility.where import Where
 from neuro.motor import gestures as G
+from neuro.nav.navmap import NavMap
 
 W, H = 1366.0, 700.0
 MINIMAP = (0.0, 0.0, 215.0, 195.0)
@@ -101,8 +102,9 @@ class Floors(Arena):
         self.cap = cap or capacity(self.map)
         self.births: list = []                  # (when told, the event)
         super().__init__(character, power, active, map_id=map_id, node=g_node, seed=seed, **kw)
-        p = self.nav.platforms[g_node]
-        open_air = copy.copy(self.nav)          # (the brain's own links are way.Roads')
+        self.nav = NavMap(dict(self.graph.platforms), list(self.nav.ropes), list(self.nav.walls), [], self.nav.cfg)  # the
+        #                                         tracker's floors: where the client stores one twice it names one
+        p, open_air = self.nav.platforms[g_node], copy.copy(self.nav)       # (the brain's own links are way.Roads')
         open_air.walls = standing(self.nav)
         self.sim = simmod.Sim(open_air, g_node, (p.left + p.right) / 2)
         xs = [f[k] for f in _values(self.map["footholds"]) for k in ("x1", "x2")]
