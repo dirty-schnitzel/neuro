@@ -1,0 +1,136 @@
+"""The hunt's limit and the exit from the game in this PC's loop (runtime/hunt_utility.py `HuntBody.limit`, `HostWays`) and on the command line
+(PLAN-utility step 5): tests/test_hunt_utility.py's stand-ins. The card's program: tests/test_card_limit.py."""
+import time
+from types import SimpleNamespace
+
+import pytest
+
+import neuro.runtime.runner as runner
+from neuro.brain.utility import Utility
+from neuro.card import live
+from neuro.config import Config
+from neuro.runtime import exit_game, hunt_utility, limit
+from test_hunt_utility import _keys, _run, cli, hunting  # noqa: F401 (fixtures)
+from test_runner import FakeScreen
+
+
+@pytest.fixture
+def game(monkeypatch, tmp_path):
+    """The menu and the box, driven by the keys the loop's keyboard was told."""
+    g = SimpleNamespace(at="", keys=[], gone=False, horn=[], user=False)
+    monkeypatch.setattr(limit, "DIR", tmp_path / "limit")
+    monkeypatch.setattr(exit_game, "GONE_S", 0.3)
+    monkeypatch.setattr(exit_game, "SIREN_S", 0.4)
+    monkeypatch.setattr(exit_game, "read", lambda p: g.at)
+    monkeypatch.setattr(runner, "_key_down", lambda vk: g.user)
+    monkeypatch.setattr(live, "Siren", lambda: SimpleNamespace(see=g.horn.append))
+    from test_runner import FakeKeyboard
+    send = FakeKeyboard.send
+
+    def sent(self, key, up):
+        if not up and key in ("esc", "up", "enter"):
+            g.keys.append(key)
+            if g.at == "box":
+                g.gone = True
+            g.at = {("", "esc"): "menu", ("menu", "up"): "exit", ("exit", "enter"): "box"}.get((g.at, key), g.at)
+        return send(self, key, up)
+    monkeypatch.setattr(FakeKeyboard, "send", sent)
+
+    class Screen(FakeScreen):
+        box = {"left": 0, "top": 0, "width": 1366, "height": 768}
+
+        def check(self):
+            return ("gone", None) if g.gone else ("ok", self.box)
+    g.screen = Screen
+    return g
+
+
+def planned(monkeypatch, after=0.3):
+    t0 = time.perf_counter()
+    monkeypatch.setattr(Utility, "planned", property(lambda self: "the hunt's limit: a test" if time.perf_counter() - t0 > after else None))
+
+
+def cfg_with(**kw):
+    c = Config()
+    for k, v in kw.items():
+        setattr(c.utility, k, v)
+    return c
+
+
+def log(out):
+    return (out / "log.txt").read_text(encoding="utf-8")
+
+
+def test_at_the_limit_the_game_is_exited_and_no_alarm(tmp_path, monkeypatch, hunting, game):  # noqa: F811
+    beeps = []
+    planned(monkeypatch)
+    monkeypatch.setattr(runner, "alarm", lambda: beeps.append(1))
+    code, kb, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_game=True), screen=game.screen)
+    assert game.keys == ["esc", "up", "enter", "enter"] and "ended: the hunt's limit: a test -> the game is exited" in log(out)
+    assert not beeps and not game.horn and not kb.held
+    down = [k["key"] for k in _keys(out) if k["down"]]
+    assert down[-4:] == ["esc", "up", "enter", "enter"]
+
+
+def test_without_the_exit_the_siren_and_no_key(tmp_path, monkeypatch, hunting, game):  # noqa: F811
+    planned(monkeypatch)
+    _, _, out = _run(tmp_path, monkeypatch, 20.0, screen=game.screen)
+    assert game.keys == [] and game.horn == [True, False] and "exit it yourself" in log(out)
+
+
+@pytest.mark.parametrize("user", [False, True])
+def test_the_brains_own_stop_the_siren_then_the_exit_unless_a_key_is_down(tmp_path, monkeypatch, hunting, game, user):  # noqa: F811
+    monkeypatch.setattr(hunting, "script", staticmethod(lambda t: 510 if t < 0.3 else 100))
+    monkeypatch.setattr(hunting, "left", 0)
+    game.user = user
+    _, _, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_game=True, exit_siren_s=(0.4, 0.4)), screen=game.screen)
+    assert "STOPPED: HP" in log(out) and game.horn == [True, False]
+    assert game.keys == ([] if user else ["esc", "up", "enter", "enter"])
+
+
+def test_the_scene_camera_lost_holds_the_limit_back_two_minutes_at_most():
+    said = []
+    motor = SimpleNamespace(release_all=lambda: None, want=set(), held=lambda: set())
+    link = SimpleNamespace(on=False, phase=lambda *a: None, state=lambda: {}, tick=lambda *a: None)
+    from neuro.brain.utility import value
+    brain = SimpleNamespace(rest=SimpleNamespace(limit_at=lambda t: None), mode="IDLE", log={}, rho=value.Rho(1.0))
+    per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None)
+    rec = SimpleNamespace(n=0, flags=[], tick=lambda *a, **k: None)
+    prof = SimpleNamespace(items=(), skills=())
+    news = hunt_utility.profile.News
+    hunt_utility.profile.News = lambda w: SimpleNamespace(lines=lambda w: [])
+    try:
+        b = hunt_utility.HuntBody(Config(), rec, said.append, link, per, brain, None, motor, prof, None, lambda s: None, lambda: None)
+    finally:
+        hunt_utility.profile.News = news
+    clock = SimpleNamespace(start=lambda: 100.0, line=lambda: "a line")
+    assert b.limit(clock, 5.0) is None and b.limit_t == 105.0
+    obs = SimpleNamespace(exp_points=None, hp_now=500, lie_detector=False, scene_cam=None)
+    went = [t for t in range(90, 300) if b.look(float(t), None, obs, [], 0.0, 0.0, 0.0)]
+    assert went[-1] == 224 and b.end_kind == "planned" and "camera" in b.status
+
+
+def test_a_style_without_rests_has_no_limit():
+    said = []
+    b = SimpleNamespace(brain=SimpleNamespace(rest=None), say=said.append)
+    assert hunt_utility.HuntBody.limit(b, None, 0.0) is None and "OFF" in said[0]
+
+
+def test_the_flags(cli, tmp_path):  # noqa: F811
+    main, got = cli
+
+    def cli(*a):
+        assert main(list(a)) == 0
+        return got["cfg"]
+    c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2").utility
+    assert c.rest and not c.rest_test and c.limit is None and not c.exit_game
+    c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-rest", "--limit", "2", "--exit-game").utility
+    assert not c.rest and c.limit == 2.0 and c.exit_game
+    c = cli("run", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--rest-test", "--limit", "new").utility
+    assert c.rest and c.rest_test and c.limit == "new"
+    for bad in (["--no-rest"], ["--limit", "5"]):
+        with pytest.raises(SystemExit):
+            cli("serve", str(tmp_path), *bad)
+    for bad in (["--limit", "soon"], ["--limit", "-3"], ["--no-rest", "--rest-test"]):
+        with pytest.raises(SystemExit):
+            cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", *bad)

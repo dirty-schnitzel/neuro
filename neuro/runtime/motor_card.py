@@ -123,6 +123,7 @@ class CardGuard:
         self.max_age, self.rate_ok, self.parity = max_age, rate_ok, parity
         self.rate: float | None = None
         self.why = ""
+        self.leaving = False            # the exit from the game (runtime/exit_game.py): the window gone or elsewhere is no reason
 
     def update(self) -> None:
         self.rate = card_rate(self.arrivals)
@@ -140,6 +141,8 @@ class CardGuard:
             why = "the card's rate is not known yet (300 frames)"
         elif not self.rate_ok[0] <= self.rate <= self.rate_ok[1]:
             why = f"the card's rate is {self.rate:.2f} frames a second (not {self.rate_ok[0]:g}-{self.rate_ok[1]:g})"
+        elif self.leaving:
+            pass
         elif at is None:
             why = "the game window is not seen in the card's picture"
         elif self.parity is not None and at[0] & 1 != self.parity:

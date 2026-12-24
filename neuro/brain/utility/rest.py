@@ -235,7 +235,7 @@ class Hang:
                 driver.hold({KEYS[self.key]})
             return
         driver.hold(set())
-        if not shown or s.now < self.wait:
+        if not shown or s.now < self.wait or self.off is not None:      # (read off the rope: the height is an old one)
             return
         inside = p.lo <= y <= p.hi
         if inside and (self.climbs or abs(self.pos - y) <= NEAR_PX):

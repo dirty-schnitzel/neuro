@@ -47,6 +47,7 @@ from ..keyboard import FocusLost, Keyboard, bring_to_front, foreground_title
 from ..perception.perceiver import MapKit, Perceiver
 from . import window
 from .marks import Marks
+from .limit import GameClock
 from .recorder import Recorder
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets"
@@ -652,6 +653,7 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
     ended, lie_ended = [], []        # why the hunt / the Lie Detector's clip ends: once given it stays (a pause asks too)
     leave = []                       # the dashboard's Exit was pressed
     now = {}                         # the hunt's recorder and clock, while one runs
+    closed = False                   # the game's window is gone (between hunts)
     hushed = False                   # an abort ended the clip of a Lie Detector still on screen: no new one for it
 
     def read_again():
@@ -747,6 +749,10 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
                 if time.perf_counter() >= next_look:
                     next_look = time.perf_counter() + rig.lie.every_s
                     frame = taped if taped is not None else rig.screen.grab() if aim.ok() else None   # window
+                    if aim.said == "gone" and not closed:
+                        GameClock("", cfg.utility).closed()     # (the next game draws a new limit: runtime/limit.py)
+                        say("the game is closed: the hunt's limit begins anew with the next one")
+                    closed = aim.said == "gone"
                     there = frame is not None and aim.ok() and rig.lie.seen(frame)   # moved: re-aimed once it rests
                     if frame is not None and not there:
                         hushed = False

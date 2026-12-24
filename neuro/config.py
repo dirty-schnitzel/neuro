@@ -585,6 +585,15 @@ class Utility:
     rest_places: int = 2            # places tried in one rest before it is given up ...
     rest_again_s: float = 80.0      # ... and asked for again this much later
     rest_hit_s: float = 0.6         # a hit's HP number comes 0.42 s after it (N5): one shown this soon is the climb's
+    limit: object = None            # `--limit`: None = drawn once a game, "new", "off", or minutes (runtime/limit.py)
+    limit_min: tuple = (150.0, 180.0)   # the hunt's limit, minutes on the game's clock (the user, 2026-12-24: "a changing number
+                                    # between 150-180 mins")
+    limit_gone_s: float = 60.0      # between hunts the game's window unseen this long: the game was closed, a new clock
+    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most
+    exit_game: bool = False         # `--exit-game`: at the limit, and at an end nobody is there for, the game is exited by the
+                                    # user's recorded keys (runtime/exit_game.py); off - until it has been seen live - the siren
+    exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,
+                                    # 2026-12-24: "yes after 20-40 secs")
     limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point
     limit_way_s: float = 20.0       # the last rest: the cheapest safe place within this
     limit_still_s: tuple = (5.0, 30.0)  # ... still for this long, then the game is exited (the user, 2026-12-24: "5-30 secs")

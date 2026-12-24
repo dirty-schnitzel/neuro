@@ -610,6 +610,16 @@ def test_caught_near_the_height_it_does_not_climb_at_all():
     assert c.h.status == "done" and c.sent == []
 
 
+def test_a_look_that_reads_us_off_the_rope_never_ends_the_climb():
+    """Its height is an old one: a rest began still 19 px under where it was asked to, out of its piece (the simulator, Line 1, seed 13)."""
+    c = Climber(458.0, 460.0, "")
+    for k in range(5):
+        c.h.wait = -1.0                                                 # (the hand's pause is over)
+        c.h.see(SimpleNamespace(t=k / 30, now=k / 30, period=1 / 30, f=c.f, seen=True, place="rope" if k < 1 else "air", y=460.0 + 9 * k, x=800.0))
+        c.h.step(k / 30, SimpleNamespace(vx=0.0), c)
+    assert c.h.status == "run"
+
+
 def test_off_the_rope_the_way_is_asked_again_and_counted_as_a_try():
     """... once it is sure: a look or two that read us standing at the rope's top, or in the air, are the picture's."""
     c = Climber(500.0, 420.0, "up")
