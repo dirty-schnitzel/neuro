@@ -409,7 +409,42 @@ Commits on `movement-build`: 93f5f06 (the Motor), bf5b1c3 (the run-up), e2a547a 
 - **The stays on the marks:** 24 of 24 pass; off the marks 0.42 times a stay (the prototypes 0.58), the longest way home 6.0 s, kills a minute 7.5 (7.3).
 - **The whole suite:** 1,732 passed, 0 failed (four parts at once, then `test_window.py` and `test_runner.py` alone).
 - **`bot speed` and the brain's time a look:** not moved. Alone on the machine, turn about with the code before the repairs (8979186): a tick 15.6 / 15.1 / 16.0 ms before, 15.1 / 15.6 / 16.3 now; the brain's p50 on HHG2 in roam 0.57 and 0.62 ms before, 0.58 and 0.61 now (the line: 0.6), on the marks 0.56 and 0.59 before, 0.55 now (its first reading); p99 1.2-1.9 ms on both.
-- **The live run: NOT RUN.** Its reading: `clocks.py --forecast built <hunt 2>` first, then `exam.py read <hunt 2> --off <hunt 1> --forecast built`; the clips with `tools/play/clips.py cut` (tried on two old recordings: the colours, the covering and the key's file are right).
+- **The live run:** below. Its reading: `clocks.py --forecast built <hunt 2>` first, then `exam.py read <hunt 2> --off <hunt 1> --forecast built`; the clips with `tools/play/clips.py cut` (tried on two old recordings: the colours, the covering and the key's file are right).
+
+### MV-1's live run (2026-12-24, 09:26-09:58): hunts 1 and 2 READ; the platform hunts to come. The repair shows; the simulator FAILS its exam by the rule as written, 5 of 10; a thinner map explains the kill rate, not proven as the whole cause; one live row missed by a lost name tag
+Neuralz, Henesys Hunting Ground II, `neuro play`, likeness 1, the user watching. Hunt 1 (`--no-walk-on`) `runs\card_hunt\20261224_092642_card_hunt_1`, 10.0 min; hunt 2 `20261224_094234_card_hunt_2`, 15.3 min, recorded: bank `2026-12-24_0942_bot_15m22s_s00`. Outputs `...\mv1\rest\` (`live_clocks.txt`, `live_exam.txt`, `live_exam_no_hole.txt`, `thin*.txt`, pictures).
+
+**What the user saw.** Hunt 1: "Wow, that is seriously impressive for step 1, I could barely tell the differnce with a human, we are 100% in the right direction"; "No other players, nothing went wrong"; "Some incidents of getting stuck a little bit when landing on boxes and platforms by mistake, this is out of the scope of this session I will refine it later, plan continues". Hunt 2: "Name tag got lost due to a ladder, mark this section for later investigation and fix (outside the scope of this session)"; "No other players, nothing went wrong except that".
+
+- **The clocks agree** (`clocks.py --forecast built`): the jump -0.002 s, the walk -0.007, the kill seen -0.001 (the line: 0.05).
+
+| | Hunt 2 | the forecast | Hunt 2 without the hang | Hunt 1 | the forecast |
+|---|---|---|---|---|---|
+| **Already walking at the last kill** | **0.60** | 0.62 [0.56-0.70] | 0.61 | **0.30** | 0.36 [0.28-0.47] |
+| Still there 1 s after it | 0.06 | 0.07 [0.04-0.11] | 0.05 | 0.10 | 0.13 [0.05-0.20] |
+| Pauses a minute | 2.93 | 2.76 [2.13-3.56] | 3.00 | 4.00 | 2.60 [1.80-3.36] |
+| Kills a minute | 12.26 OUT | 16.23 [15.40-17.04] | 13.24 | 13.99 | 15.90 [14.90-17.07] |
+| Casts a kill | 2.28 OUT | 2.00 [1.91-2.07] | 2.28 | 2.24 | 2.02 [1.91-2.13] |
+| Floor changes a minute | 10.95 | 10.60 [9.09-11.87] | 11.89 | 11.99 | 11.30 [8.80-13.60] |
+| Changes between long floors a minute | 4.72 OUT | 4.00 [3.69-4.53] | 5.10 | 4.30 | 4.10 [3.64-4.60] |
+| Kills a visit of a long floor | 2.36 OUT | 3.55 [3.06-3.93] | 2.36 | 2.77 | 3.35 [2.80-3.99] |
+| Length of such a visit, s | 6.05 OUT | 10.31 [8.58-12.53] | 6.35 | 8.10 | 9.84 [7.51-12.76] |
+| Failed moves in 10 minutes | 9.2 | 6.0 [2.7-11.1] | 9.9 | 5.0 | 6.0 [1.0-11.0] |
+
+- **The walk through the last kill does in the game what it does in the simulator:** 0.60 with it, 0.30 without (94 and 70 last kills; the user on N5 0.57).
+- **The simulator's verdict by section 4's rule: FAILS** - the change shows, but 5 of 10 inside where 7 are needed (4 of 10 with the hang cut out). One other player passed through once (in the picture at 40-45 s, gone at 53 s): the map counts as ours, as the user says, so the easier rule is not used.
+- **The cause, looked for on this same run: the map held fewer mobs than on N5 - it explains the kill rate; as the whole cause it is NOT PROVEN.** Live mobs in view a look: 3.6 (hunt 2), 4.4 (hunt 1); the simulator 6.3 [5.98-6.64 a run]; N5's own count 2 / 6 / 9 (p10 / 50 / 90).
+  - *Not the bot's eyes:* on 12 frames spread over hunt 2 every mob seen by eye is tracked (`mobs_0..2.jpg`).
+  - *Hunt 2's hang shows it by itself:* 67 s with nobody killing, the two top floors in view (a third of the map's births, so about 5 of 15 mobs): one mob, the same count throughout.
+  - *Tried:* the simulator with a capacity of 9 instead of 15 - the capacity whose mobs in view match hunt 2's (3.74), which is none of the ten measures - 12 runs of 15 minutes: hunt 2 without the hang then has **8 of 10** inside (4 before). Outside: casts a kill, the length of a visit (6.35 s; 6.57-8.74).
+  - *Checked on hunt 1, on which it was not chosen* (capacity 10 and 11, whose mobs in view match hunt 1's: 4.31 and 4.52; 8 runs of 10 minutes each, the repair off): kills a minute comes inside (14.3 and 14.4; hunt 1 13.99), but of the ten 5 and 7 are inside, against 6 with the full map. No confirmation. (8 runs give narrower ranges than the forecast's 48, so the counts are not quite like for like.)
+  - *Casts a kill is explained by half:* this map's kills were of tougher kinds (one-blow mobs 20 % of hunt 2's kills and 27 % of hunt 1's; the simulator 34 %, N5 37 %): 1.86 blows a kill by the mix against 1.71. The rest is casts that hit nothing.
+  - *Not known:* why the map held fewer mobs. The capacity's formula gives 15 for this map and N5's census 13.6. For MV-2's first session: the census on this recording.
+- **The live rows, hunt 2 (roam):** no death, 0 `stuck`, no key down at the end, no stop but the user's; kills from all 5 long floors; one link failed 3 times at most (the row: 8). **MISSED: "no stay on a small step over 30 s after its last cast" - 71.6 s**, all of it the lost name tag; without that stretch the longest is 6.1 s. Hunt 1: 7.9 s, one link once.
+- **THE LOST NAME TAG, marked for later (the user: outside this session):** hunt 2, 181.35-248.5 s = the recording's 183.5-250.6 s, frames 11006 to about 15035; `lost_tag.jpg`. The bot hung on the ladder at the right end of floor 132 (x about 1068, y -804), its name tag drawn over the rungs: the bot had no place of ours in 2,014 looks running, although the minimap's dot was there in every look sampled. With no place of ours the brain gives no options, `stuck` does not count (we are not seen), and the walk key stayed down. The user freed it with Print Screen. The tracker's (stop rule M7). A second loss, 2.1 s, at 455.3 s at the same end of the floor (x 1037, y -808).
+- **The fourteen clips are cut:** `F:\dev\maple-corpus\work\movement-plan\mv1\clips\` (7 of hunt 2 without 180-253 s of the recording, 7 of N5), the key in `KEY_do_not_open.json`. The user labels them in a few days (`clips.py score DIR ANSWERS.txt`).
+- **Open for the user, after the platform hunts:** by section 4 a failed exam with the cause not found brings live tests back into MV-3 and MV-4 (44 minutes more). Proposed: the simulator counts as NOT passed for now; MV-2's first session, offline, takes the census of the mobs on hunt 2's recording, corrects the map's fill, and reads hunts 1 and 2 again; the 44 minutes are decided then.
+- **The platform hunts: to come from the user.**
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
