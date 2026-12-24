@@ -3,18 +3,20 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-24 22:55
-- **Now:** MV-2's first session CLOSED 2026-12-24, the simulator PASSED (the user: "Count as passed"). Its second session (links, prices) waits to start
+- **Updated:** 2026-12-25 00:00
+- **Now:** MV-2 CLOSED (both sessions). MV-3 (the new mover, the next live run) waits for PLAN-utility's step 5 (Rest), which is being built in `rest-build`
 - **Running:** nobody
-- **Waiting on the user:** 1. start MV-2's second session, and beside it PLAN-utility's step 5 (Rest) 2. label MV-1's fourteen clips in a few days (no gate) 3. footage: Beeperz on Ant Tunnel IV, 20 min, before MV-4 (Q8) 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
-- **Blocked by:** nothing; MV-3: `rest-build` merged here
-- **Needs:** nothing
-- **Next:** MV-2's second session (Opus, xhigh; "Session prompts") beside Rest (Opus, high; PLAN-utility.md); then MV-3 (Opus, xhigh), the next live run
+- **Waiting on the user:** 1. label MV-1's fourteen clips (no gate) 2. footage: Beeperz on Ant Tunnel IV, 20 min (Q8): needed before MV-4, best before MV-3 grades the take-offs 3. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
+- **Blocked by:** MV-3: `rest-build` finished and merged here
+- **Needs:** nothing now; MV-3's live run: the second PC, the capture card, Neuralz on Henesys Hunting Ground II, the user watching
+- **Next:** MV-3 (Opus, xhigh; "Session prompts")
 - **Touches other plans:** PLAN-utility (step 5, Rest: merged here before MV-3, its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (`pet-tag` is merged here; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
-- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2's first session (reports: `docs/plans/movement/`)
+- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2 (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force
+- **How a take-off is described (the user, 2026-12-24: "I accept the suggestions"; `docs/plans/movement/step-MV-2-2.md`).** MV-2's row "one description, within 0.15" was MISSED: as a share of the window, Line 1's take-offs are 0.22 off on Ant Tunnel IV for ropes, 0.28 for jumps up, 0.20 for leaps. Now: **a rope jumped at is described by the distance back from the window's last good point** (Line 1 p10 / p50 / p90 12 / 32 / 53 px; within 0.10 of the window on all four maps); **every other kind keeps its share of the window**, and the miss of jumps up (20 cases) and leaps (45) on Ant Tunnel IV is accepted. *The rope's unit:* kept in the style as seconds of walk at the character's speed, by the standing rule "No refit when the speed changes"; at the recorded speeds, nearly all the same, that is those pixels, and whether they grow with the speed is NOT KNOWN. *Its limit:* the numbers are fitted on REF and K1 only (M8 holds), but the unit was chosen after looking at Ant Tunnel IV, so K4 is no clean test of it; Q8's recording is one, and it adds jumps up and leaps there.
+- **MV-2's second session is CLOSED (2026-12-24; `docs/plans/movement/step-MV-2-2.md`), every other row met.** What binds MV-3: a link's price no longer holds the key's delay (whoever uses `Table.secs` adds the run's own once); the links are rebuilt in a child process (in a thread the tick's p99 went from 39 to 62 ms); no drop within 22 px of a rope that begins at our floor; a take-off is planned only in a link's `sure` part.
 - **MV-1 is CLOSED (2026-12-24; `docs/plans/movement/step-MV-1.md`).** The user on the live run: "that is seriously impressive for step 1, I could barely tell the differnce with a human, we are 100% in the right direction". Accepted misses: Combat's one-floor references moved (recorded again since: the next line); the 71.6 s on a small step were the lost name tag's.
 - **MV-2's first session is CLOSED (2026-12-24; `docs/plans/movement/step-MV-2-1.md`).** What binds: Combat's one-floor references are now **0.972 / 0.216 / 0.218** touches a kill (JenkinsJob2, the reference, the final state). A run's map fill is an input, from a census (`tools/brain/mob_census.py`; hunts 1 and 2: 13 and 12, the formula 15). `review\final\` is not run any more: `tools/brain/sim_forecast.py`, `sim_exam.py`, `sim_clocks.py`. **Weak spots of the simulator, to remember when a gate rests on it:** the bot changes floors too often in it (13.9 a minute, hunt 2 10.9); and with the game's camera in, the OLD mover fails some runs of MV-1's gate (Neuralz 39 of 40, the others 63 of 66): to and fro before a running jump, drops deeper than 600 px. Those are the mover's, MV-3 replaces it.
 - **The simulator is PASSED (the user, 2026-12-24: "Count as passed").** Hunts 1 and 2 read again in MV-2's first session, each with its own census's fill: 6 of 10 at first, 7 of 10 (the least the rule takes) once its camera was the game's, measured. The 44 live minutes of the amendment's section 4 ("If it fails") do not come back; what a pass allows, and what it says nothing about: section 4. (Replaces "simulator not passed until mv-2" of the same day.)
@@ -155,13 +157,13 @@ Every option is scored inside PLAN-utility's two tiers (its B4, B5); there is no
 - **By the flight, so by construction:** a jump off has no depth limit (the user's favourite way down on the Swamp is 218 px: 18 of its 36 missing steps); a fall lands where the flight says (p50 30-57 px past the end, not 8: on the Swamp today's graph drops us past a whole floor); a rope is reached wherever the flight passes within the catch's reach from its top on (the user catches from up to 112 px; the builder's 85 px misses 5-12 catches a recording); the arc is followed to its end (today it gives up after 3 rounds on a slope: 26 wrong take-off samples on Transfer Area, exactly where the user jumps); no walk link where two floors only cross; no drop from a floor the client marks `forbidFallDown` (Q7); no link to a rope with no floor at its top (Henesys Hunting Ground II's rope -8); no window under 10 px wide. The flight ignores the 25 px wall stubs under a floor's ends (the user flies through them: with them a fall's landing was right in 50 % of N5's cases, without in 100 %). Simulated, these bring the share of the user's real steps that have a link from 95.4 / 91.7 / 86.2 / 96.8 / 92.8 % (K1-K4, N5) to 97.8 / 96.1 / 96.2 / 97.3 / 99.2 %.
 - **Why the first live map needs it:** on Henesys Hunting Ground II 14 of today's 44 fall links name the wrong floor (off the left end of each long floor the bot lands on a small step, not the floor below), and of 2,408 routes between the long floors 48 % start a move at its window's outermost pixel and 49 % hold a step that by the flight ends elsewhere - 4 % with the take-off drawn in the middle of the window (F on N5). Until MV-2, MV-1's adapter asks for ways with no fall links and bans nothing.
 - **The price of a link** = the hand's constant for its kind (the style file, seconds; fitted on REF: a jump up 0.121, across 0.125, off 0.1275, a drop 0.266, a fall 0.055, a rope 0.394 by the feet) + the model's flight or climb from the take-off drawn. Unchanged it prices jumps, drops and falls within a median 0.010-0.017 s on K1, Transfer Area, the Swamp and Ant Tunnel IV, and 0.012 s on another character (Neuralz; "F again", K3's, K4's and N5's F; a drop on one link 66 times: 0.010 s). **A rope's price must know the distance:** jumped at from 70 px or more the rope is caught on the way down and the flat price is 0.16-0.35 s too cheap; the flight from the drawn take-off gives it. The rope kinds with no price yet (left by a jump, taken downwards, grabbed standing: 12-26 % of the move seconds) are fitted in MV-2 on REF and graded on K1-K4.
-- **With the facts:** built with the character's facts and the buffs running, rebuilt on a worker thread when they change (Haste starting or ending), the tick never waiting; a move's forecast uses the facts at its take-off. The seconds between places (the cheapest way: links + walking at the facts' speed) are one table per map and facts state, 2-5 s to build on the worker (D).
+- **With the facts:** built with the character's facts and the buffs running, rebuilt in a child process when they change (Haste starting or ending), the tick never waiting; a move's forecast uses the facts at its take-off. The seconds between places (the cheapest way: links + walking at the facts' speed) are one table per map and facts state, 2-5 s to build on the worker (D).
 - **Why replace and not correct:** today's fixed prices are 1.5 times the user's on Line 1 and 1.15 on the Swamp - wrong in opposite directions on the two kinds of map (F); and a planner on today's graph starts a rope from the far edge of its range in 65 % of ascents - the worst catch there is (F on K4).
 
 ### V10. The mover
 `neuro/brain/utility/mover.py` replaces `brain/travel.py` and `brain/moves.py` for the utility brain; those two stay as they are for brain v2 and `goto` until PLAN-utility's step 7.
 - **A `go` is legs:** the walk to a take-off, the link's gesture, a climb, an exit, the walk on. Each leg is a gesture of the Motor.
-- **The take-off is drawn inside the link's window** from the user's spread in the window's own units (the style file), with the whole recorded instance of the hands' jump for that context - a rope's up key follows the distance (2.6 ms later a px), so the two are never drawn apart. Each draw is independent: on one link taken 65 times in half an hour the user's take-offs scatter as widely as on links taken six times (SD 16 px), with no drift and no memory of the try before (E on K4). Never the window's edge: the user's misses ARE its edges (5 of 13 from 14-31 px, 4 from over 83 px).
+- **The take-off is drawn inside the link's window** (its `sure` part; a draw outside it is drawn again) from the user's spread: for a rope the distance back from the window's last good point, for every other kind the share of the window ("Decisions in force", 2026-12-24; the style file), with the whole recorded instance of the hands' jump for that context - a rope's up key follows the distance (2.6 ms later a px), so the two are never drawn apart. Each draw is independent: on one link taken 65 times in half an hour the user's take-offs scatter as widely as on links taken six times (SD 16 px), with no drift and no memory of the try before (E on K4). Never the window's edge: the user's misses ARE its edges (5 of 13 from 14-31 px, 4 from over 83 px).
 - **The forecast runs on the drawn instance before the key.** "Will miss" or "unsure" is drawn again. **No miss is ever played on purpose:** the user's own rate runs from 2 % (K3) to 13 % (K2, K4) between recordings of one day - it is no number to copy, and what the world leaves is reported beside that range.
 - **No stop is added.** The walk key stays down from the decision through the take-off; whether we stood before a move follows from what Combat was doing (the user stands before 17-28 % of moves, before a drop 18 % on Line 1 and 57 % on the Swamp: the map's, not the hand's).
 - **Down:** a drop where we are or a fall off the end, by the price (the user: 519 against 29 ladders on REF); a ladder down is left by a jump (58 of 59), never climbed to its foot; a leap never with down held. **On a rope:** up held and nothing else - a buff's cast holds the climb, so the Buff goal casts before or after (PLAN-utility's lull rule).
@@ -343,60 +345,9 @@ Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-2-1.md` (5
 **CLOSED 2026-12-24.** The body's own exam 152 of 156 = 97.4 % (the row: 96). MV-1's forecast again at its own fill: ten medians of ten inside. The simulator's exam, each hunt at its own census's fill: 6 of 10 as first read; 7 of 10 with the game's camera measured (the least the rule takes; hunt 1 8 of 10), already walking 0.60 and 0.30 - counted as passed by the user. Each character's blows a kill as recorded. Combat's references recorded again. The suite: 1 of 1,820 fails, on `dev` too; `bot speed` 15.2 ms, not moved.
 
 ## Step MV-2, session 2 (2026-12-24): BUILT. Every row of the gate MET but one: Line 1's description of the take-off does not cover Ant Tunnel IV - STOPPED for the planner, as the row says
-Built: `neuro/nav/links.py` (tests `tests/test_links.py`), `tools/nav/replay_links.py` (tests `tests/test_replay_links.py`), `styles/user.move.json` (the hand's seconds), two fields in config `Body` in a block of their own, one measured rule in `docs/game_rules.md` A6. `body.py` is unchanged but for those two names in its list. Nothing in `neuro/` calls `links.py` yet (MV-3 does). Outputs: `F:\dev\maple-corpus\work\movement-plan\mv2s2\` (`pool.txt` the tables, `one_description.txt`, `ways.txt`, a JSON a capture with every missing and wrong case).
+Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-2-2.md` (56 lines, sha256 350b809db5a3).
 
-**THE QUESTION FOR THE PLANNER: how is the take-off described?** The row can be read two ways, and they give two answers:
-- **The description MV-3 will fit - on REF and K1, that is on Line 1 (M8) - does not cover Ant Tunnel IV:** 0.22 of the window off for ropes, 0.28 for jumps up, 0.20 for leaps (K4, M1 and M2 alike: not one evening's). The Swamp and Henesys Hunting Ground II are within 0.15. Read so, the row is missed; this session stopped on this reading.
-- **Some one description of all four maps exists:** the middle between the maps' extremes is at most 0.14 off any of them (ropes 0.11). But it is fitted on K4 and N5, on which MV-3 grades the take-off's spread, which M8 forbids.
-
-| p10 / p50 / p90, 0 = the window's end reached first, 1 = the far one (n) | Line 1 | Ant Tunnel IV | Murky Swamp II | HHG2 | Line 1's off by at most |
-|---|---|---|---|---|---|
-| a rope jumped at | 0.36 / 0.62 / 0.86 (567) | 0.13 / 0.48 / 0.79 (172) | 0.35 / 0.60 / 0.83 (77) | 0.28 / 0.49 / 0.87 (14) | **0.22** Ant, 0.03, 0.14 |
-| ... the same in px before the window's far end | 12 / 32 / 53 | 17 / 37 / 60 | 13 / 33 / 54 | 10 / 37 / 53 | 0.10 of the window, 0.02, 0.07 |
-| a jump up | 0.11 / 0.34 / 0.79 (317) | 0.39 / 0.51 / 0.81 (20) | - | 0.12 / 0.39 / 0.69 (43) | **0.28** Ant, 0.10 |
-| a jump off or across | 0.19 / 0.62 / 0.89 (122) | 0.26 / 0.55 / 0.77 (19) | 0.34 / 0.75 / 0.89 (26) | 3 cases | 0.12, 0.15 |
-| a drop | 0.11 / 0.52 / 0.87 (387) | 0.16 / 0.49 / 0.79 (96) | 0.18 / 0.56 / 0.84 (19) | 0.15 / 0.50 / 0.78 (16) | 0.08, 0.07, 0.09 |
-| a leap | 0.12 / 0.51 / 0.92 (160) | 0.06 / 0.42 / 0.72 (45) | 9 cases | 2 cases | **0.20** Ant |
-
-What the units did settle: the Swamp's and Line 1's ropes, 78 and 58 px in the evidence, are one description in the window (0.60 and 0.62). What the numbers suggest, not built: **a rope is described by the px before the window's far end** (its last good point: the user jumps as late as a rope allows, and Ant Tunnel IV's window is shorter at its near side, 71 px against 84); jumps up are not (their windows are 46 to 216 px wide). The jump up on Ant Tunnel IV rests on 20 cases, the leap on 45. The spread of a percentile there is 0.03 (ropes, bootstrap).
-
-**The gate** (the amendment, section 8), pooled over REF's second half, K1, N5, K2, H2 (MV-1's run without 180-253 s), K3, K4, JJ2, each with its own recorded facts; by capture in that order:
-
-| Row | Needed | Pooled | By capture |
-|---|---|---|---|
-| The user's moves that have a link | 96 % | **97.6 %** (3,067 of 3,144) MET | 98.8 / 98.4 / 96.8 / 96.4 / 98.0 / 98.0 / 98.2 / 87.5 |
-| The take-off inside its window | 95 % | **96.7 %** (2,022 of 2,091; 95.7 with no slack) MET | 98.3 / 97.8 / 96.6 / 95.4 / 98.1 / 96.0 / 97.8 / 80.9 |
-| The ground of drops | 97 % | **99.1 %** (440) MET | 99.1 / 99.1 / 100 / 98.6 / 100 / 100 / 100 / 4 of 5 |
-| ... of falls | 95 % | **98.4 %** (245) MET | 98.9 / 100 / 100 / 98.1 / 7 of 8 / 8 of 8 / 0 of 1 / 100 |
-| ... of running jumps | 93 % | **95.5 %** (581) MET | 97.9 / 97.3 / 100 / 91.5 / 96.2 / 100 / 94.7 / 82.6 |
-| Price, jumps, drops, falls: median error | 0.03 s | **0.010 s** (1,260; p90 0.028) MET | 0.010 / 0.009 / 0.012 / 0.012 / 0.013 / 0.011 / 0.008 / 0.016 |
-| Price, ropes, the three new kinds among them | 0.10 s | **0.021 s** (793; p90 0.257) MET | 0.016 / 0.019 / 0.024 / 0.021 / 0.028 / 0.046 / 0.050 / 0.021 |
-| Real rope misses called "miss" or "unsure" | 27 of 31 | **28 of 31** MET | K1 5 of 6, K2 11 of 12, K3 1 of 1, K4 9 of 10, N5 2 of 2 |
-| Real catches called so | 8 % at most | **4.3 %** (31 of 723) MET | session 1's captures |
-| Floors, ropes told 2 frames after the take-off | 96 % each | **98.5 / 97.9 %** MET | session 1; `body.py` not changed |
-| False flags, dead keys, throws, the delay, holes | the step's row | MET | session 1's report, not run again |
-| A way between all grounds with spawn points | all | **none missing** MET | five maps, Neuralz, JJ2, Beeperz with and without Haste, the final state |
-| A rebuild | 5 s | **1.7 s at most** MET | Line 1 1.7, Ant Tunnel IV 1.4, Transfer Area 1.2, HHG2 0.7, the Swamp 0.4 |
-| The tick's p99 while it runs | does not move | **39.5 -> 39.9 and 39.9 -> 40.5 ms** in two runs, as much as between the runs: MET | 836 ticks a side in turn, one rebuild after another without a pause; the median 16.4 -> 17.6 ms |
-| One description of the take-off | within 0.15 | **0.22 on Ant Tunnel IV: MISSED** | above |
-
-**How it was counted.** The moves are the first wave's steps with mv_f2_graph's corrections; "has a link" is its rule (kind and side, within 8 px of the window). "Inside" allows what a recording cannot tell, one pixel and one frame's walk (3.5 px), fixed before the numbers were seen. A step between two nodes of ONE ground is no move and is left out (70 on K3, 9 on JJ2); so is a throw by a mob (7). **JJ2 is low because of a rule of this plan:** half of Perion Street Corner's ropes (16 of 28) have no floor at their top, the user hangs on them in passing, and no link goes there (8 of its 13 missing moves; one more on N5's rope -8). Most of the others are two moves merged by a hole in the track. K2's jumps are the weakest (91.5 %): its two crossing ramps.
-
-**The missed ropes' lists of K1 and K2 cleaned** (read off `G2\sheet_missed_K1.png`, `_K2.png`; `replay_body.NOT_REAL`): K1 476.46 and 1028.15 and K2 1630.61 were caught and left by a leap at once, K2 1130.00 was a mob's hit. What is left is "G again"'s 6 and 12. Two of those are arguable (K1 526.85, K2 957.86); both stay in and both count against the model (without them 28 of 29).
-
-**The price, by kind** (median / p90 of the error, signed median): a jump 0.011 / 0.028, a drop 0.009 / 0.022, a fall 0.013 / 0.057, a rope up 0.017 / 0.095 (580); **taken standing 0.056 (5 cases), left by a jump 0.040 / 0.401, -0.006 (131), taken downwards 0.193 / 0.347, +0.092 (77): alone this last kind would miss 0.10 s.** On the way down the user first lets go of `down` (a leap is refused with it held) and takes 0.09 to 0.63 s for it: the constant 0.29 s is REF's median of 12. By the distance a rope is jumped at from: under 70 px 0.014, signed -0.002; 70-85 px 0.025, -0.004 (was -0.16 s); beyond 0.050, 0.000 (was -0.35 s). The slowest tenth: ropes 0.127 / 1.219 (the user stops climbing), the others 0.010 / 0.027.
-
-**What is not as V9 has it, and why:**
-- **The key's delay is no part of a link's price.** V9's constants hold it (a jump 0.121 s). The walk and the climb go on while the next key is under way, so a way of five links would count it five times (a rope left by a jump came out 0.09 s too dear). The constants are now without it, REF's first half: a jump 0.023, a drop 0.058, a fall 0.049, a rope caught 0.020, a leap 0.052, taken standing -0.019 (2 cases), down with its letting go 0.288; whoever uses `Table.secs` adds the run's own delay once.
-- **A rebuild runs in a child process, a worker thread only waits for it.** The same build in a thread moved the tick's p99 from 39.2 to 62.0 ms (Python's lock).
-- **No drop within 22 px of a rope that begins at our floor:** `down` takes the rope there. The user's play confirms it: within 18 px the rope 85 times of 86, beyond it a drop 17 of 18 (now in `docs/game_rules.md` A6).
-- **A landing that slides off the floor's end** (0.44 of the speed is left: 2.7 px) is in the window but not in `sure`, the part a take-off may be planned in; so is a rope 15-25 px behind the flight (V8's "unsure").
-
-**For MV-3:** `Net.find / fly / price`, `Table.secs(node, x)` (25-75 us) and `Table.way`, `Nets.follow(motion)` each tick; a link has its window at the full walk, `stand` its twin from a stand, `sure` the part to draw in. The table takes off 5 px inside `sure` at least; it knows no description of the take-off yet. A higher jump is slower up stairs (each hop 0.15 s longer in the air): on Henesys Hunting Ground II the final state needs 10.5 s for a way of fifteen hops that Neuralz does in 8.7.
-
-**Tests:** 58 new ones, all green; each named fault of V9 has its own, seen first in the old net on the same made-up map (Ant Tunnel IV's four deep drops too). The flight is held against `body.Body` on 500 random take-offs a map, five maps, with and without Haste. The whole suite, run in parts beside the Rest session's simulator: 11 of the real-time tests failed under that load; alone 9 pass, and the two of `test_window.py` (`..._moved_window_...`, `..._wrong_size_...`) pass and fail by turns, on the commit before this one as well. `bot speed`: a tick 15.5 ms (session 1: 15.2), not moved - nothing the live bot runs was changed.
-
-**Where the step stands.** Built, tested, committed and pushed. Open: the planner's word on the take-off's units (above); nothing of this session is left to run. The status block is the manager's.
+**CLOSED 2026-12-24.** Pooled: moves that have a link 97.6 % (the row: 96), take-off inside its window 96.7 (95), the ground of drops / falls / running jumps 99.1 / 98.4 / 95.5 (97 / 95 / 93), prices 0.010 s for jumps, drops and falls (0.03) and 0.021 for ropes (0.10; ropes taken downwards alone 0.193), real rope misses told 28 of 31 (27), catches called misses 4.3 % (8), a way between all grounds, a rebuild 1.7 s (5), the tick not moved. **MISSED: one description of the take-off, 0.22-0.28 on Ant Tunnel IV (0.15) - settled by the user's word, "Decisions in force".** `bot speed` 15.5 ms, not moved.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
@@ -410,49 +361,37 @@ What the units did settle: the Swamp's and Line 1's ropes, 78 and 58 px in the e
 
 ## Session prompts (ready to paste, in the order they run; each ends with the `handoff` skill)
 ```text
-Movement, step MV-2, session 2 (the links and the prices; Opus, xhigh; no live run). Session 1 is closed and the
-simulator is passed. Worktree .claude/worktrees/movement-build (python:
-C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe). Beside you a session builds PLAN-utility's step 5 (Rest) in
-.claude/worktrees/rest-build: touch nothing there, do not merge it, and keep out of neuro/brain/utility/. You share only
-config.py and docs/game_rules.md: add your lines there in a block of their own. At most 4 worker processes while its
-simulator runs; take a speed number only when nothing heavy runs.
+Movement, step MV-3 (the new mover; Opus, xhigh). Needs rest-build (PLAN-utility's step 5) finished and merged into
+movement-build. Worktree .claude/worktrees/movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
+PLAN-motor is DONE and has no manager: the Motor's new gestures and motor.Expect's three rules (V10's last bullet) are
+yours, and your report here is their record.
 
-Read PLAN-movement.md: the status block, "Decisions in force", "Words", V8, V9, the stop rules, "The amendment of
-2026-12-23" (MV-2's second line in section 8), MV-2's row, and in the evidence only "F. The graph", "F again", K3's and
-K4's F and G bullets (the rules table is under K4's G) and N5's F and G. docs/plans/movement/step-MV-2-1.md: only "2. The
-body model" and the last section on MV-1's gate. docs/game_rules.md A1-A7; the docstrings of neuro/nav/body.py and
-tools/nav/replay_body.py (built: use them); neuro/nav/navmap.py (kept as it is for brain v2 and goto), track/graph.py
-and facts.py; tools/nav/mv_f_price.py, mv_f2_graph.py, mv_f2_rope.py, mv_f2_traps.py (the prototypes: reference).
+Read PLAN-movement.md: the status block, "Decisions in force", "Words", V7-V11, V13, the stop rules, "The amendment of
+2026-12-23" (MV-3's line in section 8, section 11), MV-3's row, and in the evidence "E. How moves are made" (both), "E
+again", K3's and K4's E bullets and N5's E and H. docs/plans/movement/step-MV-2-2.md: "The question", "What is not as V9
+has it" and "For MV-3"; step-MV-2-1.md: sections 3 to 6 and the last (the simulator, its tools, its weak spots).
+PLAN-motor.md E3-E5 and E7; neuro/motor/ (gestures.py, library.py, motor.py); the docstrings of
+neuro/brain/utility/combat.py, where.py, way.py, rest.py, nav/links.py and nav/body.py; tools/nav/mv_e2_repeat.py and
+mv_e2_lib.py (reference).
 
-Build nav/links.py and tools/nav/replay_links.py. Every number is a rule of the game in config `Body` with its line in
-docs/game_rules.md, or a fact of the character (stop rule M2); fitted on REF's first half only (M8). Tests first. No drop
-link onto a floor more than 600 px below (`Body.drop_deep_px`; the user: "No doesnt work"), a named test as for the
-no-drop floors; the old net's four on Ant Tunnel IV are 313>363, 350>148, 231>16, 313>89.
+Build brain/utility/mover.py, the Motor's anchored jump, leap and held jump key, `go`'s time from the links' table, the
+choice before the body is free, the body model in the hunt with the switch that only logs; delete MV-1's adapter; the
+changes of side after a last kill must fall (section 3's price). The style's take-off description, fitted on REF and K1
+(M8): a rope by the distance back from the window's last good point, kept as seconds of walk; every other kind by its
+share of the window ("Decisions in force"). The mover takes a rope and a height as a goal, ends there still, and passes
+PLAN-utility step 5's tests. Tests first, each seen failing.
 
-Gate: section 8, pooled over the recordings with MV-1's recorded run (20261224_094232_card#0, without 180-253 s) among
-them, a table per row in the plan, by capture beside it. Session 1 already has the body's rows (floors 98.5 %, ropes
-97.9 %, false flags, delay, holes): state them, run them again only if you change body.py. Open there: the real rope
-misses are 34 of 39 with K1's and K2's lists not cleaned; clean them as "G again" did, then grade the row's 27 of 31. A
-gate missed: stop with the numbers; the take-off row "one description": if it fails, stop for the planner. Numbers into
-the plan under "Step MV-2, session 2"; commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours. End
-with the handoff skill.
-```
-```text
-Movement, step MV-3 (the new mover; Opus, xhigh). Needs MV-2 closed, rest-build (PLAN-utility's step 5) merged in, and PLAN-motor's manager told of the new gestures
-and the three rules of motor.Expect (V10's last bullet). Worktree movement-build. Read PLAN-movement.md: the status
-block, "Decisions in force", "Words", V7-V11, V13, the stop rules, "The amendment of 2026-12-23" (MV-3's line in section
-8, section 11), MV-3's row, and in the evidence "E. How moves are made" (both), "E again", K3's and K4's E bullets and
-N5's E and H; PLAN-motor.md E3-E5 and E7; neuro/motor/ (gestures.py, library.py, motor.py), brain/utility/combat.py's
-docstring, the code of MV-1 and MV-2; tools/nav/mv_e2_repeat.py and mv_e2_lib.py (reference). Build
-brain/utility/mover.py, the Motor's anchored jump, leap and held jump key, `go`'s time from the links' table, the choice
-before the body is free, the style's take-off description (fitted on REF and K1: M8), the body model in the hunt with
-the switch that only logs; delete MV-1's adapter; the changes of side after a last kill must fall (section 3's price).
-Tests first. The gate in its order: tests; the simulator (every kind of link, then new against old on Line 1, the old
-side from MV-2's last commit); the take-off's spread; the forecast of the live runs written into the plan; then live,
-the user watching: Neuralz on Henesys Hunting Ground II, 3 minutes with the model only logging, then ROAM 15. Then ask
-the user for Beeperz on Line 1, roam, 20 minutes (without their word Neuralz 15 more). These hunts run with --no-rest.
-The mover takes a rope and a height as a goal, ends there still, and passes PLAN-utility step 5's tests; that step's 12
-live minutes (its "Step 5", home utility-build) run right after Neuralz's hunts. No platform-mode run. A gate missed: stop.
+The gate in its order: tests; the simulator (every kind of link, then new against old on Line 1, the old side from the
+last commit before yours); the take-off's spread (Q8's recording of Ant Tunnel IV among the graded ones if it is in the
+bank: it is the clean test of the rope's unit; grade it, never fit on it); the forecast of the live runs written into the
+plan; then live, the user watching: Neuralz on Henesys Hunting Ground II, 3 minutes with the model only logging, then
+ROAM 15. Then ask the user for Beeperz on Line 1, roam, 20 minutes (without their word Neuralz 15 more). These hunts run
+with --no-rest. PLAN-utility step 5's 12 live minutes (its "Step 5", home utility-build) run right after Neuralz's hunts.
+No platform-mode run. A gate missed: stop with the numbers, no workaround.
+
+If your context runs short, hand over after the tests or after the simulator's rows, with "Where the step stands" in the
+plan. Numbers into the plan under "Step MV-3"; commit PLAN-movement.md alone; the status block and HANDOFF.md are not
+yours. End with the handoff skill.
 ```
 ```text
 Movement, step MV-4 (holding the ground and the idle moves; Opus, high). Needs MV-3 closed and Beeperz's recording on
