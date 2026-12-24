@@ -35,9 +35,11 @@ from neuro.config import Body as Rules  # noqa: E402
 from neuro.nav.body import AIR, ROPE, STAND, Body, Delay, Follow, KeyLog, Motion, Terrain, forecast  # noqa: E402
 
 LEFT_OUT = {"H2": ((180.0, 253.0),)}
-# the missed ropes that are real, read off the tracks and the keys (PLAN-movement "G again": the lists of K1 and K2 were not clean): the rest of
-# those lists is no miss of ours. A capture not named: its whole list
-NOT_REAL: dict = {}
+# the entries of the first wave's lists of missed ropes that are no miss, read off the tracks and the keys (G2/sheet_missed_K1.png, _K2.png): the
+# rope caught and left by a leap at once (K1's two; K2 1630.61 at the rope's foot), a mob's hit in the flight (K2 1130.00). What is left on K1-K4
+# and N5 = the 31 of PLAN-movement ("G again"). Two of them are arguable and stay in: K1 526.85 (up still down from a climb, a jump-shot
+# away from the rope), K2 957.86 (up let go as the rope came into reach)
+NOT_REAL = {"K1": (476.46, 1028.15), "K2": (1130.0, 1630.61)}
 
 
 class Rec:
@@ -142,8 +144,8 @@ def ends(r: Rec, i0, i1, listed=False) -> dict:
         false_miss += kind == "rope" and (q.place != ROPE or not q.sure)
         if not good:
             wrong.append([round(float(r.T[k]), 2), kind, q.place, q.node, int(r.node[e]), round(q.x - float(r.x[e])), q.sure])
-    miss = [m for m in r.ev["missed"] if i0 <= np.searchsorted(r.T, m["t"]) < i1 and r.ok[min(np.searchsorted(r.T, m["t"]), r.n - 1)]
-            and round(m["t"], 2) not in NOT_REAL.get(r.name, ())]
+    miss = [m for m in r.ev["missed"] if i0 <= np.searchsorted(r.T, m["t"]) < i1 and round(m["t"], 2) not in NOT_REAL.get(r.name, ())
+            and not any(p <= m["t"] <= q for p, q in LEFT_OUT.get(r.name, ()))]
     told = []
     for m in miss:
         i = im = int(np.searchsorted(r.T, m["t"]))

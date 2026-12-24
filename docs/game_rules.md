@@ -183,6 +183,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   replaced: from speed 0).
 - **The next floor must be at most `Body.drop_deep_px` 600 px below, else down + jump does nothing** - HC's rule (below), **confirmed by the user,
   2026-12-24** ("No doesnt work", asked about a floor more than 600 px below); no case on footage, the exact limit not measured.
+- **Beside a rope's top down takes the rope, so down + jump does not drop us there - measured (PLAN-movement MV-2, session 2):** with a rope that
+  begins at our floor within 18 px the user's down + jump (or down) took it 85 times of 86, from 18 to 40 px away it dropped past 17 times of
+  18 (seven captures; the one within: down 0.022 s before the jump key). The link builder makes no drop within `Body.rope_ground_px` 22 px.
 - **HC:** allowed when another foothold lies under the one we stand on and **less than 600 px below it**
   (`FootholdTree.cpp:205-221`, the flag `enablejd`). Pressing jump with down held, while walking or lying down,
   moves the feet 1 px under the platform and starts a fall from speed 0 (`PlayerStates.cpp:154-160, 246-257`).

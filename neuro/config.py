@@ -694,6 +694,10 @@ class Body:
     delay_rms_px: float = 1.5       # px: a level jump counts when its parabola fits this well ...
     delay_looks: float = 0.7        # ... and this share of the flight's looks saw us
     delay_most_s: float = 0.25      # s: a take-off later than this after the key is not that key's
+    # ---- the link builder's (neuro/nav/links.py, PLAN-movement MV-2 session 2) ----
+    link_px: float = 10.0           # px: a take-off window narrower than this is no link
+    link_edge_px: float = 5.0       # px inside its window's ends: where a way counts on a take-off (a look's walk, the delay's
+                                    # error and the tag's together)
 
 
 @dataclass

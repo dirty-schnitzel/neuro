@@ -43,7 +43,7 @@ STAND, AIR, ROPE = 0, 1, 3              # the tracker's own numbers (track/graph
 MOVES = ("left", "right", "up", "down", "jump")
 # config `Body`'s fields that are the model's own and no rule of the game
 OURS = ("step_s", "unsure_px", "spread_s", "flag_px", "flag_looks", "seat_looks", "seat_s", "blind_s", "hidden_s", "pull", "pull_v", "feet_px",
-        "delay_n", "delay_rms_px", "delay_looks", "delay_most_s")
+        "delay_n", "delay_rms_px", "delay_looks", "delay_most_s", "link_px", "link_edge_px")
 INF = math.inf
 EPS = 1e-9                              # s and px of rounding slack
 OUT = 1e-6                              # px past a floor's end where a fall off it begins
