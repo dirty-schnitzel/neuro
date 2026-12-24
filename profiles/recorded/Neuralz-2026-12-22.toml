@@ -3,7 +3,9 @@
 # 2026-12-23 ("Neuralz has Keen Eyes level 1, this was not updated in the toml, the rest are accurate").
 
 [recorded]
-captures = ["20261222_235309_card#0"]      # Henesys Hunting Ground II, 11.4 min
+captures = ["20261222_235309_card#0",      # Henesys Hunting Ground II, 11.4 min
+            "20261224_094232_card#0"]      # the same map, the bot's hunt 2 of PLAN-movement MV-1, 15.4 min: profiles/Neuralz.toml
+                                           # of that day holds the same values
 
 [character]
 name = "Neuralz"

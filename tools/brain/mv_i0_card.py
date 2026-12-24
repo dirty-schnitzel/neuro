@@ -49,10 +49,12 @@ SCENE = Path(r"C:\Users\Yoav\dev\neuro\assets\scene")
 OUT = WORK / "movement-plan" / "I0"
 LIB = OUT / "lib"
 CARD = {"K1": "20261222_163004_card#0", "K2": "20261222_173034_card#0", "K3": "20261222_205124_card#0",
-        "K4": "20261222_230306_card#0", "N5": "20261222_235309_card#0"}
+        "K4": "20261222_230306_card#0", "N5": "20261222_235309_card#0",
+        "H2": "20261224_094232_card#0"}          # MV-1's hunt 2: the BOT's play (utility brain), Neuralz on N5's map
 # N5 is another character: Neuralz, a thief (Lucky Seven 9: 10 MP; the claw's attack speed 5, no Booster; Nimble Feet on
 # `home`, 30 s, takes Haste's place in every library: C.buff["haste"], cap.facts(("Haste",)))
 THIEF = {"N5": dict(cost=10, tier=5, haste_key="home", haste="Nimble Feet", haste_s=30.0, reach=250, plain="q")}
+THIEF["H2"] = THIEF["N5"]
 # The reach: the profile gives 200, the footage 250 = Keen Eyes at level 1 (mv_i0_reach.py), so N5's profile gets that skill here
 # THIEF's plain throw is on another key: Cap gives its presses under `c`, Beeperz's plain throw, which every library knows (the
 # real `c` presses, 3 on N5, are dropped); mv_a_lib.R (400 px, the reach in `shootable`) is the thief's while its A is built.
