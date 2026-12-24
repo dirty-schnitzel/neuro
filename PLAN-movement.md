@@ -3,18 +3,22 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-23 23:49
-- **Now:** MV-1 (several floors live, on the old mover) - built, its 5 arena misses ACCEPTED (the user, 2026-12-23); amended ("The amendment of 2026-12-23"). Its rest waits to start: four repairs, the forecast, the live run
-- **Running:** nobody (the old MV-1 executor can be closed)
-- **Waiting on the user:** 1. start MV-1's rest, then its live run (about 45 min) 2. footage: Beeperz on Ant Tunnel IV, 20 min, before MV-4 (Q8) 3. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
-- **Blocked by:** nothing; MV-3's run on Beeperz: the tracker's pet-tag fix
-- **Needs:** MV-1's live run: the second PC, the capture card, `neuro play`, Neuralz on Henesys Hunting Ground II, the user watching
-- **Next:** MV-1's rest (Opus, high; "Session prompts"), then MV-2 in two sessions; beside them the pet-tag fix (its prompt is there too)
-- **Touches other plans:** PLAN-tracker (the pet's tag taken for ours: before Beeperz's run in MV-3; V14), PLAN-motor (three walk-key faults fixed in MV-1; `motor.Expect`'s rules, new gestures), PLAN-utility (B3 / B5 / B6; Combat's one-floor references recorded again in MV-2's first session), PLAN-card-hunt, PLAN-dashboard step 9 (V14); `profiles/`; `docs/game_rules.md`
-- **Done:** the measurements and the plan ("Evidence 1-3"; outputs `F:\dev\maple-corpus\work\movement-plan\`). No step closed yet (reports: `docs/plans/movement/`)
+- **Updated:** 2026-12-24 18:00
+- **Now:** MV-1 CLOSED 2026-12-24. MV-2's first session (the simulator, the body model) waits to start
+- **Running:** nobody
+- **Waiting on the user:** 1. start MV-2's first session 2. label MV-1's fourteen clips in a few days (no gate) 3. footage: Beeperz on Ant Tunnel IV, 20 min, before MV-4 (Q8) 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
+- **Blocked by:** nothing
+- **Needs:** MV-2's first session: the GPU once, for hunt 2's kept replay
+- **Next:** MV-2's second session (Opus, xhigh; "Session prompts") with PLAN-utility's step 5 (Rest) beside it, both after the first session closes; then MV-3
+- **Touches other plans:** PLAN-utility (step 5, Rest: merged here before MV-3, its live minutes in MV-3's session; Combat's one-floor references recorded again in MV-2's first session; B3 / B5 / B6), PLAN-tracker (`pet-tag` merged here by MV-2's first session; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
+- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force
+- **MV-1 is CLOSED (2026-12-24; `docs/plans/movement/step-MV-1.md`).** The user on the live run: "that is seriously impressive for step 1, I could barely tell the differnce with a human, we are 100% in the right direction". Accepted misses: Combat's one-floor references are 0.842 / 0.195 / 0.188 until MV-2's first session records them again; the 71.6 s on a small step were the lost name tag's.
+- **The simulator is NOT PASSED (the user, 2026-12-24: "decisions both accepted, simulator not passed until mv-2").** It had 5 of 10 measures inside where 7 are needed; the likely cause, not proven as the whole one, is that the map held fewer mobs than on N5. MV-2's first session takes the census, corrects the map's fill and reads hunts 1 and 2 again; the 44 live minutes of the amendment's section 4 ("If it fails") are decided then, by the user. Until it passes no later step rests on it.
+- **PLAN-utility's step 5 (Rest) was written again and APPROVED by the user on 2026-12-24, and changes this plan:** it runs after MV-2's first session, beside the second, on its own branch `rest-build`, merged here before MV-3; `linger` never hangs on a rope (a long hang is a rest: V6); the exam's reader leaves out looks whose goal is `rest`; MV-3's mover takes a rope and a height as a goal, ends there still with no key down, and passes step 5's tests; MV-3's and MV-4's gated hunts run with `--no-rest`, MV-5 with rests on; step 5's 12 live minutes run inside MV-3's live session; stop rule M5 does not count the way to a resting place.
+- **For later, outside these steps (the user, 2026-12-24):** our name tag lost on the ladder at the right end of floor 132 (the tracker's: hunt 2's recording, frames 11006 to about 15035); short stalls after landing on boxes and platforms by mistake ("I will refine it later"). For PLAN-card-hunt: the capture card sped up by itself to 62.65 frames a second between two hunts and the guard refused, rightly; the remedy is to replug its USB cable. The recording `20261224_102446_card` must not be used for timing.
 - **The amendment is ACCEPTED (the user, 2026-12-23: "all accepted", "You may write the amendment"), and with it MV-1's five arena misses.** It came from a second opinion on this plan; what binds is the section "The amendment of 2026-12-23" and the rows, stop rules and prompts below, already changed to it. What it changes in short: four repairs before the first live run; that run is also the simulator's exam, its forecast written down first; MV-2 without live minutes, in two sessions; MV-4 in two parts; MV-5 without the hour at likeness 0 and the two reported maps; 185 live minutes instead of 325. The reasons and the sixteen changed decisions one by one: `F:\dev\maple-corpus\work\movement-plan\review\AMENDMENT-movement.md`, section 6.
 - **APPROVED (the user, 2026-12-23: "Plan approved"), with the answers to Q1-Q8 ("The user's answers", below).** Accepted with it: the order with PLAN-utility's steps; at likeness 1 the bot follows the user's habit and may cost kills on empty maps (simulated, not proven); platform mode's EXP is reported, not gated.
 - **MV-1's adapter stays (the user, 2026-12-23: "I accept keeping it").** It is scaffolding, deleted in MV-3, and no A/B switch: `travel.Travel` presses keys through a driver's `hold` and `tap`, the utility brain only through the Motor; the first live run then tests the chooser and gives the "before" of the walking measures (since the amendment: its hunt 1, with three of the four repairs in). The alternative (MV-2 first, MV-1 and MV-3 as one step) was offered and not taken.
@@ -40,7 +44,7 @@
 ## In short
 1. **Where to go is the user's own rule in two tiers:** "I target clusters of nearby mobs ... if there are none I travel to a known platform where there should be". The bot goes to a place with a live mob IN VIEW, the nearest weighing more than the richest; only when no live mob is in view does it go by what it believes has come back out of sight. A shot on offer always beats going; a mob it has hit and can still reach is never left. With one set of numbers this lands on the user's structure on Line 1, the loaded Ant Tunnel IV, the Swamp and platform mode in simulation (V3; "D again").
 2. **The casts a kill never enter where to go.** They enter through the shot (the blows of the target's own kind) and through staying (the toughest kind in reach), per kind, with no number per map (V7; S).
-3. **Platform mode is a rule about the candidates:** only marked places are gone to. With the marks empty the bot does what the user does - paces the platform, changes to another marked place, stands for a short wait, hangs on the rope for a long one - and never leaves on its own (V5, V6).
+3. **Platform mode is a rule about the candidates:** only marked places are gone to. With the marks empty the bot does what the user does - paces the platform, changes to another marked place, stands for a wait - and never leaves on its own (V5, V6).
 4. **The bot knows only the screen and what it remembers** (V1); the unseen is a belief the run itself calibrates (V4).
 5. **Movement is replaced under the graph:** a body model (the game's rules, the character's facts) forecasts every jump and rope catch before the key, builds the links with their take-off windows and prices, shows a failure within a quarter of a second, measures the key-to-picture delay itself, and stands in for the tracker for up to a second while our tag is hidden (V8-V10).
 6. **A move is the Motor's gestures:** the take-off drawn inside the link's window from the user's spread, the whole recorded instance with it, no added stop, no miss played on purpose (V10).
@@ -53,7 +57,7 @@
 - **Place:** a stretch of one ground at most one reach long (a ground of length L is cut evenly into ceil(L / R) stretches). A mob **can be shot from** a place when the star's band from some standing point of it reaches the mob - by the mob's x and y, never by its node.
 - **Marks; home:** the graph nodes the user marked (F9, `--area`); a marked node marks its whole ground; home = the places of the marked grounds. Roam = no marks = every place.
 - **Seen; believed:** a live mob in the picture now; the mobs expected at a place that is out of view (V4).
-- **`go`; `linger`:** the two options this plan adds to the Combat goal - go to a place by a way; stay with nothing to shoot (pace, change over, stand, hang).
+- **`go`; `linger`:** the two options this plan adds to the Combat goal - go to a place by a way; stay with nothing to shoot (pace, change over, stand; never a hang on a rope: that is the Rest goal's).
 - **Way; link; window:** a route over the grounds; one move of it (a jump up / across / off, a drop, a fall, a rope move); the range of take-off points (x, speed) from which the body model says the link's flight lands or catches.
 - **Body model:** our character moved by the keys under the game's rules with the character's facts (V8). **A flag:** the model and the tracker more than 10 px apart on two looks running. **The delay:** the time from a key to its effect in the picture, measured by the run.
 - **A hole:** a stretch with our tag not seen.
@@ -122,10 +126,10 @@ Every option is scored inside PLAN-utility's two tiers (its B4, B5); there is no
 
 ### V6. `linger`: nothing to shoot
 - Offered always; worth = the EXP of the births believed on this place within its length (r x free x its rounds); its time = its length. In roam it loses to any `go` with a believed mob (the user waits under 1 % of the play on K1-K3 and never stands for a mob too high - jumps and throws, or goes up: S). On the marks with nothing in view it wins.
-- **Its forms, drawn from the user's own instances by how long there has been nothing to shoot** (the style file: lengths in seconds, walks in units of the reach; K4): walk on along the place and turn back mid-platform (walks of p10 / p50 / p90 71 / 127 / 268 px); the same in running hops, the jump key held (37 idle hops in 22 runs, each a full running hop); change to another marked place (3-4 times a minute of empty time; 26 of the user's 144 changes were made with both platforms empty); stand (0.40 / 0.95 / 7.87 s); hang on the rope between two marked grounds (the long waits: 176 of the 238 s of pauses). The order seen: the last kill, a walk or a change, pacing, and after 2-8 s a stand or a hang.
+- **Its forms, drawn from the user's own instances by how long there has been nothing to shoot** (the style file: lengths in seconds, walks in units of the reach; K4): walk on along the place and turn back mid-platform (walks of p10 / p50 / p90 71 / 127 / 268 px); the same in running hops, the jump key held (37 idle hops in 22 runs, each a full running hop); change to another marked place (3-4 times a minute of empty time; 26 of the user's 144 changes were made with both platforms empty); stand (0.40 / 0.95 / 7.87 s). The order seen: the last kill, a walk or a change, pacing, and after 2-8 s a stand. **No hang on a rope (2026-12-24, with PLAN-utility's step 5):** the long hangs on K4 (176 of its 238 s of pauses) are rests and chat.
 - **Never:** an attack at nothing (0 presses), leaving the marks. **A hop in place** is rare in the user's play (1 of 37 idle hops; 0.2 % of the empty time) but no fault (they named jumping in place as human): reported, no gate (the amendment).
 - It can be left at any tick on the ground: a mob seen is answered by Combat after the hands' reaction delay.
-- **The Rest goal's seam** (PLAN-utility step 5): Rest takes `linger`'s rope - the user's long rests hang on a rope on every recording (13 of 26 rests and 924 of 1,113 s on REF; 4 of 7 on K1; 5 of 5 on K3).
+- **The Rest goal's seam** (PLAN-utility step 5, B10 as approved 2026-12-24): Rest finds its own safe place and does not take `linger`'s. A way takes a node and a position on it; for a rope the position is the height of our feet, and the way ends still, with no key down.
 
 ### V7. One goal, one body
 - `go` and `linger` are Combat's options, and the mover (V10) is Combat's hands for them. A `go` is made of legs; Combat's tier 2 decides again at every yield point of a leg - on the ground or on a rope, never in the air.
@@ -197,10 +201,10 @@ Every step: tests first (each seen failing on the code before it); its area's te
 | **MV-1** | **Several floors live in both modes, on the old mover.** `brain/utility/places.py` (grounds, places, "can be shot from": V2); `where.py` (the memory per place, the two tiers, the value with its price rule, "never left", the choice's habit with R's first fit in the style file, the margin, the belief with c and r, the round's clock: V1, V3, V4); `go` and `linger` as Combat's options (`linger` here only stands or walks on: its forms are MV-4's); the marks as a fence, `go` home, the dry-marks line (V5); an adapter that runs `travel.Travel` through the Motor's `tap` and `hold` and is deleted in MV-3 - it asks for a way with no fall links, no window under 10 px and no rope without a floor at its top (filters by kind and geometry, no node named), and a move that lands elsewhere re-plans from where it is and bans nothing; the decision log's rows for where (the candidates with their tier, gain, way, clearing, V, habit, u; c, r, the clock); `tools/brain/replay_where.py` (open loop at the user's cast ends). `moves.py`, `travel.py` and `navmap.py` are not changed. **BUILT 2026-12-23. Still to do (the amendment, sections 3, 4 and 9): the four repairs, the forecast, the live run, the fourteen clips** | **Tests:** a believed place is no candidate while a live mob is in view; the best place has V = 0 and any shot on offer beats every `go`; no `go` while a mob we hit can be shot from our ground; with marks - no `go` and no approach to an unmarked place, a shot from home at a neighbour's mob allowed, `go` home at once when off them; the choice is the highest u and only places within the margin are ever drawn (10,000 draws); the place kept under the margin; no change of place in the air; c moves toward found / expected, r is the births per free point of the last 5 rounds, the clock waits with no death; a flying kind is placed by x and y; Neuralz's, JJ2's, Beeperz's and the final state's facts give the same choice when the world is scaled to their own units. **Arena, as run on 2026-12-23** (480 runs of today's simulator): 5 misses, accepted; on one ground with no `go` on offer Combat's references of 2026-12-21 to the digit. **Open loop, information only:** done ("Step MV-1"). **Corrected simulator and live: the amendment, section 8**; every time off the marks and what began it is counted, a shot that carries us off them no longer fails the run; "home in time" = home again within the leash + the way's seconds + 15 s. **Like the user (reported beside N5's):** the 19 structure rows; the times on a small step that end on a long floor within the way's seconds + 5 s; first try by kind of move, ropes caught of tries; the ten portable features | high (the rest); Neuralz, Henesys Hunting Ground II |
 | **MV-2** | **The simulator, the body model, the links, the prices: all offline, in two sessions.** *Session 1, the simulator:* the corrections of `review\one-world\one_world.py` into `tests/` as the default, `nav/body.py` (the arena moves by it) with `replay_body.py`, the body's own exam on MV-1's recording, Combat's one-floor references recorded again, the forecast and the exam as repo tools. *Session 2, links and prices:* `nav/links.py`, `replay_links.py`, the offline rows. In detail: `nav/body.py` (the rules of V8 with config `Body`; the delay's estimate; the model as our position through a hole); `nav/links.py` (links by the flight with their windows, the prices with the three rope kinds fitted on REF, the seconds between places per facts state on a worker thread: V9); `tools/nav/replay_body.py` and `replay_links.py` (the grading of "G again" and "F again" as tools with tests) | **Offline, works on any character** - one code and one set of numbers on REF, K1-K4, N5 and JJ2, each with its own recorded facts; fitted only on REF's first half. **Pooled over the captures, MV-1's recorded run among them, wherever the amendment's section 8 says so; by capture reported.** *The forecast:* floors right for 96 % or more and ropes for 96 % or more of jumps two frames after the take-off, the tracker's false rope frames taken out of the truth as G did (today floors 96.7-99.5 %, ropes 97.5-100 %); of the 31 real rope misses of K1-K4 and N5, 27 or more called "miss" or "unsure" (today 24-25 called "miss"), and at most 8 % of real catches called so. *The expectation:* false flags at most 3.0 a minute at 30 looks on each capture, on the perceiver's position (today 0.9-2.6; on the tracker's reported); a real ignored jump key and a real held walk key flagged within 0.25 s of the picture in 93 % or more; real throws by a mob with 0.1 s or more to the landing flagged in 85 % or more. *The delay:* within 15 ms of the capture's own value after 20 level jumps in 95 % or more of the starts; both real steps (K2, K4) noticed within 20 jumps. *Holes:* made-up holes of 0.75 s with no hit usable in 85 % or more on each capture. *Links:* the user's real steps that have a link - 96 % or more (today by capture, K1-K4 and N5: 95.4 / 91.7 / 86.2 / 96.8 / 92.8); the user's own take-off inside the link's window for 95 % or more of the user's successful moves; the ground forecast right for 97 % of drops, 95 % of falls, 93 % of running jumps; a named test per fault (a far jump off, a fall's landing with the wall stubs under a floor's ends ignored, a rope caught from 110 px, the arc on a slope, a paper crossing, a rope to nowhere, a window under 10 px, a no-drop floor by Q7). *Prices:* |error| p50, pooled - at most 0.03 s for jumps, drops and falls (today 0.007-0.017), 0.10 s for ropes, the three rope kinds fitted on REF among them; reported: the slowest tenth, and the signed median by distance class (today -0.16 s at 70-85 px, -0.35 s beyond). *With the facts:* for the five maps the builder gives a way between every two grounds that have spawn points, with Neuralz's, JJ2's, Beeperz's (Haste on and off) and the final state's facts and no number changed; a rebuild takes 5 s or less and the tick's p99 does not move while it runs. **Like the user (reported):** the user's take-off in the window's own units on Line 1, Ant Tunnel IV, the Swamp and Henesys Hunting Ground II - does one description (p10 / p50 / p90) cover them within 0.15 of the window? If not: stop, the style's description of a take-off is the planner's to redo. **No live run** | session 1 high, session 2 xhigh; - |
 | **MV-3** | **The new mover.** `brain/utility/mover.py` (V10: legs, the take-off drawn in the window with its whole instance, the forecast and the redraw, no stop, the way down, flags and re-plans, take-offs while hidden); the Motor's jump anchored at a forecast x, the leap, the held jump key, and `motor.Expect`'s three rules (with PLAN-motor's manager); `go`'s time from V9's table; the next place chosen before the body is free and the walk carried through the last kill (V7); the style's take-off description fitted on REF and K1; MV-1's adapter deleted, and with it the old mover's loop on one link (the amendment, section 11); the body model in the utility hunt - every forecast, flag and the delay logged, and a switch with which it only logs (the first 3 live minutes) | **Tests:** every link kind as legs on a fake clock; a drawn take-off that the forecast calls "miss" or "unsure" is never played; no key event in the air but the gesture's own; a place changes only at a yield point; hidden over 1 s or after an HP change - no take-off; humanizing off is deterministic; nothing replayed verbatim. **Simulator and live: the amendment, section 8** - every kind of link landed, with the body as measured and with it varied; new against old on Line 1; the take-off's spread out of sample (the style fitted on REF and K1; graded on K4's two platforms and on Henesys Hunting Ground II); live ROAM only: Neuralz 3 min with the model only logging, then 15; on the user's word Beeperz, Line 1 <Area 1>, 20 (held against its own forecast: the simulator's exam for Line 1; the tracker's pet-tag fix first). **Reported:** no memory between take-offs on one link (|lag-1 correlation|; the user none) and the up key later with the distance; moves ended by a timeout; how fast a failed move is flagged; a way's seconds against V9's table; the ten portable features; the 19 structure rows; a move's seconds by kind beside the user's p10-p90 in own units; standing before a move; mistakes a play minute beside the user's 0.2-1.4 | xhigh; Neuralz, Henesys Hunting Ground II, then Beeperz, Line 1, on the user's word |
-| **MV-4** | **Holding the ground and the idle moves** - two parts (they keep the letters other plans use), each measured on the user's recordings first; both designs on one page, OK'd by the user once, then built: (c) the habit's new key - the kind of shot by the blows a kill of the target's kind, the staying by the toughest kind in reach - a refit of the style, with PLAN-utility's manager; (d) `linger`'s forms and Rest's rope (V6). *Not in this step (the amendment):* (a) the shot as a move's take-off and (b) the chords with a throw wait for what the clips show; (e) a flying kind gone to by its x and y waits for the tracker (V14). Optional: Combat's hand-over of a shot (section 8) | **Tests** per part. **Open loop, simulator and live: the amendment, section 8** (the open loop out of sample: S had 0.062, 0.087, 0.113 on K3, K4, N5; the staying share on each of K1-K4 and N5, over all casts and never by blow class). Live: Neuralz in platform mode 3 x 2 min; then on the user's word Beeperz, Ant Tunnel IV, the marks of Q3, 20 min. **Reported:** hops in place; changes of marked place a minute of the empty time (the user 3-4); the ten portable features; the kinds of shot by the target's blows | high; Neuralz, then Beeperz on the user's word |
+| **MV-4** | **Holding the ground and the idle moves** - two parts (they keep the letters other plans use), each measured on the user's recordings first; both designs on one page, OK'd by the user once, then built: (c) the habit's new key - the kind of shot by the blows a kill of the target's kind, the staying by the toughest kind in reach - a refit of the style, with PLAN-utility's manager; (d) `linger`'s forms: pacing, changing over, standing (V6; the rope is Rest's, PLAN-utility step 5). *Not in this step (the amendment):* (a) the shot as a move's take-off and (b) the chords with a throw wait for what the clips show; (e) a flying kind gone to by its x and y waits for the tracker (V14). Optional: Combat's hand-over of a shot (section 8) | **Tests** per part. **Open loop, simulator and live: the amendment, section 8** (the open loop out of sample: S had 0.062, 0.087, 0.113 on K3, K4, N5; the staying share on each of K1-K4 and N5, over all casts and never by blow class). Live: Neuralz in platform mode 3 x 2 min; then on the user's word Beeperz, Ant Tunnel IV, the marks of Q3, 20 min. **Reported:** hops in place; changes of marked place a minute of the empty time (the user 3-4); the ten portable features; the kinds of shot by the target's blows | high; Neuralz, then Beeperz on the user's word |
 | **MV-5** | **The two hard gates on Beeperz.** No new behaviour: the runs, their reading, the report. ROAM on Line 1 <Area 1>: 60 played minutes at likeness 1, the Buff goal on, the others' kills in view logged. PLATFORM MODE on Ant Tunnel IV (the marks of Q3): 30 played minutes at likeness 1. If the EXP gate is missed: 30 minutes at likeness 0 on Line 1, to find the cause | **EXP, the run measures on both maps and the clips: the amendment, section 8** (the same-map range: REF + K1 for Line 1; K4 + M1 + M2 for Ant Tunnel IV). **Reported:** platform mode's EXP beside K4's by 5-minute block with the spawn rate seen; the one-minute windows; the 19 structure rows; a classifier of the bot against the user beside its floor (0.88 on Line 1); the keys' likeness by PLAN-motor's table | high; Beeperz |
 
-**The order with PLAN-utility's steps** (its manager's to write in): MV-1; then MV-2 and MV-3 with PLAN-utility's step 5 (Rest) beside them - it touches other files and needs only V6's rope; MV-4; MV-5; then PLAN-utility's live 2b-2 and 2c, its steps 6 and 7; step 4 (Loot) last (the user, 2026-12-23).
+**The order with PLAN-utility's steps** (its manager's to write in): MV-1; MV-2's first session; its second with PLAN-utility's step 5 (Rest) beside it, merged here before MV-3 (the user, 2026-12-24); MV-3; MV-4; MV-5; then PLAN-utility's live 2b-2 and 2c, its steps 6 and 7; step 4 (Loot) last (the user, 2026-12-23).
 
 ## Stop rules
 PLAN-utility's ten hold in every step (a gate missed: stop with the numbers, no workaround; an agreement under its trivial rule; the brain's ms; a change needed in perception or the tracker: stop and ask; a death, a key left down, a stop the plan did not list; fitted on one capture, graded on another; a game rule found otherwise live; one live run at a time; the arena's EXP is never a result; no number of one character). This plan adds:
@@ -208,7 +212,7 @@ PLAN-utility's ten hold in every step (a gate missed: stop with the numbers, no 
 - **M2.** No number of one character, one map or one speed in the code or in a gate - a node id, a per-map list of banned links, a px that is not a fact, a rule of the game or a line of the style in own units is a stop, like a gate missed.
 - **M3.** Agreement with the user's choices is information, never a gate; a step that needs it as a gate stops.
 - **M4.** Every live gate runs through the card in `neuro play` on the character its row names; Beeperz only on the user's word, said for that step.
-- **M5.** Platform mode: one `go` or approach to an unmarked place that the brain chose (not a fall, a throw or a failed move) is a stop.
+- **M5.** Platform mode: one `go` or approach to an unmarked place that the brain chose (not a fall, a throw or a failed move; not the way to a resting place or to the hunt limit's last one: PLAN-utility step 5) is a stop.
 - **M6.** A rule of the body model found otherwise live, or a link that fails twice where the forecast said it works: logged with both tracks and kept in use; three such links in one live run, or one such rule, is a stop with the cases drawn. Nothing is banned to make a run pass. **It starts with MV-3** (the amendment: the old mover has no forecast); until then such links are counted.
 - **M7.** What this plan found for the tracker (V14: flying mobs' ids, our tag behind scenery, the rope label at a top, the pet's potion and the hits) is not worked around in the brain beyond what V1 and V8 say; a step that needs more stops and asks.
 - **M8.** The fits: the choice's habit on K1 and K3, graded on K2, K4, REF and N5; the prices and the model's numbers on REF's first half; the take-off's description on REF and K1; the staying habit and the kind of shot without the capture graded. A number refitted on a capture it is graded on is a stop.
@@ -276,10 +280,10 @@ This table is the gate of each step. A number of the steps' table that it neithe
 | Step | Gate |
 |---|---|
 | MV-1 | **Tests** as in the step's row, and one for the "marks are dry" line. **Corrected simulator** (`forecast.py --mode gate`, 106 runs of 10 minutes): 0 `stuck`, no death, nothing down at the end; roam: kills from 3 or more grounds; marks: 0 `go` or approach to an unmarked place, home in time. Neuralz on HHG2 40 of 40; the other characters and maps at most 3 misses in 66 (a fault that breaks 3 in 10 runs of one character is then seen 9 times in 10). **Live:** no death, no `stuck`, no key down at the end, no stop but by potions, a Lie Detector or the user; kills from 4 of the 5 long floors; the two new rows of section 3; platform mode: 0 `go` or approach to an unmarked place, and home in time after every time off the marks |
-| MV-2, session 1: the simulator | The corrections and the body model go into `tests/` as the default, not as an option that is off. The simulator there gives MV-1's forecast again (each measure's median inside the forecast's range), and MV-1's live run, if it passed, still passes against it. **The body's own exam:** the bot's keys from MV-1's recording replayed through it, 96 % of the floor changes and rope tries on the right ground (about 160 and 25 in 15 minutes; jumps that stay on one floor left out). Each character's blows a kill as on its recordings (Beeperz on Line 1 kills with one cast; the corrected simulator still needs 2.5). Combat's one-floor references are recorded again, once |
+| MV-2, session 1: the simulator | The corrections and the body model go into `tests/` as the default, not as an option that is off. The simulator there gives MV-1's forecast again (each measure's median inside the forecast's range), and - since MV-1's exam failed (the user, 2026-12-24) - hunts 1 and 2 are read again, each with the map's fill from its own census, by section 4's rule unchanged (the walk row, and 7 of 10). **The body's own exam:** the bot's keys from MV-1's recording replayed through it, 96 % of the floor changes and rope tries on the right ground (about 160 and 25 in 15 minutes; jumps that stay on one floor left out). Each character's blows a kill as on its recordings (Beeperz on Line 1 kills with one cast; the corrected simulator still needs 2.5). Combat's one-floor references are recorded again, once |
 | MV-2, session 2: links and prices | The offline rows of the step's row. **Pooled over the recordings, MV-1's recorded run among them:** floors, ropes and links 96 % each; at most 8 % of real catches called a miss; the user's take-off inside the window 95 %; the ground of drops, falls and running jumps 97 / 95 / 93 %. **Prices by the median error, pooled:** at most 0.03 s for jumps, drops and falls, 0.10 s for ropes; the slowest tenth and the distance classes reported. Unchanged: 27 of the 31 real rope misses called "miss" or "unsure"; false flags at most 3.0 a minute on each capture (on the perceiver's position, the tracker's reported); dead keys, throws, the delay, the holes of 0.75 s, a way between all grounds with four characters' facts, the rebuild; the stop "one description of the take-off" |
 | MV-3 | **Simulator.** With the body as measured: every kind of link landed in 98 % or more, four characters' facts, five maps, 0 `stuck`. With the body varied, so that the mover is not tested in its own model: jumps, drops and falls 95 %, ropes 90 % (per jump: the walk's start -12 to +16 ms, the take-off within one 30 ms step, 0.08-0.46 of the speed kept at a landing; per run: the rope's reach 18-30 px, the picture's delay 80-137 ms). The same with a recorded flight's error added to each flight: reported. **New against old on Line 1,** 24 runs of 15 minutes a side, the old side from MV-2's last commit: ropes missed 10 % or less and fewer than the old mover beyond chance (one-sided 5 %; the old mover misses 13-15 %, the user 5-10 %); links that fail twice at most 1.5 a run (old 2.1-2.6), and none more than 8 times; changes of side within 1 s of a last kill fewer than the old. Drops begun from a stand 40 % or less (old 95 %, the user 18-31 %): this only shows that the design was built. **Take-off spread** 0.8 of the user's, median over the links, ropes and jumps apart. **Live,** Neuralz 15 min and Beeperz 20 pooled (without the word for Beeperz: Neuralz 15 more): MV-1's roam rows (the long floors on HHG2 only); 90 % of the moves end on the ground forecast before the key, as the tracker sees it; ropes caught 80 % or more of 40 tries or more; already walking 20 % or more, still there 25 % or less, pauses 5.2 a minute or fewer |
-| MV-4 | **On recordings not used for the fit:** the kind of shot mispredicted 0.12 or less on K3, K4 and N5, the staying share within 15 points of the user's. **Simulator,** Ant Tunnel IV on the marks: standing 20-60 % of the empty time (the user 41 %; MV-1's bot stands 73-93 % of the whole run). **Live,** Neuralz in platform mode 3 x 2 min, then Beeperz on Ant Tunnel IV 20 min: MV-3's live rows (the last-kill rows only with 20 cases or more), the standing row, no attack pressed with nothing in reach in the empty time, never off the marks by choice. Combat's hand-over of a shot, the cause of about two thirds of the pauses that are left, is an optional third part: one try did not lower the total |
+| MV-4 | **On recordings not used for the fit:** the kind of shot mispredicted 0.12 or less on K3, K4 and N5, the staying share within 15 points of the user's. **Simulator,** Ant Tunnel IV on the marks: standing 20-60 % of the empty time (the user 41 % with the long hangs, about 31 % by calculation without them; MV-1's bot stands 73-93 % of the whole run). **Live,** Neuralz in platform mode 3 x 2 min, then Beeperz on Ant Tunnel IV 20 min: MV-3's live rows (the last-kill rows only with 20 cases or more), the standing row, no attack pressed with nothing in reach in the empty time, never off the marks by choice. Combat's hand-over of a shot, the cause of about two thirds of the pauses that are left, is an optional third part: one try did not lower the total |
 | MV-5 | **EXP** on Line 1, rests left out on both sides: 33,358 an hour of play or more (0.8 of 41,697); Ant Tunnel IV's is reported. **On each map:** already walking 20 % or more of 40 cases or more, still there 25 % or less, pauses 5.2 a minute or fewer, the run's mean share outside the same-map range no more than the user's largest five-window mean there + 0.03. **The clips:** one verdict on 28, 14 a map, 7 the bot's and 7 the user's: failed when 18 or more of the 28 are labelled right, or 11 or more of the 14 of one map; HUD, chat and minimap covered, cut from play outside rests |
 
 "Already walking" and "still there" are read as in `exam.py`: 0.55 s after the KEY of the killing shot, over every last kill (the reader at the EXP step finds about a fifth of them in a simulated run, a third to a half on the user's recordings). So read, the user's ten recordings give 35-78 % and 1-17 %, the 25 past bot runs 0-31 % and 28-90 %: the limits stay.
@@ -327,218 +331,71 @@ The program counts its hunts from 1 after every start: in its log and folders hu
 - **MV-3 must remove** a loop of the old mover: one link fails 26-38 times in 10 minutes with Beeperz's facts on Ant Tunnel IV and the final character's on HHG2, and up to 48 times in 15 minutes with Beeperz's on Line 1. Neuralz on HHG2: 6 at most in the corrected simulator (31 once, with only the mob count corrected and no repair).
 
 ## Step MV-1 (2026-12-23): BUILT; the tests and the one-floor references MET; the arena MISSED in 5 of 480 runs, all JenkinsJob2's - ACCEPTED by the user the same day; the repairs and the live run to come
-Commits on `movement-build`: ac56efe (the `[pet]` table), 8ba8110 (the step), 7cbae26, 10fd97e, 3e9385e, f9fc0cd (faults found by the gate's own runs), 1b256fb (the arena's). Outputs: `F:\dev\maple-corpus\work\movement-plan\mv1\`.
-- **Built as the row says:** `brain/utility/places.py`, `where.py`, `way.py` (the adapter, deleted in MV-3), `go` and `linger` in Combat, the marks as a fence, the log's rows; each file's docstring is its logic end to end. `styles/user.brain.json` holds the choice's habit fitted on K1 + K3 (426 journeys, 1.063 a second of travel): seen 1.71 s, number 0.59, onward 0.09, fresh -0.38 - R's own, reproduced. `moves.py`, `travel.py`, `navmap.py` are not changed.
-- **Decided while building (not in V1-V7's letter; none is a map's or a character's number):** (1) any shot on offer: the old list competes as before; with none, `where.py` gives ONE answer - approach, go or linger. (2) Nothing is asked or acted on in the air; it is asked again when the mobs in view change, each 0.5 s, and at the end of a way or a shot. (3) The place we are going to keeps counting the mob it was chosen for while that mob is remembered out of the picture, until we stand at its point: else two mobs at the picture's two edges send us back and forth. (4) No point within 24 px of us is gone to: the old mover calls up to 22 px short "close enough". A run-up it leaves standing short starts from where it stands, once. (5) In roam a stand of 10 s with a mob known is `stuck`, by choice or not; only the marks excuse one. (6) With no picture of the map (the open loop, one floor) nothing of this is asked, so Combat's references stay to the digit.
-- **Faults of the build that its own gate runs found, each fixed with a test seen failing first:** (a) short walks to one point over and over (`stuck`, platform mode on Line 1); (b) a remembered mob was dropped only when its whole ground was in one picture, which Line 1's 3,490 px floors never are: 15 expected on a place that held 1 (K1: found / expected 0.08; now N5 0.69, K1 0.66, K3 1.02 over the user's arrivals); (c) a stand of 528 s hidden from the `stuck` count (5); (d) "never left" counted the point we stood at: with no shot on offer there it forbade every other place and offered none (90 s on one spot, Ant Tunnel IV, the final state's facts, seed 8). It holds now only while another point of our floor can still shoot the mob.
-- **The arena was wrong too, in `tests/arena_floors.py` only:** a hit threw us out of the map at its sides, at a wall's line and up a steep slope (`docs/game_rules.md` A9 has the sides); the client's 25 px stubs stopped flights the user makes (F on N5); a ledge the client stores twice had a number the tracker never gives.
-- **The tests' row: MET** (96 new ones, every point of the row). The whole suite on f9fc0cd: 1,713 passed, 0 failed (four parts at once, then the loop-timing files `test_window.py` and `test_runner.py` alone: beside other work they fail). **`bot speed`: not moved** - turn about on the free machine, four times each: before the step (ac56efe) 15.7-16.3 ms a tick, now 15.6-16.0; the 14.8 of 2026-12-21 is not reached by either today.
-- **The one-floor references: MET, to the digit** (20 seeds): touches a kill 0.848 / 0.195 / 0.189, falls 0, early jump keys 0, `stuck` 1 of 60 (JenkinsJob2, seed 16); Combat's open loop 426 / 455 / 325, a shot or a step 471.
-- **The arena's row, 4 characters x 3 maps x 20 seeds x 10 minutes, each mode:**
+Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-1.md` (133 lines, sha256 fa9071bc0f5a).
 
-  | character | map | roam: floors with a kill, least-most | kills a run | casts a kill | platform mode: forced drops | times off the marks | the longest way home, s | dry lines |
-  |---|---|---|---|---|---|---|---|---|
-  | Neuralz | Henesys Hunting Ground II | 11-17 | 167-195 | 2.2 | 41 | 72 | 15.1 | 23 |
-  | Neuralz | Line 1 | 8-15 | 116-154 | 2.7 | 142 | 616 | 9.6 | 108 |
-  | Neuralz | Ant Tunnel IV | 16-20 | 111-165 | 2.4 | 19 | 0 | 0 | 25 |
-  | JenkinsJob2 | Henesys Hunting Ground II | 11-16 | 137-158 | 3.0 | 40 | 57 | 17.6 | 21 |
-  | JenkinsJob2 | Line 1 | 2-7 | 29-53 | 10.0 | 157 | 611 | 14.5 | 114 |
-  | JenkinsJob2 | Ant Tunnel IV | 6-11 | 23-43 | 13.6 | 75 | 44 | 69.2 | 63 |
-  | the reference | Henesys Hunting Ground II | 15-23 | 329-377 | 1.2 | 23 | 33 | 12.2 | 22 |
-  | the reference | Line 1 | 10-16 | 178-209 | 2.5 | 164 | 675 | 7.5 | 90 |
-  | the reference | Ant Tunnel IV | 14-20 | 124-150 | 3.4 | 13 | 1 | 3.1 | 24 |
-  | the final state | Henesys Hunting Ground II | 15-23 | 316-376 | 1.2 | 23 | 34 | 12.7 | 21 |
-  | the final state | Line 1 | 8-18 | 188-214 | 2.4 | 160 | 665 | 17.5 | 70 |
-  | the final state | Ant Tunnel IV | 15-19 | 122-152 | 3.5 | 12 | 2 | 21.7 | 21 |
-
-  - **0 `stuck`, 0 falls out of the map, 0 `go` or approach to an unmarked place in 480 runs; the dry-marks line printed on every map. Neuralz, the live character, passes all 120 of its runs.**
-  - **The 5 misses, all JenkinsJob2's (10 to 14 casts a kill on these two maps):** (i) roam, Line 1, seeds 7, 11, 12: kills from 2 floors where 3 are asked. No fault of the choice found: 29-46 kills a run, 48-60 `go`s to another floor in each, never still for more than 0.3 s; the mobs die on its two longest floors. (ii) platform mode, Ant Tunnel IV, seeds 9 and 10: home after 69.2 and 64.8 s where about 60 are allowed (the leash 42 / 39 + the way 6 + 15). The leash ended the shooting on time; then the old mover missed the rope exit `-5>313`, landed one floor lower and went round, with mobs hitting it on the way. MV-2 and MV-3 replace that mover.
-  - A link that failed twice in one ten-minute run: Neuralz on Henesys Hunting Ground II in 6 of 20 roam runs, one link each (counted; stop rule M6 starts with MV-3).
-- **The brain's cost:** alone on the machine, one floor: about +0.015 ms a tick beside ac56efe (medians of 0.51-0.71 before, 0.53-0.69 now). In the gate, four runs at a time: Neuralz 0.58 ms in roam, 0.35 in platform mode; the other three 0.61 / 0.34-0.48, a hair over the 0.6 line under that load; p99 1.4 ms.
-- **The open loop, information only** - the floor of the user's next cast named first / among the first two, beside R's own policy on the same moments:
-
-| | journeys (n) | R | cast ends (n) | R | the user stays, it goes | R |
-|---|---|---|---|---|---|---|
-| K1 | 52.9 / 67.0 (306) | 49.7 / 63.7 | 60.1 / 73.7 (577) | 58.5 / 67.1 (617) | 20.1 % | 30.9 |
-| K2 | 44.3 / 59.2 (255) | 61.2 / 71.8 | 79.1 / 87.7 (860) | 72.6 / 81.7 (923) | 3.2 | 17.2 |
-| K3 | 65.3 / 86.8 (121) | 68.6 / 85.1 | 88.2 / 90.7 (1,067) | 89.9 / 91.1 (1,184) | 9.0 | 8.3 |
-| K4 | 75.2 / 80.5 (149) | 71.8 / 79.2 | 79.8 / 85.5 (992) | 84.7 / 88.1 (933) | 14.8 | 11.7 |
-| K4, 194 + 231 marked | 83.7 / 87.6 (129) | - | 84.9 / 97.3 (929) | 89.5 / 93.1 (926) | 10.4 | 7.1 |
-| N5 | 50.0 / 76.0 (50) | 58.0 / 68.0 | 86.3 / 90.5 (315) | 88.9 / 91.1 (315) | 6.1 | 6.1 |
-
-  R ranks only the floors the user casts from; ours ranks every place, so a small step between two long floors is often named before the long floor (N5: 14 of the 25 journeys it names wrong). K2's flying mobs: not looked into. Measured again on the final code: the same numbers.
-- **The pet's table (ac56efe):** `neuro/profile.py` reads `[pet]`; Beeperz drinks both potions, HP 40 %, MP 10 %. The recorded copy of 2026-12-22 has "?" for both: measured, the thresholds differ between its four recordings (about 70 / 30, then 60 / 10), so the plan's 40 / 10 would be false for K1-K4. Nothing reads the table yet.
-- **Decided (the user, 2026-12-23: "Recommendation accepted"):** the live line "every time on a small step ends on a long floor within the way's seconds + 5 s" is counted from the last cast made on the step (from the arrival, if none was made): V3 lets a small step be a place to shoot from, and the line is there to find us stranded. Counted from the arrival, 17 of 54 stays in the arena (Neuralz, 2 seeds) and 3 of the user's own 24 on N5 miss it; from the last cast, 1 of 54 and 2 of 24.
-- **The live rows: NOT RUN.** They come with the repairs and the forecast (the amendment, sections 3, 4, 8 and 9). The line on small steps above is reported, no longer a gate: the user's own play would pass it in 6-25 % of 15-minute runs.
-
-### MV-1's rest (2026-12-24): the four repairs BUILT, the forecast MADE and inside the amendment's; one row missed as written - Combat's one-floor references moved with the Motor's repair - ACCEPTED by the user the same day; the live run to come
-Commits on `movement-build`: 93f5f06 (the Motor), bf5b1c3 (the run-up), e2a547a (the marks), 0c6ce22 (the walk through the last kill), and `tools/play/clips.py` for the blind clips. Outputs: `F:\dev\maple-corpus\work\movement-plan\mv1\rest\`; the forecast's rows `...\review\final\forecast_built_*.jsonl`. Every repair's tests were seen failing on the code before it.
-
-- **The Motor's three walk-key faults (PLAN-motor is DONE and has no manager: this is their record).** All three are in `neuro/motor/motor.py` since 2026-12-10. The rule now, in its docstring: a held walk key has ONE press that stays down.
-  1. *A moving gesture inside a turn's drawn gap* (`_schedule`): the brain had swapped the walk keys, the new key's down was still to come, and the gesture pressed the key itself, earlier. Two presses stayed open; letting the key go closed one of them only. Now the gesture's press takes the place of the waiting one.
-  2. *A moving gesture asked while its walk key is down for a tap* (`play`; a turn's tap): the tap's key-up came as planned and the key was in nobody's held set, so the walk ended there. Now that press stays down and the key is held.
-  3. *A moving gesture taken back before any of its keys went out* (`cancel`): its walk key's press was dropped and the key stayed in the held set, so nothing pressed it again. Now it is pressed for the hold.
-- **The run-up:** config `Utility.run_up_px_s` = 40, with the reason beside it; `way.py`'s `_Travel` gives each running jump and running rope grab its own run-up. `moves.py`, `travel.py` and `navmap.py` are not changed.
-- **The walk through the last kill:** config `Utility.walk_on`, on; `--no-walk-on` turns it off on `neuro play`, `serve` and `run`. The program's log says it under the character's line ("the walk through the last kill: on" / "OFF (--no-walk-on)"), each hunt's log in the brain's line. Its distances are seconds of the character's own walk (0.1, 0.4 and 1.0 s; the prototype's 15, 60 and 150 px at Neuralz's 150 px/s). Combat's docstring has the rule, and that Where is asked while the last star flies.
-- **The marks:** a jump-shot - moving, backward, turning - whose hop comes down on an unmarked floor is not offered. **Wider than the prototype:** a jump straight up under a low unmarked step comes down on that step, so it is not offered either. Not covered, not looked into: the jump OVER a mob (`_cross`), which checks our own floor's end only.
-- **The two-marks test** in `tests/test_arena_floors.py` runs on seed 3 on 10001011 (22 s into it the bot is off its marks); its rows are the same.
-
-**MISSED AS WRITTEN: "Combat's one-floor references stay to the digit".** 20 seeds, `arena_gate.py`: touches a kill **0.842 / 0.195 / 0.188** where the reference is 0.848 / 0.195 / 0.189. Falls 0, every row of that gate met (`stuck` 0 of 60; before the repair 1 of 60).
-- *Which change:* the code before the repairs (8979186) gives 0.848 / 0.195 / 0.189 on the same day; the Motor's commit alone gives 0.842 / 0.195 / 0.188; the other three repairs change nothing.
-- *Where* (`onefloor_diverge.txt`, by `diverge.py` beside it): 56 of the 60 runs are the same to the last key. The other 4 (JenkinsJob2 seeds 16 and 20, the final state seeds 10 and 15) each hold ONE moment in which fault 1 happens, and their first differing key comes 1.1-1.9 s after it. No run differs without such a moment.
-- *Why the amendment expected no change:* its check was 5 seeds of 300 s, in which the fault never happens (`review\w3-executor\of_built.txt`). The reviewers' own build of the four repairs (`review\w3-executor\copy`), run through these 60 runs, gives the same keys as this one, 60 of 60 to the last (`onefloor_proto.txt`).
-- **ACCEPTED (the user, 2026-12-24: "accept"):** the repair stays and 0.842 / 0.195 / 0.188 are the references until MV-2's first session records them again. Nothing was changed to make the row pass.
-
-**The forecast** (`forecast.py --name built`, 2026-12-24; median [5-95 %] of 48 runs; the amendment's own numbers were the prototypes'):
-
-| | Hunt 2, built | the amendment | Hunt 1 (`--no-walk-on`), built | the amendment | The user on N5 |
-|---|---|---|---|---|---|
-| **Already walking at the last kill** | **0.62** [0.56-0.70] | 0.63 [0.57-0.71] | **0.36** [0.28-0.47] | 0.36 [0.28-0.47] | 0.57 |
-| Still there 1 s after it | 0.07 [0.04-0.11] | 0.07 [0.04-0.10] | 0.13 [0.05-0.20] | 0.13 [0.05-0.20] | 0.01 |
-| Pauses a minute | 2.76 [2.13-3.56] | 2.7 [2.1-3.6] | 2.60 [1.80-3.36] | 2.6 [1.8-3.4] | 3.1 |
-| Kills a minute | 16.23 [15.40-17.04] | 16.0 [15.2-17.2] | 15.90 [14.90-17.07] | 15.9 [14.9-17.1] | 18.7 |
-| Casts a kill | 2.00 [1.91-2.07] | 2.03 [1.93-2.12] | 2.02 [1.91-2.13] | 2.02 [1.91-2.13] | 1.97 |
-| Floor changes a minute | 10.60 [9.09-11.87] | 10.5 [9.2-12.1] | 11.30 [8.80-13.60] | 11.3 [8.8-13.6] | 8.9 |
-| Changes between long floors a minute | 4.00 [3.69-4.53] | 4.0 [3.7-4.4] | 4.10 [3.64-4.60] | 4.1 [3.6-4.6] | 4.4 |
-| Kills a visit of a long floor | 3.55 [3.06-3.93] | 3.6 [3.1-3.8] | 3.35 [2.80-3.99] | 3.4 [2.8-4.0] | 4.0 |
-| Length of such a visit, s | 10.31 [8.58-12.53] | 10.2 [8.5-12.0] | 9.84 [7.51-12.76] | 9.8 [7.5-12.8] | 10.7 |
-| Failed moves in 10 minutes | 6.00 [2.67-11.10] | 6 [2-11] | 6.00 [1.00-11.00] | 6 [1-11] | - |
-
-- Already walking at more than half of the last kills: 48 of 48 runs of hunt 2 (the lowest 0.51), 1 of 48 of hunt 1 (the highest 0.54). The live rows on hunt 2's runs: 0 deaths, 0 `stuck`, no key down at the end, kills from all 5 long floors, 48 of 48; one link fails 5 times at most (the row: 8), the longest stay on a small step after its last cast 12.7 s (the row: 30). A link that failed twice, three or more of them in a run: 13 of the 48 runs (the prototypes 8; counted).
-- **The simulator's gate (106 runs): MET.** Neuralz on HHG2 40 of 40; the other characters and maps 65 of 66 (3 misses allowed). The miss is the prototypes' own: the final state, Ant Tunnel IV, the marks, seed 1, home late (70.9 s).
-- **The stays on the marks:** 24 of 24 pass; off the marks 0.42 times a stay (the prototypes 0.58), the longest way home 6.0 s, kills a minute 7.5 (7.3).
-- **The whole suite:** 1,732 passed, 0 failed (four parts at once, then `test_window.py` and `test_runner.py` alone).
-- **`bot speed` and the brain's time a look:** not moved. Alone on the machine, turn about with the code before the repairs (8979186): a tick 15.6 / 15.1 / 16.0 ms before, 15.1 / 15.6 / 16.3 now; the brain's p50 on HHG2 in roam 0.57 and 0.62 ms before, 0.58 and 0.61 now (the line: 0.6), on the marks 0.56 and 0.59 before, 0.55 now (its first reading); p99 1.2-1.9 ms on both.
-- **The live run:** below. Its reading: `clocks.py --forecast built <hunt 2>` first, then `exam.py read <hunt 2> --off <hunt 1> --forecast built`; the clips with `tools/play/clips.py cut` (tried on two old recordings: the colours, the covering and the key's file are right).
-
-### MV-1's live run (2026-12-24): all five hunts READ. The repair shows; platform mode MET; the simulator FAILS its exam by the rule as written, 5 of 10; a thinner map explains the kill rate, not proven as the whole cause; one live row missed by a lost name tag
-Neuralz, Henesys Hunting Ground II, `neuro play`, likeness 1, the user watching. Hunt 1 (`--no-walk-on`) `runs\card_hunt\20261224_092642_card_hunt_1`, 10.0 min; hunt 2 `20261224_094234_card_hunt_2`, 15.3 min, recorded: bank `2026-12-24_0942_bot_15m22s_s00`. Outputs `...\mv1\rest\` (`live_clocks.txt`, `live_exam.txt`, `live_exam_no_hole.txt`, `thin*.txt`, pictures).
-
-**What the user saw.** Hunt 1: "Wow, that is seriously impressive for step 1, I could barely tell the differnce with a human, we are 100% in the right direction"; "No other players, nothing went wrong"; "Some incidents of getting stuck a little bit when landing on boxes and platforms by mistake, this is out of the scope of this session I will refine it later, plan continues". Hunt 2: "Name tag got lost due to a ladder, mark this section for later investigation and fix (outside the scope of this session)"; "No other players, nothing went wrong except that".
-
-- **The clocks agree** (`clocks.py --forecast built`): the jump -0.002 s, the walk -0.007, the kill seen -0.001 (the line: 0.05).
-
-| | Hunt 2 | the forecast | Hunt 2 without the hang | Hunt 1 | the forecast |
-|---|---|---|---|---|---|
-| **Already walking at the last kill** | **0.60** | 0.62 [0.56-0.70] | 0.61 | **0.30** | 0.36 [0.28-0.47] |
-| Still there 1 s after it | 0.06 | 0.07 [0.04-0.11] | 0.05 | 0.10 | 0.13 [0.05-0.20] |
-| Pauses a minute | 2.93 | 2.76 [2.13-3.56] | 3.00 | 4.00 | 2.60 [1.80-3.36] |
-| Kills a minute | 12.26 OUT | 16.23 [15.40-17.04] | 13.24 | 13.99 | 15.90 [14.90-17.07] |
-| Casts a kill | 2.28 OUT | 2.00 [1.91-2.07] | 2.28 | 2.24 | 2.02 [1.91-2.13] |
-| Floor changes a minute | 10.95 | 10.60 [9.09-11.87] | 11.89 | 11.99 | 11.30 [8.80-13.60] |
-| Changes between long floors a minute | 4.72 OUT | 4.00 [3.69-4.53] | 5.10 | 4.30 | 4.10 [3.64-4.60] |
-| Kills a visit of a long floor | 2.36 OUT | 3.55 [3.06-3.93] | 2.36 | 2.77 | 3.35 [2.80-3.99] |
-| Length of such a visit, s | 6.05 OUT | 10.31 [8.58-12.53] | 6.35 | 8.10 | 9.84 [7.51-12.76] |
-| Failed moves in 10 minutes | 9.2 | 6.0 [2.7-11.1] | 9.9 | 5.0 | 6.0 [1.0-11.0] |
-
-- **The walk through the last kill does in the game what it does in the simulator:** 0.60 with it, 0.30 without (94 and 70 last kills; the user on N5 0.57).
-- **The simulator's verdict by section 4's rule: FAILS** - the change shows, but 5 of 10 inside where 7 are needed (4 of 10 with the hang cut out). One other player passed through once (in the picture at 40-45 s, gone at 53 s): the map counts as ours, as the user says, so the easier rule is not used.
-- **The cause, looked for on this same run: the map held fewer mobs than on N5 - it explains the kill rate; as the whole cause it is NOT PROVEN.** Live mobs in view a look: 3.6 (hunt 2), 4.4 (hunt 1); the simulator 6.3 [5.98-6.64 a run]; N5's own count 2 / 6 / 9 (p10 / 50 / 90).
-  - *Not the bot's eyes:* on 12 frames spread over hunt 2 every mob seen by eye is tracked (`mobs_0..2.jpg`).
-  - *Hunt 2's hang shows it by itself:* 67 s with nobody killing, the two top floors in view (a third of the map's births, so about 5 of 15 mobs): one mob, the same count throughout.
-  - *Tried:* the simulator with a capacity of 9 instead of 15 - the capacity whose mobs in view match hunt 2's (3.74), which is none of the ten measures - 12 runs of 15 minutes: hunt 2 without the hang then has **8 of 10** inside (4 before). Outside: casts a kill, the length of a visit (6.35 s; 6.57-8.74).
-  - *Checked on hunt 1, on which it was not chosen* (capacity 10 and 11, whose mobs in view match hunt 1's: 4.31 and 4.52; 8 runs of 10 minutes each, the repair off): kills a minute comes inside (14.3 and 14.4; hunt 1 13.99), but of the ten 5 and 7 are inside, against 6 with the full map. No confirmation. (8 runs give narrower ranges than the forecast's 48, so the counts are not quite like for like.)
-  - *Casts a kill is explained by half:* this map's kills were of tougher kinds (one-blow mobs 20 % of hunt 2's kills and 27 % of hunt 1's; the simulator 34 %, N5 37 %): 1.86 blows a kill by the mix against 1.71. The rest is casts that hit nothing.
-  - *Not known:* why the map held fewer mobs. The capacity's formula gives 15 for this map and N5's census 13.6. For MV-2's first session: the census on this recording.
-- **The live rows, hunt 2 (roam):** no death, 0 `stuck`, no key down at the end, no stop but the user's; kills from all 5 long floors; one link failed 3 times at most (the row: 8). **MISSED: "no stay on a small step over 30 s after its last cast" - 71.6 s**, all of it the lost name tag; without that stretch the longest is 6.1 s. Hunt 1: 7.9 s, one link once.
-- **THE LOST NAME TAG, marked for later (the user: outside this session):** hunt 2, 181.35-248.5 s = the recording's 183.5-250.6 s, frames 11006 to about 15035; `lost_tag.jpg`. The bot hung on the ladder at the right end of floor 132 (x about 1068, y -804), its name tag drawn over the rungs: the bot had no place of ours in 2,014 looks running, although the minimap's dot was there in every look sampled. With no place of ours the brain gives no options, `stuck` does not count (we are not seen), and the walk key stayed down. The user freed it with Print Screen. The tracker's (stop rule M7). A second loss, 2.1 s, at 455.3 s at the same end of the floor (x 1037, y -808).
-- **The fourteen clips are cut:** `F:\dev\maple-corpus\work\movement-plan\mv1\clips\` (7 of hunt 2 without 180-253 s of the recording, 7 of N5), the key in `KEY_do_not_open.json`. The user labels them in a few days (`clips.py score DIR ANSWERS.txt`).
-- **By section 4 a failed exam with the cause not found brings live tests back into MV-3 and MV-4 (44 minutes more): put off by the user to MV-2's first session** ("Where the step stands", below).
-- **Platform mode, three stays of 2 minutes (marks: nodes 16 and 58): MET, 3 of 3.** The user started each with mobs on both floors.
-
-  | | `20261224_103211_card_hunt_3` | `20261224_103554_card_hunt_4` | `20261224_172032_card_hunt_2` | the forecast |
-  |---|---|---|---|---|
-  | `go` to an unmarked place | 0 of 18 | 0 of 22 | 0 of 11 | 0 |
-  | Approaches chosen, on an unmarked floor | 0 of 11 | 0 of 49 | 0 of 20 | 0 |
-  | Times off the marks, s until home | 0 | 1 (3.5) | 1 (4.7) | 0.42 a stay, 6.0 the longest |
-  | Kills a minute | 10.5 | 12.7 | 9.9 | 7.5 |
-  | No live mob in view on the marks, share of the time / standing still in it | 42 % / 69 % | 28 % / 72 % | 54 % / 94 % | - |
-
-  No `stuck`, no death, all ended by F8. Both times off the marks were on the small step 34, on the way from 16 to 58. "The marks are dry" printed once in each, after 73-116 s. Standing in the empty time is MV-4's subject (the user on K4 41 %). A hunt of 37 s at 17:19 with no marks is not one of them.
-- **Found, for PLAN-card-hunt (nothing changed): the capture card sped up by itself to 62.65 frames a second**, at about 10:18 between two hunts, and the guard refused five hunts, rightly. The same fault as on 2026-12-17 (61.3; PLAN-second-pc.md); later programs read 60.00. The program's own fault: it reads the rate once at its start, never says that it changed, and its refusal does not name the remedy (replug the card's USB cable). Proposed: `card_rate` about once a second in `card/live.py`'s loop, also while the game window is not seen, with a line, the dashboard's phase and a beep; the remedy in `motor_card.py`'s refusal; the limits 59.9-60.1 stay. Scripts: `F:\dev\maple-corpus\work\side\2026-12-24_card_rate\`. All five hunts here ran at 60.0; the recording `20261224_102446_card` did not and must not be used for timing.
-
-**Where the step stands (2026-12-24, evening).** Everything of MV-1 is built, run and read; code and plan are pushed. **Both open points DECIDED (the user, 2026-12-24: "decisions both accepted, simulator not passed until mv-2"):** (1) the missed live row, the 71.6 s on a small step, is accepted as the lost name tag's (the tracker's), not the mover's; (2) the simulator counts as NOT PASSED until MV-2's first session has taken the census of the mobs on hunt 2's recording, corrected the map's fill and read hunts 1 and 2 again; the 44 live minutes are decided then. Until it passes, no later step rests on it. Nothing of MV-1 is left to run; closing it and the status block are the manager's. Next: MV-2's first session, beside it the user's labels of the fourteen clips in a few days (no gate). That session gets from here hunt 2's recording for the body's exam, the census of its mobs, and `...\mv1\rest\thin.py`. Two faults for later, by the user's word outside this session: the name tag lost on the ladder; short stalls after landing on boxes and platforms by mistake.
+**MV-1 CLOSED 2026-12-24.** Tests met (the suite 1,732 passed). Corrected simulator, 106 runs: Neuralz on HHG2 40 of 40, the others 65 of 66 (3 misses allowed). Live, Neuralz on HHG2: no death, no `stuck`, no key left down, kills from 5 of 5 long floors, one link failed 3 times at most (the row: 8); a stay on a small step 71.6 s (the row: 30), the lost name tag's, ACCEPTED. Platform mode 3 of 3 stays: 0 `go` or approach to an unmarked place, home in 4.7 s at most. The walk through the last kill: 0.60 of the last kills with it, 0.30 without (the user 0.57). The simulator's exam: FAILED, 5 of 10 inside (7 needed) - MV-2's first session reads it again.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
 - **B6's "Moving: `travel.py` and `moves.py` as they are"** holds until MV-3. **"Off the area ... a leash, then the hop back"** -> V5: home at once, the leash as the bound.
 - **B5's habit key** gains the blows a kill of the target's kind and of the toughest kind in reach (V7; MV-4 part c). **B5's draw in proportion to exp(u)** does not apply to `go` (V3).
-- **Step 5 (Rest) needs:** a rope to rest on - `linger`'s hang place, the rope between or beside the places in use (V6); it can run beside MV-2 and MV-3.
+- **Step 5 (Rest) needs:** the corrected simulator of MV-2's first session, and MV-3's mover to take a rope and a height (V6; "Decisions in force").
 - **The Buff goal (step 3a) needs:** no cast while climbing (a cast on a rope holds the climb: V10) - its lull already excludes a move in progress; and when Haste starts or ends the links and the seconds between places are rebuilt for the new facts (V9), a move in flight keeping the facts of its take-off.
 - **Step 4 (Loot), last, needs:** the place memory to hold the drops seen (a sweep of drops is a `go` whose worth is the drops', for a character with no pet); nothing else here.
 - **The live gates of its later steps** are written for the card and the character at their start, as its "Decisions in force" already says.
 
 ## Session prompts (ready to paste, in the order they run; each ends with the `handoff` skill)
 ```text
-Movement, the rest of step MV-1 (four repairs, the forecast, the live run; Opus, high). Worktree
-.claude/worktrees/movement-build (python: the main folder's .venv). Read PLAN-movement.md: the status block, "Decisions
-in force", the stop rules, "The amendment of 2026-12-23", MV-1's row and report, nothing else of it; the docstrings of
-neuro/brain/utility/combat.py and way.py; neuro/motor/motor.py: `_schedule`, `play`, `cancel`. Reference, not code to
-copy: F:\dev\maple-corpus\work\movement-plan\review\ - faults\faults_patch.py (`motor`, `tapped`, `cancel`, `v40`,
-`home`), faults\test_faults_motor.py, last-kill\last_kill_lib.py (`gate`, `into`, `first`, `why_not`, `install`),
-w3-executor\build.py (a trial of all four as real code; its run-up is a share of the walk speed: build 40 px/s instead).
-1. Four repairs, each a commit with its tests seen failing first. (a) The Motor's three walk-key faults; tell
-PLAN-motor's manager. (b) The run-up: jump at a reported 40 px/s instead of 90, the same for every character. Stop rule
-M2 allows it as a rule of the game: the walk force is the same for everyone and the report comes 0.10 s late, so the
-body is then really at 134-150 px/s (1,238 recorded starts); the number goes into config with that comment. The 90 is a
-literal in brain/moves.py:229, which stays: way.py gets a small Travel subclass that gives each move its own run-up. (c)
-The walk through the last kill: a switch in config, and an option of `neuro play` that turns it off; the log's first
-lines say which way it stands. Combat's docstring: with it on, Where is also asked while the last star flies. (d)
-Platform mode's jump-shot judged by where it lands. Combat's one-floor references stay to the digit
-(tools/brain/arena_gate.py, seeds 1 to 20, with an --out folder of your own: touches a kill 0.848 / 0.195 / 0.189). The
-two-marks test in tests/test_arena_floors.py needs a run in which the bot leaves its marks; with (c) and (d) seed 1 on
-10001011 has none: give it another seed, or a drop that lands on an unmarked floor, never a weaker repair.
-2. The amendment, section 9: --mode gate, --mode roam, the off runs, --mode marks, all with --name built. Single runs
-may differ from the prototype's; the pass counts should not. The table goes into the plan BEFORE the live run.
-3. Stop. Give the user the steps of section 9 with the option's exact name.
-4. After the run: clocks.py on hunt 2 (when it says STOP, stop), then exam.py read; the platform hunts' rows from their
-logs; the 14 clips of 15 s (section 4: 7 from hunt 2, 7 from N5; outside rests; HUD, chat and minimap covered; shuffled
-under neutral names, the key in a file the user does not open). Numbers into the plan under "Step MV-1"; a gate missed:
-stop.
-```
-```text
-PLAN-tracker, a fix (the pet's name tag taken for ours; Opus, medium; no game). Any time before Beeperz's live run in
-PLAN-movement's MV-3; beside other sessions, in a worktree of its own: branch pet-tag off movement-build (python: the
-main folder's .venv). When our own name tag is hidden, neuro/track/us.py `OurTag.find` takes a box of the tag list near
-our last place for up to 2 s (config `ours_list_s`), and on Beeperz that is often the pet's tag ("Black Kitty").
-Measured on the tracker's position: 8.95 / 7.48 / 7.01 / 2.52 false flags of the body model a minute on K1-K4 against
-0.91 / 1.72 / 1.66 / 1.88 on the perceiver's; K1's list sightings 123 px off in the median; N5 (no pet) 2.60 on both.
-Read the docstring of neuro/track/us.py and `OurTag`, tests/test_track_us.py, .claude/rules/perception.md; in
-F:\dev\maple-corpus\work\movement-plan\review\shadow-check\ the files ourtag.txt, sheet_list_K1.png and
-shadow_check_ourtag.py (the measure, on the kept replays of K1-K4 and N5, under a minute each; it runs the code of the
-checkout in the environment variable NEURO_ROOT, movement-build when unset: set it to your worktree, get the numbers
-above before the fix, then after it). It does not count the right list sightings that are lost: add that. By eye only
-six cases of K1 are known to be the pet's: first look what the wrong boxes are on K2-K4 (shadow_check_sheet.py draws
-K1's). No guessing: when a box cannot be told from ours, our place is unknown. No pet's name and no number of one
-character in the code; other players' tags follow the same rule. The test first, seen failing. Gate: false flags on the
-tracker's position at most 3.0 a minute on each of K1-K4 and no more than now on N5; the share of list sightings that
-were right (within 10 px) and are now lost is reported; the tracker's tests green; the bot speed line. The result goes
-into PLAN-tracker.md as a dated paragraph. A gate missed: stop. Then tell PLAN-movement's manager: MV-3 merges the
-branch.
-```
-```text
-Movement, step MV-2, session 1 (the simulator; Opus, high; no live run). Needs MV-1 closed, with its hunt 2 recorded.
-Worktree movement-build. Read PLAN-movement.md: the status block, "Decisions in force", "Words", V8, the stop rules,
-"The amendment of 2026-12-23" (MV-2's first line in section 8, sections 9 and 11), MV-2's row, "Step MV-1", and in the
-evidence only "G. Our position predicted from the keys", "G again" and K3's, K4's and N5's G bullets (the body's rules
-are the table under K4's G); docs/game_rules.md A1-A7; tests/arena.py and tests/arena_floors.py; the docstring of
-F:\dev\maple-corpus\work\movement-plan\review\one-world\one_world.py (each correction and where it was measured) and the
-files it names; review\final\forecast.py, exam.py, clocks.py; tools/nav/mv_g_model.py, mv_g2_better.py, mv_g2_holes.py,
-mv_g2_delay.py (the body model's prototypes). Prototypes are reference, not code to copy. If MV-1's exam FAILED, read
-section 4's "If it fails" first: what the simulator may then be used for is the user's word.
-Build: nav/body.py with tools/nav/replay_body.py (every number a rule of the game in config `Body` with its line in
-docs/game_rules.md, or a fact of the character: M2; fitted on REF's first half only: M8); the corrections as the arena's
-default, not as options that are off; the forecast and the exam as repo tools (review\final\ must not be run on the
-corrected tests/: it would apply the corrections twice); each character's blows a kill as on its recordings (Neuralz's:
-`NEURALZ` in one_world.py; the others' from F:\dev\maple-corpus\work\movement-plan\S2\casts_*.pkl, made by
-tools/brain/mv_s2_*.py); Combat's one-floor references recorded again, once, old beside new in the plan, and
-PLAN-utility's manager told. MV-1's recording becomes a kept replay (tools/perc/card/carddump.py; the GPU must be free).
-Tests first. Gate: section 8. A gate missed: stop.
+Movement, step MV-2, session 1 (the simulator and the body model; Opus, high; no live run). Worktree
+.claude/worktrees/movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
+
+FIRST merge two finished branches into movement-build, both tried and clean: utility-build (the approved Rest step's
+tools and two game rules the simulator needs: docs/game_rules.md B2, a hit on a rope does not throw us off, and C4, a
+mob's hop is 78 px) and pet-tag (the pet's name tag no longer taken for ours). Their tests green, then push.
+
+READ PLAN-movement.md: the status block, "Decisions in force", "Words", V8, the stop rules, "The amendment of 2026-12-23"
+(sections 4, 9 and 11, and in section 8 MV-2's first line), MV-2's row, and in the evidence only "G. Our position
+predicted from the keys", "G again" and K3's, K4's and N5's G bullets (the body's rules are the table under K4's G).
+docs/plans/movement/step-MV-1.md: only "MV-1's live run". docs/game_rules.md A1-A7, B2, C4; tests/arena.py and
+tests/arena_floors.py; in F:\dev\maple-corpus\work\movement-plan\: the docstring of review\one-world\one_world.py
+(each correction and where it was measured) and the files it names; review\final\forecast.py, exam.py, clocks.py;
+mv1\rest\thin.py (the simulator with fewer mobs); tools/nav/mv_g_model.py, mv_g2_better.py, mv_g2_holes.py,
+mv_g2_delay.py (the body model's prototypes). Prototypes are reference, not code to copy.
+
+WHERE IT STANDS. MV-1's live run failed the simulator's exam: 5 of 10 measures inside, 7 needed. Likely, not proven: the
+map held fewer mobs than the simulator puts there. The user's word: "simulator not passed until mv-2".
+
+BUILD, in this order, tests first, each seen failing:
+1. Hunt 2's recording (20261224_094232_card#0) as a kept replay in a folder of its own (tools/perc/card/carddump.py; ask
+   the user that the GPU is free). On it the census of the map's mobs, by the method of N5's census (evidence "B"); for
+   hunt 1, not recorded, from its log's tracks. Why the map held fewer: say it if found, else that it is not known.
+2. nav/body.py with tools/nav/replay_body.py: every number a rule of the game in config `Body` with its line in
+   docs/game_rules.md, or a fact of the character (M2); fitted on REF's first half only (M8). Then the body's own exam on
+   hunt 2 (leave out 180-253 s of the recording: our name tag was lost).
+3. The corrections and the body as the arena's default, not options that are off. A hit on a rope does not throw us off.
+   Each character's blows a kill as on its recordings (Neuralz's: `NEURALZ` in one_world.py; the others' from
+   F:\dev\maple-corpus\work\movement-plan\S2\casts_*.pkl, made by tools/brain/mv_s2_*.py). The map's fill is an input
+   of a run, never a number of one map in the code.
+4. The forecast, the exam and the clock check as repo tools (review\final\ must not be run on the corrected tests/: it
+   would apply the corrections twice). The reader leaves out looks whose goal is `rest` (PLAN-utility step 5).
+5. With MV-1's fill: MV-1's forecast again. Then hunts 1 and 2 read against the simulator, each with the fill of its own
+   census, by section 4's rule unchanged. The fill comes from the census and is never tuned until the rows fit.
+6. Combat's one-floor references recorded again, once, old (0.842 / 0.195 / 0.188) beside new.
+
+If your context runs short, the place to hand over is after 2, with "Where the step stands" in the plan.
+
+GATE: section 8, MV-2's first line. The exam failed again: stop with the table - whether the 44 live minutes of section 4
+come back is the user's word. Any other gate missed: stop with the numbers, no workaround. Numbers into the plan under
+"Step MV-2, session 1"; commit PLAN-movement.md alone. The status block and HANDOFF.md are not yours. End with the
+handoff skill and say plainly whether the simulator has passed: PLAN-utility's step 5 starts on it.
 ```
 ```text
 Movement, step MV-2, session 2 (the links and the prices; Opus, xhigh; no live run). Needs session 1 closed. Worktree
-movement-build. Read PLAN-movement.md: the status block, "Decisions in force", "Words", V8, V9, the stop rules, "The
+.claude/worktrees/movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe). Beside you a session builds
+PLAN-utility's step 5 (Rest) in .claude/worktrees/rest-build: touch nothing there, do not merge it, and keep out of
+neuro/brain/utility/. You share only config.py and docs/game_rules.md: add your lines there in a block of their own. At
+most 4 worker processes while its simulator runs; take a speed number only when nothing heavy runs. Read PLAN-movement.md: the status block, "Decisions in force", "Words", V8, V9, the stop rules, "The
 amendment of 2026-12-23" (MV-2's second line in section 8), MV-2's row, and in the evidence only "F. The graph", "F
 again", K3's and K4's F and G bullets (the rules table is under K4's G) and N5's F and G; docs/game_rules.md A1-A7;
 neuro/nav/navmap.py (kept as it is for brain v2 and goto), track/graph.py and facts.py, nav/body.py (session 1);
@@ -546,10 +403,11 @@ tools/nav/mv_f_price.py, mv_f2_graph.py, mv_f2_rope.py, mv_f2_traps.py (the prot
 and tools/nav/replay_links.py. Every number is a rule of the game in config `Body` with its line in docs/game_rules.md,
 or a fact of the character (stop rule M2); fitted on REF's first half only (M8). Tests first. Gate: section 8, pooled
 over the recordings with MV-1's recorded run among them, a table per row in the plan, by capture beside it. A gate
-missed: stop; the take-off row "one description": if it fails, stop for the planner.
+missed: stop; the take-off row "one description": if it fails, stop for the planner. Numbers into the plan under "Step
+MV-2, session 2"; commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours.
 ```
 ```text
-Movement, step MV-3 (the new mover; Opus, xhigh). Needs MV-2 closed, and PLAN-motor's manager told of the new gestures
+Movement, step MV-3 (the new mover; Opus, xhigh). Needs MV-2 closed, rest-build (PLAN-utility's step 5) merged in, and PLAN-motor's manager told of the new gestures
 and the three rules of motor.Expect (V10's last bullet). Worktree movement-build. Read PLAN-movement.md: the status
 block, "Decisions in force", "Words", V7-V11, V13, the stop rules, "The amendment of 2026-12-23" (MV-3's line in section
 8, section 11), MV-3's row, and in the evidence "E. How moves are made" (both), "E again", K3's and K4's E bullets and
@@ -561,8 +419,9 @@ the switch that only logs; delete MV-1's adapter; the changes of side after a la
 Tests first. The gate in its order: tests; the simulator (every kind of link, then new against old on Line 1, the old
 side from MV-2's last commit); the take-off's spread; the forecast of the live runs written into the plan; then live,
 the user watching: Neuralz on Henesys Hunting Ground II, 3 minutes with the model only logging, then ROAM 15. Then ask
-the user for Beeperz on Line 1, roam, 20 minutes (branch pet-tag merged first; without their word Neuralz 15 more). No
-platform-mode run. (If MV-1's exam failed and no cause was found: section 4, "If it fails" - the two movers compared
+the user for Beeperz on Line 1, roam, 20 minutes (without their word Neuralz 15 more). These hunts run with --no-rest.
+The mover takes a rope and a height as a goal, ends there still, and passes PLAN-utility step 5's tests; that step's 12
+live minutes (its "Step 5", home utility-build) run right after Neuralz's hunts. No platform-mode run. (If MV-1's exam failed and no cause was found: section 4, "If it fails" - the two movers compared
 live, 10 minutes, and a platform run, 10.) A gate missed: stop.
 ```
 ```text
@@ -571,7 +430,7 @@ Ant Tunnel IV (Q8). Worktree movement-build. Read PLAN-movement.md: the status b
 V5-V7, the stop rules (M9), "The amendment of 2026-12-23" (MV-4's line in section 8), MV-4's row, and in the evidence
 "S", K3's and K4's S bullets, K4's A and D bullets (what the user does with nothing to shoot) and N5's S;
 PLAN-utility.md B5, B6; PLAN-damage.md's status block. Two parts: (c) the habit's new key, with PLAN-utility's manager,
-and (d) `linger`'s forms and Rest's rope. Measure the user's instances of both on the recordings (a subagent with
+and (d) `linger`'s forms, no rope among them (V6). Its live hunts run with --no-rest. Measure the user's instances of both on the recordings (a subagent with
 tools/brain/mv_s2_*.py and mv_a2_empty.py as its base), write both designs on ONE page into the plan, stop for the
 user's OK, build, test. Then the gate: the open loop out of sample, the simulator, live on Neuralz in platform mode 3 x
 2 minutes (30 if MV-1's exam failed and no cause was found: section 4, "If it fails"), and on the user's word Beeperz on
@@ -580,14 +439,14 @@ Ant Tunnel IV in platform mode, 20 minutes. A gate missed: stop.
 ```text
 Movement, step MV-5 (the two hard gates on Beeperz; Opus, high). Needs MV-4 closed and the user's word for Beeperz.
 Worktree movement-build. Read PLAN-movement.md: the status block, "Decisions in force", Q1-Q3, V11-V13, the stop rules,
-"The amendment of 2026-12-23" (MV-5's line in section 8), MV-5's row, "Step MV-1" (the first blind test: the clips'
+"The amendment of 2026-12-23" (MV-5's line in section 8), MV-5's row, docs/plans/movement/step-MV-1.md (the first blind test: the clips'
 length and numbers may have changed on the user's word), and in the evidence "H again", K3's and K4's H bullets (the
 table "what can gate") and N5's A bullet. Build nothing new in the brain: tools/brain/mv5_gate.py (the gates' rows from
 a run folder and the user's recordings, with tests) and the clips (28 of 15 s, 14 a map, 7 the bot's and 7 from the key
 recording of that map, shuffled, the key kept in a file the user does not open; MV-1's cutter). Runs through the card
 with the user watching the start and the end: Line 1 <Area 1> roam, 60 played minutes; Ant Tunnel IV platform mode, 30;
 both at likeness
-1. Each run read by the run-analyst agent. The report: one table per gate row with the user's column beside, the EXP
+1, with rests on (PLAN-utility step 5). Each run read by the run-analyst agent. The report: one table per gate row with the user's column beside, the EXP
 with its interval, the clips' result. The EXP gate missed: 30 minutes at likeness 0 on Line 1 to find the cause, then
 stop. Any other gate missed: stop with the numbers - no tuning in this step.
 ```
