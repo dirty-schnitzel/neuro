@@ -29,13 +29,17 @@ def test_it_hunts_on_several_floors_and_is_never_stuck(map_id):
     assert r["go"].get("seen", 0) >= 3 and r["wrong_n"] == 0
 
 
-@pytest.mark.parametrize("map_id, seed", [(HG2, 1), (LINE1, 1)])
-def test_with_two_floors_marked_it_goes_to_no_other_and_comes_home_after_a_drop(map_id, seed):
-    """(HG2's seed: one whose run is off the marks - on others every drop comes down on the other marked floor.)"""
-    f = marked(map_id, seed=seed)
-    r = f.floors()
-    assert r["drops"] >= 1 and r["stuck"] == 0 and r["wrong_n"] == 0 and r["late_home"] == []
-    assert any(x[1] is not None for x in r["away"])
+@pytest.mark.parametrize("map_id", [HG2, LINE1])
+def test_with_two_floors_marked_it_goes_to_no_other_and_comes_home_after_a_drop(map_id):
+    """(Four seeds: in some runs every drop comes down on the other marked floor.)"""
+    home = 0
+    for seed in (1, 2, 3, 4):
+        r = marked(map_id, seed=seed).floors()
+        assert r["stuck"] == 0 and r["wrong_n"] == 0 and r["late_home"] == [], seed
+        home += r["drops"] >= 1 and any(x[1] is not None for x in r["away"])
+        if home:
+            break
+    assert home
 
 
 @pytest.mark.parametrize("map_id,node", [(HG2, 16), (LINE1, 244)])
@@ -158,6 +162,17 @@ def test_the_brain_sees_the_picture_late_and_its_clock_is_the_arrival_less_the_c
         assert abs(o["me_map"][0] - x) <= 1.5 and abs(o["me_map"][1] - y) <= 4.0
         assert arrival - o["t"] == pytest.approx(f.L, abs=0.03)
     assert f.late_stop is None and all(r["timings"]["u"]["fg"] in (None, "combat", "potion.hp", "potion.mp") for r in f.film)
+
+
+def test_the_picture_is_the_games_cameras_the_floor_below_is_not_in_it():
+    """docs/game_rules.md J. Until 2026-12-24 the arena drew our feet at 385 px and showed the floor under ours, which the game shows on 2 % of the looks."""
+    f = Floors("Neuralz", map_id=HG2, start=58)
+    f.cap, f.mobs = 0, []
+    f._world(2.0)
+    (x0, y0, x1, y1), _ = f.picture()
+    assert (x1 - x0, y1 - y0) == (1366.0, 700.0) and 490 <= f.sim.b.y - y0 <= 548
+    ground, above = f.nav.platforms[16], f.nav.platforms[86]
+    assert ground.y_at((ground.left + ground.right) / 2) - 20 > y1 and y0 < above.y_at((above.left + above.right) / 2) - 20 < y1
 
 
 def test_our_tag_is_hidden_where_the_recording_says_and_nowhere_on_a_map_without_one():

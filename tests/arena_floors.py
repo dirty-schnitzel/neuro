@@ -22,7 +22,8 @@ THE WORLD AS MEASURED (each on recordings; the parts' first code: F:/dev/maple-c
   our place      the real tracker's (track/us.Place) from whole px and our keys, and OUR NAME TAG HIDDEN by the map's scenery where a recording of
                  the map says so (tests/world/tag_holes.json)
   Still made up: no other players, the start floor, no false mobs, no broken ids, no lost camera, no Lie Detector, the key board's jitter.
-- THE PICTURE: 1366 x 700 around us, held inside the map's bounds, the minimap's window over its corner: `view`, and which mobs are seen.
+- THE PICTURE: the game's own camera (neuro/nav/camera.py, measured: our feet low in the picture, the floor above in view and the one below not),
+  the 700 px over the HUD's bar, the minimap's window over its corner: `view`, and which mobs are seen.
 - `drops`: every so many seconds, standing with the body free, the floor is taken away under us (down to the next one): how the marks' way home is
   asked for.
 - `film`: set to a list before `run`, it is given a hunt's record (ticks.jsonl's rows as card/hunt.py writes them): tools/brain/exam.py reads it.
@@ -41,6 +42,7 @@ from neuro.brain.utility.where import Where
 from neuro.card.lateness import Lateness
 from neuro.motor import gestures as G
 from neuro.nav.body import AIR, STAND
+from neuro.nav.camera import Camera
 from neuro.nav.navmap import NavMap
 from neuro.track.graph import PLACES
 from neuro.track.us import GRAB, Place
@@ -132,6 +134,8 @@ class Floors(Arena):
         self.body.put(STAND, (p.left + p.right) / 2, p.y_at((p.left + p.right) / 2), node=g_node)
         for k in ("up", "down"):
             self.key_role.setdefault(k, k)
+        self.camera = Camera(self.graph.bounds)
+        self.camera.run(0.0, self.body.x, self.body.y)
         c = self.brain.combat
         self.marks = None if marks is None else frozenset(marks)
         c.where = Where(self.style, self.cfg, c.hz, self.reg, self.graph, self.marks, self.brain.likeness)
@@ -340,6 +344,7 @@ class Floors(Arena):
                 self.thrown = False
             if b.state == "ground":
                 self.node = b.platform
+            self.camera.run(t, b.x, b.y)
             self._mobs_step(t, dt)
             self.wt = t
             if b.state == "ground" and self.takeoff_at is None and t >= self.swing_until:
@@ -378,9 +383,7 @@ class Floors(Arena):
 
     # ---- what the tracker would hand the brain -------------------------------------------------------------------
     def picture(self) -> tuple:
-        b, g = self.sim.b, self.graph.bounds
-        x = min(max(b.x - W / 2, g["left"]), max(g["right"] - W, g["left"]))
-        y = min(max(b.y - H * 0.55, g["top"] - 200), max(g["bottom"] + 150 - H, g["top"] - 200))
+        x, y = self.camera.x, self.camera.y
         return (x, y, x + W, y + H), ((x + MINIMAP[0], y + MINIMAP[1], x + MINIMAP[2], y + MINIMAP[3]),)
 
     def _view(self) -> tuple:

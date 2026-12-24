@@ -957,6 +957,11 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
 
 ## J. The camera
 
+- **MEASURED (2026-12-24, PLAN-movement MV-2; `tools/nav/camera_rule.py`; the rule as code: `neuro/nav/camera.py`; it answers question 20):** the
+  camera wants our feet at **x 684, y 519 of the 1366 x 768 window** and every 0.030 s goes **a 28th of the way there in whole px, rounded towards 0**,
+  so with less than 28 px left it stays: our feet rest at x 656 or 712 and y 491 or 547, by the side we came from (the commonest resting places on
+  all seven captures, five maps). It never shows beyond the map's `vrBounds`. Read off REF's first half; run along the feet of seven captures it is
+  0-6 px off the real camera in the middle, 5-17 px at p90, on each axis. (HC, replaced: below - centred on our feet, 0.51-0.91 s, a 5 px dead zone.)
 - **HC:** the camera's target puts our feet at the centre of the view on both axes. Each tick, per axis, if the
   camera is 5 px or more off its target it moves by (distance) x 12 / (view size in px): a smooth chase with a
   time constant of view / 12 ticks - 1024 px wide: 85 ticks = 0.68 s; **1366 wide: 114 ticks = 0.91 s; 768
