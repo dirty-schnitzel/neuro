@@ -5,8 +5,8 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-23): PLAN-movement's MV-1 is built, its arena misses accepted, its rest waits to start; PLAN-card-hunt is done and merged
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-movement MV-1 to MV-5 in place of PLAN-utility step 3 (its step 5, Rest, beside MV-2 and MV-3) -> the live 2b-2, 2c -> 6, 7 -> 4 (Loot);** beside it the dashboard. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+## START HERE (2026-12-24): PLAN-movement's MV-1 and MV-2 are closed; MV-3 waits for PLAN-utility's step 5 (Rest), being built in `rest-build`; PLAN-card-hunt is closed
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-movement MV-1 to MV-5 in place of PLAN-utility step 3 (its step 5, Rest, merged into `movement-build` before MV-3) -> the live 2b-2, 2c -> 6, 7 -> 4 (Loot);** beside it the dashboard. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -21,15 +21,15 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-23 23:52)
+### The plans now (by `/director` from the status blocks, 2026-12-24 23:58)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | **DONE 2026-12-21** (D-1 to D-6; reports in `docs/plans/damage/`). Its findings go to PLAN-utility's 2b-2 | Nothing | 12-21 |
-| 4a | **PLAN-movement** (`movement-build`) | **MV-1 (several floors live) built, its 5 arena misses accepted; its rest (four repairs, the forecast, the live run) waits to start.** Then MV-2 to MV-5 | Start MV-1's rest, and the pet-tag fix beside it; footage (Beeperz) before MV-4 | 12-23 23:49 |
-| 4a | **PLAN-utility** (`utility-build`) | To 3a done; step 3 = PLAN-movement's MV-1 to MV-5. **Next of its own: step 5 (Rest), once MV-1 closes** | Step 2's open-loop rows; Rest beside MV-2 / MV-3; MP +150: a pet?; six small decisions; the Delinquent Rudolph | 12-23 10:40 |
+| 4a | **PLAN-movement** (`movement-build`) | **MV-1 and MV-2 closed.** MV-3 (the new mover, the next live run) waits for `rest-build` finished and merged here; then MV-4, MV-5 | Label MV-1's 14 clips (no gate); footage: Beeperz, Ant Tunnel IV, best before MV-3 | 12-25 00:00 |
+| 4a | **PLAN-utility** (`utility-build`) | **Step 5 (Rest) is being built in `rest-build`** (the block, older, says nothing built). After MV-5: 2b-2, 2c, 6, 7, 4 | Step 2's open-loop rows; its two carry-overs; six small decisions; the Delinquent Rudolph | 12-24 18:30 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | Step 11's report is committed (a4ea9b9), the block still says running. Next: step 5's card half (`card-hunt-build` is in `utility-build` now), 7, 8, 9 | Pause or end a hunt when the window is lost; a hung bot; the merge into `dashboard-build` | 12-22 |
-| 4e | **PLAN-card-hunt** (`card-hunt-build`) | Steps 1-4 **done** (G4 met 12-22). All of it merged into `utility-build` (69a5eeb, 12-23 00:17) | Close step 4 and the plan | 12-22 21:52 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | Step 11 done. **Step 5's card half (the bot's boxes in `neuro play`) approved**, its files being written; then 7, 8, 9 | Pause or end a hunt when the window is lost; a hung bot; later G5.4's 5 live minutes | 12-24 23:50 |
+| 4e | **PLAN-card-hunt** (`card-hunt-build`) | **DONE 2026-12-24**, every step filed (`docs/plans/card-hunt/`); its code is in `utility-build` (69a5eeb) | Nothing | 12-24 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
 
 ### The order after them
