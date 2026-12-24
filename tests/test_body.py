@@ -252,6 +252,19 @@ def test_a_wall_that_rises_over_an_end_stops_the_walk_and_the_flight():
     assert (b.mode, b.node, b.x) == (STAND, 1, 600.0)
 
 
+def test_a_throw_on_a_walls_very_line_does_not_go_through_it():
+    b = body(600.0, more=(fh(6, 600, 200, 600, 300),))                      # standing at the end the wall closes, thrown at it
+    b.throw(1)
+    b.run(0.1)
+    assert (b.mode, b.x) == (AIR, 600.0)
+    b.throw(1)                                                              # ... and again in the air, held at it
+    b.run(1.0)
+    assert (b.mode, b.node, b.x) == (STAND, 1, 600.0)
+    b.put(AIR, 600.0, 290.0, vx=264.0, vy=-100.0)                           # ... and put there: the wall closes floor 1, to its left
+    b.run(2.0)
+    assert (b.mode, b.node, b.x) == (STAND, 1, 600.0)
+
+
 def test_the_maps_sides_hold_a_flight():
     b = body(0, 0)
     b.put(AIR, 960.0, 300.0, vx=264.0, vy=-300.0)

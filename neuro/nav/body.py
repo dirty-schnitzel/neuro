@@ -169,7 +169,8 @@ class Terrain:
                 self._cells[c].append(f)
 
     def _walls(self, walls) -> list:
-        ends = [(f.left, f.ys[0]) for f in self.floors.values()] + [(f.right, f.ys[-1]) for f in self.floors.values()]
+        """-> [(x, top, bottom, the way it stops a body that is on its very line: +1 right, -1 left; 0: it closes floors on both sides)]"""
+        ends = [(f.left, f.ys[0], -1) for f in self.floors.values()] + [(f.right, f.ys[-1], 1) for f in self.floors.values()]
         out, stack = [], None
         for w in sorted((float(w.x1), float(w.y1), float(w.y2)) for w in walls):
             if stack is not None and w[0] == stack[0] and w[1] <= stack[2]:
@@ -177,7 +178,8 @@ class Terrain:
             else:
                 stack = list(w)
                 out.append(stack)
-        return [tuple(s) for s in out if any(abs(s[0] - x) <= 2 and s[1] < y - 2 <= s[2] for x, y in ends)]
+        by = [(s, {way for x, y, way in ends if abs(s[0] - x) <= 2 and s[1] < y - 2 <= s[2]}) for s in out]
+        return [(*s, sum(ways)) for s, ways in by if ways]
 
     def y(self, node: int, x: float) -> float:
         return self.floors[node].y(x)
@@ -309,7 +311,7 @@ class Body:
         if self.mode == STAND:                                      # beside the wall that closes our floor's end
             f = self._floor
             self.wall = 1 if self.x >= f.right and not f.open_right else -1 if self.x <= f.left and not f.open_left else 0
-        else:
+        elif self.mode == ROPE:
             self.wall = 0
         self.mode, self.vx, self.vy, self.node, self.through, self.doubt = AIR, float(vx), float(vy), 0, 0, False
 
@@ -488,8 +490,8 @@ class Body:
             out = (side - self.x) / v, side
         x1 = self.x + v * h
         i, j = bisect.bisect_left(m._wx, min(self.x, x1)), bisect.bisect_right(m._wx, max(self.x, x1))
-        for x, top, bottom in m.walls[i:j]:
-            if x == self.x and self.wall != way:                    # on its very line, and not kept there by it: from the other side
+        for x, top, bottom, stops in m.walls[i:j]:
+            if x == self.x and way != (self.wall or stops):         # on its very line: it stops us one way only
                 continue
             t = (x - self.x) / v
             if top < self.y + self.vy * t + a * t * t / 2 <= bottom and t < out[0]:

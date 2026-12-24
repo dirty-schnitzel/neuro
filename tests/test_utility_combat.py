@@ -2077,8 +2077,11 @@ def test_the_arenas_mob_touches_us_where_its_body_holds_our_feet(monkeypatch, dx
 def test_the_arenas_hit_throws_us_away_from_the_mob(monkeypatch, side, held, px):
     a, m = arena_mob(monkeypatch, 10.0 * side)                          # the mob a little to that side of us
     x, y = a.sim.b.x, a.sim.b.y
-    if held:
-        a._key("right" if (side > 0) == (held == "toward") else "left", True)
+    if held:                                                            # (down for a while: it acts on the body)
+        k = "right" if (side > 0) == (held == "toward") else "left"
+        a.log.key(-1.0, k, True)
+        a.down.add(k)
+        a.body.sync()
     a._mobs_step(0.0, 0.0)
     assert a.hits_taken == 1 and a.hp < a.hp_max and a.sim.b.state == "air"
     m["x"] += 5000.0 * side
@@ -2114,11 +2117,13 @@ def test_a_hit_drops_a_planned_take_off_and_a_jump_key_until_we_land_but_no_atta
         ("jump", False), ("jump", True), ("attack", True), ("jump", False)]     # (`early` leaves the knocked ones out)
 
 
-def test_the_floors_end_holds_a_body_a_hit_has_thrown_never_a_hop(monkeypatch):
+def test_the_maps_side_holds_a_body_a_hit_has_thrown_and_a_hop(monkeypatch):
+    """This floor's ends are the map's own: 25 px inside them a flight is held (docs/game_rules.md A9; until PLAN-movement MV-2
+    the arena had no sides, and a hop fell off the map there)."""
     for thrown in (True, False):
         a, m = arena_mob(monkeypatch)
         b = a.sim.b
-        b.x = a.hi - 12.0
+        b.x = a.hi - 60.0
         b.y = a._floor_y(b.x)
         if thrown:
             m["x"] = b.x - 10.0
@@ -2128,7 +2133,7 @@ def test_the_floors_end_holds_a_body_a_hit_has_thrown_never_a_hop(monkeypatch):
             b.state, b.vx, b.vy, b.platform = "air", 150.0, -300.0, None
         m["x"] -= 5000.0
         a._world(0.5)
-        assert (b.x <= a.hi and b.state == "ground" and b.platform == a.node) == thrown, (b, a.hi)
+        assert b.x == a.hi - 25.0 and b.state == "ground" and b.platform == a.node, (thrown, b.x, a.hi)
 
 
 def test_the_arenas_mobs_walk_on_through_us_and_one_hit_in_ten_brings_one_after_us():
@@ -2154,17 +2159,21 @@ def test_the_arenas_mobs_walk_on_through_us_and_one_hit_in_ten_brings_one_after_
         assert m["dir"] != 0
 
 
-def test_a_walk_key_moves_a_body_at_rest_a_little_after_a_jump_key_would():
-    import arena
+def test_a_walk_key_moves_a_body_at_rest_as_late_as_a_jump_key_takes_off_and_for_as_long_as_it_is_held():
+    """docs/game_rules.md A1 (132 taps from rest, nine captures): 0 ms after the jump key's lag, and as long as the hand held it. Until
+    PLAN-movement MV-2 the arena took 40 ms more and nothing of a shorter tap."""
     a, m = arena_throw(2000.0)
-    late = float(a.reg["us.takeoff_lag_s"]) + arena.START_S
-    assert arena.START_S == 0.04
+    late = float(a.reg["us.takeoff_lag_s"])
     x = a.sim.b.x
     a._key("right", True)
-    a._world(late - 0.006)
+    a._world(late)
     assert a.sim.b.x == x and a.facing == 1                             # (it turns us at once)
-    a._world(late + 0.1)
-    assert a.sim.b.x > x + 3.0
+    a._key("right", False)                                              # a tap as long as the lag
+    a._world(late + 0.02)
+    assert a.sim.b.x > x
+    a._world(1.0)
+    v = 1400.0 * late                                                   # the push, then the drag: v^2 / 2a each
+    assert a.sim.b.x - x == pytest.approx(v * late / 2 + v * v / 1600.0, abs=0.1) and a.sim.b.vx == 0.0
     a, m = arena_throw(2000.0)                                          # a key that is down as we land walks us at once
     a.sim.b.state, a.sim.b.vy, a.sim.b.y, a.sim.b.platform = "air", 0.0, a.sim.b.y - 10.0, None
     a._key("right", True)
