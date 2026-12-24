@@ -4301,6 +4301,46 @@ Filed 2026-12-22: moved word for word to `docs/plans/utility/step-3a.md` (19 lin
   out the looks of the goal `rest`; `--no-rest` in MV-3's and MV-4's gated hunts, rests on in MV-5; the 12 live minutes in MV-3's session; stop rule M5.
 - **Found, not fixed:** after a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over (`card/hunt.py`).
 
+### Step 5, the build (2026-12-24 / 25): BUILT; every offline row MET but one, read by the letter: kills a minute of play on Henesys Hunting Ground II +5.8 % (the row: within 5 %) - the user's word; the live part waits for MV-3's session
+Branch `rest-build` (off `movement-build` f50c1be), pushed, ready to be merged there: f0654ab the places, 2a0cc49 the bank, e4ed673 the goal and the climb, 6603db2 the limit and
+the exit, 7d5f5eb Dark Sight, 0ab9306 and 4e285a6 what a re-read and the rule-by-rule checks found, 5b5a8e5 the last. `way.py`, `moves.py`, `travel.py`, `navmap.py`: not touched.
+Outputs: `F:\dev\maple-corpus\work\utility-plan\step5\` (`final\` the gate's runs, `sim\` an earlier build's and the runs without rests, `same\`, `h2.json`, `after.json`, `pick.json`).
+
+**What there is:** `brain/utility/safe.py` (the places), `rest.py` (`Bank`; the goal `Rest`; `Hang`, the way and the climb: the seam MV-3 replaces), `runtime/limit.py` (the game's clock,
+`runs/limit/<character>.json`), `runtime/exit_game.py` (the exit; `leave`, the end of a hunt for both loops), `perception/icons.py` (Dark Sight's icon). Flags, handed on by `neuro play`: `--no-rest`,
+`--rest-test`, `--limit MINUTES|new|off`, `--exit-game`, `--dark-sight`. **On by default: the rests and the limit. Off until seen live: the exit** (without `--exit-game` the limit ends in the
+siren, every other end is as before) **and Dark Sight.** The simulator's older runs have no rests unless asked (`tests/arena.py`).
+
+| Row of the gate | Result |
+|---|---|
+| The bank, 1,500 drawn hunts | **MET**: 99.3 % inside 5-9 %; longest 89.98 s, 0.3 % within 0.5 s of the cap; ln length's sd 0.67; least play 80.0 s, its sd / mean 0.78; half, double, a clock and one length are refused |
+| The places | **MET**: the prototype's answer on all 243 maps. On MV-1's hunt 2, which the rule was not made on: 0 touches in 410 height-minutes of `safe`, 1.45 a minute at the other heights (`rest_h2.py`) |
+| The goal, the limit, the exit, Dark Sight | **MET**: each line of B10 a test; 54 rules taken out one at a time, every one seen red |
+| `--no-rest` | **MET**: 72 runs (Combat's one-floor references on 20 seeds, 12 runs on several floors), 91,831 key events, none different from the brain of before (`rest_same.py`): the references stand |
+| Simulator, the real rate, 8 x 60 min a world | **MET**: 6.8 % / 6.4 % / 6.3 % (Neuralz on Henesys Hunting Ground II / Beeperz on Line 1 / Beeperz on Ant Tunnel IV's marks), 5.8-6.8 rests an hour |
+| Simulator, `--rest-test`, 24 x 10 min a world | **MET**: 410 of 410 rests end in a still hang within 3 tries, each inside its piece; no HP lost in the still part; the next key 0.1 s after the end at most; 0 `stuck`, nothing left down, no `go` to an unmarked place |
+| Kills a minute of play beside the same seeds with `--no-rest` | Line 1 -1.2 %: **MET. Henesys +5.8 %** [+2.0, +10.1]: **MISSED by the letter, on the high side** (an earlier build, the same seeds: +4.1 %) |
+| The whole suite; the speeds | 1,960 passed, 1 failed (a stand-in in this step's own test, corrected since: passes); the brain's p50 0.55 ms (the old one 0.53; the line 0.6); `bot speed` in turns, old / new, the best of 4: 16.1 / 16.3 ms - not moved |
+
+- **The kills row.** Not a faster bot after a rest: 14.0 kills a minute in the first 15 s after one, 15.2 from 30 s on, and the map holds as many mobs (`rest_after.py`). About 1 % of it is that a
+  rest begins in a lull and so skips it (the next kill 4.3 s after a rest, 5.2 s after such a moment without one); the rest is within chance. **At the real rate, 8 hours a map: +0.6 % and -1.2 %.**
+- **Accepted by the user (2026-12-24: "I accept this failure, tracker/brain will be reworked down the line to solve this"):** on an earlier build 5 `stuck` lines in one run of 72 (Neuralz, seed 15, the
+  last 80 s): our name tag behind the scenery on the small step 108 in all of those 2,370 looks; the brain presses nothing while we are not seen. It did not come again in the 96 runs of the final code; it can.
+- **The old mover's, not Rest's:** home late to the marks on Ant Tunnel IV (falls from floors 307 / 313 to 89 again and again): 1 in 4 hours with `--rest-test` (seed 23), 2 in 8 at the real
+  rate (seeds 6, 8), 1 in 4 with `--no-rest` (seed 21).
+- **World A is not the bare simulator:** another hunter kills 15 mobs a minute off the marks (`rest_sim.py`). Without one nothing is born on the marks of a full map: about 10 kills, then none, rests or not.
+- **What the simulator cannot say:** its mobs do not hop and its body is a point, so "no HP lost" there is weak; hunt 2's row above is the evidence. Dark Sight was never in it.
+- **Reported:** ropes caught at the first try 533 of 561. Last cast to still 3.6 / 4.1 s (Henesys / Line 1; the user 4.0), the end to the first cast 1.4 / 1.9 s (1.4), feet 74 / 72 px under the top (77). At the
+  user's 25 rests on a rope their rope is one of the goal's places in 19 (9 `safe`, 10 `hop`), its first choice in 13, first or second in 16 (`rest_pick.py`).
+
+**How B10 was read where it left room, for the user to correct:** (1) the limit's clock is the wall's time from the game's first hunt on, so a game closed while the program was off leaves an old clock: the next
+day's F7 is refused, with the line that says `--limit new`. (2) Through the card a closed game cannot be told from a covered window: between hunts, unseen for 60 s = closed, a new limit. (3) A place farther than 10 s has
+twice its foretold seconds, not 20 s. (4) After a step back the rest sets off again no sooner than the tiers' shortest stay (0.4-1.0 s): without it the walk key flickered at the box's edge. (5) An HP number that
+falls in the first 0.6 s of a rest is the climb's hit. (6) Enter goes only when "EXIT GAME" is the marked line, not at the menu alone.
+
+**For MV-3's live session** (Neuralz, Henesys Hunting Ground II, the user watching): hunt 1 `neuro play --character Neuralz --rest-test`, 8 minutes; hunt 2 `neuro play --character Neuralz --limit 2 --exit-game`. MV-3 replaces
+`rest.Hang` (`Rest.ask` is where it is made); `tests/test_utility_rest.py` is its check. This step's game facts: `docs/game_rules.md` L.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
