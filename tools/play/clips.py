@@ -1,12 +1,13 @@
 """Blind clips for the user to label "bot" or "human" (PLAN-movement, the amendment's section 4 and MV-5): short pieces of two
 card recordings of one map and one character, cut by one rule, the interface covered, shuffled under neutral names.
 
-    python tools/play/clips.py cut --bot STAY [--hunt N] --user STAY --out DIR [--n 7] [--secs 15] [--seed S]
+    python tools/play/clips.py cut --bot STAY [--hunt N] --user STAY --out DIR [--leave-out A B] [--n 7] [--secs 15] [--seed S]
     python tools/play/clips.py score DIR ANSWERS.txt        ANSWERS: a line a clip, `01 bot sure`, `02 human`, `03 bot remembered`
 
 STAY: a stay's folder in the bank (frames.jsonl, keys.jsonl, video.json, the .mkv chunks). The bot's: only what lies inside a hunt
 (`--hunt N`: that hunt of the recording's session alone, by its number there), outside Control and a Lie Detector (session.json).
 OUTSIDE RESTS, by the same rule on both sides: a clip holds no `REST_S` (3 s) without a key of the game going down or being held.
+`--leave-out A B`: that stretch of the bot's recording too, s (a hang with a key held is no rest: hunt 2 of 2026-12-24, our name tag lost).
 COVERED (black): the minimap window, the quest helper, the chat, the quickslots and the whole status bar - level, HP, MP, EXP and the
 character's name. -> DIR/clip_01.mp4 ... (60 fps, no sound, no metadata, one file time) and DIR/KEY_do_not_open.json.
 `score` counts the right answers; a clip whose scene the user says they remember is left out.
@@ -78,17 +79,17 @@ def pick(free: list, n: int, secs: float, rng: random.Random) -> list:
     raise SystemExit(f"{n} clips of {secs:g} s do not fit into {sum(b - a for a, b in free):.0f} s of play")
 
 
-def source(stay: Path, secs: float, hunt: int | None, bot: bool) -> dict:
+def source(stay: Path, secs: float, hunt: int | None, bot: bool, out=()) -> dict:
     """What of a stay can be cut: its free spans on the recording's clock, its frames' times, its chunk files."""
     fr = [f["t"] for f in lines(stay / "frames.jsonl") if not f.get("drop")]
     keys, v = lines(stay / "keys.jsonl"), json.load(open(stay / "video.json", encoding="utf-8"))
-    whole, holes = [(fr[0], fr[-1])], []
+    whole, holes = [(fr[0], fr[-1])], [tuple(x) for x in out]
     if bot:
         from neuro.config import CORPUS
         meta = json.load(open(stay / "stay.json", encoding="utf-8"))
         ses = json.load(open(Path(CORPUS) / "sessions" / meta["session"] / "session.json", encoding="utf-8"))
         whole = [(max(h["t"][0], fr[0]), min(h["t"][1], fr[-1])) for h in ses.get("hunts", ()) if hunt in (None, h["n"])]
-        holes = [tuple(x) for k in ("controls", "lie") for x in ses.get(k) or ()]
+        holes += [tuple(x) for k in ("controls", "lie") for x in ses.get(k) or ()]
         if not whole:
             raise SystemExit(f"no such hunt in {meta['session']}: {[(h['n'], h['t']) for h in ses.get('hunts', ())]}")
     whole = [(a + MARGIN_S, b - MARGIN_S) for a, b in whole]
@@ -138,6 +139,7 @@ def main(argv=None) -> int:
     c.add_argument("--hunt", type=int, default=None)
     c.add_argument("--user", type=Path, required=True)
     c.add_argument("--out", type=Path, required=True)
+    c.add_argument("--leave-out", type=float, nargs=2, action="append", default=[], metavar=("A", "B"))
     c.add_argument("--n", type=int, default=7)
     c.add_argument("--secs", type=float, default=15.0)
     c.add_argument("--seed", type=int, default=None)
@@ -154,7 +156,7 @@ def main(argv=None) -> int:
     a.out.mkdir(parents=True, exist_ok=True)
     rng, clips = random.Random(a.seed), []
     for bot, stay in ((True, a.bot), (False, a.user)):
-        src = source(stay, a.secs, a.hunt if bot else None, bot)
+        src = source(stay, a.secs, a.hunt if bot else None, bot, a.leave_out if bot else ())
         print(f"{'bot' if bot else 'user'}: {sum(y - x for x, y in src['free']):.0f} s of play outside rests in {len(src['free'])} spans")
         clips += [(bot, stay, src, t) for t in pick(src["free"], a.n, a.secs, rng)]
     rng.shuffle(clips)
