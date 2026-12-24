@@ -61,6 +61,7 @@ from pathlib import Path
 import numpy as np
 
 from ..motor import gestures as G
+from ..perception import icons
 from ..runtime.limit import GameClock
 from . import lateness as LATE
 
@@ -430,6 +431,7 @@ class Hunt:
                         f"their median {1000 * late.median():.1f})")
                     told = late.target
                 body.begin(keys)
+                body.corner = lambda: icons.corner_of(raw, card=True)       # noqa: B023 (called in this look)
                 if not body.look(t, per.picture if self.every else None, obs, keys, tick0, self.grab.taken, tp, extra):
                     self.status = body.status
                     break

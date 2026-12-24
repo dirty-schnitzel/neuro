@@ -30,6 +30,10 @@ THE LAST REST (`limit_at`: the moment on the run's clock; runtime/limit.py has t
 off the marks too; hit there or not reached: another, `rest_places` in all. Still for `limit_still_s`, and `planned` says the hunt is over: the
 loop exits the game. No place: at that lull at once.
 
+DARK SIGHT (config `dark_sight`; a skill of use `hide`, a toggle the game ends at our next attack). On a map with no place of either kind the nearest rope is
+one ("dark"), and it is the last rest's when no safe one is near: hanging still there, ONE press - never a buff's tapped cast - and the rest counts from the
+moment its MP step has come and its icon has held for `HELD_S` (perception/icons.py, read by the hunt while `wants_icon`); else one more try, then the rest is
+given up. The icon gone ends the rest. Hidden already: no press, the same key would end it.
 THE WAY (`Hang`). The seam to the mover (PLAN-movement MV-3 replaces it): a way takes a node and a POSITION on it - x on a floor, on a rope the height
 of our feet - and ends there still, no key down. The old mover (way.Way) hangs where it caught the rope; the climb from there is made here. The climb key
 comes up EARLY, by the run's own key-to-picture delay: what the picture does not show yet of our own keys is added to it (`_ahead`).
@@ -42,7 +46,7 @@ from ...humanize import Humanizer
 from ...nav.selfstate import SelfState
 from . import safe
 from .buff import lull, near_box
-from .tiers import Go, Goal, Option, Walk
+from .tiers import Go, Goal, Option, Tap, Walk
 from .way import Way
 
 INF = math.inf
@@ -55,6 +59,11 @@ STILL_PX_S = 20.0               # slower than this on a floor: we stand
 OFF_S = 0.2                     # read off the rope for this long: we are off it (at its top a look or two read us standing)
 FRESH_S = 4.0                   # a way's seconds are good this long
 OURS_S = 1.5                    # an HP potion's count falling this soon after our own key is our key's
+HIDE_S = 1.5                    # a press of Dark Sight is given this long (its MP step came 0.17-0.31 s after the key, its icon 0.5-0.75 s) ...
+HIDES = 2                       # ... and this many tries
+HELD_S = 0.4                    # its icon must hold this long (one cast of five showed it for under 0.25 s and did not hold)
+UNSEEN_S = 0.2                  # ... and is gone when not read for this long
+ROPE_PX = (20.0, 10.0)          # hidden, a rope is a place but for this much under its top and over its foot
 EDGE_PX = 24.0                  # a standing place on a floor keeps this far off the piece's ends
 
 
@@ -252,15 +261,26 @@ class Hang:
 class Rest(Goal):
     name = "rest"
 
-    def __init__(self, style, cfg, hz, registry, graph, combat, L: float = 1.0):
-        """`style`: the brain's (its `rest` part); `cfg`: config.Utility; `combat`: the Combat goal (its `where`: the marks, the mover's net)."""
+    def __init__(self, style, cfg, hz, registry, graph, combat, L: float = 1.0, profile=None):
+        """`style`: the brain's (its `rest` part); `cfg`: config.Utility; `combat`: the Combat goal (its `where`: the marks, the mover's net); `profile`:
+        the character's (its `hide` skill)."""
         self.st, self.stay_s = style.rest, style.stay_s
         self.cfg, self.registry, self.graph, self.combat = cfg, registry, graph, combat
         self.hz = Humanizer(hz.jitter, zlib.crc32(repr(hz.rng.getstate()).encode()))
         self.bank = Bank(self.st, cfg, self.hz, L if cfg.rest else 0.0)
+        self.set_profile(profile)
         self.places = safe.places(graph, registry, cfg)
+        self.shelter = bool(self.places)        # the map has a place that needs no Dark Sight
+        if self.hide is not None:
+            ends = [(float(a) + ROPE_PX[0], float(b) - ROPE_PX[1]) for a, b in zip(graph.rope_top, graph.rope_bottom)]
+            self.places += [safe.Place("dark", -1 - i, a, b, float(graph.rope_x[i]), float(graph.rope_top[i])) for i, (a, b) in enumerate(ends)
+                            if b - a >= cfg.rest_rope_px]
+        self.icon = None                        # is Dark Sight's icon shown (set by the hunt on every look that `wants_icon`)
+        self.hid: dict = {}                     # the press under way: {"tries", "asked", "mp", "since", "next"}
+        self.icon_t = None                      # the icon last seen
+        self.mp = None
         self.all = sum(float(registry.get(f"mob.{int(k)}.exp") or 0.0) for k in graph.spawn_kind)     # what the whole map can pay
-        self.state = "idle"                     # idle / due / way / still
+        self.state = "idle"                     # idle / due / way / hide / still
         self.t = None                           # the last look's time
         self.paused = False
         self.due_t = self.again_t = self.back_t = -INF      # due since; not asked for again, not begun again before
@@ -288,12 +308,23 @@ class Rest(Goal):
     def reset(self) -> None:
         """After a pause (the user's keyboard, the scene camera): its time counts nowhere; a way under way is asked again from where we are."""
         self.paused = True
+        self.hid.update(asked=None, mp=False, since=None)
         if self.state == "way":
             self.hang = self.ask(self.at, self.hang.pos)
 
+    def set_profile(self, profile) -> None:
+        s = next((s for s in getattr(profile, "skills", ()) if s.use == "hide" and s.key), None) if self.cfg.dark_sight else None
+        cost = None if s is None else self.registry.get(f"skill.{s.name}.mp")
+        self.hide = None if cost is None else (s.name, s.key, int(cost))
+
     @property
     def active(self) -> bool:
-        return self.state in ("way", "still")
+        return self.state in ("way", "hide", "still")
+
+    @property
+    def wants_icon(self) -> bool:
+        """Dark Sight's icon is to be read now: awaited, or shown when last looked at."""
+        return self.hide is not None and (self.state == "hide" or bool(self.icon) or (self.state == "still" and self.places[self.at].kind == "dark"))
 
     # ---- the clock ------------------------------------------------------------------------------------------------------
     def _clock(self, s) -> None:
@@ -301,8 +332,8 @@ class Rest(Goal):
         self.t = s.t
         if self.paused:
             self.paused = False
-            for k in ("due_t", "again_t", "back_t", "way_t", "still_t"):
-                setattr(self, k, getattr(self, k) + dt)
+            for k in ("due_t", "again_t", "back_t", "way_t", "still_t", "icon_t"):
+                setattr(self, k, (getattr(self, k) or 0.0) + dt)
             self.hp = self.pots = None
             dt = 0.0
         paid = self.exp is not None and s.exp is not None and s.exp != self.exp
@@ -315,7 +346,8 @@ class Rest(Goal):
 
     # ---- where ------------------------------------------------------------------------------------------------------------
     def _open(self) -> list:
-        return [i for i in range(len(self.places)) if i not in self.barred and i not in self.left]
+        return [i for i, p in enumerate(self.places) if i not in self.barred and i not in self.left
+                and (p.kind != "dark" or self.last or not self.shelter)]
 
     def _price(self, s) -> None:
         """One place's way a look: the one asked for longest ago."""
@@ -347,7 +379,7 @@ class Rest(Goal):
         can = sorted(cost, key=lambda i: (cost[i], i))
         if self.last:
             near = [i for i in can if self.places[i].kind == "safe" and self.secs[i][1] <= c.limit_way_s]
-            return True, next(iter(near or [i for i in can if self.places[i].kind == "hop"]), None)
+            return True, next(iter(near or [i for i in can if self.places[i].kind == "dark"] or [i for i in can if self.places[i].kind == "hop"]), None)
         pool = [i for i in can if self._marked(self.places[i])] if self.combat.where.home_grounds is not None else []
         near = [i for i in pool or can if cost[i] < c.rest_near_s]
         if near:
@@ -442,6 +474,10 @@ class Rest(Goal):
 
     def go_on(self, s, acts: list) -> None:
         h = self.hang
+        if self.state == "hide" and self.hid["asked"] is None and s.t >= self.hid["next"] and not self.icon:
+            self.hid.update(asked=s.now, mp=False, since=None, tries=self.hid["tries"] + 1)
+            self.events.append(f"rest: {self.hide[0]}, try {self.hid['tries']}")
+            acts.append(Tap("hide", goal=self.name))
         if self.state != "way" or h.status != "run":
             return
         climbing = h.way is None
@@ -459,16 +495,18 @@ class Rest(Goal):
         c = self.cfg
         if self.state == "still":
             return self._watch_still(s)
+        if self.state == "hide":
+            return self._watch_hide(s)
         h = self.hang
         for tried, what in h.news():
             self.tries += tried
             self.events.append(f"rest: {what} (at {s.node}, try {self.tries})")
         if h.status == "done":
-            self.state, self.still_t, self.length = "still", s.t, self.hz.between(*c.limit_still_s) if self.last else self.bank.length
-            self.hp = self.pots = None
-            self.events.append(f"rest: still at {self.title(self.at)}, y {s.y:.0f}, after {s.t - self.way_t:.1f} s (foretold {self.way_s:.1f}); "
-                               f"for {self.length:.0f} s")
-            return
+            if self.places[self.at].kind == "dark":
+                self.state, self.mp = "hide", s.mp
+                self.hid = {"tries": 0, "asked": None, "mp": False, "since": None, "next": s.t + self.hz.between(0.2, 0.7)}
+                return
+            return self._still(s)
         if h.status == "failed":
             self.tries += 1
             self.events.append(f"rest: the way failed: {h.reason} (try {self.tries})")
@@ -481,6 +519,44 @@ class Rest(Goal):
         elif s.place == "stand" and s.seen and not self.late and near_box(s):
             self.state, self.back_t = "due", s.t + self.hz.between(*self.stay_s)        # it steps back
             self.events.append("rest: a mob in reach on the way - first the mob")
+
+    def _still(self, s) -> None:
+        """The first still look: from here on it counts."""
+        self.state, self.still_t, self.length = "still", s.t, self.hz.between(*self.cfg.limit_still_s) if self.last else self.bank.length
+        self.hp = self.pots = None
+        self.icon_t = s.t
+        self.events.append(f"rest: still at {self.title(self.at)}, y {0 if s.y is None else s.y:.0f}, after {s.t - self.way_t:.1f} s (foretold "
+                           f"{self.way_s:.1f}); for {self.length:.0f} s")
+
+    def _watch_hide(self, s) -> None:
+        """Dark Sight: one press, its MP step and its icon (the module's text)."""
+        h, (name, _, cost) = self.hid, self.hide
+        if s.seen and s.x is not None and not self._in_place(s):
+            return self._another(s)
+        fall, self.mp = (self.mp - s.mp if self.mp is not None and s.mp is not None else 0), self.mp if s.mp is None else s.mp
+        if h["asked"] is None:
+            if self.icon and not h["tries"]:
+                self._still(s)                  # hidden already
+            elif s.mp is not None and s.mp < cost:
+                self._give_up(s, f"MP {s.mp} is under {name}'s {cost}")
+            return
+        h["mp"] = h["mp"] or cost - self.cfg.mp_recover <= fall <= cost + 1
+        went = h["since"] is not None and not self.icon
+        h["since"] = (h["since"] or s.t) if self.icon else None
+        if h["mp"] and self.icon and s.t - h["since"] >= HELD_S:
+            return self._still(s)
+        if went or s.now - h["asked"] > HIDE_S:
+            self.events.append(f"rest: {name} did not take: " + ("its icon went at once" if went else "no MP step" if not h["mp"] else "no icon"))
+            if h["tries"] >= HIDES:
+                return self._give_up(s, f"{name} did not take twice")
+            h.update(asked=None, mp=False, since=None, next=s.t + self.hz.between(0.3, 0.9))
+
+    def _in_place(self, s) -> bool:
+        """Our feet, as seen, are in the place."""
+        p = self.places[self.at]
+        if p.node < 0:
+            return s.place == "rope" and s.node == p.node and p.lo - OUT_PX <= s.y <= p.hi + OUT_PX
+        return s.place == "stand" and s.floor == p.node and p.lo - OUT_PX <= s.x <= p.hi + OUT_PX
 
     def _another(self, s) -> None:
         """This place is left for this rest: another one, or none."""
@@ -511,12 +587,12 @@ class Rest(Goal):
         if self._hit(s):
             self.barred.add(self.at)
             return self._over(s, "a hit")
-        if s.seen and s.x is not None:
-            if p.node < 0:
-                if s.place != "rope" or s.node != p.node or not p.lo - OUT_PX <= s.y <= p.hi + OUT_PX:
-                    return self._over(s, "our feet left the place")
-            elif s.place != "stand" or s.floor != p.node or not p.lo - OUT_PX <= s.x <= p.hi + OUT_PX:
-                return self._over(s, "our feet left the place")
+        if s.seen and s.x is not None and not self._in_place(s):
+            return self._over(s, "our feet left the place")
+        if p.kind == "dark":
+            self.icon_t = s.t if self.icon else self.icon_t
+            if s.t - self.icon_t > UNSEEN_S:
+                return self._over(s, "Dark Sight ended")
         if p.node >= 0 and bool((s.mob_seen & s.mob_live & (s.mob_node == p.node)).any()):
             return self._over(s, "a mob on the floor")
         if secs >= self.length:

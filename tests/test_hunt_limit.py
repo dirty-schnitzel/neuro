@@ -123,7 +123,8 @@ def test_the_flags(cli, tmp_path):  # noqa: F811
         assert main(list(a)) == 0
         return got["cfg"]
     c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2").utility
-    assert c.rest and not c.rest_test and c.limit is None and not c.exit_game
+    assert c.rest and not c.rest_test and c.limit is None and not c.exit_game and not c.dark_sight
+    assert cli("serve", str(tmp_path), "--brain", "utility", "--character", "Beeperz", "--dark-sight").utility.dark_sight
     c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-rest", "--limit", "2", "--exit-game").utility
     assert not c.rest and c.limit == 2.0 and c.exit_game
     c = cli("run", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--rest-test", "--limit", "new").utility

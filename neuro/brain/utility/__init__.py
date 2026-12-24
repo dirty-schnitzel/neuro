@@ -59,7 +59,7 @@ class Utility:
         self.buff = None if style.buff is None else Buff(style, cfg, hz, registry, profile, hands)
         self.rest, self.rested, self.t = None, 0.0, None        # (`rested`: the seconds the Rest goal had the body, out of rho's clock)
         if style.rest is not None and self.combat is not None and self.combat.where is not None:
-            self.rest = Rest(style, self.cfg, hz, registry, graph, self.combat, self.likeness)
+            self.rest = Rest(style, self.cfg, hz, registry, graph, self.combat, self.likeness, profile)
         goals = list(self.potions.values()) + [g for g in (self.combat, self.buff, self.rest) if g is not None]
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
@@ -74,6 +74,8 @@ class Utility:
             self.combat.set_profile(profile)
         if self.buff is not None:
             self.buff.set_profile(profile)
+        if self.rest is not None:
+            self.rest.set_profile(profile)
 
     def reset(self) -> None:
         """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
@@ -129,7 +131,8 @@ class Utility:
                 + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
                     f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept))
                 + ("" if self.rest is None else "; rests: " + ("OFF" if self.rest.bank.L <= 0 else "ON" + (" (--rest-test)" if self.cfg.rest_test else ""))
-                   + f", {sum(p.kind == 'safe' for p in self.rest.places)} safe places and {sum(p.kind == 'hop' for p in self.rest.places)} that hops reach"))
+                   + f", {sum(p.kind == 'safe' for p in self.rest.places)} safe places and {sum(p.kind == 'hop' for p in self.rest.places)} that hops reach"
+                   + ("" if self.rest.hide is None else f"; {self.rest.hide[0]} where there is none")))
 
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]

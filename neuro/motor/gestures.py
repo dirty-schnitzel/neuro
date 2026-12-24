@@ -59,6 +59,8 @@ def roles_of(prof) -> dict:
             continue
         if s.use == "buff":
             out[f"buff:{s.name}"] = s.key
+        elif s.use == "hide":
+            out["hide"] = s.key
         elif s.use == "single" and "attack" not in out:
             out["attack"] = s.key
         else:
@@ -81,7 +83,7 @@ def family(role: str) -> str | None:
     if role in UPDOWN:
         return "updown"
     return {"attack": "attack", "basic": "attack", "skill": "attack", "jump": "jump", "loot": "loot", "hp": "pot",
-            "mp": "pot", "buff": "buff"}.get(head)
+            "mp": "pot", "buff": "buff", "hide": "buff"}.get(head)
 
 
 @dataclass(frozen=True)

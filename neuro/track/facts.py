@@ -440,11 +440,19 @@ class Buffs:
         self.skills = load_skills(root) if skills is None else skills
         self.attacks = _attacks(root) if attacks is None else attacks
         self.until = {}                                 # buff name -> the time it runs out
+        self.hide = None                                # the `hide` skill that runs (its icon shows: `hidden`)
         self.unknown = []                               # buffs cast whose length is not known
 
     @property
     def active(self) -> tuple:
-        return tuple(s.name for s in self.prof.skills if s.name in self.until)
+        return tuple(s.name for s in self.prof.skills if s.name in self.until or s.name == self.hide)
+
+    def hidden(self, on: bool, t: float) -> None:
+        """Dark Sight's icon is shown, or not (perception/icons.py): it has no length, so its picture is its state. Its Speed counts while it runs."""
+        name = next((s.name for s in self.prof.skills if s.use == "hide"), None) if on else None
+        if name != self.hide:
+            self.hide = name
+            self._apply(t)
 
     def _apply(self, t):
         add_profile(self.facts, self.prof, self.skills, self.attacks, t, self.root, self.active)

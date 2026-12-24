@@ -69,7 +69,7 @@ from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
 from ..motor.library import Library
 from ..motor.motor import Motor
-from ..perception import hud
+from ..perception import hud, icons
 from ..perception.perceiver import Perceiver
 from ..scene import PLAY_H
 from . import exit_game, window
@@ -334,6 +334,8 @@ class HuntBody:
         self.speed = []                                     # (tick ms, perceiver parts) per tick
         self.lost_t, self.lost_n, self.n_lost = 0.0, 0, 0   # the scene camera: lost since (s), ticks so far, pauses
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
+        self.corner = None                                  # () -> the picture's top right corner as brightness (the card's; None: of
+        #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
         self.end_kind = None                                # why it stopped: "planned" (the limit) / "lie" / "own"
 
     def limit(self, clock, now: float) -> str | None:
@@ -350,6 +352,15 @@ class HuntBody:
             self.limit_t = now + left
             self.brain.rest.limit_at(self.limit_t)
         return None
+
+    def _icon(self, frame, t: float) -> None:
+        """Dark Sight's icon for the Rest goal, and its Speed for the facts - read only while the goal asks."""
+        rest, buffs = self.brain.rest, self.perceiver.buffs
+        if rest is None or not rest.wants_icon:
+            return
+        rest.icon = icons.hidden(self.corner() if self.corner is not None else icons.corner_of(frame))
+        if buffs is not None:
+            buffs.hidden(rest.icon, t)
 
     def begin(self, keys) -> None:
         """A look's start: its keys (`motor.tick`'s) owed to the next record."""
@@ -404,6 +415,7 @@ class HuntBody:
                 motor.fam = {k: G.family(r) for r, k in motor.roles.items()}
                 say(f"profile read again: the keys of its potions {json.dumps(brain.look.item_keys)}")
             buffs = perceiver.buffs
+            self._icon(frame, t)
             acts, stop = brain.step(t, perceiver.us.state(), perceiver.mob_tracker.records, keys,
                                     perceiver.our_events, None if buffs is None else buffs.until, self.expected,
                                     picture_of(obs, perceiver))
@@ -411,7 +423,7 @@ class HuntBody:
             self.door.see(brain.situation)
             self.door.do(acts, brain.situation)
             for a in acts:
-                if isinstance(a, Tap):
+                if isinstance(a, Tap) and a.goal.startswith("potion"):
                     g = brain.log["goals"][a.goal]["terms"]
                     say(f"{a.role.upper()} {g['share']:.0%} under " + ("the critical line" if a.urgent else
                         f"its line {g['line']:.0%}") + f" -> {a.role.upper()} potion {a.n + 1}")

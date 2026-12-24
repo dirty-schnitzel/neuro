@@ -42,6 +42,8 @@ WALK_ON_HELP = ("with --brain utility: the walk to the next place does not begin
 REST_FLAGS = (                          # the utility brain's rests and the hunt's limit (PLAN-utility step 5) -> config.Utility
     ("--no-rest", "rest", {"action": "store_true"}, "with --brain utility: no rests; the hunt's limit holds all the same"),
     ("--rest-test", "rest_test", {"action": "store_true"}, "for the live check only: rests of 10-25 s after 40-70 s of play"),
+    ("--dark-sight", "dark_sight", {"action": "store_true"}, "a character that has it (Beeperz) rests hidden by Dark Sight on a map with no safe place; off "
+     "until it has been seen live"),
     ("--limit", "limit", {"default": None, "metavar": "MINUTES|new|off"},
      "the hunt's limit, drawn from 150-180 min on the game's clock (runtime/limit.py): `new` = this is a new game (the last one was closed "
      "with this program off), `off` = none, MINUTES = that long from each hunt's start (for the live check)"),
@@ -68,6 +70,7 @@ def take_rest_flags(ap, a, cfg) -> None:
         ap.error(f"{', '.join(given)}: the utility brain's - add --brain utility")
     u = cfg.utility
     u.rest, u.rest_test, u.exit_game, u.limit = not a.no_rest, a.rest_test, a.exit_game, a.limit
+    u.dark_sight = a.dark_sight
     if a.no_rest and a.rest_test:
         ap.error("--no-rest and --rest-test together")
     if a.limit not in (None, "new", "off"):

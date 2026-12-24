@@ -575,6 +575,8 @@ class Utility:
                                     # a rest goes with its length as loosely as the user's (rho 0.56; theirs 0.46)
     rest_play_s: float = 80.0       # ... and never before this much play since the last one, waits not counted (the user's
                                     # shortest: 81.5 s, n 19)
+    dark_sight: bool = False        # `--dark-sight`: on a map with no safe place, and for the last rest with none near, a
+                                    # character that has it rests hidden by it; off until the user has seen it live
     rest_late_s: float = 120.0      # due and no lull this long: urgent, at the next yield point (6 of the user's 27 began with a
                                     # mob in reach)
     rest_near_s: float = 8.0        # the places this many seconds away or less are near: one of them is taken (the user's way:
