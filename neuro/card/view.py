@@ -170,7 +170,8 @@ class Flip:
                  res=None)                                                                 # UpdateSubresource
 
     def show(self, buf, over=None) -> None:
-        """`over()`: called once the picture is drawn, before its Present (the dashboard's boxes: dash/overlay.py). `buf`: the whole picture's bytes (a card packet: rows of size / 2 texels, back to back), or an array of
+        """`over()`: called once the picture is drawn, before its Present (the dashboard's boxes: dash/overlay.py).
+        `buf`: the whole picture's bytes (a card packet: rows of size / 2 texels, back to back), or an array of
         (h, columns, 2) - the dashboard's cut; columns past the texture's width are left out, a short row (the frame's
         right edge) leaves the texture's last texel as it was."""
         c, m = self.ctx, Mapped()

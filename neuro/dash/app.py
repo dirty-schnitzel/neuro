@@ -40,8 +40,8 @@ read: the second PC's whole screen in the bot program's own window (card/live.Pc
 OVERLAY (the user, 2026-12-25), between Rec stop and Mark: opens a list of the boxes' layers upwards, over the title's picture;
 a click on one switches it, on the button again or anywhere else closes the list. At the board's opening every layer is off,
 and with every layer off nothing is drawn; the button is lit while one is on. It is the dashboard's own: no command.
-THE BOT'S BOXES (D5, step 5): every new snapshot's `draw` list goes, by the layers that are on (`layers`), to the picture's own thread, which draws them over the newest picture in its GPU pass (hole.py,
-boxes.py, overlay.py). Only on the card's picture: a BGR block's (the replayer without --card, local mode) has none yet.
+THE BOT'S BOXES (D5, step 5): every new snapshot's `draw` list goes, by the layers that are on (`layers`), to the picture's own
+thread, which draws them over the newest picture in its GPU pass (hole.py, boxes.py, overlay.py). Only on the card's picture: a BGR block's (the replayer without --card, local mode) has none yet.
 
 THE SCREEN: the monitor of exactly 1920x1080, without one the main monitor; `--screen` overrides (`--mode window`: Windows'
 own place).
