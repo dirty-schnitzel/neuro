@@ -6,9 +6,9 @@
 - **Updated:** 2026-12-24 (step 5 written again by a planner session; the rest of the block as of 2026-12-23)
 - **Now:** step 3 is replaced by PLAN-movement's MV-1 to MV-5 (APPROVED 2026-12-23; home `movement-build`, its own manager); MV-1 runs there. **Step 5 (Rest and the hunt's time limit) is written again and APPROVED by the user 2026-12-24; nothing built yet**
 - **Running:** nobody
-- **Waiting on the user:** 1. Step 2's open-loop rows 1-3 were to be graded again "with step 3" (answer 1 (b), 2026-12-11) and PLAN-movement takes it nowhere: graded after MV-4 and reported, not gated (the manager's recommendation), or dropped. 2. **Step 5: the recording of the keys that exit the game** ("Footage asked of the user"); it holds up only the exit. 3. Step 3a's question: MP +150 twice with no key of ours - a pet's potion? (PLAN-movement asks about Beeperz's pet too.) 4. Six small decisions of the offline pass, none blocking. 5. The Delinquent Rudolph: a tracker session, or its hits apart
+- **Waiting on the user:** 1. Step 2's open-loop rows 1-3 were to be graded again "with step 3" (answer 1 (b), 2026-12-11) and PLAN-movement takes it nowhere: graded after MV-4 and reported, not gated (the manager's recommendation), or dropped. 2. (step 5's recording of the exit is in, 2026-12-24) 3. Step 3a's question: MP +150 twice with no key of ours - a pet's potion? (PLAN-movement asks about Beeperz's pet too.) 4. Six small decisions of the offline pass, none blocking. 5. The Delinquent Rudolph: a tracker session, or its hits apart
 - **Blocked by:** step 5 (Rest): MV-1 and MV-2's first session closed; the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
-- **Needs:** step 5's exit from the game: your recording of its keys
+- **Needs:** nothing
 - **Next:** MV-1 (PLAN-movement), MV-2's first session, then step 5 (Rest; Opus, high; "Session prompts") beside MV-2's second, MV-3, MV-4, MV-5, then the live 2b-2 and 2c, 6, 7, and step 4 (Loot) last
 - **Touches other plans:** PLAN-movement builds on this branch's brain (`movement-build` is off `utility-build`): `combat.py`'s options, B3 / B5 / B6, MV-4 part c's refit of the habit with this manager, the Buff goal's lull and the rebuild of its links when Haste starts or ends. **Step 5 (approved 2026-12-24) asks PLAN-movement for** (nothing is changed there yet: its manager's to write in): `linger` without the hang on a rope, so MV-4 part (d) is pacing, changing and standing (the long hangs on K4 are rests and chat: without them the user stands or hangs about 31 % of the empty time by calculation, not 41 %); MV-3's mover to take a rope and a height as its goal and to pass step 5's tests; the exam to leave out the ticks of the goal `rest`; `--no-rest` in MV-3's and MV-4's gated hunts, rests on in MV-5; step 5's 12 live minutes inside MV-3's live session; stop rule M5 not to count the way to a resting place or to the limit's last one. **PLAN-tracker:** Dark Sight's icon. **PLAN-card-hunt:** the planned end; found, not fixed: after a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over. PLAN-damage and PLAN-dashboard change the same brain code; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19)
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a (reports: `docs/plans/utility/`)
@@ -4255,7 +4255,12 @@ Filed 2026-12-22: moved word for word to `docs/plans/utility/step-3a.md` (19 lin
   3. Small changes: Combat's `stuck`, `off` and dry-marks counts and rho stand still while Rest has the body; a line in the log and the mode `REST`;
      `--no-rest`; `--rest-test` (rests of 10-25 s after 40-70 s of play) and `--limit MINUTES`, for the live check only.
   4. The limit: the game's clock kept on disk per character; the planned end in `hunt_utility.py` and `card/hunt.py`, judged BEFORE the window guard
-     (today a stop that comes from the brain, and a game window that goes, both sound the alarm); the exit, for the limit and for the other ends, as its own small part once the user's keys are recorded.
+     (today a stop that comes from the brain, and a game window that goes, both sound the alarm); the exit, for the limit and for the other ends, as its own small part.
+     **The exit's keys, recorded three times by the user** (2026-12-24, `20261224_173555_card#0`, `_173648_card#0`, `_173748_card#0`; Henesys Hunting Ground II): **Esc** (the
+     menu opens), **Up** (from its first line round to its last), **Enter** (a confirmation box), **Enter**. The same four each time; from key to key 0.26-0.43, 0.34-0.41 and
+     0.43-0.82 s, each held 0.07-0.14 s: drawn from these spans, never replayed. The game's window goes 5.3-5.5 s after the last key, then the desktop shows. **Two traps:** (a) in 2 of the 3 the card
+     program lost the game window for 0.27 s while the menu or the box came up - the guard must not cut the exit off there, and "gone" means unseen for 2 s or more; a second try
+     only after 10 s; (b) with another window open Esc may close that one instead (not recorded): Up, and each Enter, go only when the menu, or the box, is seen in the picture; else start again.
   5. Dark Sight: the use `hide` in `profile.py`, the skill in `profiles/Beeperz.toml`, its state in the facts, a reader of its icon (perception:
      this step's OK is the word stop rule 4 asks for; PLAN-tracker's manager is told). It can be left for last without holding up 1-4.
 - **Who builds "go to a rope, hang, leave it".** Today's mover accepts a rope as its goal (read in the code, never tested) and hangs
@@ -4389,7 +4394,6 @@ a change of the recorded state; a number that moves with it is reported, none is
 **Answered 2026-12-24 (step 5's six questions):** "Decisions in force", "Step 5 is APPROVED".
 
 ## Footage asked of the user
-- **For step 5 (2026-12-24): leaving the game from a hang on a rope, three times, with the keyboard only** (a card recording holds no mouse, and the bot cannot move the second PC's; `python -m neuro record --card --label exit-game`).
 - **The reference:** 30 minutes of assassin farming on Ant Tunnel IV in your usual area, solo, chat minimized,
   today's graphics settings, playing as you always do - buffs, potions, and your usual breaks if you take any:
   `.venv\Scripts\python -m neuro record --label assassin --label farming --label reference`.
@@ -4507,8 +4511,8 @@ foreground goal), where.py and way.py; combat.py `_track`, `_home`, `_past_leash
 card/hunt.py `_finish`, `_on_lie`. .claude/rules/brain.md. Prototypes, reference and not code to copy: tools/brain/rest_s_rule.py (the places),
 rest_p_schedule.py (the bank), rest_s_dark.py (the icon).
 Build in this order, tests first, each seen failing: (1) safe.py; (2) the bank; (3) the goal with the way and the climb to a height, `--no-rest`,
-`--rest-test`; (4) the limit, its clock on disk, `--limit`; (5) Dark Sight. The exit from the game only when the user's recording of its keys
-exists: humanized, never replayed as recorded; until then the siren. Do not change way.py, moves.py, travel.py or navmap.py: MV-3 replaces the
+`--rest-test`; (4) the limit, its clock on disk, `--limit`; (5) Dark Sight. The exit from the game by the
+user's recorded keys ("Step 5", what is built, 4), with its two traps, each a test; until it is built and seen live, the siren. Do not change way.py, moves.py, travel.py or navmap.py: MV-3 replaces the
 first. Rest must not import the mover's insides: it asks for a way to (node, position) and for its status; a rope's seconds come from nav.route(..., with_cost=True).
 Then the simulator's rows (several processes at once, seeds 1-3 of each world first, the rest when they pass; never while a live run or a speed measurement is going), the whole suite in
 parallel parts, the `bot speed` line, the brain's p50 at most 0.6 ms. The numbers go into the plan under "Step 5"; a gate missed: stop.
