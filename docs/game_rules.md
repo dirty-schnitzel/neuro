@@ -264,6 +264,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   HC's gravity that is a hop 44 px high, 0.4 s long, ~75 px sideways; with RU's gravity (2000) 48 px, 0.44 s,
   ~82 px. Source: `Player.cpp:343-363`. Note HC applies the upward push as a ground force (`vforce`), which its
   physics uses only when we stand on ground: a hit taken in the air changes the sideways speed only.
+- **On a rope a hit does not throw us off** (the user's OK, 2026-12-24) - as HC. On our footage 5 clear cases, one hanging
+  still and 4 climbing; in the other 55 rope hits a jump or the climb-out came in the same moment
+  (`tools/brain/rest_s_ropes.py`, PLAN-utility measurement 8).
 - RU: knockback is not covered. The original client's numbers: **NOT FOUND** (question 4).
 - Ours: `brain/moves.py:125-132` recognises a knockback (thrown against the held key, or up in the air off a
   node); no model of its size - **missing**.
@@ -348,6 +351,9 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   px/tick = 625 px/s, i.e. a hop **89 px high and 0.57 s long** with HC's gravity (98 px / 0.625 s with 2000),
   keeping its walking speed sideways (36 px at speed 0). The next decision comes on landing.
   Source: `Mob.cpp:51, 228-230, 246-247, 284-286`. Field: framebooks `jump` (47 mobs).
+- **Measured: a hop is 78 px high on level ground** (up to 89 on slopes), the same for all four jumping kinds seen: Bubbling
+  (n 1,976), Zombie Mushroom (301), Orange Mushroom (49), Slime (45). It replaces HC's 89 px (the user's OK, 2026-12-24;
+  `tools/brain/rest_s_mobs.py`, PLAN-utility measurement 8).
 - Ours: `world.py:29` `jump_h 140` ("Pigs jump ~45-100 px") - **same** order; `gate_y_air 90`.
 
 ### C5. Flyers

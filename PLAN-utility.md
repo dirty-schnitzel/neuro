@@ -3,35 +3,38 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-22 17:00
-- **Now:** step 3a (the Buff goal) is DONE and filed; nothing of this plan is open until PLAN-movement.md is written and approved (its plan session runs in `.claude/worktrees/movement-plan`); steps 4 and 5 (Rest) can be pulled ahead on the user's word
+- **Updated:** 2026-12-24 18:30
+- **Now:** step 5 (Rest and the hunt's time limit; written again, APPROVED 2026-12-24) waits for PLAN-movement's MV-2, first session; nothing built. Step 3 = PLAN-movement's MV-1 to MV-5 (home `movement-build`, its own manager): MV-1 closed 2026-12-24
 - **Running:** nobody
-- **Waiting on the user:** 1. What runs while the movement plan is written: nothing (the manager's recommendation: the order of 2026-12-21 puts step 3 first), or step 4 (Loot) now. 2. Step 3a's question: MP rose by 150 twice with no key of ours, each time under 30 % - a pet's potion? 3. Six small decisions the offline pass left, none blocking (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session for event mobs, or its hits counted apart
-- **Blocked by:** step 3: PLAN-movement.md (not written yet)
-- **Needs:** nothing
-- **Next:** PLAN-movement's first step in place of step 3, then 4 and 5 (Rest only), then the live 2b-2 and 2c, then 6 and 7; each step's live gate rewritten for the card at its start
-- **Touches other plans:** PLAN-movement: step 3a found that with no kill no mob came back in 265 s on Henesys Hunting Ground II, so Combat's `wait` never ends by itself (`docs/plans/utility/step-3a.md`, "Found" 1); PLAN-damage and PLAN-dashboard change the same brain code on this branch; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19)
+- **Waiting on the user:** 1. Step 2's open-loop rows 1-3, to be graded again "with step 3" (2026-12-11): after MV-4, reported and not gated (recommended), or dropped. 2. A home for two of step 2's carry-overs MV-4 no longer builds ("Decisions in force"): the live 2b-2's list (recommended), or dropped. 3. Six small decisions of the offline pass, none blocking. 4. The Delinquent Rudolph: a tracker session, or its hits apart
+- **Blocked by:** step 5: MV-2's first session closed (it merges this branch into `movement-build`); the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
+- **Needs:** nothing now; step 5's 12 live minutes run inside MV-3's live session
+- **Next:** step 5 (Opus, high; "Session prompts"; worktree `rest-build` off `movement-build`) beside MV-2's second session, merged there before MV-3; after MV-5 the live 2b-2 and 2c, 6, 7, and step 4 (Loot) last
+- **Touches other plans:** PLAN-movement (step 5's requests are written in there, 30539e0; B3 / B5 / B6; MV-4 part c with this manager), PLAN-tracker (Dark Sight's icon reader, step 5), PLAN-card-hunt (`card/hunt.py`: step 5's planned end), PLAN-damage and PLAN-dashboard (the same brain code); a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (2026-12-19)
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a (reports: `docs/plans/utility/`)
 <!-- /status -->
 
 ## Decisions in force
 - **Step 3a, the Buff goal, is DONE (2026-12-22; b356c46, the card merge 549e6f5).** Taken out of step 5 and built before step 3 (the user, 2026-12-22: "Let's move Buffs only, from 5 to right now before 3"); step 5 is Rest only; the live Buff gate on JenkinsJob (answer 9) is dropped ("drop it"). **Its open-loop row is no gate (the user, 2026-12-22: "yes you may"): the arena and the live run judge the Buff goal** - the user's own recasts are late and outside a lull, so no rule that waits for a lull can match them. What binds later steps: at a hunt's start every buff kept up is cast in the first lull ("cast both"; as built a new hunt casts them again although they still run - it knows only its own casts - not decided); a LULL = no mob in the box at either side and none on our floor within `step_near_px`; `Tiers`: while a change of goal waits for the active goal's yield point, that goal chooses nothing more; a buff's own MP step (`Situation.mp_buff`) is no cast to Combat or the Door; the Buff goal counts its times from `Situation.now` (the card: the state is L old). The references did not move. Report: `docs/plans/utility/step-3a.md`.
-- **Rest (question 2) is answered (the user, 2026-12-10): (a), like the user, capped at 90 s** unless they name another cap. The status block and the paragraph of 2026-11-29 below still called it open until 2026-12-21. Source: "Questions for the user", "Answered 2026-12-10".
+- **Rest: the user's words of 2026-12-24, which replace "(a), like the user, capped at 90 s" of 2026-12-10.** The share: "a changing rate between 5-9%, to model a more focused player", not the user's own ("anywhere between 5%-50% depending on availability, boredom, exhaution"). "The rest habits themselves - places I choose to rest and behavior during rest should be modeled." The limit: "a changing number between 150-180 mins"; step 5 owns it too; at it, a safe spot, "Afk for a short while and exit game, I will record the key sequence to exit game later". "Rests comes after a period of playing and gaining exp, wait is when mobs are expected to spawn in the area." Safe places: ropes have a safe region that depends on how high the map's mobs jump; a platform with no mobs that jumping mobs cannot reach; Transfer Area has none; Dark Sight ("4" on Beeperz) is safe anywhere until another skill is cast, but it is the rogues' only, so "a generic alternative (finding safe spots) should be made". The cap of 90 s stays as the lengths' cap (B10). How it is built: B10 and "Step 5".
+- **Step 5 is APPROVED (the user, 2026-12-24: "approved"), with these answers:** it runs after MV-2's first session, beside its second ("yes"); the limit holds until the game is closed ("no, after game is closed no limit"): a new game starts a new clock, there is no waiting hour; at the limit still for "5-30 secs", then the exit; Dark Sight only on maps with no safe place, "It's level 8, ok"; the two game facts are in `docs/game_rules.md` (B2, C4: "yes"); a hunt that ends early with nobody there exits too, "yes after 20-40 secs" of siren, never after a Lie Detector.
 - **"Functional" means step 7 is finished** (the user, 2026-12-20): the switch made, the utility brain and the new Motor the defaults. It is the user's condition of 2026-11-29 for starting the AI and learning work.
 - **The hits a kill are measured, not calculated: step 2b-1c, run before PLAN-damage's D-6** (the user, 2026-12-20: "accepted your proposal, measure only on existing recordings no new recordings for this"; "full damage formula can wait"). It replaces the two notes of 2026-12-20 under 2b-2's first item (the calculation from the character file: dropped for now, "the character file would need manual upkeep at every level"). The style's casts-a-kill table stays only the fallback before a kind's first number.
 - **A mob's HP meter is drawn only for mobs we hit ourselves** (the user's game knowledge, 2026-12-20: "No - HP meters are only my own mobs"): another player's damage on a mob cannot be seen before our first hit.
 - **The references from 2026-12-21, after 2b-2's offline pass (the user: "yes" to "fast-forward utility-build to 2b2-offline with all six commits and take the numbers above as the new references"):** the arena on 20 seeds, touches a kill 0.848 / 0.195 / 0.189 (JenkinsJob2 / the reference / the final state), falls 0, early jump keys 0, `stuck` 1 of 60 runs (JenkinsJob2, seed 16: the potion hole on the live 2b-2's list); the open loop 426 / 455 / 325 (a shot or a step 471); the suite 1,417 passed; `bot speed` tick 14.8 ms. They replace D-6's (0.863 / 0.210 / 0.202; 426 / 455 / 330). The arena's game knows the lip (d8af8ce). Report: `docs/plans/utility/step-2b-2-offline.md`.
-- **The order from 2026-12-21 (the user): 2b-2's offline pass now, then steps 3, 4, 5, then the live by-eye 2b-2 and 2c, then 6 and 7.** "Do 3-4-5 asap so there is a full gameplay loop, then continue refining combat and maybe new scenarios that will pop up"; "Combat is currently pretty impressive, it could be refined further though". It replaces the order of 2026-12-13 for what is left.
+- **The order from 2026-12-23 (the user, with PLAN-movement's approval; its "Steps", the last paragraph):** MV-1; MV-2 and MV-3, with step 5 (Rest) beside MV-2's second session, merged before MV-3 (the user, 2026-12-24); MV-4; MV-5; then the live by-eye 2b-2 and 2c, steps 6 and 7; **step 4 (Loot) last**. It replaces the order of 2026-12-21 (3, 4, 5, then 2b-2: "Do 3-4-5 asap so there is a full gameplay loop").
 - **2b-2's offline pass is MERGED into `utility-build` (the user, 2026-12-21, after playing it: "did a little gameplay (no record), the behavior seems improved and very good on perion street corner"; "yes"):** all six commits kept - d8af8ce the arena's lip, c64e692 the landing forecast, 1994207 the gap at a floor's end, c1eb286 the approach chosen again, 5a5266b a star counted until its effect is seen (`Utility.flight_seen_s` 0.122 s), 76d5630 the approach's pool from walks begun beyond the reach. Judged by the user's eye on Perion Street Corner, not recorded; no gate was run live. What it left open: the stub under "Steps 2a-2c".
 - **How an offline pass is run (the user, 2026-12-21; it worked, and can be used again for a list of items that each have a recorded case):** a night branch off `utility-build`; the plan manager starts one agent an item, one after the other, each a general agent with the model set to Opus and the effort to high ("make sure the agents are not fable, opus high instead"), each reading one shared brief (this pass's: `F:\dev\maple-corpus\work\utility-plan\step2b2\offline\BRIEF.md`); an item whose own tests are green is committed even when a row of the arena or the open loop got worse, flagged with its numbers - skipped only when its tests cannot be made green or its case is not what the list says; each item is measured beside what the item before left (the arena on 20 seeds: 3 minutes); a game fact changes only on the user's word; the manager checks each commit, saves each report and writes each entry into the plan; the user plays one `serve` session in the morning and the branch is merged on their word. The branch `2b2-offline` is still on origin, identical to what was merged: deleted on the user's word.
-- **Step 3 is redone from scratch with the movement code, in a plan session of its own (the user, 2026-12-21: "a full step 3 + movement rework"):** the prompt is `docs/prompts/movement-plan.md`, its output PLAN-movement.md. The user's requirements: EXP an hour is the goal, "within the motor and humanization limits"; "it should emulate a very skilled player"; HARD: "the bot should not be discernable from a human by the movement"; mistakes are okay; their footage is "just a guideline as an example human"; two modes, roam (the whole map) and platform (only the platforms they mark). Step 3's row, its prompt and B6's hop and wait below stand only until that plan is approved. The manager had recommended a small step 3 first; so that prompt asks for a first step that already farms several platforms live.
+- **Step 3 is PLAN-movement's MV-1 to MV-5 (the user, 2026-12-21: "a full step 3 + movement rework"; the plan APPROVED 2026-12-23: "Plan approved").** Home `movement-build` (off `utility-build`), its own manager, gates, stop rules M1-M9 and prompts; this file's step 3 row and prompt are gone. What it replaces here (its section "What it replaces in PLAN-utility"; each place below carries a note): step 3's open-loop gate ("the user's next node on >= 50 %") falls - agreement with the user's choices is information, never a gate (M3); B6's `hop` and `wait` -> `go` and `linger` (V3, V6); B3's node worth and Words' "due spawn point" -> V3's two tiers and V4's belief; B6's "Moving: `travel.py` and `moves.py` as they are" holds until MV-3; "Off the area" -> V5 (home at once, the leash as the bound); B5's habit key gains the blows a kill of the target's kind and of the toughest kind in reach (MV-4 part c), and B5's draw in proportion to exp(u) does not apply to `go`. The user's requirements of 2026-12-21 are in PLAN-movement.
+- **What PLAN-movement asks of this plan's other steps (2026-12-23; its "What it replaces"):** step 5 (Rest) was to rest on `linger`'s hang place (V6); as written on 2026-12-24 it finds its own (B10) and `linger` keeps no hang. The Buff goal (3a): no cast while climbing (a cast on a rope holds the climb: V10) - its lull already excludes a move in progress; when Haste starts or ends the links and the seconds between places are rebuilt for the new facts (V9), a move in flight keeping the facts of its take-off - built by MV-2 / MV-3, not here. Step 4 (Loot): the place memory holds the drops seen, and a sweep of drops is a `go` whose worth is the drops' (a character with no pet).
+- **Carried from step 2 to the old step 3, now placed (the manager, 2026-12-23; the old prompt's list):** a shot in a hop to another floor and a shot from a rope were placed in MV-4 parts (a) and (b), **which PLAN-movement's amendment took out of MV-4 (they wait for what its clips show): no home now, the status block's question 2**; the repeat cast at a mob a star in flight will kill and the turn in the last 0.3 s before a cast = the live 2b-2's list. **Open, the user's:** step 2's open-loop rows 1-3 graded whole again on M2 and REF's parts 3 and 6 (`replay_combat.py grade`) - the status block's question 1.
 - **The movement work is based on Beeperz, and live runs on Beeperz are possible (the user, 2026-12-21: "it is lifted, live runs are possible").** It lifts the decision of 2026-12-08 ("Beeperz is only recorded: no live runs"; PLAN-motor.md, DECIDED 2026-12-08, and the note below). Steps 4-6 still name JenkinsJob2 for their live gates: rewritten at their start by the line on the card below.
 - **All live tests and new recordings run through the capture card on the second PC (the user, 2026-12-22, in the movement plan session: "All new recordings and tests will be performed via card"):** live gates in `neuro play` (PLAN-card-hunt's program, keys through the board), new footage by `record --card` (a card recording keeps no character: ask which). Characters: "at the very early stages of the plan I'd rather use Neuralz for testing new behavior, Beeperz when it's more mature and I deem it ready for 'production'". It replaces the note of 2026-12-20 (the move when M5 closes) and the steps' "JenkinsJob2 through SendInput on this PC": each step's live gate and prompt are rewritten for it when the step starts. Never write a live gate for this PC without asking.
 - **Open, not decided:** the Delinquent Rudolph is mapped to no step after 2b-2 (the status block's question 4).
 
 **Status: APPROVED 2026-11-29 (the user: "utility plan is the following plan after tracking, all ai and learning
-options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) stays open
-until the reference recording is analysed. Proposed 2026-11-28; 2026-11-29: the stronger-mob capture `20261127_235920_1#2` taken into account (the
+options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) is
+answered since (2026-12-24: "Decisions in force"). Proposed 2026-11-28; 2026-11-29: the stronger-mob capture `20261127_235920_1#2` taken into account (the
 user: "slightly stronger mobs when compared to ant tunnel, about 2-3 hits" - measurement 6, B5, B6, step 2's gate)** by the utility-brain plan session (branch `utility-plan`, worktree
 `.claude/worktrees/utility-plan`, off `tracker-build` at 79e1d02; rebased onto a33531f 2026-11-29). Nothing is built in `neuro/`. Written with
 `PLAN-motor.md` (the execution layer: how keys are pressed); this file is the brain (which keys, when). The
@@ -85,7 +88,7 @@ stand. Which number comes from the character file, which from the run, which fro
   rest - only **potions run beside everything** (pressed late in a flight, at no cost to the rhythm in two captures
   of three). You take 58 % of your drops, with no preference by class, in lulls, a median 24 s after they fall, and
   none on platforms you only cross. In 21.5 minutes of assassin play there is no pause of 2 s; in 41 minutes of
-  spearman play there are 14, and the five long ones (8-152 s) are all on a rope with no HP lost.
+  spearman play there are 14, and the five long ones (8-152 s) are all on a rope (all rests: measurement 8).
 - **Against stronger mobs you play differently** (Murky Swamp II, 2-3 hits a mob; measurement 6): you shoot from
   farther (the mob hit stands a median 214 px in front, against 146), a quarter of your casts are from the ground
   (against 5 %), and you **hold the attack key** through several casts (22 holds of 0.5 s or more, against 3). The
@@ -97,8 +100,8 @@ stand. Which number comes from the character file, which from the run, which fro
   the swing + your gap, a jump carries you walk speed x air time, your farthest shots stand at 0.9 of the reach on
   all five captures; the middle distance, the kinds of shot and the time shares follow the mobs' spacing and
   toughness. Two things the first captures hid: **you hold the attack key through casts when you stand** (22 % of
-  JenkinsJob2's casts, 21 % on Murky Swamp II), and **you rest** - 25 times in the 80.9 minutes, 23 % of the time,
-  ten of them hanging on a rope for 9 to 424 s.
+  JenkinsJob2's casts, 21 % on Murky Swamp II), and **you rest** - 9 times in the 80.9 minutes, 21 % of the time,
+  nearly always hanging on a rope (measurement 8).
 - **The design.** Tier 1 chooses the **goal** that owns the body - Combat, Loot, Buff or Rest - and lets **Potion** run
   beside it. Tier 2 chooses the active goal's **action** among its options (Combat: a moving jump-shot to the left, a
   jump-shot in place, a ground shot, an approach, a hop to another platform, a wait). **Every score is in one
@@ -115,7 +118,7 @@ stand. Which number comes from the character file, which from the run, which fro
   triggered; the gates are set against these trivial rules. A live mob stood in your hit box with no swing running
   during 26 % of the capture: the room an EXP-only brain has over you.
 - **Steps:** 1 the skeleton with the Potion goal; 2 Combat's shot on one platform; 3 Combat's movement and where
-  next; 4 Loot; 5 Buff and Rest; 6 the long run, the calibration and the dial; 7 the switch. Each: tests, an
+  next (now PLAN-movement); 3a Buff; 5 Rest and the time limit; 4 Loot, last; 6 the long run, the calibration and the dial; 7 the switch. Each: tests, an
   open-loop check on your footage, a closed-loop check in a test arena, then a live run you watch.
 
 ## Words
@@ -155,7 +158,7 @@ stand. Which number comes from the character file, which from the run, which fro
 - **Area:** the platforms (graph nodes) the bot may hunt on: all by default, marked with F9 in platform mode, or
   `--area`. Routes may cross other nodes.
 - **Due spawn point:** a spawn point with no live mob of its own known and its last seen spawn at least one round
-  (~7.1 s, docs/game_rules.md E2) ago.
+  (~7.1 s, docs/game_rules.md E2) ago. **Replaced 2026-12-23 by PLAN-movement.md, V3 and V4: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.**
 - **Open loop:** the brain run over a kept replay of the user's play with the user's keys as ours; its choices are
   compared with the user's at the user's own moments. **The arena:** a closed-loop test world (our physics from
   `nav/sim.py`, mobs respawning on spawn points) for logic tests - a test fixture, not the simulator engine.
@@ -284,18 +287,7 @@ mob's reaction is matched by the star's flight line (the old 0.9 s window lost 3
 - **The punch zone cannot be read off the footage:** a ground cast with a live mob within 65 px in front happened
   once on JJ2, never on M1-M3 and 4 times on REF (two with the mob on another level; no punch was seen).
 
-**The rests** (a rest = no play key held for 2 s or more; potion and menu keys do not end one; the picture:
-`rests\timeline_REF.png`, and a close-up of each rest of 5 s or more beside it)
-| | minutes | rests (per 10 minutes) | on a rope: lengths, s | standing | HP lost in one |
-|---|---|---|---|---|---|
-| REF | 80.9 | 25 (3.1): 1,113 s = 23 % of the time | 10: 9, 17, 19, 20, 27, 44, 76, 78, 200, 424 (885 s) | 10 of 2-5 s (31 s); 1 of 148 s (the user's own: HP 0.55 -> 1.00); 3 in menus or chat (38 s); 1 in the air, 3.5 s | 1 of 25 (standing) |
-| JJ2 | 16.6 | 9 (5.4) | 4: 10.7-77.9 | 5: 2.0-49.2 (HP 0.60 -> 0.99 in the 49 s one) | 0 |
-| M1, M2, M3 | 21.4 | 0 | - | - | - |
-| the spearman, on REF's map | 30.6 | 11 (3.6) | 5: 7.7, 10.5, 21.3, 37.2, 151.8 | 6: 2.2-8.3 | 2 (standing) |
-- A rope hang follows fighting at once (a median 3.2 s after the last cast; live mobs within 400 px at 20 of 25), with
-  HP at 0.62 and MP at 0.22 of their max (medians), and **gives nothing back**: HP stays flat, MP rises 0.01-0.06 in
-  9-200 s (standing gives HP back). No HP was lost on a rope. Six of the ten rests of 15 s or more are followed within
-  10 s by the Haste + Booster pair. The ropes are the ones the spearman's rests used.
+**Time shares and buffs on REF** (the rests: measurement 8)
 - Outside rests REF's time is 35 % shooting, 58 % moving (the rope climbs in it), 6 % looting, 1 % buffing.
 - **Buffs on REF:** 39 casts of the pair; from one to the next p10 79, p50 106, p90 182 s (they last 100 s): 14 before
   the end, 24 after it. **Potions:** the HP share at an HP-potion press on REF: p10 0.41, p50 0.49, p90 0.57 (n 23; M1:
@@ -320,6 +312,47 @@ No drift over the 80.9 minutes but in MP potions a minute (falling: rho -0.60, p
 | JJ2 | 34.0 / 41.1 / 3.7 / 0.7 / 20.6 | 2.3; 9.1 s; 4 (31) | 3 of 39 |
 | M1; M2 | 48.6 / 35.7 / 13.7 / 1.6 / 0.5; 47.5 / 41.3 / 9.6 / 1.4 / 0.2 | 6.1; 5.4 s; 4 (10) - 9.8; 2.9 s; 2 (8) | 11 of 46; 12 of 64 |
 | REF | 27.0 / 44.4 / 4.9 / 0.9 / 22.8 | 9.8; 2.6 s; 1 (3) | 185 of 791 |
+
+### 8. The rests (2026-12-24; `tools/brain/rest_*.py`; outputs `F:\dev\maple-corpus\work\utility-plan\rest\`: `h` the habits, `s` the safe places, `c` the cost, `p` the schedule)
+98 stops of 2 s or more with no play key, on REF, K1-K4, N5, JJ2, M1-M3 and the spearman's SP. The 40 of 10 s or more and 16 short
+ones were looked at (`h\sheet_long_1.png` to `_5.png`, `sheet_short.png`), the other 42 classed by their data only.
+| | REF | K1 | K2 | K3 | K4 | N5 | JJ2 | SP | all |
+|---|---|---|---|---|---|---|---|---|---|
+| rests: number, seconds | 9, 1,031 | 3, 234 | 2, 149 | 4, 148 | 3, 124 | 1, 89 | 2, 184 | 3, 197 | 27, 2,155 |
+| share of the recording, % | 21 | 13 | 8 | 8 | 7 | 13 | 18 | 11 | 12.8 |
+- **What they are:** 33 rest stops (27 rests: a small move between two stops is one rest), 24 with a menu, the mouse or the chat, 16 stands
+  in a fight (2-5 s), 12 waits, 7 recording ends, 6 unclear. The older counts took all for rests (K4's 315 s with 72 s of chat).
+- **Rest or wait:** a wait (all 12 on K4) lasts 2.8-8.0 s, 10 of them standing, and never leaves a mob alone for 5 s. A rest does: 0
+  of 33 ended because a mob came, up to 24 arrivals were ignored in one. Length alone does not separate them (shortest rest stop 2.5 s).
+- **When:** 6.8 rests an hour of play; play between two of them 82 / 239 / 917 s (min / p50 / max, n 19), spread as by chance (sd /
+  mean 0.74), not as by a clock. No trigger found: HP, MP, buffs, kills, players and the rope's distance are as at any other cast.
+  Only the moment has a shape: nothing in reach 1.2 s after the last cast in 21 of 27, as whenever a floor is left. Play itself does
+  not change before a rest or after it, nor over REF's 80 minutes.
+- **How long:** 8 / 49 / 424 s, one lognormal (ln mean 3.94, sd 0.98); 7 of 27 are over 90 s.
+- **Where:** 25 of 27 on a rope, two on a small ledge. The way takes 4.0 s from the last cast (p50; max 18). The nearest rope with 160
+  px or more between its floors in 16 of 25, one used before in 23 of 25. Feet 53-133 px under the top (p50 77; Transfer Area's
+  long rope 203-310). Never on a rope with less than 178 px between the floors.
+- **In it:** 0 px of movement, no buff, no jump, no turn; 21 of 28 stops of 10 s or more hold no key at all. After it: the first
+  cast 1.4 s later (p50; 0.6-6.1), the buffs 11 s later. Another player near changes nothing (18 of 28 rests had one in view).
+- **Safe on a rope:** the older line "no HP was lost on a rope" is false: 60 hits, 59 of them while climbing - 48 with the feet in the
+  last 57 px under the platform - and one in 2,050 s of hanging still, at 53 px (K4, 1029.9 s: the head stood in a mushroom's way; HP
+  794, 672, and 832 again 0.3 s later by the pet's potion). Our body is a line about 55 px tall. Mobs hop 78 px on level ground
+  (four kinds, n 2,371), so a hopping mob's top reaches 127-145 px over its floor. It does not throw us off (one hang, 4 climbs).
+- **The rule for a safe place** (`rest_s_rule.py`, 0.1 s a map: floors, ropes, spawn points, the mobs' body boxes): feet 60 px or
+  more under the platform above, out of reach of what walks and hops below. Held against the tracked mobs of 10 captures, a minute at
+  one height: `safe` 0 touches, only a hop reaches it (`hop`) 0.22, the rest 2.9 (83 % of the `safe` minutes are JJ2's and K3's).
+  The user hung 946 s in `safe` and 704 s in `hop`, no hit; two hits while climbing (K3, a Ligator) fell inside a `safe` piece, within
+  the reading's error. **Of 243 maps with mobs 211 have a safe rope, 5 only a safe platform, 27 neither**
+  (Transfer Area, as the user said; the rule trusts no map with flying mobs). Line 1 <Area 1>: 2 safe ropes, 4 more in `hop`.
+- **Dark Sight** (key 4 on Beeperz, 43 MP = level 8): five casts on K2 and K4, all on a rope. Three can be followed to their end: 20,
+  25 and 131 s, ended each time by the first Lucky Seven; bats and mobs went through us 3 times with no hit. One cast took its MP and
+  did not hold (a bat touched us in that moment). The client's files give no length, no cooldown and no cost over time. It shows as an
+  icon at the top right. Not seen: longer than 131 s, and whether a buff's cast ends it.
+- **What shows a hit** (291 hits, K1-K4 and N5): HP falling, within 1 s, 62 % - the pet's potion hides the rest; HP falling or the
+  potion's count falling, nearly all (the hit list was made from these two, so this is no independent number).
+- **What a rest costs:** its own seconds and 4.8 s more [0-9.1] (the way, the start). Nothing comes back: EXP in the 30 s after a rest
+  against the 30 s before -0.04 [-0.14, +0.06] of the average, whatever its length (n 20, maps played alone).
+- **Not decided by so few:** the longest ones' shape, a difference between maps, characters or modes, tiredness, a hunt over 81 minutes.
 
 ---
 
@@ -366,7 +399,7 @@ Motor's expectation.
 - **The chance a shot lands** on side s = 1 for the nearest seen live mob well inside the box, falling to 0 over a
   margin at the box's far end, at the band's edges and at the punch zone for a ground shot; 0 for a mob that is only
   remembered (PLAN-tracker step 9's rule, kept).
-- **A node's worth** at arrival = the EXP of the mobs known there + lam x the EXP of its spawn points due by then.
+- **A node's worth** at arrival = the EXP of the mobs known there + lam x the EXP of its spawn points due by then. **Replaced 2026-12-23 by PLAN-movement.md: V3's two tiers (seen first, believed only when none is in view) and V4's belief.**
 - **An option's net value** V = gain - rho x time. A habit and an urge are added to it in the tiers (B4, B5).
 - Constants (lam, the margins, the clear time a mob) live in the style file, fitted on one capture and graded on
   another.
@@ -384,10 +417,10 @@ background: Potion fires when G(Potion) > 0; the Motor plays its tap as an overl
   EXP by rho (first values: 0.2-0.5 s of rho; 0.4-1.0 s). They stop two close goals from alternating.
 - **Yield points:** a jump or a jump-shot yields at its landing; a cast at its swing's end; a walk at any tick; a hop
   between two moves on the ground (as `v2/trips.py` replaces a trip today); a loot burst between two presses; a buff
-  cast after its HUD step; a rest at any tick.
+  cast after its HUD step; a rest when it is over or steps back (B10), at no other tick.
 - **Urges** (each goal's section): Combat and Loot have none - their options' values say everything. Potion's rises
   as HP or MP falls under a line drawn for the episode; Buff's appears when the buff's drawn recast moment has come;
-  Rest's grows with the time since the last rest.
+  Rest's appears when its bank is full and the floor is clear, and stays until it is over (B10).
 
 ### B5. Tier 2: the action
 At a decision point of the active goal (its last action ended, or yields and something changed) every option o gets
@@ -405,7 +438,7 @@ target still needs" and the mob's kind do not go with the kind of shot inside an
 is keyed by the situation, never by the map or the character: fitted on some captures it must hold on the others
 (step 2's gate). An option the game forbids is
 never offered (a ground shot with a mob in the punch zone; a moving jump off the floor's end unless the hop wants
-it).
+it). **2026-12-23 (PLAN-movement.md):** the habit's key gains the blows a kill of the target's kind and of the toughest kind in reach (V7; MV-4 part c, a refit of the style); the draw in proportion to exp(u) does not apply to `go` (V3: the highest u, only places within the margin ever drawn).
 
 ### B6. Combat: the options
 | Option | Offered when | Gain | Time |
@@ -417,8 +450,8 @@ it).
 | **approach** mob m on our floor | m outside the box, or no shot offered | the cast's worth on m | the walk or jumps to the shooting distance + one cycle |
 | **step** away to side s from mob m (PLAN-damage D4; built by D-3, 2026-12-17) | m will survive our stars in flight, its body within 150 px behind s; from the end of the step - one of the user's own, drawn before it is offered - on, within 160 px, some place on the floor has a shot at m; while a shot is on offer, no other live mob within the reach on s; not twice with no cast between | the cast's worth on m, less the touches on the way and at the end | the walk + a turn + the cycle; its habit one fitted number beside the most usual shot's 1 |
 | **jump over** mob m to side s (the same; the user: "by a JUMP, not a walk") | no shot on offer and no step away; the body free, no walk key down; the jump lands past m on the floor, with a shot at m from there on | the cast's worth on m, less a touch for every body its arc does not clear | the jump + the walk on + a turn + the cycle; the step's habit |
-| **hop** to node N by way w | N in the area, a route exists | N's worth at arrival + the best next node's (two ahead: measurement 5) | the route's seconds + a clear time a mob, for both |
-| **wait** at a spot | always | the worth of this node's spawn points due within the horizon | the horizon (one round) |
+| **hop** to node N by way w | N in the area, a route exists | N's worth at arrival + the best next node's (two ahead: measurement 5) | the route's seconds + a clear time a mob, for both **Replaced 2026-12-23 by PLAN-movement.md's `go` (V3).** |
+| **wait** at a spot | always | the worth of this node's spawn points due within the horizon | the horizon (one round) **Replaced 2026-12-23 by PLAN-movement.md's `linger` (V6).** |
 - **The side:** shots on the side already faced carry the habit (84 %); a turn costs its time. No left-right-left
   (rules/brain.md): at most one turn a target follows from the cost and the habit, and a test holds it.
 - **The rhythm** (amended 2026-12-10): 0.2 s before the body is free (Words; `motor.expect.free_at`), tier 2 chooses
@@ -443,10 +476,10 @@ it).
 - **The shot after our kill** and **air shots** come from the habit: a run is continued for one more cast at the
   user's rate (their next cast came a median 0.33 s after an EXP step; 24 of 265 casts had no mob in the box).
 - **Which way across** (a rope or a jump, a drop or a walk round): each way is its own hop option, so the choice rule
-  of B5 covers it (its time, and a habit by the kind of move) with no extra mechanism.
+  of B5 covers it (its time, and a habit by the kind of move) with no extra mechanism. **Replaced 2026-12-23 by PLAN-movement.md, V9 and V10: links with their windows and prices; `go` is chosen as V3 says.**
 - **Off the area** (knocked, fell, a route through): shots only at a mob in the box, until a leash (36-44 s, as
-  v3's HuntArea), then the hop back to the nearest area node.
-- **Moving:** `brain/travel.py` and `moves.py` as they are, sending their keys through the Motor.
+  v3's HuntArea), then the hop back to the nearest area node. **Replaced 2026-12-23 by PLAN-movement.md, V5: home at once, the leash as the bound.**
+- **Moving:** `brain/travel.py` and `moves.py` as they are, sending their keys through the Motor. **Holds until MV-3 (PLAN-movement.md, 2026-12-23): the new mover replaces them.**
 - **The hold** (2026-12-10): a held ground shot is no option of its own at the start: it is a ground shot whose key
   stays down. At each swing's end tier 2 chooses between "keep the key down" (the next cast at no cost of the hand)
   and any other option; its habit is yours (it begins standing, at a target already hit or with another mob in the
@@ -502,21 +535,58 @@ kept up: JenkinsJob2's Nimble Feet and Recovery (cooldowns of 3 and 2 minutes; y
 are not offered. A buff's length, its cost and its cast's own action (at the weapon's tier) come from the facts. On
 the reference you recast a median 6 s after the end (14 of 38 before it); the decided rule stands: on or before it.
 
-### B10. Rest (foreground)
-- **Options** (amended 2026-12-10 to the reference's rests, measurement 7; the rate and the cap are question 2's): a
-  *pause* (hands off for 2-5 s where we stand, only with no mob in the box) and a *rope rest* (the hop to a rope of
-  the area - one your rests used, when the map has footage -, a climb clear of the mobs' reach, hanging for a length
-  drawn from the user's rope rests: 9-424 s on the reference, under the cap question 2 sets).
-- **Urge:** grows with the time since the last rest of that kind, at the user's rate (the reference: a rope rest and
-  a pause every 8 minutes each; JenkinsJob2: a rope rest every 4 minutes), scaled by the likeness dial: at L = 0 the
-  bot never rests. Its value is the time it costs, so it wins only when Combat's best option is poor: never between
-  mobs (rules/brain.md). A rope rest gives nothing back (HP and MP stay), so neither is in its urge; the buffs that
-  ran out during it are the Buff goal's when it ends, as they are yours.
-- Any HP loss ends a rest at once; never a stop with the head above a platform at a ladder's top (rules/brain.md).
+### B10. Rest (foreground) (written again and APPROVED 2026-12-24; measurement 8; it owns the hunt's time limit too)
+- **Rest or wait.** A **rest** is the bot's own decision after a stretch of play: it hangs or stands in a safe place and leaves the mobs
+  alone. A **wait** has nothing to shoot and expects a mob; it ends when one comes. Rest owns the first, Combat's `linger` the second
+  (PLAN-movement V6), and `linger` never hangs on a rope. The old "pause" option is dropped: those stops were menus, the mouse,
+  waits, or gaps inside a fight, which are Combat's.
+- **When: the bank.** The hunt's time outside rests fills it, waits too - at a share p, drawn from 5-9 % and drawn again every 30-60 minutes (the
+  user, 2026-12-24: "a changing rate between 5-9%, to model a more focused player"). The next rest's length is drawn ahead from the user's
+  own lengths, 8-90 s, **drawn again when over 90, never cut** (cut, 26 % of the rests would last exactly 90 s). It is due when the
+  bank holds that length x a factor of 0.3-1.7, and never before 80 s of play - waits not counted - and some EXP since the last one. What was
+  rested is taken out of the bank, so after a rest cut short the next comes sooner. Paused time (the user's keyboard, a lost camera) counts nowhere.
+  *Why this and not a clock:* 1,500 drawn hunts of 165 minutes give a share of 5.6-7.8 % (5-95 %), 6 rests an hour, the same when 80 % of the
+  time is waiting, and stretches between them as irregular as the user's (sd / mean 0.82 against 0.74). **The cap of 90 s stays:** the user's own
+  rate (6.8 an hour of play) with the user's own lengths up to 90 s is a share of 7.2 %.
+- **The start.** Due, it waits for the Buff goal's lull (no mob in the box on either side, none close) and then goes before `go`, `linger` and
+  a due buff (cast now, the buff would run out in the rest). After 2 minutes with no lull it is urgent and starts at the next yield point (6 of the
+  user's 27 began with a mob in reach).
+- **It keeps the body until it is over** (`at_yield` false: neither a shot nor a late buff takes it), with one way back: on the way, on the ground, not urgent,
+  a mob in the box - it **steps back**, Combat shoots, the next lull starts it again, the bank untouched. A hit on the way or on the climb
+  changes nothing unless it throws us off; then the way is asked again.
+- **No way in.** A place not reached after 3 tries or 20 s is left for this rest and the next one tried; after two places the rest is given
+  up: Combat plays on, the bank stays, and it is asked again after 80 s. The seconds to a rope come from `nav.route(..., with_cost=True)`.
+- **Where** (`safe.py`, the rule of measurement 8, for every map and character, built at the hunt's start). Three kinds of place: `safe` (a piece
+  of a rope of 20 px or more, or a platform), `hop` (a piece only a hop reaches: 0.22 touches a minute), none. A place costs its way in seconds, a `hop` one 4 s
+  more (a first value: on Line 1 the two `safe` ropes are both at the far right, and always resting there would be a habit nobody has). Of the places
+  under 8 s the cheapest in 2 of 3 rests, else the second; with none, it waits up to 2 minutes for the hunt to bring one, then takes the cheapest
+  anywhere. In platform mode first the ropes that touch a marked ground, of either kind. With no place of either kind on the map: a character that has
+  Dark Sight casts it on the nearest rope and rests there; any other never rests on this map, said once in the log. **The height** is drawn from the
+  user's own (px under the top), inside the piece; the climb key goes up early by the run's own key-to-picture delay.
+- **In it** no key goes down but a potion's. The rest counts from the first still look.
+- **What ends it:** its length; HP falling, or the HP potion's count falling with no key of ours; our feet out of the piece or off
+  the rope; on a platform, a mob on it; Dark Sight's icon gone; a stop from outside the goals (the Lie Detector, F8, Print Screen: as in any hunt). A
+  hit in the still part bars that place for the rest of the hunt. **Not a reason:** a mob or a player near, our tag hidden - the
+  user reacts to none of them, and in a safe place nothing depends on it.
+- **After it** Combat has the body at once: its `go` leaves the rope, then the Buff goal casts what ran out. The time at rest is not counted in rho (its
+  120 s window would halve the price of a second and change the play after every rest; the user's does not change), nor as `stuck`, off the marks, or "the marks are dry".
+- **Dark Sight** is a toggle: one press, never the tapped cast of a buff. It counts only when its MP step came AND its icon shows; else one more
+  try, then the rest is given up. While it runs the facts take its Speed (-13 at level 8; the client's data holds the number without its sign).
+- **The hunt's limit.** Drawn once from 150-180 minutes. The clock is the game's: F8, a new F7, a Lie Detector or a
+  restart of the program do not set it back; the game closed does, and the next game draws a new limit (closed while the program was off cannot be seen:
+  `--limit new`). At the limit the next lull (after 60 s: the next yield point; a rest that is
+  running becomes the last one) starts **the last rest**: the cheapest `safe` place within 20 s, else Dark Sight on the nearest rope (the user did so
+  at K4's end), else a `hop` place; the marks may be left for it. Hit there, or not reached: the next place, twice at most. Still for 5-30 s, then **the game is exited** (the user,
+  2026-12-24: "Afk for a short while and exit game, I will record the key sequence to exit game later"); on a map with no place it exits at the limit's lull. The
+  user's keyboard holds all of this back, a lost camera for 2 minutes at most. The exit is done when the game's window is gone; still there after two tries: the siren.
+  After the limit F7 is refused with a line until the game is closed; `--limit off` overrides it. **Until the exit is built the limit ends in the siren, and a
+  hunt must not be left alone:** nobody would log the character out. **Other ends**
+  that are not the user's (potions gone, a death, a guard's stop while the game still answers): the siren for 20-40 s, then the same exit, unless a key of the user's comes. Never after a Lie Detector: it needs the user.
+- **The dial:** p x L, so L = 0 never rests. The limit holds at every L: it is a safety rule, not a habit.
 
 ### B11. The likeness dial
 `--likeness L` (the style file's default 1.0; the user, 2026-11-29, question 4: yes). It multiplies kappa (the
-habits), loot's taken share (B7) and Rest's urge, and narrows every drawn spread toward its EXP-best end (the potion
+habits), loot's taken share (B7) and Rest's share of the time (B10), and narrows every drawn spread toward its EXP-best end (the potion
 lines toward the critical 0.28, the shooting
 distance toward the box's far end, the anticipation gaps toward their fast end). L = 1: the user. L = 0: the best
 EXP an hour this design can make with the same hands. Step 6 runs both and reports EXP an hour and the likeness score
@@ -639,14 +709,13 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2b-2** | **One-platform combat by the user's eye** (added by the user, 2026-12-12; after 2b-1 and the damage plan since 2026-12-13): `serve` on several maps, each quirk a named case, a failing test, a fix. The list: the box on slopes and above / below; what 2b-1 left open; what the user finds | "Steps 2a-2c" below | high |
 | **2c** | **2b-2 again**, only if its list is not empty when the user closes it | as 2b-2 | high |
 | **3a** | **Buff** (the user, 2026-12-22: out of step 5, before step 3; B9 as approved) - `buff.py`: Haste and Claw Booster on Beeperz, cast in a lull on or before the end | "Step 3a" below | high |
-| **3** | **Combat: where** (hop with its ways, wait, the area, off the area and the leash; `travel.py` / `moves.py` through the Motor, their seconds from the facts' walk, climb and jump) | **Open loop, like the user** (fitted on M1 and REF's fitted parts, graded on M2 and REF's parts 3 and 6): the first choice = the user's next node at least as often as the nearest-node rule on each, and on >= 50 %. **Arena** (Ant Tunnel IV's and Perion Street Corner's graphs; JenkinsJob2's facts and the final state's): no target off the area but a mob in the box; back on the area within the leash + the route + 15 s after forced drops; 0 `stuck`; changes of goal and of platform a minute <= 1.5 x the user's on that map. **Live, works on any character** (JenkinsJob2, Perion Street Corner, the area the user marks, 10 minutes): 0 `stuck`; 0 deaths; no target off the area but a mob in the box; every route's seconds within 20 % of the graph's (the facts' speeds). **Like the user** (reported beside JJ2's reference): EXP an hour (6,595), a visit's length and the share ended empty (9.1 s; 36 of 39), the shooting / moving shares (34 / 41 %) | xhigh |
-| **4** | **Loot** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
-| **5** | **Rest; its Buff half is step 3a since 2026-12-22 (the Buff rows below are 3a's)** (`rest.py`; the lags and the rests' lengths from all captures) | **Tests:** a rest ends within one tick of an HP loss; none starts with a mob in the box; never at a ladder's top; a buff with a cooldown is never offered; a buff's moment, length and cost from the facts for Haste 1 (100 s) and Haste 20 (300 s). **Open loop, like the user** (REF's 39 buff pairs and 25 rests): every recast of ours at or before its buff's end (question 5), in the lull the user's own recast fell in on >= 70 %; rests at the rate and with the lengths question 2 settles, each on a rope the map's footage used or with no mob in the box. **Arena** (30 minutes with the reference's facts): each buff up >= 95 % of the time outside rests; rests within 0.7-1.3 x the decided rate. **Live, works on any character** (JenkinsJob2, 20 minutes, likeness 1): Nimble Feet and Recovery never pressed by the bot; every rest on a rope or with no mob in the box; 0 HP lost on a rope; every rest ended within one tick of an HP loss; 0 deaths. **Carried over** (question 9): Buff's live gate - every cast confirmed by its HUD step with taps inside the user's range, each buff's share of the time up - runs on the first live character that has a buff to keep up. **Like the user** (reported): rests per 10 minutes and their lengths beside JJ2's 5.4 and the reference's 3.1; EXP an hour beside step 4's | high |
+| **3** | **Combat: where - REPLACED 2026-12-23 by PLAN-movement.md's MV-1 to MV-5** (home `movement-build`): MV-1 several floors live in both modes on the old mover, MV-2 the body model, links and prices, MV-3 the new mover, MV-4 shots on the way, holding the ground and the idle moves, MV-5 the two hard gates on Beeperz | PLAN-movement.md, "Steps"; this row's open-loop gate (the user's next node on >= 50 %) falls | its own |
+| **4** | **Loot - last, after step 7 (the user, 2026-12-23); drops held in PLAN-movement's place memory, a sweep = a `go`** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
+| **5** | **Rest and the hunt's time limit** (written again and APPROVED 2026-12-24; B10): `safe.py` where, `rest.py` when and the goal, the limit in the hunt loop, Dark Sight. Beside MV-2's second session, off `movement-build` | "Step 5" below: tests, simulator, 12 live minutes on Neuralz inside MV-3's live session | high |
 | **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
 | **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
 
-Steps 4 and 5 touch different files and could be built side by side in two worktrees; each needs the game for its
-live gate, one at a time. PLAN-motor M2 runs beside step 1.
+Step 5 (Rest) is built beside MV-2's second session in its own worktree ("Step 5" below); each live gate needs the game, one at a time, through the card. Step 4 is last ("Decisions in force", the order from 2026-12-23). PLAN-motor M2 ran beside step 1.
 
 ## Step 1 (2026-12-10, closed 2026-12-11): DONE - the tests, the open loop and the live run MET (the live run accepted by the user as it was run)
 **Where it stands.** The gate's three parts are met: the tests, the open loop on the graded stretches (both by the
@@ -4175,7 +4244,62 @@ the plan under "Steps 2a-2c". End with the `handoff` skill.
 Filed 2026-12-22: moved word for word to `docs/plans/utility/step-3a.md` (19 lines, sha256 3c880c145524).
 - **The gate (2026-12-22):** tests MET (33); the open loop MISSED, 0 of 190, and DROPPED as a gate by the user; the arena MET (30 minutes, seeds 1-3: Haste up 98.8-99.5 %, Claw Booster 98.7-99.2 %, gate 95); the live row MET (Beeperz, Henesys Hunting Ground II, `neuro play`, 313 s, the user: "looked good": 8 of 8 casts confirmed, Haste 99.8 %, the Booster 99.7 %, 0 deaths, nothing left down; `runs\card_hunt\20261222_162140_card_hunt_1`); the suite 1,450 passed, `bot speed` 15.5 / 15.7 ms, not moved.
 - **Not shown live:** a due buff in a fight (the bot stood idle from 41.9 s on); the arena alone judged the wait for a lull and the urgent cast.
-- **Found, none built (the report's list of six):** the `wait` that never ends with no mob coming back (PLAN-movement's); `late` kept for a pair's second cast; a tap the log misses; EXP up to 0.5 s before the die pose (two shots at a dead mob); L started at 65 ms against 105; MP +150 twice with no key of ours (asked of the user).
+- **Found, none built (the report's list of six):** the `wait` that never ends with no mob coming back (PLAN-movement's); `late` kept for a pair's second cast; a tap the log misses; EXP up to 0.5 s before the die pose (two shots at a dead mob); L started at 65 ms against 105; MP +150 twice with no key of ours (answered 2026-12-23: Beeperz's pet drinks the MP potion; PLAN-movement).
+
+## Step 5 (written again 2026-12-24 by a planner session; APPROVED by the user the same day): Rest and the hunt's time limit
+- **What is built** (B10 has the behaviour; every new number is the user's decision or a rule of the game in config, or a line of the style):
+  1. `brain/utility/safe.py`: a map's places from its floors, ropes, spawn points and the mobs' body boxes, in three kinds
+     (`safe`, `hop`, none). Prototype `tools/brain/rest_s_rule.py`; the hop of 78 px: `docs/game_rules.md` C4.
+  2. `brain/utility/rest.py`: the bank and the goal - due, the way, the climb to the height, still, over, and the ways back. Prototype of the bank
+     `tools/brain/rest_p_schedule.py`. The style file gets a `rest` part (lengths, heights, cheapest or second).
+  3. Small changes: Combat's `stuck`, `off` and dry-marks counts and rho stand still while Rest has the body; a line in the log and the mode `REST`;
+     `--no-rest`; `--rest-test` (rests of 10-25 s after 40-70 s of play) and `--limit MINUTES`, for the live check only.
+  4. The limit: the game's clock kept on disk per character; the planned end in `hunt_utility.py` and `card/hunt.py`, judged BEFORE the window guard
+     (today a stop that comes from the brain, and a game window that goes, both sound the alarm); the exit, for the limit and for the other ends, as its own small part.
+     **The exit's keys, recorded three times by the user** (2026-12-24, `20261224_173555_card#0`, `_173648_card#0`, `_173748_card#0`; Henesys Hunting Ground II): **Esc** (the
+     menu opens), **Up** (from its first line round to its last), **Enter** (a confirmation box), **Enter**. The same four each time; from key to key 0.26-0.43, 0.34-0.41 and
+     0.43-0.82 s, each held 0.07-0.14 s: drawn from these spans, never replayed. The game's window goes 5.3-5.5 s after the last key, then the desktop shows. **Two traps:** (a) in 2 of the 3 the card
+     program lost the game window for 0.27 s while the menu or the box came up - the guard must not cut the exit off there, and "gone" means unseen for 2 s or more; a second try
+     only after 10 s; (b) with another window open Esc may close that one instead (not recorded): Up, and each Enter, go only when the menu, or the box, is seen in the picture; else start again.
+  5. Dark Sight: the use `hide` in `profile.py`, the skill in `profiles/Beeperz.toml`, its state in the facts, a reader of its icon (perception:
+     this step's OK is the word stop rule 4 asks for; PLAN-tracker's manager is told). It can be left for last without holding up 1-4.
+- **Who builds "go to a rope, hang, leave it".** Today's mover accepts a rope as its goal (read in the code, never tested) and hangs
+  where it caught it; leaving is Combat's `go`, which works from a rope. Missing is only the climb to a height: about 40 lines in `rest.py`,
+  the one part MV-3 replaces by a leg of its new mover. The seam: **a way takes a node and a position on it; for a rope the position is the
+  height of our feet, and it ends still, no key down.** `safe.py`, the bank, the goal and the limit do not change in MV-3, and this step's tests are its check.
+- **When it runs: after MV-2's first session is closed, beside its second.** The first session rewrites the simulator in `tests/`, which this step's
+  rows need, so beside it both would change the same files; the second creates new files and shares at most config and `docs/game_rules.md`. Worktree
+  `.claude/worktrees/rest-build`, branch `rest-build` off `movement-build`, merged back there before MV-3 starts.
+- **The gate.** Rates, lengths and places are judged in tests and in the simulator; a live run holds too few rests: in 20 minutes at the real rate a
+  right bot is inside 5-9 % in 47 % of runs, one that rests twice as often in 27 %.
+
+| Row | A right bot passes; the user | A broken bot passes |
+|---|---|---|
+| **Tests.** *The bank*, 1,500 drawn hunts of 165 minutes with waits, late starts and cut rests, fixed seeds: 97 % of the hunts inside 5-9 %; no rest over 90 s, under 2 % within 0.5 s of it; ln length's sd 0.5 or more; play between rests never under 80 s, its sd / mean 0.65 or more | always (99.4 %; 0.68; 0.82). The user's own share is inside on 3 of 8 recordings with rests: asked for, not copied | never: no rests, half or twice the rate (0-0.1 % of the hunts inside), a 10-minute clock (sd / mean 0.03), lengths cut at the cap (26 % at it), one length (ln sd 0.31) |
+| *The places:* the prototype's answer on all 243 maps (it guards the code, not the rule); the rule itself on a recording it was not made on (MV-1's hunt 2, once its kept replay exists): no touch at a `safe` height | no touch in 946 s of the user's own hanging there, nor by any tracked mob | a rule without hops 0.22 touches a minute, one without the platform's edge about 2.9 |
+| *The goal,* each line of B10 a test: due, start, stepping back, 3 tries and two places, giving up; kept against a shot and a late buff; what ends it and what does not; no key in it but a potion's; rho, `stuck`, the leash and the dry-marks line unmoved by 90 s of rest; L = 0 never rests and still meets the limit; Dark Sight one press, its icon asked and watched; the clock kept over F8, F7 and a restart, new with a new game; the other ends exit after 20-40 s of siren, not after a Lie Detector nor when the user presses a key; the limit inside a rest, under the user's keyboard, with a lost camera, on a map with no place; F7 refused after it | always | each seen failing on the code without it |
+| *`--no-rest`:* the brain of before to the last key, on Combat's one-floor references and 12 runs with several floors | always (fixed seeds) | any side effect of the changes in Combat or rho |
+| **Simulator** (the corrected one; a hit on a rope no longer throws us off); three worlds: Neuralz on Henesys Hunting Ground II, Beeperz on Line 1, Beeperz on Ant Tunnel IV's marks. *The real rate,* 8 hunts of 60 minutes a world (about 10 minutes in all): each world's share inside 5-9 % | 99.8 % | half or twice the rate, or none: 0 |
+| *`--rest-test`,* 24 runs of 10 minutes a world, about 430 rests: 97 % end in a still hang within 3 tries; every one inside its piece; no HP lost in the still part of a `safe` place; the next key within 1 s of the end; 0 `stuck`, nothing left down, no `go` to an unmarked place | always, also with a mover that catches 80 % of its ropes (99 % within 3 tries; today's catches 88 %) | one that catches half: 0. A climb that forgets the delay stops 11-17 px late, outside a 33 px piece in about 4 of 10 |
+| *The same runs,* the two roam worlds: kills a minute of play within 5 % of the same seeds with `--no-rest` | yes | a rho that is not held, a rest that begins or ends badly |
+| **Live, 12 minutes,** Neuralz on Henesys Hunting Ground II, two hunts of their own right after MV-3's Neuralz hunts, the user watching. *Hunt 1, 8 minutes, `--rest-test`:* of 5 or more rests at most one does not end in a still hang; feet inside the piece, no key but a potion's; no HP lost in the still part at a `safe` height | 99 %; the user's own hangs would lose no HP over that time in 94 % of runs | one that fails every second rest 11 %, every third 35 %; one that hangs in the walkers' reach under 1 %, in the hops' reach 64 % |
+| *Hunt 2, about 3 minutes, the limit set to 2:* it goes to its place by itself, is still for the drawn 5-30 s, and then exits (or sounds the siren, until the exit is built); no key after that | always | seen at once |
+
+- **Reported, not gated:** ropes caught at the first try; rests an hour, lengths, heights and places beside the user's; the seconds from the last cast to still (the
+  user 4.0) and from the end to the first cast (1.4); HP lost in `hop` places; whether the rule picks the user's rope at the user's 27 rests; kills on the marks;
+  the user's own look at the live rests.
+- **Every other live run:** MV-3's and MV-4's hunts run with `--no-rest`, so their gates are not touched; a live row of this step missed keeps Rest off and does
+  not hold up MV-3. MV-5's 60 + 30 played minutes run with rests at the real rate (3-9 in the hour), its gates leave them out on both sides, and it is
+  Beeperz's live check: reported. Dark Sight live: 2 minutes at the end of MV-3's hunt on Beeperz, only on the user's word; without it, Dark Sight stays off.
+- **What it costs:** share x (1 + 4.8 / 40): 7.5 % of the EXP an hour at the median share of 6.7 %; 6.3-8.7 % for nine hunts in ten; 5.6 % and 10.1 % at the two ends
+  of 5-9 %. The user's own rests cost 8-22 % on REF, K1-K4 and N5. **What it buys** is not measured. No recording shows the user hunting for hours without a break,
+  and none is longer than 81 minutes; the one ban on record followed about 8 hours logged in and idle (`docs/challenge-server-bans.md`) - the limit and the
+  exit answer that, not the rests.
+- **Step 6** then only watches: its 60 minutes hold 3-9 rests and never reach the limit.
+- **Asked of PLAN-movement, written in there 2026-12-24 (30539e0):** `linger` without the hang on a rope (the long hangs on K4 are rests and chat: without
+  them the user stands or hangs about 31 % of the empty time by calculation, not 41 %); MV-3's mover takes a rope and a height and passes this step's tests; the exam leaves
+  out the looks of the goal `rest`; `--no-rest` in MV-3's and MV-4's gated hunts, rests on in MV-5; the 12 live minutes in MV-3's session; stop rule M5.
+- **Found, not fixed:** after a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over (`card/hunt.py`).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
@@ -4217,7 +4341,7 @@ step 7. 8 "Yes": Keen Eyes 15 in `profiles/Beeperz.toml`. Build branches start f
 The questions as asked:
 1. **One foreground goal at a time, potions beside it: is that the hierarchy you meant?** Recommended: yes - it is
    what the footage shows, and it keeps the log to one named activity at a time.
-2. **Rest for the assassin.** Your assassin captures hold no pause of 2 s. Recommended: the spearman's pattern - a
+2. (Answered 2026-12-24, "Decisions in force"; "(a), capped at 90 s" of 2026-12-10 is replaced.) **Rest for the assassin.** Your assassin captures hold no pause of 2 s. Recommended: the spearman's pattern - a
    rope rest about every 6 minutes with a length drawn from yours (8-37 s; the 152 s one left out as away from the
    keyboard), and short pauses of 1-2.5 s. Say otherwise, or record a session with your usual breaks (below).
 3. **Loot: play like you, or take everything on the platforms farmed?** Recommended: like you (58 % of the drops, in
@@ -4246,7 +4370,7 @@ idea but it's complicated, lets shelf it for now and stay with percent range" - 
 (B8 as approved, the critical line 0.28); touches left is a later idea.
 
 **Answered 2026-12-11 (the user, to the plan manager):** 9, the spearman's buff: **Iron Body, level 1, on key "1"**
-(JenkinsJob) - it is the buff of step 5's carried-over Buff live gate. **Beeperz's Critical Throw: level 0** (the one
+(JenkinsJob) - it is the buff of step 5's carried-over Buff live gate (**dropped 2026-12-22, step 3a**: nothing of it is left in step 5). **Beeperz's Critical Throw: level 0** (the one
 passive that was "?"). Neither is in the profiles yet: `profiles/JenkinsJob.toml` gets the buff in step 5's session
 (its prompt says so); `profiles/Beeperz.toml` gets Critical Throw 0 in the next executor session that touches the
 profiles, with the profile's and the registry's tests run (a test rests on a passive of level "?"). **In the recorded
@@ -4256,14 +4380,6 @@ a change of the recorded state; a number that moves with it is reported, none is
 
 **Open (2026-12-10, the amendment):**
 
-2. (asked again with the reference's rests: measurement 7; the picture
-   `F:\dev\maple-corpus\work\utility-plan\amend\rests\timeline_REF.png`) **Rest.** In the 80.9 minutes you rested 25
-   times, 23 % of the time: ten rope hangs of 9-424 s straight after fighting - they give nothing back, and mobs walk
-   under you - one stand of 148 s, ten short stands of 2-5 s; on JenkinsJob2 four rope hangs of 11-78 s in 16.6
-   minutes. So the spearman's pattern was yours, not the class's. How should the bot rest at likeness 1? (a) **Like
-   you, capped** (recommended): rope hangs at your rate (one every 8 minutes of play), their lengths drawn from yours
-   up to a cap you name (90 s keeps 8 of the reference's 10: about 6 % of the time), and your short stands; (b) like
-   you with no cap (the 200 s and 424 s ones too: 23 %); (c) short stands only. At likeness 0 it never rests.
 9. **Buff's live gate is carried over** to the first live character with a buff to keep up (JenkinsJob2 has none: its
    two Beginner skills have cooldowns): OK? Until then Buff is gated by tests, in the arena and in open loop on the
    reference's 39 recasts.
@@ -4278,6 +4394,8 @@ a change of the recorded state; a number that moves with it is reported, none is
 12. **The HP line's unit.** You press the HP potion at a median 0.29 of your HP where a touch costs 8-11 % of it, and
    at 0.49 where it costs 4-5 %. Recommended: the drawn line is kept in touches left (yours: about 3 to 11), never
    under the critical line (0.28 or two touches); the other way is one share for every map. Which?
+
+**Answered 2026-12-24 (step 5's six questions):** "Decisions in force", "Step 5 is APPROVED".
 
 ## Footage asked of the user
 - **The reference:** 30 minutes of assassin farming on Ant Tunnel IV in your usual area, solo, chat minimized,
@@ -4378,19 +4496,7 @@ and `bot speed` (the brain changed). Then the live 5 minutes: Beeperz on Henesys
 run-analyst agent reads the run. Numbers into the plan under "Step 3a"; a gate missed: stop with the numbers, no
 workaround. End with the `handoff` skill.
 ```
-```text
-Utility brain, step 3 (Combat: where; Opus, xhigh). Needs step 2. Read PLAN-utility.md - measurements 5 and 7, B3, B6,
-step 3, the stop rules - tools/brain/proto_where.py (the reference rule), brain/travel.py, brain/moves.py,
-brain/v3/goals.py (HuntArea's leash). Branch utility-build. Build the hop (each way its own option), the wait, the area
-and the leash in brain/utility/combat.py; the moves' seconds from the facts' walk, climb and jump (PLAN-motor E7). Fit
-lam and the clear time on M1 and REF's fitted parts; grade on M2 and REF's parts 3 and 6. The open loop, the arena on
-two maps' graphs, then the live 10 minutes (JenkinsJob2, Perion Street Corner, the area the user marks, SendInput).
-Carried from step 2 (the user's answer 1 (b), 2026-12-11; "Step 2", "What the misses are made of"): a shot in a hop to
-another floor; a shot from a rope; the user's repeat cast at a mob a star in flight will kill; the turn made in the
-last 0.3 s before a cast. Then step 2's open-loop rows 1-3 are graded whole again on M2 and REF's parts 3 and 6
-(`replay_combat.py grade`) and reported beside step 2's numbers - still missed: stop with the numbers.
-Numbers into the plan under "Step 3"; a gate missed: stop.
-```
+**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". Step 5's prompt below is the approved one of 2026-12-24. Step 4's and step 6's still say JenkinsJob2 and SendInput, step 4's "Needs step 3": each is rewritten at its start - for the card, the character, and PLAN-movement's place memory (4).**
 ```text
 Utility brain, step 4 (Loot; Opus, high). Needs step 3 and the user's answer 3. Read PLAN-utility.md - measurements
 3-4 and 7, B7, step 4, the stop rules - track/drops.py's docstring and tools/perc/track/replay_drops.py,
@@ -4400,19 +4506,24 @@ fitted on that capture and graded on another (JenkinsJob2's or the reference's: 
 open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
 ```text
-Utility brain, step 5 (Buff and Rest; Opus, high). Needs step 3 and the user's answers 2, 5 and 9. Read
-PLAN-utility.md - measurements 3 and 7 (the rests, the buffs), B9, B10, step 5, the stop rules - brain/v2/breaks.py,
-.claude/rules/brain.md (breaks), tools/brain/amend_rests.py (a rest's definition; its outputs:
-F:\dev\maple-corpus\work\utility-plan\amend\rests\), goal_timeline.py. Branch utility-build. Build
-brain/utility/buff.py and rest.py: a buff's length, cost and cooldown from the facts registry (one with a cooldown is
-never offered); the rests' rate, lengths and ropes from the style file, as question 2 was answered. Tests, the open
-loop on the reference, the arena, then the live 20 minutes on JenkinsJob2 (Rest only: it has no buff to keep up, and
-Buff's live gate is carried over to JenkinsJob, the spearman: answer 9 - first add its buff to profiles/JenkinsJob.toml
-as the user gave it on 2026-12-11, Iron Body, level 1, key "1", with tests/test_profile.py and test_track_registry.py
-run; then confirm with the user the run with Combat off). Numbers into the plan under "Step 5"; a gate missed: stop.
+Utility brain, step 5 (Rest and the hunt's time limit; Opus, high). Approved 2026-12-24. Needs MV-1 and
+MV-2's first session closed (PLAN-movement.md, home movement-build). Make the worktree .claude/worktrees/rest-build, branch rest-build off
+movement-build (python: the main folder's .venv). The plan's text stays on utility-build: read it there, write your report there.
+Read PLAN-utility.md: the status block, "Decisions in force", measurement 8, B4, B10, B11, "Step 5", the stop rules. PLAN-movement.md: the status
+block, "Decisions in force", V5, V6, V10, stop rules M1, M2 and M5. The docstrings of neuro/brain/utility/tiers.py, buff.py (the pattern of a short
+foreground goal), where.py and way.py; combat.py `_track`, `_home`, `_past_leash`, `_elsewhere`, `stop`; value.py `Rho`; hunt_utility.py `HuntBody`, `Door`;
+card/hunt.py `_finish`, `_on_lie`. .claude/rules/brain.md. Prototypes, reference and not code to copy: tools/brain/rest_s_rule.py (the places),
+rest_p_schedule.py (the bank), rest_s_dark.py (the icon).
+Build in this order, tests first, each seen failing: (1) safe.py; (2) the bank; (3) the goal with the way and the climb to a height, `--no-rest`,
+`--rest-test`; (4) the limit, its clock on disk, `--limit`; (5) Dark Sight. The exit from the game by the
+user's recorded keys ("Step 5", what is built, 4), with its two traps, each a test; until it is built and seen live, the siren. Do not change way.py, moves.py, travel.py or navmap.py: MV-3 replaces the
+first. Rest must not import the mover's insides: it asks for a way to (node, position) and for its status; a rope's seconds come from nav.route(..., with_cost=True).
+Then the simulator's rows (several processes at once, seeds 1-3 of each world first, the rest when they pass; never while a live run or a speed measurement is going), the whole suite in
+parallel parts, the `bot speed` line, the brain's p50 at most 0.6 ms. The numbers go into the plan under "Step 5"; a gate missed: stop.
+Do NOT run the live part: it waits for MV-3's live session, whose prompt runs it. Tell PLAN-movement's manager when the branch can be merged.
 ```
 ```text
-Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs steps 4 and 5 and the user's
+Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs MV-5, step 5 and the user's
 answers 4 and 10. Read PLAN-utility.md - measurement 7 (the windows), B5, B11, step 6, the stop rules - PLAN-motor.md
 E3, E5 and E7. Branch utility-build. Fit the reaction delays from the events, refit tau, kappa and the constants on all
 captures but one and grade on that one. Then the 60 minutes at likeness 1 on JenkinsJob2 (SendInput), the 15 minutes
