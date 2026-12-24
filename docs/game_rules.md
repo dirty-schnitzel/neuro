@@ -180,7 +180,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 
 ### A6. Dropping through a platform (down + jump)
 - **A drop begins with a hop of `Body.drop_hop_px` 10.5 px up and no sideways speed - measured** (PLAN-movement G, REF's first half; HC,
-  replaced: from speed 0). The floor under us at most `Body.drop_deep_px` 600 px down (HC's, below; no case on footage).
+  replaced: from speed 0).
+- **The next floor must be at most `Body.drop_deep_px` 600 px below, else down + jump does nothing** - HC's rule (below), **confirmed by the user,
+  2026-12-24** ("No doesnt work", asked about a floor more than 600 px below); no case on footage, the exact limit not measured.
 - **HC:** allowed when another foothold lies under the one we stand on and **less than 600 px below it**
   (`FootholdTree.cpp:205-221`, the flag `enablejd`). Pressing jump with down held, while walking or lying down,
   moves the feet 1 px under the platform and starts a fall from speed 0 (`PlayerStates.cpp:154-160, 246-257`).
