@@ -93,6 +93,7 @@ def test_at_the_limit_the_game_is_exited_by_the_keys_with_no_alarm_and_a_new_gam
 
 def test_the_window_lost_for_a_moment_while_the_menu_comes_up_does_not_end_the_exit(tmp_path, monkeypatch, files):
     m, on = Menu(monkeypatch), planned(monkeypatch)
+    monkeypatch.setattr(exit_game, "GONE_S", 1.6)
 
     def act(c, k):
         if k == 1:
@@ -103,12 +104,13 @@ def test_the_window_lost_for_a_moment_while_the_menu_comes_up_does_not_end_the_e
                 if key == "esc":
                     f = c.hunts[-1].finder
                     f.held, f.where = Finder.where, None
-                    threading.Timer(0.27, lambda: setattr(f, "where", Finder.where)).start()
+                    threading.Timer(0.8, lambda: setattr(f, "where", Finder.where)).start()     # (0.27 s, and the finder's own looks)
                 press(c2, key)
             m.press = blink
         on["on"] = k >= 20
     _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), tweak=lambda cfg: setattr(cfg.utility, "exit_game", True))
     assert ctx.hunts[0].status.endswith("-> the game is exited") and m.names == ["esc", "up", "enter", "enter"]
+    assert m.keys[-1][0] - m.keys[0][0] < 2.6                           # (in one try: a key held back is made up by the second, seconds later)
 
 
 def test_with_the_exit_off_the_limit_ends_in_the_siren_and_no_key(tmp_path, monkeypatch, files):
@@ -178,7 +180,8 @@ def test_a_key_typed_into_the_game_in_the_siren_counts_as_the_users(tmp_path, mo
         u.read = lambda: read() + [{"t": 0.0, "key": "a", "down": True}]
     assert CODES
     m, *_ = own_stop(tmp_path, monkeypatch, then=typed)
-    assert m.names == []
+    run, _ = hunt_ticks(tmp_path)
+    assert m.names == [] and "the siren is over: a key of yours" in (run / "log.txt").read_text(encoding="utf-8")
 
 
 def test_never_after_a_lie_detector_nor_with_the_exit_off(tmp_path, monkeypatch, files):

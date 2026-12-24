@@ -474,7 +474,7 @@ class Rest(Goal):
 
     def go_on(self, s, acts: list) -> None:
         h = self.hang
-        if self.state == "hide" and self.hid["asked"] is None and s.t >= self.hid["next"] and not self.icon:
+        if self.state == "hide" and self.hid["asked"] is None and s.t >= self.hid["next"]:
             self.hid.update(asked=s.now, mp=False, since=None, tries=self.hid["tries"] + 1)
             self.events.append(f"rest: {self.hide[0]}, try {self.hid['tries']}")
             acts.append(Tap("hide", goal=self.name))
@@ -537,6 +537,8 @@ class Rest(Goal):
         if h["asked"] is None:
             if self.icon and not h["tries"]:
                 self._still(s)                  # hidden already
+            elif self.icon and s.t >= h["next"]:
+                self._give_up(s, f"{name}'s icon stays, with no MP step")       # (one more press would end it)
             elif s.mp is not None and s.mp < cost:
                 self._give_up(s, f"MP {s.mp} is under {name}'s {cost}")
             return

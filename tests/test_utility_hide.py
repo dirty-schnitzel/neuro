@@ -168,6 +168,18 @@ def test_hidden_already_it_does_not_press_again():
     assert r.r.state == "still" and not r.presses()
 
 
+def test_an_icon_that_stays_with_no_mp_step_is_not_pressed_away_and_the_rest_is_given_up():
+    """The same key would end it, and without its MP step it does not count."""
+    r = on_the_rope()
+    for _ in range(30):
+        r.look()
+        if r.presses():
+            break
+    r.look(keys=["4"], n=8)
+    r.look(icon=True, n=80)
+    assert len(r.presses()) == 1 and r.r.state == "idle" and not r.r.done and any("given up" in x for x in r.log)
+
+
 def test_with_too_little_mp_it_is_not_pressed():
     r = on_the_rope()
     r.mp = COST - 1
