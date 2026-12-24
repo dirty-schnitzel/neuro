@@ -207,7 +207,7 @@ def test_a_hunt_past_the_games_limit_is_refused_and_nothing_is_pressed(tmp_path,
 
     class Rest:
         bank = type("B", (), {"L": 1.0})()
-        places, state, planned = [], "idle", None
+        places, state, planned, hide, wants_icon, icon = [], "idle", None, None, False, None
 
         def limit_at(self, t):
             made.append(t)

@@ -74,7 +74,11 @@ def run(what: str, world: str, seed: int, seconds: float | None = None) -> dict:
     f.run(seconds or SECONDS[what])
     r, q = f.brain.rest, f.floors()
     downs = [e["t"] for e in f.sent if e["down"]]
+    casts = [c["t"] for c in f.casts]
     for x in f.rests:
+        x["cast to still"] = round(x["from"] - max((t for t in casts if t < x["from"]), default=-1e9), 2)
+        x["to the first cast"] = round(min((t for t in casts if t > x.get("to", 1e9)), default=9e9) - x.get("to", 0.0), 2)
+        x["under the top"] = round(x["y"][-1] - f.graph.rope_top[-1 - x["node"]], 1) if x["node"] < 0 and x["y"] else None
         y, (lo, hi) = x.pop("y"), x["piece"]
         x["inside"] = bool(y) and all(lo - 0.6 <= v <= hi + 0.6 for v in y)
         x["moved"] = round(max(y) - min(y), 1) if y else None
@@ -120,6 +124,10 @@ def table() -> None:
                   f"{sum(v > 1.0 for v in late)}; ended by {dict(Counter(x['why'] for x in full))}")
             print(f"  the way p50 / p90 / max {q([x['way'] for x in full], .5)} / {q([x['way'] for x in full], .9)} / {max((x['way'] for x in full), default=0):.1f} s; "
                   f"length p50 {q([x['secs'] for x in full], .5)} s; places {dict(Counter(x['node'] for x in all_))}")
+            if any("cast to still" in x for x in full):
+                a, b, c = ([x[k] for x in full if x.get(k) is not None and abs(x[k]) < 1e5] for k in ("cast to still", "to the first cast", "under the top"))
+                print(f"  last cast -> still p50 {q(a, .5)} s (the user 4.0), the end -> the first cast {q(b, .5)} s (1.4); feet under the rope's top "
+                      f"p50 {q(c, .5)} px (77), {min(c)}-{max(c)}")
             for name in ("stuck", "wrong", "stop", "fell", "died", "left down", "late home"):
                 bad = {r["seed"]: r[name] for r in m if r[name]}
                 if bad:
