@@ -558,6 +558,13 @@ class Utility:
     where_memory_s: float = 150.0   # c = mobs found / expected over the arrivals of the last this long (R4)
     where_barren_s: float = 7.083   # sent to a place and no shot there at the mobs counted: they are not counted from it
                                     # for a round (the lip, a mob in the punch zone)
+    # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
+    rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
+    rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box
+    rest_hop_px: float = 78.0       # A GAME RULE: a mob's hop on level ground (docs/game_rules.md C4: four kinds, n 2,371)
+    rest_drift_px: float = 65.0     # ... and how far aside it goes in one, off an open end too
+    rest_rope_px: float = 20.0      # a piece of a rope this long is a resting place; shorter, a climb does not stop in it
+    rest_floor_px: float = 40.0     # ... and this much of a floor nobody stands on
 
 
 @dataclass
