@@ -37,6 +37,10 @@ dead-man lets go of every key 1 s later). The dashboard gone, the program goes o
 PC VIEW (`about`'s `pc_view`: there is one, and its window is open - then the button is lit) sends `pc_view`, wherever Flag is
 read: the second PC's whole screen in the bot program's own window (card/live.PcView).
 
+THE BOT'S BOXES (D5, step 5): every new snapshot's `draw` list goes, by the layers that are on (`layers`; at the board's
+opening all but the floor), to the picture's own thread, which draws them over the newest picture in its GPU pass (hole.py,
+boxes.py, overlay.py). Only on the card's picture: a BGR block's (the replayer without --card, local mode) has none yet.
+
 THE SCREEN: the monitor of exactly 1920x1080, without one the main monitor; `--screen` overrides (`--mode window`: Windows'
 own place).
 
@@ -60,7 +64,9 @@ from PySide6.QtCore import QEvent, QObject, Qt, QTimer
 from PySide6.QtWidgets import QApplication
 
 from . import board as B
+from . import boxes as X
 from .channel import PREFIX, Commands, Reader, Taken
+from .hole import Boxes, Presenter
 from .link import UI_LABEL
 from .view import View, split
 
@@ -272,6 +278,10 @@ class Dashboard:
         self.t0, self.c0 = time.perf_counter(), time.process_time()
         self.clock, self.next_beat = time.perf_counter, None       # the slow widgets' beat (a test sets the clock)
         self.presenter, self.pres_error, self.bgr_t = None, "", 0.0
+        self.layers, self.shapes = dict(X.OPEN), []                # the bot's boxes: the layers on, what is drawn now
+        self.colours, self.told_off = X.rgb(B.W.T), False
+        if getattr(a, "layers", None) is not None:                 # (a gate's: these on, the others off)
+            self.layers = {k: k in a.layers.split(",") for k in self.layers}
         self.timer = QTimer()
         self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self.tick)
@@ -299,6 +309,8 @@ class Dashboard:
     def tick(self) -> None:
         self.cmd.beat(self.board.pic is not None and self.board.isVisible())
         changed = self.view.poll(frames=self.board.pic is not None)
+        if "snap" in changed:
+            self.boxes()
         if "frame" in changed:
             self.bgr_t = time.perf_counter()
         if self.play is not None:
@@ -330,15 +342,26 @@ class Dashboard:
         if QApplication.platformName() != "windows":
             self.pres_error = f"no GPU picture on the {QApplication.platformName()} platform"
             return
-        from .hole import Presenter
         try:
-            self.presenter = Presenter(int(self.board.gpu.winId()), self.a.prefix).start()
+            self.presenter = Presenter(int(self.board.gpu.winId()), self.a.prefix, digits=B.digits()).start()
         except OSError as e:
             self.pres_error = f"the GPU picture could not start ({e})"
             self.say(self.pres_error)
             return
         if self.presenter.note:
             self.say(f"the hole's picture: {self.presenter.note}")
+
+    def boxes(self) -> None:
+        """The bot's boxes of the last snapshot, for the picture's own thread (hole.py): what the layers that are on show."""
+        v, pres = self.view, self.presenter
+        self.shapes = X.shapes((v.snap or {}).get("draw"), self.layers)
+        if pres is None:
+            return
+        pres.boxes = Boxes(v.snap.get("tick") or 0, v.snap_t, v.frame_t(), X.triangles(self.shapes, self.colours)) \
+            if self.shapes else None
+        if pres.off and not self.told_off:
+            self.told_off = True
+            self.say(f"the bot's boxes are off: {pres.off}")
 
     def hole(self, changed) -> None:
         """The hole's face: the card's picture while it comes, a BGR block's on Qt, else the reason; the Status says
@@ -749,6 +772,7 @@ class Dashboard:
             return
         d = v.dump()
         d["run"] = (v.snap or {}).get("run")                    # (a card observe's runs number their looks afresh)
+        d["boxes"] = self.shapes
         d["painted"] = {k: w.model for k, w in self.board.w.items() if hasattr(w, "model")}
         self.dump_out.write(json.dumps(d, default=str) + "\n")
 
@@ -797,6 +821,7 @@ def common(ap) -> None:
     ap.add_argument("--dump", default=None, help=argparse.SUPPRESS)          # the test hook: what the widgets show
     ap.add_argument("--dump-ticks", default=None, help=argparse.SUPPRESS)    # ... on these ticks (a JSON list)
     ap.add_argument("--measure", default=None, help=argparse.SUPPRESS)       # the cost: CPU and paint times -> FILE
+    ap.add_argument("--layers", default=None, help=argparse.SUPPRESS)        # the boxes' layers on at the start: a,b | none
     ap.add_argument("--stop", default=None, help=argparse.SUPPRESS)          # closes as by Exit when FILE appears
 
 

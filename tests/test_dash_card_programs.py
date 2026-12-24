@@ -209,6 +209,7 @@ def test_a_snapshot_a_look_with_the_forwarded_keys_in_the_motors_form(ends, tmp_
         assert s["ms"]["perceive"] == tm["tick_ms"] and s["ms"]["gap"] == tm["gap_ms"]
         assert s["parts"] == tm["parts"] and "publish" in tm["parts"] and s["mobs"] == tm["mobs"]
         assert s["t"] == round(r["obs"]["t"], 4) and s["mode"] == "OBSERVE" and s["map"] == 104
+        assert s["draw"] == tm["draw"] == {} and s["t0"] > 0 and tm["parts"]["draw"] >= 0   # (a perceiver with no tracks)
     assert ticks[1]["timings"]["gap_ms"] > 0
 
 

@@ -169,8 +169,8 @@ class Flip:
             call(self.ctx, 48, self.cb, 0, None, ctypes.cast(self._par, P), 0, 0, types=(P, U, P, P, U, U),
                  res=None)                                                                 # UpdateSubresource
 
-    def show(self, buf) -> None:
-        """`buf`: the whole picture's bytes (a card packet: rows of size / 2 texels, back to back), or an array of
+    def show(self, buf, over=None) -> None:
+        """`over()`: called once the picture is drawn, before its Present (the dashboard's boxes: dash/overlay.py). `buf`: the whole picture's bytes (a card packet: rows of size / 2 texels, back to back), or an array of
         (h, columns, 2) - the dashboard's cut; columns past the texture's width are left out, a short row (the frame's
         right edge) leaves the texture's last texel as it was."""
         c, m = self.ctx, Mapped()
@@ -196,6 +196,8 @@ class Flip:
         call(c, 8, 0, 1, ctypes.byref(self.srv), types=(U, U, P), res=None)                # PSSetShaderResources
         call(c, 16, 0, 1, ctypes.byref(self.cb), types=(U, U, P), res=None)                # PSSetConstantBuffers
         call(c, 13, 3, 0, types=(U, U), res=None)                                          # Draw
+        if over is not None:
+            over()
         call(self.sc, 8, self.sync, self.pflags, types=(U, U))                             # Present
 
 

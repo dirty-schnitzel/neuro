@@ -55,6 +55,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..dash.draw import drawing_of
 from ..motor import gestures as G
 from . import lateness as LATE
 
@@ -170,6 +171,7 @@ class Hunt:
         link = self.link
         rec.tee = link.log if link.on else None
         self.t0 = time.perf_counter()
+        link.where["t0"] = round(self.t0, 4)
         self.say(f"hunt {self.n} on map {self.map_id}, the game window at {self.at}")
         rec.log.write(f"map {self.map_id}\n")
         if self.area:
@@ -403,6 +405,7 @@ class Hunt:
         self.body.frames_n += 1
         timings = {"tick_ms": round(1000 * (tp - tick0), 2), "total_ms": round(1000 * (time.perf_counter() - tick0), 2),
                    **extra, "keys": [[k["t"], k["key"], k["down"]] for k in user], "down": sorted(self.user.state.down),
+                   "draw": drawing_of(self.per, self.say).look(obs),
                    "parts": dict(self.per.parts)}
         if link.on:
             timings["parts"]["publish"] = link.spent()

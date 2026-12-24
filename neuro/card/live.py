@@ -30,7 +30,7 @@ What a run writes: log.txt, ticks.jsonl (runtime/recorder.py: obs, facts, timing
 the gate grades; `ev` = the look's events, the casts and hits with our keys; `age_ms` = how old the frame was when taken; `parts`
 (+ `publish`, the dashboard's part since the look before, with a dashboard's channel); `gap_ms` = since the frame looked at
 before (null after a pause); `keys` = the keys played since the look before, in the Motor's form [t, key, down], `down` = the
-keys down now; `mobs` = the mobs the tracker holds), keys.jsonl, keys.json, session.json, numbers.json.
+keys down now; `mobs` = the mobs the tracker holds; `draw` = the bot's boxes: neuro/dash/draw.py), keys.jsonl, keys.json, session.json, numbers.json.
 tools/perc/card/step3.py grades it.
 
 `serve --card --arduino PORT` (PLAN-card-hunt step 1; `hands`, card/hands.py): the same program holding the board too - no
@@ -54,6 +54,7 @@ import numpy as np
 
 from . import source
 from ..dash.channel import PREFIX
+from ..dash.draw import drawing_of
 from ..dash.link import Link
 from .keys import RENDEZVOUS, Announce
 from .record import beat
@@ -712,7 +713,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
         rec.say(f"{time.perf_counter() - t0:7.2f}s {msg}")
 
     panel.rec, panel.run_say = rec, say
-    link.where = {"run": n_run, "map": map_id, "map_name": _map_name(map_id),
+    link.where = {"run": n_run, "t0": round(t0, 4), "map": map_id, "map_name": _map_name(map_id),
                   "character": getattr(getattr(maps, "profile", None), "name", None)}
     link.about(map=map_id, map_name=_map_name(map_id))
     panel.phase("observing")
@@ -777,7 +778,8 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
             keyed = [[k["t"], k["key"], k["down"]] for k in ks or ()]          # the Motor's form (D6)
             for _, key, is_down in keyed:
                 (down.add if is_down else down.discard)(key)
-            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2), "parts": dict(per.parts),
+            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2), "draw": drawing_of(per, say).look(obs),
+                       "parts": dict(per.parts),
                        "gap_ms": None if t_prev is None else round(1000 * (grab.t - t_prev), 2),
                        "keys": keyed, "down": sorted(down),
                        "mobs": None if per.mob_tracker is None else

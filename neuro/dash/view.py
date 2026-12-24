@@ -71,6 +71,7 @@ class View:
         self.r, self.mode = reader, mode
         self.keys_seen = [] if keep_keys else None   # every key event taken (the test hook's)
         self.bot, self.about_d, self.snap = None, {}, None
+        self.snap_t = 0.0                         # when the bot wrote it, perf_counter s
         self.lines = deque(maxlen=LINES)          # (number, time text, text)
         self.notes = 0                            # the dashboard's own lines among them (`note`)
         self.key_rows = deque(maxlen=KEY_ROWS)    # [key, t down, held s or None]
@@ -103,6 +104,7 @@ class View:
             out.add("about")
         s = self.r.state()
         if s is not None:
+            self.snap_t = s[1] / 1e9
             self.take(json.loads(s[2]))
             out.add("snap")
         new = self.r.lines()
@@ -152,6 +154,12 @@ class View:
             if row is not None and "turn" in row and any(a.get("act") in CASTS for a in u.get("acts") or ()):
                 self.shot = {"name": ch.get("chosen"), "target": ch.get("target"), "t": s.get("t")}
         self.snap = s
+
+    def frame_t(self) -> float:
+        """When the frame of the last snapshot's look arrived, perf_counter s (0: the bot does not say)."""
+        s = self.snap or {}
+        at = s.get("arrival") if s.get("arrival") is not None else s.get("t")
+        return s["t0"] + at if s.get("t0") and at is not None else 0.0
 
     # ---- the models: exactly what each widget paints
     def status(self) -> dict:

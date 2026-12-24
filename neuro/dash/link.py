@@ -34,14 +34,16 @@ UI_LABEL = "ui-recording"               # the label of a recording the dashboard
 
 def snapshot(n: int, t: float, mode: str, hud: dict, timings: dict, where: dict, flags=()) -> dict:
     """The dashboard's view of one tick. `hud`: hp, hp_max, mp, mp_max; `timings`: the record's; `where`: the hunt's
-    number, the map, its name, the character."""
+    number, the map, its name, the character; a card program's also `t0`, its run's t = 0 on perf_counter: t0 +
+    `arrival` (a hunt's look; an observing one: + t) = when the look's frame arrived. `draw`: the bot's boxes (draw.py)."""
     tr = timings.get("track") or {}
     return {"tick": n, "t": round(t, 4), **where, "mode": mode, "hud": hud,
             "us": tr.get("us"), "x_cast": tr.get("x_cast"), "mobs": len(tr.get("mobs") or ()),
             "ms": {k: timings.get(k + "_ms") for k in ("grab", "perceive", "brain", "total", "gap")},
             "parts": timings.get("parts"), "serve": timings.get("serve"), "exp": timings.get("exp"),
             "keys": timings.get("keys") or [], "down": timings.get("down") or [], "paused": timings.get("paused"),
-            "flags": list(flags), "u": timings.get("u")}
+            "flags": list(flags), "u": timings.get("u"),
+            "arrival": timings.get("arrival"), "draw": timings.get("draw")}
 
 
 def look_snapshot(n: int, t: float, hud: dict, timings: dict, where: dict, flags=()) -> dict:
@@ -53,7 +55,8 @@ def look_snapshot(n: int, t: float, hud: dict, timings: dict, where: dict, flags
             "mobs": timings.get("mobs"),
             "ms": {"grab": None, "perceive": ms, "brain": None, "total": ms, "gap": timings.get("gap_ms")},
             "parts": timings.get("parts"), "serve": None, "exp": None, "keys": timings.get("keys") or [],
-            "down": timings.get("down") or [], "paused": None, "flags": list(flags), "u": None}
+            "down": timings.get("down") or [], "paused": None, "flags": list(flags), "u": None,
+            "arrival": timings.get("arrival"), "draw": timings.get("draw")}
 
 
 def _safe(fn=None, *, apart: bool = False):

@@ -11,7 +11,8 @@ THE RECORD OF A TICK also holds what the dashboard shows (PLAN-dashboard.md D1; 
 into its snapshot, so a finished run replays): timings.keys = OUR key events sent since the last tick, [t, key, down] -
 the last ones, the release at the end, are in keys.jsonl alone -, timings.exp = the ExpMeter's total, rate over the hunt
 and over the last 5 minutes, timings.gap_ms = since the frame perceived before (null after a pause), timings.serve =
-F10's mode, a recording runs, a dashboard watches (1) and takes the picture (2); timings.parts.publish = the
+F10's mode, a recording runs, a dashboard watches (1) and takes the picture (2); timings.draw = what the bot believes as
+shapes on the picture (neuro/dash/draw.py), timings.parts.draw what making them cost; timings.parts.publish = the
 dashboard's own cost.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure), every re-read of the
@@ -59,6 +60,7 @@ from .. import keyboard, profile
 from ..brain.utility import Utility
 from ..brain.utility import style as styles
 from ..brain.utility.tiers import Cast, Go, Keep, LetGo, Play, Tap, Walk
+from ..dash.draw import drawing_of
 from ..dash.link import Link
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
@@ -403,6 +405,7 @@ class HuntBody:
                    "u": brain.log if not lost_n else None,
                    "track": None if lost_n else track_log(brain.situation, perceiver.mob_tracker.records,
                                                           brain.look._half),
+                   "draw": drawing_of(perceiver, say).look(obs, None if lost_n else brain),
                    "paused": "scene camera" if lost_n else None,
                    "keys": self.owed, "exp": exp_now(self.exp), "serve": link.state(), **(extra or {})}
         self.tg0, self.owed = tg, []
