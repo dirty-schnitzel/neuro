@@ -4,15 +4,15 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-22 (the morning)
-- **Now:** step 11 running: both parts committed on `card-hunt-build` (a6a4e58 the hold, 0052ac5 the camera found again by the minimap, 29ddbc7 its gate tool); the gate on the recording `20261222_002159_card` is not reported yet
-- **Running:** step 11's executor in `.claude/worktrees/card-hunt-build` since 2026-12-21 (`tools/dash/card/gate_11.py` uncommitted there)
-- **Waiting on the user:** ("Questions for the user" 2-5) 1. a hunt PAUSED, not ended, while the window is not seen (recommended) 2. a hung bot: should Exit or a second Stop kill it 3. `card-hunt-build` merged into `dashboard-build`, so `neuro play` runs from that folder too (the user runs it from `card-hunt-build` now; PLAN-card-hunt merges into `utility-build` after its step 3)
-- **Blocked by:** step 5's card half needs `card-hunt-build` in `utility-build`: PLAN-card-hunt does that merge after its step 3, which waits on step 11
-- **Needs:** step 11: the GPU alone for the perception gate and `bot speed`; step 5's card half: the card, the second PC's game, the user's eye
-- **Next:** step 5's card half (Opus, high), then 7 (Opus, medium), 8, and 9 after PLAN-utility step 3; steps 3, 4 and step 5's local half are not built now
-- **Touches other plans:** step 11 runs in `card-hunt-build` and changes PLAN-card-perception's window finder (`neuro/card/source.py`), what PLAN-card-hunt's loops read from it, and the host's scene camera seed (`perception/perceiver.py`: every plan's perception); the brain's log fields and the 0.6 ms cost line are in `utility-build` (PLAN-utility); live runs publish to the channel unless `--no-dash`
-- **Done:** steps 1, 2, 6a, 6b = the first version, and step 10, 2026-12-20 (reports: `docs/plans/dashboard/`)
+- **Updated:** 2026-12-24 23:50
+- **Now:** step 5's card half (the bot's boxes on the picture in `neuro play`) waiting to start: approved by the user 2026-12-24, its prompt written
+- **Running:** nobody
+- **Waiting on the user:** 1. start step 5's executor 2. later, G5.4: about 5 minutes of a hunt in `neuro play`, and the moment of the merge into `movement-build` 3. a hunt PAUSED, not ended, while the window is not seen (recommended; "Questions for the user", 3) 4. a hung bot: should Exit or a second Stop kill it
+- **Blocked by:** nothing; the live row shares the capture card and the second PC with `movement-build`'s and `rest-build`'s sessions: one at a time
+- **Needs:** step 5: the GPU alone for G5.5; for G5.4 the card, the second PC's game and the user's eye
+- **Next:** step 7 (the edit mode; Opus, medium; "Session prompts"), then 8, then 9 after PLAN-movement's steps (they replaced PLAN-utility step 3); steps 3, 4 and step 5's local half are not built now
+- **Touches other plans:** step 5 is built on `movement-build` and merged back there: hook lines in `neuro/card/hunt.py`, `live.py`, `neuro/runtime/hunt_utility.py`, which PLAN-utility's step 5 (Rest, `rest-build`) edits too, and new fields in the tick record; live runs publish to the channel unless `--no-dash`
+- **Done:** steps 1, 2, 6a, 6b = the first version, 10, and 11 (2026-12-22) (reports: `docs/plans/dashboard/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -23,7 +23,9 @@
 - **The hunt on the second PC is its own plan** (the user, 2026-12-20: "running served via arduino + card was not part of the plan" - PLAN-motor is DONE without it): D6's "When M4-M5 exist" reads "when that plan's `serve --card` hunts". The seam: that plan owns the bot program (phases, commands, snapshot, guard) and builds to D1 and D6 as they are; this plan owns what is drawn and clicked. The dashboard is the main way to run it, the command line is kept.
 - **The Control button takes Abort's place on the board, orange** (the user, 2026-12-20: "let's add that Control button instead of Abort, same location (what was abort anyways), orange color"; its meaning, the same day: "when pressed the bot is paused and arduino keys take over, never both at the same time. When toggled off the bot resumes play if it was active"). No Abort button on the board in any mode, so step 4 (the abort's dashboard side, D4) is not built until the user asks for it; the bot's `abort` command stays in the channel (PLAN-card-hunt C7 tests it with `tools/dash/client.py`). No mock-up round: the place is Abort's. Built by step 10.
 - **The order from here: step 5's card half -> 7 -> 8 -> 9** (the user, 2026-12-21: "yeah 5card-7-8-9 is the order"). It replaces "The order" of "The steps" from step 5 on: step 4 is not in it (the Control decision above), step 3 and step 5's local half stay deferred, step 9 still waits for PLAN-utility step 3.
-- **Each dashboard step starts by merging `utility-build` in** ("The steps"); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
+- **The hole holds the game window's last found place** (step 11, 2026-12-22): `source.Window.held` = the last place, `where` = seen now (the looks and the hunt's guard read that one). A lost scene camera is found again by the minimap, only by a sure match. G11.1's 58 frames off (a drag, the quickslot panel's slide) accepted as measured (the user: "accept"; `docs/plans/dashboard/step-11.md`).
+- **Step 5's card half (the user, 2026-12-24: "1. ok 2. yes 3. only floor off 4. now"):** the picture is never held back for its boxes, they trail it a little; one layer more than D5's, the place the bot is heading for; at the board's opening every layer is on but the floor; it starts now, beside the sessions in `movement-build` and `rest-build`. Its base is `movement-build` (all of `utility-build` and the brain that changes floors), not `utility-build`, and it is merged back there by the manager, at a moment the user names.
+- **Each dashboard step starts by merging `utility-build` in** ("The steps"; step 5: `movement-build`, the line above); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
@@ -602,6 +604,22 @@ and grab rows) are deferred with local mode.
 - G5.4 By the user's eye in a live hunt, both modes' drawing (card mode on the replayer): the boxes sit on the
   mobs; the lag reported (tick to drawn, p50 / p99).
 
+**Step 5, the card half - what is built now (the user's answers of 2026-12-24; `neuro play`; the local half - the overlay,
+G5.1, G5.3's overlay and grab rows - stays deferred).**
+- The layers: the mobs, us and our facing, the target, the throw area (the brain's own box at its forecast `x_cast`), the
+  place the bot is heading for (off the screen: a mark at the edge on its side), the floor. All on at the board's opening
+  but the floor; each has its switch. In `observing` and `control` no brain decides: no target, throw area or heading.
+- The boxes are drawn on the newest picture and are cleared, not frozen, while the game window is not seen and when the
+  snapshot is older than 0.2 s (D5).
+- G5.2 200 sampled looks of a recorded hunt with a change of floor, replayed: every primitive drawn equals the record's.
+- G5.3 The `draw` list's part of a look p99 <= 0.10 ms; the tick record's growth reported.
+- G5.4 By the user's eye in a live hunt in `neuro play` (Neuralz, about 5 minutes): the boxes sit on the mobs; the lag from
+  the look's frame to the boxes on the screen, p50 / p99, reported.
+- G5.5 (the manager's, 2026-12-24) The picture is not slower for its boxes: G6a.3's meter with every layer on against every
+  layer off, the same day - arrival to the desktop p50 no more than +0.5 ms, p99 +1 ms, no more frames passed over.
+- G5.6 No decision changed against `movement-build`'s commit that was merged in (G1.2's method); the dashboard's, the
+  channel's, the card's and the utility brain's tests green.
+
 **Step 6a - gates (APPROVED 2026-12-20)** (the MS2130; the second PC's game windowed 1366x768, chat minimized; every
 CPU figure by `QueryProcessCycleTime`, as `tools\dash\card\paths_run.py` takes it; the limits are set from D6's
 measured rows).
@@ -854,13 +872,26 @@ header's process id on no answer or on a second press, the key-ups by SendInput 
 recorder's KeyLogger on a held key, the bot suspended to play a hang; both key paths. Gates G4.1-G4.3. Stop rules
 4, 5, 8."
 
-**Step 5.** "You are the executor of PLAN-dashboard.md step 5 (the bot's boxes). Read D5, M7 and the working
-recipes in `F:\dev\maple-corpus\work\side\2026-12-14_overlay\` (`overlay_qt.py`, `overlay_raw.py`, `out\`). Bot's
-side: the `draw` list in the snapshot (frame coordinates: each tracked mob's sprite box, the target, us and our
-facing, the brain's own throw box at `x_cast`, the floor's node through the scene camera), timed as a part of the
-tick. Dashboard's side: the layers' switches; card mode on the picture widget for the same tick's frame; local mode
-the excluded overlay - the affinity set before the layered style, nothing drawn unless it reads back 0x11. Gates
-G5.1-G5.4. Stop rules 1, 2, 6, 8, 9."
+**Step 5, the card half** (written again 2026-12-24; the local half gets its own when local mode comes). "You are the
+executor of PLAN-dashboard.md step 5, the card half: the bot's boxes on the picture in `neuro play`. Work in
+`.claude/worktrees/dashboard-build` (branch `dashboard-build`, the plan's home). Read the status block, 'Decisions in force',
+D5, D6's picture part, and 'Step 5, the card half' with gates G5.2-G5.6; not the plan whole. First `git fetch` and merge
+`origin/movement-build` in (a test merge had no conflict on 2026-12-24); note its commit, it is G5.6's base, and run G1.2's two
+tools on it before your first change. Two other sessions work in `movement-build` and `rest-build`; the second has uncommitted
+edits in `neuro/card/hunt.py`, `neuro/card/live.py` and `neuro/runtime/hunt_utility.py`. So the bot's side is a new file in
+`neuro/dash/` and as few hook lines in those three as it takes; never touch the other worktrees.
+What was seen on 2026-12-24 (check it): the snapshot is made in `neuro/dash/link.py` (`snapshot`, `look_snapshot`) from the
+same values as the tick record - keep that, a finished run must replay the same boxes. The record's `timings.track` has us,
+`x_cast` and the mobs' map places, `obs.scene_cam` the camera, the chosen option its target's id, and Combat's `terms.where`
+the picked place; no sprite box, no throw box and no floor extent was seen in it. The hole is a native child window drawn by
+the GPU on its own thread (`neuro/dash/hole.py`, `Presenter`), which Qt cannot paint over: the boxes go into that pass, and
+the picture never waits for them. `tools/dash/replay.py` plays a run in; the hunt
+`.claude\worktrees\movement-build\runs\card_hunt\20261224_172032_card_hunt_2` (read only) has the new brain's fields.
+Before you build the switches, show the user a picture of the board with their place on it. The boxes' colours come from the
+board's palette file. Test first. G5.2, G5.3, G5.5 and G5.6 come before the live run. G5.4 needs the user, the capture card and
+the second PC, which the other sessions use too: ask the user for the moment, and say 'hands off the Claude window'. One GPU
+job at a time while you measure speed. A gate missed: stop with the numbers, no workaround (stop rules 2, 3, 5, 8, 9). Commit and push on
+`dashboard-build`; the merge into `movement-build` is the manager's. The report goes under 'Step reports'."
 
 **Step 6a.** "You are the executor of PLAN-dashboard.md step 6a (card mode, the picture). Read
 the status block, 'Decisions in force', D1's table, D2's 'Card mode's window', D6 and step 6a's gates; then
@@ -932,48 +963,12 @@ Filed 2026-12-20: moved word for word to `docs/plans/dashboard/step-10.md` (26 l
 G10.1 and G10.2 MET (the user: "Bravo G10.2 full pass"): 88 tests, older runs replay equal (17,648 of 17,648 and 18,001 of 18,001 snapshots). Control sits at Abort's place; no Abort button in any mode. For PLAN-card-hunt step 2: the dashboard reads `L` (seconds) and `age_ms` at the snapshot's top level.
 
 ### Step 11 (2026-12-21..22): DONE on `card-hunt-build` (a6a4e58, 0052ac5, 29ddbc7, 581af2d; pushed); G11.2 MET, G11.1 missed on one row, accepted as measured by the user ("accept", 2026-12-22)
-- **Part A, the hold (a6a4e58):** `source.Window.held` = the last place found, kept while the bar is not seen; `where`
-  (seen now) is today's, unchanged - the looks and the guard read it. The hole's cut is at `held` (the corner only before
-  the first find); the frame block says seen / not seen apart from the corner (`F_UNSEEN`), the Status: "the game window
-  is not seen: the hole shows its last place". Every missed look searches at once (12 ms), so a dragged window is held at
-  its new place at the first look that sees its bar.
-- **Part B, the camera (0052ac5, 581af2d), measured first:** the minimap's camera (map pos - our tag) against the scene
-  camera on the kept replays: at most 53 px off (5,042 looks on 47 captures; 7,699 more on the card runs: 54); true
-  cameras under a game window match 0.31-0.45 (the Lie Detector stretches); a wrong one 0.20-0.31. The 92 px of
-  `151919_card_2` was a WRONG camera: back one floor tile (90 px) over at 0.20-0.24 and followed to the run's end (35 s).
-  Built (`scene.SceneCamera`, config `scene_reach` 64, `scene_sure` 0.5): lost or weak -> also looked for 64 px around the
-  minimap's camera, the better match wins, a weak one farther than 64 px from it refused; our tag not seen -> swept for
-  window by window from the minimap's dot (3 looks a tick, all in 0.8 s); after a loss only a sure match (>= 0.5) brings it
-  back; while lost or weak the minimap's canvas is checked at its place every tick (`MinimapLocator.still`) - the user's
-  recording went through a portal to Henesys Hunting Ground I, a look-alike of II, where II's Perceiver matched 0.20-0.76
-  by II's minimap until this.
-- **G11.1:** fake-source tests MET (found, lost, found at the same and at another place, a failed search). The user's
-  recording `F:\dev\maple-corpus\card\20261222_002159_card` (257 s; Esc, game windows, the Cash Shop, portals out and back,
-  a drag, menus) by `tools/dash/card/gate_11.py hold`: looks and guard identical to the code before (`where` equal on all
-  15,396 frames; 13 guard stops each). **MISSED: "0 frames where the hole's place is not the window's" - 58 frames:** 51
-  during the drag (191.2-192.2 s; 4 looks a second trail a moving window; held 0.2 s after it stopped), 7 at 205.9-206.8 s
-  (below). Accepted as measured.
-- **G11.2 MET:** `tools/perc/replay/camera_back.py`: `20261118_232410_1#11` back at the first look after its 6.4 s hole
-  (before: never, 22 s); 48 spliced losses on 4 captures (hole / black / a window over scene and minimap, the view 700+ px
-  away): 48 back, after 0.00 / 0.03 / 1.00 s min / p50 / max, 0 looks on a wrong camera (before: 0 of 48 back, 234 wrong looks
-  in 5 cases). The recording (`gate_11.py camera`): the 4 losses on Hunting Ground II back 0.00-0.23 s after the picture,
-  on Hunting Ground I it stays lost. `gate.py`: SAME on all 6 clips (100.0 % both ways). The suite green but
-  `test_a_changed_jump_height_rebuilds_the_edges_on_the_worker` once (0.0203 s against 0.02, the known flake; 3 of 3 alone).
-  `bot speed` not moved: tick 15.1 / 15.5 / 15.5 ms against 15.1 / 15.5 / 15.0 before step 11. A lost tick: p50 9.2 ms
-  (11.6 before), p99 50 (24), max 88 (55) - the canvas search once a second while on another map.
-- **Found, not fixed:** the quickslot panel collapsed or expanded slides its bar 20 px: the locator takes it for a moved
-  window (205.24-205.99 s at (322, 116), 206.79 s at (322, 102)) - the hole and today's looks 20 px off for 0.75 s, the code
-  before step 11 the same. The camera never starts on a map whose minimap scrolls sideways (The Forest East of Henesys:
-  the known open item). The recording was made with the chat open.
-- Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step11\` (before / after json of each measurement).
+Filed 2026-12-24: moved word for word to `docs/plans/dashboard/step-11.md` (36 lines, sha256 25b3f9d01da6).
+G11.2 MET (48 of 48 spliced losses back, 0.00 / 0.03 / 1.00 s min / p50 / max; before: 0 of 48). G11.1 MISSED on one row, accepted: 58 of 15,396
+frames with the hole off the window (51 in a drag, 7 below). Found, not fixed: the quickslot panel collapsed or expanded is taken for a moved
+window (the hole 20 px off for 0.75 s).
 
 ## Questions for the user
-**1. The next step: ANSWERED 2026-12-21** - step 5's card half, then 7, 8, 9 ("Decisions in force"). "Before or after
-PLAN-card-hunt step 2" answered itself: that plan's steps 1-2c were done the same day, so step 5's card half comes after
-them and starts from a base that holds `card-hunt-build` (its merge into `utility-build`: that plan's question to the
-user). A brain runs in card mode there, so the `draw` list gets the target and the throw area in the same step. The
-step's prompt is written by the manager at its start (the "Step 5" prompt covers both modes: its local half - the
-overlay, G5.1, G5.3's overlay and grab rows - is left out).
 **2. A hung bot (not asked yet):** with the Abort button gone the board has Stop, Control and Exit, and none of them
 kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
 (step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
@@ -981,16 +976,7 @@ kills a bot that does not answer; in card mode the heartbeat is the reader threa
 0.5-0.75 s without the hotkey bar - a menu, the Cash Shop, a portal's fade - also under Control, where the user's own
 rule is "when toggled off the bot resumes play if it was active" (hunt `151649` was ended so at 135.6 s). The manager
 recommends: every key up and the hunt PAUSED while the window is not seen, going on when it is seen again; never ended
-by it under Control. It is PLAN-card-hunt's guard: on a yes it is one more line of step 11 and a note to that plan.
-**5. `neuro play` and PC View are not in `dashboard-build` (the user, 2026-12-21: from the usual terminal "I see no 'PC
-View' button" and "no picture" with ffplay showing the second PC):** both came with PLAN-card-hunt step 2c (84be29e),
-on `card-hunt-build` only; the board of `dashboard-build` shows a picture only while a card program runs beside it
-(`serve --card --observe`, `record --card`), and none ran. Asked: merge `origin/card-hunt-build` into `dashboard-build`
-now (`git merge-tree`: no conflict), the manager recommends it; the main monitor's windows off the FHD monitor's
-right edge (step 6a) stays asked here too.
-**4. Step 11 (asked 2026-12-21):** its OK, part B's perception change included, and its recording - one `record --card`
-(or the board's Record) of about 2 minutes on the hunt's map: Esc open and closed 3 times, the skill window and the
-inventory opened and closed, the Cash Shop in and out, a portal out and back twice.
+by it under Control. It is PLAN-card-hunt's guard: on a yes it is a note to that plan's manager.
 
 ## Reported by the user, 2026-12-21 (live, the card hunt's program with the dashboard; "2 bugs that are actually breaking")
 1. **The hole loses the game window.** "Any menu opened in the game (even pressing esc) breaks the scene camera and then
