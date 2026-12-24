@@ -8,8 +8,10 @@ where the urge says what EXP does not show (HP is low, a buff ran out), in the s
 has no score.
   FOREGROUND goals own the body, one at a time. The active goal `a` stays unless another goal g has
   G(g) > G(a) + margin  AND  a's action is at a yield point  AND  a has been active for its minimum stay.
-  An URGENT urge skips the margin and the stay - never the yield point. The margin (seconds, turned into EXP by
-  rho) and the stay are drawn anew at every change, from the style's ranges: two close goals do not alternate.
+  An URGENT urge skips the margin and the stay - never the yield point. While a change is due and `a` is not at its
+  yield point yet, `a` chooses nothing more: its action in hand ends, then the other goal has the body (Combat hands
+  its next shot over before the body is free, so a run of shots alone never comes to a yield point). The margin
+  (seconds, turned into EXP by rho) and the stay are drawn anew at every change, from the style's ranges: two close goals do not alternate.
   A goal left with no option is left at its next yield point, with no margin and no stay; with no goal that has an
   option nothing is active.
   BACKGROUND goals act beside the foreground one with a spare finger (Potion): each fires when its G > 0.
@@ -21,7 +23,8 @@ and one is chosen: the highest with humanizing off; with it on, drawn in proport
 choice model). tau = how many EXP of difference matter, kappa = the habit's weight (both the style's, per goal),
 L = the likeness dial, habit = the user's share of that option in that context (1: none known). The goal then
 acts on it (`take`): it adds INTENTS to the tick's list - what to do, by role, never a key - which the hunt loop
-hands to the Motor.
+hands to the Motor. An action that takes many looks (Combat's way to a place) goes on in `go_on`, called for the active goal
+on every tick after its choice.
 
 THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; fg = the active goal; rho; goals =
 {name: G, V, urge, urgent, best = its best option, terms = the goal's own numbers}; choices = [goal, context,
@@ -75,7 +78,9 @@ class Play:
     no shot), "turn" (a tap of the side's walk key). `side`: -1 left / +1 right; `moving`: the side's walk key stays down through the jump;
     `anchor`: "free" = placed on the body's free moment + the player's gap (a run keeps its rhythm), None = now + a
     reaction; `off`, `lead`: the spans, s, a jump-shot's draw must fit - the attack key after the jump key, the turn tap's
-    walk key before it (PLAN-damage D3; None: any of the player's) - a moving jump's `lead`: its own walk key's (D4). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
+    walk key before it (PLAN-damage D3; None: any of the player's) - a moving jump's `lead`: its own walk key's (D4);
+    `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
+    (PLAN-utility 2b-2, Combat's `_gap`). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
     key is planned down, the run's clock)."""
     what: str
     side: int = 0
@@ -87,14 +92,30 @@ class Play:
     key_until: float | None = None
     off: tuple | None = None
     lead: tuple | None = None
+    gap: tuple | None = None
 
     def as_dict(self) -> dict:
         d = {"act": self.what, "side": self.side, "moving": self.moving, "anchor": self.anchor, "casts": self.casts,
              "goal": self.goal}
-        for k in ("off", "lead"):
+        for k in ("off", "lead", "gap"):
             if getattr(self, k) is not None:
                 d[k] = [round(float(x), 4) for x in getattr(self, k)]
         return d
+
+
+@dataclass
+class Cast:
+    """An intent: a cast of a buff - its own role's key (`buff:<skill>`) tapped until the cast's HUD step, at most as often
+    as the player's own instance was. `gap`: s after the body is free (the anchor "free"); None = after a reaction. The
+    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped."""
+    role: str
+    gap: float | None = None
+    goal: str = ""
+    over: bool = False
+    handle: object = field(default=None, compare=False, repr=False)
+
+    def as_dict(self) -> dict:
+        return {"act": "buff", "role": self.role, "gap": None if self.gap is None else round(self.gap, 4), "goal": self.goal}
 
 
 @dataclass
@@ -129,6 +150,18 @@ class LetGo:
         return {"act": "let_go", "goal": self.goal}
 
 
+@dataclass
+class Go:
+    """An intent: one look of the way under way (way.Way) - the Door steps it with the Motor's walk, up, down and jump keys
+    by role; `me`: where we are, as the mover reads it (nav.selfstate.SelfState)."""
+    way: object
+    me: object
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "go", "to": self.way.node, "x": round(self.way.x, 1), "move": self.way.move, "goal": self.goal}
+
+
 class Goal:
     """What a goal gives the tiers. `background`: acts beside the foreground goal."""
     name = ""
@@ -153,6 +186,9 @@ class Goal:
 
     def take(self, s, option: Option, acts: list) -> None:
         """Act on the chosen option: its intents into `acts`."""
+
+    def go_on(self, s, acts: list) -> None:
+        """What the foreground goal does on every tick, after its choice if one was due (an action that takes many looks)."""
 
     def stop(self, s, acts: list) -> None:
         """Another goal takes the body."""
@@ -265,20 +301,18 @@ class Tiers:
         cands = [g for g in self.fg if G[g.name] is not None]
         best = max(cands, key=lambda g: G[g.name]) if cands else None
         new = a
-        if a is None:
+        if a is None or G[a.name] is None:
             new = best
-        elif a.at_yield(s):
-            if G[a.name] is None:
+        elif best is not None and best is not a:
+            lead = G[best.name] - G[a.name]
+            if urgent[best.name]:
+                ok = lead > 0
+            else:
+                ok = lead > self.margin_s * rho and s.t - self.since >= self.stay_s
+            if ok:
                 new = best
-            elif best is not None and best is not a:
-                lead = G[best.name] - G[a.name]
-                if urgent[best.name]:
-                    ok = lead > 0
-                else:
-                    ok = lead > self.margin_s * rho and s.t - self.since >= self.stay_s
-                if ok:
-                    new = best
-        if new is not a:
+        due = new is not a and a is not None and not a.at_yield(s)     # a change that waits for a's yield point
+        if new is not a and not due:
             if a is not None:
                 a.stop(s, acts)
             self.active = None if new is None else new.name
@@ -286,8 +320,10 @@ class Tiers:
             self._draw(s.t)
             a = new
         # ---- tier 2, the active goal's action
-        if a is not None and opts[a.name] and a.decision_due(s):
+        if a is not None and not due and opts[a.name] and a.decision_due(s):
             self._decide(a, s, opts[a.name], acts, choices)
+        if a is not None:
+            a.go_on(s, acts)
         # ---- the background goals: each fires when its G is over 0
         for g in self.bg:
             if G[g.name] is not None and G[g.name] > 0:

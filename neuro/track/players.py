@@ -211,13 +211,14 @@ class Players:
         self._dirty = set()                              # tracks whose counts changed this frame
 
     # ------------------------------------------------------------------ one frame
-    def update(self, facts, evidence=None, ours=None, n=None, ui=None) -> list:
+    def update(self, facts, evidence=None, ours=None, n=None, ui=None, near=None) -> list:
         """`ours`: our tag on the screen as track/us.py found it - (x, y, w, h, list index or None) or None; `ui`: the
-        UI rectangles now (the minimap window as measured; None: as before). -> this frame's events."""
-        self.begin(facts, evidence, ours, n, ui)
+        UI rectangles now (the minimap window as measured; None: as before); `near`: our tag not found, the box where
+        it must be (Us.near): a tag there is not alone - the body over it can be ours. -> this frame's events."""
+        self.begin(facts, evidence, ours, n, ui, near)
         return self.end()
 
-    def begin(self, facts, evidence=None, ours=None, n=None, ui=None):
+    def begin(self, facts, evidence=None, ours=None, n=None, ui=None, near=None):
         """The frame up to the body question, which is ASKED of the evidence (answered in `end`)."""
         c = self.cfg
         if ui is not None:
@@ -267,7 +268,7 @@ class Players:
                                            np.array([boxes[k][1] for k in asked]), c.body_reach, c.body_half)
             self.stats["body asked"] += len(asked)
             self.stats["body settled"] += len(boxes) - len(asked)
-        self._ours = ours
+        self._ours = ours if ours is not None else near
         self._pend = (facts, boxes, cand, (ask, asked), t, dt, cx0, cy0, moved, n)
 
     def _settled_box(self, b, cx0, cy0, dt) -> bool:

@@ -69,7 +69,73 @@ def test_the_window_follows_a_drag_and_tells_each_change():
     for n, f in enumerate([a, a, b, b, b, b], 1):
         win.look(n, n / 60, f)
     assert told == [(1, (263, 142)), (4, (100, 50))]          # b's first look is a miss, its second the search
-    assert win.searches == 2
+    assert win.searches == 3                                  # the first, and one at each of b's two misses
+
+
+def _dark(game):
+    """The window with its bar gone (the Cash Shop, a portal's fade)."""
+    g = game.copy()
+    g[slots.BY:slots.BY + 114, slots.BX:slots.BX + 151] = 0
+    return g
+
+
+@pytest.mark.parametrize("back", [(263, 142), (100, 50)])
+def test_a_lost_window_keeps_its_held_place_until_it_is_found_again(back):
+    """PLAN-dashboard step 11 A: `held` = the last place found, `where` = seen now, exactly as before."""
+    g = _game(9)
+    win, told = source.Window(reader=None, on_change=lambda n, t, at: told.append(at)), []
+    seen, gone, again = _card(g, 263, 142), _card(_dark(g), 263, 142), _card(g, *back)
+    empty = _card(_dark(g), 0, 0)
+    assert win.held is None
+    win.look(1, 0.0, empty)
+    assert win.held is None and win.where is None             # before the first find: no place at all
+    win.look(2, 0.25, seen)
+    assert win.held == win.where == (263, 142)
+    got = []
+    for n in range(3, 11):
+        win.look(n, n / 4, gone)
+        got.append((win.where, win.held))
+    assert got[:2] == [((263, 142), (263, 142))] * 2          # two misses do not count, as before
+    assert got[2:] == [(None, (263, 142))] * 6                # the third: not seen, its place held
+    win.look(11, 11 / 4, again)
+    assert win.where == win.held == back
+    assert told == [(263, 142), None, back]
+
+
+def test_a_moved_window_is_held_at_its_new_place_at_the_first_look_that_sees_it():
+    """A drag with the bar uncovered: the hole follows at the first look (<= 0.25 s); `where` waits its three."""
+    g = _game(9)
+    win = source.Window(reader=None)
+    a, b = _card(g, 263, 142), _card(g, 100, 50)
+    win.look(1, 0.0, a)
+    got = []
+    for n in (2, 3, 4):
+        win.look(n, n / 4, b)
+        got.append((win.where, win.held))
+    assert got == [((263, 142), (100, 50)), ((263, 142), (100, 50)), ((100, 50), (100, 50))]
+
+
+def test_a_search_that_fails_keeps_the_held_place():
+    class Loc(source.Locator):
+        broken = False
+
+        def check(self, *a):
+            if self.broken:
+                raise ValueError("a bad frame")
+            return super().check(*a)
+    f = _card(_game(9), 263, 142)
+    r = source.Reader(iter(()))
+    r._last = (1, 0.0, f)
+    win = source.Window(r, every_s=0.01, locator=Loc()).start()
+    end = time.perf_counter() + 5
+    while win.where is None and time.perf_counter() < end:
+        time.sleep(0.005)
+    win.loc.broken = True
+    r._last = (2, 0.1, f)
+    while win.where is not None and time.perf_counter() < end:
+        time.sleep(0.005)
+    win.close()
+    assert win.where is None and win.held == (263, 142)
 
 
 def test_the_reader_keeps_only_the_newest_frame_and_each_is_taken_once():

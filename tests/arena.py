@@ -11,20 +11,23 @@ due time, no thread), the character's facts from its profile (track/facts.py - t
 reach: `active` = the buffs running), the map's graph and floor (Perion Street Corner's long floor by default), the
 mob kinds' facts (EXP, body box, speed).
 WHAT IS MADE UP, as simply as the questions allow:
-- OUR BODY: nav/sim.py's physics on the map's footholds, with its constants set to the character's facts for the run
-  (walk speed, the jump's take-off speed, gravity; a running jump keeps the walk speed: `us.hop_px`).
-- THE GAME'S RULES for our keys (rules/brain.md; PLAN-motor E4): an attack key-down with no swing running casts
-  (its target fixed where the game takes the key, `takeoff_lag` after the key-down - the same lag on both keys of a
+- OUR BODY: neuro/nav/body.py, the game's rules as measured (config `Body`; docs/game_rules.md A1-A9, B2) with the
+  character's facts, on the map's graph. Every motion key and a swing's hold act on it `takeoff_lag` after the hand, at
+  the key's down and at its up, from rest as in a run (PLAN-movement MV-2; until then nav/sim.py moved us: a walk key from
+  rest came 0.04 s late, a jump key still down after a swing or a landing took off). `sim.b` = the body under the names of
+  before (`Us`).
+- THE GAME'S RULES for our keys (rules/brain.md; PLAN-motor E4): an attack key-down with no swing running casts, never on a
+  rope (its target fixed where the game takes the key, `takeoff_lag` after the key-down - the same lag on both keys of a
   chord: PLAN-utility "2b-0, the build", the user's answers -; the MP step `cast_lag` after the key-down) and a
-  held attack key casts again at each swing's end; a
-  jump key-down while standing with no swing running takes off `takeoff_lag` later; no walking during a swing on
-  the ground; a walk key down outside a swing (or still down at its end) turns us - in the air the one pressed last
-  turns us even while the other is still down, and the hop keeps the walk direction of its take-off (docs/
-  game_rules.md A4, measured 2026-12-12: the backward jump-shot); a potion's step 0.5 s after its key.
+  held attack key casts again at each swing's end; a walk key down outside a swing (or still down at its end) turns us at
+  once - in the air the one pressed last turns us even while the other is still down, and the hop keeps the walk direction
+  of its take-off (docs/game_rules.md A4, measured 2026-12-12: the backward jump-shot); a potion's step 0.5 s after its key.
 - THE MOBS: points on the floor, one a spawn point of the map (the graph's), walking about their spawn point at
   their kind's speed; A SHOT HITS THE NEAREST IN THE STAR'S BAND (the registry's `us.throw_band` from our x and our
   feet where the game takes the attack key, the mob's body box overlapping it: `_in_band`; until PLAN-utility "2b-0,
-  the close" the tracker's rectangle `us.throw_box` at the release - the user, 2026-12-14: "yes, band") after the
+  the close" the tracker's rectangle `us.throw_box` at the release - the user, 2026-12-14: "yes, band") that THE LIP
+  does not hide (the registry's `us.throw_lip`, PLAN-damage D-5: a mob up a slope behind its edge; `_lip` - since
+  2b-2's offline pass, the user 2026-12-21; before it the arena hit such a mob) after the
   flight line's time (config Events.flight); a mob dies
   after its hits (its kind's HP / `power`, rounded up) and shows its HP meter from the first hit; it stops for
   0.5 s at a hit and then walks on as before - one hit in ten (CHASE) brings it after us. None stops on us: a chaser
@@ -35,12 +38,15 @@ WHAT IS MADE UP, as simply as the questions allow:
 - A TOUCH, AS MEASURED (PLAN-damage.md 1 and D1): a live mob whose body box holds our feet's x with our feet from its
   top to 20 px under its own (a slope) touches us; the next touch, any mob's, comes TOUCH_S later at the earliest. One
   touch in three (HIT_SHARE, seeded) is a hit, the rest a MISS that costs nothing. A HIT costs HP and throws us away
-  from the mob (KNOCK_VX sideways, a third of it with a walk key held against it, KNOCK_UP px up: about 75 px in 0.28 s)
-  from the ground and from the air alike; a take-off under way is dropped, a jump key pressed in that flight is
-  lost (also when it is still down at the landing), an attack key works. The floor's end holds a thrown body, never a
-  hop. Which way it throws is not settled on the recordings (away from the mob 81 of 117).
-- A walk key moves a body at rest START_S after a jump key would have taken off (it turns us at once); one that is
-  down when we land walks us at once.
+  from the mob (the body's `throw`: about 75 px in 0.28 s) from the ground and from the air alike, NOT OFF A ROPE (the
+  user's OK, 2026-12-24); a take-off under way is dropped, a jump key pressed in that flight is
+  lost (but for one still down 0.4 s later at the landing: the body's rule), an attack key works. The floor's end holds a
+  thrown body, never a hop. Which way it throws is not settled on the recordings (away from the mob 81 of 117).
+- A BUFF (`live_buffs`; PLAN-utility step 3a), as measured on the reference: a buff key-down with the body standing and
+  no swing running casts - the body stands for the buff's own action (`skill.<name>.action_s`); its MP and HP step comes
+  BUFF_LAG later (the user's own steps), and with it the tracker's word that it runs (the real `track/facts.Buffs`: Speed, Jump, the
+  swing move in the registry, and our body with them) until its length is over; a key-down inside a swing, a flight or
+  another buff's action does nothing. Without `live_buffs` the buffs `active` run for the whole run and nobody tells the brain of any.
 
 THE GATE'S NUMBERS (`report`):
   rhythm     the cast -> cast gaps of a run (between the swing + 0.07 s and the swing + 0.33 s: PLAN-utility Words),
@@ -57,6 +63,11 @@ THE GATE'S NUMBERS (`report`):
              key went down inside a swing; `clear` = by how much
              each crossing was forecast to clear the mob's body, px; `touched` = the steps and the crossings with a touch
              before the next cast. Their walk key is no approach's
+  buffs      (`live_buffs`, PLAN-utility step 3a) `up` = each buff's share of the run's time running, its casts, and the longest
+             stretch without it after its first cast; `late_max` = the longest a recast came after its end; `leads` = the
+             recasts' leads before the end; `with_a_mob_in_the_box` = the casts asked for with a live mob in the box
+             (`Situation.box`) while no due buff's end had come; `pairs` = [the casts of a second buff within 2 s of the
+             first's, the press to press p50]; `unconfirmed` = the casts asked for with no HUD step; `taps` = the taps a cast
   falls      the landings off the floor we hunt on, a hit's flights apart (`fell`: the run ended out of the map)
   air        the casts that found no live mob's body in the star's band in front where the game took the attack
              key, as a share of the casts
@@ -82,7 +93,8 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
-import neuro.nav.sim as simmod
+import numpy as np
+
 from neuro import profile
 from neuro.brain.utility import Utility
 from neuro.brain.utility import style as styles
@@ -91,8 +103,8 @@ from neuro.humanize import Humanizer
 from neuro.motor import gestures as G
 from neuro.motor.library import Library
 from neuro.motor.motor import Motor
+from neuro.nav.body import AIR, ROPE, STAND, Body, KeyLog, Terrain, motion_of
 from neuro.nav.navmap import NavMap
-from neuro.nav.sim import Sim
 from neuro.runtime.hunt_utility import Door, Expected
 from neuro.track import facts as F
 from neuro.track.graph import Graph
@@ -107,11 +119,9 @@ POTION = {"hp": 100, "mp": 200}
 # a touch (PLAN-damage.md 1: 13 captures, 6 bot runs)
 TOUCH_S = 1.5                   # from a touch, a hit or a MISS, to the next one at the earliest
 HIT_SHARE = 1 / 3               # of the touches
-KNOCK_VX, KNOCK_UP = 264.0, 19.0        # a hit's throw: px/s sideways, px up
-KNOCK_HELD = 1 / 3              # ... of the sideways part with a walk key held against it
 CHASE = 0.1                     # a mob our star hits comes after us
-START_S = 0.04                  # a walk key moves a body at rest this long after the jump key's lag
 DEAD_PX = 90.0
+BUFF_LAG = (0.10, 0.29)         # a buff's key-down -> its HUD step: the user's p10 .. p90 on the reference (79 casts)
 
 
 def final_profile():
@@ -123,12 +133,51 @@ def final_profile():
     return replace(p, speed=p.speed + 140 - int(f["us.speed"]), jump=p.jump + 120 - int(f["us.jump"]))
 
 
+class Us:
+    """The body (neuro/nav/body.py) under the names the arena, its tests and its tools use: x, y, vx, vy, `state` "ground" / "air" /
+    "rope", `platform` (the floor stood on; None), `rope` (the rope's node; None), `through` (the floor dropped through; None)."""
+    STATES = {STAND: "ground", AIR: "air", ROPE: "rope"}
+
+    def __init__(self, body: Body):
+        self.__dict__["q"] = body
+
+    def __getattr__(self, k):
+        q = self.__dict__["q"]
+        if k == "state":
+            return self.STATES[q.mode]
+        if k == "platform":
+            return q.node if q.mode == STAND else None
+        if k == "rope":
+            return q.node if q.mode == ROPE else None
+        if k == "through":
+            return q.through or None
+        return getattr(q, k)
+
+    def __setattr__(self, k, v):
+        q = self.__dict__["q"]
+        if k == "state":
+            q.mode = next(m for m, s in self.STATES.items() if s == v)
+            q.wall = 0
+        elif k in ("platform", "rope"):
+            q.node = q.node if v is None and q.mode != AIR else int(v or 0)
+        else:
+            setattr(q, k, (v or 0) if k == "through" else float(v))
+
+
 class Arena:
+    EXP_S, DEAD_LOOK_S = 0.1, 0.0           # a killing star's landing -> the EXP number; -> the dying state seen
+    HIT_SHARE = None                        # another share of the touches than the module's
+
     def __init__(self, character, power: float, active=(), map_id=10004040, node=54, x=0.0, seed=1,
-                 likeness: float = 1.0, humanize=True, style="user", fps=30, trust=True):
+                 likeness: float = 1.0, humanize=True, style="user", fps=30, trust=True, live_buffs=False, tune=None):
         """`character`: a profile's name, or a Profile; `power`: the damage of one cast (a mob's hits = its HP /
-        power, rounded up); `active`: the buffs running; `node`, `x`: the floor and where we start."""
+        power, rounded up); `active`: the buffs running; `node`, `x`: the floor and where we start; `tune`: other config
+        values for this run, {"utility.walk_on": False}."""
         cfg = self.cfg = Config()
+        for k, v in (tune or {}).items():
+            sec, field = k.lower().split(".")
+            assert hasattr(getattr(cfg, sec), field), k
+            setattr(getattr(cfg, sec), field, v)
         self.prof = prof = character if not isinstance(character, str) else profile.load(character)
         self.reg = reg = F.base(cfg)
         F.add_profile(reg, prof, active=tuple(active))
@@ -155,12 +204,15 @@ class Arena:
         self.door = Door(self.motor, self.style, hz, cfg.utility, self.graph)
         self.expected = Expected(self.motor)
         # ---- the world
-        self.sim = Sim(self.nav, node, x)
+        self.log = KeyLog()                     # our motion keys and swings, on the hand's clock
+        self.body = Body(Terrain(self.graph), self.log, motion_of(reg), float(reg["us.takeoff_lag_s"]))
+        x = self.nav.platforms[node].clamp(x)
+        self.body.put(STAND, x, self.nav.platforms[node].y_at(x), node=node)
+        self.sim = SimpleNamespace(b=Us(self.body), nav=self.nav)
         self.wt = 0.0
         self.down: set = set()                  # our keys down, by role
         self.swing_until = -math.inf
-        self.takeoff_at = None
-        self.jump_edge = False
+        self.takeoff_at = None                  # a take-off under way: when
         self.facing = self.belief = 1
         self.hp_max, self.mp_max = 532, 422
         self.hp, self.mp, self.exp = self.hp_max, self.mp_max, 0
@@ -173,6 +225,9 @@ class Arena:
         self.next_round = ROUND_S
         k = self.graph.index[node]
         self.lo, self.hi = float(self.graph.left[k]), float(self.graph.right[k])
+        segs = self.nav.platforms[node].segs                    # the floor's corners, left to right (THE LIP: `_lip`)
+        self.ground = (np.array([segs[0].x1] + [s.x2 for s in segs], float),
+                       np.array([segs[0].y1] + [s.y2 for s in segs], float))
         self.spawns = [(float(sx), int(kind)) for sx, kind, nd in
                        zip(self.graph.spawn_x, self.graph.spawn_kind, self.graph.spawn_node) if int(nd) == node]
         for sp in range(len(self.spawns)):
@@ -182,7 +237,6 @@ class Arena:
         self.jumps: list = []                   # (when, the body free then) of every jump key-down
         self.firsts: list = []                  # every jump and attack key-down: was the body free, by how long not
         self._early: list = []
-        self._jump_new = False
         self.sent: list = []
         self.plays: list = []
         self.intents: list = []                 # (when, the intent) of every Walk and Play
@@ -196,11 +250,14 @@ class Arena:
         self._last_walk = None                  # the walk key pressed last
         self.touches: list = []                 # (when, a hit) of every touch
         self.thrown = False                     # in a hit's flight
-        self.walk_since = dict.fromkeys(G.WALK, -math.inf)      # each walk key's last key-down
         self.dead = [0.0]                       # the stretches of the dead zone, s (the last one may still run)
         self.fell = None                        # why the run ended out of the map
         self.hits_taken = self.kills = self.ticks = 0
         self.stop = None
+        self.buffs = F.Buffs(reg, prof) if live_buffs else None
+        self.buff_casts: list = []              # {"name", "t", "was": its end before} of every buff cast
+        self.buff_asks: list = []               # {"t", "name", "late", "box"} of every cast the brain asked for
+        self.buff_runs: list = []               # (when, the buffs running) at every change
 
     def _kinds(self, map_id) -> None:
         import json
@@ -263,21 +320,15 @@ class Arena:
     def _touch(self, t: float, m) -> None:
         """A touch, and one in three times a hit: the module's text, A TOUCH, AS MEASURED."""
         self.safe_until = t + TOUCH_S
-        hit = self.rng.random() < HIT_SHARE
+        hit = self.rng.random() < (HIT_SHARE if self.HIT_SHARE is None else self.HIT_SHARE)
         self.touches.append((t, hit))
         if not hit:
             return
         self.hits_taken += 1
         self.hp = max(0, self.hp - round(1.15 * float(self.reg.get(f"mob.{m['kind']}.touch_damage") or 1)))
-        b = self.sim.b
-        away = 1 if b.x >= m["x"] else -1
-        against = "left" if away > 0 else "right"
-        if b.state == "ground":
-            b.y -= 1.0
-        b.state, b.platform, b.through = "air", None, None
-        b.vx = KNOCK_VX * away * (KNOCK_HELD if against in self.down else 1.0)
-        b.vy = -math.sqrt(2.0 * float(self.reg["game.gravity"]) * KNOCK_UP)
-        self.takeoff_at, self.thrown, self._jump_new = None, True, False
+        if self.sim.b.state != "rope":
+            self.body.throw(1 if self.sim.b.x >= m["x"] else -1)
+            self.takeoff_at, self.thrown = None, True
 
     # ---- the game's rules for our keys ---------------------------------------------------------------------------
     def _later(self, when: float, what) -> None:
@@ -302,13 +353,42 @@ class Arena:
                 continue
             h = half + widen * (min(hi, x1) - x0)
             feet = self._floor_y(m["x"]) - me.y         # the mob's feet from ours, + = lower
-            if feet + top <= -up + h and feet >= -up - h and (best is None or abs(d) < best[1]):
+            if (feet + top <= -up + h and feet >= -up - h and (best is None or abs(d) < best[1])
+                    and not self._lip(m)):
                 best = (m, abs(d))
         return best
 
+    def _lip(self, m) -> bool:
+        """THE LIP (the registry's `us.throw_lip`, PLAN-damage D-5; the brain's text: situation.py): the ground of the
+        floor under us hides mob m from a throw taken from our x and our feet now - its floor (its surface at its x)
+        more than lip[2] px higher than ours (at our x), and the line from lip[0] px above our feet to its body's
+        middle (its feet + half its body's top) passing less than -lip[1] px over that ground somewhere (+ = under
+        it), sampled every 2 px as measured; off the floor's ends the line is not judged. A hidden mob is not hit: the
+        star goes to the nearest the lip does not hide, as the brain's box has it. No fact: no lip. Written out here
+        on the map's own footholds (nav), not the brain's code."""
+        lip = self.reg.get("us.throw_lip")
+        if lip is None:
+            return False
+        hand, theta, higher = (float(v) for v in lip)
+        me = self.sim.b
+        floor = self._floor_y(m["x"])
+        if self._floor_y(me.x) - floor <= higher:
+            return False
+        ax, ay, bx, by = me.x, me.y - hand, m["x"], floor + m["body"][1] / 2.0
+        n = max(2, int(abs(bx - ax) / 2.0))
+        k = np.arange(1, n) / n
+        gx, gy = self.ground
+        v = ay + (by - ay) * k - np.interp(ax + (bx - ax) * k, gx, gy, left=np.nan, right=np.nan)
+        v = v[~np.isnan(v)]
+        return bool(len(v) and v.max() > theta)
+
+    def _swing(self, t: float, seconds: float) -> None:
+        self.swing_until = t + seconds
+        self.log.hold(t, t + seconds)
+
     def _cast(self, t: float, held: bool) -> None:
         swing = float(self.reg["us.swing_s"])
-        self.swing_until = t + swing
+        self._swing(t, swing)
         if self.mp < self.cost:
             return
         p = self.brain.combat.last
@@ -330,6 +410,27 @@ class Arena:
         self._later(t + (0.0 if held else float(self.reg["us.takeoff_lag_s"])), take)
         self._later(t + float(self.reg["us.cast_lag_s"]), lambda: setattr(self, "mp", self.mp - self.cost))
 
+    def _buff(self, t: float, name: str) -> None:
+        """The module's text, A BUFF."""
+        mp, hp = (int(self.reg.get(f"skill.{name}.{k}") or 0) for k in ("mp", "hp"))
+        if self.mp < mp or self.hp <= hp:
+            return
+        self._swing(t, float(self.reg[f"skill.{name}.action_s"]))
+
+        def step():
+            self.mp, self.hp = self.mp - mp, self.hp - hp
+            ends = {c["name"]: c["end"] for c in self.buff_casts}
+            self.buffs.on_cast(t, name, self.wt)
+            self.buff_casts.append({"name": name, "t": t, "was": ends.get(name), "end": self.buffs.until[name]})
+            self._body()
+        self._later(t + self.rng.uniform(*BUFF_LAG), step)
+
+    def _body(self) -> None:
+        """Our body's speeds are the registry's, now."""
+        self.body.motion = motion_of(self.reg)
+        if self.buffs is not None and (not self.buff_runs or self.buff_runs[-1][1] != self.buffs.active):
+            self.buff_runs.append((self.wt, self.buffs.active))
+
     def _land(self, m) -> None:
         if m["state"] == "dying":
             return
@@ -344,18 +445,18 @@ class Arena:
             if len(done) >= ev.hits_first:
                 self.reg.put(f"hits.{m['kind']}.{self.skill}", casts_a_kill(done, ev.hits_rank, ev.hits_window),
                              "casts a kill", "the arena")
-            self._later(self.wt + 0.1, lambda: setattr(self, "exp", self.exp + int(self.reg.get(f"mob.{m['kind']}.exp") or 0)))
-            self._later(self.wt + 0.6, lambda: self.mobs.remove(m))
+            self._later(self.wt + self.EXP_S, lambda: setattr(self, "exp", self.exp + int(self.reg.get(f"mob.{m['kind']}.exp") or 0)))
+            self._later(self.wt + 0.6 + self.DEAD_LOOK_S, lambda: self.mobs.remove(m))
         else:
             m["state"], m["until"] = "hit", self.wt + 0.5
 
     def _key(self, role: str, down: bool) -> None:
         t = self.wt
+        self.log.key(t, role, down)
         (self.down.add if down else self.down.discard)(role)
         if role in G.WALK and down:
             self.belief = 1 if role == "right" else -1
             self._last_walk = role
-            self.walk_since[role] = t
         if not down:
             return
         b = self.sim.b
@@ -370,12 +471,12 @@ class Arena:
             self.jumps.append((t, free))
             p = self.brain.combat.last
             self._jump_what = None if p is None else p.what
-            self._jump_new = not free and not self.thrown       # a press the body was not free for: it counts if
-                                                # still down then (in a hit's flight: lost)
-            if free:
+            if free or b.state == "rope":
                 self.takeoff_at = t + float(self.reg["us.takeoff_lag_s"])
-        elif role == "attack" and t >= self.swing_until:
+        elif role == "attack" and t >= self.swing_until and b.state != "rope":
             self._cast(t, False)
+        elif role.startswith("buff:") and self.buffs is not None and free:
+            self._buff(t, role.split(":", 1)[1])
         elif role.split(":")[0] in POTION and self.left[role.split(":")[0]] > 0:
             use = role.split(":")[0]
             self.left[use] -= 1
@@ -390,36 +491,30 @@ class Arena:
         if up and role in G.WALK:
             self._later(self.now[0] + 0.05, lambda: rec.update(x=self.sim.b.x))
 
+    def _move(self, t: float) -> None:
+        """Our facing and our body on to t."""
+        walk = [k for k in G.WALK if k in self.down]
+        if walk and self.wt >= self.swing_until:
+            if len(walk) == 1:
+                self.facing = 1 if walk[0] == "right" else -1
+            elif self.sim.b.state == "air" and self._last_walk in walk:
+                self.facing = 1 if self._last_walk == "right" else -1           # (A4: the one pressed last)
+        self.body.run(t)
+        if self.takeoff_at is not None and t >= self.takeoff_at:
+            self.takeoff_at = None
+        if self.body.y > 5000:
+            raise RuntimeError("fell out of the map")
+
     def _world(self, until: float) -> None:
         """The world up to `until`, in steps of DT at most."""
         while self.wt < until - 1e-12:
             t = min(until, self.wt + DT)
             dt = t - self.wt
             b = self.sim.b
-            swinging = self.wt < self.swing_until
-            keys = set()
-            if not (swinging and b.state == "ground"):
-                keys = {k for k in G.WALK if k in self.down}
-                if len(keys) == 1 and not swinging:
-                    self.facing = 1 if "right" in keys else -1
-                elif len(keys) == 2 and not swinging and b.state == "air" and self._last_walk in keys:
-                    self.facing = 1 if self._last_walk == "right" else -1       # (A4: the one pressed last)
-            if self.takeoff_at is not None and self.wt >= self.takeoff_at:
-                self.takeoff_at = None
-                if b.state == "ground":
-                    self.sim.b.held = self.sim.b.held - {"jump"}
-                    keys.add("jump")
-            if b.state == "ground" and abs(b.vx) < 20:          # at rest: a walk key needs its moment
-                late = float(self.reg["us.takeoff_lag_s"]) + START_S
-                keys = {k for k in keys if k not in G.WALK or self.wt - self.walk_since[k] >= late}
             was_air = b.state == "air"
-            self.sim.step(keys, dt)
-            b = self.sim.b
+            self._move(t)
             if self.thrown and b.state == "air":                # the floor's end holds a thrown body
                 b.x = min(max(b.x, self.lo + 5), self.hi - 5)
-            if b.state == "air" and b.vy >= 0 and self.lo <= b.x <= self.hi and b.y >= self._floor_y(b.x):
-                # (nav/sim.py lands only on a surface crossed from above: a jump INTO a rising slope falls through)
-                b.y, b.state, b.platform, b.vx, b.vy, b.through = self._floor_y(b.x), "ground", self.node, 0.0, 0.0, None
             if was_air and b.state != "air":
                 self.landings.append({"t": t, "x": round(b.x, 1), "what": "hit" if self.thrown else self._jump_what,
                                       "floor": b.state == "ground" and b.platform == self.node and self.lo <= b.x <= self.hi})
@@ -430,9 +525,6 @@ class Arena:
                 for rec in self._early:         # the body is free now: by how long that key came before it
                     rec["by"] = t - rec["t"]
                 self._early = []
-                if "jump" in self.down and self._jump_new:      # a jump key that is still down when the body gets
-                    self._jump_new = False                      # free takes off then (the game's rule: PLAN-motor E4)
-                    self.takeoff_at = t + float(self.reg["us.takeoff_lag_s"])
             if self.holds and "attack" in self.down and self.swing_until <= t and self.swing_until > -math.inf:
                 self._cast(self.swing_until, True)
             if self.todo:
@@ -484,15 +576,24 @@ class Arena:
         us, mobs = self._view()
         self._advance(tk + 0.020)               # the tick's own time: the frame -> the brain
         keys = self.motor.tick(tk)
+        if self.buffs is not None:
+            self.buffs.update(tk)
+            self._body()
         c = self.brain.combat
-        was_walk, was_ap, was_passed, was_step = c.walk, c.approach, set(c.passed), c.step
-        acts, stop = self.brain.step(tk, us, mobs, keys, [], None, self.expected)
+        was_walk, was_ap, was_passed, was_step, was_priced = c.walk, c.approach, set(c.passed), c.step, c.priced
+        acts, stop = self.brain.step(tk, us, mobs, keys, [], None if self.buffs is None else self.buffs.until,
+                                     self.expected)
+        for a in acts:
+            if type(a).__name__ == "Cast":
+                s = self.brain.situation
+                self.buff_asks.append({"t": tk, "name": a.role.split(":", 1)[1], "late": self.brain.buff.late,
+                                       "box": len(s.box[-1]) + len(s.box[1]), "play": a})
         if c.step is not None and c.step is not was_step:
             o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
             self.steps.append({"t": tk, "x": us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
         elif was_step is not None and c.step is None and self.steps:
             self.steps[-1]["over"] = tk
-        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed)
+        self._approach(tk, us["x"], acts, was_walk, was_ap, was_passed, was_priced)
         self._dead_zone(self.brain.situation)
         if stop is not None:
             self.stop = stop
@@ -513,11 +614,13 @@ class Arena:
         elif self.dead[-1]:
             self.dead.append(0.0)
 
-    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset()) -> None:
+    def _approach(self, tk: float, x: float, acts, was_walk: int, was_ap, was_passed=frozenset(), was_priced=0) -> None:
         """The approach's record (the module's text, `approach`). `endings`: at a tick whose intents can let an
         approach's walk key go (a shot handed over, or a Walk to another side or none), WHY - "new shot" = a shot
         at a mob other than the approach's was offered that the approach had not been weighed against (`passed`:
-        PLAN-utility step 2's second close, readings (a) and (b)); "let go for nothing" / "side change" = a flip
+        PLAN-utility step 2's second close, readings (a) and (b)); "its walk grew" = the approach's walk, priced from
+        the places as they are now, reaches more surviving mobs than it was chosen with (`priced`: 2b-2, an approach
+        whose target walks away); "let go for nothing" / "side change" = a flip
         while its mob was still valid; "at its distance" = the approach's own arrival AS THE BRAIN JUDGES IT - its
         mob no longer beyond the distance drawn from `x_cast`, where the cast will find us, or a shot at the
         approach's own mob handed over (the user, 2026-12-12); "its mob gone" = no longer seen, alive or on our
@@ -534,13 +637,15 @@ class Arena:
         if was_ap is not None and was_walk and ends:
             new = any(o.data["do"] == "shot" and o.data["target"] not in was_passed and o.data["target"] != was_ap[0]
                       for o in c.opts)
+            grew = any(o.data["do"] == "approach" and o.data["touch"] > was_priced for o in c.opts)
             flip = next((a for a in ends if type(a).__name__ == "Walk"), None)
             ch = next((x["chosen"] for x in self.brain.log.get("choices", ()) if x["goal"] == "combat"), None)
             took = next((o for o in c.opts if o.name == ch), None)
             own = ("Play" in names and took is not None and took.data["do"] == "shot"
                    and took.data["target"] == was_ap[0])                # a shot at its own mob: it arrived
             why = ("let go for nothing" if flip.side == 0 else "side change") if valid and "Play" not in names \
-                and flip is not None else "new shot" if new else "at its distance" if own or (here and not valid) \
+                and flip is not None else "new shot" if new else "its walk grew" if grew and valid and not own \
+                else "at its distance" if own or (here and not valid) \
                 else "its mob gone" if not here else "other"
             if k is None:
                 how = "gone from the state"
@@ -617,19 +722,36 @@ class Arena:
                 "approaches": len(self.approaches), "seconds": round(secs, 1),
                 "px_s": round(px / secs, 1) if secs else None, "walk_speed": float(self.reg["us.walk_speed"])}
 
+    def buffs_report(self) -> dict | None:
+        """The module's text, `buffs`."""
+        if self.buffs is None:
+            return None
+        up, casts = {}, self.buff_casts
+        ends = [t for t, _ in self.buff_runs[1:]] + [self.seconds]
+        for name in {c["name"] for c in casts}:
+            runs = [(t0, t1) for (t0, on), t1 in zip(self.buff_runs, ends) if name in on]
+            holes = [b[0] - a[1] for a, b in zip(runs, runs[1:])]
+            up[name] = {"share": round(sum(b - a for a, b in runs) / self.seconds, 4),
+                        "casts": sum(c["name"] == name for c in casts), "longest_without": round(max(holes, default=0.0), 2)}
+        lead = sorted(round(c["was"] - c["t"], 2) for c in casts if c["was"] is not None)
+        pair = sorted(b["t"] - a["t"] for a, b in zip(casts, casts[1:]) if a["name"] != b["name"] and b["t"] - a["t"] < 2.0)
+        downs = {n: [e["t"] for e in self.sent if e["down"] and e["role"] == f"buff:{n}"] for n in up}
+        return {"up": up, "late_max": round(max((-x for x in lead), default=0.0), 2), "leads": lead,
+                "with_a_mob_in_the_box": sum(1 for a in self.buff_asks if a["box"] and not a["late"]),
+                "urgent": sum(1 for a in self.buff_asks if a["late"]), "asked": len(self.buff_asks),
+                "pairs": [len(pair), round(statistics.median(pair), 3) if pair else None],
+                "unconfirmed": sum(1 for a in self.buff_asks if not a["play"].over and a["t"] < self.seconds - 2.0),
+                "taps": round(sum(map(len, downs.values())) / max(len(casts), 1), 2)}
+
     def run(self, seconds: float) -> "Arena":
-        saved = (simmod.WALK_SPEED, simmod.JUMP_SPEED, simmod.GRAVITY, simmod.JUMP_VX)
-        simmod.WALK_SPEED, simmod.JUMP_SPEED = float(self.reg["us.walk_speed"]), float(self.reg["us.jump_speed"])
-        simmod.GRAVITY, simmod.JUMP_VX = float(self.reg["game.gravity"]), 1.0
+        self._body()
         try:
             while self.ticks / self.fps < seconds and self.tick():
                 pass
         except RuntimeError as e:
-            if "out of the map" not in str(e):  # (nav/sim.py's own word for it)
+            if "out of the map" not in str(e):
                 raise
             self.fell = f"{e} at {self.wt:.2f} s, the last landing {self.landings[-1:]}"
-        finally:
-            simmod.WALK_SPEED, simmod.JUMP_SPEED, simmod.GRAVITY, simmod.JUMP_VX = saved
         self.seconds = self.ticks / self.fps
         return self
 
@@ -710,7 +832,7 @@ class Arena:
                 "falls": sum(1 for x in self.landings if x["what"] != "hit" and not x["floor"]) + (self.fell is not None),
                 "fell": self.fell,
                 "stuck": c.stats["stuck"], "stats": dict(c.stats), "refused": self.door.refused,
-                "approach": self.approach_report(), "steps": self.steps_report(),
+                "buffs": self.buffs_report(), "approach": self.approach_report(), "steps": self.steps_report(),
                 "confirmed": dict(self.door.confirmed), "missed": self.door.missed,
                 "late_landings": self.door.late_landings,
                 "down_at_end": sorted(self.motor.held()),

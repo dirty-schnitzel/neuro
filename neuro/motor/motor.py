@@ -51,9 +51,10 @@ without one the Motor is the shell above, unchanged):
 
 - An intent names ROLES (gestures.py); the key comes from the profile. The times come from one draw of the library
   (library.py: a whole recorded instance of the wanted context and attack-speed tier, smoothed, carried by the tempo).
-- A jump-shot may name SPANS its draw must fit (`JumpShot.off`, `.lead`, `BackShot.off`: gestures.py): one of the
-  library's instances inside them; a turning tap whose own lead is outside is taken from an instance inside. So is
-  the walk key's lead of a moving `Jump` (`Jump.lead`).
+- A jump-shot may name SPANS its draw must fit (`JumpShot.off`, `.lead`, `.gap`, `BackShot.off`: gestures.py): one of
+  the library's instances inside them; a turning tap whose own lead is outside is taken from an instance inside. So is
+  the walk key's lead of a moving `Jump` (`Jump.lead`), and the gap after the free moment when the instance's own is
+  not of this context (`.gap`).
 - ANCHORS. `anchor=None`: now + a reaction delay (the style's, with half a frame period and the tick's own time
   taken off, never under 0.02 s). `("free", gap)`: the body's free moment - `expect.free_at`, the later of the
   swing's end (the cast's key-down + `us.swing_s`) and the landing (the jump's key-down + `us.takeoff_lag_s` +
@@ -65,7 +66,10 @@ without one the Motor is the shell above, unchanged):
 - THE WALK KEY'S OWN PRESS. A body gesture with a `side` presses that side's walk key itself when it is needed
   (`moving` and the key is not down; or not moving and we face the other way: a tap that turns), `lead` before its
   anchor as the drawn instance has it; a `moving` one leaves the key down and adds it to the held set. The other
-  side's key, when down, is let go a drawn turn gap around it and leaves the held set. `hold()` with a style: a
+  side's key, when down, is let go a drawn turn gap around it and leaves the held set. A HELD WALK KEY HAS ONE PRESS
+  that stays down: a `moving` gesture asked while its side's key is down for a while only (a turn's tap, a release
+  planned) keeps it down; one whose own press comes before the hold's (a turn's drawn gap still running) is that press;
+  one taken back (`cancel`) before its press went out leaves the key to be pressed for the hold. `hold()` with a style: a
   swap of the walk keys is a turn (new-down minus old-up drawn: both down for a moment in a third of the user's).
   The BACKWARD jump-shot (`BackShot`, PLAN-utility step 2a) has two walk keys of its own: the one away from its side
   (pressed unless the brain holds it already - walking away) and its side's, after the jump key; both leave the
@@ -74,6 +78,9 @@ without one the Motor is the shell above, unchanged):
   until it fits (no loot press while jump or attack is down, no buff key in a chord, and the reverse); a potion tap
   in a flight goes to its own place (the instance's time after the jump press, 0.10-0.95 s) and not within 60 ms
   of a chord's key-downs - unless `urgent`: at once.
+- A BUFF (`BuffCast`, PLAN-utility step 3a) goes down only with the body free and keeps it busy for its own action (the
+  registry's `skill.<name>.action_s`, from the first tap): what follows is placed after it, as after a swing.
+  `("free", gap)`: its first tap that long after the free moment. `cancel` drops the taps still to come at its HUD step.
 - THE FRAME RULE (E7): the brain acts only at ticks, so no key event may be due a fixed lag after one. Every due
   time here is an anchor + a draw at least one frame period wide (a reaction; a gap after a moment that is itself a
   key's time); what would be due at once - a key let go, a new held key, an intent handed after its moment - gets a
@@ -160,14 +167,19 @@ class Expect:
         self.last_att = d
         return casts
 
+    def act(self, d: float, secs: float) -> None:
+        """A skill's own action (a buff's): the body is busy for `secs` from its key-down, when it was free then."""
+        if d >= self.free_at - 1e-9:
+            self.swing_until = d + secs
+
     def jump(self, d: float, u: float, air: float, lag: float):
-        self.jump_t = d
         if d >= self.free_at - 1e-9:
             t = d
         elif u > self.free_at:
             t = self.free_at
         else:
-            return None
+            return None                 # (a press that does nothing - in mid-flight, let go before the landing - is no
+        self.jump_t = d                 # jump: the take-off seen must still answer the one that took off)
         self.air_until = t + lag + air
         return t
 
@@ -462,7 +474,10 @@ class Motor:
             else:
                 prefer = {}
             off = getattr(intent, "off", None)             # (every kind: of the tier nearest to ours - E7)
-            d = lib.draw(kind, swing, prefer, n=n, within={"off": off} if off else None)
+            span = getattr(intent, "gap", None)            # the gap after the free moment (a moving JumpShot's)
+            within = {k: v for k, v in (("off", off), ("gap", span)) if v}
+            buff = isinstance(intent, G.BuffCast)          # (a buff's taps hang on no attack speed: its role's own pool)
+            d = lib.draw(kind, None if buff else swing, prefer, n=n, within=within or None)
             if d is None and isinstance(intent, G.HeldShot):  # no held shot recorded at all: a shot's own times
                 d = lib.draw("jump_shot" if intent.jump else "ground_shot", swing, {"walk": walk, "after": after})
                 d = d and {**d, "ex": lib.rng.uniform(0.2, 0.8) if lib.humanize else 0.5}
@@ -482,18 +497,22 @@ class Motor:
                     for _ in range(4):                     # a jump pressed well before the body was free: not a run's
                         if gap is not None and (gap >= -0.06 or not jumps):
                             break
-                        f = lib.field(kind, swing, ("gap",), {"after": after})
+                        f = lib.field(kind, swing, ("gap",), {"after": after}, within={"gap": span} if span else None)
                         gap = None if f is None else f.get("gap")
                         if f is None:
                             break
                     gap = 0.1 if gap is None else gap
                 if jumps and gap < 0:
                     gap = min(-gap, 0.3)                   # no jump key-down before the body is free
+                    if span:
+                        gap = min(gap, max(span[1], 0.0))  # (... and still inside the span asked)
                 h.gap = gap
                 if ref > -INF:
                     T = ref + gap if named else max(T, ref + gap)
                 if T < now + EPS:
                     T = now + EPS + self._dither()         # handed after its moment: the frame rule
+            elif named and buff and len(anchor) > 1 and anchor[1] is not None and ex.free_at + anchor[1] > now + EPS:
+                T = ex.free_at + anchor[1]                 # (a pair's second: the gap after the first one's action)
             elif named:
                 T = now + EPS + self._dither()             # nothing to follow: at once
             if isinstance(intent, G.Tap) and kind == "pot":
@@ -536,6 +555,9 @@ class Motor:
                 else:
                     for k in ("lead", "wup", "tgap"):
                         d.pop(k, None)
+                    if moving and is_down:                 # down already - from here on for good (a turn's tap too)
+                        self.want.add(side)
+                        self._keep_down(next(e for e in self.plan[side] if e[0] <= T < e[1]))
             ev = [[T + t, self.roles[r], up] for t, r, up in
                   G.events(intent, d, swing, air if self.cfg.noop_jumps else None)]
             if let_go is not None:                         # the mob's side was down: it comes up before B's down
@@ -558,6 +580,8 @@ class Motor:
             urgent = getattr(intent, "urgent", False)
             for _ in range(12):
                 need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot")
+                if buff:                                   # (ignored inside a swing or a flight: not before the body is free)
+                    need = max(need, ex.free_at + EPS - min(e[0] for e in ev))
                 if need <= 0:
                     break
                 need += self._dither() if need > 0 and _ == 0 and min(e[0] for e in ev) < now + EPS else 0.0
@@ -570,7 +594,8 @@ class Motor:
 
     def cancel(self, h: Handle) -> None:
         """Drop what of a gesture has not been sent: a key-down still to come goes with its key-up; a key already
-        down comes up as planned. The expectations go back when nothing of it was sent and nothing came after."""
+        down comes up as planned. The expectations go back when nothing of it was sent and nothing came after. A walk
+        key of the held set whose press went with it is pressed for the hold."""
         with self.lock:
             if h.refused or h.cancelled:
                 return
@@ -585,6 +610,9 @@ class Motor:
                     sent = True
             if not sent and h.snap is not None and h.serial == self.expect.serial:
                 self.expect.restore(h.snap)
+            for k in G.WALK:
+                if k in self.want and self._open(k) is None:
+                    self._press(k, max(self.clock() + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
 
     def _attack_press(self, h: Handle):
         """A shot's attack-key press whose key-up is still to come (None: refused, cancelled, or up already)."""
@@ -681,10 +709,8 @@ class Motor:
                 add, drop = [k for k in add if k != new], [k for k in drop if k != old]
             for k in add:
                 e = next((e for e in reversed(self.plan.get(k, ())) if e[1] > now), None)
-                if e is not None:                          # down, or a gesture's own press of it to come:
-                    if e[1] < INF:                         # it now stays down
-                        self.keys.cancel(e[3])
-                        e[1], e[3] = INF, None
+                if e is not None:                          # down, or a gesture's own press of it to come
+                    self._keep_down(e)
                     continue
                 self._press(k, max(now + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
             for k in drop:
@@ -747,6 +773,12 @@ class Motor:
 
     def _open(self, key: str):
         return next((e for e in reversed(self.plan.get(key, ())) if e[1] == INF), None)
+
+    def _keep_down(self, e: list) -> None:
+        """The planned press `e` has no key-up any more: it stays down until `_release`."""
+        if e[1] < INF:
+            self.keys.cancel(e[3])
+            e[1], e[3] = INF, None
 
     def _last_up(self, key: str) -> float:
         return max((e[1] for e in self.plan.get(key, ()) if e[1] < INF), default=-INF)
@@ -820,13 +852,20 @@ class Motor:
         h.snap, h.t = ex.state(), T
         ex.serial += 1
         h.serial = ex.serial
-        down_t, presses, skip = {}, [], set()
+        down_t, presses, skip, stays = {}, [], set(), set()
         for t, key, up in sorted(ev, key=lambda e: e[0]):
             if not up:
                 if self._down_at(key, t):
                     skip.add(key)                          # (a key that is down already: nothing of it is ours)
                     continue
+                e = self._open(key)
+                if e is not None and self.keys.pending(e[2]):      # held, its press still to come: this one is it
+                    self.keys.cancel(e[2])
+                    self.plan[key].remove(e)
+                    stays.add(key)
                 down_t[key] = t
+            elif key in stays:
+                continue
             elif key in down_t:
                 presses.append((key, down_t.pop(key), t))
             elif key not in skip:                          # a turn: the other walk key's up (a backward shot's: its
@@ -836,6 +875,8 @@ class Motor:
         jk, ak = self.roles.get("jump"), self.roles.get("attack")
         for key, d, u in sorted(presses, key=lambda p: p[1]):
             self._press(key, d, u, h)
+            if isinstance(intent, G.BuffCast):
+                ex.act(d, self._fact(f"skill.{intent.role.split(':', 1)[-1]}.action_s", swing))
             if key == jk:
                 t = ex.jump(d, u, air, lag)
                 if t is not None:

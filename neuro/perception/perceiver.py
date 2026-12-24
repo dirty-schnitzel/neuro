@@ -196,7 +196,8 @@ class Perceiver:
 
     def _new_camera(self, kit):
         from ..scene import SceneCamera
-        return SceneCamera(kit.scene, tol=self.cfg.perception.scene_tol)
+        p = self.cfg.perception
+        return SceneCamera(kit.scene, tol=p.scene_tol, reach=p.scene_reach, sure=p.scene_sure)
 
     def _new_movers(self, kit):
         from ..scene import MoverFollow
@@ -238,17 +239,22 @@ class Perceiver:
         return me
 
     def _exact(self) -> bool:
-        """The scene camera had the camera on the last tick: the minimap is then read only ~1 / s."""
-        return self.scene_cam is not None and self.scene_cam.found
+        """The scene camera surely had the camera on the last tick: the minimap is then read only ~1 / s."""
+        return self.scene_cam is not None and not self.scene_cam.weak
 
     def _locate(self, frame, obs, fresh: bool = False):
         """Minimap dot -> obs.dot; with a locator also our map position, platform and rope. The minimap canvas is
-        searched (3.6 ms) until found, at most about once a second (window closed / covered). A window showing only
-        part of the canvas scrolls with us: followed every tick, before the dot is read against it. `fresh`: not read
-        for a while (the scene camera held): a scrolled window may have moved past `follow`'s reach - found anew."""
+        searched (3.6 ms) until found, at most about once a second (window closed / covered); while the scene camera is
+        lost or weak, checked at its place every tick (`still`). A window showing only part of the canvas scrolls with
+        us: followed every tick, before the dot is read against it. `fresh`: not read for a while (the scene camera
+        held): a scrolled window may have moved past `follow`'s reach - found anew."""
         loc = self.locator
         if fresh and loc is not None and loc.view is not None and loc.origin is not None:
             loc.lost, self.canvas_try = True, -1e9
+        if loc is not None and not self._exact() and loc.origin is not None and not loc.lost and not loc.still(frame):
+            self.canvas_try = -1e9                      # the scene camera lost or weak: is it still this map's canvas?
+            #   (a portal to a look-alike map - Henesys Hunting Ground II -> I - shows scenery II has, and the minimap's
+            #   place would seed the camera there: step 11)
         if loc is not None and (loc.origin is None or loc.lost) and obs.t - self.canvas_try >= 1.0:
             self.canvas_try = obs.t
             loc.calibrate(frame)
@@ -389,13 +395,14 @@ class Perceiver:
         bodies hide mobs, drawn over them). Not found: no camera, no mobs this tick (the tracks wait as they are)."""
         f, sc = self.facts, self.scene_cam
         me_s = (me[0] + me[2] / 2, me[1]) if me is not None else None
-        # the camera registered on the scene model (step 2.6), on the uploaded frame. Seed: the last camera; at the
-        # start (or after a map change) the minimap's (our map position - our screen position)
-        seed = self.world.cam.C
-        if seed is None and obs.map_pos is not None and me_s is not None:
+        # the camera registered on the scene model (step 2.6), on the uploaded frame: around its last place, and - at the
+        # start, lost, or not sure - around the minimap's (our map position - our screen position); our tag not seen: a
+        # lost one is swept for from our map position
+        seed = None
+        if obs.map_pos is not None and me_s is not None:
             seed = (obs.map_pos[0] - me_s[0], obs.map_pos[1] - me_s[1])
         ui = hud.ui_mask(frame.shape, self.minimap)
-        exact = sc.update(self.frame_u8, seed=seed, mask=ui)
+        exact = sc.update(self.frame_u8, seed=seed, mask=ui, dot=obs.map_pos if me_s is None else None)
         self._mark("scenecam")
         if exact is None:
             f.tags = tags.result()
@@ -483,8 +490,8 @@ class Perceiver:
     def _shadow_frame(self, f):
         ui =[self.minimap or hud.UI_RECTS[0]] + list(hud.UI_RECTS[1:])
         ev = self.us.update(f) if self.keys is None else self.us.update(f, self.keys)
-        self.players.begin(f, self.evidence, ours=self.us.box, ui=ui)   # its body question rides in the mob
-        self._mark("us_players")                                       # tracker's evidence transfer (step 4b try 2)
+        self.players.begin(f, self.evidence, ours=self.us.box, ui=ui, near=self.us.near)   # its body question rides
+        self._mark("us_players")                        # in the mob tracker's evidence transfer (step 4b try 2)
         done, end_s = [], [0.0]
 
         def tags():                                     # the players' frame finished on the first need

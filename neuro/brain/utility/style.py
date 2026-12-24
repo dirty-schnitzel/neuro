@@ -21,6 +21,12 @@ file, which is a merge of two dicts once both exist.
                  hp / mp: {"shares": the user's HP / MP shares at their presses (hp: the ones above the critical
                  line), sorted - a line is drawn from them per episode (B8)}; mp also "keys": the user's share of
                  presses on the profile's first, second ... MP item (Two keys: "at the user's ratio")
+    buff         (step 3a; None in a file fitted before it - the Buff goal then does not exist) - `tools/brain/
+                 replay_buff.py fit` writes it:
+                 lead_s [lo, hi]: how long before a buff's end its recast is due, drawn evenly an episode (decided, not
+                   the user's own: they recast late - question 5)
+                 gap_s: the body free after a pair's first cast -> the tap that casts the second, s, the user's, sorted
+                 first: the share of the user's pairs cast in the profile's order
     combat       (step 2; None in a file fitted before it - the Combat goal then does not exist, and a hunt with
                  this brain is refused by name) - `tools/brain/replay_combat.py fit` writes it:
                  habit {"alpha", "rows", "table"}: THE HABIT TABLE (B5) - how often the user chose each kind of
@@ -32,8 +38,9 @@ file, which is a merge of two dicts once both exist.
                    fifths of the reach (0..4; 5 = beyond). table[situation][row] = the user's casts. `habit()` backs
                    off band -> first -> moving -> prev with `alpha` pseudo-casts of the wider situation.
                  keep: the user's share of casts to the side already faced when both sides held a mob (B6, the side)
-                 approach_R: the user's first casts after an approach, the target's distance in units of the reach,
-                   sorted - a shooting distance is drawn from them per approach (B6)
+                 approach_R: the user's first casts after an approach whose walk began with the target beyond the
+                   reach, the target's distance in units of the reach, sorted - a shooting distance is drawn from
+                   them per approach (B6; replay_combat.py `approach` refits it alone)
                  touch_s: what a touch by a mob that survives the cast costs, in seconds (fitted: B6); touch_px: how
                    near its body's edge counts as a touch; turn_s: a turn's time; far_R, band_px, punch_px, edge_px:
                    the margins of B3's chance (far_R x the reach at the band's far end, band_px at its upper and
@@ -45,6 +52,13 @@ file, which is a merge of two dicts once both exist.
                    mob kind (B3: until this run's own `hits` fact exists)
                  choice.combat: {"tau_s", "kappa"} - tau in SECONDS of rho (an EXP of difference means another thing
                    on every map: tau = tau_s x rho), so the fit holds no character and no map
+    where        (PLAN-movement MV-1; None in a file fitted before it - Combat then has no `go`) - `tools/brain/
+                 replay_where.py fit` writes it, on the captures K1 and K3 (graded on the others):
+                 habit_s {"seen", "number", "onward", "fresh"}: THE HABIT OF THE CHOICE OF A PLACE in seconds of travel
+                   (where.py's text): what the user goes further for - a live mob in view there, each doubling of their
+                   number, a place on the side they last moved to, a place they cast from within `fresh_s` (negative)
+                 fresh_s: "within the last ..."; margin_s [lo, hi]: how many seconds of travel another place must be
+                   better by to be gone to instead (decided, V3: the potion's own scale of tier 1)
 Units: shares of the HP / MP max, seconds, fractions of the reach - none holds a character (PLAN-motor E7).
 """
 import json
@@ -74,6 +88,8 @@ class Style:
     path: Path | None = field(default=None, compare=False)
     raw: dict = field(default_factory=dict, compare=False, repr=False)
     combat: dict | None = field(default=None, compare=False)
+    buff: dict | None = field(default=None, compare=False)
+    where: dict | None = field(default=None, compare=False)
     _habit: dict = field(default_factory=dict, compare=False, repr=False)
 
     def tau(self, goal: str, rho: float = 0.0) -> float:
@@ -180,12 +196,26 @@ def parse(d: dict, path: Path | None = None) -> Style:
             raise StyleError(f"{cw}: `step_px` is not a list of distances, px")
         combat = {**combat, "approach_R": sorted(float(x) for x in ap), "step_px": sorted(float(x) for x in px), "again_s": _range(combat, "again_s", cw)}
         _need(_need(d, "choice", where, dict), "combat", where + " choice", dict)
+    buff = d.get("buff")
+    if buff is not None:
+        bw = where + " buff"
+        gaps = _need(buff, "gap_s", bw, list)
+        if not gaps or not all(isinstance(x, (int, float)) and x >= 0 for x in gaps):
+            raise StyleError(f"{bw}: `gap_s` is not a list of gaps, s")
+        buff = {"lead_s": _range(buff, "lead_s", bw), "gap_s": sorted(float(x) for x in gaps),
+                "first": float(_need(buff, "first", bw, (int, float)))}
+    place = d.get("where")
+    if place is not None:
+        ww = where + " where"
+        h = _need(place, "habit_s", ww, dict)
+        place = {"habit_s": {k: float(_need(h, k, ww + ".habit_s", (int, float))) for k in ("seen", "number", "onward", "fresh")},
+                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww)}
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:
         raise StyleError(f"{where}: `likeness` = {like} is not 0..1")
     return Style(str(_need(d, "name", where, str)), like, _range(t1, "margin_s", where + " tier1"),
                  _range(t1, "stay_s", where + " tier1"), potion, dict(d.get("choice") or {}),
-                 tuple(d.get("rho") or ()), path, d, combat)
+                 tuple(d.get("rho") or ()), path, d, combat, buff, place)
 
 
 def path_of(name) -> Path:

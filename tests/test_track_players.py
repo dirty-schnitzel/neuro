@@ -268,6 +268,21 @@ def test_ours_and_what_sticks_out_of_it():
     assert trk2.tag_class == ["ours", "short"]
 
 
+def test_a_tag_over_our_hidden_one_teaches_nothing():
+    """K4, 2026-12-22: the pet's tag drawn over ours. Ours is not found (`ours` None), the body over the pet's tag is
+    OURS (70 px): read as the pet's, it made the pet a player. `near` = where our hidden tag must be by now."""
+    def stay(**kw):
+        trk = tracker()
+        for k in range(12):
+            f, ev = frame((k + 1) * DT, [(396, 501, 84, 19)], [body(400, 74)])
+            trk.update(f, ev, **kw)
+        return trk
+    assert [m.w for m in stay().records] == [84]                 # nothing of ours known there: a player
+    trk = stay(near=(400, 501, 74, 17))
+    assert trk.records == [] and trk.tag_class == ["short"]
+    assert [m.w for m in stay(near=(700, 501, 74, 17)).records] == [84]     # ours is elsewhere: a player
+
+
 def test_a_blind_frame_changes_nothing():
     trk = tracker()
     t = run(trk, 10, 0.0, [(400, 501, 60, 17)], [body(400, 60)])

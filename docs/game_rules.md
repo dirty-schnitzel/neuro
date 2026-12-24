@@ -46,7 +46,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **Server data is parked:** nothing further on Cosmic's side (respawn numbers, aggro, drop lifetime, EXP
   tables: sections D2, E, G, H and their questions) until a job needs it. The questions stay listed, unanswered.
 - **2026-11-25: meowdb over v83 code where it has a rule; what we measured still over both.** Put in: A1 (walking
-  150 px/s), A3, A7, B1, E1-E2 (the spawn cooldown, capacity, `mobRate`; the round stays our measured ~7.1 s), F1
+  150 px/s), A3, A7, B1, E1-E2 (capacity, `mobRate`; the round stays our measured ~7.1 s, and since 2026-12-23
+  the footage also replaces its 5 s cooldown, its one mob a point and its 100 px block by any mob: E1), F1
   (the swing length = ours; the 60 / 40 split), F3, F4 (the damage formula), F6 (Rush), G (Classic World's EXP
   table), K and the tables.
 
@@ -75,6 +76,10 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   20) / 100 px/s - Classic World adds 20 to the Speed stat inside - so **150 px/s at Speed 100**, 1.25 px/s a
   point, **200 px/s at the cap 140**. Speed 100 here walks like v83's 120. RU's force and drag below keep their
   shape; only the top speed moves. Agrees with our fitted jump (A3).
+- **RU's push and drag hold on Classic World** (the body model's `Body.walk_force` 1400 and `Body.walk_drag` 800 px/s^2: gap to the tracker
+  while walking p50 0.4-0.9 px on six captures and two characters, PLAN-movement G), in a swing the drag alone. **A walk key from rest pushes
+  from the moment a jump key would have taken off** (0 ms after it, -12..+16) and for as long as it was held (132 taps on nine captures;
+  `...\movement-plan\review\physics-check\taps.txt`).
 - **RU (original client) (v83, replaced for the top speed):** holding left or right pushes with `walkForce` 1400 px/s^2 until the top speed
   `walkSpeed` 125 px/s x the speed stat; with no key held the character slows by `walkDrag` 800 px/s^2. The speed
   stat is clamped to 80-140 % (so top speed 100-175 px/s). Reaching 125 px/s takes 0.089 s; stopping from it takes
@@ -94,6 +99,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   our own walk speed from the bank's feet tracks would settle it). The speed stat is **missing**.
 
 ### A2. Slopes
+- **The body model walks at the walk speed ALONG the foothold** (its sideways part x 1 / sqrt(1 + slope^2)), and across a floor's end onto
+  another floor within `Body.same_px` 4 px of its height (PLAN-movement G; no case of a taller step walked up).
 - **RU:** walking works on the speed along the foothold; the push is scaled by 1 +/- slant^2 (more downhill, less
   uphill). A foothold steeper than `walkSlant` 0.9 cannot be stood on: the character slides (`slipForce` 600
   px/s^2, `slipSpeed` 120 px/s are the Physics.img fields for it; RU names the 0.9 threshold but not how the slide
@@ -102,6 +109,11 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   +/-0.5: slower uphill, faster downhill. Source: `Physics.cpp:82-90`. No sliding.
 - Fields: map.json `footholds` (x1,y1,x2,y2); Physics.img `slipForce`, `slipSpeed`.
 - Ours: `nav/sim.py:79-80` same force and cap on any slope - **differs** (no slope term).
+- **A ramp whose low end stands above the floor is not walked onto (footage + the user, 2026-12-23):** on Transfer
+  Area the metal ramps' low ends stand 12-13 px over the floors, which run on 31 px under them; the user walked
+  past a low end with no jump 11 times and stayed on the floor every time, and all 35 ways up were jumps
+  (`20261222_173034_card#0`; `tools/nav/mv_q7_sheet.py`). The user tried it in the game: "walking indeed stays
+  on the platform and goes past this ramp type".
 
 ### A3. The jump: force, the jump stat
 - **MW (Classic World):** jumping "works the old way": take-off 555 px/s at Jump 100, 77 px high, 0.555 s in the
@@ -118,8 +130,13 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: `nav/sim.py:13, 65-66` take-off 555 - **same** as RU. Sideways: `sim.py:18-19` multiplies the speed by
   155/125 at take-off (`config.py:105` `Nav.jump_vx 155`, calibrated on footage) - **differs** from RU's cap at the
   walking speed (question 1). The jump stat is **missing**.
+- **The body model's (PLAN-movement MV-2, config `Body`; the character's own speeds are the registry's):** the kick is `Body.kick` 0.8 x the walk
+  speed (RU's rule; the user's 1,551 moves on five captures); the side that counts is the one down `Body.kick_s` 0.0225 s after the jump key
+  (measured: PLAN-damage D-6, 495 standing jumps, leave-one-capture-out 0.0225-0.025). **A jump key in a swing is lost, though it stays down -
+  but for the swing's last `Body.swing_late_s` 0.020 s**: there the game took it 12 times of 14, earlier 0 of 13 (N5; `tools/nav/mv_g2_free.py`).
 
 ### A4. In the air: control, gravity, the fall-speed cap
+- **Measured (PLAN-movement G, six captures):** no air control (1 px/s, n 24), the fall's cap `Body.fall_cap` 670 px/s as RU's.
 - **RU:** gravity `gravityAcc` 2000 px/s^2 down, up to `fallSpeed` 670 px/s (reached 0.335 s after the peak, 112
   px below it). A held direction accelerates at 2 x `floatDrag2` = 200 px/s^2 toward
   (`walkSpeed` / `walkForce`) x `floatDrag2` = 8.9 px/s - so from a standing jump a direction key moves us
@@ -150,6 +167,10 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   (the backward jump-shot's cut and draws, `tools/brain/style_fit.py`, `neuro/motor/library.py`).
 
 ### A5. Landing, stopping, turning
+- **A landing keeps `Body.land_keep` 0.44 of the sideways speed on level ground - measured** (p10 / p50 / p90 0.38 / 0.44 / 0.53, n 156, Ant
+  Tunnel IV; PLAN-movement, K4's G). On a slope it is simply uncertain: 0.57 downhill, 0 to 0.40 uphill, spreads of 0 to 0.95 (n 51).
+- **A jump key held through a landing jumps again only when it has been down `Body.rejump_s` 0.4 s or more:** down 0.5 s or more 8 of 8,
+  under 0.2 s 1 of 19 (REF, K1, K2; `tools/nav/mv_g2_rejump.py`; long holds again on K3 and K4, 10 of 10).
 - **HC:** we land when the fall crosses the foothold under us (`FootholdTree.cpp:121-138`); on landing the state
   becomes stand, or lying down if down is held with no direction (`PlayerStates.cpp:229-237`). Facing follows the
   direction key at once, **except during an attack: direction and stance are frozen until the attack animation
@@ -158,6 +179,13 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
 
 ### A6. Dropping through a platform (down + jump)
+- **A drop begins with a hop of `Body.drop_hop_px` 10.5 px up and no sideways speed - measured** (PLAN-movement G, REF's first half; HC,
+  replaced: from speed 0).
+- **The next floor must be at most `Body.drop_deep_px` 600 px below, else down + jump does nothing** - HC's rule (below), **confirmed by the user,
+  2026-12-24** ("No doesnt work", asked about a floor more than 600 px below); no case on footage, the exact limit not measured.
+- **Beside a rope's top down takes the rope, so down + jump does not drop us there - measured (PLAN-movement MV-2, session 2):** with a rope that
+  begins at our floor within 18 px the user's down + jump (or down) took it 85 times of 86, from 18 to 40 px away it dropped past 17 times of
+  18 (seven captures; the one within: down 0.022 s before the jump key). The link builder makes no drop within `Body.rope_ground_px` 22 px.
 - **HC:** allowed when another foothold lies under the one we stand on and **less than 600 px below it**
   (`FootholdTree.cpp:205-221`, the flag `enablejd`). Pressing jump with down held, while walking or lying down,
   moves the feet 1 px under the platform and starts a fall from speed 0 (`PlayerStates.cpp:154-160, 246-257`).
@@ -165,29 +193,58 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - RU: not covered. Our map.json marks footholds `forbidFallDown` (17,271 of 82,632) and `cantThrough` (150): by
   their names they bear on this, and **no rule found reads them** - HC has only the 600 px rule (question 3).
 - Ours: `nav/sim.py:58-63` drops when any platform is below, no 600 px limit - **differs**.
+- **`forbidFallDown` refuses the drop (the user's try in the game, 2026-12-23):** on Transfer Area's railway
+  floor, all of it marked `forbidFallDown`, "down + jump does not work". One floor, one try; no case on footage
+  (33 jumps on that floor in `20261222_173034_card#0`, none with down held). Answers question 3 for this flag.
 
 ### A7. Ropes and ladders
 - **Grab (HC):** each tick, while not attacking, sitting or already climbing: with **up** held (and not down) the
-  ladder is taken if its x is within **10 px** of ours and the point 5 px above our feet is between its y1 and y2;
-  with **down** held, if the point 5 px below our feet is. Works in the air too (so jump + up grabs). After
-  leaving a rope by a jump or off its end, **no grab for 1 s** (`climb_cooldown`). On the grab our x snaps to the
-  rope's x and both speeds become 0. Source: `Gameplay/Stage.cpp:159-168, 235-242`,
-  `Gameplay/MapleMap/MapInfo.cpp:126-136`, `Player.cpp:439-463`. Field: map.json `ladderRopes` (x, y1, y2,
-  isLadder = the client's `l`).
-- **Climbing speed:** **measured: 128 px/s** (one rope, 1808: 160 px in 1.25 s; `Nav.climb_speed` 125) - the
-  rule while it is our only measurement. MW (Classic World): Speed + 20 px/s = 120 at Speed 100, 160 at the cap,
-  ladders the same, Haste counts. HC (v83, replaced): speed stat / 100 px/tick = 125 px/s at 100 %, 0 with no key
-  or both keys (`Player.cpp:475-478`, `PlayerStates.cpp:381-394`). RU does not give it.
+  ladder is taken if its x is near ours and the point 5 px above our feet is between its y1 and y2; with **down**
+  held, if the point 5 px below our feet is. On the grab our x snaps to the rope's x and both speeds become 0.
+  Source: `Gameplay/Stage.cpp:159-168, 235-242`, `Gameplay/MapleMap/MapInfo.cpp:126-136`, `Player.cpp:439-463`.
+  Field: map.json `ladderRopes` (x, y1, y2, isLadder = the client's `l`).
+  **Measured on our footage (PLAN-movement.md, measurements G and "E again", 2026-12-22 / 23; put in on the user's
+  word, 2026-12-23: "update the rules by the footage"):**
+  - **The reach is about 25 px**, not 10: the pull onto the rope begins p50 20-24 px, p90 25-27 px, at most 30 px
+    from it (344 catches from the air on five captures, `tools/nav/mv_g_rules.py`). (HC, replaced: within 10 px.)
+  - **In the air a rope is caught only from the jump's top on:** 0 of the 344 catches while rising faster than
+    90 px/s; up held while the body passes the rope on the way up catches nothing (11 of 24 missed tries on the
+    80.9-minute Line 1 capture). (HC, replaced: "works in the air too", with no such limit.)
+  - **Never in a swing** (as HC's "while not attacking"): 4 of 74 missed tries on three captures had one running.
+  - **After leaving a rope:** over its TOP there is no wait - a rope is taken again under 1 s in 67 of 158 exits on
+    three captures, the shortest 0.03-0.12 s. After a LEAP a grab with **down** at another rope's top came at
+    0.50-0.92 s (4 cases). A grab with **up** after a leap was never seen under 1.03 s (26 cases) and never seen
+    refused either - no try within 0.95 s exists in six captures. So HC's `climb_cooldown` (no grab for 1 s after
+    leaving a rope by a jump or off its end) is refuted for the top exit and for the down grab, and **neither
+    shown nor refuted for an up grab after a leap** (`tools/nav/mv_e2_regrab.py`). **The user, 2026-12-23:
+    "ropes can be picked up immediately after leaping off"** - their word, still no case on footage.
+  - **A jump key within 0.05 s of climbing out at a rope's top is lost** (5 of 5; `Body.rope_top_s` 0.06), and the feet stand there
+    `Body.rope_stand_s` 0.033 s before they walk (seen 0.10-0.12 s until they are 2 px off: REF, K1, K2; `tools/nav/mv_g2_top.py`).
+  - **The body model's reach** (`tools/nav/mv_g2_reach.py`, six captures): in the air a rope ahead of the flight is caught `Body.rope_ahead_px`
+    24 px off (seen to 24-29), one already behind it `Body.rope_behind_px` 19 px (nothing further on any capture; 15-25 px cannot be told),
+    standing `Body.rope_ground_px` 22 px; the pull onto it is `Body.rope_pull` 700 px/s. In height: the point `Body.rope_hand_px` 5 px over our
+    feet (with down: under them) between its ends (HC's), and in the air the feet at most `Body.rope_low_px` under its lower end; standing, up
+    takes a rope that hangs down to `Body.rope_up_px` 16 px over our feet.
+  - **A leap off a rope:** `Body.leap_up` 0.5 x the jump speed up, `Body.leap_side` 1.3 x the walk speed sideways (RU's, below; the user's
+    moves agree: PLAN-movement G).
+  - **A buff cast on a rope holds the climb** while it runs (K3 10 casts, K4 4 of 4).
+- **Climbing speed: Speed + 20 px/s (MW) - confirmed by the footage:** 121.2 px/s without Haste and 130.4 with it
+  (the facts: 120 and 130; `tools/nav/mv_e_moves.py`), and 1.01 / 0.99 / 0.99 of the facts' value on three
+  captures (n 94 / 43 / 57, `mv_e2_tables.py`). 120 at Speed 100, 160 at the cap, ladders the same, Haste counts.
+  (Replaced: our one-rope measurement of 128 px/s; HC, v83: speed stat / 100 px/tick = 125 px/s at 100 %, 0 with
+  no key or both keys, `Player.cpp:475-478`, `PlayerStates.cpp:381-394`. RU does not give it.)
 - **Off the ends (HC):** climbing ends (a fall starts) when our y + 5 is above the rope's top, or, going down, our
   y + 5 is below its bottom (`MapInfo.cpp:138-143`, `PlayerStates.cpp:411-419`).
-- **Jumping off:** needs jump + left or right.
+- **Jumping off:** needs jump + left or right. **Measured: with down held the leap is refused** (0 of 21 against
+  134 of 136 with down not held, five captures, `mv_g_rules.py`).
   RU (original): up-speed = half the jump speed = 277.5 px/s, sideways 1.3 x the walking speed = 162.5 px/s.
   HC: up 4.5/1.5 = 3 px/tick = 375 px/s, sideways 8 x walk force = 1.28 px/tick = 160 px/s
   (`PlayerStates.cpp:396-408`). RU is the rule.
 - No attack on a rope or ladder (`Player.cpp:230-241`).
-- Ours: `nav/sim.py:14-17` climb 125 **same**; grab within 10 px **same**; rope jump 300 up / 125 sideways
-  **differs** (277.5 / 162.5); the 1 s no-grab time **missing**; `config.py:108-115` (`rope_grab`, `rope_leap` ...)
-  are measured numbers with no counterpart in the sources.
+- Ours: `nav/sim.py:14-17` climb 125 **differs** (Speed + 20); grab within 10 px **differs** (about 25 px, from
+  the jump's top on); rope jump 300 up / 125 sideways **differs** (277.5 / 162.5); the leap refused with down held
+  **missing**; `config.py:108-115` (`rope_grab`, `rope_leap` ...) are measured numbers with no counterpart in the
+  sources. PLAN-movement.md's body model replaces `nav/sim.py` for the utility brain.
 
 ### A8. Lying down
 - **HC:** down held on the ground with no direction key and not up = lying (prone). Any direction key starts a
@@ -197,6 +254,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: `nav/sim.py:78` (down held = no walking) - **same** as far as it goes.
 
 ### A9. Map edges
+- The body model holds a flight `Body.side_px` 25 px inside the outermost footholds (HC's, below): without it a mob's throw carried us out
+  of the map in the arena. **The client's 25 px stubs under a floor's ends stop nothing** (the user flies through them: PLAN-movement, F on
+  N5); a wall that rises over a floor's end does.
 - **HC:** we cannot walk past x = (leftmost foothold x of the map) + 25 or (rightmost) - 25, and not through a
   wall (a vertical foothold) that overlaps the 50 px above our feet; y is clamped to (top foothold - 300) ..
   (bottom foothold + 100). Source: `Gameplay/Physics/FootholdTree.cpp:91-92, 97-147, 243-277`.
@@ -232,12 +292,18 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: nothing computes it; we read our HP from the HUD - **missing** (needed by the engine only).
 
 ### B2. The knockback
+- **Measured** (PLAN-damage 1: 13 captures, 6 bot runs; PLAN-movement G): the throw is `Body.throw_px_s` 264 px/s sideways, away from the mob
+  (81 of 117; the rest not explained), `Body.throw_up_px` 19 px up, `Body.throw_held` a third of the sideways part with a walk key held against
+  it - about 75 px in 0.28 s, from the ground and from the air alike. (HC, replaced: below.)
 - **HC:** on a hit that did damage, unless we are on a rope / ladder or dead, and unless the Stance chance
   (Iron Will's `prop` in CW) saves us: sideways speed is set to **1.5 px/tick = 187.5 px/s away from the mob**
   (left if the mob's x is greater than ours) and an upward push of 3.5 px/tick = 437.5 px/s is applied. With
   HC's gravity that is a hop 44 px high, 0.4 s long, ~75 px sideways; with RU's gravity (2000) 48 px, 0.44 s,
   ~82 px. Source: `Player.cpp:343-363`. Note HC applies the upward push as a ground force (`vforce`), which its
   physics uses only when we stand on ground: a hit taken in the air changes the sideways speed only.
+- **On a rope a hit does not throw us off** (the user's OK, 2026-12-24) - as HC. On our footage 5 clear cases, one hanging
+  still and 4 climbing; in the other 55 rope hits a jump or the climb-out came in the same moment
+  (`tools/brain/rest_s_ropes.py`, PLAN-utility measurement 8).
 - RU: knockback is not covered. The original client's numbers: **NOT FOUND** (question 4).
 - Ours: `brain/moves.py:125-132` recognises a knockback (thrown against the held key, or up in the air off a
   node); no model of its size - **missing**.
@@ -302,6 +368,15 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   footholds ahead) or at a wall, and **turns round on the next tick** (if it was in the hit pose it goes to
   stand). It does not walk off a platform. Source: `FootholdTree.cpp:108-118, 279-313` (`TURNATEDGES`),
   `Mob.cpp:185-195`.
+- **A one-way joint between two footholds - measured on one map, not yet confirmed on another** (PLAN-movement.md,
+  K3's and K4's B, 2026-12-23: `tools/brain/mv_b2_cross.py`, `mv_b2_valves.py`, `mv_b2_valve_check.py`). Where
+  foothold f names g as its neighbour but g names another foothold back, AND the side the mobs come back to is a
+  dead end, mobs walk across in one direction only and turn round on the other side: on The Murky Swamp II at x
+  about 304 24 crossings one way, 0 the other, 164 turned back; at x 1,044 8, 0 and 128. Mobs collect on the
+  closed side. Without the dead end the joint is no valve: on Ant Tunnel IV's two such joints mobs crossed both
+  ways (19 and 19). The map files have a joint with a dead end on 20 of our 243 maps with mobs (none on Ant Tunnel
+  IV, Perion Street Corner or Line 1 <Area 1>). The player walks over them both ways. It fits HC's rule above (a
+  mob stops where `next` is 0 or leads nowhere back).
 - **The walk range `rx0` / `rx1` (our `walkAreaX1/X2`): no rule found reads it.** HC never loads it; CO stores
   it (`server/life/AbstractLoadedLife.java:33-92`) and never uses it (question 6).
 - **`fs`: no rule found reads it** in either source (question 6).
@@ -313,6 +388,9 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   px/tick = 625 px/s, i.e. a hop **89 px high and 0.57 s long** with HC's gravity (98 px / 0.625 s with 2000),
   keeping its walking speed sideways (36 px at speed 0). The next decision comes on landing.
   Source: `Mob.cpp:51, 228-230, 246-247, 284-286`. Field: framebooks `jump` (47 mobs).
+- **Measured: a hop is 78 px high on level ground** (up to 89 on slopes), the same for all four jumping kinds seen: Bubbling
+  (n 1,976), Zombie Mushroom (301), Orange Mushroom (49), Slime (45). It replaces HC's 89 px (the user's OK, 2026-12-24;
+  `tools/brain/rest_s_mobs.py`, PLAN-utility measurement 8).
 - Ours: `world.py:29` `jump_h 140` ("Pigs jump ~45-100 px") - **same** order; `gate_y_air 90`.
 
 ### C5. Flyers
@@ -413,21 +491,40 @@ servers of its family, not Classic World's.
   -1 px), foothold, facing `f`, `hide`, `mobTime` (CO `server/maps/MapFactory.java:59-83, 116-129`,
   `MapleMap.java:3013-3021`). **Measured:** a new mob appears ON its point (p50 0.0 px from it, 30 of 30 by eye);
   a flyer at the point's `spriteY`, not at `y`.
-- A spawn point holds **at most one living mob** (CO `SpawnPoint.java:69-74`; MW "up to one from every ready
-  point"). It is ready again (MW):
-  - `mobTime` = 0 (8,268 of our 8,623 spawns, MW's "wave" points): **5 s after the death**, and **not while
-    another mob stands within 100 px of it** (it spawns once that mob walks away). Then at the next round (E2).
-  - `mobTime` > 0: death + `mobTime` **seconds**, at the first round after it (a 300 s boss ~304 s on average).
-  - (v83, replaced: CO frees a `mobTime` 0 point after the mob's `die1` length, `SpawnPoint.java:89-96`, and has
-    no distance rule.)
-  - `mobTime` < 0 (CO; MW silent): spawned once when the map loads, never again.
-- Measured, not yet set against the 5 s: on one point the time between two spawns seen p10 / p50 / p90 7.1 / 120.5
-  / 655 s, min 0.47 s (not looked into). The 100 px block is not measured.
+- **When a point is ready - measured** (PLAN-movement.md, measurement B, 2026-12-22: `tools/brain/mv_b_points.py`,
+  `mv_b_extra.py`, the table `F:\dev\maple-corpus\work\movement-plan\B\extra.json`; three captures of Line 1
+  <Area 1> and two of Ant Tunnel IV; put in on the user's word, 2026-12-23). A `mobTime` = 0 point (8,268 of our
+  8,623 spawns, MW's "wave" points) spawns at a round (E2), and:
+  - **No cooldown after a death.** A free point whose mob died less than 5 s before the round spawns at it as often
+    as one dead for longer: 23 of 228 (10.1 %) against 30 of 436 (6.9 %) on the 80.9-minute Line 1 capture; 10.4 /
+    8.3 % and 31 / 38 % on two more. (MW, replaced: ready "5 s after the death".)
+  - **It is blocked only by a mob of its OWN kind within 100 px.** With one there a point spawned on 0.7-5.7 % of
+    the rounds watched (31 of 2,514 on the five captures); with only a mob of ANOTHER kind there on 26 % and 33 %
+    (22 of 85, 17 of 52: Ant Tunnel IV, the only one of these maps with two kinds) - as often as a free point on
+    that map (33 %, 29 %). Again on The Murky Swamp II (two kinds, the user alone; `mv_b2_kinds.py`): own kind
+    within 100 px 1 of 89 point-rounds, only the other kind within 100 px 6 of 37 (16.2 %; a free point there
+    16.9 %; p 0.003). (MW, replaced: "not while another mob stands within 100 px of it".)
+  - **It may refill while the mob it spawned earlier still lives** elsewhere (29 spawns at 411 such points and
+    rounds on the five captures, 11 of them checked by eye): a point is not tied to its mob. (Replaced: "a spawn point holds at most
+    one living mob", CO `SpawnPoint.java:69-74`.)
+- `mobTime` > 0 (MW): death + `mobTime` **seconds**, at the first round after it (a 300 s boss ~304 s on average).
+  `mobTime` < 0 (CO; MW silent): spawned once when the map loads, never again. (v83, replaced: CO frees a
+  `mobTime` 0 point after the mob's `die1` length, `SpawnPoint.java:89-96`, and has no distance rule.)
+- Not looked into: on one point the time between two spawns seen p10 / p50 / p90 7.1 / 120.5 / 655 s, min 0.47 s.
 - Fields: map.json mobs `mobTime`, `footholdId`, `flip`, `hidden`, `x`, `y`, `spriteY`.
 
 ### E2. How often the server refills, how many, which points
-- **The round: every ~7.1 s - measured** (7.08-7.20 s, R 0.99-1.00 on 10 of 12 captures, on 30 minutes 7.084 s;
-  no 10 s beat). MW says **7.56 s** for the whole server; we searched 6.5-7.6 s and 7.56 lost, so the measured
+- **The round waits on a full map - measured** (PLAN-movement.md, "B again" and K3's B, 2026-12-23:
+  `tools/brain/mv_b2_clock.py`, `mv_b2_kinds.py`; put in on the user's word of that day, "update the rules by the
+  footage"). A round falls 7.08 s after the last one only if the map has lost a mob since. On a full map it waits,
+  and falls **0 to 1 s after the next death** (spread evenly: a server tick of about 1.01 s, 7 ticks a round - the
+  tick is an inference from the phase jumps). Tested where the user was alone on the map (The Murky Swamp II, 2 of
+  521 deaths not ours): after a pause of 7.08 s or more in the killing, the next births came 0-0.92 s after the
+  first death in 12 of 13 pauses; a fixed beat explains 0 of the 13 (chance 18 %). On Line 1 with one player 3 of 3,
+  on Transfer Area 7 of 10. It explains the drift noted below: the phase holds while mobs keep dying and jumps at
+  every pause.
+- **The round: every ~7.1 s while mobs die - measured** (7.08-7.20 s, R 0.99-1.00 on 10 of 12 captures, on 30
+  minutes 7.084 s; no 10 s beat). MW says **7.56 s** for the whole server; we searched 6.5-7.6 s and 7.56 lost, so the measured
   round is the rule. (v83, replaced: CO every 10 s, `config.yaml:175` `RESPAWN_INTERVAL`, `RespawnTask.java`.)
   Checked against chance (the plan manager, 2026-11-25; every confirmed faded-in birth): the best period in
   6.5-7.6 s is 7.01-7.20 s on all 13 captures (12 maps: Line 1, 10 dungeons / caves, Southern Forest III's
@@ -437,19 +534,35 @@ servers of its family, not Classic World's.
   with 5-11 only agree. No open field map yet. On the 30-minute capture the beat drifts (R 0.75 at 7.084 s).
 - **How many (MW):** at a round a map under its **capacity** gets up to one mob from every ready point (E1), all
   appearing together; so a map cleared at once refills in one wave at the next round.
+  **Measured (PLAN-movement.md, measurement B): the refill is driven by kills.** Each round fills the map back up
+  to its capacity, on free points; where no death was seen for 5 rounds, 3 of 231 free points spawned (1.3 %), and
+  a free point's chance at a round grows with the deaths of the 7 s before it (2.0 % after none, 11.6 % after six
+  or more, the 80.9-minute Line 1 capture). So mobs pile up where nobody kills, and a spot gives a steady flow
+  only while mobs die somewhere on the map. **With one player on the map the births equal the kills:** 0 spawns
+  in 406 free-point rounds with no kill of ours before them (Line 1, the user nearly alone), and births seen /
+  births expected from our own kills 155 / 155.4 (The Murky Swamp II, alone; PLAN-movement.md, K3's B).
+  **The capacity is one number shared by all the map's kinds** (as MW says), measured on The Murky Swamp II (16;
+  the census 15.1 +- 1.9 = 4.9 Jr. Neckis + 10.3 Ligators): in rounds where only Jr. Neckis had died, 18 Ligator
+  births were seen (16.3 expected if the kinds share the free points, 0 if each kind kept its own number), and 54
+  where only Ligators had died (54.3 / 103.5). What spawns follows the free points, not what was killed.
   - **capacity = floor(W x (H - 450) x `mobRate` / 128,000)**, W = the map's left-to-right span - 40 px, H = its
-    top-to-bottom span + 330 px (walls and floors not counted in the spans; which coordinates exactly - footholds
-    or VR bounds - MW does not say), W at least 800, H - 450 at least 600, then held to **1..40**. One capacity for
-    all mob kinds of the map. Examples (solo): Ant Tunnel III 99 points, mobRate 0.6 -> 26 (the page of 2026-12-10;
-    it said 0.5 -> 21 before); Henesys Hunting Ground I 39, 0.9 -> 18.
+    top-to-bottom span + 330 px, W at least 800, H - 450 at least 600, then held to **1..40**. One capacity for
+    all mob kinds of the map. **The spans are those of the footholds WITHOUT the walls** (the vertical footholds
+    left out; MW does not say which coordinates): that reading gives all six solo capacities the page lists, the
+    footholds with their walls two of them, the VR bounds one (`tools/brain/mv_b_capacity.py`). Examples
+    (solo): Ant Tunnel III 99 points, mobRate 0.6 -> 26 (the page of 2026-12-10; it said 0.5 -> 21 before);
+    Henesys Hunting Ground I 39, 0.9 -> 18. Ours by it: **Line 1 <Area 1> 16** (64 points), **Ant Tunnel IV 33**
+    (64), Perion Street Corner 16 (40), The Murky Swamp II 16 (26). Against a count of the mobs alive in the
+    footage: 16.8 / 16.7 / 13.7 on three Line 1 captures, 36.2 / 27.5 on two of Ant Tunnel IV (other players
+    present on all five).
   - **never more mobs than ready points.**
   - **players:** up to six share one player's capacity; each further player adds 0.75 mob, rounded down (MW says
     "past five" in one place and "from the seventh" in another). Timed bosses ignore the player count.
-  - Which ready points when there are more than the gap: MW does not say (CO: the points shuffled, the first ones
-    used).
+  - Which ready points when there are more than the gap: **a random draw - measured** (no order found: p 0.10-0.83
+    against random draws of the free points, five captures; MW does not say; CO: the points shuffled, the first
+    ones used).
   - (v83, replaced: CO's target = ceil((0.70 + 0.05 x min(6, players)) x the number of points), 75 % of the points
     solo **(source's own design**, `MapleMap.java:3519-3574`); to spawn = target - mobs alive.)
-  - Not measured yet: the capacity against the most mobs alive at once on a capture of ours.
 - A map with no player on it does not respawn (CO; MW silent).
 - **`mobRate`** (0.3-1.9 on the maps, 1.0 the most common): multiplies the capacity (MW). (CO stores it and reads
   it nowhere, `MapleMap.java:134, 198`; HC does not load it.)
@@ -476,8 +589,8 @@ servers of its family, not Classic World's.
   once: the map starts **full** (`MapleMap.java:3013-3021`; `mobTime` -1 points too). After that only E2 applies,
   and E2 is skipped while nobody is on the map, so a map left empty stays as it was left.
 - Ours: FakeMobs respawn at their own spawn 6-9 s after death (`test_brain_v2.py:472`) - **differs** (the rule:
-  at the next ~7.1 s round at least 5 s after the death, at a ready point with no mob within 100 px, up to the
-  map's capacity).
+  at the next ~7.1 s round, at a random free point with no mob of its own kind within 100 px, up to the map's
+  capacity; the model of it: `tools/brain/mv_b_model.py`).
 
 ---
 
@@ -849,6 +962,11 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
 
 ## J. The camera
 
+- **MEASURED (2026-12-24, PLAN-movement MV-2; `tools/nav/camera_rule.py`; the rule as code: `neuro/nav/camera.py`; it answers question 20):** the
+  camera wants our feet at **x 684, y 519 of the 1366 x 768 window** and every 0.030 s goes **a 28th of the way there in whole px, rounded towards 0**,
+  so with less than 28 px left it stays: our feet rest at x 656 or 712 and y 491 or 547, by the side we came from (the commonest resting places on
+  all seven captures, five maps). It never shows beyond the map's `vrBounds`. Read off REF's first half; run along the feet of seven captures it is
+  0-6 px off the real camera in the middle, 5-17 px at p90, on each axis. (HC, replaced: below - centred on our feet, 0.51-0.91 s, a 5 px dead zone.)
 - **HC:** the camera's target puts our feet at the centre of the view on both axes. Each tick, per axis, if the
   camera is 5 px or more off its target it moves by (distance) x 12 / (view size in px): a smooth chase with a
   time constant of view / 12 ticks - 1024 px wide: 85 ticks = 0.68 s; **1366 wide: 114 ticks = 0.91 s; 768

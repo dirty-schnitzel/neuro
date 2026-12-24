@@ -287,7 +287,8 @@ def test_record_card_ends_by_the_dashboard_with_its_video_closed(ends, tmp_path,
     assert not th.is_alive() and out["rc"] == 0
     rec = next((tmp_path / "card").iterdir())
     n = json.loads((rec / "numbers.json").read_text(encoding="utf-8"))
-    assert n["video"]["frames"] == n["beat"]["n"] < 60 * 5 and n["video"]["dropped"] == 0 and not n["video"]["error"]
+    assert n["beat"]["n"] < 60 * 5 and n["video"]["dropped"] == 0 and not n["video"]["error"]
+    assert 0 <= n["beat"]["n"] - n["video"]["frames"] <= 30        # (before the window's first find: not cut, C11)
     assert (rec / "frames_0000.mkv").stat().st_size > 0 and json.loads((rec / "video.json").read_text("utf-8"))
     assert n["t0"] < t                                                      # the recording's clock, for the click's delay
     ph = _phases(seen)
@@ -309,4 +310,5 @@ def test_record_card_with_the_channel_taken_says_so_and_records(ends, tmp_path):
     rc = _record(ends, tmp_path, [_desktop(AT, 0)] * 30, said)
     assert rc == 0 and any("runs without it" in s for s in said)
     rec = next((tmp_path / "card").iterdir())
-    assert json.loads((rec / "numbers.json").read_text(encoding="utf-8"))["video"]["frames"] == 30
+    n = json.loads((rec / "numbers.json").read_text(encoding="utf-8"))
+    assert n["beat"]["n"] == 30 and 0 < n["video"]["frames"] <= 30   # (before the window's first find: not cut, C11)

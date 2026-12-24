@@ -647,6 +647,61 @@ def test_cancel_drops_what_was_not_sent():
     assert len(rig.downs("shift")) == 2 and len(rig.ups("shift")) == 2 and len(rig.downs("space")) == shots
 
 
+def _one_press_of(rig, key="left"):
+    """The walk key is held as asked: down, by one press; let go it comes up, asked again it goes down."""
+    m = rig.m
+    rig.run(rig.t + 1.5)
+    assert key in m.want and key in m.held()
+    assert sum(e[1] == INF for e in m.plan[key]) == 1
+    m.hold(set())
+    rig.run(rig.t + 0.5)
+    assert key not in m.held()
+    m.hold({key})
+    rig.run(rig.t + 0.5)
+    assert key in m.held()
+
+
+def test_a_moving_shot_inside_a_turns_gap_is_the_held_keys_one_press():
+    """The brain turned the walk round and the new key's down is still to come (the drawn gap): the shot's own press of
+    it comes first. Two presses were left open, and the second was never let go."""
+    style = make_style()
+    style["gestures"]["turn"] = [{"s": 0, "t": i, "g": 0.3 + 0.002 * i} for i in range(40)]      # (longer than the user's)
+    waiting = 0
+    for seed in range(40):
+        rig = Rig(humanize=True, seed=seed, style=style)
+        rig.m.hold({"right"})
+        rig.run(rig.t + 0.8)
+        rig.m.hold({"left"})
+        rig.run(rig.t + 0.02)
+        waiting += "left" not in rig.m.held()
+        rig.m.play(G.JumpShot("left", moving=True))
+        _one_press_of(rig)
+    assert waiting >= 5
+
+
+def test_a_moving_shot_on_a_turn_taps_key_keeps_it_down():
+    """The walk key is down for a tap (a turn's) when the moving shot comes: it came up at the tap's end, held by nobody."""
+    for seed in range(40):
+        rig = Rig(humanize=True, seed=seed)
+        rig.m.play(G.Turn("left"))
+        while "left" not in rig.m.held():
+            rig.run(rig.t + 0.005)
+        rig.m.play(G.JumpShot("left", moving=True))
+        _one_press_of(rig)
+
+
+def test_a_moving_shot_taken_back_leaves_its_walk_key_held():
+    """Taken back before any of its keys went out: its walk key stays in the held set, and its press went with it."""
+    for seed in range(20):
+        rig = Rig(humanize=True, seed=seed)
+        rig.m.play(G.JumpShot("right"))
+        rig.run(rig.t + 0.2)
+        h = rig.m.play(G.JumpShot("left", moving=True), ("free", None))
+        assert all(rig.m.keys.pending(e[2]) for e in h.presses)
+        rig.m.cancel(h)
+        _one_press_of(rig)
+
+
 def test_what_perception_should_show_and_what_it_did_not():
     P = 1 / 30
     rig = Rig(facts=JJ2, period=P)
@@ -661,6 +716,25 @@ def test_what_perception_should_show_and_what_it_did_not():
     rig.run(1.0)
     rig.m.tick()
     assert [e["what"] for e in rig.m.missed] == ["cast"] and ex.open == []
+
+
+def test_a_jump_press_planned_in_mid_flight_does_not_keep_the_take_off_from_its_landing():
+    """2b-2's offline pass, item `early` (the final state's arena, seed 4, 149.74 s): a jump-shot whose instance holds a
+    second jump press in mid-flight (`xj`: made to do nothing) set the Motor's last jump to that press when it was
+    PLANNED, so the take-off seen 0.05 s later no longer answered the last jump and its landing stayed the level one -
+    the slope's longer air time the Door gave was dropped, the next chord went down 0.037 s before the real landing."""
+    P = 1 / 30
+    style = make_style()
+    for c in style["gestures"]["jump_shot"]:
+        c["xj"] = [[c["jh"] + 0.10, 0.06]]
+    rig = Rig(facts=FINAL, period=P, style=style)
+    h = rig.m.play(G.JumpShot())
+    ex = rig.m.expect
+    assert len([e for e in h.presses if e[4] == "shift"]) == 2         # the in-flight press is planned
+    rig.run(0.05)
+    assert rig.m.confirm("takeoff", 0.045, air=0.737)["t"] == h.takeoff
+    assert close(ex.air_until, 0.045 - P / 2 + 0.737)                  # the slope's own air time is the landing
+    assert close(ex.jump_t, h.takeoff)                                  # the jump press is the one that took off
 
 
 def test_the_shell_is_unchanged_without_a_style():

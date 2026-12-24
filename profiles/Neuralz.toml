@@ -13,21 +13,25 @@ weapon = "Beginner's Garnier"           # a claw, the same as JenkinsJob2's (the
 [[skill]]
 name = "Lucky Seven"
 key = "space"
-level = 3                               # learned 2026-12-19 (the user); its MP price not yet seen
+level = 9                               # learned 2026-12-19 (the user); 10 MP a cast, seen 2026-12-21
 use = "single"
 hold = true                             # as Beeperz's: a held key casts again with no key-down
 
 [[skill]]
+name = "Keen Eyes"                      # a passive: the stars' range (the user, 2026-12-23: "level 1 keen eyes";
+level = 1                               # the footage of 2026-12-22 shows a reach of 250 px: PLAN-movement.md, Q4)
+
+[[skill]]
 name = "Recovery"                       # a Beginner skill: HP over 30 s, a cooldown of 2 minutes
 key = "insert"
-level = "?"
+level = 3
 use = "buff"
 hold = false
 
 [[skill]]
 name = "Nimble Feet"                    # a Beginner skill: Speed for 30 s, a cooldown of 3 minutes
 key = "home"
-level = "?"
+level = 3
 use = "buff"
 hold = false
 

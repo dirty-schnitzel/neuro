@@ -7,7 +7,8 @@ handle, this draws the card's own bytes on it with the GPU.
                                       seqlock and presents it - never the dashboard's 60-a-second poll (D6: 11.31 ms p50
                                       in the poll against 2.26 woken by the event, arrival to the composed desktop)
     pres.form, pres.got, pres.last    what the block held last ("card" / "bgr"), when it was read (perf_counter s), and
-                                      the last card picture's {n, t, x, y, corner}: the GUI picks the hole's face by them
+                                      the last card picture's {n, t, x, y, corner, seen}: the GUI picks the hole's
+                                      face by them
     pres.shown                        per picture presented: (the frame's number, its arrival, Present returned, x, y)
 
 A BGR picture (the replayer, local mode) is not drawn here: step 2's Qt `Picture` paints it.
@@ -60,7 +61,7 @@ class Presenter:
                 self.form, self.got = r["form"], time.perf_counter()
                 if r["form"] != "card":
                     continue
-                self.last = {k: r[k] for k in ("n", "t", "x", "y", "corner")}
+                self.last = {k: r[k] for k in ("n", "t", "x", "y", "corner", "seen")}
                 self.flip.set_par(r["x"] & 1)
                 self.flip.show(r["cut"])
                 self.shown.append((r["n"], r["t"], time.perf_counter(), r["x"], r["y"]))

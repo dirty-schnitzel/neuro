@@ -79,6 +79,11 @@ class Perception:
     map_id: int | None = None       # Classic World map id (42 = Snail Hunting Ground III); None: recognised at F7
     scene_tol: int = 4              # scene camera (scene.SceneCamera, clean maps with `assets scene`): a landmark matches
                                     # within this many levels - native PNG frames are exact (+-4); the bench's JPEG 30
+    scene_reach: int = 64           # ... the minimap's camera is rough, never this many px off (53 at most, 12,700 looks):
+                                    # a lost scene camera is looked for this far around it (SceneCamera)
+    scene_sure: float = 0.5         # ... a match under this share could be another place's (one floor tile over: 0.31 at
+                                    # most; a game window over the scene leaves the true one 0.31-0.45): the minimap is
+                                    # then read every tick, and a match farther than scene_reach from it is refused
     scene_diff: bool = True         # scene camera found: D = frame - expected scene -> FrameFacts.patches (step 3.1;
                                     # nothing reads them yet); tolerance = scene_tol
     mover_samples: int = 4000       # scene.MoverFollow (PLAN-moving-scenery.md design 2): opaque pixels of a mover's
@@ -112,6 +117,9 @@ class Perception:
                                     # ends once no look has seen it for this long (the warning panel and the mini-game
                                     # can be seconds apart: corpus.py LIE_JOIN_S) ...
     lie_clip_max_s: float = 300.0   # ... or after this long at most
+    rec_lost_s: float = 5.0         # a card recording (card/record.py CutVideo) ends once the game window has not been seen
+                                    # for longer than this; a shorter loss is cut at the last place (the user, 2026-12-22:
+                                    # a portal's 0.25 s goes on, the Cash Shop's 5.5 s ends it)
     drops: bool = True              # drops on the ground (perception/drops.py, PLAN-loot.md; in shadow: FrameFacts.drops,
                                     # nothing reads them): a CUDA graph beside the fit, on clean maps
     meters: bool = True             # the HP meters over the mobs WE hit (perception/meters.py, PLAN-tracker step 5a; in
@@ -368,6 +376,11 @@ class Track:
     body_settled: int = 30          # a pet / player track with this many alone body readings is not asked again
                                     # (the ms: the body question costs ~0.4 ms a frame live - step 4b try 2)
     ours_list_s: float = 2.0        # our tag taken from the tag list only this long after our own tag was last found
+    ours_edge: float = 2.0          # px: ... and only by an edge this near where our own motion puts that edge of our tag
+                                    # (measured 2026-12-24 on K1-K4 and N5: 93 of the 212 right boxes of our width or
+                                    # less are, and 2 of the 103 wrong ones; at 4 px 102 and 9)
+    ours_v_s: tuple = (0.05, 0.12)  # s: our sideways speed for it = over the exact sightings of the last 0.12 s, 0.05 s
+                                    # of them at least
     mob_tag_n: int = 20             # a mob kind's own tag ("Lv. N name") box is known after this many sightings
     log_rows: tuple = (602, 14, 6, 1363, 1369, 1000)   # the message log's tag boxes: first row's top y, pitch, rows,
                                     # right edge range, the x a line's centre is right of (fixed on the screen)
@@ -465,6 +478,9 @@ class Utility:
                                     # period); none: one more press (PLAN-utility B8; seen 0.46-0.51 s after the key)
     potion_down_s: float = 0.25     # our tap's key-down is expected this soon after it was asked for; none (the hand
                                     # refused it, the focus was lost): asked again
+    buff_tries: int = 3             # a buff's casts running with no HUD step before it is put off by the longest lead
+                                    # (brain/utility/buff.py; a step is awaited `potion_step_s`: 79 casts of the user's on
+                                    # the reference show it 0.06-0.44 s after the key)
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
                                     # measured on Classic World) - a map's platform rate with no style value
@@ -485,7 +501,12 @@ class Utility:
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
                                     # + this (B12; the HP meter is read a moment after the pose begins)
-    dry_casts: int = 2              # no reaction on this many casts running with a mob in the box in front -> the
+    flight_seen_s: float = 0.122    # a star in flight counts against its mob until its effect is seen (the meter's
+                                    # step, the mob dying or gone) or this long after its hit line (the flight line's
+                                    # moment + a tick): a killing star's die pose comes later than a hit's - the hit
+                                    # line -> the die pose seen, p95 of 67 kills on runs\v2\damage_d4 + damage_d6 (min
+                                    # 0.033, median 0.072, max 0.945; 2b-2 offline `dying`, tools/brain/b2_dying_case.py)
+    dry_casts: int = 2             # no reaction on this many casts running with a mob in the box in front -> the
                                     # facing is doubted: a turn tap to the side we believe we face (B12; v2's rule)
     no_cast_stop: int = 3           # this many casts running with MP enough and no MP step -> out of stars: a stop
     mp_late_s: float = 1.0          # ... a step of the cost after a cast's window, this long after its key-down at most,
@@ -498,6 +519,45 @@ class Utility:
                                     # same repaint: track/events.py) or 1 more
     stuck_s: float = 10.0           # no kill, no move and no shot this long while mobs are known -> a `stuck` line
     stuck_px: float = 20.0          # ... "a move" = this far from where the wait began
+    # ---- where to go (PLAN-movement MV-1; brain/utility/places.py, where.py, way.py) ----
+    place_edge_px: float = 24.0     # a place's standing points keep this far off their ground's ends: the mover stops within
+                                    # 10 px of where it is sent (way.TOL) and keeps its take-offs 14 px off an open end
+    leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
+                                    # leash; V5), drawn anew each time
+    where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
+                                    # view change (at a yield point only)
+    where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)
+    walk_on: bool = True            # THE WALK GOES ON THROUGH THE LAST KILL (PLAN-movement V7; combat.py): the next place is
+                                    # chosen and its walk key goes down while the last star flies. `--no-walk-on`: off
+    walk_on_s: float = 0.45         # ... this long before the body is free at most (the amendment's forecast was made
+                                    # with it: walking at 63 % of the last kills, the user on N5 57 %)
+    walk_on_near_s: float = 0.1     # ... to a point further off than this much walk (s at our walk speed, as the two below)
+    walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side
+    walk_on_clear_s: float = 1.0    # ... nor with a mob there that will survive, its body this near or nearer
+    hop_off_s: float = 0.1          # on the marks a jump-shot's landing is judged from this much walk either side of where it
+                                    # is planned to take off
+    run_up_px_s: float = 40.0       # a running take-off jumps at this told speed, the same for every character: a rule of the
+                                    # game (PLAN-movement stop rule M2) - the walk force is everyone's, 1400 px/s^2, and
+                                    # the told speed 0.10 s old, so the body is then really at 134-150 px/s (1,238 recorded
+                                    # starts). moves.py's own 90 told a run-up of 20-40 px only when it was over
+    where_seen_s: float = 0.35      # a live mob is in view while its last sighting is this young (a frame or two missed)
+    respawn_s: float = 7.083        # births come this long after the last ones, when something died since (docs/
+                                    # game_rules.md E2: p50 7.08-7.12 on five captures; `round_s` above stays the platform
+                                    # rate's own)
+    block_px: float = 100.0         # a spawn point fills only with no mob of its own kind this near (game_rules E1; N5:
+                                    # 0.35 % of the free ones and 0.00 % of the blocked ones a round)
+    where_rounds: int = 5           # r = the births a free spawn point in view a round, over this many rounds (V1); with no
+                                    # birth on the marks for as many the marks are dry (V5)
+    where_rate: float = 0.1         # ... r before anything is seen (R4: 0.06-0.35 by map; one player alone 0.05-0.1) ...
+    where_rate_n: float = 10.0      # ... weighing as many free points as this
+    where_unseen_rounds: int = 3    # a place never in view yet: the rounds it is believed to have filled for (decided)
+    where_walk_s: float = 3.0       # a walker's x out of view is trusted this long, its ground for good (V1)
+    where_look_s: float = 0.5       # a place in view this long is seen: what is on it, what is not (R4's arrivals)
+    where_gone_s: float = 2.0       # ... out of view this long is out of view (R4)
+    where_back_share: float = 0.9   # ... "in view" = this share of its standing points in the picture
+    where_memory_s: float = 150.0   # c = mobs found / expected over the arrivals of the last this long (R4)
+    where_barren_s: float = 7.083   # sent to a place and no shot there at the mobs counted: they are not counted from it
+                                    # for a round (the lip, a mob in the punch zone)
 
 
 @dataclass
@@ -574,14 +634,77 @@ class MotorCheck:
     late_band_s: tuple = (0.030, 0.110)  # L outside it: the run ends there (PLAN-motor stop rule 12)
     late_takeoff_s: float = 0.6     # a jump key made standing with no take-off seen this long after it: the run ends
                                     # (stop rule 11: a key the picture must show and does not)
+    # ---- a hunt's L through the card, no start jumps (card/lateness.py; PLAN-card-hunt C5b): the band, the host's lag and
+    # `late_takeoff_s` above are its too
+    late_start_s: float = 0.065     # begun here when there is no last hunt's value (21 hunts of 2026-12-21: 55-86 ms)
+    late_weight: int = 6            # the start value counts as this many jumps in the median
+    late_step_s: float = 0.001      # L moves by this much a look at most
+    late_stop_n: int = 12           # from this many jumps in play on, their median outside the band ends the hunt
     after_s: float = 3.0            # looks kept after the run has stopped (F8, the guard, the list's end), nothing
                                     # pressed: where we stand once every key is up (M4b's stop rows)
+
+
+@dataclass
+class Body:
+    """OUR BODY'S RULES (neuro/nav/body.py; PLAN-movement V8): the game's, the same for every character - each with its line in
+    docs/game_rules.md, where it was measured and on what (its section is named here). What is the CHARACTER's - the walk,
+    climb and jump speeds, with the gravity - comes from the facts registry (`body.motion_of`), never from here."""
+    walk_force: float = 1400.0      # px/s^2: a walk key pushes (A1) ...
+    walk_drag: float = 800.0        # ... and with none, or in a swing, the body slows (A1)
+    fall_cap: float = 670.0         # px/s (A4)
+    kick: float = 0.8               # x the walk speed: what a side held at the jump adds, the walk speed at most (A3)
+    kick_s: float = 0.0225          # s after the jump key: the keys down THEN are the jump's (A3)
+    land_keep: float = 0.44         # x the sideways speed: kept at a landing on level ground (A5)
+    rejump_s: float = 0.4           # s: a jump key down at a landing jumps again when it has been down this long (A5)
+    swing_late_s: float = 0.020     # s: a jump key in a swing is lost, but for the swing's last ... (A3)
+    drop_hop_px: float = 10.5       # px up: down + jump begins with a small hop, no sideways speed (A6)
+    drop_deep_px: float = 600.0     # px: the next floor under us at most this far down (A6)
+    same_px: float = 4.0            # px: a floor's end this near another floor's height is walked across (A2)
+    side_px: float = 25.0           # px inside the map's outermost footholds: a flight is held there (A9)
+    rope_ahead_px: float = 24.0     # px: in the air a rope still ahead of us is caught this far off (A7) ...
+    rope_behind_px: float = 19.0    # ... one already behind us (A7)
+    rope_ground_px: float = 22.0    # ... standing (A7)
+    rope_hand_px: float = 5.0       # px over our feet: that point must be under the rope's top end (A7)
+    rope_low_px: float = 0.5        # px: in the air our feet are at most this far under its lower end (A7)
+    rope_up_px: float = 16.0        # px over our feet: standing, up takes a rope that hangs down to there (A7)
+    rope_pull: float = 700.0        # px/s: the pull onto the rope (A7)
+    rope_top_s: float = 0.06        # s after climbing out at a rope's top in which a jump key is lost (A7) ...
+    rope_stand_s: float = 0.033     # ... and a walk key moves nothing (A7)
+    leap_side: float = 1.3          # x the walk speed: a leap off a rope, sideways (A7) ...
+    leap_up: float = 0.5            # x the jump speed: ... and up (A7)
+    throw_px_s: float = 264.0       # px/s: a mob's hit throws us sideways, away from it (B2) ...
+    throw_up_px: float = 19.0       # ... px up (B2) ...
+    throw_held: float = 1 / 3       # ... x the sideways speed with a walk key held against it (B2)
+    # ---- the model's own, no rule of the game (body.OURS) ----
+    step_s: float = 0.0085          # s: the longest step; a key, a swing's end, a landing and a jump's top cut it
+    unsure_px: tuple = (15.0, 25.0)  # px a rope is behind us: whether it is caught there cannot be told (six captures: nothing
+                                    # beyond 19 px behind, and no clean limit): the forecast says "unsure"
+    spread_s: float = 0.028         # s: beside the tracker three copies run, the keys this much earlier and later in two of them
+                                    # (the delay believed 13-15 ms wrong then costs nearly no false flag: "G again")
+    flag_px: float = 10.0           # px: a flag = the nearest copy further off than this ...
+    flag_looks: int = 2             # ... on this many looks running (8 px doubles the false flags)
+    seat_looks: int = 4             # looks, all in one state: the body is taken from the picture by them ...
+    seat_s: float = 0.25            # ... seen within this many seconds
+    blind_s: float = 0.3            # s hidden: after more the next sightings seat the body again, no flag
+    hidden_s: float = 1.0           # s hidden with no change of HP: up to here the model's place is ours (89-95 % of holes)
+    pull: float = 0.25              # x the gap a look: the copies are drawn to the picture
+    pull_v: float = 4.0             # 1/s: ... and a flight's sideways speed by it
+    feet_px: float = 1.0            # px: the tag reader puts our feet this far under the floor
+    delay_n: int = 20               # the key-to-picture delay = the median of the run's last this many level jumps
+    delay_rms_px: float = 1.5       # px: a level jump counts when its parabola fits this well ...
+    delay_looks: float = 0.7        # ... and this share of the flight's looks saw us
+    delay_most_s: float = 0.25      # s: a take-off later than this after the key is not that key's
+    # ---- the link builder's (neuro/nav/links.py, PLAN-movement MV-2 session 2) ----
+    link_px: float = 10.0           # px: a take-off window narrower than this is no link
+    link_edge_px: float = 5.0       # px inside its window's ends: where a way counts on a take-off (a look's walk, the delay's
+                                    # error and the tag's together)
 
 
 @dataclass
 class Config:
     check: MotorCheck = field(default_factory=MotorCheck)
     motor: Motor = field(default_factory=Motor)
+    body: Body = field(default_factory=Body)
     keys: Keys = field(default_factory=Keys)
     perception: Perception = field(default_factory=Perception)
     safety: Safety = field(default_factory=Safety)

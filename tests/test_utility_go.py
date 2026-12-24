@@ -1,0 +1,442 @@
+"""`go` and `linger` in the Combat goal (PLAN-movement V5-V7, step MV-1): when a place is gone to, when it is left for a
+shot, the marks as a fence, staying; and the Door's part. The place itself: tests/test_utility_where.py; the way:
+tests/test_utility_way.py; the whole in a closed loop: tests/test_arena_floors.py."""
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from neuro import profile
+from neuro.brain.utility.combat import Combat
+from neuro.brain.utility.situation import Look
+from neuro.brain.utility.tiers import Go, Play, Tiers, Walk
+from neuro.brain.utility.where import Where
+from neuro.config import Config
+from neuro.runtime.hunt_utility import Door
+from neuro.track import facts as F
+from test_utility import US, a_mob, off
+from test_utility_combat import COMBAT, KIND, Floor
+from test_utility_where import APART, STEPS, spawn, world
+
+import dataclasses
+from neuro.brain.utility import style as styles
+
+ALL = ((-1e4, -1e4, 1e4, 1e4), ())
+STYLE = dataclasses.replace(styles.load("user"), choice={"combat": {"tau_s": 4.0, "kappa": 0.9667}})
+
+
+KEYS = SimpleNamespace(hold=lambda keys: None, tap=lambda key, secs, after=0.0: True)
+
+
+class Rig:
+    """The Combat goal under the tiers on a small map, a look at a time; the keys go nowhere."""
+
+    def __init__(self, floors=APART, area=None, spawns=(), who="Neuralz", ropes=()):
+        self.cfg, self.floors = Config(), floors
+        self.g = world(floors, spawns)
+        self.reg = F.base(self.cfg)
+        prof = profile.load(who)
+        F.add_profile(self.reg, prof)
+        self.reg.put(f"mob.{KIND}.body_box", [-20, -30, 20, 0], "", "test")
+        self.reg.put(f"mob.{KIND}.exp", 10, "", "test")
+        self.hz = off()
+        self.c = Combat(STYLE, self.cfg, self.hz, self.reg, prof, 1.0)
+        self.w = self.c.where = Where(STYLE, self.cfg, self.hz, self.reg, self.g, area, 1.0)
+        self.look = Look(self.reg, prof, area, self.g)
+        self.look.off_of, self.look.hand_of = self.c.ahead, self.c.gaps
+        self.t, self.tiers, self.lines = 0.0, Tiers([self.c], STYLE, self.hz), []
+
+    def tick(self, node, x, mobs=(), place="stand", view=ALL, dt=1 / 30, y=None, vx=0.0, events=(), keys=(), seen=True):
+        self.t += dt
+        y = self.floors[node][2] if y is None else y
+        us = dict(US, x=float(x), y=float(y), place=place, node=node if place == "stand" else (node if node < 0 else 0),
+                  from_node=node, vx=vx, vy=0.0, seen=seen)
+        self.s = self.look.of(self.t, us, [a_mob(i, x=mx, node=nd, kind=KIND, y=float(self.floors[nd][2])) for i, nd, mx in mobs],
+                              list(keys), list(events), 3.0, 3.0, None, None, view)
+        self.acts = self.tiers.step(self.s)
+        self.lines += self.c.lines
+        self.c.lines = []
+        for a in self.gone():                                   # (the Door's part, the keys to nobody)
+            a.way.step(self.t, a.me, KEYS)
+        return self.acts
+
+    @property
+    def names(self):
+        return [o.name for o in self.c.opts]
+
+    @property
+    def does(self):
+        return {o.data["do"] for o in self.c.opts}
+
+    def gone(self):
+        return [a for a in self.acts if isinstance(a, Go)]
+
+
+def test_with_no_picture_told_nothing_of_where_is_on_offer():
+    r = Rig()
+    r.tick(1, 600, [(1, 2, 900)], view=None)
+    assert "wait" in r.names and not r.does & {"go", "linger"}
+
+
+def test_no_go_while_a_shot_is_on_offer():
+    r = Rig()
+    r.tick(1, 600, [(1, 1, 750), (2, 4, 900), (3, 4, 910), (4, 4, 920)])
+    assert "shot" in r.does and "go" not in r.does and not r.gone()
+
+
+def test_with_none_the_place_chosen_is_the_only_option_and_the_mover_is_stepped_every_look():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert r.does == {"go"}
+    way = r.c.way
+    assert way is not None and way.node in (2, 3, 4)
+    for _ in range(5):
+        r.tick(1, 60, [(1, 3, 1000)])
+        assert [a.way for a in r.gone()] == [way]
+    me = r.gone()[0].me
+    assert (me.state, me.platform, me.x) == ("ground", 1, 60.0)
+    assert r.tiers.log["goals"]["combat"]["terms"]["where"]["goal"] == r.w.P.name(r.w.goal)
+
+
+def test_the_choices_rows_are_in_the_log_when_it_is_made():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    w = r.tiers.log["goals"]["combat"]["terms"]["where"]
+    assert w["rows"] and w["rows"][0]["tier"] == "seen" and {"found", "rate", "clock"} <= set(w)
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert "rows" not in r.tiers.log["goals"]["combat"]["terms"]["where"]      # nothing was chosen again
+
+
+def test_a_seen_mob_beyond_the_reach_on_our_floor_is_combats_approach():
+    r = Rig()
+    r.tick(1, 60, [(1, 1, 1000)])
+    assert r.names == ["approach right"]
+
+
+def test_a_go_is_left_for_a_shot_and_its_walk_key_is_handed_over():
+    r = Rig()
+    r.tick(1, 300, [(1, 1, 1100), (2, 3, 1100)])
+    r = Rig()
+    r.tick(1, 100, [(1, 3, 1000)])
+    way = r.c.way
+    way.held = frozenset({"right"})                             # as its first look pressed it
+    r.tick(1, 130, [(1, 3, 1000), (2, 1, 290)], vx=150.0)
+    assert r.c.way is None and "go" not in r.does
+    assert [a for a in r.acts if isinstance(a, Walk)][0].side == 1 and any(isinstance(a, Play) for a in r.acts)
+    assert not r.gone()
+
+
+def test_nothing_of_a_go_changes_in_the_air_or_with_its_jump_on_the_way():
+    r = Rig()
+    r.tick(1, 300, [(1, 4, 900)])
+    way, goal = r.c.way, r.w.goal
+    way.jump_t = r.t
+    r.tick(1, 305, [(1, 4, 900), (2, 1, 450)])                  # a shot is there, the jump key is on its way
+    assert r.c.way is way and r.gone()
+    for k in range(20):
+        r.tick(1, 305, [(2, 1, 450), (3, 5, 300)], place="air", y=560.0)
+        assert r.c.way is way and r.w.goal == goal and r.gone() and "shot" not in r.does
+    acts = r.tick(1, 340, [(2, 1, 480)])                        # landed: left on that look, before its next jump
+    assert r.c.way is None and any(isinstance(a, Play) for a in acts)
+
+
+def test_no_place_is_chosen_or_gone_to_while_a_jump_shot_lands():
+    """A choice made before the shot is not acted on in its air: where to go is asked on the ground."""
+    r = Rig()
+    r.tick(1, 100, [(1, 3, 1000)])
+    assert r.c.way is not None
+    r.tick(1, 130, [(1, 3, 1000), (2, 1, 290)])
+    n = r.c.stats["where: asked"]
+    for _ in range(12):
+        r.tick(1, 200, [(1, 3, 1000)], place="air", y=560.0)
+        assert r.c.way is None and not r.gone() and r.c.stats["where: asked"] == n
+    for _ in range(30):
+        r.tick(1, 200, [(1, 3, 1000)])
+    assert r.c.way is not None
+
+
+def test_a_tick_that_does_not_see_us_keeps_the_way():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    way = r.c.way
+    r.tick(1, 60, [(1, 3, 1000)], seen=False)
+    assert r.c.way is way and not r.gone()                      # its keys stay as they are
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert r.c.way is way and r.gone()
+
+
+def test_a_mob_we_have_hit_keeps_us_on_its_ground():
+    r = Rig()
+    r.c.hurt.add(1)
+    r.tick(1, 60, [(1, 1, 1150), (2, 5, 330), (3, 5, 340), (4, 5, 350)])
+    assert r.w.stay and "go" not in r.does and r.names == ["approach right"]
+
+
+def test_the_place_is_chosen_again_when_what_is_in_view_changes():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    n = r.c.stats["where: asked"]
+    r.tick(1, 62, [(1, 3, 1000)])
+    assert r.c.stats["where: asked"] == n
+    r.tick(1, 64, [(1, 3, 1000), (2, 5, 900)])
+    assert r.c.stats["where: asked"] == n + 1
+    for _ in range(int(30 * r.cfg.utility.where_again_s) + 2):
+        r.tick(1, 64, [(1, 3, 1000), (2, 5, 900)])
+    assert r.c.stats["where: asked"] == n + 2
+
+
+# ---- the marks -------------------------------------------------------------------------------------------------------
+def test_on_the_marks_a_neighbours_mob_is_shot_from_home_and_never_gone_to():
+    r = Rig(area=frozenset({1}))
+    r.tick(1, 600, [(1, 2, 750)])                               # 60 px over us, within the band
+    assert "shot" in r.does and "go" not in r.does
+    r = Rig(area=frozenset({1}))
+    r.tick(1, 100, [(1, 2, 1000)])                              # to be shot from the marked floor: along it
+    assert r.names == ["go 1.3"] or (r.does == {"go"} and r.c.pick.node == 1)
+    r = Rig(area=frozenset({1}))
+    r.tick(1, 100, [(1, 6, 1000)])                              # only from an unmarked one: stay
+    assert r.does == {"linger"} and not r.gone()
+
+
+def test_off_the_marks_home_at_once_a_shot_on_the_way_beats_it_and_no_approach():
+    r = Rig(area=frozenset({1}))
+    r.tick(3, 600)
+    assert r.does == {"go"} and r.c.pick.node == 1 and r.c.pick.tier == "back"
+    r = Rig(area=frozenset({1}))
+    r.tick(3, 100, [(1, 3, 1000)])                              # beyond the reach on the unmarked floor: not walked up to
+    assert r.does == {"go"} and r.c.pick.node == 1
+    r.tick(3, 100, [(1, 3, 1000), (2, 3, 260)])
+    assert "shot" in r.does and "go" not in r.does and not any(o.data["do"] == "approach" for o in r.c.opts)
+
+
+def test_past_the_leash_no_shot_holds_us_off_the_marks():
+    r = Rig(area=frozenset({1}))
+    lo, hi = r.cfg.utility.leash_s
+    r.tick(3, 100, [(2, 3, 260)])
+    assert "shot" in r.does
+    for _ in range(int(hi) + 1):
+        r.tick(3, 100, [(2, 3, 260)], dt=1.0)
+    assert r.does == {"go"} and r.c.pick.node == 1
+    assert any("leash" in x for x in r.lines)
+    r.tick(1, 100, [(2, 1, 260)])                               # home: shots again
+    assert "shot" in r.does
+
+
+# (a step 60 px over the marked floor, x 500-700: a jump reaches 77 px)
+LOW_STEP = {1: (0, 1200, 600), 2: (500, 700, 540)}
+
+
+def kinds(r):
+    return {o.data["shot"].name for o in r.c.opts if o.data["do"] == "shot"}
+
+
+def test_on_the_marks_no_jump_shot_comes_down_on_an_unmarked_floor():
+    hop = Rig(floors=LOW_STEP).reg["us.hop_px"]
+    before, inside, clear = 500 - hop + 25, 600, 500 - 2 * hop - 40
+    for x, moving, place in ((before, False, True), (inside, False, False), (clear, True, True)):
+        r = Rig(floors=LOW_STEP, area=frozenset({1}))
+        r.tick(1, x, [(1, 1, x + 200)])                         # to the right, the side faced
+        assert ("jump-shot in place" in kinds(r)) == place, x
+        assert "ground shot" in kinds(r)                        # (its feet stay on the floor)
+        assert ("moving jump-shot" in kinds(r)) == moving, x
+    r = Rig(floors=LOW_STEP, area=frozenset({1}))
+    r.tick(1, 700 + hop - 25, [(1, 1, 700 + hop + 175)])         # the step is behind us: the backward one's hop
+    assert "moving jump-shot" in kinds(r) and "backward jump-shot" not in kinds(r)
+
+
+def test_a_marked_step_roam_and_the_way_home_take_every_jump_shot():
+    hop = Rig(floors=LOW_STEP).reg["us.hop_px"]
+    x = 500 - hop + 25
+    for area, node in ((None, 1), (frozenset({1, 2}), 1), (frozenset({2}), 1)):       # (the last: we are off the marks)
+        r = Rig(floors=LOW_STEP, area=area)
+        r.tick(node, x, [(1, 1, x + 200)])
+        assert {"moving jump-shot", "jump-shot in place"} <= kinds(r), area
+
+
+# ---- the walk through the last kill ------------------------------------------------------------------------------------
+def last_kill(others, x=600, first=260, on=True, casts=1, until=1.2, look=None, **kw):
+    """One shot from the ground at a mob it kills (`casts` 1), the mobs `others` beside it -> (the Rig, [(s from the body's free
+    moment, the side)] of its walk key's changes, the looks with the way under way)."""
+    r = Rig(**kw)
+    r.cfg.utility.walk_on = on
+    r.reg.put(f"hits.{KIND}.Lucky Seven", casts, "", "test")
+    r.tick(1, x, [(1, 1, x + first), *others])
+    r.tick(1, x, [(1, 1, x + first), *others], keys=[{"t": r.t + 0.01, "key": "space", "down": True}])
+    r.t0, r.free, walks, ways = r.t, r.s.free_at, [], []
+    assert r.free > r.t + 0.5
+    r.c.walk, r.c.approach = 0, None
+    while r.t < r.t0 + until:
+        seen = [m for m in ((1, 1, x + first), *others) if m[0] != 1 or r.t < r.t0 + 0.55]
+        r.tick(1, x, seen, keys=[{"t": r.t + 0.01, "key": "space", "down": False}] if r.t < r.t0 + 0.05 else ())
+        walks += [(r.s.now - r.free, a.side) for a in r.acts if isinstance(a, Walk)]
+        ways += r.gone()
+        if ways:
+            break
+    return r, walks, ways
+
+
+def test_the_walk_to_the_next_place_begins_before_the_last_kills_swing_is_over():
+    r, walks, ways = last_kill([(2, 3, 100)])                   # the next mob: up and to the left
+    assert [side for _, side in walks] == [-1]                  # one key, and it is not let go when the body is free
+    assert -r.cfg.utility.walk_on_s <= walks[0][0] < -r.cfg.utility.walk_on_s + 0.1
+    assert ways and r.c.stats["walked on through a kill"] == 1
+    assert r.c.pick.node in (2, 3) and r.c.walk == 0            # (the key is the way's now)
+
+
+def test_switched_off_nothing_is_asked_before_the_body_is_free():
+    r, walks, ways = last_kill([(2, 3, 100)], on=False)
+    assert walks == [] and ways and r.c.stats["walked on through a kill"] == 0
+
+
+def test_no_walk_on_while_a_shot_will_be_left():
+    assert last_kill([(2, 3, 100)], casts=3, until=0.7)[1] == []           # the mob outlives the star
+    assert last_kill([(2, 3, 100), (3, 1, 760)], until=0.7)[1] == []       # another one in the reach
+
+
+def test_no_walk_on_into_a_mob_nor_near_the_floors_end():
+    r, walks, _ = last_kill([(2, 3, 100)], until=0.7)
+    assert walks
+    walk = r.s.f.walk_speed
+    end = r.cfg.utility.walk_on_edge_s * walk                   # (the floor begins at 0)
+    for x, others, blocked in ((600, [], False), (end - 5, [], True), (end + 5, [], False),
+                               (600, [(4, 1, 600 - walk * r.cfg.utility.walk_on_clear_s + 10)], True),
+                               (600, [(4, 1, 600 - 2 * walk * r.cfg.utility.walk_on_clear_s)], False),
+                               (600, [(4, 2, 600 - 100)], False)):      # (on another floor: in nobody's way)
+        r.tick(1, x, others)
+        assert r.c._walk_blocked(r.s, -1) == blocked, (x, others)
+        assert not r.c._walk_blocked(r.s, 1)
+    r, walks, _ = last_kill([(2, 3, 100)], x=int(end) - 10, until=0.7)
+    assert not any(side < 0 for _, side in walks)
+
+
+def test_with_no_place_worth_going_to_nothing_is_walked_to():
+    r, walks, ways = last_kill([], area=frozenset({1}), first=100)
+    assert walks == [] and not ways
+
+
+def test_the_brain_says_which_way_the_switch_stands():
+    from neuro.brain.utility import Utility
+    for on in (True, False):
+        cfg = Config()
+        cfg.utility.walk_on = on
+        reg = F.base(cfg)
+        prof = profile.load("Neuralz")
+        F.add_profile(reg, prof)
+        text = Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe()
+        assert f"the walk through the last kill: {'on' if on else 'OFF'}" in text
+
+
+# ---- staying ---------------------------------------------------------------------------------------------------------
+def test_lingering_stands_lets_the_walk_key_go_and_is_not_stuck():
+    r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])
+    for _ in range(20):                                         # the first half second: our own floor is looked over
+        r.tick(1, 600, [(9, 6, 100)])
+    r.c.way, r.c.walk, r.c.opts, r.c.asked = None, 1, [], (-9.0, None)
+    r.tick(1, 600, [(9, 6, 100)])
+    assert r.does == {"linger"} and [a.side for a in r.acts if isinstance(a, Walk)] == [0]
+    for _ in range(30):
+        r.tick(1, 600, [(9, 6, 100)], dt=1.0)
+        assert r.does == {"linger"} and not any(isinstance(a, Play) for a in r.acts)
+    assert r.c.stats["stuck"] == 0
+
+
+def test_in_roam_a_stand_with_mobs_known_is_stuck():
+    """The marks can be empty; the whole map is not: 10 s of nothing there is a fault, however it came about."""
+    r = Rig(spawns=[spawn(KIND, 600, 600, 1)])
+    r.w.choose = lambda *a, **kw: None                          # (no way out, no place known: whatever the cause)
+    for _ in range(15):
+        r.tick(1, 600, [(9, 6, 100)], dt=1.0)
+        assert r.does == {"linger"}
+    assert r.c.stats["stuck"] == 1
+
+
+def test_lingering_is_left_the_moment_a_mob_is_there():
+    r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])
+    for _ in range(3):
+        r.tick(1, 600)
+    r.tick(1, 600, [(9, 1, 760)])
+    assert any(isinstance(a, Play) for a in r.acts)
+
+
+def test_in_roam_with_nothing_in_view_a_believed_place_is_gone_to():
+    pts = [spawn(KIND, 400, 360, 5), spawn(KIND, 700, 360, 5)]
+    r = Rig(STEPS, spawns=pts)
+    low = ((-100.0, 450.0, 1300.0, 900.0), ())
+    for _ in range(20):
+        r.tick(1, 500, view=low)
+    assert r.does == {"go"} and r.c.pick.tier == "believed" and r.c.pick.node == 5
+
+
+# ---- the end of a go -------------------------------------------------------------------------------------------------
+def test_a_place_reached_with_no_shot_at_its_mob_is_not_sent_to_again_at_once():
+    r = Rig({1: (0, 1200, 600), 4: (0, 1200, 420)})
+    r.tick(1, 100, [(1, 1, 1000)])
+    r.c.pick = r.c.pick._replace(x=100.0) if hasattr(r.c.pick, "_replace") else dataclasses.replace(r.c.pick, x=100.0)
+    r.w.no_shot(r.s)
+    assert not r.w.barren                                       # nothing the band reaches from here: it only walked off
+    r.tick(1, 850, [(1, 1, 1000)])
+    r.w.no_shot(r.s)
+    assert {m for m, _ in r.w.barren} == {1}
+
+
+def test_a_link_that_failed_is_told_and_counted():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    k = SimpleNamespace(kind="jump", src=1, dst=2, lo=1.0, hi=2.0)
+    r.c.way.travel.events += [(1.0, "failed", "jump timeout", k), (2.0, "failed", "jump timeout", k)]
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert sum("jump 1>2" in x for x in r.lines) == 2 and r.c.links["jump 1>2"] == 2
+    assert r.c.stats["links that failed twice"] == 1
+
+
+def test_a_pause_forgets_the_way():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    r.c.reset()
+    assert r.c.way is None and r.c.pick is None
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert r.c.way is not None
+
+
+def test_another_goal_takes_the_body_from_a_go_on_the_ground_with_every_key_up():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    r.c.way.held = frozenset({"up"})
+    assert r.c.at_yield(r.s)
+    acts = []
+    r.c.stop(r.s, acts)
+    assert r.c.way is None and [a.side for a in acts if isinstance(a, Walk)][-1] == 0
+    r.tick(1, 60, [(1, 3, 1000)])
+    r.c.way.jump_t = r.t
+    assert not r.c.at_yield(r.s)
+
+
+# ---- the Door ----------------------------------------------------------------------------------------------------------
+def test_the_door_steps_the_way_with_the_motors_verbs_by_role():
+    calls = []
+    motor = SimpleNamespace(roles={"jump": "J"}, lib=None, hold=lambda k: calls.append(("hold", frozenset(k))),
+                            tap=lambda k, s, a=0.0: calls.append(("tap", k)) or True,
+                            cancel_taps=lambda k=None: calls.append(("cancel", k)) or 0)
+
+    class Way:
+        def step(self, now, me, d):
+            d.hold({"left", "up"})
+            d.tap("jump", 0.1, 0.0)
+            d.cancel_taps("jump")
+            self.at = (now, me)
+
+    way, me = Way(), object()
+    Door(motor, STYLE, off()).do([Go(way, me)], SimpleNamespace(t=3.0))
+    assert calls == [("hold", frozenset({"left", "up"})), ("tap", "J"), ("cancel", "J")] and way.at == (3.0, me)
+
+
+def test_the_brain_without_a_style_part_or_a_map_has_no_where():
+    from neuro.brain.utility import Utility
+    cfg, reg = Config(), F.base(Config())
+    prof = profile.load("Neuralz")
+    F.add_profile(reg, prof)
+    g = world(APART)
+    assert Utility(cfg, reg, prof, STYLE, off(), 1, g).combat.where is not None
+    assert Utility(cfg, reg, prof, dataclasses.replace(STYLE, where=None), off(), 1, g).combat.where is None
+    assert Utility(cfg, reg, prof, STYLE, off(), 1, None).combat.where is None
+    assert np.isfinite(COMBAT["touch_s"]) and Floor and pytest

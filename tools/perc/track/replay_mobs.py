@@ -157,7 +157,7 @@ def run(cap, hints=False, sort=True, meters=None, hook=None) -> dict:
             if us is not None:
                 pf = PFacts(r)
                 oev = us.update(pf)
-                oev = oev + pl.update(pf, ev, ours=us.box, n=r["n"])
+                oev = oev + pl.update(pf, ev, ours=us.box, n=r["n"], near=us.near)
                 tags = sorted_boxes(us.box, pl.drawn, trk.cfg)
             dec0 = ev.dec
             a = time.perf_counter()

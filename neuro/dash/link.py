@@ -240,8 +240,8 @@ class Link:
         return self.pub.want_frame
 
     @_safe(apart=True)
-    def card(self, cut, n: int, t: float, x: int, y: int, seen: bool) -> bool:
-        return self.pub.card(cut, n, t, x, y, seen)
+    def card(self, cut, n: int, t: float, x: int, y: int, seen: bool, corner: bool = False) -> bool:
+        return self.pub.card(cut, n, t, x, y, seen, corner)
 
     def _put(self, n: int, d: dict) -> None:
         self.pub.state(json.dumps(d, separators=(",", ":"), default=str).encode(), n)

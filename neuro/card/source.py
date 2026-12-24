@@ -16,8 +16,10 @@ Locator             the game window found by itself, at any place and any column
                     the whole frame on the brightness, which does not depend on the column's parity; then every one of
                     them checked, brightness and colour, and of the places that pass the one with the smallest error
                     taken (the bar's lines are long: 1 px to the side still matches 70 % of its pixels).
-Window              the Locator on its own thread, a few looks a second: the window kept while the bar is there, looked
-                    for again when it is gone (dragged, covered); every change told (`on_change`).
+Window              the Locator on its own thread, a few looks a second: `where` = the window while its bar is SEEN,
+                    looked for again when it is gone (dragged, covered), every change told (`on_change`): the looks and
+                    the guard read it. `held` = the last place found, kept while the bar is not seen (a menu, the Cash
+                    Shop, a portal's fade): the dashboard's hole reads it (PLAN-dashboard step 11).
 """
 from __future__ import annotations
 
@@ -188,13 +190,16 @@ class Locator:
 class Window:
     """Follows the game window in the reader's newest frame, on its own thread every `every_s`: `where` = (x, y) or
     None; `on_change(n, t, where)` at each change (the frame's number and arrival, where the window is from it on).
-    The bar missed on `lose` looks in a row (a cursor or a dialog over it for a moment does not count) = searched
-    again; found elsewhere = moved."""
+    The bar missed on `lose` looks in a row (a cursor or a dialog over it for a moment does not count) = `where` is
+    what a search of the whole frame gives; found elsewhere = moved. `held` = the last place found, None only before
+    the first find: every missed look searches (12 ms), so a dragged window's new place is held at the first look that
+    sees its bar there."""
 
     def __init__(self, reader: Reader, on_change=None, every_s: float = 0.25, lose: int = 3, locator=None):
         self.reader, self.on_change, self.every_s, self.lose = reader, on_change, every_s, lose
         self.loc = locator or Locator()
         self.where, self.misses, self.searches, self.looks = None, 0, 0, 0
+        self.held = None
         self.share = (0.0, 0.0)                       # the bar's pixels as the model's at `where`: brightness, colour
         self.stop = threading.Event()
         self.thread = threading.Thread(target=self._run, name="card-window", daemon=True)
@@ -213,10 +218,12 @@ class Window:
                 self.misses = 0
                 return
             self.misses += 1
-            if self.misses < self.lose:
-                return
         self.searches += 1
         found = self.loc.find(f)
+        if found is not None:
+            self.held = found
+        if self.where is not None and self.misses < self.lose:
+            return
         if found is not None:
             self.share = self.loc.check(f, *found)
         if found != self.where:
@@ -236,7 +243,7 @@ class Window:
             seen = got[0]
             try:
                 self.look(*got)
-            except Exception as e:                    # noqa: BLE001 - the window is then not known; said by the user
+            except Exception as e:                    # noqa: BLE001 - the window is then not seen; said by the user
                 self.where = None
                 self.reader.error = self.reader.error or f"window search: {type(e).__name__}: {e}"
             self.stop.wait(self.every_s)
