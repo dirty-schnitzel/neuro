@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-24 18:00
-- **Now:** MV-1 CLOSED 2026-12-24. MV-2's first session (the simulator, the body model) waits to start
+- **Updated:** 2026-12-24 20:15
+- **Now:** MV-1 CLOSED 2026-12-24. MV-2's first session (the simulator, the body model) waits to start again: one was stopped on 2026-12-24 after the merges and hunt 2's kept replay; its start on the body is on `mv2-1-body`
 - **Running:** nobody
 - **Waiting on the user:** 1. start MV-2's first session 2. label MV-1's fourteen clips in a few days (no gate) 3. footage: Beeperz on Ant Tunnel IV, 20 min, before MV-4 (Q8) 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
 - **Blocked by:** nothing
-- **Needs:** MV-2's first session: the GPU once, for hunt 2's kept replay
+- **Needs:** nothing
 - **Next:** MV-2's second session (Opus, xhigh; "Session prompts") with PLAN-utility's step 5 (Rest) beside it, both after the first session closes; then MV-3
-- **Touches other plans:** PLAN-utility (step 5, Rest: merged here before MV-3, its live minutes in MV-3's session; Combat's one-floor references recorded again in MV-2's first session; B3 / B5 / B6), PLAN-tracker (`pet-tag` merged here by MV-2's first session; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
+- **Touches other plans:** PLAN-utility (step 5, Rest: merged here before MV-3, its live minutes in MV-3's session; Combat's one-floor references recorded again in MV-2's first session; B3 / B5 / B6), PLAN-tracker (`pet-tag` is merged here; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 (reports: `docs/plans/movement/`)
 <!-- /status -->
 
@@ -350,9 +350,11 @@ Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-1.md` (133
 Movement, step MV-2, session 1 (the simulator and the body model; Opus, high; no live run). Worktree
 .claude/worktrees/movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
 
-FIRST merge two finished branches into movement-build, both tried and clean: utility-build (the approved Rest step's
-tools and two game rules the simulator needs: docs/game_rules.md B2, a hit on a rope does not throw us off, and C4, a
-mob's hop is 78 px) and pet-tag (the pet's name tag no longer taken for ours). Their tests green, then push.
+DONE ALREADY by a session stopped on 2026-12-24, not to be redone: utility-build and pet-tag are merged in (3ce1a48; the
+suite was not run on the merge by the manager: run it before you build). Hunt 2's kept replay is complete, all 55,347
+frames: F:/dev/maple-corpus/work/20261224_094232_card#0/track/. A start on step 2 is on the branch mv2-1-body: config
+`Body` and tests/test_body.py (567 lines) for a neuro/nav/body.py that was never written. FIRST take it back with
+git cherry-pick -n mv2-1-body and check its numbers against docs/game_rules.md and the evidence before you build on it.
 
 READ PLAN-movement.md: the status block, "Decisions in force", "Words", V8, the stop rules, "The amendment of 2026-12-23"
 (sections 4, 9 and 11, and in section 8 MV-2's first line), MV-2's row, and in the evidence only "G. Our position
@@ -367,8 +369,7 @@ WHERE IT STANDS. MV-1's live run failed the simulator's exam: 5 of 10 measures i
 map held fewer mobs than the simulator puts there. The user's word: "simulator not passed until mv-2".
 
 BUILD, in this order, tests first, each seen failing:
-1. Hunt 2's recording (20261224_094232_card#0) as a kept replay in a folder of its own (tools/perc/card/carddump.py; ask
-   the user that the GPU is free). On it the census of the map's mobs, by the method of N5's census (evidence "B"); for
+1. On hunt 2's kept replay (made: above), the census of the map's mobs, by the method of N5's census (evidence "B"); for
    hunt 1, not recorded, from its log's tracks. Why the map held fewer: say it if found, else that it is not known.
 2. nav/body.py with tools/nav/replay_body.py: every number a rule of the game in config `Body` with its line in
    docs/game_rules.md, or a fact of the character (M2); fitted on REF's first half only (M8). Then the body's own exam on
