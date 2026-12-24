@@ -12,14 +12,13 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
-from rest_s_lib import MCW, load  # noqa: E402
-
 from neuro.brain.utility import safe  # noqa: E402
 from neuro.brain.utility.places import Places  # noqa: E402
 from neuro.brain.utility.way import Roads  # noqa: E402
 from neuro.config import Config, Nav  # noqa: E402
 from neuro.track import facts as F  # noqa: E402
 from neuro.track.graph import Graph  # noqa: E402
+from rest_s_lib import MCW, load  # noqa: E402  (after this checkout's own neuro: it puts another first on the path)
 
 H = Path(r"F:\dev\maple-corpus\work\utility-plan\rest\h")
 OUT = Path(r"F:\dev\maple-corpus\work\utility-plan\step5")
