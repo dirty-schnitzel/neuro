@@ -76,6 +76,10 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   20) / 100 px/s - Classic World adds 20 to the Speed stat inside - so **150 px/s at Speed 100**, 1.25 px/s a
   point, **200 px/s at the cap 140**. Speed 100 here walks like v83's 120. RU's force and drag below keep their
   shape; only the top speed moves. Agrees with our fitted jump (A3).
+- **RU's push and drag hold on Classic World** (the body model's `Body.walk_force` 1400 and `Body.walk_drag` 800 px/s^2: gap to the tracker
+  while walking p50 0.4-0.9 px on six captures and two characters, PLAN-movement G), in a swing the drag alone. **A walk key from rest pushes
+  from the moment a jump key would have taken off** (0 ms after it, -12..+16) and for as long as it was held (132 taps on nine captures;
+  `...\movement-plan\review\physics-check\taps.txt`).
 - **RU (original client) (v83, replaced for the top speed):** holding left or right pushes with `walkForce` 1400 px/s^2 until the top speed
   `walkSpeed` 125 px/s x the speed stat; with no key held the character slows by `walkDrag` 800 px/s^2. The speed
   stat is clamped to 80-140 % (so top speed 100-175 px/s). Reaching 125 px/s takes 0.089 s; stopping from it takes
@@ -95,6 +99,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   our own walk speed from the bank's feet tracks would settle it). The speed stat is **missing**.
 
 ### A2. Slopes
+- **The body model walks at the walk speed ALONG the foothold** (its sideways part x 1 / sqrt(1 + slope^2)), and across a floor's end onto
+  another floor within `Body.same_px` 4 px of its height (PLAN-movement G; no case of a taller step walked up).
 - **RU:** walking works on the speed along the foothold; the push is scaled by 1 +/- slant^2 (more downhill, less
   uphill). A foothold steeper than `walkSlant` 0.9 cannot be stood on: the character slides (`slipForce` 600
   px/s^2, `slipSpeed` 120 px/s are the Physics.img fields for it; RU names the 0.9 threshold but not how the slide
@@ -124,8 +130,13 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: `nav/sim.py:13, 65-66` take-off 555 - **same** as RU. Sideways: `sim.py:18-19` multiplies the speed by
   155/125 at take-off (`config.py:105` `Nav.jump_vx 155`, calibrated on footage) - **differs** from RU's cap at the
   walking speed (question 1). The jump stat is **missing**.
+- **The body model's (PLAN-movement MV-2, config `Body`; the character's own speeds are the registry's):** the kick is `Body.kick` 0.8 x the walk
+  speed (RU's rule; the user's 1,551 moves on five captures); the side that counts is the one down `Body.kick_s` 0.0225 s after the jump key
+  (measured: PLAN-damage D-6, 495 standing jumps, leave-one-capture-out 0.0225-0.025). **A jump key in a swing is lost, though it stays down -
+  but for the swing's last `Body.swing_late_s` 0.020 s**: there the game took it 12 times of 14, earlier 0 of 13 (N5; `tools/nav/mv_g2_free.py`).
 
 ### A4. In the air: control, gravity, the fall-speed cap
+- **Measured (PLAN-movement G, six captures):** no air control (1 px/s, n 24), the fall's cap `Body.fall_cap` 670 px/s as RU's.
 - **RU:** gravity `gravityAcc` 2000 px/s^2 down, up to `fallSpeed` 670 px/s (reached 0.335 s after the peak, 112
   px below it). A held direction accelerates at 2 x `floatDrag2` = 200 px/s^2 toward
   (`walkSpeed` / `walkForce`) x `floatDrag2` = 8.9 px/s - so from a standing jump a direction key moves us
@@ -156,6 +167,10 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   (the backward jump-shot's cut and draws, `tools/brain/style_fit.py`, `neuro/motor/library.py`).
 
 ### A5. Landing, stopping, turning
+- **A landing keeps `Body.land_keep` 0.44 of the sideways speed on level ground - measured** (p10 / p50 / p90 0.38 / 0.44 / 0.53, n 156, Ant
+  Tunnel IV; PLAN-movement, K4's G). On a slope it is simply uncertain: 0.57 downhill, 0 to 0.40 uphill, spreads of 0 to 0.95 (n 51).
+- **A jump key held through a landing jumps again only when it has been down `Body.rejump_s` 0.4 s or more:** down 0.5 s or more 8 of 8,
+  under 0.2 s 1 of 19 (REF, K1, K2; `tools/nav/mv_g2_rejump.py`; long holds again on K3 and K4, 10 of 10).
 - **HC:** we land when the fall crosses the foothold under us (`FootholdTree.cpp:121-138`); on landing the state
   becomes stand, or lying down if down is held with no direction (`PlayerStates.cpp:229-237`). Facing follows the
   direction key at once, **except during an attack: direction and stance are frozen until the attack animation
@@ -164,6 +179,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
 
 ### A6. Dropping through a platform (down + jump)
+- **A drop begins with a hop of `Body.drop_hop_px` 10.5 px up and no sideways speed - measured** (PLAN-movement G, REF's first half; HC,
+  replaced: from speed 0). The floor under us at most `Body.drop_deep_px` 600 px down (HC's, below; no case on footage).
 - **HC:** allowed when another foothold lies under the one we stand on and **less than 600 px below it**
   (`FootholdTree.cpp:205-221`, the flag `enablejd`). Pressing jump with down held, while walking or lying down,
   moves the feet 1 px under the platform and starts a fall from speed 0 (`PlayerStates.cpp:154-160, 246-257`).
@@ -196,7 +213,16 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
     leaving a rope by a jump or off its end) is refuted for the top exit and for the down grab, and **neither
     shown nor refuted for an up grab after a leap** (`tools/nav/mv_e2_regrab.py`). **The user, 2026-12-23:
     "ropes can be picked up immediately after leaping off"** - their word, still no case on footage.
-  - **A jump key within 0.05 s of climbing out at a rope's top is lost.**
+  - **A jump key within 0.05 s of climbing out at a rope's top is lost** (5 of 5; `Body.rope_top_s` 0.06), and the feet stand there
+    `Body.rope_stand_s` 0.033 s before they walk (seen 0.10-0.12 s until they are 2 px off: REF, K1, K2; `tools/nav/mv_g2_top.py`).
+  - **The body model's reach** (`tools/nav/mv_g2_reach.py`, six captures): in the air a rope ahead of the flight is caught `Body.rope_ahead_px`
+    24 px off (seen to 24-29), one already behind it `Body.rope_behind_px` 19 px (nothing further on any capture; 15-25 px cannot be told),
+    standing `Body.rope_ground_px` 22 px; the pull onto it is `Body.rope_pull` 700 px/s. In height: the point `Body.rope_hand_px` 5 px over our
+    feet (with down: under them) between its ends (HC's), and in the air the feet at most `Body.rope_low_px` under its lower end; standing, up
+    takes a rope that hangs down to `Body.rope_up_px` 16 px over our feet.
+  - **A leap off a rope:** `Body.leap_up` 0.5 x the jump speed up, `Body.leap_side` 1.3 x the walk speed sideways (RU's, below; the user's
+    moves agree: PLAN-movement G).
+  - **A buff cast on a rope holds the climb** while it runs (K3 10 casts, K4 4 of 4).
 - **Climbing speed: Speed + 20 px/s (MW) - confirmed by the footage:** 121.2 px/s without Haste and 130.4 with it
   (the facts: 120 and 130; `tools/nav/mv_e_moves.py`), and 1.01 / 0.99 / 0.99 of the facts' value on three
   captures (n 94 / 43 / 57, `mv_e2_tables.py`). 120 at Speed 100, 160 at the cap, ladders the same, Haste counts.
@@ -223,6 +249,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: `nav/sim.py:78` (down held = no walking) - **same** as far as it goes.
 
 ### A9. Map edges
+- The body model holds a flight `Body.side_px` 25 px inside the outermost footholds (HC's, below): without it a mob's throw carried us out
+  of the map in the arena. **The client's 25 px stubs under a floor's ends stop nothing** (the user flies through them: PLAN-movement, F on
+  N5); a wall that rises over a floor's end does.
 - **HC:** we cannot walk past x = (leftmost foothold x of the map) + 25 or (rightmost) - 25, and not through a
   wall (a vertical foothold) that overlaps the 50 px above our feet; y is clamped to (top foothold - 300) ..
   (bottom foothold + 100). Source: `Gameplay/Physics/FootholdTree.cpp:91-92, 97-147, 243-277`.
@@ -258,6 +287,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: nothing computes it; we read our HP from the HUD - **missing** (needed by the engine only).
 
 ### B2. The knockback
+- **Measured** (PLAN-damage 1: 13 captures, 6 bot runs; PLAN-movement G): the throw is `Body.throw_px_s` 264 px/s sideways, away from the mob
+  (81 of 117; the rest not explained), `Body.throw_up_px` 19 px up, `Body.throw_held` a third of the sideways part with a walk key held against
+  it - about 75 px in 0.28 s, from the ground and from the air alike. (HC, replaced: below.)
 - **HC:** on a hit that did damage, unless we are on a rope / ladder or dead, and unless the Stance chance
   (Iron Will's `prop` in CW) saves us: sideways speed is set to **1.5 px/tick = 187.5 px/s away from the mob**
   (left if the mob's x is greater than ours) and an upward push of 3.5 px/tick = 437.5 px/s is applied. With

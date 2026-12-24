@@ -645,9 +645,62 @@ class MotorCheck:
 
 
 @dataclass
+class Body:
+    """OUR BODY'S RULES (neuro/nav/body.py; PLAN-movement V8): the game's, the same for every character - each with its line in
+    docs/game_rules.md, where it was measured and on what (its section is named here). What is the CHARACTER's - the walk,
+    climb and jump speeds, with the gravity - comes from the facts registry (`body.motion_of`), never from here."""
+    walk_force: float = 1400.0      # px/s^2: a walk key pushes (A1) ...
+    walk_drag: float = 800.0        # ... and with none, or in a swing, the body slows (A1)
+    fall_cap: float = 670.0         # px/s (A4)
+    kick: float = 0.8               # x the walk speed: what a side held at the jump adds, the walk speed at most (A3)
+    kick_s: float = 0.0225          # s after the jump key: the keys down THEN are the jump's (A3)
+    land_keep: float = 0.44         # x the sideways speed: kept at a landing on level ground (A5)
+    rejump_s: float = 0.4           # s: a jump key down at a landing jumps again when it has been down this long (A5)
+    swing_late_s: float = 0.020     # s: a jump key in a swing is lost, but for the swing's last ... (A3)
+    drop_hop_px: float = 10.5       # px up: down + jump begins with a small hop, no sideways speed (A6)
+    drop_deep_px: float = 600.0     # px: the next floor under us at most this far down (A6)
+    same_px: float = 4.0            # px: a floor's end this near another floor's height is walked across (A2)
+    side_px: float = 25.0           # px inside the map's outermost footholds: a flight is held there (A9)
+    rope_ahead_px: float = 24.0     # px: in the air a rope still ahead of us is caught this far off (A7) ...
+    rope_behind_px: float = 19.0    # ... one already behind us (A7)
+    rope_ground_px: float = 22.0    # ... standing (A7)
+    rope_hand_px: float = 5.0       # px over our feet: that point must be under the rope's top end (A7)
+    rope_low_px: float = 0.5        # px: in the air our feet are at most this far under its lower end (A7)
+    rope_up_px: float = 16.0        # px over our feet: standing, up takes a rope that hangs down to there (A7)
+    rope_pull: float = 700.0        # px/s: the pull onto the rope (A7)
+    rope_top_s: float = 0.06        # s after climbing out at a rope's top in which a jump key is lost (A7) ...
+    rope_stand_s: float = 0.033     # ... and a walk key moves nothing (A7)
+    leap_side: float = 1.3          # x the walk speed: a leap off a rope, sideways (A7) ...
+    leap_up: float = 0.5            # x the jump speed: ... and up (A7)
+    throw_px_s: float = 264.0       # px/s: a mob's hit throws us sideways, away from it (B2) ...
+    throw_up_px: float = 19.0       # ... px up (B2) ...
+    throw_held: float = 1 / 3       # ... x the sideways speed with a walk key held against it (B2)
+    # ---- the model's own, no rule of the game (body.OURS) ----
+    step_s: float = 0.0085          # s: the longest step; a key, a swing's end, a landing and a jump's top cut it
+    unsure_px: tuple = (15.0, 25.0)  # px a rope is behind us: whether it is caught there cannot be told (six captures: nothing
+                                    # beyond 19 px behind, and no clean limit): the forecast says "unsure"
+    spread_s: float = 0.028         # s: beside the tracker three copies run, the keys this much earlier and later in two of them
+                                    # (the delay believed 13-15 ms wrong then costs nearly no false flag: "G again")
+    flag_px: float = 10.0           # px: a flag = the nearest copy further off than this ...
+    flag_looks: int = 2             # ... on this many looks running (8 px doubles the false flags)
+    seat_looks: int = 4             # looks, all in one state: the body is taken from the picture by them ...
+    seat_s: float = 0.25            # ... seen within this many seconds
+    blind_s: float = 0.3            # s hidden: after more the next sightings seat the body again, no flag
+    hidden_s: float = 1.0           # s hidden with no change of HP: up to here the model's place is ours (89-95 % of holes)
+    pull: float = 0.25              # x the gap a look: the copies are drawn to the picture
+    pull_v: float = 4.0             # 1/s: ... and a flight's sideways speed by it
+    feet_px: float = 1.0            # px: the tag reader puts our feet this far under the floor
+    delay_n: int = 20               # the key-to-picture delay = the median of the run's last this many level jumps
+    delay_rms_px: float = 1.5       # px: a level jump counts when its parabola fits this well ...
+    delay_looks: float = 0.7        # ... and this share of the flight's looks saw us
+    delay_most_s: float = 0.25      # s: a take-off later than this after the key is not that key's
+
+
+@dataclass
 class Config:
     check: MotorCheck = field(default_factory=MotorCheck)
     motor: Motor = field(default_factory=Motor)
+    body: Body = field(default_factory=Body)
     keys: Keys = field(default_factory=Keys)
     perception: Perception = field(default_factory=Perception)
     safety: Safety = field(default_factory=Safety)
