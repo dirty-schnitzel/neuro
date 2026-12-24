@@ -575,6 +575,19 @@ class Utility:
                                     # a rest goes with its length as loosely as the user's (rho 0.56; theirs 0.46)
     rest_play_s: float = 80.0       # ... and never before this much play since the last one, waits not counted (the user's
                                     # shortest: 81.5 s, n 19)
+    rest_late_s: float = 120.0      # due and no lull this long: urgent, at the next yield point (6 of the user's 27 began with a
+                                    # mob in reach)
+    rest_near_s: float = 8.0        # the places this many seconds away or less are near: one of them is taken (the user's way:
+                                    # 4.0 s p50, 18 at most) ...
+    rest_hop_s: float = 4.0         # ... a place hops reach costs this much more (a first value: PLAN-utility B10)
+    rest_tries: int = 3             # tries at one place ...
+    rest_way_s: float = 20.0        # ... and seconds, before it is left for this rest (a far one: twice its foretold seconds)
+    rest_places: int = 2            # places tried in one rest before it is given up ...
+    rest_again_s: float = 80.0      # ... and asked for again this much later
+    rest_hit_s: float = 0.6         # a hit's HP number comes 0.42 s after it (N5): one shown this soon is the climb's
+    limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point
+    limit_way_s: float = 20.0       # the last rest: the cheapest safe place within this
+    limit_still_s: tuple = (5.0, 30.0)  # ... still for this long, then the game is exited (the user, 2026-12-24: "5-30 secs")
     rest_test_play_s: tuple = (40.0, 70.0)  # `--rest-test`: the play before each ...
     rest_test_s: tuple = (10.0, 25.0)   # ... and its length
 

@@ -21,6 +21,7 @@ import numpy as np
 
 LEVEL = 3                       # px: an end this near another floor's surface is joined level to it
 STEP = 5                        # px: a floor is looked at this finely
+BOX = (30, 60, 0)               # the body of a kind whose files give none
 
 
 class Place(NamedTuple):
@@ -67,6 +68,9 @@ class _Map:
     def _fact(self, kind: int, name: str):
         return self.f.get(f"mob.{kind}.{name}")
 
+    def _box(self, kind: int) -> tuple:
+        return self._fact(kind, "walk_box") or BOX
+
     def _y(self, floor: int, x: float) -> float:
         return float(np.interp(x, *self.line[floor]))
 
@@ -81,7 +85,7 @@ class _Map:
         for k, x, y, n in zip(g.spawn_kind.tolist(), g.spawn_x.tolist(), g.spawn_y.tolist(), g.spawn_node.tolist()):
             if self._fact(k, "fly"):
                 self.flown = True
-            elif not self._fact(k, "walks") and not self._fact(k, "jump"):
+            elif self._fact(k, "walks") is False and not self._fact(k, "jump"):
                 self.fixed.append((k, x, y))
             elif n > 0:
                 self.on[n].add(k)
@@ -137,7 +141,7 @@ class _Map:
         walk, hopped = [], []
         for f, ks in self.on.items():
             for k in ks:
-                half, top, foot = self._fact(k, "walk_box")
+                half, top, foot = self._box(k)
                 s = self._span(f, x - half, x + half)
                 if s:
                     walk.append((s[0] - top - m, s[1] - foot + body + m))
@@ -150,7 +154,7 @@ class _Map:
                 hopped += [(self._y(f, end) - hop - top - m, fall + body + m) for end, side, fall in self.ends[f]
                            if -half <= (x - end) * side <= drift + half]
         for k, at, y in self.fixed:
-            half, top, foot = self._fact(k, "walk_box") or (30, 60, 0)
+            half, top, foot = self._box(k)
             if abs(x - at) <= half:
                 walk.append((y - top - m, y - foot + body + m))
         return walk, hopped
