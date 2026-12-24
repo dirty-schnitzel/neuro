@@ -972,9 +972,9 @@ G11.2 MET (48 of 48 spliced losses back, 0.00 / 0.03 / 1.00 s min / p50 / max; b
 frames with the hole off the window (51 in a drag, 7 below). Found, not fixed: the quickslot panel collapsed or expanded is taken for a moved
 window (the hole 20 px off for 0.75 s).
 
-### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f; pushed); G5.2 and G5.6 MET; G5.5 to be measured again on a quiet machine; G5.4 and G5.3's live number wait for the live run
+### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f; pushed); G5.2, G5.5 and G5.6 MET; G5.4 and G5.3's live number wait for the live run
 Base: `movement-build` b69b2ba merged in (e316fec, no conflict). Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step5c\`
-(`base\`, `new\`, `same.txt` G5.6; `g52.json`; `delay_1\` + `delay_1.txt` G5.5's first run; `suite\`). Tool, its docstring
+(`base\`, `new\`, `same.txt` G5.6; `g52.json`; `delay_1\`, `delay_2\` + their `.txt` G5.5's two runs; `suite\`). Tool, its docstring
 the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
 - **What was built.** The bot's side: `neuro/dash/draw.py`, `timings.draw` of every look = the mobs' boxes (the client's own
   `lt` / `rb` of the pose each was last seen in, as the approved mock-up's; seen / remembered / dying), us and the side we
@@ -1005,7 +1005,12 @@ the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
 - **The trail (G5.4's number, on the replay):** a look's frame -> its boxes on the screen 48.8 / 74.8 / 87.8 ms (p50 / p99 /
   max, 1,236 looks; the test hook's extra work in it), without the hook 45.7 / 60.4 ms: the look's own ~27 ms, the
   dashboard's 16 ms poll, the wait for the next picture. A walking character's boxes are ~7 px behind.
-- **G5.5, first run (2026-12-25 00:06, `delay_1`), MISSED on two rows, its condition not given:** 5 x 36 s an arm, in turn,
+- **G5.5 MET (2026-12-25 01:08, `delay_2`; no other session computing, the drawing code as in the first run):** 5 x 36 s an
+  arm, in turn, 10,650 frames an arm; every layer off -> on: p50 3.96 -> 2.55 ms (<= +0.5), p99 9.00 -> 9.00 (<= +1), passed over
+  1 -> 1. Up to Present's return 1.19 / 4.59 -> 1.21 / 4.57 ms p50 / p99; the dashboard 13.4 -> 14.2 % of one core. The boxes do
+  not make the picture faster: the off arm's p50 ran from 2.8 to 5.1 ms between its rounds (Windows' putting the screen
+  together), the on arm's from 2.46 to 2.63.
+- **G5.5, first run (00:06, `delay_1`), MISSED on two rows, its condition not given:** the same command,
   10,650 frames an arm; every layer off -> on: p50 3.42 -> 4.14 ms (+0.72; <= +0.5), p99 15.43 -> 15.94 (+0.50; <= +1), passed
   over 22 -> 40 (no more). Another session's jobs ran beside it (a whole pytest, 3 simulator processes), so the GPU was not
   alone; the off arm's own p50 ran from 2.5 to 4.7 ms between its rounds, the desktop was updated 88-150 times a second (step
@@ -1015,10 +1020,9 @@ the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
   The whole suite in four parts side by side: green but for `test_window.py`'s moved and resized window (15 of 16 ticks late
   under that load); alone 3 of 3 green, and b69b2ba fails the first of them too (1 of 3, side by side). `bot speed` 17.9 ms a
   tick under that load: not comparable, no perception or brain code changed.
-- **Left:** 1. G5.5 again, the machine quiet (no other session computing), the same command: `gate_boxes.py delay
-  runs\card_hunt\20261224_172032_card_hunt_2_draw --seconds 36 --rounds 5` (~9 minutes, the dashboard on the FHD monitor).
-  2. The live run: `neuro play`, Neuralz, ~5 minutes with a recording (Record), the Overlay's layers on; the user's eye (G5.4);
-  then `gate_boxes.py read RUN` (G5.3, the list against the record's other fields) and `g52 RUN --card STAY`.
+- **Left:** the live run: `neuro play --measure F:\dev\maple-corpus\work\dashboard-plan\step5c\live_measure.json`, Neuralz, ~5 minutes with a recording (Record), the Overlay's layers on; the user's eye (G5.4);
+  then `gate_boxes.py read RUN --measure FILE` (G5.3, G5.4's trail, the list against the record's other fields) and `g52 RUN
+  --card STAY`.
 - **Found, not fixed:** `paths_common.py`'s background recording (`20261219_002302_card`) had been filed away: gate_6a's
   `delay` and `picture` could not start; now `20261219_002407_card`. On the picture of the replayer without `--card`, and in
   local mode, no boxes are drawn (Qt paints that picture).
