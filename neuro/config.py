@@ -565,6 +565,18 @@ class Utility:
     rest_drift_px: float = 65.0     # ... and how far aside it goes in one, off an open end too
     rest_rope_px: float = 20.0      # a piece of a rope this long is a resting place; shorter, a climb does not stop in it
     rest_floor_px: float = 40.0     # ... and this much of a floor nobody stands on
+    rest: bool = True               # `--no-rest`: no rests; the hunt's limit holds all the same
+    rest_test: bool = False         # `--rest-test`, for the live check only: short rests, often (the two spans below)
+    rest_share: tuple = (0.05, 0.09)    # the share of a hunt that is rest (the user, 2026-12-24: "a changing rate between
+                                    # 5-9%, to model a more focused player"), drawn ...
+    rest_share_s: tuple = (1800.0, 3600.0)  # ... and drawn again this often
+    rest_length_s: tuple = (8.0, 90.0)  # a rest's length: the user's shortest; the cap (the user, 2026-12-10), kept
+    rest_early: tuple = (0.3, 1.7)  # a rest is due when the bank holds this much of its length, drawn a rest: the play before
+                                    # a rest goes with its length as loosely as the user's (rho 0.56; theirs 0.46)
+    rest_play_s: float = 80.0       # ... and never before this much play since the last one, waits not counted (the user's
+                                    # shortest: 81.5 s, n 19)
+    rest_test_play_s: tuple = (40.0, 70.0)  # `--rest-test`: the play before each ...
+    rest_test_s: tuple = (10.0, 25.0)   # ... and its length
 
 
 @dataclass

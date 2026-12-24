@@ -59,6 +59,12 @@ file, which is a merge of two dicts once both exist.
                    number, a place on the side they last moved to, a place they cast from within `fresh_s` (negative)
                  fresh_s: "within the last ..."; margin_s [lo, hi]: how many seconds of travel another place must be
                    better by to be gone to instead (decided, V3: the potion's own scale of tier 1)
+    rest         (step 5, B10; None in a file fitted before it - the Rest goal then does not exist) - `tools/brain/
+                 rest_fit.py` writes it from the user's 27 rests:
+                 length_ln [mean, sd] of ln(a rest's seconds): the lengths are drawn from that lognormal, drawn again
+                   when outside config `rest_length_s`
+                 top_px: how far under the rope's top the user's feet hung, px, sorted
+                 cheapest: how often the cheapest of the near places is taken, else the second
 Units: shares of the HP / MP max, seconds, fractions of the reach - none holds a character (PLAN-motor E7).
 """
 import json
@@ -90,6 +96,7 @@ class Style:
     combat: dict | None = field(default=None, compare=False)
     buff: dict | None = field(default=None, compare=False)
     where: dict | None = field(default=None, compare=False)
+    rest: dict | None = field(default=None, compare=False)
     _habit: dict = field(default_factory=dict, compare=False, repr=False)
 
     def tau(self, goal: str, rho: float = 0.0) -> float:
@@ -210,12 +217,22 @@ def parse(d: dict, path: Path | None = None) -> Style:
         h = _need(place, "habit_s", ww, dict)
         place = {"habit_s": {k: float(_need(h, k, ww + ".habit_s", (int, float))) for k in ("seen", "number", "onward", "fresh")},
                  "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww)}
+    rest = d.get("rest")
+    if rest is not None:
+        rw = where + " rest"
+        ln, px = _need(rest, "length_ln", rw, list), _need(rest, "top_px", rw, list)
+        if len(ln) != 2 or not all(isinstance(x, (int, float)) for x in ln) or ln[1] <= 0:
+            raise StyleError(f"{rw}: `length_ln` = {ln!r} is not [mean, deviation]")
+        if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
+            raise StyleError(f"{rw}: `top_px` is not a list of distances, px")
+        rest = {"length_ln": (float(ln[0]), float(ln[1])), "top_px": sorted(float(x) for x in px),
+                "cheapest": float(_need(rest, "cheapest", rw, (int, float)))}
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:
         raise StyleError(f"{where}: `likeness` = {like} is not 0..1")
     return Style(str(_need(d, "name", where, str)), like, _range(t1, "margin_s", where + " tier1"),
                  _range(t1, "stay_s", where + " tier1"), potion, dict(d.get("choice") or {}),
-                 tuple(d.get("rho") or ()), path, d, combat, buff, place)
+                 tuple(d.get("rho") or ()), path, d, combat, buff, place, rest)
 
 
 def path_of(name) -> Path:
