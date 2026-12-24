@@ -376,6 +376,11 @@ class Track:
     body_settled: int = 30          # a pet / player track with this many alone body readings is not asked again
                                     # (the ms: the body question costs ~0.4 ms a frame live - step 4b try 2)
     ours_list_s: float = 2.0        # our tag taken from the tag list only this long after our own tag was last found
+    ours_edge: float = 2.0          # px: ... and only by an edge this near where our own motion puts that edge of our tag
+                                    # (measured 2026-12-24 on K1-K4 and N5: 93 of the 212 right boxes of our width or
+                                    # less are, and 2 of the 103 wrong ones; at 4 px 102 and 9)
+    ours_v_s: tuple = (0.05, 0.12)  # s: our sideways speed for it = over the exact sightings of the last 0.12 s, 0.05 s
+                                    # of them at least
     mob_tag_n: int = 20             # a mob kind's own tag ("Lv. N name") box is known after this many sightings
     log_rows: tuple = (602, 14, 6, 1363, 1369, 1000)   # the message log's tag boxes: first row's top y, pitch, rows,
                                     # right edge range, the x a line's centre is right of (fixed on the screen)

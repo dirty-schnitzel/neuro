@@ -2645,6 +2645,47 @@ the one frame. Then step 4 (trace + the sheet) and spawns.py.
   speed 15.6 ms a tick (the part list's `spawns` 0.1 rounded; `fit` alone 7.1 against 6.8 earlier: the machine) -
   unchanged within noise.
 
+### The pet's tag taken for ours (2026-12-24, branch `pet-tag` off `movement-build` 93f5f06): fixed; the gate MET
+
+**The fault.** With our own tag hidden, `OurTag.find` took a box of the tag list "by the edge that kept its place" within
+16 px. Graded against the body model on K1-K4 and N5 (PLAN-movement's recordings), 754 of its 1,251 graded boxes were more
+than 10 px off. By eye on sheets of K1-K4 the wrong ones are: the pet's whole tag, up to a floor away (most); another
+player's or a guild's tag; our tag and the pet's drawn over each other, read as one box; a piece of the pet's tag, or the
+middle of ours between a ladder's rails.
+
+**The rule now** (`track/us.py`, its docstring; config `ours_edge`, `ours_v_s`): a box wider than our tag is never ours; one
+of our width or less is ours only when its left or right edge is within 2 px of where our own motion (the last exact
+place + the speed of the last 0.12 s) puts that edge; no speed known, no place. No name, no character's number. Within
+2 px are 93 of the 212 right boxes of our width or less, and 2 of the 103 wrong ones (at 4 px: 102 and 9).
+
+| | N5 | K1 | K2 | K3 | K4 |
+|---|---|---|---|---|---|
+| false flags a minute, the tracker's place, before | 2.60 | 8.95 | 7.48 | 7.01 | 2.52 |
+| **after** (gate: at most 3.0; N5 no more than 2.60) | **2.60** | **0.91** | **1.86** | **1.60** | **1.88** |
+| after, the finder fed 30 looks a second | 2.60 | 0.91 | 1.86 | 1.66 | 1.88 |
+| the perceiver's place | 2.60 | 0.91 | 1.72 | 1.66 | 1.88 |
+| list sightings graded, wrong: before | 9 of 35 | 369 of 432 | 187 of 333 | 153 of 238 | 36 of 213 |
+| ... after | 0 of 20 | 0 of 5 | 3 of 34 | 0 of 38 | 0 of 4 |
+| right ones before, now lost | 6 of 26 (23 %) | 58 of 63 (92 %) | 116 of 146 (79 %) | 51 of 85 (60 %) | 173 of 177 (98 %) |
+| our place known, share of frames | .9749 -> .9741 | .9555 -> .9385 | .9492 -> .9326 | .8853 -> .8688 | .9944 -> .9885 |
+
+**The price: 404 of the 497 right list sightings are lost (81 %)**; 285 of them were WIDER boxes, with another's tag in the
+box (on K4 mostly the pet's tag lying over ours: right because it stood on us). With a pet the list now adds almost nothing
+to the exact tag. Only sightings followed by an exact one within 0.3 s are graded (the review's rule); longer holes are not.
+
+**Its side effect, found and fixed:** a pet's tag over our hidden one was no longer called ours, so the body over it - ours -
+made the pet a "player" (K4: 10 more new players in 6.7 minutes). `Us.near` (where our hidden tag must be) now goes to
+`Players`: a tag there is not alone and teaches nothing. New players on 6.7 minutes of each of K1-K4: 277 before, 274 after.
+**Left:** a player's track already known is seen within 30 px of our hidden tag on 83 frames (10 before) of 6,479 - not
+looked into; K2's 3 wrong boxes (2 moments): a cut piece of the pet's tag 51-55 px under us in the air.
+
+**Checks:** the tracker's tests green, the new ones seen failing first; the suite without the speed test 1,715 passed, 5
+failed on a loaded machine: 2 pass alone, 3 fail the same on 93f5f06 (`test_dash_play.py` ..._killed_at_exit_after_2_s,
+`test_window.py` ..._moved_window_..., ..._wrong_size_...). **Bot speed: not moved** - tick 20.7 ms (baseline 18.4); in turns
+with 93f5f06: 20.4 / 21.4 before, 20.9 / 20.3 after. Not run live. The measure: `tools/perc/track/ourtag_check.py`
+(~45 s), the sheets `ourtag_sheet.py`; `F:\dev\maple-corpus\work\track-plan\pet-tag\`. PLAN-movement's MV-3 merges the branch.
+Before the worktree is removed: its `assets/scene` is a junction to the main folder's - take the junction away first (`rmdir`).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
 2. The real code cannot reproduce a prototype's number from the same kept replay within tolerance: stop - it is
