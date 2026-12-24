@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-24 (step 5 written again by a planner session; the rest of the block as of 2026-12-23)
-- **Now:** step 3 is replaced by PLAN-movement's MV-1 to MV-5 (APPROVED 2026-12-23; home `movement-build`, its own manager); MV-1 runs there. **Step 5 (Rest and the hunt's time limit) is written again and APPROVED by the user 2026-12-24; nothing built yet**
+- **Updated:** 2026-12-24 18:30
+- **Now:** step 5 (Rest and the hunt's time limit; written again, APPROVED 2026-12-24) waits for PLAN-movement's MV-2, first session; nothing built. Step 3 = PLAN-movement's MV-1 to MV-5 (home `movement-build`, its own manager): MV-1 closed 2026-12-24
 - **Running:** nobody
-- **Waiting on the user:** 1. Step 2's open-loop rows 1-3 were to be graded again "with step 3" (answer 1 (b), 2026-12-11) and PLAN-movement takes it nowhere: graded after MV-4 and reported, not gated (the manager's recommendation), or dropped. 2. (step 5's recording of the exit is in, 2026-12-24) 3. Step 3a's question: MP +150 twice with no key of ours - a pet's potion? (PLAN-movement asks about Beeperz's pet too.) 4. Six small decisions of the offline pass, none blocking. 5. The Delinquent Rudolph: a tracker session, or its hits apart
-- **Blocked by:** step 5 (Rest): MV-1 and MV-2's first session closed; the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
-- **Needs:** nothing
-- **Next:** MV-1 (PLAN-movement), MV-2's first session, then step 5 (Rest; Opus, high; "Session prompts") beside MV-2's second, MV-3, MV-4, MV-5, then the live 2b-2 and 2c, 6, 7, and step 4 (Loot) last
-- **Touches other plans:** PLAN-movement builds on this branch's brain (`movement-build` is off `utility-build`): `combat.py`'s options, B3 / B5 / B6, MV-4 part c's refit of the habit with this manager, the Buff goal's lull and the rebuild of its links when Haste starts or ends. **Step 5 (approved 2026-12-24) asks PLAN-movement for** (nothing is changed there yet: its manager's to write in): `linger` without the hang on a rope, so MV-4 part (d) is pacing, changing and standing (the long hangs on K4 are rests and chat: without them the user stands or hangs about 31 % of the empty time by calculation, not 41 %); MV-3's mover to take a rope and a height as its goal and to pass step 5's tests; the exam to leave out the ticks of the goal `rest`; `--no-rest` in MV-3's and MV-4's gated hunts, rests on in MV-5; step 5's 12 live minutes inside MV-3's live session; stop rule M5 not to count the way to a resting place or to the limit's last one. **PLAN-tracker:** Dark Sight's icon. **PLAN-card-hunt:** the planned end; found, not fixed: after a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over. PLAN-damage and PLAN-dashboard change the same brain code; a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (trial merge 2026-12-19)
+- **Waiting on the user:** 1. Step 2's open-loop rows 1-3, to be graded again "with step 3" (2026-12-11): after MV-4, reported and not gated (recommended), or dropped. 2. A home for two of step 2's carry-overs MV-4 no longer builds ("Decisions in force"): the live 2b-2's list (recommended), or dropped. 3. Six small decisions of the offline pass, none blocking. 4. The Delinquent Rudolph: a tracker session, or its hits apart
+- **Blocked by:** step 5: MV-2's first session closed (it merges this branch into `movement-build`); the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
+- **Needs:** nothing now; step 5's 12 live minutes run inside MV-3's live session
+- **Next:** step 5 (Opus, high; "Session prompts"; worktree `rest-build` off `movement-build`) beside MV-2's second session, merged there before MV-3; after MV-5 the live 2b-2 and 2c, 6, 7, and step 4 (Loot) last
+- **Touches other plans:** PLAN-movement (step 5's requests are written in there, 30539e0; B3 / B5 / B6; MV-4 part c with this manager), PLAN-tracker (Dark Sight's icon reader, step 5), PLAN-card-hunt (`card/hunt.py`: step 5's planned end), PLAN-damage and PLAN-dashboard (the same brain code); a merge into `dev` conflicts only in HANDOFF.md and HISTORY.md (2026-12-19)
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a (reports: `docs/plans/utility/`)
 <!-- /status -->
 
@@ -22,19 +22,19 @@
 - **The hits a kill are measured, not calculated: step 2b-1c, run before PLAN-damage's D-6** (the user, 2026-12-20: "accepted your proposal, measure only on existing recordings no new recordings for this"; "full damage formula can wait"). It replaces the two notes of 2026-12-20 under 2b-2's first item (the calculation from the character file: dropped for now, "the character file would need manual upkeep at every level"). The style's casts-a-kill table stays only the fallback before a kind's first number.
 - **A mob's HP meter is drawn only for mobs we hit ourselves** (the user's game knowledge, 2026-12-20: "No - HP meters are only my own mobs"): another player's damage on a mob cannot be seen before our first hit.
 - **The references from 2026-12-21, after 2b-2's offline pass (the user: "yes" to "fast-forward utility-build to 2b2-offline with all six commits and take the numbers above as the new references"):** the arena on 20 seeds, touches a kill 0.848 / 0.195 / 0.189 (JenkinsJob2 / the reference / the final state), falls 0, early jump keys 0, `stuck` 1 of 60 runs (JenkinsJob2, seed 16: the potion hole on the live 2b-2's list); the open loop 426 / 455 / 325 (a shot or a step 471); the suite 1,417 passed; `bot speed` tick 14.8 ms. They replace D-6's (0.863 / 0.210 / 0.202; 426 / 455 / 330). The arena's game knows the lip (d8af8ce). Report: `docs/plans/utility/step-2b-2-offline.md`.
-- **The order from 2026-12-23 (the user, with PLAN-movement's approval; its "Steps", the last paragraph):** MV-1; then MV-2 and MV-3 with step 5 (Rest) beside them - it touches other files and needs only the rope of `linger`'s hang place (PLAN-movement V6; changed by the user 2026-12-24: after MV-2's first session, beside its second, with its own place to hang); MV-4; MV-5; then the live by-eye 2b-2 and 2c, steps 6 and 7; **step 4 (Loot) last**. It replaces the order of 2026-12-21 (3, 4, 5, then 2b-2: "Do 3-4-5 asap so there is a full gameplay loop").
+- **The order from 2026-12-23 (the user, with PLAN-movement's approval; its "Steps", the last paragraph):** MV-1; MV-2 and MV-3, with step 5 (Rest) beside MV-2's second session, merged before MV-3 (the user, 2026-12-24); MV-4; MV-5; then the live by-eye 2b-2 and 2c, steps 6 and 7; **step 4 (Loot) last**. It replaces the order of 2026-12-21 (3, 4, 5, then 2b-2: "Do 3-4-5 asap so there is a full gameplay loop").
 - **2b-2's offline pass is MERGED into `utility-build` (the user, 2026-12-21, after playing it: "did a little gameplay (no record), the behavior seems improved and very good on perion street corner"; "yes"):** all six commits kept - d8af8ce the arena's lip, c64e692 the landing forecast, 1994207 the gap at a floor's end, c1eb286 the approach chosen again, 5a5266b a star counted until its effect is seen (`Utility.flight_seen_s` 0.122 s), 76d5630 the approach's pool from walks begun beyond the reach. Judged by the user's eye on Perion Street Corner, not recorded; no gate was run live. What it left open: the stub under "Steps 2a-2c".
 - **How an offline pass is run (the user, 2026-12-21; it worked, and can be used again for a list of items that each have a recorded case):** a night branch off `utility-build`; the plan manager starts one agent an item, one after the other, each a general agent with the model set to Opus and the effort to high ("make sure the agents are not fable, opus high instead"), each reading one shared brief (this pass's: `F:\dev\maple-corpus\work\utility-plan\step2b2\offline\BRIEF.md`); an item whose own tests are green is committed even when a row of the arena or the open loop got worse, flagged with its numbers - skipped only when its tests cannot be made green or its case is not what the list says; each item is measured beside what the item before left (the arena on 20 seeds: 3 minutes); a game fact changes only on the user's word; the manager checks each commit, saves each report and writes each entry into the plan; the user plays one `serve` session in the morning and the branch is merged on their word. The branch `2b2-offline` is still on origin, identical to what was merged: deleted on the user's word.
 - **Step 3 is PLAN-movement's MV-1 to MV-5 (the user, 2026-12-21: "a full step 3 + movement rework"; the plan APPROVED 2026-12-23: "Plan approved").** Home `movement-build` (off `utility-build`), its own manager, gates, stop rules M1-M9 and prompts; this file's step 3 row and prompt are gone. What it replaces here (its section "What it replaces in PLAN-utility"; each place below carries a note): step 3's open-loop gate ("the user's next node on >= 50 %") falls - agreement with the user's choices is information, never a gate (M3); B6's `hop` and `wait` -> `go` and `linger` (V3, V6); B3's node worth and Words' "due spawn point" -> V3's two tiers and V4's belief; B6's "Moving: `travel.py` and `moves.py` as they are" holds until MV-3; "Off the area" -> V5 (home at once, the leash as the bound); B5's habit key gains the blows a kill of the target's kind and of the toughest kind in reach (MV-4 part c), and B5's draw in proportion to exp(u) does not apply to `go`. The user's requirements of 2026-12-21 are in PLAN-movement.
 - **What PLAN-movement asks of this plan's other steps (2026-12-23; its "What it replaces"):** step 5 (Rest) was to rest on `linger`'s hang place (V6); as written on 2026-12-24 it finds its own (B10) and `linger` keeps no hang. The Buff goal (3a): no cast while climbing (a cast on a rope holds the climb: V10) - its lull already excludes a move in progress; when Haste starts or ends the links and the seconds between places are rebuilt for the new facts (V9), a move in flight keeping the facts of its take-off - built by MV-2 / MV-3, not here. Step 4 (Loot): the place memory holds the drops seen, and a sweep of drops is a `go` whose worth is the drops' (a character with no pet).
-- **Carried from step 2 to the old step 3, now placed (the manager, 2026-12-23; the old prompt's list):** a shot in a hop to another floor and a shot from a rope = MV-4 parts (a) and (b); the repeat cast at a mob a star in flight will kill and the turn in the last 0.3 s before a cast = the live 2b-2's list. **Open, the user's:** step 2's open-loop rows 1-3 graded whole again on M2 and REF's parts 3 and 6 (`replay_combat.py grade`) - the status block's question 1.
+- **Carried from step 2 to the old step 3, now placed (the manager, 2026-12-23; the old prompt's list):** a shot in a hop to another floor and a shot from a rope were placed in MV-4 parts (a) and (b), **which PLAN-movement's amendment took out of MV-4 (they wait for what its clips show): no home now, the status block's question 2**; the repeat cast at a mob a star in flight will kill and the turn in the last 0.3 s before a cast = the live 2b-2's list. **Open, the user's:** step 2's open-loop rows 1-3 graded whole again on M2 and REF's parts 3 and 6 (`replay_combat.py grade`) - the status block's question 1.
 - **The movement work is based on Beeperz, and live runs on Beeperz are possible (the user, 2026-12-21: "it is lifted, live runs are possible").** It lifts the decision of 2026-12-08 ("Beeperz is only recorded: no live runs"; PLAN-motor.md, DECIDED 2026-12-08, and the note below). Steps 4-6 still name JenkinsJob2 for their live gates: rewritten at their start by the line on the card below.
 - **All live tests and new recordings run through the capture card on the second PC (the user, 2026-12-22, in the movement plan session: "All new recordings and tests will be performed via card"):** live gates in `neuro play` (PLAN-card-hunt's program, keys through the board), new footage by `record --card` (a card recording keeps no character: ask which). Characters: "at the very early stages of the plan I'd rather use Neuralz for testing new behavior, Beeperz when it's more mature and I deem it ready for 'production'". It replaces the note of 2026-12-20 (the move when M5 closes) and the steps' "JenkinsJob2 through SendInput on this PC": each step's live gate and prompt are rewritten for it when the step starts. Never write a live gate for this PC without asking.
 - **Open, not decided:** the Delinquent Rudolph is mapped to no step after 2b-2 (the status block's question 4).
 
 **Status: APPROVED 2026-11-29 (the user: "utility plan is the following plan after tracking, all ai and learning
-options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) stays open
-until the reference recording is analysed. Proposed 2026-11-28; 2026-11-29: the stronger-mob capture `20261127_235920_1#2` taken into account (the
+options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) is
+answered since (2026-12-24: "Decisions in force"). Proposed 2026-11-28; 2026-11-29: the stronger-mob capture `20261127_235920_1#2` taken into account (the
 user: "slightly stronger mobs when compared to ant tunnel, about 2-3 hits" - measurement 6, B5, B6, step 2's gate)** by the utility-brain plan session (branch `utility-plan`, worktree
 `.claude/worktrees/utility-plan`, off `tracker-build` at 79e1d02; rebased onto a33531f 2026-11-29). Nothing is built in `neuro/`. Written with
 `PLAN-motor.md` (the execution layer: how keys are pressed); this file is the brain (which keys, when). The
@@ -118,7 +118,7 @@ stand. Which number comes from the character file, which from the run, which fro
   triggered; the gates are set against these trivial rules. A live mob stood in your hit box with no swing running
   during 26 % of the capture: the room an EXP-only brain has over you.
 - **Steps:** 1 the skeleton with the Potion goal; 2 Combat's shot on one platform; 3 Combat's movement and where
-  next; 4 Loot; 5 Buff and Rest; 6 the long run, the calibration and the dial; 7 the switch. Each: tests, an
+  next (now PLAN-movement); 3a Buff; 5 Rest and the time limit; 4 Loot, last; 6 the long run, the calibration and the dial; 7 the switch. Each: tests, an
   open-loop check on your footage, a closed-loop check in a test arena, then a live run you watch.
 
 ## Words
@@ -4244,7 +4244,7 @@ the plan under "Steps 2a-2c". End with the `handoff` skill.
 Filed 2026-12-22: moved word for word to `docs/plans/utility/step-3a.md` (19 lines, sha256 3c880c145524).
 - **The gate (2026-12-22):** tests MET (33); the open loop MISSED, 0 of 190, and DROPPED as a gate by the user; the arena MET (30 minutes, seeds 1-3: Haste up 98.8-99.5 %, Claw Booster 98.7-99.2 %, gate 95); the live row MET (Beeperz, Henesys Hunting Ground II, `neuro play`, 313 s, the user: "looked good": 8 of 8 casts confirmed, Haste 99.8 %, the Booster 99.7 %, 0 deaths, nothing left down; `runs\card_hunt\20261222_162140_card_hunt_1`); the suite 1,450 passed, `bot speed` 15.5 / 15.7 ms, not moved.
 - **Not shown live:** a due buff in a fight (the bot stood idle from 41.9 s on); the arena alone judged the wait for a lull and the urgent cast.
-- **Found, none built (the report's list of six):** the `wait` that never ends with no mob coming back (PLAN-movement's); `late` kept for a pair's second cast; a tap the log misses; EXP up to 0.5 s before the die pose (two shots at a dead mob); L started at 65 ms against 105; MP +150 twice with no key of ours (asked of the user).
+- **Found, none built (the report's list of six):** the `wait` that never ends with no mob coming back (PLAN-movement's); `late` kept for a pair's second cast; a tap the log misses; EXP up to 0.5 s before the die pose (two shots at a dead mob); L started at 65 ms against 105; MP +150 twice with no key of ours (answered 2026-12-23: Beeperz's pet drinks the MP potion; PLAN-movement).
 
 ## Step 5 (written again 2026-12-24 by a planner session; APPROVED by the user the same day): Rest and the hunt's time limit
 - **What is built** (B10 has the behaviour; every new number is the user's decision or a rule of the game in config, or a line of the style):
@@ -4296,6 +4296,10 @@ Filed 2026-12-22: moved word for word to `docs/plans/utility/step-3a.md` (19 lin
   and none is longer than 81 minutes; the one ban on record followed about 8 hours logged in and idle (`docs/challenge-server-bans.md`) - the limit and the
   exit answer that, not the rests.
 - **Step 6** then only watches: its 60 minutes hold 3-9 rests and never reach the limit.
+- **Asked of PLAN-movement, written in there 2026-12-24 (30539e0):** `linger` without the hang on a rope (the long hangs on K4 are rests and chat: without
+  them the user stands or hangs about 31 % of the empty time by calculation, not 41 %); MV-3's mover takes a rope and a height and passes this step's tests; the exam leaves
+  out the looks of the goal `rest`; `--no-rest` in MV-3's and MV-4's gated hunts, rests on in MV-5; the 12 live minutes in MV-3's session; stop rule M5.
+- **Found, not fixed:** after a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over (`card/hunt.py`).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
@@ -4337,7 +4341,7 @@ step 7. 8 "Yes": Keen Eyes 15 in `profiles/Beeperz.toml`. Build branches start f
 The questions as asked:
 1. **One foreground goal at a time, potions beside it: is that the hierarchy you meant?** Recommended: yes - it is
    what the footage shows, and it keeps the log to one named activity at a time.
-2. **Rest for the assassin.** Your assassin captures hold no pause of 2 s. Recommended: the spearman's pattern - a
+2. (Answered 2026-12-24, "Decisions in force"; "(a), capped at 90 s" of 2026-12-10 is replaced.) **Rest for the assassin.** Your assassin captures hold no pause of 2 s. Recommended: the spearman's pattern - a
    rope rest about every 6 minutes with a length drawn from yours (8-37 s; the 152 s one left out as away from the
    keyboard), and short pauses of 1-2.5 s. Say otherwise, or record a session with your usual breaks (below).
 3. **Loot: play like you, or take everything on the platforms farmed?** Recommended: like you (58 % of the drops, in
@@ -4366,7 +4370,7 @@ idea but it's complicated, lets shelf it for now and stay with percent range" - 
 (B8 as approved, the critical line 0.28); touches left is a later idea.
 
 **Answered 2026-12-11 (the user, to the plan manager):** 9, the spearman's buff: **Iron Body, level 1, on key "1"**
-(JenkinsJob) - it is the buff of step 5's carried-over Buff live gate. **Beeperz's Critical Throw: level 0** (the one
+(JenkinsJob) - it is the buff of step 5's carried-over Buff live gate (**dropped 2026-12-22, step 3a**: nothing of it is left in step 5). **Beeperz's Critical Throw: level 0** (the one
 passive that was "?"). Neither is in the profiles yet: `profiles/JenkinsJob.toml` gets the buff in step 5's session
 (its prompt says so); `profiles/Beeperz.toml` gets Critical Throw 0 in the next executor session that touches the
 profiles, with the profile's and the registry's tests run (a test rests on a passive of level "?"). **In the recorded
@@ -4492,7 +4496,7 @@ and `bot speed` (the brain changed). Then the live 5 minutes: Beeperz on Henesys
 run-analyst agent reads the run. Numbers into the plan under "Step 3a"; a gate missed: stop with the numbers, no
 workaround. End with the `handoff` skill.
 ```
-**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". The prompts of steps 4 and 5 below still say "Needs step 3", JenkinsJob2 and SendInput, and step 5's still names the Buff goal (built: 3a): each is rewritten at its start - for the card, the character, PLAN-movement's place memory (4) and `linger`'s rope (5).**
+**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". Step 5's prompt below is the approved one of 2026-12-24. Step 4's and step 6's still say JenkinsJob2 and SendInput, step 4's "Needs step 3": each is rewritten at its start - for the card, the character, and PLAN-movement's place memory (4).**
 ```text
 Utility brain, step 4 (Loot; Opus, high). Needs step 3 and the user's answer 3. Read PLAN-utility.md - measurements
 3-4 and 7, B7, step 4, the stop rules - track/drops.py's docstring and tools/perc/track/replay_drops.py,
@@ -4519,7 +4523,7 @@ parallel parts, the `bot speed` line, the brain's p50 at most 0.6 ms. The number
 Do NOT run the live part: it waits for MV-3's live session, whose prompt runs it. Tell PLAN-movement's manager when the branch can be merged.
 ```
 ```text
-Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs steps 4 and 5 and the user's
+Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs MV-5, step 5 and the user's
 answers 4 and 10. Read PLAN-utility.md - measurement 7 (the windows), B5, B11, step 6, the stop rules - PLAN-motor.md
 E3, E5 and E7. Branch utility-build. Fit the reaction delays from the events, refit tau, kappa and the constants on all
 captures but one and grade on that one. Then the 60 minutes at likeness 1 on JenkinsJob2 (SendInput), the 15 minutes
