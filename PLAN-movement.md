@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-25 00:00
-- **Now:** MV-2 CLOSED (both sessions). MV-3 (the new mover, the next live run) waits for PLAN-utility's step 5 (Rest), which is being built in `rest-build`
+- **Updated:** 2026-12-25 00:45
+- **Now:** MV-2 CLOSED (both sessions). MV-3 (the new mover, the next live run) waits for `rest-build` (PLAN-utility's step 5: BUILT, 5b5a8e5, the trial merge clean)
 - **Running:** nobody
-- **Waiting on the user:** 1. label MV-1's fourteen clips (no gate) 2. footage: Beeperz on Ant Tunnel IV, 20 min (Q8): needed before MV-4, best before MV-3 grades the take-offs 3. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
-- **Blocked by:** MV-3: `rest-build` finished and merged here
+- **Waiting on the user:** 0. Rest's one open row, then the merge: kills a minute +5.8 % beside no rests on HHG2 with short test rests (the row: within 5 %), +0.6 % at the real rate; accept (recommended) or look for the cause 1. label MV-1's fourteen clips (no gate) 2. footage: Beeperz on Ant Tunnel IV, 20 min (Q8): needed before MV-4, best before MV-3 grades the take-offs 3. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
+- **Blocked by:** MV-3: the user's word on Rest's row, then `rest-build` merged here
 - **Needs:** nothing now; MV-3's live run: the second PC, the capture card, Neuralz on Henesys Hunting Ground II, the user watching
 - **Next:** MV-3 (Opus, xhigh; "Session prompts")
 - **Touches other plans:** PLAN-utility (step 5, Rest: merged here before MV-3, its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (`pet-tag` is merged here; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
@@ -379,14 +379,17 @@ choice before the body is free, the body model in the hunt with the switch that 
 changes of side after a last kill must fall (section 3's price). The style's take-off description, fitted on REF and K1
 (M8): a rope by the distance back from the window's last good point, kept as seconds of walk; every other kind by its
 share of the window ("Decisions in force"). The mover takes a rope and a height as a goal, ends there still, and passes
-PLAN-utility step 5's tests. Tests first, each seen failing.
+PLAN-utility step 5's tests: it replaces `rest.Hang` (made in `Rest.ask`), the check is tests/test_utility_rest.py. Tests
+first, each seen failing.
 
 The gate in its order: tests; the simulator (every kind of link, then new against old on Line 1, the old side from the
 last commit before yours); the take-off's spread (Q8's recording of Ant Tunnel IV among the graded ones if it is in the
 bank: it is the clean test of the rope's unit; grade it, never fit on it); the forecast of the live runs written into the
 plan; then live, the user watching: Neuralz on Henesys Hunting Ground II, 3 minutes with the model only logging, then
 ROAM 15. Then ask the user for Beeperz on Line 1, roam, 20 minutes (without their word Neuralz 15 more). These hunts run
-with --no-rest. PLAN-utility step 5's 12 live minutes (its "Step 5", home utility-build) run right after Neuralz's hunts.
+with --no-rest. Right after Neuralz's hunts, PLAN-utility step 5's two (its "Step 5", home utility-build):
+`neuro play --character Neuralz --rest-test`, 8 minutes, then `neuro play --character Neuralz --limit 2 --exit-game`, about
+3. The hunt's limit is on by default and its clock is kept on disk: when F7 is refused for it, `--limit new`.
 No platform-mode run. A gate missed: stop with the numbers, no workaround.
 
 If your context runs short, hand over after the tests or after the simulator's rows, with "Where the step stands" in the
