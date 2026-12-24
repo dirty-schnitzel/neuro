@@ -10,7 +10,7 @@ The worlds: N Neuralz on Henesys Hunting Ground II, roam; L Beeperz on Line 1 <A
 Beeperz as recorded on 2026-12-22, its buffs live. IN WORLD A ANOTHER HUNTER PLAYS OFF THE MARKS (`OTHERS` mobs a minute die there): on a full map with
 nobody else nothing dies away from the marks, so nothing is born on them - about 10 kills, then none (seen with `--no-rest` too), and the mode "is for
 loaded maps and maps with other players only" (the user, 2026-12-22; one played beside them on K4).
--> F:/dev/maple-corpus/work/utility-plan/step5/sim/<what>_<world>_<seed>.json; a run that is there is not made again (--again: it is). At most 4 at once,
+-> F:/dev/maple-corpus/work/utility-plan/step5/<--to, sim>/<what>_<world>_<seed>.json; a run that is there is not made again (--again: it is). At most 4 at once,
 at idle priority.
 """
 import argparse
@@ -146,8 +146,11 @@ def main() -> None:
     a.add_argument("--worlds", default="NLA")
     a.add_argument("--procs", type=int, default=4)
     a.add_argument("--again", action="store_true")
+    a.add_argument("--to", default="sim", help="the folder of these runs, under step5")
     a.add_argument("--one", nargs=3)
     a = a.parse_args()
+    global OUT
+    OUT = OUT.parent / a.to
     if a.what == "one":
         run(a.one[0], a.one[1], int(a.one[2]))
         return
@@ -157,7 +160,7 @@ def main() -> None:
                 if a.again or not (OUT / f"{a.what}_{w}_{s}.json").exists()]
 
         def one(c):
-            p = subprocess.run([sys.executable, __file__, "one", "--one", c[0], c[1], str(c[2])], capture_output=True, text=True, creationflags=0x40)
+            p = subprocess.run([sys.executable, __file__, "one", "--to", a.to, "--one", c[0], c[1], str(c[2])], capture_output=True, text=True, creationflags=0x40)
             if p.returncode:
                 print(c, "FAILED", p.stderr[-1500:], flush=True)
         with ThreadPoolExecutor(min(a.procs, 4)) as pool:

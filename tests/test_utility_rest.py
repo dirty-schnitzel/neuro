@@ -59,7 +59,7 @@ class Rig:
         self.r, self.c, self.t, self.asked, self.log = self.b.rest, self.b.combat, 0.0, [], []
         if stand:
             self.r.ask = lambda i, pos: self.asked.append(Stand(i, pos)) or self.asked[-1]
-        self.acts, self.keys = [], []
+        self.acts, self.keys, self.expect = [], [], None
 
     def owe(self):
         """A rest is due now, as the bank says."""
@@ -77,7 +77,7 @@ class Rig:
                  "exp": exp, "slots": {i.key: {"kind": "item", "id": 1, "amount": pots} for i in self.b.look.profile.items}, **us}
             ms = [a_mob(i, x=float(mx), node=f, kind=KIND, y=float(GROUND if f == 1 else UP)) for i, f, mx in mobs]
             ks = [{"t": self.t - 0.01, "key": k, "down": True} for k in keys]
-            self.acts, self.stop = self.b.step(self.t, u, ms, ks, [], until, None, ALL)
+            self.acts, self.stop = self.b.step(self.t, u, ms, ks, [], until, self.expect, ALL)
             self.keys += [(round(self.t, 2), a) for a in self.acts]
             self.log += self.b.events() + self.b.lines()
         return self
@@ -132,14 +132,21 @@ def test_no_start_with_a_mob_in_the_box_or_close_until_it_is_late_then_at_once()
 
 
 def test_a_late_rest_waits_for_the_yield_point_and_holds_the_next_shot_back():
-    r = Rig().owe()
-    r.tick(mobs=[(1, 1, 700)], n=40)
-    r.r.due_t = r.t - 1000.0
-    n = len(r.keys)
-    r.tick(mobs=[(1, 1, 700)], place="air", y=560.0, n=5)
-    assert r.fg == "combat" and not r.asked and not [a for _, a in r.keys[n:] if type(a).__name__ == "Play"]
-    r.tick(mobs=[(1, 1, 700)], n=3)
-    assert r.fg == "rest"
+    for late in (False, True):
+        r = Rig().owe()
+        r.tick(mobs=[(1, 1, 700)], n=40)
+        if late:
+            r.r.due_t = r.t - 1000.0
+        n = len(r.keys)
+        for k in range(8):                                              # a jump-shot's flight: the next shot is due 0.2 s before we land
+            end = r.t + 0.05 * (6 - k) + 0.05
+            r.expect = SimpleNamespace(swing_until=end - 0.1, air_until=end, facing=1, pending=(), walking=0)
+            r.tick(mobs=[(1, 1, 700)], place="air", y=560.0)
+        shots = [a for _, a in r.keys[n:] if type(a).__name__ == "Play"]
+        assert r.fg == "combat" and not r.asked and bool(shots) == (not late)
+        r.expect = None
+        r.tick(mobs=[(1, 1, 700)], n=3)
+        assert (r.fg == "rest") == late
 
 
 def test_it_goes_before_a_due_buff_and_the_buffs_are_cast_after_it():
@@ -156,6 +163,20 @@ def test_it_goes_before_a_due_buff_and_the_buffs_are_cast_after_it():
     assert r.fg == "buff" and [a for _, a in r.keys if type(a).__name__ == "Cast"]
 
 
+def test_in_a_run_of_jumps_every_way_is_priced_all_the_same():
+    """Forty places and hardly a look on the ground: an urgent rest still finds its place."""
+    ropes = [(100 + 35 * k, UP, 560) for k in range(40)]
+    r = Rig(ropes=ropes).owe()
+    r.tick(mobs=[(1, 1, 700)], n=2)
+    r.r.due_t = -1e3
+    for _ in range(12):
+        r.tick(mobs=[(1, 1, 700)], place="air", y=560.0, n=18, dt=1 / 30)
+        r.tick(mobs=[(1, 1, 700)], n=2, dt=1 / 30)
+        if r.r.active:
+            break
+    assert r.fg == "rest"
+
+
 # ---- it keeps the body, with one way back --------------------------------------------------------------------------------
 def test_neither_a_shot_nor_a_late_buff_takes_the_body_from_a_rest():
     r = Rig(who="recorded/Beeperz-2026-12-10").owe()
@@ -166,6 +187,7 @@ def test_neither_a_shot_nor_a_late_buff_takes_the_body_from_a_rest():
     r.asked[-1].status, r.y = "done", r.asked[-1].pos
     r.on(mobs=[(1, 1, 700), (2, 1, 850)], until={"Haste": 0.0, "Claw Booster": 0.0}, n=100)
     assert r.fg == "rest" and r.r.state == "still"
+    assert not r.r.at_yield(r.b.situation)                              # (whatever another goal says)
     assert {type(a).__name__ for t, a in r.keys if t > r.t - 4.9} == set()
 
 

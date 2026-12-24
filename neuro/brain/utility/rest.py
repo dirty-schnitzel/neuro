@@ -350,9 +350,9 @@ class Rest(Goal):
                 and (p.kind != "dark" or self.last or not self.shelter)]
 
     def _price(self, s) -> None:
-        """One place's way a look: the one asked for longest ago."""
+        """One place's way a look: the one asked for longest ago - in the air from the floor under us."""
         todo = self._open()
-        if not todo or s.place != "stand" or not s.seen:
+        if not todo or s.place not in ("stand", "air") or not s.seen or s.x is None:
             return
         i = min(todo, key=lambda i: self.secs.get(i, (-INF,))[0])
         p = self.places[i]
@@ -372,7 +372,7 @@ class Rest(Goal):
     def _where(self, s) -> tuple:
         """(is every way's price known, the place's index or None)."""
         todo = self._open()
-        if any(s.t - self.secs.get(i, (-INF,))[0] > FRESH_S for i in todo):
+        if any(s.t - self.secs.get(i, (-INF,))[0] > max(FRESH_S, 1.5 * len(todo) * s.period) for i in todo):
             return False, None
         c = self.cfg
         cost = {i: self.secs[i][1] + (c.rest_hop_s if self.places[i].kind == "hop" else 0.0) for i in todo if self.secs[i][1] < INF}
@@ -616,7 +616,7 @@ class Rest(Goal):
         self.events.append("the hunt's limit: the last rest")
         if self.state == "still":
             self.length = s.t - self.still_t + self.hz.between(*self.cfg.limit_still_s)
-        elif self.state != "way":
+        elif not self.active:
             self.state, self.again_t = "idle", -INF
 
     # ---- the log --------------------------------------------------------------------------------------------------------------

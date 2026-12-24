@@ -189,6 +189,14 @@ def test_where_there_is_a_safe_place_only_the_last_rest_uses_it():
     assert last.r.places[last.r.at].kind == "dark"
 
 
+def test_the_limit_coming_while_it_is_cast_makes_this_rest_the_last_one():
+    r = on_the_rope()
+    r.look()
+    r.r.limit_at(r.t)
+    cast(r)
+    assert r.r.last and r.r.state == "still" and r.r.length <= 30.0 and len(r.asked) == 1
+
+
 def test_its_mp_step_is_no_cast_of_combats():
     r = on_the_rope()
     r.look()

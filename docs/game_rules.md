@@ -1015,6 +1015,22 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
 
 ---
 
+## L. Resting, Dark Sight, leaving the game (PLAN-utility step 5, 2026-12-24; all measured on our footage)
+
+- **Where no mob reaches us on a rope:** our body is a line about 55 px tall over our feet; a mob's body box, 78 px more where it hops (C4), is what
+  it reaches. Feet 60 px and more under a platform with mobs on it, and out of reach from below: no touch in 946 s of the user's own hanging
+  (`tools/brain/rest_s_rule.py grade`; read by `neuro/brain/utility/safe.py`). A flying kind has no limit we have seen.
+- **Dark Sight** (skill 4001001; a toggle, "cannot be attacked and cannot attack while hidden"): one press; its MP step 0.17-0.31 s after the key (43 at
+  level 8), its icon at the top right 0.5-0.75 s after it. No length in the client's files; seen up to 131 s, ended each time by the first Lucky
+  Seven. One cast of five took its MP and showed its icon for under 0.25 s. Its Speed stands in the files without its sign: 13 at level 8 is -13. Not
+  seen: whether a buff's cast ends it (`tools/brain/rest_s_dark.py`, five casts on K2 and K4).
+- **Leaving the game by the keyboard** (three recordings of the user's, `20261224_173555_card`, `_173648_card`, `_173748_card`;
+  `tools/brain/rest_exit.py grade`): Esc opens the menu on its first line (readable 0.22-0.23 s after the key), Up goes round to its last ("EXIT GAME"),
+  Enter opens the box "Are you sure you want to quit?" (0.07-0.09 s after the key), Enter; the game's window goes 5.3-5.5 s later. With another window
+  open Esc may close that one instead: not recorded.
+
+---
+
 # Table 1. Every field -> the rule that reads it
 
 ### mob.json `info` (128 mobs; count = mobs having the field)
