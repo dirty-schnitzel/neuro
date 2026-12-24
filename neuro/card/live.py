@@ -55,7 +55,6 @@ import numpy as np
 from . import source
 from ..dash.channel import PREFIX
 from ..dash.link import Link
-from ..runtime.limit import GameClock
 from .keys import RENDEZVOUS, Announce
 from .record import beat
 from .hands import HandsError
@@ -406,7 +405,7 @@ class Maps:
             u = cfg.utility
             say(f"the walk through the last kill: {'on' if u.walk_on else 'OFF (--no-walk-on)'}; rests: "
                 + ("OFF (--no-rest)" if not u.rest else "on, short and often (--rest-test)" if u.rest_test else "on")
-                + f"; the hunt's limit: {'drawn' if u.limit is None else u.limit}, then "
+                + f"; the hunt's limit: {'drawn at its start' if u.limit is None else u.limit}, then "
                 + ("the exit from the game (--exit-game)" if u.exit_game else "the siren (the exit is off: --exit-game)"))
         self.cfg, self.say, self.profile = cfg, say, prof
         self.rig = Rig(cfg, None, None, None, None, LieDetector.load(ASSETS), prof.self_tag())
@@ -530,15 +529,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
     grab = Frames(reader)
     reader.start()
 
-    away = [None]                                                   # the game window not seen since
-
     def moved(n, t, at):
         say(f"the game window at {at}" if at else "the game window is not seen")
-        if at is None:
-            away[0] = t
-        elif away[0] is not None and t - away[0] >= cfg.utility.limit_gone_s:
-            GameClock("", cfg.utility).closed()                     # (a new game: a new limit - runtime/limit.py)
-            say(f"the game window was gone for {t - away[0]:.0f} s: taken as a new game, the hunt's limit is drawn anew")
         if tape is not None:
             tape.moved(n, t, at)
     finder = source.Window(reader, moved)

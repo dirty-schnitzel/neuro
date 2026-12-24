@@ -44,9 +44,9 @@ REST_FLAGS = (                          # the utility brain's rests and the hunt
     ("--rest-test", "rest_test", {"action": "store_true"}, "for the live check only: rests of 10-25 s after 40-70 s of play"),
     ("--dark-sight", "dark_sight", {"action": "store_true"}, "a character that has it (Beeperz) rests hidden by Dark Sight on a map with no safe place; off "
      "until it has been seen live"),
-    ("--limit", "limit", {"default": None, "metavar": "MINUTES|new|off"},
-     "the hunt's limit, drawn from 150-180 min on the game's clock (runtime/limit.py): `new` = this is a new game (the last one was closed "
-     "with this program off), `off` = none, MINUTES = that long from each hunt's start (for the live check)"),
+    ("--limit", "limit", {"default": None, "metavar": "MINUTES|off"},
+     "each hunt's limit, counted from its start; left out: drawn anew for each from 150-180 min; `off` = none, MINUTES = that long (for the "
+     "live check)"),
     ("--exit-game", "exit_game", {"action": "store_true"}, "at the limit, and 20-40 s of siren after an end that is not yours, the bot exits the game by your "
      "recorded keys (Esc, Up, Enter, Enter: runtime/exit_game.py); left out: the siren"),
 )
@@ -73,13 +73,13 @@ def take_rest_flags(ap, a, cfg) -> None:
     u.dark_sight = a.dark_sight
     if a.no_rest and a.rest_test:
         ap.error("--no-rest and --rest-test together")
-    if a.limit not in (None, "new", "off"):
+    if a.limit not in (None, "off"):
         try:
             u.limit = float(a.limit)
         except ValueError:
             u.limit = 0.0
         if not 0 < u.limit < 1000:
-            ap.error(f"--limit {a.limit}: minutes, `new` or `off`")
+            ap.error(f"--limit {a.limit}: minutes or `off`")
 
 
 def main(argv=None) -> int:

@@ -9,16 +9,15 @@ import neuro.runtime.runner as runner
 from neuro.brain.utility import Utility
 from neuro.card import live
 from neuro.config import Config
-from neuro.runtime import exit_game, hunt_utility, limit
+from neuro.runtime import exit_game, hunt_utility
 from test_hunt_utility import _keys, _run, cli, hunting  # noqa: F401 (fixtures)
 from test_runner import FakeScreen
 
 
 @pytest.fixture
-def game(monkeypatch, tmp_path):
+def game(monkeypatch):
     """The menu and the box, driven by the keys the loop's keyboard was told."""
     g = SimpleNamespace(at="", keys=[], gone=False, horn=[], user=False)
-    monkeypatch.setattr(limit, "DIR", tmp_path / "limit")
     monkeypatch.setattr(exit_game, "GONE_S", 0.3)
     monkeypatch.setattr(exit_game, "SIREN_S", 0.4)
     monkeypatch.setattr(exit_game, "read", lambda p: g.at)
@@ -88,23 +87,48 @@ def test_the_brains_own_stop_the_siren_then_the_exit_unless_a_key_is_down(tmp_pa
     assert game.keys == ([] if user else ["esc", "up", "enter", "enter"])
 
 
-def test_the_scene_camera_lost_holds_the_limit_back_two_minutes_at_most():
-    said = []
+def a_body(cfg, said):
+    """A hunt's body with stand-ins for all but the limit."""
+    from neuro.brain.utility import value
     motor = SimpleNamespace(release_all=lambda: None, want=set(), held=lambda: set())
     link = SimpleNamespace(on=False, phase=lambda *a: None, state=lambda: {}, tick=lambda *a: None)
-    from neuro.brain.utility import value
-    brain = SimpleNamespace(rest=SimpleNamespace(limit_at=lambda t: None), mode="IDLE", log={}, rho=value.Rho(1.0))
+    told = []
+    brain = SimpleNamespace(rest=SimpleNamespace(limit_at=told.append, told=told), mode="IDLE", log={}, rho=value.Rho(1.0))
     per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None)
     rec = SimpleNamespace(n=0, flags=[], tick=lambda *a, **k: None)
     prof = SimpleNamespace(items=(), skills=())
-    news = hunt_utility.profile.News
-    hunt_utility.profile.News = lambda w: SimpleNamespace(lines=lambda w: [])
-    try:
-        b = hunt_utility.HuntBody(Config(), rec, said.append, link, per, brain, None, motor, prof, None, lambda s: None, lambda: None)
-    finally:
-        hunt_utility.profile.News = news
-    clock = SimpleNamespace(start=lambda: 100.0, line=lambda: "a line")
-    assert b.limit(clock, 5.0) is None and b.limit_t == 105.0
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(hunt_utility.profile, "News", lambda w: SimpleNamespace(lines=lambda w: []))
+        return hunt_utility.HuntBody(cfg, rec, said.append, link, per, brain, None, motor, prof, None, lambda s: None, lambda: None)
+
+
+def test_each_hunt_draws_its_own_limit_and_counts_it_from_its_own_start():
+    cfg, said, drawn = Config(), [], []
+    for k in range(60):                                                 # one program: the config is the same object
+        b, start = a_body(cfg, said), 10.0 * k
+        b.limit(start)
+        assert b.brain.rest.told == [b.limit_t]
+        drawn.append(b.limit_t - start)
+    assert min(drawn) >= 150 * 60 and max(drawn) <= 180 * 60 and len({round(x) for x in drawn}) > 40
+    assert max(drawn) - min(drawn) > 15 * 60 and f"{drawn[-1] / 60:.0f} min" in said[-1]
+
+
+def test_limit_off_is_none_and_minutes_are_that_long_from_each_start():
+    cfg, said = cfg_with(limit="off"), []
+    b = a_body(cfg, said)
+    b.limit(5.0)
+    assert b.limit_t is None and b.brain.rest.told == [] and "OFF" in said[-1]
+    cfg.utility.limit = 2.0
+    for start in (5.0, 5000.0):
+        b = a_body(cfg, said)
+        b.limit(start)
+        assert b.limit_t == start + 120.0 and b.brain.rest.told == [start + 120.0]
+
+
+def test_the_scene_camera_lost_holds_the_limit_back_two_minutes_at_most():
+    b = a_body(cfg_with(limit=100.0 / 60), [])
+    b.limit(5.0)
+    assert b.limit_t == pytest.approx(105.0)
     obs = SimpleNamespace(exp_points=None, hp_now=500, lie_detector=False, scene_cam=None)
     went = [t for t in range(90, 300) if b.look(float(t), None, obs, [], 0.0, 0.0, 0.0)]
     assert went[-1] == 224 and b.end_kind == "planned" and "camera" in b.status
@@ -112,8 +136,10 @@ def test_the_scene_camera_lost_holds_the_limit_back_two_minutes_at_most():
 
 def test_a_style_without_rests_has_no_limit():
     said = []
-    b = SimpleNamespace(brain=SimpleNamespace(rest=None), say=said.append)
-    assert hunt_utility.HuntBody.limit(b, None, 0.0) is None and "OFF" in said[0]
+    b = a_body(Config(), said)
+    b.brain.rest = None
+    b.limit(0.0)
+    assert b.limit_t is None and "OFF" in said[0]
 
 
 def test_the_flags(cli, tmp_path):  # noqa: F811
@@ -127,11 +153,11 @@ def test_the_flags(cli, tmp_path):  # noqa: F811
     assert cli("serve", str(tmp_path), "--brain", "utility", "--character", "Beeperz", "--dark-sight").utility.dark_sight
     c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-rest", "--limit", "2", "--exit-game").utility
     assert not c.rest and c.limit == 2.0 and c.exit_game
-    c = cli("run", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--rest-test", "--limit", "new").utility
-    assert c.rest and c.rest_test and c.limit == "new"
+    c = cli("run", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--rest-test", "--limit", "off").utility
+    assert c.rest and c.rest_test and c.limit == "off"
     for bad in (["--no-rest"], ["--limit", "5"]):
         with pytest.raises(SystemExit):
             cli("serve", str(tmp_path), *bad)
-    for bad in (["--limit", "soon"], ["--limit", "-3"], ["--no-rest", "--rest-test"]):
+    for bad in (["--limit", "soon"], ["--limit", "new"], ["--limit", "-3"], ["--no-rest", "--rest-test"]):
         with pytest.raises(SystemExit):
             cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", *bad)

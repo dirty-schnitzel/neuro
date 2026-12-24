@@ -13,9 +13,10 @@ the last ones, the release at the end, are in keys.jsonl alone -, timings.exp = 
 and over the last 5 minutes, timings.gap_ms = since the frame perceived before (null after a pause), timings.serve =
 F10's mode, a recording runs, a dashboard watches (1) and takes the picture (2); timings.parts.publish = the
 dashboard's own cost.
-THE HUNT'S LIMIT AND THE ENDS NOBODY IS THERE FOR (PLAN-utility step 5): `HuntBody.limit` - the game's clock (limit.py) handed to the Rest goal, a hunt
-past it refused; the goal's last rest made (`Utility.planned`), or the scene camera lost for `limit_camera_s` at the limit: the hunt ends as planned, with no
-alarm, and exit_game.leave has the rest - as after the brain's own stops.
+THE HUNT'S LIMIT AND THE ENDS NOBODY IS THERE FOR (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt does not go on for too long (the user,
+2026-12-25): drawn from config `limit_min` at its start, counted from there on the run's clock (the user's keyboard and the pauses inside it count), handed to
+the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`), or the scene camera lost for `limit_camera_s` at the limit: the hunt ends as
+planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure), every re-read of the
 character's file (profile.News).
@@ -53,6 +54,7 @@ here or in the brain counts ticks - every wait is in seconds and the tick period
 """
 import json
 import math
+import random
 import time
 import traceback
 
@@ -76,7 +78,6 @@ from . import exit_game, window
 from .exp_meter import ExpMeter
 from .hits import HitWatch
 from .hunt_v2 import speed_line
-from .limit import GameClock
 from .pace import Pacer, checked_grab
 
 
@@ -338,20 +339,17 @@ class HuntBody:
         #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
         self.end_kind = None                                # why it stopped: "planned" (the limit) / "lie" / "own"
 
-    def limit(self, clock, now: float) -> str | None:
-        """The hunt's limit (runtime/limit.GameClock), counted from `now` on the run's clock -> why the hunt may not start, or None. It is the Rest goal's
-        to act on: a style without its part has none."""
-        if self.brain.rest is None:
-            self.say("the hunt's limit: OFF (the style has no `rest` part)")
-            return None
-        left = clock.start()
-        if left is not None and left <= 0:
-            return clock.refusal()
-        self.say(clock.line())
-        if left is not None:
-            self.limit_t = now + left
-            self.brain.rest.limit_at(self.limit_t)
-        return None
+    def limit(self, now: float) -> None:
+        """This hunt's limit, counted from its start, `now` on the run's clock: drawn, or `--limit`'s. It is the Rest goal's to act on: a style without its
+        part has none."""
+        u = self.cfg.utility
+        if self.brain.rest is None or u.limit == "off":
+            self.say(f"the hunt's limit: OFF ({'--limit off' if u.limit == 'off' else 'the style has no `rest` part'})")
+            return
+        minutes = random.uniform(*u.limit_min) if u.limit is None else u.limit
+        self.say(f"the hunt's limit: {minutes:.0f} min from its start")
+        self.limit_t = now + 60.0 * minutes
+        self.brain.rest.limit_at(self.limit_t)
 
     def _icon(self, frame, t: float) -> None:
         """Dark Sight's icon for the Rest goal, and its Speed for the facts - read only while the goal asks."""
@@ -606,11 +604,7 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     door = Door(motor, style, hz, cfg.utility, graph)
     body = HuntBody(cfg, rec, say, link, perceiver, brain, door, motor, prof, Expected(motor),
                     lambda say: _on_lie(rig, say, "LIE DETECTOR on screen -> keys released"), alarm)
-    clock = GameClock(prof.name, cfg.utility)
-    why = body.limit(clock, time.perf_counter() - t0)
-    if why is not None:
-        motor.stop()
-        return no(why)
+    body.limit(time.perf_counter() - t0)
     sent0 = sender_mark()
     start = time.perf_counter()
     pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))
@@ -646,7 +640,6 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                 body.status = reason
         if body.end_kind in ("planned", "own"):
             if exit_game.leave(body.end_kind == "planned", cfg.utility, hz, HostWays(screen, kb, motor, pacer, until, t0), say):
-                clock.closed()
                 body.status += " -> the game is exited"
     except Exception as e:                       # noqa: BLE001 - report anything, keys are released below
         body.status = f"aborted: {type(e).__name__}: {e}"

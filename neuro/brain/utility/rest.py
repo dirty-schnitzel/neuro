@@ -1,5 +1,5 @@
 """Rest (PLAN-utility B10, step 5): a FOREGROUND goal - after a stretch of play the bot hangs on a rope, or stands on a floor, where no
-mob reaches it, and leaves the mobs alone; and the hunt's last rest, when the game's clock says so. A WAIT is not a rest: nothing to shoot, a mob
+mob reaches it, and leaves the mobs alone; and the hunt's last rest, when its limit has come. A WAIT is not a rest: nothing to shoot, a mob
 expected - Combat's `linger` owns it, and never hangs.
 
 WHEN (`Bank`). The hunt's time outside rests, waits too, fills a bank at a share p of config `rest_share`, drawn again every `rest_share_s`. The next
@@ -25,7 +25,7 @@ count falling with no key of ours (the pet drinks at once) - later than `rest_hi
 feet out of the piece or off the rope; on a floor, a mob on it. NOT: a mob or a player near, our tag hidden. After it Combat has the body: its `go`
 leaves the rope.
 THE TIME OF A REST COUNTS NOWHERE ELSE (the brain, Combat.hold): not in rho, nor as `stuck`, off the marks or "the marks are dry".
-THE LAST REST (`limit_at`: the moment on the run's clock; runtime/limit.py has the game's). Then, whatever the bank says and at any L: the next lull, after
+THE LAST REST (`limit_at`: the moment on the run's clock; drawn by runtime/hunt_utility.py `HuntBody.limit`). Then, whatever the bank says and at any L: the next lull, after
 `limit_late_s` the next yield point; a rest that is running becomes it. The cheapest `safe` place within `limit_way_s`, else the cheapest that hops reach -
 off the marks too; hit there or not reached: another, `rest_places` in all. Still for `limit_still_s`, and `planned` says the hunt is over: the
 loop exits the game. No place: at that lull at once.

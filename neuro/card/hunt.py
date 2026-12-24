@@ -35,7 +35,7 @@ next record. The Lie Detector: every key up, the siren, the hunt ends, the owner
 seat). The brain's own stop, an error: every key up, the alarm, the owner as remembered. The scene camera lost: as on
 the host (keys up, no brain step until it is found).
 
-THE HUNT'S LIMIT, AND AN END NOBODY IS THERE FOR (PLAN-utility step 5; runtime/limit.py, exit_game.leave; `Ways`): after the Rest goal's last rest the game is
+THE HUNT'S LIMIT, AND AN END NOBODY IS THERE FOR (PLAN-utility step 5; HuntBody.limit, exit_game.leave; `Ways`): after the Rest goal's last rest the game is
 exited by the user's recorded keys (`--exit-game`; without it the siren); after the brain's own stop or the guard's - the board and the card still there -
 the siren for 20-40 s with the keyboard as before the hunt, then the same exit, unless a key of the user's comes: one that goes to the second PC, a program
 key, a button of the dashboard. Not after a Lie Detector, F8, Abort or Exit. While it exits the guard asks for the board and the card alone: the window goes.
@@ -62,7 +62,6 @@ import numpy as np
 
 from ..motor import gestures as G
 from ..perception import icons
-from ..runtime.limit import GameClock
 from . import lateness as LATE
 
 WARM_LOOKS = 8                                      # the hunt's own perceiver looks this often first (motor_card)
@@ -282,14 +281,7 @@ class Hunt:
         door = H.Door(motor, style, hz, cfg.utility, graph)
         self.body = body = H.HuntBody(cfg, self.rec, say, link, per, brain, door, motor, prof, H.Expected(motor),
                                       self._on_lie, self.alarm, publish=self._publish)
-        clock = GameClock(prof.name, cfg.utility)
-        why = body.limit(clock, time.perf_counter() - self.t0)
-        if why is not None:
-            motor.stop()
-            self.motor = self.body = None
-            hands.switch(self.before, "not started")
-            link.phase("observing", True)
-            return self._not(why)
+        body.limit(time.perf_counter() - self.t0)
         self.user = hands.run_keys(self.rec.out / "user", self.t0)
         self.sent0 = hands.leo.mark()
         say(f"the owner of the keys before the hunt: {self.before} (back to it when the hunt ends by a stop); the bot's "
@@ -306,10 +298,10 @@ class Hunt:
         link.phase("hunting", False)
         self._loop(per, guard, motor, body, brain)
         if body.end_kind in ("planned", "own") or self.own_end:
-            self._leave(clock, body.end_kind == "planned")
+            self._leave(body.end_kind == "planned")
         return self.status
 
-    def _leave(self, clock, planned: bool) -> None:
+    def _leave(self, planned: bool) -> None:
         """The end nobody may be there for (the module's text)."""
         from ..runtime import exit_game
         from .live import NoFrame
@@ -320,7 +312,6 @@ class Hunt:
             self.hands.switch(self.before, "the hunt ended")            # (in the siren the keyboard is the user's)
             try:
                 if exit_game.leave(planned, u, self.hz, ways, self.say):
-                    clock.closed()
                     self.status += " -> the game is exited"
             except NoFrame as e:
                 self.say(f"the card: {e} - the siren")

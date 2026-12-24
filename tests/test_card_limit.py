@@ -1,28 +1,24 @@
 """The hunt's limit and the ends nobody is there for in the card's program (PLAN-utility step 5, B10; card/hunt.py `Ways`, runtime/exit_game.leave,
-runtime/limit.py): tests/test_card_hunt.py's stand-ins, with a game that answers Esc, Up, Enter, Enter as the user's recordings did. The exit's own rules:
+runtime/hunt_utility.py `HuntBody.limit`): tests/test_card_hunt.py's stand-ins, with a game that answers Esc, Up, Enter, Enter as the user's recordings did. The exit's own rules:
 tests/test_game_exit.py; the last rest before it: tests/test_utility_rest.py."""
-import dataclasses
 import threading
 import time
+from pathlib import Path
 
 import pytest
 
 from neuro.brain.utility import Utility
-from neuro.brain.utility import style as styles
-from neuro.runtime import exit_game, limit
+from neuro.runtime import exit_game
 from test_card_hunt import NAME, Finder, check_board, hunt_ticks, in_hunt, quiet_after_the_hunt, serve
-from test_utility_combat import combat_style
 
-REST = styles.load("user").rest
+ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture
-def files(tmp_path, monkeypatch):
-    monkeypatch.setattr(limit, "DIR", tmp_path / "limit")
+def short(monkeypatch):
     monkeypatch.setattr(exit_game, "GONE_S", 0.6)
     monkeypatch.setattr(exit_game, "AGAIN_S", 0.8)
     monkeypatch.setattr(exit_game, "SIREN_S", 0.8)
-    return tmp_path / "limit"
 
 
 class Menu:
@@ -73,7 +69,7 @@ def planned(monkeypatch, at=20, why="the hunt's limit: a test"):
     return now
 
 
-def test_at_the_limit_the_game_is_exited_by_the_keys_with_no_alarm_and_a_new_game_gets_a_new_limit(tmp_path, monkeypatch, files):
+def test_at_the_limit_the_game_is_exited_by_the_keys_with_no_alarm(tmp_path, monkeypatch, short):
     m, on, beeps, horn = Menu(monkeypatch), planned(monkeypatch), [], []
 
     def act(c, k):
@@ -91,7 +87,7 @@ def test_at_the_limit_the_game_is_exited_by_the_keys_with_no_alarm_and_a_new_gam
     assert ticks[-1]["mode"] == "AFTER" or ticks
 
 
-def test_the_window_lost_for_a_moment_while_the_menu_comes_up_does_not_end_the_exit(tmp_path, monkeypatch, files):
+def test_the_window_lost_for_a_moment_while_the_menu_comes_up_does_not_end_the_exit(tmp_path, monkeypatch, short):
     m, on = Menu(monkeypatch), planned(monkeypatch)
     monkeypatch.setattr(exit_game, "GONE_S", 1.6)
 
@@ -113,7 +109,7 @@ def test_the_window_lost_for_a_moment_while_the_menu_comes_up_does_not_end_the_e
     assert m.keys[-1][0] - m.keys[0][0] < 2.6                           # (in one try: a key held back is made up by the second, seconds later)
 
 
-def test_with_the_exit_off_the_limit_ends_in_the_siren_and_no_key(tmp_path, monkeypatch, files):
+def test_with_the_exit_off_the_limit_ends_in_the_siren_and_no_key(tmp_path, monkeypatch, short):
     m, on, horn = Menu(monkeypatch), planned(monkeypatch), []
 
     def act(c, k):
@@ -125,7 +121,7 @@ def test_with_the_exit_off_the_limit_ends_in_the_siren_and_no_key(tmp_path, monk
     assert ctx.hunts[0].status == "ended: the hunt's limit: a test" and m.names == [] and [x for _, x in horn] == [True, False]
 
 
-def test_a_game_that_does_not_go_ends_in_the_siren(tmp_path, monkeypatch, files):
+def test_a_game_that_does_not_go_ends_in_the_siren(tmp_path, monkeypatch, short):
     m, on, horn = Menu(monkeypatch, deaf=True), planned(monkeypatch), []
     monkeypatch.setattr(exit_game, "WAIT_S", 0.4)
 
@@ -160,19 +156,19 @@ def own_stop(tmp_path, monkeypatch, then=None, exits=True, lie=False, owner="use
     return m, horn, ctx.hunts[0], hands, board
 
 
-def test_an_end_that_is_not_the_users_sounds_the_siren_and_then_exits(tmp_path, monkeypatch, files):
+def test_an_end_that_is_not_the_users_sounds_the_siren_and_then_exits(tmp_path, monkeypatch, short):
     m, horn, h, hands, board = own_stop(tmp_path, monkeypatch)
     assert m.names == ["esc", "up", "enter", "enter"] and h.status.endswith("-> the game is exited")
     assert [x for _, x in horn] == [True, False] and m.keys[0][0] - horn[0][0] >= 0.95 and hands.owner == "user"
 
 
 @pytest.mark.parametrize("key", ["f8", "printscreen"])
-def test_a_key_of_the_users_in_the_siren_and_nothing_is_pressed(tmp_path, monkeypatch, files, key):
+def test_a_key_of_the_users_in_the_siren_and_nothing_is_pressed(tmp_path, monkeypatch, short, key):
     m, horn, h, *_ = own_stop(tmp_path, monkeypatch, then=lambda c: c.hands.keys.inject(key))
     assert m.names == [] and [x for _, x in horn] == [True, False] and h.status == "STOPPED: a test: the potions are gone"
 
 
-def test_a_key_typed_into_the_game_in_the_siren_counts_as_the_users(tmp_path, monkeypatch, files):
+def test_a_key_typed_into_the_game_in_the_siren_counts_as_the_users(tmp_path, monkeypatch, short):
     from neuro.leonardo import CODES                                    # (only the notes' own key names matter: hands.Notes)
     def typed(c):
         u = c.hunts[-1].user
@@ -184,66 +180,50 @@ def test_a_key_typed_into_the_game_in_the_siren_counts_as_the_users(tmp_path, mo
     assert m.names == [] and "the siren is over: a key of yours" in (run / "log.txt").read_text(encoding="utf-8")
 
 
-def test_never_after_a_lie_detector_nor_with_the_exit_off(tmp_path, monkeypatch, files):
+def test_never_after_a_lie_detector_nor_with_the_exit_off(tmp_path, monkeypatch, short):
     m, horn, h, *_ = own_stop(tmp_path / "a", monkeypatch, lie=True)
     assert m.names == [] and h.status == "STOPPED: lie detector"
 
 
-def test_with_the_exit_off_the_brains_own_stop_is_as_it_was(tmp_path, monkeypatch, files):
+def test_with_the_exit_off_the_brains_own_stop_is_as_it_was(tmp_path, monkeypatch, short):
     m, horn, h, *_ = own_stop(tmp_path, monkeypatch, exits=False)
     assert m.names == [] and horn == [] and h.status == "STOPPED: a test: the potions are gone"
 
 
-# ---- the clock at the hunt's start -------------------------------------------------------------------------------------------------------------
-def with_rests(monkeypatch):
-    """The program's own style with the Rest goal, on a map of one floor: no place, so the limit ends the hunt at its first lull."""
-    from neuro.runtime import hunt_utility
-    st = dataclasses.replace(combat_style(), rest=REST, where=styles.load("user").where)
-    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: st)
+# ---- one hunt's limit ------------------------------------------------------------------------------------------------------------------------
+class Goal:
+    """The Rest goal's stand-in: it is told the limit, and at it the hunt is over (the goal's own way there: tests/test_utility_rest.py)."""
+    name, bank = "rest", type("B", (), {"L": 1.0})()
+    places, state, hide, wants_icon, icon, at = [], "idle", None, False, None, None
+
+    def limit_at(self, t):
+        self.at = t
+
+    def reset(self):
+        pass
 
 
-def test_a_hunt_past_the_games_limit_is_refused_and_nothing_is_pressed(tmp_path, monkeypatch, files):
-    made = []
+def test_two_hunts_in_one_program_each_reach_their_own_limit_and_nothing_is_kept_on_disk(tmp_path, monkeypatch, short):
+    """The second F7 comes after a hunt that reached its limit: not refused, and its limit is counted from its own start."""
+    init, again = Utility.__init__, []
 
-    class Rest:
-        bank = type("B", (), {"L": 1.0})()
-        places, state, planned, hide, wants_icon, icon = [], "idle", None, None, False, None
-
-        def limit_at(self, t):
-            made.append(t)
-
-        def reset(self):
-            pass
-    init = Utility.__init__
-
-    def with_rest(self, *a, **kw):
+    def with_goal(self, *a, **kw):
         init(self, *a, **kw)
-        self.rest = Rest()
-        self.rest.name = "rest"
-    monkeypatch.setattr(Utility, "__init__", with_rest)
-    c = limit.GameClock("JenkinsJob2", type("C", (), {"limit": None, "limit_min": (150.0, 150.0)})(), root=files, now=lambda: time.time() - 4 * 3600)
-    c.start()
-    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(lambda c, k: None), owner="user")
-    h = ctx.hunts[0]
-    assert h.status == "not started: the limit" and not made and hands.owner == "user"
-    assert not [r for r in board if r.get("by") == "bot" and r.get("op") == "D"]
-    c.closed()
-    _, ctx, *_ = serve(tmp_path / "b", monkeypatch, in_hunt(lambda c, k: c.hands.keys.inject("f8") if k == 10 else None), owner="user")
-    assert ctx.hunts[0].status == "stopped by F8" and 9000 - 60 < made[0] < 10800 + 60
+        self.rest = Goal()
 
-
-def test_the_game_window_gone_for_a_minute_between_hunts_is_a_new_game(tmp_path, monkeypatch, files):
-    class Leaves(Finder):
-        def __init__(self, reader, on_change=None, **kw):
-            Leaves.change = staticmethod(on_change)
+    def over(self):
+        s, at = self.situation, self.rest.at
+        return "the hunt's limit: a test" if s is not None and at is not None and s.now >= at else None
+    monkeypatch.setattr(Utility, "__init__", with_goal)
+    monkeypatch.setattr(Utility, "planned", property(over))
 
     def watch(c, n):
-        if n == 3:
-            Leaves.change(1, 10.0, None)
-            Leaves.change(2, 10.0 + (30.0 if short else 70.0), (100, 50))
-    for short in (True, False):
-        c = limit.GameClock("X", type("C", (), {"limit": None, "limit_min": (150.0, 150.0)})(), root=files, now=lambda: time.time() - 3600)
-        c.start()
-        serve(tmp_path / str(short), monkeypatch, lambda c, i: None, watch=watch, window=Leaves, f7_at=999, seconds=1.0)
-        d = limit.GameClock("X", type("C", (), {"limit": None, "limit_min": (150.0, 150.0)})(), root=files)
-        assert (d.start() < 9000 - 3000) == short
+        if len(c.hunts) == 1 and c.hunts[0].status and not again:
+            again.append(n)
+            c.hands.keys.inject("f7")
+    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(lambda c, k: None), watch=watch, seconds=2.8,
+                                       tweak=lambda cfg: setattr(cfg.utility, "limit_min", (0.01, 0.02)))
+    assert [h.status for h in ctx.hunts] == ["ended: the hunt's limit: a test"] * 2
+    for h in ctx.hunts:
+        assert 0.6 <= h.body.limit_t <= 1.2 + 0.5                       # (+ what the hunt's start took)
+    assert not (ROOT / "runs" / "limit").exists()

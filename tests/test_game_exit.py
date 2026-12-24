@@ -1,87 +1,12 @@
-"""The hunt's limit on the game's clock (runtime/limit.py) and the exit from the game by the user's recorded keys (runtime/exit_game.py): PLAN-utility
+"""The exit from the game by the user's recorded keys (runtime/exit_game.py): PLAN-utility
 step 5, B10. The pictures of the menu and of the box are cut from the user's three recordings of 2026-12-24 (`assets/exit_*.npy`,
 tools/brain/rest_exit.py); a made-up game answers the keys. The loops' side: tests/test_card_hunt.py, tests/test_hunt_utility.py."""
-import json
-import random
-
 import numpy as np
 import pytest
 
-from neuro.config import Config
 from neuro.humanize import Humanizer
 from neuro.motor.motor import Motor
 from neuro.runtime import exit_game as X
-from neuro.runtime.limit import GameClock
-
-
-# ---- the clock -------------------------------------------------------------------------------------------------------------------
-class Wall:
-    def __init__(self):
-        self.t = 1_800_000_000.0
-
-    def __call__(self):
-        return self.t
-
-
-def clock(tmp_path, wall, who="Neuralz", limit=None, seed=1):
-    cfg = Config().utility
-    cfg.limit = limit
-    return GameClock(who, cfg, random.Random(seed), tmp_path / "limit", wall)
-
-
-def test_the_limit_is_drawn_once_a_game_and_f8_a_new_f7_and_a_restart_do_not_set_it_back(tmp_path):
-    w = Wall()
-    c = clock(tmp_path, w)
-    left = c.start()
-    assert 150 * 60 <= left <= 180 * 60
-    w.t += 3600
-    assert c.start() == pytest.approx(left - 3600)                      # F8, a new F7
-    w.t += 600
-    assert clock(tmp_path, w, seed=9).start() == pytest.approx(left - 4200)     # the program started again
-    drawn = {round(clock(tmp_path / str(s), w, seed=s).start()) for s in range(40)}
-    assert len(drawn) > 30 and min(drawn) >= 9000 and max(drawn) <= 10800
-
-
-def test_the_game_closed_draws_a_new_one_and_each_character_has_its_own(tmp_path):
-    w = Wall()
-    c = clock(tmp_path, w)
-    left = c.start()
-    w.t += 9000
-    b = clock(tmp_path, w, who="Beeperz", seed=5)
-    assert b.start() >= 9000 and c.start() == pytest.approx(left - 9000)
-    c.closed()                                                          # (one game: every character's clock ends with it)
-    assert c.start() >= 9000 and b.start() >= 9000 and c.start() != left
-
-
-def test_after_it_a_hunt_is_refused_until_the_game_is_closed_and_the_user_can_override(tmp_path):
-    w = Wall()
-    c = clock(tmp_path, w)
-    c.start()
-    w.t += 4 * 3600
-    assert c.start() < 0 and "--limit new" in c.refusal() and "closed" in c.refusal()
-    assert clock(tmp_path, w, limit="off").start() is None
-    n = clock(tmp_path, w, limit="new")
-    first = n.start()
-    assert first >= 9000
-    w.t += 60
-    assert n.start() == pytest.approx(first - 60)                       # `--limit new`: once a program, not at every F7
-
-
-def test_limit_minutes_is_the_live_checks_own_and_touches_no_clock(tmp_path):
-    w = Wall()
-    c = clock(tmp_path, w, limit=2.0)
-    assert c.start() == 120.0
-    w.t += 500
-    assert c.start() == 120.0 and not (tmp_path / "limit").exists()
-
-
-def test_a_broken_file_starts_a_new_clock(tmp_path):
-    w = Wall()
-    c = clock(tmp_path, w)
-    c.start()
-    f = next((tmp_path / "limit").glob("*.json"))
-    f.write_text("{", encoding="utf-8")
-    assert c.start() >= 9000 and json.loads(f.read_text(encoding="utf-8"))["limit_s"] >= 9000
 
 
 # ---- the exit --------------------------------------------------------------------------------------------------------------------------
