@@ -14,14 +14,15 @@
 
 THE LOOK is the approved mock-up's (mockup14_1920x1080_boxes.png): every line has a dark edge; a remembered mob's box is
 dashed, a dying one's grey; each box carries the mob's number, the one Combat's table names its target by. THE LAYERS
-(`LAYERS`): what each is called and its colour, a name of the theme; at the board's opening all are on but the floor (`OPEN`)."""
+(`LAYERS`): what each is called and its colour, a name of the theme; at the board's opening none is on (`OPEN`; the user,
+2026-12-25: "default all off")."""
 import numpy as np
 
 from .draw import DYING, KEPT, PLAY_H, PLAY_W
 
 LAYERS = (("mobs", "Mobs", "white"), ("us", "Us", "cyan"), ("target", "Target", "yellow"), ("throw", "Throw area", "blue_top"),
           ("goto", "Heading", "accent"), ("floor", "Floor", "green"))
-OPEN = {name: name != "floor" for name, _, _ in LAYERS}
+OPEN = {name: False for name, _, _ in LAYERS}
 EDGE = 18                                       # the heading's mark at the picture's edge: its middle this far inside
 DIGIT_W, DIGIT_H, DIGITS = 8, 13, "0123456789"  # the digits' picture: ten cells side by side (overlay.digits)
 RING = [(6.0 * np.cos(a), 3.0 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 13)]

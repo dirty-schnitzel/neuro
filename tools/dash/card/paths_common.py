@@ -32,7 +32,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 OUT = Path(r"F:\dev\maple-corpus\work\dashboard-plan\card-first\paths")
-REC = Path(r"F:\dev\maple-corpus\card\20261219_002302_card")
+REC = Path(r"F:\dev\maple-corpus\card\20261219_002407_card")   # (until 2026-12-24 20261219_002302_card, since filed away)
 FW, FH = 1920, 1080
 GW, GH = 1366, 768
 CUT_X, CUT_Y = 554, 0                    # the game window in the frame: the frame's top-right 1366x768

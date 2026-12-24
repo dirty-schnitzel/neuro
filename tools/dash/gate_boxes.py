@@ -88,7 +88,7 @@ def differ(draw: dict, shapes: list) -> list:
 
 def pixels(rows: list) -> dict:
     """Each look's layers through the GPU pass, one at a time on grey, its back buffer read: the record's px in the layer's
-    colour. A box may lie over another of its own layer: a point covered by a later one's line or number is not judged."""
+    colour. A point under a number or under a later box of the same layer is not judged."""
     import numpy as np
     import test_dash_boxes as T
     from neuro.dash import boxes as X
@@ -110,9 +110,11 @@ def pixels(rows: list) -> dict:
                 if m[5] != 1:                                  # (dashed and grey ones are see-through: their list is checked)
                     continue
                 pts = [(m[1], m[2]), (m[3] - 1, m[2]), (m[1], m[4] - 1), (m[3] - 1, m[4] - 1), ((m[1] + m[3]) // 2, m[4] - 1)]
-                later = [o for o in boxes[k + 1:]]
-                judge(img, "mobs", [p for p in pts if not any(o[1] - 2 <= p[0] <= o[3] + 24 and o[2] - 18 <= p[1] <= o[4] + 2
-                                                              for o in later)], "white", 3)
+                low = max(m[2] - 2, X.DIGIT_H)                # (a box at the picture's top has its number on its own line)
+                own = (m[1], low - X.DIGIT_H, m[1] + 7 * len(str(m[0])) + 2, low)
+                over = [own] + [(o[1] - 2, o[2] - 18, o[3] + 24, o[4] + 2) for o in boxes[k + 1:]]
+                judge(img, "mobs", [p for p in pts if not any(o[0] <= p[0] <= o[2] and o[1] <= p[1] <= o[3] for o in over)],
+                      "white", 3)
             t = next((m for m in boxes if m[0] == d.get("target")), None)
             if t:
                 judge(shot("target"), "target", [(t[1], t[2]), (t[3] - 1, t[4] - 1)], "yellow", 3)

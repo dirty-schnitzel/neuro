@@ -37,8 +37,10 @@ dead-man lets go of every key 1 s later). The dashboard gone, the program goes o
 PC VIEW (`about`'s `pc_view`: there is one, and its window is open - then the button is lit) sends `pc_view`, wherever Flag is
 read: the second PC's whole screen in the bot program's own window (card/live.PcView).
 
-THE BOT'S BOXES (D5, step 5): every new snapshot's `draw` list goes, by the layers that are on (`layers`; at the board's
-opening all but the floor), to the picture's own thread, which draws them over the newest picture in its GPU pass (hole.py,
+OVERLAY (the user, 2026-12-25), between Rec stop and Mark: opens a list of the boxes' layers upwards, over the title's picture;
+a click on one switches it, on the button again or anywhere else closes the list. At the board's opening every layer is off,
+and with every layer off nothing is drawn; the button is lit while one is on. It is the dashboard's own: no command.
+THE BOT'S BOXES (D5, step 5): every new snapshot's `draw` list goes, by the layers that are on (`layers`), to the picture's own thread, which draws them over the newest picture in its GPU pass (hole.py,
 boxes.py, overlay.py). Only on the card's picture: a BGR block's (the replayer without --card, local mode) has none yet.
 
 THE SCREEN: the monitor of exactly 1920x1080, without one the main monitor; `--screen` overrides (`--mode window`: Windows'
@@ -61,7 +63,7 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 from . import board as B
 from . import boxes as X
@@ -249,6 +251,21 @@ class PaintTimer(QObject):
         return False
 
 
+class Outside(QObject):
+    """A press anywhere but on Overlay's list or its button closes the list (the press goes on to what it was on)."""
+
+    def __init__(self, board, button):
+        super().__init__()
+        self.board, self.button = board, button
+
+    def eventFilter(self, obj, ev):
+        o = self.board.overlay
+        if ev.type() == QEvent.MouseButtonPress and isinstance(obj, QWidget) and o.isVisible() and obj is not self.button \
+                and obj is not o and not o.isAncestorOf(obj):
+            self.board.open_overlay(False)
+        return False
+
+
 class Dashboard:
     def __init__(self, a, say=print):
         self.a, self.say = a, say
@@ -260,6 +277,10 @@ class Dashboard:
         self.btn = self.board.w["buttons"].btn
         for name, b in self.btn.items():
             b.clicked.connect(lambda name=name: self.press(name))
+        for name, s in self.board.overlay.switch.items():
+            s.clicked.connect(lambda name=name: self.layer(name))
+        self.outside = Outside(self.board, self.btn["overlay"])
+        self.qapp.installEventFilter(self.outside)
         self.pending = {}                                          # button -> (command number, sent at)
         self.notes = {}                                            # button -> (word, until)
         self.child = None                                          # the `record` we started
@@ -455,7 +476,10 @@ class Dashboard:
                 del self.pending[name]
                 self.notes[name] = ("no answer", now + NOTE_S)
         on = self.offered()
+        self.overlay_state()
         for name, b in self.btn.items():
+            if name == "overlay":
+                continue
             note = self.notes.get(name)
             if note and now > note[1]:
                 del self.notes[name]
@@ -475,7 +499,23 @@ class Dashboard:
         start = on["hunt"] and self.start_not_hunt()
         self.btn["hunt"].set(label="Start" if start else "Hunt", key="" if start else "F7")
 
+    def layer(self, name: str) -> None:
+        """A switch of Overlay's list: that layer on or off, on the picture at once."""
+        self.layers[name] = not self.layers[name]
+        self.boxes()
+        self.overlay_state()
+
+    def overlay_state(self) -> None:
+        """The Overlay button: lit while any layer is on; its list's switches."""
+        self.btn["overlay"].set("off" if self.board.gpu is None else "ready", lit=any(self.layers.values()))
+        for name, s in self.board.overlay.switch.items():
+            s.set(self.layers[name])
+
     def press(self, name: str) -> None:
+        if name == "overlay":                                      # (the dashboard's own: no command)
+            if self.btn[name].state != "off":
+                self.board.open_overlay(not self.board.overlay.isVisible())
+            return
         if self.btn[name].state in ("off", "down") or not self.offered()[name]:
             return
         if name == "hunt" and self.start_not_hunt():
@@ -738,6 +778,7 @@ class Dashboard:
         self.qapp.quit()
 
     def finish(self) -> None:
+        self.qapp.removeEventFilter(self.outside)
         if self.measure is not None:
             wall = time.perf_counter() - self.t0
             cpu = (time.process_time() - self.c0) / wall * 100

@@ -44,7 +44,7 @@ def test_every_shape_is_the_records_and_the_layers_leave_out_theirs():
             assert ("mob", 21, SEEN, 900, 200, 960, 250) in left
     only = X.shapes(DRAW, {**dict.fromkeys(ON, False), "target": True})
     assert only == [("target", 21, 900, 200, 960, 250)]
-    assert X.shapes(None, ON) == X.shapes({}, ON) == [] and X.OPEN == {**ON, "floor": False}
+    assert X.shapes(None, ON) == X.shapes({}, ON) == [] and X.OPEN == dict.fromkeys(ON, False)      # (at the opening: off)
 
 
 @pytest.mark.parametrize("x, y, want", [(700, 300, (700, 300, 0, 0)), (-50, 300, (18, 300, -1, 0)), (0, 0, (0, 0, 0, 0)),

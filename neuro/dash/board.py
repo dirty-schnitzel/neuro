@@ -15,11 +15,12 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QEvent, QObject, QPointF, QRect, Qt
+from PySide6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, Qt
 from PySide6.QtGui import QFontDatabase, QImage, QPainter, QPainterPath, QPen, QRegion
 from PySide6.QtWidgets import QApplication, QWidget
 
 from . import widgets as W
+from .boxes import LAYERS
 
 GW, GH = 1366, 768
 ASSETS = W.ASSETS
@@ -224,6 +225,9 @@ class Board(QWidget):
         self.waiting = set()                                     # what changed since the slow widgets' last beat
         for k, w in self.w.items():
             w.setParent(self)
+        self.overlay = W.Overlay(LAYERS)                         # the Overlay button's list, closed
+        self.overlay.setParent(self)
+        self.overlay.hide()
         self.arrange()
 
     def arrange(self) -> None:
@@ -245,6 +249,15 @@ class Board(QWidget):
         x = w["keylog"].geometry().right() + 1 - 6 + SPACE - INSET["log"]
         w["log"].setGeometry(x, top - 6, L.w - SPACE - x, h + 12)
         self.rim.lower()
+
+    def open_overlay(self, on: bool) -> None:
+        """Overlay's list: over its button, up towards the title, so that it covers no other button."""
+        b, o = self.w["buttons"].btn["overlay"], self.overlay
+        if on:
+            at = b.mapTo(self, QPoint(0, 0))
+            o.move(at.x(), at.y() - 4 - o.height())
+            o.raise_()
+        o.setVisible(on)
 
     def hole(self, shows: str, reason: str = "") -> None:
         """The hole's face: "card" (the GPU's picture), "bgr" (the Qt picture of a BGR block) or "face" (the reason)."""
