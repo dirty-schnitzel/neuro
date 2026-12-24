@@ -55,6 +55,11 @@ def test_the_icon_is_read_on_the_users_pictures_and_nowhere_else():
     assert icons.hidden(icons.corner_of(bgr)) and icons.hidden(icons.corner_of(bgr, card=True))
 
 
+def test_the_dashboard_names_the_press():
+    from neuro.dash.view import act_text
+    assert act_text(Tap("hide", goal="rest").as_dict()) == "hide" and act_text(Tap("hp", goal="potion.hp").as_dict()) == "potion hp"
+
+
 # ---- the goal: a map with flying mobs has no safe place ----------------------------------------------------------------------------------
 class Dark(Rig):
     """Beeperz on a map whose mobs fly; the icon as the test says it."""
