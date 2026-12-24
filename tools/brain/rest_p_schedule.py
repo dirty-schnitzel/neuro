@@ -5,9 +5,11 @@ no capture is read: only the list of the user's 27 rests that rest_h_when.py wro
 
 THE USER'S LENGTHS: a lognormal (ln mean, ln sd) of the 27 rests; drawn between LO and the cap, DRAWN AGAIN when outside -
 never cut, which would leave three rests in ten at exactly the cap.
-THE BANK (proposed): play fills it at p / (1 - p) seconds of rest a second of play, p = the share aimed at now, drawn from
-    5-9 % and drawn again every 30-60 minutes. The next rest's length L is drawn ahead; it falls due when the bank holds
-    L x u, u drawn from NOISE, and not before DEAD s of play. The rest (with its way) is taken out of the bank.
+THE BANK (proposed): the hunt's time outside rests - play and waits alike - fills it at p / (1 - p) seconds of rest a second,
+    p = the share aimed at now, drawn from 5-9 % and drawn again every 30-60 minutes. The next rest's length L is drawn ahead;
+    it falls due when the bank holds L x u, u drawn from NOISE, and not before DEAD s of PLAY (`wait` = the share of the time
+    outside rests that is waiting: on empty marks). It starts `late` s later (the lull, the way: the bank goes on filling); one in
+    `CUT` is cut short by a hit, anywhere in its length. What was rested is taken out of the bank.
 THE CHANCE CLOCK (the alternative): a rest after DEAD s + an exponential wait, at the user's own mean play between rests.
 BROKEN BOTS for the gate's power: never rests; a clock of 10 minutes +-5 %; every rest 45 s; lengths cut at the cap; twice the
     rate; half the rate.
@@ -54,7 +56,11 @@ def lengths(n, mu, sd, cap=CAP, cut=False):
     return out[:n]
 
 
-def hunt(T, mu, sd, kind="bank", play_mean=529.0):
+CUT = 0.05                      # rests cut short: more than the user's 1 hit in 27
+LATE = 25.0                     # s from due to still, at most (drawn evenly)
+
+
+def hunt(T, mu, sd, kind="bank", play_mean=529.0, wait=0.0):
     """One hunt of T s -> [(start, length, play before it)]."""
     L = lengths(80, mu, sd, cut=kind == "cut")
     if kind == "same":
@@ -81,9 +87,15 @@ def hunt(T, mu, sd, kind="bank", play_mean=529.0):
                 bank += max(p_until - t - play, 0.0) * rate
                 play = max(p_until - t, play)
                 p, p_until = R.uniform(*BAND), p_until + R.uniform(1800, 3600)
-            if play < DEAD:
-                bank += (DEAD - play) * f * p / (1 - p)
-                play = DEAD
+            dead = DEAD / (1 - wait)
+            if play < dead:
+                bank += (dead - play) * f * p / (1 - p)
+                play = dead
+            late = R.uniform(0, LATE)
+            bank += late * f * p / (1 - p)
+            play += late
+            if R.random() < CUT:
+                L[k] *= R.random()
             bank -= L[k]
         t += play
         if t + L[k] > T:
@@ -111,6 +123,7 @@ def rows(hs, T):
             "rests an hour": round(len(ln) / len(hs) / (T / 3600), 2),
             "play between p5/50/95": q(pl) if len(pl) else None, "cv of it": round(float(pl.std() / pl.mean()), 2) if len(pl) else None,
             "length p5/50/95": q(ln) if len(ln) else None, "mean": round(float(ln.mean()), 1) if len(ln) else None,
+            "sd of ln length": round(float(np.log(ln).std()), 2) if len(ln) else None,
             "at the cap +-0.5 s": round(float((ln > CAP - .5).mean()), 3) if len(ln) else None,
             "rho(play, next length)": round(spearman(pl, np.array([x[1] for h in hs for x in h[1:]])), 2) if len(pl) else None}
 
@@ -147,6 +160,12 @@ def main():
         r = rows(hs, T)
         r["share of its hours p5/50/95"] = q([share(h, a * 3600, (a + 1) * 3600) for h in hs for a in (0, 1)])
         res[f"{kind}, 165 min"] = r
+    for w in (0.5, 0.8):
+        r = rows([hunt(T, mu, sd, wait=w) for _ in range(1500)], T)
+        res[f"bank, 165 min, {w:.0%} of the time waiting"] = {k: r[k] for k in ("share of a hunt p5/50/95", "hunts inside 5-9 %", "rests an hour")}
+    res["the simulator's row: 8 hunts of 60 min pooled inside 5-9 %"] = {
+        k: round(float(np.mean([.05 <= np.mean([share(hunt(3600.0, mu, sd, k), 0, 3600) for _ in range(8)]) <= .09 for _ in range(400)])), 3)
+        for k in ("bank", "double", "half", "never")}
     # ---- what a short live run holds
     for m in (10, 20, 60):
         hs = [hunt(m * 60.0, mu, sd) for _ in range(3000)]
