@@ -438,7 +438,7 @@ class Mover:
         if self._forced:
             ks = [want]
         else:
-            ks = [k for n in self.ways.nodes(net.ground.get(f.node, f.node)) for k in net.out.get(n, ()) if k.ground == want.ground and k.fast and k.kind != "walk" and not k.slides]
+            ks = [k for n in self.ways.nodes(net.ground.get(f.node, f.node)) for k in net.out.get(n, ()) if k.ground == want.ground and k.kind != "walk" and k.counts]
         got = [c for c in (self._cost(f, k) for k in ks) if c is not None]
         best = min(got, key=lambda c: c.secs, default=None)
         if best is None:
@@ -747,7 +747,7 @@ class Mover:
         if s.seen:
             q.aired = q.aired or s.place == "air"
             now = s.place, int(s.node)
-            if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down") or s.place == "rope" and int(s.node) == q.link.dst
+            if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down") or s.place == "rope" and int(s.node) != q.src       # (one taken standing: no look in the air)
                                        or s.t > q.said.t and now == (NAMES[q.said.place], q.said.node) != ("stand", q.src)):       # (a fall of a few px)
                 if q.link.kind == "top" and (s.place == "rope" and int(s.node) == q.link.src or s.t < q.said.t + OUT_S):
                     here = None                 # (the tracker calls it a rope up to 0.13 s longer, or a floor some px too soon)
@@ -898,7 +898,7 @@ class Mover:
         net, m, climb = self.ways.net, self.model, self.ways.net.motion.climb
         want = self.legs[0].link
         if self.aim is None:
-            ks = [want] if self._forced else [k for k in net.out.get(f.node, ()) if k.kind == "leap" and k.ground == want.ground]
+            ks = [want] if self._forced else [k for k in net.out.get(f.node, ()) if k.kind == "leap" and k.ground == want.ground and k.counts]
             best = None
             for k in ks:
                 lo, hi = self._safe(k)
@@ -925,6 +925,8 @@ class Mover:
         a, k = self.aim, self.aim.link
         down = a.x > f.y + 2.0
         climbing = "down" if down else "up" if a.x < f.y - 2.0 or "up" in self.held else "down" if "down" in self.held else None
+        if loose and abs(a.x - f.y) < 0.1 * climb and climbing:     # there before the picture is: we hang and wait for it, no hovering about the height
+            return self._hold(h, ())
         if climbing:
             self._hold(h, (climbing,))
         if loose:

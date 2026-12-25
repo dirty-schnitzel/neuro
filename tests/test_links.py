@@ -382,6 +382,19 @@ def test_a_way_between_all_grounds_with_spawn_points_for_every_character(name):
         assert np.isfinite(s).all(), (w, [(a[0], b[0]) for i, a in enumerate(pts) for j, b in enumerate(pts) if not np.isfinite(s[i, j])])
 
 
+def test_no_way_counts_on_a_link_with_no_certain_part():
+    """Off a rope's low end a leap just reaches the last 2 px of the floor beside it, and from every height there it slides on off them: the mover drew height after
+    height, climbing up and down, and none was good (Henesys Hunting Ground II, the leap -1 > 61, a window of 15 px)."""
+    def made(right):
+        g = the_map(fh(1, 0, 500, 900, 500), fh(2, 310, 400, right, 400), fh(4, 250, 100, 350, 100), ropes=((300, 100, 380),))
+        return Net(Terrain(Graph(g, edges=False), R), M._replace(walk=200.0), HAND)
+    n = made(396)
+    k = next(k for k in n.links if k.kind == "leap" and k.dst == 2)
+    assert k.hi > k.lo + 5 and k.sure[0] == k.sure[1] and not k.counts and all(q is not k for q in n.table([(2, 320.0)]).links)
+    k = next(k for k in made(420).links if k.kind == "leap" and k.dst == 2)
+    assert k.counts
+
+
 def test_a_flight_that_comes_down_nowhere_is_caught_on_no_rope():
     """Up held, off a rope over a gap with no floor under it: no landing and no catch are no catch at the end of time (its seconds, inf, spread over the whole
     table: no way anywhere on that map)."""

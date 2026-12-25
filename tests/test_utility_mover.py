@@ -358,6 +358,24 @@ def test_leaps_thrown_away_do_not_turn_the_climb_round(monkeypatch, seed):
     assert w.m.status == "done" and n[0] > 8 and turns_on_the_rope(w) <= 2, turns_on_the_rope(w)
 
 
+def test_a_drop_that_took_the_rope_beside_it_is_over_at_once():
+    """Pushed over a rope's top by a mob, down took the rope and not the floor: with no look in the air the move was "under way" for 1.5 s, and the climb hung
+    about the height of its next leap, up and down (the simulator, Line 1)."""
+    for seed in range(8):
+        w = World(LONG, seed=seed, tracker=True).put(3, 440.0).rest(0.4).go(1, 700)
+        w.m._force([(next(k for k in w.ways.net.links if k.kind == "drop" and k.src == 3 and k.dst == 1), 440.0)])
+        while not w.m.moves and w.now < 6:
+            w.look()
+            if w.b.mode == STAND and w.m.fly is not None and w.now > w.m.fly.begins - 0.06:
+                w.b.x, w.b.vx = 500.0, 0.0                          # (thrown there)
+        on = next(t for t, m in w.modes if m == ROPE)
+        r = w.m.moves[0]
+        assert not r["ok"] and r["got"] == ["rope", -1] and r["over"] - on < 0.45, (seed, on, r)
+        w.m._forced = False
+        w.run(20)
+        assert w.m.status == "done" and turns_on_the_rope(w) <= 1, (seed, turns_on_the_rope(w))
+
+
 def test_a_place_as_good_from_its_point_on_toward_the_mob_is_not_walked_back_to():
     """The point 700, as good up to 800: dropped in at 760 we are there; from beyond it back to 800, not to 700."""
     for x0, to in ((760, (755, 765)), (900, (790, 812)), (600, (688, 712))):

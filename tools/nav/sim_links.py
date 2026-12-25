@@ -42,7 +42,7 @@ def cell(where: str, who: str, seed: int, vary: bool, errors) -> list:
     first = World(g, prof, active=active)
     net, floors, ropes = first.ways.net, first.ways.map.floors, first.ways.map.ropes
     for i, k in enumerate(net.links):
-        if k.kind == "walk" or not k.fast or k.slides:              # (no way counts on these)
+        if k.kind == "walk" or not k.counts:              # (no way counts on these)
             continue
         w = World(g, prof, active=active, seed=1000 * seed + i, tracker=True, L=0.067, vary=Vary(1000 * seed + i, errors) if vary else None)
         if k.src > 0:

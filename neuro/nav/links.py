@@ -105,8 +105,13 @@ class Link:
 
     @property
     def fast(self) -> bool:
-        """It is taken at the full walk (or no speed matters): a way may count on it."""
+        """It is taken at the full walk (or no speed matters)."""
         return self.v[1] == 1.0
+
+    @property
+    def counts(self) -> bool:
+        """A way may count on it: taken at the full walk, and from somewhere in its window its end is certain."""
+        return self.fast and not self.slides and (self.hi == self.lo or self.sure[1] > self.sure[0])
 
     def __repr__(self):
         return f"{self.kind} {self.src}>{self.dst} side {self.side} [{self.lo:.0f}, {self.hi:.0f}]"
@@ -548,7 +553,7 @@ class Table:
 
     def __init__(self, net: Net, points):
         self.net, self.points = net, [(int(n), float(x)) for n, x in points]
-        links = [k for k in net.links if k.fast and k.kind != "walk" and not k.slides]
+        links = [k for k in net.links if k.counts and k.kind != "walk"]
         spots = {}                                                  # node -> its vertices' places
         for n, x in self.points:
             spots.setdefault(n, []).append(x)
