@@ -17,7 +17,7 @@ about not working on the simulator. Now is the time to start planning". Older te
 6. **One map at a time:** the world map is not rebuilt, "the simulator opens per map".
 7. **Videos** of experiments, "at various speeds".
 8. **UI:** "an overlay with menu to change controls, maps, character and run experiments".
-9. **No loot.**
+9. **No loot:** "no loot or drops for start, loot later down the line after re evaluation". No loot figure in the results either.
 10. **Results:** kills, EXP an hour and the things simulators usually track: "compile a good starting list".
 11. **The same engine without visualization,** for light, fast experiments: "it can't be slower than today's simulator".
 12. **How it is built:** "the steps will be executed one after another by a manager session - it will take the decisions I
@@ -58,17 +58,24 @@ Branch `sim-plan` off `movement-build`, in its own worktree. It has no `.venv` (
 - Characters with a profile: Beeperz, Neuralz and JenkinsJob2 throw stars; JenkinsJob is a spearman, whose attack the
   simulator does not have.
 
-## Ask the user first, all together, before measuring
-1. **Loot:** requirement 9 says no loot, and the request also lists loot among the results. Proposed: no drops in the world and
-   no loot figure in the results. Right?
-2. **The characters of the first version:** the three star throwers only, or the spearman (melee) as well? Proposed: throwers
-   first, with a seam for melee.
-3. **"All of its skill gameplay mobility":** proposed reading: level, Speed and Jump, weapon, skill levels and every buff that
-   changes movement, reach or attack speed. Anything else, and should they be editable in the menu beyond the profiles?
-4. **Other players on the map:** wanted in the first version (they take mobs, which changes EXP an hour), or later?
-5. **Which three maps matter most,** for the validity tests? Proposed: Line 1 <Area 1>, Ant Tunnel IV, Henesys Hunting Ground II,
-   where recordings and live hunts exist.
-6. **The critical list** (requirement 12): the proposal is under "The manager's authority" below.
+## Answered by the user (2026-12-25) - do not ask again
+1. **Loot:** none for the start, no drops and no loot in the results; looked at again later.
+2. **Characters:** "star throwers" - Beeperz, Neuralz, JenkinsJob2. Leave a seam for melee, build none.
+3. **What the menu changes on a character:** "level, skill levels, attribute points, gear". What follows from them (walk, jump,
+   reach, attack speed, buffs, damage, accuracy, HP and MP) must follow in the simulator.
+4. **Other players:** none.
+5. **The maps to start with and to test validity on:** Line 1 <Area 1>, Ant Tunnel IV, Henesys Hunting Ground II.
+6. **The manager's critical list:** accepted, with "you can losen gates within 10%, run them thrice".
+
+**What answer 3 costs:** today a character's blows a kill are DRAWN from its own recordings (`tests/world/blows.json`), so a
+change of gear or points would change nothing. The engine has to calculate damage and misses. Known: the formulas in
+`docs/game_rules.md` F4 and `docs/meowdb.md` (claw: LUK / STR + DEX, mastery, accuracy against the mob's avoid), the mobs' defence and
+avoid in the assets. Missing: the equipment's own numbers (`assets/mcw/weapons.json` has no weapon attack; its `attack` field is an
+action's number - look in the client data under `C:\Users\Yoav\dev\cw-data`), and the characters' attribute points and gear, which
+`profiles/Beeperz.toml` does not hold. **Ask the user for those once,** for all three characters, as a short form to fill in.
+Test: the calculated blows a kill beside the recorded ones, by character and kind of mob.
+
+Anything else the session needs from the user is asked in one message, before measuring.
 
 ## Measure and prototype (kept data and the simulator; no game)
 - **A. Review of today's simulator.** Every rule in it: measured, taken from v83 or meowdb, or made up; what is missing;
@@ -78,7 +85,7 @@ Branch `sim-plan` off `movement-build`, in its own worktree. It has no `.venv` (
   the baseline of requirement 11, so state the exact command. Then what a world without the brain could reach, since
   training needs that number, and whether one engine can serve both.
 - **C. Is it true?** Does the simulator give the EXP and kills an hour of recordings and live hunts nothing was fitted on?
-  Give the error by map and character, with its spread. If the user's own play is needed as the policy, say how it is
+  Give the error by map and character, with its spread, on the three maps of answer 5. If the user's own play is needed as the policy, say how it is
   replayed. The outcome decides what the app may claim: an absolute number, a comparison between two settings, or neither.
 - **D. The picture.** A prototype window on one map: scene, mobs, player, stars, camera, at 60 frames a second; its CPU and GPU
   cost; video written faster and slower than real time. Compare the graphics choices by numbers, PySide6 first since
@@ -121,10 +128,15 @@ Branch `sim-plan` off `movement-build`, in its own worktree. It has no `.venv` (
 The plan has a section of this name, and it overrides the `manager` skill's "decide for the user" line for this plan only.
 The manager starts each step's executor itself, reads its report against the gate, decides, writes the decision with its reason
 and its evidence into the plan, and starts the next step. The user can read every decision later and reverse it.
-**Proposed critical list - only these stop and wait for the user:**
+**The gates (the user: "you can losen gates within 10%, run them thrice"), read so:** a gate that varies from run to run is run
+three times on different seeds and judged on the median, all three written down - never the best of three. The manager may
+accept a miss of at most 10 % of the gate's number, with its reason, and lists every such case in its report to the user. The
+10 % is counted from the gate as the plan first wrote it, never from one already loosened. It does not cover requirement 11 (not slower than
+today's simulator) beyond the spread of the measurement itself, nor tests that are simply right or wrong.
+**The critical list (accepted by the user) - only these stop and wait for them:**
 - a requirement above cannot be met or would change;
-- the validity gate (C) fails, or a gate would be loosened to pass;
-- a step misses its gate twice;
+- the validity gate (C) fails by more than 10 %, or another gate would have to be loosened by more than 10 %;
+- a step misses its gate twice, by more than 10 % (each time judged on its three runs);
 - anything that changes another plan's gates, numbers or branch, or merges outside this plan's own branch;
 - deleting recordings, results or code that others use;
 - anything that needs the real game, or the user at the keyboard.
