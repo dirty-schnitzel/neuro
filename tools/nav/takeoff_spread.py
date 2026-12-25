@@ -116,7 +116,8 @@ def unit(names) -> None:
     fit = rows["REF"] + rows["K1"]
     a, b = q([x[5] / x[7] for x in fit]), q([x[6] for x in fit])
     print(f"REF + K1 ({len(fit)}): seconds of walk before the last good point {a.round(3)}, the share of the window {b.round(2)}")
-    for c in names:
+    rows["all of them"] = [x for c in names for x in rows[c]]
+    for c in [*names, "all of them"]:
         v = rows[c]
         if len(v) < 5:
             print(c, len(v), "cases: too few")

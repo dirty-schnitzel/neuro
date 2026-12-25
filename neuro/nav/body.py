@@ -251,6 +251,10 @@ class Body:
             if left <= EPS:
                 self.t = max(self.t, until)
                 return
+            if self.mode == STAND and not self.vx and (not self.held or self.held.keys() == {"jump"}) and self.log.next(self.kt) + self.lag > until + EPS:
+                self.t = until                                      # (standing with no key to come: nothing moves)
+                self._keys()
+                return
             h = min(left, self.c.step_s, max(self.log.next(self.kt) + self.lag - self.t, 0.0) or left)
             used = (self._ground if self.mode == STAND else self._rope if self.mode == ROPE else self._air)(h)
             idle = 0 if used > 0 else idle + 1

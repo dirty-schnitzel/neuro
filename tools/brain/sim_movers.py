@@ -84,7 +84,7 @@ def one(a, seed: int) -> dict:
     down = f.let_go()
     return {"seed": seed, "map": a.map, "who": a.who, "seconds": round(f.seconds, 1), "tries": len(f.tries), "missed": sum(not x for x in f.tries), "drops": len(f.falls), "stood": sum(f.falls),
             "links": links, "sides": [int(x) for x in sides(box["s"], EX)], "stuck": r["stuck"], "stop": r["stop"] or r["late_stop"], "died": r["died"], "down": down, "ms": r["ms"],
-            "ten": {k: ten[k] for k in EX.KEYS}, "moves": getattr(f.brain.combat, "moves", None) and [{k: v for k, v in m.items() if k != "track"} for m in f.brain.combat.moves]}
+            "ten": {k: ten[k] for k in EX.KEYS}, "moves": getattr(f.brain.combat, "moves", None) and [{k: v for k, v in m.items() if k not in ("track", "foretold")} for m in f.brain.combat.moves]}
 
 
 def fisher(a: int, n: int, b: int, m: int) -> float:

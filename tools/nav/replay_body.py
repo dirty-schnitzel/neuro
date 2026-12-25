@@ -287,7 +287,7 @@ def exam(r: Rec, i0, i1, listed=False) -> dict:
             k -= 1
         f.append(k - (k - i0) % 2)
     _, _, snap = r.follow(i0, i1, want=[f[4] for f in F])
-    kinds, wrong, stay, tracked = {}, [], [0, 0], 0
+    kinds, wrong, stay, tracked, errors = {}, [], [0, 0], 0, []
     for what, t, k, e, at in F:
         b = snap.get(at)
         if b is None or b.mode not in (STAND, ROPE) or b.mode != r.place[at]:
@@ -297,6 +297,8 @@ def exam(r: Rec, i0, i1, listed=False) -> dict:
                 continue
         q = forecast(b, most=max(3.0, float(r.T[e] - r.T[at]) + 0.5))
         good = r.same(q.place, q.node, q.y, e)
+        if good and pl[e] == STAND:
+            errors.append([round(float(r.x[e]) - q.x, 1), round(float(r.y[e] - r.off) - q.y, 1)])
         try_ = pl[e] == ROPE or any(r.T[k] - 0.03 <= m <= r.T[e] + 0.02 for m in miss)
         moved = pl[e] == ROPE or r.node[e] != r.node[at] or pl[at] == ROPE
         if not moved and not try_:
@@ -310,6 +312,8 @@ def exam(r: Rec, i0, i1, listed=False) -> dict:
             wrong.append([round(float(r.T[k]), 2), "rope try" if try_ else what, int(r.node[at]), "said", q.place, q.node, "was", int(pl[e]), int(r.node[e]), round(q.x - float(r.x[e]))])
     a, n = sum(v[0] for v in kinds.values()), sum(v[1] for v in kinds.values())
     out = dict(right=[a, n], share=round(a / max(n, 1), 4), by_kind=kinds, same_floor=stay, from_the_track_alone=tracked)
+    if errors:                                                      # [px in x, in y] each landing was off (tools/nav/sim_links.py --errors)
+        out["landing_off_px"] = errors
     if listed or r.name == "H2":
         out["wrong"] = wrong
     return out

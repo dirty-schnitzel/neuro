@@ -205,6 +205,8 @@ def test_a_link_that_failed_twice_stays_in_use_and_its_tracks_are_kept():
     assert w.m.status == "done" and len(w.log) >= 2 and w.log[0][2].kind == "grab"        # (a lost press may be a double tap's second)
     bad = [k for k in w.moves if not k["ok"] and k["kind"] == "grab"]
     assert len(bad) >= 2 and all(len(k["track"]) > 5 and k["said"][1] == -1 for k in bad)
+    for k in bad:                                                       # both tracks: the one foretold hangs on the rope at its end, the one seen stood
+        assert k["foretold"][-1][3:] == [ROPE, -1] and k["track"][-1][3] == STAND
 
 
 # ---- our tag hidden -----------------------------------------------------------------------------------------------------------

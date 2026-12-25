@@ -216,6 +216,7 @@ class Fly:
     def __init__(self, link, src, x, said, key, first, handle, lag, v=0.0, redraws=0):
         self.link, self.src, self.x, self.said, self.key, self.first, self.handle, self.lag = link, src, x, said, key, first, handle, lag
         self.v, self.redraws = v, redraws
+        self.told = None                        # (our body, its keys) as the forecast began: its own track, should the move fail
         self.aired, self.was, self.since = False, None, 0.0     # seen in the air; where the last look saw us, since when
 
     @property
@@ -237,10 +238,15 @@ class Mover:
         self.fly: Fly | None = None
         self.let = None                         # the last key's release is on its way: when it acts (picture's clock)
         self.climbs, self.wait, self.pause = 0, -INF, -INF
-        self.redraws, self.hard = 0, Counter()  # draws thrown away; ... by link
+        self.redraws, self.tries = 0, 0         # draws thrown away; ... in a row
+        self.hard: Counter = Counter()          # a link whose draws were thrown away again and again: dearer
         self.moves: list = [] if moves is None else moves
         self._news: list = []
-        self._slow: deque = deque(maxlen=40)
+        self._told = None                       # the last forecast's body and keys
+        self._slow: deque = deque(maxlen=40)    # the last looks that saw us stand: (when, x)
+        self.last_side = 1                      # the side last walked to
+        self.t = self.now = self.lag = 0.0      # this look: the picture's time, the time a key pressed now is sent at, the key's delay
+        self.seen = True
         self._forced = False
         self._leaps: dict = {}                  # a rope -> do we leap off it onto the floor at its top
 
@@ -358,8 +364,6 @@ class Mover:
         self.aim = self.let = None
         if self.model.hidden > self.model.c.hidden_s and not self.keys and self.fly is None:
             self._hold(h, ("up",) if s.place == "rope" else (self.last_side,))
-
-    last_side = 1
 
     # ---- the way ----------------------------------------------------------------------------------------------------------------
     def _route(self, node: int, pos: float, start) -> bool:
@@ -583,11 +587,11 @@ class Mover:
             if key + dn < self.now + 0.004:     # the down key is late: a little further on
                 dn = min(self.now + 0.004 - key, -0.03)
                 key = max(key, self.now + 0.004 - dn)
-            intent, first = G.Drop(down=dn, hold=max(held, 0.06 - dn)), key + dn
+            intent = G.Drop(down=dn, hold=max(held, 0.06 - dn))
         else:
             if key > due:
                 return
-            side, first = SIDE.get(k.side), key
+            side, dn = SIDE.get(k.side), 0.0
             intent = G.Grab(side, up=a.inst, moving=bool(side)) if k.kind == "grab" else G.Jump(side, moving=bool(side), step=None if side else False)
         d = h.draft(intent, key)
         if d.refused:
@@ -601,11 +605,11 @@ class Mover:
         h.commit(d, max(0.02, e.t - key - self.lag))
         if k.kind == "grab":
             self.keys = self.keys | {"up"}
-        self._go(s, k, a, e, key, first + key - (T - self.lag) if k.kind != "drop" else key + dn, d)
+        self._go(s, k, a, e, key, key + dn, d)
 
     def _reach(self, b, x: float, side: int, off: bool) -> float | None:
         """When our body, walking on as its keys say, is at x (`off`: leaves the floor), by the picture's clock."""
-        end = b.t + HORIZON / 30 + LEAD_S + 0.2
+        end = b.t + LEAD_S + 0.3
         x0, t0 = b.x, b.t
         if not off and (x - x0) * side <= 0:
             return t0
@@ -623,6 +627,7 @@ class Mover:
 
     def _said(self, b, log):
         """THE FORECAST: where the flight these keys begin ends."""
+        self._told = b.clone(log)
         return forecast(b, log)
 
     @staticmethod
@@ -643,16 +648,17 @@ class Mover:
     def _again(self, k) -> None:
         """The forecast says no: another draw, and after some of them another link."""
         self.redraws += 1
-        n = self._tries = getattr(self, "_tries", 0) + 1
-        if n >= 4:
+        self.tries += 1
+        if self.tries >= 4:
             self.hard[id(k)] += 1
-            self._tries = 0
+            self.tries = 0
         self.aim = None
 
     def _go(self, s, k, a, e, key: float, first: float, handle) -> None:
-        self._tries = 0
+        self.tries = 0
         b = self.model.at(s, self.model.log)
         self.fly = Fly(k, k.src if k.src < 0 or b is None else b.node, a.x, e, key, first, handle, self.lag, 0.0 if b is None else b.vx, self.redraws)
+        self.fly.told, self._told = self._told, None
         self.aim, self.legs, self.start = None, self.legs[1:] if self.legs else None, k.ground
 
     def _straight(self, s, h, f, a, loose: bool) -> None:
@@ -739,10 +745,22 @@ class Mover:
         if why is not None:
             r["why"] = why
             r["track"] = [[round(t, 3), round(x, 1), round(y, 1), p, n] for t, x, y, p, n in self.model.looks if t >= q.first - 0.3]
+            r["foretold"] = self._track_of(q)
             self._news.append((k, why))
             self.legs = self.aim = None
         self.moves.append(r)
         self.fly = None
+
+    @staticmethod
+    def _track_of(q) -> list:
+        """The track the forecast had, look by look, to lay beside the one that was seen."""
+        if q.told is None:
+            return []
+        b, out = q.told, []
+        while b.t < q.said.t + 0.1 and len(out) < 90:
+            b.run(b.t + 1 / 30)
+            out.append([round(b.t, 3), round(b.x, 1), round(b.y, 1), b.mode, b.node])
+        return out
 
     def _stood(self, t: float) -> bool:
         """Did we stand still for 0.1 s or more in the last 0.5 s before it?"""

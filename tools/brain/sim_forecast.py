@@ -38,6 +38,11 @@ def who() -> dict:
             "the reference": ("recorded/Beeperz-2026-12-10", {"power": 200, "active": BOTH}), "the final state": (final_profile(), {"power": 200, "active": BOTH})}
 
 
+def alone() -> dict:
+    """The characters of a live run that the gate's table does not hold: Beeperz as in play, his buffs his own to cast."""
+    return {"Beeperz": ("recorded/Beeperz-2026-12-22", {"live_buffs": True})}
+
+
 def cells(a) -> list:
     """[(seed, mode, character, map)] of this forecast's runs."""
     if a.mode != "gate":
@@ -48,7 +53,7 @@ def cells(a) -> list:
 def one(a, i: int, cell, out: Path) -> dict:
     from arena_floors import Floors, two_marks
     seed, mode, w, at = cell
-    char, kw = who()[w]
+    char, kw = {**who(), **alone()}[w]
     tune = {s.split("=")[0]: ast.literal_eval(s.split("=")[1]) for s in a.set}
     if a.off:
         tune["utility.walk_on"] = False
