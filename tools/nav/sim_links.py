@@ -4,7 +4,8 @@ Motor with the user's hands, our place by the real tracker from a late picture. 
     python tools/nav/sim_links.py [--vary] [--errors FILE.json] [--maps "Line 1" ...] [--who Neuralz ...] [--seeds 1] [--procs 4] [--out FILE.jsonl] [--list]
 
 A TRY: we stand on the link's ground (hang on its rope) somewhere near its window, at rest; the mover is told to take this very link; it counts as landed when
-the first move it makes comes down on the ground - or is caught on the rope - that the link names. `stuck`: nothing made within 12 s.
+the first move it makes comes down on the ground - or is caught on the rope - that the link names. `stuck`: nothing made within 12 s (done with no move:
+the tracker named us on the link's far floor from the start - two floors that cross where we stood).
 --vary     the body is not the mover's own model (mover_world.Vary)
 --errors   ... and each flight has a recorded flight's error [[dx, dy], ...] on it
 """
@@ -58,7 +59,7 @@ def cell(where: str, who: str, seed: int, vary: bool, errors) -> list:
             w.look()
         m = w.m.moves[0] if w.m.moves else None
         out.append({"map": where, "who": who, "seed": seed, "link": f"{k.kind} {k.src}>{k.dst} side {k.side}", "kind": k.kind, "window": round(k.hi - k.lo, 1), "ok": bool(m and m["ok"]),
-                    "stuck": m is None, "why": None if m is None else m.get("why"), "redraws": w.m.redraws, "secs": None if m is None else round(m["over"] - 0.4, 2), "x": None if m is None else m["x"],
+                    "stuck": m is None and w.m.status != "done", "why": None if m is None else m.get("why"), "redraws": w.m.redraws, "secs": None if m is None else round(m["over"] - 0.4, 2), "x": None if m is None else m["x"],
                     "said": None if m is None else m["said"], "lag": round(w.model.lag, 3)})
     return out
 

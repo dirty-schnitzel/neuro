@@ -261,6 +261,16 @@ class OurFacts:
 
     @classmethod
     def of(cls, reg) -> "OurFacts":
+        n = getattr(reg, "changes", None)
+        if n is not None:                       # (asked on every look: made again when a fact has changed)
+            kept = getattr(reg, "_ours", None)
+            if kept is None or kept[0] != n:
+                kept = reg._ours = (n, cls._read(reg))
+            return kept[1]
+        return cls._read(reg)
+
+    @classmethod
+    def _read(cls, reg) -> "OurFacts":
         get = reg.get
         key = get("key.role.attack")
         bound = get(f"key.{key}") if key else None

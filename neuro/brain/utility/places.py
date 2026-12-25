@@ -116,6 +116,7 @@ class Places:
                 node.append(np.full(len(xs), nd, np.int64))
                 place.append(self._first[k] + np.clip(((xs - g.lo) / max(w, 1e-9)).astype(np.int64), 0, n - 1))
         self.lo, self.hi, self.ground = np.array(lo), np.array(hi), np.array(of, np.int64)
+        self._cut = {nd: (self._first[k], self._n[k] - 1, g.lo, max(g.length / self._n[k], 1e-9)) for k, g in enumerate(self.grounds) for nd in g.nodes}
         cat = lambda v, t: np.concatenate(v) if v else np.zeros(0, t)       # noqa: E731
         self.px, self.point_node, self.point_place = cat(px, float), cat(node, np.int64), cat(place, np.int64)
         self.py = np.asarray(self.g.surface_y(self.point_node, self.px), float)
@@ -129,11 +130,12 @@ class Places:
         return len(self.lo)
 
     def at(self, node, x: float) -> int | None:
-        k = self.ground_of(node)
-        if k is None:
+        c = self._cut.get(node)                 # (asked for every mob on every look)
+        if c is None:
             return None
-        g, n = self.grounds[k], self._n[k]
-        return self._first[k] + min(n - 1, max(0, int((x - g.lo) / max(g.length / n, 1e-9))))
+        first, last, lo, w = c
+        i = int((x - lo) / w)
+        return first + (0 if i < 0 else last if i > last else i)
 
     def of_ground(self, k: int) -> range:
         """The places of the ground k."""

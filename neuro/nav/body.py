@@ -92,11 +92,16 @@ class KeyLog:
 
     def swing(self, t: float) -> float | None:
         """The end of the swing running at t; None."""
+        h = self.holds
+        if not h or h[-1][1] <= t and (len(h) < 2 or h[-2][1] <= t) and (len(h) < 3 or h[-3][1] <= t) and (len(h) < 4 or h[-4][1] <= t) and h[-1][0] <= t:
+            return None                                             # (nearly always: they are all over)
         i = bisect.bisect_right(self.holds, (t, INF))
         return max((b for a, b in self.holds[max(0, i - 4):i] if a <= t < b), default=None)
 
     def next(self, t: float) -> float:
         """The next moment after t at which a key or a swing changes."""
+        if (not self.ev or self.ev[-1][0] <= t) and (not self.holds or self.holds[-1][0] <= t):
+            return self.swing(t) or INF
         i = bisect.bisect_right(self.ev, t, key=lambda e: e[0])
         j = bisect.bisect_right(self.holds, (t, INF))
         return min(self.ev[i][0] if i < len(self.ev) else INF, self.holds[j][0] if j < len(self.holds) else INF, self.swing(t) or INF)
@@ -255,7 +260,9 @@ class Body:
                 self.t = until                                      # (standing with no key to come: nothing moves)
                 self._keys()
                 return
-            h = min(left, self.c.step_s, max(self.log.next(self.kt) + self.lag - self.t, 0.0) or left)
+            # (on the ground with neither up nor down a stretch is solved whole: only a rope beside a walk is looked for step by step)
+            most = 1.0 if self.mode == STAND and "up" not in self.held and "down" not in self.held else self.c.step_s
+            h = min(left, most, max(self.log.next(self.kt) + self.lag - self.t, 0.0) or left)
             used = (self._ground if self.mode == STAND else self._rope if self.mode == ROPE else self._air)(h)
             idle = 0 if used > 0 else idle + 1
             self.t += used if idle < 50 else min(h, 1e-4)           # (two events that undo each other at one moment: time goes on)
@@ -264,6 +271,9 @@ class Body:
         """The key events due by now."""
         due = self.t - self.lag + EPS
         ev = self.log.ev
+        if not ev or ev[-1][0] <= self.kt:
+            self.kt = max(self.kt, due)
+            return
         i = bisect.bisect_right(ev, self.kt, key=lambda e: e[0])
         while i < len(ev) and ev[i][0] <= due:
             t, k, down = ev[i]
