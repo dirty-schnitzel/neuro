@@ -153,9 +153,13 @@ class Places:
     def shots(self, f, x, y, body) -> np.ndarray:
         """(standing points, mobs) bool: from which points each mob can be shot. `f`: OurFacts; `x`, `y`: the mobs' feet;
         `body`: a row a mob - its body's left edge, top and right edge around its feet (`Situation.mob_body`)."""
+        return self.shots_from(f, self.px, self.py, x, y, body)
+
+    def shots_from(self, f, px, py, x, y, body) -> np.ndarray:
+        """... from any places (px, py): where our feet are."""
         left, top, right = np.asarray(body, float).T
-        d = np.asarray(x, float)[None, :] - self.px[:, None]
-        dy = np.asarray(y, float)[None, :] - self.py[:, None]
+        d = np.asarray(x, float)[None, :] - px[:, None]
+        dy = np.asarray(y, float)[None, :] - py[:, None]
         plus = d >= 0
         lo = np.where(plus, d + left, -d - right)
         hi = np.where(plus, d + right, -d - left)

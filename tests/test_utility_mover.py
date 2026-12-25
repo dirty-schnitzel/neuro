@@ -341,6 +341,23 @@ def test_out_at_a_ropes_top_but_for_the_users_share_of_leaps():
     assert 0.0 < share < 0.1 and n["top"] + n["leap"] == 50 and n["leap"] <= 6
 
 
+def turns_on_the_rope(w) -> int:
+    """How often the climb changed its side, by the keys pressed."""
+    v = [r for t, r, d, _ in w.sent if d and r in ("up", "down")]
+    return sum(a != b for a, b in zip(v, v[1:]))
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_leaps_thrown_away_do_not_turn_the_climb_round(monkeypatch, seed):
+    """Eight heights drawn and forecast as no good, one after another: the next is drawn on ahead, and the climb turns only at the window's end."""
+    good, n = Mover._good, [0]
+    monkeypatch.setattr(Mover, "_good", lambda self, k, e, key=None: good(self, k, e, key) and (k.kind != "leap" or n.__setitem__(0, n[0] + 1) or n[0] > 8))
+    w = World(LONG, seed=seed).put(-1, 470.0).rest(0.3).go(1, 700)
+    w.m._force([(next(k for k in w.ways.net.links if k.kind == "leap" and k.src == -1 and k.dst == 1 and k.side == 1), None)])
+    w.run(20.0)
+    assert w.m.status == "done" and n[0] > 8 and turns_on_the_rope(w) <= 2, turns_on_the_rope(w)
+
+
 def test_a_place_as_good_from_its_point_on_toward_the_mob_is_not_walked_back_to():
     """The point 700, as good up to 800: dropped in at 760 we are there; from beyond it back to 800, not to 700."""
     for x0, to in ((760, (755, 765)), (900, (790, 812)), (600, (688, 712))):

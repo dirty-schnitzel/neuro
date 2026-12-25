@@ -911,6 +911,9 @@ class Mover:
                 return
             k = best[1]
             lo, hi = self._safe(k)
+            if (self.tries or self.hard[id(k)]) and self.held & {"up", "down"}:     # drawn again: on ahead, the climb turns only at the window's end
+                a, b = (lo, min(hi, f.y)) if "up" in self.held else (max(lo, f.y), hi)
+                lo, hi = (a, b) if b - a > TURN_S * climb else (lo, hi)
             y = k.lo + min(max(self.takes.leap("share"), 0.0), 1.0) * (k.hi - k.lo)
             if self.hz.jitter > 0:
                 for _ in range(DRAWS):

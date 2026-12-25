@@ -436,6 +436,22 @@ def test_a_catch_with_the_rope_already_behind_us_is_unsure():
 
 
 # ---------------------------------------------------------------------------------------------------- beside the tracker
+def test_a_doubt_ends_with_the_flight_it_was_of():
+    """Hung on a rope nobody could tell we would catch, every leap foretold after it was "unsure": the mover threw them all away and climbed up and
+    down that rope for 104 s (the simulator, Henesys Hunting Ground II). The same standing, after such a rope was missed."""
+    seen = set()
+    for dx in range(10, 45):
+        q = hop_at_rope(float(dx), vx=150.0)
+        if not q.doubt or q.mode == AIR:
+            continue
+        seen.add(q.mode)
+        q.run(q.t + 1.0)
+        t = q.t - q.lag + 0.1
+        e = forecast(q, q.log.plan([(t - 0.08, "up", False), (t - 0.05, "left", True), (t, "jump", True), (t + 0.1, "jump", False)]))
+        assert e.sure and e.place == STAND, (dx, q.mode)
+    assert seen == {STAND, ROPE}
+
+
 def film(b, dt=1 / 30, seconds=2.0, hide=(), off=0.0):
     """The looks of a body's run: (t, (x, y) or None, place, node)."""
     out = []

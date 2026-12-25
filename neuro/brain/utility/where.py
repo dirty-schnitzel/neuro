@@ -62,6 +62,8 @@ HOP_GRID = 4.0                  # px: a jump's landing is worked out this finely
 ROWS = 8                        # candidates in the log
 LOOKS_S = 0.09                  # what is in the picture is read again this often: the waits on it are half a second and more
 FACTS_S = 0.5                   # ... and the registry's walk, climb and jump
+THROW_PX = 30.0                 # a mob's half body and a little: nearer than the punch zone + this no way ends
+AS_GOOD_PX = 5.0                # px: how finely the walk on from a point is tried
 NEWBORN_S = 1.5                 # a birth is told this long after its first sighting at most (the fade-in, 0.82 s, and the
                                 # tracker's word): the points free BEFORE a round are counted without its own mobs
 INF = float("inf")
@@ -86,7 +88,7 @@ class Pick:
     gain: float
     V: float
     name: str = ""
-    toward: float | None = None     # the x of a mob to be shot from there (None: none seen)
+    upto: float | None = None       # from the point on toward the mob nearest it, as far as every place has the shot too (None: only the point)
 
 
 class Clock:
@@ -472,9 +474,8 @@ class Where:
         P, k = self.P, self.P.at(s.floor, s.x)
         near = (P.point_node == s.floor) & (np.abs(P.px - s.x) <= P.reach / 12)
         i = self.in_view(s)
-        if k is not None and k == self.goal:    # the ones it was chosen for that the picture has lost: the place holds us for them no longer
-            shown = {int(m) for m in s.mob_id[i]}
-            self.barren.update({(m, k): s.t for m in self.goal_for if m not in shown})
+        if k is not None and k == self.goal:    # the ones it was chosen for, seen still or lost: we are there, and the place holds us for them no longer
+            self.barren.update({(m, k): s.t for m in self.goal_for})
         if k is None or not near.any() or not len(i):
             return
         can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i])[near].any(axis=0)
@@ -603,7 +604,7 @@ class Where:
         place = self.goal = int(cand[k])
         here_now = {int(s.mob_id[m.i]) for j, m in enumerate(mobs) if can is not None and can[P.point_place == place, j].any()}
         self.goal_for = here_now | (set() if lost is None or place != was else set(lost[1]))
-        toward = None
+        upto = None
         if seen[place] > 0 or tier == "back":
             q = np.flatnonzero((P.point_place == place) & np.isfinite(pts))
             p = int(q[np.argmin(pts[q])])
@@ -611,14 +612,28 @@ class Where:
                 old = int(q[np.argmin(np.abs(P.px[q] - self.goal_x))])                  # nearer by the margin - no turning round on a hair
                 p = old if pts[old] <= pts[p] + self.margin_s else p
             if can is not None and can[p].any():
-                x = s.mob_x[[mobs[j].i for j in np.flatnonzero(can[p])]]
-                toward = float(x[np.argmin(np.abs(x - P.px[p]))])
+                i = np.array([mobs[j].i for j in np.flatnonzero(can[p])])
+                upto = self._as_good(s, p, int(i[np.argmin(np.abs(s.mob_x[i] - P.px[p]))]))
         else:
             p = int(to[place])
         self.goal_x = float(P.px[p])
         self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u)
         return Pick(place, int(P.point_node[p]), float(P.px[p]), tier, here is not None and int(P.ground[place]) == here,
-                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), toward)
+                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), upto)
+
+    def _as_good(self, s, p: int, i: int) -> float | None:
+        """How far from the point p toward mob i a way may end as well: the shot by the band at every step of it (it reaches less far down and up the nearer
+        we are: not simply all the way), on its floor, and no nearer than the punch zone."""
+        P, f, x0, mx = self.P, s.f, float(self.P.px[p]), float(s.mob_x[i])
+        side = 1 if mx > x0 else -1
+        n = int((abs(mx - x0) - max(f.band[0], f.punch_px or 0.0) - THROW_PX) / AS_GOOD_PX)
+        if n < 1:
+            return None
+        x = x0 + side * AS_GOOD_PX * np.arange(1, n + 1)
+        ok = P.shots_from(f, x, P.g.surface_y(np.full(n, P.point_node[p]), x), s.mob_x[i:i + 1], s.mob_y[i:i + 1], s.mob_body[i:i + 1])[:, 0]
+        n = n if ok.all() else int(ok.argmin())
+        far = -1.0 if n < 1 else abs(float(x[n - 1]) - x0) - TOL        # (the mover may leave us that much further on)
+        return None if far <= 0 else x0 + side * far
 
     def _middle(self, off) -> np.ndarray:
         """The point nearest its place's middle, for each place (-1: none allowed)."""

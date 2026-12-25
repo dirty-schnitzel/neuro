@@ -632,14 +632,15 @@ def test_the_point_gone_to_stays_on_its_side_while_another_is_not_nearer_by_the_
     assert q.name != "1.3" or (q.x > 625.0 - side * 55.0) != (side > 0)
 
 
-def test_the_choice_says_where_its_mob_is():
+def test_the_choice_says_how_far_on_toward_its_mob_the_way_may_end_as_well():
     r = Rig({1: (0, 1250, 600), 2: (0, 1250, 420)})
     r.look(1.0, (2, 625.0), [(1, KIND, 1000.0, 420.0, 2)])
     p = r.choose()
-    assert p.node == 2 and p.toward == 1000.0
+    f = r.w.f
+    assert p.node == 2 and p.x < p.upto <= 1000.0 - max(f.band[0], f.punch_px or 0.0)
     r = Rig({1: (0, 1250, 600)})
     r.look(1.0, (1, 100.0))
-    assert (r.choose() or type("P", (), {"toward": None})).toward is None
+    assert (r.choose() or type("P", (), {"upto": None})).upto is None
 
 
 def test_a_mob_out_of_the_picture_does_not_send_us_to_and_fro_on_its_place():

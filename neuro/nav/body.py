@@ -583,13 +583,12 @@ def forecast(b: Body, log: KeyLog | None = None, most: float = 3.0) -> End:
     q = b.clone(log)
     last = max((e[0] for e in q.log.ev[-1:]), default=-INF) + q.lag
     t0, air = q.t, q.mode == AIR
-    doubt = q.doubt
+    doubt = air and q.doubt                                         # (of the flight under way; how the last one ended is seen)
     while q.t < t0 + most:
         q.run(q.t + q.c.step_s)
-        doubt |= q.doubt
-        if q.mode == AIR:
-            air = True
-        elif air or q.t > last + 0.1:
+        air = air or q.mode == AIR
+        doubt |= air and q.doubt
+        if q.mode != AIR and (air or q.t > last + 0.1):
             break
     return End(q.mode, q.node, q.x, q.y, q.t, not doubt)
 

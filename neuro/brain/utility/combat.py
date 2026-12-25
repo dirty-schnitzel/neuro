@@ -255,7 +255,6 @@ SIDES = {-1: "left", 1: "right"}
 BANDS = 5                       # the habit's distance bands: fifths of the reach (the last: beyond)
 OFFS = 40                       # of a pool's offsets, at most: evenly by their rank
 TAPS = 7                        # of the hands' turn taps, and of their moving jumps: evenly by their lead
-THROW_PX = 30.0                 # a mob's half body and a little: nearer than the punch zone + this no way ends
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
 FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (config Events.flight has the weapon's)
@@ -1378,12 +1377,7 @@ class Combat(Goal):
         self.loose = False
 
     def _new_way(self, p) -> Mover:
-        f, upto = self.where.f, None
-        if p.toward is not None:                # from its point on toward the mob, as far as a throw needs, one place is as good as another
-            side = 1 if p.toward > p.x else -1
-            upto = p.toward - side * (max(f.band[0], f.punch_px or 0.0) + THROW_PX)
-            upto = upto if (upto - p.x) * side > 0 else None
-        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=upto)
+        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=p.upto)
 
     def _end_trip(self, s, why: str) -> None:
         if self.trip is not None:

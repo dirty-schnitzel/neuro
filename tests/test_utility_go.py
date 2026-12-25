@@ -8,7 +8,7 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility.combat import Combat
-from neuro.brain.utility.situation import Look
+from neuro.brain.utility.situation import Look, band_depth
 from neuro.brain.utility.tiers import Go, Halt, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
 from neuro.config import Config
@@ -394,6 +394,45 @@ def test_a_place_reached_with_no_shot_at_its_mob_is_not_sent_to_again_at_once():
     r.tick(1, 850, [(1, 1, 1000)])
     r.w.no_shot(r.s)
     assert {m for m, _ in r.w.barren} == {1}
+
+
+LOW = {1: (121, 221, 550), 2: (0, 1250, 600)}      # a small step 50 px over a long floor: the star reaches that deep only far out
+
+
+def test_from_a_step_a_mob_below_is_gone_for_where_the_star_reaches_that_deep_and_no_nearer():
+    """The simulator, Henesys Hunting Ground II: 43 px nearer the mob than the point it had chosen the way was "there" - as good as the point, it was
+    held -, no shot was on offer, and the same way was taken again on every look: `stuck`."""
+    r = Rig(LOW, area=frozenset({1}))
+    for _ in range(12):
+        r.tick(1, 205, [(1, 2, 385)])
+    assert r.c.where.goal is not None and r.c.way is not None and r.c.way.status == "run" and r.c.way.pos < 182
+    assert r.c.way.side == -1                                   # (walked back out, not stood at)
+
+
+def test_every_place_that_ends_a_way_early_has_the_shot_the_way_was_for():
+    n = 0
+    for x in range(390, 560, 5):
+        for floor, y in ((2, 600.0), (1, 550.0)):
+            r = Rig(LOW if floor == 2 else {1: (0, 1250, 550), 2: (0, 1250, 600)}, area=frozenset({1}))
+            r.tick(1, 130, [(1, floor, x)])
+            w = r.c.way
+            if w is None or w.node != 1 or w.upto == w.pos:
+                continue
+            for at in np.linspace(w.pos, w.upto + 9.0 * np.sign(w.upto - w.pos), 9):       # (as near as the mover may leave us)
+                d = x - at
+                side = 1 if d >= 0 else -1
+                n += 1
+                assert band_depth(r.s.f.band, side * d - 20, side * d + 20, y - 30 - 550.0, y - 550.0) >= r.cfg.utility.off_deep_px, (x, floor, at)
+    assert n > 50
+
+
+def test_a_mob_come_for_and_not_to_be_shot_at_where_the_way_ended_is_not_come_for_again_at_once():
+    r = Rig(LOW, area=frozenset({1}))
+    r.tick(1, 205, [(1, 2, 385)])
+    k = r.w.goal
+    assert r.w.goal_for == {1}
+    r.w.no_shot(r.s)
+    assert (1, k) in r.w.barren
 
 
 def test_a_link_that_failed_is_told_and_counted():
