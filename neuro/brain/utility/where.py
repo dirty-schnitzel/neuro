@@ -41,7 +41,7 @@ THE HABIT, in seconds of travel: log habit = -(the way's seconds) + seen x [a li
     player's choice among the floors, fitted (style.py). A believed number under 1 pulls down as one over 1 pulls up.
 THE CHOICE: the highest u = V / tau + L x kappa x log habit; the places within a drawn margin of it (seconds, at what a second
     of travel weighs in u) are drawn among evenly, and the place chosen is KEPT until another beats it by that margin at a
-    later decision. Not a draw in proportion to exp(u): a fitted choice's spread is what the fit does not know. L = 0: no margin.
+    later decision - and with it the point of it that is walked to. Not a draw in proportion to exp(u): a fitted choice's spread is what the fit does not know. L = 0: no margin.
 STAYING (`linger`): worth the EXP of the births believed on the place we stand on within its length (one round). In roam any
     place believed to hold something is gone to before it; on the marks it is weighed against going like any place.
 `rows` = the last choice's candidates, best first, for the log; `terms` = c, r, the clock, the goal.
@@ -86,6 +86,7 @@ class Pick:
     gain: float
     V: float
     name: str = ""
+    toward: float | None = None     # the x of a mob to be shot from there (None: none seen)
 
 
 class Clock:
@@ -163,6 +164,7 @@ class Where:
         self.arrivals: deque = deque(maxlen=999)                        # (when, the place, expected, found)
         self.goal = None                    # the place chosen last ...
         self.goal_for: set = set()          # ... and the mobs it was chosen for
+        self.goal_x = None                  # ... and its point gone to
         self.margin_s = self.margin_u = 0.0
         self.stay = False
         self.rows: list = []
@@ -598,14 +600,22 @@ class Where:
         place = self.goal = int(cand[k])
         here_now = {int(s.mob_id[m.i]) for j, m in enumerate(mobs) if can is not None and can[P.point_place == place, j].any()}
         self.goal_for = here_now | (set() if lost is None or place != was else set(lost[1]))
+        toward = None
         if seen[place] > 0 or tier == "back":
-            p = np.flatnonzero(P.point_place == place)
-            p = int(p[np.argmin(pts[p])])
+            q = np.flatnonzero((P.point_place == place) & np.isfinite(pts))
+            p = int(q[np.argmin(pts[q])])
+            if place == was and self.goal_x is not None:        # THE POINT IS KEPT as the place is: the one nearest the last, unless another is
+                old = int(q[np.argmin(np.abs(P.px[q] - self.goal_x))])                  # nearer by the margin - no turning round on a hair
+                p = old if pts[old] <= pts[p] + self.margin_s else p
+            if can is not None and can[p].any():
+                x = s.mob_x[[mobs[j].i for j in np.flatnonzero(can[p])]]
+                toward = float(x[np.argmin(np.abs(x - P.px[p]))])
         else:
             p = int(to[place])
+        self.goal_x = float(P.px[p])
         self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u)
         return Pick(place, int(P.point_node[p]), float(P.px[p]), tier, here is not None and int(P.ground[place]) == here,
-                    float(way[place]), float(gain[place]), float(V[k]), P.name(place))
+                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), toward)
 
     def _middle(self, off) -> np.ndarray:
         """The point nearest its place's middle, for each place (-1: none allowed)."""

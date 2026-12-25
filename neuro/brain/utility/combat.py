@@ -198,7 +198,7 @@ are and bans nothing. A way that ends where the band reaches a mob and still no 
 that mob is not counted from that place for a while (`Where.no_shot`).
 THE WALK GOES ON THROUGH THE LAST KILL (V7; `_walk_on`; config `walk_on`, off by `--no-walk-on`): with it on, where.py is asked
 WHILE THE LAST STAR FLIES too - in the last `walk_on_s` before the body is free, in a swing or a flight - when nothing is left
-to do here: no shot, step or crossing on offer, no walk key of ours down, no way, step, approach or hold under way, nothing
+to do here: no shot, step or crossing on offer, no way, step, approach or hold under way, nothing
 handed over on this tick. The answer (kept until the mobs that will survive change, or `where_again_s`) gives one thing only:
 the SIDE of its way's first walk - toward the take-off DRAWN for its first move, or along our own floor - and that key goes down
 now: held through the swing's end it walks us from there on, as the user's does; the same place chosen at the yield point goes on with that very
@@ -255,6 +255,7 @@ SIDES = {-1: "left", 1: "right"}
 BANDS = 5                       # the habit's distance bands: fifths of the reach (the last: beyond)
 OFFS = 40                       # of a pool's offsets, at most: evenly by their rank
 TAPS = 7                        # of the hands' turn taps, and of their moving jumps: evenly by their lead
+THROW_PX = 30.0                 # a mob's half body and a little: nearer than the punch zone + this no way ends
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
 FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (config Events.flight has the weapon's)
@@ -1377,7 +1378,12 @@ class Combat(Goal):
         self.loose = False
 
     def _new_way(self, p) -> Mover:
-        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves)
+        f, upto = self.where.f, None
+        if p.toward is not None:                # from its point on toward the mob, as far as a throw needs, one place is as good as another
+            side = 1 if p.toward > p.x else -1
+            upto = p.toward - side * (max(f.band[0], f.punch_px or 0.0) + THROW_PX)
+            upto = upto if (upto - p.x) * side > 0 else None
+        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=upto)
 
     def _end_trip(self, s, why: str) -> None:
         if self.trip is not None:
@@ -1410,7 +1416,7 @@ class Combat(Goal):
         c = self.cfg
         if (not c.walk_on or not self.live or self.where is None or s.view is None or not s.seen or s.x is None
                 or s.floor is None or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
-                or self.walk or self.step is not None or self.approach is not None or self.hold_planned > self.hold_done
+                or self.step is not None or self.approach is not None or self.hold_planned > self.hold_done
                 or self.way is not None
                 or any(isinstance(a, (Play, Walk, Go, Keep)) for a in acts)
                 or any(o.data["do"] in ("shot", "step", "cross") for o in self.opts)):
@@ -1426,9 +1432,11 @@ class Combat(Goal):
             self.stats["where: asked in a swing"] += 1
         side = self.next[2]
         if side and not self._walk_blocked(s, side):
-            self.walk, self.early = side, self.next[3]
-            self.stats["walked on through a kill"] += 1
-            acts.append(Walk(side, self.name))
+            self.early = self.next[3]
+            if side != self.walk:               # (a moving shot's key already goes there: it stays down)
+                self.walk = side
+                acts.append(Walk(side, self.name))
+                self.stats["walked on through a kill"] += 1
 
     def _walk_blocked(self, s, side: int) -> bool:
         """Our floor's end is near on that side, or a mob that will survive is in the way."""

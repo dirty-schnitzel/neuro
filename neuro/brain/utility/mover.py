@@ -53,6 +53,7 @@ TURN_S = 0.25                   # what turning round costs, s
 STAND_S = 0.35                  # ... and a stop for a jump straight up
 DRAWS = 40
 SAME_PX = 5.0                   # px: floors this near each other's height are one landing
+DROP_S = 0.5                    # s of walk: a drop is made anywhere this far ahead at the least (the user's: 8 / 54 / 142 px from the last kill, K4)
 LEAD_S = 0.35                   # the longest a leap's side key is down before its jump key
 CLIMBS = 3                      # climbs at most to one height: no up and down
 SIDE = {-1: "left", 1: "right"}
@@ -223,8 +224,9 @@ class Fly:
 
 
 class Mover:
-    def __init__(self, ways, model, node: int, pos: float, hz, still: bool = False, moves: list | None = None):
+    def __init__(self, ways, model, node: int, pos: float, hz, still: bool = False, moves: list | None = None, upto: float | None = None):
         self.ways, self.model, self.node, self.pos, self.hz, self.still = ways, model, int(node), float(pos), hz, still
+        self.upto = self.pos if upto is None else float(upto)   # from `pos` to here every point of that floor is as good
         self.x = self.pos                       # (a floor's: Combat asks whether it is the same place)
         self.takes = Takes(ways.takes, hz)
         self.status, self.reason = "run", None
@@ -277,7 +279,8 @@ class Mover:
             self.status = "run"
             return 0
         if not self.legs:
-            return 0 if abs(self.pos - x) <= TOL else 1 if self.pos > x else -1
+            lo, hi = min(self.pos, self.upto), max(self.pos, self.upto)
+            return 0 if lo - TOL <= x <= hi + TOL else 1 if lo > x else -1
         self.aim = self._aim(f)
         return 0 if self.aim is None else -self.aim.side if self.aim.back is not None else self.aim.side
 
@@ -466,10 +469,13 @@ class Mover:
 
     def _stretch(self, f, k, lo: float, hi: float) -> tuple:
         """(from, to): where on its window a drop costs nothing, the end that is reached first ahead - from here toward where the way goes on from its landing."""
-        nxt = self.pos if self.node > 0 and self.ways.net.ground.get(self.node) == k.ground else self.legs[1].x if len(self.legs) > 1 and self.legs[1].link.src > 0 else f.x
         x0, w = f.x, self.ways.net.motion.walk
+        last = self.node > 0 and self.ways.net.ground.get(self.node) == k.ground
+        nxt = self.pos if last else self.legs[1].x if len(self.legs) > 1 and self.legs[1].link.src > 0 else x0
+        if last and min(self.pos, self.upto) - TOL <= x0 <= max(self.pos, self.upto) + TOL:
+            nxt = self.upto                     # about here: on toward the mob, not away from it and back
         d = 1 if nxt > x0 + 2 else -1 if nxt < x0 - 2 else (1 if f.vx > 0 else -1 if f.vx < 0 else 1 if (lo + hi) / 2 > x0 else -1)
-        a, b = x0 + d * 2.0, x0 + d * max(abs(nxt - x0), 0.35 * w)
+        a, b = x0 + d * 2.0, x0 + d * min(max(abs(nxt - x0), DROP_S * w), 2.0 * w)
         a, b = min(max(a, lo), hi), min(max(b, lo), hi)
         if abs(b - a) < 0.1 * w:                # a window that begins or ends about here
             b = min(max(a + (1 if a <= (lo + hi) / 2 else -1) * 0.2 * w, lo), hi)
@@ -695,7 +701,8 @@ class Mover:
         if s.seen:
             q.aired = q.aired or s.place == "air"
             now = s.place, int(s.node)
-            if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down") or s.place == "rope" and int(s.node) == q.link.dst):
+            if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down") or s.place == "rope" and int(s.node) == q.link.dst
+                                       or s.t > q.said.t and now == (NAMES[q.said.place], q.said.node) != ("stand", q.src)):       # (a fall of a few px)
                 if q.link.kind == "top" and s.place == "rope" and int(s.node) == q.link.src:
                     here = None                 # (the tracker calls it a rope up to 0.13 s longer)
                 elif s.place == "rope" and int(s.node) != q.link.dst and (now != q.was or s.t - q.since < 0.2):
@@ -747,21 +754,23 @@ class Mover:
         if self.let is not None and f.t < self.let + 0.01:
             return
         self.let = None
-        if abs(end - self.pos) <= 0.5 * TOL:
+        lo, hi = min(self.pos, self.upto), max(self.pos, self.upto)
+        if lo - 0.5 * TOL <= end <= hi + 0.5 * TOL:
             self._hold(h, ())
-            if s.seen and s.place == "stand" and abs(s.vx) < 20.0 and abs(s.x - self.pos) <= TOL:
+            if self.fly is None and s.seen and s.place == "stand" and abs(s.vx) < 20.0 and lo - TOL <= s.x <= hi + TOL:
                 self.status = "done"
             return
-        side = 1 if self.pos > end else -1
+        side = 1 if lo > end else -1
+        to = lo if side > 0 else hi
         self._walk(h, side)
         m = self.model
         b = m.at(s, m.plan(h.planned(), s))
-        if b is None or abs(self.pos - f.x) > (HORIZON * s.period + 0.3) * m.follow.motion.walk:
+        if b is None or abs(to - f.x) > (HORIZON * s.period + 0.3) * m.follow.motion.walk:
             return
         b.run(max(b.t, self.now + 0.002 + self.lag))
         stop = b.t + HORIZON * s.period + 0.05
         while b.t < stop and b.mode == STAND:
-            if (b.x + math.copysign(b.vx * b.vx / (2 * drag), b.vx) - self.pos) * side >= 0 and b.vx * side > 0:
+            if (b.x + math.copysign(b.vx * b.vx / (2 * drag), b.vx) - to) * side >= 0 and b.vx * side > 0:
                 self.let = b.t
                 return self._hold(h, (), at=b.t - self.lag)
             b.run(b.t + STEP_S / 2)

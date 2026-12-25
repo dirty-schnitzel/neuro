@@ -611,3 +611,32 @@ def test_the_log_holds_what_the_choice_was_made_of():
         assert set(row) >= {"place", "tier", "seen", "believed", "gain", "way", "clear", "V", "habit", "u"}
     d = r.w.terms()
     assert set(d) >= {"found", "rate", "clock", "goal", "stay", "margin"} and SimpleNamespace(**d)
+
+
+# ---- which point of the place (PLAN-movement MV-3: the walk changed its side within a second of 36 % of the last kills) ---------------------
+def test_the_point_gone_to_stays_on_its_side_while_another_is_not_nearer_by_the_margin():
+    """One place, a mob beyond the reach on either side of it: each step toward the one makes the other's point the nearer by a hair."""
+    r = Rig({1: (0, 1250, 600)}, who="Neuralz")
+    mobs = [(1, KIND, 625.0 - 325.0, 600.0, 1), (2, KIND, 625.0 + 325.0, 600.0, 1)]
+    r.look(1.0, (1, 625.0), mobs)
+    p = r.choose()
+    assert p.name == "1.3"                                      # (x 500-750: its left end shoots the one, its right end the other)
+    side = 1 if p.x > 625 else -1
+    for k in range(1, 5):                                       # carried back a little by a hit, a slide: the other side's is now nearer
+        x = 625.0 - side * 3.0 * k
+        r.look(1.0 + k / 30, (1, x), mobs)
+        q = r.choose()
+        assert (1 if q.x > x else -1) == side, k
+    r.look(2.0, (1, 625.0 - side * 55.0), mobs)                 # nearer by more than the margin: gone to
+    q = r.choose()
+    assert q.name != "1.3" or (q.x > 625.0 - side * 55.0) != (side > 0)
+
+
+def test_the_choice_says_where_its_mob_is():
+    r = Rig({1: (0, 1250, 600), 2: (0, 1250, 420)})
+    r.look(1.0, (2, 625.0), [(1, KIND, 1000.0, 420.0, 2)])
+    p = r.choose()
+    assert p.node == 2 and p.toward == 1000.0
+    r = Rig({1: (0, 1250, 600)})
+    r.look(1.0, (1, 100.0))
+    assert (r.choose() or type("P", (), {"toward": None})).toward is None

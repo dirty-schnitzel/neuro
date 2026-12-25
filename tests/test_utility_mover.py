@@ -337,3 +337,12 @@ def test_out_at_a_ropes_top_but_for_the_users_share_of_leaps():
         n[w.moves[1]["kind"]] += 1
     share = json.loads((ROOT / "styles" / "user.move.json").read_text(encoding="utf-8"))["takeoff"]["leap"]["at the top"]
     assert 0.0 < share < 0.1 and n["top"] + n["leap"] == 50 and n["leap"] <= 6
+
+
+def test_a_place_as_good_from_its_point_on_toward_the_mob_is_not_walked_back_to():
+    """The point 700, as good up to 800: dropped in at 760 we are there; from beyond it back to 800, not to 700."""
+    for x0, to in ((760, (755, 765)), (900, (790, 812)), (600, (688, 712))):
+        w = World(G).put(1, x0).rest(0.2)
+        w.m = Mover(w.ways, w.model, 1, 700.0, w.hz, upto=800.0)
+        w.run()
+        assert w.m.status == "done" and to[0] <= w.b.x <= to[1], (x0, w.b.x)
