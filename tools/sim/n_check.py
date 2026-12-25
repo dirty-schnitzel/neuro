@@ -4,7 +4,7 @@ ones, by character and kind of mob. Nothing is fitted; the only thing the user d
     python tools/sim/n_check.py
 Points: the user, 2026-12-26: DEX = 5 x floor(level / 5) (Beeperz 25 at 33), STR = INT = 4, the rest LUK, the four adding up to 20 + 5 x level; gear and mastery by the client's files.
 The formula: docs/meowdb.md section 7 (Lucky Seven W 3.0, M 0.5; a critical x 1.2; x 100 / (100 + PDDamage)), made whole TO THE NEAREST (n_round.py: better than cut or up by 58 of log
-likelihood). M1 and M2 were recorded before the patch v3.0.0 of 2026-12-09, which took 10 points off Lucky Seven at every level (n_patch.py; the user, 2026-12-26): its old table for them.
+likelihood). M1 and M2 were recorded before the patch v3.0.0 of 2026-12-09, which took 10 points off Lucky Seven at every level (n_patch.py; the user, 2026-12-26): its old table for them (level 33 by the HUD: t_m1.py).
 A cast = two stars; a mob dies when the sum reaches maxHP.
 -> F:/dev/maple-corpus/work/simulator-plan/n/check.json"""
 import csv
@@ -36,7 +36,7 @@ def points(level: int, dex=None) -> tuple:
 
 # who: captures -> level, DEX base, LUK of gear, DEX of gear, claw, Lucky Seven's %, Attack Power of Claw Mastery, the critical chance
 SETS = {"REF, level 33": ("REF", 33, 25, 9, 2, 13, 1.30, 8, 0.07), "REF, level 34": ("REF", 34, 30, 9, 2, 13, 1.30, 11, 0.07), "K1": ("K1", 34, 30, 9, 2, 13, 1.30, 11, 0.07),
-        "K4": ("K4", 34, 30, 9, 2, 13, 1.30, 11, 0.07), "M1": ("M1", 32, 25, 9, 2, 19, 1.40, 5, 0.07), "M2": ("M2", 32, 25, 9, 2, 19, 1.40, 5, 0.07),
+        "K4": ("K4", 34, 30, 9, 2, 13, 1.30, 11, 0.07), "M1": ("M1", 33, 25, 9, 2, 19, 1.40, 8, 0.07), "M2": ("M2", 33, 25, 9, 2, 19, 1.40, 8, 0.07),
         "JJ2": ("JJ2", 13, 10, 0, 0, 10, 0.50, 0, 0.05), "N5": ("N5", 14, 10, 0, 0, 10, 0.82, 0, 0.05)}
 
 
