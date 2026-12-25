@@ -6,6 +6,8 @@ HIT = a fall of the HUD's HP that is no misread and no skill's cost: damage_hits
   back); H2, STAR, A1, A2: threat_lib.hp_falls' rule here (A1, A2: a fall in the same reading as a potion is wrong, so they are left out of the damage table).
 TEXT = the number / MISS drawn over us: t/text_<NAME>.json (t_scan.py: the whole capture) where it is, else the older purple_*.json. A hit's text = the last event 0.15-0.8 s before the HP fall.
 MISS = an event with no HP fall 0-1.0 s after it and size >= 800 px or violet >= 500 px (the older rule), 0.9 s or more after the last text.
+  A capture read by t_scan.py: MISS from 700 px or violet 460, never under violet 200 = our own critical numbers (looked at: t/sheet_doubt.png); M1, M2, REF have larger numbers: a number = its HP fall, any other violet text of 300 px a MISS
+  (t/sheet_M1.png: 18 numbers and 22-23 MISSes by eye); with a pet a clear number (violet 200-460) with no HP fall is a hit of unknown size (t/sheet_A1.png).
 THE MOB = at the text's first frame (-0.10 .. +0.05 s; a hit with no text: 0.55-0.35 s before the HP fall): the seen mobs (live / hit / tentative) whose standing body box holds our feet's x (12 px to
   spare each side) and whose top .. feet + 20 px holds our feet's y (12 px to spare). All of one kind: that kind. Two kinds: `two`, none: `none` - both left out of the tables by kind and counted."""
 import os
@@ -30,6 +32,8 @@ U = Path(r"F:\dev\maple-corpus\work\utility-plan")
 L.BOT["bot-d6"] = "damage_d6"
 OLD = {"REF": "BZ-REF", "M1": "BZ-M1", "M2": "BZ-M2", "M3": "BZ-M3", "JJ2": "JJ2-ref", "CLOSE": "JJ2-close", "SLOPE": "JJ2-slope", "BK": "JJ2-bk", "12a": "JJ2-1212a", "12b": "JJ2-1212b",
        "12c": "JJ2-1212c", "12d": "JJ2-1212d", "12e": "JJ2-1212e"}
+BIG = ("M1", "M2", "REF")                        # the damage numbers drawn larger (a number on us: 550-750 violet px)
+PET = ("K1", "K2", "K3", "K4", "A1", "A2")        # a pet drinks
 LIVE = ("live", "hit", "tentative")
 _B = {}
 
@@ -106,7 +110,7 @@ def main():
             continue
         used, cnt, mine = {}, [], []
         for t, size in hits:
-            k = [j for j, e in enumerate(text) if 0.15 <= t - e[0] <= 0.8 and j not in used and (e[1] < 800 and (e[2] is None or e[2] < 500))]
+            k = [j for j, e in enumerate(text) if 0.15 <= t - e[0] <= 0.8 and j not in used and e[1] < 800 and (e[2] is None or e[2] < (760 if s in BIG and (OUT / f'text_{s}.json').exists() else 500))]
             e = text[k[-1]] if k else None
             if k:
                 used[k[-1]] = 1
@@ -115,12 +119,15 @@ def main():
         for j, e in enumerate(text):
             if j in used or any(0 <= t - e[0] <= 1.0 for t, _ in hits):
                 continue
-            if e[1] >= 800 or (e[2] or 0) >= 500:
+            full = (OUT / f"text_{s}.json").exists()
+            if full and s in PET and 200 <= e[2] < 460 and e[1] < 700:      # a clear number with no HP fall of its own: the pet's potion came in the same reading
+                mine.append(dict(s=s, t=float(e[0]), what="hit", size=0.0, text=True, px=e[1], violet=e[2], kinds=who_on(T, me, mobs, e[0] - 0.10, e[0] + 0.05), hud=None))
+            elif (e[2] >= 200 and (e[1] >= 700 or e[2] >= (300 if s in BIG else 460))) if full else (e[1] >= 800 or (e[2] or 0) >= 500):
                 mine.append(dict(s=s, t=float(e[0]), what="miss", size=0.0, text=True, px=e[1], violet=e[2], kinds=who_on(T, me, mobs, e[0] - 0.10, e[0] + 0.05), hud=None))
         mine.sort(key=lambda r: r["t"])
         last = -9
         for r in mine:
-            if r["t"] - last < 0.9 and r["what"] == "miss":
+            if r["t"] - last < 0.9 and r["hud"] is None:
                 continue
             r["who"] = level_of(s, hmax, int(np.searchsorted(T, r["t"])))
             r["kind"] = next(iter(r["kinds"])) if len(r["kinds"]) == 1 else "two" if r["kinds"] else "none"
@@ -137,7 +144,7 @@ def main():
         print(f"{s:9s}", note[s], flush=True)
     dam = defaultdict(list)
     for r in rows:
-        if r["what"] == "hit" and isinstance(r["kind"], int) and r["s"] not in ("A1", "A2"):
+        if r["what"] == "hit" and isinstance(r["kind"], int) and r["s"] not in ("A1", "A2") and r["size"] > 0:
             dam[r["who"], r["kind"]].append(r)
     print("\n== 1. THE DAMAGE OF A HIT: seen against calculated")
     D = []
@@ -160,6 +167,14 @@ def main():
         q = TL.chance(TL.stats(w), k) if isinstance(k, int) else None
         C.append(dict(who=w, kind=TL.mob(k)["name"] if q is not None else k, hits=h, misses=m, share=h / (h + m), ci=[a, b], calculated=q))
         print(f"  {w} {C[-1]['kind']:18s} hits {h:3d} MISS {m:3d}  {100 * h / (h + m):5.1f} % [{100 * a:.0f}-{100 * b:.0f}]" + (f"   calculated {100 * q:.1f} %  (without the + 8 %: {100 * TL.chance(TL.stats(w), k, False):.1f})" if q is not None else ""))
+    print("  pooled by character: hits seen against the sum of the calculated chances")
+    for w in ("BZ", "JJ", "NZ"):
+        q = [c for c in C if c["who"].startswith(w) and c["calculated"] is not None]
+        n, h = sum(c["hits"] + c["misses"] for c in q), sum(c["hits"] for c in q)
+        for lab, fl in (("with the + 8 %", True), ("without it", False)):
+            p = [(c["hits"] + c["misses"], TL.chance(TL.stats(c["who"]), next(k for (a, k) in ch if a == c["who"] and isinstance(k, int) and TL.mob(k)["name"] == c["kind"]), fl)) for c in q]
+            e, sd = sum(a * b for a, b in p), sum(a * b * (1 - b) for a, b in p) ** 0.5
+            print(f"    {w}: touches {n}, hits {h} = {100 * h / n:.1f} %; calculated {lab} {e:.1f} = {100 * e / n:.1f} %  ({(h - e) / sd:+.1f} sd)")
     print("\n== 6. FROM ONE COUNTED TOUCH TO THE NEXT, s")
     for a in ("hit", "miss"):
         for b in ("hit", "miss"):
