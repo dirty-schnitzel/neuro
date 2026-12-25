@@ -14,7 +14,7 @@ it is where the mover acts from, so the picture's age and the keys' delay cost n
 toward it - down from the first step through the take-off, no stop is added -, and when the take-off is less than two looks away the gesture.
 WHICH LINK. The way names the next ground or rope (links.Table.way); of the links that lead there from our ground the one that costs least from where we
 are and as we move: the walk to it, a turn, its price, the way on from its landing. A jump straight up only when no jump to a side leads there.
-THE TAKE-OFF IS DRAWN inside the part of the link's window whose end is certain (`sure`), `EDGE_S` of walk off its ends, from the user's own (the style file's
+THE TAKE-OFF IS DRAWN inside the part of the link's window whose end is certain (`sure`), `EDGE_S` of walk off its ends but for a rope, from the user's own (the style file's
 `takeoff`): a rope by the seconds of walk before the window's last good point with ITS OWN up key (the two are one instance: PLAN-movement E on K4), every other
 kind by its share of the window. Each draw is independent of the ones before. A drop: anywhere on the stretch that costs nothing - from here toward
 where the way goes on -, so it is made walking. What a draw leaves behind us is drawn again; with nothing left ahead it goes back once, far enough.
@@ -43,8 +43,11 @@ from ...nav.links import STYLES, Leg, Nets, hand
 
 TOL = 10.0                      # px: a floor's place is reached within this
 NEAR_PX = 6.0                   # ... a height on a rope
-EDGE_S = 0.03                   # s of walk inside a window's certain part: a frame's walk, the picture's error, the delay's
 HORIZON = 1.7                   # looks: a gesture whose first key is due sooner is handed to the Motor on this one
+EDGE_S = 0.03                   # s of walk inside a window's certain part: a frame's walk, the picture's error, the delay's
+END_S = 0.06                    # ... and off a floor's open end ahead of a landing: the speed kept and the walk key still down carry us on
+OUT_S = 0.1                     # s: up is held this long after we are out at a rope's top by the model: a moment too soon, and we hang on under it
+HOLD_S = 0.3                    # s: a rope taken standing is seen as one this long after it at the latest
 STEP_S = 1 / 120                # s: how finely the moment of a take-off is looked for
 RUN_PX = 5.0                    # a running jump needs this much walk before it (from 0.2 of the walk speed on it flies in full)
 DETOUR_S = 1.0                  # ... and off our own ground and back again is a way only when it saves this much, s
@@ -248,6 +251,8 @@ class Mover:
         self.fly: Fly | None = None
         self.let = None                         # the last key's release is on its way: when it acts (picture's clock)
         self.climbs, self.wait, self.pause = 0, -INF, -INF
+        self.hangs = False                      # by the model we are on a rope, whatever the picture says
+        self.up_until = -INF                    # up stays down until then: out at a rope's top for certain
         self.redraws, self.tries = 0, 0         # draws thrown away; ... in a row
         self.hard: Counter = Counter()          # a link whose draws were thrown away again and again: dearer
         self.moves: list = [] if moves is None else moves
@@ -277,6 +282,8 @@ class Mover:
         return "the walk" if k is None else f"{k.kind} {k.src}>{k.dst}"
 
     def leavable(self, now: float, place: str) -> bool:
+        if place == "stand" and (self.hangs or self.fly is not None and self.fly.link.kind in ("top", "hold", "down")):
+            return False                        # (the tracker calls us standing from a few px under a rope's top on: we still hang there)
         return place != "air" and (self.fly is None or self.fly.handle is None)
 
     def news(self) -> list:
@@ -321,6 +328,7 @@ class Mover:
         if self.now < self.pause:
             return self.status
         f = self._front(s, h)
+        self.hangs = f is not None and f.mode == ROPE
         if f is None:
             self._blind(s, h)
             return self.status
@@ -344,6 +352,8 @@ class Mover:
 
     def _hold(self, h, keys, at: float | None = None) -> None:
         keys = frozenset(SIDE.get(k, k) for k in keys)
+        if self.now < self.up_until:
+            keys |= {"up"}
         if keys != self.keys:
             self.keys = keys
             h.hold(keys, at)
@@ -372,8 +382,11 @@ class Mover:
             elif s.t > q.said.t + 1.0:
                 self.fly = self.legs = None     # (seen again, the way is asked anew: nothing is told of a move nobody saw)
         self.aim = self.let = None
-        if self.model.hidden > self.model.c.hidden_s and not self.keys and self.fly is None:
-            self._hold(h, ("up",) if s.place == "rope" else (self.last_side,))
+        if self.model.hidden > self.model.c.hidden_s and self.fly is None:      # out of it: on a rope up (a walk key moves nothing there), else on
+            if s.place == "rope" and not self.held & {"up", "down"}:
+                self._hold(h, ("up",))
+            elif s.place != "rope" and not self.keys:
+                self._hold(h, (self.last_side,))
 
     # ---- the way ----------------------------------------------------------------------------------------------------------------
     def _route(self, node: int, pos: float, start) -> bool:
@@ -411,8 +424,11 @@ class Mover:
 
     # ---- the next take-off -------------------------------------------------------------------------------------------------------
     def _safe(self, k) -> tuple:
-        """The part of the window a take-off is planned in."""
+        """The part of the window a take-off is drawn in: its certain part, `EDGE_S` off its ends - a jump at a rope the whole of it: how widely those spread is
+        the user's own, and the forecast tells each of them."""
         lo, hi = k.sure
+        if k.kind == "grab" and k.side:
+            return lo, hi
         e = min(EDGE_S * (self.ways.net.motion.climb if k.src < 0 else self.ways.net.motion.walk), 0.25 * (hi - lo))
         return lo + e, hi - e
 
@@ -653,7 +669,15 @@ class Mover:
         """The forecast ends where the link does, for certain; `key`: by the flight this very key begins - not one the body makes later, walking on."""
         if not e.sure or key is not None and e.t - key - self.lag > float(np.max(k.secs)) + 0.12:
             return False
-        return e.node == k.ground if k.ground < 0 else e.place == STAND and self.ways.net.ground.get(e.node) == k.ground
+        if k.ground < 0:
+            return e.node == k.ground
+        return e.place == STAND and self.ways.net.ground.get(e.node) == k.ground and not (k.side and self._at_the_end(e, k.side))
+
+    def _at_the_end(self, e, side: int) -> bool:
+        """Down so near its floor's open end that it would carry us off it."""
+        q = self.ways.map.floors[e.node]
+        end, free = (q.right, q.open_right) if side > 0 else (q.left, q.open_left)
+        return free and (end - e.x) * side < END_S * self.ways.net.motion.walk and not self.ways.net.joined(e.node, side)
 
     def _again(self, k) -> None:
         """The forecast says no: another draw, and after some of them another link."""
@@ -722,8 +746,10 @@ class Mover:
             now = s.place, int(s.node)
             if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down") or s.place == "rope" and int(s.node) == q.link.dst
                                        or s.t > q.said.t and now == (NAMES[q.said.place], q.said.node) != ("stand", q.src)):       # (a fall of a few px)
-                if q.link.kind == "top" and s.place == "rope" and int(s.node) == q.link.src:
-                    here = None                 # (the tracker calls it a rope up to 0.13 s longer)
+                if q.link.kind == "top" and (s.place == "rope" and int(s.node) == q.link.src or s.t < q.said.t + OUT_S):
+                    here = None                 # (the tracker calls it a rope up to 0.13 s longer, or a floor some px too soon)
+                elif q.link.kind in ("hold", "down") and s.place == "stand" and s.t < q.said.t + HOLD_S:
+                    here = None                 # (taken standing: the floor beside the rope's end, for the first px of the climb)
                 elif s.place == "rope" and int(s.node) != q.link.dst and (now != q.was or s.t - q.since < 0.2):
                     here = None                 # (a flight past a rope with up or down held reads as on it for some looks)
                 elif now == q.was or now == (NAMES[q.said.place], q.said.node):
@@ -834,6 +860,7 @@ class Mover:
                 if b.mode == ROPE and b.node != f.node:
                     self.legs = self.legs[1:]
                     k = next((q for q in self.ways.net.out.get(k.dst, ()) if q.kind == "hold" and q.dst == b.node), self.legs[0].link)
+                self.up_until = out - self.lag + OUT_S
                 self._go(s, k, a, e, out - self.lag, out - self.lag, None)
             return
         if k.kind == "off":

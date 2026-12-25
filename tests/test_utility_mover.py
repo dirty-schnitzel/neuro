@@ -112,11 +112,11 @@ def test_a_take_off_the_forecast_calls_missed_or_unsure_is_never_played(monkeypa
     assert w.m.redraws >= 3 and w.moves[0]["ok"] and [k["kind"] for k in w.moves].count("grab") == 1
 
 
-def test_a_take_off_is_never_planned_at_its_windows_edge():
+def test_a_take_off_is_planned_in_the_certain_part_of_its_window_alone():
     w = World(G).put(1, 100).rest(0.1).go(3, 420)
     k = w.ways.net.find("grab", 1, 440.0, 1, -1)
-    lo, hi = w.m._safe(k)
-    assert k.sure[0] < lo < hi < k.sure[1]
+    lo, hi = k.sure
+    assert k.lo <= lo < hi <= k.hi and hi - lo < k.hi - k.lo           # (15-25 px behind the flight's top nobody can tell)
     t = Takes(w.ways.takes, on(4))
     xs = [w.m._draw(k, lo, hi, t)[0] for _ in range(300)]
     assert min(xs) >= lo and max(xs) <= hi and np.std(xs) > 8
@@ -365,3 +365,57 @@ def test_the_next_hunt_on_a_map_takes_the_links_already_built_and_another_map_or
     assert b.table is a.table and b.map is a.map
     others = (ways(*FLOORS[:2]), ways(*FLOORS, motion=m._replace(walk=170.0)), ways(*FLOORS, reach=400.0))       # (the same map number, made-up maps have one)
     assert len({id(w.table) for w in (a, *others)}) == 4
+
+
+def test_a_landing_at_a_steps_far_end_is_no_landing():
+    """The speed kept and the walk key still down carry us off it (Henesys Hunting Ground II, off rope -7 onto the step 147: 13 of 60 leaps)."""
+    from types import SimpleNamespace
+    w = World(G).go(2, 780)
+    k = next(k for k in w.ways.net.links if k.kind == "jump" and k.dst == 2 and k.side == 1)
+    end = lambda x: SimpleNamespace(place=STAND, node=2, x=x, y=535.0, t=1.0, sure=True)              # noqa: E731
+    assert w.m._good(k, end(800.0)) and not w.m._good(k, end(846.0)) and w.m._good(k, end(703.0))     # (the near end: we go away from it)
+
+
+def test_our_tag_lost_for_good_on_a_rope_it_climbs_out():
+    """MV-1's live hunt hung 67 s on a ladder that hides our tag, the walk key down: a walk key moves nothing there."""
+    w = World(G, seed=2)
+    w.put(-1, 500.0).rest(0.2).go(3, 700)
+    w.hide = [(0.0, 60.0)]
+    w.m.keys = frozenset({"right"})
+    w.motor.hold({"right"})
+    w.model.reset()
+    w.run(6.0)
+    assert w.b.node == 3 and w.b.mode == STAND
+
+
+# a rope whose foot hangs 4 px over the floor: up takes it standing, and the tracker calls us standing for the first px of the climb and the last
+FOOT = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(3, 300, 400, 800, 400), ropes=((500, 400, 596),)), edges=False)
+
+
+def test_whoever_takes_over_from_a_way_never_finds_us_hanging_where_the_tracker_sees_us_stand():
+    """Taken hold of at its foot, up let go a look later: the body hung 3 px over the floor, three casts threw nothing - "out of stars" (the simulator, Ant
+    Tunnel IV). A shot takes over at any look the way may be left; its keys come up; 0.6 s later we stand."""
+    bad = []
+    for seed in range(120):
+        w = World(FOOT, seed=seed, tracker=True, lag=0.045 + 0.02 * (seed % 3 - 1)).put(1, 380.0 + 2 * seed).rest(0.2).go(3, 700)
+        hold = next(k for k in w.ways.net.links if k.kind == "hold")
+        w.m._force([(hold, None)])
+        at = w.now + 0.03 * (seed % 60)
+        while w.m.status == "run" and w.now < 9:
+            w.look()
+            if w.now > at and w.s.place == "stand" and w.m.leavable(w.s.t, "stand"):
+                break
+        w.motor.hold(set())
+        w.m = None
+        w.run(0.6)
+        if w.b.mode != STAND:
+            bad.append((seed, w.b.mode, round(w.b.y, 1)))
+    assert bad == []
+
+
+def test_a_rope_taken_at_its_foot_is_climbed_at_the_first_try():
+    for seed in range(20):
+        w = World(FOOT, seed=seed, tracker=True).put(1, 380.0 + 12 * seed).rest(0.2).go(3, 700)
+        w.m._force([(next(k for k in w.ways.net.links if k.kind == "hold"), None)])
+        w.run(12.0)
+        assert w.m.status == "done" and w.log == [], (seed, w.log)

@@ -1,7 +1,7 @@
 """TWO MOVERS COMPARED (PLAN-movement MV-3, the amendment, section 8, "new against old on Line 1"): the brain of a checkout in its own tests/arena_floors.py,
 measured by ONE program on what our body really did - not on what either mover says of itself. No game, no GPU, nothing pressed.
 
-    python tools/brain/sim_movers.py run NAME --root CHECKOUT [--seeds 1-24] [--seconds 900] [--procs 4] [--who Beeperz] [--map "Line 1"] [--marks]
+    python tools/brain/sim_movers.py run NAME --root CHECKOUT [--seeds 1-24] [--seconds 900] [--procs 4] [--who Beeperz] [--map "Line 1"] [--marks [--others 15]]
     python tools/brain/sim_movers.py table NEW OLD            the gate's rows side by side
 -> F:/dev/maple-corpus/work/movement-plan/mv3/<NAME>.jsonl
 
@@ -70,6 +70,18 @@ def one(a, seed: int) -> dict:
                     if f["why"] == "jump" and f["up"]:
                         self.tries.append(b.mode == ROPE)
 
+        def _mobs_step(self, t, dt):
+            super()._mobs_step(t, dt)
+            if a.others and t >= self.next_other:                   # ANOTHER HUNTER off the marks (tools/brain/rest_sim.py's): a full map alone gives no births
+                self.next_other = t + self.rng.uniform(0.5, 1.5) * 60.0 / a.others
+                home, (x0, y0, x1, y1) = self.brain.combat.where.home, self.picture()[0]
+                far = [m for m in self.mobs if m["state"] == "live" and not home(m["node"]) and not (x0 <= m["x"] < x1 and y0 <= m["y"] < y1)]
+                if far:
+                    m = self.rng.choice(far)
+                    m["state"], m["died"], self.deaths_since = "dying", t, self.deaths_since + 1
+                    self._later(t + 0.6, lambda: self.mobs.remove(m))
+
+    World.next_other = 0.0
     char, kw = WHO[a.who]
     if a.marks:                                 # platform mode: the user's own two on Ant Tunnel IV (Q3), else the two with the most points
         from arena_floors import two_marks
@@ -129,6 +141,7 @@ def main(argv=None) -> int:
     ap.add_argument("--who", default="Beeperz", choices=WHO)
     ap.add_argument("--map", default="Line 1", choices=MAPS)
     ap.add_argument("--marks", action="store_true")
+    ap.add_argument("--others", type=float, default=0.0, help="with --marks: another hunter's kills a minute off the marks")
     ap.add_argument("--worker", type=int, nargs=2, default=None, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.what == "table":
