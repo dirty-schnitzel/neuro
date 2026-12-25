@@ -33,6 +33,13 @@ use = "buff"
 hold = false
 
 [[skill]]
+name = "Dark Sight"                     # hides him from every mob until he attacks (the Rest goal: --dark-sight)
+key = "4"                               # the user, 2026-12-24
+level = 8                               # the user, 2026-12-24: "It's level 8, ok" (-43 MP seen: PLAN-utility measurement 8)
+use = "hide"
+hold = false
+
+[[skill]]
 name = "Claw Mastery"                   # a passive
 level = 11                              # the user, 2026-12-10
 

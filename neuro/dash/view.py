@@ -48,7 +48,7 @@ def act_text(a: dict) -> str:
     if k == "keep":
         return "keep the hold"
     if k == "tap":
-        return f"potion {a.get('role', '')}".strip()
+        return "hide" if a.get("role") == "hide" else f"potion {a.get('role', '')}".strip()
     if k == "buff":
         return "buff " + a.get("role", "").partition(":")[2]
     if k in CASTS:

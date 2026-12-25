@@ -174,6 +174,7 @@ class Arena:
         power, rounded up); `active`: the buffs running; `node`, `x`: the floor and where we start; `tune`: other config
         values for this run, {"utility.walk_on": False}."""
         cfg = self.cfg = Config()
+        cfg.utility.rest = False                # (no rests unless a run asks for them - `tune`: PLAN-utility step 5)
         for k, v in (tune or {}).items():
             sec, field = k.lower().split(".")
             assert hasattr(getattr(cfg, sec), field), k

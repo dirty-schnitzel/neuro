@@ -558,6 +558,48 @@ class Utility:
     where_memory_s: float = 150.0   # c = mobs found / expected over the arrivals of the last this long (R4)
     where_barren_s: float = 7.083   # sent to a place and no shot there at the mobs counted: they are not counted from it
                                     # for a round (the lip, a mob in the punch zone)
+    # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
+    rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
+    rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box
+    rest_hop_px: float = 78.0       # A GAME RULE: a mob's hop on level ground (docs/game_rules.md C4: four kinds, n 2,371)
+    rest_drift_px: float = 65.0     # ... and how far aside it goes in one, off an open end too
+    rest_rope_px: float = 20.0      # a piece of a rope this long is a resting place; shorter, a climb does not stop in it
+    rest_floor_px: float = 40.0     # ... and this much of a floor nobody stands on
+    rest: bool = True               # `--no-rest`: no rests; the hunt's limit holds all the same
+    rest_test: bool = False         # `--rest-test`, for the live check only: short rests, often (the two spans below)
+    rest_share: tuple = (0.05, 0.09)    # the share of a hunt that is rest (the user, 2026-12-24: "a changing rate between
+                                    # 5-9%, to model a more focused player"), drawn ...
+    rest_share_s: tuple = (1800.0, 3600.0)  # ... and drawn again this often
+    rest_length_s: tuple = (8.0, 90.0)  # a rest's length: the user's shortest; the cap (the user, 2026-12-10), kept
+    rest_early: tuple = (0.3, 1.7)  # a rest is due when the bank holds this much of its length, drawn a rest: the play before
+                                    # a rest goes with its length as loosely as the user's (rho 0.56; theirs 0.46)
+    rest_play_s: float = 80.0       # ... and never before this much play since the last one, waits not counted (the user's
+                                    # shortest: 81.5 s, n 19)
+    dark_sight: bool = False        # `--dark-sight`: on a map with no safe place, and for the last rest with none near, a
+                                    # character that has it rests hidden by it; off until the user has seen it live
+    rest_late_s: float = 120.0      # due and no lull this long: urgent, at the next yield point (6 of the user's 27 began with a
+                                    # mob in reach)
+    rest_near_s: float = 8.0        # the places this many seconds away or less are near: one of them is taken (the user's way:
+                                    # 4.0 s p50, 18 at most) ...
+    rest_hop_s: float = 4.0         # ... a place hops reach costs this much more (a first value: PLAN-utility B10)
+    rest_tries: int = 3             # tries at one place ...
+    rest_way_s: float = 20.0        # ... and seconds, before it is left for this rest (a far one: twice its foretold seconds)
+    rest_places: int = 2            # places tried in one rest before it is given up ...
+    rest_again_s: float = 80.0      # ... and asked for again this much later
+    rest_hit_s: float = 0.6         # a hit's HP number comes 0.42 s after it (N5): one shown this soon is the climb's
+    limit: object = None            # `--limit`: None = drawn at each hunt's start, "off", or minutes (HuntBody.limit)
+    limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
+                                    # between 150-180 mins")
+    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most
+    exit_game: bool = False         # `--exit-game`: at the limit, and at an end nobody is there for, the game is exited by the
+                                    # user's recorded keys (runtime/exit_game.py); off - until it has been seen live - the siren
+    exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,
+                                    # 2026-12-24: "yes after 20-40 secs")
+    limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point
+    limit_way_s: float = 20.0       # the last rest: the cheapest safe place within this
+    limit_still_s: tuple = (5.0, 30.0)  # ... still for this long, then the game is exited (the user, 2026-12-24: "5-30 secs")
+    rest_test_play_s: tuple = (40.0, 70.0)  # `--rest-test`: the play before each ...
+    rest_test_s: tuple = (10.0, 25.0)   # ... and its length
 
 
 @dataclass

@@ -278,6 +278,13 @@ class Motor:
                 self.plan.setdefault(key, []).append([t, t + secs, self.taps[-1][1], self.taps[-1][2], key])
         return True
 
+    def press_key(self, key: str, secs: float) -> None:
+        """One press now, `secs` long, of a key that is no role's (the exit from the game: runtime/exit_game.py): its times are the caller's."""
+        with self.lock:
+            self._mine()
+            now = self.clock() + EPS
+            self._press(key, now, now + secs)
+
     def busy(self, key: str | None = None) -> bool:
         """A tap of `key` (any key if None) is waiting or still down; with a style also a gesture's press of it
         (`key` may be a role's name)."""

@@ -3,6 +3,7 @@
     from rest_s_rule import Rule;  r = Rule(10003061);  r.ropes [(rope id, x, top, foot, [(y0, y1) safe feet heights])];  r.spots
     python tools/brain/rest_s_rule.py grade    the rule against the captures' hits and hangs -> rest/s/rule_grade.json
     python tools/brain/rest_s_rule.py maps [N K]     every map with mobs (part K of N) -> rest/s/rule_maps_K.json (minutes: the ways we can go)
+    python tools/brain/rest_s_rule.py fixture        those maps' places, the ones with no way to them named -> tests/world/safe_places.json
 
 THE RULE. Our body = a line from our feet to BODY px over them, no width (rest_s_body.py). Feet y is unsafe at x when some mob's body box
 (client files) can overlap it, MARGIN px added:
@@ -282,8 +283,32 @@ def maps(n=1, k=0):
     (OUT / f"rule_maps_{k}.json").write_text(json.dumps(out, default=float), encoding="utf-8")
 
 
+def fixture():
+    """What tests/test_utility_safe.py holds neuro/brain/utility/safe.py to: {map: {"safe" / "hop": {node: [[lo, hi], ...]} of the pieces long
+    enough to rest on - a rope's safe ones, or with none the ones only a hop reaches; a floor's x -, "far": the nodes no portal leads to, "verdict"}}"""
+    was, out = json.loads((OUT / "rule_maps_0.json").read_text(encoding="utf-8")), {}
+    for i, m in was.items():
+        r, row, far = Rule(int(i)), {"safe": {}, "hop": {}}, []
+        near = {z["rope"] for z in m["rope_rows"]} | {z["floor"] for z in m["spot_rows"]}
+        for z in r.ropes + r.spots:
+            node = z.get("rope", z.get("floor"))
+            for kind in ("safe", "hop"):
+                v = [[round(a, 2), round(b, 2)] for a, b in z.get(kind, []) if "floor" in z or b - a >= LEAST]
+                if v:
+                    row[kind][str(node)] = v
+                    if node not in near:
+                        far.append(node)
+                    break
+        out[i] = dict(row, far=far, verdict=m["verdict"])
+    f = Path(__file__).resolve().parents[2] / "tests" / "world" / "safe_places.json"
+    f.write_text(json.dumps(out, separators=(",", ":")).replace('},"1', '},\n"1'), encoding="utf-8", newline="\n")
+    print(len(out), "maps", f.stat().st_size, "bytes")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "grade":
         grade()
+    elif sys.argv[1] == "fixture":
+        fixture()
     else:
         maps(*(int(v) for v in sys.argv[2:4]))

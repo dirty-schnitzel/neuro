@@ -580,7 +580,7 @@ class Look:
         self.item_keys = {}
         for i in profile.items:
             self.item_keys.setdefault(i.use, []).append(i.key)
-        self.buff_mp = {k.key: self.registry.get(f"skill.{k.name}.mp") for k in profile.skills if k.use == "buff" and k.key}
+        self.buff_mp = {k.key: self.registry.get(f"skill.{k.name}.mp") for k in profile.skills if k.use in ("buff", "hide") and k.key}
 
     def _half(self, kind: int) -> float:
         return self._body(kind)[0]

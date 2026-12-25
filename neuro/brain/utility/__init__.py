@@ -8,7 +8,8 @@
         -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot; PLAN-movement MV-1: where
                           to go, with places.py - the grounds and places of the map -, where.py - what is known and
                           believed of them, and the choice - and way.py - the old mover, deleted in MV-3).
-                          buff.py (foreground, short; step 3a: the buffs kept up). Loot, Rest: steps 4-5
+                          buff.py (foreground, short; step 3a: the buffs kept up), rest.py (foreground; step 5: the rests
+                          and the hunt's last one, with safe.py: where a rest is safe). Loot: step 4
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
     style.py              the player's numbers (styles/<name>.brain.json): none of them is in this code
 
@@ -28,6 +29,7 @@ from . import value
 from .buff import Buff
 from .combat import Combat
 from .potion import Potion
+from .rest import Rest
 from .situation import Look
 from .tiers import Tiers
 from .where import Where
@@ -55,7 +57,10 @@ class Utility:
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
             self.look.hand_of = self.combat.gaps            # the hands' medians: a moving jump-shot's own forecast
         self.buff = None if style.buff is None else Buff(style, cfg, hz, registry, profile, hands)
-        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff) if g is not None]
+        self.rest, self.rested, self.t = None, 0.0, None        # (`rested`: the seconds the Rest goal had the body, out of rho's clock)
+        if style.rest is not None and self.combat is not None and self.combat.where is not None:
+            self.rest = Rest(style, self.cfg, hz, registry, graph, self.combat, self.likeness, profile)
+        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff, self.rest) if g is not None]
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
         self.log = {}
@@ -69,14 +74,17 @@ class Utility:
             self.combat.set_profile(profile)
         if self.buff is not None:
             self.buff.set_profile(profile)
+        if self.rest is not None:
+            self.rest.set_profile(profile)
 
     def reset(self) -> None:
         """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
-        for g in (self.combat, self.buff):
+        for g in (self.combat, self.buff, self.rest):
             if g is not None:
                 g.reset()
+        self.t = None
 
     def lines(self) -> list:
         """The goals' own log lines since the last call."""
@@ -101,6 +109,11 @@ class Utility:
         return self.events()
 
     @property
+    def planned(self) -> str | None:
+        """Why the hunt is over by its own plan (the last rest is made: the game is to be exited); None: it is not."""
+        return None if self.rest is None else self.rest.planned
+
+    @property
     def mode(self) -> str:
         """The tick in one word, for the ticks log."""
         if self.log.get("stop"):
@@ -116,7 +129,10 @@ class Utility:
                 + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)
                    + f"; the walk through the last kill: {'on' if self.cfg.walk_on else 'OFF'}")
                 + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
-                    f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept)))
+                    f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept))
+                + ("" if self.rest is None else "; rests: " + ("OFF" if self.rest.bank.L <= 0 else "ON" + (" (--rest-test)" if self.cfg.rest_test else ""))
+                   + f", {sum(p.kind == 'safe' for p in self.rest.places)} safe places and {sum(p.kind == 'hop' for p in self.rest.places)} that hops reach"
+                   + ("" if self.rest.hide is None else f"; {self.rest.hide[0]} where there is none")))
 
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]
@@ -133,7 +149,12 @@ class Utility:
     def step(self, t: float, us: dict, mobs, keys, events, buffs_until: dict | None = None, expect=None,
              view: tuple | None = None) -> tuple:
         t0 = time.perf_counter()
-        rho = self.rho.update(t, us.get("exp"))
+        if self.rest is not None:
+            dt = 0.0 if self.t is None else t - self.t
+            resting = self.tiers.active == self.rest.name
+            self.rested, self.t = self.rested + (dt if resting else 0.0), t
+            self.combat.hold(dt if resting else None)
+        rho = self.rho.update(t - self.rested, us.get("exp"))
         s = self.situation = self.look.of(t, us, mobs, keys, events, rho, self.rho.price(), buffs_until, expect, view)
         stop = self._stop(s)
         if stop is not None:

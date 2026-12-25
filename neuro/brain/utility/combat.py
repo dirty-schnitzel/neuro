@@ -225,7 +225,8 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 running: the facing is DOUBTED (a belief: the game drops direction keys) -> a turn tap to the side
                 we believe we face, then on.
   stuck         `stuck_s` with no cast, no move and no EXP while a mob is known: a `stuck` line (a gate counts it). Not while
-                we stay on the marks (platform mode: `linger` with no place worth going to) nor on a climb.
+                we stay on the marks (platform mode: `linger` with no place worth going to) nor on a climb, nor in a rest (`hold`:
+                while the Rest goal has the body this goal offers nothing, and no clock of it runs).
 
 FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick -
 a shot's and a move's `x` (where the game takes its attack key) and `x_end` (where its own movement ends: the place its
@@ -451,6 +452,7 @@ class Combat(Goal):
         self.hurt: set = set()                  # the mobs that reacted to a cast of ours
         self.links = Counter()                  # the moves that failed or landed elsewhere, by their link
         self.off = None                         # off the marks: {"since", "leash", "said"}
+        self.resting = False                    # the Rest goal has the body (`hold`)
 
     def set_profile(self, profile) -> None:
         self.profile = profile
@@ -477,6 +479,16 @@ class Combat(Goal):
         self.step, self.stepped = None, False
         self.way = self.trip = self.pick = None
         self.asked, self.next = (-INF, None), (-INF, None, 0)
+
+    def hold(self, dt: float | None) -> None:
+        """The Rest goal has the body for these `dt` s (None: it has not): its time counts nowhere here - not as `stuck`, nor off the marks, nor for
+        "the marks are dry" - and nothing is offered."""
+        self.resting = dt is not None
+        if dt:
+            if self.off is not None:
+                self.off["since"] += dt
+            if self.where is not None and self.where.mark_birth is not None:
+                self.where.mark_birth += dt
 
     def finish(self, why: str) -> None:
         """The casts not judged yet get their line (a pause, the hunt's end)."""
@@ -618,7 +630,7 @@ class Combat(Goal):
         if s.x is not None:
             st = self.still
             if (st is None or s.casts or abs(s.x - st[1]) > c.stuck_px or s.exp != st[2] or not len(s.mob_id)
-                    or self._elsewhere(s)):
+                    or self.resting or self._elsewhere(s)):
                 self.still = (s.t, s.x, s.exp)
             elif s.t - st[0] > c.stuck_s:
                 self.stats["stuck"] += 1
@@ -1194,6 +1206,9 @@ class Combat(Goal):
             w.observe(s)
             self.lines += w.lines
             w.lines = []
+        if self.resting:
+            return self.opts
+        if w is not None:
             self._follow(s)
             if self.way is not None and (not s.seen or s.x is None or s.place in ("air", "rope")
                                          or not self.way.leavable(s.t, s.place)):
@@ -1469,11 +1484,11 @@ class Combat(Goal):
 
     def state(self, s) -> str:
         """What the goal is doing on this tick, for the log - `decision_due`'s own reasons, in its order: "unseen" (no
-        options: we are not seen, or on a rope), "go" (a way under way), "air" / "swing" (the body is not free yet), "again" (a gesture was
+        options: we are not seen, or on a rope), "rest" (the Rest goal has the body), "go" (a way under way), "air" / "swing" (the body is not free yet), "again" (a gesture was
         just asked for), "approach" (under way, no new shot), "deciding" (a choice is due), "wait" (it is, and
         waiting is the only option)."""
         if not self.opts:
-            return "unseen"
+            return "rest" if self.resting else "unseen"
         if self.way is not None:
             return "go"
         if self.decision_due(s):

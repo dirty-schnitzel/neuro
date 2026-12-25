@@ -440,11 +440,19 @@ class Buffs:
         self.skills = load_skills(root) if skills is None else skills
         self.attacks = _attacks(root) if attacks is None else attacks
         self.until = {}                                 # buff name -> the time it runs out
+        self.hide = None                                # the `hide` skill that runs (its icon shows: `hidden`)
         self.unknown = []                               # buffs cast whose length is not known
 
     @property
     def active(self) -> tuple:
-        return tuple(s.name for s in self.prof.skills if s.name in self.until)
+        return tuple(s.name for s in self.prof.skills if s.name in self.until or s.name == self.hide)
+
+    def hidden(self, on: bool, t: float) -> None:
+        """Dark Sight's icon is shown, or not (perception/icons.py): it has no length, so its picture is its state. Its Speed counts while it runs."""
+        name = next((s.name for s in self.prof.skills if s.use == "hide"), None) if on else None
+        if name != self.hide:
+            self.hide = name
+            self._apply(t)
 
     def _apply(self, t):
         add_profile(self.facts, self.prof, self.skills, self.attacks, t, self.root, self.active)
@@ -505,11 +513,26 @@ def add_kind(f: Facts, k, info: dict, t: float | None = None) -> None:
                       ("knockback_at", "pushed")):
         f.put(f"{p}.{name}", inf.get(key), "", f"{src} info.{key}", t)
     f.put(p + ".body_box", [*k.lt, *k.rb], "px around the feet", src + " lt / rb of the first stand frame", t)
+    add_bodies(f, k.id, info, t)
     f.put(p + ".anim_s", {a: round(sum(int(x.get("delay") or 100) for x in v) / 1000, 3)
                           for a, v in fr.items() if isinstance(v, list)}, "s per animation", src + " delays", t)
     f.put(p + ".die_s", k.die_s, "s", src + " die1's delays", t)
     f.put(p + ".alike", sum(len(v) for v in k.alike.values()), "pose pairs",
           "computed from the kind's pictures (track/kinds.py: one picture, two feet points)", t)
+
+
+def add_bodies(f: Facts, kind: int, info: dict, t: float | None = None) -> None:
+    """How far one mob kind's body reaches while it lives on the ground: [half width, px over its feet, px of air under it], the union
+    of both facings over its frames - walking and standing (a flying kind: flying), and in its hop (None: it does not hop). What a safe
+    resting place is judged by (brain/utility/safe.py)."""
+    src, p, fr = f"assets/mcw/mobs/{kind}/mob.json lt / rb, the union of the ", f"mob.{kind}", info.get("frames") or {}
+
+    def box(*anims):
+        b = [(v["lt"], v["rb"]) for a in anims for v in fr.get(a) or () if v.get("lt") and v.get("rb")]
+        return [max(max(-a[0], c[0]) for a, c in b), max(-a[1] for a, _ in b), min(-c[1] for _, c in b)] if b else None
+    f.put(p + ".walks", bool(fr.get("move")), "", f"assets/mcw/mobs/{kind}/mob.json (a move animation)", t)
+    f.put(p + ".walk_box", box("stand", "move") or box("fly"), "px around the feet", src + "stand and move frames (fly without them)", t)
+    f.put(p + ".hop_box", box("jump"), "px around the feet", src + "jump frames", t)
 
 
 def hud(f: Facts, hp, mp, t: float | None = None) -> None:

@@ -80,6 +80,24 @@ def kept_up(profile, registry) -> tuple:
     return tuple(out)
 
 
+def near_box(s) -> bool:
+    """A mob stands in the box - the star's band on either side, from our feet now, from where the next cast finds us, and from the
+    height a jump-shot's key finds us at."""
+    return any(len(s.box[side]) or len(s.box_floor[side]) or len(s.in_band(s.x_cast, s.floor_y - s.rise, side)) for side in (-1, 1))
+
+
+def lull(s, cfg) -> bool:
+    """No mob in the box, none of our floor too close (the module's text). `cfg`: config.Utility."""
+    if s.x_cast is None or s.f.band is None:
+        return True
+    if near_box(s):
+        return False
+    if not len(s.mob_ok):
+        return True
+    near = np.abs(s.mob_x - s.x) - s.mob_half <= cfg.step_near_px
+    return not bool((s.mob_ok & near & (s.mob_node == int(s.floor))).any())
+
+
 class Buff(Goal):
     name = "buff"
 
@@ -182,16 +200,6 @@ class Buff(Goal):
                                           f"no HUD step after {on['taps']} taps") + f" ({n} running)")
         self.on = None
 
-    def lull(self, s) -> bool:
-        """No mob in the box, none of our floor too close (the module's text)."""
-        for side in (-1, 1):
-            if len(s.box[side]) or len(s.box_floor[side]) or len(s.in_band(s.x_cast, s.floor_y - s.rise, side)):
-                return False
-        if not len(s.mob_ok):
-            return True
-        near = np.abs(s.mob_x - s.x) - s.mob_half <= self.cfg.step_near_px
-        return not bool((s.mob_ok & near & (s.mob_node == int(s.floor))).any())
-
     def _affords(self, s, b: Kept) -> bool:
         if s.mp is not None and s.mp < b.mp:
             return False
@@ -207,7 +215,7 @@ class Buff(Goal):
             return []
         if s.place != "stand" and not (s.place == "air" and self.late):
             return []
-        self.quiet = self.lull(s) if s.x_cast is not None and s.f.band is not None else True
+        self.quiet = lull(s, self.cfg)
         if not (self.quiet or self.late):
             return []
         out = [b for b in self.kept if b.name in self.due and s.t >= self.wait.get(b.name, -INF) and self._affords(s, b)]

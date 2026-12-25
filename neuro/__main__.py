@@ -39,12 +39,47 @@ BRAIN_HELP = ("the brain: v2 (default: brain v2 on world.py's tracks) or utility
               "player's style file styles/<name>.brain.json)")
 WALK_ON_HELP = ("with --brain utility: the walk to the next place does not begin before the last kill's swing is over "
                 "(config Utility.walk_on; PLAN-movement V7)")
+REST_FLAGS = (                          # the utility brain's rests and the hunt's limit (PLAN-utility step 5) -> config.Utility
+    ("--no-rest", "rest", {"action": "store_true"}, "with --brain utility: no rests; the hunt's limit holds all the same"),
+    ("--rest-test", "rest_test", {"action": "store_true"}, "for the live check only: rests of 10-25 s after 40-70 s of play"),
+    ("--dark-sight", "dark_sight", {"action": "store_true"}, "a character that has it (Beeperz) rests hidden by Dark Sight on a map with no safe place; off "
+     "until it has been seen live"),
+    ("--limit", "limit", {"default": None, "metavar": "MINUTES|off"},
+     "each hunt's limit, counted from its start; left out: drawn anew for each from 150-180 min; `off` = none, MINUTES = that long (for the "
+     "live check)"),
+    ("--exit-game", "exit_game", {"action": "store_true"}, "at the limit, and 20-40 s of siren after an end that is not yours, the bot exits the game by your "
+     "recorded keys (Esc, Up, Enter, Enter: runtime/exit_game.py); left out: the siren"),
+)
 LIKENESS_HELP = ("with --brain utility: the likeness dial, 0 (EXP only) .. 1 (plays like the user); default: the "
                  "style file's own")
 AREA_HELP = ("with --brain utility: the graph nodes to hunt on, comma separated (track/graph.py's ids; serve marks "
              "them with F9 in platform mode); default: the whole map")
 VIDEO_HELP = ("every frame into a lossless video in the run folder (frames_0000.mkv ..., ~0.2-0.7 GB a minute) "
               "instead of frame files; with --frames-png the PNG files are written too")
+
+
+def rest_flags(p) -> None:
+    for flag, _, kw, text in REST_FLAGS:
+        p.add_argument(flag, help=text, **kw)
+
+
+def take_rest_flags(ap, a, cfg) -> None:
+    """REST_FLAGS into config.Utility; refused without the utility brain or with a limit that is none."""
+    given = [flag for flag, *_ in REST_FLAGS if getattr(a, flag[2:].replace("-", "_"))]
+    if given and a.brain != "utility":
+        ap.error(f"{', '.join(given)}: the utility brain's - add --brain utility")
+    u = cfg.utility
+    u.rest, u.rest_test, u.exit_game, u.limit = not a.no_rest, a.rest_test, a.exit_game, a.limit
+    u.dark_sight = a.dark_sight
+    if a.no_rest and a.rest_test:
+        ap.error("--no-rest and --rest-test together")
+    if a.limit not in (None, "off"):
+        try:
+            u.limit = float(a.limit)
+        except ValueError:
+            u.limit = 0.0
+        if not 0 < u.limit < 1000:
+            ap.error(f"--limit {a.limit}: minutes or `off`")
 
 
 def main(argv=None) -> int:
@@ -82,6 +117,7 @@ def main(argv=None) -> int:
     r.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     r.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     r.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
+    rest_flags(r)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
                                      f"between hunts {Keys.mode.upper()} = mode (auto / platform), {Keys.mark.upper()} = mark the platform you stand on; "
                                      f"at any moment {Keys.rec_start.upper()} = record every frame + the keys, "
@@ -110,6 +146,7 @@ def main(argv=None) -> int:
     v.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     v.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
+    rest_flags(v)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
     v.add_argument("--no-dash", action="store_true", help="no channel for the dashboard (neuro/dash/): for measuring "
@@ -391,6 +428,7 @@ def main(argv=None) -> int:
         elif a.likeness is not None or a.area or a.no_walk_on:
             ap.error("--likeness, --area and --no-walk-on are the utility brain's: add --brain utility")
         cfg.utility.walk_on = not a.no_walk_on
+        take_rest_flags(ap, a, cfg)
         return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
         from .config import Config
@@ -417,6 +455,7 @@ def main(argv=None) -> int:
         elif a.likeness is not None or a.area or a.no_walk_on:
             ap.error("--likeness, --area and --no-walk-on are the utility brain's: add --brain utility")
         cfg.utility.walk_on = not a.no_walk_on
+        take_rest_flags(ap, a, cfg)
         cfg.keys.attack, cfg.keys.jump = a.attack or cfg.keys.attack, a.jump or cfg.keys.jump
         cfg.keys.basic_attack = a.basic_attack or cfg.keys.basic_attack
         if miss := cfg.keys.unbound(("attack", "basic_attack", "jump", "hp_potion", "mp_potion")):   # the hunt's
