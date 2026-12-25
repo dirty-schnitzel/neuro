@@ -374,6 +374,9 @@ def test_a_landing_at_a_steps_far_end_is_no_landing():
     k = next(k for k in w.ways.net.links if k.kind == "jump" and k.dst == 2 and k.side == 1)
     end = lambda x: SimpleNamespace(place=STAND, node=2, x=x, y=535.0, t=1.0, sure=True)              # noqa: E731
     assert w.m._good(k, end(800.0)) and not w.m._good(k, end(846.0)) and w.m._good(k, end(703.0))     # (the near end: we go away from it)
+    for _ in range(4):
+        w.m._again(k)
+    assert w.m._good(k, end(846.0))                                     # no better one drawn: rather that than never
 
 
 def test_our_tag_lost_for_good_on_a_rope_it_climbs_out():

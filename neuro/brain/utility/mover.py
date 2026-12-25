@@ -671,7 +671,10 @@ class Mover:
             return False
         if k.ground < 0:
             return e.node == k.ground
-        return e.place == STAND and self.ways.net.ground.get(e.node) == k.ground and not (k.side and self._at_the_end(e, k.side))
+        if e.place != STAND or self.ways.net.ground.get(e.node) != k.ground:
+            return False
+        # (a link that has no better landing is taken all the same, after some draws)
+        return not k.side or self.hard[id(k)] > 0 or not self._at_the_end(e, k.side)
 
     def _at_the_end(self, e, side: int) -> bool:
         """Down so near its floor's open end that it would carry us off it."""
