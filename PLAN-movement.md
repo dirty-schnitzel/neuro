@@ -351,6 +351,103 @@ Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-2-2.md` (5
 
 **CLOSED 2026-12-24.** Pooled: moves that have a link 97.6 % (the row: 96), take-off inside its window 96.7 (95), the ground of drops / falls / running jumps 99.1 / 98.4 / 95.5 (97 / 95 / 93), prices 0.010 s for jumps, drops and falls (0.03) and 0.021 for ropes (0.10; ropes taken downwards alone 0.193), real rope misses told 28 of 31 (27), catches called misses 4.3 % (8), a way between all grounds, a rebuild 1.7 s (5), the tick not moved. **MISSED: one description of the take-off, 0.22-0.28 on Ant Tunnel IV (0.15) - settled by the user's word, "Decisions in force".** `bot speed` 15.5 ms, not moved.
 
+## Step MV-3 (2026-12-25): BUILT. Every test and simulator row of the gate MET; the live run is still to come
+Built: `neuro/brain/utility/mover.py` (`Ways`: the links' table in the brain; `Mover`: one way), `model.py` (our body beside the tracker), the Motor's new gestures (`Grab`, `Drop`, `Leap`, `Hops`; the anchor `("at", t)`; `draft` / `commit` / `drop`; `hold(keys, at=)`) and the three rules of `motor.Expect` (this section is their record). Deleted: `way.py`, `rest.Hang`, config `run_up_px_s`. New switch: `--body-logs` (the body model only logs). Outputs: `F:\dev\maple-corpus\work\movement-plan\mv3\`; the forecasts `...\sim\mv3_*`. All on `movement-build`, pushed.
+
+**How a move is made.** On every look the body model takes our body with all our keys, sent and planned, and runs it on to the moment a key pressed now takes effect; the mover acts from there. The take-off is drawn from the user's own, the gesture is drafted with nothing pressed, and the model is run on exactly the keys that would be pressed. A miss, another floor or "unsure" is dropped and drawn again; until its first key is out it is asked again on every look. A move that fails is kept with the track foretold and the track seen.
+
+**The gate, before the live run** (the amendment, section 8):
+
+| Row | Needed | Got |
+|---|---|---|
+| Every kind of link landed, the body as measured (5,561 links: five maps, four characters, one try each) | 98 % each kind | **MET**: jumps 99.8, leaps 99.5, drops 99.5, ropes jumped at 100, falls 99.9, ropes taken standing / downwards / out at the top 100, off a rope's low end 98.7 |
+| ... the body varied (`tests/mover_world.py` `Vary`) | jumps, drops, falls 95 %; ropes 90 % | **98.9 %; 99.6 %**: MET |
+| ... with a recorded flight's own error on each flight | reported | 96.3 % and 97.9 % (jumps 95.0, the lowest). The errors: N5's 364 landings, p50 2, p90 14, p99 67 px |
+| `stuck` | 0 | **0** in the links, the 24 hunts below, the 106 of MV-1's gate and the 192 of the forecasts: MET |
+| New against old on Line 1, 24 hunts of 15 minutes a side: ropes missed | 10 % at most, fewer than the old | **4 of 1,890 = 0.2 %**; old 237 of 1,474 = 16.1 %; by chance 2e-83: MET |
+| ... links that fail twice, a hunt; the most failures of one | 1.5; 8 | **0; 1**; old 3.6; 226: MET |
+| ... the walk changes side within 1 s of a last kill | fewer than the old | **19.2 %** of 3,918; old 38.1 % of 3,857 (the user 8-24 % by recording): MET |
+| ... drops begun from a stand | 40 % at most | **39.8 %** of 2,169; old 99.1 % (the user 18-31 %): MET, barely - the day's last four builds gave 35.7, 37.1, 37.1 and 39.8 |
+| The take-offs' spread, of the user's, the median over the links | 0.8 | **ropes 0.90, jumps 1.27** (four links each): MET. By link 0.77-1.07 and 0.69-1.78; three of the four jump links rest on 6 to 8 take-offs of the user's |
+| MV-1's simulator gate again (106 hunts) | 40 of 40; 3 misses of 66 at most | **40 of 40; 66 of 66**: MET |
+| The brain's look, p50 | 0.6 ms | **0.58-0.60** in eight readings, the old 0.55-0.59 beside it: MET, with nothing to spare |
+| Tests | all | 127 files, every test passed: 124 files in the run of the whole suite (four files at a time), 3 whose timing tests failed there passed run alone (`test_window.py`, `test_runner.py`, `test_dash_play.py`) |
+
+Reported: `bot speed` 15.6-16.9 ms a tick, the old code in turn with it 15.6: not moved. One take-off and the next on a link: lag-1 correlation -0.05 (ropes), -0.30 (jumps, 17-25 take-offs a link). Drops from a stand on the other maps: 38 % roaming Ant Tunnel IV, 45 % on its marks. The rests with the new mover (`rest_sim.py test`, nine hunts of 10 minutes on three maps): 52 of 52 still hangs at the first try, no HP lost, moved at most 0 px.
+
+The links, the spread and the rests were run on b987984, everything else on the final code, 645e477; between them is only fault 4's rule, which acts when our tag is hidden for over a second with no way under way.
+
+**How it was counted.** *Links:* `tools/nav/sim_links.py`, the mover alone with the real Motor, the user's hands and the real tracker's place from a late picture; a link counts when the first move made comes down on the ground, or is caught on the rope, that it names. Left out, and by no way counted on (`Link.counts`): links that slide off their landing, and the 4 of 5,565 with no certain part. *New against old:* `tools/brain/sim_movers.py`, one program on both checkouts, the old side at 0c63b37; the moves are read from our own body and keys, not from either mover's log. *Spread:* `tools/nav/takeoff_spread.py`, the links where the user has 6 take-offs or more on K4 and Q8's two, none fitted on; HHG2 has no such link on both sides.
+
+**Q8's two recordings: the clean test of the rope's unit.** A1 (`20261225_092856_card#0`, 32 ropes) and A2 (`20261225_094537_card#0`, 43), profile `Beeperz-2026-12-25`, kept replays made. REF and K1's distance back from the window's last good point is 0.072 / 0.195 / 0.328 s of walk (p10 / p50 / p90); A1 is off by 0.14 of the window at most, A2 by 0.07, K4 by 0.09. As a share of the window the same three are off by 0.14, 0.10 and 0.21. The unit holds. All of these were played at nearly one speed: whether it grows with the speed is still not known.
+
+**What `motor.Expect` now holds (the record):**
+1. A jump key jumps again at a landing only when it has been down `rejump_s` = 0.4 s there; pressed in the air and let go, or shorter, it is no jump.
+2. A jump key that goes down in a swing is lost, but for the swing's last 20 ms. A jump at a told moment is pressed `Motor.swing_end_s` = 0.04 s after the swing's end at the least.
+3. On a rope no cast begins (`expect.rope`, set by the hunt from the tracker).
+
+With them `flight`: the air time the mover foretold for its own jump stands in place of the character's level jump. Cancelling a gesture gives back the held keys as they were.
+
+**FOUND BY THE FORECAST, NOT BY THE GATE'S ROWS (six faults, mended, each with a test seen failing).** The rows were met before; 192 hunts of 15 and 20 minutes and a count nobody had asked for showed these:
+1. *Standing still on a small step* (1 of 144 hunts on HHG2, 10 s). A way could end anywhere from its point on toward the mob; for a mob on another height the star reaches that deep only far out, so it ended where there was no shot and was asked for again on every look. Now only as far as every step has the shot (`Where._as_good`).
+2. *Up and down one rope, two or three times a second, once for 104 s* (10 of 48 hunts on Line 1 had a chain of 6 turns or more). `forecast` in `nav/body.py` began with the doubt of a flight already over: a rope caught with a doubt made every leap after it "unsure", and all were thrown away. A doubt now ends with its flight. MV-2's rows on the recordings are the same as before: real misses told 28 of 31, H2's own exam 152 of 156.
+3. *The same, shorter:* a leap with no certain height was offered (HHG2, -1 > 61, a window of 15 px) - no way counts on such a link now; a drop that took the rope beside it from a stand counted as under way for 1.5 s - over after 0.2 s; a leap drawn below the place just caught - drawn on ahead of the climb.
+4. *500 s without a key* (1 of 192): our tag hidden after a shot's hop, no way under way, and only a way knew what to do then. Combat now walks back out the way we came after 1.2-1.9 s, and the other way when that does not help (`Combat._hidden`).
+
+`tools/brain/sim_exam.py` counts the turns between up and down now, so the live run is read for them:
+
+| Turns within 0.6 s of each other | the user (REF, K1-K4, N5) | the bot |
+|---|---|---|
+| up / down, the longest chain | 1 | HHG2 2; Line 1 4 (1 or 2 in 46 of 48 hunts) |
+| up / down, an hour | 0-14 (Line 1: 7 and 8) | HHG2 2-4; **Line 1 37** (165 at first) |
+| left / right, the longest chain | 4-7 | 4-7 |
+| left / right, an hour | 300-567 (N5 300; Line 1 359 and 379) | HHG2 325; **Line 1 624** |
+
+**Decided while building** (each has its test; the reasons are in the module's text): the certain part of a window is cut by 0.03 s of walk at each end for every kind but a rope jumped at (without it `hold` landed 94.4 %; with it on ropes too, their spread was 0.70); a way off our ground and back, or through a rope, is taken only when it saves 1 s; the standing point is kept with its place (`where.py`: most of the fall in the changes of side); a place reached for a mob that the picture no longer shows is let go; a rope that hangs over another's top is left by a leap; up stays down 0.1 s past the computed exit and no shot takes over while we still hang; a landing at a floor's open end is drawn again, after three draws taken all the same.
+
+**Found in MV-2's code and mended, each test seen failing:** `links.py` took a flight that lands nowhere for a rope caught at infinity (none of the five maps had one); falls that slide off their landing were in the table. `body.py` is quicker with the same results (120 random runs: at most 4e-11 px apart).
+
+**Found, not mended:**
+- **Left / right on Line 1: 624 turns an hour against the user's 360-380.** Not looked into; no row covers it. It bears on Beeperz's run and MV-5's clips, not on Neuralz's.
+- **In the simulator the bot nearly never misses a rope (0.1-0.2 %); the user misses 2-13 %.** The plan plays no miss on purpose; the live run shows what the real picture adds.
+- Two tests depend on what else the machine computes, on the old commit too: `test_window.py` and `test_dash_play.py`'s hung program.
+
+**THE FORECAST OF THE LIVE RUNS** (48 simulated hunts each; the median and the range that holds 90 % of them). Neuralz's fill is an input: the run's own census (`tools/brain/mob_census.py`) says which of the three it is read against (hunts 1 and 2 had 13 and 12):
+
+| | Neuralz, fill 13 | fill 12 | fill 15 | Beeperz, Line 1, 20 min |
+|---|---|---|---|---|
+| kills a minute | **14.53** [13.53-15.51] | **14.43** [13.58-15.80] | **15.37** [14.33-16.20] | **24.35** [23.12-25.67] |
+| casts a kill | **2.13** [2.04-2.26] | **2.14** [2.03-2.24] | **2.12** [2.04-2.21] | **1.28** [1.24-1.32] |
+| floor changes a minute | **15.30** [13.22-17.02] | **14.17** [12.85-16.11] | **14.33** [12.53-15.87] | **18.48** [17.35-19.85] |
+| changes between long floors a minute | **6.27** [5.67-6.93] | **6.30** [5.76-7.11] | **5.80** [5.09-6.73] | **10.48** [9.77-11.33] |
+| kills a visit of a long floor | **2.12** [1.82-2.37] | **2.10** [1.81-2.37] | **2.34** [2.02-2.76] | **1.78** [1.60-1.94] |
+| length of such a visit, s | **5.69** [4.38-6.70] | **5.43** [4.59-7.08] | **6.11** [4.92-7.86] | **3.05** [2.67-3.55] |
+| failed moves in 10 minutes | **0.67** [0.00-1.33] | **0.67** [0.00-1.33] | **0.67** [0.00-1.33] | **0.00** [0.00-1.00] |
+| already walking at the last kill | **0.73** [0.66-0.80] | **0.75** [0.67-0.80] | **0.73** [0.68-0.79] | **0.73** [0.68-0.77] |
+| still there 1 s after it | **0.03** [0.00-0.06] | **0.02** [0.00-0.06] | **0.03** [0.01-0.06] | **0.04** [0.02-0.07] |
+| pauses a minute | **2.07** [1.58-2.71] | **2.14** [1.60-2.58] | **2.20** [1.64-2.73] | **2.38** [1.95-2.80] |
+| moves that end on the ground foretold | **0.996** [0.991-1.000] | **0.996** [0.991-1.000] | **0.996** [0.991-1.000] | **1.000** [0.996-1.000] |
+| ropes caught, of tries from the air | **1.000** [1.000-1.000] | **1.000** [1.000-1.000] | **1.000** [1.000-1.000] | **1.000** [1.000-1.000] |
+| rope tries | **39** [31-46] | **40** [32-48] | **36** [29-45] | **100** [88-113] |
+| moves | **251** [221-274] | **240** [220-266] | **229** [206-262] | **456** [424-490] |
+| the body model's flags a minute | **1.83** [1.40-2.33] | **1.96** [1.38-2.62] | **2.13** [1.72-2.71] | **0.70** [0.50-0.98] |
+| up / down turned round, the longest chain | **1** [0-1] | **1** [0-1] | **0** [0-1] | **2** [1-2] |
+| ... turns an hour | **4** [0-12] | **4** [0-8] | **0** [0-8] | **39** [15-59] |
+
+Rows of the gate the forecast expects to hold: kills from 5 of 5 long floors in 144 of the 144 hunts on HHG2; no death, no `stuck`; the most failures of one link 2 at most; the longest stay on small steps 7.1 s.
+
+**The live run: what the user does.** Neuralz on Henesys Hunting Ground II with potions and stars for 45 minutes; every `neuro play` that still runs closed with its Exit button. In `C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build`, `$py = "C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe"`:
+1. `& $py -m neuro play --character Neuralz --no-rest --body-logs`. The log must say `character: Neuralz`, `ONLY LOGS (--body-logs)` and `OFF (--no-rest)`, and must not say `attached to`. F7; F8 after 3 minutes; Exit.
+2. `& $py -m neuro play --character Neuralz --no-rest`. F5 (the recording), F7; F8 after 15 minutes; F6; Exit. This is the gated hunt.
+3. PLAN-utility step 5's two: `& $py -m neuro play --character Neuralz --rest-test`, F7, F8 after 8 minutes, Exit; then `& $py -m neuro play --character Neuralz --limit 2 --exit-game`, F7, about 3 minutes: it ends by itself, out of the game.
+4. The user's word: Beeperz on Line 1 <Area 1>, roam, 20 minutes, `--character Beeperz --no-rest`, recorded; without it Neuralz 15 minutes more.
+
+A Lie Detector ends the hunt and the keyboard then types into the game: answer it, do not press Print Screen, then F7 again. Nothing is typed into this PC's Claude window while a hunt runs, and nothing else computes on this PC.
+
+**How it is read:** `tools/brain/sim_clocks.py --forecast mv3_fillNN <hunt>` first (STOP at 0.05 s or more), then `mob_census.py` for the fill, then `sim_exam.py read <hunt> --forecast mv3_fillNN`; the moves that failed with both tracks (stop rule M6: three links failing twice in one run is a stop).
+
+**Where the step stands:** the tests, the simulator's rows, the spread and the forecast are done. Left: the live run above, its reading, the pooled rows; then the worktree `.claude/worktrees/movement-old` (detached at 0c63b37, the old side) is removed.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
