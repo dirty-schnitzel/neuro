@@ -167,7 +167,7 @@ def band_depth(band, lo: float, hi: float, top: float, feet: float) -> float:
 def band_depths(band, lo, hi, top, feet) -> np.ndarray:
     """`band_depth` of many bodies at once (arrays)."""
     x0, x1, up, half, widen = band
-    h = half + widen * (np.clip(hi, x0, x1) - x0)
+    h = half + widen * (np.minimum(np.maximum(hi, x0), x1) - x0)
     return np.where((hi >= x0) & (lo <= x1), np.minimum(feet + up + h, h - up - top), OUT)
 
 
