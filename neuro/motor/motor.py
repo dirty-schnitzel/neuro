@@ -125,6 +125,9 @@ class Handle:
         self.takeoff = None
         self.draw = self.gap = None     # the library's draw it was played from; the gap after the body was free
         self.plan = None                # drafted: what `commit` will schedule
+        self.added: set = set()         # the keys it put into the held set
+        self.first = None               # its first key event's time
+        self.let: list = []             # the held keys it lets go: (key, the press)
         self.snap, self.serial = None, 0
 
     @property
@@ -461,7 +464,8 @@ class Motor:
         if h.refused or h.plan is None:
             return h
         with self.lock:
-            ev, T, swing, own, body, jumps, self.want = h.plan
+            ev, T, swing, own, body, jumps, want = h.plan
+            h.added, self.want = want - self.want, want
             h.plan = None
             self._schedule(h, h.intent, ev, T, swing, own if air is None else air, body, jumps)
             if air is not None:
@@ -476,6 +480,11 @@ class Motor:
         """[(when on the run's clock, role, down)] of a drafted gesture's movement keys."""
         role, off = self._role_of, self._lag - self.t0
         return [] if h.plan is None else sorted(((t + off, role.get(k, k), not up) for t, k, up in h.plan[0]), key=lambda e: e[0])
+
+    def begun(self, h: Handle) -> bool:
+        """Has a key of this gesture gone out?"""
+        with self.lock:
+            return h.first is not None and (self.clock() >= h.first or any(e[2] is not None and not self.keys.pending(e[2]) for e in h.presses))
 
     def planned(self) -> list:
         """[(when on the run's clock, role, down)]: our key events that `tick` has not handed out yet, sent or still to come."""
@@ -604,6 +613,8 @@ class Motor:
                 self.want.add(side)
                 if intent.let_go is not None:
                     self.want.discard(intent.let_go[0])
+                if intent.up is not None:
+                    self.want.add("up")
             elif body and side in G.WALK:
                 moving, step = bool(intent.moving), intent.step
                 is_down = self._down_at(side, T)
@@ -690,8 +701,12 @@ class Motor:
                     sent = True
             if not sent and h.snap is not None and h.serial == self.expect.serial:
                 self.expect.restore(h.snap)
-            if not sent and isinstance(h.intent, G.Grab):
-                self.want.discard("up")
+            if not sent:                                   # (the climb key a leap was to let go stays down)
+                for k, e in h.let:
+                    self._keep_down(e)
+                    self.want.add(k)
+                if isinstance(h.intent, (G.Grab, G.Leap)):
+                    self.want -= h.added
             for k in G.WALK:
                 if k in self.want and self._open(k) is None:
                     self._press(k, max(self.clock() + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
@@ -954,6 +969,8 @@ class Motor:
             elif key in down_t:
                 presses.append((key, down_t.pop(key), t))
             elif key not in skip:                          # a turn: the other walk key's up (a backward shot's: its
+                if isinstance(intent, G.Leap) and self._open(key) is not None:
+                    h.let.append((key, self._open(key)))
                 self._release(key, t, keep=isinstance(intent, G.BackShot))     # held away key's, kept: `_release`)
         presses += [(k, t, INF) for k, t in down_t.items()]
         lag = self._fact("us.takeoff_lag_s", 0.0)
@@ -975,7 +992,7 @@ class Motor:
                 ex.open += [{"what": "cast", "t": c, "until": c + win} for c in casts]
         if body:
             ex.last_kind = "jump" if isinstance(intent, G.MOVES) else "shot"
-        h.end = max((e[0] for e in ev), default=T)
+        h.end, h.first = max((e[0] for e in ev), default=T), min((e[0] for e in ev), default=T)
 
     def _mine(self) -> None:
         self._beats(own=False)

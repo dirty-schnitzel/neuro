@@ -128,19 +128,43 @@ class Expected:
 
 
 class Hands:
-    """The Motor's `hold` and `tap` by role, for the old mover (brain/utility/way.py; deleted with it)."""
+    """The Motor for the mover (brain/utility/mover.py): keys by role, every time on the run's clock as the key's "sent" time."""
 
     def __init__(self, motor):
-        self.m, self.key = motor, lambda role: motor.roles.get(role, role)
+        self.m, self.off = motor, motor.t0 - motor._lag
 
-    def hold(self, roles) -> None:
-        self.m.hold({self.key(r) for r in roles})
+    def now(self) -> float:
+        """The time a key pressed now is sent at."""
+        return self.m.clock() - self.off
 
-    def tap(self, role, secs: float, after: float = 0.0) -> bool:
-        return self.m.tap(self.key(role), secs, after)
+    def hold(self, roles, at: float | None = None) -> None:
+        self.m.hold({self.m.roles.get(r, r) for r in roles}, None if at is None else at + self.off)
 
-    def cancel_taps(self, role=None) -> int:
-        return self.m.cancel_taps(None if role is None else self.key(role))
+    def planned(self) -> list:
+        return self.m.planned()
+
+    def draft(self, intent, key: float):
+        """A gesture whose jump key goes down at `key`."""
+        return self.m.draft(intent, ("at", key + self.off))
+
+    def keys_of(self, handle) -> list:
+        return self.m.keys_of(handle)
+
+    def when(self, handle) -> float:
+        return handle.t - self.off
+
+    def commit(self, handle, air: float) -> None:
+        self.m.commit(handle, air)
+
+    def drop(self, handle) -> None:
+        self.m.drop(handle)
+
+    def cancel(self, handle) -> None:
+        self.m.cancel(handle)
+
+    def begun(self, handle) -> bool:
+        """Has a key of it gone out?"""
+        return self.m.begun(handle)
 
 
 def picture_of(obs, perceiver) -> tuple | None:

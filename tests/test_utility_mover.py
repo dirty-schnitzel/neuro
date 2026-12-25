@@ -1,0 +1,306 @@
+"""brain/utility/mover.py (PLAN-movement V10, step MV-3): a way as legs on the Motor's gestures, in tests/mover_world.py - a fake clock, the body model as
+our body, a picture 67 ms old. Every link of the real maps: tools/nav/sim_links.py; the Combat goal's side: tests/test_utility_go.py; the climb to a
+height for a rest: tests/test_utility_rest.py."""
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from mover_world import World
+from neuro.brain.utility.mover import TOL, Mover, Takes
+from neuro.humanize import Humanizer
+from neuro.nav.body import AIR, ROPE, STAND
+from neuro.track.graph import Graph
+from test_body import fh
+from test_links import the_map
+from test_utility import off, on
+
+ROOT = Path(__file__).resolve().parents[1]
+# a floor (1) at y 600 with a step (2) 65 px over it, a platform (3) 200 px up with a rope down to the floor (-1 at x 500), one more (4) beside it
+FLOORS = (fh(1, 0, 600, 1000, 600), fh(2, 700, 535, 850, 535), fh(3, 300, 400, 800, 400), fh(4, 860, 400, 1000, 400))
+G = Graph(the_map(*FLOORS, ropes=((500, 400, 575),)), edges=False)
+LONG = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(3, 300, 300, 800, 300), fh(5, 820, 300, 1000, 300), ropes=((500, 300, 575), (900, 300, 575), (640, 200, 520))), edges=False)
+
+
+def went(w):
+    return [(k["kind"], k["src"], k["dst"]) for k in w.moves]
+
+
+def in_air(w):
+    """Our own movement keys that the game took while we were in the air, but a gesture's: the jump key's up, up on a rope's jump, down's and up's end."""
+    return [(round(t, 3), r, d) for t, r, d, mode in w.sent if mode == "air" and r in ("left", "right", "jump", "up", "down")]
+
+
+# ---- each kind of link ----------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("seed", range(4))
+@pytest.mark.parametrize("src, x, dst, to, kinds", [
+    (1, 600, 2, 780, {"jump"}), (1, 300, 3, 420, {"grab"}), (3, 700, 1, 650, {"drop", "jump", "fall"}), (3, 700, 4, 930, {"jump"}),
+    (4, 900, 99, 700, {"drop", "jump", "fall"}), (2, 780, 1, 300, {"drop", "fall", "jump"})])
+def test_every_way_ends_at_its_place_at_the_first_try_and_still(src, x, dst, to, kinds, seed):
+    w = World(G, seed=seed).put(src, x).rest(0.3).go(dst, to).run()
+    assert w.m.status == "done" and w.b.node == dst and abs(w.b.x - to) <= TOL + 2, (w.b.node, w.b.x, w.log)
+    assert w.log == [] and all(k["ok"] for k in w.moves) and {k["kind"] for k in w.moves} & kinds
+    w.advance(w.now + 0.5)
+    assert w.b.vx == 0 and not w.motor.held()
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_down_a_rope_it_leaves_by_a_leap_and_never_with_down_held(seed):
+    w = World(LONG, seed=seed).put(3, 520)
+    w.b.node = 3
+    w.rest(0.3)
+    net = w.ways.net
+    leap = next(k for k in net.links if k.kind == "leap" and k.src == -1 and k.dst == 1 and k.side == 1)
+    down = next(k for k in net.links if k.kind == "down" and k.src == 3 and k.dst == -1)
+    w.go(1, 700)
+    w.m._force([(down, None), (leap, None)])
+    w.run()
+    assert went(w)[:2] == [("down", 3, -1), ("leap", -1, 1)] and w.log == [] and w.b.node == 1
+    jump = next(e for e in w.downs("jump"))
+    held = [r for r in ("down",) if [d for t, q, d, _ in w.sent if q == r and t <= jump[0]][-1]]
+    assert held == []
+
+
+def test_up_a_rope_and_out_at_its_top_the_walk_goes_on():
+    w = World(G).put(1, 380).rest(0.3).go(3, 700)
+    w.m._force([(next(k for k in w.ways.net.links if (k.kind, k.src, k.dst, k.side) == q), None) for q in (("grab", 1, -1, 1), ("top", -1, 3, 0))])
+    w.run()
+    assert went(w) == [("grab", 1, -1), ("top", -1, 3)] and w.log == []
+    out = next(t for t, m in w.modes if m == STAND and t > w.moves[0]["t"] + 0.5)
+    walk = [t for t, r, d, _ in w.sent if r == "right" and d and t > w.moves[0]["t"] + 0.3]
+    assert walk and walk[0] < out + 0.1                                 # the walk key is down as we stand
+
+
+# ---- the take-off -----------------------------------------------------------------------------------------------------------
+def test_the_walk_key_stays_down_from_the_first_step_through_the_take_off():
+    for seed in range(6):
+        w = World(G, seed=seed).put(1, 100).rest(0.3).go(3, 420).run()
+        k = w.moves[0]
+        ups = [t for t, r, d, _ in w.sent if r == "right" and not d and t < k["key"]]
+        assert k["kind"] == "grab" and ups == [] and abs(k["v"]) > 0.95 * w.reg["us.walk_speed"]
+
+
+def test_the_take_offs_spread_as_the_users_and_the_up_key_goes_with_the_distance():
+    walk, far, up = None, [], []
+    for seed in range(60):
+        w = World(G, seed=seed, humanize=True).put(1, 200 + seed).rest(0.1).go(3, 420).run(8.0)
+        k = w.moves[0]
+        assert k["kind"] == "grab" and k["ok"]
+        link = w.ways.net.find("grab", 1, k["x"], 1, -1, slack=8.0)
+        walk = w.reg["us.walk_speed"]
+        far.append((link.hi - k["x"]) / walk)
+        up.append(next(t for t, r, d, _ in w.sent if r == "up" and d) - next(t for t, r, d, _ in w.sent if r == "jump" and d))
+    own = np.array(json.loads((ROOT / "styles" / "user.move.json").read_text(encoding="utf-8"))["takeoff"]["grab"])
+    assert abs(np.median(far) - np.median(own[:, 0])) < 0.05 and np.std(far) > 0.7 * np.std(own[:, 0])
+    assert np.corrcoef(far, up)[0, 1] > 0.15 and len({round(v, 4) for v in up}) == 60
+    lag1 = np.corrcoef(far[:-1], far[1:])[0, 1]
+    assert abs(lag1) < 0.35                                             # no memory of the try before
+
+
+def test_a_take_off_the_forecast_calls_missed_or_unsure_is_never_played(monkeypatch):
+    """Every draw at the window's very edge first: drawn again until one lands."""
+    w = World(G, seed=3).put(1, 100).rest(0.2).go(3, 420)
+    real, n = Mover._said, []
+
+    def said(self, b, log):
+        e = real(self, b, log)
+        n.append(1)
+        return e._replace(sure=False) if len(n) <= 3 else e
+    monkeypatch.setattr(Mover, "_said", said)
+    w.run()
+    assert w.m.redraws >= 3 and w.moves[0]["ok"] and [k["kind"] for k in w.moves].count("grab") == 1
+
+
+def test_a_take_off_is_never_planned_at_its_windows_edge():
+    w = World(G).put(1, 100).rest(0.1).go(3, 420)
+    k = w.ways.net.find("grab", 1, 440.0, 1, -1)
+    lo, hi = w.m._safe(k)
+    assert k.sure[0] < lo < hi < k.sure[1]
+    t = Takes(w.ways.takes, on(4))
+    xs = [w.m._draw(k, lo, hi, t)[0] for _ in range(300)]
+    assert min(xs) >= lo and max(xs) <= hi and np.std(xs) > 8
+
+
+def test_past_its_window_it_goes_back_once_not_to_and_fro():
+    w = World(G, seed=2).put(1, 480).rest(0.2).go(3, 420).run()         # beside the rope: too near for a running jump from the left
+    turns = [r for t, r, d, _ in w.sent if d and r in ("left", "right") and t <= w.moves[0]["key"]]
+    assert w.log == [] and w.m.status == "done" and len(turns) <= 2
+
+
+# ---- keys in the air, choices in the air ----------------------------------------------------------------------------------
+@pytest.mark.parametrize("graph, src, x, dst, to", [(G, 1, 300, 4, 930), (LONG, 1, 200, 5, 950), (G, 4, 950, 1, 100)])
+def test_no_key_goes_down_in_the_air_but_the_gestures_own(graph, src, x, dst, to):
+    for seed in range(4):
+        w = World(graph, seed=seed).put(src, x).rest(0.2).go(dst, to).run()
+        assert w.m.status == "done"
+        odd = [e for e in in_air(w) if e[2] and e[1] != "up"]
+        assert odd == [], (seed, odd)
+        for t, r, d in in_air(w):
+            if r == "up" and d:                                         # up: a rope's jump alone
+                assert any(k["kind"] in ("grab", "leap") and 0 < t - k["key"] < 1.2 for k in w.moves)
+
+
+def test_a_way_is_left_on_the_ground_or_a_rope_never_with_a_jump_on_its_way():
+    w = World(G, seed=5).put(1, 300).rest(0.2).go(3, 700)
+    seen = []
+    while w.m.status == "run" and w.now < 20:
+        w.look()
+        seen.append((w.m.leavable(w.s.t, w.s.place), NAMES[w.b.mode], w.s.place, w.motor.busy("jump")))
+    assert any(a and b == "stand" for a, b, *_ in seen) and any(a and b == "rope" for a, b, *_ in seen)
+    assert not any(a and (p == "air" or j) for a, _, p, j in seen)
+
+
+NAMES = {STAND: "stand", AIR: "air", ROPE: "rope"}
+
+
+def test_stopped_before_its_jump_key_the_jump_is_taken_back():
+    from neuro.runtime.hunt_utility import Hands
+    w = World(G, seed=5).put(1, 100).rest(0.2).go(3, 420)
+    while w.m.fly is None:
+        w.look()
+    w.m.stop(Hands(w.motor))
+    w.m = None
+    w.run(1.0)
+    assert not w.downs("jump") and not w.downs("up") and w.motor.want == {"right"}
+
+
+# ---- when it goes wrong --------------------------------------------------------------------------------------------------------
+def test_a_jump_key_the_game_does_not_take_is_seen_and_made_again():
+    w = World(G, seed=1).put(1, 100).rest(0.2)
+    w.lose("jump")
+    w.go(3, 420).run()
+    assert w.m.status == "done" and len(w.log) == 1 and "no take-off" in w.log[0][3] and w.log[0][2].kind == "grab"
+    first, second = [e[0] for e in w.downs("jump")][:2]
+    assert second - first < 2.5
+
+
+def test_a_walk_key_the_game_does_not_take_is_pressed_again():
+    w = World(G, seed=1).put(1, 100).rest(0.3)
+    w.model.delay.last.append(w.lag)                                    # (the delay is known: a flag counts)
+    w.model.delay.n = 1
+    w.lose("right")
+    w.go(1, 700).run(12.0)
+    assert w.m.status == "done" and len(w.downs("right")) == 2 and w.downs("right")[1][0] - w.downs("right")[0][0] < 1.0
+
+
+def test_thrown_onto_another_floor_it_goes_on_from_there():
+    w = World(G, seed=4).put(1, 150).rest(0.2).go(3, 600)
+    thrown = []
+
+    def meddle(q):
+        if not thrown and q.b.mode == AIR:
+            thrown.append(q.now)
+            q.b.put(AIR, 780.0, 520.0, 0.0, 100.0)
+    w.meddle = meddle
+    w.run()
+    assert thrown and w.m.status == "done" and w.b.node == 3
+    assert w.log and w.log[0][2].kind == "grab" and "elsewhere" in w.log[0][3] or "missed" in w.log[0][3]
+
+
+def test_a_link_that_failed_twice_stays_in_use_and_its_tracks_are_kept():
+    w = World(G, seed=1).put(1, 100).rest(0.2)
+    w.lose("jump", 3)
+    w.go(3, 420).run(40.0)
+    assert w.m.status == "done" and len(w.log) >= 2 and w.log[0][2].kind == "grab"        # (a lost press may be a double tap's second)
+    bad = [k for k in w.moves if not k["ok"] and k["kind"] == "grab"]
+    assert len(bad) >= 2 and all(len(k["track"]) > 5 and k["said"][1] == -1 for k in bad)
+
+
+# ---- our tag hidden -----------------------------------------------------------------------------------------------------------
+def test_hidden_for_under_a_second_it_goes_on_by_the_model():
+    w = World(G, seed=2).put(1, 100).rest(0.4).go(2, 780)
+    w.hide = [(1.6, 2.4)]
+    w.run()
+    assert w.m.status == "done" and w.b.node == 2 and w.now < 9.0
+
+
+@pytest.mark.parametrize("why", ["long", "a hit"])
+def test_hidden_for_longer_or_after_a_change_of_hp_no_take_off(why):
+    for seed in range(4):
+        w = World(G, seed=seed).put(1, 100).rest(0.4).go(3, 420)
+        t0 = w.now + 0.5
+        w.hide = [(t0, t0 + 6.0)]
+
+        def meddle(q):
+            if why == "a hit" and q.now > t0 + 0.1:
+                q.hp = 280
+        w.meddle = meddle
+        w.run(5.5)
+        limit = t0 + (1.0 if why == "long" else 0.1) + w.late + 0.1
+        assert not [e for e in w.downs("jump") if e[0] > limit + 0.1], seed
+
+
+def test_with_the_model_only_logging_a_hidden_tag_is_no_place_and_no_forecast_is_acted_on():
+    w = World(G, seed=2, acts=False).put(1, 100).rest(0.4).go(3, 420)
+    w.hide = [(w.now + 0.4, w.now + 1.2)]
+    while w.now < 2.0:
+        w.look()
+    assert not w.downs("jump")
+    w.run()
+    assert w.m.status == "done" and w.m.redraws == 0 and w.model.flags >= 0 and all("said" in k for k in w.moves)
+
+
+# ---- same keys, never the same hand ---------------------------------------------------------------------------------------------
+def test_with_humanizing_off_it_is_deterministic_and_with_it_on_nothing_is_replayed():
+    runs = [[(round(t, 6), r, d) for t, r, d, _ in World(G, seed=s, humanize=False).put(1, 100).rest(0.2).go(4, 930).run().sent] for s in (1, 2)]
+    assert runs[0] == runs[1] and len(runs[0]) > 6
+    a, b = ([(round(t, 4), r, d) for t, r, d, _ in World(G, seed=s).put(1, 100).rest(0.2).go(4, 930).run().sent] for s in (1, 2))
+    gaps = lambda v: {round(q[0] - p[0], 4) for p, q in zip(v, v[1:])}                 # noqa: E731
+    assert len(gaps(a) & gaps(b)) <= 2
+
+
+def test_a_drop_on_the_way_is_made_walking():
+    """The user stands before 18-31 % of them; the old mover before 95."""
+    stood = 0
+    for seed in range(20):
+        w = World(G, seed=seed).put(3, 780).rest(0.2).go(1, 320).run()
+        k = next(k for k in w.moves if k["src"] == 3)
+        stood += k["kind"] == "drop" and k["stood"]
+        assert w.m.status == "done"
+    assert stood <= 8
+
+
+def test_the_first_side_is_the_side_it_then_walks_and_its_take_off_is_kept():
+    for seed in range(8):
+        w = World(G, seed=seed).put(1, 650).rest(0.2).go(3, 420)
+        side = w.m.first_side(1, 650.0)
+        aim = w.m.aim
+        w.look().look().look()
+        walked = [r for t, r, d, _ in w.sent if d and r in ("left", "right")]
+        assert side in (-1, 1) and walked == ["left" if side < 0 else "right"] and w.m.aim is aim
+
+
+def test_no_way_there_is_given_up():
+    g = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(9, 1500, -300, 1700, -300)), edges=False)
+    w = World(g).put(1, 300).go(9, 1600).run(2.0)
+    assert w.m.status == "failed" and "no way" in w.m.reason
+
+
+# ---- the seconds -----------------------------------------------------------------------------------------------------------------
+def test_the_seconds_are_the_links_tables_with_the_keys_delay_once():
+    w = World(G)
+    P, t = w.ways.places, w.ways.table
+    got = w.ways.secs(1, 300.0, 0.08)
+    raw = t.secs(1, 300.0)[:len(P.px)]
+    here = P.point_node == 1
+    assert np.allclose(got[~here], raw[~here] + 0.08) and np.allclose(got[here], raw[here] + 0.08 * (raw[here] > 0))
+    legs, secs = w.ways.to(1, 300.0, -1, 500.0)
+    assert [k.link.kind for k in legs][-1] in ("grab", "hold") and 0.5 < secs < 4.0
+
+
+def test_new_facts_are_built_beside_the_tick_and_the_way_goes_on():
+    from neuro.nav.body import Motion
+    w = World(G)
+    was, m = w.ways.table, w.ways.net.motion
+    w.ways.follow(m._replace(walk=m.walk * 1.2))
+    assert w.ways.table is was
+    w.ways.nets.wait()
+    w.ways.follow(m._replace(walk=m.walk * 1.2))
+    assert w.ways.table is not was and isinstance(w.ways.net.motion, Motion)
+    w.ways.follow(m)
+    assert w.ways.table is was
+
+
+def test_the_mover_has_its_own_random_numbers_off_or_on():
+    assert isinstance(on(3), Humanizer) and off().jitter == 0

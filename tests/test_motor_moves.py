@@ -227,3 +227,25 @@ def test_a_change_told_ahead_can_be_taken_back():
     w.m.hold({"right"})
     w.run(1.5)
     assert w.m.held() == {"right"} and len(w.sent) == 1
+
+
+def test_a_leap_taken_back_before_its_keys_climbs_on():
+    w = World()
+    w.m.hold({"down"})
+    w.run(0.5)
+    h = w.m.play(G.Leap("right", lead=0.12, let_go=("down", -0.2)), ("at", 1.0))
+    assert not w.m.begun(h)
+    w.m.cancel(h)
+    w.run(2.0)
+    assert w.m.held() == {"down"} and len(w.sent) == 1
+
+
+def test_a_leap_at_another_rope_from_a_climb_down_presses_up_in_its_flight():
+    w = World()
+    w.m.hold({"down"})
+    w.run(0.5)
+    h = w.m.play(G.Leap("right", lead=0.12, let_go=("down", -0.2), up=0.1), ("at", 1.0))
+    w.run(0.85)
+    assert w.m.begun(h)
+    w.run(2.0)
+    assert [round(t, 3) for t, k, up in w.sent if k == "up"] == [1.1] and w.m.held() == {"right", "up"} == w.m.want

@@ -25,8 +25,8 @@ The intents:
     Grab(side, up, moving)   a jump at a rope (PLAN-movement V10): the up key down `up` s after the jump key and kept down - the mover's, as
                              the walk key that is held - until it lets it go
     Drop(down, hold)         down + jump: the down key `down` s before the jump key (< 0) for `hold` s; the walk key that is down stays
-    Leap(side, lead, let_go) off a rope to `side`: its walk key `lead` s before the jump key (none when it is down already) and kept down;
-                             `let_go` = (the climb key that is down, when it comes up, s from the jump key; `down` always before it: < 0)
+    Leap(side, lead, let_go, up)   off a rope to `side`: its walk key `lead` s before the jump key (none when it is down already) and kept down;
+                             `up`: the up key goes down this long after it (another rope is to be caught); `let_go` = (the climb key that is down, when it comes up, s from the jump key; `down` always before it: < 0)
     Hops(side, n)            a run of n hops on one press: the jump key kept down through the landings (the game jumps again when it has been
                              down long: docs/game_rules.md A5) and let go early in the last
     Turn(side)               a tap of a walk key: face that way
@@ -147,6 +147,7 @@ class Leap:
     side: str = "right"
     lead: float = 0.1
     let_go: tuple | None = None
+    up: float | None = None
     moving = True
     ctx = "travel"
     kind = "jump"
@@ -237,6 +238,8 @@ def events(intent, d: dict, swing: float, air: float | None = None) -> list:
         ev.append((-intent.lead, intent.side, False))
         if intent.let_go is not None:
             ev.append((intent.let_go[1], intent.let_go[0], True))
+        if intent.up is not None:
+            ev.append((intent.up, "up", False))
         return sorted(ev, key=lambda e: e[0])
     if isinstance(intent, BackShot):
         away = OTHER[intent.side]
