@@ -741,7 +741,7 @@ class Mover:
         k = q.link
         r = {"kind": k.kind, "src": int(q.src), "dst": int(k.dst), "side": k.side, "x": round(float(q.x), 1), "v": round(float(q.v), 1), "t": round(q.first, 3), "key": round(q.key, 3),
              "said": [NAMES[q.said.place], int(q.said.node), round(q.said.x, 1), round(q.said.y, 1), round(q.said.t, 3)], "sure": bool(q.said.sure),
-             "good": self._good(k, q.said), "got": None if here is None else [here[0], here[1]], "ok": why is None, "end": round(s.t, 3), "stood": self._stood(q.begins), "redraws": q.redraws}
+             "good": self._good(k, q.said), "got": None if here is None else [here[0], here[1]], "ok": why is None, "over": round(s.t, 3), "stood": self._stood(q.begins), "redraws": q.redraws}
         if why is not None:
             r["why"] = why
             r["track"] = [[round(t, 3), round(x, 1), round(y, 1), p, n] for t, x, y, p, n in self.model.looks if t >= q.first - 0.3]

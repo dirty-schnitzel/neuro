@@ -58,7 +58,7 @@ def cell(where: str, who: str, seed: int, vary: bool, errors) -> list:
             w.look()
         m = w.m.moves[0] if w.m.moves else None
         out.append({"map": where, "who": who, "seed": seed, "link": f"{k.kind} {k.src}>{k.dst} side {k.side}", "kind": k.kind, "window": round(k.hi - k.lo, 1), "ok": bool(m and m["ok"]),
-                    "stuck": m is None, "why": None if m is None else m.get("why"), "redraws": w.m.redraws, "secs": None if m is None else round(m["end"] - 0.4, 2), "x": None if m is None else m["x"],
+                    "stuck": m is None, "why": None if m is None else m.get("why"), "redraws": w.m.redraws, "secs": None if m is None else round(m["over"] - 0.4, 2), "x": None if m is None else m["x"],
                     "said": None if m is None else m["said"], "lag": round(w.model.lag, 3)})
     return out
 
