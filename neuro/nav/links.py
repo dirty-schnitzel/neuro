@@ -685,12 +685,13 @@ class Nets:
     a worker thread has it built BY A CHILD PROCESS and reads it in small pieces. A thread alone would share the GIL with the tick, whose
     p99 went from 39 to 62 ms beside it (tools/nav/replay_links.py `tick`). Should the child fail, the worker builds it itself."""
 
-    def __init__(self, terrain: Terrain, motion: Motion, hand: Hand, points):
+    def __init__(self, terrain: Terrain, motion: Motion, hand: Hand, points, first: Table | None = None):
+        """`first`: the table of `motion`, when it is built already."""
         self.map, self.hand, self.points = terrain, hand, list(points)
         self._kept: dict = {}
         self._thread: threading.Thread | None = None
         self.failed: str | None = None                              # why the last child did not do it
-        self.now = self._kept[motion] = self._build(motion)
+        self.now = self._kept[motion] = first or self._build(motion)
 
     def _build(self, motion: Motion) -> Table:
         return Net(self.map, motion, self.hand).table(self.points)

@@ -113,6 +113,9 @@ class Takes:
 
 
 # ---------------------------------------------------------------------------------------------------- the ways of a map
+_built: dict = {}                               # (the facts, the map) -> its table: the next hunt on the map begins with it (1-2 s to build)
+
+
 class Ways:
     def __init__(self, places, motion, cfg):
         """`places`: places.Places, cut; `motion`: body.Motion of the character now; `cfg`: config.Config."""
@@ -127,7 +130,14 @@ class Ways:
         ropes = [(-1 - i, (r.top + r.bottom) / 2) for i, r in enumerate(self.map.ropes) if r.node]
         self._rope = {node: self.n + i for i, (node, _) in enumerate(ropes)}
         self.points = [(int(n), float(x)) for n, x in zip(P.point_node, P.px)] + ropes
-        self.nets = Nets(self.map, motion, self.hand, self.points)
+        key = (motion, tuple(self.points), tuple((f.id, *f.xs, *f.ys) for f in self.map.floors.values()), tuple(self.map.ropes), repr(self.map.cfg))
+        built = _built.get(key)
+        if built is not None:
+            self.map = built.net.map
+        self.nets = Nets(self.map, motion, self.hand, self.points, built)
+        _built[key] = self.nets.now
+        while len(_built) > 6:
+            _built.pop(next(iter(_built)))
         self._of = (None, {})
 
     def recut(self) -> None:

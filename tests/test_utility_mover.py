@@ -348,3 +348,20 @@ def test_a_place_as_good_from_its_point_on_toward_the_mob_is_not_walked_back_to(
         w.m = Mover(w.ways, w.model, 1, 700.0, w.hz, upto=800.0)
         w.run()
         assert w.m.status == "done" and to[0] <= w.b.x <= to[1], (x0, w.b.x)
+
+
+def test_the_next_hunt_on_a_map_takes_the_links_already_built_and_another_map_or_character_does_not():
+    from neuro.brain.utility.mover import Ways
+    from neuro.brain.utility.places import Places
+    from neuro.config import Config
+    from neuro.nav.body import Motion
+    cfg, m = Config(), Motion(150.0, 120.0, 548.0, 1947.0)
+
+    def ways(*floors, motion=m, reach=250.0):
+        p = Places(Graph(the_map(*floors), edges=False), cfg.utility)
+        p.cut(reach)
+        return Ways(p, motion, cfg)
+    a, b = ways(*FLOORS), ways(*FLOORS)
+    assert b.table is a.table and b.map is a.map
+    others = (ways(*FLOORS[:2]), ways(*FLOORS, motion=m._replace(walk=170.0)), ways(*FLOORS, reach=400.0))       # (the same map number, made-up maps have one)
+    assert len({id(w.table) for w in (a, *others)}) == 4
