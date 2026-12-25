@@ -189,6 +189,8 @@ none. The answer is ONE option:
                          walk key goes down `walk_on_s` before the body is free
   linger                 no answer - no place is worth going to: stand;
                          worth the births believed on the place we stand on in one round
+  out of hiding          our name tag is hidden longer than the body model's place is good and no way is under way (`_hidden`):
+                         back the way we came, and not out after some seconds the other way
 ASKED ONLY AT A YIELD POINT (and by THE WALK THROUGH THE LAST KILL, below): standing or on a rope with the body free, never in the air (an answer from before a jump is
 forgotten there), and on a way only where the mover can be left (`Mover.leavable`: not between a jump key and the
 landing); again when the live mobs in view change, every config `where_again_s`, and at once after a way or a shot. A way
@@ -456,6 +458,7 @@ class Combat(Goal):
         self.links = Counter()                  # the moves that failed or landed elsewhere, by their link
         self.off = None                         # off the marks: {"since", "leash", "said"}
         self.resting = False                    # the Rest goal has the body (`hold`)
+        self.came, self.out = None, None        # the side we last walked to, seen (0: none; None: not seen since the start or a pause); our tag hidden and nothing under way: [when we walk on, the side]
 
     def set_profile(self, profile) -> None:
         self.profile = profile
@@ -480,6 +483,7 @@ class Combat(Goal):
         self.late = []
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped = None, False
+        self.came = self.out = None
         self.way = self.trip = self.pick = self.early = None
         self.asked, self.next, self.loose = (-INF, None), (-INF, None, 0, None), False
 
@@ -1218,6 +1222,12 @@ class Combat(Goal):
                 self._ask(s)                    # (on a rope; in the air and unseen it asks nothing)
                 self.opts = self._go()
                 return self.opts
+        if s.seen and s.x is not None:
+            self.out = None
+            self.came = (self.came or 0) if abs(s.vx) < 20.0 else 1 if s.vx > 0 else -1
+        elif w is not None and s.place != "rope" and self._hidden(s):
+            self.opts = [Option("out of hiding", 0.0, self.cfg.round_s, data={"do": "out"})]
+            return self.opts
         if not s.seen or s.x is None or s.floor_y is None or s.place == "rope":
             if w is not None and s.seen and s.x is not None and s.place == "rope":
                 self._ask(s)
@@ -1304,6 +1314,20 @@ class Combat(Goal):
                 self.off = {"since": s.t, "leash": self.hz.between(*self.cfg.leash_s), "said": False}
                 self.lines.append(f"off the marks: on node {s.floor} at x {s.x:.0f} -> home")
                 self.stats["off the marks"] += 1
+
+    def _hidden(self, s) -> bool:
+        """Our tag has been hidden for longer than the model's place is good, and no way is under way: somebody has to walk us out of it. Back the way we
+        came first - there we were seen -; not out after some seconds, the other way."""
+        gone, c = self.where.model.hidden, self.cfg
+        if gone <= 0.0 or self.came is None:
+            return False
+        if self.out is None:
+            self.out = [s.t + max(0.0, self.where.model.c.hidden_s - gone) + self.hz.between(*c.out_s), 0]
+        if s.t < self.out[0]:
+            return self.out[1] != 0
+        self.out = [s.t + self.hz.between(*c.out_turn_s), -self.out[1] or -self.came or -s.facing or 1]
+        self.stats["walked out of hiding"] += 1
+        return True
 
     def _past_leash(self, s) -> bool:
         o = self.off
@@ -1573,6 +1597,13 @@ class Combat(Goal):
                 acts.append(self.last)
                 self.again_t = s.t + self.hz.between(*self.st["again_s"])
                 return
+        if d["do"] == "out":
+            self._let_go(s, acts)
+            self.approach = None
+            if self.walk != self.out[1]:
+                self.walk = self.out[1]
+                acts.append(Walk(self.walk, self.name))
+            return
         if d["do"] in ("wait", "linger"):
             self._let_go(s, acts)
             self._stop_walk(acts)

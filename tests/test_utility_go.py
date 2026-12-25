@@ -182,6 +182,32 @@ def test_a_tick_that_does_not_see_us_keeps_the_way():
     assert r.c.way is way and r.gone()
 
 
+def test_standing_where_our_tag_is_hidden_we_walk_back_out_the_way_we_came():
+    """A shot's hop ended behind the scenery, no way under way: nothing was pressed for the 500 s left of the hunt (the simulator, Henesys Hunting Ground II)."""
+    def walks(r, secs, **kw):
+        out = []
+        for _ in range(round(secs * 30)):
+            r.tick(1, 500, seen=False, **kw)
+            out += [(r.t, a.side) for a in r.acts if isinstance(a, Walk)]
+        return out
+    for vx, back in ((-150.0, 1), (150.0, -1)):
+        r = Rig()
+        for _ in range(20):
+            r.tick(1, 500, vx=vx)
+        r.c.walk, t0 = 0, r.t
+        w = walks(r, 2.5)
+        assert [q[1] for q in w] == [back] and 1.0 < w[0][0] - t0 < 2.2
+        w = walks(r, 12.0)                                      # still not out: the other way, once in some seconds
+        assert w and w[0][1] == -back and len(w) <= 4
+        r.tick(1, 500, [(1, 1, 700)])                           # seen: as ever
+        assert r.c.opts and r.does.isdisjoint({"out"})
+    r = Rig()
+    assert walks(r, 5.0) == []                                  # never seen yet: no walk of ours
+    r = Rig(ropes=((500, 420, 580),))
+    r.tick(-1, 500, place="rope", y=500.0)
+    assert walks(r, 5.0, place="rope", y=500.0) == []
+
+
 def test_a_mob_we_have_hit_keeps_us_on_its_ground():
     r = Rig()
     r.c.hurt.add(1)

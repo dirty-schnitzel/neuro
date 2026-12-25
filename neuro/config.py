@@ -524,6 +524,8 @@ class Utility:
                                     # while our tag is hidden are written down and not acted on (a first live look at it: PLAN-movement MV-3)
     place_edge_px: float = 24.0     # a place's standing points keep this far off their ground's ends: the mover stops within
                                     # 10 px of where it is sent (mover.TOL)
+    out_s: tuple = (0.2, 0.9)       # our tag hidden and no way under way: we walk back out this long after the model has lost us too
+    out_turn_s: tuple = (3.0, 5.0)  # ... and, not out by then, the other way
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
                                     # leash; V5), drawn anew each time
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
