@@ -45,7 +45,8 @@ ALONE = {KEYS[0], KEYS[4], KEYS[5]}             # only with the map to ourselves
 ARRIVE, LONG = 0.55, 600.0
 LINE, NEED = 0.50, (7, 5)
 OUTSIDE = ("CONTROL", "PAUSED", "AFTER", "STOP")
-MOVES = ("moves that end on the ground foretold", "ropes caught, of tries from the air", "rope tries", "moves", "the body model's flags a minute", "the delay, s")
+MOVES = ("moves that end on the ground foretold", "ropes caught, of tries from the air", "rope tries", "moves", "the body model's flags a minute", "the delay, s",
+         "up / down turned round, the longest chain", "... turns an hour")
 ROWS = ("the most failures of one link", "links that failed twice", "longest stay on small steps, s", "long floors with a kill", "stuck",
         "times off the marks", "longest way home, s")
 
@@ -241,6 +242,16 @@ def gate_rows(s, P, log: str) -> dict:
             ROWS[6]: max(map(float, re.findall(r"home on the marks after ([\d.]+) s", log)), default=0.0)}
 
 
+def climb_turns(keys, near: float = 0.6) -> tuple:
+    """(the longest chain, all of them): up after down or down after up within `near` s, one after another - a climb that cannot make up its mind."""
+    v = [(e["t"], e["key"]) for e in keys if e.get("down") and e.get("key") in ("up", "down")]
+    n = run = most = 0
+    for (t0, a), (t1, b) in zip(v, v[1:]):
+        run = run + 1 if a != b and t1 - t0 < near else 0
+        n, most = n + (run > 0), max(most, run)
+    return most, n
+
+
 def move_rows(folder, P) -> dict:
     """What became of the mover's moves (brain/utility/mover.py's own rows in the ticks: PLAN-movement MV-3): the ground told BEFORE the key against the one
     the tracker then saw, both as joined grounds; the ropes tried from the air. {}: a hunt of the old mover."""
@@ -258,9 +269,11 @@ def move_rows(folder, P) -> dict:
         return {}
     name = lambda v: v[1] if v[1] < 0 else P.ground_of(int(v[1]))           # noqa: E731
     same = [m["got"] is not None and (bool(m["ok"]) if m["good"] else m["got"][0] == m["said"][0] and name(m["got"]) == name(m["said"])) for m in moves]
+    f = Path(folder) / "keys.jsonl"
+    most, turns = climb_turns(map(json.loads, open(f, encoding="utf-8"))) if f.exists() else (0, 0)
     ropes = [m["ok"] for m in moves if m["kind"] == "grab" or m["kind"] == "leap" and m["dst"] < 0]
     return dict(zip(MOVES, (round(float(np.mean(same)), 4) if same else None, round(float(np.mean(ropes)), 4) if ropes else None, len(ropes), len(moves),
-                            round(60 * body["flags"] / max(1.0, t - t0), 2), body["lag"])))
+                            round(60 * body["flags"] / max(1.0, t - t0), 2), body["lag"], most, round(3600 * turns / max(1.0, t - t0), 1))))
 
 
 def hunt(folder, reach: float = 250.0) -> dict:

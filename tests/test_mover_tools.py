@@ -98,3 +98,10 @@ def test_the_spread_is_the_median_over_the_links_with_enough_on_both_sides(tmp_p
     f.write_text(json.dumps({"map": "Ant Tunnel IV", "moves": moves}) + "\n", encoding="utf-8")
     got = TS.grade([f])
     assert got["jump"] is None and 0.6 < got["grab"] < 0.9                  # (the median of about 1.0 and 0.5; the link with three tries is none)
+
+
+def test_the_exam_counts_a_climb_that_turns_up_and_down():
+    import sim_exam as EX
+    k = lambda t, key, down=True: {"t": t, "key": key, "down": down}         # noqa: E731
+    assert EX.climb_turns([k(0, "up"), k(3, "up"), k(9, "down"), k(9.7, "up")]) == (0, 0)        # (0.7 s apart: another climb)
+    assert EX.climb_turns([k(0, "up"), k(.2, "down"), k(.3, "down", False), k(.5, "up"), k(.9, "right"), k(5, "down"), k(5.1, "up")]) == (2, 3)
