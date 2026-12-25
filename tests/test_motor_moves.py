@@ -1,0 +1,229 @@
+"""The Motor's movement gestures (PLAN-movement V10, step MV-3): a jump at a told moment with the walk key held, the grab of a rope, the drop, the leap
+off a rope, the held jump key of a run of hops, a gesture drafted and dropped before any key; and what the Motor expects of the body by the body
+model's rules (neuro/nav/body.py). The small made-up style of test_motor_gestures.py, a fake clock."""
+import pytest
+
+from neuro.config import Body as Rules
+from neuro.config import Motor as MotorCfg
+from neuro.motor import gestures as G
+from neuro.motor.motor import INF, Expect
+from test_motor_gestures import REF, Rig
+
+AIR = REF["us.air_s"]
+
+
+class World(Rig):
+    """The rig, its events as (when, the key, is it a key-up)."""
+
+    @property
+    def now(self):
+        return self.t
+
+    @property
+    def sent(self):
+        return [(t, k, e == "up") for t, k, e in self.events]
+
+
+def keys(w, *roles):
+    return [e for e in w.sent if e[1] in roles]
+
+
+# ---- a jump at a moment --------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("seed", range(6))
+def test_a_jump_at_a_moment_goes_down_then_with_the_walk_key_left_alone(seed):
+    w = World(seed=seed, humanize=True)
+    w.m.hold({"right"})
+    w.run(0.4)
+    h = w.m.play(G.Jump("right", moving=True), ("at", 0.777))
+    w.run(1.5)
+    assert not h.refused and [round(t, 4) for t, k, up in keys(w, "shift") if not up] == [0.777]
+    assert [up for _, _, up in keys(w, "right")] == [False]             # one press, never let go
+    assert w.m.want == {"right"}
+
+
+def test_a_jump_at_a_moment_waits_for_the_swings_end_and_the_error_it_is_known_with():
+    w = World()
+    s = w.m.play(G.GroundShot("right"))
+    end = w.m.expect.swing_until
+    w.run(end - 0.1)
+    h = w.m.play(G.Jump("right", moving=True), ("at", end + 0.01))
+    assert h.t >= end + MotorCfg().swing_end_s - 1e-9 and not s.refused
+    late = w.m.play(G.Jump("right", moving=True), ("at", 0.0))          # a moment gone by: at once, never in the past
+    assert late.t > w.now
+
+
+def test_the_flights_own_seconds_are_the_landing_the_motor_expects():
+    w = World()
+    h = w.m.play(G.Jump("right", moving=True), ("at", 0.5), air=0.91)
+    assert w.m.expect.air_until == pytest.approx(h.t + 0.91)
+    w.run(0.6)
+    w.m.confirm("takeoff", 0.52, air=0.3)                                # (the brain's own guess for a level floor)
+    assert w.m.expect.air_until == pytest.approx(0.52 - w.m.period / 2 + 0.91)
+    w.run(1.6)
+    w.m.play(G.Jump("right", moving=True), ("at", 2.0))
+    assert w.m.expect.air_until == pytest.approx(2.0 + AIR)
+
+
+# ---- drafted, then played or dropped ---------------------------------------------------------------------------------------
+def test_a_draft_presses_nothing_and_says_what_it_would_press():
+    w = World()
+    w.m.hold({"right"})
+    w.run(0.3)
+    before, n = w.m.expect.state(), len(w.sent)
+    h = w.m.draft(G.Grab("right", up=0.12), ("at", 0.8))
+    ev = w.m.keys_of(h)
+    assert ("jump", True) in [(r, d) for _, r, d in ev] and [round(t, 4) for t, r, d in ev if r == "up"] == [0.92]
+    assert w.m.expect.state() == before and w.m.want == {"right"} and all(k != "up" for k in w.m.plan)
+    w.m.drop(h)
+    w.run(1.5)
+    assert len(w.sent) == n and w.m.want == {"right"} and h.cancelled
+    h = w.m.commit(w.m.draft(G.Grab("right", up=0.12), ("at", 1.8)))
+    w.run(3.0)
+    assert [k for _, k, up in w.sent[n:] if not up] == ["shift", "up"] and w.m.want == {"right", "up"}
+
+
+def test_the_keys_to_come_are_told_on_the_runs_clock():
+    w = World()
+    w.m.t0 = 0.0
+    w.m.hold({"right"})
+    w.m.play(G.Jump("right", moving=True), ("at", 0.5))
+    got = w.m.planned()
+    assert [r for _, r, d in got if d] == ["right", "jump"] and [t for t, r, d in got if r == "jump" and d] == [pytest.approx(0.5)]
+    w.run(0.52)
+    assert [(r, d) for _, r, d in w.m.planned()] == [("right", True), ("jump", True), ("jump", False)]       # sent, not handed out yet
+    w.m.tick(0.51)
+    assert [(r, d) for _, r, d in w.m.planned()] == [("jump", False)]
+
+
+# ---- a rope's grab, the drop ---------------------------------------------------------------------------------------------------
+def test_a_grab_holds_up_from_its_moment_until_it_is_let_go():
+    w = World()
+    w.m.hold({"left"})
+    w.run(0.2)
+    w.m.play(G.Grab("left", up=0.105), ("at", 0.5))
+    w.run(1.4)
+    w.m.hold({"up"})                                                     # on the rope: the walk key may go
+    w.run(2.0)
+    assert [(round(t, 3), up) for t, k, up in w.sent if k == "up"] == [(0.605, False)]
+    w.m.hold(set())
+    w.run(2.4)
+    assert [up for _, k, up in w.sent if k == "up"] == [False, True] and not w.m.held()
+
+
+def test_a_grab_taken_back_before_its_keys_leaves_up_alone():
+    w = World()
+    w.m.hold({"left"})
+    w.run(0.2)
+    h = w.m.play(G.Grab("left", up=0.105), ("at", 0.5))
+    w.m.cancel(h)
+    w.run(1.4)
+    assert not keys(w, "shift", "up") and w.m.want == {"left"} and w.m.held() == {"left"}
+
+
+def test_a_drop_has_down_under_its_jump_key_and_the_walk_key_stays():
+    w = World()
+    w.m.hold({"left"})
+    w.run(0.2)
+    h = w.m.play(G.Drop(down=-0.10, hold=0.30), ("at", 0.6))
+    w.run(1.6)
+    dn = [(round(t, 3), up) for t, k, up in w.sent if k == "down"]
+    assert dn == [(0.5, False), (0.8, True)] and h.t == pytest.approx(0.6)
+    assert [up for _, k, up in w.sent if k == "left"] == [False] and w.m.want == {"left"}
+
+
+# ---- off a rope --------------------------------------------------------------------------------------------------------------------
+def test_a_leap_lets_down_go_before_the_jump_key_and_presses_its_side():
+    w = World()
+    w.m.hold({"down"})
+    w.run(0.5)
+    w.m.play(G.Leap("right", lead=0.12, let_go=("down", -0.2)), ("at", 1.0))
+    w.run(2.0)
+    assert [(round(t, 3), k, up) for t, k, up in w.sent if k in ("down", "right") or (k == "shift" and not up)][1:] == [
+        (0.8, "down", True), (0.88, "right", False), (1.0, "shift", False)]
+    assert w.m.want == {"right"} and w.m.held() == {"right"}
+
+
+def test_a_leap_to_another_rope_keeps_up_and_one_to_a_floor_lets_it_go():
+    for let_go, held in ((None, {"right", "up"}), (("up", 0.07), {"right"})):
+        w = World()
+        w.m.hold({"up"})
+        w.run(0.5)
+        w.m.play(G.Leap("right", lead=0.12, let_go=let_go), ("at", 1.0))
+        w.run(2.0)
+        assert w.m.held() == held == w.m.want
+        assert [round(t, 3) for t, k, up in w.sent if k == "up" and up] == ([] if let_go is None else [1.07])
+
+
+def test_a_leap_with_its_side_down_already_presses_no_walk_key():
+    w = World()
+    w.m.hold({"up", "left"})
+    w.run(0.5)
+    n = len(w.sent)
+    w.m.play(G.Leap("left", lead=0.12, let_go=("up", 0.05)), ("at", 1.0))
+    w.run(2.0)
+    assert not [e for e in w.sent[n:] if e[1] == "left"] and w.m.held() == {"left"}
+
+
+# ---- the held jump key -------------------------------------------------------------------------------------------------------------
+def test_a_run_of_hops_is_one_jump_key_held_until_its_last_hop_is_begun():
+    w = World()
+    w.m.hold({"right"})
+    w.run(0.2)
+    h = w.m.play(G.Hops("right", 3), ("at", 0.5))
+    w.run(4.0)
+    d, u = (t for t, k, _ in w.sent if k == "shift")
+    assert d == pytest.approx(0.5) and 0.5 + 2 * AIR < u < 0.5 + 3 * AIR - 0.05
+    assert w.m.expect.air_until == pytest.approx(0.5 + 3 * AIR) and h.takeoff == pytest.approx(0.5)
+
+
+# ---- what the body does with our keys: the body model's rules -----------------------------------------------------------------------
+def test_a_jump_key_still_down_at_a_landing_jumps_again_only_after_a_long_hold():
+    r = Rules()
+    e = Expect()
+    e.jump(0.0, 0.2, 0.6, 0.0)
+    assert e.air_until == 0.6
+    assert e.jump(0.6 - r.rejump_s + 0.05, 0.9, 0.6, 0.0) is None and e.air_until == 0.6             # down 0.35 s: nothing
+    assert e.jump(0.6 - r.rejump_s - 0.05, 0.9, 0.6, 0.0) == 0.6 and e.air_until == pytest.approx(1.2)
+
+
+def test_a_jump_key_in_a_swing_is_lost_but_for_its_last_moment_and_never_waits_for_its_end():
+    r = Rules()
+    e = Expect()
+    e.attack(0.0, 0.1, 0.6, False)
+    assert e.jump(0.4, 0.9, 0.5, 0.0) is None and e.air_until == -INF
+    assert e.jump(0.6 - r.swing_late_s / 2, 0.9, 0.5, 0.0) == pytest.approx(0.6 - r.swing_late_s / 2)
+
+
+def test_on_a_rope_an_attack_key_casts_nothing_and_a_buff_holds_the_climb():
+    e = Expect()
+    e.rope = True
+    assert e.attack(0.0, 0.1, 0.6, True) == [] and e.swing_until == -INF
+    e.act(0.0, 0.8)
+    assert e.swing_until == 0.8
+    e.rope = False
+    assert e.attack(1.0, 1.1, 0.6, True) == [1.0]
+
+
+# ---- keys at a moment ----------------------------------------------------------------------------------------------------------------
+def test_held_keys_can_change_at_a_told_moment():
+    w = World()
+    w.m.hold({"up"})
+    w.run(0.3)
+    w.m.hold({"right"}, at=0.9)
+    w.run(0.85)
+    assert w.m.held() == {"up"} and w.m.want == {"right"}
+    w.m.hold({"right"})                                                  # asked again meanwhile: nothing changes
+    w.run(1.2)
+    got = [(round(t, 3), k, up) for t, k, up in w.sent][1:]
+    assert sorted(got) == [(0.9, "right", False), (0.9, "up", True)]
+
+
+def test_a_change_told_ahead_can_be_taken_back():
+    w = World()
+    w.m.hold({"right"})
+    w.run(0.3)
+    w.m.hold(set(), at=0.9)
+    w.run(0.5)
+    w.m.hold({"right"})
+    w.run(1.5)
+    assert w.m.held() == {"right"} and len(w.sent) == 1

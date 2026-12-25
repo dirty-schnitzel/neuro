@@ -74,6 +74,12 @@ without one the Motor is the shell above, unchanged):
   The BACKWARD jump-shot (`BackShot`, PLAN-utility step 2a) has two walk keys of its own: the one away from its side
   (pressed unless the brain holds it already - walking away) and its side's, after the jump key; both leave the
   held set, and its side's key, when held, is let go first (`_back_keys`).
+- THE MOVER'S GESTURES (PLAN-movement V10): `("at", t)` = the jump key at the moment t of the Motor's clock, where the body model says the take-off is;
+  not before the body is free, nor config `swing_end_s` after a swing's end. `play(..., air=s)`: this flight's own seconds, from the feet leaving to the
+  landing or the catch - the landing the Motor then expects. Grab, Drop, Leap, Hops: gestures.py. A gesture can be DRAFTED first - `draft`: nothing is
+  pressed, nothing changes; `keys_of(h)`: what it would press; then `commit(h)` or `drop(h)` - so that the mover's forecast runs on the very
+  instance that is played. `planned()`: every key event of ours the brain has not been told of yet, sent or still to come. `hold(keys, at=t)`: the held set
+  changes at the moment t.
 - THE HAND RULES: a key-down that the style's hand table never shows beside a key that is down then is held back
   until it fits (no loot press while jump or attack is down, no buff key in a chord, and the reverse); a potion tap
   in a flight goes to its own place (the instance's time after the jump press, 0.10-0.95 s) and not within 60 ms
@@ -118,6 +124,7 @@ class Handle:
         self.casts: list = []           # when each cast it should give begins
         self.takeoff = None
         self.draw = self.gap = None     # the library's draw it was played from; the gap after the body was free
+        self.plan = None                # drafted: what `commit` will schedule
         self.snap, self.serial = None, 0
 
     @property
@@ -128,11 +135,16 @@ class Handle:
 class Expect:
     """What follows from the keys the Motor planned (E4): until when a swing runs and we are in the air, which way
     we face, and what perception should show (`open`: each cast its MP step, each jump its take-off, with a
-    window; unseen ones end in `missed`). The game's rule as a model: a cast begins at an attack key-down when no
-    swing runs, and at a swing's end while the key is still down; a jump begins at a jump key-down when the body is
-    free, or at that moment while the key is still down."""
+    window; unseen ones end in `missed`). The game's rules as the body model has them (config Body; docs/game_rules.md A3, A5, A7): a cast begins
+    at an attack key-down when no swing runs, and at a swing's end while the key is still down - on a rope never; a jump begins at a jump
+    key-down when the body is free, or in the last `swing_late_s` of a swing; earlier in a swing, or in the air, the key is lost - but one that has
+    been down `rejump_s` at a landing jumps again there. A buff's cast holds a climb as a swing holds a walk."""
 
-    def __init__(self):
+    def __init__(self, rules=None):
+        from ..config import Body
+        self.rules = rules or Body()
+        self.rope = False               # we hang on a rope (the Door says so)
+        self.flight = None              # the last jump's own seconds in the air, when the mover told them
         self.swing_until = self.air_until = self.last_att = self.jump_t = -INF
         self.last_kind = None           # "shot" | "jump": the last body gesture
         self.faces: list = []           # (from when, side)
@@ -152,6 +164,8 @@ class Expect:
         return side
 
     def attack(self, d: float, u: float, swing: float, holds: bool) -> list:
+        if self.rope:
+            return []
         if d >= self.swing_until - 1e-9:
             t = d
         elif holds and u > self.swing_until:
@@ -173,14 +187,17 @@ class Expect:
             self.swing_until = d + secs
 
     def jump(self, d: float, u: float, air: float, lag: float):
-        if d >= self.free_at - 1e-9:
+        r, land = self.rules, self.air_until
+        if d >= land - 1e-9 and d >= self.swing_until - r.swing_late_s:
             t = d
-        elif u > self.free_at:
-            t = self.free_at
+        elif u > land and land - d >= r.rejump_s and self.swing_until <= land:
+            t = land
         else:
             return None                 # (a press that does nothing - in mid-flight, let go before the landing - is no
         self.jump_t = d                 # jump: the take-off seen must still answer the one that took off)
-        self.air_until = t + lag + air
+        self.air_until, self.flight = t + lag + air, None
+        while u - self.air_until > 1e-9 and self.air_until - d >= r.rejump_s:       # (held through a run of hops)
+            self.air_until += air
         return t
 
     def face(self, side: str, d: float) -> None:
@@ -189,11 +206,11 @@ class Expect:
 
     def state(self) -> tuple:
         return (self.swing_until, self.air_until, self.last_att, self.jump_t, self.last_kind, list(self.faces),
-                list(self.open))
+                list(self.open), self.flight)
 
     def restore(self, s: tuple) -> None:
         self.swing_until, self.air_until, self.last_att, self.jump_t, self.last_kind = s[:5]
-        self.faces, self.open = list(s[5]), list(s[6])
+        self.faces, self.open, self.flight = list(s[5]), list(s[6]), s[7]
 
 
 class Motor:
@@ -235,10 +252,10 @@ class Motor:
         self._path, self._f = log_path, None
 
     # ---- the brain's side ------------------------------------------------------------------------------------
-    def hold(self, keys) -> None:
+    def hold(self, keys, at: float | None = None) -> None:
         keys = set(keys)
         if self.lib is not None:
-            return self._hold_style(keys)
+            return self._hold_style(keys, at)
         with self.lock:
             self._mine()
             now, c = self.clock(), self.keys
@@ -433,15 +450,63 @@ class Motor:
         ex.swing_until, ex.air_until, ex.open = min(ex.swing_until, now), min(ex.air_until, now), []
 
     # ---- the gestures (step M2) ------------------------------------------------------------------------------
-    def play(self, intent, anchor=None) -> Handle:
-        """Play a gesture (the module's text). `anchor`: None, ("free", gap | None), ("landing", gap | None) or
-        ("swing_end", gap | None). -> its Handle."""
+    def play(self, intent, anchor=None, air: float | None = None) -> Handle:
+        """Play a gesture (the module's text). `anchor`: None, ("free", gap | None), ("landing", gap | None),
+        ("swing_end", gap | None) or ("at", t). -> its Handle."""
+        with self.lock:
+            return self.commit(self.draft(intent, anchor), air)
+
+    def commit(self, h: Handle, air: float | None = None) -> Handle:
+        """Play a gesture drafted a moment ago, nothing asked of the Motor since."""
+        if h.refused or h.plan is None:
+            return h
+        with self.lock:
+            ev, T, swing, own, body, jumps, self.want = h.plan
+            h.plan = None
+            self._schedule(h, h.intent, ev, T, swing, own if air is None else air, body, jumps)
+            if air is not None:
+                self.expect.flight = air
+        return h
+
+    def drop(self, h: Handle) -> None:
+        """A drafted gesture is not played."""
+        h.plan, h.cancelled = None, True
+
+    def keys_of(self, h: Handle) -> list:
+        """[(when on the run's clock, role, down)] of a drafted gesture's movement keys."""
+        role, off = self._role_of, self._lag - self.t0
+        return [] if h.plan is None else sorted(((t + off, role.get(k, k), not up) for t, k, up in h.plan[0]), key=lambda e: e[0])
+
+    def planned(self) -> list:
+        """[(when on the run's clock, role, down)]: our key events that `tick` has not handed out yet, sent or still to come."""
+        with self.lock:
+            self._drain()
+            role, off, c = self._role_of, self._lag - self.t0, self.keys
+            out = [(e["t"], role.get(e["key"], e["key"]), e["down"]) for e in self.sent_events]
+            for k, lst in self.plan.items():
+                for e in lst:
+                    if e[2] is not None and c.pending(e[2]):
+                        out.append((e[0] + off, role.get(k, k), True))
+                    if e[3] is not None and c.pending(e[3]):
+                        out.append((e[1] + off, role.get(k, k), False))
+        return sorted(out, key=lambda e: e[0])
+
+    @property
+    def _role_of(self) -> dict:
+        return {k: r for r, k in self.roles.items()}
+
+    @property
+    def _lag(self) -> float:
+        return self.cfg.link_ms / 1000.0 if self.link is not None else 0.0
+
+    def draft(self, intent, anchor=None) -> Handle:
+        """`play` up to the keys' times: nothing is pressed or expected until `commit`."""
         h = Handle(self, intent)
-        lib = self.lib
+        lib, want = self.lib, set(self.want)
         with self.lock:
             used = {"loot"} if isinstance(intent, G.LootBurst) else {intent.role} if isinstance(
                 intent, (G.Tap, G.BuffCast)) else {intent.side} if isinstance(intent, G.Turn) else set()
-            jumps = isinstance(intent, (G.JumpShot, G.BackShot, G.Jump)) or (isinstance(intent, G.HeldShot) and intent.jump)
+            jumps = isinstance(intent, (G.JumpShot, G.BackShot, *G.MOVES)) or (isinstance(intent, G.HeldShot) and intent.jump)
             shoots = isinstance(intent, (G.JumpShot, G.BackShot, G.GroundShot, G.HeldShot))
             used |= ({"jump"} if jumps else set()) | ({"attack"} if shoots else set())
             lacks = [r for r in used if r not in self.roles]
@@ -465,7 +530,7 @@ class Motor:
                 if isinstance(intent, G.BackShot):         # walking away already (B down) or B the gesture's own
                     away = G.OTHER[intent.side]
                     prefer["walk"] = int(away in self.want or self._down_at(away, T))
-                if isinstance(intent, G.Jump):
+                if isinstance(intent, G.MOVES):
                     prefer = {"ctx": intent.ctx or ("travel" if intent.moving or walk else "stand"), "after": after}
                 elif isinstance(intent, G.HeldShot):
                     prefer = {"chord": int(intent.jump), "after": after}
@@ -495,7 +560,9 @@ class Motor:
                 j = lib.draw("jump_shot", swing, {"walk": walk, "after": after}) or {}
                 d.update(off=j.get("off", 0.05), jh=j.get("jh", 0.17))
             # ---- when: the anchor
-            if body and after is not None:
+            if named == "at":
+                T = max(anchor[1], now + EPS)
+            elif body and after is not None:
                 ref = {"landing": ex.air_until, "swing_end": ex.swing_until}.get(
                     named, ex.air_until if after == "jump" and ex.air_until > -INF else ex.free_at)
                 gap = anchor[1] if anchor and len(anchor) > 1 else None
@@ -533,6 +600,10 @@ class Motor:
             let_go = None
             if isinstance(intent, G.BackShot):
                 let_go, T = self._back_keys(intent, d, T, swing)
+            elif isinstance(intent, G.Leap):               # (its walk key is in its own events; the climb key's end as well)
+                self.want.add(side)
+                if intent.let_go is not None:
+                    self.want.discard(intent.let_go[0])
             elif body and side in G.WALK:
                 moving, step = bool(intent.moving), intent.step
                 is_down = self._down_at(side, T)
@@ -565,6 +636,8 @@ class Motor:
                     if moving and is_down:                 # down already - from here on for good (a turn's tap too)
                         self.want.add(side)
                         self._keep_down(next(e for e in self.plan[side] if e[0] <= T < e[1]))
+            if isinstance(intent, G.Grab):
+                self.want.add("up")
             ev = [[T + t, self.roles[r], up] for t, r, up in
                   G.events(intent, d, swing, air if self.cfg.noop_jumps else None)]
             if let_go is not None:                         # the mob's side was down: it comes up before B's down
@@ -586,7 +659,7 @@ class Motor:
             # ---- held back until it fits: the clock, the body, the key itself, the hand rules
             urgent = getattr(intent, "urgent", False)
             for _ in range(12):
-                need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot")
+                need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot", self.cfg.swing_end_s if named == "at" else EPS)
                 if buff:                                   # (ignored inside a swing or a flight: not before the body is free)
                     need = max(need, ex.free_at + EPS - min(e[0] for e in ev))
                 if need <= 0:
@@ -595,8 +668,8 @@ class Motor:
                 for e in ev:
                     e[0] += need
                 T += need
-            self._schedule(h, intent, ev, T, swing, air, body, jumps)
-            h.draw = d
+            h.draw, h.t = d, T
+            h.plan, self.want = (ev, T, swing, air, body, jumps, self.want), want
         return h
 
     def cancel(self, h: Handle) -> None:
@@ -617,6 +690,8 @@ class Motor:
                     sent = True
             if not sent and h.snap is not None and h.serial == self.expect.serial:
                 self.expect.restore(h.snap)
+            if not sent and isinstance(h.intent, G.Grab):
+                self.want.discard("up")
             for k in G.WALK:
                 if k in self.want and self._open(k) is None:
                     self._press(k, max(self.clock() + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
@@ -694,15 +769,18 @@ class Motor:
                 if e["what"] == what and e["t"] - 0.02 <= ta <= e["until"]:
                     ex.open.remove(e)
                     if what == "takeoff" and e["t"] >= ex.jump_t - 1e-9:
-                        ex.air_until = ta - self.period / 2 + (self._fact("us.air_s", 0.563) if air is None else air)
+                        own = ex.flight if ex.flight is not None else air
+                        ex.air_until = ta - self.period / 2 + (self._fact("us.air_s", 0.563) if own is None else own)
                     return e
         return None
 
-    def _hold_style(self, keys: set) -> None:
-        """`hold` with a style: the frame rule on every change, and a swap of the walk keys drawn as a turn."""
+    def _hold_style(self, keys: set, at: float | None = None) -> None:
+        """`hold` with a style: the frame rule on every change, and a swap of the walk keys drawn as a turn. `at`: a moment to come, itself
+        no frame's."""
         with self.lock:
             self._mine()
             now, lib = self.clock(), self.lib
+            begin = lambda: at if at is not None and at > now + EPS else now + EPS + self._dither()           # noqa: E731
             # sorted: a set's order follows the process's hash seed, and each key below takes a draw
             add, drop = sorted(keys - self.want), sorted(self.want - keys)
             self.want = set(keys)
@@ -710,7 +788,7 @@ class Motor:
             new = next((k for k in add if k in G.WALK and not self._down_at(k, now) and not self._coming(k, now)), None)
             if old is not None and new is not None and G.OTHER[old] == new:
                 g = (lib.draw("turn", self._fact("us.swing_s", 0.6)) or {"g": 0.03})["g"]
-                t = now + EPS + self._dither()
+                t = begin()
                 self._release(old, t if g >= 0 else t - g)
                 self._press(new, t + g if g >= 0 else t, INF)
                 add, drop = [k for k in add if k != new], [k for k in drop if k != old]
@@ -719,9 +797,9 @@ class Motor:
                 if e is not None:                          # down, or a gesture's own press of it to come
                     self._keep_down(e)
                     continue
-                self._press(k, max(now + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
+                self._press(k, max(begin(), self._last_up(k) + KEY_GAP), INF)
             for k in drop:
-                self._release(k, now + EPS + self._dither())
+                self._release(k, begin(), keep=at is not None)
 
     # ---- inside the gestures ---------------------------------------------------------------------------------
     def _fact(self, name: str, default: float) -> float:
@@ -814,8 +892,8 @@ class Motor:
         e[1] = max(t, e[0] + KEY_GAP)
         e[3] = self.keys.at(e[1], key, True)
 
-    def _fits(self, ev: list, now: float, jumps: bool, shoots: bool, urgent: bool, potion: bool) -> float:
-        """How much later the gesture's events must be (0: they fit)."""
+    def _fits(self, ev: list, now: float, jumps: bool, shoots: bool, urgent: bool, potion: bool, after: float = EPS) -> float:
+        """How much later the gesture's events must be (0: they fit). `after`: a jump key this long after a swing's end."""
         ex, lib, need = self.expect, self.lib, 0.0
         need = max(need, now + EPS - min(e[0] for e in ev))
         first = {}
@@ -824,7 +902,7 @@ class Motor:
                 first[key] = t
         jk, ak = self.roles.get("jump"), self.roles.get("attack")
         if jumps and jk in first:
-            need = max(need, ex.free_at + EPS - first[jk])
+            need = max(need, ex.air_until + EPS - first[jk], ex.swing_until + after - first[jk])
         if shoots and ak in first:
             need = max(need, ex.swing_until + EPS - first[ak])
         spans, down_t = [], {}
@@ -896,7 +974,7 @@ class Motor:
                 win = (self._fact("us.cast_lag_s", 0.15) + 0.2 if self._measured("us.cast_lag_s") else 0.35) + self.period
                 ex.open += [{"what": "cast", "t": c, "until": c + win} for c in casts]
         if body:
-            ex.last_kind = "jump" if isinstance(intent, G.Jump) else "shot"
+            ex.last_kind = "jump" if isinstance(intent, G.MOVES) else "shot"
         h.end = max((e[0] for e in ev), default=T)
 
     def _mine(self) -> None:

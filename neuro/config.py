@@ -631,6 +631,8 @@ class Motor:
                                     # instance holds (a second press in mid-flight: 2-8 % of the user's jump presses),
                                     # so at the user's own rate, each let go before the landing. On: the user,
                                     # 2026-12-11 ("keep the missed jumps and quirks like these exactly for humaness")
+    swing_end_s: float = 0.04       # a swing's end is known this well (PLAN-movement V8): a jump at a told moment (the mover's)
+                                    # is pressed this long after it at the least - in the swing the game loses it
     back_after_s: float = 1 / 60    # A GAME RULE (docs/game_rules.md A4, measured 2026-12-12): the backward jump-shot's
                                     # turning key one game frame or more after the jump key-down, or the take-off sees
                                     # both direction keys and the hop can go nowhere. The cut (tools/brain/style_fit.py)

@@ -22,6 +22,13 @@ The intents:
     GroundShot(side)         the attack key alone
     HeldShot(side, casts, jump)   the attack key kept down through `casts` casts (the game casts again with no new
                              press: the profile's `hold`), on the ground or in a chord
+    Grab(side, up, moving)   a jump at a rope (PLAN-movement V10): the up key down `up` s after the jump key and kept down - the mover's, as
+                             the walk key that is held - until it lets it go
+    Drop(down, hold)         down + jump: the down key `down` s before the jump key (< 0) for `hold` s; the walk key that is down stays
+    Leap(side, lead, let_go) off a rope to `side`: its walk key `lead` s before the jump key (none when it is down already) and kept down;
+                             `let_go` = (the climb key that is down, when it comes up, s from the jump key; `down` always before it: < 0)
+    Hops(side, n)            a run of n hops on one press: the jump key kept down through the landings (the game jumps again when it has been
+                             down long: docs/game_rules.md A5) and let go early in the last
     Turn(side)               a tap of a walk key: face that way
     LootBurst(n)             the loot key tapped n times
     Tap(role, urgent)        one press of a role's key (a potion, the plain attack); urgent = at once, the hand
@@ -116,6 +123,46 @@ class Jump:
 
 
 @dataclass(frozen=True)
+class Grab:
+    side: str | None = None
+    up: float = 0.1
+    moving: bool = True
+    step = False                        # (the walk key is the mover's, held already)
+    ctx = "rope"
+    kind = "jump"
+
+
+@dataclass(frozen=True)
+class Drop:
+    down: float = -0.1
+    hold: float = 0.33
+    side = None
+    moving = False
+    ctx = "drop"
+    kind = "jump"
+
+
+@dataclass(frozen=True)
+class Leap:
+    side: str = "right"
+    lead: float = 0.1
+    let_go: tuple | None = None
+    moving = True
+    ctx = "travel"
+    kind = "jump"
+
+
+@dataclass(frozen=True)
+class Hops:
+    side: str | None = None
+    n: int = 2
+    moving = True
+    step = False
+    ctx = "travel"
+    kind = "jump"
+
+
+@dataclass(frozen=True)
 class GroundShot:
     side: str | None = None
     step: bool | None = None
@@ -159,7 +206,8 @@ class BuffCast:
     kind = "buff"
 
 
-BODY = (JumpShot, BackShot, Jump, GroundShot, HeldShot)   # these wait for the body to be free (E7, the rhythm's rule)
+MOVES = (Jump, Grab, Drop, Leap, Hops)              # the jumps with no shot
+BODY = (JumpShot, BackShot, *MOVES, GroundShot, HeldShot)   # these wait for the body to be free (E7, the rhythm's rule)
 MIN_GAP = 0.012                                     # between a key's up and its next down inside one gesture
 
 
@@ -168,7 +216,10 @@ def events(intent, d: dict, swing: float, air: float | None = None) -> list:
     `swing` = our swing now (a held shot's length is counted in it). `air` = our air time: given, the instance's
     jump presses that do nothing (`xj`: a second press in mid-flight) are made too, inside OUR flight."""
     ev = []
-    if isinstance(intent, (JumpShot, BackShot, Jump)) or (isinstance(intent, HeldShot) and intent.jump):
+    if isinstance(intent, Hops):                        # (into the last hop as far as a single press goes)
+        air = 0.57 if air is None else air
+        return [(0.0, "jump", False), ((intent.n - 1) * air + min(d["jh"], air / 2), "jump", True)]
+    if isinstance(intent, (JumpShot, BackShot, *MOVES)) or (isinstance(intent, HeldShot) and intent.jump):
         ev += [(0.0, "jump", False), (d["jh"], "jump", True)]
         end = d["jh"]
         for x0, xh in (d.get("xj") or ()) if air is not None else ():
@@ -178,6 +229,15 @@ def events(intent, d: dict, swing: float, air: float | None = None) -> list:
                 break
             ev += [(x0, "jump", False), (x0 + xh, "jump", True)]
             end = x0 + xh
+    if isinstance(intent, Grab):
+        ev.append((intent.up, "up", False))
+    if isinstance(intent, Drop):
+        ev += [(intent.down, "down", False), (intent.down + intent.hold, "down", True)]
+    if isinstance(intent, Leap):
+        ev.append((-intent.lead, intent.side, False))
+        if intent.let_go is not None:
+            ev.append((intent.let_go[1], intent.let_go[0], True))
+        return sorted(ev, key=lambda e: e[0])
     if isinstance(intent, BackShot):
         away = OTHER[intent.side]
         if "bd" in d:                                   # B's own press (none: it is down already, walking away)
