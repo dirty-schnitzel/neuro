@@ -39,6 +39,8 @@ BRAIN_HELP = ("the brain: v2 (default: brain v2 on world.py's tracks) or utility
               "player's style file styles/<name>.brain.json)")
 WALK_ON_HELP = ("with --brain utility: the walk to the next place does not begin before the last kill's swing is over "
                 "(config Utility.walk_on; PLAN-movement V7)")
+BODY_LOGS_HELP = ("with --brain utility: the body model beside the tracker only logs - its flags, its forecasts and our place by it while our name "
+                  "tag is hidden are written down, not acted on (config Utility.body_acts; PLAN-movement V8: the first live minutes with it)")
 REST_FLAGS = (                          # the utility brain's rests and the hunt's limit (PLAN-utility step 5) -> config.Utility
     ("--no-rest", "rest", {"action": "store_true"}, "with --brain utility: no rests; the hunt's limit holds all the same"),
     ("--rest-test", "rest_test", {"action": "store_true"}, "for the live check only: rests of 10-25 s after 40-70 s of play"),
@@ -117,6 +119,7 @@ def main(argv=None) -> int:
     r.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     r.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     r.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
+    r.add_argument("--body-logs", action="store_true", help=BODY_LOGS_HELP)
     rest_flags(r)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
                                      f"between hunts {Keys.mode.upper()} = mode (auto / platform), {Keys.mark.upper()} = mark the platform you stand on; "
@@ -146,6 +149,7 @@ def main(argv=None) -> int:
     v.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
     v.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
+    v.add_argument("--body-logs", action="store_true", help=BODY_LOGS_HELP)
     rest_flags(v)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
@@ -425,9 +429,9 @@ def main(argv=None) -> int:
                 styles.load(cfg.utility.style)
             except styles.StyleError as e:
                 ap.error(str(e))
-        elif a.likeness is not None or a.area or a.no_walk_on:
-            ap.error("--likeness, --area and --no-walk-on are the utility brain's: add --brain utility")
-        cfg.utility.walk_on = not a.no_walk_on
+        elif a.likeness is not None or a.area or a.no_walk_on or a.body_logs:
+            ap.error("--likeness, --area, --no-walk-on and --body-logs are the utility brain's: add --brain utility")
+        cfg.utility.walk_on, cfg.utility.body_acts = not a.no_walk_on, not a.body_logs
         take_rest_flags(ap, a, cfg)
         return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
@@ -452,9 +456,9 @@ def main(argv=None) -> int:
                 styles.load(cfg.utility.style)
             except styles.StyleError as e:
                 ap.error(str(e))
-        elif a.likeness is not None or a.area or a.no_walk_on:
-            ap.error("--likeness, --area and --no-walk-on are the utility brain's: add --brain utility")
-        cfg.utility.walk_on = not a.no_walk_on
+        elif a.likeness is not None or a.area or a.no_walk_on or a.body_logs:
+            ap.error("--likeness, --area, --no-walk-on and --body-logs are the utility brain's: add --brain utility")
+        cfg.utility.walk_on, cfg.utility.body_acts = not a.no_walk_on, not a.body_logs
         take_rest_flags(ap, a, cfg)
         cfg.keys.attack, cfg.keys.jump = a.attack or cfg.keys.attack, a.jump or cfg.keys.jump
         cfg.keys.basic_attack = a.basic_attack or cfg.keys.basic_attack

@@ -39,7 +39,7 @@ Utility.hands - the profile's roles and the facts registry, as `motor-check` bui
                                  for a run; a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
     Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
-    Go(way, me)               -> one look of the way (brain/utility/way.py, the old mover): its own `hold` and `tap` (`Hands`)
+    Go(way, s), Halt(way)     -> one look of the way (brain/utility/mover.py) with the Motor by role (`Hands`); the way is left
     Keep(play) / LetGo(play)  -> keep(handle) / let_go(handle): the hold goes on one more cast / ends now
 The handle goes back on the intent (the goal reads: refused, and until when its attack key is planned down).
 `Door.see`: the brain's part of E4 - the first air frame after a standing one confirms a take-off, an MP fall of the
@@ -65,7 +65,7 @@ import numpy as np
 from .. import keyboard, profile
 from ..brain.utility import Utility
 from ..brain.utility import style as styles
-from ..brain.utility.tiers import Cast, Go, Keep, LetGo, Play, Tap, Walk
+from ..brain.utility.tiers import Cast, Go, Halt, Keep, LetGo, Play, Tap, Walk
 from ..dash.link import Link
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
@@ -233,7 +233,9 @@ class Door:
             elif isinstance(a, Walk):
                 m.hold({SIDE[a.side]} if a.side else set())
             elif isinstance(a, Go):
-                a.way.step(s.t, a.me, Hands(m))
+                a.way.step(a.s, Hands(m))
+            elif isinstance(a, Halt):
+                a.way.stop(Hands(m))
             elif isinstance(a, Keep):
                 a.ok = a.play is not None and a.play.handle is not None and m.keep(a.play.handle, a.more)
                 if a.ok:
@@ -276,6 +278,7 @@ class Door:
             m.cancel(b.handle)
             self.last_buff = None
         if s.seen:
+            m.expect.rope = s.place == "rope"
             if self._place == "stand" and s.place == "air" and s.t - self._place_t < 0.2:
                 self.confirmed["takeoff"] += m.confirm("takeoff", s.t, self._air(s)) is not None
             self._place, self._place_t = s.place, s.t

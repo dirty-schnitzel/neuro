@@ -403,7 +403,8 @@ class Maps:
         say(f"character: {prof.name} ({prof.path})")
         if cfg.utility.use:
             u = cfg.utility
-            say(f"the walk through the last kill: {'on' if u.walk_on else 'OFF (--no-walk-on)'}; rests: "
+            say(f"the walk through the last kill: {'on' if u.walk_on else 'OFF (--no-walk-on)'}; the body model "
+                + ("acts" if u.body_acts else "ONLY LOGS (--body-logs)") + "; rests: "
                 + ("OFF (--no-rest)" if not u.rest else "on, short and often (--rest-test)" if u.rest_test else "on")
                 + f"; the hunt's limit: {'drawn at its start' if u.limit is None else u.limit}, then "
                 + ("the exit from the game (--exit-game)" if u.exit_game else "the siren (the exit is off: --exit-game)"))

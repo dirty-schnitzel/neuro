@@ -26,7 +26,8 @@ nodes that a walk joins) is no move between grounds and is left out; so is a thr
             standing frame; out at a rope's top by the FEET, not the tracker's label. A move with a rest (2 s with no play key) is left out
   takes     what the mover draws from ("Decisions in force", 2026-12-24): a rope [seconds of walk before the window's last good point, the up key s after
             the jump key]; a jump up, a jump off or across: the share of the window, 0 = the end walked to first; a drop [its share, the down key s from
-            the jump key, held s]; a leap: its share from the rope's top, the side key's lead, when the climb key comes up from the jump key
+            the jump key, held s]; a leap: its share from the rope's top, the side key's lead, when the climb key comes up from the jump key;
+            `at the top`: of the times they got onto the floor at a rope's top, how many by a leap
   takeoff   where in the link's window the user takes off, 0 = the end walked to first, 1 = the far one: p10 / p50 / p90 by kind
 """
 import argparse
@@ -279,8 +280,15 @@ def takes(r: Rec, span=None) -> dict:
     """The take-offs and the keys about them, one by one (the module's text, `takes`)."""
     out = {"grab": [], "jump up": [], "jump off or across": [], "drop": [], "leap": {"share": [], "side_s": [], "up_s": [], "down_s": []}}
     pr = {k: sorted(r.u.pr.get(k, ())) for k in ("up", "down", "left", "right")}
+    tops = [0, 0]                           # onto the floor at a rope's top: by a leap, of all
     for s, z in r.moves_between(span or (0.0, 1.0))[0]:
         kind, jk = z["kind"], s["jk"]
+        if s["src"] < 0 < s["dst"] and kind in ("top", "leap"):
+            n = r.net(s["haste"])
+            top = r.map.ropes[-1 - s["src"]].node
+            if top and n.ground[top] == n.ground[s["dst"]]:
+                tops[0] += kind == "leap"
+                tops[1] += 1
         if kind not in WINDOWED or jk is None:
             continue
         n = r.net(s["haste"])
@@ -307,6 +315,7 @@ def takes(r: Rec, span=None) -> dict:
             q["side_s"] += [round(jk - d, 4) for d, u in pr["left" if z["side"] < 0 else "right"] if d < jk < u and jk - d < 1.0][-1:]
             q["up_s"] += [round(u - jk, 4) for d, u in pr["up"] if d < jk < u][-1:] if s["dst"] > 0 else []
             q["down_s"] += [round(u - jk, 4) for d, u in pr["down"] if jk - 0.7 < u < jk][-1:]
+    out["leap"]["at the top"] = [tops]
     return out
 
 
@@ -530,8 +539,10 @@ def main(argv=None):
     if a.what == "takes":
         names = a.captures or ["REF", "K1"]
         d = merged([takes(Rec(c, hand())) for c in names])
+        v = d["leap"]["at the top"]
+        d["leap"]["at the top"] = round(sum(a for a, _ in v) / max(1, sum(b for _, b in v)), 3)
         d["fitted"] = dict(by="tools/nav/replay_links.py takes", on=names)
-        print({k: len(v) for k, v in d.items() if isinstance(v, list)}, {k: len(v) for k, v in d["leap"].items()}, "->", write_style(d, part="takeoff"))
+        print({k: len(v) for k, v in d.items() if isinstance(v, list)}, {k: len(v) if isinstance(v, list) else v for k, v in d["leap"].items()}, "->", write_style(d, part="takeoff"))
         return d
     if a.what == "pool":
         res = {}

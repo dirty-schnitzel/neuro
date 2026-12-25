@@ -48,9 +48,11 @@ HORIZON = 1.7                   # looks: a gesture whose first key is due sooner
 STEP_S = 1 / 120                # s: how finely the moment of a take-off is looked for
 RUN_PX = 5.0                    # a running jump needs this much walk before it (from 0.2 of the walk speed on it flies in full)
 DETOUR_S = 1.0                  # ... and off our own ground and back again is a way only when it saves this much, s
+END_PX = 20.0                   # turning round this far before a floor's end keeps us on it
 TURN_S = 0.25                   # what turning round costs, s
 STAND_S = 0.35                  # ... and a stop for a jump straight up
 DRAWS = 40
+SAME_PX = 5.0                   # px: floors this near each other's height are one landing
 LEAD_S = 0.35                   # the longest a leap's side key is down before its jump key
 CLIMBS = 3                      # climbs at most to one height: no up and down
 SIDE = {-1: "left", 1: "right"}
@@ -114,6 +116,7 @@ class Ways:
         """`places`: places.Places, cut; `motion`: body.Motion of the character now; `cfg`: config.Config."""
         self.places, self.hand, self.takes = places, hand(), load_takes()
         self.map = Terrain(places.g, cfg.body)
+        self._over: dict = {}
         self._make(motion)
 
     def _make(self, motion) -> None:
@@ -149,6 +152,18 @@ class Ways:
                 by.setdefault(g, []).append(n)
             self._of = net, by
         return by.get(ground, [ground])
+
+    def over_top(self, rope: int) -> int:
+        """The rope that up takes the moment we stand at this one's top (0: none): it hangs down to our hands there."""
+        got = self._over.get(rope)
+        if got is None:
+            r, c, got = self.map.ropes[-1 - rope], self.map.cfg, 0
+            if r.node:
+                y = self.map.y(r.node, r.x)
+                got = next((-1 - i for i, q in enumerate(self.map.ropes) if i != -1 - rope and abs(q.x - r.x) <= c.rope_ground_px
+                            and q.top <= y - c.rope_up_px <= q.bottom and y > q.top + 6), 0)
+            self._over[rope] = got
+        return got
 
     def secs(self, node: int, pos: float, delay: float = 0.0) -> np.ndarray:
         """Seconds from `node` at `pos` to each of the places' standing points (inf: no way), the keys' delay in them once."""
@@ -199,7 +214,7 @@ class Fly:
     def __init__(self, link, src, x, said, key, first, handle, lag, v=0.0, redraws=0):
         self.link, self.src, self.x, self.said, self.key, self.first, self.handle, self.lag = link, src, x, said, key, first, handle, lag
         self.v, self.redraws = v, redraws
-        self.aired, self.was = False, None
+        self.aired, self.was, self.since = False, None, 0.0     # seen in the air; where the last look saw us, since when
 
     @property
     def begins(self) -> float:
@@ -208,7 +223,7 @@ class Fly:
 
 
 class Mover:
-    def __init__(self, ways, model, node: int, pos: float, hz, still: bool = False):
+    def __init__(self, ways, model, node: int, pos: float, hz, still: bool = False, moves: list | None = None):
         self.ways, self.model, self.node, self.pos, self.hz, self.still = ways, model, int(node), float(pos), hz, still
         self.x = self.pos                       # (a floor's: Combat asks whether it is the same place)
         self.takes = Takes(ways.takes, hz)
@@ -220,10 +235,11 @@ class Mover:
         self.let = None                         # the last key's release is on its way: when it acts (picture's clock)
         self.climbs, self.wait, self.pause = 0, -INF, -INF
         self.redraws, self.hard = 0, Counter()  # draws thrown away; ... by link
-        self.moves: list = []
+        self.moves: list = [] if moves is None else moves
         self._news: list = []
         self._slow: deque = deque(maxlen=40)
         self._forced = False
+        self._leaps: dict = {}                  # a rope -> do we leap off it onto the floor at its top
 
     # ---- what others ask -------------------------------------------------------------------------------------------------
     @property
@@ -353,11 +369,26 @@ class Mover:
     def _legs(self, node: int, pos: float) -> bool:
         """The legs from here, asked again when we are not where they begin or the facts have changed."""
         start = self.ways.net.ground.get(node, node)
-        if self.legs is None or self.start != start or self.table is not self.ways.table:
+        done = not self.legs and self.ways.net.ground.get(self.node, self.node) != start       # (none left, and this is not the place)
+        if done or self.start != start or self.table is not self.ways.table:
             if not self._route(node, pos, start):
                 return False
         while self.legs and self.legs[0].link.kind == "walk":       # (within the ground: the next take-off is walked to)
             self.legs = self.legs[1:]
+        if self.legs and node < 0:
+            k = self.legs[0].link
+            hangs = self.ways.over_top(node) if k.kind == "top" else 0
+            if k.kind == "off" or hangs and not (len(self.legs) > 1 and self.legs[1].link.dst == hangs):
+                by = [q for q in self.ways.net.out.get(node, ()) if q.kind == "leap" and q.ground == k.ground]
+                if by:                          # (a ladder is left by a jump, never climbed to its foot; at that top up would take the next rope)
+                    self.legs = [Leg(by[0], by[0].lo), *self.legs[1:]]
+            elif k.kind == "leap" and not self._forced:
+                top = next((q for q in self.ways.net.out.get(node, ()) if q.kind == "top" and q.ground == k.ground), None)
+                if top is not None and not self.ways.over_top(node):        # out at the top, but for the user's share of leaps
+                    if node not in self._leaps:
+                        self._leaps[node] = self.hz.jitter > 0 and self.hz.rng.random() < self.ways.takes["leap"]["at the top"]
+                    if not self._leaps[node]:
+                        self.legs = [Leg(top, top.lo), *self.legs[1:]]
         return True
 
     # ---- the next take-off -------------------------------------------------------------------------------------------------------
@@ -373,7 +404,7 @@ class Mover:
         if self._forced:
             ks = [want]
         else:
-            ks = [k for n in self.ways.nodes(net.ground.get(f.node, f.node)) for k in net.out.get(n, ()) if k.ground == want.ground and k.fast and k.kind != "walk"]
+            ks = [k for n in self.ways.nodes(net.ground.get(f.node, f.node)) for k in net.out.get(n, ()) if k.ground == want.ground and k.fast and k.kind != "walk" and not k.slides]
         got = [c for c in (self._cost(f, k) for k in ks) if c is not None]
         best = min(got, key=lambda c: c.secs, default=None)
         if best is None:
@@ -385,6 +416,8 @@ class Mover:
             best.x, best.inst = self._draw(k, best.lo, best.hi)
         if best.back is not None:
             best.back = best.x - best.side * (RUN_PX + (self.hz.between(8.0, 30.0) if self.hz.jitter > 0 else 15.0))
+            q = self.ways.map.floors[f.node]    # (on a small step: not over its other end)
+            best.back = min(max(best.back, min(q.left + END_PX, best.x)), max(q.right - END_PX, best.x))
         return best
 
     def _cost(self, f, k):
@@ -517,7 +550,7 @@ class Mover:
         if k.kind == "fall":
             if key > due:
                 return
-            e = self._said(m.at(s, m.plan(ahead, s)), m.plan(ahead, s))
+            e = self._off_the_end(m.at(s, m.plan(ahead, s)), T)
             return self._go(s, k, a, e, key, key, None) if self._good(k, e) or not m.acts else self._again(k)
         if k.kind in ("hold", "down"):
             if key > due:
@@ -552,10 +585,10 @@ class Mover:
             return
         log = m.plan(ahead, s, h.keys_of(d))
         e = self._said(m.at(s, log), log)
-        if not self._good(k, e) and m.acts:
+        key = h.when(d)
+        if not self._good(k, e, key) and m.acts:
             h.drop(d)
             return self._again(k)
-        key = h.when(d)
         h.commit(d, max(0.02, e.t - key - self.lag))
         if k.kind == "grab":
             self.keys = self.keys | {"up"}
@@ -583,8 +616,18 @@ class Mover:
         """THE FORECAST: where the flight these keys begin ends."""
         return forecast(b, log)
 
-    def _good(self, k, e) -> bool:
-        if not e.sure:
+    @staticmethod
+    def _off_the_end(b, T: float):
+        """... and of a walk off the floor's end at T."""
+        b.run(max(b.t, T + 1e-4))
+        end = b.t + 3.0
+        while b.mode == AIR and b.t < end:
+            b.run(b.t + STEP_S)
+        return SimpleNamespace(place=b.mode, node=b.node, x=b.x, y=b.y, t=b.t, sure=True)
+
+    def _good(self, k, e, key: float | None = None) -> bool:
+        """The forecast ends where the link does, for certain; `key`: by the flight this very key begins - not one the body makes later, walking on."""
+        if not e.sure or key is not None and e.t - key - self.lag > float(np.max(k.secs)) + 0.12:
             return False
         return e.node == k.ground if k.ground < 0 else e.place == STAND and self.ways.net.ground.get(e.node) == k.ground
 
@@ -619,10 +662,10 @@ class Mover:
             return
         log = m.plan(h.planned(), s, h.keys_of(d))
         e = self._said(m.at(s, log), log)
-        if not self._good(k, e) and m.acts:
+        key = h.when(d)
+        if not self._good(k, e, key) and m.acts:
             h.drop(d)
             return self._again(k)
-        key = h.when(d)
         h.commit(d, max(0.02, e.t - key - self.lag))
         if k.kind == "grab":
             self.keys = self.keys | {"up"}
@@ -635,7 +678,7 @@ class Mover:
             if m.acts and q.first - self.now > 0.008:
                 log = m.plan(h.planned(), s)
                 e = self._said(m.at(s, log), log)
-                if self._good(q.link, e):
+                if self._good(q.link, e, q.key):
                     q.said = e
                 else:
                     h.cancel(q.handle)
@@ -652,22 +695,29 @@ class Mover:
         if s.seen:
             q.aired = q.aired or s.place == "air"
             now = s.place, int(s.node)
-            if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down", "off")):
+            if s.place != "air" and (q.aired or q.link.kind in ("top", "hold", "down") or s.place == "rope" and int(s.node) == q.link.dst):
                 if q.link.kind == "top" and s.place == "rope" and int(s.node) == q.link.src:
                     here = None                 # (the tracker calls it a rope up to 0.13 s longer)
+                elif s.place == "rope" and int(s.node) != q.link.dst and (now != q.was or s.t - q.since < 0.2):
+                    here = None                 # (a flight past a rope with up or down held reads as on it for some looks)
                 elif now == q.was or now == (NAMES[q.said.place], q.said.node):
                     here = now
-            q.was = now
+            if now != q.was:
+                q.was, q.since = now, s.t
         elif m.acts and f.mode != AIR and s.t > q.said.t + 0.05:
             here = NAMES[f.mode], int(f.node)
         if here is None:
-            if s.seen and not q.aired and s.place != "air" and s.t > t0 + (0.15 if q.link.kind != "top" else 1.0):
+            if s.seen and not q.aired and s.place == ("stand" if q.link.src > 0 else "rope") and s.t > t0 + (0.15 if q.link.kind != "top" else 1.0):
                 self._end(s, q, None, "failed: no take-off")
             elif s.t > q.said.t + 1.5:
                 self._end(s, q, None, "failed: not seen to end")
             return
         net, node = self.ways.net, here[1]
         got = net.ground.get(node, node)
+        if got != q.link.ground and node > 0 and q.link.dst > 0 and s.seen:     # two floors that cross here, within a slope's drawn height: which of them
+            a, x = self.ways.map.floors[q.link.dst], s.x                        # the picture names says nothing (nav/body.py, the same rule)
+            if a.left <= x <= a.right and abs(a.y(x) - self.ways.map.y(node, x)) <= SAME_PX:
+                got = q.link.ground
         src = net.ground.get(q.link.src, q.link.src)
         self._end(s, q, here, None if got == q.link.ground else f"failed: missed, on {node} again" if got == src else f"elsewhere: on {node}")
 
@@ -738,7 +788,12 @@ class Mover:
                 b = m.at(s, log)
                 while b.mode == ROPE and b.t < out + 0.3:
                     b.run(b.t + STEP_S)
+                while b.t < out + 0.05 and len(self.legs) > 1 and self.legs[1].link.dst == self.ways.over_top(f.node):
+                    b.run(b.t + STEP_S)         # (up held: straight on to the rope over it)
                 e = SimpleNamespace(place=b.mode, node=b.node, x=b.x, y=b.y, t=b.t, sure=True)
+                if b.mode == ROPE and b.node != f.node:
+                    self.legs = self.legs[1:]
+                    k = next((q for q in self.ways.net.out.get(k.dst, ()) if q.kind == "hold" and q.dst == b.node), self.legs[0].link)
                 self._go(s, k, a, e, out - self.lag, out - self.lag, None)
             return
         if k.kind == "off":
@@ -746,8 +801,10 @@ class Mover:
             r = self.ways.map.ropes[-1 - f.node]
             out = f.t + max(0.0, r.bottom + 1 - f.y) / climb
             if not loose and out - f.t <= HORIZON * s.period:
+                self._hold(h, (), at=out - self.lag + 0.03)          # (held on, it would take the next rope under it)
                 log = m.plan(h.planned(), s)
-                self._go(s, k, SimpleNamespace(x=r.bottom), self._said(m.at(s, log), log), out - self.lag, out - self.lag, None)
+                e = self._off_the_end(m.at(s, log), out + 0.05)
+                self._go(s, k, SimpleNamespace(x=r.bottom), e, out - self.lag, out - self.lag, None)
             return
         self._leap(s, h, f, loose)
 
@@ -818,10 +875,10 @@ class Mover:
             return
         log = m.plan(h.planned(), s, h.keys_of(d))
         e = self._said(m.at(s, log), log)
-        if not self._good(k, e) and m.acts:
+        key = h.when(d)
+        if not self._good(k, e, key) and m.acts:
             h.drop(d)
             return self._again(k)
-        key = h.when(d)
         h.commit(d, max(0.02, e.t - key - self.lag))
         self.keys = frozenset({SIDE[k.side]} | ({"up"} if k.dst < 0 else set()))
         self._go(s, k, a, e, key, key - max(lead, -go[1] if go and go[1] < 0 else 0.0), d)

@@ -101,6 +101,7 @@ class Link:
     at: np.ndarray                      # ... where each ends (x; on a rope y) ...
     node: np.ndarray                    # ... on which node ...
     secs: np.ndarray                    # ... after how long, the pull with it, the hand's constant not
+    slides: bool = False                # a fall at the full walk that comes down at its floor's very end and slides off it: no way counts on it
 
     @property
     def fast(self) -> bool:
@@ -227,7 +228,7 @@ class Net:
             sure = ~here | (self.stop_l[k] <= on) & (on <= self.stop_r[k])
         if up is not None and len(self.rx):
             tr, r, told = self._catch(x, vx, y, vy, tc, yc, tw, xw, tl)
-            c = up & (tr <= tl)
+            c = up & (tr <= tl) & np.isfinite(tr)
             vy_c = np.minimum(vy + g * np.where(c, tr, 0.0), cap)
             y_c = np.maximum(height(np.where(c, tr, 0.0)), self.rtop[r] + 1.0)
             x_c = np.where(tr > tw, xw, x + vx * np.where(c, tr, 0.0))
@@ -480,7 +481,7 @@ class Net:
                 if key[i[0]] == 0:
                     continue
                 out.append(Link("fall", int(sd), int(s), int(q.node[i[-1]]), int(key[i[0]]), float(at), float(at), (float(at), float(at)),
-                                (float(v[a]), float(v[b - 1])), None, v[a:b].copy(), q.x[i], q.node[i], q.t[i]))
+                                (float(v[a]), float(v[b - 1])), None, v[a:b].copy(), q.x[i], q.node[i], q.t[i], not bool(q.sure[i[-1]])))
         return out
 
     def _ropes_links(self) -> list:
@@ -547,7 +548,7 @@ class Table:
 
     def __init__(self, net: Net, points):
         self.net, self.points = net, [(int(n), float(x)) for n, x in points]
-        links = [k for k in net.links if k.fast and k.kind != "walk"]
+        links = [k for k in net.links if k.fast and k.kind != "walk" and not k.slides]
         spots = {}                                                  # node -> its vertices' places
         for n, x in self.points:
             spots.setdefault(n, []).append(x)

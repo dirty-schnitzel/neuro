@@ -304,3 +304,36 @@ def test_new_facts_are_built_beside_the_tick_and_the_way_goes_on():
 
 def test_the_mover_has_its_own_random_numbers_off_or_on():
     assert isinstance(on(3), Humanizer) and off().jitter == 0
+
+
+# ---- a rope that hangs over another one's top (Line 1's -13 and -5) ---------------------------------------------------------
+STACK = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(2, 300, 400, 800, 400), fh(3, 300, 200, 800, 200), ropes=((500, 400, 575), (500, 200, 390))), edges=False)
+
+
+@pytest.mark.parametrize("dst, to", [(2, 700), (2, 340), (3, 700)])
+def test_where_the_next_rope_hangs_over_the_top_it_is_climbed_only_when_the_way_goes_there(dst, to):
+    for seed in range(6):
+        w = World(STACK, seed=seed).put(1, 300).rest(0.2).go(dst, to).run()
+        assert w.m.status == "done" and w.b.node == dst and w.log == [], (seed, went(w), w.log)
+        assert any(k[2] == -2 for k in went(w)) == (dst == 3) and len(w.moves) <= 4
+
+
+def test_down_two_ropes_no_down_key_takes_the_next_rope_by_chance():
+    for seed in range(6):
+        w = World(STACK, seed=seed)
+        net = w.ways.net
+        down = next(k for k in net.links if k.kind == "down" and k.src == 3 and k.dst == -2)
+        w.put(3, 480).rest(0.2).go(2, 700)
+        w.m._force([(down, None)])
+        w.run()
+        assert w.m.status == "done" and w.b.node == 2 and w.log == [] and [k["kind"] for k in w.moves] == ["down", "leap"]
+
+
+def test_out_at_a_ropes_top_but_for_the_users_share_of_leaps():
+    """REF and K1: of the times they got onto the floor at a rope's top, one in forty by a leap; the table's cheapest is nearly always the leap."""
+    n = {"top": 0, "leap": 0}
+    for seed in range(50):
+        w = World(G, seed=seed).put(1, 380).rest(0.1).go(3, 700).run()
+        n[w.moves[1]["kind"]] += 1
+    share = json.loads((ROOT / "styles" / "user.move.json").read_text(encoding="utf-8"))["takeoff"]["leap"]["at the top"]
+    assert 0.0 < share < 0.1 and n["top"] + n["leap"] == 50 and n["leap"] <= 6

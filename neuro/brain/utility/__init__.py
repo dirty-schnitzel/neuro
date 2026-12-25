@@ -7,7 +7,8 @@
                           TIER 2 which of a goal's options (the choice rule); the decision log
         -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot; PLAN-movement MV-1: where
                           to go, with places.py - the grounds and places of the map -, where.py - what is known and
-                          believed of them, and the choice - and way.py - the old mover, deleted in MV-3).
+                          believed of them, and the choice -, mover.py - the way there: the links of nav/links.py as gestures of the Motor -
+                          and model.py - our body by our own keys, beside the tracker).
                           buff.py (foreground, short; step 3a: the buffs kept up), rest.py (foreground; step 5: the rests
                           and the hunt's last one, with safe.py: where a rest is safe). Loot: step 4
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
@@ -52,6 +53,7 @@ class Utility:
             self.combat = c if c.shots else None
         if self.combat is not None and style.where is not None and graph is not None and registry.get("us.throw_px"):
             self.combat.where = Where(style, cfg, hz, registry, graph, area, self.likeness)
+            self.combat.where.model.set_profile(profile)
         self.look = Look(registry, profile, area, graph)
         if self.combat is not None:             # the chord's median offset at our swing's tier: the next cast's moment
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
@@ -72,6 +74,8 @@ class Utility:
         self.look.set_profile(profile)
         if self.combat is not None:
             self.combat.set_profile(profile)
+            if self.combat.where is not None:
+                self.combat.where.model.set_profile(profile)
         if self.buff is not None:
             self.buff.set_profile(profile)
         if self.rest is not None:
@@ -84,6 +88,8 @@ class Utility:
         for g in (self.combat, self.buff, self.rest):
             if g is not None:
                 g.reset()
+        if self.combat is not None and self.combat.where is not None:
+            self.combat.where.model.reset()
         self.t = None
 
     def lines(self) -> list:
@@ -127,7 +133,8 @@ class Utility:
                 ", ".join(g.name for g in self.tiers.goals) + f"; rho starts at {self.rho.start:.2f} EXP a second "
                 f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}"
                 + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)
-                   + f"; the walk through the last kill: {'on' if self.cfg.walk_on else 'OFF'}")
+                   + f"; the walk through the last kill: {'on' if self.cfg.walk_on else 'OFF'}"
+                   + ("" if self.cfg.body_acts else "; THE BODY MODEL ONLY LOGS"))
                 + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
                     f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept))
                 + ("" if self.rest is None else "; rests: " + ("OFF" if self.rest.bank.L <= 0 else "ON" + (" (--rest-test)" if self.cfg.rest_test else ""))
@@ -156,6 +163,8 @@ class Utility:
             self.combat.hold(dt if resting else None)
         rho = self.rho.update(t - self.rested, us.get("exp"))
         s = self.situation = self.look.of(t, us, mobs, keys, events, rho, self.rho.price(), buffs_until, expect, view)
+        if self.combat is not None and self.combat.where is not None:
+            self.combat.where.model.look(s, keys)
         stop = self._stop(s)
         if stop is not None:
             self.log = {"t": round(t, 4), "fg": None, "rho": round(rho, 4), "goals": {}, "choices": [], "fired": [],

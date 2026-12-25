@@ -380,3 +380,25 @@ def test_a_way_between_all_grounds_with_spawn_points_for_every_character(name):
         t = n.table(pts)
         s = np.array([t.secs(*p) for p in pts])
         assert np.isfinite(s).all(), (w, [(a[0], b[0]) for i, a in enumerate(pts) for j, b in enumerate(pts) if not np.isfinite(s[i, j])])
+
+
+def test_a_flight_that_comes_down_nowhere_is_caught_on_no_rope():
+    """Up held, off a rope over a gap with no floor under it: no landing and no catch are no catch at the end of time (its seconds, inf, spread over the whole
+    table: no way anywhere on that map)."""
+    g = Graph({"id": 1, "name": "made up", "footholds": {str(f["id"]): f for f in (fh(1, 0, 600, 900, 600), fh(2, 0, 300, 900, 300), fh(3, 960, 600, 1600, 600), fh(4, 960, 300, 1600, 300))},
+               "ladderRopes": [{"x": x, "y1": 300, "y2": 560, "isLadder": False} for x in (500, 1000)], "mobs": [], "portals": [],
+               "vrBounds": {"left": 0, "top": -500, "right": 1600, "bottom": 900}}, edges=False)
+    n = Net(Terrain(g, R), M, HAND)
+    assert all(np.isfinite(k.secs).all() and np.isfinite(k.at).all() for k in n.links)
+    assert np.isfinite(n.table([(1, 100.0), (3, 1500.0), (-1, 430.0)]).secs(1, 880.0)).all()
+
+
+def test_a_fall_that_slides_off_where_it_lands_is_marked_and_no_way_counts_on_it():
+    """Off 1's right end the full walk comes down on 2's last pixels and slides on: 2 is not where it ends (Transfer Area, 50 > 66, at 200 px/s)."""
+    fast = M._replace(walk=200.0)
+    fall = 200.0 * math.sqrt(2 * 60 / M.gravity)
+    n = Net(Terrain(Graph(the_map(fh(1, 0, 300, 400, 300), fh(2, 300, 360, round(400 + fall) + 2, 360)), edges=False), R), fast, HAND)
+    k = next(k for k in n.links if k.kind == "fall" and k.src == 1 and k.dst == 2 and k.side == 1)
+    assert k.slides and all(q is not k for q in n.table([(2, 350.0)]).links)
+    m = Net(Terrain(Graph(the_map(fh(1, 0, 300, 400, 300), fh(2, 300, 360, 600, 360)), edges=False), R), fast, HAND)
+    assert not next(k for k in m.links if k.kind == "fall" and k.src == 1 and k.dst == 2 and k.side == 1).slides

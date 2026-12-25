@@ -185,12 +185,12 @@ the list is the one above, `linger` in it for the wait. With none, a step away; 
 where.py's `choose` gets the live mobs in view that will outlive our stars in flight (`_counted`) and answers one place or
 none. The answer is ONE option:
   approach               the place is on our own floor, chosen for a mob we see beyond the reach on that side: the approach above
-  go to P                the way to it (way.py: the old mover, until MV-3): an intent a tick (`go_on` -> `Go`), its keys the
-                         way's own. Its first keys wait for the swing's end
+  go to P                the way to it (mover.py): an intent a tick (`go_on` -> `Go`), its keys the way's own; in a swing its first
+                         walk key goes down `walk_on_s` before the body is free
   linger                 no answer - no place is worth going to: stand;
                          worth the births believed on the place we stand on in one round
 ASKED ONLY AT A YIELD POINT (and by THE WALK THROUGH THE LAST KILL, below): standing or on a rope with the body free, never in the air (an answer from before a jump is
-forgotten there), and on a way only where the old mover can be left (`Way.leavable`: not between a jump key and the
+forgotten there), and on a way only where the mover can be left (`Mover.leavable`: not between a jump key and the
 landing); again when the live mobs in view change, every config `where_again_s`, and at once after a way or a shot. A way
 is left for a shot, a step or an approach that comes on offer, for another place - only when where.py's margin gives it up
 - and to stay. A move of it that fails or lands elsewhere is a line (`links`: how often each did), plans again from where we
@@ -200,9 +200,9 @@ THE WALK GOES ON THROUGH THE LAST KILL (V7; `_walk_on`; config `walk_on`, off by
 WHILE THE LAST STAR FLIES too - in the last `walk_on_s` before the body is free, in a swing or a flight - when nothing is left
 to do here: no shot, step or crossing on offer, no walk key of ours down, no way, step, approach or hold under way, nothing
 handed over on this tick. The answer (kept until the mobs that will survive change, or `where_again_s`) gives one thing only:
-the SIDE of its way's first walk - toward the take-off point of its first move, or along our own floor - and that key goes down
-now: held through the swing's end it walks us from there on, as the user's does. (The take-off point is right here: the side
-its jump goes.) Not when our floor ends close by on that side or a mob that will survive is in the way (`_walk_blocked`). What is gone to is still chosen at the
+the SIDE of its way's first walk - toward the take-off DRAWN for its first move, or along our own floor - and that key goes down
+now: held through the swing's end it walks us from there on, as the user's does; the same place chosen at the yield point goes on with that very
+way and that take-off, so the walk does not turn round again (PLAN-movement, the amendment, section 3). Not when our floor ends close by on that side or a mob that will survive is in the way (`_walk_blocked`). What is gone to is still chosen at the
 yield point, by the same margin: the way takes the key over; a shot that has come on offer, or staying, ends it.
 THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chosen is on them, and off them no approach is
 offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
@@ -244,11 +244,10 @@ from typing import NamedTuple
 import numpy as np
 
 from ...motor.gestures import MIN_GAP
-from ...nav.selfstate import SelfState
 from . import value
 from .situation import OUT, band_depths, walk_on
-from .tiers import Go, Goal, Keep, LetGo, Option, Play, Walk, choose
-from .way import Way
+from .mover import Mover
+from .tiers import Go, Goal, Halt, Keep, LetGo, Option, Play, Walk, choose
 from .where import Counted
 
 INF = float("inf")
@@ -444,11 +443,15 @@ class Combat(Goal):
         # ---- where to go (the module's text; None: no picture, no style for it - one floor, as in step 2)
         self.where = None                       # where.Where, set by the brain
         self.pick = None                        # its last answer (None: stay)
-        self.way = None                         # the way under way (way.Way) ...
+        self.way = None                         # the way under way (mover.Mover) ...
+        self.early = None                       # the way whose walk began in the last kill's swing: (its Pick, it)
+        self.loose = False                      # a way given up: its keys are still down
+        self.moves: list = []                   # every move the ways of this run made (mover.Mover.moves' rows) ...
+        self.told = 0                           # ... and how many of them the log has
         self.trip = None                        # ... and what it was begun for: {"place", "name", "since", "foretold"}
         self.asked = (-INF, None)               # when it was last asked, the mobs in view then
         self.asked_now = False                  # ... on this tick (the log's rows)
-        self.next = (-INF, None, 0)             # the walk through the last kill: asked when, the mobs then, the side
+        self.next = (-INF, None, 0, None)       # the walk through the last kill: asked when, the mobs then, the side, the place and the way
         self.hurt: set = set()                  # the mobs that reacted to a cast of ours
         self.links = Counter()                  # the moves that failed or landed elsewhere, by their link
         self.off = None                         # off the marks: {"since", "leash", "said"}
@@ -477,8 +480,8 @@ class Combat(Goal):
         self.late = []
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped = None, False
-        self.way = self.trip = self.pick = None
-        self.asked, self.next = (-INF, None), (-INF, None, 0)
+        self.way = self.trip = self.pick = self.early = None
+        self.asked, self.next, self.loose = (-INF, None), (-INF, None, 0, None), False
 
     def hold(self, dt: float | None) -> None:
         """The Rest goal has the body for these `dt` s (None: it has not): its time counts nowhere here - not as `stuck`, nor off the marks, nor for
@@ -1288,6 +1291,7 @@ class Combat(Goal):
                                   f"{0 if s.y is None else s.y:.0f}; {self.links[name]} in this run) -> planned again, kept in use")
             if self.way.status != "run":
                 self._end_trip(s, "there" if self.way.status == "done" else f"given up: {self.way.reason}")
+                self.loose = bool(self.way.held)
                 self.walk, self.way, self.asked = 0, None, (-INF, None)
                 if s.place == "stand" and s.seen and s.floor_y is not None and self.pick is not None and self.pick.tier == "seen":
                     self.where.no_shot(s)
@@ -1359,7 +1363,6 @@ class Combat(Goal):
         self.approach, self.step, self.doubt, self.dry = None, None, False, 0      # (its own walk key turns us)
         if self._same(p):
             return
-        held = frozenset() if self.way is None else self.way.held
         if self.way is None or self.trip["place"] != p.place:
             self._end_trip(s, "another place")
             self.trip = {"place": p.place, "name": p.name, "since": s.t, "foretold": p.secs}
@@ -1367,8 +1370,14 @@ class Combat(Goal):
             self.stats["go: another floor"] += not p.own
             self.events.append(f"go at {s.t:.2f} s: from {s.node} x {s.x:.0f} to {p.name} (node {p.node} x {p.x:.0f}; "
                                f"{p.tier}, {p.gain:.0f} EXP, the way {p.secs:.1f} s)")
-        self.way = Way(self.where.roads.nav, p.node, p.x, self.hz, run_up=self.cfg.run_up_px_s)
-        self.way.held = held
+        if self.way is not None:
+            acts.append(Halt(self.way, self.name))
+        ahead, self.early = self.early, None    # (its walk began in the swing: the same way, the take-off drawn then)
+        self.way = ahead[1] if ahead is not None and ahead[0].node == p.node and abs(ahead[0].x - p.x) <= self.cfg.where_same_px else self._new_way(p)
+        self.loose = False
+
+    def _new_way(self, p) -> Mover:
+        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves)
 
     def _end_trip(self, s, why: str) -> None:
         if self.trip is not None:
@@ -1380,25 +1389,21 @@ class Combat(Goal):
         """The way ends here: only its walk key stays down, and it is ours now."""
         if self.way is not None:
             self._end_trip(s, why)
+            acts.append(Halt(self.way, self.name))
             self.walk, self.way = self.way.side, None
             acts.append(Walk(self.walk, self.name))
         self.asked = (-INF, None)
 
     def go_on(self, s, acts: list) -> None:
-        """One look of the way under way; its first keys wait for the swing's end and the ground (the game drops a direction
-        key pressed inside a swing). Not seen: its keys stay as they are."""
+        """One look of the way under way, our tag seen or not (the mover knows for how long our place is good without it)."""
         self._walk_on(s, acts)
-        if self.way is None or not s.seen or s.x is None or s.t < s.swing_until:
+        if self.loose and self.way is None:
+            self.loose = False
+            acts.append(Walk(self.walk, self.name))
+        if self.way is None or s.now < s.free_at - (self.cfg.walk_on_s if self.cfg.walk_on else 0.0):
             return
-        if self.way.travel.move is None and s.place == "air":
-            return
-        rope = s.place == "rope"
-        me = SelfState(s.t, s.x if s.place != "stand" else s.x + s.vx * s.late, s.y + s.vy * s.late if rope else s.y, "tag",
-                       "ground" if s.place == "stand" else s.place, None if s.place != "stand" else int(s.floor),
-                       int(s.node) if rope else None, s.vx, s.vy)
-        if self.way.travel.move is None:
-            self.walk = 0                       # the walk key is the way's from here on
-        acts.append(Go(self.way, me, self.name))
+        self.walk = 0                           # the walk key is the way's from here on
+        acts.append(Go(self.way, s, self.name))
 
     def _walk_on(self, s, acts: list) -> None:
         """The walk goes on through the last kill (the module's text): the walk key to the next place goes down now."""
@@ -1406,7 +1411,7 @@ class Combat(Goal):
         if (not c.walk_on or not self.live or self.where is None or s.view is None or not s.seen or s.x is None
                 or s.floor is None or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
                 or self.walk or self.step is not None or self.approach is not None or self.hold_planned > self.hold_done
-                or (self.way is not None and self.way.travel.move is not None)
+                or self.way is not None
                 or any(isinstance(a, (Play, Walk, Go, Keep)) for a in acts)
                 or any(o.data["do"] in ("shot", "step", "cross") for o in self.opts)):
             return
@@ -1415,33 +1420,20 @@ class Combat(Goal):
         if ids != self.next[1] or s.t - self.next[0] >= c.where_again_s:
             g = self.gaps(s.f)
             p = self.where.choose(s, mobs, s.f.cycle(g["off"], g["move"]), g["move"], self._casts_of)
-            self.next = (s.t, ids, 0 if p is None else self._first_side(s, p))
+            way = None if p is None else self._new_way(p)
+            x = s.x if s.x_cast is None else s.x_cast
+            self.next = (s.t, ids, 0 if p is None else way.first_side(int(s.floor), float(x)), None if p is None else (p, way))
             self.stats["where: asked in a swing"] += 1
         side = self.next[2]
         if side and not self._walk_blocked(s, side):
-            self.walk = side
+            self.walk, self.early = side, self.next[3]
             self.stats["walked on through a kill"] += 1
             acts.append(Walk(side, self.name))
-
-    def _first_side(self, s, p) -> int:
-        """The side of the first walk to the place `p` from where the body will be free (0: none - it is right here)."""
-        x, first = s.x if s.x_cast is None else s.x_cast, None
-        if p.own and p.node == s.floor:
-            to = p.x
-        else:
-            way = self.where.roads.nav.route(int(s.floor), float(x), int(p.node), float(p.x))
-            if not way:
-                return 0
-            first = way[0]
-            to = min(max(x, first.lo), first.hi)
-        if abs(to - x) >= self.cfg.walk_on_near_s * s.f.walk_speed:
-            return 1 if to > x else -1
-        return 0 if first is None else first.dir        # (at the take-off point: the side the jump goes)
 
     def _walk_blocked(self, s, side: int) -> bool:
         """Our floor's end is near on that side, or a mob that will survive is in the way."""
         c, v = self.cfg, s.f.walk_speed
-        p, x = self.where.roads.nav.platforms[int(s.floor)], s.x if s.x_cast is None else s.x_cast
+        p, x = self.where.ways.map.floors[int(s.floor)], s.x if s.x_cast is None else s.x_cast
         return ((p.right - x if side > 0 else x - p.left) < c.walk_on_edge_s * v
                 or self._walked_into(s, side, c.walk_on_clear_s * v) > 0)
 
@@ -1519,6 +1511,9 @@ class Combat(Goal):
         p, w = self.pick, self.where.terms()
         w["pick"] = None if p is None else [p.name, p.node, round(p.x, 1), p.tier, p.own]
         w["off"] = None if self.off is None else round(s.t - self.off["since"], 2)
+        w["body"] = self.where.model.terms()
+        if self.told < len(self.moves):
+            w["moves"], self.told = self.moves[self.told:], len(self.moves)
         if self.asked_now:
             w["rows"] = self.where.rows
         return {"where": w}

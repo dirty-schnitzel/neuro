@@ -1,5 +1,5 @@
 """The Rest goal (brain/utility/rest.py; PLAN-utility B10, step 5): each line of its text on a small map, the brain fed by hand and the way a
-stand-in; then the way itself - the climb to a height on the body model. When a rest is due: tests/test_utility_rest_bank.py; where one is safe:
+stand-in; then the way itself - the mover's climb to a height, in tests/mover_world.py. When a rest is due: tests/test_utility_rest_bank.py; where one is safe:
 tests/test_utility_safe.py; the whole in the simulator: tools/brain/rest_sim.py."""
 import dataclasses
 from types import SimpleNamespace
@@ -8,7 +8,7 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility import Utility, style as styles
-from neuro.brain.utility.rest import Hang, Rest
+from neuro.brain.utility.rest import Rest
 from neuro.brain.utility.tiers import Go, Tap, Walk
 from neuro.config import Config
 from neuro.track import facts as F
@@ -29,7 +29,7 @@ class Stand:
     node, x, move = 0, 0.0, None
 
     def __init__(self, i, pos):
-        self.i, self.pos, self.status, self.reason, self.said, self.free, self.way = i, pos, "run", None, [], True, None
+        self.i, self.pos, self.status, self.reason, self.said, self.free = i, pos, "run", None, [], True
 
     def news(self):
         out, self.said = self.said, []
@@ -37,9 +37,6 @@ class Stand:
 
     def leavable(self, now, place):
         return self.free
-
-    def see(self, s):
-        pass
 
 
 class Rig:
@@ -559,99 +556,121 @@ def test_the_users_keyboard_holds_the_limit_back():
     assert r.r.last and r.b.planned is None and not r.r.late
 
 
-# ---- the way: the climb to a height --------------------------------------------------------------------------------------------------------
+# ---- the way: the mover's (brain/utility/mover.py), to a height on a rope, still, no key down --------------------------------------------------------------
+from functools import lru_cache                                             # noqa: E402
+
+
+@lru_cache
+def the_map():
+    return made(FLOORS, ROPES, SPAWNS)
+
+
 class Climber:
-    """Our body on a rope (neuro/nav/body.py), its picture `late` s old, driven by a Hang's own keys that act `lag` s after they are sent."""
+    """Our body hanging at `y0` with the key that caught the rope still down, and a way to `target` on it; the body, the late picture and the Motor with the
+    user's hands: tests/mover_world.py."""
 
-    def __init__(self, target, y0, catch="up", late=0.067, lag=0.005, seed=1, climb=130.0, blind=()):
-        from neuro.nav.body import ROPE, Body, KeyLog, Motion, Terrain
-        self.g = made(FLOORS, ROPES, SPAWNS)
-        self.log = KeyLog()
-        self.b = Body(Terrain(self.g), self.log, Motion(150.0, climb, 555.0, 2000.0), 0.0)
-        self.b.put(ROPE, 800.0, y0, node=-1)
-        self.late, self.lag, self.down, self.t, self.trace, self.sent = late, lag, set(), 0.0, {}, []
-        place = SimpleNamespace(node=-1, x=800.0, lo=360.0, hi=555.0)
-        way = SimpleNamespace(status="run", held=frozenset({catch}) if catch else frozenset(), reason=None, news=lambda: [])
-        way.step = lambda now, me, d: d.hold(set()) or "done"
-        self.h = Hang.__new__(Hang)
-        self.h._ask = lambda: way
-        self.h.__init__(None, place, target, on(seed), 40.0)
-        self.f = SimpleNamespace(at_key=lambda p: lag, climb_speed=climb)
-        self.blind = blind
+    def __init__(self, target, y0, catch="up", late=0.067, seed=1, blind=(), who="Neuralz"):
+        from mover_world import World
+        w = self.w = World(the_map(), who, late=late, seed=seed)
+        w.put(-1, y0)
         if catch:
-            self.hold({catch})
+            w.motor.hold({catch})
+            w.advance(0.06)
+        w.hide = list(blind)
+        w.go(-1, target, still=True)
 
-    def hold(self, keys):
-        for k in sorted(set(keys) ^ self.down):
-            self.log.key(self.t + self.lag, k, k in keys)
-            self.sent.append((round(self.t, 3), k, k in keys))
-        self.down = set(keys)
-
-    def run(self, secs=8.0, period=1 / 30):
-        k = 0
-        while k * period < secs and self.h.status == "run":
-            pic = k * period
-            for i in range(20):                                         # the world on to the picture, and to when the keys go
-                self.b.run(max(self.b.t, pic - period + period * (i + 1) / 20))
-            y = self.b.y
-            self.t = pic + self.late
-            seen = not any(a <= pic <= z for a, z in self.blind)
-            s = SimpleNamespace(t=pic, now=self.t, period=period, f=self.f, seen=seen, place="rope", y=y, x=800.0)
-            self.h.see(s)
-            self.h.step(pic, SimpleNamespace(vx=0.0), self)
-            k += 1
-        self.b.run(self.b.t + 1.0)
+    def run(self, secs=8.0):
+        self.w.run(secs)
+        self.w.advance(self.w.now + 1.0)
         return self
 
+    @property
+    def climbs(self):
+        return [r for t, r, d, _ in self.w.sent if d and r in ("up", "down")]
 
-@pytest.mark.parametrize("late, climb", [(0.0, 130.0), (0.067, 130.0), (0.067, 160.0), (0.11, 120.0)])
+
+@pytest.mark.parametrize("late, who", [(0.0, "Neuralz"), (0.067, "Neuralz"), (0.067, "recorded/Beeperz-2026-12-10"), (0.11, "Neuralz")])
 @pytest.mark.parametrize("target, y0, catch", [(420.0, 520.0, "up"), (500.0, 420.0, "up"), (500.0, 365.0, "down"), (377.0, 540.0, "up"),
                                                (450.0, 380.0, "")])
-def test_the_climb_ends_still_within_a_few_px_of_the_height_no_key_down(late, climb, target, y0, catch):
-    c = Climber(target, y0, catch, late, climb=climb).run()
-    assert c.h.status == "done" and not c.down and abs(c.b.y - target) <= 6.0, (c.b.y, c.sent)
-    ups = [k for _, k, d in c.sent if d]
-    assert len(ups) <= 2                                                # the key that caught the rope, and one climb
+def test_the_climb_ends_still_within_a_few_px_of_the_height_no_key_down(late, who, target, y0, catch):
+    c = Climber(target, y0, catch, late, who=who).run()
+    assert c.w.m.status == "done" and not c.w.motor.held() and abs(c.w.b.y - target) <= 6.0, (c.w.b.y, c.w.sent)
+    assert len(c.climbs) <= 2                                               # the key that caught the rope, and one climb
 
 
 def test_a_climb_that_forgets_the_delay_ends_far_off():
     """What the row above guards: the same with the picture believed to be of now."""
     c = Climber(420.0, 520.0, "up", 0.11)
-    c.h._ahead = lambda: (c.h.y, True)
-    c.run(3.0)
-    assert abs(c.b.y - 420.0) > 10.0
+    now, m = c.w.motor.clock, c.w.m
+    front = m._front
+
+    def blind(s, h):
+        b = front(s, h)
+        b.y = float(s.y)
+        return b
+    m._front = blind
+    m._settle = lambda s, h, f, loose: m._hold(h, ("up",) if f.y > m.pos else ())
+    c.w.run(3.0)
+    c.w.advance(now() + 1.0)
+    assert abs(c.w.b.y - 420.0) > 10.0
 
 
 def test_our_tag_hidden_on_the_rope_the_climb_goes_on_by_its_own_keys():
-    c = Climber(420.0, 540.0, "up", blind=((0.2, 1.5),)).run()
-    assert c.h.status == "done" and abs(c.b.y - 420.0) <= 8.0
+    c = Climber(420.0, 540.0, "up", blind=((0.2, 1.1),)).run()
+    assert c.w.m.status == "done" and abs(c.w.b.y - 420.0) <= 8.0
 
 
 def test_caught_near_the_height_it_does_not_climb_at_all():
     c = Climber(458.0, 460.0, "").run()
-    assert c.h.status == "done" and c.sent == []
+    assert c.w.m.status == "done" and c.climbs == []
 
 
 def test_a_look_that_reads_us_off_the_rope_never_ends_the_climb():
     """Its height is an old one: a rest began still 19 px under where it was asked to, out of its piece (the simulator, Line 1, seed 13)."""
     c = Climber(458.0, 460.0, "")
-    for k in range(5):
-        c.h.wait = -1.0                                                 # (the hand's pause is over)
-        c.h.see(SimpleNamespace(t=k / 30, now=k / 30, period=1 / 30, f=c.f, seen=True, place="rope" if k < 1 else "air", y=460.0 + 9 * k, x=800.0))
-        c.h.step(k / 30, SimpleNamespace(vx=0.0), c)
-    assert c.h.status == "run"
+    real = c.w.situation
+
+    def off(t):
+        s = real(t)
+        s.place, s.node, s.y = "air", 0, s.y + 270 * t
+        return s
+    c.w.situation = off
+    c.w.run(0.3)
+    assert c.w.m.status == "run"
 
 
-def test_off_the_rope_the_way_is_asked_again_and_counted_as_a_try():
-    """... once it is sure: a look or two that read us standing at the rope's top, or in the air, are the picture's."""
-    c = Climber(500.0, 420.0, "up")
-    c.run(0.3)
-    for k in range(7):
-        s = SimpleNamespace(t=1.0 + k / 30, now=1.05 + k / 30, period=1 / 30, f=c.f, seen=True, place="air", y=400.0, x=800.0)
-        c.h.see(s)
-        c.h.step(s.t, SimpleNamespace(vx=0.0), c)
-        assert (c.h.way is not None) == (k >= 6), k
-    assert c.h.way is not None and c.h.news() == [(True, "off the rope")] and not c.down
+def test_from_the_floor_to_a_height_on_a_rope_and_still():
+    for seed in range(6):
+        c = Climber(430.0, 500.0, "", seed=seed)
+        c.w.put(1, 600.0).rest(0.2).go(-1, 430.0, still=True)
+        c.run(20.0)
+        w = c.w
+        assert w.m.status == "done" and w.b.node == -1 and abs(w.b.y - 430.0) <= 7.0 and not w.motor.held() and w.log == [], (seed, w.b.y, w.log)
+
+
+def test_a_rope_not_caught_is_a_try_told_by_its_link():
+    c = Climber(430.0, 500.0, "")
+    c.w.put(1, 600.0).rest(0.2)
+    c.w.lose("jump")
+    c.w.go(-1, 430.0, still=True)
+    c.run(20.0)
+    assert c.w.m.status == "done" and [(k.dst, "failed" in what) for _, _, k, what in c.w.log] == [(-1, True)]
+
+
+def test_the_goals_own_way_is_the_movers_and_its_failed_moves_are_tries():
+    r = Rig(stand=False).owe()
+    for _ in range(60):
+        if r.r.active:
+            break
+        r.tick()
+    from neuro.brain.utility.mover import Mover
+    h = r.r.hang
+    p = r.r.places[r.r.at]
+    assert isinstance(h, Mover) and h.still and (h.node, h.pos) == (p.node, h.pos) and p.lo < h.pos < p.hi
+    link = SimpleNamespace(kind="grab", src=1, dst=p.node)
+    h._news = [(link, "failed: no take-off"), (SimpleNamespace(kind="jump", src=1, dst=2), "elsewhere: on 1")]
+    r.tick()
+    assert r.r.tries == 1 and any("grab 1>" in x for x in r.log)
 
 
 def test_the_goal_draws_nothing_from_the_hunts_own_random_numbers():

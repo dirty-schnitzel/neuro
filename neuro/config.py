@@ -519,9 +519,11 @@ class Utility:
                                     # same repaint: track/events.py) or 1 more
     stuck_s: float = 10.0           # no kill, no move and no shot this long while mobs are known -> a `stuck` line
     stuck_px: float = 20.0          # ... "a move" = this far from where the wait began
-    # ---- where to go (PLAN-movement MV-1; brain/utility/places.py, where.py, way.py) ----
+    # ---- where to go (PLAN-movement MV-1; brain/utility/places.py, where.py, mover.py, model.py) ----
+    body_acts: bool = True          # `--body-logs`: the body model beside the tracker only logs - its flags, its forecasts and our place by it
+                                    # while our tag is hidden are written down and not acted on (a first live look at it: PLAN-movement MV-3)
     place_edge_px: float = 24.0     # a place's standing points keep this far off their ground's ends: the mover stops within
-                                    # 10 px of where it is sent (way.TOL) and keeps its take-offs 14 px off an open end
+                                    # 10 px of where it is sent (mover.TOL)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
                                     # leash; V5), drawn anew each time
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
@@ -536,10 +538,6 @@ class Utility:
     walk_on_clear_s: float = 1.0    # ... nor with a mob there that will survive, its body this near or nearer
     hop_off_s: float = 0.1          # on the marks a jump-shot's landing is judged from this much walk either side of where it
                                     # is planned to take off
-    run_up_px_s: float = 40.0       # a running take-off jumps at this told speed, the same for every character: a rule of the
-                                    # game (PLAN-movement stop rule M2) - the walk force is everyone's, 1400 px/s^2, and
-                                    # the told speed 0.10 s old, so the body is then really at 134-150 px/s (1,238 recorded
-                                    # starts). moves.py's own 90 told a run-up of 20-40 px only when it was over
     where_seen_s: float = 0.35      # a live mob is in view while its last sighting is this young (a frame or two missed)
     respawn_s: float = 7.083        # births come this long after the last ones, when something died since (docs/
                                     # game_rules.md E2: p50 7.08-7.12 on five captures; `round_s` above stays the platform

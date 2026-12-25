@@ -971,7 +971,7 @@ class Motor:
             elif key not in skip:                          # a turn: the other walk key's up (a backward shot's: its
                 if isinstance(intent, G.Leap) and self._open(key) is not None:
                     h.let.append((key, self._open(key)))
-                self._release(key, t, keep=isinstance(intent, G.BackShot))     # held away key's, kept: `_release`)
+                self._release(key, t, keep=isinstance(intent, (G.BackShot, G.Leap)))     # held away key's, kept: `_release`)
         presses += [(k, t, INF) for k, t in down_t.items()]
         lag = self._fact("us.takeoff_lag_s", 0.0)
         jk, ak = self.roles.get("jump"), self.roles.get("attack")

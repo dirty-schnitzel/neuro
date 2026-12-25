@@ -92,18 +92,19 @@ def two_marks(map_id: int, reach: float = 250.0) -> frozenset:
     """Platform mode's marks for the gate: of the grounds a reach long and more with spawn points and at most `NEAR_S` apart
     each way, middle to middle, the two with the most points - by the map's own geometry."""
     from neuro.brain.utility.places import Places
-    from neuro.brain.utility.way import Roads
-    from neuro.config import Config, Nav
+    from neuro.brain.utility.mover import Ways
+    from neuro.config import Config
+    from neuro.nav.body import Motion
     from neuro.track.graph import Graph
     p = Places(Graph.for_map(map_id, ASSETS, edges=False), Config().utility)
     p.cut(reach)
     n = Counter(p.ground_of(int(x)) for x in p.g.spawn_node)
     big = [k for k, g in enumerate(p.grounds) if n[k] and g.length >= reach]
-    roads, mid = Roads(p, Nav()), {}
+    ways, mid = Ways(p, Motion(125.0, 125.0, 555.0, 2000.0), Config()), {}
     for k in big:
         x = (p.grounds[k].lo + p.grounds[k].hi) / 2
         mid[k] = min(np.flatnonzero(p.ground[p.point_place] == k), key=lambda i: abs(p.px[i] - x))
-    secs = {a: roads.secs(int(p.point_node[mid[a]]), float(p.px[mid[a]])) for a in big}
+    secs = {a: ways.secs(int(p.point_node[mid[a]]), float(p.px[mid[a]])) for a in big}
     a, b = max(((a, b) for a in big for b in big if a < b and max(secs[a][mid[b]], secs[b][mid[a]]) <= NEAR_S),
                key=lambda ab: (n[ab[0]] + n[ab[1]], ab))
     return frozenset({p.grounds[a].nodes[0], p.grounds[b].nodes[0]})
@@ -139,6 +140,7 @@ class Floors(Arena):
         c = self.brain.combat
         self.marks = None if marks is None else frozenset(marks)
         c.where = Where(self.style, self.cfg, c.hz, self.reg, self.graph, self.marks, self.brain.likeness)
+        c.where.model.set_profile(self.prof)
         self.brain.look.area = self.marks
         self.drops, self.next_drop, self.dropped = drops, drops or math.inf, []
         self.by_ground: Counter = Counter()     # kills by the ground we threw from
@@ -485,7 +487,7 @@ class Floors(Arena):
             home = c.where.home(s.floor)
             if not home and (not self.away or self.away[-1][1] is not None):
                 w = c.where
-                secs = w.roads.secs(int(s.floor), float(s.x))
+                secs = w.ways.secs(int(s.floor), float(s.x))
                 marked = [w.home(int(n)) for n in w.P.point_node]
                 self.away.append([tk, None, int(s.floor), float(secs[marked].min())])
             elif home and self.away and self.away[-1][1] is None:

@@ -10,6 +10,7 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility import style as styles
+from neuro.brain.utility.mover import TOL
 from neuro.brain.utility.situation import OurFacts, Situation
 from neuro.brain.utility.where import Clock, Counted, Where
 from neuro.config import Config
@@ -427,12 +428,12 @@ def test_a_mob_our_star_will_kill_is_counted_nowhere():
 
 
 def test_a_go_is_never_shorter_than_what_the_mover_calls_close_enough():
-    """22 px: a point nearer than that is no way to a shot - the walk to it ends where it began."""
+    """12 px (mover.TOL + 2): a point nearer than that is no way to a shot - the walk to it ends where it began."""
     r = Rig({1: (0, 3000, 600)})
     for gap in np.arange(2.0, 40.0, 3.0):
         r.look(0.0, (1, 1000), [(1, KIND, 1000.0 + r.f.reach + gap, 600.0, 1)])
         p = r.choose()
-        assert p is None or p.tier != "seen" or abs(p.x - 1000.0) > 22.0
+        assert p is None or p.tier != "seen" or abs(p.x - 1000.0) > TOL + 2.0
 
 
 def test_the_mob_a_place_was_chosen_for_holds_us_there_no_longer_once_we_stand_there():
@@ -441,12 +442,12 @@ def test_the_mob_a_place_was_chosen_for_holds_us_there_no_longer_once_we_stand_t
     r.look(0.0, (1, 1000), [(1, KIND, 1000.0 + r.f.reach + 300.0, 600.0, 1)])
     p = r.choose()
     assert p.tier == "seen" and p.x > 1200.0
-    for short in (0.0, 9.0, 17.0, 22.0):
+    for short in (0.0, 4.0, 9.0, 12.0):
         #                                                         there, as near as the mover leaves us; the mob is not shown
         r.look(1.0, (1, p.x - short), [], (p.x - 700, 0, p.x + 100, 700))
         assert 1 in r.w.known
         q = r.choose()                                          # a point further on, or none: never the one we stand at
-        assert q is None or q.tier != "seen" or abs(q.x - (p.x - short)) > 22.0
+        assert q is None or q.tier != "seen" or abs(q.x - (p.x - short)) > TOL + 2.0
         r.w.goal, r.w.goal_for = p.place, {1}
 
 

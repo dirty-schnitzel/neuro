@@ -152,14 +152,23 @@ class LetGo:
 
 @dataclass
 class Go:
-    """An intent: one look of the way under way (way.Way) - the Door steps it with the Motor's walk, up, down and jump keys
-    by role; `me`: where we are, as the mover reads it (nav.selfstate.SelfState)."""
+    """An intent: one look of the way under way (mover.Mover) - the Door steps it with the Motor's gestures by role; `s`: this tick's Situation."""
     way: object
-    me: object
+    s: object
     goal: str = ""
 
     def as_dict(self) -> dict:
         return {"act": "go", "to": self.way.node, "x": round(self.way.x, 1), "move": self.way.move, "goal": self.goal}
+
+
+@dataclass
+class Halt:
+    """An intent: the way under way is left - a gesture of it that has pressed nothing yet is taken back; its held keys are the next intent's."""
+    way: object
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "halt", "goal": self.goal}
 
 
 class Goal:

@@ -117,12 +117,13 @@ class KeyLog:
 
 # ---------------------------------------------------------------------------------------------------- the map
 class Floor:
-    __slots__ = ("id", "left", "right", "xs", "ys", "slope", "open_left", "open_right", "forbid")
+    __slots__ = ("id", "left", "right", "xs", "ys", "slope", "open_left", "open_right", "forbid", "high", "low")
 
     def __init__(self, i, xs, ys, open_left, open_right, forbid):
         self.id, self.xs, self.ys, self.left, self.right = i, xs, ys, xs[0], xs[-1]
         self.slope = [(b - a) / (q - p) for p, q, a, b in zip(xs, xs[1:], ys, ys[1:])]
         self.open_left, self.open_right, self.forbid = open_left, open_right, forbid
+        self.high, self.low = min(ys) - 1.0, max(ys) + 1.0          # (a flight that stays over or under all of it does not meet it)
 
     def piece(self, x: float, way: int = 1) -> int:
         """The foothold at x; at a corner the one on the side `way`."""
@@ -501,11 +502,12 @@ class Body:
     def _land(self, h: float, a: float) -> tuple:
         """-> (when, the floor): the first surface our feet come down to."""
         x, y, vx, vy = self.x, self.y, self.vx, self.vy
-        x1 = x + vx * h
+        x1, y1 = x + vx * h, y + vy * h + a * h * h / 2             # (the speed keeps its sign within a stretch: y runs from y to y1)
         lo, hi = (x, x1) if x <= x1 else (x1, x)
+        up, down = (y, y1) if y <= y1 else (y1, y)
         best = INF, 0
         for f in self.map.over(lo, hi):
-            if f.id == self.through or f.right < lo or f.left > hi:
+            if f.high > down or f.low < up or f.id == self.through or f.right < lo or f.left > hi:
                 continue
             if self.wall and x == (f.left if self.wall > 0 else f.right):       # the floor behind the wall that holds us
                 continue

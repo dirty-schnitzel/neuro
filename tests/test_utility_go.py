@@ -1,6 +1,6 @@
 """`go` and `linger` in the Combat goal (PLAN-movement V5-V7, step MV-1): when a place is gone to, when it is left for a
 shot, the marks as a fence, staying; and the Door's part. The place itself: tests/test_utility_where.py; the way:
-tests/test_utility_way.py; the whole in a closed loop: tests/test_arena_floors.py."""
+tests/test_utility_mover.py; the whole in a closed loop: tests/test_arena_floors.py."""
 from types import SimpleNamespace
 
 import numpy as np
@@ -9,7 +9,7 @@ import pytest
 from neuro import profile
 from neuro.brain.utility.combat import Combat
 from neuro.brain.utility.situation import Look
-from neuro.brain.utility.tiers import Go, Play, Tiers, Walk
+from neuro.brain.utility.tiers import Go, Halt, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
 from neuro.config import Config
 from neuro.runtime.hunt_utility import Door
@@ -25,7 +25,20 @@ ALL = ((-1e4, -1e4, 1e4, 1e4), ())
 STYLE = dataclasses.replace(styles.load("user"), choice={"combat": {"tau_s": 4.0, "kappa": 0.9667}})
 
 
-KEYS = SimpleNamespace(hold=lambda keys: None, tap=lambda key, secs, after=0.0: True)
+class KEYS:
+    """The Door's Hands, with nobody at the keys: a gesture handed over is on its way and never begun."""
+    t = 0.0
+    hold = cancel = drop = staticmethod(lambda *a, **k: None)
+    planned = staticmethod(lambda: [])
+    keys_of = staticmethod(lambda h: [])
+    begun = staticmethod(lambda h: False)
+    draft = staticmethod(lambda intent, key: SimpleNamespace(refused=False, t=key))
+    when = staticmethod(lambda h: h.t)
+    commit = staticmethod(lambda h, air: None)
+
+    @classmethod
+    def now(cls):
+        return cls.t + 0.02
 
 
 class Rig:
@@ -53,11 +66,13 @@ class Rig:
                   from_node=node, vx=vx, vy=0.0, seen=seen)
         self.s = self.look.of(self.t, us, [a_mob(i, x=mx, node=nd, kind=KIND, y=float(self.floors[nd][2])) for i, nd, mx in mobs],
                               list(keys), list(events), 3.0, 3.0, None, None, view)
+        self.w.model.look(self.s, list(keys))
         self.acts = self.tiers.step(self.s)
         self.lines += self.c.lines
         self.c.lines = []
         for a in self.gone():                                   # (the Door's part, the keys to nobody)
-            a.way.step(self.t, a.me, KEYS)
+            KEYS.t = self.t
+            a.way.step(a.s, KEYS)
         return self.acts
 
     @property
@@ -93,8 +108,7 @@ def test_with_none_the_place_chosen_is_the_only_option_and_the_mover_is_stepped_
     for _ in range(5):
         r.tick(1, 60, [(1, 3, 1000)])
         assert [a.way for a in r.gone()] == [way]
-    me = r.gone()[0].me
-    assert (me.state, me.platform, me.x) == ("ground", 1, 60.0)
+    assert r.gone()[0].s is r.s
     assert r.tiers.log["goals"]["combat"]["terms"]["where"]["goal"] == r.w.P.name(r.w.goal)
 
 
@@ -119,10 +133,11 @@ def test_a_go_is_left_for_a_shot_and_its_walk_key_is_handed_over():
     r = Rig()
     r.tick(1, 100, [(1, 3, 1000)])
     way = r.c.way
-    way.held = frozenset({"right"})                             # as its first look pressed it
+    way.keys = frozenset({"right"})                             # as its first look pressed it
     r.tick(1, 130, [(1, 3, 1000), (2, 1, 290)], vx=150.0)
     assert r.c.way is None and "go" not in r.does
     assert [a for a in r.acts if isinstance(a, Walk)][0].side == 1 and any(isinstance(a, Play) for a in r.acts)
+    assert [a.way for a in r.acts if isinstance(a, Halt)] == [way]
     assert not r.gone()
 
 
@@ -130,12 +145,14 @@ def test_nothing_of_a_go_changes_in_the_air_or_with_its_jump_on_the_way():
     r = Rig()
     r.tick(1, 300, [(1, 4, 900)])
     way, goal = r.c.way, r.w.goal
-    way.jump_t = r.t
+    way.fly = SimpleNamespace(handle=object(), link=SimpleNamespace(kind="jump", src=1, dst=2))
+    way.step = lambda s, h: "run"
     r.tick(1, 305, [(1, 4, 900), (2, 1, 450)])                  # a shot is there, the jump key is on its way
     assert r.c.way is way and r.gone()
     for k in range(20):
         r.tick(1, 305, [(2, 1, 450), (3, 5, 300)], place="air", y=560.0)
         assert r.c.way is way and r.w.goal == goal and r.gone() and "shot" not in r.does
+    way.fly = None
     acts = r.tick(1, 340, [(2, 1, 480)])                        # landed: left on that look, before its next jump
     assert r.c.way is None and any(isinstance(a, Play) for a in acts)
 
@@ -160,7 +177,7 @@ def test_a_tick_that_does_not_see_us_keeps_the_way():
     r.tick(1, 60, [(1, 3, 1000)])
     way = r.c.way
     r.tick(1, 60, [(1, 3, 1000)], seen=False)
-    assert r.c.way is way and not r.gone()                      # its keys stay as they are
+    assert r.c.way is way and r.gone()                          # (for how long our place is good without it the mover knows)
     r.tick(1, 60, [(1, 3, 1000)])
     assert r.c.way is way and r.gone()
 
@@ -383,7 +400,7 @@ def test_a_link_that_failed_is_told_and_counted():
     r = Rig()
     r.tick(1, 60, [(1, 3, 1000)])
     k = SimpleNamespace(kind="jump", src=1, dst=2, lo=1.0, hi=2.0)
-    r.c.way.travel.events += [(1.0, "failed", "jump timeout", k), (2.0, "failed", "jump timeout", k)]
+    r.c.way._news += [(k, "failed: no take-off"), (k, "elsewhere: on 3")]
     r.tick(1, 60, [(1, 3, 1000)])
     assert sum("jump 1>2" in x for x in r.lines) == 2 and r.c.links["jump 1>2"] == 2
     assert r.c.stats["links that failed twice"] == 1
@@ -401,33 +418,51 @@ def test_a_pause_forgets_the_way():
 def test_another_goal_takes_the_body_from_a_go_on_the_ground_with_every_key_up():
     r = Rig()
     r.tick(1, 60, [(1, 3, 1000)])
-    r.c.way.held = frozenset({"up"})
+    r.c.way.keys = frozenset({"up"})
     assert r.c.at_yield(r.s)
     acts = []
     r.c.stop(r.s, acts)
     assert r.c.way is None and [a.side for a in acts if isinstance(a, Walk)][-1] == 0
     r.tick(1, 60, [(1, 3, 1000)])
-    r.c.way.jump_t = r.t
+    r.c.way.fly = SimpleNamespace(handle=object(), link=SimpleNamespace(kind="jump", src=1, dst=2))
     assert not r.c.at_yield(r.s)
 
 
 # ---- the Door ----------------------------------------------------------------------------------------------------------
-def test_the_door_steps_the_way_with_the_motors_verbs_by_role():
+def test_the_door_steps_and_leaves_the_way_with_the_motor_by_role():
     calls = []
-    motor = SimpleNamespace(roles={"jump": "J"}, lib=None, hold=lambda k: calls.append(("hold", frozenset(k))),
-                            tap=lambda k, s, a=0.0: calls.append(("tap", k)) or True,
-                            cancel_taps=lambda k=None: calls.append(("cancel", k)) or 0)
+    motor = SimpleNamespace(roles={"jump": "J"}, lib=None, t0=100.0, _lag=0.005, clock=lambda: 103.0, hold=lambda k, at=None: calls.append(("hold", frozenset(k), at)),
+                            draft=lambda i, a: calls.append(("draft", i, a)) or "h", cancel=lambda h: calls.append(("cancel", h)))
 
     class Way:
-        def step(self, now, me, d):
-            d.hold({"left", "up"})
-            d.tap("jump", 0.1, 0.0)
-            d.cancel_taps("jump")
-            self.at = (now, me)
+        def step(self, s, h):
+            assert h.now() == pytest.approx(3.005)              # the time a key pressed now is sent at, on the run's clock
+            h.hold({"left", "jump"}, at=3.5)
+            h.draft("a jump", 4.0)
+            self.at = s
 
-    way, me = Way(), object()
-    Door(motor, STYLE, off()).do([Go(way, me)], SimpleNamespace(t=3.0))
-    assert calls == [("hold", frozenset({"left", "up"})), ("tap", "J"), ("cancel", "J")] and way.at == (3.0, me)
+        def stop(self, h):
+            h.cancel("h")
+
+    way, s = Way(), SimpleNamespace(t=3.0)
+    Door(motor, STYLE, off()).do([Go(way, s), Halt(way)], s)
+    assert way.at is s and calls == [("hold", frozenset({"left", "J"}), pytest.approx(103.495)), ("draft", "a jump", ("at", pytest.approx(103.995))), ("cancel", "h")]
+
+
+def test_the_way_begun_in_the_last_kills_swing_is_the_way_then_taken():
+    r, walks, ways = last_kill([(2, 3, 100)])
+    ahead = r.c.way
+    assert ways and ahead is ways[0].way and ahead is not None and [side for _, side in walks] == [-1]
+    assert r.c.early is None and (ahead.aim is None or ahead.side in (0, -1))
+
+
+def test_a_way_given_up_lets_its_keys_go():
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    r.c.way.keys, r.c.way.status, r.c.way.reason = frozenset({"up"}), "failed", "no way"
+    r.w.choose = lambda *a, **kw: None
+    r.tick(1, 60)
+    assert r.c.way is None and [a.side for a in r.acts if isinstance(a, Walk)] == [0]
 
 
 def test_the_brain_without_a_style_part_or_a_map_has_no_where():

@@ -34,29 +34,22 @@ DARK SIGHT (config `dark_sight`; a skill of use `hide`, a toggle the game ends a
 one ("dark"), and it is the last rest's when no safe one is near: hanging still there, ONE press - never a buff's tapped cast - and the rest counts from the
 moment its MP step has come and its icon has held for `HELD_S` (perception/icons.py, read by the hunt while `wants_icon`); else one more try, then the rest is
 given up. The icon gone ends the rest. Hidden already: no press, the same key would end it.
-THE WAY (`Hang`). The seam to the mover (PLAN-movement MV-3 replaces it): a way takes a node and a POSITION on it - x on a floor, on a rope the height
-of our feet - and ends there still, no key down. The old mover (way.Way) hangs where it caught the rope; the climb from there is made here. The climb key
-comes up EARLY, by the run's own key-to-picture delay: what the picture does not show yet of our own keys is added to it (`_ahead`).
+THE WAY (`ask`): the mover's (mover.py) - it takes a node and a POSITION on it, x on a floor, on a rope the height of our feet, and ends there still, no
+key down. A move of it that fails at the place itself is a try.
 Its random numbers are its own: with no rest due nothing in the hunt's other choices moves by a draw.
 """
 import math
 import zlib
 
 from ...humanize import Humanizer
-from ...nav.selfstate import SelfState
 from . import safe
 from .buff import lull, near_box
-from .tiers import Go, Goal, Option, Tap, Walk
-from .way import Way
+from .mover import Mover
+from .tiers import Go, Goal, Halt, Option, Tap, Walk
 
 INF = math.inf
-KEYS = {-1: "up", 1: "down"}    # the climb's side (y down) -> its key
 FEW_PX = 6.0                    # a height keeps this far off the piece's ends (a third of a short one at most)
-NEAR_PX = 8.0                   # caught this near the height drawn: no climb
-CLIMBS = 3                      # climbs at most on one rope: no up and down
 OUT_PX = 3.0                    # our feet this far out of the piece: out of it (the picture's whole px)
-STILL_PX_S = 20.0               # slower than this on a floor: we stand
-OFF_S = 0.2                     # read off the rope for this long: we are off it (at its top a look or two read us standing)
 FRESH_S = 4.0                   # a way's seconds are good this long
 OURS_S = 1.5                    # an HP potion's count falling this soon after our own key is our key's
 HIDE_S = 1.5                    # a press of Dark Sight is given this long (its MP step came 0.17-0.31 s after the key, its icon 0.5-0.75 s) ...
@@ -123,139 +116,6 @@ class Bank:
         self.have -= secs
         self.play, self.paid = 0.0, False
         self._ahead()
-
-
-class _Last:
-    """The mover's driver for one look: its last `hold` is kept back (the climb goes on with the key that caught the rope)."""
-
-    def __init__(self, driver):
-        self.d, self.keys = driver, None
-        if hasattr(driver, "cancel_taps"):
-            self.cancel_taps = driver.cancel_taps
-
-    def hold(self, keys):
-        self.keys = set(keys)
-
-    def tap(self, key, secs, after=0.0):
-        return self.d.tap(key, secs, after)
-
-
-class Hang:
-    """A way to a position on a node (the module's text, THE WAY)."""
-
-    def __init__(self, nav, place, pos: float, hz, run_up: float):
-        self.nav, self.place, self.pos, self.hz, self.run_up = nav, place, float(pos), hz, run_up
-        self.node, self.rope = place.node, place.node < 0
-        self.x = place.x if self.rope else self.pos
-        self.status, self.reason = "run", None
-        self.s = None                           # this look's Situation (`see`)
-        self.way = self._ask()
-        self.key = 0                            # the climb key down: -1 up, +1 down
-        self.spells: list = []                  # [its side, down since, up at] of our climb keys the picture may not show yet
-        self.climbs, self.wait = 0, -INF
-        self.y = self.at = None                 # our feet when last seen on the rope, when
-        self.off = None                         # read off it since
-        self._news: list = []
-
-    def _ask(self):
-        return Way(self.nav, self.node, self.x, self.hz, run_up=self.run_up)
-
-    @property
-    def move(self) -> str | None:
-        return "climb" if self.way is None else self.way.move
-
-    def see(self, s) -> None:
-        self.s = s
-
-    def leavable(self, now: float, place: str) -> bool:
-        return True if self.way is None else self.way.leavable(now, place)
-
-    def news(self) -> list:
-        """[(was it a try at the place itself, what happened)] since the last call."""
-        out, self._news = self._news, []
-        if self.way is not None:
-            out += [(k is not None and k.dst == self.node, f"{'the walk' if k is None else f'{k.kind} {k.src}>{k.dst}'} {what}")
-                    for k, what in self.way.news()]
-        return out
-
-    def step(self, now: float, me, driver) -> str:
-        """One look (the Door's: `me` = our SelfState, `driver` = the Motor's verbs by role)."""
-        if self.status != "run":
-            return self.status
-        if self.way is not None:
-            held, last = self.way.held, _Last(driver)
-            got = self.way.step(now, me, last)
-            if got == "done" and self.rope:
-                self.way = None
-                self._caught(-1 if "up" in held else 1 if "down" in held else 0, driver)
-            else:
-                driver.hold(last.keys or set())
-                if got == "failed":
-                    self.status, self.reason = got, self.way.reason
-                elif got == "done" and abs(me.vx) < STILL_PX_S:
-                    self.status = got
-            return self.status
-        self._climb(driver)
-        return self.status
-
-    # ---- the climb -----------------------------------------------------------------------------------------------------
-    def _ahead(self) -> tuple:
-        """(where our feet will come to rest if the climb key comes up now, is the picture past everything our keys did)."""
-        s = self.s
-        lag, late = s.f.at_key(s.period), s.period / 2 if self.hz.jitter > 0 else 0.0           # (late: the Motor's own spread)
-        v, now, go = s.f.climb_speed or 0.0, s.now, 0.0
-        for side, d, u in self.spells:
-            go += side * max(0.0, min(u, now) + late + lag - max(d + lag, self.at))
-        return self.y + v * go, all(u + late + lag < s.t - s.period for _, _, u in self.spells)
-
-    def _caught(self, side: int, driver) -> None:
-        s = self.s
-        self.y, self.at, self.climbs, self.off = s.y, s.t, 0, None
-        self.spells = [[side, -INF, INF]] if side else []
-        self.key = side
-        if side and (self.pos - self._ahead()[0]) * side > 0:
-            self.climbs = 1                     # the key that caught the rope climbs on
-            driver.hold({KEYS[side]})
-        else:
-            self._let_go(driver)
-
-    def _let_go(self, driver) -> None:
-        if self.key:
-            self.spells[-1][2] = self.s.now
-        self.key, self.wait = 0, self.s.now + self.hz.between(0.12, 0.35)
-        driver.hold(set())
-
-    def _climb(self, driver) -> None:
-        s, p = self.s, self.place
-        if s.seen and s.place != "rope":
-            self.off = s.t if self.off is None else self.off
-            if s.t - self.off >= OFF_S - 1e-6:  # off it (its end, a fall): the way is asked again
-                self._news.append((True, "off the rope"))
-                driver.hold(set())
-                self.way, self.key, self.spells = self._ask(), 0, []
-                return
-        elif s.seen:
-            self.y, self.at, self.off = s.y, s.t, None
-        y, shown = self._ahead()
-        if self.key:
-            if (self.pos - y) * self.key <= (s.f.climb_speed or 0.0) * s.period / 2:
-                self._let_go(driver)
-            else:
-                driver.hold({KEYS[self.key]})
-            return
-        driver.hold(set())
-        if not shown or s.now < self.wait or self.off is not None:      # (read off the rope: the height is an old one)
-            return
-        inside = p.lo <= y <= p.hi
-        if inside and (self.climbs or abs(self.pos - y) <= NEAR_PX):
-            self.status = "done"
-        elif self.climbs >= CLIMBS:
-            self.status, self.reason = "failed", "the height was not met"
-        else:
-            self.key = 1 if self.pos > y else -1
-            self.climbs += 1
-            self.spells = [[self.key, s.now, INF]]
-            driver.hold({KEYS[self.key]})
 
 
 class Rest(Goal):
@@ -356,9 +216,8 @@ class Rest(Goal):
             return
         i = min(todo, key=lambda i: self.secs.get(i, (-INF,))[0])
         p = self.places[i]
-        x = None if p.node < 0 else min(max(s.x, p.lo), p.hi)
-        got = self.combat.where.roads.nav.route(int(s.floor), float(s.x), p.node, x, with_cost=True)
-        self.secs[i] = (s.t, INF if got is None else got[1] + (0.0 if got[0] or x is None else abs(x - s.x) / (s.f.walk_speed or 125.0)))
+        at = (p.lo + p.hi) / 2 if p.node < 0 else min(max(s.x, p.lo), p.hi)
+        self.secs[i] = (s.t, self.combat.where.ways.to(int(s.floor), float(s.x), p.node, at)[1])
 
     def _marked(self, p) -> bool:
         """A rope that touches a marked ground: the floor at its top or the one under its foot."""
@@ -400,9 +259,10 @@ class Rest(Goal):
         y = own[hz.rng.randrange(len(own))] + hz.between(-FEW_PX, FEW_PX) if hz.jitter > 0 else own[len(own) // 2]
         return min(max(y, lo), hi)
 
-    def ask(self, i: int, pos: float) -> Hang:
-        """THE SEAM: a way to a position on a node."""
-        return Hang(self.combat.where.roads.nav, self.places[i], pos, self.hz, self.cfg.run_up_px_s)
+    def ask(self, i: int, pos: float) -> Mover:
+        """The way to a position on the place's node (the module's text)."""
+        w = self.combat.where
+        return Mover(w.ways, w.model, self.places[i].node, pos, self.hz, still=True, moves=self.combat.moves)
 
     def title(self, i: int) -> str:
         p = self.places[i]
@@ -480,13 +340,11 @@ class Rest(Goal):
             acts.append(Tap("hide", goal=self.name))
         if self.state != "way" or h.status != "run":
             return
-        climbing = h.way is None
-        if not climbing and (not s.seen or s.x is None or s.t < s.swing_until or (h.way.travel.move is None and s.place == "air")):
-            return                              # (as Combat's own ways: its first keys wait for the swing's end and the ground)
-        h.see(s)
-        acts.append(Go(h, me_of(s), self.name))
+        acts.append(Go(h, s, self.name))
 
     def stop(self, s, acts: list) -> None:
+        if self.state != "still" and self.hang is not None:
+            acts.append(Halt(self.hang, self.name))
         acts.append(Walk(0, self.name))         # every key of the way comes up
         self.hang = None
 
@@ -498,8 +356,10 @@ class Rest(Goal):
         if self.state == "hide":
             return self._watch_hide(s)
         h = self.hang
-        for tried, what in h.news():
-            self.tries += tried
+        for link, what in h.news():
+            if not isinstance(link, bool):      # a move of the mover's: a try when it was to end here
+                link, what = link.dst == self.places[self.at].node, f"{link.kind} {link.src}>{link.dst} {what}"
+            self.tries += link
             self.events.append(f"rest: {what} (at {s.node}, try {self.tries})")
         if h.status == "done":
             if self.places[self.at].kind == "dark":
@@ -631,10 +491,3 @@ class Rest(Goal):
                 "late": self.late, "at": self.title(self.at) if self.active else None, "tries": self.tries,
                 "secs": r(s.t - (self.still_t if self.state == "still" else self.way_t)) if self.active else None, "last": self.last}
 
-
-def me_of(s) -> SelfState:
-    """Where we are as the mover reads it, at the moment its keys act (Situation.late)."""
-    rope = s.place == "rope"
-    return SelfState(s.t, s.x if s.place != "stand" else s.x + s.vx * s.late, s.y + s.vy * s.late if rope else s.y, "tag",
-                     "ground" if s.place == "stand" else s.place, None if s.place != "stand" else int(s.floor),
-                     int(s.node) if rope else None, s.vx, s.vy)

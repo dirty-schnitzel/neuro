@@ -249,3 +249,12 @@ def test_a_leap_at_another_rope_from_a_climb_down_presses_up_in_its_flight():
     assert w.m.begun(h)
     w.run(2.0)
     assert [round(t, 3) for t, k, up in w.sent if k == "up"] == [1.1] and w.m.held() == {"right", "up"} == w.m.want
+
+
+def test_a_climb_key_still_to_come_is_pressed_all_the_same_when_the_leap_that_ends_it_is_handed_over():
+    """The rope's top is near: the climb and its leap are asked on one look (the simulator, Line 1: the leap was made with no climb before it)."""
+    w = World(humanize=True, seed=3)
+    w.m.hold({"up"})
+    w.m.play(G.Leap("right", lead=0.02, let_go=("up", 0.05)), ("at", 0.12))
+    w.run(1.0)
+    assert [(k, up) for _, k, up in w.sent if k == "up"] == [("up", False), ("up", True)] and w.m.held() == {"right"}

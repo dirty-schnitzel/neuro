@@ -1,6 +1,6 @@
 """Where to go (PLAN-movement V1, V3-V6): seen first, believed only when none is in view. The Combat goal asks (`choose`) at a
 decision with no shot on offer; its options `go` and `linger` act on the answer (combat.py). Places: places.py; the ways and
-their seconds: way.py. Every number here is a fact of the character (the registry), a rule of the game (config, with its
+their seconds: mover.py. Every number here is a fact of the character (the registry), a rule of the game (config, with its
 source), measured by this run, or the player's (the style file's `where`, in seconds) - none is a map's or a character's.
 
 WHAT THE BOT MAY KNOW: the picture, and what the run remembers of it (`observe`, every tick).
@@ -53,9 +53,10 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ...track.facts import nav_of
+from ...nav.body import motion_of
+from .model import Model
+from .mover import TOL, Ways
 from .places import Places
-from .way import CLOSE, Roads
 
 HOP_GRID = 4.0                  # px: a jump's landing is worked out this finely, once
 ROWS = 8                        # candidates in the log
@@ -142,10 +143,11 @@ class Mob:
 class Where:
     def __init__(self, style, cfg, hz, registry, graph, area=None, likeness: float = 1.0):
         self.style, self.st, self.cfg, self.hz, self.registry = style, style.where, cfg.utility, hz, registry
-        self.navcfg, self.L = cfg.nav, likeness
+        self.L = likeness
         self.P = Places(graph, self.cfg)
         self.P.cut(float(registry["us.throw_px"]))
-        self.roads = Roads(self.P, nav_of(registry, self.navcfg))
+        self.ways = Ways(self.P, motion_of(registry), cfg)              # the links of the map for our facts, their seconds
+        self.model = Model(self.ways.map, registry, self.cfg.body_acts)         # our body beside the tracker (the brain runs it)
         self.home_grounds = None if not area else {self.P.ground_of(n) for n in area} - {None}
         g = graph
         self.sp_kind, self.sp_x = np.asarray(g.spawn_kind, np.int64), np.asarray(g.spawn_x, float)
@@ -210,18 +212,17 @@ class Where:
         marked? Judged from `hop_off_s` of walk before x to as much past it: where the jump key really finds us."""
         if self.home_grounds is None or not self.home(node):
             return False
-        nav = self.roads.nav
-        if self._hops[0] is not nav:                      # (new links: another jump)
-            self._hops = (nav, {})
-        p, out = nav.platforms[int(node)], self._hops[1]
-        off = self.cfg.hop_off_s * nav.cfg.walk_speed
+        ways, net = self.ways, self.ways.net
+        if self._hops[0] is not net:                      # (new links: another jump)
+            self._hops = (net, {})
+        f, out = ways.map.floors[int(node)], self._hops[1]
+        off = self.cfg.hop_off_s * net.motion.walk
         for d in (-off, 0.0, off):
             key = (int(node), round((x + d) / HOP_GRID), side)
             on = out.get(key)
             if on is None:
-                x0 = p.clamp(key[1] * HOP_GRID)
-                hit = nav.arc(x0, p.y_at(x0), side)
-                on = out[key] = hit is None or self.home(hit[1].id)
+                to = ways.lands(int(node), min(max(key[1] * HOP_GRID, f.left), f.right), side)
+                on = out[key] = to is None or self.home(to)
             if not on:
                 return True
         return False
@@ -232,13 +233,14 @@ class Where:
         c, P, t = self.cfg, self.P, s.t
         if s.f.reach and s.f.reach != P.reach:
             P.cut(s.f.reach)
+            self.ways.recut()
             self._new_places()
         if self.t0 is None:
             self.t0 = self.mark_birth = t
         self.t = t
         if t - self.facts_t >= FACTS_S:
             self.facts_t = t
-            self.roads.follow(nav_of(self.registry, self.navcfg))
+            self.ways.follow(motion_of(self.registry))
         rect = s.view
         looks = rect is not None and t - self.view_t >= LOOKS_S
         if looks:
@@ -487,14 +489,14 @@ class Where:
         here = None if rope else P.ground_of(node)
         if not rope and here is None:
             return None
-        secs = self.roads.secs(int(node), float(pos))
+        secs = self.ways.secs(int(node), float(pos), self.model.lag)
         allowed = self.home_places[P.point_place] & np.isfinite(secs)
         n = len(P)
         seen, gain, clear = np.zeros(n), np.zeros(n), np.zeros(n)
         way, pts, can, was = np.full(n, INF), None, None, self.goal
         far_off = np.ones(len(P.px), bool)      # no shot from where we stand, nor from as near as the mover may leave us
         if here is not None:
-            far_off = (P.point_node != node) | (np.minimum(np.abs(P.px - pos), np.abs(P.px - s.x)) > CLOSE + 2.0)
+            far_off = (P.point_node != node) | (np.minimum(np.abs(P.px - pos), np.abs(P.px - s.x)) > TOL + 2.0)
         if mobs:
             i = np.array([m.i for m in mobs])
             can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i])

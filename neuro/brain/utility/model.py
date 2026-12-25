@@ -82,6 +82,13 @@ class Model:
             if self.delay.jump(k, [q for q in self.looks if q[0] >= k - 0.1]) is not None:
                 f.set(lag=self.delay.value)
 
+    def reset(self) -> None:
+        """After a pause: nothing is known of where we are; what the run has measured stays."""
+        self.follow.copies, self.follow.hidden, self.follow.over = [], None, 0
+        self.follow.old.clear()
+        self.looks.clear()
+        self.jumps, self.flag, self.last = [], False, None
+
     def _trim(self) -> None:
         del self.log.ev[:-300]
         for v in self.log.by.values():

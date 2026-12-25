@@ -215,3 +215,4 @@ def test_the_take_offs_of_the_style_a_rope_in_seconds_before_the_windows_last_po
     assert q["jump up"] == pytest.approx([0.1 * (i + 1) for i in range(8)], abs=2e-3)
     assert [x[0] for x in q["drop"]] == pytest.approx([0.1 * (i + 1) for i in range(8)], abs=2e-3) and q["drop"][0][1:] == pytest.approx([-0.1, 0.3], abs=1e-3)
     assert q["leap"]["side_s"] == pytest.approx([0.15] * 8, abs=1e-3) and q["leap"]["down_s"] == pytest.approx([-0.2] * 8, abs=1e-3) and len(q["leap"]["share"]) == 8
+    assert q["leap"]["at the top"] == [[0, 8]]                              # (the eight leaps come down on the ground)
