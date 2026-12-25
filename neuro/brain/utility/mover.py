@@ -20,7 +20,7 @@ kind by its share of the window. Each draw is independent of the ones before. A 
 where the way goes on -, so it is made walking. What a draw leaves behind us is drawn again; with nothing left ahead it goes back once, far enough.
 THE FORECAST RUNS ON THE DRAWN INSTANCE BEFORE THE KEY (`_said`: the body model, the very keys that are to be pressed): a miss, another floor or "unsure" is
 never played - drawn again. Until the first key is out it is asked again on every look. No miss is played on purpose.
-ON A ROPE: up (or down) held and nothing else; out at the top with the next walk key already down; a leap at a height drawn like a take-off, the down key let
+ON A ROPE: up (or down) held and nothing else; out at the top with the next walk key already down; a leap at a height drawn like a take-off on ahead of the climb, the down key let
 go before it as the user does. A way that ends on a rope: the climb key comes up so that we hang at the height asked.
 IN THE AIR nothing is pressed but the gesture's own keys. WHEN THE FRONT HAS LANDED the next walk key goes down (the user's next action comes within 0.05 s);
 the next take-off waits until the picture shows where we are.
@@ -911,7 +911,7 @@ class Mover:
                 return
             k = best[1]
             lo, hi = self._safe(k)
-            if (self.tries or self.hard[id(k)]) and self.held & {"up", "down"}:     # drawn again: on ahead, the climb turns only at the window's end
+            if self.held & {"up", "down"}:      # on ahead: the climb turns only where there is no room (the user: 0 to 14 times an hour)
                 a, b = (lo, min(hi, f.y)) if "up" in self.held else (max(lo, f.y), hi)
                 lo, hi = (a, b) if b - a > TURN_S * climb else (lo, hi)
             y = k.lo + min(max(self.takes.leap("share"), 0.0), 1.0) * (k.hi - k.lo)

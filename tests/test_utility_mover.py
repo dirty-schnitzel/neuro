@@ -358,6 +358,18 @@ def test_leaps_thrown_away_do_not_turn_the_climb_round(monkeypatch, seed):
     assert w.m.status == "done" and n[0] > 8 and turns_on_the_rope(w) <= 2, turns_on_the_rope(w)
 
 
+def test_from_a_rope_just_caught_the_leap_is_drawn_on_up_it_while_there_is_room():
+    """K1: 8 turns between up and down an hour, never two running; the mover made 39, caught with up held and its leap drawn lower."""
+    n = 0
+    for seed in range(24):
+        w = World(LONG, seed=seed).put(1, 380.0).rest(0.2).go(1, 700)
+        w.m._force([(next(k for k in w.ways.net.links if (k.kind, k.src, k.dst, k.side) == q), None) for q in (("grab", 1, -1, 1), ("leap", -1, 1, 1))])
+        w.run(20)
+        assert w.m.status == "done" and went(w)[:2] == [("grab", 1, -1), ("leap", -1, 1)], (seed, went(w))
+        n += turns_on_the_rope(w)
+    assert n <= 2, n
+
+
 def test_a_drop_that_took_the_rope_beside_it_is_over_at_once():
     """Pushed over a rope's top by a mob, down took the rope and not the floor: with no look in the air the move was "under way" for 1.5 s, and the climb hung
     about the height of its next leap, up and down (the simulator, Line 1)."""
