@@ -54,6 +54,7 @@ STAND_S = 0.35                  # ... and a stop for a jump straight up
 DRAWS = 40
 SAME_PX = 5.0                   # px: floors this near each other's height are one landing
 DROP_S = 0.5                    # s of walk: a drop is made anywhere this far ahead at the least (the user's: 8 / 54 / 142 px from the last kill, K4)
+STOOD_S = 0.42                  # ... and this far, from a stand: the last half second before it then holds no more than a glimpse of standing
 LEAD_S = 0.35                   # the longest a leap's side key is down before its jump key
 CLIMBS = 3                      # climbs at most to one height: no up and down
 SIDE = {-1: "left", 1: "right"}
@@ -475,7 +476,9 @@ class Mover:
         if last and min(self.pos, self.upto) - TOL <= x0 <= max(self.pos, self.upto) + TOL:
             nxt = self.upto                     # about here: on toward the mob, not away from it and back
         d = 1 if nxt > x0 + 2 else -1 if nxt < x0 - 2 else (1 if f.vx > 0 else -1 if f.vx < 0 else 1 if (lo + hi) / 2 > x0 else -1)
-        a, b = x0 + d * 2.0, x0 + d * min(max(abs(nxt - x0), DROP_S * w), 2.0 * w)
+        # from a stand, where walking on costs nothing: far enough that it is made walking
+        first = STOOD_S * w if abs(f.vx) < 20.0 and abs(nxt - x0) >= STOOD_S * w else 2.0
+        a, b = x0 + d * first, x0 + d * min(max(abs(nxt - x0), DROP_S * w), 2.0 * w)
         a, b = min(max(a, lo), hi), min(max(b, lo), hi)
         if abs(b - a) < 0.1 * w:                # a window that begins or ends about here
             b = min(max(a + (1 if a <= (lo + hi) / 2 else -1) * 0.2 * w, lo), hi)

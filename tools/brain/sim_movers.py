@@ -1,7 +1,7 @@
 """TWO MOVERS COMPARED (PLAN-movement MV-3, the amendment, section 8, "new against old on Line 1"): the brain of a checkout in its own tests/arena_floors.py,
 measured by ONE program on what our body really did - not on what either mover says of itself. No game, no GPU, nothing pressed.
 
-    python tools/brain/sim_movers.py run NAME --root CHECKOUT [--seeds 1-24] [--seconds 900] [--procs 4] [--who Beeperz] [--map "Line 1"]
+    python tools/brain/sim_movers.py run NAME --root CHECKOUT [--seeds 1-24] [--seconds 900] [--procs 4] [--who Beeperz] [--map "Line 1"] [--marks]
     python tools/brain/sim_movers.py table NEW OLD            the gate's rows side by side
 -> F:/dev/maple-corpus/work/movement-plan/mv3/<NAME>.jsonl
 
@@ -71,6 +71,9 @@ def one(a, seed: int) -> dict:
                         self.tries.append(b.mode == ROPE)
 
     char, kw = WHO[a.who]
+    if a.marks:                                 # platform mode: the user's own two on Ant Tunnel IV (Q3), else the two with the most points
+        from arena_floors import two_marks
+        kw = {**kw, "marks": frozenset({194, 231}) if a.map == "Ant Tunnel IV" else two_marks(MAPS[a.map])}
     f = World(char, map_id=MAPS[a.map], seed=seed, **kw)
     f.film = []
     f.run(a.seconds)
@@ -79,7 +82,7 @@ def one(a, seed: int) -> dict:
     ten = EX.simulated(f)
     links = dict(f.brain.combat.links)
     down = f.let_go()
-    return {"seed": seed, "seconds": round(f.seconds, 1), "tries": len(f.tries), "missed": sum(not x for x in f.tries), "drops": len(f.falls), "stood": sum(f.falls),
+    return {"seed": seed, "map": a.map, "who": a.who, "seconds": round(f.seconds, 1), "tries": len(f.tries), "missed": sum(not x for x in f.tries), "drops": len(f.falls), "stood": sum(f.falls),
             "links": links, "sides": [int(x) for x in sides(box["s"], EX)], "stuck": r["stuck"], "stop": r["stop"] or r["late_stop"], "died": r["died"], "down": down, "ms": r["ms"],
             "ten": {k: ten[k] for k in EX.KEYS}, "moves": getattr(f.brain.combat, "moves", None) and [{k: v for k, v in m.items() if k != "track"} for m in f.brain.combat.moves]}
 
@@ -125,6 +128,7 @@ def main(argv=None) -> int:
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--who", default="Beeperz", choices=WHO)
     ap.add_argument("--map", default="Line 1", choices=MAPS)
+    ap.add_argument("--marks", action="store_true")
     ap.add_argument("--worker", type=int, nargs=2, default=None, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.what == "table":

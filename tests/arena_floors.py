@@ -477,6 +477,8 @@ class Floors(Arena):
         s, c = self.brain.situation, self.brain.combat
         if self.film is not None:                                   # which goal had the look (the exam leaves the rests out)
             self.film[-1]["timings"]["u"] = {"fg": self.brain.log.get("fg")}
+            w = ((self.brain.log.get("goals") or {}).get("combat") or {}).get("terms", {}).get("where") or {}
+            self.film[-1]["timings"]["u"]["goals"] = {"combat": {"terms": {"where": {k: w[k] for k in ("moves", "body") if k in w}}}}
         for ch in self.brain.log.get("choices", ()):            # THE FENCE: every option on offer at a choice
             if ch["goal"] == "combat":
                 for o in c.opts:

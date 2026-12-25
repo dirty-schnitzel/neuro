@@ -640,3 +640,23 @@ def test_the_choice_says_where_its_mob_is():
     r = Rig({1: (0, 1250, 600)})
     r.look(1.0, (1, 100.0))
     assert (r.choose() or type("P", (), {"toward": None})).toward is None
+
+
+def test_a_mob_out_of_the_picture_does_not_send_us_to_and_fro_on_its_place():
+    """A step with two points, both of which the band reaches it from; at neither is there a shot (a lip), and it is out of the picture (the simulator, Line 1:
+    52 s from one to the other): arrived once, the place is no longer gone to for it."""
+    r = Rig({1: (0, 1200, 600), 2: (500, 590, 480)})
+    mob = (1, KIND, 760.0, 480.0, 1)
+    wide, cut = None, (0.0, 0.0, 700.0, 900.0)
+    r.look(1.0, (1, 100.0), [mob], view=wide)
+    r.w.goal, r.w.goal_for = r.place(2, 545.0), {1}
+    r.w.goal_x = float(r.w.P.px[r.w.P.point_place == r.w.goal][0])
+    px = r.w.P.px[r.w.P.point_place == r.w.goal]
+    assert len(px) >= 2 and px.max() - px.min() > TOL + 2.0
+    r.look(1.1, (2, float(px.min())), [], view=cut)
+    p = r.choose()
+    assert p is not None and p.node == 2                        # (it holds us: the other point is still to be tried)
+    r.w.no_shot(r.s)
+    r.look(1.2, (2, float(px.max())), [], view=cut)
+    p = r.choose()
+    assert p is None or p.node != 2 or p.tier != "seen"

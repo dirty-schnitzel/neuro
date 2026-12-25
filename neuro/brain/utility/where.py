@@ -472,6 +472,9 @@ class Where:
         P, k = self.P, self.P.at(s.floor, s.x)
         near = (P.point_node == s.floor) & (np.abs(P.px - s.x) <= P.reach / 12)
         i = self.in_view(s)
+        if k is not None and k == self.goal:    # the ones it was chosen for that the picture has lost: the place holds us for them no longer
+            shown = {int(m) for m in s.mob_id[i]}
+            self.barren.update({(m, k): s.t for m in self.goal_for if m not in shown})
         if k is None or not near.any() or not len(i):
             return
         can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i])[near].any(axis=0)
@@ -632,7 +635,7 @@ class Where:
         if self.goal is None or not self.goal_for:
             return None
         shown = {int(s.mob_id[i]) for i in self.in_view(s)}
-        ids = [m for m in self.goal_for if m in self.known and m not in shown]
+        ids = [m for m in self.goal_for if m in self.known and m not in shown and s.t - self.barren.get((m, self.goal), -INF) >= self.cfg.where_barren_s]
         if not ids:
             return None
         ms = [self.known[m] for m in ids]

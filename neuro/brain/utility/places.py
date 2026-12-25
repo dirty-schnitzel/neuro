@@ -5,7 +5,7 @@ A GROUND: the graph's nodes that a plain walk joins BOTH ways. One foothold chai
 on another chain's surface (within `navmap.SAME`, 4 px up or down) and no wall rises there, we walk from one onto the other
 and back: one ground. A ramp whose low end stands higher over the next floor is no part of that floor's ground: a walk goes
 past under it, up it is a jump (docs/game_rules.md A6). `seams` = where such walks pass: (from, to, x), each way - the
-mover's walk links (way.py). Why grounds: a hop along one slope is no change of floor, and a mob walks over a seam.
+mover's walk links (nav/links.py). Why grounds: a hop along one slope is no change of floor, and a mob walks over a seam.
 A PLACE: a stretch of one ground at most one reach long - a ground of length L is cut evenly into ceil(L / R) - because
 from one such stretch the same mobs can be shot. `cut(reach)` makes them, again when the reach changes (a skill's level, the
 character's file).

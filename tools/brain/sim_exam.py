@@ -45,6 +45,7 @@ ALONE = {KEYS[0], KEYS[4], KEYS[5]}             # only with the map to ourselves
 ARRIVE, LONG = 0.55, 600.0
 LINE, NEED = 0.50, (7, 5)
 OUTSIDE = ("CONTROL", "PAUSED", "AFTER", "STOP")
+MOVES = ("moves that end on the ground foretold", "ropes caught, of tries from the air", "rope tries", "moves", "the body model's flags a minute", "the delay, s")
 ROWS = ("the most failures of one link", "links that failed twice", "longest stay on small steps, s", "long floors with a kill", "stuck",
         "times off the marks", "longest way home, s")
 
@@ -240,10 +241,33 @@ def gate_rows(s, P, log: str) -> dict:
             ROWS[6]: max(map(float, re.findall(r"home on the marks after ([\d.]+) s", log)), default=0.0)}
 
 
+def move_rows(folder, P) -> dict:
+    """What became of the mover's moves (brain/utility/mover.py's own rows in the ticks: PLAN-movement MV-3): the ground told BEFORE the key against the one
+    the tracker then saw, both as joined grounds; the ropes tried from the air. {}: a hunt of the old mover."""
+    moves, body, t0, t = [], None, None, None
+    for line in open(Path(folder) / "ticks.jsonl", encoding="utf-8"):
+        if '"body"' not in line and '"moves"' not in line:
+            continue
+        r = json.loads(line)
+        w = (((((r.get("timings") or {}).get("u") or {}).get("goals") or {}).get("combat") or {}).get("terms") or {}).get("where") or {}
+        moves += w.get("moves") or []
+        body = w.get("body") or body
+        t = r["obs"]["t"]
+        t0 = t if t0 is None else t0
+    if body is None:
+        return {}
+    name = lambda v: v[1] if v[1] < 0 else P.ground_of(int(v[1]))           # noqa: E731
+    same = [m["got"] is not None and (bool(m["ok"]) if m["good"] else m["got"][0] == m["said"][0] and name(m["got"]) == name(m["said"])) for m in moves]
+    ropes = [m["ok"] for m in moves if m["kind"] == "grab" or m["kind"] == "leap" and m["dst"] < 0]
+    return dict(zip(MOVES, (round(float(np.mean(same)), 4) if same else None, round(float(np.mean(ropes)), 4) if ropes else None, len(ropes), len(moves),
+                            round(60 * body["flags"] / max(1.0, t - t0), 2), body["lag"])))
+
+
 def hunt(folder, reach: float = 250.0) -> dict:
     """The ten and the counted rows of a hunt's folder. `reach`: the character's (a simulated run's folder says its own)."""
     import mv_h_lib as MH
-    folder, left = played(Path(folder).resolve())
+    whole = Path(folder).resolve()
+    folder, left = played(whole)
     log = (folder / "log.txt").read_text(encoding="utf-8", errors="replace")
     P = places(int(re.search(r"map (?:recognised: )?(\d{6,9})", log)[1]))
     m = re.search(r"reach ([\d.]+) px", log)
@@ -258,7 +282,7 @@ def hunt(folder, reach: float = 250.0) -> dict:
     MH._mp_casts = casts
     try:
         s = MH.bot("exam")
-        return {**measures(s, P, len(re.findall(r"go: .*planned again", log))), **gate_rows(s, P, log), "s left out": round(left, 1)}
+        return {**measures(s, P, len(re.findall(r"go: .*planned again", log))), **gate_rows(s, P, log), **move_rows(whole, P), "s left out": round(left, 1)}
     finally:
         shutil.rmtree(MH.CACHE, ignore_errors=True)
         MH.CACHE, MH.RUNS, MH._mp_casts = keep
@@ -319,7 +343,7 @@ def report(on: dict, off: dict | None, FON, FOFF) -> str:
         out.append(line)
     for h, x in (("this hunt", on), ("off", off)):
         if x:
-            out.append(f"{h}: " + ", ".join(f"{k} {x[k]}" for k in ("minutes", "s left out", "cases", *ROWS, "exp step s after the key") if k in x))
+            out.append(f"{h}: " + ", ".join(f"{k} {x[k]}" for k in ("minutes", "s left out", "cases", *ROWS, *MOVES, "exp step s after the key") if k in x))
     c, n, m = verdict(on, off, FON)
     n2, m2 = verdict(on, off, FON, False)[1:]
     out.append(f"the walk through the last kill shows: {c}{'' if off else ' (no --off given: hunt 2 only)'} | inside: {n} of {m} (with other players on the map {n2} of {m2})")

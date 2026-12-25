@@ -84,6 +84,8 @@ def table(a, rows) -> None:
             print("   {:40s} {:.2f} [{:.2f}-{:.2f}]".format(k, *np.array(EX.span(v, k))[[1, 0, 2]]))
         for k in ("the most failures of one link", "longest stay on small steps, s"):
             print(f"   {k}: at most {max(x[k] for x in v)}")
+        for k in (x for x in EX.MOVES if x in v[0]):
+            print("   {:40s} {:.3f} [{:.3f}-{:.3f}]".format(k, *np.array(EX.span(v, k))[[1, 0, 2]]))
         print(f"   five long floors with a kill in {sum(x['long floors with a kill'] >= 5 for x in v)}; the other rows missed: {[(x['of'], misses(x)) for x in rows if misses(x)]}")
     elif a.mode == "marks":
         print(f"{len(rows)} stays of {a.seconds:.0f} s: gate rows passed in {sum(not misses(x) for x in rows)}; times off the marks a stay {len(off) / len(rows):.2f}, the longest way "

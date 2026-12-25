@@ -50,7 +50,8 @@ OUT = WORK / "movement-plan" / "I0"
 LIB = OUT / "lib"
 CARD = {"K1": "20261222_163004_card#0", "K2": "20261222_173034_card#0", "K3": "20261222_205124_card#0",
         "K4": "20261222_230306_card#0", "N5": "20261222_235309_card#0",
-        "H2": "20261224_094232_card#0"}          # MV-1's hunt 2: the BOT's play (utility brain), Neuralz on N5's map
+        "H2": "20261224_094232_card#0",          # MV-1's hunt 2: the BOT's play (utility brain), Neuralz on N5's map
+        "A1": "20261225_092856_card#0", "A2": "20261225_094537_card#0"}        # Q8: Ant Tunnel IV, platform mode / roamed
 # N5 is another character: Neuralz, a thief (Lucky Seven 9: 10 MP; the claw's attack speed 5, no Booster; Nimble Feet on
 # `home`, 30 s, takes Haste's place in every library: C.buff["haste"], cap.facts(("Haste",)))
 THIEF = {"N5": dict(cost=10, tier=5, haste_key="home", haste="Nimble Feet", haste_s=30.0, reach=250, plain="q")}
