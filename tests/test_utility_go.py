@@ -190,14 +190,14 @@ def test_standing_where_our_tag_is_hidden_we_walk_back_out_the_way_we_came():
             r.tick(1, 500, seen=False, **kw)
             out += [(r.t, a.side) for a in r.acts if isinstance(a, Walk)]
         return out
-    for vx, back in ((-150.0, 1), (150.0, -1)):
+    for vx, back, place in ((-150.0, 1, "stand"), (150.0, -1, "stand"), (-150.0, 1, "air")):      # (last seen in the air: still "air" to the tracker)
         r = Rig()
         for _ in range(20):
             r.tick(1, 500, vx=vx)
         r.c.walk, t0 = 0, r.t
-        w = walks(r, 2.5)
+        w = walks(r, 2.5, place=place, y=600.0)
         assert [q[1] for q in w] == [back] and 1.0 < w[0][0] - t0 < 2.2
-        w = walks(r, 12.0)                                      # still not out: the other way, once in some seconds
+        w = walks(r, 12.0, place=place, y=600.0)                                      # still not out: the other way, once in some seconds
         assert w and w[0][1] == -back and len(w) <= 4
         r.tick(1, 500, [(1, 1, 700)])                           # seen: as ever
         assert r.c.opts and r.does.isdisjoint({"out"})

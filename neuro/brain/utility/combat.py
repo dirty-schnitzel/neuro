@@ -1319,10 +1319,10 @@ class Combat(Goal):
         """Our tag has been hidden for longer than the model's place is good, and no way is under way: somebody has to walk us out of it. Back the way we
         came first - there we were seen -; not out after some seconds, the other way."""
         gone, c = self.where.model.hidden, self.cfg
-        if gone <= 0.0 or self.came is None:
+        if gone <= self.where.model.c.hidden_s or self.came is None:
             return False
         if self.out is None:
-            self.out = [s.t + max(0.0, self.where.model.c.hidden_s - gone) + self.hz.between(*c.out_s), 0]
+            self.out = [s.t + self.hz.between(*c.out_s), 0]
         if s.t < self.out[0]:
             return self.out[1] != 0
         self.out = [s.t + self.hz.between(*c.out_turn_s), -self.out[1] or -self.came or -s.facing or 1]
@@ -1497,6 +1497,8 @@ class Combat(Goal):
         if s.place == "air" and self.where is not None and s.view is not None and all(
                 o.data["do"] in ("linger", "approach") for o in self.opts):
             return False                        # (where to go is chosen on the ground)
+        if self.opts and self.opts[0].data["do"] == "out":
+            return True                         # (hidden: "air" is only where we were last seen)
         return not (s.place == "air" and s.t >= s.free_at)        # an air we did not plan (a knock-back, a fall;
                                                                   # the frame's place: its own time `t`)
 
