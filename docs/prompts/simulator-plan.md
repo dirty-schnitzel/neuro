@@ -22,6 +22,8 @@ about not working on the simulator. Now is the time to start planning". Older te
 11. **The same engine without visualization,** for light, fast experiments: "it can't be slower than today's simulator".
 12. **How it is built:** "the steps will be executed one after another by a manager session - it will take the decisions I
     usually take unless of utmost critical importance that really needs my eye".
+13. **Part of this project:** "it should integrate into this project as a part of the plan". So the integration is steps of
+    this plan with gates of their own, not something left for afterwards.
 
 ## Where to work
 Branch `sim-plan` off `movement-build`, in its own worktree. It has no `.venv` (run the main folder's
@@ -100,6 +102,16 @@ Anything else the session needs from the user is asked in one message, before me
   rewrite, with the old and the new one compared run by run before the old one is deleted.
 - **When it may replace today's simulator.** PLAN-movement's MV-3, MV-4 and MV-5 are gated on the one in `tests/`. Their
   numbers must not move under them.
+- **The integration (requirement 13), step by step.** The proposal to check and complete:
+  - it starts like everything else here, as a `python -m neuro` command, with the app and the run without a picture behind it;
+  - one source for each thing: the characters from `profiles/`, their numbers from the facts registry, settings in `config.py`, maps
+    and sprites from `assets/`. A character edited in the menu is a copy; the real profile is never overwritten;
+  - the real brain and Motor play in it unchanged, so a change to them can be tried here first, then live;
+  - a simulated run writes the same run folder as a hunt (`sim_exam.py` already does), so the exam, the livemap, the dashboard's
+    replayer and the `run-analyst` agent read it. It is marked as simulated and never filed among the real recordings;
+  - the dashboard: what the app shares with `neuro/dash/`, and whether it opens from there;
+  - it becomes the ONE simulator: the other plans' gates move to it, then `tests/arena*.py` and what is left of `nav/sim.py` are deleted;
+  - its tests run in the project's suite, and CLAUDE.md's commands and code map get their lines.
 - The layers and what each may import: rules, world, policy (user, brain, a later model), observation, renderer, app. Without
   visualization nothing of Qt or of the renderer is loaded.
 - The environment's settings in one place, saved with every result: map, character, fill, spawn rate, the mobs' speed, HP, EXP and
