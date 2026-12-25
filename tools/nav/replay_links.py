@@ -3,6 +3,7 @@ against the net built with the recorded character's facts. No game, no GPU.
 
     python tools/nav/replay_links.py links|prices|takeoff|all CAPTURE [...] [--part 0-0.5] [--out FILE.json] [--list]
     python tools/nav/replay_links.py fit                          the hand's constants on REF's first half -> styles/user.move.json (M8)
+    python tools/nav/replay_links.py takes [REF K1]               how the user takes off, for the mover -> the same file (M8: REF and K1 alone)
     python tools/nav/replay_links.py pool FILE.json [...]         the gate's rows, pooled over the captures of those files
     python tools/nav/replay_links.py ways                         the five maps with every character's facts: a way between all grounds with
                                                                   spawn points; the seconds a rebuild takes
@@ -23,11 +24,15 @@ nodes that a walk joins) is no move between grounds and is left out; so is a thr
   prices    the price of the whole move from the user's take-off (the capture's key delay once + hand + flight + climb + hand ...) against its seconds, from
             the commitment (the key; of a double tap the one that made the move; a fall: the last frame on the floor, no delay) to the first
             standing frame; out at a rope's top by the FEET, not the tracker's label. A move with a rest (2 s with no play key) is left out
+  takes     what the mover draws from ("Decisions in force", 2026-12-24): a rope [seconds of walk before the window's last good point, the up key s after
+            the jump key]; a jump up, a jump off or across: the share of the window, 0 = the end walked to first; a drop [its share, the down key s from
+            the jump key, held s]; a leap: its share from the rope's top, the side key's lead, when the climb key comes up from the jump key
   takeoff   where in the link's window the user takes off, 0 = the end walked to first, 1 = the far one: p10 / p50 / p90 by kind
 """
 import argparse
 import collections
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -270,6 +275,41 @@ def takeoff(r: Rec, span=None, listed=False) -> dict:
     return dict(out)
 
 
+def takes(r: Rec, span=None) -> dict:
+    """The take-offs and the keys about them, one by one (the module's text, `takes`)."""
+    out = {"grab": [], "jump up": [], "jump off or across": [], "drop": [], "leap": {"share": [], "side_s": [], "up_s": [], "down_s": []}}
+    pr = {k: sorted(r.u.pr.get(k, ())) for k in ("up", "down", "left", "right")}
+    for s, z in r.moves_between(span or (0.0, 1.0))[0]:
+        kind, jk = z["kind"], s["jk"]
+        if kind not in WINDOWED or jk is None:
+            continue
+        n = r.net(s["haste"])
+        k = n.find(kind, z["node"], z["x"], z["side"], s["dst"], z["v"], NEAR)
+        if k is None:
+            continue
+        lo, hi = n.window(k, z["v"])
+        a = min(max((z["x"] - lo) / (hi - lo), 0.0), 1.0)
+        a = round(1 - a if z["side"] < 0 and kind != "leap" else a, 4)
+        if kind == "grab" and z["side"]:
+            up = [d for d, u in pr["up"] if u > jk + 0.02 and d < s["t1"]]
+            if up:
+                back = hi - z["x"] if z["side"] > 0 else z["x"] - lo
+                out["grab"].append([round(back / n.motion.walk, 4), round(up[-1] - jk, 4)])
+        elif kind == "jump" and z["side"]:
+            out["jump up" if s["y1"] - s["y0"] < -4 else "jump off or across"].append(a)
+        elif kind == "drop":
+            dn = [(d, u) for d, u in pr["down"] if u > jk and d < jk]
+            if dn:
+                out["drop"].append([a, round(dn[-1][0] - jk, 4), round(dn[-1][1] - dn[-1][0], 4)])
+        elif kind == "leap" and z["side"]:
+            q = out["leap"]
+            q["share"].append(a)
+            q["side_s"] += [round(jk - d, 4) for d, u in pr["left" if z["side"] < 0 else "right"] if d < jk < u and jk - d < 1.0][-1:]
+            q["up_s"] += [round(u - jk, 4) for d, u in pr["up"] if d < jk < u][-1:] if s["dst"] > 0 else []
+            q["down_s"] += [round(u - jk, 4) for d, u in pr["down"] if jk - 0.7 < u < jk][-1:]
+    return out
+
+
 WHAT = dict(links=links, prices=prices, takeoff=takeoff)
 
 
@@ -304,11 +344,21 @@ def fit(r: Rec | None = None) -> dict:
     return dict(hand_s={k: round(x, 4) for k, x in sorted(out.items())}, fitted=dict(by="tools/nav/replay_links.py fit", on="REF, its first half", its_key_delay_s=round(r.lag, 4), spread=say))
 
 
-def write_style(d: dict, name="user") -> Path:
+def write_style(d: dict, name="user", part="links") -> Path:
     f = STYLES / f"{name}.move.json"
     was = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"v": 1, "name": name}
-    f.write_text(json.dumps({**was, "links": d}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    text = json.dumps({**was, part: d}, indent=1)
+    text = re.sub(r"\[[^{}]*?\](?=,?\n +[\"}])", lambda m: re.sub(r"\s+", " ", m[0]).replace("[ ", "[").replace(" ]", "]"), text)      # (a list: one line)
+    f.write_text(text + "\n", encoding="utf-8", newline="\n")
     return f
+
+
+def merged(parts: list) -> dict:
+    """The take-offs of several captures as one description, sorted."""
+    out = {}
+    for k, v in parts[0].items():
+        out[k] = {q: sorted(x for p in parts for x in p[k][q]) for q in v} if isinstance(v, dict) else sorted(x for p in parts for x in p[k])
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------- the gate's rows
@@ -467,7 +517,7 @@ def tick(passes: int = 40) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=[*WHAT, "all", "fit", "pool", "ways", "tick"])
+    ap.add_argument("what", choices=[*WHAT, "all", "fit", "takes", "pool", "ways", "tick"])
     ap.add_argument("captures", nargs="*")
     ap.add_argument("--part", default=None)
     ap.add_argument("--out", type=Path, default=None)
@@ -476,6 +526,12 @@ def main(argv=None):
     if a.what == "fit":
         d = fit()
         print(json.dumps(d, indent=1), "\n->", write_style(d))
+        return d
+    if a.what == "takes":
+        names = a.captures or ["REF", "K1"]
+        d = merged([takes(Rec(c, hand())) for c in names])
+        d["fitted"] = dict(by="tools/nav/replay_links.py takes", on=names)
+        print({k: len(v) for k, v in d.items() if isinstance(v, list)}, {k: len(v) for k, v in d["leap"].items()}, "->", write_style(d, part="takeoff"))
         return d
     if a.what == "pool":
         res = {}

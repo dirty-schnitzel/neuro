@@ -187,3 +187,31 @@ def test_the_style_file_holds_a_constant_for_every_kind():
     from neuro.nav.links import KINDS, hand
     h = hand()
     assert set(h) == set(KINDS) and all(-0.1 < v < 0.4 for v in h.values())
+
+
+def test_the_take_offs_of_the_style_a_rope_in_seconds_before_the_windows_last_point_with_its_up_key_the_others_by_their_share():
+    p, press = Play(), {"up": [], "down": [], "left": [], "right": [], "shift": []}
+    k = next(k for k in p.net.links if (k.kind, k.src, k.dst, k.side) == ("grab", 1, -1, 1))
+    j = next(k for k in p.net.links if (k.kind, k.src, k.dst, k.side) == ("jump", 1, 2, 1))
+    d = next(k for k in p.net.links if (k.kind, k.src, k.dst) == ("drop", 2, 1))
+    for i in range(8):
+        a = p.step("grab", 1, k.hi - 10 - 5 * i, 1)
+        p.move(a, p.step("top", -1, 101.0, t0=a["t1"] + 1.0))
+        press["up"].append((a["jk"] + 0.05 + 0.01 * i, a["t1"] + 1.0))
+        p.move(p.step("jump", 1, j.lo + 0.1 * (i + 1) * (j.hi - j.lo), 1))
+        b = p.step("drop", 2, d.lo + 0.1 * (i + 1) * (d.hi - d.lo))
+        p.move(b)
+        press["down"].append((b["jk"] - 0.1, b["jk"] + 0.2))
+        a = p.step("down", 4, 505.0)
+        p.move(a, p.step("leap", -1, 150.0, -1, 0.0, t0=a["t1"] + (150.0 - a["y1"]) / M.climb))
+        leap = p.steps[-1]
+        press["down"].append((a["t0"], leap["jk"] - 0.2))
+        press["left"].append((leap["jk"] - 0.15, leap["jk"] + 0.4))
+    r = p.rec()
+    r.u.pr = press
+    q = RL.takes(r)
+    assert [x[0] * M.walk for x in q["grab"]] == pytest.approx([10 + 5 * i for i in range(8)], abs=0.2)
+    assert [x[1] for x in q["grab"]] == pytest.approx([0.05 + 0.01 * i for i in range(8)], abs=2e-3)
+    assert q["jump up"] == pytest.approx([0.1 * (i + 1) for i in range(8)], abs=2e-3)
+    assert [x[0] for x in q["drop"]] == pytest.approx([0.1 * (i + 1) for i in range(8)], abs=2e-3) and q["drop"][0][1:] == pytest.approx([-0.1, 0.3], abs=1e-3)
+    assert q["leap"]["side_s"] == pytest.approx([0.15] * 8, abs=1e-3) and q["leap"]["down_s"] == pytest.approx([-0.2] * 8, abs=1e-3) and len(q["leap"]["share"]) == 8
