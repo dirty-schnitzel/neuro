@@ -4304,7 +4304,7 @@ Filed 2026-12-22: moved word for word to `docs/plans/utility/step-3a.md` (19 lin
 - **Found, not fixed:** after a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over (`card/hunt.py`).
 
 ### Step 5, the build (2026-12-24 / 25): BUILT; every offline row MET but one, read by the letter: kills a minute of play on Henesys Hunting Ground II +5.8 % (the row: within 5 %), accepted by the user 2026-12-25; the live part waits for MV-3's session
-Branch `rest-build` (off `movement-build` f50c1be), pushed, ready to be merged there: f0654ab the places, 2a0cc49 the bank, e4ed673 the goal and the climb, 6603db2 the limit and
+Branch `rest-build` (off `movement-build` f50c1be), merged there 2026-12-25 (fb7634b), then deleted with its worktree on the user's word: f0654ab the places, 2a0cc49 the bank, e4ed673 the goal and the climb, 6603db2 the limit and
 the exit, 7d5f5eb Dark Sight, 0ab9306 and 4e285a6 what a re-read and the rule-by-rule checks found, 5b5a8e5 the gate's last, 76695ab the limit made one hunt's (2026-12-25). `way.py`, `moves.py`, `travel.py`, `navmap.py`: not touched.
 Outputs: `F:\dev\maple-corpus\work\utility-plan\step5\` (`final\` the gate's runs, `sim\` an earlier build's and the runs without rests, `same\`, `h2.json`, `after.json`, `pick.json`).
 
