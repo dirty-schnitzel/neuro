@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-25 09:10
+- **Updated:** 2026-12-25 10:00
 - **Now:** MV-3 (the new mover, the next live run) waits to start; `rest-build` (PLAN-utility's step 5) is merged here (fb7634b)
 - **Running:** nobody
-- **Waiting on the user:** 1. start MV-3 2. label MV-1's fourteen clips (no gate) 3. footage: Beeperz on Ant Tunnel IV, 20 min (Q8): needed before MV-4, best before MV-3 grades the take-offs 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
+- **Waiting on the user:** 1. start MV-3 2. label MV-1's fourteen clips (`...\movement-plan\mv1\clips\`; no gate) 3. delete the merged `rest-build` worktree and branch? (its `assets/scene` is a junction to the main folder's: take that away first) 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
 - **Blocked by:** nothing
 - **Needs:** MV-3's live run: the second PC, the capture card, Neuralz on Henesys Hunting Ground II, the user watching
 - **Next:** MV-3 (Opus, xhigh; "Session prompts"), then MV-4 (Opus, high)
-- **Touches other plans:** PLAN-utility (step 5, Rest: merged here, its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (`pet-tag` is merged here; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
+- **Touches other plans:** PLAN-utility (step 5, Rest: merged here, for its manager to close; its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (our tag lost on a ladder), PLAN-motor (DONE; new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2 (reports: `docs/plans/movement/`)
 <!-- /status -->
 
@@ -81,7 +81,7 @@
 - **Q6. The damage a cast fell since November: ANSWERED** ("this is due to changing to a lower level Claw with lower speed - to match the attack speed of all higher level claws, it was done by me on purpose and added bonus the recordings are clearly 1, 2 or 3 hit kills"). It bears on nothing in this plan (the blows a kill are measured per kind by the run).
 - **Q7. Three game facts: ANSWERED** ("Decisions in force", "Three game facts", with the user's words and the two sheets). For the link builder and the body model: no drop link from a floor the client marks `forbidFallDown`; a ramp's low end that stands above the floor is a jump, never a walk link; no wait is planned before an up-grab after a leap off a rope (the user's word - the first live case is logged). A note for a later try: Transfer Area's floor 161 at x 569 is the ladder's own x, where DOWN may just grab the ladder.
 - **Q8. More footage: ANSWERED** ("all accepted except the 2nd person, clarify when they should be given"; "quiet channel lets drop it"); cut by the amendment to one recording that is needed:
-  - **Beeperz on Ant Tunnel IV, 10 min roaming and 10 min on the marks (nodes 194 and 231) the same evening: before MV-4 starts** (its idle moves are measured on recordings first) - stay or leave, measured instead of simulated.
+  - **IN (2026-12-25): Beeperz on Ant Tunnel IV through the card, one morning, level 34, 0 frames dropped, no kept replay yet.** Platform mode: `20261225_092856_card#0`, 10.6 min (the chat is open at the start, still at 3:57 and no longer at 5:17: cut it out or mask it, as on K4). Roam: `20261225_094537_card#0`, 10.1 min (the stars had run out by its last frame). Labelled only "farming": which is which is the user's word. Other hunters are on the map in both. For: stay or leave, measured instead of simulated; MV-4's idle moves; in MV-3 the clean test of the rope's take-off unit - graded, never fitted on.
   - Optional: Neuralz on Henesys Hunting Ground II, 15-25 min of roaming on any day after 2026-12-22 (`python -m neuro record --card --label movement-plan --label roam`): the character's day-to-day change.
   - Dropped with the amendment: one host and one card recording of the same map on one day.
   - Dropped by the user: another person's farming; 5 minutes alone on a quiet channel killing nothing.
@@ -380,11 +380,13 @@ changes of side after a last kill must fall (section 3's price). The style's tak
 (M8): a rope by the distance back from the window's last good point, kept as seconds of walk; every other kind by its
 share of the window ("Decisions in force"). The mover takes a rope and a height as a goal, ends there still, and passes
 PLAN-utility step 5's tests: it replaces `rest.Hang` (made in `Rest.ask`), the check is tests/test_utility_rest.py. Tests
-first, each seen failing.
+first, each seen failing. Run suites and seeds in independent parts, at most 4 at once: tests/test_card_*.py alone take 9
+minutes in one part, so split them by file; real-time tests that fail under load are run again alone.
 
 The gate in its order: tests; the simulator (every kind of link, then new against old on Line 1, the old side from the
-last commit before yours); the take-off's spread (Q8's recording of Ant Tunnel IV among the graded ones if it is in the
-bank: it is the clean test of the rope's unit; grade it, never fit on it); the forecast of the live runs written into the
+last commit before yours); the take-off's spread (Q8's two recordings of Ant Tunnel IV among the graded ones: the
+clean test of the rope's unit, never fitted on; first make their kept replays with tools/perc/card/carddump.py `stay`,
+the tag profiles/Beeperz_tag.npy, one at a time, the GPU free); the forecast of the live runs written into the
 plan; then live, the user watching: Neuralz on Henesys Hunting Ground II, 3 minutes with the model only logging, then
 ROAM 15. Then ask the user for Beeperz on Line 1, roam, 20 minutes (without their word Neuralz 15 more). These hunts run
 with --no-rest. Right after Neuralz's hunts, PLAN-utility step 5's two (its "Step 5", home utility-build):
@@ -397,8 +399,8 @@ plan. Numbers into the plan under "Step MV-3"; commit PLAN-movement.md alone; th
 yours. End with the handoff skill.
 ```
 ```text
-Movement, step MV-4 (holding the ground and the idle moves; Opus, high). Needs MV-3 closed and Beeperz's recording on
-Ant Tunnel IV (Q8). Worktree movement-build. Read PLAN-movement.md: the status block, "Decisions in force", "Words",
+Movement, step MV-4 (holding the ground and the idle moves; Opus, high). Needs MV-3 closed; Beeperz's recordings on
+Ant Tunnel IV are in (Q8). Worktree movement-build. Read PLAN-movement.md: the status block, "Decisions in force", "Words",
 V5-V7, the stop rules (M9), "The amendment of 2026-12-23" (MV-4's line in section 8), MV-4's row, and in the evidence
 "S", K3's and K4's S bullets, K4's A and D bullets (what the user does with nothing to shoot) and N5's S;
 PLAN-utility.md B5, B6; PLAN-damage.md's status block. Two parts: (c) the habit's new key, with PLAN-utility's manager,
@@ -424,7 +426,7 @@ stop. Any other gate missed: stop with the numbers - no tuning in this step.
 ```
 
 ## Footage asked of the user
-One recording: Beeperz on Ant Tunnel IV, 10 minutes roaming and 10 on the marks (nodes 194 and 231), the same evening, before MV-4 ("The user's answers", Q8). Neuralz's on Henesys Hunting Ground II is optional.
+Nothing is owed: Beeperz's two on Ant Tunnel IV are in ("The user's answers", Q8). Neuralz's on Henesys Hunting Ground II is optional.
 
 ## Evidence 1: what was measured on the host recordings (2026-12-22; no game, no GPU)
 Captures: **REF** `20261210_103325_2#0` (Line 1 <Area 1>, Beeperz, 80.9 min, Steel Titans, Haste and Claw Booster each up 74 % of the play time); **M1** `20261126_200826_2#0`, **M2** `20261126_202434_4#0` (Ant Tunnel IV, 7.6 / 6.5 min, Meba); **M3** `20261127_235920_1#2` (Murky Swamp II); **JJ2** `20261210_001917_1#0`; the spearman's **R2** `20261121_000219_2#0`, **R3** `20261120_235747_1#0` (Line 1, the map only). The bank holds no Beeperz footage newer than 2026-12-10. Method, definitions and every table: each script's docstring and the JSON beside it. "Outside rests" = without stretches of 2 s or more with no play key.
