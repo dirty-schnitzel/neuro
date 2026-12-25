@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-25 10:35
+- **Updated:** 2026-12-25 11:00
 - **Now:** MV-3 (the new mover) running: its code is being written (`neuro/brain/utility/mover.py`)
 - **Running:** the MV-3 executor in `movement-build` since 2026-12-25
 - **Waiting on the user:** 1. what gave the bot away in clips 03, 04, 06, 07, 12-14, and what looked like a bot in 01 and 02 (for MV-3, MV-4) 2. footage, before MV-3's extra clips: Neuralz on Henesys Hunting Ground II, 15 min of roaming WITHOUT looting (`record --card --label movement-plan --label roam`) 3. delete the merged `rest-build` worktree and branch? (its `assets/scene` is a junction to the main folder's: take that away first) 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
 - **Blocked by:** nothing
 - **Needs:** MV-3's live run: the second PC, the capture card, Neuralz on Henesys Hunting Ground II, the user watching
 - **Next:** MV-4 (Opus, high; "Session prompts")
-- **Touches other plans:** PLAN-utility (step 5, Rest: merged here, for its manager to close; its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (our tag lost on a ladder), PLAN-motor (DONE; new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
+- **Touches other plans:** the simulator's plan to come (the user, 2026-12-25; `docs/prompts/simulator-plan.md`): `tests/arena*.py` stay as they are until MV-5 is closed; PLAN-utility (step 5, Rest: merged here, for its manager to close; its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (our tag lost on a ladder), PLAN-motor (DONE; new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2 (reports: `docs/plans/movement/`)
 <!-- /status -->
 

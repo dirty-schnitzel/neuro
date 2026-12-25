@@ -1,0 +1,149 @@
+# Plan session: the simulator - one engine for play, experiments and, later, training (Fable, max)
+
+You review the simulator we have, measure and prototype, then write PLAN-simulator.md: PROPOSED until the user's OK,
+nothing built in `neuro/`. The user cancelled the rule "no simulator engine now" on 2026-12-25: "I want to cancel my rule
+about not working on the simulator. Now is the time to start planning". Older texts that still say otherwise (HANDOFF.md
+"Parked", HISTORY.md, docstrings) are out of date on this point.
+
+## The requirements (the user, 2026-12-25)
+1. **Start from what exists:** "review the existing simulator in this branch, it was already improved and maybe can be
+   improved even further".
+2. **Training later:** it "should also be able to be used to train AI models down the line".
+3. **A full app:** "with UI, visualization and control over the experiments, and recording videos of them".
+4. **Control over the environment:** choose the map; change the character "and all of its skill gameplay mobility should
+   come with it"; change the spawn rate; change the mobs' speeds and attributes; "and more, basically controlling the
+   environment".
+5. **Playable:** "openable, playable with default keybinds (take beeperz keys) and the game sprites".
+6. **One map at a time:** the world map is not rebuilt, "the simulator opens per map".
+7. **Videos** of experiments, "at various speeds".
+8. **UI:** "an overlay with menu to change controls, maps, character and run experiments".
+9. **No loot.**
+10. **Results:** kills, EXP an hour and the things simulators usually track: "compile a good starting list".
+11. **The same engine without visualization,** for light, fast experiments: "it can't be slower than today's simulator".
+12. **How it is built:** "the steps will be executed one after another by a manager session - it will take the decisions I
+    usually take unless of utmost critical importance that really needs my eye".
+
+## Where to work
+Branch `sim-plan` off `movement-build`, in its own worktree. It has no `.venv` (run the main folder's
+`.venv\Scripts\python.exe`) and needs `assets/scene` linked in from the main folder. PLAN-movement's step MV-3 is running in
+`movement-build`: do not touch that worktree. Never read a plan whole.
+
+## Read
+- The simulator: `tests/arena.py` (one floor), `tests/arena_floors.py` (a whole map), their docstrings first; `tests/world/`;
+  `neuro/nav/body.py`, `links.py`, `camera.py`; `nav/sim.py` (the old one: who still uses it?); on `movement-build`,
+  `tests/mover_world.py` (MV-3's, being written).
+- Its tools: `tools/brain/sim_forecast.py`, `sim_exam.py`, `sim_clocks.py`, `mob_census.py`, `world_blows.py`.
+- `docs/plans/movement/step-MV-2-1.md` whole: how the simulator was corrected, its exam, its weak spots.
+- PLAN-movement.md: the status block, "Decisions in force", the stop rules, "The amendment of 2026-12-23" sections 4, 8 and
+  9, evidence "C" (comparing policies offline: NOT PROVEN) and "B again" (how mobs come back).
+- `docs/game_rules.md`; `docs/state_model.md` (the state a tracker, an engine and a model share); `.claude/rules/gamedata.md`.
+- For the picture: `neuro/scene.py`, PLAN-livemap.md section 2 and `tools/livemap/proto.py` (the map and the mobs drawn from
+  the client's assets), `assets/README.md`. For the app: `neuro/dash/` (PySide6; its lessons are in PLAN-dashboard.md).
+- `neuro/profile.py`, `neuro/track/facts.py`, `profiles/`: what a character is.
+
+## What is known (check a number before the design rests on it)
+- Today's simulator is a test fixture under `tests/`. It runs the real brain and Motor on a fake clock in a world of measured
+  rules: our body, spawn rounds, the mobs' walks, blows a kill, touches, the game's camera, the card's delay. About 40
+  files import it.
+- Its docs give about a minute for a 15-minute run with the brain in. How much of that is the world and how much the brain
+  has not been written down.
+- It passed its exam on 2026-12-24 at the least the rule takes: 7 of 10 measures of one live hunt (8 of 10 on a second).
+  Known weak: too many floor changes (13.9 a minute, live 10.9); casts a kill too low; the map's fill is an input taken from
+  a census, and why a real map holds fewer mobs than the formula is NOT KNOWN; no other players.
+- **Its EXP and kills an hour have never been shown to match the game's.** PLAN-movement's M1 and PLAN-utility's rule 9
+  forbid reporting them as results. Requirement 10 needs exactly these numbers.
+- The assets hold 396 maps, 243 of them with mobs, and 245 rendered scenes; mobs have their sprites, HP, EXP, speed and
+  damage. The player has one fixed sprite (`tools/livemap/player.png`): whether the client export holds enough for a moving
+  character, the stars and the skills' effects is to be checked.
+- Characters with a profile: Beeperz, Neuralz and JenkinsJob2 throw stars; JenkinsJob is a spearman, whose attack the
+  simulator does not have.
+
+## Ask the user first, all together, before measuring
+1. **Loot:** requirement 9 says no loot, and the request also lists loot among the results. Proposed: no drops in the world and
+   no loot figure in the results. Right?
+2. **The characters of the first version:** the three star throwers only, or the spearman (melee) as well? Proposed: throwers
+   first, with a seam for melee.
+3. **"All of its skill gameplay mobility":** proposed reading: level, Speed and Jump, weapon, skill levels and every buff that
+   changes movement, reach or attack speed. Anything else, and should they be editable in the menu beyond the profiles?
+4. **Other players on the map:** wanted in the first version (they take mobs, which changes EXP an hour), or later?
+5. **Which three maps matter most,** for the validity tests? Proposed: Line 1 <Area 1>, Ant Tunnel IV, Henesys Hunting Ground II,
+   where recordings and live hunts exist.
+6. **The critical list** (requirement 12): the proposal is under "The manager's authority" below.
+
+## Measure and prototype (kept data and the simulator; no game)
+- **A. Review of today's simulator.** Every rule in it: measured, taken from v83 or meowdb, or made up; what is missing;
+  what is written twice; what ties it to `tests/`, to the brain and to star throwers. Rank the gaps by how much each moves
+  kills and EXP an hour.
+- **B. Speed.** The world's cost and the brain's cost per simulated second, one run and many at once, on a quiet PC. This is
+  the baseline of requirement 11, so state the exact command. Then what a world without the brain could reach, since
+  training needs that number, and whether one engine can serve both.
+- **C. Is it true?** Does the simulator give the EXP and kills an hour of recordings and live hunts nothing was fitted on?
+  Give the error by map and character, with its spread. If the user's own play is needed as the policy, say how it is
+  replayed. The outcome decides what the app may claim: an absolute number, a comparison between two settings, or neither.
+- **D. The picture.** A prototype window on one map: scene, mobs, player, stars, camera, at 60 frames a second; its CPU and GPU
+  cost; video written faster and slower than real time. Compare the graphics choices by numbers, PySide6 first since
+  it is already here.
+- **E. Playing it.** Beeperz's keys from his profile, the delay from key to picture, and what the user must feel to call it
+  right. Prepare a five-minute trial and ask the user to play it.
+- **F. The training seam.** The interface only: reset, step, seed, observation, action, end of an episode, many worlds at once.
+  Compare what the tracker can really see with what the engine knows.
+
+## The plan must decide, each with its evidence
+- Where the engine lives (a package under `neuro/`, not `tests/`) and how today's users move to it: correct in place or
+  rewrite, with the old and the new one compared run by run before the old one is deleted.
+- **When it may replace today's simulator.** PLAN-movement's MV-3, MV-4 and MV-5 are gated on the one in `tests/`. Their
+  numbers must not move under them.
+- The layers and what each may import: rules, world, policy (user, brain, a later model), observation, renderer, app. Without
+  visualization nothing of Qt or of the renderer is loaded.
+- The environment's settings in one place, saved with every result: map, character, fill, spawn rate, the mobs' speed, HP, EXP and
+  damage, the delays, the seed. Any run can be repeated from its file. A changed setting is marked as no longer the real
+  game's.
+- The starting list of results, each with its definition, reusing `sim_exam.py`'s where they exist. At least consider: kills,
+  EXP an hour, casts a kill, hits taken, HP and MP used, potions, deaths, time shooting / moving / waiting, floor changes, kills
+  by floor and kind, failed moves, distance, the spawn capacity used; each with its spread over the seeds.
+- What an experiment is: settings x seeds x length, a comparison of two, where it runs and how it is shown and exported.
+- How the simulator is kept true: an exam repeated after every change of a rule, on recordings not fitted on.
+- What stays out of the first version.
+
+## Constraints
+- A rule of the game comes from our footage, then meowdb, then v83 (`docs/game_rules.md`), with its source. NOT FOUND is
+  written, not filled with a guess.
+- No number of one character or one map in the code: profiles, the facts registry, the map's files.
+- The same seed and settings give the same run, with or without the picture.
+- No game keys in code. The app never sends a key to the real game or the key board, and cannot be mistaken for `neuro play`.
+- M1 and rule 9 stay in force for the other plans until this plan's validity gate (C) is met and the user says so.
+- "All AI and learning options are postponed until the utility brain is functional" (the user, 2026-11-29) still holds: plan
+  the seam (F), no training step.
+- It must not slow a live hunt: say what may run beside one.
+- Assets and videos stay on this PC and out of git.
+
+## The manager's authority (requirement 12)
+The plan has a section of this name, and it overrides the `manager` skill's "decide for the user" line for this plan only.
+The manager starts each step's executor itself, reads its report against the gate, decides, writes the decision with its reason
+and its evidence into the plan, and starts the next step. The user can read every decision later and reverse it.
+**Proposed critical list - only these stop and wait for the user:**
+- a requirement above cannot be met or would change;
+- the validity gate (C) fails, or a gate would be loosened to pass;
+- a step misses its gate twice;
+- anything that changes another plan's gates, numbers or branch, or merges outside this plan's own branch;
+- deleting recordings, results or code that others use;
+- anything that needs the real game, or the user at the keyboard.
+
+The user's trials (does it feel right, does it look right) are gathered into as few sittings as possible, and the plan names them
+in advance. Work goes on beside them where it can.
+
+## Output: PLAN-simulator.md
+- The status block and "Decisions in force" as claude_architecture.md section 10 has them; the measurements with method, sample
+  size and spread; the design; stop rules; the questions left for the user, each with a recommendation.
+- Steps that run ONE AFTER ANOTHER, each one executor session (Opus) with its effort, a gate the manager can check alone
+  from numbers, tests or a picture, and a prompt that stands on its own. An order in which the user has something to open
+  and play early. Every step keeps the speed gate.
+- The manager's section with the critical list, and the start line for the manager's session.
+- What it changes in other plans, listed for their managers; do not edit those plans.
+
+## How to work
+A measurement of three calls or more goes to a subagent (Opus or Sonnet, medium): the question, the data, what is ruled out,
+no expected answer; the report as text with method, sample, spread and "what surprised me". At most 4 worker processes at once,
+idle priority, one GPU job at a time: MV-3 is working on this PC, so take B's speed numbers when it is quiet. Scripts in
+`tools/sim/`, outputs in `F:\dev\maple-corpus\work\simulator-plan\`. Show the user A, B and C before writing the design. Commit and
+push on `sim-plan`, no Claude attribution. End with the `handoff` skill.
