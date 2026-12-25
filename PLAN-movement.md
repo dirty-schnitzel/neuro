@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-25 01:00
-- **Now:** MV-2 CLOSED (both sessions). MV-3 (the new mover, the next live run) waits for `rest-build` (PLAN-utility's step 5: built, its +5.8 % row ACCEPTED by the user 2026-12-25; a short session makes the hunt's limit one hunt's own)
+- **Updated:** 2026-12-25 09:10
+- **Now:** MV-3 (the new mover, the next live run) waits to start; `rest-build` (PLAN-utility's step 5) is merged here (fb7634b)
 - **Running:** nobody
-- **Waiting on the user:** 0. the short session on `rest-build` (the limit's clock) 1. label MV-1's fourteen clips (no gate) 2. footage: Beeperz on Ant Tunnel IV, 20 min (Q8): needed before MV-4, best before MV-3 grades the take-offs 3. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
-- **Blocked by:** MV-3: that session, then `rest-build` merged here
-- **Needs:** nothing now; MV-3's live run: the second PC, the capture card, Neuralz on Henesys Hunting Ground II, the user watching
-- **Next:** MV-3 (Opus, xhigh; "Session prompts")
-- **Touches other plans:** PLAN-utility (step 5, Rest: merged here before MV-3, its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (`pet-tag` is merged here; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
+- **Waiting on the user:** 1. start MV-3 2. label MV-1's fourteen clips (no gate) 3. footage: Beeperz on Ant Tunnel IV, 20 min (Q8): needed before MV-4, best before MV-3 grades the take-offs 4. later, at each step: the word for Beeperz in MV-3, MV-4, MV-5
+- **Blocked by:** nothing
+- **Needs:** MV-3's live run: the second PC, the capture card, Neuralz on Henesys Hunting Ground II, the user watching
+- **Next:** MV-3 (Opus, xhigh; "Session prompts"), then MV-4 (Opus, high)
+- **Touches other plans:** PLAN-utility (step 5, Rest: merged here, its live minutes in MV-3's session; Combat's one-floor references are new: "Decisions in force"; B3 / B5 / B6), PLAN-tracker (`pet-tag` is merged here; our tag lost on a ladder), PLAN-motor (new gestures, `motor.Expect`'s rules), PLAN-card-hunt (the card's rate drifts), PLAN-dashboard step 9; `docs/game_rules.md`
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2 (reports: `docs/plans/movement/`)
 <!-- /status -->
 
@@ -21,7 +21,7 @@
 - **MV-2's first session is CLOSED (2026-12-24; `docs/plans/movement/step-MV-2-1.md`).** What binds: Combat's one-floor references are now **0.972 / 0.216 / 0.218** touches a kill (JenkinsJob2, the reference, the final state). A run's map fill is an input, from a census (`tools/brain/mob_census.py`; hunts 1 and 2: 13 and 12, the formula 15). `review\final\` is not run any more: `tools/brain/sim_forecast.py`, `sim_exam.py`, `sim_clocks.py`. **Weak spots of the simulator, to remember when a gate rests on it:** the bot changes floors too often in it (13.9 a minute, hunt 2 10.9); and with the game's camera in, the OLD mover fails some runs of MV-1's gate (Neuralz 39 of 40, the others 63 of 66): to and fro before a running jump, drops deeper than 600 px. Those are the mover's, MV-3 replaces it.
 - **The simulator is PASSED (the user, 2026-12-24: "Count as passed").** Hunts 1 and 2 read again in MV-2's first session, each with its own census's fill: 6 of 10 at first, 7 of 10 (the least the rule takes) once its camera was the game's, measured. The 44 live minutes of the amendment's section 4 ("If it fails") do not come back; what a pass allows, and what it says nothing about: section 4. (Replaces "simulator not passed until mv-2" of the same day.)
 - **Down + jump does not work when the next floor is more than 600 px below (the user, 2026-12-24: "No doesnt work"; `docs/game_rules.md` A6):** no drop link that deep. The old mover's net has four on Ant Tunnel IV (313>363, 350>148, 231>16, 313>89).
-- **PLAN-utility's step 5 (Rest) was written again and APPROVED by the user on 2026-12-24, and changes this plan:** it runs after MV-2's first session, beside the second, on its own branch `rest-build`, merged here before MV-3; `linger` never hangs on a rope (a long hang is a rest: V6); the exam's reader leaves out looks whose goal is `rest`; MV-3's mover takes a rope and a height as a goal, ends there still with no key down, and passes step 5's tests; MV-3's and MV-4's gated hunts run with `--no-rest`, MV-5 with rests on; step 5's 12 live minutes run inside MV-3's live session; stop rule M5 does not count the way to a resting place.
+- **PLAN-utility's step 5 (Rest) was written again and APPROVED by the user on 2026-12-24, and changes this plan:** it runs after MV-2's first session, beside the second, on its own branch `rest-build`, merged here before MV-3; `linger` never hangs on a rope (a long hang is a rest: V6); the exam's reader leaves out looks whose goal is `rest`; MV-3's mover takes a rope and a height as a goal, ends there still with no key down, and passes step 5's tests; MV-3's and MV-4's gated hunts run with `--no-rest`, MV-5 with rests on; step 5's 12 live minutes run inside MV-3's live session; stop rule M5 does not count the way to a resting place. **Built and merged here 2026-12-25 (fb7634b);** its kills row on Henesys Hunting Ground II, +5.8 % with short test rests (within 5 %), ACCEPTED by the user ("I accept the result"); the hunt's limit is one hunt's own, from its F7 (the user, 2026-12-25).
 - **For later, outside these steps (the user, 2026-12-24):** our name tag lost on the ladder at the right end of floor 132 (the tracker's: hunt 2's recording, frames 11006 to about 15035); short stalls after landing on boxes and platforms by mistake ("I will refine it later"). For PLAN-card-hunt: the capture card sped up by itself to 62.65 frames a second between two hunts and the guard refused, rightly; the remedy is to replug its USB cable. The recording `20261224_102446_card` must not be used for timing.
 - **The amendment is ACCEPTED (the user, 2026-12-23: "all accepted", "You may write the amendment"), and with it MV-1's five arena misses.** It came from a second opinion on this plan; what binds is the section "The amendment of 2026-12-23" and the rows, stop rules and prompts below, already changed to it. What it changes in short: four repairs before the first live run; that run is also the simulator's exam, its forecast written down first; MV-2 without live minutes, in two sessions; MV-4 in two parts; MV-5 without the hour at likeness 0 and the two reported maps; 185 live minutes instead of 325. The reasons and the sixteen changed decisions one by one: `F:\dev\maple-corpus\work\movement-plan\review\AMENDMENT-movement.md`, section 6.
 - **APPROVED (the user, 2026-12-23: "Plan approved"), with the answers to Q1-Q8 ("The user's answers", below).** Accepted with it: the order with PLAN-utility's steps; at likeness 1 the bot follows the user's habit and may cost kills on empty maps (simulated, not proven); platform mode's EXP is reported, not gated.
@@ -361,8 +361,8 @@ Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-2-2.md` (5
 
 ## Session prompts (ready to paste, in the order they run; each ends with the `handoff` skill)
 ```text
-Movement, step MV-3 (the new mover; Opus, xhigh). Needs rest-build (PLAN-utility's step 5) finished and merged into
-movement-build. Worktree .claude/worktrees/movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
+Movement, step MV-3 (the new mover; Opus, xhigh). MV-2 is closed and rest-build (PLAN-utility's step 5) is merged in.
+Worktree .claude/worktrees/movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
 PLAN-motor is DONE and has no manager: the Motor's new gestures and motor.Expect's three rules (V10's last bullet) are
 yours, and your report here is their record.
 
