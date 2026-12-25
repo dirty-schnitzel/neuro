@@ -3,10 +3,11 @@
 # the plan session: the numbers move into `assets build` in the plan's own step.
 #   $env:DOTNET_ReadyToRun=0; pwsh -NoProfile -File tools\sim\client_equips.ps1 -Slots Weapon,Glove -Out F:\dev\maple-corpus\work\simulator-plan\client
 #   -Slots Stars: Item\Consume\0207.img (the throwing stars) and 0206.img (arrows)
-param([string]$Slots = 'Weapon', [string]$Out = 'F:\dev\maple-corpus\work\simulator-plan\client')
+param([string]$Slots = "Weapon", [string]$Out = "F:\dev\maple-corpus\work\simulator-plan\client", [string]$Data = "")
 $ErrorActionPreference = 'Stop'
 (Get-Process -Id $PID).PriorityClass = 'Idle'
 . "$PSScriptRoot\..\cwdata\load.ps1"
+if ($Data) { $D = $Data }                    # another copy of the Data folder (before a patch)
 function Open-Bms($p) {
   $f = [MapleLib.WzLib.WzFile]::new($p, [MapleLib.WzLib.WzMapleVersion]::BMS)
   $st = $f.ParseWzFile($null)
