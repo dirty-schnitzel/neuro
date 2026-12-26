@@ -241,11 +241,11 @@ def test_our_tag_is_hidden_where_the_recording_says_and_nowhere_on_a_map_without
     k = look(world(), tag_luck=random.Random(5))
     (cx, cy), (n, u) = max(k.cells.items(), key=lambda kv: kv[1][1] / kv[1][0])
     us, hid = {"x": 60.0 * cx + 30, "y": 60.0 * cy + 30, "place": "stand"}, 0
-    assert u / n >= L.STAYS
+    assert u / n >= 0.5
     for _ in range(200):
         k.cell, k.hidden = None, 0
         hid += k.tag_hidden(us)
-    assert hid > 0.9 * 200 * min(1.0, L.SEEN_X * u / n)
+    assert hid > 0.9 * 200 * min(1.0, 1.6 * u / n)
     k.cell, k.hidden = None, 0
     while not k.tag_hidden(us):
         k.cell = None
@@ -258,7 +258,7 @@ def test_our_tag_is_hidden_where_the_recording_says_and_nowhere_on_a_map_without
             i += 1
         runs.append(i)
     longest = max(k.seconds) * 30
-    assert 0.5 * L.SEEN_X * u / n < sum(i > 1 for i in runs) / 400 < 2.0 * L.SEEN_X * u / n and 0.6 * longest < max(runs) <= longest + 1
+    assert 0.7 * 1.6 * u / n < sum(i > 1 for i in runs) / 400 < 1.5 * 1.6 * u / n and 0.6 * longest < max(runs) <= longest + 1
     g = look(world(LINE1))
     assert not any(g.tag_hidden({"x": 60.0 * i, "y": 0.0, "place": "air"}) for i in range(600))
 
@@ -296,6 +296,17 @@ def test_our_place_is_the_trackers_from_whole_pixels_and_our_keys():
     assert 14 <= places["air"] <= 22 and places["stand"] == 150 - places["air"]                    # (one jump)
     first = facing.index(-1)
     assert facing[0] == 1 and (first / 30 - 3.0) == pytest.approx(0.067, abs=0.04)                  # the key's own word, as late as the picture
+
+
+def test_the_side_we_face_is_the_trackers_belief_from_our_keys():
+    """A walk key pressed inside a swing turns us at its end; the tracker says so at once, as late as its picture."""
+    h = Hand(world(fill=0), [(1.0, "attack", True), (1.05, "attack", False), (1.2, "left", True)])
+    seen, truth = [], []
+    for _ in range(60):
+        seen.append(h.see().us["facing"])
+        truth.append(h.k.w.facing)
+    a, b = seen.index(-1) / 30, truth.index(-1) / 30
+    assert 1.2 < a < 1.31 and b > 1.6 and set(seen[:36]) == {1}
 
 
 # ---- it only looks ----------------------------------------------------------------------------------------------------------

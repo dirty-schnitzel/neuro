@@ -193,6 +193,7 @@ def test_the_new_links_of_a_buff_come_1_5_s_of_the_runs_time_later_on_any_pc():
             at.setdefault("the fact", t)
         if nets.now.net.motion.walk > slow:
             at.setdefault("the links", t)
+    assert set(at) == {"the fact", "the links"}
     assert BUILT_S <= at["the links"] - at["the fact"] <= BUILT_S + 2 * FACTS_S + 2 / 30 and nets._thread is None       # (the brain asks once in FACTS_S)
     p.buffs.until["Haste"] = p.n / p.fps                                        # (over: the first ones are still there)
     for _ in range(round(FACTS_S * 30) + 2):
