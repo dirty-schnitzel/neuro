@@ -6,8 +6,7 @@ the map draws there, and what it draws in FRONT of us: so the hidden pixels are 
 
     o = Ourselves(tag picture, floors, dev, cfg.hidden)
     o.exact(t, tag, C, dot)                 every look whose tag was read whole: our motion, our layer, the dot's usual offset
-    if o.due(t, tag): o.learn(view, t, tag, C)      ... now and then what we look like is learned from it (on a thread: `run`): often in
-                                            the first minute, then a look every 5 s, for a pose that comes late
+    if o.due(t, tag): o.learn(view, t, tag, C)      ... now and then what we look like is learned from it (on a thread: `run`)
     o.find(view, t, C, dot)                 the tag not read -> (x, y, w, h, score, how) of the whole tag on the screen, or None
 
 WHAT WE LOOK LIKE is learned ONLY from looks whose tag was read whole, never from a place found here (it would drift onto the scenery):
@@ -226,7 +225,6 @@ class Ourselves:
         self.off = deque(maxlen=31)                      # the minimap's place - ours
         self.layer = self._on = None                     # our layer; the floor's layer under our feet on the last look
         self.next_t = self.learned_t = -1e9              # the next look to learn from, the last one
-        self.places, self.place = 0, None                # looks learned from, those at the same place counted once; the last one's place
         self.job = None                                  # the learning that runs on a thread
         self.up = (None, None)                           # the pictures on the device: (their arrays, tensors)
         self.last = None                                 # what the last `find` saw: for a tool
@@ -243,16 +241,13 @@ class Ourselves:
 
     def learn(self, view: View, t, tag, C, run=None) -> None:
         """What we look like, from this exact look. `run(fn, *args)` -> a future (an executor's submit); None: here and now. The next one soon
-        after a pose not known well yet, else later; seldom once `learn_first` places were learned from (config `learn_s`)."""
+        after a pose not known well yet, else later (config `learn_s`)."""
         if self.job is not None:
             self.job.result()                            # (`due`: it is done) an error in it is not lost
         p, x, y = self.pictures, tag[0] + tag[2] // 2, tag[1]
         got = view.cut(x - p.W // 2, y - p.H, p.W, p.H + self.h, self._our_layer(x + C[0], y + C[1]))
-        at = (x + C[0], y + C[1])
-        args = (*got, t, at)
-        if self.place is None or max(abs(at[0] - self.place[0]), abs(at[1] - self.place[1])) > 8:
-            self.places, self.place = self.places + 1, at
-        self.learned_t, self.next_t = t, t + self.c.learn_s[0 if self.places <= self.c.learn_first else 2]
+        args = (*got, t, (x + C[0], y + C[1]))
+        self.learned_t, self.next_t = t, t + self.c.learn_s[0]
         if run is None:
             self._learn(*args)
         else:
@@ -264,7 +259,7 @@ class Ourselves:
         self.law.learn(I[q], E[q], fl[q])
         p.learn(I[:p.H], E[:p.H], fl[:p.H], t, at)
         p.pack()
-        if self.law.n > 20 and self.places <= self.c.learn_first and p.now is not None and p.now.hits >= 6:
+        if self.law.n > 20 and p.now is not None and p.now.hits >= 6:
             self.next_t = t + self.c.learn_s[1]          # (a float written once: the main thread reads the old one or the new)
 
     # ---- our motion, our layer

@@ -161,9 +161,8 @@ class Hidden:
     body: tuple = (136, 104)        # px: the body's window above the tag (a throw moves the body 25 px beside its tag)
     near_look: tuple = (90, 0.07)   # px, s: the whole tag is looked for this far around a place at most this old, 220 px around any other (it
                                     # moves 26 px a look at most: 276,744 pairs of looks; 90 px reach 62, for a third of the time)
-    learn_s: tuple = (0.1, 0.4, 5.0)    # s: an exact look is learned from at most this often, this often while the pose is well known, and
-                                    # this often after the first `learn_first` looks, each at another place (a minute of play; standing
-    learn_first: int = 300          # about shows one pose and does not count): our gear does not change in a hunt
+    learn_s: tuple = (0.1, 0.4)     # s: an exact look is learned from at most this often, and this often while the pose is well known; all the
+                                    # hunt long (mostly in the first minute: K1's ladders 91.9 -> 86.5 % known, for 0.1 ms a look)
     learn_score: float = 0.8        # ... with this score (selfpos.find_self) at least
     same: tuple = (0.8, 0.6)        # a look is a picture known already: this share of the picture seen, this share of the look's body in it
     pictures: int = 80              # pictures kept, the unproven among them
