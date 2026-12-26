@@ -350,6 +350,18 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   Neuralz on 12-19: "Wore the same gear, potions HP should be Red Potion, mp Blue Potion"; JenkinsJob2 now: level 15. **To do, step 6's first small job:** `profiles/recorded/Neuralz-2026-12-19.toml` gets `worn` as on 12-22 and `[potions]`
   Red Potion / Blue Potion with the user's words, its refusal test follows; `JenkinsJob2.toml`'s level comment "NOT FOUND" becomes the user's answer. Still open: three looks nobody has compared, no step needs them.
 
+## Stop rules
+1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
+2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
+3. **The files named in "Decisions in force" are changed before step 11:** stop.
+4. **In the other plans** no kills or EXP an hour of the simulator counts as the game's until the validity gate is met and the user says so (M1, rule 9). The app itself shows them on every map (the user).
+5. **The app or the engine can press a key** in the game or on the board, or can be taken for `neuro play`: stop.
+6. **The same seed gives two different runs:** stop; nothing measured since then counts.
+7. **A rule fitted on a recording is graded on another.** A number refitted on what it is graded on is a stop.
+8. **Slower than today's simulator** beyond the measurement's spread is a stop; the manager's 10 % does not cover it.
+9. **Beside a live hunt** at most 2 workers run, at idle priority; no speed is measured, no window opens by itself (relaxed by the user, 2026-12-26: "Decisions in force").
+10. **Assets and videos never go into git.** At most 4 workers, idle priority, one job on the graphics card at a time.
+
 ## The manager's authority
 For this plan only, this section overrides the `manager` skill's "decide for the user" line (the user, 2026-12-25: "it will take the decisions I usually take unless of utmost critical importance that really needs my
 eye").
