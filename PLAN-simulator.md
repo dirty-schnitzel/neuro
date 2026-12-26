@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 17:54
+- **Updated:** 2026-12-26 19:59
 - **Now:** step 3 (the bot plays in it) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
 - **Running:** step 3's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
@@ -32,6 +32,9 @@
   settings are not the real game's. The exam (step 7) checks the simulator as a whole; it hands out no label by map.
 - **The steps run unattended** (the user, 2026-12-26: "I intended for this plan to run unattended via executors for each step in one manager session, with as few breaks as possible for questions, decisions and tests";
   "Write the 3 changes"): one sitting instead of two, after step 10; every test that needs the user or a lit screen moves to it; a critical point stops only the steps that depend on it.
+- **The quiet-PC rule is relaxed** (the user, 2026-12-26: "relax the quiet pc rule, we can run if there are sessions in parallel"; how the manager applies it): nothing waits because other sessions work on this PC. Workers: at most 4 at idle
+  priority, at most 2 while a live hunt runs. Speed is measured beside other sessions too, today's engine and the new one turn about so that the load meets both, the load written down; a limit in ms that is missed under load is measured again at
+  a lower load before it counts as missed. Only a speed measurement still waits for a live hunt to end: it takes the performance cores the hunt needs.
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
 - **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11** (PLAN-movement's status block: they stay as they
@@ -333,7 +336,7 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 6. **The same seed gives two different runs:** stop; nothing measured since then counts.
 7. **A rule fitted on a recording is graded on another.** A number refitted on what it is graded on is a stop.
 8. **Slower than today's simulator** beyond the measurement's spread is a stop; the manager's 10 % does not cover it.
-9. **Beside a live hunt** no worker runs, no speed is measured, no window opens by itself.
+9. **Beside a live hunt** at most 2 workers run, at idle priority; no speed is measured, no window opens by itself (relaxed by the user, 2026-12-26: "Decisions in force").
 10. **Assets and videos never go into git.** At most 4 workers, idle priority, one job on the graphics card at a time.
 
 ## The manager's authority
@@ -363,8 +366,8 @@ eye").
   3. Fifteen minutes of hunting for EXP on Line 1 as on a recording, with the game's own delay: the open row of the validity gate.
   4. The menu (another claw, another level), one experiment of two settings, one video: twenty minutes.
   What feels wrong becomes a repair step of its own, with a gate, before step 11.
-- **Nothing in this plan waits for an answer that the manager can give:** a finished step is followed by the next at once; its report to the user is the plan itself (the decisions, the accepted misses), readable at any time. While
-  another session's hunt or measurement runs, an executor waits with a cheap look every few minutes (as `tools/sim/b_quiet.py` does) and does not ask. After an interruption (a usage limit, a restart) `/manager PLAN-simulator.md` goes on
+- **Nothing in this plan waits for an answer that the manager can give:** a finished step is followed by the next at once; its report to the user is the plan itself (the decisions, the accepted misses), readable at any time. Other
+  sessions' work holds nothing up ("Decisions in force", the quiet-PC rule); for a speed measurement beside a live hunt an executor waits with a cheap look every few minutes and does not ask. After an interruption (a usage limit, a restart) `/manager PLAN-simulator.md` goes on
   from the status block.
 
 ## What it changes in other plans (for their managers; this plan does not edit them)
@@ -391,7 +394,7 @@ eye").
 - **Read in this plan:** "Decisions in force", "Words", "The design", your step's row, "Stop rules", and the evidence your prompt names; in `F:\dev\maple-corpus\work\simulator-plan\NOTES.md` only the sections it names.
   The prototypes in `tools/sim/` are the reference: read them, take what is right, import none of them into `neuro/`.
 - **How:** tests first, each seen failing; your area's tests (`tests/test_sim_*.py`), the whole suite only where your prompt says so, in parts side by side. At most 4 worker processes at idle priority; no job on the graphics
-  card; while `neuro play`, `serve`, `run`, `record` or `watch` runs: no worker, no speed measured, no window opened. No key names, no map's or character's numbers in the code. Rules of the game with their source in
+  card; while `neuro play`, `serve`, `run`, `record` or `watch` runs: at most 2 workers, no speed measured, no window opened; other sessions' work is no reason to wait. No key names, no map's or character's numbers in the code. Rules of the game with their source in
   `docs/game_rules.md`.
 - **Not touched before step 11:** `tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py`, `neuro/nav/sim.py`; no file in another worktree, ever.
 - **Git:** commits by topic on `sim-build`, pushed; subjects under 72 characters; no Claude attribution; never `git add -A`; no picture, no video, no asset.
