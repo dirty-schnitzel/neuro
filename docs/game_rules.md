@@ -1003,8 +1003,13 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   NOT FOUND.
 - **Natural recovery:** it is computed by the client, which reports "I healed N" to the server; CO only limits
   it: not more often than every 1.5 s, and HP at most 77 x the map's `recovery` x 1.5 per report
-  (`net/server/channel/handlers/HealOvertimeHandler.java:46-72`). HC does not implement it. **The amounts and
-  the period (standing, sitting, on a rope, with Improved HP Recovery): NOT FOUND** (question 19).
+  (`net/server/channel/handlers/HealOvertimeHandler.java:46-72`). HC does not implement it.
+  **Measured** (PLAN-simulator, evidence T, `tools/sim/t_regen.py`, `t_still.py`; levels 13 to 34 alike): **MP +3 every 10.02 s, always** (1,701 beats on
+  16 captures: walking, throwing, on a rope); **HP +10 every 10 s of standing still on the ground** (the first 10.5 s after the last step: N5 seven in a row),
+  never on a rope (0 in 1,505 s); a throw begins the ten seconds anew (one stand of K4, one of JenkinsJob2). Sitting on a chair +50 HP every 10 s (one sitting
+  of 50 s). With Improved HP Recovery: NOT FOUND.
+- **Recovery** (skill 1001): the client's text: 24 / 48 / 72 HP in 30 s, its `x` 4 / 8 / 12: `x` HP every 5 s (CO `client/Character.java:4493`, 5,000 ms). Not checked
+  on footage.
 - Field: map.json info `recovery` (2 maps, 2.0).
 - Ours: `config.py:62-63` drink at HP < 50 %, MP < 10 % - a policy, not a rule.
 
@@ -1265,7 +1270,7 @@ HC reads none of Physics.img (its constants are in `Physics.cpp:22-28` and `Play
     around.
 18. **The potions on your keys** (item ids) - and their `spec` (hp / mp) is not in our export: extending
     `export.ps1` to write it is another small job, if you want it.
-19. **Natural HP / MP recovery:** amounts and period (the client computes it; no source has it).
+19. ~~Natural HP / MP recovery: amounts and period~~ - measured (I).
 20. **The camera** in the original client: where the character sits vertically, the follow speed (HC: centred,
     12 / view size per tick, 5 px dead zone).
 21. **`limitSpeedAndJump`** (33 maps): no source reads it.

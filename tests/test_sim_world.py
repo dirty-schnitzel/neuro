@@ -569,7 +569,7 @@ def test_a_jump_shot_throws_however_near_the_mob_is_and_a_punch_kills_too():
     m.x, m.since, m.v, m.phase, m.until, m.follows, m.hp, m.due = w.body.x + 60.0, w.t, 0.0, W.WALK, 1e9, False, 1, 0
     w.run(4.0)
     (k,) = told(w, "kill")
-    assert k.cast == 2 and k.exp == m.kind.exp and told(w, "star")[-1].critical and not told(w, "hit")[-1].cast == 2
+    assert k.cast == 2 and k.exp == m.kind.exp and told(w, "star")[-1].critical and all(e.cast != 2 for e in told(w, "hit"))
 
 
 def test_the_punchs_numbers_are_the_facts():
@@ -1098,3 +1098,85 @@ def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_every
     w.key(w.t + 0.1, "attack", True)
     assert told(w, "act")
     assert Settings.from_dict(w.settings.to_dict()) == w.settings and w.settings.again_s == 5.0
+
+
+# ---- what comes back by itself ----------------------------------------------------------------------------------------------
+def test_3_mp_come_back_every_10_s_whatever_we_do():
+    """docs/game_rules.md I: 1,701 beats of 10.02 s."""
+    starts = set()
+    for seed in range(1, 6):
+        w = world(seed=seed, fill=0)
+        w.mp = 100
+        w.key(1.0, "right", True)
+        w.run(60.0)
+        e = [x for x in told(w, "recover") if x.mp]
+        assert all(x.mp == 3 for x in e) and w.mp == 100 + 3 * len(e) and len(e) in (5, 6)
+        assert [b.t - a.t for a, b in zip(e, e[1:])] == pytest.approx([10.02] * (len(e) - 1))
+        starts.add(round(e[0].t, 1))
+    assert len(starts) > 3 and max(starts) <= 10.1
+    w = world(fill=0)
+    w.mp = w.mp_max - 2
+    w.run(25.0)
+    assert [x.mp for x in told(w, "recover")] == [2] and w.mp == w.mp_max                    # never more than we hold
+
+
+def test_10_hp_come_back_every_10_s_of_standing_still():
+    """I: on the ground, neither walking nor throwing; nothing on a rope (0 in 1,505 s)."""
+    def back(w):
+        return [round(e.t, 2) for e in told(w, "recover") if e.hp]
+    w = world(fill=0)
+    w.hp = 100
+    w.run(35.0)
+    assert back(w) == [10.0, 20.0, 30.0] and w.hp == 130
+    w = world(fill=0)
+    w.hp = 100
+    w.key(8.0, "right", True), w.key(8.5, "right", False)                                    # a walk begins it anew ...
+    w.run(20.0)
+    assert len(back(w)) == 1 and 18.5 <= back(w)[0] < 18.8
+    w = world(fill=0)
+    w.hp = 100
+    w.key(9.0, "attack", True), w.key(9.1, "attack", False)                                  # ... and a throw, from its swing's end
+    w.run(25.0)
+    assert back(w) == [pytest.approx(9.0 + w.now.swing + 10.0, abs=0.01)]
+    w = world(fill=0)
+    w.hp = 100
+    w.key(1.0, "right", True)                                                                # (walking on against the map's end he stands nowhere still)
+    w.run(9.0)
+    assert not back(w)
+    r = w.map.terrain.ropes[0]
+    w = world(fill=0)
+    w.hp = 100
+    w.body.put(ROPE, r.x, (r.top + r.bottom) / 2, node=-1)
+    w.run(40.0)
+    assert not back(w)
+
+
+def test_a_hit_begins_the_standing_still_anew_and_the_dead_get_nothing_back():
+    w = world(fill=1, seed=1)
+    m = simple(w, touch=5) and still(w, 5000.0)
+    w.sheet.touch = lambda kind, r: 5
+    w.hp = 100
+    w.run(8.0)
+    w._touch(8.0, m)
+    w.run(17.9)
+    assert not [e for e in told(w, "recover") if e.hp]
+    w.run(19.5)
+    assert len([e for e in told(w, "recover") if e.hp]) == 1
+    w = world(fill=0, again_s=30.0)
+    w.hp, w.mp = 100, 0
+    w._die(0.0)
+    w.run(25.0)
+    assert not told(w, "recover")
+
+
+def test_the_skill_recovery_gives_72_hp_in_30_s():
+    """The client's own text for level 3; every 5 s as in v83."""
+    w = world(HG2, "JenkinsJob2", fill=0)
+    assert w.sheet.buffs["Recovery"].heals == 12 and w.sheet.buffs["Nimble Feet"].heals == 0
+    w.hp = 100
+    w.key(1.0, "buff:Recovery", True), w.key(1.1, "buff:Recovery", False)
+    w.key(1.6, "right", True)
+    w.run(40.0)
+    e = [x for x in told(w, "recover") if x.hp == 12]
+    assert sum(x.hp for x in e) == 72
+    assert [b.t - a.t for a, b in zip(e, e[1:])] == pytest.approx([5.0] * 5)

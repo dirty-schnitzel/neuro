@@ -215,3 +215,8 @@ AGAIN_SAFE_S = 2.0                  # nothing touches us this long after we star
 # ---- potions and buffs (I) --------------------------------------------------------------------------------------------------
 DRINK_S = 0.5                       # from a potion's key to its step
 BUFF_LAG_S = (0.10, 0.29)           # from a buff's key to its MP and HP step, and with it the buff (79 casts, p10 .. p90)
+
+# ---- what comes back by itself (I) ------------------------------------------------------------------------------------------
+MP_BACK, MP_BACK_S = 3, 10.02       # always, on one beat whatever we do
+HP_BACK, HP_BACK_S = 10, 10.0       # every so long of standing still on the ground, neither throwing nor hit; nothing on a rope
+RECOVERY, RECOVERY_S = 1001, 5.0    # the skill Recovery, by the client's id, gives its `x` HP every so long while it runs

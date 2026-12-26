@@ -58,6 +58,7 @@ class Buff(NamedTuple):
     action_s: float                     # how long it holds the body (one with no action of its own: the swing's time, as the brain and the Motor take it; not measured)
     time_s: float
     cooldown_s: float                   # from its key; 0: none
+    heals: int = 0                      # HP every rules.RECOVERY_S while it runs
 
 
 class Star(NamedTuple):
@@ -229,7 +230,7 @@ class Sheet:
             if time_s is not None:                                              # (a level not known has no length: its key does nothing)
                 q = f"skill.{s.name}"
                 self.buffs[s.name] = Buff(int(reg.get(q + ".mp") or 0), int(reg.get(q + ".hp") or 0), float(reg.get(q + ".action_s") or reg["us.swing_s"]), time_s,
-                                          float(reg.get(q + ".cooldown_s") or 0.0))
+                                          float(reg.get(q + ".cooldown_s") or 0.0), self._heals(p, s))
         self.stats = self._stats()
         hp, mp = R.body_max(p.level, p.job)
         self.hp, self.mp = hp + self._gear("incMHP"), mp + self._gear("incMMP")
@@ -243,6 +244,10 @@ class Sheet:
         self._share, self.throws = level["damage"] / 100, int(level.get("bulletCount") or 1)
         self._against: dict = {}
         self._now: dict = {}
+
+    def _heals(self, p: profile.Profile, s: profile.Skill) -> int:
+        d = p.skill_data(s.name, self.skills)
+        return int(d["levels"][str(s.level)].get("x") or 0) if d["id"] == R.RECOVERY else 0
 
     # ---- the gear -------------------------------------------------------------------------------------------------------
     def wears(self, p: profile.Profile) -> list:

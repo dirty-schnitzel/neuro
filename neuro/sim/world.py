@@ -215,6 +215,8 @@ class World:
         self._comers, self._come_at, self._ours = [], 0.0, self.start           # the mobs that follow us, when the first of them has to look for us, and the floor we stood on when they did
         self._died_since, self._waiting = 0, False
         self._next_drop = INF if self.settings.drops.seconds is None else self.settings.drops.seconds
+        self._still = 0.0                               # since when we stand still and do nothing; None: we do not
+        self._recovers()
         self._round(0.0, R.FIRST_LATE_S)
         return self
 
@@ -293,6 +295,7 @@ class World:
         does = self._doing(self.body)
         if does != self._does:
             self._does, self._since = does, t
+            self._rests(t)
 
     def _doing(self, b: Body) -> str:
         if b.mode != STAND:
@@ -352,11 +355,49 @@ class World:
         self.hp, self.mp = min(self.hp_max, self.hp + q.hp), min(self.mp_max, self.mp + q.mp)
         self.events.append(E.Drink(t, role, q.hp, q.mp))
 
+    # ---- what comes back by itself (I) ----------------------------------------------------------------------------------
+    def _recovers(self) -> None:
+        """From the start on: the beat of the MP, whose place in time nobody knows, and our first stand."""
+        self._later(R.MP_BACK_S * self.luck.of("mp back").random(), self._mp_back)
+        self._later(R.HP_BACK_S, self._hp_back, 0.0)
+
+    def _mp_back(self, t: float) -> None:
+        self._gives(t, 0, R.MP_BACK)
+        self._later(t + R.MP_BACK_S, self._mp_back)
+
+    def _rests(self, t: float) -> None:
+        """Do we stand still and do nothing? Then HP begin to come back."""
+        was, self._still = self._still, t if self._does == "stand" and t >= self.swing_until - EPS else None
+        if was is not None and self._still is not None:
+            self._still = was
+        elif self._still is not None:
+            self._later(t + R.HP_BACK_S, self._hp_back, t)
+
+    def _hp_back(self, t: float, since: float) -> None:
+        if self._still == since:
+            self._gives(t, R.HP_BACK, 0)
+            self._later(t + R.HP_BACK_S, self._hp_back, since)
+
+    def _heals(self, t: float, hp: int, until: float) -> None:
+        """Recovery runs."""
+        if t <= until + EPS:
+            self._gives(t, hp, 0)
+            self._later(t + R.RECOVERY_S, self._heals, hp, until)
+
+    def _gives(self, t: float, hp: int, mp: int) -> None:
+        if self.dead == INF and self.hp > 0:
+            hp, mp = min(hp, self.hp_max - self.hp), min(mp, self.mp_max - self.mp)
+            if hp > 0 or mp > 0:
+                self.hp, self.mp = self.hp + hp, self.mp + mp
+                self.events.append(E.Recover(t, hp, mp))
+
     def _hold(self, t: float, seconds: float, action: str, cast: int = 0) -> None:
         """The body is held from t by a swing or a buff's action."""
         self.action, self.action_from, self.swing_until = action, t, t + seconds
         self.log.hold(t, t + seconds)
         self._later(t + seconds, self._cast_held)
+        self._later(t + seconds, self._rests)
+        self._still = None
         self.events.append(E.Act(t, action, t + seconds, self.facing, cast))
 
     # ---- a throw --------------------------------------------------------------------------------------------------------
@@ -545,6 +586,8 @@ class World:
         self.mp, self.hp, self.running[name] = self.mp - q.mp, self.hp - q.hp, until
         self._renew()
         self._later(until, self._buff_over, name)
+        if q.heals:
+            self._later(until - q.time_s + R.RECOVERY_S, self._heals, q.heals, until)
         self.events.append(E.Buff(t, name, until))
 
     def _buff_over(self, t: float, name: str) -> None:

@@ -89,6 +89,16 @@ class OldWorld(W.World):
     def _in_reach(self, t, facing):
         """No cast is a punch."""
 
+    def _recovers(self):
+        """Nothing comes back by itself."""
+        self._still = None
+
+    def _rests(self, t):
+        """ """
+
+    def _heals(self, t, hp, until):
+        """ """
+
     # ---- its stars arrive together, at their share of the swing after the KEY
     def _flies(self, t, key_t, far, swing):
         share, per_px = self.sheet.flight

@@ -117,6 +117,13 @@ class Drink(NamedTuple):
     mp: int
 
 
+class Recover(NamedTuple):
+    """What came back by itself: the MP's beat, HP while we stand still, the skill Recovery. Told only when there was room for it."""
+    t: float
+    hp: int
+    mp: int
+
+
 class Landing(NamedTuple):
     """Our feet come down, told at the next moment the world looks (its grid, a key). `after`: what the flight was (nav/body.py `why`). `node` None: a jump key still down
     took us off again at once."""
@@ -143,7 +150,7 @@ class Back(NamedTuple):
     t: float
 
 
-for _c in (Birth, Act, Cast, Target, Release, Star, Hit, Kill, Touch, Buff, Drink, Landing, Drop, Death, Back):
+for _c in (Birth, Act, Cast, Target, Release, Star, Hit, Kill, Touch, Buff, Drink, Recover, Landing, Drop, Death, Back):
     _c.what = _c.__name__.lower()
 
 
