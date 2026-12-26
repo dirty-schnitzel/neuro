@@ -757,6 +757,8 @@ servers of its family, not Classic World's.
     front (the nearest throw that hit: 74 px - both happen between) and 11 px BEHIND us while the mob's body is over
     ours. The facts: `game.punch_px` 87, `game.punch_back_px` 11. **Replaced:** 65 px (the user, 2026-11-28; meowdb),
     kept beside the fact as its rule.
+  - **The zone on ten other recordings** (PLAN-simulator step 5, `tools/sim/s5_close.py`; every press from the ground with no jump key near it): with a mob's middle from 10 px behind
+    to 89 in front 32 of 34 were punches; from 90 to 109 6 of 17, beyond 0 of 20.
   - **The punch in the engine** (PLAN-simulator step 5): its number comes when the client's stab does, 350 of 800 ms into the swing after the game has taken
     the key (0.33 s at this claw's 0.75 s: the numbers above less the recording's lag), and reaches a body that is 15 to 30 px over our feet, the client's box of
     a claw's stab (`attacks.json` swordOL `stabO1`, 84 px out). Its damage: F4.

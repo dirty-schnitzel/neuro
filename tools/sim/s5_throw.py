@@ -63,6 +63,7 @@ class Held(SW.World):
         super().__init__(Settings(tape.map_id, Character(prof), fill=0, delays=Delays(hand=tape.r.lag)), sheet=sheet)
         self.of: dict = {}                  # mob id -> its track
         self.need, self.needs = False, set()
+        self.jumps = sorted(e[0] for e in tape.keys if e[1] == "jump" and e[2])
         ev = [e for q in getattr(tape.cp, "events", ()) for e in (q if isinstance(q, (list, tuple)) else [q]) if isinstance(e, dict) and e.get("ev") == "mob_new" and e.get("how") == "faded in"]
         seen = {tape.rid(e["id"]) for e in ev}
         self.faded = {v.id: v.t0 - SEEN_S + R.FADES_S for v in tape.order if v.id in seen}
@@ -96,7 +97,9 @@ class Held(SW.World):
         if r.place[i] < 0 or not np.isfinite(r.x[i]):
             return
         b.mode, b.x, b.y, b.node, b.vx, b.vy = int(r.place[i]), float(r.x[i]), float(r.y[i] - r.off), int(r.node[i]), 0.0, 0.0
-        if b.mode == STAND and b.node not in self.map.terrain.floors or b.mode == ROPE and not b.node < 0:
+        q = bisect.bisect_right(self.jumps, self._t - self.lag + 0.01)
+        off = b.mode == STAND and q and self._t - self.lag - self.jumps[q - 1] < 0.3 and np.any(r.place[i:i + 10] == AIR)      # (his jump key is down: the picture shows it later)
+        if off or b.mode == STAND and b.node not in self.map.terrain.floors or b.mode == ROPE and not b.node < 0:
             b.mode, b.node = AIR, 0
         if b.mode == STAND:
             self.node = b.node
@@ -292,7 +295,7 @@ def window(tape, w, t0: float, seed: int):
                 rcasts=[[at(q["t"]), q["tg"] if q["how"] in ("kill", "react") else None, q["how"], q["tkind"], None if q["tdx"] is None else round(q["tdx"]), q["kind"],
                          None if q["tdy"] is None else round(q["tdy"])] for q in tape.casts[bisect.bisect_left(tape.ct, t0):bisect.bisect_left(tape.ct, t0 + LONG)]],
                 scasts=[[at(c.t), tg[n].mob if n in tg else None, did.get(n, "hit" if n in tg else None), round(tg[n].distance, 1) if n in tg else None, round(c.x, 1), round(c.y, 1), c.facing,
-                         "air" if c.air else "ground", c.held] for n, c in cast.items() if inside(c.t)],
+                         "air" if c.air else "ground", c.held, n in tg and len(tg[n].lands) == 1] for n, c in cast.items() if inside(c.t)],
                 where=[], err={}, n0=0, later=0, foreign=sum(inside(t) for t in tape.foreign.values()))
 
 
