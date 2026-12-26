@@ -13,7 +13,8 @@ casts with a target the middle one, or the next after it that will do; the frame
 the camera and our place on that frame and holds three mobs or more in view, and it is a second or more from every frame used to set anything (d_*.py's casts, p_*.py's crops and stretch).
 THE STATE is the kept replay's: camera, our place, the tracked mobs. NOT IN IT, so fitted on the picture itself: each mob's pose and ours (every picture of the client's, both ways, +-2 px
 sideways and +-1 up, each px off counted 0.3 levels worse), and where the clouds that go by are. A throw's stars, numbers and the hit's picture come from the cast's time and n/stars.csv.
-Ours goes through the card's own filter (neuro/card/space.py) before it is compared: the recording holds the card's picture. LEFT OUT: the game's own windows, seen on its picture alone
+Ours goes through the card's own filter (neuro/card/space.py), at the desktop column the window had, before it is compared: the recording holds the card's picture. (The prototype took
+column 0 for all: on K1, whose window stood at an odd one, that alone made its median of 3 levels.) LEFT OUT: the game's own windows, seen on its picture alone
 (`WINDOWS`), and our own word SIMULATION.
 GATE: the median difference at most 3 levels, at most 2.5 % of the pixels outside those windows off by more than 24, every mob and we at offset 0."""
 import argparse
@@ -242,6 +243,17 @@ def recorded(c, f: dict, world) -> tuple:
     return s, cam, u
 
 
+def columns(c) -> dict:
+    """frame -> the desktop column the game's window began at: the card makes a pair of columns one colour, so an odd one is another picture (K1's is odd, K4's and N5's even)."""
+    out = {}
+    with open(Path(c.clip.run) / "frames.jsonl", encoding="utf-8") as g:
+        for line in g:
+            q = json.loads(line)
+            if q.get("at"):
+                out[f"{int(q['n']):06d}.png"] = int(q["at"][0])
+    return out
+
+
 def compare(more: bool) -> None:
     from n_lib import Cap
     from neuro.card.space import sim
@@ -262,7 +274,7 @@ def compare(more: bool) -> None:
         clouds = cloud_places(a, game, cam)
         ours = bgr(p.picture(a.compose(s), Panel().get(Bare(world, s))))
         a.again()
-        seen = c.fr.card_bgr(sim(ours, 0))
+        seen = c.fr.card_bgr(sim(ours, columns(c)[f["frame"]]))
         d = np.abs(seen[:700].astype(int) - game[:700].astype(int)).max(2)
         ok = np.ones_like(d, bool)
         for x0, y0, x1, y1 in (*WINDOWS[name], (MARK[0] - 2, MARK[1] - 2, MARK[0] + MARK[2] + 2, 58)):

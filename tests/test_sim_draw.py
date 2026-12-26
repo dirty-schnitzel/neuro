@@ -113,6 +113,19 @@ def test_the_pictures_scenery_is_the_scene_models(map_id, who):
         assert known.mean() > 0.3 and (e[known] > 3).mean() < 0.001
 
 
+def test_the_clouds_that_go_by_are_on_the_row_perception_measured_for_them():
+    """neuro/scene.py `mover_pos`: a floor where the still layers cut towards zero; and they go 5 x rx px a second."""
+    from neuro import scene
+    a = art(world(HG2, "Neuralz"))
+    (b,) = [b for b in a.backs if b.v]
+    top = int(np.nonzero(a.planes[b.plane][..., 3].any(1))[0][0])
+    im = cv2.imread(str(scene.ROOT / "backs" / b.b["file"]), cv2.IMREAD_UNCHANGED)
+    first = int(np.nonzero(im[..., 3].any(1))[0][0])
+    for y in range(-1405, -600, 7):
+        assert b.at((0, y), 0.0)[1] + top == scene.mover_pos(b.b, (0, y), 0)[1] + first, y
+    assert (b.at((0, -900), 0.0)[0] - b.at((0, -900), 2.0)[0]) % b.per == -2 * b.v
+
+
 # ---- the character ----------------------------------------------------------------------------------------------------------
 def test_a_character_is_put_together_with_his_feet_on_the_ground():
     f = Figure(look_of("JenkinsJob2")["ids"])

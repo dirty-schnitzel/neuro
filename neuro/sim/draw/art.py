@@ -139,6 +139,8 @@ class Back:
     def at(self, C, t: float) -> tuple:
         x, y = self._shift(C)
         if self.v:                                              # (where it is when a map is entered is not known: here at its own x)
+            u = int(C[1]) + S.HOFF                              # (its row is rounded in another way than a still layer's: neuro/scene.py `mover_pos`)
+            y = S.HOFF + (1 if u >= 0 else -1) * math.floor(self.key[1] * abs(u) / 100)
             return int(self.v * t + self.b["x"] - C[0]) % self.per - self.per, y + self.V
         return x + self.U, y + self.V
 
