@@ -6,6 +6,7 @@
 [character]
 name = "Beeperz"
 job = 410                               # Assassin (its skills are Skill/000, 400 and 410)
+level = 34                              # the HUD, 2026-12-26: 1232 HP (PLAN-simulator step 4)
 speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28 and 2026-12-10: no items)
 jump = 100
 tag = "Beeperz_tag.npy"                 # cut from the capture 20261126_200826_2#0 (tools/perc/track/meter_ranged.py tag)
@@ -86,3 +87,22 @@ use = "mp"
 loots = true                            # both potions by itself
 hp = 40                                 # % of the max it drinks at, as set in the game's menu (the user, 2026-12-23:
 mp = 10                                 # "10% MP, 40% HP") - change them here when they are changed there
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # the user, 2026-12-26: 4 / 30 / 4 / 152, + 9 LUK and + 2 DEX of the gear
+str = 4
+dex = 30
+int = 4
+luk = 152
+
+[gear]                                  # the user, 2026-12-26
+worn = ["Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]
+stars = ["Wolbi Throwing Stars"]
+
+[potions]                               # by what they give, as seen on the footage, in the client's files: +160 HP is the Meat alone, +150 MP the Lemon; +200 MP the Blue
+delete = "Meat"                         # Potion or the Salad (which: NOT FOUND, the same number)
+end = "Lemon"
+home = "Blue Potion"
+
+[look]                                  # read off the recordings of 2026-12 (tools/sim/p_gear.py, p_wear.py): cash covers over the cap and the clothes
+ids = ["00002000", "00012000", "00020000", "00030000", "01057037", "01007102", "01072038", "01082037", "01472001"]
