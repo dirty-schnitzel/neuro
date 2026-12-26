@@ -51,7 +51,10 @@ def one(s, rev, out, real=False):
     from mv_g2_lib import I, V, track
     from neuro.config import Track
     from neuro.track.us import OurTag, Place
-    I.CARD.setdefault("B1", "20261226_104310_card#0")
+    if s == "B1":                                            # (no recorded profile names it: Beeperz as on the day before, A1's)
+        from neuro import profile
+        I.CARD["B1"], old = "20261226_104310_card#0", profile.recorded
+        profile.recorded = lambda cap: old(I.CARD["A1"] if cap == I.CARD["B1"] else cap)
     I.register(s)
     tr, ev = track(s)
     B.apply("abce")

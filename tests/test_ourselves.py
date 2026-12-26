@@ -343,3 +343,14 @@ def test_a_few_pixels_that_correlate_a_little_do_not_make_both():
     f[500:517, x - 28:x - 18] = np.clip(0.2 * PIC[:, :10].astype(float) + 20 * np.random.default_rng(5).normal(0, 1, (17, 10)) + 90, 0, 255)
     got = o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0))
     assert got is None or got[5] != "both", (got, o.last)
+
+
+def test_an_error_on_the_learning_thread_is_not_lost():
+    from concurrent.futures import ThreadPoolExecutor
+    o = Ourselves(PIC, FLOORS, "cpu", Hidden())
+    with ThreadPoolExecutor(1) as ex:
+        o.job = ex.submit(lambda: 1 / 0)
+        while not o.job.done():
+            pass
+        with pytest.raises(ZeroDivisionError):
+            o.learn(view(draw(300, 500)), 0.0, tag_at(300, 500), C, run=ex.submit)

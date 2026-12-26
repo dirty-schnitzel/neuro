@@ -23,13 +23,15 @@ THE RULE (`_decide`), in this order:
            it. Wherever in the window it is.
   "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both` (a small
            part: with the tag's values)
-  "body"   the body alone, only where our own motion puts us (`near_px`), sideways no farther from the last place the TAG gave (`_tied`), and only where the tag CAN be hidden: under `visible` of it
-           could be seen, or something that moves is over it (`bare`: next to nothing of its box shows the bare scenery).
+  "body"   the body alone, only where our own motion puts us (`near_px`), sideways no farther from the last place the TAG gave (`_tied`), and
+           only where the tag CAN be hidden: under `visible` of it could be seen, or something that moves is over it (`bare`: next to
+           nothing of its box shows the bare scenery).
 A body alone proves little more: in a throw it stands up to 25 px beside its tag, and the same head and robe are in other poses without that
 (2-5 % of the best fits were more than 10 px off, sure as they looked). A wrong place is worse than none: then None.
 
-THE WINDOW: from our last place to where our motion of the last looks puts us (a floor may have stopped us since); not known for `track_s`: around the minimap's dot (its place is up to 25 px off, 50 in
-a fall). A place far from the dot is refused. OUR LAYER = that of the floor we stood on last (the client draws us after its tiles and objects).
+THE WINDOW: from our last place to where our motion of the last looks puts us (a floor may have stopped us since); not known for `track_s`:
+around the minimap's dot (its place is up to 25 px off, 50 in a fall). A place far from the dot is refused.
+OUR LAYER = that of the floor we stood on last (the client draws us after its tiles and objects).
 """
 from __future__ import annotations
 
@@ -238,6 +240,8 @@ class Ourselves:
     def learn(self, view: View, t, tag, C, run=None) -> None:
         """What we look like, from this exact look. `run(fn, *args)` -> a future (an executor's submit); None: here and now. The next one soon
         after a pose not known well yet, else later (config `learn_s`)."""
+        if self.job is not None:
+            self.job.result()                            # (`due`: it is done) an error in it is not lost
         p, x, y = self.pictures, tag[0] + tag[2] // 2, tag[1]
         got = view.cut(x - p.W // 2, y - p.H, p.W, p.H + self.h, self._our_layer(x + C[0], y + C[1]))
         args = (*got, t, (x + C[0], y + C[1]))
