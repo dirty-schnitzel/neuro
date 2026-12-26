@@ -1,0 +1,146 @@
+"""ONE RUN: a player in a world, from its settings. No window, no picture; the same settings give the same run, to the last event.
+
+    r = Run(Settings(map=10001011, character=Character("Neuralz"), fill=13, seed=3, player=Player("brain", {"marks": [16, 58]})))
+    r.film = []                             (kept for `save`: a row a look)
+    r.run(600.0).floors()                   -> the numbers of a hunt on a whole map; `report()`: the rhythm and what Combat promises (players/record.py says what each is)
+    r.save(folder)                          a hunt's folder, as tools/brain/sim_exam.py and sim_clocks.py read one
+
+THE FOLDER, a live hunt's (ticks.jsonl, keys.jsonl, log.txt) and two files no hunt has: settings.json, the whole run, and MARK, which says that all of it is simulated. The log's first
+line says it too. tools/data/corpus.py refuses such a folder: nothing simulated is ever filed as a recording.
+
+WHAT IS READ OF A RUN goes by the names tests/arena_floors.py gave it (PLAN-simulator step 11 brings its users here): kills, casts, touches, hits_taken, sent, landings, exp_steps, film,
+lines, events_log, stop, fell, died, late_stop, seconds, mobs, body, graph, reg, brain, motor, cfg, cap, hp, mp, wt, node, picture, let_go."""
+import json
+import subprocess
+from pathlib import Path
+
+from .look import Eye
+from .settings import Settings
+from .world import Fell, World
+
+MARK = "simulated.json"
+REPO = Path(__file__).resolve().parents[2]
+
+
+class Unknown(ValueError):
+    """Settings.player names nobody who plays by himself."""
+
+
+def commit() -> str | None:
+    """The engine's commit, for what is saved."""
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() or None
+    except OSError:
+        return None
+
+
+def player_of(eye: Eye, settings: Settings, record=None):
+    """Settings.player, on that world. (The brain is loaded only here: a world played by hand needs none of it.)"""
+    p = settings.player
+    if p.name != "brain":
+        raise Unknown(f"player.name = {p.name!r}: only \"brain\" plays by himself")
+    from .players.brain import Brain
+    return Brain(eye, settings.seed, p.options, record)
+
+
+class Run:
+    def __init__(self, settings: Settings):
+        from .players.record import Record
+        self.settings = settings
+        self.world = World(settings)
+        self.eye = Eye(self.world)
+        self.record = Record()
+        self.player = player_of(self.eye, settings, self.record)
+        self.seconds = 0.0
+
+    def run(self, seconds: float | None = None) -> "Run":
+        """On to that time, to the player's own stop, or to a fall out of the map."""
+        p, end = self.player, self.settings.seconds if seconds is None else seconds
+        try:
+            while p.n / p.fps < end and p.step():
+                pass
+        except Fell as e:
+            self.record.fell = f"{e}, the last landing {self.record.landings[-1:]}"
+        self.seconds = p.n / p.fps
+        return self
+
+    def let_go(self) -> list:
+        """The end: every key up; -> what is still down half a second later. Nothing goes on after it."""
+        return self.player.let_go()
+
+    def close(self) -> None:
+        self.player.close()
+
+    def floors(self) -> dict:
+        return self.record.floors(self.seconds)
+
+    def report(self) -> dict:
+        return self.record.report(self.seconds)
+
+    # ---- the folder -----------------------------------------------------------------------------------------------------
+    def save(self, folder) -> Path:
+        r, folder = self.record, Path(folder)
+        if r.film is None:
+            raise ValueError("nothing was filmed: set `film` to a list before the run")
+        folder.mkdir(parents=True, exist_ok=True)
+        s = Settings.from_dict({**self.settings.to_dict(), "engine": commit()})
+        mark = {"simulated": True, "by": "neuro/sim (python -m neuro sim)", "engine": s.engine, "changed": s.changed(), "seconds": self.seconds, "stop": self.stop, "fell": self.fell}
+        (folder / MARK).write_text(json.dumps(mark, indent=1) + "\n", encoding="utf-8", newline="\n")              # (first: no moment without it)
+        s.save(folder / "settings.json")
+        steps, exp, k = sorted(r.exp_steps), 0, 0
+        with open(folder / "ticks.jsonl", "w", encoding="utf-8", newline="\n") as f:
+            for row in r.film:
+                while k < len(steps) and steps[k][0] <= row["obs"]["t"]:
+                    exp, k = exp + steps[k][1], k + 1
+                row["obs"]["exp_points"] = exp
+                f.write(json.dumps(row) + "\n")
+        with open(folder / "keys.jsonl", "w", encoding="utf-8", newline="\n") as f:
+            for x in r.sent:
+                f.write(json.dumps({"t": round(x["t"], 4), "key": x["key"], "down": x["down"], "role": x["role"]}) + "\n")
+        with open(folder / "log.txt", "w", encoding="utf-8", newline="\n") as f:
+            f.write(f"0.00s SIMULATED, not the game: {s.character.profile}, seed {s.seed}, engine {s.engine}{''.join(f'; {x}' for x in s.changed())}\n"
+                    f"0.00s map recognised: {s.map}\n0.00s reach {float(self.reg['us.throw_px'])} px\n")
+            for t, x in r.lines:
+                f.write(f"{t:8.2f}s {x}\n")
+        return folder
+
+    # ---- what is read of it ---------------------------------------------------------------------------------------------
+    film = property(lambda s: s.record.film, lambda s, v: setattr(s.record, "film", v))
+    casts = property(lambda s: s.record.casts)
+    sent = property(lambda s: s.record.sent)
+    kills = property(lambda s: s.record.kills)
+    touches = property(lambda s: s.record.touches)
+    hits_taken = property(lambda s: s.record.hits_taken)
+    landings = property(lambda s: s.record.landings)
+    exp_steps = property(lambda s: s.record.exp_steps)
+    firsts = property(lambda s: s.record.firsts)
+    lines = property(lambda s: s.record.lines)
+    events_log = property(lambda s: s.record.events_log)
+    died = property(lambda s: s.record.died)
+    fell = property(lambda s: s.record.fell)
+    stop = property(lambda s: s.player.stop)
+    late_stop = property(lambda s: s.player.look.stop)
+    L = property(lambda s: s.player.look.L)
+    brain = property(lambda s: s.player.brain)
+    motor = property(lambda s: s.player.motor)
+    reg = property(lambda s: s.player.reg)
+    cfg = property(lambda s: s.player.cfg)
+    graph = property(lambda s: s.world.map.graph)
+    body = property(lambda s: s.world.body_now())
+    cap = property(lambda s: s.world.fill)
+    wt = property(lambda s: s.world.t)
+    node = property(lambda s: s.world.node)
+    hp, hp_max = property(lambda s: s.world.hp), property(lambda s: s.world.hp_max)
+    mp, mp_max = property(lambda s: s.world.mp), property(lambda s: s.world.mp_max)
+
+    @property
+    def mobs(self) -> list:
+        """Every mob now, a table each (read it, never write it)."""
+        kinds = self.world.kinds
+        return [{**m._asdict(), "hits": m.casts, "body": kinds[m.kind].box, "fly": kinds[m.kind].flies} for m in self.world.state().mobs]
+
+    def picture(self) -> tuple:
+        return self.player.look.view()
+
+
+__all__ = ["Run", "MARK", "Unknown", "commit", "player_of"]
