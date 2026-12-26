@@ -139,7 +139,8 @@ class Us(NamedTuple):
     since: float                        # ... since when
     hurt_at: float                      # the last hit on us; -inf: none
     ready: dict                         # a buff in its cooldown -> when that is over
-    dead: float                         # since when we lie there (Settings.again_s); inf: we live
+    dead: float                         # since when we lie there; inf: we live
+    stars: int | None                   # how many are left; None: they never end (how many he carries is not said)
 
 
 class MobNow(NamedTuple):
@@ -191,7 +192,7 @@ class World:
 
     def reset(self, seed: int) -> "World":
         self.seed, self.luck = seed, self._make_luck(seed)
-        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff"))
+        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars"))
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
         self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
@@ -410,15 +411,24 @@ class World:
             self._cast(t, True)
 
     def _cast(self, t: float, held: bool) -> None:
-        swing, s = self.now.swing, self.sheet
-        if self.mp < s.cost:                            # a swing with no star
-            return self._hold(t, swing, "throw")
+        swing = self.now.swing
+        if not self._can(t):
+            return
         if self.hidden:                                 # (it ends at our first throw)
             self._shown(t)
         self._casts += 1
         self._hold(t, swing, "throw", self._casts)
         self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing, self.body.mode != STAND, self.node))
         self._later(self._taken(t, held), self._take, self._casts, t, self.facing, swing)
+
+    def _can(self, t: float) -> bool:
+        """With too few MP or stars left the game takes no attack key at all: not even a swing (F1)."""
+        return self.mp >= self.sheet.cost and self.stars_left() >= self.sheet.throws
+
+    def stars_left(self) -> float:
+        """In all his stacks; inf: one of them never ends."""
+        q = self.sheet.stars[self.stack:]
+        return INF if any(s.many is None for s in q) else sum(s.many for s in q) - self.thrown
 
     def _taken(self, t: float, held: bool) -> float:
         """When the game takes the attack key of t. (A swing ends as late in the game as it began: a held key's next cast is no nearer to its hand than a press.)"""
@@ -428,9 +438,11 @@ class World:
         self.mp -= self.sheet.cost
 
     def _stars_gone(self, n: int) -> None:
-        """The stacks are thrown in their order, the next when one is empty. (The last one never ends: stars that run out are step 5's.)"""
-        self.thrown += n
+        """The stacks are thrown in their order, the next when one is empty. Claw Mastery brings a star back now and then."""
         stacks = self.sheet.stars
+        if stacks[self.stack].many is None:
+            return
+        self.thrown += sum(self._stars_luck.random() >= self.sheet.returns for _ in range(n))
         while self.stack < len(stacks) - 1 and stacks[self.stack].many is not None and self.thrown >= stacks[self.stack].many:
             self.stack, self.thrown = self.stack + 1, self.thrown - stacks[self.stack].many
 
@@ -945,7 +957,8 @@ class World:
         does = self._doing(b)
         return Us(b.x, b.y, b.vx, b.vy, PLACE[b.mode], b.node, self.node, self.facing, self.hp, self.hp_max, self.mp, self.mp_max, self.exp,
                   self.action, self.action_from, self.swing_until, {**dict.fromkeys(self.sheet.always, INF), **self.running}, dict(self.potions),
-                  does, self._since if does == self._does else self.t, self.hurt_at, {k: v for k, v in self._ready.items() if v > self.t}, self.dead)
+                  does, self._since if does == self._does else self.t, self.hurt_at, {k: v for k, v in self._ready.items() if v > self.t}, self.dead,
+                  None if (n := self.stars_left()) == INF else int(n))
 
     def state(self) -> State:
         t = self.t

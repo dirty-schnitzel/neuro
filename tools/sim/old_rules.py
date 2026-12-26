@@ -89,6 +89,13 @@ class OldWorld(W.World):
     def _in_reach(self, t, facing):
         """No cast is a punch."""
 
+    def _can(self, t):
+        """With no MP the body swings and no star flies; the last stack of stars never ends."""
+        if self.mp < self.sheet.cost:
+            self._hold(t, self.now.swing, "throw")
+            return False
+        return True
+
     def _recovers(self):
         """Nothing comes back by itself."""
         self._still = None

@@ -112,6 +112,10 @@ class Session:
         if down:
             self.held[key] = role
             name = role.split(":")[-1]
+            if role == "attack" and u.stars is not None and u.stars < self.w.sheet.throws:
+                self.panel.say("no throwing stars left", self.w.t)
+            elif role == "attack" and u.mp < self.w.sheet.cost:
+                self.panel.say("not enough MP", self.w.t)
             if role.startswith("buff:") and name in u.ready:
                 self.panel.say(f"{name}: {u.ready[name] - t:.0f} s of its cooldown left", self.w.t)
         else:

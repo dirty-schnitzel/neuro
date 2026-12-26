@@ -67,7 +67,7 @@ class Star(NamedTuple):
     name: str
     id: int
     attack: int                         # all the weapon attack worn with it in the hand
-    many: int | None                    # None: it never ends
+    many: int | None                    # None: it never ends (nobody has said how many he carries)
 
 
 class Potion(NamedTuple):
@@ -300,7 +300,8 @@ class Sheet:
         s, d, i, k = (v + gear(f) for v, f in zip(p.points, ("incSTR", "incDEX", "incINT", "incLUK")))
         more = lambda f: sum(lv.get(f, 0) for _, lv in passive)                                                  # noqa: E731
         power = sum(lv.get("x", 0) for q, lv in passive if "mastery" in lv and q.get("weapon") == p.weapon_id // 10000 - 100)
-        self._sure = R.mastery(sum(lv["mastery"] for q, lv in passive if "mastery" in lv and q.get("weapon") == p.weapon_id // 10000 - 100))
+        claw = [lv for q, lv in passive if "mastery" in lv and q.get("weapon") == p.weapon_id // 10000 - 100]
+        self._sure, self.returns = R.mastery(sum(lv["mastery"] for lv in claw)), sum(lv.get("prop", 0) for lv in claw) / 100              # (the share of the stars that come back)
         if sum(p.points) != R.points_to_give(p.level):
             self.marks.append(f"the points add up to {sum(p.points)}; at level {p.level} there are {R.points_to_give(p.level)}")
         have = {"reqLevel": p.level, "reqSTR": s, "reqDEX": d, "reqINT": i, "reqLUK": k}

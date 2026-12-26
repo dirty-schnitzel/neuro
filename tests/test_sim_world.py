@@ -543,12 +543,12 @@ def test_a_cast_from_the_ground_at_a_mob_close_in_front_is_a_punch(dx, up, close
     """docs/game_rules.md F3: a middle from 11 px behind us to 87 in front; no star, no MP, one number (F4). Its body has to reach our fist's height."""
     w = world(seed=1)
     m = still(w, dx, casts=9)
-    w.sheet.punch, w.safe_until, stars, w.thrown = (lambda kind, r: (3, False)), 1e9, w.sheet.stars, 0
+    w.sheet.punch, w.safe_until = (lambda kind, r: (3, False)), 1e9
     m.phase, m.up = (W.HELD, up) if up else (m.phase, 0.0)                                # (hung so high)
     w.key(1.0, "attack", True), w.key(1.05, "attack", False)
     w.run(3.0)
     c, s = told(w, "cast")[0], told(w, "star")
-    assert c.swing == w.now.swing and (w.mp == w.mp_max, w.thrown == 0, bool(told(w, "release"))) == ((True, True, False) if close else (False, False, True))
+    assert c.swing == w.now.swing and (w.mp == w.mp_max, bool(told(w, "release"))) == ((True, False) if close else (False, True))
     if close:
         (g,), (h,) = told(w, "target"), told(w, "hit")
         assert g.lands == (pytest.approx(1.0 + w.lag + 0.4375 * w.now.swing),) and [(e.t, e.number, e.punch, e.mob) for e in s] == [(g.lands[0], 3, True, m.id)]
@@ -633,11 +633,33 @@ def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
     assert len(told(w, "cast")) == 2 and told(w, "cast")[1].t == pytest.approx(3.0, abs=1 / 60 + 1e-6)
 
 
-def test_with_no_mp_the_body_swings_and_no_star_flies():
+def test_with_too_few_mp_the_attack_key_does_nothing():
+    """docs/game_rules.md F1: the game refuses the skill, no swing."""
     w = world(fill=0)
     w.mp = w.sheet.cost - 1
+    w.key(1.0, "attack", True), w.key(1.1, "attack", False)
+    assert w.us().action_until < 1.0 and not told(w, "cast") and not told(w, "act")
+    w.mp = w.sheet.cost
+    w.key(1.2, "attack", True)
+    assert len(told(w, "cast")) == 1
+
+
+def test_the_stars_run_out_stack_by_stack_and_then_the_key_does_nothing():
+    """F1; the client's own share of stars that Claw Mastery brings back (15 % at level 11)."""
+    w = World(Settings(HG2, Character("Neuralz", {"stars": [["Subi Throwing Stars", 5], ["Wolbi Throwing Stars", 4]]}), fill=0))
+    seen = [w.us().stars]
     w.key(1.0, "attack", True)
-    assert w.us().action_until == 1.0 + w.now.swing and not told(w, "cast")
+    w.run(12.0)
+    stars = [e.star for e in told(w, "release")]
+    assert w.sheet.returns == 0 and len(told(w, "cast")) == 4 and seen + [w.us().stars] == [9, 1]                               # two a cast: one is left over
+    assert stars == [w.sheet.stars[0].id] * 3 + [w.sheet.stars[1].id] and w.us().action_until == pytest.approx(1.0 + 4 * w.now.swing)
+    assert world().us().stars is None
+    w = World(Settings(LINE1, Character("Beeperz", {"stars": [["Wolbi Throwing Stars", 1000]]}), fill=0))
+    w.mp = w.mp_max = 10 ** 6
+    w.key(0.5, "attack", True)
+    w.run(200.0)
+    n = 2 * len(told(w, "cast"))
+    assert w.sheet.returns == 0.15 and n > 500 and (1000 - w.us().stars) / n == pytest.approx(0.85, abs=0.04)
 
 
 def test_a_walk_key_turns_us_but_not_in_a_swing():
@@ -946,18 +968,14 @@ def test_what_is_read_between_two_steps_is_where_our_body_will_be():
 
 # ---- what a picture needs told (PLAN-simulator step 2) ----------------------------------------------------------------------
 def test_everything_that_holds_our_body_is_told_when_it_begins():
-    """A throw, a throw with no star, a buff's action: what, how long, which way, which cast."""
+    """A throw, a buff's action: what, how long, which way, which cast."""
     w = world(LINE1, "Beeperz", fill=0)
     w.key(0.5, "left", True), w.key(0.55, "left", False), w.key(1.0, "attack", True), w.key(1.05, "attack", False)
     w.key(2.0, "buff:Haste", True)
     w.run(3.5)
-    w.mp = 0
-    w.key(4.0, "attack", True)
-    w.run(4.1)
-    a, b, c = told(w, "act")
+    a, b = told(w, "act")
     assert (a.t, a.name, a.facing, a.cast) == (1.0, "throw", -1, 1) and a.until == pytest.approx(1.0 + w.now.swing)
     assert (b.t, b.name, b.cast) == (2.0, "Haste", 0) and b.until - b.t == pytest.approx(w.sheet.buffs["Haste"].action_s)
-    assert (c.name, c.cast) == ("throw", 0) and len(told(w, "cast")) == 1
 
 
 def test_the_stars_leave_our_hand_where_we_are_then_and_fly_to_their_moments():

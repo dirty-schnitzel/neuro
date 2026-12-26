@@ -340,7 +340,7 @@ def test_the_picture_has_the_numbers_and_the_criticals():
 
 
 def test_the_stacks_of_stars_are_thrown_in_their_order():
-    w = world("Beeperz", LINE1, {"stars": [["Subi Throwing Stars", 6], ["Ilbi Throwing Stars", 4], "Wolbi Throwing Stars"]}, fill=0)
+    w = world("Beeperz", LINE1, {"stars": [["Subi Throwing Stars", 6], ["Ilbi Throwing Stars", 4], "Wolbi Throwing Stars"], "skills": {"Claw Mastery": 0}}, fill=0)
     for k in range(8):
         w.key(1.0 + k, "attack", True), w.key(1.05 + k, "attack", False)
     w.run(12.0)

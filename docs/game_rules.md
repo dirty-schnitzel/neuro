@@ -671,6 +671,10 @@ servers of its family, not Classic World's.
     s; HC paces a skill's action by the attack speed, `Char.cpp:247-253`). With Claw Booster running Lucky Seven's
     held casts come every <= 0.578 s (4 in a 1.73 s hold) - the boosted rule's 549 ms fits; its time (Skill.img 100 s at
     level 1) is not confirmed by the footage (the user rebuffed after 67-161 s).
+  - **With too few MP or stars nothing happens** (HC `Gameplay/Combat/Skill.cpp:291, 305`, `RegularAttack.cpp:71`: a skill is refused with a message, no swing, when the MP or
+    the stars left are fewer than it costs; so is a plain throw with no star). Not checked on footage. Claw Mastery's `prop` (15 % at level 11) is the client's
+    "chance to retrieve used throwing stars"; in the simulator each star comes back so often. A stack holds `slotMax` (500 to 1,000); how many he carries is
+    in no file.
   - **When a held throw casts again - measured** (PLAN-simulator step 5; six recordings, the MP step after the swing's end with the key still down): as
     late after the end as after a fresh press - Ant Tunnel IV 0.197 s (61) against 0.195 (913); so the swing began `lag` after the hand and ends so. In
     the AIR too: 13 of 13 swings that ended before the landing with the key down cast before it. (Replaced: only on the ground, with no lag.)
