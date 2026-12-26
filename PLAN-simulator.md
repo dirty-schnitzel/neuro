@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 10:20
-- **Now:** step 1 (the world) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
-- **Running:** step 1's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-26
+- **Updated:** 2026-12-26 15:43
+- **Now:** step 2 (the window) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
+- **Running:** step 2's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 2 (Opus, high; "Session prompts")
-- **Touches other plans:** PLAN-movement (three faults of the brain found, "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial of the window
+- **Next:** step 3 (Opus, xhigh; "Session prompts"), `movement-build` merged in first
+- **Touches other plans:** PLAN-movement (MV-4 mends two of the brain faults found here; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; step 1 (reports: `docs/plans/simulator/`)
 <!-- /status -->
 
 ## Decisions in force
@@ -301,6 +301,18 @@ for Beeperz on L1; and the user's own 15 minutes in the simulator on L1 (the sit
 - `tests/mover_world.py` stays: it holds no rule of the game (our body and the Motor, no mobs).
 - Then `tests/arena.py`, `tests/arena_floors.py`, `tests/world/` are deleted, the references are recorded again once, and CLAUDE.md's commands and code map get their lines.
 
+## Steps done, and the manager's decisions
+The manager decides here by "The manager's authority"; the user can reverse any of it.
+
+### Step 1, the world: DONE 2026-12-26 (`docs/plans/simulator/step-1.md`; dab4c41, a06e5b8, 5d97c64, fb3b103)
+- **The gate: every row met, nothing loosened.** (a) 90 comparisons with today's world, one beyond 2.5 se, inside on the 80 more seeds. (b) 0.625 / 0.625 / 0.729 ms a simulated second on HHG2 / L1 / AT4 (at most 0.9 / 0.9 / 1.1).
+  (c) 180 of 180 runs the same again, in another process and read 60 times a second. (d) met. The manager ran the 87 tests itself: green.
+- **Open, checked beside step 2:** the touches are lower in all six rows; no row alone can be told from noise, the six together can (z -2.6, by the manager; kills -1.6, targets -1.1, casts and hits 0). Fresh seeds and a comparison with the luck
+  taken out decide whether a rule differs.
+- **Decided:** the live profiles `Beeperz` and `JenkinsJob2` take the casts a kill of their recorded copies (`"same as"` in `data/casts_a_kill.json`, as `Neuralz` has it already), or every mob would take two throws in step 2's window. The cells
+  play the recorded copies, so no comparison changes; step 4 replaces the table by the calculation.
+- **Accepted, not as the plan says:** `events.py` is a file of its own; a small `sheet.py` exists since step 1; the tests were written after the code (each of the 61 was then seen failing on a planted fault).
+- **For step 5:** mobs without a walking picture (9 kinds) walk about, as today. **For step 10:** `reset` takes 0.5 to 1.3 ms.
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
