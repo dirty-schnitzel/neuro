@@ -24,7 +24,7 @@ HG2 = 10001011
 
 def full() -> Settings:
     return Settings(HG2, Character("Neuralz", {"level": 20}, ["Haste"]), 13, Spawning(9.0, 50.0, 1.5), Mobs(Factors(1.2, 2.0, 0.5, 0.0), {14: Factors(speed=0.5)}, False, True),
-                    Delays(0.04, 0.045), 58, 7, 900.0, Player("brain", {"roam": True, "likeness": 0.8}), True, Drops(30.0, [16, 86]), 0.008, "c81849b")
+                    Delays(0.04, 0.045), 58, 7, 900.0, Player("brain", {"roam": True, "likeness": 0.8}), Drops(30.0, [16, 86]), 0.008, "c81849b")
 
 
 # ---- settings ---------------------------------------------------------------------------------------------------------------
@@ -105,7 +105,7 @@ def test_the_numbers_are_todays_simulators():
     assert (R.ROUND_S, R.ROUND_S - R.FULL_LOOK_S, R.ROUND_S + R.FIRST_LATE_S, R.BLOCK_PX) == pytest.approx((AF.ROUND_S, AF.FULL_S, arena.ROUND_S, AF.BLOCK))
     assert (OR.COMES_SHARE, R.TOUCH_S) == (f.COMES, arena.TOUCH_S)
     assert (R.KNOCK_S, R.HELD_S, OR.COME_S, R.BUFF_LAG_S) == (AF.KNOCK_S, AF.HELD_S, AF.COME_S, arena.BUFF_LAG)
-    assert R.GONE_S == pytest.approx(0.6 + f.DEAD_LOOK_S)
+    assert (OR.OldWorld.GONE_S, OR.OldWorld.DEAD_LOOK_S) == (pytest.approx(0.6 + f.DEAD_LOOK_S), f.DEAD_LOOK_S)
     assert json.loads((REPO / "neuro/sim/data/mob_legs.json").read_text(encoding="utf-8")) == AF._data("mob_legs")
 
 
@@ -128,11 +128,10 @@ def test_a_hop_is_78_px_high_and_over_at_its_end():
 
 
 def test_the_stars_moments():
-    """Today's rule and the measured one (tools/sim/d_flight.py), at a swing of 0.6 s."""
-    assert R.star_lands(100.0, 0.6, (0.57, 0.0013), False) == pytest.approx((0.472, 0.472))
-    assert R.star_lands(100.0, 0.6, (0.57, 0.0013), True) == pytest.approx((0.55, 0.67))
-    assert R.star_lands(0.0, 0.75, (0.57, 0.0013), True) == pytest.approx((0.48, 0.60))
-    assert R.star_leaves(0.6, (0.57, 0.0013), True) == pytest.approx(0.40) and R.star_leaves(0.6, (0.57, 0.0013), False) == pytest.approx(0.322)
+    """docs/game_rules.md F2 (tools/sim/s5_gate.py stars), after the game has taken the key."""
+    assert R.star_lands(100.0, 0.6, (0.57, 0.0013)) == pytest.approx((0.472, 0.592))
+    assert R.star_lands(0.0, 0.75, (0.57, 0.0013)) == pytest.approx((0.4275, 0.5475))
+    assert R.star_leaves(0.6, (0.57, 0.0013)) == pytest.approx(0.322)
 
 
 # ---- the character ----------------------------------------------------------------------------------------------------------

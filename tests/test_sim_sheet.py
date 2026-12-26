@@ -283,12 +283,11 @@ def test_a_mob_has_its_kinds_hp_and_a_world_is_the_sheets():
     assert (u.hp_max, u.mp_max, u.potions) == (1232, 1021, {"hp": 200, "mp": 200, "mp:2": 200})
 
 
-@pytest.mark.parametrize("moments", [False, True])
-def test_a_mob_falls_when_the_sum_reaches_its_hp_at_the_second_star(moments):
+def test_a_mob_falls_when_the_sum_reaches_its_hp_at_the_second_star():
     """Also when the first was enough (PLAN-simulator, evidence N): the number of the second is drawn over it."""
     enough = more = 0
     for seed in range(40):
-        w = world(seed=seed, star_moments=moments)
+        w = world(seed=seed)
         m = still(w)
         for k in range(8):
             w.key(1.0 + k, "attack", True), w.key(1.05 + k, "attack", False)
@@ -301,11 +300,11 @@ def test_a_mob_falls_when_the_sum_reaches_its_hp_at_the_second_star(moments):
         q = [n for c in by.values() for n in c]
         assert sum(s.number for s in q) >= m.hp_max > sum(s.number for s in q if s.cast != k.cast) and k.casts == len(by) and all(len(c) == 2 for c in by.values())
         last = by[k.cast]
-        assert k.t == last[1].t and (last[0].t < last[1].t) == moments
+        assert k.t == last[1].t > last[0].t
         enough += sum(s.number for s in q[:-1]) >= m.hp_max
         more += len(by) > 1
         hits = told(w, "hit")
-        assert len(hits) == len(by) - (not moments)                                                                   # (each cast throws it back once)
+        assert len(hits) == len(by)                                                                                   # (each cast throws it back once)
     assert enough and more
 
 

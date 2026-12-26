@@ -47,7 +47,7 @@ now = time.perf_counter
 def settings_of(map_id: int, character: str, seed: int, who: str = "you") -> Settings:
     """The game's, with the two rules the user judged right in the prototype (2026-12-26): mobs that hop, the stars at their measured moments."""
     player = Player("brain", {"buffs": True}) if who == "the bot" else Player("user")
-    return Settings(map_id, Character(character), seed=seed, mobs=Mobs(hop=True), star_moments=True, again_s=DEAD_S, player=player)
+    return Settings(map_id, Character(character), seed=seed, mobs=Mobs(hop=True), again_s=DEAD_S, player=player)
 
 
 class Hand:

@@ -687,6 +687,12 @@ servers of its family, not Classic World's.
   (n 55, no trend): the server's answer, so far out the meter shows before the star lands. The mobs hit stood 5-430
   px in front (Lucky Seven 200 + Keen Eyes 15's 200), their feet 55 px above to 90 px below ours (a jump shot's feet
   are in the air). `config.Events` `flight`, `reach`.
+- **The star's clock is the game's, not the hand's - measured** (PLAN-simulator step 5; `tools/sim/s5_gate.py stars`; 12 recordings, 6,192 reactions of a target
+  known). Counted from when the game takes the key (the key + the recording's own lag to its picture, 13-81 ms), the first star is at its mob after **0.57 x
+  the swing + 1.3-1.4 ms a px**, and the mob falls at the second, **0.12 s later**. The medians, recorded less this rule: Beeperz +0.000 s (flinch) and +0.003
+  (death), Neuralz -0.003 and +0.001, JenkinsJob2 +0.012 and +0.005; on the five recordings it was never read from (K2, K3, M3, the bot's hunts 1 and 2) +0.004
+  and +0.013, +0.001 and +0.002. Without the lag two recordings of one swing disagree by 65 ms. (MW's 262-327 ms + 1.5 ms a px from 30 px on is 50-90 ms
+  earlier: not taken.)
 - Ours: `brain/reach.py:27` `SWING_LAND_S 0.45` - **same** as a swing at factor 1 (a stab lands 50 ms earlier).
   That the targets are fixed at the press, not at the landing: **missing** in FakeMobs
   (`test_brain_v2.py:490-499` tests reach at the landing time).

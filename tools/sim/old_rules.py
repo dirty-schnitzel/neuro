@@ -67,9 +67,26 @@ class OldWorld(W.World):
     FADES_S = 0.0
 
     def __init__(self, settings, luck=W.Luck, sheet=None, star_moments: bool = False):
+        """`star_moments`: step 1's switch, the prototype's own numbers for the two stars, counted from the key."""
         c = settings.character
-        settings.star_moments = star_moments
+        self.star_moments = star_moments
         super().__init__(settings, luck, sheet or Old(c.profile, c.buffs))
+        for k in self.kinds.values():
+            k.lies_s = self.GONE_S
+
+    # ---- its stars arrive together, at their share of the swing after the KEY
+    def _flies(self, t, key_t, far, swing):
+        share, per_px = self.sheet.flight
+        first = 0.42 + 0.4 * (swing - 0.6) if self.star_moments else share * swing
+        lands = first + per_px * far
+        return key_t + first - R.LEAVES_S, (key_t + lands, key_t + (lands + R.STAR2_S if self.star_moments else lands))
+
+    # ---- a dead mob is told as one that is hit for a while, and its body lies as long as any other's
+    DEAD_LOOK_S, GONE_S = 0.18, 0.78
+
+    def state(self):
+        s = super().state()
+        return s._replace(mobs=[m._replace(state="hit", hp=m.was) if m.state == "dying" and s.t - m.died < self.DEAD_LOOK_S else m for m in s.mobs])
 
     # ---- it comes at us
     def _knock(self, m, t):

@@ -152,20 +152,22 @@ def test_the_lateness_is_learned_from_our_own_jumps():
 
 
 # ---- told late --------------------------------------------------------------------------------------------------------------
-def test_a_death_is_told_as_a_hit_first():
-    w = world()
-    k, m = look(w), still(w)
-    m.hp, m.hp_max = 1, 3
-    star(w, m)
-    k.take()
-    a = k.pictures[-1][2][0]
-    assert (a.state, a.seen, a.hp) == ("hit", True, pytest.approx(1 / 3)) and m.phase == 6
-    k.eye.run(L.DEAD_LOOK_S - 0.01)
-    k.take()
-    k.eye.run(L.DEAD_LOOK_S + 0.01)
-    k.take()
-    a, b = k.pictures[-2][2][0], k.pictures[-1][2][0]
-    assert a.state == "hit" and (b.state, b.seen, b.hp) == ("dying", False, 0.0)
+def test_a_death_is_told_when_the_mob_falls_and_todays_simulators_later():
+    """It falls at the second star (docs/game_rules.md F2); today's kills at the first and tells it 0.18 s later (tools/sim/old_rules.py)."""
+    sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "sim"))
+    from old_rules import OldWorld
+    for w, late in ((world(), 0.0), (OldWorld(world().settings), 0.18)):
+        k, m = look(w), still(w)
+        m.hp, m.hp_max = 1, 3
+        star(w, m)
+        seen = []
+        for t in (0.0, 0.17, 0.19):
+            k.eye.run(t)
+            k.take()
+            a = k.pictures[-1][2][0]
+            seen.append((a.state, a.seen, a.hp))
+        hit, dying = ("hit", True, pytest.approx(1 / 3)), ("dying", False, 0.0)
+        assert m.phase == 6 and seen == ([hit, hit, dying] if late else [dying] * 3)
 
 
 def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit():

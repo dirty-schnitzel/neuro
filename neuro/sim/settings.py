@@ -83,7 +83,7 @@ class Settings:
     seed: int = 1
     seconds: float = 300.0
     player: Player = field(default_factory=Player)
-    star_moments: bool = False                                  # the two stars at their measured moments (rules.star_lands; step 5 turns it on for good)
+
     drops: Drops = field(default_factory=Drops)
     step: float = 1 / 60                                        # s: the world's grid - a held key's cast out of a landing, a mob's turn towards us
     engine: str | None = None                                   # the engine's commit, written by who saves a run

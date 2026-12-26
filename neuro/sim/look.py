@@ -10,7 +10,7 @@ behind the scenery, and our place as the tracker's own code makes it out of that
 
 THE TIMES (17 live card hunts: a jump key -> the first look in the air 107 ms). A picture is PICTURE_S old when it arrives (Settings.delays.picture); the brain's keys go out HANDS_S
 after that. A look is dated ITS ARRIVAL LESS L, as card/hunt.py dates it: L begins at the two together and is learned from our own jumps by the real card/lateness.py.
-TOLD LATE  a dying mob is told as one that is hit DEAD_LOOK_S long (172 deaths); our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in.
+TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in. (A death is told when it is seen: the mob falls at the second star.)
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long); a map with no recording hides it nowhere.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
@@ -32,7 +32,7 @@ PICTURE_S, HANDS_S = 0.040, 0.027
 W, H = 1366.0, 700.0
 MINIMAP = (0.0, 0.0, 215.0, 195.0)
 MIDDLE_PX = 20.0                        # a mob's middle over its feet
-BORN_S, DEAD_LOOK_S, HP_S = 0.9, 0.18, 0.42
+BORN_S, HP_S = 0.9, 0.42
 CELL_PX = 60
 SEEN_X = 1.6                            # the cells' shares are of the user's own path on that recording: x this for ours
 STAYS = 0.5                             # a cell that hid the tag at least so often hides it for as long as we are in it
@@ -170,8 +170,7 @@ class Look:
         (x0, y0, x1, y1), windows = view
         x, y, state, hp = m.x, m.y - MIDDLE_PX, m.state, None if m.hp == m.hp_max else m.hp / m.hp_max
         seen = x0 <= x < x1 and y0 <= y < y1 and not any(a <= x < c and b <= y < d for a, b, c, d in windows)
-        if state == "dying" and t - m.died < DEAD_LOOK_S:
-            state, hp = "hit", None if m.was == m.hp_max else m.was / m.hp_max
+
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, m.y, m.node, state, seen and state in ("live", "hit"), hp)
 

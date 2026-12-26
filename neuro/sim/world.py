@@ -10,6 +10,7 @@
 HOW IT RUNS
   the grid   every `step` (1/60 s): our body goes on, a mob that comes turns towards us, a held attack key's cast out of a landing. Everything else - a cast, a star's
              arrival, a potion, a buff's begin and end, a round - is at its own moment (`_later`).
+  a throw    its key acts `lag` after the hand (us.takeoff_lag_s): then it is given its mob, and its stars fly.
   a touch    looked for every rules.CONTACT_S while a mob is near, whatever the grid: a graze is shorter than a step of it.
   our body   neuro/nav/body.py as it is.
   a mob      A PLACE IS A FORMULA OF ITS PRESENT LEG (where, since when, how fast, until when): `x(m, t)` is asked when somebody needs it.
@@ -18,8 +19,7 @@ SAME SEED, SAME SETTINGS, SAME KEYS: THE SAME RUN, to the last event, however of
 read between them is answered by a copy of our body (`body_now`), and each thing that draws has a stream of its own (luck.py).
 OUR ATTACK is one kind of shot: which mob (`_take`), when it arrives (rules.star_lands), what it does (`_star`). Melee would be another one here; none is built.
 
-What a star and a touch do is the character's sheet's, calculated (PLAN-simulator step 4). The other rules are those of tests/arena_floors.py (step 1), but for its step of 5 ms. Two
-better ones are switches: Settings.mobs.hop, Settings.star_moments."""
+What a star and a touch do is the character's sheet's, calculated (PLAN-simulator step 4). Each rule names its section of docs/game_rules.md, which has its source."""
 import bisect
 import functools
 import heapq
@@ -60,7 +60,7 @@ class Fell(RuntimeError):
 # ---- what does not change in a run ------------------------------------------------------------------------------------------
 class Kind:
     """A kind of mob on this map, with the settings' factors."""
-    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x")
+    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x", "lies_s")
 
     def __init__(self, i: int, m: dict, f, hop: bool):
         info, frames = m.get("info") or {}, m.get("frames") or {}
@@ -71,6 +71,7 @@ class Kind:
         self.left, self.top, self.right = self.box = float(left), float(top), float(right)      # its body round its feet
         self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed, f.hp
         self.exp, self.damage_x = round(int(info.get("exp") or 0) * f.exp), f.damage
+        self.lies_s = sum(int(q.get("delay") or 0) for q in frames.get("die1") or [{"delay": 500}]) / 1000      # D4: its body is there as long as it dies
 
 
 class Map:
@@ -392,13 +393,18 @@ class World:
             d = (self.x(m, t) - b.x) * facing
             if abs(d) < far and R.in_band(d, m.kind.box, self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t):
                 best, far = m, abs(d)
-        moments, flight = self.settings.star_moments, self.sheet.flight
-        lands = tuple(key_t + v for v in R.star_lands(far if best else self.now.band[1], swing, flight, moments))
-        self._hands.append((key_t + R.star_leaves(swing, flight, moments), cast, facing, best and best.id, far if best else self.now.band[1], lands, star.id))
+        far = far if best else self.now.band[1]
+        leaves, lands = self._flies(t, key_t, far, swing)
+        self._hands.append((leaves, cast, facing, best and best.id, far, lands, star.id))
         if best is None:
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
         self._later(lands[0], self._star, best, cast, star, lands, None, 1)
+
+    def _flies(self, t: float, key_t: float, far: float, swing: float) -> tuple:
+        """-> when the stars of a cast taken at t (its key at key_t) leave our hand, and when each is `far` px away."""
+        flight = self.sheet.flight
+        return t + R.star_leaves(swing, flight), tuple(t + v for v in R.star_lands(far, swing, flight))
 
     def _let_go(self) -> None:
         """The stars leave our hand: only told (the picture's)."""
@@ -473,7 +479,7 @@ class World:
         self.exp += m.kind.exp
         self.live, self._died_since = self.live - 1, self._died_since + 1
         self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.struck))
-        self._later(t + R.GONE_S, self._gone, m.id)
+        self._later(t + m.kind.lies_s, self._gone, m.id)
         if self._waiting:                               # the full map's round waited for this death
             self._waiting = False
             self._later(t + R.WAIT_S * self._wait_luck.random(), self._round)

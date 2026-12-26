@@ -111,7 +111,8 @@ class Held(SW.World):
         self.events.append(SW.E.Touch(t, m.id, m.kind.id, self.sheet.touch(m.kind.id, self._touch_luck) is not None, 0, 0.0, 0.0, 0))
 
     def moments(self, distance: float, swing: float) -> tuple:
-        return R.star_lands(distance, swing, self.sheet.flight, self.settings.star_moments)
+        """When a real cast's stars come to a mob, s after its key, by the engine's own rule."""
+        return tuple(self.lag + v for v in R.star_lands(distance, swing, self.sheet.flight))
 
     # ---- the mobs
     def seen(self, m, t: float):
@@ -213,7 +214,7 @@ def window(tape, w, t0: float, seed: int):
         m = w.mobs.get(i)
         if m is not None and m.phase != SW.DYING:
             m.x, m.since, m.v, m.until, m.phase, m.died = w.x(m, t), t, 0.0, math.inf, SW.DYING, t
-            w._later(t + R.GONE_S, w._gone, i)
+            w._later(t + m.kind.lies_s, w._gone, i)
 
     i = int(np.searchsorted(T, ts, "right")) - 1
     for v in tape.order:

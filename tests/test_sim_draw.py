@@ -35,7 +35,7 @@ ARTS = {}
 
 
 def world(map_id=LINE1, profile="Beeperz", **kw) -> World:
-    return World(Settings(map_id, Character(profile), **{"mobs": Mobs(hop=True), "star_moments": True, **kw}))
+    return World(Settings(map_id, Character(profile), **{"mobs": Mobs(hop=True), **kw}))
 
 
 def art(w) -> A.Art:
@@ -308,10 +308,10 @@ def test_a_mob_is_drawn_as_what_it_does():
     s.run(0.36)
     c = a.compose(s)
     assert w.mobs[m.id].does == "die" and drawn(a, c, sees("die1", 1)) and not drawn(a, c, a.meters)
-    s.run(m.died + R.GONE_S - 0.02)
+    s.run(m.died + m.kind.lies_s - 0.02)
     late = drawn(a, a.compose(s), sees("die1", 1))
     assert not late or late[0][4] < 1.0
-    s.run(m.died + R.GONE_S + 0.02)
+    s.run(m.died + m.kind.lies_s + 0.02)
     assert not drawn(a, a.compose(s), pics(a.mob))
 
 

@@ -46,6 +46,7 @@ from neuro.sim.draw.paint import MARK, Painter, Panel, bgr  # noqa: E402
 from neuro.sim.draw.show import Number, Show  # noqa: E402
 from neuro.sim.events import Release  # noqa: E402
 from neuro.sim.rules import star_lands, star_leaves  # noqa: E402
+from s5_gate import lag_of  # noqa: E402
 
 OUT = Path(r"F:\dev\maple-corpus\work\simulator-plan\s2")
 WORK = Path(r"F:\dev\maple-corpus\work")
@@ -229,8 +230,9 @@ def recorded(c, f: dict, world) -> tuple:
     s = Still(world, W.State(t, us, mobs), cam)
     if u > 0:                                                                   # the throw's stars, numbers, hit
         flight = world.sheet.flight
-        lands = tuple(t - u + v for v in star_lands(abs(q["tdx"]), q["sw"], flight, True))
-        s.flights.append(Release(t - u + star_leaves(q["sw"], flight, True), 1, q["x"], q["y"], q["f"], q["tg"], abs(q["tdx"]), lands, world.sheet.stars[0].id))
+        taken = t - u + lag_of(c.s)                                             # (when the game took the key)
+        lands = tuple(taken + v for v in star_lands(abs(q["tdx"]), q["sw"], flight))
+        s.flights.append(Release(taken + star_leaves(q["sw"], flight), 1, q["x"], q["y"], q["f"], q["tg"], abs(q["tdx"]), lands, world.sheet.stars[0].id))
     with open(WORK / "simulator-plan" / "n" / "stars.csv", encoding="utf-8") as g:
         for z in csv.DictReader(g):
             back = float(c.T[i]) - float(z["t0"])

@@ -45,7 +45,7 @@ LIMIT, MS = 2.5, {"HHG2": 0.9, "L1": 0.9, "AT4": 1.1}
 
 def settings(cell: str, seed: int = 1, name: str = "sim") -> Settings:
     who, kw = CELLS[cell]
-    return Settings(kw["map_id"], Character(who, buffs=list(kw.get("active", ()))), fill=kw.get("cap"), seed=seed, mobs=Mobs(hop=name == "hop"), star_moments=name == "moments")
+    return Settings(kw["map_id"], Character(who, buffs=list(kw.get("active", ()))), fill=kw.get("cap"), seed=seed, mobs=Mobs(hop=name == "hop"))
 
 
 class New:
@@ -276,7 +276,7 @@ def speed(a):
         d = json.loads((OUT / f"tape_{cell}.json").read_text(encoding="utf-8"))
         r = {"at": time.strftime("%Y-%m-%d %H:%M"), "cell": cell, "pinned": a.pin, "load before": busy()}
         r["world"] = ms(World(settings(cell)), d, a.reps)
-        r["with both switches"] = both(cell, d, a.reps)
+        r["with hops"] = both(cell, d, a.reps)
         r["state read 30 a second"] = ms(World(settings(cell)), d, a.reps, 30)
         w = World(settings(cell))
         c = time.process_time()
@@ -291,7 +291,7 @@ def speed(a):
 
 def both(cell, d, reps) -> dict:
     s = settings(cell, 1, "hop")
-    s.star_moments = True
+
     w, v = World(s), []
     for _ in range(reps):
         w.reset(d["seed"])
@@ -322,7 +322,7 @@ def fed(cell, seed, looks=0, name="sim") -> tuple:
 
 
 def repeat(a):
-    names = ("sim", "hop", "moments")
+    names = ("sim", "hop")
     if a.args:                                                  # the other process: its digests
         print(json.dumps([fed(c, s, 0, n)[0] for n in names for c in CELLS for s in range(1, a.seeds + 1)]))
         return

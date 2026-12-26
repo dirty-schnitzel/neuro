@@ -138,8 +138,9 @@ class World:
         place = {"ground": "stand"}.get(b.state, b.state)
         us = SimpleNamespace(x=b.x, y=b.y, vx=b.vx, vy=b.vy, place=place, node={"stand": b.platform, "rope": b.rope}.get(place) or 0, floor=f.node, facing=f.facing, hp=f.hp, hp_max=f.hp_max,
                              mp=f.mp, mp_max=f.mp_max, exp=f.exp, potions=f.left)
-        return SimpleNamespace(t=f.wt, us=us, mobs=[SimpleNamespace(id=m["id"], kind=m["kind"], x=m["x"], y=m["y"], node=m["node"], state=m["state"], hp=m["left"], hp_max=m["hits"], was=1,
-                                                                    died=m["died"]) for m in f.mobs])
+        late = [m["state"] == "dying" and f.wt - m["died"] < f.DEAD_LOOK_S for m in f.mobs]             # (told as hit yet, with the blow it had left)
+        return SimpleNamespace(t=f.wt, us=us, mobs=[SimpleNamespace(id=m["id"], kind=m["kind"], x=m["x"], y=m["y"], node=m["node"], state="hit" if q else m["state"], hp=1 if q else m["left"],
+                                                                    hp_max=m["hits"], died=m["died"]) for m, q in zip(f.mobs, late)])
 
 
 class Eye:

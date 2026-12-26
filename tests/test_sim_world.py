@@ -17,7 +17,7 @@ from neuro.sim import rules as R
 from neuro.sim import world as W
 from neuro.sim.events import row
 from neuro.sim.luck import Luck
-from neuro.sim.settings import Character, Drops, Factors, Mobs, Settings, Spawning
+from neuro.sim.settings import Character, Delays, Drops, Factors, Mobs, Settings, Spawning
 from neuro.sim.world import World
 
 REPO = Path(__file__).resolve().parents[1]
@@ -431,10 +431,10 @@ def test_a_dead_mob_lies_touches_nobody_is_no_target_and_is_gone():
         (e,) = told(w, "kill")
         assert (e.mob, e.exp, e.casts) == (m.id, m.kind.exp, 1) and w.exp == m.kind.exp
         w.key(0.1, "attack", True)
-        w.run(0.75)
+        w.run(m.kind.lies_s - 0.01)                                     # D4: as long as it dies
         assert w.state().mobs[0].state == "dying" and told(w, "cast") and not told(w, "touch") and not told(w, "target")
-        w.run(0.79)
-        assert m.id not in w.mobs
+        w.run(m.kind.lies_s + 0.01)
+        assert m.id not in w.mobs and 0.5 < m.kind.lies_s < 1.0
 
 
 # ---- a mob's body on us -----------------------------------------------------------------------------------------------------
@@ -474,9 +474,10 @@ def test_a_touch_hits_as_often_as_calculated_throws_us_away_and_the_next_is_1_5_
 
 @pytest.mark.parametrize("hop", [False, True])
 def test_no_touch_is_missed_between_two_looks(hop):
-    """`_touches` says until when no mob can be on us: with it and without it (looking every CONTACT_S) the same run, but for the moment a landing is told."""
+    """`_touches` says until when no mob can be on us: with it and without it (looking every CONTACT_S) the same run, but for the moment a landing is told and with it a touch's height."""
     def run(w):
-        return [tuple(round(v, 5) if isinstance(v, float) else v for v in row(e)) for e in w.events if e.what not in ("landing", "target", "act", "cast", "release", "star")]
+        return [tuple(round(v, 5) if isinstance(v, float) else v for v in row(e if e.what != "touch" else e._replace(y=0.0))) for e in w.events
+                if e.what not in ("landing", "target", "act", "cast", "release", "star")]
     n = 0
     for map_id, seed in ((HG2, 1), (ANT4, 2), (FLYERS, 3)):
         a, b = (world(map_id, seed=seed, fill=60, mobs=Mobs(hop=hop)) for _ in range(2))
@@ -533,7 +534,7 @@ def test_a_cast_takes_the_nearest_mob_at_the_key_plus_the_lag_pays_and_lands():
     (c,), (g,), (s, *_) = told(w, "cast"), told(w, "target"), told(w, "star")
     assert (c.t, c.facing, c.held, c.swing) == (1.0, 1, False, w.now.swing) and w.mp == w.mp_max - w.sheet.cost
     assert (g.cast, g.mob) == (c.cast, m.id) and g.t == pytest.approx(1.0 + w.lag) and g.distance == pytest.approx(150.0)
-    assert s.t == g.lands[0] == pytest.approx(1.0 + w.sheet.flight[0] * w.now.swing + w.sheet.flight[1] * 150.0)
+    assert s.t == g.lands[0] == pytest.approx(1.0 + w.lag + w.sheet.flight[0] * w.now.swing + w.sheet.flight[1] * 150.0)
 
 
 def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
@@ -736,18 +737,17 @@ def test_a_mob_hit_in_a_hop_hangs_while_it_is_held_then_falls_and_one_killed_the
             assert w.y(m, w.t) == pytest.approx(m.floor.y(w.x(m, w.t)))
 
 
-def test_with_the_stars_moments_the_first_star_throws_back_and_the_second_kills():
-    for on in (False, True):
-        w = world(seed=1, star_moments=on)
+def test_the_first_star_throws_back_and_the_second_kills_0_12_s_later():
+    """docs/game_rules.md F2: counted from when the game takes the key."""
+    for hand in (0.0, 0.045, 0.2):
+        w = world(seed=1, delays=Delays(hand=hand))
         m = still(w, 150.0, casts=1)
         w.key(1.0, "attack", True), w.key(1.05, "attack", False)
         w.run(3.0)
         (g,), (k,) = told(w, "target"), told(w, "kill")
-        assert k.t == g.lands[-1] and [e.t for e in told(w, "star")] == list(g.lands)
-        assert len(set(g.lands)) == (2 if on else 1) and [e.t for e in told(w, "hit")] == ([g.lands[0]] if on else [])
-        if on:
-            assert g.lands == pytest.approx([1.0 + v for v in R.star_lands(150.0, w.now.swing, w.sheet.flight, True)])
-        assert m.hp == 0 and k.casts == 1
+        assert k.t == g.lands[1] and [e.t for e in told(w, "star")] == list(g.lands) and [e.t for e in told(w, "hit")] == [g.lands[0]]
+        assert g.t == pytest.approx(1.0 + hand) and g.lands == pytest.approx([g.t + v for v in R.star_lands(150.0, w.now.swing, w.sheet.flight)])
+        assert g.lands[1] - g.lands[0] == pytest.approx(0.12) and m.hp == 0 and k.casts == 1
 
 
 # ---- the same seed, the same run (gate (c)) ---------------------------------------------------------------------------------
@@ -780,14 +780,14 @@ def digest(w) -> str:
 
 @functools.lru_cache(None)
 def once(map_id, seed, on):
-    return digest(hand(world(map_id, seed=seed, mobs=Mobs(hop=on), star_moments=on), seed, 60.0))
+    return digest(hand(world(map_id, seed=seed, mobs=Mobs(hop=on)), seed, 60.0))
 
 
 @pytest.mark.parametrize("on", [False, True])
 @pytest.mark.parametrize("map_id", [HG2, LINE1, ANT4, FLYERS])
 def test_the_same_seed_gives_the_same_run_however_often_it_is_read(map_id, on):
     for seed in (1, 2):
-        w = world(map_id, seed=99, mobs=Mobs(hop=on), star_moments=on)
+        w = world(map_id, seed=99, mobs=Mobs(hop=on))
         for read in (None, 60, 30, 47.3):
             assert digest(hand(w.reset(seed), seed, 60.0, read)) == once(map_id, seed, on), read
     assert once(map_id, 1, on) != once(map_id, 2, on)
@@ -835,19 +835,18 @@ def test_everything_that_holds_our_body_is_told_when_it_begins():
     assert (c.name, c.cast) == ("throw", 0) and len(told(w, "cast")) == 1
 
 
-@pytest.mark.parametrize("on", [False, True])
-def test_the_stars_leave_our_hand_where_we_are_then_and_fly_to_their_moments(on):
-    w = world(seed=1, star_moments=on)
+def test_the_stars_leave_our_hand_where_we_are_then_and_fly_to_their_moments():
+    w = world(seed=1)
     m = still(w, 150.0, casts=9)
     w.key(1.0, "attack", True), w.key(1.05, "attack", False)
     w.run(3.0)
     (g,), (r,) = told(w, "target"), told(w, "release")
     assert (r.cast, r.mob, r.distance, r.lands, r.facing) == (g.cast, m.id, g.distance, g.lands, 1)
-    assert r.t == pytest.approx(1.0 + R.star_leaves(w.now.swing, w.sheet.flight, on)) and r.t < r.lands[0]
+    assert r.t == pytest.approx(1.0 + w.lag + R.star_leaves(w.now.swing, w.sheet.flight)) and r.t < r.lands[0]
     assert (r.x, r.y) == (w.body.x, w.body.y)
     w.mobs, w.live = {}, 0
     w.key(4.0, "right", True), w.key(4.2, "attack", True), w.key(4.25, "attack", False)
-    w.run(4.2 + R.star_leaves(w.now.swing, w.sheet.flight, on) + w.step)
+    w.run(4.2 + w.lag + R.star_leaves(w.now.swing, w.sheet.flight) + w.step)
     r = told(w, "release")[-1]                                          # nobody there: to the band's end
     assert r.mob is None and r.distance == w.now.band[1] and r.x > told(w, "cast")[-1].x and len(r.lands) == len(g.lands)
 
@@ -858,7 +857,7 @@ def test_a_star_and_a_touch_say_where():
     w.key(1.0, "attack", True), w.key(1.05, "attack", False)
     w.run(1.9)
     s, s2 = told(w, "star")
-    assert (s.x, s.y) == (s2.x, s2.y) == pytest.approx((w.body.x + 150.0, m.floor.y(w.body.x + 150.0)))
+    assert (s.x, s.y) == pytest.approx((w.body.x + 150.0, m.floor.y(w.body.x + 150.0))) and (s2.x - s.x, s2.y) == pytest.approx((W.KNOCK * R.STAR2_S, s.y))      # (it slides back)
     n = len(told(w, "touch"))
     m.x, m.since, m.v, m.phase, m.until, m.follows, w._near_at, w.safe_until = w.body.x, w.t, 0.0, W.WALK, 1e9, False, 0.0, 0.0
     w.run(1.95)

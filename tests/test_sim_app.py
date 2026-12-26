@@ -83,7 +83,7 @@ def test_every_map_and_character_can_be_chosen():
 # ---- a session --------------------------------------------------------------------------------------------------------------
 def test_the_window_plays_with_what_the_user_judged_right():
     s = S.settings_of(LINE1, "Beeperz", 7)
-    assert s.mobs.hop and s.star_moments and s.again_s == 5.0 and s.fill is None and s.changed() == [] and s.seed == 7
+    assert s.mobs.hop and s.again_s == 5.0 and s.fill is None and s.changed() == [] and s.seed == 7
 
 
 def lines(f):
@@ -330,7 +330,7 @@ def test_the_bot_plays_in_the_window_and_its_run_is_the_one_nobody_watches(bot):
         on(bot, 0.05)
     w, r = bot.s.w, Run(bot.s.w.settings).run(20.5)
     t = min(w.t, 20.0)
-    assert t > 19.5 and r.settings.mobs.hop and r.settings.star_moments and r.settings.player.name == "brain"
+    assert t > 19.5 and r.settings.mobs.hop and r.settings.player.name == "brain"
     assert events(w, t - 0.1) == events(r.world, t - 0.1) and sum(e.what == "cast" for e in w.events) >= 5
 
 

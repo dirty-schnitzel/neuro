@@ -57,7 +57,6 @@ def hop_height(u: float) -> float:
 # ---- a mob that was hit (D) -------------------------------------------------------------------------------------------------
 KNOCK_PX, KNOCK_S = 19.0, 0.2       # it slides back this far in this time (D1) ...
 HELD_S = 0.62                       # ... and stands this long from the hit
-GONE_S = 0.78                       # a dead mob is taken off this long after its death
 
 # how it follows us from then on (D2: 11 recordings, 1,800 stretches after a hit), at its own speed, for as long as we are on its floor
 WRONG_WAY = 0.07                    # this share sets out away from us
@@ -161,8 +160,7 @@ def whole(damage: float) -> int:
 
 
 # ---- our throw (F2, F3) -----------------------------------------------------------------------------------------------------
-STAR_S, STAR_SWING, STAR2_S = 0.42, 0.4, 0.12       # the star's moments (`star_moments`): the first star is at a mob 0 px away 0.42 s after the key at a swing of 0.6 s,
-#                                                     + 0.4 x (the swing - 0.6), the second 0.12 s after it (seven recordings: tools/sim/d_flight.py)
+STAR2_S = 0.12                      # the second star comes this long after the first (F2)
 
 
 def in_band(d: float, box: tuple, feet: float, facing: int, band: tuple) -> bool:
@@ -177,21 +175,20 @@ def in_band(d: float, box: tuple, feet: float, facing: int, band: tuple) -> bool
     return feet + top <= -up + h and feet >= -up - h
 
 
-def star_lands(distance: float, swing: float, flight: tuple, moments: bool) -> tuple:
-    """When the two stars of a cast arrive, s after its key: together, at `flight`'s share of the swing (today's rule: too early, PLAN-simulator D); with `moments` each at its own."""
+def star_lands(distance: float, swing: float, flight: tuple) -> tuple:
+    """When the two stars of a cast arrive, s after the game has taken its key (F2): the mob flinches at the first and falls at the second. `flight`: the share of the swing before they
+    leave, and s a px."""
     share, per_px = flight
-    if not moments:
-        return (share * swing + per_px * distance,) * 2
-    first = STAR_S + STAR_SWING * (swing - 0.6) + per_px * distance
+    first = share * swing + per_px * distance
     return first, first + STAR2_S
 
 
 LEAVES_S = 0.02                     # the stars are seen leaving our hand this long before they would be at a mob 0 px away (the picture's only: made up)
 
 
-def star_leaves(swing: float, flight: tuple, moments: bool) -> float:
-    """When the first star leaves our hand, s after its cast's key."""
-    return star_lands(0.0, swing, flight, moments)[0] - LEAVES_S
+def star_leaves(swing: float, flight: tuple) -> float:
+    """When the first star leaves our hand, s after the game has taken the key."""
+    return star_lands(0.0, swing, flight)[0] - LEAVES_S
 
 
 # ---- a death in the window --------------------------------------------------------------------------------------------------
