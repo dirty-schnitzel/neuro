@@ -27,7 +27,7 @@ def play(root: str, seeds: int) -> list:
     assert Path(neuro.__file__).resolve().is_relative_to(Path(root).resolve()), neuro.__file__
     out = []
     for cell, (who, map_id, fill, buffs) in CELLS.items():
-        for switch in ({}, {"mobs": Mobs(hop=True)}, {"mobs": Mobs(follow=False)}, {"star_moments": True}):
+        for switch in ({}, {"mobs": Mobs(hop=True)}, {"mobs": Mobs(follow=False, hop=False)}, {"star_moments": True}):
             if hasattr(old_rules, "OldWorld"):
                 moments = switch.pop("star_moments", False)
                 s = Settings(map_id, Character(who, buffs=list(buffs)), fill=fill, **({"mobs": Mobs(hop=False)} | switch))

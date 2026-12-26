@@ -33,7 +33,7 @@ from ..events import row
 from ..look import Eye
 from ..players.keys import roles
 from ..run import commit, player_of
-from ..settings import Character, Mobs, Player, Settings
+from ..settings import Character, Player, Settings
 from ..world import Fell, World
 
 BOT_S = 0.006                           # s of the PC's time for the bot and his world in one picture (a picture has 12 ms, its drawing 1.5 to 2.5)
@@ -45,9 +45,9 @@ now = time.perf_counter
 
 
 def settings_of(map_id: int, character: str, seed: int, who: str = "you") -> Settings:
-    """The game's, with the two rules the user judged right in the prototype (2026-12-26): mobs that hop, the stars at their measured moments."""
+    """The game's; who falls starts again."""
     player = Player("brain", {"buffs": True}) if who == "the bot" else Player("user")
-    return Settings(map_id, Character(character), seed=seed, mobs=Mobs(hop=True), again_s=DEAD_S, player=player)
+    return Settings(map_id, Character(character), seed=seed, again_s=DEAD_S, player=player)
 
 
 class Hand:

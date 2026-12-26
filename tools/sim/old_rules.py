@@ -115,7 +115,19 @@ class OldWorld(W.World):
             if m not in self._comers:
                 self._comers.append(m)
 
+    # ---- with `hop` on a walk's end is a hop one time in four, and nothing else is
+    def _hops_at(self, m, t):
+        return W.INF
+
+    def _landed(self, m, t):
+        self._decide(m, t)
+
     def _next_leg(self, m, t):
+        if m.phase == W.WALK and m.way and m.kind.hops and t >= m.walk_until:
+            x = m.x + m.v * (t - m.since)
+            if not (x >= m.hi - W.END_PX if m.way > 0 else x <= m.lo + W.END_PX) and m.hopping.random() < 0.25:
+                m.x, m.since, m.phase, m.until = m.lo if x < m.lo else m.hi if x > m.hi else x, t, W.HOP, t + R.HOP_S
+                return self._note(m, t)
         if m.phase == W.HELD and not m.kind.flies and t < m.gives_up:
             m.since = m.fell = t                        # (its way: at the next grid step, `_come`; it was held: its x is still m.x)
             m.phase, m.v, m.until, m.turn_at = W.COME, m.heading * m.kind.v, m.gives_up, t

@@ -44,8 +44,8 @@ def drawn_length(table, u: float) -> float:
     return secs[min(bisect.bisect_left(still, -u), len(secs) - 1)]
 
 
-HOP_SHARE = 0.25                    # of a jumping kind's decisions after a walk (C4) ...
-HOP_PX_S, HOP_S = 555.0, 0.562      # ... its hop: up at this speed, this long, 78 px high (C4), at its walking speed
+HOP_EACH_S, HOP_AGAIN = 0.09, 0.15  # a jumping kind hops so often a second, standing or walking (C4), and at once again after this share of its hops
+HOP_PX_S, HOP_S = 555.0, 0.562      # its hop: up at this speed, this long, 78 px high (C4), on at its walking speed or straight up from a stand
 HOP_FALL = 2 * HOP_PX_S / HOP_S     # px/s^2
 
 

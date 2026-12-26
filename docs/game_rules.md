@@ -394,6 +394,12 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
 - **Measured: a hop is 78 px high on level ground** (up to 89 on slopes), the same for all four jumping kinds seen: Bubbling
   (n 1,976), Zombie Mushroom (301), Orange Mushroom (49), Slime (45). It replaces HC's 89 px (the user's OK, 2026-12-24;
   `tools/brain/rest_s_mobs.py`, PLAN-utility measurement 8).
+- **How often - measured** (PLAN-simulator step 5; `tools/sim/s5_hops.py`): **0.09 hops a second, standing or walking alike, and after 15 % of the hops
+  another at once** - the same for every jumping kind and recording looked at (Bubbling 6.4 a minute on REF, where it was read, and 6.4 on K1; Zombie
+  Mushroom 5.8 and 5.3, Slime 5.9, Orange Mushroom 5.3; 2,642 hops); as often when the mob follows us as when it was never hit. A hop out of a walk goes on at the walking speed
+  (755 of 798), one from a stand goes straight up (575 of 630); on landing it stands, goes on or turns a third each. (Replaced: HC's 25 % of the
+  decisions after a move, which gave 2.8 a minute.) 6 % of the hops (92 of 1,428) end on another floor: which and when is **NOT FOUND**, the engine's
+  hops stay on theirs.
 - Ours: `world.py:29` `jump_h 140` ("Pigs jump ~45-100 px") - **same** order; `gate_y_air 90`.
 
 ### C5. Flyers

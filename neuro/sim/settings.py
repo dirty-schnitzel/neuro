@@ -45,7 +45,7 @@ class Mobs:
     every: Factors = field(default_factory=Factors)
     kinds: dict = field(default_factory=dict)                   # {the client's mob id: Factors}, on top of `every`
     follow: bool = True                                         # a mob we hit comes at us
-    hop: bool = False                                           # the jumping kinds hop (step 5 turns it on for good)
+    hop: bool = True                                            # the jumping kinds hop
 
     def of(self, kind: int) -> Factors:
         a, b = self.every, self.kinds.get(kind) or Factors()
@@ -117,6 +117,8 @@ class Settings:
             out += [f"{name}.{k} x {v:g}" for k, v in vars(f).items() if v != 1.0]
         if not m.follow:
             out.append("mobs.follow off")
+        if not m.hop:
+            out.append("mobs.hop off")
         out += [f"character.{k}: {v}" for k, v in self.character.changes.items()]
         out += [f"delays.{k} {v:g} s" for k, v in vars(self.delays).items() if v is not None]
         if self.drops.seconds is not None:

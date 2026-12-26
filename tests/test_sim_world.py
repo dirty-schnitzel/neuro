@@ -8,6 +8,7 @@ import math
 import random
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -206,7 +207,7 @@ def test_the_walks_and_stands_are_as_long_as_the_recordings():
 
 
 def test_a_mob_stays_on_its_floor_and_walks_at_its_speed():
-    w = world(HG2, mobs=Mobs(Factors(speed=1.5)))
+    w = world(HG2, mobs=Mobs(Factors(speed=1.5), hop=False))
     w.safe_until = 1e9
     was = {}
     for i in range(1, 3000):
@@ -275,8 +276,8 @@ def test_a_flying_kind_drifts_round_its_point_and_hangs_while_it_is_held():
 
 # ---- a mob that was hit -----------------------------------------------------------------------------------------------------
 def hit_one(dx=150.0, seed=1, **kw):
-    """A world with one mob, hit now, on a floor with room for it."""
-    w = world(seed=seed, **kw)
+    """A world with one mob, hit now, on a floor with room for it. (No hops, unless `mobs` says so.)"""
+    w = world(seed=seed, **{"mobs": Mobs(hop=False), **kw})
     m = still(w, dx)
     m.lo, m.hi, w.safe_until = m.lo - 600, m.hi + 600, 1e9
     star(w, m)
@@ -311,7 +312,7 @@ def test_a_mob_that_outlives_a_hit_slides_back_is_held_and_sets_out_to_our_side(
         assert abs(w.x(m, w.t) - x) == pytest.approx(0.5 * m.kind.v, abs=1e-6)          # (from its hold's very end, though it looks at the grid)
         came += w.x(m, w.t) < x
     assert 200 * 0.93 - 11 <= came <= 200 * 0.93 + 11                                    # (three sd)
-    w, m = hit_one(mobs=Mobs(follow=False))
+    w, m = hit_one(mobs=Mobs(follow=False, hop=False))
     w.run(5.0)
     assert w.x(m, w.t) == pytest.approx(w.body.x + 169.0) and not m.follows
 
@@ -580,6 +581,15 @@ def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
     w.key(0.5, "attack", True)
     w.run(2.0)
     assert not told(w, "cast")
+    w = world(fill=0)                                                   # ... and none at a swing's end that finds us on one
+    w.key(1.0, "attack", True)
+    x, y = w.body.x, w.body.y
+    w.body.put(ROPE, r.x, (r.top + r.bottom) / 2, node=-1)
+    w.run(3.0)
+    assert len(told(w, "cast")) == 1
+    w.body.put(STAND, x, y, node=w.start)
+    w.run(3.1)
+    assert len(told(w, "cast")) == 2 and told(w, "cast")[1].t == pytest.approx(3.0, abs=1 / 60 + 1e-6)
 
 
 def test_with_no_mp_the_body_swings_and_no_star_flies():
@@ -746,6 +756,49 @@ def test_mobs_hop_only_with_the_switch_and_a_hop_ends_on_the_floor():
                 assert over == pytest.approx(0) or m.phase == W.HOP and m.kind.hops
         assert (77 < high < 78.1 and n > 500 and low > 100) if hop else high == pytest.approx(0)
     assert not all(k.hops for k in w.kinds.values()) and any(k.hops for k in w.kinds.values())
+
+
+def test_a_jumping_kind_hops_as_often_as_on_the_recordings_and_goes_on_as_they_do():
+    """docs/game_rules.md C4: 0.09 a second standing or walking, 15 % at once again; on at its walking speed or straight up; then it stands or walks either way, a third each."""
+    w = world(LINE1, seed=1)
+    w.safe_until, hops, live, after = 1e9, {}, 0.0, Counter()
+    landed = w._landed
+
+    def noted(m, t):
+        v = m.v
+        landed(m, t)
+        after["again" if m.phase == W.HOP else 0 if not m.v else 1] += 1
+        assert m.phase != W.HOP or m.v == v
+    w._landed = noted
+    for i in range(1, 6000):
+        w.run(i / 5)
+        for m in w.mobs.values():
+            w.x(m, w.t)
+            if m.phase == W.HOP:
+                hops[m.id, m.since] = m.v
+                assert abs(m.v) in (0.0, m.kind.v)
+            else:
+                live += 0.2
+    n = sum(after.values())
+    assert n > 1500 and after["again"] / n == pytest.approx(0.15, abs=0.04)
+    assert (n - after["again"]) / live == pytest.approx(0.09, abs=0.01)
+    assert after[0] / (after[0] + after[1]) == pytest.approx(1 / 3, abs=0.05)
+    assert 0.25 < sum(v == 0 for v in hops.values()) / len(hops) < 0.5                                         # (they stand a third of the time and more)
+
+
+def test_one_that_follows_us_hops_too_and_goes_on_after_us():
+    w = world(LINE1, seed=1)
+    m = still(w, 300.0)
+    m.lo, m.hi, w.safe_until = m.lo - 2000, m.hi + 2000, 1e9
+    star(w, m)
+    hops = 0
+    for i in range(1, 6000):
+        was = m.phase
+        w.run(i / 50)
+        w.x(m, w.t)
+        hops += m.phase == W.HOP != was
+        assert m.follows and m.phase in (W.SLIDE, W.HELD, W.COME, W.HOP) and (m.phase != W.HOP or abs(m.v) == m.kind.v)
+    assert 4 <= hops <= 22 and abs(w.x(m, w.t) - w.body.x) < 700
 
 
 def test_a_mob_hit_in_a_hop_hangs_while_it_is_held_then_falls_and_one_killed_there_stays():

@@ -301,7 +301,7 @@ def test_a_mob_is_drawn_as_what_it_does():
     assert drawn(a, a.compose(s), sees("move", 1))
     m.does = "hop"
     assert drawn(a, a.compose(s), sees("jump", 1))
-    w._star(w.t, m, 1, None, (w.t, w.t + 0.12), None, 1)
+    w._star(w.t, m, 1, None, (w.t, w.t + 0.12), ((1, False), (0, False)), 1)
     s.run(0.21)
     c = a.compose(s)
     assert drawn(a, c, sees("hit1", 1)) and drawn(a, c, a.meters)
