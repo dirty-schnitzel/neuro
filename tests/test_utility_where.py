@@ -632,11 +632,32 @@ def test_the_point_gone_to_stays_on_its_side_while_another_is_not_nearer_by_the_
     assert q.name != "1.3" or (q.x > 625.0 - side * 55.0) != (side > 0)
 
 
-def test_the_choice_says_where_its_mob_is():
+def test_the_choice_says_how_far_on_toward_its_mob_the_way_may_end_as_well():
     r = Rig({1: (0, 1250, 600), 2: (0, 1250, 420)})
     r.look(1.0, (2, 625.0), [(1, KIND, 1000.0, 420.0, 2)])
     p = r.choose()
-    assert p.node == 2 and p.toward == 1000.0
+    f = r.w.f
+    assert p.node == 2 and p.x < p.upto <= 1000.0 - max(f.band[0], f.punch_px or 0.0)
     r = Rig({1: (0, 1250, 600)})
     r.look(1.0, (1, 100.0))
-    assert (r.choose() or type("P", (), {"toward": None})).toward is None
+    assert (r.choose() or type("P", (), {"upto": None})).upto is None
+
+
+def test_a_mob_out_of_the_picture_does_not_send_us_to_and_fro_on_its_place():
+    """A step with two points, both of which the band reaches it from; at neither is there a shot (a lip), and it is out of the picture (the simulator, Line 1:
+    52 s from one to the other): arrived once, the place is no longer gone to for it."""
+    r = Rig({1: (0, 1200, 600), 2: (500, 590, 480)})
+    mob = (1, KIND, 760.0, 480.0, 1)
+    wide, cut = None, (0.0, 0.0, 700.0, 900.0)
+    r.look(1.0, (1, 100.0), [mob], view=wide)
+    r.w.goal, r.w.goal_for = r.place(2, 545.0), {1}
+    r.w.goal_x = float(r.w.P.px[r.w.P.point_place == r.w.goal][0])
+    px = r.w.P.px[r.w.P.point_place == r.w.goal]
+    assert len(px) >= 2 and px.max() - px.min() > TOL + 2.0
+    r.look(1.1, (2, float(px.min())), [], view=cut)
+    p = r.choose()
+    assert p is not None and p.node == 2                        # (it holds us: the other point is still to be tried)
+    r.w.no_shot(r.s)
+    r.look(1.2, (2, float(px.max())), [], view=cut)
+    p = r.choose()
+    assert p is None or p.node != 2 or p.tier != "seen"

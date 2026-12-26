@@ -773,3 +773,21 @@ def test_the_brains_code_names_no_game_key_and_no_skill_of_a_character():
         assert not re.search(rf'["\']{re.escape(w)}["\']', src), f"the brain's code names {w!r}"
     for key in ("1", "2", "q", "w", "e", "c", "z"):
         assert f'"{key}"' not in src and f"'{key}'" not in src, f"the brain's code names the key {key!r}"
+
+
+def test_the_facts_of_ours_are_read_again_the_moment_one_changes_and_not_before():
+    """`OurFacts.of` is asked on every look: the same object while the registry stands still, a new one at a changed or a new fact."""
+    from neuro.brain.utility.situation import OurFacts
+    from neuro.config import Config
+    from neuro.track import facts as F
+    reg = F.base(Config())
+    F.add_profile(reg, profile.load("Neuralz"))
+    a = OurFacts.of(reg)
+    assert OurFacts.of(reg) is a
+    reg.put("us.walk_speed", a.walk_speed, "px/s", "test")                  # the same value: nothing changed
+    assert OurFacts.of(reg) is a
+    reg.put("us.walk_speed", a.walk_speed + 20.0, "px/s", "a buff")
+    b = OurFacts.of(reg)
+    assert b is not a and b.walk_speed == a.walk_speed + 20.0
+    other = F.base(Config())
+    assert OurFacts.of(other) is not b and OurFacts.of(reg) is b

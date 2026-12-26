@@ -4,6 +4,7 @@ target, the hold, the approach and its drawn distance, the expectations; the Mot
 (tests/arena.py) with three characters' facts. No game, no GPU, no thread."""
 import dataclasses
 import functools
+import math
 from types import SimpleNamespace
 
 import numpy as np
@@ -29,10 +30,14 @@ STUMP = 130100                  # 27 px to each side, 51 px tall (PLAN-damage, t
 WIDE = 9300000                  # a body wider than the band's start is far: 80 px to each side, 60 px tall
 ROWS = ["single.jump.moving", "single.jump.place", "single.ground", "single.hold"]
 ROWS5 = ["single.jump.moving", "single.jump.place", "single.jump.back", "single.ground", "single.hold"]
-COMBAT = {"habit": {"alpha": 2.0, "rows": ROWS, "table": {
-              "-": {ROWS[0]: 60, ROWS[1]: 30, ROWS[2]: 10}, "-|m": {ROWS[0]: 50, ROWS[1]: 5, ROWS[2]: 5},
-              "-|s": {ROWS[0]: 10, ROWS[1]: 25, ROWS[2]: 5}, "g": {ROWS[3]: 70, ROWS[2]: 10, ROWS[1]: 15, ROWS[0]: 5},
-              "g|s": {ROWS[3]: 70, ROWS[2]: 10, ROWS[1]: 15, ROWS[0]: 5}}},
+def a_habit(rows=ROWS, **w):
+    """A made-up habit of the kinds of shot: moving 83 / 8 / 8 / 0 %, standing 25 / 62 / 13 / 0, after a ground shot 5 / 15 / 10 / 70."""
+    v = {"one": [-1.39, -0.47, -2.08, -9.0], "after a ground shot": [-1.6, -1.43, -0.22, 8.64], "moving": [1.2, -2.0, -0.4, 0.0],
+         "after a ground shot x moving": [-1.2, 2.0, 0.4, 0.0], **w}
+    return {"rows": rows, "most_blows": 3, "weights": {k: v.get(k, [0.0] * len(rows)) for k in style_mod.INPUTS}}
+
+
+COMBAT = {"habit": a_habit(),
           "keep": 0.8, "approach_R": [0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0], "touch_s": 1.0, "touch_px": 20.0,
           "turn_s": 0.1, "far_R": 0.1, "band_px": 15.0, "punch_px": 15.0, "edge_px": 30.0, "again_s": [0.25, 0.25],
           "air_share": 0.1, "gap_s": 0.1, "off_s": 0.06, "step_habit": 0.3, "step_px": [20.0, 32.0, 60.0],
@@ -1747,6 +1752,55 @@ def test_the_shooting_distance_is_drawn_from_the_users_and_narrowed_by_the_dial(
     assert np.percentile([c.shoot_R() for _ in range(4000)], 50) == pytest.approx(1.0 - 0.5 * (1.0 - want[1]), abs=0.03)
 
 
+# ---- the habit of the kind of shot (PLAN-movement MV-4, part c) ---------------------------------------------------------
+def test_the_habit_is_a_share_of_the_rows_and_follows_its_inputs():
+    st = combat_style(habit=a_habit(**{"band 1": [0.0, 1.0, 0.0, 0.0], "first": [0.5, 0.0, 0.0, 0.0], "moving x first": [0.0, 0.0, 1.0, 0.0]}))
+    for ctx in (("-", "m", "f", 1), ("-", "s", "l", 5), ("g", "m", "l", 0)):
+        assert sum(st.habit(r, *ctx) for r in ROWS) == pytest.approx(1.0, abs=5e-3)
+    assert [round(st.habit(r, "-", "m", "l", 3), 2) for r in ROWS] == [0.83, 0.08, 0.08, 0.0]
+    assert st.habit(ROWS[3], "g", "m", "l", 3) == pytest.approx(st.habit(ROWS[3], "g", "s", "l", 3))
+    ratio = lambda ctx: st.habit(ROWS[1], *ctx) / st.habit(ROWS[0], *ctx)                       # noqa: E731
+    assert ratio(("-", "s", "l", 1)) == pytest.approx(math.e * ratio(("-", "s", "l", 2)))        # the distance band, its own input
+    assert st.habit("single.jump.back", "-", "m", "l", 3) == pytest.approx(1e-3)                  # a kind the player never made: next to nothing
+    assert st.habit(ROWS[3], "-", "m", "l", 3) == pytest.approx(1e-3)                             # ... or hardly ever: no less than that
+
+
+def test_more_blows_a_kill_of_the_target_mean_more_standing_shots_up_to_three():
+    st = combat_style(habit=a_habit(**{"log blows": [0.0, 1.0, 1.0, 0.0], "log blows x moving": [0.0, 0.5, 0.0, 0.0]}))
+    q = [st.habit(ROWS[1], "-", "m", "f", 2, b) / st.habit(ROWS[0], "-", "m", "f", 2, b) for b in (1, 2, 3, 5)]
+    assert q[1] == pytest.approx(q[0] * 2 ** 1.5) and q[2] == pytest.approx(q[0] * 3 ** 1.5) and q[3] == q[2]
+    assert st.habit(ROWS[1], "-", "m", "f", 2) == st.habit(ROWS[1], "-", "m", "f", 2, 2.0)        # not known: 2
+
+
+def test_the_habit_of_a_shot_reads_the_blows_of_its_own_targets_kind():
+    st = combat_style(habit=a_habit(**{"log blows": [0.0, 2.0, 0.0, 0.0]}))
+    c, look, f = rig(style=st)
+    f.put(f"hits.{KIND}.Lucky Seven", 1, "", "test")
+    f.put(f"hits.{STUMP}.Lucky Seven", 3, "", "test")
+    mobs = [a_mob(1, 1200.0), a_mob(2, 800.0, kind=STUMP)]
+    c.options(see(look, 1.0, mobs))
+    share = {(o.data["side"], o.data["shot"].name): o.data["kind_habit"] for o in c.opts if o.data["do"] == "shot"}
+    place = "jump-shot in place"
+    assert share[-1, place] > share[1, place] > 0
+    assert {o.data["side"]: o.data["blows"] for o in c.opts if o.data["do"] == "shot"} == {1: 1, -1: 3}
+    f.put(f"hits.{KIND}.Lucky Seven", 3, "", "test")            # (the run has seen its kills: from then on those)
+    c.options(see(look, 1.05, mobs))
+    assert next(o.data["blows"] for o in c.opts if o.data["do"] == "shot" and o.data["side"] == 1) == 3
+
+
+def test_a_kind_nobody_has_killed_yet_counts_two_blows():
+    c, look, f = rig(character="Neuralz", style=combat_style(casts_a_kill=[]))
+    c.options(see(look, 1.0, [a_mob(1, 1200.0)]))
+    assert {o.data["blows"] for o in c.opts if o.data["do"] == "shot"} == {2.0}
+
+
+@pytest.mark.parametrize("bad, name", [({"rows": ROWS}, "`weights`"), ({"rows": ROWS, "most_blows": 3, "weights": {"one": [0.0] * 4}}, "after a ground shot"),
+                                       ({**a_habit(), "weights": {**a_habit()["weights"], "moving": [1.0]}}, "moving")])
+def test_a_habit_that_lacks_an_input_is_refused_by_name(bad, name):
+    with pytest.raises(style_mod.StyleError, match=name):
+        combat_style(habit=bad)
+
+
 # ---- the expectations (B12) ------------------------------------------------------------------------------------------
 def test_three_casts_with_no_mp_step_are_out_of_stars():
     c, look, f = rig()
@@ -1843,7 +1897,7 @@ def test_ten_seconds_of_nothing_while_a_mob_is_known_is_a_stuck_line():
 # ---- the style, the hands' gaps, the cost ----------------------------------------------------------------------------
 def test_the_repos_style_holds_the_combat_part():
     st = style_mod.load("user")
-    assert st.combat is not None and st.combat["habit"]["rows"] == ROWS5 and len(st.combat["approach_R"]) >= 100
+    assert st.combat is not None and sorted(st.combat["habit"]["rows"]) == sorted(ROWS5) and len(st.combat["approach_R"]) >= 100
     assert st.tau("combat", 2.0) == pytest.approx(2.0 * st.choice["combat"]["tau_s"])       # seconds of rho
     hold = "single.hold"
     assert 0.5 < st.combat["keep"] < 1.0 and st.habit(hold, "g", "s", "l", 2) > st.habit(hold, "-", "m", "f", 2)

@@ -187,8 +187,11 @@ none. The answer is ONE option:
   approach               the place is on our own floor, chosen for a mob we see beyond the reach on that side: the approach above
   go to P                the way to it (mover.py): an intent a tick (`go_on` -> `Go`), its keys the way's own; in a swing its first
                          walk key goes down `walk_on_s` before the body is free
-  linger                 no answer - no place is worth going to: stand;
+  linger                 no answer - no place is worth going to: the player's idle moves (idle.py) - legs along the floor, stands, a change to another marked
+                         platform (a `go` like any, its place `Where.change`'s) -; what comes on offer meanwhile is answered after their delay;
                          worth the births believed on the place we stand on in one round
+  out of hiding          our name tag is hidden longer than the body model's place is good and no way is under way (`_hidden`):
+                         back the way we came, and not out after some seconds the other way
 ASKED ONLY AT A YIELD POINT (and by THE WALK THROUGH THE LAST KILL, below): standing or on a rope with the body free, never in the air (an answer from before a jump is
 forgotten there), and on a way only where the mover can be left (`Mover.leavable`: not between a jump key and the
 landing); again when the live mobs in view change, every config `where_again_s`, and at once after a way or a shot. A way
@@ -204,6 +207,11 @@ the SIDE of its way's first walk - toward the take-off DRAWN for its first move,
 now: held through the swing's end it walks us from there on, as the user's does; the same place chosen at the yield point goes on with that very
 way and that take-off, so the walk does not turn round again (PLAN-movement, the amendment, section 3). Not when our floor ends close by on that side or a mob that will survive is in the way (`_walk_blocked`). What is gone to is still chosen at the
 yield point, by the same margin: the way takes the key over; a shot that has come on offer, or staying, ends it.
+A MOB BEHIND US (PLAN-movement MV-4; `_behind`): with a walk or a hop of ours going to one side and shots on offer only to the other, the bot turned round for 91 % of
+the mobs, the user for half of them, and it threw backward for every one that only a backward shot could reach. So whether it is shot at is drawn once a meeting, at the
+user's own rate (the style's `behind`: a mob on our own floor, on another; where ONLY backward shots are on offer - standing too - the rate of those). One passed is let be
+while it is there and `behind_s` longer, and not counted for where to go unless there is no other. Never passed: a mob that has reacted to a cast of ours. At likeness 0
+every shot is taken, in open loop nothing is drawn, and without a map there is nowhere to go on to.
 THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chosen is on them, and off them no approach is
 offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
 is judged by where it LANDS (`_stays`): one whose hop - or whose jump straight up, under a low step - comes down on a floor
@@ -246,6 +254,7 @@ import numpy as np
 from ...motor.gestures import MIN_GAP
 from . import value
 from .situation import OUT, band_depths, walk_on
+from .idle import Idle
 from .mover import Mover
 from .tiers import Go, Goal, Halt, Keep, LetGo, Option, Play, Walk, choose
 from .where import Counted
@@ -253,9 +262,10 @@ from .where import Counted
 INF = float("inf")
 SIDES = {-1: "left", 1: "right"}
 BANDS = 5                       # the habit's distance bands: fifths of the reach (the last: beyond)
+SAME_FLOOR_PX = 40.0            # a mob's feet this near the height of our floor: on "our own floor", as the player's meetings were counted
 OFFS = 40                       # of a pool's offsets, at most: evenly by their rank
+SLIDE = 5.0                     # px/s: how finely the speed we slide away with is told apart (half a px at the take-off)
 TAPS = 7                        # of the hands' turn taps, and of their moving jumps: evenly by their lead
-THROW_PX = 30.0                 # a mob's half body and a little: nearer than the punch zone + this no way ends
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
 FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (config Events.flight has the weapon's)
@@ -263,7 +273,7 @@ FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (
 
 @dataclass(frozen=True)
 class Shot:
-    """One kind of shot a skill gives. `row`: its row in the habit table, named by the skill's `use` and what the
+    """One kind of shot a skill gives. `row`: its row in the habit (style.py), named by the skill's `use` and what the
     hand does - never by the skill (B16)."""
     name: str
     skill: str
@@ -393,7 +403,7 @@ def hand_gaps(lib, swing: float, st: dict) -> dict:
 
 class Combat(Goal):
     name = "combat"
-    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit", "x", "x_end")
+    rows = ("side", "turn", "gain0", "touch", "kind_habit", "side_habit", "blows", "x", "x_end")
 
     def __init__(self, style, cfg, hz, registry, profile, likeness: float | None = None, hands=None):
         """`style`: the brain's (style.py, its `combat` part); `cfg`: config.Config; `hands`: the Motor's style
@@ -447,6 +457,8 @@ class Combat(Goal):
         self.way = None                         # the way under way (mover.Mover) ...
         self.early = None                       # the way whose walk began in the last kill's swing: (its Pick, it)
         self.loose = False                      # a way given up: its keys are still down
+        self.idle = Idle(style, hz, self.likeness)      # what to do with nothing to shoot (idle.py)
+        self.met: dict = {}                     # (a mob behind us, the side we were going; 0: only a backward shot) -> (when last on offer, is it shot at)
         self.moves: list = []                   # every move the ways of this run made (mover.Mover.moves' rows) ...
         self.told = 0                           # ... and how many of them the log has
         self.trip = None                        # ... and what it was begun for: {"place", "name", "since", "foretold"}
@@ -457,6 +469,7 @@ class Combat(Goal):
         self.links = Counter()                  # the moves that failed or landed elsewhere, by their link
         self.off = None                         # off the marks: {"since", "leash", "said"}
         self.resting = False                    # the Rest goal has the body (`hold`)
+        self.came, self.out = None, None        # the side we last walked to, seen (0: none; None: not seen since the start or a pause); our tag hidden and nothing under way: [when we walk on, the side]
 
     def set_profile(self, profile) -> None:
         self.profile = profile
@@ -481,8 +494,11 @@ class Combat(Goal):
         self.late = []
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped = None, False
+        self.came = self.out = None
         self.way = self.trip = self.pick = self.early = None
         self.asked, self.next, self.loose = (-INF, None), (-INF, None, 0, None), False
+        self.met = {}
+        self.idle.reset()
 
     def hold(self, dt: float | None) -> None:
         """The Rest goal has the body for these `dt` s (None: it has not): its time counts nowhere here - not as `stuck`, nor off the marks, nor for
@@ -702,9 +718,9 @@ class Combat(Goal):
         slide = 0.0
         if s.walk == -s.turn and s.place == "stand" and s.now >= s.free_at:
             react = max(0.0, g["react"] - s.period / 2)
-            slide = min(0.0, max(-v, s.vx * s.turn) + (f.drag or 0.0) * react)
-        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3))
-        picks = self._taps.get(key) if slide == 0.0 else None
+            slide = min(0.0, SLIDE * round((max(-v, s.vx * s.turn) + (f.drag or 0.0) * react) / SLIDE))
+        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), slide)
+        picks = self._taps.get(key)
         if picks is None:
             rows = []
             for lead, up in taps:
@@ -714,8 +730,7 @@ class Combat(Goal):
             rows.sort()
             n = min(TAPS, len(rows))
             picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
-            if slide == 0.0:
-                self._taps[key] = picks
+            self._taps[key] = picks
         hit = [self._touching(near, s.x_cast + s.turn * r[3]) for r in picks] if near else [0] * len(picks)
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
@@ -723,6 +738,10 @@ class Combat(Goal):
         _, px, v0, end = picks[(a + b) // 2]
         return Tap(None if a == 0 and b == len(hit) - 1 else (picks[a][0], picks[b][0]),
                    s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end)
+
+    def _near(self, s) -> np.ndarray:
+        """The live mobs that a shot from here, a hop or a turn tap away could reach sideways."""
+        return s.mob_ok & (np.abs(s.mob_x - s.x) <= s.f.reach + s.mob_half + 2 * (s.f.walk_speed or 0.0))
 
     def aims(self, s, tap: Tap | None = None) -> dict:
         """THE ATTACK KEY TIMED IN THE JUMP (the module's text): {(a jump-shot's name, the side): [Aim, ...]}, nearest
@@ -736,7 +755,7 @@ class Combat(Goal):
         v = f.walk_speed or 0.0
         if not len(s.mob_ok) or not self.jumps:
             return out
-        near = s.mob_ok & (np.abs(s.mob_x - s.x) <= f.reach + s.mob_half + 2 * v)
+        near = self._near(s)
         at, q, rise, count, most = self._offsets(f)
         # (a mob of another floor, too high or too low for the band at any of the offsets: it cannot be deep below)
         x0, x1, up, half, widen = f.band
@@ -804,11 +823,7 @@ class Combat(Goal):
 
     def _left(self, s, i: int, less: int = 0) -> int:
         """The casts mob i still needs (`less`: after that many more of ours)."""
-        kind = int(s.mob_kind[i])
-        per = self.registry.get(f"hits.{kind}.{s.f.attack}")
-        if per is None:
-            per = self.style.casts_a_kill(self.profile.name, kind)
-        return value.casts_left(per, s.mob_hp[i]) - less
+        return value.casts_left(self._casts_of(int(s.mob_kind[i]), s.f.attack), s.mob_hp[i]) - less
 
     def _worth(self, s, i: int, left: int) -> float:
         kind = int(s.mob_kind[i])
@@ -880,6 +895,8 @@ class Combat(Goal):
         """The shot options now. `prev`: the habit's first key (g: a ground shot's swing runs); `hit`: a mob index
         counted as one cast further (the look ahead of `_plant`)."""
         f, st = s.f, self.st
+        if not self._near(s).any():             # (nobody near enough for any shot: the usual look on empty marks)
+            return []
         R, hop, rho = f.reach, f.hop_px or 0.0, s.rho
         g = self.gaps(f)
         mov = "m" if s.moving else "s"
@@ -957,15 +974,18 @@ class Combat(Goal):
                         saved = min(hop, far[1]) / f.walk_speed
                 band = min(BANDS, int(d / R * BANDS))
                 first = "l" if (mid in self.shot_at or hit == i or s.mob_hp[i] == s.mob_hp[i]) else "f"
-                kind_habit = self.style.habit(shot.row, prev, mov, first, band)
+                blows = self._casts_of(int(s.mob_kind[i]), f.attack) or value.CASTS
+                kind_habit = self.style.habit(shot.row, prev, mov, first, band, blows)
                 o = Option(f"{shot.name} {SIDES[side]}", gain + rho * (saved - st["touch_s"] * touch), secs,
                            kind_habit * side_habit,
                            data={"do": "shot", "shot": shot, "side": side, "target": mid, "i": i, "turn": turn,
                                  "gain0": gain + rho * saved, "touch": touch, "kind_habit": kind_habit,
-                                 "side_habit": side_habit, "ctx": f"{prev}|{mov}|{first}|{band}",
+                                 "side_habit": side_habit, "ctx": f"{prev}|{mov}|{first}|{band}", "blows": blows,
                                  "x": float(xs), "x_end": float(end), "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
                                  "lead": tap.lead if turns and tap is not None else None, "gap": gap})
                 out.append(o)
+        if hit is None and out:
+            out = self._behind(s, out)
         # THE SIDE FIRST, THEN THE KIND: within a side the most usual kind carries the side's habit whole
         for side in (-1, 1):
             mine = [o for o in out if o.data["side"] == side]
@@ -977,6 +997,39 @@ class Combat(Goal):
             for o in out:
                 o.habit /= top
         return out
+
+    def _behind(self, s, out: list) -> list:
+        """A MOB BEHIND US (the module's text): of the shots `out` the ones the player would take."""
+        rate, L = self.st.get("behind"), self.likeness
+        if not rate or not L or not self.live or self.where is None or s.view is None:
+            return out
+        way = self.way.side if self.way is not None else self.walk
+        way = way or (0 if abs(s.vx) < 0.5 * (s.f.walk_speed or INF) else 1 if s.vx > 0 else -1)
+        ahead = any(o.data["side"] == way for o in out)
+        back = all(o.data["shot"].back for o in out)
+        if not back and (not way or ahead):
+            return out
+        keep, hold = [], self.cfg.behind_s
+        self.met = {k: v for k, v in self.met.items() if s.t - v[0] <= hold}
+        for o in out:
+            mid, i = o.data["target"], o.data["i"]
+            if mid in self.hurt or o.data["shot"].held:
+                keep.append(o)
+                continue
+            key, p = ((mid, 0), rate["backward"]) if back else ((mid, way), rate["own floor" if abs(float(s.mob_y[i]) - s.floor_y) <= SAME_FLOOR_PX else "another floor"])
+            met = self.met.get(key)
+            if met is None:                     # drawn once a meeting, which lasts while the shot is on offer
+                p = 1.0 - L * (1.0 - p)
+                met = (s.t, self.hz.rng.random() < p if self.hz.jitter > 0 else p >= 0.5)
+                self.stats[f"a mob behind: {'shot at' if met[1] else 'passed'}"] += 1
+            self.met[key] = (s.t, met[1])
+            if met[1]:
+                keep.append(o)
+        return keep
+
+    def passing(self, t: float) -> set:
+        """The mobs behind us that we are walking on past."""
+        return {k[0] for k, (last, shot) in self.met.items() if not shot and t - last <= self.cfg.behind_s}
 
     # ---- the step away, the jump over a mob (the module's text) ----------------------------------------------------
     def _shot_from(self, s, m: int, xs) -> np.ndarray:
@@ -1200,6 +1253,14 @@ class Combat(Goal):
 
     # ---- the goal ------------------------------------------------------------------------------------------------
     def options(self, s) -> list:
+        out = self._options(s)
+        if self.idle.act is not None and self.way is None and s.seen and s.x is not None and s.view is not None:
+            new = any(o.data["do"] != "linger" and (o.data["do"] != "go" or o.data["pick"].tier != "idle") for o in out)
+            if self.idle.holds(s.t, new):       # something to do, not answered yet: what we were at goes on
+                self.opts = out = [Option("linger", *self.where.linger(s), data={"do": "linger"})]
+        return out
+
+    def _options(self, s) -> list:
         self._track(s)
         self.opts = []
         f, w = s.f, self.where if s.view is not None else None
@@ -1219,6 +1280,12 @@ class Combat(Goal):
                 self._ask(s)                    # (on a rope; in the air and unseen it asks nothing)
                 self.opts = self._go()
                 return self.opts
+        if s.seen and s.x is not None:
+            self.out = None
+            self.came = (self.came or 0) if abs(s.vx) < 20.0 else 1 if s.vx > 0 else -1
+        elif w is not None and s.place != "rope" and self._hidden(s):
+            self.opts = [Option("out of hiding", 0.0, self.cfg.round_s, data={"do": "out"})]
+            return self.opts
         if not s.seen or s.x is None or s.floor_y is None or s.place == "rope":
             if w is not None and s.seen and s.x is not None and s.place == "rope":
                 self._ask(s)
@@ -1291,8 +1358,11 @@ class Combat(Goal):
                 self.lines.append(f"go: {name} {what} (at {s.node}, x {0 if s.x is None else s.x:.0f}, y "
                                   f"{0 if s.y is None else s.y:.0f}; {self.links[name]} in this run) -> planned again, kept in use")
             if self.way.status != "run":
+                if self.way.status == "failed" and self.trip is not None:
+                    self.where.give_up(self.trip["place"], s.t)
                 self._end_trip(s, "there" if self.way.status == "done" else f"given up: {self.way.reason}")
                 self.loose = bool(self.way.held)
+                self.idle.arrived()
                 self.walk, self.way, self.asked = 0, None, (-INF, None)
                 if s.place == "stand" and s.seen and s.floor_y is not None and self.pick is not None and self.pick.tier == "seen":
                     self.where.no_shot(s)
@@ -1305,6 +1375,20 @@ class Combat(Goal):
                 self.off = {"since": s.t, "leash": self.hz.between(*self.cfg.leash_s), "said": False}
                 self.lines.append(f"off the marks: on node {s.floor} at x {s.x:.0f} -> home")
                 self.stats["off the marks"] += 1
+
+    def _hidden(self, s) -> bool:
+        """Our tag has been hidden for longer than the model's place is good, and no way is under way: somebody has to walk us out of it. Back the way we
+        came first - there we were seen -; not out after some seconds, the other way."""
+        gone, c = self.where.model.hidden, self.cfg
+        if gone <= self.where.model.c.hidden_s or self.came is None:
+            return False
+        if self.out is None:
+            self.out = [s.t + self.hz.between(*c.out_s), 0]
+        if s.t < self.out[0]:
+            return self.out[1] != 0
+        self.out = [s.t + self.hz.between(*c.out_turn_s), -self.out[1] or -self.came or -s.facing or 1]
+        self.stats["walked out of hiding"] += 1
+        return True
 
     def _past_leash(self, s) -> bool:
         o = self.off
@@ -1336,19 +1420,22 @@ class Combat(Goal):
         self.stats["where: asked"] += 1
         g = self.gaps(s.f)
         self.pick = self.where.choose(s, self._counted(s, i), s.f.cycle(g["off"], g["move"]), g["move"], self._casts_of)
+        if self.idle.pick is not None and (self.pick is None or self.pick.tier == "back"):
+            self.pick = self.idle.pick          # (a change of platform under way: on its rope, too)
 
     def _counted(self, s, i) -> list:
-        """Of the mobs `i` the ones that will outlive our stars in flight, as `Where.choose` takes them."""
-        flying, out = self._flying(), []
+        """Of the mobs `i` the ones that will outlive our stars in flight, as `Where.choose` takes them; the ones we are passing only when there is no other."""
+        flying, out, gone = self._flying(), [], self.passing(s.t)
         for j in i.tolist():
             mid = int(s.mob_id[j])
             left = self._left(s, j, flying.get(mid, 0))
             if left >= 1:
                 out.append(Counted(j, left, mid in self.hurt))
-        return out
+        return [m for m in out if int(s.mob_id[m.i]) not in gone] or out
 
-    def _casts_of(self, kind: int) -> float | None:
-        per = self.registry.get(f"hits.{kind}.{self.where.f.attack}")
+    def _casts_of(self, kind: int, attack: str | None = None) -> float | None:
+        """The casts a kill of this kind: this run's, else the player's with this character on a recording, else None."""
+        per = self.registry.get(f"hits.{kind}.{attack or self.where.f.attack}")
         return self.style.casts_a_kill(self.profile.name, kind) if per is None else per
 
     def _go(self) -> list:
@@ -1378,12 +1465,7 @@ class Combat(Goal):
         self.loose = False
 
     def _new_way(self, p) -> Mover:
-        f, upto = self.where.f, None
-        if p.toward is not None:                # from its point on toward the mob, as far as a throw needs, one place is as good as another
-            side = 1 if p.toward > p.x else -1
-            upto = p.toward - side * (max(f.band[0], f.punch_px or 0.0) + THROW_PX)
-            upto = upto if (upto - p.x) * side > 0 else None
-        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=upto)
+        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=p.upto)
 
     def _end_trip(self, s, why: str) -> None:
         if self.trip is not None:
@@ -1415,7 +1497,8 @@ class Combat(Goal):
         """The walk goes on through the last kill (the module's text): the walk key to the next place goes down now."""
         c = self.cfg
         if (not c.walk_on or not self.live or self.where is None or s.view is None or not s.seen or s.x is None
-                or s.floor is None or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
+                or s.floor not in self.where.ways.map.floors    # (off a rope with no floor known below: the rope's number)
+                or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
                 or self.step is not None or self.approach is not None or self.hold_planned > self.hold_done
                 or self.way is not None
                 or any(isinstance(a, (Play, Walk, Go, Keep)) for a in acts)
@@ -1479,6 +1562,8 @@ class Combat(Goal):
         if s.place == "air" and self.where is not None and s.view is not None and all(
                 o.data["do"] in ("linger", "approach") for o in self.opts):
             return False                        # (where to go is chosen on the ground)
+        if self.opts and self.opts[0].data["do"] == "out":
+            return True                         # (hidden: "air" is only where we were last seen)
         return not (s.place == "air" and s.t >= s.free_at)        # an air we did not plan (a knock-back, a fall;
                                                                   # the frame's place: its own time `t`)
 
@@ -1519,6 +1604,9 @@ class Combat(Goal):
         p, w = self.pick, self.where.terms()
         w["pick"] = None if p is None else [p.name, p.node, round(p.x, 1), p.tier, p.own]
         w["off"] = None if self.off is None else round(s.t - self.off["since"], 2)
+        w["passing"] = sorted(self.passing(s.t))
+        a = self.idle.act
+        w["idle"] = None if a is None else [a["do"], *(round(a[k], 2) for k in ("x", "until") if k in a)]
         w["body"] = self.where.model.terms()
         if self.told < len(self.moves):
             w["moves"], self.told = self.moves[self.told:], len(self.moves)
@@ -1556,6 +1644,8 @@ class Combat(Goal):
         if not self.live:                       # open loop: nobody plays our intents - nothing of ours is under way
             self.doubt = False
             return
+        if d["do"] != "linger" and (d["do"] != "go" or d["pick"].tier != "idle"):
+            self.idle.reset()                   # (something to do: the next empty stretch begins anew)
         if d["do"] == "go":
             self._take_go(s, d["pick"], acts)
             return
@@ -1579,10 +1669,32 @@ class Combat(Goal):
                 acts.append(self.last)
                 self.again_t = s.t + self.hz.between(*self.st["again_s"])
                 return
+        if d["do"] == "out":
+            self._let_go(s, acts)
+            self.approach = None
+            if self.walk != self.out[1]:
+                self.walk = self.out[1]
+                acts.append(Walk(self.walk, self.name))
+            return
         if d["do"] in ("wait", "linger"):
             self._let_go(s, acts)
-            self._stop_walk(acts)
             self.approach = None
+            what, arg = self.idle.step(s, lambda: self.where.change(s), lambda side: self._room(s, side, s.f)) if self._on_marks(s) else ("stand", None)
+            if what == "go":
+                self.pick = arg                 # (offered as a `go` from the next look on)
+            elif what == "stand":
+                self._stop_walk(acts)
+            elif s.t < s.swing_until and self.walk != arg:
+                return                          # a walk key first pressed inside a swing may be dropped: at its end
+            else:
+                if self.walk != arg:
+                    self.walk = arg
+                    acts.append(Walk(arg, self.name))
+                if what == "hop" and s.place == "stand" and s.now >= s.free_at:
+                    self.last = Play("jump", arg, True, None, 0, self.name)
+                    acts.append(self.last)
+                    self.again_t = s.t + self.hz.between(*self.st["again_s"])
+                    self.stats["idle: a hop"] += 1
             return
         if d["do"] == "approach":
             self._let_go(s, acts)
@@ -1635,6 +1747,10 @@ class Combat(Goal):
         self.approach = None
         self.stats[shot.name] += 1
 
+    def _on_marks(self, s) -> bool:
+        """Platform mode, on one of its floors: here the wait has the player's idle moves."""
+        return self.where is not None and s.view is not None and self.where.home_grounds is not None and self.where.home(s.floor)
+
     def _take_step(self, s, d: dict, secs: float, acts: list) -> None:
         side, walk_s = d["side"], self.cfg.step_max_px / s.f.walk_speed + 0.5
         self.doubt, self.dry = False, 0         # (its own walk key turns us)
@@ -1657,6 +1773,7 @@ class Combat(Goal):
 
     def stop(self, s, acts: list) -> None:
         """Another goal takes the body: nothing of ours stays down."""
+        self.idle.reset()
         self.step = None
         self._let_go(s, acts)
         self._leave_way(s, "another goal", acts)

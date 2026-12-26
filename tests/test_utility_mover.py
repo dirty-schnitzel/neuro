@@ -112,11 +112,11 @@ def test_a_take_off_the_forecast_calls_missed_or_unsure_is_never_played(monkeypa
     assert w.m.redraws >= 3 and w.moves[0]["ok"] and [k["kind"] for k in w.moves].count("grab") == 1
 
 
-def test_a_take_off_is_never_planned_at_its_windows_edge():
+def test_a_take_off_is_planned_in_the_certain_part_of_its_window_alone():
     w = World(G).put(1, 100).rest(0.1).go(3, 420)
     k = w.ways.net.find("grab", 1, 440.0, 1, -1)
-    lo, hi = w.m._safe(k)
-    assert k.sure[0] < lo < hi < k.sure[1]
+    lo, hi = k.sure
+    assert k.lo <= lo < hi <= k.hi and hi - lo < k.hi - k.lo           # (15-25 px behind the flight's top nobody can tell)
     t = Takes(w.ways.takes, on(4))
     xs = [w.m._draw(k, lo, hi, t)[0] for _ in range(300)]
     assert min(xs) >= lo and max(xs) <= hi and np.std(xs) > 8
@@ -205,6 +205,8 @@ def test_a_link_that_failed_twice_stays_in_use_and_its_tracks_are_kept():
     assert w.m.status == "done" and len(w.log) >= 2 and w.log[0][2].kind == "grab"        # (a lost press may be a double tap's second)
     bad = [k for k in w.moves if not k["ok"] and k["kind"] == "grab"]
     assert len(bad) >= 2 and all(len(k["track"]) > 5 and k["said"][1] == -1 for k in bad)
+    for k in bad:                                                       # both tracks: the one foretold hangs on the rope at its end, the one seen stood
+        assert k["foretold"][-1][3:] == [ROPE, -1] and k["track"][-1][3] == STAND
 
 
 # ---- our tag hidden -----------------------------------------------------------------------------------------------------------
@@ -339,6 +341,53 @@ def test_out_at_a_ropes_top_but_for_the_users_share_of_leaps():
     assert 0.0 < share < 0.1 and n["top"] + n["leap"] == 50 and n["leap"] <= 6
 
 
+def turns_on_the_rope(w) -> int:
+    """How often the climb changed its side, by the keys pressed."""
+    v = [r for t, r, d, _ in w.sent if d and r in ("up", "down")]
+    return sum(a != b for a, b in zip(v, v[1:]))
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_leaps_thrown_away_do_not_turn_the_climb_round(monkeypatch, seed):
+    """Eight heights drawn and forecast as no good, one after another: the next is drawn on ahead, and the climb turns only at the window's end."""
+    good, n = Mover._good, [0]
+    monkeypatch.setattr(Mover, "_good", lambda self, k, e, key=None: good(self, k, e, key) and (k.kind != "leap" or n.__setitem__(0, n[0] + 1) or n[0] > 8))
+    w = World(LONG, seed=seed).put(-1, 470.0).rest(0.3).go(1, 700)
+    w.m._force([(next(k for k in w.ways.net.links if k.kind == "leap" and k.src == -1 and k.dst == 1 and k.side == 1), None)])
+    w.run(20.0)
+    assert w.m.status == "done" and n[0] > 8 and turns_on_the_rope(w) <= 2, turns_on_the_rope(w)
+
+
+def test_from_a_rope_just_caught_the_leap_is_drawn_on_up_it_while_there_is_room():
+    """K1: 8 turns between up and down an hour, never two running; the mover made 39, caught with up held and its leap drawn lower."""
+    n = 0
+    for seed in range(24):
+        w = World(LONG, seed=seed).put(1, 380.0).rest(0.2).go(1, 700)
+        w.m._force([(next(k for k in w.ways.net.links if (k.kind, k.src, k.dst, k.side) == q), None) for q in (("grab", 1, -1, 1), ("leap", -1, 1, 1))])
+        w.run(20)
+        assert w.m.status == "done" and went(w)[:2] == [("grab", 1, -1), ("leap", -1, 1)], (seed, went(w))
+        n += turns_on_the_rope(w)
+    assert n <= 2, n
+
+
+def test_a_drop_that_took_the_rope_beside_it_is_over_at_once():
+    """Pushed over a rope's top by a mob, down took the rope and not the floor: with no look in the air the move was "under way" for 1.5 s, and the climb hung
+    about the height of its next leap, up and down (the simulator, Line 1)."""
+    for seed in range(8):
+        w = World(LONG, seed=seed, tracker=True).put(3, 440.0).rest(0.4).go(1, 700)
+        w.m._force([(next(k for k in w.ways.net.links if k.kind == "drop" and k.src == 3 and k.dst == 1), 440.0)])
+        while not w.m.moves and w.now < 6:
+            w.look()
+            if w.b.mode == STAND and w.m.fly is not None and w.now > w.m.fly.begins - 0.06:
+                w.b.x, w.b.vx = 500.0, 0.0                          # (thrown there)
+        on = next(t for t, m in w.modes if m == ROPE)
+        r = w.m.moves[0]
+        assert not r["ok"] and r["got"] == ["rope", -1] and r["over"] - on < 0.45, (seed, on, r)
+        w.m._forced = False
+        w.run(20)
+        assert w.m.status == "done" and turns_on_the_rope(w) <= 1, (seed, turns_on_the_rope(w))
+
+
 def test_a_place_as_good_from_its_point_on_toward_the_mob_is_not_walked_back_to():
     """The point 700, as good up to 800: dropped in at 760 we are there; from beyond it back to 800, not to 700."""
     for x0, to in ((760, (755, 765)), (900, (790, 812)), (600, (688, 712))):
@@ -346,3 +395,96 @@ def test_a_place_as_good_from_its_point_on_toward_the_mob_is_not_walked_back_to(
         w.m = Mover(w.ways, w.model, 1, 700.0, w.hz, upto=800.0)
         w.run()
         assert w.m.status == "done" and to[0] <= w.b.x <= to[1], (x0, w.b.x)
+
+
+def test_the_next_hunt_on_a_map_takes_the_links_already_built_and_another_map_or_character_does_not():
+    from neuro.brain.utility.mover import Ways
+    from neuro.brain.utility.places import Places
+    from neuro.config import Config
+    from neuro.nav.body import Motion
+    cfg, m = Config(), Motion(150.0, 120.0, 548.0, 1947.0)
+
+    def ways(*floors, motion=m, reach=250.0):
+        p = Places(Graph(the_map(*floors), edges=False), cfg.utility)
+        p.cut(reach)
+        return Ways(p, motion, cfg)
+    a, b = ways(*FLOORS), ways(*FLOORS)
+    assert b.table is a.table and b.map is a.map
+    others = (ways(*FLOORS[:2]), ways(*FLOORS, motion=m._replace(walk=170.0)), ways(*FLOORS, reach=400.0))       # (the same map number, made-up maps have one)
+    assert len({id(w.table) for w in (a, *others)}) == 4
+
+
+def test_a_landing_at_a_steps_far_end_is_no_landing():
+    """The speed kept and the walk key still down carry us off it (Henesys Hunting Ground II, off rope -7 onto the step 147: 13 of 60 leaps)."""
+    from types import SimpleNamespace
+    w = World(G).go(2, 780)
+    k = next(k for k in w.ways.net.links if k.kind == "jump" and k.dst == 2 and k.side == 1)
+    end = lambda x: SimpleNamespace(place=STAND, node=2, x=x, y=535.0, t=1.0, sure=True)              # noqa: E731
+    assert w.m._good(k, end(800.0)) and not w.m._good(k, end(846.0)) and w.m._good(k, end(703.0))     # (the near end: we go away from it)
+    for _ in range(4):
+        w.m._again(k)
+    assert w.m._good(k, end(846.0))                                     # no better one drawn: rather that than never
+
+
+def test_our_tag_lost_for_good_on_a_rope_it_climbs_out():
+    """MV-1's live hunt hung 67 s on a ladder that hides our tag, the walk key down: a walk key moves nothing there."""
+    w = World(G, seed=2)
+    w.put(-1, 500.0).rest(0.2).go(3, 700)
+    w.hide = [(0.0, 60.0)]
+    w.m.keys = frozenset({"right"})
+    w.motor.hold({"right"})
+    w.model.reset()
+    w.run(6.0)
+    assert w.b.node == 3 and w.b.mode == STAND
+
+
+# a rope whose foot hangs 4 px over the floor: up takes it standing, and the tracker calls us standing for the first px of the climb and the last
+FOOT = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(3, 300, 400, 800, 400), ropes=((500, 400, 596),)), edges=False)
+
+
+def test_whoever_takes_over_from_a_way_never_finds_us_hanging_where_the_tracker_sees_us_stand():
+    """Taken hold of at its foot, up let go a look later: the body hung 3 px over the floor, three casts threw nothing - "out of stars" (the simulator, Ant
+    Tunnel IV). A shot takes over at any look the way may be left; its keys come up; 0.6 s later we stand."""
+    bad = []
+    for seed in range(120):
+        w = World(FOOT, seed=seed, tracker=True, lag=0.045 + 0.02 * (seed % 3 - 1)).put(1, 380.0 + 2 * seed).rest(0.2).go(3, 700)
+        hold = next(k for k in w.ways.net.links if k.kind == "hold")
+        w.m._force([(hold, None)])
+        at = w.now + 0.03 * (seed % 60)
+        while w.m.status == "run" and w.now < 9:
+            w.look()
+            if w.now > at and w.s.place == "stand" and w.m.leavable(w.s.t, "stand"):
+                break
+        w.motor.hold(set())
+        w.m = None
+        w.run(0.6)
+        if w.b.mode != STAND:
+            bad.append((seed, w.b.mode, round(w.b.y, 1)))
+    assert bad == []
+
+
+def test_standing_at_a_ropes_top_that_the_tracker_calls_the_rope_we_step_aside():
+    """We stand on the floor right at its top and the tracker holds on to the rope until we have moved: up was tapped again and again, eleven exits "failed: no
+    take-off" and `stuck` (the simulator, Henesys Hunting Ground II, 3 marked hunts of 20 - the floor had been taken away under us as we came out)."""
+    for seed in range(12):
+        w, free = World(FOOT, seed=seed, tracker=True).put(3, 500.0).rest(0.2), []
+        told = w._told
+
+        def stuck(s, keys):
+            told(s, keys)
+            if abs(s.x - 500) > 6:
+                free.append(s.t)
+            if not free:
+                s.place, s.node, s.floor = "rope", -1, 3
+        w._told = stuck
+        w.go(3, 503).run(6.0)               # (right at the exit: no walk key follows it)
+        assert free and w.m.status == "done" and w.b.mode == STAND and w.b.node == 3, (seed, w.log)
+        assert len(w.log) <= 2 and w.now < 5.0, (seed, w.now, w.log)
+
+
+def test_a_rope_taken_at_its_foot_is_climbed_at_the_first_try():
+    for seed in range(20):
+        w = World(FOOT, seed=seed, tracker=True).put(1, 380.0 + 12 * seed).rest(0.2).go(3, 700)
+        w.m._force([(next(k for k in w.ways.net.links if k.kind == "hold"), None)])
+        w.run(12.0)
+        assert w.m.status == "done" and w.log == [], (seed, w.log)

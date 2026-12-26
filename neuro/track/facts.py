@@ -109,6 +109,7 @@ class Facts:
         self._f: dict[str, Fact] = {}
         self._events: list = []
         self._watch: list = []
+        self.changes = 0                    # counts every new fact and every changed value: what is read on each look is kept by it
 
     # ------------------------------------------------------------------ reading
     def __contains__(self, name) -> bool:
@@ -140,6 +141,7 @@ class Facts:
             raise ValueError(f"the fact {name!r} has no source")
         old = self._f.get(name)
         if old is None:
+            self.changes += 1
             self._f[name] = Fact(name, value, unit, source, t, rule, rule_source, n)
             return False
         if rule is None:
@@ -147,6 +149,7 @@ class Facts:
         changed = old.value != value
         self._f[name] = Fact(name, value, unit or old.unit, source, t if changed else old.since, rule, rule_source, n)
         if changed:
+            self.changes += 1
             self._events.append({"ev": "fact", "t": t, "name": name, "old": old.value, "new": value,
                                  "source": source})
             for names, fn in self._watch:

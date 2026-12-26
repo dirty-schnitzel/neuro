@@ -10,7 +10,6 @@ THE DELAY is the run's own: the median of its last level jumps (body.Delay) from
 HIDDEN: our tag not seen for up to config `hidden_s` with no change of HP, the model's place is ours (`at`); then nobody knows it.
 `acts` False (`--body-logs`): the model only logs - `at` is the picture's place and the start delay, a hidden tag is no place, no flag is acted on.
 """
-import math
 from collections import deque
 
 from ...nav.body import AIR, MOVES, ROPE, STAND, Body, Delay, Follow, KeyLog, motion_of
@@ -28,10 +27,12 @@ class Model:
         self.follow = Follow(terrain, self.log, motion_of(registry), self.start, self.c)
         self.delay = Delay(self.start, self.c)
         self.looks: deque = deque(maxlen=90)
+        self.value = round(self.start, 4)   # the delay, for the log
         self.jumps: list = []               # our jump keys whose take-off is not judged yet
         self.last = None                    # what the last look said (body.Seen)
         self.flag, self.flags, self.said = False, 0, 0          # `said`: all of them, before the delay is known too
         self.hp = None
+        self.facts = -1                     # the registry's count of changes when our speeds were read
         self.set_profile(profile)
 
     def set_profile(self, profile) -> None:
@@ -49,9 +50,11 @@ class Model:
 
     # ---- once a tick --------------------------------------------------------------------------------------------------
     def look(self, s, keys) -> None:
-        f, now = self.follow, motion_of(self.reg)
-        if now != f.motion:
-            f.set(motion=now)
+        f, n = self.follow, self.reg.changes
+        if n != self.facts:                     # (a fact changed: is it one of ours?)
+            self.facts, now = n, motion_of(self.reg)
+            if now != f.motion:
+                f.set(motion=now)
         for e in keys or ():
             role = self.role.get(e["key"])
             if role is not None:
@@ -81,6 +84,7 @@ class Model:
             k = self.jumps.pop(0)
             if self.delay.jump(k, [q for q in self.looks if q[0] >= k - 0.1]) is not None:
                 f.set(lag=self.delay.value)
+                self.value = round(self.delay.value, 4)
 
     def reset(self) -> None:
         """After a pause: nothing is known of where we are; what the run has measured stays."""
@@ -133,6 +137,5 @@ class Model:
 
     def terms(self) -> dict:
         q, w = self.last, self.follow.where()
-        r = lambda v, n=1: None if v is None or not math.isfinite(v) else round(float(v), n)         # noqa: E731
-        return {"at": None if w is None else [r(w.x), r(w.y), w.place, w.node], "gap": None if q is None else r(q.gap), "flag": bool(self.flag), "flags": self.flags,
-                "lag": r(self.delay.value, 4), "jumps": self.delay.n, "hidden": r(self.hidden, 2)}
+        return {"at": None if w is None else [round(w.x, 1), round(w.y, 1), w.place, w.node], "gap": None if q is None or q.gap is None else round(q.gap, 1), "flag": self.flag,
+                "flags": self.flags, "lag": self.value, "jumps": self.delay.n, "hidden": round(self.hidden, 2)}

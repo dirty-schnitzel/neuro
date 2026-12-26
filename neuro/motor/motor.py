@@ -150,7 +150,9 @@ class Expect:
         self.flight = None              # the last jump's own seconds in the air, when the mover told them
         self.swing_until = self.air_until = self.last_att = self.jump_t = -INF
         self.last_kind = None           # "shot" | "jump": the last body gesture
-        self.faces: list = []           # (from when, side)
+        self.faces: list = []           # the walk keys' presses, [down, up, .., .., key] of the plan, by their downs; one taken back is taken out
+        self.swings: list = []          # (from, to) of the last ones
+        self.side = None                # ... and what the presses before those turned us to
         self.open: list = []
         self.missed: list = []
         self.serial = 0
@@ -160,11 +162,26 @@ class Expect:
         return max(self.swing_until, self.air_until)
 
     def facing(self, t: float):
-        side = None
-        for when, s in self.faces:
-            if when <= t:
-                side = s
+        """The side we face at t: the last walk key that turned us. One pressed in a swing does at the swing's end, if it is still down then; one let go
+        inside it, or never sent, turned nobody (docs/game_rules.md A5)."""
+        side = self.side
+        for e in sorted(self.faces, key=lambda e: e[0]):
+            when = self._turns(e)
+            if when is not None and when <= t:
+                side = e[4]
         return side
+
+    def _turns(self, e):
+        """When the press e turns us; None: never."""
+        when = e[0]
+        for a, b in self.swings:
+            if a <= when < b:
+                when = b
+        return when if when < e[1] else None
+
+    def _swing(self, a: float, b: float) -> None:
+        self.swings.append((a, b))
+        del self.swings[:-12]
 
     def attack(self, d: float, u: float, swing: float, holds: bool) -> list:
         if self.rope:
@@ -178,6 +195,7 @@ class Expect:
         casts = []
         while True:
             casts.append(t)
+            self._swing(t, t + swing)
             self.swing_until = t = t + swing
             if not (holds and u > t):
                 break
@@ -188,6 +206,7 @@ class Expect:
         """A skill's own action (a buff's): the body is busy for `secs` from its key-down, when it was free then."""
         if d >= self.free_at - 1e-9:
             self.swing_until = d + secs
+            self._swing(d, d + secs)
 
     def jump(self, d: float, u: float, air: float, lag: float):
         r, land = self.rules, self.air_until
@@ -203,17 +222,23 @@ class Expect:
             self.air_until += air
         return t
 
-    def face(self, side: str, d: float) -> None:
-        self.faces.append((max(d, self.swing_until) if d < self.swing_until else d, side))
-        del self.faces[:-8]
+    def face(self, e: list) -> None:
+        """A walk key's press, as the plan holds it (its up may change yet)."""
+        self.faces.append(e)
+        while len(self.faces) > 8:
+            old = self.faces.pop(0)
+            self.side = self.side if self._turns(old) is None else old[4]
+
+    def unface(self, e: list) -> None:
+        self.faces = [q for q in self.faces if q is not e]
 
     def state(self) -> tuple:
         return (self.swing_until, self.air_until, self.last_att, self.jump_t, self.last_kind, list(self.faces),
-                list(self.open), self.flight)
+                list(self.open), self.flight, list(self.swings), self.side)
 
     def restore(self, s: tuple) -> None:
         self.swing_until, self.air_until, self.last_att, self.jump_t, self.last_kind = s[:5]
-        self.faces, self.open, self.flight = list(s[5]), list(s[6]), s[7]
+        self.faces, self.open, self.flight, self.swings, self.side = list(s[5]), list(s[6]), s[7], list(s[8]), s[9]
 
 
 class Motor:
@@ -450,6 +475,9 @@ class Motor:
         self.taps.clear()
         self.plan.clear()                                  # what was planned and never sent is gone with it
         now, ex = self.clock(), self.expect
+        ex.faces = [e for e in ex.faces if e[0] <= now]
+        for e in ex.faces:
+            e[1] = min(e[1], now)
         ex.swing_until, ex.air_until, ex.open = min(ex.swing_until, now), min(ex.air_until, now), []
 
     # ---- the gestures (step M2) ------------------------------------------------------------------------------
@@ -694,6 +722,7 @@ class Motor:
             for e in h.presses:
                 if e[2] is not None and c.pending(e[2]):
                     c.cancel(e[2], e[3])
+                    self.expect.unface(e)
                     lst = self.plan.get(e[4], [])
                     if e in lst:
                         lst.remove(e)
@@ -701,6 +730,9 @@ class Motor:
                     sent = True
             if not sent and h.snap is not None and h.serial == self.expect.serial:
                 self.expect.restore(h.snap)
+            else:                                          # (a cast that will not be: it freezes no turn)
+                off = [q for q in h.casts or () if q > self.clock()]
+                self.expect.swings = [q for q in self.expect.swings if q[0] not in off]
             if not sent:                                   # (the climb key a leap was to let go stays down)
                 for k, e in h.let:
                     self._keep_down(e)
@@ -744,6 +776,7 @@ class Motor:
             win = (self._fact("us.cast_lag_s", 0.15) + 0.2 if self._measured("us.cast_lag_s") else 0.35) + self.period
             for k in range(1, more + 1):
                 h.casts.append(last + k * swing)
+                ex._swing(h.casts[-1], h.casts[-1] + swing)
                 ex.open.append({"what": "cast", "t": h.casts[-1], "until": h.casts[-1] + win})
             ex.swing_until = max(ex.swing_until, h.casts[-1] + swing)
             h.end = max(h.end or up, up)
@@ -767,6 +800,7 @@ class Motor:
             gone = [c for c in h.casts if c > t]
             if gone:
                 h.casts = [c for c in h.casts if c <= t]
+                ex.swings = [q for q in ex.swings if q[0] not in gone]
                 ex.open = [o for o in ex.open if not (o["what"] == "cast" and o["t"] in gone)]
                 if ex.swing_until <= gone[-1] + swing + 1e-9:
                     ex.swing_until = (h.casts[-1] + swing) if h.casts else min(ex.swing_until, t)
@@ -890,7 +924,7 @@ class Motor:
         if h is not None:
             h.presses.append(e)
         if key in G.WALK:
-            self.expect.face(key, d)
+            self.expect.face(e)
         return e
 
     def _release(self, key: str, t: float, keep: bool = False) -> None:
@@ -903,6 +937,7 @@ class Motor:
         if self.keys.pending(e[2]) and not (keep and t > e[0]):    # asked down and dropped before it went down
             self.keys.cancel(e[2])
             self.plan[key].remove(e)
+            self.expect.unface(e)
             return
         e[1] = max(t, e[0] + KEY_GAP)
         e[3] = self.keys.at(e[1], key, True)

@@ -61,10 +61,13 @@ def net(gain: float, secs: float, rho: float) -> float:
     return gain - rho * secs
 
 
+CASTS = 2.0                     # the casts a kill of a kind nobody has killed yet
+
+
 def casts_left(per_kill: float | None, hp_share: float | None) -> int:
     """The casts a mob still needs (B3): the kind's casts a kill (None: not known -> 2) x its HP meter's share (None
     or NaN: no meter read -> not hit yet), rounded up, at least 1 - a mob already hit is worth more a cast."""
-    k = 2.0 if per_kill is None else float(per_kill)
+    k = CASTS if per_kill is None else float(per_kill)
     share = 1.0 if hp_share is None or hp_share != hp_share else min(max(float(hp_share), 0.0), 1.0)
     return max(1, math.ceil(k * share - 1e-9))
 

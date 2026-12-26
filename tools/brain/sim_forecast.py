@@ -38,6 +38,11 @@ def who() -> dict:
             "the reference": ("recorded/Beeperz-2026-12-10", {"power": 200, "active": BOTH}), "the final state": (final_profile(), {"power": 200, "active": BOTH})}
 
 
+def alone() -> dict:
+    """The characters of a live run that the gate's table does not hold: Beeperz as in play, his buffs his own to cast."""
+    return {"Beeperz": ("recorded/Beeperz-2026-12-22", {"live_buffs": True})}
+
+
 def cells(a) -> list:
     """[(seed, mode, character, map)] of this forecast's runs."""
     if a.mode != "gate":
@@ -48,7 +53,7 @@ def cells(a) -> list:
 def one(a, i: int, cell, out: Path) -> dict:
     from arena_floors import Floors, two_marks
     seed, mode, w, at = cell
-    char, kw = who()[w]
+    char, kw = {**who(), **alone()}[w]
     tune = {s.split("=")[0]: ast.literal_eval(s.split("=")[1]) for s in a.set}
     if a.off:
         tune["utility.walk_on"] = False
@@ -84,6 +89,8 @@ def table(a, rows) -> None:
             print("   {:40s} {:.2f} [{:.2f}-{:.2f}]".format(k, *np.array(EX.span(v, k))[[1, 0, 2]]))
         for k in ("the most failures of one link", "longest stay on small steps, s"):
             print(f"   {k}: at most {max(x[k] for x in v)}")
+        for k in (x for x in EX.MOVES if x in v[0]):
+            print("   {:40s} {:.3f} [{:.3f}-{:.3f}]".format(k, *np.array(EX.span(v, k))[[1, 0, 2]]))
         print(f"   five long floors with a kill in {sum(x['long floors with a kill'] >= 5 for x in v)}; the other rows missed: {[(x['of'], misses(x)) for x in rows if misses(x)]}")
     elif a.mode == "marks":
         print(f"{len(rows)} stays of {a.seconds:.0f} s: gate rows passed in {sum(not misses(x) for x in rows)}; times off the marks a stay {len(off) / len(rows):.2f}, the longest way "

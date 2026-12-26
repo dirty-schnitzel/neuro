@@ -31,6 +31,7 @@ THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which
     NEVER LEFT: while a mob we have hit lives and a point of our ground can still shoot it - one to walk to: not where we stand
     with no shot on offer, nor a place that just gave none - only our ground's places are candidates (`stay`).
     With nothing to go for, off the marks or on a rope: the nearest place of the area (tier "back").
+    GIVEN UP: a place whose way was given up (`give_up`) is no candidate for `where_barren_s`, whatever the cause.
 THE VALUE: Gain = the EXP of the mobs counted (the registry's, replaced by the run's own EXP steps); Time = the way's seconds
     to the nearest point that shoots one (a believed place: its middle) + the hands' delay + the clearing (each mob's casts x the
     cycle); V = Gain - price x Time, price = min(rho, the largest Gain / Time among them): the best place is worth 0 and every
@@ -62,6 +63,8 @@ HOP_GRID = 4.0                  # px: a jump's landing is worked out this finely
 ROWS = 8                        # candidates in the log
 LOOKS_S = 0.09                  # what is in the picture is read again this often: the waits on it are half a second and more
 FACTS_S = 0.5                   # ... and the registry's walk, climb and jump
+THROW_PX = 30.0                 # a mob's half body and a little: nearer than the punch zone + this no way ends
+AS_GOOD_PX = 5.0                # px: how finely the walk on from a point is tried
 NEWBORN_S = 1.5                 # a birth is told this long after its first sighting at most (the fade-in, 0.82 s, and the
                                 # tracker's word): the points free BEFORE a round are counted without its own mobs
 INF = float("inf")
@@ -80,13 +83,13 @@ class Pick:
     place: int
     node: int
     x: float
-    tier: str                       # seen / believed / back
+    tier: str                       # seen / believed / back; idle: a change of platform with nothing to go for (`change`)
     own: bool                       # on the ground we stand on
     secs: float
     gain: float
     V: float
     name: str = ""
-    toward: float | None = None     # the x of a mob to be shot from there (None: none seen)
+    upto: float | None = None       # from the point on toward the mob nearest it, as far as every place has the shot too (None: only the point)
 
 
 class Clock:
@@ -171,6 +174,7 @@ class Where:
         self.lines: list = []
         self.dir, self.cast_x = 0, None     # the side we last moved to, cast to cast
         self.barren: dict = {}              # (mob id, place) -> when we stood there and had no shot at it
+        self.gave_up: dict = {}             # place -> when the way to it was given up
         self.t = self.t0 = None
         self.view_t = self.facts_t = -INF
         self.mark_birth = None
@@ -189,7 +193,7 @@ class Where:
         self.cast_t = np.full(n, -INF)
         self.fly_sum, self.fly_n = np.zeros(n), np.zeros(n)
         self.share = np.zeros(n)
-        self.goal, self.goal_for, self.barren = None, set(), {}
+        self.goal, self.goal_for, self.barren, self.gave_up = None, set(), {}, {}
         for m in self.known.values():
             m.place = None if m.fly else self.P.at(m.node, m.x)
         P = self.P                          # one index a point order for the places' minima
@@ -472,11 +476,18 @@ class Where:
         P, k = self.P, self.P.at(s.floor, s.x)
         near = (P.point_node == s.floor) & (np.abs(P.px - s.x) <= P.reach / 12)
         i = self.in_view(s)
+        if k is not None and k == self.goal:    # the ones it was chosen for, seen still or lost: we are there, and the place holds us for them no longer
+            self.barren.update({(m, k): s.t for m in self.goal_for})
         if k is None or not near.any() or not len(i):
             return
         can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i])[near].any(axis=0)
         for j in i[can].tolist():
             self.barren[(int(s.mob_id[j]), k)] = s.t
+
+    def give_up(self, place: int, t: float) -> None:
+        """The way to this place was given up, whatever the cause: it is no candidate for a while. (Asked for again at once it would be chosen again, and given
+        up again, on every look.) No link is left out: the next way to it may take the same one."""
+        self.gave_up[place] = t
 
     def choose(self, s, mobs, cycle: float, delay: float, casts_of=None) -> Pick | None:
         """`mobs`: [Counted] the live mobs of the picture that will outlive our stars; `cycle`: s from one cast to the next;
@@ -493,6 +504,9 @@ class Where:
             return None
         secs = self.ways.secs(int(node), float(pos), self.model.lag)
         allowed = self.home_places[P.point_place] & np.isfinite(secs)
+        self.gave_up = {k: v for k, v in self.gave_up.items() if t - v < self.cfg.where_barren_s}
+        if self.gave_up:
+            allowed &= ~np.isin(P.point_place, list(self.gave_up))
         n = len(P)
         seen, gain, clear = np.zeros(n), np.zeros(n), np.zeros(n)
         way, pts, can, was = np.full(n, INF), None, None, self.goal
@@ -575,7 +589,8 @@ class Where:
         side = np.sign((P.lo[cand] + P.hi[cand]) / 2 - x0)
         habit = (-way[cand] + h["seen"] * (seen[cand] > 0) + h["number"] * np.log2(np.maximum(count, 1e-9))
                  + h["onward"] * (side * self.dir > 0) + h["fresh"] * (t - self.cast_t[cand] < st["fresh_s"]))
-        tau, kappa = self.style.tau("combat", s.rho), self.L * self.style.kappa("combat")
+        by = "where" if "where" in self.style.choice else "combat"          # (its own weights: a refit of the shots' does not move it)
+        tau, kappa = self.style.tau(by, s.rho), self.L * self.style.kappa(by)
         u = V / tau + kappa * habit
         # ---- staying, on the marks: weighed like a place (in roam any believed place is gone to)
         if tier == "believed" and self.home_grounds is not None and not rope and not away_from_home:
@@ -600,7 +615,7 @@ class Where:
         place = self.goal = int(cand[k])
         here_now = {int(s.mob_id[m.i]) for j, m in enumerate(mobs) if can is not None and can[P.point_place == place, j].any()}
         self.goal_for = here_now | (set() if lost is None or place != was else set(lost[1]))
-        toward = None
+        upto = None
         if seen[place] > 0 or tier == "back":
             q = np.flatnonzero((P.point_place == place) & np.isfinite(pts))
             p = int(q[np.argmin(pts[q])])
@@ -608,14 +623,28 @@ class Where:
                 old = int(q[np.argmin(np.abs(P.px[q] - self.goal_x))])                  # nearer by the margin - no turning round on a hair
                 p = old if pts[old] <= pts[p] + self.margin_s else p
             if can is not None and can[p].any():
-                x = s.mob_x[[mobs[j].i for j in np.flatnonzero(can[p])]]
-                toward = float(x[np.argmin(np.abs(x - P.px[p]))])
+                i = np.array([mobs[j].i for j in np.flatnonzero(can[p])])
+                upto = self._as_good(s, p, int(i[np.argmin(np.abs(s.mob_x[i] - P.px[p]))]))
         else:
             p = int(to[place])
         self.goal_x = float(P.px[p])
         self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u)
         return Pick(place, int(P.point_node[p]), float(P.px[p]), tier, here is not None and int(P.ground[place]) == here,
-                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), toward)
+                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), upto)
+
+    def _as_good(self, s, p: int, i: int) -> float | None:
+        """How far from the point p toward mob i a way may end as well: the shot by the band at every step of it (it reaches less far down and up the nearer
+        we are: not simply all the way), on its floor, and no nearer than the punch zone."""
+        P, f, x0, mx = self.P, s.f, float(self.P.px[p]), float(s.mob_x[i])
+        side = 1 if mx > x0 else -1
+        n = int((abs(mx - x0) - max(f.band[0], f.punch_px or 0.0) - THROW_PX) / AS_GOOD_PX)
+        if n < 1:
+            return None
+        x = x0 + side * AS_GOOD_PX * np.arange(1, n + 1)
+        ok = P.shots_from(f, x, P.g.surface_y(np.full(n, P.point_node[p]), x), s.mob_x[i:i + 1], s.mob_y[i:i + 1], s.mob_body[i:i + 1])[:, 0]
+        n = n if ok.all() else int(ok.argmin())
+        far = -1.0 if n < 1 else abs(float(x[n - 1]) - x0) - TOL        # (the mover may leave us that much further on)
+        return None if far <= 0 else x0 + side * far
 
     def _middle(self, off) -> np.ndarray:
         """The point nearest its place's middle, for each place (-1: none allowed)."""
@@ -632,7 +661,7 @@ class Where:
         if self.goal is None or not self.goal_for:
             return None
         shown = {int(s.mob_id[i]) for i in self.in_view(s)}
-        ids = [m for m in self.goal_for if m in self.known and m not in shown]
+        ids = [m for m in self.goal_for if m in self.known and m not in shown and s.t - self.barren.get((m, self.goal), -INF) >= self.cfg.where_barren_s]
         if not ids:
             return None
         ms = [self.known[m] for m in ids]
@@ -643,6 +672,19 @@ class Where:
         hit = can.any(axis=0)
         ids = [m for m, ok in zip(ids, hit.tolist()) if ok]
         return (can.any(axis=1), ids, 2.0 * len(ids)) if ids else None
+
+    def change(self, s) -> Pick | None:
+        """Platform mode with nothing to go for: the nearest point of another marked ground (idle.py). None: there is no other, or we are off the marks."""
+        P, here = self.P, self.P.ground_of(s.floor)
+        if self.home_grounds is None or here not in self.home_grounds:
+            return None
+        secs = self.ways.secs(int(s.floor), float(s.x), self.model.lag)
+        ok = self.home_places[P.point_place] & (P.ground[P.point_place] != here) & ~np.isin(P.point_place, [k for k, t in self.gave_up.items() if s.t - t < self.cfg.where_barren_s])
+        p = int(np.argmin(np.where(ok, secs, INF)))
+        if not ok[p] or not np.isfinite(secs[p]):
+            return None
+        k = int(P.point_place[p])
+        return Pick(k, int(P.point_node[p]), float(P.px[p]), "idle", False, float(secs[p]), 0.0, 0.0, P.name(k))
 
     def linger(self, s) -> tuple:
         """(the EXP of the births believed within its length on the place we stand on, that length, s)."""

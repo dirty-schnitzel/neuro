@@ -258,3 +258,63 @@ def test_a_climb_key_still_to_come_is_pressed_all_the_same_when_the_leap_that_en
     w.m.play(G.Leap("right", lead=0.02, let_go=("up", 0.05)), ("at", 0.12))
     w.run(1.0)
     assert [(k, up) for _, k, up in w.sent if k == "up"] == [("up", False), ("up", True)] and w.m.held() == {"right"}
+
+
+# ---- the side we face (PLAN-movement MV-3, the live hunt of 2026-12-26: 13 of 465 throws the wrong way on a key never sent, more on one the game ignored) ----
+def faces(w, side):
+    return w.m.expect.facing(w.now) == side and w.m.expect.facing(INF) == side
+
+
+def test_a_walk_key_taken_back_before_it_went_down_turned_nobody():
+    w = World()
+    w.m.play(G.Turn("left"))
+    w.run(1.0)
+    w.m.hold({"right"}, at=w.now + 0.3)
+    assert w.m.expect.facing(INF) == "right" and w.m.expect.facing(w.now) == "left"
+    w.run(w.now + 0.1)
+    w.m.hold(set())
+    w.run(w.now + 1.0)
+    assert not keys(w, "right") and faces(w, "left")
+
+
+def test_a_gesture_dropped_or_a_pause_leaves_the_side_the_sent_keys_gave():
+    w = World()
+    w.m.play(G.Turn("left"))
+    w.run(1.0)
+    w.m.play(G.GroundShot("left"))
+    h = w.m.play(G.Jump("right", moving=True), ("at", w.now + 2.0))
+    w.m.cancel(h)
+    w.m.hold(set())
+    assert w.m.expect.facing(INF) == "left"
+    w.m.hold({"right"}, at=w.now + 0.5)
+    w.m.release_all()
+    w.run(w.now + 1.5)
+    assert not keys(w, "right") and faces(w, "left")
+
+
+def test_a_walk_key_down_only_inside_a_swing_turns_nobody_and_one_still_down_at_its_end_does():
+    """docs/game_rules.md A5: direction and stance are frozen until the attack animation is over."""
+    for more, side in ((-0.1, "left"), (0.1, "right")):
+        w = World()
+        w.m.play(G.Turn("left"))
+        w.run(1.0)
+        w.m.play(G.GroundShot("left"))
+        end = w.m.expect.swing_until
+        w.run(end - 0.35)
+        w.m.hold({"right"})
+        w.run(end + more - 0.02)
+        w.m.hold(set())
+        w.run(end + 1.0)
+        assert len(keys(w, "right")) == 2 and faces(w, side), more
+
+
+def test_the_side_outlives_many_presses_that_turned_nobody():
+    w = World()
+    w.m.play(G.Turn("left"))
+    w.run(1.0)
+    for _ in range(20):
+        w.m.hold({"right"}, at=w.now + 0.3)
+        w.run(w.now + 0.05)
+        w.m.hold(set())
+        w.run(w.now + 0.05)
+    assert faces(w, "left")

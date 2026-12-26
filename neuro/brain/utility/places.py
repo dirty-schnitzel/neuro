@@ -5,7 +5,7 @@ A GROUND: the graph's nodes that a plain walk joins BOTH ways. One foothold chai
 on another chain's surface (within `navmap.SAME`, 4 px up or down) and no wall rises there, we walk from one onto the other
 and back: one ground. A ramp whose low end stands higher over the next floor is no part of that floor's ground: a walk goes
 past under it, up it is a jump (docs/game_rules.md A6). `seams` = where such walks pass: (from, to, x), each way - the
-mover's walk links (way.py). Why grounds: a hop along one slope is no change of floor, and a mob walks over a seam.
+mover's walk links (nav/links.py). Why grounds: a hop along one slope is no change of floor, and a mob walks over a seam.
 A PLACE: a stretch of one ground at most one reach long - a ground of length L is cut evenly into ceil(L / R) - because
 from one such stretch the same mobs can be shot. `cut(reach)` makes them, again when the reach changes (a skill's level, the
 character's file).
@@ -116,6 +116,7 @@ class Places:
                 node.append(np.full(len(xs), nd, np.int64))
                 place.append(self._first[k] + np.clip(((xs - g.lo) / max(w, 1e-9)).astype(np.int64), 0, n - 1))
         self.lo, self.hi, self.ground = np.array(lo), np.array(hi), np.array(of, np.int64)
+        self._cut = {nd: (self._first[k], self._n[k] - 1, g.lo, max(g.length / self._n[k], 1e-9)) for k, g in enumerate(self.grounds) for nd in g.nodes}
         cat = lambda v, t: np.concatenate(v) if v else np.zeros(0, t)       # noqa: E731
         self.px, self.point_node, self.point_place = cat(px, float), cat(node, np.int64), cat(place, np.int64)
         self.py = np.asarray(self.g.surface_y(self.point_node, self.px), float)
@@ -129,11 +130,12 @@ class Places:
         return len(self.lo)
 
     def at(self, node, x: float) -> int | None:
-        k = self.ground_of(node)
-        if k is None:
+        c = self._cut.get(node)                 # (asked for every mob on every look)
+        if c is None:
             return None
-        g, n = self.grounds[k], self._n[k]
-        return self._first[k] + min(n - 1, max(0, int((x - g.lo) / max(g.length / n, 1e-9))))
+        first, last, lo, w = c
+        i = int((x - lo) / w)
+        return first + (0 if i < 0 else last if i > last else i)
 
     def of_ground(self, k: int) -> range:
         """The places of the ground k."""
@@ -151,9 +153,13 @@ class Places:
     def shots(self, f, x, y, body) -> np.ndarray:
         """(standing points, mobs) bool: from which points each mob can be shot. `f`: OurFacts; `x`, `y`: the mobs' feet;
         `body`: a row a mob - its body's left edge, top and right edge around its feet (`Situation.mob_body`)."""
+        return self.shots_from(f, self.px, self.py, x, y, body)
+
+    def shots_from(self, f, px, py, x, y, body) -> np.ndarray:
+        """... from any places (px, py): where our feet are."""
         left, top, right = np.asarray(body, float).T
-        d = np.asarray(x, float)[None, :] - self.px[:, None]
-        dy = np.asarray(y, float)[None, :] - self.py[:, None]
+        d = np.asarray(x, float)[None, :] - px[:, None]
+        dy = np.asarray(y, float)[None, :] - py[:, None]
         plus = d >= 0
         lo = np.where(plus, d + left, -d - right)
         hi = np.where(plus, d + right, -d - left)

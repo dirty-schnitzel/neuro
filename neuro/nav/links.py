@@ -60,6 +60,7 @@ IN = 0.01                               # px inside a floor's end where the firs
 ROWS = 1024                             # take-offs a block: small enough for the cache
 ANY = -1                                # `v` of a kind that no speed changes
 FAR = 1e6                               # px: more than any map is wide
+SEAM_S = 1e-6                           # s: a walk over a seam in the table. Not 0: over it and back would tie with the way on, and `way` go to and fro
 CHILD = "import sys; sys.path.insert(0, sys.argv[1]); from neuro.nav.links import _serve; _serve()"
 INF = math.inf
 
@@ -105,8 +106,13 @@ class Link:
 
     @property
     def fast(self) -> bool:
-        """It is taken at the full walk (or no speed matters): a way may count on it."""
+        """It is taken at the full walk (or no speed matters)."""
         return self.v[1] == 1.0
+
+    @property
+    def counts(self) -> bool:
+        """A way may count on it: taken at the full walk, and from somewhere in its window its end is certain."""
+        return self.fast and not self.slides and (self.hi == self.lo or self.sure[1] > self.sure[0])
 
     def __repr__(self):
         return f"{self.kind} {self.src}>{self.dst} side {self.side} [{self.lo:.0f}, {self.hi:.0f}]"
@@ -548,7 +554,7 @@ class Table:
 
     def __init__(self, net: Net, points):
         self.net, self.points = net, [(int(n), float(x)) for n, x in points]
-        links = [k for k in net.links if k.fast and k.kind != "walk" and not k.slides]
+        links = [k for k in net.links if k.counts and k.kind != "walk"]
         spots = {}                                                  # node -> its vertices' places
         for n, x in self.points:
             spots.setdefault(n, []).append(x)
@@ -618,7 +624,7 @@ class Table:
         for j, k in enumerate(self.links[len(links):], len(links)):
             a, b = self._line[k.src]
             w = a + int(np.argmin(np.abs(self.at[a:b] - k.lo)))
-            u.append([w]), of.append([j]), node.append([k.dst]), at.append([k.lo]), cost.append([0.0])
+            u.append([w]), of.append([j]), node.append([k.dst]), at.append([k.lo]), cost.append([SEAM_S])
         cat = lambda v, t: np.concatenate([np.asarray(z, t) for z in v]) if v else np.zeros(0, t)      # noqa: E731
         u, of, node, at, cost = cat(u, np.int64), cat(of, np.int64), cat(node, np.int64), cat(at, float), cat(cost, float)
         o = np.argsort(u, kind="stable")
@@ -685,12 +691,13 @@ class Nets:
     a worker thread has it built BY A CHILD PROCESS and reads it in small pieces. A thread alone would share the GIL with the tick, whose
     p99 went from 39 to 62 ms beside it (tools/nav/replay_links.py `tick`). Should the child fail, the worker builds it itself."""
 
-    def __init__(self, terrain: Terrain, motion: Motion, hand: Hand, points):
+    def __init__(self, terrain: Terrain, motion: Motion, hand: Hand, points, first: Table | None = None):
+        """`first`: the table of `motion`, when it is built already."""
         self.map, self.hand, self.points = terrain, hand, list(points)
         self._kept: dict = {}
         self._thread: threading.Thread | None = None
         self.failed: str | None = None                              # why the last child did not do it
-        self.now = self._kept[motion] = self._build(motion)
+        self.now = self._kept[motion] = first or self._build(motion)
 
     def _build(self, motion: Motion) -> Table:
         return Net(self.map, motion, self.hand).table(self.points)

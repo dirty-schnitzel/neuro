@@ -8,13 +8,13 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility.combat import Combat
-from neuro.brain.utility.situation import Look
+from neuro.brain.utility.situation import Look, band_depth
 from neuro.brain.utility.tiers import Go, Halt, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
 from neuro.config import Config
 from neuro.runtime.hunt_utility import Door
 from neuro.track import facts as F
-from test_utility import US, a_mob, off
+from test_utility import US, a_mob, off, on
 from test_utility_combat import COMBAT, KIND, Floor
 from test_utility_where import APART, STEPS, spawn, world
 
@@ -112,6 +112,18 @@ def test_with_none_the_place_chosen_is_the_only_option_and_the_mover_is_stepped_
     assert r.tiers.log["goals"]["combat"]["terms"]["where"]["goal"] == r.w.P.name(r.w.goal)
 
 
+def test_the_choice_of_a_place_has_weights_of_its_own():
+    """The refit of the shots' tau and price moved where the bot goes as well - fitted and passed with other numbers -, and Line 1's kills with it (the simulator)."""
+    assert styles.load("user").choice["where"] == {"tau_s": 4.0, "kappa": 0.9667}
+    us = []
+    for tau, own in ((4.0, None), (1.0, None), (1.0, {"tau_s": 4.0, "kappa": 0.9667})):
+        r = Rig()
+        r.w.style = dataclasses.replace(STYLE, choice={"combat": {"tau_s": tau, "kappa": 0.9667}, **({"where": own} if own else {})})
+        r.tick(1, 60, [(1, 3, 1000), (2, 5, 900)])
+        us.append([q["u"] for q in r.w.rows])
+    assert us[0] == us[2] != us[1]
+
+
 def test_the_choices_rows_are_in_the_log_when_it_is_made():
     r = Rig()
     r.tick(1, 60, [(1, 3, 1000)])
@@ -180,6 +192,32 @@ def test_a_tick_that_does_not_see_us_keeps_the_way():
     assert r.c.way is way and r.gone()                          # (for how long our place is good without it the mover knows)
     r.tick(1, 60, [(1, 3, 1000)])
     assert r.c.way is way and r.gone()
+
+
+def test_standing_where_our_tag_is_hidden_we_walk_back_out_the_way_we_came():
+    """A shot's hop ended behind the scenery, no way under way: nothing was pressed for the 500 s left of the hunt (the simulator, Henesys Hunting Ground II)."""
+    def walks(r, secs, **kw):
+        out = []
+        for _ in range(round(secs * 30)):
+            r.tick(1, 500, seen=False, **kw)
+            out += [(r.t, a.side) for a in r.acts if isinstance(a, Walk)]
+        return out
+    for vx, back, place in ((-150.0, 1, "stand"), (150.0, -1, "stand"), (-150.0, 1, "air")):      # (last seen in the air: still "air" to the tracker)
+        r = Rig()
+        for _ in range(20):
+            r.tick(1, 500, vx=vx)
+        r.c.walk, t0 = 0, r.t
+        w = walks(r, 2.5, place=place, y=600.0)
+        assert [q[1] for q in w] == [back] and 1.0 < w[0][0] - t0 < 2.2
+        w = walks(r, 12.0, place=place, y=600.0)                                      # still not out: the other way, once in some seconds
+        assert w and w[0][1] == -back and len(w) <= 4
+        r.tick(1, 500, [(1, 1, 700)])                           # seen: as ever
+        assert r.c.opts and r.does.isdisjoint({"out"})
+    r = Rig()
+    assert walks(r, 5.0) == []                                  # never seen yet: no walk of ours
+    r = Rig(ropes=((500, 420, 580),))
+    r.tick(-1, 500, place="rope", y=500.0)
+    assert walks(r, 5.0, place="rope", y=500.0) == []
 
 
 def test_a_mob_we_have_hit_keeps_us_on_its_ground():
@@ -326,6 +364,20 @@ def test_no_walk_on_into_a_mob_nor_near_the_floors_end():
     assert not any(side < 0 for _, side in walks)
 
 
+def test_the_walk_through_the_last_kill_waits_while_the_floor_under_us_is_not_known():
+    """In the air off a rope with no floor below that the tracker can name, "the floor" is the rope's own number (the simulator, Ant Tunnel IV: KeyError -6, 4 of
+    540 hunts): nothing is walked to until we know what we stand on."""
+    r, walks, _ = last_kill([(2, 3, 100)], x=50, until=0.4, ropes=((600, 420, 580),))
+    asked = r.c.stats["where: asked in a swing"]
+    assert asked == 1 and r.c.next[2] == -1 and not walks       # (the place is chosen, the walk to it is held back: our floor ends close by)
+    for _ in range(3):
+        r.tick(-1, 600, [(2, 3, 100)], place="air", y=585.0)
+        assert r.s.floor == -1 and r.s.now < r.free and not any(isinstance(a, Walk) for a in r.acts)
+    assert r.c.stats["where: asked in a swing"] == asked
+    r.tick(1, 600, [(2, 3, 100)])
+    assert r.s.now < r.free and r.gone()                        # (on the ground again: the way itself)
+
+
 def test_with_no_place_worth_going_to_nothing_is_walked_to():
     r, walks, ways = last_kill([], area=frozenset({1}), first=100)
     assert walks == [] and not ways
@@ -341,6 +393,7 @@ def test_the_brain_says_which_way_the_switch_stands():
         F.add_profile(reg, prof)
         text = Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe()
         assert f"the walk through the last kill: {'on' if on else 'OFF'}" in text
+        assert "a mob behind us: shot at as often as the player does" in text and "the marks empty: we stand" in text        # (humanizing off here)
 
 
 # ---- staying ---------------------------------------------------------------------------------------------------------
@@ -394,6 +447,45 @@ def test_a_place_reached_with_no_shot_at_its_mob_is_not_sent_to_again_at_once():
     r.tick(1, 850, [(1, 1, 1000)])
     r.w.no_shot(r.s)
     assert {m for m, _ in r.w.barren} == {1}
+
+
+LOW = {1: (121, 221, 550), 2: (0, 1250, 600)}      # a small step 50 px over a long floor: the star reaches that deep only far out
+
+
+def test_from_a_step_a_mob_below_is_gone_for_where_the_star_reaches_that_deep_and_no_nearer():
+    """The simulator, Henesys Hunting Ground II: 43 px nearer the mob than the point it had chosen the way was "there" - as good as the point, it was
+    held -, no shot was on offer, and the same way was taken again on every look: `stuck`."""
+    r = Rig(LOW, area=frozenset({1}))
+    for _ in range(12):
+        r.tick(1, 205, [(1, 2, 385)])
+    assert r.c.where.goal is not None and r.c.way is not None and r.c.way.status == "run" and r.c.way.pos < 182
+    assert r.c.way.side == -1                                   # (walked back out, not stood at)
+
+
+def test_every_place_that_ends_a_way_early_has_the_shot_the_way_was_for():
+    n = 0
+    for x in range(390, 560, 5):
+        for floor, y in ((2, 600.0), (1, 550.0)):
+            r = Rig(LOW if floor == 2 else {1: (0, 1250, 550), 2: (0, 1250, 600)}, area=frozenset({1}))
+            r.tick(1, 130, [(1, floor, x)])
+            w = r.c.way
+            if w is None or w.node != 1 or w.upto == w.pos:
+                continue
+            for at in np.linspace(w.pos, w.upto + 9.0 * np.sign(w.upto - w.pos), 9):       # (as near as the mover may leave us)
+                d = x - at
+                side = 1 if d >= 0 else -1
+                n += 1
+                assert band_depth(r.s.f.band, side * d - 20, side * d + 20, y - 30 - 550.0, y - 550.0) >= r.cfg.utility.off_deep_px, (x, floor, at)
+    assert n > 50
+
+
+def test_a_mob_come_for_and_not_to_be_shot_at_where_the_way_ended_is_not_come_for_again_at_once():
+    r = Rig(LOW, area=frozenset({1}))
+    r.tick(1, 205, [(1, 2, 385)])
+    k = r.w.goal
+    assert r.w.goal_for == {1}
+    r.w.no_shot(r.s)
+    assert (1, k) in r.w.barren
 
 
 def test_a_link_that_failed_is_told_and_counted():
@@ -463,6 +555,115 @@ def test_a_way_given_up_lets_its_keys_go():
     r.w.choose = lambda *a, **kw: None
     r.tick(1, 60)
     assert r.c.way is None and [a.side for a in r.acts if isinstance(a, Walk)] == [0]
+
+
+# ---- a mob behind us, the walk or the hop going the other way (PLAN-movement MV-4) ----------------------------------------
+def walking(L=1.0, hz=None, live=True, **kw):
+    r = Rig(**kw)
+    r.c.likeness, r.c.live = L, live
+    if hz is not None:
+        r.hz = r.c.hz = hz
+    r.tick(1, 600)
+    r.c.walk = 1
+    return r
+
+
+def share(r, n, mob, **kw):
+    """How many of `n` mobs, each met anew behind us on our way to the right, have a shot on offer."""
+    got = 0
+    for k in range(n):
+        r.c.walk, r.c.way, r.c.asked, r.c.approach, r.c.step = 1, None, (r.t + 9.0, None), None, None
+        r.tick(1, 600, [(100 + k, *mob)], vx=150.0, **kw)
+        got += "shot" in r.does
+    return got / n
+
+
+def test_a_mob_behind_us_on_the_way_is_shot_at_as_often_as_the_player_does():
+    st = STYLE.combat["behind"]
+    assert 0.6 < st["own floor"] < 0.75 and 0.35 < st["another floor"] < 0.5 and 0.02 < st["backward"] < 0.1
+    assert share(walking(hz=on(5)), 600, (1, 400)) == pytest.approx(st["own floor"], abs=0.06)
+    assert share(walking(hz=on(5)), 600, (2, 400)) == pytest.approx(st["another floor"], abs=0.06)
+    assert share(walking(hz=on(5), L=0.0), 50, (2, 400)) == 1.0                              # the dial's other end: every shot
+    assert share(walking(hz=on(5), L=0.5), 600, (2, 400)) == pytest.approx(0.5 + 0.5 * st["another floor"], abs=0.06)
+    assert share(walking(hz=on(5), live=False), 50, (2, 400)) == 1.0                         # open loop: what is on offer, whoever plays
+
+
+def test_a_mob_passed_stays_passed_while_it_is_behind_and_is_not_gone_to():
+    r = walking()                                               # (humanizing off: the likelier answer - on another floor, past it)
+    for _ in range(60):
+        r.c.walk = 1 if r.c.way is None else 0
+        r.tick(1, 600, [(7, 2, 400), (8, 4, 1100)], vx=150.0)
+        assert "shot" not in r.does and 7 not in r.w.goal_for
+    assert r.c.stats["a mob behind: passed"] == 1 and r.c.passing(r.t) == {7}
+    r.c.way, r.c.walk = None, -1                                # we turn round for whatever reason: it is ahead of us
+    r.tick(1, 600, [(7, 2, 400), (8, 4, 1100)], vx=-150.0)
+    assert "shot" in r.does
+
+
+def test_what_is_ahead_of_us_hit_already_or_met_standing_is_never_passed():
+    r = walking()
+    r.tick(1, 600, [(7, 2, 400), (8, 1, 800)], vx=150.0)        # a shot ahead as well: all of them are weighed as ever
+    assert {o.data["side"] for o in r.c.opts if o.data["do"] == "shot"} == {-1, 1}
+    r = walking()
+    r.c.hurt.add(7)
+    r.tick(1, 600, [(7, 2, 400)], vx=150.0)
+    assert "shot" in r.does
+    r = Rig()
+    r.tick(1, 600)
+    r.tick(1, 600, [(7, 2, 400)])
+    assert "shot" in r.does and not r.c.passing(r.t)
+
+
+def test_a_mob_passed_is_gone_to_all_the_same_when_there_is_no_other():
+    r = walking(area=frozenset({1}))
+    for _ in range(3):
+        r.tick(1, 600, [(7, 2, 400)], vx=150.0)
+        r.c.walk = 1 if r.c.way is None else 0
+    assert r.c.passing(r.t) == {7} and [m.i for m in r.c._counted(r.s, r.w.in_view(r.s))] == [0]
+
+
+def test_a_backward_shot_that_is_the_only_one_is_a_rare_thing_standing_too():
+    st, r = STYLE.combat["behind"], walking(hz=on(4))
+    r.c.shots = [x for x in r.c.shots if x.back]
+    for walk in (0, 1):
+        got = 0
+        for k in range(600):
+            r.c.walk, r.c.way, r.c.asked, r.c.approach, r.c.step = walk, None, (r.t + 9.0, None), None, None
+            r.tick(1, 600, [(1000 * (walk + 1) + k, 1, 400)], vx=150.0 * walk)
+            got += "shot" in r.does
+        assert got / 600 == pytest.approx(st["backward"], abs=0.03)
+
+
+def test_a_way_given_up_at_once_is_not_asked_for_again_on_every_look():
+    """Live, The Murky Swamp II, 2026-12-26: seconds to a place and no way there - chosen again on every look, 12 s on one spot. Whatever the cause, a place whose way was
+    given up is left out for a while: another one is gone to, and with none we stay, a shot on offer as ever."""
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    first, to, asked = r.w.goal, r.w.ways.to, []
+    dead = {int(n) for n in r.w.P.point_node[r.w.P.point_place == first]}
+
+    def none_there(node, x, goal, pos):
+        asked.append(goal)
+        return (None, float("inf")) if goal in dead else to(node, x, goal, pos)
+    r = Rig()
+    r.w.ways.to = none_there
+    for _ in range(60):
+        r.tick(1, 60, [(1, 3, 1000)])
+    assert sum(g in dead for g in asked) <= 2 and r.c.way is not None and r.c.way.node not in dead      # (the way itself, and the walk on through a kill)
+    assert any("given up" in e for e in r.c.events)
+    dead |= set(r.floors)
+    r = Rig()
+    r.w.ways.to = none_there
+    asked.clear()
+    for _ in range(90):
+        r.tick(1, 60, [(1, 3, 1000)])
+    assert len(asked) <= len(r.w.P) and r.c.way is None and r.does == {"linger"}
+    r.tick(1, 60, [(1, 3, 1000), (2, 1, 210)])
+    assert any(isinstance(a, Play) for a in r.acts)
+    for _ in range(int(30 * r.cfg.utility.where_barren_s)):
+        r.tick(1, 60, [(1, 3, 1000)])
+    n = len(asked)
+    assert n > 1                                                # ... and after that while it is asked for again
 
 
 def test_the_brain_without_a_style_part_or_a_map_has_no_where():

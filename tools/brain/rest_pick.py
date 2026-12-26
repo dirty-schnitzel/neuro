@@ -13,9 +13,10 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 from neuro.brain.utility import safe  # noqa: E402
+from neuro.brain.utility.mover import Ways  # noqa: E402
 from neuro.brain.utility.places import Places  # noqa: E402
-from neuro.brain.utility.way import Roads  # noqa: E402
-from neuro.config import Config, Nav  # noqa: E402
+from neuro.config import Config  # noqa: E402
+from neuro.nav.body import Motion  # noqa: E402
 from neuro.track import facts as F  # noqa: E402
 from neuro.track.graph import Graph  # noqa: E402
 from rest_s_lib import MCW, load  # noqa: E402  (after this checkout's own neuro: it puts another first on the path)
@@ -44,17 +45,17 @@ def main():
                 F.add_bodies(f, k, info)
             p = Places(g, c)
             p.cut(300.0)
-            maps[d["map"]] = (g, safe.places(g, f, c), Roads(p, Nav()).nav)
-        g, places, nav = maps[d["map"]]
+            maps[d["map"]] = (g, safe.places(g, f, c), Ways(p, Motion(125.0, 125.0, 555.0, 2000.0), Config()))
+        g, places, ways = maps[d["map"]]
         t = e["t"] - h["way_s"]                                         # the last cast
         i = int(np.searchsorted(d["T"], t))
         while i and not (d["pl"][i] == 0 and d["nd"][i] > 0):           # ... or the last look before it on a floor
             i -= 1
         cost = {}
         for p in places:
-            got = nav.route(int(d["nd"][i]), float(d["x"][i]), p.node, None if p.node < 0 else min(max(float(d["x"][i]), p.lo), p.hi), with_cost=True)
-            if got is not None:
-                cost[p.node, round(p.lo)] = (got[1] + (c.rest_hop_s if p.kind == "hop" else 0.0), p.kind, p.node)
+            secs = ways.to(int(d["nd"][i]), float(d["x"][i]), p.node, (p.lo + p.hi) / 2 if p.node < 0 else min(max(float(d["x"][i]), p.lo), p.hi))[1]
+            if np.isfinite(secs):
+                cost[p.node, round(p.lo)] = (secs + (c.rest_hop_s if p.kind == "hop" else 0.0), p.kind, p.node)
         order = sorted(cost.values())
         mine = [k for k, v in enumerate(order) if v[2] == h["rope"]]
         near = [v for v in order if v[0] < c.rest_near_s]

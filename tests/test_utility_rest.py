@@ -223,6 +223,15 @@ def test_not_in_the_air_nor_on_the_rope_nor_unseen_is_it_sent_back():
         assert r.r.state == "way", kw
 
 
+def test_no_way_is_priced_from_the_air_off_a_rope_with_no_floor_known_below():
+    """"The floor under us" is the rope's own number there, and our x is no height on it."""
+    r = Rig().owe()
+    r.tick(place="air", node=0, from_node=-1, y=580.0)
+    assert r.b.situation.floor == -1 and not r.r.secs
+    r.tick()
+    assert r.r.secs
+
+
 # ---- no way in --------------------------------------------------------------------------------------------------------------
 def test_three_tries_then_another_place_then_it_is_given_up_and_asked_again():
     r = Rig().owe().go()

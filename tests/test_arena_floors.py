@@ -31,9 +31,9 @@ def test_it_hunts_on_several_floors_and_is_never_stuck(map_id):
 
 @pytest.mark.parametrize("map_id", [HG2, LINE1])
 def test_with_two_floors_marked_it_goes_to_no_other_and_comes_home_after_a_drop(map_id):
-    """(Four seeds: in some runs every drop comes down on the other marked floor.)"""
+    """(Until a run comes home, twelve at most: in two of three every drop comes down on the other marked floor.)"""
     home = 0
-    for seed in (1, 2, 3, 4):
+    for seed in range(1, 13):
         r = marked(map_id, seed=seed).floors()
         assert r["stuck"] == 0 and r["wrong_n"] == 0 and r["late_home"] == [], seed
         home += r["drops"] >= 1 and any(x[1] is not None for x in r["away"])
