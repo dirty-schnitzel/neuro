@@ -3,7 +3,7 @@ parts that do not touch our place switched off (the mobs' fit, drops, meters, HU
 
     python tools/perc/track/hidden_replay.py K3 H2 ...      -> OUT/real/<short>_<video chunk>.pkl; 3 processes at most, idle priority
     [--chunk N ...]  only these video chunks (5 minutes each)
-    [--cover]        row W2 instead -> OUT/cover/: looks whose tag was read whole, 1.5 a second, covered artificially and asked again:
+    [--cover]        (hidden_crops.py K3 first) row W2 instead -> OUT/cover/: looks whose tag was read whole, 1.5 a second, covered artificially and asked again:
                      "grass" the front scenery's shape of a random hole look of K3 (over the body too), "all" the tag's rows and everything
                      under them, "grass and all" the two together, each with our motion known, and "grass" by the minimap's dot alone: (row, cover, share of the tag left, the answer - the truth in px or None, how)
 
