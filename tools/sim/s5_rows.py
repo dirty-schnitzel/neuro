@@ -81,7 +81,7 @@ def runs(a) -> None:
     asked = 0.0
     for cell, seed in todo[a.worker[0]::a.worker[1]]:
         while time.time() - asked > 20:
-            if hunting() and a.worker[0] >= 2:                                  # (two go on beside a live hunt)
+            if hunting() and a.worker[0] >= 1:                                  # (one goes on beside a live hunt: the second place is for who builds the next rule)
                 time.sleep(60)
                 continue
             asked = time.time()

@@ -14,6 +14,9 @@ BLOCK_PX = 100.0                    # a point with a mob of its own kind this ne
 CAPACITY_MOST = 40
 
 
+FADES_S = 0.82                      # a new mob fades in for so long (E3): until then no star does anything to it and it touches nobody
+
+
 def capacity(footholds, mob_rate: float) -> int:
     """How many mobs a map is filled up to (E2): by the spans of its footholds WITHOUT the walls."""
     f = [v for v in footholds if v["x1"] != v["x2"]]

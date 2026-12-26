@@ -107,9 +107,9 @@ class Mob:
     follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
     hp: what it has left of hp_max (under 0: it falls at its cast's last star), was: before the last cast that hit it, struck: the casts that hit it, by: the last of them.
-    up: px over its floor where it was hit in a hop, fell: when it was let go from there. does, began, facing: what is told of it (`_note`)."""
+    up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
     __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
-                 "hp", "hp_max", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
+                 "hp", "hp_max", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -167,6 +167,8 @@ class State(NamedTuple):
 
 # ---- the world --------------------------------------------------------------------------------------------------------------
 class World:
+    FADES_S = R.FADES_S                     # (tools/sim/old_rules.py has none)
+
     def __init__(self, settings: Settings, luck=Luck, sheet: Sheet | None = None):
         """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (tools/sim/old_rules.py), instead of the settings'."""
         s, c = settings, settings.character
@@ -423,12 +425,13 @@ class World:
         first was enough. `blows`: the cast's, drawn when its first star is there."""
         if m.phase == DYING:
             return
-        blows = blows or self.sheet.blows(m.kind.id, star, m.stars)
-        number, critical = blows[nr - 1]
-        self.events.append(E.Star(t, cast, m.id, nr, number is None, self.x(m, t), self.y(m, t), number, critical))
-        last = nr == len(lands)
+        blows, last = blows or self.sheet.blows(m.kind.id, star, m.stars), nr == len(lands)
         if not last:
             self._later(lands[nr], self._star, m, cast, star, lands, blows, nr + 1)
+        if t < m.solid:                                 # (E3: aimed at, but a mob that still fades in cannot be hit)
+            return
+        number, critical = blows[nr - 1]
+        self.events.append(E.Star(t, cast, m.id, nr, number is None, self.x(m, t), self.y(m, t), number, critical))
         if number is not None:
             first = m.by != cast
             if first:
@@ -549,7 +552,7 @@ class World:
         m.way, m.walk_until, m.heading, m.drift = None, 0.0, 0, 0.0
         m.follows, m.turn_at, m.towards, m.may_turn, m.back, m.left, m.gives_up = False, INF, False, None, 0.0, None, 0.0
         m.home_y, m.still_y, m.up, m.fell = y, y, 0.0, None
-        m.born, m.hit_at, m.died = t, -INF, INF
+        m.born, m.solid, m.hit_at, m.died = t, t + self.FADES_S if t > 0 else t, -INF, INF           # (the ones that were there when we came are)
         m.does, m.began, m.facing = DOES[m.phase], t, -1
         self.mobs[m.id] = m
         self.live += 1
@@ -700,11 +703,15 @@ class World:
         self._note(m, t)
 
     def _touches(self, t: float) -> None:
-        """A living mob's body on us (B1); and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
+        """A living mob's body on us (B1), one that has faded in; and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
         b, us, rise = self.body, self._fastest, self._rise
         bx, by, soon = b.x, b.y, INF
         for m in self.mobs.values():
             if m.phase == DYING:
+                continue
+            if t < m.solid:
+                if m.solid - t < soon:
+                    soon = m.solid - t
                 continue
             k = m.kind
             d = bx - self.x(m, t)

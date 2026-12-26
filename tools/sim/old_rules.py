@@ -63,7 +63,8 @@ COMES_SHARE, COME_S, COME_PAST_PX = 0.97, (0.7, 1.1, 1.6, 2.2, 3.0, 4.0), 60.0
 
 
 class OldWorld(W.World):
-    """A hit mob comes at us for a drawn time (kept in `gives_up`, as the moment it ends), turns 60 px past us, and then goes about on its own."""
+    """A hit mob comes at us for a drawn time (kept in `gives_up`, as the moment it ends), turns 60 px past us, and then goes about on its own. A new mob is there at once."""
+    FADES_S = 0.0
 
     def __init__(self, settings, luck=W.Luck, sheet=None, star_moments: bool = False):
         c = settings.character

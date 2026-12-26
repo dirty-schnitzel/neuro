@@ -380,6 +380,49 @@ def test_a_later_hit_begins_its_following_anew():
     assert m.phase == W.COME and abs(m.v) == m.kind.v
 
 
+def newborn(dx, seed=1):
+    """A world whose one mob was born at 5.0 s, standing `dx` px from us; -> it, 0.0 s old."""
+    w = world(seed=seed)
+    still(w, 5000.0)
+    w.safe_until = 1e9
+    w.run(5.0)
+    w.mobs.clear()
+    f = w.map.terrain.floors[w.node]
+    w._birth((w.body.x + dx, f.y(w.body.x + dx), next(iter(w.kinds)), w.node), 5.0)
+    m = next(iter(w.mobs.values()))
+    m.v, m.phase, m.way, m.until, m.walk_until, m.hp = 0.0, W.WALK, 0, 1e9, 1e9, 9
+    w.safe_until = 0.0
+    return w, m
+
+
+def test_a_mob_that_fades_in_touches_nobody_and_does_the_moment_it_is_there():
+    """docs/game_rules.md E3: 0.82 s. The ones that were there when we came touch at once."""
+    w, m = newborn(0.0)
+    assert (m.born, m.solid) == (5.0, 5.0 + 0.82) and R.FADES_S == 0.82
+    w.run(5.81)
+    assert not told(w, "touch")
+    w.run(5.9)
+    (e,) = told(w, "touch")
+    assert e.t == pytest.approx(5.82, abs=R.CONTACT_S)
+    w = world()
+    assert w.mobs and all(q.solid == 0.0 for q in w.mobs.values())
+
+
+def test_a_star_is_aimed_at_a_fading_mob_and_does_nothing_until_it_is_there():
+    """E3, on the footage: 45 of 52 mobs that still faded when the game took the key were hit, all by a star that came after the fade; the two whose star came before it were not."""
+    w, m = newborn(150.0)
+    w.key(5.6, "attack", True), w.key(5.65, "attack", False)
+    w.run(5.6 + w.lag + 0.001)
+    assert [e.mob for e in told(w, "target")] == [m.id] and w.t < m.solid
+    w.run(7.0)
+    assert len(told(w, "star")) == 2 and len(told(w, "hit")) == 1 and m.hp == 8
+    w, m = newborn(150.0)
+    w.key(5.0, "attack", True), w.key(5.05, "attack", False)
+    w.run(7.0)
+    assert len(told(w, "target")) == 1 and max(told(w, "target")[0].lands) < m.solid
+    assert not told(w, "star") and not told(w, "hit") and m.hp == 9 and m.phase == W.WALK
+
+
 def test_a_dead_mob_lies_touches_nobody_is_no_target_and_is_gone():
     for dx in (0.0, 150.0):                                             # on us; where a star would take it
         w = world()

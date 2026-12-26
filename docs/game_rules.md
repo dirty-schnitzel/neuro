@@ -585,6 +585,12 @@ servers of its family, not Classic World's.
   opacity per frame; a straight line fits 593 of them with R^2 >= 0.999; its length p10 / p50 / p90 0.803 / 0.816 /
   0.827 s = ~49 frames at 60 a second). The opacity rises on 604 of the 612 from their first sightings. (v83,
   replaced: HC fades in over 40 ticks = 0.32 s, opacity +0.025 per tick, `Mob.cpp:162-171`.)
+- **What a fading mob does to us and we to it - measured** (PLAN-simulator step 5; the user, 2026-12-26: "a mob fading can't hit or be hit"; seven
+  recordings, 2,627 births). It touches nobody: of the new mobs that stood on us while they faded, with nothing on us for 1.5 s, the next touch was told
+  0.77-0.89 s after the birth 21 times in the 60 looked at, before it 5 times (0.62-0.74 s). **It can be aimed at:** where the nearest mob in the
+  throw's band still faded when the game took the key, it was the one hit 45 times of 52 (seen by eye on 11:
+  `F:\dev\maple-corpus\work\simulator-plan\s5\fading_mobs_hit.png`) - by a star that came when the fade was over. The two whose star would have come before
+  0.7 s of its life hit nobody. So a star is given to a fading mob, and does nothing to it if it comes too early.
 - A mob that was already there when we arrive is drawn at once (HC `Mob.cpp:103-112`; our footage agrees: "there at
   entry" births are not faint).
 - It starts **on** its spawn point (measured: E1), in the stance the server sends; if we control it, it decides at
