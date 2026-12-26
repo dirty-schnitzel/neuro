@@ -45,6 +45,7 @@ DOES = {WALK: "stand", HOP: "hop", FLY: "fly", SLIDE: "hit", HELD: "hit", COME: 
 WALKS_PX_S = 20.0                       # px/s: our feet faster than this with a walk key down: we walk
 PLACE = {STAND: "stand", AIR: "air", ROPE: "rope"}
 KNOCK = R.KNOCK_PX / R.KNOCK_S          # px/s
+END_PX = 1e-6                           # a walk that ends this near its floor's end ends there: the lengths are multiples of 0.1 s, so one out and back is common
 SLACK_PX = 24.0                         # `_touches`: no touch is foretold nearer than this
 RISE = 900.0                            # px/s: faster than this our heights do not close in (config Body.fall_cap 670, walks on slopes) ...
 #                                         ... and a hop's own speed more where mobs hop
@@ -101,9 +102,9 @@ def _legs() -> dict:
 class Mob:
     """x, since: where its present leg began; v: its speed on it (px/s, + = right); until: when it ends; phase: what it does.
     way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; come_until: how long it comes at us;
-    turn_at: when it must look where we are. casts: what a kill takes, left: of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there.
+    turn_at: when it must look where we are; heading: the way it went before it was hit, 0: it stood. casts: what a kill takes, left: of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there.
     does, began, facing: what is told of it (`_note`)."""
-    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "casts", "left", "drift", "home_y",
+    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "heading", "casts", "left", "drift", "home_y",
                  "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
 
 
@@ -414,6 +415,8 @@ class World:
     def _knock(self, m: Mob, t: float) -> None:
         """D1, D2: back, held, and then it comes at us."""
         x, up, y = self.x(m, t), self._up(m, t), self.y(m, t)
+        if m.phase in (WALK, HOP, COME):
+            m.heading = (m.v > 0) - (m.v < 0)
         if m.phase == COME and m.v:
             m.way = 1 if m.v > 0 else -1
         if m.kind.flies:                                # it only hangs where it is
@@ -513,7 +516,7 @@ class World:
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
-        m.way, m.walk_until, m.come_until, m.turn_at, m.drift = None, 0.0, 0.0, INF, 0.0
+        m.way, m.walk_until, m.come_until, m.turn_at, m.heading, m.drift = None, 0.0, 0.0, INF, 0, 0.0
         m.home_y, m.still_y, m.up, m.fell = y, y, 0.0, None
         m.born, m.hit_at, m.died = t, -INF, INF
         m.does, m.began, m.facing = DOES[m.phase], t, -1
@@ -556,7 +559,7 @@ class World:
         if was == WALK:
             if m.way is None:
                 self._leg(m, t, m.walks.choice((-1, 0, 1)))
-            elif t < m.walk_until:                      # its floor's end (C3)
+            elif m.way and (t < m.walk_until or (m.x >= m.hi - END_PX if m.way > 0 else m.x <= m.lo + END_PX)):                 # its floor's end (C3)
                 self._leg(m, t, 0 if m.walks.random() < self.legs["stand at an edge"] else -m.way)
             elif m.way and m.kind.hops and m.hopping.random() < R.HOP_SHARE:
                 m.phase, m.until = HOP, t + R.HOP_S     # (on at its walking speed)
@@ -573,7 +576,7 @@ class World:
             if m.kind.flies:                            # on with the drift it had
                 m.phase, m.v, m.until = FLY, m.drift, max(m.walk_until, t)
             elif t < m.come_until:                      # (its way: at the next grid step, `_come`)
-                m.phase, m.until, m.turn_at = COME, m.come_until, t
+                m.phase, m.v, m.until, m.turn_at = COME, m.heading * m.kind.v, m.come_until, t
             elif m.way is not None and m.walk_until > t:                        # one that does not come goes on with its walk
                 self._go(m, t)
             else:
@@ -630,12 +633,12 @@ class World:
         self._comers = keep
 
     def _turn(self, m: Mob, t: float, x: float) -> None:
-        """Towards us, unless it is still walking through us; and the first moment that can change."""
+        """Towards us, unless it is still walking through us, or was going past us when it was hit; and the first moment that can change."""
         d = self.body.x - x
         if abs(d) > R.COME_PAST_PX or not m.v:
             v = m.kind.v if d > 0 else -m.kind.v
             if v != m.v:
-                if m.v:                                 # (one just let go set off when its hold ended)
+                if m.v and m.turn_at != m.since:        # (one just let go set off when its hold ended)
                     m.x, m.since = x, t
                 m.v = v
                 m.facing = 1 if v > 0 else -1

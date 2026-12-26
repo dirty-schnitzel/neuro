@@ -212,6 +212,33 @@ def test_a_mob_stays_on_its_floor_and_walks_at_its_speed():
     assert k.v == pytest.approx(1.5 * R.mob_speed(w.map.files[k.id]["info"], False))
 
 
+@pytest.mark.parametrize("way", [-1, 1])
+def test_a_walk_that_ends_at_the_floors_very_end_is_turned_back_there(way):
+    """Out for 0.3 s and back for 0.3 s: the walks' lengths are multiples of 0.1 s, so this is common. As in today's simulator the floor's end decides (it stands in 15 % and turns in the
+    rest), not the walk that is over at that moment (54 % would stand)."""
+    w, stood, n = world(seed=2), 0, 600
+    m = still(w)
+    end, inner = (m.hi, m.lo) if way > 0 else (m.lo, m.hi)
+    for _ in range(n):
+        t = w.t
+        m.x, m.since, m.v, m.phase, m.way = end - way * m.kind.v * 0.3, t, way * m.kind.v, W.WALK, way
+        m.until = m.walk_until = t + 0.3
+        w._next_leg(m, m.until)
+        assert m.x == pytest.approx(end) and m.way in (0, -way)
+        stood += m.way == 0
+        m.until = 1e9
+    assert abs(stood / n - w.legs["stand at an edge"]) < 0.05
+    m.x, m.since, m.v, m.phase, m.way = (end + inner) / 2, 0.0, way * m.kind.v, W.WALK, way         # (in the middle of the floor the walk is over)
+    m.until = m.walk_until = 0.3
+    ways = []
+    for _ in range(n):
+        q = m.x, m.since, m.v, m.way, m.until, m.walk_until
+        w._next_leg(m, 0.3)
+        ways.append(m.way)
+        m.x, m.since, m.v, m.way, m.until, m.walk_until = q
+    assert abs(ways.count(0) / n - w.legs["stand after a walk"]) < 0.06
+
+
 def test_a_flying_kind_drifts_round_its_point_and_hangs_while_it_is_held():
     w = world(FLYERS, seed=3)
     w.safe_until = 1e9
@@ -278,6 +305,28 @@ def test_one_that_comes_walks_through_us_turns_60_px_past_and_gives_up():
     assert any(b > a for a, b in zip(far, far[1:]))
     w.run(m.come_until + 0.02)
     assert m.phase == W.WALK
+
+
+@pytest.mark.parametrize("dx, way, first", [(20.0, 1, 1), (-20.0, -1, -1), (20.0, -1, -1), (120.0, 1, -1), (-120.0, -1, 1), (20.0, 0, -1), (-20.0, 0, 1)])
+def test_after_the_hold_it_goes_on_the_way_it_had_while_we_are_near(dx, way, first):
+    """As today's simulator: within 60 px of us a mob that comes keeps the way it had before the hit, also away from us, until it is 60 px past; one that stood, or is farther, turns to us."""
+    w = world(seed=3)
+    m = still(w, dx)
+    w.safe_until, m.come_until = 1e9, 0.0
+    m.v, m.way, m.hi, m.lo = way * m.kind.v, way, m.hi + 500, m.lo - 500
+    while m.come_until < 3.0:                                           # (one of the long ones)
+        m.comes = random.Random(m.comes.random())
+        m.left, m.phase, m.v, m.x, m.since, m.until = 9, W.WALK, way * m.kind.v, w.body.x + dx, 0.0, 1e9
+        w._knock(m, 0.0)
+    star(w, m)                                                          # (hit again while it is held: the way of before counts)
+    w.run(R.HELD_S + 0.05)
+    a = w.x(m, w.t)
+    w.run(R.HELD_S + 0.15)
+    b = w.x(m, w.t)
+    assert m.phase == W.COME and b - a == pytest.approx(first * m.kind.v * 0.10, abs=0.02)
+    if (dx, way) == (20.0, 1):
+        w.run(R.HELD_S + 0.05 + 60.0 / m.kind.v)
+        assert w.x(m, w.t) < w.body.x + 62.0 and m.v < 0
 
 
 def test_a_dead_mob_lies_touches_nobody_is_no_target_and_is_gone():
