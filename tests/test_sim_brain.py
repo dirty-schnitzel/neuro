@@ -285,7 +285,7 @@ def test_the_folder_says_it_is_simulated_and_holds_the_whole_run(tmp_path):
     r.film = []
     r.run(15.0).save(tmp_path / "x")
     mark = json.loads((tmp_path / "x" / MARK).read_text(encoding="utf-8"))
-    assert mark["simulated"] is True and mark["changed"] == ["mobs.speed x 1.2"] and len(mark["engine"]) >= 40
+    assert mark["simulated"] is True and mark["changed"] == ["mobs.speed x 1.2"] and len(mark["engine"]) >= 40 and "Nimble Body" in mark["marks"][0]
     first = (tmp_path / "x" / "log.txt").read_text(encoding="utf-8").splitlines()[0]
     assert "SIMULATED, not the game" in first and "mobs.speed x 1.2" in first
     q = Settings.load(tmp_path / "x" / "settings.json")

@@ -87,7 +87,7 @@ class Run:
             raise ValueError("nothing was filmed: set `film` to a list before the run")
         folder.mkdir(parents=True, exist_ok=True)
         s = Settings.from_dict({**self.settings.to_dict(), "engine": commit()})
-        mark = {"simulated": True, "by": "neuro/sim (python -m neuro sim)", "engine": s.engine, "changed": s.changed(), "seconds": self.seconds, "stop": self.stop, "fell": self.fell}
+        mark = {"simulated": True, "by": "neuro/sim (python -m neuro sim)", "engine": s.engine, "changed": s.changed(), "marks": self.world.sheet.marks, "seconds": self.seconds, "stop": self.stop, "fell": self.fell}
         (folder / MARK).write_text(json.dumps(mark, indent=1) + "\n", encoding="utf-8", newline="\n")              # (first: no moment without it)
         s.save(folder / "settings.json")
         steps, exp, k = sorted(r.exp_steps), 0, 0
