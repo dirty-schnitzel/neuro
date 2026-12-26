@@ -1,0 +1,15 @@
+{
+ "what": "the client's item ids each character is drawn with (body, head, face, hair, clothes, claw; cash covers instead of the gear under them) and the star he throws, read off the recordings of 2026-12: tools/sim/p_gear.py, p_wear.py, d_star.py. Until PLAN-simulator step 4 gives the profiles their [look] table",
+ "Beeperz": {
+  "ids": ["00002000", "00012000", "00020000", "00030000", "01057037", "01007102", "01072038", "01082037", "01472001"],
+  "star": "02070001"
+ },
+ "Neuralz": {
+  "ids": ["00002000", "00012000", "00030027", "00020001", "01040001", "01060001", "01072000", "01002000", "01472022"],
+  "star": "02070000"
+ },
+ "JenkinsJob2": {
+  "ids": ["00002000", "00012000", "00030027", "00020001", "01040003", "01060001", "01072000", "01472022"],
+  "star": "02070000"
+ }
+}

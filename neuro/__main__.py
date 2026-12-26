@@ -271,9 +271,11 @@ def main(argv=None) -> int:
     w.add_argument("--gpu", action="store_true", help="match on the GPU (CUDA) instead of the CPU")
     s = sub.add_parser("assets", help="rebuild assets/mcw from the client export (tools/cwdata/export.ps1; "
                        "see assets/README.md)")
-    s.add_argument("action", choices=["build", "scene"], help="build: assets/mcw (maps, mobs; in git). scene: the "
-                   "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1)")
-    s.add_argument("maps", type=int, nargs="*", help="scene: these map ids (default: every map with mob spawns)")
+    s.add_argument("action", choices=["build", "scene", "look"], help="build: assets/mcw (maps, mobs; in git). scene: the "
+                   "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1). look: "
+                   "the simulator's pictures -> assets/look (not in git; after tools/cwdata/export_look.ps1)")
+    s.add_argument("maps", type=int, nargs="*", help="scene, look: these map ids (default: every map with mob spawns; "
+                   "look: the ones `neuro sim` offers)")
     s.add_argument("--export", type=Path, default=None, help="the export folder (default: export.ps1's)")
     a = ap.parse_args(argv)
     if a.cmd == "forward":
@@ -400,6 +402,10 @@ def main(argv=None) -> int:
             from .scene import build_scenes
             n = build_scenes(a.export or EXPORT, ROOT, a.maps or None)
             print(f"{n} scenes built")
+            return 0
+        if a.action == "look":
+            from .sim.draw.build import build_look
+            print(f"{build_look(a.export or EXPORT, a.maps or None)} maps drawn")
             return 0
         build(a.export or EXPORT)
         return 0
