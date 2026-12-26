@@ -178,16 +178,17 @@ def test_a_recorded_characters_look_is_the_characters_and_an_unknown_one_is_refu
         look_of("recorded/Beeperz-2026-11-26")
 
 
-def test_a_changed_claw_or_cap_is_seen_and_what_a_cash_piece_covers_is_not():
+def test_a_changed_claw_or_cap_is_seen_and_what_a_cash_piece_covers_is_not(monkeypatch):
     """The pictures there are, are those of the three characters' own things (assets/look): the others are named."""
+    from neuro.sim.draw import figure as F
     own = look_of("Neuralz")["ids"]
     q = look_of(Sheet("Neuralz", {"weapon": "Steel Titans"}))
     assert set(q["ids"]) == set(own) - {"01472022"} | {"01472001"} and not q["not shown"]
     assert set(look_of(Sheet("Neuralz", {"gear": {"worn": ["Undershirt", "Blue Jean Shorts", "Leather Sandals"]}}))["ids"]) == set(own) - {"01002000"}
     q = look_of(Sheet("Beeperz", {"gear": {"worn": ["Brown Skullcap", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]}}))
     assert q == {"ids": look_of("Beeperz")["ids"], "not shown": []}                                          # (his mask covers the cap)
-    q = look_of(Sheet("Neuralz", {"weapon": "Meba"}))
-    assert q["ids"] == own and q["not shown"] == ["01472007"] or "01472007" in q["ids"]
+    monkeypatch.setattr(F, "LOOK", build.LOOK / "nothing here")
+    assert look_of(Sheet("Neuralz", {"weapon": "Meba"})) == {"ids": own, "not shown": ["01472007"]}
 
 
 @pytest.mark.parametrize("who, plate", [("Beeperz", (3, 52, 1)), ("Neuralz", (4, 50, 1)), ("JenkinsJob2", (2, 76, 0))])

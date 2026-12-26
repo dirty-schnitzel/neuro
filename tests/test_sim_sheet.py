@@ -12,7 +12,7 @@ import pytest
 from neuro import profile
 from neuro.sim import rules as R
 from neuro.sim.settings import Character, Factors, Mobs, Settings
-from neuro.sim.sheet import Refused, Sheet
+from neuro.sim.sheet import Refused, Sheet, changed
 from neuro.sim.world import World
 
 REPO = Path(__file__).resolve().parents[1]
@@ -120,6 +120,7 @@ def test_our_stars_miss_a_mob_too_far_above_us():
     assert q == sorted(q, reverse=True) and q[0] == 1.0 and 0 < q[2] < q[1] < 1
     # by hand: 40 x 100 / 455 = 8.79 of accuracy against 12: f = 0.15 + 0.2 / (1 + e^(-3.21 / 12)) = 0.263, q = 1.365 > 1 + f; against 9: f = 0.2509, (1.2509 - 1.0238) / 0.5017
     assert q[3] == 0.0 and R.star_hits(40, 9.0, 20, 15) == pytest.approx(0.4526, abs=0.0005)
+    assert 0 < R.star_hits(40, 16.0, 0, 15) < 1 and R.star_hits(110, 18.0, 0, 15) == 1.0                              # (25 of accuracy over it: always)
     import copy
     t = copy.copy(s)
     t._against = {STUMP: s.against(STUMP)._replace(lands=0.25)}
@@ -205,6 +206,13 @@ def test_which_way_a_change_moves_it():
     up = q(level=35)
     assert (up["hp"], up["mp"]) == (now["hp"] + 22, now["mp"] + 17)
     assert q(gear={"weapon": {"incWAT": 20}})["attack"] == now["attack"] + 7
+
+
+def test_another_claw_does_not_keep_the_scrolls_of_the_one_before():
+    import dataclasses
+    p = dataclasses.replace(profile.load("Beeperz"), weapon_changed=(("incWAT", 20),))
+    assert changed(p, {"weapon": "Meba"}).weapon_changed == () and changed(p, {"level": 40}).weapon_changed == (("incWAT", 20),)
+    assert changed(p, {"weapon": "Meba", "gear": {"weapon": {"incWAT": 23}}}).weapon_changed == (("incWAT", 23),)
 
 
 def test_a_gear_that_is_fast_moves_our_speed_by_its_own_and_the_file_is_left_alone():
