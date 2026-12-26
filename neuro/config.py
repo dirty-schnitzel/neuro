@@ -135,10 +135,11 @@ class Hidden:
     """Our place while our name tag is not read whole: by its visible part and our body (perception/ourselves.py; PLAN-tracker "The hidden
     name tag"). Tuned on K1 and K2 of 2026-12-22, graded on the others."""
     on: bool = True
-    r_sure: float = 0.75            # the tag's visible part correlates with its picture by this much: our place, whatever the body says
-    r_alone: float = 0.6            # ... or by this much, when its visible pixels have the values the tag's own drawing gives them:
+    r_sure: tuple = (0.75, 0.25)    # the tag's visible part, this share of it or more, correlates with its picture by [0]: our place, whatever
+                                    # the body says
+    r_alone: float = 0.6            # ... or by this much, or less of it visible, when its pixels have the values the tag's own drawing gives them:
     law: tuple = (0.2, 30)          # ... this share of those that say something, and this many
-    visible: float = 0.12           # ... of this share of the tag at least; under it nothing of the tag "can be seen"
+    visible: float = 0.08           # ... of this share of the tag at least; under it nothing of the tag "can be seen"
     r_both: float = 0.3             # ... and by this much where the body fits too
     share: float = 0.8              # the body fits: this share of its informative pixels seen, `seen` of them at least
     seen: int = 250

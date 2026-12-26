@@ -18,9 +18,9 @@ ONE PIXEL of such a picture put at a place is INFORMATIVE where the picture and 
 picture, ABSENT = it shows the scene. HIDDEN pixels do not count: the frame shows scenery of a layer above ours there, or it is UI.
 
 THE RULE (`_decide`), in this order:
-  "tag"    the visible part of the tag (`visible` of it at least) correlates with the tag's picture by `r_sure`; or by `r_alone` when its pixels
-           also have the values the tag's law gives them (`law`): a strip of something else can be LIKE the tag, not equal to it. Wherever in
-           the window it is.
+  "tag"    the visible part of the tag correlates with the tag's picture by `r_sure`; or by `r_alone`, or less of it visible (`visible` at least),
+           when its pixels also have the values the tag's law gives them (`law`): a strip of something else can be LIKE the tag, not equal to
+           it. Wherever in the window it is.
   "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both`
   "body"   the body alone, only where our own motion puts us (`near_px`) and only where the tag CAN be hidden: under `visible` of it
            could be seen, or something that moves is over it (`bare`: next to nothing of its box shows the bare scenery).
@@ -329,7 +329,7 @@ class Ourselves:
         j, i = divmod(k, r.shape[1])                     # the place: (L - rx + i, T - ry + j) inside the cut
         ans = None
         self.last = {"r": float(r[j, i]), "visible": float(n[j, i]), "body": None}
-        if r[j, i] >= c.r_sure or r[j, i] >= c.r_alone and self._equal(I, E, fl, L - rx + i, T - ry + j):
+        if r[j, i] >= c.r_sure[0] and n[j, i] >= c.r_sure[1] or r[j, i] >= c.r_alone and self._equal(I, E, fl, L - rx + i, T - ry + j):
             ans = (L - rx + i, T - ry + j, float(r[j, i]), "tag")
         elif self.pictures.packed[1] is not None and self.law.n >= 5:
             ans = self._body(I, E, fl, L, T, rx, ry, r, n, None if want is None else half)

@@ -1,8 +1,8 @@
 """The gate of "The hidden name tag" (PLAN-tracker) on hidden_replay.py's results, and its by-eye sheets.
 
     python tools/perc/track/hidden_gate.py K3 H2 ...           rows A, B1, B2, C: our place known, by recording, place and cause
-    python tools/perc/track/hidden_gate.py K3 ... --sheet 100  row W1: OUT/eye/<short>_<n>.png, looks drawn at random (seed 0) from every hole
-                                                               look that has a place now ("body" answers up to 100 more, `_body`), numbered
+    python tools/perc/track/hidden_gate.py K3 ... --sheet 100  row W1: OUT/eye/<short>_<n>.png, looks drawn at random from every hole look
+                                                               that has a place now without the whole tag read ("body" answers up to 100 more, `_body`), numbered
 CAUSES (of a lost look, at our place as known now, or where the hole's ends put it):
   below   the tag's middle row is behind the status bar or off the screen            chat   it is in the (minimized) chat's rectangle, not hidden
   ladder  front scenery hides a fifth of the tag or more, the top of a ladder or rope within 45 px of us and 25 px above / 40 below our feet
@@ -129,11 +129,11 @@ def table(r):
             say(f"  {c}, {w}", [q for q in by[c] if q[3] == w])
 
 
-def sheets(r, n, body=False):
+def sheets(r, n, body=False, seed=0):
     import cv2
     import frames as rec
-    rng = np.random.default_rng(0)
-    rows = [q for q in r.looks() if q[1]]
+    rng = np.random.default_rng(seed)
+    rows = [q for q in r.looks() if q[1] and q[1][2] != "exact"]              # (a tag read whole is the old reader's own, not in question)
     for name, z in (("", rows), ("_body", [q for q in rows if q[1][2] == "body"]))[body:]:
         z = sorted((z[i] for i in rng.permutation(len(z))[:n]), key=lambda q: q[0])
         if len(set(q[6] for q in z)) < 20 and len(set(q[6] for q in rows)) > 5:       # one hole is most of it (the 67 s): at most 12 looks of a hole
@@ -168,9 +168,10 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("caps", nargs="+")
     a.add_argument("--sheet", type=int, default=0)
+    a.add_argument("--seed", type=int, default=0)
     a.add_argument("--body", action="store_true", help="only the sheets of the body answers")
     a = a.parse_args()
     H.idle()
     for s in a.caps:
         r = Rec(s)
-        sheets(r, a.sheet, a.body) if a.sheet else table(r)
+        sheets(r, a.sheet, a.body, a.seed) if a.sheet else table(r)
