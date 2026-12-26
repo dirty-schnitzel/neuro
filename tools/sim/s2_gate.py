@@ -230,7 +230,7 @@ def recorded(c, f: dict, world) -> tuple:
     if u > 0:                                                                   # the throw's stars, numbers, hit
         flight = world.sheet.flight
         lands = tuple(t - u + v for v in star_lands(abs(q["tdx"]), q["sw"], flight, True))
-        s.flights.append(Release(t - u + star_leaves(q["sw"], flight, True), 1, q["x"], q["y"], q["f"], q["tg"], abs(q["tdx"]), lands))
+        s.flights.append(Release(t - u + star_leaves(q["sw"], flight, True), 1, q["x"], q["y"], q["f"], q["tg"], abs(q["tdx"]), lands, world.sheet.stars[0].id))
     with open(WORK / "simulator-plan" / "n" / "stars.csv", encoding="utf-8") as g:
         for z in csv.DictReader(g):
             back = float(c.T[i]) - float(z["t0"])

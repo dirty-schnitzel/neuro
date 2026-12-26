@@ -54,7 +54,7 @@ class Release(NamedTuple):
     mob: int | None
     distance: float
     lands: tuple
-    star: int = 0
+    star: int
 
 
 class Star(NamedTuple):
