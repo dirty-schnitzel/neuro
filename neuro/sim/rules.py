@@ -1,7 +1,7 @@
 """THE GAME'S RULES: formulas and numbers with no state, each with its line in docs/game_rules.md (or where it was measured). Nothing of ours is imported.
 
-What a star and a touch do is calculated (PLAN-simulator step 4). The rest are the rules of tests/arena_floors.py, to the letter (step 1): also the ones the plan calls wrong or
-made up, which say so. How our body moves is not here: neuro/nav/body.py and config `Body`. What is a character's is sheet.py's, what is a map's its file's. px, s and px/s; y grows downward; "in front" = the way we face."""
+What a star and a touch do is calculated (PLAN-simulator step 4); the rest is measured on the footage or, where a section says so, meowdb's or v83's (step 5). What is made up says so. How our body
+moves is not here: neuro/nav/body.py and config `Body`. What is a character's is sheet.py's, what is a map's its file's. px, s and px/s; y grows downward; "in front" = the way we face."""
 import bisect
 import math
 
