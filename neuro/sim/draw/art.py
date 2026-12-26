@@ -41,7 +41,8 @@ HAND = (-35, -28)                       # px: where the stars leave us, + = in f
 CHEST = 28                              # px over a mob's feet: where they arrive
 TAG_DOWN = 2                            # px from our feet to our name's plate, whose middle is under them (tools/sim/s2_place.py)
 METER_S = 5.0                           # a meter stays over a mob we hit
-METER = (52, 10, 47)                    # its width, height, and the greens in it (perception/meters.py)
+METER, INSIDE = (52, 10), 46             # its box and the px of HP in it, as perception/meters.py measured it: green for what is left, red for what is lost ...
+LOST_S = 2.0                            # ... which fades to black
 METER_UP, NUMBER_UP = 30, 48            # px over a mob's body, over its head
 TOLD_UP = (10, 60)                      # px: a hit on us, left of us and over our feet
 SMALL = 0.75                            # the small damage numbers: the client's pictures at this size
@@ -277,9 +278,9 @@ class Art:
         self.miss = {"red": shrunk(eff["NoRed0"]["Miss"]), "violet": shrunk(eff["NoViolet0"]["Miss"])}
         self.miss["cri"] = self.miss["red"]
         self.tomb = [self._one(c) for c in _numbered(tomb["land"])[:1] or _numbered(tomb["fall"])[-1:]]
-        w, h, greens = METER
-        self.meters = []
-        for g in range(greens):                                 # as perception/meters.py reads them: a white frame, green, what is lost dark
+        w, h = METER
+        self.meters, self.lost = [], []                         # by how many px are green: the box, and the red that lies in it
+        for g in range(INSIDE + 1):
             q = np.zeros((h, w, 4), np.uint8)
             q[..., 3] = 255
             q[1, 1:w - 1] = q[h - 2, 1:w - 1] = 255
@@ -287,6 +288,9 @@ class Art:
             q[3:6, 3:3 + g] = (0, 255, 0, 255)
             q[6, 3:3 + g] = (0, 160, 0, 255)
             self.meters.append(self._sprite(q))
+            q = np.zeros((4, max(1, INSIDE - g), 4), np.uint8)
+            q[:3, :INSIDE - g], q[3:, :INSIDE - g] = (0, 0, 220, 255), (0, 0, 150, 255)
+            self.lost.append(self._sprite(q))
 
     # ---- one picture ----------------------------------------------------------------------------------------------------
     def compose(self, show: Show) -> list:
@@ -363,8 +367,8 @@ class Art:
         out.append(("s", sp, X - ox, Y - oy, opacity))
         if m.does != "die" and t - m.hit_at < METER_S:
             left, right = (lt[0], rb[0]) if m.facing < 0 else (-rb[0], -lt[0])
-            w, _, greens = METER
-            over.append(("s", self.meters[max(1, min(greens - 1, round((greens - 1) * m.left / m.casts)))], X + (left + right) // 2 - w // 2, Y + lt[1] - METER_UP, 1.0))
+            g, x, y = max(1, min(INSIDE, round(INSIDE * m.left / m.casts))), X + (left + right) // 2 - METER[0] // 2, Y + lt[1] - METER_UP
+            over += [("s", self.meters[g], x, y, 1.0), ("s", self.lost[g], x + 3 + g, y + 3, max(0.0, 1.0 - (t - m.hit_at) / LOST_S))]
 
     # ---- we ---------------------------------------------------------------------------------------------------------------
     def our_pose(self, show: Show, us) -> tuple:

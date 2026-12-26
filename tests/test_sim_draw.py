@@ -283,6 +283,28 @@ def test_a_mob_is_drawn_as_what_it_does():
     assert not drawn(a, a.compose(s), pics(a.mob))
 
 
+def test_the_meter_over_a_mob_we_hit_is_the_clients():
+    """perception/meters.py: a box of 52 x 10 centred on its body, 30 px over it, green for what is left, red for what is lost, that fades to black in 2 s."""
+    from neuro.sim.draw.paint import Painter, bgr
+    w = world(seed=1)
+    s, a = Show(w), art(w)
+    m = one(w, 200.0, casts=4)
+    s.run(0.1)
+    m.left, m.hit_at = 1, w.t
+    p, seen = Painter(a), []
+    for dt in (0.0, 1.0, 2.1):
+        s.run(0.1 + dt)
+        cmds = a.compose(s)
+        (c,) = drawn(a, cmds, a.meters)
+        q = bgr(p.picture(cmds))[c[3]:c[3] + 10, c[2]:c[2] + 52].astype(int)
+        assert (q[1, 1:51] == 255).all() and (q[2, 2:50] == 0).all() and (q[4, 3:3 + 12] == (0, 255, 0)).all()
+        seen.append(q[4, 30].tolist())
+    assert seen[0] == [0, 0, 220] and seen[1] == pytest.approx([0, 0, 110], abs=3) and seen[2] == [0, 0, 0]
+    q, (cx, cy) = w.state().mobs[0], s.view()
+    f = a.mob[m.kind.id]["stand"][0][a.mob_pose(q, w.t)[1]]
+    assert c[2:4] == (math.floor(q.x) - cx + (f[1][0] + f[2][0]) // 2 - 26, math.floor(q.y) - cy + f[1][1] - 30)
+
+
 def test_a_mobs_feet_are_on_its_place():
     w = world(seed=1)
     s, a = Show(w), art(w)
