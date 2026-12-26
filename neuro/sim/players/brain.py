@@ -112,7 +112,12 @@ class Tables(Nets):
 def steady(brain: Utility, map_id: int, clock) -> Tables:
     """That brain's tables on the run's clock."""
     ways = brain.combat.where.ways
-    ways.nets = Tables(ways.nets, map_id, clock)
+    recut = ways.recut
+
+    def anew():
+        recut()
+        ways.nets = Tables(ways.nets, map_id, clock)
+    ways.recut, ways.nets = anew, Tables(ways.nets, map_id, clock)
     return ways.nets
 
 

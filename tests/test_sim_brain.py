@@ -12,10 +12,11 @@ import pytest
 
 import todays_world as TW
 from arena_floors import two_marks
+from neuro.brain.utility.where import FACTS_S
 from neuro.sim import run as RUN
 from neuro.sim.events import row
 from neuro.sim.look import Eye
-from neuro.sim.players.brain import Brain, Wrong
+from neuro.sim.players.brain import BUILT_S, Brain, Tables, Wrong
 from neuro.sim.run import MARK, Run
 from neuro.sim.settings import Character, Drops, Player, Settings
 from neuro.sim.world import World
@@ -177,6 +178,28 @@ def test_a_buff_of_ours_makes_us_faster_in_the_brains_book_until_it_is_over():
     p.buffs.until["Haste"] = p.n / p.fps                                        # (its end, now)
     p.step()
     assert p.reg["us.walk_speed"] == slow
+
+
+def test_the_new_links_of_a_buff_come_1_5_s_of_the_runs_time_later_on_any_pc():
+    """In a hunt a child process builds them while the old ones serve on (nav/links.py Nets), and they are there when that PC is done: two runs of one seed parted so."""
+    from neuro.nav.links import Nets
+    p = Brain(Eye(World(settings(LINE1, BEEPERZ, options={"buffs": True}))), 3, {"buffs": True})
+    nets, slow, at = p.brain.combat.where.ways.nets, p.reg["us.walk_speed"], {}
+    assert isinstance(nets, Nets) and nets.now.net.motion.walk == slow
+    while p.n < 900:
+        p.step()
+        t = (p.n - 1) / p.fps
+        if p.reg["us.walk_speed"] > slow:
+            at.setdefault("the fact", t)
+        if nets.now.net.motion.walk > slow:
+            at.setdefault("the links", t)
+    assert BUILT_S <= at["the links"] - at["the fact"] <= BUILT_S + 2 * FACTS_S + 2 / 30 and nets._thread is None       # (the brain asks once in FACTS_S)
+    p.buffs.until["Haste"] = p.n / p.fps                                        # (over: the first ones are still there)
+    for _ in range(round(FACTS_S * 30) + 2):
+        p.step()
+    assert nets.now.net.motion.walk == slow
+    p.brain.combat.where.ways.recut()                                           # (another reach: new places, and tables on the run's clock again)
+    assert p.brain.combat.where.ways.nets is not nets and isinstance(p.brain.combat.where.ways.nets, Tables)
 
 
 # ---- the options ------------------------------------------------------------------------------------------------------------
