@@ -256,7 +256,8 @@ characters' keys; portals and the world map; sound; the EXP lost at a death; tra
 ## The steps
 One executor session each (Opus), in this order, on `sim-build` in its own worktree. Every step: tests first; its area's tests green; `git diff` shows nothing under "not touched before step 11"; **the speed
 gate:** `b_speed.py plain CELL --seconds 900 --procs 1 --pin` on the new engine and on today's, turn about, three times a cell: the new one's median is not above today's by more than the spread of today's own
-three. Prototypes named below are the reference, not the product. "Cells" = Neuralz on HHG2 (fill 13), Beeperz on L1 and on AT4 (the formula).
+three. It holds from step 3 on, when the brain plays in the new engine (step 3 gives `b_speed.py` the choice `--engine today|new`; both run in one checkout with one brain); in steps 1 and 2 the world alone is held to step 1 (b).
+Prototypes named below are the reference, not the product. "Cells" = Neuralz on HHG2 (fill 13), Beeperz on L1 and on AT4 (the formula).
 
 | # | What is built | Gate (the manager checks it alone) | Effort |
 |---|---|---|---|
