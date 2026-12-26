@@ -2705,6 +2705,100 @@ A place = our tag's middle top as the new code gives it, exact tag or not. Tuned
 | S2 | in a hole: the slowest tick and p99, the same frames before and after | not above before |
 | S3 | the `bot speed` line | not moved |
 
+### The hidden name tag, the report (2026-12-26): our place is known; the speed rows MISSED, the user decides
+
+**Causes.** The seven recordings hold 979 holes of 0.2 s or more (634 s). Every one, with its cause, where we were and what is known now:
+`holes.csv`; one picture sheet of the causes: `causes.png` (both in `F:\dev\maple-corpus\work\track-plan\hidden-tag\`). Seconds by the hole's
+main cause:
+
+| | K1 | K2 | K3 | K4 | N5 | H2 | B1 |
+|---|---|---|---|---|---|---|---|
+| front scenery over the tag (grass, levers, signal boxes, planks) | 28.6 | 17.1 | 215.0 | - | - | - | 25.8 |
+| a ladder's or rope's top over it | 4.9 | 7.3 | - | 2.5 | - | 69.5 | 20.9 |
+| **the tag whole, in the chat's rectangle, which the reader blanked** | 56.6 | 54.2 | 14.4 | 1.6 | 12.2 | 19.1 | 44.2 |
+| behind the status bar (a fall: the camera follows late) | - | 7.6 | 6.3 | 5.1 | - | - | - |
+| the hotkey bar | 0.2 | 1.5 | 3.7 | - | - | 0.5 | - |
+| other: another player, the pet's tag, a mob, a number, a game window | 5.4 | 6.1 | 1.9 | 0.6 | 0.8 | - | - |
+
+The third row was no hidden tag at all: every fall ends at y 630-700, the minimized chat's place, and the reader looked nowhere else than around
+our last place, or over the whole screen four times a second. The rest test's 19.7 s (logs only) is the same kind as the 67 s: our last place,
+(1157, -566), is the top of the ladder at x 1158, -563.
+
+**What was compared** (`hidden_compare.py`, the prototype on 15,432 lost looks of K1-K4, N5, H2; right or wrong where the tag was read whole or by
+a strong visible part):
+
+| Candidate | answers | over 10 px off |
+|---|---|---|
+| today's reader, asked at the right place with the chat's rectangle as world | 29.5 % | 0 of 2,247 |
+| **the visible part of the tag, the hidden pixels masked out** | 85.4 % | 2 of 4,618 |
+| the tag's exact drawing law alone | 74.9 % | 1.6 % |
+| the body alone, like a mob (the user's idea) | 59.5 % | 0.7 %; under covers 2-5 %, sure as they looked |
+| the minimap's dot | 99.9 % | 34 % |
+| our keys + the body model, no picture (G2's holes) | all of 0.2-0.5 s | at a hole's end 8-30 % (K1-K3), 13-42 % at 0.5-1 s |
+| **the visible tag + the body + our motion + the dot as a fence** | 90.2 % | 2 of 4,621 |
+
+The user's idea works: the pictures of us learned from exact looks are clean (every pose, both sides, the climbing back, the dark look after a hit).
+But a body alone does not say where the tag is: in a throw the game draws it up to 25 px beside the tag, and the same head and robe are in poses
+without that. So the tag's visible part leads, the body confirms it or stands in for it.
+
+**The fix.** `neuro/perception/ourselves.py` (the rule, the window, what is learned: its docstring), config `Hidden`; FrameFacts v9 `tag_part`;
+`track/us.py` src "part". The scene model says which pixels of the tag front scenery or the UI hides; only the others are asked. Pictures and the
+tag's drawing law are learned only from looks whose tag was read whole. A body alone counts only near our own motion, tied sideways to the last place
+the TAG gave, and not where the bare scenery shows in the tag's box. The near look now reads the chat's rectangle and follows our place, or the
+dot when nothing of us is seen; the whole screen's look is left for then, once a second. An inexact place feeds no measured speed
+(`track/measure.py`). No character's or map's number in it. The brain's code is untouched: it gets a place where it had none.
+
+**The gate: every row of place and safety met, the two of speed not - STOPPED, the user decides** (79c861b, all seven recordings through the real
+CardPerceiver at 30 looks a second, `hidden_replay.py`; each 5-minute piece starts with nothing learned, its first looks graded after 40 s):
+
+| Row | Gate | Measured | |
+|---|---|---|---|
+| A the Swamp's ground floor (209 s) | >= 90 % | **96.6 %** | met |
+| B1 the 67 s | >= 90 % | **100 %** | met |
+| B2 ladder and rope tops, each recording | >= 90 % | H2 100, B1 94.7, K2 94.2, K1 91.9, K4 91.5 % (K3, N5: none) | met |
+| C all holes | reported | H2 99.5, B1 98.0, K3 94.7, K1 94.0, N5 91.9, K2 89.3, K4 72.2 % (9.4 s, falls and a quest window) | |
+| W1 by eye, over 10 px | <= 1 % | 0 of 702 random answers; of 531 "body" answers drawn apart 1 (~12 px) | met |
+| W2 covered artificially, over 10 px | <= 1 % | grass over tag and body 0 of 2,358; the whole tag hidden 1 of 1,607; both 3 of 1,689 | met |
+| W3 another player, a pet, a mob taken for us | 0 | 0 | met |
+| F false flags a minute | <= 3.0 | K1 0.87, K2 2.07, K3 2.05, K4 1.91, N5 2.69, H2 0.34, B1 0.81 | met |
+| S1 the tag visible, p50 | <= +0.3 ms | +0.25 (16.76 -> 17.01; 1,396 looks, 4 rounds in turns)  | met |
+| S2 in a hole, p99 and slowest | not above before | **p50 17.8 -> 18.4, p99 22.0 -> 23.1, slowest 22.7 -> 26.3 ms** (48 random holes of K1-K3 and B1, 840 looks, 3 rounds) | **MISSED** |
+| S3 `bot speed` | not moved | 14.8 -> 15.2 ms, three runs each in turns, a quiet PC; `test_perf.py` passes | **moved by 0.3-0.4 ms** |
+
+Our place known, share of ALL looks, before -> now: K1 .938 -> .996, K2 .932 -> .991, K3 .867 -> .992, K4 .988 -> .997, N5 .973 -> .996, H2 .898 ->
+.998, B1 .917 -> .997. No answer of the 13,648 without the whole tag fails to fit its neighbours (`hidden_jumps.py`).
+
+**The missed speed.** A hidden look costs about 1.2-1.7 ms more, and what was to pay for it is not there: on the card's path the whole screen's look
+is on the GPU, 4-5 ms four times a second, not 40 (that is only near a side of the screen). A look has 33.3 ms. **The remedy, measured but not
+built:** the near look for the whole tag searches 220 x 90 px around us on every look (1.2 ms); with our place known from the look before, 90 px do
+(0.5 ms): about 0.7 ms less on EVERY look, the tag visible or not. That should undo S3 and S2's middle; whether also S2's slowest look, only a new
+measurement says.
+
+**How it got there: the first full grading and three broken off, then the last.** Each found wrong or missing answers, and the rule changed: a strip of 2-3 rows LIKE the tag
+passed by correlation (K4, 60 px off) -> it must have the tag's own pixel values; "body" answers under covers 1.6 % over 10 px -> nearer to our
+motion; pixels beside a blade of grass match nothing -> left out; body answers crept 20 px in some throws -> tied to the tag's last place.
+Thresholds were set on K1 and K2; the cases that showed the faults came from K3 and K4, so those two are not fully blind. The by-eye samples of the
+last run are fresh draws (seed 2).
+
+**Checks.** Every new test was seen failing first, except those of the new module's first draft, which were written beside it. The suite once, in four
+parts: 2,114 passed, 2 failed (`test_motor_card.py` ..._measures_L_..., `test_window.py` ..._moved_window_...: both timing tests, both pass alone).
+Not run live.
+
+**Still not solved.**
+1. Nothing of us to be seen: a game window over us, a fall past the screen's bottom. The body model stands in as before (up to 1 s, no hit).
+2. Grass and the hotkey bar over the tag together (the Swamp, x 1280-1340): known in 58 % of the lost looks. A throw begun while nothing of the tag
+   shows leaves the 25 px open: then no place.
+3. Another player's character over all of us on a ladder (K1: 17 % of 2.9 s known).
+4. The slanted planks of Transfer Area: they are on our floor's own layer, yet the game draws them over us, so the scene model calls the tag visible
+   (a large part of K2's missing 9 s). The cure is the client's drawing order inside a layer (a foothold's and an object's mass number): the scene
+   build, outside this task. It would serve the mobs' fit too.
+5. A run starts without pictures of us: at first the visible tag alone (its first 40 s were not graded).
+
+**The tools** (`tools/perc/track/`): `hidden_cache`, `hidden_replay` (the real code; `--cover`), `hidden_gate` (the table; `--sheet`), `hidden_jumps`,
+`hidden_causes`, `hidden_speed`, `hidden_live` (a live run's summary); of the comparison: `hidden_crops`, `hidden_try`, `hidden_compare`, `hidden_sheet`,
+`hidden_strip`; `ourtag_check.py --real`. New kept replay: `20261226_104310_card#0`. Before the worktree is removed: its `assets/scene` is a
+junction to the main folder's - take the junction away first (`rmdir`).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
 2. The real code cannot reproduce a prototype's number from the same kept replay within tolerance: stop - it is

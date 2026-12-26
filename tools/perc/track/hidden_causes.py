@@ -17,7 +17,7 @@ import hidden_gate as G
 ROWS = [("K3", 462.6, "front scenery (grass) over the tag"), ("K1", 1066.4, "front scenery (a lever) over the tag"),
         ("H2", 200.0, "a ladder's top over the tag: the 67 s"), ("K2", 1163.7, "the tag whole, in the chat's rectangle: blanked"),
         ("K3", 537.4, "a fall: the tag behind the status bar"), ("K3", 366.0, "the hotkey bar over the tag"),
-        ("K1", 840.0, "a mob and a MISS over the tag"), ("K1", 640.3, "another player over the tag")]
+        ("K1", 842.4, "another player over all of us on a ladder: mostly not known"), ("K1", 640.3, "another player over the tag")]
 
 
 def listing(caps):
