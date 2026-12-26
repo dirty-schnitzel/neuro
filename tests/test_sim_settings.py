@@ -106,7 +106,16 @@ def test_the_numbers_are_todays_simulators():
     assert R.GONE_S == pytest.approx(0.6 + f.DEAD_LOOK_S)
     assert json.loads((REPO / "neuro/sim/data/mob_legs.json").read_text(encoding="utf-8")) == AF._data("mob_legs")
     ours = json.loads((REPO / "neuro/sim/data/casts_a_kill.json").read_text(encoding="utf-8"))
-    assert ours.pop("same as") == AF.WHOSE and ours == AF._data("blows")
+    whose = ours.pop("same as")
+    assert ours == AF._data("blows") and AF.WHOSE.items() <= whose.items()
+
+
+def test_each_character_as_he_is_now_takes_the_casts_a_kill_of_his_last_recording():
+    """Or every mob would take him two throws (`CASTS_UNKNOWN`); step 4 calculates them."""
+    for now, then in (("Beeperz", "recorded/Beeperz-2026-12-22"), ("JenkinsJob2", "recorded/JenkinsJob2-2026-12-10"), ("Neuralz", "recorded/Neuralz-2026-12-22")):
+        a, b = Sheet(now), Sheet(then)
+        assert a._casts and (a._casts, a._power) == (b._casts, b._power)
+    assert Sheet("Beeperz").casts_a_kill(14, 0.5) == 1
 
 
 def test_a_drawn_length_is_the_first_whose_share_still_going_is_not_over_the_draw():
@@ -167,7 +176,7 @@ def test_a_kind_on_no_recording_takes_the_casts_its_hp_asks_for():
     s, f = Sheet("Neuralz"), Floors("Neuralz", map_id=10005063)
     for k in {m["kind"] for m in f.mobs} - set(f.blows):
         assert s.casts_a_kill(k, 0.5) == f._hits(k) == s.casts_a_kill(k, 0.99)
-    assert Sheet("JenkinsJob2").casts_a_kill(14, 0.5) == 2              # (nothing recorded of the profile: 2 for every kind)
+    assert Sheet("recorded/Beeperz-2026-11-26").casts_a_kill(14, 0.5) == 2      # (nothing recorded of the profile: 2 for every kind)
 
 
 def test_twice_the_hp_takes_twice_the_casts():
