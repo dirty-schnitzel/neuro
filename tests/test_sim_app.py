@@ -1,4 +1,5 @@
-"""The simulator's window (PLAN-simulator step 2): the keys, the menu, a session with its log, the window off screen with posted keys, and that none of it can press a key."""
+"""The simulator's window (PLAN-simulator steps 2 and 3): the keys, the menu, a session with its log, the window off screen with posted keys, the bot watched in it, and that none of it
+can press a key."""
 import ctypes
 import hashlib
 import json
@@ -26,7 +27,7 @@ if not all(build.have(m) for m in (HG2, LINE1, ANT4)):
 from neuro.sim.app import session as S
 from neuro.sim.app.menu import Menu, offered
 from neuro.sim.app.window import Window
-from neuro.sim.draw.paint import MARK, bgr
+from neuro.sim.draw.paint import MARK, bgr, played
 from neuro.sim.players.keys import CODES, NAMES, roles
 
 QT = QApplication.instance() or QApplication([])
@@ -50,16 +51,21 @@ def press(m, *names):
 
 def test_the_menu_changes_a_copy_and_says_what_was_chosen():
     m = Menu(LINE1, "Beeperz", 1)
-    assert [i.split(":")[0] for i in m.items()] == ["go on", "map", "character", "seed", "restart with these", "quit"]
+    assert [i.split(":")[0] for i in m.items()] == ["go on", "map", "character", "seed", "player", "speed", "restart with these", "quit"]
     assert "Line 1 <Area 1>" in m.items()[1] and press(m, "down", "right") is None
     assert "Ant Tunnel IV" in m.items()[1] and press(m, "down", "left") is None and "JenkinsJob2" in m.items()[2]
     press(m, "down", "right", "right", "left")
-    assert m.chosen == (ANT4, "JenkinsJob2", 2) and press(m, "down", "enter") == "restart"
+    assert m.chosen == (ANT4, "JenkinsJob2", 2, "you") and press(m, "down", "right") is None and m.chosen[3] == "the bot"
+    assert "the bot" in m.items()[4] and press(m, "down", "right", "right") is None and m.speed == 4.0 and "4 x" in m.items()[5]
+    assert press(m, "right", "right", "right") is None and m.speed == 16.0 and press(m, *["left"] * 9) is None and m.speed == 0.25 and "0.25 x" in m.items()[5]
+    assert press(m, "down", "enter") == "restart"
     assert press(m, "down", "enter") == "quit" and press(m, "down", "enter") == "go on" == m.key("esc")
-    assert press(Menu(LINE1, "Beeperz", 0), "up", "up", "up", "left") is None
+    assert press(Menu(LINE1, "Beeperz", 0), *["up"] * 5, "left") is None
     q = Menu(LINE1, "Beeperz", 0)
     press(q, "down", "down", "down", "left")
     assert q.chosen[2] == 0
+    press(q, "down", "down", "right")                                   # (the user's own play is in real time)
+    assert q.chosen[3] == "you" and q.speed == 1.0 and "1 x" in q.items()[5] and "bot" in q.items()[5]
 
 
 def test_every_map_and_character_can_be_chosen():
@@ -84,7 +90,7 @@ def lines(f):
     return [json.loads(x) for x in Path(f).read_text(encoding="utf-8").splitlines()]
 
 
-def played(tmp_path, seconds=20.0, **kw):
+def a_session(tmp_path, seconds=20.0, **kw):
     s = S.Session(LINE1, "Beeperz", 3, tmp_path, **kw)
     ks = [(0.51234567891, "right", 1), (1.3, "space", 1), (3.7, "space", 0), (4.0, "1", 1), (4.1, "1", 0), (5.0, "shift", 1), (5.02, "space", 1), (5.1, "shift", 0), (9.0, "space", 0),
           (9.5, "right", 0), (10.0, "delete", 1), (10.1, "delete", 0), (11.0, "left", 1), (12.0, "space", 1)]
@@ -98,7 +104,7 @@ def played(tmp_path, seconds=20.0, **kw):
 
 def test_the_log_holds_the_run_so_that_it_can_be_played_again(tmp_path):
     """The settings, every key at its exact time, every event, a row a picture, the end."""
-    s = played(tmp_path)
+    s = a_session(tmp_path)
     s.close()
     q = lines(s.file)
     head, end = q[0]["head"], q[-1]["end"]
@@ -210,20 +216,29 @@ def test_escape_opens_the_menu_and_the_world_waits(win):
     assert win.menu is None and win.s.w.t >= t and win.s.w.t < t + 1.0
 
 
+def test_every_row_of_the_menu_stands_on_its_plate(win):
+    on(win, 0.1)
+    tap(win, "esc", "down")
+    win.step()
+    px, n = bgr(win.picture), len(win.menu.items())
+    plate = [tuple(px[220 + 14 + 41 * i + 20, 683 + s * 215]) for i in range(n) for s in (-1, 1)]
+    assert n == 8 and plate.count((38, 30, 28)) == 2 * n - 2 and plate[2] == (150, 90, 60)
+
+
 def test_the_menu_starts_another_map_and_character_and_quits(win, tmp_path):
     on(win, 1.0)
     first = win.s
-    tap(win, "esc", "down", "right", "down", "right", "down", "right", "right", "down", "enter")
+    tap(win, "esc", "down", "right", "down", "right", "down", "right", "right", "down", "down", "down", "enter")
     on(win, 0.1)
     s = win.s
     assert s is not first and (s.w.settings.map, s.w.settings.character.profile, s.w.seed) == (ANT4, "Neuralz", 5) and win.menu is None
     assert "SIMULATION" in win.windowTitle() and "Neuralz" in win.windowTitle() and "Ant Tunnel IV" in win.windowTitle()
     assert "end" in lines(first.file)[-1] and s.w.t < 1.0
     art = s.art
-    tap(win, "esc", *["down"] * 4, "enter")                             # the same again: from its start, the pictures kept
+    tap(win, "esc", *["down"] * 6, "enter")                             # the same again: from its start, the pictures kept
     on(win, 0.1)
     assert win.s is not s and win.s.art is art and win.s.w.seed == 5
-    tap(win, "esc", *["down"] * 5, "enter")
+    tap(win, "esc", *["down"] * 7, "enter")
     assert win.s is None and not win.isVisible()
     win.step()                                                          # (a beat still on its way)
 
@@ -284,15 +299,148 @@ def test_no_profile_is_ever_written(win):
     was = files()
     for i in range(3):
         on(win, 0.3)
-        tap(win, "esc", "down", "right", "left", "right", "down", "right", "down", "right", "left", "right", "down", "enter")
+        tap(win, "esc", "down", "right", "left", "right", "down", "right", "down", "right", "left", "right", "down", "right", "down", "right", "down", "enter")
         on(win, 0.3)
+        assert win.s.bot is not None
+        tap(win, "esc", *["down"] * 4, "left", "down", "down", "enter")
+        on(win, 0.3)
+        assert win.s.bot is None
     tap(win, "esc", "enter")
-    tap(win, "esc", *["down"] * 5, "enter")
+    tap(win, "esc", *["down"] * 7, "enter")
     assert files() == was and len(was) > 8
+
+
+# ---- the bot watched --------------------------------------------------------------------------------------------------------
+@pytest.fixture
+def bot(tmp_path):
+    w = Window(HG2, "Neuralz", 6, log=tmp_path, beat=False, who="the bot")
+    w.warn = False
+    yield w
+    w.close()
+
+
+def events(w, until):
+    return [row(e) for e in w.events if e.t <= until]
+
+
+def test_the_bot_plays_in_the_window_and_its_run_is_the_one_nobody_watches(bot):
+    from neuro.sim.run import Run
+    assert bot.s.bot is not None and "the bot" in bot.windowTitle() and "SIMULATION" in bot.windowTitle()
+    for i in range(400):
+        on(bot, 0.05)
+    w, r = bot.s.w, Run(bot.s.w.settings).run(20.5)
+    t = min(w.t, 20.0)
+    assert t > 19.5 and r.settings.mobs.hop and r.settings.star_moments and r.settings.player.name == "brain"
+    assert events(w, t - 0.1) == events(r.world, t - 0.1) and sum(e.what == "cast" for e in w.events) >= 5
+
+
+def test_it_is_watched_at_a_quarter_to_sixteen_times(bot, monkeypatch):
+    from neuro.sim.app import window as W
+    monkeypatch.setattr(S, "BOT_S", 9.0)                                # (however slow this PC is now)
+    clock = [bot.t0 + 1.0]
+    monkeypatch.setattr(W, "now", lambda: clock[0])
+    bot.step()
+    assert bot.speed == 1.0 and bot.s.w.t == pytest.approx(1.0)
+    for name, speed in (("right", 2.0), ("right", 4.0), ("right", 8.0), ("right", 16.0), ("right", 16.0), ("left", 8.0), *(("left", v) for v in (4.0, 2.0, 1.0, 0.5, 0.25, 0.25))):
+        t = bot.s.w.t
+        tap(bot, name)
+        assert bot.speed == speed and bot.time() == pytest.approx(t)
+        clock[0] += 0.2
+        bot.step()
+        assert bot.s.w.t == pytest.approx(t + 0.2 * speed) and f"{speed:g} x" in bot.said
+    clock[0] += 0.1
+    bot.pause(True)
+    t = bot.time()
+    clock[0] += 5.0
+    tap(bot, "esc"), tap(bot, *["down"] * 5, "right", "right", "esc")   # the menu's speed, from "go on" on
+    assert bot.speed == 1.0 and bot.time() == pytest.approx(t) and bot.stopped is None
+
+
+def test_the_users_keys_do_not_reach_the_bots_world(bot):
+    on(bot, 1.0)
+    n = len(bot.s.w.log.ev)
+    for k in ("space", "shift", "up", "delete"):
+        post(bot, k, True), post(bot, k, False)
+    assert len(bot.s.w.log.ev) == n and not bot.s.held
+    bot.focusOutEvent(None)                                             # a click elsewhere: it waits, and what the bot holds it goes on holding
+    held, t = set(bot.s.w.down), bot.s.w.t
+    on(bot, 0.0), bot.step()
+    assert bot.s.w.t == t and bot.s.w.down == held
+    bot.focusInEvent(None)
+
+
+def test_a_pc_too_slow_for_the_speed_plays_slower_and_goes_on_drawing(bot, monkeypatch):
+    monkeypatch.setattr(S, "BOT_S", 0.0)                                # (no time for the bot in a picture: one look of his is played all the same)
+    on(bot, 1.0)
+    t = bot.s.w.t
+    assert 0.0 < t < 0.2 and bot.time() == pytest.approx(t, abs=0.05)
+    for _ in range(10):
+        on(bot, 1.0)
+    assert t + 0.3 < bot.s.w.t < 1.5
+
+
+def test_when_the_bot_stops_the_picture_says_why(bot):
+    on(bot, 1.0)
+    bot.s.w.hp = 0
+    for _ in range(20):
+        on(bot, 0.05)
+    assert bot.s.bot.stop == "we died" and "the bot stopped: we died" in bot.s.panel.said[0] and not bot.s.w.down
+    n = len(bot.s.bot.look.pictures)
+    for _ in range(100):
+        on(bot, 0.1)
+    assert len(bot.s.bot.look.pictures) == n and "the bot stopped" in bot.s.panel.said[0] and bot.s.panel.at > 0 and bot.s.w.t > 11.0
+
+
+def test_the_bots_log_can_be_played_again_without_him(bot):
+    for _ in range(200):
+        on(bot, 0.05)
+    s = bot.s
+    s.close()
+    q = lines(s.file)
+    head, ks = q[0]["head"], [x["k"] for x in q if "k" in x]
+    assert head["settings"]["player"]["name"] == "brain" and len(ks) > 10 and [x["e"] for x in q if "e" in x] == json.loads(json.dumps([row(e) for e in s.w.events]))
+    w = World(Settings.from_dict(head["settings"]))
+    for t, key, role, down in ks:
+        assert head["keys"][key] == role
+        w.key(t, role, bool(down))
+    w.run(s.w.t)
+    assert events(w, 99.0) == events(s.w, 99.0) and any("say" in x for x in q)
+
+
+def test_simulation_stands_in_every_picture_of_the_bot(bot):
+    x, y, w, h = MARK
+    seen = []
+    for i in range(30):
+        on(bot, 0.3)
+        if i == 10:
+            tap(bot, "right", "right")
+        if i in (15, 17):
+            tap(bot, "esc")
+        if i == 20:
+            bot.s.w.hp = 0
+        seen.append((bgr(bot.picture)[y:y + h, x:x + w] == bgr(bot.s.painter.mark)).all())
+    assert "the bot" in played(bot.s.w.settings, 6) and "the bot" not in played(S.settings_of(HG2, "Neuralz", 6), 6)
+    assert all(seen) and bot.s.bot.stop
+
+
+def test_the_bot_casts_his_buffs_and_the_picture_does_not_wait_for_his_new_links(tmp_path):
+    """Haste makes new links between the floors due: they are built before the first picture."""
+    from neuro.sim.players.brain import Tables
+    w = Window(LINE1, "Beeperz", 3, log=tmp_path, beat=False, who="the bot")
+    try:
+        n = len(Tables.built)
+        for _ in range(400):
+            on(w, 0.05)
+        assert any(e.what == "buff" and e.name == "Haste" for e in w.s.w.events) and len(Tables.built) == n >= 1
+        assert w.s.bot.brain.combat.where.ways.net.motion.walk == pytest.approx(w.s.w.now.walk) and w.s.w.now.walk > w.s.w.sheet.now(()).walk
+    finally:
+        w.close()
 
 
 # ---- what it can never do ---------------------------------------------------------------------------------------------------
 KEYS = ("neuro.keyboard", "neuro.leonardo", "neuro.card", "neuro.forward", "neuro.motor", "neuro.runtime", "neuro.dash", "serial", "keyboard", "pynput", "pyautogui")
+HARMLESS = {"neuro.card", "neuro.card.lateness"}            # the learned lateness (look.py), in a package whose other files send keys: neuro/card/__init__.py is a text alone
+HIS = {"neuro.motor", "neuro.motor.clock", "neuro.motor.gestures", "neuro.motor.library", "neuro.motor.motor", "neuro.runtime", "neuro.runtime.door"}       # with the bot: his hands
 
 
 def loaded(code: str) -> set:
@@ -319,8 +467,29 @@ print("LOADED", *sys.modules)
 """
     got = loaded(code)
     assert "neuro.sim.app.window" in got and "PySide6.QtWidgets" in got
-    assert not [m for m in got if any(m == k or m.startswith(k + ".") for k in KEYS)]
+    assert {m for m in got if any(m == k or m.startswith(k + ".") for k in KEYS)} == HARMLESS
     assert "torch" not in got and "PySide6.QtOpenGL" not in got and list(tmp_path.glob("*.jsonl"))
+
+
+def test_with_the_bot_only_his_hands_are_loaded_and_nothing_that_can_press_a_key(tmp_path):
+    code = f"""
+import sys
+from neuro.sim.app import window
+def run(win, app):
+    assert win.speed == 4.0 and win.s.bot is not None
+    for _ in range(60):
+        win.t0 -= 0.1
+        win.step()
+    assert win.s.w.t > 5.0 and win.s.w.log.ev
+    win.close()
+window.run = run
+from neuro.__main__ import main
+main(["sim", "--map", "{HG2}", "--character", "Neuralz", "--bot", "--speed", "4", "--log", r"{tmp_path}"])
+print("LOADED", *sys.modules)
+"""
+    got = loaded(code)
+    assert {m for m in got if any(m == k or m.startswith(k + ".") for k in KEYS)} == HARMLESS | HIS
+    assert not {"torch", "PySide6.QtOpenGL", "mss", "dxcam", "neuro.capture"} & got and not [m for m in got if m.startswith("neuro.perception")]
 
 
 def test_no_file_of_the_simulator_names_a_way_to_press_a_key():
@@ -332,13 +501,13 @@ def test_no_file_of_the_simulator_names_a_way_to_press_a_key():
 
 
 def test_without_a_picture_nothing_of_the_picture_is_loaded():
-    got = loaded("import sys, neuro.sim.world, neuro.sim.players.keys; print('LOADED', *sys.modules)")
+    got = loaded("import sys, neuro.sim.world, neuro.sim.look, neuro.sim.run, neuro.sim.players.keys, neuro.sim.players.brain, neuro.sim.players.record; print('LOADED', *sys.modules)")
     assert not {"cv2", "torch", "PySide6"} & got and not [m for m in got if m.startswith(("neuro.sim.draw", "neuro.sim.app"))]
 
 
 def test_the_help_says_how_to_start_and_play_it():
     r = subprocess.run([sys.executable, "-m", "neuro", "sim", "--help"], capture_output=True, text=True, cwd=REPO)
-    for word in ("python -m neuro sim", "Sticky Keys", "Esc", "SIMULATION", "not the game", "assets look"):
+    for word in ("python -m neuro sim", "Sticky Keys", "Esc", "SIMULATION", "not the game", "assets look", "--bot", "--speed"):
         assert word in r.stdout, word
     r = subprocess.run([sys.executable, "-m", "neuro", "sim", "--character", "JenkinsJob"], capture_output=True, text=True, cwd=REPO)
     assert r.returncode == 2 and "JenkinsJob" in r.stderr

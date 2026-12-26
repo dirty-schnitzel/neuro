@@ -110,6 +110,11 @@ def map_name(map_id: int) -> str:
     return json.loads((ASSETS / "maps" / str(map_id) / "map.json").read_text(encoding="utf-8")).get("name") or str(map_id)
 
 
+def played(s, seed: int) -> str:
+    """Who plays whom, where: the plate under the mark."""
+    return f"{s.character.profile}{', the bot' if s.player.name == 'brain' else ''}, {map_name(s.map)}, seed {seed}"
+
+
 def lines(show: Show) -> list:
     """The status line's texts: HP, MP, the hunt so far, the buffs (how long they run, or are not ready)."""
     u, t = show.w.us(), max(show.t, 1e-6)
@@ -132,9 +137,8 @@ class Panel:
         t, w = show.t, show.w
         if self.of is not show:
             s = w.settings
-            played = f"{s.character.profile}, {map_name(s.map)}, seed {w.seed}"
             self.fixed = [(plate(CHANGED[2:], [(8, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3]) for i, line in enumerate(s.changed())]
-            self.fixed.append((plate(PLAYED[2:], [(8, 15, played, GREY)], 13), *PLAYED[:2]))
+            self.fixed.append((plate(PLAYED[2:], [(8, 15, played(s, w.seed), GREY)], 13), *PLAYED[:2]))
             self.of, self.at = show, -9.0
         if not 0 <= t - self.at < self.EVERY_S:
             self.at = t

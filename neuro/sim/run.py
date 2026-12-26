@@ -10,6 +10,7 @@ line says it too. tools/data/corpus.py refuses such a folder: nothing simulated 
 
 WHAT IS READ OF A RUN goes by the names tests/arena_floors.py gave it (PLAN-simulator step 11 brings its users here): kills, casts, touches, hits_taken, sent, landings, exp_steps, film,
 lines, events_log, stop, fell, died, late_stop, seconds, mobs, body, graph, reg, brain, motor, cfg, cap, hp, mp, wt, node, picture, let_go."""
+import functools
 import json
 import subprocess
 from pathlib import Path
@@ -26,10 +27,11 @@ class Unknown(ValueError):
     """Settings.player names nobody who plays by himself."""
 
 
+@functools.lru_cache(1)
 def commit() -> str | None:
-    """The engine's commit, for what is saved."""
+    """The engine's commit, for what is saved; "-dirty": with changes that are in no commit."""
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() or None
+        return subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=40", "--exclude=*"], cwd=REPO, capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() or None
     except OSError:
         return None
 

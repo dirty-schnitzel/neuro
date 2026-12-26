@@ -151,7 +151,7 @@ class Brain:
                 f = F.base(cfg)
                 F.add_profile(f, prof, active=tuple(n for k, n in enumerate(names) if i >> k & 1))
                 tables.table(motion_of(f))
-        self.n, self.stop, self.running = 0, None, True
+        self.n, self.stop, self.running = 0, None, True         # (running: pictures are taken)
         self.killed: dict = {}                  # mob kind -> the casts each kill took
         self._read, self._acts = len(w.events), {}
         self.record = record
@@ -231,15 +231,19 @@ class Brain:
             r.after(seen, acts)
         if self.stop is not None:
             self.motor.release_all()
+            self.running = False
             return False
         s = self.brain.situation
         self.door.see(s)
         self.door.do(acts, s)
         return True
 
-    def to(self, t: float) -> None:
+    def to(self, t: float, enough=lambda: False) -> None:
+        """`enough()`, asked after each look: then no further this time."""
         while self.stop is None and self.n / self.fps + HANDS_S <= t + 1e-9:
             self.step()
+            if enough():
+                return
         self._advance(t)
 
     def let_go(self) -> list:

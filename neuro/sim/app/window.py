@@ -1,5 +1,6 @@
-"""THE WINDOW: real time, the user's keys, the menu. What is played and drawn is session.py's; `python -m neuro sim` (app/__init__.py) starts it.
+"""THE WINDOW: the clock, the user's keys, the menu. What is played and drawn is session.py's; `python -m neuro sim` (app/__init__.py) starts it.
 
+The user plays in real time; the bot is watched at 0.25 to 16 times it (left and right while he plays, or the menu).
 A picture is begun by Windows' own beat (DwmFlush: once a composed desktop, 60 a second here), LATE_S after it, and shows the world at the moment it was begun.
 KEYS come from Qt's events of this window alone and go into the simulated world alone.
 STICKY KEYS   Windows opens its prompt at five presses of Shift while the setting's shortcut is on. This program only READS the setting: writing it changes it for all of Windows, and
@@ -17,11 +18,12 @@ from PySide6.QtWidgets import QWidget
 from ..draw.art import H, W
 from ..draw.paint import font, map_name
 from ..players.keys import NAMES
-from .menu import Menu
+from .menu import Menu, other_speed
 from .session import Session
 
 LATE_S = 0.006                          # after the beat: the later a picture is begun, the fresher it is when it is shown
 SCALES = (1.0, 1.25, 1.5)               # F11
+BEHIND_S = 0.05                         # s of real time the bot's world may lie behind the clock before the clock is set back to it
 now = time.perf_counter
 
 
@@ -82,15 +84,16 @@ class Beat(QObject):
 
 
 class Window(QWidget):
-    def __init__(self, map_id: int, character: str, seed: int = 1, scale: float = 1.0, log: Path | None = None, beat: bool = True):
+    def __init__(self, map_id: int, character: str, seed: int = 1, scale: float = 1.0, log: Path | None = None, beat: bool = True, who: str = "you", speed: float = 1.0):
         """`beat` False: nothing draws but `step`, called from outside (tests, the gate)."""
         super().__init__()
-        self.folder, self.s, self.menu, self.picture, self.stopped = log, None, None, None, None
+        self.folder, self.s, self.menu, self.picture, self.stopped, self.speed, self.said = log, None, None, None, None, 1.0, ""
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
         self.setAttribute(Qt.WidgetAttribute.WA_InputMethodEnabled, False)
         self.resize_to(scale)
         self.warn = sticky_shortcut()
-        self.play(map_id, character, seed)
+        self.play(map_id, character, seed, who)
+        self.pace(speed)
         self.beat = Beat() if beat else None
         if beat:
             self.beat.tick.connect(self.step, Qt.ConnectionType.QueuedConnection)
@@ -101,20 +104,30 @@ class Window(QWidget):
         self.setFixedSize(round(W * scale), round(H * scale))
 
     # ---- a run ----------------------------------------------------------------------------------------------------------
-    def play(self, map_id: int, character: str, seed: int) -> None:
+    def play(self, map_id: int, character: str, seed: int, who: str = "you") -> None:
         old = self.s
         if old:
             old.close()
         gc.unfreeze()
-        self.s = Session(map_id, character, seed, self.folder, old if old and (map_id, character) == (old.w.settings.map, old.w.settings.character.profile) else None)
-        self.setWindowTitle(f"SIMULATION - {character}, {map_name(map_id)} (not the game)")
+        self.s = Session(map_id, character, seed, self.folder, old if old and (map_id, character) == (old.w.settings.map, old.w.settings.character.profile) else None, who)
+        self.setWindowTitle(f"SIMULATION - {character}{'' if who == 'you' else f', {who}'}, {map_name(map_id)} (not the game)")
         gc.collect()
         gc.freeze()                                                             # (the pictures are never looked through again: a full collection took up to 100 ms)
-        self.t0, self.stopped = now(), None
+        self.t0, self.stopped, self.speed = now(), None, 1.0
 
     def time(self) -> float:
         """The run's clock."""
-        return (self.stopped if self.stopped is not None else now()) - self.t0
+        return ((self.stopped if self.stopped is not None else now()) - self.t0) * self.speed
+
+    def _at(self, t: float) -> None:
+        """The run's clock says t now."""
+        self.t0 = (self.stopped if self.stopped is not None else now()) - t / self.speed
+
+    def pace(self, speed: float) -> None:
+        """The bot so many times as fast as real time; the user plays in it."""
+        if self.s.bot is not None and speed != self.speed:
+            t, self.speed = self.time(), speed
+            self._at(t)
 
     def pause(self, on: bool) -> None:
         if on and self.stopped is None:
@@ -143,23 +156,28 @@ class Window(QWidget):
             if down:
                 self.pause(True)
                 q = self.s.w
-                self.menu = Menu(q.settings.map, q.settings.character.profile, q.seed)
+                self.menu = Menu(q.settings.map, q.settings.character.profile, q.seed, self.s.who, self.speed)
         elif name == "f11":
             if down:
                 self.resize_to(SCALES[(SCALES.index(self.scale) + 1) % len(SCALES)] if self.scale in SCALES else 1.0)
+        elif self.stopped is None and self.s.bot is not None:
+            if down and name in ("left", "right"):
+                self.pace(other_speed(self.speed, 1 if name == "right" else -1))
         elif self.stopped is None:
             self.s.press(self.time(), name, down)
 
     def _chosen(self, what: str | None) -> None:
         if what is None:
             return
-        picked, self.menu = self.menu.chosen, None
+        picked, speed, self.menu = self.menu.chosen, self.menu.speed, None
         if what == "quit":
             self.close()
-        elif what == "restart":
+            return
+        if what == "restart":
             self.play(*picked)
         else:
             self.pause(False)
+        self.pace(speed)
 
     def focusOutEvent(self, e) -> None:
         if self.s is not None and self.menu is None:
@@ -172,7 +190,12 @@ class Window(QWidget):
     # ---- a picture ------------------------------------------------------------------------------------------------------
     def step(self) -> None:
         if self.s is not None:
-            self.picture = self.s.picture(self.time() if self.stopped is None else None, self._over if self.menu is not None or self.stopped is not None or self.warn else None)
+            bot = self.s.bot is not None
+            self.said = f"the bot plays, {self.speed:g} x (left, right)" if bot else ""
+            self.picture = self.s.picture(self.time() if self.stopped is None else None, self._over if self.menu is not None or self.stopped is not None or self.warn else None,
+                                          self.said)
+            if bot and self.stopped is None and self.time() - self.s.w.t > BEHIND_S * self.speed:
+                self._at(self.s.w.t)                                            # (this PC does not manage the speed asked for: it is watched as fast as it goes)
             a = now()
             self.repaint()
             if self.stopped is None:
@@ -185,10 +208,11 @@ class Window(QWidget):
             p.fillRect(0, 0, W, H, QColor(0, 0, 0, 110))
         p.setPen(QColor(255, 255, 255))
         if self.menu is not None:
-            r = QRect(W // 2 - 230, 220, 460, 270)
+            rows = self.menu.items()
+            r = QRect(W // 2 - 230, 220, 460, 24 + 41 * len(rows))
             p.fillRect(r, QColor(28, 30, 38))
             p.setFont(font(20))
-            for i, text in enumerate(self.menu.items()):
+            for i, text in enumerate(rows):
                 if i == self.menu.at:
                     p.fillRect(r.x() + 10, r.y() + 14 + i * 41, r.width() - 20, 36, QColor(60, 90, 150))
                 p.drawText(r.x() + 28, r.y() + 39 + i * 41, text)
