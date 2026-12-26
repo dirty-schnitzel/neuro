@@ -2,14 +2,14 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
-- **Home:** `sim-plan` (`.claude/worktrees/sim-plan`); from step 1 on `sim-build` (`.claude/worktrees/sim-build`)
-- **Updated:** 2026-12-26 10:06
-- **Now:** step 1 waits for its manager's session to be started; nothing is built in `neuro/`
-- **Running:** nobody
-- **Waiting on the user:** start the manager (the line: "Session prompts"); nothing else
+- **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
+- **Updated:** 2026-12-26 10:20
+- **Now:** step 1 (the world) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
+- **Running:** step 1's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-26
+- **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 1 (Opus, high; "Session prompts")
+- **Next:** step 2 (Opus, high; "Session prompts")
 - **Touches other plans:** PLAN-movement (three faults of the brain found, "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial of the window
 <!-- /status -->
