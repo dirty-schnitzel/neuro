@@ -1,0 +1,660 @@
+"""THE WORLD: a map, us, its mobs and the game's rules, on a clock of its own. No picture, no brain, no records: it tells events (events.py) and answers what is where.
+
+    w = World(Settings(map=10001011, character=Character("Neuralz"), fill=13, seed=3))
+    w.key(t, "attack", True)        a key of ours at t: the world goes on to t first. Roles, never keys: left right up down jump attack hp mp mp:2 buff:<name>
+    w.run(until)                    on to a time
+    w.state()                       what is where at that time (State)
+    w.events                        everything that happened, in order; the reader may clear the list
+    w.reset(seed)                   the same settings from the start again
+
+HOW IT RUNS
+  the grid   every `step` (1/60 s): our body goes on, a mob that comes turns towards us, a touch, a held attack key's cast out of a landing. Everything else - a cast, a star's
+             arrival, a potion, a buff's begin and end, a round - is at its own moment (`_later`).
+  our body   neuro/nav/body.py as it is.
+  a mob      A PLACE IS A FORMULA OF ITS PRESENT LEG (where, since when, how fast, until when): `x(m, t)` is asked when somebody needs it.
+  a buff     what we are with it comes from the character's sheet; the world keeps until when it runs.
+SAME SEED, SAME SETTINGS, SAME KEYS: THE SAME RUN, to the last event, however often it is read: the world itself only ever moves at the grid, its own moments and our keys. What is
+read between them is answered by a copy of our body (`body_now`), and each thing that draws has a stream of its own (luck.py).
+OUR ATTACK is one kind of shot: which mob (`_take`), when it arrives (rules.star_lands), what it does (`_star`). Melee would be another one here; none is built.
+
+The rules are those of tests/arena_floors.py (PLAN-simulator step 1), but for its step of 5 ms. Two better ones are switches: Settings.mobs.hop, Settings.star_moments."""
+import bisect
+import functools
+import heapq
+import json
+import math
+from collections import Counter
+from pathlib import Path
+from typing import NamedTuple
+
+import numpy as np
+
+from ..nav.body import AIR, ROPE, STAND, Body, KeyLog, Motion, Terrain
+from ..track.graph import Graph
+from . import events as E
+from . import rules as R
+from .luck import Luck
+from .settings import Settings
+from .sheet import DATA, Now, Sheet
+
+ASSETS = Path(__file__).resolve().parents[2] / "assets" / "mcw"
+INF = math.inf
+EPS = 1e-9                              # s: two moments this near are one
+WALK, HOP, FLY, SLIDE, HELD, COME, DYING = range(7)            # what a mob does (`Mob.phase`)
+PLACE = {STAND: "stand", AIR: "air", ROPE: "rope"}
+KNOCK = R.KNOCK_PX / R.KNOCK_S          # px/s
+SLACK_PX = 24.0                         # `_touches`: no touch is foretold nearer than this
+RISE = 900.0                            # px/s: faster than this our heights do not close in (config Body.fall_cap 670, walks on slopes) ...
+#                                         ... and a hop's own speed more where mobs hop
+
+
+class Fell(RuntimeError):
+    """Our body left the map downward: a fault of the map's geometry or of the body."""
+
+
+# ---- what does not change in a run ------------------------------------------------------------------------------------------
+class Kind:
+    """A kind of mob on this map, with the settings' factors."""
+    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage", "hp_x")
+
+    def __init__(self, i: int, m: dict, f, hop: bool):
+        info, frames = m.get("info") or {}, m.get("frames") or {}
+        first = (frames.get("stand") or frames.get("move") or frames.get("fly") or [{}])[0]
+        (left, top), (right, _) = first.get("lt") or (-30, -50), first.get("rb") or (30, 0)
+        self.id, self.flies = i, bool(frames.get("fly"))
+        self.hops = hop and bool(frames.get("jump")) and not self.flies
+        self.left, self.top, self.right = self.box = float(left), float(top), float(right)      # its body round its feet
+        self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed, f.hp
+        self.exp, self.damage = round(int(info.get("exp") or 0) * f.exp), round(R.touch_damage(float(info.get("PADamage") or 1)) * f.damage)
+
+
+class Map:
+    """The client's map file as the world needs it; the same for every run on it."""
+
+    def __init__(self, map_id: int):
+        m = json.loads((ASSETS / "maps" / str(map_id) / "map.json").read_text(encoding="utf-8"))
+        g = self.graph = Graph(m, edges=False)
+        self.terrain = Terrain(g)
+        floors = self.terrain.floors
+        self.points = [(float(x), float(y), int(k), int(n)) for x, y, k, n in zip(g.spawn_x, g.spawn_y, g.spawn_kind, g.spawn_node) if int(n) in floors]
+        fh = m["footholds"]
+        self.capacity = R.capacity(fh.values() if isinstance(fh, dict) else fh, float(m.get("mobRate") or 1.0))
+        n = Counter(int(n) for n in g.spawn_node)
+        self.start = n.most_common(1)[0][0] if n else max(floors, key=lambda i: floors[i].right - floors[i].left)
+        self.files = {k: json.loads((ASSETS / "mobs" / str(k) / "mob.json").read_text(encoding="utf-8")) for k in {p[2] for p in self.points}}
+        self.ground = {i: (np.array(f.xs, float), np.array(f.ys, float)) for i, f in floors.items()}
+
+
+map_of = functools.lru_cache(16)(Map)
+sheet_of = functools.lru_cache(16)(lambda name, buffs: Sheet(name, None, buffs))
+
+
+@functools.lru_cache(None)
+def _legs() -> dict:
+    """The mobs' own rhythm, measured (data/mob_legs.json): how long they walk and stand (rules.drawn_length), what follows."""
+    d = json.loads((DATA / "mob_legs.json").read_text(encoding="utf-8"))
+    return {**{k: ([-v for v in d[k][1]], d[k][0]) for k in ("walk", "stand")}, "stand after a walk": d["stand after a walk"], "stand at an edge": d["stand at an edge"]}
+
+
+class Mob:
+    """x, since: where its present leg began; v: its speed on it (px/s, + = right); until: when it ends; phase: what it does.
+    way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; come_until: how long it comes at us;
+    turn_at: when it must look where we are. casts: what a kill takes, left: of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there."""
+    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "casts", "left", "drift", "home_y",
+                 "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes")
+
+
+# ---- what is read -----------------------------------------------------------------------------------------------------------
+class Us(NamedTuple):
+    x: float
+    y: float
+    vx: float
+    vy: float
+    place: str                          # "stand", "air", "rope"
+    node: int                           # what we stand on (its id) or hang on (-1 - the rope's number); 0 in the air
+    floor: int                          # the floor stood on last
+    facing: int
+    hp: int
+    hp_max: int
+    mp: int
+    mp_max: int
+    exp: int
+    action: str                         # "throw" or a buff's name: what the body did last ...
+    action_from: float                  # ... and from when to when it held us
+    action_until: float
+    buffs: dict                         # name -> until when it runs (inf: always)
+    potions: dict                       # use -> how many are left
+
+
+class MobNow(NamedTuple):
+    id: int
+    kind: int
+    x: float
+    y: float
+    node: int                           # its floor
+    v: float                            # px/s sideways, + = right
+    state: str                          # "live", "hit", "dying"
+    up: float                           # px over its floor (a hop)
+    left: int                           # the casts it still takes, of ...
+    casts: int
+    born: float
+    hit_at: float                       # its last hit; -inf: none
+    died: float                         # inf: it lives
+
+
+class State(NamedTuple):
+    t: float
+    us: Us
+    mobs: list
+
+
+# ---- the world --------------------------------------------------------------------------------------------------------------
+class World:
+    def __init__(self, settings: Settings, luck=Luck):
+        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`)."""
+        s, c = settings, settings.character
+        self.settings, self._make_luck, self.step = s, luck, s.step
+        self.map = m = map_of(s.map)
+        self.sheet = Sheet(c.profile, c.changes, c.buffs) if c.changes else sheet_of(c.profile, tuple(c.buffs))
+        self.kinds = {k: Kind(k, f, s.mobs.of(k), s.mobs.hop) for k, f in m.files.items()}
+        self.fill = s.fill if s.fill is not None else round(m.capacity * s.spawning.capacity)
+        self.start = m.start if s.start is None else s.start
+        if self.start not in m.terrain.floors:
+            raise ValueError(f"start = {self.start}: no floor of map {s.map}")
+        self.lag = self.sheet.key_lag if s.delays.hand is None else s.delays.hand
+        self.comes_share = R.COMES_SHARE if s.mobs.follow else 0.0
+        self._rise = RISE + (R.HOP_PX_S if any(k.hops for k in self.kinds.values()) else 0.0)
+        self.legs = _legs()
+        self.reset(s.seed)
+
+    def reset(self, seed: int) -> "World":
+        self.seed, self.luck = seed, self._make_luck(seed)
+        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff"))
+        self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
+        self._grid, self._todo, self._n = 0, [], 0
+        self.log, self.events = KeyLog(), []
+        self.running: dict = {}                         # buff -> until when
+        self._ready: dict = {}                          # buff -> when its cooldown is over
+        self._renew()
+        self.body = b = Body(self.map.terrain, self.log, self._motion, self.lag)
+        f = self.map.terrain.floors[self.start]
+        x = (f.left + f.right) / 2
+        b.put(STAND, x, f.y(x), node=self.start)
+        self._copy, self._flight = None, ""
+        self.node, self.down, self._walk_last, self.facing = self.start, set(), None, 1
+        self.action, self.action_from, self.swing_until, self._takeoff_at = "", -INF, -INF, -INF
+        self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
+        self.hp, self.mp, self.potions = self.hp_max, self.mp_max, dict(self.sheet.potions)
+        self.safe_until, self._near_at = 0.0, 0.0
+        self.mobs: dict = {}
+        self.live, self._next_id, self._comers, self._casts = 0, 1, [], 0
+        self._died_since, self._waiting = 0, False
+        self._next_drop = INF if self.settings.drops.seconds is None else self.settings.drops.seconds
+        self._round(0.0, R.FIRST_LATE_S)
+        return self
+
+    # ---- time -----------------------------------------------------------------------------------------------------------
+    def _later(self, t: float, what, *a) -> None:
+        self._n += 1
+        heapq.heappush(self._todo, (t, self._n, what, a))
+
+    def run(self, until: float) -> None:
+        todo, end = self._todo, until + EPS
+        while True:
+            t = (self._grid + 1) * self.step
+            if todo and todo[0][0] < t:
+                t = todo[0][0]
+                if t > end:
+                    break
+                _, _, what, a = heapq.heappop(todo)
+                if t > self._t:
+                    self._move(t)
+                what(self._t, *a)                       # (a cast dated back to the swing's end: what is due by now is done now)
+                continue
+            if t > end:
+                break
+            self._grid += 1
+            self._move(t)
+            if self._comers:
+                self._come(t)
+            if t >= self.safe_until and t >= self._near_at:
+                self._touches(t)
+            if t >= self._next_drop:
+                self._drop(t)
+            if "attack" in self.down:
+                self._cast_held(t)
+        if until > self.t:
+            self.t = until
+
+    def _move(self, t: float) -> None:
+        """Our facing and our body on to t."""
+        b, down = self.body, self.down
+        if down and self._t >= self.swing_until:        # a walk key turns us but in a swing; of two, in the air, the one pressed last (A4)
+            right, left = "right" in down, "left" in down
+            if right != left:
+                self.facing = 1 if right else -1
+            elif right and b.mode == AIR:
+                self.facing = 1 if self._walk_last == "right" else -1
+        flew, vy = b.mode == AIR, b.vy
+        if flew:
+            self._flight = b.why
+        b.run(t)
+        self._t, self._copy = t, None
+        if b.mode == STAND:
+            self.node = b.node
+            if flew:
+                self.events.append(E.Landing(t, b.node, b.x, b.y, self._flight))
+        elif flew and b.mode == AIR and b.vy < vy - 1.0:                        # (only a landing with the jump key still down turns a fall round)
+            self.events.append(E.Landing(t, None, b.x, b.y, self._flight))
+        if b.y > 5000:
+            raise Fell(f"fell out of the map at {t:.2f} s")
+
+    # ---- our keys -------------------------------------------------------------------------------------------------------
+    def key(self, t: float, role: str, down: bool) -> None:
+        """A key-down or key-up of ours at t. A role the character does not have does nothing."""
+        self.run(t)
+        if t > self._t:
+            self._move(t)
+        t = self._t
+        self.t = max(self.t, t)
+        self.log.key(t, role, down)
+        if len(self.log.ev) > 400:
+            self._trim(t - 5.0)
+        if not down:
+            self.down.discard(role)
+            return
+        self.down.add(role)
+        use = role.split(":")[0]
+        if role in ("left", "right"):
+            self._walk_last = role
+        elif role == "jump":
+            if self._free(t) or self.body.mode == ROPE:
+                self._takeoff_at = t + self.lag
+        elif role == "attack":
+            if t >= self.swing_until and self.body.mode != ROPE:
+                self._cast(t, False)
+        elif use == "buff":
+            self._buff(t, role[len("buff:"):])
+        elif self.potions.get(use, 0) > 0:
+            self.potions[use] -= 1
+            self._later(t + R.DRINK_S, self._drink, use)
+
+    def _free(self, t: float) -> bool:
+        """Standing with no swing running and no take-off under way."""
+        return self.body.mode == STAND and t >= self._takeoff_at and t >= self.swing_until
+
+    def _trim(self, t0: float) -> None:
+        """The key log's old end is let go: the body looks back a swing at most, and needs each key's last state."""
+        q = self.log
+        q.ev = q.ev[bisect.bisect_left(q.ev, t0, key=lambda e: e[0]):]
+        q.by = {k: v[max(0, bisect.bisect_left(v, t0, key=lambda e: e[0]) - 2):] for k, v in q.by.items()}
+        q.holds = q.holds[-8:]
+
+    def _drink(self, t: float, use: str) -> None:
+        n = self.sheet.potion[use]
+        if use == "hp":
+            self.hp = min(self.hp_max, self.hp + n)
+        else:
+            self.mp = min(self.mp_max, self.mp + n)
+        self.events.append(E.Drink(t, use, n))
+
+    def _hold(self, t: float, seconds: float, action: str) -> None:
+        """The body is held from t by a swing or a buff's action."""
+        self.action, self.action_from, self.swing_until = action, t, t + seconds
+        self.log.hold(t, t + seconds)
+        self._later(t + seconds, self._cast_held)
+
+    # ---- a throw --------------------------------------------------------------------------------------------------------
+    def _cast_held(self, t: float) -> None:
+        """The attack key still down at a swing's end casts again, dated to that end: at once, or where we land after it."""
+        if "attack" in self.down and self.sheet.holds and self.body.mode == STAND and -INF < self.swing_until <= t:
+            self._cast(self.swing_until, True)
+
+    def _cast(self, t: float, held: bool) -> None:
+        swing, s = self.now.swing, self.sheet
+        self._hold(t, swing, "throw")
+        if self.mp < s.cost:                            # a swing with no star
+            return
+        self._casts += 1
+        self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing))
+        self._later(t + (0.0 if held else self.lag), self._take, self._casts, t, self.facing, swing)    # (no key travels for a held one)
+        self._later(t + s.mp_lag, self._pay)
+
+    def _pay(self, t: float) -> None:
+        self.mp -= self.sheet.cost
+
+    def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float) -> None:
+        """The game takes the attack key: the nearest living mob in the star's band that the lip of our floor does not hide."""
+        b, best, far = self.body, None, INF
+        for m in self.mobs.values():
+            if m.phase == DYING:
+                continue
+            d = (self.x(m, t) - b.x) * facing
+            if abs(d) < far and R.in_band(d, m.kind.box, self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t):
+                best, far = m, abs(d)
+        if best is None:
+            return
+        lands = tuple(key_t + v for v in R.star_lands(far, swing, self.sheet.flight, self.settings.star_moments))
+        self.events.append(E.Target(t, cast, best.id, far, lands))
+        self._later(lands[0], self._star, best, cast, lands, 1)
+
+    def _behind_lip(self, m: Mob, t: float) -> bool:
+        """A mob up a slope behind its edge (F3): the line from our hand to its middle runs too deep under the ground of our floor."""
+        if self.now.lip is None or m.kind.flies:
+            return False
+        hand, deep, higher = self.now.lip
+        b, y = self.body, self.y(m, t)
+        if self.map.terrain.floors[self.node].y(b.x) - y <= higher:
+            return False
+        ax, ay, bx, by = b.x, b.y - hand, self.x(m, t), y + m.kind.top / 2.0
+        n = max(2, int(abs(bx - ax) / 2.0))             # every 2 px, as measured
+        k = np.arange(1, n) / n
+        under = ay + (by - ay) * k - np.interp(ax + (bx - ax) * k, *self.map.ground[self.node], left=np.nan, right=np.nan)
+        under = under[~np.isnan(under)]
+        return bool(len(under) and under.max() > deep)
+
+    def _star(self, t: float, m: Mob, cast: int, lands: tuple, nr: int) -> None:
+        """The blow `nr` of a cast is at its mob: the first counts and throws it back, the last kills. A cast that misses does nothing at all."""
+        if m.phase == DYING:
+            return
+        last, missed = nr == len(lands), nr == 1 and m.stars.random() < R.MISS_SHARE
+        self.events.append(E.Star(t, cast, m.id, nr, missed))
+        if missed:
+            return
+        if not last:
+            self._later(lands[nr], self._star, m, cast, lands, nr + 1)
+        if nr == 1:
+            m.left -= 1
+            if m.left > 0 or not last:
+                self.events.append(E.Hit(t, cast, m.id, m.kind.id, max(0, m.left)))
+                self._knock(m, t)
+        if last and m.left <= 0:
+            self._kill(m, t, cast)
+
+    def _knock(self, m: Mob, t: float) -> None:
+        """D1, D2: back, held, and then it comes at us."""
+        x, up, y = self.x(m, t), self._up(m, t), self.y(m, t)
+        if m.phase == COME and m.v:
+            m.way = 1 if m.v > 0 else -1
+        if m.kind.flies:                                # it only hangs where it is
+            m.drift, m.still_y = m.v if m.phase == FLY else m.drift, y
+            m.v, m.phase, m.until = 0.0, HELD, t + R.HELD_S
+        else:
+            m.up = up
+            m.v, m.phase, m.until = (-1 if self.body.x > x else 1) * KNOCK, SLIDE, t + R.KNOCK_S
+        m.x, m.since, m.hit_at = x, t, t
+        if m.comes.random() < self.comes_share:
+            m.come_until = m.walk_until = t + R.HELD_S + m.comes.choice(R.COME_S)
+        if m.come_until > t and not m.kind.flies:
+            m.turn_at = t + R.HELD_S
+            if m not in self._comers:
+                self._comers.append(m)
+
+    def _kill(self, m: Mob, t: float, cast: int) -> None:
+        x, m.still_y, m.up = self.x(m, t), self.y(m, t), self._up(m, t)
+        m.x, m.since, m.v, m.until, m.phase, m.died = x, t, 0.0, INF, DYING, t
+        self.exp += m.kind.exp
+        self.live, self._died_since = self.live - 1, self._died_since + 1
+        self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.casts))
+        self._later(t + R.GONE_S, self._gone, m.id)
+        if self._waiting:                               # the full map's round waited for this death
+            self._waiting = False
+            self._later(t + R.WAIT_S * self._wait_luck.random(), self._round)
+
+    def _gone(self, t: float, i: int) -> None:
+        del self.mobs[i]
+
+    # ---- buffs ----------------------------------------------------------------------------------------------------------
+    def _buff(self, t: float, name: str) -> None:
+        q = self.sheet.buffs.get(name)
+        if q is None or not self._free(t) or self.mp < q.mp or self.hp <= q.hp or t < self._ready.get(name, 0.0):
+            return
+        self._ready[name] = t + q.cooldown_s
+        self._hold(t, q.action_s, name)
+        self._later(t + self._buff_luck.uniform(*R.BUFF_LAG_S), self._buffed, name, t + q.time_s)
+
+    def _buffed(self, t: float, name: str, until: float) -> None:
+        """Its MP and HP step, and with it the buff: it runs from its key."""
+        q = self.sheet.buffs[name]
+        self.mp, self.hp, self.running[name] = self.mp - q.mp, self.hp - q.hp, until
+        self._renew()
+        self._later(until, self._buff_over, name)
+        self.events.append(E.Buff(t, name, until))
+
+    def _buff_over(self, t: float, name: str) -> None:
+        if self.running.get(name, INF) <= t:            # (cast again meanwhile: not yet)
+            del self.running[name]
+            self._renew()
+            self.events.append(E.Buff(t, name, None))
+
+    def _renew(self) -> None:
+        """What we are with the buffs that run."""
+        self.now = n = self.sheet.now(self.running)
+        self._motion = Motion(n.walk, n.climb, n.jump, n.gravity)
+        c = self.map.terrain.cfg
+        self._fastest = max(c.throw_px_s, c.leap_side * n.walk)                 # px/s sideways
+        self._near_at = 0.0
+        if hasattr(self, "body"):
+            self.body.motion = self._motion
+
+    # ---- the mobs: spawning ---------------------------------------------------------------------------------------------
+    def _round(self, t: float, late: float = 0.0) -> None:
+        """New mobs on points drawn at random among the free ones, up to the fill; then the next round (E2)."""
+        order = list(range(len(self.map.points)))
+        self._points_luck.shuffle(order)
+        for i in order:
+            if self.live >= self.fill:
+                break
+            if not self._blocked(self.map.points[i], t):
+                self._birth(self.map.points[i], t)
+        self._died_since = 0
+        s = self.settings.spawning.round_s + late
+        self._later(t + self.settings.spawning.round_s - R.FULL_LOOK_S, self._round_or_wait, t + s)
+
+    def _round_or_wait(self, t: float, when: float) -> None:
+        if self.live >= self.fill and not self._died_since:
+            self._waiting = True
+        else:
+            self._later(when, self._round)
+
+    def _blocked(self, point: tuple, t: float) -> bool:
+        x, y, kind, _ = point
+        far = self.settings.spawning.block_px
+        return any(m.kind.id == kind and abs(self.x(m, t) - x) <= far and abs(self.y(m, t) - y) <= far for m in self.mobs.values())
+
+    def _birth(self, point: tuple, t: float) -> None:
+        x, y, kind, node = point
+        m, k = Mob(), self.kinds[kind]
+        m.id, m.kind, m.node, m.floor = self._next_id, k, node, self.map.terrain.floors[node]
+        m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
+        m.casts = m.left = self.sheet.casts_a_kill(kind, self.luck.of("mob", m.id, "casts").random(), k.hp_x)
+        a, b = m.floor.left, m.floor.right
+        m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
+        m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
+        m.way, m.walk_until, m.come_until, m.turn_at, m.drift = None, 0.0, 0.0, INF, 0.0
+        m.home_y, m.still_y, m.up, m.fell = y, y, 0.0, None
+        m.born, m.hit_at, m.died = t, -INF, INF
+        self.mobs[m.id] = m
+        self.live += 1
+        self._next_id += 1
+        self._near_at = t
+        self.events.append(E.Birth(t, m.id, kind, m.x, self.y(m, t), node))
+
+    # ---- the mobs: where one is -----------------------------------------------------------------------------------------
+    def x(self, m: Mob, t: float) -> float:
+        """Mob m's x at t, not before its last event."""
+        while m.until <= t:
+            self._next_leg(m, m.until)
+        x = m.x + m.v * (t - m.since)
+        return m.lo if x < m.lo else m.hi if x > m.hi else x
+
+    def y(self, m: Mob, t: float) -> float:
+        if m.kind.flies:
+            return m.still_y if m.phase in (HELD, DYING) else m.home_y + R.BOB_PX * math.sin(t + m.id)
+        x, f = self.x(m, t), m.floor
+        y = f.ys[0] + f.slope[0] * (x - f.xs[0]) if len(f.xs) == 2 else f.y(x)
+        return y - self._up(m, t) if m.up or m.phase == HOP else y
+
+    def _up(self, m: Mob, t: float) -> float:
+        """px over its floor: in a hop, hung where a hit held or killed it, or falling from there."""
+        if m.phase == HOP:
+            return R.hop_height(t - m.since)
+        if not m.up or m.phase in (SLIDE, HELD, DYING):
+            return m.up
+        up = m.up - R.HOP_FALL * (t - m.fell) ** 2 / 2
+        if up <= 0:
+            m.up = up = 0.0
+        return up
+
+    def _next_leg(self, m: Mob, t: float) -> None:
+        """Its present leg ends at t: what it does then."""
+        x = m.x + m.v * (t - m.since)
+        m.x, m.since, was = m.lo if x < m.lo else m.hi if x > m.hi else x, t, m.phase
+        if was == WALK:
+            if m.way is None:
+                self._leg(m, t, m.walks.choice((-1, 0, 1)))
+            elif t < m.walk_until:                      # its floor's end (C3)
+                self._leg(m, t, 0 if m.walks.random() < self.legs["stand at an edge"] else -m.way)
+            elif m.way and m.kind.hops and m.hopping.random() < R.HOP_SHARE:
+                m.phase, m.until = HOP, t + R.HOP_S     # (on at its walking speed)
+            else:
+                self._decide(m, t)
+        elif was == HOP:
+            self._decide(m, t)
+        elif was == FLY:
+            self._drift(m, t)
+        elif was == SLIDE:
+            m.phase, m.v, m.until = HELD, 0.0, t + R.HELD_S - R.KNOCK_S
+        elif was == HELD:
+            m.fell = t
+            if m.kind.flies:                            # on with the drift it had
+                m.phase, m.v, m.until = FLY, m.drift, max(m.walk_until, t)
+            elif t < m.come_until:                      # (its way: at the next grid step, `_come`)
+                m.phase, m.until, m.turn_at = COME, m.come_until, t
+            elif m.way is not None and m.walk_until > t:                        # one that does not come goes on with its walk
+                self._go(m, t)
+            else:
+                m.phase, m.until, m.walk_until = WALK, t, t
+        elif was == COME:
+            m.way, m.turn_at = 1 if m.v > 0 else -1, INF
+            m.phase, m.until, m.walk_until = WALK, t, t
+
+    def _decide(self, m: Mob, t: float) -> None:
+        """A walk or a stand is over (C2): after a stand it walks, after a walk it stands or turns."""
+        r = m.walks
+        self._leg(m, t, r.choice((-1, 1)) if not m.way else 0 if r.random() < self.legs["stand after a walk"] else -m.way)
+
+    def _leg(self, m: Mob, t: float, way: int) -> None:
+        m.way, m.walk_until = way, t + R.drawn_length(self.legs["walk" if way else "stand"], m.walks.random())
+        self._go(m, t)
+
+    def _go(self, m: Mob, t: float) -> None:
+        """Its walk from now: to its end or the floor's."""
+        m.phase, m.since, m.v = WALK, t, m.way * m.kind.v
+        m.until = min(m.walk_until, t + ((m.hi if m.v > 0 else m.lo) - m.x) / m.v) if m.v else m.walk_until
+
+    def _drift(self, m: Mob, t: float) -> None:
+        r = m.walks
+        m.v = r.choice((-1, 0, 1)) * m.kind.v
+        m.walk_until = m.until = t + r.uniform(*R.FLY_S)
+
+    # ---- the mobs: at us ------------------------------------------------------------------------------------------------
+    def _come(self, t: float) -> None:
+        """The mobs that come at us: which way, when that can have changed."""
+        keep = []
+        for m in self._comers:
+            if m.phase == DYING:
+                continue
+            if t >= m.until or t >= m.turn_at:
+                x = self.x(m, t)
+                if m.phase == COME:
+                    self._turn(m, t, x)
+                elif t < m.come_until:                  # held yet
+                    m.turn_at = m.until
+                else:
+                    continue
+            keep.append(m)
+        self._comers = keep
+
+    def _turn(self, m: Mob, t: float, x: float) -> None:
+        """Towards us, unless it is still walking through us; and the first moment that can change."""
+        d = self.body.x - x
+        if abs(d) > R.COME_PAST_PX or not m.v:
+            v = m.kind.v if d > 0 else -m.kind.v
+            if v != m.v:
+                if m.v:                                 # (one just let go set off when its hold ended)
+                    m.x, m.since = x, t
+                m.v = v
+        room = R.COME_PAST_PX + (d if m.v > 0 else -d)
+        m.turn_at = t + max(0.0, room - SLACK_PX) / (m.kind.v + self._fastest)
+
+    def _touches(self, t: float) -> None:
+        """A living mob's body on us (B1); and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
+        b, us, rise = self.body, self._fastest, self._rise
+        bx, by, soon = b.x, b.y, INF
+        for m in self.mobs.values():
+            if m.phase == DYING:
+                continue
+            k = m.kind
+            d = bx - self.x(m, t)
+            gap = k.left - d if d < k.left else d - k.right if d > k.right else 0.0
+            wait = (gap - SLACK_PX) / (us + (k.v if k.v > KNOCK else KNOCK))
+            if wait < 1.0:                              # (farther off its height does not matter)
+                y = self.y(m, t) - by
+                if gap == 0.0 and -R.UNDER_PX <= y <= -k.top:
+                    self._near_at = t
+                    self._touch(t, m)
+                    return
+                gap = -R.UNDER_PX - y if y < -R.UNDER_PX else y + k.top if y > -k.top else 0.0
+                wait = max(wait, (gap - SLACK_PX) / rise)
+            if wait < soon:
+                soon = wait
+        self._near_at = t + max(0.0, soon)
+
+    def _touch(self, t: float, m: Mob) -> None:
+        self.safe_until = t + R.TOUCH_S
+        hit = self._touch_luck.random() < R.TOUCH_HITS
+        self.events.append(E.Touch(t, m.id, m.kind.id, hit, m.kind.damage if hit else 0))
+        if not hit:
+            return
+        was, self.hp = self.hp, max(0, self.hp - m.kind.damage)
+        if was and not self.hp:                         # (today's rule: the run goes on)
+            self.events.append(E.Death(t))
+        if self.body.mode != ROPE:                      # B2: it throws us, away from it; off a rope nobody
+            self.body.throw(1 if self.body.x >= self.x(m, t) else -1)
+            self._takeoff_at, self._copy = -INF, None
+
+    # ---- the floor taken away -------------------------------------------------------------------------------------------
+    def _drop(self, t: float) -> None:
+        q, b, floors = self.settings.drops, self.body, self.map.terrain.floors
+        if not self._free(t) or q.floors is not None and self.node not in q.floors:
+            return
+        if any(f.left <= b.x <= f.right and f.y(b.x) > b.y + 4 for f in floors.values()):       # (there is one under it)
+            b.put(AIR, b.x, b.y)
+            b.through, b.why, self._copy, self._next_drop = self.node, "drop", None, t + q.seconds
+            self.events.append(E.Drop(t, self.node))
+
+    # ---- what is read ---------------------------------------------------------------------------------------------------
+    def body_now(self) -> Body:
+        """Our body at `t`: read it, never move it."""
+        if self.t - self._t <= EPS:
+            return self.body
+        if self._copy is None:
+            self._copy = self.body.clone()
+        if self._copy.t < self.t:
+            self._copy.run(self.t)
+        return self._copy
+
+    def us(self) -> Us:
+        b = self.body_now()
+        return Us(b.x, b.y, b.vx, b.vy, PLACE[b.mode], b.node, self.node, self.facing, self.hp, self.hp_max, self.mp, self.mp_max, self.exp,
+                  self.action, self.action_from, self.swing_until, {**dict.fromkeys(self.sheet.always, INF), **self.running}, dict(self.potions))
+
+    def state(self) -> State:
+        t = self.t
+        mobs = [MobNow(m.id, m.kind.id, self.x(m, t), self.y(m, t), m.node, m.v, "dying" if m.phase == DYING else "hit" if m.phase in (SLIDE, HELD) else "live", self._up(m, t),
+                       m.left, m.casts, m.born, m.hit_at, m.died) for m in self.mobs.values()]
+        return State(t, self.us(), mobs)
+
+
+__all__ = ["World", "State", "Us", "MobNow", "Fell", "Map", "Kind", "Mob", "Now", "map_of"]
