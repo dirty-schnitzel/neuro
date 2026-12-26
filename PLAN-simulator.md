@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 17:16
+- **Updated:** 2026-12-26 17:54
 - **Now:** step 3 (the bot plays in it) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
 - **Running:** step 3's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
@@ -307,8 +307,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 ### Step 1, the world: DONE 2026-12-26 (`docs/plans/simulator/step-1.md`; dab4c41, a06e5b8, 5d97c64, fb3b103)
 - **The gate: every row met, nothing loosened.** (a) 90 comparisons with today's world, one beyond 2.5 se, inside on the 80 more seeds. (b) 0.625 / 0.625 / 0.729 ms a simulated second on HHG2 / L1 / AT4 (at most 0.9 / 0.9 / 1.1).
   (c) 180 of 180 runs the same again, in another process and read 60 times a second. (d) met. The manager ran the 87 tests itself: green.
-- **Open, checked beside step 2:** the touches are lower in all six rows; no row alone can be told from noise, the six together can (z -2.6, by the manager; kills -1.6, targets -1.1, casts and hits 0). Fresh seeds and a comparison with the luck
-  taken out decide whether a rule differs.
+- **The touches, checked beside step 2** (`docs/plans/simulator/step-1-touches.md`): they were lower in all six rows, together z -2.6. With the same luck in both worlds, 1,680 pairs of runs: about 2 % fewer touches (-1.95 +- 0.9), kills the
+  same (+0.6 +- 0.55). Three causes: a walk ending exactly at a floor's end took the wrong rule, a hit mob forgot which way it went, and the 1/60 s grid misses 1.4 % of the contacts, the shortest ones. **Decided:** the two rules are put back to
+  today's (step 3's executor, before its gate; step 1's rows run again); the grid stays, as designed.
 - **Decided:** the live profiles `Beeperz` and `JenkinsJob2` take the casts a kill of their recorded copies (`"same as"` in `data/casts_a_kill.json`, as `Neuralz` has it already), or every mob would take two throws in step 2's window. The cells
   play the recorded copies, so no comparison changes; step 4 replaces the table by the calculation.
 - **Accepted, not as the plan says:** `events.py` is a file of its own; a small `sheet.py` exists since step 1; the tests were written after the code (each of the 61 was then seen failing on a planted fault).
