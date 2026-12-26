@@ -1,12 +1,12 @@
 # PLAN-simulator: one engine for play, experiments and, later, training
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** simulator - PROPOSED
+- **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-plan` (`.claude/worktrees/sim-plan`); from step 1 on `sim-build` (`.claude/worktrees/sim-build`)
-- **Updated:** 2026-12-26 02:20
-- **Now:** waiting for the user's OK; nothing is built in `neuro/`
+- **Updated:** 2026-12-26 09:59
+- **Now:** step 1 waits for its manager's session to be started; nothing is built in `neuro/`
 - **Running:** nobody
-- **Waiting on the user:** the OK (Q1 and Q2 are answered)
+- **Waiting on the user:** start the manager (the line: "Session prompts"); nothing else
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC twice, about 25 minutes after step 5 and 20 after step 9; never the game
 - **Next:** step 1 (Opus, high; "Session prompts")
@@ -344,7 +344,7 @@ eye").
 - **Q2. A death in an experiment: ANSWERED** (the user, 2026-12-26: "accepted": counted, the run ends there; "Decisions in force").
 
 ## Session prompts
-**The manager's start line** (after the user's OK; in `C:\Users\Yoav\dev\neuro`): `claude -n mgr-simulator --model opus`, effort high, then `/manager PLAN-simulator.md`. Its first acts: the worktree
+**The manager's start line** (approved 2026-12-26; in `C:\Users\Yoav\dev\neuro`): `claude -n mgr-simulator --model opus`, effort high, then `/manager PLAN-simulator.md`. Its first acts: the worktree
 (`git worktree add .claude/worktrees/sim-build -b sim-build sim-plan`, a junction `assets\scene` to the main folder's), the status block's Home, then step 1's executor.
 
 ### For every executor (each prompt below says: read this first)
