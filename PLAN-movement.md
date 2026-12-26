@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 00:05
+- **Updated:** 2026-12-27 00:09
 - **Now:** MV-4 is built, its page OK'd, every row before the live runs met; its live runs wait
-- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag`, editing its code again since its report (uncommitted, 2026-12-27 00:02)
-- **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's one missed row: the slowest look in a hole 27.2 ms, before 24.5, of 33.3 (recommended: accept) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first)
+- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag`, changing its rules again since its report (uncommitted: the report's numbers are of the older code)
+- **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's missed row (the slowest look in a hole 27.2 ms, before 24.5, of 33.3): only once its session has graded the new code 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
 - **Blocked by:** nothing
 - **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
 - **Next:** MV-5 (Opus, high; "Session prompts")
