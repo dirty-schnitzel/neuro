@@ -98,6 +98,18 @@ def star_lands(distance: float, swing: float, flight: tuple, moments: bool) -> t
     return first, first + STAR2_S
 
 
+LEAVES_S = 0.02                     # the stars are seen leaving our hand this long before they would be at a mob 0 px away (the picture's only: made up)
+
+
+def star_leaves(swing: float, flight: tuple, moments: bool) -> float:
+    """When the first star leaves our hand, s after its cast's key."""
+    return star_lands(0.0, swing, flight, moments)[0] - LEAVES_S
+
+
+# ---- a death in the window --------------------------------------------------------------------------------------------------
+AGAIN_SAFE_S = 2.0                  # nothing touches us this long after we start again (made up; Settings.again_s)
+
+
 # ---- potions and buffs (I) --------------------------------------------------------------------------------------------------
 DRINK_S = 0.5                       # from a potion's key to its step
 BUFF_LAG_S = (0.10, 0.29)           # from a buff's key to its MP and HP step, and with it the buff (79 casts, p10 .. p90)

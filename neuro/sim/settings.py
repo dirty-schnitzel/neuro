@@ -87,6 +87,8 @@ class Settings:
     drops: Drops = field(default_factory=Drops)
     step: float = 1 / 60                                        # s: the world's grid - touches, a held key's cast out of a landing, a mob's turn towards us
     engine: str | None = None                                   # the engine's commit, written by who saves a run
+    again_s: float | None = None                                # s: at 0 HP he lies dead this long, then starts again on the first floor (the window's: the user, 2026-12-26);
+    #                                                             None: the run goes on (today's rule; step 5: it ends there)
 
     def __post_init__(self):
         self._check()
@@ -99,7 +101,7 @@ class Settings:
                     raise Wrong(f"{name}.{k} = {v!r}")
         for name, v, low in (("spawning.round_s", self.spawning.round_s, 0.1), ("spawning.block_px", self.spawning.block_px, 0), ("spawning.capacity", self.spawning.capacity, 0),
                              ("fill", self.fill, 0), ("step", self.step, 0.001), ("seconds", self.seconds, 0), ("delays.picture", self.delays.picture, 0),
-                             ("delays.hand", self.delays.hand, 0), ("drops.seconds", self.drops.seconds, 0)):
+                             ("delays.hand", self.delays.hand, 0), ("drops.seconds", self.drops.seconds, 0), ("again_s", self.again_s, 0)):
             if v is not None and not (_number(v) and v >= low):
                 raise Wrong(f"{name} = {v!r}: a number of {low} or more")
 

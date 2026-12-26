@@ -15,6 +15,7 @@ from neuro.nav.body import AIR, ROPE, STAND
 from neuro.sim import rules as R
 from neuro.sim import world as W
 from neuro.sim.events import row
+from neuro.sim.luck import Luck
 from neuro.sim.settings import Character, Drops, Factors, Mobs, Settings, Spawning
 from neuro.sim.world import World
 
@@ -651,3 +652,155 @@ def test_what_is_read_between_two_steps_is_where_our_body_will_be():
     b.body.run(0.7071)
     q = a.us()
     assert q.place == "air" and (q.x, q.y) == pytest.approx((b.body.x, b.body.y)) and a.body.t < 0.7071
+
+
+# ---- what a picture needs told (PLAN-simulator step 2) ----------------------------------------------------------------------
+def test_everything_that_holds_our_body_is_told_when_it_begins():
+    """A throw, a throw with no star, a buff's action: what, how long, which way, which cast."""
+    w = world(LINE1, "Beeperz", fill=0)
+    w.key(0.5, "left", True), w.key(0.55, "left", False), w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.key(2.0, "buff:Haste", True)
+    w.run(3.5)
+    w.mp = 0
+    w.key(4.0, "attack", True)
+    w.run(4.1)
+    a, b, c = told(w, "act")
+    assert (a.t, a.name, a.facing, a.cast) == (1.0, "throw", -1, 1) and a.until == pytest.approx(1.0 + w.now.swing)
+    assert (b.t, b.name, b.cast) == (2.0, "Haste", 0) and b.until - b.t == pytest.approx(w.sheet.buffs["Haste"].action_s)
+    assert (c.name, c.cast) == ("throw", 0) and len(told(w, "cast")) == 1
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_the_stars_leave_our_hand_where_we_are_then_and_fly_to_their_moments(on):
+    w = world(seed=1, star_moments=on)
+    m = still(w, 150.0, casts=9)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(3.0)
+    (g,), (r,) = told(w, "target"), told(w, "release")
+    assert (r.cast, r.mob, r.distance, r.lands, r.facing) == (g.cast, m.id, g.distance, g.lands, 1)
+    assert r.t == pytest.approx(1.0 + R.star_leaves(w.now.swing, w.sheet.flight, on)) and r.t < r.lands[0]
+    assert (r.x, r.y) == (w.body.x, w.body.y)
+    w.mobs, w.live = {}, 0
+    w.key(4.0, "right", True), w.key(4.2, "attack", True), w.key(4.25, "attack", False)
+    w.run(4.2 + R.star_leaves(w.now.swing, w.sheet.flight, on) + w.step)
+    r = told(w, "release")[-1]                                          # nobody there: to the band's end
+    assert r.mob is None and r.distance == w.now.band[1] and r.x > told(w, "cast")[-1].x and len(r.lands) == len(g.lands)
+
+
+def test_a_star_and_a_touch_say_where():
+    w = world(seed=1)
+    m = still(w, 150.0)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(1.9)
+    (s,) = told(w, "star")
+    assert (s.x, s.y) == pytest.approx((w.body.x + 150.0, m.floor.y(w.body.x + 150.0)))
+    n = len(told(w, "touch"))
+    m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at, w.safe_until = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0, 0.0
+    w.run(1.95)
+    e = told(w, "touch")[n]
+    assert (e.x, e.y) == pytest.approx((w.body.x, w.body.y), abs=30)
+
+
+def test_a_mob_tells_what_it_does_since_when_and_which_way_it_looks():
+    """`since` is the beginning of a walk however often it turns; a hit mob looks the way it did; a standing one the way it walked."""
+    w, seen = world(LINE1, seed=3, mobs=Mobs(hop=True)), {}
+    does = set()
+    for i in range(1, 60 * 60):
+        w.run(i / 60)
+        for m in w.state().mobs:
+            does.add(m.does)
+            was = seen.get(m.id)
+            if m.does in ("walk", "hop"):
+                assert m.v == 0.0 or m.facing == (1 if m.v > 0 else -1)
+            elif was:
+                assert m.facing == was.facing
+            if was and was.does == m.does:
+                assert m.since == was.since
+            elif was:
+                assert w.t - 1 / 60 - 1e-6 <= m.since <= w.t + 1e-6
+            seen[m.id] = m
+    assert does == {"stand", "walk", "hop"}
+    m = still(w, 150.0)
+    w.key(w.t + 0.01, "right", True), w.key(w.t + 0.05, "right", False)
+    at = w.t
+    star(w, m)
+    q = w.state().mobs[0]
+    assert (q.does, q.since) == ("hit", at)
+    w.run(at + 0.7)
+    q = w.state().mobs[0]                                               # it comes
+    assert q.does == "walk" and at + R.HELD_S <= q.since < at + 0.7
+    m.left = 1
+    star(w, m)
+    assert (w.state().mobs[0].does, w.state().mobs[0].since) == ("die", w.t)
+
+
+def test_our_body_tells_what_it_does_and_since_when():
+    w, seen = world(LINE1, "Beeperz", fill=0), []
+    keys = [(0.5, "right", True), (1.5, "right", False), (2.0, "down", True), (2.5, "down", False), (3.0, "jump", True), (3.1, "jump", False)]
+    for i in range(1, 60 * 5):
+        while keys and keys[0][0] <= i / 60:
+            w.key(*keys.pop(0))
+        w.run(i / 60)
+        u = w.us()
+        if not seen or seen[-1][0] != u.does:
+            seen.append((u.does, u.since))
+        else:
+            assert u.since == seen[-1][1]
+    assert [d for d, _ in seen] == ["stand", "walk", "stand", "prone", "stand", "air", "stand"]
+    assert [s for _, s in seen] == pytest.approx([0.0, 0.5, 1.5, 2.0, 2.5, 3.0 + w.lag, 3.0 + w.lag + 0.563], abs=0.1)
+    r = next(q for q in w.map.terrain.ropes)
+    w.body.put(ROPE, r.x, (r.top + r.bottom) / 2, node=-1 - w.map.terrain.ropes.index(r))
+    w._copy = None
+    assert w.us().does == "rope"
+
+
+def test_the_sheets_cooldowns_and_the_last_hit_on_us_are_told():
+    w = world(HG2)
+    w.key(1.0, "buff:Nimble Feet", True)
+    w.run(2.0)
+    assert w.us().ready == {"Nimble Feet": 1.0 + w.sheet.buffs["Nimble Feet"].cooldown_s} and w.us().hurt_at == -math.inf
+    while not any(e.hit for e in told(w, "touch")):
+        w.run(w.t + 1.0)
+    assert w.us().hurt_at == [e.t for e in told(w, "touch") if e.hit][-1]
+
+
+# ---- a death in the window (the user, 2026-12-26: "the character starts again on the first floor") ---------------------------
+def dead(again):
+    w = world(LINE1, "Beeperz", again_s=again)
+    m = still(w, 0.0)
+    w.hp = 1
+    w.key(0.0, "right", True)
+    w._touch_luck = Luck(1).of("x")
+    w._touch_luck.random = lambda: 0.0
+    w.run(0.2)
+    assert told(w, "death") and w.hp == 0
+    return w, m
+
+
+def test_by_default_a_run_goes_on_at_0_hp_as_in_todays_simulator():
+    w, m = dead(None)
+    assert w.us().dead == math.inf
+    n = len(told(w, "touch"))
+    w.run(2.0)
+    m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0
+    w.run(6.0)
+    assert len(told(w, "touch")) > n and not told(w, "back") and w.hp == 0
+
+
+def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_everything_full():
+    w, m = dead(5.0)
+    (d,) = told(w, "death")
+    assert w.us().dead == d.t and not w.down
+    n = len(told(w, "touch"))
+    w.key(1.0, "attack", True), w.key(1.1, "buff:Haste", True), w.key(1.2, "hp", True), w.key(1.3, "right", True)      # no key does anything
+    w.run(d.t + 4.9)
+    assert len(told(w, "touch")) == n and not told(w, "act") and w.hp == 0 and w.potions == w.sheet.potions
+    w.key(w.t, "right", False)
+    w.run(d.t + 5.1)
+    (b,) = told(w, "back")
+    u, f = w.us(), w.map.terrain.floors[w.start]
+    assert b.t == pytest.approx(d.t + 5.0) and u.dead == math.inf and (u.hp, u.mp) == (u.hp_max, u.mp_max)
+    assert (u.x, u.floor, u.place) == ((f.left + f.right) / 2, w.start, "stand")
+    w.key(w.t + 0.1, "attack", True)
+    assert told(w, "act")
+    assert Settings.from_dict(w.settings.to_dict()) == w.settings and w.settings.again_s == 5.0

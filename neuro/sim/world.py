@@ -41,6 +41,8 @@ ASSETS = Path(__file__).resolve().parents[2] / "assets" / "mcw"
 INF = math.inf
 EPS = 1e-9                              # s: two moments this near are one
 WALK, HOP, FLY, SLIDE, HELD, COME, DYING = range(7)            # what a mob does (`Mob.phase`)
+DOES = {WALK: "stand", HOP: "hop", FLY: "fly", SLIDE: "hit", HELD: "hit", COME: "walk", DYING: "die"}      # ... as it is told (a WALK that moves: "walk")
+WALKS_PX_S = 20.0                       # px/s: our feet faster than this with a walk key down: we walk
 PLACE = {STAND: "stand", AIR: "air", ROPE: "rope"}
 KNOCK = R.KNOCK_PX / R.KNOCK_S          # px/s
 SLACK_PX = 24.0                         # `_touches`: no touch is foretold nearer than this
@@ -99,9 +101,10 @@ def _legs() -> dict:
 class Mob:
     """x, since: where its present leg began; v: its speed on it (px/s, + = right); until: when it ends; phase: what it does.
     way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; come_until: how long it comes at us;
-    turn_at: when it must look where we are. casts: what a kill takes, left: of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there."""
+    turn_at: when it must look where we are. casts: what a kill takes, left: of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there.
+    does, began, facing: what is told of it (`_note`)."""
     __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "casts", "left", "drift", "home_y",
-                 "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes")
+                 "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -124,6 +127,11 @@ class Us(NamedTuple):
     action_until: float
     buffs: dict                         # name -> until when it runs (inf: always)
     potions: dict                       # use -> how many are left
+    does: str                           # "stand", "walk", "prone", "air", "rope" ...
+    since: float                        # ... since when
+    hurt_at: float                      # the last hit on us; -inf: none
+    ready: dict                         # a buff in its cooldown -> when that is over
+    dead: float                         # since when we lie there (Settings.again_s); inf: we live
 
 
 class MobNow(NamedTuple):
@@ -140,6 +148,9 @@ class MobNow(NamedTuple):
     born: float
     hit_at: float                       # its last hit; -inf: none
     died: float                         # inf: it lives
+    does: str                           # "stand", "walk", "fly", "hop", "hit", "die" ...
+    since: float                        # ... since when: a walk's turns do not begin it anew
+    facing: int                         # the way it looks: the way it last walked (-1 until it has: as the client stores its pictures)
 
 
 class State(NamedTuple):
@@ -186,6 +197,7 @@ class World:
         self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
         self.hp, self.mp, self.potions = self.hp_max, self.mp_max, dict(self.sheet.potions)
         self.safe_until, self._near_at = 0.0, 0.0
+        self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
         self.mobs: dict = {}
         self.live, self._next_id, self._comers, self._casts = 0, 1, [], 0
         self._died_since, self._waiting = 0, False
@@ -215,6 +227,8 @@ class World:
                 break
             self._grid += 1
             self._move(t)
+            if self._hands and t >= self._hands[0][0]:
+                self._let_go()
             if self._comers:
                 self._come(t)
             if t >= self.safe_until and t >= self._near_at:
@@ -246,8 +260,21 @@ class World:
                 self.events.append(E.Landing(t, b.node, b.x, b.y, self._flight))
         elif flew and b.mode == AIR and b.vy < vy - 1.0:                        # (only a landing with the jump key still down turns a fall round)
             self.events.append(E.Landing(t, None, b.x, b.y, self._flight))
+        self._mark(t)
         if b.y > 5000:
             raise Fell(f"fell out of the map at {t:.2f} s")
+
+    def _mark(self, t: float) -> None:
+        does = self._doing(self.body)
+        if does != self._does:
+            self._does, self._since = does, t
+
+    def _doing(self, b: Body) -> str:
+        if b.mode != STAND:
+            return PLACE[b.mode]
+        if abs(b.vx) > WALKS_PX_S and ("right" in self.down) != ("left" in self.down):
+            return "walk"
+        return "prone" if "down" in self.down else "stand"
 
     # ---- our keys -------------------------------------------------------------------------------------------------------
     def key(self, t: float, role: str, down: bool) -> None:
@@ -257,13 +284,16 @@ class World:
             self._move(t)
         t = self._t
         self.t = max(self.t, t)
+        if self.dead != INF and down:                   # (nothing he presses does anything until he starts again)
+            return
         self.log.key(t, role, down)
         if len(self.log.ev) > 400:
             self._trim(t - 5.0)
         if not down:
             self.down.discard(role)
-            return
+            return self._mark(t)
         self.down.add(role)
+        self._mark(t)
         use = role.split(":")[0]
         if role in ("left", "right"):
             self._walk_last = role
@@ -291,6 +321,8 @@ class World:
         q.holds = q.holds[-8:]
 
     def _drink(self, t: float, use: str) -> None:
+        if self.dead != INF:
+            return
         n = self.sheet.potion[use]
         if use == "hp":
             self.hp = min(self.hp_max, self.hp + n)
@@ -298,11 +330,12 @@ class World:
             self.mp = min(self.mp_max, self.mp + n)
         self.events.append(E.Drink(t, use, n))
 
-    def _hold(self, t: float, seconds: float, action: str) -> None:
+    def _hold(self, t: float, seconds: float, action: str, cast: int = 0) -> None:
         """The body is held from t by a swing or a buff's action."""
         self.action, self.action_from, self.swing_until = action, t, t + seconds
         self.log.hold(t, t + seconds)
         self._later(t + seconds, self._cast_held)
+        self.events.append(E.Act(t, action, t + seconds, self.facing, cast))
 
     # ---- a throw --------------------------------------------------------------------------------------------------------
     def _cast_held(self, t: float) -> None:
@@ -312,10 +345,10 @@ class World:
 
     def _cast(self, t: float, held: bool) -> None:
         swing, s = self.now.swing, self.sheet
-        self._hold(t, swing, "throw")
         if self.mp < s.cost:                            # a swing with no star
-            return
+            return self._hold(t, swing, "throw")
         self._casts += 1
+        self._hold(t, swing, "throw", self._casts)
         self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing))
         self._later(t + (0.0 if held else self.lag), self._take, self._casts, t, self.facing, swing)    # (no key travels for a held one)
         self._later(t + s.mp_lag, self._pay)
@@ -332,11 +365,18 @@ class World:
             d = (self.x(m, t) - b.x) * facing
             if abs(d) < far and R.in_band(d, m.kind.box, self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t):
                 best, far = m, abs(d)
+        moments, flight = self.settings.star_moments, self.sheet.flight
+        lands = tuple(key_t + v for v in R.star_lands(far if best else self.now.band[1], swing, flight, moments))
+        self._hands.append((key_t + R.star_leaves(swing, flight, moments), cast, facing, best and best.id, far if best else self.now.band[1], lands))
         if best is None:
             return
-        lands = tuple(key_t + v for v in R.star_lands(far, swing, self.sheet.flight, self.settings.star_moments))
         self.events.append(E.Target(t, cast, best.id, far, lands))
         self._later(lands[0], self._star, best, cast, lands, 1)
+
+    def _let_go(self) -> None:
+        """The stars leave our hand: only told (the picture's)."""
+        t, cast, facing, mob, far, lands = self._hands.pop(0)
+        self.events.append(E.Release(t, cast, self.body.x, self.body.y, facing, mob, far, lands))
 
     def _behind_lip(self, m: Mob, t: float) -> bool:
         """A mob up a slope behind its edge (F3): the line from our hand to its middle runs too deep under the ground of our floor."""
@@ -358,7 +398,7 @@ class World:
         if m.phase == DYING:
             return
         last, missed = nr == len(lands), nr == 1 and m.stars.random() < R.MISS_SHARE
-        self.events.append(E.Star(t, cast, m.id, nr, missed))
+        self.events.append(E.Star(t, cast, m.id, nr, missed, self.x(m, t), self.y(m, t)))
         if missed:
             return
         if not last:
@@ -389,10 +429,12 @@ class World:
             m.turn_at = t + R.HELD_S
             if m not in self._comers:
                 self._comers.append(m)
+        self._note(m, t)
 
     def _kill(self, m: Mob, t: float, cast: int) -> None:
         x, m.still_y, m.up = self.x(m, t), self.y(m, t), self._up(m, t)
         m.x, m.since, m.v, m.until, m.phase, m.died = x, t, 0.0, INF, DYING, t
+        self._note(m, t)
         self.exp += m.kind.exp
         self.live, self._died_since = self.live - 1, self._died_since + 1
         self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.casts))
@@ -474,6 +516,7 @@ class World:
         m.way, m.walk_until, m.come_until, m.turn_at, m.drift = None, 0.0, 0.0, INF, 0.0
         m.home_y, m.still_y, m.up, m.fell = y, y, 0.0, None
         m.born, m.hit_at, m.died = t, -INF, INF
+        m.does, m.began, m.facing = DOES[m.phase], t, -1
         self.mobs[m.id] = m
         self.live += 1
         self._next_id += 1
@@ -538,6 +581,16 @@ class World:
         elif was == COME:
             m.way, m.turn_at = 1 if m.v > 0 else -1, INF
             m.phase, m.until, m.walk_until = WALK, t, t
+        if m.until > t:                                 # (one with no room to walk: the next leg follows at once)
+            self._note(m, t)
+
+    def _note(self, m: Mob, t: float) -> None:
+        """What it does now, for who looks: nothing in the world reads it."""
+        does = "walk" if m.phase == WALK and m.v else DOES[m.phase]
+        if does != m.does:
+            m.does, m.began = does, t
+        if m.v and does in ("walk", "hop", "fly"):
+            m.facing = 1 if m.v > 0 else -1
 
     def _decide(self, m: Mob, t: float) -> None:
         """A walk or a stand is over (C2): after a stand it walks, after a walk it stands or turns."""
@@ -585,6 +638,7 @@ class World:
                 if m.v:                                 # (one just let go set off when its hold ended)
                     m.x, m.since = x, t
                 m.v = v
+                m.facing = 1 if v > 0 else -1
         room = R.COME_PAST_PX + (d if m.v > 0 else -d)
         m.turn_at = t + max(0.0, room - SLACK_PX) / (m.kind.v + self._fastest)
 
@@ -614,15 +668,39 @@ class World:
     def _touch(self, t: float, m: Mob) -> None:
         self.safe_until = t + R.TOUCH_S
         hit = self._touch_luck.random() < R.TOUCH_HITS
-        self.events.append(E.Touch(t, m.id, m.kind.id, hit, m.kind.damage if hit else 0))
+        self.events.append(E.Touch(t, m.id, m.kind.id, hit, m.kind.damage if hit else 0, self.body.x, self.body.y))
         if not hit:
             return
+        self.hurt_at = t
         was, self.hp = self.hp, max(0, self.hp - m.kind.damage)
         if was and not self.hp:                         # (today's rule: the run goes on)
             self.events.append(E.Death(t))
+            if self.settings.again_s is not None:
+                return self._die(t)
         if self.body.mode != ROPE:                      # B2: it throws us, away from it; off a rope nobody
             self.body.throw(1 if self.body.x >= self.x(m, t) else -1)
             self._takeoff_at, self._copy = -INF, None
+
+    # ---- a death in the window (Settings.again_s) -----------------------------------------------------------------------
+    def _die(self, t: float) -> None:
+        """He lets every key go and lies there; nothing touches him."""
+        self.dead, self.safe_until = t, INF
+        for role in sorted(self.down):
+            self.log.key(t, role, False)
+        self.down.clear()
+        self._later(t + self.settings.again_s, self._again)
+
+    def _again(self, t: float) -> None:
+        f = self.map.terrain.floors[self.start]
+        x = (f.left + f.right) / 2
+        self.body.put(STAND, x, f.y(x), node=self.start)
+        self.node, self._copy, self._takeoff_at, self.dead, self.safe_until = self.start, None, -INF, INF, t + R.AGAIN_SAFE_S
+        self.hp, self.mp = self.hp_max, self.mp_max
+        self.events.append(E.Back(t))
+
+    def again(self) -> None:
+        """Back on the first floor with everything full, now: for a window whose body `Fell`."""
+        self._again(self._t)
 
     # ---- the floor taken away -------------------------------------------------------------------------------------------
     def _drop(self, t: float) -> None:
@@ -647,13 +725,15 @@ class World:
 
     def us(self) -> Us:
         b = self.body_now()
+        does = self._doing(b)
         return Us(b.x, b.y, b.vx, b.vy, PLACE[b.mode], b.node, self.node, self.facing, self.hp, self.hp_max, self.mp, self.mp_max, self.exp,
-                  self.action, self.action_from, self.swing_until, {**dict.fromkeys(self.sheet.always, INF), **self.running}, dict(self.potions))
+                  self.action, self.action_from, self.swing_until, {**dict.fromkeys(self.sheet.always, INF), **self.running}, dict(self.potions),
+                  does, self._since if does == self._does else self.t, self.hurt_at, {k: v for k, v in self._ready.items() if v > self.t}, self.dead)
 
     def state(self) -> State:
         t = self.t
         mobs = [MobNow(m.id, m.kind.id, self.x(m, t), self.y(m, t), m.node, m.v, "dying" if m.phase == DYING else "hit" if m.phase in (SLIDE, HELD) else "live", self._up(m, t),
-                       m.left, m.casts, m.born, m.hit_at, m.died) for m in self.mobs.values()]
+                       m.left, m.casts, m.born, m.hit_at, m.died, m.does, m.began, m.facing) for m in self.mobs.values()]
         return State(t, self.us(), mobs)
 
 

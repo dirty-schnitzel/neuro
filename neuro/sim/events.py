@@ -12,6 +12,15 @@ class Birth(NamedTuple):
     node: int
 
 
+class Act(NamedTuple):
+    """Something holds our body from now: a throw's swing or a buff's action, by its name. `cast`: the throw's number, 0: a swing with no star, or a buff."""
+    t: float
+    name: str
+    until: float
+    facing: int
+    cast: int
+
+
 class Cast(NamedTuple):
     """A throw begins. A held key's next cast has the time of the swing's end before it."""
     t: float
@@ -32,13 +41,27 @@ class Target(NamedTuple):
     lands: tuple
 
 
+class Release(NamedTuple):
+    """The stars of a cast leave our hand (told at the grid step after it; `x`, `y`: our feet there). `mob` None: nobody, they fly to `distance`, the band's end."""
+    t: float
+    cast: int
+    x: float
+    y: float
+    facing: int
+    mob: int | None
+    distance: float
+    lands: tuple
+
+
 class Star(NamedTuple):
-    """The star number `nr` of a cast is at its living mob. `number` and `critical`: its damage, None until damage is calculated."""
+    """The star number `nr` of a cast is at its living mob, whose feet are at `x`, `y`. `number` and `critical`: its damage, None until damage is calculated."""
     t: float
     cast: int
     mob: int
     nr: int
     missed: bool
+    x: float
+    y: float
     number: int | None = None
     critical: bool = False
 
@@ -62,12 +85,14 @@ class Kill(NamedTuple):
 
 
 class Touch(NamedTuple):
-    """A mob's body on us. `hit` False: the purple MISS."""
+    """A mob's body on us, our feet at `x`, `y`. `hit` False: the purple MISS."""
     t: float
     mob: int
     kind: int
     hit: bool
     damage: int
+    x: float
+    y: float
 
 
 class Buff(NamedTuple):
@@ -104,7 +129,12 @@ class Death(NamedTuple):
     t: float
 
 
-for _c in (Birth, Cast, Target, Star, Hit, Kill, Touch, Buff, Drink, Landing, Drop, Death):
+class Back(NamedTuple):
+    """We start again on the first floor after a death (Settings.again_s)."""
+    t: float
+
+
+for _c in (Birth, Act, Cast, Target, Release, Star, Hit, Kill, Touch, Buff, Drink, Landing, Drop, Death, Back):
     _c.what = _c.__name__.lower()
 
 
