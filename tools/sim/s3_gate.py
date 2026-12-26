@@ -9,9 +9,9 @@ checkout. No game, no GPU; workers at idle priority, none while a live hunt or r
     python tools/sim/s3_gate.py a                                               gate (a): kills, casts, targets, touches, hits, each repetition and all together -> s3/a.json
     python tools/sim/s3_gate.py b                                               gate (b): the ten medians against today's 5-95 %, the verdicts on the live hunts -> s3/b.json
     python tools/sim/s3_gate.py clocks                                          gate (c): the lags after a key by tools/brain/sim_clocks.py, from the kept runs -> s3/clocks.json
-    python tools/sim/s3_gate.py speed [--hours 6]                               gate (d): b_speed.py plain, both engines turn about, three times a cell, each on a quiet PC -> s3/speed.jsonl
+    python tools/sim/s3_gate.py speed                                           gate (d): b_speed.py plain, both engines turn about, three times a cell, with the PC's load -> s3/speed.jsonl
     python tools/sim/s3_gate.py watch [CELL ...] [--at 1 16] [--pictures 3600]  the bot in the window, off screen, 60 pictures a second in real time: ms a picture, the speed reached
-                                                                               -> s3/watch.jsonl (on a quiet PC)
+                                                                               -> s3/watch.jsonl
 
 ENGINE: today, new. A repetition has seeds of its own (0: from 1, 1: from 41 or 49, 2: from 81 or 97); a seed is the brain's luck in both engines and the world's in each."""
 import argparse
@@ -207,27 +207,13 @@ def gate_c(a) -> None:
 
 
 # ---- (d) --------------------------------------------------------------------------------------------------------------------
-def quiet(end: float, limit: float, looks: int) -> bool:
-    """`looks` looks running under `limit` of all cores, and no live run (b_quiet.py's rule)."""
-    n = 0
-    while n < looks:
-        if time.time() > end:
-            return False
-        n = n + 1 if SP.busy(3.0) < limit and not hunting() else 0
-        if n < looks:
-            time.sleep(10 if looks > 1 else 5)
-    return True
-
-
 def speed(a) -> None:
-    end = time.time() + 3600 * a.hours
-    if not quiet(end, 0.08, 4):
-        sys.exit("never quiet: nothing measured")
+    """Beside other sessions too (the user, 2026-12-26), the two engines turn about so that the load meets both, and it is written down; only a live hunt is waited for."""
+    wait = Free()
     for i in range(3):
         for j, cell in enumerate(SP.CELLS):
             for engine in ("today", "new") if (i + j) % 2 == 0 else ("new", "today"):
-                if not quiet(end, 0.12, 1):
-                    sys.exit("time is up")
+                wait()
                 p = subprocess.run([sys.executable, str(ROOT / "tools" / "sim" / "b_speed.py"), "plain", cell, "--seconds", "900", "--procs", "1", "--pin", "--engine", engine],
                                    capture_output=True, text=True, cwd=ROOT)
                 r = json.loads(p.stdout)
@@ -298,7 +284,6 @@ def main():
     ap.add_argument("--procs", type=int, default=2)
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--seconds", type=float, default=300.0)
-    ap.add_argument("--hours", type=float, default=6.0)
     ap.add_argument("--at", type=float, nargs="+", default=[1.0, 16.0])
     ap.add_argument("--pictures", type=int, default=3600)
     ap.add_argument("--worker", type=int, nargs=2, default=None, help=argparse.SUPPRESS)
