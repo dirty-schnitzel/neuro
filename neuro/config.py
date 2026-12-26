@@ -141,7 +141,7 @@ class Hidden:
     visible: float = 0.12           # ... of this share of the tag at least; under it nothing of the tag "can be seen"
     r_both: float = 0.3             # ... and by this much where the body fits too
     share: float = 0.8              # the body fits: this share of its informative pixels seen, `seen` of them at least
-    seen: int = 500
+    seen: int = 250
     near_px: float = 10.0           # the body alone is our place only this near where our motion puts us ...
     bare: tuple = (0.2, 60)         # ... and only with at most this share of the tag's box - or this many pixels - showing the bare scenery
     inform: float = 14.0            # grey levels: a pixel says something where the picture and the scene differ by more

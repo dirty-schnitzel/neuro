@@ -1,11 +1,11 @@
 """The hidden name tag graded with the REAL code: neuro/card/perceiver.CardPerceiver over a recording at 30 looks a second, as live, with the
 parts that do not touch our place switched off (the mobs' fit, drops, meters, HUD, Lie Detector) and the camera of the kept replay.
 
-    python tools/perc/track/hidden_replay.py K3 H2 ...      -> OUT/real/<short>_<video chunk>.pkl; 3 processes at most, idle priority
+    python tools/perc/track/hidden_replay.py K3 H2 ...      -> OUT/real/<short>_<video chunk>.pkl; 4 processes at most, idle priority
     [--chunk N ...]  only these video chunks (5 minutes each)
     [--cover]        row W2 instead -> OUT/cover/: looks whose tag was read whole, 1.5 a second, covered artificially and asked again:
-                     "grass" the front scenery's shape of a random hole look of K3, "all" the tag's rows and everything under them, each with our
-                     motion known, and "grass" by the minimap's dot alone: (row, cover, share of the tag left, the answer - the truth in px or None, how)
+                     "grass" the front scenery's shape of a random hole look of K3 (over the body too), "all" the tag's rows and everything
+                     under them, "grass and all" the two together, each with our motion known, and "grass" by the minimap's dot alone: (row, cover, share of the tag left, the answer - the truth in px or None, how)
 
 A chunk starts as a hunt does: nothing learned; it begins 40 s before its own first frame, those looks are not graded. Looks whose tag the kept
 replay read, and that nothing is learned from, are not decoded: their tag is given to the code as read.
@@ -72,7 +72,9 @@ def covers(per, r, tag, shapes, rng):
     ys, xs = shapes[int(rng.integers(len(shapes)))]
     grass = ys + y, xs + x
     yy, xx = (q.ravel() for q in np.mgrid[y - 1:y + 140, x - 200:x + 200])
-    for name, hidden, path, dot in (("grass", grass, before, None), ("all", (yy, xx), before, None), ("grass, dot", grass, [], r["map_pos"])):
+    both = np.concatenate([grass[0], yy]), np.concatenate([grass[1], xx])
+    for name, hidden, path, dot in (("grass", grass, before, None), ("all", (yy, xx), before, None), ("grass and all", both, before, None),
+                                    ("grass, dot", grass, [], r["map_pos"])):
         if not path and dot is None:
             continue
         own.path.clear()
@@ -110,6 +112,8 @@ def one(s, chunk, cover=False):
         k0 -= 2
     per = build(s, cl.map_id, at[0] & 1)
     out, t0, own = [], time.perf_counter(), per.ourselves
+    if "--loose" in sys.argv:                                        # (to choose the body's bar: every fit is told)
+        own.c.seen, own.c.share, own.c.near_px = 120, 0.6, 14.0
     if cover:
         shapes, rng, last, view = shapes_of_the_grass(), np.random.default_rng(chunk), -9.0, per._view
         per._view = lambda *a: setattr(per, "v", view(*a)) or per.v
@@ -137,7 +141,7 @@ def one(s, chunk, cover=False):
     if cover:
         (H.OUT / "cover").mkdir(exist_ok=True)
         (H.OUT / "cover" / f"{s}_{chunk}.pkl").write_bytes(pickle.dumps(out))
-        for n in ("grass", "all", "grass, dot"):
+        for n in ("grass", "all", "grass and all", "grass, dot"):
             z = [q for q in out if q[1] == n]
             e = np.array([max(map(abs, q[3])) for q in z if q[3]])
             print(s, chunk, f"{n}: {len(z)} looks, a place on {len(e) / max(1, len(z)):.3f}; over 3 px {(e > 3).sum()}, over 10 px {(e > 10).sum()}", flush=True)
@@ -160,7 +164,7 @@ def main():
     if sys.argv[1] == "--one":
         return one(sys.argv[2], int(sys.argv[3]), "--cover" in sys.argv)
     import frames as rec
-    args, only, cover = [q for q in sys.argv[1:] if q != "--cover"], None, ["--cover"] * ("--cover" in sys.argv)
+    args, only, cover = [q for q in sys.argv[1:] if q not in ("--cover", "--loose")], None, [q for q in ("--cover", "--loose") if q in sys.argv]
     if "--chunk" in args:
         i = args.index("--chunk")
         args, only = args[:i], [int(q) for q in args[i + 1:]]
@@ -169,7 +173,7 @@ def main():
         v = rec.video(rec.clip(H.CAPS[s], False, "hidden_replay", card=True).run)
         todo += [(s, k) for k in range(v.where(len(v) - 1)[0] + 1) if only is None or k in only]
     while todo or live:
-        while todo and len(live) < 3:
+        while todo and len(live) < 4:
             s, k = todo.pop(0)
             live.append(subprocess.Popen([sys.executable, __file__, "--one", s, str(k), *cover], cwd=H.ROOT))
         live = [p for p in live if p.poll() is None]

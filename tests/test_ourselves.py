@@ -288,3 +288,10 @@ def test_a_weak_likeness_without_the_tags_own_values_is_no_place():
     assert seen
     f[q] = np.where(LETTERS[:9] > 120, 250, (0.37 * SCENE[q]).round())     # the tag itself in those rows
     assert ours(o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0))) == (x, 500)
+
+
+def test_the_pixels_beside_what_hides_us_say_nothing():
+    """The card mixes neighbours along a row: beside a blade of grass a pixel is neither ours nor the scenery's."""
+    hid = grass(400, 480, 410, 520)
+    fl = view(draw(420, 500, hidden=hid), hid).cut(380, 485, 60, 20, LAYER)[2]
+    assert (fl[:, 19:31] & 2 > 0).all() and not (fl[:, :19] & 2).any() and not (fl[:, 31:] & 2).any()

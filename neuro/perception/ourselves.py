@@ -80,7 +80,9 @@ class View:
         here = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x))
         E[here], I[here] = e, self.gray[on]
         hid = (b & (FRONT | SHOWS) == FRONT | SHOWS) | (self.ui[on] == 0)
-        fl[here] = b & (KNOWN | SHOWS) | np.where(hid, HIDDEN, 0).astype(np.uint8)
+        # beside what hides us a pixel is a mix of both (the card's sharpening along the row, a blade's soft edge): it says nothing either
+        hid = cv2.dilate(hid.astype(np.uint8), np.ones((1, 3), np.uint8))
+        fl[here] = b & (KNOWN | SHOWS) | hid * np.uint8(HIDDEN)
         return I, E, fl
 
 
