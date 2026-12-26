@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 19:59
-- **Now:** step 3 (the bot plays in it) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
-- **Running:** step 3's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
+- **Updated:** 2026-12-26 20:44
+- **Now:** step 4 (the character) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
+- **Running:** step 4's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 4 (Opus, high; "Session prompts")
-- **Touches other plans:** PLAN-movement (MV-4 mends two of the brain faults found here; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 and 2 (reports: `docs/plans/simulator/`). The window can be played: `python -m neuro sim` in `sim-build`
+- **Next:** step 5 (Opus, xhigh; "Session prompts")
+- **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 3 (reports: `docs/plans/simulator/`). To play or to watch the bot: `python -m neuro sim` in `sim-build`
 <!-- /status -->
 
 ## Decisions in force
@@ -327,6 +327,16 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Accepted, not as the plan says:** no numbers over the mobs we hit until step 4 calculates them; the punch waits for step 5; `draw/` loads OpenCV to read pictures (the world alone does not).
 - **To watch:** the world cost 0.68-0.89 ms a simulated second on a PC that was not quiet (step 1: 0.63-0.73; step 5 allows 1.3 times step 1's).
 - **For PLAN-tracker:** its place of us is 0.5 to 1 px off sideways and 1 to 2 px under the floor's line, by how each name tag was cut out.
+### Step 3, the bot plays in it: DONE 2026-12-26 (`docs/plans/simulator/step-3.md`; merge 9945d2c of `movement-build` 6ba8e26, then f957929 to 8f6df32)
+- **The gate: met, nothing loosened.** (a) 45 comparisons with today's simulator, same brain, 40 seeds x 300 s x 3: one beyond 2.5 se, inside on the 80 other seeds. Kills 72.9 -> 73.1, 118.3 -> 119.7, 97.1 -> 95.9. (b) hunts 1 and 2: 60 of 60 medians
+  inside today's ranges, the same verdicts. (c) the clocks within 0.006 s (at most 0.02). (d) 900 s cost 20.9 / 21.6 / 32.5 s of a core against today's 26.2 / 31.2 / 49.0. The brain is given the same numbers, facts and keys look by look (9,000 looks a cell).
+  The manager ran the simulator's tests itself: green. The whole suite: 2,381 passed.
+- **Step 1's rows again after the two walk rules were put back: met** (0 of 90 rows outside; 0.625 / 0.625 / 0.729 ms; 180 of 180).
+- **Decided, the touches:** with the brain the new world has 5.2 % +- 1.4 fewer touches; no rule differs, the 1/60 s grid misses short contacts, and more of them with the brain than with the made-up player (this replaces "the grid stays" under step 1). A contact shall not
+  hang on the grid: while a mob is near, contacts are looked for at 5 ms or finer. First job of step 4, held to today's touches on the stored seeds and to step 1 (b)'s cost.
+- **Hunts 1 and 2 fail their exam on both engines with the merged brain,** as they must: it is not the brain that played them. Step 7 reads each hunt with the hunt's own code.
+- **Accepted, not as the plan says:** `neuro/runtime/door.py` holds Door, Expected and Hands, moved word for word, because `hunt_utility.py` loads the keyboard; `players/record.py` is a file of its own; the brain's links, built by a child process in real
+  time, arrive after 1.5 s of run time, or a seed would not repeat; the array for a model waits for step 10.
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
@@ -374,6 +384,8 @@ eye").
 - **PLAN-movement, now:** three faults of the brain at c81849b, found in about 1,560 runs. (1) `KeyError: -6` in `combat.py` `_walk_blocked`: a rope's number looked up as a floor, 4 of 540 runs on AT4; by reading, still
   possible on `movement-build` (0d62275). (2) One rope climbed up and down to the run's end with `stuck` at 0, 12 runs; MV-3's later commits speak of this. (3) A false "out of stars" stop, 5 of 536 runs on AT4. Seeds and
   commands: `NOTES.md`, A.
+- **PLAN-movement, from step 3 (2026-12-26, its brain at 6ba8e26):** (1) one of 648 runs ended in a false "out of stars" (HHG2, seed 91, 214 s): we hung on a rope 3 px under its top, the tracker said "standing", jumps and casts did nothing. (2) Today's simulator
+  with live buffs (`sim_forecast.py --who Beeperz`) does not repeat a seed: the links come from a child process in real time.
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
