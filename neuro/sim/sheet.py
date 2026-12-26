@@ -5,6 +5,7 @@
     s.blows(kind, star, r)       -> the two stars of a cast at a mob of that kind: ((its number or None = MISS, critical), ...), drawn from the random.Random r
     s.punch(kind, r)             -> the one blow of a cast at a mob too close to throw at
     s.touch(kind, r)             -> what a touch of that kind costs us; None: MISS
+    s.buffs, s.hide              his buffs by name; Dark Sight's (name, numbers), or None
     s.hp, s.mp, s.potions        our most, and what each potion key's item gives
     s.marks                      what the game would not allow, or what the file does not know, in words
 
@@ -231,6 +232,8 @@ class Sheet:
                 q = f"skill.{s.name}"
                 self.buffs[s.name] = Buff(int(reg.get(q + ".mp") or 0), int(reg.get(q + ".hp") or 0), float(reg.get(q + ".action_s") or reg["us.swing_s"]), time_s,
                                           float(reg.get(q + ".cooldown_s") or 0.0), self._heals(p, s))
+        hide = next((s for s in p.skills if s.use == "hide" and s.key and (p.skill_data(s.name, self.skills) or {}).get("levels", {}).get(str(s.level))), None)
+        self.hide = None if hide is None else (hide.name, Buff(int(reg.get(f"skill.{hide.name}.mp") or 0), 0, float(reg.get(f"skill.{hide.name}.action_s") or reg["us.swing_s"]), math.inf, 0.0))
         self.stats = self._stats()
         hp, mp = R.body_max(p.level, p.job)
         self.hp, self.mp = hp + self._gear("incMHP"), mp + self._gear("incMMP")

@@ -1180,3 +1180,51 @@ def test_the_skill_recovery_gives_72_hp_in_30_s():
     e = [x for x in told(w, "recover") if x.hp == 12]
     assert sum(x.hp for x in e) == 72
     assert [b.t - a.t for a, b in zip(e, e[1:])] == pytest.approx([5.0] * 5)
+
+
+# ---- Dark Sight -------------------------------------------------------------------------------------------------------------
+def test_dark_sight_hides_us_until_its_key_again_or_our_first_throw():
+    """docs/game_rules.md L: its MP 0.17-0.31 s after the key, slower by its Speed, no touch, no end of its own."""
+    w = world(LINE1, "Beeperz", fill=0)
+    name, q = w.sheet.hide
+    walk, mp = w.now.walk, w.mp
+    assert name == "Dark Sight" and q.mp == 43
+    w.key(1.0, "hide", True), w.key(1.05, "hide", False)
+    w.run(1.16)
+    assert not w.hidden and w.mp == mp
+    w.run(1.32)
+    (b,) = [e for e in told(w, "buff")]
+    assert w.hidden and w.mp == mp - 43 and 1.17 <= b.t <= 1.31 and b.until == math.inf
+    assert 0.85 * walk < w.now.walk < 0.92 * walk                                            # Speed 100 - 13, by the facts' own rule
+    m = simple(w, touch=5) and still(w, 5000.0)
+    m.x = w.body.x
+    w.run(60.0)
+    assert not told(w, "touch") and w.hidden
+    w.key(60.0, "hide", True)                                                                # the toggle
+    assert not w.hidden and w.now.walk == walk and told(w, "buff")[-1].until is None and w.mp >= mp - 43
+    w.run(60.1)
+    assert len(told(w, "touch")) == 1
+    w.key(62.0, "hide", False), w.key(62.5, "hide", True)
+    w.run(63.5)
+    assert w.hidden
+    w.key(64.0, "attack", True)                                                              # a throw ends it, and flies
+    assert not w.hidden and told(w, "cast")
+
+
+def test_dark_sight_on_a_rope_not_in_the_air_nor_without_its_mp():
+    for where, mp, ok in (("rope", 500, True), ("air", 500, False), ("stand", 42, False), ("stand", 43, True)):
+        w = world(LINE1, "Beeperz", fill=0)
+        r = w.map.terrain.ropes[0]
+        if where == "rope":
+            w.body.put(ROPE, r.x, (r.top + r.bottom) / 2, node=-1)
+        elif where == "air":
+            w.body.put(AIR, w.body.x, w.body.y - 200.0)
+        w.mp = mp
+        w.key(0.01, "hide", True)
+        w.run(0.4)
+        assert w.hidden == ok, where
+    w = world(HG2, "Neuralz", fill=0)                                                        # he has none
+    assert w.sheet.hide is None
+    w.key(0.1, "hide", True)
+    w.run(1.0)
+    assert not w.hidden

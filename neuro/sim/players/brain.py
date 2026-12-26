@@ -228,6 +228,11 @@ class Brain:
         keys = self.motor.tick(t - look.L)
         if self.buffs is not None:
             self.buffs.update(t)
+        rest = self.brain.rest
+        if rest is not None and rest.wants_icon:                                # (as runtime/hunt_utility.py `_icon`)
+            rest.icon = look.icon(t)
+            if self.buffs is not None:
+                self.buffs.hidden(rest.icon, t)
         seen = look.tell(t, keys)
         if r is not None:
             r.before(seen)

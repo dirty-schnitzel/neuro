@@ -1080,7 +1080,7 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   (`tools/brain/rest_s_rule.py grade`; read by `neuro/brain/utility/safe.py`). A flying kind has no limit we have seen.
 - **Dark Sight** (skill 4001001; a toggle, "cannot be attacked and cannot attack while hidden"): one press; its MP step 0.17-0.31 s after the key (43 at
   level 8), its icon at the top right 0.5-0.75 s after it. No length in the client's files; seen up to 131 s, ended each time by the first Lucky
-  Seven. One cast of five took its MP and showed its icon for under 0.25 s. Its Speed stands in the files without its sign: 13 at level 8 is -13. Not
+  Seven. In the simulator: no touch while it runs; its key again ends it, and a throw, which flies; it starts standing or on a rope. One cast of five took its MP and showed its icon for under 0.25 s. Its Speed stands in the files without its sign: 13 at level 8 is -13. Not
   seen: whether a buff's cast ends it (`tools/brain/rest_s_dark.py`, five casts on K2 and K4).
 - **Leaving the game by the keyboard** (three recordings of the user's, `20261224_173555_card`, `_173648_card`, `_173748_card`;
   `tools/brain/rest_exit.py grade`): Esc opens the menu on its first line (readable 0.22-0.23 s after the key), Up goes round to its last ("EXIT GAME"),

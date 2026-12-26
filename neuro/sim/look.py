@@ -33,6 +33,7 @@ W, H = 1366.0, 700.0
 MINIMAP = (0.0, 0.0, 215.0, 195.0)
 MIDDLE_PX = 20.0                        # a mob's middle over its feet
 BORN_S, HP_S = 0.9, 0.42
+ICON_S = 0.35                           # Dark Sight's icon is on the picture this long after its MP are gone (five casts: 0.5-0.75 s after the key, the MP 0.17-0.31)
 CELL_PX = 60
 SEEN_X = 1.6                            # the cells' shares are of the user's own path on that recording: x this for ours
 STAYS = 0.5                             # a cell that hid the tag at least so often hides it for as long as we are in it
@@ -124,6 +125,7 @@ class Look:
         self.pictures: deque = deque()          # taken, not here yet
         self._now = self._news = None
         self._read, self.births, self.hurt = 0, [], []          # [(when told, the event)], [(when told, how much)]
+        self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
         self.track, self.held, self.facing = Place(w.map.graph, cfg.track), set(), 1
         self.luck = tag_luck or w.luck.of("look", "tag")
         holes = _holes().get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0]}
@@ -155,6 +157,8 @@ class Look:
                     self.births.append((e.t + BORN_S + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
             elif e.what == "touch" and e.hit:
                 self.hurt.append((e.t + HP_S, e.lost))
+            elif e.what == "buff" and self.w.sheet.hide is not None and e.name == self.w.sheet.hide[0]:
+                self.icons.append((e.t + ICON_S, True) if e.until else (e.t, False))
         self._read = len(ev)
 
     def _us(self, s) -> dict:
@@ -207,6 +211,10 @@ class Look:
         if why and self.stop is None:
             self.stop = [round(t, 2), why]
         return Seen(t - self.L, t, us, mobs, self._news, view, at)
+
+    def icon(self, t: float) -> bool:
+        """Is Dark Sight's icon on the picture that came at t?"""
+        return next((on for since, on in reversed(self.icons) if since <= t - self.D), False)
 
     def tag_hidden(self, us: dict) -> bool:
         """Our name tag is behind the map's scenery in this look."""

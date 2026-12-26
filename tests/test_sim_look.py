@@ -338,3 +338,15 @@ def test_it_loads_no_brain_no_motor_and_nothing_of_a_picture():
     assert not {"cv2", "torch", "PySide6", "serial"} & got
     assert not [m for m in got if m.startswith(("neuro.brain.utility", "neuro.brain.v", "neuro.motor", "neuro.runtime", "neuro.keyboard", "neuro.leonardo", "neuro.forward", "neuro.sim.draw", "neuro.sim.app"))]
     assert {m for m in got if m.startswith("neuro.card")} == {"neuro.card", "neuro.card.lateness"}
+
+
+def test_dark_sights_icon_comes_after_its_mp_and_goes_with_it():
+    w = World(Settings(10003061, Character("Beeperz"), fill=0))
+    k = look(w)
+    w.key(1.0, "hide", True), w.key(1.1, "hide", False)
+    w.run(3.0)
+    w.key(3.0, "hide", True)
+    k.eye.run(4.0)
+    k.take()
+    on = next(e.t for e in w.events if e.what == "buff")
+    assert [k.icon(t + k.D) for t in (0.9, on + L.ICON_S - 0.01, on + L.ICON_S + 0.01, 2.99, 3.01)] == [False, False, True, True, False]

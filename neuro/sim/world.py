@@ -1,7 +1,7 @@
 """THE WORLD: a map, us, its mobs and the game's rules, on a clock of its own. No picture, no brain, no records: it tells events (events.py) and answers what is where.
 
     w = World(Settings(map=10001011, character=Character("Neuralz"), fill=13, seed=3))
-    w.key(t, "attack", True)        a key of ours at t: the world goes on to t first. Roles, never keys: left right up down jump attack hp mp mp:2 buff:<name>
+    w.key(t, "attack", True)        a key of ours at t: the world goes on to t first. Roles, never keys: left right up down jump attack hp mp mp:2 buff:<name> hide
     w.run(until)                    on to a time
     w.state()                       what is where at that time (State)
     w.events                        everything that happened, in order; the reader may clear the list
@@ -195,7 +195,8 @@ class World:
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
         self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
-        self.running: dict = {}                         # buff -> until when
+        self.running: dict = {}                         # buff -> until when (Dark Sight, while it hides us: for ever)
+        self.hidden, self._hiding = False, False        # Dark Sight: on; its key pressed
         self._ready: dict = {}                          # buff -> when its cooldown is over
         self._renew()
         self.body = b = Body(self.map.terrain, self.log, self._motion, self.lag)
@@ -333,6 +334,8 @@ class World:
                 self._cast(t, False)
         elif use == "buff":
             self._buff(t, role[len("buff:"):])
+        elif use == "hide" and self.sheet.hide is not None:
+            self._hide(t)
         elif self.potions.get(role, 0) > 0:
             self.potions[role] -= 1
             self._later(t + R.DRINK_S, self._drink, role)
@@ -410,6 +413,8 @@ class World:
         swing, s = self.now.swing, self.sheet
         if self.mp < s.cost:                            # a swing with no star
             return self._hold(t, swing, "throw")
+        if self.hidden:                                 # (it ends at our first throw)
+            self._shown(t)
         self._casts += 1
         self._hold(t, swing, "throw", self._casts)
         self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing, self.body.mode != STAND, self.node))
@@ -589,6 +594,36 @@ class World:
         if q.heals:
             self._later(until - q.time_s + R.RECOVERY_S, self._heals, q.heals, until)
         self.events.append(E.Buff(t, name, until))
+
+    # ---- Dark Sight (L) -------------------------------------------------------------------------------------------------
+    def _hide(self, t: float) -> None:
+        """A toggle: off at once; on when its MP are gone, standing or on a rope."""
+        name, q = self.sheet.hide
+        if self.hidden:
+            return self._shown(t)
+        if self.mp < q.mp or t < self.swing_until or self.body.mode == AIR or self._hiding:
+            return
+        self._hiding = True
+        if self.body.mode == STAND:
+            self._hold(t, q.action_s, name)
+        else:
+            self.events.append(E.Act(t, name, t, self.facing, 0))
+        self._later(t + self._buff_luck.uniform(*R.HIDE_LAG_S), self._hidden)
+
+    def _hidden(self, t: float) -> None:
+        name, q = self.sheet.hide
+        self._hiding = False
+        if self.dead == INF:
+            self.mp, self.hidden, self.running[name] = self.mp - q.mp, True, INF
+            self._renew()
+            self.events.append(E.Buff(t, name, INF))
+
+    def _shown(self, t: float) -> None:
+        name = self.sheet.hide[0]
+        self.hidden = False
+        del self.running[name]
+        self._renew()                                   # (and the mobs are looked at again)
+        self.events.append(E.Buff(t, name, None))
 
     def _buff_over(self, t: float, name: str) -> None:
         if self.running.get(name, INF) <= t:            # (cast again meanwhile: not yet)
@@ -815,6 +850,9 @@ class World:
         """A living mob's body on us (B1), one that has faded in; and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
         b, us, rise = self.body, self._fastest, self._rise
         bx, by, soon = b.x, b.y, INF
+        if self.hidden:                                 # (until `_shown`)
+            self._near_at = INF
+            return
         for m in self.mobs.values():
             if m.phase == DYING:
                 continue

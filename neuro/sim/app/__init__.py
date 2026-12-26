@@ -10,7 +10,7 @@ PLAY      with the character's own keys, listed below; the arrows walk, climb (u
           At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
 THE BOT   the player "the bot" is the project's own (the utility brain with its hands); it sees the world as through the capture card, late and with the name tag hidden at times. While it
           plays, left and right make it slower and faster, 0.25 to 16 times real time; the other keys do nothing. It plays the same run for the same seed at any speed.
-NOT YET   the numbers of your hits, the punch at a mob on you, the plain throw, Dark Sight, levels (PLAN-simulator steps 4 and 5); nothing ever drops: there is no loot here.
+NOT HERE  the plain throw (only the skill on the attack key throws), other players, a mob's own attacks; nothing ever drops: there is no loot.
 STICKY KEYS   five presses of Shift, the jump key, make Windows open its Sticky Keys window over the game while that shortcut is on. This program only reads the setting and warns
           in the picture when it is on. Turn it off yourself: Settings > Accessibility > Keyboard > Sticky keys > Keyboard shortcut for Sticky keys.
 THE LOG   every session is written to <recording bank>\\work\\sim\\play\\<date>_<time>_<character>_<map>.jsonl: the settings, every key, every event, a row a picture."""

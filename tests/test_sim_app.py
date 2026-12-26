@@ -123,11 +123,13 @@ def test_what_is_not_built_is_said_and_does_nothing(tmp_path):
     s = S.Session(LINE1, "Beeperz", 3, tmp_path)
     s.picture(0.5)
     n = len(s.w.events)
-    for k, word in (("4", "Dark Sight"), ("z", "drops"), ("c", "plain throw")):
+    for k, word in (("z", "drops"), ("c", "plain throw")):
         s.press(0.5, k, True), s.press(0.5, k, False)
         assert word in s.panel.said[0]
     assert not s.press(0.5, "q", True) and len(s.w.events) == n and not s.held
     s.press(0.6, "1", True), s.press(0.6, "1", False), s.picture(1.5)
+    s.press(2.0, "4", True), s.press(2.1, "4", False), s.picture(2.2), s.picture(2.6)                       # (Dark Sight is)
+    assert s.w.hidden and s.picture(3.0) is not None
     s.close()
     s = S.Session(HG2, "Neuralz", 3, tmp_path)
     k = next(k for k, r in s.roles.items() if r == "buff:Nimble Feet")

@@ -40,7 +40,7 @@ BOT_S = 0.006                           # s of the PC's time for the bot and his
 DEAD_S = 5.0                            # he lies dead this long (made up, as in the prototype the user judged)
 ROW = ["t", "x", "y", "place", "facing", "camera x", "camera y", "ms world", "ms commands", "ms drawing", "ms shown", "sprites"]
 FLUSH = 120                             # pictures between two writes of the log
-NOT_BUILT = {"hide": "Dark Sight is not built yet", "loot": "nothing drops here: the simulator has no loot", "basic": "the plain throw is not built yet"}
+NOT_BUILT = {"loot": "nothing drops here: the simulator has no loot", "basic": "the plain throw is not built yet"}
 now = time.perf_counter
 
 
