@@ -140,6 +140,8 @@ class Hidden:
     r_alone: float = 0.6            # ... or by this much, or less of it visible, when its pixels have the values the tag's own drawing gives them:
     law: tuple = (0.2, 30)          # ... this share of those that say something, and this many
     visible: float = 0.08           # ... of this share of the tag at least; under it nothing of the tag "can be seen"
+    cold: float = 0.2               # our motion not known (the window around the minimap's dot): this share of the tag's LETTERS must show, or it
+                                    # is no place - the first rows of the pet's tag are like ours, and drawn as ours (0 of 4,147 wrong)
     r_both: float = 0.3             # ... and by this much where the body fits too
     share: float = 0.8              # the body fits: this share of its informative pixels seen, `seen` of them at least
     seen: int = 250

@@ -21,7 +21,8 @@ picture, ABSENT = it shows the scene. HIDDEN pixels do not count: the frame show
 THE RULE (`_decide`), in this order:
   "tag"    the visible part of the tag correlates with the tag's picture by `r_sure`; or by `r_alone`, or less of it visible (`visible` at least),
            when its pixels also have the values the tag's law gives them (`law`): a strip of something else can be LIKE the tag, not equal to
-           it. Wherever in the window it is.
+           it. Wherever in the window it is. Our motion not known: a strip that shows under `cold` of the letters is no place at all - the
+           first rows of the pet's tag ARE equal to ours.
   "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both` (a small
            part: with the tag's values)
   "body"   the body alone, only where our own motion puts us (`near_px`), sideways no farther from the last place the TAG gave (`_tied`), and
@@ -215,6 +216,7 @@ class Ourselves:
         self.c, self.dev = cfg or Hidden(), dev
         t = tag_picture.astype(np.float32)
         self.h, self.w = t.shape
+        self.letters = t > (np.percentile(t, 5) + np.percentile(t, 99.5)) / 2
         self.t = t - cv2.GaussianBlur(t, (0, 0), SIGMA)
         self.t2 = self.t * self.t
         self.law, self.pictures = TagLaw(self.w, self.h), Pictures(self.c)
@@ -356,6 +358,11 @@ class Ourselves:
         ans = None
         self.last = {"r": float(r[j, i]), "visible": float(n[j, i]), "body": None}
         if r[j, i] >= c.r_sure[0] and n[j, i] >= c.r_sure[1] or r[j, i] >= c.r_alone and self._equal(I, E, fl, L - rx + i, T - ry + j):
+            if want is None:
+                q = (slice(T - ry + j, T - ry + j + self.h), slice(L - rx + i - self.w // 2, L - rx + i - self.w // 2 + self.w))
+                self.last["letters"] = float((self.letters & (fl[q] & HIDDEN == 0)).sum() / self.letters.sum())
+                if self.last["letters"] < c.cold:
+                    return None                          # some tag's edge: ours or the pet's
             ans = (L - rx + i, T - ry + j, float(r[j, i]), "tag")
         elif self.pictures.packed[1] is not None and self.law.n >= 5:
             tied = None if want is None else self._tied(t)

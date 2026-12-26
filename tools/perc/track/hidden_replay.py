@@ -1,7 +1,7 @@
 """The hidden name tag graded with the REAL code: neuro/card/perceiver.CardPerceiver over a recording at 30 looks a second, as live, with the
 parts that do not touch our place switched off (the mobs' fit, drops, meters, HUD, Lie Detector) and the camera of the kept replay.
 
-    python tools/perc/track/hidden_replay.py K3 H2 ...      -> OUT/real/<short>_<video chunk>.pkl; 4 processes at most, idle priority
+    python tools/perc/track/hidden_replay.py K3 H2 ...      -> OUT/real/<short>_<video chunk>.pkl; 3 processes at most, idle priority
     [--chunk N ...]  only these video chunks (5 minutes each)
     [--cover]        row W2 instead -> OUT/cover/: looks whose tag was read whole, 1.5 a second, covered artificially and asked again:
                      "grass" the front scenery's shape of a random hole look of K3 (over the body too), "all" the tag's rows and everything
@@ -173,7 +173,7 @@ def main():
         v = rec.video(rec.clip(H.CAPS[s], False, "hidden_replay", card=True).run)
         todo += [(s, k) for k in range(v.where(len(v) - 1)[0] + 1) if only is None or k in only]
     while todo or live:
-        while todo and len(live) < 4:
+        while todo and len(live) < 3:                                  # (each holds 5 GB of the PC's memory)
             s, k = todo.pop(0)
             live.append(subprocess.Popen([sys.executable, __file__, "--one", s, str(k), *cover], cwd=H.ROOT))
         live = [p for p in live if p.poll() is None]

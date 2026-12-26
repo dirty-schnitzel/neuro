@@ -311,6 +311,36 @@ def test_a_weak_likeness_without_the_tags_own_values_is_no_place():
     assert ours(o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0))) == (x, 500)
 
 
+def _tag(text):
+    a = np.zeros((17, 56), np.uint8)
+    cv2.putText(a, text, (4, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.42, 255, 1)
+    return a
+
+
+@pytest.mark.parametrize("rows", [6, 7])
+def test_a_strip_of_the_pets_tag_is_not_ours_where_nothing_was_known(rows):
+    """Our motion not known, the window around the minimap's dot, a few rows of a tag above the hotkey bar: any tag's first rows are like ours, with
+    its values too (the pet's, 65 px off: the Swamp 367.0 s, 1147.7 s; Transfer Area 1351.7 s). Such a strip is no place."""
+    ui, dot, fooled = np.ones((H, W), np.uint8), (605.0, 503.0), 0
+    ui[500 + rows:] = 0
+    for name in ("Beepers", "Beeqorz", "Boopenz", "Bccperz"):
+        o, t, _ = known()
+        t, f, z = t + 5, draw(600, 700, body=None, tag=False), _tag(name)       # we ourselves are nowhere to be seen
+        q = (slice(500, 517), slice(630 - 28, 630 + 28))
+        f[q] = np.where(z > 120, 250, (0.37 * SCENE[q]).round()).astype(np.uint8)
+        got = o.find(view(f, ui=ui), t, C, dot)
+        fooled += o.last["r"] >= 0.6
+        assert got is None, (name, o.last)
+    assert fooled
+    o, t, _ = known()                                      # two whole letters of ours are
+    hid = grass(588, 400, 700, 700)
+    assert ours(o.find(view(draw(600, 500, body=None, hidden=hid), hid), t + 5, C, dot)) == (600, 500) and o.last["letters"] < 0.5
+    o, t, _ = known()                                      # and so is our own strip while our motion says where we are
+    x = int(o.path[-1][1]) + 4
+    got = o.find(view(draw(x, 500, body=None), ui=ui), t, C, (x + 5.0, 503.0))
+    assert ours(got) == (x, 500) and got[5] == "tag"
+
+
 def test_the_pixels_beside_what_hides_us_say_nothing():
     """The card mixes neighbours along a row: beside a blade of grass a pixel is neither ours nor the scenery's."""
     hid = grass(400, 480, 410, 520)
