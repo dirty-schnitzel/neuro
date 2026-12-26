@@ -435,7 +435,7 @@ def test_he_blinks_after_a_hit_and_lies_under_his_stone_when_dead():
     assert not all(drawn(a, (s.run(0.3 + i / 60), a.compose(s))[1], dark) for i in range(12))
     w.hp = 1
     w.safe_until = w._near_at = 0.0
-    m.x, m.since, m.v, m.until, m.phase, m.come_until = w.body.x, w.t, 0.0, 1e9, W.WALK, 0.0
+    m.x, m.since, m.v, m.until, m.phase, m.follows = w.body.x, w.t, 0.0, 1e9, W.WALK, False
     s.run(w.t + 0.1)
     assert w.us().dead < 1e9
     s.run(w.t + 1.0)

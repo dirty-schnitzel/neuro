@@ -46,11 +46,11 @@ def player_of(eye: Eye, settings: Settings, record=None):
 
 
 class Run:
-    def __init__(self, settings: Settings, sheet=None):
-        """`sheet`: World's."""
+    def __init__(self, settings: Settings, world: World | None = None):
+        """`world`: one of those settings ready made (tools/sim/old_rules.py), instead of the engine's own."""
         from .players.record import Record
         self.settings = settings
-        self.world = World(settings, sheet=sheet)
+        self.world = world or World(settings)
         self.eye = Eye(self.world)
         self.record = Record()
         self.player = player_of(self.eye, settings, self.record)

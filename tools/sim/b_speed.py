@@ -52,11 +52,12 @@ def make(cell: str, seed: int, engine: str = "today", **more):
         return Floors(who, seed=seed, **kw)
     from neuro.sim.run import Run
     from neuro.sim.settings import Character, Player, Settings
-    options, buffs, sheet = {"tune": kw["tune"]} if kw.get("tune") else {}, list(kw.get("active", ())), None
-    if engine != "new":                 # "old": the new engine with the rules it had until step 4; "damage", "touches": that half of them calculated
-        from old_rules import Old
-        sheet = Old(who, buffs, damage=engine != "damage", touches=engine != "touches")
-    return Run(Settings(kw["map_id"], Character(who, buffs=buffs), fill=kw.get("cap"), seed=seed, player=Player("brain", options)), sheet=sheet)
+    options, buffs, world = {"tune": kw["tune"]} if kw.get("tune") else {}, list(kw.get("active", ())), None
+    s = Settings(kw["map_id"], Character(who, buffs=buffs), fill=kw.get("cap"), seed=seed, player=Player("brain", options))
+    if engine != "new":                 # "old": the engine with today's rules (old_rules.py); "damage", "touches": that half of step 4's calculated
+        from old_rules import Old, OldWorld
+        world = OldWorld(s, sheet=Old(who, buffs, damage=engine != "damage", touches=engine != "touches"))
+    return Run(s, world)
 
 
 class Split:

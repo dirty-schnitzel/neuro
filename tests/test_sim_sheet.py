@@ -373,12 +373,12 @@ def test_the_stand_in_has_todays_rules_and_a_half_of_them_on_request():
 
 def test_the_engine_with_the_old_rules_is_the_engine_of_step_3():
     """The events of three runs of 60 s, the keys drawn, taken from the engine before a character was calculated (commit 6c87361), the second star left out: the same to the moment."""
-    from old_rules import Old
+    from old_rules import OldWorld
     from test_sim_world import hand
     old = json.loads((REPO / "tests/data/sim_step3.json").read_text(encoding="utf-8"))
     for name, events in old.items():
         map_id, who, seed = name.split("|")
-        w = World(Settings(int(map_id), Character(who), seed=int(seed)), sheet=Old(who))
+        w = OldWorld(Settings(int(map_id), Character(who), seed=int(seed)))
         hand(w, int(seed), 60.0)
         got = [[e.what, round(e.t, 6), e.mob] for e in w.events if e.what in ("birth", "target", "kill", "touch") or e.what == "star" and e.nr == 1]
         assert got == events, name

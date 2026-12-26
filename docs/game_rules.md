@@ -448,8 +448,16 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   rounds and halves with each instance and each expiry; when a non-boss mob's last entry expires its aggro is
   cleared (`MonsterAggroCoordinator.java:110-148, 201-269`). CO's comment says the damage-based leader is its
   own choice over "first come first served" (`Monster.java:2078`).
-- **How an aggroed mob moves (chases, turns toward us, picks an attack): NOT FOUND.** HC stores the aggro flag
-  and never reads it (`Mob.cpp:355`, as HISTORY.md noted); CO leaves the movement to the client. Question 5.
+- **How a mob we hit follows us - measured** (PLAN-simulator, evidence H: 11 recordings, about 1,800 stretches between a hit the mob outlived and the
+  next one; `tools/sim/h_*.py`; the engine: `neuro/sim/world.py` `_follow`, graded by `tools/sim/s5_follow.py`). When the hit pose ends it sets out to
+  our side at its own speed (93 %; 7 % the wrong way), does not stop on us, walks on past us, turns 0.8-2.0 s after it has passed and only from about
+  80 px off, turns about at its floor's end, goes back 0.3-0.9 s and comes again. **On our floor it never gives up** (0 endings in 1,603 s; sure up to
+  4 s on five maps, beyond that mostly Stumps and Dark Stumps); when we have left its floor it goes on under or over us and gives up after 1-12 s (30
+  endings). Checked on three recordings it was not measured on (REF, K1, the bot's hunt 2; 83 stretches): the median distance from the real mob after 2 s
+  14 px (the old rule, 0.7-4 s of coming, 78), after 4 s 26 (111). It hops no more often than a mob never hit. How a FLYING kind follows, and whether
+  another player's hit draws it: **NOT FOUND**.
+- How it picks an attack: **NOT FOUND.** HC stores the aggro flag and never reads it (`Mob.cpp:355`, as HISTORY.md noted); CO leaves the
+  movement to the client. Question 5.
 - `firstAttack` (16 mobs: mobs that attack unprovoked): CO loads it (`LifeFactory.java:155-164`); its use is
   the auto-aggro option, off by default (`config.yaml:333` `USE_AUTOAGGRO_NEARBY: false`).
 - Ours: no notion of a controller or aggro - **missing**.

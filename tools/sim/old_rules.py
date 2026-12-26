@@ -1,8 +1,9 @@
-"""TODAY'S SIMULATOR'S CHARACTER, FOR THE GATES' TOOLS ALONE (PLAN-simulator step 4): a stand-in for neuro/sim/sheet.py's Sheet with the rules it had until step 4, so that the new
-engine can still be held against tests/arena_floors.py. Nothing in neuro/ knows it; it goes with tests/world/ (step 11).
+"""TODAY'S SIMULATOR'S RULES, FOR THE GATES' TOOLS ALONE: two stand-ins with the rules of tests/arena_floors.py, so that the engine can still be held against it. Nothing in neuro/ knows
+them; they go with tests/world/ (step 11).
 
-    World(settings, sheet=Old("recorded/Beeperz-2026-12-22", buffs));  Run(settings, sheet=...)
-    Old(name, buffs, damage=True, touches=True)       with one of the two False that half is the calculated one: what each is worth apart (gate (c))
+    OldWorld(settings)                                neuro/sim/world.py's World with the rules it had until step 5, and with Old for its character
+    Run(settings, world=OldWorld(settings))           a run of the bot in it
+    Old(name, buffs, damage=True, touches=True)       sheet.py's Sheet as it was until step 4; with one of the two False that half is the calculated one: what each is worth apart (step 4 (c))
 
 A mob's "HP" are the casts it takes, drawn from the character's recordings (tests/world/blows.json); a cast takes one of them at its first star, the second nothing; one cast in 38 does
 nothing. Of the touches 24 % hit, each for 1.15 x the kind's PADamage; 532 HP, 422 MP, a potion +100 HP or +200 MP."""
@@ -10,6 +11,8 @@ import json
 import math
 from pathlib import Path
 
+from neuro.sim import rules as R
+from neuro.sim import world as W
 from neuro.sim.sheet import Potion, Sheet, _kind
 
 BLOWS = Path(__file__).resolve().parents[2] / "tests" / "world" / "blows.json"
@@ -54,3 +57,73 @@ class Old(Sheet):
         if not self.old_touches:
             return super().touch(kind, r)
         return round(1.15 * float(_kind(kind).get("PADamage") or 1)) if r.random() < TOUCH_HITS else None
+
+
+COMES_SHARE, COME_S, COME_PAST_PX = 0.97, (0.7, 1.1, 1.6, 2.2, 3.0, 4.0), 60.0
+
+
+class OldWorld(W.World):
+    """A hit mob comes at us for a drawn time (kept in `gives_up`, as the moment it ends), turns 60 px past us, and then goes about on its own."""
+
+    def __init__(self, settings, luck=W.Luck, sheet=None, star_moments: bool = False):
+        c = settings.character
+        settings.star_moments = star_moments
+        super().__init__(settings, luck, sheet or Old(c.profile, c.buffs))
+
+    # ---- it comes at us
+    def _knock(self, m, t):
+        self.x(m, t)
+        if m.phase == W.COME and m.v:
+            m.way = 1 if m.v > 0 else -1
+        super()._knock(m, t)
+
+    def _after_us(self, m, t):
+        if m.comes.random() < COMES_SHARE and self.settings.mobs.follow:
+            m.gives_up = m.walk_until = t + R.HELD_S + m.comes.choice(COME_S)
+        if m.gives_up > t and not m.kind.flies:
+            m.turn_at = t + R.HELD_S
+            if m not in self._comers:
+                self._comers.append(m)
+
+    def _next_leg(self, m, t):
+        if m.phase == W.HELD and not m.kind.flies and t < m.gives_up:
+            m.since = m.fell = t                        # (its way: at the next grid step, `_come`; it was held: its x is still m.x)
+            m.phase, m.v, m.until, m.turn_at = W.COME, m.heading * m.kind.v, m.gives_up, t
+        elif m.phase == W.COME:
+            x = m.x + m.v * (t - m.since)
+            m.x, m.since = m.lo if x < m.lo else m.hi if x > m.hi else x, t
+            m.way, m.turn_at = 1 if m.v > 0 else -1, W.INF
+            m.phase, m.until, m.walk_until = W.WALK, t, t
+        else:
+            return super()._next_leg(m, t)
+        if m.until > t:
+            self._note(m, t)
+
+    def _come(self, t):
+        keep = []
+        for m in self._comers:
+            if m.phase == W.DYING:
+                continue
+            if t >= m.until or t >= m.turn_at:
+                x = self.x(m, t)
+                if m.phase == W.COME:
+                    self._turn(m, t, x)
+                elif t < m.gives_up:
+                    m.turn_at = m.until
+                else:
+                    continue
+            keep.append(m)
+        self._comers = keep
+
+    def _turn(self, m, t, x):
+        """Towards us, unless it is still walking through us, or was going past us when it was hit; and the first moment that can change."""
+        d = self.body.x - x
+        if abs(d) > COME_PAST_PX or not m.v:
+            v = m.kind.v if d > 0 else -m.kind.v
+            if v != m.v:
+                if m.v and m.turn_at != m.since:
+                    m.x, m.since = x, t
+                m.v = v
+                m.facing = 1 if v > 0 else -1
+        room = COME_PAST_PX + (d if m.v > 0 else -d)
+        m.turn_at = t + max(0.0, room - W.SLACK_PX) / (m.kind.v + self._fastest)

@@ -270,72 +270,114 @@ def test_a_flying_kind_drifts_round_its_point_and_hangs_while_it_is_held():
     assert (w.x(m, w.t), w.y(m, w.t)) == at and m.phase == W.HELD
     w.run(t + 0.7)
     w.x(m, w.t)
-    assert m.phase == W.FLY and m.v == drift                            # on with the drift it had ...
-    assert m.come_until <= t or m.until == m.come_until                 # ... for as long as one on the ground would come at us (today's rule)
+    assert m.phase == W.FLY and m.v == drift and not m.follows          # on with the drift it had (how a flying kind follows: NOT FOUND)
 
 
 # ---- a mob that was hit -----------------------------------------------------------------------------------------------------
-def test_a_mob_that_outlives_a_hit_slides_back_is_held_and_comes_at_us():
-    came = 0
-    for seed in range(1, 21):
-        w = world(seed=seed)
-        m = still(w, 150.0)
-        w.safe_until, x = 1e9, m.x
-        star(w, m)
-        w.run(0.55)
-        assert w.x(m, w.t) == pytest.approx(x + 19.0, abs=1e-6) and w.state().mobs[0].state == "hit"
-        w.run(1.25)
-        came += w.x(m, w.t) < x + 19.0 - 5.0
-    assert 17 <= came
-    w = world(mobs=Mobs(follow=False))
-    m = still(w, 150.0)
-    w.safe_until, x = 1e9, m.x
-    star(w, m)
-    w.run(5.0)
-    assert w.x(m, w.t) == pytest.approx(x + 19.0)
-
-
-def test_one_that_comes_walks_through_us_turns_60_px_past_and_gives_up():
-    w = world(seed=3)
-    m = still(w, 100.0)
-    w.safe_until = 1e9
-    while m.come_until < 3.5:                                           # (one of the long ones)
-        w = world(seed=w.seed + 1)
-        m = still(w, 100.0)
-        w.safe_until = 1e9
-        star(w, m)
-    far = []
-    t = 0.7
-    while t < m.come_until:
-        w.run(t)
-        far.append(w.x(m, t) - w.body.x)
-        t += 0.02
-    assert min(far) == pytest.approx(-60, abs=m.kind.v / 60 + 0.1)      # (it looks at the grid)
-    assert any(b > a for a, b in zip(far, far[1:]))
-    w.run(m.come_until + 0.02)
-    assert m.phase == W.WALK
-
-
-@pytest.mark.parametrize("dx, way, first", [(20.0, 1, 1), (-20.0, -1, -1), (20.0, -1, -1), (120.0, 1, -1), (-120.0, -1, 1), (20.0, 0, -1), (-20.0, 0, 1)])
-def test_after_the_hold_it_goes_on_the_way_it_had_while_we_are_near(dx, way, first):
-    """As today's simulator: within 60 px of us a mob that comes keeps the way it had before the hit, also away from us, until it is 60 px past; one that stood, or is farther, turns to us."""
-    w = world(seed=3)
+def hit_one(dx=150.0, seed=1, **kw):
+    """A world with one mob, hit now, on a floor with room for it."""
+    w = world(seed=seed, **kw)
     m = still(w, dx)
-    w.safe_until, m.come_until = 1e9, 0.0
-    m.v, m.way, m.hi, m.lo = way * m.kind.v, way, m.hi + 500, m.lo - 500
-    while m.come_until < 3.0:                                           # (one of the long ones)
-        m.comes = random.Random(m.comes.random())
-        m.hp, m.phase, m.v, m.x, m.since, m.until = 9, W.WALK, way * m.kind.v, w.body.x + dx, 0.0, 1e9
-        w._knock(m, 0.0)
-    star(w, m)                                                          # (hit again while it is held: the way of before counts)
-    w.run(R.HELD_S + 0.05)
-    a = w.x(m, w.t)
-    w.run(R.HELD_S + 0.15)
-    b = w.x(m, w.t)
-    assert m.phase == W.COME and b - a == pytest.approx(first * m.kind.v * 0.10, abs=0.02)
-    if (dx, way) == (20.0, 1):
-        w.run(R.HELD_S + 0.05 + 60.0 / m.kind.v)
-        assert w.x(m, w.t) < w.body.x + 62.0 and m.v < 0
+    m.lo, m.hi, w.safe_until = m.lo - 600, m.hi + 600, 1e9
+    star(w, m)
+    return w, m
+
+
+def stand_on(w, node):
+    f = w.map.terrain.floors[node]
+    x = (f.left + f.right) / 2
+    w.body.put(STAND, x, f.y(x), node=node)
+    w._copy = None
+
+
+def way_of(w, m) -> list:
+    """Its x from ours, 50 times a second for ten seconds after its hold."""
+    out = []
+    for i in range(500):
+        w.run(R.HELD_S + 0.02 + i / 50)
+        out.append(w.x(m, w.t) - w.body.x)
+    return out
+
+
+def test_a_mob_that_outlives_a_hit_slides_back_is_held_and_sets_out_to_our_side():
+    """docs/game_rules.md D1, D2: 93 of 100 to our side, at their own speed."""
+    came = 0
+    for seed in range(1, 201):
+        w, m = hit_one(seed=seed)
+        w.run(0.55)
+        x = w.x(m, w.t)
+        assert x == pytest.approx(w.body.x + 169.0, abs=1e-6) and w.state().mobs[0].state == "hit"
+        w.run(R.HELD_S + 0.5)
+        assert abs(w.x(m, w.t) - x) == pytest.approx(0.5 * m.kind.v, abs=1e-6)          # (from its hold's very end, though it looks at the grid)
+        came += w.x(m, w.t) < x
+    assert 200 * 0.93 - 11 <= came <= 200 * 0.93 + 11                                    # (three sd)
+    w, m = hit_one(mobs=Mobs(follow=False))
+    w.run(5.0)
+    assert w.x(m, w.t) == pytest.approx(w.body.x + 169.0) and not m.follows
+
+
+def test_it_walks_on_past_us_turns_only_from_80_px_off_and_comes_again_for_ever():
+    """D2: on our floor it never gives up."""
+    turns = []
+    for seed in range(1, 21):
+        w, m = hit_one(seed=seed)
+        far = way_of(w, m)
+        assert m.follows and m.phase == W.COME and min(far) < -R.TURN_PX + 1
+        passed = next(i for i, x in enumerate(far) if x < 0)
+        back = next(i for i in range(passed, 499) if far[i + 1] > far[i])
+        turns.append((back - passed) / 50)
+        assert far[back] <= -R.TURN_PX + m.kind.v / 50                                  # ... and 0.8 to 2.0 s after it has passed us, or when it is that far
+        assert 0.78 <= turns[-1] <= max(2.0, R.TURN_PX / m.kind.v) + 0.04
+    assert max(turns) - min(turns) > 0.6
+
+
+def test_at_its_floors_end_it_turns_about_goes_back_a_little_and_looks_for_us_again():
+    gone = []
+    for seed in range(1, 11):
+        w, m = hit_one(100.0, seed)
+        m.lo = w.body.x + 40.0                                                           # we are 40 px beyond its floor's end
+        far = way_of(w, m)
+        assert 40 <= min(far) <= 40 + m.kind.v / 50 and m.follows
+        end = next(i for i, x in enumerate(far) if x < 40 + m.kind.v / 50)
+        gone += [(far[i] - 40) / m.kind.v for i in range(end + 1, 499) if far[i - 1] < far[i] >= far[i + 1] and far[i] > 45]       # how long it went back each time
+    assert len(gone) > 30 and min(gone) >= R.BACK_S[0] - 0.03 and max(gone) <= R.BACK_S[1] + 0.03 and max(gone) - min(gone) > 0.4
+    w, m = hit_one(100.0)
+    m.lo = m.hi = m.x = w.body.x + 100.0                                                 # no room at all
+    w.run(5.0)
+    assert w.x(m, w.t) == w.body.x + 100.0
+
+
+def test_it_gives_up_1_to_12_s_after_we_left_its_floor_unless_we_come_back():
+    gave = []
+    other = next(n for n in world().map.terrain.floors if n != world().start)
+    for seed in range(1, 41):
+        w, m = hit_one(seed=seed)
+        w.run(2.0)
+        assert m.follows
+        stand_on(w, other)
+        t = 2.0
+        while m.follows and t < 20:
+            t += 0.05
+            w.run(t)
+        gave.append(t - 2.0)
+        assert m.phase == W.WALK and m.v == 0 and not w._comers                          # it stands first, then goes about as if never hit
+    assert min(gave) >= 0.99 and max(gave) <= 12.1 and max(gave) - min(gave) > 6
+    w, m = hit_one(seed=1)
+    for t in range(1, 41):                                                               # back on it for half a second out of every one
+        stand_on(w, other)
+        w.run(t + 0.5)
+        stand_on(w, w.start)
+        w.run(t + 1.0)
+    assert m.follows
+
+
+def test_a_later_hit_begins_its_following_anew():
+    w, m = hit_one(seed=2)
+    w.run(1.5)
+    star(w, m)
+    assert m.phase == W.SLIDE and m.follows and w._comers.count(m) == 1
+    w.run(1.5 + R.HELD_S + 0.5)
+    assert m.phase == W.COME and abs(m.v) == m.kind.v
 
 
 def test_a_dead_mob_lies_touches_nobody_is_no_target_and_is_gone():
@@ -775,13 +817,14 @@ def test_a_star_and_a_touch_say_where():
     s, s2 = told(w, "star")
     assert (s.x, s.y) == (s2.x, s2.y) == pytest.approx((w.body.x + 150.0, m.floor.y(w.body.x + 150.0)))
     n = len(told(w, "touch"))
-    m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at, w.safe_until = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0, 0.0
+    m.x, m.since, m.v, m.phase, m.until, m.follows, w._near_at, w.safe_until = w.body.x, w.t, 0.0, W.WALK, 1e9, False, 0.0, 0.0
     w.run(1.95)
     e = told(w, "touch")[n]
     assert (e.x, e.y) == pytest.approx((w.body.x, w.body.y), abs=30)
 
 
-def test_a_mob_tells_what_it_does_since_when_and_which_way_it_looks():
+def test_a_mob_tells_what_it_does_since_when_and_which_way_it_looks(monkeypatch):
+    monkeypatch.setattr(R, "WRONG_WAY", 0.0)
     """`since` is the beginning of a walk however often it turns; a hit mob looks the way it did; a standing one the way it walked."""
     w, seen = world(LINE1, seed=3, mobs=Mobs(hop=True)), {}
     does = set()
@@ -865,7 +908,7 @@ def test_by_default_a_run_goes_on_at_0_hp_as_in_todays_simulator():
     assert w.us().dead == math.inf
     n = len(told(w, "touch"))
     w.run(2.0)
-    m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0
+    m.x, m.since, m.v, m.phase, m.until, m.follows, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, False, 0.0
     w.run(6.0)
     assert len(told(w, "touch")) > n and not told(w, "back") and w.hp == 0
 
@@ -875,7 +918,7 @@ def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_every
     (d,) = told(w, "death")
     assert w.us().dead == d.t and not w.down
     w.mp = 5
-    m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0             # a mob stands on him
+    m.x, m.since, m.v, m.phase, m.until, m.follows, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, False, 0.0              # a mob stands on him
     w.key(1.0, "attack", True), w.key(1.1, "buff:Haste", True), w.key(1.2, "hp", True), w.key(1.3, "right", True)      # no key does anything
     w.run(d.t + 4.9)
     assert len(told(w, "touch")) == 1 and not told(w, "act") and w.hp == 0 and set(w.potions.values()) == {200}

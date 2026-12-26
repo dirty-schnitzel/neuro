@@ -99,10 +99,12 @@ def test_the_capacity_is_that_of_todays_simulator_on_every_map():
 def test_the_numbers_are_todays_simulators():
     import arena
     import arena_floors as AF
+    sys.path.append(str(REPO / "tools" / "sim"))
+    import old_rules as OR
     f = AF.Floors
     assert (R.ROUND_S, R.ROUND_S - R.FULL_LOOK_S, R.ROUND_S + R.FIRST_LATE_S, R.BLOCK_PX) == pytest.approx((AF.ROUND_S, AF.FULL_S, arena.ROUND_S, AF.BLOCK))
-    assert (R.COMES_SHARE, R.TOUCH_S) == (f.COMES, arena.TOUCH_S)
-    assert (R.KNOCK_S, R.HELD_S, R.COME_S, R.BUFF_LAG_S) == (AF.KNOCK_S, AF.HELD_S, AF.COME_S, arena.BUFF_LAG)
+    assert (OR.COMES_SHARE, R.TOUCH_S) == (f.COMES, arena.TOUCH_S)
+    assert (R.KNOCK_S, R.HELD_S, OR.COME_S, R.BUFF_LAG_S) == (AF.KNOCK_S, AF.HELD_S, AF.COME_S, arena.BUFF_LAG)
     assert R.GONE_S == pytest.approx(0.6 + f.DEAD_LOOK_S)
     assert json.loads((REPO / "neuro/sim/data/mob_legs.json").read_text(encoding="utf-8")) == AF._data("mob_legs")
 

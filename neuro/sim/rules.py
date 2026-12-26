@@ -54,10 +54,13 @@ def hop_height(u: float) -> float:
 # ---- a mob that was hit (D) -------------------------------------------------------------------------------------------------
 KNOCK_PX, KNOCK_S = 19.0, 0.2       # it slides back this far in this time (D1) ...
 HELD_S = 0.62                       # ... and stands this long from the hit
-COMES_SHARE = 0.97                  # then it comes at us (35 of 36) ...
-COME_S = (0.7, 1.1, 1.6, 2.2, 3.0, 4.0)     # ... for one of these times
-COME_PAST_PX = 60.0                 # it walks on through us until this far past
 GONE_S = 0.78                       # a dead mob is taken off this long after its death
+
+# how it follows us from then on (D2: 11 recordings, 1,800 stretches after a hit), at its own speed, for as long as we are on its floor
+WRONG_WAY = 0.07                    # this share sets out away from us
+TURN_S, TURN_PX = (0.8, 2.0), 80.0  # it walks on past us and turns this long after, but only from this far off
+BACK_S = (0.3, 0.9)                 # at its floor's end it goes back for so long before it looks for us again
+GIVES_UP_S = (1.0, 12.0)            # it gives up when we have been off its floor for so long
 
 
 # ---- a mob's body on us (B1) ------------------------------------------------------------------------------------------------

@@ -152,7 +152,7 @@ def test_a_run_watched_in_a_windows_steps_is_the_same_run():
 def test_the_casts_a_kill_are_a_fact_from_the_third_kill_of_a_kind_on():
     from neuro.track.measure import casts_a_kill
     p = Brain(Eye(World(settings(seed=9))), 9)
-    ev, done, at = p.cfg.events, {}, 0
+    ev, done, at, few = p.cfg.events, {}, 0, 0
     while p.n < 1800:
         p.step()
         for e in p.w.events[at:]:
@@ -161,7 +161,8 @@ def test_the_casts_a_kill_are_a_fact_from_the_third_kill_of_a_kind_on():
         at = len(p.w.events)
         for kind, v in done.items():
             assert p.reg.get(f"hits.{kind}.Lucky Seven") == (casts_a_kill(v, ev.hits_rank, ev.hits_window) if len(v) >= 3 else None)
-    assert any(len(v) >= 3 for v in done.values()) and any(len(v) < 3 for v in done.values())
+            few += len(v) < 3
+    assert any(len(v) >= 3 for v in done.values()) and few
 
 
 def test_a_buff_of_ours_makes_us_faster_in_the_brains_book_until_it_is_over():

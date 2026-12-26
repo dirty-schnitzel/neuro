@@ -103,11 +103,13 @@ def _legs() -> dict:
 
 class Mob:
     """x, since: where its present leg began; v: its speed on it (px/s, + = right); until: when it ends; phase: what it does.
-    way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; come_until: how long it comes at us;
-    turn_at: when it must look where we are; heading: the way it went before it was hit, 0: it stood. hp: what it has left of hp_max (under 0: it falls at its cast's last star), was: before the last cast that hit it, struck: the casts that hit it, by: the last of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there.
-    does, began, facing: what is told of it (`_note`)."""
-    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "heading", "hp", "hp_max", "was", "struck", "by", "drift", "home_y",
-                 "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
+    way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; heading: the way it went before it was hit, 0: it stood.
+    follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
+    (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
+    hp: what it has left of hp_max (under 0: it falls at its cast's last star), was: before the last cast that hit it, struck: the casts that hit it, by: the last of them.
+    up: px over its floor where it was hit in a hop, fell: when it was let go from there. does, began, facing: what is told of it (`_note`)."""
+    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
+                 "hp", "hp_max", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -177,7 +179,7 @@ class World:
         if self.start not in m.terrain.floors:
             raise ValueError(f"start = {self.start}: no floor of map {s.map}")
         self.lag = self.sheet.key_lag if s.delays.hand is None else s.delays.hand
-        self.comes_share = R.COMES_SHARE if s.mobs.follow else 0.0
+
         self._rise = RISE + (R.HOP_PX_S if any(k.hops for k in self.kinds.values()) else 0.0)
         self.legs = _legs()
         self.reset(s.seed)
@@ -204,7 +206,8 @@ class World:
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
         self.mobs: dict = {}
-        self.live, self._next_id, self._comers, self._casts = 0, 1, [], 0
+        self.live, self._next_id, self._casts = 0, 1, 0
+        self._comers, self._come_at, self._ours = [], 0.0, self.start           # the mobs that follow us, when the first of them has to look for us, and the floor we stood on when they did
         self._died_since, self._waiting = 0, False
         self._next_drop = INF if self.settings.drops.seconds is None else self.settings.drops.seconds
         self._round(0.0, R.FIRST_LATE_S)
@@ -248,7 +251,7 @@ class World:
             self._move(t)
             if self._hands and t >= self._hands[0][0]:
                 self._let_go()
-            if self._comers:
+            if self._comers and (t >= self._come_at or self.node != self._ours):
                 self._come(t)
             if t >= self._next_drop:
                 self._drop(t)
@@ -438,12 +441,10 @@ class World:
             self._kill(m, t, cast)
 
     def _knock(self, m: Mob, t: float) -> None:
-        """D1, D2: back, held, and then it comes at us."""
+        """D1, D2: back, held, and then it follows us."""
         x, up, y = self.x(m, t), self._up(m, t), self.y(m, t)
         if m.phase in (WALK, HOP, COME):
             m.heading = (m.v > 0) - (m.v < 0)
-        if m.phase == COME and m.v:
-            m.way = 1 if m.v > 0 else -1
         if m.kind.flies:                                # it only hangs where it is
             m.drift, m.still_y = m.v if m.phase == FLY else m.drift, y
             m.v, m.phase, m.until = 0.0, HELD, t + R.HELD_S
@@ -451,13 +452,16 @@ class World:
             m.up = up
             m.v, m.phase, m.until = (-1 if self.body.x > x else 1) * KNOCK, SLIDE, t + R.KNOCK_S
         m.x, m.since, m.hit_at = x, t, t
-        if m.comes.random() < self.comes_share:
-            m.come_until = m.walk_until = t + R.HELD_S + m.comes.choice(R.COME_S)
-        if m.come_until > t and not m.kind.flies:
-            m.turn_at = t + R.HELD_S
+        self._after_us(m, t)
+        self._note(m, t)
+
+    def _after_us(self, m: Mob, t: float) -> None:
+        """It will follow us when its hold is over. (How a flying kind does: NOT FOUND, D2.)"""
+        if self.settings.mobs.follow and not m.kind.flies:
+            m.follows, m.may_turn, m.turn_at = True, None, t + R.HELD_S
+            self._come_at = min(self._come_at, m.turn_at)
             if m not in self._comers:
                 self._comers.append(m)
-        self._note(m, t)
 
     def _kill(self, m: Mob, t: float, cast: int) -> None:
         x, m.still_y, m.up = self.x(m, t), self.y(m, t), self._up(m, t)
@@ -542,7 +546,8 @@ class World:
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
-        m.way, m.walk_until, m.come_until, m.turn_at, m.heading, m.drift = None, 0.0, 0.0, INF, 0, 0.0
+        m.way, m.walk_until, m.heading, m.drift = None, 0.0, 0, 0.0
+        m.follows, m.turn_at, m.towards, m.may_turn, m.back, m.left, m.gives_up = False, INF, False, None, 0.0, None, 0.0
         m.home_y, m.still_y, m.up, m.fell = y, y, 0.0, None
         m.born, m.hit_at, m.died = t, -INF, INF
         m.does, m.began, m.facing = DOES[m.phase], t, -1
@@ -601,15 +606,15 @@ class World:
             m.fell = t
             if m.kind.flies:                            # on with the drift it had
                 m.phase, m.v, m.until = FLY, m.drift, max(m.walk_until, t)
-            elif t < m.come_until:                      # (its way: at the next grid step, `_come`)
-                m.phase, m.v, m.until, m.turn_at = COME, m.heading * m.kind.v, m.come_until, t
+            elif m.follows:                             # (its way: at the next grid step, `_come`)
+                m.phase, m.v, m.until, m.turn_at = COME, 0.0, INF, t
             elif m.way is not None and m.walk_until > t:                        # one that does not come goes on with its walk
                 self._go(m, t)
             else:
                 m.phase, m.until, m.walk_until = WALK, t, t
-        elif was == COME:
-            m.way, m.turn_at = 1 if m.v > 0 else -1, INF
-            m.phase, m.until, m.walk_until = WALK, t, t
+        elif was == COME:                               # its floor's end: about, and it looks for us again when it has gone back some way
+            m.back, m.towards, m.turn_at = t + m.comes.uniform(*R.BACK_S), False, t
+            self._set_out(m, t, -1 if m.v > 0 else 1)
         if m.until > t:                                 # (one with no room to walk: the next leg follows at once)
             self._note(m, t)
 
@@ -642,34 +647,57 @@ class World:
 
     # ---- the mobs: at us ------------------------------------------------------------------------------------------------
     def _come(self, t: float) -> None:
-        """The mobs that come at us: which way, when that can have changed."""
-        keep = []
+        """The mobs that follow us: each looks for us when something can have changed for it, or when we stand on another floor."""
+        moved, self._ours = self._ours != self.node, self.node
         for m in self._comers:
-            if m.phase == DYING:
-                continue
-            if t >= m.until or t >= m.turn_at:
+            if m.follows and (moved or t >= m.turn_at or t >= m.until):
                 x = self.x(m, t)
                 if m.phase == COME:
-                    self._turn(m, t, x)
-                elif t < m.come_until:                  # held yet
+                    self._follow(m, t, x)
+                else:                                   # held yet, or in a hop
                     m.turn_at = m.until
-                else:
-                    continue
-            keep.append(m)
-        self._comers = keep
+        self._comers = [m for m in self._comers if m.follows and m.phase != DYING]
+        self._come_at = min((min(m.turn_at, m.until) for m in self._comers), default=INF)
 
-    def _turn(self, m: Mob, t: float, x: float) -> None:
-        """Towards us, unless it is still walking through us, or was going past us when it was hit; and the first moment that can change."""
-        d = self.body.x - x
-        if abs(d) > R.COME_PAST_PX or not m.v:
-            v = m.kind.v if d > 0 else -m.kind.v
-            if v != m.v:
-                if m.v and m.turn_at != m.since:        # (one just let go set off when its hold ended)
-                    m.x, m.since = x, t
-                m.v = v
-                m.facing = 1 if v > 0 else -1
-        room = R.COME_PAST_PX + (d if m.v > 0 else -d)
-        m.turn_at = t + max(0.0, room - SLACK_PX) / (m.kind.v + self._fastest)
+    def _follow(self, m: Mob, t: float, x: float) -> None:
+        """D2: to our side at its own speed and on past us, and some time later about; for ever on our floor, for a while when we have left it. And the first moment its way can change."""
+        d, r = self.body.x - x, m.comes
+        side = 1 if d > 0 else -1
+        if m.may_turn is None:                          # its hold has just ended: it set out then
+            way = -side if r.random() < R.WRONG_WAY else side
+            m.towards, m.back, m.left, m.may_turn, m.gives_up = way == side, 0.0, None, t + r.uniform(*R.TURN_S), r.uniform(*R.GIVES_UP_S)
+            self._set_out(m, m.since, way)
+        if self.node == m.node:
+            m.left = None
+        elif m.left is None:
+            m.left = t
+        elif t >= m.left + m.gives_up:
+            m.follows, m.x, m.since = False, x, t
+            self._leg(m, t, 0)
+            return self._note(m, t)
+        closes = m.kind.v + self._fastest               # px/s: no faster do we pass each other
+        soon, far = abs(d) / closes, abs(d)
+        if m.v * side > 0:
+            m.towards = True
+        else:
+            if m.towards:                               # it has passed us
+                m.towards, m.may_turn = False, t + r.uniform(*R.TURN_S)
+            if t >= m.back if m.back else t >= m.may_turn and far >= R.TURN_PX:
+                m.x, m.towards = x, True
+                self._set_out(m, t, side)
+            else:
+                soon = min(soon, m.back - t if m.back else max(m.may_turn - t, (R.TURN_PX - far) / closes))
+        if t >= m.back:
+            m.back = 0.0
+        if m.left is not None:
+            soon = min(soon, m.left + m.gives_up - t)
+        m.turn_at = t + max(0.0, soon)
+
+    def _set_out(self, m: Mob, t: float, way: int) -> None:
+        """It walks that way after us from now, to its floor's end."""
+        m.since, m.v = t, way * m.kind.v
+        m.until = t + ((m.hi if way > 0 else m.lo) - m.x) / m.v if m.v and m.hi > m.lo else INF
+        self._note(m, t)
 
     def _touches(self, t: float) -> None:
         """A living mob's body on us (B1); and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
