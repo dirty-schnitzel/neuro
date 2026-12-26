@@ -605,3 +605,17 @@ def test_the_look_of_every_offered_character_is_there():
     for who in offer["characters"]:
         assert Figure(look_of(who)["ids"]).frame("stand1", "0").px.any()
     assert set(offer["characters"]) == {"Beeperz", "Neuralz", "JenkinsJob2"}
+
+
+def test_dark_sight_makes_us_fainter():
+    w = world(10003061, "Beeperz", fill=0)
+    s, a = Show(w), art(w)
+    s.run(0.5)
+    faint = lambda c: [q for q in c if q[0] == "s" and q[4] == 0.5]             # noqa: E731
+    assert not faint(a.compose(s))
+    s.key(1.0, "hide", True)
+    s.run(1.5)
+    assert w.hidden and len(faint(a.compose(s))) == 1
+    s.key(3.0, "hide", False), s.key(3.1, "hide", True)
+    s.run(3.2)
+    assert not faint(a.compose(s))

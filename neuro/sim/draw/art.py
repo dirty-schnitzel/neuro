@@ -264,7 +264,7 @@ class Art:
         self.hit = [self._one(c) for c in _numbered(of(world.sheet.attack).get("hit", {}).get("0", {}))]
         arc = tree(f"Afterimage/{prof.weapon_type}")["0"]       # the light a swing leaves: the last picture of each
         self.arc = {a: next(self._both(picture(c["$c"][2]), *c["origin"]) for q in arc[a].values() if isinstance(q, dict) for c in _numbered(q)[-1:]) for a in SWINGS if a in arc}
-        self.buff, self.buff_pose = {}, {}
+        self.buff, self.buff_pose, self.hide = {}, {}, None if world.sheet.hide is None else world.sheet.hide[0]
         for name in world.sheet.buffs:
             t = of(name)
             fr = _numbered(t.get("effect") or {})
@@ -411,7 +411,7 @@ class Art:
             q = self.arc[a][way]
             out.append(("s", q[0], X - q[1], Y - q[2], EFFECTS * (1 - arc / 0.2)))
         dark = t - us.hurt_at < R.TOUCH_S and int(t / BLINK_S) % 2
-        out.append(("s", self.dark[sp] if dark else sp, X - ox, Y - oy, HIDDEN if show.w.hidden else 1.0))
+        out.append(("s", self.dark[sp] if dark else sp, X - ox, Y - oy, HIDDEN if self.hide in us.buffs else 1.0))
         for act in show.acts:
             fr = self.buff.get(act.name)
             if fr is not None and 0 <= t - act.t < fr[1][-1]:
