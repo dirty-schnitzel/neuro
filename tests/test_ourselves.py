@@ -264,10 +264,27 @@ def test_nearly_equal_fits_the_one_our_motion_says():
 
 def test_learning_slows_down_when_there_is_nothing_new():
     o, t, x = known()                                      # one pose, seen many times
-    a, b = o.c.learn_s
+    a, b, _ = o.c.learn_s
     assert not o.due(o.next_t - 0.01, tag_at(x, 500)) and o.next_t - o.learned_t == pytest.approx(b)
     o.learn(view(draw(x, 500, OTHER)), t, tag_at(x, 500), C)
     assert o.next_t - t == pytest.approx(a)                # a new pose: again soon
+
+
+def test_what_we_look_like_is_learned_at_the_start_then_a_look_every_few_seconds():
+    """Our gear does not change in a hunt: after the first `learn_first` looks (the first minute of play) only what comes late is still learned,
+    the first ladder in minute three. Counted in looks learned from: a start behind the grass uses none of them up."""
+    o, t, x = known()
+    late = o.c.learn_s[2]
+    assert late >= 2 and o.law.n < o.c.learn_first
+    t += 300                                               # five minutes unseen: still at the start
+    o.learn(view(draw(x, 500)), t, tag_at(x, 500), C)
+    assert o.next_t - t < 1
+    o.law.n = o.c.learn_first
+    for body, x in ((STAND, 700), (OTHER, 740), (OTHER, 780), (OTHER, 820)):     # (a new pose is no hurry either)
+        t = o.next_t
+        o.learn(view(draw(x, 500, body)), t, tag_at(x, 500), C)
+        assert o.next_t - t == pytest.approx(late) and not o.due(t + late - 0.1, tag_at(x, 500)) and o.due(t + late, tag_at(x, 500))
+    assert sum(p.good for p in o.pictures.all) == 2        # the late pose is known now
 
 
 def test_a_weak_likeness_without_the_tags_own_values_is_no_place():

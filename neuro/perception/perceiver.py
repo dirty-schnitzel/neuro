@@ -298,12 +298,12 @@ class Perceiver:
         return (sum(h) * 2 > len(h)) if h else None
 
     # ---- the CPU readers (2.9b): pure, run on `self.readers` while the GPU works
-    def _read_self(self, frame, near, minimap):
-        """The frame's grey and our tag's near search around `near` (None: not searched) -> (gray, tag or None)."""
+    def _read_self(self, frame, near, minimap, radius=220):
+        """The frame's grey and our tag's near search `radius` around `near` (None: not searched) -> (gray, tag or None)."""
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         me = None
         if near is not None:
-            me = find_self(frame, self.tpl, near=near, min_score=self.cfg.perception.self_near_score, gray=gray,
+            me = find_self(frame, self.tpl, near=near, radius=radius, min_score=self.cfg.perception.self_near_score, gray=gray,
                            minimap=minimap, chat=True)
         return gray, me
 
@@ -327,7 +327,7 @@ class Perceiver:
         self.keys = keys
         obs = Observation(t=t)
         f = self.facts = FrameFacts(t=t)                    # what this frame shows (facts.py); obs = facts + memory
-        self.last_t = t
+        near_r, self.last_t = self._near_radius(t), t
         self.parts, self._t0 = {}, time.perf_counter()      # ms per part of this frame (ticks timings.parts)
         # step 2.9b: the frame goes to the GPU first, then the CPU readers start on their threads (the frame's grey +
         # our tag's near search / the HUD text + quickslots / players' tags) while this thread runs the GPU work.
@@ -338,7 +338,7 @@ class Perceiver:
         if self.dev is not None:
             self.frame_u8 = self._upload(frame)
         mm = self.minimap
-        rd_self = self.readers.submit(self._read_self, frame, self.me_near, mm)
+        rd_self = self.readers.submit(self._read_self, frame, self.me_near, mm, near_r)
         rd_hud = self.readers.submit(self._read_hud, frame, cursor)
         tags = self.readers.submit(self._find_tags, frame, mm) if self.world is not None else None
         self._pending = [x for x in (rd_self, rd_hud, tags) if x is not None]
@@ -396,6 +396,13 @@ class Perceiver:
             self.me_near = (at[0] - obs.scene_cam[0], at[1] - obs.scene_cam[1])
             self.me_src, self.me_t = "dot", t
         return obs
+
+    def _near_radius(self, t) -> int:
+        """How far around `me_near` our tag is looked for (config `near_look`): near only while the LAST look knew our place, by the tag or by
+        what is visible of it, and is not long ago (0.7 ms less than the far one)."""
+        r, s = self.cfg.hidden.near_look
+        known = self.ourselves is not None and self.me_src in ("tag", "part") and self.me_t == self.last_t and 0 <= t - self.me_t <= s
+        return r if known else 220
 
     def _wide_due(self, t) -> bool:
         """The tag is not where we looked: look over the whole screen now? Not while the last look knew where we are, by the tag or by

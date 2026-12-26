@@ -157,7 +157,11 @@ class Hidden:
     places: int = 5                 # the body's best places looked at in full
     sample: int = 56                # pixels of each picture for the first look over all places
     body: tuple = (136, 104)        # px: the body's window above the tag (a throw moves the body 25 px beside its tag)
-    learn_s: tuple = (0.1, 0.4)     # s: an exact look is learned from at most this often, and this often while the pose is well known ...
+    near_look: tuple = (90, 0.07)   # px, s: the whole tag is looked for this far around a place at most this old, 220 px around any other (it
+                                    # moves 26 px a look at most: 276,744 pairs of looks; 90 px reach 62, for a third of the time)
+    learn_s: tuple = (0.1, 0.4, 5.0)    # s: an exact look is learned from at most this often, this often while the pose is well known, and
+                                    # this often after the first `learn_first` looks (a minute of play: our gear does not change in a hunt)
+    learn_first: int = 300
     learn_score: float = 0.8        # ... with this score (selfpos.find_self) at least
     same: tuple = (0.8, 0.6)        # a look is a picture known already: this share of the picture seen, this share of the look's body in it
     pictures: int = 80              # pictures kept, the unproven among them

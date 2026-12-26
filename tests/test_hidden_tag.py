@@ -95,6 +95,38 @@ def test_when_the_whole_screen_is_looked_over():
         assert per._wide_due(t) == due, (src, t)
 
 
+def test_the_near_look_is_narrow_only_while_the_last_look_knew_our_place():
+    per = _bare()
+    r, s = per.cfg.hidden.near_look
+    per.me_near = (500.0, 400.0)
+    for own, src, me_t, last, t, want in ((None, "tag", 5.0, 5.0, 5.03, 220),            # no map: as before
+                                          (object(), None, -1e9, 5.0, 5.03, 220),
+                                          (object(), "tag", 5.0, 5.0, 5.03, r), (object(), "part", 5.0, 5.0, 5.03, r),
+                                          (object(), "dot", 5.0, 5.0, 5.03, 220),        # the minimap's place: 45 px off or more
+                                          (object(), "tag", 5.0, 5.03, 5.06, 220),       # missed on the last look
+                                          (object(), "tag", 5.0, 5.0, 5.0 + s + 0.01, 220), (object(), "tag", 5.0, 5.0, 4.0, 220)):
+        per.ourselves, per.me_src, per.me_t, per.last_t = own, src, me_t, last
+        assert per._near_radius(t) == want, (src, me_t, last, t)
+
+
+def test_a_tag_out_of_the_narrow_looks_reach_is_read_on_the_next_look():
+    per = _bare()
+    per.ourselves = object()
+    f = cv2.resize(np.random.default_rng(1).integers(60, 150, (77, 137, 3), dtype=np.uint8), (1366, 768), interpolation=cv2.INTER_NEAREST)
+    h, w = per.tpl.shape
+
+    def look(x, t):
+        g = f.copy()
+        g[400:400 + h, x:x + w] = per.tpl[..., None]
+        per.observe(g, t)
+        return per.facts.tag and per.facts.tag[:2]
+    per.me_near = (520.0, 400.0)
+    assert look(500, 1.0) == (500, 400) and per.me_src == "tag"
+    assert look(530, 1.033) == (530, 400)                                  # 30 px in a look: faster than we ever move
+    assert look(680, 1.066) is None                                        # 150 px: a teleport
+    assert look(680, 1.1) == (680, 400)
+
+
 def test_an_error_in_it_ends_it_not_the_hunt(capsys):
     per = _bare()
     per.ourselves = object()

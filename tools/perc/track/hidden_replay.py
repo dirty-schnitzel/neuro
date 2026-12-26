@@ -122,7 +122,7 @@ def one(s, chunk, cover=False):
         per.given, t, tag = r["C"], r["t"], r["tag"]
         if tag is not None and r["C"] is not None and not own.due(t, tag) and per.me_src is not None:
             own.exact(t, tag, r["C"], r["map_pos"])                  # read whole and nothing to learn: as the kept replay read it
-            per.me_near, per.me_src, per.me_t = (tag[0] + tag[2] / 2, tag[1]), "tag", t
+            per.me_near, per.me_src, per.me_t, per.last_t = (tag[0] + tag[2] / 2, tag[1]), "tag", t, t
             row = (k, tag, None, "kept", None, None)
         else:
             per.v = None                                              # (`--cover`: this look's own view, or none)
