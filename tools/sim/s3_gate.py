@@ -140,7 +140,7 @@ def gate_a(a) -> None:
             table.append({"cell": cell, "rep": rep, **r})
             print(f"{cell:5}{rep!s:4} n {r['runs']} " + " | ".join(f"{k} {r[k]['today']} -> {r[k]['new']} ({r[k]['new'] - r[k]['today']:+.2f} +- {r[k]['se']}, z {r[k]['z']:+.2f}"
                                                                  f"{'!' if abs(r[k]['z']) > LIMIT and k in GATED else ''})" for k in (*GATED, "exp")))
-        for i, e in enumerate(("today", "new")):
+        for i, e in enumerate(("today", engine)):
             q = [r for rep in range(3) for r in rows(cell, e, rep).values()]
             print(f"      {e}: errors {sum(r['error'] is not None for r in q)}, stops {sum(r.get('stop') is not None for r in q)}, stuck {sum(bool(r.get('stuck')) for r in q)}, "
                   f"fell {sum(r.get('fell') is not None for r in q)}, a key down at the end {sum(bool(r.get('down')) for r in q)}")

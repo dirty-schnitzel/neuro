@@ -589,7 +589,7 @@ def test_the_status_line_shows_hp_mp_exp_and_the_buffs():
     s.run(1.0)
     w.hp, w.exp = 77, 1234
     text = " ".join(lines(s))
-    assert "77 / 1232" in text and "1,234" in text and "Haste" in text and "kills 0" in text
+    assert "77 / 1232" in text and "1,234" in text and "Haste" in text and "kills 0" in text and "Meat 200" in text and "Blue Potion 200" in text
     Panel().get(s)
     w = world(HG2, "Neuralz")
     s = Show(w)

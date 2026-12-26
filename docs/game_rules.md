@@ -286,6 +286,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   0.08. Our EVA = floor(LUK / 3) + floor(DEX / 6) + 5 + gear. (v83, replaced: HC has no avoid roll; CO reads -1
   from the client as a miss, `TakeDamageHandler.java:191`.) Whether touch damage uses this check or only attacks
   do: MW does not say.
+- **Both checked on touches** (PLAN-simulator, evidence T; `tools/sim/s4_gate.py b`): the damage of 468 of 470 hits is inside the calculated
+  least and most (23 pairs of character and kind); the share that hits is inside the recorded 95 % interval for each of the ten pairs with 30
+  touches or more. So touch damage uses the check. HP and MP at their most (`docs/meowdb.md` 10, + gear): exact at levels 13, 14, 15, 33, 34.
 - MW also lists each pose's body box per mob (a knocked-back or attacking mob's box is often far taller / wider than
   standing), one box per frame - the same thing as the client's frame `lt` / `rb` above, which we have (not
   compared box by box; `docs/meowdb.md` section 6).
@@ -773,7 +776,14 @@ Attack Power from buffs (0 without).
   exp((a - `eva`) / 12)); a hit when a x uniform(1 - f, 1 + f) >= `eva`, so with q = `eva` / a: P(hit) = 1 when q
   <= 1 - f, 0 when q >= 1 + f, else (1 + f - q) / (2f); always a hit when a - `eva` >= 25 + L x (15 + 0.5 x our
   level). A warrior's ACC = floor((1.2 DEX + 2 x level + 0.6 LUK) / 2.5 + 10) + gear + Precise Strikes' `accX`.
-- Whether `PDDamage` (our mob.json) is MW's "DEF": by the name, yes; not checked.
+- **Checked for a claw's Lucky Seven on our footage** (PLAN-simulator, evidence N; 7,180 stars, 3 characters, `tools/sim/s4_gate.py a`): the
+  formula with `PDDamage` as DEF gives the mean hit of every kind within 3 %; W 3.0, M 0.5; Claw Mastery's `x` is Attack Power; a critical's
+  chance is 5 % + the gear's `incCRT`, x 1.2; made whole to the NEAREST (cut or up fits far worse: `n_round.py`). The two stars of a cast draw
+  damage and critical apart. A mob dies when the sum reaches maxHP and falls at the second star's number, also when the first was enough.
+- **`fixedDamage`** (Delinquent Rudolph: 25): every star takes exactly that, whoever throws it (footage; three kinds have the field).
+- **A thief's ACC** = floor((1.2 DEX + 2 x level + 0.6 LUK) / 4 + 15) + gear + Nimble Body's `accX` (MW, `docs/meowdb.md`'s appendix). No star of
+  the 7,180 missed, and the rule foretells none there; a mob above our level was never thrown at: the level gap's factor and a miss are MW's word only.
+- **The points of a thrower** (the user, 2026-12-26): DEX to 5 x floor(level / 5), STR and INT 4, the rest LUK; the four add up to 20 + 5 x level.
 
 **v83 (replaced), kept as the source it was:**
 - **Our range (HC):** max = (STR x 5.0 + DEX) x weapon attack / 100; min = (STR x 5.0 x 0.9 x mastery + DEX) x
@@ -947,9 +957,9 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
 ## I. Potions and recovery
 
 - **What a potion restores (CO):** from the item's `spec` in `Item.wz`: `hp`, `mp` (points), `hpR`, `mpR`
-  (percent of the maximum), `time` for buffs (`server/StatEffect.java:241-245`). **Our export does not hold
-  `spec`** (`Item\items.json` has name, kind and picture only), and which potions are on the keys is not in any
-  file (question 18). Improved HP Recovery (1000000) "boosts HP recovery from items" by its `y` - the formula is
+  (percent of the maximum), `time` for buffs (`server/StatEffect.java:241-245`). Classic World's own are in
+  `assets/mcw/equips.json`, `potions` (Red Potion 100 HP, Meat 160, Lemon 150 MP, Blue Potion 200 MP: the steps seen on our footage); which are on
+  the keys: a profile's `[potions]`. Improved HP Recovery (1000000) "boosts HP recovery from items" by its `y` - the formula is
   NOT FOUND.
 - **Natural recovery:** it is computed by the client, which reports "I healed N" to the server; CO only limits
   it: not more often than every 1.5 s, and HP at most 77 x the map's `recovery` x 1.5 per report

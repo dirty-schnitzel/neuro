@@ -120,7 +120,7 @@ def lines(show: Show) -> list:
     u, t = show.w.us(), max(show.t, 1e-6)
     buffs = [f"{n} {v - show.t:.0f} s" if v < 1e9 else n for n, v in u.buffs.items()] + [f"({n} in {v - show.t:.0f} s)" for n, v in u.ready.items() if n not in u.buffs]
     return [f"HP  {u.hp} / {u.hp_max}", f"MP  {u.mp} / {u.mp_max}", f"EXP {u.exp:,}    kills {show.kills}    {u.exp / t * 3600:,.0f} EXP an hour    {int(t // 60)}:{int(t % 60):02d}",
-            "    ".join(buffs) or "no buffs", "  ".join(f"{k.upper()} potions {n}" for k, n in u.potions.items())]
+            "    ".join(buffs) or "no buffs", "    ".join(f"{show.w.sheet.potions[k].name} {n}" for k, n in u.potions.items())]
 
 
 class Panel:
