@@ -21,7 +21,7 @@ class Wrong(ValueError):
 @dataclass
 class Character:
     profile: str                                                # a profile's name: "Neuralz", "recorded/Beeperz-2026-12-22"
-    changes: dict = field(default_factory=dict)                 # level, points, gear, stars, skills, potions: read from step 4 on, refused until then
+    changes: dict = field(default_factory=dict)                 # level, points, weapon, gear, stars, skills, potions: sheet.py says how each is written
     buffs: list = field(default_factory=list)                   # the buffs that run all the time, by their names
 
 

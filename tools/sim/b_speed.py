@@ -52,8 +52,11 @@ def make(cell: str, seed: int, engine: str = "today", **more):
         return Floors(who, seed=seed, **kw)
     from neuro.sim.run import Run
     from neuro.sim.settings import Character, Player, Settings
-    options = {"tune": kw["tune"]} if kw.get("tune") else {}
-    return Run(Settings(kw["map_id"], Character(who, buffs=list(kw.get("active", ()))), fill=kw.get("cap"), seed=seed, player=Player("brain", options)))
+    options, buffs, sheet = {"tune": kw["tune"]} if kw.get("tune") else {}, list(kw.get("active", ())), None
+    if engine != "new":                 # "old": the new engine with the rules it had until step 4; "damage", "touches": that half of them calculated
+        from old_rules import Old
+        sheet = Old(who, buffs, damage=engine != "damage", touches=engine != "touches")
+    return Run(Settings(kw["map_id"], Character(who, buffs=buffs), fill=kw.get("cap"), seed=seed, player=Player("brain", options)), sheet=sheet)
 
 
 class Split:
@@ -127,7 +130,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--procs", type=int, default=1)
     ap.add_argument("--pin", action="store_true")
-    ap.add_argument("--engine", choices=["today", "new"], default="today")
+    ap.add_argument("--engine", choices=["today", "new", "old", "damage", "touches"], default="today")
     ap.add_argument("--worker", type=int, default=None, help=argparse.SUPPRESS)
     a = ap.parse_args()
     if a.mode == "split" and a.engine != "today":

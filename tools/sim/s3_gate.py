@@ -13,7 +13,7 @@ checkout. No game, no GPU; workers at idle priority, none while a live hunt or r
     python tools/sim/s3_gate.py watch [CELL ...] [--at 1 16] [--pictures 3600]  the bot in the window, off screen, 60 pictures a second in real time: ms a picture, the speed reached
                                                                                -> s3/watch.jsonl
 
-ENGINE: today, new. A repetition has seeds of its own (0: from 1, 1: from 41 or 49, 2: from 81 or 97); a seed is the brain's luck in both engines and the world's in each."""
+ENGINE: today, new; since step 4 also old = the new engine with the rules it had until then (old_rules.py): that one is held against today's (`a old`). A repetition has seeds of its own (0: from 1, 1: from 41 or 49, 2: from 81 or 97); a seed is the brain's luck in both engines and the world's in each."""
 import argparse
 import json
 import math
@@ -73,7 +73,7 @@ def one(what: str, engine: str, seed: int, rep: int) -> dict:
                 "touches": len(r.touches), "hits": r.hits_taken, **{k: f[k] for k in ("stuck", "stop", "fell", "died", "late_stop", "L", "failed_twice")}, "down": r.let_go()}
         if h:
             row["exam"] = read(r, engine, OUT / "runs" / f"{what}_{engine}_{seed}" if seed <= rep * 48 + KEPT else None)
-    if engine == "new":
+    if engine != "today":
         r.close()
     return row
 
@@ -82,7 +82,7 @@ def read(r, engine: str, keep: Path | None) -> dict:
     """A run read as a hunt: today's by sim_exam's own writer, the new one's by its own folder."""
     d = Path(tempfile.mkdtemp(prefix="simulated_"))
     try:
-        (r.save if engine == "new" else lambda f: EX.write(r, f))(d / "hunt")
+        (r.save if engine != "today" else lambda f: EX.write(r, f))(d / "hunt")
         if keep:
             keep.parent.mkdir(parents=True, exist_ok=True)
             shutil.make_archive(str(keep), "zip", d / "hunt")
@@ -129,9 +129,9 @@ def compare(old: list, new: list) -> dict:
 
 
 def gate_a(a) -> None:
-    table, by = [], {}
+    table, by, engine = [], {}, (a.args or ["new"])[0]
     for cell in SP.CELLS:
-        sets = {rep: [[r for r in rows(cell, e, rep).values() if r["error"] is None] for e in ("today", "new")] for rep in range(3)}
+        sets = {rep: [[r for r in rows(cell, e, rep).values() if r["error"] is None] for e in ("today", engine)] for rep in range(3)}
         sets = {k: v for k, v in sets.items() if min(map(len, v)) > 1}
         if len(sets) > 1:
             sets["all"] = [sum((v[i] for v in sets.values()), []) for i in (0, 1)]

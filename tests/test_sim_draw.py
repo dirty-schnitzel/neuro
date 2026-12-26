@@ -17,6 +17,7 @@ from neuro.sim.draw import build
 from neuro.sim.events import Star
 from neuro.sim.luck import Luck
 from neuro.sim.settings import Character, Mobs, Settings, Spawning
+from neuro.sim.sheet import Sheet
 from neuro.sim.world import World
 
 HG2, LINE1, ANT4 = 10001011, 10003061, 10005063
@@ -26,6 +27,7 @@ from neuro.scene import ROOT as SCENES
 from neuro.sim.draw import art as A
 from neuro.sim.draw.figure import Figure, look_of
 from neuro.sim.draw.show import Show
+from test_sim_world import simple
 
 QT = QApplication.instance() or QApplication([])
 CELLS = [(HG2, "Neuralz"), (LINE1, "Beeperz"), (ANT4, "JenkinsJob2")]
@@ -50,10 +52,15 @@ def one(w, dx=200.0, casts=9):
     f = w.map.terrain.floors[w.node]
     m.node, m.floor, m.lo, m.hi = w.node, f, f.left + 20, f.right - 20
     m.x, m.since, m.v, m.phase, m.way, m.until, m.walk_until = w.body.x + dx, w.t, 0.0, W.WALK, 0, 1e9, 1e9
-    m.casts = m.left = casts
+    m.hp = m.hp_max = m.was = casts
+    simple(w)
     m.does, m.began, m.facing = "stand", w.t, -1
     w.safe_until = 1e9
     return m
+
+
+def stars(a) -> list:
+    return [q[0] for v in a.star.values() for q in v]
 
 
 def drawn(a, cmds, which) -> list:
@@ -166,9 +173,21 @@ def test_what_another_item_covers_is_not_drawn():
 
 
 def test_a_recorded_characters_look_is_the_characters_and_an_unknown_one_is_refused():
-    assert look_of("recorded/Beeperz-2026-12-22") == look_of("Beeperz")
-    with pytest.raises(LookupError, match="Nobody"):
-        look_of("Nobody")
+    assert look_of("recorded/Beeperz-2026-12-22") == look_of("Beeperz") and not look_of("Beeperz")["not shown"]
+    with pytest.raises(LookupError, match="no .look."):
+        look_of("recorded/Beeperz-2026-11-26")
+
+
+def test_a_changed_claw_or_cap_is_seen_and_what_a_cash_piece_covers_is_not():
+    """The pictures there are, are those of the three characters' own things (assets/look): the others are named."""
+    own = look_of("Neuralz")["ids"]
+    q = look_of(Sheet("Neuralz", {"weapon": "Steel Titans"}))
+    assert set(q["ids"]) == set(own) - {"01472022"} | {"01472001"} and not q["not shown"]
+    assert set(look_of(Sheet("Neuralz", {"gear": {"worn": ["Undershirt", "Blue Jean Shorts", "Leather Sandals"]}}))["ids"]) == set(own) - {"01002000"}
+    q = look_of(Sheet("Beeperz", {"gear": {"worn": ["Brown Skullcap", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]}}))
+    assert q == {"ids": look_of("Beeperz")["ids"], "not shown": []}                                          # (his mask covers the cap)
+    q = look_of(Sheet("Neuralz", {"weapon": "Meba"}))
+    assert q["ids"] == own and q["not shown"] == ["01472007"] or "01472007" in q["ids"]
 
 
 @pytest.mark.parametrize("who, plate", [("Beeperz", (3, 52, 1)), ("Neuralz", (4, 50, 1)), ("JenkinsJob2", (2, 76, 0))])
@@ -281,9 +300,7 @@ def test_a_mob_is_drawn_as_what_it_does():
     assert drawn(a, a.compose(s), sees("move", 1))
     m.does = "hop"
     assert drawn(a, a.compose(s), sees("jump", 1))
-    w._star(w.t, m, 1, (w.t, w.t + 0.12), 1)
-    if not m.hit_at == w.t:                                             # (a star in 38 does nothing)
-        w._star(w.t, m, 1, (w.t, w.t + 0.12), 1)
+    w._star(w.t, m, 1, None, (w.t, w.t + 0.12), None, 1)
     s.run(0.21)
     c = a.compose(s)
     assert drawn(a, c, sees("hit1", 1)) and drawn(a, c, a.meters)
@@ -304,7 +321,7 @@ def test_the_meter_over_a_mob_we_hit_is_the_clients():
     s, a = Show(w), art(w)
     m = one(w, 200.0, casts=4)
     s.run(0.1)
-    m.left, m.hit_at = 1, w.t
+    m.hp, m.hit_at = 1, w.t
     p, seen = Painter(a), []
     for dt in (0.0, 1.0, 2.1):
         s.run(0.1 + dt)
@@ -446,7 +463,7 @@ def test_two_stars_fly_from_the_hand_to_the_mob():
     one(w, 250.0)
     s.key(1.0, "attack", True), s.key(1.05, "attack", False)
     s.run(1.3)
-    assert not drawn(a, a.compose(s), [q[0] for q in a.star])
+    assert not drawn(a, a.compose(s), stars(a))
     s.run(2.6)
     (r,) = [e for e in w.events if e.what == "release"]
     seen = {}
@@ -457,7 +474,7 @@ def test_two_stars_fly_from_the_hand_to_the_mob():
     for i in range(400):
         t = 1.2 + i / 400
         s2.run(t)
-        seen[t] = drawn(a, a.compose(s2), [q[0] for q in a.star])
+        seen[t] = drawn(a, a.compose(s2), stars(a))
     n = {t: len(v) for t, v in seen.items()}
     first, last = min(t for t in n if n[t]), max(t for t in n if n[t])
     assert first == pytest.approx(max(r.t, math.ceil(r.t * 60) / 60), abs=0.02) and last == pytest.approx(r.lands[1], abs=0.005) and max(n.values()) == 2
@@ -474,7 +491,7 @@ def test_a_throw_at_nobody_flies_to_the_bands_end():
     xs = []
     for i in range(120):
         s.run(1.0 + i / 100)
-        xs += [c[2] + s.view()[0] for c in drawn(a, a.compose(s), [q[0] for q in a.star])]
+        xs += [c[2] + s.view()[0] for c in drawn(a, a.compose(s), stars(a))]
     assert xs and w.body.x + w.now.band[1] - 90 < max(xs) < w.body.x + w.now.band[1] + 10
 
 
@@ -493,9 +510,8 @@ def test_a_number_told_is_drawn_and_none_is_made_up():
     w.events.append(Star(1.0, 1, m.id, 1, True, m.x, 300.0))            # (a star that does nothing: MISS)
     s.run(w.t + 1e-6)
     assert len(drawn(a, a.compose(s), [a.miss["red"][0]])) == 1 and not drawn(a, a.compose(s), red + cri)
-    w._touch_luck = Luck(1).of("x")
-    for u, book, n in ((0.0, violet, len(str(m.kind.damage))), (0.99, [a.miss["violet"][0]], 1)):
-        w._touch_luck.random = lambda u=u: u
+    for takes, book, n in ((123, violet, 3), (None, [a.miss["violet"][0]], 1)):
+        w.sheet.touch = lambda kind, r, takes=takes: takes
         s.numbers.clear()
         w.hp = 500
         w._touch(w.t, m)
@@ -573,7 +589,7 @@ def test_the_status_line_shows_hp_mp_exp_and_the_buffs():
     s.run(1.0)
     w.hp, w.exp = 77, 1234
     text = " ".join(lines(s))
-    assert "77 / 532" in text and "1,234" in text and "Haste" in text and "kills 0" in text
+    assert "77 / 1232" in text and "1,234" in text and "Haste" in text and "kills 0" in text
     Panel().get(s)
     w = world(HG2, "Neuralz")
     s = Show(w)

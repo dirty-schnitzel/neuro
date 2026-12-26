@@ -44,7 +44,8 @@ class Target(NamedTuple):
 
 
 class Release(NamedTuple):
-    """The stars of a cast leave our hand (told at the grid step after it; `x`, `y`: our feet there). `mob` None: nobody, they fly to `distance`, the band's end."""
+    """The stars of a cast leave our hand (told at the grid step after it; `x`, `y`: our feet there). `mob` None: nobody, they fly to `distance`, the band's end. `star`: the
+    client's id of the stars thrown."""
     t: float
     cast: int
     x: float
@@ -53,10 +54,11 @@ class Release(NamedTuple):
     mob: int | None
     distance: float
     lands: tuple
+    star: int = 0
 
 
 class Star(NamedTuple):
-    """The star number `nr` of a cast is at its living mob, whose feet are at `x`, `y`. `number` and `critical`: its damage, None until damage is calculated."""
+    """The star number `nr` of a cast is at its living mob, whose feet are at `x`, `y`. `number`: its damage, a `critical` one or not; None: it `missed`."""
     t: float
     cast: int
     mob: int
@@ -69,15 +71,16 @@ class Star(NamedTuple):
 
 
 class Hit(NamedTuple):
-    """The mob is knocked back. `left`: the casts it still takes."""
+    """The mob is knocked back by the first star of a cast that hits. `hp`: what that star left of it."""
     t: float
     cast: int
     mob: int
     kind: int
-    left: int
+    hp: int
 
 
 class Kill(NamedTuple):
+    """`casts`: how many it took, the ones that hit it."""
     t: float
     cast: int
     mob: int
@@ -106,9 +109,11 @@ class Buff(NamedTuple):
 
 
 class Drink(NamedTuple):
+    """What the potion on the key `role` ("hp", "mp", "mp:2") gives."""
     t: float
-    use: str
-    amount: int
+    role: str
+    hp: int
+    mp: int
 
 
 class Landing(NamedTuple):

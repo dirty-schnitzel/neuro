@@ -345,7 +345,7 @@ def points_of(d: dict, where: str) -> Points:
     return Points(**d)
 
 
-def _changed(d: dict, where: str) -> tuple:
+def numbers_of(d: dict, where: str) -> tuple:
     """An equip's numbers that are not the client's."""
     for k, v in d.items():
         if not k.startswith("inc") or not _whole(v, -999):
@@ -361,7 +361,7 @@ def worn_of(v: list, where: str) -> tuple:
     for g in v:
         if not isinstance(g, (str, dict)) or isinstance(g, dict) and not isinstance(g.get("name"), str):
             raise ProfileError(f"{where}: `worn`: {g!r} is neither a name nor {{name = ..., incLUK = ...}}")
-        out.append(Piece(g) if isinstance(g, str) else Piece(g["name"], _changed({k: x for k, x in g.items() if k != "name"}, f"{where} {g['name']}")))
+        out.append(Piece(g) if isinstance(g, str) else Piece(g["name"], numbers_of({k: x for k, x in g.items() if k != "name"}, f"{where} {g['name']}")))
     return tuple(out)
 
 
@@ -381,7 +381,7 @@ def _being(d: dict, keys: set, where: str) -> dict:
     if "worn" in g:
         out["gear"] = worn_of(g["worn"], w)
     if "weapon" in g:
-        out["weapon_changed"] = _changed(g["weapon"], w + " weapon")
+        out["weapon_changed"] = numbers_of(g["weapon"], w + " weapon")
     if "stars" in g:
         out["stars"] = tuple(_names(g["stars"], "stars", w))
     for key, name in d.get("potions", {}).items():

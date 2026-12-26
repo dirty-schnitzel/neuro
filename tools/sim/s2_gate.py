@@ -224,7 +224,7 @@ def recorded(c, f: dict, world) -> tuple:
     floors = world.map.terrain.floors
     node = min(floors, key=lambda k: abs(floors[k].y(x) - y) + (0 if floors[k].left - 5 <= x <= floors[k].right + 5 else 1e6))
     us = world.us()._replace(x=x, y=y, place="stand", node=node, floor=node, facing=q["f"], hurt_at=-W.INF, dead=W.INF)
-    mobs = [W.MobNow(m["id"], m["mob"], m["x"], m["y"], m["node"], 0.0, "live", 0.0, 1, 1, 0.0, -W.INF, W.INF, "stand", 0.0, -1)
+    mobs = [W.MobNow(m["id"], m["mob"], m["x"], m["y"], m["node"], 0.0, "live", 0.0, 1, 1, 1, 0.0, -W.INF, W.INF, "stand", 0.0, -1)
             for m in row["shadow"] if m["src"] != "none" and m["state"] != "offscreen" and m["mob"] in world.kinds]
     s = Still(world, W.State(t, us, mobs), cam)
     if u > 0:                                                                   # the throw's stars, numbers, hit
@@ -386,7 +386,7 @@ def draw(pin: bool) -> None:
             played.append(now() - b)
             have = sum(0 < m.x - cx < A.W and 0 < m.y - cy < 700 for m in s.mobs)
             node = w.start
-            extra = [W.MobNow(-j, k, cx + (x + v * (t - 20)) % A.W, cy + y, node, v, "live", 0.0, 1, 2, -50.0, t - 1.0, W.INF, "walk", 0.0, f) for j, (k, x, y, f, v, _) in enumerate(more[:max(0, 40 - have)])]
+            extra = [W.MobNow(-j, k, cx + (x + v * (t - 20)) % A.W, cy + y, node, v, "live", 0.0, 1, 2, 2, -50.0, t - 1.0, W.INF, "walk", 0.0, f) for j, (k, x, y, f, v, _) in enumerate(more[:max(0, 40 - have)])]
             numbers = show.numbers
             show.numbers = [Number(t - 0.05 * j - 0.01, cx + 100 + 120 * j, cy + 300 + 30 * (j % 5), 100 + 37 * j + i % 100, "red" if j % 5 else "cri", kinds[0], 1) for j in range(10)]
             real = w.state

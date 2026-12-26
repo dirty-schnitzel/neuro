@@ -117,7 +117,7 @@ def test_the_record_agrees_with_what_the_world_told():
     assert r.hits_taken == sum(e.hit for e in ev["touch"]) and sum(c["target"] is not None for c in r.casts) == len(ev["target"])
     assert sum(x for _, x in r.exp_steps) == r.world.exp and all(0.4399 <= t - max(c["t"] for c in r.casts if c["target"] == e.mob and c["t"] < e.t) <= 0.6601
                                                                  for (t, _), e in zip(r.exp_steps, ev["kill"]))
-    assert len(r.landings) == sum(e.node is not None for e in ev["landing"]) and all(x["what"] in ("jump_shot", "jump", "back_shot", "hit", "ground_shot", "hold", None) for x in r.landings)
+    assert len(r.landings) == sum(e.node is not None for e in ev["landing"]) and all(x["what"] in ("jump_shot", "jump", "back_shot", "hit", "ground_shot", "held_shot", "hold", None) for x in r.landings)
 
 
 # ---- the same seed, the same run --------------------------------------------------------------------------------------------
@@ -151,7 +151,7 @@ def test_a_run_watched_in_a_windows_steps_is_the_same_run():
 # ---- the facts a tracker measures -------------------------------------------------------------------------------------------
 def test_the_casts_a_kill_are_a_fact_from_the_third_kill_of_a_kind_on():
     from neuro.track.measure import casts_a_kill
-    p = Brain(Eye(World(settings(seed=8))), 8)
+    p = Brain(Eye(World(settings(seed=9))), 9)
     ev, done, at = p.cfg.events, {}, 0
     while p.n < 1800:
         p.step()

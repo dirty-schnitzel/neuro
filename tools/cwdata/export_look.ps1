@@ -3,7 +3,7 @@
 # Reads the COPY of the client's Data folder (load.ps1; never the install). Writes to <Out>\Look, for every image:
 #   <path>.json              its whole tree: a canvas {"$c": [w, h, "png/..."], origin, map, z, delay ...}, a link {"$u": path}, a vector [x, y]
 #   png\<path>\<node>.png    its pictures, _inlink / _outlink followed, as stored (facing left)
-# and export.json: pictures and bytes an image, what failed. By default: the items of neuro/sim/data/looks.json, every star, every skill of assets/mcw/skills.json,
+# and export.json: pictures and bytes an image, what failed. By default: what the characters' [look] tables name (profiles/), every star, every skill of assets/mcw/skills.json,
 # the damage numbers, the tombstone, the afterimages of the claws. -Ids: more items.
 param([string]$Out = 'C:\Users\Yoav\dev\cw-data\export', [string]$Ids = '', [string]$Afterimages = 'swordOL,hit')
 $ErrorActionPreference = 'Stop'
@@ -105,8 +105,8 @@ foreach ($n in 'zmap.img', 'smap.img') {
   [IO.File]::WriteAllText("$look\Base\$n.json", ($o | ConvertTo-Json -Compress))
 }
 # ---- the characters' parts
-$looks = Get-Content "$repo\neuro\sim\data\looks.json" -Raw | ConvertFrom-Json
-$all = @($looks.PSObject.Properties | Where-Object { $_.Value.ids } | ForEach-Object { $_.Value.ids }) + @($Ids -split ',' | Where-Object { $_ }) | Sort-Object -Unique
+$looks = Get-ChildItem "$repo\profiles" -Filter '*.toml' -Recurse | Get-Content | Where-Object { $_ -match '^ids = \[' } | ForEach-Object { [regex]::Matches($_, '"(\d{8})"') } | ForEach-Object { $_.Groups[1].Value }
+$all = @($looks) + @($Ids -split ',' | Where-Object { $_ }) | Sort-Object -Unique
 foreach ($id in $all) {
   $s = Slot-Of $id; $dir = $(if ($s) { "Character\$s" } else { 'Character' })
   $img = (Get-Images $dir)["$id.img"]

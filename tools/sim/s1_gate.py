@@ -6,6 +6,7 @@
     python tools/sim/s1_gate.py speed [--reps 7] [--pin]   (b) ms of a core per simulated second, those keys fed -> s1/speed.jsonl, a row a cell with the PC's load
     python tools/sim/s1_gate.py repeat [--seeds 20]        (c) the same events twice, in another process, and with the state read 60 and 47.3 times a second -> s1/repeat.json
 
+Since step 4 `run` plays the new world with the rules it had (old_rules.py); speed and repeat play it as it is, the character calculated.
 MODE tape: the keys of a real brain run on today's world (w_tapes.py; 40 a cell); player: w_same.Player, who looks 30 times a second. WORLD floors: today's; sim: the new one;
 moments, hop: the new one with that switch on (no gate: what the switch does). CELL: b_speed.CELLS. The two worlds' luck differs, the players' keys and draws are the same: a
 difference is judged on the seeds, paired (40 of them, `--per` runs each; `--first 2`, `4` ...: other worlds for the same tapes and other players)."""
@@ -28,6 +29,7 @@ from w_tapes import idle
 sys.path.insert(0, str(TP.ROOT / "tools" / "sim"))
 from arena_floors import BORN_S, CARD, H, MINIMAP, W, Floors  # noqa: E402
 from w_same import Old, Player, floors  # noqa: E402
+from old_rules import Old as OldSheet  # noqa: E402
 from neuro.motor import gestures as G  # noqa: E402
 from neuro.nav.camera import Camera  # noqa: E402
 from neuro.sim.events import row as line  # noqa: E402
@@ -51,7 +53,10 @@ class New:
     worlds: dict = {}
 
     def __init__(self, cell, seed, name="sim"):
-        w = New.worlds.get((cell, name)) or New.worlds.setdefault((cell, name), World(settings(cell, 1, name)))
+        if (cell, name) not in New.worlds:                      # (with the rules it had until step 4, or it could not be held against today's: old_rules.py)
+            s = settings(cell, 1, name)
+            New.worlds[cell, name] = World(s, sheet=OldSheet(s.character.profile, s.character.buffs))
+        w = New.worlds[cell, name]
         self.w, self.n = w.reset(seed), 0
         self.camera = Camera(w.map.graph.bounds)
         self.key = w.key
@@ -221,7 +226,7 @@ class OnSim(Floors):
 
     def _view(self):
         k = self.nw.kinds
-        self.mobs = [{"id": m.id, "kind": m.kind, "x": m.x, "y": m.y, "node": m.node, "left": m.left, "hits": m.casts, "died": m.died, "state": m.state, "body": k[m.kind].box}
+        self.mobs = [{"id": m.id, "kind": m.kind, "x": m.x, "y": m.y, "node": m.node, "left": m.hp, "hits": m.hp_max, "died": m.died, "state": m.state, "body": k[m.kind].box}
                      for m in self.nw.state().mobs]
         return super()._view()
 
@@ -307,9 +312,12 @@ def digest(w) -> str:
     return hashlib.sha256(json.dumps([as_told(e) for e in w.events if e.what not in ("act", "release", "back")]).encode()).hexdigest()
 
 
+WORLDS: dict = {}
+
+
 def fed(cell, seed, looks=0, name="sim", wait=Free()) -> tuple:
     wait()
-    w = New.worlds.get((cell, name)) or New.worlds.setdefault((cell, name), World(settings(cell, 1, name)))
+    w = WORLDS.get((cell, name)) or WORLDS.setdefault((cell, name), World(settings(cell, 1, name)))
     play(w.reset(seed), json.loads((TAPES / f"{cell}_{(seed - 1) % 40 + 1}.json").read_text(encoding="utf-8"))["keys"], looks)
     return digest(w), len(w.events)
 

@@ -18,7 +18,7 @@ from neuro.sim.events import row
 from neuro.sim.look import Eye, Look
 from neuro.sim.settings import Character, Delays, Settings
 from neuro.sim.world import World
-from test_sim_world import star, still
+from test_sim_world import simple, star, still
 
 REPO = Path(__file__).resolve().parents[1]
 HG2, LINE1 = 10001011, 10003061
@@ -155,7 +155,7 @@ def test_the_lateness_is_learned_from_our_own_jumps():
 def test_a_death_is_told_as_a_hit_first():
     w = world()
     k, m = look(w), still(w)
-    m.casts, m.left = 3, 1
+    m.hp, m.hp_max = 1, 3
     star(w, m)
     k.take()
     a = k.pictures[-1][2][0]
@@ -168,9 +168,8 @@ def test_a_death_is_told_as_a_hit_first():
     assert a.state == "hit" and (b.state, b.seen, b.hp) == ("dying", False, 0.0)
 
 
-def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit(monkeypatch):
-    monkeypatch.setattr(R, "TOUCH_HITS", 1.0)
-    w = world()
+def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit():
+    w = simple(world(), touch=40)
     k, m = look(w), still(w, dx=0.0)
     w._touches(0.0)
     took = w.hp_max - w.hp
@@ -182,9 +181,8 @@ def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit(monkeypatch):
         assert k.pictures[-1][1]["hp"] == [told, w.hp_max] and w.hp == w.hp_max - took
 
 
-def test_the_last_hit_takes_no_more_than_there_was(monkeypatch):
-    monkeypatch.setattr(R, "TOUCH_HITS", 1.0)
-    w = world()
+def test_the_last_hit_takes_no_more_than_there_was():
+    w = simple(world(), touch=40)
     k = look(w)
     still(w, dx=0.0)
     w.hp = 3
@@ -200,7 +198,7 @@ def test_a_new_mob_is_news_0_9_s_after_its_birth_once_and_only_in_view():
     while w.t < 40.0:
         if h.n % 45 == 0:                                                       # (a death now and then, so that new ones come)
             m = next(m for m in w.mobs.values() if m.phase != 6)
-            m.left = 1
+            m.hp = 1
             star(w, m)
         s = h.see()
         told += [(s.arrival, e) for e in s.news]

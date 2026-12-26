@@ -16,24 +16,39 @@ from typing import NamedTuple
 import cv2
 import numpy as np
 
-from ..sheet import DATA
+from ..sheet import Sheet
 from .build import LOOK
 
 SLOT = {100: "Cap", 101: "Accessory", 102: "Accessory", 103: "Accessory", 104: "Coat", 105: "Longcoat", 106: "Pants", 107: "Shoes", 108: "Glove", 109: "Shield", 110: "Cape"}
 
 
-def look_of(profile: str) -> dict:
-    """{"ids": ..., "star": ...} of a profile (data/looks.json); a recorded one's is the character's."""
-    looks, name = json.loads((DATA / "looks.json").read_text(encoding="utf-8")), profile.split("/")[-1].split("-")[0]
-    if not isinstance(looks.get(name), dict):
-        raise LookupError(f"nobody has read how {name} looks: neuro/sim/data/looks.json")
-    return looks[name]
+def look_of(who) -> dict:
+    """{"ids": what is seen of a character (a Sheet, or a profile's name), "not shown": the changed gear whose pictures nobody exported (tools/cwdata/export_look.ps1 -Ids)}: his
+    file's [look], and in it the gear the menu changed. A piece the file's look covers (a cash one over it) stays covered."""
+    s = Sheet(who) if isinstance(who, str) else who
+    if s.base.look is None:
+        raise LookupError(f"nobody has read how {s.name} looks: no [look] in his file")
+    ids, missing = list(s.base.look), []
+    was, now = ({q["slot"]: f"{i:08d}" for _, i, q in worn} for worn in (s.wears(s.base), s.worn))
+    for slot in sorted(set(was) | set(now)):
+        old, new = was.get(slot), now.get(slot)
+        covered = any(_slot(i) == slot for i in ids) if old is None else old not in ids
+        if old == new or covered:
+            continue
+        if new is not None and not (LOOK / "parts" / f"{_where(new)}.json").exists():
+            missing.append(new)
+            continue
+        ids = [i for i in ids if i != old] + ([new] if new else [])
+    return {"ids": ids, "not shown": missing}
+
+
+def _slot(item: str) -> str:
+    n = int(item)
+    return "" if n < 20000 else "Face" if n < 30000 else "Hair" if n < 1000000 else SLOT.get(n // 10000, "Weapon")
 
 
 def _where(item: str) -> str:
-    n = int(item)
-    slot = "" if n < 20000 else "Face/" if n < 30000 else "Hair/" if n < 1000000 else SLOT.get(n // 10000, "Weapon") + "/"
-    return f"Character/{slot}{item}"
+    return "/".join(x for x in ("Character", _slot(item), item) if x)
 
 
 def _codes(s) -> set:

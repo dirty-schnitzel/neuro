@@ -79,7 +79,7 @@ key = "home"
 use = "mp"
 
 # WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
-[points]                                # the user, 2026-12-26. At level 33: 25 DEX, 148 LUK, and Claw Mastery 8
+[points]                                # the user, 2026-12-26. At level 33: 25 DEX, 152 LUK, and Claw Mastery 8
 str = 4
 dex = 30
 int = 4

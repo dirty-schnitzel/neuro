@@ -168,10 +168,10 @@ class Look:
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
         (x0, y0, x1, y1), windows = view
-        x, y, state, hp = m.x, m.y - MIDDLE_PX, m.state, None if m.left == m.casts else m.left / m.casts
+        x, y, state, hp = m.x, m.y - MIDDLE_PX, m.state, None if m.hp == m.hp_max else m.hp / m.hp_max
         seen = x0 <= x < x1 and y0 <= y < y1 and not any(a <= x < c and b <= y < d for a, b, c, d in windows)
         if state == "dying" and t - m.died < DEAD_LOOK_S:
-            state, hp = "hit", None if m.casts == 1 else 1 / m.casts
+            state, hp = "hit", None if m.was == m.hp_max else m.was / m.hp_max
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, m.y, m.node, state, seen and state in ("live", "hit"), hp)
 

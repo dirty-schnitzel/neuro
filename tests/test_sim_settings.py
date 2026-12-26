@@ -101,21 +101,17 @@ def test_the_numbers_are_todays_simulators():
     import arena_floors as AF
     f = AF.Floors
     assert (R.ROUND_S, R.ROUND_S - R.FULL_LOOK_S, R.ROUND_S + R.FIRST_LATE_S, R.BLOCK_PX) == pytest.approx((AF.ROUND_S, AF.FULL_S, arena.ROUND_S, AF.BLOCK))
-    assert (R.MISS_SHARE, R.COMES_SHARE, R.TOUCH_HITS, R.TOUCH_S) == (f.MISS, f.COMES, f.HIT_SHARE, arena.TOUCH_S)
+    assert (R.COMES_SHARE, R.TOUCH_S) == (f.COMES, arena.TOUCH_S)
     assert (R.KNOCK_S, R.HELD_S, R.COME_S, R.BUFF_LAG_S) == (AF.KNOCK_S, AF.HELD_S, AF.COME_S, arena.BUFF_LAG)
     assert R.GONE_S == pytest.approx(0.6 + f.DEAD_LOOK_S)
     assert json.loads((REPO / "neuro/sim/data/mob_legs.json").read_text(encoding="utf-8")) == AF._data("mob_legs")
-    ours = json.loads((REPO / "neuro/sim/data/casts_a_kill.json").read_text(encoding="utf-8"))
-    whose = ours.pop("same as")
-    assert ours == AF._data("blows") and AF.WHOSE.items() <= whose.items()
 
 
-def test_each_character_as_he_is_now_takes_the_casts_a_kill_of_his_last_recording():
-    """Or every mob would take him two throws (`CASTS_UNKNOWN`); step 4 calculates them."""
-    for now, then in (("Beeperz", "recorded/Beeperz-2026-12-22"), ("JenkinsJob2", "recorded/JenkinsJob2-2026-12-10"), ("Neuralz", "recorded/Neuralz-2026-12-22")):
-        a, b = Sheet(now), Sheet(then)
-        assert a._casts and (a._casts, a._power) == (b._casts, b._power)
-    assert Sheet("Beeperz").casts_a_kill(14, 0.5) == 1
+def test_no_data_file_knows_a_character():
+    """What a character is, is in his profile (PLAN-simulator step 4)."""
+    names = {p.stem.split("-")[0] for p in (REPO / "profiles").glob("**/*.toml")}
+    files = [p for p in (REPO / "neuro/sim/data").glob("*.json") if any(n in p.read_text(encoding="utf-8") for n in names)]
+    assert [p.name for p in files] == ["offer.json"]                                # (which characters the menu offers)
 
 
 def test_a_drawn_length_is_the_first_whose_share_still_going_is_not_over_the_draw():
@@ -131,7 +127,7 @@ def test_a_hop_is_78_px_high_and_over_at_its_end():
 
 def test_the_stars_moments():
     """Today's rule and the measured one (tools/sim/d_flight.py), at a swing of 0.6 s."""
-    assert R.star_lands(100.0, 0.6, (0.57, 0.0013), False) == pytest.approx((0.472,))
+    assert R.star_lands(100.0, 0.6, (0.57, 0.0013), False) == pytest.approx((0.472, 0.472))
     assert R.star_lands(100.0, 0.6, (0.57, 0.0013), True) == pytest.approx((0.55, 0.67))
     assert R.star_lands(0.0, 0.75, (0.57, 0.0013), True) == pytest.approx((0.48, 0.60))
     assert R.star_leaves(0.6, (0.57, 0.0013), True) == pytest.approx(0.40) and R.star_leaves(0.6, (0.57, 0.0013), False) == pytest.approx(0.322)
@@ -141,11 +137,6 @@ def test_the_stars_moments():
 def test_a_character_who_does_not_throw_is_refused_with_the_reason():
     with pytest.raises(Refused, match="polearm.*only star throwers"):
         Sheet("JenkinsJob")
-
-
-def test_changes_are_refused_until_they_are_built():
-    with pytest.raises(Refused, match="level"):
-        Sheet("Neuralz", {"level": 30})
 
 
 def test_a_buff_he_does_not_have_is_refused():
@@ -162,27 +153,6 @@ def test_the_sheet_is_the_registrys_with_and_without_the_buffs():
         assert (n.walk, n.jump, n.swing) == (reg["us.walk_speed"], reg["us.jump_speed"], reg["us.swing_s"]) and list(n.band) == [float(v) for v in reg["us.throw_band"]]
     assert s.now(("Haste",)).walk > s.now().walk and s.now(("Claw Booster",)).swing < s.now().swing
     assert Sheet("Beeperz", buffs=["Haste"]).now() == s.now(("Haste",))
-
-
-def test_a_mob_takes_the_casts_its_kind_took_on_the_characters_recordings():
-    s, r = Sheet("Neuralz"), Luck(1).of("test")
-    n = {k: {s.casts_a_kill(k, r.random()) for _ in range(300)} for k in (3, 6, 13)}
-    assert n[3] == {1} and n[6] == {1, 2} and n[13] == {2, 3}
-    v = [Sheet("recorded/Beeperz-2026-12-10").casts_a_kill(14, r.random()) for _ in range(1000)]
-    assert 960 < v.count(1) < 1000                                      # (the reference kills Line 1's mob with one cast: 1,436 of 1,455)
-
-
-def test_a_kind_on_no_recording_takes_the_casts_its_hp_asks_for():
-    from arena_floors import Floors
-    s, f = Sheet("Neuralz"), Floors("Neuralz", map_id=10005063)
-    for k in {m["kind"] for m in f.mobs} - set(f.blows):
-        assert s.casts_a_kill(k, 0.5) == f._hits(k) == s.casts_a_kill(k, 0.99)
-    assert Sheet("recorded/Beeperz-2026-11-26").casts_a_kill(14, 0.5) == 2      # (nothing recorded of the profile: 2 for every kind)
-
-
-def test_twice_the_hp_takes_twice_the_casts():
-    s = Sheet("Neuralz")
-    assert s.casts_a_kill(3, 0.5, 2.0) == 2 and s.casts_a_kill(3, 0.5, 0.1) == 1
 
 
 # ---- the luck ---------------------------------------------------------------------------------------------------------------
@@ -211,7 +181,7 @@ PICTURE = ("cv2", "torch", "PySide6", "PyQt5", "PyQt6", "dxcam", "mss", "neuro.s
 KEYS = ("neuro.keyboard", "neuro.leonardo", "neuro.card", "neuro.forward", "neuro.motor", "neuro.runtime", "serial", "keyboard", "pynput")
 
 
-@pytest.mark.parametrize("layer, ours", [("rules", {"rules"}), ("luck", {"luck"}), ("events", {"events"}), ("settings", {"rules", "settings"}), ("sheet", {"sheet"}),
+@pytest.mark.parametrize("layer, ours", [("rules", {"rules"}), ("luck", {"luck"}), ("events", {"events"}), ("settings", {"rules", "settings"}), ("sheet", {"rules", "sheet"}),
                                          ("world", {"rules", "luck", "settings", "events", "sheet", "world"})])
 def test_a_layer_loads_only_the_layers_before_it_and_nothing_that_draws_or_presses_a_key(layer, ours):
     then = "from neuro.sim.settings import *; w = neuro.sim.world.World(Settings(10001011, Character('Neuralz'))); w.key(0.1, 'attack', True); w.run(2.0); w.state()" if layer == "world" else ""

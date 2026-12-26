@@ -236,8 +236,7 @@ class Art:
             self.head[k] = -next((f["head"][1] for a in ("stand", "move", "fly") for f in m["frames"].get(a, ()) if f.get("head")), -45)
 
     def _character(self, world: World) -> None:
-        look, prof = look_of(self.who), world.sheet.prof
-        self.star_id, figure, self.pose = look["star"], Figure(look["ids"]), {}
+        prof, figure, self.pose = world.sheet.prof, Figure(look_of(world.sheet)["ids"]), {}
         for a in POSES:
             v = []
             for n in figure.frames(a):
@@ -260,7 +259,7 @@ class Art:
     def _effects(self, world: World) -> None:
         prof, skills = world.sheet.prof, world.sheet.skills
         of = lambda name: tree(f"Skill/{int(prof.skill_data(name, skills)['id']):07d}")  # noqa: E731
-        self.star = [self._one(c) for c in _numbered(tree(f"Item/stars/{self.star_id}"))]
+        self.star = {q.id: [self._one(c) for c in _numbered(tree(f"Item/stars/{q.id:08d}"))] for q in world.sheet.stars}
         self.hit = [self._one(c) for c in _numbered(of(world.sheet.attack).get("hit", {}).get("0", {}))]
         arc = tree(f"Afterimage/{prof.weapon_type}")["0"]       # the light a swing leaves: the last picture of each
         self.arc = {a: next(self._both(picture(c["$c"][2]), *c["origin"]) for q in arc[a].values() if isinstance(q, dict) for c in _numbered(q)[-1:]) for a in SWINGS if a in arc}
@@ -367,7 +366,7 @@ class Art:
         out.append(("s", sp, X - ox, Y - oy, opacity))
         if m.does != "die" and t - m.hit_at < METER_S:
             left, right = (lt[0], rb[0]) if m.facing < 0 else (-rb[0], -lt[0])
-            g, x, y = max(1, min(INSIDE, round(INSIDE * m.left / m.casts))), X + (left + right) // 2 - METER[0] // 2, Y + lt[1] - METER_UP
+            g, x, y = max(1, min(INSIDE, round(INSIDE * m.hp / m.hp_max))), X + (left + right) // 2 - METER[0] // 2, Y + lt[1] - METER_UP
             over += [("s", self.meters[g], x, y, 1.0), ("s", self.lost[g], x + 3 + g, y + 3, max(0.0, 1.0 - (t - m.hit_at) / LOST_S))]
 
     # ---- we ---------------------------------------------------------------------------------------------------------------
@@ -427,10 +426,11 @@ class Art:
             x, y = f.x + HAND[0] * f.facing, f.y + HAND[1]
             m = mobs.get(f.mob)
             tx, ty = (m.x, m.y - CHEST) if m is not None else (f.x + f.facing * f.distance, y)
-            for lands in f.lands:
+            pics = self.star[f.star]
+            for lands in sorted(set(f.lands)):
                 leaves = f.t + lands - f.lands[0]
                 if leaves <= t < lands:
-                    u, (sp, ox, oy) = (t - leaves) / (lands - leaves), self.star[int(t / STAR_FRAME_S) % len(self.star)]
+                    u, (sp, ox, oy) = (t - leaves) / (lands - leaves), pics[int(t / STAR_FRAME_S) % len(pics)]
                     out.append(("s", sp, round(x + (tx - x) * u) - cx - ox, round(y + (ty - y) * u) - cy - oy, EFFECTS))
         for at, x, y in show.puffs:
             i = int((t - at) / HIT_FRAME_S)

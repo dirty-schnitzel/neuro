@@ -1,5 +1,6 @@
 """The simulator's world (PLAN-simulator step 1): the tests of tests/test_arena_floors.py that ask the world and not the brain, on neuro/sim; what the prototype lacked (buffs in
 a run, the floor taken away, flying mobs); the two switches; and the same seed, the same run (gate (c), few seeds: all twenty are tools/sim/s1_gate.py's `repeat`)."""
+import copy
 import functools
 import hashlib
 import json
@@ -37,23 +38,31 @@ def put(w, node, x, up=0.0, vx=0.0, vy=0.0):
     w._copy = None
 
 
+def simple(w, touch=None):
+    """That world's character with nothing drawn: a cast takes 1 HP at its first star, none at its second; every touch costs `touch`."""
+    w.sheet = copy.copy(w.sheet)
+    w.sheet.blows = lambda kind, star, r: ((1, False), (0, False))
+    if touch is not None:
+        w.sheet.touch = lambda kind, r: touch
+    return w
+
+
 def still(w, dx=100.0, casts=9):
-    """One mob left, standing `dx` px from us on our floor; -> it."""
+    """One mob left, standing `dx` px from us on our floor, that so many casts kill (`simple`); -> it."""
+    simple(w)
     m = next(m for m in w.mobs.values() if not m.kind.flies)
     w.mobs, w.live, w.fill = {m.id: m}, 1, 1
     f = w.map.terrain.floors[w.node]
     m.node, m.floor, m.lo, m.hi = w.node, f, f.left + 20, f.right - 20
     m.x, m.since, m.v, m.phase, m.way, m.until, m.walk_until = w.body.x + dx, w.t, 0.0, W.WALK, 0, 1e9, 1e9
-    m.casts = m.left = casts
+    m.hp = m.hp_max = m.was = casts
     w._near_at = 0.0
     return m
 
 
 def star(w, m):
-    """A cast's blows at mob m now, until one counts (a star in 38 does nothing)."""
-    left = m.left
-    while m.left == left:
-        w._star(w.t, m, 0, (w.t,), 1)
+    """A cast's blows at mob m now: 1 HP."""
+    w._star(w.t, m, m.by + 1, None, (w.t,), ((1, False),), 1)
 
 
 # ---- our body on the map ----------------------------------------------------------------------------------------------------
@@ -128,13 +137,13 @@ def test_a_round_on_a_full_map_waits_for_a_death_and_falls_within_a_second_of_it
     assert len(told(w, "birth")) == w.fill and w._waiting
     ids = list(w.mobs)
     m = w.mobs[ids[3]]
-    m.left = 1
+    m.hp = 1
     star(w, m)
     w.run(21.1)
     first = told(w, "birth")[-1].t
     assert 20.0 <= first <= 21.0 and w.live == w.fill
     m = w.mobs[ids[0]]
-    m.left = 1
+    m.hp = 1
     star(w, m)
     w.run(first + 7.07)
     assert len(told(w, "birth")) == w.fill + 1
@@ -254,7 +263,7 @@ def test_a_flying_kind_drifts_round_its_point_and_hangs_while_it_is_held():
             assert abs(x - (m.lo + m.hi) / 2) <= 150 and y == pytest.approx(m.home_y + 30 * math.sin(w.t + m.id))
     assert far > 120 and all(v == {-m.kind.v, 0.0, m.kind.v} for m, v in ((m, seen[m.id]) for m in fly))
     m = fly[0]
-    m.left = m.casts = 9
+    m.hp = 9
     star(w, m)
     at, drift, t = (w.x(m, w.t), w.y(m, w.t)), m.drift, w.t
     w.run(t + 0.6)
@@ -316,7 +325,7 @@ def test_after_the_hold_it_goes_on_the_way_it_had_while_we_are_near(dx, way, fir
     m.v, m.way, m.hi, m.lo = way * m.kind.v, way, m.hi + 500, m.lo - 500
     while m.come_until < 3.0:                                           # (one of the long ones)
         m.comes = random.Random(m.comes.random())
-        m.left, m.phase, m.v, m.x, m.since, m.until = 9, W.WALK, way * m.kind.v, w.body.x + dx, 0.0, 1e9
+        m.hp, m.phase, m.v, m.x, m.since, m.until = 9, W.WALK, way * m.kind.v, w.body.x + dx, 0.0, 1e9
         w._knock(m, 0.0)
     star(w, m)                                                          # (hit again while it is held: the way of before counts)
     w.run(R.HELD_S + 0.05)
@@ -344,10 +353,9 @@ def test_a_dead_mob_lies_touches_nobody_is_no_target_and_is_gone():
 
 
 # ---- a mob's body on us -----------------------------------------------------------------------------------------------------
-def test_a_mobs_hit_takes_hp_on_a_rope_and_does_not_throw_us_off(monkeypatch):
+def test_a_mobs_hit_takes_hp_on_a_rope_and_does_not_throw_us_off():
     """docs/game_rules.md B2 (the user's OK, 2026-12-24)."""
-    monkeypatch.setattr(R, "TOUCH_HITS", 1.0)
-    w = world()
+    w = simple(world(), touch=40)
     r = w.map.terrain.ropes[0]
     y = (r.top + r.bottom) / 2
     w.body.put(ROPE, r.x, y, node=-1)
@@ -356,24 +364,27 @@ def test_a_mobs_hit_takes_hp_on_a_rope_and_does_not_throw_us_off(monkeypatch):
     assert w.hp < w.hp_max and (w.us().place, w.us().y) == ("rope", y)
 
 
-def test_a_touch_is_a_hit_one_time_in_four_throws_us_away_and_the_next_is_1_5_s_later():
-    hits = n = 0
+def test_a_touch_hits_as_often_as_calculated_throws_us_away_and_the_next_is_1_5_s_later():
+    hits = expected = spread = 0.0
     for seed in range(200):
         w = world(seed=seed, fill=1)
         m = still(w, 5.0)
+        a, s = w.sheet.against(m.kind.id), w.sheet.stats
         w.run(0.1)
         (e,) = told(w, "touch")
-        n, hits = n + 1, hits + e.hit
-        assert e.t == pytest.approx(R.CONTACT_S) and e.damage == (m.kind.damage if e.hit else 0) and w.hp == w.hp_max - e.damage
+        hits, expected, spread = hits + e.hit, expected + a.touch, spread + a.touch * (1 - a.touch)
+        least, most = (R.touch_damage(a.attack, s.defence, s.level, u) for u in (0.0, 1.0))
+        assert e.t == pytest.approx(R.CONTACT_S) and (least <= e.damage <= most if e.hit else e.damage == 0) and w.hp == w.hp_max - e.damage
         assert (w.body.mode == AIR and w.body.vx < 0) if e.hit else w.body.mode == STAND
         if not e.hit:
             w.run(1.5)
             assert len(told(w, "touch")) == 1
             w.run(1.55)
             assert len(told(w, "touch")) == 2
-    assert 0.24 * n - 3 * 6 < hits < 0.24 * n + 3 * 6
-    w = world(fill=1, mobs=Mobs(Factors(damage=3.0)))
-    assert still(w).kind.damage == 3 * R.touch_damage(w.map.files[next(iter(w.mobs.values())).kind.id]["info"]["PADamage"])
+    assert spread > 10 and abs(hits - expected) < 3 * math.sqrt(spread)
+    w = simple(world(fill=1, mobs=Mobs(Factors(damage=3.0))), touch=40)
+    w._touch(0.0, still(w))
+    assert told(w, "touch")[0].damage == 120 and w.hp == w.hp_max - 120
 
 
 @pytest.mark.parametrize("hop", [False, True])
@@ -514,18 +525,19 @@ def test_the_band_is_todays_simulators():
 
 # ---- potions and buffs ------------------------------------------------------------------------------------------------------
 def test_a_potion_gives_its_points_half_a_second_later_up_to_the_most():
-    w = world(fill=0)
+    w = world(LINE1, "Beeperz", fill=0)
     w.hp, w.mp = 300, w.mp_max - 50
     for role in ("hp", "mp:2"):
         w.key(1.0, role, True), w.key(1.05, role, False)
     w.run(1.49)
     assert (w.hp, w.mp) == (300, w.mp_max - 50)
     w.run(1.56)
-    assert (w.hp, w.mp) == (400, w.mp_max) and w.us().potions == {"hp": 199, "mp": 199} and len(told(w, "drink")) == 2
+    assert (w.hp, w.mp) == (300 + w.sheet.potions["hp"].hp, w.mp_max) and w.us().potions == {"hp": 199, "mp": 200, "mp:2": 199}
+    assert [(e.role, e.hp, e.mp) for e in told(w, "drink")] == [("hp", 160, 0), ("mp:2", 0, 200)]
     w.potions["hp"] = 0
     w.key(2.0, "hp", True)
     w.run(3.0)
-    assert w.hp == 400
+    assert w.hp == 460
 
 
 def test_a_buff_holds_the_body_costs_its_mp_and_hp_and_makes_us_faster_until_it_is_over():
@@ -647,10 +659,10 @@ def test_with_the_stars_moments_the_first_star_throws_back_and_the_second_kills(
         w.run(3.0)
         (g,), (k,) = told(w, "target"), told(w, "kill")
         assert k.t == g.lands[-1] and [e.t for e in told(w, "star")] == list(g.lands)
-        assert len(g.lands) == (2 if on else 1) and [e.t for e in told(w, "hit")] == ([g.lands[0]] if on else [])
+        assert len(set(g.lands)) == (2 if on else 1) and [e.t for e in told(w, "hit")] == ([g.lands[0]] if on else [])
         if on:
             assert g.lands == pytest.approx([1.0 + v for v in R.star_lands(150.0, w.now.swing, w.sheet.flight, True)])
-        assert m.left == 0 and k.casts == 1
+        assert m.hp == 0 and k.casts == 1
 
 
 # ---- the same seed, the same run (gate (c)) ---------------------------------------------------------------------------------
@@ -760,8 +772,8 @@ def test_a_star_and_a_touch_say_where():
     m = still(w, 150.0)
     w.key(1.0, "attack", True), w.key(1.05, "attack", False)
     w.run(1.9)
-    (s,) = told(w, "star")
-    assert (s.x, s.y) == pytest.approx((w.body.x + 150.0, m.floor.y(w.body.x + 150.0)))
+    s, s2 = told(w, "star")
+    assert (s.x, s.y) == (s2.x, s2.y) == pytest.approx((w.body.x + 150.0, m.floor.y(w.body.x + 150.0)))
     n = len(told(w, "touch"))
     m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at, w.safe_until = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0, 0.0
     w.run(1.95)
@@ -800,7 +812,7 @@ def test_a_mob_tells_what_it_does_since_when_and_which_way_it_looks():
         w.run(at + 0.7)
         q = w.state().mobs[0]
         assert q.does == "walk" and at + R.HELD_S <= q.since < at + 0.7 and q.facing == (-1 if dx > 0 else 1)
-    m.left = 1
+    m.hp = 1
     star(w, m)
     assert (w.state().mobs[0].does, w.state().mobs[0].since) == ("die", w.t)
 
@@ -866,7 +878,7 @@ def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_every
     m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0             # a mob stands on him
     w.key(1.0, "attack", True), w.key(1.1, "buff:Haste", True), w.key(1.2, "hp", True), w.key(1.3, "right", True)      # no key does anything
     w.run(d.t + 4.9)
-    assert len(told(w, "touch")) == 1 and not told(w, "act") and w.hp == 0 and w.potions == w.sheet.potions
+    assert len(told(w, "touch")) == 1 and not told(w, "act") and w.hp == 0 and set(w.potions.values()) == {200}
     w.key(w.t, "right", False)
     w.run(d.t + 5.1)
     (b,) = told(w, "back")

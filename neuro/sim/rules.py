@@ -1,7 +1,7 @@
 """THE GAME'S RULES: formulas and numbers with no state, each with its line in docs/game_rules.md (or where it was measured). Nothing of ours is imported.
 
-These are the rules of tests/arena_floors.py, to the letter (PLAN-simulator step 1): also the ones the plan calls wrong or made up, which say so. How our body moves is not
-here: neuro/nav/body.py and config `Body`. What is a character's is sheet.py's, what is a map's its file's. px, s and px/s; y grows downward; "in front" = the way we face."""
+What a star and a touch do is calculated (PLAN-simulator step 4). The rest are the rules of tests/arena_floors.py, to the letter (step 1): also the ones the plan calls wrong or
+made up, which say so. How our body moves is not here: neuro/nav/body.py and config `Body`. What is a character's is sheet.py's, what is a map's its file's. px, s and px/s; y grows downward; "in front" = the way we face."""
 import bisect
 import math
 
@@ -52,7 +52,6 @@ def hop_height(u: float) -> float:
 
 
 # ---- a mob that was hit (D) -------------------------------------------------------------------------------------------------
-MISS_SHARE = 0.026                  # of the stars at a living mob do nothing (7 of 273 on one recording; step 4 calculates it)
 KNOCK_PX, KNOCK_S = 19.0, 0.2       # it slides back this far in this time (D1) ...
 HELD_S = 0.62                       # ... and stands this long from the hit
 COMES_SHARE = 0.97                  # then it comes at us (35 of 36) ...
@@ -64,13 +63,95 @@ GONE_S = 0.78                       # a dead mob is taken off this long after it
 # ---- a mob's body on us (B1) ------------------------------------------------------------------------------------------------
 CONTACT_S = 0.005                   # a body near ours is looked for this often: a graze is shorter than the world's grid (PLAN-simulator, step 3's touches)
 TOUCH_S = 1.5                       # from a touch to the next one, any mob's, at the earliest
-TOUCH_HITS = 0.24                   # the share of the touches that is a hit (12 of 51), the rest a MISS
 UNDER_PX = 20.0                     # our feet are under its box's top and at most this far under its feet
 
 
-def touch_damage(attack: float) -> int:
-    """`attack`: the kind's PADamage. (Made up; step 4 calculates it: B1's formula.)"""
-    return round(1.15 * attack)
+def touch_chance(accuracy: float, evasion: float, above: float) -> float:
+    """The share of the touches that is a hit, the rest a MISS. `accuracy`: the kind's `acc`; `evasion`: ours; `above`: our level over its, 0 or more."""
+    a, e = accuracy * 100 / (5 * (above + 51)), evasion / (1 + evasion / 80) / (1 + above / 40)
+    f = _spread(a - e)
+    p = min(0.03, max(0.02, math.exp((a - e) / 18) * 0.03)) if e > a * (1 + f) else _reaches(e, a, f)
+    return p + (1 - p) * 0.08
+
+
+def touch_damage(attack: float, defence: float, level: int, u: float) -> int:
+    """`attack`: the kind's PADamage; `defence`, `level`: ours; u drawn in 0..1."""
+    raw = attack * (1.2 + 0.2 * u)
+    return max(1, math.floor(raw * (1 - defence / (defence + 300 + 2 * raw)) - (defence / 25 + level / 10)))
+
+
+def _spread(ahead: float) -> float:
+    """How far a roll of accuracy goes to either side."""
+    return 0.15 + 0.20 / (1 + math.exp(min(ahead / 12, 700.0)))
+
+
+def _reaches(evasion: float, accuracy: float, f: float) -> float:
+    """The share of the rolls accuracy x (1 - f .. 1 + f) that reach the evasion."""
+    q = evasion / accuracy
+    return 1.0 if q <= 1 - f else 0.0 if q >= 1 + f else (1 + f - q) / (2 * f)
+
+
+# ---- what a character is (docs/meowdb.md 7, 10 and its appendix; checked on 7,180 stars, 1,250 touches and five levels: PLAN-simulator, evidence N and T) -------
+def points(level: int) -> tuple:
+    """STR, DEX, INT, LUK of a thrower as the user raises them (his word, 2026-12-26): DEX once every five levels to the level, STR and INT never, the rest LUK."""
+    dex = max(4, 5 * (level // 5))
+    return 4, dex, 4, points_to_give(level) - 8 - dex
+
+
+def points_to_give(level: int) -> int:
+    """What the four add up to."""
+    return 20 + 5 * level
+
+
+THIEF = 4                           # a job's first digit
+FIRST_JOB = 10                      # the level it begins at
+
+
+def body_max(level: int, job: int) -> tuple:
+    """HP and MP without the gear's, of a thief and what he becomes (a job advancement adds 250 to both)."""
+    advanced = 1 if job % 100 == 0 else min(3, 2 + job % 10)
+    return 194 + 22 * (level - FIRST_JOB) + 250 * advanced, 113 + 17 * (level - FIRST_JOB) + 250 * advanced
+
+
+def defence(strength: int) -> int:
+    return strength // 4
+
+
+def evasion(dex: int, luk: int) -> int:
+    return luk // 3 + dex // 6 + 5
+
+
+def accuracy(dex: int, luk: int, level: int) -> int:
+    """A thief's."""
+    return math.floor((1.2 * dex + 2 * level + 0.6 * luk) / 4 + 15)
+
+
+CRIT_CHANCE, CRIT_MORE = 0.05, 0.20                     # without gear or skill
+THROW = {4001003: (3.0, 0.5)}       # a throwing skill's W and M, by the client's id: Lucky Seven's
+DAMAGE_MOST = 99999
+
+
+def star_hits(accuracy_: float, evasion_: float, under: float, level: int) -> float:
+    """The share of our stars that hit. `evasion_`: the kind's `eva`; `under`: its level over ours, 0 or more; `level`: ours."""
+    a = accuracy_ * 100 / (10 * under + 255)
+    return 1.0 if a - evasion_ >= 25 + under * (0.5 * level + 15) else _reaches(evasion_, a, _spread(a - evasion_))
+
+
+def weakens(defence_: float, under: float) -> float:
+    """What a mob's PDDamage and its level over ours leave of a hit."""
+    gap = 1.0 if under <= 0 else 1 / (1 + under * under * 0.005) if under < 10 else 1 / (1 + under * 0.05)
+    return 100 / (100 + defence_) * gap
+
+
+def star_damage(attack: float, w: float, luk: float, rest: float, base: float, stat: float) -> float:
+    """One star before the mob's defence and a critical. `attack`: the skill's damage share x all weapon attack worn; `rest`: STR + DEX + 2 x Attack Power;
+    `base` drawn in 0.8..1, `stat` in M..1."""
+    return attack * (base + (stat * w * luk + rest) / 100)
+
+
+def whole(damage: float) -> int:
+    """The game shows the nearest whole number (tools/sim/n_round.py)."""
+    return min(DAMAGE_MOST, max(1, math.floor(damage + 0.5)))
 
 
 # ---- our throw (F2, F3) -----------------------------------------------------------------------------------------------------
@@ -91,10 +172,10 @@ def in_band(d: float, box: tuple, feet: float, facing: int, band: tuple) -> bool
 
 
 def star_lands(distance: float, swing: float, flight: tuple, moments: bool) -> tuple:
-    """When the blows of a cast arrive, s after its key: one, at `flight`'s share of the swing (today's rule: too early, PLAN-simulator D); with `moments` both stars."""
+    """When the two stars of a cast arrive, s after its key: together, at `flight`'s share of the swing (today's rule: too early, PLAN-simulator D); with `moments` each at its own."""
     share, per_px = flight
     if not moments:
-        return (share * swing + per_px * distance,)
+        return (share * swing + per_px * distance,) * 2
     first = STAR_S + STAR_SWING * (swing - 0.6) + per_px * distance
     return first, first + STAR2_S
 

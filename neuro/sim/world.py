@@ -18,7 +18,8 @@ SAME SEED, SAME SETTINGS, SAME KEYS: THE SAME RUN, to the last event, however of
 read between them is answered by a copy of our body (`body_now`), and each thing that draws has a stream of its own (luck.py).
 OUR ATTACK is one kind of shot: which mob (`_take`), when it arrives (rules.star_lands), what it does (`_star`). Melee would be another one here; none is built.
 
-The rules are those of tests/arena_floors.py (PLAN-simulator step 1), but for its step of 5 ms. Two better ones are switches: Settings.mobs.hop, Settings.star_moments."""
+What a star and a touch do is the character's sheet's, calculated (PLAN-simulator step 4). The other rules are those of tests/arena_floors.py (step 1), but for its step of 5 ms. Two
+better ones are switches: Settings.mobs.hop, Settings.star_moments."""
 import bisect
 import functools
 import heapq
@@ -59,7 +60,7 @@ class Fell(RuntimeError):
 # ---- what does not change in a run ------------------------------------------------------------------------------------------
 class Kind:
     """A kind of mob on this map, with the settings' factors."""
-    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage", "hp_x")
+    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x")
 
     def __init__(self, i: int, m: dict, f, hop: bool):
         info, frames = m.get("info") or {}, m.get("frames") or {}
@@ -69,7 +70,7 @@ class Kind:
         self.hops = hop and bool(frames.get("jump")) and not self.flies
         self.left, self.top, self.right = self.box = float(left), float(top), float(right)      # its body round its feet
         self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed, f.hp
-        self.exp, self.damage = round(int(info.get("exp") or 0) * f.exp), round(R.touch_damage(float(info.get("PADamage") or 1)) * f.damage)
+        self.exp, self.damage_x = round(int(info.get("exp") or 0) * f.exp), f.damage
 
 
 class Map:
@@ -103,9 +104,9 @@ def _legs() -> dict:
 class Mob:
     """x, since: where its present leg began; v: its speed on it (px/s, + = right); until: when it ends; phase: what it does.
     way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; come_until: how long it comes at us;
-    turn_at: when it must look where we are; heading: the way it went before it was hit, 0: it stood. casts: what a kill takes, left: of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there.
+    turn_at: when it must look where we are; heading: the way it went before it was hit, 0: it stood. hp: what it has left of hp_max (under 0: it falls at its cast's last star), was: before the last cast that hit it, struck: the casts that hit it, by: the last of them. up: px over its floor where it was hit in a hop, fell: when it was let go from there.
     does, began, facing: what is told of it (`_note`)."""
-    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "heading", "casts", "left", "drift", "home_y",
+    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "come_until", "turn_at", "heading", "hp", "hp_max", "was", "struck", "by", "drift", "home_y",
                  "still_y", "up", "fell", "born", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
 
 
@@ -128,7 +129,7 @@ class Us(NamedTuple):
     action_from: float                  # ... and from when to when it held us
     action_until: float
     buffs: dict                         # name -> until when it runs (inf: always)
-    potions: dict                       # use -> how many are left
+    potions: dict                       # "hp", "mp", "mp:2" ... (the potion keys) -> how many are left
     does: str                           # "stand", "walk", "prone", "air", "rope" ...
     since: float                        # ... since when
     hurt_at: float                      # the last hit on us; -inf: none
@@ -145,8 +146,9 @@ class MobNow(NamedTuple):
     v: float                            # px/s sideways, + = right
     state: str                          # "live", "hit", "dying"
     up: float                           # px over its floor (a hop)
-    left: int                           # the casts it still takes, of ...
-    casts: int
+    hp: int                             # what it has left, of ...
+    hp_max: int
+    was: int                            # its HP before the last cast that hit it
     born: float
     hit_at: float                       # its last hit; -inf: none
     died: float                         # inf: it lives
@@ -163,12 +165,12 @@ class State(NamedTuple):
 
 # ---- the world --------------------------------------------------------------------------------------------------------------
 class World:
-    def __init__(self, settings: Settings, luck=Luck):
-        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`)."""
+    def __init__(self, settings: Settings, luck=Luck, sheet: Sheet | None = None):
+        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (tools/sim/old_rules.py), instead of the settings'."""
         s, c = settings, settings.character
         self.settings, self._make_luck, self.step = s, luck, s.step
         self.map = m = map_of(s.map)
-        self.sheet = Sheet(c.profile, c.changes, c.buffs) if c.changes else sheet_of(c.profile, tuple(c.buffs))
+        self.sheet = sheet or (Sheet(c.profile, c.changes, c.buffs) if c.changes else sheet_of(c.profile, tuple(c.buffs)))
         self.kinds = {k: Kind(k, f, s.mobs.of(k), s.mobs.hop) for k, f in m.files.items()}
         self.fill = s.fill if s.fill is not None else round(m.capacity * s.spawning.capacity)
         self.start = m.start if s.start is None else s.start
@@ -197,7 +199,8 @@ class World:
         self.node, self.down, self._walk_last, self.facing = self.start, set(), None, 1
         self.action, self.action_from, self.swing_until, self._takeoff_at = "", -INF, -INF, -INF
         self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
-        self.hp, self.mp, self.potions = self.hp_max, self.mp_max, dict(self.sheet.potions)
+        self.hp, self.mp, self.potions = self.hp_max, self.mp_max, {role: q.many for role, q in self.sheet.potions.items()}
+        self.stack, self.thrown = 0, 0                  # which stack of stars, and how many of it are gone
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
         self.mobs: dict = {}
@@ -319,9 +322,9 @@ class World:
                 self._cast(t, False)
         elif use == "buff":
             self._buff(t, role[len("buff:"):])
-        elif self.potions.get(use, 0) > 0:
-            self.potions[use] -= 1
-            self._later(t + R.DRINK_S, self._drink, use)
+        elif self.potions.get(role, 0) > 0:
+            self.potions[role] -= 1
+            self._later(t + R.DRINK_S, self._drink, role)
 
     def _free(self, t: float) -> bool:
         """Standing with no swing running and no take-off under way."""
@@ -334,15 +337,12 @@ class World:
         q.by = {k: v[max(0, bisect.bisect_left(v, t0, key=lambda e: e[0]) - 2):] for k, v in q.by.items()}
         q.holds = q.holds[-8:]
 
-    def _drink(self, t: float, use: str) -> None:
+    def _drink(self, t: float, role: str) -> None:
         if self.dead != INF:
             return
-        n = self.sheet.potion[use]
-        if use == "hp":
-            self.hp = min(self.hp_max, self.hp + n)
-        else:
-            self.mp = min(self.mp_max, self.mp + n)
-        self.events.append(E.Drink(t, use, n))
+        q = self.sheet.potions[role]
+        self.hp, self.mp = min(self.hp_max, self.hp + q.hp), min(self.mp_max, self.mp + q.mp)
+        self.events.append(E.Drink(t, role, q.hp, q.mp))
 
     def _hold(self, t: float, seconds: float, action: str, cast: int = 0) -> None:
         """The body is held from t by a swing or a buff's action."""
@@ -364,13 +364,21 @@ class World:
         self._casts += 1
         self._hold(t, swing, "throw", self._casts)
         self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing, self.body.mode != STAND, self.node))
-        self._later(t + (0.0 if held else self.lag), self._take, self._casts, t, self.facing, swing)    # (no key travels for a held one)
+        self._later(t + (0.0 if held else self.lag), self._take, self._casts, t, self.facing, swing, s.stars[self.stack])       # (no key travels for a held one)
         self._later(t + s.mp_lag, self._pay)
+        self._stars_gone(s.throws)
 
     def _pay(self, t: float) -> None:
         self.mp -= self.sheet.cost
 
-    def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float) -> None:
+    def _stars_gone(self, n: int) -> None:
+        """The stacks are thrown in their order, the next when one is empty. (The last one never ends: stars that run out are step 5's.)"""
+        self.thrown += n
+        stacks = self.sheet.stars
+        while self.stack < len(stacks) - 1 and stacks[self.stack].many is not None and self.thrown >= stacks[self.stack].many:
+            self.stack, self.thrown = self.stack + 1, self.thrown - stacks[self.stack].many
+
+    def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float, star) -> None:
         """The game takes the attack key: the nearest living mob in the star's band that the lip of our floor does not hide."""
         b, best, far = self.body, None, INF
         for m in self.mobs.values():
@@ -381,16 +389,16 @@ class World:
                 best, far = m, abs(d)
         moments, flight = self.settings.star_moments, self.sheet.flight
         lands = tuple(key_t + v for v in R.star_lands(far if best else self.now.band[1], swing, flight, moments))
-        self._hands.append((key_t + R.star_leaves(swing, flight, moments), cast, facing, best and best.id, far if best else self.now.band[1], lands))
+        self._hands.append((key_t + R.star_leaves(swing, flight, moments), cast, facing, best and best.id, far if best else self.now.band[1], lands, star.id))
         if best is None:
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
-        self._later(lands[0], self._star, best, cast, lands, 1)
+        self._later(lands[0], self._star, best, cast, star, lands, None, 1)
 
     def _let_go(self) -> None:
         """The stars leave our hand: only told (the picture's)."""
-        t, cast, facing, mob, far, lands = self._hands.pop(0)
-        self.events.append(E.Release(t, cast, self.body.x, self.body.y, facing, mob, far, lands))
+        t, cast, facing, mob, far, lands, star = self._hands.pop(0)
+        self.events.append(E.Release(t, cast, self.body.x, self.body.y, facing, mob, far, lands, star))
 
     def _behind_lip(self, m: Mob, t: float) -> bool:
         """A mob up a slope behind its edge (F3): the line from our hand to its middle runs too deep under the ground of our floor."""
@@ -407,22 +415,26 @@ class World:
         under = under[~np.isnan(under)]
         return bool(len(under) and under.max() > deep)
 
-    def _star(self, t: float, m: Mob, cast: int, lands: tuple, nr: int) -> None:
-        """The blow `nr` of a cast is at its mob: the first counts and throws it back, the last kills. A cast that misses does nothing at all."""
+    def _star(self, t: float, m: Mob, cast: int, star, lands: tuple, blows, nr: int) -> None:
+        """The star `nr` of a cast is at its mob (F4): each does its own damage; the first that hits throws it back; it falls at the last one's when its HP are gone, also when the
+        first was enough. `blows`: the cast's, drawn when its first star is there."""
         if m.phase == DYING:
             return
-        last, missed = nr == len(lands), nr == 1 and m.stars.random() < R.MISS_SHARE
-        self.events.append(E.Star(t, cast, m.id, nr, missed, self.x(m, t), self.y(m, t)))
-        if missed:
-            return
+        blows = blows or self.sheet.blows(m.kind.id, star, m.stars)
+        number, critical = blows[nr - 1]
+        self.events.append(E.Star(t, cast, m.id, nr, number is None, self.x(m, t), self.y(m, t), number, critical))
+        last = nr == len(lands)
         if not last:
-            self._later(lands[nr], self._star, m, cast, lands, nr + 1)
-        if nr == 1:
-            m.left -= 1
-            if m.left > 0 or not last:
-                self.events.append(E.Hit(t, cast, m.id, m.kind.id, max(0, m.left)))
+            self._later(lands[nr], self._star, m, cast, star, lands, blows, nr + 1)
+        if number is not None:
+            first = m.by != cast
+            if first:
+                m.by, m.was, m.struck = cast, m.hp, m.struck + 1
+            m.hp -= number
+            if first and (lands[-1] > t or m.hp > sum(n or 0 for n, _ in blows[nr:])):
+                self.events.append(E.Hit(t, cast, m.id, m.kind.id, max(0, m.hp)))
                 self._knock(m, t)
-        if last and m.left <= 0:
+        if last and m.hp <= 0:
             self._kill(m, t, cast)
 
     def _knock(self, m: Mob, t: float) -> None:
@@ -453,7 +465,7 @@ class World:
         self._note(m, t)
         self.exp += m.kind.exp
         self.live, self._died_since = self.live - 1, self._died_since + 1
-        self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.casts))
+        self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.struck))
         self._later(t + R.GONE_S, self._gone, m.id)
         if self._waiting:                               # the full map's round waited for this death
             self._waiting = False
@@ -525,7 +537,8 @@ class World:
         m, k = Mob(), self.kinds[kind]
         m.id, m.kind, m.node, m.floor = self._next_id, k, node, self.map.terrain.floors[node]
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
-        m.casts = m.left = self.sheet.casts_a_kill(kind, self.luck.of("mob", m.id, "casts").random(), k.hp_x)
+        m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
+        m.struck = m.by = 0
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
@@ -683,8 +696,9 @@ class World:
 
     def _touch(self, t: float, m: Mob) -> None:
         self.safe_until = t + R.TOUCH_S
-        hit, was = self._touch_luck.random() < R.TOUCH_HITS, self.hp
-        damage = m.kind.damage if hit else 0
+        damage, was = self.sheet.touch(m.kind.id, self._touch_luck), self.hp
+        hit = damage is not None
+        damage = max(1, round(damage * m.kind.damage_x)) if hit and m.kind.damage_x else 0
         self.hp = max(0, was - damage)
         self.events.append(E.Touch(t, m.id, m.kind.id, hit, damage, self.body.x, self.body.y, was - self.hp))
         if not hit:
@@ -754,7 +768,7 @@ class World:
     def state(self) -> State:
         t = self.t
         mobs = [MobNow(m.id, m.kind.id, self.x(m, t), self.y(m, t), m.node, m.v, "dying" if m.phase == DYING else "hit" if m.phase in (SLIDE, HELD) else "live", self._up(m, t),
-                       m.left, m.casts, m.born, m.hit_at, m.died, m.does, m.began, m.facing) for m in self.mobs.values()]
+                       max(0, m.hp), m.hp_max, m.was, m.born, m.hit_at, m.died, m.does, m.began, m.facing) for m in self.mobs.values()]
         return State(t, self.us(), mobs)
 
 

@@ -46,10 +46,11 @@ def player_of(eye: Eye, settings: Settings, record=None):
 
 
 class Run:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, sheet=None):
+        """`sheet`: World's."""
         from .players.record import Record
         self.settings = settings
-        self.world = World(settings)
+        self.world = World(settings, sheet=sheet)
         self.eye = Eye(self.world)
         self.record = Record()
         self.player = player_of(self.eye, settings, self.record)
@@ -137,9 +138,9 @@ class Run:
 
     @property
     def mobs(self) -> list:
-        """Every mob now, a table each (read it, never write it)."""
+        """Every mob now, a table each (read it, never write it). `hits` and `left` count its HP, not the casts it takes."""
         kinds = self.world.kinds
-        return [{**m._asdict(), "hits": m.casts, "body": kinds[m.kind].box, "fly": kinds[m.kind].flies} for m in self.world.state().mobs]
+        return [{**m._asdict(), "hits": m.hp_max, "left": m.hp, "body": kinds[m.kind].box, "fly": kinds[m.kind].flies} for m in self.world.state().mobs]
 
     def picture(self) -> tuple:
         return self.player.look.view()
