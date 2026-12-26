@@ -361,6 +361,7 @@ def test_the_users_keys_do_not_reach_the_bots_world(bot):
     n = len(bot.s.w.log.ev)
     for k in ("space", "shift", "up", "delete"):
         post(bot, k, True), post(bot, k, False)
+    assert not bot.s.press(bot.s.w.t, "space", True)                    # (nor past the window)
     assert len(bot.s.w.log.ev) == n and not bot.s.held
     bot.focusOutEvent(None)                                             # a click elsewhere: it waits, and what the bot holds it goes on holding
     held, t = set(bot.s.w.down), bot.s.w.t
