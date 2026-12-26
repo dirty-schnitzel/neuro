@@ -72,7 +72,7 @@ class Star(NamedTuple):
 
 
 class Hit(NamedTuple):
-    """The mob is knocked back by the first star of a cast that hits. `hp`: what that star left of it."""
+    """The first star of a cast that does something to a mob, or our fist; it is thrown back when the damage is its kind's `pushed` or more. `hp`: what that star left of it."""
     t: float
     cast: int
     mob: int

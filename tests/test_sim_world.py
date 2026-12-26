@@ -40,8 +40,10 @@ def put(w, node, x, up=0.0, vx=0.0, vy=0.0):
 
 
 def simple(w, touch=None):
-    """That world's character with nothing drawn: a cast takes 1 HP at its first star, none at its second; every touch costs `touch`."""
+    """That world's character with nothing drawn: a cast takes 1 HP at its first star, none at its second, and that throws every kind back; every touch costs `touch`."""
     w.sheet = copy.copy(w.sheet)
+    for k in w.kinds.values():
+        k.pushed = 0
     w.sheet.blows = lambda kind, star, r: ((1, False), (0, False))
     if touch is not None:
         w.sheet.touch = lambda kind, r: touch
@@ -1297,6 +1299,7 @@ def test_a_kind_with_no_picture_of_walking_stands_and_is_not_thrown_back():
     """C2, D1."""
     f = json.loads((W.ASSETS / "mobs" / str(KING_CLANG) / "mob.json").read_text(encoding="utf-8"))
     k = W.Kind(KING_CLANG, f, Factors(speed=2.0), True)
+    k.pushed = 0
     assert k.v == 0 and W.Kind(6, json.loads((W.ASSETS / "mobs" / "6" / "mob.json").read_text(encoding="utf-8")), Factors(), True).v > 0
     w = world(seed=1)
     m = still(w, 150.0)
@@ -1347,3 +1350,49 @@ def test_a_big_kill_is_several_levels_and_points_given_by_hand_stay():
     w = World(Settings(LINE1, Character("Beeperz", {"level": 100})))
     w._gains(1.0, 10 ** 12)
     assert w.level == 100 and not told(w, "level")
+
+
+# ---- a hit too weak to throw it back ----------------------------------------------------------------------------------------
+def test_a_hit_under_a_kinds_pushed_does_not_throw_it_back_but_it_follows():
+    """docs/game_rules.md D1: JenkinsJob2's Dark Stumps (25), 0 of 29 against 115 of 119."""
+    dark = next(iter(k for k in world(PERION, "JenkinsJob2").kinds.values() if k.id == 11))
+    assert dark.pushed == 25
+    for numbers, at in (((24, 24), None), ((25, 1), 0), ((24, 25), 1)):
+        w = world(PERION, "JenkinsJob2", seed=1, mobs=Mobs(hop=False))
+        m = still(w, 200.0, casts=999)
+        m.kind, w.safe_until = dark, 1e9
+        w.sheet.blows = lambda kind, star, r, numbers=numbers: tuple((n, False) for n in numbers)
+        w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+        w.run(1.4)
+        x = w.x(m, w.t)
+        w.run(3.0)
+        (h,), g = told(w, "hit"), told(w, "target")[0]
+        assert h.t == g.lands[0] and m.hp == 999 - sum(numbers) and m.follows and m.phase == W.COME
+        w2 = world(PERION, "JenkinsJob2", seed=1, mobs=Mobs(hop=False))
+        m2 = still(w2, 200.0, casts=999)
+        m2.kind, w2.safe_until = dark, 1e9
+        w2.sheet.blows = w.sheet.blows
+        w2.key(1.0, "attack", True), w2.key(1.05, "attack", False)
+        held = []
+        for i in range(400):
+            w2.run(1.4 + i / 200)
+            held += [w2.t] if w2.state().mobs[0].state == "hit" else []
+        assert bool(held) == (at is not None) and (at is None or held[0] == pytest.approx(g.lands[at], abs=0.011))
+        assert abs(w2.x(m2, w2.t) - x) > 20 or at is not None                                       # (it walks after us)
+
+
+def test_a_weak_hit_in_a_hop_or_while_it_follows_changes_nothing_of_its_way():
+    w = world(HG2, seed=2)
+    m = still(w, 200.0, casts=99)
+    w.safe_until, m.kind = 1e9, next(k for k in w.kinds.values() if k.hops)
+    keep, m.kind.pushed = m.kind.pushed, 50
+    m.phase, m.until, m.since = W.HOP, R.HOP_S, 0.0
+    w.run(0.2)
+    star(w, m)
+    assert m.phase == W.HOP and m.follows and m.hit_at == w.t
+    w.run(3.0)
+    assert m.phase in (W.COME, W.HOP) and m.v
+    was = (m.v, m.until, m.may_turn)
+    star(w, m)
+    assert (m.v, m.until, m.may_turn) == was
+    m.kind.pushed = keep

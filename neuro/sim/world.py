@@ -60,7 +60,7 @@ class Fell(RuntimeError):
 # ---- what does not change in a run ------------------------------------------------------------------------------------------
 class Kind:
     """A kind of mob on this map, with the settings' factors."""
-    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x", "lies_s")
+    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x", "pushed", "lies_s")
 
     def __init__(self, i: int, m: dict, f, hop: bool):
         info, frames = m.get("info") or {}, m.get("frames") or {}
@@ -71,6 +71,7 @@ class Kind:
         self.left, self.top, self.right = self.box = float(left), float(top), float(right)      # its body round its feet
         self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed if self.flies or frames.get("move") else 0.0, f.hp          # (C2: one with no picture of walking stands)
         self.exp, self.damage_x = round(int(info.get("exp") or 0) * f.exp), f.damage
+        self.pushed = int(info.get("pushed") or 0)      # D1: a hit of less does not throw it back
         self.lies_s = sum(int(q.get("delay") or 0) for q in frames.get("die1") or [{"delay": 500}]) / 1000      # D4: its body is there as long as it dies
 
 
@@ -110,10 +111,10 @@ class Mob:
     point: the spawn point with a time of its own it is from. follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
     hp: what it has left of hp_max (under 0: it falls at its cast's last star), due: what the stars in the air will take, was: before the last cast that hit it, struck: the casts that hit it,
-    by: the last of them.
+    by: the last of them, thrown: that one has thrown it back.
     up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
     __slots__ = ("id", "kind", "point", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
-                 "hp", "hp_max", "due", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
+                 "hp", "hp_max", "due", "was", "struck", "by", "thrown", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -553,11 +554,17 @@ class World:
         if number is not None:
             first = m.by != cast
             if first:
-                m.by, m.was, m.struck = cast, m.hp, m.struck + 1
+                m.by, m.was, m.struck, m.thrown = cast, m.hp, m.struck + 1, False
             m.hp, m.due = m.hp - number, m.due - number
-            if first and (lands[-1] > t or m.hp > sum(n or 0 for n, _ in blows[nr:])):
+            lives = lands[-1] > t or m.hp > sum(n or 0 for n, _ in blows[nr:])
+            if first and lives:
                 self.events.append(E.Hit(t, cast, m.id, m.kind.id, max(0, m.hp)))
-                self._knock(m, t)
+            if lives and not m.thrown:                  # (once a cast)
+                if number >= m.kind.pushed:
+                    m.thrown = True
+                    self._knock(m, t)
+                elif first:
+                    self._roused(m, t)
         if last and m.hp <= 0:
             self._kill(m, t, cast)
 
@@ -575,6 +582,18 @@ class World:
         m.x, m.since, m.hit_at = x, t, t
         self._after_us(m, t)
         self._note(m, t)
+
+    def _roused(self, m: Mob, t: float) -> None:
+        """Hit by less than throws it back (D1): it goes on, but after us."""
+        x, m.hit_at = self.x(m, t), t
+        if self.settings.mobs.follow and m.kind.v and not m.kind.flies and not m.follows:
+            self._after_us(m, t)
+            if m.phase == WALK:
+                m.x, m.since, m.v, m.phase, m.until, m.turn_at = x, t, 0.0, COME, INF, t
+                self._note(m, t)
+            else:                                       # in a hop: when it has landed
+                m.turn_at = m.until
+            self._come_at = min(self._come_at, m.turn_at)
 
     def _after_us(self, m: Mob, t: float) -> None:
         """It will follow us when its hold is over. (How a flying kind does: NOT FOUND, D2.)"""
@@ -730,6 +749,7 @@ class World:
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
         m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
         m.struck = m.by = m.due = 0
+        m.thrown = False
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK

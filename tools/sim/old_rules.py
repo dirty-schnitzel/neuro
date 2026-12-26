@@ -79,7 +79,7 @@ class OldWorld(W.World):
     def _kind(self, k, file):
         """Every kind walks, one of speed 0 at 60 px/s; every body lies as long."""
         q = super()._kind(k, file)
-        q.v, q.lies_s = (R.mob_speed(file.get("info") or {}, q.flies) or 60.0) * self.settings.mobs.of(k).speed, self.GONE_S
+        q.v, q.lies_s, q.pushed = (R.mob_speed(file.get("info") or {}, q.flies) or 60.0) * self.settings.mobs.of(k).speed, self.GONE_S, -1
         return q
 
     def _timed(self):

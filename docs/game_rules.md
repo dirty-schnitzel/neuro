@@ -438,6 +438,9 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   restarts the 31 ticks. At a platform end it stops (C3).
 - Source: `Mob.cpp:44, 220-227, 243-245, 554-570`; `Combat.cpp:260-268` (applied at the hit's landing time, F2).
   Field: mob.json info `pushed`.
+- **`pushed` holds - measured** (PLAN-simulator step 5, `tools/sim/s5_pushed.py`; JenkinsJob2's Lucky Seven, a star 19 to 36): a Dark Stump (`pushed` 25) hit by two stars
+  under 25 showed its hit pose 0 times of 29, by one of 25 or more 115 of 119; a Stump (`pushed` 1) by two stars under 25 17 of 18. In the simulator a hit too weak to throw it back
+  still makes it follow us (D2; not checked).
 - **HC's 0.248 s is not the `hit1` animation's length** (600 ms for many mobs in mob.json): HC ends the stance
   by its counter. Which one the original client uses: **NOT FOUND** (question 7).
 - Ours: `brain/v2/combat.py:76` `KNOCK_PX 30` per tick as the sign of a knockback - **same** size;
