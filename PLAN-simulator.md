@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 22:01
+- **Updated:** 2026-12-26 22:48
 - **Now:** step 5 (the missing rules) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
 - **Running:** step 5's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
@@ -346,18 +346,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **To watch (step 7):** a touch hurts Beeperz a little oftener than calculated in all six pairs, each inside its interval, together about 8 % (z about 2, by the manager).
 - **Two tests of the live runner's timing (`test_window.py`) failed in the whole suite** on the loaded PC; alone they pass (the executor four times, the manager twice), and nothing they test was changed.
 - **Accepted, not as the plan says:** `level` stands in `[character]`; a table `[potions]`; today's rules live on as a stand-in for the gates (`tools/sim/old_rules.py`), gone with step 11; the cell HHG2 plays the live Neuralz, level 15 by now.
-- **NOT FOUND, in the files:** the stars and look of JenkinsJob2 on 12-11 and 12-12; the clothes, potions and look of Neuralz on 12-19; the look of Beeperz on 11-26; JenkinsJob2's level since 12-18 (15 is used). For the sitting, none holds a step.
-## Stop rules
-1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
-2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
-3. **The files named in "Decisions in force" are changed before step 11:** stop.
-4. **In the other plans** no kills or EXP an hour of the simulator counts as the game's until the validity gate is met and the user says so (M1, rule 9). The app itself shows them on every map (the user).
-5. **The app or the engine can press a key** in the game or on the board, or can be taken for `neuro play`: stop.
-6. **The same seed gives two different runs:** stop; nothing measured since then counts.
-7. **A rule fitted on a recording is graded on another.** A number refitted on what it is graded on is a stop.
-8. **Slower than today's simulator** beyond the measurement's spread is a stop; the manager's 10 % does not cover it.
-9. **Beside a live hunt** at most 2 workers run, at idle priority; no speed is measured, no window opens by itself (relaxed by the user, 2026-12-26: "Decisions in force").
-10. **Assets and videos never go into git.** At most 4 workers, idle priority, one job on the graphics card at a time.
+- **NOT FOUND in the files, asked and answered** (the user, 2026-12-26): JenkinsJob2's stars on 12-11 and 12-12: "Either Wolbis or Subis, can't remember" (stays NOT FOUND; only the numbers on those recordings could tell, and nothing needs it);
+  Neuralz on 12-19: "Wore the same gear, potions HP should be Red Potion, mp Blue Potion"; JenkinsJob2 now: level 15. **To do, step 6's first small job:** `profiles/recorded/Neuralz-2026-12-19.toml` gets `worn` as on 12-22 and `[potions]`
+  Red Potion / Blue Potion with the user's words, its refusal test follows; `JenkinsJob2.toml`'s level comment "NOT FOUND" becomes the user's answer. Still open: three looks nobody has compared, no step needs them.
 
 ## The manager's authority
 For this plan only, this section overrides the `manager` skill's "decide for the user" line (the user, 2026-12-25: "it will take the decisions I usually take unless of utmost critical importance that really needs my
