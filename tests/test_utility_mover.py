@@ -463,6 +463,25 @@ def test_whoever_takes_over_from_a_way_never_finds_us_hanging_where_the_tracker_
     assert bad == []
 
 
+def test_standing_at_a_ropes_top_that_the_tracker_calls_the_rope_we_step_aside():
+    """We stand on the floor right at its top and the tracker holds on to the rope until we have moved: up was tapped again and again, eleven exits "failed: no
+    take-off" and `stuck` (the simulator, Henesys Hunting Ground II, 3 marked hunts of 20 - the floor had been taken away under us as we came out)."""
+    for seed in range(12):
+        w, free = World(FOOT, seed=seed, tracker=True).put(3, 500.0).rest(0.2), []
+        told = w._told
+
+        def stuck(s, keys):
+            told(s, keys)
+            if abs(s.x - 500) > 6:
+                free.append(s.t)
+            if not free:
+                s.place, s.node, s.floor = "rope", -1, 3
+        w._told = stuck
+        w.go(3, 503).run(6.0)               # (right at the exit: no walk key follows it)
+        assert free and w.m.status == "done" and w.b.mode == STAND and w.b.node == 3, (seed, w.log)
+        assert len(w.log) <= 2 and w.now < 5.0, (seed, w.now, w.log)
+
+
 def test_a_rope_taken_at_its_foot_is_climbed_at_the_first_try():
     for seed in range(20):
         w = World(FOOT, seed=seed, tracker=True).put(1, 380.0 + 12 * seed).rest(0.2).go(3, 700)

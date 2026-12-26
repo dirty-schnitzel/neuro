@@ -47,6 +47,8 @@ HORIZON = 1.7                   # looks: a gesture whose first key is due sooner
 EDGE_S = 0.03                   # s of walk inside a window's certain part: a frame's walk, the picture's error, the delay's
 END_S = 0.06                    # ... and off a floor's open end ahead of a landing: the speed kept and the walk key still down carry us on
 OUT_S = 0.1                     # s: up is held this long after we are out at a rope's top by the model: a moment too soon, and we hang on under it
+TOP_PX = 4.0                    # px: this near its top, or over it, an exit that changes nothing found us standing there already ...
+ASIDE_S = 0.25                  # s: ... and we step aside for this long
 HOLD_S = 0.3                    # s: a rope taken standing is seen as one this long after it at the latest
 STEP_S = 1 / 120                # s: how finely the moment of a take-off is looked for
 RUN_PX = 5.0                    # a running jump needs this much walk before it (from 0.2 of the walk speed on it flies in full)
@@ -334,6 +336,8 @@ class Mover:
             return self.status
         if self.fly is not None:
             self._watch(s, h, f)
+            if self.now < self.pause:           # (a step aside, just begun)
+                return self.status
         if self.fly is None or (self.now + self.lag > self.fly.said.t and self.t > self.fly.begins):
             loose = self.fly is not None        # down by the model, not yet by the picture: walk and climb, no take-off
             if f.mode == STAND:
@@ -764,6 +768,8 @@ class Mover:
         if here is None:
             if s.seen and not q.aired and s.place == ("stand" if q.link.src > 0 else "rope") and s.t > t0 + (0.15 if q.link.kind != "top" else 1.0):
                 self._end(s, q, None, "failed: no take-off")
+                if q.link.kind == "top" and s.y is not None and s.y <= self.ways.map.ropes[-1 - q.src].top + TOP_PX:
+                    self._aside(h, q)
             elif s.t > q.said.t + 1.5:
                 self._end(s, q, None, "failed: not seen to end")
             return
@@ -775,6 +781,14 @@ class Mover:
                 got = q.link.ground
         src = net.ground.get(q.link.src, q.link.src)
         self._end(s, q, here, None if got == q.link.ground else f"failed: missed, on {node} again" if got == src else f"elsewhere: on {node}")
+
+    def _aside(self, h, q) -> None:
+        """At a rope's very top, and climbing on changes nothing: we stand on the floor beside it, and the picture will not say so until we have moved. One step to the
+        side with more floor (if we do hang there, the walk key does nothing)."""
+        r = self.ways.map.ropes[-1 - q.src]
+        g = self.ways.map.floors[q.link.dst]
+        self._hold(h, (1 if g.right - r.x > r.x - g.left else -1,))
+        self.pause = self.now + ASIDE_S
 
     def _end(self, s, q, here, why: str | None) -> None:
         k = q.link
