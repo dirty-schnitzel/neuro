@@ -92,6 +92,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["play"]:                                 # the dashboard, and by it the bot program (PLAN-card-hunt C9)
         from .dash.app import play
         return play(argv[1:])
+    if argv[:1] == ["sim"]:                                  # the simulator's window (PLAN-simulator): its own arguments
+        from .sim.app import main as sim
+        return sim(argv[1:])
     ap = argparse.ArgumentParser(prog="neuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="hunt live (elevated)")
@@ -264,6 +267,8 @@ def main(argv=None) -> int:
                    "program with the card and the board (its own --help); elevated", add_help=False)
     sub.add_parser("dash", help="the dashboard (PLAN-dashboard.md): `neuro dash --mode card|local|window "
                    "[--character NAME]` (its own --help); elevated, beside serve or record", add_help=False)
+    sub.add_parser("sim", help="play the simulator: a character on a map in a window of its own, no game and no key sent "
+                   "(PLAN-simulator.md; its own --help says how)", add_help=False)
     w = sub.add_parser("watch", help="no hunt: siren if the Lie Detector shows up (keep running between runs)")
     w.add_argument("out", type=Path, nargs="?", default=Path("runs/watch"))
     w.add_argument("--seconds", type=float, default=4 * 3600)
