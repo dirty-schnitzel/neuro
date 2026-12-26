@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 20:44
-- **Now:** step 4 (the character) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
-- **Running:** step 4's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-26
+- **Updated:** 2026-12-26 22:01
+- **Now:** step 5 (the missing rules) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
+- **Running:** step 5's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 5 (Opus, xhigh; "Session prompts")
+- **Next:** step 6 (Opus, medium; "Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 3 (reports: `docs/plans/simulator/`). To play or to watch the bot: `python -m neuro sim` in `sim-build`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4 (reports: `docs/plans/simulator/`). To play or to watch the bot: `python -m neuro sim` in `sim-build`
 <!-- /status -->
 
 ## Decisions in force
@@ -337,6 +337,16 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Hunts 1 and 2 fail their exam on both engines with the merged brain,** as they must: it is not the brain that played them. Step 7 reads each hunt with the hunt's own code.
 - **Accepted, not as the plan says:** `neuro/runtime/door.py` holds Door, Expected and Hands, moved word for word, because `hunt_utility.py` loads the keyboard; `players/record.py` is a file of its own; the brain's links, built by a child process in real
   time, arrive after 1.5 s of run time, or a seed would not repeat; the array for a model waits for step 10.
+### Step 4, the character: DONE 2026-12-26 (`docs/plans/simulator/step-4.md`; 6c873618 to 0cdfae1f)
+- **The gate: met, nothing loosened.** (a) the mean hit within -1.8 to +2.7 % for the 17 kinds judged (at most 4), the criticals inside their three intervals, the casts a kill within -1.0 to +3.8 % for 12 kinds (at most 10). (b) 468 of 470 hits on us inside
+  the calculated least and most; the chance of a hit inside for 10 of 10 pairs; HP and MP exact at the five levels. (d) 15 tests. The manager ran (a), (b) and the simulator's tests itself: the same numbers, green. Speed: 18.7 / 19.1 / 22.2 s of a core for
+  900 s against today's 23.3 / 24.7 / 34.7.
+- **(c), reported:** kills and EXP an hour move by less than 2 se on every cell (HHG2 +4.2 +- 2.4 % EXP, L1 +0.7, AT4 +0.8). What changes is how often a touch hurts: hits a kill +64 % on HHG2, +109 % on AT4.
+- **The touches (step 4's first job): put right.** Contacts are looked for every 5 ms while a mob is near: 110.8 -> 109.9 a run, z -0.6 (it was -3.9), the cost within step 1's limits.
+- **To watch (step 7):** a touch hurts Beeperz a little oftener than calculated in all six pairs, each inside its interval, together about 8 % (z about 2, by the manager).
+- **Two tests of the live runner's timing (`test_window.py`) failed in the whole suite** on the loaded PC; alone they pass (the executor four times, the manager twice), and nothing they test was changed.
+- **Accepted, not as the plan says:** `level` stands in `[character]`; a table `[potions]`; today's rules live on as a stand-in for the gates (`tools/sim/old_rules.py`), gone with step 11; the cell HHG2 plays the live Neuralz, level 15 by now.
+- **NOT FOUND, in the files:** the stars and look of JenkinsJob2 on 12-11 and 12-12; the clothes, potions and look of Neuralz on 12-19; the look of Beeperz on 11-26; JenkinsJob2's level since 12-18 (15 is used). For the sitting, none holds a step.
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
