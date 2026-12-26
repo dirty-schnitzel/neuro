@@ -10,6 +10,8 @@ checkout. No game, no GPU; workers at idle priority, none while a live hunt or r
     python tools/sim/s3_gate.py b                                               gate (b): the ten medians against today's 5-95 %, the verdicts on the live hunts -> s3/b.json
     python tools/sim/s3_gate.py clocks                                          gate (c): the lags after a key by tools/brain/sim_clocks.py, from the kept runs -> s3/clocks.json
     python tools/sim/s3_gate.py speed [--hours 6]                               gate (d): b_speed.py plain, both engines turn about, three times a cell, each on a quiet PC -> s3/speed.jsonl
+    python tools/sim/s3_gate.py watch [CELL ...] [--at 1 16] [--pictures 3600]  the bot in the window, off screen, 60 pictures a second in real time: ms a picture, the speed reached
+                                                                               -> s3/watch.jsonl (on a quiet PC)
 
 ENGINE: today, new. A repetition has seeds of its own (0: from 1, 1: from 41 or 49, 2: from 81 or 97); a seed is the brain's luck in both engines and the world's in each."""
 import argparse
@@ -235,6 +237,39 @@ def speed(a) -> None:
                     f.write(json.dumps(row) + "\n")
 
 
+# ---- the bot watched --------------------------------------------------------------------------------------------------------
+def watch(a) -> None:
+    import os
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    from PySide6.QtWidgets import QApplication
+    app = QApplication([])
+    from neuro.sim.app.window import Window
+    if hunting():
+        sys.exit("a live run is on")
+    SP.pin()
+    now = time.perf_counter
+    for cell in a.args or SP.CELLS:
+        who, kw = SP.CELLS[cell]
+        for speed in a.at:
+            win = Window(kw["map_id"], who.split("/")[-1].split("-")[0], 5, log=OUT / "play", beat=False, who="the bot", speed=speed)
+            cost, late, t0 = [], [], now()
+            for i in range(a.pictures):
+                time.sleep(max(0.0, t0 + i / 60 - now()))
+                late.append(now() - t0 - i / 60)
+                b = now()
+                app.processEvents()
+                win.step()
+                cost.append(now() - b)
+            secs, q = now() - t0, np.sort(np.array(cost) * 1000)
+            row = {"at": time.strftime("%Y-%m-%d %H:%M"), "cell": cell, "asked": speed, "reached": round(win.s.w.t / secs, 2), "pictures": len(q), "seconds": round(secs, 1),
+                   "ms p50 / p99 / max": [round(float(v), 2) for v in (q[len(q) // 2], q[int(0.99 * len(q))], q[-1])], "over 12 ms": int((q > 12).sum()),
+                   "begun late, ms p99": round(1000 * float(np.percentile(late, 99)), 2), "kills": win.s.show.kills, "stop": win.s.bot.stop}
+            win.close()
+            print(json.dumps(row), flush=True)
+            with open(OUT / "watch.jsonl", "a", encoding="utf-8") as f:
+                f.write(json.dumps(row) + "\n")
+
+
 # ---- the new player on today's world ----------------------------------------------------------------------------------------
 def equal(a) -> None:
     from w_tapes import idle
@@ -257,17 +292,19 @@ def equal(a) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["equal", "runs", "a", "b", "clocks", "speed"])
+    ap.add_argument("what", choices=["equal", "runs", "a", "b", "clocks", "speed", "watch"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--procs", type=int, default=2)
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--seconds", type=float, default=300.0)
     ap.add_argument("--hours", type=float, default=6.0)
+    ap.add_argument("--at", type=float, nargs="+", default=[1.0, 16.0])
+    ap.add_argument("--pictures", type=int, default=3600)
     ap.add_argument("--worker", type=int, nargs=2, default=None, help=argparse.SUPPRESS)
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    {"equal": equal, "runs": runs, "a": gate_a, "b": gate_b, "clocks": gate_c, "speed": speed}[a.what](a)
+    {"equal": equal, "runs": runs, "a": gate_a, "b": gate_b, "clocks": gate_c, "speed": speed, "watch": watch}[a.what](a)
 
 
 if __name__ == "__main__":
