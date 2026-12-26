@@ -62,6 +62,7 @@ GONE_S = 0.78                       # a dead mob is taken off this long after it
 
 
 # ---- a mob's body on us (B1) ------------------------------------------------------------------------------------------------
+CONTACT_S = 0.005                   # a body near ours is looked for this often: a graze is shorter than the world's grid (PLAN-simulator, step 3's touches)
 TOUCH_S = 1.5                       # from a touch to the next one, any mob's, at the earliest
 TOUCH_HITS = 0.24                   # the share of the touches that is a hit (12 of 51), the rest a MISS
 UNDER_PX = 20.0                     # our feet are under its box's top and at most this far under its feet

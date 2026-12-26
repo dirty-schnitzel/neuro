@@ -8,12 +8,13 @@
     w.reset(seed)                   the same settings from the start again
 
 HOW IT RUNS
-  the grid   every `step` (1/60 s): our body goes on, a mob that comes turns towards us, a touch, a held attack key's cast out of a landing. Everything else - a cast, a star's
+  the grid   every `step` (1/60 s): our body goes on, a mob that comes turns towards us, a held attack key's cast out of a landing. Everything else - a cast, a star's
              arrival, a potion, a buff's begin and end, a round - is at its own moment (`_later`).
+  a touch    looked for every rules.CONTACT_S while a mob is near, whatever the grid: a graze is shorter than a step of it.
   our body   neuro/nav/body.py as it is.
   a mob      A PLACE IS A FORMULA OF ITS PRESENT LEG (where, since when, how fast, until when): `x(m, t)` is asked when somebody needs it.
   a buff     what we are with it comes from the character's sheet; the world keeps until when it runs.
-SAME SEED, SAME SETTINGS, SAME KEYS: THE SAME RUN, to the last event, however often it is read: the world itself only ever moves at the grid, its own moments and our keys. What is
+SAME SEED, SAME SETTINGS, SAME KEYS: THE SAME RUN, to the last event, however often it is read: the world itself only ever moves at the grid, its own moments (the looks for a touch among them) and our keys. What is
 read between them is answered by a copy of our body (`body_now`), and each thing that draws has a stream of its own (luck.py).
 OUR ATTACK is one kind of shot: which mob (`_take`), when it arrives (rules.star_lands), what it does (`_star`). Melee would be another one here; none is built.
 
@@ -183,7 +184,7 @@ class World:
         self.seed, self.luck = seed, self._make_luck(seed)
         self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff"))
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
-        self._grid, self._todo, self._n = 0, [], 0
+        self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
         self.running: dict = {}                         # buff -> until when
         self._ready: dict = {}                          # buff -> when its cooldown is over
@@ -215,8 +216,22 @@ class World:
         todo, end = self._todo, until + EPS
         while True:
             t = (self._grid + 1) * self.step
-            if todo and todo[0][0] < t:
+            due = bool(todo) and todo[0][0] < t
+            if due:
                 t = todo[0][0]
+            soon = self.safe_until if self.safe_until > self._near_at else self._near_at
+            if soon < t:                                # a mob can be on us before that: we look for it
+                k = max(self._looked + 1, math.ceil(max(soon, self._t) / R.CONTACT_S - 1e-6))
+                if k * R.CONTACT_S < t:
+                    t = k * R.CONTACT_S
+                    if t > end:
+                        break
+                    self._looked = k
+                    if t > self._t:
+                        self._move(t)
+                    self._touches(t)
+                    continue
+            if due:
                 if t > end:
                     break
                 _, _, what, a = heapq.heappop(todo)
@@ -232,8 +247,6 @@ class World:
                 self._let_go()
             if self._comers:
                 self._come(t)
-            if t >= self.safe_until and t >= self._near_at:
-                self._touches(t)
             if t >= self._next_drop:
                 self._drop(t)
             if "attack" in self.down:

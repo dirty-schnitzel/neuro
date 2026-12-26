@@ -364,7 +364,7 @@ def test_a_touch_is_a_hit_one_time_in_four_throws_us_away_and_the_next_is_1_5_s_
         w.run(0.1)
         (e,) = told(w, "touch")
         n, hits = n + 1, hits + e.hit
-        assert e.t == pytest.approx(1 / 60) and e.damage == (m.kind.damage if e.hit else 0) and w.hp == w.hp_max - e.damage
+        assert e.t == pytest.approx(R.CONTACT_S) and e.damage == (m.kind.damage if e.hit else 0) and w.hp == w.hp_max - e.damage
         assert (w.body.mode == AIR and w.body.vx < 0) if e.hit else w.body.mode == STAND
         if not e.hit:
             w.run(1.5)
@@ -378,7 +378,9 @@ def test_a_touch_is_a_hit_one_time_in_four_throws_us_away_and_the_next_is_1_5_s_
 
 @pytest.mark.parametrize("hop", [False, True])
 def test_no_touch_is_missed_between_two_looks(hop):
-    """`_touches` says until when no mob can be on us: with it and without it (looking at every step of the grid) the same run."""
+    """`_touches` says until when no mob can be on us: with it and without it (looking every CONTACT_S) the same run, but for the moment a landing is told."""
+    def run(w):
+        return [tuple(round(v, 5) if isinstance(v, float) else v for v in row(e)) for e in w.events if e.what not in ("landing", "target", "act", "cast", "release", "star")]
     n = 0
     for map_id, seed in ((HG2, 1), (ANT4, 2), (FLYERS, 3)):
         a, b = (world(map_id, seed=seed, fill=60, mobs=Mobs(hop=hop)) for _ in range(2))
@@ -390,9 +392,26 @@ def test_no_touch_is_missed_between_two_looks(hop):
         b._touches = every
         for w in (a, b):
             hand(w, seed, 120.0)
-        assert a.events == b.events
+        assert run(a) == run(b)
         n += len(told(a, "touch"))
     assert n > 40
+
+
+@pytest.mark.parametrize("after", [0.001, 0.004, 0.006])
+def test_a_graze_between_two_steps_of_the_grid_is_a_touch(after, monkeypatch):
+    """A mob that walks half a pixel into us and turns there is on us for 10 ms or less: told, wherever the grid lies."""
+    w = world(fill=1)
+    monkeypatch.setitem(w.legs, "stand at an edge", 0.0)
+    m = still(w)
+    k = m.kind
+    deep, v = 0.5, 100.0
+    x0 = w.body.x - k.right                             # its x when it first reaches us, coming from the left
+    t0 = 20 / 60 + after                                # ... and when
+    m.x, m.since, m.v, m.way, m.lo, m.hi, m.until, m.walk_until = x0 - v * t0, 0.0, v, 1, x0 - 900.0, x0 + deep, t0 + deep / v, 1e9
+    w._near_at = 0.0
+    w.run(0.6)
+    (e,) = told(w, "touch")
+    assert t0 - 1e-9 <= e.t <= t0 + R.CONTACT_S + 1e-9 < 21 / 60
 
 
 def test_our_hp_at_0_is_told_and_the_run_goes_on():

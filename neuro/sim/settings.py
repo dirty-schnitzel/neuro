@@ -85,7 +85,7 @@ class Settings:
     player: Player = field(default_factory=Player)
     star_moments: bool = False                                  # the two stars at their measured moments (rules.star_lands; step 5 turns it on for good)
     drops: Drops = field(default_factory=Drops)
-    step: float = 1 / 60                                        # s: the world's grid - touches, a held key's cast out of a landing, a mob's turn towards us
+    step: float = 1 / 60                                        # s: the world's grid - a held key's cast out of a landing, a mob's turn towards us
     engine: str | None = None                                   # the engine's commit, written by who saves a run
     again_s: float | None = None                                # s: at 0 HP he lies dead this long, then starts again on the first floor (the window's: the user, 2026-12-26);
     #                                                             None: the run goes on (today's rule; step 5: it ends there)
