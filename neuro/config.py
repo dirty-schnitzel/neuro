@@ -144,6 +144,7 @@ class Hidden:
     share: float = 0.8              # the body fits: this share of its informative pixels seen, `seen` of them at least
     seen: int = 250
     near_px: float = 10.0           # the body alone is our place only this near where our motion puts us ...
+    tied_s: float = 0.8             # ... sideways from the last place the TAG gave, moving on as then for up to this long
     bare: tuple = (0.2, 60)         # ... and only with at most this share of the tag's box - or this many pixels - showing the bare scenery
     inform: float = 14.0            # grey levels: a pixel says something where the picture and the scene differ by more
     tol: float = 9.0                # ... and is seen within this many levels of the picture

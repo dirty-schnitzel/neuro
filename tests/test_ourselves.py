@@ -27,9 +27,9 @@ GRASS = _blocks(H, W, 150, 230, 3)                       # what is drawn in fron
 LETTERS = np.zeros((17, 56), np.uint8)
 cv2.putText(LETTERS, "Beeperz", (4, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.42, 255, 1)
 PIC = np.where(LETTERS > 120, 250, (0.37 * 105)).astype(np.uint8)     # the tag's median picture (find_self's template)
-STAND = _blocks(70, 40, 0, 255, 3)                       # two poses of our body (feet at the tag's top)
-WALK = _blocks(70, 40, 0, 255, 3)
-OTHER = _blocks(70, 40, 0, 255, 3)
+STAND = _blocks(70, 40, 0, 255, 6)                       # two poses of our body (feet at the tag's top)
+WALK = _blocks(70, 40, 0, 255, 6)
+OTHER = _blocks(70, 40, 0, 255, 6)
 
 
 def draw(x, y, body=STAND, dx=0, tag=True, over=(), hidden=None):
@@ -295,3 +295,51 @@ def test_the_pixels_beside_what_hides_us_say_nothing():
     hid = grass(400, 480, 410, 520)
     fl = view(draw(420, 500, hidden=hid), hid).cut(380, 485, 60, 20, LAYER)[2]
     assert (fl[:, 19:31] & 2 > 0).all() and not (fl[:, :19] & 2).any() and not (fl[:, 31:] & 2).any()
+
+
+def test_the_body_alone_does_not_creep_away_from_the_tags_last_place():
+    """Throwing in the grass the body stands beside its tag, and each pose some px further: 10 px from the last answer each time went 20 px off
+    (the Swamp, 1147.2 s). The body alone is tied to where the TAG last was, and moved."""
+    o, t, x = known()
+    for i in range(12):                                    # we stand still, the tag read whole
+        o.exact(t, tag_at(x, 500), C, (x + 5.0, 503.0))
+        t += 1 / 30
+    hid, got = grass(0, 498, W, 700), []
+    for i in range(12):                                    # the tag hidden, the body creeping to one side, 4 px a look
+        z = o.find(view(draw(x + 4 * i, 500, hidden=hid), hid), t, C, (x + 5.0, 503.0))
+        got.append(ours(z))
+        t += 1 / 30
+    assert got[0] == (x, 500) and got[1] == (x + 4, 500)
+    assert all(g is None or abs(g[0] - x) <= o.c.near_px for g in got) and got[-1] is None
+
+
+def test_standing_still_the_body_holds_our_place_and_a_fall_is_followed():
+    o, t, x = known()
+    hid = grass(0, 498, W, 700)
+    for i in range(12):
+        o.exact(t, tag_at(x, 500), C, (x + 5.0, 503.0))
+        t += 1 / 30
+    v = view(draw(x, 500, hidden=hid), hid)
+    for i in range(60):                                    # two seconds with nothing of the tag to be seen
+        assert ours(o.find(v, t, C, (x + 5.0, 503.0))) == (x, 500)
+        t += 1 / 30
+    for i in range(8):                                     # walking off a ledge at 120 px a second, falling: the tag never seen
+        o.exact(t, tag_at(x + 4 * i, 100 + 20 * i), C, (x + 4 * i + 5.0, 103.0 + 20 * i))
+        t += 1 / 30
+    for i in range(8, 20):
+        xx, y = x + 4 * i, 100 + 20 * i
+        hid = grass(0, y - 4, W, 700)
+        assert ours(o.find(view(draw(xx, y, hidden=hid), hid), t, C, (xx + 5.0, y + 3.0))) == (xx, y), i
+        t += 1 / 30
+
+
+def test_a_few_pixels_that_correlate_a_little_do_not_make_both():
+    """The body's fit beside its tag + 9 % of the tag's box with a chance likeness (0.3): the pixels must have the tag's own values."""
+    o, t, x = known()
+    ui = np.ones((H, W), np.uint8)
+    ui[499:] = 0
+    ui[500:517, x - 28:x - 18] = 1                         # ten columns of the tag's place can be seen ...
+    f = draw(x, 500, tag=False)
+    f[500:517, x - 28:x - 18] = np.clip(0.2 * PIC[:, :10].astype(float) + 20 * np.random.default_rng(5).normal(0, 1, (17, 10)) + 90, 0, 255)
+    got = o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0))
+    assert got is None or got[5] != "both", (got, o.last)

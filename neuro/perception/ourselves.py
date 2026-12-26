@@ -21,8 +21,9 @@ THE RULE (`_decide`), in this order:
   "tag"    the visible part of the tag correlates with the tag's picture by `r_sure`; or by `r_alone`, or less of it visible (`visible` at least),
            when its pixels also have the values the tag's law gives them (`law`): a strip of something else can be LIKE the tag, not equal to
            it. Wherever in the window it is.
-  "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both`
-  "body"   the body alone, only where our own motion puts us (`near_px`) and only where the tag CAN be hidden: under `visible` of it
+  "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both` (a small
+           part: with the tag's values)
+  "body"   the body alone, only where our own motion puts us (`near_px`), sideways no farther from the last place the TAG gave (`_tied`), and only where the tag CAN be hidden: under `visible` of it
            could be seen, or something that moves is over it (`bare`: next to nothing of its box shows the bare scenery).
 A body alone proves little more: in a throw it stands up to 25 px beside its tag, and the same head and robe are in other poses without that
 (2-5 % of the best fits were more than 10 px off, sure as they looked). A wrong place is worse than none: then None.
@@ -216,6 +217,7 @@ class Ourselves:
         self.law, self.pictures = TagLaw(self.w, self.h), Pictures(self.c)
         self.floors = np.asarray(floors, float).reshape(-1, 5)
         self.path = deque()                              # (t, x, y) map px of our tag's middle top, the last `track_s`
+        self.told = deque()                              # (t, x) of it where the TAG told the place (read whole, "tag", "both"): the last 0.12 s of them
         self.off = deque(maxlen=31)                      # the minimap's place - ours
         self.layer = self._on = None                     # our layer; the floor's layer under our feet on the last look
         self.next_t = self.learned_t = -1e9              # the next look to learn from, the last one
@@ -255,7 +257,12 @@ class Ourselves:
             self.next_t = t + self.c.learn_s[1]          # (a float written once: the main thread reads the old one or the new)
 
     # ---- our motion, our layer
-    def _moved(self, t, x, y):
+    def _moved(self, t, x, y, by_tag=True):
+        if by_tag:
+            q = self.told
+            while q and not 0 < t - q[0][0] <= 0.12:
+                q.popleft()
+            q.append((t, x))
         q = self.path
         while q and (t - q[0][0] > self.c.track_s or q[0][0] >= t):
             q.popleft()
@@ -292,6 +299,16 @@ class Ourselves:
         d = t1 - t0
         vx, vy = ((x1 - x0) / d, (y1 - y0) / d) if d > 0.03 else (0.0, 0.0)
         return x1 + vx * (t - t1), y1 + vy * (t - t1)
+
+    def _tied(self, t):
+        """The range of x (map px) where the body alone may put us: from where the tag was last, to where we would be had we moved on as then
+        (up to `tied_s`), `near_px` around. Without it 10 px from the last answer each time was 20 px off after a few throws."""
+        if not self.told:
+            return None
+        (t0, x0), (t1, x1) = self.told[0], self.told[-1]
+        v = (x1 - x0) / (t1 - t0) if t1 - t0 > 0.03 else 0.0
+        x = x1 + v * min(t - t1, self.c.tied_s)
+        return min(x, x1) - self.c.near_px, max(x, x1) + self.c.near_px
 
     def by_dot(self, dot):
         """The minimap's place as our tag's (map px): the dot less its usual offset. None: no dot."""
@@ -332,13 +349,15 @@ class Ourselves:
         if r[j, i] >= c.r_sure[0] and n[j, i] >= c.r_sure[1] or r[j, i] >= c.r_alone and self._equal(I, E, fl, L - rx + i, T - ry + j):
             ans = (L - rx + i, T - ry + j, float(r[j, i]), "tag")
         elif self.pictures.packed[1] is not None and self.law.n >= 5:
-            ans = self._body(I, E, fl, L, T, rx, ry, r, n, None if want is None else half)
+            tied = None if want is None else self._tied(t)
+            ans = self._body(I, E, fl, L, T, rx, ry, r, n, None if tied is None else half,
+                             None if tied is None else tuple(q - C[0] - cx + L for q in tied))
         if ans is None:
             return None
         x, y = ans[0] + cx - L, ans[1] + cy - T            # on the screen
         if near is not None and (abs(x + C[0] - near[0]) > c.dot_px[0] or abs(y + C[1] - near[1]) > c.dot_px[1]):
             return None
-        self._moved(t, x + C[0], y + C[1])
+        self._moved(t, x + C[0], y + C[1], ans[3] != "body")
         return x - self.w // 2, y, self.w, self.h, ans[2], ans[3]
 
     def _visible(self, I, fl, x0, y0, nx, ny):
@@ -362,9 +381,9 @@ class Ourselves:
         r[(va < 9) | (n < self.c.visible * w * h)] = -1  # flat (selfpos.MIN_STD), or next to nothing of it
         return r, n / (w * h)
 
-    def _body(self, I, E, fl, L, T, rx, ry, r, n, half):
+    def _body(self, I, E, fl, L, T, rx, ry, r, n, half, tied):
         """The body's best places in the window, each with what the tag says there -> (x, y, score, how) inside the cut, or None. (L, T): the
-        window's middle; `half`: how far from it along x, y our motion's places reach (None: our motion is not known)."""
+        window's middle; `half`: how far from it along x, y our motion's places reach (None: our motion is not known); `tied`: `_tied` there."""
         import torch
         c, dev = self.c, self.dev
         if self.up[0] is not self.pictures.packed[1]:
@@ -418,9 +437,9 @@ class Ourselves:
             inf, seen, _ = (int(q[i, k]) for q in got)
             cand.append((float(s[i, k]), int(a[i, 1] + ax[k]), int(a[i, 2] + ay[k]), seen / max(1, inf), seen))
         cand.sort(reverse=True)
-        return self._decide(I, E, fl, cand, (L, T), (rx, ry), r, n, half)
+        return self._decide(I, E, fl, cand, (L, T), (rx, ry), r, n, half, tied)
 
-    def _decide(self, I, E, fl, cand, mid, reach, r, n, half):
+    def _decide(self, I, E, fl, cand, mid, reach, r, n, half, tied):
         """The rule's "both" and "body" (the module's docstring). `cand`: [(score, x, y, share, seen pixels)], the best first."""
         c, x0, y0 = self.c, mid[0] - reach[0], mid[1] - reach[1]
         both, alone, said = [], [], []
@@ -433,11 +452,12 @@ class Ourselves:
             rr, vis = float(r[q][k]), float(n[q][k])
             off = None if half is None else round(max(abs(x - mid[0]) - half[0], abs(y - mid[1]) - half[1], 0), 1)
             said.append((x, y, round(share, 2), seen, round(rr, 2), round(vis, 2), off))
-            if rr >= c.r_both and vis >= c.visible:
-                both.append((rr, q[1].start + int(k[1]) + x0, q[0].start + int(k[0]) + y0))
+            bx, by = q[1].start + int(k[1]) + x0, q[0].start + int(k[0]) + y0
+            if rr >= c.r_both and vis >= c.visible and (vis >= c.r_sure[1] or self._equal(I, E, fl, bx, by)):
+                both.append((rr, bx, by))
             elif half is not None:
                 d = max(abs(x - mid[0]) - half[0], abs(y - mid[1]) - half[1], 0)
-                if d <= c.near_px and (vis < c.visible or not self._bare(I, E, fl, x, y)):
+                if d <= c.near_px and tied[0] <= x <= tied[1] and (vis < c.visible or not self._bare(I, E, fl, x, y)):
                     alone.append((s, d, x, y, share))
         self.last["body"] = said
         if both:
