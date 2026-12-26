@@ -5,6 +5,8 @@
         ("p", plane, x, y)              a plane with its corner at (x, y) of the window
         ("s", sprite, x, y, opacity)    a sprite
 
+WHERE A BODY STANDS   its origin, the feet, on the floor's own line: mobs and we alike (12,100 looks at mobs, 48 at us). The tracker's place of ours is off that by how its picture of
+             our name was cut: `plate_of`
 ORDER        the background; each layer of the map: its scenery, its mobs, we when we are on it; the front background; portals; our name tag, the mobs' meters, stars, hits, numbers
 WHERE FROM   the background's place: neuro/scene.py, whose formula it is; mobs: assets/mcw; the character: figure.py; stars, effects, digits: assets/look/parts. The times and places
              marked K1 were measured on the capture 20261222_163004_card (PLAN-simulator, evidence D: tools/sim/d_*.py, p_*.py), the numbers' on n_read.py's
@@ -37,6 +39,7 @@ BLINK_S = 0.067                         # after a hit we are drawn dark and ligh
 STAR_FRAME_S, HIT_FRAME_S = 0.03, 0.12
 HAND = (-35, -28)                       # px: where the stars leave us, + = in front
 CHEST = 28                              # px over a mob's feet: where they arrive
+TAG_DOWN = 2                            # px from our feet to our name's plate, whose middle is under them (tools/sim/s2_place.py)
 METER_S = 5.0                           # a meter stays over a mob we hit
 METER = (52, 10, 47)                    # its width, height, and the greens in it (perception/meters.py)
 METER_UP, NUMBER_UP = 30, 48            # px over a mob's body, over its head
@@ -88,6 +91,17 @@ def _ends(ms: list) -> np.ndarray:
 def frame_at(ends, t: float) -> int:
     """Which picture of an animation that goes round, t seconds into it."""
     return min(int(np.searchsorted(ends, t % ends[-1], side="right")), len(ends) - 1)
+
+
+def plate_of(tag: np.ndarray) -> tuple:
+    """A recorded name tag (grey, cut a few px round it) -> its dark plate: the first column, the one after the last, the first row."""
+    def edge(v) -> int:                 # how many at the beginning are lighter than the plate
+        lighter = v[:8] > np.median(v) + 10
+        return int(lighter.argmin())
+    t = tag.astype(np.float32)
+    v = t[2:4].mean(0)                  # (the plate over the letters)
+    left, right = edge(v), len(v) - edge(v[::-1])
+    return left, right, edge(np.median(t[:5, left + 2:right - 2], 1))
 
 
 class Back:
@@ -225,10 +239,7 @@ class Art:
             v = []
             for n in figure.frames(a):
                 p = figure.frame(a, n)
-                (ox, oy), w = p.feet, p.px.shape[1]
-                b = self._both(p.px, ox + 1, oy + 1)            # (the game draws him 1 px left and up of the tracker's feet, whichever way he looks: 55 of 55 crops)
-                b[1] = b[1][0], w - ox + 1, oy + 1
-                v.append((b, p.delay))
+                v.append((self._both(p.px, *p.feet), p.delay))
             self.pose[a] = [(b,) for b, _ in v], _ends([d for _, d in v])
         self.dark = {}                                          # sprite -> the dark one, blinking
         for v, _ in self.pose.values():
@@ -237,10 +248,11 @@ class Art:
                 q[..., :3] //= 2
                 self.dark[sp] = self._sprite(q)
         t = prof.self_tag().astype(np.float32)                  # his name tag as recorded (grey): its letters; the plate is black at 0.55 (K1)
-        ink = np.clip((t - 90) / 130, 0, 1)
+        left, right, top = plate_of(t)
+        ink = np.clip((t[top:, left:right] - 90) / 130, 0, 1)
         q = np.dstack([ink * 255] * 3 + [255 * np.maximum(ink, 0.55)]).round().astype(np.uint8)
         q[[0, 0, -1, -1], [0, -1, 0, -1]] = 0
-        self.tag = self._sprite(q), t.shape[1]
+        self.tag = self._sprite(q)
 
     def _effects(self, world: World) -> None:
         prof, skills = world.sheet.prof, world.sheet.skills
@@ -305,7 +317,7 @@ class Art:
             sp, ox, oy = self.portal[frame_at(self.portal_ends, t)]
             out += [("s", sp, x - cx - ox, y - cy - oy, 1.0) for x, y in self.portals]
         if s:
-            out.append(("s", self.tag[0], math.floor(s.us.x) - cx - self.tag[1] // 2, math.floor(s.us.y) - cy, 1.0))
+            out.append(("s", self.tag, math.floor(s.us.x) - cx - self.sprites[self.tag].shape[1] // 2, math.floor(s.us.y) - cy + TAG_DOWN, 1.0))
             out += over
             self._short_lived(show, s, cx, cy, out)
         return out

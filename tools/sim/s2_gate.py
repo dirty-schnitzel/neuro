@@ -2,6 +2,7 @@
 
     python tools/sim/s2_gate.py choose                  (a) names the three frames never used, by the rule below, and writes the game's six pictures alone -> s2/game_<n>.png
     python tools/sim/s2_gate.py compare                 (a) the six, the game's beside ours -> s2/compare.json, s2/sheet.png (game | ours | difference x 3), s2/sheet_<n>.png
+    ... choose --more, compare --more                   six frames more, chosen by the same rule at a quarter and at three quarters of the captures: after what was mended on the first six
     python tools/sim/s2_gate.py draw [--pin]            (b) ms a picture: as played, and with 40 mobs and 10 numbers, 1,200 pictures a map -> s2/draw.json
     python tools/sim/s2_gate.py window [--pin]          (c) 3,600 pictures a map at 60 a second with posted keys and the menu opened -> s2/window.json
 Outputs: F:/dev/maple-corpus/work/simulator-plan/s2.
@@ -53,7 +54,10 @@ CAPTURE = {"K1": "L1", "K4": "AT4", "N5": "HHG2"}
 OLD = [("K1", 177, 0.680), ("K1", 131, 0.862), ("K1", 176, -1.0)]               # d_sheet.py's
 USED = {"K1": [(0, 0.5), (131, 0.862), (176, -1.0), (177, 0.680), (610, 0.6)]}   # casts looked at to set something (d_hit, d_star, d_strip)
 AFTER = 0.60
-WINDOWS = {}                                                                    # capture -> the game's own windows on its picture, (x0, y0, x1, y1): `choose`, then by eye
+# capture -> the game's own windows on its picture, (x0, y0, x1, y1): the minimap, the buffs' icons, the messages, the quickslots. K1's are d_sheet.py's; K4's and N5's read off the
+# game's pictures alone, before ours was drawn
+SLOTS, MESSAGES, ICONS = (930, 620, 1090, 700), (1170, 555, 1366, 625), (1300, 0, 1366, 40)
+WINDOWS = {"K1": ((0, 0, 280, 156), ICONS, MESSAGES, SLOTS), "K4": ((0, 0, 232, 198), ICONS, MESSAGES, SLOTS), "N5": ((0, 0, 208, 186), MESSAGES, SLOTS)}
 now = time.perf_counter
 
 
@@ -68,32 +72,32 @@ def used_rows(c, name: str) -> list:
     return r
 
 
-def choose() -> dict:
+def choose(more: bool) -> list:
     from n_lib import Cap
     out = []
-    for name, k, dt in OLD:
+    for name, k, dt in OLD if not more else ():
         out.append(dict(capture=name, cast=k, after=dt, used=True))
-    for name in CAPTURE:
+    for name, at in [(n, s) for n in CAPTURE for s in ((0.25, 0.75) if more else (0.5,))]:
         c = Cap(name)
         near = np.array(used_rows(c, name) or [-10 ** 9])
         with_target = [k for k, q in enumerate(c.casts) if q.get("tg") is not None]
-        for k in with_target[len(with_target) // 2:]:
+        for k in with_target[int(len(with_target) * at):]:
             i = c.at(c.casts[k]["t"] + AFTER)
             (cx, cy), (x, y) = c.cam[i], c.me[i]
             if math.isnan(cx) or math.isnan(x) or np.abs(near - i).min() < 60:
                 continue
             seen = [m for m in c.mobs[i].values() if m[3] not in ("offscreen", "hidden") and 0 < m[1] - cx < A.W and 0 < m[2] - cy < 700]
             if len(seen) >= 3:
-                out.append(dict(capture=name, cast=k, after=AFTER, used=False, middle=with_target[len(with_target) // 2], mobs=len(seen)))
+                out.append(dict(capture=name, cast=k, after=AFTER, used=False, first=with_target[int(len(with_target) * at)], mobs=len(seen)))
                 break
     caps = {n: Cap(n) for n in CAPTURE}
     for n, f in enumerate(out):
         c = caps[f["capture"]]
         i = c.at(c.casts[f["cast"]]["t"] + f["after"])
         f.update(row=i, t=round(float(c.T[i]), 3), frame=c.name[i], map=CAPTURE[f["capture"]])
-        cv2.imwrite(str(OUT / f"game_{n + 1}.png"), c.pic(i))
+        cv2.imwrite(str(OUT / f"game{'_more' if more else ''}_{n + 1}.png"), c.pic(i))
         print(f)
-    (OUT / "chosen.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    (OUT / f"chosen{'_more' if more else ''}.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
     return out
 
 
@@ -115,6 +119,7 @@ class Still:
 class Fitted(A.Art):
     """Art with each pose the one that fits a given picture best."""
     target = None                                                               # the game's picture, BGR
+    free = None                                                                 # its pixels no other body is drawn on (None: all count)
 
     def _err(self, sp: int, X: int, Y: int) -> float:
         p = self.sprites[sp]
@@ -124,6 +129,8 @@ class Fitted(A.Art):
             return 1e9
         q = p[y0 - Y:y1 - Y, x0 - X:x1 - X]
         m = q[..., 3] > 250
+        if self.free is not None:
+            m &= self.free[y0:y1, x0:x1]
         return float(np.minimum(np.abs(self.target[y0:y1, x0:x1][m].astype(int) - q[..., :3][m]), 90).mean()) if m.sum() > 60 else 1e9
 
     def _fit(self, book, X: int, Y: int) -> tuple:
@@ -145,15 +152,44 @@ class Fitted(A.Art):
             _, a, i, way, dx, dy, e = q
             sp, ox, oy = self.mob[m.kind][a][0][i][0][way]
             out.append(("s", sp, X - ox, Y - oy, 1.0))                          # (at the tracker's place, also when another fits better)
-            self.log.append(dict(what="mob", id=m.id, kind=m.kind, at=[X, Y], pose=f"{a}:{i}", way=way, off=[dx, dy], err=round(e, 1)))
+            self.log.append(dict(what="mob", id=m.id, kind=m.kind, at=[X, Y], pose=f"{a}:{i}", way=way, off=[dx, dy], err=round(e, 1), at_0=round(self._err(sp, X - ox, Y - oy), 1)))
+            self.boxes.append((X - ox, Y - oy, *self.sprites[sp].shape[1::-1]))
         else:
+            self.boxes.append(None)
             self.log.append(dict(what="mob", id=m.id, kind=m.kind, at=[X, Y], pose=None, off=None, err=None))
 
     def our_pose(self, show, us):
         X, Y = math.floor(us.x) - show.view()[0], math.floor(us.y) - show.view()[1]
         _, a, i, way, dx, dy, e = self._fit(self.pose, X, Y)
-        self.log.append(dict(what="us", at=[X, Y], pose=f"{a}:{i}", way=way, off=[dx, dy], err=round(e, 1)))
+        sp, ox, oy = self.pose[a][0][i][0][way]
+        self.log.append(dict(what="us", at=[X, Y], pose=f"{a}:{i}", way=way, off=[dx, dy], err=round(e, 1), at_0=round(self._err(sp, X - ox, Y - oy), 1)))
+        self.boxes.append((X - ox, Y - oy, *self.sprites[sp].shape[1::-1]))
         return a, i, way, self.arc_age if a in self.arc and self.arc_age is not None else None
+
+
+    def again(self) -> None:
+        """A body off its place whose picture others lie on: fitted once more on the pixels no other body's box covers."""
+        for n, q in enumerate(self.log):
+            if q["off"] in ([0, 0], None):
+                continue
+            self.free = np.ones(self.target.shape[:2], bool)
+            for k, b in enumerate(self.boxes):
+                if k != n and b:
+                    self.free[max(0, b[1]):b[1] + b[3], max(0, b[0]):b[0] + b[2]] = False
+            r = self._fit(self.pose if q["what"] == "us" else self.mob[q["kind"]], *q["at"])
+            q["uncovered"] = dict(off=list(r[4:6]), pose=f"{r[1]}:{r[2]}", err=round(r[6], 1), pixels_free=round(float(self.free[self._box(self.boxes[n])].mean()), 2)) if r[0] < 1e8 else "nothing of it is free"
+            self.free = None
+
+    @staticmethod
+    def _box(b) -> tuple:
+        return slice(max(0, b[1]), max(0, b[1] + b[3])), slice(max(0, b[0]), max(0, b[0] + b[2]))
+
+
+def tag_off(prof) -> tuple:
+    """Our feet less the tracker's place, by how its picture of our name tag was cut (tools/sim/s2_place.py found it so; none of the gate's frames was used)."""
+    t = prof.self_tag()
+    left, right, top = A.plate_of(t)
+    return (left + right) / 2 - t.shape[1] / 2, top - A.TAG_DOWN
 
 
 def cloud_places(a, target, C) -> list:
@@ -183,7 +219,7 @@ def recorded(c, f: dict, world) -> tuple:
     row = next(r for p in sorted((WORK / c.id / "track").glob("rows_*.pkl")) for r in pickle.loads(p.read_bytes()) if r["t"] == c.T[i])
     cam, t = tuple(int(v) for v in c.cam[i]), 100.0
     u = float(c.T[i] - q["t"])
-    x, y = row["me_map"]
+    x, y = (a + b for a, b in zip(row["me_map"], tag_off(world.sheet.prof)))
     floors = world.map.terrain.floors
     node = min(floors, key=lambda k: abs(floors[k].y(x) - y) + (0 if floors[k].left - 5 <= x <= floors[k].right + 5 else 1e6))
     us = world.us()._replace(x=x, y=y, place="stand", node=node, floor=node, facing=q["f"], hurt_at=-W.INF, dead=W.INF)
@@ -206,11 +242,11 @@ def recorded(c, f: dict, world) -> tuple:
     return s, cam, u
 
 
-def compare() -> None:
+def compare(more: bool) -> None:
     from n_lib import Cap
     from neuro.card.space import sim
     out, sheet, caps, arts = [], [], {}, {}
-    for n, f in enumerate(json.loads((OUT / "chosen.json").read_text(encoding="utf-8"))):
+    for n, f in enumerate(json.loads((OUT / f"chosen{'_more' if more else ''}.json").read_text(encoding="utf-8"))):
         name = f["capture"]
         c = caps.setdefault(name, Cap(name))
         map_id, who = MAPS[f["map"]]
@@ -221,10 +257,11 @@ def compare() -> None:
         a, p = arts[name]
         game = c.pic(f["row"])
         s, cam, u = recorded(c, f, world)
-        a.target, a.log = game, []
+        a.target, a.log, a.boxes = game, [], []
         a.arc_age = u - (A.ACT0_S + A.SHOWN * c.casts[f["cast"]]["sw"] * 0.62) if u > 0 else None
         clouds = cloud_places(a, game, cam)
         ours = bgr(p.picture(a.compose(s), Panel().get(Bare(world, s))))
+        a.again()
         seen = c.fr.card_bgr(sim(ours, 0))
         d = np.abs(seen[:700].astype(int) - game[:700].astype(int)).max(2)
         ok = np.ones_like(d, bool)
@@ -238,15 +275,15 @@ def compare() -> None:
         diff = np.clip(np.abs(seen.astype(int) - game.astype(int)) * 3, 0, 255).astype(np.uint8)
         for x0, y0, x1, y1 in WINDOWS[name]:
             cv2.rectangle(diff, (x0, y0), (x1 - 1, y1 - 1), (90, 90, 90), 1)
-        cv2.imwrite(str(OUT / f"sheet_{n + 1}.png"), np.vstack([game, seen, diff]))
+        cv2.imwrite(str(OUT / f"sheet{'_more' if more else ''}_{n + 1}.png"), np.vstack([game, seen, diff]))
         small = [cv2.resize(v, None, fx=.62, fy=.62, interpolation=cv2.INTER_AREA) for v in (game, seen, diff)]
-        for v, text in zip(small, (f"THE GAME: {name} {f['t']:.2f} s, {world.map.graph.ids.size and f['map']}, {'used before' if f['used'] else 'never used'}",
+        for v, text in zip(small, (f"THE GAME: {name} {f['t']:.2f} s, {f['map']}, {'used before' if f['used'] else 'never used'}",
                                    f"OURS through the card's filter: median {r['median']:.0f}, {100 * r['over_24']:.1f} % off by more than 24", "difference x 3; grey boxes: the game's windows, left out")):
             cv2.rectangle(v, (0, v.shape[0] - 22), (620, v.shape[0]), (0, 0, 0), -1)
             cv2.putText(v, text, (6, v.shape[0] - 7), 0, .5, (0, 255, 255), 1, cv2.LINE_AA)
         sheet.append(np.hstack(small))
-    cv2.imwrite(str(OUT / "sheet.png"), np.vstack(sheet))
-    (OUT / "compare.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+    cv2.imwrite(str(OUT / f"sheet{'_more' if more else ''}.png"), np.vstack(sheet))
+    (OUT / f"compare{'_more' if more else ''}.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
 
 
 class Bare:
@@ -411,6 +448,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=("choose", "compare", "draw", "window"))
     ap.add_argument("--pin", action="store_true")
+    ap.add_argument("--more", action="store_true")
     q = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    {"choose": choose, "compare": compare, "draw": lambda: draw(q.pin), "window": lambda: window(q.pin)}[q.what]()
+    {"choose": lambda: choose(q.more), "compare": lambda: compare(q.more), "draw": lambda: draw(q.pin), "window": lambda: window(q.pin)}[q.what]()

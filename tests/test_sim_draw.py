@@ -144,6 +144,31 @@ def test_a_recorded_characters_look_is_the_characters_and_an_unknown_one_is_refu
         look_of("Nobody")
 
 
+@pytest.mark.parametrize("who, plate", [("Beeperz", (3, 52, 1)), ("Neuralz", (4, 50, 1)), ("JenkinsJob2", (2, 76, 0))])
+def test_the_name_tags_plate_is_found_in_its_recorded_picture(who, plate):
+    """The game centres the plate on our feet; the recorded pictures were cut a few px off it, each another way."""
+    from neuro import profile
+    assert A.plate_of(profile.load(who).self_tag()) == plate
+
+
+@pytest.mark.parametrize("map_id, who", CELLS)
+def test_our_feet_are_on_the_floors_line_as_the_mobs_are(map_id, who):
+    """48 frames of K1 and N5, the three crops of JenkinsJob2 that fit to 3 levels: the body's origin on the foothold's own line, under it the middle of the name's plate (tools/sim/s2_place.py)."""
+    w = world(map_id, who, fill=0)
+    s, a = Show(w), art(w)
+    for role in ("left", "right"):
+        s.key(w.t, role, True), s.run(w.t + 0.3), s.key(w.t, role, False), s.run(w.t + 1.0)
+        us, (cx, cy) = w.state().us, s.view()
+        act, i, way, _ = a.our_pose(s, us)
+        sp, ox, oy = a.pose[act][0][i][0][way]
+        c, tag = a.compose(s), a.sprites[a.tag]
+        (q,), (n,) = drawn(a, c, [sp]), drawn(a, c, [a.tag])
+        X, Y = math.floor(us.x) - cx, round(w.map.terrain.floors[w.node].y(us.x)) - cy
+        f = Figure(look_of(who)["ids"]).frame(act, i)
+        assert (q[2] + (f.feet[0] if way < 0 else f.px.shape[1] - f.feet[0]), q[3] + f.feet[1]) == (X, Y)
+        assert n[2] == X - tag.shape[1] // 2 and n[3] == Y + A.TAG_DOWN
+
+
 def test_looking_right_is_the_mirrored_picture_round_the_same_feet():
     a = art(world())
     for frames, _ in a.pose.values():
