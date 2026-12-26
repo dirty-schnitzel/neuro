@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 21:55
+- **Updated:** 2026-12-27 00:05
 - **Now:** MV-4 is built, its page OK'd, every row before the live runs met; its live runs wait
-- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag` (PLAN-tracker, "The hidden name tag"), waiting for its live test
+- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag`, editing its code again since its report (uncommitted, 2026-12-27 00:02)
 - **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's one missed row: the slowest look in a hole 27.2 ms, before 24.5, of 33.3 (recommended: accept) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first)
 - **Blocked by:** nothing
 - **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
@@ -48,6 +48,14 @@
 - **`docs/game_rules.md` (the user, 2026-12-23: "yes"; "update the rules by the footage"):** the spawn rules, the rope rules, the respawn round and the one-way joint are in, each a commit of its own on `movement-plan`.
 - **The characters' files (2026-12-23):** by the files nothing changed on Beeperz since 2026-12-10, and the footage agrees (level 34, the same walk, jump, climb, costs and attack speed on K1-K4); the recorded profiles `profiles/recorded/Beeperz-2026-12-22.toml` and `Neuralz-2026-12-22.toml` are FROZEN (the user, 2026-12-23: "Neuralz has Keen Eyes level 1, this was not updated in the toml, the rest are accurate"): Keen Eyes 1 is in `profiles/Neuralz.toml` and its recorded copy (the facts give a reach of 250 px; the profile tests pass). The damage a cast fell since November because the user changed on purpose to a lower-level claw with the higher claws' attack speed (Q6; the profile's Steel Titans). The pet is not in the files (the line above).
 - **Withdrawn:** the `watch` recording (a tracked player is held a median 2.1 s); the first wave's "one or more players in view 64 % of the time" on REF (pets and unsure tags: 25 %); "the picture 0.05-0.08 s late" as a constant (it is one capture's); the offline simulator's EXP as a result of any kind (C: not proven).
+
+### The manager's notes for the next one (2026-12-27; none of these is a decision of the user's)
+- **Asked and not answered:** the merge order and the name tag's missed row (the status block, 1 and 2). The merge was tried without touching a file on 2026-12-26: `hidden-tag` 0a54dfc into `movement-build` 6ba8e26, no conflict, `neuro/config.py` the one file both changed. The session has edited `config.py`, `ourselves.py` and `perceiver.py` since: read its report again (PLAN-tracker.md on that branch, "The hidden name tag, the report") and try again. After the merge: the whole suite, `bot speed`, the brain's p50, then MV-4's live runs. PLAN-movement's own fix for the Swamp (c5feb0e) is in both branches.
+- **When MV-4 closes:** its report is not filed yet. For "Decisions in force": the shots by the target's blows, `linger` as drawn acts, the mob behind us (it changes V3's "a shot on offer always beats going"), the touch price 1.38 s / tau 2.9, the new one-floor references 0.909 / 0.225 / 0.226, the two live rows as changed on its page.
+- **To watch in MV-5:** the turning's mend cost about 6 % of the kills on Line 1 in the simulator (24.7 -> 23.1 a minute; its page had said it might be chance), where the EXP gate is.
+- **The second blind test:** the user answers in the chat, a line a clip (`01 bot sure`, `02 human`, `03 bot remembered`), with a few words on what gave the bot away. Save them beside the clips and run `tools/play/clips.py score DIR ANSWERS.txt`; the result goes under Q1. MV-4's page was OK'd without it, so it now speaks to MV-5 and to what comes after.
+- **`neuro play` starts as Neuralz unless told otherwise.** On 2026-12-25 it ran so while the user played Beeperz: our tag was read on 0 % of the looks and every search of the whole screen made a tick of 61-65 ms. The bot's own logs of `20261225_092821_card_1`, `_094536_card_1`, `_101136_card_1` and `_101146_card_2` hold no place of ours; the recordings A1 and A2 themselves are fine. Every command given to the user names `--character Beeperz`. Offered, not answered: a warning in PLAN-card-hunt when the character's tag is not found for the first 10 s.
+- **How the user works with this session:** a prompt for another session is given whole in the chat, ready to paste, with the commands that open it (worktree, name, model, effort), and says when it replaces an earlier one. The simulator's plan has its own manager (`sim-build`); notes for it are given as text to paste.
 
 ## In short
 1. **Where to go is the user's own rule in two tiers:** "I target clusters of nearby mobs ... if there are none I travel to a known platform where there should be". The bot goes to a place with a live mob IN VIEW, the nearest weighing more than the richest; only when no live mob is in view does it go by what it believes has come back out of sight. A shot on offer always beats going; a mob it has hit and can still reach is never left. With one set of numbers this lands on the user's structure on Line 1, the loaded Ant Tunnel IV, the Swamp and platform mode in simulation (V3; "D again").
@@ -482,7 +490,8 @@ Worktree movement-build. Read PLAN-movement.md: the status block, "Decisions in 
 length and numbers may have changed on the user's word), and in the evidence "H again", K3's and K4's H bullets (the
 table "what can gate") and N5's A bullet. Build nothing new in the brain: tools/brain/mv5_gate.py (the gates' rows from
 a run folder and the user's recordings, with tests) and the clips (28 of 15 s, 14 a map, 7 the bot's and 7 from the key
-recording of that map, shuffled, the key kept in a file the user does not open; MV-1's cutter). Runs through the card
+recording of that map, shuffled, the key kept in a file the user does not open; MV-1's cutter: its default cover is too small for Line 1's minimap and it cannot leave out stretches of the user's; F:\dev\maple-corpus\work\movement-plan\
+mv3\clips_scripts\cut_line1.py does both, and none of the scenes in the keys of mv1\clips and mv3\clips is used again). Runs through the card
 with the user watching the start and the end: Line 1 <Area 1> roam, 60 played minutes; Ant Tunnel IV platform mode, 30;
 both at likeness
 1, with rests on (PLAN-utility step 5). Each run read by the run-analyst agent. The report: one table per gate row with the user's column beside, the EXP
