@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-plan` (`.claude/worktrees/sim-plan`); from step 1 on `sim-build` (`.claude/worktrees/sim-build`)
-- **Updated:** 2026-12-26 10:04
+- **Updated:** 2026-12-26 10:06
 - **Now:** step 1 waits for its manager's session to be started; nothing is built in `neuro/`
 - **Running:** nobody
 - **Waiting on the user:** start the manager (the line: "Session prompts"); nothing else
@@ -271,9 +271,9 @@ Prototypes named below are the reference, not the product.
 |---|---|---|---|
 | **1** | **The world.** `rules.py`, `luck.py`, `settings.py`, `world.py` and `data/` from `w_world.py`, with today's rules to the letter as the default, buffs cast in a run and the forced drops added; hops and the star's moments as switches, off (D1) | (a) the same world: 40 seeds x 300 s x 3 cells with recorded keys and with the made-up player (`w_same.py`): kills, casts, targets, touches, hits within 2.5 se of today's; one outside is run on 80 more seeds. (b) at most 0.9 / 0.9 / 1.1 ms a simulated second on HHG2 / L1 / AT4. (c) 20 seeds: the same events twice, in two processes, and with the state read 60 times a second. (d) the import tests | high |
 | **2** | **The window you can play.** `draw/` from `d_draw.py` and `p_look.py`; the exporter and `neuro assets look` (parts, stars, effects, digits; not in git); `app/`: play, map, character, seed; `neuro sim` | (a) six recorded frames, three of them (one a map) never used to set anything: median difference at most 3 levels, at most 2.5 % of the pixels outside the game's windows off by more than 24, every mob and we at offset 0. (b) p50 2.5 ms, p99 8 ms a picture with 40 mobs and 10 numbers, no graphics card. (c) off screen, 3,600 pictures with posted keys: the world, the menu and the drawing within 12 ms on 99 % of them (how evenly they reach a lit screen: the sitting). (d) SIMULATION in every picture; nothing that presses keys loaded; `profiles/` unchanged after every menu item | high |
-| **3** | **The bot plays in it.** `look.py`, `players/brain.py`, `run.py`, the run folder; the facts from events; watching it in the window. `movement-build` merged in first | (a) the same brain on both, 40 seeds x 300 s x 3 cells: as 1 (a). (b) the forecasts of hunts 1 and 2 again (48 runs each, `sim_exam.py`): the ten medians inside today's 5-95 % ranges, the verdicts the same. (c) `sim_clocks.py`: the jump, the walk and the kill within 0.02 s of today's. (d) the speed gate, now with the brain | high |
+| **3** | **The bot plays in it.** `look.py`, `players/brain.py`, `run.py`, the run folder; the facts from events; watching it in the window. `movement-build` merged in first | (a) the same brain on both, 40 seeds x 300 s x 3 cells: as 1 (a). (b) the forecasts of hunts 1 and 2 again (48 runs each, `sim_exam.py`): the ten medians inside today's 5-95 % ranges, the verdicts the same. (c) `sim_clocks.py`: the jump, the walk and the kill within 0.02 s of today's. (d) the speed gate, now with the brain | xhigh |
 | **4** | **The character.** The profiles' new tables (three characters and their recorded copies), `equips.json`, `sheet.py`; damage, criticals, hits on us, HP and MP calculated; potions and stars by their items | (a) `n_check.py` as a test, each recording with the client's numbers of its day: the mean hit within 4 % for each kind with 50 hits or more, the criticals' share inside the recorded interval, the casts a kill within 10 % for each kind with 30 kills or more. (b) what mobs do to us, on the stored hits: 98 % inside the calculated least and most; the chance of a hit inside the recorded 95 % interval for each pair with 30 touches or more since the patch, but one; HP and MP maxima exact at the five recorded levels. (c) reported, not gated: kills and EXP an hour against step 3, 24 seeds a cell, for the damage and for what mobs do to us apart. (d) tests: more LUK, another claw, other stars, a level each change what they should and nothing else | high |
-| **5** | **The rules that are missing or made up,** one by one, each with its source in docs/game_rules.md, a test and a before / after row (36 seeds a cell): following after a hit; a fading mob neither hits nor is hit; the star's flinch and death at their measured moments; hops; the punch; a held key's cast; HP and MP coming back; Dark Sight; stars run out; timed points; the level-up (fills HP and MP); a death | (a) the throw rule on the nine tapes at 15 s: 0.90-1.10 on eight, none more than 0.02 worse than today's. (b) following, by `h_rule.py` on its recordings: walking to our side 4-8 s after a hit on one floor 0.80-0.96 (recordings 0.88), the median distance from the real mob after 4 s at most 35 px (the prototype 27, today 88). (c) flinch and death within 0.03 s of the recorded medians for the three characters. (d) the world at most 1.3 times step 1's cost | high |
+| **5** | **The rules that are missing or made up,** one by one, each with its source in docs/game_rules.md, a test and a before / after row (36 seeds a cell): following after a hit; a fading mob neither hits nor is hit; the star's flinch and death at their measured moments; hops; the punch; a held key's cast; HP and MP coming back; Dark Sight; stars run out; timed points; the level-up (fills HP and MP); a death | (a) the throw rule on the nine tapes at 15 s: 0.90-1.10 on eight, none more than 0.02 worse than today's. (b) following, by `h_rule.py` on its recordings: walking to our side 4-8 s after a hit on one floor 0.80-0.96 (recordings 0.88), the median distance from the real mob after 4 s at most 35 px (the prototype 27, today 88). (c) flinch and death within 0.03 s of the recorded medians for the three characters. (d) the world at most 1.3 times step 1's cost | xhigh |
 | **6** | **Results and experiments without a window.** `measures.py`, `experiment.py`, `neuro sim run / compare`; the guard beside a live hunt | (a) a second, separately written count agrees on three runs. (b) ten runs of ten, with the brain, repeated from their files to the last event. (c) a planted 10 % more casts a kill is found in at least 9 of 10 experiments of 40 seeds a side, and nothing in at least 9 of 10 without it. (d) 48 runs of 900 s with 4 workers not slower than `sim_forecast.py` | medium |
 | **7** | **The exam.** `exam.py`; MV-3's live hunts read by the rule written on 2026-12-26 | **THE VALIDITY GATE,** below | high |
 | **8** | **The menu.** Character (level, skills, points, gear by search, stars), environment, controls, every map with a scene (245) with its marks, experiments set up, run and compared in the app | (a) a script goes through every field, off screen: the settings file changes as it should, `profiles/` does not. (b) an experiment started in the app gives the command line's result to the digit. (c) every change of the environment is marked. (d) off screen, while 4 workers run: a picture ready within 16 ms on 99 % of 3,600 | high |
@@ -316,9 +316,13 @@ for Beeperz on L1; and the user's own 15 minutes in the simulator on L1 (the sit
 ## The manager's authority
 For this plan only, this section overrides the `manager` skill's "decide for the user" line (the user, 2026-12-25: "it will take the decisions I usually take unless of utmost critical importance that really needs my
 eye").
-- **The manager starts each step's executor itself** (the Agent tool: a general agent on Opus with the step's effort, in the background, in the `sim-build` worktree, its prompt below plus what changed since),
+- **The manager starts each step's executor itself** (the Agent tool: `subagent_type: general-purpose`, `model: opus`, `effort:` the step's own from the table, in the background, in the `sim-build` worktree, its prompt below
+  plus what changed since),
   one at a time; reads its report against the gate; decides; writes the decision with its reason and its evidence into this plan; files the report under `docs/plans/simulator/`; starts the next step. An executor
   that runs so gives its report as text: the manager files it. The user can read every decision later and reverse it.
+- **Models and effort, set by the user's wish** (2026-12-26: "recommended effort level for manager, executors? can you set it up in the plan"): the manager Opus at high (`--effort high`); the executors Opus at the table's
+  level, which the manager passes to the Agent tool each time. **high** is the rule; **xhigh** for steps 3 and 5, where a missed gate is likeliest (3: the inputs nobody announces, one of which cost 4.5 kills a run before it was
+  found; 5: a dozen rules and 59 mismatches without a reason); **medium** for 6, 9 and 10, which have a clear gate and little to find out. A repair after a missed gate runs one level higher, xhigh at most; max is not used.
 - **The gates** (the user: "you can losen gates within 10%, run them thrice"): a gate that varies from run to run is run three times on different seeds and judged on the median, all three written down, never the best
   of three. The manager may accept a miss of at most 10 % of the gate's number, with its reason, and lists every such case in its report to the user. The 10 % counts from the gate as this plan first wrote it,
   never from one already loosened. It covers neither the speed gate beyond the measurement's own spread nor tests that are simply right or wrong.
@@ -395,7 +399,7 @@ Nothing in neuro/sim may be able to press a key: a test loads the app in a fresh
 Gate: the step's row, (a) to (d). All of it off screen (Qt's offscreen platform): no window is needed for the gate.
 ```
 
-### Step 3 (high; the whole suite once)
+### Step 3 (xhigh; the whole suite once)
 ```text
 Simulator, step 3: the bot plays in it. Merge movement-build in first and say which commit. Read PLAN-simulator.md, "For every executor", then evidence B, C, F, the design D1, D5, D7, and NOTES.md, "B, second
 half" (the hidden input).
@@ -417,7 +421,7 @@ tools/sim/n_check.py is the reference of the damage; its table becomes a test on
 Gate: the step's row, (a) to (d).
 ```
 
-### Step 5 (high)
+### Step 5 (xhigh)
 ```text
 Simulator, step 5: the rules that are missing or made up. Read PLAN-simulator.md, "For every executor", then evidence A, C (the throw rule), D (the star's moments), H, T, the design D4, and NOTES.md: "A", "C",
 "H", the user's answers.
