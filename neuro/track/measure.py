@@ -291,7 +291,7 @@ class SelfMeasure:
 
     # ------------------------------------------------------------------ one frame
     def update(self, t: float, us, keys=()) -> None:
-        p = us.place
+        p, ok = us.place, us.seen and getattr(us, "exact", True)     # (a place some px off is not measured from)
         for k in keys or ():
             if not k["down"]:
                 continue
@@ -305,7 +305,7 @@ class SelfMeasure:
             free = kt >= self._busy_until
             if self._prev[3]:                           # the key came after the last frame: we stood on that one
                 self._hop = [kt, self._prev[1], self._prev[2], self._prev[2], None, free, None, None]
-            elif p is not None and p.x is not None and p.place == STAND and us.seen:
+            elif p is not None and p.x is not None and p.place == STAND and ok:
                 self._hop = [kt, p.x, p.y, p.y, None, free, None, None]
         for stat, now in (("hp", us.hp), ("mp", us.mp)):
             was = self._hp if stat == "hp" else self._mp
@@ -328,7 +328,6 @@ class SelfMeasure:
             self._prev = (t, self._prev[1], self._prev[2], False)
             return
         held = us.held
-        ok = us.seen
         # walk
         key = "left" if "left" in held else "right"
         one = ("left" in held) != ("right" in held)

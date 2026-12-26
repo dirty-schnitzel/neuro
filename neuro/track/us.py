@@ -344,6 +344,7 @@ class Us:
         self.keys_known = False              # our keys were ever handed in (live: with the Motor, `--motor new`)
         self.facing = 0
         self.seen = False
+        self.exact = False                   # ... by the whole tag or its own edge (not "part", some px off): to be measured from
         self.box = None                      # our tag on the screen this frame (x, y, w, h, list index or None)
         self.near = None                     # box None: where our hidden tag must be (OurTag.near)
         self.sx = self.sy = None
@@ -374,13 +375,14 @@ class Us:
             self.exp = facts.exp_points
         self.box = self.tag.find(facts)
         self.near = self.tag.near
-        self.seen, self.cover = False, "blind" if C is None else "none"
+        self.seen, self.exact, self.cover = False, False, "blind" if C is None else "none"
         if self.place is None or C is None:
             return events
         if self.box is not None:
             x, y, w, h, _ = self.box
             self.sx, self.sy = x + w / 2.0, y - 1.0
             self.seen = self.place.update(t, (self.sx + C[0], self.sy + C[1]), self.held, self.keys_known)
+            self.exact = self.seen and self.tag.src != "part"
         else:
             self.cover = "unseen"
         return events

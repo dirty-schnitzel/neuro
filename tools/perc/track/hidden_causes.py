@@ -1,107 +1,81 @@
-"""Step 1 of the hidden name tag: every hole of 0.2 s or more, by its cause and by where we were. Needs hidden_try.py's results.
+"""Step 1 of the hidden name tag: every hole of 0.2 s or more by cause and by where we were, and one picture sheet of the main causes.
+Needs hidden_replay.py's results (hidden_gate.py's words for the causes).
 
-    python tools/perc/track/hidden_causes.py K1 K2 ...      -> a table a recording + OUT/causes.pkl (one record a hole: hidden_strip.py draws them)
-
-WHERE we were: rope = on a rope at the hole's start or end (the graph's rule with up / down unknown: within 8 px of a rope's x, between its
-ends, off every floor); air = off every floor at either end, or the ends more than 60 px apart in height; else floor.
-THE CAUSE of a look, at the place the evidence gives (its share of the hole's lost seconds decides the hole's cause: the largest):
-  below    the tag is behind the status bar or off the screen: the camera has not followed us yet
-  chat     the tag shows whole, in the rectangle of the (minimized) chat, which the reader blanks
-  late     the tag shows whole elsewhere: the reader looks around our LAST place, and over the whole screen 4 times a second only
-  ladder   front scenery hides a fifth of the tag or more, and it is a ladder's or rope's top (its x within 45 px, its top at our feet)
-  front    front scenery hides a fifth of the tag or more
-  covered  the scenery hides less: something that moves is over it (the pet's or another's tag, a mob, a drop, a number)
-  unknown  no place by the evidence
+    python tools/perc/track/hidden_causes.py list K1 K2 ...     -> OUT/holes.csv: capture, from (s), length (s), cause (its largest), the share of
+                                                                   each cause, where we were, our place at both ends, known now (share)
+    python tools/perc/track/hidden_causes.py sheet              -> OUT/causes.png: a row a cause, six looks of one hole; red = our tag as now known
 """
-import pickle
+import csv
 import sys
 from collections import Counter, defaultdict
 
 import numpy as np
 
 import hidden_cache as H
-import hidden_crops as X
-import hidden_try as T
+import hidden_gate as G
 
-sys.path[:0] = [str(H.ROOT)]
-
-
-def results(s):
-    out = []
-    for f in sorted((H.OUT / "try").glob(f"{s}_[0-9]*.pkl")):
-        out += pickle.loads(f.read_bytes())
-    return sorted(out, key=lambda q: q[0])
+ROWS = [("K3", 462.6, "front scenery (grass) over the tag"), ("K1", 1066.4, "front scenery (a lever) over the tag"),
+        ("H2", 200.0, "a ladder's top over the tag: the 67 s"), ("K2", 1163.7, "the tag whole, in the chat's rectangle: blanked"),
+        ("K3", 537.4, "a fall: the tag behind the status bar"), ("K3", 366.0, "the hotkey bar over the tag"),
+        ("K1", 840.0, "a mob and a MISS over the tag"), ("K1", 640.3, "another player over the tag")]
 
 
-def main():
-    from hidden_strip import holes
-    from neuro.track.graph import Graph
-    H.idle()
-    every = {}
-    for s in sys.argv[1:]:
-        R, res = H.load(s)["rows"], {q[0]: q[3] for q in results(s)}
-        idx, pics, _, mp = X.load(s, 1)
-        g = Graph.for_map(mp, H.ROOT / "assets" / "mcw", edges=False)
-        crop = {k: (ox, oy, i) for i, (k, ox, oy) in enumerate(idx)}
-        ropes = [(float(a), float(b), float(c)) for a, b, c in zip(g.rope_x, g.rope_top, g.rope_bottom)]
-        me = lambda r: (r["tag"][0] + r["tag"][2] / 2 + r["C"][0], r["tag"][1] - 1 + r["C"][1])                 # noqa: E731
-        layer = T.layer_of(mp)
+def listing(caps):
+    with open(H.OUT / "holes.csv", "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh)
+        w.writerow("capture from_s length_s cause parts where x0 y0 x1 y1 known_now".split())
+        for s in caps:
+            r, by = G.Rec(s), defaultdict(list)
+            for q in r.looks():
+                by[q[6]].append(q)
+            tab = defaultdict(lambda: [0, 0.0])
+            for a, z in by.items():
+                c = Counter(q[2] for q in z)
+                b = z[-1][0] + 2
+                p, e = G.me(r.R[a]), G.me(r.R[b]) if b < len(r.R) and r.R[b]["tag"] else (float("nan"),) * 2
+                top = c.most_common(1)[0][0]
+                w.writerow([s, round(r.R[a]["t"], 2), round(z[0][5], 2), top, " ".join(f"{k}:{v / len(z):.2f}" for k, v in c.most_common()),
+                            z[0][3], *(round(v) if v == v else "" for v in (*p, *e)), round(np.mean([q[1] is not None for q in z]), 2)])
+                tab[top, z[0][3]][0] += 1
+                tab[top, z[0][3]][1] += z[0][5]
+            n, sec = sum(v[0] for v in tab.values()), sum(v[1] for v in tab.values())
+            print(f"== {s}: {n} holes, {sec:.1f} s")
+            for c in ("front", "ladder", "chat", "below", "ui", "other"):
+                v = {p: tab[c, p] for p in ("floor", "rope", "air") if tab[c, p][0]}
+                if v:
+                    print(f"   {c:7s} {sum(q[0] for q in v.values()):4d} holes {sum(q[1] for q in v.values()):6.1f} s   "
+                          + ", ".join(f"{p} {q[0]} / {q[1]:.1f} s" for p, q in v.items()), flush=True)
 
-        def place(x, y):
-            p = g.place(np.array([x]), np.array([y]), np.zeros(1), np.zeros(1), np.array([0]), np.array([0]), climb=np.array([True]))
-            return int(p.place[0])
-        from neuro.track.graph import ROPE, STAND
-        recs = []
-        for i, j in holes(R):
-            if i == 0 or j >= len(R) or R[j]["t"] - R[i - 1]["t"] < 0.2:
-                continue
-            a, b = me(R[i - 1]), me(R[j])
-            pa, pb = place(*a), place(*b)
-            where = "rope" if ROPE in (pa, pb) else "air" if not (pa == STAND == pb) or abs(a[1] - b[1]) > 60 else "floor"
-            c, L = Counter(), layer(*a)
-            for k in range(i, j, 2):
-                q = res.get(k)
-                z = T.decide(q) if q else None
-                if z is None:
-                    if R[k]["map_pos"] and R[k]["C"] and R[k]["map_pos"][1] - 5 - R[k]["C"][1] > 690:
-                        c["below"] += 1
-                    else:
-                        c["unknown"] += 1
-                    continue
-                x, y = z[0] - R[k]["C"][0], z[1] - R[k]["C"][1]
-                ox, oy, n = crop[k]
-                bits = np.asarray(pics[n])[..., 6]
-                cx, cy = int(x - ox) - 28, int(y - oy)
-                t = bits[max(0, cy):cy + 17, max(0, cx):cx + 56]
-                hid = (((t >> 2) > L) & ((t & 2) > 0)).mean() if t.size else 1.0
-                if y + 17 > 700:
-                    c["below"] += 1
-                elif hid >= 0.2:
-                    lad = any(abs(rx - z[0]) <= 45 and top - 25 <= z[1] <= top + 40 for rx, top, _ in ropes)
-                    c["ladder" if lad else "front"] += 1
-                elif 285 - 28 < x < 850 + 28 and y + 17 > 630:
-                    c["chat"] += 1
-                elif q["N"][2] >= 0.64:
-                    c["late"] += 1
-                else:
-                    c["covered"] += 1
-            if c:
-                recs.append(dict(i=i, j=j, t=R[i]["t"], dur=R[j]["t"] - R[i - 1]["t"], where=where, cause=c.most_common(1)[0][0], parts=dict(c)))
-        every[s] = recs
-        tot = sum(r["dur"] for r in recs)
-        print(f"== {s}: {len(recs)} holes of 0.2 s or more, {tot:.1f} s")
-        tab = defaultdict(lambda: [0, 0.0])
-        for r in recs:
-            n = sum(r["parts"].values())
-            for c, v in r["parts"].items():
-                tab[c, r["where"]][1] += r["dur"] * v / n
-            tab[r["cause"], r["where"]][0] += 1
-        for c in ("front", "ladder", "chat", "late", "below", "covered", "unknown"):
-            row = {w: tab[c, w] for w in ("floor", "rope", "air")}
-            if any(v[1] for v in row.values()):
-                print(f"   {c:8s}" + "".join(f" | {w} {v[0]:3d} holes {v[1]:6.1f} s" for w, v in row.items()) + f" | {sum(v[1] for v in row.values()) / tot:.0%}")
-    (H.OUT / "causes.pkl").write_bytes(pickle.dumps(every))
+
+def sheet():
+    import cv2
+    import frames as rec
+    recs, out, w, h = {}, [], 190, 170
+    for s, t, name in ROWS:
+        r = recs.setdefault(s, G.Rec(s))
+        a, ks, b = min(r.holes(), key=lambda q: 0 if r.R[q[1][0]]["t"] <= t <= r.R[q[1][-1]]["t"] else min(abs(r.R[k]["t"] - t) for k in q[1]))
+        row, p0, p1 = [], G.me(r.R[a]), G.me(r.R[b])
+        for k in [a, *(ks[int(i)] for i in np.linspace(0, len(ks) - 1, 5)), b]:
+            z, C = r.now(k), r.R[k]["C"]
+            u = (r.R[k]["t"] - r.R[a]["t"]) / (r.R[b]["t"] - r.R[a]["t"])
+            x, y = z[:2] if z else (p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u)
+            im = cv2.copyMakeBorder(rec.picture(r.run, r.R[k]["frame"]), h, h, w, w, cv2.BORDER_CONSTANT)
+            cx, cy = int(x - C[0]) + w, int(y - C[1]) + h
+            c = im[cy - 115:cy + 55, cx - w // 2:cx + w // 2].copy()
+            if z:
+                cv2.rectangle(c, (w // 2 - r.w // 2 - 1, 114), (w // 2 + r.w // 2 + 1, 132), (0, 0, 255), 1)
+            old = r.R[k]["tag"] is not None
+            for th, col in ((3, (0, 0, 0)), (1, (255, 255, 255))):
+                cv2.putText(c, f"{r.R[k]['t']:.1f} s  {'read before too' if old else 'now: ' + (z[2] if z else 'not known')}", (3, 12), 0, .36, col, th, cv2.LINE_AA)
+            row.append(cv2.copyMakeBorder(c, 0, 3, 0, 3, cv2.BORDER_CONSTANT, value=(0, 160, 0) if old else (0, 0, 200)))
+        row = np.hstack(row)
+        bar = np.full((22, row.shape[1], 3), 40, np.uint8)
+        cv2.putText(bar, f"{H.CAPS[s]}: {name}", (6, 16), 0, .5, (255, 255, 255), 1, cv2.LINE_AA)
+        out += [bar, row]
+    cv2.imwrite(str(H.OUT / "causes.png"), np.vstack(out))
+    print(H.OUT / "causes.png")
 
 
 if __name__ == "__main__":
-    main()
+    H.idle()
+    sheet() if sys.argv[1] == "sheet" else listing(sys.argv[2:])

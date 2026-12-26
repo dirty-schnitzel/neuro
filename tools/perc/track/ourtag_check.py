@@ -118,8 +118,8 @@ def one(s, rev, out, real=False):
         placed[n] = (m2, extra)
         runs = int((np.diff(np.r_[0, extra.astype(int)]) == 1).sum())
         looks = slice(None, None, 2 if n.endswith("30") else 1)
-        say.append(f"      sees us {np.isfinite(me[n][looks, 0]).mean():.4f}; by the tag list alone {extra.sum()} frames in "
-                   f"{runs} runs")
+        say.append(f"      sees us {np.isfinite(me[n][looks, 0]).mean():.4f}; {'beyond the kept tag' if n == 'real30' else 'by the tag list alone'} "
+                   f"{extra.sum()} frames" + ("" if n.endswith("30") else f" in {runs} runs"))
     # every list sighting against the model carried through the hole
     any_ = placed["base"][1] | placed["new"][1]
     idx = np.arange(0, tr.n, 2)

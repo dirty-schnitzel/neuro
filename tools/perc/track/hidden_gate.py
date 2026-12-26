@@ -129,13 +129,20 @@ def table(r):
             say(f"  {c}, {w}", [q for q in by[c] if q[3] == w])
 
 
-def sheets(r, n):
+def sheets(r, n, body=False):
     import cv2
     import frames as rec
     rng = np.random.default_rng(0)
     rows = [q for q in r.looks() if q[1]]
-    for name, z in (("", rows), ("_body", [q for q in rows if q[1][2] == "body"])):
+    for name, z in (("", rows), ("_body", [q for q in rows if q[1][2] == "body"]))[body:]:
         z = sorted((z[i] for i in rng.permutation(len(z))[:n]), key=lambda q: q[0])
+        if len(set(q[6] for q in z)) < 20 and len(set(q[6] for q in rows)) > 5:       # one hole is most of it (the 67 s): at most 12 looks of a hole
+            c, z = Counter(), []
+            for i in rng.permutation(len(rows)):
+                if (name == "" or rows[i][1][2] == "body") and c[rows[i][6]] < 12 and len(z) < n:
+                    c[rows[i][6]] += 1
+                    z.append(rows[i])
+            z.sort(key=lambda q: q[0])
         cols, w, h, tiles = 9, 150, 170, []
         for i, (k, (x, y, how), cause, *_) in enumerate(z):
             im = cv2.copyMakeBorder(rec.picture(r.run, r.R[k]["frame"]), h, h, w, w, cv2.BORDER_CONSTANT)
@@ -161,8 +168,9 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("caps", nargs="+")
     a.add_argument("--sheet", type=int, default=0)
+    a.add_argument("--body", action="store_true", help="only the sheets of the body answers")
     a = a.parse_args()
     H.idle()
     for s in a.caps:
         r = Rec(s)
-        sheets(r, a.sheet) if a.sheet else table(r)
+        sheets(r, a.sheet, a.body) if a.sheet else table(r)

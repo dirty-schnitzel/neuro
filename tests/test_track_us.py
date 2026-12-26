@@ -352,7 +352,9 @@ def test_a_place_by_the_visible_part_of_our_tag_is_our_place(graph):
     us.update(f)
     s = us.state()
     assert s["seen"] and s["src"] == "part" and s["x"] == 1025 and s["node"] == 273 and s["vx"] == pytest.approx(125, abs=1)
-    assert us.near is None and us.box == (*TAG, None)
+    assert us.near is None and us.box == (*TAG, None) and not us.exact
+    us.update(at(0.24, 1030, 198.5))
+    assert us.exact
 
 
 def test_the_exact_tag_goes_before_its_visible_part(graph):

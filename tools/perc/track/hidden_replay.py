@@ -79,7 +79,7 @@ def covers(per, r, tag, shapes, rng):
         own.path.extend(path)
         got = own.find(Masked(view, hidden), t, C, dot)
         in_ = (hidden[0] >= y) & (hidden[0] < y + own.h) & (hidden[1] >= tag[0]) & (hidden[1] < tag[0] + own.w)
-        out.append((name, 1 - in_.sum() / (own.w * own.h), None if got is None else (got[0] - tag[0], got[1] - tag[1]), got and got[5]))
+        out.append((name, 1 - in_.sum() / (own.w * own.h), None if got is None else (got[0] - tag[0], got[1] - tag[1]), got and got[5], own.last))
     own.path, own.layer, own._on, own.last = was
     return out
 

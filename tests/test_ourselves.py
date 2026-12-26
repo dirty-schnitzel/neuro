@@ -268,3 +268,23 @@ def test_learning_slows_down_when_there_is_nothing_new():
     assert not o.due(o.next_t - 0.01, tag_at(x, 500)) and o.next_t - o.learned_t == pytest.approx(b)
     o.learn(view(draw(x, 500, OTHER)), t, tag_at(x, 500), C)
     assert o.next_t - t == pytest.approx(a)                # a new pose: again soon
+
+
+def test_a_weak_likeness_without_the_tags_own_values_is_no_place():
+    """A strip of something else above the status bar, that varies as the tag's letters do: its correlation alone passed (K4, 276.4 s: 60 px off)."""
+    o, t, x = known()
+    ui = np.ones((H, W), np.uint8)
+    ui[509:] = 0                                           # nine rows of the tag's place can be seen
+    f, q = SCENE.copy(), (slice(500, 509), slice(x - 28, x + 28))
+    noise, seen = np.random.default_rng(3).normal(0, 1, (9, 56)), 0
+    for k in range(4, 60, 2):                              # the letters' pattern, fainter and noisy, on another ground
+        f[q] = np.clip(0.4 * (PIC[:9].astype(float) - 39) + 100 + k * noise, 0, 255)
+        o.pictures.packed = (0, None)                      # (the correlation alone)
+        got = o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0))
+        o.path = type(o.path)(p for p in o.path if p[0] < t)
+        if 0.6 <= o.last["r"] < 0.75:
+            seen += 1
+            assert got is None, (k, o.last)
+    assert seen
+    f[q] = np.where(LETTERS[:9] > 120, 250, (0.37 * SCENE[q]).round())     # the tag itself in those rows
+    assert ours(o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0))) == (x, 500)

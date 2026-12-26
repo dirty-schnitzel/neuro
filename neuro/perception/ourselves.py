@@ -18,8 +18,9 @@ ONE PIXEL of such a picture put at a place is INFORMATIVE where the picture and 
 picture, ABSENT = it shows the scene. HIDDEN pixels do not count: the frame shows scenery of a layer above ours there, or it is UI.
 
 THE RULE (`_decide`), in this order:
-  "tag"    the visible part of the tag (`visible` of it at least) correlates with the tag's picture by `r_alone`: right in 1,078 of 1,081
-           covered looks, never more than 3 px off when taken. Wherever in the window it is.
+  "tag"    the visible part of the tag (`visible` of it at least) correlates with the tag's picture by `r_sure`; or by `r_alone` when its pixels
+           also have the values the tag's law gives them (`law`): a strip of something else can be LIKE the tag, not equal to it. Wherever in
+           the window it is.
   "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both`
   "body"   the body alone, only where our own motion puts us (`near_px`) and only where the tag CAN be hidden: under `visible` of it
            could be seen, or something that moves is over it (`bare`: next to nothing of its box shows the bare scenery).
@@ -326,7 +327,7 @@ class Ourselves:
         j, i = divmod(k, r.shape[1])                     # the place: (L - rx + i, T - ry + j) inside the cut
         ans = None
         self.last = {"r": float(r[j, i]), "visible": float(n[j, i]), "body": None}
-        if r[j, i] >= c.r_alone:
+        if r[j, i] >= c.r_sure or r[j, i] >= c.r_alone and self._equal(I, E, fl, L - rx + i, T - ry + j):
             ans = (L - rx + i, T - ry + j, float(r[j, i]), "tag")
         elif self.pictures.packed[1] is not None and self.law.n >= 5:
             ans = self._body(I, E, fl, L, T, rx, ry, r, n, None if want is None else half)
@@ -428,7 +429,8 @@ class Ourselves:
             q = (slice(max(0, j - 2), j + 3), slice(max(0, i - 2), i + 3))
             k = np.unravel_index(int(np.argmax(r[q])), r[q].shape)
             rr, vis = float(r[q][k]), float(n[q][k])
-            said.append((x, y, round(share, 2), seen, round(rr, 2), round(vis, 2)))
+            off = None if half is None else round(max(abs(x - mid[0]) - half[0], abs(y - mid[1]) - half[1], 0), 1)
+            said.append((x, y, round(share, 2), seen, round(rr, 2), round(vis, 2), off))
             if rr >= c.r_both and vis >= c.visible:
                 both.append((rr, q[1].start + int(k[1]) + x0, q[0].start + int(k[0]) + y0))
             elif half is not None:
@@ -445,11 +447,24 @@ class Ourselves:
             return x, y, share, "body"
         return None
 
-    def _bare(self, I, E, fl, x, y) -> bool:
-        """The tag's middle top at (x, y) of the cut: the bare scenery shows where the tag would be drawn, so it is not there."""
+    def _values(self, I, E, fl, x, y):
+        """The tag's middle top at (x, y) of the cut -> its visible pixels that say something, those with the values of the tag's law, those that
+        show the bare scenery (bool arrays)."""
         q = (slice(y, y + self.h), slice(x - self.w // 2, x - self.w // 2 + self.w))
         e, f = E[q], fl[q]
         v = self.law.c + self.law.b * e
         inf = ((f & (KNOWN | HIDDEN)) == KNOWN) & (np.abs(v - e) > self.c.inform)
-        n = (inf & (np.abs(v - I[q]) > self.c.tol) & (f & SHOWS > 0)).sum()
-        return bool(n > max(self.c.bare[1], self.c.bare[0] * inf.sum()))
+        ours = np.abs(v - I[q]) <= self.c.tol
+        return inf, inf & ours, inf & ~ours & (f & SHOWS > 0)
+
+    def _equal(self, I, E, fl, x, y) -> bool:
+        """The visible pixels there have the tag's own values, not only its pattern (True while the law is not learned yet)."""
+        if self.law.n < 5:
+            return True
+        inf, ours, _ = self._values(I, E, fl, x, y)
+        return bool(ours.sum() >= max(self.c.law[1], self.c.law[0] * inf.sum()))
+
+    def _bare(self, I, E, fl, x, y) -> bool:
+        """The tag's middle top at (x, y) of the cut: the bare scenery shows where the tag would be drawn, so it is not there."""
+        inf, _, bare = self._values(I, E, fl, x, y)
+        return bool(bare.sum() > max(self.c.bare[1], self.c.bare[0] * inf.sum()))
