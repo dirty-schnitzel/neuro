@@ -88,7 +88,7 @@ class Free:
 
     def __call__(self):
         while time.time() - self.at > 20 and hunting():
-            print("a live run is on: waiting", flush=True)
+            print("a live run is on: waiting", file=sys.stderr, flush=True)
             time.sleep(60)
         self.at = time.time() if time.time() - self.at > 20 else self.at
 
@@ -128,9 +128,13 @@ def one(mode, cell, name, seed, k, seconds):
 def run(a):
     mode, cell, name = a.args
     t, wait = time.process_time(), Free()
-    with open(OUT / f"same_{mode}_{cell}_{name}_{a.first}.jsonl", "w", encoding="utf-8") as f:
+    path = OUT / f"same_{mode}_{cell}_{name}_{a.first}.jsonl"       # (runs already there are kept: a batch that was stopped goes on)
+    have = {(r["seed"], r["k"]) for r in map(json.loads, path.read_text(encoding="utf-8").splitlines())} if path.exists() else set()
+    with open(path, "a", encoding="utf-8") as f:
         for seed in range(1, a.seeds + 1):
             for k in range(a.first, a.first + a.per):
+                if (seed, k) in have:
+                    continue
                 wait()
                 f.write(json.dumps({"seed": seed, "k": k, "seconds": a.seconds, **one(mode, cell, name, seed, k, a.seconds)}) + "\n")
                 f.flush()
@@ -224,6 +228,7 @@ class OnSim(Floors):
 
 def tapes(a):
     for cell in a.args or CELLS:
+        Free()()
         f = floors(cell, 2001, OnSim)
         f.put(cell, 2001)
         f.run(300.0)
@@ -296,7 +301,8 @@ def digest(w) -> str:
     return hashlib.sha256(json.dumps([line(e) for e in w.events]).encode()).hexdigest()
 
 
-def fed(cell, seed, looks=0, name="sim") -> tuple:
+def fed(cell, seed, looks=0, name="sim", wait=Free()) -> tuple:
+    wait()
     w = New.worlds.get((cell, name)) or New.worlds.setdefault((cell, name), World(settings(cell, 1, name)))
     play(w.reset(seed), json.loads((TAPES / f"{cell}_{(seed - 1) % 40 + 1}.json").read_text(encoding="utf-8"))["keys"], looks)
     return digest(w), len(w.events)
