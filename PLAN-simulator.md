@@ -344,8 +344,9 @@ eye").
 - **Q2. A death in an experiment: ANSWERED** (the user, 2026-12-26: "accepted": counted, the run ends there; "Decisions in force").
 
 ## Session prompts
-**The manager's start line** (approved 2026-12-26; in `C:\Users\Yoav\dev\neuro`): `claude -n mgr-simulator --model opus`, effort high, then `/manager PLAN-simulator.md`. Its first acts: the worktree
-(`git worktree add .claude/worktrees/sim-build -b sim-build sim-plan`, a junction `assets\scene` to the main folder's), the status block's Home, then step 1's executor.
+**The manager's start line** (approved 2026-12-26; in `C:\Users\Yoav\dev\neuro\.claude\worktrees\sim-plan`, the only folder that has this file): `claude -n mgr-simulator --model opus`, then `/effort high`, then `/manager PLAN-simulator.md`. Its first acts: the worktree
+(`git worktree add C:\Users\Yoav\dev\neuro\.claude\worktrees\sim-build -b sim-build sim-plan`, by its full path, else it lands inside this one; then
+`New-Item -ItemType Junction` for its `assets\scene` to `C:\Users\Yoav\dev\neuro\assets\scene`), the status block's Home, then step 1's executor.
 
 ### For every executor (each prompt below says: read this first)
 - **Where:** `C:\Users\Yoav\dev\neuro\.claude\worktrees\sim-build`, branch `sim-build`; python `C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe`, no other; nothing installed into it. `assets/scene` must be linked in.
