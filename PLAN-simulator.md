@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 22:48
-- **Now:** step 5 (the missing rules) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
-- **Running:** step 5's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
-- **Waiting on the user:** nothing until the sitting after step 10
-- **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
+- **Updated:** 2026-12-27 01:42
+- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); step 6 (results and experiments) running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** step 6's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
+- **Waiting on the user:** 1. step 5, gate (a): accept that the throw rule on tape M2 is 0.026 worse than today's simulator (0.02 allowed)? Recommended: yes ("Step 5")
+- **Blocked by:** step 7 waits for the user's word on step 5; step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 6 (Opus, medium; "Session prompts")
+- **Next:** step 8 (Opus, high), then 9 and 10 (medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4 (reports: `docs/plans/simulator/`). To play or to watch the bot: `python -m neuro sim` in `sim-build`
 <!-- /status -->
@@ -349,6 +349,20 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **NOT FOUND in the files, asked and answered** (the user, 2026-12-26): JenkinsJob2's stars on 12-11 and 12-12: "Either Wolbis or Subis, can't remember" (stays NOT FOUND; only the numbers on those recordings could tell, and nothing needs it);
   Neuralz on 12-19: "Wore the same gear, potions HP should be Red Potion, mp Blue Potion"; JenkinsJob2 now: level 15. **To do, step 6's first small job:** `profiles/recorded/Neuralz-2026-12-19.toml` gets `worn` as on 12-22 and `[potions]`
   Red Potion / Blue Potion with the user's words, its refusal test follows; `JenkinsJob2.toml`'s level comment "NOT FOUND" becomes the user's answer. Still open: three looks nobody has compared, no step needs them.
+
+### Step 5, the rules: BUILT 2026-12-27, one clause of its gate MISSED, the user decides (`docs/plans/simulator/step-5.md`; a1b4a942 to e9d74ae6)
+- **The gate.** (a) the throw rule on the nine tapes, at 15 s: eight of nine inside 0.90-1.10 as asked (JJ2 0.86, today 0.84); **missed: "none more than 0.02 worse than today's"**, M2 stands at 0.935 (three repetitions) against 0.958. The manager's own runs, 30 fresh
+  seeds, the rule written down before (`s5\throw\mgr_rule.txt`): M2 0.932 = 0.026 worse, K4 0.907 = 0.004 worse. (b) following: to our side 0.90 / 0.90 / 0.89 (0.80-0.96), 31 / 28 / 27 px after 4 s (at most 35; the old rule 111 on recordings never used). (c) flinch and death within
+  0.012 s (at most 0.03). (d) 0.573 / 0.625 / 0.781 ms (at most 0.81 / 0.81 / 0.95). Speed 23.1 / 21.8 / 24.5 s against today's 28.3 / 30.7 / 45.5.
+- **Why M2 is lower, and why it is not repaired:** the damage is now calculated and drawn by luck, while the user's keys on the tape are fixed. On M2 he needed 1.08 and 1.26 casts a kill, the calculation gives 1.11 and 1.29; when each mob takes the casts it
+  really took, M2 is 1.006. A repair would be a number fitted on the tape it is graded on (stop rule 7). To accept it loosens the clause by more than the manager's 10 %, so it is the user's.
+- **What the rules do to a hunt:** EXP an hour -7.7 % [-9.0, -6.4] on the three cells together, nearly all of it from the star's true moments (a mob dies later, so more casts go at mobs already falling). The dry casts on HHG2 now stand at 22.8 % (12.7 % before);
+  the live hunts 1 and 2 had 24.3 and 21.1 %. Whether the whole is nearer the game is step 7's question.
+- **The footage and the user's word on a fading mob:** it touches nobody and no star hurts it, as the user said; but the game does aim at it: 45 of 52 were hit, by a star that came when the fade was over. Built so (`s5\fading_mobs_hit.png`).
+- **Accepted, not as the plan says:** two rules more than the row names, each with its footage: a mob our stars will kill is passed over; a hit too weak does not throw a mob back.
+- **NOT FOUND:** how flying kinds follow; which hops end on another floor (6 %); the EXP a death costs; whether a timed mob takes one of the map's places. The plain throw is not built (meowdb has its formula, about 72 throws are on footage): an item for the sitting.
+- **For step 7, a lead looked into beside step 6:** with our body and the mobs on their recorded places, the contact rule gives 1.53 times the recorded touches (3,817 against 2,492) and 1.36 times the hits.
+- **Slips:** for short times more workers ran than allowed, also beside a live hunt; two commits went out with failing tests, mended soon after. `s5\snaps\r0_step4` holds a link to `assets`: take the link away before that folder is deleted.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
