@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 12:35
-- **Now:** MV-4 (holding the ground and the idle moves) waits to start; MV-3 closed 2026-12-26
-- **Running:** nobody
-- **Waiting on the user:** 1. start MV-4 (its first job: the "no way" fault of 2026-12-26) 2. label the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, on 2026-12-27 or later, before MV-4's design page is OK'd 3. what gave the bot away in the first test's clips 03, 04, 06, 07, 12-14 (optional) 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first)
+- **Updated:** 2026-12-26 21:55
+- **Now:** MV-4 is built, its page OK'd, every row before the live runs met; its live runs wait
+- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag` (PLAN-tracker, "The hidden name tag"), waiting for its live test
+- **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's one missed row: the slowest look in a hole 27.2 ms, before 24.5, of 33.3 (recommended: accept) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first)
 - **Blocked by:** nothing
-- **Needs:** nothing at MV-4's start; its live runs: the card, Beeperz on Ant Tunnel IV, the user watching
-- **Next:** MV-4 (Opus, high; "Session prompts"), then MV-5 (Opus, high)
+- **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
+- **Next:** MV-5 (Opus, high; "Session prompts")
 - **Touches other plans:** PLAN-simulator (`sim-build`: `tests/arena*.py`, `mover_world.py` stay until MV-5 is closed; its two brain faults are mended in MV-4); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2, MV-3 (reports: `docs/plans/movement/`)
 <!-- /status -->
