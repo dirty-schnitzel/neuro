@@ -60,6 +60,7 @@ IN = 0.01                               # px inside a floor's end where the firs
 ROWS = 1024                             # take-offs a block: small enough for the cache
 ANY = -1                                # `v` of a kind that no speed changes
 FAR = 1e6                               # px: more than any map is wide
+SEAM_S = 1e-6                           # s: a walk over a seam in the table. Not 0: over it and back would tie with the way on, and `way` go to and fro
 CHILD = "import sys; sys.path.insert(0, sys.argv[1]); from neuro.nav.links import _serve; _serve()"
 INF = math.inf
 
@@ -623,7 +624,7 @@ class Table:
         for j, k in enumerate(self.links[len(links):], len(links)):
             a, b = self._line[k.src]
             w = a + int(np.argmin(np.abs(self.at[a:b] - k.lo)))
-            u.append([w]), of.append([j]), node.append([k.dst]), at.append([k.lo]), cost.append([0.0])
+            u.append([w]), of.append([j]), node.append([k.dst]), at.append([k.lo]), cost.append([SEAM_S])
         cat = lambda v, t: np.concatenate([np.asarray(z, t) for z in v]) if v else np.zeros(0, t)      # noqa: E731
         u, of, node, at, cost = cat(u, np.int64), cat(of, np.int64), cat(node, np.int64), cat(at, float), cat(cost, float)
         o = np.argsort(u, kind="stable")

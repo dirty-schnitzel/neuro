@@ -530,6 +530,38 @@ def test_a_way_given_up_lets_its_keys_go():
     assert r.c.way is None and [a.side for a in r.acts if isinstance(a, Walk)] == [0]
 
 
+def test_a_way_given_up_at_once_is_not_asked_for_again_on_every_look():
+    """Live, The Murky Swamp II, 2026-12-26: seconds to a place and no way there - chosen again on every look, 12 s on one spot. Whatever the cause, a place whose way was
+    given up is left out for a while: another one is gone to, and with none we stay, a shot on offer as ever."""
+    r = Rig()
+    r.tick(1, 60, [(1, 3, 1000)])
+    first, to, asked = r.w.goal, r.w.ways.to, []
+    dead = {int(n) for n in r.w.P.point_node[r.w.P.point_place == first]}
+
+    def none_there(node, x, goal, pos):
+        asked.append(goal)
+        return (None, float("inf")) if goal in dead else to(node, x, goal, pos)
+    r = Rig()
+    r.w.ways.to = none_there
+    for _ in range(60):
+        r.tick(1, 60, [(1, 3, 1000)])
+    assert sum(g in dead for g in asked) <= 2 and r.c.way is not None and r.c.way.node not in dead      # (the way itself, and the walk on through a kill)
+    assert any("given up" in e for e in r.c.events)
+    dead |= set(r.floors)
+    r = Rig()
+    r.w.ways.to = none_there
+    asked.clear()
+    for _ in range(90):
+        r.tick(1, 60, [(1, 3, 1000)])
+    assert len(asked) <= len(r.w.P) and r.c.way is None and r.does == {"linger"}
+    r.tick(1, 60, [(1, 3, 1000), (2, 1, 210)])
+    assert any(isinstance(a, Play) for a in r.acts)
+    for _ in range(int(30 * r.cfg.utility.where_barren_s)):
+        r.tick(1, 60, [(1, 3, 1000)])
+    n = len(asked)
+    assert n > 1                                                # ... and after that while it is asked for again
+
+
 def test_the_brain_without_a_style_part_or_a_map_has_no_where():
     from neuro.brain.utility import Utility
     cfg, reg = Config(), F.base(Config())

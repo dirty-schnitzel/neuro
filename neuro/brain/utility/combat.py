@@ -1300,6 +1300,8 @@ class Combat(Goal):
                 self.lines.append(f"go: {name} {what} (at {s.node}, x {0 if s.x is None else s.x:.0f}, y "
                                   f"{0 if s.y is None else s.y:.0f}; {self.links[name]} in this run) -> planned again, kept in use")
             if self.way.status != "run":
+                if self.way.status == "failed" and self.trip is not None:
+                    self.where.give_up(self.trip["place"], s.t)
                 self._end_trip(s, "there" if self.way.status == "done" else f"given up: {self.way.reason}")
                 self.loose = bool(self.way.held)
                 self.walk, self.way, self.asked = 0, None, (-INF, None)

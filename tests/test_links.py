@@ -313,6 +313,41 @@ def test_the_way_is_the_tables_own_link_by_link():
     assert t.way(1, 100.0, 1)[-1].link.dst == 99 and t.way(4, 520.0, 0) == []
 
 
+def walked(t, node, x, point) -> float:
+    """The seconds of the way the table gives, leg by leg: the walks and climbs to its take-offs, its links at their prices from there, the last walk."""
+    n, at, s = node, x, 0.0
+    for k, off in t.way(node, x, point):
+        assert k.src == n, (k, n)
+        s += abs(float(t._along(n, off)) - float(t._along(n, at)))
+        if k.kind == "walk":
+            n, at = k.dst, float(k.at[0])
+            continue
+        q = t.net._go("leap up" if k.kind == "leap" and k.dst < 0 else k.kind, np.array([n]), np.array([off]), np.array([k.side]), np.ones(1)) if k.kind not in ("top", "off") else None
+        s += t.net.price(k) if q is None else float(q.t[0] + q.pull[0]) + t.net.hand.get(k.kind, 0.0)
+        n, at = (k.dst, float(k.at[0])) if q is None else (int(q.node[0]), float(q.y[0] if q.node[0] < 0 else q.x[0]))
+    assert n == t.points[point][0]
+    return s + abs(float(t._along(n, t.points[point][1])) - float(t._along(n, at)))
+
+
+@real
+@pytest.mark.parametrize("name", FIVE)
+def test_every_place_with_seconds_has_a_way_and_its_legs_add_up_to_them(name):
+    """Where two floors of one ground overlap a walk over the seam costs nothing either way: the way went to and fro between them, 64 legs, and was none - while its
+    seconds were told, so the place was chosen again on every look and the bot stood (live, The Murky Swamp II, 2026-12-26: 47 > 43 for 12 s)."""
+    n = real_net(name, characters()["Beeperz"])
+    pts = [(f.id, (f.left + f.right) / 2) for f in n.map.floors.values()] + [(-1 - i, (r.top + r.bottom) / 2) for i, r in enumerate(n.map.ropes) if r.node]
+    t, none, off = n.table(pts), [], []
+    for f in n.map.floors.values():
+        for x in (f.left + 1.0, (f.left + f.right) / 2, f.right - 1.0):
+            s = t.secs(f.id, x)
+            for p in np.flatnonzero(np.isfinite(s)):
+                if t.way(f.id, x, p) is None:
+                    none.append((f.id, round(x), pts[p][0]))
+                elif abs(walked(t, f.id, x, p) - s[p]) > 1e-3:
+                    off.append((f.id, round(x), pts[p][0], round(walked(t, f.id, x, p), 3), round(float(s[p]), 3)))
+    assert not none and not off, (len(none), none[:5], len(off), off[:5])
+
+
 def test_no_way_is_infinite():
     n = net(fh(1, 0, 0, 300, 0), fh(2, 0, 700, 300, 700))
     assert np.isinf(n.table([(1, 100.0)]).secs(2, 100.0)[0]) and n.table([(1, 100.0)]).way(2, 100.0, 0) is None

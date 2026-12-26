@@ -31,6 +31,7 @@ THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which
     NEVER LEFT: while a mob we have hit lives and a point of our ground can still shoot it - one to walk to: not where we stand
     with no shot on offer, nor a place that just gave none - only our ground's places are candidates (`stay`).
     With nothing to go for, off the marks or on a rope: the nearest place of the area (tier "back").
+    GIVEN UP: a place whose way was given up (`give_up`) is no candidate for `where_barren_s`, whatever the cause.
 THE VALUE: Gain = the EXP of the mobs counted (the registry's, replaced by the run's own EXP steps); Time = the way's seconds
     to the nearest point that shoots one (a believed place: its middle) + the hands' delay + the clearing (each mob's casts x the
     cycle); V = Gain - price x Time, price = min(rho, the largest Gain / Time among them): the best place is worth 0 and every
@@ -173,6 +174,7 @@ class Where:
         self.lines: list = []
         self.dir, self.cast_x = 0, None     # the side we last moved to, cast to cast
         self.barren: dict = {}              # (mob id, place) -> when we stood there and had no shot at it
+        self.gave_up: dict = {}             # place -> when the way to it was given up
         self.t = self.t0 = None
         self.view_t = self.facts_t = -INF
         self.mark_birth = None
@@ -191,7 +193,7 @@ class Where:
         self.cast_t = np.full(n, -INF)
         self.fly_sum, self.fly_n = np.zeros(n), np.zeros(n)
         self.share = np.zeros(n)
-        self.goal, self.goal_for, self.barren = None, set(), {}
+        self.goal, self.goal_for, self.barren, self.gave_up = None, set(), {}, {}
         for m in self.known.values():
             m.place = None if m.fly else self.P.at(m.node, m.x)
         P = self.P                          # one index a point order for the places' minima
@@ -482,6 +484,11 @@ class Where:
         for j in i[can].tolist():
             self.barren[(int(s.mob_id[j]), k)] = s.t
 
+    def give_up(self, place: int, t: float) -> None:
+        """The way to this place was given up, whatever the cause: it is no candidate for a while. (Asked for again at once it would be chosen again, and given
+        up again, on every look.) No link is left out: the next way to it may take the same one."""
+        self.gave_up[place] = t
+
     def choose(self, s, mobs, cycle: float, delay: float, casts_of=None) -> Pick | None:
         """`mobs`: [Counted] the live mobs of the picture that will outlive our stars; `cycle`: s from one cast to the next;
         `delay`: the hands' after the body is free; `casts_of(kind)`: a kind's casts a kill (None: 2). None: nothing to go
@@ -497,6 +504,9 @@ class Where:
             return None
         secs = self.ways.secs(int(node), float(pos), self.model.lag)
         allowed = self.home_places[P.point_place] & np.isfinite(secs)
+        self.gave_up = {k: v for k, v in self.gave_up.items() if t - v < self.cfg.where_barren_s}
+        if self.gave_up:
+            allowed &= ~np.isin(P.point_place, list(self.gave_up))
         n = len(P)
         seen, gain, clear = np.zeros(n), np.zeros(n), np.zeros(n)
         way, pts, can, was = np.full(n, INF), None, None, self.goal
