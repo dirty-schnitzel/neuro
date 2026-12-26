@@ -108,6 +108,19 @@ def points_to_give(level: int) -> int:
     return 20 + 5 * level
 
 
+LEVEL_MOST = 100
+
+
+def exp_to_next(level: int) -> int:
+    """The EXP from this level to the next (G)."""
+    if level <= 5:
+        return (level * level // 2 + 15) * level
+    if level <= 50:
+        q = level * level // 3
+        return (q + 19) * q
+    return math.trunc(exp_to_next(level - 1) * (1.0548 if level < 90 else 2.1))
+
+
 THIEF = 4                           # a job's first digit
 FIRST_JOB = 10                      # the level it begins at
 

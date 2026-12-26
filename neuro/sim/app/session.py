@@ -160,12 +160,16 @@ class Session:
 
     def _on(self, t: float, begun: float) -> None:
         if self.bot is None:
-            self.show.run(t)
-            return
+            return self._news(self.show.run(t))
         self.bot.to(t, lambda: now() - begun > BOT_S)
-        self.show.seen()
+        self._news(self.show.seen())
         if self.bot.stop is not None and self.w.t - self.panel.said[1] > 2.0:                       # (said again for as long as it is looked at)
             self.panel.say(f"the bot stopped: {self.bot.stop} (Esc: the menu)", self.w.t)
+
+    def _news(self, events) -> None:
+        for e in events:
+            if e.what == "level":
+                self.panel.say(f"level {e.level}", e.t)
 
     def shown(self, ms: float) -> None:
         """How long the last picture took to its window."""

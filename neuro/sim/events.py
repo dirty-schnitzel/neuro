@@ -90,6 +90,12 @@ class Kill(NamedTuple):
     casts: int
 
 
+class Level(NamedTuple):
+    """A new `level`: HP and MP are full."""
+    t: float
+    level: int
+
+
 class Touch(NamedTuple):
     """A mob's body on us, our feet at `x`, `y`. `hit` False: the purple MISS. `lost`: what it took of our HP, less than the `damage` when we had less."""
     t: float
@@ -150,7 +156,7 @@ class Back(NamedTuple):
     t: float
 
 
-for _c in (Birth, Act, Cast, Target, Release, Star, Hit, Kill, Touch, Buff, Drink, Recover, Landing, Drop, Death, Back):
+for _c in (Birth, Act, Cast, Target, Release, Star, Hit, Kill, Level, Touch, Buff, Drink, Recover, Landing, Drop, Death, Back):
     _c.what = _c.__name__.lower()
 
 

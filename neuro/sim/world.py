@@ -142,6 +142,8 @@ class Us(NamedTuple):
     ready: dict                         # a buff in its cooldown -> when that is over
     dead: float                         # since when we lie there; inf: we live
     stars: int | None                   # how many are left; None: they never end (how many he carries is not said)
+    level: int
+    into: int                           # his EXP into this level
 
 
 class MobNow(NamedTuple):
@@ -179,14 +181,15 @@ class World:
         s, c = settings, settings.character
         self.settings, self._make_luck, self.step = s, luck, s.step
         self.map = m = map_of(s.map)
-        self.sheet = sheet or (Sheet(c.profile, c.changes, c.buffs) if c.changes else sheet_of(c.profile, tuple(c.buffs)))
+        self._own = sheet is None                       # (a character given ready made stays as he is)
+        self.first = sheet or self._sheet()             # who he is at the start
         self.kinds = {k: self._kind(k, f) for k, f in m.files.items()}
         self.timed = self._timed()
         self.fill = s.fill if s.fill is not None else round(m.capacity * s.spawning.capacity)
         self.start = m.start if s.start is None else s.start
         if self.start not in m.terrain.floors:
             raise ValueError(f"start = {self.start}: no floor of map {s.map}")
-        self.lag = self.sheet.key_lag if s.delays.hand is None else s.delays.hand
+        self.lag = self.first.key_lag if s.delays.hand is None else s.delays.hand
         self._rise = RISE + (R.HOP_PX_S if any(k.hops for k in self.kinds.values()) else 0.0)
         self.legs = _legs()
         self.reset(s.seed)
@@ -203,6 +206,7 @@ class World:
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
         self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
+        self.sheet, self.level, self.into = self.first, self.first.stats.level, self.settings.character.exp           # `into`: the EXP he has into his level
         self.running: dict = {}                         # buff -> until when (Dark Sight, while it hides us: for ever)
         self.hidden, self._hiding = False, False        # Dark Sight: on; its key pressed
         self._ready: dict = {}                          # buff -> when its cooldown is over
@@ -584,8 +588,8 @@ class World:
         x, m.still_y, m.up = self.x(m, t), self.y(m, t), self._up(m, t)
         m.x, m.since, m.v, m.until, m.phase, m.died = x, t, 0.0, INF, DYING, t
         self._note(m, t)
-        self.exp += m.kind.exp
         self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.struck))
+        self._gains(t, m.kind.exp)
         self._later(t + m.kind.lies_s, self._gone, m.id)
         if m.point is not None:                         # its point's own time, and then the next look at the map
             if self.timed[m.point] > 0:
@@ -595,6 +599,27 @@ class World:
         if self._waiting:                               # the full map's round waited for this death
             self._waiting = False
             self._later(t + R.WAIT_S * self._wait_luck.random(), self._round)
+
+    def _gains(self, t: float, exp: int) -> None:
+        """EXP, and the levels they are worth (G): the character of one level more, his points given by the user's rule, his HP and MP full (I)."""
+        self.exp, self.into = self.exp + exp, self.into + exp
+        while self._own and self.level < R.LEVEL_MOST and self.into >= R.exp_to_next(self.level):
+            self.into -= R.exp_to_next(self.level)
+            self.level += 1
+            self.sheet = s = self._sheet(self.level)
+            self.hp_max, self.mp_max = self.hp, self.mp = s.hp, s.mp
+            self._renew()
+            self.events.append(E.Level(t, self.level))
+
+    def _sheet(self, level: int | None = None) -> Sheet:
+        """The settings' character; of another level than he starts at: the points somebody gave him by hand stay, and what a level brings goes into LUK."""
+        c = self.settings.character
+        if level is None:
+            return Sheet(c.profile, c.changes, c.buffs) if c.changes else sheet_of(c.profile, tuple(c.buffs))
+        more = {**c.changes, "level": level}
+        if "points" in more:
+            more["points"] = {**more["points"], "luk": more["points"]["luk"] + R.points_to_give(level) - R.points_to_give(self.first.stats.level)}
+        return Sheet(c.profile, more, c.buffs)
 
     def _gone(self, t: float, i: int) -> None:
         del self.mobs[i]
@@ -979,7 +1004,7 @@ class World:
         return Us(b.x, b.y, b.vx, b.vy, PLACE[b.mode], b.node, self.node, self.facing, self.hp, self.hp_max, self.mp, self.mp_max, self.exp,
                   self.action, self.action_from, self.swing_until, {**dict.fromkeys(self.sheet.always, INF), **self.running}, dict(self.potions),
                   does, self._since if does == self._does else self.t, self.hurt_at, {k: v for k, v in self._ready.items() if v > self.t}, self.dead,
-                  None if (n := self.stars_left()) == INF else int(n))
+                  None if (n := self.stars_left()) == INF else int(n), self.level, self.into)
 
     def state(self) -> State:
         t = self.t

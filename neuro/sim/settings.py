@@ -23,6 +23,7 @@ class Character:
     profile: str                                                # a profile's name: "Neuralz", "recorded/Beeperz-2026-12-22"
     changes: dict = field(default_factory=dict)                 # level, points, weapon, gear, stars, skills, potions: sheet.py says how each is written
     buffs: list = field(default_factory=list)                   # the buffs that run all the time, by their names
+    exp: int = 0                                                # how much EXP into his level he starts with (no file says where he is)
 
 
 @dataclass
@@ -94,7 +95,9 @@ class Settings:
         self._check()
 
     def _check(self) -> None:
-        m = self.mobs
+        m, c = self.mobs, self.character
+        if isinstance(c.exp, bool) or not isinstance(c.exp, int) or c.exp < 0:
+            raise Wrong(f"character.exp = {c.exp!r}: a whole number, 0 or more")
         for name, f in [("mobs.every", m.every), *((f"mobs.kinds.{k}", v) for k, v in m.kinds.items())]:
             for k, v in vars(f).items():
                 if not _number(v) or v < 0 or k in ("speed", "hp") and v == 0:

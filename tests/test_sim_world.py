@@ -1304,3 +1304,38 @@ def test_a_kind_with_no_picture_of_walking_stands_and_is_not_thrown_back():
     assert w.x(m, w.t) == x and w.state().mobs[0].state == "hit" and not m.follows
     w.run(w.t + 3.0)
     assert w.x(m, w.t) == x and w.state().mobs[0].does == "stand"
+
+
+# ---- a level-up -------------------------------------------------------------------------------------------------------------
+def test_the_exp_to_the_next_level_is_meowdbs_table():
+    """docs/meowdb.md 8."""
+    seen = {1: 15, 5: 135, 6: 372, 14: 5460, 15: 7050, 34: 155540, 35: 174216, 50: 709716, 51: 748608, 55: 926689, 70: 2062925, 89: 5684790, 90: 11938059, 99: 9482161548}
+    assert {k: R.exp_to_next(k) for k in seen} == seen
+
+
+def test_a_level_up_fills_hp_and_mp_and_makes_us_the_character_of_that_level():
+    """docs/game_rules.md G, I: REF at 3,509.9 s, 587 -> 1232 HP, 425 -> 1021 MP."""
+    w = World(Settings(LINE1, Character("Beeperz", {"level": 33}, exp=R.exp_to_next(33) - 20), seed=1))
+    was = w.sheet.stats
+    m = still(w, 150.0, casts=1)
+    m.hp = 1
+    w.sheet = w.first                                                                    # (`still` gave him a copy with other blows)
+    assert (w.level, w.hp_max, w.mp_max) == (33, 1210, 1004)
+    w.hp, w.mp = 587, 425
+    star(w, m)
+    (e,) = told(w, "level")
+    assert e.level == w.level == w.us().level == 34 and (w.hp, w.hp_max, w.mp, w.mp_max) == (1232, 1232, 1021, 1021)
+    assert w.into == m.kind.exp - 20 and w.exp == m.kind.exp and w.sheet.stats.luk == was.luk + 5 and w.sheet.stats.dex == was.dex
+    assert w.now == w.sheet.now(w.running)
+    w.reset(1)
+    assert (w.level, w.hp_max, w.into) == (33, 1210, R.exp_to_next(33) - 20) and w.sheet is w.first
+
+
+def test_a_big_kill_is_several_levels_and_points_given_by_hand_stay():
+    w = World(Settings(LINE1, Character("Beeperz", {"points": {"str": 4, "dex": 60, "int": 4, "luk": 122}}, exp=5), seed=1))
+    w._gains(1.0, R.exp_to_next(34) + R.exp_to_next(35))
+    assert [e.level for e in told(w, "level")] == [35, 36] and w.into == 5
+    assert tuple(w.sheet.prof.points) == (4, 60, 4, 132)
+    w = World(Settings(LINE1, Character("Beeperz", {"level": 100})))
+    w._gains(1.0, 10 ** 12)
+    assert w.level == 100 and not told(w, "level")

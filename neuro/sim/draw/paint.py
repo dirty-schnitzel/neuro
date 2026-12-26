@@ -12,6 +12,7 @@ import json
 import numpy as np
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QImage, QPainter
 
+from ..rules import exp_to_next
 from ..world import ASSETS
 from .art import H, W, Art
 from .show import Show
@@ -119,7 +120,7 @@ def lines(show: Show) -> list:
     """The status line's texts: HP, MP, the hunt so far, the buffs (how long they run, or are not ready)."""
     u, t = show.w.us(), max(show.t, 1e-6)
     buffs = [f"{n} {v - show.t:.0f} s" if v < 1e9 else n for n, v in u.buffs.items()] + [f"({n} in {v - show.t:.0f} s)" for n, v in u.ready.items() if n not in u.buffs]
-    return [f"HP  {u.hp} / {u.hp_max}", f"MP  {u.mp} / {u.mp_max}", f"EXP {u.exp:,}    kills {show.kills}    {u.exp / t * 3600:,.0f} EXP an hour    {int(t // 60)}:{int(t % 60):02d}",
+    return [f"HP  {u.hp} / {u.hp_max}", f"MP  {u.mp} / {u.mp_max}", f"level {u.level} {100 * u.into / exp_to_next(u.level):.1f} %    EXP {u.exp:,}    kills {show.kills}    {u.exp / t * 3600:,.0f} EXP an hour    {int(t // 60)}:{int(t % 60):02d}",
             "    ".join(buffs) or "no buffs", "    ".join(f"{show.w.sheet.potions[k].name} {n}" for k, n in u.potions.items())]
 
 

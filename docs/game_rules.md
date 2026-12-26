@@ -922,6 +922,8 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   our client export (question 15: MW's above).
 - **Grinding EXP / hour that players log** (MW; a human yardstick for the benchmark, not a rule): Line 1 <Area 1>
   19K-32K at Lv 27, Ant Tunnel maps 34K-81K, The Cave of Evil Eye III 68K-85K (`docs/meowdb.md` section 8).
+- **A level-up fills HP and MP** (seen on REF at 3,509.9 s: 587 -> 1232 HP, 425 -> 1021 MP at once; PLAN-simulator, evidence T). In the simulator his new points go by the user's
+  rule (F4: DEX every fifth level, the rest LUK; points given by hand stay and LUK gets the five); skill points are not spent.
 - Field: mob.json info `exp` (120 of 128 mobs).
 - Ours: memory "EXP is split by damage" - **same**; the HUD's EXP is read, no table - **missing**.
 
