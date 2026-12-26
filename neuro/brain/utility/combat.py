@@ -264,6 +264,7 @@ SIDES = {-1: "left", 1: "right"}
 BANDS = 5                       # the habit's distance bands: fifths of the reach (the last: beyond)
 SAME_FLOOR_PX = 40.0            # a mob's feet this near the height of our floor: on "our own floor", as the player's meetings were counted
 OFFS = 40                       # of a pool's offsets, at most: evenly by their rank
+SLIDE = 5.0                     # px/s: how finely the speed we slide away with is told apart (half a px at the take-off)
 TAPS = 7                        # of the hands' turn taps, and of their moving jumps: evenly by their lead
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
@@ -717,9 +718,9 @@ class Combat(Goal):
         slide = 0.0
         if s.walk == -s.turn and s.place == "stand" and s.now >= s.free_at:
             react = max(0.0, g["react"] - s.period / 2)
-            slide = min(0.0, max(-v, s.vx * s.turn) + (f.drag or 0.0) * react)
-        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3))
-        picks = self._taps.get(key) if slide == 0.0 else None
+            slide = min(0.0, SLIDE * round((max(-v, s.vx * s.turn) + (f.drag or 0.0) * react) / SLIDE))
+        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), slide)
+        picks = self._taps.get(key)
         if picks is None:
             rows = []
             for lead, up in taps:
@@ -729,8 +730,7 @@ class Combat(Goal):
             rows.sort()
             n = min(TAPS, len(rows))
             picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
-            if slide == 0.0:
-                self._taps[key] = picks
+            self._taps[key] = picks
         hit = [self._touching(near, s.x_cast + s.turn * r[3]) for r in picks] if near else [0] * len(picks)
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
@@ -738,6 +738,10 @@ class Combat(Goal):
         _, px, v0, end = picks[(a + b) // 2]
         return Tap(None if a == 0 and b == len(hit) - 1 else (picks[a][0], picks[b][0]),
                    s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end)
+
+    def _near(self, s) -> np.ndarray:
+        """The live mobs that a shot from here, a hop or a turn tap away could reach sideways."""
+        return s.mob_ok & (np.abs(s.mob_x - s.x) <= s.f.reach + s.mob_half + 2 * (s.f.walk_speed or 0.0))
 
     def aims(self, s, tap: Tap | None = None) -> dict:
         """THE ATTACK KEY TIMED IN THE JUMP (the module's text): {(a jump-shot's name, the side): [Aim, ...]}, nearest
@@ -751,7 +755,7 @@ class Combat(Goal):
         v = f.walk_speed or 0.0
         if not len(s.mob_ok) or not self.jumps:
             return out
-        near = s.mob_ok & (np.abs(s.mob_x - s.x) <= f.reach + s.mob_half + 2 * v)
+        near = self._near(s)
         at, q, rise, count, most = self._offsets(f)
         # (a mob of another floor, too high or too low for the band at any of the offsets: it cannot be deep below)
         x0, x1, up, half, widen = f.band
@@ -891,6 +895,8 @@ class Combat(Goal):
         """The shot options now. `prev`: the habit's first key (g: a ground shot's swing runs); `hit`: a mob index
         counted as one cast further (the look ahead of `_plant`)."""
         f, st = s.f, self.st
+        if not self._near(s).any():             # (nobody near enough for any shot: the usual look on empty marks)
+            return []
         R, hop, rho = f.reach, f.hop_px or 0.0, s.rho
         g = self.gaps(f)
         mov = "m" if s.moving else "s"
