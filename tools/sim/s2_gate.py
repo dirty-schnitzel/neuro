@@ -328,9 +328,9 @@ def begin(pin: bool) -> dict:
     bots = busy_with()
     if bots:
         sys.exit(f"a bot program runs, nothing is measured: {bots}")
-    if pin:                                                                     # (a core of the fast ones; cores 0 and 1 serve Windows)
+    if pin:                                                                     # (the performance cores, as b_speed.py)
         k = ctypes.windll.kernel32
-        k.SetProcessAffinityMask(ctypes.c_void_p(-1), ctypes.c_size_t(0b1100))
+        k.SetProcessAffinityMask(ctypes.c_void_p(-1), ctypes.c_size_t(0xFFFF))
     return dict(at=time.strftime("%H:%M:%S"), pc_load=load(), pin=pin)
 
 
@@ -385,18 +385,19 @@ def draw(pin: bool) -> None:
             p.picture(cmds, pan.get(show))
             played.append(now() - b)
             have = sum(0 < m.x - cx < A.W and 0 < m.y - cy < 700 for m in s.mobs)
-            node = next(iter(a.floor_layer))
+            node = w.start
             extra = [W.MobNow(-j, k, cx + (x + v * (t - 20)) % A.W, cy + y, node, v, "live", 0.0, 1, 2, -50.0, t - 1.0, W.INF, "walk", 0.0, f) for j, (k, x, y, f, v, _) in enumerate(more[:max(0, 40 - have)])]
-            keep = show.numbers
+            numbers = show.numbers
             show.numbers = [Number(t - 0.05 * j - 0.01, cx + 100 + 120 * j, cy + 300 + 30 * (j % 5), 100 + 37 * j + i % 100, "red" if j % 5 else "cri", kinds[0], 1) for j in range(10)]
-            real, w.state = w.state, lambda s=s, extra=extra: s._replace(mobs=s.mobs + extra)
+            real = w.state
+            w.state = lambda real=real, extra=extra: (lambda s: s._replace(mobs=s.mobs + extra))(real())
             b = now()
             cmds = a.compose(show)
             p.picture(cmds, pan.get(show))
             full.append(now() - b)
             counts.append((have + len(extra), sum(c[0] == "s" for c in cmds)))
-            w.state, show.numbers = real, keep
             del w.state
+            show.numbers = numbers
         r[cell] = dict(played=ms(played), full=ms(full), mobs_in_view=int(np.median([c[0] for c in counts])), sprites=int(np.median([c[1] for c in counts])))
         print(cell, r[cell])
     r["graphics_card"] = "nothing of OpenGL, CUDA or Direct3D asked: " + str(sorted(m for m in sys.modules if m in ("torch", "PySide6.QtOpenGL", "PySide6.QtOpenGLWidgets", "OpenGL")) or "none loaded")
