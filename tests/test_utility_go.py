@@ -14,7 +14,7 @@ from neuro.brain.utility.where import Where
 from neuro.config import Config
 from neuro.runtime.hunt_utility import Door
 from neuro.track import facts as F
-from test_utility import US, a_mob, off
+from test_utility import US, a_mob, off, on
 from test_utility_combat import COMBAT, KIND, Floor
 from test_utility_where import APART, STEPS, spawn, world
 
@@ -110,6 +110,18 @@ def test_with_none_the_place_chosen_is_the_only_option_and_the_mover_is_stepped_
         assert [a.way for a in r.gone()] == [way]
     assert r.gone()[0].s is r.s
     assert r.tiers.log["goals"]["combat"]["terms"]["where"]["goal"] == r.w.P.name(r.w.goal)
+
+
+def test_the_choice_of_a_place_has_weights_of_its_own():
+    """The refit of the shots' tau and price moved where the bot goes as well - fitted and passed with other numbers -, and Line 1's kills with it (the simulator)."""
+    assert styles.load("user").choice["where"] == {"tau_s": 4.0, "kappa": 0.9667}
+    us = []
+    for tau, own in ((4.0, None), (1.0, None), (1.0, {"tau_s": 4.0, "kappa": 0.9667})):
+        r = Rig()
+        r.w.style = dataclasses.replace(STYLE, choice={"combat": {"tau_s": tau, "kappa": 0.9667}, **({"where": own} if own else {})})
+        r.tick(1, 60, [(1, 3, 1000), (2, 5, 900)])
+        us.append([q["u"] for q in r.w.rows])
+    assert us[0] == us[2] != us[1]
 
 
 def test_the_choices_rows_are_in_the_log_when_it_is_made():
@@ -381,6 +393,7 @@ def test_the_brain_says_which_way_the_switch_stands():
         F.add_profile(reg, prof)
         text = Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe()
         assert f"the walk through the last kill: {'on' if on else 'OFF'}" in text
+        assert "a mob behind us: shot at as often as the player does" in text and "the marks empty: we stand" in text        # (humanizing off here)
 
 
 # ---- staying ---------------------------------------------------------------------------------------------------------
@@ -542,6 +555,83 @@ def test_a_way_given_up_lets_its_keys_go():
     r.w.choose = lambda *a, **kw: None
     r.tick(1, 60)
     assert r.c.way is None and [a.side for a in r.acts if isinstance(a, Walk)] == [0]
+
+
+# ---- a mob behind us, the walk or the hop going the other way (PLAN-movement MV-4) ----------------------------------------
+def walking(L=1.0, hz=None, live=True, **kw):
+    r = Rig(**kw)
+    r.c.likeness, r.c.live = L, live
+    if hz is not None:
+        r.hz = r.c.hz = hz
+    r.tick(1, 600)
+    r.c.walk = 1
+    return r
+
+
+def share(r, n, mob, **kw):
+    """How many of `n` mobs, each met anew behind us on our way to the right, have a shot on offer."""
+    got = 0
+    for k in range(n):
+        r.c.walk, r.c.way, r.c.asked, r.c.approach, r.c.step = 1, None, (r.t + 9.0, None), None, None
+        r.tick(1, 600, [(100 + k, *mob)], vx=150.0, **kw)
+        got += "shot" in r.does
+    return got / n
+
+
+def test_a_mob_behind_us_on_the_way_is_shot_at_as_often_as_the_player_does():
+    st = STYLE.combat["behind"]
+    assert 0.6 < st["own floor"] < 0.75 and 0.35 < st["another floor"] < 0.5 and 0.02 < st["backward"] < 0.1
+    assert share(walking(hz=on(5)), 600, (1, 400)) == pytest.approx(st["own floor"], abs=0.06)
+    assert share(walking(hz=on(5)), 600, (2, 400)) == pytest.approx(st["another floor"], abs=0.06)
+    assert share(walking(hz=on(5), L=0.0), 50, (2, 400)) == 1.0                              # the dial's other end: every shot
+    assert share(walking(hz=on(5), L=0.5), 600, (2, 400)) == pytest.approx(0.5 + 0.5 * st["another floor"], abs=0.06)
+    assert share(walking(hz=on(5), live=False), 50, (2, 400)) == 1.0                         # open loop: what is on offer, whoever plays
+
+
+def test_a_mob_passed_stays_passed_while_it_is_behind_and_is_not_gone_to():
+    r = walking()                                               # (humanizing off: the likelier answer - on another floor, past it)
+    for _ in range(60):
+        r.c.walk = 1 if r.c.way is None else 0
+        r.tick(1, 600, [(7, 2, 400), (8, 4, 1100)], vx=150.0)
+        assert "shot" not in r.does and 7 not in r.w.goal_for
+    assert r.c.stats["a mob behind: passed"] == 1 and r.c.passing(r.t) == {7}
+    r.c.way, r.c.walk = None, -1                                # we turn round for whatever reason: it is ahead of us
+    r.tick(1, 600, [(7, 2, 400), (8, 4, 1100)], vx=-150.0)
+    assert "shot" in r.does
+
+
+def test_what_is_ahead_of_us_hit_already_or_met_standing_is_never_passed():
+    r = walking()
+    r.tick(1, 600, [(7, 2, 400), (8, 1, 800)], vx=150.0)        # a shot ahead as well: all of them are weighed as ever
+    assert {o.data["side"] for o in r.c.opts if o.data["do"] == "shot"} == {-1, 1}
+    r = walking()
+    r.c.hurt.add(7)
+    r.tick(1, 600, [(7, 2, 400)], vx=150.0)
+    assert "shot" in r.does
+    r = Rig()
+    r.tick(1, 600)
+    r.tick(1, 600, [(7, 2, 400)])
+    assert "shot" in r.does and not r.c.passing(r.t)
+
+
+def test_a_mob_passed_is_gone_to_all_the_same_when_there_is_no_other():
+    r = walking(area=frozenset({1}))
+    for _ in range(3):
+        r.tick(1, 600, [(7, 2, 400)], vx=150.0)
+        r.c.walk = 1 if r.c.way is None else 0
+    assert r.c.passing(r.t) == {7} and [m.i for m in r.c._counted(r.s, r.w.in_view(r.s))] == [0]
+
+
+def test_a_backward_shot_that_is_the_only_one_is_a_rare_thing_standing_too():
+    st, r = STYLE.combat["behind"], walking(hz=on(4))
+    r.c.shots = [x for x in r.c.shots if x.back]
+    for walk in (0, 1):
+        got = 0
+        for k in range(600):
+            r.c.walk, r.c.way, r.c.asked, r.c.approach, r.c.step = walk, None, (r.t + 9.0, None), None, None
+            r.tick(1, 600, [(1000 * (walk + 1) + k, 1, 400)], vx=150.0 * walk)
+            got += "shot" in r.does
+        assert got / 600 == pytest.approx(st["backward"], abs=0.03)
 
 
 def test_a_way_given_up_at_once_is_not_asked_for_again_on_every_look():

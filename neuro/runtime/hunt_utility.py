@@ -552,7 +552,7 @@ def make_brain(cfg, perceiver, style, hz, map_id, graph, area, say):
                          "reads it")
     prof = perceiver.profile_watch.profile
     if style.combat is None:
-        raise NotStarted(f"the style file: {style.path} has no `combat` part (tools/brain/replay_combat.py fit writes it)")
+        raise NotStarted(f"the style file: {style.path} has no `combat` part (tools/brain/shot_habit.py fit writes it)")
     hands = Path(styles.STYLES) / f"{cfg.motor.style or cfg.utility.hands}.json"
     if not hands.exists():
         raise NotStarted(f"the hands' style file: no {hands} (tools/brain/style_fit.py builds it)")

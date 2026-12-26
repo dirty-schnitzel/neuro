@@ -11,7 +11,7 @@ from test_utility import a_mob, a_style, off, on
 from test_utility_combat import body, combat_style, crossing, key, rig, run, see, steps, tap, tapping
 
 ROW = {"name", "gain", "secs", "V", "habit", "u", "p", "target"}
-SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit", "x", "x_end"}
+SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit", "blows", "x", "x_end"}
 
 
 def test_combats_rows_are_in_the_log_on_every_tick_with_the_choices_own_numbers():

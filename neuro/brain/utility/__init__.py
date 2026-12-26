@@ -134,6 +134,8 @@ class Utility:
                 f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}"
                 + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)
                    + f"; the walk through the last kill: {'on' if self.cfg.walk_on else 'OFF'}"
+                   + f"; a mob behind us: {'shot at as often as the player does' if self.combat.st.get('behind') and self.likeness else 'always shot at'}"
+                   + f"; the marks empty: {'the idle moves' if self.combat.idle.on else 'we stand'}"
                    + ("" if self.cfg.body_acts else "; THE BODY MODEL ONLY LOGS"))
                 + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
                     f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept))

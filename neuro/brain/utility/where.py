@@ -83,7 +83,7 @@ class Pick:
     place: int
     node: int
     x: float
-    tier: str                       # seen / believed / back
+    tier: str                       # seen / believed / back; idle: a change of platform with nothing to go for (`change`)
     own: bool                       # on the ground we stand on
     secs: float
     gain: float
@@ -589,7 +589,8 @@ class Where:
         side = np.sign((P.lo[cand] + P.hi[cand]) / 2 - x0)
         habit = (-way[cand] + h["seen"] * (seen[cand] > 0) + h["number"] * np.log2(np.maximum(count, 1e-9))
                  + h["onward"] * (side * self.dir > 0) + h["fresh"] * (t - self.cast_t[cand] < st["fresh_s"]))
-        tau, kappa = self.style.tau("combat", s.rho), self.L * self.style.kappa("combat")
+        by = "where" if "where" in self.style.choice else "combat"          # (its own weights: a refit of the shots' does not move it)
+        tau, kappa = self.style.tau(by, s.rho), self.L * self.style.kappa(by)
         u = V / tau + kappa * habit
         # ---- staying, on the marks: weighed like a place (in roam any believed place is gone to)
         if tier == "believed" and self.home_grounds is not None and not rope and not away_from_home:
@@ -671,6 +672,19 @@ class Where:
         hit = can.any(axis=0)
         ids = [m for m, ok in zip(ids, hit.tolist()) if ok]
         return (can.any(axis=1), ids, 2.0 * len(ids)) if ids else None
+
+    def change(self, s) -> Pick | None:
+        """Platform mode with nothing to go for: the nearest point of another marked ground (idle.py). None: there is no other, or we are off the marks."""
+        P, here = self.P, self.P.ground_of(s.floor)
+        if self.home_grounds is None or here not in self.home_grounds:
+            return None
+        secs = self.ways.secs(int(s.floor), float(s.x), self.model.lag)
+        ok = self.home_places[P.point_place] & (P.ground[P.point_place] != here) & ~np.isin(P.point_place, [k for k, t in self.gave_up.items() if s.t - t < self.cfg.where_barren_s])
+        p = int(np.argmin(np.where(ok, secs, INF)))
+        if not ok[p] or not np.isfinite(secs[p]):
+            return None
+        k = int(P.point_place[p])
+        return Pick(k, int(P.point_node[p]), float(P.px[p]), "idle", False, float(secs[p]), 0.0, 0.0, P.name(k))
 
     def linger(self, s) -> tuple:
         """(the EXP of the births believed within its length on the place we stand on, that length, s)."""

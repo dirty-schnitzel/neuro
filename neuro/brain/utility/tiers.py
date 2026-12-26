@@ -31,7 +31,7 @@ THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; f
 options (name, gain, secs, V, habit, u, p), chosen, target = the chosen option's mob id] for every choice made on
 this tick; options = THE ROWS of the goal that asks for them (`Goal.rows`: Combat) on every tick, a choice or not:
 name, target, gain, secs, V, habit, u, p and the goal's own numbers of an option (Combat's shots: side, turn, gain0 =
-the gain before the touch penalty, touch = the mobs it counts, kind_habit and side_habit = the habit's two parts) -
+the gain before the touch penalty, touch = the mobs it counts, kind_habit and side_habit = the habit's two parts, blows = the casts a kill of the target's kind) -
 on a tick with no choice u and p mean "if it chose now", and nothing is drawn for them; fired = the background
 goals that acted; acts = the intents; ms = what the brain cost (set by the brain).
 """

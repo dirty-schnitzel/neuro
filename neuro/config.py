@@ -538,6 +538,8 @@ class Utility:
     walk_on_near_s: float = 0.1     # ... to a point further off than this much walk (s at our walk speed, as the two below)
     walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side
     walk_on_clear_s: float = 1.0    # ... nor with a mob there that will survive, its body this near or nearer
+    behind_s: float = 1.5           # a mob behind us that we walk on past is let be until it was this long not behind us with a shot on offer (the player's
+    #                                 meetings were counted so: tools/brain/mv4_t_behind.py)
     hop_off_s: float = 0.1          # on the marks a jump-shot's landing is judged from this much walk either side of where it
                                     # is planned to take off
     where_seen_s: float = 0.35      # a live mob is in view while its last sighting is this young (a frame or two missed)
