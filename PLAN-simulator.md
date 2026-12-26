@@ -6,7 +6,7 @@
 - **Updated:** 2026-12-26 02:20
 - **Now:** waiting for the user's OK; nothing is built in `neuro/`
 - **Running:** nobody
-- **Waiting on the user:** 1. the OK 2. Q2 ("Questions for the user"), with a recommendation
+- **Waiting on the user:** the OK (Q1 and Q2 are answered)
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC twice, about 25 minutes after step 5 and 20 after step 9; never the game
 - **Next:** step 1 (Opus, high; "Session prompts")
@@ -30,6 +30,7 @@
   the skullcap. No attack buff in any recording.
 - **EXP and kills an hour are shown on every map** (the user, 2026-12-26: "EXP and kills per hour on every map, no need to confirm per map"): plain numbers, no "not proven" beside them. What is marked is only a run whose
   settings are not the real game's. The exam (step 7) checks the simulator as a whole; it hands out no label by map.
+- **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
 - **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11** (PLAN-movement's status block: they stay as they
   are until MV-5 is closed).
@@ -340,7 +341,7 @@ eye").
 
 ## Questions for the user
 - **Q1. What the app may claim: ANSWERED** (the user, 2026-12-26: "EXP and kills per hour on every map, no need to confirm per map"; "Decisions in force").
-- **Q2. A death in an experiment.** *Recommended:* it is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor.
+- **Q2. A death in an experiment: ANSWERED** (the user, 2026-12-26: "accepted": counted, the run ends there; "Decisions in force").
 
 ## Session prompts
 **The manager's start line** (after the user's OK; in `C:\Users\Yoav\dev\neuro`): `claude -n mgr-simulator --model opus`, effort high, then `/manager PLAN-simulator.md`. Its first acts: the worktree
