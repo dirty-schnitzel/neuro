@@ -369,7 +369,7 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 - **The false "out of stars" stop was MV-3's to mend and is mended (06aee47, later than the code the simulator's plan ran).** Traced on that code (seeds 7 and 29): a rope taken at its foot, the body hanging 3-5 px over the floor, the tracker calling it standing, three casts that threw nothing. Its test (`test_whoever_takes_over_from_a_way_never_finds_us_hanging_...`) fails in 8 of 120 cases without the rule.
 - Today's code on Ant Tunnel IV, 10 minutes a run: 42 roaming (the six failing seeds among them) and 30 on the marks 194 and 231: no stop, no error, no `stuck`. The brain's, the links' and the simulator's tests pass.
 
-**2. THE PAGE OF DESIGN (2026-12-26): PROPOSED, nothing of it built (stop rule M9). The second blind test's result is not under Q1 yet: nothing here rests on it.** Measured by three agents (`mv4\c`, `d`, `t`; the scripts `tools/brain/mv4_*.py`).
+**2. THE PAGE OF DESIGN (2026-12-26): OK'd whole by the user the same day ("Ok to all, refit the price").** Written before the build: The second blind test's result is not under Q1 yet: nothing here rests on it.** Measured by three agents (`mv4\c`, `d`, `t`; the scripts `tools/brain/mv4_*.py`).
 
 *(c) The kind of shot, and the staying.*
 - **Build:** the habit's counted table becomes a formula (a logit, 52 numbers in the style file) with the inputs of today and one more: the blows a kill of the TARGET's kind, counted up to 3. Fitted on all ten recordings; each graded with its own map's recordings left out.
