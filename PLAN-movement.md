@@ -351,7 +351,7 @@ Filed 2026-12-24: moved word for word to `docs/plans/movement/step-MV-2-2.md` (5
 
 **CLOSED 2026-12-24.** Pooled: moves that have a link 97.6 % (the row: 96), take-off inside its window 96.7 (95), the ground of drops / falls / running jumps 99.1 / 98.4 / 95.5 (97 / 95 / 93), prices 0.010 s for jumps, drops and falls (0.03) and 0.021 for ropes (0.10; ropes taken downwards alone 0.193), real rope misses told 28 of 31 (27), catches called misses 4.3 % (8), a way between all grounds, a rebuild 1.7 s (5), the tick not moved. **MISSED: one description of the take-off, 0.22-0.28 on Ant Tunnel IV (0.15) - settled by the user's word, "Decisions in force".** `bot speed` 15.5 ms, not moved.
 
-## Step MV-3 (2026-12-25): BUILT. Every test and simulator row of the gate MET; the live run is still to come
+## Step MV-3 (2026-12-25, live 2026-12-26): BUILT. Every row of the gate MET, tests, simulator and live; one live fault (the facing) found and mended
 Built: `neuro/brain/utility/mover.py` (`Ways`: the links' table in the brain; `Mover`: one way), `model.py` (our body beside the tracker), the Motor's new gestures (`Grab`, `Drop`, `Leap`, `Hops`; the anchor `("at", t)`; `draft` / `commit` / `drop`; `hold(keys, at=)`) and the three rules of `motor.Expect` (this section is their record). Deleted: `way.py`, `rest.Hang`, config `run_up_px_s`. New switch: `--body-logs` (the body model only logs). Outputs: `F:\dev\maple-corpus\work\movement-plan\mv3\`; the forecasts `...\sim\mv3_*`. All on `movement-build`, pushed.
 
 **How a move is made.** On every look the body model takes our body with all our keys, sent and planned, and runs it on to the moment a key pressed now takes effect; the mover acts from there. The take-off is drawn from the user's own, the gesture is drafted with nothing pressed, and the model is run on exactly the keys that would be pressed. A miss, another floor or "unsure" is dropped and drawn again; until its first key is out it is asked again on every look. A move that fails is kept with the track foretold and the track seen.
@@ -410,7 +410,32 @@ With them `flight`: the air time the mover foretold for its own jump stands in p
 **Found, not mended:**
 - **Left / right on Line 1: 624 turns an hour against the user's 360-380.** Not looked into; no row covers it. It bears on Beeperz's run and MV-5's clips, not on Neuralz's.
 - **In the simulator the bot nearly never misses a rope (0.1-0.2 %); the user misses 2-13 %.** The plan plays no miss on purpose; the live run shows what the real picture adds.
-- Two tests depend on what else the machine computes, on the old commit too: `test_window.py` and `test_dash_play.py`'s hung program.
+- Two tests depend on the machine's state, on the old commit too: `test_window.py` (its last lines below) and `test_dash_play.py`'s hung program.
+- A walk key tapped for 20 ms while the other one is still down turns nobody: 1 of 1,285 simulated throws.
+
+**THE LIVE RUN, 2026-12-26: EVERY LIVE ROW MET.** Neuralz on Henesys Hunting Ground II, 14.9 minutes at 0d62275 (`runs\card_hunt\20261226_005614_card_hunt_1`, recording `20261226_005612_card#0`), and Beeperz on Line 1, 20.1 minutes at 2563dbf (`20261226_104311_card_hunt_3`, `20261226_104310_card#0`). The user on the first: "wow, amazing amazing amazing, the result is far above my expectations overall I am blown away by the similarity to my gameplay"; on the second: "bot behavior was OK", "Amazing results". Beeperz on the user's word ("we are officially ready for Beeperz testing").
+
+| Row (pooled where both have it) | Needed | Neuralz | Beeperz | Pooled |
+|---|---|---|---|---|
+| Deaths; `stuck`; anything pressed after the end | 0 | 0; 0; 0 | 0; 0; 0 | MET |
+| Kills from the long floors (HHG2 only) | 4 of 5 | 5 of 5 | - | MET |
+| The most failures of one link | 8 in 15 min | 1 | 2 | MET |
+| The longest stay on a small step after its last cast, s | 30 | 6.1 | 6.8 | MET |
+| Moves that end on the ground told before the key | 90 % | 97.8 % of 226 | 97.9 % of 437 | **97.9 %** MET |
+| Ropes caught, of tries from the air | 80 % of 40 or more | 30 of 31 | 87 of 90 | **117 of 121 = 96.7 %** MET |
+| Already walking at the last kill | 20 % | 0.68 | 0.63 | MET |
+| Still there 1 s after it | 25 % at most | 0.05 | 0.08 | MET |
+| Pauses a minute | 5.2 at most | 2.9 | 2.2 | MET |
+
+Stop rule M6: two links failed twice in Beeperz's hunt (`drop 273>276`: down on 275 both times; `hold 244>-16`: no take-off both times), three are a stop. By kind the weakest is a rope taken standing: 25 of 28. Drops from a stand 35 % and 21 %. Up / down turned round: Neuralz 0, Beeperz 39 an hour, never more than 2 running (the user 7-8, 1). **Left / right within 0.6 s: Neuralz 332 an hour (the user on N5 300), Beeperz 852 (the user on Line 1 359-379; the simulator 624)** - for MV-4 and MV-5's clips.
+
+**The facing: a fault the user saw ("3+ times where the bot had the wrong facing and thrown a few stars at the air") - mended before Beeperz's hunt (2563dbf).** `motor.Expect` took a walk key for a turn when it was planned: also one taken back before it was sent, and one down only inside a swing, which the game ignores (`docs/game_rules.md` A5). By the keys really sent, 21 throws of the 480 judged in Neuralz's hunt faced away: none hit, 20 with no reaction (the others: 350 of 459 hit). The belief is now worked out from the presses as they are, against the swings. Simulated: 17 of 1,248 throws the wrong way before, 1 of 1,285 after; Beeperz live: 6 of 534, 3 of them hits (the reader's edge cases). The arena had counted these (`wrong_way`) all along and no row asked for it. This replaces `Expect`'s old rule, "the facing follows the walk keys planned".
+
+**The simulator against the live runs: it FAILS as an exam.** Neuralz: the clocks agree, the census says fill 14.2; inside 5 of 10 beside fill 13, 6 of 10 beside 15 (7 needed): fewer changes between long floors (4.6 a minute against 5.8-6.3), longer visits, 3.4 failed moves in 10 minutes against 0.7, more pauses. Beeperz: 1 of 10. That map filled with other players (the user), which the simulator does not have: 24.5 kills a minute in minutes 2-4 (the forecast 24.65), 15-22 after, while the mobs seen dying stayed at 20-38 a minute. The facing fault was in both, in 1.4 % of the simulator's throws and 4.4 % of the live ones. How much of the rest is the simulator's is not looked into: for the simulator's own plan.
+
+**The card's lateness goes by the character's game, not by the map or the cable.** Beeperz's first hunts were stopped by the 110 ms limit (medians 105, 113, 122 ms; Neuralz 47-72 in every hunt with 6 jumps or more; Beeperz 100-112 on HHG2 on 2026-12-22, and about 50 ms on all his card recordings). **V-sync was on in his game's settings (the user); off, it is 60 ms.** The limit is unchanged. K1-K4, A1 and A2 were recorded with it on; their clocks are measured one by one, so nothing read from them changes. The chat box opened by itself in one try: minimize it before a hunt.
+
+**PLAN-utility step 5's two (for its manager).** `--rest-test`, 8.3 minutes at 0d62275: 5 rests, each still at the first try after 1.4-5.1 s, ended by its length, no key in it; three ways given up for a mob in reach, as meant; the user moved us once by hand: the name tag hidden by a ladder ("known issue I will fix later"). `--limit 2 --exit-game`: the limit came at 120.9 s and the last rest began; then "out of stars" (true: the user) ended the hunt as not planned: the siren, and a key of the user's 26 s into it called the exit off, as built. **The exit from the game has NOT been seen yet:** the same command with stars, no key touched after 2 minutes.
 
 **THE FORECAST OF THE LIVE RUNS** (48 simulated hunts each; the median and the range that holds 90 % of them). Neuralz's fill is an input: the run's own census (`tools/brain/mob_census.py`) says which of the three it is read against (hunts 1 and 2 had 13 and 12):
 
@@ -434,9 +459,11 @@ With them `flight`: the air time the mover foretold for its own jump stands in p
 | up / down turned round, the longest chain | **1** [0-1] | **1** [0-1] | **0** [0-1] | **2** [1-2] |
 | ... turns an hour | **4** [0-12] | **4** [0-8] | **0** [0-8] | **39** [15-59] |
 
+Beeperz's forecast was computed again on 2563dbf (the facing mended), begun before his hunt: kills a minute 24.65 [23.54-25.63], already walking 0.72, pauses 2.30; the others as in the column to within its range. It is the one his hunt was read against.
+
 Rows of the gate the forecast expects to hold: kills from 5 of 5 long floors in 144 of the 144 hunts on HHG2; no death, no `stuck`; the most failures of one link 2 at most; the longest stay on small steps 7.1 s.
 
-**The live run: what the user does.** Neuralz on Henesys Hunting Ground II with potions and stars for 45 minutes; every `neuro play` that still runs closed with its Exit button. In `C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build`, `$py = "C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe"`:
+**The live run: what the user was given.** Neuralz on Henesys Hunting Ground II with potions and stars for 45 minutes; every `neuro play` that still runs closed with its Exit button. In `C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build`, `$py = "C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe"`:
 1. `& $py -m neuro play --character Neuralz --no-rest --body-logs`. The log must say `character: Neuralz`, `ONLY LOGS (--body-logs)` and `OFF (--no-rest)`, and must not say `attached to`. F7; F8 after 3 minutes; Exit.
 2. `& $py -m neuro play --character Neuralz --no-rest`. F5 (the recording), F7; F8 after 15 minutes; F6; Exit. This is the gated hunt.
 3. PLAN-utility step 5's two: `& $py -m neuro play --character Neuralz --rest-test`, F7, F8 after 8 minutes, Exit; then `& $py -m neuro play --character Neuralz --limit 2 --exit-game`, F7, about 3 minutes: it ends by itself, out of the game.
@@ -446,7 +473,7 @@ A Lie Detector ends the hunt and the keyboard then types into the game: answer i
 
 **How it is read:** `tools/brain/sim_clocks.py --forecast mv3_fillNN <hunt>` first (STOP at 0.05 s or more), then `mob_census.py` for the fill, then `sim_exam.py read <hunt> --forecast mv3_fillNN`; the moves that failed with both tracks (stop rule M6: three links failing twice in one run is a stop).
 
-**Where the step stands:** the tests, the simulator's rows, the spread and the forecast are done. Left: the live run above, its reading, the pooled rows; then the worktree `.claude/worktrees/movement-old` (detached at 0c63b37, the old side) is removed.
+**Where the step stands:** done, for its manager to close. Left to others: the extra round of blind clips (the manager; both hunts are in the bank), the exit from the game seen once (PLAN-utility step 5), left / right on Line 1 (MV-4). On the final code, 2563dbf: the 106 hunts again 40 of 40 and 66 of 66; the suite, 124 of 127 files in one run and two more run alone (`test_runner.py`, the brain's cost in `test_utility_combat.py`); **`test_window.py` fails 1 or 2 of its 17 tests, and the same ones at 0c63b37 run in turn with it (three rounds): the GPU stays at its idle clock and a look takes 82 ms. It passed alone on 2026-12-25; not this step's, not mended.**
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
