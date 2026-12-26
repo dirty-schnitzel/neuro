@@ -349,7 +349,7 @@ class World:
             return self._hold(t, swing, "throw")
         self._casts += 1
         self._hold(t, swing, "throw", self._casts)
-        self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing))
+        self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing, self.body.mode != STAND, self.node))
         self._later(t + (0.0 if held else self.lag), self._take, self._casts, t, self.facing, swing)    # (no key travels for a held one)
         self._later(t + s.mp_lag, self._pay)
 
@@ -667,12 +667,13 @@ class World:
 
     def _touch(self, t: float, m: Mob) -> None:
         self.safe_until = t + R.TOUCH_S
-        hit = self._touch_luck.random() < R.TOUCH_HITS
-        self.events.append(E.Touch(t, m.id, m.kind.id, hit, m.kind.damage if hit else 0, self.body.x, self.body.y))
+        hit, was = self._touch_luck.random() < R.TOUCH_HITS, self.hp
+        damage = m.kind.damage if hit else 0
+        self.hp = max(0, was - damage)
+        self.events.append(E.Touch(t, m.id, m.kind.id, hit, damage, self.body.x, self.body.y, was - self.hp))
         if not hit:
             return
         self.hurt_at = t
-        was, self.hp = self.hp, max(0, self.hp - m.kind.damage)
         if was and not self.hp:                         # (today's rule: the run goes on)
             self.events.append(E.Death(t))
             if self.settings.again_s is not None:
@@ -722,6 +723,10 @@ class World:
         if self._copy.t < self.t:
             self._copy.run(self.t)
         return self._copy
+
+    def free(self) -> bool:
+        """At `t`: would a jump key now take us off the floor, a buff's key cast?"""
+        return self.body_now().mode == STAND and self.t >= self._takeoff_at and self.t >= self.swing_until
 
     def us(self) -> Us:
         b = self.body_now()

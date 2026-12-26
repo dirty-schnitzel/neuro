@@ -22,7 +22,7 @@ class Act(NamedTuple):
 
 
 class Cast(NamedTuple):
-    """A throw begins. A held key's next cast has the time of the swing's end before it."""
+    """A throw begins. A held key's next cast has the time of the swing's end before it. `node`: the floor stood on last."""
     t: float
     cast: int
     held: bool
@@ -30,6 +30,8 @@ class Cast(NamedTuple):
     x: float
     y: float
     swing: float
+    air: bool
+    node: int
 
 
 class Target(NamedTuple):
@@ -85,7 +87,7 @@ class Kill(NamedTuple):
 
 
 class Touch(NamedTuple):
-    """A mob's body on us, our feet at `x`, `y`. `hit` False: the purple MISS."""
+    """A mob's body on us, our feet at `x`, `y`. `hit` False: the purple MISS. `lost`: what it took of our HP, less than the `damage` when we had less."""
     t: float
     mob: int
     kind: int
@@ -93,6 +95,7 @@ class Touch(NamedTuple):
     damage: int
     x: float
     y: float
+    lost: int
 
 
 class Buff(NamedTuple):

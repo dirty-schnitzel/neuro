@@ -1,10 +1,11 @@
-"""WHAT IS ON SHOW: a world followed for its picture. The camera goes on its own 30 ms (nav/camera.py) and everything short-lived - a swing, stars in the air, a number - is kept from the
-world's events, so the picture of a moment is the same however often one was made. The world's clock is this one's: after `Show(world)` run it and press its keys here.
+"""WHAT IS ON SHOW: a world followed for its picture. Its camera is look.Eye's, and everything short-lived - a swing, stars in the air, a number - is kept from the world's events, so the
+picture of a moment is the same however often one was made. The world's clock is this one's: after `Show(world)` run it and press its keys here.
 
-    s = Show(world);  s.run(t) -> the events since the last call;  s.key(t, role, down) alike;  s.view() -> the picture's corner on the map"""
+    s = Show(world);  s.run(t) -> the events since the last call;  s.key(t, role, down) alike;  s.view() -> the picture's corner on the map
+    s = Show(world, eye);  s.seen()        somebody else runs the world on, through that eye (the brain): what is new is taken"""
 from typing import NamedTuple
 
-from ...nav.camera import TICK_S, Camera
+from ..look import Eye
 from ..world import World
 
 KEEP_S = 6.0                            # nothing here is on the picture longer (a fighting stance: 5 s after the last act)
@@ -21,10 +22,9 @@ class Number(NamedTuple):
 
 
 class Show:
-    def __init__(self, world: World):
-        self.w, self.camera, self.read, self.kills = world, Camera(world.map.graph.bounds), 0, 0
+    def __init__(self, world: World, eye: Eye | None = None):
+        self.w, self.eye, self.read, self.kills = world, eye or Eye(world), 0, 0
         self.acts, self.flights, self.puffs, self.numbers = [], [], [], []
-        self.camera.t = world.t
         self.run(world.t)
 
     @property
@@ -32,33 +32,20 @@ class Show:
         return self.w.t
 
     def view(self) -> tuple:
-        return int(self.camera.x), int(self.camera.y)
+        x, y = self.eye.corner()
+        return int(x), int(y)
 
     def run(self, t: float) -> list:
-        w, c, first = self.w, self.camera, self.read
-        if c.x is None:
-            self._look(c.t)
-        while c.t + TICK_S <= t + 1e-9:
-            w.run(c.t + TICK_S)
-            self._take()
-            self._look(c.t + TICK_S)
-        w.run(t)
-        self._take()
-        return w.events[first:]
+        self.eye.run(t)
+        return self.seen()
 
     def key(self, t: float, role: str, down: bool) -> list:
-        first = self.read
-        self.run(t)
-        self.w.key(t, role, down)
-        self._take()
-        return self.w.events[first:]
+        self.eye.key(t, role, down)
+        return self.seen()
 
-    def _look(self, t: float) -> None:
-        b = self.w.body_now()
-        self.camera.run(t, b.x, b.y)
-
-    def _take(self) -> None:
-        w = self.w
+    def seen(self) -> list:
+        """What the world told since the last call."""
+        w, first = self.w, self.read
         for e in w.events[self.read:]:
             what = e.what
             if what == "act":
@@ -74,11 +61,9 @@ class Show:
                 self.numbers.append(Number(e.t, e.x, e.y, e.damage if e.hit else None, "violet", None, 1))
             elif what == "kill":
                 self.kills += 1
-            elif what == "back":        # (another place: the camera is there at once, as on a new map; its beat goes on)
-                self.camera.x = None
-                self._look(self.camera.t)
         self.read = len(w.events)
         old = w.t - KEEP_S
         for q in (self.acts, self.flights, self.puffs, self.numbers):
             while q and q[0][0] < old:
                 q.pop(0)
+        return w.events[first:]

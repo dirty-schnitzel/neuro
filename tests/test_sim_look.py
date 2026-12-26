@@ -1,0 +1,329 @@
+"""What a player sees of the simulator's world (neuro/sim/look.py, PLAN-simulator step 3): the game's camera, the late picture, the numbers told later, the hidden name tag, our place by
+the tracker. The tests of tests/test_arena_floors.py that ask for the picture, on the new engine. That the bot is given what today's simulator gives it, to the digit: test_sim_brain.py."""
+import math
+import random
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from neuro.config import Config
+from neuro.nav.body import AIR, STAND
+from neuro.nav.camera import Camera
+from neuro.sim import look as L
+from neuro.sim import rules as R
+from neuro.sim.events import row
+from neuro.sim.look import Eye, Look
+from neuro.sim.settings import Character, Delays, Settings
+from neuro.sim.world import World
+from test_sim_world import star, still
+
+REPO = Path(__file__).resolve().parents[1]
+HG2, LINE1 = 10001011, 10003061
+KEYS = {"left": "left", "right": "right", "up": "up", "down": "down", "jump": "shift", "attack": "space", "hp": "delete", "mp": "end"}
+
+
+def world(map_id=HG2, **kw) -> World:
+    return World(Settings(map_id, Character("Neuralz"), **kw))
+
+
+def look(w, **kw) -> Look:
+    return Look(Eye(w), KEYS, Config(), **kw)
+
+
+class Hand:
+    """Keys pressed at given moments, and the looks a player takes on the way."""
+
+    def __init__(self, w, keys=(), **kw):
+        self.k, self.keys, self.n, self.sent = look(w, **kw), list(keys), 0, []
+
+    def on(self, until):
+        e = self.k.eye
+        while self.keys and self.keys[0][0] <= until:
+            t, role, down = self.keys.pop(0)
+            self._to(t)
+            e.key(t, role, down)
+            self.sent.append({"t": t, "key": KEYS[role], "down": down})
+        self._to(until)
+
+    def _to(self, t):
+        while self.k.due <= t + 1e-9:
+            self.k.eye.run(self.k.due)
+            self.k.take()
+        self.k.eye.run(t)
+
+    def see(self) -> L.Seen:
+        t = self.n / 30
+        self.n += 1
+        self.on(t)
+        self.k.arrive(t)
+        self.on(t + L.HANDS_S)
+        now = [e for e in self.sent if e["t"] <= t - self.k.L]
+        self.sent = [e for e in self.sent if e["t"] > t - self.k.L]
+        return self.k.tell(t, now)
+
+
+WALK = [(0.5, "right", True), (1.4, "jump", True), (1.5, "jump", False), (2.6, "right", False), (3.0, "left", True), (4.4, "left", False)]
+
+
+# ---- the camera -------------------------------------------------------------------------------------------------------------
+def test_the_camera_is_the_games_every_30_ms_however_the_world_is_cut():
+    a, b, c = (Eye(world(seed=4)) for _ in range(3))
+    ref = Camera(c.w.map.graph.bounds)
+    ref.run(0.0, c.w.body.x, c.w.body.y)
+    k = 0
+    for t, role, down in WALK:
+        a.key(t, role, down)
+        for i in range(1, 38):                                                  # (many small steps on the way)
+            b.run(b.t + (t - b.t) * i / 40)
+        b.key(t, role, down)
+        while (k + 1) * 0.030 <= t + 1e-9:
+            k += 1
+            c.w.run(k * 0.030)
+            ref.run(k * 0.030, c.w.body_now().x, c.w.body_now().y)
+        c.w.key(t, role, down)
+        assert a.corner() == b.corner() == (ref.x, ref.y)
+    assert a.corner()[0] != Eye(world(seed=4)).corner()[0]
+
+
+def test_after_a_death_the_camera_is_at_the_first_floor_at_once():
+    e = Eye(world(again_s=1.0, start=58))
+    w = e.w
+    e.run(1.0)
+    was = e.corner()
+    w.body.put(STAND, w.body.x, w.map.terrain.floors[16].y(w.body.x), node=16)
+    w._copy = None
+    e.run(6.0)
+    assert e.corner()[1] > was[1] + 100
+    w.hp = 1
+    w._die(w._t)
+    e.run(7.2)
+    assert e.corner() == pytest.approx(was, abs=29)
+
+
+def test_the_picture_is_the_games_cameras_the_floor_below_is_not_in_it():
+    """docs/game_rules.md J. Until 2026-12-24 the simulator drew our feet at 385 px and showed the floor under ours, which the game shows on 2 % of the looks."""
+    k = look(world(start=58, fill=0))
+    k.eye.run(2.0)
+    (x0, y0, x1, y1), (window,) = k.view()
+    f = k.w.map.terrain.floors
+    assert (x1 - x0, y1 - y0) == (1366.0, 700.0) and 490 <= k.w.body.y - y0 <= 548
+    middle = lambda n: f[n].y((f[n].left + f[n].right) / 2) - 20                                    # noqa: E731
+    assert middle(16) > y1 and y0 < middle(86) < y1
+    assert window == (x0, y0, x0 + 215.0, y0 + 195.0)
+
+
+# ---- the late picture -------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("delay", [None, 0.0, 0.080])
+def test_a_look_shows_the_world_as_it_was_when_its_picture_was_taken(delay):
+    w, twin = (world(seed=3, delays=Delays(picture=delay)) for _ in range(2))
+    h, d, keys = Hand(w, WALK), 0.040 if delay is None else delay, list(WALK)
+    for n in range(140):
+        s, t = h.see(), max(0.0, n / 30 - d)
+        while keys and keys[0][0] <= t:
+            twin.key(*keys.pop(0))
+        twin.run(t)
+        q = twin.state()
+        assert s.arrival == n / 30 and s.at == (math.floor(q.us.x + 0.5), math.floor(q.us.y + 0.5))
+        assert [(m.id, m.node) for m in s.mobs] == [(m.id, m.node) for m in q.mobs]
+        assert all((a.x, a.y) == pytest.approx((b.x, b.y), abs=1e-6) for a, b in zip(s.mobs, q.mobs))
+        assert w.t == pytest.approx(n / 30 + L.HANDS_S)                         # (what the world has done since is not told)
+
+
+@pytest.mark.parametrize("delay, begins", [(None, 0.067), (0.0, 0.027), (0.080, 0.107)])
+def test_a_look_is_dated_its_arrival_less_the_cards_lateness_as_the_bot_believes_it(delay, begins):
+    h = Hand(world(delays=Delays(picture=delay)), WALK)
+    seen = [h.see() for _ in range(100)]
+    assert all(s.arrival - s.t == pytest.approx(begins, abs=0.012) for s in seen) and seen[0].t == pytest.approx(-begins)
+
+
+def test_the_lateness_is_learned_from_our_own_jumps():
+    """The picture 20 ms later than the bot was told when it began: L goes there, by the real card/lateness.py."""
+    jumps = [(1.0 + 1.5 * i + 0.011 * (i % 3) + d, "jump", not d) for i in range(24) for d in (0.0, 0.06)]
+    w = world(delays=Delays(picture=0.060), fill=0)
+    h = Hand(w, sorted(jumps))
+    h.k.late.L = h.k.late.L0 = h.k.late.target = h.k.L = 0.067
+    for _ in range(38 * 30):
+        h.see()
+    assert len(h.k.late.values) >= 20 and h.k.stop is None
+    assert h.k.L == pytest.approx(0.087, abs=0.008)
+
+
+# ---- told late --------------------------------------------------------------------------------------------------------------
+def test_a_death_is_told_as_a_hit_first():
+    w = world()
+    k, m = look(w), still(w)
+    m.casts, m.left = 3, 1
+    star(w, m)
+    k.take()
+    a = k.pictures[-1][2][0]
+    assert (a.state, a.seen, a.hp) == ("hit", True, pytest.approx(1 / 3)) and m.phase == 6
+    k.eye.run(L.DEAD_LOOK_S - 0.01)
+    k.take()
+    k.eye.run(L.DEAD_LOOK_S + 0.01)
+    k.take()
+    a, b = k.pictures[-2][2][0], k.pictures[-1][2][0]
+    assert a.state == "hit" and (b.state, b.seen, b.hp) == ("dying", False, 0.0)
+
+
+def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit(monkeypatch):
+    monkeypatch.setattr(R, "TOUCH_HITS", 1.0)
+    w = world()
+    k, m = look(w), still(w, dx=0.0)
+    w._touches(0.0)
+    took = w.hp_max - w.hp
+    assert took > 0
+    for t, told in ((0.0, w.hp_max), (0.41, w.hp_max), (0.43, w.hp_max - took)):
+        w.safe_until = 9.0
+        k.eye.run(t)
+        k.take()
+        assert k.pictures[-1][1]["hp"] == [told, w.hp_max] and w.hp == w.hp_max - took
+
+
+def test_the_last_hit_takes_no_more_than_there_was(monkeypatch):
+    monkeypatch.setattr(R, "TOUCH_HITS", 1.0)
+    w = world()
+    k = look(w)
+    still(w, dx=0.0)
+    w.hp = 3
+    w._touches(0.0)
+    k.take()
+    e = next(e for e in w.events if e.what == "touch")
+    assert (w.hp, e.lost) == (0, 3) and e.damage > 3 and k.pictures[-1][1]["hp"][0] == 3
+
+
+def test_a_new_mob_is_news_0_9_s_after_its_birth_once_and_only_in_view():
+    w = world(seed=2)
+    h, told, seen_at = Hand(w), [], {}
+    while w.t < 40.0:
+        if h.n % 45 == 0:                                                       # (a death now and then, so that new ones come)
+            m = next(m for m in w.mobs.values() if m.phase != 6)
+            m.left = 1
+            star(w, m)
+        s = h.see()
+        told += [(s.arrival, e) for e in s.news]
+        seen_at |= {(s.arrival, m.id): m.seen for m in s.mobs}
+    born = {e.mob: e.t for e in w.events if e.what == "birth" and e.t > 0}
+    assert len(told) >= 5 and len({e["id"] for _, e in told}) == len(told)
+    for t, e in told:
+        assert e["ev"] == "mob_new" and 0.94 <= t - born[e["id"]] < 0.94 + 1 / 30 + 1e-6 and seen_at[t, e["id"]]
+    quiet = {i for i, t in born.items() if t < 38.0} - {e["id"] for _, e in told}
+    assert quiet and all(not seen_at.get((math.ceil((born[i] + 0.94) * 30 - 1e-6) / 30, i), False) for i in quiet)
+
+
+# ---- in view ----------------------------------------------------------------------------------------------------------------
+def test_a_mob_is_seen_in_the_picture_but_not_under_the_minimap_or_the_bar():
+    w = world(fill=1)
+    k, m = look(w), next(iter(w.mobs.values()))
+    (x0, y0, x1, y1), _ = k.view()
+
+    def state(x, y):
+        q = w.state().mobs[0]._replace(x=x, y=y + 20)
+        a = k._mob(q, 0.0, k.view())
+        return a.state, a.seen
+    assert m and state(x0 + 700, y0 + 300) == ("live", True) and state(x0, y0 + 195) == ("live", True) and state(x0 + 215, y0) == ("live", True)
+    for x, y in ((x0 - 1, y0 + 300), (x1, y0 + 300), (x0 + 700, y0 - 1), (x0 + 700, y1), (x0 + 214, y0 + 194)):
+        assert state(x, y) == ("offscreen", False)
+
+
+def test_the_hotkeys_show_the_potions_left():
+    w = world()
+    w.potions = {"hp": 3, "mp": 0}
+    k = look(w)
+    k.take()
+    assert k.pictures[0][1]["slots"] == {"delete": {"kind": "item", "id": 1, "amount": 3}, "end": {"kind": "empty", "id": None, "amount": None}}
+
+
+# ---- the name tag -----------------------------------------------------------------------------------------------------------
+def test_our_tag_is_hidden_where_the_recording_says_and_nowhere_on_a_map_without_one():
+    k = look(world(), tag_luck=random.Random(5))
+    (cx, cy), (n, u) = max(k.cells.items(), key=lambda kv: kv[1][1] / kv[1][0])
+    us, hid = {"x": 60.0 * cx + 30, "y": 60.0 * cy + 30, "place": "stand"}, 0
+    assert u / n >= L.STAYS
+    for _ in range(200):
+        k.cell, k.hidden = None, 0
+        hid += k.tag_hidden(us)
+    assert hid > 0.9 * 200 * min(1.0, L.SEEN_X * u / n)
+    k.cell, k.hidden = None, 0
+    while not k.tag_hidden(us):
+        k.cell = None
+    assert all(k.tag_hidden(us) for _ in range(300))                            # (for as long as we are in it)
+    (cx, cy), (n, u) = min(((c, v) for c, v in k.cells.items()), key=lambda kv: kv[1][1] / kv[1][0])
+    us, runs = {"x": 60.0 * cx + 30, "y": 60.0 * cy + 30, "place": "stand"}, []
+    for _ in range(400):                                                        # a cell that loses it now and then: for one of the recording's times
+        k.cell, k.hidden, k.hides, i = None, 0, False, 0
+        while k.tag_hidden(us):
+            i += 1
+        runs.append(i)
+    longest = max(k.seconds) * 30
+    assert 0.5 * L.SEEN_X * u / n < sum(i > 1 for i in runs) / 400 < 2.0 * L.SEEN_X * u / n and 0.6 * longest < max(runs) <= longest + 1
+    g = look(world(LINE1))
+    assert not any(g.tag_hidden({"x": 60.0 * i, "y": 0.0, "place": "air"}) for i in range(600))
+
+
+def test_in_the_air_the_tag_is_lost_for_a_look_more_often():
+    k = look(world(), tag_luck=random.Random(5))
+    far = {"x": 1e6, "y": 0.0}
+    n = {p: sum(k.tag_hidden({**far, "place": p}) for _ in range(40000)) / 40000 for p in ("air", "stand", "rope")}
+    assert n["air"] == pytest.approx(0.010, rel=0.15) and n["stand"] == pytest.approx(0.0026, rel=0.25) and n["rope"] == pytest.approx(0.0026, rel=0.25)
+
+
+def test_a_hidden_tag_leaves_us_where_we_were_seen_last():
+    w = world()
+    h = Hand(w, WALK)
+    seen = []
+    for n in range(80):
+        h.k.hidden = 99 if n >= 30 else 0
+        seen.append(h.see())
+    a, b = seen[29], seen[60]
+    assert a.at is not None and a.us["seen"] and b.at is None and not b.us["seen"]
+    assert (b.us["x"], b.us["y"], b.us["place"], b.us["node"]) == (a.us["x"], a.us["y"], a.us["place"], a.us["node"]) and w.body.x > a.us["x"] + 20
+
+
+# ---- our place by the tracker -----------------------------------------------------------------------------------------------
+def test_our_place_is_the_trackers_from_whole_pixels_and_our_keys():
+    w = world(fill=0)
+    h, places, facing = Hand(w, WALK), Counter(), []
+    for n in range(150):
+        s = h.see()
+        places[s.us["place"]] += 1
+        facing.append(s.us["facing"])
+        assert s.us["x"] == round(s.us["x"]) and s.us["y"] == round(s.us["y"])
+        if n > 5 and s.us["place"] == "stand":
+            assert s.us["node"] == w.start == s.us["from_node"]
+    assert 14 <= places["air"] <= 22 and places["stand"] == 150 - places["air"]                    # (one jump)
+    first = facing.index(-1)
+    assert facing[0] == 1 and (first / 30 - 3.0) == pytest.approx(0.067, abs=0.04)                  # the key's own word, as late as the picture
+
+
+# ---- it only looks ----------------------------------------------------------------------------------------------------------
+def test_looking_changes_nothing_in_the_world():
+    a, b = world(seed=5), world(seed=5)
+    h = Hand(a, WALK)
+    for _ in range(330):
+        h.see()
+    for t, role, down in WALK:
+        b.key(t, role, down)
+    b.run(a.t)
+    assert [row(e) for e in a.events] == [row(e) for e in b.events] and (a.body.x, a.body.y) == (b.body.x, b.body.y) and a.body.mode != AIR
+
+
+def test_the_same_seed_hides_the_same_looks():
+    def play(seed):
+        h = Hand(world(seed=seed), [(0.2, "right", True)])
+        return [(s.at, s.us["seen"], s.us["x"]) for s in (h.see() for _ in range(400))]
+    assert play(7) == play(7)
+
+
+def test_it_loads_no_brain_no_motor_and_nothing_of_a_picture():
+    """(track/facts.py takes numbers from brain/moves.py and reach.py: no player.)"""
+    code = ("import sys\nfrom neuro.sim.look import Eye, Look\nfrom neuro.sim.settings import Settings, Character\nfrom neuro.sim.world import World\nfrom neuro.config import Config\n"
+            "k = Look(Eye(World(Settings(10001011, Character('Neuralz')))), {'jump': 'shift'}, Config())\nk.take()\nk.arrive(0.0)\nk.tell(0.0, [])\nprint('LOADED', *sys.modules)")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=REPO)
+    assert r.returncode == 0, r.stderr
+    got = set(r.stdout.split("LOADED")[-1].split())
+    assert not {"cv2", "torch", "PySide6", "serial"} & got
+    assert not [m for m in got if m.startswith(("neuro.brain.utility", "neuro.brain.v", "neuro.motor", "neuro.runtime", "neuro.keyboard", "neuro.leonardo", "neuro.forward", "neuro.sim.draw", "neuro.sim.app"))]
+    assert {m for m in got if m.startswith("neuro.card")} == {"neuro.card", "neuro.card.lateness"}

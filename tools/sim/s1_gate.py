@@ -298,9 +298,9 @@ def both(cell, d, reps) -> dict:
 
 # ---- (c) the same seed, the same run ----------------------------------------------------------------------------------------
 def as_told(e) -> list:
-    """An event as step 1 told it: without the places step 2 added to a star and a touch (the digests on disk are step 1's)."""
+    """An event as step 1 told it: without the places step 2 added to a star and a touch, and what step 3 added to a cast (the digests on disk are step 1's)."""
     q = line(e)
-    return q[:6] + q[8:] if e.what == "star" else q[:6] if e.what == "touch" else q
+    return q[:6] + q[8:] if e.what == "star" else q[:6] if e.what == "touch" else q[:8] if e.what == "cast" else q
 
 
 def digest(w) -> str:
