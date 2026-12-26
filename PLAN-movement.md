@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 12:15
+- **Updated:** 2026-12-26 12:35
 - **Now:** MV-4 (holding the ground and the idle moves) waits to start; MV-3 closed 2026-12-26
 - **Running:** nobody
-- **Waiting on the user:** 1. start MV-4 2. label the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, on 2026-12-27 or later, before MV-4's design page is OK'd 3. what gave the bot away in the first test's clips 03, 04, 06, 07, 12-14 (optional) 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first)
+- **Waiting on the user:** 1. start MV-4 (its first job: the "no way" fault of 2026-12-26) 2. label the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, on 2026-12-27 or later, before MV-4's design page is OK'd 3. what gave the bot away in the first test's clips 03, 04, 06, 07, 12-14 (optional) 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first)
 - **Blocked by:** nothing
 - **Needs:** nothing at MV-4's start; its live runs: the card, Beeperz on Ant Tunnel IV, the user watching
 - **Next:** MV-4 (Opus, high; "Session prompts"), then MV-5 (Opus, high)
@@ -379,7 +379,15 @@ READ PLAN-movement.md, never whole: the status block, "Decisions in force", "Wor
 and D bullets (what the user does with nothing to shoot) and N5's S. Then docs/plans/movement/step-MV-3.md (the mover,
 `motor.Expect`, "Found, not mended", the live run); PLAN-utility.md B5 and B6; PLAN-damage.md's status block.
 
-1. FIRST, two faults of the brain found by PLAN-simulator on Ant Tunnel IV, this step's live map (seeds and commands:
+0. BEFORE ANYTHING ELSE, "no way" on ways that exist (the user saw it live, 2026-12-26, The Murky Swamp II: the bot stood from 84.8 to 97 s
+   asking 30 times a second for a way from node 47 to 43, "given up: no way ... after 0.0 s (foretold 2.7)"; `20261226_121504_card_hunt_2`).
+   The cause, reproduced offline: `Table.way` (nav/links.py). Where two joined nodes overlap, a seam link costs 0 both ways and its best
+   next leg ties with the real one: 47 > 83 > 47 at x 318, 64 legs, None - while `Table.secs` gives 2.7 s, so the place is chosen again at
+   once. Counted (Beeperz, three starts a floor, every third point): the Swamp 44 % of the pairs, ANT TUNNEL IV about 1 % (194 > 331 and
+   231 > 331 among them: the marks of this step's live runs), Line 1 and Henesys Hunting Ground II none. Wanted: every finite `secs` has a
+   way, whose legs' seconds add up to it - a test over all pairs of the five maps, seen failing. And a second guard: a way given up at once
+   is not asked for again on every look, whatever the cause.
+1. THEN two faults of the brain found by PLAN-simulator on Ant Tunnel IV, this step's live map (seeds and commands:
    F:\dev\maple-corpus\work\simulator-plan\NOTES.md, A): `KeyError: -6` in combat.py `_walk_blocked` (a rope's number looked up as a
    floor; 4 of 540 runs) and a false "out of stars" stop (5 of 536 runs). Each: a test seen failing, then the fix. The
    simulator's session leaves both to you.
