@@ -3,6 +3,7 @@
     s = Sheet("Neuralz", {"level": 20})
     s.now(("Haste",))            -> Now: speeds, swing, the star's band ... with these buffs running (by the registry, track/facts.py)
     s.blows(kind, star, r)       -> the two stars of a cast at a mob of that kind: ((its number or None = MISS, critical), ...), drawn from the random.Random r
+    s.punch(kind, r)             -> the one blow of a cast at a mob too close to throw at
     s.touch(kind, r)             -> what a touch of that kind costs us; None: MISS
     s.hp, s.mp, s.potions        our most, and what each potion key's item gives
     s.marks                      what the game would not allow, or what the file does not know, in words
@@ -17,6 +18,7 @@ import dataclasses
 import difflib
 import functools
 import json
+import math
 import random
 from pathlib import Path
 from typing import NamedTuple
@@ -290,6 +292,7 @@ class Sheet:
         s, d, i, k = (v + gear(f) for v, f in zip(p.points, ("incSTR", "incDEX", "incINT", "incLUK")))
         more = lambda f: sum(lv.get(f, 0) for _, lv in passive)                                                  # noqa: E731
         power = sum(lv.get("x", 0) for q, lv in passive if "mastery" in lv and q.get("weapon") == p.weapon_id // 10000 - 100)
+        self._sure = R.mastery(sum(lv["mastery"] for q, lv in passive if "mastery" in lv and q.get("weapon") == p.weapon_id // 10000 - 100))
         if sum(p.points) != R.points_to_give(p.level):
             self.marks.append(f"the points add up to {sum(p.points)}; at level {p.level} there are {R.points_to_give(p.level)}")
         have = {"reqLevel": p.level, "reqSTR": s, "reqDEX": d, "reqINT": i, "reqLUK": k}
@@ -373,6 +376,17 @@ class Sheet:
                 critical = r.random() < s.critical
                 out.append((R.whole(x * a.leaves * (s.critical_x if critical else 1.0)), critical))
         return tuple(out)
+
+    def punch(self, kind: int, r: random.Random) -> tuple:
+        """A cast at a mob within our fist's reach (rules.PUNCH_PX): one blow of the claw itself, as the stars' are."""
+        a, s = self.against(kind), self.stats
+        if a.lands < 1.0 and r.random() >= a.lands:
+            return None, False
+        if a.fixed:
+            return a.fixed, False
+        x = R.punch_damage(self._gear("incWAT"), s.luk, s.str + s.dex + 2 * s.power, r.uniform(0.8, 1.0), r.uniform(self._sure, 1.0))
+        critical = r.random() < s.critical
+        return max(1, math.floor(x * a.leaves * (s.critical_x if critical else 1.0))), critical                # (cut, not the nearest as a star's: rules.punch_damage)
 
     def touch(self, kind: int, r: random.Random) -> int | None:
         a = self.against(kind)

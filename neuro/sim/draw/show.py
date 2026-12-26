@@ -55,7 +55,7 @@ class Show:
             elif what == "star":
                 m = w.mobs.get(e.mob)
                 self.numbers += [Number(e.t, e.x, e.y, None if e.missed else e.number, "cri" if e.critical else "red", m.kind.id if m else None, e.nr)] if e.missed or e.number is not None else []
-                if not e.missed:
+                if not e.missed and not e.punch:
                     self.puffs.append((e.t, e.x, e.y))
             elif what == "touch":
                 self.numbers.append(Number(e.t, e.x, e.y, e.damage if e.hit else None, "violet", None, 1))

@@ -56,6 +56,7 @@ def make(cell: str, seed: int, engine: str = "today", **more):
     s = Settings(kw["map_id"], Character(who, buffs=buffs), fill=kw.get("cap"), seed=seed, player=Player("brain", options))
     if engine != "new":                 # "old": the engine with today's rules (old_rules.py); "damage", "touches": that half of step 4's calculated
         from old_rules import Old, OldWorld
+        s.mobs.hop = False
         world = OldWorld(s, sheet=Old(who, buffs, damage=engine != "damage", touches=engine != "touches"))
     return Run(s, world)
 

@@ -308,6 +308,21 @@ def test_a_mob_falls_when_the_sum_reaches_its_hp_at_the_second_star():
     assert enough and more
 
 
+def test_a_punch_is_the_claws_alone():
+    """docs/game_rules.md F4; the numbers read off 25 punches of JenkinsJob2 at level 14 (tools/sim/s5_punch.py): each one the rule can give, their mean within 3 % of it."""
+    from s5_punch import KINDS, SEEN
+    s, r = Sheet("recorded/JenkinsJob2-2026-12-12", {"stars": ["Subi Throwing Stars"]}), random.Random(1)
+    seen = calculated = 0.0
+    for name, numbers in SEEN.items():
+        v = [n for n, critical in (s.punch(KINDS[name], r) for _ in range(20000)) if not critical]
+        assert set(numbers) <= set(v)
+        seen, calculated = seen + sum(numbers), calculated + len(numbers) * sum(v) / len(v)
+    assert seen / calculated == pytest.approx(1.0, abs=0.03)
+    more = Sheet("recorded/JenkinsJob2-2026-12-12", {"stars": ["Wolbi Throwing Stars"]})
+    assert more.punch(KINDS["Stump"], random.Random(5)) == s.punch(KINDS["Stump"], random.Random(5))                         # (the stars worn change nothing)
+    assert max(n for n, _ in (Sheet("Beeperz").punch(KINDS["Stump"], r) for _ in range(500))) > 15
+
+
 def test_the_picture_has_the_numbers_and_the_criticals():
     w = world("Beeperz", LINE1, seed=3)
     m = still(w)
@@ -377,7 +392,7 @@ def test_the_engine_with_the_old_rules_is_the_engine_of_step_3():
     old = json.loads((REPO / "tests/data/sim_step3.json").read_text(encoding="utf-8"))
     for name, events in old.items():
         map_id, who, seed = name.split("|")
-        w = OldWorld(Settings(int(map_id), Character(who), seed=int(seed)))
+        w = OldWorld(Settings(int(map_id), Character(who), seed=int(seed), mobs=Mobs(hop=False)))
         hand(w, int(seed), 60.0)
         got = [[e.what, round(e.t, 6), e.mob] for e in w.events if e.what in ("birth", "target", "kill", "touch") or e.what == "star" and e.nr == 1]
         assert got == events, name

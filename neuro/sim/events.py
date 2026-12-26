@@ -35,7 +35,7 @@ class Cast(NamedTuple):
 
 
 class Target(NamedTuple):
-    """The game took the attack key and gave the throw a mob; a cast that finds none has no Target. `lands`: when each blow of it arrives."""
+    """The game took the attack key and gave the throw, or the punch it became, a mob; a cast that finds none has no Target. `lands`: when each blow of it arrives."""
     t: float
     cast: int
     mob: int
@@ -58,7 +58,7 @@ class Release(NamedTuple):
 
 
 class Star(NamedTuple):
-    """The star number `nr` of a cast is at its living mob, whose feet are at `x`, `y`. `number`: its damage, a `critical` one or not; None: it `missed`."""
+    """The star number `nr` of a cast is at its living mob, whose feet are at `x`, `y`; or our fist, a `punch`. `number`: its damage, a `critical` one or not; None: it `missed`."""
     t: float
     cast: int
     mob: int
@@ -68,6 +68,7 @@ class Star(NamedTuple):
     y: float
     number: int | None = None
     critical: bool = False
+    punch: bool = False
 
 
 class Hit(NamedTuple):

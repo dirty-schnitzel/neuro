@@ -148,6 +148,23 @@ def weakens(defence_: float, under: float) -> float:
     return 100 / (100 + defence_) * gap
 
 
+PUNCH_PX, PUNCH_BACK_PX = 87.0, 11.0                    # a cast from the ground with a mob's middle from so far behind our x to so far in front of it punches the mob (F3): no star, no MP
+PUNCH_HAND = -30.0, -15.0           # ... whose body reaches this height, from our feet: the client's box of a claw's stab
+PUNCH_SWING = 350 / 800             # its one number comes this share of the swing after the game has taken the key: the frame before the client's stab (F2, F3)
+PUNCH_W = 1.0
+
+
+def punch_damage(attack: float, luk: float, rest: float, base: float, stat: float) -> float:
+    """A claw used close, before the mob's defence and a critical (F4). `attack`: the weapon attack worn without the stars'; the others as in star_damage. The game cuts it to whole: a 6 was
+    seen where the nearest whole number of the least there is is 7."""
+    return attack * (base + (stat * PUNCH_W * luk + rest) / 300)
+
+
+def mastery(level: int) -> float:
+    """M of a plain hit: how much of the primary stat it is sure of, by the mastery skill's own `mastery` (F4)."""
+    return (min(10, level) / 10 + 0.1) * 0.7
+
+
 def star_damage(attack: float, w: float, luk: float, rest: float, base: float, stat: float) -> float:
     """One star before the mob's defence and a critical. `attack`: the skill's damage share x all weapon attack worn; `rest`: STR + DEX + 2 x Attack Power;
     `base` drawn in 0.8..1, `stat` in M..1."""

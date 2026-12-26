@@ -538,6 +538,47 @@ def test_a_cast_takes_the_nearest_mob_at_the_key_plus_the_lag_pays_and_lands():
     assert s.t == g.lands[0] == pytest.approx(1.0 + w.lag + w.sheet.flight[0] * w.now.swing + w.sheet.flight[1] * 150.0)
 
 
+@pytest.mark.parametrize("dx, up, close", [(60.0, 0.0, True), (87.0, 0.0, True), (88.0, 0.0, False), (-11.0, 0.0, True), (-12.0, 0.0, False), (60.0, 31.0, False), (60.0, 14.0, True)])
+def test_a_cast_from_the_ground_at_a_mob_close_in_front_is_a_punch(dx, up, close):
+    """docs/game_rules.md F3: a middle from 11 px behind us to 87 in front; no star, no MP, one number (F4). Its body has to reach our fist's height."""
+    w = world(seed=1)
+    m = still(w, dx, casts=9)
+    w.sheet.punch, w.safe_until, stars, w.thrown = (lambda kind, r: (3, False)), 1e9, w.sheet.stars, 0
+    m.phase, m.up = (W.HELD, up) if up else (m.phase, 0.0)                                # (hung so high)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(3.0)
+    c, s = told(w, "cast")[0], told(w, "star")
+    assert c.swing == w.now.swing and (w.mp == w.mp_max, w.thrown == 0, bool(told(w, "release"))) == ((True, True, False) if close else (False, False, True))
+    if close:
+        (g,), (h,) = told(w, "target"), told(w, "hit")
+        assert g.lands == (pytest.approx(1.0 + w.lag + 0.4375 * w.now.swing),) and [(e.t, e.number, e.punch, e.mob) for e in s] == [(g.lands[0], 3, True, m.id)]
+        assert h.t == g.lands[0] and m.hp == 6 and m.due == 0
+    else:
+        assert not any(e.punch for e in s)
+
+
+def test_a_jump_shot_throws_however_near_the_mob_is_and_a_punch_kills_too():
+    w = world(seed=1)
+    m = still(w, 60.0, casts=1)
+    w.safe_until = 1e9
+    w.key(1.0, "jump", True), w.key(1.05, "jump", False), w.key(1.02 + 0.2, "attack", True), w.key(1.3, "attack", False)
+    w.run(2.2)
+    assert told(w, "cast")[0].air and w.mp < w.mp_max and told(w, "release")
+    w.sheet.punch = lambda kind, r: (1, True)
+    w.key(3.0, "attack", True)
+    m.x, m.since, m.v, m.phase, m.until, m.follows, m.hp, m.due = w.body.x + 60.0, w.t, 0.0, W.WALK, 1e9, False, 1, 0
+    w.run(4.0)
+    (k,) = told(w, "kill")
+    assert k.cast == 2 and k.exp == m.kind.exp and told(w, "star")[-1].critical and not told(w, "hit")[-1].cast == 2
+
+
+def test_the_punchs_numbers_are_the_facts():
+    from neuro.config import Config
+    from neuro.track import facts as F
+    r = F.base(Config())
+    assert (R.PUNCH_PX, R.PUNCH_BACK_PX) == (r["game.punch_px"], r["game.punch_back_px"])
+
+
 def test_a_mob_our_stars_will_kill_is_passed_over_by_the_next_cast():
     """docs/game_rules.md F3: of 109 casts with another mob in the band 94 went to it (K2, K3, M3). The damage is settled when the game takes the key (F2)."""
     for casts, first in ((1, False), (2, True)):

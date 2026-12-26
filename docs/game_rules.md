@@ -746,6 +746,9 @@ servers of its family, not Classic World's.
     front (the nearest throw that hit: 74 px - both happen between) and 11 px BEHIND us while the mob's body is over
     ours. The facts: `game.punch_px` 87, `game.punch_back_px` 11. **Replaced:** 65 px (the user, 2026-11-28; meowdb),
     kept beside the fact as its rule.
+  - **The punch in the engine** (PLAN-simulator step 5): its number comes when the client's stab does, 350 of 800 ms into the swing after the game has taken
+    the key (0.33 s at this claw's 0.75 s: the numbers above less the recording's lag), and reaches a body that is 15 to 30 px over our feet, the client's box of
+    a claw's stab (`attacks.json` swordOL `stabO1`, 84 px out). Its damage: F4.
   - **The near end of a throw:** a mob whose centre is behind our x when the star is let go is not hit by a throw to
     that side, however far its body reaches past us (0 of 10 casts; MP spent, nothing drawn).
   - **A jump-shot at a mob within 60 px** (edge) flies over it or hits with no clean line on one variable (the
@@ -815,6 +818,9 @@ Attack Power from buffs (0 without).
   chance is 5 % + the gear's `incCRT`, x 1.2; made whole to the NEAREST (cut or up fits far worse: `n_round.py`). The two stars of a cast draw
   damage and critical apart. A mob dies when the sum reaches maxHP and falls at the second star's number, also when the first was enough.
 - **`fixedDamage`** (Delinquent Rudolph: 25): every star takes exactly that, whoever throws it (footage; three kinds have the field).
+- **Checked for a claw's punch** (PLAN-simulator step 5, `tools/sim/s5_punch.py`; the 25 normal numbers of the capture `20261213_101643_2#0`, read by eye:
+  `F:\dev\maple-corpus\work\simulator-plan\s5\punches.png`): MW's rule for a ranged weapon used close - W 1.0, the stat part / 300, Attack Power / 150, M by the mastery -
+  with the CLAW's weapon attack alone, the stars' left out, and cut to whole: seen 230 in all, calculated 234; none outside. A punch can be critical (2 of 27).
 - **A thief's ACC** = floor((1.2 DEX + 2 x level + 0.6 LUK) / 4 + 15) + gear + Nimble Body's `accX` (MW, `docs/meowdb.md`'s appendix). No star of
   the 7,180 missed, and the rule foretells none there; a mob above our level was never thrown at: the level gap's factor and a miss are MW's word only.
 - **The points of a thrower** (the user, 2026-12-26): DEX to 5 x floor(level / 5), STR and INT 4, the rest LUK; the four add up to 20 + 5 x level.

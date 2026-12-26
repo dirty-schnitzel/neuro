@@ -17,7 +17,7 @@ HOW IT RUNS
   a buff     what we are with it comes from the character's sheet; the world keeps until when it runs.
 SAME SEED, SAME SETTINGS, SAME KEYS: THE SAME RUN, to the last event, however often it is read: the world itself only ever moves at the grid, its own moments (the looks for a touch among them) and our keys. What is
 read between them is answered by a copy of our body (`body_now`), and each thing that draws has a stream of its own (luck.py).
-OUR ATTACK is one kind of shot: which mob (`_take`), when it arrives (rules.star_lands), what it does (`_star`). Melee would be another one here; none is built.
+OUR ATTACK is a kind of shot: which mob (`_take`), when it arrives (rules.star_lands), what it does (`_star`). A claw's punch is the other one there is (`_in_reach`, `_punch`).
 
 What a star and a touch do is the character's sheet's, calculated (PLAN-simulator step 4). Each rule names its section of docs/game_rules.md, which has its source."""
 import bisect
@@ -372,9 +372,7 @@ class World:
         self._casts += 1
         self._hold(t, swing, "throw", self._casts)
         self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing, self.body.mode != STAND, self.node))
-        self._later(self._taken(t, held), self._take, self._casts, t, self.facing, swing, s.stars[self.stack])
-        self._later(t + s.mp_lag, self._pay)
-        self._stars_gone(s.throws)
+        self._later(self._taken(t, held), self._take, self._casts, t, self.facing, swing)
 
     def _taken(self, t: float, held: bool) -> float:
         """When the game takes the attack key of t. (A swing ends as late in the game as it began: a held key's next cast is no nearer to its hand than a press.)"""
@@ -390,9 +388,15 @@ class World:
         while self.stack < len(stacks) - 1 and stacks[self.stack].many is not None and self.thrown >= stacks[self.stack].many:
             self.stack, self.thrown = self.stack + 1, self.thrown - stacks[self.stack].many
 
-    def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float, star) -> None:
+    def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float) -> None:
         """The game takes the attack key (F3): the nearest mob in the star's band that the lip of our floor does not hide and that will still live when the stars in the air are there. What this
-        cast does to it is settled now (F2)."""
+        cast does to it is settled now (F2). From the ground with a mob close in front it is a punch."""
+        close = self._in_reach(t, facing) if self.body.mode == STAND else None
+        if close is not None:
+            return self._punch(t, cast, facing, swing, close)
+        star = self.sheet.stars[self.stack]
+        self._later(key_t + self.sheet.mp_lag, self._pay)
+        self._stars_gone(self.sheet.throws)
         b, best, far = self.body, None, INF
         for m in self.mobs.values():
             if m.phase == DYING or self._doomed(m):
@@ -407,6 +411,28 @@ class World:
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
         self._later(lands[0], self._star, best, cast, star, lands, self._due(best, star, lands), 1)
+
+    def _in_reach(self, t: float, facing: int) -> Mob | None:
+        """The mob our fist reaches: the nearest."""
+        b, best, far = self.body, None, INF
+        low, high = R.PUNCH_HAND
+        for m in self.mobs.values():
+            if m.phase != DYING and not self._doomed(m):
+                d = (self.x(m, t) - b.x) * facing
+                if -R.PUNCH_BACK_PX <= d <= R.PUNCH_PX and abs(d) < far:
+                    y = self.y(m, t) - b.y
+                    if y + m.kind.top <= high and y >= low:
+                        best, far = m, abs(d)
+        return best
+
+    def _punch(self, t: float, cast: int, facing: int, swing: float, m: Mob) -> None:
+        """One blow of the claw itself: no star and no MP."""
+        lands = (t + R.PUNCH_SWING * swing,)
+        blow = self.sheet.punch(m.kind.id, m.stars)
+        if lands[0] >= m.solid:
+            m.due += blow[0] or 0
+        self.events.append(E.Target(t, cast, m.id, abs(self.x(m, t) - self.body.x), lands))
+        self._later(lands[0], self._star, m, cast, None, lands, (blow,), 1)
 
     def _doomed(self, m: Mob) -> bool:
         """Its HP are gone by the casts under way."""
@@ -444,8 +470,8 @@ class World:
         return bool(len(under) and under.max() > deep)
 
     def _star(self, t: float, m: Mob, cast: int, star, lands: tuple, blows, nr: int) -> None:
-        """The star `nr` of a cast is at its mob (F4): each does its own damage; the first that hits throws it back; it falls at the last one's when its HP are gone, also when the
-        first was enough."""
+        """The star `nr` of a cast is at its mob (F4), or our fist (`star` None): each does its own damage; the first that hits throws it back; it falls at the last one's when its HP are gone,
+        also when the first was enough."""
         if m.phase == DYING:
             return
         last = nr == len(lands)
@@ -454,7 +480,7 @@ class World:
         if t < m.solid:                                 # (E3: aimed at, but a mob that still fades in cannot be hit)
             return
         number, critical = blows[nr - 1]
-        self.events.append(E.Star(t, cast, m.id, nr, number is None, self.x(m, t), self.y(m, t), number, critical))
+        self.events.append(E.Star(t, cast, m.id, nr, number is None, self.x(m, t), self.y(m, t), number, critical, star is None))
         if number is not None:
             first = m.by != cast
             if first:

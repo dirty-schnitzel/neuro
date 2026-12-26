@@ -86,6 +86,9 @@ class OldWorld(W.World):
     def _taken(self, t, held):
         return t + (0.0 if held else self.lag)
 
+    def _in_reach(self, t, facing):
+        """No cast is a punch."""
+
     # ---- its stars arrive together, at their share of the swing after the KEY
     def _flies(self, t, key_t, far, swing):
         share, per_px = self.sheet.flight
