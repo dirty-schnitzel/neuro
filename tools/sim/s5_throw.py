@@ -7,7 +7,8 @@ tracker had them (c_windows.py's variant `both`): what is left is the throw, the
 
 WHAT IS TAKEN FROM c_windows.py: the tape (the keys, the tracks, the real casts and kills), which windows are left out, how a kill is counted (its casting key in the window). WHAT DIFFERS:
 the world is the engine's; a mob is held at the height the tracker saw it at (a hop, too: today's test put it on its floor); its HP are the client's less the casts of ours it had taken,
-each drawn from the character's calculated damage given that the mob outlived them; the characters and the client's numbers are the recording's own (s4_gate.SETS).
+each drawn from the character's calculated damage given that the mob outlived them; one that a cast before the window had killed falls when it fell (today's test let it live on); the
+characters and the client's numbers are the recording's own (s4_gate.SETS).
 THE CLOCK is c_windows.py's: the world's time is the picture's, a key acts `lag` later, the capture's own (Settings.delays.hand)."""
 import argparse
 import bisect
@@ -38,9 +39,10 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)         # (c_table: m
 OUT = S4.PLAN / "s5" / "throw"
 CAPS = ("REF", "K1", "K4", "M1", "M2", "N5", "JJ2", "H2", "H1")
 EVERY = {"REF": 10.0}                       # s between two windows; else 5
-LONG, TAIL = W.LONG, W.TAIL
+LONG, TAIL, INF = W.LONG, W.TAIL, math.inf
 OF = {"H1": "N5", "H2": "N5"}               # whose character
 CLOSE = 0.12                                # s: a simulated cast this near a real one is the same key press
+SEEN_S = 0.12                               # s after its birth a mob that fades in is first seen (docs/game_rules.md E3)
 
 
 def sheets(cap: str) -> list:
@@ -60,6 +62,10 @@ class Held(SW.World):
         prof = W.WHO[tape.name][0]
         super().__init__(Settings(tape.map_id, Character(prof), fill=0, delays=Delays(hand=tape.r.lag)), sheet=sheet)
         self.of: dict = {}                  # mob id -> its track
+        self.need, self.needs = False, set()
+        ev = [e for q in getattr(tape.cp, "events", ()) for e in (q if isinstance(q, (list, tuple)) else [q]) if isinstance(e, dict) and e.get("ev") == "mob_new" and e.get("how") == "faded in"]
+        seen = {tape.rid(e["id"]) for e in ev}
+        self.faded = {v.id: v.t0 - SEEN_S + R.FADES_S for v in tape.order if v.id in seen}
 
     def begin(self, ts, seed, body, down, facing, swing, holds, log0, walk):
         self.reset(seed)
@@ -81,6 +87,7 @@ class Held(SW.World):
         self.down, self.facing, self._walk_last, self.swing_until = set(down), facing, walk, swing
         self.hp = self.hp_max = self.mp = self.mp_max = 10 ** 8
         self.of, self.mobs, self.live, self._copy = {}, {}, 0, None
+        self.needs.clear()
         self.where()
 
     # ---- our body
@@ -109,6 +116,12 @@ class Held(SW.World):
     def _touch(self, t, m):                 # (it does not throw us: the tape says where we are)
         self.safe_until = t + R.TOUCH_S
         self.events.append(SW.E.Touch(t, m.id, m.kind.id, self.sheet.touch(m.kind.id, self._touch_luck) is not None, 0, 0.0, 0.0, 0))
+
+    def _due(self, m, star, lands):
+        if m.id not in self.needs:
+            return super()._due(m, star, lands)
+        m.due += 1                          # (--need: every cast takes one of the casts it really took)
+        return (1, False), (0, False)
 
     def moments(self, distance: float, swing: float) -> tuple:
         """When a real cast's stars come to a mob, s after its key, by the engine's own rule."""
@@ -155,7 +168,7 @@ class Held(SW.World):
         self._next_id = v.id
         self._birth((float(v.x[k]), float(v.y[k]), v.kind, node), t)
         m = self.mobs[v.id]
-        m.born = -math.inf                  # (it was there)
+        m.born, m.solid = -INF, self.faded.get(v.id, -INF)      # (it was there; or it fades in as it did)
         for _ in range(200 if taken else 0):
             left = m.hp_max - sum(n or 0 for _ in range(taken) for n, _ in self.sheet.blows(v.kind, self.sheet.stars[0], rng))
             if left > 0:
@@ -165,14 +178,21 @@ class Held(SW.World):
             if taken:
                 m.hp = m.was = 1
         self.of[v.id] = v
+        if self.need and self.tape.last.get(v.id, -INF) > t - 1.0:
+            casts = self.tape.blow.get(v.id, ())
+            m.hp = m.was = max(1, len(casts) - taken)
+            m.hp_max = max(m.hp, len(casts))
+            self.needs.add(v.id)
         return m
 
 
 class Sides:
     """The two sheets of REF, one of the others."""
 
-    def __init__(self, tape):
+    def __init__(self, tape, need: bool = False):
         self.worlds = [(t, Held(tape, s)) for t, s in sheets(tape.name)]
+        for _, w in self.worlds:
+            w.need = need
 
     def at(self, t: float) -> Held:
         return next(w for t0, w in reversed(self.worlds) if t >= t0)
@@ -231,12 +251,17 @@ def window(tape, w, t0: float, seed: int):
         t = tape.foreign.get(v.id)
         if t is not None and ts < t - 0.18 < end:
             w._later(t - 0.18, foreign, v.id)
+    for m in list(w.mobs.values()):                                             # one that a cast of before has killed falls when it fell
+        v = tape.tr[m.id]
+        if tape.last.get(m.id, INF) <= ts and v.died is not None:
+            m.hp = m.due = 1
+            w._later(max(ts, v.died), foreign, m.id)
     for c in tape.casts[bisect.bisect_left(tape.ct, ts - 1.3):bisect.bisect_right(tape.ct, ts)]:         # stars in the air
         m = w.mobs.get(c["tg"])
-        if c["how"] in ("kill", "react") and m is not None:
+        if c["how"] in ("kill", "react") and m is not None and not w._doomed(m):
             q = [x for x in lands(tape, w, c) if x > ts]
             if q:
-                w._later(q[0], w._star, m, -1, w.sheet.stars[0], tuple(q), None, 1)
+                w._later(q[0], w._star, m, -1, w.sheet.stars[0], tuple(q), w._due(m, w.sheet.stars[0], tuple(q)), 1)
     hold = next((float(w.sheet._registry(())[f"skill.{n}.action_s"]) for n in w.sheet.buffs if w.sheet._registry(()).get(f"skill.{n}.action_s")), None)
     for t in tape.buffs:
         if ts < t < end:
@@ -275,7 +300,7 @@ def run(a) -> None:
     for s in a.caps or CAPS:
         t = time.perf_counter()
         tape = W.Tape(s)
-        worlds, skip, rows = Sides(tape), collections.Counter(), []
+        worlds, skip, rows = Sides(tape, a.need), collections.Counter(), []
         for t0 in np.arange(tape.T[0] + 4.0, tape.T[-1] - LONG - 2, EVERY.get(s, 5.0)):
             k = bisect.bisect_left(tape.plain, t0 - 1)
             if k < len(tape.plain) and tape.plain[k] < t0 + LONG:
@@ -312,7 +337,8 @@ def table(a) -> dict:
 
 
 def causes(a) -> dict:
-    """c_causes.py's classes, by the places the game had when it took the key; `gone`: the simulated target was dying already; `none`: the engine found nobody though the real one is in the band."""
+    """c_causes.py's classes, by the places the game had when it took the key; `gone`: the simulated target was dying already; `killed before`: an earlier simulated cast had killed the real
+    target; `none`: the engine found nobody though the real one is in the band."""
     res = {}
     for s in a.caps or CAPS:
         p = OUT / f"win_{s}_both{a.tag}.jsonl"
@@ -353,6 +379,8 @@ def causes(a) -> dict:
 def why(tape, w, r, q, z) -> tuple:
     if z is None or abs(z[0] - q[0]) > CLOSE:
         return "no cast", None
+    if any(k[1] == q[1] and k[0] < z[0] for k in r["sim"]):
+        return "killed before", None
     i = min(w.frame(r["t0"] + q[0] + tape.r.lag), len(tape.T) - 1)
 
     def at(mob):
@@ -395,6 +423,7 @@ def main():
     ap.add_argument("caps", nargs="*")
     ap.add_argument("--first", type=int, default=0)
     ap.add_argument("--seeds", type=int, default=2)
+    ap.add_argument("--need", action="store_true", help="a mob the user really killed takes exactly the casts it really took: what the luck of the damage costs")
     ap.add_argument("--tag", default="")
     ap.add_argument("--list")
     a = ap.parse_args()

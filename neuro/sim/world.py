@@ -107,10 +107,11 @@ class Mob:
     way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; heading: the way it went before it was hit, 0: it stood.
     follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
-    hp: what it has left of hp_max (under 0: it falls at its cast's last star), was: before the last cast that hit it, struck: the casts that hit it, by: the last of them.
+    hp: what it has left of hp_max (under 0: it falls at its cast's last star), due: what the stars in the air will take, was: before the last cast that hit it, struck: the casts that hit it,
+    by: the last of them.
     up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
     __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
-                 "hp", "hp_max", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
+                 "hp", "hp_max", "due", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -385,10 +386,11 @@ class World:
             self.stack, self.thrown = self.stack + 1, self.thrown - stacks[self.stack].many
 
     def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float, star) -> None:
-        """The game takes the attack key: the nearest living mob in the star's band that the lip of our floor does not hide."""
+        """The game takes the attack key (F3): the nearest mob in the star's band that the lip of our floor does not hide and that will still live when the stars in the air are there. What this
+        cast does to it is settled now (F2)."""
         b, best, far = self.body, None, INF
         for m in self.mobs.values():
-            if m.phase == DYING:
+            if m.phase == DYING or self._doomed(m):
                 continue
             d = (self.x(m, t) - b.x) * facing
             if abs(d) < far and R.in_band(d, m.kind.box, self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t):
@@ -399,7 +401,17 @@ class World:
         if best is None:
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
-        self._later(lands[0], self._star, best, cast, star, lands, None, 1)
+        self._later(lands[0], self._star, best, cast, star, lands, self._due(best, star, lands), 1)
+
+    def _doomed(self, m: Mob) -> bool:
+        """Its HP are gone by the casts under way."""
+        return m.hp <= m.due
+
+    def _due(self, m: Mob, star, lands: tuple) -> tuple:
+        """What a cast will do to m, drawn: each star's (number, critical)."""
+        blows = self.sheet.blows(m.kind.id, star, m.stars)
+        m.due += sum(n or 0 for (n, _), at in zip(blows, lands) if at >= m.solid)
+        return blows
 
     def _flies(self, t: float, key_t: float, far: float, swing: float) -> tuple:
         """-> when the stars of a cast taken at t (its key at key_t) leave our hand, and when each is `far` px away."""
@@ -428,10 +440,10 @@ class World:
 
     def _star(self, t: float, m: Mob, cast: int, star, lands: tuple, blows, nr: int) -> None:
         """The star `nr` of a cast is at its mob (F4): each does its own damage; the first that hits throws it back; it falls at the last one's when its HP are gone, also when the
-        first was enough. `blows`: the cast's, drawn when its first star is there."""
+        first was enough."""
         if m.phase == DYING:
             return
-        blows, last = blows or self.sheet.blows(m.kind.id, star, m.stars), nr == len(lands)
+        last = nr == len(lands)
         if not last:
             self._later(lands[nr], self._star, m, cast, star, lands, blows, nr + 1)
         if t < m.solid:                                 # (E3: aimed at, but a mob that still fades in cannot be hit)
@@ -442,7 +454,7 @@ class World:
             first = m.by != cast
             if first:
                 m.by, m.was, m.struck = cast, m.hp, m.struck + 1
-            m.hp -= number
+            m.hp, m.due = m.hp - number, m.due - number
             if first and (lands[-1] > t or m.hp > sum(n or 0 for n, _ in blows[nr:])):
                 self.events.append(E.Hit(t, cast, m.id, m.kind.id, max(0, m.hp)))
                 self._knock(m, t)
@@ -551,7 +563,7 @@ class World:
         m.id, m.kind, m.node, m.floor = self._next_id, k, node, self.map.terrain.floors[node]
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
         m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
-        m.struck = m.by = 0
+        m.struck = m.by = m.due = 0
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK

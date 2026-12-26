@@ -537,6 +537,24 @@ def test_a_cast_takes_the_nearest_mob_at_the_key_plus_the_lag_pays_and_lands():
     assert s.t == g.lands[0] == pytest.approx(1.0 + w.lag + w.sheet.flight[0] * w.now.swing + w.sheet.flight[1] * 150.0)
 
 
+def test_a_mob_our_stars_will_kill_is_passed_over_by_the_next_cast():
+    """docs/game_rules.md F3: of 109 casts with another mob in the band 94 went to it (K2, K3, M3). The damage is settled when the game takes the key (F2)."""
+    for casts, first in ((1, False), (2, True)):
+        w = world(seed=1)
+        near = still(w, 150.0, casts=casts)
+        w._birth((w.body.x + 300.0, w.map.terrain.floors[w.node].y(w.body.x + 300.0), near.kind.id, w.node), 0.0)
+        far = w.mobs[w._next_id - 1]
+        far.v, far.phase, far.way, far.until, far.walk_until, far.hp = 0.0, W.WALK, 0, 1e9, 1e9, 9
+        w.now = w.now._replace(swing=0.2, band=(65.0, 400.0, 28.0, 12.25, 0.25))                         # (two casts before the first star is there)
+        w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+        w.key(1.21, "attack", True), w.key(1.25, "attack", False)
+        w.run(1.21 + w.lag + 0.01)
+        assert near.hp == casts and near.due == min(casts, 1 + first)
+        assert [e.mob for e in told(w, "target")] == [near.id, near.id if first else far.id]
+        w.run(3.0)
+        assert near.due == far.due == 0
+
+
 def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
     w = world(fill=0)
     w.key(1.0, "attack", True)

@@ -74,6 +74,10 @@ class OldWorld(W.World):
         for k in self.kinds.values():
             k.lies_s = self.GONE_S
 
+    def _doomed(self, m):
+        """A mob that a star in the air will kill is taken again."""
+        return False
+
     # ---- its stars arrive together, at their share of the swing after the KEY
     def _flies(self, t, key_t, far, swing):
         share, per_px = self.sheet.flight

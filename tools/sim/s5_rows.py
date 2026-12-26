@@ -117,7 +117,7 @@ def table(a) -> None:
             print(f"{name:12s}{cell:5s} n {row['n']} " + ", ".join(text) + f"; stops {row['stops']} deaths {row['deaths']} errors {row['errors']}")
         if was:
             for k in ("kills an hour", "EXP an hour"):                          # the three cells pooled: the mean of their relative differences
-                r = [x[k] for x in out[-3:]]
+                r = [x[k] for x in out if x["rule"] == name and x["cell"] in CELLS]
                 d, se = np.mean([x[4] / x[6] for x in r]), math.sqrt(sum((x[5] / x[6]) ** 2 for x in r)) / 3
                 print(f"{name:12s}pooled {k} {100 * d:+.1f} % [{100 * (d - 1.96 * se):+.1f}, {100 * (d + 1.96 * se):+.1f}]")
                 out.append({"rule": name, "cell": "pooled", k: [float(d), se]})

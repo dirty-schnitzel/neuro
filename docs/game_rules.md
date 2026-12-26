@@ -772,6 +772,11 @@ servers of its family, not Classic World's.
     release. It calls the hits hits (117 of 120; M1b: 1,369 of 1,392) but explains 18 of the capture's 74 dry
     casts, none of the 54 at a mob within 60 px. `track/events.py` still credits a hit with it (the band at one
     fixed moment holds fewer of the stored hits); the brain is offered shots by the band.
+  - **A mob our earlier cast has killed is passed over, though it still stands there - measured** (PLAN-simulator step 5; `tools/sim/s5_doomed.py`): with
+    that mob the nearest in the band and another in it, the next cast went to the other 94 times, to nobody 13 times, to the doomed one twice (K2, K3, M3); on
+    the nine tapes the engine is graded on 113, 22 and 2. The damage is settled at the key (F2) and the server's answer is there before the next cast.
+  - **Of several the nearest by its centre** is right in 85 % (748 casts on K2, K3, M3) and 91 % (1,018 on seven others); the near edge of its body 86 and
+    91 %: where the two differ the edge named the mob hit 13 times against 5. Not settled; the centre is kept (`tools/sim/s5_which.py`).
   - **NOT explained by either shape (footage asked: `--label star-shape`):** a mob above us on a slope or at a
     lip (the band wrongly holds 20 of the bot's 34 dry casts at a mob 0-75 px above our feet), a mob far below
     down a slope, the band's lower edge.
