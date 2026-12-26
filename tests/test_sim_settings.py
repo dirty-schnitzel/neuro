@@ -134,6 +134,7 @@ def test_the_stars_moments():
     assert R.star_lands(100.0, 0.6, (0.57, 0.0013), False) == pytest.approx((0.472,))
     assert R.star_lands(100.0, 0.6, (0.57, 0.0013), True) == pytest.approx((0.55, 0.67))
     assert R.star_lands(0.0, 0.75, (0.57, 0.0013), True) == pytest.approx((0.48, 0.60))
+    assert R.star_leaves(0.6, (0.57, 0.0013), True) == pytest.approx(0.40) and R.star_leaves(0.6, (0.57, 0.0013), False) == pytest.approx(0.322)
 
 
 # ---- the character ----------------------------------------------------------------------------------------------------------

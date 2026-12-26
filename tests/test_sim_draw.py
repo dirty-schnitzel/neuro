@@ -92,6 +92,20 @@ def test_the_layers_put_together_are_the_scene_models_picture(map_id):
     assert (e > 2).mean() < 1e-4 and got.any()
 
 
+def test_what_is_on_disk_is_what_the_export_builds(tmp_path):
+    """(The test above looks at the disk alone.)"""
+    from neuro.gamedata import EXPORT, load_xml
+    from neuro.scene import _Parts
+    if not (EXPORT / "Map").exists():
+        pytest.skip("no client export on this PC")
+    parts = _Parts(EXPORT, load_xml)
+    for m in (HG2, LINE1):
+        build.build_map(m, EXPORT, parts, tmp_path)
+        a, b = tmp_path / "maps" / str(m), build.LOOK / "maps" / str(m)
+        assert sorted(f.name for f in a.iterdir()) == sorted(f.name for f in b.iterdir())
+        assert all(f.read_bytes() == (b / f.name).read_bytes() for f in a.iterdir())
+
+
 @pytest.mark.parametrize("map_id, who", CELLS)
 def test_the_pictures_scenery_is_the_scene_models(map_id, who):
     """Backgrounds and layers for a camera, against neuro/scene.py's expected picture; where it says it does not know (animated, moving) nothing is asked."""
@@ -179,7 +193,7 @@ def test_our_feet_are_on_the_floors_line_as_the_mobs_are(map_id, who):
         X, Y = math.floor(us.x) - cx, round(w.map.terrain.floors[w.node].y(us.x)) - cy
         f = Figure(look_of(who)["ids"]).frame(act, i)
         assert (q[2] + (f.feet[0] if way < 0 else f.px.shape[1] - f.feet[0]), q[3] + f.feet[1]) == (X, Y)
-        assert n[2] == X - tag.shape[1] // 2 and n[3] == Y + A.TAG_DOWN
+        assert n[2] == X - tag.shape[1] // 2 and n[3] == Y + 2
 
 
 def test_looking_right_is_the_mirrored_picture_round_the_same_feet():
@@ -317,19 +331,19 @@ def test_a_mobs_feet_are_on_its_place():
 
 
 def test_scenery_before_a_mobs_floor_hides_it_and_the_one_behind_does_not():
-    """The client's order: layer by layer, the mobs of a layer after its scenery."""
-    w = world(seed=1)
-    s, a = Show(w), art(w)
-    s.run(0.1)
-    cmds = a.compose(s)
-    mobs = {c[1] for c in drawn(a, cmds, pics(a.mob))}
-    layer = {q[1]: L for L, v in a.layers.items() for q in v if q[0] == "c"}
-    m = w.state().mobs[0]
-    L = a.floor_layer[m.node]
-    at = [i for i, c in enumerate(cmds) if c[0] == "s" and c[1] in mobs]
-    planes = [(i, layer[c[1]]) for i, c in enumerate(cmds) if c[0] == "p" and c[1] in layer]
-    assert at and max(i for i, q in planes if q <= min(a.floor_layer.values())) < min(at)
-    assert all(q > L for i, q in planes if i > max(at)) or len({a.floor_layer[x.node] for x in w.state().mobs}) > 1
+    """The client's order: layer by layer, the mobs of a layer after its scenery; ours too."""
+    for map_id, who in CELLS:
+        w = world(map_id, who, seed=1)
+        s, a = Show(w), art(w)
+        s.run(0.1)
+        one(w, 120.0)
+        cmds = a.compose(s)
+        layer = {q[1]: L for L, v in a.layers.items() for q in v if q[0] == "c"}
+        planes = [(i, layer[c[1]]) for i, c in enumerate(cmds) if c[0] == "p" and c[1] in layer]
+        L = a.floor_layer[w.node]
+        for book in (pics(a.mob), pics(a.pose)):
+            (i,) = [i for i, c in enumerate(cmds) if c[0] == "s" and c[1] in set(book)]
+            assert all((k < i) == (q <= L) for k, q in planes) and any(q <= L for _, q in planes)
 
 
 # ---- us ---------------------------------------------------------------------------------------------------------------------
@@ -447,6 +461,7 @@ def test_two_stars_fly_from_the_hand_to_the_mob():
     n = {t: len(v) for t, v in seen.items()}
     first, last = min(t for t in n if n[t]), max(t for t in n if n[t])
     assert first == pytest.approx(max(r.t, math.ceil(r.t * 60) / 60), abs=0.02) and last == pytest.approx(r.lands[1], abs=0.005) and max(n.values()) == 2
+    assert min(t for t in n if n[t] == 2) == pytest.approx(first + 0.12, abs=0.02)           # (the second a little after the first)
     t = next(t for t in sorted(n) if t > r.lands[0] - 0.004)
     x = max(c[2] for c in seen[t]) + s2.view()[0]
     assert abs(x - (w.body.x + 250)) < 40 and {c[4] for c in seen[t]} == {A.EFFECTS}

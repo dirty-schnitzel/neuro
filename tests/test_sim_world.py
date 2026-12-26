@@ -720,15 +720,17 @@ def test_a_mob_tells_what_it_does_since_when_and_which_way_it_looks():
                 assert w.t - 1 / 60 - 1e-6 <= m.since <= w.t + 1e-6
             seen[m.id] = m
     assert does == {"stand", "walk", "hop"}
-    m = still(w, 150.0)
-    w.key(w.t + 0.01, "right", True), w.key(w.t + 0.05, "right", False)
-    at = w.t
-    star(w, m)
-    q = w.state().mobs[0]
-    assert (q.does, q.since) == ("hit", at)
-    w.run(at + 0.7)
-    q = w.state().mobs[0]                                               # it comes
-    assert q.does == "walk" and at + R.HELD_S <= q.since < at + 0.7
+    for dx in (150.0, -150.0):
+        m = still(w, dx)
+        w._comers = []
+        m.facing = 1 if dx > 0 else -1                                  # looking away from us: thrown back it does not turn, coming it does
+        at = w.t
+        star(w, m)
+        q = w.state().mobs[0]
+        assert (q.does, q.since, q.facing) == ("hit", at, m.facing)
+        w.run(at + 0.7)
+        q = w.state().mobs[0]
+        assert q.does == "walk" and at + R.HELD_S <= q.since < at + 0.7 and q.facing == (-1 if dx > 0 else 1)
     m.left = 1
     star(w, m)
     assert (w.state().mobs[0].does, w.state().mobs[0].since) == ("die", w.t)
@@ -791,7 +793,8 @@ def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_every
     w, m = dead(5.0)
     (d,) = told(w, "death")
     assert w.us().dead == d.t and not w.down
-    n = len(told(w, "touch"))
+    n, w.mp = len(told(w, "touch")), 5
+    m.x, m.since, m.v, m.phase, m.until, m.come_until, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, 0.0, 0.0             # a mob stands on him
     w.key(1.0, "attack", True), w.key(1.1, "buff:Haste", True), w.key(1.2, "hp", True), w.key(1.3, "right", True)      # no key does anything
     w.run(d.t + 4.9)
     assert len(told(w, "touch")) == n and not told(w, "act") and w.hp == 0 and w.potions == w.sheet.potions
