@@ -239,8 +239,21 @@ def test_a_character_whose_file_does_not_say_what_he_wears_is_refused_and_can_be
     with pytest.raises(Refused, match="stars.*NOT FOUND"):
         Sheet("recorded/JenkinsJob2-2026-12-11")
     assert Sheet("recorded/JenkinsJob2-2026-12-11", {"stars": ["Subi Throwing Stars"]}).stars[0].attack == 25
+
+
+def test_one_whose_file_does_not_say_his_gear_is_refused_too(monkeypatch):
+    import dataclasses
+    p = dataclasses.replace(profile.load("Neuralz"), gear=None)
+    monkeypatch.setattr(profile, "load", lambda name: p)
     with pytest.raises(Refused, match="gear"):
-        Sheet("recorded/Neuralz-2026-12-19")
+        Sheet("Neuralz")
+
+
+def test_neuralz_of_the_first_recording_wears_and_drinks_what_the_user_said():
+    """The user, 2026-12-26: "Wore the same gear, potions HP should be Red Potion, mp Blue Potion"."""
+    first, later = Sheet("recorded/Neuralz-2026-12-19"), Sheet("recorded/Neuralz-2026-12-22")
+    assert [n for n, _, _ in first.worn] == [n for n, _, _ in later.worn] and len(first.worn) == 5
+    assert {k: (q.name, q.hp, q.mp) for k, q in first.potions.items()} == {"hp": ("Red Potion", 100, 0), "mp": ("Blue Potion", 0, 200)}
 
 
 def test_what_he_cannot_wear_yet_is_marked_and_worn():

@@ -6,7 +6,7 @@
 [character]
 name = "JenkinsJob2"
 job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 15 on 2026-12-18 (14 on 2026-12-11, 13 on 2026-12-10)
-level = 15                              # 2026-12-18 (above); whether he has grown since: NOT FOUND (PLAN-simulator step 4)
+level = 15                              # 2026-12-18 (above); still 15 (the user, 2026-12-26)
 speed = 100                             # the base value with the items only, no skills. Measured on its reference capture:
 jump = 100                              # the walk 150.7 px/s = Speed 100, the apex 77.3 px = Jump 100 (PLAN-motor measurement 7)
 tag = "JenkinsJob2_tag.npy"             # our own name tag's picture: the kept replay's of 20261210_001917_1#0
