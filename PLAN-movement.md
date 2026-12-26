@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 11:55
+- **Updated:** 2026-12-26 12:05
 - **Now:** MV-4 (holding the ground and the idle moves) waits to start; MV-3 closed 2026-12-26
 - **Running:** nobody
-- **Waiting on the user:** 1. footage, now: Neuralz on Henesys Hunting Ground II, 15 min of roaming WITHOUT looting (`record --card --label movement-plan --label roam`), then the second blind test a day later, before MV-4's design page is OK'd 2. MV-4's simulator row after the failed exam: reported only (recommended), or Neuralz 30 live minutes instead of 6 3. what gave the bot away in clips 03, 04, 06, 07, 12-14 4. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first) 5. later: the word for Beeperz in MV-4, MV-5
+- **Waiting on the user:** 1. footage (the user: "I will record later"): Neuralz on Henesys Hunting Ground II, 15 min of roaming WITHOUT looting (`record --card --label movement-plan --label roam`), then the second blind test a day later, before MV-4's design page is OK'd 2. what gave the bot away in clips 03, 04, 06, 07, 12-14 3. delete the merged `rest-build`? (its `assets/scene` is a junction: take that away first) 4. later: the word for Beeperz in MV-4, MV-5
 - **Blocked by:** nothing
 - **Needs:** nothing at MV-4's start; its live runs: the card, Neuralz, then Beeperz on Ant Tunnel IV
 - **Next:** MV-4 (Opus, high; "Session prompts"), then MV-5 (Opus, high)
@@ -16,7 +16,7 @@
 
 ## Decisions in force
 - **MV-3 is CLOSED (the user, 2026-12-26: "mv3 successfully completed"; `docs/plans/movement/step-MV-3.md`).** On Neuralz's hunt: "I am blown away by the similarity to my gameplay". What binds: `motor.Expect`'s three rules and the facing worked out from the presses as sent (the report is their record); Beeperz's game runs with V-SYNC OFF (on, the card's lateness passes the 110 ms limit) and the chat minimized; the brain's p50 has nothing to spare (0.58-0.60 of 0.6 ms).
-- **The simulator failed beside MV-3's live hunts (2026-12-26):** 5-6 of 10 on Neuralz, 1 of 10 on Beeperz (that map had other players, which it does not have). PLAN-simulator owns the cause. Until the user has decided what MV-4's simulator row is worth ("Waiting on the user"), no step rests on it alone.
+- **The simulator failed beside MV-3's live hunts (2026-12-26):** 5-6 of 10 on Neuralz, 1 of 10 on Beeperz (that map had other players, which it does not have). PLAN-simulator owns the cause. **DECIDED (the user, 2026-12-26: "agreed"):** MV-4's simulator row (standing 20-60 % of the empty time) is reported, no gate; the same row live decides, in Beeperz's 20 minutes. Neuralz's live run stays 3 x 2 minutes. No step rests on this simulator alone.
 - **The blind clips after the first test (the user, 2026-12-25: "agreed, keep the rule and add the extra round"; Q1).** MV-5's rule is unchanged: 28 clips of 15 s, 14 a map, failed at 18 or more of 28 or 11 or more of one map's 14. **An extra round, no gate, after MV-3's live run on Neuralz:** 14 clips, 7 of its 15-minute ROAM hunt and 7 of the user's, from stretches where the user does not loot, none of the first test's scenes; beside the old mover's 12 of 14. The manager cuts them, not MV-3's executor. The bot's side is `20261226_005612_card#0`, WITHOUT the 21 throws that faced away (a fault mended since, 2563dbf): it would give the bot away unfairly. `tools/play/clips.py` cannot leave out the user's looting yet (`--leave-out` is the bot's side only): a new recording without looting needs no change to it.
 - **How a take-off is described (the user, 2026-12-24: "I accept the suggestions"; `docs/plans/movement/step-MV-2-2.md`).** MV-2's row "one description, within 0.15" was MISSED: as a share of the window, Line 1's take-offs are 0.22 off on Ant Tunnel IV for ropes, 0.28 for jumps up, 0.20 for leaps. Now: **a rope jumped at is described by the distance back from the window's last good point** (Line 1 p10 / p50 / p90 12 / 32 / 53 px; within 0.10 of the window on all four maps); **every other kind keeps its share of the window**, and the miss of jumps up (20 cases) and leaps (45) on Ant Tunnel IV is accepted. *The rope's unit:* kept in the style as seconds of walk at the character's speed, by the standing rule "No refit when the speed changes"; at the recorded speeds, nearly all the same, that is those pixels, and whether they grow with the speed is NOT KNOWN. *Its limit:* the numbers are fitted on REF and K1 only (M8 holds), but the unit was chosen after looking at Ant Tunnel IV, so K4 is no clean test of it; Q8's recording is one, and it adds jumps up and leaps there.
 - **MV-2's second session is CLOSED (2026-12-24; `docs/plans/movement/step-MV-2-2.md`), every other row met.** What binds MV-3: a link's price no longer holds the key's delay (whoever uses `Table.secs` adds the run's own once); the links are rebuilt in a child process (in a thread the tick's p99 went from 39 to 62 ms); no drop within 22 px of a rope that begins at our floor; a take-off is planned only in a link's `sure` part.
@@ -291,7 +291,7 @@ This table is the gate of each step. A number of the steps' table that it neithe
 | MV-2, session 1: the simulator | The corrections and the body model go into `tests/` as the default, not as an option that is off. The simulator there gives MV-1's forecast again (each measure's median inside the forecast's range), and - since MV-1's exam failed (the user, 2026-12-24) - hunts 1 and 2 are read again, each with the map's fill from its own census, by section 4's rule unchanged (the walk row, and 7 of 10). **The body's own exam:** the bot's keys from MV-1's recording replayed through it, 96 % of the floor changes and rope tries on the right ground (about 160 and 25 in 15 minutes; jumps that stay on one floor left out). Each character's blows a kill as on its recordings (Beeperz on Line 1 kills with one cast; the corrected simulator still needs 2.5). Combat's one-floor references are recorded again, once |
 | MV-2, session 2: links and prices | The offline rows of the step's row. **Pooled over the recordings, MV-1's recorded run among them:** floors, ropes and links 96 % each; at most 8 % of real catches called a miss; the user's take-off inside the window 95 %; the ground of drops, falls and running jumps 97 / 95 / 93 %. **Prices by the median error, pooled:** at most 0.03 s for jumps, drops and falls, 0.10 s for ropes; the slowest tenth and the distance classes reported. Unchanged: 27 of the 31 real rope misses called "miss" or "unsure"; false flags at most 3.0 a minute on each capture (on the perceiver's position, the tracker's reported); dead keys, throws, the delay, the holes of 0.75 s, a way between all grounds with four characters' facts, the rebuild; the stop "one description of the take-off" |
 | MV-3 | **Simulator.** With the body as measured: every kind of link landed in 98 % or more, four characters' facts, five maps, 0 `stuck`. With the body varied, so that the mover is not tested in its own model: jumps, drops and falls 95 %, ropes 90 % (per jump: the walk's start -12 to +16 ms, the take-off within one 30 ms step, 0.08-0.46 of the speed kept at a landing; per run: the rope's reach 18-30 px, the picture's delay 80-137 ms). The same with a recorded flight's error added to each flight: reported. **New against old on Line 1,** 24 runs of 15 minutes a side, the old side from MV-2's last commit: ropes missed 10 % or less and fewer than the old mover beyond chance (one-sided 5 %; the old mover misses 13-15 %, the user 5-10 %); links that fail twice at most 1.5 a run (old 2.1-2.6), and none more than 8 times; changes of side within 1 s of a last kill fewer than the old. Drops begun from a stand 40 % or less (old 95 %, the user 18-31 %): this only shows that the design was built. **Take-off spread** 0.8 of the user's, median over the links, ropes and jumps apart. **Live,** Neuralz 15 min and Beeperz 20 pooled (without the word for Beeperz: Neuralz 15 more): MV-1's roam rows (the long floors on HHG2 only); 90 % of the moves end on the ground forecast before the key, as the tracker sees it; ropes caught 80 % or more of 40 tries or more; already walking 20 % or more, still there 25 % or less, pauses 5.2 a minute or fewer |
-| MV-4 | **On recordings not used for the fit:** the kind of shot mispredicted 0.12 or less on K3, K4 and N5, the staying share within 15 points of the user's. **Simulator,** Ant Tunnel IV on the marks: standing 20-60 % of the empty time (the user 41 % with the long hangs, about 31 % by calculation without them; MV-1's bot stands 73-93 % of the whole run). **Live,** Neuralz in platform mode 3 x 2 min, then Beeperz on Ant Tunnel IV 20 min: MV-3's live rows (the last-kill rows only with 20 cases or more), the standing row, no attack pressed with nothing in reach in the empty time, never off the marks by choice. Combat's hand-over of a shot, the cause of about two thirds of the pauses that are left, is an optional third part: one try did not lower the total |
+| MV-4 | **On recordings not used for the fit:** the kind of shot mispredicted 0.12 or less on K3, K4 and N5, the staying share within 15 points of the user's. **Simulator (reported, no gate: the user, 2026-12-26),** Ant Tunnel IV on the marks: standing 20-60 % of the empty time (the user 41 % with the long hangs, about 31 % by calculation without them; MV-1's bot stands 73-93 % of the whole run). **Live,** Neuralz in platform mode 3 x 2 min, then Beeperz on Ant Tunnel IV 20 min: MV-3's live rows (the last-kill rows only with 20 cases or more), the standing row, no attack pressed with nothing in reach in the empty time, never off the marks by choice. Combat's hand-over of a shot, the cause of about two thirds of the pauses that are left, is an optional third part: one try did not lower the total |
 | MV-5 | **EXP** on Line 1, rests left out on both sides: 33,358 an hour of play or more (0.8 of 41,697); Ant Tunnel IV's is reported. **On each map:** already walking 20 % or more of 40 cases or more, still there 25 % or less, pauses 5.2 a minute or fewer, the run's mean share outside the same-map range no more than the user's largest five-window mean there + 0.03. **The clips:** one verdict on 28, 14 a map, 7 the bot's and 7 the user's: failed when 18 or more of the 28 are labelled right, or 11 or more of the 14 of one map; HUD, chat and minimap covered, cut from play outside rests |
 
 "Already walking" and "still there" are read as in `exam.py`: 0.55 s after the KEY of the killing shot, over every last kill (the reader at the EXP step finds about a fifth of them in a simulated run, a third to a half on the user's recordings). So read, the user's ten recordings give 35-78 % and 1-17 %, the 25 past bot runs 0-31 % and 28-90 %: the limits stay.
@@ -370,26 +370,43 @@ Filed 2026-12-26: moved word for word to `docs/plans/movement/step-MV-3.md` (124
 
 ## Session prompts (ready to paste, in the order they run; each ends with the `handoff` skill)
 ```text
-Movement, step MV-4 (holding the ground and the idle moves; Opus, high). MV-3 is closed; Beeperz's recordings on
-Ant Tunnel IV are in (Q8). Worktree movement-build. Read PLAN-movement.md: the status block, "Decisions in force", "Words",
-V5-V7, the stop rules (M9), "The amendment of 2026-12-23" (MV-4's line in section 8), MV-4's row, and in the evidence
-"S", K3's and K4's S bullets, K4's A and D bullets (what the user does with nothing to shoot) and N5's S;
-docs/plans/movement/step-MV-3.md (the mover, `motor.Expect`, "Found, not mended", the live run);
-PLAN-utility.md B5, B6; PLAN-damage.md's status block. Two parts: (c) the habit's new key, with PLAN-utility's manager,
-and (d) `linger`'s forms, no rope among them (V6). Its live hunts run with --no-rest. Measure the user's instances of both on the recordings (a subagent with
-tools/brain/mv_s2_*.py and mv_a2_empty.py as its base), write both designs on ONE page into the plan, stop for the
-user's OK, build, test. Then the gate: the open loop out of sample, the simulator, live on Neuralz in platform mode 3 x
-2 minutes, and on the user's word Beeperz on
-Ant Tunnel IV in platform mode, 20 minutes. A gate missed: stop.
+Movement, step MV-4: holding the ground and the idle moves (Opus, high). MV-3 is closed.
+Worktree .claude/worktrees/movement-build, branch movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
 
-FIRST, before the measurements, two faults of the brain that PLAN-simulator found on Ant Tunnel IV, this step's live map (seeds and
-commands: F:\dev\maple-corpus\work\simulator-plan\NOTES.md, A): `KeyError: -6` in combat.py `_walk_blocked` (a rope's number looked up
-as a floor; 4 of 540 runs, still there by reading at b305659) and a false "out of stars" stop (5 of 536 runs). Each: a test seen failing, then the fix.
-ALSO MEASURE, for the same one page: left / right turned round within 0.6 s, on Line 1 852 an hour live and 624 simulated, the user 359-379
-(on Henesys Hunting Ground II 332 and 300: alike). Find what makes the turns (Beeperz's hunt runs/card_hunt/20261226_104311_card_hunt_3) and
-propose a mend; it is built only with the user's OK of the page.
-BEFORE THE PAGE IS SHOWN, read the second blind test's result under Q1: the manager writes it there. If it is not there yet, say so on the page.
-Live: V-sync off and the chat minimized in the game.
+READ PLAN-movement.md, never whole: the status block, "Decisions in force", "Words", V5-V7, the stop rules (M9 above all),
+"The amendment of 2026-12-23" (MV-4's line in section 8), MV-4's row, and in the evidence "S", K3's and K4's S bullets, K4's A
+and D bullets (what the user does with nothing to shoot) and N5's S. Then docs/plans/movement/step-MV-3.md (the mover,
+`motor.Expect`, "Found, not mended", the live run); PLAN-utility.md B5 and B6; PLAN-damage.md's status block.
+
+1. FIRST, two faults of the brain found by PLAN-simulator on Ant Tunnel IV, this step's live map (seeds and commands:
+   F:\dev\maple-corpus\work\simulator-plan\NOTES.md, A): `KeyError: -6` in combat.py `_walk_blocked` (a rope's number looked up as a
+   floor; 4 of 540 runs) and a false "out of stars" stop (5 of 536 runs). Each: a test seen failing, then the fix. The
+   simulator's session leaves both to you.
+2. MEASURE on the recordings (subagents; tools/brain/mv_s2_*.py and mv_a2_empty.py as their base):
+   (c) the habit's new key: the kind of shot by the blows a kill of the target's kind, the staying by the toughest kind in
+       reach; a refit of the style, never fitted on the capture it is graded on (M8);
+   (d) `linger`'s forms: pacing, changing over, standing; no hang on a rope among them (V6);
+   and the turning: left / right turned round within 0.6 s, on Line 1 852 an hour live and 624 simulated, the user 359-379 (on
+       Henesys Hunting Ground II 332, the user 300: alike). Find what makes the turns: Beeperz's hunt
+       runs/card_hunt/20261226_104311_card_hunt_3.
+3. ONE PAGE of design into the plan: (c), (d) and a mend for the turning, each with its numbers and what it costs. Read the
+   second blind test's result under Q1 first (the manager writes it there); if it is not there yet, say so on the page. Then STOP
+   for the user's OK. Nothing of the three is built before it.
+4. BUILD, tests first, each seen failing. The brain's p50 stays at 0.6 ms or under (MV-3 left it at 0.58-0.60). Run suites in
+   independent parts, at most 4 at once; real-time tests that fail under load are run again alone. PLAN-simulator computes on
+   this PC too: speed numbers only when it is quiet. tests/arena*.py are used by that plan: a change of a rule in them is a
+   question to the user.
+5. THE GATE, in its order. The open loop out of sample: the kind of shot mispredicted 0.12 or less on K3, K4 and N5, the
+   staying share within 15 points of the user's. The simulator, Ant Tunnel IV on the marks: the standing share is REPORTED, no
+   gate (it failed beside MV-3's live hunts; the user, 2026-12-26). Then live through the card, `neuro play`, with --no-rest, the
+   user watching, nothing else computing on this PC, V-sync off and the chat minimized in the game: Neuralz in platform mode 3 x 2
+   minutes; then ask the user for Beeperz on Ant Tunnel IV, platform mode on the marks of Q3, 20 minutes. The live rows: MV-3's (the
+   last-kill rows only with 20 cases or more), standing 20-60 % of the empty time, no attack pressed with nothing in reach,
+   never off the marks by choice. The run-analyst agent reads the runs.
+
+A gate missed: stop with the numbers, no workaround. Numbers into the plan under "Step MV-4"; commit PLAN-movement.md alone. The
+status block and HANDOFF.md are not yours. If your context runs short, hand over after the page is OK'd or after the tests, with
+"Where the step stands" in the plan. End with the handoff skill.
 ```
 ```text
 Movement, step MV-5 (the two hard gates on Beeperz; Opus, high). Needs MV-4 closed and the user's word for Beeperz.
