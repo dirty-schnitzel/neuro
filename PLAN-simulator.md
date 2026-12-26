@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-26 15:43
-- **Now:** step 2 (the window) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
-- **Running:** step 2's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-26
+- **Updated:** 2026-12-26 17:16
+- **Now:** step 3 (the bot plays in it) running; steps 1 to 10 run unattended (the user, 2026-12-26: "Start now: run steps 1 to 10 unattended")
+- **Running:** step 3's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-26
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 3 (Opus, xhigh; "Session prompts"), `movement-build` merged in first
+- **Next:** step 4 (Opus, high; "Session prompts")
 - **Touches other plans:** PLAN-movement (MV-4 mends two of the brain faults found here; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; step 1 (reports: `docs/plans/simulator/`)
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 and 2 (reports: `docs/plans/simulator/`). The window can be played: `python -m neuro sim` in `sim-build`
 <!-- /status -->
 
 ## Decisions in force
@@ -313,6 +313,16 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   play the recorded copies, so no comparison changes; step 4 replaces the table by the calculation.
 - **Accepted, not as the plan says:** `events.py` is a file of its own; a small `sheet.py` exists since step 1; the tests were written after the code (each of the 61 was then seen failing on a planted fault).
 - **For step 5:** mobs without a walking picture (9 kinds) walk about, as today. **For step 10:** `reset` takes 0.5 to 1.3 ms.
+### Step 2, the window: DONE 2026-12-26 (`docs/plans/simulator/step-2.md`; 76e0056 to 5c31654)
+- **The gate: met, nothing loosened.** (a) six frames: median 0, 0.88-1.85 % of the pixels off by more than 24 (at most 2.5), 48 of 49 bodies at offset 0. (b) p50 1.4-1.9 ms, p99 at most 2.6 ms a picture. (c) 0 of 32,400 pictures over 12 ms.
+  (d) met. The manager ran the simulator's tests itself: green.
+- **The one body off, a slime 1 px too low on Ant Tunnel IV, is the replay's error, not the drawing's** (the manager's check): its stored column stays -697 for two frames and goes on in the third, so it stood in the last third of that pixel, where the floor's
+  line gives the row the game drew; seven neighbouring frames agree with the drawing's rule (the whole pixel below).
+- **The frames "never used" were seen before three corrections were made** (our feet, the card's odd column, the clouds' rounding), so the manager drew twelve more by the same rule, at 1/8, 3/8, 5/8 and 7/8 of each capture (`s2\fresh\`): median 0, 0.26-2.01 %,
+  82 of 83 bodies at offset 0, the last one half under the minimap's window.
+- **Accepted, not as the plan says:** no numbers over the mobs we hit until step 4 calculates them; the punch waits for step 5; `draw/` loads OpenCV to read pictures (the world alone does not).
+- **To watch:** the world cost 0.68-0.89 ms a simulated second on a PC that was not quiet (step 1: 0.63-0.73; step 5 allows 1.3 times step 1's).
+- **For PLAN-tracker:** its place of us is 0.5 to 1 px off sideways and 1 to 2 px under the floor's line, by how each name tag was cut out.
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
