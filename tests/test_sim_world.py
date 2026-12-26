@@ -1196,8 +1196,9 @@ def test_dark_sight_hides_us_until_its_key_again_or_our_first_throw():
     (b,) = [e for e in told(w, "buff")]
     assert w.hidden and w.mp == mp - 43 and 1.17 <= b.t <= 1.31 and b.until == math.inf
     assert 0.85 * walk < w.now.walk < 0.92 * walk                                            # Speed 100 - 13, by the facts' own rule
-    m = simple(w, touch=5) and still(w, 5000.0)
-    m.x = w.body.x
+    w._birth((w.body.x, w.body.y, next(iter(w.kinds)), w.node), 0.0)
+    m = still(w, 0.0)
+    w.sheet.touch = lambda kind, r: 5
     w.run(60.0)
     assert not told(w, "touch") and w.hidden
     w.key(60.0, "hide", True)                                                                # the toggle

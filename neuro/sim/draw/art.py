@@ -27,6 +27,7 @@ from .show import Show
 
 W, H = S.W, S.H                         # the game's window
 EFFECTS = 0.20                          # our own effects' opacity: the user's setting in the game (small numbers are his too)
+HIDDEN = 0.5                            # we while Dark Sight hides us (made up: not compared with the game)
 FADE_S = 0.82                           # a new mob fades in (PLAN-tracker "Step 3b, try 2") ...
 DIE_FADE_S = 0.18                       # ... and a dead one out at its pose's end
 ACT0_S = 0.12                           # a throw's or a buff's first pose after its key (K1: 0.10-0.15)
@@ -380,7 +381,7 @@ class Art:
         act = next((a for a in reversed(show.acts) if a.t + ACT0_S <= t), None)
         if act is not None:
             throw = act.name == "throw"
-            a = SWINGS[zlib.crc32(f"{w.seed}/{act.cast or act.t}".encode()) % 3] if throw else self.buff_pose[act.name]
+            a = SWINGS[zlib.crc32(f"{w.seed}/{act.cast or act.t}".encode()) % 3] if throw else self.buff_pose.get(act.name, "alert2")
             frames, ends = self.pose[a]
             u, shown = t - act.t - ACT0_S, (act.until - act.t) * (SHOWN if throw else 1.0)
             if u < shown:
@@ -410,7 +411,7 @@ class Art:
             q = self.arc[a][way]
             out.append(("s", q[0], X - q[1], Y - q[2], EFFECTS * (1 - arc / 0.2)))
         dark = t - us.hurt_at < R.TOUCH_S and int(t / BLINK_S) % 2
-        out.append(("s", self.dark[sp] if dark else sp, X - ox, Y - oy, 1.0))
+        out.append(("s", self.dark[sp] if dark else sp, X - ox, Y - oy, HIDDEN if show.w.hidden else 1.0))
         for act in show.acts:
             fr = self.buff.get(act.name)
             if fr is not None and 0 <= t - act.t < fr[1][-1]:

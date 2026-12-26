@@ -157,7 +157,7 @@ class Look:
                     self.births.append((e.t + BORN_S + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
             elif e.what == "touch" and e.hit:
                 self.hurt.append((e.t + HP_S, e.lost))
-            elif e.what == "buff" and self.w.sheet.hide is not None and e.name == self.w.sheet.hide[0]:
+            elif e.what == "buff" and e.name not in self.w.sheet.buffs:         # Dark Sight
                 self.icons.append((e.t + ICON_S, True) if e.until else (e.t, False))
         self._read = len(ev)
 
