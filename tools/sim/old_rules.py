@@ -78,6 +78,14 @@ class OldWorld(W.World):
         """A mob that a star in the air will kill is taken again."""
         return False
 
+    def _cast_held(self, t):
+        """A held key casts at a swing's end on the ground alone, or where we land after it, dated back to that end, and takes its mob with no lag."""
+        if "attack" in self.down and self.sheet.holds and self.body.mode == W.STAND and -W.INF < self.swing_until <= t:
+            self._cast(self.swing_until, True)
+
+    def _taken(self, t, held):
+        return t + (0.0 if held else self.lag)
+
     # ---- its stars arrive together, at their share of the swing after the KEY
     def _flies(self, t, key_t, far, swing):
         share, per_px = self.sheet.flight

@@ -8,7 +8,7 @@
     w.reset(seed)                   the same settings from the start again
 
 HOW IT RUNS
-  the grid   every `step` (1/60 s): our body goes on, a mob that comes turns towards us, a held attack key's cast out of a landing. Everything else - a cast, a star's
+  the grid   every `step` (1/60 s): our body goes on, a mob that follows us turns, a held attack key casts off a rope. Everything else - a cast, a star's
              arrival, a potion, a buff's begin and end, a round - is at its own moment (`_later`).
   a throw    its key acts `lag` after the hand (us.takeoff_lag_s): then it is given its mob, and its stars fly.
   a touch    looked for every rules.CONTACT_S while a mob is near, whatever the grid: a graze is shorter than a step of it.
@@ -247,7 +247,7 @@ class World:
                 _, _, what, a = heapq.heappop(todo)
                 if t > self._t:
                     self._move(t)
-                what(self._t, *a)                       # (a cast dated back to the swing's end: what is due by now is done now)
+                what(self._t, *a)                       # (what is due by now is done now)
                 continue
             if t > end:
                 break
@@ -360,9 +360,9 @@ class World:
 
     # ---- a throw --------------------------------------------------------------------------------------------------------
     def _cast_held(self, t: float) -> None:
-        """The attack key still down at a swing's end casts again, dated to that end: at once, or where we land after it."""
-        if "attack" in self.down and self.sheet.holds and self.body.mode == STAND and -INF < self.swing_until <= t:
-            self._cast(self.swing_until, True)
+        """The attack key still down at a swing's end casts again as if it were pressed then, on the ground or in the air (F1); on a rope only when we have left it."""
+        if "attack" in self.down and self.sheet.holds and self.body.mode != ROPE and -INF < self.swing_until <= t:
+            self._cast(t, True)
 
     def _cast(self, t: float, held: bool) -> None:
         swing, s = self.now.swing, self.sheet
@@ -371,9 +371,13 @@ class World:
         self._casts += 1
         self._hold(t, swing, "throw", self._casts)
         self.events.append(E.Cast(t, self._casts, held, self.facing, self.body.x, self.body.y, swing, self.body.mode != STAND, self.node))
-        self._later(t + (0.0 if held else self.lag), self._take, self._casts, t, self.facing, swing, s.stars[self.stack])       # (no key travels for a held one)
+        self._later(self._taken(t, held), self._take, self._casts, t, self.facing, swing, s.stars[self.stack])
         self._later(t + s.mp_lag, self._pay)
         self._stars_gone(s.throws)
+
+    def _taken(self, t: float, held: bool) -> float:
+        """When the game takes the attack key of t. (A swing ends as late in the game as it began: a held key's next cast is no nearer to its hand than a press.)"""
+        return t + self.lag
 
     def _pay(self, t: float) -> None:
         self.mp -= self.sheet.cost

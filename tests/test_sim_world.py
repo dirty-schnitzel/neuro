@@ -561,6 +561,19 @@ def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
     w.run(1.0 + 3.5 * w.now.swing)
     c = told(w, "cast")
     assert [e.held for e in c] == [False, True, True, True] and [e.t for e in c] == pytest.approx([1.0 + k * w.now.swing for k in range(4)])
+    w = world(seed=1)                                                   # each is taken as late after it as a press (docs/game_rules.md F1) ...
+    still(w, 150.0, casts=99)
+    w.safe_until = 1e9
+    w.mobs[next(iter(w.mobs))].follows = False
+    w.key(1.0, "attack", True)
+    w.run(3.0)
+    c = {e.cast: e.t for e in told(w, "cast")}
+    assert len(told(w, "target")) == 3 and all(e.t - c[e.cast] == pytest.approx(w.lag) for e in told(w, "target"))
+    w = world(fill=0)                                                   # ... in the air too: the swing ends before we land
+    w.key(1.0, "attack", True), w.key(1.0 + w.now.swing - 0.2, "jump", True)
+    w.body.put(AIR, w.body.x, w.map.terrain.floors[w.start].y(w.body.x) - 900.0)
+    w.run(1.0 + w.now.swing + 0.05)
+    assert w.body.mode == AIR and [(e.t, e.held, e.air) for e in told(w, "cast")][1] == (pytest.approx(1.0 + w.now.swing), True, True)
     w = world(fill=0)
     r = w.map.terrain.ropes[0]
     w.body.put(ROPE, r.x, (r.top + r.bottom) / 2, node=-1)
