@@ -944,22 +944,28 @@ class World:
         if not hit:
             return
         self.hurt_at = t
-        if was and not self.hp:                         # (today's rule: the run goes on)
+        if was and not self.hp:
             self.events.append(E.Death(t))
-            if self.settings.again_s is not None:
-                return self._die(t)
+            if self._die(t):
+                return
         if self.body.mode != ROPE:                      # B2: it throws us, away from it; off a rope nobody
             self.body.throw(1 if self.body.x >= self.x(m, t) else -1)
             self._takeoff_at, self._copy = -INF, None
 
-    # ---- a death in the window (Settings.again_s) -----------------------------------------------------------------------
-    def _die(self, t: float) -> None:
-        """He lets every key go and lies there; nothing touches him."""
-        self.dead, self.safe_until = t, INF
+    # ---- a death --------------------------------------------------------------------------------------------------------
+    def _die(self, t: float) -> bool:
+        """He lets every key go, loses his buffs and lies there; nothing touches him. The run is over (run.py), or he starts again after Settings.again_s."""
+        self.dead, self.safe_until, self.hidden = t, INF, False
         for role in sorted(self.down):
             self.log.key(t, role, False)
         self.down.clear()
-        self._later(t + self.settings.again_s, self._again)
+        for name in self.running:
+            self.events.append(E.Buff(t, name, None))
+        self.running.clear()
+        self._renew()
+        if self.settings.again_s is not None:
+            self._later(t + self.settings.again_s, self._again)
+        return True
 
     def _again(self, t: float) -> None:
         f = self.map.terrain.floors[self.start]

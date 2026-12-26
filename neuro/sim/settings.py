@@ -89,7 +89,7 @@ class Settings:
     step: float = 1 / 60                                        # s: the world's grid - a held key's cast out of a landing, a mob's turn towards us
     engine: str | None = None                                   # the engine's commit, written by who saves a run
     again_s: float | None = None                                # s: at 0 HP he lies dead this long, then starts again on the first floor (the window's: the user, 2026-12-26);
-    #                                                             None: the run goes on (today's rule; step 5: it ends there)
+    #                                                             None: he lies there, and the run ends (an experiment's)
 
     def __post_init__(self):
         self._check()

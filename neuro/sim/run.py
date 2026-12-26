@@ -12,6 +12,7 @@ WHAT IS READ OF A RUN goes by the names tests/arena_floors.py gave it (PLAN-simu
 lines, events_log, stop, fell, died, late_stop, seconds, mobs, body, graph, reg, brain, motor, cfg, cap, hp, mp, wt, node, picture, let_go."""
 import functools
 import json
+import math
 import subprocess
 from pathlib import Path
 
@@ -57,10 +58,10 @@ class Run:
         self.seconds = 0.0
 
     def run(self, seconds: float | None = None) -> "Run":
-        """On to that time, to the player's own stop, or to a fall out of the map."""
-        p, end = self.player, self.settings.seconds if seconds is None else seconds
+        """On to that time, to the player's own stop, to a death that is the end (Settings.again_s), or to a fall out of the map."""
+        p, end, w, on = self.player, self.settings.seconds if seconds is None else seconds, self.world, self.settings.again_s is not None
         try:
-            while p.n / p.fps < end and p.step():
+            while p.n / p.fps < end and (on or w.dead == math.inf) and p.step():
                 pass
         except Fell as e:
             self.record.fell = f"{e}, the last landing {self.record.landings[-1:]}"

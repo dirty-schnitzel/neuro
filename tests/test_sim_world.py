@@ -512,7 +512,7 @@ def test_a_graze_between_two_steps_of_the_grid_is_a_touch(after, monkeypatch):
     assert t0 - 1e-9 <= e.t <= t0 + R.CONTACT_S + 1e-9 < 21 / 60
 
 
-def test_our_hp_at_0_is_told_and_the_run_goes_on():
+def test_our_hp_at_0_is_told_once():
     w = world(mobs=Mobs(Factors(damage=1000.0)))
     m = still(w, 0.0)
     while not told(w, "death"):
@@ -1088,14 +1088,22 @@ def dead(again):
     return w, m
 
 
-def test_by_default_a_run_goes_on_at_0_hp_as_in_todays_simulator():
-    w, m = dead(None)
-    assert w.us().dead == math.inf
-    n = len(told(w, "touch"))
-    w.run(2.0)
+def test_a_death_is_the_end_he_lies_there_with_no_buff_and_nothing_touches_him():
+    """The user, 2026-12-26; the buffs: v83 (Character.java playerDead)."""
+    w = world(LINE1, "Beeperz", fill=1)
+    w.key(0.0, "buff:Haste", True)
+    w.run(1.0)
+    m, fast = still(w, 5000.0), w.now.walk
+    assert "Haste" in w.running
+    w.hp, w.sheet.touch = 1, lambda kind, r: 5
+    w.key(1.0, "right", True)
+    w._touch(w.t, m)
+    (d,) = told(w, "death")
+    assert w.us().dead == d.t and w.hp == 0 and not w.down and not w.running and w.now.walk < fast and told(w, "buff")[-1].until is None
     m.x, m.since, m.v, m.phase, m.until, m.follows, w._near_at = w.body.x, w.t, 0.0, W.WALK, 1e9, False, 0.0
-    w.run(6.0)
-    assert len(told(w, "touch")) > n and not told(w, "back") and w.hp == 0
+    w.key(2.0, "attack", True)
+    w.run(200.0)
+    assert len(told(w, "touch")) == 1 and not told(w, "back") and w.hp == 0 and not told(w, "cast") and w.us().dead == d.t
 
 
 def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_everything_full():

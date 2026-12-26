@@ -72,6 +72,10 @@ class OldWorld(W.World):
         self.star_moments = star_moments
         super().__init__(settings, luck, sheet or Old(c.profile, c.buffs))
 
+    def _die(self, t):
+        """At 0 HP the run goes on."""
+        return self.settings.again_s is not None and super()._die(t)
+
     def _kind(self, k, file):
         """Every kind walks, one of speed 0 at 60 px/s; every body lies as long."""
         q = super()._kind(k, file)

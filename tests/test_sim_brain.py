@@ -353,3 +353,14 @@ def test_the_door_is_the_live_hunts_own():
     from neuro.runtime import door, hunt_utility
     from neuro.sim.players import brain
     assert brain.Door is door.Door is hunt_utility.Door and brain.Expected is door.Expected is hunt_utility.Expected and hunt_utility.Hands is door.Hands
+
+
+def test_a_death_is_counted_and_ends_the_run():
+    """The user, 2026-12-26."""
+    from neuro.sim.run import Run
+    from neuro.sim.settings import Factors, Mobs
+    r = Run(Settings(10005063, Character("recorded/Beeperz-2026-12-22", {"potions": {"hp": ["Meat", 0]}}), mobs=Mobs(Factors(damage=20.0)), seed=1, player=Player("brain", {})))
+    r.run(120.0)
+    r.close()
+    assert r.died is not None and r.stop is None
+    assert r.died <= r.seconds <= r.died + 0.1 and sum(e.what == "death" for e in r.world.events) == 1

@@ -316,6 +316,11 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   character blinks darker; the "alert" pose stays 5 s. Checked before the touch test (`Stage.cpp:180`).
 - CO: no timer of its own found for touch damage. Ours: **missing**.
 
+### B3b. Our death, in the simulator
+- At 0 HP he lies there, every buff is gone (CO `client/Character.java` `playerDead`: `cancelAllBuffs`) and nothing touches him. **In an experiment the death is counted and the run
+  ends there; in the window he starts again on the first floor** with everything full (the user, 2026-12-26: "accepted"; after 5 s, and nothing touches him for 2 s: made up). The EXP a
+  death costs (LUK lowers it, MW without a number): **NOT FOUND**.
+
 ### B4. A mob's own attacks (attack1.., skill1..)
 - **HC: not implemented** - its `Mob.cpp` has stand, move, jump, hit, die only; `attack` / `skill` animations are
   never loaded.
