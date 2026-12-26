@@ -204,7 +204,8 @@ def search(L, xs, ys, tag, bodies, rng, tpl, S=56, top=8):
     """All the candidates' evidence on one look, places in crop pixels:
       T    the tag's visible part by correlation: (x, y, r, share of its pixels visible, the best r more than 10 px away)
       Tb   the body asked at T: (score, x, y, inf, seen, absent, which)
-      B    the body alone, its best 5 places: [(the same + the tag asked within 2 px of it: r, share visible, x, y)]
+      B    the body alone, its best 5 places: [(the same + the tag asked within 2 px of it: r, share visible, x, y; by its law at
+           the body's own place: inf, seen, absent)]
       N    today's reader (the whole tag) at the same places: (x, y, r)
       F    the tag by its drawing law: (x, y, inf, seen, absent)"""
     out, h = {}, tag.h
@@ -247,7 +248,8 @@ def search(L, xs, ys, tag, bodies, rng, tpl, S=56, top=8):
         near = [(float(at(r, np.array([c[1] + dx - tag.w // 2]), np.array([c[2] + dy]), -1)[0]), c[1] + dx, c[2] + dy)
                 for dx in range(-2, 3) for dy in range(-2, 3)]
         m = max(near)
-        got.append((*c, m[0], float(at(n, np.array([m[1] - tag.w // 2]), np.array([m[2]]), 0)[0]), m[1], m[2]))
+        law = count(L, np.array([c[1]]), np.array([c[2]]), tdx, tdy, tv, tb)
+        got.append((*c, m[0], float(at(n, np.array([m[1] - tag.w // 2]), np.array([m[2]]), 0)[0]), m[1], m[2], *(int(a[0]) for a in law)))
     out["B"] = sorted(got, key=lambda q: -q[0])
     return out
 
@@ -382,9 +384,10 @@ def run(s, part, parts):
         L.fl = (L.known & ~L.hid).astype(np.uint8) | (L.shows.astype(np.uint8) << 1)
         px, py = X.HOLE[2], X.HOLE[3]
         want, sure = None, False
-        if path and r["t"] - path[-1][0] < 0.12:                  # tracking: where our motion puts us now
+        if path and r["t"] - path[-1][0] < 0.25:                  # tracking: where our motion puts us now
             want, sure = ahead(path, r["t"]), True
-            w = (np.abs(px + gx - (want[0] - C[0] - ox)) <= 18) & (np.abs(py + gy - (want[1] - C[1] - oy)) <= 26)
+            u = r["t"] - path[-1][0]
+            w = (np.abs(px + gx - (want[0] - C[0] - ox)) <= 14 + 120 * u) & (np.abs(py + gy - (want[1] - C[1] - oy)) <= 18 + 240 * u)
             if w.sum() < 400:
                 w[:] = True
         else:
@@ -392,7 +395,7 @@ def run(s, part, parts):
         res = to_map(search(L, px + gx[w], py + gy[w], tag, bodies, rng, tpl), ox + C[0], oy + C[1])
         z = decide(res, want, sure)
         if z is not None:
-            path = [p for p in path if r["t"] - p[0] < 0.15] + [(r["t"], z[0], z[1])]
+            path = [p for p in path if r["t"] - p[0] < 0.3] + [(r["t"], z[0], z[1])]
         out.append((k, len(bodies), int(w.sum()), res, want, z))
     (H.OUT / "try" / f"{s}_{part}.pkl").write_bytes(pickle.dumps(out))
     print(s, part, len(out), "hole looks", f"{time.perf_counter() - t0:.0f} s", flush=True)
@@ -403,18 +406,19 @@ def to_map(res, x, y):
     if res.get("Tb"):
         v = res["Tb"]
         out["Tb"] = (v[0], v[1] + x, v[2] + y, *v[3:])
-    out["B"] = [(*(v[0], v[1] + x, v[2] + y), *v[3:9], v[9] + x, v[10] + y) for v in res.get("B") or []]
+    out["B"] = [(*(v[0], v[1] + x, v[2] + y), *v[3:9], v[9] + x, v[10] + y, *v[11:]) for v in res.get("B") or []]
     return out
 
 
-R_ALONE, R_BOTH, SHARE, SEEN, NEAR = 0.6, 0.3, 0.8, 500, 14.0
+R_ALONE, R_BOTH, SHARE, SEEN, NEAR, BARE = 0.6, 0.3, 0.8, 500, 14.0, 0.2
 
 
 def decide(q, want=None, sure=False):
     """the evidence of `search` -> our place (x, y, how) or None. `want`: where our motion puts us by now; `sure`: from looks just before
     this one. THE TAG: its visible part correlates (R_ALONE), wherever in the window. BOTH: the body at one of its best places and what is
-    visible of the tag there agree. BODY: none of the tag can be seen at the body's place (under 12 %): only where our motion puts us."""
-    T, near = q["T"], lambda x, y: want is None or max(abs(x - want[0]), abs(y - want[1])) <= NEAR             # noqa: E731
+    visible of the tag there agree. BODY: only where our motion puts us (NEAR), and only where the tag CAN be hidden: next to none of its
+    place can be seen, or something that moves covers it - where the bare scenery shows in the tag's box (BARE) there is no tag."""
+    T = q["T"]
     if T[2] >= R_ALONE:
         return (T[0], T[1], "tag")
     ok = [b for b in q.get("B") or [] if b[4] >= SEEN and b[4] / max(1, b[3]) >= SHARE and b[0] >= 0.75 * q["B"][0][0]]
@@ -422,9 +426,10 @@ def decide(q, want=None, sure=False):
     if both:
         b = max(both, key=lambda b: b[7])
         return (b[9], b[10], "both")
-    alone = [b for b in ok if b[8] < 0.12 and near(b[1], b[2])] if sure else []
+    off = lambda b: max(abs(b[1] - want[0]), abs(b[2] - want[1]))                    # noqa: E731
+    alone = [b for b in ok if off(b) <= NEAR and (b[8] < 0.12 or b[13] <= max(60, BARE * b[11]))] if sure else []
     if alone:
-        b = min(alone, key=lambda b: max(abs(b[1] - want[0]), abs(b[2] - want[1])))
+        b = min(alone, key=off)
         return (b[1], b[2], "body")
     return None
 

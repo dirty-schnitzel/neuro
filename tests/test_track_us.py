@@ -341,3 +341,23 @@ def test_hp_mp_exp_held_while_unreadable(graph):
     us.update(at(0.1, 1000, 197.5))
     s = us.state()
     assert s["hp"] == [500, 600] and s["mp"] == [100, 120] and s["exp"] == 1234
+
+
+def test_a_place_by_the_visible_part_of_our_tag_is_our_place(graph):
+    """FrameFacts.tag_part (perception/ourselves.py): the tag not read whole, its place known from what is visible of it and of us."""
+    us = Us(graph)
+    run(us, [(i * 0.04, 1000 + i * 5, 198.5) for i in range(5)])
+    f = at(0.2, 1025, 198.5, tag=None, tags=[(97, 300, 90, 19)])          # (a wider box beside it: another's)
+    f.tag_part = (*TAG, 0.71, "tag")
+    us.update(f)
+    s = us.state()
+    assert s["seen"] and s["src"] == "part" and s["x"] == 1025 and s["node"] == 273 and s["vx"] == pytest.approx(125, abs=1)
+    assert us.near is None and us.box == (*TAG, None)
+
+
+def test_the_exact_tag_goes_before_its_visible_part(graph):
+    us = Us(graph)
+    f = at(0.0, 1004, 197.5)
+    f.tag_part = (500, 300, 74, 17, 0.7, "body")
+    us.update(f)
+    assert us.state()["src"] == "tag" and us.state()["x"] == 1004

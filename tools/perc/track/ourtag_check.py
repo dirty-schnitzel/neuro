@@ -3,8 +3,10 @@ perceiver's (me_map): the body model's false flags with each, and the tag-list s
 shadow_check_ourtag.py (F:/dev/maple-corpus/work/movement-plan/review/shadow-check/, which stays as it is); the judge is
 the movement plan's own (tools/nav/mv_g_eval.judge, mv_g2_better's corrections abce), at 30 looks a second.
 
-    python tools/perc/track/ourtag_check.py [N5 K1 K2 K3 K4] [--base REV] [--out DIR]
+    python tools/perc/track/ourtag_check.py [N5 K1 K2 K3 K4 H2 B1] [--base REV] [--out DIR] [--real]
         the captures side by side, 4 processes at most, at idle priority: ~40 s for the five
+        --real: + the finder fed the tag and `tag_part` hidden_replay.py's run of the real perceiver gave (30 looks a second)
+        (H2 = 20261224_094232_card#0, B1 = 20261226_104310_card#0: the bot's play)
 
 A FALSE FLAG: the body model and the place more than 10 px apart on two looks running, with nothing real behind it.
 A LIST SIGHTING is graded where the model can be trusted: the next exact sighting of our tag within 0.3 s agrees with it
@@ -38,7 +40,7 @@ def base_module(rev):
     return m
 
 
-def one(s, rev, out):
+def one(s, rev, out, real=False):
     k = ctypes.windll.kernel32
     k.GetCurrentProcess.restype = ctypes.c_void_p
     k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x40)
@@ -49,10 +51,16 @@ def one(s, rev, out):
     from mv_g2_lib import I, V, track
     from neuro.config import Track
     from neuro.track.us import OurTag, Place
+    I.CARD.setdefault("B1", "20261226_104310_card#0")
     I.register(s)
     tr, ev = track(s)
     B.apply("abce")
     finders = {"new": OurTag(Track()), "base": base_module(rev).OurTag(Track()), "new30": OurTag(Track())}
+    given = {}
+    if real:
+        import hidden_replay
+        given = {q[0]: q for q in hidden_replay.load(s)}
+        finders["real30"] = OurTag(Track())
     me = {n: [] for n in finders}
     src = {n: [] for n in finders}
     boxes, rows = [], []
@@ -62,10 +70,13 @@ def one(s, rev, out):
             fa = types.SimpleNamespace(t=r["t"], scene_cam=C, tag=r["facts"].get("tag"), tags=r["facts"].get("tags"))
             rows.append((r["t"], r["frame"], C, fa.tag, fa.tags))
             for n, ot in finders.items():
-                if n == "new30" and len(rows) % 2 == 0:             # it looks at the frames the judge looks at
+                if n.endswith("30") and len(rows) % 2 == 0:         # it looks at the frames the judge looks at
                     src[n].append("")
                     me[n].append((np.nan, np.nan))
                     continue
+                if n == "real30":
+                    q = given.get(len(rows) - 1)
+                    fa = types.SimpleNamespace(t=r["t"], scene_cam=C, tag=q and q[1], tag_part=q and q[2], tags=r["facts"].get("tags"))
                 b = ot.find(fa)
                 src[n].append(ot.src or "")
                 me[n].append((b[0] + b[2] / 2 + C[0], b[1] - 1 + C[1]) if b is not None and C is not None
@@ -86,7 +97,7 @@ def one(s, rev, out):
 
     flags("the perceiver's place")
     placed = {}
-    for n in ("base", "new", "new30"):
+    for n in ("base", "new", "new30", *(["real30"] if real else [])):
         extra = np.isfinite(me[n][:, 0]) & ~seen0
         shift = np.nanmedian((me[n] - keep[0])[np.isfinite(me[n][:, 0]) & seen0], axis=0)
         pl, node, m2 = keep[1].copy(), keep[2].copy(), keep[0].copy()
@@ -102,11 +113,11 @@ def one(s, rev, out):
             ok = P.update(t, None if np.isnan(m2[i, 0]) else tuple(m2[i]), held, keys_known=True)
             pl[i], node[i] = (P.place, P.node) if ok else (-1, node[i - 1] if i else 0)
         tr.me, tr.place, tr.node = m2, pl, node
-        flags(f"the tracker's place, {dict(new='new', new30='new, fed 30 a second').get(n, rev)}")
+        flags(f"the tracker's place, {dict(new='new', new30='new, fed 30 a second', real30='the real perceiver').get(n, rev)}")
         tr.me, tr.place, tr.node = keep
         placed[n] = (m2, extra)
         runs = int((np.diff(np.r_[0, extra.astype(int)]) == 1).sum())
-        looks = slice(None, None, 2 if n == "new30" else 1)
+        looks = slice(None, None, 2 if n.endswith("30") else 1)
         say.append(f"      sees us {np.isfinite(me[n][looks, 0]).mean():.4f}; by the tag list alone {extra.sum()} frames in "
                    f"{runs} runs")
     # every list sighting against the model carried through the hole
@@ -165,17 +176,18 @@ def main():
     p.add_argument("caps", nargs="*", default=["N5", "K1", "K2", "K3", "K4"])
     p.add_argument("--base", default="93f5f06")
     p.add_argument("--out", default="")
+    p.add_argument("--real", action="store_true")
     p.add_argument("--one", action="store_true", help="in this process (what the parallel run starts)")
     a = p.parse_args()
     if a.one:
         sys.argv = sys.argv[:1]
-        return one(a.caps[0], a.base, a.out)
+        return one(a.caps[0], a.base, a.out, a.real)
     todo, live, bad = list(a.caps), [], 0
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONDONTWRITEBYTECODE="1")
     while todo or live:
         while todo and len(live) < 4:
             live.append(subprocess.Popen([sys.executable, __file__, todo.pop(0), "--one", "--base", a.base,
-                                          "--out", a.out], cwd=ROOT, env=env))
+                                          "--out", a.out, *(["--real"] if a.real else [])], cwd=ROOT, env=env))
         p = live.pop(0)
         bad += p.wait() != 0
     sys.exit(bad)
