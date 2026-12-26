@@ -212,8 +212,8 @@ class Rest(Goal):
     def _price(self, s) -> None:
         """One place's way a look: the one asked for longest ago - in the air from the floor under us."""
         todo = self._open()
-        if not todo or s.place not in ("stand", "air") or not s.seen or s.x is None:
-            return
+        if not todo or s.place not in ("stand", "air") or not s.seen or s.x is None or s.floor not in self.combat.where.ways.map.floors:
+            return                              # (the last: in the air off a rope, no floor known below)
         i = min(todo, key=lambda i: self.secs.get(i, (-INF,))[0])
         p = self.places[i]
         at = (p.lo + p.hi) / 2 if p.node < 0 else min(max(s.x, p.lo), p.hi)

@@ -1435,7 +1435,8 @@ class Combat(Goal):
         """The walk goes on through the last kill (the module's text): the walk key to the next place goes down now."""
         c = self.cfg
         if (not c.walk_on or not self.live or self.where is None or s.view is None or not s.seen or s.x is None
-                or s.floor is None or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
+                or s.floor not in self.where.ways.map.floors    # (off a rope with no floor known below: the rope's number)
+                or s.place not in ("stand", "air") or not s.free_at - c.walk_on_s <= s.now < s.free_at
                 or self.step is not None or self.approach is not None or self.hold_planned > self.hold_done
                 or self.way is not None
                 or any(isinstance(a, (Play, Walk, Go, Keep)) for a in acts)

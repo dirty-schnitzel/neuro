@@ -352,6 +352,20 @@ def test_no_walk_on_into_a_mob_nor_near_the_floors_end():
     assert not any(side < 0 for _, side in walks)
 
 
+def test_the_walk_through_the_last_kill_waits_while_the_floor_under_us_is_not_known():
+    """In the air off a rope with no floor below that the tracker can name, "the floor" is the rope's own number (the simulator, Ant Tunnel IV: KeyError -6, 4 of
+    540 hunts): nothing is walked to until we know what we stand on."""
+    r, walks, _ = last_kill([(2, 3, 100)], x=50, until=0.4, ropes=((600, 420, 580),))
+    asked = r.c.stats["where: asked in a swing"]
+    assert asked == 1 and r.c.next[2] == -1 and not walks       # (the place is chosen, the walk to it is held back: our floor ends close by)
+    for _ in range(3):
+        r.tick(-1, 600, [(2, 3, 100)], place="air", y=585.0)
+        assert r.s.floor == -1 and r.s.now < r.free and not any(isinstance(a, Walk) for a in r.acts)
+    assert r.c.stats["where: asked in a swing"] == asked
+    r.tick(1, 600, [(2, 3, 100)])
+    assert r.s.now < r.free and r.gone()                        # (on the ground again: the way itself)
+
+
 def test_with_no_place_worth_going_to_nothing_is_walked_to():
     r, walks, ways = last_kill([], area=frozenset({1}), first=100)
     assert walks == [] and not ways
