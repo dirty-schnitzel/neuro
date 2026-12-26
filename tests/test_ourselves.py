@@ -272,14 +272,18 @@ def test_learning_slows_down_when_there_is_nothing_new():
 
 def test_what_we_look_like_is_learned_at_the_start_then_a_look_every_few_seconds():
     """Our gear does not change in a hunt: after the first `learn_first` looks (the first minute of play) only what comes late is still learned,
-    the first ladder in minute three. Counted in looks learned from: a start behind the grass uses none of them up."""
-    o, t, x = known()
-    late = o.c.learn_s[2]
-    assert late >= 2 and o.law.n < o.c.learn_first
-    t += 300                                               # five minutes unseen: still at the start
-    o.learn(view(draw(x, 500)), t, tag_at(x, 500), C)
-    assert o.next_t - t < 1
-    o.law.n = o.c.learn_first
+    the first ladder in minute three. Counted in looks learned from, each at another place: a start behind the grass uses none of them up, and
+    neither does standing about (K1 and K2, a minute's pause: all of them went to one pose, the others were not known for minutes)."""
+    (o, t, _), x = known(), 560
+    late, v = o.c.learn_s[2], view(draw(x, 500))
+    assert late >= 2 and 10 < o.places < o.c.learn_first
+    was, t = o.places, t + 300                             # five minutes unseen: still at the start
+    for i in range(o.c.learn_first + 1):                   # ... two minutes on one spot
+        o.learn(v, t, tag_at(x, 500), C)
+        assert o.next_t - t < 1
+        t = o.next_t
+    assert o.places == was + 1
+    o.places = o.c.learn_first
     for body, x in ((STAND, 700), (OTHER, 740), (OTHER, 780), (OTHER, 820)):     # (a new pose is no hurry either)
         t = o.next_t
         o.learn(view(draw(x, 500, body)), t, tag_at(x, 500), C)
