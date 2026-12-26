@@ -69,7 +69,7 @@ class Kind:
         self.id, self.flies = i, bool(frames.get("fly"))
         self.hops = hop and bool(frames.get("jump")) and not self.flies
         self.left, self.top, self.right = self.box = float(left), float(top), float(right)      # its body round its feet
-        self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed, f.hp
+        self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed if self.flies or frames.get("move") else 0.0, f.hp          # (C2: one with no picture of walking stands)
         self.exp, self.damage_x = round(int(info.get("exp") or 0) * f.exp), f.damage
         self.lies_s = sum(int(q.get("delay") or 0) for q in frames.get("die1") or [{"delay": 500}]) / 1000      # D4: its body is there as long as it dies
 
@@ -83,6 +83,7 @@ class Map:
         self.terrain = Terrain(g)
         floors = self.terrain.floors
         self.points = [(float(x), float(y), int(k), int(n)) for x, y, k, n in zip(g.spawn_x, g.spawn_y, g.spawn_kind, g.spawn_node) if int(n) in floors]
+        self.timed = {i: s for i, s in enumerate(int(s) for s, n in zip(g.spawn_time, g.spawn_node) if int(n) in floors) if s}      # point -> its own seconds; under 0: once only
         fh = m["footholds"]
         self.capacity = R.capacity(fh.values() if isinstance(fh, dict) else fh, float(m.get("mobRate") or 1.0))
         n = Counter(int(n) for n in g.spawn_node)
@@ -106,12 +107,12 @@ class Mob:
     """x, since: where its present leg began; v: its speed on it (px/s, + = right); until: when it ends; phase: what it does.
     way: its walk's direction (None: it has not decided yet), walk_until: how long the walk lasts, also past a floor's end or a hit; heading: the way it went before it was hit, 0: it stood;
     hop_at: when it hops next.
-    follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
+    point: the spawn point with a time of its own it is from. follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
     hp: what it has left of hp_max (under 0: it falls at its cast's last star), due: what the stars in the air will take, was: before the last cast that hit it, struck: the casts that hit it,
     by: the last of them.
     up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
-    __slots__ = ("id", "kind", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
+    __slots__ = ("id", "kind", "point", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
                  "hp", "hp_max", "due", "was", "struck", "by", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
 
 
@@ -179,16 +180,22 @@ class World:
         self.settings, self._make_luck, self.step = s, luck, s.step
         self.map = m = map_of(s.map)
         self.sheet = sheet or (Sheet(c.profile, c.changes, c.buffs) if c.changes else sheet_of(c.profile, tuple(c.buffs)))
-        self.kinds = {k: Kind(k, f, s.mobs.of(k), s.mobs.hop) for k, f in m.files.items()}
+        self.kinds = {k: self._kind(k, f) for k, f in m.files.items()}
+        self.timed = self._timed()
         self.fill = s.fill if s.fill is not None else round(m.capacity * s.spawning.capacity)
         self.start = m.start if s.start is None else s.start
         if self.start not in m.terrain.floors:
             raise ValueError(f"start = {self.start}: no floor of map {s.map}")
         self.lag = self.sheet.key_lag if s.delays.hand is None else s.delays.hand
-
         self._rise = RISE + (R.HOP_PX_S if any(k.hops for k in self.kinds.values()) else 0.0)
         self.legs = _legs()
         self.reset(s.seed)
+
+    def _kind(self, k: int, file: dict) -> Kind:
+        return Kind(k, file, self.settings.mobs.of(k), self.settings.mobs.hop)
+
+    def _timed(self) -> dict:
+        return self.map.timed
 
     def reset(self, seed: int) -> "World":
         self.seed, self.luck = seed, self._make_luck(seed)
@@ -555,8 +562,8 @@ class World:
         x, up, y = self.x(m, t), self._up(m, t), self.y(m, t)
         if m.phase in (WALK, HOP, COME):
             m.heading = (m.v > 0) - (m.v < 0)
-        if m.kind.flies:                                # it only hangs where it is
-            m.drift, m.still_y = m.v if m.phase == FLY else m.drift, y
+        if m.kind.flies or not m.kind.v:                # it only hangs, or stands, where it is
+            m.drift, m.still_y, m.up = m.v if m.phase == FLY else m.drift, y, up
             m.v, m.phase, m.until = 0.0, HELD, t + R.HELD_S
         else:
             m.up = up
@@ -567,7 +574,7 @@ class World:
 
     def _after_us(self, m: Mob, t: float) -> None:
         """It will follow us when its hold is over. (How a flying kind does: NOT FOUND, D2.)"""
-        if self.settings.mobs.follow and not m.kind.flies:
+        if self.settings.mobs.follow and m.kind.v and not m.kind.flies:
             m.follows, m.may_turn, m.turn_at = True, None, t + R.HELD_S
             self._come_at = min(self._come_at, m.turn_at)
             if m not in self._comers:
@@ -578,9 +585,13 @@ class World:
         m.x, m.since, m.v, m.until, m.phase, m.died = x, t, 0.0, INF, DYING, t
         self._note(m, t)
         self.exp += m.kind.exp
-        self.live, self._died_since = self.live - 1, self._died_since + 1
         self.events.append(E.Kill(t, cast, m.id, m.kind.id, m.kind.exp, m.struck))
         self._later(t + m.kind.lies_s, self._gone, m.id)
+        if m.point is not None:                         # its point's own time, and then the next look at the map
+            if self.timed[m.point] > 0:
+                self._later(t + self.timed[m.point] + self.settings.spawning.round_s * self._wait_luck.random(), self._timed_birth, m.point)
+            return
+        self.live, self._died_since = self.live - 1, self._died_since + 1
         if self._waiting:                               # the full map's round waited for this death
             self._waiting = False
             self._later(t + R.WAIT_S * self._wait_luck.random(), self._round)
@@ -655,9 +666,12 @@ class World:
 
     # ---- the mobs: spawning ---------------------------------------------------------------------------------------------
     def _round(self, t: float, late: float = 0.0) -> None:
-        """New mobs on points drawn at random among the free ones, up to the fill; then the next round (E2)."""
-        order = list(range(len(self.map.points)))
+        """New mobs on points drawn at random among the free ones, up to the fill; then the next round (E2). When we come the points with a time of their own have theirs too (E4)."""
+        order = [i for i in range(len(self.map.points)) if i not in self.timed]
         self._points_luck.shuffle(order)
+        if t == 0:
+            for i in self.timed:
+                self._timed_birth(t, i)
         for i in order:
             if self.live >= self.fill:
                 break
@@ -678,6 +692,12 @@ class World:
         far = self.settings.spawning.block_px
         return any(m.kind.id == kind and abs(self.x(m, t) - x) <= far and abs(self.y(m, t) - y) <= far for m in self.mobs.values())
 
+    def _timed_birth(self, t: float, i: int) -> None:
+        """A point with its own time (E1): beside the fill, and by itself."""
+        self._birth(self.map.points[i], t)
+        self.mobs[self._next_id - 1].point = i
+        self.live -= 1
+
     def _birth(self, point: tuple, t: float) -> None:
         x, y, kind, node = point
         m, k = Mob(), self.kinds[kind]
@@ -689,6 +709,7 @@ class World:
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
         m.way, m.walk_until, m.heading, m.drift, m.hop_at = None, 0.0, 0, 0.0, INF
+        m.point = None
         m.follows, m.turn_at, m.towards, m.may_turn, m.back, m.left, m.gives_up = False, INF, False, None, 0.0, None, 0.0
         m.home_y, m.still_y, m.up, m.fell = y, y, 0.0, None
         m.born, m.solid, m.hit_at, m.died = t, t + self.FADES_S if t > 0 else t, -INF, INF           # (the ones that were there when we came are)

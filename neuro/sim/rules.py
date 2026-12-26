@@ -33,9 +33,9 @@ FLY_PX, FLY_S, BOB_PX = 150.0, (0.6, 3.0), 30.0      # a flying kind drifts this
 
 
 def mob_speed(info: dict, flies: bool) -> float:
-    """C1. (A kind of speed 0 walks at 60 px/s, and one with no walk picture walks: as in today's simulator.)"""
+    """C1."""
     v = ((info.get("flySpeed") or 0) + 100) * 1.25 if flies else ((info.get("speed") or 0) + 100) * 0.625
-    return v * MOB_SPEED_X or 60.0
+    return v * MOB_SPEED_X
 
 
 def drawn_length(table, u: float) -> float:

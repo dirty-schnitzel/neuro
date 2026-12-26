@@ -527,6 +527,8 @@ servers of its family, not Classic World's.
 - `mobTime` > 0 (MW): death + `mobTime` **seconds**, at the first round after it (a 300 s boss ~304 s on average).
   `mobTime` < 0 (CO; MW silent): spawned once when the map loads, never again. (v83, replaced: CO frees a
   `mobTime` 0 point after the mob's `die1` length, `SpawnPoint.java:89-96`, and has no distance rule.)
+  In the simulator (PLAN-simulator step 5): a point with its own time has its mob when we come, a new one at a moment drawn in the round after death + `mobTime`, and
+  under 0 never again; it stands beside the map's fill. **NOT FOUND:** whether such a mob takes one of the capacity's places. None of our recordings has one.
 - Not looked into: on one point the time between two spawns seen p10 / p50 / p90 7.1 / 120.5 / 655 s, min 0.47 s.
 - Fields: map.json mobs `mobTime`, `footholdId`, `flip`, `hidden`, `x`, `y`, `spriteY`.
 

@@ -71,8 +71,16 @@ class OldWorld(W.World):
         c = settings.character
         self.star_moments = star_moments
         super().__init__(settings, luck, sheet or Old(c.profile, c.buffs))
-        for k in self.kinds.values():
-            k.lies_s = self.GONE_S
+
+    def _kind(self, k, file):
+        """Every kind walks, one of speed 0 at 60 px/s; every body lies as long."""
+        q = super()._kind(k, file)
+        q.v, q.lies_s = (R.mob_speed(file.get("info") or {}, q.flies) or 60.0) * self.settings.mobs.of(k).speed, self.GONE_S
+        return q
+
+    def _timed(self):
+        """Every spawn point is like the others."""
+        return {}
 
     def _doomed(self, m):
         """A mob that a star in the air will kill is taken again."""

@@ -1247,3 +1247,60 @@ def test_dark_sight_on_a_rope_not_in_the_air_nor_without_its_mp():
     w.key(0.1, "hide", True)
     w.run(1.0)
     assert not w.hidden
+
+
+# ---- points with a time of their own, kinds that cannot walk -----------------------------------------------------------------
+PIG_BEACH, KING_CLANG = 10000021, 700010
+
+
+def test_a_point_with_a_time_of_its_own_gives_its_mob_when_that_is_over():
+    """docs/game_rules.md E1: death + its seconds, at the map's next look; beside the fill. Under 0: once only."""
+    m = W.map_of(PIG_BEACH)
+    assert [m.graph.spawn_time[i] for i in range(len(m.graph.spawn_time)) if m.graph.spawn_time[i]] and set(m.timed.values()) == {3600}
+    late = []
+    for seed in range(1, 9):
+        w = world(PIG_BEACH, seed=seed, fill=5)
+        w.safe_until = 1e9
+        w.timed = {i: 60 for i in w.timed}
+        (i,), own = w.timed, [q for q in w.mobs.values() if q.point is not None]
+        assert len(own) == 1 and w.live == 5 and len(w.mobs) == 6 and own[0].kind.id == m.points[i][2]
+        w.run(1.0)
+        own[0].hp = 1
+        star(w, own[0])
+        assert w.live == 5 and told(w, "kill")
+        w.run(1.0 + 59.9)
+        assert not [q for q in w.mobs.values() if q.point is not None]
+        w.run(1.0 + 60 + R.ROUND_S + 0.1)
+        (new,) = [q for q in w.mobs.values() if q.point is not None]
+        late.append(new.born - 61.0)
+        assert (new.x, new.kind.id) == (pytest.approx(m.points[i][0], abs=200), m.points[i][2]) and w.live <= 5
+    assert min(late) >= 0 and max(late) <= R.ROUND_S and max(late) - min(late) > 2
+    w = world(PIG_BEACH, fill=5)
+    w.timed = {i: -1 for i in w.timed}
+    q = next(q for q in w.mobs.values() if q.point is not None)
+    q.hp = 1
+    star(w, q)
+    w.run(200.0)
+    assert not [q for q in w.mobs.values() if q.point is not None]
+    assert not any(W.map_of(i).timed for i in (HG2, LINE1, ANT4))
+
+
+def test_a_kind_with_no_picture_of_walking_stands_and_is_not_thrown_back():
+    """C2, D1."""
+    f = json.loads((W.ASSETS / "mobs" / str(KING_CLANG) / "mob.json").read_text(encoding="utf-8"))
+    k = W.Kind(KING_CLANG, f, Factors(speed=2.0), True)
+    assert k.v == 0 and W.Kind(6, json.loads((W.ASSETS / "mobs" / "6" / "mob.json").read_text(encoding="utf-8")), Factors(), True).v > 0
+    w = world(seed=1)
+    m = still(w, 150.0)
+    x, m.kind, m.way, m.until, m.walk_until, w.safe_until = m.x, k, None, 0.0, 0.0, 1e9
+    seen = set()
+    for i in range(1, 900):
+        w.run(i / 30)
+        assert w.x(m, w.t) == x
+        seen.add(w.state().mobs[0].does)
+    assert seen == {"stand"}
+    star(w, m)
+    w.run(w.t + 0.3)
+    assert w.x(m, w.t) == x and w.state().mobs[0].state == "hit" and not m.follows
+    w.run(w.t + 3.0)
+    assert w.x(m, w.t) == x and w.state().mobs[0].does == "stand"
