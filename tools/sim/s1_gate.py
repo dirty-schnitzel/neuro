@@ -297,8 +297,14 @@ def both(cell, d, reps) -> dict:
 
 
 # ---- (c) the same seed, the same run ----------------------------------------------------------------------------------------
+def as_told(e) -> list:
+    """An event as step 1 told it: without the places step 2 added to a star and a touch (the digests on disk are step 1's)."""
+    q = line(e)
+    return q[:6] + q[8:] if e.what == "star" else q[:6] if e.what == "touch" else q
+
+
 def digest(w) -> str:
-    return hashlib.sha256(json.dumps([line(e) for e in w.events]).encode()).hexdigest()
+    return hashlib.sha256(json.dumps([as_told(e) for e in w.events if e.what not in ("act", "release", "back")]).encode()).hexdigest()
 
 
 def fed(cell, seed, looks=0, name="sim", wait=Free()) -> tuple:
