@@ -395,6 +395,28 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 
 **The user's words asked for:** 1. (c) as a formula without a staying term. 2. The touch price: fitted anew with the formula, but kept at 4.8 if the touches a kill in the one-floor simulator (0.972 / 0.216 / 0.218) rise by more than a tenth (recommended); or 4.8 as decided. 3. (d) as drawn acts. 4. The two live rows changed, and the open-loop row added. 5. The turning's mend, which gives up some shots.
 
+**3. THE BUILD (2026-12-26; 11e75e5, 2301ad0, and the mover's mend after them). Tests first, each seen failing; the whole suite in four parts: every test passed (`test_runner.py`'s timing test, failed under load, passed run alone).**
+- **(c)** `style.py` (`habit`: the formula), `tools/brain/shot_habit.py kills | fit | behind | grade`; the counted table and `replay_combat.py fit` are gone. The step away's habit fitted again on it (0.24 -> 0.29). **The choice of a PLACE keeps the tau and kappa it was fitted and passed with** (`choice.where`: 4.0, 0.967): it read the shots' two numbers, and the refit would have moved it too.
+- **(d)** `brain/utility/idle.py`, `Where.change`, `tools/brain/idle_fit.py`. On the marks only, and the answer's delay only after half a second with nothing to do: put on every such moment, it held up shots while roaming.
+- **The turning:** `Combat._behind`; the rates 65.8 / 42.7 / 4.7 %.
+- **Found by the 106 hunts, mended:** 3 of 20 marked hunts were `stuck`. The gate's floor was taken away just as we came out at a rope's top (nothing the game does); after it we stood right at the rope, the tracker still said "rope", and up was tapped for good. The mover now steps aside after an exit that changes nothing (`Mover._aside`).
+
+| Row | Needed | Got |
+|---|---|---|
+| Open loop, the capture's family left out, through the brain's own code: the kind of shot mispredicted, K3 / K4 / N5 | 0.12 | **0.059 / 0.036 / 0.067**: MET (before 0.078 / 0.088 / 0.119) |
+| ... the staying, K1 / K2 / K3 / K4 / N5, points | 15 | **+3 / +1 / -3 / -1 / -2**: MET |
+| ... with the brain's own cast before it, K3 / K4 / N5 | 7 | **-3 / -1 / -6**: MET (before -11 / -8 / -10) |
+| The touch price as fitted (1.38 s, tau 2.9): touches a kill on one floor, 20 seeds: JenkinsJob2 / the reference / the final state | a tenth more at most | **0.909 / 0.225 / 0.226** beside 0.981 / 0.217 / 0.217 the same day (-7, +4, +4 %): it stays. These are the new one-floor references |
+| Simulator, Ant Tunnel IV on the marks (6 hunts of 4 minutes): standing, of the empty time | reported | **35 %** (before 90 %); changes of platform 4.1 a minute of it, turns 315 an hour (115; K4 412) |
+| MV-1's simulator gate again, 106 hunts, on the final code | 40 of 40; 3 misses of 66 at most | **40 of 40; 66 of 66**: MET (at first 37 of 40: the rope's top, below) |
+| The brain's look, p50, the PC quiet, in turn with MV-3's code | 0.6 ms | hunts of a minute: Henesys Hunting Ground II **0.57** (0.54), Line 1 **0.46** (0.59), Ant Tunnel IV on the marks **0.58** (0.42: that bot stands); on the very same looks 0.53 (0.54), on the marks 0.61 (0.61). **Ant Tunnel IV roaming is over the line on both codes: 0.65 (0.63), on the same looks 0.61 (0.61)** |
+| `bot speed` | reported | 15.5 ms a tick: not moved |
+
+- **The turning costs more than the page said.** 24 simulated hunts of 5 minutes a side on Line 1, kills a minute: before 24.7, the new shots alone 24.5, with the mob behind **23.1** (+-0.3 to 0.4 each): about 6 %, not chance. Turns within 0.6 s an hour 656 -> 504, backward shots 208 -> 82. The user's own kills there: 23.6-24.3 a minute of play. Kept, on the OK of "gives up some shots"; the user was told the number.
+- **For the live rows:** `tools/brain/mv4_gate.py HUNT_FOLDER ...` (tried on MV-1's three marked hunts: standing 81 % of the empty time, no attack at nothing).
+
+**Where the step stands (2026-12-26):** everything before the live runs is done and pushed. Next: Beeperz on Ant Tunnel IV, platform mode on 194 and 231, `--no-rest`: 3 x 2 minutes, read first (`sim_clocks.py`, `sim_exam.py read`, `mv4_gate.py`, the run-analyst agent), then the 20 minutes. The second blind test's labels are not under Q1 yet.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
