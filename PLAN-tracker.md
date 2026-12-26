@@ -2686,6 +2686,25 @@ with 93f5f06: 20.4 / 21.4 before, 20.9 / 20.3 after. Not run live. The measure: 
 (~45 s), the sheets `ourtag_sheet.py`; `F:\dev\maple-corpus\work\track-plan\pet-tag\`. PLAN-movement's MV-3 merges the branch.
 Before the worktree is removed: its `assets/scene` is a junction to the main folder's - take the junction away first (`rmdir`).
 
+### The hidden name tag (2026-12-26, branch `hidden-tag` off `movement-build` c5feb0e): the gate, written before the build
+
+Words: a LOST look = a look (30 a second) on which the reader of c5feb0e has no tag of ours; a HOLE = lost looks in a row, 0.2 s or more.
+A place = our tag's middle top as the new code gives it, exact tag or not. Tuned on K1 and K2 only; graded on the others too.
+
+| Row | What | Gate |
+|---|---|---|
+| A | K3, the Swamp's ground floor (holes that begin or end on it): our place known, share of the lost looks | >= 90 % |
+| B1 | `20261224_094232_card#0` (H2), the 67 s at the ladder's top: the same | >= 90 % |
+| B2 | ladders and ropes over the tag, every such hole of the seven recordings: the same | >= 90 % |
+| C | the other recordings (K1, K2, K4, N5, `20261226_104310_card#0`): the same, and what is left by cause | reported |
+| W1 | wrong places in the holes, by eye: looks drawn at random, 100 or more a recording (all the "body" answers up to 100): more than 10 px off | <= 1 % on each of A, B1, B2; <= 1 % of all |
+| W2 | wrong places on looks whose exact tag was read, covered artificially (front scenery's shapes; the whole tag): more than 10 px off | <= 1 % |
+| W3 | another player, a pet or a mob taken for us, in all that was looked at | 0 |
+| F | false flags a minute, `ourtag_check.py`, the tracker's place, every recording | <= 3.0 |
+| S1 | the tag visible: added ms a tick, p50, the same frames before and after, a quiet PC | <= 0.3 |
+| S2 | in a hole: the slowest tick and p99, the same frames before and after | not above before |
+| S3 | the `bot speed` line | not moved |
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
 2. The real code cannot reproduce a prototype's number from the same kept replay within tolerance: stop - it is
