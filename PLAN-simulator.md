@@ -294,7 +294,7 @@ Prototypes named below are the reference, not the product.
 ### The validity gate (step 7)
 Run three times on different seeds where luck is in it, judged on the median. **On recordings:** the casts a kill within 10 % (step 4 (a)); the throw rule 0.90-1.10 on eight of nine tapes; the whole world against real
 walks 0.90-1.10 at 15 s, pooled over the tapes; the mobs in view 0.90-1.10 on K1, REF and N5. **On the whole:** the EXP an hour of a live hunt within 15 % of the median of the forecast made before it with the hunt's own code, for Neuralz on HHG2 and
-for Beeperz on The Murky Swamp II (until 2026-12-27: on L1); and the user's own 15 minutes in the simulator on The Murky Swamp II (until 2026-12-27: on L1; the sitting) within 15 % of the mean of their two recordings there (39,060 and 41,697 EXP an hour of play).
+for Beeperz on The Murky Swamp II (until 2026-12-27: on L1); and the user's own 15 minutes in the simulator on The Murky Swamp II (until 2026-12-27: on L1; the sitting) within 15 % of the mean of their two recordings there (58,464 and 51,784 EXP an hour of play).
 - **What is not there yet does not hold the step:** a live hunt that has not taken place and the user's 15 minutes are open rows; step 7 closes on the others, and the manager fills each in when it comes. A miss of an open row is
   judged then, by the same rule.
 - AT4 is not gated on the whole: nobody was ever alone there. Its hunts are read and reported.
