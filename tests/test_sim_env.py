@@ -381,7 +381,7 @@ def test_a_number_told_late_is_not_there_before():
     """Our HP: a hit's number shows HP_S after it, at the picture that comes then."""
     env = Env(settings(mobs=Mobs(), seconds=300))
     hp, who, hurt = env.index("hp"), Somebody(env, 5, drinks=False), []
-    obs = [env.reset(3)[0]]
+    obs = [env.reset(5)[0]]
     for i in range(6000):
         o, ev, done = env.step([who(obs[-1])])
         obs.append(o[0])

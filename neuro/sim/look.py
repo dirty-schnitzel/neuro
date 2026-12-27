@@ -15,6 +15,9 @@ TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is told, and is 
            has the HP it had until its next.
 OUT OF VIEW a mob is remembered where it was told last for as long as the tracker does it (config Track.offscreen_s) and then let go: seen again it has another number. One that was never in the
            picture is not told at all (`Remembered`).
+THE PICTURE'S MOMENT wanders: what moves is seen where it is WANDER_S (sd) earlier or later than the pictures' even beat says, by nearly the same as in the last picture (WANDER_KEEP). It is a fit on the
+           Swamp hunts, not an explained cause; it gives the walk speeds the live tracker reads and the spread of jump key -> first look in the air on the other maps too (PLAN-simulator 7e). The
+           bot's lateness takes no notice of it. PLACES come in whole px, ours and the mobs', as the tracker hands them on.
 A MOB'S SPEED (`vx`) is the tracker's: its way over its last sightings (`Walked`), held while it is not seen; never the world's own.
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and under none of the windows over it (WINDOWS).
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
@@ -40,6 +43,7 @@ from .sheet import DATA
 from .world import World
 
 PICTURE_S, HANDS_S = 0.040, 0.027
+WANDER_S, WANDER_KEEP = 0.010, 0.95     # (KEEP: from one look to the next at 30 a second)
 W, H = 1366.0, 700.0
 MINIMAP = (0.0, 0.0, 215.0, 195.0)
 WINDOWS = (MINIMAP, (1140.0, 45.0, 1366.0, 160.0), (930.0, 620.0, 1085.0, 705.0))       # over the picture: the minimap's, the game's own at the right, the hotkeys (perception/hud.py, which the bot's Situation.view has)
@@ -297,6 +301,10 @@ class Look:
         self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
         all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (today's simulator, tools/sim/old_rules.py: every mob, from its birth on and always; one window)
+        self.wander = 0.0 if all_ else WANDER_S                                 # (0: every picture at its beat)
+        self._keep = WANDER_KEEP ** (30.0 / fps)
+        self._new, self._off, self.wander_luck = self.wander * math.sqrt(1.0 - self._keep ** 2), 0.0, w.luck.of("look", "wander")
+        self.floors = w.map.terrain.floors
         self.walked, self.memory = getattr(w, "WALKED", Walked)(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
         holes = None if all_ or not getattr(w, "COVERS", COVERS) else _mob_holes().get(str(w.settings.map))
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
@@ -314,11 +322,29 @@ class Look:
         """The world as a picture of now shows it."""
         self._events()
         s, view = self.w.state(), self.view()
+        off = self._wanders()
         mobs = [self._mob(m, s.t, view) for m in s.mobs if self.sees_all or m.born <= 0 or s.t >= m.born + BORN_S - 1e-9]
         mobs = mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y)
         mobs = mobs if self.memory is None else self.memory.of(mobs, s.t)
-        self.pictures.append((self.n, self._us(s), self.walked.tell(mobs, s.t), view))
+        self.pictures.append((self.n, self._us(s, off), self.walked.tell(mobs, s.t), view))
         self.n += 1
+
+    def _wanders(self) -> float:
+        """How much later than its beat this picture was taken, s."""
+        if self.wander:
+            self._off = self._off * self._keep + self.wander_luck.gauss(0.0, self._new)
+        return self._off
+
+    def _where(self, u, off: float) -> tuple:
+        """Our feet `off` s from now, going on as we do."""
+        if not off or u.place == "rope":
+            return u.x, u.y
+        x = u.x + u.vx * off
+        if u.place == "air":
+            return x, u.y + u.vy * off
+        f = self.floors[u.node]
+        x = f.left if x < f.left else f.right if x > f.right else x
+        return x, f.y(x)
 
     def _events(self) -> None:
         ev = self.w.events
@@ -332,20 +358,23 @@ class Look:
                 self.icons.append((e.t + ICON_S, True) if e.until else (e.t, False))
         self._read = len(ev)
 
-    def _us(self, s) -> dict:
+    def _us(self, s, off: float = 0.0) -> dict:
         u, slots = s.us, {}
+        x, y = self._where(u, off)
         for use, n in u.potions.items():
             if use in self.keys:
                 slots[self.keys[use]] = {"kind": "item" if n else "empty", "id": 1 if n else None, "amount": n or None}
         self.hurt = [x for x in self.hurt if x[0] > s.t]
-        return {"seen": True, "x": u.x, "y": u.y, "place": u.place, "node": u.node, "from_node": u.floor, "facing": u.facing, "act": "stand", "vx": u.vx, "vy": u.vy,
+        return {"seen": True, "x": x, "y": y, "place": u.place, "node": u.node, "from_node": u.floor, "facing": u.facing, "act": "stand", "vx": u.vx, "vy": u.vy,
                 "hp": [min(u.hp_max, u.hp + sum(x[1] for x in self.hurt)), u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": slots}
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
-        x, state, hp = m.x, m.state, self._meter(m)
-        seen = in_view(x, m.y - MIDDLE_PX, view)
+        x, y, state, hp = m.x, m.y, m.state, self._meter(m)
+        if not self.sees_all:
+            x, y = float(math.floor(x + m.v * self._off + 0.5)), float(math.floor(y + 0.5))
+        seen = in_view(x, y - MIDDLE_PX, view)
         state = state if seen else "offscreen"
-        return Mob(m.id, m.kind, x, m.y, m.node, state, seen and state in ("live", "hit"), hp)
+        return Mob(m.id, m.kind, x, y, m.node, state, seen and state in ("live", "hit"), hp)
 
     def _meter(self, m) -> float | None:
         """The share its meter was last read to show."""

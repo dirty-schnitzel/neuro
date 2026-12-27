@@ -8,7 +8,7 @@
 
 A STEP is a look of the live bot, as players/brain.py has it: the observation is a picture that is PICTURE_S old when it arrives; the keys chosen on it go down or up HANDS_S after that and
 stay so until the next step's. So a key is held for whole steps: a tap is a key in one step's set, 1/30 s; a key let go and pressed again needs a step without it. Of one step's keys the ones let
-go come first, then the ones pressed, in env.roles' order (down before jump: a drop). A throw pressed together with a jump often comes before it and holds us on the floor: `jump` a step earlier.
+go come first, then the ones pressed, in env.roles' order (down before jump: a drop; jump before attack: the game takes them in their order, so he leaves the floor throwing).
 
 THE OBSERVATION IS WHAT THE BOT'S TRACKER WOULD SEE, never what the engine knows. It is made by `Watcher`, which has no world: it is given look.py's `Seen`, which births look.py has not told
 yet, and the player's own keys and buffs. What `Seen` holds beside that (mobs out of the picture, mobs fading in, our place before the name tag was ever read) is left out there.
@@ -225,6 +225,7 @@ class Sight(Look):
         if self._read != len(w.events):
             self._events()
         view, mobs, hps, t = self.view(), [], {}, w.t
+        off, floor = self._wanders(), math.floor
         for i in self.aimed:                                    # (the meters' luck is drawn at their steps, wherever the mob is: Look's draws)
             m = w.mobs.get(i)
             if m is None:
@@ -246,10 +247,12 @@ class Sight(Look):
                 x = m.lo if x < m.lo else m.hi if x > m.hi else x
             else:
                 x = w.x(m, t)
-            if x < x0 or x >= x1:
+            told = float(floor(x + m.v * off + 0.5))            # (as Look tells it: with the picture's wander, in whole px)
+            if told < x0 or told >= x1:
                 continue
             f, phase = m.floor, m.phase
             y = w.y(m, t) if m.up or phase == HOP or m.kind.flies else f.ys[0] + f.slope[0] * (x - f.xs[0]) if len(f.xs) == 2 else f.y(x)
+            x, y = told, float(floor(y + 0.5))
             if y0 <= y < y1 and (low <= y < high3 or x >= right and low2 <= y < high3 or in_view(x, y - MIDDLE_PX, view)):
                 i = m.id
                 state = "dying" if phase == DYING else "hit" if phase == SLIDE or phase == HELD else "live"
@@ -258,7 +261,7 @@ class Sight(Look):
         us = _new(Us, (b.x, b.y, PLACE[b.mode], b.node, w.node, w.facing, b.vx, b.vy, w.hp, w.hp_max, w.mp, w.mp_max, w.exp, w.potions))
         if self.covers is not None:
             mobs = self.covers.of(mobs, b.x, b.y)
-        self.pictures.append((self.n, self._us(_new(Now, (t, us))), mobs, view))
+        self.pictures.append((self.n, self._us(_new(Now, (t, us)), off), mobs, view))
         self.n += 1
 
     def arrive(self, t: float) -> None:

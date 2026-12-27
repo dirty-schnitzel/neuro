@@ -2,10 +2,12 @@
 the tracker. The tests of tests/test_arena_floors.py that ask for the picture, on the new engine. That the bot is given what today's simulator gives it, to the digit: test_sim_brain.py."""
 import math
 import random
+import statistics
 import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -127,7 +129,7 @@ def test_the_picture_is_the_games_cameras_the_floor_below_is_not_in_it():
 def test_a_look_shows_the_world_as_it_was_when_its_picture_was_taken(delay):
     w, twin = (world(seed=3, delays=Delays(picture=delay)) for _ in range(2))
     h, d, keys = Hand(w, WALK), 0.040 if delay is None else delay, list(WALK)
-    h.k.covers = None                                                           # (every mob found: what is hidden has tests of its own)
+    h.k.covers, h.k.wander = None, 0.0                                          # (every mob found, every picture at its beat: both have tests of their own)
     for n in range(140):
         s, t = h.see(), max(0.0, n / 30 - d)
         while keys and keys[0][0] <= t:
@@ -135,11 +137,37 @@ def test_a_look_shows_the_world_as_it_was_when_its_picture_was_taken(delay):
         twin.run(t)
         q = twin.state()
         assert s.arrival == n / 30 and s.at == (math.floor(q.us.x + 0.5), math.floor(q.us.y + 0.5))
-        there = [m for m in q.mobs if L.in_view(m.x, m.y - L.MIDDLE_PX, s.view) and (m.born == 0 or q.t - m.born >= L.BORN_S)]
+        there = [m for m in q.mobs if L.in_view(math.floor(m.x + 0.5), math.floor(m.y + 0.5) - L.MIDDLE_PX, s.view) and (m.born == 0 or q.t - m.born >= L.BORN_S)]
         seen = [m for m in s.mobs if m.state != "offscreen"]
         assert [(m.id, m.node) for m in seen] == [(m.id, m.node) for m in there] and there
-        assert all((a.x, a.y) == pytest.approx((b.x, b.y), abs=1e-6) for a, b in zip(seen, there))
+        assert all(a.x == int(a.x) and a.y == int(a.y) and abs(a.x - b.x) < 0.5 + 1e-6 and abs(a.y - b.y) < 0.5 + 1e-6 for a, b in zip(seen, there))                     # (whole px, as the tracker hands them on)
         assert w.t == pytest.approx(n / 30 + L.HANDS_S)                         # (what the world has done since is not told)
+
+
+def test_the_pictures_moment_wanders_and_what_moves_is_seen_where_it_was_then():
+    """THE WANDER: sd 10 ms, 0.95 of it left at the next look; what stands still does not move by it. (The fit is the Swamp hunts'; tools/sim/s7e_check.py holds it against Line 1's and Henesys'.)"""
+    k = look(world(seed=3))
+    v = [k._wanders() for _ in range(200000)]
+    assert statistics.pstdev(v) == pytest.approx(0.010, rel=0.08) and abs(statistics.mean(v)) < 0.0005
+    assert sum(a * b for a, b in zip(v, v[1:])) / sum(a * a for a in v) == pytest.approx(0.95, abs=0.005)
+    read = {}
+    for wander in (0.0, 0.010):
+        for walks in (False, True):
+            h, vx = Hand(world(LINE1, fill=16), [(0.2 + n, role, down) for n in range(0, 40, 4) for role, at, down in (("right", 0, True), ("right", 1.5, False), ("left", 2, True), ("left", 3.5, False))
+                                                 for n in [n + at]] if walks else []), []
+            h.k.wander, h.k._new, h.k.w.safe_until = wander, wander * math.sqrt(1 - 0.95 ** 2), 1e9
+            for _ in range(1200):
+                s = h.see()
+                vx.append(abs(s.us["vx"]))
+                assert all(m.x == int(m.x) and m.y == int(m.y) for m in s.mobs)
+            read[wander, walks] = max(vx)
+    assert max(read[0.0, False], read[0.010, False]) < 1e-6 and read[0.0, True] < 153.0 < 157.0 < read[0.010, True] < 185.0
+    a = Look(Eye(world(seed=3)), KEYS, Config())
+    us = SimpleNamespace(place="air", x=100.4, y=50.0, vx=150.0, vy=-300.0, node=0)
+    assert a._where(us, 0.010) == pytest.approx((101.9, 47.0)) and a._where(us, 0.0) == (100.4, 50.0)
+    f = a.floors[a.w.start]
+    x, y = a._where(SimpleNamespace(place="stand", x=f.right - 0.5, y=f.y(f.right - 0.5), vx=150.0, vy=0.0, node=a.w.start), 0.020)
+    assert (x, y) == (f.right, f.y(f.right))                                    # (never off its floor)
 
 
 @pytest.mark.parametrize("delay, begins", [(None, 0.067), (0.0, 0.027), (0.080, 0.107)])
