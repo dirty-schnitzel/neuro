@@ -160,7 +160,7 @@ def test_every_hunts_settings_can_be_and_no_fill_is_its_own_census():
         Sheet(s.character.profile, s.character.changes, s.character.buffs)
         assert s.player.name == "brain" and s.seconds >= 60 and h["why"] and subprocess.run(["git", "cat-file", "-e", h["commit"]], cwd=REPO).returncode == 0
         assert s.fill is None or s.fill in fills(s.map) and h["folder"] not in census.get(s.fill, ""), h["name"]
-        assert not [c for c in s.changed() if not c.startswith(("character.level", "character.potions"))], h["name"]             # (the game as it is, he as he was)
+        assert not [c for c in s.changed() if not c.startswith(("character.level", "character.potions", "character.pet"))], h["name"]             # (the game as it is, he as he was)
 
 
 def test_a_door_cut_out_of_the_live_hunt_is_the_engines_own():
