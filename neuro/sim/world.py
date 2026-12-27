@@ -368,8 +368,9 @@ class World:
         if self.dead != INF:
             return
         q = self.sheet.potions[role]
-        self.hp, self.mp = min(self.hp_max, self.hp + q.hp), min(self.mp_max, self.mp + q.mp)
-        self.events.append(E.Drink(t, role, q.hp, q.mp))
+        hp, mp = min(q.hp, self.hp_max - self.hp), min(q.mp, self.mp_max - self.mp)
+        self.hp, self.mp = self.hp + hp, self.mp + mp
+        self.events.append(E.Drink(t, role, q.hp, q.mp, hp, mp))
 
     # ---- what comes back by itself (I) ----------------------------------------------------------------------------------
     def _recovers(self) -> None:

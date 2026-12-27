@@ -1,5 +1,7 @@
 """WHAT THE BRAIN DID IN A RUN, written down beside it: the numbers its gates are judged on (`floors`, `report`), its log's lines, and a hunt's record (`film`). Everything is made from the
-world's events, the brain's own log and the keys as sent; nothing here is read by the brain or the world.
+world's events, the brain's own log and the keys as sent; nothing here is read by the brain or the world. Kills, casts, touches and hits are measures.py's counts, the figures of any player.
+NOT ITS DEFINITION, and left as its users read it: `grounds` (a kill counts for the ground of the last cast at the mob, there for the one that killed it); `buffs` (as the bot believes them to
+run, there as they did); `air` = that file's "casts that hit nothing".
 
 `floors()`  a hunt on a whole map (PLAN-movement's gate): kills by the ground thrown from, stuck, the ways taken and failed, off the marks and home again, a choice of an unmarked place
 `report()`  the rhythm and what Combat promises (PLAN-utility's gate), word for word tests/arena.py's:
@@ -22,6 +24,7 @@ from collections import Counter
 
 from ...motor import gestures as G
 from ...nav.body import AIR
+from ..measures import counted
 
 DEAD_PX = 90.0
 EXP_AFTER_KEY = (0.44, 0.47, 0.49, 0.50, 0.52, 0.54, 0.55, 0.56, 0.58, 0.60, 0.61, 0.63, 0.64, 0.66)      # s, the killing key -> the EXP number (a recording's)
@@ -259,14 +262,14 @@ class Record:
 
     # ---- a hunt on a whole map ------------------------------------------------------------------------------------------
     def floors(self, seconds: float) -> dict:
-        c, w = self.b.combat, self.b.combat.where
+        c, w, m = self.b.combat, self.b.combat.where, counted(self.w.events)
         ms, stats = sorted(self.b.ms), c.stats
         n = Counter({"/".join(map(str, w.P.grounds[k].nodes)): v for k, v in self.by_ground.items()})
         away = [[round(a, 1), None if b is None else round(b - a, 1), x, round(y, 1)] for a, b, x, y in self.away]
         late = [a for a, (t, till, _, way) in zip(away, self.away) if (seconds if till is None else till) - t > w.cfg.leash_s[1] + way + HOME_S]
         q = lambda v, p: round(v[min(len(v) - 1, int(p * len(v)))], 3) if v else None               # noqa: E731
         lone = sorted(x for x in self.lone if x > 0)
-        return {"kills": self.kills, "grounds": dict(n.most_common()), "stuck": stats["stuck"], "casts": len(self.casts), "touches": len(self.touches), "hits": self.hits_taken,
+        return {"kills": m.kills, "grounds": dict(n.most_common()), "stuck": stats["stuck"], "casts": m.casts, "touches": m.touches, "hits": m.hits,
                 "fell": self.fell, "stop": self.p.stop, "died": self.died, "late_stop": self.p.look.stop, "L": round(self.p.look.L, 4),
                 "go": {k[4:]: v for k, v in stats.items() if k.startswith("go: ")}, "asked": stats["where: asked"], "failed": dict(c.links), "failed_twice": stats["links that failed twice"],
                 "away": away, "late_home": late, "drops": len(self.dropped), "wrong": self.gone_wrong[:5], "wrong_n": len(self.gone_wrong), "c": round(w.c, 2), "r": round(w.r, 3),
@@ -276,20 +279,20 @@ class Record:
     # ---- the rhythm and what Combat promises ----------------------------------------------------------------------------
     def report(self, seconds: float) -> dict:
         p, c, f = self.p, self.b.combat, self.b.situation.f
-        casts, n = self.casts, max(len(self.casts), 1)
+        casts, m = self.casts, counted(self.w.events)
+        n, air = max(m.casts, 1), m.dry
         rhythm = self._rhythm(f, c.gaps(f))
-        air = sum(1 for x in casts if x["target"] is None)
         kinds = Counter(("hold" if x["held"] else "backward jump-shot" if x["what"] == "back_shot" else "ground shot" if x["what"] != "jump_shot" else
                          "moving jump-shot" if x["moving"] else "jump-shot in place") for x in casts)
         backs = [x for x in casts if x["what"] == "back_shot" and not x["held"]]
         ms, dead = sorted(self.b.ms), [round(x, 2) for x in self.dead if x]
-        return {"seconds": round(seconds, 1), "casts": len(casts), "kinds": dict(kinds), "rhythm": rhythm, "jumps": self._jumps(),
+        return {"seconds": round(seconds, 1), "casts": m.casts, "kinds": dict(kinds), "rhythm": rhythm, "jumps": self._jumps(),
                 "air": {"n": air, "share": round(air / n, 4), "habit": p.style.combat["air_share"]}, "wrong_way": sum(1 for x in casts if x["belief"] != x["facing"]),
                 "back": {"n": len(backs), "share": round(len(backs) / n, 4), "wrong_way": sum(1 for x in backs if x["belief"] != x["facing"]),
                          "landings": sum(1 for x in self.landings if x["what"] == "back_shot"), "off_floor": sum(1 for x in self.landings if x["what"] == "back_shot" and not x["floor"]),
                          "landings_off": sum(1 for x in self.landings if not x["floor"])},
-                "kills": self.kills, "hits_taken": self.hits_taken, "hp": self.w.hp, "stop": p.stop, "touches": len(self.touches),
-                "touches_a_kill": round(len(self.touches) / self.kills, 4) if self.kills else None, "dead": {"s": round(sum(self.dead), 2), "longest": max(dead, default=0.0), "stretches": dead},
+                "kills": m.kills, "hits_taken": m.hits, "hp": self.w.hp, "stop": p.stop, "touches": m.touches,
+                "touches_a_kill": round(m.touches / m.kills, 4) if m.kills else None, "dead": {"s": round(sum(self.dead), 2), "longest": max(dead, default=0.0), "stretches": dead},
                 "falls": sum(1 for x in self.landings if x["what"] != "hit" and not x["floor"]) + (self.fell is not None), "fell": self.fell, "stuck": c.stats["stuck"], "stats": dict(c.stats),
                 "refused": p.door.refused, "buffs": self._buffs(seconds), "approach": self._approaches(), "steps": self._steps(), "confirmed": dict(p.door.confirmed), "missed": p.door.missed,
                 "late_landings": p.door.late_landings, "down_at_end": sorted(p.motor.held()),

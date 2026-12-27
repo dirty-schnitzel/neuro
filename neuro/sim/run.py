@@ -4,18 +4,23 @@
     r.film = []                             (kept for `save`: a row a look)
     r.run(600.0).floors()                   -> the numbers of a hunt on a whole map; `report()`: the rhythm and what Combat promises (players/record.py says what each is)
     r.save(folder)                          a hunt's folder, as tools/brain/sim_exam.py and sim_clocks.py read one
+    r = Run(...).watch();  r.run().measures()       the figures of measures.py, one definition for every player
+Many runs, and two settings compared: experiment.py (python -m neuro sim run | compare).
 
-THE FOLDER, a live hunt's (ticks.jsonl, keys.jsonl, log.txt) and two files no hunt has: settings.json, the whole run, and MARK, which says that all of it is simulated. The log's first
-line says it too. tools/data/corpus.py refuses such a folder: nothing simulated is ever filed as a recording.
+THE FOLDER, a live hunt's (ticks.jsonl, keys.jsonl, log.txt) and what no hunt has: settings.json, the whole run; events.jsonl, everything the world told; looks.jsonl (measures.Track's,
+when it was watched); and MARK, which says that all of it is simulated, and holds the run's digest. The log's first line says it too. tools/data/corpus.py refuses such a folder: nothing simulated is ever filed as a recording.
 
 WHAT IS READ OF A RUN goes by the names tests/arena_floors.py gave it (PLAN-simulator step 11 brings its users here): kills, casts, touches, hits_taken, sent, landings, exp_steps, film,
 lines, events_log, stop, fell, died, late_stop, seconds, mobs, body, graph, reg, brain, motor, cfg, cap, hp, mp, wt, node, picture, let_go."""
 import functools
+import hashlib
 import json
 import math
 import subprocess
 from pathlib import Path
 
+from . import measures as M
+from .events import row
 from .look import Eye
 from .settings import Settings
 from .world import Fell, World
@@ -81,6 +86,25 @@ class Run:
     def report(self) -> dict:
         return self.record.report(self.seconds)
 
+    # ---- its figures ----------------------------------------------------------------------------------------------------
+    def watch(self) -> "Run":
+        """Before the run: a look 30 times a second and every key are written down, for `measures`. The run stays the same."""
+        self.eye.track = M.Track(self.eye)
+        return self
+
+    def measures(self) -> dict:
+        """The figures of the hunt so far (measures.py says what each is)."""
+        q = self.eye.track
+        return M.measure(self.world.events, M.facts(self.world, self.seconds), None if q is None else q.looks, () if q is None else q.keys, self.lines)
+
+    def digest(self) -> str:
+        """Two runs with the same one are the same, to the last event and key."""
+        h = hashlib.sha256()
+        for e in self.world.events:
+            h.update(json.dumps(row(e)).encode())
+        h.update(json.dumps([(x["t"], x["role"], x["down"]) for x in self.sent]).encode())
+        return h.hexdigest()
+
     # ---- the folder -----------------------------------------------------------------------------------------------------
     def save(self, folder) -> Path:
         r, folder = self.record, Path(folder)
@@ -88,19 +112,25 @@ class Run:
             raise ValueError("nothing was filmed: set `film` to a list before the run")
         folder.mkdir(parents=True, exist_ok=True)
         s = Settings.from_dict({**self.settings.to_dict(), "engine": commit()})
-        mark = {"simulated": True, "by": "neuro/sim (python -m neuro sim)", "engine": s.engine, "changed": s.changed(), "marks": self.world.sheet.marks, "seconds": self.seconds, "stop": self.stop, "fell": self.fell}
+        mark = {"simulated": True, "by": "neuro/sim (python -m neuro sim)", "engine": s.engine, "changed": s.changed(), "marks": self.world.sheet.marks, "seconds": self.seconds, "stop": self.stop, "fell": self.fell,
+                "events": len(self.world.events), "digest": self.digest()}
         (folder / MARK).write_text(json.dumps(mark, indent=1) + "\n", encoding="utf-8", newline="\n")              # (first: no moment without it)
         s.save(folder / "settings.json")
         steps, exp, k = sorted(r.exp_steps), 0, 0
         with open(folder / "ticks.jsonl", "w", encoding="utf-8", newline="\n") as f:
-            for row in r.film:
-                while k < len(steps) and steps[k][0] <= row["obs"]["t"]:
+            for q in r.film:
+                while k < len(steps) and steps[k][0] <= q["obs"]["t"]:
                     exp, k = exp + steps[k][1], k + 1
-                row["obs"]["exp_points"] = exp
-                f.write(json.dumps(row) + "\n")
+                q["obs"]["exp_points"] = exp
+                f.write(json.dumps(q) + "\n")
         with open(folder / "keys.jsonl", "w", encoding="utf-8", newline="\n") as f:
             for x in r.sent:
                 f.write(json.dumps({"t": round(x["t"], 4), "key": x["key"], "down": x["down"], "role": x["role"]}) + "\n")
+        with open(folder / "events.jsonl", "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"head": M.facts(self.world, self.seconds)._asdict()}) + "\n" + "".join(json.dumps(row(e)) + "\n" for e in self.world.events))
+        if self.eye.track is not None:
+            with open(folder / "looks.jsonl", "w", encoding="utf-8", newline="\n") as f:
+                f.write(json.dumps({"head": M.Look._fields}) + "\n" + "".join(json.dumps(q) + "\n" for q in self.eye.track.looks))
         with open(folder / "log.txt", "w", encoding="utf-8", newline="\n") as f:
             f.write(f"0.00s SIMULATED, not the game: {s.character.profile}, seed {s.seed}, engine {s.engine}{''.join(f'; {x}' for x in s.changed())}\n"
                     f"0.00s map recognised: {s.map}\n0.00s reach {float(self.reg['us.throw_px'])} px\n")

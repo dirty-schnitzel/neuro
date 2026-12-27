@@ -42,12 +42,25 @@ BLINK_ELSE = 0.0026                     # ... and standing or on a rope (only wh
 WALKS = {"left": -1, "right": 1}
 
 
+def view_at(corner: tuple) -> tuple:
+    """(left, top, right, bottom) of the picture with that corner on the map, and the windows over it alike."""
+    x, y = corner
+    return (x, y, x + W, y + H), ((x + MINIMAP[0], y + MINIMAP[1], x + MINIMAP[2], y + MINIMAP[3]),)
+
+
+def in_view(x: float, y: float, view: tuple) -> bool:
+    """Is that point of the map in the picture (`view_at`), under none of its windows?"""
+    (x0, y0, x1, y1), windows = view
+    return x0 <= x < x1 and y0 <= y < y1 and not any(a <= x < c and b <= y < d for a, b, c, d in windows)
+
+
 class Eye:
     """A world and the game's camera on it, which moves every 30 ms (nav/camera.py): whoever runs the world on, does it here, so the camera sees every one of its moments. The world
     goes on the same however it is cut into steps."""
 
     def __init__(self, world: World):
         self.w, self.camera, self._read = world, Camera(world.map.graph.bounds), len(world.events)
+        self.track = None                       # who writes down what is where, 30 times a second (measures.Track), or None
         self.camera.t = world.t
         self._follow(world.t)
 
@@ -60,6 +73,13 @@ class Eye:
         return self.camera.x, self.camera.y
 
     def run(self, t: float) -> None:
+        q = self.track
+        while q is not None and q.due <= t + 1e-9:
+            self._run(q.due)
+            q.take(self)
+        self._run(t)
+
+    def _run(self, t: float) -> None:
         w, c = self.w, self.camera
         while c.t + TICK_S <= t + 1e-9:
             w.run(c.t + TICK_S)
@@ -70,6 +90,8 @@ class Eye:
     def key(self, t: float, role: str, down: bool) -> None:
         self.run(t)
         self.w.key(t, role, down)
+        if self.track is not None:
+            self.track.key(t, role, down)
         self._again()
 
     def _follow(self, t: float) -> None:
@@ -139,8 +161,7 @@ class Look:
         return max(0.0, self.n / self.fps - self.D)
 
     def view(self) -> tuple:
-        x, y = self.eye.corner()
-        return (x, y, x + W, y + H), ((x + MINIMAP[0], y + MINIMAP[1], x + MINIMAP[2], y + MINIMAP[3]),)
+        return view_at(self.eye.corner())
 
     def take(self) -> None:
         """The world as a picture of now shows it."""
@@ -171,10 +192,8 @@ class Look:
                 "hp": [min(u.hp_max, u.hp + sum(x[1] for x in self.hurt)), u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": slots}
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
-        (x0, y0, x1, y1), windows = view
-        x, y, state, hp = m.x, m.y - MIDDLE_PX, m.state, None if m.hp == m.hp_max else m.hp / m.hp_max
-        seen = x0 <= x < x1 and y0 <= y < y1 and not any(a <= x < c and b <= y < d for a, b, c, d in windows)
-
+        x, state, hp = m.x, m.state, None if m.hp == m.hp_max else m.hp / m.hp_max
+        seen = in_view(x, m.y - MIDDLE_PX, view)
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, m.y, m.node, state, seen and state in ("live", "hit"), hp)
 

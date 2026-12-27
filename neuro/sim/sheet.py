@@ -223,6 +223,7 @@ class Sheet:
         self.prof = p = self._as_fast(p)
         reg = self._registry(())
         self.attack, self.holds, self.cost = attack.name, bool(attack.hold), int(reg[f"skill.{attack.name}.mp"])
+        self.reach = float(reg["us.throw_px"])                                  # px, as the bot is told it
         self.key_lag, self.mp_lag = float(reg["us.takeoff_lag_s"]), float(reg["us.cast_lag_s"])
         self.flight = tuple((self.cfg.events.flight.get(p.weapon_class) or {}).get("hit", (0.57, 0.0013)))      # rules.star_lands
         self.buffs = {}
