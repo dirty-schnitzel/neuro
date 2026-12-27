@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 21:51
-- **Now:** the second round 7e running; then the exam read by the manager, a commit to freeze for PLAN-movement's MV-4c, the sitting
-- **Running:** 7e's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; nobody else
-- **Waiting on the user:** nothing until the sitting, about 45 minutes, after 7e (`docs/plans/simulator/manager-handover.md`, 4)
+- **Updated:** 2026-12-27 23:46
+- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING IS NEXT
+- **Running:** nobody
+- **Waiting on the user:** 1. the sitting, about 45 minutes at this PC (`docs/plans/simulator/manager-handover.md`, 4)
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
-- **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** the sitting ("The manager's authority"), then step 11 when PLAN-movement's MV-5 is closed
-- **Touches other plans:** PLAN-movement: **its MV-4d waits for the round 7e here (NOT YET; the commit to freeze will stand in this line)**, its MV-4c does not; `movement-build` 8a39f125 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b, 7c, 7d (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
+- **Needs:** the user at this PC once, about 45 minutes; never the game
+- **Next:** what feels wrong in the sitting as one repair step; step 11 (Opus, high; "Session prompts") when PLAN-movement's MV-5 is closed
+- **Touches other plans:** PLAN-movement: **MENDED: its MV-4d may start and freezes sim-build 3f59cf4a** (what it may rest on: "7e"); `movement-build` 8a39f125 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
 ## Decisions in force
@@ -533,6 +533,17 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Two misses of its own limits on the 52-minute hunt:** crossings 83 -> 47 0.51 a minute (simulated 1.0), mobs on floor 96 0.59 a 100 px (0.91); measured with another bot than the hunt's: 7e looks once more.
 - Its line "the excess of hits is still unexplained" is overtaken: over both Swamp hunts the game has 4.0 a minute (see the Swamp hunt above).
 
+### 7e, the second round: DONE 2026-12-27, THE COMMIT TO FREEZE IS 3f59cf4a (`docs/plans/simulator/step-7e.md`; ef086a42 to 3f59cf4a)
+- **Built, each checked on footage it was not measured on:** the turn at the game's 30 ms step; the hand's delay (look to key 0.204-0.210 s, live 0.205-0.214); the bot's two lags learned; the MP fall spread; the wander of the picture's moment (holds on Line 1 and Henesys); the pet (it drinks after every touch, hit or
+  MISS, that leaves him under 60 or 70 % HP); each hunt's own potions; a run ends by the card's lateness as live; the covered mobs on again, one meter step in 140 unread. Found and mended on the way: a throw's key 5-15 ms behind a jump's held him on the floor in 44 of 336 jumps (live 0 of 576).
+- **The gate: every row holds.** EXP an hour, live against forecast (none blind any more): hunt a +0.2 %, the Swamp -3.2 %, hunts 1 and 2 -0.7 and -1.8 %, the 52-minute hunt -2.6 %. The exam's parts 1 to 4: nothing lost (K1 and REF in view 0.87, accepted at 7d). The same seed the same run; speed 20.7 / 21.6 / 24.4 s against
+  today's 23.8 / 25.7 / 35.8; the training interface 10,430-11,620 steps a second, with the bot's own keys on Ant Tunnel IV 10,065: no room there.
+- **The Swamp by parts, live / simulated [5-95 % of the runs]:** contacts 6.15 / 6.58 [5.42-7.66]; hits 4.02 / 4.60 [3.80-5.50]; casts a kill 2.38 / 2.32 [2.24-2.39]; throws at nobody 11.0 / 8.8 [6.7-10.9] %, just outside; a hit he does not notice 4.5 / 5.5 %. Contacts agree in every situation.
+  Henesys (hunt a) stays under the simulated hits (2.35 / 3.55), most likely chance (its review).
+- **What PLAN-movement's MV-4d may rest on:** ranking versions of the bot by touches a kill on the Swamp and Line 1; the situations agree on the Swamp, ropes too. Not on the absolute number of hits (about a seventh high on the Swamp, inside the scatter), and never on marked floors of a big map.
+- **Still different, largest first:** throws at nobody 2 points too few (his own lost place, casts with no star), failed moves too few in two hunts, the picture 4 to 5 ms too old, Line 1's lower edge of the band (7d).
+- **Cost of the round:** EXP on Henesys -4.1 % (+-3.0), elsewhere nothing clear; which part does it was not traced.
+
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
@@ -590,6 +601,7 @@ eye").
 - **PLAN-movement, from step 10 (2026-12-27):** the brain's "out of stars" guard stops falsely when keys reach the game up to 33 ms late (AT4, seeds 9, 30, 44 of `tools/sim/s10_gate.py bot`).
 - **PLAN-movement / PLAN-tracker, from the review of Henesys (2026-12-27):** at the ladders at the floors' right ends of Henesys Hunting Ground II the ladder hides our name tag and the bot stands blind until a mob knocks him free or the user steps in (hunt 2: 66 s at 181 s, 2.1 s at 457 s; hunt a: 2.8 s at 168 s).
 - **PLAN-movement, from 7d (2026-12-27):** `tests/arena_floors.py` forgets by how much a jump key came early (it always says 0); on Ant Tunnel IV the merged brain pressed one jump key 0.77 s before he stood.
+- **PLAN-movement, from 7e and the search on unnoticed hits (2026-12-27):** in a stack the bot sometimes holds another mob's HP (the meter seems to rise at about 2 % of the struck casts on the Swamp) and takes a fresh Ligator for one nearly dead; the false "out of stars" stop comes once in 36 to 48 hours of play.
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".

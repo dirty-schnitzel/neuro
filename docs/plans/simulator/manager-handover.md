@@ -1,57 +1,40 @@
 # PLAN-simulator: the manager's handover
 
 Asked for by the user on 2026-12-27 ("record everything from the session that is important for the rest of the plan execution in detail to a file, then give me a prompt to resume work after clear").
-Written 2026-12-27 21:20 by the manager that ran steps 1 to 10. The plan itself (`PLAN-simulator.md`, on `sim-build`) stays the one source for decisions, gates and results; this file holds what a new
+Written 2026-12-27 21:20, last changed 23:46, by the manager that ran steps 1 to 10. The plan itself (`PLAN-simulator.md`, on `sim-build`) stays the one source for decisions, gates and results; this file holds what a new
 manager needs beside it: where things stand, what to do next in order, how the work was done, and the traps. Where the two disagree, the plan is right. Update or delete this file when it is overtaken.
 
 ## 1. Where it stands
-- Steps 1 to 10, and the repairs 5b, 7b, 7c, 7d, are done and filed (`docs/plans/simulator/step-*.md`). The user can play, watch the bot, compare settings, film and run the exam.
-- **The validity gate is met but for one row, the user's own 15 minutes** (the sitting). Blind: Beeperz on The Murky Swamp II, live 44,520 EXP an hour against 46,198 (-3.6 %); a second blind hunt of 52 minutes 44,585 against 46,672 (-4.5 %). Not blind: Neuralz on Henesys Hunting Ground II -1.0 % after 7d.
+- Steps 1 to 10, and the repairs 5b and 7b to 7e, are done and filed (`docs/plans/simulator/step-*.md`). The user can play, watch the bot, compare settings, film and run the exam.
+- **The validity gate is met but for one row, the user's own 15 minutes** (the sitting). Blind: Beeperz on The Murky Swamp II, live 44,520 EXP an hour against 46,198 (-3.6 %); a second blind hunt of 52 minutes 44,585 against 46,672 (-4.5 %). Not blind, on the last code (7e): Neuralz on Henesys Hunting Ground II +0.2 %, the Swamp -3.2 and -2.6 %.
 - **"What are we missing" is answered** (the user's own session, Opus max: `step-7-missing.md`; mine: `step-7-audit.md`, `step-7-henesys-hits.md`, `step-7-wasted-throws.md`, `step-7-close-shots.md`, `step-7-swamp-hits.md`). Hits and contacts agree on the Swamp (6.15 a minute on both sides); Henesys' lack of hits is
   most likely chance; the live bot wastes more throws (11.0 % at nobody against 7.7 %), about half of that because the simulator turned him too easily.
-- **The second round, 7e, was running when this was written** (section 2). No commit has been named to freeze for PLAN-movement's MV-4d yet.
+- **The second round, 7e, is done; the commit to freeze for PLAN-movement's MV-4d is 3f59cf4a** and stands in the status block. Its report: `step-7e.md`; what still differs from the game is listed in the plan's entry "7e".
+- **What is left: the sitting (section 4), a repair of what feels wrong in it, step 11.**
 
-## 2. What runs, and what happens to it when this session is cleared
-Both are subagents of the manager's session. **Clearing or closing the session may end them, and their reports would be lost;** what they committed or wrote to disk stays. The user asked to stop BEFORE the sitting, so the best moment to clear is after both have reported and this file has its last update
-(the end of this file says whether that has happened).
-1. **7e's executor** (Opus, high) in `sim-build`. Its brief, word for word: `F:\dev\maple-corpus\work\simulator-plan\manager\brief-7e.txt`. First commit: ef086a42 (the turn). Its commits are one a part, so `git log` shows how far it got.
-2. **DONE 2026-12-27 21:45, its result is part 8 of 7e (sent to the executor; not in the saved brief: see `step-7-unnoticed-hits.md`, "THE CHANGE"): the agent on hits the bot does not notice** (`opus-dev`). Brief: `...\manager\brief-unnoticed.txt`; output `...\s7\unnoticed\` (`found.md` first). Early finds: the rate at which a mob's HP meter step is never read (`UNREAD`, one in 16) is about six times too high on the Swamp (0.5 to 1.0 % live; 7b's 6 % counted steps before 0.30 s as
-   unread and counted the covered mobs a second time); and at 3 % of the Swamp's casts the meter seems to RISE, because the bot holds another mob's HP, nearly all in stacks. The simulator has neither right.
-
-If they were cut off: look at `git status` and `git log` in `sim-build` and at the two output folders, then start each again with its brief plus "done so far: ...; do not redo it". An uncommitted half of a part is finished or thrown away by the new executor, not by the manager.
+## 2. What runs
+Nothing. No subagent of the last manager's session is running; every report is filed, everything is committed and pushed.
 
 ## 3. What to do next, in order
-1. **Judge 7e.** Its gate stands at the end of its brief. Check yourself before accepting: `git status` clean; the protected files unchanged against `movement-build` 8a39f125 (`git diff --stat 8a39f125 HEAD -- tests/arena.py tests/arena_floors.py tests/world tests/mover_world.py neuro/nav neuro/brain neuro/motor` is empty);
-   ALL `tests/test_sim_*.py` and `tests/test_window.py` alone; read the exam's report. Hold its tables against the live figures:
-
-   | The Murky Swamp II, Beeperz | Live (both hunts, 67 min) | Simulated before 7d |
-   |---|---|---|
-   | EXP an hour | 44,520 / 44,585 | 46,198 / 46,672 |
-   | Contacts / hits a minute | 6.15 / 4.02 | 6.15 / 4.31 |
-   | Casts a kill | 2.38 / 2.37 | 2.25 |
-   | Wasted by the bot's log, % of throws | 15.5 | 12.3 |
-   | ... a mob was hit all the same / nobody was hit | 4.5 / 11.0 | 4.6 / 7.7 |
-   | ... of these he threw the other way | 2.45 | 0.93 |
-   | Failed moves in 10 minutes | 2.9 / 0.2 | 0.5 |
-
-   Henesys Hunting Ground II: 145 hits in seven hunts against about 170 expected; tables in `step-7-henesys-hits.md`. Two misses of 7d on the 52-minute hunt get one more look there (crossings of floors 83 -> 47, mobs on floor 96).
-   **Watch for errors that cancel:** 7d's total of wasted throws agreed (15.2 against 15.5 %) while both parts were wrong. Compare the parts, never only the total.
-2. **The unnoticed hits: decided, inside 7e** (`UNREAD` 0.007, the covered mobs on again with the falls lost under cover; the bot holding another mob's HP is left out). Judge the two parts apart: "no reaction though hit" live 2.57 +- 0.33 %, "no mob in the box though hit" 1.95 +- 0.28 % of all throws (a lower bound).
-3. **Name the commit to freeze for PLAN-movement's MV-4d** (that plan split its step: MV-4c = how a rope wait ends, needs no simulator; MV-4d = fewer hits, waits for us). Write it into the status block's line "Touches other plans" as "mended, freeze <commit>": that plan's manager reads it there. What it may rest on: ranking
-   changes of the bot by touches a kill on the Swamp and Line 1; not on marked floors of a big map (point 5 of section 5). Give it also: the new walk key alone 38 to 40 ms before the throw, and the brain should believe a turn only then.
-4. **The sitting** (the plan, "The manager's authority"): section 4.
-5. **What feels wrong to the user in the sitting** becomes a repair step with a gate, before step 11.
-6. **Step 11, the replacement,** only when PLAN-movement's MV-5 is closed or the user says so. Its prompt is in the plan. Add to it: today's rules live in `tools/sim/old_rules.py` (goes with it); `neuro/runtime/door.py` was cut out of `hunt_utility.py` word for word and may conflict in a merge; CLAUDE.md needs lines for
+1. **The sitting,** when the user says so: section 4. Prepare it first (the points marked "before").
+2. **What feels wrong to the user in the sitting** becomes one repair step with a gate, before step 11. If it changes a rule of the engine: 3f59cf4a stays the commit MV-4d froze; say in the status block that a newer one exists and what differs.
+3. **Read the gate's last row** (their 15 minutes) and write it into the plan. If it misses by more than 10 % of the gate, it goes to them with the numbers; what the plan says of the validity gate ("Decisions in force": PLAN-movement's M1 and PLAN-utility's rule 9 stay in force until it is met AND the user says so) is then theirs to
+   decide: ask them for that word when the row is met.
+4. **Step 11, the replacement,** only when PLAN-movement's MV-5 is closed or the user says so. Its prompt is in the plan. Add to it: today's rules live in `tools/sim/old_rules.py` (goes with it); `neuro/runtime/door.py` was cut out of `hunt_utility.py` word for word and may conflict in a merge; CLAUDE.md needs lines for
    `neuro sim`, `--settings`, `neuro sim run | compare | film | exam`, `neuro assets look [--all | --parts]`, `neuro/sim/` (with `maps.py`, `app/`, `env.py`); `docs/sim_env.md`; HANDOFF's "No simulator engine now" is out of date (the director's).
+5. New live hunts of the bot (MV-4c, MV-4d, MV-5) are worth a blind forecast each (section 6): all hunts read so far have been used and are blind no more. Line 1 and Ant Tunnel IV's marked floors are no fair tests (other players).
+The live figures to hold any later change against are in the plan's entries "Beeperz's Swamp hunt", "The 52-minute Swamp hunt" and "7e". Compare parts, never only totals: twice a total agreed through two errors.
 
 ## 4. The sitting, about 45 minutes, the user at this PC
 Start: in `C:\Users\Yoav\dev\neuro\.claude\worktrees\sim-build`: `C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe -m neuro sim` (Esc: the menu; `--help`: the keys and the Sticky Keys warning).
+0. BEFORE: no hunt running; the numbers of `git log -1` and the tests; start the app once yourself off screen (`QT_QPA_PLATFORM=offscreen`) to see that it opens; the pet, the turn and Dark Sight are new to them.
 1. A lit screen, one minute, nobody plays: three times 20 s with posted keys, at most 1 % of the pictures more than 25 ms apart; the delay from a key to the picture (`tools/sim/s2_gate.py window` is the off-screen form; the lit one has to be run and read by the manager).
 2. Look and feel, ten minutes on Ant Tunnel IV and Henesys Hunting Ground II: following after a hit, the moment a mob dies, mobs that take two throws. New since they last looked: the side a hit throws him to, mobs crossing between floors, the turn at the 30 ms step (a late walk key now throws the old way: tell them, or it
-   will feel like a fault), Dark Sight's look (made up), the punch.
+   will feel like a fault), Dark Sight's look (made up), the punch, the pet drinking 0.4 s after a touch, jump and throw pressed together.
 3. **Fifteen minutes of hunting for EXP: the gate's open row.** Read by `neuro sim exam whole --mine PLAY.jsonl` (plays are logged in `F:\dev\maple-corpus\work\sim\play\`), within 15 % of the user's own recordings, one rest rule on both sides. On Line 1: K1 41,438 and REF 38,522 EXP an hour of play.
    **ANSWERED 2026-12-27: on The Murky Swamp II** ("Yes murky swamp II"). The yardstick, fixed before they play: the mean of K3 (58,464 EXP and 1,198 kills an hour of play, 28.3 min) and CF, the careful one (51,784 and 1,058, 21.5 min) = 55,124; within 15 % = 46,900 to 63,400. Beeperz at level 34 (menu: character, level 34;
-   Claw Mastery 11), as he was on both. 7e's executor was asked to add the map to "his own hunts on a map" in `neuro/sim/data/recordings.json` with a test: check that it is there. `--mine` was tested on a made-up log only: run it on one of their older plays first (`20261227_164426_Beeperz_10003111.jsonl`).
+   Claw Mastery 11), as he was on both. The map is in the exam since 41f8a66c, and
+   `--mine` was tried on a real log of theirs. On CF he became 35 at 458 s; level 34 is his profile's own number, so the output marks nothing.
 4. The menu (another claw, another level), one experiment of two settings, one video: twenty minutes. Ask also: does the figures' plate at the right of a film cover too much?
 Things they said that belong here: on Line 1 they felt the simulator misses late jump-shots; 7d confirms the band's lower edge there is 8 px [2.5, 14] too strict, cause not found, nothing changed.
 
@@ -98,4 +81,4 @@ Things they said that belong here: on Line 1 they felt the simulator misses late
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2026-12-27 21:45: the search on unnoticed hits is done and filed; 7e still runs in the manager's session. NOT YET THE MOMENT TO CLEAR.
+2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs.
