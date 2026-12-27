@@ -2866,8 +2866,14 @@ Known share of all looks: K1 .995, K2 .990, K3 .994, K4 .997, N5 .995, H2 .997, 
 `test_window.py::test_run_wrong_size_...` fails on yesterday's code at the same moment too (ticks of 100 ms on the PC that night).
 
 **Still not solved:** walking into the thick grass before anything of us was ever seen in the open; a pose not learned yet (a throw's: gaps up to 1.1 s).
-**S2 ACCEPTED by the user as measured (2026-12-27): 27.5 ms for the slowest hidden look.** **Open:** the live test again (standing in the grass), and the
-Line 1 ladder.
+**S2 ACCEPTED by the user as measured (2026-12-27): 27.5 ms for the slowest hidden look.** 
+**The live test again (2026-12-27, `neuro play`, the user; not-read looks with the minimap's dot in the thick grass):** watching 84.5 % known of 1,470
+(`20261227_072336_card_1`; 2026-12-26: 20.6 and 47.0 %), longest gap 3.1 s (15.7 and 6.6); after the hunt 85.7 % of 266, longest 0.3 s
+(`20261227_072644_card_2`: what we look like was kept). **A hunt STARTED in the grass was blind for 10.7 s**, until a mob hit us (`20261227_072544_card_hunt_1`): the
+dot stood 12 px under our floor, no floor lies there, so our layer was taken for 0 and the grass for scenery behind us. Fixed (`_our_layer`: the nearest
+floor within 24 px of the dot, above or below; config `dot_floor`), its test seen failing, 0 of 1,661 answers of two recorded pieces changed. In the
+simulator's pictures such a start now finds us at x 196 to 228 in 7 of 10 cases; the other three (looking right at 204, 212, 228) fit 84 to 90 %: no certain place.
+**Open:** the user's repeat of that start, and the Line 1 ladder.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.

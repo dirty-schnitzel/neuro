@@ -345,15 +345,19 @@ class Ourselves:
             self._on = now
 
     def _our_layer(self, x, y) -> int:
-        """The floor's we stood on last; none yet: the nearest floor's at or below (x, y)."""
+        """The floor's we stood on last; none yet: that of the nearest floor within `dot_floor` of (x, y) - the minimap's place, it may be under our
+        floor - else of the nearest one below."""
         if self.layer is not None:
             return self.layer
         f = self.floors
         on = f[(f[:, 0] <= x) & (f[:, 2] >= x)]
         if len(on):
             ys = on[:, 1] + (x - on[:, 0]) * (on[:, 3] - on[:, 1]) / (on[:, 2] - on[:, 0])
-            if (ys >= y - 6).any():
-                return int(on[ys >= y - 6][np.argmin(ys[ys >= y - 6]), 4])
+            k = int(np.argmin(np.abs(ys - y)))
+            if abs(ys[k] - y) <= self.c.dot_floor:
+                return int(on[k, 4])
+            if (ys >= y).any():
+                return int(on[ys >= y][np.argmin(ys[ys >= y]), 4])
         return 0
 
     def ahead(self, t):

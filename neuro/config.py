@@ -151,6 +151,7 @@ class Hidden:
     near_px: float = 10.0           # ... when it fits for certain this near ...
     dot_near: tuple = (18, 40)      # ... or, when it fits for certain, this near the minimap's dot (px sideways, up and down), our motion known or not;
                                     # a place that was certain is held for as long as it is this near the dot and the body fits there
+    dot_floor: float = 24.0         # px: our floor is looked for this far above and below the dot's place while we have stood on none yet
     tied_s: float = 0.8             # ... sideways from the last place the TAG gave, moving on as then for up to this long
     bare: tuple = (0.2, 60)         # ... and only with at most this share of the tag's box - or this many pixels - showing the bare scenery
     inform: float = 14.0            # grey levels: a pixel says something where the picture and the scene differ by more

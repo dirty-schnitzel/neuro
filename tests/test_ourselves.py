@@ -538,3 +538,17 @@ def test_a_strip_of_the_pets_tag_is_not_ours_when_the_body_told_our_motion():
         f, q = draw(600, 700, body=None, tag=False), (slice(500, 517), slice(x + 25 - 28, x + 25 + 28))
         f[q] = np.where(z > 120, 250, (0.37 * SCENE[q]).round()).astype(np.uint8)
         assert o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0)) is None, (name, o.last)
+
+
+@pytest.mark.parametrize("off", [-14, 0, 14])
+def test_a_run_that_begins_in_the_grass_knows_our_layer(off):
+    """The user started a hunt standing in the Swamp's grass, what we look like known: 10.7 s blind. The minimap's dot stood 12 px under our floor,
+    where no floor is: our layer was taken for 0, and the grass in front of us for scenery behind us."""
+    a, *_ = known()
+    o = Ourselves(PIC, [*FLOORS, (0, 620, 1366, 620, 6)], "cpu", Hidden(), looks=a.looks)            # (and another layer's floor further down)
+    hid = grass(0, 498, W, 700)
+    got = o.find(view(draw(700, 500, hidden=hid), hid), 0.0, C, (705.0, 503.0 + off))
+    assert ours(got) == (700, 500) and got[5] == "body"
+    o = Ourselves(PIC, [*FLOORS, (0, 620, 1366, 620, 6)], "cpu", Hidden())
+    assert o._our_layer(700, 540) == 6 and o._our_layer(700, 300) == LAYER                          # in the air: the floor below us
+    assert Ourselves(PIC, FLOORS, "cpu", Hidden())._our_layer(700, 900) == 0
