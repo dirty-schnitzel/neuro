@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:31
+- **Updated:** 2026-12-27 20:37
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
-- **Running:** 7d's executor (Opus, high) in `sim-build`; two agents of the manager's (output `s7\audit\`, `s7\wasted\`), all since 2026-12-27; the user's own session on the hits is done
+- **Running:** 7d's executor (Opus, high) in `sim-build`; the wasted-throws agent (output `s7\wasted\`), both since 2026-12-27; the audit and the user's own session on the hits are done
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
@@ -489,8 +489,11 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **The missing 3.25 +- 0.70 points of throws that hit nobody, taken apart** (the user's own session with the manager's agent; final report `docs/plans/simulator/step-7-missing.md`, pictures `s7\missing\telling12.png`): the turn 48 % of them, mobs lost from sight 25 %, his own place not known 13 %, no star thrown 10 %, mobs not where foretold none. The turn as a trial in
   the engine: throws the other way 0.8 -> 2.2 % (live 2.45), throws at nobody +1.9 +- 0.4 points. Open before it is built: with BOTH walk keys down he did not turn live (1 hit of 11), but the user turns in the air for a backward throw (`docs/game_rules.md` A4): being looked up on the user's recordings.
   For PLAN-movement, a proposal: press the new walk key alone 35 to 40 ms before the throw (45 lost turns cost 59 of 2,408 throws).
-- **The audit of what the bot is told** (`s7\audit\found.md`, going on): the two lags never learned (F1), the MP fall too regular (F2), a mob out of view over 4 s keeps its number (F6), a new mob told 0.9 s late (F7), no pet (F8), Neuralz's potions (F9), our speed and place too clean (F10), the hand 25 ms too quick (F12), the stop
-  of the lateness not obeyed (F13). What 7d has not taken goes into a second round, **7e** (Opus, high), then the exam again.
+- **The audit of what the bot is told: DONE 2026-12-27** (`docs/plans/simulator/step-7-audit.md`): of 90 fields the brain, the Motor and the body model read, 64 are given alike, 26 differ, in 13 groups. No group measured moves kills (+-4 %) or contacts (+-7 to 10 %) by a clear amount; clear is one: a live-like wander in the readings of
+  place and speed brings the failed moves from 0.39 to 0.92 in 10 minutes. Taken by 7d: the mobs' speed, the windows (F4), mobs out of view (F6), new mobs (F7).
+- **THE SECOND ROUND, 7e (Opus, high), decided 2026-12-27, each from the footage of that one thing:** (1) the turn, by the rule the wasted-throws agent measures on the user's recordings; (2) the hand's 25 ms (F12); (3) the two lags learned as live (F1) and the MP fall's spread (F2); (4) the wander of the picture's moment (F10; it is a fit
+  on the Swamp: checked on Line 1 and Henesys before it goes in) and mobs in whole px (F11); (5) the pet as a part of the character, off without one (F8: HP at about 60 %, MP at about 50 %, not the profile's 40 and 10); (6) Neuralz's potions as on his keys (F9); (7) a run whose lateness stop fires says so in its result (F13);
+  (8) covered mobs, on again only if a mob is not hidden more often in the second after a throw than live. Left alone: the events of other players (F3), `us.act` (F5). Then the exam, and a commit to freeze for MV-4c.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
