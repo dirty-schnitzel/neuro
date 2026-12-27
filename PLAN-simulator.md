@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 19:26
+- **Updated:** 2026-12-27 19:53
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
 - **Running:** 7d's executor (Opus, high) in `sim-build`; three agents of the manager's (output `s7\audit\`, `s7\hhg2_hits\`, `s7\wasted\`); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
@@ -457,7 +457,7 @@ The manager decides here by "The manager's authority"; the user can reverse any 
     **On Line 1 (Bubbling) there is a hint for (2):** the engine is 5-7 px too strict (-7 [-11.5, -2]); from 60 ms on 13 casts hit only in the game, 2 only in the engine (seven tapes). 7d measures it; nothing is moved without a check on other recordings. It would settle both: about 40 standing jump-shots with
     50-90 ms at a lone, unhit Ligator 60-90 px away, and as many at a Bubbling.
   - **PLAN-movement's step MV-4c (the loop that tunes the bot to be hit less) waits for 7d:** when 7d is done, the status block's line "Touches other plans" says "mended" and names the commit of `sim-build` that MV-4c freezes.
-  - **For tuning the bot:** the simulator may rank changes that avoid landing beside a mob that lives; its absolute number of hits stands about a fifth too high, and what it saves on ways down and on ropes is not to be believed yet.
+  - **For tuning the bot (replaces the advice of the first review):** on the Swamp the number of hits and of contacts is right within what 67 live minutes can show, and with the speeds the situations agree better, ropes too. Henesys Hunting Ground II (0.76, z -2.2) is still open. Tune only on the commit 7d names.
 
 ### The 52-minute Swamp hunt: what it decides, WRITTEN 2026-12-27 18:36, before anybody of this plan read it
 - The user's footage ("New Swamp footage of the bot, today's movement-build code, rests on"): `20261227_171931_card_hunt_4`, recording `20261227_171928_card#0`, code 315b5e96. The forecast's settings: 948b2f9a (`hunts.json`, "swamp, 52 min"); 48 runs of the engine from before 7d, in a copy of its own
@@ -474,6 +474,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **What stays on both Swamp hunts and is no chance:** the live bot wastes more casts: 2.38 and 2.37 casts a kill against 2.25; 16.1 and 15.2 % of its casts hit nothing against 12.3-12.5 %, most of the difference with no mob in the box.
 - **FOUND 2026-12-27 19:18 by the user's own session (Opus, max; `s7\missing\rules.txt`), by reading: the simulator never tells the bot a mob's speed.** Since PLAN-movement's MV-4b (f9ed50f4) the brain walks a mob on to our landing with it; without it every mob counts as standing. Checked by the manager in the code: the mob record
   of `look.py` has no `vx` (ours has), and the brain reads a missing one as 0. Its effect is being tested there; the field goes in with 7d whatever the effect, as it is what the live bot is given.
+- **THE SWAMP IS ANSWERED, 2026-12-27 (the user's own session; draft `s7\missing\step-7-missing.md`, the contacts one by one `h52\contacts.json`): over both live hunts he is touched 6.15 times a minute (412 contacts, MISSes read by eye, in 67 minutes), simulated 6.15.** The 52-minute hunt alone 6.63, the first 5.09.
+  "16 % fewer mobs near him" does not repeat (15.1 mob-seconds within 60 px a minute, 11.1 on the first hunt, 13.2 simulated). The missing speed is a fault, not the cause: -0.25 +- 0.18 contacts a minute; it brings ropes from 0.81 to 0.56 (live 0.52) and shots in place from 1.26 to 0.98 (live 1.16).
+  Not settled: a mob's body lies on us 3.06 s a minute live, 2.10 simulated (z 4.9), at as many contacts; the throw's new side (7d) may explain it, checked there.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
