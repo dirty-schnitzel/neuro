@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 15:29
+- **Updated:** 2026-12-27 15:42
 - **Now:** step 7 closed: THE VALIDITY GATE IS MET but for the sitting's row (Beeperz's blind Swamp hunt -3.6 %, 2026-12-27); 7c (two more tapes) running; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** 7c's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** nothing until the sitting after step 10
@@ -441,6 +441,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Others:** 6 deaths of 288 paid him nothing, 1 kill a part. The user: "There was one instance of another player killing 1-2 mobs on the whole 20 mins", "he changed channel within a few seconds". Claw Mastery was still 11 (3 points not spent) and DEX 35 + 2: as the forecast had it.
 - **15 of the 20 figures inside the runs' 5-95 %. Outside:** casts a kill 2.38 against 2.25; casts that hit nothing 16.1 against 12.5 %, of them with no mob in the box 8.2 against 5.8; failed moves 2.9 against 0.5 in 10 minutes; hits 2.95 against 4.25 a minute (the pet's Meat hides hits
   from the live reading: PLAN-movement, MV-4b part 2). The simulated bot still wastes a little less than the real one.
+
+- **Under review since 2026-12-27 (asked by PLAN-movement's manager, who gives the user's words: "I feel like something is missing, numbers should be closer"):** the simulated bot is hit about 4.3 times a minute on the Swamp, the live one 3.0 to 3.4; on HHG2 (hunt a) 3.5 against 2.4. An agent classes the
+  contacts of both sides by situation and kind (`s7\swamp_hits\`). Until it is answered the simulator is no judge of a bot tuned to be hit less.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
