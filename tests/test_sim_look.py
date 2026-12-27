@@ -504,3 +504,69 @@ def test_on_the_swamp_a_look_changes_nothing_in_the_world_and_hides_the_same_aga
     w.safe_until = 1e9
     w.run(1800 / 30)
     assert a == b != c and [q for q in ev if q[1] < 59.5] == [q for q in (row(e) for e in w.events) if q[1] < 59.5] and any(s == "hidden" for q in a for _, s in q)
+
+
+# ---- how fast a mob goes, as the tracker says it ------------------------------------------------------------------------------
+def by_the_tracker(sights) -> list:
+    """The real tracker (track/mobs.py) shown one mob at those places: [(t, x or None: something is over it)] -> its vx at each."""
+    import test_track_mobs as TM
+    from neuro.track.graph import Graph
+    from test_track_graph import fh, mk
+    g = Graph(mk([fh(1, -9000, 500, 9000, 500)]), edges=False)
+    trk, out, cam = TM.MobTracker(g, {1: TM.a_kind()}, TM.Track(), keep=True), [], None
+    for t, x in sights:
+        cam = int(x) - 600 if x is not None else cam
+        trk.update(TM.facts(t, [] if x is None else [TM.mob(x - cam)], C=(cam, 0)), TM.ev(False, True))
+        (m,) = trk.mobs()
+        assert m.seen == (x is not None)
+        out.append(m.vx)
+    return out
+
+
+def by_look(sights) -> list:
+    k, out, last = L.Walked(Config().track), [], None
+    for t, x in sights:
+        last = last if x is None else x
+        (m,) = k.tell([L.Mob(7, 29, last, 500.0, 60, "live" if x is not None else "hidden", x is not None, None)], t)
+        out.append(m.vx)
+    return out
+
+
+@pytest.mark.parametrize("fps", [30, 60])
+def test_a_mobs_speed_is_the_trackers_to_the_digit(fps):
+    """From the first sighting on: a walk, a stand, a turn, a throw-back, covered for a look, for half a second and for two."""
+    x, v, places, r = 100.0, 0.0, [], random.Random(4)
+    for n in range(20 * fps):
+        if n % (fps // 2) == 0:
+            v = r.choice((0.0, 112.0, -112.0, 95.0))
+        x += v / fps
+        s = n / fps
+        covered = 3.0 < s < 3.05 or 6.0 <= s < 6.5 or 11.0 <= s < 13.0
+        places.append((n / fps, None if covered else float(round(x))))
+    a, b = by_the_tracker(places), by_look(places)
+    assert a == b and max(a) > 100 and min(a) < -100 and a[0] == a[1 if fps == 60 else 0] == 0.0
+    i = next(i for i, (t, x) in enumerate(places) if t >= 11.0)
+    assert len(set(a[i - 1:i + fps])) == 1 != len(set(a[:fps]))                       # (held while it is covered)
+
+
+def test_the_brain_is_told_that_speed_of_the_late_picture_and_never_the_worlds():
+    w = world(LINE1, seed=3)
+    w.safe_until = 1e9
+    k, seen, told = look(w), {}, 0
+    for n in range(900):
+        while k.due <= n / 30:
+            k.eye.run(k.due)
+            k.take()
+        k.arrive(n / 30)
+        for m in k.tell(n / 30, []).mobs:
+            if m.state in ("live", "hit", "dying"):
+                q = seen.setdefault(m.id, [])
+                q += [] if q and n / 30 - q[-1][0] <= 4.0 or not q else [None]
+                q.append((n / 30, m.x, m.vx))
+    for q in seen.values():
+        if None not in q:
+            told += 1
+            assert [v for _, _, v in q] == by_look([(t, x) for t, x, _ in q])
+    assert told > 5
+    m = next(m for m in w.mobs.values() if m.phase != 6)
+    assert L.Walked(Config().track).tell([L.Mob(1, 14, 0.0, 0.0, 1, "live", True, None)], 0.0)[0].vx == 0.0

@@ -13,6 +13,7 @@ after that. A look is dated ITS ARRIVAL LESS L, as card/hunt.py dates it: L begi
 TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in. (A death is told when it is seen: the mob falls at the second star.) A mob's HP
            is what its meter shows: a whole cast in one step, by a clock of its own (World._tell); one step in 16 (UNREAD) is not read at all, for something lies over it, and the mob
            has the HP it had until its next.
+A MOB'S SPEED (`vx`) is the tracker's: its way over its last sightings (`Walked`), held while it is not seen; never the world's own.
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
            since 2026-12-27 (config `hidden`), what is seen of it and of our body: that one loses us on 0.3 to 1.6 % of the looks. A map with no recording hides it nowhere.
@@ -131,6 +132,7 @@ class Mob(NamedTuple):
     seen: bool                          # in view, and alive as far as one can see
     hp: float | None                    # the share left; None: never hit
     confirmed: bool = True
+    vx: float = 0.0                     # px/s sideways over its last sightings (`Walked`)
 
 
 class Seen(NamedTuple):
@@ -202,6 +204,40 @@ class Covers:
         return out
 
 
+class Walked:
+    """How fast the tracker takes a mob to go: track/mobs.py's rule, from the places it is told at. (tests/test_sim_look.py holds the two together.)"""
+
+    def __init__(self, cfg):
+        """`cfg`: config.Track."""
+        self.long, self.least, self.keeps = cfg.vx_s, cfg.vx_min_s, cfg.offscreen_s
+        self.of: dict = {}                              # a mob's number -> [its sightings (t, x), its speed]
+
+    def tell(self, mobs: list, t: float) -> list:
+        """The picture's mobs of t, each with its speed."""
+        out, of = [], {}
+        for m in mobs:
+            q = self.of.get(m.id)
+            if m.state in ("offscreen", "hidden"):      # (the last one is held; the tracker lets one go that was out of the picture for so long)
+                if q is not None and t - q[0][-1][0] <= self.keeps:
+                    of[m.id] = q
+                    m = m._replace(vx=q[1])
+                else:
+                    m = m._replace(vx=0.0)
+            else:
+                q = of[m.id] = q if q is not None and t - q[0][-1][0] <= self.keeps else [[], 0.0]
+                h = q[0]
+                h.append((t, m.x))
+                while len(h) > 2 and t - h[0][0] > self.long:
+                    h.pop(0)
+                t0, x0 = h[0]
+                if t - t0 >= self.least:
+                    q[1] = (m.x - x0) / (t - t0)
+                m = m._replace(vx=q[1])
+            out.append(m)
+        self.of = of
+        return out
+
+
 class Look:
     """`keys`: role -> the key's name, the player's; `cfg`: config.Config; `swing_s`: () -> our swing's length as the player knows it; `tag_luck`: random.Random."""
 
@@ -227,6 +263,7 @@ class Look:
         self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
         holes = None if getattr(w, "SEES_ALL", False) else _mob_holes().get(str(w.settings.map))                    # (tools/sim/old_rules.py sees them all)
+        self.walked = Walked(cfg.track)
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
 
     # ---- the picture, when it is taken ----------------------------------------------------------------------------------
@@ -243,7 +280,8 @@ class Look:
         self._events()
         s, view = self.w.state(), self.view()
         mobs = [self._mob(m, s.t, view) for m in s.mobs]
-        self.pictures.append((self.n, self._us(s), mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y), view))
+        mobs = mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y)
+        self.pictures.append((self.n, self._us(s), self.walked.tell(mobs, self.n / self.fps), view))
         self.n += 1
 
     def _events(self) -> None:

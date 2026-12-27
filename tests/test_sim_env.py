@@ -200,7 +200,7 @@ def test_the_cheaper_look_sees_what_look_py_sees_to_the_bit(map_id, profile, buf
         plain.arrive((n + 1) / 30)
         t, keys, a = seen[-1]
         b = plain.tell(t, keys)
-        assert a._replace(mobs=[]) == b._replace(mobs=[], news=[]) and a.mobs == [m for m in b.mobs if m.state != "offscreen"], n
+        assert a._replace(mobs=[]) == b._replace(mobs=[], news=[]) and a.mobs == [m._replace(vx=0.0) for m in b.mobs if m.state != "offscreen"], n
         places.add(a.us["place"])
         away += any(m.state == "offscreen" for m in b.mobs)
     assert places == {"stand", "air", "rope"} and away > 500 and type(plain.track) is TrackPlace

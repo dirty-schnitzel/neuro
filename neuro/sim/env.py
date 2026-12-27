@@ -159,7 +159,7 @@ class Watcher:
         near.sort()
         kinds, floors = self.kinds, self.floors
         for _, number, dx, dy, k in near[:self.slots]:
-            _, kind, _, _, node, state, _, hp, _ = k.mob
+            _, kind, _, _, node, state, _, hp, _, _ = k.mob
             if hp is None or hp == k.old:
                 told, hp = 0.0, 0.0
             else:
@@ -250,7 +250,7 @@ class Sight(Look):
             if y0 <= y < y1 and (x >= right or y >= low or in_view(x, y - MIDDLE_PX, view)):
                 i = m.id
                 state = "dying" if phase == DYING else "hit" if phase == SLIDE or phase == HELD else "live"
-                mobs.append(_new(Mob, (i, m.kind.id, x, y, m.node, state, phase != DYING, hps.get(i), True)))
+                mobs.append(_new(Mob, (i, m.kind.id, x, y, m.node, state, phase != DYING, hps.get(i), True, 0.0)))          # (its speed is no field of ours: two looks give it)
         b = w.body_now()
         us = _new(Us, (b.x, b.y, PLACE[b.mode], b.node, w.node, w.facing, b.vx, b.vy, w.hp, w.hp_max, w.mp, w.mp_max, w.exp, w.potions))
         if self.covers is not None:
