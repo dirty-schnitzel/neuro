@@ -1515,6 +1515,63 @@ def test_where_no_step_is_offered(case, mobs, offered):
         assert steps(c, s)
 
 
+# ---- backing off from a mob beside us (PLAN-movement MV-4d c) ----
+OWN_BACK = {"near_px": 60.0, "px": [24.0, 40.0, 80.0, 100.0, 120.0], "habit": 0.8}
+
+
+def backing(mobs, back=OWN_BACK, graph=None, off=False, **us):
+    """(the goal, its Situation, the steps on offer) with the user's own lengths of backing off."""
+    c, look, f = rig(style=combat_style(back=back), graph=graph)
+    c.cfg.back_off = not off
+    s = see(look, 1.0, mobs, **us)
+    return c, s, steps(c, s)
+
+
+def test_from_a_mob_beside_us_the_step_is_one_of_the_users_backing_offs():
+    """28 of 63 live hits after a shot priced with a touch had a step of about 32 px on offer or just made: it ended by the mob still."""
+    c, s, o = backing([a_mob(1, 1035.0)])                               # its body 5 px from us: 24 px on it is by us still, from 40 on we are clear
+    d = o["step left"].data
+    assert d["px"] in OWN_BACK["px"][1:] and d["touch"] == 0 and o["step left"].habit == OWN_BACK["habit"]
+    _, _, o = backing([a_mob(1, 1040.0)], off=True)                     # (off: the step as before)
+    assert o["step left"].data["px"] == 32.0 and o["step left"].habit == COMBAT["step_habit"]
+    _, _, o = backing([a_mob(1, 1040.0)], back=None)                    # (a style without them)
+    assert o["step left"].data["px"] == 32.0
+    _, _, o = backing([a_mob(1, 1095.0)])                               # its body 65 px off: not beside us
+    assert o["step left"].data["px"] == 32.0
+
+
+def test_a_backing_off_ends_clear_of_a_mob_that_follows_us():
+    _, _, o = backing([a_mob(1, 1040.0, vx=-115.0)])                    # it comes after us: 61 px while we walk 80
+    assert o["step left"].data["px"] in (100.0, 120.0) and o["step left"].data["touch"] == 0
+
+
+def test_a_backing_off_keeps_to_the_floor():
+    _, _, o = backing([a_mob(1, 1035.0)], graph=Floor(lo=900.0))        # 100 px of floor, its last 30 not to be stood on
+    assert o["step left"].data["px"] == 40.0
+
+
+def test_with_a_shot_on_offer_a_mob_beyond_the_backing_offs_end_does_not_forbid_it():
+    """21 of the 63 had another mob on that side within the reach; of the user's own backing-offs 20 % (careful) and 38 % did."""
+    two = [a_mob(1, 1050.0), a_mob(2, 800.0), a_mob(3, 1300.0)]
+    c, s, o = backing(two)
+    assert any("shot" in n for n in names(c, s)) and o["step left"].data["touch"] == 0 and o["step left"].data["px"] in OWN_BACK["px"]
+    assert "step left" not in backing(two, off=True)[2]
+    _, _, o = backing([a_mob(1, 1050.0), a_mob(2, 950.0), a_mob(3, 1300.0)])        # one in the way: its touch is paid, walked past or ended by
+    assert o["step left"].data["touch"] == 1
+
+
+def test_which_of_the_users_lengths_is_drawn_once_a_step():
+    c, look, f = rig(style=combat_style(back=OWN_BACK), hz=on(3))
+    seen = set()
+    for n in range(40):
+        s = see(look, 1.0 + n, [a_mob(1, 1035.0)])
+        px = steps(c, s)["step left"].data["px"]
+        assert px == steps(c, s)["step left"].data["px"]                # the same on every look until it is made
+        seen.add(px)
+        c.step_u = c._draw_u()
+    assert len(seen) >= 3
+
+
 def test_no_step_from_a_mob_our_stars_in_flight_will_kill():
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1060.0)])

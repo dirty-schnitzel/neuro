@@ -52,6 +52,8 @@ file, which is a merge of two dicts once both exist.
                    the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
+                 back {near_px, px, habit}: BACKING OFF from a surviving mob whose body is under near_px from us: how far, sorted, and its
+                   habit beside the most usual shot's 1 (tools/brain/mv4d_away.py fit); None in a file fitted before it: the step
                  leash: how long after a fall off their marked floors the user's last shot came, s, sorted (tools/brain/mv4b_leash.py fit; combat.py, OFF THE
                    MARKS); leash_left: how many seconds of the way home they still had then; None in a file fitted before it: config `leash_s`
                  behind {"own floor", "another floor", "backward"}: how often the user shoots at a mob they have come past, their walk going on (combat.py, A MOB
@@ -229,6 +231,13 @@ def parse(d: dict, path: Path | None = None) -> Style:
                     raise StyleError(f"{cw}.idle: `{k}` is empty")
             for k in ("start", "pace", "change", "stand"):
                 _need(combat["idle"]["next"], k, cw + ".idle.next", dict)
+        if combat.get("back"):
+            b, bw = combat["back"], cw + ".back"
+            for k in ("near_px", "habit"):
+                _need(b, k, bw, (int, float))
+            v = _need(b, "px", bw, list)
+            if not v or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v):
+                raise StyleError(f"{bw}: `px` is not a sorted list of distances, px")
         px = _need(combat, "step_px", cw, list)
         if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
             raise StyleError(f"{cw}: `step_px` is not a list of distances, px")

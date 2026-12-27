@@ -556,6 +556,8 @@ class Utility:
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
+    back_off: bool = True           # THE SWITCH of MV-4d c: from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
+                                    # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
