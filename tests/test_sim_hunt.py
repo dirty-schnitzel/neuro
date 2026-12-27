@@ -22,7 +22,7 @@ HG2 = 10001011
 def a_run() -> Run:
     r = Run(Settings(HG2, Character("Neuralz"), fill=13, seed=3, player=Player("brain"))).watch()
     r.film = []
-    return r.run(90.0)
+    return r.run(300.0)                         # (in 90 s, some 87 throws, the wasted ones by the log and by the world differ by luck alone by more than the limit below: 4.4 points +- 1.1 over 15 minutes)
 
 
 def roles(run) -> dict:

@@ -151,7 +151,7 @@ The exam (`python -m neuro sim exam`) holds the engine against recordings and ag
 Damage is calculated and within about 2 % of 7,000 numbers read off recordings. In the Swamp hunt kills an hour, throws a kill, floor changes and pauses were near the live ones; the bot wasted fewer throws than live (12.5 against 16.1 %) and
 its moves failed less often (0.5 against 2.9 in ten minutes).
 
-**Open, do not train on it yet: how often we are hit.** The same bot is hit more often here than live: on the Swamp 4.3 times a minute against 3.0 to 3.5 live, by the way of counting the live hunt. The cause is under review. A
+**Open, do not train on it yet: how often we are hit.** The same bot is hit more often here than live: on the Swamp 4.3 times a minute against 3.5 live (counted by eye). The cause is under review. A
 model that learns to avoid being hit would learn a fault of the simulator.
 
 **A comparison of two players is a result inside the simulator.** Whether the game ranks them alike has not been shown.
