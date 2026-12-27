@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:16
+- **Updated:** 2026-12-27 20:21
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
 - **Running:** 7d's executor (Opus, high) in `sim-build`; two agents of the manager's (output `s7\audit\`, `s7\wasted\`; `s7\hhg2_hits\` is done); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
@@ -486,6 +486,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Henesys Hunting Ground II's hits: most likely chance** (`docs/plans/simulator/step-7-henesys-hits.md`; pictures `s7\hhg2_hits\telling12.png`): 100 live against 126 (0.79; 66 s in which the bot stood blind behind a ladder taken out), and it does not repeat: Neuralz's four other whole-map hunts of 2026-12-26 3.56 hits a
   minute against 3.49. All seven 145 / 170 (0.85, z -1.4). Contacts 0.92, the hit chance for Neuralz as calculated (74 hits of 76.6 expected), the fill, who lives where: right. No change of the engine. A lack of up to 15 % is not excluded; hits come in chains, so their number varies 1.8 times as much as
   plain counting says (every z from the square root of a count is too large).
+- **The missing 3.25 +- 0.70 points of throws that hit nobody, taken apart** (the user's own session with the manager's agent; draft `s7\missing\step-7-missing.md`): the turn 48 % of them, mobs lost from sight 25 %, his own place not known 13 %, no star thrown 10 %, mobs not where foretold none. The turn as a trial in
+  the engine: throws the other way 0.8 -> 2.2 % (live 2.45), throws at nobody +1.9 +- 0.4 points. Open before it is built: with BOTH walk keys down he did not turn live (1 hit of 17), but the user turns in the air for a backward throw (`docs/game_rules.md` A4): being looked up on the user's recordings.
+  For PLAN-movement, a proposal: press the new walk key alone 35 to 40 ms before the throw (45 lost turns cost 59 of 2,408 throws).
 - **The audit of what the bot is told** (`s7\audit\found.md`, going on): the two lags never learned (F1), the MP fall too regular (F2), a mob out of view over 4 s keeps its number (F6), a new mob told 0.9 s late (F7), no pet (F8), Neuralz's potions (F9), our speed and place too clean (F10), the hand 25 ms too quick (F12), the stop
   of the lateness not obeyed (F13). What 7d has not taken goes into a second round, **7e** (Opus, high), then the exam again.
 
