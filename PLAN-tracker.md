@@ -2866,7 +2866,8 @@ Known share of all looks: K1 .995, K2 .990, K3 .994, K4 .997, N5 .995, H2 .997, 
 `test_window.py::test_run_wrong_size_...` fails on yesterday's code at the same moment too (ticks of 100 ms on the PC that night).
 
 **Still not solved:** walking into the thick grass before anything of us was ever seen in the open; a pose not learned yet (a throw's: gaps up to 1.1 s).
-**Open:** the user's OK for S2; the live test again (standing in the grass), and the Line 1 ladder.
+**S2 ACCEPTED by the user as measured (2026-12-27): 27.5 ms for the slowest hidden look.** **Open:** the live test again (standing in the grass), and the
+Line 1 ladder.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
