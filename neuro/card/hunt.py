@@ -19,7 +19,7 @@ counted twice. Our keys go to the tracker up to the moved time. The hunt ends wh
 its band, or when two jump keys in a row show no take-off and no hit (stop rule 4). The user's jumps in Control do not
 count.
 
-THE GUARD (motor_card.CardGuard: the board's link, the card's newest frame under 0.1 s, its rate 59.9-60.1, the window
+THE GUARD (motor_card.CardGuard: the board's link, the card's newest frame under 0.1 s, its rate 59.5-60.5, the window
 at its column parity). The Motor's `focused()` = the guard AND the owner is `bot` (BotKeys asks the owner again under
 the board's lock as it writes). The guard false: every key up, the hunt ends with its reason and the alarm, the owner
 `pc1` - nothing is pressed again by itself. A lost board is the guard's too (hands.tick has made the owner `pc1`).

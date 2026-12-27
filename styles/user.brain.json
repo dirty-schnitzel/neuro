@@ -326,7 +326,7 @@
   "first_values": "tier1.margin_s, tier1.stay_s (PLAN-utility B4), potion.urge_s, likeness (B11) are the plan's first values: nothing was fitted to them",
   "combat": {
    "by": "tools/brain/shot_habit.py fit",
-   "date": "2026-12-26",
+   "date": "2026-12-27",
    "on": [
     "REF",
     "JJ2",
@@ -353,7 +353,7 @@
     "N5": 243
    },
    "price": 0.4737,
-   "decided": "the price as fitted (the user, 2026-12-26: \"refit the price\"), for the 4.8 s decided on 2026-12-17",
+   "decided": "touch_s 4.8 (the user, 2026-12-27); the likelihood's own, 1.3762 s, is not used",
    "first_values": "touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them"
   },
   "step": {
@@ -429,6 +429,17 @@
     "legs": 78,
     "stands": 45,
     "answers": 27
+   }
+  },
+  "leash": {
+   "by": "tools/brain/mv4b_leash.py fit",
+   "date": "2026-12-27",
+   "on": [
+    "K4",
+    "A1"
+   ],
+   "n": {
+    "falls with a shot": 6
    }
   }
  },
@@ -884,7 +895,7 @@
    1.1475,
    1.2775
   ],
-  "touch_s": 1.3762,
+  "touch_s": 4.8,
   "air_share": 0.1045,
   "casts_a_kill": [
    {
@@ -1495,7 +1506,16 @@
     2.69
    ],
    "to_end": 0.15
-  }
+  },
+  "leash": [
+   8.9,
+   10.0,
+   10.6,
+   15.3,
+   19.2,
+   25.2
+  ],
+  "leash_left": 2.7
  },
  "buff": {
   "lead_s": [

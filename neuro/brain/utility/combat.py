@@ -102,7 +102,11 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                   this one - and whose body is within `touch_px` of where THE SHOT'S OWN MOVEMENT ENDS: a moving
                   jump one hop on from its take-off; a backward one one hop behind; a turning ground shot where its
                   turn tap has walked us; a turning jump-shot "in place" where its tap carries the jump; any other
-                  where the cast finds us
+                  where the cast finds us. THE BODY IS TAKEN WHERE IT WILL BE THEN (MV-4b; `walked`, `_ends`): walked on at the
+                  mob's own speed until that movement ends - a jump-shot's landing, a shot from the ground its swing's end -,
+                  config `touch_ahead_s` at most, turned at its floor's ends; one that stands or was just hit stays. The choice is
+                  made about 1 s before the landing, and of 49 real landings by a survivor 15 were missed because it had moved.
+                  At a jump-shot's landing "within" is config `touch_land_px`, the harm's edge
       time    = a jump-shot: the cycle - the body's free moment (the later of the swing's end and the landing) +
                 the player's gap (a backward one: its own offset and gap, the hands' `back_shot`); a ground shot:
                 the swing + their gap; the hold: the swing; + a turn's time
@@ -176,7 +180,8 @@ it is a tap; a target that needs one cast only is always a tap (B6), and so is a
 (the hold is not offered there, so it cannot win). While a planted key is down, each decision point chooses between
 "hold" - the key stays down one more cast (`Keep`) - and any other option, which lets the key go (`LetGo`); the hold
 also ends when no mob it can hit is left in the box in front, or when a mob is inside the punch zone - the key's
-next cast would punch (PLAN-utility 2b-1; 2a's live run, 30.46 s) -: it is then not offered.
+next cast would punch (PLAN-utility 2b-1; 2a's live run, 30.46 s) -: it is then not offered. A mob that comes into the zone
+after that decision ends it too, on any look before the key's next cast (`go_on`; MV-4b).
 In OPEN LOOP (the user's keys are ours, nobody plays our intents) the hold is offered at every decision made while a
 ground shot's swing runs, whatever the key does: the user's own key state would give their choice away.
 
@@ -216,7 +221,9 @@ THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chose
 offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
 is judged by where it LANDS (`_stays`): one whose hop - or whose jump straight up, under a low step - comes down on a floor
 that is not marked is not offered. OFF THE MARKS (a fall, a throw by a mob,
-a move that landed elsewhere) the way home is the answer; past the drawn leash (config `leash_s`) no shot is taken any more.
+a move that landed elsewhere) the way home is the answer; past the drawn leash no shot is taken any more: how long the user still shot after a fall
+off their platforms (the style's `leash`: 9-25 s). They shoot while they go, and were nearly home at that last shot (the style's `leash_left`, 2.7 s of the way), so
+the seconds of the way still ahead of us beyond those count with it. Config `leash_own` off: `leash_s`, and the way's seconds come after it.
 
 THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts our keys began (Situation.casts):
   the MP step   a cast with MP for it expects an MP fall of the skill's cost (the registry's; up to config
@@ -226,14 +233,21 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 after its window, up to `mp_late_s` after its key-down, is its LATE step and the count starts again
                 (a regen tick in the same repaint, a key-down the swing swallowed: 2a's live run, steps 0.43-0.74 s
                 late). `no_cast_stop` running AND no step of the cost for `no_cast_quiet_s` -> out of stars: a stop
-                (stars gone = the game throws nothing; the user, 2026-12-13).
+                (stars gone = the game throws nothing; the user, 2026-12-13). A CAST THAT MAY HAVE PUNCHED IS NO EVIDENCE
+                ABOUT THE STARS (PLAN-movement MV-4b): a punch throws no star and costs no MP. One with no step is judged
+                config `punch_look_s` after its key; with a tracked mob in the punch zone (the facts', from our place and side
+                of the same look) at any look until then it is not counted: it adds nothing to the casts running and does not start
+                their count again. A punch is a cast FROM THE GROUND: looks in a jump of ours do not ask for the zone, and a cast whose
+                first look config `punch_air_s` after its key is in one was thrown from the air - it counts, whoever we land beside
+                (with the stars gone nothing dies, the mobs gather and every jump-shot over them ends in the zone: up to 37 s to
+                the stop). Standing at that look the chord's jump never left the ground.
   the reaction  a cast with a mob in the box in front expects that mob to react - its HP meter appearing or
                 falling, or its death - by the flight line's moment (config Events.flight: the hit pose's share of
                 the swing + the star's flight to it + the run's lag) + `react_margin_s`. None on `dry_casts` casts
                 running: the facing is DOUBTED (a belief: the game drops direction keys) -> a turn tap to the side
                 we believe we face, then on.
   stuck         `stuck_s` with no cast, no move and no EXP while a mob is known: a `stuck` line (a gate counts it). Not while
-                we stay on the marks (platform mode: `linger` with no place worth going to) nor on a climb, nor in a rest (`hold`:
+                we stay on the marks (platform mode: `linger` with no place worth going to) nor on a climb or waiting under a rope's top, nor in a rest (`hold`:
                 while the Rest goal has the body this goal offers nothing, and no clock of it runs).
 
 FOR THE LOG (PLAN-dashboard D1; nothing here reads them back): `rows` = what an option's row carries on every tick -
@@ -255,7 +269,7 @@ from ...motor.gestures import MIN_GAP
 from . import value
 from .situation import OUT, band_depths, walk_on
 from .idle import Idle
-from .mover import Mover
+from .mover import Mover, walked
 from .tiers import Go, Goal, Halt, Keep, LetGo, Option, Play, Walk, choose
 from .where import Counted
 
@@ -443,7 +457,9 @@ class Combat(Goal):
         self.stepped = False                    # one was made and no cast has begun since
         self.shoot = None                       # the shooting distance drawn for the next approach, units of the reach
         self.flights: list = []                 # our stars in flight: [counted until, its mob, the meter at the cast]
-        self.waiting: list = []                 # the casts whose MP step is awaited: [when, until]
+        self.waiting: list = []                 # the casts whose MP step is awaited: [when, until, a mob in the punch zone since, thrown in a jump]
+        self._survive = (None, {}, [])          # the mobs that will outlive our stars in flight, of this look (`_survivors`)
+        self.unproved: list = []                # ... whose window passed with none: not counted yet (they may have punched)
         self.late: list = []                    # ... whose window passed: when (a late step may still settle them)
         self.step_t = -INF                      # the last MP step of the cast's cost
         self.watching: list = []                # ... whose mob's reaction is awaited: [when, until, id, hp before]
@@ -491,7 +507,7 @@ class Combat(Goal):
         self.finish("a pause")
         self.last, self.again_t, self.run, self.walk, self.approach = None, -INF, None, 0, None
         self.waiting, self.watching, self.flights, self.still, self.doubt = [], [], [], None, False
-        self.late = []
+        self.late, self.unproved = [], []
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped = None, False
         self.came = self.out = None
@@ -499,6 +515,8 @@ class Combat(Goal):
         self.asked, self.next, self.loose = (-INF, None), (-INF, None, 0, None), False
         self.met = {}
         self.idle.reset()
+        if self.where is not None:
+            self.where.ways.hang = None         # (a wait under a rope's top is not gone on with)
 
     def hold(self, dt: float | None) -> None:
         """The Rest goal has the body for these `dt` s (None: it has not): its time counts nowhere here - not as `stuck`, nor off the marks, nor for
@@ -554,7 +572,7 @@ class Combat(Goal):
             i = front[0] if front else None
             if s.mp is not None and f.cast_mp and (self.mp_was if self.mp_was is not None else s.mp) >= f.cast_mp:
                 lag = self.registry.fact("us.cast_lag_s").n if "us.cast_lag_s" in self.registry else None
-                self.waiting.append([tc, tc + ((f.cast_lag_s or 0.0) + 0.2 if lag else 0.35) + s.period])
+                self.waiting.append([tc, tc + ((f.cast_lag_s or 0.0) + 0.2 if lag else 0.35) + s.period, False, None])
             if i is not None:
                 mid = int(s.mob_id[i])
                 self.shot_at[mid] = tc
@@ -584,6 +602,12 @@ class Combat(Goal):
                 keep.append(fl)
             self.flights = keep
         # ---- the MP step of a cast
+        if self.waiting or self.unproved:       # (the module's text, A CAST THAT MAY HAVE PUNCHED)
+            fly, close = s.place == "air" and s.t < s.air_until, self._in_punch_zone(s)
+            for w in (*self.waiting, *self.unproved):
+                w[2] |= close and s.t <= w[0] + c.punch_look_s
+                if w[3] is None and s.seen and s.t >= w[0] + c.punch_air_s:
+                    w[3] = fly
         if s.mp is not None:
             fall, cost = (self.mp_was - s.mp - s.mp_buff, f.cast_mp or 0) if self.mp_was is not None else (0, 0)
             fits = lambda k: k * cost - k * c.mp_recover <= fall <= k * cost + 1            # noqa: E731
@@ -596,6 +620,7 @@ class Combat(Goal):
                     self.no_mp = self.bad_cost = 0
                 elif self.late and cost and fits(1):    # a LATE step: a cast whose window passed (config mp_late_s)
                     tc = self.late.pop(0)
+                    self.unproved = [w for w in self.unproved if w[0] != tc]
                     self.no_mp = self.bad_cost = 0
                     self.stats["casts with a late MP step"] += 1
                     self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s came late, +{s.t - tc:.2f} s")
@@ -611,10 +636,16 @@ class Combat(Goal):
             self.mp_was = s.mp
         self.late = [tc for tc in self.late if s.t - tc <= c.mp_late_s]
         while self.waiting and self.waiting[0][1] < s.t:
-            tc = self.waiting.pop(0)[0]
-            self.late.append(tc)                # its step may still come late (config mp_late_s)
-            self.no_mp += 1
+            self.unproved.append(self.waiting.pop(0))
+            self.late.append(self.unproved[-1][0])      # its step may still come late (config mp_late_s)
             self.stats["casts with no MP step"] += 1
+        while self.unproved and (self.unproved[0][2] or self.unproved[0][3] or s.t > self.unproved[0][0] + c.punch_look_s):
+            tc, _, punched, thrown = self.unproved.pop(0)
+            if punched and not thrown:
+                self.stats["casts that may have punched"] += 1
+                self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s was not seen, a mob in the punch zone: not counted")
+                continue
+            self.no_mp += 1
             self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s was not seen ({self.no_mp} running)")
             if self.no_mp >= c.no_cast_stop and self.live and s.t - self.step_t >= c.no_cast_quiet_s:
                 self.stop_reason = (f"{self.no_mp} casts running with MP enough and no MP step, none of the cost for "
@@ -731,7 +762,11 @@ class Combat(Goal):
             n = min(TAPS, len(rows))
             picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
             self._taps[key] = picks
-        hit = [self._touching(near, s.x_cast + s.turn * r[3]) for r in picks] if near else [0] * len(picks)
+        if near:
+            land, pad = self._ends(s, g)["stand"], self._pad
+            hit = [self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) for r in picks]
+        else:
+            hit = [0] * len(picks)
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
             b += 1
@@ -874,6 +909,15 @@ class Combat(Goal):
         hi = g["move"] + ((end - s.x_off[side]) * side - (f.hop_px or 0.0) - self.st["edge_px"]) / f.walk_speed
         return (span[0], hi) if hi < span[1] else None
 
+    def _in_punch_zone(self, s) -> bool:
+        """A mob's centre is in the punch zone - the facts', with no margin, to the side we face - and we are not in a jump of ours: a punch is a cast from the
+        ground. (In the air by no jump of ours: the throw of the very mob that stood on us, often seen only then; a landing seen late.)"""
+        f = s.f
+        if not len(s.level) or not s.facing or not f.punch_px or s.place == "air" and s.t < s.air_until:
+            return False
+        d = (s.mob_x[s.level] - s.x) * s.facing
+        return bool(((d >= -(f.punch_back_px or 0.0)) & (d <= f.punch_px)).any())
+
     def _punches(self, s, side: int, x0: float | None = None) -> bool:
         """A cast from the ground to that side would punch (the module's text, THE PUNCH ZONE): a seen live mob at
         the floor's height - the Situation's `level`, either side; not the star's band, which begins beyond most
@@ -903,6 +947,7 @@ class Combat(Goal):
         x = s.x_cast
         flying = self._flying()
         near = self._survivors(s, flying)
+        ends = self._ends(s, g) if near else None
         tap = self.tap(s, near)
         aims = self.aims(s, tap)
         out = []
@@ -966,7 +1011,9 @@ class Combat(Goal):
                 turns = turn and shot.jump and not (shot.back or shot.moving)
                 end = (s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
                        (x if tap is None else tap.end) if turns else xs)
-                touch = self._touching(near, end, more)
+                touch = 0 if not near else self._touching(
+                    near, end, more, ends["hold" if shot.held else "ground" if not shot.jump else "back" if shot.back else "move" if shot.moving else "stand"],
+                    self._pad if shot.jump else 0.0)
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
@@ -1079,7 +1126,7 @@ class Combat(Goal):
                 or (self.live and (s.now < s.free_at - c.lead_s or s.t < self.again_t))):     # (nothing is chosen then)
             return out
         near = self._survivors(s, self._flying())
-        close = [(j, mx) for j, mx, r, left in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
+        close = [(j, mx) for j, mx, *_ in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
         if not close:
             return out
         for side in (-1, 1):
@@ -1090,7 +1137,7 @@ class Combat(Goal):
             if on is None:
                 continue
             need = self.step_px + on
-            touch = sum(1 for j, mx, r, left in near if abs(mx - s.x_cast - side * need) <= r
+            touch = sum(1 for j, mx, r, *_ in near if abs(mx - s.x_cast - side * need) <= r
                         or 0 < (mx - s.x_cast) * side <= need + r)
             out.append(self._move(s, "step", side, m, touch, need / f.walk_speed, px=self.step_px, need=need,
                                   x_end=float(s.x_cast + side * need)))
@@ -1193,22 +1240,50 @@ class Combat(Goal):
         return Counter(fl[1] for fl in self.flights) if self.trust else {}
 
     def _survivors(self, s, flying) -> list:
-        """[(index, x, how near its centre is a touch, the casts it needs after the ones in flight)] of the mobs at
-        the floor's height that will outlive our stars in flight."""
-        px, out = self.st["touch_px"], []
+        """[(index, x, how near its centre is a touch, the casts it needs after the ones in flight, the speed it walks on at (0: it stays), its floor's
+        ends)] of the mobs at the floor's height that will outlive our stars in flight."""
+        made = self._survive                    # (asked by the shots, the turn tap and the steps of one look)
+        if made[0] is s and made[1] == flying:
+            return made[2]
+        px, out, g, slow, ahead = self.st["touch_px"], [], s.ground, self.cfg.touch_slow, self.cfg.touch_ahead_s
         for j in s.level.tolist():
             left = self._left(s, j, flying.get(int(s.mob_id[j]), 0))
             if left >= 1:
-                out.append((j, float(s.mob_x[j]), float(s.mob_half[j]) + px, left))
+                x, v, lo, hi = float(s.mob_x[j]), s.speed(j) if ahead else 0.0, -INF, INF
+                if -slow < v < slow:
+                    v = 0.0
+                else:
+                    k = None if g is None else g.index.get(int(s.mob_node[j]))
+                    if k is not None and k < len(g.left):
+                        lo, hi = float(g.left[k]), float(g.right[k])
+                    else:                       # (no floor known: on as it walks)
+                        lo, hi = x - 1e6, x + 1e6
+                out.append((j, x, float(s.mob_half[j]) + px, left, v, lo, hi))
+        self._survive = (s, dict(flying), out)
         return out
 
+    @property
+    def _pad(self) -> float:
+        """How much further than the style's `touch_px` a jump-shot's landing keeps from a body."""
+        return max(0.0, self.cfg.touch_land_px - self.st["touch_px"]) if self.cfg.touch_ahead_s else 0.0
+
+    def _ends(self, s, g: dict) -> dict:
+        """How long after this look each kind of shot's movement ends, s, as far as a mob's place is foretold (the module's text, THE TOUCHES)."""
+        f, most = s.f, self.cfg.touch_ahead_s
+        free = max(s.late, s.free_at - s.t)
+        land, swing = free + (f.takeoff_lag_s or 0.0) + (f.air_s or 0.0), free + (f.swing_s or 0.0)
+        return {"stand": min(most, land + g["stand"]), "move": min(most, land + g["move"]), "back": min(most, land + g["back"]),
+                "ground": min(most, swing + g["ground"]), "hold": min(most, swing)}
+
     @staticmethod
-    def _touching(near, x: float, more=()) -> int:
-        """How many of the mobs `near` (`_survivors`) touch us at x; `more`: [(index, casts)] more casts at a mob - one
-        they kill touches nobody."""
+    def _touching(near, x: float, more=(), t: float = 0.0, pad: float = 0.0) -> int:
+        """How many of the mobs `near` (`_survivors`) touch us at x, `t` s from now, `pad` px further off than the style's margin; `more`:
+        [(index, casts)] more casts at a mob - one they kill touches nobody."""
         n = 0
-        for j, mx, r, left in near:
-            if abs(mx - x) <= r and left - sum(k for i, k in more if i == j) >= 1:
+        for j, mx, r, left, v, lo, hi in near:
+            if v and t:
+                mx = walked(mx, v, lo, hi, t)
+            if abs(mx - x) <= r + pad and left - sum(k for i, k in more if i == j) >= 1:
                 n += 1
         return n
 
@@ -1372,7 +1447,7 @@ class Combat(Goal):
                     self.lines.append(f"home on the marks after {s.t - self.off['since']:.1f} s off them")
                 self.off = None
             elif self.off is None:
-                self.off = {"since": s.t, "leash": self.hz.between(*self.cfg.leash_s), "said": False}
+                self.off = {"since": s.t, "leash": self._leash(), "said": False}
                 self.lines.append(f"off the marks: on node {s.floor} at x {s.x:.0f} -> home")
                 self.stats["off the marks"] += 1
 
@@ -1390,10 +1465,25 @@ class Combat(Goal):
         self.stats["walked out of hiding"] += 1
         return True
 
+    def _leash(self) -> float:
+        """How long shots may hold us off the marks this time, s (the module's text, OFF THE MARKS)."""
+        own = self.st.get("leash") if self.cfg.leash_own else None
+        if not own:
+            return self.hz.between(*self.cfg.leash_s)
+        if self.hz.jitter <= 0:
+            return own[len(own) // 2]
+        r = self.hz.rng                         # between two of theirs that follow each other
+        k = r.random() * (len(own) - 1)
+        return own[int(k)] + (k - int(k)) * (own[int(k) + 1] - own[int(k)])
+
     def _past_leash(self, s) -> bool:
         o = self.off
-        if o is None or s.t - o["since"] <= o["leash"]:
+        if o is None:
             return False
+        if not o["said"]:
+            ahead = max(0.0, self.where.way_home(s) - self.st.get("leash_left", 0.0)) if self.cfg.leash_own and self.st.get("leash") else 0.0
+            if s.t - o["since"] + ahead <= o["leash"]:
+                return False
         if not o["said"]:
             o["said"] = True
             self.lines.append(f"off the marks for {s.t - o['since']:.0f} s: the leash - home, no more shots on the way")
@@ -1403,7 +1493,7 @@ class Combat(Goal):
         """Standing still is no sign of being stuck: the marks hold us and none of them is worth going to, or we climb."""
         return self.where is not None and s.view is not None and (
             (self.where.home_grounds is not None and self.pick is None and any(o.data["do"] == "linger" for o in self.opts))
-            or (s.place == "rope" and abs(s.vy) > 20.0))
+            or (s.place == "rope" and (abs(s.vy) > 20.0 or self.way is not None and self.way.waiting)))
 
     def _ask(self, s) -> None:
         """Where to go, asked again at a yield point: when the live mobs in view change, each `where_again_s`, and at the end
@@ -1465,7 +1555,9 @@ class Combat(Goal):
         self.loose = False
 
     def _new_way(self, p) -> Mover:
-        return Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=p.upto)
+        m = Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=p.upto)
+        m.allowed = self.where.home
+        return m
 
     def _end_trip(self, s, why: str) -> None:
         if self.trip is not None:
@@ -1484,10 +1576,18 @@ class Combat(Goal):
 
     def go_on(self, s, acts: list) -> None:
         """One look of the way under way, our tag seen or not (the mover knows for how long our place is good without it)."""
+        if self._planted(s) and self.hold_planned > self.hold_done and s.seen and self._punches(s, self.last.side):
+            self._let_go(s, acts)               # (a mob in the punch zone before the held key's next cast)
+            self.stats["hold: let go, a mob in the punch zone"] += 1
         self._walk_on(s, acts)
         if self.loose and self.way is None:
             self.loose = False
             acts.append(Walk(self.walk, self.name))
+        waits = self.where.ways.waits if self.where is not None else ()
+        if waits:
+            self.events += waits
+            self.stats["waits under a rope's top"] += len(waits)
+            waits.clear()
         if self.way is None or s.now < s.free_at - (self.cfg.walk_on_s if self.cfg.walk_on else 0.0):
             return
         self.walk = 0                           # the walk key is the way's from here on

@@ -94,9 +94,9 @@ def a_body(cfg, said):
     link = SimpleNamespace(on=False, phase=lambda *a: None, state=lambda: {}, tick=lambda *a: None)
     told = []
     brain = SimpleNamespace(rest=SimpleNamespace(limit_at=told.append, told=told), mode="IDLE", log={}, rho=value.Rho(1.0))
-    per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None)
+    per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None, registry={})
     rec = SimpleNamespace(n=0, flags=[], tick=lambda *a, **k: None)
-    prof = SimpleNamespace(items=(), skills=())
+    prof = SimpleNamespace(items=(), skills=(), pet=None)
     with pytest.MonkeyPatch.context() as m:
         m.setattr(hunt_utility.profile, "News", lambda w: SimpleNamespace(lines=lambda w: []))
         return hunt_utility.HuntBody(cfg, rec, said.append, link, per, brain, None, motor, prof, None, lambda s: None, lambda: None)
@@ -129,7 +129,7 @@ def test_the_scene_camera_lost_holds_the_limit_back_two_minutes_at_most():
     b = a_body(cfg_with(limit=100.0 / 60), [])
     b.limit(5.0)
     assert b.limit_t == pytest.approx(105.0)
-    obs = SimpleNamespace(exp_points=None, hp_now=500, lie_detector=False, scene_cam=None)
+    obs = SimpleNamespace(exp_points=None, hp_now=500, hp_max=500, lie_detector=False, scene_cam=None)
     went = [t for t in range(90, 300) if b.look(float(t), None, obs, [], 0.0, 0.0, 0.0)]
     assert went[-1] == 224 and b.end_kind == "planned" and "camera" in b.status
 

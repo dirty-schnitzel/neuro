@@ -18,7 +18,8 @@ THE HUNT'S LIMIT AND THE ENDS NOBODY IS THERE FOR (PLAN-utility step 5): `HuntBo
 the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`), or the scene camera lost for `limit_camera_s` at the limit: the hunt ends as
 planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
-goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure), every re-read of the
+goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure; with a pet that drinks HP the ones
+its potion hides too, and those end a rest: `Rest.struck`), every re-read of the
 character's file (profile.News).
 
 It reads THE TRACKER'S STATE directly (the Perceiver's `us`, `mob_tracker.records`, `registry`, `our_events`: until
@@ -63,7 +64,7 @@ from ..scene import PLAY_H
 from . import exit_game, window
 from .door import SIDE, Door, Expected, Hands  # noqa: F401 (theirs are the names others ask for here)
 from .exp_meter import ExpMeter
-from .hits import HitWatch
+from .hits import HitWatch, PetSlots
 from .hunt_v2 import speed_line
 from .pace import Pacer, checked_grab
 
@@ -139,6 +140,7 @@ class HuntBody:
         self.exp = ExpMeter()
         self.news = profile.News(perceiver.profile_watch)
         self.hits, self.hp_keys, self.buff_keys = HitWatch(), keys_of(prof, "hp"), keys_of(prof, "buff")
+        self.pet = PetSlots(prof, perceiver.registry)       # the potions the pet drinks: they hide hits
         self.goal, self.tg0, self.owed = None, None, []     # the active goal as last said; the last frame's time; the
         self.status, self.frames_n = "ok", 0                # keys no record holds yet
         self.speed = []                                     # (tick ms, perceiver parts) per tick
@@ -183,8 +185,11 @@ class HuntBody:
             say(line)
         downs = [(k["t"], k["key"]) for k in keys if k["down"]]
         for h in self.hits.update(t, obs.hp_now, [d for d, k in downs if k in self.hp_keys],
-                                  [d for d, k in downs if k in self.buff_keys]):
-            say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}")
+                                  [d for d, k in downs if k in self.buff_keys], self.pet.update(t, perceiver.us.slots.keys, downs) if self.pet.on else None,
+                                  obs.hp_max):
+            say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}" + (", hidden by the pet's potion" if h["hidden"] else ""))
+            if h["hidden"] and brain.rest is not None:
+                brain.rest.struck = h["t"]       # (a fall of the HP it sees itself)
         for line in self.news.lines(perceiver.profile_watch):
             say(line)
             link.character(perceiver.profile_watch)
@@ -218,6 +223,7 @@ class HuntBody:
                 prof = self.prof = perceiver.profile_watch.profile
                 brain.set_profile(prof)
                 self.hp_keys, self.buff_keys = keys_of(prof, "hp"), keys_of(prof, "buff")
+                self.pet = PetSlots(prof, perceiver.registry)
                 motor.roles = G.roles_of(prof)
                 motor.fam = {k: G.family(r) for r, k in motor.roles.items()}
                 say(f"profile read again: the keys of its potions {json.dumps(brain.look.item_keys)}")

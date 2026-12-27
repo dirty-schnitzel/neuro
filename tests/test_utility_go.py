@@ -277,6 +277,30 @@ def test_past_the_leash_no_shot_holds_us_off_the_marks():
     assert "shot" in r.does
 
 
+def test_the_leash_is_drawn_from_how_long_the_user_still_shot_after_a_fall():
+    """MV-4b part 5: 36-44 s held the bot off the marks for 47 s, three times in 17 minutes; the user's last cast after a fall came 8.9-25.2 s after it."""
+    import json
+    own = json.loads((styles.STYLES / "user.brain.json").read_text(encoding="utf-8"))["combat"]
+    own, left = own["leash"], own["leash_left"]
+    assert len(own) >= 6 and 8.0 < min(own) and max(own) < 29.2
+    drawn = set()
+    for seed in range(12):
+        r = Rig(area=frozenset({1}))
+        r.c.hz = on(seed)
+        r.tick(3, 100, [(2, 3, 260)])
+        assert "shot" in r.does
+        drawn.add(round(r.c.off["leash"], 3))
+        while "shot" in r.does and r.t < 60.0:
+            r.tick(3, 100, [(2, 3, 260)], dt=0.5)
+        way = r.w.way_home(r.s)
+        assert r.does == {"go"} and way > 0 and r.t - r.c.off["since"] == pytest.approx(r.c.off["leash"] - max(0.0, way - left), abs=0.6)
+    assert len(drawn) == 12                                     # (never the same twice)
+    r = Rig(area=frozenset({1}))
+    r.cfg.utility.leash_own = False                             # the switch: the range of before
+    r.tick(3, 100, [(2, 3, 260)])
+    assert 36.0 <= r.c.off["leash"] <= 44.0
+
+
 # (a step 60 px over the marked floor, x 500-700: a jump reaches 77 px)
 LOW_STEP = {1: (0, 1200, 600), 2: (500, 700, 540)}
 
@@ -496,6 +520,14 @@ def test_a_link_that_failed_is_told_and_counted():
     r.tick(1, 60, [(1, 3, 1000)])
     assert sum("jump 1>2" in x for x in r.lines) == 2 and r.c.links["jump 1>2"] == 2
     assert r.c.stats["links that failed twice"] == 1
+
+
+def test_a_pause_forgets_the_wait_under_a_ropes_top():
+    r = Rig()
+    r.tick(3, 100)
+    r.w.ways.hang = {"rope": -1, "on": True}
+    r.c.reset()
+    assert r.w.ways.hang is None
 
 
 def test_a_pause_forgets_the_way():

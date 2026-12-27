@@ -540,6 +540,13 @@ class Utility:
     off_deep_px: float = 4.0        # ... this deep inside the band where that share of the offsets is (the mob walks)
     off_min_s: float = 0.007        # a jump-shot's attack key is asked no sooner than this after its jump key: with it
                                     # or before it no jump starts (PLAN-damage 4: 56 cases)
+    touch_ahead_s: float = 0.9      # THE SWITCH of MV-4b part 3, and its horizon: whether a surviving mob will touch us where a shot ends is
+                                    # judged by where it will be then, walked on at its own speed for this long at most (0: its present place,
+                                    # and the style's `touch_px`, as before). On two live hunts and the user's play there the landings by a mob
+                                    # seen at the choice: 60 with no walk, 72 at 0.6 s, 87 at 0.9, 86 at 1.2 (tools/brain/mv4b_touch.py)
+    touch_land_px: float = 30.0     # ... a jump-shot's landing this near a body or nearer is a touch: the harm's edge on the user's recordings
+                                    # (hit in 26 of 74 under it, 0 of 50 at 30-60 px)
+    touch_slow: float = 15.0        # px/s: a mob slower than this stands
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
@@ -560,6 +567,11 @@ class Utility:
                                     # late, after a regen tick or a key-down the swing swallowed; the user, 2026-12-13)
     no_cast_quiet_s: float = 2.0    # ... and the stop needs no MP fall of the cost at all this long too: stars gone =
                                     # the game throws nothing (the user, 2026-12-13)
+    punch_look_s: float = 0.9       # a cast with a mob in the punch zone up to this long after its key may have been a punch,
+                                    # which throws no star: it says nothing about them (PLAN-movement MV-4b: 20 of the 20
+                                    # punches of five hunts; at the key alone 16)
+    punch_air_s: float = 0.15       # ... but for a cast at whose first look this long after its key we are in a jump of ours: by then
+                                    # its own jump has begun, and no mob has thrown us yet (at 0.26 s in the case seen)
     bad_cost_stop: int = 3          # this many casts running whose MP step is not the profile's cost -> a stop (B12)
     mp_recover: int = 4             # a cast's MP step may show this much less than its cost (the recovery tick in the
                                     # same repaint: track/events.py) or 1 more
@@ -572,8 +584,16 @@ class Utility:
                                     # 10 px of where it is sent (mover.TOL)
     out_s: tuple = (0.2, 0.9)       # our tag hidden and no way under way: we walk back out this long after the model has lost us too
     out_turn_s: tuple = (3.0, 5.0)  # ... and, not out by then, the other way
+    rope_wait_px: float = 20.0      # THE SWITCH of MV-4b part 4 (0: straight on up, as before): under a rope's top the climb waits while a
+                                    # mob's body will be this near the rope's x or nearer as we come out (brain/utility/mover.py, UNDER A
+                                    # ROPE'S TOP; the user's careful play: with a body there 6 of 27 exits touched, 19 of 25 without waits)
+    rope_cap: float = 1.5           # ... and the longest wait there, times the user's own drawn one: "I would wait just a little bit more for the
+                                    # croc to move" (the user on the Swamp hunt of 2026-12-27: 18 of 36 waits ended in a leap off). On the
+                                    # recorded climbs a quarter fewer leaps, as many contacts (tools/brain/mv4b_rope.py)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
-                                    # leash; V5), drawn anew each time
+                                    # leash; V5), drawn anew each time ...
+    leash_own: bool = True          # ... THE SWITCH of MV-4b part 5: drawn from how long the user still shot after a fall off their platforms (the
+                                    # brain style's `leash`), not from `leash_s`; a style without it: `leash_s`
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
                                     # view change (at a yield point only)
     where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)

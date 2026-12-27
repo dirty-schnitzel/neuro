@@ -491,9 +491,9 @@ US = {"x": 1000.0, "y": 300.0, "seen": True, "place": "stand", "node": 7, "from_
                                                                                   "amount": 17}}}
 
 
-def a_mob(i, x, y=300.0, state="live", kind=1210100, node=7, hp=None):
+def a_mob(i, x, y=300.0, state="live", kind=1210100, node=7, hp=None, vx=0.0):
     return SimpleNamespace(id=i, kind=kind, x=x, y=y, node=node, state=state, confirmed=state != "tentative",
-                           seen=state in ("live", "hit"), hp=hp)
+                           seen=state in ("live", "hit"), hp=hp, vx=vx)
 
 
 # The characters as they were recorded, frozen (profiles/recorded/): a test that states a level's number - the reach,

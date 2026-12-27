@@ -117,6 +117,7 @@ SCREEN = 650.0                  # a mob farther than this from us is off the scr
 ROUND_S = 7.1
 POTION = {"hp": 100, "mp": 200}
 # a touch (PLAN-damage.md 1: 13 captures, 6 bot runs)
+VX_S = 0.25                     # a mob's speed as the tracker tells it: over its last 0.25 s of sightings (config Track.vx_s)
 TOUCH_S = 1.5                   # from a touch, a hit or a MISS, to the next one at the earliest
 HIT_SHARE = 1 / 3               # of the touches
 CHASE = 0.1                     # a mob our star hits comes after us
@@ -567,8 +568,19 @@ class Arena:
             state = m["state"] if seen else "offscreen"
             mobs.append(SimpleNamespace(id=m["id"], kind=m["kind"], x=m["x"], y=self._floor_y(m["x"]), node=self.node,
                                         state=state, confirmed=True, seen=seen and state in ("live", "hit"),
-                                        hp=None if m["left"] == m["hits"] else m["left"] / m["hits"]))
+                                        hp=None if m["left"] == m["hits"] else m["left"] / m["hits"], vx=self._speed(m, seen)))
         return us, mobs
+
+    def _speed(self, m, seen: bool) -> float:
+        """The mob's speed as the tracker's record holds it (`vx`): its way over its last VX_S of sightings; not seen: the last value."""
+        h = m.setdefault("sights", [])
+        if seen:
+            while len(h) > 2 and self.wt - h[0][0] > VX_S:
+                del h[0]
+            h.append((self.wt, m["x"]))
+            if self.wt - h[0][0] >= 0.05:
+                m["vx"] = (m["x"] - h[0][1]) / (self.wt - h[0][0])
+        return m.get("vx", 0.0)
 
     def tick(self) -> bool:
         tk = self.ticks / self.fps

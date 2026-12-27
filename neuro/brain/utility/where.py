@@ -185,6 +185,7 @@ class Where:
         n = len(self.P)
         self._hops = (None, {})                     # (the links they were flown with, {(floor, x, side): it lands on the marks})
         self.home_places = np.ones(n, bool) if self.home_grounds is None else np.isin(self.P.ground, list(self.home_grounds))
+        self.home_points = self.home_places[self.P.point_place]
         self.away = np.ones(n, bool)
         self.out_n = np.full(n, -self.cfg.where_unseen_rounds, np.int64)        # the clock's count when last in view
         self.any_t, self.full_t = np.full(n, -INF), np.full(n, np.nan)
@@ -212,6 +213,14 @@ class Where:
         """Is this node on the marked grounds (no marks: every floor is)."""
         k = self.P.ground_of(node)
         return k is not None and (self.home_grounds is None or k in self.home_grounds)
+
+    def way_home(self, s) -> float:
+        """Off the marks: the seconds of the shortest way to a marked place from the floor under us (none known: 0)."""
+        if self.home_grounds is None or s.x is None or s.floor is None:
+            return 0.0
+        pts = self.ways.secs(int(s.floor), float(s.x), self.model.lag)[self.home_points]
+        least = float(pts.min()) if len(pts) else INF
+        return least if least < INF else 0.0
 
     def hop_leaves(self, node, x: float, side: int) -> bool:
         """On the marks: would a jump from x of this floor - a hop to `side`, 0: straight up - come down on a floor that is not

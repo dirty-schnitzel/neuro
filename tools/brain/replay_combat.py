@@ -79,7 +79,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from capload import LIVE  # noqa: E402
-from replay_brain import FIT, GRADE, cap_of, inside, intervals, registry_of, slot_counts  # noqa: E402
+from replay_brain import FIT, GRADE, Speeds, cap_of, inside, intervals, registry_of, slot_counts  # noqa: E402
 
 from neuro.brain.utility import Utility  # noqa: E402
 from neuro.brain.utility import style as styles  # noqa: E402
@@ -268,7 +268,7 @@ def replay(spec, style, hands, on_tick, likeness=1.0, fps=30, seed=1):
     slots = slot_counts(cp)
     evs = cp.keys
     et = [e["t"] for e in evs]
-    step = max(1, round(60 / fps))
+    step, speeds = max(1, round(60 / fps)), Speeds()
     for a, b in intervals(spec):
         i0, i1 = int(np.searchsorted(cp.T, a)), int(np.searchsorted(cp.T, b))
         k = bisect.bisect_right(et, cp.T[max(i0 - 1, 0)]) if i0 else 0
@@ -298,6 +298,7 @@ def replay(spec, style, hands, on_tick, likeness=1.0, fps=30, seed=1):
                   "hp": None if cp.hp[i] is None else [cp.hp[i], cp.hp_max[i]],
                   "mp": None if cp.mp[i] is None else [cp.mp[i], cp.mp_max[i]]}
             mobs = [SimpleNamespace(id=m[0], kind=m[1], x=m[2], y=m[3], node=m[4], state=m[5], hp=m[6],
+                                    vx=speeds.of(t, m[0], m[2], m[5] in ("live", "hit")),
                                     confirmed=m[5] != "tentative", seen=m[5] in ("live", "hit")) for m in cp.mobs[i]]
             brain.step(t, us, mobs, keys, [])
             on_tick(t, brain)

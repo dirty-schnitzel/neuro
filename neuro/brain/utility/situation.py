@@ -41,6 +41,7 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              for Lucky Seven's 16)
     mobs     arrays, one entry a mob in the state (a tentative track is not one yet): mob_id, mob_kind, mob_x,
              mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN)
+    speed(i) the speed mob i walks on at, px/s: the tracker's over its last 0.25 s; 0 while it is being hit
     box      {-1: [...], +1: [...]}: THE BOX ON EACH SIDE - indices of the SEEN LIVE mobs a throw to that side can
              hit, nearest first: the mob's body box overlaps THE STAR'S BAND on that side (above), and its CENTRE is
              not behind our x (THE NEAR END, PLAN-utility 2b-1, kept beside the band: a mob whose centre is behind
@@ -378,6 +379,7 @@ class Situation:
     _lipc: dict = field(default_factory=dict, repr=False)       # ... "mob" -> each mob's floor, "mid" -> its middle
     view: tuple | None = None           # what of the map the picture shows: ((x0, y0, x1, y1), the windows over it, the
                                         # same way) - None: not told, and where.py says nothing
+    records: list = field(default_factory=list, repr=False)     # the tracker's records behind the mob arrays (`speed`)
     late: float = 0.0                   # THE CARD'S LATENESS L (PLAN-card-hunt C5; 0 on the host): the state is `t`, the
                                         # decision is made L later, at `now` (Look.late)
 
@@ -386,6 +388,11 @@ class Situation:
         """The moment the brain decides, on the state's clock: `t` + L (the host: `t`). The body's free moment, our
         keys' times and the Motor's expectations are on that clock (the keys' own times)."""
         return self.t + self.late
+
+    def speed(self, i: int) -> float:
+        """The speed mob i walks on at, px/s (+ right): the tracker's over its last 0.25 s; 0 while it is being hit."""
+        m = self.records[i]
+        return 0.0 if m.state == "hit" else getattr(m, "vx", 0.0) or 0.0
 
     def surface(self, xs) -> np.ndarray:
         """The floor's own height at each x (the module's text)."""
@@ -774,6 +781,7 @@ class Look:
             s.mob_node = np.array([m.node or 0 for m in ms], np.int64)
             s.mob_seen = np.array([bool(m.seen) for m in ms])
             s.mob_live = np.array([m.state != "dying" for m in ms])
+            s.records = ms
             s.mob_hp = np.array([np.nan if m.hp is None else m.hp for m in ms], np.float64)
             body = np.array([self._body(m.kind) for m in ms], np.float64)
             s.mob_half, s.mob_body = body[:, 0], body[:, 1:]

@@ -62,7 +62,8 @@ from .share import Share
 
 LOST_S = 2.0                                        # no scene camera this long: is it another map?
 ASK_S = 2.0                                         # ... asked this often
-RATE_OK = (59.9, 60.1)                              # the card's frames a second (it once ran at 61.3 until replugged)
+RATE_OK = (59.5, 60.5)                              # the card's frames a second over 5 s (a card at 60.01 read 59.89 and 60.10 there and
+                                                    # ended two hunts, 2026-12-27; the fault to catch: 61.3, 62.6 until replugged)
 
 
 class NoFrame(Exception):
