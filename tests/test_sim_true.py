@@ -78,14 +78,14 @@ def test_a_mob_counts_as_in_view_by_its_middle_and_not_under_the_minimap():
 # ---- what a forecast may know -----------------------------------------------------------------------------------------------
 def test_every_hunts_settings_can_be_and_no_fill_is_its_own_census():
     q = X.hunts()["hunts"]
-    assert [h["name"] for h in q if h["gate"]] == ["a", "b"] and len({h["name"] for h in q}) == len(q)
+    assert [h["name"] for h in q if h["gate"]] == ["a", "swamp"] and len({h["name"] for h in q}) == len(q)
     census = {e["fill"]: e["source"] for e in json.loads((REPO / "neuro" / "sim" / "data" / "census.json").read_text(encoding="utf-8"))[str(HG2)]}
     for h in q:
         s = Settings.from_dict(h["settings"])
         Sheet(s.character.profile, s.character.changes, s.character.buffs)
         assert s.player.name == "brain" and s.seconds >= 60 and h["why"] and subprocess.run(["git", "cat-file", "-e", h["commit"]], cwd=REPO).returncode == 0
         assert s.fill is None or s.fill in fills(s.map) and h["folder"] not in census.get(s.fill, ""), h["name"]
-        assert not [c for c in s.changed() if not c.startswith("character.level")], h["name"]             # (the game as it is)
+        assert not [c for c in s.changed() if not c.startswith(("character.level", "character.potions"))], h["name"]             # (the game as it is, he as he was)
 
 
 def test_a_door_cut_out_of_the_live_hunt_is_the_engines_own():
