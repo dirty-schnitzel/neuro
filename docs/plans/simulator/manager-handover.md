@@ -81,4 +81,4 @@ Things they said that belong here: on Line 1 they felt the simulator misses late
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs.
+2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs; the simulator's tests all green on that code (the manager's own run). SAFE TO CLEAR.
