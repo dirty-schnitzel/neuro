@@ -28,10 +28,12 @@ only: an older record's `slots` is read as {} (that reading is not this one).
 v8 (2026-11-26, PLAN-tracker step 5a): + `meters` = the HP meters over the mobs we hit (perception/meters.py: per meter
 its box's top-left, the green share or None, the frame columns seen, the `fit` mobs it may belong to) and `meters_ms`.
 Older records: None (not read).
+v9 (2026-12-26, PLAN-tracker "The hidden name tag"): + `tag_part` = our tag's place while it is not read whole
+(perception/ourselves.py). Older records: None.
 """
 from dataclasses import asdict, dataclass, field, fields
 
-VERSION = 8
+VERSION = 9
 
 
 @dataclass
@@ -40,6 +42,8 @@ class FrameFacts:
     v: int = VERSION
     tag: tuple | None = None              # own name tag (x, y, w, h, score): selfpos.find_self
     tag_look: str | None = None           # where it was looked for: "near" (the last place) / "wide" (whole screen)
+    tag_part: tuple | None = None         # `tag` None: the whole tag's place (x, y, w, h, score, how) by what is visible of it
+                                          # and of our body: how "tag" / "both" / "body" (ourselves.py); None: not known
     hp: tuple | None = None               # HUD "HP [cur/max]" as read on this frame (None: unreadable / covered)
     mp: tuple | None = None
     exp_points: int | None = None         # HUD "EXP. n" as read on this frame
@@ -86,16 +90,16 @@ class FrameFacts:
 
     @classmethod
     def from_dict(cls, d: dict) -> "FrameFacts":
-        if d.get("v") not in (1, 2, 3, 4, 5, 6, 7, VERSION):
+        if d.get("v") not in (1, 2, 3, 4, 5, 6, 7, 8, VERSION):
             raise ValueError(f"FrameFacts v{d.get('v')} (this code reads v1-v{VERSION})")
 
         def tup(v):
             return None if v is None else tuple(tup(x) if isinstance(x, list) else x for x in v)
 
         kw = {f.name: d[f.name] for f in fields(cls) if f.name in d}
-        if d.get("v") not in (7, VERSION):
+        if d.get("v") not in (7, 8, VERSION):
             kw.pop("slots", None)                       # v1-v6: the two potion keys' "holds something", not this
-        for k in ("tag", "hp", "mp", "dot", "map_pos", "scene_cam", "lie"):
+        for k in ("tag", "tag_part", "hp", "mp", "dot", "map_pos", "scene_cam", "lie"):
             kw[k] = tup(kw.get(k))
         kw["tags"] = [tuple(x) for x in kw.get("tags") or []]
         if kw.get("patches") is not None:

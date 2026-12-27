@@ -27,12 +27,13 @@ def minimap_rect(window) -> tuple:
     return (0, 0, window.x + window.w + 5, window.y + window.h + 14)
 
 
-def ui_mask(shape, minimap: tuple | None = None) -> np.ndarray:
+def ui_mask(shape, minimap: tuple | None = None, chat: bool = False) -> np.ndarray:
     """1 where the pixel is game world, 0 where it's UI. `minimap`: the minimap window's measured rectangle
-    (minimap_rect) in place of UI_RECTS' default one.
+    (minimap_rect) in place of UI_RECTS' default one. `chat`: the chat is minimized (the user's setup): its rectangle
+    above the status bar is world (CHAT_WORLD).
     The CPU readers call it from their threads (2.9b): the mask is returned from the local, never re-read from the
     cache (another thread may clear it in between). Callers only read it."""
-    key = (shape[:2], minimap)
+    key = (shape[:2], minimap, chat)
     m = _ui_cache.get(key)
     if m is None:
         m = np.ones(shape[:2], np.uint8)
@@ -40,6 +41,9 @@ def ui_mask(shape, minimap: tuple | None = None) -> np.ndarray:
             if i == 0 and minimap is not None:
                 x0, y0, x1, y1 = minimap
             m[y0:y1, x0:x1] = 0
+        if chat:
+            x0, y0, x1, y1 = CHAT_WORLD
+            m[y0:y1, x0:x1] = 1
         if len(_ui_cache) > 32:
             _ui_cache.clear()
         _ui_cache[key] = m

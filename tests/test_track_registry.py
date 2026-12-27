@@ -372,6 +372,21 @@ def test_walk_is_the_top_plateau_of_windows_with_one_walk_key_held():
     assert sm.walk.n == n
 
 
+def test_nothing_is_measured_from_a_place_whose_tag_was_not_read():
+    """Our place by the visible part of the tag or by the body (track/us.py `exact` False) can be some px off: no speed comes from it."""
+    f, sm = measure()
+    us, t = FakeUs(), 0.0
+    us.exact, us.held = False, {"right"}
+    t = play(sm, us, t, 1 / 60, 240, vx=154.0)
+    assert sm.walk.n == 0
+    us.held, us.place.place = {"up"}, ROPE
+    t = play(sm, us, t, 1 / 60, 240, vy=-100.0)
+    assert sm.climb.n == 0
+    us.exact = True
+    play(sm, us, t, 1 / 60, 240, vy=-100.0)
+    assert sm.climb.n > 0
+
+
 def jump(sm, us, t, vx=150.0, lag=0.03, v0=548.5, g=1947.0, dt=1 / 60, key=True):
     """One level hop by the game's own arc: the jump key at t, the take-off `lag` later -> the time after it."""
     y0, kt = us.place.y, t
