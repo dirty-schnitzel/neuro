@@ -65,7 +65,8 @@ def data(a) -> None:
     then = json.loads(subprocess.run(["git", "show", "804f341:assets/mcw/skills.json"], cwd=ROOT, capture_output=True, check=True).stdout)["skills"]
     now = load_skills()
     other = {i: {lv: q["damage"] for lv, q in s["levels"].items() if "damage" in q and q["damage"] != now[i]["levels"].get(lv, {}).get("damage")} for i, s in then.items() if i in now}
-    out = {"what": "read off the recordings by tools/sim/n_*.py and t_*.py, put together by tools/sim/s4_gate.py data: how often each number was seen; kinds by the client's mob id",
+    out = {"beside the gate": json.loads(SEEN.read_text(encoding="utf-8"))["beside the gate"],                                       # (s7c_stars.py write)
+           "what": "read off the recordings by tools/sim/n_*.py and t_*.py, put together by tools/sim/s4_gate.py data: how often each number was seen; kinds by the client's mob id",
            "damage before the patch of 2026-12-09": {i: v for i, v in other.items() if v}, "stars": stars, "casts a kill": casts, "touches": touches}
     SEEN.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True).replace('},"', '},\n"') + "\n", encoding="utf-8", newline="\n")
     n = sum(sum(c.values()) for s in stars.values() for k in s.values() for c in k.values())

@@ -51,7 +51,7 @@ def near_mob(c, z, wide=45):
     return best
 
 
-PLAIN = dict(JJ2="q", N5="q", REF="c", M1="c", M2="c", K1="c", K4="c")
+PLAIN = dict(JJ2="q", N5="q", REF="c", M1="c", M2="c", K1="c", K4="c", K3="c", CF="c")
 
 
 FOREIGN = {("M1", 119), ("M1", 88), ("M1", 176)}       # seen by eye: the two numbers come with a cleric's Magic Claw (blue claws), not with our stars

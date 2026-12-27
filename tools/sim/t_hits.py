@@ -183,6 +183,8 @@ def main():
     for w in ("BZ", "JJ", "NZ"):
         q = [c for c in C if c["who"].startswith(w) and c["calculated"] is not None]
         n, h = sum(c["hits"] + c["misses"] for c in q), sum(c["hits"] for c in q)
+        if not n:
+            continue
         for lab, fl in (("with the + 8 %", True), ("without it", False)):
             p = [(c["hits"] + c["misses"], TL.chance(TL.stats(c["who"]), next(k for (a, k) in ch if a == c["who"] and isinstance(k, int) and TL.mob(k)["name"] == c["kind"]), fl)) for c in q]
             e, sd = sum(a * b for a, b in p), sum(a * b * (1 - b) for a, b in p) ** 0.5

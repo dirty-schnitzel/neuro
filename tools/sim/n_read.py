@@ -14,7 +14,7 @@ import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).reso
 from n_lib import *
 import time
 EFF = Path(r"C:\Users\Yoav\dev\cw-data\export\Effect\png\BasicEff")
-SMALL = dict(REF=False, M1=False, M2=False, JJ2=True, K1=True, K4=True, N5=True)
+SMALL = dict(REF=False, M1=False, M2=False, JJ2=True, K1=True, K4=True, N5=True, K3=True, CF=True)
 STEP = 2
 
 

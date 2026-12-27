@@ -16,19 +16,21 @@ ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(ctypes.windll.kernel32.G
 CORPUS = Path(r"F:\dev\maple-corpus")
 OUT = CORPUS / "work/simulator-plan/n"
 (OUT / "cache").mkdir(parents=True, exist_ok=True)
+S2, KEPT = CORPUS / "work/movement-plan/S2", "track"        # (7c: tools/sim/s7c_stars.py names other folders)
 CAPS = dict(REF="20261210_103325_2#0", JJ2="20261210_001917_1#0", M1="20261126_200826_2#0", M2="20261126_202434_4#0",
-            K1="20261222_163004_card#0", K4="20261222_230306_card#0", N5="20261222_235309_card#0")
+            K1="20261222_163004_card#0", K4="20261222_230306_card#0", N5="20261222_235309_card#0",
+            K3="20261222_205124_card#0", CF="20261226_233516_card#0")
 
 
 class Cap:
     def __init__(self, s):
         self.s, self.id = s, CAPS[s]
-        d = pickle.loads((CORPUS / f"work/movement-plan/S2/casts_{s}.pkl").read_bytes())
+        d = pickle.loads((S2 / f"casts_{s}.pkl").read_bytes())
         self.casts, self.kills, self.info, self.root = d["casts"], d["kills"], d["info"], d["root"]
         f = OUT / "cache" / f"rows_{s}.pkl"
         if not f.exists():
             base = CORPUS / "work" / self.id
-            td = base / "track"
+            td = base / KEPT
             if not list(td.glob("rows_*.pkl")):
                 td = next(x for x in base.glob("*") if list(x.glob("rows_*.pkl")))
             T, N, C, M, ME = [], [], [], [], []

@@ -2,9 +2,11 @@
 No game, no GPU.
 
     python tools/sim/exam_tapes.py [CAPTURE ... | follow]       -> <corpus>/work/sim/exam/tapes/<CAPTURE>.pkl, nine of them (150 MB in all, a minute); follow.pkl: what mobs did after a hit
+    python tools/sim/exam_tapes.py K3 CF                        the two of 7c (s7c_lib.py: the replays with the new tag reader), each with follow_<CAPTURE>.pkl of its own; never beside the nine in one call
 
 Again only when a tape itself changes: another recording, the tracker's replays or the casts read anew, or a rule of our body (neuro/nav/body.py: `bodies` is where it had us at each window's start).
 The recording is read by c_windows.Tape (the capture's keys on the picture's clock, the joined tracks, the casts of PLAN-movement's measurement S2); H1 from the hunt's own log (c_h1.py)."""
+import json
 import pickle
 import sys
 from pathlib import Path
@@ -22,6 +24,7 @@ from neuro.sim.players.tape import LONG, Tape  # noqa: E402
 
 OUT = corpus_root() / "work" / "sim" / "exam" / "tapes"
 CAPS = ("REF", "K1", "K4", "M1", "M2", "N5", "JJ2", "H2", "H1")
+SWAMP = ("K3", "CF")                       # (s7c_lib.py binds the libraries to other folders, so they are not read in one process with the nine)
 EVERY = {"REF": 10.0}                       # s between two windows; else 5
 CAST = ("t", "sw", "tg", "how", "tkind", "tdx", "tdy", "kind")
 
@@ -89,12 +92,39 @@ def follow() -> None:
     print("follow", {k: len(v) for k, v in out.items()}, (OUT / "follow.pkl").stat().st_size >> 20, "MB", flush=True)
 
 
+def kept(S) -> list:
+    return [SimpleNamespace(**{a: getattr(s, a) for a in ("cap", "kind", "tau", "x", "mx", "same", "ends", "vw", "dur")}) for s in S]
+
+
+def swamp(caps) -> None:
+    """The two of 7c: their casts first, then what the mobs did after a hit, by follow()'s own choice of stretches."""
+    import s7c_lib as L
+    W.S2 = L.S2.OUT
+    for s in caps:
+        L.casts(s)
+    import h_lib
+    import s5_follow as F
+    h_lib.OUT, h_lib.S2 = L.OUT / "follow", L.S2.OUT
+    h_lib.OUT.mkdir(exist_ok=True)
+    for s in caps:
+        h_lib.CAPS[s] = L.I.CARD[s]
+        S = kept(F.stretches([s]))
+        (OUT / f"follow_{s}.pkl").write_bytes(pickle.dumps(S, protocol=4))
+        print("follow", s, len(S), "stretches", flush=True)
+
+
 def main(caps) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    if two := [c for c in caps if c in SWAMP]:
+        if len(two) < len(caps):
+            sys.exit(f"{', '.join(two)}: by themselves, not beside the nine")
+        swamp(two)
     if not caps or "follow" in caps:
         follow()
     for s in [c for c in caps if c != "follow"] if caps else CAPS:
         q = flat(W.Tape(s))
+        if s in SWAMP:                      # (the touches read off it, hit or MISS: s7c_touch.py)
+            q.touched = sorted(float(r["t"]) for r in json.loads((OUT.parents[2] / "simulator-plan" / "s7c" / "t" / "hits.json").read_text(encoding="utf-8")) if r["s"] == s)
         d = {k: v for k, v in q.__dict__.items() if k not in ("kt", "ct", "order", "blow", "_jumps")}
         (OUT / f"{s}.pkl").write_bytes(pickle.dumps(d, protocol=4))
         print(s, len(q.keys), "keys,", len(q.casts), "casts,", len(q.real), "kills,", len(q.tracks), "tracks,", len(q.bodies), "windows,", len(q.motions), "speeds,", len(q.swings), "swings,",
