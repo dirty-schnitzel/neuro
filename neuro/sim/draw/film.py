@@ -301,7 +301,12 @@ def moments(first: float, last: float, speed: float) -> list:
 
 def word(speed: float) -> str:
     """For the status line."""
-    return f"film, {speed:g} x" + (f": a picture each {speed / FPS:.2f} s" if speed > 2 else "")
+    return f"film, {speed:g} x"
+
+
+def note(speed: float) -> str:
+    """Of a fast film, for the plate under who plays: what a picture of it is."""
+    return f"{speed:g} x: one moment a picture, {speed / FPS:.2f} s apart" if speed > 2 else ""
 
 
 class Plate:
@@ -350,7 +355,7 @@ class Film:
         self.at = moments(first, last, speed)
         self.run = Again(k, check)
         self.word = word(speed) if said is None else said
-        self.panel = Panel(rest="in the film's .json", first_of_all="" if check else f"played anew from {k.source}: it may be another run")
+        self.panel = Panel(note(speed) if said is None else "", rest="in the film's .json", first_of_all="" if check else f"played anew from {k.source}: it may be another run")
         self.art = Art(self.run.w)
         self.painter = Painter(self.art)
         self.plate = Plate() if results else None

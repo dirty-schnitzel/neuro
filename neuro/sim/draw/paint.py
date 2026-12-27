@@ -116,9 +116,9 @@ def played(s, seed: int) -> str:
     return f"{s.character.profile}{', the bot' if s.player.name == 'brain' else ''}, {map_name(s.map)}, seed {seed}{'' if s.start is None else f', from floor {s.start}'}"
 
 
-def changes(s, rest: str = "Esc, the page Play", first_of_all: str = "") -> list:
+def changes(s, rest: str = "Esc, the page Play", first_of_all: str = "", taken: int = 0) -> list:
     """What is not the real game's, as lines that fit the plate: [(text, does a change begin with it)]. More than the picture has room for: the last line says how many, and where they
-    are told (`rest`). `first_of_all`: a line before them."""
+    are told (`rest`). `first_of_all`: a line before them. `taken`: lines of the room that are something else's."""
     fm, out = QFontMetrics(font(13)), []
     for text in ([first_of_all] if first_of_all else []) + s.changed():
         line, first = "", True
@@ -130,7 +130,7 @@ def changes(s, rest: str = "Esc, the page Play", first_of_all: str = "") -> list
             else:
                 line = t
         out.append((line, first))
-    most = (PANEL[1] - CHANGED[1]) // CHANGED[3]
+    most = (PANEL[1] - CHANGED[1]) // CHANGED[3] - taken
     return out if len(out) <= most else [*out[:most - 1], (f"... and {len(out) - most + 1} lines more: {rest}", True)]
 
 
@@ -145,8 +145,9 @@ def lines(show: Show) -> list:
 class Panel:
     EVERY_S = 0.1
 
-    def __init__(self, **changed):
-        """`changed`: for `changes`."""
+    def __init__(self, note: str = "", **changed):
+        """`note`: a line under who plays; `changed`: for `changes`."""
+        self.note = note
         self.said, self.at, self.of, self.images, self.changed = ("", -9.0), -9.0, None, [], changed
 
     def say(self, text: str, t: float) -> None:
@@ -172,8 +173,11 @@ class Panel:
         t, w = show.t, show.w
         if self.of is not show:
             s = w.settings
-            self.fixed = [(plate(CHANGED[2:], [(8 if first else 20, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3]) for i, (line, first) in enumerate(changes(s, **self.changed))]
+            self.fixed = [(plate(CHANGED[2:], [(8 if first else 20, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3])
+                          for i, (line, first) in enumerate(changes(s, taken=bool(self.note), **self.changed), bool(self.note))]
             self.fixed.append((plate(PLAYED[2:], [(8, 15, played(s, w.seed), GREY)], 13), *PLAYED[:2]))
+            if self.note:
+                self.fixed.append((plate(CHANGED[2:], [(8, 15, self.note, GREY)], 13), *CHANGED[:2]))
             self.of, self.at = show, -9.0
         if not 0 <= t - self.at < self.EVERY_S:
             self.at = t

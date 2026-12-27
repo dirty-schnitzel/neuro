@@ -10,6 +10,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import numpy as np
 import pytest
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import QApplication
 
 from neuro.sim import experiment as X
@@ -28,7 +29,7 @@ from neuro.sim.app.prefs import Prefs
 from neuro.sim.app.setup import Setup
 from neuro.sim.app.window import Window
 from neuro.sim.draw import film as F
-from neuro.sim.draw.paint import MARK, bgr
+from neuro.sim.draw.paint import MARK, bgr, font
 from neuro.sim.run import Run
 
 QT = QApplication.instance() or QApplication([])
@@ -256,12 +257,17 @@ def test_simulation_and_what_is_changed_stand_in_every_picture(tmp_path):
     mark = bgr(a.painter.mark)
     va, vb = ([bgr(q)[:120, :340] for q in f.pictures()] for f in (a, b))
     assert len(va) == 45 + 300 and all((q[y:y + h, x:x + w] == mark).all() for q in va + vb)
-    yellow = lambda q: ((q[56:76, 8:338] == (60, 200, 255)).all(2)).sum()                                                   # noqa: E731
+    yellow = lambda q: ((q[56:96, 8:338] == (60, 200, 255)).all(2)).sum()                                                   # noqa: E731
     assert min(map(yellow, va)) > 5 and max(map(yellow, vb)) == 0
 
 
 def test_at_a_high_speed_the_picture_says_how_far_apart_they_are():
-    assert F.word(1.0) == "film, 1 x" and F.word(16.0) == "film, 16 x: a picture each 0.27 s"
+    """On a plate of its own, where all of it can be read, and what is changed goes under it."""
+    assert F.word(16.0) == "film, 16 x" and F.note(16.0) == "16 x: one moment a picture, 0.27 s apart" and F.note(1.0) == ""
+    k = F.Kept(setting(3.0, mobs=Mobs(Factors(speed=1.5))), 3.0, "x")
+    a, b = (bgr(next(iter(F.Film(k, v).pictures()))) for v in (1.0, 16.0))
+    assert (a[56:76, 8:338] == b[76:96, 8:338]).all() and (b[56:76, 8:338] != b[76:96, 8:338]).any()
+    assert QFontMetrics(font(13)).horizontalAdvance(F.note(12.75)) < 322
 
 
 def test_the_results_at_the_end_are_the_runs_figures(kept, monkeypatch):
