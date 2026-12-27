@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 07:44
+- **Updated:** 2026-12-27 08:14
 - **Now:** MV-4 is built, its page OK'd, every row before the live runs met; the hidden name tag is merged in (ae883486, 2026-12-27); its live runs are next
 - **Running:** the MV-4 executor in `movement-build`, waiting for the live runs
 - **Waiting on the user:** 1. MV-4's live runs (steps: "Step MV-4", 5) 2. MV-4b, the careful behaviours: the touch price back to 4.8 s, the shot's landing forecast, the rope wait? (recommended: yes; "Step MV-4", 4) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
@@ -440,7 +440,10 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 - **(4) Later:** the landing on another floor - no remedy proven but the rope down (0 of 18 touched, 1.6 s dearer); the jump under a mob on the floor above; the hits the log misses under the pet's potion (`runtime/hits.py`).
 - **Not to build:** a "safest spot" (no such choice in the footage).
 
-**5. The name tag merged; the live runs next (2026-12-27).** `hidden-tag` c3eb004e merged as ae883486, no conflict, pushed. **The whole suite, `bot speed` and the brain's p50 are NOT run on the merged code: the user, "skip testing we will run the gate after mv4 runs" - owed after the live runs, before MV-4 closes.** A run was stopped at about 40 %: one test had failed, `test_the_motor_keeps_a_held_shots_key_down_one_more_cast_and_lets_it_go` (`test_utility_combat.py`; fake clock, the hold is drawn; the merge changes no motor or brain file), the cause not looked into. To know in the live runs: a hunt started standing still in the thick grass, facing left, can be blind until we are moved; the Line 1 ladder is not tried live. The `hidden-tag` worktree is kept; before it is deleted `cmd /c rmdir assets\scene` inside it (a junction).
+**5. The name tag merged; the live runs next (2026-12-27).** `hidden-tag` c3eb004e merged as ae883486, no conflict, pushed.
+**The gate on the merged code, 2026-12-27 (the user: "re run the gate now"):** the suite, 131 files: every test passes but `test_window.py::test_run_wrong_size_pauses_with_keys_released_and_is_not_reaimed`, which fails the same on a95264bf (the old hunt loop, 12.5 looks a second in it; the cause not found); the brain's cost line failed under load (0.86 ms) and passes alone. `bot speed` 15.3 ms, a95264bf 15.4 in turns: not moved. The 106 hunts: running (`sim\mv4_merged_gate.jsonl`).
+**The Swamp again (the user, 2026-12-27: "does movement needs changing on top of the careful additions? The careful recording takes precedence"):** both recordings' kept replays made again with the tag's fix (`track_tag`), the ground floor readable for the first time; brief `F:\dev\maple-corpus\work\movement-plan\careful\BRIEF-swamp.md`. MV-4b waits for it.
+**To know in the live runs:** a hunt started standing still in the thick grass, facing left, can be blind until we are moved; the Line 1 ladder is not tried live. The `hidden-tag` worktree is kept; before it is deleted `cmd /c rmdir assets\scene` inside it (a junction).
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
