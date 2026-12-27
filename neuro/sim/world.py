@@ -262,7 +262,7 @@ class World:
         b.put(STAND, x, f.y(x), node=self.start)
         self._copy, self._flight = None, ""
         self.node, self.down, self._walk_last, self.facing = self.start, set(), None, 1
-        self.action, self.action_from, self.swing_until, self._takeoff_at = "", -INF, -INF, -INF
+        self.action, self.action_from, self.swing_until, self._takeoff_at, self._jumps_at = "", -INF, -INF, -INF, -INF
         self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
         self.hp, self.mp, self.potions = self.hp_max, self.mp_max, {role: q.many for role, q in self.sheet.potions.items()}
         self.fed = {use: q.many for use, q in self.sheet.pet.items()}           # what the pet has left of its own (one it shares with a key of his: `potions`)
@@ -392,6 +392,7 @@ class World:
         elif role == "jump":
             if self._free(t) or self.body.mode == ROPE:
                 self._takeoff_at = works
+                self._jumps_at = -INF if "down" in self.down else works        # (a drop with a throw behind its key: not seen, the throw holds him)
         elif role == "attack":
             if t >= self.swing_until and self.body.mode != ROPE:
                 self._cast(t, False)
@@ -418,6 +419,10 @@ class World:
     def _free(self, t: float) -> bool:
         """Standing with no swing running and no take-off under way."""
         return self.body.mode == STAND and t >= self._takeoff_at and t >= self.swing_until
+
+    def _leaving(self, t: float) -> bool:
+        """Is a jump key that came before now still to take effect at t? The game takes his keys in their order (A3): no swing whose key came after it holds him on the floor, and none is a punch."""
+        return self.KEY_STEP_S and t < self._jumps_at
 
     def _trim(self, t0: float) -> None:
         """The key log's old end is let go: the body looks back a swing at most, and needs each key's last state."""
@@ -486,7 +491,7 @@ class World:
     def _hold(self, t: float, seconds: float, action: str, cast: int = 0) -> None:
         """The body is held from t by a swing or a buff's action."""
         self.action, self.action_from, self.swing_until = action, t, t + seconds
-        self.log.hold(t, t + seconds)
+        self.log.hold(self._jumps_at - self.lag + 0.001 if self._leaving(t + self.lag) else t, t + seconds)
         self._later(t + seconds, self._cast_held)
         self._later(t + seconds, self._rests)
         self._still = None
@@ -541,7 +546,7 @@ class World:
     def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float) -> None:
         """The game takes the attack key (F3): the nearest mob in the star's band that no edge of a floor hides and that will still live when the stars in the air are there. What this
         cast does to it is settled now (F2). From the ground with a mob close in front it is a punch."""
-        close = self._in_reach(t, facing) if self.body.mode == STAND else None
+        close = self._in_reach(t, facing) if self.body.mode == STAND and not self._leaving(t) else None
         if close is not None:
             return self._punch(t, cast, facing, swing, close)
         star = self.sheet.stars[self.stack]

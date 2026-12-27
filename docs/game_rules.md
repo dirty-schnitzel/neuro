@@ -120,6 +120,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   air; +5.55 px/s a Jump point; **the cap is 120** (RU's 123): 666 px/s, 110.9 px, 0.666 s. So RU below stands,
   with the cap 120 and MW's walking speed: RU's sideways cap (the walking speed) is then **150 px/s** - our fitted
   `Nav.jump_vx` 155 (question 1) is what MW's walking gives, not a quirk.
+- **A throw's key behind a jump's key does not keep him on the floor, however soon it comes - measured** (PLAN-simulator step 7e; the four long card hunts of 2026-12-26 and 27, every jump of the bot's judged by
+  `card/lateness.py`): of 576 jump keys with the attack key 5 to 15 ms after them none showed no take-off, of all 4,152 none. The game takes the keys in their order. Under 5 ms: one case. The simulator:
+  `neuro/sim/world.py` `_leaving` (until then 44 of its 336 such jumps stayed down: its jump takes effect at the 30 ms step (K), its throw did not wait for it).
 - **RU:** take-off speed = `jumpSpeed` 555 px/s x the jump stat, clamped to 80-123 %. At 100 %: peak 77 px after
   0.2775 s, back at the take-off height after 0.555 s. **Holding a direction when jumping adds 80 % of the top
   walking speed to the horizontal speed, capped at the top walking speed** (so a jump is never faster sideways

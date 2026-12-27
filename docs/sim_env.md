@@ -53,8 +53,8 @@ buffs (`buff:Haste` ...) and `hide` (Dark Sight) if he has it. A role he does no
 - **A key pressed for less than a step does not exist.** The shortest press is one step, 1/30 s. To press a key again, leave it out for one step.
 - **`attack` held** throws again at each swing's end; you need not press it anew.
 - **Order within a step:** the keys let go come first, then the new ones in the order of `env.roles`. So `{"down", "jump"}` drops through a floor.
-- **A throw in the air:** press `jump` two steps before `attack` (one is enough to leave the floor; the throw itself then mostly still counts as one from it). Pressed in the same step the throw came first in 68 of 120 tries, and a swing holds us on
-  the floor.
+- **A throw in the air:** press `jump` two steps before `attack` (one is enough to leave the floor; the throw itself then mostly still counts as one from it). Pressed in the same step the jump comes first, as in the game: he leaves the floor
+  throwing. `attack` a step before `jump` holds him on the floor for the swing.
 - `up` or `down` takes hold of a rope that is there; `left` or `right` with `jump` leaves it.
 
 What the 1/30 s grid costs was measured with the bot, whose hands press at any moment (`tools/sim/s10_gate.py bot`): see "How true is it".

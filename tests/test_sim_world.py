@@ -939,6 +939,23 @@ def test_a_walk_key_turns_us_but_not_in_a_swing():
     assert w.facing == -1
 
 
+def test_a_throw_behind_a_jump_never_keeps_him_on_the_floor():
+    """The jump acts at the game's 30 ms step, up to 15 ms later than the throw's key: of 576 live jumps with the attack 5 to 15 ms after them none stayed down. Nor is such a throw a punch."""
+    for ms in range(30):
+        for gap in (0, 1, 5, 8, 14, 20, 40):
+            w, t = world(fill=1), 1.0 + ms / 1000
+            still(w, 60.0)
+            w.key(t, "jump", True), w.key(t + gap / 1000, "attack", True), w.key(t + 0.1, "attack", False), w.key(t + 0.1, "jump", False)
+            w.run(t + 0.2)
+            assert w.body.mode == AIR and len(told(w, "cast")) == 1, (ms, gap)
+            w.run(t + 0.9)
+            assert not any(e.punch for e in told(w, "star")), (ms, gap)
+    w = world(fill=0)                                                           # (the other way round the swing holds him)
+    w.key(1.0, "attack", True), w.key(1.005, "jump", True), w.key(1.1, "jump", False)
+    w.run(1.2)
+    assert w.body.mode == STAND
+
+
 def thrown(before: list, phases=range(30), make=None) -> int:
     """How many of the throws at 1.0 s, 1.001 s ... go to the left, he facing right until then. `before`: the walk keys, (ms after the throw's key, role, down)."""
     n = 0
