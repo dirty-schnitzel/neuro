@@ -436,16 +436,19 @@ To look at while it runs: the stop under a rope's top with a body over it, the l
 - The log understates a hit larger than the pet's potion (HP falls by the difference): the count is right, the damage is not.
 - **After the hunt, on the user's word ("I would wait just a little bit more for the croc to move"; 18 of its 36 waits ended in a leap off): the longest wait x 1.5** (`rope_cap`, c3114ff5). On the recorded climbs 24 -> 18 and 23 -> 17 leaps, contacts 4.9 and 2.8 (8 and 6 allowed), hanging 5.4 and 4.0 % of play. Only the mover's tests and the simulations ran on it, no hunt.
 
-**Before and after MV-4b in the new simulator (the user's ask; `neuro sim run`, a throwaway merge with `sim-build`, Beeperz on the Swamp, pairs of 10 minutes; M1: structure, no result).** 95 % intervals; tables: `mv4b\pairs.py`, runs `work\sim\mv4b_swamp_sim*`:
+**Before and after MV-4b in the new simulator (the user's ask; `neuro sim run`, a throwaway merge with `sim-build`, Beeperz on the Swamp, pairs of 10 minutes; M1: structure, no result).** 95 % intervals; tables: `tools/brain/mv4b_pairs.py`, runs `work\sim\mv4b_swamp_sim*`:
 
 | | pairs | EXP an hour | hits a minute | touches a kill |
 |---|---|---|---|---|
 | after against before | 40 | **-10.7 %** [-12.6, -8.8] | **-26 %** [-31, -21] | -16 % |
 | today's with the rope wait off | 25 | +12.1 % | +35 % | +19 % |
 | today's with the landing forecast off | 26 | +1.1 % (chance) | +3 % (chance) | +1 % (chance) |
-| the longest wait x 1.5 | 36 | +2.5 % [+0.6, +4.4] | +0.5 % (chance) | -3 % (chance) |
+| the longest wait x 1.5, against today's | 40 | +2.0 % [+0.2, +3.8] | +0.4 % (chance) | -3 % (chance) |
+| **as it now stands (x 1.5) against before MV-4b** | 40 | **-8.9 %** [-11.2, -6.7] | **-26 %** [-33, -19] | -19 % |
 
 Nearly all of it is the wait under a rope's top: time on ropes 9.4 -> 15.8 %. The user's own careful play paid the same kind of price: EXP -10 %, hits -38 % against K3.
+
+**DECIDED (the user, 2026-12-27): "keep the rope wait, I will continue the Line 1 simulation with manager".** Open, before MV-5: the same comparison on Line 1 <Area 1>, where MV-5's EXP gate is (`mv4b_pairs.py`'s docstring has the recipe, about 15 minutes for two sides). Not run on c3114ff5: the whole suite, the 106 hunts, a live hunt.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
