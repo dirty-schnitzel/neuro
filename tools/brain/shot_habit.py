@@ -10,9 +10,9 @@ mv4_c_replay.py (the real Combat over every recording, one record a cast: F:/dev
 THE FIT (mv4_c_fit.py, its form L3)
   habit       a multinomial logit of the kind on style.INPUTS, by the user's own shot where Combat offered it, a recording weighing 1 / sqrt(its choices)
   keep        the share of casts to the side already faced when both sides held a shot
-  tau_s, kappa, touch_s   by maximum likelihood on the user's shot among the offered, together, over the habit just fitted. The touch's price was decided at 4.8 s
-              before (PLAN-damage 3) because the likelihood's gave too many hops onto a surviving mob; with the target's blows in the habit it gives the user's own number
-              (JenkinsJob2 18 of 18), and 4.8 counts the touch twice. The user, 2026-12-26: "refit the price"
+  tau_s, kappa   by maximum likelihood on the user's shot among the offered, over the habit just fitted, together with a price of a touch of its own
+  touch_s     THE PRICE OF A TOUCH IS NO FIT'S: it is the user's decision, kept as the style holds it (4.8 s: the user, 2026-12-27; PLAN-damage 3) by `fit` and by
+              `grade`. The likelihood's own (1.38 s) is printed and noted in `fitted`: in the arena it gave 21-41 % more touches a kill and no kills
   casts_a_kill   a character's median casts a kill of each mob kind, from their newest recording with `LEAST_KILLS` of it (another claw: other blows)
 THE GRADE goes through styles.parse and Style.habit, the brain's own code:
   kind        half the sum of |expected - the user's| share over moving jump (backward with it), in place, ground, held: 0.12 at most on K3, K4, N5
@@ -82,10 +82,10 @@ def weights(hab) -> dict:
 
 
 def into(d: dict, hab, b) -> dict:
+    """The fit's numbers into the style `d`; its price of a touch stays as decided (the module's text)."""
     d["combat"]["habit"] = {"rows": [F.ROWS[k] for k in F.KINDS], "most_blows": 3, "weights": weights(hab)}
     d["combat"]["keep"] = round(hab.keep, 4)
     d["combat"].pop("alpha", None)              # (the counted table's, before 2026-12-26)
-    d["combat"]["touch_s"] = round(float(b[1] / b[0]), 4)
     d["choice"]["combat"] = {"tau_s": round(float(1 / b[0]), 4), "kappa": round(float(b[2]), 4)}
     return d
 
@@ -111,12 +111,12 @@ def fit(a):
     T = [r for s in F.S for r in D[s] if r["y"] is not None]
     d.setdefault("fitted", {})["combat"] = {
         "by": "tools/brain/shot_habit.py fit", "date": date.today().isoformat(), "on": list(F.S), "n": {"choices": len(T), **{s: sum(r["s"] == s for r in T) for s in F.S}},
-        "price": round(float(b[1]), 4), "decided": "the price as fitted (the user, 2026-12-26: \"refit the price\"), for the 4.8 s decided on 2026-12-17",
+        "price": round(float(b[1]), 4), "decided": f"touch_s {d['combat']['touch_s']} (the user, 2026-12-27); the likelihood's own, {b[1] / b[0]:.4f} s, is not used",
         "first_values": "touch_px, turn_s, far_R, band_px, punch_px, edge_px, again_s, gap_s, off_s: nothing was fitted to them"}
     st = styles.parse(d, path)
     top = max(abs(Brains(st).kind(o) - hab.kind(o)) for s in F.S for r in D[s][:50] for o in r["shots"])
     assert top < 1e-3, f"the style's habit is not the fit's: {top}"
-    print(f"{len(T)} choices; tau_s {d['choice']['combat']['tau_s']}, kappa {d['choice']['combat']['kappa']}, touch_s {d['combat']['touch_s']} (price {b[1]:.3f}), keep "
+    print(f"{len(T)} choices; tau_s {d['choice']['combat']['tau_s']}, kappa {d['choice']['combat']['kappa']}, touch_s {d['combat']['touch_s']} as decided (the likelihood's {b[1] / b[0]:.2f}), keep "
           f"{d['combat']['keep']}")
     for r in d["combat"]["casts_a_kill"]:
         print("  ", r)

@@ -42,7 +42,8 @@ def test_the_fits_weights_are_the_brains_habit_share_for_share():
     hab = object.__new__(sh.F.Habit)
     hab.form, hab.blow, hab.keep, hab.B = "L3", "c", 0.7, np.random.default_rng(3).normal(0, 1, (len(sh.styles.INPUTS), 5))
     d = {**sh.styles.load("user").raw}
-    st = sh.styles.parse(sh.into({**d, "combat": dict(d["combat"]), "choice": dict(d["choice"])}, hab, (0.25, 1.2, 0.9)))
+    # (the likelihood's own price, 2.0 / 0.25 = 8 s: the touch's price is the user's decision, 4.8 s, and no fit and no grade writes its own over it)
+    st = sh.styles.parse(sh.into({**d, "combat": {**d["combat"], "touch_s": 4.8}, "choice": dict(d["choice"])}, hab, (0.25, 2.0, 0.9)))
     assert (st.choice["combat"], st.combat["touch_s"]) == ({"tau_s": 4.0, "kappa": 0.9}, 4.8)
     for ctx in (("g", "m", "f", 0), ("-", "s", "l", 5), ("-", "m", "l", 3)):
         for blows in (1.0, 2.0, 3.0, 5.0):
