@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 04:22
-- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); 5b (the contact rule) running; steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** 5b's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27
+- **Updated:** 2026-12-27 04:55
+- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); step 8 (the menu) running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** step 8's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** 1. step 5, gate (a): accept that the throw rule on tape M2 is 0.026 worse than today's simulator (0.02 allowed)? Recommended: yes ("Step 5")
 - **Blocked by:** step 7 waits for the user's word on step 5; step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 8 (Opus, high), then 9 and 10 (medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
+- **Next:** steps 9 and 10 (Opus, medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4 and 6 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` to play or watch, `neuro sim run | compare` for experiments
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4, 5b and 6 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` to play or watch, `neuro sim run | compare` for experiments
 <!-- /status -->
 
 ## Decisions in force
@@ -376,6 +376,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Decided, for step 8:** `fill` counts as a change of the environment (marked) unless it is the formula's number or a census of that map kept in a data file with its source (HHG2: 13).
 - **Accepted, not as the plan says:** a rest is 8 s or more without a key of play, for every player; floors by the true place, not the tracker's; a punch has a row of its own beside "casts a kill".
 - **To delete when space is short:** `s6\corpus\work\sim\d_keep` (1.4 GB, a measurement's run folders).
+
+### Step 5b, the contact rule: DONE 2026-12-27 (`docs/plans/simulator/step-5b.md`; ec2c7ed2 to 052ce243)
+- **Its gate: met, nothing refitted.** Touches with everything held at its recorded place: 0.999 of the corrected count (median of three; it was 1.45), 0.994 on the five tapes the rule was not measured on. The same seed the same run 180 of 180; 0.521 / 0.469 /
+  0.625 ms a simulated second. Step 5's rows stand as they were, M2's miss with them (0.936). The manager ran the simulator's tests itself: green.
+- **In a free run the touches a kill fall by 6 / 11 / 9 %** (HHG2 / L1 / AT4), not by the fifth expected; EXP an hour -0.8 % [-2.0, +0.4] on the three together. Why less than expected was not looked into.
+- **The hit chances with the 40 MISSes:** all ten pairs inside their intervals, Beeperz's excess down from 8 to 4 % (z 1.1; 6.7 % with the hits counted whose number was not read).
+- **Decided, for step 7:** the stored counts of evidence T take the 40 MISSes (`t/hits.json`, `tests/data/sim_seen.json`), the report names both readings.
+- **Reported, unexplained:** M2 has 0.81 of its touches (interval 0.56-1.27). **NOT FOUND:** whether a mob a punch kills still touches (it does here); the top edge, 0 or 4 to 8 px lower (slow jumps over a Stump, about 20, would settle it).
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
