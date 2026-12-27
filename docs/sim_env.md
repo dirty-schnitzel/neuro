@@ -173,8 +173,9 @@ slowest of the 63 with the made-up player 10,303):
 | Line 1 <Area 1>, 16 mobs | 11,800 | 12,100 | 20 |
 | Ant Tunnel IV, 33 mobs | 10,600 | 11,200 | 26 |
 
-- So an hour of play (108,000 steps) takes about 10 s of a core. With 15 % of the PC's cores busy it was up to a tenth less.
-- **Seeing costs more than the world:** of about 85 us a step the world takes 20, our body and the camera between its beats 15, the picture 12, our place by the tracker 14, the numbers and the array 11.
+- So an hour of play (108,000 steps) takes about 10 s of a core. Beside other work it is less.
+- **Seeing costs more than the world.** Measured part by part on the first map (which itself adds some), us a step: the world 26, our body and the camera between its beats 15, the late picture and our place by the tracker 15, what is in the
+  picture 12, the numbers and the array 11, the step itself 8.
 - **More worlds in one `Env` do not make it faster:** they are played one after another. Use processes.
 - Four processes at once: 45,900 and 44,400 steps a second together on the first two maps.
 - `reset` takes 0.8 to 1.5 ms.
