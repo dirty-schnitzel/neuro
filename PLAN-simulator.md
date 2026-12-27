@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 19:53
+- **Updated:** 2026-12-27 20:04
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
 - **Running:** 7d's executor (Opus, high) in `sim-build`; three agents of the manager's (output `s7\audit\`, `s7\hhg2_hits\`, `s7\wasted\`); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** the sitting ("The manager's authority"), then step 11 when PLAN-movement's MV-5 is closed
+- **Next:** the second round 7e (the audit's finds, mobs lost round a throw), the exam again, then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement: **its MV-4c waits for the repair 7d here (NOT YET MENDED: the side a hit throws us to, the one-way joints); the commit to freeze will stand here**; `movement-build` 170fea97 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
@@ -477,6 +477,10 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **THE SWAMP IS ANSWERED, 2026-12-27 (the user's own session; draft `s7\missing\step-7-missing.md`, the contacts one by one `h52\contacts.json`): over both live hunts he is touched 6.15 times a minute (412 contacts, MISSes read by eye, in 67 minutes), simulated 6.15.** The 52-minute hunt alone 6.63, the first 5.09.
   "16 % fewer mobs near him" does not repeat (15.1 mob-seconds within 60 px a minute, 11.1 on the first hunt, 13.2 simulated). The missing speed is a fault, not the cause: -0.25 +- 0.18 contacts a minute; it brings ropes from 0.81 to 0.56 (live 0.52) and shots in place from 1.26 to 0.98 (live 1.16).
   Not settled: a mob's body lies on us 3.06 s a minute live, 2.10 simulated (z 4.9), at as many contacts; the throw's new side (7d) may explain it, checked there.
+- **NOT PASSED, 2026-12-27: the wasted throws agree through two errors** (the user's own session, at d45ebaa5, bot 4697f881, the Swamp; in % of all throws): by the bot's log live 15.5, before 7d 12.0, d45ebaa5 15.2; but of these a mob WAS hit: live 4.5, before 4.6, d45ebaa5 **7.3**; nobody hit: live **11.0**, before 7.4,
+  d45ebaa5 7.9. The repaired engine makes the bot lose a mob too often round a throw (its covers are suspected), and about 3 points of throws that find nobody are still missing. No commit is frozen for MV-4c before both are settled.
+- **The audit of what the bot is told** (`s7\audit\found.md`, going on): the two lags never learned (F1), the MP fall too regular (F2), a mob out of view over 4 s keeps its number (F6), a new mob told 0.9 s late (F7), no pet (F8), Neuralz's potions (F9), our speed and place too clean (F10), the hand 25 ms too quick (F12), the stop
+  of the lateness not obeyed (F13). What 7d has not taken goes into a second round, **7e** (Opus, high), then the exam again.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
