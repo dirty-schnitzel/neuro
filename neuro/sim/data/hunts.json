@@ -1,0 +1,23 @@
+{
+ "what": "The bot's live hunts, each with what a forecast of it may know: written 2026-12-27 before any run of this engine for it. THE RULE: the character as he was at the hunt's start (level by the HUD's HP, his EXP then), the length the hunt was given, the brain's own switches, the fill = the census of EARLIER hunts on that map (tools/brain/mob_census.py), without one the formula's; never the hunt's own census. `commit`: the brain, the Motor, the tracker and the style the hunt was played with. gate: held against the validity gate (PLAN-simulator).",
+ "where": "C:/Users/Yoav/dev/neuro/.claude/worktrees/movement-build/runs/card_hunt",
+ "hunts": [
+  {"name": "1", "folder": "20261224_092642_card_hunt_1", "commit": "dc61b7f7", "gate": false, "why": "the first hunt on this map: no census, the formula's 15. brain, motor and styles of dc61b7f7 are those of b73a6e9d, the commit it was played with; dc61b7f7 has the body model the engine needs",
+   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "exp": 4016}, "seconds": 600.0, "player": {"name": "brain", "options": {"tune": {"utility.walk_on": false}}}}},
+  {"name": "2", "folder": "20261224_094234_card_hunt_2", "commit": "dc61b7f7", "gate": false, "why": "13 = hunt 1's census; level 15 by the HUD's 554 HP; the code as hunt 1's",
+   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 160}, "fill": 13, "seconds": 900.0, "player": {"name": "brain"}}},
+  {"name": "a", "folder": "20261226_005614_card_hunt_1", "commit": "0d62275", "gate": true, "why": "13 = the census of hunts 1 and 2 (12.8 and 12.1), as the forecast of 2026-12-26 had it",
+   "settings": {"map": 10001011, "character": {"profile": "Neuralz", "exp": 3594}, "fill": 13, "seconds": 900.0, "player": {"name": "brain"}}},
+  {"name": "b", "folder": "20261226_104311_card_hunt_3", "commit": "2563dbf", "gate": true, "why": "no earlier hunt on this map: the formula's 16; he casts his buffs himself. `During it that map filled with other players` (the user): the simulator has none",
+   "settings": {"map": 10003061, "character": {"profile": "Beeperz", "exp": 131558}, "seconds": 1200.0, "player": {"name": "brain", "options": {"buffs": true}}}},
+  {"name": "a, 3 min", "folder": "20261226_002916_card_hunt_2", "commit": "0d62275", "gate": false, "why": "played with --body-logs (the body model only logs): so here, too",
+   "settings": {"map": 10001011, "character": {"profile": "Neuralz", "exp": 3067}, "fill": 13, "seconds": 180.0, "player": {"name": "brain", "options": {"tune": {"utility.body_acts": false}}}}},
+  {"name": "marks 1", "folder": "20261224_103211_card_hunt_3", "commit": "dc61b7f7", "gate": false, "why": "platform mode",
+   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 2509}, "fill": 13, "seconds": 120.0, "player": {"name": "brain", "options": {"marks": [16, 58]}}}},
+  {"name": "marks 2", "folder": "20261224_103554_card_hunt_4", "commit": "dc61b7f7", "gate": false, "why": "platform mode",
+   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 2667}, "fill": 13, "seconds": 120.0, "player": {"name": "brain", "options": {"marks": [16, 58]}}}},
+  {"name": "marks 3", "folder": "20261224_172032_card_hunt_2", "commit": "dc61b7f7", "gate": false, "why": "platform mode",
+   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 2933}, "fill": 13, "seconds": 120.0, "player": {"name": "brain", "options": {"marks": [16, 58]}}}}
+ ],
+ "not read": "20261226_011213_card_hunt_1 (8.3 min) is a rest test with rests every minute, which the simulator does not offer; 20261226_012531, _012736, _114012 (1.6 to 2.7 min) were stopped to test the limit and the exit; 20261226_121028, _121504, _122112 (1.4 to 2.4 min) were played with changes no commit holds; the hunts before MV-1 are another brain's"
+}
