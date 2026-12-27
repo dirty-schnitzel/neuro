@@ -619,3 +619,37 @@ def test_dark_sight_makes_us_fainter():
     s.key(3.0, "hide", False), s.key(3.1, "hide", True)
     s.run(3.2)
     assert not faint(a.compose(s))
+
+
+def test_a_long_change_is_wrapped_on_its_plate_and_all_of_it_can_be_read():
+    from PySide6.QtGui import QFontMetrics
+
+    from neuro.sim.draw.paint import CHANGED, changes, font
+    from neuro.sim.settings import Character, Settings
+    s = Settings(HG2, Character("Beeperz", {"level": 50, "gear": {"worn": ["Dark Guise", {"name": "Dark Nightshift", "incLUK": 7, "incDEX": 3}, "Dark Sneak Pants", "Red Enamel Boots"]}}))
+    got = changes(s)
+    assert " ".join(t for t, _ in got) == " ".join(s.changed()) and [first for _, first in got].count(True) == 2 and len(got) == 3
+    assert all(QFontMetrics(font(13)).horizontalAdvance(t) <= CHANGED[2] - 20 for t, _ in got)
+    many = Settings(HG2, Character("Beeperz", {"stars": [["Wolbi Throwing Stars", n] for n in range(200)]}))
+    assert len(changes(many)) == 32 and "lines more" in changes(many)[-1][0]
+
+
+def test_a_ring_is_seen_on_nobody_and_missed_by_nobody():
+    from neuro.sim.sheet import Sheet, _equips
+    ring = next(q["name"] for q in _equips()["equips"].values() if q["slot"] == "Ring" and q["name"])
+    s = Sheet("Beeperz", {"gear": {"worn": ["Dark Guise", ring]}})
+    assert look_of(s)["not shown"] == []
+
+
+def test_the_parts_are_taken_over_once_and_again_when_the_export_has_others(tmp_path, monkeypatch):
+    import json as J
+    ex, out, n = tmp_path / "export", tmp_path / "look", []
+    (ex / "Look" / "Base").mkdir(parents=True)
+    (ex / "Look" / "export.json").write_text("{}", encoding="utf-8"), (ex / "Look" / "Base" / "zmap.img.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(build, "build_portal", lambda *a: n.append(1) or 0)
+    assert build.build_look(ex, [], out) == 0 == build.build_look(ex, [], out) and len(n) == 1 and (out / "parts" / "Base" / "zmap.img.json").exists()
+    (ex / "Look" / "export.json").write_text(J.dumps({"more": 1}), encoding="utf-8"), (ex / "Look" / "Base" / "x.json").write_text("{}", encoding="utf-8")
+    build.build_look(ex, [], out)
+    assert len(n) == 2 and (out / "parts" / "Base" / "x.json").exists() and (out / "parts" / "Base" / "zmap.img.json").exists()
+    with pytest.raises(FileNotFoundError, match="export_look"):
+        build.build_look(tmp_path / "none", [], out)

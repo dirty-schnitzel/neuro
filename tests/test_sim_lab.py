@@ -173,3 +173,26 @@ def test_a_file_that_cannot_be_read_is_said_and_the_characters_keys_count(tmp_pa
     assert Prefs(f).scale == 1.25 and Prefs(f).said == ""
     f.write_text('{"scale": 7, "keys": {"Beeperz": {"jump": "no key"}}}', encoding="utf-8")
     assert Prefs(f).scale == 1.0 and Prefs(f).roles(profile.load("Beeperz")) == roles(profile.load("Beeperz"))
+
+
+def test_a_line_half_written_when_it_was_stopped_is_taken_away(tmp_path, monkeypatch):
+    import subprocess
+    import sys
+    lab = Lab(tmp_path / "work" / "sim")
+    d = lab.root / "one"
+    d.mkdir(parents=True)
+    (d / "asked.json").write_text('{"files": ["a"], "seeds": [1, 2]}', encoding="utf-8")
+    (d / "runs.jsonl").write_bytes(b'{"seed": 1}\n{"seed": 2, "fig')
+    lab.p, lab.name = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"]), "one"
+    lab.stop()
+    assert (d / "runs.jsonl").read_bytes() == b'{"seed": 1}\n' and lab.look().done == 1 and "stopped" in lab.look().fault
+
+
+def test_each_setting_has_its_own_dots_in_the_chart(tmp_path):
+    fig = {k: 1.0 for k in M.FIGURES}
+    rows = [{"setting": n, "seed": s, "error": None, "figures": {**fig, "EXP an hour": 100.0 * s + 5000 * (n == "B")}, "by": {}} for s in (1, 2, 3) for n in "AB"]
+    chart.save(tmp_path / "c.png", "x", [], rows, X.table(rows, ["A", "B"]), ["A", "B"], M.FIGURES)
+    with Image.open(tmp_path / "c.png") as im:
+        px = im.convert("RGB").crop((510, 60, 980, 180))
+        at = {c: [x for x in range(px.width) for y in range(px.height) if px.getpixel((x, y)) == c] for c in chart.SIDES}
+    assert at[chart.SIDES[0]] and at[chart.SIDES[1]] and max(at[chart.SIDES[0]]) + 100 < min(at[chart.SIDES[1]])

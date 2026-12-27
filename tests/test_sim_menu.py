@@ -405,3 +405,23 @@ def test_every_offered_map_can_be_shown_beside_the_list(m):
         m.list.at = i
         m.n += 1
         b.image(m)
+
+
+def test_a_page_is_drawn_once_for_as_long_as_it_stays_the_same(m, monkeypatch):
+    b, n = B.Board(), []
+    draw = b._draw
+    monkeypatch.setattr(b, "_draw", lambda q: (n.append(1), draw(q)))
+    b.image(m), b.image(m), b.hit(m, 5, 5)
+    assert len(n) == 1
+    m.key("down"), b.image(m)
+    assert len(n) == 2
+
+
+def test_the_numbers_beside_the_character_are_what_the_world_draws(m):
+    """The least and the most of a star (Sheet.star_span) against 4,000 stars at a mob."""
+    import random
+    s, r = m.q.sheet, random.Random(1)
+    a = s.against(14)
+    v = [n / a.leaves for _ in range(2000) for n, critical in s.blows(14, s.stars[0], r) if n is not None and not critical]
+    lo, hi = s.star_span()
+    assert lo - 1 <= min(v) < 1.05 * lo and 0.96 * hi < max(v) <= hi + 1

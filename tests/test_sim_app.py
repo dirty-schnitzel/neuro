@@ -679,3 +679,14 @@ def test_the_help_says_how_to_start_and_play_it():
         assert word in r.stdout, word
     r = subprocess.run([sys.executable, "-m", "neuro", "sim", "--character", "JenkinsJob"], capture_output=True, text=True, cwd=REPO)
     assert r.returncode == 2 and "JenkinsJob" in r.stderr
+
+
+def test_an_experiment_ends_with_the_window(tmp_path):
+    w = window(LINE1, "Beeperz", 3, log=tmp_path, beat=False)
+    w.lab.root.mkdir(parents=True)
+    (w.lab.root / "x").mkdir()
+    (w.lab.root / "x" / "asked.json").write_text('{"files": ["a"], "seeds": [1]}', encoding="utf-8")
+    w.lab.p, w.lab.name = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"]), "x"
+    p = w.lab.p
+    w.close()
+    assert p.poll() is not None
