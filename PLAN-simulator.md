@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 17:03
+- **Updated:** 2026-12-27 17:30
 - **Now:** step 10 (the training interface) running; the validity gate met but for the sitting's row; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** step 10's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** the repair 7d (the throw's side, one-way joints, mobs behind grass, close jump-shots if confirmed; Opus, high), then the sitting ("Session prompts")
-- **Touches other plans:** PLAN-movement: **its MV-4c waits for the repair 7d here (NOT YET MENDED: the side a hit throws us to, the one-way joints, close jump-shots under review); the commit to freeze will stand here**; `movement-build` 170fea97 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
+- **Next:** the repair 7d (the throw's side, one-way joints, mobs behind grass, the band's lower edge on Line 1; Opus, high), then the sitting ("Session prompts")
+- **Touches other plans:** PLAN-movement: **its MV-4c waits for the repair 7d here (NOT YET MENDED: the side a hit throws us to, the one-way joints); the commit to freeze will stand here**; `movement-build` 170fea97 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 9, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
 <!-- /status -->
 
@@ -449,8 +449,11 @@ The manager decides here by "The manager's authority"; the user can reverse any 
     a Ligator's hold, the late picture.
   - **Two faults of the engine found, repair "7d" after step 10 (Opus, high):** a hit throws us against our way relative to the mob, not away from its middle (ten tapes 182 of 219 right against 156, the live hunt 60 of 65 against 43); mobs cross one-way joints between floors (`docs/game_rules.md` C3: 70 crossings seen,
     none back; the engine none). They do not bring the hits down (+6 +- 4 % together); they go in because the footage shows them. With it is looked into what the review left: mobs behind the grass, which the simulated bot sees and the live one does not.
-  - **The user's lead, under review since 2026-12-27 17:00:** "it seems like jump shots from up close miss the ligators more often in the simulator. In the real game, even from very close the jump shots are hitting and knocking back the mobs" (their recording `2026-12-27_1652_farming_1m23s_s00` on the Swamp,
-    their simulator session `work\sim\play\20261227_164426_Beeperz_10003111.jsonl`; output `s7\close_shots\`). What it brings goes into 7d.
+  - **The user's two hypotheses, tested 2026-12-27** (`docs/plans/simulator/step-7-close-shots.md`; sheets `s7\close_shots\close_shots_sheet_1..3.png`): (1) "jump shots from up close miss the ligators more often in the simulator", (2) "the game accepts a larger interval" between jump and attack.
+    **On the Swamp not so:** on the same 191 close casts the game hit 174, the engine 173; the height at which a low Ligator is missed agrees within about 2 px; in their own showcase recording the game missed the nearest Ligator in 6 of 30 close jump-shots, the engine agrees on 27 of 30 casts. What they felt is their
+    keys: 49 % of their close jump-shots in the simulator had 60 ms or more between jump and attack, 8 % on their two long recordings. The throw-back is the same (19 px, held 0.6 s). No rule is changed.
+    **On Line 1 (Bubbling) there is a hint for (2):** the engine is 5-7 px too strict (-7 [-11.5, -2]); from 60 ms on 13 casts hit only in the game, 2 only in the engine (seven tapes). 7d measures it; nothing is moved without a check on other recordings. It would settle both: about 40 standing jump-shots with
+    50-90 ms at a lone, unhit Ligator 60-90 px away, and as many at a Bubbling.
   - **PLAN-movement's step MV-4c (the loop that tunes the bot to be hit less) waits for 7d:** when 7d is done, the status block's line "Touches other plans" says "mended" and names the commit of `sim-build` that MV-4c freezes.
   - **For tuning the bot:** the simulator may rank changes that avoid landing beside a mob that lives; its absolute number of hits stands about a fifth too high, and what it saves on ways down and on ropes is not to be believed yet.
 
