@@ -3,12 +3,12 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 11:06
-- **Now:** MV-4 is closed; MV-4b, the careful behaviours, waits to start (five parts, OK'd; its first is the false "out of stars" stop)
-- **Running:** nobody
-- **Waiting on the user:** 1. start MV-4b's executor (Opus, high; "Session prompts") 2. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
+- **Updated:** 2026-12-27 12:52
+- **Now:** MV-4b is built (bb2a3f52), STOPPED at half of part 3's offline row: 61 % of the bad landings seen (60 needed), 29 % more shots flagged (20 allowed); every other offline row met
+- **Running:** MV-4b's executor in `movement-build`, waiting for the user's word
+- **Waiting on the user:** 1. part 3 as built? (the manager and the executor recommend yes: false flags 18 -> 17, the added ones are real landings) 2. then the live run, Beeperz on The Murky Swamp II, `--no-rest`: 3 minutes, read, then 20 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. Beeperz's new claw, AP and SP after MV-5 (recommended; asked 2026-12-27)
 - **Blocked by:** nothing
-- **Needs:** MV-4b: a quiet PC for its speed numbers; at its end the card, Beeperz on The Murky Swamp II, the user watching: 3 and 20 minutes
+- **Needs:** the card, Beeperz on The Murky Swamp II, nothing else computing on this PC, the user watching: 3 and 20 minutes
 - **Next:** MV-5 (Opus, high; "Session prompts")
 - **Touches other plans:** PLAN-simulator (`sim-build`: `tests/arena*.py`, `mover_world.py` stay until MV-5 is closed; its two brain faults are mended in MV-4); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2, MV-3, MV-4 (reports: `docs/plans/movement/`)
