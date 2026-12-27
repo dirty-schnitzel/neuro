@@ -515,6 +515,8 @@ class Combat(Goal):
         self.asked, self.next, self.loose = (-INF, None), (-INF, None, 0, None), False
         self.met = {}
         self.idle.reset()
+        if self.where is not None:
+            self.where.ways.hang = None         # (a wait under a rope's top is not gone on with)
 
     def hold(self, dt: float | None) -> None:
         """The Rest goal has the body for these `dt` s (None: it has not): its time counts nowhere here - not as `stuck`, nor off the marks, nor for
@@ -1581,10 +1583,11 @@ class Combat(Goal):
         if self.loose and self.way is None:
             self.loose = False
             acts.append(Walk(self.walk, self.name))
-        if self.way is not None and self.way.waits:
-            self.events += self.way.waits
-            self.stats["waits under a rope's top"] += len(self.way.waits)
-            self.way.waits.clear()
+        waits = self.where.ways.waits if self.where is not None else ()
+        if waits:
+            self.events += waits
+            self.stats["waits under a rope's top"] += len(waits)
+            waits.clear()
         if self.way is None or s.now < s.free_at - (self.cfg.walk_on_s if self.cfg.walk_on else 0.0):
             return
         self.walk = 0                           # the walk key is the way's from here on

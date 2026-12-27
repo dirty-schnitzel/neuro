@@ -190,6 +190,7 @@ class Ways:
         self.places, self.hand, self.takes = places, hand(), load_takes()
         self.map, self.cfg = Terrain(places.g, cfg.body), cfg.utility
         self.hang = None                        # the wait under a rope's top (kept here: another place's way goes on with it): `Mover._under_top`
+        self.waits: list = []                   # ... the ones that are over, a line each (Combat's to take: `go_on`)
         self._over: dict = {}
         self._make(motion)
 
@@ -330,7 +331,6 @@ class Mover:
         self.seen = True
         self._forced = False
         self.allowed = None                     # a node -> may a leap off a rope that is no part of the way land there (None: anywhere)
-        self.waits: list = []                   # the waits under a rope's top that are over, a line each
         self._off = False                       # the leap off after such a wait is on its way
         self._leaps: dict = {}                  # a rope -> do we leap off it onto the floor at its top
 
@@ -771,6 +771,8 @@ class Mover:
 
     def _go(self, s, k, a, e, key: float, first: float, handle) -> None:
         self.tries, self._off = 0, False
+        if k.kind == "leap":
+            self.ways.hang = None               # (off the rope: a wait under its top is over)
         b = self.model.at(s, self.model.log)
         self.fly = Fly(k, k.src if k.src < 0 or b is None else b.node, a.x, e, key, first, handle, self.lag, 0.0 if b is None else b.vx, self.redraws)
         self.fly.told, self._told = self._told, None
@@ -955,7 +957,7 @@ class Mover:
         return False
 
     def _waited(self, w, had: float, how: str) -> None:
-        self.waits.append(f"waited {had:.1f} s under the top of rope {w['rope']}: {how}")
+        self.ways.waits.append(f"waited {had:.1f} s under the top of rope {w['rope']}: {how}")
 
     def _leap_off(self, s, h, f, climb: float) -> bool:
         """At the cap: the leap to a floor below that costs least from here, never from higher than we hang -> found one."""

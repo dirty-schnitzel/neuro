@@ -514,10 +514,15 @@ def climb(where=lambda t: [], seed=0, state="live", secs=14.0, allowed=None, **c
     """Up the 375 px rope of TALL and out onto its floor. -> (the world, [(t, how far our feet were under the top)] on the rope)."""
     w = with_bodies(World(TALL, seed=seed).put(1, 380), where, state).rest(0.2)
     keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, **cfg)      # (the worlds share their links)
+    w.ways.waits.clear()
+    w.ways.hang = None
     w.go(3, 700)
     w.m.allowed = allowed
+    seen = []
+    w.meddle = lambda q: seen.append((q.b.mode, q.m.waiting)) if q.m is not None else None
     w.run(secs)
     w.ways.cfg = keep
+    assert not any(waits for mode, waits in seen if mode != ROPE)       # (leaping off, the wait is over)
     return w, [(t, y - 300.0) for t, x, y, m, *_ in w.track if m == ROPE]
 
 
@@ -566,6 +571,8 @@ def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():
         assert min(u for _, u in up) > 53.0
         kinds = [k["kind"] for k in w.moves]
         assert kinds.count("leap") >= 1 and all(k["ok"] for k in w.moves) and kinds.count("grab") >= 2, kinds
+        assert any("leaped off" in x for x in w.ways.waits) and not any("free" in x for x in w.ways.waits)
+        w.ways.waits.clear()
     first = next(k for k in w.moves if k["kind"] == "leap")
     assert first["dst"] in (1, 6)
 
