@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 19:24
-- **Now:** the repair 7d (faults of the engine found by the hits' review) running; steps 1 to 10 are built, the sitting is next; the validity gate met but for the sitting's row
-- **Running:** 7d's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; perhaps the user's own session on the hits (Opus, max; read only, output `s7\missing\`)
+- **Updated:** 2026-12-27 19:26
+- **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
+- **Running:** 7d's executor (Opus, high) in `sim-build`; three agents of the manager's (output `s7\audit\`, `s7\hhg2_hits\`, `s7\wasted\`); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
@@ -37,7 +37,7 @@
   a lower load before it counts as missed. Only a speed measurement still waits for a live hunt to end: it takes the performance cores the hunt needs.
 - **The validity gate's Beeperz row is The Murky Swamp II, not Line 1** (the user, 2026-12-27: "yes, use the Murky Swamp II hunt instead of Line 1"): the 20-minute hunt at the end of PLAN-movement's MV-4b, within 15 % of the forecast's median, the forecast written and committed with
   the hunt's own code before it starts. Other players' kills are not given to the exam ("No, leave other players kills"); they are counted after the hunt and reported (`docs/plans/simulator/step-7-quiet-footage.md`).
-- **Speed first** (the user, 2026-12-27: "You can use any (sane) number of agents and have cpu and gpu priority above everything else, speed is important"; how the manager applies it): the limit of 4 workers is lifted, up to 14 processes of this plan together (this PC: 20 threads, 32 GB), normal
+- **Speed first** (the user, 2026-12-27: "You can use any (sane) number of agents and have cpu and gpu priority above everything else, speed is important"; how the manager applies it): the limit of 4 workers is lifted, up to 20 processes of all its jobs together (this PC: 20 threads, 32 GB; fewer while a speed is measured), normal
   priority, the graphics card too; a `neuro play` that is only open limits nothing. While a hunt or a recording really runs: 4 processes at idle priority, or its data are spoilt. This replaces the numbers in stop rules 9 and 10 and in "For every executor".
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
