@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 08:14
-- **Now:** MV-4 is built, its page OK'd, every row before the live runs met; the hidden name tag is merged in (ae883486, 2026-12-27); its live runs are next
-- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs
-- **Waiting on the user:** 1. MV-4's live runs (steps: "Step MV-4", 5) 2. MV-4b, the careful behaviours: the touch price back to 4.8 s, the shot's landing forecast, the rope wait? (recommended: yes; "Step MV-4", 4) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
+- **Updated:** 2026-12-27 09:10
+- **Now:** MV-4's live runs: the user makes them (2026-12-27: "we can proceed"), on the merged code whose gate is met but for one older test, the touch price as built (1.38 s)
+- **Running:** the manager's subagent on the two Swamp recordings ("Step MV-4", 5); no executor (MV-4's has handed over)
+- **Waiting on the user:** 1. MV-4's live runs: 3 x 2 minutes, read, then 20 2. MV-4b, the careful behaviours (recommended: yes), after the Swamp report 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
 - **Blocked by:** nothing
 - **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
 - **Next:** MV-5 (Opus, high; "Session prompts")
