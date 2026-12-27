@@ -436,6 +436,11 @@ class Board:
 
     def _table(self, m: Menu, r, y: int) -> None:
         p, head, body = self.p, r.head, r.body
+        if len(r.result["settings"]) == 2:                      # (its last word, DIFFERENT, is the colour here)
+            head = head[:-1]
+            p.fillRect(14, y + 3, 10, 10, colour("exp_light", 200))
+            self.text(QRect(30, y, W - 60, 16), "DIFFERENT with all the figures asked at once. The others may be luck.", "slate", 11)
+            y += 20
         wide = [max(metrics(11, True).horizontalAdvance(q[i]) for q in [head, *body] if len(q) > 1) for i in range(len(head))]
         gap = max(4, min(22, (W - 34 - sum(wide)) // max(1, len(head) - 1)))
         room = (FOOT - 6 - y) // 17 - 1
@@ -443,7 +448,7 @@ class Board:
 
         def line(cells, y, bold, ink):
             x = 14
-            for i, c in enumerate(cells):
+            for i, c in enumerate(cells[:len(head)]):
                 self.text(QRect(x, y, wide[i] + 2, 16), c, ink, 11, bold, L if i == 0 else R)
                 x += wide[i] + gap
         line(head, y, True, "ink")

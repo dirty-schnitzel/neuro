@@ -401,7 +401,8 @@ class Menu:
         name = self.title_of_new()
         why = self.lab.start(name, sides, self._seeds(), self.workers, self.beside, self.keep)
         if not why:
-            self.at["experiment"], self.top["experiment"], self.name = 0, 0, ""
+            self.name, self.top["experiment"] = "", 0           # (the mark not on "Stop it": one Enter too many would stop it)
+            self.at["experiment"] = next(i for i, r in enumerate(self.rows()) if r.field is not None and r.field.id == "side.a")
             self.say(f"Started: {name}. You can go on playing; this page shows how far it is.", False)
         return why
 

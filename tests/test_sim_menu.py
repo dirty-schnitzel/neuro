@@ -282,6 +282,7 @@ def test_an_experiment_compares_what_was_changed_with_the_game_by_itself(m, monk
     to(m, "runs of each"), typed(m, "3"), m.key("enter"), to(m, "first seed"), typed(m, "7"), m.key("enter"), to(m, "a run lasts"), typed(m, "120"), m.key("enter")
     to(m, "name"), typed(m, "Twice the HP"), m.key("enter"), to(m, "Start"), m.key("enter")
     a, b = got["sides"]["A"], got["sides"]["B"]
+    assert m.row().field.id == "side.a"
     assert got["name"] == "Twice the HP" and got["seeds"] == [7, 8, 9] and a.changed() == [] and b.changed() == ["mobs.hp x 2"] and b.player.options["likeness"] == 0.5
     assert a.seconds == b.seconds == 120 and a.again_s is None and a.player.name == b.player.name == "brain" and "Started" in m.said
 

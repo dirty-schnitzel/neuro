@@ -400,7 +400,7 @@ def pages(_) -> None:
         names.append(name)
 
     def row(text: str) -> None:
-        to(w, next(i for i, q in enumerate(w.menu.rows()) if q.text.startswith(text)))
+        to(w, next(i for i, q in enumerate(w.menu.rows()) if q.lives and q.text.startswith(text)))
     on(4.0)
     w.show_menu()
     snap("play")

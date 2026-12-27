@@ -282,7 +282,7 @@ def flat(d: dict, at: str = "") -> dict:
 
 def apart(a: Settings, b: Settings) -> list:
     """What B has other than A, in the settings' own names."""
-    x, y = flat(a.to_dict()), flat(b.to_dict())
+    x, y = ({k: v for k, v in flat(s.to_dict()).items() if not (k.startswith("mobs.kinds.") and v == 1.0)} for s in (a, b))          # (a kind's factor of 1 is none)
     return [f"{k}: {json.dumps(x.get(k))} -> {json.dumps(y.get(k))}" for k in sorted({*x, *y}) if x.get(k) != y.get(k) and k not in ("engine", "seed")]
 
 
