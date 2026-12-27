@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:37
-- **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
-- **Running:** 7d's executor (Opus, high) in `sim-build`; the wasted-throws agent (output `s7\wasted\`), both since 2026-12-27; the audit and the user's own session on the hits are done
+- **Updated:** 2026-12-27 20:47
+- **Now:** the repair 7d at its last checks; every search beside it is done and filed; then the second round 7e, the exam, the sitting
+- **Running:** 7d's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; nobody else
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
@@ -487,11 +487,13 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   minute against 3.49. All seven 145 / 170 (0.85, z -1.4). Contacts 0.92, the hit chance for Neuralz as calculated (74 hits of 76.6 expected), the fill, who lives where: right. No change of the engine. A lack of up to 15 % is not excluded; hits come in chains, so their number varies 1.8 times as much as
   plain counting says (every z from the square root of a count is too large).
 - **The missing 3.25 +- 0.70 points of throws that hit nobody, taken apart** (the user's own session with the manager's agent; final report `docs/plans/simulator/step-7-missing.md`, pictures `s7\missing\telling12.png`): the turn 48 % of them, mobs lost from sight 25 %, his own place not known 13 %, no star thrown 10 %, mobs not where foretold none. The turn as a trial in
-  the engine: throws the other way 0.8 -> 2.2 % (live 2.45), throws at nobody +1.9 +- 0.4 points. Open before it is built: with BOTH walk keys down he did not turn live (1 hit of 11), but the user turns in the air for a backward throw (`docs/game_rules.md` A4): being looked up on the user's recordings.
-  For PLAN-movement, a proposal: press the new walk key alone 35 to 40 ms before the throw (45 lost turns cost 59 of 2,408 throws).
+  the engine: throws the other way 0.8 -> 2.2 % (live 2.45), throws at nobody +1.9 +- 0.4 points. **The rule of a turn, measured** (`docs/plans/simulator/step-7-wasted-throws.md`; two Swamp hunts,
+  checked on three other hunts and 14 recordings of the user): at each 30 ms step of the game he faces the side of the walk key that is down alone, unless a swing runs; so a new key alone for e ms before the throw turns him in e of 30 cases (292 of 293 from 30 ms on, 0 of 29 when pressed after the throw's key); with both down in
+  the air 0 of 17; the old key let go counts from then (211 of 223): so the user turns for a backward throw. NOT FOUND: both down on the ground, or longer than 60 ms. After the turn the simulated bot stands at 9.2 % throws at nobody against 11.0 live; the rest is lost tracks, his own place, no star thrown.
+  **For PLAN-movement:** the new walk key alone 38 to 40 ms before the throw, counted from the later of its press and the old key's release; the brain should believe a turn only then; `motor.py:653-661` may take the walk key's lead and the throw key's offset from two different recorded chords (read, not traced).
 - **The audit of what the bot is told: DONE 2026-12-27** (`docs/plans/simulator/step-7-audit.md`): of 90 fields the brain, the Motor and the body model read, 64 are given alike, 26 differ, in 13 groups. No group measured moves kills (+-4 %) or contacts (+-7 to 10 %) by a clear amount; clear is one: a live-like wander in the readings of
   place and speed brings the failed moves from 0.39 to 0.92 in 10 minutes. Taken by 7d: the mobs' speed, the windows (F4), mobs out of view (F6), new mobs (F7).
-- **THE SECOND ROUND, 7e (Opus, high), decided 2026-12-27, each from the footage of that one thing:** (1) the turn, by the rule the wasted-throws agent measures on the user's recordings; (2) the hand's 25 ms (F12); (3) the two lags learned as live (F1) and the MP fall's spread (F2); (4) the wander of the picture's moment (F10; it is a fit
+- **THE SECOND ROUND, 7e (Opus, high), decided 2026-12-27, each from the footage of that one thing:** (1) the turn, by the rule measured (above); (2) the hand's 25 ms (F12); (3) the two lags learned as live (F1) and the MP fall's spread (F2); (4) the wander of the picture's moment (F10; it is a fit
   on the Swamp: checked on Line 1 and Henesys before it goes in) and mobs in whole px (F11); (5) the pet as a part of the character, off without one (F8: HP at about 60 %, MP at about 50 %, not the profile's 40 and 10); (6) Neuralz's potions as on his keys (F9); (7) a run whose lateness stop fires says so in its result (F13);
   (8) covered mobs, on again only if a mob is not hidden more often in the second after a throw than live. Left alone: the events of other players (F3), `us.act` (F5). Then the exam, and a commit to freeze for MV-4c.
 
