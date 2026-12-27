@@ -5,7 +5,9 @@
     events    what the world tells                      world     the map, us, the mobs, on a clock of its own
     look      what a player sees: the camera, the late picture, our place by the tracker
     players/  who presses the keys: keys.py the user; brain.py the bot, record.py what he did in a run
+    measures  the figures of a hunt, one definition for every player
     run       one run, from its settings to its folder
+    experiment  many runs, two settings compared: python -m neuro sim run | compare
     draw/     the picture (OpenCV, Qt; no torch)        app/      the window: python -m neuro sim (its --help says how to play and to watch the bot)
 
 Nothing here can press a key outside its own world, and none of the layers before draw/ loads Qt, OpenCV or torch (tests/test_sim_world.py, test_sim_look.py, test_sim_brain.py,

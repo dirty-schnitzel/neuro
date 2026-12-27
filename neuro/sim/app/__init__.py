@@ -5,6 +5,7 @@ START     python -m neuro sim                                       from the rep
           python -m neuro sim --map "Ant Tunnel" --character Neuralz --seed 5 --scale 1.5
           python -m neuro sim --bot --speed 4                       the bot plays, you watch
           Once before the first time, and after a game patch:       tools\\cwdata\\export_look.ps1 (its header has the command), then python -m neuro assets look
+NO WINDOW python -m neuro sim run FILE  |  compare A B             the bot's runs of a settings file, two settings compared, figures and tables (neuro sim run --help)
 PLAY      with the character's own keys, listed below; the arrows walk, climb (up at a rope), lie down (down) and drop through a floor (down + jump).
           Esc: the menu - map, character, seed, player, speed, restart, quit (arrows and Enter; Esc again goes on). F11: the window larger. A click elsewhere pauses it, one into it goes on.
           At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
@@ -55,6 +56,10 @@ def parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] in (["run"], ["compare"]):              # without a window: nothing of a picture is loaded
+        from ..experiment import main as experiment
+        return experiment(argv)
     from .menu import offered
     ap = parser()
     a = ap.parse_args(argv)
