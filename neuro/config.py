@@ -584,6 +584,9 @@ class Utility:
                                     # 10 px of where it is sent (mover.TOL)
     out_s: tuple = (0.2, 0.9)       # our tag hidden and no way under way: we walk back out this long after the model has lost us too
     out_turn_s: tuple = (3.0, 5.0)  # ... and, not out by then, the other way
+    rope_wait_px: float = 20.0      # THE SWITCH of MV-4b part 4 (0: straight on up, as before): under a rope's top the climb waits while a
+                                    # mob's body will be this near the rope's x or nearer as we come out (brain/utility/mover.py, UNDER A
+                                    # ROPE'S TOP; the user's careful play: with a body there 6 of 27 exits touched, 19 of 25 without waits)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
                                     # leash; V5), drawn anew each time
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in

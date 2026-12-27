@@ -1,6 +1,7 @@
 """brain/utility/mover.py (PLAN-movement V10, step MV-3): a way as legs on the Motor's gestures, in tests/mover_world.py - a fake clock, the body model as
 our body, a picture 67 ms old. Every link of the real maps: tools/nav/sim_links.py; the Combat goal's side: tests/test_utility_go.py; the climb to a
 height for a rest: tests/test_utility_rest.py."""
+import dataclasses
 import json
 from pathlib import Path
 
@@ -488,3 +489,104 @@ def test_a_rope_taken_at_its_foot_is_climbed_at_the_first_try():
         w.m._force([(next(k for k in w.ways.net.links if k.kind == "hold"), None)])
         w.run(12.0)
         assert w.m.status == "done" and w.log == [], (seed, w.log)
+
+
+# ---- the wait under a rope's top (PLAN-movement MV-4b part 4) ---------------------------------------------------------------------------
+TALL = Graph(the_map(fh(1, 0, 700, 1000, 700), fh(3, 300, 300, 800, 300), fh(6, 560, 560, 760, 560), ropes=((500, 300, 675),)), edges=False)
+
+
+def with_bodies(w, where, state="live"):
+    """Mobs in every look: `where(t)` -> [(x, speed)] on the floor at y 300, 30 px to each side."""
+    real = w.situation
+
+    def situation(t):
+        s = real(t)
+        v = where(t)
+        s.mob_x, s.mob_vx = np.array([x for x, _ in v], float), np.array([q for _, q in v], float)
+        s.mob_y, s.mob_half, s.mob_node = np.full(len(v), 300.0), np.full(len(v), 30.0), np.full(len(v), 3)
+        s.mob_seen, s.mob_live, s.ground = np.full(len(v), state != "hidden"), np.full(len(v), state != "dying"), TALL
+        return s
+    w.situation = situation
+    return w
+
+
+def climb(where=lambda t: [], seed=0, state="live", secs=14.0, allowed=None, **cfg):
+    """Up the 375 px rope of TALL and out onto its floor. -> (the world, [(t, how far our feet were under the top)] on the rope)."""
+    w = with_bodies(World(TALL, seed=seed).put(1, 380), where, state).rest(0.2)
+    keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, **cfg)      # (the worlds share their links)
+    w.go(3, 700)
+    w.m.allowed = allowed
+    w.run(secs)
+    w.ways.cfg = keep
+    return w, [(t, y - 300.0) for t, x, y, m, *_ in w.track if m == ROPE]
+
+
+def still(up):
+    """[(how long, how far under the top)] of the stands on the rope of 0.15 s and more."""
+    out, a = [], 0
+    for k in range(1, len(up) + 1):
+        if k == len(up) or abs(up[k][1] - up[a][1]) > 0.5:
+            if up[k - 1][0] - up[a][0] >= 0.15:
+                out.append((up[k - 1][0] - up[a][0], up[a][1]))
+            a = k
+    return out
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_a_body_over_the_exit_is_waited_for_under_the_top_with_no_key_down(seed):
+    free, up = climb(seed=seed)
+    assert free.m.status == "done" and still(up) == []                  # nobody there: straight out
+    out = next(t for t, m in free.modes if m == STAND and t > up[-1][0] - 0.05)
+    gone = out + 0.8                                                    # it walks off the rope then, at 100 px/s
+    w, up = climb(lambda t: [(500.0 + max(0.0, t - gone) * 100.0, 100.0 if t > gone else 0.0)], seed=seed)
+    (secs, under), *more = still(up)
+    assert w.m.status == "done" and w.b.node == 3 and not more and 60.0 < under < 160.0 and secs > 0.5
+    a = next(t for t, u in up if u <= under + 0.5)
+    assert not [e for e in w.sent if a + 0.05 < e[0] < a + secs - 0.1 and e[2]]                 # hanging: nothing pressed
+    assert next(t for t, u in up if u < 52.0) > gone - 0.1              # out only behind it
+
+
+def test_the_body_is_judged_where_it_will_be_as_we_come_out():
+    free, up = climb()
+    here = next(t for t, u in up if u < 100.0)
+    out = up[-1][0]
+    came = lambda t: [(500.0 - 90.0 * (out - t), 90.0)]                 # over the rope just as we would come out  # noqa: E731
+    assert still(climb(came)[1])
+    leaves = lambda t: [(500.0 + 160.0 * (t - here), 160.0)]            # over it now, away by then  # noqa: E731
+    assert not still(climb(leaves)[1])
+    for state in ("hidden", "dying"):                                   # not seen yet, or dead: no reason to wait
+        assert not still(climb(lambda t: [(500.0, 0.0)], state=state)[1])
+    assert not still(climb(lambda t: [(500.0 + 30.0 + 25.0, 0.0)])[1])  # it stands clear of the rope
+    assert not still(climb(lambda t: [(500.0, 0.0)], rope_wait_px=0.0)[1])      # the switch
+
+
+def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():
+    for seed in range(3):
+        w, up = climb(lambda t: [(500.0, 0.0)], seed=seed, secs=20.0)       # it never leaves
+        assert min(u for _, u in up) > 53.0
+        kinds = [k["kind"] for k in w.moves]
+        assert kinds.count("leap") >= 1 and all(k["ok"] for k in w.moves) and kinds.count("grab") >= 2, kinds
+    first = next(k for k in w.moves if k["kind"] == "leap")
+    assert first["dst"] in (1, 6)
+
+
+def test_with_no_landing_allowed_it_stays():
+    w, up = climb(lambda t: [(500.0, 0.0)], secs=12.0, allowed=lambda node: node == 3)          # the marks: only the floor at the top
+    assert [k["kind"] for k in w.moves] == ["grab"] and w.m.status == "run" and w.m.waiting
+    assert len(still(up)) == 1 and w.b.mode == ROPE and not w.motor.held()
+
+
+def test_past_the_last_height_it_goes_on():
+    """Under 55 px of the top a stop would hold us where the bodies reach: it is out then, whatever comes."""
+    free, up = climb()
+    at = next(t for t, u in up if u < 50.0) + free.late
+    w, up = climb(lambda t: [(500.0, 0.0)] if t > at else [])
+    assert w.m.status == "done" and still(up) == []
+
+
+def test_the_stops_and_the_waits_are_the_users_own():
+    own = json.loads((ROOT / "styles" / "user.move.json").read_text(encoding="utf-8"))["exit"]
+    assert np.percentile(own["under"], 50) == pytest.approx(91, abs=4) and np.percentile(own["wait"], 50) == pytest.approx(1.65, abs=0.2)
+    t = Takes({"exit": own}, on(5))
+    v = [t.exit() for _ in range(300)]
+    assert min(u for u, _ in v) > 60 and np.std([u for u, _ in v]) > 10 and len({round(s, 4) for _, s in v}) > 200

@@ -22,6 +22,13 @@ THE FORECAST RUNS ON THE DRAWN INSTANCE BEFORE THE KEY (`_said`: the body model,
 never played - drawn again. Until the first key is out it is asked again on every look. No miss is played on purpose.
 ON A ROPE: up (or down) held and nothing else; out at the top with the next walk key already down; a leap at a height drawn like a take-off on ahead of the climb, the down key let
 go before it as the user does. A way that ends on a rope: the climb key comes up so that we hang at the height asked.
+UNDER A ROPE'S TOP (MV-4b; `_under_top`, `at_exit`; config `rope_wait_px`): a body over the exit touches us from 42-53 px under it on. So the climb stops, no
+key down, at a height drawn from the user's own stops (the style's `exit`: 78 / 91 / 134 px under the top), while a mob we see on the floor there, walked on at
+its speed and turned at its floor's ends, will have its body near the rope at some moment between our feet's passing CLEAR_PX under the top and the exit
++ AFTER_S - as we would climb on from where we are. Asked on every look; under GO_PX it goes on whatever comes. Caught higher than that stop we hang where
+we are. The waits of one climb add up; at a CAP drawn from the user's own waits never on up into the body: a leap off to a floor the links know,
+allowed (`allowed`: the marks) and with nobody where it lands - then the way is asked again and comes back up -, and with none it stays. Combat's choice of a
+place goes on meanwhile as at any yield point; a way that ENDS on a rope (a rest) never waits here.
 IN THE AIR nothing is pressed but the gesture's own keys. WHEN THE FRONT HAS LANDED the next walk key goes down (the user's next action comes within 0.05 s);
 the next take-off waits until the picture shows where we are.
 WHEN IT GOES WRONG - no take-off, a landing on another ground, a flag of the model: the way is asked again from where we are seen. The link stays in use; the
@@ -49,6 +56,11 @@ END_S = 0.06                    # ... and off a floor's open end ahead of a land
 OUT_S = 0.1                     # s: up is held this long after we are out at a rope's top by the model: a moment too soon, and we hang on under it
 TOP_PX = 4.0                    # px: this near its top, or over it, an exit that changes nothing found us standing there already ...
 ASIDE_S = 0.25                  # s: ... and we step aside for this long
+CLEAR_PX = 52.0                 # px under a rope's top: from here on a body over the exit touches us (42-53 px in 25 touches)
+GO_PX = 55.0                    # ... and from here on the climb goes on
+AFTER_S = 0.3                   # s after the exit in which a body there still touches us
+EXIT_PX = 40.0                  # px: a mob's feet this near the height of the top are on the floor we come out on
+AGAIN_S = 0.12                  # s: the up key, pressed again after a wait, is down this long at the least
 HOLD_S = 0.3                    # s: a rope taken standing is seen as one this long after it at the latest
 STEP_S = 1 / 120                # s: how finely the moment of a take-off is looked for
 RUN_PX = 5.0                    # a running jump needs this much walk before it (from 0.2 of the walk speed on it flies in full)
@@ -68,7 +80,50 @@ INF = math.inf
 
 
 def load_takes(name: str = "user") -> dict:
-    return json.loads((STYLES / f"{name}.move.json").read_text(encoding="utf-8"))["takeoff"]
+    d = json.loads((STYLES / f"{name}.move.json").read_text(encoding="utf-8"))
+    return {**d["takeoff"], "exit": d["exit"]}
+
+
+def bodies(s, y: float, slow: float) -> list:
+    """The living mobs seen now with their feet at the height y: [(x, half its body, its speed (0: it stands), its floor's ends)]."""
+    out, xs = [], getattr(s, "mob_x", ())
+    g = getattr(s, "ground", None)
+    for i in range(len(xs)):
+        if not (s.mob_seen[i] and s.mob_live[i]) or abs(float(s.mob_y[i]) - y) >= EXIT_PX:
+            continue
+        x, v, lo, hi = float(xs[i]), float(s.mob_vx[i]), -INF, INF
+        if abs(v) < slow:
+            v = 0.0
+        else:
+            k = None if g is None else g.index.get(int(s.mob_node[i]))
+            lo, hi = (float(g.left[k]), float(g.right[k])) if k is not None and k < len(g.left) else (x - 1e6, x + 1e6)
+        out.append((x, float(s.mob_half[i]), v, lo, hi))
+    return out
+
+
+def near(mobs, x: float, a: float, b: float, px: float) -> bool:
+    """Will one of `mobs` (`bodies`) have its body within `px` of x at some time from a to b s from now?"""
+    n = max(1, math.ceil((b - a) / 0.1))
+    for mx, half, v, lo, hi in mobs:
+        for k in range(n + 1) if v else (0,):
+            q = walked(mx, v, lo, hi, a + (b - a) * k / n) if v else mx
+            if abs(q - x) - half <= px:
+                return True
+    return False
+
+
+def at_exit(mobs, x: float, under: float, climb: float, ahead: float, px: float) -> bool:
+    """UNDER A ROPE'S TOP (the module's text): is one there as we come out? Our feet are `under` px under the top `ahead` s from now, climbing on."""
+    return near(mobs, x, ahead + max(0.0, under - CLEAR_PX) / climb, ahead + under / climb + AFTER_S, px)
+
+
+def walked(x: float, v: float, lo: float, hi: float, t: float) -> float:
+    """Where a mob walking at v (px/s) from x is t s later, turned at its floor's ends lo, hi."""
+    n = hi - lo
+    if n < 1.0:
+        return x
+    p = (min(max(x, lo), hi) - lo + v * t) % (2.0 * n)
+    return lo + (p if p <= n else 2.0 * n - p)
 
 
 class Takes:
@@ -113,6 +168,14 @@ class Takes:
         dn = min(max(dn, -LEAD_S), -0.03)
         return u, dn, max(held, 0.08 - dn)
 
+    def exit(self) -> tuple:
+        """(how far under a rope's top the feet stop, px, the longest wait there, s)"""
+        for _ in range(DRAWS):
+            under = self._one("under", self.d["exit"]["under"])
+            if under > GO_PX + 5.0:
+                break
+        return max(under, GO_PX + 5.0), max(0.2, self._one("wait", self.d["exit"]["wait"]))
+
     def leap(self, what: str) -> float:
         return self._one("leap " + what, self.d["leap"][what])
 
@@ -125,7 +188,8 @@ class Ways:
     def __init__(self, places, motion, cfg):
         """`places`: places.Places, cut; `motion`: body.Motion of the character now; `cfg`: config.Config."""
         self.places, self.hand, self.takes = places, hand(), load_takes()
-        self.map = Terrain(places.g, cfg.body)
+        self.map, self.cfg = Terrain(places.g, cfg.body), cfg.utility
+        self.hang = None                        # the wait under a rope's top (kept here: another place's way goes on with it): `Mover._under_top`
         self._over: dict = {}
         self._make(motion)
 
@@ -265,6 +329,9 @@ class Mover:
         self.t = self.now = self.lag = 0.0      # this look: the picture's time, the time a key pressed now is sent at, the key's delay
         self.seen = True
         self._forced = False
+        self.allowed = None                     # a node -> may a leap off a rope that is no part of the way land there (None: anywhere)
+        self.waits: list = []                   # the waits under a rope's top that are over, a line each
+        self._off = False                       # the leap off after such a wait is on its way
         self._leaps: dict = {}                  # a rope -> do we leap off it onto the floor at its top
 
     # ---- what others ask -------------------------------------------------------------------------------------------------
@@ -282,6 +349,11 @@ class Mover:
         """The move under way or next, for the log."""
         k = self.fly.link if self.fly is not None else self.aim.link if self.aim is not None else self.legs[0].link if self.legs else None
         return "the walk" if k is None else f"{k.kind} {k.src}>{k.dst}"
+
+    @property
+    def waiting(self) -> bool:
+        """We hang under a rope's top until a body there is gone."""
+        return self.ways.hang is not None and self.ways.hang["on"]
 
     def leavable(self, now: float, place: str) -> bool:
         if place == "stand" and (self.hangs or self.fly is not None and self.fly.link.kind in ("top", "hold", "down")):
@@ -331,6 +403,8 @@ class Mover:
             return self.status
         f = self._front(s, h)
         self.hangs = f is not None and f.mode == ROPE
+        if f is not None and f.mode == STAND:
+            self.ways.hang = None
         if f is None:
             self._blind(s, h)
             return self.status
@@ -696,7 +770,7 @@ class Mover:
         self.aim = None
 
     def _go(self, s, k, a, e, key: float, first: float, handle) -> None:
-        self.tries = 0
+        self.tries, self._off = 0, False
         b = self.model.at(s, self.model.log)
         self.fly = Fly(k, k.src if k.src < 0 or b is None else b.node, a.x, e, key, first, handle, self.lag, 0.0 if b is None else b.vx, self.redraws)
         self.fly.told, self._told = self._told, None
@@ -850,13 +924,74 @@ class Mover:
             b.run(b.t + STEP_S / 2)
 
     # ---- on a rope ----------------------------------------------------------------------------------------------------------------------------------------
+    def _under_top(self, s, h, f, k, climb: float) -> bool:
+        """(the module's text, UNDER A ROPE'S TOP) -> True: this look is the wait's."""
+        c, r, w = self.ways.cfg, self.ways.map.ropes[-1 - f.node], self.ways.hang
+        if not c.rope_wait_px:
+            return False
+        if w is None or w["rope"] != f.node:
+            under, cap = self.takes.exit()
+            w = self.ways.hang = {"rope": f.node, "under": under, "cap": cap, "on": False, "since": 0.0, "had": 0.0, "go": -INF, "least": 0.0}
+        u, ahead = f.y - r.top, f.t - s.t
+        soon = max(0.0, u - w["under"]) / climb             # until our feet are at the stop
+        if not w["on"] and (u <= GO_PX or soon > HORIZON * s.period or self.now < w["go"]):
+            return False
+        there = at_exit(bodies(s, r.top, c.touch_slow), r.x, u - soon * climb, climb, ahead + soon, c.rope_wait_px)
+        if not w["on"]:
+            if not there:
+                return False
+            w.update(on=True, since=self.now + soon, least=self.hz.between(0.2, 0.45) if self.hz.jitter > 0 else 0.3)
+            self._hold(h, (), at=max(self.now, f.t + soon - self.lag) if soon else None)
+            return True
+        had = self.now - w["since"]
+        if there or had < w["least"]:
+            if there and w["had"] + had >= w["cap"] and self._leap_off(s, h, f, climb):
+                self._waited(w, had, "leaped off")
+                return False
+            self._hold(h, ())
+            return True
+        self._waited(w, had, "it is free")
+        w.update(on=False, had=w["had"] + had, go=self.now + AGAIN_S)
+        return False
+
+    def _waited(self, w, had: float, how: str) -> None:
+        self.waits.append(f"waited {had:.1f} s under the top of rope {w['rope']}: {how}")
+
+    def _leap_off(self, s, h, f, climb: float) -> bool:
+        """At the cap: the leap to a floor below that costs least from here, never from higher than we hang -> found one."""
+        net, best = self.ways.net, None
+        for k in net.out.get(f.node, ()):
+            if k.kind != "leap" or k.ground <= 0 or not k.counts or self.allowed is not None and not self.allowed(k.dst):
+                continue
+            lo, hi = self._safe(k)
+            y = min(max(f.y, lo), hi)
+            if y < f.y - 2.0:
+                continue
+            x, t = float(np.interp(y, k.xs, k.at)), f.t - s.t + (y - f.y) / climb + float(np.interp(y, k.xs, k.secs))
+            if near(bodies(s, self.ways.map.y(k.dst, x), self.ways.cfg.touch_slow), x, t, t, self.ways.cfg.touch_land_px):
+                continue
+            c = (y - f.y) / climb + net.price(k, y) + 3.0 * self.hard[id(k)] + self.ways.rest(k.dst, x, self.node, self.pos)
+            if c < INF and (best is None or c < best[0]):
+                best = c, k, y
+        if best is None:
+            return False
+        _, k, y = best
+        self.legs, self._forced, self._off, self.aim = [Leg(k, y)], True, True, self._leap_aim(k, y)
+        return True
+
     def _rope(self, s, h, f, loose: bool) -> None:
+        if self._off and self.fly is None and self.aim is None:      # (its forecast said no: hang on, ask again)
+            self._off = self._forced = False
+            self.legs = None
         if not self._legs(f.node, f.y):
             return
         if not self.legs:
             return self._settle(s, h, f, loose)
         self.let = None
         k, m, climb = self.legs[0].link, self.model, self.ways.net.motion.climb
+        if k.kind == "top" and self._under_top(s, h, f, k, climb):
+            return
+        k = self.legs[0].link                   # (the wait may have ended in a leap off)
         if k.kind == "top":
             out = f.t + max(0.0, f.y - self.ways.map.ropes[-1 - f.node].top) / climb
             if out - f.t > HORIZON * s.period + 0.15 or loose:
@@ -908,6 +1043,10 @@ class Mover:
             self.legs = keep
         return 0 if a is None else -a.side if a.back is not None else a.side
 
+    def _leap_aim(self, k, y: float) -> SimpleNamespace:
+        return SimpleNamespace(link=k, x=y, side=k.side, lead=min(max(self.takes.leap("side_s"), 0.02), LEAD_S), wait=max(-self.takes.leap("down_s"), 0.03),
+                               up=max(self.takes.leap("up_s"), 0.02), again=self.takes.rope()[1])
+
     def _leap(self, s, h, f, loose: bool) -> None:
         net, m, climb = self.ways.net, self.model, self.ways.net.motion.climb
         want = self.legs[0].link
@@ -934,8 +1073,7 @@ class Mover:
                     if lo <= y <= hi:
                         break
                     y = k.lo + self.takes.leap("share") * (k.hi - k.lo)
-            self.aim = SimpleNamespace(link=k, x=min(max(y, lo), hi), side=k.side, lead=min(max(self.takes.leap("side_s"), 0.02), LEAD_S), wait=max(-self.takes.leap("down_s"), 0.03),
-                                       up=max(self.takes.leap("up_s"), 0.02), again=self.takes.rope()[1])
+            self.aim = self._leap_aim(k, min(max(y, lo), hi))
         a, k = self.aim, self.aim.link
         down = a.x > f.y + 2.0
         climbing = "down" if down else "up" if a.x < f.y - 2.0 or "up" in self.held else "down" if "down" in self.held else None
