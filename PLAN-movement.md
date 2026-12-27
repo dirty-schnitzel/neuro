@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 09:10
-- **Now:** MV-4's live runs: the user makes them (2026-12-27: "we can proceed"), on the merged code whose gate is met but for one older test, the touch price as built (1.38 s)
+- **Updated:** 2026-12-27 09:41
+- **Now:** MV-4's live runs: the user makes them (2026-12-27: "we can proceed"), on the merged code whose gate is met but for one older test, the touch price put back to 4.8 s (untested, the user's word)
 - **Running:** the manager's subagent on the two Swamp recordings ("Step MV-4", 5); no executor (MV-4's has handed over)
 - **Waiting on the user:** 1. MV-4's live runs: 3 x 2 minutes, read, then 20 2. MV-4b, the careful behaviours (recommended: yes), after the Swamp report 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
 - **Blocked by:** nothing
@@ -434,7 +434,7 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 - **Open, not this step's to settle:** the turning within 2 s on Line 1 (1,457 an hour simulated, the user 993-1,113): after a shot along its way the bot walks back twice as often as the user, cause not found. The second blind test's labels are not under Q1.
 
 **4. PROPOSED, not OK'd: MV-4b, the careful behaviours (2026-12-27).** The user recorded a careful hunt (`20261226_233516_card#0`, label `careful`) and asked which of its behaviours can easily be added. The measurements: `docs/plans/movement/careful-recording.md`. In the order recommended:
-- **(1) The touch price back to 4.8 s** (tau 2.9 kept). Tested alone, the refit to 1.38 s raises the touches a kill by 21-41 % on the three arena characters and gives no kills; the row that let it stay compared the whole build with the old one.
+- **(1) The touch price back to 4.8 s** (tau 2.9 kept). **DONE before MV-4's live runs, 2026-12-27 (the user: "change the value now, no tests"): `styles/user.brain.json`, `touch_s`; NO test, arena or open-loop row was run on it: the one-floor references 0.909 / 0.225 / 0.226 are the 1.38 s build's, to be recorded again; a refit by `shot_habit.py` would write 1.38 again.** Tested alone, the refit to 1.38 s raises the touches a kill by 21-41 % on the three arena characters and gives no kills; the row that let it stay compared the whole build with the old one.
 - **(2) The shot's landing judged where the mob will be:** `Combat._touching` walks a surviving mob on at its speed to the landing, margin 30 px (today its present body + 20). Needs the tracker's `vx` in `Look.of`.
 - **(3) The wait under a rope's top** (`Mover._rope`): hold about 80-90 px under it, the depth and the going drawn from the user's, while a body will be within 20 px of the rope as we come out; at the cap, leap off. Never at likeness 0? (not decided).
 - **(4) Later:** the landing on another floor - no remedy proven but the rope down (0 of 18 touched, 1.6 s dearer); the jump under a mob on the floor above; the hits the log misses under the pet's potion (`runtime/hits.py`).
