@@ -1369,6 +1369,55 @@ def test_a_jump_shots_landing_keeps_the_harms_edge_clear():
     assert touches(a_mob(1, 1000.0 - half - 28.0), "ground shot right") == 0        # (from the ground: the style's `touch_px`)
 
 
+# ---- the shot's own target walks on only until our star is there (PLAN-movement MV-4d a) ----
+def in_the_air(c, s, mid, secs):
+    """One star of ours in the air, at that mob in `secs` s."""
+    c.flights = [[s.t + secs + s.period + c.cfg.flight_seen_s, mid, float("nan")]]
+    return s
+
+
+def test_the_shots_target_stops_where_our_star_in_the_air_meets_it():
+    """20261227_144410_card_hunt_7: 8 of 52 jump-shot hits by the very mob shot at, foretold to have walked on past us while our star had stopped it."""
+    for name, x, v, stopped, on in (("jump-shot in place right", 1120.0, -150.0, 0, 1),     # it walks up to us
+                                    ("moving jump-shot right", 1110.0, 150.0, 1, 0)):       # it stands where we come down and walks off
+        for star, touch in ((True, stopped), (False, on)):
+            c, look, f = rig()                                          # (3 casts a kill: it lives through both)
+            c.cfg.touch_star = star
+            o = pick(c, in_the_air(c, see(look, 1.0, [a_mob(1, x, vx=v)]), 1, 0.05), name)
+            assert o.data["target"] == 1 and o.data["touch"] == touch, (x, star)
+
+
+def test_every_other_mob_walks_on_as_before_a_star_at_it_or_not():
+    c, look, f = rig()
+    s = in_the_air(c, see(look, 1.0, [a_mob(1, 1200.0, vx=20.0), a_mob(2, 880.0, vx=150.0)]), 2, 0.05)
+    c.flights.append([c.flights[0][0], 1, float("nan")])                # (and one at the target, that walks too: it alone stops)
+    o = pick(c, s, "jump-shot in place right")
+    assert o.data["target"] == 1 and o.data["touch"] == 1
+
+
+def test_with_none_in_the_air_it_is_the_shots_own_star_that_stops_the_target():
+    """Its moment: the flight line from the attack key on (config Events.flight), as the reaction is awaited by."""
+    c, look, f = rig()
+    s = see(look, 1.0, [a_mob(1, 1100.0, vx=-90.0)])
+    g, (share, per_px) = c.gaps(s.f), c.events_cfg.flight[f.get("us.weapon_class")]["hit"]
+    keys = c._keys_in(s, g)
+    assert keys["stand"] == pytest.approx(g["stand"] + g["off"]) and keys["ground"] < keys["stand"] + 0.2
+    assert c._star_in(s, 0, 1000.0, keys["stand"]) == pytest.approx(keys["stand"] + share * s.f.swing_s + per_px * 100.0 + (s.f.takeoff_lag_s or 0.0))
+    in_the_air(c, s, 1, 0.3)
+    assert c._star_in(s, 0, 1000.0, keys["stand"]) == pytest.approx(0.3)
+    c.flights[0][0] -= 0.35                                             # (its moment is over, its effect not seen yet: now)
+    assert c._star_in(s, 0, 1000.0, keys["stand"]) == 0.0
+
+
+def test_the_touch_price_is_the_styles_times_the_switch():
+    for times in (1.0, 1.5, 2.0):
+        c, look, f = rig()
+        c.cfg.touch_times = times
+        s = see(look, 1.0, [a_mob(9, 1250.0), a_mob(1, 990.0)])
+        o = pick(c, s, "jump-shot in place right")
+        assert o.data["touch"] == 1 and o.gain == pytest.approx(o.data["gain0"] - s.rho * COMBAT["touch_s"] * times)
+
+
 def test_a_mob_our_stars_in_flight_will_kill_costs_no_touch():
     c, look, f = rig(REF)                                               # one cast a kill
     s = see(look, 1.5, [a_mob(1, 1140.0), a_mob(2, 1300.0)])

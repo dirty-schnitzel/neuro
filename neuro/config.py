@@ -547,6 +547,10 @@ class Utility:
     touch_land_px: float = 30.0     # ... a jump-shot's landing this near a body or nearer is a touch: the harm's edge on the user's recordings
                                     # (hit in 26 of 74 under it, 0 of 50 at 30-60 px)
     touch_slow: float = 15.0        # px/s: a mob slower than this stands
+    touch_star: bool = True         # THE SWITCH of MV-4d a: the mob a shot is for is walked on only until our star is there - the first one in the
+                                    # air at it, else this shot's own -: it stops it (off: as every other mob, `touch_ahead_s`)
+    touch_times: float = 1.0        # THE SWITCH of MV-4d a's price: a touch costs this x the style's `touch_s` where a shot, a step or an
+                                    # approach is priced (not how a wait under a rope's top ends: where.py)
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer

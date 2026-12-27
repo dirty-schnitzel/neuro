@@ -97,7 +97,7 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                 will kill is no target - the next one in the box is (none: no shot to that side); the step away,
                 the crossing and the touches read the same count. `trust` False (a comparison in open loop) counts none.
                 + (a moving jump) rho x the walk seconds the hop saves toward the next mob beyond the reach on s
-                - rho x the style's `touch_s` x THE TOUCHES (PLAN-damage D2, `_touching`): one for every seen live
+                - rho x the style's `touch_s` (x config `touch_times`) x THE TOUCHES (PLAN-damage D2, `_touching`): one for every seen live
                   mob at the floor's height that will SURVIVE - it still needs a cast after the ones in flight and
                   this one - and whose body is within `touch_px` of where THE SHOT'S OWN MOVEMENT ENDS: a moving
                   jump one hop on from its take-off; a backward one one hop behind; a turning ground shot where its
@@ -106,6 +106,9 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                   mob's own speed until that movement ends - a jump-shot's landing, a shot from the ground its swing's end -,
                   config `touch_ahead_s` at most, turned at its floor's ends; one that stands or was just hit stays. The choice is
                   made about 1 s before the landing, and of 49 real landings by a survivor 15 were missed because it had moved.
+                  THE SHOT'S OWN TARGET WALKS ON ONLY UNTIL OUR STAR IS THERE (MV-4d; `_star_in`; config `touch_star`): the first
+                  one in the air at it, else this shot's own, by the flight line - it stops it. Foretold as every other mob, it
+                  had walked on past us: 8 of 52 jump-shot hits of a hunt were by such a one.
                   At a jump-shot's landing "within" is config `touch_land_px`, the harm's edge
       time    = a jump-shot: the cycle - the body's free moment (the later of the swing's end and the landing) +
                 the player's gap (a backward one: its own offset and gap, the hands' `back_shot`); a ground shot:
@@ -950,6 +953,8 @@ class Combat(Goal):
         flying = self._flying()
         near = self._survivors(s, flying)
         ends = self._ends(s, g) if near else None
+        walkers = {n[0] for n in near if n[4]} if self.cfg.touch_star else ()
+        keys = self._keys_in(s, g) if walkers else None
         tap = self.tap(s, near)
         aims = self.aims(s, tap)
         out = []
@@ -1013,9 +1018,9 @@ class Combat(Goal):
                 turns = turn and shot.jump and not (shot.back or shot.moving)
                 end = (s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
                        (x if tap is None else tap.end) if turns else xs)
-                touch = 0 if not near else self._touching(
-                    near, end, more, ends["hold" if shot.held else "ground" if not shot.jump else "back" if shot.back else "move" if shot.moving else "stand"],
-                    self._pad if shot.jump else 0.0)
+                kind = "hold" if shot.held else "ground" if not shot.jump else "back" if shot.back else "move" if shot.moving else "stand"
+                touch = 0 if not near else self._touching(near, end, more, ends[kind], self._pad if shot.jump else 0.0,
+                                                          (i, self._star_in(s, i, xs, keys[kind])) if i in walkers else None)
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
@@ -1025,7 +1030,7 @@ class Combat(Goal):
                 first = "l" if (mid in self.shot_at or hit == i or s.mob_hp[i] == s.mob_hp[i]) else "f"
                 blows = self._casts_of(int(s.mob_kind[i]), f.attack) or value.CASTS
                 kind_habit = self.style.habit(shot.row, prev, mov, first, band, blows)
-                o = Option(f"{shot.name} {SIDES[side]}", gain + rho * (saved - st["touch_s"] * touch), secs,
+                o = Option(f"{shot.name} {SIDES[side]}", gain + rho * (saved - self.touch_s * touch), secs,
                            kind_habit * side_habit,
                            data={"do": "shot", "shot": shot, "side": side, "target": mid, "i": i, "turn": turn,
                                  "gain0": gain + rho * saved, "touch": touch, "kind_habit": kind_habit,
@@ -1150,7 +1155,7 @@ class Combat(Goal):
     def _move(self, s, do: str, side: int, m: int, touch: int, secs: float, **data) -> Option:
         g = self.gaps(s.f)
         worth = self._worth(s, m, max(1, self._left(s, m)))
-        return Option(f"{do} {SIDES[side]}", worth - s.rho * self.st["touch_s"] * touch,
+        return Option(f"{do} {SIDES[side]}", worth - s.rho * self.touch_s * touch,
                       secs + self.st["turn_s"] + s.f.cycle(g["off"], g["stand"]), self.st["step_habit"],
                       data={"do": do, "side": side, "target": int(s.mob_id[m]), "gain0": worth, "touch": touch, **data})
 
@@ -1277,14 +1282,33 @@ class Combat(Goal):
         return {"stand": min(most, land + g["stand"]), "move": min(most, land + g["move"]), "back": min(most, land + g["back"]),
                 "ground": min(most, swing + g["ground"]), "hold": min(most, swing)}
 
+    @property
+    def touch_s(self) -> float:
+        """What a touch costs, s."""
+        return self.st["touch_s"] * self.cfg.touch_times
+
+    def _keys_in(self, s, g: dict) -> dict:
+        """How long after this look each kind of shot's attack key goes down, s."""
+        free = max(s.late, s.free_at - s.t)
+        return {"stand": free + g["stand"] + g["off"], "move": free + g["move"] + g["off"], "back": free + g["back"] + g["back_off"], "ground": free + g["ground"], "hold": free}
+
+    def _star_in(self, s, i: int, x: float, key: float) -> float:
+        """How long after this look the first star of ours is at mob i, s: of those in the air at it, else of the shot whose key goes down at x in `key` s."""
+        mid = int(s.mob_id[i])
+        due = min((fl[0] for fl in self.flights if fl[1] == mid), default=None) if self.trust else None
+        if due is not None:
+            return max(0.0, due - s.period - self.cfg.flight_seen_s - s.t)
+        share, per_px = (self.events_cfg.flight.get(self.registry.get("us.weapon_class")) or {}).get("hit", FLIGHT)
+        return key + share * s.f.swing_s + per_px * abs(float(s.mob_x[i]) - x) + (s.f.takeoff_lag_s or 0.0)
+
     @staticmethod
-    def _touching(near, x: float, more=(), t: float = 0.0, pad: float = 0.0) -> int:
+    def _touching(near, x: float, more=(), t: float = 0.0, pad: float = 0.0, star: tuple | None = None) -> int:
         """How many of the mobs `near` (`_survivors`) touch us at x, `t` s from now, `pad` px further off than the style's margin; `more`:
-        [(index, casts)] more casts at a mob - one they kill touches nobody."""
+        [(index, casts)] more casts at a mob - one they kill touches nobody; `star`: (index, s) the shot's own target, stopped then."""
         n = 0
         for j, mx, r, left, v, lo, hi in near:
             if v and t:
-                mx = walked(mx, v, lo, hi, t)
+                mx = walked(mx, v, lo, hi, min(t, star[1]) if star is not None and star[0] == j else t)
             if abs(mx - x) <= r + pad and left - sum(k for i, k in more if i == j) >= 1:
                 n += 1
         return n
@@ -1412,7 +1436,7 @@ class Combat(Goal):
                 j, px = far[0], far[1] + (1.0 - self.shoot) * f.reach
             touch = self._walked_into(s, side, px, j)
             out.append(Option(f"approach {SIDES[side]}", self._worth(s, j, self._left(s, j))
-                              - s.rho * self.st["touch_s"] * touch,
+                              - s.rho * self.touch_s * touch,
                               px / f.walk_speed + f.cycle(g["off"], g["move"]),
                               data={"do": "approach", "side": side, "target": int(s.mob_id[j]), "touch": touch,
                                     "x_end": float(s.x + side * px)}))
