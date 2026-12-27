@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 21:41
+- **Updated:** 2026-12-27 21:51
 - **Now:** the second round 7e running; then the exam read by the manager, a commit to freeze for PLAN-movement's MV-4c, the sitting
 - **Running:** 7e's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; nobody else
-- **Waiting on the user:** 1. the sitting's 15 minutes of hunting on The Murky Swamp II instead of Line 1? Recommended: yes (`docs/plans/simulator/manager-handover.md`, 4) 2. the sitting itself, about 45 minutes, after 7e
+- **Waiting on the user:** nothing until the sitting, about 45 minutes, after 7e (`docs/plans/simulator/manager-handover.md`, 4)
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
 - **Next:** the sitting ("The manager's authority"), then step 11 when PLAN-movement's MV-5 is closed
@@ -39,6 +39,8 @@
   the hunt's own code before it starts. Other players' kills are not given to the exam ("No, leave other players kills"); they are counted after the hunt and reported (`docs/plans/simulator/step-7-quiet-footage.md`).
 - **Speed first** (the user, 2026-12-27: "You can use any (sane) number of agents and have cpu and gpu priority above everything else, speed is important"; how the manager applies it): the limit of 4 workers is lifted, up to 20 processes of all its jobs together (this PC: 20 threads, 32 GB; fewer while a speed is measured), normal
   priority, the graphics card too; a `neuro play` that is only open limits nothing. While a hunt or a recording really runs: 4 processes at idle priority, or its data are spoilt. This replaces the numbers in stop rules 9 and 10 and in "For every executor".
+- **The user's own 15 minutes are played on The Murky Swamp II, not on Line 1** (the user, 2026-12-27: "Yes murky swamp II"): Beeperz at level 34, as on the recordings; within 15 % of the mean of their two recordings there since the patch, K3 (58,464 EXP an hour of play) and CF, the careful one (51,784): 55,124, so 46,900 to
+  63,400. Both, as Line 1 had two; written before they play.
 - **For a new manager:** `docs/plans/simulator/manager-handover.md` (asked for by the user, 2026-12-27): what runs, what comes next in order, the sitting in detail, the traps, the manager's tools.
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
@@ -292,7 +294,7 @@ Prototypes named below are the reference, not the product.
 ### The validity gate (step 7)
 Run three times on different seeds where luck is in it, judged on the median. **On recordings:** the casts a kill within 10 % (step 4 (a)); the throw rule 0.90-1.10 on eight of nine tapes; the whole world against real
 walks 0.90-1.10 at 15 s, pooled over the tapes; the mobs in view 0.90-1.10 on K1, REF and N5. **On the whole:** the EXP an hour of a live hunt within 15 % of the median of the forecast made before it with the hunt's own code, for Neuralz on HHG2 and
-for Beeperz on The Murky Swamp II (until 2026-12-27: on L1); and the user's own 15 minutes in the simulator on L1 (the sitting) within 15 % of the mean of their two recordings there (39,060 and 41,697 EXP an hour of play).
+for Beeperz on The Murky Swamp II (until 2026-12-27: on L1); and the user's own 15 minutes in the simulator on The Murky Swamp II (until 2026-12-27: on L1; the sitting) within 15 % of the mean of their two recordings there (39,060 and 41,697 EXP an hour of play).
 - **What is not there yet does not hold the step:** a live hunt that has not taken place and the user's 15 minutes are open rows; step 7 closes on the others, and the manager fills each in when it comes. A miss of an open row is
   judged then, by the same rule.
 - AT4 is not gated on the whole: nobody was ever alone there. Its hunts are read and reported.
@@ -567,7 +569,7 @@ eye").
 - **The user at the keyboard, once, named in advance: the sitting, after step 10, about 45 minutes; no step waits for it.**
   1. A lit screen (one minute, nobody plays): three times 20 s with posted keys, at most 1 % of the pictures more than 25 ms apart; the delay from a key to the picture.
   2. Look and feel, ten minutes on Ant Tunnel IV and Henesys Hunting Ground II: the following after a hit, the moment a mob dies, mobs that take two throws.
-  3. Fifteen minutes of hunting for EXP on Line 1 as on a recording, with the game's own delay: the open row of the validity gate.
+  3. Fifteen minutes of hunting for EXP on The Murky Swamp II ("Decisions in force") as on a recording, with the game's own delay: the open row of the validity gate.
   4. The menu (another claw, another level), one experiment of two settings, one video: twenty minutes.
   What feels wrong becomes a repair step of its own, with a gate, before step 11.
 - **Nothing in this plan waits for an answer that the manager can give:** a finished step is followed by the next at once; its report to the user is the plan itself (the decisions, the accepted misses), readable at any time. Other
