@@ -26,7 +26,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from ...nav.body import AIR, ROPE, STAND, KeyLog
+from ...nav.body import AIR, ROPE, STAND, Body, KeyLog
 from .. import events as E
 from .. import rules as R
 from .. import world as W
@@ -136,7 +136,7 @@ class Held(W.World):
             self.log.hold(*h)
         b = self.body
         b.log = self.log
-        for a in type(b).__slots__:
+        for a in Body.__slots__:
             if a not in ("map", "log", "c", "motion", "lag"):
                 setattr(b, a, getattr(body, a))
         b.held, b.t = dict(body.held), ts

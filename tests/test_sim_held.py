@@ -96,6 +96,15 @@ def begun(q: Tape, **how) -> Held:
     return w
 
 
+def test_our_free_body_begins_as_the_recording_has_it():
+    """Its place, its speed, what it stands on, the keys it holds: not the first floor's middle, where a world begins."""
+    q = tape()
+    b = SimpleNamespace(**{**q.bodies[2.0], "x": q.bodies[2.0]["x"] + 137.0, "vx": 60.0, "held": {"right": 1.0}})
+    w = Held(q, SHEET, us=False, mobs=False)
+    w.begin(2.0, 1, b, ("right",), 1, -W.INF, [], [], "right")
+    assert (w.body.x, w.body.vx, w.body.node, w.body.held, w.body.t) == (b.x, 60.0, b.node, {"right": 1.0}, 2.0) and w.node == b.node
+
+
 def test_a_free_mob_goes_on_with_the_walk_it_is_on_and_not_where_the_tape_has_it():
     v = W.World.x
     s = Held(tape(), SHEET).speeds[tape().tracks[7].kind]
