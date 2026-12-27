@@ -394,7 +394,7 @@ Filed 2026-12-27: moved word for word to `docs/plans/movement/step-MV-4b.md` (78
 
 **CLOSED 2026-12-27 (the user: "mv-4b closed").** Offline every row met but half of part 3's (61 % of the bad landings seen, 60 needed; 29 % more flags, 20 allowed: accepted by the user). Live, Beeperz on the Swamp, 20.7 minutes ("Behavior was almost perfect"): stops and `stuck` 0, moves ending where foretold 97 % (90), ropes caught 77 of 77, already walking 61 % (20), still there 14.5 % (25), pauses 2.6 a minute (5.2), exits into a body at a rope's top 14 % (15). On the final code the 106 hunts 40 of 40 and 66 of 66, `bot speed` 15.2 ms. **Hits did NOT fall to the user's: 73 = 212 an hour, 0.233 a kill (careful 111 and 0.103, normal 180 and 0.150).** Simulated against before: the Swamp EXP -8.9 %, hits -26 %, nearly all of it the wait under a rope's top; Line 1 EXP -1.3 % and hits +3 %, both chance. The longest wait x 1.5 (c3114ff5) has not been seen live.
 
-## Step MV-4c: how a rope wait ends (the user, 2026-12-27; their words: "Decisions in force"; BUILT the same day, the offline rows MET, the live run to come)
+## Step MV-4c: how a rope wait ends (the user, 2026-12-27; their words: "Decisions in force"; BUILT the same day; every gated row MET, offline and live; its close is the user's)
 Counted in the hunts' logs and the careful recording (the manager, the same day):
 - *The bot, `20261227_144410_card_hunt_7` (the longest wait not yet x 1.5):* 36 waits, 18 ended in a leap off; 5 of the 18 had a cast within 3 s. Four times it came back up the same rope to wait again, up to three leaps in a row: rope -4 at 573-585 s (the way to 37 foretold 2.2 s, left after 16.3), rope -4 at 786-798 s (0.7 s, 14.3), rope -5 at 141-151 s and 1068-1075 s. *`20261227_171931_card_hunt_4` (x 1.5; the whole hunt, 49.5 minutes of play):* 103 waits, 45 leaps, at most 3 with a cast within 3 s; 17 of the 45 came straight after another leap off the same rope with no cast between, up to four in a row (rope -4 at 2116-2137 s, rope -2 at 2192-2204 s). So the longer wait did not cure it.
 - *Why it repeats:* `Mover._leap_off` asks only for the cheapest floor with nobody where it lands, not whether there is anything to shoot; off the rope `ways.hang` is thrown away, so the next climb draws a new longest wait.
@@ -408,7 +408,7 @@ Counted in the hunts' logs and the careful recording (the manager, the same day)
 
 The change is the user's decision and not on trial: it stays on. Its price in the simulator is measured in MV-4d with the base (its switch on against off; the simulator's ropes are weak: a report).
 
-**BUILT 2026-12-27 (09db9ff1); every offline row MET; the live run is not made.** Switch: config `Utility` `rope_through` (off = MV-4b's rule). The rule: mover.py, HOW THE LONGEST WAIT ENDS; the value: where.py, A LEAP OFF A ROPE.
+**BUILT 2026-12-27 (09db9ff1); every offline row MET.** Switch: config `Utility` `rope_through` (off = MV-4b's rule). The rule: mover.py, HOW THE LONGEST WAIT ENDS; the value: where.py, A LEAP OFF A ROPE.
 
 | Offline row | Result |
 |---|---|
@@ -439,6 +439,24 @@ To look at: at the end of a long wait it goes up into the body in one go, no sto
 
 **The 3 minutes, 2026-12-27 23:47 (`20261227_234753_card_hunt_2`, 164 s, no frames; read by the run-analyst, `analyst\` in its folder): no fault of the change.** 3 waits, 2 free, 1 gone through, no leap. Gone through (76.18 s, rope -5): one climb with up held, out 0.9 s later, touched 25-45 px under the top, 87 HP of 775, no stop and no turn. Moves 25 of 25 where foretold, ropes 12 of 12; 10 hits (3.7 a minute; 3.4 and 3.9 in the two hunts before), 7 of them landings of our own jumps; `stuck` 0. Late looks 1.87 % (0.37 and 0.96), nearly all in three bursts in which perception slowed too: load on the PC. The brain's p50 0.912 ms (0.852, 0.863); its p90 2.04 (1.48, 1.60), too short a run to judge.
 Found, not of this step, nothing built: (1) our tag read falsely at the play area's bottom edge (y 697) for 2.6 s at 113.4 s, the bot still for 4.5 s; 93 of 4,789 looks against 10 of 12,000 and 4 of 9,000 sampled before (the tracker's); (2) after the free exit at 26.96 s the way went on into the mob it had waited for, a hit 0.4 s later; after going through, the first step was through the same mob (MV-4d's); (3) twice a rope climbed and left again for another place with no cast (66.3 and 120.3 s); (4) three ground shots at mob 77 with no reaction, 146-148 s, cause not found.
+
+**THE LIVE RUN, 2026-12-27 23:52: every gated row MET.** `20261227_235214_card_hunt_3`, 23.2 minutes of the bot's play, recording `20261227_235209_card#0`, code 09db9ff1; ended by the user's F8. The game's chat was open until the user took control and closed it (225.5-228.2 s: the pause is left out of every row); "after" = the 19.4 minutes from there. Read by the run-analyst (`analyst\` in the hunt's folder), the hits on the frames.
+
+| Row | Needed | Whole | After |
+|---|---|---|---|
+| two leaps in a row off one rope, no cast between | 0 | 0 (1 leap at the end of a wait, 8 off ropes in all) | 0 (7) |
+| stops; `stuck` | potions, a Lie Detector, the user; 0 | F8; 0 | F8; 0 |
+| moves that end where foretold; ropes caught | 90 %; 80 % | 99.5 % of 207; 70 of 70 | 99.4 % of 178; 58 of 58 |
+| already walking at the last kill; still there 1 s after; pauses a minute | 20 % or more; 25 % at most; 5.2 | 66 %; 8.1 % (173 cases); 2.2 | 69 %; 7.3 % (150); 1.9 |
+| exits at a rope's top into a body, those gone through on purpose apart | 15 % at most | 1 of 18 = 5.6 % | 0 of 12 |
+| gone through on purpose (reported) | - | 14: 12 touched, 8 hit (175-207 HP) | 13: 11, 7 |
+| hits (reported; the hunt of 14:44 200-206 an hour, 0.22-0.23 a kill) | - | **112 = 290 an hour, 0.30 a kill** | 85 = 263, 0.27 |
+| EXP an hour (reported; 44,500) | - | 47,200 | 48,000 |
+| time on ropes (reported; 14.7 % by the same reader) | - | 11.8 % | 11.5 % |
+
+- **How the 32 waits ended:** 17 free, 14 through, 1 leap for 78 EXP with its cast 1.1 s later. Each of the 14 was one movement, 0.58-1.05 s from the line to standing, a cast within 3 s after it. Longest hang 5.4 s; no wait was held on by the HP bound (HP never under 654). With a body at the exit the bot was touched on 13 of 27 climbs, the user on 6 of 27.
+- **The hits rose, for MV-4d's "before":** by the logs alone 109 in 1,389 s against 71 in 1,238 s, x 1.37 an hour (z 2.1). 14 of the 112 belong to going through (8 there, 6 in the 3 s after); without them the rise is x 1.26, within chance (z 1.5). 98 of the 112 came in the air. Why the rest rose is not known: one hunt each.
+- **Found, nothing built:** (1) the false name tag at the bottom edge (y 697) is THE OPEN CHAT BOX: 46 of 6,750 looks before it was closed, 1 of 34,919 after; that explains the 3-minute run's too. (2) The log missed 3 hits (809.8, 1106.1, 1210.1 s), each within 1.5 s of a Claw Booster cast: `runtime/hits.py` probably takes the fall for the buff's cost; not traced. (3) A round trip with no wait in it: twice (560.4, 998.9 s) it climbed rope -4, changed its mind, leapt to 100 and was on the rope again 3-3.5 s after the first grab: Combat's choice of a place, not the end of a wait.
 
 ## Step MV-4d: fewer hits, EXP kept, in the new simulator (OK'd by the user 2026-12-27; not begun: it waits for MV-4c and PLAN-simulator's repair 7d)
 Why: `docs/plans/movement/swamp-live-hits.md`; what the simulator can tell: `docs/plans/simulator/step-7-swamp-hits.md` on `sim-build`. The changes and the loop's rule are in its prompt ("Session prompts").
