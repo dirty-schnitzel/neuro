@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:04
+- **Updated:** 2026-12-27 20:10
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
 - **Running:** 7d's executor (Opus, high) in `sim-build`; three agents of the manager's (output `s7\audit\`, `s7\hhg2_hits\`, `s7\wasted\`); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
@@ -479,6 +479,10 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   Not settled: a mob's body lies on us 3.06 s a minute live, 2.10 simulated (z 4.9), at as many contacts; the throw's new side (7d) may explain it, checked there.
 - **NOT PASSED, 2026-12-27: the wasted throws agree through two errors** (the user's own session, at d45ebaa5, bot 4697f881, the Swamp; in % of all throws): by the bot's log live 15.5, before 7d 12.0, d45ebaa5 15.2; but of these a mob WAS hit: live 4.5, before 4.6, d45ebaa5 **7.3**; nobody hit: live **11.0**, before 7.4,
   d45ebaa5 7.9. The repaired engine makes the bot lose a mob too often round a throw (its covers are suspected), and about 3 points of throws that find nobody are still missing. No commit is frozen for MV-4c before both are settled.
+  - **The guilty one: the covered mobs of 7d (`Covers`).** Without them 4.9 +- 0.5 (2 runs so far), on the old engine they alone make 4.4 -> 6.7; a mob is hidden too often in the second after a throw at it. 7d mends it or leaves it switched off.
+  - **The missing throws at nobody, first cause: THE TURN.** A walk key pressed under 30 ms before the throw's key turns him in the simulator at once; live such throws hit 11 of 28 (simulated 85-97 %), with the walk key after the throw's key or both down 2 of 19, from 30 ms on 72 % (28 other live hunts, 4,346 throws).
+    It fits the game's 30 ms step (7b). The rule is being measured on the user's recordings; it goes into 7e.
+  - Henesys Hunting Ground II without the bot (recorded keys of N5 and H2, 276 windows): contacts 0.97 [0.91-1.04] of those with real mobs: the world there is not too dangerous.
 - **The audit of what the bot is told** (`s7\audit\found.md`, going on): the two lags never learned (F1), the MP fall too regular (F2), a mob out of view over 4 s keeps its number (F6), a new mob told 0.9 s late (F7), no pet (F8), Neuralz's potions (F9), our speed and place too clean (F10), the hand 25 ms too quick (F12), the stop
   of the lateness not obeyed (F13). What 7d has not taken goes into a second round, **7e** (Opus, high), then the exam again.
 
