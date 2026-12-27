@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 17:03
+- **Updated:** 2026-12-27 17:26
 - **Now:** MV-4b is closed; MV-4c (fewer hits, one change at a time in the new simulator) is OK'd and written, waiting to start
-- **Running:** nobody here; PLAN-simulator mends two faults of its engine
+- **Running:** nobody
 - **Waiting on the user:** 1. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 2. optional: 20 to 40 more minutes of the Swamp on today's code 3. Beeperz's new claw, AP and SP: after MV-5 (recommended)
-- **Blocked by:** MV-4c: PLAN-simulator's word that the two faults are mended (the side a hit throws us to; the one-way joints)
+- **Blocked by:** MV-4c: PLAN-simulator's repair 7d (the side a hit throws us to, the one-way joints), not begun: it follows its step 10, running now; its status block will name the commit to freeze
 - **Needs:** MV-4c: a quiet PC for its speed numbers; at its end the card, Beeperz on The Murky Swamp II, the user watching: 3 and 20 minutes
 - **Next:** MV-4c (Opus, high; "Session prompts"), then MV-5 (Opus, high)
 - **Touches other plans:** PLAN-simulator (`sim-build`: `tests/arena*.py`, `mover_world.py` stay until MV-5 is closed; its two brain faults are mended in MV-4); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
