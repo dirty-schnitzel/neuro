@@ -2792,7 +2792,7 @@ final: 46 weak answers fewer, 6 more); the second draw's, with the slower learni
 
 **Checks.** Every new test was seen failing first, except those of the new module's first draft, which were written beside it. The suite once on the
 final version, in parts: 2,154 passed, 1 failed (`test_window.py` ..._moved_window_...: a timing test, 3 of 3 alone; nothing it tests was changed here).
-Not run live.
+Run live by the user on 2026-12-26: the next section.
 
 **Still not solved.**
 1. Nothing of us to be seen: a game window over us, a fall past the screen's bottom. The body model stands in as before (up to 1 s, no hit).
@@ -2809,6 +2809,64 @@ Not run live.
 `hidden_cold` (every answer found with nothing known before it), `hidden_causes`, `hidden_speed`, `hidden_live` (a live run's summary); of the comparison: `hidden_crops`, `hidden_try`, `hidden_compare`, `hidden_sheet`,
 `hidden_strip`; `ourtag_check.py --real`. New kept replay: `20261226_104310_card#0`. Before the worktree is removed: its `assets/scene` is a
 junction to the main folder's - take the junction away first (`rmdir`).
+
+### The hidden name tag, staying in the grass (2026-12-27): found in the user's live test, fixed, graded; the live test to repeat
+
+**What the user saw (2026-12-26, Beeperz, The Murky Swamp II, runs/card_hunt/).** Three hunts passed through the thick grass nine times: our place known
+on 99.1, 98.4 and 92.8 % of the looks not read whole, the longest gap in the grass 0.13 s. Standing there by hand it failed twice: 53.7 %, lost for 15.7
+and 3.4 s (`20261226_221903_card_1`); 57.5 %, lost for 6.6, 4.8 and 2.7 s right after a program start (`20261226_223402_card_1`).
+
+**Causes.** (1) What we look like began from nothing at every program start, F7, stop and map. (2) Lost for 0.25 s, the body alone was no place any more:
+only the tag found us again, and in that grass 2 to 6 % of it shows. (3) Not seen before, found on the way: a strip of 8 to 11 % of our tag fits a letter or
+two further as well, with the tag's own values; yesterday's code was 20 to 50 px off so on about 25 looks of the Swamp (1059, 1228, 1230, 1379 s: the
+places before and after show it), which its random by-eye samples had missed.
+
+**The fix** (`ourselves.py`, its docstring has the rule; config `Hidden`):
+- What we look like is KEPT in the process' memory for the next Perceiver (`Looks`, `kept`), a character's by its tag's picture; place, motion and layer
+  are not. A replay starts from nothing (`bench.build`: `hidden.keep` False).
+- A body that fits for CERTAIN (95 %, no other place nearly as well) is our place near the minimap's dot (18 px sideways), our motion known or not. Such a
+  place is held while the body fits there and the dot is near it.
+- A body that fits less: 3 px beside our motion, 8 up and down (was 10): another pose's head fits 5 to 13 px to the side.
+- A strip under 12 % of the tag, or more than 10 px beside our motion, is no place of its own.
+- The rim of a blade of grass is mixed with us: the body is not asked there (the tag is: its letters are few).
+
+**Measured.** The simulator's pictures of us (`neuro/sim/draw` of sim-build) in the Swamp's grass, through the card's exact model and the real
+perceiver (`hidden_sim.py`): 6 s to each side, throws, steps of a few px; known in the open before. Before = the rule of f17f92a:
+
+| x | 196 | 204 | 212 | 220 | 228 | 236 | 244, 252 |
+|---|---|---|---|---|---|---|---|
+| known, before | 66 % | - | 62 % | 4 % | 33 % | - | - |
+| known, now | 72 % | 92 % | 94 % | 89 % | 92 % | 99.8 % | 100 % |
+| longest gap, before -> now | 6.7 -> 1.1 s | 1.0 | 7.7 -> 0.4 | 19.4 -> 1.1 | 6.7 -> 0.8 | 0.03 | 0 |
+
+Over 10 px off: 2 of 4,454 answers at most (13 px). NEVER seen in the open before (`--fresh`): unknown at x 196 to 228, as before.
+
+Recordings with the tag taken away for 5 s on end, 92 % of it and 60 % of the body behind grass (`hidden_blind.py`; K3, K1, H2, 3,736 looks from 0.25 s on,
+what we look like known): known 54 %, over 10 px 0.9 % of the answers; while the dot stands 61 %, 1 of 589. The body's rule before and after, worked
+out on the same places offered (six recordings, 8,348 looks): known 23 -> 68 %, over 10 px 2.8 -> 1.6 % of the answers.
+
+The old gate again, all seven recordings from nothing (five of the 38 pieces once more after the last change, the only ones it touches):
+
+| Row | Gate | f17f92a | now |
+|---|---|---|---|
+| A the Swamp's ground floor | >= 90 % | 96.4 | **97.3 %** |
+| B1 the 67 s | >= 90 % | 100 | **100 %** |
+| B2 ladders and ropes | >= 90 % | H2 100, B1 94.7, K2 94.2, K1 91.9, K4 91.5 | H2 100, B1 94.7, K2 94.2, **K1 90.0**, K4 91.5 (K1: 144 of 160 looks, 3 fewer) |
+| C all holes | reported | H2 99.5, B1 98.0, K3 94.2, K1 93.8, N5 91.9, K2 89.3, K4 71.9 | 99.4, 97.8, 95.7, 94.1, 91.4, 88.9, 70.5 |
+| W1 by eye | <= 1 % | | not a random sample this time: all 83 answers that moved over 4 px, 90 of the 224 new ones, all 24 cold ones: 1 known fault (K1 1132.2 s, ~25 px), the pet's tag once (K3 367.0 s), since fixed |
+| W2 covers, over 10 px | <= 1 % | 4 of 5,651 | 0 of 2,983 (K1, K2, K3, one piece each) |
+| F false flags a minute | <= 3.0 | 0.34 to 2.69 | 0.34 to 2.69 |
+| S1 the tag visible, p50 | <= +0.3 ms | -0.07 | -0.40 (16.06 -> 15.66) |
+| S2 in a hole, p99, slowest | not above before | 23.2 -> 23.9, 24.5 -> 27.2 | **MISSED as before**: 23.5 -> 24.3, 25.8 -> 27.5 ms; against yesterday's code +0.09 p50, +0.4 p99, +0.4 slowest |
+| S3 `bot speed` | not moved | met | 15.7 -> 15.8 ms, three runs each in turns |
+
+Known share of all looks: K1 .995, K2 .990, K3 .994, K4 .997, N5 .995, H2 .997, B1 .997. 0 odd of 13,668 answers (`hidden_jumps.py`).
+
+**Checks.** 13 new tests, each seen failing first: 12 on yesterday's code, the pet's strip with its limit taken out. The suite in four parts: 9 failures under load, all timing tests; alone 8 pass, and
+`test_window.py::test_run_wrong_size_...` fails on yesterday's code at the same moment too (ticks of 100 ms on the PC that night).
+
+**Still not solved:** walking into the thick grass before anything of us was ever seen in the open; a pose not learned yet (a throw's: gaps up to 1.1 s).
+**Open:** the user's OK for S2; the live test again (standing in the grass), and the Line 1 ladder.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
