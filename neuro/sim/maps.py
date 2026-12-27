@@ -134,8 +134,8 @@ def _gaps(q: dict) -> tuple:
     if info.get("fixedMobCapacity"):
         out.append(Gap("capacity", f"The client's file says {info['fixedMobCapacity']} mobs for this map; the simulator goes by the formula unless you set the number."))
     b = q["backs"]
-    v = [t for t, on in (("a moving background stands still", any(t >= STILL for t, *_ in b)), ("an animated one shows its first picture", any(k == "ani" for _, k, _ in b)),
-                         ("a glowing one is drawn plain", any(g for *_, g in b))) if on]
+    v = [t for t, on in (("a moving background stands still", any(t >= STILL for t, *_ in b)), ("an animated background shows only its first picture", any(k == "ani" for _, k, _ in b)),
+                         ("a glowing background is drawn plain", any(g for *_, g in b))) if on]
     if v:
         t = "; ".join(v)
         out.append(Gap("scenery", f"{t[0].upper()}{t[1:]}. Nothing of the play hangs on it."))

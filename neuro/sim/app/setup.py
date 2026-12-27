@@ -16,6 +16,7 @@ from ... import profile
 from ...config import Config
 from .. import maps as M
 from .. import rules as R
+from ..draw.figure import has_picture
 from ..look import PICTURE_S
 from ..settings import Character, Player, Settings, Wrong, fills, mob_name
 from ..sheet import LEVELS, POTIONS, SEVERAL, Refused, Sheet, _equips, find
@@ -302,7 +303,9 @@ class Setup:
         real_fill = lambda: next(iter(fills(s().map)))                                                                      # noqa: E731
         x = dict(low=0.1, high=20.0, by=0.1, before="x ")
         if id == "fill":
-            f = self._at(id, None, "mobs on the map", "How many mobs the map is filled up to at each round. The game's number comes from a formula; on some maps a real hunt was counted as well.",
+            census = list(fills(s().map))[1:]
+            f = self._at(id, None, "mobs on the map", "How many mobs the map is filled up to at each round. The game's number comes from a formula." +
+                         (f" In real hunts on this map {' and '.join(map(str, census))} were counted; that is not marked as a change either." if census else ""),
                          low=0, high=200, whole=True, none=("the formula", lambda: round(real_fill() * s().spawning.capacity)))
             write = f._write
             f._write = lambda v: write(None if v == real_fill() else v)
@@ -568,7 +571,7 @@ class Setup:
             if q.get("reqJob", 0) > 0 and not q["reqJob"] & 8:
                 warn.append("another class")
             warn += [f"{f[3:].replace('Level', 'level')} {q[f]}" for f, v in (("reqLevel", have.level), ("reqSTR", have.str), ("reqDEX", have.dex), ("reqINT", have.int), ("reqLUK", have.luk)) if q.get(f, 0) > v]
-            out.append(Item(name, name, told(q), "" if not warn else f"needs {', '.join(warn)}" if warn[0] != "another class" else ", ".join(warn), name == now))
+            out.append(Item(name, name, told(q) + ("" if q["slot"] == "Ring" or has_picture(i) else "   (counts, is not drawn)"), "" if not warn else f"needs {', '.join(warn)}" if warn[0] != "another class" else ", ".join(warn), name == now))
         return sorted(out, key=lambda r: ("another class" in r.warn, bool(r.warn)))
 
     # ---- stars and potions ----------------------------------------------------------------------------------------------

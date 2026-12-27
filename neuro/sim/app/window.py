@@ -22,10 +22,12 @@ from ...profile import load
 from ..draw import build
 from ..draw.art import H, W
 from ..draw.paint import font, map_name
+from ..look import Eye
 from ..maps import no_picture
 from ..players.keys import NAMES
-from ..run import REPO
+from ..run import REPO, player_of
 from ..settings import Settings
+from ..world import World
 from .board import Board, X, Y
 from .lab import Lab
 from .menu import Menu, other_speed
@@ -112,6 +114,25 @@ class Builder:
         return "" if build.have(self.map) else f"The pictures of {map_name(self.map)} could not be built: {(said or ['nothing was said'])[-1]}"
 
 
+class Thinker:
+    """The bot's own look at a map he has not played yet: his tables of the ways between its floors, for each state of his buffs (some 5 s, half a minute on the largest maps). Made in a thread,
+    kept by his own code for the rest of the program: the run that is played then begins at once."""
+
+    def __init__(self, s: Settings):
+        self.fault = ""
+        self.thread = threading.Thread(target=self._think, args=(s,), daemon=True)
+        self.thread.start()
+
+    def _think(self, s: Settings) -> None:
+        try:
+            player_of(Eye(World(s)), s).close()
+        except (ValueError, OSError, LookupError) as e:
+            self.fault = f"This cannot be played: {e}"
+
+    def done(self) -> str | None:
+        return None if self.thread.is_alive() else self.fault
+
+
 class Window(QWidget):
     def __init__(self, settings: Settings, scale: float | None = None, log: Path | None = None, beat: bool = True, speed: float = 1.0, lab: Lab | None = None, prefs: Prefs | None = None):
         """`settings`: what is played first; its player's name says who plays. `scale`: None: as it was the last time. `beat` False: nothing draws but `step`, called from outside (tests, the
@@ -120,6 +141,7 @@ class Window(QWidget):
         self.folder, self.s, self.picture, self.stopped, self.speed, self.said = log, None, None, None, 1.0, ""
         self.lab, self.prefs, self.builder = lab or Lab(), prefs or Prefs(), None
         self.shown, self.asked, self.goes = False, 0.0, ""                      # is the menu open; when the experiment was looked at; its word in the status line
+        self.thought: set = set()                                               # what the bot has looked at already (Thinker)
         s = settings
         self.menu = Menu(Setup(s.map, s.character.profile, s.seed), self.lab, self.prefs, "the bot" if s.player.name == "brain" else "you", speed)
         why = self.menu.q.take(s)
@@ -248,10 +270,11 @@ class Window(QWidget):
         elif what == "play":
             s = m.settings()
             if not build.have(s.map):
-                self.builder = Builder(s.map)
-                m.waits = f"The pictures of {map_name(s.map)} are being built, for the first time: some seconds ..."
-                m.n += 1
-                return
+                return self._wait(Builder(s.map), f"The pictures of {map_name(s.map)} are being built, for the first time: some seconds ...")
+            known = repr((s.map, s.character, s.player))
+            if s.player.name == "brain" and known not in self.thought and not no_picture(s.character.profile):
+                self.thought.add(known)
+                return self._wait(Thinker(s), f"The bot looks at {map_name(s.map)}: some seconds, on a large map half a minute ...")
             why = self.play(s)
             if why:
                 m.say(why)
@@ -259,8 +282,12 @@ class Window(QWidget):
                 self.shown = False
                 self.pace(m.speed)
 
+    def _wait(self, who, said: str) -> None:
+        self.builder, self.menu.waits = who, said
+        self.menu.n += 1
+
     def _built(self) -> None:
-        """Are the pictures there it waits for?"""
+        """Is there what it waits for?"""
         why = self.builder.done()
         if why is not None:
             self.builder, self.menu.waits = None, ""

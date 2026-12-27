@@ -348,6 +348,27 @@ def test_pictures_that_cannot_be_built_are_said_and_the_old_run_stays(win, monke
     assert "the export is missing" in win.menu.said and win.s is first and win.shown and win.builder is None
 
 
+def test_the_bots_first_look_at_a_map_does_not_hold_the_window(win):
+    """It is made beside the window, once; the second run of the same begins at once. What he refuses is said."""
+    win.show_menu()
+    to(win, "who plays"), tap(win, "right"), to(win, "New run"), tap(win, "enter")
+    assert win.builder is not None and win.s.who == "you"
+    n, t = 0, time.monotonic()
+    while win.builder is not None and time.monotonic() - t < 120:
+        win.step(), time.sleep(0.01)
+        n += 1
+    assert win.s.who == "the bot" and not win.shown and n > 3
+    win.show_menu()
+    to(win, "New run"), tap(win, "enter")
+    assert win.builder is None and not win.shown
+    win.show_menu()
+    win.menu.q.options["style"] = "nobody"
+    to(win, "New run"), tap(win, "enter")
+    while win.builder is not None:
+        win.step(), time.sleep(0.01)
+    assert win.shown and "cannot be played" in win.menu.said
+
+
 def test_a_character_nobody_has_seen_is_not_played_in_the_window(win):
     win.show_menu()
     assert win.menu.q.choose_character("recorded/Neuralz-2026-12-19") is None
@@ -394,6 +415,10 @@ def test_no_profile_is_ever_written(win):
             win.menu.go("play")
             assert len(win.menu.q.s.changed()) == 3
             to(win, "New run"), tap(win, "enter")
+            t = time.monotonic()
+            while win.builder is not None and time.monotonic() - t < 120:
+                assert "The bot looks at" in win.menu.waits and win.shown
+                win.step(), time.sleep(0.02)
             on(win, 0.3)
             assert win.s.who == player and win.s.w.settings.character.profile.lower() == who and not win.shown
     assert files() == was and len(was) > 8

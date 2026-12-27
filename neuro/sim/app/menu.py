@@ -751,7 +751,7 @@ class Menu:
             if r.help:
                 out.append(("text", r.help, False))
             if r.changed():
-                out.append(("text", f"In the game: {r.real or f.real()}. Backspace puts it back.", True))
+                out.append(("text", f"As it really is: {r.real or f.real()}. Backspace puts it back.", True))
             if f is not None and f.id in ("start", "player.options.marks"):
                 v = f.get()
                 out.append(("floors", v if v else map_of(self.q.s.map).start if f.id == "start" else ()))
@@ -765,6 +765,9 @@ class Menu:
             out += [("mobs", (k,)), *(("pair", name, say(v * x), say(v)) for name, v, x, say in (
                 ("HP", k.hp, f.hp, lambda v: f"{v:,.0f}"), ("EXP", k.exp, f.exp, lambda v: f"{v:,.0f}"), ("speed", k.speed, f.speed, lambda v: f"{v:.0f} px/s"),
                 ("its attack", k.damage, f.damage, lambda v: f"{v:,.0f}")))]
+        elif self.page == "experiment":
+            v = self.q.s.changed()
+            out += [("title", "This menu's settings"), *([("text", t, False) for t in v] or [("text", "as in the game", False)])]
         elif self.page == "environment" and not any(q[0] == "floors" for q in out):
             out += [("title", "Mobs of this map, as the game has them"), ("mobs", M.about(self.q.s.map).mobs)]
         return out
@@ -788,15 +791,14 @@ class Menu:
                            ("defence", str(s.stats.defence), str(b.stats.defence)), ("walks", f"{n.walk:.0f} px/s", f"{m.walk:.0f} px/s"), ("jumps at", f"{n.jump:.0f} px/s", f"{m.jump:.0f} px/s"),
                            ("throws every", f"{n.swing:.2f} s", f"{m.swing:.2f} s"), ("reaches", f"{s.reach:.0f} px", f"{b.reach:.0f} px")):
             out.append(("pair", name, x, y))
-        out += [("text", t[:1].upper() + t[1:] + ".", True) for t in s.marks]
+        out += [("text", t[:1].upper() + t[1:] + ".", t not in b.marks) for t in s.marks]
         why = M.no_picture(s.name)
         if why:
             return [q for q in out if q[0] != "figure"] + [("text", why[:1].upper() + why[1:] + ".", True)]
         missing = look_of(s)["not shown"]
         if missing:
             names = [name for name, i, _ in s.worn if f"{i:08d}" in missing]
-            out += [("text", f"Counts, but is not drawn: {', '.join(names)}. Its pictures are not taken out of the client yet; this command does it (Ctrl+C here copies it):", True),
-                    ("text", self.command(), False)]
+            out.insert(1, ("text", f"Counts, but is not drawn: {', '.join(names)}. Its pictures are not taken out of the client yet: Ctrl+C copies the command that does it.", True))
         return out
 
     def command(self) -> str:

@@ -33,13 +33,18 @@ def look_of(who) -> dict:
     for slot in sorted(set(was) | set(now)):
         old, new = was.get(slot), now.get(slot)
         covered = any(_slot(i) == slot for i in ids) if old is None else old not in ids
-        if old == new or covered:
+        if old == new or covered or slot == "Ring":                             # (a ring is not seen on anybody)
             continue
-        if new is not None and not (LOOK / "parts" / f"{_where(new)}.json").exists():
+        if new is not None and not has_picture(int(new)):
             missing.append(new)
             continue
         ids = [i for i in ids if i != old] + ([new] if new else [])
     return {"ids": ids, "not shown": missing}
+
+
+def has_picture(item: int) -> bool:
+    """Are an equip's pictures taken out of the client?"""
+    return (LOOK / "parts" / f"{_where(f'{item:08d}')}.json").exists()
 
 
 def _slot(item: str) -> str:

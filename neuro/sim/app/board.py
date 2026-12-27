@@ -265,8 +265,7 @@ class Board:
         if changed:
             chip = QRect(CHIP, y + 2, ROWS.right() - CHIP - 2, ROW - 6)
             p.fillRect(chip, colour("accent", 255 if self.hover == ("undo", i) else 70))
-            self.text(chip.adjusted(5, 0, -18, 0), r.real or r.field.real(), "ink", 11)
-            self.text(chip.adjusted(0, 0, -4, 0), "↩", "ink", 13, True, R)
+            self.text(chip.adjusted(5, 0, -4, 0), f"←  {r.real or r.field.real()}", "ink", 11)
             self.hits.append((chip, "undo", i))
 
     def _value(self, m: Menu, r: Row, i: int, y: int, marked: bool, changed: bool, end: int) -> None:

@@ -222,14 +222,14 @@ def test_gear_without_a_picture_says_so_and_how_it_gets_one(m):
     from neuro.sim.draw import figure as F
     m.go("character")
     assert m.command() == "" and "not drawn" not in json.dumps(m.side())
-    missing = next(i.value for i in m.q.gear("", ("Cap",)) if i.value)
     was, F.LOOK = F.LOOK, F.LOOK / "nothing here"
     try:
         m.q.piece(None).put("Meba")
         text = json.dumps(m.side())
+        assert "(counts, is not drawn)" in m.q.gear("meba")[0].more and "export_look.ps1 -Ids 01472007" in m.command()
     finally:
         F.LOOK = was
-    assert "Counts, but is not drawn: Meba" in text and "export_look.ps1 -Ids 01472007" in text and missing
+    assert "Counts, but is not drawn: Meba" in text and "Ctrl+C" in text
 
 
 def test_what_he_cannot_wear_yet_is_marked_and_not_refused(m):

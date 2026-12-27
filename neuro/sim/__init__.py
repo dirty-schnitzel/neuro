@@ -8,7 +8,10 @@
     measures  the figures of a hunt, one definition for every player
     run       one run, from its settings to its folder
     experiment  many runs, two settings compared: python -m neuro sim run | compare
-    draw/     the picture (OpenCV, Qt; no torch)        app/      the window: python -m neuro sim (its --help says how to play and to watch the bot)
+    maps      what can be chosen: every map with a scene, with what the simulator does not do on it, and every character
+    draw/     the picture (OpenCV, Qt; no torch); an experiment's table and chart (Pillow)
+    app/      the window: python -m neuro sim (its --help says how to play and to watch the bot): session one run, setup the menu's copy of the settings, menu its pages, board how they are drawn,
+              lab its experiments and saved settings, prefs the app's own file, window the clock, the keys, the mouse
 
 Nothing here can press a key outside its own world, and none of the layers before draw/ loads Qt, OpenCV or torch (tests/test_sim_world.py, test_sim_look.py, test_sim_brain.py,
 test_sim_app.py). With the bot his own Motor is loaded; what it presses with is the world's `key`."""
