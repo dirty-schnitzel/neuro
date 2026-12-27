@@ -942,6 +942,83 @@ def test_the_first_star_throws_back_and_the_second_kills_0_12_s_later():
         assert g.lands[1] - g.lands[0] == pytest.approx(0.12) and m.hp == 0 and k.casts == 1
 
 
+# ---- what its HP meter shows (F2) -------------------------------------------------------------------------------------------
+def steps_of(w, m, until, every=0.002) -> list:
+    """[(when, the HP its meter shows)]: its changes."""
+    out, was = [], None
+    while w.t < until and m.id in w.mobs:
+        w.run(w.t + every)
+        q = next((q for q in w.state().mobs if q.id == m.id), None)
+        if q is not None and q.meter != was:
+            out.append((w.t, q.meter))
+            was = q.meter
+    return out
+
+
+def two_stars(w, one=2, two=3):
+    """`simple`, but each star takes HP."""
+    w.sheet.blows = lambda kind, star, r: ((one, False), (two, False))
+    return w
+
+
+@pytest.mark.parametrize("dx", [120.0, 230.0])
+def test_a_mobs_meter_tells_a_whole_cast_at_once_whatever_the_distance(dx):
+    """docs/game_rules.md F2: one step for both stars, 0.39 to 0.60 s after the game takes the key, near or far: far out it comes before the first star is there."""
+    late = []
+    for seed in range(1, 25):
+        w = world(seed=seed)
+        m = still(w, dx, casts=12)
+        two_stars(w)
+        w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+        w.run(1.3)
+        assert w.state().mobs[0].meter is None
+        steps, (g,) = steps_of(w, m, 3.0), told(w, "target")
+        assert [left for _, left in steps] == [7]
+        t = steps[0][0]
+        assert w.state().mobs[0].hp == 7 and w.state().mobs[0].meter_at == pytest.approx(t, abs=0.003)
+        late.append(t - g.t)
+    assert 0.388 <= min(late) < 0.42 and 0.57 < max(late) <= 0.603
+
+
+def test_a_cast_that_kills_shows_no_step_before_the_mob_falls():
+    """1,418 of 1,430 deaths on seven recordings: its meter, if it had one, stays as it was."""
+    w = world(seed=2)
+    m = still(w, 230.0, casts=8)
+    two_stars(w)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.key(2.5, "attack", True), w.key(2.55, "attack", False)
+    w.run(1.2)
+    assert [left for _, left in steps_of(w, m, 5.0)] == [3] and len(told(w, "kill")) == 1 and told(w, "kill")[0].casts == 2
+    w = world(seed=2)
+    m = still(w, 230.0, casts=5)
+    two_stars(w)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(1.0)
+    assert steps_of(w, m, 5.0) == [] and len(told(w, "kill")) == 1
+
+
+def test_two_casts_in_the_air_at_one_mob_tell_each_its_own():
+    """The second one's step is what is left after both; of a second that kills only the first is told."""
+    for casts, shown in ((14, [9, 4]), (9, [4])):
+        w = world(seed=3)
+        m = still(w, 230.0, casts=casts)
+        two_stars(w)
+        w.now = w.now._replace(swing=0.3)
+        w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+        w.key(1.31, "attack", True), w.key(1.35, "attack", False)
+        w.run(1.31 + w.lag + 0.01)
+        assert len(told(w, "target")) == 2 and not told(w, "star")
+        assert [left for _, left in steps_of(w, m, 5.0)] == shown
+
+
+def test_a_cast_whose_stars_all_miss_shows_no_meter():
+    w = world(seed=1)
+    m = still(w, 150.0, casts=9)
+    w.sheet.blows = lambda kind, star, r: ((None, False), (None, False))
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    assert steps_of(w, m, 3.0) == [] and len(told(w, "star")) == 2
+
+
 # ---- the same seed, the same run (gate (c)) ---------------------------------------------------------------------------------
 def hand(w, seed, seconds, read=None):
     """Keys drawn by `seed` alone, whoever plays; `read`: the state read this many times a second."""

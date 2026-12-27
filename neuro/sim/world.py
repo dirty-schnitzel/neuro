@@ -113,10 +113,10 @@ class Mob:
     point: the spawn point with a time of its own it is from. follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
     hp: what it has left of hp_max (under 0: it falls at its cast's last star), due: what the stars in the air will take, was: before the last cast that hit it, struck: the casts that hit it,
-    by: the last of them, thrown: that one has thrown it back. spared: from when on it touches nobody, our stars being about to kill it (`_due`).
+    by: the last of them, thrown: that one has thrown it back. tells: what its HP meter will show and since when, a cast each (`_tell`). spared: from when on it touches nobody, our stars being about to kill it (`_due`).
     up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
     __slots__ = ("id", "kind", "point", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
-                 "hp", "hp_max", "due", "was", "struck", "by", "thrown", "spared", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
+                 "hp", "hp_max", "due", "was", "struck", "by", "thrown", "tells", "spared", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -167,6 +167,8 @@ class MobNow(NamedTuple):
     does: str                           # "stand", "walk", "fly", "hop", "hit", "die" ...
     since: float                        # ... since when: a walk's turns do not begin it anew
     facing: int                         # the way it looks: the way it last walked (-1 until it has: as the client stores its pictures)
+    meter: int | None = None            # the HP its meter shows (F2: a whole cast at once, and not at its star); None: it has none yet
+    meter_at: float = -INF              # ... since when
 
 
 class State(NamedTuple):
@@ -205,7 +207,7 @@ class World:
 
     def reset(self, seed: int) -> "World":
         self.seed, self.luck = seed, self._make_luck(seed)
-        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars"))
+        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck, self._meter_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars", "meter"))
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
         self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
@@ -484,6 +486,7 @@ class World:
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
         self._later(lands[0], self._star, best, cast, star, lands, self._due(best, star, lands), 1)
+        self._tell(best, t)
 
     def _in_reach(self, t: float, facing: int) -> Mob | None:
         """The mob our fist reaches: the nearest."""
@@ -504,6 +507,7 @@ class World:
         blow = self.sheet.punch(m.kind.id, m.stars)
         if lands[0] >= m.solid:
             m.due += blow[0] or 0
+        self._tell(m, t)
         self.events.append(E.Target(t, cast, m.id, abs(self.x(m, t) - self.body.x), lands))
         self._later(lands[0], self._star, m, cast, None, lands, (blow,), 1)
 
@@ -517,6 +521,12 @@ class World:
         m.due += sum(n or 0 for (n, _), at in zip(blows, lands) if at >= m.solid)
         self._spare(m, lands)
         return blows
+
+    def _tell(self, m: Mob, t: float) -> None:
+        """A cast taken at t at m is settled: its HP meter will show it, in one step, unless it kills (F2)."""
+        at, left = t + self._meter_luck.uniform(*R.METER_S), m.hp - m.due
+        if 0 < left < (m.tells[-1][1] if m.tells else m.hp_max):
+            m.tells.append((at, left))
 
     def _spare(self, m: Mob, lands: tuple) -> None:
         """A mob whose HP are gone by the stars in the air touches nobody any more when the first of the cast that kills it is all but there (B1)."""
@@ -758,7 +768,7 @@ class World:
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
         m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
         m.struck = m.by = m.due = 0
-        m.thrown, m.spared = False, INF
+        m.thrown, m.spared, m.tells = False, INF, []
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
@@ -1008,6 +1018,10 @@ class World:
         """Back on the first floor with everything full, now: for a window whose body `Fell`."""
         self._again(self._t)
 
+    def _meter(self, m: Mob, t: float) -> tuple:
+        """What m's HP meter shows at t, and since when."""
+        return next(((left, at) for at, left in reversed(m.tells) if at <= t), (None, -INF))
+
     # ---- the floor taken away -------------------------------------------------------------------------------------------
     def _drop(self, t: float) -> None:
         q, b, floors = self.settings.drops, self.body, self.map.terrain.floors
@@ -1044,7 +1058,7 @@ class World:
     def state(self) -> State:
         t = self.t
         mobs = [MobNow(m.id, m.kind.id, self.x(m, t), self.y(m, t), m.node, m.v, "dying" if m.phase == DYING else "hit" if m.phase in (SLIDE, HELD) else "live", self._up(m, t),
-                       max(0, m.hp), m.hp_max, m.was, m.born, m.hit_at, m.died, m.does, m.began, m.facing) for m in self.mobs.values()]
+                       max(0, m.hp), m.hp_max, m.was, m.born, m.hit_at, m.died, m.does, m.began, m.facing, *self._meter(m, t)) for m in self.mobs.values()]
         return State(t, self.us(), mobs)
 
 

@@ -166,8 +166,22 @@ def test_a_death_is_told_when_the_mob_falls_and_todays_simulators_later():
             k.take()
             a = k.pictures[-1][2][0]
             seen.append((a.state, a.seen, a.hp))
-        hit, dying = ("hit", True, pytest.approx(1 / 3)), ("dying", False, 0.0)
+        hit, dying = ("hit", True, pytest.approx(1 / 3)), ("dying", False, 0.0 if late else None)      # (the game's meter shows no step of the cast that kills)
         assert m.phase == 6 and seen == ([hit, hit, dying] if late else [dying] * 3)
+
+
+def test_a_mobs_hp_is_what_its_meter_shows_not_what_each_star_leaves():
+    """docs/game_rules.md F2. (Until 2026-12-27 each star was told by itself, and the bot took a mob between the two for one that lives.)"""
+    w = world(seed=4)
+    k, m = look(w), still(w, 150.0, casts=10)
+    w.sheet.blows = lambda kind, star, r: ((2, False), (3, False))
+    k.eye.key(0.5, "attack", True), k.eye.key(0.55, "attack", False)
+    seen = {}
+    while w.t < 2.0:
+        k.eye.run(w.t + 0.01)
+        q, view = w.state().mobs[0], k.view()
+        seen.setdefault(k._mob(q, w.t, view).hp, w.t)
+    assert list(seen) == [None, 0.5] and 0.5 + w.lag + 0.388 < seen[0.5] < 0.5 + w.lag + 0.615 and m.hp == 5
 
 
 def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit():

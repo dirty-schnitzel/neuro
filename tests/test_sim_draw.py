@@ -301,6 +301,7 @@ def test_a_mob_is_drawn_as_what_it_does():
     assert drawn(a, a.compose(s), sees("move", 1))
     m.does = "hop"
     assert drawn(a, a.compose(s), sees("jump", 1))
+    m.tells = [(w.t, m.hp - 1)]
     w._star(w.t, m, 1, None, (w.t, w.t + 0.12), ((1, False), (0, False)), 1)
     s.run(0.21)
     c = a.compose(s)
@@ -322,7 +323,7 @@ def test_the_meter_over_a_mob_we_hit_is_the_clients():
     s, a = Show(w), art(w)
     m = one(w, 200.0, casts=4)
     s.run(0.1)
-    m.hp, m.hit_at = 1, w.t
+    m.hit_at, m.tells = w.t, [(w.t, 1)]
     p, seen = Painter(a), []
     for dt in (0.0, 1.0, 2.1):
         s.run(0.1 + dt)

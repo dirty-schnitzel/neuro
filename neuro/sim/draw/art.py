@@ -365,10 +365,10 @@ class Art:
         pic, lt, rb = self.mob[m.kind][a][0][i]
         sp, ox, oy = pic[m.facing]
         out.append(("s", sp, X - ox, Y - oy, opacity))
-        if m.does != "die" and t - m.hit_at < METER_S:
+        if m.does != "die" and m.meter is not None and t - m.meter_at < METER_S:
             left, right = (lt[0], rb[0]) if m.facing < 0 else (-rb[0], -lt[0])
-            g, x, y = max(1, min(INSIDE, round(INSIDE * m.hp / m.hp_max))), X + (left + right) // 2 - METER[0] // 2, Y + lt[1] - METER_UP
-            over += [("s", self.meters[g], x, y, 1.0), ("s", self.lost[g], x + 3 + g, y + 3, max(0.0, 1.0 - (t - m.hit_at) / LOST_S))]
+            g, x, y = max(1, min(INSIDE, round(INSIDE * m.meter / m.hp_max))), X + (left + right) // 2 - METER[0] // 2, Y + lt[1] - METER_UP
+            over += [("s", self.meters[g], x, y, 1.0), ("s", self.lost[g], x + 3 + g, y + 3, max(0.0, 1.0 - (t - m.meter_at) / LOST_S))]
 
     # ---- we ---------------------------------------------------------------------------------------------------------------
     def our_pose(self, show: Show, us) -> tuple:

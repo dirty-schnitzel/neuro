@@ -231,6 +231,7 @@ def star_lands(distance: float, swing: float, flight: tuple) -> tuple:
     return first, first + STAR2_S
 
 
+METER_S = (0.39, 0.60)              # a mob's HP meter shows a cast this long after the game has taken its key, at any distance (F2: the quartiles of 222 steps on three recordings)
 LEAVES_S = 0.02                     # the stars are seen leaving our hand this long before they would be at a mob 0 px away (the picture's only: made up)
 
 

@@ -728,6 +728,11 @@ servers of its family, not Classic World's.
   (death), Neuralz -0.003 and +0.001, JenkinsJob2 +0.012 and +0.005; on the five recordings it was never read from (K2, K3, M3, the bot's hunts 1 and 2) +0.004
   and +0.013, +0.001 and +0.002. Without the lag two recordings of one swing disagree by 65 ms. (MW's 262-327 ms + 1.5 ms a px from 30 px on is 50-90 ms
   earlier: not taken.)
+- **When a mob's HP meter shows a cast - measured** (PLAN-simulator, the repair 7b; `tools/sim/s7b_meter.py`; the engine: `World._tell`). ONE step for both stars, counted from when the game takes
+  the key: median 0.484 s, quartiles 0.444 and 0.548 (227 casts on K4, N5, M2), the same at every distance (-0.01 ms a px) and swing: the server's answer, not the star. So at 0-80 px it comes
+  0.07 s after the mob's hit pose, at 320-450 px 0.37 s before it. In the simulator evenly drawn from 0.39 to 0.60 s. Checked on nine other recordings: median 0.504 (403 casts), by recording
+  0.492-0.531. **A cast that kills shows no step of its own:** 785 of 794, and 3,741 of 3,752 on the other nine; the meter stays as it was and goes when the mob falls. **Two casts in the air at one
+  mob** tell each its own: 212 and 215 of 220 pairs that left it alive. (Replaced: what each star left, when it landed.)
 - Ours: `brain/reach.py:27` `SWING_LAND_S 0.45` - **same** as a swing at factor 1 (a stab lands 50 ms earlier).
   That the targets are fixed at the press, not at the landing: **missing** in FakeMobs
   (`test_brain_v2.py:490-499` tests reach at the landing time).

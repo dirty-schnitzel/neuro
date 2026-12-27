@@ -10,7 +10,8 @@ behind the scenery, and our place as the tracker's own code makes it out of that
 
 THE TIMES (17 live card hunts: a jump key -> the first look in the air 107 ms). A picture is PICTURE_S old when it arrives (Settings.delays.picture); the brain's keys go out HANDS_S
 after that. A look is dated ITS ARRIVAL LESS L, as card/hunt.py dates it: L begins at the two together and is learned from our own jumps by the real card/lateness.py.
-TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in. (A death is told when it is seen: the mob falls at the second star.)
+TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in. (A death is told when it is seen: the mob falls at the second star.) A mob's HP
+           is what its meter shows: a whole cast in one step, by a clock of its own (World._tell).
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long); a map with no recording hides it nowhere.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
@@ -193,7 +194,7 @@ class Look:
                 "hp": [min(u.hp_max, u.hp + sum(x[1] for x in self.hurt)), u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": slots}
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
-        x, state, hp = m.x, m.state, None if m.hp == m.hp_max else m.hp / m.hp_max
+        x, state, hp = m.x, m.state, None if m.meter is None else m.meter / m.hp_max
         seen = in_view(x, m.y - MIDDLE_PX, view)
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, m.y, m.node, state, seen and state in ("live", "hit"), hp)

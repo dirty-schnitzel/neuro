@@ -131,7 +131,14 @@ class OldWorld(W.World):
 
     def state(self):
         s = super().state()
-        return s._replace(mobs=[m._replace(state="hit", hp=m.was) if m.state == "dying" and s.t - m.died < self.DEAD_LOOK_S else m for m in s.mobs])
+        return s._replace(mobs=[m._replace(state="hit", hp=m.was, meter=None if m.was == m.hp_max else m.was) if m.state == "dying" and s.t - m.died < self.DEAD_LOOK_S else m for m in s.mobs])
+
+    # ---- its HP meter tells what each star leaves, when that is there
+    def _tell(self, m, t):
+        """ """
+
+    def _meter(self, m, t):
+        return (None, -W.INF) if m.hp == m.hp_max else (max(0, m.hp), m.hit_at)
 
     # ---- it comes at us
     def _knock(self, m, t):
