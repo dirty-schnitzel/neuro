@@ -79,8 +79,9 @@ def runs() -> None:
 
 def a(cell: str, n: int = 1) -> None:
     for k in range(n):
-        if live_hunt():
-            raise SystemExit(f"{live_hunt()} is on: no speed is measured beside it")
+        while (hunt := live_hunt()):                            # (no speed is measured beside one: a cheap look every two minutes)
+            print(f"{time.strftime('%H:%M')} {hunt} is on: waiting", flush=True)
+            time.sleep(120.0)
         q = Load()
         time.sleep(3.0)
         before, out = q.pct(), OUT / "films_a" / f"{cell}_{k}.mp4"
@@ -91,7 +92,7 @@ def a(cell: str, n: int = 1) -> None:
         s = time.perf_counter() - t
         assert p.returncode == 0, p.stderr
         d = json.loads(out.with_suffix(".json").read_text(encoding="utf-8"))
-        r = {"cell": cell, "s": round(s, 1), "pictures a second": round(d["pictures"] / s), "load before, %": before, "load while, %": q.pct(), "MB a minute": d["MB a minute"], "checked": d["checked"],
+        r = {"cell": cell, "s": round(s, 1), "pictures a second": round(d["pictures"] / s), "load before, %": before, "load while, %": q.pct(), "MB a minute": d["MB a minute"], "waited for a hunt": "wait until it is over" in p.stdout, "checked": d["checked"],
              **probed(out)}
         print(r, flush=True)
         with open(OUT / "a.jsonl", "a", encoding="utf-8") as f:
