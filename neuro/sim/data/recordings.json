@@ -1,0 +1,46 @@
+{
+ "what": "The recordings the exam (neuro/sim/exam.py) holds the engine against: evidence, no rule of the engine reads it. `was`: what was other then than his profile says. before: played before the client's patch of 2026-12-09, whose numbers sim_seen.json keeps.",
+ "measured on": {
+  "damage": "nothing fitted; chosen on these recordings: that the game shows the nearest whole number, and that Claw Mastery's x counts as attack",
+  "throws": "the star's moments: REF, K1, K4, M1, M2, N5, JJ2; whom a star takes: nothing fitted; the mobs our stars will kill (touches): REF, M1, N5",
+  "moves": "the mobs' walks: five recordings, REF and N5 among them; hops, following: K3, K4, N5, JJ2, M1, M2 and five more, not REF, K1, H2",
+  "supply": "the round's 7.08 s and the 100 px: five captures, N5 and K1 among them; the capacity's formula is meowdb's",
+  "whole": "the card's delay: 17 live hunts of before; no rule was measured on the hunts themselves, but the hidden name tag on Henesys Hunting Ground II: N5 and hunt 2"
+ },
+ "at 33": {"level": 33, "points": {"str": 4, "dex": 25, "int": 4, "luk": 152}, "skills": {"Claw Mastery": 8, "Nimble Body": 15}},
+ "at 33, whose word": "the user, 2026-12-26; Nimble Body: MAX (the user, 2026-12-10)",
+ "always on": ["Haste", "Claw Booster"],
+ "stretches": [
+  {"name": "REF, level 33", "tape": "REF", "from": 0.0, "profile": "recorded/Beeperz-2026-12-10", "was": "at 33", "before": false},
+  {"name": "REF, level 34", "tape": "REF", "from": 3509.9, "profile": "recorded/Beeperz-2026-12-10", "was": {}, "before": false},
+  {"name": "K1", "tape": "K1", "from": 0.0, "profile": "recorded/Beeperz-2026-12-22", "was": {}, "before": false},
+  {"name": "K4", "tape": "K4", "from": 0.0, "profile": "recorded/Beeperz-2026-12-22", "was": {}, "before": false},
+  {"name": "M1", "tape": "M1", "from": 0.0, "profile": "recorded/Beeperz-2026-11-26", "was": "at 33", "before": true},
+  {"name": "M2", "tape": "M2", "from": 0.0, "profile": "recorded/Beeperz-2026-11-26", "was": "at 33", "before": true},
+  {"name": "JJ2", "tape": "JJ2", "from": 0.0, "profile": "recorded/JenkinsJob2-2026-12-10", "was": {}, "before": false},
+  {"name": "N5", "tape": "N5", "from": 0.0, "profile": "recorded/Neuralz-2026-12-22", "was": {}, "before": false}
+ ],
+ "tapes": {
+  "REF": {"is": "Beeperz, Line 1"},
+  "K1": {"is": "Beeperz, Line 1"},
+  "K4": {"is": "Beeperz, Ant Tunnel IV"},
+  "M1": {"is": "Beeperz, Ant Tunnel IV"},
+  "M2": {"is": "Beeperz, Ant Tunnel IV"},
+  "N5": {"is": "Neuralz, Henesys HG II"},
+  "JJ2": {"is": "JenkinsJob2, Perion Street Corner"},
+  "H2": {"is": "the bot (Neuralz), Henesys HG II", "as": "N5"},
+  "H1": {"is": "the bot (Neuralz), Henesys HG II", "as": "N5"}
+ },
+ "touched": {
+  "BZ33": {"profile": "recorded/Beeperz-2026-12-10", "was": "at 33", "HP, MP": [1210, 1004]},
+  "BZ34": {"profile": "recorded/Beeperz-2026-12-22", "was": {}, "HP, MP": [1232, 1021]},
+  "JJ13": {"profile": "recorded/JenkinsJob2-2026-12-10", "was": {}, "HP, MP": [510, 414]},
+  "JJ14": {"profile": "recorded/JenkinsJob2-2026-12-12", "was": {"stars": ["Subi Throwing Stars"]}},
+  "JJ15": {"profile": "JenkinsJob2", "was": {}},
+  "NZ14": {"profile": "recorded/Neuralz-2026-12-22", "was": {}, "HP, MP": [532, 431]},
+  "NZ15": {"profile": "recorded/Neuralz-2026-12-22", "was": {"level": 15}, "HP, MP": [554, 448]}
+ },
+ "supply, the census of that very recording": {"K1": 17, "REF": 17, "N5": 14},
+ "followed by, on": ["recorded/Beeperz-2026-12-22", 10003061],
+ "his own hunts on a map": {"10003061": ["K1", "REF"]}
+}

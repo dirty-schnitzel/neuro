@@ -3,13 +3,13 @@
     python tools/sim/s7_gate.py written         the forecasts written down BEFORE MV-3's live hunts, by TODAY'S simulator (NOTES.md, "THE TWO FORECASTS"), against the hunts, by the rule written on
                                                 2026-12-26: right = the hunt's EXP an hour within 15 % of the forecast's median. Read by c_closed.py's lines -> s7/written.json
     python tools/sim/s7_gate.py readers         the two readers of a hunt (neuro/sim/hunt.py, tools/brain/sim_exam.py) on the live hunts, measure by measure, at the reach the second one takes
-    python tools/sim/s7_gate.py kinds           what was killed, live and in the forecasts' own runs: the EXP a kill by the size of each EXP step (the map's kinds have different EXP) -> s7/kinds.json
+    python tools/sim/s7_gate.py others          were other players there? Deaths with no EXP of ours, kills that paid a part, by five minutes (not the gate: the hunts are read whole) -> s7/others.json
+    python tools/sim/s7_gate.py speed           the speed gate, both engines turn about, three times a cell -> s7/speed.jsonl
 
 The forecast of hunt b was computed again on the hunt's own commit, begun before the hunt (docs/plans/movement/step-MV-3.md): the last one before a hunt counts."""
 import argparse
 import json
 import sys
-from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -71,24 +71,57 @@ def readers(a) -> None:
     print(f"the largest difference {100 * worst:.1f} %")
 
 
-def kinds(a) -> None:
+NEAR_S = 0.7                                # a mob seen dying this near one of our EXP steps is ours
+
+
+def others(a) -> None:
+    """From the bot's own log: the deaths it saw that paid us nothing, and the kills that paid us a part (the EXP goes by the damage done)."""
     from neuro.sim import exam as X
     from neuro.sim import hunt as H
     out = {}
     for q in X.hunts()["hunts"][:4]:
-        h, _, _ = _live(q)
-        n = Counter(int(v) for _, v in H.lasting(h.t, h.exp, 1))
-        out[q["name"]] = {"live": dict(sorted(n.items()))}
-        print(q["name"], "live kills by their EXP:", dict(sorted(n.items())))
+        T, exp, seen = [], [], {}
+        for r in map(json.loads, open(Path(X.hunts()["where"]) / q["folder"] / "ticks.jsonl", encoding="utf-8")):
+            if r["mode"] in H.OUTSIDE:
+                continue
+            t = r["obs"]["t"]
+            T.append(t)
+            exp.append(r["obs"].get("exp_points"))
+            for m in r["obs"]["mobs"]:
+                if m.get("kind", "mob") == "mob":
+                    v = seen.setdefault(m["id"], [0, None, m["mob"]])
+                    v[0] += m["state"] in ("live", "hit")
+                    if m["state"] == "dying" and v[1] is None:
+                        v[1] = t
+        kills = H.lasting(np.array(T), exp, 1)
+        at = np.array([t for t, _ in kills])
+        full = {int(json.loads((ROOT / "assets" / "mcw" / "mobs" / str(k) / "mob.json").read_text(encoding="utf-8"))["info"].get("exp") or 0) for k in {v[2] for v in seen.values()}}
+        dead = [v[1] for v in seen.values() if v[1] is not None and v[0] >= 6]                              # (seen alive on six looks or more: no flicker of the finder)
+        foreign, part = [t for t in dead if np.abs(at - t).min() > NEAR_S], [t for t, e in kills if int(e) not in full]
+        print(f"hunt {q['name']}: {len(kills)} kills, {len(part)} of them paid a part of the EXP; {len(dead)} deaths seen, {len(foreign)} with no EXP of ours")
+        row = out[q["name"]] = []
+        for a0 in range(0, int(T[-1]) - 60, 300):
+            n = lambda v: int(sum(a0 <= t < a0 + 300 for t in v))                                           # noqa: E731,B023
+            row.append({"from, min": a0 / 60, "kills": n(at), "a part of the EXP": n(part), "deaths not ours": n(foreign), "deaths seen": n(dead)})
+            print("   ", row[-1])
     OUT.mkdir(exist_ok=True)
-    (OUT / "kinds.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (OUT / "others.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
+
+
+def speed(a) -> None:
+    import s3_gate
+    s3_gate.OUT = OUT
+    OUT.mkdir(exist_ok=True)
+    s3_gate.speed(a)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["written", "readers", "kinds"])
+    ap.add_argument("what", choices=["written", "readers", "others", "speed"])
+    ap.add_argument("cells", nargs="*")
+    ap.add_argument("--note", default="")
     a = ap.parse_args()
-    {"written": written, "readers": readers, "kinds": kinds}[a.what](a)
+    {"written": written, "readers": readers, "others": others, "speed": speed}[a.what](a)
 
 
 if __name__ == "__main__":

@@ -113,7 +113,10 @@ def test_no_data_file_knows_a_character():
     """What a character is, is in his profile (PLAN-simulator step 4)."""
     names = {p.stem.split("-")[0] for p in (REPO / "profiles").glob("**/*.toml")}
     files = [p for p in (REPO / "neuro/sim/data").glob("*.json") if any(n in p.read_text(encoding="utf-8") for n in names)]
-    assert [p.name for p in files] == ["offer.json"]                                # (which characters the menu offers)
+    evidence = {"hunts.json", "recordings.json"}                                    # (what the exam holds the engine against; exam.py alone reads them)
+    assert {p.name for p in files} == {"offer.json"} | evidence                     # (which characters the menu offers)
+    readers = [p.name for p in (REPO / "neuro/sim").rglob("*.py") if any(f'"{n}")' in p.read_text(encoding="utf-8") for n in evidence)]
+    assert readers == ["exam.py"]
 
 
 def test_a_drawn_length_is_the_first_whose_share_still_going_is_not_over_the_draw():

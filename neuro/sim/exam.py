@@ -49,35 +49,21 @@ PARTS = ("damage", "throws", "moves", "supply", "whole")
 REPS, SEEDS = 3, 2                          # repetitions; seeds a window in each
 RUNS = 48                                   # of a forecast, in each repetition
 LOW, HIGH, HUNT = 0.90, 1.10, 0.15          # the validity gate's
-FITTED = {
-    "damage": "nothing fitted; chosen on these recordings: that the game shows the nearest whole number, and that Claw Mastery's x counts as attack",
-    "throws": "the star's moments: REF, K1, K4, M1, M2, N5, JJ2; whom a star takes: nothing fitted; the mobs our stars will kill (touches): REF, M1, N5",
-    "moves": "the mobs' walks: five recordings, REF and N5 among them; hops, following: K3, K4, N5, JJ2, M1, M2 and five more, not REF, K1, H2",
-    "supply": "the round's 7.08 s and the 100 px: five captures, N5 and K1 among them; the capacity's formula is meowdb's",
-    "whole": "the card's delay: 17 live hunts of before; no rule was measured on the hunts themselves, but the hidden name tag on Henesys Hunting Ground II: N5 and hunt 2"}
 
 
 def folder() -> Path:
     return corpus_root() / "work" / "sim" / "exam"
 
 
-# ---- who was recorded -------------------------------------------------------------------------------------------------------
-LEVEL_UP_REF = 3509.9                       # s of REF: 33 -> 34
-AT_33 = {"level": 33, "points": {"str": 4, "dex": 25, "int": 4, "luk": 152}, "skills": {"Claw Mastery": 8, "Nimble Body": 15}}       # the user, 2026-12-26; Nimble Body: MAX (12-10)
-BUFFS = ("Haste", "Claw Booster")
-# a recording's stretch -> the recording, the profile, what was other then, before the patch of 2026-12-09 or not
-SETS = {"REF, level 33": ("REF", "recorded/Beeperz-2026-12-10", AT_33, False), "REF, level 34": ("REF", "recorded/Beeperz-2026-12-10", {}, False),
-        "K1": ("K1", "recorded/Beeperz-2026-12-22", {}, False), "K4": ("K4", "recorded/Beeperz-2026-12-22", {}, False),
-        "M1": ("M1", "recorded/Beeperz-2026-11-26", AT_33, True), "M2": ("M2", "recorded/Beeperz-2026-11-26", AT_33, True),
-        "JJ2": ("JJ2", "recorded/JenkinsJob2-2026-12-10", {}, False), "N5": ("N5", "recorded/Neuralz-2026-12-22", {}, False)}
-AS = {"H1": "N5", "H2": "N5"}               # the bot's hunts 1 and 2: whose character
-# who was touched (tools/sim/t_hits.py's names: the level read off the HUD) -> the profile, what was other
-WHO = {"BZ33": ("recorded/Beeperz-2026-12-10", AT_33), "BZ34": ("recorded/Beeperz-2026-12-22", {}), "JJ13": ("recorded/JenkinsJob2-2026-12-10", {}),
-       "JJ14": ("recorded/JenkinsJob2-2026-12-12", {"stars": ["Subi Throwing Stars"]}), "JJ15": ("JenkinsJob2", {}), "NZ14": ("recorded/Neuralz-2026-12-22", {}),
-       "NZ15": ("recorded/Neuralz-2026-12-22", {"level": 15})}
-HP_MP = {"JJ13": (510, 414), "NZ14": (532, 431), "NZ15": (554, 448), "BZ33": (1210, 1004), "BZ34": (1232, 1021)}      # the HUD's
-TAPES = {"REF": "Beeperz, Line 1", "K1": "Beeperz, Line 1", "K4": "Beeperz, Ant Tunnel IV", "M1": "Beeperz, Ant Tunnel IV", "M2": "Beeperz, Ant Tunnel IV", "N5": "Neuralz, Henesys HG II",
-         "JJ2": "JenkinsJob2, Perion Street Corner", "H2": "the bot (Neuralz), Henesys HG II", "H1": "the bot (Neuralz), Henesys HG II"}
+# ---- who was recorded, where: data/recordings.json, and nothing of it here --------------------------------------------------
+WHAT = json.loads((DATA / "recordings.json").read_text(encoding="utf-8"))
+_was = lambda q: WHAT[q["was"]] if isinstance(q["was"], str) else q["was"]                                                    # noqa: E731
+SETS = {q["name"]: (q["tape"], q["profile"], _was(q), q["before"]) for q in WHAT["stretches"]}      # a stretch -> its recording, the profile, what was other then, before the patch or not
+FROM = {q["name"]: q["from"] for q in WHAT["stretches"]}                                            # ... and when in its recording it begins
+TAPES = {k: q["is"] for k, q in WHAT["tapes"].items()}
+AS = {k: q["as"] for k, q in WHAT["tapes"].items() if "as" in q}                                    # the bot's hunts: whose character
+WHO = {k: (q["profile"], _was(q)) for k, q in WHAT["touched"].items()}                              # who was touched (tools/sim/t_hits.py's names: the level read off the HUD)
+HP_MP = {k: tuple(q["HP, MP"]) for k, q in WHAT["touched"].items() if "HP, MP" in q}                # the HUD's
 
 
 # ---- (1) damage -------------------------------------------------------------------------------------------------------------
@@ -213,7 +199,7 @@ def sheets(cap: str) -> list:
     for name, (c, profile, changes, before) in SETS.items():
         if c == AS.get(cap, cap):
             s = Sheet(profile, changes, skills=skills_then() if before else None)
-            out.append((LEVEL_UP_REF if name == "REF, level 34" else 0.0, Sheet(profile, changes, tuple(b for b in BUFFS if b in s.buffs), skills_then() if before else None)))
+            out.append((FROM[name], Sheet(profile, changes, tuple(b for b in WHAT["always on"] if b in s.buffs), skills_then() if before else None)))
     return sorted(out, key=lambda q: q[0])
 
 
@@ -307,7 +293,8 @@ def following(say) -> dict:
     p = folder() / "tapes" / "follow.pkl"
     if not p.exists():
         raise SystemExit(f"no {p}: python tools/sim/exam_tapes.py follow")
-    S, w, out = pickle.loads(p.read_bytes()), Followed(Sheet("recorded/Beeperz-2026-12-22"), 10003061), {}
+    who, at = WHAT["followed by, on"]       # (our path is the recording's: only the mob's own rule is asked)
+    S, w, out = pickle.loads(p.read_bytes()), Followed(Sheet(who), at), {}
     for name, q in S.items():
         rows = []
         for r in range(REPS):
@@ -338,7 +325,7 @@ def _to_us(s, x) -> list:
 
 
 # ---- (4) supply -------------------------------------------------------------------------------------------------------------
-SUPPLY = {"K1": (None, 17), "REF": (None, 17), "N5": (None, 14)}            # the fills: the formula's (the gate's: what one knows before), and the census of that very recording
+SUPPLY = {c: (None, n) for c, n in WHAT["supply, the census of that very recording"].items()}       # the fills: the formula's (the gate's: what one knows before), and that census
 LEFT_OUT_S, LOOK_S, DEAD_LOOK_S = 60.0, 0.5, 0.18
 SUPPLY_RUNS = 10
 
@@ -436,7 +423,7 @@ def supply(say, a) -> dict:
 
 # ---- (5) the whole ----------------------------------------------------------------------------------------------------------
 OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "styles")          # what a hunt brings of its own
-NOT_ENGINE = ("app", "draw", "exam.py", "hunt.py", "tape.py", "experiment.py", "maps.py", "measures.py", "hunts.json", "sim_seen.json", "offer.json")
+NOT_ENGINE = ("app", "draw", "exam.py", "hunt.py", "tape.py", "experiment.py", "maps.py", "measures.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
 
 
 def hunts() -> dict:
@@ -614,7 +601,7 @@ def _n(v) -> str:
 
 
 # ---- the user's own hunt ----------------------------------------------------------------------------------------------------
-MINE = {10003061: ("K1", "REF")}            # his recordings on that map as himself, alone
+MINE = {int(m): v for m, v in WHAT["his own hunts on a map"].items()}
 
 
 def of_play(steps, keys, end: float) -> dict:
@@ -698,7 +685,7 @@ def main(argv=None) -> int:
     do = {"mine": mine} if a.mine else {p: globals()[p] for p in PARTS if not a.parts or p in a.parts}
     for p, f in do.items():
         t = time.perf_counter()
-        say(p.upper() + (f"   (measured on: {FITTED[p]})" if p in FITTED else ""))
+        say(p.upper() + (f"   (measured on: {WHAT['measured on'][p]})" if p in WHAT["measured on"] else ""))
         out[p] = f(say, a)
         out[p]["seconds"] = round(time.perf_counter() - t, 1)
         say(f"  {out[p]['seconds']:.0f} s with {a.workers} workers")

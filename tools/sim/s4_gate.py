@@ -27,7 +27,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT)]
 from neuro.gamedata import load_skills  # noqa: E402
-from neuro.sim.exam import LEVEL_UP_REF, SETS, WHO, our_hits as gate_a, their_hits as gate_b, wilson  # noqa: E402,F401 (s5b_gate.py asks for two of them here)
+from neuro.sim.exam import FROM, SETS, WHO, our_hits as gate_a, their_hits as gate_b, wilson  # noqa: E402,F401 (s5b_gate.py asks for two of them here)
 from neuro.sim.sheet import DATA  # noqa: E402
 
 PLAN = Path(r"F:\dev\maple-corpus\work\simulator-plan")
@@ -42,7 +42,7 @@ def data(a) -> None:
     name = {v: k for k, v in KIND_ID.items()}
     stars, casts, touches = {}, {}, {}
     rows = list(csv.DictReader(open(PLAN / "n" / "stars.csv", encoding="utf-8")))
-    part = lambda cap, t: f"REF, level {33 if float(t) < LEVEL_UP_REF else 34}" if cap == "REF" else cap                   # noqa: E731
+    part = lambda cap, t: f"REF, level {33 if float(t) < FROM['REF, level 34'] else 34}" if cap == "REF" else cap                   # noqa: E731
     for r in rows:
         if r["clean"] == "1" and r["number"].isdigit() and r["kind"] in KIND_ID:
             q = stars.setdefault(part(r["capture"], r["cast_t"]), {}).setdefault(str(KIND_ID[r["kind"]]), {"normal": Counter(), "critical": Counter()})
