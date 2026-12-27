@@ -387,6 +387,18 @@ def test_a_potion_gone_with_no_key_of_ours_is_a_hit_and_with_ours_it_is_not():
     assert r.r.state == "still"
 
 
+def test_a_hit_hidden_by_the_pets_potion_ends_it_too():
+    """The pet's potion need not be one of the character's file (Beeperz: the Meat on `insert`): the hunt's own reader says it."""
+    r = Rig().owe().hang()
+    r.on(n=40)
+    r.r.struck = r.r.still_t - 1.0                                      # before it began
+    r.on(n=5)
+    assert r.r.state == "still"
+    r.r.struck = r.r.still_t + Config().utility.rest_hit_s + 0.5
+    r.on()
+    assert ended(r, "hit") and r.r.barred == {0}
+
+
 @pytest.mark.parametrize("kw", [{"y": 340}, {"y": 562}])
 def test_our_feet_out_of_the_piece_end_it(kw):
     r = Rig().owe().hang()

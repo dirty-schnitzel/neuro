@@ -94,9 +94,9 @@ def a_body(cfg, said):
     link = SimpleNamespace(on=False, phase=lambda *a: None, state=lambda: {}, tick=lambda *a: None)
     told = []
     brain = SimpleNamespace(rest=SimpleNamespace(limit_at=told.append, told=told), mode="IDLE", log={}, rho=value.Rho(1.0))
-    per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None)
+    per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None, registry={})
     rec = SimpleNamespace(n=0, flags=[], tick=lambda *a, **k: None)
-    prof = SimpleNamespace(items=(), skills=())
+    prof = SimpleNamespace(items=(), skills=(), pet=None)
     with pytest.MonkeyPatch.context() as m:
         m.setattr(hunt_utility.profile, "News", lambda w: SimpleNamespace(lines=lambda w: []))
         return hunt_utility.HuntBody(cfg, rec, said.append, link, per, brain, None, motor, prof, None, lambda s: None, lambda: None)

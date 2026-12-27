@@ -21,7 +21,7 @@ NO WAY IN. Not there after `rest_tries` tries (a catch that failed, a way given 
 place is left for this rest and another one asked for; after `rest_places` of them the rest is given up - Combat plays on, the bank stays - and asked for
 again `rest_again_s` later.
 IN IT no key goes down but a potion's. It counts from the first still look. WHAT ENDS IT: its length; a hit - the HP falling, or an HP potion's
-count falling with no key of ours (the pet drinks at once) - later than `rest_hit_s` after it began (the number of a hit on the climb comes late); our
+count falling with no key of ours (the pet drinks at once), or a hit the hunt found behind the pet's potion (`struck`) - later than `rest_hit_s` after it began (the number of a hit on the climb comes late); our
 feet out of the piece or off the rope; on a floor, a mob on it. NOT: a mob or a player near, our tag hidden. After it Combat has the body: its `go`
 leaves the rope.
 THE TIME OF A REST COUNTS NOWHERE ELSE (the brain, Combat.hold): not in rho, nor as `stuck`, off the marks or "the marks are dry".
@@ -154,6 +154,7 @@ class Rest(Goal):
         self.still_t, self.length = 0.0, 0.0
         self.hp = self.pots = self.exp = None
         self.key_t = -INF                       # our last HP potion key
+        self.struck = -INF                      # the last hit that the pet's potion hid (runtime/hits.py; the hunt sets it)
         self.limit_t = None                     # the hunt's limit on the run's clock (None: none)
         self.last = False                       # it has come: the rest under way or due is the last one
         self.planned = None                     # why the hunt is over (the loop exits the game), None: it is not
@@ -435,13 +436,13 @@ class Rest(Goal):
         self.events.append(f"rest given up: {why}; asked again in {self.cfg.rest_again_s:.0f} s")
 
     def _hit(self, s) -> bool:
-        """The HP fell, or an HP potion's count with no key of ours (the module's text)."""
+        """The HP fell, or an HP potion's count with no key of ours, or the hunt says a hit hid behind the pet's potion (the module's text)."""
         n = sum(a for _, a in s.items.get("hp", ()) if a is not None) if all(a is not None for _, a in s.items.get("hp", ())) else None
         hp, pots = self.hp, self.pots
         self.hp, self.pots = self.hp if s.hp is None else s.hp, self.pots if n is None else n
         if s.t - self.still_t <= self.cfg.rest_hit_s:
             return False
-        return (hp is not None and s.hp is not None and s.hp < hp
+        return (self.struck > self.still_t + self.cfg.rest_hit_s or hp is not None and s.hp is not None and s.hp < hp
                 or pots is not None and n is not None and n < pots and s.t - self.key_t > OURS_S)
 
     def _watch_still(self, s) -> None:
