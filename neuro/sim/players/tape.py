@@ -111,6 +111,8 @@ class Lent:
 
 
 class Held(W.World):
+    KEY_STEP_S = 0.0                        # (when in the game's step a recorded key came nobody knows: the recording's own delay is the best there is)
+
     def __init__(self, tape: Tape, sheet, us: bool = True, mobs: bool = True, lend: bool = False, need: bool = False):
         """`need`: a mob the user really killed takes exactly the casts it really took."""
         self.tape, self.hold_us, self.hold_mobs, self.lend = tape, us, mobs, lend

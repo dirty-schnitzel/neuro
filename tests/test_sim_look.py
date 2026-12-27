@@ -141,7 +141,7 @@ def test_a_look_is_dated_its_arrival_less_the_cards_lateness_as_the_bot_believes
 
 def test_the_lateness_is_learned_from_our_own_jumps():
     """The picture 20 ms later than the bot was told when it began: L goes there, by the real card/lateness.py."""
-    jumps = [(1.0 + 1.5 * i + 0.011 * (i % 3) + d, "jump", not d) for i in range(24) for d in (0.0, 0.06)]
+    jumps = [(1.0 + 1.507 * i + d, "jump", not d) for i in range(24) for d in (0.0, 0.06)]                  # (anywhere in the game's step of 30 ms)
     w = world(delays=Delays(picture=0.060), fill=0)
     h = Hand(w, sorted(jumps))
     h.k.late.L = h.k.late.L0 = h.k.late.target = h.k.L = 0.067

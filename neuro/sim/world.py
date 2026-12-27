@@ -196,9 +196,25 @@ class State(NamedTuple):
     mobs: list
 
 
+class Ours(Body):
+    """Our body in the game: nav/body.py's, and what the footage shows beyond it. (The bot's own model of its body stays nav/body.py: where the two part, a move of the bot can go wrong.)"""
+    __slots__ = ()
+
+    def _air(self, h: float) -> float:
+        way = self._side(self.held)
+        if way and -R.AIR_PX_S < self.vx < R.AIR_PX_S:              # (A4: a flight with speed is not steered)
+            self.vx = way * R.AIR_PX_S
+        return super()._air(h)
+
+    def clone(self, log=None) -> "Ours":
+        q = super().clone(log)
+        q.__class__ = Ours
+        return q
+
+
 # ---- the world --------------------------------------------------------------------------------------------------------------
 class World:
-    FADES_S, UNDER_PX = R.FADES_S, R.UNDER_PX       # (tools/sim/old_rules.py has its own)
+    FADES_S, UNDER_PX, KEY_STEP_S, DROP_LATE_S, BODY = R.FADES_S, R.UNDER_PX, R.KEY_STEP_S, R.DROP_LATE_S, Ours             # (tools/sim/old_rules.py has its own)
 
     def __init__(self, settings: Settings, luck=Luck, sheet: Sheet | None = None):
         """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (tools/sim/old_rules.py), instead of the settings'."""
@@ -235,7 +251,7 @@ class World:
         self.hidden, self._hiding = False, False        # Dark Sight: on; its key pressed
         self._ready: dict = {}                          # buff -> when its cooldown is over
         self._renew()
-        self.body = b = Body(self.map.terrain, self.log, self._motion, self.lag)
+        self.body = b = self.BODY(self.map.terrain, self.log, self._motion, self.lag)
         f = self.map.terrain.floors[self.start]
         x = (f.left + f.right) / 2
         b.put(STAND, x, f.y(x), node=self.start)
@@ -351,7 +367,8 @@ class World:
         self.t = max(self.t, t)
         if self.dead != INF and down:                   # (nothing he presses does anything until he starts again)
             return
-        self.log.key(t, role, down)
+        works = self._works(t, role)
+        self.log.key(works - self.lag, role, down)
         if len(self.log.ev) > 400:
             self._trim(t - 5.0)
         if not down:
@@ -364,7 +381,7 @@ class World:
             self._walk_last = role
         elif role == "jump":
             if self._free(t) or self.body.mode == ROPE:
-                self._takeoff_at = t + self.lag
+                self._takeoff_at = works
         elif role == "attack":
             if t >= self.swing_until and self.body.mode != ROPE:
                 self._cast(t, False)
@@ -375,6 +392,18 @@ class World:
         elif self.potions.get(role, 0) > 0:
             self.potions[role] -= 1
             self._later(t + R.DRINK_S, self._drink, role)
+
+    def _works(self, t: float, role: str) -> float:
+        """When a movement key of t takes effect on our body: at the game's step nearest to its own delay (K), and never before what the same key did last."""
+        at = t + self.lag
+        if self.KEY_STEP_S and role in self.log.by:
+            at = max(t, math.ceil((at - self.KEY_STEP_S / 2) / self.KEY_STEP_S - 1e-6) * self.KEY_STEP_S)
+        if role in self.log.by:
+            if role == "jump" and "jump" not in self.down and "down" in self.down and self.body.mode == STAND:          # (a drop's key-down)
+                at += self.DROP_LATE_S
+            if self.log.by[role]:
+                at = max(at, self.log.by[role][-1][0] + self.lag + 0.001)
+        return at
 
     def _free(self, t: float) -> bool:
         """Standing with no swing running and no take-off under way."""
@@ -1036,7 +1065,7 @@ class World:
         """He lets every key go, loses his buffs and lies there; nothing touches him. The run is over (run.py), or he starts again after Settings.again_s."""
         self.dead, self.safe_until, self.hidden = t, INF, False
         for role in sorted(self.down):
-            self.log.key(t, role, False)
+            self.log.key(self._works(t, role) - self.lag, role, False)
         self.down.clear()
         for name in self.running:
             self.events.append(E.Buff(t, name, None))

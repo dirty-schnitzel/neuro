@@ -5,6 +5,11 @@ moves is not here: neuro/nav/body.py and config `Body`. What is a character's is
 import bisect
 import math
 
+# ---- our body, where the game does more than neuro/nav/body.py ----------------------------------------------------------------
+KEY_STEP_S = 0.030                  # a movement key takes effect at the game's next step of so long (K): the key's own delay is the middle of it
+DROP_LATE_S = 0.030                 # down + jump leaves the floor one such step later than a jump would (A6)
+AIR_PX_S = 8.9                      # with no sideways speed in the air a walk key moves us so (A4; from the first moment: the game takes 0.04 s to it, 0.2 px)
+
 # ---- spawning (E2) ----------------------------------------------------------------------------------------------------------
 ROUND_S = 7.083                     # between two rounds ...
 FIRST_LATE_S = 0.017                # ... the first comes this much later (tests/arena.py's own 7.1 s; made up)

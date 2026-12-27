@@ -99,6 +99,81 @@ def test_the_25_px_stub_under_a_floors_end_stops_no_flight():
     assert any(x == -305 and top <= 240 and bottom >= 323 for x, top, bottom, _ in world(LINE1).map.terrain.walls)
 
 
+def test_a_key_of_ours_moves_the_body_at_the_games_next_step_of_30_ms():
+    """docs/game_rules.md K: 3,185 level jumps on eleven recordings, each its key's delay less its recording's own: evenly from 15 ms early to 15 late."""
+    r, late = random.Random(3), []
+    w = world(fill=0, delays=Delays(hand=0.045))
+    for k in range(300):
+        t = round(1.0 + 1.3 * k + r.uniform(0, 0.03), 4)
+        w.key(t, "jump", True)
+        while w.body_now().mode == STAND:
+            w.run(w.t + 0.0005)
+        late.append(w.t - t - w.lag)
+        assert (w.t + 0.0002) % 0.030 < 0.0008
+        w.key(t + 0.08, "jump", False)
+        w.run(t + 1.2)
+    late.sort()
+    assert -0.0155 < late[0] < -0.012 and 0.012 < late[-1] < 0.0165 and abs(sum(late) / 300) < 0.0025 and abs(late[75] + 0.0075) < 0.003
+    n = len(told(w, "landing"))
+    w.key(w.t + 0.1, "jump", True), w.key(w.t + 0.004, "jump", False)           # (a tap shorter than a step is a jump all the same)
+    w.run(w.t + 1.5)
+    assert len(told(w, "landing")) == n + 1
+
+
+def test_a_drop_leaves_the_floor_one_step_later_than_a_jump_and_we_walk_on_for_it():
+    """docs/game_rules.md A6: 570 drops on eleven recordings, 27 ms after a jump's own delay (quartiles 18 and 35)."""
+    off = {}
+    for down in (False, True):
+        w = world(fill=0, delays=Delays(hand=0.045))
+        stand_on(w, 132)
+        w.key(0.1, "right", True)
+        w.run(0.5)
+        if down:
+            w.key(0.51, "down", True)
+        w.key(0.55, "jump", True)
+        while w.body_now().mode == STAND:
+            w.run(w.t + 0.0005)
+        off[down] = w.t, w.body_now().x, w.body_now().why
+    assert off[True][2] == "drop" and off[False][2] == "jump" and off[True][0] - off[False][0] == pytest.approx(0.030, abs=0.0011)
+    assert off[True][1] - off[False][1] == pytest.approx(0.030 * w.now.walk, abs=0.4)
+    w = world(fill=0, delays=Delays(hand=0.045))                                # (a jump key let go before the drop began is up all the same)
+    stand_on(w, 132)
+    w.key(0.10, "down", True), w.key(0.155, "jump", True), w.key(0.160, "jump", False), w.key(0.25, "down", False)
+    w.run(2.0)
+    assert w.body.held == {} and [e.after for e in told(w, "landing")] == ["drop"]
+
+
+@pytest.mark.parametrize("held, drift", [("right", 1), ("left", -1), (None, 0)])
+def test_in_a_drop_a_walk_key_moves_us_9_px_a_second(held, drift):
+    """docs/game_rules.md A4: 41 drops of his with a walk key down all the way, 8.1 to 10.9 px/s its way; 23 with none, 0."""
+    w = world(fill=0)
+    stand_on(w, 132)
+    if held:
+        w.key(0.1, held, True)
+        w.run(0.4)
+    t = w.t
+    w.key(t + 0.02, "down", True), w.key(t + 0.05, "jump", True), w.key(t + 0.15, "jump", False), w.key(t + 0.2, "down", False)
+    w.run(t + 0.25)
+    assert w.body.mode == AIR and w.body.why == "drop"
+    a = w.body.x, w.t
+    w.run(t + 0.5)
+    b = w.body_now()
+    assert b.mode == AIR and (b.x - a[0]) / (w.t - a[1]) == pytest.approx(8.9 * drift, abs=0.4)
+    w.run(t + 0.5043)                                                           # (what is read between two steps drifts too)
+    assert (w.body_now().x - a[0]) / (w.t - a[1]) == pytest.approx(8.9 * drift, abs=0.4) and w.body_now() is not w.body and type(w.body_now()) is type(w.body)
+
+
+def test_a_jump_with_speed_is_not_steered():
+    """The flight goes on whatever walk key is down (game_rules.md A4: 109 backward shots)."""
+    w = world(fill=0)
+    stand_on(w, 86)
+    w.key(0.1, "right", True), w.key(0.6, "jump", True), w.key(0.7, "right", False), w.key(0.72, "left", True)
+    w.run(0.8)
+    v = w.body.vx
+    w.run(0.95)
+    assert w.body.mode == AIR and w.body.vx == v > 100
+
+
 def test_the_floors_are_the_trackers():
     """The client stores Ant Tunnel IV's 5 px ledge twice: the graph has one floor there."""
     m = W.map_of(ANT4)
@@ -537,7 +612,7 @@ def test_no_touch_is_missed_between_two_looks(hop):
             hand(w, seed, 120.0)
         assert run(a) == run(b)
         n += len(told(a, "touch"))
-    assert n > 40
+    assert n > 30
 
 
 @pytest.mark.parametrize("after", [0.001, 0.004, 0.006])

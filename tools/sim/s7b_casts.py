@@ -55,6 +55,7 @@ def watched(settings: dict) -> SimpleNamespace:
     r.run()
     h.keys = [(x["t"], x["role"], x["down"]) for x in r.sent]
     h.lines = [x for _, x in r.lines + r.events_log]
+    h.moves = [(q["obs"]["t"], m) for q in r.film for m in ((q["timings"]["u"]["goals"]["combat"]["terms"] if "u" in q.get("timings", {}) else {}).get("where") or {}).get("moves") or ()]
     steps, exp, k = sorted(r.exp_steps), 0, 0
     for t in h.T:
         while k < len(steps) and steps[k][0] <= t:

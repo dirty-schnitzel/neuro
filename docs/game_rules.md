@@ -137,6 +137,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 
 ### A4. In the air: control, gravity, the fall-speed cap
 - **Measured (PLAN-movement G, six captures):** no air control (1 px/s, n 24), the fall's cap `Body.fall_cap` 670 px/s as RU's.
+- **With no sideways speed a walk key moves us 9 px/s its way - measured** (PLAN-simulator, the repair 7b; `tools/sim/s7b_moves.py drift`; eleven recordings): in drops with the key down all the way
+  9.1 px/s (n 41; p2 to p98 8.1 to 10.9), with none 0.0 (n 23): RU's 8.9, below. The simulator's body does it (`neuro/sim/world.py` `Ours`); `nav/body.py`, the bot's own model, does not.
 - **RU:** gravity `gravityAcc` 2000 px/s^2 down, up to `fallSpeed` 670 px/s (reached 0.335 s after the peak, 112
   px below it). A held direction accelerates at 2 x `floatDrag2` = 200 px/s^2 toward
   (`walkSpeed` / `walkForce`) x `floatDrag2` = 8.9 px/s - so from a standing jump a direction key moves us
@@ -179,6 +181,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
 
 ### A6. Dropping through a platform (down + jump)
+- **A drop leaves the floor one step of 30 ms (K) later than a jump would - measured** (PLAN-simulator, the repair 7b; `tools/sim/s7b_moves.py drops`): 570 drops on eleven recordings, 27 ms after
+  the recording's own delay of a jump (quartiles 18 and 35; the medians of the eight recordings with 9 or more 23 to 39); a walk goes on for it: 4.4 px (n 351). In the simulator; not in `nav/body.py`.
 - **A drop begins with a hop of `Body.drop_hop_px` 10.5 px up and no sideways speed - measured** (PLAN-movement G, REF's first half; HC,
   replaced: from speed 0).
 - **The next floor must be at most `Body.drop_deep_px` 600 px below, else down + jump does nothing** - HC's rule (below), **confirmed by the user,
@@ -1101,6 +1105,7 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
 | Clock | Value | Source |
 |---|---|---|
 | The client's update step | 8 ms (125 per second), drawing interpolated between steps | HC `Constants.h:29`, `MapleStory.cpp:92-109` |
+| When a movement key takes effect | **at the game's next step of 30 ms (measured)**: of 3,185 level jumps on eleven recordings each key's delay lies evenly from 15 ms before its recording's own to 15 after (quartiles -8 and +8, p10 and p90 -15 and +14; the parabola's own error in it) | PLAN-simulator, the repair 7b, `tools/sim/s7b_moves.py jumps`; the simulator's `World._works` |
 | A mob's decision | every > 1.6 s, at an animation end | HC `Mob.cpp:244-251` |
 | A mob's hit stance | 0.248 s | HC `Mob.cpp:244, 565` |
 | A new mob's fade-in | **0.82 s (measured)**; HC 0.32 s | PLAN-tracker.md "Step 3b, try 2"; HC `Mob.cpp:162-171` |

@@ -5,6 +5,7 @@
         h.us        what the tracker said: (x, y, place, facing believed) or None;  h.tag  the name tag's place on the map or None
         h.mobs      [(id, kind, x, y, half, state, seen)] of the tracker;  h.fit  [(kind, pose, facing, x, y, opacity, seen share)], what the fit saw on that picture;  h.meters  [(x, y, share or None)]
         h.hp, h.mp, h.exp;  h.keys  [(t, role, down)];  h.lines  the brain's log;  h.acts  [what it asked for]
+        h.moves     [(when it was told, the mover's own record of the move)]
         h.casts     [{"t", "what", "mob", "says"}]: each cast of the log and its verdict
     python tools/sim/s7b_live.py NAME ...           read them (a minute each the first time)"""
 import json
@@ -37,7 +38,7 @@ def live(name: str) -> SimpleNamespace:
     q = json.loads((ROOT / "neuro" / "sim" / "data" / "hunts.json").read_text(encoding="utf-8"))
     who = next((h["settings"]["character"]["profile"] for h in q["hunts"] if h["name"] == name), "Beeperz")
     roles = {k: r for r, k in G.roles_of(profile.load(who)).items()}
-    h = SimpleNamespace(name=name, T=[], arrival=[], L=[], us=[], tag=[], mobs=[], fit=[], meters=[], hp=[], mp=[], exp=[], acts=[], cam=[], mode=[], off=[], found=[])
+    h = SimpleNamespace(name=name, T=[], arrival=[], L=[], us=[], tag=[], mobs=[], fit=[], meters=[], hp=[], mp=[], exp=[], acts=[], cam=[], mode=[], off=[], found=[], moves=[])
     with open(d / "ticks.jsonl", encoding="utf-8") as f:
         for line in f:
             if not line.strip().endswith("}"):
@@ -51,6 +52,7 @@ def live(name: str) -> SimpleNamespace:
             h.meters.append([(m[0] + cam[0] + 26, m[1] + cam[1], m[2]) for m in fa.get("meters") or ()] if cam else [])
             h.hp.append(o.get("hp_now")), h.mp.append(o.get("mp_now")), h.exp.append(o.get("exp_points")), h.acts.append(u.get("acts") or []), h.off.append(tr.get("x_off"))
             h.found.append(fa.get("tag") is not None)
+            h.moves += [(o["t"], m) for m in (((((u.get("goals") or {}).get("combat") or {}).get("terms") or {}).get("where") or {}).get("moves") or ())]
     ks = [json.loads(x) for x in (d / "keys.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
     h.keys = [(k["t"], roles.get(k["key"], k["key"]), k["down"]) for k in ks]
     h.lines = (d / "log.txt").read_text(encoding="utf-8", errors="replace").splitlines()
