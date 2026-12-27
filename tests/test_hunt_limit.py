@@ -129,7 +129,7 @@ def test_the_scene_camera_lost_holds_the_limit_back_two_minutes_at_most():
     b = a_body(cfg_with(limit=100.0 / 60), [])
     b.limit(5.0)
     assert b.limit_t == pytest.approx(105.0)
-    obs = SimpleNamespace(exp_points=None, hp_now=500, lie_detector=False, scene_cam=None)
+    obs = SimpleNamespace(exp_points=None, hp_now=500, hp_max=500, lie_detector=False, scene_cam=None)
     went = [t for t in range(90, 300) if b.look(float(t), None, obs, [], 0.0, 0.0, 0.0)]
     assert went[-1] == 224 and b.end_kind == "planned" and "camera" in b.status
 
