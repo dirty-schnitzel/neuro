@@ -130,8 +130,9 @@ def million(a) -> None:
 
 # ---- (b) --------------------------------------------------------------------------------------------------------------------
 def bots(cell: str, seconds: float, seed: int = 2001) -> list:
-    """The sets of keys of a run of the bot on the steps' grid, kept on disk."""
-    p = OUT / f"keys_{cell}_{seed}_{int(seconds)}.json"
+    """The sets of keys of a run of the bot on the steps' grid in this engine, kept on disk. (In another one they are pressed blindly: he dies.)"""
+    from neuro.sim.exam import fingerprint
+    p = OUT / f"keys_{cell}_{seed}_{int(seconds)}_{fingerprint()}.json"
     if not p.exists():
         p.write_text(json.dumps([sorted(k) for k in gridded(cell, seed, seconds)[1]]), encoding="utf-8")
     return [frozenset(k) for k in json.loads(p.read_text(encoding="utf-8"))]
@@ -151,6 +152,14 @@ def timed(env, keys, seed) -> float:
             env.reset(only=done.nonzero()[0].tolist())
             ENDED[0] += int(done.sum())
     return (time.perf_counter() - t) * 1e6 / len(keys) / env.worlds
+
+
+def lives(s, keys, seed) -> bool:
+    try:
+        alone(s, keys, seed)
+    except SystemExit:
+        return False
+    return True
 
 
 def alone(s, keys, seed) -> float:
@@ -204,6 +213,15 @@ def parts(env, keys, seed) -> dict:
     return {k: round(v * 1e6 / len(keys), 1) for k, v in took.most_common()}
 
 
+def who_lives(s, seeds, keys) -> tuple:
+    """The first seed whose player lives through all his keys, and they."""
+    for i in seeds:
+        k = keys(i)
+        if len(k) == 9000 and lives(s, k, i):
+            return i, k
+    raise SystemExit("nobody lives through his keys")
+
+
 def speed(a) -> None:
     from neuro.sim.env import Env
     from test_sim_env import pressed
@@ -214,25 +232,26 @@ def speed(a) -> None:
         s = settings(cell, 1e6)
         env = Env(s)
         n = 9000
-        sets[cell] = s, {"anybody": pressed(env, 7, n), "the bot": bots(cell, n / 30)}
+        sets[cell] = s, {"anybody": who_lives(s, range(7, 40), lambda i: pressed(env, i, n)), "the bot": who_lives(s, range(2001, 2020), lambda i: bots(cell, n / 30, i))}
     SP.pin()
     load = SP.busy(3.0)
     for rep in range(a.reps):
         if hunting():
             sys.exit("a live run has begun: no speed is measured beside it")
         for cell, (s, keys) in sets.items():
-            for who, k in keys.items():
+            for who, (seed, k) in keys.items():
                 q = rows.setdefault((cell, who), {"step": [], "world": []})
-                q["world"].append(alone(s, k, 7 if who == "anybody" else 2001))
-                q["step"].append(timed(Env(s), k, 7 if who == "anybody" else 2001))
+                q["world"].append(alone(s, k, seed))
+                q["step"].append(timed(Env(s), k, seed))
     for (cell, who), q in rows.items():
         ENDED[0] = 0
         v, w, (s, keys) = sorted(q["step"]), sorted(q["world"]), sets[cell]
-        x = {"at": time.strftime("%Y-%m-%d %H:%M"), "cell": cell, "keys": who, "steps/s": round(1e6 / v[len(v) // 2]), "least": round(1e6 / v[-1]), "most": round(1e6 / v[0]), "us a step": round(v[len(v) // 2], 1),
-             "the world alone": round(w[len(w) // 2], 1), "n": len(v), "steps": len(keys[who]), "load before": load, "load after": SP.busy(), "ended": ENDED[0], "note": a.note}
+        seed, keys = keys[who]
+        x = {"at": time.strftime("%Y-%m-%d %H:%M"), "cell": cell, "keys": who, "seed": seed, "steps/s": round(1e6 / v[len(v) // 2]), "least": round(1e6 / v[-1]), "most": round(1e6 / v[0]), "us a step": round(v[len(v) // 2], 1),
+             "the world alone": round(w[len(w) // 2], 1), "n": len(v), "steps": len(keys), "load before": load, "load after": SP.busy(), "ended": ENDED[0], "note": a.note}
         if who == "anybody":
-            x["parts"] = parts(Env(s), keys[who], 7)
-            x["worlds"] = {n: round(1e6 / min(timed(Env(s, worlds=n), keys[who][:9000 // n], 7) for _ in range(3))) for n in (1, 4, 16, 64)}
+            x["parts"] = parts(Env(s), keys, seed)
+            x["worlds"] = {n: round(1e6 / min(timed(Env(s, worlds=n), keys[:9000 // n], seed) for _ in range(3))) for n in (1, 4, 16, 64)}
             env, t = Env(s), time.perf_counter()
             for i in range(200):
                 env.reset(i)

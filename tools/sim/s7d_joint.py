@@ -1,6 +1,8 @@
 """PLAN-simulator 7d B: THE JOINTS OF A MAP'S FLOORS THAT THE CLIENT LINKS ONE WAY (docs/game_rules.md C3), and what mobs did there on the recordings. No game, no GPU; idle priority.
 
     python tools/sim/s7d_joint.py kinds                 every such joint of the 243 maps with mobs, by its kind -> s7d/joints.json
+    python tools/sim/s7d_joint.py beside SOURCE ...     how many mobs stand on each 100 px of The Murky Swamp II's joined floors while those are in the picture, and how many cross a minute: recordings, live
+                                                        hunts (s7d_unseen.py's sources) and simulated runs (s7d_runs.py's: `swamp_new` = all of them, each run a repetition)
     python tools/sim/s7d_joint.py seen CAPTURE ...      what the mobs of a kept replay did at each of its map's: over it from the floor that ends there, back on to it, or on along the other floor
 
 THE WORDS  floor f ends at x0 with a link on to a foothold of floor g, and g's own neighbour there is another one than f's. `beyond`: g from x0 on. `beside`: g on f's side of x0 (a stub of some px, a stretch
@@ -112,6 +114,61 @@ def seen(caps) -> None:
         print(" ", k, dict(n))
 
 
+PAIRS = ((83, 47, 1, 318.0), (100, 96, -1, 1044.0))
+
+
+def standing(name: str) -> dict:
+    """{floor: mobs a 100 px}, {pair: (over, back) a minute}: of the told ones, a floor's 100 px counted only while they are in the picture."""
+    import s7d_unseen as U
+    d = U.load(name)
+    m = map_file(10003111)
+    lines = {}
+    for q in links(m)[1]:
+        if (q["f"], q["g"]) in [p[:2] for p in PAIRS]:
+            lines[q["f"]], lines[q["g"]] = q["lines"]
+    n, looks_, side, over = Counter(), Counter(), {}, Counter()
+    for i in range(0, len(d.T), 3):
+        x0, y0 = d.cam[i]
+        if not np.isfinite(x0):
+            continue
+        cells = {}
+        for f, (xs, ys) in lines.items():
+            for a in np.arange(xs[0], xs[-1] - 50, 100.0):
+                y = float(np.interp(a + 50, xs, ys)) - 20
+                if x0 + 10 <= a and a + 100 <= x0 + 1356 and y0 <= y < y0 + 700 and not (a < x0 + 215 and y < y0 + 195):
+                    cells[f, a] = 1
+                    looks_[f] += 1
+        for z in d.mobs[i]:
+            if not z[5] or z[4] not in U.ALIVE:
+                continue
+            for f, g, way, at in PAIRS:
+                k = (z[2] - at) * way
+                f_ = f if k <= 0 else g
+                if abs(k) < 750 and lines[f_][0][0] <= z[2] <= lines[f_][0][-1] and abs(np.interp(z[2], *lines[f_]) - z[3]) < 14:
+                    if any(c[0] == f_ and c[1] <= z[2] < c[1] + 100 for c in cells):
+                        n[f_] += 1
+                    s_ = 0 if abs(k) < 25 else 1 if k > 0 else -1
+                    if s_:
+                        was = side.get((z[0], f), s_)
+                        if was != s_:
+                            over[f, g, "over" if s_ > 0 else "back"] += 1
+                        side[z[0], f] = s_
+    minutes = float(d.T[-1] - d.T[0]) / 60
+    return {"mobs": {f: n[f] / max(1, looks_[f]) for f in lines}, "a minute": {f"{f} -> {g}": (over[f, g, "over"] / minutes, over[f, g, "back"] / minutes) for f, g, _, _ in PAIRS}, "minutes": minutes}
+
+
+def beside(names) -> None:
+    for name in names:
+        runs = sorted(q.name[:-6] for q in (OUT / "runs").glob(f"{name}_*.pkl.z")) or [name]
+        v = [standing(q) for q in runs]
+        say = lambda x: f"{np.mean(x):.2f}" + (f" [{min(x):.2f}-{max(x):.2f}]" if len(x) > 1 else "")                          # noqa: E731
+        print(f"{name}: {len(v)} x {v[0]['minutes']:.0f} min; mobs a 100 px of the floor: " + ", ".join(f"{f} {say([q['mobs'][f] for q in v])}" for f in (83, 47, 100, 96)))
+        print("      crossings a minute, over / back: " + ", ".join(f"{p} {say([q['a minute'][p][0] for q in v])} / {say([q['a minute'][p][1] for q in v])}" for p in v[0]["a minute"]))
+
+
 if __name__ == "__main__":
     idle()
+    if sys.argv[1:2] == ["beside"]:
+        beside(sys.argv[2:])
+        sys.exit()
     kinds() if sys.argv[1:2] == ["kinds"] else seen(sys.argv[2:])

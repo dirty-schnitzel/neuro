@@ -26,7 +26,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "tools" / "brain"), str(ROOT)]
 from h_lib import idle  # noqa: E402
 
 OUT = Path(r"F:\dev\maple-corpus\work\simulator-plan\s7d")
-AGAIN_S, CELL = 10.0, 60
+AGAIN_S, CELL, OUT_S = 10.0, 60, 4.0
 ALIVE = ("live", "hit")
 MAP_OF = {"hA": 10001011}
 
@@ -50,11 +50,23 @@ def kept(name: str) -> NS:
 
 
 def simulated(name: str) -> NS:
-    """A run of tools/sim/s7d_runs.py, as the bot was told it."""
+    """A run of tools/sim/s7d_runs.py, as the bot was told it. The engine keeps a mob's number for ever; the tracker lets one go that was out of the picture for OUT_S (config Track.offscreen_s)."""
     d = pickle.loads(zlib.decompress((OUT / "runs" / f"{name}.pkl.z").read_bytes()))
-    R = d["rows"]
+    R, out, name_, mobs = d["rows"], {}, {}, []
+    for r in R:
+        v = []
+        for m in r["mobs"]:
+            if m[4] == "offscreen":
+                t = out.setdefault(m[0], r["t"])
+                if r["t"] - t > OUT_S:
+                    name_[m[0]] = None
+                    continue
+            elif out.pop(m[0], None) is not None and m[0] in name_ and name_[m[0]] is None:
+                name_[m[0]] = 10 ** 8 + len(mobs) * 100 + len(v)
+            v.append((name_.get(m[0]) or m[0], *m[1:]))
+        mobs.append(v)
     return NS(T=np.array([r["t"] for r in R]), cam=np.array([r["cam"] for r in R], float), me=np.array([(r["x"], r["y"]) if r["place"] else (np.nan, np.nan) for r in R], float),
-              mobs=[r["mobs"] for r in R], map=10003111, place=[r["place"] for r in R])
+              mobs=mobs, map=10003111, place=[r["place"] for r in R])
 
 
 def load(name: str) -> NS:
