@@ -42,5 +42,28 @@
  },
  "supply, the census of that very recording": {"K1": 17, "REF": 17, "N5": 14},
  "followed by, on": ["recorded/Beeperz-2026-12-22", 10003061],
- "his own hunts on a map": {"10003061": ["K1", "REF"]}
+ "his own hunts on a map": {"10003061": ["K1", "REF"]},
+ "beside the gate": {
+  "what": "The user's two recordings of The Murky Swamp II (10003111; Jr. Necki 272 HP, Ligator 853 HP; almost nobody else there), read from the replays with the new tag reader (tools/sim/s7c_lib.py). REPORTED ONLY: the validity gate was written for the nine tapes above, no row of it reads these.",
+  "used before": {
+   "K3": "how a mob hops and follows (one of the eleven recordings); which of several mobs a star takes, that a mob our stars will kill is passed over, the floors that hide a mob; our drops and what a walk key does in the air; that the round waits on a full map; the name tag's holes here. Looked at as a check: when a mob falls, its HP meter, the hit chance (its touches are in the damage part's rows of him at 34 too). NEW here: the kills of its throws, the mobs in view, our damage, the walks as a whole",
+   "CF": "the name tag's holes on this map, nothing else of the engine (PLAN-movement's careful behaviours were measured on it: the brain's, which no tape plays)"
+  },
+  "stretches": [
+   {"name": "K3", "tape": "K3", "from": 0.0, "profile": "recorded/Beeperz-2026-12-22", "was": {}, "before": false},
+   {"name": "CF, level 34", "tape": "CF", "from": 0.0, "profile": "recorded/Beeperz-2026-12-25", "was": {}, "before": false},
+   {"name": "CF, level 35", "tape": "CF", "from": 458.15, "profile": "recorded/Beeperz-2026-12-25", "was": {"level": 35}, "before": false}
+  ],
+  "who he was": "level by the HUD's HP (1232 / 1021, from 458.15 s of CF on 1254 / 1038); points by the user's rule, at 35 the five new ones in DEX; gear, stars and mastery as the user gave them for 2026-12-22. No recorded profile names CF: the one of the day before is taken, the pet's Meat was on another key. NOT FOUND: when in CF he spent the points of level 35",
+  "tapes": {
+   "K3": {"is": "Beeperz, The Murky Swamp II"},
+   "CF": {"is": "Beeperz, the same, careful"}
+  },
+  "touched": {
+   "K3": {"profile": "recorded/Beeperz-2026-12-22", "was": {}},
+   "CF, level 34": {"profile": "recorded/Beeperz-2026-12-25", "was": {}},
+   "CF, level 35": {"profile": "recorded/Beeperz-2026-12-25", "was": {"level": 35}}
+  },
+  "supply, the census of that very recording": {"K3": 16, "CF": 17}
+ }
 }

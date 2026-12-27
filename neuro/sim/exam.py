@@ -15,8 +15,9 @@ THE PARTS, each held against the validity gate where it has a row there, three t
 WHAT IT READS  <corpus>\\work\\sim\\exam\\tapes (tools/sim/exam_tapes.py makes them from the kept replays) and the live hunts' folders. A forecast is kept under the engine's fingerprint, so it is made
 again only when a file of the engine changed.  -> <corpus>\\work\\sim\\exam\\reports\\<date>_<commit>\\exam.txt, exam.json
 A NEW HUNT     an entry of its own in data/hunts.json, by the rule written there and before anybody looks at what it brought: its folder, the commit it was played with, its settings. Then `whole`.
-HOW LONG       the first four parts 4 minutes with 4 workers. A forecast plays RUNS hunts (REPS times as many for a hunt of the gate), 10 to 25 s of a core each: about an hour for all of them after a
+HOW LONG       the first four parts 5 to 8 minutes with 4 workers. A forecast plays RUNS hunts (REPS times as many for a hunt of the gate), 10 to 25 s of a core each: about an hour for all of them after a
                change of a rule, nothing when none changed. The tapes 0.2 GB, the hunts' own code and its assets 0.1 GB each (exam\\trees: may be deleted).
+BESIDE THE GATE  data/recordings.json names two tapes more, the user's own hunts on The Murky Swamp II: each of the first four parts tells them after its own rows, and no row of the gate reads them.
 WHAT EACH RULE WAS MEASURED ON is told beside each part: those recordings prove less."""
 import argparse
 import copy
@@ -60,12 +61,15 @@ def folder() -> Path:
 
 # ---- who was recorded, where: data/recordings.json, and nothing of it here --------------------------------------------------
 WHAT = json.loads((DATA / "recordings.json").read_text(encoding="utf-8"))
+BESIDE = WHAT["beside the gate"]            # two tapes more, which no row of the gate reads
 _was = lambda q: WHAT[q["was"]] if isinstance(q["was"], str) else q["was"]                                                    # noqa: E731
-SETS = {q["name"]: (q["tape"], q["profile"], _was(q), q["before"]) for q in WHAT["stretches"]}      # a stretch -> its recording, the profile, what was other then, before the patch or not
-FROM = {q["name"]: q["from"] for q in WHAT["stretches"]}                                            # ... and when in its recording it begins
-TAPES = {k: q["is"] for k, q in WHAT["tapes"].items()}
+_sets = lambda v: {q["name"]: (q["tape"], q["profile"], _was(q), q["before"]) for q in v}                                     # noqa: E731
+SETS, MORE = _sets(WHAT["stretches"]), _sets(BESIDE["stretches"])                                   # a stretch -> its recording, the profile, what was other then, before the patch or not
+FROM = {q["name"]: q["from"] for q in WHAT["stretches"] + BESIDE["stretches"]}                                            # ... and when in its recording it begins
+TAPES, MORE_TAPES = ({k: q["is"] for k, q in v["tapes"].items()} for v in (WHAT, BESIDE))
+USED = BESIDE["used before"]
 AS = {k: q["as"] for k, q in WHAT["tapes"].items() if "as" in q}                                    # the bot's hunts: whose character
-WHO = {k: (q["profile"], _was(q)) for k, q in WHAT["touched"].items()}                              # who was touched (tools/sim/t_hits.py's names: the level read off the HUD)
+WHO, MORE_WHO = ({k: (q["profile"], _was(q)) for k, q in v["touched"].items()} for v in (WHAT, BESIDE))                              # who was touched (tools/sim/t_hits.py's names: the level read off the HUD)
 HP_MP = {k: tuple(q["HP, MP"]) for k, q in WHAT["touched"].items() if "HP, MP" in q}                # the HUD's
 
 
@@ -105,10 +109,11 @@ def drawn(s: Sheet, kind: int, n: int = 20000, seed: int = 1) -> dict:
     return {"mean": float(np.mean(normal)), "least": min(normal), "most": max(normal), "critical": crit / stars, "casts": float(np.mean(casts))}
 
 
-def our_hits(seed: int = 1) -> dict:
-    """-> {"hits": [(set, kind, n, seen mean, calculated, off, seen [least, most], calculated)], "casts": [...], "critical": {character: (seen, n, interval, calculated)}}."""
+def our_hits(seed: int = 1, beside: bool = False) -> dict:
+    """Of the gate's recordings, or of the two beside it. -> {"hits": [(set, kind, n, seen mean, calculated, off, seen [least, most], calculated)], "casts": [...], "critical": {character: (seen, n, interval, calculated)}}."""
     d, old, out, crit = seen(), skills_then(), {"hits": [], "casts": []}, defaultdict(lambda: [0, 0, 0.0])
-    for name, (_, profile, changes, before) in SETS.items():
+    d = d["beside the gate"] if beside else d
+    for name, (_, profile, changes, before) in (MORE if beside else SETS).items():
         s = Sheet(profile, changes, skills=old if before else None)
         for kind in sorted(set(d["stars"].get(name, {})) | set(d["casts a kill"].get(name, {})), key=int):
             q, c = drawn(s, int(kind), seed=seed), d["casts a kill"].get(name, {}).get(kind)
@@ -131,12 +136,13 @@ def our_hits(seed: int = 1) -> dict:
     return out
 
 
-def their_hits() -> dict:
-    """-> {"damage": [(who, kind, n, outside, least, most)], "chance": [(who, kind, touches, seen, interval, calculated, inside)], "most": {who: (HP, MP, the HUD's)}}: the chance from the touches since the
+def their_hits(beside: bool = False) -> dict:
+    """Of the gate's recordings, or of the two beside it. -> {"damage": [(who, kind, n, outside, least, most)], "chance": [(who, kind, touches, seen, interval, calculated, inside)], "most": {who: (HP, MP, the HUD's)}}: the chance from the touches since the
     patch; the damage from all."""
     out = {"damage": [], "chance": [], "most": {}}
-    for who, kinds in seen()["touches"].items():
-        s = Sheet(*WHO[who])
+    d = seen()
+    for who, kinds in (d["beside the gate"] if beside else d)["touches"].items():
+        s = Sheet(*(MORE_WHO if beside else WHO)[who])
         if who in HP_MP:
             out["most"][who] = (s.hp, s.mp, HP_MP[who])
         for kind, v in sorted(kinds.items(), key=lambda q: int(q[0])):
@@ -154,20 +160,25 @@ def their_hits() -> dict:
 
 def damage(say, a) -> dict:
     reps = [our_hits(seed) for seed in range(1, REPS + 1)]
-    ours, theirs = reps[0], their_hits()
-    say("  our hits, the mean seen against the calculated (50 hits and more)")
-    for name, k, n, m, c, off, lo, hi in ours["hits"]:
-        if n >= 50:
-            say(f"    {name:14s}{mob_name(k):17s} n {n:5d}  seen {m:7.2f} {lo}  calculated {c:7.2f} {hi}  {100 * off:+.1f} %")
-    for who, (p, n, (lo, hi), c) in ours["critical"].items():
-        say(f"    criticals, {who:12s}{100 * p:.1f} % of {n} [{100 * lo:.1f}-{100 * hi:.1f}]  calculated {100 * c:.1f}")
-    say("  the casts a kill, recorded and calculated (30 kills and more), three draws")
-    worst = []
-    for i, (name, k, n, m, c, off) in enumerate(ours["casts"]):
-        if n >= 30:
-            v = [q["casts"][i][5] for q in reps]
-            worst.append(sorted(v, key=abs)[1])
-            say(f"    {name:14s}{mob_name(k):17s} n {n:5d}  recorded {m:.2f}  calculated {c:.2f}  " + "  ".join(f"{100 * x:+.1f} %" for x in v))
+    theirs = their_hits()
+
+    def told(reps: list) -> list:
+        """-> how far off the casts a kill are, the middle one of the draws of each kind."""
+        ours, worst = reps[0], []
+        say("  our hits, the mean seen against the calculated (50 hits and more)")
+        for name, k, n, m, c, off, lo, hi in ours["hits"]:
+            if n >= 50:
+                say(f"    {name:14s}{mob_name(k):17s} n {n:5d}  seen {m:7.2f} {lo}  calculated {c:7.2f} {hi}  {100 * off:+.1f} %")
+        for who, (p, n, (lo, hi), c) in ours["critical"].items():
+            say(f"    criticals, {who:12s}{100 * p:.1f} % of {n} [{100 * lo:.1f}-{100 * hi:.1f}]  calculated {100 * c:.1f}")
+        say("  the casts a kill, recorded and calculated (30 kills and more), three draws")
+        for i, (name, k, n, m, c, off) in enumerate(ours["casts"]):
+            if n >= 30:
+                v = [q["casts"][i][5] for q in reps]
+                worst.append(sorted(v, key=abs)[1])
+                say(f"    {name:14s}{mob_name(k):17s} n {n:5d}  recorded {m:.2f}  calculated {c:.2f}  " + "  ".join(f"{100 * x:+.1f} %" for x in v))
+        return worst
+    ours, worst = reps[0], told(reps)
     n, bad = sum(q[2] for q in theirs["damage"]), sum(q[3] for q in theirs["damage"])
     gated = [c for c in theirs["chance"] if c[2] >= 30]
     say(f"  the mobs' hits: {n - bad} of {n} inside the calculated least and most, {len(theirs['damage'])} pairs of character and kind; the chance of a hit inside its interval for "
@@ -175,7 +186,19 @@ def damage(say, a) -> dict:
     for who, k, n, p, (lo, hi), c, ok in gated:
         say(f"    {who} {mob_name(k):17s} {n:4d} touches, {100 * p:.1f} % hit [{100 * lo:.0f}-{100 * hi:.0f}], calculated {100 * c:.1f}{'' if ok else '  OUT'}")
     top = max(worst, key=abs)
-    return {"ours": ours, "theirs": theirs, "gate": [_row("the casts a kill, each kind's off", f"{100 * min(worst):+.1f} to {100 * max(worst):+.1f} %, {len(worst)} kinds", "10 % at most", abs(top) <= 0.10)]}
+    _beside(say)
+    more = [our_hits(seed, True) for seed in range(1, REPS + 1)]
+    told(more)
+    others = their_hits(True)
+    n, bad = sum(q[2] for q in others["damage"]), sum(q[3] for q in others["damage"])
+    say(f"  the mobs' hits: {n - bad} of {n} inside the calculated least and most")
+    for who, k, n, p, (lo, hi), c, ok in others["chance"]:
+        say(f"    {who:14s}{mob_name(k):17s} {n:4d} touches, {100 * p:.1f} % hit [{100 * lo:.0f}-{100 * hi:.0f}], calculated {100 * c:.1f}{'' if ok else '  OUT'}")
+    return {"ours": ours, "theirs": theirs, "beside": {"ours": more[0], "theirs": others}, "gate": [_row("the casts a kill, each kind's off", f"{100 * min(worst):+.1f} to {100 * max(worst):+.1f} %, {len(worst)} kinds", "10 % at most", abs(top) <= 0.10)]}
+
+
+def _beside(say) -> None:
+    say(f"  NOT IN THE GATE: {', '.join(f'{c} = {x}' for c, x in MORE_TAPES.items())} (what they were used for before: data/recordings.json)")
 
 
 def _row(name: str, value: str, limit: str, met: bool, reps=()) -> dict:
@@ -199,7 +222,7 @@ def tape(cap: str):
 def sheets(cap: str) -> list:
     """[(from when, the character's sheet)] of a recording, his buffs always on: the tape has them renewed in time."""
     out = []
-    for name, (c, profile, changes, before) in SETS.items():
+    for name, (c, profile, changes, before) in {**SETS, **MORE}.items():
         if c == AS.get(cap, cap):
             s = Sheet(profile, changes, skills=skills_then() if before else None)
             out.append((FROM[name], Sheet(profile, changes, tuple(b for b in WHAT["always on"] if b in s.buffs), skills_then() if before else None)))
@@ -207,7 +230,12 @@ def sheets(cap: str) -> list:
 
 
 HOW = {"held": {}, "free": {"us": False, "mobs": False}, "lent": {"us": False, "mobs": False, "lend": True}}
-COUNTS = ("real kills", "kills", "real EXP", "EXP", "real casts", "casts", "real dry", "dry", "real hits", "hits", "touches")
+COUNTS = ("real kills", "kills", "real EXP", "EXP", "real casts", "casts", "real dry", "dry", "real hits", "hits", "touches", "real touches from 2 s", "touches from 2 s")
+
+
+def from_2_s(times) -> int:
+    """The touches counted of a window: at 2 to 15 s, as step 5b counts them (at its start nobody knows how long we are safe)."""
+    return sum(2.0 <= t < 15.0 for t in times)
 
 
 def windows(cap: str, how: str, seeds: list, some: int | None = None) -> list:
@@ -222,7 +250,8 @@ def windows(cap: str, how: str, seeds: list, some: int | None = None) -> list:
             if isinstance(r, str):
                 break
             out.append((t0, seed, len(r["real"]), len(r["sim"]), sum(x[3] for x in r["real"]), sum(x[3] for x in r["sim"]), len(r["rcasts"]), len(r["scasts"]), sum(x[1] is None for x in r["rcasts"]),
-                        sum(x[1] is None for x in r["scasts"]), len(r["rhits"]), len(r["shits"]), len(r["touches"])))
+                        sum(x[1] is None for x in r["scasts"]), len(r["rhits"]), len(r["shits"]), len(r["touches"]),
+                        from_2_s([t - t0 for t in getattr(q, "touched", ())]), from_2_s(r["touches"])))
     return out
 
 
@@ -246,10 +275,10 @@ def _seeds(rep: int) -> list:
     return [10 * rep + i for i in range(SEEDS)]
 
 
-def _tapes(a, hows: tuple) -> dict:
-    """{(tape, how, repetition): windows()}"""
+def _tapes(a, hows: tuple, caps=None) -> dict:
+    """{(tape, how, repetition): windows()} of the nine, or of `caps`."""
     got: dict = {}
-    order = sorted(TAPES, key=lambda c: -(folder() / "tapes" / f"{c}.pkl").stat().st_size)
+    order = sorted(caps or TAPES, key=lambda c: -(folder() / "tapes" / f"{c}.pkl").stat().st_size)
     jobs = [((c, how, r), f"{c} {how}, repetition {r + 1}", {"part": "windows", "cap": c, "how": how, "seeds": _seeds(r)}) for c in order for how in hows for r in range(REPS)]
     _pool(jobs, lambda k, v: got.__setitem__(k, [tuple(x) for x in v]), a)
     return got
@@ -260,46 +289,81 @@ def _three(v) -> str:
 
 
 def throws(say, a) -> dict:
-    got, out, mid = _tapes(a, ("held",)), {}, {}
+    got, out, more, mid = _tapes(a, ("held",)), {}, {}, {}
     say("  simulated / real kills in 15 s, our body and the mobs held; three repetitions, each with its 95 % interval; then EXP, casts, the casts that found nobody, the hits on us")
-    for c in TAPES:
+
+    def told(c: str, name: str) -> dict:
         rows = [got[c, "held", r] for r in range(REPS)]
         v = [ratio(q) for q in rows]
-        mid[c] = float(np.median([x[0] for x in v]))
-        out[c] = {"kills": v, **{k: ratio(rows[0], k, f"real {k}") for k in ("EXP", "casts", "dry", "hits")}}
-        n = len({x[0] for x in rows[0]})
-        say(f"    {c:4s}{TAPES[c]:36s}{n:4d} windows, {sum(x[2] for x in rows[0]) // SEEDS:5d} real kills   {_three(v)}   EXP {out[c]['EXP'][0]:.2f}, casts {out[c]['casts'][0]:.2f}, "
-            f"dry {out[c]['dry'][0]:.2f}, hits {out[c]['hits'][0]:.2f}{'' if LOW <= mid[c] <= HIGH else '   OUTSIDE'}")
+        m, n = float(np.median([x[0] for x in v])), len({x[0] for x in rows[0]})
+        q = {"kills": v, **{k: ratio(rows[0], k, f"real {k}") for k in ("EXP", "casts", "dry", "hits")}}
+        say(f"    {c:4s}{name:36s}{n:4d} windows, {sum(x[2] for x in rows[0]) // SEEDS:5d} real kills   {_three(v)}   EXP {q['EXP'][0]:.2f}, casts {q['casts'][0]:.2f}, "
+            f"dry {q['dry'][0]:.2f}, hits {q['hits'][0]:.2f}{'' if LOW <= m <= HIGH else '   OUTSIDE'}")
+        return q
+    for c in TAPES:
+        out[c] = told(c, TAPES[c])
+        mid[c] = float(np.median([x[0] for x in out[c]["kills"]]))
     good = sum(LOW <= x <= HIGH for x in mid.values())
-    return {"tapes": out, "gate": [_row("the throw rule, simulated / real kills", f"{good} of {len(mid)} tapes inside; {min(mid.values()):.3f} to {max(mid.values()):.3f}", "0.90-1.10 on 8 of 9", good >= 8)]}
+    _beside(say)
+    got = _tapes(a, ("held",), MORE_TAPES)
+    for c, name in MORE_TAPES.items():
+        more[c] = told(c, name)
+        rows = [got[c, "held", r] for r in range(REPS)]
+        more[c]["touches"] = [ratio(q, "touches from 2 s", "real touches from 2 s") for q in rows]
+        i = 2 + COUNTS.index("real touches from 2 s")
+        say(f"        its touches at 2-15 s of a window, hit or MISS, {sum(x[i] for x in rows[0]) // SEEDS} recorded (one counts in each window it is in): {_three(more[c]['touches'])}")
+    return {"tapes": out, "beside": more, "gate": [_row("the throw rule, simulated / real kills", f"{good} of {len(mid)} tapes inside; {min(mid.values()):.3f} to {max(mid.values()):.3f}", "0.90-1.10 on 8 of 9", good >= 8)]}
 
 
 def moves(say, a) -> dict:
-    got, out = _tapes(a, ("free", "lent")), {}
+    got, out, more = _tapes(a, ("free", "lent")), {}, {}
     say("  the engine's walks / real walks of other moments: simulated kills in 15 s, three repetitions; beside them each one's kills / the real ones")
-    for c in TAPES:
+
+    def told(c: str, name: str) -> dict:
         v = [ratio((got[c, "free", r], got[c, "lent", r]), "kills", "kills") for r in range(REPS)]
         each = [np.median([ratio(got[c, how, r])[0] for r in range(REPS)]) for how in ("free", "lent")]
-        out[c] = {"free / lent": v, "free / real": float(each[0]), "lent / real": float(each[1])}
-        say(f"    {c:4s}{TAPES[c]:36s}{_three(v)}   engine {each[0]:.2f}, real walks {each[1]:.2f}")
+        say(f"    {c:4s}{name:36s}{_three(v)}   engine {each[0]:.2f}, real walks {each[1]:.2f}")
+        return {"free / lent": v, "free / real": float(each[0]), "lent / real": float(each[1])}
+    for c in TAPES:
+        out[c] = told(c, TAPES[c])
     shift = lambda how, r: [(1e6 * i + x[0], *x[1:]) for i, c in enumerate(TAPES) for x in got[c, how, r]]              # noqa: E731
     pooled = [ratio((shift("free", r), shift("lent", r)), "kills", "kills") for r in range(REPS)]
     mid = float(np.median([x[0] for x in pooled]))
     say(f"    all of them together{'':20s}{_three(pooled)}")
     f = following(say)
-    return {"tapes": out, "pooled": pooled, "following": f, "gate": [_row("the whole world against real walks, nine tapes together", f"{mid:.3f}", "0.90-1.10", LOW <= mid <= HIGH, [x[0] for x in pooled])]}
+    _beside(say)
+    got = _tapes(a, ("free", "lent"), MORE_TAPES)
+    for c, name in MORE_TAPES.items():
+        more[c] = told(c, name)
+    return {"tapes": out, "pooled": pooled, "following": f, "beside": more, "following beside": followed_beside(say), "gate": [_row("the whole world against real walks, nine tapes together", f"{mid:.3f}", "0.90-1.10", LOW <= mid <= HIGH, [x[0] for x in pooled])]}
 
 
 def following(say) -> dict:
     """How a mob we hit follows us (PLAN-simulator, step 5 (b)): the measured stretches played again, our real path imposed."""
-    from .players.tape import Followed
     p = folder() / "tapes" / "follow.pkl"
     if not p.exists():
         raise SystemExit(f"no {p}: python tools/sim/exam_tapes.py follow")
+    return _followed(say, pickle.loads(p.read_bytes()))
+
+
+def followed_beside(say) -> dict:
+    """The same on the two recordings beside the gate."""
+    p = {c: folder() / "tapes" / f"follow_{c}.pkl" for c in MORE_TAPES}
+    if gone := [c for c, x in p.items() if not x.exists()]:
+        raise SystemExit(f"no {p[gone[0]]}: python tools/sim/exam_tapes.py {gone[0]}")
+    return _followed(say, {f"{c}, {mob_name(k)}": [s for s in S if s.kind == k] for c, x in p.items() for S in [pickle.loads(x.read_bytes())] for k in sorted({s.kind for s in S})}, True)
+
+
+def _followed(say, S: dict, beside: bool = False) -> dict:
+    from .players.tape import Followed
     who, at = WHAT["followed by, on"]       # (our path is the recording's: only the mob's own rule is asked)
-    S, w, out = pickle.loads(p.read_bytes()), Followed(Sheet(who), at), {}
+    w, out = Followed(Sheet(who), at), {}
     for name, q in S.items():
-        rows = []
+        rows, long = [], sum(s.dur >= 4.0 for s in q)
+        if beside and not long:
+            say(f"  how a mob follows, {name}: {len(q)} stretches, none of 4 s")
+            out[name] = {"stretches": len(q), "of 4 s and more": 0}
+            continue
         for r in range(REPS):
             off, ways = [], [0, 0]
             for n, s in enumerate(q):
@@ -314,7 +378,7 @@ def following(say) -> dict:
         real = np.sum([_to_us(s, s.x) for s in q if s.same.all()], axis=0)
         out[name] = {"from the real mob after 4 s, px": [v[0] for v in rows], "to our side 4-8 s after the hit": [v[1] for v in rows], "really": float(real[0] / max(1, real[1])), "stretches": len(q)}
         say(f"  how a mob follows, {name}: {len(q)} stretches; {' / '.join(f'{v[0]:.0f}' for v in rows)} px from the real mob after 4 s (step 5: at most 35), walking to our side 4-8 s after the hit "
-            f"{' / '.join(f'{v[1]:.2f}' for v in rows)}, really {out[name]['really']:.2f} (0.80-0.96)")
+            f"{' / '.join(f'{v[1]:.2f}' for v in rows)}, really {out[name]['really']:.2f} (0.80-0.96)" + (f"; ONLY {long} OF THEM LAST 4 s" if beside else ""))
     return out
 
 
@@ -328,7 +392,7 @@ def _to_us(s, x) -> list:
 
 
 # ---- (4) supply -------------------------------------------------------------------------------------------------------------
-SUPPLY = {c: (None, n) for c, n in WHAT["supply, the census of that very recording"].items()}       # the fills: the formula's (the gate's: what one knows before), and that census
+SUPPLY, MORE_SUPPLY = ({c: (None, n) for c, n in v["supply, the census of that very recording"].items()} for v in (WHAT, BESIDE))      # the fills: the formula's (the gate's: what one knows before), and that census
 LEFT_OUT_S, LOOK_S, DEAD_LOOK_S = 60.0, 0.5, 0.18
 SUPPLY_RUNS = 10
 
@@ -401,10 +465,14 @@ def supplied(cap: str, fill: int | None, seed: int) -> float:
 
 
 def supply(say, a) -> dict:
-    got, out, gate, runs = {}, {}, [], range(SUPPLY_RUNS)
-    _pool([((c, f, r), f"{c}, fill {f}", {"part": "supply", "cap": c, "fill": f, "seeds": [100 * r + i for i in runs]}) for c in SUPPLY for f in SUPPLY[c] for r in range(REPS)], got.__setitem__, a)
+    got, out, more, gate, runs, every = {}, {}, {}, [], range(SUPPLY_RUNS), {**SUPPLY, **MORE_SUPPLY}
+    formula = {c: next(iter(fills(tape(c).map_id))) for c in every}
+    every = {c: tuple(f for f in v if f != formula[c]) for c, v in every.items()}
+    _pool([((c, f, r), f"{c}, fill {f}", {"part": "supply", "cap": c, "fill": f, "seeds": [100 * r + i for i in runs]}) for c in every for f in every[c] for r in range(REPS)], got.__setitem__, a)
     say(f"  mobs in view along the recorded path, simulated / real; {REPS} times {SUPPLY_RUNS} runs, [the least and the most of a run]")
-    for c, both in SUPPLY.items():
+    for c, both in every.items():
+        if c == next(iter(MORE_SUPPLY)):
+            _beside(say)
         real = really_in_view(c)
         mean, minute = float(np.mean([n for _, n in real])), defaultdict(list)
         for t, n in real:
@@ -415,13 +483,13 @@ def supply(say, a) -> dict:
         for f in both:
             v = [np.array(got[c, f, r]) / mean for r in range(REPS)]
             each = [float(x.mean()) for x in v]
-            name = f"the formula's {next(iter(fills(tape(c).map_id)))}" if f is None else f"its own census {f}"
-            out[f"{c}, {name}"] = {"real": mean, "simulated / real": each, "runs": [[float(y) for y in x] for x in v]}
-            say(f"    {c:4s}{TAPES[c]:26s} really {mean:.2f} [{own[0]:.2f}-{own[1]:.2f}]   {name:19s} {' / '.join(f'{x:.3f}' for x in each)}  [{min(x.min() for x in v):.2f}-{max(x.max() for x in v):.2f}]")
-            if f is None:
+            name = f"the formula's {formula[c]}{' = its own census' if formula[c] in {**SUPPLY, **MORE_SUPPLY}[c] else ''}" if f is None else f"its own census {f}"
+            (out if c in SUPPLY else more)[f"{c}, {name}"] = {"real": mean, "simulated / real": each, "runs": [[float(y) for y in x] for x in v]}
+            say(f"    {c:4s}{TAPES.get(c) or MORE_TAPES[c]:26s} really {mean:.2f} [{own[0]:.2f}-{own[1]:.2f}]   {name:19s} {' / '.join(f'{x:.3f}' for x in each)}  [{min(x.min() for x in v):.2f}-{max(x.max() for x in v):.2f}]")
+            if f is None and c in SUPPLY:
                 mid = float(np.median(each))
                 gate.append(_row(f"mobs in view, {c}", f"{mid:.3f}", "0.90-1.10", LOW <= mid <= HIGH, each))
-    return {"rows": out, "gate": gate}
+    return {"rows": out, "beside": more, "gate": gate}
 
 
 # ---- (5) the whole ----------------------------------------------------------------------------------------------------------

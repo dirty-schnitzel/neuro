@@ -46,12 +46,87 @@ def test_the_gate_is_not_met_by_a_miss_and_an_open_row_does_not_hold_it():
 
 def test_the_casts_a_kill_are_gated_on_every_kind_with_30_kills(monkeypatch):
     said, hits = [], X.our_hits()
-    monkeypatch.setattr(X, "our_hits", lambda seed=1: hits)
+    monkeypatch.setattr(X, "our_hits", lambda seed=1, beside=False: hits)
     q = X.damage(said.append, OPTIONS)
     assert q["gate"][0]["met"] and "12 kinds" in q["gate"][0]["value"]
     i = next(i for i, c in enumerate(hits["casts"]) if c[2] >= 30)
     hits["casts"][i] = (*hits["casts"][i][:5], -0.11)
     assert not X.damage(said.append, OPTIONS)["gate"][0]["met"]
+
+
+# ---- the two tapes beside the gate (The Murky Swamp II) ---------------------------------------------------------------------
+def test_the_tapes_beside_the_gate_are_none_of_the_nine_and_say_what_they_were_used_for():
+    assert set(X.MORE_TAPES) == {"K3", "CF"} and not set(X.MORE_TAPES) & set(X.TAPES) and not set(X.MORE) & set(X.SETS)
+    assert len(X.TAPES) == 9 and all(len(X.USED[c]) > 20 for c in X.MORE_TAPES)
+    most = {name: (s.hp, s.mp) for name, (_, profile, was, _) in X.MORE.items() for s in [Sheet(profile, was)]}
+    assert most == {"K3": (1232, 1021), "CF, level 34": (1232, 1021), "CF, level 35": (1254, 1038)}      # (the HUD's, read off the recordings)
+    assert [t for t, _ in X.sheets("CF")] == [0.0, 458.15] and [s.stats.level for _, s in X.sheets("CF")] == [34, 35] and len(X.sheets("K1")) == 1
+
+
+def tapes_of(good, bad):
+    """What _tapes brings: every window of the nine `good` kills of 4, the two beside them `bad`."""
+    return lambda a, hows, caps=None: {(c, how, r): [row(5.0 * i, real_kills=4, kills=bad if c in X.MORE_TAPES and how != "lent" else good, real_touches_from_2_s=2, touches_from_2_s=3) for i in range(48)]
+                                       for c in (caps or X.TAPES) for how in hows for r in range(X.REPS)}
+
+
+@pytest.mark.parametrize("part", ["throws", "moves"])
+def test_a_tape_beside_the_gate_is_told_and_moves_no_row_of_it(monkeypatch, part):
+    monkeypatch.setattr(X, "following", lambda say: {})
+    monkeypatch.setattr(X, "followed_beside", lambda say: {})
+    gates, told = [], []
+    for bad in (4, 0):
+        said = []
+        monkeypatch.setattr(X, "_tapes", tapes_of(4, bad))
+        q = getattr(X, part)(said.append, OPTIONS)
+        gates.append(q["gate"])
+        told.append(said)
+        assert set(q["beside"]) == {"K3", "CF"} and set(q["tapes"]) == set(X.TAPES)
+    assert gates[0] == gates[1] and gates[0][0]["met"]
+    first = [i for i, x in enumerate(told[0]) if "NOT IN THE GATE" in x][0]
+    assert told[0][:first] == told[1][:first] and told[0][first:] != told[1][first:] and not any("Swamp" in x for x in told[0][:first])
+
+
+def test_the_touches_beside_the_gate_are_held_against_the_recorded(monkeypatch):
+    said = []
+    monkeypatch.setattr(X, "_tapes", tapes_of(4, 4))
+    q = X.throws(said.append, OPTIONS)["beside"]["K3"]["touches"]
+    assert len(q) == X.REPS and q[0][0] == pytest.approx(1.5)
+    r = X.from_2_s([0.5, 1.99, 2.0, 14.9, 15.0])
+    assert r == 2
+
+
+def test_the_damage_beside_the_gate_is_another_table(monkeypatch):
+    was = X.our_hits()
+    assert {n for n, *_ in was["hits"]} <= set(X.SETS) and {n for n, *_ in X.our_hits(1, True)["casts"]} == set(X.MORE)
+    d = X.seen()
+    d["beside the gate"]["casts a kill"]["K3"]["29"] = {"9": 500}
+    monkeypatch.setattr(X, "seen", lambda: d)
+    assert X.our_hits() == was and max(c[3] for c in X.our_hits(1, True)["casts"]) == 9.0
+
+
+def test_beside_the_gate_a_stretch_too_short_for_the_figure_is_said_and_not_counted(monkeypatch):
+    from types import SimpleNamespace as NS
+    import numpy as np
+    tau = np.arange(0, 2.0, 1 / 60)
+    s = NS(kind=29, tau=tau, x=100.0 + 0 * tau, mx=300.0 + 0 * tau, same=tau >= 0, ends=(-500.0, 500.0), vw=100.0, dur=float(tau[-1]))
+    said = []
+    q = X._followed(said.append, {"K3, Ligator": [s, s]}, True)["K3, Ligator"]
+    assert "none of 4 s" in said[0] and "nan" not in said[0] and q["of 4 s and more"] == 0
+
+
+def test_a_census_that_is_the_formulas_number_is_not_run_twice(monkeypatch):
+    jobs, said = [], []
+
+    def pool(j, done, a, tree=None):
+        for k, _, q in j:
+            jobs.append(k[:2])
+            done(k, [3.0] * len(q["seeds"]))
+    monkeypatch.setattr(X, "_pool", pool)
+    monkeypatch.setattr(X, "tape", lambda c: Namespace(map_id=10003111 if c in X.MORE_TAPES else HG2 if c == "N5" else 10003061))
+    monkeypatch.setattr(X, "really_in_view", lambda c: [(60.0 * i, 3) for i in range(5)])
+    r = X.supply(said.append, OPTIONS)
+    assert set(jobs) == {("K1", None), ("K1", 17), ("REF", None), ("REF", 17), ("N5", None), ("N5", 14), ("K3", None), ("CF", None), ("CF", 17)}
+    assert len(r["gate"]) == 3 and set(r["beside"]) == {"K3, the formula's 16 = its own census", "CF, the formula's 16", "CF, its own census 17"} and len(r["rows"]) == 6
 
 
 # ---- the supply -------------------------------------------------------------------------------------------------------------
