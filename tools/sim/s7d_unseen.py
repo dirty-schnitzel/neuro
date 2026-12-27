@@ -32,7 +32,7 @@ MAP_OF = {"hA": 10001011}
 
 
 def live(name: str) -> NS:
-    rows = [r for r in pickle.loads((OUT / f"{name}.pkl").read_bytes()) if r[0] is not None]
+    rows = [r for r in pickle.loads((OUT / f"{name}.pkl").read_bytes()) if r[0] is not None and r[4] != "CONTROL"]             # (while the user played himself: not the bot's hunt)
     T = np.array([r[0] for r in rows])
     cam = np.array([r[1] or (np.nan, np.nan) for r in rows], float)
     me = np.array([(r[2][0], r[2][1]) if r[2] and r[2][0] is not None else (np.nan, np.nan) for r in rows], float)
