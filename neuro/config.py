@@ -543,7 +543,7 @@ class Utility:
     touch_ahead_s: float = 0.9      # THE SWITCH of MV-4b part 3, and its horizon: whether a surviving mob will touch us where a shot ends is
                                     # judged by where it will be then, walked on at its own speed for this long at most (0: its present place,
                                     # and the style's `touch_px`, as before). On two live hunts and the user's play there the landings by a mob
-                                    # seen at the choice: 57 with no walk, 72 at 0.6 s, 87 at 0.9, 86 at 1.2 (tools/brain/mv4b_touch.py)
+                                    # seen at the choice: 60 with no walk, 72 at 0.6 s, 87 at 0.9, 86 at 1.2 (tools/brain/mv4b_touch.py)
     touch_land_px: float = 30.0     # ... a jump-shot's landing this near a body or nearer is a touch: the harm's edge on the user's recordings
                                     # (hit in 26 of 74 under it, 0 of 50 at 30-60 px)
     touch_slow: float = 15.0        # px/s: a mob slower than this stands
