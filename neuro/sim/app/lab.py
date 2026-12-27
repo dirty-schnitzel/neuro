@@ -192,6 +192,16 @@ class Lab:
         head, body = X.shown(t, order)
         return Result(name, r, rows, X.notes(r, rows), head, body, d, len(rows) == len(order) * len(r["seeds"]))
 
+    def chart(self, q: Result) -> Path:
+        """Its picture: the command's; of one that is not over, or of an older one, drawn now."""
+        f = q.folder / "chart.png"
+        if q.whole and f.exists():
+            return f
+        from ..draw import chart
+        names = list(q.result["settings"])
+        chart.save(self.root / "chart_now.png", q.name, q.notes, q.rows, X.table(q.rows, names), names, X.M.FIGURES)
+        return self.root / "chart_now.png"
+
     def export(self, name: str, to: Path | None = None) -> Path:
         """Everything another person needs, in one folder: the table (CSV, picture), the chart, the settings, the figures of every run as CSV."""
         q = self.read(name)

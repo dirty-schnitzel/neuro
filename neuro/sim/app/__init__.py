@@ -6,9 +6,11 @@ START     python -m neuro sim                                       from the rep
           python -m neuro sim --bot --speed 4                       the bot plays, you watch
           Once before the first time, and after a game patch:       tools\\cwdata\\export_look.ps1 (its header has the command), then python -m neuro assets look
 NO WINDOW python -m neuro sim run FILE  |  compare A B             the bot's runs of a settings file, two settings compared, figures and tables (neuro sim run --help)
-PLAY      with the character's own keys, listed below; the arrows walk, climb (up at a rope), lie down (down) and drop through a floor (down + jump).
-          Esc: the menu - map, character, seed, player, speed, restart, quit (arrows and Enter; Esc again goes on). F11: the window larger. A click elsewhere pauses it, one into it goes on.
-          At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
+PLAY      with the character's own keys, listed below, or the ones you gave him on the menu's page Controls; the arrows walk, climb (up at a rope), lie down (down) and drop through a
+          floor (down + jump). F11: the window larger. A click elsewhere pauses it, one into it goes on. At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
+THE MENU  Esc, by keyboard or mouse: every map with a scene (type to search; each says what is not built on it), the character with his level, points, skills, gear, stars and potions, the mobs
+          and the spawning, the bot, the keys, experiments and their results, settings under a name. What is not as in the game is marked, and Backspace puts it back; it counts from the next
+          "New run" on. The changes are a copy: no file of profiles/ is ever written. A map that is played for the first time builds its pictures: a second or two.
 THE BOT   the player "the bot" is the project's own (the utility brain with its hands); it sees the world as through the capture card, late and with the name tag hidden at times. While it
           plays, left and right make it slower and faster, 0.25 to 16 times real time; the other keys do nothing. It plays the same run for the same seed at any speed.
 NOT HERE  the plain throw (only the skill on the attack key throws), other players, a mob's own attacks; nothing ever drops: there is no loot.
@@ -22,14 +24,24 @@ from pathlib import Path
 
 
 def _map(text: str) -> int:
-    """A map's id, or a part of the name of one that is offered."""
-    from ..draw.paint import map_name
-    from .menu import offered
-    maps = offered()["maps"]
-    hits = [m for m in maps if text == str(m)] or [m for m in maps if text.lower() in map_name(m).lower()]
+    """A map's id, or a part of its name: of several the first the menu lists is meant when only it is among the ones offered first."""
+    from .. import maps as M
+    named = [m for m in M.maps() if text.lower() in M.name(m).lower()]
+    hits = [m for m in M.maps() if text == str(m)] or [m for m in named if M.name(m).lower() == text.lower()] or [m for m in named if m in M.offered()["maps"]] or named
     if len(hits) != 1:
-        raise argparse.ArgumentTypeError(f"{text!r}: one of {', '.join(f'{map_name(m)} ({m})' for m in maps)}")
+        raise argparse.ArgumentTypeError(f"{text!r}: " + (f"{len(hits)} maps are called so: {', '.join(f'{M.name(m)} ({m})' for m in hits[:12])}{' ...' if len(hits) > 12 else ''}" if hits else
+                                                          "no map with a scene is called so (the menu's page Map searches them all)"))
     return hits[0]
+
+
+def _who(text: str) -> str:
+    from .. import maps as M
+    if text not in M.characters():
+        raise argparse.ArgumentTypeError(f"{text!r}: one of {', '.join(M.characters())}")
+    why = M.why_not(text) or M.no_picture(text)
+    if why:
+        raise argparse.ArgumentTypeError(why)
+    return text
 
 
 def _keys(who: str) -> str:
@@ -41,16 +53,19 @@ def _keys(who: str) -> str:
 
 
 def parser() -> argparse.ArgumentParser:
-    from .menu import SPEEDS, offered
+    from ..maps import offered
+    from .menu import SPEEDS
     who = offered()["characters"]
     ap = argparse.ArgumentParser(prog="python -m neuro sim", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                  epilog="keys, from profiles/<character>.toml:\n" + "\n".join(_keys(w) for w in who))
     ap.add_argument("--map", type=_map, default=None, help="the map: a part of its name, or its id")
-    ap.add_argument("--character", choices=who, default=who[0], help=f"default: {who[0]}")
+    ap.add_argument("--character", type=_who, default=who[0], help=f"a file of profiles/, star throwers only; default: {who[0]}")
     ap.add_argument("--seed", type=int, default=1, help="the same seed and the same keys give the same run")
+    ap.add_argument("--settings", type=Path, default=None, metavar="FILE", help="everything from a settings file (the menu saves such ones, every run's folder has one), instead of the three above")
     ap.add_argument("--bot", action="store_true", help="watch the bot play")
     ap.add_argument("--speed", type=float, choices=SPEEDS, default=1.0, metavar="X", help=f"with --bot: times real time, one of {', '.join(f'{v:g}' for v in SPEEDS)}")
-    ap.add_argument("--scale", type=float, default=1.0, help="the window's size: 1 = 1366 x 768, a pixel of the game a pixel of the screen")
+    ap.add_argument("--scale", type=float, choices=(1.0, 1.25, 1.5), default=None, metavar="X", help="the window's size, 1, 1.25 or 1.5: 1 = 1366 x 768, a pixel of the game a pixel of the "
+                    "screen; left out: as it was the last time")
     ap.add_argument("--log", type=Path, default=None, help="where the sessions' logs go")
     return ap
 
@@ -60,16 +75,32 @@ def main(argv=None) -> int:
     if argv[:1] in (["run"], ["compare"]):              # without a window: nothing of a picture is loaded
         from ..experiment import main as experiment
         return experiment(argv)
-    from .menu import offered
+    from ..maps import offered
     ap = parser()
     a = ap.parse_args(argv)
-    a.map = a.map or offered()["maps"][0]
     from ..draw import build
-    if not build.have(a.map):
-        ap.error("the pictures are not built yet: tools/cwdata/export_look.ps1, then python -m neuro assets look")
+    from ..settings import Settings
+    try:
+        s = Settings.load(a.settings) if a.settings else None
+    except (OSError, ValueError) as e:
+        ap.error(f"--settings {a.settings}: {e}")
+    if not build.have(s.map if s else a.map or offered()["maps"][0]):
+        from ...gamedata import EXPORT
+        try:
+            build.build_look(EXPORT, [s.map if s else a.map or offered()["maps"][0]])
+        except OSError as e:
+            ap.error(f"the pictures cannot be built: {e}")
     os.environ["QT_ENABLE_HIGHDPI_SCALING"] = "0"                               # one pixel of the picture = one of the screen, as the game's window
     from PySide6.QtWidgets import QApplication
     from . import window
+    from .session import settings_of
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    window.run(window.Window(a.map, a.character, a.seed, a.scale, a.log, who="the bot" if a.bot else "you", speed=a.speed), app)
+    s = s or settings_of(a.map or offered()["maps"][0], a.character, a.seed)
+    if a.bot and s.player.name != "brain":
+        s.player.name = "brain"
+    try:
+        win = window.Window(s, a.scale, a.log, speed=a.speed)
+    except ValueError as e:
+        ap.error(str(e))
+    window.run(win, app)
     return 0

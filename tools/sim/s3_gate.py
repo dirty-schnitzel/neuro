@@ -229,6 +229,9 @@ def watch(a) -> None:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     from PySide6.QtWidgets import QApplication
     app = QApplication([])
+    from neuro.sim.app.lab import Lab
+    from neuro.sim.app.prefs import Prefs
+    from neuro.sim.app.session import settings_of
     from neuro.sim.app.window import Window
     if hunting():
         sys.exit("a live run is on")
@@ -237,7 +240,8 @@ def watch(a) -> None:
     for cell in a.args or SP.CELLS:
         who, kw = SP.CELLS[cell]
         for speed in a.at:
-            win = Window(kw["map_id"], who.split("/")[-1].split("-")[0], 5, log=OUT / "play", beat=False, who="the bot", speed=speed)
+            win = Window(settings_of(kw["map_id"], who.split("/")[-1].split("-")[0], 5, "the bot"), log=OUT / "play", beat=False, speed=speed, lab=Lab(OUT / "bank" / "work" / "sim"),
+                         prefs=Prefs(OUT / "app.json"))
             cost, late, t0 = [], [], now()
             for i in range(a.pictures):
                 time.sleep(max(0.0, t0 + i / 60 - now()))

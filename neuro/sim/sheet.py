@@ -387,6 +387,11 @@ class Sheet:
                 out.append((R.whole(x * a.leaves * (s.critical_x if critical else 1.0)), critical))
         return tuple(out)
 
+    def star_span(self) -> tuple:
+        """The least and the most a star of the first stack takes, with no critical and before the mob's defence and level (`blows` draws between them)."""
+        s = self.stats
+        return tuple(R.whole(R.star_damage(self._share * self.stars[0].attack, self._w, s.luk, s.str + s.dex + 2 * s.power, base, stat)) for base, stat in ((0.8, self._m), (1.0, 1.0)))
+
     def punch(self, kind: int, r: random.Random) -> tuple:
         """A cast at a mob within our fist's reach (rules.PUNCH_PX): one blow of the claw itself, as the stars' are."""
         a, s = self.against(kind), self.stats

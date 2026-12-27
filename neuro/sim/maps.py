@@ -11,6 +11,7 @@ import functools
 import json
 from typing import NamedTuple
 
+from .rules import mob_speed
 from .settings import ASSETS, fills, mob_name
 from .sheet import DATA, Refused, Sheet
 
@@ -28,6 +29,7 @@ class Kind(NamedTuple):
     exp: int
     damage: int                         # what the client calls PADamage
     points: int                         # its spawn points on the map
+    speed: float                        # px/s; 0: it has no picture of walking and stands
 
 
 class Gap(NamedTuple):
@@ -143,7 +145,8 @@ def _gaps(q: dict) -> tuple:
 @functools.lru_cache(256)
 def about(map_id: int) -> About:
     q, f = _map(map_id), fills(map_id)
-    mobs = [Kind(k, mob_name(k), int(i.get("level") or 1), int(i.get("maxHP") or 1), int(i.get("exp") or 0), int(i.get("PADamage") or 0), n) for k, n in q["kinds"].items() for i in (_mob(k)["info"],)]
+    mobs = [Kind(k, mob_name(k), int(i.get("level") or 1), int(i.get("maxHP") or 1), int(i.get("exp") or 0), int(i.get("PADamage") or 0), n,
+                 mob_speed(i, "fly" in does) if does & {"fly", "move"} else 0.0) for k, n in q["kinds"].items() for i, does in ((_mob(k)["info"], _mob(k)["does"]),)]
     return About(map_id, name(map_id), street(map_id), tuple(sorted(mobs, key=lambda k: (k.level, k.id))), sum(q["kinds"].values()), next(iter(f)), f, _gaps(q))
 
 

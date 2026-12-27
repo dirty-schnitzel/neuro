@@ -1,6 +1,6 @@
 """ONE RUN IN THE WINDOW, played by hand or by the bot: its world, its pictures, its log. No window and no clock in it: whoever calls says when.
 
-    s = Session(map, character, seed, folder, who="you")
+    s = Session(settings_of(map, character, seed, "you"), folder)          or the menu's settings
     s.press(t, "space", True)       a key of the user's by its name -> did it mean anything (the bot's run takes none)
     s.picture(t) -> QImage          on to t; None: the world waits (the same moment again)
     s.release(t)                    every key he holds comes up (a pause)
@@ -17,6 +17,7 @@ THE LOG, <folder>/<date>_<time>_<character>_<map id>.jsonl, a JSON object a line
     {"say": [t, text]}              a line of the bot's own log
     {"error": ...}                  our body fell out of the map and was put back
     {"end": ...}                    the sums"""
+import dataclasses
 import json
 import math
 import time
@@ -50,6 +51,12 @@ def settings_of(map_id: int, character: str, seed: int, who: str = "you") -> Set
     return Settings(map_id, Character(character), seed=seed, again_s=DEAD_S, player=player)
 
 
+def looks(s: Settings) -> str:
+    """What the pictures of a run hang on: the map, the character and what he wears, throws and has learned."""
+    c = s.character
+    return repr((s.map, c.profile, {k: v for k, v in c.changes.items() if k in ("weapon", "gear", "stars", "skills")}))
+
+
 class Hand:
     """What the bot presses and says, for the log (players/brain.py's `record`)."""
     due = math.inf
@@ -73,18 +80,20 @@ class Hand:
 
 
 class Session:
-    def __init__(self, map_id: int, character: str, seed: int, folder: Path | None = None, like: "Session | None" = None, who: str = "you"):
-        """`like`: a session of the same map and character: its pictures are taken. `who`: "you" or "the bot"."""
-        s = settings_of(map_id, character, seed, who)
-        s.engine = commit()
-        self.w, self.panel, self.held, self.cost, self.who, self.bot = World(s), Panel(), {}, 0.0, who, None
+    def __init__(self, settings: Settings, folder: Path | None = None, like: "Session | None" = None, keys: dict | None = None):
+        """`settings`: `settings_of`'s, or the menu's; their player says who plays, at a death he starts again. `like`: another session: when it shows the same map and the same look, its pictures
+        are taken. `keys`: {key: role}, the user's own (prefs.py) instead of the profile's."""
+        s = dataclasses.replace(settings, again_s=DEAD_S, engine=commit())
+        self.who = who = "the bot" if s.player.name == "brain" else "you"
+        self.w, self.panel, self.held, self.cost, self.bot = World(s), Panel(), {}, 0.0, None
         eye = Eye(self.w)
         self.show = Show(self.w, eye)
-        self.art, self.painter = (like.art, like.painter) if like else self._pictures()
-        self.roles = roles(self.w.sheet.prof)
+        self.looks = looks(s)
+        self.art, self.painter = (like.art, like.painter) if like and like.looks == self.looks else self._pictures()
+        self.roles = keys if keys is not None and who == "you" else roles(self.w.sheet.prof)
         folder = folder or corpus_root() / "work" / "sim" / "play"
         folder.mkdir(parents=True, exist_ok=True)
-        stamp, n = f"{datetime.now():%Y%m%d_%H%M%S}_{character.replace('/', '-')}_{map_id}", 1
+        stamp, n = f"{datetime.now():%Y%m%d_%H%M%S}_{s.character.profile.replace('/', '-')}_{s.map}", 1
         while (file := folder / f"{stamp}{'' if n == 1 else f'_{n}'}.jsonl").exists():
             n += 1
         self.file, self.log = file, open(file, "w", encoding="utf-8", newline="\n")

@@ -729,7 +729,7 @@ class Setup:
 
 def told(q: dict) -> str:
     """An equip's numbers."""
-    return ", ".join(f"{q[k]:+} {n.removesuffix(', %')}{' %' if n.endswith('%') else ''}" for k, n in NUMBERS.items() if q.get(k)) or "no numbers"
+    return ", ".join(f"{q[k]:+}{' %' if n.endswith('%') else ''} {n.removesuffix(', %')}" for k, n in NUMBERS.items() if q.get(k)) or "no numbers"
 
 
 @functools.lru_cache(1)

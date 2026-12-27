@@ -408,11 +408,13 @@ def draw(pin: bool) -> None:
 
 def window(pin: bool) -> None:
     """(c): the window's own `step`, 60 a second in real time, its keys posted into its queue; every 20 s the menu is opened for 2 s and walked through."""
+    from neuro.sim.app.lab import Lab
+    from neuro.sim.app.prefs import Prefs
     from neuro.sim.app.window import Window
     from neuro.sim.players.keys import CODES
     r = begin(pin)
     for cell, (map_id, who) in MAPS.items():
-        win = Window(map_id, who, 5, log=OUT / "play", beat=False)
+        win = Window(settings_of(map_id, who, 5), log=OUT / "play", beat=False, lab=Lab(OUT / "bank" / "work" / "sim"), prefs=Prefs(OUT / "app.json"))
         keys = Keys({v: k for k, v in win.s.roles.items()}, 7)
 
         def post(name, down):
@@ -443,7 +445,7 @@ def window(pin: bool) -> None:
             win.step()
             cost.append(now() - b)
             waited.append(c - b)
-            menus += win.menu is not None
+            menus += win.shown
         e = win.s.w.events
         r[cell] = dict(all=ms(cost), keys_and_menu=ms(waited), over_12_ms=sum(v > 0.012 for v in cost), pictures_with_menu=menus, keys_posted=n, late=ms(late), seconds=round(now() - t0, 1),
                        casts=sum(x.what == "cast" for x in e), kills=win.s.show.kills, touches=sum(x.what == "touch" for x in e))

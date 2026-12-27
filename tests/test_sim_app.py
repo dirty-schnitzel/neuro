@@ -6,12 +6,13 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, Qt
-from PySide6.QtGui import QKeyEvent
+from PySide6.QtCore import QCoreApplication, QEvent, QPointF, Qt
+from PySide6.QtGui import QKeyEvent, QMouseEvent
 from PySide6.QtWidgets import QApplication
 
 from neuro import profile
@@ -25,12 +26,24 @@ HG2, LINE1, ANT4 = 10001011, 10003061, 10005063
 if not all(build.have(m) for m in (HG2, LINE1, ANT4)):
     pytest.skip("assets/look is not built (python -m neuro assets look)", allow_module_level=True)
 from neuro.sim.app import session as S
-from neuro.sim.app.menu import Menu, offered
+from neuro.sim.app.board import ROW, ROWS, X, Y
+from neuro.sim.app.lab import Lab
+from neuro.sim.app.prefs import Prefs
 from neuro.sim.app.window import Window
 from neuro.sim.draw.paint import MARK, bgr, played
+from neuro.sim.maps import offered
 from neuro.sim.players.keys import CODES, NAMES, roles
 
 QT = QApplication.instance() or QApplication([])
+
+
+def session(map_id, character, seed, folder, who="you", **kw):
+    return S.Session(S.settings_of(map_id, character, seed, who), folder, **kw)
+
+
+def window(map_id, character, seed, log, who="you", **kw):
+    """Its experiments and its own file lie beside the log."""
+    return Window(S.settings_of(map_id, character, seed, who), log=log, lab=Lab(log / "bank" / "work" / "sim"), prefs=Prefs(log / "own" / "app.json"), **kw)
 
 
 # ---- the keys ---------------------------------------------------------------------------------------------------------------
@@ -44,42 +57,6 @@ def test_each_character_is_played_with_the_keys_of_his_profile():
     assert roles(profile.load("Beeperz"))["space"] == "attack" and roles(profile.load("Beeperz"))["1"] == "buff:Haste"
 
 
-# ---- the menu ---------------------------------------------------------------------------------------------------------------
-def press(m, *names):
-    return [m.key(n) for n in names][-1]
-
-
-def test_the_menu_changes_a_copy_and_says_what_was_chosen():
-    m = Menu(LINE1, "Beeperz", 1)
-    assert [i.split(":")[0] for i in m.items()] == ["go on", "map", "character", "seed", "player", "speed", "restart with these", "quit"]
-    assert "Line 1 <Area 1>" in m.items()[1] and press(m, "down", "right") is None
-    assert "Ant Tunnel IV" in m.items()[1] and press(m, "down", "left") is None and "JenkinsJob2" in m.items()[2]
-    press(m, "down", "right", "right", "left")
-    assert m.chosen == (ANT4, "JenkinsJob2", 2, "you") and press(m, "down", "right") is None and m.chosen[3] == "the bot"
-    assert "the bot" in m.items()[4] and press(m, "down", "right", "right") is None and m.speed == 4.0 and "4 x" in m.items()[5]
-    assert press(m, "right", "right", "right") is None and m.speed == 16.0 and press(m, *["left"] * 9) is None and m.speed == 0.25 and "0.25 x" in m.items()[5]
-    assert press(m, "down", "enter") == "restart"
-    assert press(m, "down", "enter") == "quit" and press(m, "down", "enter") == "go on" == m.key("esc")
-    assert press(Menu(LINE1, "Beeperz", 0), *["up"] * 5, "left") is None
-    q = Menu(LINE1, "Beeperz", 0)
-    press(q, "down", "down", "down", "left")
-    assert q.chosen[2] == 0
-    press(q, "down", "down", "right")                                   # (the user's own play is in real time)
-    assert q.chosen[3] == "you" and q.speed == 1.0 and "1 x" in q.items()[5] and "bot" in q.items()[5]
-
-
-def test_every_map_and_character_can_be_chosen():
-    m, seen = Menu(LINE1, "Beeperz", 1), set()
-    for _ in range(3):
-        for _ in range(3):
-            m.at = 2
-            m.key("right")
-            seen.add(m.chosen[:2])
-        m.at = 1
-        m.key("right")
-    assert len(seen) == 9
-
-
 # ---- a session --------------------------------------------------------------------------------------------------------------
 def test_the_window_plays_with_what_the_user_judged_right():
     s = S.settings_of(LINE1, "Beeperz", 7)
@@ -91,7 +68,7 @@ def lines(f):
 
 
 def a_session(tmp_path, seconds=20.0, **kw):
-    s = S.Session(LINE1, "Beeperz", 3, tmp_path, **kw)
+    s = session(LINE1, "Beeperz", 3, tmp_path, **kw)
     ks = [(0.51234567891, "right", 1), (1.3, "space", 1), (3.7, "space", 0), (4.0, "1", 1), (4.1, "1", 0), (5.0, "shift", 1), (5.02, "space", 1), (5.1, "shift", 0), (9.0, "space", 0),
           (9.5, "right", 0), (10.0, "delete", 1), (10.1, "delete", 0), (11.0, "left", 1), (12.0, "space", 1)]
     for i in range(1, int(seconds * 60)):
@@ -120,7 +97,7 @@ def test_the_log_holds_the_run_so_that_it_can_be_played_again(tmp_path):
 
 
 def test_what_is_not_built_is_said_and_does_nothing(tmp_path):
-    s = S.Session(LINE1, "Beeperz", 3, tmp_path)
+    s = session(LINE1, "Beeperz", 3, tmp_path)
     s.picture(0.5)
     n = len(s.w.events)
     for k, word in (("z", "drops"), ("c", "plain throw")):
@@ -131,7 +108,7 @@ def test_what_is_not_built_is_said_and_does_nothing(tmp_path):
     s.press(2.0, "4", True), s.press(2.1, "4", False), s.picture(2.2), s.picture(2.6)                       # (Dark Sight is)
     assert s.w.hidden and s.picture(3.0) is not None
     s.close()
-    s = S.Session(HG2, "Neuralz", 3, tmp_path)
+    s = session(HG2, "Neuralz", 3, tmp_path)
     k = next(k for k, r in s.roles.items() if r == "buff:Nimble Feet")
     s.press(0.6, k, True), s.press(0.7, k, False), s.picture(2.5), s.press(2.5, k, True)
     assert "Nimble Feet" in s.panel.said[0] and "cooldown" in s.panel.said[0]
@@ -139,7 +116,7 @@ def test_what_is_not_built_is_said_and_does_nothing(tmp_path):
 
 
 def test_a_pause_lets_every_key_go(tmp_path):
-    s = S.Session(LINE1, "Beeperz", 3, tmp_path)
+    s = session(LINE1, "Beeperz", 3, tmp_path)
     s.press(0.5, "right", True), s.press(0.6, "space", True)
     s.release(1.0)
     assert not s.held and not s.w.down
@@ -149,7 +126,7 @@ def test_a_pause_lets_every_key_go(tmp_path):
 
 def test_a_body_that_fell_out_of_the_map_is_put_back(tmp_path):
     from neuro.nav.body import AIR
-    s = S.Session(LINE1, "Beeperz", 3, tmp_path)
+    s = session(LINE1, "Beeperz", 3, tmp_path)
     s.w.body.put(AIR, s.w.map.graph.bounds["left"] - 9000.0, 4990.0, 0.0, 600.0)
     s.picture(1.0)
     f = s.w.map.terrain.floors[s.w.start]
@@ -162,7 +139,7 @@ def test_a_body_that_fell_out_of_the_map_is_put_back(tmp_path):
 # ---- the window -------------------------------------------------------------------------------------------------------------
 @pytest.fixture
 def win(tmp_path):
-    w = Window(LINE1, "Beeperz", 3, log=tmp_path, beat=False)
+    w = window(LINE1, "Beeperz", 3, log=tmp_path, beat=False)
     w.warn = False
     yield w
     w.close()
@@ -208,41 +185,218 @@ def test_escape_opens_the_menu_and_the_world_waits(win):
     for _ in range(3):
         on(win, 0.0)
         win.step()
-    assert win.menu is not None and win.s.w.t == t and not win.s.held
+    assert win.shown and win.s.w.t == t and not win.s.held
     a = bgr(win.picture)
     tap(win, "down")
     win.step()
     assert (bgr(win.picture) != a).any()                                # (the marked line moved)
     tap(win, "esc")
     win.step()
-    assert win.menu is None and win.s.w.t >= t and win.s.w.t < t + 1.0
+    assert not win.shown and win.s.w.t >= t and win.s.w.t < t + 1.0
 
 
-def test_every_row_of_the_menu_stands_on_its_plate(win):
-    on(win, 0.1)
-    tap(win, "esc", "down")
-    win.step()
-    px, n = bgr(win.picture), len(win.menu.items())
-    plate = [tuple(px[220 + 14 + 41 * i + 20, 683 + s * 215]) for i in range(n) for s in (-1, 1)]
-    assert n == 8 and plate.count((38, 30, 28)) == 2 * n - 2 and plate[2] == (150, 90, 60)
+def to(w, text):
+    """The menu's mark on the row that begins so, by keys."""
+    tap(w, "home")
+    for _ in range(200):
+        if w.menu.row().text.startswith(text):
+            return
+        tap(w, "down")
+    raise AssertionError(f"no row {text!r} on {w.menu.page}: {[r.text for r in w.menu.rows()]}")
 
 
-def test_the_menu_starts_another_map_and_character_and_quits(win, tmp_path):
+def click(w, x, y):
+    """The left button at a place of the picture, into this process's own queue."""
+    for kind in (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonRelease):
+        at = QPointF(x * w.scale, y * w.scale)
+        QCoreApplication.postEvent(w, QMouseEvent(kind, at, at, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+    QCoreApplication.sendPostedEvents(w)
+
+
+def test_the_menu_starts_another_map_and_character_and_quits(win):
     on(win, 1.0)
     first = win.s
-    tap(win, "esc", "down", "right", "down", "right", "down", "right", "right", "down", "down", "down", "enter")
+    tap(win, "esc"), to(win, "map"), tap(win, "enter", *"ant", "space", *"tunnel", "space", *"iv")
+    assert win.menu.page == "map" and win.menu.list.items[win.menu.list.at].text == "Ant Tunnel IV"
+    tap(win, "enter")
+    assert win.menu.page == "play" and win.menu.waiting() and win.s is first
+    to(win, "character"), tap(win, "enter", *"neuralz", "enter"), to(win, "seed"), tap(win, "right", "right"), to(win, "New run"), tap(win, "enter")
     on(win, 0.1)
     s = win.s
-    assert s is not first and (s.w.settings.map, s.w.settings.character.profile, s.w.seed) == (ANT4, "Neuralz", 5) and win.menu is None
+    assert s is not first and (s.w.settings.map, s.w.settings.character.profile, s.w.seed) == (ANT4, "Neuralz", 5) and not win.shown
     assert "SIMULATION" in win.windowTitle() and "Neuralz" in win.windowTitle() and "Ant Tunnel IV" in win.windowTitle()
     assert "end" in lines(first.file)[-1] and s.w.t < 1.0
     art = s.art
-    tap(win, "esc", *["down"] * 6, "enter")                             # the same again: from its start, the pictures kept
+    tap(win, "esc"), to(win, "New run"), tap(win, "enter")              # the same again: from its start, the pictures kept
     on(win, 0.1)
     assert win.s is not s and win.s.art is art and win.s.w.seed == 5
-    tap(win, "esc", *["down"] * 7, "enter")
+    tap(win, "esc"), to(win, "Quit"), tap(win, "enter")
     assert win.s is None and not win.isVisible()
     win.step()                                                          # (a beat still on its way)
+
+
+def test_a_changed_character_is_played_and_drawn_in_his_new_gear(win):
+    on(win, 0.2)
+    art = win.s.art
+    win.show_menu("character")
+    to(win, "level"), tap(win, *"50", "enter")
+    assert win.menu.q.sheet.hp > win.s.w.hp_max and win.s.w.hp_max == 1232
+    to(win, "weapon"), tap(win, "enter", "enter", *"meba", "enter", "esc", *["tab"] * 7)
+    assert win.menu.page == "play"
+    to(win, "New run"), tap(win, "enter")
+    on(win, 0.1)
+    w = win.s.w
+    assert w.level == 50 and w.sheet.prof.weapon == "Meba" and win.s.art is not art and w.settings.changed() == ["character.level: 50", "character.weapon: Meba"]
+
+
+def test_the_mouse_does_what_the_keys_do(win):
+    """A page, a value's arrows, what puts it back; at another size of the window too."""
+    on(win, 0.1)
+    for scale in (1.0, 1.25):
+        win.resize_to(scale)
+        win.show_menu("play")
+        win.step()
+        at = lambda what, i: next((X + r.center().x(), Y + r.center().y()) for r, w, j in win.board.hits if (w, j) == (what, i))        # noqa: E731
+        click(win, *at("page", "environment"))
+        win.step()
+        i = next(i for i, r in enumerate(win.menu.rows()) if r.text == "speed of all mobs")
+        click(win, *at("more", i)), win.step(), click(win, *at("more", i)), win.step()
+        assert win.menu.q.s.mobs.every.speed == 1.2 and win.menu.at["environment"] == i
+        click(win, *at("less", i)), win.step()
+        assert win.menu.q.s.mobs.every.speed == 1.1
+        click(win, *at("undo", i)), win.step()
+        assert win.menu.q.changed() == []
+        click(win, *at("page", "map")), win.step(), click(win, *at("item", 1)), win.step()
+        assert win.menu.page == "map" and win.menu.list.at == 1 and win.menu.q.s.map == LINE1
+        click(win, *at("key", "esc"))
+        assert not win.shown
+    click(win, 700, 300)
+    assert win.menu.q.s.map == LINE1 and not win.shown                  # (nothing lies there while he plays)
+
+
+def test_the_marked_row_is_seen_marked_and_a_change_beside_what_it_is_in_the_game(win):
+    win.show_menu("environment")
+    win.step()
+    was = bgr(win.picture)
+    i = win.menu.at["environment"]
+    y = Y + ROWS.y() + ROW * i + 4
+    assert tuple(was[y, X + ROWS.x() + 1]) == (0, 219, 255)             # the yellow stroke
+    tap(win, "right"), win.step()
+    assert (bgr(win.picture)[y:y + 16, X + ROWS.right() - 100:X + ROWS.right() - 4] != was[y:y + 16, X + ROWS.right() - 100:X + ROWS.right() - 4]).any()
+
+
+def test_the_keys_given_in_the_menu_are_the_ones_that_play(win, tmp_path):
+    win.show_menu("controls")
+    to(win, "jump"), tap(win, "enter", "x", "esc")
+    on(win, 0.5)
+    tap(win, "x")
+    on(win, 0.3)
+    assert any(k[1] == "jump" for k in win.s.w.log.ev) and "x" in (tmp_path / "own" / "app.json").read_text(encoding="utf-8")
+    n = len(win.s.w.log.ev)
+    tap(win, "shift")
+    assert len(win.s.w.log.ev) == n
+
+
+def test_the_command_for_missing_pictures_is_copied(win):
+    from PySide6.QtGui import QGuiApplication
+    win.menu.command = lambda: "do this"
+    win.show_menu("character")
+    QCoreApplication.postEvent(win, QKeyEvent(QEvent.Type.KeyPress, 0, Qt.KeyboardModifier.ControlModifier, 0, CODES["c"], 0, "", False))
+    QCoreApplication.sendPostedEvents(win)
+    assert QGuiApplication.clipboard().text() == "do this" and win.menu.typing is None
+
+
+def test_a_map_played_for_the_first_time_gets_its_pictures_first(win, monkeypatch):
+    """While they are built the menu says so and takes no key; then it plays."""
+    from neuro.sim.app import window as W
+    there, made = {LINE1}, []
+    monkeypatch.setattr(W.build, "have", lambda m: m in there)
+
+    class Slow:
+        def __init__(self, m):
+            self.map, self.n = m, 0
+            made.append(m)
+
+        def done(self):
+            self.n += 1
+            if self.n > 3:
+                there.add(self.map)
+            return "" if self.n > 3 else None
+    monkeypatch.setattr(W, "Builder", Slow)
+    first = win.s
+    win.show_menu()
+    win.menu.q.choose_map(HG2)
+    to(win, "New run"), tap(win, "enter"), win.step()
+    assert "Henesys" in win.menu.waits and win.shown and win.s is first
+    tap(win, "tab", "esc")
+    assert win.menu.page == "play" and win.shown
+    for _ in range(4):
+        win.step()
+    assert made == [HG2] and win.s.w.settings.map == HG2 and not win.shown and win.menu.waits == ""
+
+
+def test_pictures_that_cannot_be_built_are_said_and_the_old_run_stays(win, monkeypatch):
+    from neuro.sim.app import window as W
+    monkeypatch.setattr(W.build, "have", lambda m: False)
+    win.show_menu()
+    win.menu.q.choose_map(HG2)
+    b = W.Builder.__new__(W.Builder)
+    b.map, b.p = HG2, subprocess.Popen([sys.executable, "-c", "print('the export is missing')"], stdout=subprocess.PIPE, text=True)
+    b.p.wait()
+    win.builder, first = b, win.s
+    win.step()
+    assert "the export is missing" in win.menu.said and win.s is first and win.shown and win.builder is None
+
+
+def test_a_character_nobody_has_seen_is_not_played_in_the_window(win):
+    win.show_menu()
+    assert win.menu.q.choose_character("recorded/Neuralz-2026-12-19") is None
+    first = win.s
+    to(win, "New run"), tap(win, "enter")
+    assert win.s is first and win.shown and "how recorded/Neuralz" in win.menu.said
+
+
+def test_an_experiment_runs_beside_the_play_and_its_result_is_shown(win):
+    from neuro.sim.experiment import live_hunt
+    if live_hunt():
+        pytest.skip("a live hunt is on")
+    win.show_menu("experiment")
+    to(win, "runs of each"), tap(win, *"2", "enter"), to(win, "a run lasts"), tap(win, *"10", "enter"), to(win, "programs"), tap(win, *"2", "enter"), to(win, "name"), tap(win, *"try", "enter")
+    to(win, "Start"), tap(win, "enter")
+    assert "Started: try" in win.menu.said and win.lab.busy
+    tap(win, "esc")
+    said = set()
+    t = time.monotonic()
+    while win.lab.p is not None and time.monotonic() - t < 90:
+        on(win, 0.02), time.sleep(0.05)
+        said.add(win.said)
+    assert "experiment 0 of 2" in said and "is done" in win.s.panel.said[0] and win.goes == ""
+    win.show_menu("results")
+    to(win, "try"), tap(win, "enter"), win.step()
+    table = bgr(win.picture)
+    tap(win, "right"), win.step()
+    assert win.menu.where == ("result", "try") and win.menu.result.whole and (bgr(win.picture) != table).any()
+    tap(win, "esc", "esc")
+    assert not win.shown
+
+
+def test_no_profile_is_ever_written(win):
+    """After changes on every page, and a session of each character, by hand and by the bot."""
+    files = lambda: {str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in (REPO / "profiles").rglob("*") if f.is_file()}  # noqa: E731
+    was = files()
+    for who in ("neuralz", "jenkinsjob2", "beeperz"):
+        for i, player in ((0, "the bot"), (1, "you")):
+            tap(win, "esc") if not win.shown else None
+            win.menu.go("play")
+            to(win, "character"), tap(win, "enter", *who, "enter"), to(win, "who plays"), tap(win, "right")
+            win.menu.go("character")
+            to(win, "level"), tap(win, "right"), to(win, "LUK"), tap(win, "left"), to(win, "shoes"), tap(win, "enter", "down", "down", "right", "esc")
+            win.menu.go("play")
+            assert len(win.menu.q.s.changed()) == 3
+            to(win, "New run"), tap(win, "enter")
+            on(win, 0.3)
+            assert win.s.who == player and win.s.w.settings.character.profile.lower() == who and not win.shown
+    assert files() == was and len(was) > 8
 
 
 def test_a_click_elsewhere_pauses_it(win):
@@ -270,7 +424,10 @@ def test_simulation_stands_in_every_picture_the_window_shows(win):
     def look():
         win.step()
         seen.append((bgr(win.picture)[y:y + h, x:x + w] == mark).all())
-    look(), tap(win, "esc"), look(), tap(win, "esc"), win.focusOutEvent(None), look(), win.focusInEvent(None)
+    look(), tap(win, "esc"), look()
+    for _ in range(9):                                                  # (every page of the menu)
+        tap(win, "tab"), look()
+    tap(win, "esc"), win.focusOutEvent(None), look(), win.focusInEvent(None)
     win.warn = True
     look()
     win.s.w.hp = 0
@@ -279,7 +436,7 @@ def test_simulation_stands_in_every_picture_the_window_shows(win):
     for _ in range(20):
         on(win, 0.3)
         look()
-    assert len(seen) == 25 and all(seen)
+    assert len(seen) == 34 and all(seen)
 
 
 def test_the_warning_reads_windows_setting_and_changes_nothing():
@@ -295,27 +452,10 @@ def test_the_warning_reads_windows_setting_and_changes_nothing():
     assert sticky_shortcut() == bool(was & 4) and flags() == was
 
 
-def test_no_profile_is_ever_written(win):
-    """After every item of the menu, and a session of each character."""
-    files = lambda: {str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in (REPO / "profiles").rglob("*") if f.is_file()}  # noqa: E731
-    was = files()
-    for i in range(3):
-        on(win, 0.3)
-        tap(win, "esc", "down", "right", "left", "right", "down", "right", "down", "right", "left", "right", "down", "right", "down", "right", "down", "enter")
-        on(win, 0.3)
-        assert win.s.bot is not None
-        tap(win, "esc", *["down"] * 4, "left", "down", "down", "enter")
-        on(win, 0.3)
-        assert win.s.bot is None
-    tap(win, "esc", "enter")
-    tap(win, "esc", *["down"] * 7, "enter")
-    assert files() == was and len(was) > 8
-
-
 # ---- the bot watched --------------------------------------------------------------------------------------------------------
 @pytest.fixture
 def bot(tmp_path):
-    w = Window(HG2, "Neuralz", 6, log=tmp_path, beat=False, who="the bot")
+    w = window(HG2, "Neuralz", 6, log=tmp_path, beat=False, who="the bot")
     w.warn = False
     yield w
     w.close()
@@ -354,7 +494,7 @@ def test_it_is_watched_at_a_quarter_to_sixteen_times(bot, monkeypatch):
     bot.pause(True)
     t = bot.time()
     clock[0] += 5.0
-    tap(bot, "esc"), tap(bot, *["down"] * 5, "right", "right", "esc")   # the menu's speed, from "go on" on
+    tap(bot, "esc"), tap(bot, *["down"] * 3, "right", "right", "esc")   # the menu's speed, from "go on" on
     assert bot.speed == 1.0 and bot.time() == pytest.approx(t) and bot.stopped is None
 
 
@@ -429,7 +569,7 @@ def test_simulation_stands_in_every_picture_of_the_bot(bot):
 def test_the_bot_casts_his_buffs_and_the_picture_does_not_wait_for_his_new_links(tmp_path):
     """Haste makes new links between the floors due: they are built before the first picture."""
     from neuro.sim.players.brain import Tables
-    w = Window(LINE1, "Beeperz", 3, log=tmp_path, beat=False, who="the bot")
+    w = window(LINE1, "Beeperz", 3, log=tmp_path, beat=False, who="the bot")
     try:
         n = len(Tables.built)
         for _ in range(400):

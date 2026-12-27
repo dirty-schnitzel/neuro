@@ -10,7 +10,7 @@ are left out, full ones copied."""
 import json
 
 import numpy as np
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QImage, QPainter
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QGuiApplication, QImage, QPainter
 
 from ..rules import exp_to_next
 from ..world import ASSETS
@@ -113,7 +113,24 @@ def map_name(map_id: int) -> str:
 
 def played(s, seed: int) -> str:
     """Who plays whom, where: the plate under the mark."""
-    return f"{s.character.profile}{', the bot' if s.player.name == 'brain' else ''}, {map_name(s.map)}, seed {seed}"
+    return f"{s.character.profile}{', the bot' if s.player.name == 'brain' else ''}, {map_name(s.map)}, seed {seed}{'' if s.start is None else f', from floor {s.start}'}"
+
+
+def changes(s) -> list:
+    """What is not the real game's, as lines that fit the plate: [(text, does a change begin with it)]. More than the picture has room for: the last line says how many."""
+    fm, out = QFontMetrics(font(13)), []
+    for text in s.changed():
+        line, first = "", True
+        for word in text.split(" "):
+            t = f"{line} {word}" if line else word
+            if line and fm.horizontalAdvance(t) > CHANGED[2] - 28:
+                out.append((line, first))
+                line, first = word, False
+            else:
+                line = t
+        out.append((line, first))
+    most = (PANEL[1] - CHANGED[1]) // CHANGED[3]
+    return out if len(out) <= most else [*out[:most - 1], (f"... and {len(out) - most + 1} lines more: Esc, the page Play", True)]
 
 
 def lines(show: Show) -> list:
@@ -138,7 +155,7 @@ class Panel:
         t, w = show.t, show.w
         if self.of is not show:
             s = w.settings
-            self.fixed = [(plate(CHANGED[2:], [(8, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3]) for i, line in enumerate(s.changed())]
+            self.fixed = [(plate(CHANGED[2:], [(8 if first else 20, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3]) for i, (line, first) in enumerate(changes(s))]
             self.fixed.append((plate(PLAYED[2:], [(8, 15, played(s, w.seed), GREY)], 13), *PLAYED[:2]))
             self.of, self.at = show, -9.0
         if not 0 <= t - self.at < self.EVERY_S:

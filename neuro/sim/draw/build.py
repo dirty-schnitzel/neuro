@@ -1,6 +1,7 @@
 """assets/look: what the picture needs of the client's files and nothing else in the repo holds. Not in git, like assets/scene.
 
-    python -m neuro assets look [MAP ...]        after tools/cwdata/export.ps1 and export_look.ps1; the maps: neuro/sim/data/offer.json's
+    python -m neuro assets look [MAP ...]        after tools/cwdata/export.ps1 and export_look.ps1; the maps: neuro/sim/data/offer.json's (--all: every map with a scene, 200 s and 470 MB;
+                                                 --parts: none, only the characters' parts). The app builds a map by itself when it is played for the first time
 
     parts/              characters, stars, skills, numbers as export_look.ps1 wrote them (its header says how)
     maps/<id>/          layers.json: x0, y0, w, h (as the scene model's); layers: [[layer, items]], an item ["c", [file, x, y]] = still scenery, a premultiplied picture cut to
@@ -84,7 +85,8 @@ def build_map(map_id: int, export: Path, parts, out: Path) -> int:
     img = load_xml(next((export / "Map").glob(f"Map?/{map_id:09d}.img.xml")))
     meta = json.loads((S.ROOT / str(map_id) / "scene.json").read_text(encoding="utf-8"))
     m = json.loads((ASSETS / "maps" / str(map_id) / "map.json").read_text(encoding="utf-8"))
-    d, box, layers, n = out / "maps" / str(map_id), tuple(meta[k] for k in ("x0", "y0", "w", "h")), [], 0
+    there, box, layers, n = out / "maps" / str(map_id), tuple(meta[k] for k in ("x0", "y0", "w", "h")), [], 0
+    d = there.with_name(f"{map_id}.new")                        # (in its place only when it is whole)
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir(parents=True)
     for layer in range(8):
@@ -106,6 +108,8 @@ def build_map(map_id: int, export: Path, parts, out: Path) -> int:
             layers.append([layer, items])
     r = dict(zip(("x0", "y0", "w", "h"), box), layers=layers, portals=[[p["x"], p["y"]] for p in m.get("portals") or [] if p["type"] == VISIBLE_PORTAL])
     (d / "layers.json").write_text(json.dumps(r), encoding="utf-8")
+    shutil.rmtree(there, ignore_errors=True)
+    d.rename(there)
     return n
 
 
@@ -124,19 +128,27 @@ def build_portal(export: Path, out: Path) -> int:
     return len(frames)
 
 
+def _parts(export: Path, out: Path, log) -> None:
+    """Characters, stars, skills, numbers and the portal, taken over when the export has others than are there. Files are only added or written over: a window may be reading them."""
+    src, mark = export / "Look" / "export.json", out / "parts" / "export.json"
+    if not src.exists():
+        raise FileNotFoundError(f"{export / 'Look'} missing: run tools/cwdata/export_look.ps1 first (its header has the command)")
+    if mark.exists() and mark.read_bytes() == src.read_bytes():
+        return
+    shutil.copytree(export / "Look", out / "parts", dirs_exist_ok=True, ignore=shutil.ignore_patterns("export.json"))
+    log(f"parts: {sum(1 for _ in (out / 'parts').rglob('*.png'))} pictures; portal: {build_portal(export, out)}")
+    shutil.copyfile(src, mark)                                  # (last: they are all there)
+
+
 def build_look(export: Path, map_ids=None, out: Path = LOOK, log=print) -> int:
-    """-> how many maps."""
+    """-> how many maps. `map_ids`: None: data/offer.json's; []: none, only the parts."""
     from ...gamedata import load_xml
     export, out = Path(export), Path(out)
-    if not (export / "Look" / "export.json").exists():
-        raise FileNotFoundError(f"{export / 'Look'} missing: run tools/cwdata/export_look.ps1 first (its header has the command)")
-    map_ids = list(map_ids or json.loads((DATA / "offer.json").read_text(encoding="utf-8"))["maps"])
+    map_ids = list(json.loads((DATA / "offer.json").read_text(encoding="utf-8"))["maps"] if map_ids is None else map_ids)
     lacking = [m for m in map_ids if not (S.ROOT / str(m) / "scene.json").exists()]
     if lacking:
         raise FileNotFoundError(f"no scene model of map {', '.join(map(str, lacking))}: python -m neuro assets scene")
-    shutil.rmtree(out / "parts", ignore_errors=True)
-    shutil.copytree(export / "Look", out / "parts")
-    log(f"parts: {sum(1 for _ in (out / 'parts').rglob('*.png'))} pictures; portal: {build_portal(export, out)}")
+    _parts(export, out, log)
     parts = S._Parts(export, load_xml)
     for m in map_ids:
         log(f"map {m}: {build_map(int(m), export, parts, out)} pieces of scenery")

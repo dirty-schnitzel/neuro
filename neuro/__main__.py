@@ -280,7 +280,9 @@ def main(argv=None) -> int:
                    "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1). look: "
                    "the simulator's pictures -> assets/look (not in git; after tools/cwdata/export_look.ps1)")
     s.add_argument("maps", type=int, nargs="*", help="scene, look: these map ids (default: every map with mob spawns; "
-                   "look: the ones `neuro sim` offers)")
+                   "look: the first ones `neuro sim` offers)")
+    s.add_argument("--all", action="store_true", help="look: every map with a scene (about 3.5 minutes, 470 MB)")
+    s.add_argument("--parts", action="store_true", help="look: no map, only what the characters are put together from")
     s.add_argument("--export", type=Path, default=None, help="the export folder (default: export.ps1's)")
     a = ap.parse_args(argv)
     if a.cmd == "forward":
@@ -410,7 +412,8 @@ def main(argv=None) -> int:
             return 0
         if a.action == "look":
             from .sim.draw.build import build_look
-            print(f"{build_look(a.export or EXPORT, a.maps or None)} maps drawn")
+            from .sim.maps import maps as every
+            print(f"{build_look(a.export or EXPORT, [] if a.parts else every() if a.all else a.maps or None)} maps drawn")
             return 0
         build(a.export or EXPORT)
         return 0
