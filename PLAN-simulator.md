@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 16:10
-- **Now:** step 10 (the training interface) running; the hits on the Swamp under review; the validity gate met but for the sitting's row; steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** step 10's executor (Opus, medium) and the hits' review (read only), both the manager's subagents, since 2026-12-27
+- **Updated:** 2026-12-27 16:38
+- **Now:** step 10 (the training interface) running; the validity gate met but for the sitting's row; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** step 10's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** what the hits' review brings (a repair, if a cause is found), then the sitting ("Session prompts")
+- **Next:** the repair 7d (the throw's side, one-way joints, mobs behind grass; Opus, high), then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 9, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
 <!-- /status -->
@@ -442,8 +442,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **15 of the 20 figures inside the runs' 5-95 %. Outside:** casts a kill 2.38 against 2.25; casts that hit nothing 16.1 against 12.5 %, of them with no mob in the box 8.2 against 5.8; failed moves 2.9 against 0.5 in 10 minutes; hits 2.95 against 4.25 a minute (the pet's Meat hides hits
   from the live reading: PLAN-movement, MV-4b part 2). The simulated bot still wastes a little less than the real one.
 
-- **Under review since 2026-12-27 (asked by PLAN-movement's manager, who gives the user's words: "I feel like something is missing, numbers should be closer"):** the simulated bot is hit about 4.3 times a minute on the Swamp, the live one 3.0 to 3.4; on HHG2 (hunt a) 3.5 against 2.4. An agent classes the
-  contacts of both sides by situation and kind (`s7\swamp_hits\`). Until it is answered the simulator is no judge of a bot tuned to be hit less.
+- **Why the simulated bot is hit oftener, reviewed 2026-12-27** (asked by PLAN-movement's manager, who gives the user's words: "I feel like something is missing, numbers should be closer"; `docs/plans/simulator/step-7-swamp-hits.md`, pictures `s7\swamp_hits\telling12.png`):
+  - The gap on the Swamp is 3.54 hits a minute live against 4.31, not 2.95 (the bot's log misses some). It is in the contacts (5.09 against 6.15 a minute, MISSes read by eye), not in how many hurt (69.5 against 70.2 %) nor in the damage (172 HP both).
+  - One hunt does not prove it (z -1.8); five hunts together suggest it: 190 live hits against 235 (-19 %, z -2.3). HHG2 has it, Line 1 has not.
+  - Where it comes from: about 16 % fewer mobs within 60 px of the live bot, so fewer landings beside a survivor; once there, both are touched equally often. **Why fewer mobs are near him is not found.** Ruled out with numbers: the contact rule, the safe time, the boxes, the mobs' walking,
+    a Ligator's hold, the late picture.
+  - **Two faults of the engine found, repair "7d" after step 10 (Opus, high):** a hit throws us against our way relative to the mob, not away from its middle (ten tapes 182 of 219 right against 156, the live hunt 60 of 65 against 43); mobs cross one-way joints between floors (`docs/game_rules.md` C3: 70 crossings seen,
+    none back; the engine none). They do not bring the hits down (+6 +- 4 % together); they go in because the footage shows them. With it is looked into what the review left: mobs behind the grass, which the simulated bot sees and the live one does not.
+  - **For tuning the bot:** the simulator may rank changes that avoid landing beside a mob that lives; its absolute number of hits stands about a fifth too high, and what it saves on ways down and on ropes is not to be believed yet.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
