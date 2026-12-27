@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 11:48
+- **Updated:** 2026-12-27 11:55
 - **Now:** step 7 (the exam) read: the validity gate NOT met (Line 1's live hunt; the user decides); the repair 7b running; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** 1. a quiet map for Beeperz instead of Line 1, named before the hunt; the hunt on 2026-12-28 or later ("on Sundays there are more players"); an agent looks for footage that can stand in ("Step 7")
-- **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
+- **Waiting on the user:** 1. Beeperz's hunt on The Murky Swamp II (20 minutes, the end of PLAN-movement's MV-4b) takes Line 1's place in the validity gate: OK? Recommended: yes; the word before it starts, for the forecast ("Step 7")
+- **Blocked by:** the validity gate's second row: PLAN-movement's MV-4b (its Swamp hunt); step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 10 (Opus, medium), then the sitting ("Session prompts")
+- **Next:** 7c (the Swamp's two tapes; Opus, medium), step 10 (Opus, medium), then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 6, 5b, 8 and 9 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
 <!-- /status -->
@@ -418,6 +418,11 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Beeperz's row, the user's answers** (2026-12-27): "It's impossible to find 20 minutes empty in Line 1, there will always be other players"; the others' kills given to the exam as an input: "No, leave other players kills" - not done, not proposed again. "Maybe I can provide another
   map, for a shorter period than 20M without players?" - **open: which map.** What it needs (the manager): at least 10 minutes in one piece (the simulator's own scatter of the EXP an hour: 8 % at 3 minutes, 6 % at 10, so +-12 % for one hunt), better two of 10 on one map
   (+-9 %); known beforehand, so that the forecast is written first; nothing the simulator lacks on it (`maps.py`); a minimap that does not scroll sideways. Beeperz's Line 1 hunt stays as read, not as a pass.
+- **Footage in place of it** (the user, 2026-12-27: "Is there another recording available in our corpus without or with very little players that can be used instead? verify with an agent"; `docs/plans/simulator/step-7-quiet-footage.md`): for the whole no finished hunt can stand in.
+  **The hunt to come does it: Beeperz on The Murky Swamp II, 20 minutes, agreed for the end of PLAN-movement's MV-4b.** The simulator lacks nothing there (fill 16); on two evenings others killed 0.3-0.6 mobs a minute (Line 1's hunt 6.5). The forecast is written with MV-4b's last commit
+  BEFORE the hunt; the others are counted after it by the same rule. **For the parts:** the user's own recordings there, K3 (30.8 min, 0.33 a minute) and CF (21.8 min), become two more tapes of the exam (job "7c", after 7b; K3 was one of those the hops and the following were measured on).
+- **How the Ant Tunnel IV hunts of 2026-12-27 are read, written before anybody of this plan opened them** (others killed 3 to 10 mobs a minute there): judged are only the figures other players hardly move: casts a kill, casts that hit nothing, no mob in the box, failed moves, already
+  walking at the last kill, still there 1 s later, pauses, each in or out of the runs' 5-95 %. EXP and kills an hour are reported beside the others' count and prove nothing either way.
 - **The forecasts of 2026-12-26 (today's simulator), read as written:** Neuralz -2.1 %, right; Beeperz -27.9 %, wrong.
 - **Open:** the user's 15 minutes (the sitting). **Step 7 holds up only step 11.**
 
