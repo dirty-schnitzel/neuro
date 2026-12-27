@@ -519,7 +519,7 @@ class Combat(Goal):
         return px[self.hz.rng.randrange(len(px))] if self.hz.jitter > 0 else px[len(px) // 2]
 
     def _draw_u(self) -> float:
-        return self.hz.rng.random() if self.hz.jitter > 0 else 0.5
+        return self.hz.rng.random() if self.cfg.back_off and self.hz.jitter > 0 else 0.5      # (off: no draw, so every other one stays as it was)
 
     def reset(self) -> None:
         """After a pause: nothing is waited for, nothing of ours is down."""

@@ -1605,6 +1605,9 @@ def test_with_a_shot_on_offer_a_mob_beyond_the_backing_offs_end_does_not_forbid_
 
 def test_which_of_the_users_lengths_is_drawn_once_a_step():
     c, look, f = rig(style=combat_style(back=OWN_BACK), hz=on(3))
+    was = c.hz.rng.getstate()
+    assert c._draw_u() == 0.5 and c.hz.rng.getstate() == was            # (off: no draw is taken from the hand's)
+    c.cfg.back_off = True
     seen = set()
     for n in range(40):
         s = see(look, 1.0 + n, [a_mob(1, 1035.0)])
