@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 14:35
-- **Now:** the repair 7b running; the forecast of Beeperz's Swamp hunt WRITTEN and committed 2026-12-27 14:35, the hunt may start (step 7's gate, second row)
-- **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** 1. MV-4b's 20-minute Swamp hunt, now (the forecast is committed)
-- **Blocked by:** the validity gate's second row: the Swamp hunt being played; step 11 (the replacement) until PLAN-movement's MV-5 is closed
+- **Updated:** 2026-12-27 15:29
+- **Now:** step 7 closed: THE VALIDITY GATE IS MET but for the sitting's row (Beeperz's blind Swamp hunt -3.6 %, 2026-12-27); 7c (two more tapes) running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** 7c's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
+- **Waiting on the user:** nothing until the sitting after step 10
+- **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** 7c (the Swamp's two tapes; Opus, medium), step 10 (Opus, medium), then the sitting ("Session prompts")
+- **Next:** step 10 (Opus, medium), then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 6, 5b, 8 and 9 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 9, 5b, 7b (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
 <!-- /status -->
 
 ## Decisions in force
@@ -405,7 +405,7 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   but not at the same program). `tests/test_sim_lab.py` failed once in the manager's run and passed in three more; this is the likely cause.
 - **Accepted, not as the plan says:** no sound; a pause in a play is not in its film.
 
-### Step 7, the exam: READ 2026-12-27, the validity gate NOT MET (`docs/plans/simulator/step-7.md`, the exam's own report `step-7-exam.txt`; bc81be1c to 45a3827b; merge 94a76ec5 of `movement-build` 170fea97)
+### Step 7, the exam: DONE 2026-12-27; not met at its first reading (below), met after 7b and with the Swamp hunt (`docs/plans/simulator/step-7.md`, the exam's own report `step-7-exam.txt`; bc81be1c to 45a3827b; merge 94a76ec5 of `movement-build` 170fea97)
 - **Met:** the casts a kill -1.0 to +3.8 %; the throws on 8 of 9 tapes (JJ2 0.86); the whole world against real walks 1.04; the mobs in view on N5 1.08; **Neuralz on HHG2, live 9,927 EXP an hour against 9,778 forecast: +1.5 %** (15 allowed). Hunts 1 and 2 with their
   own brain, not gated: +2.5 and +0.6 %. Speed 18.6 / 19.3 / 21.6 s against today's 23.4 / 24.9 / 34.8.
 - **Missed, accepted by the manager (the first use of the 10 %):** the mobs in view on K1 0.890 and REF 0.888 (0.90 asked: 1.1 and 1.3 % under). The formula fills Line 1 with 16 mobs, those recordings' own census says 17; with 17 they stand at 0.96-1.00, and today's
@@ -435,6 +435,21 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - Also by these 48: floor changes 6.95 [6.15-7.75] a minute, between long floors 2.15 [1.90-2.62], kills a visit 4.15 [3.28-4.79], failed moves 0.5 [0-1] in 10 minutes, already walking 0.73 [0.65-0.80], still there 0.03 [0.02-0.07], pauses 2.26 [1.95-2.74] a minute, hits 4.40 [3.52-4.95]
   a minute, casts that hit nothing 12.3 % [10.1-14.9].
 - Not simulated: the pet's Meat, other players. Not opened before this was written: the 3-minute hunt of 14:12 and the movement session's own simulations of this map. The engine has the repair 7b's changes up to 1f1c475d; its report is not in yet, and what it brings later does not change this forecast.
+
+### Beeperz's Swamp hunt, READ 2026-12-27: -3.6 %, THE GATE'S SECOND ROW MET, BLIND (`docs/plans/simulator/step-7-swamp.txt`)
+- **Live 44,520 EXP an hour, forecast 46,198** (45,739 / 46,473 / 46,198; 15 % allowed). `20261227_144410_card_hunt_7`, 20.7 minutes in one piece, begun 14:44:10, nine minutes after the forecast's commit. Nothing of the engine changed between the forecast and the reading.
+- **Others:** 6 deaths of 288 paid him nothing, 1 kill a part. The user: "There was one instance of another player killing 1-2 mobs on the whole 20 mins", "he changed channel within a few seconds". Claw Mastery was still 11 (3 points not spent) and DEX 35 + 2: as the forecast had it.
+- **15 of the 20 figures inside the runs' 5-95 %. Outside:** casts a kill 2.38 against 2.25; casts that hit nothing 16.1 against 12.5 %, of them with no mob in the box 8.2 against 5.8; failed moves 2.9 against 0.5 in 10 minutes; hits 2.95 against 4.25 a minute (the pet's Meat hides hits
+  from the live reading: PLAN-movement, MV-4b part 2). The simulated bot still wastes a little less than the real one.
+
+### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
+- **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
+  30 ms step, a drop one step later; the name tag's holes for the new reader on five maps, the Swamp among them. The exam's parts 1 to 4: nothing lost, K1 and REF in view 0.89 as accepted.
+- **The hunts read again, not blind any more:** hunt 1 -3.0 %, hunt 2 -4.4 %, hunt a (the gate's first row) -2.1 %; Line 1 with its other players -24.3 %.
+- **The Ant Tunnel IV hunt, blind, judged by the rule written before:** 5 of 7 figures inside; failed moves (1.7 against 0-1.2) and pauses (2.9 against 4.1-6.7 a minute) outside.
+- **A limit of the simulator, found there: floors marked by the user on a big map.** Live 51,922 EXP an hour on two marked floors, simulated 4,239: alone, those floors run dry after a minute or two, as a dead mob comes back anywhere on the map; live, other players killed all over the map and so
+  fed the marks. The simulator has no other players (the user's decision): its numbers for marked floors on a map as big as Ant Tunnel IV are those of an empty map.
+- **Slip of the manager's:** the forecast's commit e2e4d72d left two rows of `tests/test_sim_true.py` red (only one test file was run); mended in aad1613c.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
@@ -489,6 +504,7 @@ eye").
 - **PLAN-movement, from step 8 (2026-12-27):** `neuro/nav/camera.py` keeps a map narrower than the window at the left edge; the game centres it (Southern Forest III, 283 px). The simulator hands it wider edges.
 - **PLAN-movement, from step 7 (2026-12-27):** `sim_exam.py` reads a live hunt at a reach of 250 px, no live log states it; Beeperz has 400, so MV-3's "1 of 10" was read wrongly ("already walking" is 0.66, not 0.63). Today's simulator, and so MV-3's and MV-4's forecasts, tells the
   mob's HP meter star by star (above): it makes the bot stand and throw at dying mobs more than live.
+- **PLAN-movement / PLAN-utility, from 7b (2026-12-27):** 2-3 % of the bot's casts aim at mobs hidden by a floor or outside the band by their picture's body; `nav/body.py` lacks a drop's late step (30 ms) and its drift (9 px/s): 4 of 14 failed moves; `hold` counts on ropes already 11-16 px behind (3 of 3 missed).
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
