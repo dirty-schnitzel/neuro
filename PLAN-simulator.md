@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 01:42
+- **Updated:** 2026-12-27 02:14
 - **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); step 6 (results and experiments) running; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** step 6's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** 1. step 5, gate (a): accept that the throw rule on tape M2 is 0.026 worse than today's simulator (0.02 allowed)? Recommended: yes ("Step 5")
 - **Blocked by:** step 7 waits for the user's word on step 5; step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 8 (Opus, high), then 9 and 10 (medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
+- **Next:** 5b (the contact rule; Opus, high), then step 8 (Opus, high), 9 and 10 (medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4 (reports: `docs/plans/simulator/`). To play or to watch the bot: `python -m neuro sim` in `sim-build`
 <!-- /status -->
@@ -361,7 +361,11 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **The footage and the user's word on a fading mob:** it touches nobody and no star hurts it, as the user said; but the game does aim at it: 45 of 52 were hit, by a star that came when the fade was over. Built so (`s5\fading_mobs_hit.png`).
 - **Accepted, not as the plan says:** two rules more than the row names, each with its footage: a mob our stars will kill is passed over; a hit too weak does not throw a mob back.
 - **NOT FOUND:** how flying kinds follow; which hops end on another floor (6 %); the EXP a death costs; whether a timed mob takes one of the map's places. The plain throw is not built (meowdb has its formula, about 72 throws are on footage): an item for the sitting.
-- **For step 7, a lead looked into beside step 6:** with our body and the mobs on their recorded places, the contact rule gives 1.53 times the recorded touches (3,817 against 2,492) and 1.36 times the hits.
+- **The touches against the recordings, checked beside step 6** (`docs/plans/simulator/step-5-contacts.md`; pictures `s5\contacts\telling12.png`): with everything held at its recorded place the rule gives 1.53 times the recorded touches. Half of that is the test (mobs dead on the
+  tape touch him in it), half a missing rule. **Decided, a repair between steps 6 and 7 ("5b"; Opus, high):** (1) a mob our stars will kill touches nobody from 0.10 s before the first star is there (34 of 48 excess touches seen by eye; touches a second of contact 11.8 before
+  the killing key, 0.8 from the first star on); (2) our body reaches 50 px over our feet, not 20: v83's number (B1) and the footage's (median 55 on ropes); 40 MISSes from below had never been read; (3) the test takes a mob out when the tape's own has died. Then 1.00 [0.94-1.05] of the
+  corrected count, from 1.45. **Not taken:** the top edge 4 px lower, chosen after both halves of the tapes were seen (stop rule 7). Expected in a free run: about a fifth fewer touches. The hit chance of evidence T is read again with the 40 MISSes
+  (step 4's 8 % on Beeperz). Held right: the sideways edge, the 1.5 s of safety.
 - **Slips:** for short times more workers ran than allowed, also beside a live hunt; two commits went out with failing tests, mended soon after. `s5\snaps\r0_step4` holds a link to `assets`: take the link away before that folder is deleted.
 
 ## Stop rules
