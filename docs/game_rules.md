@@ -177,6 +177,12 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   becomes stand, or lying down if down is held with no direction (`PlayerStates.cpp:229-237`). Facing follows the
   direction key at once, **except during an attack: direction and stance are frozen until the attack animation
   ends** (`Player.cpp:206-223`), and the walk key adds no force meanwhile (`PlayerStates.cpp:168-169`).
+- **A turn takes effect at the game's 30 ms step - measured** (PLAN-simulator, step 7: `docs/plans/simulator/step-7-wasted-throws.md`; found on the bot's two hunts on The Murky Swamp II, checked on
+  three other hunts and 14 recordings of the user, the side read off the pictures): **at each step he faces the side of the walk key that is down ALONE, unless a swing runs; else he keeps his side.** A
+  throw goes to the side he faces when its key goes down. So a new walk key alone in force for e ms before the throw turns it in e of 30 cases under 30 ms (foretold 29.8 of the casts under 30 ms, seen 35)
+  and always from 30 ms on (292 of 293); pressed after the throw's key 0 of 29; both down in the air, 8 to 60 ms, 0 of 17; the old key let go while the new one is held counts from the release (211 of 223
+  in the air, 16 of 18 on the ground); pressed inside a swing it counts from the swing's end (19 of 21). A4's backward throws agree: the user lets the old key go 7 to 68 ms before the throw.
+  **NOT SEEN, and played by the same rule:** both walk keys down on the ground, or longer than 60 ms; a held attack key's next cast after the walk key changed. The simulator: `neuro/sim/world.py` `_face`.
 - RU: nothing beyond A1's drag. Ours: `nav/sim.py:128-130` lands with speed 0 - **differs** (the source keeps
   the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
 

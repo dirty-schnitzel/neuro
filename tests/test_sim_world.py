@@ -925,6 +925,38 @@ def test_a_walk_key_turns_us_but_not_in_a_swing():
     assert w.facing == -1
 
 
+def thrown(before: list, phases=range(30), make=None) -> int:
+    """How many of the throws at 1.0 s, 1.001 s ... go to the left, he facing right until then. `before`: the walk keys, (ms after the throw's key, role, down)."""
+    n = 0
+    for ms in phases:
+        w, t = (make or world)(fill=0), 1.0 + ms / 1000
+        for at, role, down in sorted([*before, (0, "attack", True)], key=lambda k: (k[0], k[1] == "attack")):
+            w.key(t + at / 1000, role, down)
+        n += told(w, "cast")[0].facing == -1
+    return n
+
+
+def test_a_walk_key_turns_us_at_the_games_step_and_a_throw_before_it_goes_the_old_way():
+    """A5: of the throws whose walk key was alone in force e ms before them e of 30 go the new way; the simulator of before turned him at the key."""
+    sys.path.append(str(REPO / "tools" / "sim"))
+    from old_rules import OldWorld
+    old = lambda **kw: OldWorld(Settings(HG2, Character("Neuralz"), **kw))                                                          # noqa: E731
+    assert [thrown([(-e, "left", True)]) for e in (0, 10, 20, 30, 45)] == [0, 10, 20, 30, 30]
+    assert thrown([(5, "left", True)]) == 0 and thrown([(-1, "left", True)], make=old) == 30
+    walked = [(-400, "right", True)]
+    assert [thrown([*walked, (-e, "right", False), (-60, "left", True)]) for e in (0, 10, 30)] == [0, 10, 30]                        # both down until e ms before: from the old one's release
+    assert [thrown([*walked, (-100, "jump", True), (-both, "left", True)]) for both in (8, 30, 60)] == [0, 0, 0]                     # both down in the air
+    assert [thrown([(-60, "left", True), (-60 + long, "left", False)]) for long in (6, 30)] == [6, 30]                               # a tap let go before the throw
+    w = world(fill=0)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False), w.key(1.2, "left", True)
+    over = 1.0 + w.now.swing
+    step = math.ceil(over / R.KEY_STEP_S - 1e-6) * R.KEY_STEP_S
+    w.run(step - 0.001)
+    assert w.facing == 1                                                                                                          # (pressed inside a swing: from its end)
+    w.run(step + w.step)                                                                                                           # (told when the world next moves)
+    assert w.facing == -1
+
+
 def test_a_mob_up_a_slope_behind_its_edge_is_not_hit():
     """THE LIP (PLAN-damage D-5) against today's simulator's, on many places of Perion Street Corner's long floor and of Ant Tunnel IV: the same answer for every mob."""
     from arena_floors import Floors

@@ -92,6 +92,15 @@ class OldWorld(W.World):
         """A floor's end is an end, also where the client leads on to another floor."""
         return {}
 
+    def _face(self, t):
+        """A walk key turns us at once; of two, in the air, the one pressed last."""
+        if self._t >= self.swing_until:
+            right, left = "right" in self.down, "left" in self.down
+            if right != left:
+                self.facing = 1 if right else -1
+            elif right and self.body.mode == W.AIR:
+                self.facing = 1 if self._walk_last == "right" else -1
+
     def _thrown_to(self, m, t):
         """Away from the mob's middle."""
         return 1 if self.body.x >= self.x(m, t) else -1

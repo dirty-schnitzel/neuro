@@ -327,13 +327,9 @@ class World:
 
     def _move(self, t: float) -> None:
         """Our facing and our body on to t."""
-        b, down = self.body, self.down
-        if down and self._t >= self.swing_until:        # a walk key turns us but in a swing; of two, in the air, the one pressed last (A4)
-            right, left = "right" in down, "left" in down
-            if right != left:
-                self.facing = 1 if right else -1
-            elif right and b.mode == AIR:
-                self.facing = 1 if self._walk_last == "right" else -1
+        b = self.body
+        if self.down:
+            self._face(t)
         flew, vy = b.mode == AIR, b.vy
         if flew:
             self._flight = b.why
@@ -348,6 +344,14 @@ class World:
         self._mark(t)
         if b.y > 5000:
             raise Fell(f"fell out of the map at {t:.2f} s")
+
+    def _face(self, t: float) -> None:
+        """At each of the game's steps we face the side of the walk key that is down alone, unless a swing runs (A5)."""
+        way = ("right" in self.down) - ("left" in self.down)
+        if way and way != self.facing:
+            at = math.floor(t / R.KEY_STEP_S + 1e-6) * R.KEY_STEP_S         # (the last one there was)
+            if at > self._t + 1e-6 and at >= self.swing_until - 1e-6:
+                self.facing = way
 
     def _mark(self, t: float) -> None:
         does = self._doing(self.body)
@@ -383,7 +387,7 @@ class World:
         self._mark(t)
         use = role.split(":")[0]
         if role in ("left", "right"):
-            self._walk_last = role
+            self._walk_last = role                      # (tools/sim/old_rules.py asks for it)
         elif role == "jump":
             if self._free(t) or self.body.mode == ROPE:
                 self._takeoff_at = works
