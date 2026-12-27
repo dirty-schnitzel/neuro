@@ -516,7 +516,7 @@ def medians(q: dict, rows: list) -> list:
 
 
 def runs_of(q: dict) -> int:
-    return RUNS * (REPS if q["gate"] else 1)
+    return RUNS * q.get("repetitions", REPS if q["gate"] else 1)
 
 
 def forecast(q: dict, a) -> dict:

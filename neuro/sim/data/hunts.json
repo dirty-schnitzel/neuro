@@ -17,7 +17,17 @@
   {"name": "marks 2", "folder": "20261224_103554_card_hunt_4", "commit": "dc61b7f7", "gate": false, "why": "platform mode",
    "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 2667}, "fill": 13, "seconds": 120.0, "player": {"name": "brain", "options": {"marks": [16, 58]}}}},
   {"name": "marks 3", "folder": "20261224_172032_card_hunt_2", "commit": "dc61b7f7", "gate": false, "why": "platform mode",
-   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 2933}, "fill": 13, "seconds": 120.0, "player": {"name": "brain", "options": {"marks": [16, 58]}}}}
+   "settings": {"map": 10001011, "character": {"profile": "recorded/Neuralz-2026-12-22", "changes": {"level": 15}, "exp": 2933}, "fill": 13, "seconds": 120.0, "player": {"name": "brain", "options": {"marks": [16, 58]}}}},
+  {"name": "at4", "folder": "20261227_100117_card_hunt_5", "commit": "6b4f6a21", "gate": false, "repetitions": 3, "why": "THE BLIND READING (PLAN-simulator, repair 7b, G): written 2026-12-27 before anybody of this plan had opened what it brought; looked at for this entry: its length, the head of its log, its first look (level 35 by the HUD's 1,254 HP, his EXP then). No earlier hunt on this map: the formula's 33. 6b4f6a21 is the last commit of 2026-12-27 09:41 that touches neuro, styles or profiles before it began. Others hunt there: judged are only casts a kill, casts that hit nothing, no mob in the box, failed moves, already walking, still there, pauses, each inside the runs' 5-95 % or not (the manager, before the reading). THE MAIN ONE: the longest finished hunt",
+   "settings": {"map": 10005063, "character": {"profile": "Beeperz", "changes": {"level": 35}, "exp": 29579}, "seconds": 1042.0, "player": {"name": "brain", "options": {"buffs": true, "marks": [194, 231]}}}},
+  {"name": "at4, 1", "folder": "20261227_094458_card_hunt_1", "commit": "6b4f6a21", "gate": false, "why": "a piece of 2.2 min, reported beside it, not judged; as at4",
+   "settings": {"map": 10005063, "character": {"profile": "Beeperz", "changes": {"level": 35}, "exp": 17302}, "seconds": 131.0, "player": {"name": "brain", "options": {"buffs": true, "marks": [194, 231]}}}},
+  {"name": "at4, 2", "folder": "20261227_094719_card_hunt_2", "commit": "6b4f6a21", "gate": false, "why": "a piece of 2.4 min, as at4, 1",
+   "settings": {"map": 10005063, "character": {"profile": "Beeperz", "changes": {"level": 35}, "exp": 19177}, "seconds": 146.6, "player": {"name": "brain", "options": {"buffs": true, "marks": [194, 231]}}}},
+  {"name": "at4, 3", "folder": "20261227_095015_card_hunt_3", "commit": "6b4f6a21", "gate": false, "why": "a piece of 2.5 min, as at4, 1",
+   "settings": {"map": 10005063, "character": {"profile": "Beeperz", "changes": {"level": 35}, "exp": 20968}, "seconds": 150.1, "player": {"name": "brain", "options": {"buffs": true, "marks": [194, 231]}}}},
+  {"name": "at4, roam", "folder": "20261227_095643_card_hunt_3", "commit": "6b4f6a21", "gate": false, "why": "a piece of 4.1 min on the whole map, as at4, 1",
+   "settings": {"map": 10005063, "character": {"profile": "Beeperz", "changes": {"level": 35}, "exp": 25567}, "seconds": 246.3, "player": {"name": "brain", "options": {"buffs": true}}}}
  ],
  "not read": "20261226_011213_card_hunt_1 (8.3 min) is a rest test with rests every minute, which the simulator does not offer; 20261226_012531, _012736, _114012 (1.6 to 2.7 min) were stopped to test the limit and the exit; 20261226_121028, _121504, _122112 (1.4 to 2.4 min) were played with changes no commit holds; the hunts before MV-1 are another brain's"
 }
