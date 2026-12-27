@@ -222,3 +222,28 @@ def test_a_saved_run_holds_every_event_and_look(tmp_path):
     mark = json.loads((d / "simulated.json").read_text(encoding="utf-8"))
     assert ev[0]["head"]["fill"] == 13 and len(ev) == 1 + len(r.world.events) == 1 + mark["events"] and mark["digest"] == r.digest() and len(seen) == 1 + len(r.eye.track.looks) >= 4500
     assert Settings.load(d / "settings.json").mobs == Mobs()
+
+
+def test_a_digest_is_of_every_event_and_every_key():
+    r = hunt()
+    was, ev, sent = r.digest(), r.world.events, r.record.sent
+    for v, i in ((ev, len(ev) // 2), (ev, -1), (sent, -1)):
+        x = v.pop(i)
+        assert r.digest() != was
+        v.insert(len(v) if i == -1 else i, x)
+        assert r.digest() == was
+
+
+def test_a_world_played_by_hand_has_the_same_figures_but_the_bots_own():
+    """No bot, nothing of the brain's log: somebody walks and throws for a minute."""
+    w = World(Settings(HG2, Character("Neuralz"), fill=13, seed=4))
+    eye = Eye(w)
+    eye.track = M.Track(eye)
+    for k in range(40):
+        t, side = 0.2 + 1.5 * k, "left" if k // 5 % 2 else "right"
+        for at, role, down in ((0.0, side, True), (0.5, side, False), (0.55, "attack", True), (0.65, "attack", False)):
+            eye.key(t + at, role, down)
+    eye.run(61.0)
+    q = M.measure(w.events, M.facts(w, 61.0), eye.track.looks, eye.track.keys)["figures"]
+    assert q["kills an hour"] > 0 and q["casts a kill"] >= 1 and q["shooting, % of the time"] > 30 and {k for k, v in q.items() if v is None} <= {"failed moves in 10 minutes", "already walking at the last kill",
+                                                                                                                                               "still there 1 s after it"}
