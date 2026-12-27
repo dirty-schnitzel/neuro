@@ -413,6 +413,40 @@ The gate, set by the manager (the target is the one proposed to the user on 2026
 | all | the suite; the brain's p50 at or under 0.6 ms on a quiet PC, or no more than 0.02 ms over the base where that is over; the 106 hunts 40 of 40 and at most 3 misses of 66 |
 | live, after the offline rows, the user watching | Beeperz, The Murky Swamp II, roam, `--no-rest`: 3 minutes read for faults, then 20 minutes. Gated: MV-4c's live rows (its report, "THE LIVE RUN"). **Reported: hits a kill, counted on the frames, beside MV-4c's hunt 0.30, 0.233 before it, the user's 0.103 and 0.150.** One hunt of 20 minutes shows a real fall of 30 % beyond chance only about every second time: a fall that is not beyond chance is no failure, a rise is a stop |
 
+**THE LOOP, 2026-12-28 (Opus, high): ENDED BY ITS OWN RULE AFTER (b), NOTHING KEPT. The target (30 %, 15 % at least) is missed: 0 %. No live run, no exam; every switch is off and the bot plays as MV-4c left it. (c) and (d) are built and tested, NOT JUDGED: whether their 40 pairs are run is the manager's and the user's word.**
+Tools: `tools/brain/mv4d_runs.py` (`side`, `run`, `pairs`, `shots`: its docstring has the figures), `mv4d_cause.py`, `mv4d_back.py`, `mv4d_away.py`, `mv4d_turn.py`; outputs `F:\dev\maple-corpus\work\movement-plan\mv4d\` (`runs\`, a line a run). Beeperz casts his buffs himself in these runs, as live; no rests.
+
+*Step 0, the base* (811436de on 3f59cf4a, seeds 1-40, 600 s): on the Swamp 0.46 touches a kill (sd 0.07), 5.2 simulated hits a minute, EXP 47,700 an hour; landings under 30 px from a survivor: travelling 19 %, in place 14 %; pauses 2.3 a minute, turns 434 an hour; moving / in place / ground / hold / backward 41 / 44 / 11 / 3 / 1 %. On Line 1 0.16, 0.9, 36,500; 3 and 7 %; 3.3, 534; 61 / 18 / 15 / 0 / 5 %.
+*MV-4c's price* (`rope_through` on against off, 40 pairs): the Swamp touches a kill **+10.0 %** (+-6.5), EXP **+4.0 %** (+-2.0), hits a minute +14 %; Line 1 +3.5 (+-4.2) and -0.6 (+-1.4): under the prompt's 15 % and 5 %.
+
+| Change, 40 pairs each against the base | Touches a kill, Swamp / Line 1 | EXP, Swamp / Line 1 | By the rule |
+|---|---|---|---|
+| a, the target stopped by our star (`touch_star`) | -2.2 % (+-4.9) / 0.0 (the same 40 runs) | +0.2 (+-2.1) / 0.0 | not kept |
+| the touch price x 1.5 (`touch_times`) | -3.7 (+-6.5) / -5.1 (+-7.2) | +0.1 (+-2.0) / 0.0 (+-2.0) | not kept |
+| the touch price x 2 | **-7.3 (+-7.5)** / -8.2 (+-6.6) | +1.3 (+-2.2) / +0.9 (+-2.0) | not kept, by 0.2 points on the Swamp; no better than x 1.5 beyond chance (-3.7 +-7.1) |
+| b, no buff beside a mob (`buff_clear`; at most 10 s after its end, the style's longest lead) | +4.8 (+-7.1) / -3.8 (+-7.1) | +1.0 (+-2.0) / +0.5 (+-2.2) | not kept: 1.65 of 12.5 buffs a run still begun beside a mob on the Swamp (about 2.8 before), Line 1 0.03; Booster up -1.4 points, Haste -1.6 |
+
+- **Why the price brings little:** at x 2 the touches after a shot priced with one fall by 33 %, those after a shot priced with none rise by 21 %: what is not shot at beside us comes to us.
+- **Why (b) is not clean:** of 14 such casts on 8 seeds one was at the 10 s limit; at the others the mob was not in the brain's list yet, or it stood at the choice and set out during the cast.
+- (b)'s runs drew the hand's luck in another order than the base's (a fault of (c)'s code, mended in 8887f6bb): its pairs are fair but noisier. With all switches off 12 of 12 runs are the base's to the last event.
+- **How the end was read:** "two changes running bring nothing" = (a) with both its prices, then (b).
+
+*The cause on the newest hunt too* (`mv4d_cause.py`, one rule for both): of the 112 hits of `20261227_235214_card_hunt_3` 78 came after a shot, 35 of them priced with a touch and taken all the same; on `20261227_144410_card_hunt_7` 51 of 71, 28 priced. With the target stopped by our star the flags that are right go 97 -> 108 and 63 -> 72.
+
+*(c), why no step away, on those 63 hits* (`mv4d_back.py`; the prompt's 27 and the newest hunt's): **19 a step had just been made** (about 32 px; the shot back then lands on the mob, often the only option left), **21 another mob on that side within the reach**, 15 on offer and not chosen, 8 no place with a shot. The user (`mv4d_away.py`), a living mob's body under 30 px off: careful play backs off in 49 % of the moments, by 78 px (p50), 8 of 19 by a hop; normal play 40 %, 66 px; the bot 31 %, 40 px.
+BUILT (cd0af360; `back_off`): from a mob under 60 px off the step is one of the user's own backing-offs (style `combat.back`: 33 of the careful recording alone, 25-120 px, habit 0.786), one that ends clear of the mobs where they will be; another mob on that side is paid, not forbidden.
+*(d), the shot "in place" with a turn* (`mv4d_turn.py`): 46-58 % come down over 30 px from the forecast on the two hunts (as faced 9-10 %). The cause: of the user's 202 turn taps 168 are held through the jump (74-120 px on) and 34 let go before it (24-69); the brain foretold one tap, the Motor drew by the lead alone, often of the other sort.
+BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Motor by its key-up; no wait added. One simulated run of 5 minutes, no judgement: 57 % -> 11 % over 30 px.
+
+| The gate | Result |
+|---|---|
+| the loop | **MISSED:** nothing kept, 0 % (15 % needed for a live run) |
+| the exam; it still plays like the user; the 106 hunts; live | not run: there is no changed bot to judge |
+| the suite, the brain's p50 | **MET** with every switch off: 132 files in four parts, four timing tests failed under that load and pass alone (`test_window.py` among them); `bot speed` 16.1 ms (MV-4c 16.0); p50 on the same looks Line 1 0.533 ms (the base 0.535), Ant Tunnel IV 0.657 (0.648; 0.02 allowed) |
+
+**Where the step stands.** Committed on `movement-build`, pushed: 8b8ebff2 (a), 9a3b6147 (b), cd0af360 (c), 0fd647c7 (d), 254f8f86 and 8887f6bb (all off); nothing left uncommitted. A rare early jump key: `test_the_arena_keeps_the_rhythm...[the final state]` failed once with (d) on, 1 key of 454; over 18 seeds 1 of 2,729 with it, 1 of 2,693 without: to be looked at if (d) is kept.
+**To decide (the manager, the user):** either the step closes here and MV-5 runs with MV-4c's bot, as the gate says; or (c) and (d) get their 40 pairs after all (13 minutes, then the exam if they are kept): `python tools/brain/mv4d_runs.py run c --side F:\dev\maple-corpus\work\movement-plan\mv4d\sides\off --tune utility.back_off=true`, then `pairs base c`; the same with `utility.turn_sorts=true`, from the best version so far.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
