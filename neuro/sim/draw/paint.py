@@ -116,10 +116,11 @@ def played(s, seed: int) -> str:
     return f"{s.character.profile}{', the bot' if s.player.name == 'brain' else ''}, {map_name(s.map)}, seed {seed}{'' if s.start is None else f', from floor {s.start}'}"
 
 
-def changes(s) -> list:
-    """What is not the real game's, as lines that fit the plate: [(text, does a change begin with it)]. More than the picture has room for: the last line says how many."""
+def changes(s, rest: str = "Esc, the page Play", first_of_all: str = "") -> list:
+    """What is not the real game's, as lines that fit the plate: [(text, does a change begin with it)]. More than the picture has room for: the last line says how many, and where they
+    are told (`rest`). `first_of_all`: a line before them."""
     fm, out = QFontMetrics(font(13)), []
-    for text in s.changed():
+    for text in ([first_of_all] if first_of_all else []) + s.changed():
         line, first = "", True
         for word in text.split(" "):
             t = f"{line} {word}" if line else word
@@ -130,7 +131,7 @@ def changes(s) -> list:
                 line = t
         out.append((line, first))
     most = (PANEL[1] - CHANGED[1]) // CHANGED[3]
-    return out if len(out) <= most else [*out[:most - 1], (f"... and {len(out) - most + 1} lines more: Esc, the page Play", True)]
+    return out if len(out) <= most else [*out[:most - 1], (f"... and {len(out) - most + 1} lines more: {rest}", True)]
 
 
 def lines(show: Show) -> list:
@@ -144,18 +145,34 @@ def lines(show: Show) -> list:
 class Panel:
     EVERY_S = 0.1
 
-    def __init__(self):
-        self.said, self.at, self.of, self.images = ("", -9.0), -9.0, None, []
+    def __init__(self, **changed):
+        """`changed`: for `changes`."""
+        self.said, self.at, self.of, self.images, self.changed = ("", -9.0), -9.0, None, [], changed
 
     def say(self, text: str, t: float) -> None:
         """A line of the program's own, for three seconds."""
         self.said, self.at = (text, t), -9.0
 
+    def pressed(self, w, role: str, t: float) -> None:
+        """He is about to press that key at t: why nothing will come of it."""
+        u, name = w.us(), role.split(":")[-1]
+        if role == "attack" and u.stars is not None and u.stars < w.sheet.throws:
+            self.say("no throwing stars left", w.t)
+        elif role == "attack" and u.mp < w.sheet.cost:
+            self.say("not enough MP", w.t)
+        if role.startswith("buff:") and name in u.ready:
+            self.say(f"{name}: {u.ready[name] - t:.0f} s of its cooldown left", w.t)
+
+    def news(self, events) -> None:
+        for e in events:
+            if e.what == "level":
+                self.say(f"level {e.level}", e.t)
+
     def get(self, show: Show, more: str = "") -> list:
         t, w = show.t, show.w
         if self.of is not show:
             s = w.settings
-            self.fixed = [(plate(CHANGED[2:], [(8 if first else 20, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3]) for i, (line, first) in enumerate(changes(s))]
+            self.fixed = [(plate(CHANGED[2:], [(8 if first else 20, 15, line, YELLOW)], 13), CHANGED[0], CHANGED[1] + i * CHANGED[3]) for i, (line, first) in enumerate(changes(s, **self.changed))]
             self.fixed.append((plate(PLAYED[2:], [(8, 15, played(s, w.seed), GREY)], 13), *PLAYED[:2]))
             self.of, self.at = show, -9.0
         if not 0 <= t - self.at < self.EVERY_S:

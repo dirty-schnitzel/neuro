@@ -248,7 +248,7 @@ class Board:
         self.hits.append((box, "row", i))
         if r.kind == "button":
             w = min(300, metrics(12, True).horizontalAdvance(r.text) + (metrics(10, False).horizontalAdvance(r.more) + 6 if r.more == "Esc" else 0) + 26)
-            self.button(QRect(box.x() + 10, y + 1, w, ROW - 4), r.text, {"Quit": "red", "Stop it": "red", "Start": "on", "New run with these settings": "on"}.get(r.text, "blue"), "row", i,
+            self.button(QRect(box.x() + 10, y + 1, w, ROW - 4), r.text, {"Quit": "red", "Stop it": "red", "Start": "on", "Film it": "on", "New run with these settings": "on"}.get(r.text, "blue"), "row", i,
                         r.more if r.more == "Esc" else "", marked)
             if r.more and r.more != "Esc":
                 self.text(QRect(box.x() + w + 20, y, ROWS.width() - w - 24, ROW - 2), r.more, "red" if r.warn else "grey", 12)
@@ -408,7 +408,7 @@ class Board:
         r, x = m.result, 10
         two = len(r.result["settings"]) == 2
         for key, label, style in (("t", "Chart" if m.table else "Table", "on"), ("e", "Export", "blue"), ("a", "A into the menu" if two else "Its settings into the menu", "blue"),
-                                  *((("b", "B into the menu", "blue"),) if two else ()), ("w", "Watch its first run", "blue"), *(() if r.whole else (("g", "Go on with it", "blue"),)), ("esc", "Back", "grey")):
+                                  *((("b", "B into the menu", "blue"),) if two else ()), ("w", "Watch its first run", "blue"), ("v", "Film it", "blue"),*(() if r.whole else (("g", "Go on with it", "blue"),)), ("esc", "Back", "grey")):
             w = metrics(12, True).horizontalAdvance(label) + 40
             self.button(QRect(x, TOP - 2, w, 24), label, style, "key", key, key.upper() if len(key) == 1 else "Esc")
             x += w + 8

@@ -61,6 +61,36 @@ class Result(NamedTuple):
     whole: bool                         # every run is there
 
 
+def begin(command: list, root: Path) -> tuple:
+    """A command of this package in a process of its own, at idle priority. `root`: the bank's work\\sim. -> (it, what it says, line by line as it comes)."""
+    env, said = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "MAPLE_CORPUS": str(root.parents[1])}, []
+    p = subprocess.Popen([sys.executable, *command], cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+                         creationflags=X.IDLE, env=env)
+
+    def hear() -> None:
+        for line in p.stdout:
+            if line.strip():
+                said.append(line.rstrip())
+                del said[1:-400]                                # (the first line stays)
+    p.ear = threading.Thread(target=hear, daemon=True)
+    p.ear.start()
+    return p, said
+
+
+def ended(p) -> int | None:
+    """Its code when it is over and all it said is heard; else None."""
+    code = p.poll()
+    if code is not None and hasattr(p, "ear"):
+        p.ear.join(2.0)
+    return code
+
+
+def kill(p) -> None:
+    """With everything it has started."""
+    subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True, creationflags=X.IDLE)
+    p.wait(10)
+
+
 class Lab:
     def __init__(self, root: Path | None = None, workers: int = X.WORKERS):
         self.root = Path(root or corpus_root() / "work" / "sim")
@@ -109,24 +139,13 @@ class Lab:
                 *(["--beside-a-hunt"] if q["beside"] else []), *(["--keep"] if q["keep"] else [])]
 
     def _run(self, name: str) -> None:
-        self.name, self._said, self._from, self._first, self._ended = name, [], time.monotonic(), self._done(name), None
-        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "MAPLE_CORPUS": str(self.root.parents[1])}
-        self.p = subprocess.Popen([sys.executable, *self.command(name)], cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
-                                  errors="replace", creationflags=X.IDLE, env=env)
-        threading.Thread(target=self._hear, args=(self.p, self._said), daemon=True).start()
-
-    @staticmethod
-    def _hear(p, said: list) -> None:
-        for line in p.stdout:
-            if line.strip():
-                said.append(line.rstrip())
-                del said[:-400]
+        self.name, self._from, self._first, self._ended = name, time.monotonic(), self._done(name), None
+        self.p, self._said = begin(self.command(name), self.root)
 
     def stop(self) -> None:
         """The command and its workers, at once: the runs under way are lost, the others kept."""
         if self.busy:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.p.pid)], capture_output=True, creationflags=X.IDLE)
-            self.p.wait(10)
+            kill(self.p)
             self._ended = "stopped: its runs so far are kept, and it can go on"
             f = self.root / self.name / "runs.jsonl"
             if f.exists() and not (b := f.read_bytes()).endswith(b"\n"):        # (it was in the middle of a line)
@@ -150,7 +169,7 @@ class Lab:
     def look(self) -> Going | None:
         if self.p is None:
             return self._going
-        code, name = self.p.poll(), self.name
+        code, name = ended(self.p), self.name
         q = json.loads((self.root / name / "asked.json").read_text(encoding="utf-8"))
         of, done, t = len(q["files"]) * len(q["seeds"]), self._done(name), time.monotonic() - self._from
         new = done - self._first

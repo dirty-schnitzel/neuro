@@ -6,10 +6,11 @@ START     python -m neuro sim                                       from the rep
           python -m neuro sim --bot --speed 4                       the bot plays, you watch
           Once before the first time, and after a game patch:       tools\\cwdata\\export_look.ps1 (its header has the command), then python -m neuro assets look
 NO WINDOW python -m neuro sim run FILE  |  compare A B             the bot's runs of a settings file, two settings compared, figures and tables (neuro sim run --help)
+          python -m neuro sim film WHAT --speed 4                   a play of yours or a run of the bot's as a video, 0.25 to 16 times real time (neuro sim film --help)
 PLAY      with the character's own keys, listed below, or the ones you gave him on the menu's page Controls; the arrows walk, climb (up at a rope), lie down (down) and drop through a
           floor (down + jump). F11: the window larger. A click elsewhere pauses it, one into it goes on. At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
 THE MENU  Esc, by keyboard or mouse: every map with a scene (type to search; each says what is not built on it), the character with his level, points, skills, gear, stars and potions, the mobs
-          and the spawning, the bot, the keys, experiments and their results, settings under a name. What is not as in the game is marked, and Backspace puts it back; it counts from the next
+          and the spawning, the bot, the keys, experiments and their results, videos, settings under a name. What is not as in the game is marked, and Backspace puts it back; it counts from the next
           "New run" on. The changes are a copy: no file of profiles/ is ever written. A map that is played for the first time builds its pictures: a second or two.
 THE BOT   the player "the bot" is the project's own (the utility brain with its hands); it sees the world as through the capture card, late and with the name tag hidden at times. While it
           plays, left and right make it slower and faster, 0.25 to 16 times real time; the other keys do nothing. It plays the same run for the same seed at any speed.
@@ -75,6 +76,9 @@ def main(argv=None) -> int:
     if argv[:1] in (["run"], ["compare"]):              # without a window: nothing of a picture is loaded
         from ..experiment import main as experiment
         return experiment(argv)
+    if argv[:1] == ["film"]:
+        from ..draw.film import main as film
+        return film(argv[1:])
     from ..maps import offered
     ap = parser()
     a = ap.parse_args(argv)

@@ -97,7 +97,7 @@ class Session:
         while (file := folder / f"{stamp}{'' if n == 1 else f'_{n}'}.jsonl").exists():
             n += 1
         self.file, self.log = file, open(file, "w", encoding="utf-8", newline="\n")
-        self.rows, self.ms, self.logged = [], [], 0
+        self.rows, self.ms, self.logged, self.until = [], [], 0, 0.0
         self._write({"head": {"simulated": True, "start": f"{datetime.now():%Y-%m-%d %H:%M:%S}", "settings": s.to_dict(), "fill": self.w.fill, "keys": self.roles, "row": ROW}})
         if who == "the bot":
             self.bot = player_of(eye, s, Hand(self._write))
@@ -111,7 +111,7 @@ class Session:
         role = self.roles.get(key)
         if role is None or self.bot is not None:
             return False
-        t, u = max(t, self.w.t), self.w.us()
+        t = max(t, self.w.t)
         if role in NOT_BUILT:
             if down:
                 self.panel.say(NOT_BUILT[role], self.w.t)
@@ -120,13 +120,7 @@ class Session:
             return True
         if down:
             self.held[key] = role
-            name = role.split(":")[-1]
-            if role == "attack" and u.stars is not None and u.stars < self.w.sheet.throws:
-                self.panel.say("no throwing stars left", self.w.t)
-            elif role == "attack" and u.mp < self.w.sheet.cost:
-                self.panel.say("not enough MP", self.w.t)
-            if role.startswith("buff:") and name in u.ready:
-                self.panel.say(f"{name}: {u.ready[name] - t:.0f} s of its cooldown left", self.w.t)
+            self.panel.pressed(self.w, role, t)
         else:
             del self.held[key]
         self._into(t, key, role, down)
@@ -169,16 +163,16 @@ class Session:
 
     def _on(self, t: float, begun: float) -> None:
         if self.bot is None:
-            return self._news(self.show.run(t))
+            return self.panel.news(self.show.run(t))
         self.bot.to(t, lambda: now() - begun > BOT_S)
-        self._news(self.show.seen())
+        self.panel.news(self.show.seen())
         if self.bot.stop is not None and self.w.t - self.panel.said[1] > 2.0:                       # (said again for as long as it is looked at)
             self.panel.say(f"the bot stopped: {self.bot.stop} (Esc: the menu)", self.w.t)
 
-    def _news(self, events) -> None:
-        for e in events:
-            if e.what == "level":
-                self.panel.say(f"level {e.level}", e.t)
+    def so_far(self) -> tuple:
+        """-> (its log, written up to now; the run's time there): what a film of it is made from while it is still on."""
+        self._flush()
+        return self.file, self.until
 
     def shown(self, ms: float) -> None:
         """How long the last picture took to its window."""
@@ -204,6 +198,7 @@ class Session:
         self.logged = len(self.w.events)
         for r in self.rows:
             self._write({"p": r})
+            self.until = r[0]
         i = ROW.index("ms world")
         self.ms += [r[i:i + 4] for r in self.rows]
         self.rows = []

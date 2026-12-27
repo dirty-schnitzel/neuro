@@ -140,7 +140,8 @@ class Window(QWidget):
         super().__init__()
         self.folder, self.s, self.picture, self.stopped, self.speed, self.said = log, None, None, None, 1.0, ""
         self.lab, self.prefs, self.builder = lab or Lab(), prefs or Prefs(), None
-        self.shown, self.asked, self.goes = False, 0.0, ""                      # is the menu open; when the experiment was looked at; its word in the status line
+        self.shown, self.asked, self.goes = False, 0.0, ""                      # is the menu open; when the experiment was looked at; its word in the status line ...
+        self.seen_at, self.films_at = 0.0, ""                                   # ... and the film's
         self.thought: set = set()                                               # what the bot has looked at already (Thinker)
         s = settings
         self.menu = Menu(Setup(s.map, s.character.profile, s.seed), self.lab, self.prefs, "the bot" if s.player.name == "brain" else "you", speed)
@@ -149,6 +150,7 @@ class Window(QWidget):
             raise ValueError(why)
         if s.player.options:
             self.menu.q.take_options(s.player.options)
+        self.films, self.menu.now = self.menu.films, lambda: self.s.so_far()
         self.board = Board()
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
         self.setAttribute(Qt.WidgetAttribute.WA_InputMethodEnabled, False)
@@ -339,8 +341,14 @@ class Window(QWidget):
                 self.goes = "" if g.over else f"experiment {g.done} of {g.of}"
                 if g.over:
                     self.s.panel.say(f"the experiment {g.name} {'ended: ' + g.fault if g.fault else 'is done'}", self.s.w.t)
+            if self.films.p is not None and now() - self.seen_at > ASK_S:       # (a film is being made)
+                self.seen_at, g = now(), self.films.look()
+                self.menu.n += self.shown
+                self.films_at = "" if g.over else f"film {100 * g.done // max(1, g.of)} %"
+                if g.over:
+                    self.s.panel.say("no film: Esc, the page Videos says why" if g.fault else "the film is ready: Esc, the page Videos", self.s.w.t)
             bot = self.s.bot is not None
-            self.said = "    ".join(x for x in (f"the bot plays, {self.speed:g} x (left, right)" if bot else "", self.goes) if x)
+            self.said = "    ".join(x for x in (f"the bot plays, {self.speed:g} x (left, right)" if bot else "", self.goes, self.films_at) if x)
             self.picture = self.s.picture(self.time() if self.stopped is None else None, self._over if self.shown or self.stopped is not None or self.warn else None, self.said)
             if bot and self.stopped is None and self.time() - self.s.w.t > BEHIND_S * self.speed:
                 self._at(self.s.w.t)                                            # (this PC does not manage the speed asked for: it is watched as fast as it goes)
@@ -380,6 +388,7 @@ class Window(QWidget):
         if self.beat:
             self.beat.on = False
         self.lab.stop()                                                         # (its runs so far stay, and it can go on)
+        self.films.stop()
         if self.s is not None:
             self.s.close()
             self.s = None

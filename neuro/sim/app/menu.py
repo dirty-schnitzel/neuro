@@ -6,11 +6,12 @@
     m.rows() -> [Row]                   the page as it is now;  m.side() -> what stands beside it
     m.n                                 changes whenever something else is to be seen
 
-THE PAGES   Play, Map, Character, Environment, The bot, Controls, Experiment, Results, Saved settings; over a page a sub-page can lie (a piece of gear, a kind of mob, a result) and a list to
+THE PAGES   Play, Map, Character, Environment, The bot, Controls, Experiment, Results, Videos, Saved settings; over a page a sub-page can lie (a piece of gear, a kind of mob, a result) and a list to
             choose from, which is searched by typing.
 EVERY VALUE shows what it is; when it is not what the game, the map or the character's file has, it is marked and what they have stands beside it: Backspace or a click there puts it back.
 Nothing is played before "New run": until then the menu changes its own copy (setup.py)."""
 import dataclasses
+import json
 import time
 
 from .. import maps as M
@@ -18,12 +19,13 @@ from ..draw import build
 from ..settings import Player, Settings, mob_name
 from ..world import map_of
 from . import setup as U
+from .films import Films, Wish, guess
 from .prefs import SCALES, Refusal, say
 from .setup import PLAYERS, Choice, Field, Item, Number, Pick, Setup, Switch, Text
 
 SPEEDS = (0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0)                                  # times real time, the bot's
 PAGES = (("play", "Play"), ("map", "Map"), ("character", "Character"), ("environment", "Environment"), ("bot", "The bot"), ("controls", "Controls"), ("experiment", "Experiment"),
-         ("results", "Results"), ("saved", "Saved settings"))
+         ("results", "Results"), ("videos", "Videos"), ("saved", "Saved settings"))
 ROOM = 22                               # rows on the plate
 RUN_COST = 22 / 900                     # s of one core for a second of a run with the bot (step 6's speed rows: 19 to 22 s for 900 s)
 EXPORT = "$env:DOTNET_ReadyToRun=0; pwsh -NoProfile -File tools\\cwdata\\export_look.ps1 -Ids {ids}; .venv\\Scripts\\python -m neuro assets look --parts"
@@ -88,6 +90,8 @@ class Menu:
         self.waits = ""                                         # what the program is busy with ("the pictures of ... are being built")
         self.sides, self.runs, self.first, self.workers, self.beside, self.keep, self.name = None, 40, 1, min(4, lab.workers), False, False, ""
         self.kept_as = ""
+        self.films, self.wish = Films(lab.root), Wish()
+        self.now = None                                         # the window's: () -> (the log of the run that is on, how long it is by now)
         self.table, self.scroll, self.result = True, 0, None    # of a result
         self._sure = None                                       # what was asked "again?" of
 
@@ -118,6 +122,10 @@ class Menu:
             self.list = self._maps()
         if page == "results":
             self._entries = self.lab.all()
+        if page == "videos":
+            self._made = self.films.all()
+            if self.wish.what is None:
+                self.wish = dataclasses.replace(self.wish, what=("now",) if self.now else ("menu",))
         self._settle()
 
     @property
@@ -164,7 +172,8 @@ class Menu:
         if n:
             out.append(Row("button", "Put everything back", act=self._all_back, help="Every value above, at once."))
         out += [Row("head", "The program"), Row("button", "Save these settings under a name", act=lambda: self.go("saved")),
-                Row("button", "Quit", "the experiment that runs is stopped; it can go on later" if self.lab.busy else "", act=lambda: "quit", warn=self.lab.busy)]
+                Row("button", "Quit", "the experiment that runs is stopped; it can go on later" if self.lab.busy else "the film that is being made is given up" if self.films.busy else "", act=lambda: "quit",
+                    warn=self.lab.busy or self.films.busy)]
         return out
 
     def _set_who(self, v: str) -> None:
@@ -455,7 +464,95 @@ class Menu:
                 self.who, self.sub, self.page = "the bot", [], "play"
                 return "play"
             self.say(why)
+        elif k == "v":                                          # ... or filmed
+            self._film_of(("run", r.name, sides[0]))
+            self.go("videos")
         return None
+
+    # ---- videos
+    def _film_of(self, what: tuple) -> None:
+        """Another run: all of it, until something else is said."""
+        self.wish = dataclasses.replace(self.wish, what=what, first=0.0, last=None, seed=self._of_run(what[1])["seeds"][0] if what[0] == "run" else None)
+
+    def _of_run(self, name: str) -> dict:
+        return json.loads((self.lab.root / name / "result.json").read_text(encoding="utf-8"))
+
+    def _filmed(self, what: tuple) -> tuple:
+        """-> (in words, how long it is or None)."""
+        kind, *a = what
+        if kind == "now":
+            return "the run that is on, up to now", self.now()[1] if self.now else 0.0
+        if kind == "menu":
+            return f"the bot with this menu's settings, seed {self.q.s.seed}", self.q.s.seconds
+        if kind == "run":
+            s = self._of_run(a[0])["settings"]
+            return f"the experiment {a[0]}{f', {a[1]}' if len(s) > 1 else ''}", s[a[1]]["seconds"]
+        q = next((q for q in self.films.plays() if str(q.file) == a[0]), None)
+        return (f"{q.character}, {q.map}, {q.who}, {time.strftime('%d.%m. %H:%M', time.localtime(q.when))}", q.seconds) if q else ("a play that is gone", None)
+
+    def _find_films(self, text: str) -> list:
+        """What can be filmed."""
+        v = [(("now",), "the run that is on, up to now", _clock(self.now()[1]))] if self.now else []
+        v.append((("menu",), "the bot with this menu's settings", f"{_clock(self.q.s.seconds)}, not played yet"))
+        v += [(("play", str(q.file)), f"{q.character}, {q.map}", f"{time.strftime('%d.%m. %H:%M', time.localtime(q.when))}, {_clock(q.seconds)}, {q.who}") for q in self._plays]
+        v += [(("run", e.name, k), f"{e.name}{f', {k}' if len(names) > 1 else ''}", f"an experiment's run: {e.what}") for e, names in self._runs for k in names]
+        return [Item(what, a, b, on=what == self.wish.what) for what, a, b in v if text.lower() in f"{a} {b}".lower()]
+
+    def _choose_film(self) -> None:
+        self._plays, self._runs = self.films.plays(), [(e, list(self._of_run(e.name)["settings"])) for e in self.lab.all() if e.done]
+        self._list("What is filmed", self._find_films, self._film_of)
+
+    def _wished(self, k: str, label: str, kind, help="", **more) -> Row:
+        return self._plain(f"film.{k}", label, lambda: getattr(self.wish, k), lambda v: setattr(self, "wish", dataclasses.replace(self.wish, **{k: v})), help, kind, **more)
+
+    def _page_videos(self) -> list:
+        g, w, out, busy = self.films.look(), self.wish, [], self.films.busy
+        if g is not None:
+            if g.over and not g.fault and not any(e.file == g.file for e in self._made):
+                self._made = self.films.all()
+            t = f"{g.done:,} of {g.of:,} pictures, {_time(g.seconds)}" + (f", about {_time(g.left)} left" if g.left is not None else "") if g.of else "it begins"
+            out += [Row("head", "It is being made" if not g.over else "Not made" if g.fault else "Ready"), *([] if g.over and g.fault else [Row("gauge", t, share=g.done / max(1, g.of))])]
+            for i in range(0, len(g.fault or g.said), 84):
+                out.append(Row("note", (g.fault or g.said)[i:i + 84], warn=True))
+            if not g.over:
+                out.append(Row("button", "Stop it", "nothing of it stays", act=self.films.stop))
+            elif g.hunt:
+                out.append(Row("button", "Film beside the live hunt", "at idle priority; the hunt needs this PC's fast cores", act=lambda: self.films.start(dataclasses.replace(self.films.wish, beside=True), self.films.settings), warn=True))
+        said, seconds = self._filmed(w.what)
+        till = (seconds or 0.0) if w.last is None else w.last
+        n, made, mb = guess(max(0.0, till - w.first), w.speed, 5.0 if w.results else 0.0)
+        out += [Row("head", "Make one"), Row("open", "what is filmed", said, act=self._choose_film, help="Enter: the run that is on, an earlier play, a run of an experiment, or the bot with this menu's settings. "
+                    "It is played again, picture by picture, and is the same run to the last event; if the simulator has changed since, it says so.")]
+        if w.what[0] == "run":
+            seeds = self._of_run(w.what[1])["seeds"]
+            out.append(self._wished("seed", "its seed", Choice, "Which of the experiment's runs.", all_=lambda: seeds))
+        out += [self._wished("speed", "speed", Choice, "Below 1 the pictures between are drawn, none is shown twice. Above 2 a picture is one moment: what happens until the next one is not seen.",
+                             all_=lambda: list(SPEEDS), say=lambda v: f"{v:g} x"),
+                self._wished("first", "from", Number, "The second of the run it begins with.", high=max(0.0, till - 0.1), by=10.0, unit=" s"),
+                self._wished("last", "to", Number, "The second it ends with. Backspace: the end of the run.", low=w.first + 0.1, high=seconds or 1e6, by=10.0, unit=" s", none=("the end", lambda: seconds or 0.0)),
+                self._wished("results", "the figures on the picture", Switch, "The run's figures so far, and for five seconds at the end those of all of it."),
+                Row("button", "Film it", "one is being made already" if busy else f"{n:,} pictures, about {_time(made)}, up to {mb:.0f} MB", act=self.film, warn=busy)]
+        out += [Row("head", "Made"), *(Row("open", e.text, e.what, act=lambda e=e: self.films.open(e.file)) for e in self._made)]
+        if not self._made:
+            out.append(Row("note", "nothing yet"))
+        return [*out, Row("button", "Open their folder", act=lambda: self.films.folder.mkdir(parents=True, exist_ok=True) or self.films.open(self.films.folder))]
+
+    def film(self) -> str | None:
+        w, s = self.wish, None
+        if w.last is not None and w.last <= w.first:
+            return "It ends before it begins: change from or to."
+        if w.what == ("now",):
+            file, seconds = self.now()
+            if seconds < 0.1:
+                return "The run that is on has not begun yet."
+            w = dataclasses.replace(w, what=("play", str(file)))
+        elif w.what == ("menu",):
+            s = dataclasses.replace(self.q.settings("the bot"), again_s=None)                                               # (a death ends it, as in an experiment)
+        why = self.films.start(w, s)
+        if not why:
+            self.at["videos"] = next(i for i, r in enumerate(self.rows()) if r.text == "what is filmed")                    # (not on "Stop it")
+            self.say("Started. You can go on playing; this page shows how far it is.", False)
+        return why
 
     # ---- saved settings
     def _page_saved(self) -> list:
@@ -829,6 +926,10 @@ class Menu:
 
 def _bare(s: Settings) -> dict:
     return {k: v for k, v in s.to_dict().items() if k not in ("engine", "again_s", "seconds")}
+
+
+def _clock(s: float) -> str:
+    return f"{int(s // 60)}:{int(s % 60):02d}"
 
 
 def _time(s: float) -> str:

@@ -64,14 +64,24 @@ class Run:
 
     def run(self, seconds: float | None = None) -> "Run":
         """On to that time, to the player's own stop, to a death that is the end (Settings.again_s), or to a fall out of the map."""
-        p, end, w, on = self.player, self.settings.seconds if seconds is None else seconds, self.world, self.settings.again_s is not None
+        end = self.settings.seconds if seconds is None else seconds
+        while self.goes_on(end):
+            self.step()
+        return self
+
+    def goes_on(self, end: float) -> bool:
+        """Is there another look before `end`?"""
+        p = self.player
+        return p.n / p.fps < end and (self.settings.again_s is not None or self.world.dead == math.inf) and p.stop is None and self.fell is None
+
+    def step(self) -> None:
+        """One look."""
+        p = self.player
         try:
-            while p.n / p.fps < end and (on or w.dead == math.inf) and p.step():
-                pass
+            p.step()
         except Fell as e:
             self.record.fell = f"{e}, the last landing {self.record.landings[-1:]}"
         self.seconds = p.n / p.fps
-        return self
 
     def let_go(self) -> list:
         """The end: every key up; -> what is still down half a second later. Nothing goes on after it."""

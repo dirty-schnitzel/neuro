@@ -241,7 +241,7 @@ def test_a_changed_character_is_played_and_drawn_in_his_new_gear(win):
     win.show_menu("character")
     to(win, "level"), tap(win, *"50", "enter")
     assert win.menu.q.sheet.hp > win.s.w.hp_max and win.s.w.hp_max == 1232
-    to(win, "weapon"), tap(win, "enter", "enter", *"meba", "enter", "esc", *["tab"] * 7)
+    to(win, "weapon"), tap(win, "enter", "enter", *"meba", "enter", "esc", *["tab"] * 8)
     assert win.menu.page == "play"
     to(win, "New run"), tap(win, "enter")
     on(win, 0.1)
@@ -450,7 +450,7 @@ def test_simulation_stands_in_every_picture_the_window_shows(win):
         win.step()
         seen.append((bgr(win.picture)[y:y + h, x:x + w] == mark).all())
     look(), tap(win, "esc"), look()
-    for _ in range(9):                                                  # (every page of the menu)
+    for _ in range(10):                                                 # (every page of the menu)
         tap(win, "tab"), look()
     tap(win, "esc"), win.focusOutEvent(None), look(), win.focusInEvent(None)
     win.warn = True
@@ -461,7 +461,7 @@ def test_simulation_stands_in_every_picture_the_window_shows(win):
     for _ in range(20):
         on(win, 0.3)
         look()
-    assert len(seen) == 34 and all(seen)
+    assert len(seen) == 35 and all(seen)
 
 
 def test_the_warning_reads_windows_setting_and_changes_nothing():

@@ -254,6 +254,10 @@ class Brain:
             self.step()
             if enough():
                 return
+        self.on(t)
+
+    def on(self, t: float) -> None:
+        """His hands and the world to t, no look of his before it."""
         self._advance(t)
 
     def let_go(self) -> list:
