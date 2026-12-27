@@ -3,12 +3,12 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 12:52
-- **Now:** MV-4b is built (bb2a3f52), STOPPED at half of part 3's offline row: 61 % of the bad landings seen (60 needed), 29 % more shots flagged (20 allowed); every other offline row met
-- **Running:** MV-4b's executor in `movement-build`, waiting for the user's word
-- **Waiting on the user:** 1. part 3 as built? (the manager and the executor recommend yes: false flags 18 -> 17, the added ones are real landings) 2. then the live run, Beeperz on The Murky Swamp II, `--no-rest`: 3 minutes, read, then 20 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. Beeperz's new claw, AP and SP after MV-5 (recommended; asked 2026-12-27)
+- **Updated:** 2026-12-27 15:23
+- **Now:** MV-4b is built and run live, every gated row met; its close waits for the user. Hits did not fall to the user's (200 an hour; 111 careful, 180): being looked into
+- **Running:** the manager's subagent on the Swamp hunt's hits; no executor
+- **Waiting on the user:** 1. close MV-4b (recommended: yes) 2. before MV-5: one more small step against the hits, or MV-5 as it is - after the subagent's report 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. Beeperz's new claw, AP and SP after MV-5 (recommended; asked 2026-12-27)
 - **Blocked by:** nothing
-- **Needs:** the card, Beeperz on The Murky Swamp II, nothing else computing on this PC, the user watching: 3 and 20 minutes
+- **Needs:** MV-5: the card, Beeperz, the user watching: 60 minutes on Line 1, 30 on Ant Tunnel IV
 - **Next:** MV-5 (Opus, high; "Session prompts")
 - **Touches other plans:** PLAN-simulator (`sim-build`: `tests/arena*.py`, `mover_world.py` stay until MV-5 is closed; its two brain faults are mended in MV-4); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1, MV-2, MV-3, MV-4 (reports: `docs/plans/movement/`)
@@ -430,7 +430,7 @@ To look at while it runs: the stop under a rope's top with a body over it, the l
 | exits at a rope's top into a body | 15 % of the exits with one there | 3 of 59 exits; of the 21 where one stood there (3, and 18 waits that ended free) 14 % |
 | EXP an hour (reported) | - | 44,500 |
 | hits (reported) | CF 111, K3 180 an hour; 0.103 and 0.150 a kill | **69 = 200 an hour, 0.22 a kill: NOT fewer than the user's** (12 of them hidden); 59 in the air, 4 at a rope's top |
-| the ground floor (reported) | - | 0 % of the time: the open point of `swamp-again.md` |
+| the ground floor (reported) | the user 30-32 % of play | **about a quarter of the time** (our feet at the ground's height on 24-26 % of the looks; 65 of 264 `go`s went to node 60). The 0 % first written here was an error, corrected by the manager |
 
 - One link failed three times where the forecast said it works: the drop 83>50 (336.0, 370.8, 626.8 s; at 626.8 the tracker had us on 47, x 310). Not looked into.
 - The log understates a hit larger than the pet's potion (HP falls by the difference): the count is right, the damage is not.
