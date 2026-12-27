@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 11:55
+- **Updated:** 2026-12-27 12:02
 - **Now:** step 7 (the exam) read: the validity gate NOT met (Line 1's live hunt; the user decides); the repair 7b running; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** 1. Beeperz's hunt on The Murky Swamp II (20 minutes, the end of PLAN-movement's MV-4b) takes Line 1's place in the validity gate: OK? Recommended: yes; the word before it starts, for the forecast ("Step 7")
+- **Waiting on the user:** 1. the word before MV-4b's 20-minute Swamp hunt starts: this plan's forecast must be committed first ("Decisions in force")
 - **Blocked by:** the validity gate's second row: PLAN-movement's MV-4b (its Swamp hunt); step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
 - **Next:** 7c (the Swamp's two tapes; Opus, medium), step 10 (Opus, medium), then the sitting ("Session prompts")
@@ -35,6 +35,8 @@
 - **The quiet-PC rule is relaxed** (the user, 2026-12-26: "relax the quiet pc rule, we can run if there are sessions in parallel"; how the manager applies it): nothing waits because other sessions work on this PC. Workers: at most 4 at idle
   priority, at most 2 while a live hunt runs. Speed is measured beside other sessions too, today's engine and the new one turn about so that the load meets both, the load written down; a limit in ms that is missed under load is measured again at
   a lower load before it counts as missed. Only a speed measurement still waits for a live hunt to end: it takes the performance cores the hunt needs.
+- **The validity gate's Beeperz row is The Murky Swamp II, not Line 1** (the user, 2026-12-27: "yes, use the Murky Swamp II hunt instead of Line 1"): the 20-minute hunt at the end of PLAN-movement's MV-4b, within 15 % of the forecast's median, the forecast written and committed with
+  the hunt's own code before it starts. Other players' kills are not given to the exam ("No, leave other players kills"); they are counted after the hunt and reported (`docs/plans/simulator/step-7-quiet-footage.md`).
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
 - **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11** (PLAN-movement's status block: they stay as they
@@ -287,7 +289,7 @@ Prototypes named below are the reference, not the product.
 ### The validity gate (step 7)
 Run three times on different seeds where luck is in it, judged on the median. **On recordings:** the casts a kill within 10 % (step 4 (a)); the throw rule 0.90-1.10 on eight of nine tapes; the whole world against real
 walks 0.90-1.10 at 15 s, pooled over the tapes; the mobs in view 0.90-1.10 on K1, REF and N5. **On the whole:** the EXP an hour of a live hunt within 15 % of the median of the forecast made before it with the hunt's own code, for Neuralz on HHG2 and
-for Beeperz on L1; and the user's own 15 minutes in the simulator on L1 (the sitting) within 15 % of the mean of their two recordings there (39,060 and 41,697 EXP an hour of play).
+for Beeperz on The Murky Swamp II (until 2026-12-27: on L1); and the user's own 15 minutes in the simulator on L1 (the sitting) within 15 % of the mean of their two recordings there (39,060 and 41,697 EXP an hour of play).
 - **What is not there yet does not hold the step:** a live hunt that has not taken place and the user's 15 minutes are open rows; step 7 closes on the others, and the manager fills each in when it comes. A miss of an open row is
   judged then, by the same rule.
 - AT4 is not gated on the whole: nobody was ever alone there. Its hunts are read and reported.
