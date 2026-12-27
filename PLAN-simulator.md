@@ -457,13 +457,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   - **PLAN-movement's step MV-4c (the loop that tunes the bot to be hit less) waits for 7d:** when 7d is done, the status block's line "Touches other plans" says "mended" and names the commit of `sim-build` that MV-4c freezes.
   - **For tuning the bot:** the simulator may rank changes that avoid landing beside a mob that lives; its absolute number of hits stands about a fifth too high, and what it saves on ways down and on ropes is not to be believed yet.
 
-### The 52-minute Swamp hunt: what it decides, WRITTEN 2026-12-27 18:40, before anybody of this plan read it
+### The 52-minute Swamp hunt: what it decides, WRITTEN 2026-12-27 18:36, before anybody of this plan read it
 - The user's footage ("New Swamp footage of the bot, today's movement-build code, rests on"): `20261227_171931_card_hunt_4`, recording `20261227_171928_card#0`, code 315b5e96. The forecast's settings: 948b2f9a (`hunts.json`, "swamp, 52 min"); 48 runs of the engine from before 7d, in a copy of its own
   (`s7\engine_before_7d`, 02b62361).
 - **The question: is the simulated bot really hit oftener than the live one?** Judged by hits a minute of play, rests left out on both sides, the live ones counted with those the pet's potion hides, divided by the runs' mean. **At most 0.90 and at least 2 standard errors under 1 (the chance of the live count
   and the scatter of the runs together): the gap is real. 0.95 or more: the gap of the first hunt was mostly chance. Between: undecided,** then both hunts are pooled and the number is given.
 - MISSes over him are counted apart when the kept replay is there. EXP an hour within 15 % is reported, not a row of the gate (its first look: EXP 74,608, HP 71 %, MP 62 %; the runs begin full).
-- 7d and the user's own session use this hunt only to CHECK what they found elsewhere, 7d not before its changes are committed.
+- 7d and the user's own session use this hunt only to CHECK what they found elsewhere, 7d not before its changes are committed. **Already used once, before this was written:** 7d read its ticks (the camera, our place, the tracker's mobs) as the check of its part C, the mobs not told to the bot,
+  whose rule was fitted on K3, CF and the 20-minute hunt; and 45 lines of its log. Not its hits, contacts, kills or EXP. The question above is not touched by it: the runs' engine is the one from before 7d.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
