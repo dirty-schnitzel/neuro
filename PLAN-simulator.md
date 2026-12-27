@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 04:55
-- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); step 8 (the menu) running; steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** step 8's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27
+- **Updated:** 2026-12-27 06:44
+- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); step 9 (videos) running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** step 9's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** 1. step 5, gate (a): accept that the throw rule on tape M2 is 0.026 worse than today's simulator (0.02 allowed)? Recommended: yes ("Step 5")
 - **Blocked by:** step 7 waits for the user's word on step 5; step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** steps 9 and 10 (Opus, medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
+- **Next:** step 10 (Opus, medium); step 7 (high) as soon as step 5 is closed; then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4, 5b and 6 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` to play or watch, `neuro sim run | compare` for experiments
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4, 5b, 6 and 8 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare`
 <!-- /status -->
 
 ## Decisions in force
@@ -385,6 +385,16 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Decided, for step 7:** the stored counts of evidence T take the 40 MISSes (`t/hits.json`, `tests/data/sim_seen.json`), the report names both readings.
 - **Reported, unexplained:** M2 has 0.81 of its touches (interval 0.56-1.27). **NOT FOUND:** whether a mob a punch kills still touches (it does here); the top edge, 0 or 4 to 8 px lower (slow jumps over a Stump, about 20, would settle it).
 
+### Step 8, the menu: DONE 2026-12-27 (`docs/plans/simulator/step-8.md`; d71d23f0 to 679b848b; pictures of every page: `s8\all_pages.png`)
+- **The gate: met, nothing loosened.** (a) 397 fields on three cells, by keys and by mouse: each changes its own place in the settings and goes back without a trace; the 16 files of `profiles/` unchanged. (b) an experiment in the app is the command's to the
+  byte. (c) every change of the environment is named in the settings, on the picture and in the result. (d) 99.94-100 % of the pictures within 16 ms with 4 workers beside it (at least 99). Speed 18.5 / 19.3 / 21.5 s against today's 23.3 / 24.8 / 34.6.
+  The manager ran the simulator's tests itself and looked at the 23 pages: good.
+- **243 maps, not 245** (two of the folders are no maps): all open and play without a fault; 115 lack nothing of their own, the others say what (85 mobs that attack, 65 timed mobs, 17 flying, 24 healing ...).
+- **Two faults of the camera mended:** maps without edges in their file crashed; 24 maps narrower than the window stood at the left, the game centres them (seen on one map's footage, 12 of 12 frames).
+- **At 16 times real time** the bot reaches 15.8 to 16 alone, 11 to 12 beside 4 workers.
+- **Accepted, not as the plan says:** the executor exported the pictures of 413 pieces of gear (46 MB, added to `cw-data\export\Look`); `census.json` holds 13 and 12 for HHG2; buffs that always run count as a change; quitting the app stops a running experiment, which can
+  go on later; a first look of the bot at a new map takes 5 s, 36 s on the largest.
+
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
@@ -435,6 +445,7 @@ eye").
 - **PLAN-movement, from step 3 (2026-12-26, its brain at 6ba8e26):** (1) one of 648 runs ended in a false "out of stars" (HHG2, seed 91, 214 s): we hung on a rope 3 px under its top, the tracker said "standing", jumps and casts did nothing. (2) Today's simulator
   with live buffs (`sim_forecast.py --who Beeperz`) does not repeat a seed: the links come from a child process in real time.
 - **PLAN-movement, from step 6 (2026-12-27):** one more false "out of stars" in 1,200 runs (HHG2, seed 5151); with marks [16, 58] on HHG2 the hunt nearly dried up (259 events in 600 s; the cause not looked into).
+- **PLAN-movement, from step 8 (2026-12-27):** `neuro/nav/camera.py` keeps a map narrower than the window at the left edge; the game centres it (Southern Forest III, 283 px). The simulator hands it wider edges.
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
