@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:21
+- **Updated:** 2026-12-27 20:31
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
-- **Running:** 7d's executor (Opus, high) in `sim-build`; two agents of the manager's (output `s7\audit\`, `s7\wasted\`; `s7\hhg2_hits\` is done); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
+- **Running:** 7d's executor (Opus, high) in `sim-build`; two agents of the manager's (output `s7\audit\`, `s7\wasted\`), all since 2026-12-27; the user's own session on the hits is done
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
@@ -479,15 +479,15 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   Not settled: a mob's body lies on us 3.06 s a minute live, 2.10 simulated (z 4.9), at as many contacts; the throw's new side (7d) may explain it, checked there.
 - **NOT PASSED, 2026-12-27: the wasted throws agree through two errors** (the user's own session, at d45ebaa5, bot 4697f881, the Swamp; in % of all throws): by the bot's log live 15.5, before 7d 12.0, d45ebaa5 15.2; but of these a mob WAS hit: live 4.5, before 4.6, d45ebaa5 **7.3**; nobody hit: live **11.0**, before 7.4,
   d45ebaa5 7.9. The repaired engine makes the bot lose a mob too often round a throw (its covers are suspected), and about 3 points of throws that find nobody are still missing. No commit is frozen for MV-4c before both are settled.
-  - **The guilty one: the covered mobs of 7d (`Covers`).** Without them 4.9 +- 0.5 (2 runs so far), on the old engine they alone make 4.4 -> 6.7; a mob is hidden too often in the second after a throw at it. 7d mends it or leaves it switched off.
+  - **The guilty one: the covered mobs of 7d (`Covers`).** Without them 7.67 -> 4.83 (-2.84 +- 0.30, 12 paired seeds), without the new births, windows and memory -0.62 +- 0.35; a mob is hidden too often in the second after a throw at it. Switched off since 94654690.
   - **The missing throws at nobody, first cause: THE TURN.** A walk key pressed under 30 ms before the throw's key turns him in the simulator at once; live such throws hit 11 of 28 (simulated 85-97 %), with the walk key after the throw's key or both down 2 of 19, from 30 ms on 72 % (28 other live hunts, 4,346 throws).
     It fits the game's 30 ms step (7b). The rule is being measured on the user's recordings; it goes into 7e.
   - Henesys Hunting Ground II without the bot (recorded keys of N5 and H2, 276 windows): contacts 0.97 [0.91-1.04] of those with real mobs: the world there is not too dangerous.
 - **Henesys Hunting Ground II's hits: most likely chance** (`docs/plans/simulator/step-7-henesys-hits.md`; pictures `s7\hhg2_hits\telling12.png`): 100 live against 126 (0.79; 66 s in which the bot stood blind behind a ladder taken out), and it does not repeat: Neuralz's four other whole-map hunts of 2026-12-26 3.56 hits a
   minute against 3.49. All seven 145 / 170 (0.85, z -1.4). Contacts 0.92, the hit chance for Neuralz as calculated (74 hits of 76.6 expected), the fill, who lives where: right. No change of the engine. A lack of up to 15 % is not excluded; hits come in chains, so their number varies 1.8 times as much as
   plain counting says (every z from the square root of a count is too large).
-- **The missing 3.25 +- 0.70 points of throws that hit nobody, taken apart** (the user's own session with the manager's agent; draft `s7\missing\step-7-missing.md`): the turn 48 % of them, mobs lost from sight 25 %, his own place not known 13 %, no star thrown 10 %, mobs not where foretold none. The turn as a trial in
-  the engine: throws the other way 0.8 -> 2.2 % (live 2.45), throws at nobody +1.9 +- 0.4 points. Open before it is built: with BOTH walk keys down he did not turn live (1 hit of 17), but the user turns in the air for a backward throw (`docs/game_rules.md` A4): being looked up on the user's recordings.
+- **The missing 3.25 +- 0.70 points of throws that hit nobody, taken apart** (the user's own session with the manager's agent; final report `docs/plans/simulator/step-7-missing.md`, pictures `s7\missing\telling12.png`): the turn 48 % of them, mobs lost from sight 25 %, his own place not known 13 %, no star thrown 10 %, mobs not where foretold none. The turn as a trial in
+  the engine: throws the other way 0.8 -> 2.2 % (live 2.45), throws at nobody +1.9 +- 0.4 points. Open before it is built: with BOTH walk keys down he did not turn live (1 hit of 11), but the user turns in the air for a backward throw (`docs/game_rules.md` A4): being looked up on the user's recordings.
   For PLAN-movement, a proposal: press the new walk key alone 35 to 40 ms before the throw (45 lost turns cost 59 of 2,408 throws).
 - **The audit of what the bot is told** (`s7\audit\found.md`, going on): the two lags never learned (F1), the MP fall too regular (F2), a mob out of view over 4 s keeps its number (F6), a new mob told 0.9 s late (F7), no pet (F8), Neuralz's potions (F9), our speed and place too clean (F10), the hand 25 ms too quick (F12), the stop
   of the lateness not obeyed (F13). What 7d has not taken goes into a second round, **7e** (Opus, high), then the exam again.
