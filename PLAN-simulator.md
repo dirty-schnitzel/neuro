@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 15:42
-- **Now:** step 7 closed: THE VALIDITY GATE IS MET but for the sitting's row (Beeperz's blind Swamp hunt -3.6 %, 2026-12-27); 7c (two more tapes) running; steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** 7c's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
+- **Updated:** 2026-12-27 16:10
+- **Now:** step 10 (the training interface) running; the hits on the Swamp under review; the validity gate met but for the sitting's row; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** step 10's executor (Opus, medium) and the hits' review (read only), both the manager's subagents, since 2026-12-27
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 10 (Opus, medium), then the sitting ("Session prompts")
+- **Next:** what the hits' review brings (a repair, if a cause is found), then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 9, 5b, 7b (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 9, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
 <!-- /status -->
 
 ## Decisions in force
@@ -453,6 +453,12 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **A limit of the simulator, found there: floors marked by the user on a big map.** Live 51,922 EXP an hour on two marked floors, simulated 4,239: alone, those floors run dry after a minute or two, as a dead mob comes back anywhere on the map; live, other players killed all over the map and so
   fed the marks. The simulator has no other players (the user's decision): its numbers for marked floors on a map as big as Ant Tunnel IV are those of an empty map.
 - **Slip of the manager's:** the forecast's commit e2e4d72d left two rows of `tests/test_sim_true.py` red (only one test file was run); mended in aad1613c.
+
+### 7c, two more tapes in the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7c.md`; dbaef415, 53bb6969)
+- **The user's own play of Beeperz on The Murky Swamp II, K3 and CF, reported beside the gate;** the old rows did not move by a digit. Throws 0.94 / 0.94, moves 1.04 / 1.04, mobs in view 0.93 / **0.87** (17 mobs in truth, not 16, and hit Ligators do not come along in that test: with both 0.94),
+  touches 0.88 [0.77-0.98] / 1.02 [0.88-1.15], hits on us 0.89 / 1.02.
+- **The damage is right on both mobs there:** the mean hit within 1.7 %, a Ligator takes 2.96 / 2.95 / 2.96 casts that hit (2.98 calculated), a Jr. Necki 1.0. So the live bot's 2.38 casts a kill against 2.25 are wasted casts, not damage.
+- **For the review of the hits:** held at the recorded places the contact rule gives no more hits than the user took. What makes the simulated bot be hit oftener lies in where it and the mobs are, not in the rule.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
