@@ -376,7 +376,7 @@ Filed 2026-12-27: moved word for word to `docs/plans/movement/step-MV-4.md` (84 
 
 **CLOSED 2026-12-27 (the user: "yes accepted both").** Open loop, the capture's family left out: the kind of shot mispredicted 0.059 / 0.036 / 0.067 on K3 / K4 / N5 (0.12), the staying -3 / -1 / -6 points with the brain's own cast before it (7). Simulator, 106 hunts: 40 of 40 and 66 of 66, on the merged code too. Live, Beeperz on Ant Tunnel IV, 4 hunts (the long one 17.4 minutes of 20: a false "out of stars" stop, MV-4b's part 1): attacks at nothing 0, gone off the marks 0, already walking 47 % (20), still there 20 % (25), pauses 2.9 a minute (5.2), moves ending where foretold 98 % (90), ropes caught 98 % (80), `stuck` 0. **Standing in the empty time 26 % (40 at most): NOT JUDGED, 72 s of the 120 needed - read in MV-5's platform hunt.** Reported: EXP 51,900 an hour (K4 51,700 of play), hits 270 an hour (K4 179, A1 216), the brain's p50 0.95 ms with other work on the PC.
 
-## Step MV-4b: the careful behaviours (OK'd by the user 2026-12-27; BUILT the same day, part 3's offline row half missed and ACCEPTED by the user; the live run to come)
+## Step MV-4b: the careful behaviours (OK'd by the user 2026-12-27; BUILT the same day, part 3's offline row half missed and ACCEPTED by the user; the live run made the same day, every gated row MET)
 Why: `docs/plans/movement/careful-recording.md`, `swamp-again.md`, and the live hunts (`step-MV-4.md`, its end). The five parts are in its prompt ("Session prompts"): 1 the false "out of stars" stop, 2 the hits the pet's potion hides, 3 the shot's landing judged where the mob will be, 4 the wait under a rope's top, 5 home after a fall. The gate, set by the manager from the numbers in those reports:
 
 | Part | Gate, offline |
@@ -419,6 +419,33 @@ Why: `docs/plans/movement/careful-recording.md`, `swamp-again.md`, and the live 
 To look at while it runs: the stop under a rope's top with a body over it, the leap off when it stays; whether it stands or hesitates more before a jump-shot. A fault goes to one part by its switch (`neuro/config.py`, `Utility`: `touch_ahead_s`, `rope_wait_px`, `leash_own`). The log says each wait (`waited 1.7 s under the top of rope -4: it is free`) and each hidden hit.
 
 **Three short hunts of the user's at 12:26-12:28 on the Swamp ran on this code while this session's suite loaded the PC (44-50 % late looks in the 2nd and the 3rd, 0.4 % in the 1st; the rate guard ended the 3rd). They are no reading of MV-4b.** No session computes while a hunt runs.
+
+**THE LIVE RUN, 2026-12-27: every gated row MET. The user: "Behavior was almost perfect".** 4.1 minutes (`20261227_141204_card_hunt_1`, no fault), then 20.7 (`20261227_144410_card_hunt_7`, recording `20261227_144405_card`; it began 8 minutes after the simulator's forecast was committed). Code 4697f881.
+
+| Row | Needed | The 20 minutes |
+|---|---|---|
+| stops; `stuck` | potions, a Lie Detector, the user; 0 | F8; 0 |
+| moves that end where foretold; ropes caught | 90 %; 80 % | 205 of 211 = 97 %; 77 of 77 |
+| already walking at the last kill; still there 1 s after; pauses a minute | 20 % or more; 25 % at most; 5.2 | 61 % (165 cases); 14.5 %; 2.6 |
+| exits at a rope's top into a body | 15 % of the exits with one there | 3 of 59 exits; of the 21 where one stood there (3, and 18 waits that ended free) 14 % |
+| EXP an hour (reported) | - | 44,500 |
+| hits (reported) | CF 111, K3 180 an hour; 0.103 and 0.150 a kill | **69 = 200 an hour, 0.22 a kill: NOT fewer than the user's** (12 of them hidden); 59 in the air, 4 at a rope's top |
+| the ground floor (reported) | - | 0 % of the time: the open point of `swamp-again.md` |
+
+- One link failed three times where the forecast said it works: the drop 83>50 (336.0, 370.8, 626.8 s; at 626.8 the tracker had us on 47, x 310). Not looked into.
+- The log understates a hit larger than the pet's potion (HP falls by the difference): the count is right, the damage is not.
+- **After the hunt, on the user's word ("I would wait just a little bit more for the croc to move"; 18 of its 36 waits ended in a leap off): the longest wait x 1.5** (`rope_cap`, c3114ff5). On the recorded climbs 24 -> 18 and 23 -> 17 leaps, contacts 4.9 and 2.8 (8 and 6 allowed), hanging 5.4 and 4.0 % of play. Only the mover's tests and the simulations ran on it, no hunt.
+
+**Before and after MV-4b in the new simulator (the user's ask; `neuro sim run`, a throwaway merge with `sim-build`, Beeperz on the Swamp, pairs of 10 minutes; M1: structure, no result).** 95 % intervals; tables: `mv4b\pairs.py`, runs `work\sim\mv4b_swamp_sim*`:
+
+| | pairs | EXP an hour | hits a minute | touches a kill |
+|---|---|---|---|---|
+| after against before | 40 | **-10.7 %** [-12.6, -8.8] | **-26 %** [-31, -21] | -16 % |
+| today's with the rope wait off | 25 | +12.1 % | +35 % | +19 % |
+| today's with the landing forecast off | 26 | +1.1 % (chance) | +3 % (chance) | +1 % (chance) |
+| the longest wait x 1.5 | 36 | +2.5 % [+0.6, +4.4] | +0.5 % (chance) | -3 % (chance) |
+
+Nearly all of it is the wait under a rope's top: time on ropes 9.4 -> 15.8 %. The user's own careful play paid the same kind of price: EXP -10 %, hits -38 % against K3.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
