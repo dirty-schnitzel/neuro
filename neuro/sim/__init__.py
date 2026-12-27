@@ -10,6 +10,7 @@
     experiment  many runs, two settings compared: python -m neuro sim run | compare
     hunt      a hunt of the bot read from its own files, a live one and a simulated one by the same lines
     exam      is it true? The engine against recordings and live hunts: python -m neuro sim exam
+    env       the training seam: worlds for a program that presses keys and sees what the tracker would (docs/sim_env.md); no reward, no learner
     maps      what can be chosen: every map with a scene, with what the simulator does not do on it, and every character
     draw/     the picture (OpenCV, Qt; no torch); an experiment's table and chart (Pillow)
     app/      the window: python -m neuro sim (its --help says how to play and to watch the bot): session one run, setup the menu's copy of the settings, menu its pages, board how they are drawn,
