@@ -458,6 +458,7 @@ class Combat(Goal):
         self.shoot = None                       # the shooting distance drawn for the next approach, units of the reach
         self.flights: list = []                 # our stars in flight: [counted until, its mob, the meter at the cast]
         self.waiting: list = []                 # the casts whose MP step is awaited: [when, until, a mob in the punch zone since, thrown in a jump]
+        self._survive = (None, {}, [])          # the mobs that will outlive our stars in flight, of this look (`_survivors`)
         self.unproved: list = []                # ... whose window passed with none: not counted yet (they may have punched)
         self.late: list = []                    # ... whose window passed: when (a late step may still settle them)
         self.step_t = -INF                      # the last MP step of the cast's cost
@@ -759,8 +760,11 @@ class Combat(Goal):
             n = min(TAPS, len(rows))
             picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
             self._taps[key] = picks
-        land, pad = self._ends(s, g)["stand"], self._pad
-        hit = [self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) for r in picks] if near else [0] * len(picks)
+        if near:
+            land, pad = self._ends(s, g)["stand"], self._pad
+            hit = [self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) for r in picks]
+        else:
+            hit = [0] * len(picks)
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
             b += 1
@@ -1236,12 +1240,15 @@ class Combat(Goal):
     def _survivors(self, s, flying) -> list:
         """[(index, x, how near its centre is a touch, the casts it needs after the ones in flight, the speed it walks on at (0: it stays), its floor's
         ends)] of the mobs at the floor's height that will outlive our stars in flight."""
-        px, out, g = self.st["touch_px"], [], s.ground
+        made = self._survive                    # (asked by the shots, the turn tap and the steps of one look)
+        if made[0] is s and made[1] == flying:
+            return made[2]
+        px, out, g, slow, ahead = self.st["touch_px"], [], s.ground, self.cfg.touch_slow, self.cfg.touch_ahead_s
         for j in s.level.tolist():
             left = self._left(s, j, flying.get(int(s.mob_id[j]), 0))
             if left >= 1:
-                x, v, lo, hi = float(s.mob_x[j]), float(s.mob_vx[j]), -INF, INF
-                if abs(v) < self.cfg.touch_slow or not self.cfg.touch_ahead_s:
+                x, v, lo, hi = float(s.mob_x[j]), s.speed(j) if ahead else 0.0, -INF, INF
+                if -slow < v < slow:
                     v = 0.0
                 else:
                     k = None if g is None else g.index.get(int(s.mob_node[j]))
@@ -1250,6 +1257,7 @@ class Combat(Goal):
                     else:                       # (no floor known: on as it walks)
                         lo, hi = x - 1e6, x + 1e6
                 out.append((j, x, float(s.mob_half[j]) + px, left, v, lo, hi))
+        self._survive = (s, dict(flying), out)
         return out
 
     @property

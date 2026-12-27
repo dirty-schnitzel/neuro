@@ -502,7 +502,7 @@ def with_bodies(w, where, state="live"):
     def situation(t):
         s = real(t)
         v = where(t)
-        s.mob_x, s.mob_vx = np.array([x for x, _ in v], float), np.array([q for _, q in v], float)
+        s.mob_x, s.speed = np.array([x for x, _ in v], float), lambda i: v[i][1]
         s.mob_y, s.mob_half, s.mob_node = np.full(len(v), 300.0), np.full(len(v), 30.0), np.full(len(v), 3)
         s.mob_seen, s.mob_live, s.ground = np.full(len(v), state != "hidden"), np.full(len(v), state != "dying"), TALL
         return s

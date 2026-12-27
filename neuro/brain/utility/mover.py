@@ -91,7 +91,7 @@ def bodies(s, y: float, slow: float) -> list:
     for i in range(len(xs)):
         if not (s.mob_seen[i] and s.mob_live[i]) or abs(float(s.mob_y[i]) - y) >= EXIT_PX:
             continue
-        x, v, lo, hi = float(xs[i]), float(s.mob_vx[i]), -INF, INF
+        x, v, lo, hi = float(xs[i]), s.speed(i), -INF, INF
         if abs(v) < slow:
             v = 0.0
         else:
