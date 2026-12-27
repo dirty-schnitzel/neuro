@@ -409,3 +409,23 @@ def test_the_engine_with_the_old_rules_is_the_engine_of_step_3():
         hand(w, int(seed), 60.0)
         got = [[e.what, round(e.t, 6), e.mob] for e in w.events if e.what in ("birth", "target", "kill", "touch") or e.what == "star" and e.nr == 1]
         assert got == events, name
+
+
+def test_the_old_rules_keep_their_body_and_their_dying_mobs():
+    """tests/arena.py: a mob whose feet are over 20 px above ours touches nobody; one that our stars will kill touches us until it falls."""
+    from old_rules import OldWorld
+    from test_sim_world import HG2, W, still, told
+    for up, touched in ((19.5, True), (20.5, False)):
+        w = OldWorld(Settings(HG2, Character("Neuralz"), fill=1))
+        m = still(w, 0.0)
+        m.phase, m.up = W.HELD, up
+        w.run(0.1)
+        assert bool(told(w, "touch")) == touched
+    w = OldWorld(Settings(HG2, Character("Neuralz"), fill=1))
+    m = still(w, 150.0, casts=1)
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(1.1)
+    w.run(told(w, "target")[0].lands[0] - 0.02)
+    m.x, m.since, m.v, m.phase, m.until, w._near_at = w.body.x, w.t, 0.0, W.HELD, 1e9, 0.0
+    w.run(w.t + 0.006)
+    assert len(told(w, "touch")) == 1

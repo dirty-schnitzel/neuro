@@ -292,7 +292,17 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - MW also lists each pose's body box per mob (a knocked-back or attacking mob's box is often far taller / wider than
   standing), one box per frame - the same thing as the client's frame `lt` / `rb` above, which we have (not
   compared box by box; `docs/meowdb.md` section 6).
-- Ours: nothing computes it; we read our HP from the HUD - **missing** (needed by the engine only).
+- **Our body, measured** (PLAN-simulator, `docs/plans/simulator/step-5-contacts.md`: eight recordings with every number and MISS drawn over us, 671 touches):
+  - **It reaches 50 px over our feet**, as in HC: on ropes, 0.05 s before the text, the mob's feet are 55 px over ours in the median (n 57, the middle half 51-58); the best fit is
+    50-55. (Until then the simulator had 20, and the reader of the texts looked no further either: 40 MISSes from there had not been counted.)
+  - **Sideways** the mob's standing box is right: half of the contacts tell a touch at 0-3 px inside it. **The text comes about 0.05 s after the contact.**
+  - **OPEN: a mob's top edge.** Flat kinds touch in 29 of 31 passes 12 px or deeper under their top, in 6 of 16 at 0-8 px: the edge is 4-8 px lower, or a touch needs a moment. The
+    simulator keeps the box as it is. About 20 slow jumps over a Stump would tell. Also open: each picture's own box (a Bubbling's hop pictures end 16-17 px over its feet).
+- **A mob that our stars are about to kill touches nobody** (the same check): touches a second of contact 11.8 before the killing cast's key, 2.8 from the key to its first star, 0.8 from
+  there to the die pose, 0.04 in it (K2, K3: 10.9 / 2.4 / 0.3 / 0.08). A mob that was hit and lives touches on (27 of 44). The cut fits best 0.05-0.15 s before the first star's calculated
+  time, on both halves of the recordings: the simulator takes 0.10 s. NOT FOUND: whether it is the star's real arrival (that time may be late, both of us closing in after the throw), and
+  whether a mob that a punch kills does the same (in the simulator it touches until it falls).
+- Ours: `neuro/sim` computes it (`rules.py`, "a mob's body on us"); on the game we read our HP from the HUD.
 
 ### B2. The knockback
 - **Measured** (PLAN-damage 1: 13 captures, 6 bot runs; PLAN-movement G): the throw is `Body.throw_px_s` 264 px/s sideways, away from the mob
@@ -314,7 +324,9 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 ### B3. The time we cannot be hit again
 - **HC:** 2 s after any hit shown on us (`Char.cpp:192-201` `invincible.set_for(2000)`), during which the
   character blinks darker; the "alert" pose stays 5 s. Checked before the touch test (`Stage.cpp:180`).
-- CO: no timer of its own found for touch damage. Ours: **missing**.
+- CO: no timer of its own found for touch damage.
+- **Measured: 1.50 s, after a hit and after a MISS alike** (PLAN-simulator, `docs/plans/simulator/step-5-contacts.md`): the gaps between two touches under 2 s pile up at 1.50-1.55 s after both
+  (34 of 92 after a hit, 40 of 110 after a MISS); under 1.45 s there are 3 and 2, probably misread. The clock's step is 0.05 s. Ours: `neuro/sim/rules.py` `TOUCH_S`.
 
 ### B3b. Our death, in the simulator
 - At 0 HP he lies there, every buff is gone (CO `client/Character.java` `playerDead`: `cancelAllBuffs`) and nothing touches him. **In an experiment the death is counted and the run

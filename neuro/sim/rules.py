@@ -68,7 +68,8 @@ GIVES_UP_S = (1.0, 12.0)            # it gives up when we have been off its floo
 # ---- a mob's body on us (B1) ------------------------------------------------------------------------------------------------
 CONTACT_S = 0.005                   # a body near ours is looked for this often: a graze is shorter than the world's grid (PLAN-simulator, step 3's touches)
 TOUCH_S = 1.5                       # from a touch to the next one, any mob's, at the earliest
-UNDER_PX = 20.0                     # our feet are under its box's top and at most this far under its feet
+UNDER_PX = 50.0                     # our body's height: our feet are under its box's top and at most this far under its feet
+DOOMED_S = 0.10                     # a mob that our stars in the air will kill touches nobody from this long before the killing cast's first is there
 
 
 def touch_chance(accuracy: float, evasion: float, above: float) -> float:

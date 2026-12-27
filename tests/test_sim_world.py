@@ -475,6 +475,48 @@ def test_a_touch_hits_as_often_as_calculated_throws_us_away_and_the_next_is_1_5_
     assert told(w, "touch")[0].damage == 120 and w.hp == w.hp_max - 120
 
 
+@pytest.mark.parametrize("up, touched", [(49.5, True), (50.5, False), (0.0, True), ("top", True), ("over it", False)])
+def test_our_body_reaches_50_px_over_our_feet_and_a_mobs_to_its_top(up, touched):
+    """docs/game_rules.md B1: a mob whose feet are 50 px over ours is on us, a higher one is not; its top may be as low as our feet, no lower."""
+    w = world(fill=1)
+    m = still(w, 0.0)
+    top = m.kind.top                                                    # (under 0: over its feet)
+    m.phase, m.up = W.HELD, {"top": top, "over it": top - 0.5}.get(up, up)              # (hung so high over our floor, or under it)
+    w.run(0.1)
+    assert bool(told(w, "touch")) == touched
+
+
+@pytest.mark.parametrize("casts, thrown", [(1, 1), (2, 2), (3, 2)])
+def test_a_mob_our_stars_will_kill_touches_nobody_from_0_10_s_before_the_first_is_there(casts, thrown):
+    """docs/game_rules.md B1. Of the casts under way it is the killing one that counts, and one that will live touches us between them all."""
+    for at in (-0.12, -0.08, 0.05, 0.11):                               # from the last cast's first star; it lies at 0.12
+        w = world(seed=1, fill=1)
+        m = still(w, 150.0, casts=casts)
+        w.now = w.now._replace(swing=0.2)
+        w.safe_until = 1.0
+        for i in range(thrown):
+            w.key(1.0 + 0.21 * i, "attack", True), w.key(1.05 + 0.21 * i, "attack", False)
+        w.run(1.0 + 0.21 * thrown)
+        g = told(w, "target")
+        assert len(g) == thrown
+        w.run(g[-1].lands[0] + at)
+        assert not told(w, "touch") and m.phase != W.DYING
+        m.x, m.since, m.v, m.phase, m.until, w._near_at = w.body.x, w.t, 0.0, W.HELD, 1e9, 0.0
+        w.run(w.t + 0.006)
+        assert len(told(w, "touch")) == (at < -0.10 or casts > thrown), at
+
+
+def test_a_mob_whose_stars_all_miss_still_touches():
+    w = world(seed=1, fill=1)
+    m = still(w, 150.0, casts=1)
+    w.sheet.blows = lambda kind, star, r: ((None, False),) * 2
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(1.5)
+    m.x, m.since, w._near_at = w.body.x, w.t, 0.0
+    w.run(3.0)
+    assert told(w, "touch") and not told(w, "kill")
+
+
 @pytest.mark.parametrize("hop", [False, True])
 def test_no_touch_is_missed_between_two_looks(hop):
     """`_touches` says until when no mob can be on us: with it and without it (looking every CONTACT_S) the same run, but for the moment a landing is told and with it a touch's height."""

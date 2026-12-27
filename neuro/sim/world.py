@@ -111,10 +111,10 @@ class Mob:
     point: the spawn point with a time of its own it is from. follows: we hit it, it comes at us (`_follow`); turn_at: when it must look where we are; towards: it walked to our side when it last looked; may_turn: from when on it may turn after us
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
     hp: what it has left of hp_max (under 0: it falls at its cast's last star), due: what the stars in the air will take, was: before the last cast that hit it, struck: the casts that hit it,
-    by: the last of them, thrown: that one has thrown it back.
+    by: the last of them, thrown: that one has thrown it back. spared: from when on it touches nobody, our stars being about to kill it (`_due`).
     up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
     __slots__ = ("id", "kind", "point", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
-                 "hp", "hp_max", "due", "was", "struck", "by", "thrown", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
+                 "hp", "hp_max", "due", "was", "struck", "by", "thrown", "spared", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
 
 
 # ---- what is read -----------------------------------------------------------------------------------------------------------
@@ -175,7 +175,7 @@ class State(NamedTuple):
 
 # ---- the world --------------------------------------------------------------------------------------------------------------
 class World:
-    FADES_S = R.FADES_S                     # (tools/sim/old_rules.py has none)
+    FADES_S, UNDER_PX = R.FADES_S, R.UNDER_PX       # (tools/sim/old_rules.py has its own)
 
     def __init__(self, settings: Settings, luck=Luck, sheet: Sheet | None = None):
         """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (tools/sim/old_rules.py), instead of the settings'."""
@@ -513,7 +513,13 @@ class World:
         """What a cast will do to m, drawn: each star's (number, critical)."""
         blows = self.sheet.blows(m.kind.id, star, m.stars)
         m.due += sum(n or 0 for (n, _), at in zip(blows, lands) if at >= m.solid)
+        self._spare(m, lands)
         return blows
+
+    def _spare(self, m: Mob, lands: tuple) -> None:
+        """A mob whose HP are gone by the stars in the air touches nobody any more when the first of the cast that kills it is all but there (B1)."""
+        if self._doomed(m):
+            m.spared = min(m.spared, lands[0] - R.DOOMED_S)
 
     def _flies(self, t: float, key_t: float, far: float, swing: float) -> tuple:
         """-> when the stars of a cast taken at t (its key at key_t) leave our hand, and when each is `far` px away."""
@@ -750,7 +756,7 @@ class World:
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
         m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
         m.struck = m.by = m.due = 0
-        m.thrown = False
+        m.thrown, m.spared = False, INF
         a, b = m.floor.left, m.floor.right
         m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
@@ -926,14 +932,14 @@ class World:
         self._note(m, t)
 
     def _touches(self, t: float) -> None:
-        """A living mob's body on us (B1), one that has faded in; and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
-        b, us, rise = self.body, self._fastest, self._rise
+        """A living mob's body on us (B1), one that has faded in and that no star is about to kill; and until when none can be (`_near_at`): the nearest one's way at the greatest speeds there are."""
+        b, us, rise, under = self.body, self._fastest, self._rise, self.UNDER_PX
         bx, by, soon = b.x, b.y, INF
         if self.hidden:                                 # (until `_shown`)
             self._near_at = INF
             return
         for m in self.mobs.values():
-            if m.phase == DYING:
+            if m.phase == DYING or t >= m.spared:
                 continue
             if t < m.solid:
                 if m.solid - t < soon:
@@ -945,11 +951,11 @@ class World:
             wait = (gap - SLACK_PX) / (us + (k.v if k.v > KNOCK else KNOCK))
             if wait < 1.0:                              # (farther off its height does not matter)
                 y = self.y(m, t) - by
-                if gap == 0.0 and -R.UNDER_PX <= y <= -k.top:
+                if gap == 0.0 and -under <= y <= -k.top:
                     self._near_at = t
                     self._touch(t, m)
                     return
-                gap = -R.UNDER_PX - y if y < -R.UNDER_PX else y + k.top if y > -k.top else 0.0
+                gap = -under - y if y < -under else y + k.top if y > -k.top else 0.0
                 wait = max(wait, (gap - SLACK_PX) / rise)
             if wait < soon:
                 soon = wait
