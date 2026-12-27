@@ -225,7 +225,7 @@ class Sight(Look):
         if self._read != len(w.events):
             self._events()
         view, mobs, hps, t = self.view(), [], {}, w.t
-        off, floor = self._wanders(), math.floor
+        off = self._wanders()
         for i in self.aimed:                                    # (the meters' luck is drawn at their steps, wherever the mob is: Look's draws)
             m = w.mobs.get(i)
             if m is None:
@@ -247,12 +247,12 @@ class Sight(Look):
                 x = m.lo if x < m.lo else m.hi if x > m.hi else x
             else:
                 x = w.x(m, t)
-            told = float(floor(x + m.v * off + 0.5))            # (as Look tells it: with the picture's wander, in whole px)
+            told = (x + m.v * off + 0.5) // 1.0                 # (as Look tells it: with the picture's wander, in whole px)
             if told < x0 or told >= x1:
                 continue
             f, phase = m.floor, m.phase
             y = w.y(m, t) if m.up or phase == HOP or m.kind.flies else f.ys[0] + f.slope[0] * (x - f.xs[0]) if len(f.xs) == 2 else f.y(x)
-            x, y = told, float(floor(y + 0.5))
+            x, y = told, (y + 0.5) // 1.0
             if y0 <= y < y1 and (low <= y < high3 or x >= right and low2 <= y < high3 or in_view(x, y - MIDDLE_PX, view)):
                 i = m.id
                 state = "dying" if phase == DYING else "hit" if phase == SLIDE or phase == HELD else "live"

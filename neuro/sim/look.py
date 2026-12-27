@@ -320,6 +320,7 @@ class Look:
         self.pictures: deque = deque()          # taken, not here yet
         self._now = self._news = None
         self._read, self.births, self.hurt = 0, [], []          # [(when told, the event)], [(when told, how much)]
+        self._had, self._slots = None, {}       # the potions left when the hotkeys were told last, and how
         self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
         self.track, self.held, self.facing = Place(w.map.graph, cfg.track), set(), 1
         self.whole = getattr(w, "WHOLE_TAG", not hasattr(cfg, "hidden"))        # the reader of before: the whole tag or nothing (tools/sim/old_rules.py says so)
@@ -332,8 +333,8 @@ class Look:
         all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (today's simulator, tools/sim/old_rules.py: every mob, from its birth on and always; one window)
         self.wander = 0.0 if all_ else WANDER_S                                 # (0: every picture at its beat)
         self._keep = WANDER_KEEP ** (30.0 / fps)
-        self._new, self._off, self.wander_luck = self.wander * math.sqrt(1.0 - self._keep ** 2), 0.0, w.luck.of("look", "wander")
-        self.floors = w.map.terrain.floors
+        self._new, self._off, self.wander_luck = self.wander * math.sqrt(1.0 - self._keep ** 2), 0.0, w.luck.of("look", "wander") if self.wander else None
+        self.floors = w.map.terrain.floors if self.wander else {}
         self.walked, self.memory = getattr(w, "WALKED", Walked)(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
         holes = None if all_ or not getattr(w, "COVERS", COVERS) else _mob_holes().get(str(w.settings.map))
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
@@ -366,7 +367,7 @@ class Look:
 
     def _where(self, u, off: float) -> tuple:
         """Our feet `off` s from now, going on as we do."""
-        if not off or u.place == "rope":
+        if not off or u.place == "rope" or not u.vx and not u.vy:
             return u.x, u.y
         x = u.x + u.vx * off
         if u.place == "air":
@@ -388,19 +389,22 @@ class Look:
         self._read = len(ev)
 
     def _us(self, s, off: float = 0.0) -> dict:
-        u, slots = s.us, {}
+        u = s.us
         x, y = self._where(u, off)
-        for use, n in u.potions.items():
-            if use in self.keys:
-                slots[self.keys[use]] = {"kind": "item" if n else "empty", "id": 1 if n else None, "amount": n or None}
-        self.hurt = [x for x in self.hurt if x[0] > s.t]
+        if u.potions != self._had:                      # (told anew when one was drunk: nobody writes in it)
+            self._had = dict(u.potions)
+            self._slots = {self.keys[use]: {"kind": "item" if n else "empty", "id": 1 if n else None, "amount": n or None} for use, n in u.potions.items() if use in self.keys}
+        hp = u.hp
+        if self.hurt:
+            self.hurt = [x for x in self.hurt if x[0] > s.t]
+            hp = min(u.hp_max, hp + sum(x[1] for x in self.hurt))
         return {"seen": True, "x": x, "y": y, "place": u.place, "node": u.node, "from_node": u.floor, "facing": u.facing, "act": "stand", "vx": u.vx, "vy": u.vy,
-                "hp": [min(u.hp_max, u.hp + sum(x[1] for x in self.hurt)), u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": slots}
+                "hp": [hp, u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": self._slots}
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
         x, y, state, hp = m.x, m.y, m.state, self._meter(m)
         if not self.sees_all:
-            x, y = float(math.floor(x + m.v * self._off + 0.5)), float(math.floor(y + 0.5))
+            x, y = (x + m.v * self._off + 0.5) // 1.0, (y + 0.5) // 1.0
         seen = in_view(x, y - MIDDLE_PX, view)
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, y, m.node, state, seen and state in ("live", "hit"), hp)

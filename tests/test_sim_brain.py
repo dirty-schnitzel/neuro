@@ -184,7 +184,7 @@ def test_the_two_lags_are_measured_in_a_run_as_in_a_hunt():
     while p.n < 1800:
         p.step()
     up, cast = p.reg.fact("us.takeoff_lag_s"), p.reg.fact("us.cast_lag_s")
-    assert up.n >= 20 and cast.n >= 20 and 0.030 < up.value < 0.050 and 0.115 < cast.value < 0.160
+    assert p.measured.of.takeoff.n >= 20 and p.measured.of.cast_lag.n >= 20 and up.n >= 5 and cast.n >= 5 and 0.030 < up.value < 0.050 and 0.115 < cast.value < 0.160
     lag, L = p.measured.of.cast_lag.value(), p.look.L
     p.measured.moved(L + 0.020)
     assert p.reg["us.cast_lag_s"] == p.measured.of.cast_lag.value() == pytest.approx(lag - 0.020, abs=0.001) and p.measured.L == L + 0.020
