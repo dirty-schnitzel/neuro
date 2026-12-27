@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:59
+- **Updated:** 2026-12-27 21:15
 - **Now:** the second round 7e running; then the exam read by the manager, a commit to freeze for PLAN-movement's MV-4c, the sitting
 - **Running:** 7e's executor (Opus, high) in `sim-build`; one agent of the manager's (throws whose hit the bot does not notice; `s7\unnoticed\`), both since 2026-12-27
-- **Waiting on the user:** nothing until the sitting, after 7d
+- **Waiting on the user:** 1. the sitting's 15 minutes of hunting on The Murky Swamp II instead of Line 1? Recommended: yes (`docs/plans/simulator/manager-handover.md`, 4) 2. the sitting itself, about 45 minutes, after 7e
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
 - **Next:** the sitting ("The manager's authority"), then step 11 when PLAN-movement's MV-5 is closed
-- **Touches other plans:** PLAN-movement: **its MV-4c waits for the repair 7d here (NOT YET MENDED: the side a hit throws us to, the one-way joints); the commit to freeze will stand here**; `movement-build` 170fea97 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
+- **Touches other plans:** PLAN-movement: **its MV-4d waits for the round 7e here (NOT YET; the commit to freeze will stand in this line)**, its MV-4c does not; `movement-build` 8a39f125 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b, 7c, 7d (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
@@ -39,6 +39,7 @@
   the hunt's own code before it starts. Other players' kills are not given to the exam ("No, leave other players kills"); they are counted after the hunt and reported (`docs/plans/simulator/step-7-quiet-footage.md`).
 - **Speed first** (the user, 2026-12-27: "You can use any (sane) number of agents and have cpu and gpu priority above everything else, speed is important"; how the manager applies it): the limit of 4 workers is lifted, up to 20 processes of all its jobs together (this PC: 20 threads, 32 GB; fewer while a speed is measured), normal
   priority, the graphics card too; a `neuro play` that is only open limits nothing. While a hunt or a recording really runs: 4 processes at idle priority, or its data are spoilt. This replaces the numbers in stop rules 9 and 10 and in "For every executor".
+- **For a new manager:** `docs/plans/simulator/manager-handover.md` (asked for by the user, 2026-12-27): what runs, what comes next in order, the sitting in detail, the traps, the manager's tools.
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
 - **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11** (PLAN-movement's status block: they stay as they
