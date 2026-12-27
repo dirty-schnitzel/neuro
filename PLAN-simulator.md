@@ -4,7 +4,7 @@
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
 - **Updated:** 2026-12-27 14:35
-- **Now:** the repair 7b running; the forecast of Beeperz's Swamp hunt WRITTEN and committed 2026-12-27 14:37, the hunt may start (step 7's gate, second row)
+- **Now:** the repair 7b running; the forecast of Beeperz's Swamp hunt WRITTEN and committed 2026-12-27 14:35, the hunt may start (step 7's gate, second row)
 - **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** 1. MV-4b's 20-minute Swamp hunt, now (the forecast is committed)
 - **Blocked by:** the validity gate's second row: the Swamp hunt being played; step 11 (the replacement) until PLAN-movement's MV-5 is closed
@@ -428,7 +428,7 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **The forecasts of 2026-12-26 (today's simulator), read as written:** Neuralz -2.1 %, right; Beeperz -27.9 %, wrong.
 - **Open:** the user's 15 minutes (the sitting). **Step 7 holds up only step 11.**
 
-### The forecast of Beeperz's Swamp hunt, WRITTEN 2026-12-27 14:37, BEFORE THE HUNT
+### The forecast of Beeperz's Swamp hunt, WRITTEN 2026-12-27 14:35, BEFORE THE HUNT
 - Engine and settings: e2e4d72d (`neuro/sim/data/hunts.json`, "swamp"; fingerprint dd96392d60), the brain, Motor and styles of `movement-build` 4697f881; The Murky Swamp II, roam, no rests, 20 minutes, 16 mobs (the formula), Beeperz level 35 (HP 1254, MP 1038 as on the HUD).
 - **EXP an hour 45,739 [43,297-49,563]; kills 933 [883-998]; casts a kill 2.26 [2.16-2.34]** (the first 48 runs, seeds 1-48; none broke off). The gate: the live EXP an hour within 15 % of the median of three such repetitions; seeds 49-144 are fixed by the same commit and are
   computed after the hunt, so that nothing of this plan computes beside it.
