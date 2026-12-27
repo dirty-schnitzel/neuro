@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:10
+- **Updated:** 2026-12-27 20:16
 - **Now:** the repair 7d running, with the mobs' speed and the merge of `movement-build` 8a39f125 added; three read-only searches beside it (what else the bot is not told; Henesys' hits; wasted throws); then the sitting
-- **Running:** 7d's executor (Opus, high) in `sim-build`; three agents of the manager's (output `s7\audit\`, `s7\hhg2_hits\`, `s7\wasted\`); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
+- **Running:** 7d's executor (Opus, high) in `sim-build`; two agents of the manager's (output `s7\audit\`, `s7\wasted\`; `s7\hhg2_hits\` is done); the user's own session (Opus, max; `s7\missing\`), all since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
@@ -483,6 +483,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   - **The missing throws at nobody, first cause: THE TURN.** A walk key pressed under 30 ms before the throw's key turns him in the simulator at once; live such throws hit 11 of 28 (simulated 85-97 %), with the walk key after the throw's key or both down 2 of 19, from 30 ms on 72 % (28 other live hunts, 4,346 throws).
     It fits the game's 30 ms step (7b). The rule is being measured on the user's recordings; it goes into 7e.
   - Henesys Hunting Ground II without the bot (recorded keys of N5 and H2, 276 windows): contacts 0.97 [0.91-1.04] of those with real mobs: the world there is not too dangerous.
+- **Henesys Hunting Ground II's hits: most likely chance** (`docs/plans/simulator/step-7-henesys-hits.md`; pictures `s7\hhg2_hits\telling12.png`): 100 live against 126 (0.79; 66 s in which the bot stood blind behind a ladder taken out), and it does not repeat: Neuralz's four other whole-map hunts of 2026-12-26 3.56 hits a
+  minute against 3.49. All seven 145 / 170 (0.85, z -1.4). Contacts 0.92, the hit chance for Neuralz as calculated (74 hits of 76.6 expected), the fill, who lives where: right. No change of the engine. A lack of up to 15 % is not excluded; hits come in chains, so their number varies 1.8 times as much as
+  plain counting says (every z from the square root of a count is too large).
 - **The audit of what the bot is told** (`s7\audit\found.md`, going on): the two lags never learned (F1), the MP fall too regular (F2), a mob out of view over 4 s keeps its number (F6), a new mob told 0.9 s late (F7), no pet (F8), Neuralz's potions (F9), our speed and place too clean (F10), the hand 25 ms too quick (F12), the stop
   of the lateness not obeyed (F13). What 7d has not taken goes into a second round, **7e** (Opus, high), then the exam again.
 
@@ -564,6 +567,7 @@ eye").
   mob's HP meter star by star (above): it makes the bot stand and throw at dying mobs more than live.
 - **PLAN-movement / PLAN-utility, from 7b (2026-12-27):** 2-3 % of the bot's casts aim at mobs hidden by a floor or outside the band by their picture's body; `nav/body.py` lacks a drop's late step (30 ms) and its drift (9 px/s): 4 of 14 failed moves; `hold` counts on ropes already 11-16 px behind (3 of 3 missed).
 - **PLAN-movement, from step 10 (2026-12-27):** the brain's "out of stars" guard stops falsely when keys reach the game up to 33 ms late (AT4, seeds 9, 30, 44 of `tools/sim/s10_gate.py bot`).
+- **PLAN-movement / PLAN-tracker, from the review of Henesys (2026-12-27):** at the ladders at the floors' right ends of Henesys Hunting Ground II the ladder hides our name tag and the bot stands blind until a mob knocks him free or the user steps in (hunt 2: 66 s at 181 s, 2.1 s at 457 s; hunt a: 2.8 s at 168 s).
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
