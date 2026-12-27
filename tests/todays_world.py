@@ -117,6 +117,7 @@ class World:
 
     t, events, hp, node, swing_until = (property(lambda s, k=k: getattr(s.f, k)) for k in ("wt", "told", "hp", "node", "swing_until"))
     down = property(lambda s: s.f.down)
+    UNREAD = 0.0                        # (every step of a mob's meter is read)
 
     def run(self, t):
         self.f._body()

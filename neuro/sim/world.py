@@ -23,6 +23,7 @@ What a star and a touch do is the character's sheet's, calculated (PLAN-simulato
 import bisect
 import functools
 import heapq
+import itertools
 import json
 import math
 from collections import Counter
@@ -58,9 +59,21 @@ class Fell(RuntimeError):
 
 
 # ---- what does not change in a run ------------------------------------------------------------------------------------------
+PICTURE = {"die": "die1", "hit": "hit1", "hop": "jump", "walk": "move", "fly": "fly"}         # what a mob does (`Mob.does`) -> the client's animation of it
+
+
+def picture(ends: dict, does: str, began: float, born: float, i: int, t: float) -> tuple:
+    """Which picture a mob stands in at t: (the animation, its number). `ends`: animation -> when each of its pictures ends, s from its beginning; it goes round. `i`: the mob's id (a
+    standing mob of a full map is not at its first picture)."""
+    a = PICTURE.get(does, "stand")
+    a = a if a in ends else next(b for b in ("stand", "move", "fly") if b in ends)
+    e, u = ends[a], t - began + (i * 0.37 % 1.0 if began == born else 0.0)
+    return a, min(bisect.bisect_right(e, u % e[-1]), len(e) - 1)
+
+
 class Kind:
     """A kind of mob on this map, with the settings' factors."""
-    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x", "pushed", "lies_s")
+    __slots__ = ("id", "v", "box", "left", "top", "right", "flies", "hops", "exp", "damage_x", "hp_x", "pushed", "lies_s", "ends", "bodies")
 
     def __init__(self, i: int, m: dict, f, hop: bool):
         info, frames = m.get("info") or {}, m.get("frames") or {}
@@ -72,6 +85,11 @@ class Kind:
         self.v, self.hp_x = R.mob_speed(info, self.flies) * f.speed if self.flies or frames.get("move") else 0.0, f.hp          # (C2: one with no picture of walking stands)
         self.exp, self.damage_x = round(int(info.get("exp") or 0) * f.exp), f.damage
         self.pushed = int(info.get("pushed") or 0)      # D1: a hit of less does not throw it back
+        self.ends, self.bodies = {}, {}                 # animation -> when its pictures end, and the body in each: (left, top, right, bottom) round its feet when it looks left
+        for a in ("stand", "move", "fly", "jump", "hit1"):
+            if frames.get(a):
+                self.ends[a] = list(itertools.accumulate(int(q.get("delay") or 100) / 1000 for q in frames[a]))
+                self.bodies[a] = [(*map(float, q["lt"]), *map(float, q["rb"])) if q.get("lt") and q.get("rb") else (*self.box, 0.0) for q in frames[a]]
         self.lies_s = sum(int(q.get("delay") or 0) for q in frames.get("die1") or [{"delay": 500}]) / 1000      # D4: its body is there as long as it dies
 
 
@@ -93,6 +111,7 @@ class Map:
         self.start = n.most_common(1)[0][0] if n else max(floors, key=lambda i: floors[i].right - floors[i].left)
         self.files = {k: json.loads((ASSETS / "mobs" / str(k) / "mob.json").read_text(encoding="utf-8")) for k in {p[2] for p in self.points}}
         self.ground = {i: (np.array(f.xs, float), np.array(f.ys, float)) for i, f in floors.items()}
+        self.grounds = np.array([(a, c, b, d) for f in floors.values() for a, b, c, d in zip(f.xs, f.xs[1:], f.ys, f.ys[1:]) if b > a], float).reshape(-1, 4).T         # every stretch of every floor: x1, y1, x2, y2
 
 
 map_of = functools.lru_cache(16)(Map)
@@ -464,7 +483,7 @@ class World:
             self.stack, self.thrown = self.stack + 1, self.thrown - stacks[self.stack].many
 
     def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float) -> None:
-        """The game takes the attack key (F3): the nearest mob in the star's band that the lip of our floor does not hide and that will still live when the stars in the air are there. What this
+        """The game takes the attack key (F3): the nearest mob in the star's band that no edge of a floor hides and that will still live when the stars in the air are there. What this
         cast does to it is settled now (F2). From the ground with a mob close in front it is a punch."""
         close = self._in_reach(t, facing) if self.body.mode == STAND else None
         if close is not None:
@@ -477,8 +496,10 @@ class World:
             if m.phase == DYING or self._doomed(m):
                 continue
             d = (self.x(m, t) - b.x) * facing
-            if abs(d) < far and R.in_band(d, m.kind.box, self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t):
-                best, far = m, abs(d)
+            if abs(d) < far:
+                body, y = self._body(m, t), self.y(m, t)
+                if R.in_band(d, body, y - b.y, facing, self.now.band) and not self._behind_lip(m, t) and not self._behind_floor(m, t, y + body[1]):
+                    best, far = m, abs(d)
         far = far if best else self.now.band[1]
         leaves, lands = self._flies(t, key_t, far, swing)
         self._hands.append((leaves, cast, facing, best and best.id, far, lands, star.id))
@@ -557,6 +578,25 @@ class World:
         under = ay + (by - ay) * k - np.interp(ax + (bx - ax) * k, *self.map.ground[self.node], left=np.nan, right=np.nan)
         under = under[~np.isnan(under)]
         return bool(len(under) and under.max() > deep)
+
+    def _body(self, m: Mob, t: float) -> tuple:
+        """Its body in the picture it stands in at t (F3): (left, top, right, bottom) round its feet."""
+        a, i = picture(m.kind.ends, m.does, m.began, m.born, m.id, t)
+        left, top, right, low = m.kind.bodies[a][i]
+        return (left, top, right, low) if m.facing < 0 else (-right, top, -left, low)
+
+    def _behind_floor(self, m: Mob, t: float, top: float) -> bool:
+        """A mob below us that the edge of a floor hides (F3): the way from our hand down to the top of its body goes through some floor."""
+        b = self.body
+        ax, ay, bx = b.x, b.y - self.now.band[2], self.x(m, t)
+        if top <= ay or abs(bx - ax) < 1.0:
+            return False
+        (x1, y1, x2, y2), fall = self.map.grounds, (top - ay) / (bx - ax)
+        lo, hi = np.maximum(x1, min(ax, bx)), np.minimum(x2, max(ax, bx))
+        slope = (y2 - y1) / (x2 - x1)
+        under = lambda x: ay + fall * (x - ax) - (y1 + slope * (x - x1))                                                    # noqa: E731    (over 0: the way is under that ground)
+        first, then = (lo, hi) if bx > ax else (hi, lo)
+        return bool(np.any((lo < hi) & (under(first) <= 0.0) & (under(then) > 0.0)))
 
     def _star(self, t: float, m: Mob, cast: int, star, lands: tuple, blows, nr: int) -> None:
         """The star `nr` of a cast is at its mob (F4), or our fist (`star` None): each does its own damage; the first that hits throws it back; it falls at the last one's when its HP are gone,
@@ -848,7 +888,7 @@ class World:
             self._note(m, t)
 
     def _note(self, m: Mob, t: float) -> None:
-        """What it does now, for who looks: nothing in the world reads it."""
+        """What it does now, for who looks, and for the picture it stands in (`_body`)."""
         does = "walk" if m.phase == WALK and m.v else DOES[m.phase]
         if does != m.does:
             m.does, m.began = does, t

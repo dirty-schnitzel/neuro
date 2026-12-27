@@ -758,6 +758,85 @@ def test_the_band_is_todays_simulators():
     assert min(n) > 200
 
 
+def at(w, node, x, m, floor, x2, does="stand"):
+    """Us standing at x on a floor, the mob at x2 on another, doing that since now."""
+    f, g = w.map.terrain.floors[node], w.map.terrain.floors[floor]
+    w.node = node
+    w.body.put(STAND, x, f.y(x), node=node)
+    w._copy = None
+    m.node, m.floor, m.lo, m.hi, m.x, m.since = floor, g, g.left + 1, g.right - 1, x2, w.t
+    m.does, m.began, m.facing = does, w.t, -1
+
+
+@pytest.mark.parametrize("floor, high, x, side, dx, seen", [
+    (58, 61, 1206.0, -1, 192.0, False), (58, 61, 1217.0, -1, 209.0, False), (58, 61, 1216.0, -1, 268.0, True), (58, 61, 1192.0, -1, 252.0, True), (58, 61, 1068.0, 1, 201.0, False),
+    (86, 89, 1100.0, -1, 204.0, False), (86, 89, 1083.0, -1, 224.0, True), (86, 89, 1061.0, -1, 275.0, True)])
+def test_a_mob_below_is_not_hit_through_the_edge_of_a_floor(floor, high, x, side, dx, seen):
+    """docs/game_rules.md F3: our hand must see the top of its body. The bot on the hay of Henesys Hunting Ground II, a Stump on the grass 66 px under it (the live hunts 1, 2 and a)."""
+    w = world(seed=1)
+    m = still(w, 150.0)
+    m.kind = w.kinds[6]
+    at(w, high, x, m, floor, x + side * dx)
+    w.facing = side
+    w.key(0.1, "attack", True), w.key(0.15, "attack", False)
+    w.run(1.5)
+    assert [e.mob for e in told(w, "target")] == ([m.id] if seen else [])
+
+
+def test_a_floor_over_the_line_from_below_hides_nobody():
+    """Of 368 throws at a mob above, over a floor, as many hit as with a free way."""
+    w = world(seed=1)
+    m = still(w, 150.0)
+    m.kind = w.kinds[9]
+    at(w, 58, 960.0, m, 61, 1100.0)
+    f = w.map.terrain.floors[61]
+    assert w.body.y - 28 > f.y(1100.0) and f.left < 1100.0 < f.right
+    w.key(0.1, "attack", True), w.key(0.15, "attack", False)
+    w.run(1.5)
+    assert [e.mob for e in told(w, "target")] == [m.id]
+    w = world(LINE1, "Beeperz", seed=1)                 # ... nor one that rises over a hump of a floor on the way up (his recording of 2026-12-10, 263.27 s: hit)
+    m = still(w, 150.0)
+    m.kind = w.kinds[14]
+    at(w, 244, 37.0, m, 275, 311.0)
+    m.began = 0.1 + w.lag - 0.3
+    w.key(0.1, "attack", True), w.key(0.15, "attack", False)
+    w.run(1.5)
+    assert [e.mob for e in told(w, "target")] == [m.id]
+
+
+def test_a_mobs_body_in_the_band_is_the_one_of_the_picture_it_stands_in():
+    """docs/game_rules.md F3 (v83: its present picture's body): a Bubbling is off the ground for 0.4 s of every step of its walk, 66 px up and 16 px over its feet."""
+    for wait, does, hit in ((0.10, "walk", False), (0.35, "walk", True), (0.35, "stand", False)):          # from above: its top is in the band only when it is up ...
+        w = world(LINE1, "Beeperz", seed=1)
+        m = still(w, 150.0)
+        m.kind = w.kinds[14]
+        w.now = w.now._replace(band=(65.0, 400.0, 28.0, 0.0, 0.0))
+        m.does, m.began, w.y = does, w.lag + 0.1 - wait, lambda m, t: w.body.y + 20.0
+        w.key(0.1, "attack", True), w.key(0.15, "attack", False)
+        w.run(1.5)
+        assert bool(told(w, "target")) == hit, (wait, does)
+    for wait, hit in ((0.10, True), (0.35, False)):                                                       # ... and from below its feet are not there then
+        w = world(LINE1, "Beeperz", seed=1)
+        m = still(w, 150.0)
+        m.kind = w.kinds[14]
+        w.now = w.now._replace(band=(65.0, 400.0, 28.0, 0.0, 0.0))
+        m.does, m.began, w.y = "walk", w.lag + 0.1 - wait, lambda m, t: w.body.y - 20.0
+        w.key(0.1, "attack", True), w.key(0.15, "attack", False)
+        w.run(1.5)
+        assert bool(told(w, "target")) == hit, wait
+    assert R.in_band(150.0, (-20.0, -40.0, 20.0, 0.0), -30.0, 1, (65.0, 400.0, 28.0, 0.0, 0.0)) is False and R.in_band(150.0, (-20.0, -40.0, 20.0, 5.0), -30.0, 1, (65.0, 400.0, 28.0, 0.0, 0.0)) is True
+
+
+@pytest.mark.parametrize("facing", [-1, 1])
+def test_the_body_lies_as_the_mob_looks(facing):
+    """A Red Snail's picture leans to the side it does not look at: 7 px before its feet, 34 behind, at the end of its step."""
+    w = world(seed=1)
+    m = still(w, 150.0)
+    m.kind = w.kinds[5]
+    m.does, m.began, m.facing = "walk", 0.1, facing
+    assert w._body(m, 0.50) == ((-7.0, -34.0, 34.0, 0.0) if facing < 0 else (-34.0, -34.0, 7.0, 0.0)) and w._body(m, 0.11)[0] == (-16.0 if facing < 0 else -19.0)
+
+
 # ---- potions and buffs ------------------------------------------------------------------------------------------------------
 def test_a_potion_gives_its_points_half_a_second_later_up_to_the_most():
     w = world(LINE1, "Beeperz", fill=0)

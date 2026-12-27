@@ -20,7 +20,7 @@ import numpy as np
 
 from ... import scene as S
 from .. import rules as R
-from ..world import ASSETS, World
+from ..world import ASSETS, World, picture as picture_of
 from . import build
 from .figure import Figure, look_of, picture, tree
 from .show import Show
@@ -346,14 +346,11 @@ class Art:
     def mob_pose(self, m, t: float) -> tuple:
         """-> (action, which picture, opacity)."""
         book = self.mob[m.kind]
-        a = {"die": "die1", "hit": "hit1", "hop": "jump", "walk": "move", "fly": "fly"}.get(m.does, "stand")
-        a = a if a in book else next(b for b in ("stand", "move", "fly") if b in book)
-        frames, ends = book[a]
-        if m.does == "die" and a == "die1":
-            u = t - m.died
-            return a, min(int(np.searchsorted(ends, u, side="right")), len(frames) - 1), min(1.0, max(0.0, (ends[-1] - u) / DIE_FADE_S))
+        if m.does == "die" and "die1" in book:
+            (frames, ends), u = book["die1"], t - m.died
+            return "die1", min(int(np.searchsorted(ends, u, side="right")), len(frames) - 1), min(1.0, max(0.0, (ends[-1] - u) / DIE_FADE_S))
         grown = 1.0 if m.born == 0.0 else min(1.0, (t - m.born) / FADE_S)       # (the ones there from the start are there)
-        return a, frame_at(ends, t - m.since + (m.id * 0.37 % 1.0 if m.since == m.born else 0.0)), grown
+        return *picture_of({a: ends for a, (_, ends) in book.items()}, m.does, m.since, m.born, m.id, t), grown
 
     def _mob(self, m, t: float, cx: int, cy: int, out: list, over: list) -> None:
         X, Y = math.floor(m.x) - cx, math.floor(m.y) - cy

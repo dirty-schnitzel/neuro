@@ -184,6 +184,25 @@ def test_a_mobs_hp_is_what_its_meter_shows_not_what_each_star_leaves():
     assert list(seen) == [None, 0.5] and 0.5 + w.lag + 0.388 < seen[0.5] < 0.5 + w.lag + 0.615 and m.hp == 5
 
 
+def test_one_step_in_sixteen_of_a_mobs_meter_is_not_read_until_its_next():
+    """(1,344 casts on nine recordings: 6.2 % not read a second after the key; 25 of 403 on the live hunts 1, 2 and a.)"""
+    w = world(seed=4)
+    k, m = look(w), still(w, 150.0, casts=99)
+    said = {}
+    for luck, at in ((0.99, 0.0), (0.01, 1.0), (0.5, 1.5), (0.99, 2.0)):         # (asked once a step, however long it is looked at)
+        k.eye.run(at)
+        if at != 1.5:
+            m.tells.append((at, 90 - 30 * len(m.tells)))
+        k.meter_luck.random = lambda luck=luck: luck
+        said[at] = [k._mob(w.state().mobs[0], w.t, k.view()).hp for _ in range(3)]
+    assert said == {0.0: [pytest.approx(90 / 99)] * 3, 1.0: [pytest.approx(90 / 99)] * 3, 1.5: [pytest.approx(90 / 99)] * 3, 2.0: [pytest.approx(30 / 99)] * 3}
+    k, n = look(world(seed=4)), 0
+    m = w.state().mobs[0]
+    for i in range(20000):
+        n += k._mob(m._replace(id=i, meter=50, meter_at=1.0), 2.0, k.view()).hp is None
+    assert n / 20000 == pytest.approx(0.062, abs=0.006)
+
+
 def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit():
     w = simple(world(), touch=40)
     k, m = look(w), still(w, dx=0.0)

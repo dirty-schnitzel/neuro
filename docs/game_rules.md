@@ -822,9 +822,16 @@ servers of its family, not Classic World's.
     the nine tapes the engine is graded on 113, 22 and 2. The damage is settled at the key (F2) and the server's answer is there before the next cast.
   - **Of several the nearest by its centre** is right in 85 % (748 casts on K2, K3, M3) and 91 % (1,018 on seven others); the near edge of its body 86 and
     91 %: where the two differ the edge named the mob hit 13 times against 5. Not settled; the centre is kept (`tools/sim/s5_which.py`).
+  - **The mob's body is the one of the picture it stands in, down to that picture's own bottom - measured** (PLAN-simulator, the repair 7b; `tools/sim/s7b_band.py bodies`; v83 has it for every
+    attack: `Mob.cpp:596-605`, "its current frame's body box", above). A Bubbling or a Slime is off the ground for 0.4 s of each 1.05 s of its walk (66 px up, 16 over its feet), a Stirge's body
+    ends 20 px over its feet. Casts with one mob alone at the band's upper edge, hit when it was 0-20 px inside / up to 20 px outside: with the standing body 10 of 31 / 0 of 28 on K1, K2, K3, M3
+    and 25 of 34 / 7 of 21 on seven others; with its picture's 47 of 48 / 3 of 35 and 37 of 43 / 5 of 23. (Replaced: the standing picture's body, always, and down to its feet.)
+  - **A mob below us that a floor hides is not hit - measured** (the same repair; `s7b_band.py hidden`): when the way from our hand (28 px over our feet, the band's centre line) down to the TOP of the
+    mob's body goes through any floor, a thin one too - the hay of Henesys Hunting Ground II, the trolley of Line 1. Of 36 such casts on eleven recordings 33 did not hit it; with nothing across 1,817 of
+    2,078 did. Where the hand and the way's end lie was asked on two halves of the recordings apart: both say 28 px and the top (17 of 18, 16 of 18). Casts it was not read from: 4 of 4 of the bot on
+    Perion Street Corner, 44 of 53 in the live hunts 1, 2, a and b. A floor over the way UP to a mob hides nobody (327 of 366 hit, with nothing across 2,921 of 3,253). v83: NOT FOUND.
   - **NOT explained by either shape (footage asked: `--label star-shape`):** a mob above us on a slope or at a
-    lip (the band wrongly holds 20 of the bot's 34 dry casts at a mob 0-75 px above our feet), a mob far below
-    down a slope, the band's lower edge.
+    lip (the band wrongly holds 20 of the bot's 34 dry casts at a mob 0-75 px above our feet; built as the lip, `us.throw_lip`).
   - Our star never drew "MISS" in the capture (mobs of level 1-11, we 14); the purple "MISS" over our own head is a
     MOB's miss on us.
 

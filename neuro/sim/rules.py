@@ -212,15 +212,15 @@ STAR2_S = 0.12                      # the second star comes this long after the 
 
 
 def in_band(d: float, box: tuple, feet: float, facing: int, band: tuple) -> bool:
-    """Does a mob's body reach into the star's band? `d`: its x from ours, + = in front; `box`: its left edge, top, right edge; `feet`: its feet from ours, + = lower;
-    `band`: its start and end in front of us, its centre line over our feet, its half height at the start, px more a px forward (F3)."""
-    left, top, right = box
+    """Does a mob's body reach into the star's band? `d`: its x from ours, + = in front; `box`: its body's left edge, top, right edge and bottom round its feet (no bottom: its feet);
+    `feet`: its feet from ours, + = lower; `band`: its start and end in front of us, its centre line over our feet, its half height at the start, px more a px forward (F3)."""
+    left, top, right, low = box if len(box) == 4 else (*box, 0.0)
     x0, x1, up, half, widen = band
     lo, hi = (d + left, d + right) if facing > 0 else (d - right, d - left)
     if hi < x0 or lo > x1:
         return False
     h = half + widen * (min(hi, x1) - x0)
-    return feet + top <= -up + h and feet >= -up - h
+    return feet + top <= -up + h and feet + low >= -up - h
 
 
 def star_lands(distance: float, swing: float, flight: tuple) -> tuple:

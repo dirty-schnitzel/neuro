@@ -65,7 +65,7 @@ COMES_SHARE, COME_S, COME_PAST_PX = 0.97, (0.7, 1.1, 1.6, 2.2, 3.0, 4.0), 60.0
 class OldWorld(W.World):
     """A hit mob comes at us for a drawn time (kept in `gives_up`, as the moment it ends), turns 60 px past us, and then goes about on its own. A new mob is there at once. Our body
     reaches 20 px over our feet, and a mob touches us until it falls (`_doomed`)."""
-    FADES_S, UNDER_PX = 0.0, 20.0
+    FADES_S, UNDER_PX, UNREAD = 0.0, 20.0, 0.0
 
     def __init__(self, settings, luck=W.Luck, sheet=None, star_moments: bool = False):
         """`star_moments`: step 1's switch, the prototype's own numbers for the two stars, counted from the key."""
@@ -86,6 +86,14 @@ class OldWorld(W.World):
     def _timed(self):
         """Every spawn point is like the others."""
         return {}
+
+    def _body(self, m, t):
+        """The one of its first picture, always, down to its feet."""
+        return (*m.kind.box, 0.0)
+
+    def _behind_floor(self, m, t, top):
+        """Nothing hides a mob below us."""
+        return False
 
     def _doomed(self, m):
         """A mob that a star in the air will kill is taken again."""

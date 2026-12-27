@@ -5,6 +5,9 @@
     python tools/sim/s7b_meter.py say               ... what they say: the step from the key and before the hit pose, by distance; the share of killing casts that show one; two casts in the air at one mob
     python tools/sim/s7b_meter.py engine            the engine's own look.py told by the same lines, on runs of the bot in it -> engine.json; `say` shows them beside the recordings
 
+    python tools/sim/s7b_meter.py unread            how often the tracker never reads a step (something lies over the meter): the casts whose mob showed its hit pose and lived, by the time after the key; on nine
+                                                    recordings, and in the bot's live hunts 1, 2 and a
+
 MEASURED ON: K4, N5, M2.  CHECKED ON: REF, K1, K2, K3, M1, M3, JJ2, H1, H2 (chosen before the numbers were read: one card recording, one of Neuralz, one of before the patch)."""
 import argparse
 import json
@@ -55,6 +58,53 @@ def steps(a) -> None:
         out[cap] = {"lag": s5_gate.lag_of(cap), "rows": rows_of(casts, told)}
         print(cap, len(out[cap]["rows"]), flush=True)
     (OUT / "steps.json").write_text(json.dumps(out), encoding="utf-8")
+
+
+def unread(a) -> None:
+    import c_windows as W
+    import s5_gate
+    import s7b_casts as C
+    from neuro.sim import rules as R
+    rows, by = [], (0.65, 0.8, 1.0, 1.8, 2.5)
+    for cap in a.names or ("K4", "N5", "M2", "K3", "M1", "M3", "JJ2", "H2", "REF"):
+        q, told, at, mine = W.Tape(cap), {}, {}, []
+        for t, ms in zip(q.T, q.cp.mobs):
+            for m in ms:
+                told.setdefault(q.rid(m[0]), []).append((float(t), m[6] if len(m) > 6 else None, m[5]))
+        for c in q.casts:
+            if c["tg"] is not None and not c["dry"]:
+                at.setdefault(c["tg"], []).append(c["t"])
+        for c in q.casts:
+            if c["dry"] or c["how"] != "react" or c["tg"] not in told or any(c["t"] - 1.0 < t < c["t"] - 0.01 for t in at[c["tg"]]):
+                continue
+            t0, then = c["t"] + s5_gate.lag_of(cap), next((t for t in at[c["tg"]] if t > c["t"] + 0.01), None)
+            end = 3.0 if then is None else min(3.0, then - c["t"] + LEAST_S)                      # (until the next cast's step can come)
+            v = [x for x in told[c["tg"]] if -0.1 <= x[0] - t0 <= end]
+            if any(s == "hit" and 0.25 < t - t0 < 1.0 for t, _, s in v):
+                step = next((t - t0 for (_, x, _), (t, b, _) in zip(v, v[1:]) if b is not None and b != x and t - t0 > LEAST_S), 9.0)
+                mine.append((step, min(end, v[-1][0] - t0)))
+        rows += mine
+        print(f"  {cap:4s}", _late(mine, by), flush=True)
+    print("  all ", _late(rows, by))
+    rows = []
+    for name in ("1", "2", "a"):
+        q = C.hunt(name)
+        lag, casts = C.lag_of(q), np.array([c["t"] for c in q.casts])
+        for r in C.judged(q):
+            for m in (m for m in r["near"] if m["d"] > -20):
+                t, first = r["t"] + lag, R.star_lands(abs(m["d"]), q.now.swing, q.sheet.flight)[0]
+                did = q.turns.get(m["mob"], ())
+                if any(w == "hit" and abs(x - t - first) < 0.13 for x, w in did) and not any(w == "dying" and -0.3 < x - t < 1.2 for x, w in did):
+                    then = casts[casts > r["t"] + 0.01]
+                    end = min(3.0, then[0] - r["t"] + 0.33) if len(then) else 3.0
+                    rows.append((next((x - t for x, w in did if w == "meter" and LEAST_S < x - t < max(end, 0.7)), 9.0), max(end, 0.7)))
+    n = sum(s > e for s, e in rows)
+    print(f"  the live hunts 1, 2, a: {len(rows)} such casts, no step read before the next cast's could come {n} = {100 * n / len(rows):.1f} %")
+
+
+def _late(rows, by) -> str:
+    v = np.array(rows, float).reshape(-1, 2)
+    return f"{len(v):4d} casts; not read " + "  ".join(f"{u} s after the key {100 * np.mean(v[v[:, 1] >= u, 0] > u):.1f} % of {int(np.sum(v[:, 1] >= u))}" for u in by if np.any(v[:, 1] >= u))
 
 
 CELLS = {"Beeperz, Ant Tunnel IV": (10005063, "Beeperz", None, {"buffs": True}), "Neuralz, Henesys HG II": (10001011, "Neuralz", 13, {}), "JenkinsJob2, Perion": (10004040, "JenkinsJob2", None, {})}
@@ -151,10 +201,10 @@ def say(a) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["steps", "say", "engine"])
+    ap.add_argument("what", choices=["steps", "say", "engine", "unread"])
     ap.add_argument("names", nargs="*")
     a = ap.parse_args()
-    {"steps": steps, "say": say, "engine": engine}[a.what](a)
+    {"steps": steps, "say": say, "engine": engine, "unread": unread}[a.what](a)
 
 
 if __name__ == "__main__":

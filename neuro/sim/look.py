@@ -11,7 +11,8 @@ behind the scenery, and our place as the tracker's own code makes it out of that
 THE TIMES (17 live card hunts: a jump key -> the first look in the air 107 ms). A picture is PICTURE_S old when it arrives (Settings.delays.picture); the brain's keys go out HANDS_S
 after that. A look is dated ITS ARRIVAL LESS L, as card/hunt.py dates it: L begins at the two together and is learned from our own jumps by the real card/lateness.py.
 TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in. (A death is told when it is seen: the mob falls at the second star.) A mob's HP
-           is what its meter shows: a whole cast in one step, by a clock of its own (World._tell).
+           is what its meter shows: a whole cast in one step, by a clock of its own (World._tell); one step in 16 (UNREAD) is not read at all, for something lies over it, and the mob
+           has the HP it had until its next.
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long); a map with no recording hides it nowhere.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
@@ -36,6 +37,7 @@ MINIMAP = (0.0, 0.0, 215.0, 195.0)
 MIDDLE_PX = 20.0                        # a mob's middle over its feet
 BORN_S, HP_S = 0.9, 0.42
 ICON_S = 0.35                           # Dark Sight's icon is on the picture this long after its MP are gone (five casts: 0.5-0.75 s after the key, the MP 0.17-0.31)
+UNREAD = 0.062                          # of the steps of a mob's HP meter: 1,344 casts on nine recordings, not read 1 s after the key, nor 2.5 (tools/sim/s7b_meter.py unread); the live hunts 1, 2, a: 25 of 403
 CELL_PX = 60
 SEEN_X = 1.6                            # the cells' shares are of the user's own path on that recording: x this for ours
 STAYS = 0.5                             # a cell that hid the tag at least so often hides it for as long as we are in it
@@ -151,7 +153,9 @@ class Look:
         self._read, self.births, self.hurt = 0, [], []          # [(when told, the event)], [(when told, how much)]
         self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
         self.track, self.held, self.facing = Place(w.map.graph, cfg.track), set(), 1
-        self.luck = tag_luck or w.luck.of("look", "tag")
+        self.luck, self.unread = tag_luck or w.luck.of("look", "tag"), getattr(w, "UNREAD", UNREAD)                 # (tools/sim/old_rules.py has its own)
+        self.meter_luck = w.luck.of("look", "meter") if self.unread else None
+        self.meters: dict = {}                  # mob -> [since when its meter shows what it shows, the HP it was last read]
         holes = _holes().get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0]}
         self.cells, self.seconds = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"]
         self.hidden, self.cell, self.hides = 0, None, False
@@ -194,10 +198,21 @@ class Look:
                 "hp": [min(u.hp_max, u.hp + sum(x[1] for x in self.hurt)), u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": slots}
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
-        x, state, hp = m.x, m.state, None if m.meter is None else m.meter / m.hp_max
+        x, state, hp = m.x, m.state, self._meter(m)
         seen = in_view(x, m.y - MIDDLE_PX, view)
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, m.y, m.node, state, seen and state in ("live", "hit"), hp)
+
+    def _meter(self, m) -> float | None:
+        """The share its meter was last read to show."""
+        if m.meter is None or not self.unread:
+            return None if m.meter is None else m.meter / m.hp_max
+        q = self.meters.setdefault(m.id, [None, None])
+        if q[0] != m.meter_at:                          # a step: read, or not until the next
+            q[0] = m.meter_at
+            if self.meter_luck.random() >= self.unread:
+                q[1] = m.meter
+        return None if q[1] is None else q[1] / m.hp_max
 
     # ---- ... and when it is here ----------------------------------------------------------------------------------------
     def arrive(self, t: float) -> None:
