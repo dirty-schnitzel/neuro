@@ -112,12 +112,14 @@ def gate_a(a) -> None:
             same = v is None and w is None or v is not None and w is not None and abs(v - w) <= max(1e-6 * abs(v), 1e-9 if not made_of_looks else max(1e-3 * abs(v), 0.01))
             off += [] if same else [k]
             print(f"   {k:45s}{v if v is None else round(v, 4)!s:>14}{w if w is None else round(w, 4)!s:>14}  {'' if same else 'NOT THE SAME'}")
-        by = {"kills by kind": (sorted(row["by"]["kills an hour, by kind"].values()), sorted(two["by"]["kind"].values())),
-              "kills by floor": (sum(row["by"]["kills an hour, by floor"].values()), sum(two["by"]["node"].values())),
-              "potions": (sorted(row["by"].get("potions an hour, by item", {}).items()), sorted(two["by"]["item"].items())),
-              "buffs": (sorted(row["by"].get("a buff's share of the time, %", {}).items()), sorted(two["by"]["buff"].items()))}
-        rough = lambda v: json.loads(json.dumps(v), parse_float=lambda x: round(float(x), 5))        # noqa: E731
-        off += [k for k, (x, y) in by.items() if rough(x) != rough(y)]
+        floors = {}
+        for node, v in two["by"]["node"].items():                               # (a ground's nodes together, as the exam's places have them)
+            name = next((n for n in row["by"]["kills an hour, by floor"] if str(node) in n.split("/")), f"no {node}")
+            floors[name] = floors.get(name, 0) + v
+        by = {"kills by kind": (dict(enumerate(sorted(row["by"]["kills an hour, by kind"].values()))), dict(enumerate(sorted(two["by"]["kind"].values())))),
+              "kills by floor": (row["by"]["kills an hour, by floor"], floors),
+              "potions": (row["by"].get("potions an hour, by item", {}), two["by"]["item"]), "buffs": (row["by"].get("a buff's share of the time, %", {}), two["by"]["buff"])}
+        off += [k for k, (x, y) in by.items() if x.keys() != y.keys() or any(abs(x[q] - y[q]) > 1e-6 * abs(x[q]) for q in x)]
         out[cell] = {"figures": f, "count": g, "off": off, "hours": [row["hours"], two["hours"]], "rests": [row["rests"], two["rests"]], "exam": {k: exam[k] for k in EX.KEYS}, "s left out": exam["s left out"]}
         print(f"{cell}: {len(f)} figures and {len(by)} tables, not the same: {off or 'none'}; rests {row['rests']} / {two['rests']}, hunting {3600 * row['hours']:.1f} / {3600 * two['hours']:.1f} s; "
               f"{row['events']} events, {len(row['by'])} tables, died {row['died']}, stop {row['stop']}")
