@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 18:36
+- **Updated:** 2026-12-27 19:24
 - **Now:** the repair 7d (faults of the engine found by the hits' review) running; steps 1 to 10 are built, the sitting is next; the validity gate met but for the sitting's row
 - **Running:** 7d's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; perhaps the user's own session on the hits (Opus, max; read only, output `s7\missing\`)
 - **Waiting on the user:** nothing until the sitting, after 7d
@@ -465,6 +465,11 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - MISSes over him are counted apart when the kept replay is there. EXP an hour within 15 % is reported, not a row of the gate (its first look: EXP 74,608, HP 71 %, MP 62 %; the runs begin full).
 - 7d and the user's own session use this hunt only to CHECK what they found elsewhere, 7d not before its changes are committed. **Already used once, before this was written:** 7d read its ticks (the camera, our place, the tracker's mobs) as the check of its part C, the mobs not told to the bot,
   whose rule was fitted on K3, CF and the 20-minute hunt; and 45 lines of its log. Not its hits, contacts, kills or EXP. The question above is not touched by it: the runs' engine is the one from before 7d.
+- **READ 2026-12-27 19:30: THE GAP OF THE FIRST SWAMP HUNT WAS MOSTLY CHANCE.** 194 hits in 46.3 minutes of play = 4.19 a minute; the 48 runs 4.34: **0.965** (0.95 or more was the line written before; z -0.4; 16 of 48 runs at or under the live number). EXP an hour 44,585 against 46,672: -4.5 %. The user on other
+  players: "Very little players".
+- **All six live hunts counted anew with the bot's newer counter** (it finds the hits a potion hides; `s7\hits_recount\`), live / the runs' mean: Swamp 267 / 289 = 0.93 (z -1.1); Line 1 17 / 16 = 1.06; **Henesys Hunting Ground II (Neuralz) 100 / 131 = 0.76 (z -2.2)**. All together 384 / 436 = 0.88 (z -2.1).
+  So what is left of the question lies on Henesys Hunting Ground II, not on the Swamp, and is not proven there.
+- **What stays on both Swamp hunts and is no chance:** the live bot wastes more casts: 2.38 and 2.37 casts a kill against 2.25; 16.1 and 15.2 % of its casts hit nothing against 12.3-12.5 %, most of the difference with no mob in the box.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
