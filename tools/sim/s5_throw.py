@@ -7,7 +7,8 @@ tracker had them (c_windows.py's variant `both`): what is left is the throw, the
 
 WHAT IS TAKEN FROM c_windows.py: the tape (the keys, the tracks, the real casts and kills), which windows are left out, how a kill is counted (its casting key in the window). WHAT DIFFERS:
 the world is the engine's; a mob is held at the height the tracker saw it at (a hop, too: today's test put it on its floor); its HP are the client's less the casts of ours it had taken,
-each drawn from the character's calculated damage given that the mob outlived them; one that a cast before the window had killed falls when it fell (today's test let it live on); the
+each drawn from the character's calculated damage given that the mob outlived them; one that a cast before the window had killed falls when it fell (today's test let it live on); a
+mob that the tracker does not see alive touches nobody (step 5b: `Held._touches`), but the stars still find it, as before: else a kill of ours that comes later than the tape's would be lost; the
 characters and the client's numbers are the recording's own (s4_gate.SETS).
 THE CLOCK is c_windows.py's: the world's time is the picture's, a key acts `lag` later, the capture's own (Settings.delays.hand)."""
 import argparse
@@ -116,6 +117,16 @@ class Held(SW.World):
         self.now = self.now._replace(swing=self.tape.c.swing(t))            # (the buffs as they ran)
         super()._cast(t, held)
 
+    def _touches(self, t):
+        """Only a mob that the tracker sees alive at t can be on us: one that has died on the tape, or is lost, stays in the window for the stars alone. (It may be seen again: looked for at the
+        next frame.)"""
+        every = self.mobs
+        self.mobs = {i: m for i, m in every.items() if self.seen(m, t) is not None}
+        super()._touches(t)
+        if len(self.mobs) < len(every):
+            self._near_at = min(self._near_at, t + 1 / 60)
+        self.mobs = every
+
     def _touch(self, t, m):                 # (it does not throw us: the tape says where we are)
         self.safe_until = t + R.TOUCH_S
         self.events.append(SW.E.Touch(t, m.id, m.kind.id, self.sheet.touch(m.kind.id, self._touch_luck) is not None, 0, 0.0, 0.0, 0))
@@ -124,6 +135,7 @@ class Held(SW.World):
         if m.id not in self.needs:
             return super()._due(m, star, lands)
         m.due += 1                          # (--need: every cast takes one of the casts it really took)
+        self._spare(m, lands)
         return (1, False), (0, False)
 
     def moments(self, distance: float, swing: float) -> tuple:
