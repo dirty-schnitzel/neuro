@@ -472,8 +472,8 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **All six live hunts counted anew with the bot's newer counter** (it finds the hits a potion hides; `s7\hits_recount\`), live / the runs' mean: Swamp 267 / 289 = 0.93 (z -1.1); Line 1 17 / 16 = 1.06; **Henesys Hunting Ground II (Neuralz) 100 / 131 = 0.76 (z -2.2)**. All together 384 / 436 = 0.88 (z -2.1).
   So what is left of the question lies on Henesys Hunting Ground II, not on the Swamp, and is not proven there.
 - **What stays on both Swamp hunts and is no chance:** the live bot wastes more casts: 2.38 and 2.37 casts a kill against 2.25; 16.1 and 15.2 % of its casts hit nothing against 12.3-12.5 %, most of the difference with no mob in the box.
-- **FOUND 2026-12-27 19:18 by the user's own session (Opus, max; `s7\missing\rules.txt`), by reading: the simulator never tells the bot a mob's speed.** Since PLAN-movement's MV-4b (f9ed50f4) the brain walks a mob on to our landing with it; without it every mob counts as standing. Checked by the manager in the code: `look.py`
-  has no `vx`. Its effect is being tested there; the field goes in with 7d whatever the effect, as it is what the live bot is given.
+- **FOUND 2026-12-27 19:18 by the user's own session (Opus, max; `s7\missing\rules.txt`), by reading: the simulator never tells the bot a mob's speed.** Since PLAN-movement's MV-4b (f9ed50f4) the brain walks a mob on to our landing with it; without it every mob counts as standing. Checked by the manager in the code: the mob record
+  of `look.py` has no `vx` (ours has), and the brain reads a missing one as 0. Its effect is being tested there; the field goes in with 7d whatever the effect, as it is what the live bot is given.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
