@@ -16,9 +16,13 @@ TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S af
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
            since 2026-12-27 (config `hidden`), what is seen of it and of our body: that one loses us on 0.3 to 1.6 % of the looks. A map with no recording hides it nowhere.
+A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`): behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, on The Murky Swamp II one Jr. Necki
+           in five of the looks. Where and for how long a hole begins is drawn from the recordings; in it the mob is remembered where it was told last ("hidden", not seen) or forgotten, and comes
+           back as a new one. A map with no such recording tells every mob in the picture.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
 
 Nothing here changes the world: it is only run on, as anybody's clock would."""
+import functools
 import json
 import math
 from collections import deque
@@ -45,6 +49,8 @@ STAYS = 0.5                             # a cell that hid the tag at least so of
 BLINK = {"air": 0.010}                  # a look on its own with no tag: this share in the air ...
 BLINK_ELSE = 0.0026                     # ... and standing or on a rope (only where the map has a recording)
 WALKS = {"left": -1, "right": 1}
+ON_US, ON_MOB = (30.0, 60.0), (35.0, 25.0)              # px sideways and in height: what lies so near is over a mob (tools/sim/s7d_unseen.py, which measured with the same)
+NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on
 
 
 def view_at(corner: tuple) -> tuple:
@@ -121,7 +127,7 @@ class Mob(NamedTuple):
     x: float
     y: float
     node: int
-    state: str                          # "live", "hit", "dying"; "offscreen": out of view, remembered
+    state: str                          # "live", "hit", "dying"; "offscreen": out of view, remembered; "hidden": in the picture and not found (`Covers`), remembered
     seen: bool                          # in view, and alive as far as one can see
     hp: float | None                    # the share left; None: never hit
     confirmed: bool = True
@@ -135,6 +141,65 @@ class Seen(NamedTuple):
     news: list                          # its events: {"ev": "mob_new", ...}
     view: tuple                         # what of the map the picture shows: (left, top, right, bottom), (the windows over it, alike)
     at: tuple | None                    # our feet as the name tag gives them, whole px; None: hidden
+
+
+class Covers:
+    """The mobs of the picture as the tracker finds them, on a map with recordings of it."""
+
+    def __init__(self, holes: dict, luck, fps: float):
+        """`holes`: the map's of data/mob_holes.json; `luck(i)`: the stream of mob i, its own whoever else is in the picture."""
+        self.cells = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}
+        self.us, self.mob, self.other = holes["us"], holes["mob"], holes["else"]
+        self._luck, self.fps, self.scale = luck, fps, 30.0 / fps            # (the shares are of 30 looks a second)
+        self.streams, self.names, self.new, self.n = {}, {}, NEW_NAME, 0            # `n`: the look
+        self.now, self.last, self.at = {}, {}, {}       # of a mob: the hole it is in, how it was told last, and the last look it was in the picture (another one before this: neither counts any more)
+
+    def where(self, m, x: float, y: float, alive: list) -> list:
+        """What covers it there: [looks, the holes begun]."""
+        q = self.cells.get((int(m.x // CELL_PX), int(m.y // CELL_PX)))
+        if q is not None:
+            return q
+        if abs(m.x - x) < ON_US[0] and abs(m.y - y) < ON_US[1]:
+            return self.us
+        return self.mob if any(o is not m and abs(o.x - m.x) < ON_MOB[0] and abs(o.y - m.y) < ON_MOB[1] for o in alive) else self.other
+
+    def of(self, mobs: list, x: float, y: float) -> list:
+        """What is told of a picture's mobs, with us at x, y."""
+        alive, out = [m for m in mobs if m.seen], []
+        self.n = n = self.n + 1
+        for m in mobs:
+            i = m.id
+            if not m.seen:                              # (it falls, or is out of the picture)
+                out.append(m._replace(id=self.names[i]) if i in self.names else m)
+                continue
+            if self.at.get(i) != n - 1:
+                self.now.pop(i, None)
+                self.last.pop(i, None)
+            self.at[i], h = n, self.now.get(i)
+            if h is None:
+                r = self.streams.get(i)
+                if r is None:
+                    r = self.streams[i] = self._luck(i)
+                looks, holes = self.where(m, x, y, alive)
+                if r.random() * looks < len(holes) * self.scale:
+                    secs, forgot = r.choice(holes)
+                    h = self.now[i] = [max(1, round(secs * self.fps)), None if forgot is None else round(forgot * self.fps)]
+            told = m._replace(id=self.names[i]) if i in self.names else m
+            if h is None:
+                self.last[i] = told
+                out.append(told)
+                continue
+            if h[1] is not None and h[1] <= 0:          # forgotten
+                if h[1] == 0:
+                    self.names[i], self.new = self.new, self.new + 1
+            else:
+                out.append(self.last.get(i, told)._replace(state="hidden", seen=False))
+            h[0] -= 1
+            if h[1] is not None:
+                h[1] -= 1
+            if h[0] <= 0:
+                del self.now[i]
+        return out
 
 
 class Look:
@@ -161,6 +226,8 @@ class Look:
         holes = _holes()["whole" if self.whole else "part"].get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0], "blink": {"air": 0.0, "else": 0.0}}
         self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
+        holes = None if getattr(w, "SEES_ALL", False) else _mob_holes().get(str(w.settings.map))                    # (tools/sim/old_rules.py sees them all)
+        self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
 
     # ---- the picture, when it is taken ----------------------------------------------------------------------------------
     @property
@@ -175,7 +242,8 @@ class Look:
         """The world as a picture of now shows it."""
         self._events()
         s, view = self.w.state(), self.view()
-        self.pictures.append((self.n, self._us(s), [self._mob(m, s.t, view) for m in s.mobs], view))
+        mobs = [self._mob(m, s.t, view) for m in s.mobs]
+        self.pictures.append((self.n, self._us(s), mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y), view))
         self.n += 1
 
     def _events(self) -> None:
@@ -279,3 +347,8 @@ class Look:
 
 def _holes() -> dict:
     return json.loads((DATA / "tag_holes.json").read_text(encoding="utf-8"))
+
+
+@functools.lru_cache(1)
+def _mob_holes() -> dict:
+    return json.loads((DATA / "mob_holes.json").read_text(encoding="utf-8"))

@@ -4,8 +4,8 @@ No game, no GPU; idle priority, at most two workers beside a live program (looke
     python tools/sim/s7d_runs.py run HUNT VARIANT[,VARIANT ...] FROM TO [--seconds 600] [--workers 2]      -> s7d/runs/HUNT_VARIANT_SEED.pkl.z: the bot's looks, the world's truth, its events
     python tools/sim/s7d_runs.py table HUNT BASE VARIANT ...        a minute of play: kills, touches, hits, landings beside a survivor; each variant less BASE, seed by seed
     python tools/sim/s7d_runs.py where HUNT VARIANT ...             the touches by situation, by the review's own classes (swamp_hits/klass.py)
-VARIANTS  new: the engine as it is; old: the rules before 7d (away from the mob's middle; a floor's end is an end); side: only the throw's side; joint: only the joints; seen: the tracker's own holes (look.py)
-          taken out again
+VARIANTS  new: the engine as it is; old: the rules before 7d (away from the mob's middle; a floor's end is an end); side: only the throw's side; joint: only the joints; seen: the changes of the rules, with every
+          mob in the picture told (look.py Covers taken out again)
 A LANDING BESIDE A SURVIVOR: our feet come down with the body of a mob that lives, and that our stars will not kill, within 30 px of us sideways and its feet within 40 px of ours."""
 import argparse
 import json
@@ -64,7 +64,7 @@ def one(job: dict) -> dict:
         u, log = seen.us, r.player.brain.log
         ch = log.get("choices") or None
         rows.append(dict(t=round(seen.t, 4), me=None if seen.at is None else tuple(seen.at), place=u["place"] if u["seen"] else None, x=u["x"], y=u["y"], node=u["node"], hp=u["hp"][0], mp=u["mp"][0],
-                         mobs=[(m.id, m.kind, round(m.x, 1), round(m.y, 1), m.state, m.seen) for m in seen.mobs], ch=ch,
+                         cam=seen.view[0][:2], mobs=[(m.id, m.kind, round(m.x, 1), round(m.y, 1), m.state, m.seen) for m in seen.mobs], ch=ch,
                          opts=[{k: v for k, v in o.items() if k in ("name", "target", "touch", "x_end", "p", "V", "do", "gap")} for o in log.get("options") or ()] if ch else None))
         st = r.world.state()
         truth.append((round(st.t, 4), round(st.us.x, 1), round(st.us.y, 1), st.us.place, st.us.node, [(m.id, m.kind, round(m.x, 1), round(m.y, 1), m.state, m.node) for m in st.mobs]))

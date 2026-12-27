@@ -175,7 +175,7 @@ class Watcher:
         known, n = self.known, 0
         for m in mobs:
             i = m.id
-            if m.state == "offscreen" or i in young:            # (what the engine knows of it is not looked at)
+            if m.state in ("offscreen", "hidden") or i in young:            # (what the engine knows of it is not looked at)
                 continue
             n += 1
             k = known.get(i)
@@ -253,6 +253,8 @@ class Sight(Look):
                 mobs.append(_new(Mob, (i, m.kind.id, x, y, m.node, state, phase != DYING, hps.get(i), True)))
         b = w.body_now()
         us = _new(Us, (b.x, b.y, PLACE[b.mode], b.node, w.node, w.facing, b.vx, b.vy, w.hp, w.hp_max, w.mp, w.mp_max, w.exp, w.potions))
+        if self.covers is not None:
+            mobs = self.covers.of(mobs, b.x, b.y)
         self.pictures.append((self.n, self._us(_new(Now, (t, us))), mobs, view))
         self.n += 1
 

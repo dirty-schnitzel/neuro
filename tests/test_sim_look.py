@@ -410,3 +410,97 @@ def test_dark_sights_icon_comes_after_its_mp_and_goes_with_it():
     k.take()
     on = next(e.t for e in w.events if e.what == "buff")
     assert [k.icon(t + k.D) for t in (0.9, on + L.ICON_S - 0.01, on + L.ICON_S + 0.01, 2.99, 3.01)] == [False, False, True, True, False]
+
+
+# ---- a mob that is there and not told (data/mob_holes.json) ------------------------------------------------------------------
+SWAMP2 = 10003111
+
+
+def told_mobs(k, x, y, looks, us=(1e6, 1e6), other=None, seen=True) -> list:
+    """What is told of one mob standing at x, y for so many looks: its Mob, or None."""
+    m = L.Mob(7, 18, x, y, 60, "live", seen, None)
+    more = [] if other is None else [L.Mob(8, 18, x + other, y, 60, "live", True, None)]
+    return [next((q for q in k.covers.of([m, *more], *us) if q.id not in (8,) and q.x == x), None) for _ in range(looks)]
+
+
+def lost(v) -> float:
+    return sum(m is None or not m.seen for m in v) / len(v)
+
+
+def of_data(q) -> float:
+    """The share lost where holes begin so often and last so long."""
+    n = sum(max(1, round(30 * s)) for s, _ in q[1])
+    return n / (q[0] + n)
+
+
+def test_a_mob_behind_the_grass_is_told_as_seldom_as_on_the_recordings():
+    k = look(world(SWAMP2))
+    c = k.covers
+    assert of_data(c.cells[3, 2]) > 0.6 and of_data(c.other) < 0.05 < of_data(c.mob) and of_data(c.us) < 0.15
+    at = lambda cell: (60.0 * cell[0] + 30, 60.0 * cell[1] + 30)                # noqa: E731
+    for cell in ((3, 2), (4, 2), (-1, 2)):
+        assert lost(told_mobs(k, *at(cell), 40000)) == pytest.approx(of_data(c.cells[cell]), abs=0.07), cell
+    far = 60.0 * 100, -5000.0                                                   # nothing covers it there
+    assert lost(told_mobs(k, *far, 60000)) == pytest.approx(of_data(c.other), abs=0.02)
+    assert lost(told_mobs(k, *far, 30000, us=(far[0] + 20, far[1] - 50))) == pytest.approx(of_data(c.us), abs=0.04)
+    assert lost(told_mobs(k, *far, 30000, other=30.0)) == pytest.approx(of_data(c.mob), abs=0.03)
+    assert lost(told_mobs(k, *far, 30000, other=40.0)) == pytest.approx(of_data(c.other), abs=0.02)
+    for m in (HG2, LINE1, PERION):                                              # no recording that says so: every mob of the picture is told
+        assert look(world(m)).covers is None
+
+
+def test_a_mob_not_found_is_remembered_where_it_was_or_forgotten_and_then_a_new_one():
+    k = look(world(SWAMP2))
+    c = k.covers
+    c.cells = {(3, 2): [100, [[0.5, None]]], (5, 2): [100, [[0.5, 0.2]]]}
+    c.us = c.mob = c.other = [1, []]
+    r = random.Random(3)
+    for cell, forgot in ((3, False), (5, True)):
+        c.names.clear(), c.now.clear()
+        x, out = 60.0 * cell + 1, []
+        for i in range(3000):
+            x = 60.0 * cell + 1 + i % 58                                        # (it walks to and fro in the cell)
+            out.append((x, c.of([L.Mob(7, 18, x, 140.0, 60, "live", True, 0.5)], 1e6, 1e6)))
+        runs, names = [], [7]
+        for i, (x, v) in enumerate(out):
+            if v and v[0].seen:
+                assert v[0].x == x and v[0].state == "live"
+                if v[0].id != names[-1]:
+                    names.append(v[0].id)
+                was = v[0]
+            else:
+                if i and out[i - 1][1] and out[i - 1][1][0].seen:
+                    runs.append(0)
+                if v:
+                    assert v[0] == was._replace(state="hidden", seen=False)
+                    assert not forgot or runs[-1] % 15 < 6
+                if runs:
+                    runs[-1] += 1
+        assert len(runs) > 10 and all(n % 15 == 0 for n in runs[:-1])           # half a second each (or two on end)
+        assert (len(names) > 10 and min(names[1:]) >= L.NEW_NAME and len(set(names)) == len(names)) if forgot else names == [7]
+    c.cells[3, 2], n = [1, []], c.n                                             # out of the picture and in again, into a hole at once: remembered where it is now
+    c.of([L.Mob(9, 18, 181.0, 140.0, 60, "live", True, None)], 1e6, 1e6)
+    c.of([], 1e6, 1e6)
+    c.cells[3, 2] = [1, [[0.5, None]]]
+    (m,) = c.of([L.Mob(9, 18, 235.0, 140.0, 60, "live", True, None)], 1e6, 1e6)
+    assert (m.x, m.state, c.n) == (235.0, "hidden", n + 3)
+    dying = c.of([L.Mob(7, 18, 300.0, 140.0, 60, "dying", False, 0.0)], 1e6, 1e6)
+    assert dying[0].state == "dying" and dying[0].id == c.names[7] >= names[-1]            # (its last name, though it may not have been told under it yet)
+
+
+def test_on_the_swamp_a_look_changes_nothing_in_the_world_and_hides_the_same_again():
+    def seen(seed):
+        w = world(SWAMP2, seed=seed)
+        w.safe_until = 1e9
+        k, out = look(w), []
+        for n in range(1800):
+            while k.due <= n / 30:
+                k.eye.run(k.due)
+                k.take()
+            out.append([(m.id, m.state) for m in k.pictures[-1][2]])
+        return out, [row(e) for e in w.events]
+    (a, ev), (b, _), (c, _) = seen(1), seen(1), seen(2)
+    w = world(SWAMP2, seed=1)
+    w.safe_until = 1e9
+    w.run(1800 / 30)
+    assert a == b != c and [q for q in ev if q[1] < 59.5] == [q for q in (row(e) for e in w.events) if q[1] < 59.5] and any(s == "hidden" for q in a for _, s in q)

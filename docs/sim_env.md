@@ -102,6 +102,10 @@ Then come `mobs` (24) slots of 11 numbers, the nearest mob first. K is 0, 1, 2 .
 
 **A mob is there from 0.9 s after its birth**, when it has faded in. The ones that were on the map at the start are there at once.
 
+**On The Murky Swamp II a mob in the picture is not always told** (`data/mob_holes.json`): the grass, a portal's light, another mob or we ourselves cover it, mostly for 0.1 s, in the grass for longer; there
+one Jr. Necki in five is missing from a look. The slot is then empty and the mob comes back under a new number, as a tracker loses it. Other maps tell every mob in the picture; on the recordings of
+Henesys Hunting Ground II, Line 1 and Ant Tunnel IV 2 to 6 % of the looks at a mob are lost, and that is not built.
+
 ### What is missing, and why
 
 - **Mobs out of the picture** (but the remembered ones), how many live on the map and when the next ones come: nobody sees them.
