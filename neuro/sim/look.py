@@ -14,7 +14,8 @@ TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S af
            is what its meter shows: a whole cast in one step, by a clock of its own (World._tell); one step in 16 (UNREAD) is not read at all, for something lies over it, and the mob
            has the HP it had until its next.
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
-THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long); a map with no recording hides it nowhere.
+THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
+           since 2026-12-27 (config `hidden`), what is seen of it and of our body: that one loses us on 0.3 to 1.6 % of the looks. A map with no recording hides it nowhere.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
 
 Nothing here changes the world: it is only run on, as anybody's clock would."""
@@ -153,11 +154,12 @@ class Look:
         self._read, self.births, self.hurt = 0, [], []          # [(when told, the event)], [(when told, how much)]
         self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
         self.track, self.held, self.facing = Place(w.map.graph, cfg.track), set(), 1
+        self.whole = getattr(w, "WHOLE_TAG", not hasattr(cfg, "hidden"))        # the reader of before: the whole tag or nothing (tools/sim/old_rules.py says so)
         self.luck, self.unread = tag_luck or w.luck.of("look", "tag"), getattr(w, "UNREAD", UNREAD)                 # (tools/sim/old_rules.py has its own)
         self.meter_luck = w.luck.of("look", "meter") if self.unread else None
         self.meters: dict = {}                  # mob -> [since when its meter shows what it shows, the HP it was last read]
-        holes = _holes().get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0]}
-        self.cells, self.seconds = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"]
+        holes = _holes()["whole" if self.whole else "part"].get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0], "blink": {"air": 0.0, "else": 0.0}}
+        self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
 
     # ---- the picture, when it is taken ----------------------------------------------------------------------------------
@@ -258,6 +260,13 @@ class Look:
             self.hidden -= 1
             return True
         cell, luck = (int(us["x"] // CELL_PX), int(us["y"] // CELL_PX)), self.luck
+        if not self.whole:
+            if cell != self.cell:
+                self.cell, (visits, secs) = cell, self.cells.get(cell, (1, ()))
+                if luck.random() < len(secs) / visits:
+                    self.hidden = max(0, round(luck.choice(secs) * self.fps) - 1)
+                    return True
+            return luck.random() < self.blink["air" if us["place"] == "air" else "else"]
         if cell != self.cell:
             self.cell, (looks, lost) = cell, self.cells.get(cell, (1, 0))
             hides = luck.random() < SEEN_X * lost / looks

@@ -21,7 +21,7 @@ from neuro.sim.world import World
 from test_sim_world import simple, star, still
 
 REPO = Path(__file__).resolve().parents[1]
-HG2, LINE1 = 10001011, 10003061
+HG2, LINE1, PERION = 10001011, 10003061, 10004040
 KEYS = {"left": "left", "right": "right", "up": "up", "down": "down", "jump": "shift", "attack": "space", "hp": "delete", "mp": "end"}
 
 
@@ -31,6 +31,13 @@ def world(map_id=HG2, **kw) -> World:
 
 def look(w, **kw) -> Look:
     return Look(Eye(w), KEYS, Config(), **kw)
+
+
+def before(w, **kw) -> Look:
+    """... of a bot whose reader takes the whole name tag or nothing (its config has no `hidden`: the hunts of before 2026-12-27)."""
+    c = Config()
+    del c.hidden
+    return Look(Eye(w), KEYS, c, **kw)
 
 
 class Hand:
@@ -271,7 +278,7 @@ def test_the_hotkeys_show_the_potions_left():
 
 # ---- the name tag -----------------------------------------------------------------------------------------------------------
 def test_our_tag_is_hidden_where_the_recording_says_and_nowhere_on_a_map_without_one():
-    k = look(world(), tag_luck=random.Random(5))
+    k = before(world(), tag_luck=random.Random(5))
     (cx, cy), (n, u) = max(k.cells.items(), key=lambda kv: kv[1][1] / kv[1][0])
     us, hid = {"x": 60.0 * cx + 30, "y": 60.0 * cy + 30, "place": "stand"}, 0
     assert u / n >= 0.5
@@ -292,15 +299,35 @@ def test_our_tag_is_hidden_where_the_recording_says_and_nowhere_on_a_map_without
         runs.append(i)
     longest = max(k.seconds) * 30
     assert 0.7 * 1.6 * u / n < sum(i > 1 for i in runs) / 400 < 1.5 * 1.6 * u / n and 0.6 * longest < max(runs) <= longest + 1
-    g = look(world(LINE1))
+    g = before(world(LINE1))
     assert not any(g.tag_hidden({"x": 60.0 * i, "y": 0.0, "place": "air"}) for i in range(600))
 
 
 def test_in_the_air_the_tag_is_lost_for_a_look_more_often():
-    k = look(world(), tag_luck=random.Random(5))
+    k = before(world(), tag_luck=random.Random(5))
     far = {"x": 1e6, "y": 0.0}
     n = {p: sum(k.tag_hidden({**far, "place": p}) for _ in range(40000)) / 40000 for p in ("air", "stand", "rope")}
     assert n["air"] == pytest.approx(0.010, rel=0.15) and n["stand"] == pytest.approx(0.0026, rel=0.25) and n["rope"] == pytest.approx(0.0026, rel=0.25)
+
+
+def test_the_reader_of_now_loses_us_seldom_and_where_the_recordings_did():
+    """tools/sim/s7b_tag.py: what is seen of the tag and of our body tells our place on 98.4 to 99.7 % of the looks of eight recordings on five maps; a hole is a tenth of a second long."""
+    k = look(world(10003111), tag_luck=random.Random(5))                        # The Murky Swamp II
+    assert k.cells and look(world(HG2)).cells and look(world(LINE1)).cells and not look(world(PERION)).cells
+    (cx, cy), (visits, secs) = max(k.cells.items(), key=lambda kv: len(kv[1][1]) * (kv[1][0] >= 20))
+    us, runs = {"x": 60.0 * cx + 30, "y": 60.0 * cy + 30, "place": "stand"}, []
+    for _ in range(4000):
+        k.cell, i = None, 0
+        while k.tag_hidden(us):
+            i += 1
+        runs.append(i)
+    long = [i for i in runs if i > 1]
+    assert len(long) / 4000 == pytest.approx(len(secs) / visits, rel=0.25) and max(long) <= max(secs) * 30 + 2 and min(long) >= round(min(secs) * 30)
+    far = {"x": 1e6, "y": 0.0}
+    n = {p: sum(k.tag_hidden({**far, "place": p}) for _ in range(60000)) / 60000 for p in ("air", "stand", "rope")}
+    assert 0.0005 < n["air"] < 0.002 and 0.0005 < n["stand"] < 0.002 and n["rope"] == pytest.approx(n["stand"], abs=0.0006)
+    g = look(world(PERION), tag_luck=random.Random(5))                          # a map with no recording
+    assert not any(g.tag_hidden({"x": 60.0 * i, "y": 0.0, "place": "air"}) for i in range(600))
 
 
 def test_a_hidden_tag_leaves_us_where_we_were_seen_last():
