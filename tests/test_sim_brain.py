@@ -16,7 +16,7 @@ from neuro.brain.utility.where import FACTS_S
 from neuro.sim import run as RUN
 from neuro.sim.events import row
 from neuro.sim.look import Eye
-from neuro.sim.players.brain import BUILT_S, Brain, Tables, Wrong
+from neuro.sim.players.brain import BUILT_S, TICK_S, Brain, Tables, Wrong
 from neuro.sim.run import MARK, Run
 from neuro.sim.settings import Character, Drops, Player, Settings
 from neuro.sim.world import World
@@ -146,6 +146,18 @@ def test_a_run_watched_in_a_windows_steps_is_the_same_run():
         assert q.wt == pytest.approx(t, abs=1e-6) or q.wt > t
     q.run(seconds)
     assert digest(q) == digest(r)
+
+
+# ---- his hand ---------------------------------------------------------------------------------------------------------------
+def test_the_motor_is_asked_for_our_keys_when_a_picture_arrives_as_in_a_live_hunt():
+    """card/hunt.py calls `motor.tick` before the picture is read. The Motor measures its own time there (`tick_own`) and takes it off every reaction: with the 27 ms of the look's work in it the hand
+    was 25 ms too quick (live, from the look to a shot's first key 0.205 / 0.211 / 0.212 s at the median on three maps)."""
+    p = Brain(Eye(World(settings(seed=4))), 4)
+    asked, tick = [], p.motor.tick
+    p.motor.tick = lambda t: asked.append((p.now, p.look.L)) or tick(t)
+    for _ in range(300):
+        p.step()
+    assert [round(a - n / 30, 6) for n, (a, _) in enumerate(asked)] == [TICK_S] * 300 and 0.0 < p.motor.tick_own < 0.002
 
 
 # ---- the facts a tracker measures -------------------------------------------------------------------------------------------

@@ -5,8 +5,8 @@ world of the simulator. The Motor's keys go into that world and nowhere else: wh
     b.step() -> bool        one look (30 a second): on to it, what it shows, what the brain does about it; False: the brain stopped, `b.stop` says why
     b.to(t)                 every look due by t, and the world to t itself (a window's way; the run is the same however it is cut)
 
-A LOOK, as card/hunt.py has it: the picture taken look.PICTURE_S ago arrives at n / fps; HANDS_S later our keys so far are handed out, the tracker tells us and the mobs, the brain
-decides, the Door hands it to the Motor. Between the looks the Motor's key clock runs on the world's time: each key at its own due time.
+A LOOK, as card/hunt.py has it: the picture taken look.PICTURE_S ago arrives at n / fps; TICK_S later the Motor's tick hands our keys so far out; HANDS_S after the arrival the tracker has told us and
+the mobs, the brain decides, the Door hands it to the Motor. Between them the Motor's key clock runs on the world's time: each key at its own due time.
 ITS FACTS (`reg`, a registry of its own: the character's, the map's mobs') are the tracker's, so what a tracker measures in a hunt is made here from what the world tells: `_facts`.
 
 THE OPTIONS (Settings.player.options; `Options`): marks, likeness, buffs, rests, style, humanize, trust, fps, tune."""
@@ -30,6 +30,9 @@ from ...track.kinds import kinds
 from ...track.measure import casts_a_kill
 from ..look import HANDS_S, Eye, Look
 from ..world import ASSETS
+
+
+TICK_S = 0.001                          # s: a picture's arrival -> the Motor's tick (card/hunt.py `_loop`: before the picture is read. The Motor takes what it measures there off every reaction of the hand)
 
 
 class Wrong(ValueError):
@@ -159,6 +162,8 @@ class Brain:
                 F.add_profile(f, prof, active=tuple(n for k, n in enumerate(names) if i >> k & 1))
                 tables.table(motion_of(f))
         self.n, self.stop, self.running = 0, None, True         # (running: pictures are taken)
+        self.tick_s = HANDS_S if self.look.sees_all else TICK_S                 # (today's simulator asked for the keys when the look's work was done: the hand 25 ms too quick)
+        self._handed: list | None = None        # our keys, handed out for the look whose picture has come and that is not decided yet
         self.killed: dict = {}                  # mob kind -> the casts each kill took
         self._read, self._acts = len(w.events), {}
         self.record = record
@@ -219,15 +224,23 @@ class Brain:
             elif e.what == "buff" and e.until is not None:
                 self.buffs.on_cast(self._acts[e.name], e.name, e.t)
 
-    # ---- a look ---------------------------------------------------------------------------------------------------------
-    def step(self) -> bool:
-        t, look, r = self.n / self.fps, self.look, self.record
-        self.n += 1
+    def _arrives(self) -> None:
+        """The next look's picture is here, and the Motor hands out our keys up to its time."""
+        t, look = self.n / self.fps, self.look
         self._advance(t)
         look.arrive(t)
         self.motor.lateness = self.brain.look.late = look.L
+        self._advance(t + self.tick_s)
+        self._handed = self.motor.tick(t - look.L)
+
+    # ---- a look ---------------------------------------------------------------------------------------------------------
+    def step(self) -> bool:
+        t, look, r = self.n / self.fps, self.look, self.record
+        if self._handed is None:
+            self._arrives()
+        keys, self._handed = self._handed, None
+        self.n += 1
         self._advance(t + HANDS_S)
-        keys = self.motor.tick(t - look.L)
         if self.buffs is not None:
             self.buffs.update(t)
         rest = getattr(self.brain, "rest", None)
@@ -260,6 +273,8 @@ class Brain:
 
     def on(self, t: float) -> None:
         """His hands and the world to t, no look of his before it."""
+        if self.running and self._handed is None and self.n / self.fps + self.tick_s <= t:
+            self._arrives()
         self._advance(t)
 
     def let_go(self) -> list:
