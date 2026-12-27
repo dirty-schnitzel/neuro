@@ -511,10 +511,11 @@ def test_a_mob_whose_stars_all_miss_still_touches():
     m = still(w, 150.0, casts=1)
     w.sheet.blows = lambda kind, star, r: ((None, False),) * 2
     w.key(1.0, "attack", True), w.key(1.05, "attack", False)
-    w.run(1.5)
+    w.run(2.2)
+    assert told(w, "target")[0].lands[1] < w.t and not told(w, "touch")
     m.x, m.since, w._near_at = w.body.x, w.t, 0.0
-    w.run(3.0)
-    assert told(w, "touch") and not told(w, "kill")
+    w.run(w.t + 0.006)
+    assert len(told(w, "touch")) == 1 and not told(w, "kill")
 
 
 @pytest.mark.parametrize("hop", [False, True])
