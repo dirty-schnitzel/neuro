@@ -430,7 +430,7 @@ To look at while it runs: the stop under a rope's top with a body over it, the l
 | exits at a rope's top into a body | 15 % of the exits with one there | 3 of 59 exits; of the 21 where one stood there (3, and 18 waits that ended free) 14 % |
 | EXP an hour (reported) | - | 44,500 |
 | hits (reported) | CF 111, K3 180 an hour; 0.103 and 0.150 a kill | **69 = 200 an hour, 0.22 a kill: NOT fewer than the user's** (12 of them hidden); 59 in the air, 4 at a rope's top |
-| the ground floor (reported) | the user 30-32 % of play | **about a quarter of the time** (our feet at the ground's height on 24-26 % of the looks; 65 of 264 `go`s went to node 60). The 0 % first written here was an error, corrected by the manager |
+| the ground floor (reported) | the user 30-32 % of play | **about a quarter of the time** (our feet at the ground's height on 20 % of the looks, 26 % with the jumps over it; 65 of 264 `go`s went to node 60). The 0 % first written here was an error, corrected by the manager |
 
 - One link failed three times where the forecast said it works: the drop 83>50 (336.0, 370.8, 626.8 s; at 626.8 the tracker had us on 47, x 310). Not looked into.
 - The log understates a hit larger than the pet's potion (HP falls by the difference): the count is right, the damage is not.
