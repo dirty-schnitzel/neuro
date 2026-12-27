@@ -111,6 +111,7 @@ class Map:
         self.start = n.most_common(1)[0][0] if n else max(floors, key=lambda i: floors[i].right - floors[i].left)
         self.files = {k: json.loads((ASSETS / "mobs" / str(k) / "mob.json").read_text(encoding="utf-8")) for k in {p[2] for p in self.points}}
         self.ground = {i: (np.array(f.xs, float), np.array(f.ys, float)) for i, f in floors.items()}
+        self.joints = R.one_way({int(i): f for i, f in m["footholds"].items()} if isinstance(m["footholds"], dict) else {int(f["id"]): f for f in fh}, g.chains)          # C3
         self.grounds = np.array([(a, c, b, d) for f in floors.values() for a, b, c, d in zip(f.xs, f.xs[1:], f.ys, f.ys[1:]) if b > a], float).reshape(-1, 4).T         # every stretch of every floor: x1, y1, x2, y2
 
 
@@ -133,8 +134,9 @@ class Mob:
     (None: it has not set out yet); back: until when it goes back from its floor's end, 0: it does not; left: since when we are off its floor (None: we are on it), gives_up: after how long it gives up then.
     hp: what it has left of hp_max (under 0: it falls at its cast's last star), due: what the stars in the air will take, was: before the last cast that hit it, struck: the casts that hit it,
     by: the last of them, thrown: that one has thrown it back. tells: what its HP meter will show and since when, a cast each (`_tell`). spared: from when on it touches nobody, our stars being about to kill it (`_due`).
+    ends: when its present leg ends, if that is beyond a one-way joint of its floors (`_till`: `until` is then the joint's moment), else None; wide: it has just come over one, and lo .. hi reach back to there.
     up: px over its floor where it was hit in a hop, fell: when it was let go from there. solid: when it has faded in. does, began, facing: what is told of it (`_note`)."""
-    __slots__ = ("id", "kind", "point", "node", "floor", "lo", "hi", "x", "since", "v", "until", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
+    __slots__ = ("id", "kind", "point", "node", "floor", "lo", "hi", "wide", "x", "since", "v", "until", "ends", "phase", "way", "walk_until", "heading", "follows", "turn_at", "towards", "may_turn", "back", "left", "gives_up",
                  "hp", "hp_max", "due", "was", "struck", "by", "thrown", "tells", "spared", "drift", "home_y", "still_y", "up", "fell", "born", "solid", "hit_at", "died", "walks", "hopping", "hop_at", "stars", "comes", "does", "began", "facing")
 
 
@@ -231,7 +233,7 @@ class World:
             raise ValueError(f"start = {self.start}: no floor of map {s.map}")
         self.lag = self.first.key_lag if s.delays.hand is None else s.delays.hand
         self._rise = RISE + (R.HOP_PX_S if any(k.hops for k in self.kinds.values()) else 0.0)
-        self.legs = _legs()
+        self.legs, self.joints, self.crossed = _legs(), self._joints(), 0
         self.reset(s.seed)
 
     def _kind(self, k: int, file: dict) -> Kind:
@@ -239,6 +241,9 @@ class World:
 
     def _timed(self) -> dict:
         return self.map.timed
+
+    def _joints(self) -> dict:
+        return self.map.joints
 
     def reset(self, seed: int) -> "World":
         self.seed, self.luck = seed, self._make_luck(seed)
@@ -668,6 +673,7 @@ class World:
             m.up = up
             m.v, m.phase, m.until = (-1 if self.body.x > x else 1) * KNOCK, SLIDE, t + R.KNOCK_S
         m.x, m.since, m.hit_at = x, t, t
+        m.until = self._till(m, t, m.until)
         self._after_us(m, t)
         self._note(m, t)
 
@@ -838,8 +844,11 @@ class World:
         m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
         m.struck = m.by = m.due = 0
         m.thrown, m.spared, m.tells = False, INF, []
-        a, b = m.floor.left, m.floor.right
-        m.lo, m.hi = (x - R.FLY_PX, x + R.FLY_PX) if k.flies else (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2,) * 2
+        m.ends, m.wide = None, False
+        if k.flies:
+            m.lo, m.hi = x - R.FLY_PX, x + R.FLY_PX
+        else:
+            self._room(m, node)
         m.x, m.since, m.v, m.until, m.phase = min(max(x, m.lo), m.hi), t, 0.0, t, FLY if k.flies else WALK
         m.way, m.walk_until, m.heading, m.drift, m.hop_at = None, 0.0, 0, 0.0, INF
         m.point = None
@@ -852,6 +861,14 @@ class World:
         self._next_id += 1
         self._near_at = t
         self.events.append(E.Birth(t, m.id, kind, m.x, self.y(m, t), node))
+
+    def _room(self, m: Mob, node: int) -> None:
+        """It belongs to that floor, and walks there from 20 px inside its one end to 20 px inside the other; an end with a one-way joint is none (C3)."""
+        m.node, m.floor = node, self.map.terrain.floors[node]
+        a, b = m.floor.left, m.floor.right
+        m.lo, m.hi, m.wide = (a + R.FLOOR_END_PX, b - R.FLOOR_END_PX, False) if b - a > R.FLOOR_LEAST_PX else ((a + b) / 2, (a + b) / 2, False)
+        if node in self.joints:
+            m.lo, m.hi = -INF if -1 in self.joints[node] else m.lo, INF if 1 in self.joints[node] else m.hi
 
     # ---- the mobs: where one is -----------------------------------------------------------------------------------------
     def x(self, m: Mob, t: float) -> float:
@@ -881,13 +898,17 @@ class World:
 
     def _next_leg(self, m: Mob, t: float) -> None:
         """Its present leg ends at t: what it does then."""
+        if m.ends is not None:
+            return self._over(m, t)
         x = m.x + m.v * (t - m.since)
         m.x, m.since, was = m.lo if x < m.lo else m.hi if x > m.hi else x, t, m.phase
+        if m.wide:
+            self._inside(m)
         if was == WALK:
             if m.way is None:
                 self._leg(m, t, m.walks.choice((-1, 0, 1)))
             elif t >= m.hop_at:
-                m.phase, m.until = HOP, t + R.HOP_S     # (on at its walking speed; a standing one straight up)
+                m.phase, m.until = HOP, self._till(m, t, t + R.HOP_S)           # (on at its walking speed; a standing one straight up)
             elif m.way and (t < m.walk_until or (m.x >= m.hi - END_PX if m.way > 0 else m.x <= m.lo + END_PX)):                 # its floor's end (C3)
                 self._leg(m, t, 0 if m.walks.random() < self.legs["stand at an edge"] else -m.way)
             else:
@@ -909,12 +930,42 @@ class World:
             else:
                 m.phase, m.until, m.walk_until = WALK, t, t
         elif was == COME and t >= m.hop_at:
-            m.phase, m.until = HOP, t + R.HOP_S
+            m.phase, m.until = HOP, self._till(m, t, t + R.HOP_S)
         elif was == COME:                               # its floor's end: about, and it looks for us again when it has gone back some way
             m.back, m.towards, m.turn_at = t + m.comes.uniform(*R.BACK_S), False, t
             self._set_out(m, t, -1 if m.v > 0 else 1)
         if m.until > t:                                 # (one with no room to walk: the next leg follows at once)
             self._note(m, t)
+
+    # ---- ... and over a joint that leads one way (C3): an event of its own in the middle of whatever moves it
+    def _till(self, m: Mob, t: float, until: float) -> float:
+        """The leg it is on (x, since, v) goes on to `until`: -> when it has to be looked at next, the joint's moment when that comes first."""
+        m.ends = None
+        if m.node in self.joints and m.v:
+            q = self.joints[m.node].get(1 if m.v > 0 else -1)
+            at = m.since + (q[0] - m.x) / m.v if q else until
+            if at < until:
+                m.ends = until
+                return max(at, t)
+        return until
+
+    def _over(self, m: Mob, t: float) -> None:
+        """Over the joint: the next floor is its own from now on, and it goes on as it did."""
+        until = m.ends
+        self._room(m, self.joints[m.node][1 if m.v > 0 else -1][1])
+        self.crossed += 1
+        if m.phase in (WALK, COME):
+            end = m.hi if m.v > 0 else m.lo
+            until = min(until, m.since + (end - m.x) / m.v)
+        m.until, m.turn_at = self._till(m, t, until), min(m.turn_at, t)
+        m.lo, m.hi, m.wide = min(m.lo, m.x), max(m.hi, m.x), True       # (the leg began on the other side)
+
+    def _inside(self, m: Mob) -> None:
+        """A new leg from m.x: its floor's own ends count again, once it is between them."""
+        x = m.x
+        self._room(m, m.node)
+        if not m.lo <= x <= m.hi:
+            m.lo, m.hi, m.wide = min(m.lo, x), max(m.hi, x), True
 
     def _note(self, m: Mob, t: float) -> None:
         """What it does now, for who looks, and for the picture it stands in (`_body`)."""
@@ -927,7 +978,7 @@ class World:
     def _landed(self, m: Mob, t: float) -> None:
         """The end of a hop (C4): up again at once, after us again, or it decides anew what it does."""
         if m.hopping.random() < R.HOP_AGAIN:
-            m.phase, m.until = HOP, t + R.HOP_S
+            m.phase, m.until = HOP, self._till(m, t, t + R.HOP_S)
         elif m.follows:
             m.phase, m.turn_at = COME, t
             self._set_out(m, t, 1 if m.v > 0 else -1)
@@ -951,7 +1002,7 @@ class World:
     def _go(self, m: Mob, t: float) -> None:
         """Its walk from now: to its end or the floor's."""
         m.phase, m.since, m.v = WALK, t, m.way * m.kind.v
-        m.until = min(self._hops_at(m, t), m.walk_until, t + ((m.hi if m.v > 0 else m.lo) - m.x) / m.v if m.v else INF)
+        m.until = self._till(m, t, min(self._hops_at(m, t), m.walk_until, t + ((m.hi if m.v > 0 else m.lo) - m.x) / m.v if m.v else INF))
 
     def _drift(self, m: Mob, t: float) -> None:
         r = m.walks
@@ -1009,7 +1060,9 @@ class World:
     def _set_out(self, m: Mob, t: float, way: int) -> None:
         """It walks that way after us from now, to its floor's end."""
         m.since, m.v = t, way * m.kind.v
-        m.until = min(self._hops_at(m, t), t + ((m.hi if way > 0 else m.lo) - m.x) / m.v if m.v and m.hi > m.lo else INF)
+        if m.wide:
+            self._inside(m)
+        m.until = self._till(m, t, min(self._hops_at(m, t), t + ((m.hi if way > 0 else m.lo) - m.x) / m.v if m.v and m.hi > m.lo else INF))
         self._note(m, t)
 
     def _touches(self, t: float) -> None:
@@ -1056,9 +1109,13 @@ class World:
             self.events.append(E.Death(t))
             if self._die(t):
                 return
-        if self.body.mode != ROPE:                      # B2: it throws us, away from it; off a rope nobody
-            self.body.throw(1 if self.body.x >= self.x(m, t) else -1)
+        if self.body.mode != ROPE:                      # B2: it throws us; off a rope nobody
+            self.body.throw(self._thrown_to(m, t))
             self._takeoff_at, self._copy = -INF, None
+
+    def _thrown_to(self, m: Mob, t: float) -> int:
+        x = self.x(m, t)
+        return R.thrown_to(self.body.vx, m.v, x - self.body.x)
 
     # ---- a death --------------------------------------------------------------------------------------------------------
     def _die(self, t: float) -> bool:

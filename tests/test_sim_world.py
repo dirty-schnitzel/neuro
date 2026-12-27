@@ -22,7 +22,7 @@ from neuro.sim.settings import Character, Delays, Drops, Factors, Mobs, Settings
 from neuro.sim.world import World
 
 REPO = Path(__file__).resolve().parents[1]
-HG2, LINE1, ANT4, FLYERS, PERION = 10001011, 10003061, 10005063, 10005064, 10004040
+HG2, LINE1, ANT4, FLYERS, PERION, SWAMP2 = 10001011, 10003061, 10005063, 10005064, 10004040, 10003111
 
 
 def world(map_id=HG2, profile="Neuralz", buffs=(), **kw) -> World:
@@ -344,6 +344,91 @@ def test_a_walk_that_ends_at_the_floors_very_end_is_turned_back_there(way):
     assert abs(ways.count(0) / n - w.legs["stand after a walk"]) < 0.06
 
 
+# ---- the joints of its floors that lead one way (C3) ------------------------------------------------------------------------
+def test_the_joints_are_the_map_files():
+    """A floor's last foothold names one of another floor beside it, and that one another neighbour."""
+    assert W.map_of(SWAMP2).joints == {83: {1: (318.0, 47)}, 100: {-1: (1044.0, 96)}}
+    assert W.map_of(PERION).joints[83] == {1: (1102.0, 134)}
+    assert not W.map_of(HG2).joints and not W.map_of(LINE1).joints
+
+
+def at_joint(way=1, back=40.0, map_id=SWAMP2, node=83, **kw):
+    """One mob of the floor `node`, walking to its joint from `back` px before it, for a long time; nobody is near."""
+    w = simple(world(map_id, "Beeperz", **{"mobs": Mobs(hop=False), **kw}))
+    m = next(m for m in w.mobs.values() if not m.kind.flies)
+    w.mobs, w.live, w.fill, w.safe_until = {m.id: m}, 1, 1, 1e9
+    w._room(m, node)
+    m.x, m.since, m.way, m.walk_until = m.floor.right - back if way > 0 else m.floor.left + back, w.t, way, w.t + 1e3
+    w._go(m, w.t)
+    return w, m
+
+
+@pytest.mark.parametrize("node, way, to", [(83, 1, 47), (100, -1, 96)])
+def test_a_mob_walks_over_a_one_way_joint_and_belongs_to_the_next_floor(node, way, to):
+    w, m = at_joint(way, node=node)
+    x0, v, end = m.x, m.kind.v, W.map_of(SWAMP2).joints[node][way][0]
+    tj = 40.0 / v
+    for u in (0.5 * tj, 0.99 * tj, 1.01 * tj, 1.5 * tj, 2.0 * tj):
+        w.run(u)
+        x = w.x(m, u)
+        assert x == pytest.approx(x0 + way * v * u) and m.node == m.floor.id == (node if u < tj else to), u       # (no step, no stop)
+        assert w.y(m, u) == pytest.approx(w.map.terrain.floors[m.node].y(x))
+    far = m.floor.right - 20 if way > 0 else m.floor.left + 20
+    w.run(w.t + abs(far - w.x(m, w.t)) / v + 0.01)
+    w.x(m, w.t)
+    assert m.way in (0, -way) and abs(m.x - far) < 1.0              # at the far end it turns as at any floor's
+    m.way, m.walk_until, m.x, m.since = -way, w.t + 1e3, far, w.t
+    w._go(m, w.t)
+    w.run(w.t + abs(far - end) / v - 1e-3 + (0.0 if abs(m.floor.left - end) < 20 and way > 0 or abs(m.floor.right - end) < 20 and way < 0 else 0.1))
+    seen = []
+    for _ in range(200):
+        w.run(w.t + 0.05)
+        seen.append(w.x(m, w.t))
+    assert m.node == to and (min(seen) >= m.floor.left + 20 - 1e-6 if way > 0 else max(seen) <= m.floor.right - 20 + 1e-6)     # never back
+
+
+def test_what_goes_on_over_a_joint_a_throw_back_a_hop_and_one_that_follows_us():
+    w, m = at_joint(back=5.0)                                       # hit from the left, 5 px before it
+    w.body.x = m.x - 100
+    w._knock(m, 0.0)
+    w.run(0.3)
+    assert w.x(m, w.t) == pytest.approx(318.0 - 5.0 + R.KNOCK_PX) and m.node == 47 and m.phase == W.HELD
+    w, m = at_joint(back=5.0)
+    m.phase, m.hop_at = W.HOP, 1e9
+    m.until = w._till(m, 0.0, R.HOP_S)
+    w.run(0.2)
+    assert w.x(m, w.t) == pytest.approx(313.0 + 0.2 * m.kind.v) and m.node == 47 and m.phase == W.HOP and w.y(m, w.t) == pytest.approx(m.floor.y(m.x + 0.2 * m.kind.v) - R.hop_height(0.2))
+    w, m = at_joint(back=30.0)                                      # we stand on the next floor
+    f = w.map.terrain.floors[47]
+    w.body.put(STAND, 440.0, f.y(440.0), node=47)
+    w._copy = None
+    w._after_us(m, 0.0)
+    m.phase, m.v, m.until, m.turn_at = W.COME, 0.0, 1e18, 0.0
+    w._set_out(m, 0.0, 1)
+    w.run(2.0)
+    assert m.node == 47 and m.follows and m.left is None and w.x(m, w.t) > 340
+
+
+def test_mobs_gather_on_the_floor_a_joint_leads_to_and_no_place_of_the_map_is_lost():
+    """E1, E2: the map is filled as a whole; whose floor a mob is on has no part in it."""
+    w = world(SWAMP2, "Beeperz", seed=5)
+    was, over, n = {}, Counter(), Counter()
+    for i in range(1, 3601):
+        w.safe_until = 1e9
+        w.run(i / 3)
+        for m in w.state().mobs:
+            if m.node != was.get(m.id, m.node):
+                over[was[m.id], m.node] += 1
+            was[m.id] = m.node
+            n[m.node] += 1
+        if i % 9 == 0:                                              # (somebody hunts there)
+            q = [m for m in w.mobs.values() if m.phase != W.DYING]
+            w._kill(q[i % len(q)], w._t, 0)
+        assert w.live <= w.fill
+    assert set(over) == {(83, 47), (100, 96)} and over[83, 47] > 5
+    assert w.live >= w.fill - 3
+
+
 def test_a_flying_kind_drifts_round_its_point_and_hangs_while_it_is_held():
     w = world(FLYERS, seed=3)
     w.safe_until = 1e9
@@ -566,6 +651,37 @@ def test_a_touch_hits_as_often_as_calculated_throws_us_away_and_the_next_is_1_5_
     w = simple(world(fill=1, mobs=Mobs(Factors(damage=3.0))), touch=40)
     w._touch(0.0, still(w))
     assert told(w, "touch")[0].damage == 120 and w.hp == w.hp_max - 120
+
+
+@pytest.mark.parametrize("ours, its, dx, side", [
+    (150.0, 0.0, 20.0, -1), (150.0, 0.0, -20.0, -1),            # we run on to it: back, whichever side of its middle we are on
+    (0.0, 100.0, -20.0, 1), (0.0, 100.0, 10.0, 1),              # it walks into us: the way it goes
+    (150.0, 100.0, 20.0, -1), (60.0, 100.0, 20.0, 1),           # both the same way: who is the faster
+    (0.0, 0.0, 10.0, -1), (0.0, 0.0, -10.0, 1),                 # neither moves (the end of the time we are safe): away from its middle
+    (15.0, 0.0, -10.0, 1), (25.0, 0.0, -10.0, -1)])             # ... and so under 20 px/s of difference
+def test_a_hit_throws_us_against_our_motion_relative_to_the_mob(ours, its, dx, side):
+    """docs/game_rules.md B2 (tools/sim/s7d_side.py)."""
+    w = simple(world(fill=1), touch=5)
+    m = still(w, dx)
+    m.v = its
+    put(w, w.node, w.body.x, 10.0, vx=ours)
+    w._touch(w.t, m)
+    assert told(w, "touch")[0].hit and w.body.vx * side > 0
+
+
+def test_a_thrown_back_mobs_slide_counts_as_its_motion_and_a_held_one_stands():
+    w, m = hit_one(20.0)
+    w.sheet.touch = lambda kind, r: 5
+    w.run(0.1)
+    assert m.phase == W.SLIDE and m.v > 0                        # (it slides away from us, to the right)
+    w._touch(w.t, m)
+    assert w.body.vx > 0                                         # ... and we go its way
+    w, m = hit_one(20.0)
+    w.sheet.touch = lambda kind, r: 5
+    w.run(0.4)
+    assert w.state().mobs[0].state == "hit" and m.v == 0
+    w._touch(w.t, m)
+    assert w.body.vx < 0
 
 
 @pytest.mark.parametrize("up, touched", [(49.5, True), (50.5, False), (0.0, True), ("top", True), ("over it", False)])
@@ -1225,7 +1341,7 @@ def once(map_id, seed, on):
 
 
 @pytest.mark.parametrize("on", [False, True])
-@pytest.mark.parametrize("map_id", [HG2, LINE1, ANT4, FLYERS])
+@pytest.mark.parametrize("map_id", [HG2, LINE1, ANT4, FLYERS, SWAMP2])
 def test_the_same_seed_gives_the_same_run_however_often_it_is_read(map_id, on):
     for seed in (1, 2):
         w = world(map_id, seed=99, mobs=Mobs(hop=on))

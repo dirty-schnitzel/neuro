@@ -26,7 +26,7 @@ from neuro.sim.world import DYING, World, map_of
 from neuro.track.us import Place as TrackPlace
 
 REPO = Path(__file__).resolve().parents[1]
-HG2, LINE1, ANT4, PERION = 10001011, 10003061, 10005063, 10004040
+HG2, LINE1, ANT4, PERION, SWAMP2 = 10001011, 10003061, 10005063, 10004040, 10003111
 BEE = "recorded/Beeperz-2026-12-22"
 
 
@@ -167,7 +167,7 @@ def test_the_world_is_the_one_those_keys_make_whether_it_is_looked_at_or_not():
 
 
 # ---- what is seen is look.py's ----------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("map_id,profile,buffs", [(HG2, "Neuralz", ()), (LINE1, BEE, ("Haste", "Claw Booster")), (ANT4, BEE, ())])
+@pytest.mark.parametrize("map_id,profile,buffs", [(HG2, "Neuralz", ()), (LINE1, BEE, ("Haste", "Claw Booster")), (ANT4, BEE, ()), (SWAMP2, "Beeperz", ())])
 def test_the_cheaper_look_sees_what_look_py_sees_to_the_bit(map_id, profile, buffs):
     env, seen = Env(settings(map_id, profile, buffs)), []
     p, keys_ = env.players[0], pressed(env, 2, 3000)
@@ -426,6 +426,28 @@ def reach(o) -> list:
         seen[id(q)] = q
         todo += [v for v in gc.get_referents(q)]
     return list(seen.values())
+
+
+def test_a_mob_that_walks_over_to_a_floor_of_the_picture_is_in_it():
+    """Which floors reach into the picture is found anew when a mob has changed its own (docs/game_rules.md C3), though nobody came or went."""
+    env = Env(settings(SWAMP2, "Beeperz"))
+    env.reset(1)
+    p = env.players[0]
+    w, look = p.world, p.look
+    m = next(m for m in w.mobs.values() if not m.kind.flies)
+    w._room(m, 100)
+    m.x, m.since, m.way, m.walk_until = 1048.0, w.t, -1, w.t + 1e3
+    w._go(m, w.t)
+    w.map.terrain.floors[100].low, was = -1e6, w.map.terrain.floors[100].low        # (as if its first floor were far over the picture)
+    try:
+        look.of = None
+        x, y = 500.0, w.map.terrain.floors[96].y(1000.0) - 400
+        assert m not in look._about(x, y)
+        w.run(w.t + 0.2)
+        w.x(m, w.t)
+        assert m.node == 96 and m in look._about(x, y)
+    finally:
+        w.map.terrain.floors[100].low = was
 
 
 def test_our_place_is_not_told_before_the_name_tag_was_ever_read():

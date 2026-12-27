@@ -153,6 +153,30 @@ def test_a_lent_walk_is_a_real_ones_steps_from_where_the_mob_is():
     assert {round(again.x(m2, t), 6) for t in np.arange(12.0, 20.0, 0.5)} == {round(m2.x, 6)}
 
 
+def test_a_lent_walk_goes_on_over_a_one_way_joint(monkeypatch):
+    """docs/game_rules.md C3, on The Murky Swamp II: from the floor 83 on to 47, and never back."""
+    import sys
+    monkeypatch.setattr(sys.modules[__name__], "HG2", 10003111)
+    m0 = W.map_of(10003111)
+    monkeypatch.setattr(m0, "start", 83)
+    s = Held(tape(), SHEET).speeds[tape().tracks[7].kind]
+    q = tape(dx=300.0, other=[(9, lambda t: -250 + s * np.abs((t + 2.0) % 6.0 - 3.0))])
+    over = 0
+    for seed in range(1, 7):
+        w = begun(q, lend=True)
+        m = w.put(q.tracks[7], 120, 2.0, [], random.Random(seed))
+        m.walks.seed(seed)
+        at, node = [], []
+        for t in np.arange(2.0, 32.0, 0.1):
+            at.append(w.x(m, t))
+            node.append(m.node)
+        assert max(np.abs(np.diff(at))) <= 1.6 * s * 0.1 + 1e-6 and all(m0.terrain.floors[n].left <= x <= m0.terrain.floors[n].right for n, x in zip(node, at))
+        k = node.index(47) if 47 in node else len(node)
+        over += k < len(node)
+        assert set(node[:k]) == {83} and set(node[k:]) <= {47} and max(at[:k]) <= 318.0
+    assert over >= 2
+
+
 def test_the_donors_are_no_mob_of_a_moment_before():
     q = tape(dx=100.0, casts=[{"t": 20.0, "sw": 0.6, "tg": 7, "how": "react", "tkind": None, "tdx": 100.0, "tdy": 0.0, "kind": "x"}])
     got = q.donors(Held(q, SHEET).speeds)

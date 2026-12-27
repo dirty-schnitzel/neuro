@@ -54,6 +54,18 @@ FLOOR_LEAST_PX = 60.0               # ... on a floor no longer than this it stay
 FLY_PX, FLY_S, BOB_PX = 150.0, (0.6, 3.0), 30.0      # a flying kind drifts this far round its point, one way for so long, up and down: made up
 
 
+def one_way(footholds: dict, chains: list) -> dict:
+    """The joints of a map's floors that lead one way (C3): {floor: {way: (x, the floor beyond)}}. `footholds`: id -> foothold; `chains`: each floor's own, left to right, the first one's id the floor's.
+    A floor's last foothold that way names one of another floor beside it (which names another neighbour, or both were one floor): a mob walks on over it, and nobody comes back."""
+    of, out = {i: c for c in chains for i in c}, {}
+    for c in chains:
+        for way, last, name, edge in ((-1, c[0], "prev", "x1"), (1, c[-1], "next", "x2")):
+            to = of.get(footholds[last].get(name))
+            if to is not None and to is not c:
+                out.setdefault(c[0], {})[way] = float(footholds[last][edge]), to[0]
+    return out
+
+
 def mob_speed(info: dict, flies: bool) -> float:
     """C1."""
     v = ((info.get("flySpeed") or 0) + 100) * 1.25 if flies else ((info.get("speed") or 0) + 100) * 0.625
@@ -92,6 +104,15 @@ CONTACT_S = 0.005                   # a body near ours is looked for this often:
 TOUCH_S = 1.5                       # from a touch to the next one, any mob's, at the earliest
 UNDER_PX = 50.0                     # our body's height: our feet are under its box's top and at most this far under its feet
 DOOMED_S = 0.10                     # a mob that our stars in the air will kill touches nobody from this long before the killing cast's first is there
+
+
+SIDE_PX_S = 20.0                    # a hit throws us against our motion relative to the mob (B2); with less between the two speeds than this away from its middle
+
+
+def thrown_to(ours: float, its: float, ahead: float) -> int:
+    """The side a hit throws us to: 1 right, -1 left. `ours`, `its`: the two sideways speeds in that moment; `ahead`: its x less ours."""
+    more = ours - its
+    return (-1 if more > 0 else 1) if abs(more) >= SIDE_PX_S else 1 if ahead <= 0 else -1
 
 
 def touch_chance(accuracy: float, evasion: float, above: float) -> float:

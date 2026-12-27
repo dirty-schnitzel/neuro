@@ -214,8 +214,8 @@ class Sight(Look):
     def _about(self, x0: float, y0: float) -> list:
         """The mobs whose floors reach into the picture or within ABOUT_PX of it: found anew when a mob came or went, or the picture has moved so far."""
         w, of = self.w, self.of
-        if of is None or of[0] != w._next_id or of[1] != len(w.mobs) or abs(of[2] - x0) > ABOUT_PX or abs(of[3] - y0) > ABOUT_PX:
-            self.of = w._next_id, len(w.mobs), x0, y0
+        if of is None or of[0] != w._next_id + w.crossed or of[1] != len(w.mobs) or abs(of[2] - x0) > ABOUT_PX or abs(of[3] - y0) > ABOUT_PX:         # (or walked over to another floor)
+            self.of = w._next_id + w.crossed, len(w.mobs), x0, y0
             a, b, c, d = x0 - ABOUT_PX, y0 + MIDDLE_PX - ABOUT_PX, x0 + W + ABOUT_PX, y0 + H + MIDDLE_PX + HIGHEST_PX + ABOUT_PX
             self.near = [m for m in w.mobs.values() if m.hi >= a and m.lo < c and (m.kind.flies or m.floor.low >= b and m.floor.high < d)]
         return self.near

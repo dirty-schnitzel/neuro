@@ -88,6 +88,14 @@ class OldWorld(W.World):
         """Every spawn point is like the others."""
         return {}
 
+    def _joints(self):
+        """A floor's end is an end, also where the client leads on to another floor."""
+        return {}
+
+    def _thrown_to(self, m, t):
+        """Away from the mob's middle."""
+        return 1 if self.body.x >= self.x(m, t) else -1
+
     def _body(self, m, t):
         """The one of its first picture, always, down to its feet."""
         return (*m.kind.box, 0.0)

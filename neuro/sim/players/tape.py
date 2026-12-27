@@ -233,7 +233,7 @@ class Held(W.World):
         n = int(v.n[k])
         if n != m.node and n in self.map.terrain.floors:
             m.node, m.floor = n, self.map.terrain.floors[n]
-            m.lo, m.hi = m.floor.left, m.floor.right
+            m.lo, m.hi, m.wide = m.floor.left, m.floor.right, False
         return m.x
 
     def y(self, m, t: float) -> float:
@@ -258,12 +258,23 @@ class Held(W.World):
                 self._borrow(m, q)
                 continue
             x = q.x0 + (float(v.x[q.k]) - float(v.x[q.k0])) * q.side * q.ratio
+            self._led_over(m, x)
             q.x = min(max(x, m.lo), m.hi)
             if q.x != x:                                                                # its floor's end
                 q.way = 1 if q.x <= m.lo else -1
                 self._borrow(m, q)
         m.phase, m.x, m.since, m.v, m.until = W.WALK, q.x, min(t, q.at), 0.0, INF
         return q.x
+
+    def _led_over(self, m, x: float) -> None:
+        """A lent walk over a one-way joint of the floors, or on inside its new one."""
+        if m.wide:
+            self._inside(m)
+        for way, (at, to) in self.joints.get(m.node, {}).items():
+            if (x - at) * way > 0:
+                self._room(m, to)
+                m.lo, m.hi, m.wide = min(m.lo, x), max(m.hi, x), True
+                return
 
     def _borrow(self, m, q: Lent) -> None:
         pool = self.tape.donors(self.speeds)

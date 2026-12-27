@@ -309,9 +309,12 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - Ours: `neuro/sim` computes it (`rules.py`, "a mob's body on us"); on the game we read our HP from the HUD.
 
 ### B2. The knockback
-- **Measured** (PLAN-damage 1: 13 captures, 6 bot runs; PLAN-movement G): the throw is `Body.throw_px_s` 264 px/s sideways, away from the mob
-  (81 of 117; the rest not explained), `Body.throw_up_px` 19 px up, `Body.throw_held` a third of the sideways part with a walk key held against
+- **Measured** (PLAN-damage 1: 13 captures, 6 bot runs; PLAN-movement G): the throw is `Body.throw_px_s` 264 px/s sideways, `Body.throw_up_px` 19 px up, `Body.throw_held` a third of the sideways part with a walk key held against
   it - about 75 px in 0.28 s, from the ground and from the air alike. (HC, replaced: below.)
+- **Which way: against our motion relative to the mob** (PLAN-simulator 7d; `tools/sim/s7d_side.py`): our sideways speed less the mob's, both in that moment; so past its middle we are
+  thrown back, and one that walks into us takes us along. With less than 20 px/s between the two: away from its middle. Measured on eight recordings: right in 149 of 175 throws ("away from the
+  mob's middle", the rule before, 119); on four never used for it 125 of 142 (100), on the bot's older hunts 28 of 31 (21). A mob thrown back counts with the speed it slides at, a held one
+  stands. **NOT FOUND:** what decides when neither moves (13 throws: 7 and 5 right). Ours: `neuro/sim/rules.py` `thrown_to`.
 - **HC:** on a hit that did damage, unless we are on a rope / ladder or dead, and unless the Stance chance
   (Iron Will's `prop` in CW) saves us: sideways speed is set to **1.5 px/tick = 187.5 px/s away from the mob**
   (left if the mob's x is greater than ours) and an upward push of 3.5 px/tick = 437.5 px/s is applied. With
@@ -392,7 +395,7 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   footholds ahead) or at a wall, and **turns round on the next tick** (if it was in the hit pose it goes to
   stand). It does not walk off a platform. Source: `FootholdTree.cpp:108-118, 279-313` (`TURNATEDGES`),
   `Mob.cpp:185-195`.
-- **A one-way joint between two footholds - measured on one map, not yet confirmed on another** (PLAN-movement.md,
+- **A one-way joint between two footholds - measured on two maps** (PLAN-movement.md,
   K3's and K4's B, 2026-12-23: `tools/brain/mv_b2_cross.py`, `mv_b2_valves.py`, `mv_b2_valve_check.py`). Where
   foothold f names g as its neighbour but g names another foothold back, AND the side the mobs come back to is a
   dead end, mobs walk across in one direction only and turn round on the other side: on The Murky Swamp II at x
@@ -401,6 +404,16 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   ways (19 and 19). The map files have a joint with a dead end on 20 of our 243 maps with mobs (none on Ant Tunnel
   IV, Perion Street Corner or Line 1 <Area 1>). The player walks over them both ways. It fits HC's rule above (a
   mob stops where `next` is 0 or leads nowhere back).
+  **The rule in the simulator** (PLAN-simulator 7d; `neuro/sim/rules.py` `one_way`, `tools/sim/s7d_joint.py`): a floor whose last foothold names one of another floor leads its mobs on to that
+  floor, which is theirs from then on; nobody comes back, for on the other floor the neighbour there is another. Walking, following us, thrown back or in a hop alike. 178 such joints on 63 of our 243
+  maps; on 45 maps the floor that ends there has spawn points (63 floors). Two kinds:
+  - *beside the joint the other floor ends within a foothold* (41 on 20 maps): seen on the Swamp, K3 and CF: 51 over, 0 back, 480 turned round. One thrown back over the joint slid to the stub's
+    very end (x 290) and stopped there.
+  - *beside it the other floor goes on* (137 on 48 maps), under the first within 0.2 px on most: seen on Perion Street Corner (floor 83 over 134, four recordings): on 134 five turned exactly
+    20 px inside its own end, on ground that goes on under 83; 21 came from beyond the joint and none went on along 83. Few; the same rule. Ant Tunnel IV's two are a 7 px stub with no spawn point over a
+    floor that goes on: no mob is ever on it, and that they "cross both ways" is a walk along the one floor.
+  - *not built:* two floors whose ends touch with no link at all (19 in all our maps): a mob stops there, HC's rule, no footage.
+  The number of places a map has (E1, E2) is the whole map's: a mob that crosses takes its own along.
 - **The walk range `rx0` / `rx1` (our `walkAreaX1/X2`): no rule found reads it.** HC never loads it; CO stores
   it (`server/life/AbstractLoadedLife.java:33-92`) and never uses it (question 6).
 - **`fs`: no rule found reads it** in either source (question 6).
