@@ -275,6 +275,22 @@ def test_his_rests_are_left_out_on_both_sides(monkeypatch, tmp_path):
     assert r["mine"]["EXP an hour of play"] == pytest.approx(q["EXP an hour of play"]) and "-15.6 %" in r["gate"][0]["value"] and not r["gate"][0]["met"]
 
 
+def test_his_hunt_on_the_murky_swamp_is_held_against_his_two_recordings_there(monkeypatch, tmp_path):
+    """The sitting's map (the user, 2026-12-27): K3 and CF, the mean of both. A level he had on them is told as that, any other as a change of the game."""
+    monkeypatch.setattr(X, "recorded", lambda c: {"minutes": 30.0, "of play": 29.0, "EXP an hour of play": {"K3": 58464.0, "CF": 51784.0}[c], "kills an hour of play": 1000.0})
+    assert X.MINE[10003111] == ["K3", "CF"] and X.levels_on("K3") == [34] and X.levels_on("CF") == [34, 35] and X.levels_on("REF") == [33, 34]
+    keys = [k for t in range(0, 900, 2) for k in ((float(t), "left", True), (t + 1.0, "left", False))]
+    for changes, says, never in (({}, "of play", "NOT THE REAL"), ({"level": 34}, "at level 34, as he was on K3 and CF", "NOT THE REAL"), ({"level": 35}, "at level 35, as he was on CF", "NOT THE REAL"),
+                                 ({"level": 40}, "NOT THE REAL GAME'S: character.level: 40", "as he was")):
+        s = Settings.from_dict({"map": 10003111, "character": {"profile": "Beeperz", "changes": changes}, "seconds": 900.0})
+        log = [{"head": {"settings": s.to_dict()}}, *({"k": [t, "x", role, int(d)]} for t, role, d in keys), *({"e": ["kill", 2.0 * i, i, i, 29, 58, 1]} for i in range(1, 238)), {"end": {"seconds": 900.0}}]
+        (tmp_path / "play.jsonl").write_text("\n".join(map(json.dumps, log)), encoding="utf-8")
+        said = []
+        r = X.mine(said.append, Namespace(mine=tmp_path / "play.jsonl"))
+        assert says in said[0] and never not in said[0] and "K3 (level 34)" in said[1] and "CF (level 34 and 35)" in said[2]
+        assert "55,124" in r["gate"][0]["value"] and r["gate"][0]["met"]                          # (237 x 58 EXP in a quarter of an hour: 54,984)
+
+
 # ---- the command ------------------------------------------------------------------------------------------------------------
 def test_the_command_writes_a_report_with_its_date_its_commit_and_the_clients_data(bank, monkeypatch, capsys):
     from neuro.sim.app import main

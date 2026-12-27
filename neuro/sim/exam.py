@@ -652,7 +652,7 @@ def whole(say, a) -> dict:
             gate.append(_row(f"EXP an hour of hunt {q['name']}, live {real['EXP an hour']:,.0f}, forecast {mid:,.0f}", f"{100 * off:+.1f} %", "15 % at most", abs(off) <= HUNT, reps))
     say("  not read: " + all_["not read"])
     if not a.hunt:
-        gate.append({**_row("the user's own 15 minutes in the simulator on Line 1", "OPEN: the sitting (--mine PLAY.jsonl)", "15 % at most", False), "open": True})
+        gate.append({**_row("the user's own 15 minutes in the simulator on The Murky Swamp II", "OPEN: the sitting (--mine PLAY.jsonl)", "15 % at most", False), "open": True})
     return {"hunts": out, "gate": gate}
 
 
@@ -682,6 +682,11 @@ def of_play(steps, keys, end: float) -> dict:
     return {"minutes": end / 60, "of play": (end - cut) / 60, "EXP an hour of play": 3600 * sum(e for t, e in steps if t <= end) / (end - cut), "kills an hour of play": 3600 * sum(t <= end for t, _ in steps) / (end - cut)}
 
 
+def levels_on(cap: str) -> list:
+    """The levels he had on a recording."""
+    return sorted({Sheet(profile, changes).prof.level for c, profile, changes, _ in [*SETS.values(), *MORE.values()] if c == cap})
+
+
 def recorded(cap: str) -> dict:
     q = tape(cap)
     t0 = float(q.T[0])
@@ -698,10 +703,14 @@ def mine(say, a) -> dict:
     steps = [(e[1], e[1 + at]) for e in ev if e[0] == "kill"]
     end = max([r["end"]["seconds"] for r in rows if "end" in r] + [e[1] for e in ev])
     me, own = of_play(steps, keys, end), {c: recorded(c) for c in MINE.get(s.map, ())}
+    changed, was = s.changed(), {c: levels_on(c) for c in own}
+    level = s.character.changes.get("level")
+    if as_then := [c for c, v in was.items() if level in v]:            # (what he was is no change of the game)
+        changed = [x for x in changed if x != f"character.level: {level}"]
     say(f"  you, {s.character.profile} on map {s.map}, {me['minutes']:.1f} min, {me['of play']:.1f} of play: {me['EXP an hour of play']:,.0f} EXP and {me['kills an hour of play']:,.0f} kills an hour of play"
-        + (f"; NOT THE REAL GAME'S: {', '.join(s.changed())}" if s.changed() else ""))
+        + (f"; at level {level}, as he was on {' and '.join(as_then)}" if as_then else "") + (f"; NOT THE REAL GAME'S: {', '.join(changed)}" if changed else ""))
     for c, v in own.items():
-        say(f"  {c}: {v['minutes']:.1f} min, {v['of play']:.1f} of play: {v['EXP an hour of play']:,.0f} EXP, {v['kills an hour of play']:,.0f} kills an hour of play")
+        say(f"  {c} (level {' and '.join(map(str, was[c]))}): {v['minutes']:.1f} min, {v['of play']:.1f} of play: {v['EXP an hour of play']:,.0f} EXP, {v['kills an hour of play']:,.0f} kills an hour of play")
     if not own:
         return {"mine": me, "gate": []}
     mean = float(np.mean([v["EXP an hour of play"] for v in own.values()]))

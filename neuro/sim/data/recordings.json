@@ -42,7 +42,7 @@
  },
  "supply, the census of that very recording": {"K1": 17, "REF": 17, "N5": 14},
  "followed by, on": ["recorded/Beeperz-2026-12-22", 10003061],
- "his own hunts on a map": {"10003061": ["K1", "REF"]},
+ "his own hunts on a map": {"10003061": ["K1", "REF"], "10003111": ["K3", "CF"]},
  "beside the gate": {
   "what": "The user's two recordings of The Murky Swamp II (10003111; Jr. Necki 272 HP, Ligator 853 HP; almost nobody else there), read from the replays with the new tag reader (tools/sim/s7c_lib.py). REPORTED ONLY: the validity gate was written for the nine tapes above, no row of it reads these.",
   "used before": {
