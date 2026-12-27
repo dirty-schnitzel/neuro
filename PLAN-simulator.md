@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 11:32
+- **Updated:** 2026-12-27 11:48
 - **Now:** step 7 (the exam) read: the validity gate NOT met (Line 1's live hunt; the user decides); the repair 7b running; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** 1. a quiet map for Beeperz instead of Line 1, named before the hunt (at least 10 minutes, better 2 x 10; "Step 7")
+- **Waiting on the user:** 1. a quiet map for Beeperz instead of Line 1, named before the hunt; the hunt on 2026-12-28 or later ("on Sundays there are more players"); an agent looks for footage that can stand in ("Step 7")
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
 - **Next:** step 10 (Opus, medium), then the sitting ("Session prompts")
