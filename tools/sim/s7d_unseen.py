@@ -326,6 +326,10 @@ def rule(what: str) -> None:
                     print(f"      (d) kind {i}: lost {a:.4f}, foretold {b:.4f} ({n:.0f} looks)")
     if what == "fit":
         f = ROOT / "neuro" / "sim" / "data" / "mob_holes.json"
+        for m, kinds in json.loads(f.read_text(encoding="utf-8")).items():      # (`falls` was measured by another tool: s7/unnoticed/vis.py, falls.py)
+            for i, q in kinds.items() if m in out else ():
+                if "falls" in q and i in out[m]:
+                    out[m][i]["falls"] = q["falls"]
         f.write_text(json.dumps({"what": WHAT, **out}, separators=(",", ":")), encoding="utf-8", newline="\n")
         print(f, f.stat().st_size >> 10, "KB")
 
@@ -346,7 +350,8 @@ def beside(names) -> None:
 WHAT = ("Where a mob that is there is not told to the bot (look.py): map -> the client's mob id (0: any other) -> looks at which one was told or a hole began, and the holes begun there [s, after how many s the tracker forgot it; null: it "
         "remembered it all the time]. cells: the ones of 60 px that cover a mob (grass, a portal's light); us: within 30 px of us, 60 px in height; mob: another within 35 px, 25 px in height; else: anywhere "
         "else. Made by tools/sim/s7d_unseen.py fit from K3, CF and the bot's hunt 20261227_144410 (The Murky "
-        "Swamp II); checked on 20261227_171931. (Henesys Hunting Ground II, from N5 and hunt a, did not pass its check on hunt 2: not here)")
+        "Swamp II); checked on 20261227_171931. falls: how often the FALL of a mob of that kind told until then is lost for good, in a covered cell and elsewhere, and after how many s it is forgotten: "
+        "measured on 20261227_171931 (28 of 253 Jr. Necki), checked on 20261227_144410 (13 of 112); all other kinds 9 of some 2,120: none (PLAN-simulator, step-7-unnoticed-hits). (Henesys Hunting Ground II, from N5 and hunt a, did not pass its check on hunt 2: not here)")
 
 
 def main(names) -> None:

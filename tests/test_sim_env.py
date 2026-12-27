@@ -168,8 +168,8 @@ def test_the_world_is_the_one_those_keys_make_whether_it_is_looked_at_or_not():
 
 # ---- what is seen is look.py's ----------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("map_id,profile,buffs", [(HG2, "Neuralz", ()), (LINE1, BEE, ("Haste", "Claw Booster")), (ANT4, BEE, ()), (SWAMP2, "Beeperz", ())])
-def test_the_cheaper_look_sees_what_look_py_sees_to_the_bit(map_id, profile, buffs, monkeypatch):
-    monkeypatch.setattr("neuro.sim.look.COVERS", map_id == SWAMP2)                # (there also with the mobs hidden that data/mob_holes.json says)
+def test_the_cheaper_look_sees_what_look_py_sees_to_the_bit(map_id, profile, buffs):
+    """(On the Swamp also with the mobs hidden that data/mob_holes.json says.)"""
     env, seen = Env(settings(map_id, profile, buffs)), []
     p, keys_ = env.players[0], pressed(env, 2, 3000)
     env.reset(2)

@@ -97,13 +97,13 @@ Then come `mobs` (24) slots of 11 numbers, the nearest mob first. K is 0, 1, 2 .
 | `mobK unseen` | s, 0-4 | 0: it is in the picture. Else it left it so long ago, and `dx`, `dy` lead to **where it was seen last**, not to where it is. It is forgotten after 4 s, or as soon as every place it can have reached is in the picture without it |
 | `mobK hit` | 0 / 1 | it is being thrown back or held by a hit |
 | `mobK dying` | 0 / 1 | it falls. The last star of a throw has to be there first |
-| `mobK hp_known` | 0 / 1 | we have hit it and its HP meter was read. One step of a meter in 16 is not read; then the older value stays |
+| `mobK hp_known` | 0 / 1 | we have hit it and its HP meter was read. One step of a meter in 140 is not read; then the older value stays |
 | `mobK hp` | share, 0-1 | what the meter showed: a whole throw at once, about 0.50 s after its key; 0 while not known |
 
 **A mob is there from 0.18 s after its birth**, while it still fades in (for 0.82 s nothing hits it and it touches nobody). The ones that were on the map at the start are there at once.
 
-**Every mob in the picture is told; live it is not.** On the recordings the grass, a portal's light, another mob or we ourselves cover one, mostly for 0.1 s: on The Murky Swamp II one Jr. Necki in five is missing
-from a look and one Ligator in sixty, on other maps 1 to 5 % of all. The Swamp's is built and switched off (`look.py` COVERS), for it hides a mob too often just after a throw at it. A mob under one of the three windows over the
+**Not every mob in the picture is told, live.** On the recordings the grass, a portal's light, another mob or we ourselves cover one, mostly for 0.1 s: on The Murky Swamp II one Jr. Necki in five is missing
+from a look and one Ligator in sixty, on other maps 1 to 5 % of all. The Swamp's is played (`look.py` `Covers`; also a mob that falls there may never be seen falling), the other maps' is not: there every mob in the picture is told. A mob under one of the three windows over the
 picture (the minimap, the game's own at the right, the hotkeys) is out of it, on every map.
 
 ### What is missing, and why

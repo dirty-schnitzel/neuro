@@ -8,7 +8,8 @@
     python tools/sim/s7b_meter.py unread            how often the tracker never reads a step (something lies over the meter): the casts whose mob showed its hit pose and lived, by the time after the key; on nine
                                                     recordings, and in the bot's live hunts 1, 2 and a
 
-MEASURED ON: K4, N5, M2.  CHECKED ON: REF, K1, K2, K3, M1, M3, JJ2, H1, H2 (chosen before the numbers were read: one card recording, one of Neuralz, one of before the patch)."""
+MEASURED ON: K4, N5, M2.  CHECKED ON: REF, K1, K2, K3, M1, M3, JJ2, H1, H2 (chosen before the numbers were read: one card recording, one of Neuralz, one of before the patch).
+`unread` IS WRONG, about nine times too high (2026-12-27, docs/plans/simulator/step-7-unnoticed-hits.md): it takes no step before LEAST_S for one, and it keeps casts whose mob was not told. look.py's UNREAD is no longer its."""
 import argparse
 import json
 import sys

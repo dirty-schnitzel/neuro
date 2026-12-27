@@ -222,12 +222,12 @@ def test_a_mobs_hp_is_what_its_meter_shows_not_what_each_star_leaves():
     assert list(seen) == [None, 0.5] and 0.5 + w.lag + 0.388 < seen[0.5] < 0.5 + w.lag + 0.615 and m.hp == 5
 
 
-def test_one_step_in_sixteen_of_a_mobs_meter_is_not_read_until_its_next():
-    """(1,344 casts on nine recordings: 6.2 % not read a second after the key; 25 of 403 on the live hunts 1, 2 and a.)"""
+def test_one_step_in_140_of_a_mobs_meter_is_not_read_until_its_next():
+    """(18 of 2,524 casts whose mob was told all through; 7b had 6.2 %, counted too high: docs/game_rules.md F2.)"""
     w = world(seed=4)
     k, m = look(w), still(w, 150.0, casts=99)
     said = {}
-    for luck, at in ((0.99, 0.0), (0.01, 1.0), (0.5, 1.5), (0.99, 2.0)):         # (asked once a step, however long it is looked at)
+    for luck, at in ((0.99, 0.0), (0.001, 1.0), (0.5, 1.5), (0.99, 2.0)):         # (asked once a step, however long it is looked at)
         k.eye.run(at)
         if at != 1.5:
             m.tells.append((at, 90 - 30 * len(m.tells)))
@@ -236,9 +236,9 @@ def test_one_step_in_sixteen_of_a_mobs_meter_is_not_read_until_its_next():
     assert said == {0.0: [pytest.approx(90 / 99)] * 3, 1.0: [pytest.approx(90 / 99)] * 3, 1.5: [pytest.approx(90 / 99)] * 3, 2.0: [pytest.approx(30 / 99)] * 3}
     k, n = look(world(seed=4)), 0
     m = w.state().mobs[0]
-    for i in range(20000):
+    for i in range(40000):
         n += k._mob(m._replace(id=i, meter=50, meter_at=1.0), 2.0, k.view()).hp is None
-    assert n / 20000 == pytest.approx(0.062, abs=0.006)
+    assert n / 40000 == pytest.approx(0.007, abs=0.0015)
 
 
 def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit():
@@ -464,10 +464,8 @@ SWAMP2 = 10003111
 
 
 def swamp(**kw) -> World:
-    """... with the mobs hidden that data/mob_holes.json says: off unless a world asks for it."""
-    w = world(SWAMP2, **kw)
-    w.COVERS = True
-    return w
+    """... with the mobs hidden that data/mob_holes.json says."""
+    return world(SWAMP2, **kw)
 
 
 def told_mobs(k, x, y, looks, us=(1e6, 1e6), other=None, seen=True, kind=18) -> list:
@@ -502,11 +500,11 @@ def test_a_mob_behind_the_grass_is_told_as_seldom_as_on_the_recordings():
     big = k.covers.kinds[29]                                                    # a Ligator is hidden more seldom
     assert of_data(big[3]) < of_data(other) / 2 and lost(told_mobs(k, *far, 60000, kind=29)) == pytest.approx(of_data(big[3]), abs=0.01)
     assert k.covers.where(L.Mob(7, 999, *far, 60, "live", True, None), 1e6, 1e6, []) is k.covers.kinds[0][3]
-    assert look(world(SWAMP2)).covers is None                                   # (off)
+    w = world(SWAMP2)
+    w.COVERS = False                                                            # (a world that asks for none)
+    assert look(w).covers is None
     for m in (HG2, LINE1, PERION):                                              # no recording that says so: every mob of the picture is told
-        w = world(m)
-        w.COVERS = True
-        assert look(w).covers is None
+        assert look(world(m)).covers is None
 
 
 def test_a_mob_not_found_is_remembered_where_it_was_or_forgotten_and_then_a_new_one():
@@ -546,6 +544,52 @@ def test_a_mob_not_found_is_remembered_where_it_was_or_forgotten_and_then_a_new_
     assert (m.x, m.state, c.n) == (235.0, "hidden", n + 3)
     dying = c.of([L.Mob(7, 18, 300.0, 140.0, 60, "dying", False, 0.0)], 1e6, 1e6)
     assert dying[0].state == "dying" and dying[0].id == c.names[7] >= names[-1]            # (its last name, though it may not have been told under it yet)
+
+
+def a_fall(c, i, kind=29, x=181.0, looks=30) -> list:
+    """What is told of a mob's fall, look by look: its state, or None."""
+    out = []
+    for _ in range(looks):
+        v = c.of([L.Mob(i, kind, x, 140.0, 60, "dying", False, 0.0)], 1e6, 1e6)
+        out.append(v[0].state if v else None)
+    return out
+
+
+def test_a_mob_that_falls_while_it_is_covered_stays_covered_until_the_hole_ends():
+    """Live 31 of 43 Jr. Neckis of the grass that fell unseen were never told again, 17 of 25 on the hunt it was checked on."""
+    stands = lambda i, kind: L.Mob(i, kind, 181.0, 140.0, 60, "live", True, 0.5)                                                    # noqa: E731
+    for hole, then in (([0.5, None], ["hidden"] * 10 + ["dying"] * 20), ([2.0, None], ["hidden"] * 30), ([2.0, 0.2], ["hidden"] * 1 + [None] * 29), ([0.5, 0.2], ["hidden"] + [None] * 9 + ["dying"] * 20)):
+        c = look(swamp()).covers
+        c.kinds, c.lost_falls = {29: ({}, [1, []], [1, []], [10 ** 9, []])}, {}
+        assert c.of([stands(7, 29)], 1e6, 1e6)[0].state == "live"
+        c.kinds[29] = ({}, [1, []], [1, []], [1, [hole]])
+        for _ in range(5):                                                      # (it is in the hole for five looks before it falls)
+            c.of([stands(7, 29)], 1e6, 1e6)
+        assert a_fall(c, 7) == then, hole
+    c = look(swamp()).covers
+    c.kinds, c.lost_falls = {29: ({}, [1, []], [1, []], [10 ** 9, []])}, {}
+    c.of([stands(8, 29)], 1e6, 1e6)
+    assert a_fall(c, 8) == ["dying"] * 30                                       # (told until then: so is its fall)
+
+
+def test_the_fall_of_a_small_kind_is_lost_now_and_then_for_good_and_of_no_other():
+    """Jr. Necki 28 of 253 falls (13 of 112 on the hunt it was checked on), about 20 % in the grass and 7.5 % elsewhere; all other kinds 9 of some 2,120. The kind and its shares are data/mob_holes.json's."""
+    c = look(swamp()).covers
+    assert set(c.lost_falls) == {18}
+    grass, bare = 181.0, 60.0 * 500
+    assert (3, 2) in c.kinds[18][0]
+    c.kinds = {k: ({q: [10 ** 9, []] for q in v[0]}, [1, []], [1, []], [10 ** 9, []]) for k, v in c.kinds.items()}                          # (no holes but the falls')
+    i, lost = 0, {}
+    for kind, x in ((18, grass), (18, bare), (29, grass)):
+        gone = []
+        for _ in range(4000):
+            i += 1
+            c.of([L.Mob(i, kind, x, 140.0, 60, "live", True, 0.5)], 1e6, 1e6)
+            v = a_fall(c, i, kind, x, 3)
+            assert "dying" not in v or v == ["dying"] * 3
+            gone.append("dying" not in v)
+        lost[kind, x] = sum(gone) / 4000
+    assert lost[18, grass] == pytest.approx(0.20, abs=0.02) and lost[18, bare] == pytest.approx(0.075, abs=0.013) and lost[29, grass] == 0.0
 
 
 def test_on_the_swamp_a_look_changes_nothing_in_the_world_and_hides_the_same_again():

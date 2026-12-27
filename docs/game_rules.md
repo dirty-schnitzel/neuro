@@ -762,6 +762,9 @@ servers of its family, not Classic World's.
   0.07 s after the mob's hit pose, at 320-450 px 0.37 s before it. In the simulator evenly drawn from 0.39 to 0.60 s. Checked on nine other recordings: median 0.504 (403 casts), by recording
   0.492-0.531. **A cast that kills shows no step of its own:** 785 of 794, and 3,741 of 3,752 on the other nine; the meter stays as it was and goes when the mob falls. **Two casts in the air at one
   mob** tell each its own: 212 and 215 of 220 pairs that left it alive. (Replaced: what each star left, when it landed.)
+  **How often the tracker never reads such a step: 18 of 2,524 casts = 0.7 %** (the mob told all through and alive; both hunts on The Murky Swamp II 4 of 868, three on Henesys Hunting Ground II and one on Ant
+  Tunnel IV 6 of 582, eight recordings; JJ2 apart, 7-8 %, NOT FOUND why; `docs/plans/simulator/step-7-unnoticed-hits.md`). The repair 7b had 6.2 % of 1,344: it took no step before 0.30 s for one, and 2.5 to 3.5 % of
+  them come 0.20 to 0.30 s after the take; and it kept casts whose mob was itself not told (nothing read at 5 to 20 % of those), which is counted apart: `data/mob_holes.json`.
 - Ours: `brain/reach.py:27` `SWING_LAND_S 0.45` - **same** as a swing at factor 1 (a stab lands 50 ms earlier).
   That the targets are fixed at the press, not at the landing: **missing** in FakeMobs
   (`test_brain_v2.py:490-499` tests reach at the landing time).

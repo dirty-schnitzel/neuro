@@ -11,7 +11,7 @@ behind the scenery, and our place as the tracker's own code makes it out of that
 THE TIMES (17 live card hunts: a jump key -> the first look in the air 107 ms). A picture is PICTURE_S old when it arrives (Settings.delays.picture); the brain's keys go out HANDS_S
 after that. A look is dated ITS ARRIVAL LESS L, as card/hunt.py dates it: L begins at the two together and is learned from our own jumps by the real card/lateness.py.
 TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is told, and is news, BORN_S after its birth, while it still fades in. (A death is told when it is seen: the mob falls at the second star.) A mob's HP
-           is what its meter shows: a whole cast in one step, by a clock of its own (World._tell); one step in 16 (UNREAD) is not read at all, for something lies over it, and the mob
+           is what its meter shows: a whole cast in one step, by a clock of its own (World._tell); one step in 140 (UNREAD) is not read at all, for something lies over it, and the mob
            has the HP it had until its next.
 OUT OF VIEW a mob is remembered where it was told last for as long as the tracker does it (config Track.offscreen_s) and then let go: seen again it has another number. One that was never in the
            picture is not told at all (`Remembered`).
@@ -22,9 +22,10 @@ A MOB'S SPEED (`vx`) is the tracker's: its way over its last sightings (`Walked`
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and under none of the windows over it (WINDOWS).
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
            since 2026-12-27 (config `hidden`), what is seen of it and of our body: that one loses us on 0.3 to 1.6 % of the looks. A map with no recording hides it nowhere.
-A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`): OFF (COVERS below): with it on the bot loses a mob too often in the second after its throw at it (PLAN-simulator 7d). Behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, one Jr. Necki of The Murky Swamp II
+A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`). Behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, one Jr. Necki of The Murky Swamp II
            in one look of five, a Ligator in one of sixty. Where and for how long a hole begins is drawn from the recordings, for each kind its own; in it the mob is remembered where it was told last ("hidden", not seen) or forgotten, and comes
-           back as a new one. A map with no such recording tells every mob in the picture.
+           back as a new one. One that falls in a hole is told falling only if the hole ends first; and the fall itself of a small kind is lost now and then, for good (its `falls` there). A mob just thrown at
+           is covered no oftener than any other. A map with no such recording tells every mob in the picture.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
 
 Nothing here changes the world: it is only run on, as anybody's clock would."""
@@ -50,7 +51,7 @@ WINDOWS = (MINIMAP, (1140.0, 45.0, 1366.0, 160.0), (930.0, 620.0, 1085.0, 705.0)
 MIDDLE_PX = 20.0                        # a mob's middle over its feet
 BORN_S, HP_S = 0.18, 0.42               # (409 births on K3, N5 and K1: first found at 18 % of its fading in, 0.82 s long, and confirmed 0.03 s later)
 ICON_S = 0.35                           # Dark Sight's icon is on the picture this long after its MP are gone (five casts: 0.5-0.75 s after the key, the MP 0.17-0.31)
-UNREAD = 0.062                          # of the steps of a mob's HP meter: 1,344 casts on nine recordings, not read 1 s after the key, nor 2.5 (tools/sim/s7b_meter.py unread); the live hunts 1, 2, a: 25 of 403
+UNREAD = 0.007                          # of the steps of a mob's HP meter: 18 of 2,524 casts whose mob was told all through (two Swamp hunts, hunts 1, 2, a, Ant Tunnel IV, eight recordings; docs/game_rules.md F2 says why it was 0.062)
 CELL_PX = 60
 SEEN_X = 1.6                            # the cells' shares are of the user's own path on that recording: x this for ours
 STAYS = 0.5                             # a cell that hid the tag at least so often hides it for as long as we are in it
@@ -58,7 +59,7 @@ BLINK = {"air": 0.010}                  # a look on its own with no tag: this sh
 BLINK_ELSE = 0.0026                     # ... and standing or on a rope (only where the map has a recording)
 WALKS = {"left": -1, "right": 1}
 ON_US, ON_MOB = (30.0, 60.0), (35.0, 25.0)              # px sideways and in height: what lies so near is over a mob (tools/sim/s7d_unseen.py, which measured with the same)
-COVERS = False                          # are the mobs hidden that data/mob_holes.json says? (A world's own `COVERS` comes before it: the tests', tools/sim/s7d_runs.py's)
+COVERS = True                           # are the mobs hidden that data/mob_holes.json says? (A world's own `COVERS` comes before it: the tests', tools/sim/s7d_runs.py's)
 NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on; one that was let go out of the picture under one from twice that on
 
 
@@ -158,9 +159,11 @@ class Covers:
 
     def __init__(self, holes: dict, luck, fps: float):
         """`holes`: the map's of data/mob_holes.json; `luck(i)`: the stream of mob i, its own whoever else is in the picture."""
+        self.lost_falls = {int(i): q["falls"] for i, q in holes.items() if "falls" in q}             # {"cells", "else": how often its fall is lost where it is covered, and elsewhere; "forgot": after how many s it is forgotten}
         self.kinds = {int(i): ({tuple(map(int, k.split(","))): v for k, v in q["cells"].items()}, q["us"], q["mob"], q["else"]) for i, q in holes.items()}        # (0: a kind no recording has)
         self._luck, self.fps, self.scale = luck, fps, 30.0 / fps            # (the shares are of 30 looks a second)
         self.streams, self.names, self.new, self.n = {}, {}, NEW_NAME, 0            # `n`: the look
+        self.falls: dict = {}                           # a mob that falls -> the hole it fell in, or None: it is told
         self.now, self.last, self.at = {}, {}, {}       # of a mob: the hole it is in, how it was told last, and the last look it was in the picture (another one before this: neither counts any more)
 
     def where(self, m, x: float, y: float, alive: list) -> list:
@@ -180,7 +183,9 @@ class Covers:
         for m in mobs:
             i = m.id
             if not m.seen:                              # (it falls, or is out of the picture)
-                out.append(m._replace(id=self.names[i]) if i in self.names else m)
+                q = self._falling(m) if m.state == "dying" else m._replace(id=self.names[i]) if i in self.names else m
+                if q is not None:
+                    out.append(q)
                 continue
             if self.at.get(i) != n - 1:
                 self.now.pop(i, None)
@@ -199,17 +204,41 @@ class Covers:
                 self.last[i] = told
                 out.append(told)
                 continue
-            if h[1] is not None and h[1] <= 0:          # forgotten
-                if h[1] == 0:
-                    self.names[i], self.new = self.new, self.new + 1
-            else:
-                out.append(self.last.get(i, told)._replace(state="hidden", seen=False))
-            h[0] -= 1
-            if h[1] is not None:
-                h[1] -= 1
+            q = self._covered(i, h, told)
+            if q is not None:
+                out.append(q)
             if h[0] <= 0:
                 del self.now[i]
         return out
+
+    def _covered(self, i: int, h: list, told):
+        """One look of mob i in the hole h -> where it is remembered; None: it is forgotten."""
+        q = None
+        if h[1] is not None and h[1] <= 0:
+            if h[1] == 0:
+                self.names[i], self.new = self.new, self.new + 1
+        else:
+            q = self.last.get(i, told)._replace(state="hidden", seen=False)
+        h[0] -= 1
+        if h[1] is not None:
+            h[1] -= 1
+        return q
+
+    def _falling(self, m):
+        """What is told of a mob that falls: its fall; or nothing of it, while the hole it fell in goes on or when the fall itself is lost."""
+        i = m.id
+        if i not in self.falls:
+            here = self.at.get(i) == self.n - 1         # (it was in the picture a look ago)
+            h, q = self.now.pop(i, None) if here else None, self.lost_falls.get(m.kind)
+            if h is None and q is not None and here and i in self.last:
+                cells, r = (self.kinds.get(m.kind) or self.kinds[0])[0], self.streams[i]
+                if r.random() < q["cells" if (int(m.x // CELL_PX), int(m.y // CELL_PX)) in cells else "else"]:
+                    h = [10 ** 9, round(r.choice(q["forgot"]) * self.fps)]
+            self.falls[i] = h
+        h = self.falls[i]
+        if h is not None and h[0] > 0:
+            return self._covered(i, h, m)
+        return m._replace(id=self.names[i]) if i in self.names else m
 
 
 class Remembered:
