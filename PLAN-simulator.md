@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 17:30
-- **Now:** step 10 (the training interface) running; the validity gate met but for the sitting's row; steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** step 10's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** nothing until the sitting after step 10
+- **Updated:** 2026-12-27 18:00
+- **Now:** the repair 7d (faults of the engine found by the hits' review) running; steps 1 to 10 are built, the sitting is next; the validity gate met but for the sitting's row
+- **Running:** 7d's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; perhaps the user's own session on the hits (Opus, max; read only, output `s7\missing\`)
+- **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** the repair 7d (the throw's side, one-way joints, mobs behind grass, the band's lower edge on Line 1; Opus, high), then the sitting ("Session prompts")
+- **Next:** the sitting ("The manager's authority"), then step 11 when PLAN-movement's MV-5 is closed
 - **Touches other plans:** PLAN-movement: **its MV-4c waits for the repair 7d here (NOT YET MENDED: the side a hit throws us to, the one-way joints); the commit to freeze will stand here**; `movement-build` 170fea97 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 9, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
 ## Decisions in force
@@ -472,6 +472,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **The damage is right on both mobs there:** the mean hit within 1.7 %, a Ligator takes 2.96 / 2.95 / 2.96 casts that hit (2.98 calculated), a Jr. Necki 1.0. So the live bot's 2.38 casts a kill against 2.25 are wasted casts, not damage.
 - **For the review of the hits:** held at the recorded places the contact rule gives no more hits than the user took. What makes the simulated bot be hit oftener lies in where it and the mobs are, not in the rule.
 
+### Step 10, the training interface: DONE 2026-12-27 (`docs/plans/simulator/step-10.md`; 489d62cd, 25edadd0, f17a197c; the page `docs/sim_env.md`)
+- **The gate: met, nothing loosened.** (a) 1,176,381 steps of a random player on 8 maps, no fault, 96 of 96 episodes the same again in another process. (b) 10,550-12,540 steps a second on the three cells with the observation (10,000 asked; Ant Tunnel IV has 5 % of room). (c) what the
+  tracker cannot see never shows, to the bit. The manager ran the simulator's tests itself: green.
+- **Owed, 7d's first quiet moment:** (b) once more on the final code (a small edit came after the measurement; a live program was open since), with Ant Tunnel IV's figure for four processes.
+- **To know:** keys on the 1/30 s grid cost the bot -0.6 / -1.5 / -8 % of its kills (HHG2 / L1 / AT4; there three false "out of stars" among them). Recorded keys pressed blindly are elsewhere after 6 to 15 s: a recording is no replay of a hunt.
+- **Slip:** three workers instead of two beside a live program, 16:45 to 16:50 on 2026-12-27.
+- No reward, no learner, no training: postponed by the user (2026-11-29).
+
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
@@ -526,6 +534,7 @@ eye").
 - **PLAN-movement, from step 7 (2026-12-27):** `sim_exam.py` reads a live hunt at a reach of 250 px, no live log states it; Beeperz has 400, so MV-3's "1 of 10" was read wrongly ("already walking" is 0.66, not 0.63). Today's simulator, and so MV-3's and MV-4's forecasts, tells the
   mob's HP meter star by star (above): it makes the bot stand and throw at dying mobs more than live.
 - **PLAN-movement / PLAN-utility, from 7b (2026-12-27):** 2-3 % of the bot's casts aim at mobs hidden by a floor or outside the band by their picture's body; `nav/body.py` lacks a drop's late step (30 ms) and its drift (9 px/s): 4 of 14 failed moves; `hold` counts on ropes already 11-16 px behind (3 of 3 missed).
+- **PLAN-movement, from step 10 (2026-12-27):** the brain's "out of stars" guard stops falsely when keys reach the game up to 33 ms late (AT4, seeds 9, 30, 44 of `tools/sim/s10_gate.py bot`).
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
