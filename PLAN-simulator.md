@@ -3,12 +3,12 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 23:46
-- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING IS NEXT
+- **Updated:** 2026-12-28 00:40
+- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING IS NEXT, prepared, waiting for the user's word
 - **Running:** nobody
 - **Waiting on the user:** 1. the sitting, about 45 minutes at this PC (`docs/plans/simulator/manager-handover.md`, 4)
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
-- **Needs:** the user at this PC once, about 45 minutes; never the game
+- **Needs:** the user at this PC once, about 45 minutes, while MV-4d computes nothing here; never the game
 - **Next:** what feels wrong in the sitting as one repair step; step 11 (Opus, high; "Session prompts") when PLAN-movement's MV-5 is closed
 - **Touches other plans:** PLAN-movement: **MENDED: its MV-4d may start and freezes sim-build 3f59cf4a** (what it may rest on: "7e"); `movement-build` 8a39f125 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`

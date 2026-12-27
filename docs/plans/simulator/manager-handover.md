@@ -28,7 +28,11 @@ The live figures to hold any later change against are in the plan's entries "Bee
 ## 4. The sitting, about 45 minutes, the user at this PC
 Start: in `C:\Users\Yoav\dev\neuro\.claude\worktrees\sim-build`: `C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe -m neuro sim` (Esc: the menu; `--help`: the keys and the Sticky Keys warning).
 0. BEFORE: no hunt running; the numbers of `git log -1` and the tests; start the app once yourself off screen (`QT_QPA_PLATFORM=offscreen`) to see that it opens; the pet, the turn and Dark Sight are new to them.
-1. A lit screen, one minute, nobody plays: three times 20 s with posted keys, at most 1 % of the pictures more than 25 ms apart; the delay from a key to the picture (`tools/sim/s2_gate.py window` is the off-screen form; the lit one has to be run and read by the manager).
+   DONE 2026-12-28 00:30: the code is 3f59cf4a's (only documents since), its 21 test files green; the app opens off screen on the Swamp, Ant Tunnel IV and Henesys in 0.3 to 0.5 s, Beeperz 34, nothing marked as changed; Sticky Keys' shortcut is off.
+   To do at its start: the user closes the simulator's window open since 2026-12-27 16:43 (514c6e6c, code before 7e); no hunt and no MV-4d job on this PC.
+   Their practice in that window, read by `--mine`: 6.8 min of play in bursts, 31,721 EXP an hour, -42.5 %. No reading of the gate (old code, under 10 min of play), but tell them before the fifteen minutes: play without long rests, as on a recording.
+1. The program: `F:\dev\maple-corpus\work\simulator-plan\manager\lit.py --lit`, from `sim-build` (without `--lit` it only tries itself, off screen); its result: `...\simulator-plan\sitting\lit.json`. The 20 minutes with keys in that old window, on this lit screen: 0.013 % of the gaps over 25 ms.
+   A lit screen, one minute, nobody plays: three times 20 s with posted keys, at most 1 % of the pictures more than 25 ms apart; the delay from a key to the picture (`tools/sim/s2_gate.py window` is the off-screen form; the lit one has to be run and read by the manager).
 2. Look and feel, ten minutes on Ant Tunnel IV and Henesys Hunting Ground II: following after a hit, the moment a mob dies, mobs that take two throws. New since they last looked: the side a hit throws him to, mobs crossing between floors, the turn at the 30 ms step (a late walk key now throws the old way: tell them, or it
    will feel like a fault), Dark Sight's look (made up), the punch, the pet drinking 0.4 s after a touch, jump and throw pressed together.
 3. **Fifteen minutes of hunting for EXP: the gate's open row.** Read by `neuro sim exam whole --mine PLAY.jsonl` (plays are logged in `F:\dev\maple-corpus\work\sim\play\`), within 15 % of the user's own recordings, one rest rule on both sides. On Line 1: K1 41,438 and REF 38,522 EXP an hour of play.
@@ -81,4 +85,4 @@ Things they said that belong here: on Line 1 they felt the simulator misses late
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs; the simulator's tests all green on that code (the manager's own run). SAFE TO CLEAR.
+2026-12-28 00:40: the sitting is prepared (section 4, "DONE"), not started. F: has 46 GB free. Before that, 2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs; the simulator's tests all green on that code (the manager's own run). SAFE TO CLEAR.
