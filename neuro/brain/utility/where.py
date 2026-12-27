@@ -43,6 +43,9 @@ THE HABIT, in seconds of travel: log habit = -(the way's seconds) + seen x [a li
 THE CHOICE: the highest u = V / tau + L x kappa x log habit; the places within a drawn margin of it (seconds, at what a second
     of travel weighs in u) are drawn among evenly, and the place chosen is KEPT until another beats it by that margin at a
     later decision - and with it the point of it that is walked to. Not a draw in proportion to exp(u): a fitted choice's spread is what the fit does not know. L = 0: no margin.
+A LEAP OFF A ROPE (`leap_for`; mover.py, HOW THE LONGEST WAIT ENDS): what a floor under us is worth against the place we climb to, both by THE VALUE above. Below: the best
+    place of the ground a leap lands on from which live mobs IN VIEW can be shot - never a believed one -; its Time = the leap, the walk on, the hands, the clearing and the
+    way back up to where we hang. Above: the place's own Gain and Time, and one touch at the player's price of a touch (seconds).
 STAYING (`linger`): worth the EXP of the births believed on the place we stand on within its length (one round). In roam any
     place believed to hold something is gone to before it; on the marks it is weighed against going like any place.
 `rows` = the last choice's candidates, best first, for the log; `terms` = c, r, the clock, the goal.
@@ -89,6 +92,7 @@ class Pick:
     gain: float
     V: float
     name: str = ""
+    clear: float = 0.0              # the clearing's seconds
     upto: float | None = None       # from the point on toward the mob nearest it, as far as every place has the shot too (None: only the point)
 
 
@@ -168,6 +172,7 @@ class Where:
         self.goal = None                    # the place chosen last ...
         self.goal_for: set = set()          # ... and the mobs it was chosen for
         self.goal_x = None                  # ... and its point gone to
+        self._leap_ids = frozenset()        # the mobs of `leap_for`'s last answer
         self.margin_s = self.margin_u = 0.0
         self.stay = False
         self.rows: list = []
@@ -639,7 +644,44 @@ class Where:
         self.goal_x = float(P.px[p])
         self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u)
         return Pick(place, int(P.point_node[p]), float(P.px[p]), tier, here is not None and int(P.ground[place]) == here,
-                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), upto)
+                    float(way[place]), float(gain[place]), float(V[k]), P.name(place), float(clear[place]), upto)
+
+    def leap_for(self, s, mobs, cycle: float, delay: float, leaps, rope: int, y: float, above: Pick, touch_s: float) -> tuple | None:
+        """The module's text, A LEAP OFF A ROPE. `leaps`: [(the floor, x where it lands, its seconds)]; `rope`, `y`: where we hang; `above`: the place we climb to.
+        -> (which leap, the Pick it goes for); None: what is above outweighs them."""
+        P, got = self.P, []
+        if mobs:
+            i = np.array([m.i for m in mobs])
+            can = P.shots(s.f, s.mob_x[i], s.mob_y[i], s.mob_body[i]) & self.home_points[:, None]
+            for (mid, k), t in self.barren.items():
+                if s.t - t < self.cfg.where_barren_s:
+                    can[np.ix_(P.point_place == k, s.mob_id[i] == mid)] = False
+            exp, casts = np.array([self.pays(int(s.mob_kind[j])) for j in i]), np.array([m.casts for m in mobs], float)
+            for n, (node, x, secs) in enumerate(leaps):
+                on = can & (P.ground[P.point_place] == P.ground_of(node))[:, None]
+                if not on.any():
+                    continue
+                go = np.where(on.any(axis=1), self.ways.secs(int(node), float(x), self.model.lag), INF)
+                at, way = self._any(on), self._least(go)
+                for k in np.flatnonzero(np.isfinite(way)).tolist():
+                    p = int(np.argmin(np.where(P.point_place == k, go, INF)))
+                    clear = float(at[k] @ casts) * cycle
+                    time = secs + float(way[k]) + delay + clear + self.ways.rest(int(P.point_node[p]), float(P.px[p]), rope, y)
+                    if math.isfinite(time):
+                        got.append((float(at[k] @ exp), time, n, k, p, secs + float(way[k]), clear, frozenset(s.mob_id[i][at[k]].tolist())))
+        if not got:
+            return None
+        time = above.secs + delay + above.clear
+        price = min(s.rho, max(g / max(t, 1e-6) for g, t in [(above.gain, time), *(q[:2] for q in got)]))
+        gain, t, n, k, p, secs, clear, ids = max(got, key=lambda q: q[0] - price * q[1])
+        if gain - price * t <= above.gain - price * (time + touch_s):
+            return None
+        self._leap_ids = ids
+        return n, Pick(k, int(P.point_node[p]), float(P.px[p]), "seen", False, secs, gain, gain - price * t, P.name(k), clear)
+
+    def turned(self, p: Pick) -> None:
+        """The leap for it is made: it is the place chosen."""
+        self.goal, self.goal_for, self.goal_x = p.place, set(self._leap_ids), p.x
 
     def _as_good(self, s, p: int, i: int) -> float | None:
         """How far from the point p toward mob i a way may end as well: the shot by the band at every step of it (it reaches less far down and up the nearer

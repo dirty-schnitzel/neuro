@@ -263,7 +263,9 @@ class Rest(Goal):
     def ask(self, i: int, pos: float) -> Mover:
         """The way to a position on the place's node (the module's text)."""
         w = self.combat.where
-        return Mover(w.ways, w.model, self.places[i].node, pos, self.hz, still=True, moves=self.combat.moves)
+        m = Mover(w.ways, w.model, self.places[i].node, pos, self.hz, still=True, moves=self.combat.moves)
+        m.may_pass = self.combat.may_pass       # (past a body over a rope's top: never by a leap for EXP)
+        return m
 
     def title(self, i: int) -> str:
         p = self.places[i]

@@ -269,7 +269,7 @@ from ...motor.gestures import MIN_GAP
 from . import value
 from .situation import OUT, band_depths, walk_on
 from .idle import Idle
-from .mover import Mover, walked
+from .mover import EXIT_PX, Mover, walked
 from .tiers import Go, Goal, Halt, Keep, LetGo, Option, Play, Walk, choose
 from .where import Counted
 
@@ -516,7 +516,7 @@ class Combat(Goal):
         self.met = {}
         self.idle.reset()
         if self.where is not None:
-            self.where.ways.hang = None         # (a wait under a rope's top is not gone on with)
+            self.where.ways.forget()
 
     def hold(self, dt: float | None) -> None:
         """The Rest goal has the body for these `dt` s (None: it has not): its time counts nowhere here - not as `stuck`, nor off the marks, nor for
@@ -559,6 +559,8 @@ class Combat(Goal):
             self.turn_play = None
         if s.casts:
             self.stepped = False                # a cast since the step away: the next one is open
+            if self.where is not None:
+                self.where.ways.cast()
         p = self.last
         if self.step is not None and p is not None and p.what == "jump" and getattr(p.handle, "refused", False):
             self.last = self.step = None        # a jump the Motor refused: no crossing, no walk key of it
@@ -1425,6 +1427,8 @@ class Combat(Goal):
     def _follow(self, s) -> None:
         """The way under way: its failed moves told, its end; on the marks or off them."""
         if self.way is not None:
+            if self.way.turned is not None:
+                self._leapt(s)
             for link, what in self.way.news():
                 name = "the walk" if link is None else f"{link.kind} {link.src}>{link.dst}"
                 self.links[name] += 1
@@ -1556,8 +1560,31 @@ class Combat(Goal):
 
     def _new_way(self, p) -> Mover:
         m = Mover(self.where.ways, self.where.model, p.node, p.x, self.hz, moves=self.moves, upto=p.upto)
-        m.allowed = self.where.home
+        m.allowed, m.off_for, m.may_pass = self.where.home, self._off_for, self.may_pass
         return m
+
+    # ---- the end of a wait under a rope's top (mover.py has the rule)
+    def _off_for(self, s, leaps, rope: int, y: float) -> tuple | None:
+        """Is there EXP below that outweighs the place we climb to: (which leap, its place)."""
+        if self.pick is None:
+            return None
+        g = self.gaps(s.f)
+        return self.where.leap_for(s, self._counted(s, self.where.in_view(s)), s.f.cycle(g["off"], g["move"]), g["move"], leaps, rope, y, self.pick, self.st["touch_s"])
+
+    def may_pass(self, s, top: float) -> bool:
+        """May we take the worst touch of a mob on the floor at this height: our HP stays over the critical line after it (HP not read: no)."""
+        at = np.flatnonzero(s.mob_seen & s.mob_live & (np.abs(s.mob_y - top) < EXIT_PX))
+        worst = max((float(self.registry.get(f"mob.{int(k)}.touch_damage") or 0.0) for k in s.mob_kind[at]), default=0.0) * self.cfg.touch_most
+        return s.hp is not None and bool(s.hp_max) and s.hp - worst >= self.cfg.hp_critical * s.hp_max
+
+    def _leapt(self, s) -> None:
+        """The way leaped off its rope for a place below: that is where we go now."""
+        p, self.way.turned = self.way.turned, None
+        self._end_trip(s, "left by a leap off the rope")
+        self.trip, self.pick = {"place": p.place, "name": p.name, "since": s.t, "foretold": p.secs}, p
+        self.where.turned(p)
+        self.stats["go: by a leap for EXP"] += 1
+        self.events.append(f"go at {s.t:.2f} s: by a leap off a rope to {p.name} (node {p.node} x {p.x:.0f}; seen, {p.gain:.0f} EXP, the way {p.secs:.1f} s)")
 
     def _end_trip(self, s, why: str) -> None:
         if self.trip is not None:

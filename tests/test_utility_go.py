@@ -525,7 +525,7 @@ def test_a_link_that_failed_is_told_and_counted():
 def test_a_pause_forgets_the_wait_under_a_ropes_top():
     r = Rig()
     r.tick(3, 100)
-    r.w.ways.hang = {"rope": -1, "on": True}
+    r.w.ways.hang = {"rope": -1, "on": True, "through": False}
     r.c.reset()
     assert r.w.ways.hang is None
 

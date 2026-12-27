@@ -590,6 +590,12 @@ class Utility:
     rope_cap: float = 1.5           # ... and the longest wait there, times the user's own drawn one: "I would wait just a little bit more for the
                                     # croc to move" (the user on the Swamp hunt of 2026-12-27: 18 of 36 waits ended in a leap off). On the
                                     # recorded climbs a quarter fewer leaps, as many contacts (tools/brain/mv4b_rope.py)
+    rope_through: bool = True       # THE SWITCH of MV-4c: that longest wait over and the body still there, we leap off only for EXP in view that
+                                    # outweighs the place above, else go on up through it (off: a leap off whenever there is a landing); "jump to
+                                    # platform only if there is exp to be had there that outweighs the mobs above, else go through the mob and
+                                    # take damage as I do" (the user, 2026-12-27)
+    touch_most: float = 1.4         # a touch takes at most this x the kind's `touch_damage` (docs/game_rules.md B1: the attack x 1.2-1.4, less
+                                    # what our defence takes off: no fact, left out)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
                                     # leash; V5), drawn anew each time ...
     leash_own: bool = True          # ... THE SWITCH of MV-4b part 5: drawn from how long the user still shot after a fall off their platforms (the
