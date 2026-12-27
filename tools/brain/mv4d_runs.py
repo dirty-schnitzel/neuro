@@ -12,6 +12,7 @@ The bot is the live one but for the rests (`--no-rest`): it casts its buffs itse
 BESIDE THE SIMULATOR'S OWN FIGURES (neuro/sim/measures.py):
   landings       of a jump-shot's jump: "travelling" = TRAVEL_PX or more from its take-off, else "in place"; "by a survivor" = a mob within LEVEL_PX of our height that no cast thrown before the
                  landing killed, its body under NEAR_PX from our x (the live hunts' reading, docs/plans/movement/swamp-live-hits.md)
+  turning shots  in place: how far from where the brain foretold it (`x_end`) each came down, the ones a hit threw left out
   turns          two walk keys of different sides running, the second down less than 0.6 s after the first (mv4_t_count.py)
   kinds          of the casts, % (players/record.py `report`)
   buffs          begun with a living mob of our height under NEAR_PX from us or there before the cast's own action is over, as it walks; the casts with a touch in them
@@ -78,7 +79,7 @@ def _record():
                 if ch["goal"] == "combat":
                     o = next((o for o in c.opts if o.name == ch["chosen"]), None)
                     if o is not None and o.data["do"] != "linger":
-                        self.shots.append({"t": round(seen.t, 3), "do": o.data["do"], "name": o.name, "turn": bool(o.data.get("turn")), "touch": o.data.get("touch", 0),
+                        self.shots.append({"t": round(seen.t, 3), "do": o.data["do"], "name": o.name, "turn": bool(o.data.get("turn")), "touch": o.data.get("touch", 0), "end": o.data.get("x_end"), "played": any(getattr(a, "what", "") in ("jump_shot", "back_shot") for a in acts),
                                            "others": [(q.name, q.data.get("touch", 0)) for q in c.opts if q is not o]})
     return Rec
 
@@ -112,6 +113,13 @@ def figures(r) -> dict:
         f[f"landings {how} a minute"] = n[how] / m
         f[f"landings {how} by a survivor a minute"] = n[f"{how}, by a survivor"] / m
         f[f"landings {how} by a survivor, %"] = 100 * n[f"{how}, by a survivor"] / n[how] if n[how] else None
+    off = []
+    for a in q.shots:
+        if a["played"] and a["turn"] and a["name"].startswith("jump-shot in place"):
+            x = next((x for x in q.lands if a["t"] + 0.5 <= x["t"] <= a["t"] + 1.6), None)
+            if x is not None and x["after"] != "thrown":
+                off.append(abs(x["x"] - a["end"]))
+    f["turning shots in place landing over 30 px from the forecast, %"] = 100 * sum(d > 30 for d in off) / len(off) if off else None
     v, held = [], set()
     for e in q.sent:
         if e["role"] in ("left", "right"):
@@ -234,7 +242,7 @@ def pairs(a) -> None:
 KEY = ("kills an hour", "EXP an hour", "casts a kill", "touches a kill", "hits a minute", "pauses a minute", "turns within 0.6 s an hour", "steps away a minute", "shots priced with a touch, %",
        "landings travelling by a survivor a minute", "landings in place by a survivor a minute", "landings travelling by a survivor, %", "landings in place by a survivor, %",
        "touched after a shot priced with one, a minute", "touched after a shot priced with none, a minute", "casts that hit nothing, %", "waiting, %", "moving jump-shot, % of the casts",
-       "jump-shot in place, % of the casts", "ground shot, % of the casts", "... beside a living mob", "touches in a buff's cast, a run", "Claw Booster up, % of the time")
+       "jump-shot in place, % of the casts", "ground shot, % of the casts", "turning shots in place landing over 30 px from the forecast, %", "... beside a living mob", "touches in a buff's cast, a run", "Claw Booster up, % of the time")
 
 
 def shots(a) -> None:

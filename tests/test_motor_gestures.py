@@ -801,3 +801,23 @@ def test_the_motor_plays_a_chord_and_a_turn_tap_inside_the_spans_asked():
         rig.run(5.0)
         assert 0.09 - 1e-6 <= h.draw["off"] <= 0.14 + 1e-6
     assert G.JumpShot("left") == G.JumpShot("left", off=None, lead=None)
+
+
+def test_a_turn_tap_whose_spans_name_its_key_up_too_is_played_inside_both():
+    """PLAN-movement MV-4d d: `lead` = (lo, hi, up lo, up hi): the tap held through the jump, or let go before it."""
+    style = make_style()
+    n = 0
+    for i in style["gestures"]["jump_shot"]:                               # every second turning instance lets its walk key go before the jump
+        if "wup" in i and "lead" in i:
+            n += 1
+            i["lead"], i["wup"] = 0.10 + 0.002 * (n % 9), (-0.03 if n % 2 else 0.09) + 0.001 * (n % 7)
+    assert n > 9
+    for lo, hi in ((-0.05, 0.02), (0.05, 0.2)):
+        for seed in range(1, 12):
+            rig = Rig(facts=JJ2, humanize=True, seed=seed, style=style)
+            rig.m.play(G.Turn("right"))
+            rig.run(1.0)
+            rig.m.play(G.JumpShot("left", lead=(0.09, 0.13, lo, hi)))
+            rig.run(3.0)
+            (jd,), ld, lu = rig.downs("shift")[:1], rig.downs("left"), rig.ups("left")
+            assert 0.09 - 1e-6 <= jd - ld[0] <= 0.13 + 1e-6 and lo - 1e-6 <= lu[0] - jd <= hi + 1e-6

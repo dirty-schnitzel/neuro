@@ -1293,6 +1293,40 @@ def test_the_turn_tap_is_the_shortest_ones_that_end_on_the_fewest_surviving_mobs
     assert o.data["touch"] == 1 and p.lead is None
 
 
+# ---- a tap held through the jump and one let go before it are two sorts (PLAN-movement MV-4d d) ----
+MIXED = tuple((x, 0.1) for x in LEADS) + ((0.10, -0.03), (0.12, -0.02), (0.14, -0.04))        # seven held (the kick: a hop), three let go
+
+
+def turning(*xs, on_=True, taps=MIXED):
+    c, look, f = rig()
+    tapping(c, look, jump=taps)
+    c.cfg.turn_sorts = on_
+    s = see(look, mobs=[a_mob(k + 1, x) for k, x in enumerate(xs)])
+    o, acts = pick(c, s, "jump-shot in place left"), []
+    c.take(s, o, acts)
+    return s, o, acts[-1]
+
+
+def test_a_turn_with_nobody_near_is_foretold_as_the_users_usual_sort():
+    """48-58 % of the turning shots "in place" of two live hunts came down over 30 px from the forecast: it was one tap's, the Motor's draw another sort's."""
+    s, o, p = turning(700.0)                                            # far: any tap may be drawn, most are held through the jump
+    assert p.lead is None and o.data["x_end"] < s.x - 60.0
+
+
+def test_with_a_mob_where_the_hop_comes_down_the_tap_is_one_let_go_before_the_jump():
+    s, o, p = turning(855.0, taps=tuple((x, 0.1) for x in (0.18, 0.20, 0.22)) + MIXED[7:])       # every held one hops a hop, onto it
+    assert o.data["touch"] == 0 and o.data["x_end"] > s.x - 60.0
+    lo, hi, up_lo, up_hi = p.lead
+    assert (lo, hi) == pytest.approx((0.10, 0.14)) and up_lo <= -0.04 and up_hi == pytest.approx(s.f.kick_s)
+    s, o, p = turning(700.0, 1010.0, taps=tuple((x, 0.1) for x in (0.18, 0.20, 0.22)) + MIXED[7:])      # one over us: off it with a held one
+    assert o.data["touch"] == 0 and o.data["x_end"] < s.x - 60.0 and p.lead[2] == pytest.approx(s.f.kick_s) and p.lead[3] >= 0.1
+
+
+def test_the_two_sorts_are_told_apart_only_with_the_switch_on():
+    s, o, p = turning(855.0, on_=False, taps=tuple((x, 0.1) for x in (0.18, 0.20, 0.22)) + MIXED[7:])
+    assert p.lead is None or len(p.lead) == 2
+
+
 def test_a_turning_ground_shot_ends_where_its_turn_tap_has_walked_us():
     c, look, f = rig()
     tapping(c, look, ground=((0.16, -0.01),))                           # 22.5 px to the left, then the swing pins us
@@ -1380,6 +1414,7 @@ def test_the_shots_target_stops_where_our_star_in_the_air_meets_it():
     """20261227_144410_card_hunt_7: 8 of 52 jump-shot hits by the very mob shot at, foretold to have walked on past us while our star had stopped it."""
     for name, x, v, stopped, on in (("jump-shot in place right", 1120.0, -150.0, 0, 1),     # it walks up to us
                                     ("moving jump-shot right", 1110.0, 150.0, 1, 0)):       # it stands where we come down and walks off
+        assert Config().utility.touch_star is False                     # (not kept: 40 simulated pairs showed no fewer touches, PLAN-movement MV-4d)
         for star, touch in ((True, stopped), (False, on)):
             c, look, f = rig()                                          # (3 casts a kill: it lives through both)
             c.cfg.touch_star = star
@@ -1389,6 +1424,7 @@ def test_the_shots_target_stops_where_our_star_in_the_air_meets_it():
 
 def test_every_other_mob_walks_on_as_before_a_star_at_it_or_not():
     c, look, f = rig()
+    c.cfg.touch_star = True
     s = in_the_air(c, see(look, 1.0, [a_mob(1, 1200.0, vx=20.0), a_mob(2, 880.0, vx=150.0)]), 2, 0.05)
     c.flights.append([c.flights[0][0], 1, float("nan")])                # (and one at the target, that walks too: it alone stops)
     o = pick(c, s, "jump-shot in place right")
@@ -1398,6 +1434,7 @@ def test_every_other_mob_walks_on_as_before_a_star_at_it_or_not():
 def test_with_none_in_the_air_it_is_the_shots_own_star_that_stops_the_target():
     """Its moment: the flight line from the attack key on (config Events.flight), as the reaction is awaited by."""
     c, look, f = rig()
+    c.cfg.touch_star = True
     s = see(look, 1.0, [a_mob(1, 1100.0, vx=-90.0)])
     g, (share, per_px) = c.gaps(s.f), c.events_cfg.flight[f.get("us.weapon_class")]["hit"]
     keys = c._keys_in(s, g)

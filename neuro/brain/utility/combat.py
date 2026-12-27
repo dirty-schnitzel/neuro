@@ -85,6 +85,12 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
               taps, by their lead, the SHORTEST ONES that end on the fewest surviving mobs are kept; their span of
               leads goes with the `Play` (none when every tap is as good), and where the shot is cast and where it
               ends are read at their middle
+              TWO SORTS (PLAN-movement MV-4d; config `turn_sorts`): a tap HELD THROUGH THE JUMP is kicked off and hops, one LET GO
+              BEFORE IT hardly moves (168 and 34 of the user's 202: 74-120 px, 24-69). Told apart by their lead alone the
+              forecast was one tap's and the Motor drew one of the other sort: about half of the turning shots "in place" of
+              two live hunts came down over 30 px from it. So the seven are taken of each sort; the sort with a tap that ends on
+              the fewest surviving mobs is chosen - as good: the user's usual one, held -, foretold, and named to the Motor by
+              the key's up as well
       target  = the nearest seen live mob of that box
       gain    = the chance it lands (value.chance: the style's margins at the band's far end and at its upper and
                 lower edges - how deep the target's body is inside it) x the cast's worth - the
@@ -323,7 +329,7 @@ class Aim(NamedTuple):
 
 class Tap(NamedTuple):
     """The turn tap of a turning jump-shot in place (the module's text, THE TURN TAP FITTED TO THE MOBS)."""
-    lead: tuple | None              # the span of leads to draw from, s (None: any of the hands')
+    lead: tuple | None              # the span of leads to draw from, s, and of ups when only one sort will do (None: any of the hands')
     x: float                        # where the jump takes off, how fast (px/s, toward the side turned to) and where it
     v: float                        # ends, at their middle
     end: float
@@ -766,28 +772,40 @@ class Combat(Goal):
             react = max(0.0, g["react"] - s.period / 2)
             slide = min(0.0, SLIDE * round((max(-v, s.vx * s.turn) + (f.drag or 0.0) * react) / SLIDE))
         key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), slide)
-        picks = self._taps.get(key)
-        if picks is None:
-            rows = []
+        sorts = self._taps.get(key)                         # [(its picks, its ups)], the larger sort first
+        if sorts is None:
+            rows, kick = ([], []), f.kick_s or 0.0
             for lead, up in taps:
-                up = max(up, MIN_GAP - lead)                # (as the gesture plays it)
-                px, v0 = hop_of(slide, lead, up, f, cap)
-                rows.append((lead, px, v0, px + v0 * (f.air_s or 0.0)))
-            rows.sort()
-            n = min(TAPS, len(rows))
-            picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
-            self._taps[key] = picks
-        if near:
-            land, pad = self._ends(s, g)["stand"], self._pad
-            hit = [self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) for r in picks]
-        else:
-            hit = [0] * len(picks)
+                played = max(up, MIN_GAP - lead)            # (as the gesture plays it)
+                held = played > kick
+                if self.cfg.turn_sorts and held and up <= kick:
+                    continue                                # (its recorded up names the other sort)
+                px, v0 = hop_of(slide, lead, played, f, cap)
+                rows[self.cfg.turn_sorts and not held].append((lead, px, v0, px + v0 * (f.air_s or 0.0), up))
+            sorts = []
+            for v, low in zip(rows, (False, True)):
+                v.sort()
+                n = min(TAPS, len(v))
+                if n:
+                    ups = [r[4] for r in v]
+                    sorts.append(([v[round(k * (len(v) - 1) / max(n - 1, 1))] for k in range(n)], (min(ups), kick) if low else (kick, max(ups)), len(v)))
+            sorts.sort(key=lambda q: -q[2])
+            self._taps[key] = sorts
+        land, pad = (self._ends(s, g)["stand"], self._pad) if near else (0.0, 0.0)
+        hits = [[self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) if near else 0 for r in picks] for picks, *_ in sorts]
+        k = min(range(len(sorts)), key=lambda k: min(hits[k]))
+        (picks, ups, _), hit = sorts[k], hits[k]
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
             b += 1
-        _, px, v0, end = picks[(a + b) // 2]
-        return Tap(None if a == 0 and b == len(hit) - 1 else (picks[a][0], picks[b][0]),
-                   s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end)
+        _, px, v0, end, _ = picks[(a + b) // 2]
+        whole = a == 0 and b == len(hit) - 1
+        lead = (picks[a][0], picks[b][0])
+        if len(sorts) > 1 and not (whole and all(h == hit[a] for v in hits for h in v)):
+            lead += ups                                     # (only this sort will do)
+        elif whole:
+            lead = None
+        return Tap(lead, s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end)
 
     def _near(self, s) -> np.ndarray:
         """The live mobs that a shot from here, a hop or a turn tap away could reach sideways."""
