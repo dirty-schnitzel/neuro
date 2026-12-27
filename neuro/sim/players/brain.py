@@ -7,13 +7,15 @@ world of the simulator. The Motor's keys go into that world and nowhere else: wh
 
 A LOOK, as card/hunt.py has it: the picture taken look.PICTURE_S ago arrives at n / fps; TICK_S later the Motor's tick hands our keys so far out; HANDS_S after the arrival the tracker has told us and
 the mobs, the brain decides, the Door hands it to the Motor. Between them the Motor's key clock runs on the world's time: each key at its own due time.
-ITS FACTS (`reg`, a registry of its own: the character's, the map's mobs') are the tracker's, so what a tracker measures in a hunt is made here from what the world tells: `_facts`.
+ITS FACTS (`reg`, a registry of its own: the character's, the map's mobs') are the tracker's, so what a tracker measures in a hunt is made here from what the world tells: `_facts`; what it measures
+of us - the lags from our keys to the picture, our walk, what a potion gives - by its own code out of what the bot is told: `Measured`.
 
 THE OPTIONS (Settings.player.options; `Options`): marks, likeness, buffs, rests, style, humanize, trust, fps, tune."""
 import functools
 import json
 from dataclasses import dataclass, field, fields
 from pathlib import Path
+from types import SimpleNamespace
 
 from ...brain.utility import Utility
 from ...brain.utility import style as styles
@@ -27,7 +29,7 @@ from ...nav.links import Nets
 from ...runtime.door import Door, Expected
 from ...track import facts as F
 from ...track.kinds import kinds
-from ...track.measure import casts_a_kill
+from ...track.measure import CAST_STEP_S, SelfMeasure, casts_a_kill
 from ..look import HANDS_S, Eye, Look
 from ..world import ASSETS
 
@@ -126,6 +128,32 @@ def steady(brain: Utility, map_id: int, clock) -> Tables | None:
     return ways.nets
 
 
+class Measured:
+    """track/measure.py's SelfMeasure on the player's registry, fed look by look as perception/perceiver.py `_ours` feeds it. A cast is known by its MP step: the last key-down of the attack key that can
+    have made it (track/events.py's rule for a cast with a key of its own; a held key's next cast is no case)."""
+
+    def __init__(self, reg, prof, attack: str, key: str, L: float):
+        """`attack`: the skill's name, `key`: its key; `L`: the lateness the looks are dated with."""
+        self.of, self.reg, self.key, self.L = SelfMeasure(reg, prof, log=lambda line: None), reg, key, L
+        self.cost, self.t, self.mp, self.down = reg.get(f"skill.{attack}.mp"), 0.0, None, []
+
+    def moved(self, L: float) -> None:
+        """Before a look is told: L went on, and the cases of the lags with it."""
+        if L != self.L:
+            self.of.clock_moved(L - self.L, self.t)
+            self.L = L
+
+    def look(self, t: float, us: dict, place, held, keys) -> None:
+        self.t = t
+        self.of.update(t, SimpleNamespace(place=place, seen=us["seen"], exact=True, hp=us["hp"], mp=us["mp"], held=held), keys)
+        self.down = [k for k in self.down if t - k <= CAST_STEP_S] + [k["t"] for k in keys if k["down"] and k["key"] == self.key]
+        mp = us["mp"][0]
+        if self.mp is not None and self.mp - mp == self.cost and self.down and self.down[-1] <= t:
+            k = self.down.pop()
+            self.of.cast_seen(k, t, self.key, "key", k + self.reg.get("us.swing_s"))
+        self.mp = mp
+
+
 class Brain:
     def __init__(self, eye: Eye, seed: int = 1, options: dict | None = None, record=None, tag_luck=None):
         """`record`: who writes down what it does (record.Record), or None."""
@@ -163,6 +191,7 @@ class Brain:
                 tables.table(motion_of(f))
         self.n, self.stop, self.running = 0, None, True         # (running: pictures are taken)
         self.tick_s = HANDS_S if self.look.sees_all else TICK_S                 # (today's simulator asked for the keys when the look's work was done: the hand 25 ms too quick)
+        self.measured = None if self.look.sees_all else Measured(reg, prof, w.sheet.attack, self.roles["attack"], self.look.L)
         self._handed: list | None = None        # our keys, handed out for the look whose picture has come and that is not decided yet
         self.killed: dict = {}                  # mob kind -> the casts each kill took
         self._read, self._acts = len(w.events), {}
@@ -230,6 +259,8 @@ class Brain:
         self._advance(t)
         look.arrive(t)
         self.motor.lateness = self.brain.look.late = look.L
+        if self.measured is not None:
+            self.measured.moved(look.L)
         self._advance(t + self.tick_s)
         self._handed = self.motor.tick(t - look.L)
 
@@ -249,6 +280,8 @@ class Brain:
             if self.buffs is not None:
                 self.buffs.hidden(rest.icon, t)
         seen = look.tell(t, keys)
+        if self.measured is not None:
+            self.measured.look(seen.t, seen.us, look.track, look.held, keys)
         if r is not None:
             r.before(seen)
         acts, self.stop = self.brain.step(seen.t, seen.us, seen.mobs, keys, seen.news, None if self.buffs is None else self.buffs.until, self.expected, seen.view)

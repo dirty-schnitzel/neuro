@@ -247,7 +247,7 @@ class World:
 
     def reset(self, seed: int) -> "World":
         self.seed, self.luck = seed, self._make_luck(seed)
-        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck, self._meter_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars", "meter"))
+        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck, self._meter_luck, self._mp_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars", "meter", "mp"))
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
         self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
@@ -508,6 +508,10 @@ class World:
         """When the game takes the attack key of t. (A swing ends as late in the game as it began: a held key's next cast is no nearer to its hand than a press.)"""
         return t + self.lag
 
+    def _pays(self, t: float, key_t: float) -> float:
+        """When the MP of a cast taken at t (its key at key_t) are gone."""
+        return t + self._mp_luck.uniform(*R.MP_S)
+
     def _pay(self, t: float) -> None:
         self.mp -= self.sheet.cost
 
@@ -527,7 +531,7 @@ class World:
         if close is not None:
             return self._punch(t, cast, facing, swing, close)
         star = self.sheet.stars[self.stack]
-        self._later(key_t + self.sheet.mp_lag, self._pay)
+        self._later(self._pays(t, key_t), self._pay)
         self._stars_gone(self.sheet.throws)
         b, best, far = self.body, None, INF
         for m in self.mobs.values():

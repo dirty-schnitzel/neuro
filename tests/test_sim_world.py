@@ -783,13 +783,27 @@ def test_a_cast_takes_the_nearest_mob_at_the_key_plus_the_lag_pays_and_lands():
     w = world(seed=1)
     m = still(w, 150.0)
     w.key(1.0, "attack", True), w.key(1.05, "attack", False)
-    w.run(1.0 + w.sheet.mp_lag - 0.002)
+    w.run(1.0 + w.lag + R.MP_S[0] - 0.002)
     assert w.mp == w.mp_max
     w.run(3.0)
     (c,), (g,), (s, *_) = told(w, "cast"), told(w, "target"), told(w, "star")
     assert (c.t, c.facing, c.held, c.swing) == (1.0, 1, False, w.now.swing) and w.mp == w.mp_max - w.sheet.cost
     assert (g.cast, g.mob) == (c.cast, m.id) and g.t == pytest.approx(1.0 + w.lag) and g.distance == pytest.approx(150.0)
     assert s.t == g.lands[0] == pytest.approx(1.0 + w.lag + w.sheet.flight[0] * w.now.swing + w.sheet.flight[1] * 150.0)
+
+
+def test_the_mp_of_a_cast_are_gone_at_any_moment_of_a_fifth_of_a_second():
+    """docs/game_rules.md F1: 0 to 0.22 s after the game has taken the key, as likely early as late; the simulator of before had one time for all, 0.15 s after the key."""
+    w, after = world(fill=0), []
+    for n in range(300):
+        t, was = 1.0 + n, w.mp
+        w.key(t, "attack", True), w.key(t + 0.05, "attack", False)
+        while w.mp >= was:
+            w.run(w.t + 0.001)
+        after.append(w.t - t - w.lag)
+        w.mp = w.mp_max
+    v = sorted(after)
+    assert -0.001 <= v[0] < 0.01 and 0.21 < v[-1] < 0.222 and all(v[int(q * 300)] == pytest.approx(0.22 * q, abs=0.03) for q in (0.05, 0.25, 0.5, 0.75, 0.95))
 
 
 @pytest.mark.parametrize("dx, up, close", [(60.0, 0.0, True), (87.0, 0.0, True), (88.0, 0.0, False), (-11.0, 0.0, True), (-12.0, 0.0, False), (60.0, 31.0, False), (60.0, 14.0, True)])

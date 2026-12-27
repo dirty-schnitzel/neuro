@@ -177,6 +177,19 @@ def test_the_casts_a_kill_are_a_fact_from_the_third_kill_of_a_kind_on():
     assert any(len(v) >= 3 for v in done.values()) and few
 
 
+def test_the_two_lags_are_measured_in_a_run_as_in_a_hunt():
+    """track/measure.py's own code on what the bot is told: the start values until the fifth case, then the run's own (four live hunts: 0.038 to 0.042 and 0.128 to 0.144 s), moved with the lateness L."""
+    p = Brain(Eye(World(settings(seed=4))), 4)
+    assert (p.reg["us.takeoff_lag_s"], p.reg["us.cast_lag_s"]) == (0.045, 0.15) and p.reg.fact("us.cast_lag_s").n is None
+    while p.n < 1800:
+        p.step()
+    up, cast = p.reg.fact("us.takeoff_lag_s"), p.reg.fact("us.cast_lag_s")
+    assert up.n >= 20 and cast.n >= 20 and 0.030 < up.value < 0.050 and 0.115 < cast.value < 0.160
+    lag, L = p.measured.of.cast_lag.value(), p.look.L
+    p.measured.moved(L + 0.020)
+    assert p.reg["us.cast_lag_s"] == p.measured.of.cast_lag.value() == pytest.approx(lag - 0.020, abs=0.001) and p.measured.L == L + 0.020
+
+
 def test_a_buff_of_ours_makes_us_faster_in_the_brains_book_until_it_is_over():
     p = Brain(Eye(World(settings(LINE1, BEEPERZ, options={"buffs": True}))), 3, {"buffs": True})
     speeds, slow = [], p.reg["us.walk_speed"]

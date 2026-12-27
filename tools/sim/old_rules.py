@@ -125,6 +125,10 @@ class OldWorld(W.World):
     def _taken(self, t, held):
         return t + (0.0 if held else self.lag)
 
+    def _pays(self, t, key_t):
+        """The MP are gone at one time after the key, always."""
+        return key_t + self.sheet.mp_lag
+
     def _in_reach(self, t, facing):
         """No cast is a punch."""
 

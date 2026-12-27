@@ -720,6 +720,9 @@ servers of its family, not Classic World's.
     the stars left are fewer than it costs; so is a plain throw with no star). Not checked on footage. Claw Mastery's `prop` (15 % at level 11) is the client's
     "chance to retrieve used throwing stars"; in the simulator each star comes back so often. A stack holds `slotMax` (500 to 1,000); how many he carries is
     in no file.
+  - **A cast's MP are gone 0 to 0.22 s after the game has taken its key - measured** (PLAN-simulator step 7e; `F:\dev\maple-corpus\work\movement-plan\S2`; the key + the recording's own delay from a jump key to
+    the picture): as likely early as late. The mean / 5 / 95 % of M1, M2, M3 and JJ2 (1,123 casts by a press): 0.110 / 0.010 / 0.215 s; checked on REF, N5, K1, K2, K3 and K4 (5,807 casts): 0.101 to 0.107 / -0.005
+    to 0.005 / 0.212 to 0.218. One cast says nothing of the next (r -0.12 to 0.14). About 1 fall in 100 comes later still: not played.
   - **When a held throw casts again - measured** (PLAN-simulator step 5; six recordings, the MP step after the swing's end with the key still down): as
     late after the end as after a fresh press - Ant Tunnel IV 0.197 s (61) against 0.195 (913); so the swing began `lag` after the hand and ends so. In
     the AIR too: 13 of 13 swings that ended before the landing with the key down cast before it. (Replaced: only on the ground, with no lag.)
