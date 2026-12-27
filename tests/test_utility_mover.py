@@ -577,6 +577,13 @@ def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():
     assert first["dst"] in (1, 6)
 
 
+def test_the_longest_wait_is_the_users_times_the_configs():
+    def waited(cap):
+        w, up = climb(lambda t: [(500.0, 0.0)], seed=1, secs=20.0, rope_cap=cap)
+        return next(float(x.split()[1]) for x in w.ways.waits if "leaped" in x)
+    assert waited(2.0) == pytest.approx(2.0 * waited(1.0), abs=0.15)
+
+
 def test_with_no_landing_allowed_it_stays():
     w, up = climb(lambda t: [(500.0, 0.0)], secs=12.0, allowed=lambda node: node == 3)          # the marks: only the floor at the top
     assert [k["kind"] for k in w.moves] == ["grab"] and w.m.status == "run" and w.m.waiting

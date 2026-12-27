@@ -587,6 +587,9 @@ class Utility:
     rope_wait_px: float = 20.0      # THE SWITCH of MV-4b part 4 (0: straight on up, as before): under a rope's top the climb waits while a
                                     # mob's body will be this near the rope's x or nearer as we come out (brain/utility/mover.py, UNDER A
                                     # ROPE'S TOP; the user's careful play: with a body there 6 of 27 exits touched, 19 of 25 without waits)
+    rope_cap: float = 1.5           # ... and the longest wait there, times the user's own drawn one: "I would wait just a little bit more for the
+                                    # croc to move" (the user on the Swamp hunt of 2026-12-27: 18 of 36 waits ended in a leap off). On the
+                                    # recorded climbs a quarter fewer leaps, as many contacts (tools/brain/mv4b_rope.py)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
                                     # leash; V5), drawn anew each time ...
     leash_own: bool = True          # ... THE SWITCH of MV-4b part 5: drawn from how long the user still shot after a fall off their platforms (the

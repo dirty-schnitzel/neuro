@@ -47,6 +47,7 @@ def play(w, c, i, u, takes, px):
     from neuro.brain.utility.mover import AGAIN_S, GO_PX, at_exit
     n, hung, leaps, back, g, texit = len(w.T), 0.0, 0, 0.0, 999.0, None
     stop, cap = takes.exit()
+    cap *= CAP
     on, had, go = False, 0.0, -1.0
     while i < n - 2:
         t = float(w.T[i])
@@ -71,6 +72,7 @@ def play(w, c, i, u, takes, px):
                 leaps, back = leaps + 1, back + BACK_S
                 i, u, on, had = min(n - 3, int(np.searchsorted(w.T, t + BACK_S))), 150.0, False, 0.0
                 stop, cap = takes.exit()
+                cap *= CAP
                 continue
             on = there or had < 0.3
             go = t + AGAIN_S if not on else go
@@ -88,7 +90,8 @@ def graded():
     from neuro.config import Config
     from neuro.humanize import Humanizer
     H.update(R.HALF)
-    px = Config().utility.rope_wait_px
+    global CAP
+    px, CAP = Config().utility.rope_wait_px, Config().utility.rope_cap
     for s, need, other in (("CF", 8, "K3"), ("K3", 6, "CF")):
         w = R.W(s)
         C = []
@@ -113,6 +116,7 @@ def graded():
 
 
 H: dict = {}
+CAP = 1.0
 
 if __name__ == "__main__":
     fit() if sys.argv[1:] == ["fit"] else graded()

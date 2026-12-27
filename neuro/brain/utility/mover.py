@@ -26,7 +26,7 @@ UNDER A ROPE'S TOP (MV-4b; `_under_top`, `at_exit`; config `rope_wait_px`): a bo
 key down, at a height drawn from the user's own stops (the style's `exit`: 78 / 91 / 134 px under the top), while a mob we see on the floor there, walked on at
 its speed and turned at its floor's ends, will have its body near the rope at some moment between our feet's passing CLEAR_PX under the top and the exit
 + AFTER_S - as we would climb on from where we are. Asked on every look; under GO_PX it goes on whatever comes. Caught higher than that stop we hang where
-we are. The waits of one climb add up; at a CAP drawn from the user's own waits never on up into the body: a leap off to a floor the links know,
+we are. The waits of one climb add up; at a CAP drawn from the user's own waits (times config `rope_cap`) never on up into the body: a leap off to a floor the links know,
 allowed (`allowed`: the marks) and with nobody where it lands - then the way is asked again and comes back up -, and with none it stays. Combat's choice of a
 place goes on meanwhile as at any yield point; a way that ENDS on a rope (a rest) never waits here.
 IN THE AIR nothing is pressed but the gesture's own keys. WHEN THE FRONT HAS LANDED the next walk key goes down (the user's next action comes within 0.05 s);
@@ -933,7 +933,7 @@ class Mover:
             return False
         if w is None or w["rope"] != f.node:
             under, cap = self.takes.exit()
-            w = self.ways.hang = {"rope": f.node, "under": under, "cap": cap, "on": False, "since": 0.0, "had": 0.0, "go": -INF, "least": 0.0}
+            w = self.ways.hang = {"rope": f.node, "under": under, "cap": c.rope_cap * cap, "on": False, "since": 0.0, "had": 0.0, "go": -INF, "least": 0.0}
         u, ahead = f.y - r.top, f.t - s.t
         soon = max(0.0, u - w["under"]) / climb             # until our feet are at the stop
         if not w["on"] and (u <= GO_PX or soon > HORIZON * s.period or self.now < w["go"]):
