@@ -1,0 +1,232 @@
+"""THE APP'S EXPERIMENTS AND SAVED SETTINGS. No second way to do either: an experiment is the command `python -m neuro sim run | compare` in a process of its own, started here with files
+anybody can start it with; its result is read from its folder and shown by experiment.py's own functions.
+
+    lab = Lab()                                             <recording bank>\\work\\sim
+    lab.start("name", {"A": Settings, "B": Settings}, seeds=[1, 2, 3], workers=4)      one side: `run`, two: `compare`; -> why not, or None
+    lab.look() -> Going | None                              the one that runs: how many of its runs are done, what it said last. Asked as often as wanted
+    lab.stop();  lab.go_on("name")                          a stopped one keeps its runs and goes on where it was
+    lab.all() -> [Entry];  lab.read("name") -> Result       what lies in the folder, also the command line's
+    lab.keep("name", Settings);  lab.kept() -> [names];  lab.of("name") -> Settings       settings under a name: setups\\<name>.json, which the command line reads as well
+
+THE GUARD BESIDE A LIVE HUNT is the command's: with one on nothing starts and it says so."""
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import NamedTuple
+
+from ...config import corpus_root
+from .. import experiment as X
+from ..run import REPO
+from ..settings import Settings
+
+FORBIDDEN = re.compile(r'[\\/:*?"<>|]|^\.|[. ]$')
+SAID = 6                                # of the command's last lines
+
+
+class Going(NamedTuple):
+    name: str
+    done: int
+    of: int
+    seconds: float                      # since it began
+    left: float | None                  # about so much longer
+    said: str                           # the command's last word that is no progress
+    over: bool
+    fault: str                          # why it ended, when it did not end well
+
+
+class Entry(NamedTuple):
+    name: str
+    what: str
+    done: int
+    of: int
+    when: float
+    changed: bool                       # something in it is not the real game's
+
+
+class Result(NamedTuple):
+    name: str
+    result: dict
+    rows: list
+    notes: list                         # experiment.notes
+    head: list                          # experiment.shown
+    body: list
+    folder: Path
+    whole: bool                         # every run is there
+
+
+class Lab:
+    def __init__(self, root: Path | None = None, workers: int = X.WORKERS):
+        self.root = Path(root or corpus_root() / "work" / "sim")
+        self.workers = workers
+        self.p, self.name, self._said, self._from, self._first, self._ended = None, "", [], 0.0, 0, None
+        self._lines: dict = {}                                  # an experiment's folder -> (its log's size, how many lines)
+        self._going: Going | None = None
+
+    # ---- one that runs --------------------------------------------------------------------------------------------------
+    @property
+    def busy(self) -> bool:
+        return self.p is not None and self.p.poll() is None
+
+    def refuse(self, name: str) -> str | None:
+        if not name.strip() or FORBIDDEN.search(name):
+            return f"{name!r} cannot be a folder's name (no \\ / : * ? \" < > | in it, no point at an end)."
+
+    def start(self, name: str, sides: dict, seeds: list, workers: int = X.WORKERS, beside: bool = False, keep: bool = False) -> str | None:
+        why = "One experiment runs already: stop it, or wait until it is over." if self.busy else self.refuse(name)
+        if why:
+            return why
+        d = self.root / name
+        if (d / "result.json").exists():
+            return f"There is an experiment called {name!r} already: give this one another name."
+        d.mkdir(parents=True, exist_ok=True)
+        files = [d / f"{k}.json" for k in sides]
+        for f, s in zip(files, sides.values()):
+            s.save(f)
+        (d / "asked.json").write_text(json.dumps({"files": [f.name for f in files], "seeds": seeds, "workers": workers, "beside": beside, "keep": keep}) + "\n", encoding="utf-8", newline="\n")
+        self._run(name)
+
+    def go_on(self, name: str) -> str | None:
+        """The same command once more: experiment.py leaves out what is there."""
+        if self.busy:
+            return "One experiment runs already: stop it, or wait until it is over."
+        if not (self.root / name / "asked.json").exists():
+            return "It was not started here: start its command again with the same --name to go on with it."
+        self._run(name)
+
+    def command(self, name: str) -> list:
+        """What is started: anybody can type it."""
+        d = self.root / name
+        q = json.loads((d / "asked.json").read_text(encoding="utf-8"))
+        files, seeds = [str(d / f) for f in q["files"]], q["seeds"]
+        return ["-m", "neuro", "sim", "run" if len(files) == 1 else "compare", *files, "--seeds", f"{seeds[0]}-{seeds[-1]}", "--workers", str(min(q["workers"], self.workers)), "--name", name,
+                *(["--beside-a-hunt"] if q["beside"] else []), *(["--keep"] if q["keep"] else [])]
+
+    def _run(self, name: str) -> None:
+        self.name, self._said, self._from, self._first, self._ended = name, [], time.monotonic(), self._done(name), None
+        env = {**os.environ, "PYTHONUTF8": "1", "PYTHONUNBUFFERED": "1", "MAPLE_CORPUS": str(self.root.parents[1])}
+        self.p = subprocess.Popen([sys.executable, *self.command(name)], cwd=REPO, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                  errors="replace", creationflags=X.IDLE, env=env)
+        threading.Thread(target=self._hear, args=(self.p, self._said), daemon=True).start()
+
+    @staticmethod
+    def _hear(p, said: list) -> None:
+        for line in p.stdout:
+            if line.strip():
+                said.append(line.rstrip())
+                del said[:-400]
+
+    def stop(self) -> None:
+        """The command and its workers, at once: the runs under way are lost, the others kept."""
+        if self.busy:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(self.p.pid)], capture_output=True, creationflags=X.IDLE)
+            self.p.wait(10)
+            self._ended = "stopped: its runs so far are kept, and it can go on"
+            f = self.root / self.name / "runs.jsonl"
+            if f.exists() and not (b := f.read_bytes()).endswith(b"\n"):        # (it was in the middle of a line)
+                f.write_bytes(b[:b.rfind(b"\n") + 1])
+
+    def _done(self, name: str) -> int:
+        """How many runs lie there. (Only what is new is read.)"""
+        f = self.root / name / "runs.jsonl"
+        try:
+            size = f.stat().st_size
+        except OSError:
+            return 0
+        was, n = self._lines.get(name, (0, 0))
+        if size != was:
+            with open(f, "rb") as h:
+                h.seek(was if size > was else 0)
+                n = (n if size > was else 0) + h.read().count(b"\n")
+            self._lines[name] = size, n
+        return n
+
+    def look(self) -> Going | None:
+        if self.p is None:
+            return self._going
+        code, name = self.p.poll(), self.name
+        q = json.loads((self.root / name / "asked.json").read_text(encoding="utf-8"))
+        of, done, t = len(q["files"]) * len(q["seeds"]), self._done(name), time.monotonic() - self._from
+        new = done - self._first
+        words = [x for x in self._said if not re.match(r"\d+ of \d+ runs, ", x)]
+        fault = ""
+        if code is not None:
+            fault = self._ended or ("" if code == 0 else (words or [f"it ended with code {code}"])[-1])
+        left = None if code is not None or not new else t / new * (of - done)
+        self._going = Going(name, done, of, t, left, "" if code is not None else (words or [""])[-1], code is not None, fault)
+        if code is not None:
+            self.p = None
+            d = self.root / name
+            if fault and not (d / "result.json").exists() and not self._ended:                 # (nothing of it began: the name is free again)
+                shutil.rmtree(d, ignore_errors=True)
+        return self._going
+
+    # ---- what is there --------------------------------------------------------------------------------------------------
+    def all(self) -> list:
+        """The newest first."""
+        out = []
+        for f in self.root.glob("*/result.json") if self.root.exists() else ():
+            try:
+                r = json.loads(f.read_text(encoding="utf-8"))
+                sides = [Settings.from_dict(s) for s in r["settings"].values()]
+                what = " against ".join(dict.fromkeys(f"{s.character.profile}, {X.map_of(s.map).graph.name or s.map}" for s in sides))
+                out.append(Entry(f.parent.name, what + (": two settings" if len(sides) == 2 else ""), self._done(f.parent.name), len(sides) * len(r["seeds"]), f.stat().st_mtime, any(s.changed() for s in sides)))
+            except (OSError, ValueError, KeyError, TypeError):
+                continue                                        # (not one of these, or half written)
+        return sorted(out, key=lambda e: -e.when)
+
+    def read(self, name: str) -> Result:
+        """As the command shows it, by its own functions; of one that is not over the runs so far."""
+        d = self.root / name
+        r = json.loads((d / "result.json").read_text(encoding="utf-8"))
+        order, log = list(r["settings"]), d / "runs.jsonl"
+        rows = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines() if x.endswith("}")] if log.exists() else []
+        rows = sorted((q for q in rows if q["seed"] in r["seeds"]), key=lambda q: (q["seed"], order.index(q["setting"])))
+        t = X.table(rows, order)
+        head, body = X.shown(t, order)
+        return Result(name, r, rows, X.notes(r, rows), head, body, d, len(rows) == len(order) * len(r["seeds"]))
+
+    def export(self, name: str, to: Path | None = None) -> Path:
+        """Everything another person needs, in one folder: the table (CSV, picture), the chart, the settings, the figures of every run as CSV."""
+        q = self.read(name)
+        if not q.whole:                                         # (what is over was told by the command itself)
+            X.tell(q.result, q.rows, q.folder)
+        to = Path(to or self.root / "exports" / name)
+        to.mkdir(parents=True, exist_ok=True)
+        for f in ("table.csv", "table.png", "chart.png", "runs.jsonl", "result.json"):
+            if (q.folder / f).exists():
+                shutil.copyfile(q.folder / f, to / f)
+        for k, s in q.result["settings"].items():
+            Settings.from_dict(s).save(to / f"settings_{k}.json")
+        with open(to / "runs.csv", "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["setting", "seed", "seconds", *X.M.FIGURES])
+            for r in q.rows:
+                w.writerow([r["setting"], r["seed"], r.get("seconds"), *((r.get("figures") or {}).get(k) for k in X.M.FIGURES)])
+        return to
+
+    # ---- settings under a name ------------------------------------------------------------------------------------------
+    def keep(self, name: str, s: Settings) -> str | None:
+        why = self.refuse(name)
+        if why:
+            return why
+        d = self.root / "setups"
+        d.mkdir(parents=True, exist_ok=True)
+        s.save(d / f"{name}.json")
+
+    def kept(self) -> list:
+        d = self.root / "setups"
+        return [p.stem for p in sorted(d.glob("*.json"), key=lambda p: p.name.lower())] if d.exists() else []
+
+    def of(self, name: str) -> Settings:
+        """Refused with a ValueError: a file that is none."""
+        return Settings.load(self.root / "setups" / f"{name}.json")
+
+    def forget(self, name: str) -> None:
+        (self.root / "setups" / f"{name}.json").unlink(missing_ok=True)

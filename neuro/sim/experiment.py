@@ -327,8 +327,9 @@ def tell(result: dict, rows: list, folder: Path) -> str:
             w.writerow([g or "", k, *[x for e in q["each"] for x in ([""] * 5 if e is None else [e["n"], e["mean"], "" if e["sd"] is None else e["sd"], e["low"], e["high"]])],
                         *([] if len(names) < 2 else [""] * (6 + len(SMALL)) if d is None else
                           [d["mean"], d["low"], d["high"], d["of"][0] if d["of"] else "", d["p"], d["different"], *(d["runs"].values() if d["runs"] else [""] * len(SMALL))])])
-    from .draw.table import save
-    save(folder / "table.png", result["name"], said, head, body)
+    from .draw import chart, table as sheet
+    sheet.save(folder / "table.png", result["name"], said, head, body)
+    chart.save(folder / "chart.png", result["name"], said, rows, t, names, M.FIGURES)
     out = [x for x, _ in said] + [""] + lines(head, body)
     if len(names) == 2:
         found = [k for (g, k), q in t.items() if q["difference"] and q["difference"]["different"]]
