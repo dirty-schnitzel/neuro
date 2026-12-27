@@ -93,24 +93,42 @@ def test_what_only_some_runs_have_counts_as_none_there():
 
 
 # ---- the guard --------------------------------------------------------------------------------------------------------------
+def programs(*lines) -> dict:
+    return {(str(i), "08:00:00"): x for i, x in enumerate(lines)}
+
+
 @pytest.mark.parametrize("line, hunts", [
     (r"C:\neuro\.venv\Scripts\python.exe -m neuro play", "neuro play"), (r'"C:\a b\python.exe" -u -m neuro serve runs\v2 --card', "neuro serve"), ("python -m neuro run runs\\v2 --seconds 9", "neuro run"),
     ("python -m neuro record --card", "neuro record"), ('"python" "-m" "neuro" "watch" "runs\\watch"', "neuro watch"),
     ("python -m neuro sim run x.json", None), ("python -m neuro sim", None), ("python -m neuro dash", None), ("python -m pytest tests/test_neuro_run.py", None), ("python tools/sim/s6_gate.py run", None)])
 def test_a_live_hunt_is_known_by_its_command(line, hunts):
-    assert X.live_hunt(lambda: ["python x.py", line]) == hunts
+    assert X.live_hunt(lambda: programs("python x.py", line)) == hunts
 
 
 def test_a_program_that_may_not_be_read_is_taken_for_one():
     """The live bot runs as administrator: from another console Windows does not show its command line."""
-    looks = iter([["python a.py", None], ["python a.py"]])
-    assert "administrator" in X.live_hunt(lambda: ["python a.py", None]) and X.live_hunt(lambda: next(looks)) is None
+    looks = iter([programs("python a.py", None), programs("python a.py")])
+    assert "administrator" in X.live_hunt(lambda: programs("python a.py", None)) and X.live_hunt(lambda: next(looks)) is None
+
+
+@pytest.mark.parametrize("second", [("8", "08:00:01"), ("7", "08:00:01")])
+def test_programs_that_come_and_go_are_not_taken_for_one(second):
+    """One that is just starting or ending has no command line either: hidden in both looks, but not the same one (a number is given again to a new program)."""
+    looks = iter([{("7", "08:00:00"): None}, {second: None}])
+    assert X.live_hunt(lambda: next(looks)) is None
+
+
+def test_a_hidden_hunt_is_seen_among_programs_that_come_and_go():
+    bot = ("5", "07:00:00")
+    looks = iter([{("7", "08:00:00"): None, bot: None}, {bot: None, ("8", "08:00:01"): None}])
+    assert "administrator" in X.live_hunt(lambda: next(looks))
 
 
 def test_this_pcs_own_programs_are_seen():
-    p = subprocess.Popen([sys.executable, "-c", "input()", "a stand-in of a test"], stdin=subprocess.PIPE, text=True)     # (no hunt's words: other sessions look for them)
+    p = subprocess.Popen([sys.executable, "-c", "input()\n", "a stand-in of a test"], stdin=subprocess.PIPE, text=True)   # (no hunt's words: other sessions look for them)
     try:
-        assert any("a stand-in of a test" in x for x in X.processes() if x)
+        a, b = ({k for k, x in X.processes().items() if x and "a stand-in of a test" in x} for _ in range(2))
+        assert a and a == b and all(n.isdigit() and began for n, began in a)
     finally:
         p.communicate("\n")
 

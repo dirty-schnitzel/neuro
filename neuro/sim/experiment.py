@@ -70,25 +70,29 @@ def work() -> None:
 
 
 # ---- the guard --------------------------------------------------------------------------------------------------------------
-def processes() -> list:
-    """The command lines of this PC's Python programs; None: one that may not be read (it runs as administrator, as the live bot does, and we do not)."""
-    say = "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | ForEach-Object { if ($_.CommandLine) { $_.CommandLine } else { '?' } }"
+def processes() -> dict:
+    """This PC's Python programs: (its number, when it began) -> its command line; None: one that may not be read (it runs as administrator, as the live bot does, and we do not)."""
+    say = ("Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | ForEach-Object { "
+           "\"$($_.ProcessId)`t$(if ($_.CreationDate) { $_.CreationDate.ToString('o') })`t$(if ($_.CommandLine) { $_.CommandLine -replace '\\s+', ' ' } else { '?' })\" }")
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", say], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=IDLE)
     if r.returncode:
         raise RuntimeError(f"cannot see which programs run, so not whether a live hunt does: {r.stderr.strip()[:300]}")
-    return [None if x.strip() == "?" else x for x in r.stdout.splitlines() if x.strip()]
+    v = [x.split("\t", 2) for x in r.stdout.splitlines() if x.strip()]
+    return {(n, began): None if line.strip() == "?" else line for n, began, line in v}
 
 
 def live_hunt(seen=processes) -> str | None:
     """What runs of the live bot, or None."""
     v = seen()
-    if None in v:                                       # (a program that was just ending has no command line either: a second look)
+    hidden = {k for k, x in v.items() if x is None}
+    if hidden:                                          # (a program that is just starting or ending has no command line either: a second look)
         time.sleep(0.5)
         v = seen()
-    for x in v:
+        hidden &= {k for k, x in v.items() if x is None}    # (the same program both times)
+    for x in v.values():
         if x is not None and (m := HUNTS.search(x)):
             return f"neuro {m[1]}"
-    return "a Python program run as administrator, perhaps the live bot" if None in v else None
+    return "a Python program run as administrator, perhaps the live bot" if hidden else None
 
 
 class HuntOn(RuntimeError):
