@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 11:02
+- **Updated:** 2026-12-27 11:32
 - **Now:** step 7 (the exam) read: the validity gate NOT met (Line 1's live hunt; the user decides); the repair 7b running; steps 1 to 10 run unattended (the user, 2026-12-26)
 - **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** 1. Beeperz's Line 1 hunt missed by 20.5 % (15 allowed) with other players on the map: keep that row open for a hunt alone there? Recommended: yes ("Step 7") 2. such a hunt, about 20 minutes, when it suits
+- **Waiting on the user:** 1. a quiet map for Beeperz instead of Line 1, named before the hunt (at least 10 minutes, better 2 x 10; "Step 7")
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
 - **Next:** step 10 (Opus, medium), then the sitting ("Session prompts")
@@ -415,6 +415,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   that cancel.**
 - **Decided, the repair 7b (one level higher: xhigh):** the meter; then what pulls the other way, each only by the recordings and never by a hunt's EXP: casts at a mob that shows no reaction (live 14 and 11 %, the engine 5), moves that fail (live 3.4-4.5 in 10 minutes, the engine 0-0.7),
   the name tag's holes for the new reader. Then the exam once more, and the Ant Tunnel IV hunts of 2026-12-27, unread so far, as the only blind ones left.
+- **Beeperz's row, the user's answers** (2026-12-27): "It's impossible to find 20 minutes empty in Line 1, there will always be other players"; the others' kills given to the exam as an input: "No, leave other players kills" - not done, not proposed again. "Maybe I can provide another
+  map, for a shorter period than 20M without players?" - **open: which map.** What it needs (the manager): at least 10 minutes in one piece (the simulator's own scatter of the EXP an hour: 8 % at 3 minutes, 6 % at 10, so +-12 % for one hunt), better two of 10 on one map
+  (+-9 %); known beforehand, so that the forecast is written first; nothing the simulator lacks on it (`maps.py`); a minimap that does not scroll sideways. Beeperz's Line 1 hunt stays as read, not as a pass.
 - **The forecasts of 2026-12-26 (today's simulator), read as written:** Neuralz -2.1 %, right; Beeperz -27.9 %, wrong.
 - **Open:** the user's 15 minutes (the sitting). **Step 7 holds up only step 11.**
 
