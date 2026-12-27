@@ -225,9 +225,16 @@ def real(run: Path) -> Path:
     """The folder, or Problem: it is the simulator's. The bank holds the game's footage and nothing else."""
     run = Path(run).resolve()
     if any(run.rglob(SIMULATED[0])) or any(SIMULATED[1] in f.open(encoding="utf-8", errors="replace").readline()
-                                           for f in run.rglob("log.txt")):
+                                           for f in run.rglob("log.txt")) or any(map(_filmed, run.rglob("*.mp4"))):
         raise Problem(f"{run.name} is SIMULATED, not a recording: nothing of the simulator's is filed")
     return run
+
+
+def _filmed(f: Path) -> bool:
+    """A video of the simulator's (`neuro sim film`): its own notes say so, whatever its name. (The recorder's are mkv.)"""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=comment", "-of", "csv=p=0", str(f)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return SIMULATED[1] in r.stdout
 
 
 # ---------------------------------------------------------------------------------------------- the corpus folder
