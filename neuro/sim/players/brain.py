@@ -109,9 +109,11 @@ class Tables(Nets):
                 return
 
 
-def steady(brain: Utility, map_id: int, clock) -> Tables:
-    """That brain's tables on the run's clock."""
-    ways = brain.combat.where.ways
+def steady(brain: Utility, map_id: int, clock) -> Tables | None:
+    """That brain's tables on the run's clock; None: it has none (one of before 2026-12-25, which exam.py lets play its own hunts again)."""
+    ways = getattr(brain.combat.where, "ways", None)
+    if ways is None:
+        return None
     recut = ways.recut
 
     def anew():
@@ -150,7 +152,7 @@ class Brain:
         self.motor.lateness = self.brain.look.late = self.look.L
         tables = steady(self.brain, w.settings.map, lambda: self.now)
         self.buffs = F.Buffs(reg, prof) if o.buffs else None
-        if o.buffs:                             # (built now: a window's picture would wait for it later)
+        if o.buffs and tables is not None:      # (built now: a window's picture would wait for it later)
             names = tuple(w.sheet.buffs)
             for i in range(1, 2 ** len(names)):
                 f = F.base(cfg)
@@ -228,7 +230,7 @@ class Brain:
         keys = self.motor.tick(t - look.L)
         if self.buffs is not None:
             self.buffs.update(t)
-        rest = self.brain.rest
+        rest = getattr(self.brain, "rest", None)
         if rest is not None and rest.wants_icon:                                # (as runtime/hunt_utility.py `_icon`)
             rest.icon = look.icon(t)
             if self.buffs is not None:

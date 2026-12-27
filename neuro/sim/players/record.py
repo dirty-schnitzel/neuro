@@ -152,7 +152,7 @@ class Record:
         self._freed()
         self._runs()
         if self.film is not None:
-            self.film.append({"obs": {"t": round(seen.t, 4), "me_map": seen.at, "mp_now": seen.us["mp"][0], "exp_points": 0, "cam": [seen.view[0][0], seen.view[0][1]],
+            self.film.append({"obs": {"t": round(seen.t, 4), "me_map": seen.at, "hp_now": seen.us["hp"][0], "mp_now": seen.us["mp"][0], "exp_points": 0, "cam": [seen.view[0][0], seen.view[0][1]],
                                       "mobs": [{"id": m.id, "mob": m.kind, "x": round(m.x, 1), "y": round(m.y, 1), "platform": m.node, "state": m.state, "unseen": 0} for m in seen.mobs]},
                               "mode": "COMBAT", "timings": {}})
 
