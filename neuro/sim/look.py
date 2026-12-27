@@ -10,15 +10,17 @@ behind the scenery, and our place as the tracker's own code makes it out of that
 
 THE TIMES (17 live card hunts: a jump key -> the first look in the air 107 ms). A picture is PICTURE_S old when it arrives (Settings.delays.picture); the brain's keys go out HANDS_S
 after that. A look is dated ITS ARRIVAL LESS L, as card/hunt.py dates it: L begins at the two together and is learned from our own jumps by the real card/lateness.py.
-TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is one BORN_S after its birth, faded in. (A death is told when it is seen: the mob falls at the second star.) A mob's HP
+TOLD LATE  our HP falls HP_S after the hit (12 hits); a new mob is told, and is news, BORN_S after its birth, while it still fades in. (A death is told when it is seen: the mob falls at the second star.) A mob's HP
            is what its meter shows: a whole cast in one step, by a clock of its own (World._tell); one step in 16 (UNREAD) is not read at all, for something lies over it, and the mob
            has the HP it had until its next.
+OUT OF VIEW a mob is remembered where it was told last for as long as the tracker does it (config Track.offscreen_s) and then let go: seen again it has another number. One that was never in the
+           picture is not told at all (`Remembered`).
 A MOB'S SPEED (`vx`) is the tracker's: its way over its last sightings (`Walked`), held while it is not seen; never the world's own.
-IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and not under the minimap's window.
+IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and under none of the windows over it (WINDOWS).
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
            since 2026-12-27 (config `hidden`), what is seen of it and of our body: that one loses us on 0.3 to 1.6 % of the looks. A map with no recording hides it nowhere.
-A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`): behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, on The Murky Swamp II one Jr. Necki
-           in five of the looks. Where and for how long a hole begins is drawn from the recordings; in it the mob is remembered where it was told last ("hidden", not seen) or forgotten, and comes
+A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`): behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, one Jr. Necki of The Murky Swamp II
+           in one look of five. Where and for how long a hole begins is drawn from the recordings; in it the mob is remembered where it was told last ("hidden", not seen) or forgotten, and comes
            back as a new one. A map with no such recording tells every mob in the picture.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
 
@@ -40,8 +42,9 @@ from .world import World
 PICTURE_S, HANDS_S = 0.040, 0.027
 W, H = 1366.0, 700.0
 MINIMAP = (0.0, 0.0, 215.0, 195.0)
+WINDOWS = (MINIMAP, (1140.0, 45.0, 1366.0, 160.0), (930.0, 620.0, 1085.0, 705.0))       # over the picture: the minimap's, the game's own at the right, the hotkeys (perception/hud.py, which the bot's Situation.view has)
 MIDDLE_PX = 20.0                        # a mob's middle over its feet
-BORN_S, HP_S = 0.9, 0.42
+BORN_S, HP_S = 0.18, 0.42               # (409 births on K3, N5 and K1: first found at 18 % of its fading in, 0.82 s long, and confirmed 0.03 s later)
 ICON_S = 0.35                           # Dark Sight's icon is on the picture this long after its MP are gone (five casts: 0.5-0.75 s after the key, the MP 0.17-0.31)
 UNREAD = 0.062                          # of the steps of a mob's HP meter: 1,344 casts on nine recordings, not read 1 s after the key, nor 2.5 (tools/sim/s7b_meter.py unread); the live hunts 1, 2, a: 25 of 403
 CELL_PX = 60
@@ -51,13 +54,13 @@ BLINK = {"air": 0.010}                  # a look on its own with no tag: this sh
 BLINK_ELSE = 0.0026                     # ... and standing or on a rope (only where the map has a recording)
 WALKS = {"left": -1, "right": 1}
 ON_US, ON_MOB = (30.0, 60.0), (35.0, 25.0)              # px sideways and in height: what lies so near is over a mob (tools/sim/s7d_unseen.py, which measured with the same)
-NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on
+NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on; one that was let go out of the picture under one from twice that on
 
 
 def view_at(corner: tuple) -> tuple:
     """(left, top, right, bottom) of the picture with that corner on the map, and the windows over it alike."""
     x, y = corner
-    return (x, y, x + W, y + H), ((x + MINIMAP[0], y + MINIMAP[1], x + MINIMAP[2], y + MINIMAP[3]),)
+    return (x, y, x + W, y + H), tuple([(x + a, y + b, x + c, y + d) for a, b, c, d in WINDOWS])
 
 
 def in_view(x: float, y: float, view: tuple) -> bool:
@@ -204,6 +207,36 @@ class Covers:
         return out
 
 
+class Remembered:
+    """What the tracker holds of the mobs out of the picture (track/mobs.py: `out_since`)."""
+
+    def __init__(self, keeps: float):
+        """`keeps`: s, config Track.offscreen_s."""
+        self.keeps, self.new = keeps, 2 * NEW_NAME
+        self.last, self.names = {}, {}                  # a mob -> [since when it is out, how it was told last]; ... -> its present number
+
+    def of(self, mobs: list, t: float) -> list:
+        out, last = [], {}
+        for m in mobs:
+            if m.state != "offscreen":
+                m = m._replace(id=self.names[m.id]) if m.id in self.names else m
+                out.append(m)
+                last[m.id] = [None, m]
+                continue
+            i = self.names.get(m.id, m.id)
+            q = self.last.get(i)
+            if q is None:                               # (never seen, or let go)
+                continue
+            q[0] = t if q[0] is None else q[0]
+            if t - q[0] > self.keeps:
+                self.names[m.id], self.new = self.new, self.new + 1
+                continue
+            last[i] = q
+            out.append(q[1]._replace(state="offscreen", seen=False))
+        self.last = last
+        return out
+
+
 class Walked:
     """How fast the tracker takes a mob to go: track/mobs.py's rule, from the places it is told at. (tests/test_sim_look.py holds the two together.)"""
 
@@ -262,8 +295,9 @@ class Look:
         holes = _holes()["whole" if self.whole else "part"].get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0], "blink": {"air": 0.0, "else": 0.0}}
         self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
-        holes = None if getattr(w, "SEES_ALL", False) else _mob_holes().get(str(w.settings.map))                    # (tools/sim/old_rules.py sees them all)
-        self.walked = Walked(cfg.track)
+        all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (tools/sim/old_rules.py's: every mob from its birth on, and always)
+        self.walked, self.memory = Walked(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
+        holes = None if all_ else _mob_holes().get(str(w.settings.map))
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
 
     # ---- the picture, when it is taken ----------------------------------------------------------------------------------
@@ -279,9 +313,10 @@ class Look:
         """The world as a picture of now shows it."""
         self._events()
         s, view = self.w.state(), self.view()
-        mobs = [self._mob(m, s.t, view) for m in s.mobs]
+        mobs, t = [self._mob(m, s.t, view) for m in s.mobs if m.born <= 0 or s.t >= m.born + BORN_S - 1e-9 or self.sees_all], self.n / self.fps
         mobs = mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y)
-        self.pictures.append((self.n, self._us(s), self.walked.tell(mobs, self.n / self.fps), view))
+        mobs = mobs if self.memory is None else self.memory.of(mobs, t)
+        self.pictures.append((self.n, self._us(s), self.walked.tell(mobs, t), view))
         self.n += 1
 
     def _events(self) -> None:
@@ -289,7 +324,7 @@ class Look:
         for e in ev[self._read:]:
             if e.what == "birth":
                 if e.t > 0:
-                    self.births.append((e.t + BORN_S + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
+                    self.births.append((e.t + (0.9 if self.sees_all else BORN_S) + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
             elif e.what == "touch" and e.hit:
                 self.hurt.append((e.t + HP_S, e.lost))
             elif e.what == "buff" and e.name not in self.w.sheet.buffs:         # Dark Sight

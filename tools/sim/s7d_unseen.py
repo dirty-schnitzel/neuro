@@ -7,7 +7,7 @@ No game, no GPU; idle priority.
     SOURCE: a live hunt cut down by dump_live.py (s7d/<name>.pkl), or a capture's name (t_scan.IDS; its kept replay)
 
 TOLD   the tracker says "seen" and "live" or "hit": what Combat takes for a mob it can throw at and be touched by (situation.py `mob_ok`). A look COUNTS when the mob's middle is in the picture, 10 px inside
-       its edges and not under the minimap (look.in_view), and it lives.
+       its edges and under none of its windows (look.in_view), and it lives.
 JOINED two tracks of one kind are one mob: the first was last told in the picture and never seen dying, the other begins at most AGAIN_S later, no farther than the kind walks in that time and 40 px, within 40 px of
        its height or on the same floor; not one that begins at a spawn point of its kind more than 1 s later (a birth). In between the mob is on the straight line."""
 import json
@@ -24,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT / "tools" / "brain"), str(ROOT)]
 from h_lib import idle  # noqa: E402
+from neuro.sim.look import WINDOWS  # noqa: E402
 
 OUT = Path(r"F:\dev\maple-corpus\work\simulator-plan\s7d")
 AGAIN_S, CELL, OUT_S = 10.0, 60, 4.0
@@ -146,7 +147,9 @@ def looks(d, q) -> tuple:
     told = np.zeros(len(full), bool)
     told[q.i - q.i[0]] = True
     cx, cy = x - d.cam[full, 0], y - 20 - d.cam[full, 1]
-    counts = np.isfinite(cx) & (cx >= 10) & (cx < 1356) & (cy >= 0) & (cy < 700) & ~((cx < 215) & (cy < 195))
+    counts = np.isfinite(cx) & (cx >= 10) & (cx < 1356) & (cy >= 0) & (cy < 700)
+    for a, b, e, f in WINDOWS:
+        counts &= ~((cx >= a) & (cx < e) & (cy >= b) & (cy < f))
     return full, x, y, told, counts
 
 
@@ -268,9 +271,7 @@ def rule(what: str) -> None:
     out = {}
     for m, (fits, checks) in MAPS.items():
         F = fit(fits)
-        kept_ = {"cells": {c: [v[0], v[2]] for c, v in sorted(F["cells"].items())}, "us": [F["us"][0], F["us"][2]], "mob": [F["mob"][0], F["mob"][2]], "else": [F[""][0], F[""][2]]}
-        if m == "10003111":                             # (Henesys Hunting Ground II missed (a), so it is not built)
-            out[m] = kept_
+        out[m] = {"cells": {c: [v[0], v[2]] for c, v in sorted(F["cells"].items())}, "us": [F["us"][0], F["us"][2]], "mob": [F["mob"][0], F["mob"][2]], "else": [F[""][0], F[""][2]]}
         every = [sum(v[i] for v in F["cells"].values()) for i in (0, 1)] + [[h for v in F["cells"].values() for h in v[2]]]
         print(f"map {m}, fitted on {', '.join(fits)}: {len(F['cells'])} covered cells: {', '.join(f'{c} {share(v):.2f}' for c, v in sorted(F['cells'].items(), key=lambda q: -share(q[1])))}")
         if what != "check":
@@ -304,8 +305,8 @@ def beside(names) -> None:
 
 WHAT = ("Where a mob that is there is not told to the bot (look.py): map -> looks at which one was told or a hole began, and the holes begun there [s, after how many s the tracker forgot it; null: it "
         "remembered it all the time]. cells: the ones of 60 px that cover a mob (grass, a portal's light); us: within 30 px of us, 60 px in height; mob: another within 35 px, 25 px in height; else: anywhere "
-        "else. Made by tools/sim/s7d_unseen.py fit from K3, CF and the bot's hunt 20261227_144410; checked on "
-        "20261227_171931. (Henesys Hunting Ground II did not pass the same check: not here)")
+        "else. Made by tools/sim/s7d_unseen.py fit from K3, CF and the bot's hunt 20261227_144410 (The Murky "
+        "Swamp II; checked on 20261227_171931), N5 and hunt a (Henesys Hunting Ground II; checked on hunt 2)")
 
 
 def main(names) -> None:

@@ -18,7 +18,7 @@ from neuro.sim.events import row
 from neuro.sim.look import Eye, Look
 from neuro.sim.settings import Character, Delays, Settings
 from neuro.sim.world import World
-from test_sim_world import simple, star, still
+from test_sim_world import simple, star, still, told
 
 REPO = Path(__file__).resolve().parents[1]
 HG2, LINE1, PERION = 10001011, 10003061, 10004040
@@ -114,7 +114,7 @@ def test_the_picture_is_the_games_cameras_the_floor_below_is_not_in_it():
     """docs/game_rules.md J. Until 2026-12-24 the simulator drew our feet at 385 px and showed the floor under ours, which the game shows on 2 % of the looks."""
     k = look(world(start=58, fill=0))
     k.eye.run(2.0)
-    (x0, y0, x1, y1), (window,) = k.view()
+    (x0, y0, x1, y1), (window, *_) = k.view()
     f = k.w.map.terrain.floors
     assert (x1 - x0, y1 - y0) == (1366.0, 700.0) and 490 <= k.w.body.y - y0 <= 548
     middle = lambda n: f[n].y((f[n].left + f[n].right) / 2) - 20                                    # noqa: E731
@@ -127,6 +127,7 @@ def test_the_picture_is_the_games_cameras_the_floor_below_is_not_in_it():
 def test_a_look_shows_the_world_as_it_was_when_its_picture_was_taken(delay):
     w, twin = (world(seed=3, delays=Delays(picture=delay)) for _ in range(2))
     h, d, keys = Hand(w, WALK), 0.040 if delay is None else delay, list(WALK)
+    h.k.covers = None                                                           # (every mob found: what is hidden has tests of its own)
     for n in range(140):
         s, t = h.see(), max(0.0, n / 30 - d)
         while keys and keys[0][0] <= t:
@@ -134,8 +135,10 @@ def test_a_look_shows_the_world_as_it_was_when_its_picture_was_taken(delay):
         twin.run(t)
         q = twin.state()
         assert s.arrival == n / 30 and s.at == (math.floor(q.us.x + 0.5), math.floor(q.us.y + 0.5))
-        assert [(m.id, m.node) for m in s.mobs] == [(m.id, m.node) for m in q.mobs]
-        assert all((a.x, a.y) == pytest.approx((b.x, b.y), abs=1e-6) for a, b in zip(s.mobs, q.mobs))
+        there = [m for m in q.mobs if L.in_view(m.x, m.y - L.MIDDLE_PX, s.view) and (m.born == 0 or q.t - m.born >= L.BORN_S)]
+        seen = [m for m in s.mobs if m.state != "offscreen"]
+        assert [(m.id, m.node) for m in seen] == [(m.id, m.node) for m in there] and there
+        assert all((a.x, a.y) == pytest.approx((b.x, b.y), abs=1e-6) for a, b in zip(seen, there))
         assert w.t == pytest.approx(n / 30 + L.HANDS_S)                         # (what the world has done since is not told)
 
 
@@ -234,7 +237,7 @@ def test_the_last_hit_takes_no_more_than_there_was():
     assert (w.hp, e.lost) == (0, 3) and e.damage > 3 and k.pictures[-1][1]["hp"][0] == 3
 
 
-def test_a_new_mob_is_news_0_9_s_after_its_birth_once_and_only_in_view():
+def test_a_new_mob_is_news_0_18_s_after_its_birth_once_and_only_in_view():
     w = world(seed=2)
     h, told, seen_at = Hand(w), [], {}
     while w.t < 40.0:
@@ -248,9 +251,9 @@ def test_a_new_mob_is_news_0_9_s_after_its_birth_once_and_only_in_view():
     born = {e.mob: e.t for e in w.events if e.what == "birth" and e.t > 0}
     assert len(told) >= 5 and len({e["id"] for _, e in told}) == len(told)
     for t, e in told:
-        assert e["ev"] == "mob_new" and 0.94 <= t - born[e["id"]] < 0.94 + 1 / 30 + 1e-6 and seen_at[t, e["id"]]
+        assert e["ev"] == "mob_new" and 0.22 - 1e-9 <= t - born[e["id"]] < 0.22 + 1 / 30 + 1e-6 and seen_at[t, e["id"]]
     quiet = {i for i, t in born.items() if t < 38.0} - {e["id"] for _, e in told}
-    assert quiet and all(not seen_at.get((math.ceil((born[i] + 0.94) * 30 - 1e-6) / 30, i), False) for i in quiet)
+    assert quiet and all(not seen_at.get((math.ceil((born[i] + 0.22) * 30 - 1e-6) / 30, i), False) for i in quiet)
 
 
 # ---- in view ----------------------------------------------------------------------------------------------------------------
@@ -445,7 +448,9 @@ def test_a_mob_behind_the_grass_is_told_as_seldom_as_on_the_recordings():
     assert lost(told_mobs(k, *far, 30000, us=(far[0] + 20, far[1] - 50))) == pytest.approx(of_data(c.us), abs=0.04)
     assert lost(told_mobs(k, *far, 30000, other=30.0)) == pytest.approx(of_data(c.mob), abs=0.03)
     assert lost(told_mobs(k, *far, 30000, other=40.0)) == pytest.approx(of_data(c.other), abs=0.02)
-    for m in (HG2, LINE1, PERION):                                              # no recording that says so: every mob of the picture is told
+    k = look(world(HG2))
+    assert of_data(k.covers.cells[-3, -7]) > 0.3 and of_data(k.covers.other) < 0.02
+    for m in (LINE1, PERION):                                                   # no recording that says so: every mob of the picture is told
         assert look(world(m)).covers is None
 
 
@@ -570,3 +575,71 @@ def test_the_brain_is_told_that_speed_of_the_late_picture_and_never_the_worlds()
     assert told > 5
     m = next(m for m in w.mobs.values() if m.phase != 6)
     assert L.Walked(Config().track).tell([L.Mob(1, 14, 0.0, 0.0, 1, "live", True, None)], 0.0)[0].vx == 0.0
+
+
+def test_the_windows_over_the_picture_are_the_ones_the_bot_is_told_of():
+    """runtime/hunt_utility.py `picture_of`: the minimap, the game's own at the right, the hotkeys."""
+    from neuro.perception import hud
+    assert L.WINDOWS == (hud.UI_RECTS[0], hud.UI_RECTS[1], hud.QUICKSLOT_RECT)
+    k = look(world())
+    x, y = k.eye.corner()
+    (x0, y0, _, _), windows = k.view()
+    assert (x0, y0) == (x, y) and windows == tuple((x + a, y + b, x + c, y + d) for a, b, c, d in L.WINDOWS)
+    seen = lambda a, b: L.in_view(x + a, y + b, k.view())                       # noqa: E731
+    assert not seen(1200, 100) and not seen(1000, 650) and not seen(100, 100) and seen(1200, 200) and seen(1000, 600) and seen(1100, 650) and seen(900, 650)
+
+
+# ---- the mobs out of the picture ---------------------------------------------------------------------------------------------
+def test_a_mob_out_of_the_picture_is_held_as_long_as_the_tracker_does_and_comes_back_as_another():
+    """config Track.offscreen_s, by the real tracker beside it: when it lets the mob go, and that it is a new one then."""
+    import test_track_mobs as TM
+    for away in (3.9, 4.2):
+        trk, k = TM.a_tracker(), L.Remembered(Config().track.offscreen_s)
+        cam, ids, held = lambda t: 0 if t < 1.0 or t >= 1.0 + away else 3000, [[], []], [[], []]                            # noqa: E731
+        for n in range(int(30 * (2.0 + away))):
+            t = n / 30
+            out = cam(t) > 0
+            trk.update(TM.facts(t, [] if out else [TM.mob(600)], C=(cam(t), 0)), TM.ev(False, True))
+            mine = k.of([L.Mob(7, 1, 600.0 + 50 * out, 500.0, 1, "offscreen" if out else "live", not out, None)], t)
+            for j, v in enumerate((trk.mobs(), mine)):
+                held[j].append(len(v))
+                ids[j] += [m.id for m in v if m.id not in ids[j]]
+                assert all(m.x == 600 and m.state == ("offscreen" if out else "live") for m in v), (j, t)       # (where it was told last)
+        assert held[0] == held[1] and len(ids[0]) == len(ids[1]) == (1 if away < 4 else 2), away
+
+
+def test_only_what_was_seen_is_told():
+    w = world(LINE1, seed=2)
+    w.safe_until = 1e9
+    k, ever = look(w), set()
+    for n in range(1500):
+        while k.due <= n / 30:
+            k.eye.run(k.due)
+            k.take()
+        told = k.pictures[-1][2]
+        ever |= {m.id for m in told if m.state != "offscreen"}
+        assert {m.id for m in told} <= ever
+    assert 5 < len({i for i in ever if i < L.NEW_NAME}) < w._next_id - 1
+
+
+def test_a_new_mob_is_told_and_is_news_when_the_tracker_finds_it_fading_in():
+    w = world(seed=4)
+    w.safe_until = 1e9
+    k, first, news = look(w), {}, {}
+    k.covers = None
+    for n in range(3000):
+        while k.due <= n / 30:
+            k.eye.run(k.due)
+            k.take()
+        k.arrive(n / 30)
+        s = k.tell(n / 30, [])
+        for m in s.mobs:
+            first.setdefault(m.id, n / 30 - k.D)
+        for e in s.news:
+            news[e["id"]] = n / 30 - k.D
+        if n % 90 == 0:
+            q = [m for m in w.mobs.values() if m.phase != 6]
+            w._kill(q[0], w._t, 0)
+    born = {e.mob: e.t for e in told(w, "birth") if e.t > 0}
+    at = [first[i] - born[i] for i in news]
+    assert len(at) > 5 and all(L.BORN_S - 1e-6 <= a <= L.BORN_S + 1 / 30 + 1e-6 for a in at) and all(abs(news[i] - first[i]) < 1e-6 for i in news)

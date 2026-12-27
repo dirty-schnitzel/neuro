@@ -173,6 +173,7 @@ def test_the_cheaper_look_sees_what_look_py_sees_to_the_bit(map_id, profile, buf
     p, keys_ = env.players[0], pressed(env, 2, 3000)
     env.reset(2)
     plain = Look(Eye(World(settings(map_id, profile, buffs)).reset(2)), env.names, Config())
+    plain.memory = None                                          # (what is out of the picture, and the numbers it comes back under, are the Watcher's own)
     sight, places = p.look, set()
     tell = sight.tell
     sight.tell = lambda t, keys: seen.append((t, keys, tell(t, keys))) or seen[-1][2]
@@ -505,7 +506,7 @@ def test_a_remembered_mob_is_forgotten_when_its_place_is_in_the_picture_and_it_i
     assert tell([], 2.1) == []
 
 
-def test_a_new_mob_is_there_when_it_has_faded_in():
+def test_a_new_mob_is_there_when_the_tracker_finds_it():
     env = Env(settings(), mobs=60)
     k0, F = env.index("mob0 there"), E.MOB_FIELDS
     o, who = env.reset(2)[0], Somebody(env, 4)
@@ -519,7 +520,7 @@ def test_a_new_mob_is_there_when_it_has_faded_in():
         young = {m.id for m in p.world.mobs.values() if m.born > 0 and t - m.born < BORN_S - 1e-6}
         assert not young & set(p.watcher.known), i
         seen += bool(young)
-    assert seen > 50 and k0 + 60 * F == len(env.fields)
+    assert seen > 20 and k0 + 60 * F == len(env.fields)
 
 
 # ---- a step's keys ----------------------------------------------------------------------------------------------------------

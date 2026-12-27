@@ -5,7 +5,7 @@ No game, no GPU; idle priority, at most two workers beside a live program (looke
     python tools/sim/s7d_runs.py table HUNT BASE VARIANT ...        a minute of play: kills, touches, hits, landings beside a survivor; each variant less BASE, seed by seed
     python tools/sim/s7d_runs.py where HUNT VARIANT ...             the touches by situation, by the review's own classes (swamp_hits/klass.py)
 VARIANTS  new: the engine as it is; old: the rules before 7d (away from the mob's middle; a floor's end is an end); side: only the throw's side; joint: only the joints; seen: the changes of the rules, with every
-          mob in the picture told (look.py Covers taken out again); still: every mob told as standing, as before part F (a process of its own: one variant a call)
+          mob told, always (look.py SEES_ALL; when its table was made that was Covers alone); still: every mob told as standing, as before part F (a process of its own: one variant a call)
 A LANDING BESIDE A SURVIVOR: our feet come down with the body of a mob that lives, and that our stars will not kill, within 30 px of us sideways and its feet within 40 px of ours."""
 import argparse
 import json

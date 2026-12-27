@@ -25,7 +25,7 @@ from ..track.graph import AIR, EPS, NONE, ROPE, STAND, Placed
 from ..track.us import VEL_S
 from ..track.us import Place as TrackPlace
 from . import rules as R
-from .look import HANDS_S, MIDDLE_PX, W, H, Eye, Look, Mob, in_view
+from .look import BORN_S, HANDS_S, MIDDLE_PX, W, H, Eye, Look, Mob, in_view
 from .settings import Settings
 from .world import DYING, HELD, HOP, PLACE, SLIDE, Fell, World
 
@@ -236,8 +236,11 @@ class Sight(Look):
         (x0, y0, x1, y1), windows = view
         near = self._about(x0, y0)
         y0, y1 = y0 + MIDDLE_PX, y1 + MIDDLE_PX                 # (of feet)
-        right, low = windows[0][2], windows[0][3] + MIDDLE_PX
+        (left, top, right, low), (_, _, _, low2), (_, high3, _, _) = windows            # (most mobs stand where no window can be: between the upper two and the hotkeys, right of the minimap)
+        low, low2, high3 = low + MIDDLE_PX, low2 + MIDDLE_PX, high3 + MIDDLE_PX
         for m in near:
+            if t < m.born + BORN_S - 1e-9 and m.born > 0:
+                continue
             if t < m.until:                                     # (World.x and World.y, for a mob that goes on as it does: most of what a picture costs)
                 x = m.x + m.v * (t - m.since)
                 x = m.lo if x < m.lo else m.hi if x > m.hi else x
@@ -247,7 +250,7 @@ class Sight(Look):
                 continue
             f, phase = m.floor, m.phase
             y = w.y(m, t) if m.up or phase == HOP or m.kind.flies else f.ys[0] + f.slope[0] * (x - f.xs[0]) if len(f.xs) == 2 else f.y(x)
-            if y0 <= y < y1 and (x >= right or y >= low or in_view(x, y - MIDDLE_PX, view)):
+            if y0 <= y < y1 and (low <= y < high3 or x >= right and low2 <= y < high3 or in_view(x, y - MIDDLE_PX, view)):
                 i = m.id
                 state = "dying" if phase == DYING else "hit" if phase == SLIDE or phase == HELD else "live"
                 mobs.append(_new(Mob, (i, m.kind.id, x, y, m.node, state, phase != DYING, hps.get(i), True, 0.0)))          # (its speed is no field of ours: two looks give it)

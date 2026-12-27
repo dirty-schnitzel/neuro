@@ -100,11 +100,12 @@ Then come `mobs` (24) slots of 11 numbers, the nearest mob first. K is 0, 1, 2 .
 | `mobK hp_known` | 0 / 1 | we have hit it and its HP meter was read. One step of a meter in 16 is not read; then the older value stays |
 | `mobK hp` | share, 0-1 | what the meter showed: a whole throw at once, about 0.50 s after its key; 0 while not known |
 
-**A mob is there from 0.9 s after its birth**, when it has faded in. The ones that were on the map at the start are there at once.
+**A mob is there from 0.18 s after its birth**, while it still fades in (for 0.82 s nothing hits it and it touches nobody). The ones that were on the map at the start are there at once.
 
-**On The Murky Swamp II a mob in the picture is not always told** (`data/mob_holes.json`): the grass, a portal's light, another mob or we ourselves cover it, mostly for 0.1 s, in the grass for longer; there
-one Jr. Necki in five is missing from a look. The slot is then empty and the mob comes back under a new number, as a tracker loses it. Other maps tell every mob in the picture; on the recordings of
-Henesys Hunting Ground II, Line 1 and Ant Tunnel IV 2 to 6 % of the looks at a mob are lost, and that is not built.
+**On The Murky Swamp II and Henesys Hunting Ground II a mob in the picture is not always told** (`data/mob_holes.json`): scenery, a portal's light, another mob or we ourselves cover it, mostly for 0.1 s, in the
+Swamp's grass for longer; there one Jr. Necki in five is missing from a look. The slot is then empty and the mob comes back under a new number. Of all looks at a mob 5 to 6 % are lost on the Swamp, 1 to 2 % on
+Henesys. The other maps tell every mob in the picture; on the recordings of Line 1 and Ant Tunnel IV a few in a hundred are lost too, and that is not built. A mob under one of the three windows over the
+picture (the minimap, the game's own at the right, the hotkeys) is out of it, on every map.
 
 ### What is missing, and why
 
