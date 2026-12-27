@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 02:14
-- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); step 6 (results and experiments) running; steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** step 6's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
+- **Updated:** 2026-12-27 04:22
+- **Now:** step 5 STOPPED at one clause of gate (a) (the user's word); 5b (the contact rule) running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** 5b's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** 1. step 5, gate (a): accept that the throw rule on tape M2 is 0.026 worse than today's simulator (0.02 allowed)? Recommended: yes ("Step 5")
 - **Blocked by:** step 7 waits for the user's word on step 5; step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** 5b (the contact rule; Opus, high), then step 8 (Opus, high), 9 and 10 (medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
+- **Next:** step 8 (Opus, high), then 9 and 10 (medium); step 7 (high) as soon as step 5 is closed ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4 (reports: `docs/plans/simulator/`). To play or to watch the bot: `python -m neuro sim` in `sim-build`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 4 and 6 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` to play or watch, `neuro sim run | compare` for experiments
 <!-- /status -->
 
 ## Decisions in force
@@ -368,6 +368,15 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   (step 4's 8 % on Beeperz). Held right: the sideways edge, the 1.5 s of safety.
 - **Slips:** for short times more workers ran than allowed, also beside a live hunt; two commits went out with failing tests, mended soon after. `s5\snaps\r0_step4` holds a link to `assets`: take the link away before that folder is deleted.
 
+### Step 6, results and experiments: DONE 2026-12-27 (`docs/plans/simulator/step-6.md`; c6aae1ab to 62cbcb43)
+- **The gate: met, nothing loosened.** (a) a second count, written apart, agrees on all 33 figures and 4 tables of three runs. (b) 10 of 10 runs repeated from their files to the last event. (c) 10 % more casts a kill found in 10 of 10 experiments, nothing found
+  in 10 of 10 without it (1,200 runs of 600 s, 40 seeds a side, the rule committed before). (d) 48 runs of 900 s with 4 workers: 263 and 246 s against `sim_forecast.py`'s 352 and 349. Speed 18.6 / 19.3 / 21.9 s against today's 23.3 / 24.7 / 34.6.
+  The manager ran the simulator's tests itself: green.
+- **What an experiment can show:** 40 seeds of 600 s a side give the EXP an hour to about 2 to 3 %; an effect under 5 % is at the edge. A row says DIFFERENT only if it holds with all 33 figures asked at once.
+- **Decided, for step 8:** `fill` counts as a change of the environment (marked) unless it is the formula's number or a census of that map kept in a data file with its source (HHG2: 13).
+- **Accepted, not as the plan says:** a rest is 8 s or more without a key of play, for every player; floors by the true place, not the tracker's; a punch has a row of its own beside "casts a kill".
+- **To delete when space is short:** `s6\corpus\work\sim\d_keep` (1.4 GB, a measurement's run folders).
+
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
@@ -417,6 +426,7 @@ eye").
   commands: `NOTES.md`, A.
 - **PLAN-movement, from step 3 (2026-12-26, its brain at 6ba8e26):** (1) one of 648 runs ended in a false "out of stars" (HHG2, seed 91, 214 s): we hung on a rope 3 px under its top, the tracker said "standing", jumps and casts did nothing. (2) Today's simulator
   with live buffs (`sim_forecast.py --who Beeperz`) does not repeat a seed: the links come from a child process in real time.
+- **PLAN-movement, from step 6 (2026-12-27):** one more false "out of stars" in 1,200 runs (HHG2, seed 5151); with marks [16, 58] on HHG2 the hunt nearly dried up (259 events in 600 s; the cause not looked into).
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
