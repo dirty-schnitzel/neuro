@@ -180,7 +180,7 @@ class Art:
 
     # ---- what is loaded -------------------------------------------------------------------------------------------------
     def _scenery(self, world: World, m: dict) -> None:
-        b = world.map.graph.bounds
+        b = R.shown(world.map.graph.bounds, W, H)
         reach = b["left"], max(b["left"], b["right"] - W), b["top"], max(b["top"], b["bottom"] - H)
         runs = []
         for q in json.loads((S.ROOT / str(self.map_id) / "scene.json").read_text(encoding="utf-8"))["backs"]:

@@ -86,3 +86,37 @@ def test_the_names_need_no_map_file(monkeypatch):
 
 def test_have_says_whether_the_pictures_are_there():
     assert build.have(HG2) and not build.have(1)
+
+
+def test_a_map_whose_file_has_no_edges_for_the_camera_takes_its_floors():
+    """docs/game_rules.md J: two of the offered maps."""
+    from neuro.sim.look import Eye
+    from neuro.sim.settings import Character, Settings
+    from neuro.sim.world import World, map_of
+    bare = [m for m in SCENES if "vrBounds" not in json.loads((REPO / f"assets/mcw/maps/{m}/map.json").read_text(encoding="utf-8"))]
+    assert len(bare) == 2
+    for m in bare:
+        fh = json.loads((REPO / f"assets/mcw/maps/{m}/map.json").read_text(encoding="utf-8"))["footholds"]
+        xs, ys = ([v[k] for v in (fh.values() if isinstance(fh, dict) else fh) for k in q] for q in (("x1", "x2"), ("y1", "y2")))
+        assert map_of(m).graph.bounds == {"left": min(xs) + 25, "right": max(xs) - 25, "top": min(ys) - 300, "bottom": max(ys) + 100}
+        e = Eye(World(Settings(m, Character("Neuralz"))))
+        e.run(1.0)
+        assert min(xs) <= e.corner()[0] <= max(xs)
+    assert map_of(HG2).graph.bounds["left"] == json.loads((REPO / f"assets/mcw/maps/{HG2}/map.json").read_text(encoding="utf-8"))["vrBounds"]["left"]
+
+
+def test_a_map_narrower_than_the_window_stands_in_its_middle():
+    """docs/game_rules.md J: Dungeon, Southern Forest III on footage (2026-11-19): 283 px left of its edge in 12 of 12 frames, wherever he stood."""
+    from neuro.sim.draw.art import Art
+    from neuro.sim.look import Eye
+    from neuro.sim.settings import Character, Settings
+    from neuro.sim.world import World
+    e = Eye(World(Settings(10002033, Character("Neuralz"))))
+    assert e.w.map.graph.bounds["left"] == -360 and e.corner()[0] == -643
+    e.key(0.5, "right", True), e.run(3.0)
+    assert e.corner()[0] == -643 and e.w.body.x > -300
+    a = Art(e.w)
+    cmds = a.scenery((-643, int(e.corner()[1])), 1.0)
+    assert any(c[0] == "p" and c[2] <= 0 for c in cmds)
+    w = World(Settings(LINE1, Character("Neuralz")))
+    assert Eye(w).camera.lo[0] == w.map.graph.bounds["left"]            # (a wide one ends at its edge)

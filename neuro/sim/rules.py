@@ -25,6 +25,23 @@ def capacity(footholds, mob_rate: float) -> int:
     return max(1, min(CAPACITY_MOST, math.floor(w * h * mob_rate / 128000 + 1e-6)))
 
 
+def edges(footholds) -> dict:
+    """How far the camera of a map goes whose file does not say it (J)."""
+    xs, ys = [v[k] for v in footholds for k in ("x1", "x2")], [v[k] for v in footholds for k in ("y1", "y2")]
+    return {"left": min(xs) + 25, "top": min(ys) - 300, "right": max(xs) - 25, "bottom": max(ys) + 100}
+
+
+def shown(bounds: dict, w: float, h: float) -> dict:
+    """What the camera may show of a map: up to its edges; a map narrower than the window stands in its middle (J)."""
+    out = dict(bounds)
+    for lo, hi, size in (("left", "right", w), ("top", "bottom", h)):
+        room = size - (bounds[hi] - bounds[lo])
+        if room > 0:
+            out[lo] = bounds[lo] - room // 2
+            out[hi] = out[lo] + size
+    return out
+
+
 # ---- a mob on its own (C) ---------------------------------------------------------------------------------------------------
 MOB_SPEED_X = 2.0                   # x v83's speeds: measured on 8 kinds (C1)
 FLOOR_END_PX = 20.0                 # it turns this far inside its floor's ends ...

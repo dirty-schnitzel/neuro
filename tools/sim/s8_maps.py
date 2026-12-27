@@ -91,7 +91,9 @@ def play(a) -> None:
     t0 = time.time()
     p = [subprocess.Popen([sys.executable, __file__, "work", *map(str, ids[i::n])], stdout=subprocess.PIPE, text=True, encoding="utf-8", env={**os.environ, "PYTHONUTF8": "1"}) for i in range(n)]
     rows = [json.loads(x[4:]) for q in p for x in q.communicate()[0].splitlines() if x.startswith("ROW ")]
-    (OUT / "maps.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8") if not a.ids else None
+    f = OUT / "maps.jsonl"
+    old = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if a.ids and f.exists() else []           # (some maps again: the others' rows stay)
+    f.write_text("".join(json.dumps(r) + "\n" for r in [r for r in old if r["map"] not in a.ids] + rows), encoding="utf-8")
     for r in rows:
         if r["faults"]:
             print(r["map"], r["name"], r["faults"])

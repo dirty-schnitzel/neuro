@@ -22,9 +22,10 @@ from collections import deque
 from typing import NamedTuple
 
 from ..card.lateness import Lateness
-from ..nav.camera import TICK_S, Camera
+from ..nav.camera import TICK_S, VIEW, Camera
 from ..track.graph import PLACES
 from ..track.us import GRAB, Place
+from .rules import shown
 from .sheet import DATA
 from .world import World
 
@@ -59,7 +60,7 @@ class Eye:
     goes on the same however it is cut into steps."""
 
     def __init__(self, world: World):
-        self.w, self.camera, self._read = world, Camera(world.map.graph.bounds), len(world.events)
+        self.w, self.camera, self._read = world, Camera(shown(world.map.graph.bounds, *VIEW)), len(world.events)
         self.track = None                       # who writes down what is where, 30 times a second (measures.Track), or None
         self.camera.t = world.t
         self._follow(world.t)

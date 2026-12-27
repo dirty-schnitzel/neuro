@@ -199,6 +199,8 @@ class Setup:
         self.n = 0                                      # changes at every change
         self.options = dict(START)                      # the bot's, whoever plays
         self._sheets: dict = {}
+        self._now: tuple = (None, None, None)           # these settings, their character's sheet, his file's
+        self._worn: tuple = (None, [])                  # a sheet, `worn` of it
         self.s = self._fits(Settings(map_id, Character(character), seed=seed))
 
     # ---- the whole ------------------------------------------------------------------------------------------------------
@@ -233,12 +235,14 @@ class Setup:
 
     @property
     def sheet(self) -> Sheet:
-        return self._sheet(self.s.character)
+        if self._now[0] is not self.s:                  # (settings are never changed in place: every change makes new ones)
+            self._now = self.s, self._sheet(self.s.character), self._sheet(Character(self.s.character.profile))
+        return self._now[1]
 
     @property
     def base(self) -> Sheet:
         """The character as his file has him."""
-        return self._sheet(Character(self.s.character.profile))
+        return self._now[2] if self.sheet is not None else None
 
     def change(self, f) -> str | None:
         """`f(settings as a dict)` changes it; -> why the result cannot be, and then nothing is changed."""
@@ -278,10 +282,10 @@ class Setup:
         *way, last = path.split(".")
 
         def get():
-            q = self.s.to_dict()
-            for k in way:
-                q = q[k]
-            return q[last]
+            q = self.s
+            for k in path.split("."):
+                q = getattr(q, k)
+            return q
 
         def write(v):
             def f(d):
@@ -455,6 +459,8 @@ class Setup:
     def worn(self) -> list:
         """[(place, slot, name, its numbers with the changed ones)]: the place in the list; None: the weapon, last; a slot's name: his file has something there, and he wears nothing."""
         s, out = self.sheet, []
+        if self._worn[0] is s:
+            return self._worn[1]
         for i, (name, _, q) in enumerate(s.worn[:-1]):
             out.append((i, q["slot"], name, q))
         full = {r[1] for r in out}
@@ -462,7 +468,8 @@ class Setup:
             if slot not in full and not full & set(APART.get(slot, ())):
                 out.append((slot, slot, None, {}))
         out.sort(key=lambda r: ORDER.index(r[1]) if r[1] in ORDER else 99)
-        return out + [(None, "Weapon", s.worn[-1][0], s.worn[-1][2])]
+        self._worn = s, out + [(None, "Weapon", s.worn[-1][0], s.worn[-1][2])]
+        return self._worn[1]
 
     def _put_worn(self, pieces) -> str | None:
         b = self.base.prof.gear or ()

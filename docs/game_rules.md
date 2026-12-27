@@ -1052,6 +1052,11 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   so with less than 28 px left it stays: our feet rest at x 656 or 712 and y 491 or 547, by the side we came from (the commonest resting places on
   all seven captures, five maps). It never shows beyond the map's `vrBounds`. Read off REF's first half; run along the feet of seven captures it is
   0-6 px off the real camera in the middle, 5-17 px at p90, on each axis. (HC, replaced: below - centred on our feet, 0.51-0.91 s, a 5 px dead zone.)
+- **A map narrower than the window stands in its middle - MEASURED (2026-12-27, PLAN-simulator step 8):** on Dungeon, Southern Forest III (800 px between
+  `VRLeft` and `VRRight`) the picture's left edge is 283 px left of `VRLeft` = (1366 - 800) / 2 in 12 of 12 frames of the capture of 2026-11-19, wherever we
+  stood (the simulator's scenery found in the frame, score 0.90-1.00). HC's pin to the left edge, below, is replaced. 24 of our 243 maps with a scene are so
+  narrow. One is lower than the window (Cabin of the Forsaken, 749 px): the same is assumed there, not seen. `neuro/nav/camera.py` still pins; the simulator
+  hands it the wider edges (`neuro/sim/rules.py` `shown`).
 - **HC:** the camera's target puts our feet at the centre of the view on both axes. Each tick, per axis, if the
   camera is 5 px or more off its target it moves by (distance) x 12 / (view size in px): a smooth chase with a
   time constant of view / 12 ticks - 1024 px wide: 85 ticks = 0.68 s; **1366 wide: 114 ticks = 0.91 s; 768

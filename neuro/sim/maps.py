@@ -81,8 +81,10 @@ def _texts() -> dict:
 
 
 def find(text: str) -> list:
+    """The one whose name or id it is first."""
     words = text.lower().split()
-    return [m for m in maps() if all(w in _texts()[m] for w in words)]
+    hits = [m for m in maps() if all(w in _texts()[m] for w in words)]
+    return sorted(hits, key=lambda m: text.lower().strip() not in (str(m), name(m).lower())) if words else hits
 
 
 # ---- what a map has that is not here ----------------------------------------------------------------------------------------

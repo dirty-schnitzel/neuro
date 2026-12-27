@@ -87,7 +87,7 @@ class Menu:
         self.playing: Settings | None = None                    # the run that is on
         self.waits = ""                                         # what the program is busy with ("the pictures of ... are being built")
         self.sides, self.runs, self.first, self.workers, self.beside, self.keep, self.name = None, 40, 1, min(4, lab.workers), False, False, ""
-        self.kept_as, self.maps_list = "", None
+        self.kept_as = ""
         self.table, self.scroll, self.result = True, 0, None    # of a result
         self._sure = None                                       # what was asked "again?" of
 
@@ -203,8 +203,7 @@ class Menu:
 
     # ---- maps
     def _maps(self) -> Listing:
-        out = self.maps_list or Listing("Map", self._find_maps, self._map, page=True)
-        self.maps_list = out
+        out = Listing("Map", self._find_maps, self._map, page=True)
         out.search()
         return out
 

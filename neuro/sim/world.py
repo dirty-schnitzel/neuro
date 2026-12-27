@@ -86,7 +86,9 @@ class Map:
         self.points = [(float(x), float(y), int(k), int(n)) for x, y, k, n in zip(g.spawn_x, g.spawn_y, g.spawn_kind, g.spawn_node) if int(n) in floors]
         self.timed = {i: s for i, s in enumerate(int(s) for s, n in zip(g.spawn_time, g.spawn_node) if int(n) in floors) if s}      # point -> its own seconds; under 0: once only
         fh = m["footholds"]
-        self.capacity = R.capacity(fh.values() if isinstance(fh, dict) else fh, float(m.get("mobRate") or 1.0))
+        fh = list(fh.values()) if isinstance(fh, dict) else fh
+        g.bounds = g.bounds or R.edges(fh)
+        self.capacity = R.capacity(fh, float(m.get("mobRate") or 1.0))
         n = Counter(int(n) for n in g.spawn_node)
         self.start = n.most_common(1)[0][0] if n else max(floors, key=lambda i: floors[i].right - floors[i].left)
         self.files = {k: json.loads((ASSETS / "mobs" / str(k) / "mob.json").read_text(encoding="utf-8")) for k in {p[2] for p in self.points}}
