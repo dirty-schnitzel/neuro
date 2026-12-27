@@ -37,6 +37,8 @@
   a lower load before it counts as missed. Only a speed measurement still waits for a live hunt to end: it takes the performance cores the hunt needs.
 - **The validity gate's Beeperz row is The Murky Swamp II, not Line 1** (the user, 2026-12-27: "yes, use the Murky Swamp II hunt instead of Line 1"): the 20-minute hunt at the end of PLAN-movement's MV-4b, within 15 % of the forecast's median, the forecast written and committed with
   the hunt's own code before it starts. Other players' kills are not given to the exam ("No, leave other players kills"); they are counted after the hunt and reported (`docs/plans/simulator/step-7-quiet-footage.md`).
+- **Speed first** (the user, 2026-12-27: "You can use any (sane) number of agents and have cpu and gpu priority above everything else, speed is important"; how the manager applies it): the limit of 4 workers is lifted, up to 14 processes of this plan together (this PC: 20 threads, 32 GB), normal
+  priority, the graphics card too; a `neuro play` that is only open limits nothing. While a hunt or a recording really runs: 4 processes at idle priority, or its data are spoilt. This replaces the numbers in stop rules 9 and 10 and in "For every executor".
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
 - **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
 - **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11** (PLAN-movement's status block: they stay as they
@@ -470,6 +472,8 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **All six live hunts counted anew with the bot's newer counter** (it finds the hits a potion hides; `s7\hits_recount\`), live / the runs' mean: Swamp 267 / 289 = 0.93 (z -1.1); Line 1 17 / 16 = 1.06; **Henesys Hunting Ground II (Neuralz) 100 / 131 = 0.76 (z -2.2)**. All together 384 / 436 = 0.88 (z -2.1).
   So what is left of the question lies on Henesys Hunting Ground II, not on the Swamp, and is not proven there.
 - **What stays on both Swamp hunts and is no chance:** the live bot wastes more casts: 2.38 and 2.37 casts a kill against 2.25; 16.1 and 15.2 % of its casts hit nothing against 12.3-12.5 %, most of the difference with no mob in the box.
+- **FOUND 2026-12-27 19:18 by the user's own session (Opus, max; `s7\missing\rules.txt`), by reading: the simulator never tells the bot a mob's speed.** Since PLAN-movement's MV-4b (f9ed50f4) the brain walks a mob on to our landing with it; without it every mob counts as standing. Checked by the manager in the code: `look.py`
+  has no `vx`. Its effect is being tested there; the field goes in with 7d whatever the effect, as it is what the live bot is given.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's
