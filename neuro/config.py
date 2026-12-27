@@ -140,12 +140,17 @@ class Hidden:
     r_alone: float = 0.6            # ... or by this much, or less of it visible, when its pixels have the values the tag's own drawing gives them:
     law: tuple = (0.2, 30)          # ... this share of those that say something, and this many
     visible: float = 0.08           # ... of this share of the tag at least; under it nothing of the tag "can be seen"
-    cold: float = 0.2               # our motion not known (the window around the minimap's dot): this share of the tag's LETTERS must show, or it
-                                    # is no place - the first rows of the pet's tag are like ours, and drawn as ours (0 of 4,147 wrong)
+    few: tuple = (0.2, 0.12)        # ... and under this share of its LETTERS - our motion known: or [1] of the tag - it is no place: a strip of ours fits
+    few_px: float = 2.0             # and the pet's; but this near where our motion puts us it is
     r_both: float = 0.3             # ... and by this much where the body fits too
     share: float = 0.8              # the body fits: this share of its informative pixels seen, `seen` of them at least
     seen: int = 250
-    near_px: float = 10.0           # the body alone is our place only this near where our motion puts us ...
+    sure: float = 0.95              # ... for certain: this share of them, and no other place fits this nearly as well
+    loose_px: tuple = (3.0, 8.0)    # the body alone is our place only this near where our motion puts us (px sideways, up and down: another pose's
+                                    # head fits 5 to 13 px to the side, a fall is mostly up and down), ...
+    near_px: float = 10.0           # ... when it fits for certain this near ...
+    dot_near: tuple = (18, 40)      # ... or, when it fits for certain, this near the minimap's dot (px sideways, up and down), our motion known or not;
+                                    # a place that was certain is held for as long as it is this near the dot and the body fits there
     tied_s: float = 0.8             # ... sideways from the last place the TAG gave, moving on as then for up to this long
     bare: tuple = (0.2, 60)         # ... and only with at most this share of the tag's box - or this many pixels - showing the bare scenery
     inform: float = 14.0            # grey levels: a pixel says something where the picture and the scene differ by more
@@ -166,6 +171,8 @@ class Hidden:
     learn_score: float = 0.8        # ... with this score (selfpos.find_self) at least
     same: tuple = (0.8, 0.6)        # a look is a picture known already: this share of the picture seen, this share of the look's body in it
     pictures: int = 80              # pictures kept, the unproven among them
+    keep: bool = True               # what we look like is kept in memory for the next Perceiver (a hunt's start and end, another map); a replay
+                                    # starts from nothing (tools/perf/bench.py `build`)
 
 
 @dataclass

@@ -8,7 +8,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 from neuro.config import Hidden  # noqa: E402
-from neuro.perception.ourselves import GRAY, Ourselves, View  # noqa: E402
+from neuro.perception.ourselves import GRAY, Ourselves, View, forget, kept  # noqa: E402
 from neuro.perception.selfpos import find_self  # noqa: E402
 
 W, H, LAYER = 1366, 768, 3
@@ -110,10 +110,45 @@ def test_the_whole_tag_hidden_the_body_stands_in_where_our_motion_puts_us():
     assert ours(got) == (x, 500) and got[5] == "body"
 
 
-def test_the_body_alone_is_no_place_when_our_motion_is_not_known():
+def _worn(share, seed=1):
+    """STAND with some of it drawn otherwise (a number, a pose a little different)"""
+    a, r = STAND.copy(), np.random.default_rng(seed).random(STAND.shape)
+    a[r > share] = 255 - a[r > share]
+    return a
+
+
+@pytest.mark.parametrize("off", [0, 14, -14])
+def test_we_stay_in_the_grass_the_body_finds_us_again_by_the_minimaps_dot(off):
+    """The user's live test in the Swamp, 2026-12-26: once lost for 0.25 s nothing but the tag found us again, 15.7 s and 6.6 s long. We had walked on
+    30 px since the tag was last seen; the minimap's dot shows the place to about 16 px."""
     o, t, x = known()
     hid = grass(0, 498, W, 700)
-    assert o.find(view(draw(x, 500, hidden=hid), hid), t + 1.0, C, (x + 5.0, 503.0)) is None
+    v = view(draw(x + 30, 500, hidden=hid), hid)
+    got = o.find(v, t + 5.0, C, (x + 30 + 5.0 + off, 503.0 + off))
+    assert ours(got) == (x + 30, 500) and got[5] == "body"
+    assert ours(o.find(v, t + 5.03, C, (x + 30 + 5.0 + off, 503.0 + off))) == (x + 30, 500)        # and stays with us
+
+
+def test_a_body_that_fits_less_or_is_far_from_the_dot_does_not():
+    o, t, x = known()
+    hid = grass(0, 498, W, 700)
+    assert o.find(view(draw(x, 500, _worn(0.89), hidden=hid), hid), t + 1.0, C, (x + 5.0, 503.0)) is None
+    assert o.c.share < o.last["body"][0][2] < o.c.sure     # (it is the body: too little of it to say so without our motion)
+    assert o.find(view(draw(x, 500, hidden=hid), hid), t + 1.0, C, (x + 5.0 + 26, 503.0)) is None
+    assert o.find(view(draw(x, 500, hidden=hid), hid), t + 1.0, C, (x + 5.0, 503.0 + 50)) is None
+    assert o.find(view(draw(x, 500, hidden=hid), hid), t + 1.0, C, None) is None
+
+
+def test_a_body_that_fits_less_holds_our_place_only_where_we_should_be():
+    """In a pose not seen yet the head fits another pose, 5 to 13 px beside our tag."""
+    for dx, want in ((0, True), (7, False)):
+        o, t, x = known()
+        for i in range(12):                                # we stand
+            o.exact(t, tag_at(x, 500), C, (x + 5.0, 503.0))
+            t += 1 / 30
+        hid = grass(0, 498, W, 700)
+        got = o.find(view(draw(x, 500, _worn(0.89), dx, hidden=hid), hid), t, C, (x + 5.0, 503.0))
+        assert (got is not None) == want and (not want or ours(got) == (x, 500)), (dx, got, o.last)
 
 
 def test_the_visible_tag_is_found_again_by_the_minimaps_dot_alone():
@@ -329,17 +364,17 @@ def test_the_pixels_beside_what_hides_us_say_nothing():
 
 def test_the_body_alone_does_not_creep_away_from_the_tags_last_place():
     """Throwing in the grass the body stands beside its tag, and each pose some px further: 10 px from the last answer each time went 20 px off
-    (the Swamp, 1147.2 s). The body alone is tied to where the TAG last was, and moved."""
+    (the Swamp, 1147.2 s). A body that does not fit for certain is tied to where the TAG last was, and moved."""
     o, t, x = known()
     for i in range(12):                                    # we stand still, the tag read whole
         o.exact(t, tag_at(x, 500), C, (x + 5.0, 503.0))
         t += 1 / 30
     hid, got = grass(0, 498, W, 700), []
-    for i in range(12):                                    # the tag hidden, the body creeping to one side, 4 px a look
-        z = o.find(view(draw(x + 4 * i, 500, hidden=hid), hid), t, C, (x + 5.0, 503.0))
+    for i in range(24):                                    # the tag hidden, the body creeping to one side, 2 px a look
+        z = o.find(view(draw(x + 2 * i, 500, _worn(0.89), hidden=hid), hid), t, C, (x + 5.0, 503.0))
         got.append(ours(z))
         t += 1 / 30
-    assert got[0] == (x, 500) and got[1] == (x + 4, 500)
+    assert got[0] == (x, 500) and got[1] == (x + 2, 500)
     assert all(g is None or abs(g[0] - x) <= o.c.near_px for g in got) and got[-1] is None
 
 
@@ -384,3 +419,122 @@ def test_an_error_on_the_learning_thread_is_not_lost():
             pass
         with pytest.raises(ZeroDivisionError):
             o.learn(view(draw(300, 500)), 0.0, tag_at(300, 500), C, run=ex.submit)
+
+
+# ---- what we look like is kept from one Perceiver to the next
+
+def test_what_we_look_like_is_kept_for_the_next_run_and_nothing_of_the_last_one():
+    """Every hunt's start and end and every map makes a new Perceiver: until 2026-12-26 each had never seen us before, and in the Swamp's grass right
+    after a start our body was no help (the user's live test, 57 % of the looks)."""
+    a, t, x = known()
+    o = Ourselves(PIC, FLOORS, "cpu", Hidden(), looks=a.looks)
+    assert o.pictures is a.pictures and o.law is a.law and not o.path and not o.told and o.layer is None
+    hid = grass(0, 498, W, 700)                            # a new clock, another place; one look with the tag, then the grass
+    o.exact(0.0, tag_at(700, 500), C, (705.0, 503.0))
+    got = o.find(view(draw(700, 500, hidden=hid), hid), 0.03, C, (705.0, 503.0))
+    assert ours(got) == (700, 500) and got[5] == "body"
+    assert Ourselves(PIC, FLOORS, "cpu", Hidden()).pictures.all == []        # a replay, a test: from nothing
+
+
+def test_the_dots_usual_offset_is_kept_too():
+    a, *_ = known()
+    o = Ourselves(PIC, FLOORS, "cpu", Hidden(), looks=a.looks)
+    assert o.by_dot((705.0, 503.0)) == (700, 500)
+
+
+def test_the_last_runs_learning_ends_before_the_next_one_begins():
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    pic, go = PIC.copy(), threading.Event()
+    k = kept(pic, Hidden())
+    with ThreadPoolExecutor(1) as ex:
+        k.job = ex.submit(lambda: go.wait(5) and k.pictures.all.append("the last one"))
+        threading.Timer(0.1, go.set).start()
+        assert kept(pic.copy(), Hidden()) is k and k.pictures.all == ["the last one"] and k.job is None
+        k.job = ex.submit(lambda: 1 / 0)                   # an error in it: they are not to be trusted
+        assert kept(pic, Hidden()) is not k
+    assert kept(LETTERS, Hidden()) is not kept(pic, Hidden())                # another character's
+    k = kept(pic, Hidden())
+    forget(k)
+    assert kept(pic, Hidden()) is not k
+
+
+def test_a_new_runs_clock_starts_again_and_learning_goes_on():
+    a, t, _ = known()
+    p = a.pictures
+    n, was = p.n, [q.hits for q in p.all]
+    o = Ourselves(PIC, FLOORS, "cpu", Hidden(), looks=a.looks)
+    for i in range(6):
+        o.learn(view(draw(300 + 40 * i, 500)), 0.2 * i, tag_at(300 + 40 * i, 500), C)
+        o.learn(view(draw(300 + 40 * i, 500, OTHER)), 0.2 * i + 0.1, tag_at(300 + 40 * i, 500), C)
+    assert p.n == n + 12 and p.all[0].hits > was[0] and sum(q.good for q in p.all) == 2
+
+
+def test_next_to_nothing_of_our_tag_is_not_our_place_a_letter_further():
+    """Between the blades of thick grass a tenth of our tag shows, and it fits the picture a letter or two beside its place as well, with the tag's own
+    values: such a strip held us 8 to 18 px off, for seconds."""
+    o, t, x = known()
+    for i in range(12):                                    # we stand
+        o.exact(t, tag_at(x, 500), C, (x + 5.0, 503.0))
+        t += 1 / 30
+    was, wrong, right = o.path.copy(), [], 0
+    for seed in range(60):
+        r = np.random.default_rng(seed)
+        hid = grass(0, 380, W, 700)                        # ... nothing of the body, and three gaps in the grass over the tag
+        for _ in range(3):
+            gx, gy = x + int(r.integers(-26, 20)), 500 + int(r.integers(0, 12))
+            hid[gy:gy + 5, gx:gx + 9] = False
+        got = o.find(view(draw(x, 500, body=None, hidden=hid), hid), t, C, (x + 5.0, 503.0))
+        o.path = was.copy()
+        if got is not None:
+            right += abs(ours(got)[0] - x) <= 2
+            wrong += [(seed, ours(got)[0] - x, o.last)] if abs(ours(got)[0] - x) > 4 else []
+    assert not wrong and right, (len(wrong), right, wrong[:3])
+
+
+def test_a_certain_place_is_held_while_the_body_fits_there_and_the_dot_is_near():
+    """We stand and throw in the grass: between the poses that fit for certain are some that do not."""
+    o, t, x = known()
+    hid = grass(0, 498, W, 700)
+    look = lambda at, body, t, dot=None: ours(o.find(view(draw(at, 500, body, hidden=hid), hid), t, C, dot or (at + 5.0, 503.0)))   # noqa: E731
+    x += 30
+    assert look(x, _worn(0.89), t + 5) is None             # nothing certain here yet
+    assert look(x, STAND, t + 6) == (x, 500)
+    assert look(x, _worn(0.89), t + 8) == (x, 500)         # our motion long unknown
+    assert look(x + 7, _worn(0.89), t + 10) is None        # not there: another pose's head, or we moved on
+    assert look(x, _worn(0.89), t + 12, (x + 5.0 + 26, 503.0)) is None                       # the dot has left
+
+
+def test_two_places_that_fit_nearly_as_well_are_no_certain_one():
+    o, t, x = known()
+    f = draw(x, 500)
+    f[430:500, x + 22:x + 62] = STAND                      # (a player who wears the same, beside us)
+    hid = grass(0, 498, W, 700)
+    f[hid] = GRASS[hid]
+    assert o.find(view(f, hid), t + 1.0, C, (x + 15 + 5.0, 503.0)) is None
+    assert [q[2] >= o.c.sure for q in o.last["body"]][:2] == [True, True]
+
+
+def test_the_rim_of_what_hides_us_says_nothing():
+    """A blade's rim is mixed with us: it shows neither the blade as drawn nor us (the body's share in the grass 0.90 -> 0.92, in the open 0.92)."""
+    hid = grass(400, 480, 420, 520)
+    f = draw(430, 500, hidden=hid)
+    f[480:520, 419] = 128                                  # the last column of the blade, mixed
+    f[490:500, 404:414] = 20                               # and something in front of its middle, or our layer is wrong: that is seen
+    fl = view(f, hid).cut(380, 485, 60, 20, LAYER)[2]
+    assert (fl[:, 39:41] & 10 > 0).all() and not (fl[8:12, 27:31] & 10).any()
+    assert not (fl[:, 40] & 2).any()                       # (the tag is asked there: its letters are few)
+
+
+def test_a_strip_of_the_pets_tag_is_not_ours_when_the_body_told_our_motion():
+    """We fall behind the hotkey bar, the body last seen 0.2 s ago; the pet beside us, a few rows of its tag above the bar (the Swamp, 367.0 s)."""
+    for name in ("Beepers", "Beeqorz", "Boopenz", "Bccperz"):
+        o, t, x = known()
+        for i in range(12):
+            o.exact(t, tag_at(x, 500), C, (x + 5.0, 503.0))
+            t += 1 / 30
+        t, ui, z = t + 0.17, np.ones((H, W), np.uint8), _tag(name)
+        ui[506:] = 0
+        f, q = draw(600, 700, body=None, tag=False), (slice(500, 517), slice(x + 25 - 28, x + 25 + 28))
+        f[q] = np.where(z > 120, 250, (0.37 * SCENE[q]).round()).astype(np.uint8)
+        assert o.find(view(f, ui=ui), t, C, (x + 5.0, 503.0)) is None, (name, o.last)

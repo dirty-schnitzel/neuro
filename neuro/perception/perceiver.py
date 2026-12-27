@@ -151,8 +151,9 @@ class Perceiver:
                 self.clouds = self._new_clouds(kit)
             self.fitter = kit.fitter
             if cfg.hidden.on:
-                from .ourselves import Ourselves
-                self.ourselves = Ourselves(self_template, kit.fitter.fh, self.dev, cfg.hidden)
+                from .ourselves import Ourselves, kept
+                self.ourselves = Ourselves(self_template, kit.fitter.fh, self.dev, cfg.hidden,
+                                           kept(self_template, cfg.hidden) if cfg.hidden.keep else None)
             if kit.drops is not None:                   # drops (PLAN-loot.md, in shadow): this map's footholds and
                 self.drops = kit.drops                  # front planes
                 self.drops.set_map(kit.map_id, kit.scene)
@@ -520,6 +521,8 @@ class Perceiver:
             import traceback
             print(f"our place without the whole name tag: stopped ({type(e).__name__}: {e}); the hunt goes on without it", file=sys.stderr)
             traceback.print_exc(file=sys.stderr)
+            from .ourselves import forget
+            forget(getattr(self.ourselves, "looks", None))
             self.ourselves = None
             return None
 

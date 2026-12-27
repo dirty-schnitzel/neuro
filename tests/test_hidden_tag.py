@@ -149,3 +149,19 @@ def test_nothing_of_us_seen_the_next_look_goes_to_the_minimaps_place(rig):
     assert abs(per.me_near[0] - x) <= 40 and abs(per.me_near[1] - y) <= 60
     o = per.observe(frames[5], 20 + 6 / 30, keys=[])
     assert per.facts.tag is not None and per.me_src == "tag"
+
+
+def test_the_next_perceiver_knows_what_we_look_like(rig):
+    from neuro.config import Config
+    from neuro.perception.perceiver import Perceiver
+    per, _ = rig
+    cfg, tag = Config(), per.tpl.copy()
+    tag[0, 0] ^= 1                                                         # (nobody else's in this process)
+    a, b = (Perceiver(cfg, tag, per.kit, locator=per.locator) for _ in range(2))
+    assert a.ourselves is not b.ourselves and a.ourselves.pictures is b.ourselves.pictures
+    cfg.hidden.keep = False
+    assert Perceiver(cfg, tag, per.kit, locator=per.locator).ourselves.pictures is not a.ourselves.pictures
+    cfg.hidden.keep = True
+    a._own(lambda: 1 / 0)                                                  # an error in it: the next one starts from nothing
+    assert Perceiver(cfg, tag, per.kit, locator=per.locator).ourselves.pictures is not b.ourselves.pictures
+    assert per.ourselves.pictures is not b.ourselves.pictures and not per.cfg.hidden.keep       # a replay's

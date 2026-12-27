@@ -4,7 +4,7 @@ selfpos.py reads the whole tag, exactly, or not at all. Grass, a ladder's top, a
 player over the tag: it read nothing, and the bot did not know where it was (67 s on a ladder). The scene model says of every pixel what
 the map draws there, and what it draws in FRONT of us: so the hidden pixels are known, and only the others are asked.
 
-    o = Ourselves(tag picture, floors, dev, cfg.hidden)
+    o = Ourselves(tag picture, floors, dev, cfg.hidden, looks=kept(tag picture, cfg.hidden))
     o.exact(t, tag, C, dot)                 every look whose tag was read whole: our motion, our layer, the dot's usual offset
     if o.due(t, tag): o.learn(view, t, tag, C)      ... now and then what we look like is learned from it (on a thread: `run`)
     o.find(view, t, C, dot)                 the tag not read -> (x, y, w, h, score, how) of the whole tag on the screen, or None
@@ -14,21 +14,28 @@ WHAT WE LOOK LIKE is learned ONLY from looks whose tag was read whole, never fro
              counts once it was seen again from another place or after another picture; what did not agree (the pet beside us, a mob, a
              number) falls out of it.
   TagLaw     how the tag is drawn: its box lets the scenery through, its letters do not: grey = c + b x the scene behind it, per pixel.
+  Looks      the two together, KEPT in the process' memory for the next Ourselves (`kept`): a Perceiver is made anew at every hunt's start and
+             end and on every map. Our place, motion and layer are not: they are one run's. Without `looks` (a replay, a test): from nothing.
 ONE PIXEL of such a picture put at a place is INFORMATIVE where the picture and the scene differ; of those SEEN = the frame shows the
 picture, ABSENT = it shows the scene. HIDDEN pixels do not count: the frame shows scenery of a layer above ours there, or it is UI.
 
 THE RULE (`_decide`), in this order:
   "tag"    the visible part of the tag correlates with the tag's picture by `r_sure`; or by `r_alone`, or less of it visible (`visible` at least),
            when its pixels also have the values the tag's law gives them (`law`): a strip of something else can be LIKE the tag, not equal to
-           it. Wherever in the window it is. Our motion not known: a strip that shows under `cold` of the letters is no place at all - the
-           first rows of the pet's tag ARE equal to ours.
+           it. Wherever in the window it is. But a strip under `few` (a share of the letters; or one of the tag, `near_px` beside our motion) is a
+           place only right where our motion puts us (`few_px`): between two blades of grass ours fits a letter or two further as well (8 to 18 px), and
+           the first rows of the pet's tag ARE equal to ours.
   "both"   the body fits (`share` of its informative pixels seen) and the visible part of the tag, asked THERE, agrees by `r_both` (a small
-           part: with the tag's values)
-  "body"   the body alone, only where our own motion puts us (`near_px`), sideways no farther from the last place the TAG gave (`_tied`), and
-           only where the tag CAN be hidden: under `visible` of it could be seen, or something that moves is over it (`bare`: next to
-           nothing of its box shows the bare scenery).
+           part: with the tag's values; `few` of it at least)
+  "body"   the body alone, only where the tag CAN be hidden: under `visible` of it could be seen, or something that moves is over it (`bare`:
+           next to nothing of its box shows the bare scenery), and only
+             where our own motion puts us (`loose_px`; `near_px` when it fits for certain), sideways no farther from the last place the TAG gave (`_tied`); or
+             near the minimap's dot (`dot_near`), our motion known or not, when it fits for CERTAIN: `sure` of it, and no other place nearly as
+             well; or where we were for certain last (`held`), for as long as that is near the dot.
 A body alone proves little more: in a throw it stands up to 25 px beside its tag, and the same head and robe are in other poses without that
-(2-5 % of the best fits were more than 10 px off, sure as they looked). A wrong place is worse than none: then None.
+(a pose not learned yet fits another one, mostly 5 to 13 px off). Of 8,348 looks with 92 % of the tag and 60 % of the body behind grass, best
+fits near the dot: 12 % of those with a share of 0.8 to 0.95 were over 10 px off, 0.3 % of the certain ones. A wrong place is worse than none:
+then None.
 
 THE WINDOW: from our last place to where our motion of the last looks puts us (a floor may have stopped us since); not known for `track_s`:
 around the minimap's dot (its place is up to 25 px off, 50 in a fall). A place far from the dot is refused.
@@ -45,13 +52,14 @@ from ..config import Hidden
 from .selfpos import SIGMA
 
 GRAY = (0.114, 0.587, 0.299)                            # BGR -> grey, cv2's weights
-KNOWN, HIDDEN, SHOWS = 1, 2, 4                          # a pixel: known scenery / nothing of us can be seen there / the frame shows the scene
+KNOWN, HIDDEN, SHOWS, RIM = 1, 2, 4, 8                  # a pixel: known scenery / nothing of us can be seen there / the frame shows the scene /
+                                                        # the rim of what hides us, mixed with us: the body is not asked there
 PLAY = (1366, 700)                                      # the play area: the scene model's part of the screen
 
 
 class View:
     """This look as Ourselves needs it: `cut(x, y, w, h, layer)` -> (I, E, flags) of a rectangle of the screen, float32 / float32 / uint8 arrays
-    (h, w): the grey frame, the grey expected scene, KNOWN | HIDDEN | SHOWS; what lies off the play area is hidden. One transfer from the GPU."""
+    (h, w): the grey frame, the grey expected scene, KNOWN | HIDDEN | SHOWS | RIM; what lies off the play area is hidden. One transfer from the GPU."""
 
     def __init__(self, gray, frame, exp, known, scene_bgr, tol, ui, scene, C, valid=None):
         """`gray` (h, w) uint8 on the CPU; `frame` and its expected picture `exp` in one colour space (BGR or the card's), `known`: on the
@@ -83,10 +91,14 @@ class View:
         e, b = torch.stack([g.round_().clamp_(0, 255).to(torch.uint8), bits]).cpu().numpy()
         here = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x))
         E[here], I[here] = e, self.gray[on]
-        hid = (b & (FRONT | SHOWS) == FRONT | SHOWS) | (self.ui[on] == 0)
+        hid = (b & (FRONT | SHOWS) == FRONT | SHOWS).astype(np.uint8)
+        # (a front pixel that shows something else, farther from it, may be us: had we the wrong layer. And the tag's letters are few: it is asked
+        # on the rim too, or a strip of it fits a letter further)
+        rim = (b & FRONT > 0) & cv2.dilate(hid, np.ones((3, 3), np.uint8))
+        hid |= self.ui[on] == 0
         # beside what hides us a pixel is a mix of both (the card's sharpening along the row, a blade's soft edge): it says nothing either
-        hid = cv2.dilate(hid.astype(np.uint8), np.ones((1, 3), np.uint8))
-        fl[here] = b & (KNOWN | SHOWS) | hid * np.uint8(HIDDEN)
+        side = np.ones((1, 3), np.uint8)
+        fl[here] = b & (KNOWN | SHOWS) | cv2.dilate(hid, side) * np.uint8(HIDDEN) | cv2.dilate(rim, side) * np.uint8(RIM)
         return I, E, fl
 
 
@@ -114,10 +126,10 @@ class TagLaw:
 
 
 class _Picture:
-    __slots__ = ("m", "v", "t0", "t", "at", "hits", "good", "few")
+    __slots__ = ("m", "v", "t0", "t", "n", "at", "hits", "good", "few")
 
-    def __init__(self, t, at, m, v):
-        self.m, self.v, self.t0, self.t, self.at = m, v, t, t, at
+    def __init__(self, t, n, at, m, v):
+        self.m, self.v, self.t0, self.t, self.n, self.at = m, v, t, t, n, at       # `n`: the look it was seen on last
         self.hits, self.good, self.few = 0, False, None
 
     def sample(self, n=200):
@@ -133,14 +145,14 @@ class Pictures:
 
     def __init__(self, cfg: Hidden):
         self.c, (self.W, self.H) = cfg, cfg.body
-        self.all, self.now = [], None
+        self.all, self.now, self.n = [], None, 0          # `n`: the looks learned from
         self.version = 0                                 # changes with the good ones
         self.packed = (-1, None)
 
     def learn(self, I, E, fl, t, at) -> None:
         """One exact look's window; `at`: our place on the map."""
         c, H, X = self.c, self.H, self.W // 2
-        vis, known = (fl & (KNOWN | HIDDEN)) == KNOWN, fl & KNOWN > 0
+        vis, known = (fl & (KNOWN | HIDDEN | RIM)) == KNOWN, fl & KNOWN > 0
         mid = (slice(H - 70, H), slice(X - 22, X + 22))
         if (fl[mid] & HIDDEN > 0).mean() > 0.08 or known[mid].mean() < 0.9:
             return                                       # partly hidden ourselves
@@ -152,6 +164,7 @@ class Pictures:
         if n.max() < 0.6 * core.size:
             return
         m = lab == int(n.argmax())
+        self.n += 1
         best, Ir, Er, vr = None, I.ravel(), E.ravel(), vis.ravel()
         rough = np.zeros(len(self.all))
         for k, p in enumerate(self.all):                 # a sample of every picture's pixels, then the best three with all
@@ -167,7 +180,7 @@ class Pictures:
                 best = (fits, covers, p, same | ~inf)
         if best is not None and best[0] >= c.same[0] and best[1] >= c.same[1]:
             p = best[2]
-            anew = max(abs(at[0] - p.at[0]), abs(at[1] - p.at[1])) > 8 or self.now is not p and t - p.t > 0.3
+            anew = max(abs(at[0] - p.at[0]), abs(at[1] - p.at[1])) > 8 or self.now is not p and abs(t - p.t) > 0.3
             if anew:
                 if p.hits < 6:                           # what did not agree is not ours
                     p.m = p.m & best[3]
@@ -177,12 +190,12 @@ class Pictures:
                 if p.hits >= 2 and not p.good:
                     p.good = True
                     self.version += 1
-            p.t, self.now = t, p
+            p.t, p.n, self.now = t, self.n, p
             return
-        p = self.now = _Picture(t, at, m, I.copy())
+        p = self.now = _Picture(t, self.n, at, m, I.copy())
         self.all.append(p)
         if len(self.all) > c.pictures:
-            old = min(self.all, key=lambda q: (min(q.hits, 3), q.t))
+            old = min(self.all, key=lambda q: (min(q.hits, 3), q.n))
             self.all.remove(old)
             self.version += old.good
 
@@ -208,32 +221,79 @@ class Pictures:
         return self.packed[1]
 
 
+class Looks:
+    """What we look like, whatever the map and the run: `pictures`, `law`, the minimap's dot against our tag (`off`), and the learning that runs
+    on a thread (`job`: a future)."""
+
+    def __init__(self, cfg: Hidden, w: int, h: int):
+        self.pictures, self.law, self.off, self.job = Pictures(cfg), TagLaw(w, h), None, None
+
+    def ready(self) -> bool:
+        """The last learning has ended, and well: another Ourselves may go on with these."""
+        try:
+            if self.job is not None and not self.job.cancelled():
+                self.job.result(timeout=1.0)
+        except Exception:                                # noqa: BLE001 (an error in it: said where it was learned)
+            return False
+        self.job = None
+        return True
+
+
+_kept: dict[bytes, Looks] = {}                           # this process' characters, each by its tag's picture
+
+
+def kept(tag_picture, cfg: Hidden) -> Looks:
+    """The looks of this tag's character as the process knows them so far. A Perceiver is made anew at every hunt's start and end and on every map:
+    without this each began as if it had never seen us."""
+    key = repr(tag_picture.shape).encode() + tag_picture.tobytes()
+    if key not in _kept or not _kept[key].ready():
+        _kept[key] = Looks(cfg, tag_picture.shape[1], tag_picture.shape[0])
+    return _kept[key]
+
+
+def forget(looks: Looks) -> None:
+    """(an error came out of them)"""
+    for k in [k for k, v in _kept.items() if v is looks]:
+        del _kept[k]
+
+
 class Ourselves:
-    def __init__(self, tag_picture, floors, dev, cfg: Hidden | None = None):
+    def __init__(self, tag_picture, floors, dev, cfg: Hidden | None = None, looks: Looks | None = None):
         """`tag_picture`: our tag's grey picture (selfpos.find_self's template); `floors` (n, 5): the map's footholds x1, y1, x2, y2 (x1 < x2), layer
-        (fit.Fitter.fh); `dev`: the torch device of the body's search."""
+        (fit.Fitter.fh); `dev`: the torch device of the body's search; `looks`: what is known of us already (`kept`), None: nothing."""
         self.c, self.dev = cfg or Hidden(), dev
         t = tag_picture.astype(np.float32)
         self.h, self.w = t.shape
         self.letters = t > (np.percentile(t, 5) + np.percentile(t, 99.5)) / 2
         self.t = t - cv2.GaussianBlur(t, (0, 0), SIGMA)
         self.t2 = self.t * self.t
-        self.law, self.pictures = TagLaw(self.w, self.h), Pictures(self.c)
+        self.looks = k = looks or Looks(self.c, self.w, self.h)
+        self.law, self.pictures = k.law, k.pictures
         self.floors = np.asarray(floors, float).reshape(-1, 5)
         self.path = deque()                              # (t, x, y) map px of our tag's middle top, the last `track_s`
         self.told = deque()                              # (t, x) of it where the TAG told the place (read whole, "tag", "both"): the last 0.12 s of them
-        self.off = deque(maxlen=31)                      # the minimap's place - ours
+        self.held = None                                 # (x, y) of the last place that was certain: the tag's, or the body's that fits for certain
+        self.off = deque([] if k.off is None else [k.off], maxlen=31)     # the minimap's place - ours
         self.layer = self._on = None                     # our layer; the floor's layer under our feet on the last look
         self.next_t = self.learned_t = -1e9              # the next look to learn from, the last one
-        self.job = None                                  # the learning that runs on a thread
         self.up = (None, None)                           # the pictures on the device: (their arrays, tensors)
         self.last = None                                 # what the last `find` saw: for a tool
+
+    @property
+    def job(self):
+        """The learning that runs on a thread (a future), None: none."""
+        return self.looks.job
+
+    @job.setter
+    def job(self, v):
+        self.looks.job = v
 
     # ---- the looks whose tag was read whole
     def exact(self, t, tag, C, dot=None) -> None:
         x, y = tag[0] + tag[2] // 2 + C[0], tag[1] + C[1]
         if dot is not None:
             self.off.append((dot[0] - x, dot[1] - y))
+            self.looks.off = tuple(np.median(self.off, axis=0))
         self._moved(t, x, y)
 
     def due(self, t, tag) -> bool:
@@ -265,6 +325,7 @@ class Ourselves:
     # ---- our motion, our layer
     def _moved(self, t, x, y, by_tag=True):
         if by_tag:
+            self.held = x, y
             q = self.told
             while q and not 0 < t - q[0][0] <= 0.12:
                 q.popleft()
@@ -338,7 +399,7 @@ class Ourselves:
             mid = (want[0] + x1) / 2, (want[1] + y1) / 2
             rx, ry = (int(a + b * (t - t1) + d) for a, b, d in zip(c.track_px, c.track_v, half))
         elif near is not None:
-            mid, (rx, ry) = near, c.lost_px
+            mid, (rx, ry), half = near, c.lost_px, None
         else:
             self.last = None
             return None
@@ -351,24 +412,26 @@ class Ourselves:
         k = int(np.argmax(r))
         j, i = divmod(k, r.shape[1])                     # the place: (L - rx + i, T - ry + j) inside the cut
         ans = None
-        self.last = {"r": float(r[j, i]), "visible": float(n[j, i]), "body": None}
+        self.last = {"r": float(r[j, i]), "visible": float(n[j, i]), "body": None, "cut": (cx - L + C[0], cy - T + C[1])}
         if r[j, i] >= c.r_sure[0] and n[j, i] >= c.r_sure[1] or r[j, i] >= c.r_alone and self._equal(I, E, fl, L - rx + i, T - ry + j):
-            if want is None:
-                q = (slice(T - ry + j, T - ry + j + self.h), slice(L - rx + i - self.w // 2, L - rx + i - self.w // 2 + self.w))
-                self.last["letters"] = float((self.letters & (fl[q] & HIDDEN == 0)).sum() / self.letters.sum())
-                if self.last["letters"] < c.cold:
-                    return None                          # some tag's edge: ours or the pet's
-            ans = (L - rx + i, T - ry + j, float(r[j, i]), "tag")
-        elif self.pictures.packed[1] is not None and self.law.n >= 5:
+            self.last["letters"] = self._letters(fl, L - rx + i, T - ry + j)
+            at = cx - rx + i + C[0], cy - ry + j + C[1]
+            enough = self.last["letters"] >= c.few[0] or want is not None and n[j, i] >= c.few[1] and abs(i - rx) - half[0] <= c.near_px
+            if enough or want is not None and min(max(abs(at[0] - q[0]), abs(at[1] - q[1])) for q in (want, self.path[-1][1:])) <= c.few_px:
+                ans = (L - rx + i, T - ry + j, float(r[j, i]), "tag")            # (else some tag's edge: ours a letter further, or the pet's)
+        if ans is None and self.pictures.packed[1] is not None and self.law.n >= 5:
             tied = None if want is None else self._tied(t)
             ans = self._body(I, E, fl, L, T, rx, ry, r, n, None if tied is None else half,
-                             None if tied is None else tuple(q - C[0] - cx + L for q in tied))
+                             None if tied is None else tuple(q - C[0] - cx + L for q in tied),
+                             *(None if q is None else (q[0] - C[0] - cx + L, q[1] - C[1] - cy + T) for q in (near, self.held)))
         if ans is None:
             return None
         x, y = ans[0] + cx - L, ans[1] + cy - T            # on the screen
         if near is not None and (abs(x + C[0] - near[0]) > c.dot_px[0] or abs(y + C[1] - near[1]) > c.dot_px[1]):
             return None
-        self._moved(t, x + C[0], y + C[1], ans[3] != "body")
+        self._moved(t, x + C[0], y + C[1], ans[3] == "both" or ans[3] == "tag" and enough)
+        if ans[3] == "body" and self.last["sure"]:
+            self.held = x + C[0], y + C[1]
         return x - self.w // 2, y, self.w, self.h, ans[2], ans[3]
 
     def _visible(self, I, fl, x0, y0, nx, ny):
@@ -392,9 +455,10 @@ class Ourselves:
         r[(va < 9) | (n < self.c.visible * w * h)] = -1  # flat (selfpos.MIN_STD), or next to nothing of it
         return r, n / (w * h)
 
-    def _body(self, I, E, fl, L, T, rx, ry, r, n, half, tied):
+    def _body(self, I, E, fl, L, T, rx, ry, r, n, half, tied, dot, held):
         """The body's best places in the window, each with what the tag says there -> (x, y, score, how) inside the cut, or None. (L, T): the
-        window's middle; `half`: how far from it along x, y our motion's places reach (None: our motion is not known); `tied`: `_tied` there."""
+        window's middle; `half`: how far from it along x, y our motion's places reach (None: our motion is not known); `tied`: `_tied`, `dot`,
+        `held`: the minimap's place, our last certain one there."""
         import torch
         c, dev = self.c, self.dev
         if self.up[0] is not self.pictures.packed[1]:
@@ -402,7 +466,7 @@ class Ourselves:
             self.up = (a, [torch.from_numpy(z).to(dev) for z in (few, full, count)])
         few, full, count = self.up[1]
         W = I.shape[1]
-        use = ((fl & (KNOWN | HIDDEN)) == KNOWN).astype(np.int32)
+        use = ((fl & (KNOWN | HIDDEN | RIM)) == KNOWN).astype(np.int32)
         one = I.astype(np.int32) | E.astype(np.int32) << 8 | use << 16 | (fl & SHOWS > 0).astype(np.int32) << 17
         pix = torch.from_numpy(one.ravel()).to(dev)
 
@@ -448,11 +512,14 @@ class Ourselves:
             inf, seen, _ = (int(q[i, k]) for q in got)
             cand.append((float(s[i, k]), int(a[i, 1] + ax[k]), int(a[i, 2] + ay[k]), seen / max(1, inf), seen))
         cand.sort(reverse=True)
-        return self._decide(I, E, fl, cand, (L, T), (rx, ry), r, n, half, tied)
+        return self._decide(I, E, fl, cand, (L, T), (rx, ry), r, n, half, tied, dot, held)
 
-    def _decide(self, I, E, fl, cand, mid, reach, r, n, half, tied):
+    def _decide(self, I, E, fl, cand, mid, reach, r, n, half, tied, dot, held):
         """The rule's "both" and "body" (the module's docstring). `cand`: [(score, x, y, share, seen pixels)], the best first."""
         c, x0, y0 = self.c, mid[0] - reach[0], mid[1] - reach[1]
+        by_dot = lambda x, y: dot is not None and abs(x - dot[0]) <= c.dot_near[0] and abs(y - dot[1]) <= c.dot_near[1]             # noqa: E731
+        if held is not None and not by_dot(*held):
+            held = None                                  # we have left it
         both, alone, said = [], [], []
         for s, x, y, share, seen in cand:
             if share < c.share or seen < c.seen or s < 0.75 * cand[0][0]:
@@ -464,21 +531,30 @@ class Ourselves:
             off = None if half is None else round(max(abs(x - mid[0]) - half[0], abs(y - mid[1]) - half[1], 0), 1)
             said.append((x, y, round(share, 2), seen, round(rr, 2), round(vis, 2), off))
             bx, by = q[1].start + int(k[1]) + x0, q[0].start + int(k[0]) + y0
-            if rr >= c.r_both and vis >= c.visible and (vis >= c.r_sure[1] or self._equal(I, E, fl, bx, by)):
+            if rr >= c.r_both and vis >= c.few[1] and (vis >= c.r_sure[1] or self._equal(I, E, fl, bx, by)):
                 both.append((rr, bx, by))
-            elif half is not None:
-                d = max(abs(x - mid[0]) - half[0], abs(y - mid[1]) - half[1], 0)
-                if d <= c.near_px and tied[0] <= x <= tied[1] and (vis < c.visible or not self._bare(I, E, fl, x, y)):
-                    alone.append((s, d, x, y, share))
+            else:
+                dx, dy = (max(abs(p - q) - h, 0) for p, q, h in zip((x, y), mid, half or (0, 0)))
+                d = max(dx, dy)
+                sure = share >= c.sure and not any(q[0] >= c.sure * s and max(abs(q[1] - x), abs(q[2] - y)) > 4 for q in cand)
+                here = half is not None and (d <= c.near_px if sure else dx <= c.loose_px[0] and dy <= c.loose_px[1]) and tied[0] <= x <= tied[1] or \
+                    sure and by_dot(x, y) or held is not None and max(abs(x - held[0]), abs(y - held[1])) <= c.loose_px[0]
+                if here and (vis < c.visible or not self._bare(I, E, fl, x, y)):
+                    alone.append((s, d, x, y, share, sure))
         self.last["body"] = said
         if both:
             rr, x, y = max(both)
             return x, y, rr, "both"
         if alone:
             top = max(alone)[0]                          # nearly equal fits (only the head shows): the one our motion says
-            _, _, x, y, share = min((a for a in alone if a[0] >= 0.9 * top), key=lambda a: (a[1], -a[0]))
+            _, _, x, y, share, self.last["sure"] = min((a for a in alone if a[0] >= 0.9 * top), key=lambda a: (a[1], -a[0]))
             return x, y, share, "body"
         return None
+
+    def _letters(self, fl, x, y) -> float:
+        """The share of the tag's letters that can be seen, its middle top at (x, y) of the cut."""
+        q = fl[y:y + self.h, x - self.w // 2:x - self.w // 2 + self.w]
+        return float((self.letters & (q & HIDDEN == 0)).sum() / self.letters.sum())
 
     def _values(self, I, E, fl, x, y):
         """The tag's middle top at (x, y) of the cut -> its visible pixels that say something, those with the values of the tag's law, those that
