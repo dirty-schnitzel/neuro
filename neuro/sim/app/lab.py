@@ -163,7 +163,7 @@ class Lab:
             with open(f, "rb") as h:
                 h.seek(was if size > was else 0)
                 n = (n if size > was else 0) + h.read().count(b"\n")
-            self._lines[name] = size, n
+                self._lines[name] = h.tell(), n         # (to where it was read: a line may have come after `size`)
         return n
 
     def look(self) -> Going | None:

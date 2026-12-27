@@ -196,3 +196,23 @@ def test_each_setting_has_its_own_dots_in_the_chart(tmp_path):
         px = im.convert("RGB").crop((510, 60, 980, 180))
         at = {c: [x for x in range(px.width) for y in range(px.height) if px.getpixel((x, y)) == c] for c in chart.SIDES}
     assert at[chart.SIDES[0]] and at[chart.SIDES[1]] and max(at[chart.SIDES[0]]) + 100 < min(at[chart.SIDES[1]])
+
+
+def test_a_run_written_while_the_runs_are_counted_counts_once(tmp_path, monkeypatch):
+    """A worker's line that comes between the look at the file's size and the reading of it."""
+    lab = Lab(tmp_path / "work" / "sim", workers=2)
+    f = lab.root / "one" / "runs.jsonl"
+    f.parent.mkdir(parents=True)
+    f.write_bytes(b"1\n2\n")
+    was = Path.stat
+
+    def late(self, **kw):
+        q = was(self, **kw)
+        if self == f:
+            with open(f, "ab") as o:
+                o.write(b"3\n")
+        return q
+    monkeypatch.setattr(Path, "stat", late)
+    lab._done("one")
+    monkeypatch.undo()
+    assert lab._done("one") == 3
