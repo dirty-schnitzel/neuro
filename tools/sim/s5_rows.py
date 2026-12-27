@@ -91,7 +91,8 @@ def runs(a) -> None:
 
 
 PER = {"kills an hour": lambda r: r["kills"] / r["seconds"] * 3600, "EXP an hour": lambda r: r["exp"] / r["seconds"] * 3600, "casts a kill": lambda r: r["casts"] / max(1, r["kills"]),
-       "dry casts": lambda r: 1 - r["targets"] / max(1, r["casts"]), "touches a kill": lambda r: r["touches"] / max(1, r["kills"]), "HP lost a minute": lambda r: r["lost"] / r["seconds"] * 60}
+       "dry casts": lambda r: 1 - r["targets"] / max(1, r["casts"]), "touches a kill": lambda r: r["touches"] / max(1, r["kills"]), "hits a minute": lambda r: r["hits"] / r["seconds"] * 60,
+       "HP lost a minute": lambda r: r["lost"] / r["seconds"] * 60}
 
 
 def table(a) -> None:

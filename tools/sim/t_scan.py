@@ -4,7 +4,8 @@
                                                      at the end t/text_<NAME>.json (events, seconds read), t/crops/<NAME>_<t>.jpg the picture round each event 0.15 s after its start
 IT WAITS while a process with "-m neuro play" or "-m neuro serve" runs (looked at every 180 s while waiting, every 45 s while reading), and goes on after the last window done when started again.
 Read: every 3rd frame (0.05 s) of the windows = the frames where a seen mob's standing box is on our feet's x and height (t_hits.py's rule, 12 px to spare), 0.25 s before to 0.45 s after, joined
-under 1 s. The counts are damage_hits_purple.py's / rest_s_purple.py's (purple R > 150, B > 130, G < 90; violet B > R + 30, B - G > 100, B > 150; x +- 90, 40-260 px above our feet).
+under 1 s. A mob is on us with its feet up to 50 px over ours (docs/game_rules.md B1); until PLAN-simulator step 5b only 20 were looked at, and t/text_*.json were read so: the 40 MISSes
+that left out on eight captures are in s5/contacts/more_all.json. The counts are damage_hits_purple.py's / rest_s_purple.py's (purple R > 150, B > 130, G < 90; violet B > R + 30, B - G > 100, B > 150; x +- 90, 40-260 px above our feet).
 An event: the purple count goes to 60 or more after under 40 at most 0.1 s before, its size = the largest count of the next 0.3 s in the crop held where our feet were at its start."""
 import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -21,6 +22,7 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
 cv2.setNumThreads(1)
+BELOW_PX = 50 + 12              # a mob's feet are at most this far over ours: our body's height and 12 px to spare
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(ROOT / "tools" / "brain"), str(ROOT / "tools" / "perc"), str(ROOT)]
@@ -86,7 +88,7 @@ def windows(T, me, mobs):
         for m in mobs[i]:
             if m[5] in LIVE:
                 l, t, r, _ = box(int(m[1]))
-                if m[2] + l - 12 <= x <= m[2] + r + 12 and m[3] + t - 12 <= y <= m[3] + 32:
+                if m[2] + l - 12 <= x <= m[2] + r + 12 and m[3] + t - 12 <= y <= m[3] + BELOW_PX:
                     a, b = float(T[i]) - 0.25, float(T[i]) + 0.45
                     if w and a - w[-1][1] < 1.0:
                         w[-1][1] = b

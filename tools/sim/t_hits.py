@@ -1,6 +1,7 @@
 """T: EVERY HIT ON US AND EVERY MISS OVER US, WITH THE MOB, against the calculated damage and chance (t_lib.py). One thread, no video.
 
-    python tools/sim/t_hits.py [--quiet]     -> t/hits.json (rows), t/damage.json, t/chance.json, t/gaps.json (+ printed)
+    python tools/sim/t_hits.py [--more] [--below 62] [--to DIR]     -> hits.json (rows), damage.json, chance.json, gaps.json (+ printed) in DIR (t/: what step 4 rests on, never written over)
+          --more: with the MISSes read afterwards (s5/contacts/more_all.json: PLAN-simulator step 5b); --below 32: whose the texts were, as step 4 had it
 
 HIT = a fall of the HUD's HP that is no misread and no skill's cost: damage_hits_lib.hits_of (JenkinsJob2, Beeperz on the host, the bot's runs) or rest_s_lib's list (K1-K4, N5: the pet's potion given
   back); H2, STAR, A1, A2: threat_lib.hp_falls' rule here (A1, A2: a fall in the same reading as a potion is wrong, so they are left out of the damage table).
@@ -9,10 +10,11 @@ MISS = an event with no HP fall 0-1.0 s after it and size >= 800 px or violet >=
   A capture read by t_scan.py: MISS from 700 px or violet 460, never under violet 200 = our own critical numbers (looked at: t/sheet_doubt.png); M1, M2, REF have larger numbers: a number = its HP fall, any other violet text of 300 px a MISS
   (t/sheet_M1.png: 18 numbers and 22-23 MISSes by eye); with a pet a clear number (violet 200-460) with no HP fall is a hit of unknown size (t/sheet_A1.png).
 THE MOB = at the text's first frame (-0.10 .. +0.05 s; a hit with no text: 0.55-0.35 s before the HP fall): the seen mobs (live / hit / tentative) whose standing body box holds our feet's x (12 px to
-  spare each side) and whose top .. feet + 20 px holds our feet's y (12 px to spare). All of one kind: that kind. Two kinds: `two`, none: `none` - both left out of the tables by kind and counted."""
+  spare each side) and whose top .. feet + 50 px holds our feet's y (12 px to spare; + 20 px until step 5b). All of one kind: that kind. Two kinds: `two`, none: `none` - both left out of the tables by kind and counted."""
 import os
 for _k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_k] = "1"
+import argparse  # noqa: E402
 import ctypes  # noqa: E402
 import json  # noqa: E402
 import pickle  # noqa: E402
@@ -26,7 +28,7 @@ import numpy as np  # noqa: E402
 import damage_hits_lib as L  # noqa: E402
 import t_lib as TL  # noqa: E402
 from t_regen import Cap  # noqa: E402
-from t_scan import IDS, OUT, filled  # noqa: E402
+from t_scan import BELOW_PX, IDS, OUT, filled  # noqa: E402
 
 U = Path(r"F:\dev\maple-corpus\work\utility-plan")
 L.BOT["bot-d6"] = "damage_d6"
@@ -46,7 +48,7 @@ def box(k):
     return _B[k]
 
 
-def who_on(T, me, mobs, a, b):
+def who_on(T, me, mobs, a, b, below=BELOW_PX):
     kinds = {}
     for i in range(int(np.searchsorted(T, a)), min(len(T), int(np.searchsorted(T, b)) + 1)):
         x, y = me[i]
@@ -56,7 +58,7 @@ def who_on(T, me, mobs, a, b):
             if m[5] not in LIVE:
                 continue
             l, t, r, _ = box(int(m[1]))
-            if m[2] + l - 12 <= x <= m[2] + r + 12 and m[3] + t - 12 <= y <= m[3] + 32:
+            if m[2] + l - 12 <= x <= m[2] + r + 12 and m[3] + t - 12 <= y <= m[3] + below:
                 kinds.setdefault(int(m[1]), set()).add(m[0])
     return kinds
 
@@ -100,11 +102,21 @@ def level_of(s, hmax, i):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--more", action="store_true")
+    ap.add_argument("--below", type=int, default=BELOW_PX)
+    ap.add_argument("--to", type=Path, default=OUT)
+    a = ap.parse_args()
+    below, to = a.below, a.to
+    if (to / "hits.json").exists():
+        sys.exit(f"{to / 'hits.json'} is there already")
+    more = [e for e in json.loads((OUT.parent / "s5" / "contacts" / "more_all.json").read_text(encoding="utf-8")) if e["miss"]] if a.more else []
     rows, gaps, note = [], [], {}
     names = [n for n in list(IDS) + list(L.BOT) if n != "bot-d4" or True]
     for s in names:
         try:
             T, me, mobs, hits, text, hmax, whole = load(s)
+            text = sorted(text + [(e["t"], e["size"], e["violet"]) for e in more if e["s"] == s]) if more else text
         except Exception as e:  # noqa: BLE001
             note[s] = f"not loaded: {e!r}"[:160]
             continue
@@ -115,15 +127,15 @@ def main():
             if k:
                 used[k[-1]] = 1
             a, b = (e[0] - 0.10, e[0] + 0.05) if e else (t - 0.55, t - 0.35)
-            mine.append(dict(s=s, t=float(e[0] if e else t - 0.45), what="hit", size=float(size), text=bool(e), px=e and e[1], violet=e and e[2], kinds=who_on(T, me, mobs, a, b), hud=float(t)))
+            mine.append(dict(s=s, t=float(e[0] if e else t - 0.45), what="hit", size=float(size), text=bool(e), px=e and e[1], violet=e and e[2], kinds=who_on(T, me, mobs, a, b, below), hud=float(t)))
         for j, e in enumerate(text):
             if j in used or any(0 <= t - e[0] <= 1.0 for t, _ in hits):
                 continue
             full = (OUT / f"text_{s}.json").exists()
             if full and s in PET and 200 <= e[2] < 460 and e[1] < 700:      # a clear number with no HP fall of its own: the pet's potion came in the same reading
-                mine.append(dict(s=s, t=float(e[0]), what="hit", size=0.0, text=True, px=e[1], violet=e[2], kinds=who_on(T, me, mobs, e[0] - 0.10, e[0] + 0.05), hud=None))
+                mine.append(dict(s=s, t=float(e[0]), what="hit", size=0.0, text=True, px=e[1], violet=e[2], kinds=who_on(T, me, mobs, e[0] - 0.10, e[0] + 0.05, below), hud=None))
             elif (e[2] >= 200 and (e[1] >= 700 or e[2] >= (300 if s in BIG else 460))) if full else (e[1] >= 800 or (e[2] or 0) >= 500):
-                mine.append(dict(s=s, t=float(e[0]), what="miss", size=0.0, text=True, px=e[1], violet=e[2], kinds=who_on(T, me, mobs, e[0] - 0.10, e[0] + 0.05), hud=None))
+                mine.append(dict(s=s, t=float(e[0]), what="miss", size=0.0, text=True, px=e[1], violet=e[2], kinds=who_on(T, me, mobs, e[0] - 0.10, e[0] + 0.05, below), hud=None))
         mine.sort(key=lambda r: r["t"])
         last = -9
         for r in mine:
@@ -182,7 +194,8 @@ def main():
             if len(g):
                 print(f"  {a} -> {b}: n {len(g)} under 4 s; the least {np.round(g[:8], 2)}; under 1.45 s {sum(g < 1.45)}, 1.45-1.60 {sum((g >= 1.45) & (g < 1.6))}, 1.6-2.0 {sum((g >= 1.6) & (g < 2))}, 2-4 {sum(g >= 2)}")
     for n, v in (("hits", rows), ("damage", D), ("chance", C), ("gaps", gaps), ("sources", note)):
-        (OUT / f"{n}.json").write_text(json.dumps(v, default=float, indent=0), encoding="utf-8")
+        to.mkdir(parents=True, exist_ok=True)
+        (to / f"{n}.json").write_text(json.dumps(v, default=float, indent=0), encoding="utf-8")
 
 
 if __name__ == "__main__":

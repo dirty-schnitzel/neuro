@@ -1,8 +1,12 @@
-"""PLAN-simulator STEP 5b'S GATE (a): the engine's touches against the recorded ones, our body and the mobs held where the tapes had them. Kept replays only: no game, no GPU.
+"""PLAN-simulator STEP 5b'S GATE (a), and what was read again: the engine's touches against the recorded ones, our body and the mobs held where the tapes had them. Kept replays only: no game, no GPU.
 
     python tools/sim/s5_throw.py run [CAPTURE ...] --first N --tag _bN         the windows first, two seeds from N on (three repetitions: 0, 10, 20)
     python tools/sim/s5b_gate.py touches [_b0 _b10 _b20]                       -> simulator-plan/s5b/touches.json: a line a repetition, then the tapes one by one
     python tools/sim/s5b_gate.py kills [_b0:_r0 _b10:_r10 _b20:_r20]           what the rule and the test's own change do to the simulated kills, window by window
+    python tools/sim/t_hits.py --more --to F:/dev/maple-corpus/work/simulator-plan/s5b/hits_more
+                                                                               evidence T's touches with those 40, whose they were looked for 50 px over our feet; then
+    python tools/sim/s5b_gate.py chance                                        the share of the touches that is a hit, step 4's pairs: as step 4 had it, with the 40, and with the hits
+                                                                               whose number was not read, too -> simulator-plan/s5b/chance.json
 
 THE COUNT is docs/plans/simulator/step-5-contacts.md's: the touches at 2-15 s of every window (a window every 5 s, so one counts several times). RECORDED: t/hits.json, and the 40 MISSes read
 after it (s5/contacts/more_all.json). H1 has no texts read: it is not in it.
@@ -77,13 +81,47 @@ def kills(pairs: list) -> None:
                   f"{[(x['t0'], x['seed'], sorted(set(name(x)) ^ set(name(y)))) for x, y in other[:2]]}")
 
 
+def chance() -> dict:
+    """Step 4's gate (b) once more: the touches since the patch, pairs of character and kind with 30 or more of them."""
+    sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
+    import s4_gate as S4
+    from neuro.sim.sheet import Sheet
+    old, new = (json.loads(p.read_text(encoding="utf-8")) for p in (PLAN / "t" / "hits.json", OUT / "hits_more" / "hits.json"))
+    out = {}
+    for name, H, every in (("step 4", old, False), ("with the 40", new, False), ("and unread hits", new, True)):
+        n = {}
+        for h in H:
+            if isinstance(h["kind"], int) and h["whole"] and (h["text"] or every) and h["s"] not in S4.BEFORE_THE_PATCH:
+                n.setdefault((h["who"], h["kind"]), [0, 0])[h["what"] == "miss"] += 1
+        q = out[name] = {}
+        for (who, kind), (hit, miss) in sorted(n.items()):
+            if hit + miss >= 30:
+                lo, hi = S4.wilson(hit, hit + miss)
+                q[f"{who} {kind}"] = [hit, hit + miss, hit / (hit + miss), lo, hi, Sheet(*S4.WHO[who]).against(kind).touch]
+    for k in out["with the 40"]:
+        print(f"{k:8s} " + " | ".join(f"{q[k][0]:3d}/{q[k][1]:3d} {100 * q[k][2]:5.1f} [{100 * q[k][3]:.0f}-{100 * q[k][4]:.0f}]{'' if q[k][3] <= q[k][5] <= q[k][4] else ' OUT'}" if k in q else "-" for q in out.values())
+              + f" | calculated {100 * out['with the 40'][k][5]:.1f}")
+    for who in ("BZ", "JJ"):                    # (Neuralz has no pair of 30)
+        for name, q in out.items():
+            v = [x for k, x in q.items() if k.startswith(who)]
+            hit, e, sd = sum(x[0] for x in v), sum(x[1] * x[5] for x in v), sum(x[1] * x[5] * (1 - x[5]) for x in v) ** 0.5
+            print(f"{who} {name:16s} {len(v)} pairs, {sum(x[1] for x in v)} touches: hits {hit} against {e:.1f} calculated = {100 * (hit / e - 1):+.1f} %, z {(hit - e) / sd:+.2f}")
+    (OUT / "chance.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=["touches", "kills"])
+    ap.add_argument("what", choices=["touches", "kills", "chance"])
     ap.add_argument("args", nargs="*")
     a = ap.parse_args()
-    touches(a.args or ["_b0", "_b10", "_b20"]) if a.what == "touches" else kills(a.args or ["_b0:_r0", "_b10:_r10", "_b20:_r20"])
+    if a.what == "chance":
+        chance()
+    elif a.what == "kills":
+        kills(a.args or ["_b0:_r0", "_b10:_r10", "_b20:_r20"])
+    else:
+        touches(a.args or ["_b0", "_b10", "_b20"])
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
