@@ -396,7 +396,7 @@ Filed 2026-12-27: moved word for word to `docs/plans/movement/step-MV-4b.md` (78
 
 ## Step MV-4c: how a rope wait ends (the user, 2026-12-27; their words: "Decisions in force"; not begun, nothing blocks it)
 Counted in the hunts' logs and the careful recording (the manager, the same day):
-- *The bot, `20261227_144410_card_hunt_7` (the longest wait not yet x 1.5):* 36 waits, 18 ended in a leap off; 5 of the 18 had a cast within 3 s. Four times it came back up the same rope to wait again, up to three leaps in a row: rope -4 at 573-585 s (the way to 37 foretold 2.2 s, left after 16.3), rope -4 at 786-798 s (0.7 s, 14.3), rope -5 at 141-151 s and 1068-1075 s. *`20261227_171931_card_hunt_4` (x 1.5; read while it still ran, to 820 s):* 19 waits, 4 leaps, none with a cast within 3 s; rope -4 at 350-367 s (2.2 s, 21.5).
+- *The bot, `20261227_144410_card_hunt_7` (the longest wait not yet x 1.5):* 36 waits, 18 ended in a leap off; 5 of the 18 had a cast within 3 s. Four times it came back up the same rope to wait again, up to three leaps in a row: rope -4 at 573-585 s (the way to 37 foretold 2.2 s, left after 16.3), rope -4 at 786-798 s (0.7 s, 14.3), rope -5 at 141-151 s and 1068-1075 s. *`20261227_171931_card_hunt_4` (x 1.5; the whole hunt, 49.5 minutes of play):* 103 waits, 45 leaps, at most 3 with a cast within 3 s; 17 of the 45 came straight after another leap off the same rope with no cast between, up to four in a row (rope -4 at 2116-2137 s, rope -2 at 2192-2204 s). So the longer wait did not cure it.
 - *Why it repeats:* `Mover._leap_off` asks only for the cheapest floor with nobody where it lands, not whether there is anything to shoot; off the rope `ways.hang` is thrown away, so the next climb draws a new longest wait.
 - *The user, careful (CF):* 11 leaps off, every one with 1 to 3 casts in the next 3 s. Of the 26 waits that ended at the top 8 were touched and 6 hit; of the six that had waited 3.5 s or more, 3 were hit. They go on up.
 
@@ -439,6 +439,8 @@ The user OK'd the change on 2026-12-27 as it stands here: M9's page of design is
 
 READ, PLAN-movement.md never whole: the status block, "Decisions in force", the stop rules, "Step MV-4c". Then docs/plans/movement/step-MV-4b.md, part 4.
 The code: neuro/brain/utility/mover.py, its text UNDER A ROPE'S TOP, `_under_top`, `_leap_off`, `Ways.hang`; where.py's docstring (the value); tools/brain/mv4b_rope.py.
+The cases, live: runs/card_hunt/20261227_171931_card_hunt_4 (log.txt, ticks.jsonl; 45 leaps, 17 of them repeats; the worst: rope -4 at 2092-2166 s, rope -2 at 2192-2204 s). Take one chain of them as a
+test: today's code leaps again and again, the new rule must not.
 
 THE CHANGE. The wait stays as it is, its longest one too. When that longest wait is over and the body is still there:
    - LEAP OFF only for EXP that outweighs what is above. Below: the live mobs IN VIEW that can be shot from the ground the leap lands on, their EXP less the seconds of the leap, the
@@ -449,7 +451,8 @@ THE CHANGE. The wait stays as it is, its longest one too. When that longest wait
    - NO ROUND TRIPS: after a leap that led to no cast the seconds already waited on that rope still count, so the next climb there does not start a new wait from nothing.
 Its own switch in config, tests first (each seen failing), one commit; the module's text says the new rule; the log says each ending ("goes through", "leaped off for N EXP").
 
-THE GATE: "Step MV-4c", its table. LOOK FOR `neuro play` BEFORE EVERY LONG RUN: nothing computes beside a hunt; 4 workers at most, idle priority. When the offline rows are met, stop: the
+THE GATE: "Step MV-4c", its table. LOOK FOR `neuro play` BEFORE EVERY LONG RUN: nothing computes beside a hunt; 4 workers at most, idle
+priority, fewer when under 8 GB of memory are free (other sessions compute here; on 2026-12-27 the PC ran out of it). When the offline rows are met, stop: the
 numbers and the commands of the live run (`--character Beeperz`) for the user; the hunt is read by the run-analyst agent. Build nothing else against hits: MV-4d does.
 Write the numbers under "Step MV-4c" in the plan and commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours. A gate missed: stop with the numbers, no workaround.
 If your context runs short, write "Where the step stands" into the plan first. End with the handoff skill.
