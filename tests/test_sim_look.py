@@ -563,15 +563,13 @@ def test_the_brain_is_told_that_speed_of_the_late_picture_and_never_the_worlds()
             k.eye.run(k.due)
             k.take()
         k.arrive(n / 30)
+        t = max(0.0, n / 30 - k.D)                                              # (when its picture was taken)
         for m in k.tell(n / 30, []).mobs:
             if m.state in ("live", "hit", "dying"):
-                q = seen.setdefault(m.id, [])
-                q += [] if q and n / 30 - q[-1][0] <= 4.0 or not q else [None]
-                q.append((n / 30, m.x, m.vx))
+                seen.setdefault(m.id, []).append((t, m.x, m.vx))
     for q in seen.values():
-        if None not in q:
-            told += 1
-            assert [v for _, _, v in q] == by_look([(t, x) for t, x, _ in q])
+        told += len(q) > 30
+        assert [v for _, _, v in q] == pytest.approx(by_look([(t, x) for t, x, _ in q]), abs=1e-6)
     assert told > 5
     m = next(m for m in w.mobs.values() if m.phase != 6)
     assert L.Walked(Config().track).tell([L.Mob(1, 14, 0.0, 0.0, 1, "live", True, None)], 0.0)[0].vx == 0.0

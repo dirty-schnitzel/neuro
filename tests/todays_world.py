@@ -7,6 +7,7 @@ import math
 import random
 from types import SimpleNamespace
 
+from arena import VX_S
 from arena_floors import Floors
 from neuro.nav.body import STAND
 from neuro.sim import events as E
@@ -98,12 +99,33 @@ class Todays(Floors):
 
 def given(t, us, mobs, keys, events, until, expect, view, reg) -> tuple:
     """What one look gives the brain, as plain values: the last item is its whole registry."""
-    return (t, dict(us), [(m.id, m.kind, m.x, m.y, m.node, m.state, m.confirmed, m.seen, m.hp) for m in mobs], [dict(k) for k in keys], [dict(e) for e in events],
+    return (t, dict(us), [(m.id, m.kind, m.x, m.y, m.node, m.state, m.confirmed, m.seen, m.hp, m.vx) for m in mobs], [dict(k) for k in keys], [dict(e) for e in events],
             None if until is None else dict(until), (expect.swing_until, expect.air_until, expect.facing, expect.walking, [dict(k) for k in expect.pending]), view,
             {n: reg.get(n) for n in reg._f})
 
 
 GIVEN = ("the time", "us", "the mobs", "our keys", "the tracker's events", "the buffs' ends", "what the Motor expects", "the view", "the registry")
+
+
+class Sights:
+    """tests/arena.py's `_speed`, which today's simulator tells a mob's speed by, in the place of look.Walked."""
+
+    def __init__(self, cfg):
+        self.of: dict = {}
+
+    def tell(self, mobs, t):
+        out = []
+        for m in mobs:
+            q = self.of.setdefault(m.id, [[], 0.0])
+            h = q[0]
+            if m.state != "offscreen":
+                while len(h) > 2 and t - h[0][0] > VX_S:
+                    del h[0]
+                h.append((t, m.x))
+                if t - h[0][0] >= 0.05:
+                    q[1] = (m.x - h[0][1]) / (t - h[0][0])
+            out.append(m._replace(vx=q[1]))
+        return out
 
 
 class World:
@@ -117,7 +139,8 @@ class World:
 
     t, events, hp, node, swing_until = (property(lambda s, k=k: getattr(s.f, k)) for k in ("wt", "told", "hp", "node", "swing_until"))
     down = property(lambda s: s.f.down)
-    UNREAD, WHOLE_TAG = 0.0, True       # (every step of a mob's meter is read; the name tag is read whole or not at all)
+    UNREAD, WHOLE_TAG, SEES_ALL = 0.0, True, True      # (every step of a mob's meter is read; the name tag is read whole or not at all; every mob is told, always)
+    WALKED = Sights
 
     def run(self, t):
         self.f._body()

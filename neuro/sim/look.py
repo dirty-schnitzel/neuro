@@ -57,10 +57,10 @@ ON_US, ON_MOB = (30.0, 60.0), (35.0, 25.0)              # px sideways and in hei
 NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on; one that was let go out of the picture under one from twice that on
 
 
-def view_at(corner: tuple) -> tuple:
+def view_at(corner: tuple, windows: tuple = WINDOWS) -> tuple:
     """(left, top, right, bottom) of the picture with that corner on the map, and the windows over it alike."""
     x, y = corner
-    return (x, y, x + W, y + H), tuple([(x + a, y + b, x + c, y + d) for a, b, c, d in WINDOWS])
+    return (x, y, x + W, y + H), tuple([(x + a, y + b, x + c, y + d) for a, b, c, d in windows])
 
 
 def in_view(x: float, y: float, view: tuple) -> bool:
@@ -295,8 +295,8 @@ class Look:
         holes = _holes()["whole" if self.whole else "part"].get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0], "blink": {"air": 0.0, "else": 0.0}}
         self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
-        all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (tools/sim/old_rules.py's: every mob from its birth on, and always)
-        self.walked, self.memory = Walked(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
+        all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (today's simulator, tools/sim/old_rules.py: every mob, from its birth on and always; one window)
+        self.walked, self.memory = getattr(w, "WALKED", Walked)(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
         holes = None if all_ else _mob_holes().get(str(w.settings.map))
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
 
@@ -307,16 +307,16 @@ class Look:
         return max(0.0, self.n / self.fps - self.D)
 
     def view(self) -> tuple:
-        return view_at(self.eye.corner())
+        return view_at(self.eye.corner(), WINDOWS[:1] if self.sees_all else WINDOWS)
 
     def take(self) -> None:
         """The world as a picture of now shows it."""
         self._events()
         s, view = self.w.state(), self.view()
-        mobs, t = [self._mob(m, s.t, view) for m in s.mobs if m.born <= 0 or s.t >= m.born + BORN_S - 1e-9 or self.sees_all], self.n / self.fps
+        mobs = [self._mob(m, s.t, view) for m in s.mobs if self.sees_all or m.born <= 0 or s.t >= m.born + BORN_S - 1e-9]
         mobs = mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y)
-        mobs = mobs if self.memory is None else self.memory.of(mobs, t)
-        self.pictures.append((self.n, self._us(s), self.walked.tell(mobs, t), view))
+        mobs = mobs if self.memory is None else self.memory.of(mobs, s.t)
+        self.pictures.append((self.n, self._us(s), self.walked.tell(mobs, s.t), view))
         self.n += 1
 
     def _events(self) -> None:
