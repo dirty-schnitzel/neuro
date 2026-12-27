@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 09:41
-- **Now:** MV-4's live runs: the user makes them (2026-12-27: "we can proceed"), on the merged code whose gate is met but for one older test, the touch price put back to 4.8 s (untested, the user's word)
-- **Running:** the manager's subagent on the two Swamp recordings ("Step MV-4", 5); no executor (MV-4's has handed over)
-- **Waiting on the user:** 1. MV-4's live runs: 3 x 2 minutes, read, then 20 2. MV-4b, the careful behaviours (recommended: yes), after the Swamp report 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
+- **Updated:** 2026-12-27 09:58
+- **Now:** MV-4's live runs: the three short hunts made and read for faults (none), the 20 minutes next; the touch price is 4.8 s again (untested, the user's word)
+- **Running:** nobody
+- **Waiting on the user:** 1. MV-4's 20 minutes on Ant Tunnel IV 2. MV-4b, the careful behaviours: the shot's landing forecast, the rope wait (recommended: yes) 3. after it a 20-minute Swamp hunt, reported, to settle the unseen floors ("Step MV-4", 5)? (recommended: yes) 4. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
 - **Blocked by:** nothing
 - **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
 - **Next:** MV-5 (Opus, high; "Session prompts")
@@ -442,7 +442,8 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 
 **5. The name tag merged; the live runs next (2026-12-27).** `hidden-tag` c3eb004e merged as ae883486, no conflict, pushed.
 **The gate on the merged code, 2026-12-27 (the user: "re run the gate now"):** the suite, 131 files: every test passes but `test_window.py::test_run_wrong_size_pauses_with_keys_released_and_is_not_reaimed`, which fails the same on a95264bf (the old hunt loop, 12.5 looks a second in it; the cause not found); the brain's cost line failed under load (0.86 ms) and passes alone. `bot speed` 15.3 ms, a95264bf 15.4 in turns: not moved. The 106 hunts: **40 of 40 and 66 of 66, MET** (`sim\mv4_merged_gate.jsonl`).
-**The Swamp again (the user, 2026-12-27: "does movement needs changing on top of the careful additions? The careful recording takes precedence"):** both recordings' kept replays made again with the tag's fix (`track_tag`), the ground floor readable for the first time; brief `F:\dev\maple-corpus\work\movement-plan\careful\BRIEF-swamp.md`. MV-4b waits for it.
+**The Swamp again (the user, 2026-12-27: "does movement needs changing on top of the careful additions? The careful recording takes precedence"):** both recordings' kept replays made again with the tag's fix (`track_tag`), the ground floor readable for the first time; **MEASURED: the movement holds** (`docs/plans/movement/swamp-again.md`). On the design one finding: V3's two tiers rarely go down to the Swamp's ground, which lies under the picture (9 of the user's 37 journeys there named; with the believed places in one list with the seen 29); neutral on four other captures, kills on Line 1 a little down in the simulator, and whether it flits on the LOADED Ant Tunnel IV - V3's reason for the tiers - was not run. The manager's recommendation: not in MV-4b; first a Swamp hunt of the bot, reported, after MV-4b, then the user decides. Optional, not recommended now: a "careful" setting (travelling shots rarer).
+**The three short live hunts, 2026-12-27** (`runs\card_hunt\20261227_094458_card_hunt_1`, `_094719_card_hunt_2`, `_095015_card_hunt_3`; 4.8 s a touch; recording `20261227_094457_card#0`): the user "amazing behavior". `mv4_gate.py`: attacks at nothing 0, gone to off the marks 0, turns 361 an hour (K4 412), only 13 s of empty time; 9 hits in the log. To look at: 42 s off the marks after a fall in hunt 2 (shots on the way home, the leash at 39 s); the facing doubted five times in hunt 2; the brain's p50 0.94-0.97 ms with the simulator's exam and the manager's agent beside it. The 20 minutes: the user's to make, next.
 **To know in the live runs:** a hunt started standing still in the thick grass, facing left, can be blind until we are moved; the Line 1 ladder is not tried live. The `hidden-tag` worktree is kept; before it is deleted `cmd /c rmdir assets\scene` inside it (a junction).
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
