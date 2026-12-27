@@ -445,7 +445,8 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
 | the suite, the brain's p50 | **MET** with every switch off: 132 files in four parts, four timing tests failed under that load and pass alone (`test_window.py` among them); `bot speed` 16.1 ms (MV-4c 16.0); p50 on the same looks Line 1 0.533 ms (the base 0.535), Ant Tunnel IV 0.657 (0.648; 0.02 allowed) |
 
 **Where the step stands.** Committed on `movement-build`, pushed: 8b8ebff2 (a), 9a3b6147 (b), cd0af360 (c), 0fd647c7 (d), 254f8f86 and 8887f6bb (all off); nothing left uncommitted. A rare early jump key: `test_the_arena_keeps_the_rhythm...[the final state]` failed once with (d) on, 1 key of 454; over 18 seeds 1 of 2,729 with it, 1 of 2,693 without: to be looked at if (d) is kept.
-**To decide (the manager, the user):** either the step closes here and MV-5 runs with MV-4c's bot, as the gate says; or (c) and (d) get their 40 pairs after all (13 minutes, then the exam if they are kept): `python tools/brain/mv4d_runs.py run c --side F:\dev\maple-corpus\work\movement-plan\mv4d\sides\off --tune utility.back_off=true`, then `pairs base c`; the same with `utility.turn_sorts=true`, from the best version so far.
+**DECIDED (the user, 2026-12-28: "Change the loop rule, continue refining combat"): the loop goes on, with (c) and (d) next; the rule for keeping a change and the gate are unchanged. The results follow below.**
+**The question as it was put:** either the step closes here and MV-5 runs with MV-4c's bot, as the gate says; or (c) and (d) get their 40 pairs after all (13 minutes, then the exam if they are kept): `python tools/brain/mv4d_runs.py run c --side F:\dev\maple-corpus\work\movement-plan\mv4d\sides\off --tune utility.back_off=true`, then `pairs base c`; the same with `utility.turn_sorts=true`, from the best version so far.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
@@ -495,7 +496,8 @@ air, 14 from going through a mob at a rope's top (the user accepts those). Check
       is forecast where it really ends, or the turn's key is up before the jump: whichever is the smaller change without a wait a human does not make.
    e. One idea of your own at most, only with counted cases of the two hunts behind it. A candidate: out at a rope's top after a wait, the first step goes into the very mob waited for (6 of the 112
       hits came in the 3 s after going through).
-   THE END of the loop: the list is done, or two changes running bring nothing. No second round of tuning.
+   THE END of the loop (changed by the user, 2026-12-28: "Change the loop rule, continue refining combat"): two changes running that bring nothing no longer end it. It goes on through c, d, e and
+   further changes to Combat, each with counted cases behind it; how one is KEPT, the gate and the exam on seeds nothing was chosen on stay as written.
 2. THE EXAM of the best version, once, on ground it was not tuned on: seeds 1001-1040 on the Swamp and Line 1; Neuralz on Henesys Hunting Ground II; Beeperz on Ant Tunnel IV, roaming (on
    marked floors of a big map the simulator is not to be trusted).
 
