@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 15:41
-- **Now:** MV-4b is built and run live, every gated row met; its close waits for the user. Hits did not fall to the user's (200 an hour; 111 careful, 180): being looked into
-- **Running:** the manager's subagent on the Swamp hunt's hits, and the Line 1 simulation (`work\sim\mv4b_line1_*`); no executor
-- **Waiting on the user:** 1. close MV-4b (recommended: yes) 2. before MV-5: a loop against the hits in the simulator, its target (the manager's notes), after the simulator's manager has answered 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. Beeperz's new claw, AP and SP after MV-5 (recommended)
-- **Blocked by:** the answer of PLAN-simulator's manager on the Swamp's hits, if the loop runs; MV-5 as it is: nothing
+- **Updated:** 2026-12-27 16:24
+- **Now:** MV-4b is built, run live, its gate met again on the code as it stands; its close waits for the user. Hits did not fall to the user's (212 an hour; 111 careful, 180): the causes are counted (`swamp-live-hits.md`)
+- **Running:** nobody here; PLAN-simulator's agent on the Swamp's hits
+- **Waiting on the user:** 1. close MV-4b (recommended: yes) 2. MV-4c against the hits, three changes tried one at a time in the simulator, before MV-5 (recommended: yes; "Step MV-4b", its end) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. Beeperz's new claw, AP and SP after MV-5 (recommended)
+- **Blocked by:** MV-4c: the answer of PLAN-simulator's manager on the Swamp's hits; MV-5 as it is: nothing
 - **Needs:** MV-5: the card, Beeperz, the user watching: 60 minutes on Line 1, 30 on Ant Tunnel IV
 - **Next:** MV-5 (Opus, high; "Session prompts")
 - **Touches other plans:** PLAN-simulator (`sim-build`: `tests/arena*.py`, `mover_world.py` stay until MV-5 is closed; its two brain faults are mended in MV-4); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
@@ -451,6 +451,9 @@ Nearly all of it is the wait under a rope's top: time on ropes 9.4 -> 15.8 %. Th
 
 **DECIDED (the user, 2026-12-27): "keep the rope wait, I will continue the Line 1 simulation with manager".** Open, before MV-5: the same comparison on Line 1 <Area 1>, where MV-5's EXP gate is (`mv4b_pairs.py`'s docstring has the recipe, about 15 minutes for two sides). Not run on c3114ff5: the whole suite, the 106 hunts, a live hunt.
 **Line 1 <Area 1>, the same comparison (the manager, 2026-12-27; 40 pairs, `work\sim\mv4b_line1_A / C / D`): MV-4b does not cost EXP there beyond chance: -1.3 % [-3.5, +0.8]; hits a minute +3 % (chance).** The rope wait alone (on against off): EXP -2.0 % [-3.8, -0.1], hits -3 % (chance), time on ropes 7.0 -> 7.6 %. So MV-5's EXP gate (0.8 of the user's rate) is not at risk from it; no gain in hits on Line 1 either.
+
+**The gate again on the code as it stands (the manager, 2026-12-27, c3114ff5 and docs after it): MET.** The 106 hunts 40 of 40 and 66 of 66 (`sim\mv4b_head_gate.jsonl`); the suite, 131 files: green, but that the brain's cost line failed beside other work and passes alone twice, and `test_v3_gate.py` fails only behind some older test of its group (`track_events`, `travel`, `camera_back`, `clips` or `identify`; alone it passes); the old `test_window.py` one passed. `bot speed` 15.2 ms (15.3 this morning).
+**Every hit of the live hunt, one by one: `docs/plans/movement/swamp-live-hits.md`.** 73 hits; the bot lands beside a mob that lives twice as often as the user's careful play and stays there. **PROPOSED, not OK'd: MV-4c,** one change at a time in the new simulator, kept or dropped: (1) the forecast's target walked on only until our star arrives, with a higher touch price; (2) no Claw Booster beside a mob; (3) backing off from a mob in front, then the shot. It waits for PLAN-simulator's answer on where its hits come from.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
