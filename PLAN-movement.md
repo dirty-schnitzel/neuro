@@ -3,22 +3,22 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 18:27
-- **Now:** MV-4b is closed; the next work is two sessions, one change each (the user, 2026-12-27): MV-4c (how a rope wait ends) can start; MV-4d (fewer hits, EXP kept) waits
+- **Updated:** 2026-12-28 00:40
+- **Now:** MV-4c is closed; MV-4d (fewer hits, EXP kept, in the new simulator) is ready to start
 - **Running:** nobody
-- **Waiting on the user:** 1. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 2. Beeperz's new claw, AP and SP: after MV-5 (recommended)
-- **Blocked by:** MV-4c: nothing. MV-4d: MV-4c, and PLAN-simulator's repair 7d (the side a hit throws us to, the one-way joints), running there since 2026-12-27; its status block will name the commit to freeze
-- **Needs:** at the end of each: the card, Beeperz on The Murky Swamp II, the user watching: 3 and 20 minutes; MV-4d also a quiet PC for its speed numbers
-- **Next:** MV-4c (Opus, high), MV-4d (Opus, high), then MV-5 (Opus, high); "Session prompts"
+- **Waiting on the user:** 1. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 2. Beeperz's new claw, AP and SP: after MV-5 (recommended) 3. before MV-5: its EXP gate on Line 1, where other players take mobs, or on the Swamp (the manager's notes)
+- **Blocked by:** nothing (PLAN-simulator's repairs are done; MV-4d freezes `sim-build` 3f59cf4a)
+- **Needs:** MV-4d: a quiet PC for its speed numbers; at its end the card, Beeperz on The Murky Swamp II, the user watching: 3 and 20 minutes
+- **Next:** MV-4d (Opus, high), then MV-5 (Opus, high); "Session prompts"
 - **Touches other plans:** PLAN-simulator (`sim-build`: `tests/arena*.py`, `mover_world.py` stay until MV-5 is closed; its two brain faults are mended in MV-4); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
-- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b (reports: `docs/plans/movement/`)
+- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b, MV-4c (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force
 - **MV-4b is CLOSED (the user, 2026-12-27: "mv-4b closed"; `docs/plans/movement/step-MV-4b.md`).** What binds: a cast with a mob in the punch zone says nothing about the stars; the hits the pet's potion hides are counted (every count of hits from here on has them in); a climb waits under a rope's top while a body is over the exit, **and the user keeps that wait** ("keep the rope wait", the longest one x 1.5) at its price of EXP; the leash after a fall is drawn from the user's own falls; switches: config `Utility` `touch_ahead_s`, `rope_wait_px`, `leash_own`.
-- **How a rope wait ends, changed (the user, 2026-12-27; MV-4c):** "while waiting for too long on a rope, jump to platform only if there is exp to be had there that outweighs the mobs above, else go through the mob and take damage as I do multiple times in the careful recording". The wait itself stays ("good"). Replaces MV-4b's rule "at the cap a leap off, never on up into the body". The hits it costs are accepted with it.
-- **MV-4c is split in two, a session each (the user, 2026-12-27: "lets split mv4-c to multiple sessions mv4-d, e with each one a single change", "i.e the damage reduction + exp alone, the going through mob alone"):** MV-4c = going through the mob, MV-4d = the damage reduction with its EXP limits. The rope first (the manager's order: it needs no simulator, and MV-4d compares against it). In older lines and in PLAN-simulator "MV-4c" is today's MV-4d.
-- **MV-4d is OK'd (the user, 2026-12-27: "write MV-4c"): before MV-5 the hits are brought down in the new simulator.** There the simulator RANKS changes and M1 gives way so far; it decides nothing about the game: its hits on the Swamp are about 22 % too many, the chance of a touch once beside a survivor is right, ways down and ropes are not to be trusted.
+- **MV-4c is CLOSED (the user, 2026-12-28: "accepted, close", asked whether they accept the higher hits for now; `docs/plans/movement/step-MV-4c.md`): how a rope wait ends.** The user, 2026-12-27: "while waiting for too long on a rope, jump to platform only if there is exp to be had there that outweighs the mobs above, else go through the mob and take damage as I do multiple times in the careful recording". The wait itself stays. What binds: switch config `Utility` `rope_through`; after a leap with no cast none again off that rope before a cast; no going through while the worst touch would bring the HP under the critical line. **The "before" of MV-4d's live run: `20261227_235214_card_hunt_3`, 112 hits in 23.2 minutes = 290 an hour, 0.30 a kill, EXP 47,200 an hour** (the hunt before it 0.22-0.23 a kill; 14 of the 112 from going through, the rest of the rise within chance).
+- **MV-4c is split in two, a session each (the user, 2026-12-27: "lets split mv4-c to multiple sessions mv4-d, e with each one a single change", "i.e the damage reduction + exp alone, the going through mob alone"):** MV-4c = going through the mob, MV-4d = the damage reduction with its EXP limits. The rope first (the manager's order). In older lines and in PLAN-simulator "MV-4c" is today's MV-4d.
+- **MV-4d is OK'd (the user, 2026-12-27: "write MV-4c"): before MV-5 the hits are brought down in the new simulator.** There the simulator RANKS changes and M1 gives way so far; it decides nothing about the game: since its repairs (3f59cf4a, PLAN-simulator "7e") it may rank by touches a kill on the Swamp and Line 1, ropes too; its number of hits is about a seventh high on the Swamp, and marked floors of a big map are not to be trusted.
 - **The card's rate may read 59.5 to 60.5 before a hunt stops (the user, 2026-12-27; 4b761afd).**
 - **MV-4 is CLOSED and MV-4b OK'd (the user, 2026-12-27: "yes accepted both"; `docs/plans/movement/step-MV-4.md`).** What binds: the kind of shot is a formula with the blows a kill of the target's kind, no staying term; `linger` on the marks = acts drawn from the user's own; **a shot at a mob behind us is taken at the user's rate (66 % on our floor, 43 % another, 5 % backward only): this replaces V3's "a shot on offer always beats going"**; the standing row is 40 % at most, read with 120 s or more of empty time, in MV-5's platform hunt; a dying mob counts as in reach.
 - **The touch price is 4.8 s, tau 2.9 (the user, 2026-12-27: "change the value now, no tests"; 6b4f6a21).** 4.8 is more careful than the user's careful play; about 3 would copy it. MV-4d tries it higher (x 1.5, x 2); no refit by `shot_habit.py` moves it. The one-floor references at 4.8 s: 0.740 / 0.190 / 0.181 (MV-4b's step 0).
@@ -60,7 +60,8 @@
 ### The manager's notes for the next one (2026-12-27; none of these is a decision of the user's)
 - **To watch in MV-5:** the turning's mend cost about 6 % of the kills on Line 1 in the simulator (24.7 -> 23.1 a minute; its page had said it might be chance), where the EXP gate is.
 - **The second blind test:** the user answers in the chat, a line a clip (`01 bot sure`, `02 human`, `03 bot remembered`), with a few words on what gave the bot away. Save them beside the clips and run `tools/play/clips.py score DIR ANSWERS.txt`; the result goes under Q1. MV-4's page was OK'd without it, so it now speaks to MV-5 and to what comes after.
-- **PLAN-simulator's manager will say when its two faults are mended:** then write it into the status block and give the user MV-4d's prompt with the commands that open it. A session that is cleared gets no such message: look at `sim-build`'s PLAN-simulator.md (its status block, step 7) before asking.
+- **From MV-4c and PLAN-simulator, not placed (2026-12-28):** (1) `runtime/hits.py` missed 3 hits in the log, each within 1.5 s of a Claw Booster cast: count a live hunt's hits on the frames; to mend before MV-5. (2) An OPEN CHAT BOX is read as our name tag at the bottom edge: chat minimized before a hunt. (3) A climb given up half way for another place, twice in 23 minutes (Combat's choice of a place). (4) PLAN-simulator, "What it changes in other plans", lists faults of the bot it found: another mob's HP held in a stack, the false "out of stars" stop once in 36-48 hours, `hold` counted on ropes 11-16 px behind.
+- **MV-5's EXP gate, the user's to decide (raised by PLAN-simulator's manager, 2026-12-27):** 33,358 an hour on Line 1, where the live hunt beside other players brought 29,871: it may fail because of others. The other choice: the Swamp, where few others play; the user's rates there are K3's and CF's.
 - **A long Swamp hunt of the bot, on the code of 315b5e96 with rests on (2026-12-27, 17:19 to 18:11):** `20261227_171928_card#0`, 52.3 minutes, 188,153 frames, its log `runs/card_hunt/20261227_171931_card_hunt_4`; the kept replay `work\20261227_171928_card#0\track` is NOT DONE: `carddump.py stay` was stopped at 96,000 of 188,153 frames on 2026-12-27, the PC short of memory; it has no resume and starts again from the first frame over the same folder (`--name track --self-tag profiles\Beeperz_tag.npy`; about 2 GB, 80 minutes alone, 2.4 hours beside other work); finished when the folder holds `meta.json`. For PLAN-simulator, and to be read for hits and rope waits: with MV-4c's own hunt the firmer "before" for MV-4d.
 - **Beeperz's upgrade (level 35: AP, SP, a new claw and gear; the user expects 1 blow for zombie and horny mushrooms, 2 for Ligators): the manager advised to wait until MV-5 is closed,** as MV-5 is held against recordings of today's strength; the user has not said yes or no. Then: the profile by the claw's name and the points, 15-20 minutes of the user's own play, a bot hunt on the same map with nothing refitted - a test of "no refit when the strength changes".
 - **Housekeeping:** the `hidden-tag` worktree is merged and can go on the user's word (first `cmd /c rmdir assets\scene` inside it, a junction). Two entries of the bank's manifest have no folder (`20261224_173214_card#0`, `_173222_card#0`, 5 and 9 s; not deleted by this session). About 28 GB of older hunt videos lie in `runs\v2` (main folder) and `dashboard-build\runs`: their plans' managers to ask.
@@ -395,72 +396,11 @@ Filed 2026-12-27: moved word for word to `docs/plans/movement/step-MV-4b.md` (78
 **CLOSED 2026-12-27 (the user: "mv-4b closed").** Offline every row met but half of part 3's (61 % of the bad landings seen, 60 needed; 29 % more flags, 20 allowed: accepted by the user). Live, Beeperz on the Swamp, 20.7 minutes ("Behavior was almost perfect"): stops and `stuck` 0, moves ending where foretold 97 % (90), ropes caught 77 of 77, already walking 61 % (20), still there 14.5 % (25), pauses 2.6 a minute (5.2), exits into a body at a rope's top 14 % (15). On the final code the 106 hunts 40 of 40 and 66 of 66, `bot speed` 15.2 ms. **Hits did NOT fall to the user's: 73 = 212 an hour, 0.233 a kill (careful 111 and 0.103, normal 180 and 0.150).** Simulated against before: the Swamp EXP -8.9 %, hits -26 %, nearly all of it the wait under a rope's top; Line 1 EXP -1.3 % and hits +3 %, both chance. The longest wait x 1.5 (c3114ff5) has not been seen live.
 
 ## Step MV-4c: how a rope wait ends (the user, 2026-12-27; their words: "Decisions in force"; BUILT the same day; every gated row MET, offline and live; CLOSED by the user 2026-12-28)
-Counted in the hunts' logs and the careful recording (the manager, the same day):
-- *The bot, `20261227_144410_card_hunt_7` (the longest wait not yet x 1.5):* 36 waits, 18 ended in a leap off; 5 of the 18 had a cast within 3 s. Four times it came back up the same rope to wait again, up to three leaps in a row: rope -4 at 573-585 s (the way to 37 foretold 2.2 s, left after 16.3), rope -4 at 786-798 s (0.7 s, 14.3), rope -5 at 141-151 s and 1068-1075 s. *`20261227_171931_card_hunt_4` (x 1.5; the whole hunt, 49.5 minutes of play):* 103 waits, 45 leaps, at most 3 with a cast within 3 s; 17 of the 45 came straight after another leap off the same rope with no cast between, up to four in a row (rope -4 at 2116-2137 s, rope -2 at 2192-2204 s). So the longer wait did not cure it.
-- *Why it repeats:* `Mover._leap_off` asks only for the cheapest floor with nobody where it lands, not whether there is anything to shoot; off the rope `ways.hang` is thrown away, so the next climb draws a new longest wait.
-- *The user, careful (CF):* 11 leaps off, every one with 1 to 3 casts in the next 3 s. Of the 26 waits that ended at the top 8 were touched and 6 hit; of the six that had waited 3.5 s or more, 3 were hit. They go on up.
+Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4c.md` (66 lines, sha256 2ea6ec87bc53).
 
-| What | Gate |
-|---|---|
-| tests | each line of the rule in its prompt, each seen failing first; the suite; the 106 hunts 40 of 40 and at most 3 misses of 66; the brain's p50 at or under 0.6 ms on a quiet PC, or no more than 0.02 ms over today's code where that is over |
-| the recorded climbs (`tools/brain/mv4b_rope.py`, CF and K3) | no leap without a mob in view to shoot from its landing; no second leap in a row off one rope with no cast between. Reported: contacts, leaps, hanging, beside today's 4.9 / 2.8, 18 / 17, 5.4 / 4.0 % |
-| live, the user watching | Beeperz, The Murky Swamp II, roam, `--no-rest`: 3 minutes read for faults, then 20. Gated: no two leaps in a row off one rope with no cast between; MV-4b's live rows, but the exits into a body gone through on purpose at the longest wait are counted apart and reported beside the user's 6 of 27, the others stay at 15 %. Reported: hits a kill and those at a rope's top, EXP, time on ropes |
+**CLOSED 2026-12-28 (the user: "accepted, close").** Built 09db9ff1. Offline every row met: 21 tests, the 106 hunts 40 of 40 and 66 of 66, on the recorded climbs no leap without a mob to shoot and none repeated. Live, Beeperz on the Swamp, 23.2 minutes: repeats 0 (17 of 45 leaps before), 32 waits = 17 free, 14 gone through (12 touched, 8 hit), 1 leap for EXP with its cast; moves ending where foretold 99.5 % (90), ropes caught 70 of 70, already walking 66 % (20), still there 8.1 % (25), pauses 2.2 a minute (5.2), other exits into a body 5.6 % (15). Reported: EXP 47,200 an hour (44,500 before), time on ropes 11.8 % (14.7), **hits 112 = 290 an hour, 0.30 a kill (200-206 and 0.22-0.23 before)**.
 
-The change is the user's decision and not on trial: it stays on. Its price in the simulator is measured in MV-4d with the base (its switch on against off; the simulator's ropes are weak: a report).
-
-**BUILT 2026-12-27 (09db9ff1); every offline row MET.** Switch: config `Utility` `rope_through` (off = MV-4b's rule). The rule: mover.py, HOW THE LONGEST WAIT ENDS; the value: where.py, A LEAP OFF A ROPE.
-
-| Offline row | Result |
-|---|---|
-| tests | **MET.** 21 new (`tests/test_utility_rope_end.py`). They were written before the code but not run on the old code; instead each of 18 pieces of the rule was then broken in turn and a test failed every time. The live chain on rope -4 (2089-2142 s) is one of them: MV-4b's rule leaps again, the new one never |
-| the suite | **MET.** One failure with four parts at once (`test_dash_play.py`, a program killed after 2 s), which passes alone 3 of 3. `bot speed` 16.0 ms alone, other sessions computing (15.2-15.3 on 2026-12-27; nothing in perception was changed) |
-| the 106 hunts | **MET.** 40 of 40, 66 of 66 (`sim\mv4c_gate.jsonl`) |
-| the brain's p50, turn about with 71332778 | **MET.** Line 1 0.527 ms (before 0.532), Ant Tunnel IV 0.655 (0.654) |
-| the recorded climbs | **MET.** Every leap had a mob in view that its landing's ground can shoot; no second leap in a row in 40 draws |
-
-The recorded climbs, the style's stops and waits (`mv4b_rope.py play CF`, `play K3`; `mv4b\rope_4c_CF.txt`, `_K3.txt`; MV-4b's rule gives its old numbers again there):
-
-| | contacts | of them gone through on purpose | leaps | hanging, % of play |
-|---|---|---|---|---|
-| CF, MV-4b's rule | 4.9 | - | 17.7 | 5.4 |
-| CF, MV-4c's | 14.8 | 10.6 (12.4 went through) | 0.3 | 4.0 |
-| K3, MV-4b's rule | 2.8 | - | 16.9 | 4.0 |
-| K3, MV-4c's | 15.3 | 12.9 (14.6 went through) | 0.1 | 3.3 |
-
-- **To expect live: hardly a leap, and more hits at rope tops.** The new rule asked at the 45 leaps of `20261227_171931_card_hunt_4`: 41 had nothing to shoot below, 1 is outweighed (all 42 go through), 3 leap for EXP (877, 875 and 1462 s, 58 EXP each).
-- Simulated hunts on the Swamp, 6 of 10 minutes a side, our HP set to 1,254 (`tools/brain/mv4c_ends.py`; structure only, M1): repeats 13 -> 0, leaps 47 -> 7, a cast after 16 of the 47 and after 7 of the 7, gone through 31; touches 388 -> 459, hits 86 -> 117, EXP +2.6 % (chance not judged: MV-4d measures the price).
-- **Decided in the build, for the manager to know:** (1) "the mobs that can be shot from the ground" are valued a place at a time, as where.py does: the best place of that ground, not the sum of all. (2) After a leap for EXP with no cast the next one off that rope is refused until a cast, whatever is below: the gate asks for it. (3) After such a leap the bot's way goes to the place it leaped for, not back up. (4) A way to a rest never leaps for EXP: it goes through, by the same HP bound.
-- **The HP bound:** the worst touch = the kind's `PADamage` x 1.4 (`touch_most`; docs/game_rules.md B1; our defence is no fact and is left out). For a Ligator 246, so the wait goes on under 48 % of Beeperz's 1,254 HP: 5.1 % of that hunt's looks. The largest hit seen there is 206. The pet drinks at 40 %, so between 40 and 48 % a wait can be long: the longest simulated 12.7 s.
-
-**The live run (for the user).** The second PC: Beeperz on The Murky Swamp II, V-sync off, chat minimized, the minimap open, nothing marked (roam); hands off the Claude window. From this worktree:
-1. `C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe -m neuro play --character Beeperz --no-rest`: 3 minutes, then stop the hunt and leave the program. Read for faults.
-2. With no fault, the same again, 20 minutes, recorded.
-To look at: at the end of a long wait it goes up into the body in one go, no stop, no turning back. **To read it (the run-analyst):** `tools/brain/mv4c_ends.py log HUNT\log.txt` gives the waits, the endings and `repeats` (the gate: 0; the hunt before: 17 of 45); the log says "goes through" and "leaped off for N EXP"; MV-4b's rows as in its report, the exits after "goes through" counted apart. A fault: `rope_through` off.
-
-**The 3 minutes, 2026-12-27 23:47 (`20261227_234753_card_hunt_2`, 164 s, no frames; read by the run-analyst, `analyst\` in its folder): no fault of the change.** 3 waits, 2 free, 1 gone through, no leap. Gone through (76.18 s, rope -5): one climb with up held, out 0.9 s later, touched 25-45 px under the top, 87 HP of 775, no stop and no turn. Moves 25 of 25 where foretold, ropes 12 of 12; 10 hits (3.7 a minute; 3.4 and 3.9 in the two hunts before), 7 of them landings of our own jumps; `stuck` 0. Late looks 1.87 % (0.37 and 0.96), nearly all in three bursts in which perception slowed too: load on the PC. The brain's p50 0.912 ms (0.852, 0.863); its p90 2.04 (1.48, 1.60), too short a run to judge.
-Found, not of this step, nothing built: (1) our tag read falsely at the play area's bottom edge (y 697) for 2.6 s at 113.4 s, the bot still for 4.5 s; 93 of 4,789 looks against 10 of 12,000 and 4 of 9,000 sampled before (the tracker's); (2) after the free exit at 26.96 s the way went on into the mob it had waited for, a hit 0.4 s later; after going through, the first step was through the same mob (MV-4d's); (3) twice a rope climbed and left again for another place with no cast (66.3 and 120.3 s); (4) three ground shots at mob 77 with no reaction, 146-148 s, cause not found.
-
-**CLOSED (the user, 2026-12-28: "accepted, close", asked whether they accept the higher hits for now).** For the manager: the status block, "Decisions in force", and the missed hits (below, Found 2) before MV-4d, which is judged on hits.
-
-**THE LIVE RUN, 2026-12-27 23:52: every gated row MET.** `20261227_235214_card_hunt_3`, 23.2 minutes of the bot's play, recording `20261227_235209_card#0`, code 09db9ff1; ended by the user's F8. The game's chat was open until the user took control and closed it (225.5-228.2 s: the pause is left out of every row); "after" = the 19.4 minutes from there. Read by the run-analyst (`analyst\` in the hunt's folder), the hits on the frames.
-
-| Row | Needed | Whole | After |
-|---|---|---|---|
-| two leaps in a row off one rope, no cast between | 0 | 0 (1 leap at the end of a wait, 8 off ropes in all) | 0 (7) |
-| stops; `stuck` | potions, a Lie Detector, the user; 0 | F8; 0 | F8; 0 |
-| moves that end where foretold; ropes caught | 90 %; 80 % | 99.5 % of 207; 70 of 70 | 99.4 % of 178; 58 of 58 |
-| already walking at the last kill; still there 1 s after; pauses a minute | 20 % or more; 25 % at most; 5.2 | 66 %; 8.1 % (173 cases); 2.2 | 69 %; 7.3 % (150); 1.9 |
-| exits at a rope's top into a body, those gone through on purpose apart | 15 % at most | 1 of 18 = 5.6 % | 0 of 12 |
-| gone through on purpose (reported) | - | 14: 12 touched, 8 hit (175-207 HP) | 13: 11, 7 |
-| hits (reported; the hunt of 14:44 200-206 an hour, 0.22-0.23 a kill) | - | **112 = 290 an hour, 0.30 a kill** | 85 = 263, 0.27 |
-| EXP an hour (reported; 44,500) | - | 47,200 | 48,000 |
-| time on ropes (reported; 14.7 % by the same reader) | - | 11.8 % | 11.5 % |
-
-- **How the 32 waits ended:** 17 free, 14 through, 1 leap for 78 EXP with its cast 1.1 s later. Each of the 14 was one movement, 0.58-1.05 s from the line to standing, a cast within 3 s after it. Longest hang 5.4 s; no wait was held on by the HP bound (HP never under 654). With a body at the exit the bot was touched on 13 of 27 climbs, the user on 6 of 27.
-- **The hits rose, for MV-4d's "before":** by the logs alone 109 in 1,389 s against 71 in 1,238 s, x 1.37 an hour (z 2.1). 14 of the 112 belong to going through (8 there, 6 in the 3 s after); without them the rise is x 1.26, within chance (z 1.5). 98 of the 112 came in the air. Why the rest rose is not known: one hunt each.
-- **Found, nothing built:** (1) the false name tag at the bottom edge (y 697) is THE OPEN CHAT BOX: 46 of 6,750 looks before it was closed, 1 of 34,919 after; that explains the 3-minute run's too. (2) The log missed 3 hits (809.8, 1106.1, 1210.1 s), each within 1.5 s of a Claw Booster cast: `runtime/hits.py` probably takes the fall for the buff's cost; not traced. (3) A round trip with no wait in it: twice (560.4, 998.9 s) it climbed rope -4, changed its mind, leapt to 100 and was on the rope again 3-3.5 s after the first grab: Combat's choice of a place, not the end of a wait.
-
-## Step MV-4d: fewer hits, EXP kept, in the new simulator (OK'd by the user 2026-12-27; not begun: it waits for MV-4c and PLAN-simulator's repair 7d)
+## Step MV-4d: fewer hits, EXP kept, in the new simulator (OK'd by the user 2026-12-27; ready to start since 2026-12-28)
 Why: `docs/plans/movement/swamp-live-hits.md`; what the simulator can tell: `docs/plans/simulator/step-7-swamp-hits.md` on `sim-build`. The changes and the loop's rule are in its prompt ("Session prompts").
 
 The gate, set by the manager (the target is the one proposed to the user on 2026-12-27). **"The base" in it is the code WITH MV-4c's change;** that change is the user's decision and not on trial here, its price in the simulator is reported.
@@ -471,7 +411,7 @@ The gate, set by the manager (the target is the one proposed to the user on 2026
 | the exam, once: new seeds, Henesys Hunting Ground II, Ant Tunnel IV | on the new seeds of the Swamp at least half of the gain, beyond chance; on each of the four EXP no more than 2 % lower and touches a kill not higher beyond chance |
 | it still plays like the user | the open loop of the shots 0.12 or less on K3, K4 and N5; pauses 5.2 a minute at most; turns within 0.6 s no more than a tenth over the base's; reported: the kinds of shot and the time hopping or walking away without a shot beside CF's and K3's |
 | all | the suite; the brain's p50 at or under 0.6 ms on a quiet PC, or no more than 0.02 ms over the base where that is over; the 106 hunts 40 of 40 and at most 3 misses of 66 |
-| live, after the offline rows, the user watching | Beeperz, The Murky Swamp II, roam, `--no-rest`: 3 minutes read for faults, then 20 minutes. Gated: MV-4c's live rows. **Reported: hits a kill, the hidden ones in, beside MV-4c's hunt, 0.233 before it, the user's 0.103 and 0.150.** One hunt of 20 minutes shows a real fall of 30 % beyond chance only about every second time: a fall that is not beyond chance is no failure, a rise is a stop |
+| live, after the offline rows, the user watching | Beeperz, The Murky Swamp II, roam, `--no-rest`: 3 minutes read for faults, then 20 minutes. Gated: MV-4c's live rows (its report, "THE LIVE RUN"). **Reported: hits a kill, counted on the frames, beside MV-4c's hunt 0.30, 0.233 before it, the user's 0.103 and 0.150.** One hunt of 20 minutes shows a real fall of 30 % beyond chance only about every second time: a fall that is not beyond chance is no failure, a rise is a stop |
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
@@ -485,49 +425,25 @@ The gate, set by the manager (the target is the one proposed to the user on 2026
 
 ## Session prompts (ready to paste, in the order they run; each ends with the `handoff` skill)
 ```text
-Movement, step MV-4c: how a wait under a rope's top ends (Opus, high). MV-4b is closed. It needs nothing of PLAN-simulator.
-Worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build, branch movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
-The user OK'd the change on 2026-12-27 as it stands here: M9's page of design is not needed.
-
-READ, PLAN-movement.md never whole: the status block, "Decisions in force", the stop rules, "Step MV-4c". Then docs/plans/movement/step-MV-4b.md, part 4.
-The code: neuro/brain/utility/mover.py, its text UNDER A ROPE'S TOP, `_under_top`, `_leap_off`, `Ways.hang`; where.py's docstring (the value); tools/brain/mv4b_rope.py.
-The cases, live: runs/card_hunt/20261227_171931_card_hunt_4 (log.txt, ticks.jsonl; 45 leaps, 17 of them repeats; the worst: rope -4 at 2092-2166 s, rope -2 at 2192-2204 s). Take one chain of them as a
-test: today's code leaps again and again, the new rule must not.
-
-THE CHANGE. The wait stays as it is, its longest one too. When that longest wait is over and the body is still there:
-   - LEAP OFF only for EXP that outweighs what is above. Below: the live mobs IN VIEW that can be shot from the ground the leap lands on, their EXP less the seconds of the leap, the
-     clearing and the way back up. Above: the place we are climbing to, less its seconds and one touch at the touch price. Both in where.py's own terms (gain, seconds, the price of a second): no new
-     number. Never a believed mob, never a floor with nothing to shoot. Today's conditions on the landing (nobody there, the marks) stay.
-   - ELSE GO ON UP, through the body, and take the hit: once decided it is not taken back. The one bound, the manager's: not while a hit would bring our HP under the Potion goal's critical line; then
-     the wait goes on.
-   - NO ROUND TRIPS: after a leap that led to no cast the seconds already waited on that rope still count, so the next climb there does not start a new wait from nothing.
-Its own switch in config, tests first (each seen failing), one commit; the module's text says the new rule; the log says each ending ("goes through", "leaped off for N EXP").
-
-THE GATE: "Step MV-4c", its table. LOOK FOR `neuro play` BEFORE EVERY LONG RUN: nothing computes beside a hunt; 4 workers at most, idle
-priority, fewer when under 8 GB of memory are free (other sessions compute here; on 2026-12-27 the PC ran out of it). When the offline rows are met, stop: the
-numbers and the commands of the live run (`--character Beeperz`) for the user; the hunt is read by the run-analyst agent. Build nothing else against hits: MV-4d does.
-Write the numbers under "Step MV-4c" in the plan and commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours. A gate missed: stop with the numbers, no workaround.
-If your context runs short, write "Where the step stands" into the plan first. End with the handoff skill.
-```
-```text
 Movement, step MV-4d: fewer hits, EXP kept, judged in the new simulator (Opus, high). MV-4c is closed.
-START ONLY when PLAN-simulator's manager has said that the two faults of its engine are mended (the side a hit throws us to; the Swamp's one-way joints): the status block
-of PLAN-movement.md says so. If it does not, stop and ask.
+The simulator is repaired: `sim-build` 3f59cf4a, frozen for this step (PLAN-simulator.md on sim-build, "7e": what may rest on it).
 Worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build, branch movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
 The user OK'd the step on 2026-12-27 as it stands here: M9's page of design is not needed. A change that must become something else than what is written is a stop.
 
 READ, PLAN-movement.md never whole: the status block, "Decisions in force", the stop rules, "Step MV-4d". Then docs/plans/movement/swamp-live-hits.md whole (why the bot is hit: this
-step's ground); docs/plans/movement/step-MV-4b.md, part 3 and the simulator's tables; docs/plans/simulator/step-7-swamp-hits.md on sim-build, its ANSWER and "where the gap comes
-from"; tools/brain/mv4b_pairs.py (its docstring: how two checkouts are compared). The code: combat.py's docstring (the touches, "step away to side s"), `_touching`, `_survivors`, `_steps`;
+step's ground); docs/plans/movement/step-MV-4b.md, part 3 (its simulator tables no longer count: until 7d the simulator told the bot no mob's speed, so part 3 took every mob as standing there); docs/plans/movement/step-MV-4c.md, its live run; on sim-build PLAN-simulator.md's entry "7e";
+tools/brain/mv4b_pairs.py (its docstring: how two checkouts are compared). The code: combat.py's docstring (the touches, "step away to side s"), `_touching`, `_survivors`, `_steps`;
 buff.py; the tables of the hunt: F:\dev\maple-corpus\work\movement-plan\careful\live\ (choice.txt, near.txt, walk.txt, policy.txt; scripts tools/brain/cf_live_*.py).
 
 THE CAUSE, counted on the live hunt 20261227_144410_card_hunt_7 (73 hits, 0.233 a kill; the user careful 0.103, normal 0.150): the bot lands beside a mob that lives twice as often as
-the user's careful play (21 against 11 % of its travelling shots) and stays there shooting. Ropes are not the problem any more.
+the user's careful play (21 against 11 % of its travelling shots) and stays there shooting. The newest hunt, with MV-4c's change, 20261227_235214_card_hunt_3 (112 hits, 0.30 a kill; its analyst\ folder has them one by one): 98 of the 112 in the
+air, 14 from going through a mob at a rope's top (the user accepts those). Check a cause on it too before you build for it.
 
-0. THE BASE. Freeze one commit of sim-build (write it down) and use it for every comparison of this step. Today's code (MV-4c's change in it) on The Murky Swamp II and on Line 1 <Area 1>, Beeperz, 600 s, seeds
+0. THE BASE. Every comparison of this step runs on sim-build 3f59cf4a merged with the side's commit of movement-build, in throwaway folders (mv4b_pairs.py's docstring; the merge with MV-4c's code has
+   no conflict). Nothing newer of sim-build. Today's code (MV-4c's change in it) on The Murky Swamp II and on Line 1 <Area 1>, Beeperz, 600 s, seeds
    1-40 each: touches a kill, hits a minute, EXP an hour, the landings under 30 px from a survivor (travelling, in place), pauses, turns, the kinds of shot. LOOK FOR `neuro play` BEFORE EVERY
-   LONG RUN: nothing computes beside a hunt; 4 workers in all at most, idle priority.
-   Beside it the same with MV-4c's switch off: that change's price, a report (the simulator's ropes are weak). More than 5 % EXP, or 15 % more touches a kill, on either map: tell the manager, go on.
+   LONG RUN: nothing computes beside a hunt; 4 workers in all at most, idle priority, fewer when under 8 GB of memory are free.
+   Beside it the same with MV-4c's switch off: that change's price, a report. More than 5 % EXP, or 15 % more touches a kill, on either map: tell the manager, go on.
 1. THE LOOP. One change at a time, in this order, each with its own switch in config, tests first (each seen failing), one commit. After each: the pairs against the best version so
    far. KEPT when on the Swamp the touches a kill fall beyond chance (the 95 % interval leaves out 0), and on neither map EXP falls by more than 2 % (the mean) nor the touches a kill rise beyond
    chance. Else its switch goes off, the numbers stay in the plan, and the next one is tried from the best version. A value is chosen among the ones written here, never searched.
@@ -543,18 +459,19 @@ the user's careful play (21 against 11 % of its travelling shots) and stays ther
       on CF and K3 (they hop away without a shot 3.4-3.6 s a minute, the bot 0.3), never fitted on what it is graded on (M8).
    d. THE SHOT "IN PLACE" WITH A TURN IS NOT IN PLACE: 47 of 61 travelled (a hop, the turn's walk key still down at the jump) and 16 % were hit, 5 % when we face right already. Either its landing
       is forecast where it really ends, or the turn's key is up before the jump: whichever is the smaller change without a wait a human does not make.
-   e. One idea of your own at most, only with counted cases of that hunt behind it.
+   e. One idea of your own at most, only with counted cases of the two hunts behind it. A candidate: out at a rope's top after a wait, the first step goes into the very mob waited for (6 of the 112
+      hits came in the 3 s after going through).
    THE END of the loop: the list is done, or two changes running bring nothing. No second round of tuning.
-2. THE EXAM of the best version, once, on ground it was not tuned on: seeds 1001-1040 on the Swamp and Line 1; Neuralz on Henesys Hunting Ground II; Beeperz on Ant Tunnel IV (on the marks 194
-   and 231 if the simulator can mark, else roaming).
+2. THE EXAM of the best version, once, on ground it was not tuned on: seeds 1001-1040 on the Swamp and Line 1; Neuralz on Henesys Hunting Ground II; Beeperz on Ant Tunnel IV, roaming (on
+   marked floors of a big map the simulator is not to be trusted).
 
-NOT FOR THIS STEP: when to wait under a rope's top and how long (the user keeps it) or how it ends (MV-4c); other ways down and ropes (the simulator is not to be trusted there); the drop 83 > 50 at the seam; which floor to go to.
+NOT FOR THIS STEP: when to wait under a rope's top and how long (the user keeps it) or how it ends (MV-4c); other ways down and ropes; the drop 83 > 50 at the seam; which floor to go to.
 
-HOW. No number of one character or map in the code (M2). The simulator RANKS here, on the user's word; its hits are about a fifth too many on the Swamp: write every result as a share of the
+HOW. No number of one character or map in the code (M2). The simulator RANKS here, on the user's word; its hits are about a seventh too many on the Swamp: write every result as a share of the
 base, never as hits an hour of the game. tests/arena*.py belong to PLAN-simulator too. Throwaway checkouts: take the junction assets\scene away with `cmd /c rmdir` BEFORE the folder is
 deleted. Suites in independent parts, at most 4 at once, the timing tests after them alone; `test_v3_gate.py` fails behind some older tests of its group and passes alone.
 
-THE GATE: "Step MV-4d" in the plan. Then STOP: the numbers, the switches and the steps of the live run for the manager and the user. A gate missed: stop with the numbers, no workaround. Write
+THE GATE: "Step MV-4d" in the plan. Then STOP: the numbers, the switches and the commands of the live run (`--character Beeperz`) for the manager and the user; the hunt's hits are counted on the frames by the run-analyst (the log missed 3 of 112). A gate missed: stop with the numbers, no workaround. Write
 the numbers under "Step MV-4d"; commit PLAN-movement.md alone. The status block and HANDOFF.md are not yours. If your context runs short, hand over after a finished change, with "Where the
 step stands" in the plan. End with the handoff skill.
 ```
