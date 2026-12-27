@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 12:02
-- **Now:** step 7 (the exam) read: the validity gate NOT met (Line 1's live hunt; the user decides); the repair 7b running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Updated:** 2026-12-27 14:35
+- **Now:** the repair 7b running; the forecast of Beeperz's Swamp hunt WRITTEN and committed 2026-12-27 14:37, the hunt may start (step 7's gate, second row)
 - **Running:** 7b's executor (Opus, xhigh; the manager's subagent) in `sim-build` since 2026-12-27
-- **Waiting on the user:** 1. the word before MV-4b's 20-minute Swamp hunt starts: this plan's forecast must be committed first ("Decisions in force")
-- **Blocked by:** the validity gate's second row: PLAN-movement's MV-4b (its Swamp hunt); step 11 (the replacement) until PLAN-movement's MV-5 is closed
+- **Waiting on the user:** 1. MV-4b's 20-minute Swamp hunt, now (the forecast is committed)
+- **Blocked by:** the validity gate's second row: the Swamp hunt being played; step 11 (the replacement) until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
 - **Next:** 7c (the Swamp's two tapes; Opus, medium), step 10 (Opus, medium), then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
@@ -427,6 +427,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   walking at the last kill, still there 1 s later, pauses, each in or out of the runs' 5-95 %. EXP and kills an hour are reported beside the others' count and prove nothing either way.
 - **The forecasts of 2026-12-26 (today's simulator), read as written:** Neuralz -2.1 %, right; Beeperz -27.9 %, wrong.
 - **Open:** the user's 15 minutes (the sitting). **Step 7 holds up only step 11.**
+
+### The forecast of Beeperz's Swamp hunt, WRITTEN 2026-12-27 14:37, BEFORE THE HUNT
+- Engine and settings: e2e4d72d (`neuro/sim/data/hunts.json`, "swamp"; fingerprint dd96392d60), the brain, Motor and styles of `movement-build` 4697f881; The Murky Swamp II, roam, no rests, 20 minutes, 16 mobs (the formula), Beeperz level 35 (HP 1254, MP 1038 as on the HUD).
+- **EXP an hour 45,739 [43,297-49,563]; kills 933 [883-998]; casts a kill 2.26 [2.16-2.34]** (the first 48 runs, seeds 1-48; none broke off). The gate: the live EXP an hour within 15 % of the median of three such repetitions; seeds 49-144 are fixed by the same commit and are
+  computed after the hunt, so that nothing of this plan computes beside it.
+- Also by these 48: floor changes 6.95 [6.15-7.75] a minute, between long floors 2.15 [1.90-2.62], kills a visit 4.15 [3.28-4.79], failed moves 0.5 [0-1] in 10 minutes, already walking 0.73 [0.65-0.80], still there 0.03 [0.02-0.07], pauses 2.26 [1.95-2.74] a minute, hits 4.40 [3.52-4.95]
+  a minute, casts that hit nothing 12.3 % [10.1-14.9].
+- Not simulated: the pet's Meat, other players. Not opened before this was written: the 3-minute hunt of 14:12 and the movement session's own simulations of this map. The engine has the repair 7b's changes up to 1f1c475d; its report is not in yet, and what it brings later does not change this forecast.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
