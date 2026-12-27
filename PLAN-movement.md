@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 00:09
+- **Updated:** 2026-12-27 02:23
 - **Now:** MV-4 is built, its page OK'd, every row before the live runs met; its live runs wait
 - **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag`, changing its rules again since its report (uncommitted: the report's numbers are of the older code)
-- **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's missed row (the slowest look in a hole 27.2 ms, before 24.5, of 33.3): only once its session has graded the new code 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
+- **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's missed row (the slowest look in a hole 27.2 ms, before 24.5, of 33.3): only once its session has graded the new code 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. MV-4b, the careful behaviours: the touch price back to 4.8 s, the shot's landing forecast, the rope wait? (recommended: yes, before the live runs; "Step MV-4", 4)
 - **Blocked by:** nothing
 - **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
 - **Next:** MV-5 (Opus, high; "Session prompts")
@@ -424,6 +424,13 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 - **For the live rows:** `tools/brain/mv4_gate.py HUNT_FOLDER ...` (tried on MV-1's three marked hunts: standing 81 % of the empty time, no attack at nothing).
 
 **Where the step stands (2026-12-26):** everything before the live runs is done and pushed. Next: Beeperz on Ant Tunnel IV, platform mode on 194 and 231, `--no-rest`: 3 x 2 minutes, read first (`sim_clocks.py`, `sim_exam.py read`, `mv4_gate.py`, the run-analyst agent), then the 20 minutes. The second blind test's labels are not under Q1 yet.
+
+**4. PROPOSED, not OK'd: MV-4b, the careful behaviours (2026-12-27).** The user recorded a careful hunt (`20261226_233516_card#0`, label `careful`) and asked which of its behaviours can easily be added. The measurements: `docs/plans/movement/careful-recording.md`. In the order recommended:
+- **(1) The touch price back to 4.8 s** (tau 2.9 kept). Tested alone, the refit to 1.38 s raises the touches a kill by 21-41 % on the three arena characters and gives no kills; the row that let it stay compared the whole build with the old one.
+- **(2) The shot's landing judged where the mob will be:** `Combat._touching` walks a surviving mob on at its speed to the landing, margin 30 px (today its present body + 20). Needs the tracker's `vx` in `Look.of`.
+- **(3) The wait under a rope's top** (`Mover._rope`): hold about 80-90 px under it, the depth and the going drawn from the user's, while a body will be within 20 px of the rope as we come out; at the cap, leap off. Never at likeness 0? (not decided).
+- **(4) Later:** the landing on another floor - no remedy proven but the rope down (0 of 18 touched, 1.6 s dearer); the jump under a mob on the floor above; the hits the log misses under the pet's potion (`runtime/hits.py`).
+- **Not to build:** a "safest spot" (no such choice in the footage).
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
