@@ -14,6 +14,9 @@ THE PARTS, each held against the validity gate where it has a row there, three t
            The forecast is written down with its settings before the hunt's folder is opened; both are read by one program (hunt.py)
 WHAT IT READS  <corpus>\\work\\sim\\exam\\tapes (tools/sim/exam_tapes.py makes them from the kept replays) and the live hunts' folders. A forecast is kept under the engine's fingerprint, so it is made
 again only when a file of the engine changed.  -> <corpus>\\work\\sim\\exam\\reports\\<date>_<commit>\\exam.txt, exam.json
+A NEW HUNT     an entry of its own in data/hunts.json, by the rule written there and before anybody looks at what it brought: its folder, the commit it was played with, its settings. Then `whole`.
+HOW LONG       the first four parts 4 minutes with 4 workers. A forecast plays RUNS hunts (REPS times as many for a hunt of the gate), 10 to 25 s of a core each: about an hour for all of them after a
+               change of a rule, nothing when none changed. The tapes 0.2 GB, the hunts' own code and its assets 0.1 GB each (exam\\trees: may be deleted).
 WHAT EACH RULE WAS MEASURED ON is told beside each part: those recordings prove less."""
 import argparse
 import copy
