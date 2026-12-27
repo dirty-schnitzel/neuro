@@ -4,8 +4,11 @@
     s.save(path);  Settings.load(path) == s
     s.changed()      -> what is not the real game's, in words: shown on every result, picture and video
 
-A field this file does not know, or a value that cannot be, is refused by name. The map's and the character's own numbers are not here but in their files."""
+A field this file does not know, or a value that cannot be, is refused by name. The map's and the character's own numbers are not here but in their files.
+
+HOW MANY MOBS a map holds (`fills`): the capacity's formula, and what a census of a real hunt on it found (data/census.json, each with its source). Any other `fill` is a change."""
 import dataclasses
+import functools
 import json
 import math
 from dataclasses import dataclass, field
@@ -13,9 +16,29 @@ from pathlib import Path
 
 from . import rules
 
+ASSETS = Path(__file__).resolve().parents[2] / "assets" / "mcw"
+CENSUS = Path(__file__).resolve().parent / "data" / "census.json"
+
 
 class Wrong(ValueError):
     """Settings that cannot be."""
+
+
+@functools.lru_cache(256)
+def fills(map_id: int) -> dict:
+    """{how many mobs that map really holds: who says so}, the formula's (docs/game_rules.md E2) first."""
+    m = json.loads((ASSETS / "maps" / str(map_id) / "map.json").read_text(encoding="utf-8"))
+    fh = m["footholds"]
+    out = {rules.capacity(fh.values() if isinstance(fh, dict) else fh, float(m.get("mobRate") or 1.0)): "the formula"}
+    for q in json.loads(CENSUS.read_text(encoding="utf-8")).get(str(map_id), ()):
+        out.setdefault(q["fill"], q["source"])
+    return out
+
+
+@functools.lru_cache(None)
+def mob_name(kind: int) -> str:
+    f = ASSETS / "mobs" / str(kind) / "mob.json"
+    return (json.loads(f.read_text(encoding="utf-8")).get("name") if f.exists() else None) or f"mob {kind}"
 
 
 @dataclass
@@ -111,18 +134,22 @@ class Settings:
     # ---- what is not the real game's
     def changed(self) -> list:
         out, sp, m = [], self.spawning, self.mobs
+        if self.fill is not None and self.fill not in fills(self.map):
+            out.append(f"fill {self.fill} mobs instead of {next(iter(fills(self.map)))}")
         for name, v, real in (("a round every", sp.round_s, rules.ROUND_S), ("blocking distance", sp.block_px, rules.BLOCK_PX)):
             if v != real:
                 out.append(f"spawning: {name} {v:g} instead of {real:g}")
         if sp.capacity != 1.0:
             out.append(f"spawning.capacity x {sp.capacity:g}")
-        for name, f in [("mobs", m.every), *((f"mob {k}", v) for k, v in m.kinds.items())]:
-            out += [f"{name}.{k} x {v:g}" for k, v in vars(f).items() if v != 1.0]
+        for name, f, who in [("mobs", m.every, ""), *((f"mob {k}", v, f" ({mob_name(k)})") for k, v in m.kinds.items())]:
+            out += [f"{name}.{k} x {v:g}{who}" for k, v in vars(f).items() if v != 1.0]
         if not m.follow:
             out.append("mobs.follow off")
         if not m.hop:
             out.append("mobs.hop off")
-        out += [f"character.{k}: {v}" for k, v in self.character.changes.items()]
+        out += [f"character.{k}: {_told(k, v)}" for k, v in self.character.changes.items()]
+        if self.character.buffs:
+            out.append(f"character.buffs: {', '.join(self.character.buffs)}, always on")
         out += [f"delays.{k} {v:g} s" for k, v in vars(self.delays).items() if v is not None]
         if self.drops.seconds is not None:
             out.append(f"the floor taken away every {self.drops.seconds:g} s")
@@ -147,6 +174,20 @@ class Settings:
 
 
 PARTS = {"character": Character, "spawning": Spawning, "mobs": Mobs, "delays": Delays, "drops": Drops, "player": Player, "every": Factors}
+
+
+def _told(what: str, v) -> str:
+    """A change of the character (sheet.py says how each is written), in words."""
+    many = lambda q: f"{q[0]} x {q[1]}" if isinstance(q, (list, tuple)) and len(q) == 2 else str(q)                         # noqa: E731
+    numbers = lambda d: ", ".join(f"{k} {n}" for k, n in d.items() if k != "name")                                         # noqa: E731
+    if what == "gear" and isinstance(v, dict):
+        worn = ", ".join(f"{q.get('name')} ({numbers(q)})" if isinstance(q, dict) else str(q) for q in v.get("worn") or ())
+        return "; ".join(x for x in (worn or ("nothing worn" if "worn" in v else ""), f"the weapon: {numbers(v['weapon'])}" if v.get("weapon") else "") if x)
+    if what == "stars" and isinstance(v, (list, tuple)):
+        return ", ".join(map(many, v))
+    if isinstance(v, dict):
+        return ", ".join(f"{k.upper() if what == 'points' else k} {many(n)}" for k, n in v.items())
+    return str(v)
 
 
 def _number(v) -> bool:

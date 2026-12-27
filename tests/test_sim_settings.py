@@ -208,3 +208,26 @@ def test_no_character_key_or_map_is_named_in_the_code():
             if isinstance(n, ast.Constant) and id(n) not in docs:
                 assert not (isinstance(n.value, str) and any(x in n.value for x in names)), (p.name, n.value)
                 assert not (type(n.value) is int and n.value > 99999 and n.value in maps), (p.name, n.value)
+
+
+# ---- how many mobs, and what is said of a change (step 8) --------------------------------------------------------------------
+def test_a_fill_that_no_real_map_holds_is_named_and_the_formulas_or_a_censuss_is_not():
+    """HHG2: the formula 15, the censuses of two hunts 13 and 12 (data/census.json)."""
+    from neuro.sim.settings import fills
+    from neuro.sim.world import map_of
+    assert list(fills(HG2)) == [15, 13, 12] and map_of(HG2).capacity == 15
+    for n in (None, 15, 13, 12):
+        assert Settings(HG2, Character("Neuralz"), fill=n).changed() == []
+    for n in (14, 0, 40):
+        assert Settings(HG2, Character("Neuralz"), fill=n).changed() == [f"fill {n} mobs instead of 15"]
+    assert "fill 13 mobs instead of 33" in Settings(10005063, Character("Neuralz"), fill=13).changed()              # (a census is its own map's)
+    for m, v in json.loads((REPO / "neuro/sim/data/census.json").read_text(encoding="utf-8")).items():
+        assert (ROOT / "maps" / m / "map.json").exists() and all(type(q["fill"]) is int and len(q["source"]) > 40 for q in v)
+
+
+def test_each_change_of_the_character_is_told_in_words():
+    c = Character("Beeperz", {"points": {"str": 4, "dex": 30, "int": 4, "luk": 100}, "gear": {"worn": ["Dark Guise", {"name": "Dark Nightshift", "incLUK": 7}], "weapon": {"incWAT": 20}},
+                              "stars": ["Ilbi Throwing Stars", ["Subi Throwing Stars", 500]], "skills": {"Haste": 20}, "potions": {"hp": ["Red Potion", 30], "mp:2": "Lemon"}}, ["Haste"])
+    assert Settings(HG2, c, mobs=Mobs(kinds={14: Factors(speed=0.5)})).changed() == [
+        "mob 14.speed x 0.5 (Bubbling)", "character.points: STR 4, DEX 30, INT 4, LUK 100", "character.gear: Dark Guise, Dark Nightshift (incLUK 7); the weapon: incWAT 20",
+        "character.stars: Ilbi Throwing Stars, Subi Throwing Stars x 500", "character.skills: Haste 20", "character.potions: hp Red Potion x 30, mp:2 Lemon", "character.buffs: Haste, always on"]
