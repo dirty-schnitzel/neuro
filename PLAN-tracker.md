@@ -2873,7 +2873,12 @@ Known share of all looks: K1 .995, K2 .990, K3 .994, K4 .997, N5 .995, H2 .997, 
 dot stood 12 px under our floor, no floor lies there, so our layer was taken for 0 and the grass for scenery behind us. Fixed (`_our_layer`: the nearest
 floor within 24 px of the dot, above or below; config `dot_floor`), its test seen failing, 0 of 1,661 answers of two recorded pieces changed. In the
 simulator's pictures such a start now finds us at x 196 to 228 in 7 of 10 cases; the other three (looking right at 204, 212, 228) fit 84 to 90 %: no certain place.
-**Open:** the user's repeat of that start, and the Line 1 ladder.
+
+**The repeat, ACCEPTED by the user (2026-12-27):** watching 94.7 % known, longest gap 0.7 s; a hunt started in the grass looking right (x 237) known from
+its first look; looking left (x 218) blind for 2.7 s (before 10.7), then the body once, and the visible tag as we were moved up and left before any
+key of the bot went down - most likely a mob's push again: that pose alone is still not certain there. **Not run live:** the Line 1 ladder (100 % on its
+recording). **Not run:** the whole suite after the last fix (`_our_layer`, 3f1b4548): only `test_ourselves.py` and `test_hidden_tag.py`, green. READY TO MERGE (the
+user merges). Before the worktree is deleted: `rmdir assets\scene` first, it is a junction.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no changed constant, no lowered gate.
