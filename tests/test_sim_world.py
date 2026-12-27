@@ -163,6 +163,24 @@ def test_in_a_drop_a_walk_key_moves_us_9_px_a_second(held, drift):
     assert (w.body_now().x - a[0]) / (w.t - a[1]) == pytest.approx(8.9 * drift, abs=0.4) and w.body_now() is not w.body and type(w.body_now()) is type(w.body)
 
 
+def test_a_fall_along_a_wall_with_the_key_to_it_costs_no_more_than_another(monkeypatch):
+    """(The push into the wall and the wall's answer to it, turn about, once cut the time into steps of 0.1 ms: Ant Tunnel IV 11 times slower.)"""
+    w = world(ANT4, "Beeperz", fill=0)
+    x, top, bottom, stops = max(w.map.terrain.walls, key=lambda q: q[2] - q[1])
+    b, n = w.body, [0]
+    b.put(AIR, x, top + 5.0)
+    b.wall = stops
+    air = type(b)._air
+
+    def counted(self, h):
+        n[0] += 1
+        return air(self, h)
+    monkeypatch.setattr(type(b), "_air", counted)
+    w.log.key(-1.0, "right" if stops > 0 else "left", True)
+    b.run(0.25)
+    assert b.x == x and b.mode == AIR and n[0] < 60
+
+
 def test_a_jump_with_speed_is_not_steered():
     """The flight goes on whatever walk key is down (game_rules.md A4: 109 backward shots)."""
     w = world(fill=0)

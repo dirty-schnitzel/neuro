@@ -202,7 +202,7 @@ class Ours(Body):
 
     def _air(self, h: float) -> float:
         way = self._side(self.held)
-        if way and -R.AIR_PX_S < self.vx < R.AIR_PX_S:              # (A4: a flight with speed is not steered)
+        if way and way != self.wall and -R.AIR_PX_S < self.vx < R.AIR_PX_S:             # (A4: a flight with speed is not steered; nor one into the wall it is at)
             self.vx = way * R.AIR_PX_S
         return super()._air(h)
 
