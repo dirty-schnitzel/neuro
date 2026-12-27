@@ -168,18 +168,18 @@ The bot presses at any moment; here keys change 30 times a second. Two checks wi
 
 ## How fast
 
-Steps a second of one world in one process, the observation included, on the performance cores of an i7-12700K (`tools/sim/s10_gate.py speed`, 2026-12-27, nothing else at work, 3 x 7 runs of 9,000 steps; the
-slowest of the 63 with the made-up player 10,303):
+Steps a second of one world in one process, the observation included, on the performance cores of an i7-12700K (`tools/sim/s10_gate.py speed`, 2026-12-27, nothing else at work, 3 x 5 runs of 9,000 steps; the
+slowest of the 45 with the made-up player 10,605):
 
 | | with a made-up player | with the bot's keys | the world alone, us a step |
 |---|---|---|---|
-| Henesys Hunting Ground II, 13 mobs | 12,500 | 11,500 | 20 |
-| Line 1 <Area 1>, 16 mobs | 11,800 | 12,100 | 20 |
-| Ant Tunnel IV, 33 mobs | 10,600 | 11,200 | 26 |
+| Henesys Hunting Ground II, 13 mobs | 11,900 | 11,400 | 20 |
+| Line 1 <Area 1>, 16 mobs | 11,300 | 11,600 | 19 |
+| Ant Tunnel IV, 33 mobs | 10,900 | 11,200 | 23 |
 
 - So an hour of play (108,000 steps) takes about 10 s of a core. Beside other work it is less.
 - **Seeing costs more than the world.** Measured part by part on the first map (which itself adds some), us a step: the world 26, our body and the camera between its beats 15, the late picture and our place by the tracker 15, what is in the
   picture 12, the numbers and the array 11, the step itself 8.
 - **More worlds in one `Env` do not make it faster:** they are played one after another. Use processes.
-- Four processes at once: 45,900 and 44,400 steps a second together on the first two maps.
+- Four processes at once: 45,900 and 44,400 steps a second together on the first two maps, 39,800 on Ant Tunnel IV.
 - `reset` takes 0.8 to 1.5 ms.
