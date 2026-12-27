@@ -50,8 +50,9 @@ Start: in `C:\Users\Yoav\dev\neuro\.claude\worktrees\sim-build`: `C:\Users\Yoav\
 2. Look and feel, ten minutes on Ant Tunnel IV and Henesys Hunting Ground II: following after a hit, the moment a mob dies, mobs that take two throws. New since they last looked: the side a hit throws him to, mobs crossing between floors, the turn at the 30 ms step (a late walk key now throws the old way: tell them, or it
    will feel like a fault), Dark Sight's look (made up), the punch.
 3. **Fifteen minutes of hunting for EXP: the gate's open row.** Read by `neuro sim exam whole --mine PLAY.jsonl` (plays are logged in `F:\dev\maple-corpus\work\sim\play\`), within 15 % of the user's own recordings, one rest rule on both sides. On Line 1: K1 41,438 and REF 38,522 EXP an hour of play.
-   **OPEN QUESTION TO THE USER, asked 2026-12-27, not answered:** play them on The Murky Swamp II instead (recommended: K3 there had almost no other players; about 58,600 an hour of play as K3, 52,900 as CF, the careful one; to be computed again by the exam's own rest rule before the sitting). `--mine` was tested on a made-up
-   log only and may know Line 1 alone: check it before the sitting. They must play the character as he was on that recording (level 34, not 35).
+   **OPEN QUESTION TO THE USER, asked 2026-12-27, not answered:** play them on The Murky Swamp II instead (recommended: almost no other players on their recordings there). The yardstick by the exam's own rest rule, computed 2026-12-27: K3 58,464 EXP and 1,198 kills an hour of play (28.3 min of play), CF, the careful one, 51,784
+   and 1,058 (21.5 min). If they say yes: the map has to be added to "his own hunts on a map" in `neuro/sim/data/recordings.json` (Line 1 alone is there; K3 alone or K3 + CF, decided BEFORE they play), with a test; and the gate's text in the plan changed with their words. `--mine` was tested on a made-up log only.
+   They play the character as he was on that recording (K3: level 34).
 4. The menu (another claw, another level), one experiment of two settings, one video: twenty minutes. Ask also: does the figures' plate at the right of a film cover too much?
 Things they said that belong here: on Line 1 they felt the simulator misses late jump-shots; 7d confirms the band's lower edge there is 8 px [2.5, 14] too strict, cause not found, nothing changed.
 
