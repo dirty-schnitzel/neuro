@@ -102,7 +102,11 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
                   this one - and whose body is within `touch_px` of where THE SHOT'S OWN MOVEMENT ENDS: a moving
                   jump one hop on from its take-off; a backward one one hop behind; a turning ground shot where its
                   turn tap has walked us; a turning jump-shot "in place" where its tap carries the jump; any other
-                  where the cast finds us
+                  where the cast finds us. THE BODY IS TAKEN WHERE IT WILL BE THEN (MV-4b; `walked`, `_ends`): walked on at the
+                  mob's own speed until that movement ends - a jump-shot's landing, a shot from the ground its swing's end -,
+                  config `touch_ahead_s` at most, turned at its floor's ends; one that stands or was just hit stays. The choice is
+                  made about 1 s before the landing, and of 49 real landings by a survivor 15 were missed because it had moved.
+                  At a jump-shot's landing "within" is config `touch_land_px`, the harm's edge
       time    = a jump-shot: the cycle - the body's free moment (the later of the swing's end and the landing) +
                 the player's gap (a backward one: its own offset and gap, the hands' `back_shot`); a ground shot:
                 the swing + their gap; the hold: the swing; + a turn's time
@@ -351,6 +355,15 @@ def hop_of(v0: float, lead: float, up: float, f, cap: float = INF) -> tuple:
     if up > tau and -lead < tau and f.jump_kick:
         v = max(v, min(top, v + f.jump_kick * top))
     return px, v
+
+
+def walked(x: float, v: float, lo: float, hi: float, t: float) -> float:
+    """Where a mob walking at v (px/s) from x is t s later, turned at its floor's ends lo, hi."""
+    n = hi - lo
+    if n < 1.0:
+        return x
+    p = (min(max(x, lo), hi) - lo + v * t) % (2.0 * n)
+    return lo + (p if p <= n else 2.0 * n - p)
 
 
 def shots_of(profile, registry) -> tuple:
@@ -753,7 +766,8 @@ class Combat(Goal):
             n = min(TAPS, len(rows))
             picks = [rows[round(k * (len(rows) - 1) / max(n - 1, 1))] for k in range(n)]
             self._taps[key] = picks
-        hit = [self._touching(near, s.x_cast + s.turn * r[3]) for r in picks] if near else [0] * len(picks)
+        land, pad = self._ends(s, g)["stand"], self._pad
+        hit = [self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) for r in picks] if near else [0] * len(picks)
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
             b += 1
@@ -934,6 +948,7 @@ class Combat(Goal):
         x = s.x_cast
         flying = self._flying()
         near = self._survivors(s, flying)
+        ends = self._ends(s, g) if near else None
         tap = self.tap(s, near)
         aims = self.aims(s, tap)
         out = []
@@ -997,7 +1012,9 @@ class Combat(Goal):
                 turns = turn and shot.jump and not (shot.back or shot.moving)
                 end = (s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
                        (x if tap is None else tap.end) if turns else xs)
-                touch = self._touching(near, end, more)
+                touch = 0 if not near else self._touching(
+                    near, end, more, ends["hold" if shot.held else "ground" if not shot.jump else "back" if shot.back else "move" if shot.moving else "stand"],
+                    self._pad if shot.jump else 0.0)
                 saved = 0.0
                 if shot.moving and f.walk_speed:
                     far = self._beyond(s, side)
@@ -1110,7 +1127,7 @@ class Combat(Goal):
                 or (self.live and (s.now < s.free_at - c.lead_s or s.t < self.again_t))):     # (nothing is chosen then)
             return out
         near = self._survivors(s, self._flying())
-        close = [(j, mx) for j, mx, r, left in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
+        close = [(j, mx) for j, mx, *_ in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
         if not close:
             return out
         for side in (-1, 1):
@@ -1121,7 +1138,7 @@ class Combat(Goal):
             if on is None:
                 continue
             need = self.step_px + on
-            touch = sum(1 for j, mx, r, left in near if abs(mx - s.x_cast - side * need) <= r
+            touch = sum(1 for j, mx, r, *_ in near if abs(mx - s.x_cast - side * need) <= r
                         or 0 < (mx - s.x_cast) * side <= need + r)
             out.append(self._move(s, "step", side, m, touch, need / f.walk_speed, px=self.step_px, need=need,
                                   x_end=float(s.x_cast + side * need)))
@@ -1224,22 +1241,46 @@ class Combat(Goal):
         return Counter(fl[1] for fl in self.flights) if self.trust else {}
 
     def _survivors(self, s, flying) -> list:
-        """[(index, x, how near its centre is a touch, the casts it needs after the ones in flight)] of the mobs at
-        the floor's height that will outlive our stars in flight."""
-        px, out = self.st["touch_px"], []
+        """[(index, x, how near its centre is a touch, the casts it needs after the ones in flight, the speed it walks on at (0: it stays), its floor's
+        ends)] of the mobs at the floor's height that will outlive our stars in flight."""
+        px, out, g = self.st["touch_px"], [], s.ground
         for j in s.level.tolist():
             left = self._left(s, j, flying.get(int(s.mob_id[j]), 0))
             if left >= 1:
-                out.append((j, float(s.mob_x[j]), float(s.mob_half[j]) + px, left))
+                x, v, lo, hi = float(s.mob_x[j]), float(s.mob_vx[j]), -INF, INF
+                if abs(v) < self.cfg.touch_slow or not self.cfg.touch_ahead_s:
+                    v = 0.0
+                else:
+                    k = None if g is None else g.index.get(int(s.mob_node[j]))
+                    if k is not None and k < len(g.left):
+                        lo, hi = float(g.left[k]), float(g.right[k])
+                    else:                       # (no floor known: on as it walks)
+                        lo, hi = x - 1e6, x + 1e6
+                out.append((j, x, float(s.mob_half[j]) + px, left, v, lo, hi))
         return out
 
+    @property
+    def _pad(self) -> float:
+        """How much further than the style's `touch_px` a jump-shot's landing keeps from a body."""
+        return max(0.0, self.cfg.touch_land_px - self.st["touch_px"]) if self.cfg.touch_ahead_s else 0.0
+
+    def _ends(self, s, g: dict) -> dict:
+        """How long after this look each kind of shot's movement ends, s, as far as a mob's place is foretold (the module's text, THE TOUCHES)."""
+        f, most = s.f, self.cfg.touch_ahead_s
+        free = max(s.late, s.free_at - s.t)
+        land, swing = free + (f.takeoff_lag_s or 0.0) + (f.air_s or 0.0), free + (f.swing_s or 0.0)
+        return {"stand": min(most, land + g["stand"]), "move": min(most, land + g["move"]), "back": min(most, land + g["back"]),
+                "ground": min(most, swing + g["ground"]), "hold": min(most, swing)}
+
     @staticmethod
-    def _touching(near, x: float, more=()) -> int:
-        """How many of the mobs `near` (`_survivors`) touch us at x; `more`: [(index, casts)] more casts at a mob - one
-        they kill touches nobody."""
+    def _touching(near, x: float, more=(), t: float = 0.0, pad: float = 0.0) -> int:
+        """How many of the mobs `near` (`_survivors`) touch us at x, `t` s from now, `pad` px further off than the style's margin; `more`:
+        [(index, casts)] more casts at a mob - one they kill touches nobody."""
         n = 0
-        for j, mx, r, left in near:
-            if abs(mx - x) <= r and left - sum(k for i, k in more if i == j) >= 1:
+        for j, mx, r, left, v, lo, hi in near:
+            if v and t:
+                mx = walked(mx, v, lo, hi, t)
+            if abs(mx - x) <= r + pad and left - sum(k for i, k in more if i == j) >= 1:
                 n += 1
         return n
 

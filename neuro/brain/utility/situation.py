@@ -40,7 +40,8 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              key went down in the BUFF_S before it, once a cast - it is no step of the attack skill (Haste's 15 passes
              for Lucky Seven's 16)
     mobs     arrays, one entry a mob in the state (a tentative track is not one yet): mob_id, mob_kind, mob_x,
-             mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN)
+             mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN),
+             mob_vx (the speed it walks on at, px/s: the tracker's over its last 0.25 s; 0 while it is being hit)
     box      {-1: [...], +1: [...]}: THE BOX ON EACH SIDE - indices of the SEEN LIVE mobs a throw to that side can
              hit, nearest first: the mob's body box overlaps THE STAR'S BAND on that side (above), and its CENTRE is
              not behind our x (THE NEAR END, PLAN-utility 2b-1, kept beside the band: a mob whose centre is behind
@@ -346,6 +347,7 @@ class Situation:
     mob_seen: np.ndarray = field(default_factory=lambda: EMPTY_B)
     mob_live: np.ndarray = field(default_factory=lambda: EMPTY_B)
     mob_hp: np.ndarray = field(default_factory=lambda: EMPTY_F)
+    mob_vx: np.ndarray = field(default_factory=lambda: EMPTY_F)
     box: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     events: list = field(default_factory=list)
     free_at: float | None = None
@@ -774,6 +776,7 @@ class Look:
             s.mob_node = np.array([m.node or 0 for m in ms], np.int64)
             s.mob_seen = np.array([bool(m.seen) for m in ms])
             s.mob_live = np.array([m.state != "dying" for m in ms])
+            s.mob_vx = np.array([0.0 if m.state == "hit" else getattr(m, "vx", 0.0) or 0.0 for m in ms], np.float64)
             s.mob_hp = np.array([np.nan if m.hp is None else m.hp for m in ms], np.float64)
             body = np.array([self._body(m.kind) for m in ms], np.float64)
             s.mob_half, s.mob_body = body[:, 0], body[:, 1:]

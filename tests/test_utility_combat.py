@@ -1273,6 +1273,7 @@ def test_the_turn_tap_is_the_shortest_ones_that_end_on_the_fewest_surviving_mobs
     def left(*xs, character=JJ2_REF, ups=0.1):
         c, look, f = rig(character)
         tapping(c, look, jump=tuple((x, ups) for x in LEADS))
+        c.cfg.touch_land_px = COMBAT["touch_px"]                        # (the numbers below are the 20 px margin's)
         s = see(look, mobs=[a_mob(k + 1, x) for k, x in enumerate(xs)])
         o = pick(c, s, "jump-shot in place left")
         acts = []
@@ -1300,6 +1301,72 @@ def test_a_turning_ground_shot_ends_where_its_turn_tap_has_walked_us():
     assert pick(c, s, "ground shot left").data["touch"] == 0
     s = see(look, mobs=[a_mob(1, 850.0), a_mob(2, 1045.0)], facing=-1)
     assert pick(c, s, "ground shot left").data["touch"] == 1
+
+
+# ---- where the mob will be when the shot's movement ends (PLAN-movement MV-4b part 3) ----
+def touches(mob, name, cfg=None, character=JJ2_REF, graph=None, **us):
+    """The touches the shot is priced with, a far mob to throw at beside it."""
+    c, look, f = rig(character, graph=graph)
+    for k, v in (cfg or {}).items():
+        setattr(c.cfg, k, v)
+    return pick(c, see(look, 1.0, [a_mob(9, 1250.0), mob], **us), name).data["touch"]
+
+
+def lands(name):
+    """Where the shot ends, and how long after the look."""
+    c, look, f = rig()
+    s = see(look, 1.0, [a_mob(9, 1250.0)])
+    o = pick(c, s, name)
+    g = c.gaps(s.f)
+    return o.data["x_end"], (g["ground"] + s.f.swing_s if name.startswith("ground") else g["move" if "moving" in name else "stand"] + s.f.takeoff_lag_s + s.f.air_s)
+
+
+@pytest.mark.parametrize("name", ["moving jump-shot right", "jump-shot in place right", "ground shot right"])
+def test_a_shots_end_is_judged_by_where_the_mob_will_be(name):
+    """15 of 49 real landings by a surviving mob were priced as clear because it had walked there since the choice (a hunt of 2026-12-26)."""
+    x, t = lands(name)
+    assert 0.6 < t < 0.9
+    for side in (-1, 1):
+        there = a_mob(1, x - side * 80.0 * t, vx=side * 80.0)           # it walks into the place where we end
+        gone = a_mob(1, x + side * 10.0, vx=side * 80.0)                # it stands there now and walks away
+        if name.startswith("ground") and (abs(there.x - 1000.0) < 110 or abs(gone.x - 1000.0) < 110):
+            there, gone = a_mob(1, x - side * 160.0 * t, vx=side * 160.0), None     # (outside the punch zone at the choice)
+            if -30 < (there.x - 1000.0) < 105:
+                continue
+        assert touches(there, name) == 1, side
+        assert touches(there, name, {"touch_ahead_s": 0.0}) == 0        # (off: the present body, as before)
+        if gone is not None:
+            assert touches(gone, name) == 0 and touches(gone, name, {"touch_ahead_s": 0.0}) == 1, side
+
+
+def test_a_mob_that_stands_or_was_just_hit_stays_and_one_at_its_floors_end_turns():
+    name = "jump-shot in place right"
+    x, t = lands(name)
+    assert touches(a_mob(1, x - 100.0, vx=10.0), name) == 0 and touches(a_mob(1, x + 5.0, vx=10.0), name) == 1         # under config `touch_slow`: it stands
+    assert touches(a_mob(1, x + 5.0, vx=150.0, state="hit"), name) == 1                                         # (just hit: it stands where it was hit)
+    near_end = Floor(hi=1080.0)                                         # our floor ends 80 px on: walking out it comes back
+    c, look, f = rig(graph=near_end)
+    out = a_mob(1, 1070.0, vx=2 * 65.0 / t)
+    s = see(look, 1.0, [a_mob(9, 850.0), out], facing=-1)
+    assert pick(c, s, "jump-shot in place left").data["touch"] == 1
+    c.cfg.touch_ahead_s = 0.0
+    assert pick(c, s, "jump-shot in place left").data["touch"] == 0
+
+
+def test_the_forecast_of_a_mob_goes_no_further_than_its_longest_horizon():
+    c, look, f = rig()
+    far = a_mob(1, 1000.0 - 100.0 * 1.6, vx=100.0)                      # with us 1.6 s from now: a jump that lands then is not told
+    body_free = body(swing_until=2.0)
+    s = see(look, 1.0, [a_mob(9, 1250.0), far], expect=body_free)
+    assert Config().utility.touch_ahead_s < 1.6
+    assert pick(c, s, "jump-shot in place right").data["touch"] == 0
+
+
+def test_a_jump_shots_landing_keeps_the_harms_edge_clear():
+    """On the user's recordings a landing under 30 px from a body was hit in 26 of 74, at 30-60 px in 0 of 50."""
+    name, half = "jump-shot in place right", 30.0
+    assert touches(a_mob(1, 1000.0 - half - 28.0), name) == 1 and touches(a_mob(1, 1000.0 - half - 32.0), name) == 0
+    assert touches(a_mob(1, 1000.0 - half - 28.0), "ground shot right") == 0        # (from the ground: the style's `touch_px`)
 
 
 def test_a_mob_our_stars_in_flight_will_kill_costs_no_touch():

@@ -413,7 +413,7 @@ class Floors(Arena):
                 state, hp = "hit", None if m["hits"] == 1 else 1 / m["hits"]
             state = state if seen else "offscreen"
             mobs.append(SimpleNamespace(id=m["id"], kind=m["kind"], x=m["x"], y=m["y"], node=m["node"], state=state, confirmed=True,
-                                        seen=seen and state in ("live", "hit"), hp=hp))
+                                        seen=seen and state in ("live", "hit"), hp=hp, vx=self._speed(m, seen)))
         return us, mobs
 
     def _tag_hidden(self, us) -> bool:
