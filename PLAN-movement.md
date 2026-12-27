@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 02:23
-- **Now:** MV-4 is built, its page OK'd, every row before the live runs met; its live runs wait
-- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs; the name tag's session in `hidden-tag`, changing its rules again since its report (uncommitted: the report's numbers are of the older code)
-- **Waiting on the user:** 1. the order (recommended): the name tag's live test on its own branch, `hidden-tag` merged in here, then MV-4's live runs on the merged code 2. the name tag's missed row (the slowest look in a hole 27.2 ms, before 24.5, of 33.3): only once its session has graded the new code 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 4. MV-4b, the careful behaviours: the touch price back to 4.8 s, the shot's landing forecast, the rope wait? (recommended: yes, before the live runs; "Step MV-4", 4)
+- **Updated:** 2026-12-27 07:44
+- **Now:** MV-4 is built, its page OK'd, every row before the live runs met; the hidden name tag is merged in (ae883486, 2026-12-27); its live runs are next
+- **Running:** the MV-4 executor in `movement-build`, waiting for the live runs
+- **Waiting on the user:** 1. MV-4's live runs (steps: "Step MV-4", 5) 2. MV-4b, the careful behaviours: the touch price back to 4.8 s, the shot's landing forecast, the rope wait? (recommended: yes; "Step MV-4", 4) 3. the second blind test's fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5
 - **Blocked by:** nothing
 - **Needs:** the card, Beeperz on Ant Tunnel IV, the user watching: 3 x 2 minutes, then 20
 - **Next:** MV-5 (Opus, high; "Session prompts")
@@ -431,6 +431,8 @@ Outputs: `F:\dev\maple-corpus\work\movement-plan\mv4\`.
 - **(3) The wait under a rope's top** (`Mover._rope`): hold about 80-90 px under it, the depth and the going drawn from the user's, while a body will be within 20 px of the rope as we come out; at the cap, leap off. Never at likeness 0? (not decided).
 - **(4) Later:** the landing on another floor - no remedy proven but the rope down (0 of 18 touched, 1.6 s dearer); the jump under a mob on the floor above; the hits the log misses under the pet's potion (`runtime/hits.py`).
 - **Not to build:** a "safest spot" (no such choice in the footage).
+
+**5. The name tag merged; the live runs next (2026-12-27).** `hidden-tag` c3eb004e merged as ae883486, no conflict, pushed. **The whole suite, `bot speed` and the brain's p50 are NOT run on the merged code: the user, "skip testing we will run the gate after mv4 runs" - owed after the live runs, before MV-4 closes.** A run was stopped at about 40 %: one test had failed, `test_the_motor_keeps_a_held_shots_key_down_one_more_cast_and_lets_it_go` (`test_utility_combat.py`; fake clock, the hold is drawn; the merge changes no motor or brain file), the cause not looked into. To know in the live runs: a hunt started standing still in the thick grass, facing left, can be blind until we are moved; the Line 1 ladder is not tried live. The `hidden-tag` worktree is kept; before it is deleted `cmd /c rmdir assets\scene` inside it (a junction).
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
