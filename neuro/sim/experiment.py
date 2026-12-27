@@ -277,7 +277,7 @@ def lines(head: list, rows: list) -> list:
 
 
 def flat(d: dict, at: str = "") -> dict:
-    return {k: v for a, b in d.items() for k, v in (flat(b, f"{at}{a}.").items() if isinstance(b, dict) and b else [(f"{at}{a}", b)])}
+    return {k: v for a, b in d.items() for k, v in (flat(b, f"{at}{a}.").items() if isinstance(b, dict) else [(f"{at}{a}", b)])}
 
 
 def apart(a: Settings, b: Settings) -> list:

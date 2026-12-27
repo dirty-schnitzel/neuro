@@ -247,3 +247,9 @@ assert X.one(Settings(10001011, Character("Neuralz"), seconds=3.0, player=Player
 """)
     assert not [m for m in got if any(m == k or m.startswith(k + ".") for k in SENDERS)]
     assert not {"cv2", "torch", "PySide6", "PIL"} & got and not [m for m in got if m.startswith(("neuro.sim.draw", "neuro.sim.app"))]
+
+
+def test_what_two_settings_differ_in_is_said_once():
+    b = settings()
+    b.character.changes = {"level": 20}
+    assert X.apart(settings(), b) == ["character.changes.level: null -> 20"] and X.apart(b, b) == []
