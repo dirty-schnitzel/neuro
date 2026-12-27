@@ -131,6 +131,52 @@ class Perception:
 
 
 @dataclass
+class Hidden:
+    """Our place while our name tag is not read whole: by its visible part and our body (perception/ourselves.py; PLAN-tracker "The hidden
+    name tag"). Tuned on K1 and K2 of 2026-12-22, graded on the others."""
+    on: bool = True
+    r_sure: tuple = (0.75, 0.25)    # the tag's visible part, this share of it or more, correlates with its picture by [0]: our place, whatever
+                                    # the body says
+    r_alone: float = 0.6            # ... or by this much, or less of it visible, when its pixels have the values the tag's own drawing gives them:
+    law: tuple = (0.2, 30)          # ... this share of those that say something, and this many
+    visible: float = 0.08           # ... of this share of the tag at least; under it nothing of the tag "can be seen"
+    few: tuple = (0.2, 0.12)        # ... and under this share of its LETTERS - our motion known: or [1] of the tag - it is no place: a strip of ours fits
+    few_px: float = 2.0             # and the pet's; but this near where our motion puts us it is
+    r_both: float = 0.3             # ... and by this much where the body fits too
+    share: float = 0.8              # the body fits: this share of its informative pixels seen, `seen` of them at least
+    seen: int = 250
+    sure: float = 0.95              # ... for certain: this share of them, and no other place fits this nearly as well
+    loose_px: tuple = (3.0, 8.0)    # the body alone is our place only this near where our motion puts us (px sideways, up and down: another pose's
+                                    # head fits 5 to 13 px to the side, a fall is mostly up and down), ...
+    near_px: float = 10.0           # ... when it fits for certain this near ...
+    dot_near: tuple = (18, 40)      # ... or, when it fits for certain, this near the minimap's dot (px sideways, up and down), our motion known or not;
+                                    # a place that was certain is held for as long as it is this near the dot and the body fits there
+    dot_floor: float = 24.0         # px: our floor is looked for this far above and below the dot's place while we have stood on none yet
+    tied_s: float = 0.8             # ... sideways from the last place the TAG gave, moving on as then for up to this long
+    bare: tuple = (0.2, 60)         # ... and only with at most this share of the tag's box - or this many pixels - showing the bare scenery
+    inform: float = 14.0            # grey levels: a pixel says something where the picture and the scene differ by more
+    tol: float = 9.0                # ... and is seen within this many levels of the picture
+    track_s: float = 0.25           # s: our motion tells where we are for this long after our last place
+    track_px: tuple = (14, 18)      # px left and right / up and down of it that are searched, + track_v x the time since
+    track_v: tuple = (120, 240)
+    lost_px: tuple = (36, 56)       # ... around the minimap's dot when our motion does not (the dot: 25 px off sideways at p99.9, 50 in a fall)
+    dot_px: tuple = (45, 70)        # a place farther than this from the dot is refused
+    wide_s: float = 1.0             # nothing of us seen, the tag looked for around the dot: the whole screen's look (40 ms) this often
+    places: int = 5                 # the body's best places looked at in full
+    sample: int = 56                # pixels of each picture for the first look over all places
+    body: tuple = (136, 104)        # px: the body's window above the tag (a throw moves the body 25 px beside its tag)
+    near_look: tuple = (90, 0.07)   # px, s: the whole tag is looked for this far around a place at most this old, 220 px around any other (it
+                                    # moves 26 px a look at most: 276,744 pairs of looks; 90 px reach 62, for a third of the time)
+    learn_s: tuple = (0.1, 0.4)     # s: an exact look is learned from at most this often, and this often while the pose is well known; all the
+                                    # hunt long (mostly in the first minute: K1's ladders 91.9 -> 86.5 % known, for 0.1 ms a look)
+    learn_score: float = 0.8        # ... with this score (selfpos.find_self) at least
+    same: tuple = (0.8, 0.6)        # a look is a picture known already: this share of the picture seen, this share of the look's body in it
+    pictures: int = 80              # pictures kept, the unproven among them
+    keep: bool = True               # what we look like is kept in memory for the next Perceiver (a hunt's start and end, another map); a replay
+                                    # starts from nothing (tools/perf/bench.py `build`)
+
+
+@dataclass
 class Safety:
     hp_stop: float = 0.45           # no HP potions left and HP below this -> stop + alarm
     hp_potion_at: float = 0.15      # HP below this and potions in the HP potion's quickslot -> drink (the user, 2026-12-06; was 0.50)
@@ -753,6 +799,7 @@ class Config:
     body: Body = field(default_factory=Body)
     keys: Keys = field(default_factory=Keys)
     perception: Perception = field(default_factory=Perception)
+    hidden: Hidden = field(default_factory=Hidden)
     safety: Safety = field(default_factory=Safety)
     humanize: Humanize = field(default_factory=Humanize)
     nav: Nav = field(default_factory=Nav)

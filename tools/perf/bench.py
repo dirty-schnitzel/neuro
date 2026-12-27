@@ -53,6 +53,8 @@ def build(map_id: int, scene_tol: int = 4, self_tag=None):
     from neuro.runtime.runner import ASSETS, Rig, _load_map
     cfg = Config()
     cfg.perception.scene_tol = scene_tol
+    if hasattr(cfg, "hidden"):                     # (an older revision has none)
+        cfg.hidden.keep = False                    # every replay learns what we look like from nothing
     hz = Humanizer(cfg.humanize.jitter, 1)
     rig = Rig(cfg, hz, None, None, None, LieDetector.load(ASSETS),
               np.load(ASSETS / "self_tag_gray.npy") if self_tag is None else self_tag)

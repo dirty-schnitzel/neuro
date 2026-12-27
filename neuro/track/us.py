@@ -2,7 +2,8 @@
 each with its own state and events:
 
 OUR TAG AND FEET (step 4b). The feet = our name tag's centre x, its top y - 1, + the camera (map px). The tag is
-FrameFacts.tag (perception/selfpos.py: exact) or, when that reader misses it, a box of the tag list (FrameFacts.tags)
+FrameFacts.tag (perception/selfpos.py: exact); when that reader misses it, FrameFacts.tag_part (perception/ourselves.py:
+its place by what is visible of it and of our body; src "part"); without that, a box of the tag list (FrameFacts.tags)
 that can be told to be ours: our tag's height, our tag's width or less (constant for our name; the commonest exact
 size; less = partly hidden by front scenery or an effect: "Jenk", "sJob"), and its left or right edge within ours_edge
 (2 px) of where our own motion puts that edge of our tag by now - our last exact place + our sideways speed over the
@@ -114,9 +115,9 @@ class Slots:
 
 
 class OurTag:
-    """Our name tag on the screen this frame: FrameFacts.tag, else a box of the tag list (the module's docstring).
-    `find(facts)` -> (x, y, w, h, list index or None) or None; `src` "tag" / "list" / None; `near`: not found, where
-    our hidden tag must be."""
+    """Our name tag on the screen this frame: FrameFacts.tag, else its visible part's place, else a box of the tag list (the
+    module's docstring). `find(facts)` -> (x, y, w, h, list index or None) or None; `src` "tag" / "part" / "list" / None;
+    `near`: not found, where our hidden tag must be."""
 
     def __init__(self, cfg: Track):
         self.cfg = cfg
@@ -163,6 +164,11 @@ class OurTag:
             self.src = "tag"
             self.stats["tag"] += 1
             return (x, y, w, h, None)
+        part = getattr(facts, "tag_part", None)
+        if part is not None:
+            self.src = "part"
+            self.stats["part"] += 1
+            return (*(int(v) for v in part[:4]), None)
         self.near = self._near(t, C)
         at = None if C is None else self._edge(t)
         if at is None:
@@ -338,6 +344,7 @@ class Us:
         self.keys_known = False              # our keys were ever handed in (live: with the Motor, `--motor new`)
         self.facing = 0
         self.seen = False
+        self.exact = False                   # ... by the whole tag or its own edge (not "part", some px off): to be measured from
         self.box = None                      # our tag on the screen this frame (x, y, w, h, list index or None)
         self.near = None                     # box None: where our hidden tag must be (OurTag.near)
         self.sx = self.sy = None
@@ -368,13 +375,14 @@ class Us:
             self.exp = facts.exp_points
         self.box = self.tag.find(facts)
         self.near = self.tag.near
-        self.seen, self.cover = False, "blind" if C is None else "none"
+        self.seen, self.exact, self.cover = False, False, "blind" if C is None else "none"
         if self.place is None or C is None:
             return events
         if self.box is not None:
             x, y, w, h, _ = self.box
             self.sx, self.sy = x + w / 2.0, y - 1.0
             self.seen = self.place.update(t, (self.sx + C[0], self.sy + C[1]), self.held, self.keys_known)
+            self.exact = self.seen and self.tag.src != "part"
         else:
             self.cover = "unseen"
         return events
