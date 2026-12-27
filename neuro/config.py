@@ -588,7 +588,9 @@ class Utility:
                                     # mob's body will be this near the rope's x or nearer as we come out (brain/utility/mover.py, UNDER A
                                     # ROPE'S TOP; the user's careful play: with a body there 6 of 27 exits touched, 19 of 25 without waits)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
-                                    # leash; V5), drawn anew each time
+                                    # leash; V5), drawn anew each time ...
+    leash_own: bool = True          # ... THE SWITCH of MV-4b part 5: drawn from how long the user still shot after a fall off their platforms (the
+                                    # brain style's `leash`), not from `leash_s`; a style without it: `leash_s`
     where_again_s: float = 0.5      # going or staying: the place is chosen again this often, and at once when the mobs in
                                     # view change (at a yield point only)
     where_same_px: float = 40.0     # a place chosen again whose point moved less than this keeps its way (the mob walks)

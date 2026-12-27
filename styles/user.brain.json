@@ -430,6 +430,17 @@
     "stands": 45,
     "answers": 27
    }
+  },
+  "leash": {
+   "by": "tools/brain/mv4b_leash.py fit",
+   "date": "2026-12-27",
+   "on": [
+    "K4",
+    "A1"
+   ],
+   "n": {
+    "falls with a shot": 6
+   }
   }
  },
  "combat": {
@@ -1495,7 +1506,16 @@
     2.69
    ],
    "to_end": 0.15
-  }
+  },
+  "leash": [
+   8.9,
+   10.0,
+   10.6,
+   15.3,
+   19.2,
+   25.2
+  ],
+  "leash_left": 2.7
  },
  "buff": {
   "lead_s": [

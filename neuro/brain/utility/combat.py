@@ -221,7 +221,9 @@ THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chose
 offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
 is judged by where it LANDS (`_stays`): one whose hop - or whose jump straight up, under a low step - comes down on a floor
 that is not marked is not offered. OFF THE MARKS (a fall, a throw by a mob,
-a move that landed elsewhere) the way home is the answer; past the drawn leash (config `leash_s`) no shot is taken any more.
+a move that landed elsewhere) the way home is the answer; past the drawn leash no shot is taken any more: how long the user still shot after a fall
+off their platforms (the style's `leash`: 9-25 s). They shoot while they go, and were nearly home at that last shot (the style's `leash_left`, 2.7 s of the way), so
+the seconds of the way still ahead of us beyond those count with it. Config `leash_own` off: `leash_s`, and the way's seconds come after it.
 
 THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts our keys began (Situation.casts):
   the MP step   a cast with MP for it expects an MP fall of the skill's cost (the registry's; up to config
@@ -1435,7 +1437,7 @@ class Combat(Goal):
                     self.lines.append(f"home on the marks after {s.t - self.off['since']:.1f} s off them")
                 self.off = None
             elif self.off is None:
-                self.off = {"since": s.t, "leash": self.hz.between(*self.cfg.leash_s), "said": False}
+                self.off = {"since": s.t, "leash": self._leash(), "said": False}
                 self.lines.append(f"off the marks: on node {s.floor} at x {s.x:.0f} -> home")
                 self.stats["off the marks"] += 1
 
@@ -1453,10 +1455,25 @@ class Combat(Goal):
         self.stats["walked out of hiding"] += 1
         return True
 
+    def _leash(self) -> float:
+        """How long shots may hold us off the marks this time, s (the module's text, OFF THE MARKS)."""
+        own = self.st.get("leash") if self.cfg.leash_own else None
+        if not own:
+            return self.hz.between(*self.cfg.leash_s)
+        if self.hz.jitter <= 0:
+            return own[len(own) // 2]
+        r = self.hz.rng                         # between two of theirs that follow each other
+        k = r.random() * (len(own) - 1)
+        return own[int(k)] + (k - int(k)) * (own[int(k) + 1] - own[int(k)])
+
     def _past_leash(self, s) -> bool:
         o = self.off
-        if o is None or s.t - o["since"] <= o["leash"]:
+        if o is None:
             return False
+        if not o["said"]:
+            ahead = max(0.0, self.where.way_home(s) - self.st.get("leash_left", 0.0)) if self.cfg.leash_own and self.st.get("leash") else 0.0
+            if s.t - o["since"] + ahead <= o["leash"]:
+                return False
         if not o["said"]:
             o["said"] = True
             self.lines.append(f"off the marks for {s.t - o['since']:.0f} s: the leash - home, no more shots on the way")

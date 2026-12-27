@@ -52,6 +52,8 @@ file, which is a merge of two dicts once both exist.
                    the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
+                 leash: how long after a fall off their marked floors the user's last shot came, s, sorted (tools/brain/mv4b_leash.py fit; combat.py, OFF THE
+                   MARKS); leash_left: how many seconds of the way home they still had then; None in a file fitted before it: config `leash_s`
                  behind {"own floor", "another floor", "backward"}: how often the user shoots at a mob they have come past, their walk going on (combat.py, A MOB
                    BEHIND US), by the floor it stands on; "backward": where only a backward shot reaches it, how often they make one. Fitted on Line 1's two
                    recordings (tools/brain/shot_habit.py behind); None in a file fitted before it: every one is shot at
@@ -218,6 +220,9 @@ def parse(d: dict, path: Path | None = None) -> Style:
             v = _need(combat["behind"], k, cw + ".behind", (int, float))
             if not 0 <= v <= 1:
                 raise StyleError(f"{cw}.behind: `{k}` = {v!r} is not a share 0..1")
+        lh = combat.get("leash")
+        if lh is not None and (not isinstance(lh, list) or len(lh) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in lh) or lh != sorted(lh)):
+            raise StyleError(f"{cw}: `leash` is not a sorted list of seconds")
         if combat.get("idle"):
             for k, kind in (("next", dict), ("legs", list), ("stands", list), ("answer_s", list), ("middle", (int, float)), ("to_end", (int, float))):
                 if not _need(combat["idle"], k, cw + ".idle", kind) and k != "to_end":
