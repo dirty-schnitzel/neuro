@@ -1826,7 +1826,7 @@ def the_false_stop(late_s, quiet_s):
                 key=lambda e: e["t"])
     mp = [(394.0, 197), (394.600, 197 - cost), (395.899, 197 - 2 * cost), (396.699, 197 - 3 * cost)]
     k = 0
-    for n in range(round(394.0 * 30), round(397.6 * 30) + 1):
+    for n in range(round(394.0 * 30), round(398.1 * 30) + 1):            # (config punch_look_s after the last key: judged)
         t = n / 30
         now = []
         while k < len(ks) and ks[k]["t"] <= t:
@@ -1851,6 +1851,94 @@ def test_out_of_stars_needs_no_mp_step_of_the_cost_for_a_while():
     c = the_false_stop(late_s=0.0, quiet_s=Config().utility.no_cast_quiet_s)
     assert c.stop_reason is None and c.no_mp == 3, c.lines
     assert 0 < Config().utility.mp_late_s <= 1.0 < Config().utility.no_cast_quiet_s
+
+
+def no_step(at, close=None, until=None, mp=100, far=1200.0, step_at=()):
+    """Taps at the times `at` with a mob far in front and MP that falls by a cast's cost at `step_at` alone; `close`: t -> the x of a second mob (None: not there).
+    -> the Combat goal after it."""
+    c, look, f = rig()
+    cost, ks, k = int(f["skill.Lucky Seven.mp"]), sorted((e for t in at for e in tap(f, t)), key=lambda e: e["t"]), 0
+    for n in range(round((at[0] - 0.1) * 30), round((until or at[-1] + 1.5) * 30) + 1):
+        t, now = n / 30, []
+        while k < len(ks) and ks[k]["t"] <= t:
+            now.append(ks[k])
+            k += 1
+        x = close(t) if close is not None else None
+        mobs = [a_mob(1, far)] + ([a_mob(2, x)] if x is not None else [])
+        c.options(see(look, t, mobs, now, mp=[mp - cost * sum(q <= t for q in step_at), 414]))
+        if c.stop_reason:
+            break
+    c.t_end = t
+    return c
+
+
+def test_a_cast_that_may_have_punched_says_nothing_about_the_stars():
+    """MV-4b part 1: hunt 5 of 2026-12-27 ended itself after three PUNCHES running (no star, no MP) with 1,000s of stars left: a mob had come up on top of us."""
+    at = [1.0, 2.5, 4.0, 5.5]
+    assert "out of stars" in no_step(at).stop_reason                    # nobody near: no star was thrown
+    f = rig()[2]
+    for d in (0.0, f["game.punch_px"] - 1, 1 - f["game.punch_back_px"]):       # in the zone at the key
+        c = no_step(at, lambda t: 1000.0 + d)
+        assert c.stop_reason is None and c.no_mp == 0 and c.stats["casts that may have punched"] == 4, d
+    for d in (f["game.punch_px"] + 40, -f["game.punch_back_px"] - 40):         # near us, not in it
+        assert "out of stars" in no_step(at, lambda t: 1000.0 + d).stop_reason, d
+    came = lambda t: 1000.0 if any(a + 0.6 <= t <= a + 0.8 for a in at) else None              # noqa: E731
+    assert no_step(at, came).stop_reason is None                        # it comes into it after the key: the tracker holds it late (hidden behind us and the pet)
+    late = lambda t: 1000.0 if any(a + 1.0 <= t <= a + 1.2 for a in at) else None              # noqa: E731
+    assert "out of stars" in no_step(at, late).stop_reason              # ... too late to have been punched
+
+
+def test_a_punch_is_not_counted_either_way():
+    """It adds nothing to the casts running without a step - and it does not start their count again: with the stars gone a mob that walks into the zone now and then only
+    makes the stop as much later as its own casts took."""
+    at = [1.0, 2.5, 4.0, 5.5, 7.0]
+    c = no_step(at, lambda t: 1000.0 if 2.4 <= t <= 5.0 else None)      # the 2nd and the 3rd may be punches
+    assert "3 casts running" in c.stop_reason and c.stats["casts that may have punched"] == 2 and 7.0 < c.t_end < 8.1
+    c = no_step(at, lambda t: 1000.0 if 2.4 <= t <= 5.0 else None, step_at=(5.6,))
+    assert c.stop_reason is None and c.no_mp == 1                       # a star thrown after them: the count starts again
+
+
+def test_a_cast_made_in_a_jump_is_evidence_whoever_we_land_beside():
+    """With the stars gone nothing dies and the mobs gather: every jump-shot over them ends in the punch zone, and the hunt went on for 37 s."""
+    def chords(place_of, at=(1.0, 2.5, 4.0)):
+        c, look, f = rig()
+        ks = sorted((e for t in at for e in tap(f, t - 0.05, "jump") + tap(f, t)), key=lambda e: e["t"])
+        k = 0
+        for n in range(27, 165):
+            t, now = n / 30, []
+            while k < len(ks) and ks[k]["t"] <= t:
+                now.append(ks[k])
+                k += 1
+            c.options(see(look, t, [a_mob(1, 1200.0), a_mob(2, 1030.0)], now, place=place_of(t, at), mp=[100, 414]))
+        return c
+    flown = chords(lambda t, at: "air" if any(a <= t <= a + 0.5 for a in at) else "stand")
+    assert "out of stars" in flown.stop_reason
+    held = chords(lambda t, at: "stand")                                # the chord's jump never left the ground: a punch (3 of the 20 began as jump-shots)
+    assert held.stop_reason is None and held.stats["casts that may have punched"] == 3
+
+
+def test_a_planted_hold_ends_when_a_mob_enters_the_punch_zone_before_its_next_cast():
+    """The third cast of that stop came by itself: the finger was down, and the mob came in after the decision at which the hold was kept."""
+    c, look, f = rig()
+    far = a_mob(1, 1200.0)
+    see(look, 0.95, [far])
+    c.last, c.hold_planned, c.hold_done = Play("held_shot", 1, casts=2, goal="combat"), 2, 0
+    c.last.handle, c.last.key_until = SimpleNamespace(refused=False), 2.4
+    c.options(see(look, 1.0, [far], keys=[key(f, "attack", 1.0)]))      # its first cast begins
+    acts = []
+    s = see(look, 1.45, [far])
+    c.options(s)
+    c.go_on(s, acts)
+    assert acts == [] and c.hold_done == 1                              # nobody close: the key stays down
+    s = see(look, 1.55, [far, a_mob(2, 1040.0)])
+    c.options(s)
+    c.go_on(s, acts)
+    assert [type(a) for a in acts] == [LetGo] and acts[0].play is c.last
+    acts = []
+    s = see(look, 1.58, [far, a_mob(2, 1040.0)])
+    c.options(s)
+    c.go_on(s, acts)
+    assert acts == []                                                   # said once
 
 
 def test_an_mp_step_of_the_profiles_cost_is_a_cast_and_another_cost_is_a_profile_line():
@@ -1954,6 +2042,22 @@ def run_to(m, now, until):
             break
         now[0] = max(now[0], nxt)
     now[0] = until
+
+
+def test_with_the_stars_really_gone_the_hunt_stops_in_the_arena():
+    """In closed loop nothing dies any more and the mobs gather about us (all characters and two maps: tools/brain/mv4b_stars.py arena)."""
+    from arena import Arena
+
+    class Dry(Arena):
+        first = None
+
+        def _cast(self, t, held):
+            if t < 15.0:
+                return super()._cast(t, held)
+            self.first = self.first or t
+            self._swing(t, float(self.reg["us.swing_s"]))
+    a = Dry(REF, power=200, seed=2, active=("Haste", "Claw Booster")).run(45.0)
+    assert "out of stars" in a.stop and a.ticks / a.fps - a.first < 15.0
 
 
 def test_the_motor_keeps_a_held_shots_key_down_one_more_cast_and_lets_it_go():

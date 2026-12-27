@@ -176,7 +176,8 @@ it is a tap; a target that needs one cast only is always a tap (B6), and so is a
 (the hold is not offered there, so it cannot win). While a planted key is down, each decision point chooses between
 "hold" - the key stays down one more cast (`Keep`) - and any other option, which lets the key go (`LetGo`); the hold
 also ends when no mob it can hit is left in the box in front, or when a mob is inside the punch zone - the key's
-next cast would punch (PLAN-utility 2b-1; 2a's live run, 30.46 s) -: it is then not offered.
+next cast would punch (PLAN-utility 2b-1; 2a's live run, 30.46 s) -: it is then not offered. A mob that comes into the zone
+after that decision ends it too, on any look before the key's next cast (`go_on`; MV-4b).
 In OPEN LOOP (the user's keys are ours, nobody plays our intents) the hold is offered at every decision made while a
 ground shot's swing runs, whatever the key does: the user's own key state would give their choice away.
 
@@ -226,7 +227,14 @@ THE EXPECTATIONS (B12; each a line for the hunt's log, `lines`) - from the casts
                 after its window, up to `mp_late_s` after its key-down, is its LATE step and the count starts again
                 (a regen tick in the same repaint, a key-down the swing swallowed: 2a's live run, steps 0.43-0.74 s
                 late). `no_cast_stop` running AND no step of the cost for `no_cast_quiet_s` -> out of stars: a stop
-                (stars gone = the game throws nothing; the user, 2026-12-13).
+                (stars gone = the game throws nothing; the user, 2026-12-13). A CAST THAT MAY HAVE PUNCHED IS NO EVIDENCE
+                ABOUT THE STARS (PLAN-movement MV-4b): a punch throws no star and costs no MP. One with no step is judged
+                config `punch_look_s` after its key; with a tracked mob in the punch zone (the facts', from our place and side
+                of the same look) at any look until then it is not counted: it adds nothing to the casts running and does not start
+                their count again. A punch is a cast FROM THE GROUND: looks in a jump of ours do not ask for the zone, and a cast whose
+                first look config `punch_air_s` after its key is in one was thrown from the air - it counts, whoever we land beside
+                (with the stars gone nothing dies, the mobs gather and every jump-shot over them ends in the zone: up to 37 s to
+                the stop). Standing at that look the chord's jump never left the ground.
   the reaction  a cast with a mob in the box in front expects that mob to react - its HP meter appearing or
                 falling, or its death - by the flight line's moment (config Events.flight: the hit pose's share of
                 the swing + the star's flight to it + the run's lag) + `react_margin_s`. None on `dry_casts` casts
@@ -443,7 +451,8 @@ class Combat(Goal):
         self.stepped = False                    # one was made and no cast has begun since
         self.shoot = None                       # the shooting distance drawn for the next approach, units of the reach
         self.flights: list = []                 # our stars in flight: [counted until, its mob, the meter at the cast]
-        self.waiting: list = []                 # the casts whose MP step is awaited: [when, until]
+        self.waiting: list = []                 # the casts whose MP step is awaited: [when, until, a mob in the punch zone since, thrown in a jump]
+        self.unproved: list = []                # ... whose window passed with none: not counted yet (they may have punched)
         self.late: list = []                    # ... whose window passed: when (a late step may still settle them)
         self.step_t = -INF                      # the last MP step of the cast's cost
         self.watching: list = []                # ... whose mob's reaction is awaited: [when, until, id, hp before]
@@ -491,7 +500,7 @@ class Combat(Goal):
         self.finish("a pause")
         self.last, self.again_t, self.run, self.walk, self.approach = None, -INF, None, 0, None
         self.waiting, self.watching, self.flights, self.still, self.doubt = [], [], [], None, False
-        self.late = []
+        self.late, self.unproved = [], []
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped = None, False
         self.came = self.out = None
@@ -554,7 +563,7 @@ class Combat(Goal):
             i = front[0] if front else None
             if s.mp is not None and f.cast_mp and (self.mp_was if self.mp_was is not None else s.mp) >= f.cast_mp:
                 lag = self.registry.fact("us.cast_lag_s").n if "us.cast_lag_s" in self.registry else None
-                self.waiting.append([tc, tc + ((f.cast_lag_s or 0.0) + 0.2 if lag else 0.35) + s.period])
+                self.waiting.append([tc, tc + ((f.cast_lag_s or 0.0) + 0.2 if lag else 0.35) + s.period, False, None])
             if i is not None:
                 mid = int(s.mob_id[i])
                 self.shot_at[mid] = tc
@@ -584,6 +593,12 @@ class Combat(Goal):
                 keep.append(fl)
             self.flights = keep
         # ---- the MP step of a cast
+        if self.waiting or self.unproved:       # (the module's text, A CAST THAT MAY HAVE PUNCHED)
+            fly, close = s.place == "air" and s.t < s.air_until, self._in_punch_zone(s)
+            for w in (*self.waiting, *self.unproved):
+                w[2] |= close and s.t <= w[0] + c.punch_look_s
+                if w[3] is None and s.seen and s.t >= w[0] + c.punch_air_s:
+                    w[3] = fly
         if s.mp is not None:
             fall, cost = (self.mp_was - s.mp - s.mp_buff, f.cast_mp or 0) if self.mp_was is not None else (0, 0)
             fits = lambda k: k * cost - k * c.mp_recover <= fall <= k * cost + 1            # noqa: E731
@@ -596,6 +611,7 @@ class Combat(Goal):
                     self.no_mp = self.bad_cost = 0
                 elif self.late and cost and fits(1):    # a LATE step: a cast whose window passed (config mp_late_s)
                     tc = self.late.pop(0)
+                    self.unproved = [w for w in self.unproved if w[0] != tc]
                     self.no_mp = self.bad_cost = 0
                     self.stats["casts with a late MP step"] += 1
                     self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s came late, +{s.t - tc:.2f} s")
@@ -611,10 +627,16 @@ class Combat(Goal):
             self.mp_was = s.mp
         self.late = [tc for tc in self.late if s.t - tc <= c.mp_late_s]
         while self.waiting and self.waiting[0][1] < s.t:
-            tc = self.waiting.pop(0)[0]
-            self.late.append(tc)                # its step may still come late (config mp_late_s)
-            self.no_mp += 1
+            self.unproved.append(self.waiting.pop(0))
+            self.late.append(self.unproved[-1][0])      # its step may still come late (config mp_late_s)
             self.stats["casts with no MP step"] += 1
+        while self.unproved and (self.unproved[0][2] or self.unproved[0][3] or s.t > self.unproved[0][0] + c.punch_look_s):
+            tc, _, punched, thrown = self.unproved.pop(0)
+            if punched and not thrown:
+                self.stats["casts that may have punched"] += 1
+                self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s was not seen, a mob in the punch zone: not counted")
+                continue
+            self.no_mp += 1
             self.lines.append(f"expected: the MP step of the cast at {tc:.2f} s was not seen ({self.no_mp} running)")
             if self.no_mp >= c.no_cast_stop and self.live and s.t - self.step_t >= c.no_cast_quiet_s:
                 self.stop_reason = (f"{self.no_mp} casts running with MP enough and no MP step, none of the cost for "
@@ -873,6 +895,15 @@ class Combat(Goal):
             return None
         hi = g["move"] + ((end - s.x_off[side]) * side - (f.hop_px or 0.0) - self.st["edge_px"]) / f.walk_speed
         return (span[0], hi) if hi < span[1] else None
+
+    def _in_punch_zone(self, s) -> bool:
+        """A mob's centre is in the punch zone - the facts', with no margin, to the side we face - and we are not in a jump of ours: a punch is a cast from the
+        ground. (In the air by no jump of ours: the throw of the very mob that stood on us, often seen only then; a landing seen late.)"""
+        f = s.f
+        if not len(s.level) or not s.facing or not f.punch_px or s.place == "air" and s.t < s.air_until:
+            return False
+        d = (s.mob_x[s.level] - s.x) * s.facing
+        return bool(((d >= -(f.punch_back_px or 0.0)) & (d <= f.punch_px)).any())
 
     def _punches(self, s, side: int, x0: float | None = None) -> bool:
         """A cast from the ground to that side would punch (the module's text, THE PUNCH ZONE): a seen live mob at
@@ -1484,6 +1515,9 @@ class Combat(Goal):
 
     def go_on(self, s, acts: list) -> None:
         """One look of the way under way, our tag seen or not (the mover knows for how long our place is good without it)."""
+        if self._planted(s) and self.hold_planned > self.hold_done and s.seen and self._punches(s, self.last.side):
+            self._let_go(s, acts)               # (a mob in the punch zone before the held key's next cast)
+            self.stats["hold: let go, a mob in the punch zone"] += 1
         self._walk_on(s, acts)
         if self.loose and self.way is None:
             self.loose = False
