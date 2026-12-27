@@ -282,7 +282,7 @@ class Look:
         self.D = PICTURE_S if delay is None else delay
         self.late = Lateness(cfg.check, self.D + HANDS_S, keys.get("jump"), swing_s or (lambda: w.now.swing))
         self.L = self.late.L
-        self.stop: list | None = None           # [when, why] the lateness would have ended a live hunt
+        self.stop: list | None = None           # [when, why] the lateness ends a live hunt: whoever plays obeys it (players/brain.py)
         self.n = 0                              # the next picture's number
         self.pictures: deque = deque()          # taken, not here yet
         self._now = self._news = None

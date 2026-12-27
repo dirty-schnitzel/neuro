@@ -310,7 +310,8 @@ def notes(result: dict, rows: list) -> list:
             out.append((f"{name + ': ' if len(sides) > 1 else ''}NOT THE REAL GAME'S: {'; '.join(q.changed())}", True))
         if good and good[0]["marks"]:
             out.append((f"{name + ': ' if len(sides) > 1 else ''}of the character: {'; '.join(good[0]['marks'])}", False))
-        for what, n in (("died, and the run ended there", sum(r["died"] is not None for r in good)), ("were ended by the bot itself", sum(r["stop"] is not None for r in good)),
+        for what, n in (("died, and the run ended there", sum(r["died"] is not None for r in good)), ("were ended by the bot itself", sum(r["stop"] is not None and not r.get("late_stop") for r in good)),
+                        ("were ended by the card's lateness, as a live hunt is (two jumps that showed no take-off, or a delay out of its band)", sum(bool(r.get("late_stop")) for r in good)),
                         ("fell out of the map", sum(r["fell"] is not None for r in good)), ("broke off with a fault of the player and are not counted", len(mine) - len(good))):
             if n:
                 out.append((f"{name + ': ' if len(sides) > 1 else ''}{n} of {len(mine)} runs {what}", True))

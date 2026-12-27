@@ -280,6 +280,10 @@ class Brain:
             if self.buffs is not None:
                 self.buffs.hidden(rest.icon, t)
         seen = look.tell(t, keys)
+        if look.stop is not None and not look.sees_all:                         # (card/hunt.py: before the brain sees this look. Today's simulator went on)
+            self.motor.release_all()
+            self.stop, self.running = look.stop[1], False
+            return False
         if self.measured is not None:
             self.measured.look(seen.t, seen.us, look.track, look.held, keys)
         if r is not None:

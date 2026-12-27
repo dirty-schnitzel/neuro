@@ -564,7 +564,7 @@ def played(s: dict) -> dict:
         return {**row, "error": repr(e)}
     h = hunt.of_run(r)
     m = r.measures()["figures"]
-    row |= {"read": hunt.figures(h, settings.map, r.world.first), "parts": parts_of(h), "true": {k: m[k] for k in TRUE}, "stop": r.stop, "died": r.died, "fell": r.fell, "seconds": r.seconds,
+    row |= {"read": hunt.figures(h, settings.map, r.world.first), "parts": parts_of(h), "true": {k: m[k] for k in TRUE}, "stop": r.stop, "late_stop": r.late_stop, "died": r.died, "fell": r.fell, "seconds": r.seconds,
             "fill": r.world.fill}
     r.close()
     return row
@@ -624,7 +624,7 @@ def whole(say, a) -> dict:
         rows, s, d = told[q["name"]]["rows"], Settings.from_dict(q["settings"]), Path(all_["where"]) / q["folder"]
         good, bad = [r for r in rows if not r["error"]], [r for r in rows if r["error"]]
         say(f"  HUNT {q['name']}: {q['folder']}, {s.character.profile}, map {s.map}, {s.seconds / 60:.0f} min, the brain of {q['commit']}, fill {good[0]['fill']}; {len(good)} runs"
-            + (f", {len(bad)} broke off ({bad[0]['error']})" if bad else "") + f"; forecast of {told[q['name']]['head'].get('done')}")
+            + (f", {len(bad)} broke off ({bad[0]['error']})" if bad else "") + (f", {n} ended early by the card's lateness" if (n := sum(bool(r.get("late_stop")) for r in good)) else "") + f"; forecast of {told[q['name']]['head'].get('done')}")
         if not d.exists():
             say(f"    no folder {d}: not read")
             continue

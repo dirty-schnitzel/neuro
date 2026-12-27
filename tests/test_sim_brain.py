@@ -253,6 +253,19 @@ def test_the_options_reach_the_brain():
 
 
 # ---- an end -----------------------------------------------------------------------------------------------------------------
+def test_the_lateness_stop_ends_the_run_as_a_live_hunt_and_says_why():
+    """card/hunt.py: two jump keys in a row with no take-off and no hit; every key up, and the brain does not see that look."""
+    r = Run(settings(seed=4)).run(10.0)
+    n, seen, was = r.player.n, [], r.brain.step
+    r.brain.step = lambda t, *a: seen.append(t) or was(t, *a)
+    late = r.player.look.late
+    late.look = lambda *a: "stopped: two jump keys in a row showed no take-off"
+    r.run(30.0)
+    assert r.player.n == n + 1 and not seen and r.stop == r.late_stop[1] == "stopped: two jump keys in a row showed no take-off" and r.seconds < 10.1
+    r.let_go()
+    assert not r.world.down
+
+
 def test_when_the_brain_stops_every_key_is_let_go_and_the_run_is_over():
     r = Run(settings(seed=4)).run(10.0)
     r.world.hp, n = 0, r.player.n

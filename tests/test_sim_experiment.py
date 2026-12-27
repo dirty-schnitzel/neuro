@@ -86,6 +86,14 @@ def test_a_run_that_broke_off_is_not_counted_and_is_told():
     assert t[None, "EXP an hour"]["each"][0]["n"] == 4 == t[None, "EXP an hour"]["difference"]["n"] and t[None, "EXP an hour"]["each"][1]["n"] == 5
 
 
+def test_runs_ended_by_the_cards_lateness_are_told_apart_from_the_bots_own_ends():
+    s = Settings(10001011, Character("Neuralz"), player=Player("brain"))
+    of = lambda seed, **more: {"setting": "A", "seed": seed, "error": None, "stop": None, "died": None, "fell": None, "late_stop": None, "marks": [], "fill": 13, **more}        # noqa: E731
+    rows = [of(1), of(2, stop="stopped: two jump keys", late_stop=[31.2, "stopped: two jump keys"]), of(3, stop="no MP potion is left"), of(4, stop="out of stars")]
+    said = [t for t, warn in X.notes({"settings": {"A": s.to_dict()}, "seeds": [1, 2, 3, 4], "apart": None, "engine": "x"}, rows) if warn]
+    assert any(t.startswith("2 of 4 runs were ended by the bot itself") for t in said) and any(t.startswith("1 of 4 runs were ended by the card's lateness") for t in said)
+
+
 def test_what_only_some_runs_have_counts_as_none_there():
     v = rows(2)
     v[0]["by"] = {"kills an hour, by kind": {"Slime": 40.0}}
