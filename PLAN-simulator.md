@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 20:47
-- **Now:** the repair 7d at its last checks; every search beside it is done and filed; then the second round 7e, the exam, the sitting
-- **Running:** 7d's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; nobody else
+- **Updated:** 2026-12-27 20:59
+- **Now:** the second round 7e running; then the exam read by the manager, a commit to freeze for PLAN-movement's MV-4c, the sitting
+- **Running:** 7e's executor (Opus, high) in `sim-build`; one agent of the manager's (throws whose hit the bot does not notice; `s7\unnoticed\`), both since 2026-12-27
 - **Waiting on the user:** nothing until the sitting, after 7d
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** the second round 7e (the audit's finds, mobs lost round a throw), the exam again, then the sitting ("Session prompts")
+- **Next:** the sitting ("The manager's authority"), then step 11 when PLAN-movement's MV-5 is closed
 - **Touches other plans:** PLAN-movement: **its MV-4c waits for the repair 7d here (NOT YET MENDED: the side a hit throws us to, the one-way joints); the commit to freeze will stand here**; `movement-build` 170fea97 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b, 7c (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b, 7c, 7d (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
 ## Decisions in force
@@ -520,6 +520,15 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Slip:** three workers instead of two beside a live program, 16:45 to 16:50 on 2026-12-27.
 - No reward, no learner, no training: postponed by the user (2026-11-29).
 
+### 7d, the faults the hits' review found: DONE 2026-12-27, no commit frozen (`docs/plans/simulator/step-7d.md`; fffaf112 to 11d8c109; merge d45ebaa5 of `movement-build` 8a39f125)
+- **Built:** a hit throws us against our way relative to the mob (checked on four recordings not used to find it: 125 of 142 right, the old rule 100; the 52-minute hunt 95 % against 60 %); one-way joints between floors from the map files (178 on 63 maps); the mobs' speed as the tracker tells it, to the digit;
+  three windows over the picture; a new mob told 0.18 s after its birth; a mob out of view kept 4 s and then a new one (the audit's F4, F6, F7).
+- **Switched off: the covered mobs** (they hid a mob too often after a throw). **Measured, not explained, nothing built:** on Line 1 the band's lower edge is 8 px [2.5, 14] too strict (REF and K1 alike).
+- **Its gate:** the same seed the same run 180 of 180; the throws, moves and damage of the exam as before; the environment 10,900-11,900 steps a second on the final code (step 10's owed row: done). EXP, not blind: hunt a -1.0 %, the Swamp -5.0 %. Not done, 7e measures it again: three repetitions of the hunts, the speed after the merge.
+- **Accepted by the manager (the 10 % used again on the same row):** the mobs in view on K1 0.874 and REF 0.873 (0.90 asked; 3 % under; before 0.89): mobs under the game's two other windows no longer count as in view. With Line 1's own 17 mobs the row was met before.
+- **Two misses of its own limits on the 52-minute hunt:** crossings 83 -> 47 0.51 a minute (simulated 1.0), mobs on floor 96 0.59 a 100 px (0.91); measured with another bot than the hunt's: 7e looks once more.
+- Its line "the excess of hits is still unexplained" is overtaken: over both Swamp hunts the game has 4.0 a minute (see the Swamp hunt above).
+
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
@@ -576,6 +585,7 @@ eye").
 - **PLAN-movement / PLAN-utility, from 7b (2026-12-27):** 2-3 % of the bot's casts aim at mobs hidden by a floor or outside the band by their picture's body; `nav/body.py` lacks a drop's late step (30 ms) and its drift (9 px/s): 4 of 14 failed moves; `hold` counts on ropes already 11-16 px behind (3 of 3 missed).
 - **PLAN-movement, from step 10 (2026-12-27):** the brain's "out of stars" guard stops falsely when keys reach the game up to 33 ms late (AT4, seeds 9, 30, 44 of `tools/sim/s10_gate.py bot`).
 - **PLAN-movement / PLAN-tracker, from the review of Henesys (2026-12-27):** at the ladders at the floors' right ends of Henesys Hunting Ground II the ladder hides our name tag and the bot stands blind until a mob knocks him free or the user steps in (hunt 2: 66 s at 181 s, 2.1 s at 457 s; hunt a: 2.8 s at 168 s).
+- **PLAN-movement, from 7d (2026-12-27):** `tests/arena_floors.py` forgets by how much a jump key came early (it always says 0); on Ant Tunnel IV the merged brain pressed one jump key 0.77 s before he stood.
 - **PLAN-movement, its live hunts** (MV-3 to MV-5): read here as blind tests, nothing asked of them. Its forecasts may move to the new engine after MV-5.
 - **PLAN-utility:** step 7 deletes most users of `nav/sim.py`, not `brain/travel.py` and the benches. `sheet.py` can tell the brain the casts a kill before its first fight (today it learns them from three kills).
 - **PLAN-tracker:** the composer reads our own pose off a frame (`p_match.py`, 90 ms a frame, not optimised): HANDOFF's open gap "no pose of ours is read".
