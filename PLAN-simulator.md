@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 21:15
+- **Updated:** 2026-12-27 21:41
 - **Now:** the second round 7e running; then the exam read by the manager, a commit to freeze for PLAN-movement's MV-4c, the sitting
-- **Running:** 7e's executor (Opus, high) in `sim-build`; one agent of the manager's (throws whose hit the bot does not notice; `s7\unnoticed\`), both since 2026-12-27
+- **Running:** 7e's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27; nobody else
 - **Waiting on the user:** 1. the sitting's 15 minutes of hunting on The Murky Swamp II instead of Line 1? Recommended: yes (`docs/plans/simulator/manager-handover.md`, 4) 2. the sitting itself, about 45 minutes, after 7e
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
@@ -496,7 +496,8 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   place and speed brings the failed moves from 0.39 to 0.92 in 10 minutes. Taken by 7d: the mobs' speed, the windows (F4), mobs out of view (F6), new mobs (F7).
 - **THE SECOND ROUND, 7e (Opus, high), decided 2026-12-27, each from the footage of that one thing:** (1) the turn, by the rule measured (above); (2) the hand's 25 ms (F12); (3) the two lags learned as live (F1) and the MP fall's spread (F2); (4) the wander of the picture's moment (F10; it is a fit
   on the Swamp: checked on Line 1 and Henesys before it goes in) and mobs in whole px (F11); (5) the pet as a part of the character, off without one (F8: HP at about 60 %, MP at about 50 %, not the profile's 40 and 10); (6) Neuralz's potions as on his keys (F9); (7) a run whose lateness stop fires says so in its result (F13);
-  (8) covered mobs, on again only if a mob is not hidden more often in the second after a throw than live. Left alone: the events of other players (F3), `us.act` (F5). Then the exam, and a commit to freeze for MV-4c.
+  (8) the covered mobs on again and the meter step never read put right, 0.062 -> 0.007 (`docs/plans/simulator/step-7-unnoticed-hits.md`: 7b's number held the covered mobs a second time; it alone made 2.25 of
+  3.35 points of "no reaction though hit", live none of 109), with a mob's fall lost while covered; left out: the bot holding another mob's HP (real at 1 to 2 % of the struck casts on the Swamp, its rate poorly known; a fault of the tracker, for PLAN-movement). Left alone: the events of other players (F3), `us.act` (F5). Then the exam, and a commit to freeze for MV-4c.
 
 ### 7b, the repair after the exam: DONE 2026-12-27 (`docs/plans/simulator/step-7b.md`; 2ccb4d6e to 1f1c475d, aad1613c)
 - **Its gate: met.** Built, each from the recordings of that one thing: a mob's HP meter falls once a cast, 0.50 s after the key; a mob is hit by the body of the picture it stands in; one below us is not hit when a floor crosses the way; one meter step in 16 is never read; keys act at the game's

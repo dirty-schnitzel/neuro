@@ -15,7 +15,7 @@ manager needs beside it: where things stand, what to do next in order, how the w
 Both are subagents of the manager's session. **Clearing or closing the session may end them, and their reports would be lost;** what they committed or wrote to disk stays. The user asked to stop BEFORE the sitting, so the best moment to clear is after both have reported and this file has its last update
 (the end of this file says whether that has happened).
 1. **7e's executor** (Opus, high) in `sim-build`. Its brief, word for word: `F:\dev\maple-corpus\work\simulator-plan\manager\brief-7e.txt`. First commit: ef086a42 (the turn). Its commits are one a part, so `git log` shows how far it got.
-2. **The agent on hits the bot does not notice** (`opus-dev`). Brief: `...\manager\brief-unnoticed.txt`; output `...\s7\unnoticed\` (`found.md` first). Early finds: the rate at which a mob's HP meter step is never read (`UNREAD`, one in 16) is about six times too high on the Swamp (0.5 to 1.0 % live; 7b's 6 % counted steps before 0.30 s as
+2. **DONE 2026-12-27 21:45, its result is part 8 of 7e (sent to the executor; not in the saved brief: see `step-7-unnoticed-hits.md`, "THE CHANGE"): the agent on hits the bot does not notice** (`opus-dev`). Brief: `...\manager\brief-unnoticed.txt`; output `...\s7\unnoticed\` (`found.md` first). Early finds: the rate at which a mob's HP meter step is never read (`UNREAD`, one in 16) is about six times too high on the Swamp (0.5 to 1.0 % live; 7b's 6 % counted steps before 0.30 s as
    unread and counted the covered mobs a second time); and at 3 % of the Swamp's casts the meter seems to RISE, because the bot holds another mob's HP, nearly all in stacks. The simulator has neither right.
 
 If they were cut off: look at `git status` and `git log` in `sim-build` and at the two output folders, then start each again with its brief plus "done so far: ...; do not redo it". An uncommitted half of a part is finished or thrown away by the new executor, not by the manager.
@@ -36,7 +36,7 @@ If they were cut off: look at `git status` and `git log` in `sim-build` and at t
 
    Henesys Hunting Ground II: 145 hits in seven hunts against about 170 expected; tables in `step-7-henesys-hits.md`. Two misses of 7d on the 52-minute hunt get one more look there (crossings of floors 83 -> 47, mobs on floor 96).
    **Watch for errors that cancel:** 7d's total of wasted throws agreed (15.2 against 15.5 %) while both parts were wrong. Compare the parts, never only the total.
-2. **The unnoticed hits.** If that agent shows a clear fault (`UNREAD`, another mob's HP), it goes in as a small job of its own after 7e, with the covered mobs (`COVERS = False` in `look.py`) only if a mob is then not hidden more often in the second after a throw than live.
+2. **The unnoticed hits: decided, inside 7e** (`UNREAD` 0.007, the covered mobs on again with the falls lost under cover; the bot holding another mob's HP is left out). Judge the two parts apart: "no reaction though hit" live 2.57 +- 0.33 %, "no mob in the box though hit" 1.95 +- 0.28 % of all throws (a lower bound).
 3. **Name the commit to freeze for PLAN-movement's MV-4d** (that plan split its step: MV-4c = how a rope wait ends, needs no simulator; MV-4d = fewer hits, waits for us). Write it into the status block's line "Touches other plans" as "mended, freeze <commit>": that plan's manager reads it there. What it may rest on: ranking
    changes of the bot by touches a kill on the Swamp and Line 1; not on marked floors of a big map (point 5 of section 5). Give it also: the new walk key alone 38 to 40 ms before the throw, and the brain should believe a turn only then.
 4. **The sitting** (the plan, "The manager's authority"): section 4.
@@ -99,4 +99,4 @@ Things they said that belong here: on Line 1 they felt the simulator misses late
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2026-12-27 21:20: 7e and the search on unnoticed hits still run in the manager's session. NOT YET THE MOMENT TO CLEAR.
+2026-12-27 21:45: the search on unnoticed hits is done and filed; 7e still runs in the manager's session. NOT YET THE MOMENT TO CLEAR.
