@@ -450,6 +450,7 @@ To look at while it runs: the stop under a rope's top with a body over it, the l
 Nearly all of it is the wait under a rope's top: time on ropes 9.4 -> 15.8 %. The user's own careful play paid the same kind of price: EXP -10 %, hits -38 % against K3.
 
 **DECIDED (the user, 2026-12-27): "keep the rope wait, I will continue the Line 1 simulation with manager".** Open, before MV-5: the same comparison on Line 1 <Area 1>, where MV-5's EXP gate is (`mv4b_pairs.py`'s docstring has the recipe, about 15 minutes for two sides). Not run on c3114ff5: the whole suite, the 106 hunts, a live hunt.
+**Line 1 <Area 1>, the same comparison (the manager, 2026-12-27; 40 pairs, `work\sim\mv4b_line1_A / C / D`): MV-4b does not cost EXP there beyond chance: -1.3 % [-3.5, +0.8]; hits a minute +3 % (chance).** The rope wait alone (on against off): EXP -2.0 % [-3.8, -0.1], hits -3 % (chance), time on ropes 7.0 -> 7.6 %. So MV-5's EXP gate (0.8 of the user's rate) is not at risk from it; no gain in hits on Line 1 either.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
