@@ -19,8 +19,8 @@ A MOB'S SPEED (`vx`) is the tracker's: its way over its last sightings (`Walked`
 IN VIEW    a mob whose middle is in the picture's 700 px over the HUD's bar and under none of the windows over it (WINDOWS).
 THE NAME TAG is hidden where a recording of the map lost it (data/tag_holes.json: how often in each cell of 60 px, and for how long), by the reader the bot's code has: the whole tag or nothing, or,
            since 2026-12-27 (config `hidden`), what is seen of it and of our body: that one loses us on 0.3 to 1.6 % of the looks. A map with no recording hides it nowhere.
-A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`): behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, one Jr. Necki of The Murky Swamp II
-           in one look of five. Where and for how long a hole begins is drawn from the recordings; in it the mob is remembered where it was told last ("hidden", not seen) or forgotten, and comes
+A MOB THAT IS THERE AND NOT TOLD (data/mob_holes.json, `Covers`): OFF (COVERS below): with it on the bot loses a mob too often in the second after its throw at it (PLAN-simulator 7d). Behind the grass, in a portal's light, under us or another mob the tracker loses one for a while, one Jr. Necki of The Murky Swamp II
+           in one look of five, a Ligator in one of sixty. Where and for how long a hole begins is drawn from the recordings, for each kind its own; in it the mob is remembered where it was told last ("hidden", not seen) or forgotten, and comes
            back as a new one. A map with no such recording tells every mob in the picture.
 OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our own keys: standing, in the air or on a rope, on what, how fast.
 
@@ -54,6 +54,7 @@ BLINK = {"air": 0.010}                  # a look on its own with no tag: this sh
 BLINK_ELSE = 0.0026                     # ... and standing or on a rope (only where the map has a recording)
 WALKS = {"left": -1, "right": 1}
 ON_US, ON_MOB = (30.0, 60.0), (35.0, 25.0)              # px sideways and in height: what lies so near is over a mob (tools/sim/s7d_unseen.py, which measured with the same)
+COVERS = False                          # are the mobs hidden that data/mob_holes.json says? (A world's own `COVERS` comes before it: the tests', tools/sim/s7d_runs.py's)
 NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on; one that was let go out of the picture under one from twice that on
 
 
@@ -153,20 +154,20 @@ class Covers:
 
     def __init__(self, holes: dict, luck, fps: float):
         """`holes`: the map's of data/mob_holes.json; `luck(i)`: the stream of mob i, its own whoever else is in the picture."""
-        self.cells = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}
-        self.us, self.mob, self.other = holes["us"], holes["mob"], holes["else"]
+        self.kinds = {int(i): ({tuple(map(int, k.split(","))): v for k, v in q["cells"].items()}, q["us"], q["mob"], q["else"]) for i, q in holes.items()}        # (0: a kind no recording has)
         self._luck, self.fps, self.scale = luck, fps, 30.0 / fps            # (the shares are of 30 looks a second)
         self.streams, self.names, self.new, self.n = {}, {}, NEW_NAME, 0            # `n`: the look
         self.now, self.last, self.at = {}, {}, {}       # of a mob: the hole it is in, how it was told last, and the last look it was in the picture (another one before this: neither counts any more)
 
     def where(self, m, x: float, y: float, alive: list) -> list:
         """What covers it there: [looks, the holes begun]."""
-        q = self.cells.get((int(m.x // CELL_PX), int(m.y // CELL_PX)))
+        cells, us, mob, other = self.kinds.get(m.kind) or self.kinds[0]
+        q = cells.get((int(m.x // CELL_PX), int(m.y // CELL_PX)))
         if q is not None:
             return q
         if abs(m.x - x) < ON_US[0] and abs(m.y - y) < ON_US[1]:
-            return self.us
-        return self.mob if any(o is not m and abs(o.x - m.x) < ON_MOB[0] and abs(o.y - m.y) < ON_MOB[1] for o in alive) else self.other
+            return us
+        return mob if any(o is not m and abs(o.x - m.x) < ON_MOB[0] and abs(o.y - m.y) < ON_MOB[1] for o in alive) else other
 
     def of(self, mobs: list, x: float, y: float) -> list:
         """What is told of a picture's mobs, with us at x, y."""
@@ -297,7 +298,7 @@ class Look:
         self.hidden, self.cell, self.hides = 0, None, False
         all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (today's simulator, tools/sim/old_rules.py: every mob, from its birth on and always; one window)
         self.walked, self.memory = getattr(w, "WALKED", Walked)(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
-        holes = None if all_ else _mob_holes().get(str(w.settings.map))
+        holes = None if all_ or not getattr(w, "COVERS", COVERS) else _mob_holes().get(str(w.settings.map))
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
 
     # ---- the picture, when it is taken ----------------------------------------------------------------------------------

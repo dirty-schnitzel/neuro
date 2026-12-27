@@ -102,9 +102,8 @@ Then come `mobs` (24) slots of 11 numbers, the nearest mob first. K is 0, 1, 2 .
 
 **A mob is there from 0.18 s after its birth**, while it still fades in (for 0.82 s nothing hits it and it touches nobody). The ones that were on the map at the start are there at once.
 
-**On The Murky Swamp II and Henesys Hunting Ground II a mob in the picture is not always told** (`data/mob_holes.json`): scenery, a portal's light, another mob or we ourselves cover it, mostly for 0.1 s, in the
-Swamp's grass for longer; there one Jr. Necki in five is missing from a look. The slot is then empty and the mob comes back under a new number. Of all looks at a mob 5 to 6 % are lost on the Swamp, 1 to 2 % on
-Henesys. The other maps tell every mob in the picture; on the recordings of Line 1 and Ant Tunnel IV a few in a hundred are lost too, and that is not built. A mob under one of the three windows over the
+**Every mob in the picture is told; live it is not.** On the recordings the grass, a portal's light, another mob or we ourselves cover one, mostly for 0.1 s: on The Murky Swamp II one Jr. Necki in five is missing
+from a look and one Ligator in sixty, on other maps 1 to 5 % of all. The Swamp's is built and switched off (`look.py` COVERS), for it hides a mob too often just after a throw at it. A mob under one of the three windows over the
 picture (the minimap, the game's own at the right, the hotkeys) is out of it, on every map.
 
 ### What is missing, and why

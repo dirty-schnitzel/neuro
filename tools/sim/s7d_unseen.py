@@ -168,7 +168,7 @@ def spans(d, full, lost, c) -> list:
 
 
 def situations(name: str) -> dict:
-    """By situation ("us" on it, another "mob" on it, or nothing: "") and cell: the looks at which it was told or a hole began, the looks lost, and the holes [how long, after how long the tracker
+    """By situation ("us" on it, another "mob" on it, or nothing: ""), cell and kind: the looks at which it was told or a hole began, the looks lost, and the holes [how long, after how long the tracker
     forgot it (None: it did not)]."""
     d = load(name)
     tr, _ = tracks(d)
@@ -195,7 +195,7 @@ def situations(name: str) -> dict:
                 w = "us"
             else:
                 w = "mob" if any(o != k and abs(a - x[j]) < MOB_PX and abs(b - y[j]) < LEVEL_PX for o, a, b in at[i]) else ""
-            v = out[f"{w}|{int(x[j] // CELL)},{int(y[j] // CELL)}"]
+            v = out[f"{w}|{int(x[j] // CELL)},{int(y[j] // CELL)}|{q.kind}"]
             v[0] += 1
             if j in begin:
                 b = begin[j]
@@ -235,7 +235,7 @@ def measure(name: str) -> dict:
 
 # ---- the rule: where a hole begins, how often, how long (simulator-plan/s7d/rules_C.txt, written before the check) ----------
 MAPS = {"10003111": (("K3", "20261226_233516_card#0", "h7"), ("h52",)), "10001011": (("N5", "hA"), ("H2",))}
-LOOKS, HOLES, SHARE = 60, 4, 0.10
+LOOKS, HOLES, SHARE, OWN = 60, 4, 0.10, 500
 
 
 def pooled(names) -> dict:
@@ -250,18 +250,52 @@ def split(S: dict, covered: set) -> dict:
     """{"cells": {cell: ..}, "us", "mob", "": ..}: a covered cell comes first."""
     out = {"cells": {}, "us": [0, 0, []], "mob": [0, 0, []], "": [0, 0, []]}
     for k, v in S.items():
-        w, cell = k.split("|")
+        w, cell, _ = k.split("|")
         q = out["cells"].setdefault(cell, [0, 0, []]) if cell in covered else out[w]
         q[0], q[1], q[2] = q[0] + v[0], q[1] + v[1], q[2] + v[2]
     return out
 
 
-def fit(names) -> dict:
+def fit(names) -> tuple:
+    """-> (split() of the pooled recordings, {kind: split() of its own}, the covered cells)."""
     S, cells = pooled(names), defaultdict(lambda: [0, 0, 0])
     for k, v in S.items():
         q = cells[k.split("|")[1]]
         q[0], q[1], q[2] = q[0] + v[0], q[1] + v[1], q[2] + len(v[2])
-    return split(S, {c for c, (n, lost, holes) in cells.items() if n + lost >= LOOKS and holes >= HOLES and lost >= SHARE * (n + lost)})
+    covered = {c for c, (n, lost, holes) in cells.items() if n + lost >= LOOKS and holes >= HOLES and lost >= SHARE * (n + lost)}
+    return split(S, covered), by_kind(S, covered), covered
+
+
+def by_kind(S: dict, covered: set) -> dict:
+    return {int(i): split({k: v for k, v in S.items() if k.endswith(f"|{i}")}, covered) for i in sorted({k.split("|")[2] for k in S}, key=int)}
+
+
+def rows_of(F: dict, K: dict) -> dict:
+    """{kind: {"cells": {cell: [looks, holes]}, "us", "mob", "else"}}: its own where it was seen on OWN looks, else everybody's; "0": a kind no recording holds."""
+    out = {}
+    for i, q in {0: F, **K}.items():
+        own = lambda v, all_: [v[0], v[2]] if v[0] + v[1] >= OWN else [all_[0], all_[2]]                                       # noqa: E731
+        cells, his = {}, [sum((x[k] for x in q["cells"].values()), [] if k == 2 else 0) for k in range(3)]
+        for c, v in sorted(F["cells"].items()):
+            mine = q["cells"].get(c, [0, 0, []])        # (the kind's own cell; seen there too seldom: all its covered cells; seen in them too seldom: everybody's cell)
+            cells[c] = [v[0], v[2]] if not i or his[0] + his[1] < OWN else [mine[0], mine[2]] if mine[0] + mine[1] >= LOOKS else [his[0], his[2]]
+        out[str(i)] = {"cells": cells, "us": own(q["us"], F["us"]), "mob": own(q["mob"], F["mob"]), "else": own(q[""], F[""])}
+    return out
+
+
+def foretold(rows: dict, S: dict, covered: set, kind=None) -> tuple:
+    """-> (the share lost in S, the one the rows foretell for S's own looks)."""
+    seconds = lambda q: sum(h[0] * 30 for h in q[1])                                                # noqa: E731
+    looks_ = lost = say = 0.0
+    for k, v in S.items():
+        w, cell, i = k.split("|")
+        if kind is not None and int(i) != kind:
+            continue
+        r = rows.get(i, rows["0"])
+        q = r["cells"][cell] if cell in covered else r[w or "else"]
+        n = v[0] + v[1]
+        looks_, lost, say = looks_ + n, lost + v[1], say + n * seconds(q) / max(1.0, q[0] + seconds(q))
+    return lost / max(1.0, looks_), say / max(1.0, looks_), looks_
 
 
 def rule(what: str) -> None:
@@ -270,22 +304,26 @@ def rule(what: str) -> None:
     begun = lambda v: 30 * len(v[2]) / max(1, v[0])                                                 # noqa: E731
     out = {}
     for m, (fits, checks) in MAPS.items():
-        F = fit(fits)
-        out[m] = {"cells": {c: [v[0], v[2]] for c, v in sorted(F["cells"].items())}, "us": [F["us"][0], F["us"][2]], "mob": [F["mob"][0], F["mob"][2]], "else": [F[""][0], F[""][2]]}
-        every = [sum(v[i] for v in F["cells"].values()) for i in (0, 1)] + [[h for v in F["cells"].values() for h in v[2]]]
-        print(f"map {m}, fitted on {', '.join(fits)}: {len(F['cells'])} covered cells: {', '.join(f'{c} {share(v):.2f}' for c, v in sorted(F['cells'].items(), key=lambda q: -share(q[1])))}")
+        F, K, covered = fit(fits)
+        rows = rows_of(F, K)
+        if m == "10003111":                             # (Henesys Hunting Ground II missed (d): not built)
+            out[m] = rows
+        every = [sum(v[i] for v in F["cells"].values()) for i in (0, 1)]
+        print(f"map {m}, fitted on {', '.join(fits)}: {len(covered)} covered cells: {', '.join(f'{c} {share(v):.2f}' for c, v in sorted(F['cells'].items(), key=lambda q: -share(q[1])))}")
         if what != "check":
             continue
         for name in checks:
-            C = split(pooled([name]), set(F["cells"]))
-            both = [sum(v[i] for v in C["cells"].values()) for i in (0, 1)] + [[h for v in C["cells"].values() for h in v[2]]]
+            S = pooled([name])
+            C = split(S, covered)
+            both = [sum(v[i] for v in C["cells"].values()) for i in (0, 1)]
             rest = share([sum(C[w][i] for w in ("us", "mob", "")) for i in (0, 1)])
             print(f"  {name}: (a) the covered cells lost {share(both):.3f} (fitted {share(every):.3f}), elsewhere {rest:.3f}; holes begun a second (b) " + "; ".join(
                 f"{w or 'else'} {begun(C[w]):.3f} of {len(C[w][2])} (fitted {begun(F[w]):.3f}), {np.mean([h[0] for h in C[w][2]] or [0]):.2f} s long ({np.mean([h[0] for h in F[w][2]] or [0]):.2f})" for w in ("us", "mob", "")))
-            looks_ = {**{f"c{c}": sum(C["cells"].get(c, [0, 0])[:2]) for c in F["cells"]}, **{w: C[w][0] + C[w][1] for w in ("us", "mob", "")}}
-            told = {**{f"c{c}": share(v) for c, v in F["cells"].items()}, **{w: share(F[w]) for w in ("us", "mob", "")}}
-            all_ = sum(looks_.values())
-            print(f"      (c) lost in all {sum(v[1] for v in (*C['cells'].values(), C['us'], C['mob'], C[''])) / all_:.4f}, foretold {sum(looks_[k] * told[k] for k in looks_) / all_:.4f}")
+            print("      (c) lost in all {:.4f}, foretold {:.4f}".format(*foretold(rows, S, covered)))
+            for i in K:
+                a, b, n = foretold(rows, S, covered, i)
+                if n >= 2000:
+                    print(f"      (d) kind {i}: lost {a:.4f}, foretold {b:.4f} ({n:.0f} looks)")
     if what == "fit":
         f = ROOT / "neuro" / "sim" / "data" / "mob_holes.json"
         f.write_text(json.dumps({"what": WHAT, **out}, separators=(",", ":")), encoding="utf-8", newline="\n")
@@ -294,19 +332,21 @@ def rule(what: str) -> None:
 
 def beside(names) -> None:
     """The simulated bot's own record read by the same program as the live ones': the runs s7d_runs.py kept, together, by situation."""
-    F = {k for k in json.loads((ROOT / "neuro/sim/data/mob_holes.json").read_text(encoding="utf-8"))["10003111"]["cells"]}
+    F = set(json.loads((ROOT / "neuro/sim/data/mob_holes.json").read_text(encoding="utf-8"))["10003111"]["0"]["cells"])
     for who, v in (("live, 20261227_171931", ["h52"]), ("live, 20261227_144410", ["h7"]), (f"simulated, {len(names)} runs", names)):
-        C = split(pooled(v), F)
+        S = pooled(v)
+        C = split(S, F)
         both = [sum(q[i] for q in C["cells"].values()) for i in (0, 1)]
         say = lambda q: f"{100 * q[1] / max(1, q[0] + q[1]):.1f} % of {q[0] + q[1]}"                 # noqa: E731
         near = [sum(q[i] for q in (*C["cells"].values(), C["us"], C["mob"], C[""])) for i in (0, 1)]
-        print(f"  {who}: lost in all {say(near)}; covered cells {say(both)}, on us {say(C['us'])}, on another mob {say(C['mob'])}, else {say(C[''])}")
+        kinds_ = {i: say([sum(z[k] for z in (*q["cells"].values(), q["us"], q["mob"], q[""])) for k in (0, 1)]) for i, q in by_kind(S, F).items()}
+        print(f"  {who}: lost in all {say(near)}; covered cells {say(both)}, on us {say(C['us'])}, on another mob {say(C['mob'])}, else {say(C[''])}; by kind {kinds_}")
 
 
-WHAT = ("Where a mob that is there is not told to the bot (look.py): map -> looks at which one was told or a hole began, and the holes begun there [s, after how many s the tracker forgot it; null: it "
+WHAT = ("Where a mob that is there is not told to the bot (look.py): map -> the client's mob id (0: any other) -> looks at which one was told or a hole began, and the holes begun there [s, after how many s the tracker forgot it; null: it "
         "remembered it all the time]. cells: the ones of 60 px that cover a mob (grass, a portal's light); us: within 30 px of us, 60 px in height; mob: another within 35 px, 25 px in height; else: anywhere "
         "else. Made by tools/sim/s7d_unseen.py fit from K3, CF and the bot's hunt 20261227_144410 (The Murky "
-        "Swamp II; checked on 20261227_171931), N5 and hunt a (Henesys Hunting Ground II; checked on hunt 2)")
+        "Swamp II); checked on 20261227_171931. (Henesys Hunting Ground II, from N5 and hunt a, did not pass its check on hunt 2: not here)")
 
 
 def main(names) -> None:
