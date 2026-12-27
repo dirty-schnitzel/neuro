@@ -124,6 +124,13 @@ class Gate:
 # ---- many -------------------------------------------------------------------------------------------------------------------
 def play(jobs: list, done, workers: int = WORKERS, beside: bool = False, look=live_hunt, say=print) -> None:
     """jobs: [(name, Settings, folder or None)]; `done(name, row)` as each comes, in no order."""
+    pool([(name, f"{name}, seed {s.seed}", {"settings": s.to_dict(), "folder": None if folder is None else str(folder)}) for name, s, folder in jobs], done, "neuro.sim.experiment", None,
+         workers, beside, look, say)
+
+
+def pool(jobs: list, done, module: str, tree: Path | None = None, workers: int = WORKERS, beside: bool = False, look=live_hunt, say=print) -> None:
+    """jobs: [(name, in words, what the worker gets)]; the workers are `module`'s own `work`, each a process of its own at idle priority: a line of JSON in, "ROW " and a line out. `tree`: the folder
+    whose neuro/ they load, if not this one."""
     if not jobs:
         return
     gate = Gate(min(workers, WORKERS), beside, look, say)
@@ -141,15 +148,15 @@ def play(jobs: list, done, workers: int = WORKERS, beside: bool = False, look=li
                 with lock:
                     if not jobs or faults:
                         return
-                    name, s, folder = jobs.pop()
+                    name, words, job = jobs.pop()
                 if p is None:
-                    p = subprocess.Popen([sys.executable, "-c", "from neuro.sim.experiment import work; work()"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8",
-                                         cwd=Path(__file__).resolve().parents[2], creationflags=IDLE, env={**os.environ, "PYTHONUTF8": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"})
-                p.stdin.write(json.dumps({"settings": s.to_dict(), "folder": None if folder is None else str(folder)}) + "\n")
+                    p = subprocess.Popen([sys.executable, "-c", f"from {module} import work; work()"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8",
+                                         cwd=tree or Path(__file__).resolve().parents[2], creationflags=IDLE, env={**os.environ, "PYTHONUTF8": "1", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"})
+                p.stdin.write(json.dumps(job, default=float) + "\n")
                 p.stdin.flush()
                 line = next((x for x in p.stdout if x.startswith("ROW ")), None)
                 if line is None:
-                    raise RuntimeError(f"a worker ended in the middle of {name}, seed {s.seed}")
+                    raise RuntimeError(f"a worker ended in the middle of {words}")
                 with lock:
                     done(name, json.loads(line[4:]))
         except BaseException as e:                      # (told below, in the thread that asked)

@@ -7,7 +7,8 @@ START     python -m neuro sim                                       from the rep
           Once before the first time, and after a game patch:       tools\\cwdata\\export_look.ps1 (its header has the command), then python -m neuro assets look
 NO WINDOW python -m neuro sim run FILE  |  compare A B             the bot's runs of a settings file, two settings compared, figures and tables (neuro sim run --help)
           python -m neuro sim film WHAT --speed 4                   a play of yours or a run of the bot's as a video, 0.25 to 16 times real time (neuro sim film --help)
-PLAY      with the character's own keys, listed below, or the ones you gave him on the menu's page Controls; the arrows walk, climb (up at a rope), lie down (down) and drop through a
+          python -m neuro sim exam                                  is it true? The simulator against the recordings and the bot's live hunts (neuro sim exam --help)
+PLAY     with the character's own keys, listed below, or the ones you gave him on the menu's page Controls; the arrows walk, climb (up at a rope), lie down (down) and drop through a
           floor (down + jump). F11: the window larger. A click elsewhere pauses it, one into it goes on. At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
 THE MENU  Esc, by keyboard or mouse: every map with a scene (type to search; each says what is not built on it), the character with his level, points, skills, gear, stars and potions, the mobs
           and the spawning, the bot, the keys, experiments and their results, videos, settings under a name. What is not as in the game is marked, and Backspace puts it back; it counts from the next
@@ -76,6 +77,9 @@ def main(argv=None) -> int:
     if argv[:1] in (["run"], ["compare"]):              # without a window: nothing of a picture is loaded
         from ..experiment import main as experiment
         return experiment(argv)
+    if argv[:1] == ["exam"]:
+        from ..exam import main as exam
+        return exam(argv[1:])
     if argv[:1] == ["film"]:
         from ..draw.film import main as film
         return film(argv[1:])

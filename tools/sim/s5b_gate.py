@@ -30,7 +30,7 @@ def rows(cap: str, tag: str) -> list:
 
 
 def recorded(cap: str) -> np.ndarray:
-    old = [r["t"] for r in json.loads((PLAN / "t" / "hits.json").read_text(encoding="utf-8")) if r["s"] == cap]
+    old = [r["t"] for r in json.loads((OUT / "hits_as_step_4" / "hits.json").read_text(encoding="utf-8")) if r["s"] == cap]             # (t/hits.json holds the 40 too since step 7)
     after = [e["t"] for e in json.loads((PLAN / "s5" / "contacts" / "more_all.json").read_text(encoding="utf-8")) if e["s"] == cap and e["miss"]]
     return np.sort(np.array(old + after))
 
@@ -86,7 +86,7 @@ def chance() -> dict:
     sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
     import s4_gate as S4
     from neuro.sim.sheet import Sheet
-    old, new = (json.loads(p.read_text(encoding="utf-8")) for p in (PLAN / "t" / "hits.json", OUT / "hits_more" / "hits.json"))
+    old, new = (json.loads(p.read_text(encoding="utf-8")) for p in (OUT / "hits_as_step_4" / "hits.json", OUT / "hits_more" / "hits.json"))
     out = {}
     for name, H, every in (("step 4", old, False), ("with the 40", new, False), ("and unread hits", new, True)):
         n = {}

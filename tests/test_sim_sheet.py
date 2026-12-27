@@ -1,6 +1,6 @@
 """The simulator's character (neuro/sim/sheet.py; PLAN-simulator step 4): what he does and takes is calculated from his level, points, gear, stars and skills. Held against the numbers read
-off the recordings (tests/data/sim_seen.json: 7,180 stars, 1,250 touches; tools/sim/s4_gate.py says how they were put together and what was chosen on them), against the formulas worked by
-hand, and against itself: a change moves what it should and nothing else."""
+off the recordings (neuro/sim/data/sim_seen.json: 7,180 stars, 1,371 touches; tools/sim/s4_gate.py says how they were put together and what was chosen on them; neuro/sim/exam.py holds the two side
+by side), against the formulas worked by hand, and against itself: a change moves what it should and nothing else."""
 import json
 import math
 import random
@@ -11,13 +11,13 @@ import pytest
 
 from neuro import profile
 from neuro.sim import rules as R
+from neuro.sim.exam import our_hits, their_hits
 from neuro.sim.settings import Character, Factors, Mobs, Settings
 from neuro.sim.sheet import Refused, Sheet, changed
 from neuro.sim.world import World
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.append(str(REPO / "tools" / "sim"))
-import s4_gate as G  # noqa: E402
 
 HG2, LINE1, ANT4 = 10001011, 10003061, 10005063
 BUBBLING, STUMP, RUDOLPH = 14, 6, 900003
@@ -26,12 +26,12 @@ BUBBLING, STUMP, RUDOLPH = 14, 6, 900003
 # ---- against the recordings (gate (a) and (b)) ------------------------------------------------------------------------------
 @pytest.fixture(scope="module")
 def a():
-    return G.gate_a()
+    return our_hits()
 
 
 @pytest.fixture(scope="module")
 def b():
-    return G.gate_b()
+    return their_hits()
 
 
 def test_the_mean_hit_is_the_recorded_one_within_4_percent(a):
@@ -59,7 +59,7 @@ def test_the_casts_a_kill_are_the_recorded_ones_within_10_percent(a):
 
 def test_what_a_mobs_hit_takes_is_inside_the_calculated_least_and_most(b):
     n, bad = sum(q[2] for q in b["damage"]), sum(q[3] for q in b["damage"])
-    assert (n, len(b["damage"])) == (470, 23) and bad <= 0.02 * n
+    assert (n, len(b["damage"])) == (508, 23) and bad <= 0.02 * n
 
 
 def test_the_chance_that_a_touch_hits_is_inside_the_recorded_interval_but_for_one_pair(b):

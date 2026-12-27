@@ -8,7 +8,6 @@ THE GATE: walking to our side 4-8 s after a hit on one floor 0.80-0.96 (the reco
 import argparse
 import ctypes
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -20,51 +19,14 @@ sys.path[:0] = [str(HERE), str(ROOT)]
 import h_lib  # noqa: E402
 import h_rule  # noqa: E402
 import h_segs  # noqa: E402
-from neuro.sim import world as W  # noqa: E402
-from neuro.sim.luck import Luck  # noqa: E402
-from neuro.sim.settings import Character, Factors, Settings  # noqa: E402
+from neuro.sim.players.tape import Followed  # noqa: E402
+from neuro.sim.sheet import Sheet  # noqa: E402
 
 OUT = Path(r"F:\dev\maple-corpus\work\simulator-plan\s5\follow")
 FRESH = {"REF": "20261210_103325_2#0", "K1": "20261222_163004_card#0", "H2": "20261224_094232_card#0"}
 OURS = {"H2": Path(r"F:\dev\maple-corpus\work\simulator-plan\c\casts_H2.pkl")}
-HOLD = W.R.HELD_S - W.R.KNOCK_S
 
-
-class Fed(W.World):
-    """A world with one mob and our body where the recording had it."""
-    kinds_: dict = {}
-
-    def _move(self, t):
-        self._t, self._copy = t, None
-        self.body.x = self.me
-
-    def play(self, s, seed: int) -> np.ndarray:
-        """The mob's x at the stretch's frames."""
-        self.reset(0)
-        self.luck = Luck(seed)
-        self._todo.clear()
-        self.events.clear()
-        self.safe_until, self.me = math.inf, float(s.mx[0])
-        k = Fed.kinds_.get(s.kind)
-        if k is None:
-            k = Fed.kinds_[s.kind] = W.Kind(s.kind, json.loads((W.ASSETS / "mobs" / str(s.kind) / "mob.json").read_text(encoding="utf-8")), Factors(), self.settings.mobs.hop)
-        self.kinds = {s.kind: k}
-        self._birth((float(s.x[0]), 0.0, s.kind, self.start), 0.0)
-        m = next(iter(self.mobs.values()))
-        lo, hi = (float(v) for v in s.ends)
-        m.lo, m.hi = (lo + 20, hi - 20) if hi - lo > 60 else ((lo + hi) / 2,) * 2
-        m.lo, m.hi = min(m.lo, float(s.x[0])), max(m.hi, float(s.x[0]))
-        m.x, m.since, m.v, m.phase, m.until = float(s.x[0]), -HOLD, 0.0, W.HELD, 0.0
-        self._after_us(m, -W.R.HELD_S)
-        out, away = np.empty(len(s.tau)), -10 ** 6
-        for i, t in enumerate(s.tau):
-            self.me, self.node = float(s.mx[i]), m.node if s.same[i] else away
-            self.run(float(t))
-            out[i] = self.x(m, float(t))
-        return out
-
-
-WORLD: list = []
+WORLD: list = []                                                    # (the world with one mob and our recorded path: neuro/sim/players/tape.py, Followed)
 
 
 class Engine:
@@ -75,7 +37,7 @@ def play(cls, s, seed):
     if cls is not Engine:
         return PLAY(cls, s, seed)
     if not WORLD:
-        WORLD.append(Fed(Settings(10003061, Character("recorded/Beeperz-2026-12-22"), fill=0)))
+        WORLD.append(Followed(Sheet("recorded/Beeperz-2026-12-22"), 10003061))
     return WORLD[0].play(s, seed)
 
 
