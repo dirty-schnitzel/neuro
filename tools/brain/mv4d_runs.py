@@ -14,6 +14,7 @@ BESIDE THE SIMULATOR'S OWN FIGURES (neuro/sim/measures.py):
                  landing killed, its body under NEAR_PX from our x (the live hunts' reading, docs/plans/movement/swamp-live-hits.md)
   turns          two walk keys of different sides running, the second down less than 0.6 s after the first (mv4_t_count.py)
   kinds          of the casts, % (players/record.py `report`)
+  buffs          begun with a living mob of our height under NEAR_PX from us or there before the cast's own action is over, as it walks; the casts with a touch in them
   steps          the steps away and the crossings a minute, and the seconds of them until the next cast
   shots          a row a shot chosen: when, its name, the touches it was priced with, the other options; whether a mob touched us from then to the next choice"""
 import argparse
@@ -44,15 +45,23 @@ def _record():
 
         def __init__(self, *a):
             super().__init__(*a)
-            self.lands, self.shots, self.half, self._up = [], [], {}, None
+            self.lands, self.shots, self.acts, self.half, self._up = [], [], [], {}, None
 
         def event(self, e):
             if e.what == "landing" and e.node is not None:
                 w, near = self.w, []
                 for m in w.mobs.values():
                     if m.phase != DYING:
-                        near.append((m.id, abs(w.x(m, w.t) - e.x) - self.half.get(m.kind.id if hasattr(m.kind, "id") else m.kind, 25.0), abs(w.y(m, w.t) - e.y)))
+                        near.append((m.id, abs(w.x(m, w.t) - e.x) - self.half.get(m.kind.id, 25.0), abs(w.y(m, w.t) - e.y)))
                 self.lands.append({"t": e.t, "x": e.x, "after": e.after, "from": self._up, "what": self._jump_what, "near": [(i, round(d, 1)) for i, d, dy in near if d < NEAR_PX and dy < LEVEL_PX]})
+            elif e.what == "act" and not e.cast:
+                w, b = self.w, self.w.body_now()
+                gaps = []
+                for m in w.mobs.values():
+                    if m.phase != DYING and abs(w.y(m, w.t) - b.y) < LEVEL_PX:
+                        d = w.x(m, w.t) - b.x
+                        gaps.append(abs(d) - self.half.get(m.kind.id, 25.0) - max(0.0, -m.v if d > 0 else m.v) * (e.until - e.t))
+                self.acts.append({"t": e.t, "until": e.until, "name": e.name, "beside": min(gaps, default=1e9) < NEAR_PX})
             super().event(e)
 
         def key(self, t, key, role, down):
@@ -129,6 +138,8 @@ def figures(r) -> dict:
     f["shots priced with a touch, %"] = 100 * by(lambda a: a["touch"]) / max(1, by(lambda a: True))
     f["touched after a shot priced with one, a minute"], f["touched after a shot priced with none, a minute"] = by(lambda a: a["touch"] and a["touched"]) / m, by(lambda a: not a["touch"] and a["touched"]) / m
     f["stuck"] = rep["stuck"]
+    f["buffs begun, a run"], f["... beside a living mob"] = len(q.acts), sum(a["beside"] for a in q.acts)
+    f["touches in a buff's cast, a run"] = sum(any(a["t"] <= x <= a["until"] + 0.1 for x in t) for a in q.acts)
     f["buffs asked for with a mob in the box"] = (rep["buffs"] or {}).get("with_a_mob_in_the_box")
     return {"figures": f, "shots": [[a["t"], a["do"], a["name"], a["turn"], a["touch"], a["touched"], a["others"]] for a in touched if a["touch"] or a["touched"]]}
 
@@ -136,9 +147,10 @@ def figures(r) -> dict:
 # ---- the runs ---------------------------------------------------------------------------------------------------------------
 def side(commit: str, to: Path) -> None:
     git = lambda *a, **k: subprocess.run(["git", *a], cwd=REPO, check=True, capture_output=True, **k).stdout          # noqa: E731
+    commit = git("rev-parse", "--short", commit, text=True).strip()
     tree = git("merge-tree", "--write-tree", SIM, commit, text=True).split()[0]
     to.mkdir(parents=True, exist_ok=False)
-    subprocess.run(["tar", "x", "-C", str(to)], input=git("archive", tree), check=True)
+    subprocess.run(["tar", "-x", "-f", "-", "-C", str(to)], input=git("archive", tree), check=True)
     (to / "SIDE.txt").write_text(f"sim-build {SIM} + {commit} = tree {tree}\n", encoding="utf-8")
     print(to, tree)
 
@@ -222,7 +234,7 @@ def pairs(a) -> None:
 KEY = ("kills an hour", "EXP an hour", "casts a kill", "touches a kill", "hits a minute", "pauses a minute", "turns within 0.6 s an hour", "steps away a minute", "shots priced with a touch, %",
        "landings travelling by a survivor a minute", "landings in place by a survivor a minute", "landings travelling by a survivor, %", "landings in place by a survivor, %",
        "touched after a shot priced with one, a minute", "touched after a shot priced with none, a minute", "casts that hit nothing, %", "waiting, %", "moving jump-shot, % of the casts",
-       "jump-shot in place, % of the casts", "ground shot, % of the casts")
+       "jump-shot in place, % of the casts", "ground shot, % of the casts", "... beside a living mob", "touches in a buff's cast, a run", "Claw Booster up, % of the time")
 
 
 def shots(a) -> None:

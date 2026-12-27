@@ -527,6 +527,8 @@ class Utility:
     buff_tries: int = 3             # a buff's casts running with no HUD step before it is put off by the longest lead
                                     # (brain/utility/buff.py; a step is awaited `potion_step_s`: 79 casts of the user's on
                                     # the reference show it 0.06-0.44 s after the key)
+    buff_clear: bool = True         # THE SWITCH of MV-4d b: no buff is begun while a mob can touch us during its cast (brain/utility/buff.py, BESIDE A
+                                    # MOB); one that ran out waits for it no longer than the style's longest lead (off: at its end, whoever stands there)
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
                                     # measured on Classic World) - a map's platform rate with no style value
