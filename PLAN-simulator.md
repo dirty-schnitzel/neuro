@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-27 07:15
-- **Now:** step 9 (videos) running; step 5 closed (the user accepted M2's miss, 2026-12-27); steps 1 to 10 run unattended (the user, 2026-12-26)
-- **Running:** step 9's executor (Opus, medium; the manager's subagent) in `sim-build` since 2026-12-27
+- **Updated:** 2026-12-27 08:46
+- **Now:** step 7 (the exam) running; steps 1 to 10 run unattended (the user, 2026-12-26)
+- **Running:** step 7's executor (Opus, high; the manager's subagent) in `sim-build` since 2026-12-27
 - **Waiting on the user:** nothing until the sitting after step 10
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, after step 10, and nothing waits for it; never the game
-- **Next:** step 7 (the exam; Opus, high), then step 10 (medium), then the sitting ("Session prompts")
+- **Next:** step 10 (Opus, medium), then the sitting ("Session prompts")
 - **Touches other plans:** PLAN-movement (`movement-build` 6ba8e26 is merged in here; `neuro/runtime/door.py` is new here, cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans"; its live hunts are this plan's blind test); PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles get new tables
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 6, 5b and 8 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 6, 5b, 8 and 9 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film`
 <!-- /status -->
 
 ## Decisions in force
@@ -395,6 +395,13 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **At 16 times real time** the bot reaches 15.8 to 16 alone, 11 to 12 beside 4 workers.
 - **Accepted, not as the plan says:** the executor exported the pictures of 413 pieces of gear (46 MB, added to `cw-data\export\Look`); `census.json` holds 13 and 12 for HHG2; buffs that always run count as a change; quitting the app stops a running experiment, which can
   go on later; a first look of the bot at a new map takes 5 s, 36 s on the largest.
+
+### Step 9, videos: DONE 2026-12-27 (`docs/plans/simulator/step-9.md`; 50efbeb0 to 275bb5bb; three samples in `s9\`)
+- **The gate: met, nothing loosened.** (a) 900 s at 1x in 167 to 236 s (at most 300), nine films. (b) the length right to a picture at 0.25, 1, 4 and 16 times. (c) 300 of 300 pictures the window's to the pixel. (d) H.264, yuv420p (the manager checked the three
+  samples itself). Speed 22.3 / 23.1 / 26.1 s against today's 28.3 / 29.9 / 42.7. A film is of the very run or is refused.
+- **Found by the manager, step 7's first small job:** the guard that lets no experiment start beside a live hunt takes short-lived Python programs for one (37 of 38 looks beside three of them; `experiment.py` `live_hunt` looks twice at hidden command lines,
+  but not at the same program). `tests/test_sim_lab.py` failed once in the manager's run and passed in three more; this is the likely cause.
+- **Accepted, not as the plan says:** no sound; a pause in a play is not in its film.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
