@@ -652,6 +652,16 @@ class Setup:
                 Number(f"character.changes.potions.{role}.many", "    how many", lambda: of(self.sheet, 1), lambda: of(self.base, 1), write(1), f"{POTIONS} at the start of a run, unless you say another number.",
                        low=0, high=9999, by=10, whole=True)]
 
+    def pet(self) -> list:
+        """[is it out], for a character who has one."""
+        if not self.base.pet:
+            return []
+        does = lambda s: "; ".join(f"{q.name} under {100 * q.under:.0f} % {k.upper()}" for k, q in s.pet.items())                                                      # noqa: E731
+        f = Switch("character.changes.pet", "his pet drinks for him", lambda: does(self.sheet), lambda: does(self.base), lambda v: self._changes(lambda c: c.pop("pet", None) if v else c.update(pet=False)),
+                   "As in the bot's last hunts: one potion after a touch or a cast that leaves him under that share.")
+        f.say = lambda v: f"yes: {v}" if v else "no"
+        return [f]
+
     def potion_roles(self) -> list:
         """hp, mp, mp:2 ... as sheet.py names his potion keys."""
         out = []
@@ -729,7 +739,7 @@ class Setup:
             out += self.stack(i)
         for r in self.potion_roles():
             out += self.potion(r)
-        return out
+        return out + self.pet()
 
     def changed(self) -> list:
         """The fields, in the menu's order."""

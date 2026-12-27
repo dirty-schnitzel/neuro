@@ -1092,6 +1092,55 @@ def test_the_body_lies_as_the_mob_looks(facing):
     assert w._body(m, 0.50) == ((-7.0, -34.0, 34.0, 0.0) if facing < 0 else (-34.0, -34.0, 7.0, 0.0)) and w._body(m, 0.11)[0] == (-16.0 if facing < 0 else -19.0)
 
 
+# ---- the pet ----------------------------------------------------------------------------------------------------------------
+def with_pet(changes=None, touch=None, **kw) -> World:
+    w = World(Settings(LINE1, Character("Beeperz", changes or {}), fill=0, **kw))
+    w.sheet = copy.copy(w.sheet)
+    w.sheet.touch = lambda kind, r: touch
+    return w
+
+
+def touched(w, hp: int, seconds=1.4) -> list:
+    """What he drinks after a touch that finds him with `hp`."""
+    w.hp, w.safe_until, n, t = hp, 0.0, len(told(w, "drink")), w.t
+    m = W.Mob()
+    m.id, m.kind, m.x, m.v, m.until, m.since, m.lo, m.hi, m.ends = 1, next(iter(w.kinds.values())), w.body.x, 0.0, 1e9, 0.0, -1e9, 1e9, None
+    w._touch(t, m)
+    w.run(t + seconds)
+    return told(w, "drink")[n:]
+
+
+def test_the_pet_gives_one_potion_after_a_touch_hit_or_miss_that_finds_him_under_its_share():
+    """docs/game_rules.md I: 188 of 188 touches under 60 %, 0 of 88 over it (the 52-minute hunt on The Murky Swamp II)."""
+    w = with_pet(touch=None)                                                    # (MISSes)
+    most = w.hp_max
+    assert [len(touched(w, round(q * most))) for q in (0.59, 0.61, 0.95, 0.30, 0.20)] == [1, 0, 0, 1, 1]
+    q = told(w, "drink")[0]
+    assert (q.role, q.hp, q.got_hp) == ("pet:hp", 160, 160) and w.us().potions["hp"] == 197                                       # (he has the same Meat on his own key: one stack)
+    w = with_pet(touch=172)
+    (q,) = touched(w, round(0.70 * most))                                       # (over the share before the hit, under it after)
+    assert q.t == pytest.approx(R.PET_HP_S) and w.hp == round(0.70 * most) - 172 + 160
+    w = with_pet({"pet": {"hp": ["Meat", 70, 1]}}, touch=None)
+    assert [len(touched(w, round(q * most))) for q in (0.69, 0.71, 0.5)] == [1, 0, 0]                                             # (its own stack, of one)
+    assert not touched(with_pet({"pet": False}), 100) and not touched(with_pet({"pet": {"mp": ["Lemon", 50]}}), 100)
+    w = with_pet(touch=10 ** 5)
+    assert not touched(w, 700) and told(w, "death")                             # (a dead one is given nothing)
+
+
+def test_the_pet_gives_mp_after_a_cast_that_leaves_him_under_its_share():
+    w = with_pet()
+    for mp, n in ((0.60, 0), (0.505, 1), (0.40, 1), (0.52, 0)):
+        w.mp, t, was = round(mp * w.mp_max), w.t + 1.0, len(told(w, "drink"))
+        w.key(t, "attack", True), w.key(t + 0.05, "attack", False)
+        w.run(t + 2.0)
+        got = told(w, "drink")[was:]
+        assert [q.role for q in got] == ["pet:mp"] * n and all(q.mp == 150 and w.lag + 0.30 <= q.t - t <= w.lag + 0.63 for q in got)
+
+
+def test_neuralz_has_no_pet():
+    assert World(Settings(HG2, Character("Neuralz"))).sheet.pet == {} == World(Settings(LINE1, Character("Beeperz", {"pet": False}))).sheet.pet
+
+
 # ---- potions and buffs ------------------------------------------------------------------------------------------------------
 def test_a_potion_gives_its_points_half_a_second_later_up_to_the_most():
     w = world(LINE1, "Beeperz", fill=0)

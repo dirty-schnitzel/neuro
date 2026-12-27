@@ -79,7 +79,7 @@ when it arrives. What comes later still is said below. `x` grows to the right, `
 | `exp` | EXP | got since the start, not towards the next level |
 | `view_left`, `view_top` | px | from our feet to the left top corner of the picture. The picture is 1366 x 700 px; the minimap's window hides its first 215 x 195 |
 | `late` | s | how old the player believes the picture is, the hand's 27 ms in it. The bot's own estimate, which learns from its jumps: 0.067 at the start |
-| `potions NAME` | 0 ... | left on that potion's key |
+| `potions NAME` | 0 ... | left on that potion's key. **A character with a pet** (Beeperz) is given potions by it, with no key: one after a touch or a cast that leaves him under its share (`character.changes`: `{"pet": false}`: none) |
 | `buff NAME` | s | how long our buff still runs: from our own key and its length. 0: not running; 9999: it always runs (`Settings`) |
 | `hidden` | 0 / 1 | Dark Sight's icon, 0.35 s after its MP are gone (only a character who has it) |
 | `key NAME` | 0 / 1 | the keys you hold now: not late, they are yours |

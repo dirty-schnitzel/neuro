@@ -38,7 +38,8 @@ def test_the_ten_are_sim_exams(tmp_path):
     import sim_exam as EX
     was, got = EX.hunt(a_run().save(tmp_path / "hunt")), read()
     for k, name in zip(H.TEN, EX.KEYS):
-        one = 0.68 if k == "floor changes a minute" else 0.0            # (a stand of 0.15 s is one or none by the last digit there: one of them in these 90 s)
+        # (a stand of 0.15 s is one or none by the last digit there: with one of them in these 5 minutes there is one visit of a long floor more, of some 25)
+        one = {"floor changes a minute": 0.68, "changes between long floors a minute": 0.21, "kills a visit of a long floor": 0.11}.get(k, 0.0)
         assert got[k] == pytest.approx(was[name], abs=max(one, 0.02 * max(1.0, was[name]))) if was[name] is not None else got[k] is None, k
     assert got["kills a minute"] > 5 and got["pauses a minute"] is not None
 

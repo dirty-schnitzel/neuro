@@ -1069,6 +1069,11 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   `assets/mcw/equips.json`, `potions` (Red Potion 100 HP, Meat 160, Lemon 150 MP, Blue Potion 200 MP: the steps seen on our footage); which are on
   the keys: a profile's `[potions]`. Improved HP Recovery (1000000) "boosts HP recovery from items" by its `y` - the formula is
   NOT FOUND.
+- **What a pet gives - measured** (PLAN-simulator step 7e; Beeperz, the bot's hunts of 2026-12-26 and 27, the HUD's numbers and the hotkey bar's counts): **HP: one potion after every touch, a hit OR a MISS, that finds
+  him under the share set in the game's menu** - 188 of 188 touches under 60 %, 0 of 88 over it (the 52-minute hunt on The Murky Swamp II, its MISSes read by eye); 70 % in the hunts before it, on Line 1, the
+  Swamp and Ant Tunnel IV (the highest that drank 0.695, the lowest that did not 0.70). It comes with the hit's own number: 270 of 277 in one look, the others 0.2 s later. Nothing else makes it drink: not a
+  buff's HP cost, not time. **MP: one potion 0.30 to 0.63 s after a cast that the game has taken and that leaves him under its share** (50 %: 324 drinks in three hunts; the key -> its step 0.34 / 0.52 / 0.66 s
+  at 5 / 50 / 95 %). Used by: `neuro/sim/world.py` `_pet_looks`; the shares and the items: the profile's `[pet]` `seen`.
 - **Natural recovery:** it is computed by the client, which reports "I healed N" to the server; CO only limits
   it: not more often than every 1.5 s, and HP at most 77 x the map's `recovery` x 1.5 per report
   (`net/server/channel/handlers/HealOvertimeHandler.java:46-72`). HC does not implement it.

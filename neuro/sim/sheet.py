@@ -7,6 +7,7 @@
     s.touch(kind, r)             -> what a touch of that kind costs us; None: MISS
     s.buffs, s.hide              his buffs by name; Dark Sight's (name, numbers), or None
     s.hp, s.mp, s.potions        our most, and what each potion key's item gives
+    s.pet                        what his pet drinks by itself: {"hp": Fed, "mp": Fed}; {}: none is out
     s.marks                      what the game would not allow, or what the file does not know, in words
 
 EVERYTHING IS CALCULATED (PLAN-simulator step 4) by rules.py's formulas from the profile's level, points, gear, stars and skill levels, the client's numbers for them
@@ -14,7 +15,7 @@ EVERYTHING IS CALCULATED (PLAN-simulator step 4) by rules.py's formulas from the
 
 THE CHANGES (settings.Character.changes), each on a copy of the profile: {"level": 20, "points": {"str", "dex", "int", "luk"}, "weapon": a name, "gear": {"worn": [...], "weapon":
 {"incWAT": 15}}, "stars": [a name or [a name, how many], ...] in the order they are thrown, "skills": {a name: its level}, "potions": {"hp": a name or [a name, how many], "mp": ...,
-"mp:2": ...}}; the inner words are the profile's own (neuro/profile.py). A level changed without points moves them by the user's rule (rules.points)."""
+"mp:2": ...}, "pet": {"hp": [a potion, under how many %] or [a potion, %, how many], "mp": ...} or False: no pet}; the inner words are the profile's own (neuro/profile.py). A level changed without points moves them by the user's rule (rules.points)."""
 import dataclasses
 import difflib
 import functools
@@ -32,7 +33,7 @@ from . import rules as R
 
 DATA = Path(__file__).resolve().parent / "data"
 POTIONS = 200                           # of each kind in the bag at the start, unless the settings say another number
-CHANGES = ("level", "points", "weapon", "gear", "stars", "skills", "potions")
+CHANGES = ("level", "points", "weapon", "gear", "stars", "skills", "potions", "pet")
 LEVELS = R.FIRST_JOB, 100
 THIEFS = 8                              # an equip's reqJob: a bit a class
 SEVERAL = ("Ring", "Accessory")         # the slots that hold more than one
@@ -75,6 +76,16 @@ class Potion(NamedTuple):
     hp: int
     mp: int
     many: int
+
+
+class Fed(NamedTuple):
+    """What the pet gives him."""
+    name: str
+    hp: int
+    mp: int
+    under: float                        # ... when he has less than this share of his most
+    many: int
+    role: str | None                    # his own potion key with the same item: they drink from one stack
 
 
 class Stats(NamedTuple):
@@ -240,6 +251,7 @@ class Sheet:
         self.hp, self.mp = hp + self._gear("incMHP"), mp + self._gear("incMMP")
         self.stars = self._stars(changes.get("stars", p.stars))
         self.potions = self._potions(changes.get("potions", {}))
+        self.pet = self._pet(changes["pet"] if "pet" in changes else None if p.pet is None else {use: [name, share] for use, name, share in p.pet.seen})
         data = p.skill_data(attack.name, self.skills)
         level = data["levels"].get(str(attack.level)) or {}
         if data["id"] not in R.THROW or not level.get("damage"):
@@ -343,6 +355,25 @@ class Sheet:
             out[role] = Potion(name, q.get("hp", 0), q.get("mp", 0), POTIONS if many is None else many)
         return out
 
+    def _pet(self, does) -> dict:
+        """What the pet drinks: {"hp": Fed, "mp": Fed}. `does`: False or None: there is none."""
+        out = {}
+        if does is None or does is False:
+            return out
+        if not isinstance(does, dict) or set(does) - {"hp", "mp"}:
+            raise Refused(f"character.changes: pet = {does!r}: {{'hp': [a potion, under how many %], 'mp': ...}}, or false: no pet")
+        if self.prof.pet is not None and not does:
+            self.marks.append("the pet: what it drinks and when is not known: it drinks nothing")
+        for use, v in does.items():
+            if not (isinstance(v, (list, tuple)) and len(v) in (2, 3) and isinstance(v[0], str) and all(type(n) is int and n >= 0 for n in v[1:]) and 1 <= v[1] <= 100):
+                raise Refused(f"character.changes: pet: {use} = {v!r} is not [a potion, under how many %] or [a potion, %, how many]")
+            q = find("potions", v[0])[1]
+            if not q.get(use):
+                raise Refused(f"character.changes: pet: {v[0]} gives no {use.upper()}")
+            role = next((r for r, k in self.potions.items() if k.name == v[0]), None) if len(v) == 2 else None
+            out[use] = Fed(v[0], q.get("hp", 0), q.get("mp", 0), v[1] / 100, v[2] if len(v) == 3 else POTIONS, role)
+        return out
+
     # ---- with the buffs -------------------------------------------------------------------------------------------------
     def _registry(self, active: tuple) -> F.Facts:
         reg = F.base(self.cfg)
@@ -408,4 +439,4 @@ class Sheet:
         return R.touch_damage(a.attack, self.stats.defence, self.stats.level, r.random()) if r.random() < a.touch else None
 
 
-__all__ = ["Sheet", "Now", "Buff", "Star", "Potion", "Stats", "Against", "Refused", "DATA", "changed", "find"]
+__all__ = ["Sheet", "Now", "Buff", "Star", "Potion", "Fed", "Stats", "Against", "Refused", "DATA", "changed", "find"]

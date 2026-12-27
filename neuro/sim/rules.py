@@ -273,6 +273,8 @@ AGAIN_SAFE_S = 2.0                  # nothing touches us this long after we star
 
 # ---- potions and buffs (I) --------------------------------------------------------------------------------------------------
 DRINK_S = 0.5                       # from a potion's key to its step
+PET_HP_S = 0.42                     # from a touch, a hit or a MISS, that finds us under the pet's share to its potion: with the hit's own number (look.HP_S; 277 drinks, 270 in the same look, 7 0.2 s later)
+PET_MP_S = (0.30, 0.63)             # from a cast the game has taken to the pet's MP potion, when it leaves us under its share (measured on the Swamp's 20 minutes, 79 drinks; checked on 245 of two hunts more)
 BUFF_LAG_S = (0.10, 0.29)           # from a buff's key to its MP and HP step, and with it the buff (79 casts, p10 .. p90)
 
 HIDE_LAG_S = (0.17, 0.31)           # from Dark Sight's key to its MP step (five casts), and with it we are hidden: no mob touches us (L)

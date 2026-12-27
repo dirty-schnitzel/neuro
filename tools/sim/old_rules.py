@@ -25,7 +25,7 @@ HP, MP, GIVES = 532, 422, {"hp": (100, 0), "mp": (0, 200)}
 class Old(Sheet):
     def __init__(self, name: str, buffs=(), damage: bool = True, touches: bool = True):
         super().__init__(name, None, buffs)
-        self.old_damage, self.old_touches = damage, touches
+        self.old_damage, self.old_touches, self.pet = damage, touches, {}               # (no pet)
         if touches:
             self.hp, self.mp = HP, MP
             self.potions = {role: Potion(q.name, *GIVES[role.split(":")[0]], q.many) for role, q in self.potions.items()}

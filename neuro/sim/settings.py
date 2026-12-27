@@ -44,7 +44,7 @@ def mob_name(kind: int) -> str:
 @dataclass
 class Character:
     profile: str                                                # a profile's name: "Neuralz", "recorded/Beeperz-2026-12-22"
-    changes: dict = field(default_factory=dict)                 # level, points, weapon, gear, stars, skills, potions: sheet.py says how each is written
+    changes: dict = field(default_factory=dict)                 # level, points, weapon, gear, stars, skills, potions, pet: sheet.py says how each is written
     buffs: list = field(default_factory=list)                   # the buffs that run all the time, by their names
     exp: int = 0                                                # how much EXP into his level he starts with (no file says where he is)
 
@@ -147,13 +147,20 @@ class Settings:
             out.append("mobs.follow off")
         if not m.hop:
             out.append("mobs.hop off")
-        out += [f"character.{k}: {_told(k, v)}" for k, v in self.character.changes.items()]
+        out += [f"character.{k}: {_told(k, v)}" for k, v in self.character.changes.items() if k != "pet" or not self._own_pet(v)]
         if self.character.buffs:
             out.append(f"character.buffs: {', '.join(self.character.buffs)}, always on")
         out += [f"delays.{k} {v:g} s" for k, v in vars(self.delays).items() if v is not None]
         if self.drops.seconds is not None:
             out.append(f"the floor taken away every {self.drops.seconds:g} s")
         return out
+
+    def _own_pet(self, v) -> bool:
+        """Does the pet do what the character's own does?"""
+        from ..profile import load
+        pet = load(self.character.profile).pet
+        own = {} if pet is None else {use: [name, share] for use, name, share in pet.seen}
+        return (v or {}) == own if v is False or isinstance(v, dict) else False
 
     # ---- the file
     def to_dict(self) -> dict:
@@ -185,6 +192,10 @@ def _told(what: str, v) -> str:
         return "; ".join(x for x in (worn or ("nothing worn" if "worn" in v else ""), f"the weapon: {numbers(v['weapon'])}" if v.get("weapon") else "") if x)
     if what == "stars" and isinstance(v, (list, tuple)):
         return ", ".join(map(many, v))
+    if what == "pet" and isinstance(v, dict):
+        return "; ".join(f"{q[0]} under {q[1]} % {k.upper()}{f' ({q[2]} of them)' if len(q) > 2 else ''}" if isinstance(q, (list, tuple)) and len(q) > 1 else str(q) for k, q in v.items())
+    if what == "pet" and v is False:
+        return "not out"
     if isinstance(v, dict):
         return ", ".join(f"{k.upper() if what == 'points' else k} {many(n)}" for k, n in v.items())
     return str(v)

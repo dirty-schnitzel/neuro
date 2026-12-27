@@ -112,7 +112,7 @@ class Facts(NamedTuple):
 
 def facts(w, seconds: float) -> Facts:
     s = w.sheet
-    return Facts(w.settings.map, seconds, s.cost, w.fill, w.settings.spawning.round_s, {k: q.name for k, q in s.potions.items()}, list(s.always), w.level, w.into, s.reach)
+    return Facts(w.settings.map, seconds, s.cost, w.fill, w.settings.spawning.round_s, {**{k: q.name for k, q in s.potions.items()}, **{f"pet:{k}": f"{q.name} (the pet)" for k, q in s.pet.items()}}, list(s.always), w.level, w.into, s.reach)
 
 
 # ---- the counts -------------------------------------------------------------------------------------------------------------

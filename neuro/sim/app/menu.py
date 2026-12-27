@@ -252,6 +252,7 @@ class Menu:
         out.append(Row("head", "Potions"))
         for r in q.potion_roles():
             out += map(self._value, q.potion(r))
+        out += map(self._value, q.pet())
         out += [Row("head", "Buffs"), *map(self._value, q.always())]
         return out
 

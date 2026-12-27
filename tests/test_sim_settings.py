@@ -228,6 +228,17 @@ def test_a_fill_that_no_real_map_holds_is_named_and_the_formulas_or_a_censuss_is
         assert (ROOT / "maps" / m / "map.json").exists() and all(type(q["fill"]) is int and len(q["source"]) > 40 for q in v)
 
 
+def test_a_pet_is_told_when_it_is_not_the_characters_own():
+    pet = lambda who, v: Settings(10003061, Character(who, {"pet": v})).changed()                                                # noqa: E731
+    assert pet("Beeperz", {"hp": ["Meat", 60], "mp": ["Lemon", 50]}) == [] == pet("Neuralz", False) == Settings(10003061, Character("Beeperz")).changed()
+    assert pet("Beeperz", False) == ["character.pet: not out"]
+    assert pet("Beeperz", {"hp": ["Meat", 70, 142], "mp": ["Lemon", 50]}) == ["character.pet: Meat under 70 % HP (142 of them); Lemon under 50 % MP"]
+    assert pet("Neuralz", {"hp": ["Meat", 50]}) == ["character.pet: Meat under 50 % HP"]
+    for bad, named in (({"hp": ["Lemon", 50]}, "gives no HP"), ({"hp": "Meat"}, "under how many"), ({"hp": ["Meat", 0]}, "under how many"), ({"food": ["Meat", 50]}, "pet ="), ({"hp": ["Meet", 50]}, "no such")):
+        with pytest.raises(Refused, match=named):
+            Sheet("Beeperz", {"pet": bad})
+
+
 def test_each_change_of_the_character_is_told_in_words():
     c = Character("Beeperz", {"points": {"str": 4, "dex": 30, "int": 4, "luk": 100}, "gear": {"worn": ["Dark Guise", {"name": "Dark Nightshift", "incLUK": 7}], "weapon": {"incWAT": 20}},
                               "stars": ["Ilbi Throwing Stars", ["Subi Throwing Stars", 500]], "skills": {"Haste": 20}, "potions": {"hp": ["Red Potion", 30], "mp:2": "Lemon"}}, ["Haste"])

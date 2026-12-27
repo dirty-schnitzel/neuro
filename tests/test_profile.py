@@ -456,6 +456,7 @@ def test_the_pet_is_the_profiles_what_it_takes_and_at_what_share_it_drinks(tmp_p
 def test_beeperz_has_a_pet_and_neuralz_none():
     b, was = profile.load("Beeperz").pet, profile.load("recorded/Beeperz-2026-12-22").pet
     assert (b.loots, b.drinks, b.hp, b.mp) == (True, ("hp", "mp"), 40, 10)
+    assert b.seen == (("hp", "Meat", 60), ("mp", "Lemon", 50)) and was.seen == ()               # (what it did in his last hunts: the simulator's)
     # in the four key recordings it drank both, at shares that differ from one to the next: not one number
     assert (was.loots, was.drinks, was.hp, was.mp) == (True, ("hp", "mp"), None, None)
     assert profile.load("Neuralz").pet is None and profile.load("recorded/Neuralz-2026-12-22").pet is None
@@ -468,6 +469,8 @@ def test_beeperz_has_a_pet_and_neuralz_none():
     ('[pet]\nloots = true\nmp = 0\n', "percentage"),
     ('[pet]\nloots = true\nmp = 101\n', "percentage"),
     ('[pet]\nloots = true\nhp = true\n', "percentage"),
+    ('[pet]\nloots = true\nseen = {hp = ["Meat"]}\n', "`seen`"),
+    ('[pet]\nloots = true\nseen = {hp = ["Meat", 160.0]}\n', "`seen`"),
     ('[pet]\nloots = true\ndrinks = "hp"\n', "`drinks`"),            # a word the table does not know
     ('[[pet]]\nloots = true\n', r"write it as \[pet\]"),
 ])

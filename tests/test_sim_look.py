@@ -226,6 +226,22 @@ def test_our_hp_falls_on_the_screen_0_42_s_after_the_hit():
         assert k.pictures[-1][1]["hp"] == [told, w.hp_max] and w.hp == w.hp_max - took
 
 
+def test_the_pets_potion_shows_in_the_same_picture_as_the_hit():
+    """Of 277 drinks 270: the HP number falls by the hit less the potion."""
+    w = simple(World(Settings(LINE1, Character("Beeperz"), fill=5)), touch=172)
+    k, m = look(w), still(w, dx=0.0)
+    m.spared, w.hp = 1e9, 800
+    w._touches(0.0)
+    assert L.HP_S == R.PET_HP_S and w.hp == 628
+    said = []
+    for n in range(1, 60):
+        w.safe_until = 9.0
+        k.eye.run(n / 60)
+        k.take()
+        said.append(k.pictures[-1][1]["hp"][0])
+    assert sorted(set(said)) == [788, 800] and said[:25] == [800] * 25
+
+
 def test_the_last_hit_takes_no_more_than_there_was():
     w = simple(world(), touch=40)
     k = look(w)

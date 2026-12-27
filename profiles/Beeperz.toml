@@ -87,6 +87,9 @@ use = "mp"
 loots = true                            # both potions by itself
 hp = 40                                 # % of the max it drinks at, as set in the game's menu (the user, 2026-12-23:
 mp = 10                                 # "10% MP, 40% HP") - change them here when they are changed there
+# What it DID in the bot's hunts of 2026-12-26 and 27, for the simulator alone (PLAN-simulator 7e; the live bot reads hp and mp above): Meat +160 HP right with a touch,
+# hit or MISS, that leaves him under so many % (60 in the 52-minute Swamp hunt: 188 of 188 under it, 0 of 88 over it; 70 in the hunts on Line 1 and the Swamp before it), Lemon +150 MP after a cast under 50 %
+seen = {hp = ["Meat", 60], mp = ["Lemon", 50]}
 
 # WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
 [points]                                # the user, 2026-12-26: 4 / 30 / 4 / 152, + 9 LUK and + 2 DEX of the gear

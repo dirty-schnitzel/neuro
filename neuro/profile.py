@@ -18,6 +18,8 @@ profile; config.py itself keeps only the bot's own keys (F7-F12).
                        ours, when the bar is under this percentage of its max - a setting of the user's in the game's
                        menu, no constant of the game; left out: it does not drink it; "?" = it does, the percentage
                        not known. (A hit it answers with a potion shows as HP RISING: PLAN-movement.md, V14)
+                       seen: what it was seen to do in the bot's last hunts, for neuro/sim alone: {hp = [the potion's name, the
+                       percentage], mp = [...]}; no part of the live bot
     level              in [character], with the four tables below: what the character IS (PLAN-simulator D3; read by neuro/sim/sheet.py alone, no part of the
                        live bot). Each may be left out: not known
     [points]           str, dex, int, luk as raised, without the gear's
@@ -111,6 +113,7 @@ class Pet:
     drinks: tuple = ()                  # the uses of the potions it drinks by itself: "hp", "mp"
     hp: int | None = None               # ... each under this percentage of the max (None with the use in `drinks`:
     mp: int | None = None               # not known)
+    seen: tuple = ()                    # ((use, the potion's name, the percentage), ...): what the simulator's pet does
 
 
 class Points(NamedTuple):
@@ -288,6 +291,7 @@ class Profile:
         if self.pet is not None:
             out["profile.pet.loots"] = self.pet.loots
             out.update({f"profile.pet.{use}": getattr(self.pet, use) for use in self.pet.drinks})
+            out.update({f"profile.pet.seen.{use}": f"{name} under {share} %" for use, name, share in self.pet.seen})
         if self.level is not None:
             out["profile.level"] = self.level
         out.update({f"profile.points.{k}": v for k, v in zip(Points._fields, self.points or ())})
@@ -318,14 +322,22 @@ def _pet(d: dict, where: str) -> Pet | None:
     v, w = d["pet"], where + " [pet]"
     if not isinstance(v, dict):
         raise ProfileError(f"{where}: `pet` is not one table - write it as [pet]")
+    seen = v.get("seen", {})
+    share = lambda x: isinstance(x, int) and not isinstance(x, bool) and 1 <= x <= 100                   # noqa: E731
+    if not isinstance(seen, dict) or any(k not in PET_DRINKS or not isinstance(q, list) or len(q) != 2 or not isinstance(q[0], str) or not share(q[1])
+                                         for k, q in seen.items()):
+        raise ProfileError(f"{w}: `seen` = {seen!r} is not {{hp = [a potion's name, a percentage], mp = [...]}}")
     for k in v:
+        if k == "seen":
+            continue
         if k not in ("loots", *PET_DRINKS):
             raise ProfileError(f"{w}: `{k}` is not one of loots / {' / '.join(PET_DRINKS)}")
         x = v[k]
         if k != "loots" and x != UNKNOWN and (not isinstance(x, int) or isinstance(x, bool) or not 1 <= x <= 100):
             raise ProfileError(f"{w}: `{k}` = {x!r} is not a percentage (1-100) or \"?\"")
     drinks = tuple(k for k in PET_DRINKS if k in v)
-    return Pet(_need(v, "loots", w, bool), drinks, **{k: None if v[k] == UNKNOWN else v[k] for k in drinks})
+    return Pet(_need(v, "loots", w, bool), drinks, seen=tuple((k, *seen[k]) for k in PET_DRINKS if k in seen),
+               **{k: None if v[k] == UNKNOWN else v[k] for k in drinks})
 
 
 def _whole(v, least: int = 0) -> bool:

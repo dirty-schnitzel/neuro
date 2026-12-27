@@ -116,7 +116,7 @@ class Buff(NamedTuple):
 
 
 class Drink(NamedTuple):
-    """What the potion on the key `role` ("hp", "mp", "mp:2") gives; `got_hp`, `got_mp`: what there was room for."""
+    """What the potion on the key `role` ("hp", "mp", "mp:2") gives, or the pet's ("pet:hp", "pet:mp"); `got_hp`, `got_mp`: what there was room for."""
     t: float
     role: str
     hp: int

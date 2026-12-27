@@ -247,7 +247,7 @@ class World:
 
     def reset(self, seed: int) -> "World":
         self.seed, self.luck = seed, self._make_luck(seed)
-        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck, self._meter_luck, self._mp_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars", "meter", "mp"))
+        self._points_luck, self._wait_luck, self._touch_luck, self._buff_luck, self._stars_luck, self._meter_luck, self._mp_luck, self._pet_luck = (self.luck.of(k) for k in ("points", "wait", "touch", "buff", "stars", "meter", "mp", "pet"))
         self.t = self._t = 0.0                          # `t`: run to; `_t`: the last moment the world itself moved at
         self._grid, self._looked, self._todo, self._n = 0, 0, [], 0
         self.log, self.events = KeyLog(), []
@@ -265,6 +265,7 @@ class World:
         self.action, self.action_from, self.swing_until, self._takeoff_at = "", -INF, -INF, -INF
         self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
         self.hp, self.mp, self.potions = self.hp_max, self.mp_max, {role: q.many for role, q in self.sheet.potions.items()}
+        self.fed = {use: q.many for use, q in self.sheet.pet.items()}           # what the pet has left of its own (one it shares with a key of his: `potions`)
         self.stack, self.thrown = 0, 0                  # which stack of stars, and how many of it are gone
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
@@ -433,6 +434,19 @@ class World:
         self.hp, self.mp = self.hp + hp, self.mp + mp
         self.events.append(E.Drink(t, role, q.hp, q.mp, hp, mp))
 
+    def _pet_looks(self, t: float, use: str) -> None:
+        """Is he under the share his pet keeps him over? Then it gives him one potion (I)."""
+        q = self.sheet.pet.get(use)
+        now, most = (self.hp, self.hp_max) if use == "hp" else (self.mp, self.mp_max)
+        if q is None or self.dead != INF or now >= q.under * most:
+            return
+        stack, at = (self.fed, use) if q.role is None else (self.potions, q.role)
+        if stack[at] > 0:
+            stack[at] -= 1
+            hp, mp = min(q.hp, self.hp_max - self.hp), min(q.mp, self.mp_max - self.mp)
+            self.hp, self.mp = self.hp + hp, self.mp + mp
+            self.events.append(E.Drink(t, f"pet:{use}", q.hp, q.mp, hp, mp))
+
     # ---- what comes back by itself (I) ----------------------------------------------------------------------------------
     def _recovers(self) -> None:
         """From the start on: the beat of the MP, whose place in time nobody knows, and our first stand."""
@@ -532,6 +546,8 @@ class World:
             return self._punch(t, cast, facing, swing, close)
         star = self.sheet.stars[self.stack]
         self._later(self._pays(t, key_t), self._pay)
+        if "mp" in self.sheet.pet:
+            self._later(t + self._pet_luck.uniform(*R.PET_MP_S), self._pet_looks, "mp")
         self._stars_gone(self.sheet.throws)
         b, best, far = self.body, None, INF
         for m in self.mobs.values():
@@ -1110,6 +1126,8 @@ class World:
         damage = max(1, round(damage * m.kind.damage_x)) if hit and m.kind.damage_x else 0
         self.hp = max(0, was - damage)
         self.events.append(E.Touch(t, m.id, m.kind.id, hit, damage, self.body.x, self.body.y, was - self.hp))
+        if "hp" in self.sheet.pet:
+            self._later(t + R.PET_HP_S, self._pet_looks, "hp")
         if not hit:
             return
         self.hurt_at = t
