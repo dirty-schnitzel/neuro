@@ -1243,6 +1243,12 @@ def test_a_star_in_flight_counts_past_its_hit_line_until_its_effect_is_seen():
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
 
 
+def test_the_five_switches_of_mv_4d_are_off():
+    """None was kept (PLAN-movement, "Step MV-4d"): the bot plays as MV-4c left it."""
+    u = Config().utility
+    assert (u.touch_star, u.touch_times, u.buff_clear, u.back_off, u.turn_sorts) == (False, 1.0, False, False, False)
+
+
 # ---- the touch's price, where the body ends (PLAN-damage D2) -------------------------------------------------------
 def tapping(c, look, **turn):
     """The hands' gaps with these turn taps, read by the goal and by its Look alike."""

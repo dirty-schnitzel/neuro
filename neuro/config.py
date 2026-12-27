@@ -527,7 +527,7 @@ class Utility:
     buff_tries: int = 3             # a buff's casts running with no HUD step before it is put off by the longest lead
                                     # (brain/utility/buff.py; a step is awaited `potion_step_s`: 79 casts of the user's on
                                     # the reference show it 0.06-0.44 s after the key)
-    buff_clear: bool = True         # THE SWITCH of MV-4d b: no buff is begun while a mob can touch us during its cast (brain/utility/buff.py, BESIDE A
+    buff_clear: bool = False        # THE SWITCH of MV-4d b, NOT KEPT (still 1.7 casts a run beside a mob): no buff is begun while a mob can touch us during its cast (brain/utility/buff.py, BESIDE A
                                     # MOB); one that ran out waits for it no longer than the style's longest lead (off: at its end, whoever stands there)
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
@@ -556,9 +556,9 @@ class Utility:
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
-    back_off: bool = True           # THE SWITCH of MV-4d c: from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
+    back_off: bool = False          # THE SWITCH of MV-4d c, BUILT AND NOT JUDGED (the loop ended before it): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
                                     # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)
-    turn_sorts: bool = True         # THE SWITCH of MV-4d d: a turn tap held through the jump (it hops) and one let go before it are two sorts: one is
+    turn_sorts: bool = False        # THE SWITCH of MV-4d d, BUILT AND NOT JUDGED (the loop ended before it): a turn tap held through the jump (it hops) and one let go before it are two sorts: one is
                                     # chosen, foretold and named to the Motor (off: seven taps by their lead, whichever sort each is)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:

@@ -130,9 +130,8 @@ def test_never_with_a_mob_in_the_box_unless_urgent(x, y, lull):
     mob = [a_mob(1, x, y, kind=KIND, node=7 if y == 300.0 else 8)]
     s = see(99.9, end, mob)
     assert bool(b.options(s)) is lull and b.urge(s)[1] is False
-    s = see(100.0, {BOOSTER: 100.5}, mob)                               # Haste ran out: urgent, whoever stands there ...
-    beside = x == 1030.0                                                # ... but on us (below)
-    assert names(b, s) == ([] if beside else [HASTE, BOOSTER]) and b.urge(s)[1] is not beside
+    s = see(100.0, {BOOSTER: 100.5}, mob)                               # Haste ran out: urgent, whoever stands there
+    assert names(b, s) == [HASTE, BOOSTER] and b.urge(s)[1] is True
 
 
 # ---- never beside a mob that can touch us during the cast (PLAN-movement MV-4d b) ----
@@ -142,6 +141,7 @@ def test_never_with_a_mob_in_the_box_unless_urgent(x, y, lull):
     (1400.0, -100.0, False)])                                           # too far to be here by then
 def test_a_late_buff_waits_while_a_mob_can_touch_us_during_its_cast(x, vx, waits):
     b, see, _ = rig()
+    b.cfg.buff_clear = True
     b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
     b.until = {HASTE: 100.0, BOOSTER: 100.5}
     mob = [a_mob(1, x, 300.0, kind=KIND, vx=vx)]
@@ -155,6 +155,7 @@ def test_a_late_buff_waits_while_a_mob_can_touch_us_during_its_cast(x, vx, waits
 
 def test_a_late_buff_waits_no_longer_than_the_longest_lead():
     b, see, _ = rig()
+    b.cfg.buff_clear = True
     mob, longest = [a_mob(1, 1030.0, 300.0, kind=KIND)], BUFF["lead_s"][1]
     b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
     assert names(b, see(100.0 + longest - 0.1, {}, mob)) == []
@@ -164,6 +165,7 @@ def test_a_late_buff_waits_no_longer_than_the_longest_lead():
 
 def test_the_shots_go_on_while_a_late_buff_waits_in_the_air_too():
     b, see, _ = rig()
+    b.cfg.buff_clear = True
     b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
     s = see(101.0, {}, [a_mob(1, 1030.0, 300.0, kind=KIND)], place="air", y=280.0)
     assert b.options(s) == [] and b.late and b.urge(s) == (0.0, False)
