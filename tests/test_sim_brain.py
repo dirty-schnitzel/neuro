@@ -11,9 +11,9 @@ from pathlib import Path
 import pytest
 
 import todays_world as TW
-from arena_floors import two_marks
 from neuro.brain.utility.where import FACTS_S
 from neuro.sim import run as RUN
+from neuro.sim.bot import two_marks
 from neuro.sim.events import row
 from neuro.sim.look import Eye
 from neuro.sim.players.brain import BUILT_S, TICK_S, Brain, Tables, Wrong

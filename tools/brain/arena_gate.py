@@ -1,13 +1,12 @@
-"""PLAN-utility step 2's ARENA gate: the utility brain in closed loop in the test arena (tests/arena.py: the real
-brain, Door and Motor with the hands' style on a fake clock; our body by nav/sim.py's physics with the character's
-facts; made-up mobs on Perion Street Corner's long floor) with THREE characters' facts - JenkinsJob2's reference, the
+"""PLAN-utility step 2's gate, COMBAT ALONE ON ONE FLOOR: the utility brain in closed loop in the simulator (neuro/sim/bot.py `one_floor`: the real
+brain, Door and Motor with the hands' style on a fake clock; Perion Street Corner's long floor, its spawn points the only ones) with THREE characters' facts - JenkinsJob2's reference, the
 reference's (Beeperz with Haste and the Booster) and the final state's (Speed 140, Jump 120). No game, no GPU, nothing
-pressed. The arena's EXP is never reported (stop rule 9).
+pressed.
 
     python tools/brain/arena_gate.py [--seconds 600] [--seeds 1 2 3] [--likeness 1.0] [--no-trust] [--procs 5]
                                      [--beside FILE] [--cut 0.25 0.15 0.25]
 
-The gate's rows (tests/arena.py `report` says how each is measured):
+The gate's rows (neuro/sim/players/record.py `report` says how each is measured):
   rhythm   the run's cast -> cast gaps against the rule's cycle with the style's own gaps for that shot's kind (the
            later of the swing's end and the landing + the gap): the median distance of all of them <= 0.03 s (each
            kind's own median beside it)
@@ -34,15 +33,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
-from arena import Arena, final_profile  # noqa: E402
-
 from neuro.config import corpus_root  # noqa: E402
+from neuro.sim import bot  # noqa: E402
 
 OUT = corpus_root() / "work" / "utility-plan" / "step2"
-WHO = {"JenkinsJob2": lambda **kw: Arena("recorded/JenkinsJob2-2026-12-10", power=48, **kw),
-       "the reference": lambda **kw: Arena("recorded/Beeperz-2026-12-10", power=200, active=("Haste", "Claw Booster"), **kw),
-       "the final state": lambda **kw: Arena(final_profile(), power=200, active=("Haste", "Claw Booster"), **kw)}
+WHO = ("JenkinsJob2", "the reference", "the final state")
 FACTS = ("us.walk_speed", "us.air_s", "us.hop_px", "us.swing_s", "us.throw_px")
 
 
@@ -50,7 +45,7 @@ def one(job):
     """One run in its own process -> (its report with the facts beside it, the seconds it took)."""
     who, seed, seconds, kw = job
     t0 = time.perf_counter()
-    ar = WHO[who](seed=seed, **kw)
+    ar = bot.one_floor(who, seed=seed, **kw)
     r = ar.run(seconds).report()
     r.pop("stats", None)
     return {**r, "facts": {k: ar.reg[k] for k in FACTS}}, time.perf_counter() - t0

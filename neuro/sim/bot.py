@@ -21,7 +21,7 @@ from ..profile import JUMP_CAP, SPEED_CAP
 from .run import Run
 from .settings import Character, Drops, Player, Settings
 from .sheet import Sheet
-from .world import World, map_of
+from .world import WALK, World, map_of
 
 BOTH = ("Haste", "Claw Booster")
 REFERENCE = "recorded/Beeperz-2026-12-10"
@@ -103,6 +103,31 @@ class OneFloor(World):
         return super().reset(seed)
 
 
+class Others(World):
+    """ANOTHER HUNTER OFF THE MARKS, for platform mode's tests: a full map alone gives no births. So many mobs a minute die by a hand that is not ours, off the marked floors and out of our picture.
+    (No rule of the game's, and nothing of it counts as ours.)"""
+    a_minute, home, view, theirs = 0.0, None, None, None
+
+    def _others(self, t: float) -> None:
+        r = self.theirs
+        self._later(t + r.uniform(0.5, 1.5) * 60.0 / self.a_minute, self._others)
+        (x0, y0, x1, y1), _ = self.view()
+        far = [m for m in self.mobs.values() if m.phase == WALK and not self.home(m.node) and not (x0 <= self.x(m, t) < x1 and y0 <= self.y(m, t) < y1)]
+        if far:
+            gains, self._gains = self._gains, lambda t, exp: None
+            self._kill(r.choice(far), t, 0)
+            self._gains = gains
+            self.events.pop()
+
+
+def with_others(s: Settings, a_minute: float, world=Others) -> Run:
+    r = Run(s, world(s))
+    w = r.world
+    w.a_minute, w.home, w.view, w.theirs = a_minute, r.brain.combat.where.home, r.picture, w.luck.of("others", "kills")
+    w._others(0.0)
+    return r
+
+
 def one_floor(who, seed: int = 1, world=OneFloor, **options) -> Run:
     """`world`: a class of its own (a test's). The brain is not told the picture's edges: without them it goes nowhere, so what plays is Combat."""
     s = settings(who, PERION, seed=seed, marks={LONG_FLOOR}, **options)
@@ -112,4 +137,4 @@ def one_floor(who, seed: int = 1, world=OneFloor, **options) -> Run:
     return r
 
 
-__all__ = ["CHARACTERS", "character", "final_profile", "final_state", "two_marks", "settings", "hunt", "OneFloor", "one_floor"]
+__all__ = ["CHARACTERS", "character", "final_profile", "final_state", "two_marks", "settings", "hunt", "OneFloor", "one_floor", "Others", "with_others"]

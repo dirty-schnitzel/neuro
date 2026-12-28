@@ -3,8 +3,8 @@
     python tools/brain/rest_same.py run TREE NAME [--procs 4] [--part 1/2]     TREE's brain -> step5/same/NAME.json: a hash of the keys of each run
     python tools/brain/rest_same.py table OLD NEW                              the runs that differ
 
-The runs: Combat's one-floor references (tests/arena.py by arena_gate.py: three characters, seeds 1-20, 300 s each) and 12 on several floors
-(tests/arena_floors.py: Neuralz on Henesys Hunting Ground II and Beeperz on Line 1, buffs live, seeds 1-6, 300 s each). An arena that knows no rests (a tree
+The runs: Combat's one-floor references (neuro/sim/bot.py `one_floor`: three characters, seeds 1-20, 300 s each) and 12 on several floors
+(Neuralz on Henesys Hunting Ground II and Beeperz on Line 1, buffs live, seeds 1-6, 300 s each). An arena that knows no rests (a tree
 of before) runs as it is; one that does has them off."""
 import argparse
 import hashlib
@@ -20,15 +20,14 @@ JOBS = [("floor", who, s) for s in range(1, 21) for who in ("JenkinsJob2", "the 
 
 def one(job):
     tree, (kind, who, seed) = job
-    sys.path[:0] = [f"{tree}/tools/brain", f"{tree}/tests", tree]
+    sys.path.insert(0, tree)
     import ctypes
     ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40)
+    from neuro.sim import bot
     if kind == "floor":
-        import arena_gate
-        f = arena_gate.WHO[who](seed=seed)
+        f = bot.one_floor(who, seed=seed)
     else:
-        from arena_floors import Floors
-        f = Floors("Neuralz", map_id=10001011, seed=seed) if who == "N" else Floors("recorded/Beeperz-2026-12-22", map_id=10003061, seed=seed, live_buffs=True)
+        f = bot.hunt("Neuralz", 10001011, seed=seed) if who == "N" else bot.hunt("recorded/Beeperz-2026-12-22", 10003061, seed=seed, live_buffs=True)
     f.run(300.0)
     import neuro
     assert Path(neuro.__file__).resolve().is_relative_to(Path(tree).resolve()), neuro.__file__

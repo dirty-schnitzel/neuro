@@ -2,7 +2,7 @@
 
     python tools/brain/sim_clocks.py HUNT_FOLDER [...] [--forecast NAME]     beside eight kept runs of NAME_roam (sim_forecast.py --keep)
 
-Every lag is from the KEY to the look that shows it; a look's time is its arrival less the card's delay, as card/hunt.py and tests/arena_floors.py write
+Every lag is from the KEY to the look that shows it; a look's time is its arrival less the card's delay, as card/hunt.py and the simulator write
 it. A cast is a fall of the MP number with an attack key pressed for it alone (a held key's later casts are left out). STOP when the jump, the walk or
 the kill seen (marked *) is off by 0.05 s or more: the two files do not carry the same time and nothing else can be compared. The other four are shown
 only: they also hang on the fight, on few cases or on the game's own number. For a character that throws as Neuralz does: another's star has another

@@ -11,12 +11,12 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "brain"))
 import sim_exam as EX  # noqa: E402
-from arena_floors import Floors  # noqa: E402
+from neuro.sim import bot  # noqa: E402
 
 
 @functools.lru_cache(None)
 def a_run(seconds=70.0):
-    f = Floors("Neuralz", map_id=10001011, seed=1)
+    f = bot.hunt("Neuralz", 10001011, seed=1)
     f.film = []
     return f.run(seconds)
 
@@ -94,7 +94,7 @@ def test_the_gates_runs_and_the_hunts_fill():
     import sim_forecast as FC
     cells = FC.cells(Namespace(mode="gate"))
     assert len(cells) == 106 and sum((w, m) == FC.LIVE_CELL for _, _, w, m in cells) == 40
-    f = Floors("Neuralz", map_id=10001011, cap=12, tune={"utility.walk_on": False})
+    f = bot.hunt("Neuralz", 10001011, fill=12, tune={"utility.walk_on": False})
     assert len(f.mobs) == 12 and f.cfg.utility.walk_on is False and f.brain.combat.cfg.walk_on is False
 
 

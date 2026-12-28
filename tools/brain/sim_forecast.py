@@ -1,5 +1,5 @@
 """THE FORECAST OF A LIVE HUNT, and the simulator's gate (PLAN-movement, the amendment, sections 8 and 9): this checkout's brain and Motor in
-tests/arena_floors.py's world. No game, no GPU, nothing pressed.
+the simulator (neuro/sim). No game, no GPU, nothing pressed.
 
     python tools/brain/sim_forecast.py NAME [--mode roam|marks|gate] [--off] [--set utility.field=value] [--cap N] [--seconds 900] [--seeds 48]
                                        [--procs 8] [--who Neuralz] [--map "Henesys Hunting Ground II"] [--keep]
@@ -29,37 +29,29 @@ import sim_exam as EX  # noqa: E402
 
 LIVE_CELL = ("Neuralz", "Henesys Hunting Ground II")
 MAPS = {"Henesys Hunting Ground II": 10001011, "Line 1": 10003061, "Ant Tunnel IV": 10005063}
-BOTH = ("Haste", "Claw Booster")
 
 
-def who() -> dict:
-    from arena import final_profile
-    return {"Neuralz": ("Neuralz", {}), "JenkinsJob2": ("recorded/JenkinsJob2-2026-12-10", {"power": 48}),
-            "the reference": ("recorded/Beeperz-2026-12-10", {"power": 200, "active": BOTH}), "the final state": (final_profile(), {"power": 200, "active": BOTH})}
-
-
-def alone() -> dict:
-    """The characters of a live run that the gate's table does not hold: Beeperz as in play, his buffs his own to cast."""
-    return {"Beeperz": ("recorded/Beeperz-2026-12-22", {"live_buffs": True})}
+WHO = ("Neuralz", "JenkinsJob2", "the reference", "the final state")            # (neuro/sim/bot.py knows them)
+ALONE = {"Beeperz": ("recorded/Beeperz-2026-12-22", {"live_buffs": True})}       # of a live run, not in the gate's table: Beeperz as in play, his buffs his own to cast
 
 
 def cells(a) -> list:
     """[(seed, mode, character, map)] of this forecast's runs."""
     if a.mode != "gate":
         return [(s, a.mode, a.who, a.map) for s in range(1, a.seeds + 1)]
-    return [(s, m, w, at) for s in range(1, 21) for m in ("roam", "marks") for w in who() for at in MAPS if s <= 3 or (w, at) == LIVE_CELL]
+    return [(s, m, w, at) for s in range(1, 21) for m in ("roam", "marks") for w in WHO for at in MAPS if s <= 3 or (w, at) == LIVE_CELL]
 
 
 def one(a, i: int, cell, out: Path) -> dict:
-    from arena_floors import Floors, two_marks
+    from neuro.sim import bot
     seed, mode, w, at = cell
-    char, kw = {**who(), **alone()}[w]
+    char, kw = ALONE.get(w, (w, {}))
     tune = {s.split("=")[0]: ast.literal_eval(s.split("=")[1]) for s in a.set}
     if a.off:
         tune["utility.walk_on"] = False
     if mode == "marks":
-        kw = {**kw, "marks": two_marks(MAPS[at]), **({"drops": 60.0} if a.mode == "gate" else {})}
-    f = Floors(char, map_id=MAPS[at], seed=seed, cap=a.cap, tune=tune, **kw)
+        kw = {**kw, "marks": bot.two_marks(MAPS[at]), **({"drops": 60.0} if a.mode == "gate" else {})}
+    f = bot.hunt(char, MAPS[at], seed=seed, fill=a.cap, tune=tune, **kw)
     if mode == "roam" and a.mode == "roam":
         f.film = []
     f.run(a.seconds)

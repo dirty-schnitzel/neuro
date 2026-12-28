@@ -1,7 +1,7 @@
 """PLAN-movement MV-4b part 1: THE "OUT OF STARS" STOP on the live hunts of 2026-12-27, played again through Combat's own expectations (the hunts' looks and keys, open loop).
 
     python tools/brain/mv4b_stars.py [--root CHECKOUT]      the brain of that checkout (another one: the "before"); prints, -> mv4b/stars_<checkout>.json
-    python tools/brain/mv4b_stars.py arena [--root ...]     in closed loop: tests/arena.py and arena_floors.py with the stars gone from a moment on - a cast swings and nothing
+    python tools/brain/mv4b_stars.py arena [--root ...]     in closed loop: the simulator with the stars gone from a moment on - a cast swings and nothing
                    else happens, so nothing dies and the mobs gather -: 3 characters on one floor x 12 seeds, Beeperz on Ant Tunnel IV and the Swamp x 6
 
 as it was      every cast with no MP step, counted or not; the punches seen by eye (analyst/rule_try.py: 20) among the ones not counted; whether the hunt stops
@@ -89,33 +89,31 @@ OUT_AT, LONGEST = 40.0, 90.0
 
 def dry(cls):
     class Dry(cls):
-        """The stars are gone at OUT_AT: a cast swings, throws nothing and costs nothing (tests/arena*.py's rules else as they are)."""
-        first = None
+        """The stars are gone at OUT_AT: a cast swings, throws nothing and costs nothing."""
+        dry_at = None
 
-        def _cast(self, t, held):
+        def _can(self, t):
             if t < OUT_AT:
-                return super()._cast(t, held)
-            self.first = t if self.first is None else self.first
-            self._swing(t, float(self.reg["us.swing_s"]))
+                return super()._can(t)
+            self.dry_at = t if self.dry_at is None else self.dry_at
+            self._hold(t, self.now.swing, "throw")
+            return False
     return Dry
 
 
 def closed(job) -> tuple:
     """(where, seed, the stop's seconds after the first cast that throws nothing or None, why, the casts not counted)"""
     where, seed, root = job
-    sys.path[:0] = [str(Path(root) / "tests"), str(root)]
-    from arena import Arena, final_profile
-    from arena_floors import Floors
-    both = ("Haste", "Claw Booster")
-    if where in ("JenkinsJob2", "the reference", "the final state"):
-        who, kw = {"JenkinsJob2": ("recorded/JenkinsJob2-2026-12-10", {"power": 48}), "the reference": ("recorded/Beeperz-2026-12-10", {"power": 200, "active": both}),
-                   "the final state": (final_profile(), {"power": 200, "active": both})}[where]
-        a = dry(Arena)(who, seed=seed, **kw)
+    sys.path.insert(0, str(root))
+    from neuro.sim import bot
+    if where in bot.CHARACTERS:
+        a = bot.one_floor(where, seed=seed, world=dry(bot.OneFloor))
     else:
-        a = dry(Floors)("recorded/Beeperz-2026-12-22", map_id=int(where), seed=seed, active=both)
+        s = bot.settings(bot.Character("recorded/Beeperz-2026-12-22", buffs=list(bot.BOTH)), int(where), seed=seed)
+        a = bot.Run(s, dry(bot.World)(s))
     a.run(OUT_AT + LONGEST)
-    end = a.ticks / a.fps
-    return where, seed, None if a.stop is None or a.first is None else round(end - a.first, 2), a.stop, a.brain.combat.stats["casts that may have punched"]
+    first = a.world.dry_at
+    return where, seed, None if a.stop is None or first is None else round(a.seconds - first, 2), a.stop, a.brain.combat.stats["casts that may have punched"]
 
 
 def arena(root) -> None:
