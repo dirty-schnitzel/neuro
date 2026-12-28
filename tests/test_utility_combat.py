@@ -802,7 +802,7 @@ def test_room_for_a_moving_hop_is_judged_from_where_it_will_take_off():
 def final_rig(graph, seed=1):
     """(the Combat goal, its Look, the registry, the hands' library) of the arena's final state (Speed 140, Jump 120,
     Haste and the Booster: the 0.6 s tier) with the Motor's real style, on a floor."""
-    from neuro.sim.bot import final_profile
+    from sim_bot import final_profile
     cfg = Config()
     f = F.base(cfg)
     prof = final_profile()
@@ -2346,7 +2346,7 @@ def run_to(m, now, until):
 
 def test_with_the_stars_really_gone_the_hunt_stops_in_the_simulator():
     """In closed loop nothing dies any more and the mobs gather about us (all characters and two maps: tools/brain/mv4b_stars.py arena)."""
-    from neuro.sim import bot
+    import sim_bot as bot
 
     class Dry(bot.OneFloor):
         dry_at = None
@@ -2388,19 +2388,19 @@ def test_the_motor_keeps_a_held_shots_key_down_one_more_cast_and_lets_it_go():
     assert not m.let_go(h) and m.attack_until(h) is None
 
 
-# ---- Combat alone in the simulator: step 2's closed-loop gate, with three characters' facts (neuro/sim/bot.py `one_floor`) ---
+# ---- Combat alone in the simulator: step 2's closed-loop gate, with three characters' facts (tests/sim_bot.py `one_floor`) ---
 THREE = ["JenkinsJob2", "the reference", "the final state"]
 
 
 @functools.lru_cache(maxsize=None)
 def one_floor(who):
     """The gate's own 600 s (the user, 2026-12-12), run once a character: the tests read the same run."""
-    from neuro.sim import bot
+    import sim_bot as bot
     return bot.one_floor(who).run(600.0)
 
 
 def test_the_simulators_three_characters_are_the_plans():
-    from neuro.sim import bot
+    import sim_bot as bot
     for who, walk, air, swing, reach in (("JenkinsJob2", 150.0, 0.563, 0.75, 300.0), ("the reference", 162.5, 0.569, 0.60, 400.0),
                                          ("the final state", 200.0, 0.676, 0.60, 400.0)):
         r = bot.one_floor(who).reg
@@ -2410,7 +2410,7 @@ def test_the_simulators_three_characters_are_the_plans():
 
 
 def test_the_run_reports_touches_and_the_wait_in_the_dead_zone():
-    from neuro.sim import bot
+    import sim_bot as bot
     from test_sim_world import still
     a = bot.one_floor("JenkinsJob2")
     w = a.world

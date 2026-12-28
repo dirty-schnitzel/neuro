@@ -9,13 +9,13 @@ import pytest
 
 from neuro.brain.utility.where import Counted, Pick
 from neuro.nav.body import ROPE, STAND
-from neuro.sim import bot
 from neuro.sim import rules as R
 from neuro.sim import world as W
 from neuro.sim.run import Run
 from neuro.sim.settings import Character
 from neuro.sim.world import World
 from neuro.track.graph import Graph
+import sim_bot as bot
 from test_body import fh
 from test_links import the_map
 from test_utility_mover import climb, still

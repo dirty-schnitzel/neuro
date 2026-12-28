@@ -39,9 +39,9 @@ def count(waits, casts) -> Counter:
 
 def one(job):
     at, seed, on, seconds = job
-    sys.path.insert(0, str(HERE.parents[1]))
+    sys.path[:0] = [str(HERE.parents[1] / "tests"), str(HERE.parents[1])]
     from neuro.nav.body import ROPE
-    from neuro.sim import bot
+    import sim_bot as bot
     f = bot.hunt(bot.Character("recorded/Beeperz-2026-12-22", buffs=list(bot.BOTH)), MAPS[at], seed=seed, tune={"utility.rope_through": on})
     c, rope, longest, run = f.brain.combat, 0, 0.0, 0.0
     look = 1 / f.player.fps

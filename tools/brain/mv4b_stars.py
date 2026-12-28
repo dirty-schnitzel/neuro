@@ -104,8 +104,8 @@ def dry(cls):
 def closed(job) -> tuple:
     """(where, seed, the stop's seconds after the first cast that throws nothing or None, why, the casts not counted)"""
     where, seed, root = job
-    sys.path.insert(0, str(root))
-    from neuro.sim import bot
+    sys.path[:0] = [str(Path(root) / "tests"), str(root)]
+    import sim_bot as bot
     if where in bot.CHARACTERS:
         a = bot.one_floor(where, seed=seed, world=dry(bot.OneFloor))
     else:

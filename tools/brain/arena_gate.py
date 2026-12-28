@@ -1,4 +1,4 @@
-"""PLAN-utility step 2's gate, COMBAT ALONE ON ONE FLOOR: the utility brain in closed loop in the simulator (neuro/sim/bot.py `one_floor`: the real
+"""PLAN-utility step 2's gate, COMBAT ALONE ON ONE FLOOR: the utility brain in closed loop in the simulator (tests/sim_bot.py `one_floor`: the real
 brain, Door and Motor with the hands' style on a fake clock; Perion Street Corner's long floor, its spawn points the only ones) with THREE characters' facts - JenkinsJob2's reference, the
 reference's (Beeperz with Haste and the Booster) and the final state's (Speed 140, Jump 120). No game, no GPU, nothing
 pressed.
@@ -32,9 +32,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT)]
 from neuro.config import corpus_root  # noqa: E402
-from neuro.sim import bot  # noqa: E402
+import sim_bot as bot  # noqa: E402
 
 OUT = corpus_root() / "work" / "utility-plan" / "step2"
 WHO = ("JenkinsJob2", "the reference", "the final state")

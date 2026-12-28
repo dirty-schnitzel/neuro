@@ -390,7 +390,7 @@ def characters() -> dict:
     from neuro import profile
     from neuro.config import Config
     from neuro.nav.body import motion_of
-    from neuro.sim.bot import final_profile
+    from sim_bot import final_profile
     from neuro.track import facts as F
     out = {}
     for name, prof, active in (("Neuralz", profile.load("Neuralz"), ()), ("JenkinsJob2", profile.load("JenkinsJob2"), ()),

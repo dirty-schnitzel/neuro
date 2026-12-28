@@ -65,7 +65,7 @@ def old(who, at, mode, seed):
 
 def new(who, at, mode, seed, rules: str = ""):
     """`rules`: "mixed" = tests/arena_floors.py's rules in the new engine (old_rules.py), "mixed damage" / "mixed touches": that half of them calculated, "OldWorld.NAME": that one method the old one's."""
-    from neuro.sim import bot as B
+    import sim_bot as B
     from neuro.sim import world as W
     from neuro.sim.run import Run
     make = W.World if mode != "one" else B.OneFloor

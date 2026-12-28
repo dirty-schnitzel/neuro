@@ -11,7 +11,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "brain"))
 import sim_exam as EX  # noqa: E402
-from neuro.sim import bot  # noqa: E402
+import sim_bot as bot  # noqa: E402
 
 
 @functools.lru_cache(None)

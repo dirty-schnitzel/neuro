@@ -43,7 +43,7 @@ def sides(s, EX) -> list:
 
 def one(a, seed: int) -> dict:
     import sim_exam as EX
-    from neuro.sim import bot
+    import sim_bot as bot
     from neuro.nav.body import AIR, ROPE, STAND
 
     class World(bot.Others):

@@ -25,7 +25,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT)]
 OUT = Path(r"F:\dev\maple-corpus\work\utility-plan\step5\sim")
 HG2, LINE1, ANT4 = 10001011, 10003061, 10005063
 OTHERS = 15.0                   # kills a minute: one more hunter (Neuralz makes 12-15 in the simulator, Beeperz 15)
@@ -34,7 +34,7 @@ SECONDS = {"test": 600.0, "off": 600.0, "rate": 3600.0}
 
 def run(what: str, world: str, seed: int, seconds: float | None = None) -> dict:
     from neuro.nav.body import ROPE, STAND
-    from neuro.sim import bot
+    import sim_bot as bot
 
     who, live = ("Neuralz", {}) if world == "N" else ("recorded/Beeperz-2026-12-22", {"live_buffs": True})
     at = {"N": HG2, "L": LINE1, "A": ANT4}[world]

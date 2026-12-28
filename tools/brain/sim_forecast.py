@@ -31,7 +31,7 @@ LIVE_CELL = ("Neuralz", "Henesys Hunting Ground II")
 MAPS = {"Henesys Hunting Ground II": 10001011, "Line 1": 10003061, "Ant Tunnel IV": 10005063}
 
 
-WHO = ("Neuralz", "JenkinsJob2", "the reference", "the final state")            # (neuro/sim/bot.py knows them)
+WHO = ("Neuralz", "JenkinsJob2", "the reference", "the final state")            # (tests/sim_bot.py knows them)
 ALONE = {"Beeperz": ("recorded/Beeperz-2026-12-22", {"live_buffs": True})}       # of a live run, not in the gate's table: Beeperz as in play, his buffs his own to cast
 
 
@@ -43,7 +43,7 @@ def cells(a) -> list:
 
 
 def one(a, i: int, cell, out: Path) -> dict:
-    from neuro.sim import bot
+    import sim_bot as bot
     seed, mode, w, at = cell
     char, kw = ALONE.get(w, (w, {}))
     tune = {s.split("=")[0]: ast.literal_eval(s.split("=")[1]) for s in a.set}

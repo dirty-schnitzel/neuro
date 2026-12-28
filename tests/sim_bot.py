@@ -1,4 +1,4 @@
-"""A RUN OF THE BOT IN ONE CALL, for the gates' tools and the tests (PLAN-simulator step 11: what tests/arena.py and tests/arena_floors.py were built with).
+"""A RUN OF THE BOT IN THE SIMULATOR IN ONE CALL, for the gates' tools and the tests (PLAN-simulator step 11). Here and not in neuro/sim, which knows no character and no map by name.
 
     r = hunt("the reference", 10003061, seed=3, marks=two_marks(10003061), drops=60.0).run(600.0)          -> run.Run
     r = one_floor("JenkinsJob2", seed=3).run(600.0);  r.report()                                            Combat's references: touches a kill on one floor
@@ -13,15 +13,15 @@ from dataclasses import replace
 
 import numpy as np
 
-from ..brain.utility.mover import Ways
-from ..brain.utility.places import Places
-from ..config import Config
-from ..nav.body import Motion
-from ..profile import JUMP_CAP, SPEED_CAP
-from .run import Run
-from .settings import Character, Drops, Player, Settings
-from .sheet import Sheet
-from .world import WALK, World, map_of
+from neuro.brain.utility.mover import Ways
+from neuro.brain.utility.places import Places
+from neuro.config import Config
+from neuro.nav.body import Motion
+from neuro.profile import JUMP_CAP, SPEED_CAP
+from neuro.sim.run import Run
+from neuro.sim.settings import Character, Drops, Player, Settings
+from neuro.sim.sheet import Sheet
+from neuro.sim.world import WALK, World, map_of
 
 BOTH = ("Haste", "Claw Booster")
 REFERENCE = "recorded/Beeperz-2026-12-10"

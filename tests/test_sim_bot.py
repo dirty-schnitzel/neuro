@@ -1,9 +1,9 @@
-"""A run of the bot in one call (neuro/sim/bot.py), as the gates' tools and the brain's closed-loop tests make it."""
+"""A run of the bot in one call (tests/sim_bot.py), as the gates' tools and the brain's closed-loop tests make it."""
 from collections import Counter
 
 import pytest
 
-from neuro.sim import bot
+import sim_bot as bot
 from neuro.sim.settings import Character
 
 HG2, LINE1, ANT4 = 10001011, 10003061, 10005063

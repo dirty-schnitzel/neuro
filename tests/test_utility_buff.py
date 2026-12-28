@@ -457,7 +457,7 @@ def test_the_utility_has_the_goal_when_the_style_has_the_part():
 
 # ---- the simulator -------------------------------------------------------------------------------------------------
 def test_in_the_simulator_it_keeps_both_buffs_up():
-    from neuro.sim import bot
+    import sim_bot as bot
     a = bot.one_floor(REF, live_buffs=True, seed=1).run(330.0)
     r = a.report()["buffs"]
     assert set(r["up"]) == {HASTE, BOOSTER}

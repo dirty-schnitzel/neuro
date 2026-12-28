@@ -18,7 +18,7 @@ MARKS = {"Ant Tunnel IV": frozenset({194, 231})}
 
 def world(root, a, seed):
     sys.path[:0] = [str(Path(root) / "tests"), str(root)]
-    from neuro.sim import bot
+    import sim_bot as bot
     who = "Neuralz" if a.map.startswith("Henesys") else "recorded/Beeperz-2026-12-22"
     who = bot.Character(who, buffs=[] if who == "Neuralz" else list(bot.BOTH))
     return bot.hunt(who, MAPS[a.map], seed=seed, marks=(MARKS.get(a.map) or bot.two_marks(MAPS[a.map])) if a.marks else None)
