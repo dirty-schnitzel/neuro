@@ -405,7 +405,7 @@ class HuntBody:
                    "u": brain.log if not lost_n else None,
                    "track": None if lost_n else track_log(brain.situation, perceiver.mob_tracker.records,
                                                           brain.look._half),
-                   "draw": drawing_of(perceiver, say).look(obs, None if lost_n else brain),
+                   "draw": drawing_of(perceiver, say).look(obs, None if lost_n else brain, keys),
                    "paused": "scene camera" if lost_n else None,
                    "keys": self.owed, "exp": exp_now(self.exp), "serve": link.state(), **(extra or {})}
         self.tg0, self.owed = tg, []

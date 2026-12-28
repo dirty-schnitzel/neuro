@@ -405,7 +405,7 @@ class Hunt:
         self.body.frames_n += 1
         timings = {"tick_ms": round(1000 * (tp - tick0), 2), "total_ms": round(1000 * (time.perf_counter() - tick0), 2),
                    **extra, "keys": [[k["t"], k["key"], k["down"]] for k in user], "down": sorted(self.user.state.down),
-                   "draw": drawing_of(self.per, self.say).look(obs),
+                   "draw": drawing_of(self.per, self.say).look(obs, keys=user),
                    "parts": dict(self.per.parts)}
         if link.on:
             timings["parts"]["publish"] = link.spent()

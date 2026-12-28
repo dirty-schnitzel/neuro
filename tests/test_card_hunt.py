@@ -470,8 +470,10 @@ def test_the_dashboards_hunt_control_stop_and_the_snapshot_with_L_at_its_top(tmp
         assert s["draw"] == r["timings"]["draw"] and s["draw"]["us"]
         assert s["t0"] == pytest.approx(h.numbers["t0_perf"], abs=1e-3) and s["arrival"] == r["timings"]["arrival"]
     modes = {m: [r["timings"]["draw"] for r in ticks if r["mode"] == m] for m in {r["mode"] for r in ticks} - {"AFTER"}}
-    assert modes["CONTROL"] and all(not {"throw", "target", "goto"} & set(x) for x in modes["CONTROL"])
-    assert any("throw" in x for m, xs in modes.items() if m != "CONTROL" for x in xs)
+    assert modes["CONTROL"] and all(not {"target", "goto"} & set(x) for x in modes["CONTROL"])
+    # the throw area only after a throw (tests/test_dash_draw.py): this stand-in hunt presses no key, so none in any mode
+    assert not [k for r in ticks for k in r["timings"].get("keys") or () if k[2]]
+    assert not any("throw" in x for xs in modes.values() for x in xs)
     assert all(r["timings"]["parts"]["draw"] > 0 for r in ticks if r["mode"] != "AFTER")
 
 

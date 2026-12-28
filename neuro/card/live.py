@@ -778,8 +778,8 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
             keyed = [[k["t"], k["key"], k["down"]] for k in ks or ()]          # the Motor's form (D6)
             for _, key, is_down in keyed:
                 (down.add if is_down else down.discard)(key)
-            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2), "draw": drawing_of(per, say).look(obs),
-                       "parts": dict(per.parts),
+            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2),
+                       "draw": drawing_of(per, say).look(obs, keys=ks), "parts": dict(per.parts),
                        "gap_ms": None if t_prev is None else round(1000 * (grab.t - t_prev), 2),
                        "keys": keyed, "down": sorted(down),
                        "mobs": None if per.mob_tracker is None else

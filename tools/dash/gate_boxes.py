@@ -11,8 +11,9 @@ monitor, its picture and its boxes from a recorded card hunt.
         G5.5: gate_6a's synthetic picture (a number in each frame) and its desktop meter, with RUN's own snapshots 30 a second;
         every layer off and every layer on in turn, `--rounds` times each -> arrival to the desktop, passed over
     python tools/dash/gate_boxes.py read RUN [--measure FILE]
-        G5.3 on a finished hunt: `parts.draw`, the record's growth; G5.2's list against the same look's other fields; with
-        the dashboard's --measure file G5.4's lag
+        G5.3 on a finished hunt: `parts.draw`, the record's growth; G5.2's list against the same look's other fields (the
+        throw area, where drawn, from our feet: its air looks counted at our feet / at the floor); with the dashboard's
+        --measure file G5.4's lag
 -> F:\\dev\\maple-corpus\\work\\dashboard-plan\\step5c\\ (`--out`)"""
 import argparse
 import json
@@ -294,13 +295,24 @@ def delay(a):
 
 
 # ---------------------------------------------------------------------------------------------- a finished hunt
+def floor_at(floor, x) -> float:
+    """The drawn floor's height at x (its corners [x, y, ...]); nan: none there."""
+    if not floor:
+        return float("nan")
+    xs, ys = floor[0::2], floor[1::2]
+    for i in range(1, len(xs)):
+        if xs[i - 1] <= x <= xs[i]:
+            return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / max(xs[i] - xs[i - 1], 1e-9)
+    return float("nan")
+
+
 def read(a):
     rows = [r for r in ticks(a.run) if "draw" in r["timings"]]
     lists = [r for r in rows if r["timings"]["draw"]]
     ms = [r["timings"]["parts"]["draw"] for r in rows]
     size = [len(json.dumps(r["timings"]["draw"])) + 10 for r in rows]
     whole = [len(json.dumps(r)) for r in rows]
-    bad, target = [], None
+    bad, target, throws = [], None, []
     for r in rows:
         tm, d, cam = r["timings"], r["timings"]["draw"], r["obs"]["scene_cam"]
         tr, u = tm.get("track"), tm.get("u")
@@ -311,8 +323,12 @@ def read(a):
         if tr["us"] and not (near(d["us"][0], tr["us"][0] - cam[0]) and near(d["us"][1], tr["us"][1] - cam[1])
                              and d["us"][2] == tr["us"][3]):
             bad.append((r["n"], "us"))
-        if "throw" in d and not near(abs(d["throw"][0] - (tr["x_cast"] - cam[0])), 65):
-            bad.append((r["n"], "throw"))
+        if "throw" in d and tr["us"]:            # (absent between throws: drawn only for a while after one)
+            x, y, place, side = tr["us"]
+            th, (fx, fy) = d["throw"], (x - cam[0], y - cam[1])
+            if not near(th[0] - fx, side * 65):
+                bad.append((r["n"], "throw x"))
+            throws.append((r["n"], place, fy - (th[1] + th[2]) / 2, floor_at(d.get("floor"), fx) - fy))
         by = {m[0]: m for m in tr["mobs"]}
         for m in d.get("mobs") or ():
             x, y = by[m[0]][2] - cam[0], by[m[0]][3] - cam[1]
@@ -327,10 +343,20 @@ def read(a):
         go = [x for x in u["acts"] if x["act"] == "go"]
         if go and ("goto" not in d or not near(d["goto"][0], go[-1]["x"] - cam[0])):
             bad.append((r["n"], "goto", pick))
+    # the throw area's height: its centre a fixed `up` over OUR FEET (the band's own, read off the standing looks), so in
+    # the air too; drawn from the floor under us instead (before 2026-12-28) it sits that far lower in a jump
+    up = sorted(off for _, place, off, _ in throws if place == "stand") or [float("nan")]
+    up = up[len(up) // 2]
+    air = [(n, off, gap) for n, place, off, gap in throws if place == "air"]
+    bad += [(n, "throw y") for n, _, off, _ in throws if not abs(off - up) <= 1]
+    res_throw = {"looks_with_a_throw": len(throws), "its_centre_over_our_feet_px": up, "air_looks_with_a_throw": len(air),
+                 "air: at our feet": sum(abs(off - up) <= 1 for _, off, _ in air),
+                 "air: at the floor under us, not our feet": sum(abs(off - up) > 1 and abs(off + gap - up) <= 1
+                                                                 for _, off, gap in air)}
     res = {"looks": len(rows), "with_a_list": len(lists), "parts.draw ms p50 p99 max": pct(ms),
            "publish ms p50 p99 max": pct([r["timings"]["parts"].get("publish", 0) for r in rows]),
            "growth_pct": round(100 * sum(size) / (sum(whole) - sum(size)), 2), "list_bytes": pct(size),
-           "against_the_looks_other_fields": {"wrong": len(bad), "first": bad[:6]},
+           "against_the_looks_other_fields": {"wrong": len(bad), "first": bad[:6]}, "throw": res_throw,
            "gate": {"p99 <= 0.10 ms": pct(ms)[1] <= 0.10}}
     if a.measure:
         res["lag"] = lag(json.loads(Path(a.measure).read_text(encoding="utf-8")))

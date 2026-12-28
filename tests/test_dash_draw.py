@@ -10,10 +10,11 @@ import numpy as np
 import pytest
 
 from neuro.brain.utility.situation import band_depth
+from neuro.config import Config
 from neuro.dash import draw as D
 from neuro.dash.link import look_snapshot, snapshot
 from neuro.track.graph import AIR, STAND, Graph
-from test_utility_combat import rig, see
+from test_utility_combat import key, rig, see, tap
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "mcw"
 PIG, STUMP = 10, 11                              # Ribbon Pig, Dark Stump
@@ -43,14 +44,14 @@ def a_mob(i, x, y=300.0, kind=STUMP, state="live", pose="stand_0", facing=-1):
               seen=state in ("live", "hit", "dying"), hp=None, pose=pose, facing=facing)
 
 
-def perceiver(mobs=(), graph=None, us=None):
+def perceiver(mobs=(), graph=None, us=None, registry=None):
     kinds = {k: NS(lt=(-20, -30), rb=(25, 0)) for k in (PIG, STUMP)}
     return NS(kit=NS(mobs={k: info(k) for k in (PIG, STUMP)}, graph=graph or Slope()), parts={},
-              mob_tracker=NS(records=list(mobs), kinds=kinds), us=us)
+              mob_tracker=NS(records=list(mobs), kinds=kinds), us=us, registry=registry)
 
 
-def looked(cam=CAM):
-    return NS(scene_cam=cam)
+def looked(cam=CAM, t=1.0):
+    return NS(scene_cam=cam, t=t)
 
 
 def a_brain(s, choices=(), fg="combat", way=None, pick=None, approach=None, walk=0):
@@ -61,9 +62,19 @@ def chose(target, goal="combat"):
     return [{"goal": goal, "chosen": "x", "target": target}]
 
 
-def situation(mobs=(), x=600.0, y=300.0, graph=None, **us):
+def rigged(mobs=(), x=600.0, y=300.0, graph=None, t=1.0, **us):
+    """(a Situation of ours at (x, y), its registry)."""
     c, look, f = rig(graph=graph or Slope())
-    return see(look, 1.0, mobs, x=x, y=y, **us)
+    return see(look, t, mobs, x=x, y=y, **us), f
+
+
+def situation(*a, **k):
+    return rigged(*a, **k)[0]
+
+
+def thrown(f, t=1.0):
+    """The attack key pressed at t (the profile's key, as the registry holds it) and let go."""
+    return tap(f, t)
 
 
 # ---- the mobs
@@ -114,26 +125,87 @@ def test_a_real_maps_floor_is_its_footholds_without_the_corners_of_a_straight_li
         assert np.allclose(np.interp(ol[3], xs, ys), ol[4], atol=1e-6)
 
 
-# ---- the brain's
+# ---- the throw area: the star's band from our feet, for a while after a throw (the user, 2026-12-28)
+def on_the_band(throw, band, x, y, side):
+    """Each end of the drawn area lies on the band taken from our feet at (x, y) on the picture."""
+    x0, t0, b0, x1, t1, b1 = throw
+    for xe, top, bottom in ((x0, t0, b0), (x1, t1, b1)):
+        d = (xe - x) * side
+        for ye in (top, bottom):                    # a body's corner on the area's edge is on the band's edge
+            assert band_depth(band, d, d, ye - y, ye - y) == pytest.approx(0.0, abs=1.3)
+    assert (x0 - x) * side == pytest.approx(band[0], abs=0.6) and (x1 - x) * side == pytest.approx(band[1], abs=0.6)
+
+
 @pytest.mark.parametrize("side", [-1, 1])
-def test_the_throw_area_is_the_band_the_brain_judges_from_x_cast_and_the_floor(side):
-    s = situation(facing=side, place="air", y=240.0, vx=60.0)
-    assert s.x_cast is not None and s.floor_y == 300.0
-    got = D.Drawing(perceiver()).look(looked(), a_brain(s))
-    x0, t0, b0, x1, t1, b1 = got["throw"]
-    for x, top, bottom in ((x0, t0, b0), (x1, t1, b1)):
-        d = (x + CAM[0] - s.x_cast) * side
-        for y in (top, bottom):                     # a body's corner on the area's edge is on the band's edge
-            assert band_depth(s.f.band, d, d, y - s.floor_y, y - s.floor_y) == pytest.approx(0.0, abs=1.3)
-    assert (x0 + CAM[0] - s.x_cast) * side == pytest.approx(65.0, abs=0.6)
-    assert (x1 + CAM[0] - s.x_cast) * side == pytest.approx(s.f.band[1], abs=0.6)
+def test_the_throw_area_in_a_jump_is_the_band_from_our_feet_and_rises_and_falls_with_us(side):
+    s, f = rigged(facing=side, place="air", y=240.0, vx=60.0)
+    assert s.floor_y == 300.0 and s.y == 240.0                          # 60 px over the floor under us
+    d = D.Drawing(perceiver())
+    got = d.look(looked(), a_brain(s), thrown(f))
+    on_the_band(got["throw"], s.f.band, s.x - CAM[0], 240, side)
     assert got["us"] == [200, 240, side] and got["floor"][:2] == [0, 300]
+    higher = d.look(looked(t=1.1), a_brain(rigged(facing=side, place="air", y=180.0, t=1.1)[0]))["throw"]
+    assert [a - b for a, b in zip(higher, got["throw"])] == [0, -60, -60, 0, -60, -60]
+
+
+@pytest.mark.parametrize("brain", [True, False])
+def test_the_throw_area_appears_at_an_attack_key_down_and_is_gone_after_throw_show_s(brain):
+    show = Config().events.throw_show_s
+    assert show == D.THROW_SHOW_S == 0.4
+    s, f = rigged(facing=1)
+    us = NS(seen=True, facing=1, place=NS(x=600.0, y=300.0, place=STAND, node=7, from_node=7))
+    per = perceiver(us=us, registry=f)
+    d = D.Drawing(per)
+
+    def drawn(t, keys=()):
+        return "throw" in d.look(looked(t=t), a_brain(s) if brain else None, keys)
+    assert not drawn(1.0) and not drawn(1.1, [key(f, "jump", 1.05), key(f, "jump", 1.08, False)])    # other keys
+    assert drawn(1.2, thrown(f, 1.15)) and drawn(1.15 + show - 0.01)
+    assert not drawn(1.15 + show + 0.01)
+    assert not drawn(2.0, [key(f, "attack", 1.98, False)])                                      # (a key-up)
+    assert drawn(2.1, thrown(f, 2.05))
+    per.cfg = NS(events=NS(throw_show_s=0.2))                                                   # the config's time
+    d = D.Drawing(per)
+    assert drawn(3.0, thrown(f, 3.0)) and drawn(3.15) and not drawn(3.25)
+
+
+def test_a_held_attack_keys_cast_again_shows_the_throw_area_with_no_new_key_down():
+    c, look, f = rig(graph=Slope())                                     # (Lucky Seven: its key held casts again)
+    d = D.Drawing(perceiver())
+    down = [key(f, "attack", 0.99)]
+    assert "throw" in d.look(looked(), a_brain(see(look, 1.0, keys=down, x=600.0)), down)
+    ticks = []
+    for n in range(31, 100):
+        s = see(look, n / 30, x=600.0)                                  # the key stays down: no event
+        ticks.append((n / 30, s.casts, "throw" in d.look(looked(t=n / 30), a_brain(s))))
+    held = [(t, casts) for t, casts, _ in ticks if casts]
+    assert held and all(by_held for _, casts in held for _, by_held, _ in casts)
+    first = held[0][1][0][0]
+    assert all(shown for t, casts, shown in ticks if casts)
+    assert not [t for t, casts, shown in ticks if 0.99 + D.THROW_SHOW_S < t < first and shown]
+    assert any(0.99 + D.THROW_SHOW_S < t < first for t, _, _ in ticks)
+
+
+def test_with_no_brain_the_throw_area_is_drawn_from_the_trackers_us_and_the_registrys_band():
+    f = rigged()[1]
+    us = NS(seen=True, facing=-1, place=NS(x=600.0, y=240.0, place=AIR, node=0, from_node=7))
+    got = D.Drawing(perceiver(us=us, registry=f)).look(looked(), keys=thrown(f))       # Control, an observing look
+    on_the_band(got["throw"], f["us.throw_band"], 200, 240, -1)
+    assert got["us"] == [200, 240, -1]
+    us.facing = 0
+    assert "throw" not in D.Drawing(perceiver(us=us, registry=f)).look(looked(), keys=thrown(f))
+    us.facing = 1                                                        # no registry (a stand-in): no key, no band
+    assert "throw" not in D.Drawing(perceiver(us=us)).look(looked(), keys=thrown(f))
 
 
 def test_no_throw_area_for_a_side_not_known_and_nothing_of_ours_while_we_are_not_seen():
-    assert "throw" not in D.Drawing(perceiver()).look(looked(), a_brain(situation(facing=0)))
-    got = D.Drawing(perceiver([a_mob(1, 700.0)])).look(looked(), a_brain(situation(seen=False), chose(1)))
+    s, f = rigged(facing=0)
+    assert "throw" not in D.Drawing(perceiver()).look(looked(), a_brain(s), thrown(f))
+    got = D.Drawing(perceiver([a_mob(1, 700.0)])).look(looked(), a_brain(situation(seen=False), chose(1)), thrown(f))
     assert set(got) == {"mobs", "target"}
+
+
+# ---- the brain's
 
 
 def test_the_target_is_kept_from_a_choice_to_the_next_and_ends_with_its_mob_or_the_goal():
@@ -175,7 +247,8 @@ def test_no_camera_no_list_and_a_failure_is_said_once_and_ends_nothing():
 
 def test_the_list_is_whole_numbers_its_cost_is_a_part_and_both_snapshots_carry_it():
     per = perceiver([a_mob(1, 700.4, 300.6)])
-    got = D.Drawing(per).look(looked(), a_brain(situation(), chose(1), way=NS(node=7, x=950.0)))
+    s, f = rigged()
+    got = D.Drawing(per).look(looked(), a_brain(s, chose(1), way=NS(node=7, x=950.0)), thrown(f))
     assert set(got) == {"mobs", "us", "target", "throw", "goto", "floor"} and per.parts["draw"] > 0
     flat = [v for k, x in got.items() for v in (np.ravel(x).tolist())]
     assert all(type(v) is int for v in flat) and json.loads(json.dumps(got)) == got

@@ -459,6 +459,8 @@ class Events:
                                     # over 14.6 / 0 / 42.9 % against the mean rounded up's 29.3 / 0 / 64.3 %)
     hits_hurt_filter: float = 0.15  # a kill whose count began on a mob already hurt is left out only when such kills
                                     # are this share or more: measured 4.1 % (JJ2) and 1.2 % (BZ), so no filter is built
+    throw_show_s: float = 0.4       # the dashboard's throw area (neuro/dash/draw.py) is drawn this long after a throw:
+                                    # about a star's flight (the user, 2026-12-28: "a few hundred milliseconds", to refine)
 
 
 @dataclass
