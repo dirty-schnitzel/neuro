@@ -269,7 +269,7 @@ class World:
         self.stack, self.thrown = 0, 0                  # which stack of stars, and how many of it are gone
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
-        self._died = -INF                               # his last death (`dead`: only while he lies there)
+        self._died = -INF                               # his last death (`dead`: only while he lies there): nothing he began before it gives or takes anything of him after it (I)
         self.passed: list = []                          # the casts that found nobody but a mob the stars in the air will kill
         self.mobs: dict = {}
         self.live, self._next_id, self._casts = 0, 1, 0
@@ -402,7 +402,7 @@ class World:
             self._hide(t)
         elif self.potions.get(role, 0) > 0:
             self.potions[role] -= 1
-            self._later(t + R.DRINK_S, self._drink, role)
+            self._later(t + R.DRINK_S, self._drink, role, t)
 
     def _works(self, t: float, role: str) -> float:
         """When a movement key of t takes effect on our body: at the game's step nearest to its own delay (K), and never before what the same key did last."""
@@ -431,19 +431,19 @@ class World:
         q.by = {k: v[max(0, bisect.bisect_left(v, t0, key=lambda e: e[0]) - 2):] for k, v in q.by.items()}
         q.holds = q.holds[-8:]
 
-    def _drink(self, t: float, role: str) -> None:
-        if self.dead != INF:
+    def _drink(self, t: float, role: str, key_t: float) -> None:
+        if self._died >= key_t:
             return
         q = self.sheet.potions[role]
         hp, mp = min(q.hp, self.hp_max - self.hp), min(q.mp, self.mp_max - self.mp)
         self.hp, self.mp = self.hp + hp, self.mp + mp
         self.events.append(E.Drink(t, role, q.hp, q.mp, hp, mp))
 
-    def _pet_looks(self, t: float, use: str) -> None:
-        """Is he under the share his pet keeps him over? Then it gives him one potion (I)."""
+    def _pet_looks(self, t: float, use: str, since: float) -> None:
+        """Is he under the share his pet keeps him over? Then it gives him one potion (I). `since`: the touch or the throw that makes it look."""
         q = self.sheet.pet.get(use)
         now, most = (self.hp, self.hp_max) if use == "hp" else (self.mp, self.mp_max)
-        if q is None or self.dead != INF or now >= q.under * most:
+        if q is None or self._died >= since or now >= q.under * most:
             return
         stack, at = (self.fed, use) if q.role is None else (self.potions, q.role)
         if stack[at] > 0:
@@ -475,11 +475,11 @@ class World:
             self._gives(t, R.HP_BACK, 0)
             self._later(t + R.HP_BACK_S, self._hp_back, since)
 
-    def _heals(self, t: float, hp: int, until: float) -> None:
-        """Recovery runs."""
-        if t <= until + EPS:
+    def _heals(self, t: float, hp: int, key_t: float, until: float) -> None:
+        """Recovery runs, until its end or his."""
+        if self._died < key_t and t <= until + EPS:
             self._gives(t, hp, 0)
-            self._later(t + R.RECOVERY_S, self._heals, hp, until)
+            self._later(t + R.RECOVERY_S, self._heals, hp, key_t, until)
 
     def _gives(self, t: float, hp: int, mp: int) -> None:
         if self.dead == INF and self.hp > 0:
@@ -531,8 +531,8 @@ class World:
         """When the MP of a cast taken at t (its key at key_t) are gone."""
         return t + self._mp_luck.uniform(*R.MP_S)
 
-    def _pay(self, t: float) -> None:
-        if self.mp >= self.sheet.cost:                  # (Dark Sight's key on a rope just before the throw: its step can take them first; I)
+    def _pay(self, t: float, key_t: float) -> None:
+        if self._died < key_t and self.mp >= self.sheet.cost:                   # (Dark Sight's key on a rope just before the throw: its step can take them first; I)
             self.mp -= self.sheet.cost
 
     def _stars_gone(self, n: int) -> None:
@@ -546,14 +546,16 @@ class World:
 
     def _take(self, t: float, cast: int, key_t: float, facing: int, swing: float) -> None:
         """The game takes the attack key (F3): the nearest mob in the star's band that no edge of a floor hides and that will still live when the stars in the air are there. What this
-        cast does to it is settled now (F2). From the ground with a mob close in front it is a punch."""
+        cast does to it is settled now (F2). From the ground with a mob close in front it is a punch. A dead man's key it does not take (I); what it has taken flies on after his death."""
+        if self._died >= key_t:
+            return
         close = self._in_reach(t, facing) if self.body.mode == STAND and not self._leaving(t) else None
         if close is not None:
             return self._punch(t, cast, facing, swing, close)
         star = self.sheet.stars[self.stack]
-        self._later(self._pays(t, key_t), self._pay)
+        self._later(self._pays(t, key_t), self._pay, key_t)
         if "mp" in self.sheet.pet:
-            self._later(t + self._pet_luck.uniform(*R.PET_MP_S), self._pet_looks, "mp")
+            self._later(t + self._pet_luck.uniform(*R.PET_MP_S), self._pet_looks, "mp", key_t)
         self._stars_gone(self.sheet.throws)
         b, best, far = self.body, None, INF
         for m in self.mobs.values():
@@ -794,7 +796,7 @@ class World:
         self._renew()
         self._later(until, self._buff_over, name)
         if q.heals:
-            self._later(until - q.time_s + R.RECOVERY_S, self._heals, q.heals, until)
+            self._later(until - q.time_s + R.RECOVERY_S, self._heals, q.heals, key_t, until)
         self.events.append(E.Buff(t, name, until))
 
     # ---- Dark Sight (L) -------------------------------------------------------------------------------------------------
@@ -1145,7 +1147,7 @@ class World:
         self.hp = max(0, was - damage)
         self.events.append(E.Touch(t, m.id, m.kind.id, hit, damage, self.body.x, self.body.y, was - self.hp))
         if "hp" in self.sheet.pet:
-            self._later(t + R.PET_HP_S, self._pet_looks, "hp")
+            self._later(t + R.PET_HP_S, self._pet_looks, "hp", t)
         if not hit:
             return
         self.hurt_at = t
@@ -1182,6 +1184,8 @@ class World:
         self.body.put(STAND, x, f.y(x), node=self.start)
         self.node, self._copy, self._takeoff_at, self.dead, self.safe_until = self.start, None, -INF, INF, t + R.AGAIN_SAFE_S
         self.hp, self.mp = self.hp_max, self.mp_max
+        self._does, self._still = "", None              # (he stands still from now, not since before)
+        self._mark(t)
         self.events.append(E.Back(t))
 
     def again(self) -> None:
