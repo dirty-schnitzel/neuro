@@ -36,6 +36,11 @@ as a ring, the bot turns back and finds fewer mobs.
 - Nobody else shows on the map in any of them. The user walks the ring in opposite directions on the two days. By eye: 17 moments on picture sheets, the floor right in 17, the mobs in 15; arrivals not checked.
 - Found: the bot's memory holds up to 41 mobs (median 14) on a map that holds 16: probably one mob under several ids; not looked into.
 
-**OPEN, step 5, the test in the simulator:** one change fixed beforehand - on leaving a floor the ring's next one is taken with the user's odds from the last table; 40 pairs, seeds 1-40, the Swamp. Prepared, never run
+**From the session "Murky swamp bot likeness simulations" (2026-12-28, its message; `F:\dev\maple-corpus\work\sim\likeness_swamp`; code as bace2dca's, Steel Titans, 40 hunts of 996 s, seeds 1-40; not checked by the manager):**
+- **A hard ring - only its own floor or the ring's next one: EXP +2.4 % [+0.2, +4.6]**, casts an hour +1.6 % (+-2.0), touches +2.4 % (+-4.2), time between floors -20 %, visits without a kill 12.9 -> 6.9 %, straight back 26.6 -> 4.8 %. One of four comparisons with one base: not proven.
+- Likeness 0 is worse than 1: EXP -5.1 % (+-2.1), touches -12.9 % (+-5.5); in the choice of a place alone -6.1 % (+-2.4). The human habits do not cost the EXP.
+- The user in the simulator 58,474 EXP an hour and 0.18 touches a kill, the bot 48,812 and 0.403. Live, by another rule for "a mob to shoot": the time with one about +4,200 EXP an hour, the shots about +4,600 (the same five recordings as here: no independent proof).
+
+**OPEN, step 5, the test in the simulator:** one change fixed beforehand - on leaving a floor the ring's next one is taken with the user's odds from the last table; 40 pairs on the Swamp, on SEEDS 41-80 (1-40 have shown the hard ring's gain), the hard ring beside it on the same seeds. Prepared, never run
 (`...\movement-plan\paths\prun.py`, `ring_patch.txt`, two copies of bace2dca in `sides\`); only when no hunt is on. If it holds, the general form - unseen floors compete with seen ones, a small preference for the floor
 longest unseen, no ring of one map (stop rule M2) - is tried on Line 1 too: one list of seen and believed places had lost kills there before. Files: `F:\dev\maple-corpus\work\movement-plan\paths\` (`flows.png` = the map three times).
