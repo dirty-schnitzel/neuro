@@ -32,20 +32,7 @@ focused, its window moved or not 1366x768 -> keys up, pause; the scene camera no
 brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); the
 tracker stopped by an error -> stop. THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm.
 
-THE DOOR (`Door`). The brain names roles, never keys, and what the hand does, never a skill: every intent goes to
-the Motor's gestures (`motor.play`, PLAN-motor E4; the Motor is built with the HANDS' style - config Motor.style, else
-Utility.hands - the profile's roles and the facts registry, as `motor-check` builds it):
-    Tap(role, n, urgent)      -> play(Tap(role)): a potion beside the body - in a flight at its own place, urgent at once
-    Play(what, side, ...)     -> play(JumpShot / BackShot / GroundShot / HeldShot / Jump / Turn), anchor ("free", None)
-                                 for a run; a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
-    Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
-    Walk(side)                -> hold({the side's walk key}) or hold(nothing)
-    Go(way, s), Halt(way)     -> one look of the way (brain/utility/mover.py) with the Motor by role (`Hands`); the way is left
-    Keep(play) / LetGo(play)  -> keep(handle) / let_go(handle): the hold goes on one more cast / ends now
-The handle goes back on the intent (the goal reads: refused, and until when its attack key is planned down).
-`Door.see`: the brain's part of E4 - the first air frame after a standing one confirms a take-off, an MP fall of the
-skill's cost a cast; the Motor's expectations nobody saw are counted in the log. `Expected` gives the Situation the
-Motor's swing and air on the run's clock. With no hands' style file the hunt does not start.
+THE DOOR (`Door`): door.py.
 
 THE RATE (runtime/pace.py, as runtime/hunt_v2.py): the loop looks cfg.perception.bot_fps times a second (30;
 `--bot-fps`). The Pacer takes the capture's 60 frames one at a time, hands every one to serve's recording (`rig.tap`)
@@ -54,7 +41,6 @@ between perceived frames, the late ticks; the `speed:` line is a tick's WORK, wi
 here or in the brain counts ticks - every wait is in seconds and the tick period is measured (Situation.period).
 """
 import json
-import math
 import random
 import time
 import traceback
@@ -66,7 +52,7 @@ import numpy as np
 from .. import keyboard, profile
 from ..brain.utility import Utility
 from ..brain.utility import style as styles
-from ..brain.utility.tiers import Cast, Go, Halt, Keep, LetGo, Play, Tap, Walk
+from ..brain.utility.tiers import Tap
 from ..dash.link import Link
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
@@ -76,96 +62,15 @@ from ..perception import hud, icons
 from ..perception.perceiver import Perceiver
 from ..scene import PLAY_H
 from . import exit_game, window
+from .door import SIDE, Door, Expected, Hands  # noqa: F401 (theirs are the names others ask for here)
 from .exp_meter import ExpMeter
 from .hits import HitWatch, PetSlots
 from .hunt_v2 import speed_line
 from .pace import Pacer, checked_grab
 
 
-SIDE = {-1: "left", 1: "right"}
 PLAY_W = 1366                       # the picture's width, native
 GREY = np.array([0.114, 0.587, 0.299], np.float32)      # BGR -> brightness
-
-
-class Expected:
-    """The Motor's expectations on the RUN's clock, for the Situation (brain/utility/situation.py): until when a
-    swing runs and we are in the air, as the keys PLANNED give it (PLAN-motor E4)."""
-
-    def __init__(self, motor):
-        self.m = motor
-
-    @property
-    def swing_until(self) -> float:
-        return self.m.expect.swing_until - self.m.t0
-
-    @property
-    def air_until(self) -> float:
-        return self.m.expect.air_until - self.m.t0
-
-    @property
-    def facing(self) -> int:
-        """The side we will face once every walk key PLANNED has gone down (-1 / +1; 0: none planned yet) - the
-        tracker's belief follows the keys already sent, a tick or two behind a gesture just handed over."""
-        return {"left": -1, "right": 1}.get(self.m.expect.facing(float("inf")), 0)
-
-    @property
-    def pending(self) -> list:
-        """Our key events the Motor sent after the frame handed on (its `tick(t)` keeps them for the next tick): through
-        the card, L of them - the Situation's walk belief up to now (PLAN-card-hunt C5; read only when L > 0)."""
-        return list(self.m.sent_events)
-
-    @property
-    def walking(self) -> int:
-        """The side of a walk key the Motor has PLANNED and not yet let go - down now or still to go down, its
-        key-up not yet due (-1 / +1; 0: none): a turn tap or a gesture's own walk key handed over, whether or not it
-        has been sent (the Situation's `drift`: a jump made meanwhile can travel)."""
-        m = self.m
-        with m.lock:
-            now = m.clock()
-            for side, role in ((-1, "left"), (1, "right")):
-                if any(e[1] > now for e in m.plan.get(m.roles.get(role, role), ())):
-                    return side
-        return 0
-
-
-class Hands:
-    """The Motor for the mover (brain/utility/mover.py): keys by role, every time on the run's clock as the key's "sent" time."""
-
-    def __init__(self, motor):
-        self.m, self.off = motor, motor.t0 - motor._lag
-
-    def now(self) -> float:
-        """The time a key pressed now is sent at."""
-        return self.m.clock() - self.off
-
-    def hold(self, roles, at: float | None = None) -> None:
-        self.m.hold({self.m.roles.get(r, r) for r in roles}, None if at is None else at + self.off)
-
-    def planned(self) -> list:
-        return self.m.planned()
-
-    def draft(self, intent, key: float):
-        """A gesture whose jump key goes down at `key`."""
-        return self.m.draft(intent, ("at", key + self.off))
-
-    def keys_of(self, handle) -> list:
-        return self.m.keys_of(handle)
-
-    def when(self, handle) -> float:
-        return handle.t - self.off
-
-    def commit(self, handle, air: float) -> None:
-        self.m.commit(handle, air)
-
-    def drop(self, handle) -> None:
-        self.m.drop(handle)
-
-    def cancel(self, handle) -> None:
-        self.m.cancel(handle)
-
-    def begun(self, handle) -> bool:
-        """Has a key of it gone out?"""
-        return self.m.begun(handle)
 
 
 def picture_of(obs, perceiver) -> tuple | None:
@@ -176,129 +81,6 @@ def picture_of(obs, perceiver) -> tuple | None:
     cx, cy = float(obs.scene_cam[0]), float(obs.scene_cam[1])
     ui = [getattr(perceiver, "minimap", None) or hud.UI_RECTS[0], hud.UI_RECTS[1], hud.QUICKSLOT_RECT]
     return ((cx, cy, cx + PLAY_W, cy + PLAY_H), tuple((cx + a, cy + b, cx + c, cy + d) for a, b, c, d in ui))
-
-
-class Door:
-    """The brain's intents -> the Motor's verbs, and - the brain's part of PLAN-motor E4 - what perception saw of
-    the Motor's expectations handed back to it (`see`). `roles`: the profile's role -> key (motor/gestures.roles_of)."""
-
-    def __init__(self, motor, style, hz, cfg=None, graph=None):
-        self.motor, self.style, self.hz, self.cfg, self.graph = motor, style, hz, cfg, graph
-        self.refused = 0
-        self.confirmed = {"takeoff": 0, "cast": 0}
-        self.missed = 0                         # the Motor's expectations unseen in their window, counted
-        self.lines: list = []
-        self.last_play = None                   # the last body gesture handed to the Motor
-        self.last_buff = None                   # the last buff's cast, until its step is seen
-        self.late_landings = 0                  # gestures taken back: we were still in the air at the landing expected
-        self._place = self._place_t = self._mp = None
-
-    def _until(self, play) -> None:
-        u = self.motor.attack_until(play.handle)
-        play.key_until = None if u is None else u - self.motor.t0
-
-    def do(self, acts, s) -> None:
-        m = self.motor
-        for a in acts:
-            if isinstance(a, Tap):
-                role = a.role if a.n == 0 else f"{a.role}:{a.n + 1}"
-                if m.lib is None:               # the Motor's shell (no gestures): the old verb
-                    if not m.tap(s.items[a.role][a.n][0], self.hz.between(*self.style.potion["hold_s"])):
-                        self.refused += 1
-                    continue
-                if m.busy(role):                # a press of that key is on its way or down
-                    self.refused += 1
-                    continue
-                a.handle = m.play(G.Tap(role, urgent=a.urgent))
-                self.refused += bool(a.handle.refused)
-            elif isinstance(a, Play):
-                side = SIDE[a.side]
-                intent = (G.Turn(side) if a.what == "turn"
-                          else G.JumpShot(side, a.moving, off=a.off, lead=a.lead, gap=a.gap) if a.what == "jump_shot"
-                          else G.BackShot(side, a.off) if a.what == "back_shot"
-                          else G.Jump(side, a.moving, lead=a.lead) if a.what == "jump"
-                          else G.GroundShot(side) if a.what == "ground_shot" else G.HeldShot(side, a.casts, False))
-                a.handle = m.play(intent, ("free", None) if a.anchor == "free" else None)
-                self.last_play = a
-                if a.handle.refused:
-                    self.refused += 1
-                    self.lines.append(f"REFUSED {a.what} {side}: {a.handle.why}")
-                else:
-                    self._until(a)
-            elif isinstance(a, Cast):
-                a.handle = m.play(G.BuffCast(a.role), None if a.gap is None else ("free", a.gap))
-                self.last_buff = a
-                if a.handle.refused:
-                    self.refused += 1
-                    self.lines.append(f"REFUSED {a.role}: {a.handle.why}")
-            elif isinstance(a, Walk):
-                m.hold({SIDE[a.side]} if a.side else set())
-            elif isinstance(a, Go):
-                a.way.step(a.s, Hands(m))
-            elif isinstance(a, Halt):
-                a.way.stop(Hands(m))
-            elif isinstance(a, Keep):
-                a.ok = a.play is not None and a.play.handle is not None and m.keep(a.play.handle, a.more)
-                if a.ok:
-                    self._until(a.play)
-            elif isinstance(a, LetGo):
-                if a.play is not None and a.play.handle is not None and m.let_go(a.play.handle):
-                    self._until(a.play)
-
-    def _air(self, s) -> float | None:
-        """This jump's own air time when the floor under its landing is lower or higher than under its take-off (a
-        moving jump on a slope: the jump's curve - the registry's take-off speed and gravity - down to that
-        height, where that air time itself lands us: a longer flight down a slope carries us on to a lower floor, a
-        shorter one up it stops short of the higher - 2b-2's offline pass, item `early`); None: level, or not known
-        - the Motor's `us.air_s` stands."""
-        g, f = self.graph, s.f
-        if g is None or not (f.jump_speed and f.gravity and f.air_s) or abs(s.vx) < 20.0 or s.floor_y is None:
-            return None
-        air, drop = f.air_s, None
-        for _ in range(6):                      # (a fixed point: 2-3 rounds to the millisecond on the map's slopes)
-            y1 = float(g.surface_y([int(s.floor)], [s.x + s.vx * air])[0])
-            disc = f.jump_speed ** 2 + 2.0 * f.gravity * (y1 - s.floor_y)
-            if y1 != y1 or disc <= 0:           # past the floor's end, or above the curve: the last air time stands
-                break
-            drop, was = y1 - s.floor_y, air     # (+: the landing is lower)
-            air = (f.jump_speed + math.sqrt(disc)) / f.gravity
-            if abs(air - was) < 5e-4:
-                break
-        if drop is None or abs(drop) < 3.0:
-            return None
-        return air
-
-    def see(self, s) -> None:
-        """A take-off (the first air frame after a standing one) and a cast's MP step (a fall of the skill's cost, the
-        registry's) confirm the Motor's expectations; the unseen ones are counted - never a retry (E4)."""
-        m = self.motor
-        if m.lib is None:
-            return
-        b = self.last_buff
-        if b is not None and b.over:            # its HUD step: the taps still to come are dropped
-            m.cancel(b.handle)
-            self.last_buff = None
-        if s.seen:
-            m.expect.rope = s.place == "rope"
-            if self._place == "stand" and s.place == "air" and s.t - self._place_t < 0.2:
-                self.confirmed["takeoff"] += m.confirm("takeoff", s.t, self._air(s)) is not None
-            self._place, self._place_t = s.place, s.t
-            # A LANDING WHERE AND WHEN THE JUMP SAID (B12; E4): still in the air at the moment the Motor expected us
-            # down (a landing lower on a slope, a knock-back) -> the body gesture placed on that landing is taken
-            # back while none of its keys has gone out; the brain plans again once we stand
-            p = self.last_play
-            h = None if p is None else p.handle
-            if (s.place == "air" and h is not None and p.anchor == "free" and not (h.refused or h.cancelled)
-                    and s.t >= m.expect.air_until - m.t0 and h.presses
-                    and min(e[0] for e in h.presses) > m.clock()):
-                m.cancel(h)
-                self.late_landings += 1
-        if s.mp is not None:
-            cost, less = s.f.cast_mp, (self.cfg.mp_recover if self.cfg is not None else 0)
-            if self._mp is not None and cost and cost - less <= self._mp - s.mp - s.mp_buff <= cost + 1:
-                self.confirmed["cast"] += m.confirm("cast", s.t) is not None
-            self._mp = s.mp
-        self.missed = len(m.missed)
 
 
 def track_log(s, records, half) -> dict | None:

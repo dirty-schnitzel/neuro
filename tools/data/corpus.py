@@ -217,6 +217,26 @@ class Problem(Exception):
     """Why a recording can't be filed."""
 
 
+SIMULATED = ("simulated.json", "SIMULATED, not the game")    # a run of neuro/sim saved as a hunt's folder (sim/run.py): its
+#                                                              mark, and what its log's first line says too
+
+
+def real(run: Path) -> Path:
+    """The folder, or Problem: it is the simulator's. The bank holds the game's footage and nothing else."""
+    run = Path(run).resolve()
+    if any(run.rglob(SIMULATED[0])) or any(SIMULATED[1] in f.open(encoding="utf-8", errors="replace").readline()
+                                           for f in run.rglob("log.txt")) or any(map(_filmed, run.rglob("*.mp4"))):
+        raise Problem(f"{run.name} is SIMULATED, not a recording: nothing of the simulator's is filed")
+    return run
+
+
+def _filmed(f: Path) -> bool:
+    """A video of the simulator's (`neuro sim film`): its own notes say so, whatever its name. (The recorder's are mkv.)"""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags=comment", "-of", "csv=p=0", str(f)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return SIMULATED[1] in r.stdout
+
+
 # ---------------------------------------------------------------------------------------------- the corpus folder
 def root() -> Path:
     from neuro.config import corpus_root
@@ -1344,7 +1364,7 @@ def add(run: Path, dry: bool = False, full: bool = False, keep: bool = False, sa
 def _add(run: Path, dry: bool, full: bool, keep: bool, say, look_s: float, unknown: bool, recut: bool) -> list:
     import time
     from neuro.nav.identify import MapIdentifier
-    run = Path(run).resolve()
+    run = real(run)
     ses = run.name
     if any(l["session"] == ses for l in load()):
         raise Problem(f"{ses} is in the corpus already")
@@ -1730,7 +1750,7 @@ def lie_add(run: Path, keep: bool = False, say=print, seen=None) -> list:
 
 def _lie_add(run: Path, keep: bool, say, seen) -> list:
     from neuro.nav.identify import MapIdentifier
-    ses = run.name
+    ses = real(run).name
     if any(l["session"] == ses for l in load()) or (root() / "sessions" / ses).exists():
         raise Problem(f"{ses} is in the corpus already")
     say(f"{ses} (a Lie Detector clip):")

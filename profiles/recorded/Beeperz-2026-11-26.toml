@@ -9,6 +9,7 @@ captures = ["20261126_200826_2#0", "20261126_202434_4#0", "20261127_235920_1#2"]
 [character]
 name = "Beeperz"
 job = 410                               # Assassin (its skills are Skill/000, 400 and 410), level 33
+level = 33                              # the HUD: 1210 HP (PLAN-simulator step 4)
 speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28)
 jump = 100
 tag = "../Beeperz_tag.npy"              # cut from the capture 20261126_200826_2#0 (tools/perc/track/meter_ranged.py tag)
@@ -77,3 +78,22 @@ use = "mp"
 name = "?"                              # an MP potion (+200 MP seen)
 key = "home"
 use = "mp"
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # the user, 2026-12-26: 25 DEX at level 33; the rest LUK
+str = 4
+dex = 25
+int = 4
+luk = 152
+
+[gear]                                  # the user, 2026-12-26: only the claw differed from now; the stars by his word too (Wolbi)
+worn = ["Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]
+stars = ["Wolbi Throwing Stars"]
+
+[potions]                               # by what they give, as seen on the footage, in the client's files: +160 HP is the Meat alone, +150 MP the Lemon; +200 MP the Blue
+delete = "Meat"                         # Potion or the Salad (which: NOT FOUND, the same number)
+end = "Lemon"
+home = "Blue Potion"
+
+# [look]: how he looked on these recordings NOT FOUND (nobody has compared them)
+# Claw Mastery, "?" above: 8 at level 33 (the user, 2026-12-26). Lucky Seven's damage was 10 points higher until the patch of 2026-12-09.

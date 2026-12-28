@@ -12,6 +12,7 @@ captures = ["20261212_094755_1#0",       # Perion Street Corner, 9 s   (thief, b
 [character]
 name = "JenkinsJob2"
 job = 400                               # Thief, level 14
+level = 14                              # the HUD: 532 HP (PLAN-simulator step 4)
 speed = 100                             # the base value with the items only, no skills (PLAN-motor measurement 7)
 jump = 100
 tag = "../JenkinsJob2_tag.npy"
@@ -67,3 +68,19 @@ use = "hp"
 name = "?"                              # an MP potion (+200 MP seen; the hotkey reader: item 2000003)
 key = "end"
 use = "mp"
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # DEX = 5 x the level's fifths, STR and INT 4, the rest LUK (the user, 2026-12-26)
+str = 4
+dex = 10
+int = 4
+luk = 72
+
+[gear]                                  # the user, 2026-12-26. `stars`: NOT FOUND (Subi, or the Wolbi he used irregularly: nobody has read this recording's numbers)
+worn = ["Undershirt", "Blue Jean Shorts", "Leather Sandals"]
+
+[potions]                               # the hotkey reader: items 2000000 and 2000003
+delete = "Red Potion"
+end = "Blue Potion"
+
+# [look]: how he looked on these recordings NOT FOUND (nobody has compared them)

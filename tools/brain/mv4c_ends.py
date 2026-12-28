@@ -1,4 +1,4 @@
-"""PLAN-movement MV-4c: HOW THE WAITS UNDER A ROPE'S TOP END in simulated hunts (tests/arena_floors.py; structure, no result of the game's: M1), and in a live hunt's log.
+"""PLAN-movement MV-4c: HOW THE WAITS UNDER A ROPE'S TOP END in simulated hunts (neuro/sim), and in a live hunt's log.
 
     python tools/brain/mv4c_ends.py [--seconds 600] [--seeds 4] [--map swamp|line1|ant4]     Beeperz roaming, config `rope_through` on and off, the same seeds; prints
     python tools/brain/mv4c_ends.py log RUNS/.../log.txt                                     the same counts of a hunt (its casts = the log's `cast at` lines)
@@ -17,7 +17,6 @@ HERE = Path(__file__).resolve().parent
 MAPS = {"swamp": 10003111, "line1": 10003061, "ant4": 10005063}
 WAIT = re.compile(r"waited ([\d.]+) s under the top of rope (-\d+): (.*)")
 CAST_S = 3.5
-HP = 1254                                       # Beeperz's on the hunts of 2026-12-27
 
 
 def count(waits, casts) -> Counter:
@@ -41,17 +40,19 @@ def count(waits, casts) -> Counter:
 def one(job):
     at, seed, on, seconds = job
     sys.path[:0] = [str(HERE.parents[1] / "tests"), str(HERE.parents[1])]
-    from arena_floors import Floors
-    f = Floors("recorded/Beeperz-2026-12-22", map_id=MAPS[at], seed=seed, active=("Haste", "Claw Booster"), tune={"utility.rope_through": on})
-    f.hp = f.hp_max = HP                        # (the arena's 532 for everyone would make the bound of the critical line fire far too often)
+    from neuro.nav.body import ROPE
+    import sim_bot as bot
+    f = bot.hunt(bot.Character("recorded/Beeperz-2026-12-22", buffs=list(bot.BOTH)), MAPS[at], seed=seed, tune={"utility.rope_through": on})
     c, rope, longest, run = f.brain.combat, 0, 0.0, 0.0
-    while f.ticks / f.fps < seconds and f.tick():
-        rope += f.body.mode == "rope" or c.way is not None and c.way.hangs
-        run = run + 1 / f.fps if c.way is not None and c.way.waiting else 0.0
+    look = 1 / f.player.fps
+    while f.goes_on(seconds):
+        f.step()
+        rope += f.body.mode == ROPE or c.way is not None and c.way.hangs
+        run = run + look if c.way is not None and c.way.waiting else 0.0
         longest = max(longest, run)
     waits = [(t, float(m[1]), m[2], m[3]) for t, x in f.events_log if (m := WAIT.search(str(x)))]
     n = count(waits, [k["t"] for k in f.casts])
-    n.update({"kills": f.kills, "touches": len(f.touches), "hits": f.hits_taken, "stuck": c.stats["stuck"], "rope s": rope / f.fps, "exp": sum(e for _, e in f.exp_steps), "longest": longest})
+    n.update({"kills": f.kills, "touches": len(f.touches), "hits": f.hits_taken, "stuck": c.stats["stuck"], "rope s": rope * look, "exp": sum(e for _, e in f.exp_steps), "longest": longest})
     return on, n, [w for w in waits if "leaped" in w[3]], f.stop
 
 

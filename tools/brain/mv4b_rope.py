@@ -51,11 +51,11 @@ class Judge:
 
     def __init__(self, w):
         sys.path.insert(0, str(HERE.parents[1] / "tests"))
-        from arena_floors import Floors
-        self.w, self.f = w, Floors("recorded/Beeperz-2026-12-22", map_id=10003111, seed=1, active=("Haste", "Claw Booster"))
+        import sim_bot as bot
+        self.w, self.f = w, bot.hunt(bot.Character("recorded/Beeperz-2026-12-22", buffs=list(bot.BOTH)), 10003111, seed=1)
         self.c, self.rows = self.f.brain.combat, []
         self.whr = self.c.where
-        self.rho = self.f.style.rho_for("Beeperz", 10003111)
+        self.rho = self.f.player.style.rho_for("Beeperz", 10003111)
         self.asked = {}
 
     def look(self, i, rope, y):

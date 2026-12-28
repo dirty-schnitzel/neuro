@@ -346,6 +346,38 @@ def test_real_weapons_name_the_profiles_weapons():
     assert (w["1472007"]["name"], w["1472007"]["attackSpeed"]) == ("Meba", 3)
 
 
+# ------------------------------------------------------------------ the equipment's numbers (PLAN-simulator step 4)
+def test_equips_stars_and_potions_are_built_with_their_names_and_numbers(tmp_path):
+    from neuro.gamedata import build_equips
+    for d in ("Character", "String", "Slots/item"):
+        (tmp_path / d).mkdir(parents=True)
+    (tmp_path / "Character" / "equips.json").write_text(
+        '{"Glove": {"01082037": {"reqLevel": "30", "incPDD": "14", "incLUK": "3", "incCRT": "2", "tuc": "5", "price": "3600", "scope": "-1"}, "01082999": {"cash": "1"}},'
+        ' "Stars": {"02070001": {"slotMax": "500", "incWAT": "17", "reqLevel": "10", "unitPrice": "0.7", "price": "500"}}}', encoding="utf-8-sig")
+    (tmp_path / "String" / "Eqp.img.xml").write_text(
+        '<imgdir name="Eqp.img"><imgdir name="Eqp"><imgdir name="Glove"><imgdir name="1082037"><string name="name" value="Steel Sylvia"/></imgdir></imgdir></imgdir></imgdir>', encoding="utf-8")
+    (tmp_path / "Slots" / "item" / "items.json").write_text(
+        '{"02070001": {"kind": "Consume", "name": "Wolbi Throwing Stars"}, "02010003": {"kind": "Consume", "name": "Meat", "spec": {"hp": 160}},'
+        ' "02020002": {"kind": "Consume", "name": "Cake", "spec": {"hp": 100, "mp": 100}}, "02210000": {"kind": "Consume", "name": "Shell", "spec": {"hp": 50, "time": 3600000}},'
+        ' "04000000": {"kind": "Etc", "name": "Shell"}}', encoding="utf-8-sig")
+    d = build_equips(tmp_path)
+    assert d["equips"]["1082037"] == {"name": "Steel Sylvia", "slot": "Glove", "reqLevel": 30, "incPDD": 14, "incLUK": 3, "incCRT": 2}
+    assert d["equips"]["1082999"] == {"name": None, "slot": "Glove", "cash": 1}
+    assert d["equips"]["2070001"] == {"name": "Wolbi Throwing Stars", "slot": "Stars", "slotMax": 500, "incWAT": 17, "reqLevel": 10}
+    assert d["potions"] == {"2010003": {"name": "Meat", "hp": 160}, "2020002": {"name": "Cake", "hp": 100, "mp": 100}}
+
+
+def test_real_equips_hold_the_numbers_of_the_gear_in_use():
+    """The stats window of Beeperz, as he reads it: LUK + 9 from this gear (PLAN-simulator, evidence N)."""
+    from neuro.gamedata import load_equips
+    d = load_equips()
+    e = d["equips"]
+    worn = [next(v for v in e.values() if v["name"] == n) for n in ("Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia")]
+    assert (sum(v.get("incLUK", 0) for v in worn), sum(v.get("incDEX", 0) for v in worn), sum(v.get("incPDD", 0) for v in worn)) == (9, 2, 109)
+    assert e["1472001"]["incWAT"] == 13 and e["2070001"]["incWAT"] == 17 and e["2070000"]["incWAT"] == 15 and len(e) > 4000
+    assert d["potions"]["2000000"] == {"name": "Red Potion", "hp": 100} and d["potions"]["2010003"]["hp"] == 160
+
+
 def test_real_skills_hold_what_the_profiles_need():
     from neuro.gamedata import load_manifest, load_skills
     sk = load_skills()

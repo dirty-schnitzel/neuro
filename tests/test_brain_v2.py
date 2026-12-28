@@ -16,7 +16,7 @@ from neuro.config import Config
 from neuro.humanize import Humanizer
 from neuro.nav.navmap import NavMap
 from neuro.nav.selfstate import SelfState
-from neuro.nav.sim import Sim, SimDriver
+from old_sim import Sim, SimDriver
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets" / "mcw"
 BUBBLING = 14

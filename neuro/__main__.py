@@ -92,6 +92,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["play"]:                                 # the dashboard, and by it the bot program (PLAN-card-hunt C9)
         from .dash.app import play
         return play(argv[1:])
+    if argv[:1] == ["sim"]:                                  # the simulator's window (PLAN-simulator): its own arguments
+        from .sim.app import main as sim
+        return sim(argv[1:])
     ap = argparse.ArgumentParser(prog="neuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="hunt live (elevated)")
@@ -264,6 +267,8 @@ def main(argv=None) -> int:
                    "program with the card and the board (its own --help); elevated", add_help=False)
     sub.add_parser("dash", help="the dashboard (PLAN-dashboard.md): `neuro dash --mode card|local|window "
                    "[--character NAME]` (its own --help); elevated, beside serve or record", add_help=False)
+    sub.add_parser("sim", help="play the simulator: a character on a map in a window of its own, no game and no key sent "
+                   "(PLAN-simulator.md; its own --help says how)", add_help=False)
     w = sub.add_parser("watch", help="no hunt: siren if the Lie Detector shows up (keep running between runs)")
     w.add_argument("out", type=Path, nargs="?", default=Path("runs/watch"))
     w.add_argument("--seconds", type=float, default=4 * 3600)
@@ -271,9 +276,13 @@ def main(argv=None) -> int:
     w.add_argument("--gpu", action="store_true", help="match on the GPU (CUDA) instead of the CPU")
     s = sub.add_parser("assets", help="rebuild assets/mcw from the client export (tools/cwdata/export.ps1; "
                        "see assets/README.md)")
-    s.add_argument("action", choices=["build", "scene"], help="build: assets/mcw (maps, mobs; in git). scene: the "
-                   "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1)")
-    s.add_argument("maps", type=int, nargs="*", help="scene: these map ids (default: every map with mob spawns)")
+    s.add_argument("action", choices=["build", "scene", "look"], help="build: assets/mcw (maps, mobs; in git). scene: the "
+                   "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1). look: "
+                   "the simulator's pictures -> assets/look (not in git; after tools/cwdata/export_look.ps1)")
+    s.add_argument("maps", type=int, nargs="*", help="scene, look: these map ids (default: every map with mob spawns; "
+                   "look: the first ones `neuro sim` offers)")
+    s.add_argument("--all", action="store_true", help="look: every map with a scene (about 3.5 minutes, 470 MB)")
+    s.add_argument("--parts", action="store_true", help="look: no map, only what the characters are put together from")
     s.add_argument("--export", type=Path, default=None, help="the export folder (default: export.ps1's)")
     a = ap.parse_args(argv)
     if a.cmd == "forward":
@@ -400,6 +409,11 @@ def main(argv=None) -> int:
             from .scene import build_scenes
             n = build_scenes(a.export or EXPORT, ROOT, a.maps or None)
             print(f"{n} scenes built")
+            return 0
+        if a.action == "look":
+            from .sim.draw.build import build_look
+            from .sim.maps import maps as every
+            print(f"{build_look(a.export or EXPORT, [] if a.parts else every() if a.all else a.maps or None)} maps drawn")
             return 0
         build(a.export or EXPORT)
         return 0

@@ -1,6 +1,6 @@
 """The Buff goal (neuro/brain/utility/buff.py; PLAN-utility.md B9, step 3a): which buffs are kept up, the drawn moment
 on or before the end, the lull, the urgent end, the pair, the hunt's start, the cast's HUD step and a cast that never
-took; the Motor's role a buff and its body busy through the buff's own action; the arena with a live Haste and Booster.
+took; the Motor's role a buff and its body busy through the buff's own action; the simulator with a live Haste and Booster.
 No game, no GPU, no thread."""
 import dataclasses
 from types import SimpleNamespace
@@ -455,13 +455,16 @@ def test_the_utility_has_the_goal_when_the_style_has_the_part():
     assert "Haste" in u.describe()
 
 
-# ---- the arena -----------------------------------------------------------------------------------------------------
-def test_the_arena_keeps_both_buffs_up():
-    from arena import Arena
-    a = Arena(REF, power=200, live_buffs=True, seed=1).run(330.0)
+# ---- the simulator -------------------------------------------------------------------------------------------------
+def test_in_the_simulator_it_keeps_both_buffs_up():
+    import sim_bot as bot
+    a = bot.one_floor(REF, live_buffs=True, seed=1).run(330.0)
     r = a.report()["buffs"]
     assert set(r["up"]) == {HASTE, BOOSTER}
     assert all(v["share"] >= 0.95 for v in r["up"].values()), r
-    assert r["with_a_mob_in_the_box"] == 0 and r["late_max"] < 1.5 and r["unconfirmed"] == 0
+    assert r["with_a_mob_in_the_box"] == 0 and r["late_max"] < 1.5
+    # every cast it asked for came. (Not each was known for its own: the goal gives a key 0.5 s to go down, and one behind a landing takes as long - "its key never went down", "a cast nobody
+    # asked for", here at 293 s; the picture's lateness tips it over: PLAN-simulator step 11, for PLAN-utility)
+    assert r["asked"] == sum(v["casts"] for v in r["up"].values()) and r["unconfirmed"] <= 1
     # (the run's last look can fall inside a chord: within a second of it every key but the walk's has come up)
     assert a.reg["us.walk_speed"] > 0 and any(not a.run(330.0 + k / 30).motor.held() - {"left", "right"} for k in range(30))

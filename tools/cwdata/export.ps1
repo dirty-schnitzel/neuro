@@ -9,6 +9,7 @@
 #   Afterimage\<weapon>.img.xml     attack boxes per weapon type (lt/rb per stance); Skill\<job>.img.xml skills
 #   String\Map.img.xml, Mob.img.xml, Skill.img.xml, Eqp.img.xml  names
 #   Character\weapons.json           every weapon: afterImage, attackSpeed, attack (its stance list's number)
+#   Character\equips.json            every equip's and throwing star's numbers (export_equips.ps1, called at the end)
 #   Slots\...                        the quickslot bar's pictures (export_slots.ps1, called at the end)
 #   Item\png\<8-digit id>_raw.png, Item\items.json  what a drop shows (item pictures; the section below)
 # Run (R2R off, see load.ps1): $env:DOTNET_ReadyToRun=0; pwsh -NoProfile -File tools\cwdata\export.ps1
@@ -311,6 +312,8 @@ foreach ($s in Get-ChildItem "$D\String" -Filter '*_000.wz' -Recurse) {
 $global:LASTEXITCODE = 0
 & "$PSScriptRoot\export_slots.ps1" -Out $Out
 if ($LASTEXITCODE) { $fails.Add("export_slots.ps1 failed ($LASTEXITCODE)") }
+& "$PSScriptRoot\export_equips.ps1" -Out $Out
+if ($LASTEXITCODE) { $fails.Add("export_equips.ps1 failed ($LASTEXITCODE)") }
 
 "failed: $($fails.Count)"; $fails | % { "  $_" }
 "done in $([int]((Get-Date) - $t0).TotalSeconds) s -> $Out"

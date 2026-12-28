@@ -3,7 +3,7 @@
     from rest_s_rule import Rule;  r = Rule(10003061);  r.ropes [(rope id, x, top, foot, [(y0, y1) safe feet heights])];  r.spots
     python tools/brain/rest_s_rule.py grade    the rule against the captures' hits and hangs -> rest/s/rule_grade.json
     python tools/brain/rest_s_rule.py maps [N K]     every map with mobs (part K of N) -> rest/s/rule_maps_K.json (minutes: the ways we can go)
-    python tools/brain/rest_s_rule.py fixture        those maps' places, the ones with no way to them named -> tests/world/safe_places.json
+    python tools/brain/rest_s_rule.py fixture        those maps' places, the ones with no way to them named -> tests/fixtures/safe_places.json
 
 THE RULE. Our body = a line from our feet to BODY px over them, no width (rest_s_body.py). Feet y is unsafe at x when some mob's body box
 (client files) can overlap it, MARGIN px added:
@@ -300,7 +300,7 @@ def fixture():
                         far.append(node)
                     break
         out[i] = dict(row, far=far, verdict=m["verdict"])
-    f = Path(__file__).resolve().parents[2] / "tests" / "world" / "safe_places.json"
+    f = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "safe_places.json"
     f.write_text(json.dumps(out, separators=(",", ":")).replace('},"1', '},\n"1'), encoding="utf-8", newline="\n")
     print(len(out), "maps", f.stat().st_size, "bytes")
 

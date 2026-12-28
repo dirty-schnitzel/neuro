@@ -224,6 +224,15 @@ def table(res) -> dict:
     return out
 
 
+def calm() -> None:
+    """A worker at idle priority: other sessions and the game go first."""
+    if os.name == "nt":
+        import ctypes
+        k = ctypes.windll.kernel32
+        k.GetCurrentProcess.restype = ctypes.c_void_p
+        k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x40)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("do", choices=["fit", "grade"])
@@ -235,7 +244,6 @@ def main() -> None:
     if a.do == "fit":
         fit(a.on, a.dry)
         return
-    from where_arena import calm
     jobs = [(s, None) for s in a.names] + [(s, MARKS[s]) for s in a.names if s in MARKS]
     with ProcessPoolExecutor(min(a.procs, len(jobs)), initializer=calm) as ex:
         got = list(ex.map(grade_one, jobs))

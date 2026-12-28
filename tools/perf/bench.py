@@ -68,7 +68,8 @@ def build(map_id: int, scene_tol: int = 4, self_tag=None):
 def bench(frames: list, map_id: int = ANT4) -> dict:
     """Median / p90 ms per part over `frames` (paths, in order), and the tick total -> fps."""
     from neuro.capture import normalize
-    from neuro.nav.sim import SimDriver
+    sys.path.append(str(ROOT / "tests"))
+    from old_sim import SimDriver
     sys.path.insert(0, str(ROOT / "tools" / "perc"))
     import frames as rec                                           # a recording's 1 px capture error undone
     jpeg = bool(frames) and Path(frames[0]).suffix.lower() == ".jpg"

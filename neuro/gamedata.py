@@ -19,6 +19,8 @@
                                 and action_frames (every other body action's: a skill's own action, alert2 ...)
     weapons.json                every weapon by id: Classic World's name (String/Eqp.img), class, afterImage (its
                                 swing boxes' type), attackSpeed, attack - a profile names its weapon (profile.py)
+    equips.json                 every equip and throwing star by id: name, slot, what it adds (incLUK, incPDD, incWAT ...) and asks for (reqLevel ...),
+                                cash; and every potion: name, hp, mp (PLAN-simulator step 4; `load_equips`)
     items/items.npz             what a drop shows (PLAN-loot.md): every DISTINCT item picture (info/iconRaw of every
                                 Etc / Use / Setup item and equip + the 16 meso frames), BGRA, packed (`load_items`)
     items/items.json            id -> name, kind, w, h, origin, `g` (its picture in items.npz), `same` (the picture
@@ -167,6 +169,55 @@ def load_weapons(root: Path | None = None) -> dict:
     """{weapon id (text): its entry} from assets/mcw/weapons.json ({}: not built)."""
     p = (Path(root) if root else ROOT) / "weapons.json"
     return json.loads(p.read_text(encoding="utf-8"))["weapons"] if p.exists() else {}
+
+
+# ------------------------------------------------------------------ the equipment's numbers (PLAN-simulator step 4)
+def _equip_numbers(info: dict) -> dict:
+    """What an equip adds (inc...) and asks for (req...), what a stack of stars holds; a shop's and a trade's words left out."""
+    out = {}
+    for k, v in info.items():
+        if k.startswith(("inc", "req")) or k in ("cash", "slotMax"):
+            x = float(v)
+            out[k] = int(x) if x == int(x) else x
+    return out
+
+
+def build_equips(export: Path) -> dict:
+    """Character/equips.json + String/Eqp.img.xml + Slots/item/items.json -> {"equips": {id: {name, slot, its numbers but 0}} (the throwing stars too: slot "Stars"),
+    "potions": {id: {name, hp, mp}}: what drinking one gives at once}. A profile's [gear] and [potions] name them."""
+    export = Path(export)
+    eq, names_p, items_p = export / "Character" / "equips.json", export / "String" / "Eqp.img.xml", export / "Slots" / "item" / "items.json"
+    if not eq.exists() or not names_p.exists() or not items_p.exists():
+        return {}
+    names = {}
+    for top in load_xml(names_p).values():              # Eqp.img/<region>/<slot>/<id>/name
+        for slot in (top or {}).values():
+            for sid, v in (slot.items() if isinstance(slot, dict) else ()):
+                if sid.isdigit() and isinstance(v, dict) and v.get("name"):
+                    names[int(sid)] = v["name"]
+    items = json.loads(items_p.read_text(encoding="utf-8-sig"))
+    names.update({int(k): v.get("name") for k, v in items.items() if v.get("kind") == "Consume"})
+    equips = {str(int(i)): {"name": names.get(int(i)), "slot": slot, **_equip_numbers(v)}
+              for slot, of in json.loads(eq.read_text(encoding="utf-8-sig")).items() for i, v in of.items()}
+    potions = {}
+    for i, v in items.items():
+        spec = v.get("spec") or {}
+        gives = {k: int(spec[k]) for k in ("hp", "mp") if spec.get(k)}
+        if gives and v.get("kind") == "Consume" and "time" not in spec:
+            potions[str(int(i))] = {"name": v.get("name"), **gives}
+    return {"equips": equips, "potions": potions}
+
+
+def _lines(d: dict) -> str:
+    """{group: {id: entry}} as JSON with an entry a line."""
+    return "{\n" + ",\n".join(f"{json.dumps(g)}: {{\n" + ",\n".join(f" {json.dumps(i)}: {json.dumps(v, ensure_ascii=False)}" for i, v in sorted(of.items(), key=lambda q: int(q[0])))
+                              + "\n}" for g, of in d.items()) + "\n}\n"
+
+
+def load_equips(root: Path | None = None) -> dict:
+    """{"equips": ..., "potions": ...} from assets/mcw/equips.json (both empty: not built)."""
+    p = (Path(root) if root else ROOT) / "equips.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"equips": {}, "potions": {}}
 
 
 # ------------------------------------------------------------------ skills (PLAN-tracker.md step 6)
@@ -629,6 +680,13 @@ def build(export: Path = EXPORT, root: Path = ROOT, log=print) -> dict:
         log(f"weapons: {len(wp['weapons'])} ({len(wp['unnamed'])} without a name in String/Eqp.img)")
     else:
         log("no String/Eqp.img in the export (old export.ps1?): weapons.json not built - a profile's weapon needs it")
+    eq = build_equips(export)
+    if eq:
+        (new / "equips.json").write_text(_lines(eq), encoding="utf-8", newline="\n")
+        man["equips"] = {k: len(v) for k, v in eq.items()}
+        log(f"equips: {len(eq['equips'])} with the stars, {len(eq['potions'])} potions")
+    else:
+        log("no Character/equips.json in the export (old export.ps1?): equips.json not built - the simulator's characters need it")
     if (export / "Item" / "items.json").exists():
         s = build_items(export, new / "items", log)
         man["items"] = {**{k: s[k] for k in ("ids", "linked", "pictures", "distinct", "cash", "searched")},

@@ -5,6 +5,7 @@
 [character]
 name = "Neuralz"
 job = 400                               # Thief, the first job ("Rogue" on the HUD; level 12 on 2026-12-19)
+level = 15                              # the HUD, 2026-12-26: 554 HP (PLAN-simulator step 4)
 speed = 100                             # no Speed or Jump from items (the user, 2026-12-18)
 jump = 100
 tag = "Neuralz_tag.npy"                 # our own name tag's picture, cut from the card recording walk3 (tools/perc/card/owntag.py)
@@ -52,3 +53,22 @@ use = "hp"
 name = "?"                              # an MP potion (the hotkey reader: item 2000003; the user, 2026-12-20)
 key = "end"
 use = "mp"
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # DEX = 5 x the level's fifths, STR and INT 4, the rest LUK (the user, 2026-12-26)
+str = 4
+dex = 15
+int = 4
+luk = 72
+
+[gear]                                  # the user, 2026-12-26
+worn = ["Undershirt", "Blue Jean Shorts", "Leather Sandals", "Brown Skullcap"]
+stars = ["Subi Throwing Stars"]
+
+[potions]                               # the hotkey reader in his last hunts, 2026-12-26 from 00:56 on: items 2000000 (+100 HP) and 2010005 (+150 MP), and their steps on the HUD.
+delete = "Red Potion"                   # Before that: 2020001 (Fried Chicken) until 2026-12-24 09:26, 2000003 (Blue Potion) from 09:42 to 2026-12-26 00:29 (neuro/sim/data/hunts.json has each hunt's)
+end = "Lemon"
+
+[look]                                  # read off the recordings of 2026-12 (tools/sim/p_gear.py, p_wear.py). 01040001 = the White Undershirt: the pictures' word;
+                                        # the user's "Undershirt" is 01040003, with the same numbers
+ids = ["00002000", "00012000", "00030027", "00020001", "01040001", "01060001", "01072000", "01002000", "01472022"]

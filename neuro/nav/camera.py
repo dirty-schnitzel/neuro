@@ -1,5 +1,5 @@
 """THE GAME'S CAMERA: which part of the map the picture shows (docs/game_rules.md J; measured by tools/nav/camera_rule.py, PLAN-movement MV-2). For
-the simulator (tests/arena_floors.py); perception finds the real one in the picture itself (neuro/scene.py).
+the simulator (neuro/sim/look.py); perception finds the real one in the picture itself (neuro/scene.py).
 
 It wants our feet at CENTRE in the 1366 x 768 window and every TICK_S goes a PART-th of the way there in whole px, rounded towards 0: with less than
 PART px left it stays - so our feet rest up to 28 px off the centre, on the side we came from. It never goes past the map's vrBounds (the bounds

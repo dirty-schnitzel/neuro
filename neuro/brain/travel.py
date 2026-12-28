@@ -3,7 +3,7 @@
 After each move: compare where we are with the link's dst; elsewhere -> re-plan from here (events: replan). A link
 that fails twice is avoided for the rest of this trip (event: blacklisted - navmap fixes). In the air we keep the
 last move's keys until we land somewhere. Status: run / done / failed (no route, too many re-plans, stuck).
-`step(now, s, driver)` presses the keys itself (driver = runtime/keys.KeyDriver or nav/sim.SimDriver).
+`step(now, s, driver)` presses the keys itself (driver = runtime/keys.KeyDriver or tests/old_sim.SimDriver).
 """
 from ..humanize import Humanizer
 from .moves import WalkTo, Wish, for_link, node_of

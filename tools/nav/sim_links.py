@@ -27,7 +27,7 @@ WHO = ("Neuralz", "JenkinsJob2", "Beeperz", "the final state")
 
 
 def character(who: str) -> tuple:
-    from arena import final_profile
+    from sim_bot import final_profile
     return {"Neuralz": ("Neuralz", ()), "JenkinsJob2": ("recorded/JenkinsJob2-2026-12-10", ()), "Beeperz": ("recorded/Beeperz-2026-12-22", BOTH),
             "the final state": (final_profile(), BOTH)}[who]
 

@@ -11,7 +11,7 @@ with the character's own speeds (the facts registry: `motion_of`). No picture, n
                                                 two part; f.where(): our place while our tag is hidden
     d = Delay(start);  d.jump(key_t, looks)     the key-to-picture delay measured by the run's own level jumps
 
-THE THREE USES (V8): the forecast before a key; the expectation during a move; the flight for the link builder and the arena.
+THE THREE USES (V8): the forecast before a key; the expectation during a move; the flight for the link builder and the simulator.
 
 HOW IT MOVES. Between two events nothing but constant accelerations acts, so every stretch is solved, not stepped: a landing, a catch, a
 wall, a floor's end, the top of a jump and the speed's limit each cut the stretch at their exact moment. The result does not depend on how

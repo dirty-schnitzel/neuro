@@ -612,3 +612,16 @@ def test_the_stops_and_the_waits_are_the_users_own():
     t = Takes({"exit": own}, on(5))
     v = [t.exit() for _ in range(300)]
     assert min(u for u, _ in v) > 60 and np.std([u for u, _ in v]) > 10 and len({round(s, 4) for _, s in v}) > 200
+
+
+# ---- hung just under a rope's top: A FAULT OF THE BOT, to be mended by PLAN-movement ---------------------------------------
+@pytest.mark.xfail(strict=True, reason="PLAN-simulator step 11: the tracker calls it standing (config Track.stand_tol 3 px), the mover walks and nothing moves")
+@pytest.mark.parametrize("goal", [9, 14, 40])
+def test_hung_2_px_under_a_ropes_top_he_gets_off_it(goal):
+    """The way on is `goal` px along the floor. At 9 px the way is "done" and we still hang; at 14 and 40 the walk key is tapped for under 0.4 s each time, so the tracker's own "a walk key that moves
+    nothing = on the rope" (track/us.py STUCK_S) never comes, and the run ends there."""
+    w = World(LONG, seed=0, L=0.067, tracker=True)
+    w.put(-1, 302.3).rest(0.3)                                          # (the top: y 300)
+    assert w.b.mode == ROPE and w.s.place == "stand"
+    w.go(3, 500.0 + goal).run(12.0)
+    assert w.m.status == "done" and w.b.mode == STAND

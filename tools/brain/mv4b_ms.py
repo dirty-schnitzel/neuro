@@ -18,12 +18,10 @@ MARKS = {"Ant Tunnel IV": frozenset({194, 231})}
 
 def world(root, a, seed):
     sys.path[:0] = [str(Path(root) / "tests"), str(root)]
-    from arena_floors import Floors, two_marks
+    import sim_bot as bot
     who = "Neuralz" if a.map.startswith("Henesys") else "recorded/Beeperz-2026-12-22"
-    kw = {} if who == "Neuralz" else {"active": ("Haste", "Claw Booster")}
-    if a.marks:
-        kw["marks"] = MARKS.get(a.map) or two_marks(MAPS[a.map])
-    return Floors(who, map_id=MAPS[a.map], seed=seed, **kw)
+    who = bot.Character(who, buffs=[] if who == "Neuralz" else list(bot.BOTH))
+    return bot.hunt(who, MAPS[a.map], seed=seed, marks=(MARKS.get(a.map) or bot.two_marks(MAPS[a.map])) if a.marks else None)
 
 
 class Seen:
