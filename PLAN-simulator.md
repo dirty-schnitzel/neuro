@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 10:59
-- **Now:** **THE VALIDITY GATE IS MET, every row; THE SITTING IS DONE** (2026-12-28, "The sitting"); 8b, the app's repair after it, is done; only step 11 is left
-- **Running:** nobody
-- **Waiting on the user:** 1. the word that the simulator's EXP and kills count in the other plans (PLAN-movement's M1, PLAN-utility's rule 9): recommended yes, but never for marked floors of a big map or where other players hunt
-- **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
+- **Updated:** 2026-12-28 12:26
+- **Now:** step 11, the replacement of the old simulator, runs, BEFORE PLAN-movement's MV-5 (the user, 2026-12-28); the validity gate is met in every row, the sitting and 8b are done
+- **Running:** step 11's executor in `.claude/worktrees/sim-replace` (branch `sim-replace` off `sim-build`) since 2026-12-28
+- **Waiting on the user:** nothing
+- **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** step 11 (Opus, high; "Session prompts") when PLAN-movement's MV-5 is closed or the user says so
-- **Touches other plans:** PLAN-movement: **MENDED: its MV-4d may start and freezes sim-build 3f59cf4a** (what it may rest on: "7e"); `movement-build` 8a39f125 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
+- **Next:** the manager reads step 11 against its gate and puts it into `sim-build`; then the user's word on the merges into the other branches
+- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28): PLAN-movement's M1 and PLAN-utility's rule 9 are lifted.** PLAN-movement: MV-4d keeps its frozen 3f59cf4a and its own old files; step 11 (before MV-5) takes `tests/arena*.py`, `tests/world/`, `nav/sim.py` away when it is merged there, after MV-4d closes; its references are recorded again. PLAN-utility: `nav/sim.py` -> `tests/old_sim.py`
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
@@ -43,9 +43,11 @@
   63,400. Both, as Line 1 had two; written before they play.
 - **For a new manager:** `docs/plans/simulator/manager-handover.md` (asked for by the user, 2026-12-27): what runs, what comes next in order, the sitting in detail, the traps, the manager's tools.
 - **A death in an experiment** is counted and that run ends there, as a live hunt does; in the window the character starts again on the first floor (the user, 2026-12-26: "accepted").
-- **PLAN-movement's M1 and PLAN-utility's rule 9 stay in force for the other plans** until the validity gate (step 7) is met and the user says so.
-- **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11** (PLAN-movement's status block: they stay as they
-  are until MV-5 is closed).
+- **The simulator's EXP and kills count in all plans** (the user, 2026-12-28, the validity gate met in every row: "decision: yes, EXP and kills now count in all plans, the simulator is accurate enough"). PLAN-movement's M1 and PLAN-utility's rule 9 are lifted by it.
+- **Maps where other players hunt: TO BE DECIDED** (the user, 2026-12-28: "About how to use the simulator to compare recordings with other players: TBD, in my opinion we can fully plan and measure on the simulator and later test in crowded maps"). Until then: plan and measure in the simulator, crowded maps are tested live
+  later. What is known: the simulator has no other players, and on the marked floors of Ant Tunnel IV it gave 4,239 EXP an hour against 51,922 live.
+- **The old simulator is replaced before MV-5** (the user, 2026-12-28: "we replace the old simulator before mv5"), step 11.
+- **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11**; on `movement-build` they stay until step 11 is merged there.
 
 ## In short
 1. **A new world, not a repaired one.** The rules move out of the brain's test class into a package of their own, `neuro/sim/`. A prototype of it is 11 to 25 times faster than today's
@@ -567,11 +569,16 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Met, all four rows;** 713 tests of the simulator green in the executor's run. The manager's own check: the files of app, film, menu, lab and setup green again; nothing under `neuro/sim` but `app/` changed; a film of side B made from a copy of the user's experiment is B's run to the last of its 1,570 events.
 - **Decided by the manager:** the saved character waits in the menu at the next start and is played from "New run" on, so that a plain start stays the real Beeperz. A saved character is his changes on top of the profile: when the profile is updated after MV-5, what was not changed in him follows it.
 
+### Step 11, the replacement: RUNS since 2026-12-28, before MV-5 on the user's word (Opus, high)
+- **On a branch of its own, `sim-replace`, worktree `.claude/worktrees/sim-replace`** (the manager's decision): the user plays and runs experiments from `sim-build` meanwhile. `sim-build` takes it when its gate is met.
+- **`movement-build` is merged in at 3aeaed7d** (tried: no conflict), in the middle of MV-4d, all of whose trials but the kept one are off in the config; what MV-4d still changes comes in by a second merge when it closes.
+- **The list of 100 files is of 2026-12-26: 39 more name the old simulators now** (MV-4b to MV-4d's tools and tests, this plan's own gates). The executor looks again; a tool or test of a step that is still open (MV-4d, MV-5, PLAN-utility) is moved, never deleted.
+
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
 2. **No number of one character or one map in the code.** Profiles, the registry, the map's and the client's files.
 3. **The files named in "Decisions in force" are changed before step 11:** stop.
-4. **In the other plans** no kills or EXP an hour of the simulator counts as the game's until the validity gate is met and the user says so (M1, rule 9). The app itself shows them on every map (the user).
+4. **LIFTED 2026-12-28 ("Decisions in force"): the gate is met and the user said so.** Until then in the other plans no kills or EXP an hour of the simulator counted as the game's (M1, rule 9). The app itself shows them on every map (the user).
 5. **The app or the engine can press a key** in the game or on the board, or can be taken for `neuro play`: stop.
 6. **The same seed gives two different runs:** stop; nothing measured since then counts.
 7. **A rule fitted on a recording is graded on another.** A number refitted on what it is graded on is a stop.
