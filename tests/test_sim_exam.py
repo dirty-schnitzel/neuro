@@ -104,8 +104,11 @@ def test_a_stand_of_0_15_s_is_a_visit_wherever_it_falls_on_the_grid():
 
 def test_the_gates_runs_and_the_hunts_fill():
     import sim_forecast as FC
-    cells = FC.cells(Namespace(mode="gate"))
-    assert len(cells) == 106 and sum((w, m) == FC.LIVE_CELL for _, _, w, m in cells) == 40
+    cells = FC.cells(Namespace(mode="gate", rep=0))
+    assert not set(cells) & set(FC.cells(Namespace(mode="gate", rep=1)))
+    assert len(cells) == len(set(cells)) == 106 and sum((w, m) == FC.LIVE_CELL for _, _, w, m in cells) == 40
+    assert {w for _, _, w, m in cells if m == "Ant Tunnel IV"} == {"the reference", "the final state"}
+    assert sorted(s for s, mode, w, m in cells if (mode, w, m) == ("roam", "JenkinsJob2", "Line 1")) == [1, 2, 3, 4, 5, 6]
     f = bot.hunt("Neuralz", 10001011, fill=12, tune={"utility.walk_on": False})
     assert len(f.mobs) == 12 and f.cfg.utility.walk_on is False and f.brain.combat.cfg.walk_on is False
 

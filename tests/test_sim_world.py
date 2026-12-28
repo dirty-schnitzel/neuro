@@ -887,6 +887,24 @@ def test_a_mob_our_stars_will_kill_is_passed_over_by_the_next_cast():
         assert near.due == far.due == 0
 
 
+def test_a_cast_at_a_mob_our_stars_will_kill_is_told_from_one_at_nothing():
+    """`passed`, for the row "casts at nothing" (the user, 2026-12-28): a mob that still stands is a mob, though no star goes to it."""
+    for dx, passed in ((150.0, [2]), (-150.0, []), (600.0, [])):        # in the band; behind us; past the reach
+        w = world(seed=1)
+        near = still(w, dx, casts=1)
+        near.due = 1 if dx != 150.0 else 0                              # (the first cast does it, or it was done before)
+        w.now = w.now._replace(swing=0.2)
+        w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+        w.key(1.21, "attack", True), w.key(1.25, "attack", False)
+        w.run(1.21 + w.lag + 0.01)
+        assert len(told(w, "cast")) == 2 and len(told(w, "target")) == (dx == 150.0) and w.passed == passed, dx
+    w = world(seed=1)
+    still(w, 150.0).phase = W.DYING                                     # it lies there: nothing
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(1.2)
+    assert w.passed == [] and not told(w, "target")
+
+
 def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
     w = world(fill=0)
     w.key(1.0, "attack", True)

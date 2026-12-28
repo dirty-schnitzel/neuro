@@ -269,6 +269,7 @@ class World:
         self.stack, self.thrown = 0, 0                  # which stack of stars, and how many of it are gone
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
+        self.passed: list = []                          # the casts that found nobody but a mob the stars in the air will kill
         self.mobs: dict = {}
         self.live, self._next_id, self._casts = 0, 1, 0
         self._comers, self._come_at, self._ours = [], 0.0, self.start           # the mobs that follow us, when the first of them has to look for us, and the floor we stood on when they did
@@ -567,6 +568,9 @@ class World:
         leaves, lands = self._flies(t, key_t, far, swing)
         self._hands.append((leaves, cast, facing, best and best.id, far, lands, star.id))
         if best is None:
+            if any(m.phase != DYING and self._doomed(m) and R.in_band((self.x(m, t) - b.x) * facing, self._body(m, t), self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t)
+                   and not self._behind_floor(m, t, self.y(m, t) + self._body(m, t)[1]) for m in self.mobs.values()):
+                self.passed.append(cast)
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
         self._later(lands[0], self._star, best, cast, star, lands, self._due(best, star, lands), 1)

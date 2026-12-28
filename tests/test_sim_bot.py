@@ -1,11 +1,14 @@
 """A run of the bot in one call (tests/sim_bot.py), as the gates' tools and the brain's closed-loop tests make it."""
+import sys
 from collections import Counter
+from pathlib import Path
 
 import pytest
 
 import sim_bot as bot
 from neuro.sim.settings import Character
 
+sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "brain"))
 HG2, LINE1, ANT4 = 10001011, 10003061, 10005063
 
 
@@ -56,6 +59,20 @@ def test_another_hunter_kills_off_the_marks_out_of_our_picture_and_nothing_of_it
     alone = bot.hunt("the reference", ANT4, seed=1, marks={194, 231}).run(60.0)
     births = [Counter(e.what for e in q.world.events)["birth"] for q in (r, alone)]
     assert births[0] > births[1] + 15
+
+
+def test_casts_at_nothing_leave_out_the_ones_at_a_mob_a_star_in_the_air_kills():
+    r = bot.one_floor("the reference").run(150.0)
+    air, dry, passed = r.report()["air"], [k for k, c in enumerate(r.casts, 1) if c["target"] is None], r.world.passed
+    assert passed and set(passed) < set(dry) and air["passed"] == len(passed) and air["n"] == len(dry) - len(passed) > 0
+    assert air["share"] == pytest.approx(air["n"] / len(r.casts), abs=1e-4) and r.measures()["figures"]["casts that hit nothing, %"] == pytest.approx(100 * len(dry) / len(r.casts))
+
+
+def test_the_one_floor_gate_reads_neither_stuck_nor_the_early_keys_nor_the_waits():
+    import arena_gate
+    row = {"rhythm": {"all": {"apart": 0.01}}, "air": {"share": 0.1, "habit": 0.1045}, "back": {"off_floor": 0}, "falls": 0, "stuck": 1, "jumps": {"early": 2}, "dead": {"longest": 4.0}}
+    assert arena_gate.met(row)
+    assert not any(arena_gate.met({**row, **bad}) for bad in ({"falls": 1}, {"air": {"share": 0.11, "habit": 0.1045}}, {"back": {"off_floor": 1}}, {"rhythm": {"all": {"apart": 0.04}}}))
 
 
 @pytest.mark.parametrize("who", ["the reference", "JenkinsJob2"])

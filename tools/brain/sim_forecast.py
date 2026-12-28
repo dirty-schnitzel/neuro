@@ -2,10 +2,13 @@
 the simulator (neuro/sim). No game, no GPU, nothing pressed.
 
     python tools/brain/sim_forecast.py NAME [--mode roam|marks|gate] [--off] [--set utility.field=value] [--cap N] [--seconds 900] [--seeds 48]
-                                       [--procs 8] [--who Neuralz] [--map "Henesys Hunting Ground II"] [--keep]
+                                       [--procs 8] [--who Neuralz] [--map "Henesys Hunting Ground II"] [--keep] [--rep 0]
 
 --mode   roam: a hunt over the whole map, its ten measures by sim_exam.py's reader; marks: platform mode on two floors (--seconds 120);
-         gate: 4 characters x 3 maps x 2 modes, 10 minutes each: Neuralz on Henesys Hunting Ground II 20 seeds, the 11 others 3 (106 runs)
+         gate: 4 characters x 3 maps x 2 modes, 10 minutes each: Neuralz on Henesys Hunting Ground II 20 seeds, the 11 others 3 (106 runs). Neuralz (level 15) and
+         JenkinsJob2 (13) cannot hunt on Ant Tunnel IV - every touch there takes a quarter of their HP, a cast next to nothing - so their hunts there are
+         more seeds of Line 1 (the user, 2026-12-28; the old simulator gave everybody 532 HP)
+--rep    the gate's repetition: seeds of its own, 20 further each
 --off    the walk through the last kill switched off (utility.walk_on)
 --set    another config value for these runs
 --cap    THE MAP'S FILL, an input: the mobs it is filled up to, from a census (tools/brain/mob_census.py: `fill`); left out: the capacity's formula
@@ -35,11 +38,16 @@ WHO = ("Neuralz", "JenkinsJob2", "the reference", "the final state")            
 ALONE = {"Beeperz": ("recorded/Beeperz-2026-12-22", {"live_buffs": True})}       # of a live run, not in the gate's table: Beeperz as in play, his buffs his own to cast
 
 
+TOO_LOW = ("Neuralz", "JenkinsJob2")             # for Ant Tunnel IV
+
+
 def cells(a) -> list:
     """[(seed, mode, character, map)] of this forecast's runs."""
     if a.mode != "gate":
         return [(s, a.mode, a.who, a.map) for s in range(1, a.seeds + 1)]
-    return [(s, m, w, at) for s in range(1, 21) for m in ("roam", "marks") for w in WHO for at in MAPS if s <= 3 or (w, at) == LIVE_CELL]
+    every = [(s, m, w, at) for s in range(1, 21) for m in ("roam", "marks") for w in WHO for at in MAPS if s <= 3 or (w, at) == LIVE_CELL]
+    more = 20 * a.rep
+    return [(s + 3 + more, m, w, "Line 1") if at == "Ant Tunnel IV" and w in TOO_LOW else (s + more, m, w, at) for s, m, w, at in every]
 
 
 def one(a, i: int, cell, out: Path) -> dict:
@@ -111,6 +119,7 @@ def main(argv=None) -> int:
     ap.add_argument("--who", default=LIVE_CELL[0])
     ap.add_argument("--map", default=LIVE_CELL[1], choices=MAPS)
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--rep", type=int, default=0)
     ap.add_argument("--worker", type=int, nargs=2, default=None, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
     if a.mode == "gate":
