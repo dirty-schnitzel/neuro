@@ -1,7 +1,7 @@
 """The Combat goal (neuro/brain/utility/combat.py; PLAN-utility.md step 2): the shots generated from the profile, the
 box and the punch zone, the box at the cast's height, the floor's end, nothing re-planned in the air, one turn a
-target, the hold, the approach and its drawn distance, the expectations; the Motor's `keep` / `let_go`; and the arena
-(tests/arena.py) with three characters' facts. No game, no GPU, no thread."""
+target, the hold, the approach and its drawn distance, the expectations; the Motor's `keep` / `let_go`; and the simulator
+(neuro/sim) with three characters' facts. No game, no GPU, no thread."""
 import dataclasses
 import functools
 import math
@@ -802,7 +802,7 @@ def test_room_for_a_moving_hop_is_judged_from_where_it_will_take_off():
 def final_rig(graph, seed=1):
     """(the Combat goal, its Look, the registry, the hands' library) of the arena's final state (Speed 140, Jump 120,
     Haste and the Booster: the 0.6 s tier) with the Motor's real style, on a floor."""
-    from arena import final_profile
+    from neuro.sim.bot import final_profile
     cfg = Config()
     f = F.base(cfg)
     prof = final_profile()
@@ -2025,14 +2025,14 @@ def test_an_approach_whose_walk_grows_into_another_mob_is_chosen_again():
     assert not c.decision_due(s)                                        # no new choice while nothing more changes
 
 
-def test_the_arenas_approach_holds_its_walk_key():
+def test_in_the_simulator_an_approach_holds_its_walk_key():
     """The CAUSE, not a share (the user, 2026-12-12; PLAN-utility 2a, "Answered" after the third round and part f):
     every approach press under 0.2 s ended by one of the approved rule's own endings - a NEW shot offered, the
     approach's walk grown into a surviving mob it was not priced with (2b-2), its arrival at the distance drawn as the brain judges it (from x_cast; a shot at its own mob is an
     arrival), or its mob gone (no longer seen, alive or on our floor); none let go for nothing, no side change, no
     distance drawn again. The share is printed. It reads the reference's run (the user, 2026-12-14, "2b-1b, the
-    second live run", answer 4): JenkinsJob2's arena run, the stuck case's, makes 2 approach presses in 600 s."""
-    r = arena_of("the reference").run(600.0).report()["approach"]     # the gate's own 600 s
+    second live run", answer 4)."""
+    r = one_floor("the reference").report()["approach"]                 # the gate's own 600 s
     p = r["presses"]
     print(f"\napproach presses under 0.2 s: {p['under_0.2']} of {p['n']} "
           f"({p['under_0.2'] / max(p['n'], 1):.1%}), by cause {p['short_why']}")
@@ -2344,20 +2344,21 @@ def run_to(m, now, until):
     now[0] = until
 
 
-def test_with_the_stars_really_gone_the_hunt_stops_in_the_arena():
+def test_with_the_stars_really_gone_the_hunt_stops_in_the_simulator():
     """In closed loop nothing dies any more and the mobs gather about us (all characters and two maps: tools/brain/mv4b_stars.py arena)."""
-    from arena import Arena
+    from neuro.sim import bot
 
-    class Dry(Arena):
-        first = None
+    class Dry(bot.OneFloor):
+        dry_at = None
 
-        def _cast(self, t, held):
+        def _can(self, t):
             if t < 15.0:
-                return super()._cast(t, held)
-            self.first = self.first or t
-            self._swing(t, float(self.reg["us.swing_s"]))
-    a = Dry(REF, power=200, seed=2, active=("Haste", "Claw Booster")).run(45.0)
-    assert "out of stars" in a.stop and a.ticks / a.fps - a.first < 15.0
+                return super()._can(t)
+            self.dry_at = self.dry_at or t
+            self._hold(t, self.now.swing, "throw")
+            return False
+    a = bot.one_floor("the reference", seed=2, world=Dry).run(45.0)
+    assert "out of stars" in a.stop and a.seconds - a.world.dry_at < 15.0
 
 
 def test_the_motor_keeps_a_held_shots_key_down_one_more_cast_and_lets_it_go():
@@ -2387,7 +2388,83 @@ def test_the_motor_keeps_a_held_shots_key_down_one_more_cast_and_lets_it_go():
     assert not m.let_go(h) and m.attack_until(h) is None
 
 
-# ---- the arena: step 2's closed-loop gate, with three characters' facts ------------------------------------------------
+# ---- Combat alone in the simulator: step 2's closed-loop gate, with three characters' facts (neuro/sim/bot.py `one_floor`) ---
+THREE = ["JenkinsJob2", "the reference", "the final state"]
+
+
+@functools.lru_cache(maxsize=None)
+def one_floor(who):
+    """The gate's own 600 s (the user, 2026-12-12), run once a character: the tests read the same run."""
+    from neuro.sim import bot
+    return bot.one_floor(who).run(600.0)
+
+
+def test_the_simulators_three_characters_are_the_plans():
+    from neuro.sim import bot
+    for who, walk, air, swing, reach in (("JenkinsJob2", 150.0, 0.563, 0.75, 300.0), ("the reference", 162.5, 0.569, 0.60, 400.0),
+                                         ("the final state", 200.0, 0.676, 0.60, 400.0)):
+        r = bot.one_floor(who).reg
+        assert (r["us.walk_speed"], r["us.swing_s"], r["us.throw_px"]) == (walk, swing, reach), who
+        assert r["us.air_s"] == pytest.approx(air, abs=0.001), who
+    assert bot.final_profile().name == "Beeperz"
+
+
+def test_the_run_reports_touches_and_the_wait_in_the_dead_zone():
+    from neuro.sim import bot
+    from test_sim_world import still
+    a = bot.one_floor("JenkinsJob2")
+    w = a.world
+    m = still(w, 60.0)                                                  # a mob that stands at 60 px, and no shot on offer
+    w.sheet.touch = lambda kind, r: None                                # (every touch a MISS)
+    a.brain.combat.shots = ()
+    r = a.run(3.0).report()
+    assert r["dead"]["s"] == pytest.approx(3.0, abs=0.3) and r["dead"]["longest"] == r["dead"]["s"]
+    assert r["dead"]["stretches"] == [r["dead"]["s"]]
+    m.x, w.safe_until, w._near_at = w.body_now().x, 0.0, 0.0
+    r = a.run(6.0).report()
+    assert r["touches"] == 2 and r["hits_taken"] == 0 and r["touches_a_kill"] is None       # (no kill: no rate)
+
+
+@pytest.mark.parametrize("who", THREE)
+def test_on_one_floor_it_is_never_stuck(who):
+    """JenkinsJob2's case, a mob standing on us with no shot offered for 541 s, was the first test world's own: its mobs stopped
+    on us. With a touch as measured (PLAN-damage.md D1) none does (2026-12-17)."""
+    r = one_floor(who).report()
+    assert r["stuck"] == 0, r
+
+
+@pytest.mark.parametrize("who", THREE)
+def test_on_one_floor_it_never_waits_beside_a_mob_with_no_shot(who):
+    """PLAN-damage D-3: with a mob too close for any shot we step away, or jump over it (the bot's live run waited 18.9 s
+    there in 7 stretches)."""
+    r = one_floor(who).report()
+    assert r["dead"]["longest"] < 0.5 and r["falls"] == 0, (r["dead"], r["fell"])
+    assert r["steps"]["n"] >= 3, r["steps"]
+
+
+@pytest.mark.parametrize("who", ["JenkinsJob2"])
+def test_on_one_floor_it_shoots_at_mobs(who):
+    """(The other two characters are over the habit's share here: half of their casts at nothing are at a mob that a star in the air
+    kills, which the old test world counted as a hit - PLAN-simulator step 11, the user's to decide. Until then: test_the_arena_shoots_at_mobs.)"""
+    r = one_floor(who).report()
+    assert r["air"]["share"] <= r["air"]["habit"], r["air"]             # no cast at nothing beyond the habit's share
+
+
+@pytest.mark.parametrize("who", THREE)
+def test_on_one_floor_it_keeps_the_rhythm_and_never_jumps_early(who):
+    a = one_floor(who)
+    r = a.report()
+    assert r["stop"] is None and r["refused"] == 0 and r["hp"] > 0, r
+    assert r["casts"] >= 150 and r["kills"] >= 30, r                    # it fights (no number of the game's)
+    assert r["jumps"]["own"] >= 80 and r["jumps"]["early"] == 0, r["jumps"]         # no jump key before the body is free
+    assert r["rhythm"]["all"]["n"] >= 40 and r["rhythm"]["all"]["apart"] <= 0.03, r["rhythm"]
+    assert r["wrong_way"] <= 0.02 * r["casts"], r                       # the facing belief holds
+    assert r["back"]["off_floor"] == 0, r["back"]                       # no backward hop off the floor (step 2a)
+    again = [b for a_, b in zip(a.casts, a.casts[1:]) if b["held"] and b["t"] - a_["t"] <= a.reg["us.swing_s"] + 0.02]
+    assert all(x["what"] == "held_shot" for x in again)                 # the key casts again only where we planted it (one down with no MP left casts when they come)
+
+
+# ---- the same and the old test world's own rules in tests/arena.py: from here to its end this goes with that file ------
 def arena_of(who, **kw):
     from arena import Arena, final_profile
     if who == "JenkinsJob2":
@@ -2707,7 +2784,7 @@ def test_a_throw_whose_two_ends_are_over_the_floors_highest_point_is_answered_wi
     highest point): the same answer as the whole sum, on throws taken from sloped floors, hidden mobs among them."""
     from neuro.brain.utility.situation import NONE, Situation
     from neuro.track.graph import Graph
-    from arena import ASSETS
+    from neuro.sim.settings import ASSETS
     g = Graph.for_map(10005063, ASSETS, edges=False)
     floors = [k for k in g.index if (o := g.outline(k)) and max(o[4]) - min(o[4]) > 5]
     rng, hidden = np.random.default_rng(5), 0
