@@ -118,7 +118,7 @@ def shares(looks, keys, of, gone, map_id: int) -> dict:
         j = i
         while j < n and calm[j]:
             j += 1
-        if j > i and t[j - 1] - t[i] >= 0.3:
+        if j > i and t[j - 1] - t[i] >= 0.3 - 1e-9:                              # (ten looks are 0.3 s whatever the last binary digit says)
             still[i:j] = [True] * (j - i)
         i = max(j, i + 1)
     prev, nxt, last = [None] * n, [None] * n, None                              # the look we stood at last, stand at next

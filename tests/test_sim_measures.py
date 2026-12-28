@@ -131,6 +131,20 @@ def test_what_each_second_goes_to():
     assert q["waiting"] == pytest.approx(5.0 + 15.0 - 0.7 - 0.9, abs=0.3) and q["walking up"] == pytest.approx(10.0 + 8.0 + 3.0, abs=0.4) and sum(q.values()) == pytest.approx(60, abs=0.3)
 
 
+def test_a_stand_of_0_3_s_is_waiting_wherever_it_falls_on_the_grid():
+    """Ten looks, from the first to the last 0.30 s; nine are none. (Until 2026-12-28 the last digit of the difference decided: some four in ten of them were none.) A rest before it, its time closed up, changes nothing."""
+    for cuts in ([], [(1.2345, 10.7312)], [(0.51, 8.93), (9.4, 20.0061)]):
+        clock, wrong = M.Clock(cuts), []
+        for at in range(700, 9700, 3):
+            t = np.array([clock(k / 30) for k in range(at, at + 14)])
+            for n in (9, 10):
+                place = np.array(["a"] * 2 + ["s"] * n + ["a"] * (12 - n))
+                q = M.shares(t, np.zeros(14), place, [LONG] * 14, [], [], [])["waiting"]
+                if q != pytest.approx(10 / 14 if n == 10 else 0.0):
+                    wrong.append((at, n))
+        assert not wrong, f"{len(wrong)} of 6000 after {len(cuts)} rests, {wrong[:5]}"
+
+
 def test_floor_changes_visits_and_the_kills_in_them():
     """LONG, a hop on it, OTHER with a stand of 0.1 s nobody counts, LONG: two changes, three visits."""
     seen = looks((10.0, "s", LONG, 500.0), (10.5, "a", 0, 550.0), (20.0, "s", LONG, 900.0), (21.0, "a", 0, 950.0), (41.0, "s", OTHER, 1900.0), (42.0, "a", 0, 1950.0), (42.1, "s", LONG, 1950.0),

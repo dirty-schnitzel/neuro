@@ -239,7 +239,7 @@ def shares(t, x, place, ground, chords, swings, busy) -> dict:
     before, after = np.interp(t - 0.25, t, x), np.interp(t + 0.25, t, x)
     still = np.zeros(n, bool)
     for a, b in runs_of((np.abs(after - before) <= STILL_PX) & (place == "s")):
-        still[a:b] = t[b - 1] - t[a] >= STILL_S
+        still[a:b] = t[b - 1] - t[a] >= STILL_S - 1e-9
     what[still] = "waiting"
     stays = []                                          # [ground, its first look, its last]
     for i in np.flatnonzero(place == "s").tolist():
