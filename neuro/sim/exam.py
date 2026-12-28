@@ -13,7 +13,7 @@ THE PARTS, each held against the validity gate where it has a row there, three t
   whole    every live hunt of the bot against its forecast: this engine with the brain, the Motor and the tracker THE HUNT WAS PLAYED WITH, and what one knew before it (data/hunts.json has the rule).
            The forecast is written down with its settings before the hunt's folder is opened; both are read by one program (hunt.py)
 WHAT IT READS  <corpus>\\work\\sim\\exam\\tapes (tools/sim/exam_tapes.py makes them from the kept replays) and the live hunts' folders. A forecast is kept under the engine's fingerprint, so it is made
-again only when a file of the engine changed.  -> <corpus>\\work\\sim\\exam\\reports\\<date>_<commit>\\exam.txt, exam.json
+again only when a file of the engine changed, or one that reads the figures.  -> <corpus>\\work\\sim\\exam\\reports\\<date>_<commit>\\exam.txt, exam.json
 A NEW HUNT     an entry of its own in data/hunts.json, by the rule written there and before anybody looks at what it brought: its folder, the commit it was played with, its settings. Then `whole`.
 HOW LONG       the first four parts 5 to 8 minutes with 4 workers. A forecast plays RUNS hunts (REPS times as many for a hunt of the gate), 10 to 25 s of a core each: about an hour for all of them after a
                change of a rule, nothing when none changed. The tapes 0.2 GB, the hunts' own code and its assets 0.1 GB each (exam\\trees: may be deleted).
@@ -494,7 +494,7 @@ def supply(say, a) -> dict:
 
 # ---- (5) the whole ----------------------------------------------------------------------------------------------------------
 OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "neuro/nav/sim.py", "styles")          # what a hunt brings of its own (nav/sim.py: until 2026-12-28 its track/facts.py read two numbers there)
-NOT_ENGINE = ("app", "draw", "exam.py", "hunt.py", "tape.py", "experiment.py", "maps.py", "measures.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
+NOT_ENGINE = ("app", "draw", "exam.py", "tape.py", "experiment.py", "maps.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
 
 
 def hunts() -> dict:
@@ -502,7 +502,7 @@ def hunts() -> dict:
 
 
 def fingerprint() -> str:
-    """Of all that makes a run of this engine but the brain's side: a forecast made by the same files is the same."""
+    """Of all that makes a run of this engine but the brain's side, and of what reads its figures (hunt.py, measures.py: a kept forecast holds them): a forecast made by the same files is the same."""
     h, sim = hashlib.sha256(), Path(__file__).resolve().parent
     files = [p for p in sorted(sim.rglob("*")) if p.suffix in (".py", ".json") and p.relative_to(sim).parts[0] not in NOT_ENGINE and p.name not in NOT_ENGINE]
     files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "profile.py", "gamedata.py")] + sorted((REPO / "profiles").rglob("*.toml")) + [ASSETS / "manifest.json"]

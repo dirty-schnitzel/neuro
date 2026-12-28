@@ -44,7 +44,7 @@ def _motion():
 
 def held(q: Tape) -> Held:
     w = Held(q, SHEET)
-    w.begin(0.0, 1, w.body, (), 1, -W.INF, [], [], "right")
+    w.begin(0.0, 1, w.body, (), 1, -W.INF, [], [])
     assert w.put(q.tracks[7], 0, 0.0, [], None) is not None
     return w
 
@@ -92,7 +92,7 @@ def test_a_window_that_is_no_use_says_why(more, says):
 # ---- free and lent ----------------------------------------------------------------------------------------------------------
 def begun(q: Tape, **how) -> Held:
     w = Held(q, SHEET, us=False, mobs=False, **how)
-    w.begin(2.0, 1, SimpleNamespace(**q.bodies[2.0]), (), 1, -W.INF, [], [], "right")
+    w.begin(2.0, 1, SimpleNamespace(**q.bodies[2.0]), (), 1, -W.INF, [], [])
     return w
 
 
@@ -101,7 +101,7 @@ def test_our_free_body_begins_as_the_recording_has_it():
     q = tape()
     b = SimpleNamespace(**{**q.bodies[2.0], "x": q.bodies[2.0]["x"] + 137.0, "vx": 60.0, "held": {"right": 1.0}})
     w = Held(q, SHEET, us=False, mobs=False)
-    w.begin(2.0, 1, b, ("right",), 1, -W.INF, [], [], "right")
+    w.begin(2.0, 1, b, ("right",), 1, -W.INF, [], [])
     assert (w.body.x, w.body.vx, w.body.node, w.body.held, w.body.t) == (b.x, 60.0, b.node, {"right": 1.0}, 2.0) and w.node == b.node
 
 

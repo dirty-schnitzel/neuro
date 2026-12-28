@@ -22,7 +22,7 @@ DT = 1 / 60
 
 
 class Walk:
-    """arena_floors' own walk about"""
+    """the walk about of the simulator of before"""
     def __init__(self, s, r):
         self.r, self.x, self.v = r, float(s.x[0]), s.vw
         lo, hi = s.ends if np.isfinite(s.ends[0]) else (-1e9, 1e9)

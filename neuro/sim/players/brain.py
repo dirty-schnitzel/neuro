@@ -155,7 +155,7 @@ class Measured:
 
 
 class Brain:
-    def __init__(self, eye: Eye, seed: int = 1, options: dict | None = None, record=None, tag_luck=None):
+    def __init__(self, eye: Eye, seed: int = 1, options: dict | None = None, record=None):
         """`record`: who writes down what it does (record.Record), or None."""
         o, w = Options.of(options or {}), eye.w
         self.options, self.eye, self.w = o, eye, w
@@ -179,7 +179,7 @@ class Brain:
         self.brain.combat.trust = o.trust
         self.door = Door(self.motor, self.style, hz, cfg.utility, self.graph)
         self.expected = Expected(self.motor)
-        self.look = Look(eye, self.roles, cfg, lambda: reg.get("us.swing_s"), o.fps, tag_luck)
+        self.look = Look(eye, self.roles, cfg, lambda: reg.get("us.swing_s"), o.fps)
         self.motor.lateness = self.brain.look.late = self.look.L
         tables = steady(self.brain, w.settings.map, lambda: self.now)
         self.buffs = F.Buffs(reg, prof) if o.buffs else None
@@ -190,8 +190,7 @@ class Brain:
                 F.add_profile(f, prof, active=tuple(n for k, n in enumerate(names) if i >> k & 1))
                 tables.table(motion_of(f))
         self.n, self.stop, self.running = 0, None, True         # (running: pictures are taken)
-        self.tick_s = HANDS_S if self.look.sees_all else TICK_S                 # (today's simulator asked for the keys when the look's work was done: the hand 25 ms too quick)
-        self.measured = None if self.look.sees_all else Measured(reg, prof, w.sheet.attack, self.roles["attack"], self.look.L)
+        self.measured = Measured(reg, prof, w.sheet.attack, self.roles["attack"], self.look.L)
         self._handed: list | None = None        # our keys, handed out for the look whose picture has come and that is not decided yet
         self.killed: dict = {}                  # mob kind -> the casts each kill took
         self._read, self._acts = len(w.events), {}
@@ -259,9 +258,8 @@ class Brain:
         self._advance(t)
         look.arrive(t)
         self.motor.lateness = self.brain.look.late = look.L
-        if self.measured is not None:
-            self.measured.moved(look.L)
-        self._advance(t + self.tick_s)
+        self.measured.moved(look.L)
+        self._advance(t + TICK_S)
         self._handed = self.motor.tick(t - look.L)
 
     # ---- a look ---------------------------------------------------------------------------------------------------------
@@ -280,12 +278,11 @@ class Brain:
             if self.buffs is not None:
                 self.buffs.hidden(rest.icon, t)
         seen = look.tell(t, keys)
-        if look.stop is not None and not look.sees_all:                         # (card/hunt.py: before the brain sees this look. Today's simulator went on)
+        if look.stop is not None:                                               # (card/hunt.py: before the brain sees this look)
             self.motor.release_all()
             self.stop, self.running = look.stop[1], False
             return False
-        if self.measured is not None:
-            self.measured.look(seen.t, seen.us, look.track, look.held, keys)
+        self.measured.look(seen.t, seen.us, look.track, look.held, keys)
         if r is not None:
             r.before(seen)
         acts, self.stop = self.brain.step(seen.t, seen.us, seen.mobs, keys, seen.news, None if self.buffs is None else self.buffs.until, self.expected, seen.view)
@@ -310,7 +307,7 @@ class Brain:
 
     def on(self, t: float) -> None:
         """His hands and the world to t, no look of his before it."""
-        if self.running and self._handed is None and self.n / self.fps + self.tick_s <= t:
+        if self.running and self._handed is None and self.n / self.fps + TICK_S <= t:
             self._arrives()
         self._advance(t)
 

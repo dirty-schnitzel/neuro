@@ -4,7 +4,7 @@ NOT ITS DEFINITION, and left as its users read it: `grounds` (a kill counts for 
 run, there as they did); `air` (below).
 
 `floors()`  a hunt on a whole map (PLAN-movement's gate): kills by the ground thrown from, stuck, the ways taken and failed, off the marks and home again, a choice of an unmarked place
-`report()`  the rhythm and what Combat promises (PLAN-utility's gate), word for word tests/arena.py's:
+`report()`  the rhythm and what Combat promises (PLAN-utility's gate):
   rhythm     the cast -> cast gaps of a run (between the swing + 0.07 s and the swing + 0.33 s), by the second shot's kind, against the rule's cycle with the style's own gaps for that
              kind (OurFacts.cycle: the later of the swing's end and the landing + the gap)
   jumps      `early`: a gesture's own first jump key-down that found the body in a swing or in the air by more than the Motor can know - but for the ones in a hit's flight (`knocked`)
@@ -12,7 +12,7 @@ run, there as they did); `air` (below).
   dead       THE DEAD ZONE: the seconds we stood with the body free, no walk key asked down, no shot on offer and a mob on our floor within DEAD_PX of us
   steps      the steps away and the jumps over a mob: how far, how long held, how many begun in a swing, the forecast's clearing, the ones with a touch before the next cast
   buffs      (options.buffs) each buff's share of the run and its longest gap, the leads before its end, the casts asked for with a mob in the box
-  falls      the landings off the floors we hunt on, a hit's flights apart; `fell`: the run ended out of the map. (A rope caught is no landing here; tests/arena.py counts it as one)
+  falls      the landings off the floors we hunt on, a hit's flights apart; `fell`: the run ended out of the map. (A rope caught is no landing)
   air        the casts with no mob in the star's band where the game took the key, as a share of the casts. One that a star in the air will kill and that still stands is a mob here
              (the user, 2026-12-28), though the star passes it over: `passed`, so many casts; measures.py's "casts that hit nothing" has them
   back       the backward jump-shots and where they landed
@@ -120,7 +120,7 @@ class Record:
             self.casts[self._numbers[e.cast]]["target"] = e.mob
         elif what == "kill":
             self.kills += 1
-            c = next(c for c in reversed(self.casts) if c["target"] == e.mob)                      # (the last one at it, as tests/arena_floors.py has it: one more may be in the air)
+            c = next(c for c in reversed(self.casts) if c["target"] == e.mob)                      # (the last one at it: one more may be in the air)
             self.by_ground[c["ground"]] += 1
             self.exp_steps.append((c["t"] + self.exp_luck.choice(EXP_AFTER_KEY), e.exp))
         elif what == "touch":

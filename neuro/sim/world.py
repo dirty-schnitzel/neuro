@@ -216,10 +216,10 @@ class Ours(Body):
 
 # ---- the world --------------------------------------------------------------------------------------------------------------
 class World:
-    FADES_S, UNDER_PX, KEY_STEP_S, DROP_LATE_S, BODY = R.FADES_S, R.UNDER_PX, R.KEY_STEP_S, R.DROP_LATE_S, Ours             # (tools/sim/old_rules.py has its own)
+    FADES_S, UNDER_PX, KEY_STEP_S, DROP_LATE_S, BODY = R.FADES_S, R.UNDER_PX, R.KEY_STEP_S, R.DROP_LATE_S, Ours             # (a tape of recorded keys, players/tape.py, has its own step)
 
     def __init__(self, settings: Settings, luck=Luck, sheet: Sheet | None = None):
-        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (tools/sim/old_rules.py), instead of the settings'."""
+        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (players/tape.py, exam.py), instead of the settings'."""
         s, c = settings, settings.character
         self.settings, self._make_luck, self.step = s, luck, s.step
         self.map = m = map_of(s.map)
@@ -261,7 +261,7 @@ class World:
         x = (f.left + f.right) / 2
         b.put(STAND, x, f.y(x), node=self.start)
         self._copy, self._flight = None, ""
-        self.node, self.down, self._walk_last, self.facing = self.start, set(), None, 1
+        self.node, self.down, self.facing = self.start, set(), 1
         self.action, self.action_from, self.swing_until, self._takeoff_at, self._jumps_at = "", -INF, -INF, -INF, -INF
         self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
         self.hp, self.mp, self.potions = self.hp_max, self.mp_max, {role: q.many for role, q in self.sheet.potions.items()}
@@ -388,9 +388,7 @@ class World:
         self.down.add(role)
         self._mark(t)
         use = role.split(":")[0]
-        if role in ("left", "right"):
-            self._walk_last = role                      # (tools/sim/old_rules.py asks for it)
-        elif role == "jump":
+        if role == "jump":
             if self._free(t) or self.body.mode == ROPE:
                 self._takeoff_at = works
                 self._jumps_at = -INF if "down" in self.down else works        # (a drop with a throw behind its key: not seen, the throw holds him)
@@ -874,7 +872,7 @@ class World:
         m, k = Mob(), self.kinds[kind]
         m.id, m.kind, m.node, m.floor = self._next_id, k, node, self.map.terrain.floors[node]
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
-        m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
+        m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x)
         m.struck = m.by = m.due = 0
         m.thrown, m.spared, m.tells = False, INF, []
         m.ends, m.wide = None, False

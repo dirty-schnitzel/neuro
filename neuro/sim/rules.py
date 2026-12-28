@@ -12,7 +12,7 @@ AIR_PX_S = 8.9                      # with no sideways speed in the air a walk k
 
 # ---- spawning (E2) ----------------------------------------------------------------------------------------------------------
 ROUND_S = 7.083                     # between two rounds ...
-FIRST_LATE_S = 0.017                # ... the first comes this much later (tests/arena.py's own 7.1 s; made up)
+FIRST_LATE_S = 0.017                # ... the first comes this much later (made up)
 FULL_LOOK_S = 0.013                 # this long before a round it is settled whether the map is full and nobody died: then the round waits for a death ...
 WAIT_S = 1.0                        # ... and comes up to this long after it
 BLOCK_PX = 100.0                    # a point with a mob of its own kind this near (x and y) stays empty
