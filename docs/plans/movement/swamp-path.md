@@ -41,9 +41,21 @@ as a ring, the bot turns back and finds fewer mobs.
 - Likeness 0 is worse than 1: EXP -5.1 % (+-2.1), touches -12.9 % (+-5.5); in the choice of a place alone -6.1 % (+-2.4). The human habits do not cost the EXP.
 - The user in the simulator 58,474 EXP an hour and 0.18 touches a kill, the bot 48,812 and 0.403. Live, by another rule for "a mob to shoot": the time with one about +4,200 EXP an hour, the shots about +4,600 (the same five recordings as here: no independent proof).
 
-**OPEN, step 5, the test in the simulator:** one change fixed beforehand - on leaving a floor the ring's next one is taken with the user's odds from the last table; 40 pairs on the Swamp, on SEEDS 41-80 (1-40 have shown the hard ring's gain), the hard ring beside it on the same seeds. Prepared, never run
-(`...\movement-plan\paths\prun.py`, `ring_patch.txt`, two copies of bace2dca in `sides\`); only when no hunt is on. If it holds, the general form - unseen floors compete with seen ones, a small preference for the floor
-longest unseen, no ring of one map (stop rule M2) - is tried on Line 1 too: one list of seen and believed places had lost kills there before. Files: `F:\dev\maple-corpus\work\movement-plan\paths\` (`flows.png` = the map three times).
+**STEP 5, THE TEST IN THE SIMULATOR, READ (2026-12-29, the manager): the path is worth about 3 % EXP.** The Swamp, 600 s, Steel Titans, code bace2dca, NEW seeds 41-78: 38 pairs of the 40 planned (stopped for the user's live hunt).
+
+| Against the bot as it is, +- = 95 % | The user's odds (soft ring) | Only its own floor or the ring's next (hard ring) |
+|---|---|---|
+| EXP an hour (48,816) | +1.7 % +-1.7 | **+2.9 % +-2.0** |
+| Kills an hour | +2.3 % +-1.9 | +3.7 % +-2.2 |
+| Casts a minute (38.7) | +1.8 % +-1.7 | +2.0 % +-1.8 |
+| Hits a minute | +7.1 % +-6.6 | +0.7 % +-5.7 |
+| Touches a kill | +4.9 % +-7.6 | -2.9 % +-7.0 |
+| Straight back to the floor just left (19.9 %) | -9.5 points | -17.4 points |
+| Time between floors | -12 % | -18 % |
+| Mobs found on arrival, raised floors (2.36) | +7 % | +19 % |
+
+The hard ring's gain stands on two sets of seeds (1-40: +2.4 % [+0.2, +4.6], the other session's). Both are written for this one map (stop rule M2): what may be BUILT is the general rule - unseen floors compete with seen ones, a small preference for
+the floor longest unseen - and it must hold on Line 1 too, where one list of seen and believed places had lost kills. Runs: `...\movement-plan\paths\runs\s2_{base,ring,hard}_swamp.jsonl`; `prun2.py`; `sides\`.
 
 ## Thrown off the platforms (the user, 2026-12-28: "The bot is getting thrown off platforms way more than me")
 Measured by the session "Murky swamp bot likeness simulations" on stored runs, its message; not checked by the manager. Thrown off = after a hit the first stand is on another ground, 30 px or more lower.
