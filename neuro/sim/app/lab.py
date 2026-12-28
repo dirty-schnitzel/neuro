@@ -3,6 +3,7 @@ anybody can start it with; its result is read from its folder and shown by exper
 
     lab = Lab()                                             <recording bank>\\work\\sim
     lab.start("name", {"A": Settings, "B": Settings}, seeds=[1, 2, 3], workers=4)      one side: `run`, two: `compare`; -> why not, or None
+                                                            refused: a folder that is there already, the app's own names (OWN). A start of which nothing began takes away what it made, no more
     lab.look() -> Going | None                              the one that runs: how many of its runs are done, what it said last. Asked as often as wanted
     lab.stop();  lab.go_on("name")                          a stopped one keeps its runs and goes on where it was
     lab.all() -> [Entry];  lab.read("name") -> Result       what lies in the folder, also the command line's
@@ -29,6 +30,7 @@ from ..run import REPO
 from ..settings import Character, Settings
 
 FORBIDDEN = re.compile(r'[\\/:*?"<>|]|^\.|[. ]$')
+OWN = {"characters", "setups", "play", "films", "exports", "exam", "app.json", "app.new", "chart_now.png"}    # under the root (here, films.py, session.py, prefs.py, ../exam.py)
 SAID = 6                                # of the command's last lines
 
 
@@ -100,6 +102,7 @@ class Lab:
         self.p, self.name, self._said, self._from, self._first, self._ended = None, "", [], 0.0, 0, None
         self._lines: dict = {}                                  # an experiment's folder -> (its log's size, how many lines)
         self._going: Going | None = None
+        self._made: list = []                                   # the files the start that runs has written
 
     # ---- one that runs --------------------------------------------------------------------------------------------------
     @property
@@ -115,14 +118,42 @@ class Lab:
         if why:
             return why
         d = self.root / name
+        if name.lower() in OWN:                                 # (also before it is there: what is saved later would lie in the experiment)
+            return f"{name!r} is a name the app needs for itself: give the experiment another name."
         if (d / "result.json").exists():
             return f"There is an experiment called {name!r} already: give this one another name."
-        d.mkdir(parents=True, exist_ok=True)
+        old = self._unbegun(d)
+        if d.exists() and not old:
+            return f"There is a folder called {name!r} already, and it is no experiment's: give this one another name."
+        try:
+            self._clear(d, old)
+            d.mkdir(parents=True, exist_ok=bool(old))
+        except OSError as e:
+            return f"The folder {name!r} could not be made: {e}"
         files = [d / f"{k}.json" for k in sides]
+        self._made = ["asked.json", *(f.name for f in files)]
         for f, s in zip(files, sides.values()):
             s.save(f)
         (d / "asked.json").write_text(json.dumps({"files": [f.name for f in files], "seeds": seeds, "workers": workers, "beside": beside, "keep": keep}) + "\n", encoding="utf-8", newline="\n")
         self._run(name)
+
+    @staticmethod
+    def _unbegun(d: Path) -> list:
+        """The files of a start of ours that was stopped before anything of it began; none when the folder holds anything else: then it is not ours."""
+        try:
+            files = {"asked.json", *json.loads((d / "asked.json").read_text(encoding="utf-8"))["files"]}
+            there = [p.name for p in d.iterdir()]
+        except (OSError, ValueError, KeyError, TypeError):
+            return []
+        return there if files.issuperset(there) else []
+
+    @staticmethod
+    def _clear(d: Path, files: list) -> None:
+        """These of its files, and the folder when nothing else lies in it."""
+        for f in files:
+            (d / f).unlink(missing_ok=True)
+        if files and d.exists() and not any(d.iterdir()):
+            d.rmdir()
 
     def go_on(self, name: str) -> str | None:
         """The same command once more: experiment.py leaves out what is there."""
@@ -130,6 +161,7 @@ class Lab:
             return "One experiment runs already: stop it, or wait until it is over."
         if not (self.root / name / "asked.json").exists():
             return "It was not started here: start its command again with the same --name to go on with it."
+        self._made = []
         self._run(name)
 
     def command(self, name: str) -> list:
@@ -185,7 +217,10 @@ class Lab:
             self.p = None
             d = self.root / name
             if fault and not (d / "result.json").exists() and not self._ended:                 # (nothing of it began: the name is free again)
-                shutil.rmtree(d, ignore_errors=True)
+                try:
+                    self._clear(d, self._made)
+                except OSError:
+                    pass                                        # (another program holds one of them)
         return self._going
 
     # ---- what is there --------------------------------------------------------------------------------------------------

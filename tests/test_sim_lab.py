@@ -117,6 +117,55 @@ def test_what_the_command_refuses_is_said_and_nothing_stays(tmp_path):
     assert q.over and "no such" in q.fault and not (lab.root / "bad").exists() and lab.all() == []
 
 
+def refused():
+    """Settings the command refuses: it ends before its first run, as beside a live hunt."""
+    s = setting()
+    s.player.options = {"no such": 1}
+    return s
+
+
+def files(d):
+    return {str(p.relative_to(d)): p.read_bytes() for p in d.rglob("*") if p.is_file()}
+
+
+@pytest.mark.parametrize("name, file", [("characters", "New one.json"), ("Characters", "New one.json"), ("play", "20261228_run.jsonl"), ("notes", "mine.txt"), ("notes", "asked.json")])
+def test_an_experiment_never_takes_a_folder_that_is_there(tmp_path, name, file):
+    """What the user made lies under the same root, and a start that failed cleans up."""
+    lab = Lab(tmp_path / "work" / "sim")
+    lab.keep_character("New one", Character("Beeperz"))
+    f = lab.root / name / file
+    if not f.exists():
+        f.parent.mkdir()
+        f.write_text("the user's", encoding="utf-8")
+    was = files(lab.root)
+    why = lab.start(name, {"setting": refused()}, [1])
+    if why is None:
+        wait(lab)
+    assert files(lab.root) == was
+    assert "another name" in why and not lab.busy
+
+
+@pytest.mark.parametrize("name", ["characters", "SETUPS", "play", "films", "exports", "exam", "app.json"])
+def test_the_apps_own_names_are_no_experiments_before_they_are_there_either(tmp_path, name):
+    lab = Lab(tmp_path / "work" / "sim")
+    assert "another name" in lab.start(name, {"setting": refused()}, [1]) and not lab.busy and not lab.root.exists()
+
+
+def test_a_start_that_was_stopped_before_it_began_can_be_made_again_and_its_clean_up_leaves_what_is_not_its_own(tmp_path):
+    lab = Lab(tmp_path / "work" / "sim")
+    d = lab.root / "one"
+    assert lab.start("one", {"A": refused(), "B": refused()}, [1]) is None
+    lab.stop()
+    assert lab.look().over and set(files(d)) == {"A.json", "B.json", "asked.json"}
+    assert lab.go_on("one") is None and "no such" in wait(lab).fault and set(files(d)) == {"A.json", "B.json", "asked.json"}       # (going on made none of it)
+    assert lab.start("one", {"setting": refused()}, [1]) is None and set(files(d)) == {"setting.json", "asked.json"}
+    assert "no such" in wait(lab).fault and not d.exists()
+    assert lab.start("one", {"setting": refused()}, [1]) is None                                                                   # (the name is free again)
+    (d / "mine.txt").write_text("the user's", encoding="utf-8")
+    assert "no such" in wait(lab).fault and set(files(d)) == {"mine.txt"}
+    assert "another name" in lab.start("one", {"setting": refused()}, [1])
+
+
 def test_settings_are_kept_under_a_name_and_the_command_reads_them(tmp_path):
     lab = Lab(tmp_path / "work" / "sim")
     s = setting(fill=13)
