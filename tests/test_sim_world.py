@@ -1,5 +1,5 @@
-"""The simulator's world (PLAN-simulator step 1): the tests of tests/test_arena_floors.py that ask the world and not the brain, on neuro/sim; what the prototype lacked (buffs in
-a run, the floor taken away, flying mobs); the two switches; and the same seed, the same run (gate (c), few seeds: all twenty are tools/sim/s1_gate.py's `repeat`)."""
+"""The simulator's world (PLAN-simulator step 1): the world alone, no brain; what the prototype lacked (buffs in
+a run, the floor taken away, flying mobs); the two switches; and the same seed, the same run (few seeds here; with the bot: tools/sim/s11_gate.py)."""
 import copy
 import functools
 import hashlib
@@ -320,7 +320,7 @@ def test_a_mob_stays_on_its_floor_and_walks_at_its_speed():
 
 @pytest.mark.parametrize("way", [-1, 1])
 def test_a_walk_that_ends_at_the_floors_very_end_is_turned_back_there(way):
-    """Out for 0.3 s and back for 0.3 s: the walks' lengths are multiples of 0.1 s, so this is common. As in today's simulator the floor's end decides (it stands in 15 % and turns in the
+    """Out for 0.3 s and back for 0.3 s: the walks' lengths are multiples of 0.1 s, so this is common. The floor's end decides (it stands in 15 % and turns in the
     rest), not the walk that is over at that moment (54 % would stand)."""
     w, stood, n = world(seed=2), 0, 600
     m = still(w)
@@ -996,11 +996,11 @@ def test_a_throw_behind_a_jump_never_keeps_him_on_the_floor():
     assert w.body.mode == STAND
 
 
-def thrown(before: list, phases=range(30), make=None) -> int:
+def thrown(before: list, phases=range(30)) -> int:
     """How many of the throws at 1.0 s, 1.001 s ... go to the left, he facing right until then. `before`: the walk keys, (ms after the throw's key, role, down)."""
     n = 0
     for ms in phases:
-        w, t = (make or world)(fill=0), 1.0 + ms / 1000
+        w, t = world(fill=0), 1.0 + ms / 1000
         for at, role, down in sorted([*before, (0, "attack", True)], key=lambda k: (k[0], k[1] == "attack")):
             w.key(t + at / 1000, role, down)
         n += told(w, "cast")[0].facing == -1
@@ -1008,12 +1008,9 @@ def thrown(before: list, phases=range(30), make=None) -> int:
 
 
 def test_a_walk_key_turns_us_at_the_games_step_and_a_throw_before_it_goes_the_old_way():
-    """A5: of the throws whose walk key was alone in force e ms before them e of 30 go the new way; the simulator of before turned him at the key."""
-    sys.path.append(str(REPO / "tools" / "sim"))
-    from old_rules import OldWorld
-    old = lambda **kw: OldWorld(Settings(HG2, Character("Neuralz"), **kw))                                                          # noqa: E731
+    """A5: of the throws whose walk key was alone in force e ms before them e of 30 go the new way."""
     assert [thrown([(-e, "left", True)]) for e in (0, 10, 20, 30, 45)] == [0, 10, 20, 30, 30]
-    assert thrown([(5, "left", True)]) == 0 and thrown([(-1, "left", True)], make=old) == 30
+    assert thrown([(5, "left", True)]) == 0
     walked = [(-400, "right", True)]
     assert [thrown([*walked, (-e, "right", False), (-60, "left", True)]) for e in (0, 10, 30)] == [0, 10, 30]                        # both down until e ms before: from the old one's release
     assert [thrown([*walked, (-100, "jump", True), (-both, "left", True)]) for both in (8, 30, 60)] == [0, 0, 0]                     # both down in the air
@@ -1029,7 +1026,7 @@ def test_a_walk_key_turns_us_at_the_games_step_and_a_throw_before_it_goes_the_ol
 
 
 def lip_hides(lip, xs, ys, x, y, mx, my, top) -> bool:
-    """THE LIP written out a second time (tests/arena.py's own, until step 11): the way from `hand` over our feet to the middle of its body, looked at every 2 px over the ground of our floor."""
+    """THE LIP written out a second time: the way from `hand` over our feet to the middle of its body, looked at every 2 px over the ground of our floor."""
     hand, theta, higher = lip
     if np.interp(x, xs, ys) - my <= higher:
         return False
@@ -1065,7 +1062,7 @@ def test_a_mob_up_a_slope_behind_its_edge_is_not_hit():
 
 
 def test_the_band_is_the_facts():
-    """F3, PLAN-utility "2b-0, measured": against the same rule written out (tests/arena.py's own, until step 11). The band's height is taken at the farthest x the body reaches inside it."""
+    """F3, PLAN-utility "2b-0, measured": against the same rule written out. The band's height is taken at the farthest x the body reaches inside it."""
     r, band, n = random.Random(6), world(HG2).now.band, [0, 0]
     x0, x1, up, half, widen = band
     for _ in range(4000):
@@ -1226,7 +1223,7 @@ def test_a_potion_gives_its_points_half_a_second_later_up_to_the_most():
 
 
 def test_a_buff_holds_the_body_costs_its_mp_and_hp_and_makes_us_faster_until_it_is_over():
-    """tests/arena.py, A BUFF (`live_buffs`): what the prototype lacked."""
+    """What the prototype lacked."""
     w = world(LINE1, "Beeperz", fill=0)
     slow, swing, q = w.now.walk, w.now.swing, w.sheet.buffs["Haste"]
     w.key(1.0, "buff:Haste", True), w.key(1.05, "buff:Haste", False)

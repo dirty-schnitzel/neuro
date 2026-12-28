@@ -1,5 +1,5 @@
 """brain/utility/idle.py (PLAN-movement V6, step MV-4 part d): what the bot does on its marks with nothing to shoot - the player's own acts, drawn one after
-another - and how Combat plays them. The whole in a closed loop: tests/test_arena_floors.py."""
+another - and how Combat plays them. The whole in a closed loop: tests/test_sim_brain.py."""
 import dataclasses
 from collections import Counter
 

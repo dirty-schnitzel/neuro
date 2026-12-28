@@ -464,7 +464,7 @@ def test_in_the_simulator_it_keeps_both_buffs_up():
     assert all(v["share"] >= 0.95 for v in r["up"].values()), r
     assert r["with_a_mob_in_the_box"] == 0 and r["late_max"] < 1.5
     # every cast it asked for came. (Not each was known for its own: the goal gives a key 0.5 s to go down, and one behind a landing takes as long - "its key never went down", "a cast nobody
-    # asked for", here at 293 s; the picture's lateness, which tests/arena.py had not, tips it over: PLAN-simulator step 11, for PLAN-utility)
+    # asked for", here at 293 s; the picture's lateness tips it over: PLAN-simulator step 11, for PLAN-utility)
     assert r["asked"] == sum(v["casts"] for v in r["up"].values()) and r["unconfirmed"] <= 1
     # (the run's last look can fall inside a chord: within a second of it every key but the walk's has come up)
     assert a.reg["us.walk_speed"] > 0 and any(not a.run(330.0 + k / 30).motor.held() - {"left", "right"} for k in range(30))

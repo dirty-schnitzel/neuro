@@ -2,7 +2,6 @@
 off the recordings (neuro/sim/data/sim_seen.json: 7,180 stars, 1,371 touches; tools/sim/s4_gate.py says how they were put together and what was chosen on them; neuro/sim/exam.py holds the two side
 by side), against the formulas worked by hand, and against itself: a change moves what it should and nothing else."""
 import json
-import math
 import random
 import sys
 from pathlib import Path
@@ -379,53 +378,3 @@ def test_a_run_with_changes_goes_into_its_file_and_comes_back(tmp_path):
     for w in (a, b):
         w.run(20.0)
     assert a.events == b.events and a.sheet.stats == b.sheet.stats and [x for x in s.changed() if x.startswith("character.level: 20")]
-
-
-# ---- the rules it had, for the gates' tools ---------------------------------------------------------------------------------
-def test_the_stand_in_has_todays_rules_and_a_half_of_them_on_request():
-    from old_rules import Old
-    from arena_floors import Floors
-    r = random.Random(1)
-    s, f = Old("Neuralz"), Floors("Neuralz", map_id=ANT4)
-    for k in {m["kind"] for m in f.mobs} - set(f.blows):                    # a kind on no recording: what its HP ask for
-        assert s.mob_hp(k, 1.0, lambda: r) == f._hits(k)
-    assert {s.mob_hp(13, 1.0, lambda: r) for _ in range(300)} == {2, 3} and s.mob_hp(3, 2.0, lambda: r) == 2 and (s.hp, s.mp) == (532, 422)
-    v = [s.blows(3, None, r) for _ in range(4000)]
-    assert set(v) == {((1, False), (0, False)), ((None, False),) * 2} and 0.015 < v.count(((None, False),) * 2) / len(v) < 0.04
-    assert {s.touch(STUMP, r) for _ in range(200)} == {None, round(1.15 * s.against(STUMP).attack)}
-    d, t = Old("Neuralz", damage=False), Old("Neuralz", touches=False)
-    assert d.mob_hp(STUMP, 1.0, lambda: r) == 80 or d.mob_hp(STUMP) == Sheet("Neuralz").mob_hp(STUMP)
-    assert (d.hp, t.hp) == (532, 554) and t.mob_hp(3, 1.0, lambda: r) == 1 and math.isclose(t.against(STUMP).touch, Sheet("Neuralz").against(STUMP).touch)
-
-
-def test_the_engine_with_the_old_rules_is_the_engine_of_step_3():
-    """The events of three runs of 60 s, the keys drawn, taken from the engine before a character was calculated (commit 6c87361), the second star left out: the same to the moment."""
-    from old_rules import OldWorld
-    from test_sim_world import hand
-    old = json.loads((REPO / "tests/data/sim_step3.json").read_text(encoding="utf-8"))
-    for name, events in old.items():
-        map_id, who, seed = name.split("|")
-        w = OldWorld(Settings(int(map_id), Character(who), seed=int(seed), mobs=Mobs(hop=False)))
-        hand(w, int(seed), 60.0)
-        got = [[e.what, round(e.t, 6), e.mob] for e in w.events if e.what in ("birth", "target", "kill", "touch") or e.what == "star" and e.nr == 1]
-        assert got == events, name
-
-
-def test_the_old_rules_keep_their_body_and_their_dying_mobs():
-    """tests/arena.py: a mob whose feet are over 20 px above ours touches nobody; one that our stars will kill touches us until it falls."""
-    from old_rules import OldWorld
-    from test_sim_world import HG2, W, still, told
-    for up, touched in ((19.5, True), (20.5, False)):
-        w = OldWorld(Settings(HG2, Character("Neuralz"), fill=1))
-        m = still(w, 0.0)
-        m.phase, m.up = W.HELD, up
-        w.run(0.1)
-        assert bool(told(w, "touch")) == touched
-    w = OldWorld(Settings(HG2, Character("Neuralz"), fill=1))
-    m = still(w, 150.0, casts=1)
-    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
-    w.run(1.1)
-    w.run(told(w, "target")[0].lands[0] - 0.02)
-    m.x, m.since, m.v, m.phase, m.until, w._near_at = w.body.x, w.t, 0.0, W.HELD, 1e9, 0.0
-    w.run(w.t + 0.006)
-    assert len(told(w, "touch")) == 1

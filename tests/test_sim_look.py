@@ -1,5 +1,5 @@
 """What a player sees of the simulator's world (neuro/sim/look.py, PLAN-simulator step 3): the game's camera, the late picture, the numbers told later, the hidden name tag, our place by
-the tracker. The tests of tests/test_arena_floors.py that ask for the picture, on the new engine. That the bot is given what today's simulator gives it, to the digit: test_sim_brain.py."""
+the tracker."""
 import math
 import random
 import statistics
@@ -190,22 +190,17 @@ def test_the_lateness_is_learned_from_our_own_jumps():
 
 
 # ---- told late --------------------------------------------------------------------------------------------------------------
-def test_a_death_is_told_when_the_mob_falls_and_todays_simulators_later():
-    """It falls at the second star (docs/game_rules.md F2); today's kills at the first and tells it 0.18 s later (tools/sim/old_rules.py)."""
-    sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "sim"))
-    from old_rules import OldWorld
-    for w, late in ((world(), 0.0), (OldWorld(world().settings), 0.18)):
-        k, m = look(w), still(w)
-        m.hp, m.hp_max = 1, 3
-        star(w, m)
-        seen = []
-        for t in (0.0, 0.17, 0.19):
-            k.eye.run(t)
-            k.take()
-            a = k.pictures[-1][2][0]
-            seen.append((a.state, a.seen, a.hp))
-        hit, dying = ("hit", True, pytest.approx(1 / 3)), ("dying", False, 0.0 if late else None)      # (the game's meter shows no step of the cast that kills)
-        assert m.phase == 6 and seen == ([hit, hit, dying] if late else [dying] * 3)
+def test_a_death_is_told_when_the_mob_falls():
+    """It falls at the second star (docs/game_rules.md F2); the game's meter shows no step of the cast that kills."""
+    w = world()
+    k, m = look(w), still(w)
+    m.hp, m.hp_max = 1, 3
+    star(w, m)
+    for t in (0.0, 0.17, 0.19):
+        k.eye.run(t)
+        k.take()
+        a = k.pictures[-1][2][0]
+        assert m.phase == 6 and (a.state, a.seen, a.hp) == ("dying", False, None), t
 
 
 def test_a_mobs_hp_is_what_its_meter_shows_not_what_each_star_leaves():
