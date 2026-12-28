@@ -549,16 +549,20 @@ class Utility:
     touch_land_px: float = 30.0     # ... a jump-shot's landing this near a body or nearer is a touch: the harm's edge on the user's recordings
                                     # (hit in 26 of 74 under it, 0 of 50 at 30-60 px)
     touch_slow: float = 15.0        # px/s: a mob slower than this stands
-    touch_star: bool = False        # THE SWITCH of MV-4d a, NOT KEPT (40 simulated pairs: no fewer touches beyond chance): the mob a shot is for is walked on only until our star is there - the first one in the
+    touch_star: bool = True         # THE SWITCH of MV-4d a (kept with `turn_sorts` and `touch_times` 2, not by itself): the mob a shot is for is walked on only until our star is there - the first one in the
                                     # air at it, else this shot's own -: it stops it (off: as every other mob, `touch_ahead_s`)
-    touch_times: float = 1.0        # THE SWITCH of MV-4d a's price: a touch costs this x the style's `touch_s` where a shot, a step or an
+    touch_times: float = 2.0        # THE SWITCH of MV-4d a's price: a touch costs this x the style's `touch_s` where a shot, a step or an
                                     # approach is priced (not how a wait under a rope's top ends: where.py)
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
-    back_off: bool = False          # THE SWITCH of MV-4d c, BUILT AND NOT JUDGED (the loop ended before it): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
+    back_off: bool = False          # THE SWITCH of MV-4d c, NOT KEPT (EXP -4.9 %, more touches): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
                                     # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)
-    turn_sorts: bool = False        # THE SWITCH of MV-4d d, BUILT AND NOT JUDGED (the loop ended before it): a turn tap held through the jump (it hops) and one let go before it are two sorts: one is
+    safe_time: bool = True          # THE SWITCH of MV-4d e: after a hit nothing can touch us for `safe_s`: until then the step away may go through a mob,
+                                    # either way, and only where it ends counts (combat.py, THE SAFE TIME)
+    safe_s: float = 1.5             # ... docs/game_rules.md B3 (sim-build's): the gaps between two touches pile up at 1.50-1.55 s
+    hurt_seen_s: float = 0.42       # ... our HP on the HUD falls this long after the touch (12 hits; 0.30-0.53)
+    turn_sorts: bool = True         # THE SWITCH of MV-4d d (kept with `touch_star` and `touch_times` 2, not by itself): a turn tap held through the jump (it hops) and one let go before it are two sorts: one is
                                     # chosen, foretold and named to the Motor (off: seven taps by their lead, whichever sort each is)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
