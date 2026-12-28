@@ -5,6 +5,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from neuro.sim import events as E
@@ -138,6 +139,15 @@ def test_floor_changes_visits_and_the_kills_in_them():
     q = figures(ev, looks=seen, keys=PLAY + [(float(t), "right", d) for t in range(0, 60, 4) for d in (True, False)])
     assert (q["floor changes a minute"], q["changes between long floors a minute"], q["kills a visit of a long floor"]) == (2.0, 2.0, 1.0)      # (the second kill: of the floor its key was pressed on)
     assert q["length of such a visit, s"] == pytest.approx(20.0, abs=0.1)
+
+
+def test_a_walk_from_one_node_to_the_next_of_a_joined_floor_is_no_change():
+    """The Murky Swamp II: 47 and 83 are one floor. (Until 2026-12-28 each node was a floor of its own here, and tools/brain/sim_exam.py had it right.)"""
+    of, g = M.grounds(10003111), np.arange(0, 6, 0.05)
+    assert of[47] == of[83] != of[43]
+    node = np.where(g < 2, 47, np.where(g < 4, 83, 43))
+    v = M.visits(g, np.full(len(g), "s"), [of[int(n)] for n in node])
+    assert [k.id for k, _, _ in v] == [of[47].id, of[43].id] and M.floors(v, [], 1.0)["floor changes a minute"] == 1.0
 
 
 def test_the_last_kill_already_walking_and_still_there():

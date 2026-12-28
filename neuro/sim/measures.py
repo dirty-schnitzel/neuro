@@ -269,7 +269,7 @@ def visits(g, place, gd) -> list:
         k = gd[i]
         if k is None:
             continue
-        if seq and seq[-1][0] is k:
+        if seq and seq[-1][0] == k:
             seq[-1][2] = g[i]
         else:
             seq.append([k, g[i], g[i]])
@@ -277,7 +277,7 @@ def visits(g, place, gd) -> list:
     for k, a, b in seq:
         if b - a < VISIT_S - 1e-9:
             continue
-        if out and out[-1][0] is k:
+        if out and out[-1][0] == k:
             out[-1][2] = b
         else:
             out.append([k, a, b])
@@ -291,7 +291,7 @@ def floors(vis, kills_at, minutes: float) -> dict:
         kv[max(0, bisect.bisect_right(starts, t) - 1)] += 1
     for j, (k, a, b) in enumerate(vis):
         if k.long:
-            if long and long[-1][0] is k:
+            if long and long[-1][0] == k:
                 long[-1][2], long[-1][3] = b, long[-1][3] + kv[j]
             else:
                 long.append([k, a, b, kv[j]])
