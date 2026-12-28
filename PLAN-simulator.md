@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 10:10
-- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING RUNS since 2026-12-28 08:10, parts 1 and 2 of 4 done, nothing felt wrong; part 3, the 15 minutes, is next ("The sitting")
+- **Updated:** 2026-12-28 10:29
+- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); **THE VALIDITY GATE IS MET, every row** (the user's own 15 minutes +6.1 %, 2026-12-28); the sitting: parts 1 to 3 of 4 done, part 4 (menu, experiment, video) runs ("The sitting")
 - **Running:** nobody
-- **Waiting on the user:** 1. the sitting, about 45 minutes at this PC (`docs/plans/simulator/manager-handover.md`, 4)
+- **Waiting on the user:** 1. the word that the simulator's EXP and kills count in the other plans (PLAN-movement's M1, PLAN-utility's rule 9): recommended yes, but never for marked floors of a big map or where other players hunt 2. the sitting's part 4
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
 - **Needs:** the user at this PC once, about 45 minutes, while MV-4d computes nothing here; never the game
 - **Next:** what feels wrong in the sitting as one repair step; step 11 (Opus, high; "Session prompts") when PLAN-movement's MV-5 is closed
@@ -550,6 +550,10 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 
 - **2. Look and feel: NOTHING FELT WRONG** (the user: "I couldn't tell the difference, I also played murky swamp side by side with the game and all of my observations were wrong"; "the simulator is in a state where my observations are not accurate enough to tell the difference"). Played today: Ant Tunnel IV,
   Beeperz, 10 min 17 s, 222 kills, no error in the log; Henesys was not played. No repair step comes from this part. From here on the feel finds no more faults: only counts beside recordings do ("7e", "Still different").
+
+- **3. The user's own 15 minutes on The Murky Swamp II: MET, the gate's last row** (`play\20261228_101102_Beeperz_10003111.jsonl`; the exam's `reports\20261228_102843_aa27883f`). 16.6 min, all of it play, no setting changed, no death: **58,474 EXP an hour, +6.1 % of 55,124** (15 % allowed; written before the play: 46,900 to 63,400).
+  The user: "flawless as the rest, exactly like the game". By parts, today | K3 | CF: kills an hour of play 1,211 | 1,198 | 1,058; casts a kill 2.23 | 2.27 | 2.34; contacts a minute 3.67 | 4.38 | 2.61; hits a minute 2.23 | 3.00 | 1.82; hits a kill 0.110 | 0.150 | 0.103. EXP an hour by five minutes: 57,744, 59,592, 57,996.
+  One play of 16.6 minutes: that it falls on K3 to the digit is chance.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
