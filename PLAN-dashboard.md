@@ -1001,7 +1001,7 @@ G11.2 MET (48 of 48 spliced losses back, 0.00 / 0.03 / 1.00 s min / p50 / max; b
 frames with the hole off the window (51 in a drag, 7 below). Found, not fixed: the quickslot panel collapsed or expanded is taken for a moved
 window (the hole 20 px off for 0.75 s).
 
-### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f, d766ddd; pushed); G5.2, G5.4, G5.5, G5.6 MET; G5.3 missed live (0.197 ms p99), for the user's word
+### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f, d766ddd; pushed); G5.2, G5.4, G5.5, G5.6 MET; G5.3 missed live (0.197 ms p99), accepted as measured by the user ("accept G5.3 as measured", 2026-12-28)
 Base: `movement-build` b69b2ba merged in (e316fec, no conflict). Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step5c\`
 (`base\`, `new\`, `same.txt` G5.6; `g52.json`; `delay_1\`, `delay_2\` + their `.txt` G5.5's two runs; `suite\`). Tool, its docstring
 the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
@@ -1053,7 +1053,7 @@ the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
   its recording `maps\Line 1 Area 1 (10003061)\2026-12-28_1916_ui-recording_bot_1m05s_s00`; the dashboard's `live_measure.json`,
   638 s):** the user: "overall pretty good tracking is accurate and fast". **G5.4 MET:** a look's frame -> its boxes on the screen
   34.8 / 52.4 / 145 ms (p50 / p99 / max, 12,338 looks); the dashboard 9.2 % of one core. **G5.2 MET on the live list** (replayed
-  with its recording, 3-58 s): 200 of 200 looks equal, 0 of 4,378 points wrong. **G5.3 MISSED live:** `parts.draw` 0.045 / 0.197 /
+  with its recording, 3-58 s): 200 of 200 looks equal, 0 of 4,378 points wrong. **G5.3 MISSED live, accepted as measured (the user, 2026-12-28):** `parts.draw` 0.045 / 0.197 /
   0.577 ms (<= 0.10 at p99; offline on the Neuralz hunt 0.014 / 0.042); 58 of 1,891 looks over 0.1 ms, with no more mobs than the
   others (3.8 against 3.7); the same look's `publish` 0.066 / 0.145 (G6b.5's live: 0.061 at p99) - the tail of a process with the
   card reader's and the Motor's threads, by wall clock. The record +3.3 %.
