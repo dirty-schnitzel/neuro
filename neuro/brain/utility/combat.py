@@ -91,6 +91,10 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
               two live hunts came down over 30 px from it. So the seven are taken of each sort; the sort with a tap that ends on
               the fewest surviving mobs is chosen - as good: the user's usual one, held -, foretold, and named to the Motor by
               the key's up as well
+      A HOP FROM A STAND OR A TURN (`_go_off`; PLAN-movement MV-4d; config `hop_real`): a moving jump-shot whose side's walk key is not down yet
+              presses it the hands' lead (about 0.1 s) before the jump key. Its take-off and its speed are the turn tap's physics
+              with the key kept down: a walk the other way is slid out first, then the push, then the kick. Foretold at the
+              full walk speed it came down 45 and 54 px (p50) short on two live hunts, after a walk the other way
       target  = the nearest seen live mob of that box
       gain    = the chance it lands (value.chance: the style's margins at the band's far end and at its upper and
                 lower edges - how deep the target's body is inside it) x the cast's worth - the
@@ -817,6 +821,26 @@ class Combat(Goal):
             lead = None
         return Tap(lead, s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end)
 
+    def _slide(self, s, side: int, g: dict) -> float:
+        """Our speed toward `side` when a walk key for it goes down, px/s (<= 0): a walk key AWAY from it that is down is let go first, and the new one goes
+        down the hands' reaction later - the walk drag slows us until then; else from rest."""
+        if s.walk != -side or s.place != "stand" or s.now < s.free_at:
+            return 0.0
+        react = max(0.0, g["react"] - s.period / 2)
+        return min(0.0, SLIDE * round((max(-(s.f.walk_speed or 0.0), s.vx * side) + (s.f.drag or 0.0) * react) / SLIDE))
+
+    def _go_off(self, s, side: int, g: dict) -> tuple | None:
+        """(where a moving jump-shot to that side takes off, how fast, px/s) by the module's text, A HOP FROM A STAND OR A TURN; None: its key is down already."""
+        f = s.f
+        if not self.cfg.hop_real or s.walk == side or not f.walk_speed or not f.walk_force or not g["lead"]:
+            return None
+        cap = g["stand"] if s.now < s.free_at else INF
+        key = ("go", g["lead"], f.walk_speed, f.walk_force, f.drag, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), self._slide(s, side, g))
+        got = self._taps.get(key)
+        if got is None:
+            got = self._taps[key] = hop_of(key[-1], g["lead"], INF, f, cap)
+        return s.x_cast + side * got[0], got[1]
+
     def _near(self, s) -> np.ndarray:
         """The live mobs that a shot from here, a hop or a turn tap away could reach sideways."""
         return s.mob_ok & (np.abs(s.mob_x - s.x) <= s.f.reach + s.mob_half + 2 * (s.f.walk_speed or 0.0))
@@ -847,7 +871,8 @@ class Combat(Goal):
             for side in (-1, 1):
                 walk = int(s.walk == (-side if shot.back else side)) if shot.back or shot.moving else 0
                 if shot.moving:
-                    x0, v0 = s.x_off.get(side, s.x_cast) + side * v * on, side * v
+                    off = self._go_off(s, side, self.gaps(f))
+                    x0, v0 = (s.x_off.get(side, s.x_cast) + side * v * on, side * v) if off is None else (off[0] + side * off[1] * on, side * off[1])
                 elif shot.back:
                     x0, v0 = s.x_cast + side * max(0.0, (s.x - s.x_cast) * side), -side * v
                 elif side == s.turn and tap is not None:
@@ -1054,7 +1079,8 @@ class Combat(Goal):
                     secs += st["turn_s"]
                 more = [(i, 1)] + ([(hit, 1)] if hit is not None else [])       # this cast, the one looked ahead over
                 turns = turn and shot.jump and not (shot.back or shot.moving)
-                end = (s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
+                off = self._go_off(s, side, g) if shot.moving else None
+                end = (off[0] + side * off[1] * (f.air_s or 0.0) if off is not None else s.x_off.get(side, x) + side * hop if shot.moving else x - side * hop if shot.back else
                        (x if tap is None else tap.end) if turns else xs)
                 kind = "hold" if shot.held else "ground" if not shot.jump else "back" if shot.back else "move" if shot.moving else "stand"
                 touch = 0 if not near else self._touching(near, end, more, ends[kind], self._pad if shot.jump else 0.0,

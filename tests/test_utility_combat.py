@@ -12,7 +12,7 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility import Utility, style as style_mod
-from neuro.brain.utility.combat import Combat, hand_gaps, shots_of
+from neuro.brain.utility.combat import Combat, hand_gaps, hop_of, shots_of
 from neuro.brain.utility.situation import Look, walk_on
 from neuro.brain.utility.tiers import Keep, LetGo, Play, Tiers, Walk
 from neuro.config import Config, Humanize
@@ -762,6 +762,7 @@ def test_a_moving_jump_shots_band_holds_the_hops_own_progress_by_its_attack_key(
     attack key, so a mob we will have passed by then is no target of it (the near end); the jump-shot in place keeps
     `x_cast`."""
     c, look, f = rig()
+    c.cfg.hop_real = False                                              # (at full speed at once: what a key not down yet adds is `_go_off`'s test)
     h = hands_of(look, c)
     s = see(look, mobs=[a_mob(1, 1020.0, kind=WIDE)])                   # its centre 20 px in front, its body over us
     v, lag = f["us.walk_speed"], f["us.takeoff_lag_s"]
@@ -1616,6 +1617,41 @@ def test_which_of_the_users_lengths_is_drawn_once_a_step():
         seen.add(px)
         c.step_u = c._draw_u()
     assert len(seen) >= 3
+
+
+# ---- a moving jump-shot whose walk key is not down yet hops by the turn tap's physics (PLAN-movement MV-4d g) ----
+def going(vx, on_=True, side="left", walk=None, lead=0.08):
+    """The moving jump-shot to that side with our walk at vx, a far mob to throw at on either side."""
+    c, look, f = rig()
+    g = {**hand_gaps(None, 0.75, COMBAT), "lead": lead, "react": 0.1, "turn": {"jump": (), "ground": ()}}
+    c.gaps = look.hand_of = lambda f: g
+    c.cfg.hop_real = on_
+    k = [] if walk is None else [{"t": 0.5, "key": walk, "down": True}]
+    see(look, 0.5, [], k, vx=vx)
+    see(look, 1.0 - 1 / 30, [], vx=vx)
+    s = see(look, 1.0, [a_mob(1, 720.0), a_mob(2, 1280.0)], vx=vx)
+    return c, s, pick(c, s, f"moving jump-shot {side}")
+
+
+def test_a_moving_shot_against_our_own_walk_ends_short_of_a_whole_hop():
+    """On two live hunts it came down 45 and 54 px (p50) short of the forecast, over 30 px off in 64 and 82 %."""
+    c, s, turned = going(150.0, walk="right")
+    _, _, was = going(150.0, on_=False, walk="right")
+    assert s.walk == 1 and was.data["x_end"] < 1000.0 - 80.0
+    assert 30.0 < turned.data["x_end"] - was.data["x_end"] < 75.0
+    f, react = s.f, 0.1 - s.period / 2
+    slide = min(0.0, max(-150.0, -s.vx) + f.drag * react)
+    px, v = hop_of(5.0 * round(slide / 5.0), 0.08, math.inf, f)
+    assert turned.data["x_end"] == pytest.approx(s.x_cast - px - v * f.air_s) and turned.data["x"] > turned.data["x_end"]
+
+
+def test_from_a_stand_it_is_a_little_short_and_with_its_key_down_as_before():
+    _, _, o = going(0.0)
+    _, _, was = going(0.0, on_=False)
+    assert 0.0 < o.data["x_end"] - was.data["x_end"] < 30.0             # (its key 0.08 s before the jump: not at full speed yet)
+    _, _, o = going(150.0, side="right", walk="right")
+    _, _, was = going(150.0, on_=False, side="right", walk="right")
+    assert o.data["x_end"] == was.data["x_end"]
 
 
 # ---- the safe time after a hit (PLAN-movement MV-4d e) ----

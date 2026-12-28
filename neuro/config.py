@@ -558,7 +558,9 @@ class Utility:
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
     back_off: bool = False          # THE SWITCH of MV-4d c, NOT KEPT (EXP -4.9 %, more touches): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
                                     # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)
-    safe_time: bool = True          # THE SWITCH of MV-4d e: after a hit nothing can touch us for `safe_s`: until then the step away may go through a mob,
+    hop_real: bool = True           # THE SWITCH of MV-4d g: a moving jump-shot whose walk key goes down for it takes off as fast as that key makes us
+                                    # by then, our walk the other way stopped first (combat.py, A HOP FROM A STAND OR A TURN; off: at full speed)
+    safe_time: bool = False         # THE SWITCH of MV-4d e, NOT KEPT (no fewer touches): after a hit nothing can touch us for `safe_s`: until then the step away may go through a mob,
                                     # either way, and only where it ends counts (combat.py, THE SAFE TIME)
     safe_s: float = 1.5             # ... docs/game_rules.md B3 (sim-build's): the gaps between two touches pile up at 1.50-1.55 s
     hurt_seen_s: float = 0.42       # ... our HP on the HUD falls this long after the touch (12 hits; 0.30-0.53)
