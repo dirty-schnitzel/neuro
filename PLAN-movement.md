@@ -476,6 +476,11 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
 **TO DECIDE (the user):** 1. (advised) the kind of shot after the CAREFUL recording: live the bot travels on 59 % of its jump-shots, careful play on 38 %, and toward a living mob 90-160 px ahead 37 against 14 %; it is fitted on K1 and K3 now, a change of the style, and it may miss the open loop's 0.12 on K3.
 2. the touches outside Combat's shots: ropes and landings from another floor, about a quarter of all; this step's prompt leaves them out. 3. close the step.
 
+**DECIDED (the user, 2026-12-28: "Go with 1"): the kind of shot after the careful recording.** Two styles, both named before any run (`tools/brain/mv4d_careful.py`), judged on seeds 41-80 against f, where f was not chosen:
+- h1: `shot_habit.py`'s fit with CF in the place of K3. Open loop, its map left out: K3 0.064, K4 0.064, N5 0.043 (0.12 allowed).
+- h2: today's habit with a moving jump-shot rarer by 0.62 in log odds, CF's own share: K3 0.093, **K4 0.140: over the gate**, so kept only on the user's word; it shows what the direction can give at most.
+- A correction to the reason given for option 1: in the user's own situations the formula hops 33 % against their 26 (CF); the rest of "59 against 38 %" is the bot being on the move more often before the shot.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
