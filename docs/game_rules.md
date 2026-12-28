@@ -185,7 +185,14 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   throw goes to the side he faces when its key goes down. So a new walk key alone in force for e ms before the throw turns it in e of 30 cases under 30 ms (foretold 29.8 of the casts under 30 ms, seen 35)
   and always from 30 ms on (292 of 293); pressed after the throw's key 0 of 29; both down in the air, 8 to 60 ms, 0 of 17; the old key let go while the new one is held counts from the release (211 of 223
   in the air, 16 of 18 on the ground); pressed inside a swing it counts from the swing's end (19 of 21). A4's backward throws agree: the user lets the old key go 7 to 68 ms before the throw.
-  **NOT SEEN, and played by the same rule:** both walk keys down on the ground, or longer than 60 ms; a held attack key's next cast after the walk key changed. The simulator: `neuro/sim/world.py` `_face`.
+  The simulator: `neuro/sim/world.py` `_face`; what the bot believes of itself: `neuro/facing.py`.
+- **Both walk keys down, longer and on the ground too: the same rule - measured** (2026-12-28; 20 recordings, 9 of them the bot's hunts; the side read off every picture by a reader right on 2,543 of 2,574
+  pictures it had not learned from; `work\movement-plan\facing\`): **he keeps the side he had for as long as both are down** - 150 stretches of 53 to 420 ms, on the ground 71 (median 113 ms), in the air 79:
+  486 of 496 pictures, every stretch but one wholly, but for single pictures at its ends; that one had been alone with the old key for 20 ms only and never turned to it. Held 1.0 s on the ground, 5 of 5
+  (`both_1s_ground.png`; he stands still: PLAN-motor P7). **He turns when the first key is let go**, as soon as a key pressed alone would turn him: 118 of 118 readable, the median within 2 ms of that, 8 of 10 within 18.
+  **A key tapped while the other is held turns nobody:** 20 of 20 taps of 8 to 121 ms, 449 of 449 pictures, and the walk goes on at its speed. By "the last arrow pressed" the side is wrong afterwards in 16 of those 20.
+  **NOT SEEN:** a held attack key's next cast after the walk key changed (380 held casts of the user, never another side down alone at the swing's end; played by the same rule). A rope may keep the side like a
+  swing: he left one over its top, both keys down, not to the side of the key held alone on it (1 case).
 - RU: nothing beyond A1's drag. Ours: `tests/old_sim.py:128-130` lands with speed 0 - **differs** (the source keeps
   the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
 
