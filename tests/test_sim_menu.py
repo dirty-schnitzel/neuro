@@ -330,6 +330,16 @@ def a_result(m, whole=True):
     (d / "runs.jsonl").write_text("".join(json.dumps(q) + "\n" for q in rows), encoding="utf-8")
 
 
+def test_why_an_experiment_ended_is_read_to_its_last_word(m):
+    """A row is cut at its end: what is to be done stands there."""
+    from neuro.sim.app.lab import Going
+    why = "The experiment 'x' cannot go on: " + "a file that a run is made of was changed since. " * 4 + "Give this one another --name"
+    m.lab._going = Going("x", 1, 2, 3.0, None, "", True, why)
+    m.go("experiment")
+    said = [r.text for r in m.rows() if r.kind == "note"]
+    assert " ".join(said) == why and max(map(len, said)) <= 84
+
+
 def test_a_result_is_shown_exported_and_its_settings_taken(m):
     m.go("results")
     assert "No experiment" in m.rows()[0].text

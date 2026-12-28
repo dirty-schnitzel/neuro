@@ -108,6 +108,25 @@ def test_one_that_is_stopped_goes_on_where_it_was(tmp_path):
     assert not q.fault and q.done == 4 and lab.read("one").whole and len({x["seed"] for x in lab.read("one").rows}) == 4
 
 
+def test_one_whose_code_was_changed_since_does_not_go_on_and_says_so(tmp_path, monkeypatch):
+    """Of the same commit, and the runs that are there stay."""
+    if X.live_hunt():
+        pytest.skip("a live hunt is on")
+    lab = Lab(tmp_path / "work" / "sim")
+    d = lab.root / "one"
+    d.mkdir(parents=True)
+    setting().save(d / "setting.json")
+    (d / "asked.json").write_text(json.dumps({"files": ["setting.json"], "seeds": [1, 2], "workers": 1, "beside": False, "keep": False}), encoding="utf-8")
+    monkeypatch.setattr(X, "play", lambda jobs, done, *a, **k: done("setting", {"seed": 1, "error": None}))
+    X.experiment({"setting": Settings.load(d / "setting.json")}, [1, 2], d, look=lambda: None)
+    q = json.loads((d / "result.json").read_text(encoding="utf-8"))
+    (d / "result.json").write_text(json.dumps({**q, "code": "another"}), encoding="utf-8")
+    was = files(d)
+    assert lab.go_on("one") is None
+    g = wait(lab)
+    assert g.over and g.done == 1 and "without a commit" in g.fault and "another --name" in g.fault and files(d) == was
+
+
 def test_what_the_command_refuses_is_said_and_nothing_stays(tmp_path):
     lab = Lab(tmp_path / "work" / "sim")
     s = setting()

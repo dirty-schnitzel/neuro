@@ -14,6 +14,7 @@ import pytest
 from neuro.sim import exam as X
 from neuro.sim import experiment
 from neuro.sim import hunt as H
+from neuro.sim import run
 from neuro.sim.settings import Settings, fills
 from neuro.sim.sheet import Sheet
 from neuro.sim.world import DYING
@@ -183,9 +184,9 @@ def test_the_fingerprint_is_the_engines_and_not_the_exams(monkeypatch, tmp_path)
     shutil.copytree(REPO / "profiles", tmp_path / "profiles", dirs_exist_ok=True)
     (tmp_path / "assets" / "mcw").mkdir()
     shutil.copy(REPO / "assets" / "mcw" / "manifest.json", tmp_path / "assets" / "mcw")
-    monkeypatch.setattr(X, "REPO", tmp_path)
-    monkeypatch.setattr(X, "ASSETS", tmp_path / "assets" / "mcw")
-    monkeypatch.setattr(X, "__file__", str(tmp_path / "neuro" / "sim" / "exam.py"))
+    monkeypatch.setattr(run, "REPO", tmp_path)
+    monkeypatch.setattr(run, "ASSETS", tmp_path / "assets" / "mcw")
+    monkeypatch.setattr(run, "__file__", str(tmp_path / "neuro" / "sim" / "run.py"))
     assert X.fingerprint() == was
 
     def more(p):

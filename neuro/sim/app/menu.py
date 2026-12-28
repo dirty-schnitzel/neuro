@@ -14,6 +14,7 @@ values stay as they are.
 A CHARACTER can be saved under a name (page Character; lab.py `characters`), put into the menu on any map, and be a side of an experiment. The one chosen last is in the menu at the next start."""
 import dataclasses
 import json
+import textwrap
 import time
 
 from .. import maps as M
@@ -524,7 +525,7 @@ class Menu:
             t = f"{g.done} of {g.of} runs, {_time(g.seconds)}" + (f", about {_time(g.left)} left" if g.left is not None else "")
             out += [Row("head", f"{'It runs' if not g.over else 'Ended' if g.fault else 'Done'}: {g.name}"), Row("gauge", t, share=g.done / max(1, g.of))]
             if g.said or g.fault:
-                out.append(Row("note", g.fault or g.said, warn=True))
+                out += [Row("note", t, warn=True) for t in textwrap.wrap(g.fault or g.said, 84)]
             if not g.over:
                 out.append(Row("button", "Stop it", "the runs that are done are kept", act=self.lab.stop))
             if g.done and (self.lab.root / g.name / "result.json").exists():

@@ -5,7 +5,7 @@ anybody can start it with; its result is read from its folder and shown by exper
     lab.start("name", {"A": Settings, "B": Settings}, seeds=[1, 2, 3], workers=4)      one side: `run`, two: `compare`; -> why not, or None
                                                             refused: a folder that is there already, the app's own names (OWN). A start of which nothing began takes away what it made, no more
     lab.look() -> Going | None                              the one that runs: how many of its runs are done, what it said last. Asked as often as wanted
-    lab.stop();  lab.go_on("name")                          a stopped one keeps its runs and goes on where it was
+    lab.stop();  lab.go_on("name")                          a stopped one keeps its runs and goes on where it was; with other code than its runs were made with the command refuses (look().fault)
     lab.all() -> [Entry];  lab.read("name") -> Result       what lies in the folder, also the command line's
     lab.keep("name", Settings);  lab.kept() -> [names];  lab.of("name") -> Settings       settings under a name: setups\\<name>.json, which the command line reads as well
     lab.keep_character("name", Character);  lab.characters() -> [names];  lab.character("name") -> Character      a character alone, for any map: characters\\<name>.json

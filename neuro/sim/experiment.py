@@ -9,7 +9,8 @@ FILE       what neuro/sim/settings.py saves: settings.json of a run's folder, or
 WORKERS    at most 4 processes, at idle priority. BESIDE A LIVE HUNT (neuro play, serve, run, record, watch) NONE: with one on nothing starts; one that begins later makes the workers wait
            after the run they are at. --beside-a-hunt: go on with at most 2.
 RESULTS    <corpus>\\work\\sim\\<name>\\: result.json (the settings, the engine's commit, what is not the real game's), runs.jsonl (a line a run, with its digest), table.csv, table.png; --keep: each
-           run's folder too (runs\\<setting>_<seed>), as tools/brain/sim_exam.py reads one. The same command with the same --name goes on where it stopped.
+           run's folder too (runs\\<setting>_<seed>), as tools/brain/sim_exam.py reads one. The same command with the same --name goes on where it stopped, but only with the code its runs were
+           made with (its commit and run.py's `code`, both in result.json): after a commit, or a change of a file that a run is made of, it needs another --name.
 
 HOW TWO SETTINGS ARE COMPARED: seed by seed, B less A (the seeds are the same: whatever luck they share falls out), Student's 95 % interval of the mean difference. With some thirty figures in a table
 one or two miss 0 by luck alone, so a row is called DIFFERENT only when it still is with all of them asked at once (Holm, 5 % for the whole table). The runs needed: for that difference to show
@@ -30,7 +31,7 @@ import numpy as np
 
 from ..config import corpus_root
 from . import measures as M
-from .run import MARK, Run, Unknown, commit
+from .run import MARK, Run, Unknown, code, commit
 from .settings import Settings, Wrong
 from .world import World, map_of
 
@@ -63,10 +64,13 @@ def one(settings: Settings, folder=None) -> dict:
 
 
 def work() -> None:
-    """A worker: a job a line in, a row a line out, until there are no more."""
+    """A worker: a job a line in, a row a line out, until there are no more. Each row tells the code it was made with: read after the first run, when all of it is loaded."""
+    loaded = None
     for line in sys.stdin:
         job = json.loads(line)
-        print("ROW", json.dumps(one(Settings.from_dict(job["settings"]), job["folder"]), default=float), flush=True)
+        row = one(Settings.from_dict(job["settings"]), job["folder"])
+        loaded = loaded or code()
+        print("ROW", json.dumps({**row, "code": loaded}, default=float), flush=True)
 
 
 # ---- the guard --------------------------------------------------------------------------------------------------------------
@@ -122,9 +126,16 @@ class Gate:
 
 
 # ---- many -------------------------------------------------------------------------------------------------------------------
-def play(jobs: list, done, workers: int = WORKERS, beside: bool = False, look=live_hunt, say=print) -> None:
-    """jobs: [(name, Settings, folder or None)]; `done(name, row)` as each comes, in no order."""
-    pool([(name, f"{name}, seed {s.seed}", {"settings": s.to_dict(), "folder": None if folder is None else str(folder)}) for name, s, folder in jobs], done, "neuro.sim.experiment", None,
+def play(jobs: list, done, workers: int = WORKERS, beside: bool = False, look=live_hunt, say=print, made: str | None = None) -> None:
+    """jobs: [(name, Settings, folder or None)]; `done(name, row)` as each comes, in no order. `made`: the code they are asked of (run.py's `code`); a row of a worker that loaded another, because a
+    file was changed before it began, is not taken, and it ends there."""
+    def told(name: str, row: dict) -> None:
+        its = row.pop("code", None)
+        if made is not None and its != made:
+            raise Wrong("A file that a run is made of was changed after this experiment began, and a worker that started later has loaded it. The runs made before are kept and go on only with the "
+                        "code as it was; for an experiment with today's give another --name")
+        done(name, row)
+    pool([(name, f"{name}, seed {s.seed}", {"settings": s.to_dict(), "folder": None if folder is None else str(folder)}) for name, s, folder in jobs], told, "neuro.sim.experiment", None,
          workers, beside, look, say)
 
 
@@ -367,13 +378,24 @@ def fit(s: Settings) -> None:
     Options.of(s.player.options).config()
 
 
+def _goes_on(old: dict, now: str) -> None:
+    """More runs beside those `old` has, of the same commit: only of the same code. One of before 2026-12-28 holds none: a clean commit says what it was, any other state is not known any more."""
+    if old.get("code") is not None:
+        if old["code"] != now:
+            raise Wrong(f"The experiment {old['name']!r} cannot go on: a file that a run is made of was changed since, without a commit, and runs of two engines in one table compare nothing. "
+                        "Its runs stay as they are; give this one another --name")
+    elif old["engine"] is None or old["engine"].endswith("-dirty"):
+        raise Wrong(f"The experiment {old['name']!r} cannot go on: its runs were made with {'changes that are in no commit' if old['engine'] else 'the code of no known commit'}, and whether today's code is "
+                    "the same cannot be known. Its runs stay as they are; give this one another --name")
+
+
 def experiment(settings: dict, seeds: list, folder: Path, workers: int = WORKERS, beside: bool = False, keep: bool = False, look=live_hunt, say=print) -> tuple:
     """settings: {name: Settings}, one or two; -> (the result, its rows). What the folder holds already of the same experiment is not run again."""
     for s in settings.values():
         fit(s)
-    result = {"name": folder.name, "simulated": True, "settings": {k: {**s.to_dict(), "engine": commit()} for k, s in settings.items()}, "engine": commit(),
+    result = {"name": folder.name, "simulated": True, "settings": {k: {**s.to_dict(), "engine": commit()} for k, s in settings.items()}, "engine": commit(), "code": code(),
               "changed": {k: s.changed() for k, s in settings.items()}, "seeds": seeds, "apart": apart(*settings.values()) if len(settings) == 2 else None}
-    rows, there, log = [], folder / "result.json", folder / "runs.jsonl"
+    rows, there, log, old = [], folder / "result.json", folder / "runs.jsonl", None
     if there.exists():
         old = json.loads(there.read_text(encoding="utf-8"))
         if (old["settings"], old["engine"]) != (json.loads(json.dumps(result["settings"])), result["engine"]):
@@ -382,6 +404,11 @@ def experiment(settings: dict, seeds: list, folder: Path, workers: int = WORKERS
     folder.mkdir(parents=True, exist_ok=True)
     have = {(r["setting"], r["seed"]) for r in rows}
     jobs = [(k, Settings.from_dict({**s.to_dict(), "seed": n}), folder / "runs" / f"{k}_{n}" if keep else None) for n in seeds for k, s in settings.items() if (k, n) not in have]
+    if old is not None:
+        if jobs:
+            _goes_on(old, result["code"])
+        else:
+            result["code"] = old.get("code")            # (nothing is run: what it is told of is the code it was made with, or that nobody knows it)
     if not there.exists():
         Gate(1, beside, look, say).start()              # (nothing is written when nothing may start)
         there.write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8", newline="\n")
@@ -394,7 +421,7 @@ def experiment(settings: dict, seeds: list, folder: Path, workers: int = WORKERS
         k = len(rows) - len(have)
         if n > 4 and (k % max(1, n // 10) == 0 or k == n):
             say(f"{k} of {n} runs, {time.time() - t0:.0f} s")
-    play(jobs, done, workers, beside, look, say)
+    play(jobs, done, workers, beside, look, say, result["code"])
     order = list(settings)
     return result, sorted(rows, key=lambda r: (r["seed"], order.index(r["setting"])))
 

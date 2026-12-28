@@ -2,6 +2,7 @@
 import csv
 import json
 import random
+import shutil
 import subprocess
 import sys
 import threading
@@ -11,6 +12,7 @@ import pytest
 
 from neuro.sim import experiment as X
 from neuro.sim import measures as M
+from neuro.sim import run
 from neuro.sim.settings import Character, Factors, Mobs, Player, Settings
 from test_sim_brain import SENDERS, loaded
 
@@ -24,6 +26,10 @@ def quiet():
 
 def settings(seconds=6.0, **kw) -> Settings:
     return Settings(HG2, Character("Neuralz"), **{**dict(fill=13, seconds=seconds, player=Player("brain", {})), **kw})
+
+
+def files(d: Path) -> dict:
+    return {str(p.relative_to(d)): p.read_bytes() for p in d.rglob("*") if p.is_file()}
 
 
 def rows(n: int, shift=0.0, noise=1.0, setting="A", seed=0, kills=100.0) -> list:
@@ -174,6 +180,85 @@ def test_two_settings_are_run_on_the_same_seeds_and_go_on_where_they_stopped(tmp
     assert [q["digest"] for q in again] == [q["digest"] for q in v] and log.read_text(encoding="utf-8").splitlines()[:3] == kept[:3]
     with pytest.raises(X.Wrong, match="another experiment"):
         X.experiment({"A": settings(), "B": settings()}, [3, 4], tmp_path / "x", look=quiet)
+
+
+def nobody(jobs, done, *a, **k):
+    """In the workers' place: a run is a line."""
+    for name, s, _ in jobs:
+        done(name, {"seed": s.seed, "error": None})
+
+
+@pytest.fixture
+def tree(tmp_path, monkeypatch):
+    """The files a run is made of in a folder of the test's own, in the state of a commit and uncommitted changes; the runs are none."""
+    to = tmp_path / "repo"
+    for part in ("neuro", "styles", "profiles"):
+        shutil.copytree(REPO / part, to / part, ignore=shutil.ignore_patterns("__pycache__"))
+    (to / "assets" / "mcw").mkdir(parents=True)
+    shutil.copy(REPO / "assets" / "mcw" / "manifest.json", to / "assets" / "mcw")
+    for k, v in (("REPO", to), ("ASSETS", to / "assets" / "mcw"), ("__file__", str(to / "neuro" / "sim" / "run.py"))):
+        monkeypatch.setattr(run, k, v, raising=False)
+    monkeypatch.setattr(X, "commit", lambda: "abc-dirty")
+    monkeypatch.setattr(X, "play", nobody)
+    return to
+
+
+def more(p):
+    with open(p, "ab") as f:
+        f.write(b"\n")
+
+
+@pytest.mark.parametrize("file", ["neuro/sim/rules.py", "neuro/sim/data/mob_legs.json", "neuro/brain/utility/combat.py", "neuro/config.py", "neuro/runtime/door.py", "neuro/nav/body.py", "styles/user.brain.json",
+                                  "profiles/Neuralz.toml", "profiles/New one.toml", "neuro/brain/utility/new.py"])
+def test_an_experiment_goes_on_only_with_the_code_its_runs_were_made_with(tree, tmp_path, file):
+    """A file changed, or a new one, without a commit: the commit's name stays the same."""
+    d, go = tmp_path / "x", lambda n: X.experiment({"A": settings()}, list(range(1, n + 1)), tmp_path / "x", look=quiet)             # noqa: E731
+    go(2)
+    assert [r["seed"] for r in go(3)[1]] == [1, 2, 3]                                                   # (nothing changed: on)
+    was = files(d)
+    more(tree / file)
+    with pytest.raises(X.Wrong, match="without a commit.*another --name"):
+        go(4)
+    assert files(d) == was
+    assert [r["seed"] for r in go(3)[1]] == [1, 2, 3] and files(d) == was                               # (nothing is missing: it is told as before)
+
+
+def test_what_makes_no_run_stops_no_experiment(tree, tmp_path):
+    go = lambda n: X.experiment({"A": settings()}, list(range(1, n + 1)), tmp_path / "x", look=quiet)                                # noqa: E731
+    go(2)
+    for p in ("neuro/sim/app/menu.py", "neuro/sim/draw/chart.py", "neuro/sim/exam.py", "neuro/perception/hud.py", "neuro/sim/world.py~"):
+        more(tree / p)
+    p = tree / "neuro/sim/world.py"
+    p.write_bytes(p.read_bytes().replace(b"\n", b"\r\n"))
+    assert len(go(3)[1]) == 3
+
+
+@pytest.mark.parametrize("engine, on", [("abc", True), ("abc-dirty", False), (None, False)])
+def test_an_older_experiment_goes_on_only_when_its_commit_says_what_it_was(tree, tmp_path, monkeypatch, engine, on):
+    """Its result.json tells no code. Of a clean commit it is that commit's; with uncommitted changes, or with no commit known, nobody can say. A whole one is told as ever."""
+    monkeypatch.setattr(X, "commit", lambda: engine)
+    d, go = tmp_path / "x", lambda n: X.experiment({"A": settings()}, list(range(1, n + 1)), tmp_path / "x", look=quiet)             # noqa: E731
+    go(2)
+    q = json.loads((d / "result.json").read_text(encoding="utf-8"))
+    q.pop("code", None)
+    (d / "result.json").write_text(json.dumps(q), encoding="utf-8")
+    was = files(d)
+    r, v = go(2)
+    assert len(v) == 2 and files(d) == was and r.get("code") is None                                    # (and nothing is said of its code that nobody knows)
+    if on:
+        assert len(go(3)[1]) == 3
+    else:
+        with pytest.raises(X.Wrong, match="cannot be known.*another --name"):
+            go(3)
+        assert files(d) == was
+
+
+def test_a_worker_that_loaded_other_code_ends_the_experiment_and_its_run_is_not_kept(tmp_path, monkeypatch):
+    """A file was changed while it ran, and this worker began after that."""
+    monkeypatch.setattr(X, "code", lambda: "the code it began with", raising=False)
+    with pytest.raises(X.Wrong, match="changed after this experiment began.*another --name"):
+        X.experiment({"A": settings()}, [1, 2], tmp_path / "x", workers=1, look=quiet)
+    assert (tmp_path / "x" / "result.json").exists() and not (tmp_path / "x" / "runs.jsonl").exists()
 
 
 def test_no_more_than_four_workers_ever(monkeypatch):
