@@ -948,8 +948,9 @@ rule; its gates."
 
 **Step 12.** "You are the executor of PLAN-dashboard.md step 12. Work in `.claude/worktrees/dashboard-build` (the plan's home).
 Read the status block, 'Decisions in force', 'Reported by the user, 2026-12-28' and step 12 with G12.1-G12.4; not the plan whole.
-First `git fetch` and merge `origin/movement-build` in (over 400 commits; the user's bot runs from there); a conflict in the
-brain or the simulator: stop and say so. Part A first, a commit of its own on top of `origin/movement-build` alone if it
+First `git fetch` and merge `origin/movement-build` in (over 400 commits; the user's bot runs from there). On 2026-12-28 the
+one conflict was an import line of `neuro/runtime/hunt_utility.py`: keep `drawing_of` and that branch's shorter `tiers` import;
+another conflict in the brain or the simulator: stop and say so. After it, step 5's G5.6 on the new base. Part A first, a commit of its own on top of `origin/movement-build` alone if it
 applies there (branch `dash-test-channel`, pushed), so that branch can take it before the rest. Then B, then C, each test first.
 Code: `neuro/dash/channel.py` (`owner`, `Taken`, the header's pid), `link.py` (`open_link`), `neuro/card/live.py`
 (`serve_card`'s start, `Panel`), `neuro/dash/app.py` (`face_reason`, `offered`, `POLLED`, `programcare`). For C measure first how
