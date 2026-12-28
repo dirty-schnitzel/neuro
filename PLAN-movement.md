@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 12:35
+- **Updated:** 2026-12-28 14:58
 - **Now:** MV-4d STOPPED at its gate: twelve comparisons, one change kept (f), about -8 % touches a kill on the Swamp, 15 needed for a live run
 - **Running:** nobody
 - **Waiting on the user:** 1. close MV-4d (advised), and f: off as the gate says, or on for MV-5 after the exam (advised) 2. confirm for this plan that the simulator's EXP counts (M1 lifted) 3. MV-5's EXP gate: Line 1 or the Swamp 4. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5 5. Beeperz's new claw, AP and SP: after MV-5 (recommended)
-- **Blocked by:** MV-5: MV-4d's close, then the merge of PLAN-simulator's step 11 (branch `sim-replace`, running), on the user's word
+- **Blocked by:** MV-4e and MV-5: MV-4d's close, then the merge of PLAN-simulator's step 11 (branch `sim-replace`, running), on the user's word
 - **Needs:** nothing now; MV-5: the card, Beeperz, the user
-- **Next:** MV-4d's end as decided; step 11's merge; MV-5 (Opus, high; "Session prompts")
+- **Next:** MV-4d's end as decided; step 11's merge; MV-4e, the hang under a rope's top (Opus, medium); MV-5 (Opus, high); "Session prompts"
 - **Touches other plans:** PLAN-simulator (step 11 replaces `tests/arena*.py`, `tests/world/`, `nav/sim.py` before MV-5; MV-4d keeps its frozen 3f59cf4a); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b, MV-4c (reports: `docs/plans/movement/`)
 <!-- /status -->
@@ -62,6 +62,7 @@
 - **The second blind test:** the user answers in the chat, a line a clip (`01 bot sure`, `02 human`, `03 bot remembered`), with a few words on what gave the bot away. Save them beside the clips and run `tools/play/clips.py score DIR ANSWERS.txt`; the result goes under Q1. MV-4's page was OK'd without it, so it now speaks to MV-5 and to what comes after.
 - **From MV-4c and PLAN-simulator, not placed (2026-12-28):** (1) `runtime/hits.py` missed 3 hits in the log, each within 1.5 s of a Claw Booster cast: count a live hunt's hits on the frames; to mend before MV-5. (2) An OPEN CHAT BOX is read as our name tag at the bottom edge: chat minimized before a hunt. (3) A climb given up half way for another place, twice in 23 minutes (Combat's choice of a place). (4) PLAN-simulator, "What it changes in other plans", lists faults of the bot it found: another mob's HP held in a stack, the false "out of stars" stop once in 36-48 hours, `hold` counted on ropes 11-16 px behind.
 - **From PLAN-simulator's manager (2026-12-28; read in PLAN-simulator.md on `sim-build` 07465755, "Decisions in force"; this plan's own rules are NOT changed yet, the user is asked):** (1) the user there: "decision: yes, EXP and kills now count in all plans, the simulator is accurate enough" - it lifts M1; crowded maps to be decided, planned and measured in the simulator, tested live later. (2) "we replace the old simulator before mv5": step 11 runs on `sim-replace`, which holds `movement-build` 3aeaed7d; what MV-4d still changes goes in by a second merge at its close; step 11 comes into `movement-build` on the user's word, after that and before MV-5. The one-floor references and the 106 hunts are measured on both engines: the numbers old beside new come from there, and MV-5 and later steps are read against the new ones.
+- **From PLAN-simulator, step 11 (2026-12-28; read there: `sim-build` b5aa4050, "Decisions in force" and "Step 11"; `docs/plans/simulator/step-11-four-points.md`).** The user there, "agreed to both": (1) **the 106 hunts on the new engine:** Neuralz' and JenkinsJob2's 12 hunts on Ant Tunnel IV move to Line 1, the limits stay (40 of 40, at most 3 misses of 66); it holds here from step 11's merge on. (2) **The hang under a rope's top is mended here before MV-5:** step MV-4e. To know besides: the Swamp's floor figures read by `neuro sim` were too high (live 5.47 and 5.18 floor changes a minute, not 6.83 and 7.15; kills a visit 5.77 and 6.83, not 3.76 and 3.94); Combat's one-floor references are recorded again there. **Not tried in MV-4d, found there:** beside a mob, "wait" is worth 0 in Combat's sums though a touch is coming, and a second step away without a cast between is never on offer (`combat.py`, `stepped`): up to 4 s on one floor, 1.6 s at most with the mover on; PLAN-simulator gives it to PLAN-utility.
 - **MV-5's EXP gate, the user's to decide (raised by PLAN-simulator's manager, 2026-12-27):** 33,358 an hour on Line 1, where the live hunt beside other players brought 29,871: it may fail because of others. The other choice: the Swamp, where few others play; the user's rates there are K3's and CF's.
 - **A long Swamp hunt of the bot, on the code of 315b5e96 with rests on (2026-12-27, 17:19 to 18:11):** `20261227_171928_card#0`, 52.3 minutes, 188,153 frames, its log `runs/card_hunt/20261227_171931_card_hunt_4`; the kept replay `work\20261227_171928_card#0\track` is NOT DONE: `carddump.py stay` was stopped at 96,000 of 188,153 frames on 2026-12-27, the PC short of memory; it has no resume and starts again from the first frame over the same folder (`--name track --self-tag profiles\Beeperz_tag.npy`; about 2 GB, 80 minutes alone, 2.4 hours beside other work); finished when the folder holds `meta.json`. For PLAN-simulator, and to be read for hits and rope waits: with MV-4c's own hunt the firmer "before" for MV-4d.
 - **Beeperz's upgrade (level 35: AP, SP, a new claw and gear; the user expects 1 blow for zombie and horny mushrooms, 2 for Ligators): the manager advised to wait until MV-5 is closed,** as MV-5 is held against recordings of today's strength; the user has not said yes or no. Then: the profile by the claw's name and the points, 15-20 minutes of the user's own play, a bot hunt on the same map with nothing refitted - a test of "no refit when the strength changes".
@@ -236,6 +237,7 @@ Every step: tests first (each seen failing on the code before it); its area's te
 | **MV-4b** | **The careful behaviours** (the user, 2026-12-27): the false "out of stars" stop; the hits the pet's potion hides; the shot's landing judged where the mob will be; the wait under a rope's top; home after a fall | "Step MV-4b", its table | high; Beeperz, The Murky Swamp II |
 | **MV-4c** | **How a rope wait ends** (the user, 2026-12-27): a leap off only for EXP that outweighs the mobs above, else on up through the body | "Step MV-4c", its table | high; Beeperz, The Murky Swamp II |
 | **MV-4d** | **Fewer hits, EXP kept** (the user, 2026-12-27), tried one at a time in the new simulator: the landing forecast's target walked on only until our star arrives, with a higher touch price; no Claw Booster beside a mob; backing off, then the shot; the turning shot "in place" | "Step MV-4d", its table | high; Beeperz, The Murky Swamp II |
+| **MV-4e** | **The hang under a rope's top** mended in the mover (found by PLAN-simulator's step 11) | "Step MV-4e", its table | medium; no live run |
 | **MV-5** | **The two hard gates on Beeperz.** No new behaviour: the runs, their reading, the report. ROAM on Line 1 <Area 1>: 60 played minutes at likeness 1, the Buff goal on, the others' kills in view logged. PLATFORM MODE on Ant Tunnel IV (the marks of Q3): 30 played minutes at likeness 1. If the EXP gate is missed: 30 minutes at likeness 0 on Line 1, to find the cause | **EXP, the run measures on both maps and the clips: the amendment, section 8** (the same-map range: REF + K1 for Line 1; K4 + M1 + M2 for Ant Tunnel IV). **Reported:** platform mode's EXP beside K4's by 5-minute block with the spawn rate seen; the one-minute windows; the 19 structure rows; a classifier of the bot against the user beside its floor (0.88 on Line 1); the keys' likeness by PLAN-motor's table | high; Beeperz |
 
 **The order with PLAN-utility's steps** (its manager's to write in): MV-1; MV-2's first session; its second with PLAN-utility's step 5 (Rest) beside it, merged here before MV-3 (the user, 2026-12-24); MV-3; MV-4; MV-4b; MV-4c; MV-4d; MV-5; then PLAN-utility's live 2b-2 and 2c, its steps 6 and 7; step 4 (Loot) last (the user, 2026-12-23).
@@ -492,6 +494,15 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
   tried, or the simulator does not show what makes that play safe. Not known which.
 **TO DECIDE (the user):** close the step (advised), and whether f stays on for MV-5: the gate says off under 15 %; it would first need the exam (seeds 1001-1040, unused), the 106 hunts, the open loop and the suite on the final switches.
 
+## Step MV-4e: the hang under a rope's top (the user, 2026-12-28, in PLAN-simulator: "agreed to both"; not begun: it waits for MV-4d's close and step 11's merge)
+We hang up to 2.5 px under the floor at a rope's top; the tracker calls feet within 3 px of a floor "standing" (`config.py`, `Track.stand_tol`); `Mover._arrive` taps a walk key and nothing moves. By how far the goal lies along the floor: to 10 px the way is "done" while we hang, 11 to 45 px it never ends, from 60 px we get off. What brings it on: up let go 1-2 px too early. Not seen live, nor in 26.7 simulated hours without the gate's own drops; all 3 misses left of the 106 hunts are it. The report: `docs/plans/simulator/step-11-four-points.md`, 4 (on `sim-build`).
+
+| What | Gate |
+|---|---|
+| tests | `tests/test_utility_mover.py::test_hung_2_px_under_a_ropes_top_he_gets_off_it` (3 goals; it comes with step 11's merge) passes and loses its expected-failure mark; the same at 1 and 2.5 px under the top; an ordinary exit at a rope's top as before; the suite |
+| the 106 hunts, new engine and new list | 40 of 40; at most 3 misses of 66, none of them this hang |
+| nothing else moves | the Swamp and Line 1, 40 pairs against the code before it: EXP and touches a kill not worse beyond chance; the brain's p50 no more than 0.02 ms over |
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
@@ -554,6 +565,16 @@ deleted. Suites in independent parts, at most 4 at once, the timing tests after 
 THE GATE: "Step MV-4d" in the plan. Then STOP: the numbers, the switches and the commands of the live run (`--character Beeperz`) for the manager and the user; the hunt's hits are counted on the frames by the run-analyst (the log missed 3 of 112). A gate missed: stop with the numbers, no workaround. Write
 the numbers under "Step MV-4d"; commit PLAN-movement.md alone. The status block and HANDOFF.md are not yours. If your context runs short, hand over after a finished change, with "Where the
 step stands" in the plan. End with the handoff skill.
+```
+```text
+Movement, step MV-4e: the hang under a rope's top (Opus, medium). START ONLY when the status block says that MV-4d is closed and PLAN-simulator's step 11 is merged into movement-build.
+Worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build, branch movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
+READ, PLAN-movement.md never whole: the status block, "Decisions in force", the stop rules, "Step MV-4e". Then docs/plans/simulator/step-11-four-points.md, 4. The code: neuro/brain/utility/mover.py (its text ON A
+ROPE and WHEN IT GOES WRONG, `_rope`, `_arrive`, `_aside`), neuro/track/us.py (`STUCK_S`).
+THE CHANGE, one: the mover gets us off the rope in that case, by what it knows itself (its own body model, a walk key that moves nothing beside a rope's top) - the smallest change that does it, with no wait added
+to an ordinary exit. The tracker and its limits are not touched (stop rule M7): if it cannot be done without them, stop and say why. The failing test is there: see it fail first.
+THE GATE: "Step MV-4e", its table. Look for `neuro play` before every long run; 4 workers at most, idle priority. No live run of its own: it is seen in MV-5's.
+Write the numbers under the step, commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours. A gate missed: stop with the numbers. End with the handoff skill.
 ```
 ```text
 Movement, step MV-5 (the two hard gates on Beeperz; Opus, high). Needs MV-4d closed. The platform hunt also
