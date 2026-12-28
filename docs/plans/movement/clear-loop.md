@@ -100,6 +100,9 @@ a mob on our own ground, on a ground not just left, or one we have hit is chosen
 - Its cost: a choice with the list open 0.79 against 0.40 ms (the Swamp), 1.26 against 0.49 (Line 1); the tick's p50 the same.
 - Left as today: a mob that comes into view behind us while we climb still turns us round; a leap off a rope may go back to the ground just left.
 
+**First test, 2026-12-29: passed.** 40 pairs, the Swamp, seeds 1-40 (`pairs_r1_swamp.txt`; the first rows computed again by the manager): **EXP 48,894 -> 50,434, +3.1 % (+-1.4)**, higher in 31 of 40; kills +4.4 % (+-1.6); touches a kill +0.2 % (+-5.5); hits a minute +4.8 % (+-5.1); pauses 2.05 -> 2.09 a minute.
+The part it aimed at moved first: mobs at arrival 2.26 -> 2.53, kills a visit 2.21 -> 2.45, seconds a kill on raised floors 3.32 -> 3.19 (-0.13 +-0.05, of it -0.09 from fuller floors). More than the 1.5 to 2.5 % foretold. The second test runs: the Swamp on seeds 201-240 and Line 1 on 1-40; a reviewer reads the code.
+
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
 **The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
 **The change, one:** the end of a step or an approach is foretold, and the shot after it handed over in time, with the change of keys drawn from the user's own (never faster); a step ends when no mob that will live is near any more.
