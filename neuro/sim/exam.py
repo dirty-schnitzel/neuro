@@ -13,7 +13,7 @@ THE PARTS, each held against the validity gate where it has a row there, three t
   whole    every live hunt of the bot against its forecast: this engine with the brain, the Motor and the tracker THE HUNT WAS PLAYED WITH, and what one knew before it (data/hunts.json has the rule).
            The forecast is written down with its settings before the hunt's folder is opened; both are read by one program (hunt.py)
 WHAT IT READS  <corpus>\\work\\sim\\exam\\tapes (tools/sim/exam_tapes.py makes them from the kept replays) and the live hunts' folders. A forecast is kept under the engine's fingerprint, so it is made
-again only when a file of the engine changed, or one that reads the figures.  -> <corpus>\\work\\sim\\exam\\reports\\<date>_<commit>\\exam.txt, exam.json
+again only when a file of the engine changed, or one that reads the figures, or the hunt's settings or commit in data/hunts.json.  -> <corpus>\\work\\sim\\exam\\reports\\<date>_<commit>\\exam.txt, exam.json
 A NEW HUNT     an entry of its own in data/hunts.json, by the rule written there and before anybody looks at what it brought: its folder, the commit it was played with, its settings. Then `whole`.
 HOW LONG       the first four parts 5 to 8 minutes with 4 workers. A forecast plays RUNS hunts (REPS times as many for a hunt of the gate), 10 to 25 s of a core each: about an hour for all of them after a
                change of a rule, nothing when none changed. The tapes 0.2 GB, the hunts' own code and its assets 0.1 GB each (exam\\trees: may be deleted).
@@ -600,27 +600,34 @@ def runs_of(q: dict) -> int:
     return RUNS * q.get("repetitions", REPS if q["gate"] else 1)
 
 
+def _same_runs(was: dict, now: dict) -> bool:
+    """Do two heads of a forecast stand for the same runs: the settings, and the commit whose brain plays them, written short or long. The texts and how many runs are asked for decide no row."""
+    a, b = was["the brain's commit"], now["the brain's commit"]
+    return was["settings"] == now["settings"] and (a.startswith(b) or b.startswith(a))
+
+
 def forecast(q: dict, a) -> dict:
-    """The forecast of a hunt by this engine: its rows, the ones there already kept."""
+    """The forecast of a hunt by this engine: its rows, the ones there already kept. Those of other settings or of another commit's brain are thrown away."""
     d = folder() / "forecasts" / f"{re.sub('[^a-z0-9]+', '_', q['name'].lower())}_{fingerprint()}"
     s = Settings.from_dict(q["settings"])
     head = {"hunt": q["name"], "folder": q["folder"], "the brain's commit": q["commit"], "why": q["why"], "settings": s.to_dict(), "changed": s.changed(), "seeds": f"1-{runs_of(q)}", "engine": commit()}
     f, kept = d / "runs.jsonl", {}
-    if f.exists() and json.loads((d / "forecast.json").read_text(encoding="utf-8"))["settings"] == head["settings"]:
+    if f.exists() and _same_runs(json.loads((d / "forecast.json").read_text(encoding="utf-8")), head):
         kept = {r["seed"]: r for r in map(json.loads, f.read_text(encoding="utf-8").splitlines())}
     todo = [i for i in range(1, runs_of(q) + 1) if i not in kept]
     if todo:
+        tree = tree_of(q["commit"])         # (first: a commit that cannot be played costs no row that is there)
         d.mkdir(parents=True, exist_ok=True)
         if not kept:
+            f.unlink(missing_ok=True)       # (before the new head is there: broken off between the two, no row of another brain stands under it)
             (d / "forecast.json").write_text(json.dumps({**head, "begun": f"{datetime.now():%Y-%m-%d %H:%M:%S}"}, indent=1), encoding="utf-8")
-            f.write_text("", encoding="utf-8")
 
         def done(name, row):
             kept[row["seed"]] = row
             with open(f, "a", encoding="utf-8") as o:
                 o.write(json.dumps(row, default=float) + "\n")
         jobs = [(q["name"], f"hunt {q['name']}, seed {i}", {"part": "hunt", "settings": {**s.to_dict(), "seed": i}}) for i in todo]
-        _pool(jobs, done, a, tree_of(q["commit"]))
+        _pool(jobs, done, a, tree)
         (d / "forecast.json").write_text(json.dumps({**head, "done": f"{datetime.now():%Y-%m-%d %H:%M:%S}", "EXP an hour, the median of each repetition": medians(q, [kept[i] for i in sorted(kept)])},
                                                     indent=1), encoding="utf-8")
     return {"head": json.loads((d / "forecast.json").read_text(encoding="utf-8")), "rows": [kept[i] for i in sorted(kept)][:runs_of(q)]}

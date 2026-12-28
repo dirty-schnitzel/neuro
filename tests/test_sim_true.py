@@ -245,6 +245,64 @@ def test_a_forecast_is_written_down_before_the_hunt_is_opened(bank, monkeypatch)
     assert seen[1] == [7, 8, 9]
 
 
+def test_a_kept_forecast_is_the_same_brains(bank, monkeypatch):
+    """Another commit in hunts.json is another brain: none of the old one's rows is told or left in the file, also of a forecast begun and not finished. The same commit written longer, or another text, is no other."""
+    asked, stop = [], []
+
+    def pool(jobs, done, a, tree=None):
+        asked.append((tree.name, [j[2]["settings"]["seed"] for j in jobs]))
+        for name, _, j in jobs:
+            done(name, {"seed": j["settings"]["seed"], **fake(1000.0), "by": tree.name})
+            if stop:
+                raise stop.pop()
+
+    def tree_of(rev):
+        if rev == "bad":
+            raise SystemExit("bad has no Door")
+        return bank / rev
+    monkeypatch.setattr(X, "_pool", pool)
+    monkeypatch.setattr(X, "tree_of", tree_of)
+    q = {**next(h for h in X.hunts()["hunts"] if h["name"] == "2"), "commit": "aaaa1111"}               # (two runs of it)
+    d = bank / "forecasts" / f"2_{X.fingerprint()}"
+
+    def whose(**other):
+        r = X.forecast({**q, **other}, OPTIONS)
+        rows = [json.loads(x) for x in (d / "runs.jsonl").read_text(encoding="utf-8").splitlines()]
+        assert rows == r["rows"] and [x["seed"] for x in rows] == [1, 2] and r["head"]["done"]
+        return r["head"]["the brain's commit"], {x["by"] for x in rows}
+    assert whose() == ("aaaa1111", {"aaaa1111"}) and len(asked) == 1
+    assert whose(why="another text", folder="another", gate=False) == whose(commit="aaaa1111" + 32 * "0") == whose(commit="aaaa111") == ("aaaa1111", {"aaaa1111"}) and len(asked) == 1
+    assert whose(commit="bbbb2222") == ("bbbb2222", {"bbbb2222"}) and asked[1:] == [("bbbb2222", [1, 2])]
+    with pytest.raises(SystemExit, match="no Door"):                                                    # (a commit that cannot be played costs no row that is there)
+        X.forecast({**q, "commit": "bad"}, OPTIONS)
+    assert whose(commit="bbbb2222") == ("bbbb2222", {"bbbb2222"}) and len(asked) == 2
+
+    stop.append(KeyboardInterrupt)                                                                      # begun by a third, broken off after a run
+    with pytest.raises(KeyboardInterrupt):
+        X.forecast({**q, "commit": "cccc3333"}, OPTIONS)
+    assert whose(commit="cccc3333") == ("cccc3333", {"cccc3333"}) and asked[-1] == ("cccc3333", [2])    # (the same goes on with it)
+    stop.append(KeyboardInterrupt)
+    with pytest.raises(KeyboardInterrupt):
+        X.forecast({**q, "commit": "dddd4444"}, OPTIONS)
+    assert whose() == ("aaaa1111", {"aaaa1111"}) and asked[-1] == ("aaaa1111", [1, 2])                  # (another begins anew)
+
+
+def test_a_forecast_broken_off_between_its_two_files_leaves_no_row_of_another(bank, monkeypatch):
+    monkeypatch.setattr(X, "tree_of", lambda rev: bank / rev)
+    monkeypatch.setattr(X, "_pool", lambda jobs, done, a, tree=None: [done(n, {"seed": j["settings"]["seed"], **fake(1000.0), "by": tree.name}) for n, _, j in jobs])
+    q = {**next(h for h in X.hunts()["hunts"] if h["name"] == "2"), "commit": "aaaa1111"}
+    X.forecast(q, OPTIONS)
+    write = Path.write_text
+
+    def cut(p, text, **k):
+        write(p, text, **k)
+        raise KeyboardInterrupt
+    with monkeypatch.context() as m, pytest.raises(KeyboardInterrupt):                                  # after the first file it writes
+        m.setattr(Path, "write_text", cut)
+        X.forecast({**q, "commit": "bbbb2222"}, OPTIONS)
+    assert {r["by"] for r in X.forecast({**q, "commit": "bbbb2222"}, OPTIONS)["rows"]} == {"bbbb2222"}
+
+
 def test_a_run_that_broke_off_is_told_and_not_counted(bank):
     q = {"gate": True}
     rows = [{"seed": 1, **fake(1000.0)}, {"seed": 2, "error": "KeyError(-6)"}, *({"seed": i, **fake(3000.0)} for i in range(3, 7))]
