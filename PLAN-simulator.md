@@ -3,15 +3,15 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 14:51
-- **Now:** step 11, the deletion of the old simulator, runs: the user agreed to both changed gates on 2026-12-28 ("Decisions in force")
-- **Running:** step 11's executor in `.claude/worktrees/sim-replace` since 2026-12-28 15:00
-- **Waiting on the user:** nothing
+- **Updated:** 2026-12-28 15:39
+- **Now:** every step is done; the old simulator is replaced in `sim-build` (13cc1676); what is left is the merges into the other branches
+- **Running:** nobody
+- **Waiting on the user:** 1. the word to merge `sim-build` into `movement-build`, at a moment its sessions name, before MV-5 (advised) 2. later the merges into `utility-build` and `dev`
 - **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** the manager reads step 11's gate and puts `sim-replace` into `sim-build`; then the merges into the other branches on the user's word (`movement-build` after MV-4d closes, before MV-5)
-- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28): PLAN-movement's M1 and PLAN-utility's rule 9 are lifted.** PLAN-movement: MV-4d keeps its frozen 3f59cf4a and its own old files; step 11 (before MV-5) takes `tests/arena*.py`, `tests/world/`, `nav/sim.py` away when it is merged there, after MV-4d closes; its references are recorded again. PLAN-utility: `nav/sim.py` -> `tests/old_sim.py`
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
+- **Next:** the merges on the user's word; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
+- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: MV-4e mends the hang under a rope's top, the 106 hunts read 40 / 40 / 39 and 63 / 63 / 63 of 66 until then; its merge takes the old files away. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
 ## Decisions in force
@@ -572,7 +572,7 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Met, all four rows;** 713 tests of the simulator green in the executor's run. The manager's own check: the files of app, film, menu, lab and setup green again; nothing under `neuro/sim` but `app/` changed; a film of side B made from a copy of the user's experiment is B's run to the last of its 1,570 events.
 - **Decided by the manager:** the saved character waits in the menu at the next start and is played from "New run" on, so that a plain start stays the real Beeperz. A saved character is his changes on top of the profile: when the profile is updated after MV-5, what was not changed in him follows it.
 
-### Step 11, the replacement: RUNS since 2026-12-28, before MV-5 on the user's word (Opus, high)
+### Step 11, the replacement: DONE 2026-12-28, before MV-5 on the user's word (`docs/plans/simulator/step-11.md`; merged into `sim-build`, 13cc1676)
 - **On a branch of its own, `sim-replace`, worktree `.claude/worktrees/sim-replace`** (the manager's decision): the user plays and runs experiments from `sim-build` meanwhile. `sim-build` takes it when its gate is met.
 - **`movement-build` is merged in at 3aeaed7d** (tried: no conflict), in the middle of MV-4d, all of whose trials but the kept one are off in the config; what MV-4d still changes comes in by a second merge when it closes.
 - **The list of 100 files is of 2026-12-26: 39 more name the old simulators now** (MV-4b to MV-4d's tools and tests, this plan's own gates). The executor looks again; a tool or test of a step that is still open (MV-4d, MV-5, PLAN-utility) is moved, never deleted.
@@ -589,6 +589,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   (2) The waits beside a mob are the bot's rules (`combat.py`): no second step away without a cast between, and a wait costs nothing in its sums though a touch is coming: for PLAN-utility. (3) `stuck` on one floor comes from the one-floor definition, which has no mover: 0 in 76 runs with it; the row is not read there.
   (4) The rope-top hang, for PLAN-movement: he hangs up to 2.5 px under the floor, the tracker calls 3 px "standing" (`config.py:255`), the mover taps a walk key and nothing moves; with a goal 11 to 45 px away it never ends. Its test is in `test_utility_mover.py`, expected to fail. Without the gate's taking the floor away it was not seen in 26.7
   simulated hours (under about 0.11 an hour).
+
+- **DONE 2026-12-28: 64 files deleted,** nothing imports them (the executor's scan of 1,372 files and the manager's own); 36 fixed runs the same to the last event and key before and after; the suite green, six files with timing tests only when run alone; speed not changed. The manager on the merged `sim-build`: 14 `test_sim_*` files green, the app opens on the
+  three maps, the user's 15 minutes read +6.1 % as before.
+- **Two results that are not clean, taken in by the manager because neither is the simulator's:** (1) the 106 hunts, three repetitions: 40 / 40 / 39 of 40 and 63 / 63 / 63 of 66, so met, met, MISSED; all 10 misses are the bot's hang under a rope's top (PLAN-movement's MV-4e). (2) One floor: "casts at nothing" 0.043 / 0.059 / 0.067 as the middle of
+  the three (0.1045), but the RHYTHM row (0.03 s) misses in 3 of 60 runs of the reference and 14 of 60 of the final state (worst 0.044; old at most 0.028), the cause not traced: PLAN-utility's, with the early jump keys and the waits.
+- **References, touches a kill on one floor, old | new:** JenkinsJob2 0.586 | **0.519**, the reference 0.161 | **0.043**, the final state 0.148 | **0.057**.
+- **The bot in `sim-build` is `movement-build`'s of 3aeaed7d now** (MV-4c, MV-4d's kept change): experiments of the bot from before the merge are not to be compared with later ones.
+- **Lost with it:** the look-by-look check that the bot is given the same as in the old simulator; `stuck` on one floor.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.

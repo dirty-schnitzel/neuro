@@ -10,7 +10,7 @@ manager needs beside it: where things stand, what to do next in order, how the w
 - **"What are we missing" is answered** (the user's own session, Opus max: `step-7-missing.md`; mine: `step-7-audit.md`, `step-7-henesys-hits.md`, `step-7-wasted-throws.md`, `step-7-close-shots.md`, `step-7-swamp-hits.md`). Hits and contacts agree on the Swamp (6.15 a minute on both sides); Henesys' lack of hits is
   most likely chance; the live bot wastes more throws (11.0 % at nobody against 7.7 %), about half of that because the simulator turned him too easily.
 - **The second round, 7e, is done; the commit to freeze for PLAN-movement's MV-4d is 3f59cf4a** and stands in the status block. Its report: `step-7e.md`; what still differs from the game is listed in the plan's entry "7e".
-- **What is left (2026-12-28): step 11, and the user's word on M1 and rule 9 (the plan's status block).** The sitting is done and the gate met in every row; the repair after it, 8b, is done. Section 3's points 1 to 3 and section 4 are history.
+- **What is left (2026-12-28, evening): only the merges of `sim-build` into the other branches, on the user's word.** Step 11 is done, the old simulator is gone from `sim-build`; sections 3 and 4 are history.
 
 ## 2. What runs
 Nothing. No subagent of the last manager's session is running; every report is filed, everything is committed and pushed.
@@ -85,4 +85,4 @@ Things they said that belong here: on Line 1 they felt the simulator misses late
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2026-12-28 10:59: the sitting done, 8b done, nothing runs. Before that, 2026-12-28 00:40: the sitting is prepared (section 4, "DONE"), not started. F: has 46 GB free. Before that, 2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs; the simulator's tests all green on that code (the manager's own run). SAFE TO CLEAR.
+2026-12-28 15:39: step 11 done and merged into `sim-build`; at most 10 Python processes at once (the user). Before that, 2026-12-28 10:59: the sitting done, 8b done, nothing runs. Before that, 2026-12-28 00:40: the sitting is prepared (section 4, "DONE"), not started. F: has 46 GB free. Before that, 2026-12-27 23:46: 7e judged and filed, 3f59cf4a named for MV-4d, no job runs; the simulator's tests all green on that code (the manager's own run). SAFE TO CLEAR.
