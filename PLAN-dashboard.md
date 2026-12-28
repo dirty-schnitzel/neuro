@@ -1122,5 +1122,6 @@ PLAN-dashboard.md step 12. Read the plan's status block and 'Decisions in force'
 - How the user wants it: short plans, one gate a step, no repeated edge-case series ("minimal but effective", 2026-12-20); the
   steps' state as a table. The plan sidebar did not open for them on 2026-12-24: show the text in chat too. The overlay found its
   first bug on its first day, before the merge (the user: "excellent").
-- The worktree `.claude/worktrees/dashboard-plan` is not used by this plan any more: deletable on the user's word. A manager of
-  this plan starts in `.claude/worktrees/dashboard-build`.
+- **The branch `dashboard-plan` is NOT to be deleted** (an earlier note said it could): `dev` does not hold its commits on the
+  manager and director skills (up to 0c9067e, "the first message shows a table of the plan's steps"). This plan does not work
+  there: a manager of it starts in `.claude/worktrees/dashboard-build`.
