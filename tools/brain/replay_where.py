@@ -239,8 +239,9 @@ def grade_one(job) -> dict:
     from neuro.perception import hud
     from neuro.runtime.hunt_utility import PLAY_H, PLAY_W
     W.ROWS = 10 ** 6                            # (the log's rows: every candidate)
-    I.register(s)
-    replay_brain.CAPS[s] = I.CARD[s]
+    if s in I.CARD:                             # (REF is no card capture: replay_brain knows it)
+        I.register(s)
+        replay_brain.CAPS[s] = I.CARD[s]
     cp = replay_brain.cap_of(s)
     cp.stay["map"] = int(cp.stay["map"])
     plain = cp.facts
