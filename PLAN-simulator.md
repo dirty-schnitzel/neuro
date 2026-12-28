@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 08:11
-- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING RUNS since 2026-12-28 08:10, part 1 of 4 met ("The sitting")
+- **Updated:** 2026-12-28 10:10
+- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING RUNS since 2026-12-28 08:10, parts 1 and 2 of 4 done, nothing felt wrong; part 3, the 15 minutes, is next ("The sitting")
 - **Running:** nobody
 - **Waiting on the user:** 1. the sitting, about 45 minutes at this PC (`docs/plans/simulator/manager-handover.md`, 4)
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
@@ -547,6 +547,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 ### The sitting, 2026-12-28 (the user: "lets start"; code 3f59cf4a, only documents since)
 - **1. The lit screen: MET.** Three times 20 s on the 160 Hz screen (the Swamp, Ant Tunnel IV, Henesys): 0 of 4,557 gaps between pictures over 25 ms (1 % allowed), 80 pictures a second, the longest gap 14.7 ms; from a key to the end of the picture that has it 9.3 / 11.7 / 9.5 ms in the middle, 15.8 at most, the
   screen's own part not in it (`...\simulator-plan\sitting\lit.json`). A first call at 08:09 measured nothing: the test program closed its own window; mended, not the simulator's fault.
+
+- **2. Look and feel: NOTHING FELT WRONG** (the user: "I couldn't tell the difference, I also played murky swamp side by side with the game and all of my observations were wrong"; "the simulator is in a state where my observations are not accurate enough to tell the difference"). Played today: Ant Tunnel IV,
+  Beeperz, 10 min 17 s, 222 kills, no error in the log; Henesys was not played. No repair step comes from this part. From here on the feel finds no more faults: only counts beside recordings do ("7e", "Still different").
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
