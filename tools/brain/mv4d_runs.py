@@ -186,7 +186,7 @@ def run(a) -> None:
         for c in a.cells:
             if seed not in have[c]:
                 s = CELLS[c]
-                jobs.append((c, f"{a.name} {c} {seed}", {**s, "player": {"name": "brain", "options": {**s["player"]["options"], "tune": tune}}, "seed": seed, "seconds": a.seconds}))
+                jobs.append((c, f"{a.name} {c} {seed}", {**s, "player": {"name": "brain", "options": {**s["player"]["options"], "tune": tune, "style": a.style}}, "seed": seed, "seconds": a.seconds}))
 
     def done(cell, row):
         with open(OUT / "runs" / f"{a.name}_{cell}.jsonl", "a", encoding="utf-8") as o:
@@ -274,6 +274,7 @@ def main() -> None:
     p.add_argument("--seconds", default=600.0, type=float)
     p.add_argument("--tune", nargs="*", default=[])
     p.add_argument("--workers", default=4, type=int)
+    p.add_argument("--style", default="user", help="styles/<name>.brain.json of the side's folder")
     p.add_argument("--all", action="store_true")
     a = p.parse_args()
     if a.what == "side":
