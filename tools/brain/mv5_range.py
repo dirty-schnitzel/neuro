@@ -64,7 +64,7 @@ def one(job) -> str:
     r.run()
     with tempfile.TemporaryDirectory(prefix="mv5_") as t:
         got = rows_of(EX.write(r, Path(t) / "hunt"))
-    (OUT / f"{arm}_{seed}.json").write_text(json.dumps({**got, "seed": seed, "kills": len(r.kills), "stop": r.stop}), encoding="utf-8")
+    (OUT / f"{arm}_{seed}.json").write_text(json.dumps({**got, "seed": seed, "kills": r.kills, "stop": r.stop and str(r.stop)}), encoding="utf-8")
     return f"{arm} {seed}: {len(got['rows'])} windows, already walking {got['exam']['A: already walking at the last kill']}, pauses {got['exam']['pauses a minute']}"
 
 
