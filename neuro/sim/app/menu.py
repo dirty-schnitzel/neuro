@@ -755,7 +755,10 @@ class Menu:
             self._sure = "forget", name
             return f"Delete {name!r}? Press Delete once more."
         self._sure = None
-        self.lab.forget(name)
+        try:
+            self.lab.forget(name)
+        except OSError as e:
+            return f"{name!r} could not be deleted: {e}"
         self.say(f"{name!r} is gone.", False)
 
     # ---- moving about ---------------------------------------------------------------------------------------------------

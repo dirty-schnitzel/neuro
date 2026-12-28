@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
@@ -137,12 +138,19 @@ def test_a_body_that_fell_out_of_the_map_is_put_back(tmp_path):
 
 
 # ---- the window -------------------------------------------------------------------------------------------------------------
+def done(w):
+    """A fault of the code ends a run and is only told: no test passes over one it did not make itself (`boom`)."""
+    fault = w.s.fault if w.s is not None else ""
+    w.close()
+    assert not fault or "no such floor" in fault
+
+
 @pytest.fixture
 def win(tmp_path):
     w = window(LINE1, "Beeperz", 3, log=tmp_path, beat=False)
     w.warn = False
     yield w
-    w.close()
+    done(w)
 
 
 def post(w, name, down, repeat=False):
@@ -567,7 +575,7 @@ def bot(tmp_path):
     w = window(HG2, "Neuralz", 6, log=tmp_path, beat=False, who="the bot")
     w.warn = False
     yield w
-    w.close()
+    done(w)
 
 
 def events(w, until):
@@ -687,6 +695,178 @@ def test_the_bot_casts_his_buffs_and_the_picture_does_not_wait_for_his_new_links
         assert w.s.bot.brain.combat.where.ways.net.motion.walk == pytest.approx(w.s.w.now.walk) and w.s.w.now.walk > w.s.w.sheet.now(()).walk
     finally:
         w.close()
+
+
+# ---- a fault of the code ----------------------------------------------------------------------------------------------------
+def boom(*a, **kw):
+    raise KeyError("no such floor")
+
+
+def beaten(w):
+    """As the beat's thread asks for a picture: `step` once and what it left of `busy`."""
+    w.beat = w.beat or SimpleNamespace(busy=False, on=True)
+    w.beat.busy = True
+    w.step()
+    return w.beat.busy
+
+
+def once(f, *faults):
+    """`f`, and its first calls raise."""
+    left = list(faults)
+
+    def g(*a, **kw):
+        if left:
+            raise left.pop(0)
+        return f(*a, **kw)
+    return g
+
+
+def test_a_fault_of_the_bot_ends_his_run_in_words_and_the_window_goes_on(bot, capfd):
+    for _ in range(300):
+        on(bot, 0.05)
+        if bot.s.w.down:
+            break
+    s, t = bot.s, bot.s.w.t
+    assert s.w.down                                                     # (he holds a key now)
+    s.bot.brain.step = boom
+    bot.t0 -= 0.2
+    assert not beaten(bot)
+    assert "the bot stopped: a fault" in s.panel.said[0] and "KeyError" in s.panel.said[0] and not s.w.down
+    for _ in range(100):
+        bot.t0 -= 0.1
+        assert not beaten(bot)
+    assert s.w.t > t + 5.0 and "the bot stopped: a fault" in s.panel.said[0]                               # (the world goes on, as when he stops by himself)
+    q = lines(s.file)
+    assert [x["error"] for x in q if "error" in x] == ["KeyError('no such floor')"]                         # written at once, and once
+    assert "in boom" in next(x for x in q if "error" in x)["trace"]
+    tap(bot, "esc")
+    a = bgr(bot.picture)
+    assert not beaten(bot) and bot.shown and (bgr(bot.picture) != a).any()
+    assert "no such floor" in bot.menu.said and s.file.name in bot.menu.said and bot.menu.warns
+    to(bot, "New run"), tap(bot, "enter")
+    while bot.builder is not None:
+        assert not beaten(bot)
+        time.sleep(0.01)
+    bot.t0 -= 1.0
+    assert not beaten(bot) and bot.s is not s and not bot.shown and bot.s.w.t > 0.0 and bot.s.bot.stop is None and not bot.s.fault
+    q = lines(s.file)
+    assert "end" in q[-1] and s.log.closed and capfd.readouterr().err == ""
+    w = World(Settings.from_dict(q[0]["head"]["settings"]))             # his log gives the same run, up to its end
+    for at, _, role, down in [x["k"] for x in q if "k" in x]:
+        w.key(at, role, bool(down))
+    w.run(s.w.t)
+    assert events(w, 999.0) == events(s.w, 999.0) and not w.down
+
+
+def test_the_beat_goes_on_after_a_fault_of_the_bot(tmp_path):
+    """The review's own case: the thread's beat, the signal through the queue, one KeyError out of his brain."""
+    w = window(HG2, "Neuralz", 6, log=tmp_path, who="the bot")
+    try:
+        w.s.bot.brain.step = once(w.s.bot.brain.step, KeyError("once"))
+        n, end = [], time.monotonic() + 20
+        w.beat.tick.connect(lambda: n.append(w.s.w.t), Qt.ConnectionType.QueuedConnection)
+        while time.monotonic() < end and not (len(n) > 30 and n[-1] > 1.0):
+            QCoreApplication.processEvents()
+            time.sleep(0.002)
+        assert len(n) > 30 and n[-1] > 1.0 and "KeyError" in w.s.bot.stop
+    finally:
+        w.close()
+
+
+def test_a_second_fault_after_the_bots_leaves_the_world_standing_and_the_menu_open_to_him(bot):
+    """His keys cannot come up either: the world stands, everything else goes on, and the log is closed properly."""
+    on(bot, 2.0)
+    s = bot.s
+    s.bot.brain.step = s.bot.motor.release_all = s.bot.motor.keys.release_all = boom
+    bot.t0 -= 0.2
+    assert not beaten(bot) and "broke off" in s.panel.said[0]
+    t = s.w.t
+    for _ in range(200):
+        bot.t0 -= 0.1
+        assert not beaten(bot)
+    assert s.w.t == t and len([1 for x in lines(s.file) if "error" in x]) == 2
+    bot.show_menu()
+    assert not beaten(bot) and "no such floor" in bot.menu.said
+    s.close()
+    assert "end" in lines(s.file)[-1]
+
+
+def test_a_fault_of_the_world_in_his_own_play_ends_the_run_in_words(win, capfd):
+    on(win, 0.5)
+    s = win.s
+    post(win, "right", True)
+    s.show.eye.run = boom
+    for _ in range(200):
+        win.t0 -= 0.1
+        assert not beaten(win)
+    assert "broke off" in s.panel.said[0] and "KeyError" in s.panel.said[0] and not s.held
+    tap(win, "space")                                                   # (no key goes into it any more)
+    assert len([1 for x in lines(s.file) if "error" in x]) == 1 and capfd.readouterr().err == ""
+    tap(win, "esc")
+    assert not beaten(win) and win.shown and "no such floor" in win.menu.said
+    to(win, "New run"), tap(win, "enter")
+    win.t0 -= 0.5
+    assert not beaten(win) and win.s is not s and win.s.w.t > 0.4 and not win.s.fault and "end" in lines(s.file)[-1]
+
+
+def test_a_fault_of_the_world_at_a_key_of_his_is_the_same(win):
+    on(win, 0.5)
+    win.s.show.eye.key = boom
+    post(win, "right", True)                                            # (nothing comes out of the key event)
+    assert "broke off" in win.s.panel.said[0] and not win.s.held and not beaten(win)
+
+
+def test_a_fault_of_the_drawing_is_told_once_in_a_picture_of_its_own_with_the_menu_over_it(win, capfd):
+    on(win, 0.5)
+    s = win.s
+    was, s.art.compose = s.art.compose, boom
+    x, y, w, h = MARK
+    for _ in range(200):
+        win.t0 -= 0.01
+        assert not beaten(win)
+    assert (bgr(win.picture)[y:y + h, x:x + w] == bgr(s.painter.mark)).all() and s.w.t > 1.5                 # SIMULATION stands there too
+    a = bgr(win.picture)
+    assert a[200:400].any() and capfd.readouterr().err.count("Traceback") == 1
+    assert len([1 for q in lines(s.file) if "error" in q]) == 1
+    tap(win, "esc")
+    assert not beaten(win) and win.shown and (bgr(win.picture) != a).any()
+    s.art.compose = was
+    tap(win, "esc")
+    assert not beaten(win) and not win.shown and "KeyError" in s.panel.said[0]                               # (one picture alone was missing: the panel says it)
+
+
+def test_a_fault_beside_the_picture_does_not_keep_it_from_being_drawn(win, capfd):
+    on(win, 0.1)
+    win.films.p, win.films.look = SimpleNamespace(poll=lambda: 0), boom
+    t, win.seen_at = win.s.w.t, 0.0
+    for _ in range(20):
+        win.seen_at = 0.0
+        win.t0 -= 0.1
+        assert not beaten(win)
+    assert win.s.w.t > t + 1.5 and capfd.readouterr().err.count("Traceback") == 1 and "KeyError" in win.s.panel.said[0]
+    win.films.p = None
+
+
+def test_a_fault_at_the_start_of_a_run_leaves_the_old_one_and_a_menu_that_takes_keys(win, monkeypatch, capfd):
+    """Out of the bot as he is made, or out of what the window waits for: it waits no longer."""
+    on(win, 0.1)
+    first = win.s
+    for broken in (lambda: boom(), lambda: ""):
+        win.show_menu()
+        win.builder, win.menu.waits, win.menu.wanted = SimpleNamespace(done=broken), "the bot looks at it", None
+        with monkeypatch.context() as c:
+            c.setattr(win, "play", lambda s: [].no_such_thing)
+            assert not beaten(win) and not beaten(win)
+        assert win.s is first and win.builder is None and win.shown and "A fault of this program" in win.menu.said and capfd.readouterr().err.count("Traceback") == 1
+        tap(win, "esc")
+        assert not win.shown
+
+
+def test_who_calls_step_himself_gets_the_fault_of_a_picture(win):
+    """Without a beat: a test, a gate. It is not swallowed."""
+    win.s.art.compose = boom
+    with pytest.raises(KeyError):
+        win.step()
 
 
 # ---- what it can never do ---------------------------------------------------------------------------------------------------

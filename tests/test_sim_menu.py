@@ -315,6 +315,19 @@ def test_saved_settings_can_be_a_side_of_an_experiment(m, monkeypatch):
     assert m.lab.kept() == [] and "is gone" in m.said
 
 
+def test_saved_settings_that_cannot_be_deleted_are_said_and_stay(m):
+    """Another program holds the file: Windows refuses to delete it."""
+    m.go("saved"), to(m, "name"), typed(m, "Held"), m.key("enter")
+    to(m, "Save"), m.key("enter")
+    assert m.lab.kept() == ["Held"]
+    to(m, "Held"), m.key("delete")
+    with open(m.lab.root / "setups" / "Held.json", encoding="utf-8"):
+        m.key("delete")
+    assert m.warns and "could not be deleted" in m.said and m.lab.kept() == ["Held"]
+    m.key("delete"), m.key("delete")
+    assert m.lab.kept() == [] and "is gone" in m.said
+
+
 def test_saved_settings_are_written_over_only_when_asked_twice_however_the_name_is_typed(m):
     """Windows takes "full" and "Full" for one file."""
     def save(name, fill):
