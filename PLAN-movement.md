@@ -490,7 +490,8 @@ Worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build, branch moveme
 READ, PLAN-movement.md never whole: the status block, "Decisions in force", the stop rules, "The road to MV-5", "The check before MV-5"; docs/plans/movement/step-MV-4d.md for f and its tools (tools/brain/mv4d_runs.py was
 written for the frozen simulator 3f59cf4a: run it on this checkout's own simulator, or use `python -m neuro sim run | compare`).
 Run the table's offline rows, each once, f's exam seeds 1001-1040 never before the rest is green. Look for `neuro play` before every long run; 4 workers at most, idle priority; speed alone on a quiet PC.
-Then STOP with the numbers and the exact command and settings with which the user watches the bot play the Swamp in the simulator's window. Commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours.
+Then STOP with the numbers and the exact command and settings with which the user watches the bot play the Swamp in the simulator's window. The window's pictures, `assets/look`, are not in this worktree (2026-12-28; not in git):
+build them first (`python -m neuro assets look`; assets/README.md) and see the window open on the Swamp yourself. Commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours.
 ```
 ```text
 Movement, step MV-5: the two hard gates on Beeperz (Opus, high). START ONLY when the status block says that the check is met and the user has had their look.
