@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 14:49
-- **Now:** step 11 STOPPED at its gate (b), before the deletion: on the new engine two gates of other plans change their answer ("Step 11"); everything else of it is built on `sim-replace` (6886051a), its four open points are traced
-- **Running:** nobody
-- **Waiting on the user:** 1. the 106 hunts (PLAN-movement): Neuralz and JenkinsJob2 off Ant Tunnel IV, and the bot's hang under a rope's top mended there (both advised) 2. Combat's one-floor rows (PLAN-utility): a mob a flying star will kill counts as a mob, the new references recorded (advised)
+- **Updated:** 2026-12-28 14:51
+- **Now:** step 11, the deletion of the old simulator, runs: the user agreed to both changed gates on 2026-12-28 ("Decisions in force")
+- **Running:** step 11's executor in `.claude/worktrees/sim-replace` since 2026-12-28 15:00
+- **Waiting on the user:** nothing
 - **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** the user's answers, then the deletion, the rest of step 11's gate, `sim-replace` into `sim-build`; then the merges into the other branches on the user's word
+- **Next:** the manager reads step 11's gate and puts `sim-replace` into `sim-build`; then the merges into the other branches on the user's word (`movement-build` after MV-4d closes, before MV-5)
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28): PLAN-movement's M1 and PLAN-utility's rule 9 are lifted.** PLAN-movement: MV-4d keeps its frozen 3f59cf4a and its own old files; step 11 (before MV-5) takes `tests/arena*.py`, `tests/world/`, `nav/sim.py` away when it is merged there, after MV-4d closes; its references are recorded again. PLAN-utility: `nav/sim.py` -> `tests/old_sim.py`
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
@@ -48,6 +48,8 @@
 - **Maps where other players hunt: TO BE DECIDED** (the user, 2026-12-28: "About how to use the simulator to compare recordings with other players: TBD, in my opinion we can fully plan and measure on the simulator and later test in crowded maps"). Until then: plan and measure in the simulator, crowded maps are tested live
   later. What is known: the simulator has no other players, and on the marked floors of Ant Tunnel IV it gave 4,239 EXP an hour against 51,922 live.
 - **The old simulator is replaced before MV-5** (the user, 2026-12-28: "we replace the old simulator before mv5"), step 11.
+- **Two gates of other plans change with it** (the user, 2026-12-28: "agreed to both"; the numbers: "Step 11"): (1) PLAN-movement's 106 hunts: Neuralz' and JenkinsJob2's 12 on Ant Tunnel IV move to Line 1 (the manager's choice of the map: both lived through every hunt there), other seeds; the limits stay (40 of 40, at most 3 misses of 66);
+  the bot's hang under a rope's top is mended by PLAN-movement before MV-5. (2) Combat's one floor: a mob that a star in the air will kill counts as a mob in "casts at nothing", the limit stays 0.1045; the references are recorded again on the new engine; `stuck` is not read there (no mover).
 - **`tests/arena.py`, `tests/arena_floors.py`, `tests/world/`, `tests/mover_world.py` and `neuro/nav/sim.py` are not touched before step 11**; on `movement-build` they stay until step 11 is merged there.
 
 ## In short
