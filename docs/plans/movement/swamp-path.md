@@ -44,3 +44,11 @@ as a ring, the bot turns back and finds fewer mobs.
 **OPEN, step 5, the test in the simulator:** one change fixed beforehand - on leaving a floor the ring's next one is taken with the user's odds from the last table; 40 pairs on the Swamp, on SEEDS 41-80 (1-40 have shown the hard ring's gain), the hard ring beside it on the same seeds. Prepared, never run
 (`...\movement-plan\paths\prun.py`, `ring_patch.txt`, two copies of bace2dca in `sides\`); only when no hunt is on. If it holds, the general form - unseen floors compete with seen ones, a small preference for the floor
 longest unseen, no ring of one map (stop rule M2) - is tried on Line 1 too: one list of seen and believed places had lost kills there before. Files: `F:\dev\maple-corpus\work\movement-plan\paths\` (`flows.png` = the map three times).
+
+## Thrown off the platforms (the user, 2026-12-28: "The bot is getting thrown off platforms way more than me")
+Measured by the session "Murky swamp bot likeness simulations" on stored runs, its message; not checked by the manager. Thrown off = after a hit the first stand is on another ground, 30 px or more lower.
+- **Live, H7 + H4 + H3 (90 min) against CF + K3 (49 min): 34 an hour [25-42] (n 51) against 7.3 [2-13] (n 6).** Two causes: more hits on raised floors, 205 an hour against 102, and more of those throw off, 17 % against 7 % (the user's share rests on 6 falls).
+- The simulator, seeds 1-40: 46.6 an hour [43-50] (n 516); the user's one hunt there 18 (n 5), with the same share a hit (18 and 20 %): there it is the number of hits alone.
+- **Cost:** against a hit that throws nobody off, same floor, -25 EXP within 60 s [-41, -12]: about 850 EXP an hour at the live rate, about 670 to be had at the user's rate (1.5 % of the bot's EXP). Small in EXP, plain to see.
+- **Floor 43, the top one, has half of the falls** (241 of 482): 44 % of the hits there throw off, 10 to 21 % on the others.
+- Nothing is built on it. Not known: where on floor 43 the bot stands when it is hit, and where the user stands. Scripts: `F:\dev\maple-corpus\work\sim\likeness_swamp\thrown.py`, `thrown_cost.py`.
