@@ -3,18 +3,19 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 18:14
-- **Now:** MV-4e is running; MV-4f follows it when its gate is met; both by agents of the manager's session (the user, 2026-12-28)
-- **Running:** MV-4e's agent in `movement-build` since 2026-12-28, started from the manager's session
+- **Updated:** 2026-12-28 19:16
+- **Now:** MV-4e CLOSED, every gate row met; MV-4f is running, by an agent of the manager's session (the user, 2026-12-28)
+- **Running:** MV-4f's agent in `movement-build` since 2026-12-28, started from the manager's session
 - **Waiting on the user:** 1. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own clips 2. Beeperz's new claw, AP and SP: after MV-5
 - **Blocked by:** nothing
 - **Needs:** MV-4e, MV-4f, the check: no game. The look: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
-- **Next:** MV-4e (Opus, medium), MV-4f (Opus, high), the check (Opus, medium), the look, MV-5 (Opus, high); "Session prompts"
+- **Next:** after MV-4f the user's eye test in the simulator's window (their order, 2026-12-28); then the check (Opus, medium), MV-5 (Opus, high); `
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
-- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b, MV-4c, MV-4d (reports: `docs/plans/movement/`)
+- **Done:** the measurements and the plan (`
 <!-- /status -->
 
 ## Decisions in force
+- **MV-4e is CLOSED on its gates (2026-12-28, d93c0974; `docs/plans/movement/step-MV-4e.md`): hung just under a rope's top, the mover presses up again.** What binds: the card shows our standing feet 1 px higher than the screen does, so a limit on our height is read off our own walks (`Ways.shown`), never a fixed number; the body model still takes the screen's 1 px (`feet_px`), not changed. Not seen live, neither the hang nor the rule.
 - **THE ROAD TO MV-5 is APPROVED (the user, 2026-12-28: "plan approved"), with four decisions, each said by itself:** (1) MV-4d closed with only f on; (2) MV-4f, the timing fixes; (3) the simulator's EXP counts; (4) MV-5's EXP gate on the Swamp. The order and what each step is: "The road to MV-5".
 - **MV-4d is CLOSED (the user, 2026-12-28: "accepted"; `docs/plans/movement/step-MV-4d.md`): only f stays on, an exception to its gate** (config `Utility` `touch_star`, `turn_sorts`, `touch_times` 2): 9 % fewer touches a kill on the Swamp (+-4, 80 seeds; hits the same), no EXP lost, nothing proven on Line 1. It goes off if it fails the check before MV-5. Off, built and tested: `buff_clear`, `back_off`, `safe_time`, `hop_real`; the careful shot habit h1 is not kept (Swamp hits a kill -5.5 +-6.7 %, Line 1 +7.9 +-10.0). What binds: small corrections to Combat's shots do not bring the hits to the user's; about a quarter of the touches are on ropes and at landings from another floor, not worked on.
 - **The simulator's EXP and kills COUNT in this plan too (the user, 2026-12-28: "approved, and use the simulator deliberately it is very good"): M1 is lifted.** Every change is tried and judged there first; the game is for what it cannot show. Maps with other players are decided live; it is not to be trusted on marked floors of a big map (Ant Tunnel IV on marks: 4,239 EXP an hour against 51,922 live).
@@ -421,30 +422,9 @@ Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4d.md` (91
 6. **After it:** the plan closes, `movement-build` goes on to `utility-build` on the user's word; Beeperz's new claw and points with nothing refitted; then PLAN-utility's 2b-2, 2c, steps 6 and 7, Loot last. Left out on purpose: more work on hits (begin with ropes and landings from another floor), taking the rope waits away (+3.5 % EXP, +13 % hits; the user keeps them), the kept replay of the 52-minute hunt (nothing here needs it).
 
 ## Step MV-4e: the hang under a rope's top (the user, 2026-12-28, in PLAN-simulator: "agreed to both"; ready to start)
-We hang up to 2.5 px under the floor at a rope's top; the tracker calls feet within 3 px of a floor "standing" (`config.py`, `Track.stand_tol`); `Mover._arrive` taps a walk key and nothing moves. By how far the goal lies along the floor: to 10 px the way is "done" while we hang, 11 to 45 px it never ends, from 60 px we get off. What brings it on: up let go 1-2 px too early. Not seen live, nor in 26.7 simulated hours without the gate's own drops; all 3 misses left of the 106 hunts are it. The report: `docs/plans/simulator/step-11-four-points.md`, 4 (on `sim-build`).
+Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4e.md` (26 lines, sha256 5dd5ae8c67ac).
 
-| What | Gate |
-|---|---|
-| tests | `tests/test_utility_mover.py::test_hung_2_px_under_a_ropes_top_he_gets_off_it` (3 goals) passes and loses its expected-failure mark; the same at 1 and 2.5 px under the top; an ordinary exit at a rope's top as before; the suite |
-| the 106 hunts, new engine and new list | 40 of 40; at most 3 misses of 66, none of them this hang |
-| nothing else moves | the Swamp and Line 1, 40 pairs against the code before it: EXP and touches a kill not worse beyond chance; the brain's p50 no more than 0.02 ms over |
-
-**BUILT 2026-12-28 (d93c0974, `brain/utility/mover.py` alone): every gate row MET; the step's close is the manager's.** The rule (`_hung`, `_up_again`): with no move under way, the tracker saying "stand", our feet still and within 10 px of a rope whose top
-leads to this floor, one of two things says that we hang - our feet more than 0.75 px lower than a floor shows them, or the model 3 px on by a walk key and the picture not. Then up is pressed again until the picture had the time to show us out, 3 times at most; the way
-cannot be left meanwhile. The tracker is not touched.
-
-| What | Result |
-|---|---|
-| tests | **MET.** The three goals at 1, 2.3 and 2.5 px under the top, 4 seeds each; new: through the card's picture (12 cases), 0.4 px under (2), a lost up key; standing there or out by an ordinary climb no further up key is pressed and nothing is waited for (5 goals, 4 seeds). With the rule off 21 of them fail; at 2.5 px the old code passed too (the tracker calls that the rope) |
-| the suite | **MET, not in one run:** 3,033 tests in four parts beside another session's suite, 18 failed there. 15 passed alone; the picture of map 10002033 was missing in this worktree (built, passes); two of `test_window.py` run at about 11 looks a second on this PC and passed on a further try: `..._wrong_size_...` 1 of 3 alone here, 0 of 2 on the code before |
-| the 106 hunts (`sim\mv4e_gate.jsonl`) | **MET: 40 of 40, 66 of 66**, no miss left. The ten hunts that hung in PLAN-simulator's three repetitions: `stuck` in 10 of 10 with the rule off, 0 of 10 with it on (`mv4e\hung_before.txt`) |
-| the Swamp and Line 1, 40 pairs of 600 s each against 6c631292 | **MET: all 80 runs the same to the last event** (the digests): EXP and touches a kill differ by 0. The rule never fired there: the hang does not come without the gate's own drops |
-| the brain's p50, the same looks, 7 turns each | **MET:** Line 1 0.539 ms (0.551 before), Ant Tunnel IV 0.681 (0.733): no slower; the turns spread 0.53-1.07, another session was computing. `bot speed` 16.3 ms (MV-4d 16.1) |
-
-- **Found: the card shows our standing feet on the floor's line, the screen 1 px under it** (`config.py` `feet_px` 1.0 is the screen's). Still looks on level floors: 1 px off in 4,427 of 4,443 on four card hunts, 0 in 7,604 of 7,606 on the screen's D-4. A fixed limit would have missed the shallow hangs live, so the
-  mover reads it off our own walks (`Ways.shown`). The body model still takes 1 px everywhere: on a rope through the card its height is 1 px off. Not changed.
-- **No false alarm on the live hunts:** 1,115 still looks beside a rope's top (three hunts, 222,000 looks), none over the limit, and no hang either. In the ten hunts above it pressed up 18 times, 12 of them truly hanging; the other 6 stood already, the picture behind: one press too many, no harm seen.
-- All 2,412 ropes of the export end 1 to 3 px under their floor: any up let go there too early hangs.
+**CLOSED 2026-12-28, every gate row MET (d93c0974).** The suite 3,033 tests, in parts; one row of `test_window.py` fails on this PC now and on the code before the step alike (a timing loop). The 106 hunts 40 of 40 and 66 of 66; the ten hunts known to hang: stuck in 10 of 10 without the rule, 0 of 10 with it. The Swamp and Line 1, 40 pairs each: the same to the last event. The brain's p50 no slower, `bot speed` 16.3 ms.
 
 ## Step MV-4f: what we see coming is answered on time (APPROVED by the user 2026-12-28; after MV-4e)
 Why, the cases, the causes with their lines, the prototype and its runs: `docs/plans/movement/swamp-pauses.md`. The bot answers a shot it could see coming like a surprise. Prototype, the three together: EXP +2.2 % (+-1.5, 80 seeds), hits a minute +2.7 (+-4), a kill the same, stops of 0.3 s or more a third fewer.
