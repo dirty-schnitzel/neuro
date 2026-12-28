@@ -4,8 +4,8 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-28 20:15
-- **Now:** step 5's card half DONE 2026-12-28 (the user: "the overlay is spot on, step complete") and filed; step 12 (no test on the real channel, a refused channel is said, PC View and Control before the bot) waiting to start
+- **Updated:** 2026-12-28 20:40
+- **Now:** step 12 (no test on the real channel, a refused channel is said, PC View and Control before the bot) waiting to start; step 5's card half DONE and filed. The next manager's first message: the table in "The manager's notes"
 - **Running:** nobody
 - **Waiting on the user:** 1. start step 12's executor 2. after it, G12.4: a few minutes on the second PC's sign-in screen 3. the moment of the merge into `movement-build` (steps 5 and 12 together, recommended) 4. a hunt PAUSED, not ended, while the window is not seen (recommended; "Questions for the user", 3) 5. a hung bot: should Exit or a second Stop kill it
 - **Blocked by:** nothing; another session's test run can hold the channel and block the dashboard until step 12's part A is in
@@ -1009,7 +1009,7 @@ G5.5 the picture not slower; G5.6 no decision changed; G5.3 MISSED live, accepte
 on the picture of the replayer without `--card`, nor in local mode.
 
 ## Questions for the user
-**2. A hung bot (not asked yet):** with the Abort button gone the board has Stop, Control and Exit, and none of them
+**2. A hung bot (asked 2026-12-24 and 28, not answered; the manager recommends a second press of Stop, so that one press never kills):** with the Abort button gone the board has Stop, Control and Exit, and none of them
 kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
 (step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
 **3. A hunt while the game window is not seen (asked 2026-12-21, not answered):** today the guard ends the hunt after
@@ -1087,18 +1087,40 @@ should be independant".
 - **How often** (the same key pattern in the hunts' `keys.jsonl` since 2026-12-23): 32 stretches in 16 hunts, 32 s of 14,994 s, the longest
   5.1 s; 18 casts in them, 7 judged "no mob in the box" (39 %; outside them 909 of 8,196 = 11 %). Scripts:
   `F:\dev\maple-corpus\work\side\2026-12-28_facing\`.
-- **Not this plan's:** the tracker and the brain, `movement-build`'s code. The fix's prompt was given to the user for that session.
+- **In `movement-build`'s own hunts too:** 31 of the 32 stretches, 29 since its new mover (2026-12-25), 22 on 2026-12-27 in 8,653 s. In its
+  three longest (5.1, 4.0, 3.0 s) every look with a clear movement went against the believed facing.
+- **Not this plan's:** the tracker and the brain. The fix runs in PLAN-movement's session since 2026-12-28 (branch `facing-fix`).
 
-## The manager's notes (2026-12-21, before its session was cleared)
+## The manager's notes (2026-12-28, before its session was cleared)
+**The next manager's first message shows this table (the user, 2026-12-28: "show this table in the first message of the next
+manager"), its states brought up to date first (`git fetch`, this plan's step reports, PLAN-movement's status block on
+`movement-build`), then the two open decisions and step 12's start lines.**
+
+| Order | Step | What you get | State on 2026-12-28 | Who / what it needs |
+|---|---|---|---|---|
+| 1 | 12: channel and buttons | Tests can no longer block the dashboard, a blocked channel says who holds it, PC View and Control work before the bot is ready | Ready to start | Opus, high |
+| 2 | Check of step 12 (G12.4) | Confirms it on the second PC's Windows sign-in screen | After step 12 | The user, a few minutes |
+| 3 | Merge into `movement-build` | The overlay and step 12 where the user runs the new mover | After step 12, at a moment the user picks | The manager; best once the movement session's two agents (MV-4f, the facing fix) are done |
+| 4 | 7: edit mode | Move, resize, hide and add tiles | Ready; best after the merge | Opus, medium; no game |
+| 5 | 8: other screen sizes | Layouts for 2560x1440, 3440x1440, 3840x2160 | Needs step 7 | Opus, medium; no game |
+| 6 | 9: heat map | The map's graph coloured by the brain's scores | Waits for PLAN-movement's steps | Planned then |
+| - | 3, 4, the rest of 5 | Local mode, the Abort button, boxes over the game on this PC | Parked by the user's decisions | - |
+
+Done: 1, 2, 5 (card mode), 6a, 6b, 10, 11. Open decisions: "Questions for the user" 2 and 3; neither blocks a step.
+Step 12's start: an Opus session at high effort in `.claude/worktrees/dashboard-build`, with "You are the executor of
+PLAN-dashboard.md step 12. Read the plan's status block and 'Decisions in force', then follow your prompt: 'Session prompts',
+'Step 12'."
+
+- **The merge (row 3)** is done as on 2026-12-19: `movement-build` into `dashboard-build`, no decision changed against its head
+  (`same_decisions.py`), the suite in parallel parts, then `movement-build` fast-forwarded - only with no uncommitted work of its
+  sessions there. Step 12's part A goes there first, by itself. After it steps 7-9 start from `movement-build`, not from
+  `utility-build` (the manager's reading of the step 5 decision; the user has not been asked).
+- **Not ruled out:** a second test that takes the real channel. The manager's check of the other suspects was cut off at its time
+  limit (97 %) before it reported; step 12's guard over the whole suite answers it.
 - D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
   Abort's place") overrides them; they are brought to match when a later step touches them.
-- The merge of step 10 into `utility-build` (cfdc965) was made without the arena and the open loop run again:
-  `utility-build` had not moved since the step's own merge and the step changed only `neuro/dash/`, its tests and tools.
-  The merge before it (dfe7de5): NO DECISION CHANGED on 6 files, the suite 1,397 passed
-  (`F:\dev\maple-corpus\work\dashboard-plan\merge-20261220\`). Step 6b's report says "1,297 passed"; its own
-  `step6b\merge\suite.txt` shows 1,369.
-- The worktree `.claude/worktrees/dashboard-plan` (branch `dashboard-plan`) holds the plan's copy of 2026-12-17 and
-  nothing newer: deletable on the user's word. A manager of this plan starts in `.claude/worktrees/dashboard-build`.
-- `card-hunt-build`'s worktree was cut by this manager (2026-12-20) with `assets/scene` linked in as a junction.
-- The user about quick plans (2026-12-20, said of PLAN-card-hunt): short plans, one gate a step, no repeated edge-case
-  series ("minimal but effective").
+- How the user wants it: short plans, one gate a step, no repeated edge-case series ("minimal but effective", 2026-12-20); the
+  steps' state as a table. The plan sidebar did not open for them on 2026-12-24: show the text in chat too. The overlay found its
+  first bug on its first day, before the merge (the user: "excellent").
+- The worktree `.claude/worktrees/dashboard-plan` is not used by this plan any more: deletable on the user's word. A manager of
+  this plan starts in `.claude/worktrees/dashboard-build`.
