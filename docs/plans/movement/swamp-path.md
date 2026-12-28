@@ -62,3 +62,7 @@ Measured by the session "Murky swamp bot likeness simulations" on stored runs, i
   as behind the turning back. The ring's test does not try this: it changes only where to go once the bot leaves.
 - Raised floors, the bot's visits of 4 or more that were not cleared (n 85): 44 % ended within about a second of a hit; the user's 0 of 6.
 - Scripts: `likeness_swamp\clear_live.py`, `clear_sim.py`, `clear_left.py`, `clear_lib.py`.
+- **Where the seconds go on the raised floors (the same session, 2026-12-29, the saved live hunts, from before MV-4f):** seconds on the floor a kill 3.77 for the bot (401 visits, 854 kills), 2.84 for the user (203, 590): +0.93 [0.69, 1.16].
+  Of it: from the last shot until off the floor +0.29 [0.16, 0.44], from the landing to the first shot +0.23 [0.13, 0.33], gaps with a hit in them +0.12, swings +0.11, gaps with a mob ahead +0.08, with one only behind +0.07, with none
+  in reach +0.02 (chance). MV-4f works on the first shot; nothing works on the leaving. Script: `likeness_swamp\small.py`.
+- Its test of `finish` (stay while a known mob is on our floor) and `nofall` was stopped at 21 of 80 runs for the user's hunt; its half-done figures are not to be used.

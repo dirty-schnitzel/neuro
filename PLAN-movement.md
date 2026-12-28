@@ -445,7 +445,7 @@ Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4f.md` (32
 ## MV-5, proposed again (the manager, 2026-12-28; APPROVED by the user the same day, with the new gear: "Decisions in force")
 The user: "why do we need these big recordings, can't you run it from the simulator?" Mostly yes. **EXP: the simulator,** 40 seeds of 60 minutes on the Swamp, against 44,100: it foretold two live Swamp hunts within 4 % (15 allowed) and its EXP counts since 2026-12-28. **Live, 20 minutes on the Swamp, recorded (about 12 GB), in place of 60 + 30:** what the simulator cannot show - that the game takes the new keys, faults of the eyes, the human test's measures on real play - and the clips. **The clips:** 14, the Swamp alone, 7 and 7, failed at 11 or more of 14 named right (the one-map limit of today's rule); none of Ant Tunnel IV. Ant Tunnel IV: no run, platform mode taken on the user's word above.
 
-## MV-5, the live run of 2026-12-28 23:53 (new gear, on 4510caf5's code; the user: "crashed after 1000 seconds, can we still use it?")
+## MV-5, the live run of 2026-12-28 23:53 (new gear, code as bace2dca's; the user: "crashed after 1000 seconds, can we still use it?")
 **Its first 995 s are usable: 16.6 minutes of play, not one gap over 61 ms.** `runs\card_hunt\20261228_235323_card_hunt_3`; the clean part cut out, `...\movement-plan\mv5\20261228_235323_card_hunt_3_first995s` (`sim_exam.hunt` reads it). Video: `card\20261228_235429_card`, 17.4 minutes, begun 66 s into the hunt, so 15.5 clean; every frame checked; NOT YET FILED (4 s after the hunt show no map name: `corpus.py add --unknown`, when no hunt is on).
 
 | What | Read | Gate |
