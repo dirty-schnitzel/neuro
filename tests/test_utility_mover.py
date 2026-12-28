@@ -614,14 +614,61 @@ def test_the_stops_and_the_waits_are_the_users_own():
     assert min(u for u, _ in v) > 60 and np.std([u for u, _ in v]) > 10 and len({round(s, 4) for _, s in v}) > 200
 
 
-# ---- hung just under a rope's top: A FAULT OF THE BOT, to be mended by PLAN-movement ---------------------------------------
-@pytest.mark.xfail(strict=True, reason="PLAN-simulator step 11: the tracker calls it standing (config Track.stand_tol 3 px), the mover walks and nothing moves")
+# ---- hung just under a rope's top (PLAN-movement MV-4e) ------------------------------------------------------------------------
+@pytest.mark.parametrize("under", [1.0, 2.3, 2.5])
 @pytest.mark.parametrize("goal", [9, 14, 40])
-def test_hung_2_px_under_a_ropes_top_he_gets_off_it(goal):
-    """The way on is `goal` px along the floor. At 9 px the way is "done" and we still hang; at 14 and 40 the walk key is tapped for under 0.4 s each time, so the tracker's own "a walk key that moves
-    nothing = on the rope" (track/us.py STUCK_S) never comes, and the run ends there."""
-    w = World(LONG, seed=0, L=0.067, tracker=True)
-    w.put(-1, 302.3).rest(0.3)                                          # (the top: y 300)
-    assert w.b.mode == ROPE and w.s.place == "stand"
+def test_hung_2_px_under_a_ropes_top_he_gets_off_it(goal, under):
+    """The tracker calls it standing (config Track.stand_tol 3 px), the mover walks and nothing moves. The way on is `goal` px along the floor. At 9 px the way was "done" and we still
+    hung; at 14 and 40 the walk key was tapped for under 0.4 s each time, so the tracker's own "a walk key that moves nothing = on the rope" (track/us.py STUCK_S) never came."""
+    for seed in range(4):
+        w = World(LONG, seed=seed, L=0.067, tracker=True)
+        w.put(-1, 300.0 + under).rest(0.3)                              # (the top: y 300)
+        assert w.b.mode == ROPE and (w.s.place == "stand" or under == 2.5)
+        w.go(3, 500.0 + goal).run(12.0)
+        assert w.m.status == "done" and w.b.mode == STAND and w.b.node == 3 and w.now < 3.0, (seed, w.now, w.log)
+
+
+@pytest.mark.parametrize("under", [1.0, 1.6, 2.3, 2.9])
+@pytest.mark.parametrize("goal", [9, 14, 40])
+def test_hung_the_same_through_the_card_whose_picture_shows_our_feet_a_pixel_higher(goal, under):
+    """What it is on a floor, the mover knows from its own walk before."""
+    w = World(LONG, seed=1, L=0.067, tracker=True, feet=0.0).put(3, 600.0).rest(0.2)
+    w.ways.shown.clear()
+    w.go(3, 700.0).run()
+    assert set(w.ways.shown) == {0.0}
+    w.put(-1, 300.0 + under).rest(0.4)
+    at = w.now
     w.go(3, 500.0 + goal).run(12.0)
-    assert w.m.status == "done" and w.b.mode == STAND
+    w.ways.shown.clear()                                                # (the world's ways are kept for the next test)
+    assert w.m.status == "done" and w.b.mode == STAND and w.now < at + 2.7, (w.now - at, w.log)
+
+
+@pytest.mark.parametrize("goal", [14, 40])
+def test_hung_too_near_the_floor_to_be_read_the_walk_key_that_moves_nothing_tells_it(goal):
+    w = World(LONG, seed=1, L=0.067, tracker=True).put(-1, 300.4).rest(0.3)
+    assert w.s.y == 301.0                                               # (as stood on)
+    w.go(3, 500.0 + goal).run(12.0)
+    assert w.m.status == "done" and w.b.mode == STAND and w.now < 3.0, (w.now, w.log)
+
+
+def test_hung_there_the_way_is_not_left_and_a_lost_up_key_is_pressed_again():
+    w = World(LONG, seed=0, L=0.067, tracker=True)
+    w.put(-1, 302.3).rest(0.3)
+    w.lose("up")
+    w.go(3, 509.0)
+    while w.m.status == "run" and w.now < 5:
+        w.look()
+        assert w.b.mode == STAND or not w.m.leavable(w.s.t, w.s.place)
+    assert w.m.status == "done" and w.b.mode == STAND and len(w.downs("up")) == 2
+
+
+@pytest.mark.parametrize("to", [500, 509, 514, 540, 700])
+def test_standing_at_a_ropes_top_no_up_key_is_pressed(to):
+    """We stand there: nothing of the above is asked for, at an exit made well either."""
+    for seed in range(4):
+        w = World(LONG, seed=seed, L=0.067, tracker=True).put(3, 500.0).rest(0.3).go(3, to).run(5.0)
+        assert w.m.status == "done" and w.downs("up") == [] and w.now < 1.0 + (to - 500) / 100, (seed, w.now)
+        w = World(LONG, seed=seed, L=0.067, tracker=True).put(-1, 400.0).rest(0.3).go(3, to).run(8.0)
+        out = next(t for t, m in w.modes if m == STAND)
+        assert w.m.status == "done" and w.b.mode == STAND and len(w.downs("up")) == 1, (seed, w.log)
+        assert to > 510 or w.now < out + 0.4, (seed, w.now, out)

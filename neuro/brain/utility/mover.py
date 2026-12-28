@@ -38,6 +38,9 @@ IN THE AIR nothing is pressed but the gesture's own keys. WHEN THE FRONT HAS LAN
 the next take-off waits until the picture shows where we are.
 WHEN IT GOES WRONG - no take-off, a landing on another ground, a flag of the model: the way is asked again from where we are seen. The link stays in use; the
 move is kept with its forecast and its track (stop rule M6), and told (`news`).
+HUNG JUST UNDER A ROPE'S TOP (MV-4e; `_hung`, `_up_again`): up let go a moment too soon, and our feet stay up to 3 px under the floor; the tracker calls that standing and no walk
+key moves us there. Still beside a rope's top, two things tell it: our feet lower than the picture shows them on a floor (`Ways.shown`, read off our own walks: the card shows
+them 1 px higher than the screen), or a walk key by which the model has gone on and the picture not. Up is pressed again until we are out, CLIMBS times at most.
 HIDDEN (our tag not seen): for up to 1 s with no change of HP the model's place is ours; a rope is then jumped at only from the middle of its window. After
 that no take-off: the keys stay as they are, or - with none down - it walks on, until we are seen.
 With `Model.acts` False nothing of this is acted on: the picture's place, the start delay, no draw thrown away - and everything is logged the same.
@@ -61,6 +64,8 @@ END_S = 0.06                    # ... and off a floor's open end ahead of a land
 OUT_S = 0.1                     # s: up is held this long after we are out at a rope's top by the model: a moment too soon, and we hang on under it
 TOP_PX = 4.0                    # px: this near its top, or over it, an exit that changes nothing found us standing there already ...
 ASIDE_S = 0.25                  # s: ... and we step aside for this long
+HUNG_PX = 0.75                  # px: feet this far under the floor at a rope's top, still, hang (one stood on is read to half a pixel) ...
+STUCK_PX = 3.0                  # ... and so does a body this far behind the model's walk
 CLEAR_PX = 52.0                 # px under a rope's top: from here on a body over the exit touches us (42-53 px in 25 touches)
 GO_PX = 55.0                    # ... and from here on the climb goes on
 AFTER_S = 0.3                   # s after the exit in which a body there still touches us
@@ -197,6 +202,7 @@ class Ways:
         self.hang = None                        # the wait under a rope's top (kept here: another place's way goes on with it): `Mover._under_top`
         self.kept: dict = {}                    # a rope -> [the longest wait drawn, the seconds waited] there when a leap off it ended the wait, no cast since
         self.leapt: set = set()                 # the ropes left by a leap for EXP, no cast since
+        self.shown: deque = deque(maxlen=9)     # how far under a level floor the picture shows our feet, px, on the last walks
         self.waits: list = []                   # ... the ones that are over, a line each (Combat's to take: `go_on`)
         self._over: dict = {}
         self._make(motion)
@@ -336,6 +342,7 @@ class Mover:
         self.let = None                         # the last key's release is on its way: when it acts (picture's clock)
         self.climbs, self.wait, self.pause = 0, -INF, -INF
         self.hangs = False                      # by the model we are on a rope, whatever the picture says
+        self.ups = 0                            # up pressed again, hung under a rope's top
         self.up_until = -INF                    # up stays down until then: out at a rope's top for certain
         self.redraws, self.tries = 0, 0         # draws thrown away; ... in a row
         self.hard: Counter = Counter()          # a link whose draws were thrown away again and again: dearer
@@ -419,6 +426,10 @@ class Mover:
         self.seen = bool(s.seen)
         if s.seen and s.place == "stand":
             self._slow.append((s.t, s.x))
+            if abs(s.vx) > 50.0:
+                q = self.ways.map.floors.get(int(s.node))
+                if q is not None and not q.slope[q.piece(s.x)]:
+                    self.ways.shown.append(s.y - q.y(s.x))
         if m.flag and m.acts:
             self._flagged(s, h)
         if self.now < self.pause:
@@ -434,6 +445,8 @@ class Mover:
             self._watch(s, h, f)
             if self.now < self.pause:           # (a step aside, just begun)
                 return self.status
+        if self.fly is None and f.mode == STAND and self.ups < CLIMBS and self._hung(s):
+            return self._up_again(s, h)
         if self.fly is None or (self.now + self.lag > self.fly.said.t and self.t > self.fly.begins):
             loose = self.fly is not None        # down by the model, not yet by the picture: walk and climb, no take-off
             if f.mode == STAND:
@@ -917,6 +930,27 @@ class Mover:
         """Did we stand still for 0.1 s or more in the last 0.5 s before it?"""
         v = [(a, x) for a, x in self._slow if t - 0.5 <= a <= t - 0.02]
         return sum(b - a for (a, x), (b, y) in zip(v, v[1:]) if abs(y - x) < 0.7) >= 0.099
+
+    def _hung(self, s) -> bool:
+        """(the module's text, HUNG JUST UNDER A ROPE'S TOP)"""
+        if not self.model.acts or not s.seen or s.place != "stand" or abs(s.vx) >= 20.0 or abs(s.vy) >= 20.0:
+            return False
+        T, v, q = self.ways.map, sorted(self.ways.shown), self.model.last
+        shown = v[len(v) // 2] if v else self.model.c.feet_px
+        least = -TOP_PX if q is not None and abs(q.dx or 0.0) >= STUCK_PX else HUNG_PX
+        return any(r.node and abs(s.x - r.x) <= TOL and least < s.y - shown - T.y(r.node, s.x) <= TOP_PX for r in T.ropes)
+
+    def _up_again(self, s, h) -> str:
+        """Up, until the picture has had the time to show us out; still there with it down: the game did not take it, so it comes up first."""
+        self.hangs, self.aim, self.let = True, None, None
+        if "up" in self.held:
+            self.up_until, self.pause = -INF, self.now + AGAIN_S
+        else:
+            self.ups += 1
+            self.up_until = self.now + OUT_S
+            self.pause = self.up_until + self.lag + self.now - s.t
+        self._hold(h, ())
+        return self.status
 
     # ---- the last walk ---------------------------------------------------------------------------------------------------------------------------
     def _arrive(self, s, h, f) -> None:

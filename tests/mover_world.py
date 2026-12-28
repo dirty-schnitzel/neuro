@@ -6,6 +6,7 @@ card's lateness and our tag's holes: neuro/sim/look.py; every link of the maps: 
     w.sent     [(t, role, down, the body's state when the game takes it)]
     w.hide     [(from, to)]: our tag not seen in these pictures;   w.lose(role, n): the game misses the next n presses of that key
     World(..., L=0.067)       the host's belief of the picture's age, when it is not `late` itself;   tracker=True: our place by the real tracker (track/us.Place)
+    World(..., feet=0.0)      the picture shows our feet on the floor's line, as through the card (1.0: a pixel under it, as on the screen)
     World(..., vary=Vary(seed))     THE BODY VARIED (the amendment, section 8), so that the mover is not tried in its own model: a jump - the walk's start -12 to
                               +16 ms off, the take-off anywhere in the game's 30 ms step, 0.08-0.46 of the speed kept at a landing -, a run - the rope's
                               reach 18-30 px, the picture 80-137 ms after a key; `errors`: a recorded flight's own error on each flight
@@ -49,12 +50,12 @@ class Vary:
 
 
 class World:
-    def __init__(self, graph, who="Neuralz", late=0.067, seed=1, humanize=True, fps=30, acts=True, active=(), lag=None, L=None, tracker=False, vary=None):
+    def __init__(self, graph, who="Neuralz", late=0.067, seed=1, humanize=True, fps=30, acts=True, active=(), lag=None, L=None, tracker=False, vary=None, feet=1.0):
         cfg = self.cfg = Config()
         self.reg = reg = F.base(cfg)
         prof = self.prof = who if not isinstance(who, str) else profile.load(who)
         F.add_profile(reg, prof, active=tuple(active))
-        self.vary = vary
+        self.vary, self.feet = vary, feet
         if vary is not None:
             late = vary.shown - float(reg["us.takeoff_lag_s"])
         self.now, self.fps, self.late, self.L = 0.0, fps, late, late if L is None else L
@@ -159,7 +160,7 @@ class World:
         casts, self.casts = self.casts, []
         r = lambda v: float(int(v + 0.5)) if v >= 0 else -float(int(0.5 - v))             # noqa: E731
         return SimpleNamespace(
-            t=t + shift, now=t + self.late, late=self.L, period=1 / self.fps, seen=seen, x=r(q[1]), y=r(q[2] + 1.0), place=NAMES[q[3]], node=q[4], floor=q[4],
+            t=t + shift, now=t + self.late, late=self.L, period=1 / self.fps, seen=seen, x=r(q[1]), y=r(q[2] + self.feet), place=NAMES[q[3]], node=q[4], floor=q[4],
             vx=(q[1] - old[1]) / dt, vy=(q[2] - old[2]) / dt, casts=casts, swing_until=self.swing_until, free_at=self.swing_until, hp=self.hp,
             f=SimpleNamespace(swing_s=float(self.reg["us.swing_s"]), walk_speed=float(self.reg["us.walk_speed"]), climb_speed=float(self.reg["us.climb_speed"])))
 
