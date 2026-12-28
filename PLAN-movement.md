@@ -8,10 +8,10 @@
 - **Running:** MV-4f's agent in `movement-build` since 2026-12-28, started from the manager's session
 - **Waiting on the user:** 1. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own clips 2. Beeperz's new claw, AP and SP: after MV-5
 - **Blocked by:** nothing
-- **Needs:** MV-4e, MV-4f, the check: no game. The look: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
-- **Next:** after MV-4f the user's eye test in the simulator's window (their order, 2026-12-28); then the check (Opus, medium), MV-5 (Opus, high); `
+- **Needs:** MV-4f, the check: no game. The eye test: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
+- **Next:** the user's eye test in the simulator's window right after MV-4f (their order, 2026-12-28); the check (Opus, medium); MV-5 (Opus, high); "Session prompts"
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
-- **Done:** the measurements and the plan (`
+- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4e (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force
