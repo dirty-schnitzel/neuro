@@ -19,8 +19,8 @@ HG2 = 10001011
 
 
 @functools.lru_cache(None)
-def a_run() -> Run:
-    r = Run(Settings(HG2, Character("Neuralz"), fill=13, seed=1, player=Player("brain"))).watch()          # (with the brain of 3aeaed7d: on 6 of the seeds 1 to 8 one to five such stands, below, part the two readers)
+def a_run(seed=3) -> Run:
+    r = Run(Settings(HG2, Character("Neuralz"), fill=13, seed=seed, player=Player("brain"))).watch()
     r.film = []
     return r.run(300.0)                         # (in 90 s, some 87 throws, the wasted ones by the log and by the world differ by luck alone by more than the limit below: 4.4 points +- 1.1 over 15 minutes)
 
@@ -30,17 +30,16 @@ def roles(run) -> dict:
 
 
 @functools.lru_cache(None)
-def read() -> dict:
-    return H.figures(H.of_run(a_run()), HG2, a_run().world.first)
+def read(seed=3) -> dict:
+    return H.figures(H.of_run(a_run(seed)), HG2, a_run(seed).world.first)
 
 
-def test_the_ten_are_sim_exams(tmp_path):
+@pytest.mark.parametrize("seed", range(1, 9))
+def test_the_ten_are_sim_exams(tmp_path, seed):
     import sim_exam as EX
-    was, got = EX.hunt(a_run().save(tmp_path / "hunt")), read()
+    was, got = EX.hunt(a_run(seed).save(tmp_path / "hunt")), read(seed)
     for k, name in zip(H.TEN, EX.KEYS):
-        # (a stand of 0.15 s is one or none by the last digit there: with one of them in these 5 minutes there is one visit of a long floor more, of some 25)
-        one = {"floor changes a minute": 0.68, "changes between long floors a minute": 0.21, "kills a visit of a long floor": 0.11}.get(k, 0.0)
-        assert got[k] == pytest.approx(was[name], abs=max(one, 0.02 * max(1.0, was[name]))) if was[name] is not None else got[k] is None, k
+        assert got[k] == pytest.approx(was[name], abs=0.005 * max(1.0, was[name])) if was[name] is not None else got[k] is None, k
     assert got["kills a minute"] > 5 and got["pauses a minute"] is not None
 
 

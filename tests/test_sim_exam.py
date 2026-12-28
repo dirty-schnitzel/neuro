@@ -90,6 +90,18 @@ def test_a_visit_is_a_stand_of_a_seventh_of_a_second_joined_over_the_air():
     assert [x[0] for x in v] == [P.ground_of(a), P.ground_of(b)] and v[0][1:] == pytest.approx([0.0, 3.95], abs=0.01)
 
 
+def test_a_stand_of_0_15_s_is_a_visit_wherever_it_falls_on_the_grid():
+    """(Until 2026-12-28 the last digit of the difference decided: about half of them were none.)"""
+    P, t = EX.places(10001011), 7.3 + np.arange(0, 60, 0.05)
+    a, b = 16, 58
+    for at in range(20, 1100):
+        node = np.full(len(t), a)
+        node[at:at + 4] = b                                             # four looks 0.05 s apart: from the first to the last 0.15 s
+        assert len(EX.visits(t, np.full(len(t), "s"), node, P)) == 3, at
+        node[at + 3] = a
+        assert len(EX.visits(t, np.full(len(t), "s"), node, P)) == 1, at
+
+
 def test_the_gates_runs_and_the_hunts_fill():
     import sim_forecast as FC
     cells = FC.cells(Namespace(mode="gate"))

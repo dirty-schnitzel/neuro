@@ -138,7 +138,7 @@ def visits(t, place, node, P, long=False) -> list:
             seq.append([k, t[i], t[i]])
     out = []
     for k, a, b in seq:
-        if b - a < 0.15 or long and P.grounds[k].length < LONG:
+        if b - a < 0.15 - 1e-9 or long and P.grounds[k].length < LONG:
             continue
         if out and out[-1][0] == k:
             out[-1][2] = b
