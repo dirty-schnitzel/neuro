@@ -203,7 +203,7 @@ not by the reaction a surprise gets:
   A TURN IN THE SWING (config `answer_turn`)   a shot that must turn, chosen before the body is free, is handed over then; the
       moment is the body's free one, and its turn tap walks us whole from there on (the forecasts: `cap`). A backward shot turns
       in the air: as ever
-  A ROPE'S TOP (config `answer_top`; `_topped`)   the first shot after a climb out at a rope's top, at a mob that was in view from
+  A ROPE'S TOP (config `answer_top`; `_topped`, `Mover.out`)   the first shot after a climb out at a rope's top, at a mob that was in view from
       the rope; the moment is the last look that shows us on the rope, as the user's answers were read. Only when a shot is on offer
       the moment the way can be left: one that comes on offer later is a surprise
   and THE CHOICE IS MADE AGAIN (`_recheck`; an intent `TakeBack`) when, before its first key is out, a mob has hit us - thrown up
@@ -1589,6 +1589,8 @@ class Combat(Goal):
     def _follow(self, s) -> None:
         """The way under way: its failed moves told, its end; on the marks or off them."""
         if self.way is not None:
+            if self.cfg.answer_top:
+                self.way.out(s)
             if self.way.turned is not None:
                 self._leapt(s)
             for link, what in self.way.news():
