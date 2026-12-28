@@ -88,7 +88,8 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              from the tap's down (not before the body is free: handed over with the anchor "free" the anchor follows the
              free moment by the hands' gap) to its up, at the latest the attack key (the swing pins us). Seconds walked
              = the MEDIAN over the hands' own turning instances (`Look.hand_of`: `turn` - each one's walk key's lead and
-             up), the speed the registry's (`turn_walk`); hands with none: no walk. (A turning jump-shot's tap is
+             up), the speed the registry's (`turn_walk`); hands with none: no walk. With `Look.turn_after` (Combat, WHAT WE SEE
+             COMING) a shot handed over before the body is free turns after that moment, `x_off`'s too: the whole tap walks. (A turning jump-shot's tap is
              Combat's: which of the hands' taps depends on the mobs - `tap`, PLAN-damage D3.)
     drift    the side a jump made now could travel to although it is "in place": a walk key that is DOWN as our keys
              were sent, or that the Motor has PLANNED and not yet let go (`expect.walking`: a turn tap handed over
@@ -581,6 +582,7 @@ class Look:
                                                 # `ground` = a swing's end -> a ground shot's key, `turn` = the turn
                                                 # taps: {"ground": ((lead, up), ...), ...}); None: the gap `ahead_s`
                                                 # holds for the gaps, no lead, no turn tap
+        self.turn_after = False                 # (Combat's `answer_turn`) a shot that turns, handed over before the body is free, presses its walk key after that
         self._turns = {}                        # `turn_walk`, kept by what it was asked with
         self.body = KeyBelief()
         self.late = 0.0                         # THE CARD'S LATENESS L (PLAN-card-hunt C5; the host: 0): set by the
@@ -753,6 +755,8 @@ class Look:
                 down = s.walk == side
                 if free_in > late:              # handed over with the anchor "free"
                     jump_in = free_in + ((h["move"] if down else h["stand"]) if h else gap)
+                    if self.turn_after and s.facing and side != s.facing:
+                        jump_in = max(jump_in, free_in + lead)
                 else:                           # (decided at `now`, L after the state)
                     jump_in = late + react + (0.0 if down else lead)
                 walk_from = max(free_in, 0.0 if down else jump_in - lead)
@@ -760,7 +764,7 @@ class Look:
             # a ground shot that must turn first: its own turn tap's walk (the module's text)
             s.turn = -s.facing
             if s.turn:                          # (handed over with the anchor "free": the free moment + the gap)
-                cap = (h.get("ground", gap) if h else gap) if free_in > late else INF
+                cap = (h.get("ground", gap) if h else gap) if free_in > late and not self.turn_after else INF
                 s.x_turn = x_land + s.turn * v * self._turn_s(h, cap)
             s.floor_y = s.y
             g = self.graph

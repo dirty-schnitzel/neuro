@@ -80,8 +80,11 @@ class Play:
     reaction; `off`, `lead`: the spans, s, a jump-shot's draw must fit - the attack key after the jump key, the turn tap's
     walk key before it (PLAN-damage D3; None: any of the player's; four numbers: and its up after it) - a moving jump's `lead`: its own walk key's (D4);
     `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
-    (PLAN-utility 2b-2, Combat's `_gap`). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
-    key is planned down, the run's clock)."""
+    (PLAN-utility 2b-2, Combat's `_gap`); `answers`: SEEN COMING (PLAN-movement MV-4f) - timed by one of the player's own
+    answers, s, from the moment the `anchor` names: "turn" = the body's free one, "top" = the exit at a rope's top, at `ref`
+    (the run's clock; None: the body's free moment). The Door fills `handle` (the Motor's: refused / casts / done),
+    `key_until` (until when its attack key is planned down, the run's clock) and, that clock too, `first` and `act`
+    (when its first key and its jump or attack key go down)."""
     what: str
     side: int = 0
     moving: bool = False
@@ -93,6 +96,11 @@ class Play:
     off: tuple | None = None
     lead: tuple | None = None
     gap: tuple | None = None
+    answers: tuple | None = None
+    ref: float | None = None
+    first: float | None = None
+    act: float | None = None
+    watched: bool = False           # the brain itself takes it back when it is no longer right (Combat's `_recheck`), a late landing too
 
     def as_dict(self) -> dict:
         d = {"act": self.what, "side": self.side, "moving": self.moving, "anchor": self.anchor, "casts": self.casts,
@@ -101,6 +109,18 @@ class Play:
             if getattr(self, k) is not None:
                 d[k] = [round(float(x), 4) for x in getattr(self, k)]
         return d
+
+
+@dataclass
+class TakeBack:
+    """An intent: the shot `play`, handed over ahead of its moment, is not made after all (what it was chosen for has changed): none
+    of its keys has gone out, and none goes."""
+    play: Play
+    why: str = ""
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "take_back", "why": self.why, "goal": self.goal}
 
 
 @dataclass

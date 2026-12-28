@@ -6,7 +6,8 @@ the Motor's gestures (`motor.play`, PLAN-motor E4; the Motor is built with the H
 Utility.hands - the profile's roles and the facts registry, as `motor-check` builds it):
     Tap(role, n, urgent)      -> play(Tap(role)): a potion beside the body - in a flight at its own place, urgent at once
     Play(what, side, ...)     -> play(JumpShot / BackShot / GroundShot / HeldShot / Jump / Turn), anchor ("free", None)
-                                 for a run; a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
+                                 for a run, ("answer", ...) with `answers` (its moment was seen coming); a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
+    TakeBack(play)            -> cancel(its handle), while none of its keys has gone out
     Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
     Go(way, s), Halt(way)     -> one look of the way (brain/utility/mover.py) with the Motor by role (`Hands`); the way is left
@@ -17,7 +18,7 @@ skill's cost a cast; the Motor's expectations nobody saw are counted in the log.
 Motor's swing and air on the run's clock. With no hands' style file the hunt does not start."""
 import math
 
-from ..brain.utility.tiers import Cast, Go, Halt, Keep, LetGo, Play, Tap, Walk
+from ..brain.utility.tiers import Cast, Go, Halt, Keep, LetGo, Play, TakeBack, Tap, Walk
 from ..motor import gestures as G
 
 SIDE = {-1: "left", 1: "right"}
@@ -144,13 +145,18 @@ class Door:
                           else G.BackShot(side, a.off) if a.what == "back_shot"
                           else G.Jump(side, a.moving, lead=a.lead) if a.what == "jump"
                           else G.GroundShot(side) if a.what == "ground_shot" else G.HeldShot(side, a.casts, False))
-                a.handle = m.play(intent, ("free", None) if a.anchor == "free" else None)
+                a.handle = m.play(intent, ("answer", None if a.ref is None else a.ref + m.t0, a.answers) if a.answers else
+                                  ("free", None) if a.anchor == "free" else None)
                 self.last_play = a
                 if a.handle.refused:
                     self.refused += 1
                     self.lines.append(f"REFUSED {a.what} {side}: {a.handle.why}")
                 else:
                     self._until(a)
+                    a.first, a.act = a.handle.first - m.t0, a.handle.t - m.t0
+            elif isinstance(a, TakeBack):
+                if a.play.handle is not None and not m.begun(a.play.handle):
+                    m.cancel(a.play.handle)
             elif isinstance(a, Cast):
                 a.handle = m.play(G.BuffCast(a.role), None if a.gap is None else ("free", a.gap))
                 self.last_buff = a
@@ -211,10 +217,10 @@ class Door:
             self._place, self._place_t = s.place, s.t
             # A LANDING WHERE AND WHEN THE JUMP SAID (B12; E4): still in the air at the moment the Motor expected us
             # down (a landing lower on a slope, a knock-back) -> the body gesture placed on that landing is taken
-            # back while none of its keys has gone out; the brain plans again once we stand
+            # back while none of its keys has gone out; the brain plans again once we stand (a `watched` one it looks after itself)
             p = self.last_play
             h = None if p is None else p.handle
-            if (s.place == "air" and h is not None and p.anchor == "free" and not (h.refused or h.cancelled)
+            if (s.place == "air" and h is not None and p.anchor == "free" and not p.watched and not (h.refused or h.cancelled)
                     and s.t >= m.expect.air_until - m.t0 and h.presses
                     and min(e[0] for e in h.presses) > m.clock()):
                 m.cancel(h)

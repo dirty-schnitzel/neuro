@@ -884,6 +884,16 @@ class Mover:
             elif s.t > q.said.t + 1.5:
                 self._end(s, q, None, "failed: not seen to end")
             return
+        self._over(s, q, here)
+
+    def out(self, s) -> None:
+        """Out at a rope's top by `_watch`'s own rule, asked before the choice of this look: its end told there comes after it, and the way could be left a look later."""
+        q = self.fly
+        if q is not None and q.link.kind == "top" and s.seen and s.place == "stand" and s.t >= q.said.t + OUT_S and (s.place, int(s.node)) in (q.was, (NAMES[q.said.place], q.said.node)):
+            self._over(s, q, (s.place, int(s.node)))
+
+    def _over(self, s, q, here) -> None:
+        """The move ended there."""
         net, node = self.ways.net, here[1]
         got = net.ground.get(node, node)
         if got != q.link.ground and node > 0 and q.link.dst > 0 and s.seen:     # two floors that cross here, within a slope's drawn height: which of them

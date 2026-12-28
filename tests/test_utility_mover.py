@@ -662,6 +662,31 @@ def test_hung_there_the_way_is_not_left_and_a_lost_up_key_is_pressed_again():
     assert w.m.status == "done" and w.b.mode == STAND and len(w.downs("up")) == 2
 
 
+def test_out_at_a_ropes_top_the_way_can_be_left_a_look_sooner_when_it_is_asked_before_the_choice():
+    """MV-4f: the end of the climb was told by the mover's own step, which comes after the look's choice: by the same rule (OUT_S after the exit, the picture showing the floor) `out` tells it before."""
+    for seed in range(6):
+        when = []
+        for ask in (False, True):
+            w = World(LONG, seed=seed, L=0.067, tracker=True).put(-1, 400.0).rest(0.3).go(3, 700.0)
+            step, free = w.m.step, []
+
+            def look(s, h, m=w.m):                      # (the choice of the look: may the way be left?)
+                q = m.fly
+                if q is not None and q.link.kind == "top" and not free:
+                    if ask:
+                        m.out(s)
+                    if m.leavable(s.t, s.place) and s.place == "stand":
+                        free.append((s.t, q.said.t))
+                elif not free and s.place == "stand" and m.moves:
+                    free.append((s.t, m.moves[0]["said"][4]))
+                return step(s, h)
+            w.m.step = look
+            w.run(6.0)
+            assert w.m.status == "done" and [k["kind"] for k in w.moves] == ["top"] and w.moves[0]["ok"] and free[0][0] >= free[0][1] + 0.099
+            when.append(free[0][0])
+        assert when[1] == pytest.approx(when[0] - 1 / 30, abs=0.001), seed
+
+
 @pytest.mark.parametrize("to", [500, 509, 514, 540, 700])
 def test_standing_at_a_ropes_top_no_up_key_is_pressed(to):
     """We stand there: nothing of the above is asked for, at an exit made well either."""

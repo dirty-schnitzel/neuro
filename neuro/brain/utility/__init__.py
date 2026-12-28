@@ -58,6 +58,7 @@ class Utility:
         if self.combat is not None:             # the chord's median offset at our swing's tier: the next cast's moment
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
             self.look.hand_of = self.combat.gaps            # the hands' medians: a moving jump-shot's own forecast
+            self.look.turn_after = self.combat.turns_timed
         self.buff = None if style.buff is None else Buff(style, cfg, hz, registry, profile, hands)
         self.rest, self.rested, self.t = None, 0.0, None        # (`rested`: the seconds the Rest goal had the body, out of rho's clock)
         if style.rest is not None and self.combat is not None and self.combat.where is not None:

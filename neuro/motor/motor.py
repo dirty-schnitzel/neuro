@@ -63,6 +63,11 @@ without one the Motor is the shell above, unchanged):
   run keeps the user's rhythm - the swing + their gap - with no landing waited for, on any character (E7). A body
   gesture asked while the body is busy is placed the same way. No jump key-down is ever due before `free_at`, no
   attack key-down of a new shot before `swing_until`.
+- AN ANSWER TO WHAT WAS SEEN COMING (PLAN-movement MV-4f). `("answer", ref, answers)`: a shot timed from a moment that was known
+  before it came - `ref` on the Motor's clock, None: `expect.free_at` - by one of the player's own answers (s, sorted: that moment ->
+  the attack key). No key of it goes down before that moment, nor before now. An answer too fast for that is DRAWN AGAIN, with a
+  gesture anew, never clipped (so is a gesture whose own turn comes too late for its throw: config `turn_step_s`); after twenty such pairs the draw is among the answers the last gesture can still give (`_answer`);
+  with none left it is a reaction like any other.
 - THE WALK KEY'S OWN PRESS. A body gesture with a `side` presses that side's walk key itself when it is needed
   (`moving` and the key is not down; or not moving and we face the other way: a tap that turns), `lead` before its
   anchor as the drawn instance has it; a `moving` one leaves the key down and adds it to the held set. The other
@@ -100,6 +105,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+from bisect import bisect_right
 
 from ..facing import alone, side_at
 from ..humanize import Humanizer
@@ -471,7 +477,7 @@ class Motor:
     # ---- the gestures (step M2) ------------------------------------------------------------------------------
     def play(self, intent, anchor=None, air: float | None = None) -> Handle:
         """Play a gesture (the module's text). `anchor`: None, ("free", gap | None), ("landing", gap | None),
-        ("swing_end", gap | None) or ("at", t). -> its Handle."""
+        ("swing_end", gap | None), ("answer", ref | None, answers) or ("at", t). -> its Handle."""
         with self.lock:
             return self.commit(self.draft(intent, anchor), air)
 
@@ -524,8 +530,9 @@ class Motor:
     def _lag(self) -> float:
         return self.cfg.link_ms / 1000.0 if self.link is not None else 0.0
 
-    def draft(self, intent, anchor=None) -> Handle:
-        """`play` up to the keys' times: nothing is pressed or expected until `commit`."""
+    def draft(self, intent, anchor=None, again: int = 20) -> Handle:
+        """`play` up to the keys' times: nothing is pressed or expected until `commit`. `again`: so often a pair of an answer and a gesture that do not fit each
+        other is drawn anew."""
         h = Handle(self, intent)
         lib, want = self.lib, set(self.want)
         with self.lock:
@@ -545,6 +552,10 @@ class Motor:
             body = isinstance(intent, G.BODY)
             kind = intent.kind
             T, after, named = now + self._reaction(), None, anchor[0] if anchor else None
+            answers = seen = None
+            if named == "answer":                          # (drawn as what follows the last gesture only when timed from the body's free moment)
+                seen, answers = ex.free_at if anchor[1] is None else anchor[1], anchor[2]
+                named = None if anchor[1] is not None else named
             walk = 1 if any(self._down_at(k, T) for k in G.WALK) else 0
             # ---- the draw, by its context
             n = None
@@ -587,6 +598,8 @@ class Motor:
             # ---- when: the anchor
             if named == "at":
                 T = max(anchor[1], now + EPS)
+            elif answers is not None:                      # (moved to its answer once its keys are known: below)
+                T = max(seen, now) + EPS
             elif body and after is not None:
                 ref = {"landing": ex.air_until, "swing_end": ex.swing_until}.get(
                     named, ex.air_until if after == "jump" and ex.air_until > -INF else ex.free_at)
@@ -670,7 +683,22 @@ class Motor:
                   G.events(intent, d, swing, air if self.cfg.noop_jumps else None)]
             if let_go is not None:                         # the mob's side was down: it comes up before B's down
                 ev.append([T + let_go, self.roles[intent.side], True])
-            if after is None and not named:                # a reaction is to the FIRST key (the walk key's own press)
+            if answers is not None:
+                first, begin = min(e[0] for e in ev), max(seen, now) + EPS
+                shoot = next(t for t, k, up in sorted(ev, key=lambda e: e[0]) if k == self.roles["attack"] and not up)
+                least = shoot + max(0.0, begin - first) - seen
+                h.gap = self._answer(answers, -INF)
+                turn = next((t for t, k, up in ev if k == self.roles.get(side) and not up), -INF) if not isinstance(intent, G.BackShot) else -INF
+                if h.gap < least or shoot - turn < self.cfg.turn_step_s:     # too fast for it, or its own turn too late for its throw: both drawn again; at last, among the answers it can still give
+                    if again and lib.humanize:
+                        self.want = set(want)
+                        return self.draft(intent, anchor, again - 1)
+                    h.gap = self._answer(answers, least)
+                by = seen + h.gap - shoot if h.gap is not None else begin + self._reaction() - first
+                for e in ev:
+                    e[0] += by
+                T += by
+            elif after is None and not named:              # a reaction is to the FIRST key (the walk key's own press)
                 first = min(e[0] for e in ev)
                 if first < T:
                     for e in ev:
@@ -855,6 +883,18 @@ class Motor:
         if not self.lib.humanize:
             return 0.0
         return max(0.02, self.lib.reaction() - self.period / 2 - self.tick_own)
+
+    def _answer(self, answers, least: float) -> float | None:
+        """One of the player's answers (sorted, s; between two of them that follow each other), `least` s or slower: one under it is
+        drawn again - the same as drawing among the rest. None: no frame period of them is left there."""
+        n = len(answers) - 1
+        if answers[n] - least < self.period:
+            return None
+        i = bisect_right(answers, least) - 1
+        k0 = 0.0 if i < 0 else i + ((least - answers[i]) / (answers[i + 1] - answers[i]) if answers[i + 1] > answers[i] else 0.0)
+        k = k0 + (self.lib.rng.random() if self.lib.humanize else 0.5) * (n - k0)
+        i = min(int(k), n - 1)
+        return max(least, answers[i] + (k - i) * (answers[i + 1] - answers[i]))
 
     def _dither(self) -> float:
         """The frame rule's uniform 0..1 frame period (0 with humanizing off)."""

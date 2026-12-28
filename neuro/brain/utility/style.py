@@ -222,6 +222,9 @@ def parse(d: dict, path: Path | None = None) -> Style:
             v = _need(combat["behind"], k, cw + ".behind", (int, float))
             if not 0 <= v <= 1:
                 raise StyleError(f"{cw}.behind: `{k}` = {v!r} is not a share 0..1")
+        for k, v in (_need(combat, "answers", cw, dict) if combat.get("answers") else {}).items():
+            if k != "fitted" and (not isinstance(v, list) or len(v) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v)):
+                raise StyleError(f"{cw}.answers: `{k}` is not a sorted list of seconds")
         lh = combat.get("leash")
         if lh is not None and (not isinstance(lh, list) or len(lh) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in lh) or lh != sorted(lh)):
             raise StyleError(f"{cw}: `leash` is not a sorted list of seconds")
