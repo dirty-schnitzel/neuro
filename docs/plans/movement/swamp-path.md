@@ -52,3 +52,13 @@ Measured by the session "Murky swamp bot likeness simulations" on stored runs, i
 - **Cost:** against a hit that throws nobody off, same floor, -25 EXP within 60 s [-41, -12]: about 850 EXP an hour at the live rate, about 670 to be had at the user's rate (1.5 % of the bot's EXP). Small in EXP, plain to see.
 - **Floor 43, the top one, has half of the falls** (241 of 482): 44 % of the hits there throw off, 10 to 21 % on the others.
 - Nothing is built on it. Not known: where on floor 43 the bot stands when it is hit, and where the user stands. Scripts: `F:\dev\maple-corpus\work\sim\likeness_swamp\thrown.py`, `thrown_cost.py`.
+
+## The time to clear a platform (asked by the user of the same session, 2026-12-28; its message, not checked by the manager)
+- **Live, the same recordings, from the landing until no live mob of that floor is in the picture, median s, bot / user:** 1 mob at arrival 3.0 / 2.6, 2 mobs 6.2 / 5.0, 3 mobs 8.9 / 7.3, 4 or more 12.6 / 11.5 (n 419 / 233 visits;
+  for 1 and 2 mobs the intervals are apart). Seconds on the platform a kill 3.11 [2.99-3.23] / 2.62 [2.50-2.74]. Casts a kill the same (2.35 / 2.31), so is the share cleared (83 %): the bot is slower, not worse. The first shot after a landing
+  0.51 / 0.28 s. Hunts from before MV-4f.
+- **The ground floor is left too early (the simulator, true counts, visits that began with 4 mobs or more):** the bot (20 hunts, n 286) finds 8.9, stays 15.7 s, kills 6.7, leaves 4.65 alive; the user (ONE hunt, n 11) finds 9.0, stays 28.4 s,
+  kills 11.9, leaves 2.2. On the raised floors both clear 74 %. The session's guess, not tested: the rest of the wide floor is out of the picture, so by the two tiers a mob SEEN on another floor beats those KNOWN on our own - the same rule
+  as behind the turning back. The ring's test does not try this: it changes only where to go once the bot leaves.
+- Raised floors, the bot's visits of 4 or more that were not cleared (n 85): 44 % ended within about a second of a hit; the user's 0 of 6.
+- Scripts: `likeness_swamp\clear_live.py`, `clear_sim.py`, `clear_left.py`, `clear_lib.py`.
