@@ -163,6 +163,7 @@ class Window(QWidget):
         if why:
             raise ValueError(why)
         self.pace(speed)
+        self.menu.offer()
         self.beat = Beat() if beat else None
         if beat:
             self.beat.tick.connect(self.step, Qt.ConnectionType.QueuedConnection)
@@ -251,7 +252,7 @@ class Window(QWidget):
 
     def show_menu(self, page: str | None = None) -> None:
         self.pause(True)
-        self.menu.speed, self.shown = self.speed if self.s.bot is not None else self.menu.speed, True
+        self.menu.speed, self.shown = self.speed if self.s.bot is not None and self.menu.who == "the bot" else self.menu.speed, True
         self.menu.open()
         if page:
             self.menu.go(page)
@@ -268,9 +269,9 @@ class Window(QWidget):
             if self.s.bot is None:                                              # (the keys may be others now)
                 self.s.roles = self.prefs.roles(self.s.w.sheet.prof)
             self.pause(False)
-            self.pace(m.speed)
+            self.pace(m.speed if m.who == "the bot" else self.speed)            # (a run that is watched beside a menu of yours keeps its own)
         elif what == "play":
-            s = m.settings()
+            s = m.to_play()
             if not build.have(s.map):
                 return self._wait(Builder(s.map), f"The pictures of {map_name(s.map)} are being built, for the first time: some seconds ...")
             known = repr((s.map, s.character, s.player))
@@ -278,11 +279,14 @@ class Window(QWidget):
                 self.thought.add(known)
                 return self._wait(Thinker(s), f"The bot looks at {map_name(s.map)}: some seconds, on a large map half a minute ...")
             why = self.play(s)
+            m.played(not why)
             if why:
                 m.say(why)
             else:
                 self.shown = False
                 self.pace(m.speed)
+                if m.watching:
+                    self.s.panel.say(f"you watch {m.watching}", 0.0)
 
     def _wait(self, who, said: str) -> None:
         self.builder, self.menu.waits = who, said
@@ -294,7 +298,9 @@ class Window(QWidget):
         if why is not None:
             self.builder, self.menu.waits = None, ""
             self.menu.say(why)
-            if not why:
+            if why:
+                self.menu.played(False)
+            else:
                 self._chosen("play")
 
     # ---- the mouse, in the menu alone -----------------------------------------------------------------------------------
@@ -348,7 +354,7 @@ class Window(QWidget):
                 if g.over:
                     self.s.panel.say("no film: Esc, the page Videos says why" if g.fault else "the film is ready: Esc, the page Videos", self.s.w.t)
             bot = self.s.bot is not None
-            self.said = "    ".join(x for x in (f"the bot plays, {self.speed:g} x (left, right)" if bot else "", self.goes, self.films_at) if x)
+            self.said = "    ".join(x for x in (f"{self.menu.short or 'the bot plays'}, {self.speed:g} x (left, right)" if bot else "", self.goes, self.films_at) if x)
             self.picture = self.s.picture(self.time() if self.stopped is None else None, self._over if self.shown or self.stopped is not None or self.warn else None, self.said)
             if bot and self.stopped is None and self.time() - self.s.w.t > BEHIND_S * self.speed:
                 self._at(self.s.w.t)                                            # (this PC does not manage the speed asked for: it is watched as fast as it goes)

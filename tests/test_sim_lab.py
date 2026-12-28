@@ -126,6 +126,28 @@ def test_settings_are_kept_under_a_name_and_the_command_reads_them(tmp_path):
     assert lab.kept() == []
 
 
+def test_a_character_is_kept_under_a_name_and_a_broken_file_is_a_sentence(tmp_path):
+    from neuro.sim.settings import Character
+    lab, c = Lab(tmp_path / "work" / "sim"), Character("Beeperz", {"level": 35, "stars": [["Subi Throwing Stars", 500]]}, ["Haste"], 7)
+    assert lab.characters() == [] and lab.keep_character("New one", c) is None and lab.characters() == ["New one"] and Lab(lab.root).character("New one") == c and lab.kept() == []
+    assert "cannot be" in lab.keep_character("a:b", c) and [f.name for f in (lab.root / "characters").iterdir()] == ["New one.json"]
+    (lab.root / "characters" / "New one.json").write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError, match="broken"):
+        lab.character("New one")
+    lab.forget_character("New one")
+    with pytest.raises(ValueError, match="gone"):
+        lab.character("New one")
+
+
+def test_the_character_chosen_last_is_kept_beside_the_keys(tmp_path):
+    p = Prefs(tmp_path / "app.json")
+    assert p.character == ""
+    p.character, p.scale = "New one", 1.25
+    assert (Prefs(p.file).character, Prefs(p.file).scale) == ("New one", 1.25)
+    p.file.write_text('{"character": [1]}', encoding="utf-8")
+    assert Prefs(p.file).character == "" and Prefs(p.file).said == ""
+
+
 # ---- the chart --------------------------------------------------------------------------------------------------------------
 def test_a_chart_is_drawn_of_one_setting_of_two_and_of_nothing_yet(tmp_path):
     fig = {k: 1.0 for k in M.FIGURES}

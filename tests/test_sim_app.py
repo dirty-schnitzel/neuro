@@ -401,6 +401,67 @@ def test_an_experiment_runs_beside_the_play_and_its_result_is_shown(win):
     assert not win.shown
 
 
+def wait(w):
+    """Until the bot has looked at the map."""
+    t = time.monotonic()
+    while w.builder is not None and time.monotonic() - t < 120:
+        w.step(), time.sleep(0.02)
+
+
+def test_the_watched_run_is_the_sides_own_and_the_menu_keeps_its_values(win):
+    """Key W on a result: A or B to the field; then "New run" plays the menu's again."""
+    q = Settings.from_dict(S.settings_of(LINE1, "Beeperz", 1, "the bot").to_dict())
+    q.again_s, r = None, None
+    b = Settings.from_dict({**q.to_dict(), "character": {"profile": "Beeperz", "changes": {"level": 35, "weapon": "Dark Guardian", "skills": {"Claw Mastery": 14}}}})
+    b.player.options["likeness"] = 0.5
+    d = win.lab.root / "x"
+    d.mkdir(parents=True)
+    (d / "result.json").write_text(json.dumps({"name": "x", "simulated": True, "settings": {"A": q.to_dict(), "B": b.to_dict()}, "engine": "e", "changed": {}, "seeds": [6, 7], "apart": []}), encoding="utf-8")
+    (d / "runs.jsonl").write_text("", encoding="utf-8")
+    win.show_menu("character")
+    to(win, "level"), tap(win, *"40", "enter")
+    was, who = win.menu.settings().to_dict(), win.menu.who
+    for side, want in (("a", q), ("b", b)):
+        win.show_menu("results") if not win.shown else win.menu.go("results")
+        tap(win, "enter", "w", side, "enter")
+        wait(win)
+        on(win, 0.3)
+        assert not win.shown and win.s.who == "the bot" and f"watching {side.upper()}, " in win.said and win.s.panel.said[0] == f"you watch {side.upper()} of x", win.menu.said
+        assert {**win.s.w.settings.to_dict(), "engine": None, "again_s": None} == {**want.to_dict(), "seed": 6}
+        assert win.menu.settings().to_dict() == was and win.menu.who == who
+    tap(win, "right")
+    assert win.speed == 2.0
+    tap(win, "esc")
+    assert win.menu.where == ("result", "x")
+    tap(win, "esc", "esc")
+    assert not win.shown and win.speed == 2.0                           # (going on leaves the watched run's speed)
+    win.show_menu("play")
+    assert "watch" in next(r.more for r in win.menu.rows() if r.text.startswith("New run")) and win.menu.speed == 1.0
+    to(win, "New run"), tap(win, "enter")
+    on(win, 0.1)
+    assert win.s.who == "you" and win.s.w.level == 40 and "watching" not in win.said
+
+
+def test_the_character_chosen_last_is_in_the_menu_at_the_next_start(win, tmp_path):
+    """The run that is started is the one asked for; "New run" plays him."""
+    win.show_menu("character")
+    to(win, "level"), tap(win, *"35", "enter"), to(win, "weapon"), tap(win, "enter", "enter", *"dark guardian".replace(" ", "_").split("_")[0], "enter", "esc")
+    c = win.menu.q.s.character
+    to(win, "Save this character"), tap(win, "enter")
+    assert win.lab.characters() == ["Beeperz 35"], win.menu.said
+    w = window(LINE1, "Beeperz", 3, log=tmp_path, beat=False)
+    try:
+        w.warn = False
+        assert w.s.w.settings.changed() == [] and w.menu.q.s.character == c
+        w.show_menu()
+        assert "Beeperz 35" in w.menu.said
+        to(w, "New run"), tap(w, "enter")
+        on(w, 0.1)
+        assert w.s.w.settings.character == c and w.s.w.level == 35
+    finally:
+        w.close()
+
+
 def test_no_profile_is_ever_written(win):
     """After changes on every page, and a session of each character, by hand and by the bot."""
     files = lambda: {str(f): hashlib.sha256(f.read_bytes()).hexdigest() for f in (REPO / "profiles").rglob("*") if f.is_file()}  # noqa: E731

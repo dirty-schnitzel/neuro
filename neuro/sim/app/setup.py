@@ -8,6 +8,7 @@
 
 A FIELD'S NAME is its path in the settings file. What is refused: a number out of its range (said here), and whatever settings.py or sheet.py refuses. A value put back to what it
 really is leaves no trace in the file."""
+import copy
 import dataclasses
 import functools
 import math
@@ -271,6 +272,25 @@ class Setup:
         if name == self.s.character.profile:
             return None
         return M.why_not(name) or self.change(lambda d: d.update(character={"profile": name}))
+
+    def cannot_be(self, c: Character) -> str | None:
+        """Why a character out of a file cannot be taken: whatever is wrong with it, in words."""
+        try:
+            why = M.why_not(c.profile)
+            if why:
+                return why
+            q = copy.copy(self)
+            q.s = q._fits(Settings.from_dict({**self.s.to_dict(), "character": dataclasses.asdict(c)}))
+            for f in q.character_fields():                                  # (all the page Character reads of him)
+                f.shown(), f.real()
+        except (Wrong, Refused, ValueError, OSError) as e:
+            return plain(e)
+        except (TypeError, LookupError, AttributeError) as e:
+            return f"its file is broken ({e})"
+
+    def take_character(self, c: Character) -> str | None:
+        """A saved one, with all that was changed in him; the map and the rest stay."""
+        return self.cannot_be(c) or self.change(lambda d: d.update(character=dataclasses.asdict(c)))
 
     def undo_all(self) -> None:
         """The game's: that map, that character, that seed and length."""

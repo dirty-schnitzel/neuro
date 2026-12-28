@@ -12,7 +12,8 @@ PLAY     with the character's own keys, listed below, or the ones you gave him o
           floor (down + jump). F11: the window larger. A click elsewhere pauses it, one into it goes on. At 0 HP he lies there 5 seconds and starts again on the first floor with everything full.
 THE MENU  Esc, by keyboard or mouse: every map with a scene (type to search; each says what is not built on it), the character with his level, points, skills, gear, stars and potions, the mobs
           and the spawning, the bot, the keys, experiments and their results, videos, settings under a name. What is not as in the game is marked, and Backspace puts it back; it counts from the next
-          "New run" on. The changes are a copy: no file of profiles/ is ever written. A map that is played for the first time builds its pictures: a second or two.
+          "New run" on. The changes are a copy: no file of profiles/ is ever written. "Save this character" on the page Character keeps him with all that was changed, for any map and as a side of an
+          experiment; the one chosen last is in the menu at the next start. Of an experiment's result either side can be watched or filmed: the menu's own values stay. A map that is played for the first time builds its pictures: a second or two.
 THE BOT   the player "the bot" is the project's own (the utility brain with its hands); it sees the world as through the capture card, late and with the name tag hidden at times. While it
           plays, left and right make it slower and faster, 0.25 to 16 times real time; the other keys do nothing. It plays the same run for the same seed at any speed.
 NOT HERE  the plain throw (only the skill on the attack key throws), other players, a mob's own attacks; nothing ever drops: there is no loot.

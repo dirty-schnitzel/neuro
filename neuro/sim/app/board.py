@@ -183,7 +183,7 @@ class Board:
         p.setFont(font(11, False, "Press Start 2P")), p.setPen(colour("exp_l")), p.drawText(QRect(14, 0, 200, 36), L, "SIMULATION")
         self.text(QRect(166, 0, 700, 34), m.title(), "white", 15, True)
         self.button(QRect(W - 86, 6, 76, 22), "Close", "blue", "key", "esc", "Esc") if m.list is None or m.list.page else None
-        result = m.sub and m.sub[-1][0] == "result"
+        result = m.sub and m.sub[-1][0] == "result" and m.list is None                      # (a list over it: which side is meant)
         if m.waits:
             self.text(QRect(20, 250, W - 40, 40), m.waits, "slate", 16, True, C)
         elif result:
@@ -408,7 +408,7 @@ class Board:
         r, x = m.result, 10
         two = len(r.result["settings"]) == 2
         for key, label, style in (("t", "Chart" if m.table else "Table", "on"), ("e", "Export", "blue"), ("a", "A into the menu" if two else "Its settings into the menu", "blue"),
-                                  *((("b", "B into the menu", "blue"),) if two else ()), ("w", "Watch its first run", "blue"), ("v", "Film it", "blue"),*(() if r.whole else (("g", "Go on with it", "blue"),)), ("esc", "Back", "grey")):
+                                  *((("b", "B into the menu", "blue"),) if two else ()), ("w", "Watch A or B ..." if two else "Watch its first run", "blue"), ("v", "Film A or B ..." if two else "Film it", "blue"), *(() if r.whole else (("g", "Go on with it", "blue"),)), ("esc", "Back", "grey")):
             w = metrics(12, True).horizontalAdvance(label) + 40
             self.button(QRect(x, TOP - 2, w, 24), label, style, "key", key, key.upper() if len(key) == 1 else "Esc")
             x += w + 8

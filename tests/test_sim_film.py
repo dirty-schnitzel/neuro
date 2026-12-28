@@ -528,6 +528,8 @@ def test_what_can_be_filmed_is_a_list_and_a_run_of_a_result_goes_there(m, play):
     m.go("results"), m.key("enter")
     assert m.where == ("result", "exp"), m.said
     m.key("v", "v")
+    assert m.page == "results" and [i.value for i in m.list.items] == ["A", "B"]                                            # (which of the two is asked)
+    m.key("enter")
     assert m.page == "videos" and m.wish.what == ("run", "exp", "A") and m.wish.seed == 4
     to(m, "its seed"), m.key("right")
     c = m.films.command(m.wish)

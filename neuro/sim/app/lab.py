@@ -7,9 +7,11 @@ anybody can start it with; its result is read from its folder and shown by exper
     lab.stop();  lab.go_on("name")                          a stopped one keeps its runs and goes on where it was
     lab.all() -> [Entry];  lab.read("name") -> Result       what lies in the folder, also the command line's
     lab.keep("name", Settings);  lab.kept() -> [names];  lab.of("name") -> Settings       settings under a name: setups\\<name>.json, which the command line reads as well
+    lab.keep_character("name", Character);  lab.characters() -> [names];  lab.character("name") -> Character      a character alone, for any map: characters\\<name>.json
 
 THE GUARD BESIDE A LIVE HUNT is the command's: with one on nothing starts and it says so."""
 import csv
+import dataclasses
 import json
 import os
 import re
@@ -24,7 +26,7 @@ from typing import NamedTuple
 from ...config import corpus_root
 from .. import experiment as X
 from ..run import REPO
-from ..settings import Settings
+from ..settings import Character, Settings
 
 FORBIDDEN = re.compile(r'[\\/:*?"<>|]|^\.|[. ]$')
 SAID = 6                                # of the command's last lines
@@ -259,3 +261,35 @@ class Lab:
 
     def forget(self, name: str) -> None:
         (self.root / "setups" / f"{name}.json").unlink(missing_ok=True)
+
+    # ---- characters under a name ----------------------------------------------------------------------------------------
+    def _of(self, name: str) -> Path:
+        return self.root / "characters" / f"{name}.json"
+
+    def keep_character(self, name: str, c: Character) -> str | None:
+        why = self.refuse(name)
+        if why:
+            return why
+        f = self._of(name)
+        new = f.with_name(f"{f.name}.new")
+        try:
+            f.parent.mkdir(parents=True, exist_ok=True)
+            new.write_text(json.dumps(dataclasses.asdict(c), indent=1) + "\n", encoding="utf-8", newline="\n")
+            os.replace(new, f)
+        except OSError as e:
+            return f"{name!r} could not be written: {e}"
+
+    def characters(self) -> list:
+        return sorted((p.stem for p in self._of("x").parent.glob("*.json")), key=str.lower)
+
+    def character(self, name: str) -> Character:
+        """Refused with a ValueError in words. (Whether there is such a skill or such a claw is setup.py's to say.)"""
+        try:
+            return Settings.from_dict({"map": 0, "character": json.loads(self._of(name).read_text(encoding="utf-8"))}).character
+        except FileNotFoundError:
+            raise ValueError("its file is gone") from None
+        except (OSError, ValueError, TypeError, RecursionError) as e:
+            raise ValueError(f"its file is broken ({e})") from None
+
+    def forget_character(self, name: str) -> None:
+        self._of(name).unlink(missing_ok=True)

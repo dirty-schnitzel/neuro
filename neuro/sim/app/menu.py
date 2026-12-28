@@ -9,7 +9,9 @@
 THE PAGES   Play, Map, Character, Environment, The bot, Controls, Experiment, Results, Videos, Saved settings; over a page a sub-page can lie (a piece of gear, a kind of mob, a result) and a list to
             choose from, which is searched by typing.
 EVERY VALUE shows what it is; when it is not what the game, the map or the character's file has, it is marked and what they have stands beside it: Backspace or a click there puts it back.
-Nothing is played before "New run": until then the menu changes its own copy (setup.py)."""
+Nothing is played before "New run": until then the menu changes its own copy (setup.py). A run of an experiment that is watched is played from the result's own settings (`to_play`): the menu's
+values stay as they are.
+A CHARACTER can be saved under a name (page Character; lab.py `characters`), put into the menu on any map, and be a side of an experiment. The one chosen last is in the menu at the next start."""
 import dataclasses
 import json
 import time
@@ -65,6 +67,7 @@ class Listing:
     pick: object                        # (value) -> why not, or None
     page: bool = False                  # it is the page itself (Map)
     several: bool = False               # Enter marks, and the list stays
+    drop: object = None                 # what Delete does: (value) -> why not, or None
     query: str = ""
     at: int = 0
     top: int = 0
@@ -91,6 +94,10 @@ class Menu:
         self.sides, self.runs, self.first, self.workers, self.beside, self.keep, self.name = None, 40, 1, min(4, lab.workers), False, False, ""
         self.kept_as = ""
         self.films, self.wish = Films(lab.root), Wish()
+        self.wanted: tuple | None = None                        # a run to be watched, not the menu's: (its settings, what it is called, that in short)
+        self.watching = self.short = ""                         # ... and what the one that is on is called
+        self.chosen: tuple | None = None                        # the saved character in the menu: (its name, Character)
+        self.char_as, self._hello = "", ("", False)             # the name typed for the next; what is said when the menu opens for the first time
         self.now = None                                         # the window's: () -> (the log of the run that is on, how long it is by now)
         self.table, self.scroll, self.result = True, 0, None    # of a result
         self._sure = None                                       # what was asked "again?" of
@@ -98,6 +105,16 @@ class Menu:
     # ---- what the window asks -------------------------------------------------------------------------------------------
     def settings(self) -> Settings:
         return self.q.settings(self.who)
+
+    def to_play(self) -> Settings:
+        """What "play" means now: the menu's settings, or the run of an experiment that is to be watched."""
+        return self.wanted[0] if self.wanted else self.settings()
+
+    def played(self, well: bool) -> None:
+        """The window has played it, or could not."""
+        if well:
+            self.watching, self.short = self.wanted[1:] if self.wanted else ("", "")
+        self.wanted = None
 
     def waiting(self) -> bool:
         """Would a new run be another one than the run that is on?"""
@@ -111,8 +128,9 @@ class Menu:
         self.typing = self.binding = self._sure = None
         if self.page == "map":
             self.list = self._maps()
-        self.said = self.prefs.said
-        self.n += 1
+        text, warns = self._hello
+        self._hello = "", False
+        self.say(self.prefs.said or text, bool(self.prefs.said) or warns)
 
     # ---- the pages ------------------------------------------------------------------------------------------------------
     def go(self, page: str) -> None:
@@ -160,7 +178,8 @@ class Menu:
         off = self.waiting()
         n = q.changed()
         out = [Row("button", "Go on", "Esc", act=lambda: "go on", help="The run that is on, as it is."),
-               Row("button", "New run with these settings", "not played yet: something was changed since" if off else "the same run from its start", act=lambda: "play", warn=off,
+               Row("button", "New run with these settings", f"this menu's; what you watch now is {self.watching}" if self.watching else "not played yet: something was changed since" if off else "the same run from its start",
+                   act=self._new_run, warn=off,
                    help="Starts the run anew with what the menu says now."),
                Row("head", "What is played"),
                self._plain("who", "who plays", lambda: self.who, self._set_who, "You with the character's keys, or the project's bot while you watch.", all_=lambda: list(PLAYERS)),
@@ -172,9 +191,18 @@ class Menu:
         if n:
             out.append(Row("button", "Put everything back", act=self._all_back, help="Every value above, at once."))
         out += [Row("head", "The program"), Row("button", "Save these settings under a name", act=lambda: self.go("saved")),
+                Row("button", "Save this character under a name", act=self._to_save, help="For any map, and as a side of an experiment."),
                 Row("button", "Quit", "the experiment that runs is stopped; it can go on later" if self.lab.busy else "the film that is being made is given up" if self.films.busy else "", act=lambda: "quit",
                     warn=self.lab.busy or self.films.busy)]
         return out
+
+    def _new_run(self) -> str:
+        self.wanted = None
+        return "play"
+
+    def _to_save(self) -> None:
+        self.go("character")
+        self.at["character"] = next(i for i, r in enumerate(self.rows()) if r.text == "Save this character")
 
     def _set_who(self, v: str) -> None:
         self.who = v
@@ -183,6 +211,7 @@ class Menu:
 
     def _all_back(self) -> None:
         self.q.undo_all()
+        self._now_is(None)
         self.say("Everything is as in the game again.", False)
 
     def _who_field(self) -> Field:
@@ -206,6 +235,8 @@ class Menu:
     def _character(self, name: str) -> str | None:
         was = self.q.s.character
         why = self.q.choose_character(name)
+        if not why and name != was.profile:
+            self._now_is(None)
         if not why and was.changes:
             self.say(f"{name} has his own level, points and gear; {was.profile}'s changes are gone.", False)
         return why
@@ -233,7 +264,7 @@ class Menu:
     def _page_character(self) -> list:
         q = self.q
         left = q.points_left()
-        out = [self._value(self._who_field()), self._value(q.level()), *map(self._value, q.points()),
+        out = [self._value(self._who_field()), *self._saved_rows(), self._value(q.level()), *map(self._value, q.points()),
                Row("note", f"{left} points left to raise" if left > 0 else f"{-left} points more than level {q.level().shown()} gives" if left < 0 else "all points of his level are raised", warn=left != 0),
                self._value(q.exp()), Row("head", "Skills"), *map(self._value, q.skills()), Row("head", "Gear")]
         for i, slot, name, numbers in q.worn():
@@ -255,6 +286,116 @@ class Menu:
         out += map(self._value, q.pet())
         out += [Row("head", "Buffs"), *map(self._value, q.always())]
         return out
+
+    # ---- characters under a name
+    def _now_is(self, chosen: tuple | None) -> None:
+        self.chosen = chosen
+        self.prefs.character = chosen[0] if chosen else ""
+
+    def _saved_rows(self) -> list:
+        c, prof = self.q.s.character, self.q.sheet.prof
+        there = self.lab.characters()
+        now = self.chosen[0] if self.chosen else ""
+        out = [Row("button", "Choose a saved character ...", f"{now} is in the menu{'' if self.chosen[1] == c else ', changed since'}" if now else f"{len(there)} saved" if there else "none saved yet",
+                   act=self._choose_character, help="He comes with all that was changed in him: level, points, skills, gear, stars, potions, buffs. The map and everything else stay."),
+               self._plain("kept_as", "a name for him", lambda: self.char_as or now or f"{c.profile.replace('/', ' ')} {prof.level}", lambda v: setattr(self, "char_as", v), "Another one, if you like.", kind=Text),
+               Row("button", "Save this character", "for any map, as he is on this page", act=self._save_character, help="His file in profiles/ stays as it is. At the next start he is in the menu again.")]
+        return out + ([Row("button", f"Delete {now}", act=lambda: self._forget_character(now), help="The saved one. What the menu says now stays.")] if now in there else [])
+
+    def _save_character(self) -> str | None:
+        name = next(r for r in self._saved_rows() if r.field is not None).field.get()
+        there = next((k for k in self.lab.characters() if k.lower() == name.lower()), None)                                 # (Windows takes them for one)
+        if there and self._sure != ("save character", there):
+            self._sure = "save character", there
+            return f"{there!r} is there already: Enter once more writes over it."
+        self._sure, name = None, there or name
+        c = Settings.from_dict(self.q.s.to_dict()).character
+        why = self.lab.keep_character(name, c)
+        if not why:
+            self._now_is((name, c))
+            self.char_as = ""
+            self.say(f"Saved as {name!r}. At the next start he is in the menu again; on the page Experiment he can be A or B.", False)
+        return why
+
+    def _choose_character(self) -> str | None:
+        if not self.lab.characters():
+            return "None is saved yet: Save this character, below, keeps him as he is on this page."
+        self._list("Choose a saved character", self._find_saved, lambda k: self._take(k) if k else self._as_in_file())
+        self.list.drop = lambda k: self._forget_character(k) if k else None
+        self.list.at = 0 if self.chosen is None else self.list.at           # (on a saved one, not on what he is already)
+
+    def _find_saved(self, text: str) -> list:
+        out = []
+        for k in self.lab.characters():
+            if text.lower() in k.lower():
+                try:
+                    c = self.lab.character(k)
+                    why = self.q.cannot_be(c)
+                except ValueError as e:
+                    why = str(e)
+                out.append(Item(k, k, "" if why else f"{c.profile}: {_what_of(c)}", why or "", self.chosen is not None and self.chosen[0] == k))
+        who = self.q.s.character
+        return out + ([Item(None, f"{who.profile}, as his file has him", "nothing changed", on=not who.changes and not who.buffs)] if text.lower() in who.profile.lower() else [])
+
+    def _saved_character(self, name: str):
+        """Refused with a ValueError in words."""
+        try:
+            c = self.lab.character(name)
+            why = self.q.cannot_be(c)
+        except ValueError as e:
+            why = str(e)
+        if why:
+            why = why if len(why) < 260 else f"{why[:250]} ..."
+            raise ValueError(f"{name!r} cannot be taken: {why}{'' if why.endswith('.') else '.'}")
+        return c
+
+    def _take(self, name: str) -> str | None:
+        try:
+            c = self._saved_character(name)
+        except ValueError as e:
+            return str(e)
+        why = self.q.take_character(c)
+        if not why:
+            self._now_is((name, c))
+            self.say(f"{name!r} is in the menu now: page Play, New run.", False)
+        return why
+
+    def _as_in_file(self) -> str | None:
+        who = self.q.s.character.profile
+        why = self.q.change(lambda d: d.update(character={"profile": who}))
+        if not why:
+            self._now_is(None)
+            self.say(f"{who} is as his file has him again.", False)
+        return why
+
+    def _forget_character(self, name: str) -> str | None:
+        if self._sure != ("forget character", name):
+            self._sure = "forget character", name
+            return f"Delete {name!r}? Press it once more."
+        self._sure = None
+        try:
+            self.lab.forget_character(name)
+        except OSError as e:
+            return f"{name!r} could not be deleted: {e}"
+        if self.chosen and self.chosen[0] == name:
+            self._now_is(None)
+        self.say(f"{name!r} is gone. What the menu says stays.", False)
+
+    def offer(self) -> None:
+        """At the start: the saved character chosen last, when the one that was started is he and has nothing changed. The run that is on stays as it was asked for."""
+        name, now = self.prefs.character, self.q.s.character
+        if not name:
+            return
+        try:
+            c = self._saved_character(name)
+        except ValueError as e:
+            self.prefs.character = ""                           # (told once)
+            self._hello = str(e), True
+            return
+        if (c.profile, now.changes, now.buffs) != (now.profile, {}, []):
+            self._hello = f"{name!r} is the character you chose last: page Character, Choose a saved character.", False
+        elif not self._take(name):
+            self._hello = f"{name!r}, the character you chose last, is in the menu: New run plays him. Put everything back: without his changes.", False
 
     def _undo_piece(self, f, own) -> str | None:
         return f.undo() if f.changed() else next((w for w in [n.undo() for n in own] if w), None)
@@ -335,7 +476,7 @@ class Menu:
 
     # ---- experiments
     def _sources(self) -> list:
-        return ["menu", "real", *(f"saved: {k}" for k in self.lab.kept())]
+        return ["menu", "real", *(f"saved character: {k}" for k in self.lab.characters()), *(f"saved: {k}" for k in self.lab.kept())]
 
     def _source(self, k: str) -> Settings:
         """The settings of one side, the bot playing. A run of an experiment ends at a death."""
@@ -343,6 +484,8 @@ class Menu:
         if k.startswith("saved: "):
             s = self.lab.of(k.removeprefix("saved: "))
             s = dataclasses.replace(s, player=Player("brain", s.player.options if s.player.name == "brain" else s.player.options or dict(U.START)))
+        elif k.startswith("saved character: "):                 # (on this map, nothing else changed)
+            s = Settings(q.s.map, self._saved_character(k.removeprefix("saved character: ")), player=Player("brain", dict(U.START)))
         elif k == "real":
             s = Settings(q.s.map, U.Character(q.s.character.profile), player=Player("brain", dict(U.START)))
         else:
@@ -457,18 +600,29 @@ class Menu:
                 self.at["play"] = 1
             self.say(why or f"The settings of {r.name}{', ' + k.upper() if len(sides) > 1 else ''} are in the menu now. Enter: a new run with them.", bool(why))
         elif k == "w":                                          # one of its runs, seen
-            s = Settings.from_dict(r.result["settings"][sides[0]])
-            s.seed = r.result["seeds"][0]
-            why = self.q.take(s)
-            if not why:
-                self.q.take_options(s.player.options)
-                self.who, self.sub, self.page = "the bot", [], "play"
-                return "play"
-            self.say(why)
+            return self._of_which("Which one do you want to watch?", self._watch)
         elif k == "v":                                          # ... or filmed
-            self._film_of(("run", r.name, sides[0]))
-            self.go("videos")
+            return self._of_which("Which one is to be filmed?", self._film_side)
         return None
+
+    def _of_which(self, title: str, then) -> str | None:
+        """`then(side)` with the side that is meant: of two it is asked."""
+        s = self.result.result["settings"]
+        if len(s) == 1:
+            return then(next(iter(s)))
+        items = [Item(k, k, _what(Settings.from_dict(v))) for k, v in s.items()]
+        self._list(title, lambda text: [i for i in items if i.text.lower().startswith(text.lower())], then)
+
+    def _watch(self, side: str) -> str:
+        """Its first run, to the field; the menu keeps what it says."""
+        r = self.result
+        s, two = Settings.from_dict(r.result["settings"][side]), len(r.result["settings"]) > 1
+        self.wanted = dataclasses.replace(s, seed=r.result["seeds"][0], engine=None), f"{side} of {r.name}" if two else r.name, f"watching {side}" if two else ""
+        return "play"
+
+    def _film_side(self, side: str) -> None:
+        self._film_of(("run", self.result.name, side))
+        self.go("videos")
 
     # ---- videos
     def _film_of(self, what: tuple) -> None:
@@ -487,7 +641,7 @@ class Menu:
             return f"the bot with this menu's settings, seed {self.q.s.seed}", self.q.s.seconds
         if kind == "run":
             s = self._of_run(a[0])["settings"]
-            return f"the experiment {a[0]}{f', {a[1]}' if len(s) > 1 else ''}", s[a[1]]["seconds"]
+            return f"{f'{a[1]} of ' if len(s) > 1 else ''}the experiment {a[0]}", s[a[1]]["seconds"]
         q = next((q for q in self.films.plays() if str(q.file) == a[0]), None)
         return (f"{q.character}, {q.map}, {q.who}, {time.strftime('%d.%m. %H:%M', time.localtime(q.when))}", q.seconds) if q else ("a play that is gone", None)
 
@@ -496,11 +650,11 @@ class Menu:
         v = [(("now",), "the run that is on, up to now", _clock(self.now()[1]))] if self.now else []
         v.append((("menu",), "the bot with this menu's settings", f"{_clock(self.q.s.seconds)}, not played yet"))
         v += [(("play", str(q.file)), f"{q.character}, {q.map}", f"{time.strftime('%d.%m. %H:%M', time.localtime(q.when))}, {_clock(q.seconds)}, {q.who}") for q in self._plays]
-        v += [(("run", e.name, k), f"{e.name}{f', {k}' if len(names) > 1 else ''}", f"an experiment's run: {e.what}") for e, names in self._runs for k in names]
+        v += [(("run", e.name, k), f"{e.name}{f', {k}' if len(names) > 1 else ''}", f"an experiment's run: {_what(Settings.from_dict(names[k]))}") for e, names in self._runs for k in names]
         return [Item(what, a, b, on=what == self.wish.what) for what, a, b in v if text.lower() in f"{a} {b}".lower()]
 
     def _choose_film(self) -> None:
-        self._plays, self._runs = self.films.plays(), [(e, list(self._of_run(e.name)["settings"])) for e in self.lab.all() if e.done]
+        self._plays, self._runs = self.films.plays(), [(e, self._of_run(e.name)["settings"]) for e in self.lab.all() if e.done]
         self._list("What is filmed", self._find_films, self._film_of)
 
     def _wished(self, k: str, label: str, kind, help="", **more) -> Row:
@@ -522,7 +676,8 @@ class Menu:
         said, seconds = self._filmed(w.what)
         till = (seconds or 0.0) if w.last is None else w.last
         n, made, mb = guess(max(0.0, till - w.first), w.speed, 5.0 if w.results else 0.0)
-        out += [Row("head", "Make one"), Row("open", "what is filmed", said, act=self._choose_film, help="Enter: the run that is on, an earlier play, a run of an experiment, or the bot with this menu's settings. "
+        its = f"{w.what[2]}: {_what(Settings.from_dict(self._of_run(w.what[1])['settings'][w.what[2]]))}. " if w.what[0] == "run" else ""
+        out += [Row("head", "Make one"), Row("open", "what is filmed", said, act=self._choose_film, help=its + "Enter: the run that is on, an earlier play, a run of an experiment, or the bot with this menu's settings. "
                     "It is played again, picture by picture, and is the same run to the last event; if the simulator has changed since, it says so.")]
         if w.what[0] == "run":
             seeds = self._of_run(w.what[1])["seeds"]
@@ -749,6 +904,13 @@ class Menu:
 
     def _in_list(self, name: str, text: str) -> str | None:
         v = self.list
+        if name == "delete" and v.drop is not None:
+            if v.items:
+                why = v.drop(v.items[v.at].value)
+                v.search(keep=True)
+                self.say(why) if why else None
+            return None
+        self._sure = None
         if name == "esc":
             if v.query:
                 v.query = ""
@@ -767,17 +929,20 @@ class Menu:
             v.query = v.query[:-1]
             v.search()
         elif name == "enter":
-            self._choose()
+            return self._choose()
         elif text and (text != " " or v.query):
             v.query += text
             v.search()
         return None
 
-    def _choose(self) -> None:
+    def _choose(self) -> str | None:
         v = self.list
         if not v.items:
-            return
+            return None
         why = v.pick(v.items[v.at].value)
+        if why == "play":
+            self.list, self.n = None, self.n + 1
+            return why
         if v.several:
             v.search(keep=True)
         elif not why and self.list is v:
@@ -864,8 +1029,12 @@ class Menu:
                 ("HP", k.hp, f.hp, lambda v: f"{v:,.0f}"), ("EXP", k.exp, f.exp, lambda v: f"{v:,.0f}"), ("speed", k.speed, f.speed, lambda v: f"{v:.0f} px/s"),
                 ("its attack", k.damage, f.damage, lambda v: f"{v:,.0f}")))]
         elif self.page == "experiment":
-            v = self.q.s.changed()
-            out += [("title", "This menu's settings"), *([("text", t, False) for t in v] or [("text", "as in the game", False)])]
+            for k, side in zip("AB", self._of_sides()):
+                if side is not None:
+                    try:
+                        out += [("title", f"{k}: {self._named(side)}"), ("text", _what(self._source(side)), False)]
+                    except (ValueError, OSError) as e:
+                        out += [("title", k), ("text", U.plain(e), True)]
         elif self.page == "environment" and not any(q[0] == "floors" for q in out):
             out += [("title", "Mobs of this map, as the game has them"), ("mobs", M.about(self.q.s.map).mobs)]
         return out
@@ -913,7 +1082,7 @@ class Menu:
         if self.typing is not None:
             return "Enter take it   Esc leave it"
         if self.list is not None:
-            return f"type to search   Up Down   Enter {'mark' if self.list.several else 'choose'}   " + ("Tab next page   Esc close" if self.list.page else "Esc back")
+            return f"type to search   Up Down   Enter {'mark' if self.list.several else 'choose'}   " + ("Delete away with it   " if self.list.drop else "") + ("Tab next page   Esc close" if self.list.page else "Esc back")
         if self.sub and self.sub[-1][0] == "result":
             return "Left Right table or chart   Up Down   Esc back"
         r = self.row()
@@ -927,6 +1096,20 @@ class Menu:
 
 def _bare(s: Settings) -> dict:
     return {k: v for k, v in s.to_dict().items() if k not in ("engine", "again_s", "seconds")}
+
+
+def _what(s: Settings) -> str:
+    """What is changed in it, the bot's own options too."""
+    real = {**U.OPTIONS, **U.START}
+    v = [t.removeprefix("character.") for t in s.changed()] + [f"the bot's {k}: {q}" for k, q in {**U.OPTIONS, **s.player.options}.items() if q != real.get(k)]
+    return "; ".join(v) or "nothing changed"
+
+
+def _what_of(c) -> str:
+    """Of a character alone, his level first."""
+    s = Settings(0, c)
+    v = [t.removeprefix("character.") for t in s.changed()]
+    return "; ".join([f"level {c.changes['level']}" if "level" in c.changes else f"level {Menu._level(c.profile)}", *(t for t in v if not t.startswith("level: "))])
 
 
 def _clock(s: float) -> str:

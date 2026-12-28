@@ -343,8 +343,216 @@ def test_a_result_is_shown_exported_and_its_settings_taken(m):
     assert m.key("g") is None and m.page == "results"
     m.key("b")
     assert m.page == "play" and m.q.s.mobs.every.hp == 2.0 and m.key("enter") == "play"
+
+
+def two_sides(m):
+    """An experiment of the game against a changed character with another likeness, on another map than the menu's."""
+    q = Setup(HG2, "Neuralz", 9)
+    q.level().type("25"), q.bot()[1].type("0.4")
+    a, b = Setup(HG2, "Neuralz", 9).settings("the bot"), q.settings("the bot")
+    d = m.lab.root / "x"
+    d.mkdir(parents=True)
+    (d / "result.json").write_text(json.dumps({"name": "x", "simulated": True, "settings": {"A": a.to_dict(), "B": b.to_dict()}, "engine": "e", "changed": {}, "seeds": [4, 5], "apart": []}), encoding="utf-8")
+    (d / "runs.jsonl").write_text("", encoding="utf-8")
+    return {"a": a, "b": b}
+
+
+@pytest.mark.parametrize("side", ["a", "b"])
+def test_which_side_is_watched_is_asked_and_the_menu_keeps_its_own_values(m, side):
+    sides = two_sides(m)
+    m.q.level().type("35"), m.q.piece(None).put("Dark Guardian"), m.q.field("mobs.every.hp").type("2"), m.q.bot()[1].type("0.7")
+    was, who = m.settings().to_dict(), m.who
     m.go("results"), m.key("enter")
-    assert m.key("w") == "play" and m.who == "the bot" and m.settings().seed == 4 and m.q.s.mobs.every.hp == 1.0
+    assert m.key("w") is None and m.list is not None                    # (nothing plays before it is said which)
+    a, b = m.list.items
+    assert (a.text, b.text) == ("A", "B") and "nothing changed" in a.more and "level: 25" in b.more and "likeness: 0.4" in b.more
+    m.key("esc")
+    assert m.list is None and m.where == ("result", "x")
+    m.key("w"), m.key(side, side)
+    assert m.key("enter") == "play"
+    got, want = m.to_play().to_dict(), sides[side].to_dict()
+    assert got == {**want, "seed": 4}
+    assert m.settings().to_dict() == was and m.who == who
+    m.go("play"), to(m, "New run"), m.key("enter")
+    assert m.to_play().to_dict() == was                                 # (a new run is the menu's again)
+
+
+@pytest.mark.parametrize("side", ["A", "B"])
+def test_which_side_is_filmed_is_asked_and_named_with_what_is_changed_in_it(m, side):
+    two_sides(m)
+    was = m.settings().to_dict()
+    m.go("results"), m.key("enter"), m.key("v")
+    assert m.page == "results" and [i.text for i in m.list.items] == ["A", "B"]
+    m.key(side.lower(), side), m.key("enter")
+    c = m.films.command(m.wish)
+    assert m.page == "videos" and c[c.index("--setting") + 1] == side and c[c.index("--seed") + 1] == "4"
+    r = to(m, "what")
+    assert r.more.startswith(f"{side} of") and ("level: 25" if side == "B" else "nothing changed") in json.dumps(m.side())
+    assert m.settings().to_dict() == was
+
+
+def test_a_result_of_one_setting_is_watched_without_a_question(m):
+    two_sides(m)
+    f = m.lab.root / "x" / "result.json"
+    r = json.loads(f.read_text(encoding="utf-8"))
+    r["settings"] = {"setting": r["settings"]["B"]}
+    f.write_text(json.dumps(r), encoding="utf-8")
+    m.go("results"), m.key("enter")
+    assert m.key("w") == "play" and m.to_play().character.changes == {"level": 25} and m.q.changed() == []
+    m.played(True)
+    assert m.watching == "x" and m.to_play() == m.settings()
+
+
+def test_the_side_is_chosen_with_the_mouse_too(m):
+    two_sides(m)
+    m.go("results"), m.do("row", 0)
+    b = B.Board()
+    b.image(m)
+    assert m.do("key", "w") is None
+    b.image(m)
+    r = next(r for r, what, i in b.hits if (what, i) == ("item", 1))
+    assert m.do(*b.hit(m, r.center().x(), r.center().y())) == "play" and m.to_play().character.changes == {"level": 25}
+
+
+# ---- a character under a name -----------------------------------------------------------------------------------------------
+def changed_beeperz(m):
+    q = m.q
+    q.level().type("35"), q.points()[1].type("36"), q.points()[3].type("151"), q.piece(None).put("Dark Guardian")
+    next(f for f in q.skills() if f.label == "Claw Mastery").type("14")
+    next(f for f in q.numbers(None) if f.label == "weapon attack").type("40"), next(f for f in q.numbers(0) if f.label == "LUK").type("9"), q.put_on("Work Gloves")
+    q.stack(0)[1].type("700"), q.add_stack("Subi Throwing Stars"), q.potion("hp")[1].type("55"), q.always()[0].step(1), q.exp().type("100")
+    assert len(q.changed()) > 10
+    return json.loads(json.dumps(q.s.to_dict()["character"]))
+
+
+def saved(m, name=None):
+    m.go("character")
+    if name:
+        to(m, "a name for him"), typed(m, name), m.key("enter")
+    to(m, "Save this character"), m.key("enter")
+
+
+def again(m, tmp_path, *a, **kw):
+    """The program started anew."""
+    q = menu(tmp_path, *a, **kw)
+    q.offer(), q.open()
+    return q
+
+
+def test_a_character_is_saved_and_comes_back_equal_after_a_restart_and_on_another_map(m, tmp_path):
+    c = changed_beeperz(m)
+    m.q.field("mobs.every.hp").type("2")
+    saved(m, "My new Beeperz")
+    assert "Saved" in m.said and not m.warns and m.q.s.to_dict()["character"] == c
+    q = again(m, tmp_path, HG2)                                         # the last one chosen is there again, with everything of him marked
+    assert q.q.s.to_dict()["character"] == c and "My new Beeperz" in q.said and q.q.s.map == HG2 and q.q.s.mobs.every.hp == 1.0
+    assert q.waiting() and [f.id for f in q.q.changed()] == [f.id for f in m.q.changed() if f.id != "mobs.every.hp"]
+    q.go("play"), to(q, "Put everything back"), q.key("enter")
+    assert q.q.changed() == []
+    q = again(m, tmp_path, ANT4)                                        # (put back: not offered any more, but there)
+    assert q.q.changed() == [] and q.said == ""
+    q.go("character"), to(q, "Choose a saved character"), q.key("enter")
+    assert q.list.items[0].text == "My new Beeperz" and "level 35" in q.list.items[0].more
+    q.key("enter")
+    assert q.list is None and q.q.s.to_dict()["character"] == c and q.q.s.map == ANT4
+    q = again(m, tmp_path, ANT4, "Neuralz")                             # another character was started: only said
+    assert q.q.s.character.profile == "Neuralz" and q.q.changed() == [] and "My new Beeperz" in q.said
+
+
+def test_a_name_is_offered_and_what_is_there_is_written_over_only_when_asked_twice(m):
+    m.q.level().type("35")
+    saved(m)
+    assert m.lab.characters() == ["Beeperz 35"]
+    m.q.level().type("36")
+    assert "changed since" in to(m, "Choose a saved character").more
+    saved(m, "beeperz 35")
+    assert "once more" in m.said and m.lab.character("Beeperz 35").changes == {"level": 35}
+    m.key("enter")
+    assert m.lab.characters() == ["Beeperz 35"] and m.lab.character("Beeperz 35").changes == {"level": 36}
+    saved(m, "a:b")
+    assert m.warns and "cannot be" in m.said and m.lab.characters() == ["Beeperz 35"]
+
+
+def test_a_saved_character_is_deleted_by_a_key_or_a_button_when_asked_twice(m, tmp_path):
+    m.q.level().type("35")
+    saved(m, "One"), saved(m, "Two")
+    to(m, "Choose a saved character"), m.key("enter"), m.key("home")
+    m.key("delete")
+    assert "once more" in m.said and m.lab.characters() == ["One", "Two"]
+    m.key("down"), m.key("up"), m.key("delete")                         # (moved away: asked anew)
+    assert m.lab.characters() == ["One", "Two"]
+    m.key("delete")
+    assert m.lab.characters() == ["Two"] and "is gone" in m.said
+    m.key("esc"), to(m, "Delete"), m.key("enter")
+    assert m.lab.characters() == ["Two"] and "once more" in m.said
+    m.key("enter")
+    assert m.lab.characters() == [] and m.q.level().get() == 35         # (what the menu says stays)
+    assert again(m, tmp_path).said == ""
+
+
+BROKEN = {
+    "no json": "{ no", "a list": "[1]", "nobody": '{"changes": {}}', "not known": {"profile": "Nobody"}, "a number for a name": {"profile": 7}, "changes that are none": {"profile": "Beeperz", "changes": [1]},
+    "a skill that is gone": {"profile": "Beeperz", "changes": {"skills": {"Old Skill": 3}}}, "skills that are none": {"profile": "Beeperz", "changes": {"skills": 3}},
+    "a claw that is gone": {"profile": "Beeperz", "changes": {"weapon": "Old Claw"}}, "a cap that is gone": {"profile": "Beeperz", "changes": {"gear": {"worn": ["Old Cap"]}}},
+    "gear that is none": {"profile": "Beeperz", "changes": {"gear": {"worn": 5}}}, "gear of null": {"profile": "Beeperz", "changes": {"gear": None}}, "stars that are gone": {"profile": "Beeperz", "changes": {"stars": ["Old Stars"]}},
+    "no stars": {"profile": "Beeperz", "changes": {"stars": []}}, "stars of null": {"profile": "Beeperz", "changes": {"stars": None}}, "a potion that is gone": {"profile": "Beeperz", "changes": {"potions": {"hp": "Old Potion"}}},
+    "a level in words": {"profile": "Beeperz", "changes": {"level": "high"}}, "half the points": {"profile": "Beeperz", "changes": {"points": {"str": 4}}}, "points in words": {"profile": "Beeperz", "changes": {"points": "all"}},
+    "a buff that is gone": {"profile": "Beeperz", "buffs": ["Old Buff"]}, "buffs of null": {"profile": "Beeperz", "buffs": None}, "more than a character": {"profile": "Beeperz", "colour": "red"},
+    "a pet that is none": {"profile": "Beeperz", "changes": {"pet": 3}}, "a warrior": {"profile": "JenkinsJob"}, "bytes": b"\xff\xfe\x00"}
+
+
+@pytest.mark.parametrize("what", BROKEN)
+def test_a_file_that_is_broken_is_refused_in_a_sentence_and_nothing_is_changed(m, tmp_path, what):
+    m.q.level().type("35")
+    saved(m, "It")
+    was, f = m.settings().to_dict(), m.lab.root / "characters" / "It.json"
+    v = BROKEN[what]
+    f.write_bytes(v if isinstance(v, bytes) else (v if isinstance(v, str) else json.dumps(v)).encode())
+    m.go("character"), to(m, "Choose a saved character"), m.key("enter")
+    assert m.list.items[0].text == "It" and m.list.items[0].warn
+    B.Board().image(m)
+    m.key("enter")
+    assert "'It' cannot be taken: " in m.said and m.warns and m.settings().to_dict() == was and "Traceback" not in m.said and len(m.said) < 330, m.said
+    m.key("esc")
+    m.go("experiment")
+    m._side(0, "saved character: It"), m._side(1, None)
+    B.Board().image(m)
+    to(m, "Start"), m.key("enter")
+    assert "'It' cannot be taken: " in m.said and not m.lab.busy
+    q = again(m, tmp_path)
+    assert "'It' cannot be taken: " in q.said and q.warns and q.q.changed() == []
+    assert again(m, tmp_path).said == ""                                # (told once)
+    m.go("character"), to(m, "Choose a saved character"), m.key("enter"), m.key("delete"), m.key("delete")
+    assert m.lab.characters() == []
+
+
+def test_a_saved_character_is_a_side_of_an_experiment_on_the_menus_map(m, monkeypatch):
+    got = {}
+    monkeypatch.setattr(m.lab, "start", lambda name, sides, *a: got.update(sides) and None)
+    c = changed_beeperz(m)
+    saved(m, "New"), m.q.undo_all(), m.q.choose_map(ANT4), m.q.field("mobs.every.hp").type("2")
+    m.go("experiment")
+    for side, name in (("side.a", "real"), ("side.b", "saved character: New")):
+        to(m, side)
+        for _ in range(9):
+            if m.row().field.get() == name:
+                break
+            m.key("right")
+        assert m.row().field.get() == name
+    beside = json.dumps(m.side())
+    assert "level: 35" in beside and "nothing changed" in beside
+    to(m, "Start"), m.key("enter")
+    a, b = got["A"], got["B"]
+    assert a.changed() == [] and b.to_dict()["character"] == c and b.to_dict() == {**a.to_dict(), "character": c} and b.map == ANT4 and b.player.name == "brain"
+
+
+def test_nothing_of_it_writes_a_profile(m, tmp_path):
+    from test_sim_setup import files
+    was = files()
+    changed_beeperz(m)
+    saved(m, "Beeperz"), again(m, tmp_path)
+    m.go("character"), to(m, "Delete"), m.key("enter"), m.key("enter")
+    assert files() == was
 
 
 def test_one_that_is_not_over_shows_what_is_there_and_can_go_on(m, monkeypatch):

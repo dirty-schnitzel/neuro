@@ -1,10 +1,10 @@
-"""WHAT THE APP KEEPS FOR ITSELF, in a file of its own (<recording bank>\\work\\sim\\app.json): the window's size and the keys you gave a character's actions in here. The profiles, and with
-them the keys in the game and the bot's, stay as they are.
+"""WHAT THE APP KEEPS FOR ITSELF, in a file of its own (<recording bank>\\work\\sim\\app.json): the window's size, the name of the saved character you chose last, and the keys you gave a
+character's actions in here. The profiles, and with them the keys in the game and the bot's, stay as they are.
 
     p = Prefs()
     p.roles(prof) -> {key: role}        as players/keys.py `roles`, with your own keys in it
     p.bind(prof, "attack", "x")         -> what is to be told (two actions that changed places), or a Refusal
-    p.undo(prof, "attack");  p.scale = 1.25"""
+    p.undo(prof, "attack");  p.character = "Beeperz 35";  p.scale = 1.25"""
 import json
 import os
 from pathlib import Path
@@ -35,21 +35,22 @@ def say(role: str, prof=None) -> str:
 class Prefs:
     def __init__(self, file: Path | None = None):
         self.file, self.said = Path(file or corpus_root() / "work" / "sim" / "app.json"), ""
-        self._scale, self.keys = 1.0, {}
+        self._scale, self._character, self.keys = 1.0, "", {}
         try:
             d = json.loads(self.file.read_text(encoding="utf-8"))
             self._scale = d["scale"] if d.get("scale") in SCALES else 1.0
+            self._character = d["character"] if isinstance(d.get("character"), str) else ""
             self.keys = {str(n): {str(r): str(k) for r, k in q.items() if k in NAMES.values()} for n, q in (d.get("keys") or {}).items()}
         except FileNotFoundError:
             pass
         except (OSError, ValueError, AttributeError, KeyError, TypeError) as e:
             self.said = f"{self.file} could not be read ({e}): the keys are the characters' own"
-            self._scale, self.keys = 1.0, {}
+            self._scale, self._character, self.keys = 1.0, "", {}
 
     def _save(self) -> None:
         self.file.parent.mkdir(parents=True, exist_ok=True)
         new = self.file.with_suffix(".new")
-        new.write_text(json.dumps({"scale": self._scale, "keys": self.keys}, indent=1) + "\n", encoding="utf-8", newline="\n")
+        new.write_text(json.dumps({"scale": self._scale, "character": self._character, "keys": self.keys}, indent=1) + "\n", encoding="utf-8", newline="\n")
         os.replace(new, self.file)
 
     @property
@@ -60,6 +61,17 @@ class Prefs:
     def scale(self, v: float) -> None:
         if v != self._scale:
             self._scale = v
+            self._save()
+
+    @property
+    def character(self) -> str:
+        """The saved character (lab.py) that was chosen last; "": none."""
+        return self._character
+
+    @character.setter
+    def character(self, v: str) -> None:
+        if v != self._character:
+            self._character = v
             self._save()
 
     # ---- keys -----------------------------------------------------------------------------------------------------------
