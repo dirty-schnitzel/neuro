@@ -527,6 +527,8 @@ class Utility:
     buff_tries: int = 3             # a buff's casts running with no HUD step before it is put off by the longest lead
                                     # (brain/utility/buff.py; a step is awaited `potion_step_s`: 79 casts of the user's on
                                     # the reference show it 0.06-0.44 s after the key)
+    buff_clear: bool = False        # THE SWITCH of MV-4d b, NOT KEPT (still 1.7 casts a run beside a mob): no buff is begun while a mob can touch us during its cast (brain/utility/buff.py, BESIDE A
+                                    # MOB); one that ran out waits for it no longer than the style's longest lead (off: at its end, whoever stands there)
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
                                     # measured on Classic World) - a map's platform rate with no style value
@@ -547,9 +549,23 @@ class Utility:
     touch_land_px: float = 30.0     # ... a jump-shot's landing this near a body or nearer is a touch: the harm's edge on the user's recordings
                                     # (hit in 26 of 74 under it, 0 of 50 at 30-60 px)
     touch_slow: float = 15.0        # px/s: a mob slower than this stands
+    touch_star: bool = True         # THE SWITCH of MV-4d a (kept with `turn_sorts` and `touch_times` 2, not by itself): the mob a shot is for is walked on only until our star is there - the first one in the
+                                    # air at it, else this shot's own -: it stops it (off: as every other mob, `touch_ahead_s`)
+    touch_times: float = 2.0        # THE SWITCH of MV-4d a's price: a touch costs this x the style's `touch_s` where a shot, a step or an
+                                    # approach is priced (not how a wait under a rope's top ends: where.py)
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
+    back_off: bool = False          # THE SWITCH of MV-4d c, NOT KEPT (EXP -4.9 %, more touches): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
+                                    # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)
+    hop_real: bool = False          # THE SWITCH of MV-4d g, NOT KEPT (the landing is foretold right, no fewer touches): a moving jump-shot whose walk key goes down for it takes off as fast as that key makes us
+                                    # by then, our walk the other way stopped first (combat.py, A HOP FROM A STAND OR A TURN; off: at full speed)
+    safe_time: bool = False         # THE SWITCH of MV-4d e, NOT KEPT (no fewer touches): after a hit nothing can touch us for `safe_s`: until then the step away may go through a mob,
+                                    # either way, and only where it ends counts (combat.py, THE SAFE TIME)
+    safe_s: float = 1.5             # ... docs/game_rules.md B3 (sim-build's): the gaps between two touches pile up at 1.50-1.55 s
+    hurt_seen_s: float = 0.42       # ... our HP on the HUD falls this long after the touch (12 hits; 0.30-0.53)
+    turn_sorts: bool = True         # THE SWITCH of MV-4d d (kept with `touch_star` and `touch_times` 2, not by itself): a turn tap held through the jump (it hops) and one let go before it are two sorts: one is
+                                    # chosen, foretold and named to the Motor (off: seven taps by their lead, whichever sort each is)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
@@ -590,6 +606,12 @@ class Utility:
     rope_cap: float = 1.5           # ... and the longest wait there, times the user's own drawn one: "I would wait just a little bit more for the
                                     # croc to move" (the user on the Swamp hunt of 2026-12-27: 18 of 36 waits ended in a leap off). On the
                                     # recorded climbs a quarter fewer leaps, as many contacts (tools/brain/mv4b_rope.py)
+    rope_through: bool = True       # THE SWITCH of MV-4c: that longest wait over and the body still there, we leap off only for EXP in view that
+                                    # outweighs the place above, else go on up through it (off: a leap off whenever there is a landing); "jump to
+                                    # platform only if there is exp to be had there that outweighs the mobs above, else go through the mob and
+                                    # take damage as I do" (the user, 2026-12-27)
+    touch_most: float = 1.4         # a touch takes at most this x the kind's `touch_damage` (docs/game_rules.md B1: the attack x 1.2-1.4, less
+                                    # what our defence takes off: no fact, left out)
     leash_s: tuple = (36.0, 44.0)   # off the marks: shots at what is there hold us this long at most, then home (PLAN-utility's
                                     # leash; V5), drawn anew each time ...
     leash_own: bool = True          # ... THE SWITCH of MV-4b part 5: drawn from how long the user still shot after a fall off their platforms (the

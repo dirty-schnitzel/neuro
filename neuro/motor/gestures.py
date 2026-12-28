@@ -39,7 +39,8 @@ The intents:
 A SHOT DRAWN TO FIT ITS TARGET (PLAN-damage D3; the brain's, from where the mob stands in the star's band): `off` =
 (lo, hi), s: the attack key this long after the jump key - one of the user's own chords inside that span; `lead` =
 (lo, hi), s: the turning tap's walk key this long before the jump key (a JumpShot that is not `moving` and presses its
-own walk key), likewise; `gap` = (lo, hi), s: the gap after the body's free moment (the anchor "free"), likewise - a
+own walk key), likewise - (lo, hi, up lo, up hi): and its key-up this long after the jump key (< 0: before it;
+PLAN-movement MV-4d); `gap` = (lo, hi), s: the gap after the body's free moment (the anchor "free"), likewise - a
 moving JumpShot near the floor's end (PLAN-utility 2b-2: the walk key down through the gap carries the take-off on).
 None, or a span none of the recorded instances fits: the free draw. A moving `Jump` takes a `lead`
 too (PLAN-damage D4, the jump over a mob): its own walk key this long before the jump key.

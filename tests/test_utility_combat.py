@@ -12,7 +12,7 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility import Utility, style as style_mod
-from neuro.brain.utility.combat import Combat, hand_gaps, shots_of
+from neuro.brain.utility.combat import Combat, hand_gaps, hop_of, shots_of
 from neuro.brain.utility.situation import Look, walk_on
 from neuro.brain.utility.tiers import Keep, LetGo, Play, Tiers, Walk
 from neuro.config import Config, Humanize
@@ -62,6 +62,7 @@ class Floor:
 def rig(character=JJ2_REF, hz=None, graph=None, style=None, likeness=1.0, hands=None):
     """(the Combat goal, its Look, the registry) of a character, on a floor; `hands`: the Motor's library."""
     cfg = Config()
+    cfg.utility.touch_times = 1.0                                       # (a touch at the made-up style's own price)
     f = F.base(cfg)
     prof = profile.load(character)
     F.add_profile(f, prof)
@@ -761,6 +762,7 @@ def test_a_moving_jump_shots_band_holds_the_hops_own_progress_by_its_attack_key(
     attack key, so a mob we will have passed by then is no target of it (the near end); the jump-shot in place keeps
     `x_cast`."""
     c, look, f = rig()
+    c.cfg.hop_real = False                                              # (at full speed at once: what a key not down yet adds is `_go_off`'s test)
     h = hands_of(look, c)
     s = see(look, mobs=[a_mob(1, 1020.0, kind=WIDE)])                   # its centre 20 px in front, its body over us
     v, lag = f["us.walk_speed"], f["us.takeoff_lag_s"]
@@ -1243,6 +1245,12 @@ def test_a_star_in_flight_counts_past_its_hit_line_until_its_effect_is_seen():
     assert pick(c, s, "jump-shot in place right").data["target"] == 1
 
 
+def test_the_switches_of_mv_4d_stand_as_judged():
+    """Kept: the two forecasts made right with the touch price doubled, together (PLAN-movement, "Step MV-4d")."""
+    u = Config().utility
+    assert (u.touch_star, u.turn_sorts, u.touch_times) == (True, True, 2.0) and (u.buff_clear, u.back_off, u.safe_time, u.hop_real) == (False,) * 4
+
+
 # ---- the touch's price, where the body ends (PLAN-damage D2) -------------------------------------------------------
 def tapping(c, look, **turn):
     """The hands' gaps with these turn taps, read by the goal and by its Look alike."""
@@ -1291,6 +1299,40 @@ def test_the_turn_tap_is_the_shortest_ones_that_end_on_the_fewest_surviving_mobs
     assert o.data["touch"] == 0 and p.lead == pytest.approx((0.12, 0.23))       # under it; the longer ones get off it
     o, p = left(850.0, 950.0)                                           # one in between: every tap ends on one of them
     assert o.data["touch"] == 1 and p.lead is None
+
+
+# ---- a tap held through the jump and one let go before it are two sorts (PLAN-movement MV-4d d) ----
+MIXED = tuple((x, 0.1) for x in LEADS) + ((0.10, -0.03), (0.12, -0.02), (0.14, -0.04))        # seven held (the kick: a hop), three let go
+
+
+def turning(*xs, on_=True, taps=MIXED):
+    c, look, f = rig()
+    tapping(c, look, jump=taps)
+    c.cfg.turn_sorts = on_
+    s = see(look, mobs=[a_mob(k + 1, x) for k, x in enumerate(xs)])
+    o, acts = pick(c, s, "jump-shot in place left"), []
+    c.take(s, o, acts)
+    return s, o, acts[-1]
+
+
+def test_a_turn_with_nobody_near_is_foretold_as_the_users_usual_sort():
+    """48-58 % of the turning shots "in place" of two live hunts came down over 30 px from the forecast: it was one tap's, the Motor's draw another sort's."""
+    s, o, p = turning(700.0)                                            # far: any tap may be drawn, most are held through the jump
+    assert p.lead is None and o.data["x_end"] < s.x - 60.0
+
+
+def test_with_a_mob_where_the_hop_comes_down_the_tap_is_one_let_go_before_the_jump():
+    s, o, p = turning(855.0, taps=tuple((x, 0.1) for x in (0.18, 0.20, 0.22)) + MIXED[7:])       # every held one hops a hop, onto it
+    assert o.data["touch"] == 0 and o.data["x_end"] > s.x - 60.0
+    lo, hi, up_lo, up_hi = p.lead
+    assert (lo, hi) == pytest.approx((0.10, 0.14)) and up_lo <= -0.04 and up_hi == pytest.approx(s.f.kick_s)
+    s, o, p = turning(700.0, 1010.0, taps=tuple((x, 0.1) for x in (0.18, 0.20, 0.22)) + MIXED[7:])      # one over us: off it with a held one
+    assert o.data["touch"] == 0 and o.data["x_end"] < s.x - 60.0 and p.lead[2] == pytest.approx(s.f.kick_s) and p.lead[3] >= 0.1
+
+
+def test_the_two_sorts_are_told_apart_only_with_the_switch_on():
+    s, o, p = turning(855.0, on_=False, taps=tuple((x, 0.1) for x in (0.18, 0.20, 0.22)) + MIXED[7:])
+    assert p.lead is None or len(p.lead) == 2
 
 
 def test_a_turning_ground_shot_ends_where_its_turn_tap_has_walked_us():
@@ -1369,6 +1411,57 @@ def test_a_jump_shots_landing_keeps_the_harms_edge_clear():
     assert touches(a_mob(1, 1000.0 - half - 28.0), "ground shot right") == 0        # (from the ground: the style's `touch_px`)
 
 
+# ---- the shot's own target walks on only until our star is there (PLAN-movement MV-4d a) ----
+def in_the_air(c, s, mid, secs):
+    """One star of ours in the air, at that mob in `secs` s."""
+    c.flights = [[s.t + secs + s.period + c.cfg.flight_seen_s, mid, float("nan")]]
+    return s
+
+
+def test_the_shots_target_stops_where_our_star_in_the_air_meets_it():
+    """20261227_144410_card_hunt_7: 8 of 52 jump-shot hits by the very mob shot at, foretold to have walked on past us while our star had stopped it."""
+    for name, x, v, stopped, on in (("jump-shot in place right", 1120.0, -150.0, 0, 1),     # it walks up to us
+                                    ("moving jump-shot right", 1110.0, 150.0, 1, 0)):       # it stands where we come down and walks off
+        for star, touch in ((True, stopped), (False, on)):
+            c, look, f = rig()                                          # (3 casts a kill: it lives through both)
+            c.cfg.touch_star = star
+            o = pick(c, in_the_air(c, see(look, 1.0, [a_mob(1, x, vx=v)]), 1, 0.05), name)
+            assert o.data["target"] == 1 and o.data["touch"] == touch, (x, star)
+
+
+def test_every_other_mob_walks_on_as_before_a_star_at_it_or_not():
+    c, look, f = rig()
+    c.cfg.touch_star = True
+    s = in_the_air(c, see(look, 1.0, [a_mob(1, 1200.0, vx=20.0), a_mob(2, 880.0, vx=150.0)]), 2, 0.05)
+    c.flights.append([c.flights[0][0], 1, float("nan")])                # (and one at the target, that walks too: it alone stops)
+    o = pick(c, s, "jump-shot in place right")
+    assert o.data["target"] == 1 and o.data["touch"] == 1
+
+
+def test_with_none_in_the_air_it_is_the_shots_own_star_that_stops_the_target():
+    """Its moment: the flight line from the attack key on (config Events.flight), as the reaction is awaited by."""
+    c, look, f = rig()
+    c.cfg.touch_star = True
+    s = see(look, 1.0, [a_mob(1, 1100.0, vx=-90.0)])
+    g, (share, per_px) = c.gaps(s.f), c.events_cfg.flight[f.get("us.weapon_class")]["hit"]
+    keys = c._keys_in(s, g)
+    assert keys["stand"] == pytest.approx(g["stand"] + g["off"]) and keys["ground"] < keys["stand"] + 0.2
+    assert c._star_in(s, 0, 1000.0, keys["stand"]) == pytest.approx(keys["stand"] + share * s.f.swing_s + per_px * 100.0 + (s.f.takeoff_lag_s or 0.0))
+    in_the_air(c, s, 1, 0.3)
+    assert c._star_in(s, 0, 1000.0, keys["stand"]) == pytest.approx(0.3)
+    c.flights[0][0] -= 0.35                                             # (its moment is over, its effect not seen yet: now)
+    assert c._star_in(s, 0, 1000.0, keys["stand"]) == 0.0
+
+
+def test_the_touch_price_is_the_styles_times_the_switch():
+    for times in (1.0, 1.5, 2.0):
+        c, look, f = rig()
+        c.cfg.touch_times = times
+        s = see(look, 1.0, [a_mob(9, 1250.0), a_mob(1, 990.0)])
+        o = pick(c, s, "jump-shot in place right")
+        assert o.data["touch"] == 1 and o.gain == pytest.approx(o.data["gain0"] - s.rho * COMBAT["touch_s"] * times)
+
+
 def test_a_mob_our_stars_in_flight_will_kill_costs_no_touch():
     c, look, f = rig(REF)                                               # one cast a kill
     s = see(look, 1.5, [a_mob(1, 1140.0), a_mob(2, 1300.0)])
@@ -1392,7 +1485,7 @@ def test_after_two_minutes_with_no_exp_a_touch_and_a_second_keep_a_price():
     b.step(131.0, dict(US, exp=5000), [a_mob(1, 1140.0)], [], [])
     assert b.situation.rho == pytest.approx(b.rho.start) and b.rho.start > 0
     o = next(o for o in b.combat.opts if o.name == "moving jump-shot right")
-    assert o.data["touch"] == 1 and o.gain == pytest.approx(o.data["gain0"] - b.rho.start * COMBAT["touch_s"])
+    assert o.data["touch"] == 1 and o.gain == pytest.approx(o.data["gain0"] - b.rho.start * COMBAT["touch_s"] * Config().utility.touch_times)
     assert o.V == pytest.approx(o.gain - b.rho.start * o.secs) and o.V < o.gain
 
 
@@ -1464,6 +1557,146 @@ def test_where_no_step_is_offered(case, mobs, offered):
         assert any("shot" in n for n in names(c, s))                    # with no shot on offer the step is open again
         c._shots = lambda *a, **k: []
         assert steps(c, s)
+
+
+# ---- backing off from a mob beside us (PLAN-movement MV-4d c) ----
+OWN_BACK = {"near_px": 60.0, "px": [24.0, 40.0, 80.0, 100.0, 120.0], "habit": 0.8}
+
+
+def backing(mobs, back=OWN_BACK, graph=None, off=False, **us):
+    """(the goal, its Situation, the steps on offer) with the user's own lengths of backing off."""
+    c, look, f = rig(style=combat_style(back=back), graph=graph)
+    c.cfg.back_off = not off
+    s = see(look, 1.0, mobs, **us)
+    return c, s, steps(c, s)
+
+
+def test_from_a_mob_beside_us_the_step_is_one_of_the_users_backing_offs():
+    """28 of 63 live hits after a shot priced with a touch had a step of about 32 px on offer or just made: it ended by the mob still."""
+    c, s, o = backing([a_mob(1, 1035.0)])                               # its body 5 px from us: 24 px on it is by us still, from 40 on we are clear
+    d = o["step left"].data
+    assert d["px"] in OWN_BACK["px"][1:] and d["touch"] == 0 and o["step left"].habit == OWN_BACK["habit"]
+    _, _, o = backing([a_mob(1, 1040.0)], off=True)                     # (off: the step as before)
+    assert o["step left"].data["px"] == 32.0 and o["step left"].habit == COMBAT["step_habit"]
+    _, _, o = backing([a_mob(1, 1040.0)], back=None)                    # (a style without them)
+    assert o["step left"].data["px"] == 32.0
+    _, _, o = backing([a_mob(1, 1095.0)])                               # its body 65 px off: not beside us
+    assert o["step left"].data["px"] == 32.0
+
+
+def test_a_backing_off_ends_clear_of_a_mob_that_follows_us():
+    _, _, o = backing([a_mob(1, 1040.0, vx=-115.0)])                    # it comes after us: 61 px while we walk 80
+    assert o["step left"].data["px"] in (100.0, 120.0) and o["step left"].data["touch"] == 0
+
+
+def test_a_backing_off_keeps_to_the_floor():
+    _, _, o = backing([a_mob(1, 1035.0)], graph=Floor(lo=900.0))        # 100 px of floor, its last 30 not to be stood on
+    assert o["step left"].data["px"] == 40.0
+
+
+def test_with_a_shot_on_offer_a_mob_beyond_the_backing_offs_end_does_not_forbid_it():
+    """21 of the 63 had another mob on that side within the reach; of the user's own backing-offs 20 % (careful) and 38 % did."""
+    two = [a_mob(1, 1050.0), a_mob(2, 800.0), a_mob(3, 1300.0)]
+    c, s, o = backing(two)
+    assert any("shot" in n for n in names(c, s)) and o["step left"].data["touch"] == 0 and o["step left"].data["px"] in OWN_BACK["px"]
+    assert "step left" not in backing(two, off=True)[2]
+    _, _, o = backing([a_mob(1, 1050.0), a_mob(2, 950.0), a_mob(3, 1300.0)])        # one in the way: its touch is paid, walked past or ended by
+    assert o["step left"].data["touch"] == 1
+
+
+def test_which_of_the_users_lengths_is_drawn_once_a_step():
+    c, look, f = rig(style=combat_style(back=OWN_BACK), hz=on(3))
+    was, c.cfg.safe_time = c.hz.rng.getstate(), False
+    assert c._draw_u() == 0.5 and c.hz.rng.getstate() == was            # (off: no draw is taken from the hand's)
+    c.cfg.back_off = True
+    seen = set()
+    for n in range(40):
+        s = see(look, 1.0 + n, [a_mob(1, 1035.0)])
+        px = steps(c, s)["step left"].data["px"]
+        assert px == steps(c, s)["step left"].data["px"]                # the same on every look until it is made
+        seen.add(px)
+        c.step_u = c._draw_u()
+    assert len(seen) >= 3
+
+
+# ---- a moving jump-shot whose walk key is not down yet hops by the turn tap's physics (PLAN-movement MV-4d g) ----
+def going(vx, on_=True, side="left", walk=None, lead=0.08):
+    """The moving jump-shot to that side with our walk at vx, a far mob to throw at on either side."""
+    c, look, f = rig()
+    g = {**hand_gaps(None, 0.75, COMBAT), "lead": lead, "react": 0.1, "turn": {"jump": (), "ground": ()}}
+    c.gaps = look.hand_of = lambda f: g
+    c.cfg.hop_real = on_
+    k = [] if walk is None else [{"t": 0.5, "key": walk, "down": True}]
+    see(look, 0.5, [], k, vx=vx)
+    for n in range(16, 30):                                             # (looks 30 a second)
+        see(look, n / 30, [], vx=vx)
+    s = see(look, 1.0, [a_mob(1, 720.0), a_mob(2, 1280.0)], vx=vx)
+    return c, s, pick(c, s, f"moving jump-shot {side}")
+
+
+def test_a_moving_shot_against_our_own_walk_ends_short_of_a_whole_hop():
+    """On two live hunts it came down 45 and 54 px (p50) short of the forecast, over 30 px off in 64 and 82 %."""
+    c, s, turned = going(150.0, walk="right")
+    _, _, was = going(150.0, on_=False, walk="right")
+    assert s.walk == 1 and was.data["x_end"] < 1000.0 - 80.0
+    assert turned.data["x_end"] - was.data["x_end"] > 30.0
+    f, react = s.f, max(0.0, 0.1 - s.period / 2)
+    slide = min(0.0, max(-150.0, -s.vx) + f.drag * react)
+    px, v = hop_of(5.0 * round(slide / 5.0), 0.08, math.inf, f)
+    assert turned.data["x_end"] == pytest.approx(s.x_cast - px - v * f.air_s) and turned.data["x"] > turned.data["x_end"]
+
+
+def test_from_a_stand_it_is_a_little_short_and_with_its_key_down_as_before():
+    _, _, o = going(0.0)
+    _, _, was = going(0.0, on_=False)
+    assert 0.0 < o.data["x_end"] - was.data["x_end"] < 30.0             # (its key 0.08 s before the jump: not at full speed yet)
+    _, _, o = going(150.0, side="right", walk="right")
+    _, _, was = going(150.0, on_=False, side="right", walk="right")
+    assert o.data["x_end"] == was.data["x_end"]
+
+
+# ---- the safe time after a hit (PLAN-movement MV-4d e) ----
+def hurt(mobs, fall=150, after=0.6, on_=True, graph=None, buff=False, stepped=False):
+    """(the goal, its Situation, the steps) `after` s after a mob touched us: our HP fell 0.42 s after it."""
+    c, look, f = rig(character=REF if buff else JJ2_REF, style=combat_style(back=OWN_BACK), graph=graph)
+    c.cfg.safe_time = on_
+    t = 5.0
+    c.options(see(look, t + 0.30, mobs, hp=[500, 500]))
+    c.stepped = stepped
+    c.options(see(look, t + 0.42, mobs, hp=[500 - fall, 500]))
+    s = see(look, t + after, mobs, hp=[500 - fall, 500])
+    return c, s, steps(c, s)
+
+
+def test_in_the_safe_time_a_step_goes_through_the_mob_to_where_it_ends_clear():
+    """A fifth of the simulated touches came as the safe time ended, still by the mob; the bot was by it then in 54 % of its live hits, the user in 32-35."""
+    c, s, o = hurt([a_mob(1, 1030.0)])                                  # on us: to the left off it, to the right through it
+    left, right = o["step left"].data, o["step right"].data
+    assert c.safe == pytest.approx(5.0 + 1.5, abs=0.04)
+    assert left["touch"] == right["touch"] == 0 and left["px"] >= 40.0 and right["px"] == 120.0       # (past its other side, the landing's margin away)
+    assert o["step right"].habit == OWN_BACK["habit"] and right["target"] == 1
+    assert "step right" not in hurt([a_mob(1, 1030.0)], on_=False)[2]
+    assert "step right" not in hurt([a_mob(1, 1030.0)], after=1.7)[2]   # (it is over)
+
+
+def test_no_step_toward_a_mob_the_floor_holds_no_place_beyond():
+    assert "step right" in hurt([a_mob(1, 1070.0)])[2] or "step left" in hurt([a_mob(1, 1070.0)])[2]
+    assert "step right" not in hurt([a_mob(1, 1070.0)], graph=Floor(hi=1080.0))[2]
+
+
+def test_a_walk_the_safe_time_does_not_cover_pays_for_the_mob_it_goes_through():
+    o = hurt([a_mob(1, 1030.0)], after=1.2)[2]                          # 0.3 s left: 120 px take 0.8
+    assert "step right" not in o or o["step right"].data["touch"] == 1
+
+
+def test_a_buffs_own_cost_is_no_hit_and_one_step_was_enough_once():
+    c, s, o = hurt([a_mob(1, 1030.0)], fall=30, buff=True)              # Claw Booster costs 30 HP
+    assert c.safe < s.t
+    c, s, o = hurt([a_mob(1, 1030.0)], stepped=True)                    # a step was made before the hit, no cast since: a new one is open
+    assert o
+    c.take(s, steps(c, s)["step left"], [])
+    c.step = None
+    assert not steps(c, s)                                              # ... once
 
 
 def test_no_step_from_a_mob_our_stars_in_flight_will_kill():

@@ -134,6 +134,43 @@ def test_never_with_a_mob_in_the_box_unless_urgent(x, y, lull):
     assert names(b, s) == [HASTE, BOOSTER] and b.urge(s)[1] is True
 
 
+# ---- never beside a mob that can touch us during the cast (PLAN-movement MV-4d b) ----
+@pytest.mark.parametrize("x, vx, waits", [
+    (1030.0, 0.0, True), (1055.0, 0.0, True), (1070.0, 0.0, False),     # its body 0, 25, 40 px from us (the harm's edge: 30)
+    (1150.0, -100.0, True), (1150.0, 100.0, False),                     # it walks in, 120 px in the 1.2 s of the two casts; it walks off
+    (1400.0, -100.0, False)])                                           # too far to be here by then
+def test_a_late_buff_waits_while_a_mob_can_touch_us_during_its_cast(x, vx, waits):
+    b, see, _ = rig()
+    b.cfg.buff_clear = True
+    b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
+    b.until = {HASTE: 100.0, BOOSTER: 100.5}
+    mob = [a_mob(1, x, 300.0, kind=KIND, vx=vx)]
+    s = see(101.0, {}, mob)
+    assert names(b, s) == ([] if waits else [HASTE, BOOSTER])
+    assert b.urge(s) == (0.0, False) if waits else b.urge(s)[1] is True
+    assert names(b, see(101.1, {})) == [HASTE, BOOSTER]                 # it is gone: at once
+    b.cfg.buff_clear = False
+    assert names(b, see(101.2, {}, mob)) == [HASTE, BOOSTER]            # (off: whoever stands there, as before)
+
+
+def test_a_late_buff_waits_no_longer_than_the_longest_lead():
+    b, see, _ = rig()
+    b.cfg.buff_clear = True
+    mob, longest = [a_mob(1, 1030.0, 300.0, kind=KIND)], BUFF["lead_s"][1]
+    b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
+    assert names(b, see(100.0 + longest - 0.1, {}, mob)) == []
+    s = see(100.0 + longest + 0.1, {}, mob)
+    assert names(b, s) == [HASTE, BOOSTER] and b.urge(s)[1] is True
+
+
+def test_the_shots_go_on_while_a_late_buff_waits_in_the_air_too():
+    b, see, _ = rig()
+    b.cfg.buff_clear = True
+    b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
+    s = see(101.0, {}, [a_mob(1, 1030.0, 300.0, kind=KIND)], place="air", y=280.0)
+    assert b.options(s) == [] and b.late and b.urge(s) == (0.0, False)
+
+
 def test_the_urgent_urge_beats_every_shot_and_the_lulls_beats_a_walk():
     b, see, f = rig()
     f.put(f"mob.{KIND}.exp", 5000, "", "test")                          # one cast worth 500 s of rho
