@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 18:15
-- **Now:** the road to MV-5 is APPROVED ("The road to MV-5"); `sim-build` is merged in (6c631292); MV-4e can start
-- **Running:** nobody
+- **Updated:** 2026-12-28 18:14
+- **Now:** MV-4e is running; MV-4f follows it when its gate is met; both by agents of the manager's session (the user, 2026-12-28)
+- **Running:** MV-4e's agent in `movement-build` since 2026-12-28, started from the manager's session
 - **Waiting on the user:** 1. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own clips 2. their code review's fixes on `sim-build`: the word when they are ready to merge (road, 3) 3. Beeperz's new claw, AP and SP: after MV-5
 - **Blocked by:** nothing
 - **Needs:** MV-4e, MV-4f, the check: no game. The look: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
