@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 12:57
-- **Now:** step 11, the replacement of the old simulator, runs, BEFORE PLAN-movement's MV-5 (the user, 2026-12-28); the validity gate is met in every row, the sitting and 8b are done
-- **Running:** step 11's executor in `.claude/worktrees/sim-replace` (branch `sim-replace` off `sim-build`) since 2026-12-28
-- **Waiting on the user:** nothing
+- **Updated:** 2026-12-28 14:23
+- **Now:** step 11 STOPPED at its gate (b), before the deletion: on the new engine two gates of other plans change their answer ("Step 11"); everything else of it is built on `sim-replace` (4b66fb07)
+- **Running:** step 11's executor in `.claude/worktrees/sim-replace`, tracing four open points (no deletion) since 2026-12-28 14:25
+- **Waiting on the user:** 1. the 106 hunts (PLAN-movement): Neuralz and JenkinsJob2 off Ant Tunnel IV, and the bot's hang under a rope's top mended there (both advised) 2. Combat's one-floor rows (PLAN-utility): a mob a flying star will kill counts as a mob, the new references recorded (advised)
 - **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** the manager reads step 11 against its gate and puts it into `sim-build`; then the user's word on the merges into the other branches
+- **Next:** the user's answers, then the deletion, the rest of step 11's gate, `sim-replace` into `sim-build`; then the merges into the other branches on the user's word
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28): PLAN-movement's M1 and PLAN-utility's rule 9 are lifted.** PLAN-movement: MV-4d keeps its frozen 3f59cf4a and its own old files; step 11 (before MV-5) takes `tests/arena*.py`, `tests/world/`, `nav/sim.py` away when it is merged there, after MV-4d closes; its references are recorded again. PLAN-utility: `nav/sim.py` -> `tests/old_sim.py`
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
@@ -574,6 +574,12 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **On a branch of its own, `sim-replace`, worktree `.claude/worktrees/sim-replace`** (the manager's decision): the user plays and runs experiments from `sim-build` meanwhile. `sim-build` takes it when its gate is met.
 - **`movement-build` is merged in at 3aeaed7d** (tried: no conflict), in the middle of MV-4d, all of whose trials but the kept one are off in the config; what MV-4d still changes comes in by a second merge when it closes.
 - **The list of 100 files is of 2026-12-26: 39 more name the old simulators now** (MV-4b to MV-4d's tools and tests, this plan's own gates). The executor looks again; a tool or test of a step that is still open (MV-4d, MV-5, PLAN-utility) is moved, never deleted.
+
+- **STOPPED 2026-12-28 at (b)** (`docs/plans/simulator/step-11-stopped.md`; the manager read the stored runs again: the same numbers). Three repetitions each, old | new:
+  the 106 hunts, Neuralz on HHG2 of 40: 40 / 40 / 40 | 40 / 40 / 39; the others of 66 (63 asked): 66 / 66 / 66 | 51 / 51 / 52. Of the new one's misses 35 are Neuralz' and JenkinsJob2's hunts on Ant Tunnel IV (they die, or run out of HP potions: 60 to 120 casts a kill, every touch hits), 10 are the bot hanging under a rope's top.
+  Without those two characters there 3 / 3 / 3 misses of 54 are left, all of them the hang. Combat's one floor, touches a kill: 0.586 / 0.161 / 0.148 | 0.519 / 0.043 / 0.057; casts at nothing 0.026 / 0.035 / 0.042 | 0.044 / 0.108 / 0.105 (0.1045 allowed).
+- **Met:** the speed (HHG2 24.1 -> 21.2 s, Line 1 25.8 -> 21.0, Ant Tunnel IV 35.7 -> 24.1); the new engine unchanged on 36 runs, to be shown again after the deletion.
+- **Not accepted by the manager:** a test's seed changed because two readers of a hunt part by more than the limit on 6 of 8 seeds. Sent back, with the waits beside a mob (up to 4.0 s), four `stuck` runs on one floor, and the hang's shortest reproduction for PLAN-movement.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
