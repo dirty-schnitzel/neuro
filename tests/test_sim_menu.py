@@ -200,7 +200,8 @@ def test_floors_are_marked_one_by_one(m):
     assert m.list is None and m.page == "bot"
 
 
-def test_a_piece_of_gear_is_searched_and_its_numbers_changed(m):
+def test_a_piece_of_gear_is_searched_and_its_numbers_changed(tmp_path):
+    m = menu(tmp_path, who="recorded/Beeperz-2026-12-27")                      # (his gear by name)
     m.go("character")
     to(m, "cap"), m.key("enter")
     assert m.sub == [("piece", 0)] and m.title() == "Gear: Dark Guise"
@@ -498,17 +499,17 @@ def test_a_character_is_saved_and_comes_back_equal_after_a_restart_and_on_anothe
 
 
 def test_a_name_is_offered_and_what_is_there_is_written_over_only_when_asked_twice(m):
-    m.q.level().type("35")
+    m.q.level().type("95")
     saved(m)
-    assert m.lab.characters() == ["Beeperz 35"]
-    m.q.level().type("36")
+    assert m.lab.characters() == ["Beeperz 95"]
+    m.q.level().type("96")
     assert "changed since" in to(m, "Choose a saved character").more
-    saved(m, "beeperz 35")
-    assert "once more" in m.said and m.lab.character("Beeperz 35").changes == {"level": 35}
+    saved(m, "beeperz 95")
+    assert "once more" in m.said and m.lab.character("Beeperz 95").changes == {"level": 95}
     m.key("enter")
-    assert m.lab.characters() == ["Beeperz 35"] and m.lab.character("Beeperz 35").changes == {"level": 36}
+    assert m.lab.characters() == ["Beeperz 95"] and m.lab.character("Beeperz 95").changes == {"level": 96}
     saved(m, "a:b")
-    assert m.warns and "cannot be" in m.said and m.lab.characters() == ["Beeperz 35"]
+    assert m.warns and "cannot be" in m.said and m.lab.characters() == ["Beeperz 95"]
 
 
 def test_a_saved_character_is_deleted_by_a_key_or_a_button_when_asked_twice(m, tmp_path):

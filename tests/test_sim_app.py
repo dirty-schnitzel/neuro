@@ -245,10 +245,10 @@ def test_the_menu_starts_another_map_and_character_and_quits(win):
 
 def test_a_changed_character_is_played_and_drawn_in_his_new_gear(win):
     on(win, 0.2)
-    art = win.s.art
+    art, was = win.s.art, win.s.w.hp_max
     win.show_menu("character")
     to(win, "level"), tap(win, *"50", "enter")
-    assert win.menu.q.sheet.hp > win.s.w.hp_max and win.s.w.hp_max == 1232
+    assert win.menu.q.sheet.hp > was == win.s.w.hp_max
     to(win, "weapon"), tap(win, "enter", "enter", *"meba", "enter", "esc", *["tab"] * 8)
     assert win.menu.page == "play"
     to(win, "New run"), tap(win, "enter")

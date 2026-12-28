@@ -962,7 +962,7 @@ def test_the_stars_run_out_stack_by_stack_and_then_the_key_does_nothing():
     assert w.sheet.returns == 0 and len(told(w, "cast")) == 4 and seen + [w.us().stars] == [9, 1]                               # two a cast: one is left over
     assert stars == [w.sheet.stars[0].id] * 3 + [w.sheet.stars[1].id] and w.us().action_until == pytest.approx(1.0 + 4 * w.now.swing)
     assert world().us().stars is None
-    w = World(Settings(LINE1, Character("Beeperz", {"stars": [["Wolbi Throwing Stars", 1000]]}), fill=0))
+    w = World(Settings(LINE1, Character("recorded/Beeperz-2026-12-27", {"stars": [["Wolbi Throwing Stars", 1000]]}), fill=0))        # (Claw Mastery 11)
     w.mp = w.mp_max = 10 ** 6
     w.key(0.5, "attack", True)
     w.run(200.0)
@@ -2089,7 +2089,7 @@ def test_the_exp_to_the_next_level_is_meowdbs_table():
 
 def test_a_level_up_fills_hp_and_mp_and_makes_us_the_character_of_that_level():
     """docs/game_rules.md G, I: REF at 3,509.9 s, 587 -> 1232 HP, 425 -> 1021 MP."""
-    w = World(Settings(LINE1, Character("Beeperz", {"level": 33}, exp=R.exp_to_next(33) - 20), seed=1))
+    w = World(Settings(LINE1, Character("recorded/Beeperz-2026-12-27", {"level": 33}, exp=R.exp_to_next(33) - 20), seed=1))
     was = w.sheet.stats
     m = still(w, 150.0, casts=1)
     m.hp = 1
@@ -2106,7 +2106,7 @@ def test_a_level_up_fills_hp_and_mp_and_makes_us_the_character_of_that_level():
 
 
 def test_a_big_kill_is_several_levels_and_points_given_by_hand_stay():
-    w = World(Settings(LINE1, Character("Beeperz", {"points": {"str": 4, "dex": 60, "int": 4, "luk": 122}}, exp=5), seed=1))
+    w = World(Settings(LINE1, Character("recorded/Beeperz-2026-12-27", {"points": {"str": 4, "dex": 60, "int": 4, "luk": 122}}, exp=5), seed=1))
     w._gains(1.0, R.exp_to_next(34) + R.exp_to_next(35))
     assert [e.level for e in told(w, "level")] == [35, 36] and w.into == 5
     assert tuple(w.sheet.prof.points) == (4, 60, 4, 132)
