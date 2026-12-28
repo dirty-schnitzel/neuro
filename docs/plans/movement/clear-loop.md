@@ -2,7 +2,7 @@
 
 Begun 2026-12-29. Base: c964cdb2, `recorded/Beeperz-2026-12-27` (Steel Titans), The Murky Swamp II, 996 s a run. Kept by the manager after every round; +- = 95 %.
 
-## Step 0 (a and b read 2026-12-29; c, the base, waits for the PC)
+## Step 0 (read 2026-12-29)
 One agent's (Opus); the manager held its report against the stored tables. Tools: `tools/brain/clear_parts.py` (the table, from stored runs or a hunt's folder; "raised" is read off the map), `tools/brain/clear_runs.py` (`run`, `pairs`; each arm a
 frozen copy of a commit), 26 tests (8481f589). It gives `small.py`'s table on the old hunts to the digit. Outputs: `F:\dev\maple-corpus\work\movement-plan\clear\` (`parts_sim.txt`, `parts_H3.txt`, `parts_new.txt`).
 
@@ -25,6 +25,15 @@ frozen copy of a commit), 26 tests (8481f589). It gives `small.py`'s table on th
 - *b, the hunts since MV-4f, new gear* (165 visits, 380 kills, 2.59-2.72 s a kill, 2.04 casts a kill): to the first shot 0.52 s a visit against 0.58 before, chance; the gap to the same side 0.20 s a shot (the old bot 0.16, the user 0.14 with the old gear). The totals cannot be held against the user's old-gear play.
 - The weakest number is the user's side in the simulator: 66 visits of one hunt.
 - The stored `as_is_1..40` are today's brain to the last event (one run of 60 s).
+
+**c, the base** (6ac466c0, code 015728cac4, Steel Titans, seeds 1-40, 996 s; mean, sd between runs; nobody died, no run stopped):
+
+| | EXP an hour | Kills an hour | Touches a kill | Hits a minute | Pauses a minute | Casts a kill |
+|---|---|---|---|---|---|---|
+| The Swamp | 48,894 (2,041) | 993 | 0.405 (0.054) | 4.68 | 2.05 | 2.33 |
+| Line 1 | 37,901 (1,586) | 1,354 | 0.149 (0.022) | 0.82 | 2.97 | 1.33 |
+
+On the Swamp 40 of 40 have the EXP of the likeness session's stored `as_is` runs. Batches: `...\clear\batches\`.
 
 **Leaving, read by a second agent on its own reader (83e8b448, `tools/brain/clear_leave_*.py`, outputs `...\clear\leave\`): closed, nothing left to win.** After the last shot, s a kill against the user's 0.387: H7 + H4 (before MV-4c) +0.392 [0.25, 0.56], H3 +0.037 [-0.04, 0.16], six
 hunts since MV-4f (new gear) +0.035 [-0.04, 0.10]; a visit 1.05 s against 1.13. Of the old 0.29: climbs up and back 0.17, fewer kills a visit 0.16, the bot's own delay negative. The walk through the last kill works at 89-92 % of the last shots.
