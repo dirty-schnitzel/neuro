@@ -332,7 +332,8 @@ def read(a):
         by = {m[0]: m for m in tr["mobs"]}
         for m in d.get("mobs") or ():
             x, y = by[m[0]][2] - cam[0], by[m[0]][3] - cam[1]
-            if not (m[1] - 1 <= x <= m[3] + 1 and near(m[4], y)) and by[m[0]][5] != "hit":
+            # (the client's box of a pose may end above the feet: Line 1's mobs 10-17 px, their rb y < 0)
+            if not (m[1] - 1 <= x <= m[3] + 1 and m[2] < m[4] <= y + 1) and by[m[0]][5] != "hit":
                 bad.append((r["n"], "mob", m[0]))
         for c in u.get("choices") or ():
             if c["goal"] == "combat":
