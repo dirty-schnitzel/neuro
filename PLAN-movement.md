@@ -481,6 +481,16 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
 - h2: today's habit with a moving jump-shot rarer by 0.62 in log odds, CF's own share: K3 0.093, **K4 0.140: over the gate**, so kept only on the user's word; it shows what the direction can give at most.
 - A correction to the reason given for option 1: in the user's own situations the formula hops 33 % against their 26 (CF); the rest of "59 against 38 %" is the bot being on the move more often before the shot.
 
+| h, against f, seeds 41-80 | Touches a kill, Swamp / Line 1 | EXP, Swamp / Line 1 | Moving shots, % of the casts, Swamp | By the rule |
+|---|---|---|---|---|
+| h1, CF in the place of K3 in the fit | -6.4 % (+-6.4) / +4.8 (+-7.2) | +0.8 (+-1.9) / -1.2 (+-2.4) | 38.5 -> 36.4 | not kept (the interval just holds 0) |
+| h2, moving shots rarer by CF's own number | -1.5 (+-6.6) / +1.8 (+-7.2) | -0.4 (+-1.8) / +1.3 (+-2.5) | 38.5 -> 32.7 | not kept; over the open loop's gate as well |
+
+- **The direction is answered:** h2 takes away three times as many moving shots as h1 and brings nothing, so h1's -6.4 % is not the moving shots' doing. Fewer jumps toward mobs do not make fewer touches in the simulator. The style file is unchanged.
+- **Twelve comparisons, one change kept (f), -8 % on the Swamp on new seeds.** What the careful play does otherwise - further back, off through the mob, fewer moving shots - was copied one by one and none brought the touches down there. Live the user has 0.10-0.15 hits a kill, the bot 0.23-0.30: either the cause is one not
+  tried, or the simulator does not show what makes that play safe. Not known which.
+**TO DECIDE (the user):** close the step (advised), and whether f stays on for MV-5: the gate says off under 15 %; it would first need the exam (seeds 1001-1040, unused), the 106 hunts, the open loop and the suite on the final switches.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
