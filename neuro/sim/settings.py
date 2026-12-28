@@ -153,6 +153,8 @@ class Settings:
         out += [f"delays.{k} {v:g} s" for k, v in vars(self.delays).items() if v is not None]
         if self.drops.seconds is not None:
             out.append(f"the floor taken away every {self.drops.seconds:g} s")
+        if self.step != Settings.step:
+            out.append(f"step: the world's grid {self.step:g} s instead of {Settings.step:g} s")
         return out
 
     def _own_pet(self, v) -> bool:
