@@ -1,5 +1,4 @@
-"""The bot plays in the simulator (neuro/sim/players/brain.py, record.py, run.py; PLAN-simulator step 3). THE CHECK OF THE PORT: on today's world (tests/todays_world.py) the new
-player's run is today's own, every number its brain is given and every key. That the new world gives the same hunts as today's is statistics: tools/sim/s3_gate.py."""
+"""The bot plays in the simulator (neuro/sim/players/brain.py, record.py, run.py; PLAN-simulator step 3)."""
 import functools
 import hashlib
 import json
@@ -10,8 +9,7 @@ from pathlib import Path
 
 import pytest
 
-import todays_world as TW
-from arena_floors import two_marks
+from sim_bot import two_marks
 from neuro.brain.utility.where import FACTS_S
 from neuro.sim import run as RUN
 from neuro.sim.events import row
@@ -26,7 +24,7 @@ sys.path.append(str(REPO / "tools" / "brain"))
 import sim_exam as EX  # noqa: E402
 
 HG2, LINE1, ANT4 = 10001011, 10003061, 10005063
-BEEPERZ, BUFFS = "recorded/Beeperz-2026-12-22", ("Haste", "Claw Booster")
+BEEPERZ = "recorded/Beeperz-2026-12-22"
 
 
 def settings(map_id=HG2, profile="Neuralz", buffs=(), options=None, **kw) -> Settings:
@@ -42,41 +40,6 @@ def roam(map_id, seconds=150.0, seed=1):
 def marked(map_id, seconds=100.0, seed=1):
     m = sorted(two_marks(map_id))
     return Run(settings(map_id, options={"marks": m}, seed=seed, drops=Drops(30.0, m))).run(seconds)
-
-
-# ---- today's run, to the last key -------------------------------------------------------------------------------------------
-CASES = {"Henesys, 13 mobs": ("Neuralz", dict(map_id=HG2, cap=13, seed=3), {}), "Ant Tunnel IV": (BEEPERZ, dict(map_id=ANT4, active=BUFFS, seed=1), {}),
-         "Line 1, he casts his buffs": (BEEPERZ, dict(map_id=LINE1, live_buffs=True, seed=2), {"buffs": True}),
-         "on two marks": ("Neuralz", dict(map_id=HG2, marks=two_marks(HG2), drops=20.0, seed=1), {"marks": sorted(two_marks(HG2))}),
-         "with rests": ("Neuralz", dict(map_id=HG2, seed=2, tune={"utility.rest": True, "utility.rest_test": True}), {"rests": True, "tune": {"utility.rest_test": True}})}
-
-
-@pytest.mark.parametrize("case", CASES)
-def test_on_todays_world_it_plays_todays_run_to_the_last_key(case):
-    """What the brain is given at every look - the time, us, the mobs, our keys, the news, the buffs' ends, the Motor's word, the view and ITS WHOLE REGISTRY OF FACTS - and what is
-    written down of the run: floors() and report() too. (Two rows differ by a definition: record.py's docstring, `falls`; a step's way is measured by a stop of the world of its own.)"""
-    who, kw, options = CASES[case]
-    seconds = 90.0 if case == "with rests" else 60.0
-    old, p = TW.Todays(who, **kw), TW.player_on(TW.Todays(who, **kw), options)
-    assert TW.differences(old, p, seconds) == [] and len(p.asked) == seconds * 30
-    r = p.record
-    a, b = old.floors(), r.floors(seconds)
-    assert a.pop("ms") and b.pop("ms") and a == b and a["kills"] >= 5
-    a, b = old.report(), r.report(seconds)
-    for q in (a, b):
-        del q["ms"], q["falls"], q["steps"]["px"], q["back"]["off_floor"], q["back"]["landings_off"], q["back"]["landings"]
-        del q["jumps"]["early"], q["jumps"]["early_by_max"]                     # (tests/arena_floors.py forgets by how much a jump key was early: it always says 0; `raw` counts them)
-        if q["buffs"]:
-            for u in q["buffs"]["up"].values():                                 # (a buff's first moment: today's record begins 33 ms later)
-                u["share"] = pytest.approx(u["share"], abs=0.001)
-    assert a == b
-    assert (old.exp_steps, old.lines, old.events_log, old.lone, old.away) == (r.exp_steps, r.lines, r.events_log, r.lone, r.away)
-    if case == "with rests":
-        assert p.brain.rested > 5.0
-    if case.startswith("Line 1"):
-        assert a["buffs"]["up"]["Haste"]["casts"] >= 1 and len({x[-1]["us.walk_speed"] for x in p.asked}) == 2
-    if case == "on two marks":
-        assert b["seconds"] and r.floors(seconds)["drops"] >= 1
 
 
 # ---- it hunts ---------------------------------------------------------------------------------------------------------------
@@ -118,6 +81,19 @@ def test_the_record_agrees_with_what_the_world_told():
     assert sum(x for _, x in r.exp_steps) == r.world.exp and all(0.4399 <= t - max(c["t"] for c in r.casts if c["target"] == e.mob and c["t"] < e.t) <= 0.6601
                                                                  for (t, _), e in zip(r.exp_steps, ev["kill"]))
     assert len(r.landings) == sum(e.node is not None for e in ev["landing"]) and all(x["what"] in ("jump_shot", "jump", "back_shot", "hit", "ground_shot", "held_shot", "hold", None) for x in r.landings)
+
+
+def test_a_jump_key_just_before_a_landing_is_early_by_as_much_also_when_a_cast_follows_at_once():
+    """(Until step 11 the next look measured it, when the cast's swing had begun: 0.6 s early.)"""
+    from types import SimpleNamespace as NS
+    from neuro.sim import events as E
+    r = Run(settings(seed=1)).record
+    first = {"t": 10.0, "role": "jump", "free": False, "swing": False, "by": 0.0, "knocked": False}
+    r._early, r.w = [first], NS(swing_until=9.0, free=lambda: False)
+    r.event(E.Landing(10.03, 16, 0.0, 0.0, "jump"))
+    r.w.swing_until = 10.65                                                     # the cast 4 ms after it
+    r._freed()
+    assert first["by"] == pytest.approx(0.03) and not r._early
 
 
 # ---- the same seed, the same run --------------------------------------------------------------------------------------------
@@ -337,8 +313,8 @@ def test_a_run_nobody_filmed_cannot_be_saved(tmp_path):
     assert not (tmp_path / "x").exists()
 
 
-# ---- what today's users read of a run ---------------------------------------------------------------------------------------
-def test_it_offers_what_todays_users_read():
+# ---- what is read of a run ---------------------------------------------------------------------------------------
+def test_it_offers_what_its_users_read():
     """The names of simulator-plan/u/surface.json that two of them or more read, but for the ones that reach into the old world (_land, _mobs_step, _move, _world, sim)."""
     r = roam(HG2)
     for name in ("run", "film", "reg", "floors", "mobs", "report", "seconds", "body", "brain", "casts", "graph", "hits_taken", "kills", "let_go", "sent", "wt", "cap", "fell", "hp", "hp_max",

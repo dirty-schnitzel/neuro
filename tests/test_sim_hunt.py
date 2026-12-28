@@ -15,12 +15,12 @@ from neuro.sim.run import Run
 from neuro.sim.settings import Character, Player, Settings
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "brain"))
-HG2 = 10001011
+HG2, SWAMP = 10001011, 10003111
 
 
 @functools.lru_cache(None)
-def a_run() -> Run:
-    r = Run(Settings(HG2, Character("Neuralz"), fill=13, seed=3, player=Player("brain"))).watch()
+def a_run(seed=3, swamp=False) -> Run:
+    r = Run(Settings(SWAMP, Character("Beeperz"), seed=seed, player=Player("brain", {"buffs": True})) if swamp else Settings(HG2, Character("Neuralz"), fill=13, seed=seed, player=Player("brain"))).watch()
     r.film = []
     return r.run(300.0)                         # (in 90 s, some 87 throws, the wasted ones by the log and by the world differ by luck alone by more than the limit below: 4.4 points +- 1.1 over 15 minutes)
 
@@ -30,17 +30,18 @@ def roles(run) -> dict:
 
 
 @functools.lru_cache(None)
-def read() -> dict:
-    return H.figures(H.of_run(a_run()), HG2, a_run().world.first)
+def read(seed=3, swamp=False) -> dict:
+    r = a_run(seed, swamp)
+    return H.figures(H.of_run(r), r.settings.map, r.world.first)
 
 
-def test_the_ten_are_sim_exams(tmp_path):
+@pytest.mark.parametrize("seed, swamp", [*((s, False) for s in range(1, 9)), (1, True)])
+def test_the_ten_are_sim_exams(tmp_path, seed, swamp):
+    """... to the last visit; The Murky Swamp II has floors of two nodes."""
     import sim_exam as EX
-    was, got = EX.hunt(a_run().save(tmp_path / "hunt")), read()
+    was, got = EX.hunt(a_run(seed, swamp).save(tmp_path / "hunt")), read(seed, swamp)
     for k, name in zip(H.TEN, EX.KEYS):
-        # (a stand of 0.15 s is one or none by the last digit there: with one of them in these 5 minutes there is one visit of a long floor more, of some 25)
-        one = {"floor changes a minute": 0.68, "changes between long floors a minute": 0.21, "kills a visit of a long floor": 0.11}.get(k, 0.0)
-        assert got[k] == pytest.approx(was[name], abs=max(one, 0.02 * max(1.0, was[name]))) if was[name] is not None else got[k] is None, k
+        assert got[k] == pytest.approx(was[name], abs=0.005 * max(1.0, was[name])) if was[name] is not None else got[k] is None, k
     assert got["kills a minute"] > 5 and got["pauses a minute"] is not None
 
 

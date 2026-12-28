@@ -78,7 +78,7 @@ class Play:
     no shot), "turn" (a tap of the side's walk key). `side`: -1 left / +1 right; `moving`: the side's walk key stays down through the jump;
     `anchor`: "free" = placed on the body's free moment + the player's gap (a run keeps its rhythm), None = now + a
     reaction; `off`, `lead`: the spans, s, a jump-shot's draw must fit - the attack key after the jump key, the turn tap's
-    walk key before it (PLAN-damage D3; None: any of the player's) - a moving jump's `lead`: its own walk key's (D4);
+    walk key before it (PLAN-damage D3; None: any of the player's; four numbers: and its up after it) - a moving jump's `lead`: its own walk key's (D4);
     `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
     (PLAN-utility 2b-2, Combat's `_gap`). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
     key is planned down, the run's clock)."""

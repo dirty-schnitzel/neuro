@@ -1,4 +1,4 @@
-"""TWO MOVERS COMPARED (PLAN-movement MV-3, the amendment, section 8, "new against old on Line 1"): the brain of a checkout in its own tests/arena_floors.py,
+"""TWO MOVERS COMPARED (PLAN-movement MV-3, the amendment, section 8, "new against old on Line 1"): the brain of a checkout in its own simulator (neuro/sim),
 measured by ONE program on what our body really did - not on what either mover says of itself. No game, no GPU, nothing pressed.
 
     python tools/brain/sim_movers.py run NAME --root CHECKOUT [--seeds 1-24] [--seconds 900] [--procs 4] [--who Beeperz] [--map "Line 1"] [--marks [--others 15]]
@@ -22,7 +22,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\mv3")
 MAPS = {"Henesys Hunting Ground II": 10001011, "Line 1": 10003061, "Ant Tunnel IV": 10005063}
-WHO = {"Neuralz": ("Neuralz", {}), "Beeperz": ("recorded/Beeperz-2026-12-22", {"active": ("Haste", "Claw Booster")})}
+WHO = {"Neuralz": ("Neuralz", ()), "Beeperz": ("recorded/Beeperz-2026-12-22", ("Haste", "Claw Booster"))}
 
 
 def sides(s, EX) -> list:
@@ -43,23 +43,23 @@ def sides(s, EX) -> list:
 
 def one(a, seed: int) -> dict:
     import sim_exam as EX
-    from arena_floors import Floors
+    import sim_bot as bot
     from neuro.nav.body import AIR, ROPE, STAND
 
-    class World(Floors):
+    class World(bot.Others):
         def __init__(self, *q, **k):
             self.fly, self.tries, self.falls, self.slow = None, [], [], []
             super().__init__(*q, **k)
 
         def _move(self, t):
             b = self.body
-            was = b.mode, b.node, b.x
+            was, self.moved_t = (b.mode, b.node, b.x), self._t
             super()._move(t)
             if was[0] == STAND:
-                self.slow.append((t, abs(b.x - was[2]) < 0.05 if b.mode == STAND else False))
+                self.slow.append((t, t - self.moved_t if b.mode == STAND and abs(b.x - was[2]) < 0.05 else 0.0))              # (when, how long it stood then)
                 del self.slow[:-140]
             if was[0] == STAND and b.mode == AIR:
-                still = sum(v for q, v in self.slow if t - 0.5 <= q) * 0.005
+                still = sum(v for q, v in self.slow if t - 0.5 <= q)
                 self.fly = {"why": b.why, "t": round(t, 3), "stood": still >= 0.1, "up": False}
             if self.fly is not None:
                 self.fly["up"] |= "up" in b.held
@@ -70,23 +70,13 @@ def one(a, seed: int) -> dict:
                     if f["why"] == "jump" and f["up"]:
                         self.tries.append(b.mode == ROPE)
 
-        def _mobs_step(self, t, dt):
-            super()._mobs_step(t, dt)
-            if a.others and t >= self.next_other:                   # ANOTHER HUNTER off the marks (tools/brain/rest_sim.py's): a full map alone gives no births
-                self.next_other = t + self.rng.uniform(0.5, 1.5) * 60.0 / a.others
-                home, (x0, y0, x1, y1) = self.brain.combat.where.home, self.picture()[0]
-                far = [m for m in self.mobs if m["state"] == "live" and not home(m["node"]) and not (x0 <= m["x"] < x1 and y0 <= m["y"] < y1)]
-                if far:
-                    m = self.rng.choice(far)
-                    m["state"], m["died"], self.deaths_since = "dying", t, self.deaths_since + 1
-                    self._later(t + 0.6, lambda: self.mobs.remove(m))
-
-    World.next_other = 0.0
-    char, kw = WHO[a.who]
+    char, active = WHO[a.who]
+    marks = None
     if a.marks:                                 # platform mode: the user's own two on Ant Tunnel IV (Q3), else the two with the most points
-        from arena_floors import two_marks
-        kw = {**kw, "marks": frozenset({194, 231}) if a.map == "Ant Tunnel IV" else two_marks(MAPS[a.map])}
-    f = World(char, map_id=MAPS[a.map], seed=seed, **kw)
+        marks = frozenset({194, 231}) if a.map == "Ant Tunnel IV" else bot.two_marks(MAPS[a.map])
+    s = bot.settings(bot.Character(char, buffs=list(active)), MAPS[a.map], seed=seed, marks=marks)
+    f = bot.with_others(s, a.others, World) if a.others else bot.Run(s, World(s))
+    w = f.world
     f.film = []
     f.run(a.seconds)
     r, box, mea = f.floors(), {}, EX.measures
@@ -94,7 +84,7 @@ def one(a, seed: int) -> dict:
     ten = EX.simulated(f)
     links = dict(f.brain.combat.links)
     down = f.let_go()
-    return {"seed": seed, "map": a.map, "who": a.who, "seconds": round(f.seconds, 1), "tries": len(f.tries), "missed": sum(not x for x in f.tries), "drops": len(f.falls), "stood": sum(f.falls),
+    return {"seed": seed, "map": a.map, "who": a.who, "seconds": round(f.seconds, 1), "tries": len(w.tries), "missed": sum(not x for x in w.tries), "drops": len(w.falls), "stood": sum(w.falls),
             "links": links, "sides": [int(x) for x in sides(box["s"], EX)], "stuck": r["stuck"], "stop": r["stop"] or r["late_stop"], "died": r["died"], "down": down, "ms": r["ms"],
             "ten": {k: ten[k] for k in EX.KEYS}, "moves": getattr(f.brain.combat, "moves", None) and [{k: v for k, v in m.items() if k not in ("track", "foretold")} for m in f.brain.combat.moves]}
 

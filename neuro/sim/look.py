@@ -323,20 +323,19 @@ class Look:
         self._had, self._slots = None, {}       # the potions left when the hotkeys were told last, and how
         self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
         self.track, self.held, self.facing = Place(w.map.graph, cfg.track), set(), 1
-        self.whole = getattr(w, "WHOLE_TAG", not hasattr(cfg, "hidden"))        # the reader of before: the whole tag or nothing (tools/sim/old_rules.py says so)
-        self.luck, self.unread = tag_luck or w.luck.of("look", "tag"), getattr(w, "UNREAD", UNREAD)                 # (tools/sim/old_rules.py has its own)
-        self.meter_luck = w.luck.of("look", "meter") if self.unread else None
+        self.whole = not hasattr(cfg, "hidden")                                 # the reader of before (a hunt's own code, exam.py): the whole tag or nothing
+        self.luck, self.unread = tag_luck or w.luck.of("look", "tag"), UNREAD
+        self.meter_luck = w.luck.of("look", "meter")
         self.meters: dict = {}                  # mob -> [since when its meter shows what it shows, the HP it was last read]
         holes = _holes()["whole" if self.whole else "part"].get(str(w.settings.map)) or {"cells": {}, "seconds": [0.0], "blink": {"air": 0.0, "else": 0.0}}
         self.cells, self.seconds, self.blink = {tuple(map(int, k.split(","))): v for k, v in holes["cells"].items()}, holes["seconds"], holes.get("blink")
         self.hidden, self.cell, self.hides = 0, None, False
-        all_ = self.sees_all = getattr(w, "SEES_ALL", False)                    # (today's simulator, tools/sim/old_rules.py: every mob, from its birth on and always; one window)
-        self.wander = 0.0 if all_ else WANDER_S                                 # (0: every picture at its beat)
+        self.wander = WANDER_S                                                  # (0: every picture at its beat)
         self._keep = WANDER_KEEP ** (30.0 / fps)
         self._new, self._off, self.wander_luck = self.wander * math.sqrt(1.0 - self._keep ** 2), 0.0, w.luck.of("look", "wander") if self.wander else None
         self.floors = w.map.terrain.floors if self.wander else {}
-        self.walked, self.memory = getattr(w, "WALKED", Walked)(cfg.track), None if all_ else Remembered(cfg.track.offscreen_s)
-        holes = None if all_ or not getattr(w, "COVERS", COVERS) else _mob_holes().get(str(w.settings.map))
+        self.walked, self.memory = Walked(cfg.track), Remembered(cfg.track.offscreen_s)
+        holes = None if not getattr(w, "COVERS", COVERS) else _mob_holes().get(str(w.settings.map))
         self.covers = None if holes is None else Covers(holes, lambda i: w.luck.of("look", "covered", i), fps)
 
     # ---- the picture, when it is taken ----------------------------------------------------------------------------------
@@ -346,14 +345,14 @@ class Look:
         return max(0.0, self.n / self.fps - self.D)
 
     def view(self) -> tuple:
-        return view_at(self.eye.corner(), WINDOWS[:1] if self.sees_all else WINDOWS)
+        return view_at(self.eye.corner(), WINDOWS)
 
     def take(self) -> None:
         """The world as a picture of now shows it."""
         self._events()
         s, view = self.w.state(), self.view()
         off = self._wanders()
-        mobs = [self._mob(m, s.t, view) for m in s.mobs if self.sees_all or m.born <= 0 or s.t >= m.born + BORN_S - 1e-9]
+        mobs = [self._mob(m, s.t, view) for m in s.mobs if m.born <= 0 or s.t >= m.born + BORN_S - 1e-9]
         mobs = mobs if self.covers is None else self.covers.of(mobs, s.us.x, s.us.y)
         mobs = mobs if self.memory is None else self.memory.of(mobs, s.t)
         self.pictures.append((self.n, self._us(s, off), self.walked.tell(mobs, s.t), view))
@@ -381,7 +380,7 @@ class Look:
         for e in ev[self._read:]:
             if e.what == "birth":
                 if e.t > 0:
-                    self.births.append((e.t + (0.9 if self.sees_all else BORN_S) + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
+                    self.births.append((e.t + BORN_S + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
             elif e.what == "touch" and e.hit:
                 self.hurt.append((e.t + HP_S, e.lost))
             elif e.what == "buff" and e.name not in self.w.sheet.buffs:         # Dark Sight
@@ -402,9 +401,7 @@ class Look:
                 "hp": [hp, u.hp_max], "mp": [u.mp, u.mp_max], "exp": u.exp, "slots": self._slots}
 
     def _mob(self, m, t: float, view: tuple) -> Mob:
-        x, y, state, hp = m.x, m.y, m.state, self._meter(m)
-        if not self.sees_all:
-            x, y = (x + m.v * self._off + 0.5) // 1.0, (y + 0.5) // 1.0
+        x, y, state, hp = (m.x + m.v * self._off + 0.5) // 1.0, (m.y + 0.5) // 1.0, m.state, self._meter(m)
         seen = in_view(x, y - MIDDLE_PX, view)
         state = state if seen else "offscreen"
         return Mob(m.id, m.kind, x, y, m.node, state, seen and state in ("live", "hit"), hp)

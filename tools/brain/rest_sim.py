@@ -1,4 +1,4 @@
-"""THE RESTS IN THE SIMULATOR (PLAN-utility step 5's gate, its simulator rows): the brain with its Rest goal in tests/arena_floors.py. No game, no
+"""THE RESTS IN THE SIMULATOR (PLAN-utility step 5's gate, its simulator rows): the brain with its Rest goal in neuro/sim. No game, no
 GPU, nothing pressed.
 
     python tools/brain/rest_sim.py test  [--seeds 1-3] [--worlds NLA]      `--rest-test`: short rests, often; 10 minutes a run
@@ -33,43 +33,31 @@ SECONDS = {"test": 600.0, "off": 600.0, "rate": 3600.0}
 
 
 def run(what: str, world: str, seed: int, seconds: float | None = None) -> dict:
-    from arena_floors import Floors, two_marks
+    from neuro.nav.body import ROPE, STAND
+    import sim_bot as bot
 
-    class World(Floors):
-        others = 0.0
-        next_other = 0.0
-        rests: list
+    who, live = ("Neuralz", {}) if world == "N" else ("recorded/Beeperz-2026-12-22", {"live_buffs": True})
+    at = {"N": HG2, "L": LINE1, "A": ANT4}[world]
+    s = bot.settings(who, at, seed=seed, marks=bot.two_marks(at) if world == "A" else None, rests=what != "off", tune={"utility.rest_test": what == "test"}, **live)
+    f = bot.with_others(s, OTHERS) if world == "A" else bot.Run(s)
+    f.rests, step = [], f.player.step
 
-        def _mobs_step(self, t, dt):
-            super()._mobs_step(t, dt)
-            if self.others and t >= self.next_other:
-                self.next_other = t + self.rng.uniform(0.5, 1.5) * 60.0 / self.others
-                home, (x0, y0, x1, y1) = self.brain.combat.where.home, self.picture()[0]
-                far = [m for m in self.mobs if m["state"] == "live" and not home(m["node"]) and not (x0 <= m["x"] < x1 and y0 <= m["y"] < y1)]
-                if far:
-                    m = self.rng.choice(far)
-                    m["state"], m["died"], self.deaths_since = "dying", t, self.deaths_since + 1
-                    self._later(t + 0.6, lambda: self.mobs.remove(m))
-
-        def tick(self):
-            r = self.brain.rest
-            was, n = r.state, len(r.done)
-            on = super().tick()
-            if r.state == "still" and was != "still":
-                self.rests.append({"from": self.wt, "y": [], "hits": self.hits_taken, "hop": r.places[r.at].kind == "hop", "tries": r.tries,
-                                   "piece": [r.places[r.at].lo, r.places[r.at].hi], "node": r.places[r.at].node})
-            if r.state == "still":
-                b = self.sim.b
-                self.rests[-1]["y"].append(round(b.y if b.state == "rope" else b.x if r.places[r.at].node > 0 and b.state == "ground" else -9e9, 1))
-            if len(r.done) > n:
-                self.rests[-1].update(to=self.wt, why=r.done[-1][4], secs=r.done[-1][1], hits=self.hits_taken - self.rests[-1]["hits"], way=r.done[-1][5])
+    def look() -> bool:
+        r = f.brain.rest
+        was, n = r.state if r else None, len(r.done) if r else 0
+        on = step()
+        if r is None:
             return on
-
-    who, kw = "recorded/Beeperz-2026-12-22", {"live_buffs": True}
-    kw = {"N": dict(map_id=HG2), "L": dict(map_id=LINE1, **kw), "A": dict(map_id=ANT4, marks=two_marks(ANT4), **kw)}[world]
-    tune = {"utility.rest": what != "off", "utility.rest_test": what == "test"}
-    f = World("Neuralz" if world == "N" else who, seed=seed, tune=tune, **kw)
-    f.others, f.rests = OTHERS if world == "A" else 0.0, []
+        if r.state == "still" and was != "still":
+            f.rests.append({"from": f.wt, "y": [], "hits": f.hits_taken, "hop": r.places[r.at].kind == "hop", "tries": r.tries,
+                            "piece": [r.places[r.at].lo, r.places[r.at].hi], "node": r.places[r.at].node})
+        if r.state == "still":
+            b = f.body
+            f.rests[-1]["y"].append(round(b.y if b.mode == ROPE else b.x if r.places[r.at].node > 0 and b.mode == STAND else -9e9, 1))
+        if len(r.done) > n:
+            f.rests[-1].update(to=f.wt, why=r.done[-1][4], secs=r.done[-1][1], hits=f.hits_taken - f.rests[-1]["hits"], way=r.done[-1][5])
+        return on
+    f.player.step = look
     t = time.perf_counter()
     f.run(seconds or SECONDS[what])
     r, q = f.brain.rest, f.floors()

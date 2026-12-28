@@ -1,7 +1,7 @@
 """Dark Sight's icon, cut from K2 (`20261222_173034_card#0`, 1522.30 s) for perception/icons.py, and the picture's corner around the five recorded casts
 for its test (PLAN-utility step 5; the casts: rest_s_dark.py).
 
-    python tools/brain/rest_icon.py      -> assets/hide_icon.npy, tests/world/hide_icon.npz (corners, their moments, is it shown by eye: rest_s_dark's
+    python tools/brain/rest_icon.py      -> assets/hide_icon.npy, tests/fixtures/hide_icon.npz (corners, their moments, is it shown by eye: rest_s_dark's
                                             on .. off), and every corner's score printed
 """
 import sys
@@ -33,7 +33,7 @@ if __name__ == "__main__":
     np.save(ROOT / "assets" / "hide_icon.npy", icon)
     icons.template.cache_clear()
     keys = sorted(got)
-    np.savez_compressed(ROOT / "tests" / "world" / "hide_icon.npz", corners=np.array([got[k] for k in keys]),
+    np.savez_compressed(ROOT / "tests" / "fixtures" / "hide_icon.npz", corners=np.array([got[k] for k in keys]),
                         shown=np.array([k[1] in SHOWN[k[0]] for k in keys]), at=np.array([f"{a} {t}" for a, t in keys]))
     for k in keys:
         print(*k, "shown" if k[1] in SHOWN[k[0]] else "-", round(icons.score(got[k]), 3))

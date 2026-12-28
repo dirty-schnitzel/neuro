@@ -1,5 +1,5 @@
-"""The simulator's world (PLAN-simulator step 1): the tests of tests/test_arena_floors.py that ask the world and not the brain, on neuro/sim; what the prototype lacked (buffs in
-a run, the floor taken away, flying mobs); the two switches; and the same seed, the same run (gate (c), few seeds: all twenty are tools/sim/s1_gate.py's `repeat`)."""
+"""The simulator's world (PLAN-simulator step 1): the world alone, no brain; what the prototype lacked (buffs in
+a run, the floor taken away, flying mobs); the two switches; and the same seed, the same run (few seeds here; with the bot: tools/sim/s11_gate.py)."""
 import copy
 import functools
 import hashlib
@@ -11,6 +11,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from neuro.nav.body import AIR, ROPE, STAND
@@ -319,7 +320,7 @@ def test_a_mob_stays_on_its_floor_and_walks_at_its_speed():
 
 @pytest.mark.parametrize("way", [-1, 1])
 def test_a_walk_that_ends_at_the_floors_very_end_is_turned_back_there(way):
-    """Out for 0.3 s and back for 0.3 s: the walks' lengths are multiples of 0.1 s, so this is common. As in today's simulator the floor's end decides (it stands in 15 % and turns in the
+    """Out for 0.3 s and back for 0.3 s: the walks' lengths are multiples of 0.1 s, so this is common. The floor's end decides (it stands in 15 % and turns in the
     rest), not the walk that is over at that moment (54 % would stand)."""
     w, stood, n = world(seed=2), 0, 600
     m = still(w)
@@ -653,6 +654,27 @@ def test_a_touch_hits_as_often_as_calculated_throws_us_away_and_the_next_is_1_5_
     assert told(w, "touch")[0].damage == 120 and w.hp == w.hp_max - 120
 
 
+def test_a_hit_drops_a_planned_take_off_and_a_jump_key_until_we_land_but_no_attack_key():
+    """docs/game_rules.md B2 (tests/test_utility_combat.py's, until step 11)."""
+    w = world(fill=1)
+    m = still(w, 5000.0)
+    simple(w, touch=5)
+    w.run(1.0)
+    w.key(1.0, "jump", True)                                            # its take-off is the lag away
+    assert w._takeoff_at > 1.0
+    w._touch(1.0, m)
+    assert w._takeoff_at == -math.inf and w.body.mode == AIR and w.body.why == "thrown"
+    w.key(1.02, "jump", False)
+    w.key(1.10, "jump", True)                                           # in the flight, still down at the landing: lost
+    w.key(1.12, "attack", True), w.key(1.17, "attack", False)           # ... an attack key works
+    w.run(2.4)
+    (c,), landed = told(w, "cast"), told(w, "landing")
+    assert c.air and [e.after for e in landed] == ["thrown"] and w.body.mode == STAND
+    w.key(2.4, "jump", False), w.key(2.45, "jump", True)                # landed, the swing over: a new press jumps
+    w.run(2.6)
+    assert w.body.mode == AIR and w.body.why == "jump"
+
+
 @pytest.mark.parametrize("ours, its, dx, side", [
     (150.0, 0.0, 20.0, -1), (150.0, 0.0, -20.0, -1),            # we run on to it: back, whichever side of its middle we are on
     (0.0, 100.0, -20.0, 1), (0.0, 100.0, 10.0, 1),              # it walks into us: the way it goes
@@ -865,6 +887,24 @@ def test_a_mob_our_stars_will_kill_is_passed_over_by_the_next_cast():
         assert near.due == far.due == 0
 
 
+def test_a_cast_at_a_mob_our_stars_will_kill_is_told_from_one_at_nothing():
+    """`passed`, for the row "casts at nothing" (the user, 2026-12-28): a mob that still stands is a mob, though no star goes to it."""
+    for dx, passed in ((150.0, [2]), (-150.0, []), (600.0, [])):        # in the band; behind us; past the reach
+        w = world(seed=1)
+        near = still(w, dx, casts=1)
+        near.due = 1 if dx != 150.0 else 0                              # (the first cast does it, or it was done before)
+        w.now = w.now._replace(swing=0.2)
+        w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+        w.key(1.21, "attack", True), w.key(1.25, "attack", False)
+        w.run(1.21 + w.lag + 0.01)
+        assert len(told(w, "cast")) == 2 and len(told(w, "target")) == (dx == 150.0) and w.passed == passed, dx
+    w = world(seed=1)
+    still(w, 150.0).phase = W.DYING                                     # it lies there: nothing
+    w.key(1.0, "attack", True), w.key(1.05, "attack", False)
+    w.run(1.2)
+    assert w.passed == [] and not told(w, "target")
+
+
 def test_a_held_attack_key_casts_at_each_swings_end_and_not_on_a_rope():
     w = world(fill=0)
     w.key(1.0, "attack", True)
@@ -956,11 +996,11 @@ def test_a_throw_behind_a_jump_never_keeps_him_on_the_floor():
     assert w.body.mode == STAND
 
 
-def thrown(before: list, phases=range(30), make=None) -> int:
+def thrown(before: list, phases=range(30)) -> int:
     """How many of the throws at 1.0 s, 1.001 s ... go to the left, he facing right until then. `before`: the walk keys, (ms after the throw's key, role, down)."""
     n = 0
     for ms in phases:
-        w, t = (make or world)(fill=0), 1.0 + ms / 1000
+        w, t = world(fill=0), 1.0 + ms / 1000
         for at, role, down in sorted([*before, (0, "attack", True)], key=lambda k: (k[0], k[1] == "attack")):
             w.key(t + at / 1000, role, down)
         n += told(w, "cast")[0].facing == -1
@@ -968,12 +1008,9 @@ def thrown(before: list, phases=range(30), make=None) -> int:
 
 
 def test_a_walk_key_turns_us_at_the_games_step_and_a_throw_before_it_goes_the_old_way():
-    """A5: of the throws whose walk key was alone in force e ms before them e of 30 go the new way; the simulator of before turned him at the key."""
-    sys.path.append(str(REPO / "tools" / "sim"))
-    from old_rules import OldWorld
-    old = lambda **kw: OldWorld(Settings(HG2, Character("Neuralz"), **kw))                                                          # noqa: E731
+    """A5: of the throws whose walk key was alone in force e ms before them e of 30 go the new way."""
     assert [thrown([(-e, "left", True)]) for e in (0, 10, 20, 30, 45)] == [0, 10, 20, 30, 30]
-    assert thrown([(5, "left", True)]) == 0 and thrown([(-1, "left", True)], make=old) == 30
+    assert thrown([(5, "left", True)]) == 0
     walked = [(-400, "right", True)]
     assert [thrown([*walked, (-e, "right", False), (-60, "left", True)]) for e in (0, 10, 30)] == [0, 10, 30]                        # both down until e ms before: from the old one's release
     assert [thrown([*walked, (-100, "jump", True), (-both, "left", True)]) for both in (8, 30, 60)] == [0, 0, 0]                     # both down in the air
@@ -988,12 +1025,23 @@ def test_a_walk_key_turns_us_at_the_games_step_and_a_throw_before_it_goes_the_ol
     assert w.facing == -1
 
 
+def lip_hides(lip, xs, ys, x, y, mx, my, top) -> bool:
+    """THE LIP written out a second time: the way from `hand` over our feet to the middle of its body, looked at every 2 px over the ground of our floor."""
+    hand, theta, higher = lip
+    if np.interp(x, xs, ys) - my <= higher:
+        return False
+    k = np.arange(1, n := max(2, int(abs(mx - x) / 2.0))) / n
+    ground = np.interp(x + (mx - x) * k, xs, ys, left=np.nan, right=np.nan)
+    v = y - hand + (my + top / 2.0 - (y - hand)) * k - ground
+    v = v[~np.isnan(v)]
+    return bool(len(v) and v.max() > theta)
+
+
 def test_a_mob_up_a_slope_behind_its_edge_is_not_hit():
-    """THE LIP (PLAN-damage D-5) against today's simulator's, on many places of Perion Street Corner's long floor and of Ant Tunnel IV: the same answer for every mob."""
-    from arena_floors import Floors
+    """THE LIP (PLAN-damage D-5) against the same rule written out, on many places of Perion Street Corner's long floor and of Ant Tunnel IV: the same answer for every mob."""
     r, n = random.Random(5), [0, 0]
     for map_id in (PERION, ANT4):
-        w, f = world(map_id), Floors("Neuralz", map_id=map_id)
+        w = world(map_id)
         k = next(iter(w.kinds.values()))
         for _ in range(4000):
             node = w.start if map_id == PERION else r.choice(list(w.map.terrain.floors))
@@ -1003,29 +1051,28 @@ def test_a_mob_up_a_slope_behind_its_edge_is_not_hit():
             x, x2, up = r.uniform(floor.left, floor.right), r.uniform(floor.left, floor.right), r.choice((0.0, r.uniform(0, 70)))
             if abs(x - x2) > 400:
                 continue
-            w.node = f.node = node
+            w.node = node
             w.body.put(STAND, x, floor.y(x) - up, node=node)
-            f.body.put(STAND, x, floor.y(x) - up, node=node)
             m = W.Mob()
             m.kind, m.floor, m.lo, m.hi, m.x, m.since, m.v, m.until, m.phase, m.up = k, floor, floor.left, floor.right, x2, 0.0, 0.0, 1e9, W.WALK, 0.0
-            old = f._lip({"x": x2, "y": floor.y(x2), "body": k.box, "fly": False})
+            old = lip_hides(w.now.lip, floor.xs, floor.ys, x, floor.y(x) - up, x2, floor.y(x2), k.top)
             assert w._behind_lip(m, 0.0) == old
             n[old] += 1
     assert min(n) > 20
 
 
-def test_the_band_is_todays_simulators():
-    from arena_floors import Floors
-    r, f, n = random.Random(6), Floors("Neuralz", map_id=HG2), [0, 0]
-    band = f.reg["us.throw_band"]
-    me = f.sim.b
-    f._lip = lambda m: False
+def test_the_band_is_the_facts():
+    """F3, PLAN-utility "2b-0, measured": against the same rule written out. The band's height is taken at the farthest x the body reaches inside it."""
+    r, band, n = random.Random(6), world(HG2).now.band, [0, 0]
+    x0, x1, up, half, widen = band
     for _ in range(4000):
-        box = (r.uniform(-60, -10), r.uniform(-90, -20), r.uniform(10, 60))
-        m = {"state": "live", "x": me.x + r.uniform(-500, 500), "y": me.y + r.uniform(-160, 160), "body": box}
-        f.mobs, facing = [m], r.choice((-1, 1))
-        old = f._in_band(facing) is not None
-        assert R.in_band((m["x"] - me.x) * facing, box, m["y"] - me.y, facing, band) == old
+        left, top, right = box = (r.uniform(-60, -10), r.uniform(-90, -20), r.uniform(10, 60))
+        dx, feet, facing = r.uniform(-500, 500), r.uniform(-160, 160), r.choice((-1, 1))
+        d = dx * facing
+        lo, hi = (d + left, d + right) if facing > 0 else (d - right, d - left)
+        h = half + widen * (min(hi, x1) - x0)
+        old = not (hi < x0 or lo > x1) and feet + top <= -up + h and feet >= -up - h
+        assert R.in_band(d, box, feet, facing, band) == old
         n[old] += 1
     assert min(n) > 200
 
@@ -1176,7 +1223,7 @@ def test_a_potion_gives_its_points_half_a_second_later_up_to_the_most():
 
 
 def test_a_buff_holds_the_body_costs_its_mp_and_hp_and_makes_us_faster_until_it_is_over():
-    """tests/arena.py, A BUFF (`live_buffs`): what the prototype lacked."""
+    """What the prototype lacked."""
     w = world(LINE1, "Beeperz", fill=0)
     slow, swing, q = w.now.walk, w.now.swing, w.sheet.buffs["Haste"]
     w.key(1.0, "buff:Haste", True), w.key(1.05, "buff:Haste", False)

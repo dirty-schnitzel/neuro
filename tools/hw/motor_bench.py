@@ -249,7 +249,8 @@ def make_load(kind: str):
     import cv2
     import bench as perf
     import frames as rec
-    from neuro.nav.sim import SimDriver
+    sys.path.append(str(ROOT / "tests"))
+    from old_sim import SimDriver
     files = perf.fixture_frames()
     per, me, brain, _ = perf.build(perf.ANT4)
     shift = rec.xshift(Path(files[0]).parent)

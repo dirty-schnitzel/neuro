@@ -387,10 +387,10 @@ def test_a_child_that_fails_is_told_and_the_worker_builds_the_table_itself(monke
 # ---------------------------------------------------------------------------------------------------- every character
 def characters() -> dict:
     """V9's four, by the facts registry: Neuralz, JenkinsJob2, Beeperz with Haste and without, the final state."""
-    from arena import final_profile
     from neuro import profile
     from neuro.config import Config
     from neuro.nav.body import motion_of
+    from sim_bot import final_profile
     from neuro.track import facts as F
     out = {}
     for name, prof, active in (("Neuralz", profile.load("Neuralz"), ()), ("JenkinsJob2", profile.load("JenkinsJob2"), ()),

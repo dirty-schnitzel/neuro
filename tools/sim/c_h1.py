@@ -1,5 +1,5 @@
 """Simulator plan, measurement C: the bot's hunt 1 (20261224_092642_card_hunt_1, no kept replay) as a tape for c_windows.py, from its own ticks.jsonl (30 looks a second, the
-tracked mobs) and keys.jsonl. `python tools/sim/c_windows.py H1` uses it. The casts, targets, chains and kills by mv_s2_lib.build itself, given the hunt's own arrays
+tracked mobs) and keys.jsonl. The casts, targets, chains and kills by mv_s2_lib.build itself, given the hunt's own arrays
 (no floor changes, no other players); hits on us = falls of the HP number, 0.45 s before it (the number comes late); the delay key -> picture by nav/body.Delay's level jumps."""
 import bisect
 import json

@@ -1,5 +1,5 @@
 """brain/utility/safe.py (PLAN-utility B10, step 5): where a rest is safe, from a map's own floors, ropes, spawn points and mob
-bodies. On every map of the client with mobs its answer is the measured prototype's (tests/world/safe_places.json, made by
+bodies. On every map of the client with mobs its answer is the measured prototype's (tests/fixtures/safe_places.json, made by
 `tools/brain/rest_s_rule.py fixture`): that guards the code, not the rule. The rule's own rows are on small made-up maps."""
 import json
 from concurrent.futures import ProcessPoolExecutor
@@ -54,7 +54,7 @@ def of_map(map_id):
 
 
 def test_every_map_of_the_client_gives_the_measured_rules_places():
-    want = json.loads((ROOT / "tests" / "world" / "safe_places.json").read_text(encoding="utf-8"))
+    want = json.loads((ROOT / "tests" / "fixtures" / "safe_places.json").read_text(encoding="utf-8"))
     assert len(want) == 243
     with ProcessPoolExecutor(WORKERS) as pool:
         got = dict(pool.map(of_map, want, chunksize=16))

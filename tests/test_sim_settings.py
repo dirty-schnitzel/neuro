@@ -73,7 +73,7 @@ def test_a_kinds_factor_comes_on_top_of_every_mobs():
     assert f.of(14) == Factors(0.6, 3.0, 1.0, 1.0) and f.of(3) == Factors(speed=1.2)
 
 
-# ---- the rules against the registry and today's simulator --------------------------------------------------------------------
+# ---- the rules against the registry and their sources -------------------------------------------------------------------------
 def test_every_mobs_speed_is_the_registrys():
     """One rule written twice (rules.py imports nothing of ours): all of the client's kinds."""
     files = {int(p.parent.name): json.loads(p.read_text(encoding="utf-8")) for p in (ROOT / "mobs").glob("*/mob.json")}
@@ -84,8 +84,14 @@ def test_every_mobs_speed_is_the_registrys():
         assert R.mob_speed(m["info"], bool(m["frames"].get("fly"))) == pytest.approx(float(reg.get(f"mob.{k}.speed") or 60.0)), k
 
 
-def test_the_capacity_is_that_of_todays_simulator_on_every_map():
-    from arena_floors import capacity
+def test_the_capacity_is_the_guides_formula_on_every_map():
+    """docs/game_rules.md E2, written out a second time: the footholds without the walls; on the maps with a census 15, 16, 33, 16, 16."""
+    def capacity(m):
+        f = [v for v in (m["footholds"].values() if isinstance(m["footholds"], dict) else m["footholds"]) if v["x1"] != v["x2"]]
+        xs, ys = [v[k] for v in f for k in ("x1", "x2")], [v[k] for v in f for k in ("y1", "y2")]
+        w, h = max(800, max(xs) - min(xs) - 40), max(600, max(ys) - min(ys) + 330 - 450)
+        return max(1, min(40, math.floor(w * h * float(m.get("mobRate") or 1.0) / 128000 + 1e-6)))
+    assert [capacity(json.loads((ROOT / "maps" / str(i) / "map.json").read_text(encoding="utf-8"))) for i in (HG2, 10003061, 10005063, 10004040, 10003111)] == [15, 16, 33, 16, 16]
     n = 0
     for p in (ROOT / "maps").glob("*/map.json"):
         m = json.loads(p.read_text(encoding="utf-8"))
@@ -96,17 +102,10 @@ def test_the_capacity_is_that_of_todays_simulator_on_every_map():
     assert n > 200
 
 
-def test_the_numbers_are_todays_simulators():
-    import arena
-    import arena_floors as AF
-    sys.path.append(str(REPO / "tools" / "sim"))
-    import old_rules as OR
-    f = AF.Floors
-    assert (R.ROUND_S, R.ROUND_S - R.FULL_LOOK_S, R.ROUND_S + R.FIRST_LATE_S, R.BLOCK_PX) == pytest.approx((AF.ROUND_S, AF.FULL_S, arena.ROUND_S, AF.BLOCK))
-    assert (OR.COMES_SHARE, R.TOUCH_S) == (f.COMES, arena.TOUCH_S)
-    assert (R.KNOCK_S, R.HELD_S, OR.COME_S, R.BUFF_LAG_S) == (AF.KNOCK_S, AF.HELD_S, AF.COME_S, arena.BUFF_LAG)
-    assert (OR.OldWorld.GONE_S, OR.OldWorld.DEAD_LOOK_S) == (pytest.approx(0.6 + f.DEAD_LOOK_S), f.DEAD_LOOK_S)
-    assert json.loads((REPO / "neuro/sim/data/mob_legs.json").read_text(encoding="utf-8")) == AF._data("mob_legs")
+def test_the_rounds_and_the_blocks_numbers():
+    """As measured, each with its source beside it in rules.py. (A number that moves here moves in that file first.)"""
+    assert (R.ROUND_S, R.ROUND_S - R.FULL_LOOK_S, R.ROUND_S + R.FIRST_LATE_S, R.BLOCK_PX) == pytest.approx((7.083, 7.07, 7.1, 100.0))
+    assert (R.TOUCH_S, R.KNOCK_S, R.HELD_S, R.BUFF_LAG_S) == (1.5, 0.2, 0.62, (0.10, 0.29))
 
 
 def test_no_data_file_knows_a_character():
@@ -191,7 +190,7 @@ def test_a_layer_loads_only_the_layers_before_it_and_nothing_that_draws_or_press
     then = "from neuro.sim.settings import *; w = neuro.sim.world.World(Settings(10001011, Character('Neuralz'))); w.key(0.1, 'attack', True); w.run(2.0); w.state()" if layer == "world" else ""
     got = _loaded(layer, then)
     assert {m.split(".")[2] for m in got if m.startswith("neuro.sim.")} == ours
-    for bad in PICTURE + KEYS + ("neuro.brain.utility", "tests", "arena"):
+    for bad in PICTURE + KEYS + ("neuro.brain.utility", "tests", "sim_bot"):
         assert not [m for m in got if m == bad or m.startswith(bad + ".")], bad
     if layer in ("rules", "luck", "events", "settings"):
         assert not [m for m in got if m.startswith("neuro.") and not m.startswith("neuro.sim")]

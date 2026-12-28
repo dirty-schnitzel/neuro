@@ -510,16 +510,24 @@ def with_bodies(w, where, state="live"):
     return w
 
 
-def climb(where=lambda t: [], seed=0, state="live", secs=14.0, allowed=None, **cfg):
+def climb(where=lambda t: [], seed=0, state="live", secs=14.0, allowed=None, set_up=None, meddle=None, **cfg):
     """Up the 375 px rope of TALL and out onto its floor. -> (the world, [(t, how far our feet were under the top)] on the rope)."""
     w = with_bodies(World(TALL, seed=seed).put(1, 380), where, state).rest(0.2)
     keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, **cfg)      # (the worlds share their links)
     w.ways.waits.clear()
-    w.ways.hang = None
+    w.ways.forget()
     w.go(3, 700)
     w.m.allowed = allowed
+    if set_up is not None:
+        set_up(w.m)
     seen = []
-    w.meddle = lambda q: seen.append((q.b.mode, q.m.waiting)) if q.m is not None else None
+
+    def look(q):
+        if q.m is not None:
+            seen.append((q.b.mode, q.m.waiting))
+            if meddle is not None:
+                meddle(q)
+    w.meddle = look
     w.run(secs)
     w.ways.cfg = keep
     assert not any(waits for mode, waits in seen if mode != ROPE)       # (leaping off, the wait is over)
@@ -565,9 +573,9 @@ def test_the_body_is_judged_where_it_will_be_as_we_come_out():
     assert not still(climb(lambda t: [(500.0, 0.0)], rope_wait_px=0.0)[1])      # the switch
 
 
-def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():
+def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():       # (rope_through off; on: tests/test_utility_rope_end.py)
     for seed in range(3):
-        w, up = climb(lambda t: [(500.0, 0.0)], seed=seed, secs=20.0)       # it never leaves
+        w, up = climb(lambda t: [(500.0, 0.0)], seed=seed, secs=20.0, rope_through=False)       # it never leaves
         assert min(u for _, u in up) > 53.0
         kinds = [k["kind"] for k in w.moves]
         assert kinds.count("leap") >= 1 and all(k["ok"] for k in w.moves) and kinds.count("grab") >= 2, kinds
@@ -580,12 +588,12 @@ def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():
 def test_the_longest_wait_is_the_users_times_the_configs():
     def waited(cap):
         w, up = climb(lambda t: [(500.0, 0.0)], seed=1, secs=20.0, rope_cap=cap)
-        return next(float(x.split()[1]) for x in w.ways.waits if "leaped" in x)
+        return next(float(x.split()[1]) for x in w.ways.waits if "through" in x)
     assert waited(2.0) == pytest.approx(2.0 * waited(1.0), abs=0.15)
 
 
 def test_with_no_landing_allowed_it_stays():
-    w, up = climb(lambda t: [(500.0, 0.0)], secs=12.0, allowed=lambda node: node == 3)          # the marks: only the floor at the top
+    w, up = climb(lambda t: [(500.0, 0.0)], secs=12.0, allowed=lambda node: node == 3, rope_through=False)          # the marks: only the floor at the top
     assert [k["kind"] for k in w.moves] == ["grab"] and w.m.status == "run" and w.m.waiting
     assert len(still(up)) == 1 and w.b.mode == ROPE and not w.motor.held()
 
@@ -604,3 +612,16 @@ def test_the_stops_and_the_waits_are_the_users_own():
     t = Takes({"exit": own}, on(5))
     v = [t.exit() for _ in range(300)]
     assert min(u for u, _ in v) > 60 and np.std([u for u, _ in v]) > 10 and len({round(s, 4) for _, s in v}) > 200
+
+
+# ---- hung just under a rope's top: A FAULT OF THE BOT, to be mended by PLAN-movement ---------------------------------------
+@pytest.mark.xfail(strict=True, reason="PLAN-simulator step 11: the tracker calls it standing (config Track.stand_tol 3 px), the mover walks and nothing moves")
+@pytest.mark.parametrize("goal", [9, 14, 40])
+def test_hung_2_px_under_a_ropes_top_he_gets_off_it(goal):
+    """The way on is `goal` px along the floor. At 9 px the way is "done" and we still hang; at 14 and 40 the walk key is tapped for under 0.4 s each time, so the tracker's own "a walk key that moves
+    nothing = on the rope" (track/us.py STUCK_S) never comes, and the run ends there."""
+    w = World(LONG, seed=0, L=0.067, tracker=True)
+    w.put(-1, 302.3).rest(0.3)                                          # (the top: y 300)
+    assert w.b.mode == ROPE and w.s.place == "stand"
+    w.go(3, 500.0 + goal).run(12.0)
+    assert w.m.status == "done" and w.b.mode == STAND

@@ -20,6 +20,10 @@ live mob of our own floor has its body within config `step_near_px` of us (one t
 THE END (`late`): when a due buff's end has come the goal is URGENT: every due buff is offered whoever stands there, until
 they are cast. The tiers give an urgent goal the body at the active goal's next yield point, so a recast is never
 late by more than the cast in hand.
+BESIDE A MOB (PLAN-movement MV-4d; `beside`; config `buff_clear`): no buff is begun, late or not, while a live mob of our height can touch us before
+the casts are over: its body within config `touch_land_px` of us, or there by then as it walks now. A late one waits so for the style's longest
+lead at most, from the end of the first that ran out on (10 s: as long after the end as the user's earliest recast is before it); then it is
+urgent, whoever stands there. While it waits the shots go on, at the pace without it.
 THE URGE. The cast's time (its action + the hand's reaction) is owed whenever it is made, so the urge gives it back;
 on top comes the most a cast could earn on any mob we know (the largest EXP) and the largest margin of tier 1: inside
 its lull the buff goes before a walk to the next mob, at its end before any shot.
@@ -98,6 +102,16 @@ def lull(s, cfg) -> bool:
     return not bool((s.mob_ok & near & (s.mob_node == int(s.floor))).any())
 
 
+def beside(s, secs: float, near_px: float) -> bool:
+    """Can a live mob of our height touch us within `secs` s (the module's text)?"""
+    x = s.x if s.x_cast is None else s.x_cast
+    for j in s.level.tolist():
+        d = float(s.mob_x[j]) - x
+        if abs(d) - float(s.mob_half[j]) - max(0.0, -s.speed(j) if d > 0 else s.speed(j)) * secs <= near_px:
+            return True
+    return False
+
+
 class Buff(Goal):
     name = "buff"
 
@@ -114,6 +128,7 @@ class Buff(Goal):
         self.tries: dict = {}           # buff -> its casts running with no step
         self.wait: dict = {}            # buff -> not asked again before this
         self.quiet = False              # this tick is a lull
+        self.held = False               # ... due, but a mob is beside us: it waits
         self.events: list = []          # what happened, for the hunt's log (drained by it: Utility.events)
         self.set_profile(profile)
 
@@ -206,8 +221,15 @@ class Buff(Goal):
         return not b.hp or s.hp is None or not s.hp_max or (s.hp > b.hp and s.hp / s.hp_max >= self.cfg.hp_critical)
 
     # ---- the goal ------------------------------------------------------------------------------------------------
+    def _waits(self, s, due: list) -> bool:
+        """A mob is beside us, and we may still wait for it (the module's text, BESIDE A MOB)."""
+        ends = [self.until[b.name] for b in due if b.name in self.until]
+        if not self.cfg.buff_clear or self.late and s.now > min(ends, default=INF) + self.st["lead_s"][1]:
+            return False
+        return beside(s, s.late + self.react + sum(b.action_s for b in due), self.cfg.touch_land_px)
+
     def options(self, s) -> list:
-        self.quiet = False
+        self.quiet = self.held = False
         if not self.kept or s.buffs is None:    # (None: nobody tells us which buffs run)
             return []
         self._follow(s)
@@ -218,13 +240,16 @@ class Buff(Goal):
         self.quiet = lull(s, self.cfg)
         if not (self.quiet or self.late):
             return []
+        self.held = self._waits(s, [b for b in self.kept if b.name in self.due])
+        if self.held:
+            return []
         out = [b for b in self.kept if b.name in self.due and s.t >= self.wait.get(b.name, -INF) and self._affords(s, b)]
         rest = max(1.0 - self.st["first"], 1e-9)
         return [Option(b.name, 0.0, b.action_s + self.react, habit=rest if k else 1.0, data={"buff": b})
                 for k, b in enumerate(out)]
 
     def urge(self, s) -> tuple:
-        if self.on is not None or not self.due or not (self.quiet or self.late):
+        if self.on is not None or not self.due or self.held or not (self.quiet or self.late):
             return 0.0, False
         secs = max(b.action_s for b in self.kept) + self.react
         most = max((float(self.registry.get(f"mob.{int(k)}.exp") or 0.0) for k in set(s.mob_kind.tolist())), default=0.0)
@@ -252,4 +277,4 @@ class Buff(Goal):
         r = lambda v: None if v is None else round(v, 2)            # noqa: E731
         left = {b.name: r(self.until[b.name] - s.t) if b.name in self.until else None for b in self.kept}
         return {"left": left, "due": sorted(self.due), "lead": r(self.lead), "lull": self.quiet,
-                "state": "cast" if self.on is not None else "late" if self.late else "due" if self.due else "ok"}
+                "state": "cast" if self.on is not None else "beside a mob" if self.held else "late" if self.late else "due" if self.due else "ok"}

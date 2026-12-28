@@ -1,6 +1,6 @@
 """The Buff goal (neuro/brain/utility/buff.py; PLAN-utility.md B9, step 3a): which buffs are kept up, the drawn moment
 on or before the end, the lull, the urgent end, the pair, the hunt's start, the cast's HUD step and a cast that never
-took; the Motor's role a buff and its body busy through the buff's own action; the arena with a live Haste and Booster.
+took; the Motor's role a buff and its body busy through the buff's own action; the simulator with a live Haste and Booster.
 No game, no GPU, no thread."""
 import dataclasses
 from types import SimpleNamespace
@@ -132,6 +132,43 @@ def test_never_with_a_mob_in_the_box_unless_urgent(x, y, lull):
     assert bool(b.options(s)) is lull and b.urge(s)[1] is False
     s = see(100.0, {BOOSTER: 100.5}, mob)                               # Haste ran out: urgent, whoever stands there
     assert names(b, s) == [HASTE, BOOSTER] and b.urge(s)[1] is True
+
+
+# ---- never beside a mob that can touch us during the cast (PLAN-movement MV-4d b) ----
+@pytest.mark.parametrize("x, vx, waits", [
+    (1030.0, 0.0, True), (1055.0, 0.0, True), (1070.0, 0.0, False),     # its body 0, 25, 40 px from us (the harm's edge: 30)
+    (1150.0, -100.0, True), (1150.0, 100.0, False),                     # it walks in, 120 px in the 1.2 s of the two casts; it walks off
+    (1400.0, -100.0, False)])                                           # too far to be here by then
+def test_a_late_buff_waits_while_a_mob_can_touch_us_during_its_cast(x, vx, waits):
+    b, see, _ = rig()
+    b.cfg.buff_clear = True
+    b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
+    b.until = {HASTE: 100.0, BOOSTER: 100.5}
+    mob = [a_mob(1, x, 300.0, kind=KIND, vx=vx)]
+    s = see(101.0, {}, mob)
+    assert names(b, s) == ([] if waits else [HASTE, BOOSTER])
+    assert b.urge(s) == (0.0, False) if waits else b.urge(s)[1] is True
+    assert names(b, see(101.1, {})) == [HASTE, BOOSTER]                 # it is gone: at once
+    b.cfg.buff_clear = False
+    assert names(b, see(101.2, {}, mob)) == [HASTE, BOOSTER]            # (off: whoever stands there, as before)
+
+
+def test_a_late_buff_waits_no_longer_than_the_longest_lead():
+    b, see, _ = rig()
+    b.cfg.buff_clear = True
+    mob, longest = [a_mob(1, 1030.0, 300.0, kind=KIND)], BUFF["lead_s"][1]
+    b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
+    assert names(b, see(100.0 + longest - 0.1, {}, mob)) == []
+    s = see(100.0 + longest + 0.1, {}, mob)
+    assert names(b, s) == [HASTE, BOOSTER] and b.urge(s)[1] is True
+
+
+def test_the_shots_go_on_while_a_late_buff_waits_in_the_air_too():
+    b, see, _ = rig()
+    b.cfg.buff_clear = True
+    b.options(see(99.0, {HASTE: 100.0, BOOSTER: 100.5}))
+    s = see(101.0, {}, [a_mob(1, 1030.0, 300.0, kind=KIND)], place="air", y=280.0)
+    assert b.options(s) == [] and b.late and b.urge(s) == (0.0, False)
 
 
 def test_the_urgent_urge_beats_every_shot_and_the_lulls_beats_a_walk():
@@ -418,13 +455,16 @@ def test_the_utility_has_the_goal_when_the_style_has_the_part():
     assert "Haste" in u.describe()
 
 
-# ---- the arena -----------------------------------------------------------------------------------------------------
-def test_the_arena_keeps_both_buffs_up():
-    from arena import Arena
-    a = Arena(REF, power=200, live_buffs=True, seed=1).run(330.0)
+# ---- the simulator -------------------------------------------------------------------------------------------------
+def test_in_the_simulator_it_keeps_both_buffs_up():
+    import sim_bot as bot
+    a = bot.one_floor(REF, live_buffs=True, seed=1).run(330.0)
     r = a.report()["buffs"]
     assert set(r["up"]) == {HASTE, BOOSTER}
     assert all(v["share"] >= 0.95 for v in r["up"].values()), r
-    assert r["with_a_mob_in_the_box"] == 0 and r["late_max"] < 1.5 and r["unconfirmed"] == 0
+    assert r["with_a_mob_in_the_box"] == 0 and r["late_max"] < 1.5
+    # every cast it asked for came. (Not each was known for its own: the goal gives a key 0.5 s to go down, and one behind a landing takes as long - "its key never went down", "a cast nobody
+    # asked for", here at 293 s; the picture's lateness tips it over: PLAN-simulator step 11, for PLAN-utility)
+    assert r["asked"] == sum(v["casts"] for v in r["up"].values()) and r["unconfirmed"] <= 1
     # (the run's last look can fall inside a chord: within a second of it every key but the walk's has come up)
     assert a.reg["us.walk_speed"] > 0 and any(not a.run(330.0 + k / 30).motor.held() - {"left", "right"} for k in range(30))

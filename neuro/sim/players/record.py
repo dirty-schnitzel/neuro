@@ -1,10 +1,10 @@
 """WHAT THE BRAIN DID IN A RUN, written down beside it: the numbers its gates are judged on (`floors`, `report`), its log's lines, and a hunt's record (`film`). Everything is made from the
 world's events, the brain's own log and the keys as sent; nothing here is read by the brain or the world. Kills, casts, touches and hits are measures.py's counts, the figures of any player.
 NOT ITS DEFINITION, and left as its users read it: `grounds` (a kill counts for the ground of the last cast at the mob, there for the one that killed it); `buffs` (as the bot believes them to
-run, there as they did); `air` = that file's "casts that hit nothing".
+run, there as they did); `air` (below).
 
 `floors()`  a hunt on a whole map (PLAN-movement's gate): kills by the ground thrown from, stuck, the ways taken and failed, off the marks and home again, a choice of an unmarked place
-`report()`  the rhythm and what Combat promises (PLAN-utility's gate), word for word tests/arena.py's:
+`report()`  the rhythm and what Combat promises (PLAN-utility's gate):
   rhythm     the cast -> cast gaps of a run (between the swing + 0.07 s and the swing + 0.33 s), by the second shot's kind, against the rule's cycle with the style's own gaps for that
              kind (OurFacts.cycle: the later of the swing's end and the landing + the gap)
   jumps      `early`: a gesture's own first jump key-down that found the body in a swing or in the air by more than the Motor can know - but for the ones in a hit's flight (`knocked`)
@@ -12,8 +12,9 @@ run, there as they did); `air` = that file's "casts that hit nothing".
   dead       THE DEAD ZONE: the seconds we stood with the body free, no walk key asked down, no shot on offer and a mob on our floor within DEAD_PX of us
   steps      the steps away and the jumps over a mob: how far, how long held, how many begun in a swing, the forecast's clearing, the ones with a touch before the next cast
   buffs      (options.buffs) each buff's share of the run and its longest gap, the leads before its end, the casts asked for with a mob in the box
-  falls      the landings off the floors we hunt on, a hit's flights apart; `fell`: the run ended out of the map. (A rope caught is no landing here; tests/arena.py counts it as one)
-  air        the casts that found no mob, as a share of the casts
+  falls      the landings off the floors we hunt on, a hit's flights apart; `fell`: the run ended out of the map. (A rope caught is no landing)
+  air        the casts with no mob in the star's band where the game took the key, as a share of the casts. One that a star in the air will kill and that still stands is a mob here
+             (the user, 2026-12-28), though the star passes it over: `passed`, so many casts; measures.py's "casts that hit nothing" has them
   back       the backward jump-shots and where they landed
   approach   the walks up to a mob: let go for nothing (`to_wait`), swapped for the other side (`sides`), its key's holds and why the short ones were let go (`_ending`)
 `film`      set to a list before the run: a row a look as card/hunt.py writes ticks.jsonl; `exp_steps`: when the EXP number changes on a recording after the killing key, by how much"""
@@ -119,7 +120,7 @@ class Record:
             self.casts[self._numbers[e.cast]]["target"] = e.mob
         elif what == "kill":
             self.kills += 1
-            c = next(c for c in reversed(self.casts) if c["target"] == e.mob)                      # (the last one at it, as tests/arena_floors.py has it: one more may be in the air)
+            c = next(c for c in reversed(self.casts) if c["target"] == e.mob)                      # (the last one at it: one more may be in the air)
             self.by_ground[c["ground"]] += 1
             self.exp_steps.append((c["t"] + self.exp_luck.choice(EXP_AFTER_KEY), e.exp))
         elif what == "touch":
@@ -127,6 +128,10 @@ class Record:
             self.hits_taken += e.hit
         elif what == "landing" and e.node is not None:
             self._landed = e.t
+            if e.t >= self.w.swing_until:       # (free now: a cast may follow before the next look)
+                for rec in self._early:
+                    rec["by"] = max(0.0, e.t - rec["t"])
+                self._early = []
             self.landings.append({"t": e.t, "x": round(e.x, 1), "what": "hit" if e.after == "thrown" else self._jump_what, "floor": w.home(e.node)})
         elif what == "death" and self.died is None:
             self.died = round(e.t, 2)
@@ -280,14 +285,14 @@ class Record:
     def report(self, seconds: float) -> dict:
         p, c, f = self.p, self.b.combat, self.b.situation.f
         casts, m = self.casts, counted(self.w.events)
-        n, air = max(m.casts, 1), m.dry
+        n, air = max(m.casts, 1), m.dry - len(self.w.passed)
         rhythm = self._rhythm(f, c.gaps(f))
         kinds = Counter(("hold" if x["held"] else "backward jump-shot" if x["what"] == "back_shot" else "ground shot" if x["what"] != "jump_shot" else
                          "moving jump-shot" if x["moving"] else "jump-shot in place") for x in casts)
         backs = [x for x in casts if x["what"] == "back_shot" and not x["held"]]
         ms, dead = sorted(self.b.ms), [round(x, 2) for x in self.dead if x]
         return {"seconds": round(seconds, 1), "casts": m.casts, "kinds": dict(kinds), "rhythm": rhythm, "jumps": self._jumps(),
-                "air": {"n": air, "share": round(air / n, 4), "habit": p.style.combat["air_share"]}, "wrong_way": sum(1 for x in casts if x["belief"] != x["facing"]),
+                "air": {"n": air, "share": round(air / n, 4), "habit": p.style.combat["air_share"], "passed": len(self.w.passed)}, "wrong_way": sum(1 for x in casts if x["belief"] != x["facing"]),
                 "back": {"n": len(backs), "share": round(len(backs) / n, 4), "wrong_way": sum(1 for x in backs if x["belief"] != x["facing"]),
                          "landings": sum(1 for x in self.landings if x["what"] == "back_shot"), "off_floor": sum(1 for x in self.landings if x["what"] == "back_shot" and not x["floor"]),
                          "landings_off": sum(1 for x in self.landings if not x["floor"])},

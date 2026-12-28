@@ -195,6 +195,8 @@ def test_the_fingerprint_is_the_engines_and_not_the_exams(monkeypatch, tmp_path)
     assert more("neuro/sim/exam.py") == more("neuro/sim/app/menu.py") == more("neuro/sim/players/tape.py") == was
     a = more("neuro/sim/rules.py")
     assert a != was and more("profiles/Neuralz.toml") not in (a, was)
+    b = more("neuro/sim/measures.py")                                           # (a kept forecast holds the figures too: read by another definition it is another)
+    assert b not in (a, was) and more("neuro/sim/hunt.py") not in (a, b, was)
 
 
 # ---- the forecast first, then the hunt --------------------------------------------------------------------------------------

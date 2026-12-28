@@ -32,7 +32,8 @@ def main():
     a = ap.parse_args()
     import frames as rec
     import run as replay
-    from neuro.nav.sim import SimDriver
+    sys.path.append(str(Path(__file__).resolve().parents[3] / "tests"))
+    from old_sim import SimDriver
     from neuro.procperf import prefer_performance
     print(prefer_performance())
     tag = None if a.self_tag is None else np.load(a.self_tag)

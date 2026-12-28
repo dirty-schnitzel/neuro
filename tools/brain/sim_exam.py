@@ -1,5 +1,5 @@
-"""THE SIMULATOR'S EXAM (PLAN-movement, the amendment, section 4): ten measures of a hunt by ONE set of definitions for a simulated run (tests/
-arena_floors.py), a real hunt and a recording of the user - and the verdict on a real hunt beside its forecast (sim_forecast.py).
+"""THE SIMULATOR'S EXAM (PLAN-movement, the amendment, section 4): ten measures of a hunt by ONE set of definitions for a simulated run
+(neuro/sim), a real hunt and a recording of the user - and the verdict on a real hunt beside its forecast (sim_forecast.py).
 
     python tools/brain/sim_exam.py read HUNT_FOLDER [--off HUNT_FOLDER] [--forecast NAME]     a real hunt beside NAME_roam.jsonl / NAME_off.jsonl
     python tools/brain/sim_exam.py user [N5]            the user's column
@@ -53,7 +53,7 @@ ROWS = ("the most failures of one link", "links that failed twice", "longest sta
 
 # ---------------------------------------------------------------------------------------------------- a run as a hunt's folder
 def write(w, folder: Path) -> Path:
-    """A finished run of the arena with several floors (its `film` was on) as a hunt's folder."""
+    """A finished run of the simulator (neuro/sim/run.py; its `film` was on) as a hunt's folder."""
     steps, exp, k, name = sorted(w.exp_steps), 0, 0, {"attack": "space", "jump": "shift"}
     folder.mkdir(parents=True, exist_ok=True)
     with open(folder / "ticks.jsonl", "w", encoding="utf-8") as f:
@@ -138,7 +138,7 @@ def visits(t, place, node, P, long=False) -> list:
             seq.append([k, t[i], t[i]])
     out = []
     for k, a, b in seq:
-        if b - a < 0.15 or long and P.grounds[k].length < LONG:
+        if b - a < 0.15 - 1e-9 or long and P.grounds[k].length < LONG:
             continue
         if out and out[-1][0] == k:
             out[-1][2] = b
@@ -304,7 +304,7 @@ def hunt(folder, reach: float = 250.0) -> dict:
 
 
 def simulated(w, keep: Path | None = None) -> dict:
-    """A finished run of the arena read as a hunt's folder; `keep`: zipped there (sim_clocks.py, `again`)."""
+    """A finished run of the simulator read as a hunt's folder; `keep`: zipped there (sim_clocks.py, `again`)."""
     d = Path(tempfile.mkdtemp(prefix="simulated_"))
     try:
         write(w, d / "hunt")

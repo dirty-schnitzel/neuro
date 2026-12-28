@@ -400,8 +400,8 @@ class Sheet:
                                           R.weakens(float(q.get("PDDamage") or 0), under), R.touch_chance(float(q.get("acc") or 0), s.evasion, above), float(q.get("PADamage") or 1))
         return self._against[kind]
 
-    def mob_hp(self, kind: int, hp_x: float = 1.0, luck=None) -> int:
-        """A new mob's HP. `hp_x`: the settings' factor; `luck`: gives a stream of its own to who draws it (tools/sim/old_rules.py)."""
+    def mob_hp(self, kind: int, hp_x: float = 1.0) -> int:
+        """A new mob's HP. `hp_x`: the settings' factor."""
         return max(1, round(self.against(kind).hp * hp_x))
 
     def blows(self, kind: int, star: Star, r: random.Random) -> tuple:

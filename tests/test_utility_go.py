@@ -1,6 +1,6 @@
 """`go` and `linger` in the Combat goal (PLAN-movement V5-V7, step MV-1): when a place is gone to, when it is left for a
 shot, the marks as a fence, staying; and the Door's part. The place itself: tests/test_utility_where.py; the way:
-tests/test_utility_mover.py; the whole in a closed loop: tests/test_arena_floors.py."""
+tests/test_utility_mover.py; the whole in a closed loop: tests/test_sim_brain.py."""
 from types import SimpleNamespace
 
 import numpy as np
@@ -525,7 +525,7 @@ def test_a_link_that_failed_is_told_and_counted():
 def test_a_pause_forgets_the_wait_under_a_ropes_top():
     r = Rig()
     r.tick(3, 100)
-    r.w.ways.hang = {"rope": -1, "on": True}
+    r.w.ways.hang = {"rope": -1, "on": True, "through": False}
     r.c.reset()
     assert r.w.ways.hang is None
 

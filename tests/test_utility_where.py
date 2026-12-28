@@ -556,7 +556,7 @@ CHARACTERS = {"Neuralz": ("Neuralz", ()), "JJ2": ("recorded/JenkinsJob2-2026-12-
 @pytest.mark.parametrize("who", CHARACTERS)
 def test_the_choice_is_the_same_for_every_character_in_a_world_of_its_own_units(who):
     """x in units of the reach, the walk in seconds: the same places are chosen in the same order."""
-    from arena import final_profile
+    from sim_bot import final_profile
     name, active = CHARACTERS[who]
     reg = F.base(Config())
     F.add_profile(reg, final_profile() if name == "final" else profile.load(name), active=active)

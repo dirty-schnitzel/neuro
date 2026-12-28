@@ -216,10 +216,10 @@ class Ours(Body):
 
 # ---- the world --------------------------------------------------------------------------------------------------------------
 class World:
-    FADES_S, UNDER_PX, KEY_STEP_S, DROP_LATE_S, BODY = R.FADES_S, R.UNDER_PX, R.KEY_STEP_S, R.DROP_LATE_S, Ours             # (tools/sim/old_rules.py has its own)
+    FADES_S, UNDER_PX, KEY_STEP_S, DROP_LATE_S, BODY = R.FADES_S, R.UNDER_PX, R.KEY_STEP_S, R.DROP_LATE_S, Ours             # (a tape of recorded keys, players/tape.py, has its own step)
 
     def __init__(self, settings: Settings, luck=Luck, sheet: Sheet | None = None):
-        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (tools/sim/old_rules.py), instead of the settings'."""
+        """`luck`: what makes the streams of a seed (luck.Luck, or a stand-in with its `of`). `sheet`: the character ready made (players/tape.py, exam.py), instead of the settings'."""
         s, c = settings, settings.character
         self.settings, self._make_luck, self.step = s, luck, s.step
         self.map = m = map_of(s.map)
@@ -261,7 +261,7 @@ class World:
         x = (f.left + f.right) / 2
         b.put(STAND, x, f.y(x), node=self.start)
         self._copy, self._flight = None, ""
-        self.node, self.down, self._walk_last, self.facing = self.start, set(), None, 1
+        self.node, self.down, self.facing = self.start, set(), 1
         self.action, self.action_from, self.swing_until, self._takeoff_at, self._jumps_at = "", -INF, -INF, -INF, -INF
         self.hp_max, self.mp_max, self.exp = self.sheet.hp, self.sheet.mp, 0
         self.hp, self.mp, self.potions = self.hp_max, self.mp_max, {role: q.many for role, q in self.sheet.potions.items()}
@@ -269,6 +269,7 @@ class World:
         self.stack, self.thrown = 0, 0                  # which stack of stars, and how many of it are gone
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
+        self.passed: list = []                          # the casts that found nobody but a mob the stars in the air will kill
         self.mobs: dict = {}
         self.live, self._next_id, self._casts = 0, 1, 0
         self._comers, self._come_at, self._ours = [], 0.0, self.start           # the mobs that follow us, when the first of them has to look for us, and the floor we stood on when they did
@@ -387,9 +388,7 @@ class World:
         self.down.add(role)
         self._mark(t)
         use = role.split(":")[0]
-        if role in ("left", "right"):
-            self._walk_last = role                      # (tools/sim/old_rules.py asks for it)
-        elif role == "jump":
+        if role == "jump":
             if self._free(t) or self.body.mode == ROPE:
                 self._takeoff_at = works
                 self._jumps_at = -INF if "down" in self.down else works        # (a drop with a throw behind its key: not seen, the throw holds him)
@@ -567,6 +566,9 @@ class World:
         leaves, lands = self._flies(t, key_t, far, swing)
         self._hands.append((leaves, cast, facing, best and best.id, far, lands, star.id))
         if best is None:
+            if any(m.phase != DYING and self._doomed(m) and R.in_band((self.x(m, t) - b.x) * facing, self._body(m, t), self.y(m, t) - b.y, facing, self.now.band) and not self._behind_lip(m, t)
+                   and not self._behind_floor(m, t, self.y(m, t) + self._body(m, t)[1]) for m in self.mobs.values()):
+                self.passed.append(cast)
             return
         self.events.append(E.Target(t, cast, best.id, far, lands))
         self._later(lands[0], self._star, best, cast, star, lands, self._due(best, star, lands), 1)
@@ -870,7 +872,7 @@ class World:
         m, k = Mob(), self.kinds[kind]
         m.id, m.kind, m.node, m.floor = self._next_id, k, node, self.map.terrain.floors[node]
         m.walks, m.hopping, m.stars, m.comes = (self.luck.of("mob", m.id, what) for what in ("walk", "hop", "star", "come"))
-        m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x, functools.partial(self.luck.of, "mob", m.id, "casts"))
+        m.hp = m.hp_max = m.was = self.sheet.mob_hp(kind, k.hp_x)
         m.struck = m.by = m.due = 0
         m.thrown, m.spared, m.tells = False, INF, []
         m.ends, m.wide = None, False

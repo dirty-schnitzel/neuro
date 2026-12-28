@@ -58,7 +58,7 @@ def char_facts(name):
     """walk, jump speed, climb of: "none" / "haste" (Beeperz), "final" (Speed 140, Jump 120)"""
     from neuro.track import facts as reg
     if name == "final":
-        from arena import final_profile
+        from sim_bot import final_profile
         f = reg.base()
         reg.add_profile(f, final_profile(), active=("Haste", "Claw Booster"))
     else:

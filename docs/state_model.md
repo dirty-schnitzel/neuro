@@ -265,7 +265,7 @@ source, since when`, read by everything. "File" = `assets/mcw` built from the cl
 | **A mob kind:** speed, can jump, can fly, HP, level, EXP, touch damage, knockback threshold, body box per pose, animation lengths | `mob.json` (file), read in four places | the same file, one reader; the top speed checked against what the tracker measures |
 | its look-alike poses (one picture, two feet points) | not known | computed from the file: 41 of 128 kinds |
 | **The map:** bounds, spawn points, portals, town, the cloud flag | `map.json` (file) | the graph (section 1) |
-| **The game:** gravity, fall cap, drag | `Physics.img` numbers in `nav/sim.py`, `brain/moves.py`, config | one place, source `Physics.img` |
+| **The game:** gravity, fall cap, drag | `Physics.img` numbers in `brain/moves.py`, config (`Body`, `Nav`) | one place, source `Physics.img` |
 | a drop's life 120-130 s, the bob, a new mob's 0.32 s fade-in, a body's `die1` length | `docs/game_rules.md`, PLAN-loot.md | facts with those sources |
 
 ---

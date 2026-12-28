@@ -45,7 +45,7 @@ def main(s, mode, marks=None):
         RW = PL.where()
     else:
         import replay_where as RW
-    from where_arena import calm
+    from replay_where import calm
     calm()
     if mode != "today":
         base, _, stay = mode.partition("+")

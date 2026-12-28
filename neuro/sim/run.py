@@ -10,7 +10,7 @@ Many runs, and two settings compared: experiment.py (python -m neuro sim run | c
 THE FOLDER, a live hunt's (ticks.jsonl, keys.jsonl, log.txt) and what no hunt has: settings.json, the whole run; events.jsonl, everything the world told; looks.jsonl (measures.Track's,
 when it was watched); and MARK, which says that all of it is simulated, and holds the run's digest. The log's first line says it too. tools/data/corpus.py refuses such a folder: nothing simulated is ever filed as a recording.
 
-WHAT IS READ OF A RUN goes by the names tests/arena_floors.py gave it (PLAN-simulator step 11 brings its users here): kills, casts, touches, hits_taken, sent, landings, exp_steps, film,
+WHAT IS READ OF A RUN: kills, casts, touches, hits_taken, sent, landings, exp_steps, film,
 lines, events_log, stop, fell, died, late_stop, seconds, mobs, body, graph, reg, brain, motor, cfg, cap, hp, mp, wt, node, picture, let_go."""
 import functools
 import hashlib
@@ -53,7 +53,7 @@ def player_of(eye: Eye, settings: Settings, record=None):
 
 class Run:
     def __init__(self, settings: Settings, world: World | None = None):
-        """`world`: one of those settings ready made (tools/sim/old_rules.py), instead of the engine's own."""
+        """`world`: one of those settings ready made (a tool's or a test's own class of world), instead of the engine's."""
         from .players.record import Record
         self.settings = settings
         self.world = world or World(settings)

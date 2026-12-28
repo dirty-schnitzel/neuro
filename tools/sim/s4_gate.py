@@ -3,21 +3,16 @@
     python tools/sim/s4_gate.py data              the recordings' numbers -> neuro/sim/data/sim_seen.json (counts only: 7,180 stars, the casts a kill, 1,371 touches; no picture)
     python tools/sim/s4_gate.py a                 gate (a): the mean hit, the criticals' share, the casts a kill, each recording with the client's numbers of its day
     python tools/sim/s4_gate.py b                 gate (b): what mobs do to us, HP and MP
-    python tools/sim/s4_gate.py runs CELL WHAT [--seeds 24] [--seconds 600] [--procs 1]      gate (c): the bot's runs -> s4/CELL_WHAT.jsonl
-          WHAT: old (the engine with the rules it had: old_rules.py), damage (the stars calculated, the touches as they were), touches (the other way), new (both)
-    python tools/sim/s4_gate.py c                 ... their table: kills and EXP an hour, touches a kill, casts a kill
-    python tools/sim/s4_gate.py speed             the speed gate, both engines turn about, three times a cell -> s4/speed.jsonl
+    python tools/sim/s4_gate.py speed             the speed, three times a cell -> s4/speed.jsonl
 
 WHAT THE NUMBERS REST ON. Nothing is fitted: the formulas are meowdb's, the points and the gear the user's, the items' numbers the client's. Two things WERE chosen on these recordings:
 which whole number the game shows (the nearest: n_round.py), and that Claw Mastery's `x` counts as Attack Power (n_check.py). The stars were named by the likelihood first, by the user after."""
 import argparse
 import csv
 import json
-import math
 import pickle
 import subprocess
 import sys
-import time
 from collections import Counter
 from pathlib import Path
 
@@ -33,7 +28,6 @@ from neuro.sim.sheet import DATA  # noqa: E402
 PLAN = Path(r"F:\dev\maple-corpus\work\simulator-plan")
 OUT, SEEN = PLAN / "s4", DATA / "sim_seen.json"
 BEFORE_THE_PATCH = ("M1", "M2", "M3")
-CELLS, WHATS = ("HHG2", "L1", "AT4"), ("old", "damage", "touches", "new")
 
 
 # ---- the recordings' numbers ------------------------------------------------------------------------------------------------
@@ -106,66 +100,6 @@ def print_b(a) -> None:
     (OUT / "b.json").write_text(json.dumps(g, indent=1), encoding="utf-8")
 
 
-# ---- (c) --------------------------------------------------------------------------------------------------------------------
-def one(cell: str, what: str, seed: int, seconds: float) -> dict:
-    import b_speed as SP
-    r = SP.make(cell, seed, what)
-    r.run(seconds)
-    w = Counter((e.what, getattr(e, "critical", False)) for e in r.world.events)
-    row = {"seed": seed, "seconds": r.seconds, "kills": r.kills, "exp": r.world.exp, "casts": len(r.casts), "targets": sum(c["target"] is not None for c in r.casts), "touches": len(r.touches),
-           "hits": r.hits_taken, "lost": sum(e.lost for e in r.world.events if e.what == "touch"), "stop": r.stop, "died": r.died, "criticals": w["star", True],
-           "casts a kill": float(np.mean([e.casts for e in r.world.events if e.what == "kill"])), "drunk": w["drink", False]}
-    r.close()
-    return row
-
-
-def rows(cell: str, what: str) -> dict:
-    p = OUT / f"{cell}_{what}.jsonl"
-    return {r["seed"]: r for r in map(json.loads, p.read_text(encoding="utf-8").splitlines())} if p.exists() else {}
-
-
-def runs(a) -> None:
-    cell, what = a.args
-    todo = [s for s in range(1, a.seeds + 1) if s not in rows(cell, what)]
-    if a.worker is None:
-        t = time.time()
-        P = [subprocess.Popen([sys.executable, __file__, "runs", cell, what, "--seeds", str(a.seeds), "--seconds", str(a.seconds), "--worker", str(i), str(a.procs)]) for i in range(min(a.procs, len(todo)))]
-        if any([p.wait() for p in P]):
-            sys.exit("a worker failed")
-        print(cell, what, len(rows(cell, what)), "rows,", round(time.time() - t), "s", flush=True)
-        return
-    from s3_gate import Free
-    from w_tapes import idle
-    idle()
-    wait = Free()
-    for seed in todo[a.worker[0]::a.worker[1]]:
-        wait()
-        with open(OUT / f"{cell}_{what}.jsonl", "a", encoding="utf-8") as f:
-            f.write(json.dumps(one(cell, what, seed, a.seconds), default=float) + "\n")
-
-
-def table(a) -> None:
-    per = {"kills an hour": lambda r: r["kills"] / r["seconds"] * 3600, "EXP an hour": lambda r: r["exp"] / r["seconds"] * 3600, "touches a kill": lambda r: r["touches"] / max(1, r["kills"]),
-           "hits a kill": lambda r: r["hits"] / max(1, r["kills"]), "casts a kill": lambda r: r["casts"] / max(1, r["kills"]), "hitting casts a kill": lambda r: r["casts a kill"],
-           "HP lost a minute": lambda r: r["lost"] / r["seconds"] * 60}
-    out = {}
-    for cell in CELLS:
-        sets = {w: [r for _, r in sorted(rows(cell, w).items())] for w in WHATS}
-        if not sets["old"]:
-            continue
-        print(f"{cell}: runs {[len(v) for v in sets.values()]} of {sets['old'][0]['seconds']:g} s; mean (sd over the runs) [min-max], against the old rules")
-        for k, f in per.items():
-            v = {w: np.array([f(r) for r in q], float) for w, q in sets.items() if q}
-            text = []
-            for w, x in v.items():
-                d, se = x.mean() - v["old"].mean(), math.sqrt(x.var(ddof=1) / len(x) + v["old"].var(ddof=1) / len(v["old"]))
-                out[f"{cell} {w} {k}"] = [float(x.mean()), float(x.std(ddof=1)), float(x.min()), float(x.max()), len(x), float(d), se]
-                text.append(f"{w} {x.mean():.6g} ({x.std(ddof=1):.3g}) [{x.min():.4g}-{x.max():.4g}]" + ("" if w == "old" else f" {100 * d / v['old'].mean():+.1f} % +- {100 * se / v['old'].mean():.1f}"))
-            print(f"   {k:21s} " + " | ".join(text))
-        print("   stops", {w: Counter(r["stop"] for r in q if r["stop"]) for w, q in sets.items()}, "died", {w: sum(r["died"] is not None for r in q) for w, q in sets.items()})
-    (OUT / "c.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-
-
 def speed(a) -> None:
     import s3_gate
     s3_gate.OUT = OUT
@@ -174,14 +108,9 @@ def speed(a) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("what", choices=("data", "a", "b", "runs", "c", "speed"))
-    p.add_argument("args", nargs="*")
-    p.add_argument("--seeds", type=int, default=24)
-    p.add_argument("--seconds", type=float, default=600.0)
-    p.add_argument("--procs", type=int, default=1)
-    p.add_argument("--worker", type=int, nargs=2)
+    p.add_argument("what", choices=("data", "a", "b", "speed"))
     a = p.parse_args()
-    {"data": data, "a": print_a, "b": print_b, "runs": runs, "c": table, "speed": speed}[a.what](a)
+    {"data": data, "a": print_a, "b": print_b, "speed": speed}[a.what](a)
 
 
 if __name__ == "__main__":

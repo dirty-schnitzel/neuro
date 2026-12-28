@@ -4,8 +4,7 @@ No game, no GPU; idle priority, at most two workers beside a live program (looke
     python tools/sim/s7d_runs.py run HUNT VARIANT[,VARIANT ...] FROM TO [--seconds 600] [--workers 2]      -> s7d/runs/HUNT_VARIANT_SEED.pkl.z: the bot's looks, the world's truth, its events
     python tools/sim/s7d_runs.py table HUNT BASE VARIANT ...        a minute of play: kills, touches, hits, landings beside a survivor; each variant less BASE, seed by seed
     python tools/sim/s7d_runs.py where HUNT VARIANT ...             the touches by situation, by the review's own classes (swamp_hits/klass.py)
-VARIANTS  new: the engine as it is; old: the rules before 7d (away from the mob's middle; a floor's end is an end); side: only the throw's side; joint: only the joints; seen: the changes of the rules, with every
-          mob told, always (look.py SEES_ALL; when its table was made that was Covers alone); covers, bare: look.py's Covers on (as it is since 7e), off; still: every mob told as standing, as before part F (a process of its own: one variant a call)
+VARIANTS  new: the engine as it is; old: the rules before 7d (away from the mob's middle; a floor's end is an end); side: only the throw's side; joint: only the joints; covers, bare: look.py's Covers on (as it is since 7e), off; still: every mob told as standing, as before part F (a process of its own: one variant a call)
 A LANDING BESIDE A SURVIVOR: our feet come down with the body of a mob that lives, and that our stars will not kill, within 30 px of us sideways and its feet within 40 px of ours."""
 import argparse
 import json
@@ -48,8 +47,6 @@ def world_of(variant: str, s):
         Its._joints = lambda self: {}
     if variant in ("covers", "bare"):
         Its.COVERS = variant == "covers"
-    if variant == "seen":
-        Its.SEES_ALL = True
     if variant == "still":
         from neuro.sim import look
         look.Walked.tell = lambda self, mobs, t: mobs

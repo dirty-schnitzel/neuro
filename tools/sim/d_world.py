@@ -8,7 +8,7 @@ ADDED, each with its source
   hops        a kind with a `jump` picture: on 25 % of its decisions after a walk, 78 px high, 0.56 s, at its walking speed; hit in the air it hangs there while it is held, then falls;
               killed in the air it stays there (seen on K1, casts 0 and 131)
   the punch   a cast from the ground with a live mob's middle -11..87 px in front and its body at our height: no star, no MP, one number 0.36 s after the key (F3)
-  buffs       track/facts.Buffs, as tests/arena.py does it: the action holds the body, the MP / HP step 0.10-0.29 s after the key; cooldowns from the client; Recovery's HP in six steps
+  buffs       track/facts.Buffs, as the simulator of before did it: the action holds the body, the MP / HP step 0.10-0.29 s after the key; cooldowns from the client; Recovery's HP in six steps
   the plain throw   role `basic`: one star, no MP
   HP and MP   the recordings' own maxima; the potions' amounts seen on them; at HP 0 he lies dead 5 s and is put back on the start floor with everything full
 MADE UP: the punch's damage (0.5 of a star), the plain throw's (0.6 of a star), a hit on us (w_world's 1.15 x PADamage), death's 5 s.

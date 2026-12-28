@@ -651,10 +651,11 @@ class Motor:
                 if step and not is_down:
                     wup = not moving
                     span = getattr(intent, "lead", None) if wup or isinstance(intent, G.Jump) else None
-                    if "lead" not in d or ("wup" in d) != wup or (span and not span[0] <= d["lead"] <= span[1]):
+                    within = None if not span else {"lead": span[:2], **({"wup": span[2:]} if wup and len(span) == 4 else {})}
+                    if "lead" not in d or ("wup" in d) != wup or (within and not all(a <= d[k] <= b for k, (a, b) in within.items())):
                         has, lk = (("lead", "wup"), ()) if wup else (("lead",), ("wup",))
                         f = (lib.field(kind, swing, ("lead", "wup", "tgap"), has=has, lacks=lk,
-                                       within={"lead": span} if span else None)
+                                       within=within)
                              or lib.field("jump_shot", swing, ("lead", "wup", "tgap"), has=has, lacks=lk)
                              or ({"lead": 0.1, "wup": 0.08} if wup else {"lead": 0.1}))
                         for k in ("lead", "wup", "tgap"):

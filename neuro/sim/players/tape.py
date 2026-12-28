@@ -123,7 +123,7 @@ class Held(W.World):
         self.speeds = {k: v.v or 60.0 for k, v in self.kinds.items()}
         self.faded = {v.id: v.t0 - SEEN_S + R.FADES_S for v in tape.order if v.id in tape.faded}
 
-    def begin(self, ts: float, seed: int, body, down, facing: int, swing: float, holds, log0, walk: str) -> None:
+    def begin(self, ts: float, seed: int, body, down, facing: int, swing: float, holds, log0) -> None:
         self.reset(seed)
         self._todo.clear()                  # (no round)
         self.t = self._t = ts
@@ -140,7 +140,7 @@ class Held(W.World):
             if a not in ("map", "log", "c", "motion", "lag"):
                 setattr(b, a, getattr(body, a))
         b.held, b.t = dict(body.held), ts
-        self.down, self.facing, self._walk_last, self.swing_until = set(down), facing, walk, swing
+        self.down, self.facing, self.swing_until = set(down), facing, swing
         self.hp = self.hp_max = self.mp = self.mp_max = 10 ** 8
         self.of, self.mobs, self.live, self._copy, self.lent = {}, {}, 0, None, {}
         self.needs.clear()
@@ -367,7 +367,7 @@ def window(tape: Tape, w: Held, t0: float, seed: int):
     holds = [h for h in tape.holds if ts - 3 < h[0] <= ts and not (last and h[0] > last["t"] + 0.02 and h[0] < swing)]
     if last and last["t"] > ts - 3:
         holds = [h for h in holds if abs(h[0] - last["t"]) > 0.3] + [(last["t"], swing)]
-    w.begin(ts, rng.randrange(1 << 30), b, down, 1 if walk == "right" else -1, swing, holds, [e for e in tape.keys[max(0, j - 60):j] if e[1] != "attack"], walk)
+    w.begin(ts, rng.randrange(1 << 30), b, down, 1 if walk == "right" else -1, swing, holds, [e for e in tape.keys[max(0, j - 60):j] if e[1] != "attack"])
     first = len(w.events)
 
     def taken(v, t):

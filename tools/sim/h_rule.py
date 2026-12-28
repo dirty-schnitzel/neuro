@@ -2,8 +2,8 @@
 
 Every segment of 1 s and more after a hit of ours is played again: the mob starts where it stood when its hit pose ended, OUR REAL PATH is imposed, and it moves for as
 long as the real one was watched, by
-  today   tests/arena_floors.py: 97 % come at us for a time drawn from 0.7 1.1 1.6 2.2 3.0 4.0 s (direction towards us while |dx| > 60, else as it was), then its
-          legs as drawn from tests/world/mob_legs.json
+  today   the simulator of before 2026-12-26: 97 % come at us for a time drawn from 0.7 1.1 1.6 2.2 3.0 4.0 s (direction towards us while |dx| > 60, else as it was), then its
+          legs as drawn from neuro/sim/data/mob_legs.json
   new     `New` below
 20 draws a segment. Compared at 1, 2, 4, 8, 15 s: our distance |dx| (quantiles, the KS distance of the pooled draws from the real ones), how far the played mob is
 from the real one, and the share walking to our side when |dx| > 60 on one floor.
@@ -15,14 +15,14 @@ from h_segs import NAMES, allsegs
 from h_sheet import draw
 from h_turns import way
 
-LEGS = json.loads((ROOT / "tests/world/mob_legs.json").read_text(encoding="utf-8"))
+LEGS = json.loads((ROOT / "neuro/sim/data/mob_legs.json").read_text(encoding="utf-8"))
 COME_S = (0.7, 1.1, 1.6, 2.2, 3.0, 4.0)
 AT = (1, 2, 4, 8, 15)
 DT = 1 / 60
 
 
 class Walk:
-    """arena_floors' own walk about"""
+    """the walk about of the simulator of before"""
     def __init__(self, s, r):
         self.r, self.x, self.v = r, float(s.x[0]), s.vw
         lo, hi = s.ends if np.isfinite(s.ends[0]) else (-1e9, 1e9)
