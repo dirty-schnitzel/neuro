@@ -461,6 +461,16 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
   0.62 it was counted dead and lived (nearly always the target at its last cast), 0.42 we came down elsewhere, 0.2 the mob was not in the list. **40 % come within 2.5 s of the touch before, 20 % as the safe time after a hit ends** (1.50 s: `docs/game_rules.md` B3 on `sim-build`), still by the mob.
 - *The same live* (`mv4d_safe.py`): as the safe time ends the user is by the mob that hit them in 32 % (careful) and 35 %, the bot in 54 %; hit again within 2.5 s 19 / 18 % and 27 %. BUILT for it: e (`safe_time`), being judged.
 
+| The loop, on; each against f (40 pairs a map) | Touches a kill, Swamp / Line 1 | EXP, Swamp / Line 1 | By the rule |
+|---|---|---|---|
+| c again, on f | -3.5 % (+-7.9) / +7.1 (+-10.5) | -2.4 (+-2.4) / 0.0 (+-1.9) | not kept; closed |
+| e, the safe time after a hit (`safe_time`) | +0.4 (+-6.7) / +8.8 (+-9.9) | -0.6 (+-1.9) / +0.2 (+-2.0) | not kept |
+| b on f (`buff_clear`; the user's idea, 2026-12-28) | +1.4 (+-4.6) / +0.2 (+-5.1) | -0.2 (+-1.4) / -0.1 (+-1.1) | not kept: the touches in a buff's cast halve (1.3 -> 0.6 a run), too few to matter |
+
+- *What held so far:* getting away more (c, e) never helps, a mob we hit follows; foretelling the landing right and pricing it does.
+- *g, the moving shot against our own walk* (`mv4d_moving.py`): after a walk the other way a moving jump-shot came down **45 and 54 px (p50) short** of the forecast on the two live hunts, over 30 px off in 64 and 82 % (simulated 51 px, 90 %): it was foretold at full walk speed at once.
+  BUILT (b7e5c579; `hop_real`): the turn tap's physics with the key kept down. Simulated: 2 px short, 12 % over 30 px. Its 40 pairs: being run.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
