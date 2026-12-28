@@ -26,14 +26,20 @@ frozen copy of a commit), 26 tests (8481f589). It gives `small.py`'s table on th
 - The weakest number is the user's side in the simulator: 66 visits of one hunt.
 - The stored `as_is_1..40` are today's brain to the last event (one run of 60 s).
 
+**Leaving, read by a second agent on its own reader (83e8b448, `tools/brain/clear_leave_*.py`, outputs `...\clear\leave\`): closed, nothing left to win.** After the last shot, s a kill against the user's 0.387: H7 + H4 (before MV-4c) +0.392 [0.25, 0.56], H3 +0.037 [-0.04, 0.16], six
+hunts since MV-4f (new gear) +0.035 [-0.04, 0.10]; a visit 1.05 s against 1.13. Of the old 0.29: climbs up and back 0.17, fewer kills a visit 0.16, the bot's own delay negative. The walk through the last kill works at 89-92 % of the last shots.
+- **What is left is where it goes:** straight back to the ground just left 36 % of the raised visits (H3 and the six new; the user 11 %), finding 1.60 mobs there, 2.55 elsewhere. With the same ground and mobs found it kills as many as the user. It leaves no more alive behind than the user (0.27 and 0.23 a visit).
+- **Not to be made faster:** 73 % of its leavings begin without any stand, the user's 41 %; the user hops in 12 % of the visits, the bot never.
+- Found: a step away goes on after its mob is dead (`combat.py:1357`, `_step_over`; 5 of 471 visits, 1.3-3.2 s each); one simulated hunt (`as_is_3`, 829-907 s) paces under a rope for 78 s, cause unknown.
+
 ## The queue of ideas
 More come from the other session (the user, 2026-12-29: "the other session is searching for more ideas to get that exp and will send them to you, you add them to the loop"). Each gets a line here when it arrives: the idea, whose, the
 evidence with its n, the part it should move, what binds against it. The order of trying is the manager's, by the seconds left in the part; the rule for keeping one is the same for all, and an idea dropped untried is written down with the reason.
 
 | # | Idea | From | Evidence | State |
 |---|---|---|---|---|
-| 1 | Leaving: the last shot carries us toward the way out; the way on ready when the killing star is in the air | the user's order | +0.29 s a kill live, before MV-4f | its cause is being looked for |
-| 2 | Arriving: the first target chosen and faced in the air or on the rope, the attack key timed for the landing | the user's order | +0.23 s a kill live, before MV-4f | what MV-4f left is being measured |
+| 1 | Leaving: the last shot carries us toward the way out; the way on ready when the killing star is in the air | the user's order | +0.29 s a kill live, before MV-4f | CLOSED untried: the bot leaves as fast as the user since MV-4c (step 0) |
+| 2 | Arriving: the first target chosen and faced in the air or on the rope, the attack key timed for the landing | the user's order | +0.23 s a kill live, before MV-4f | waiting: +0.12 s a kill simulated, +0.08 with the same mobs; why, is being looked into |
 | 3 | The order of the mobs: one sweep from the way in to the way out | the user's order | none measured | waiting |
 | 4 | Fuller platforms (more kills a visit), in a general form, no list of one map's floors | the user's order | the ring: EXP +2.9 +-2.0 % and +2.4 +-2.2 % | waiting |
 | 5 | Judge the loop with the new gear instead of Steel Titans | the likeness session, batch 1 | 22 pairs, the Swamp: 57,182 EXP an hour, +16.6 +-4.0 % over the old gear; a Ligator 2.00 shots, not 2.98; roads cost more than shots there | NOT an idea but a change of gear: the user's to say, asked 2026-12-29; until then Steel Titans. That session drafted the order's text and says the gear was its own choice, not the user's word |
@@ -41,10 +47,17 @@ evidence with its n, the part it should move, what binds against it. The order o
 | 7 | Ropes: grab higher; leave sooner when the exit is free; a jump or a drop where both lead there | the same | old gear, simulated: bot 210 trips an hour of 2.18 s, the user's ONE hunt 188 of 1.56; live 9 s a minute against CF 8, K3 5 | WITHDRAWN by its author, untried: live, the trip up without the standstill 2.01 s (the bot) and 2.07 (the user), caught at 74 and 69 px; the gap was the user's one simulated hunt. Left: ways without a rope 1.02 against 0.77 s, about 1 % of the time |
 | 8 | Zones: which set of the Swamp's floors pays most, by the option "marks", no code | the same | none | DROPPED untried, its author's withdrawal: 16 mobs in all over 26 spawn points, floors nobody visits fill up and starve the rest |
 | 9 | Haste to level 20 (now 1): a matter of skill points, not of the bot | the likeness session, batch 2 | by the sheet: walk 187.5 instead of 162.5 px a second, climb 150 / 130, jump 603 / 554; Claw Mastery at any level leaves a Ligator at 2.00 shots; not run | no round here: that session simulates levels 1 / 10 / 20 itself, the user decides |
-| 10 | THE GENERAL FORM OF 4: expect mobs on a floor by the time since we left it; one left under 20 s ago is nearly empty | the same | simulated: a visit to a raised floor earns 1.8 / 9.6 / 12.2 / 13.9 / 15.0 EXP a second with 0 / 1 / 2 / 3 / 4 mobs at landing; landings with 0 or 1: the bot 35 %, the ring 18, the user's one hunt 24; under 5 s away 9.7, over 60 s 14.1 | waiting; "20 s" may not stand in the code: it comes from the map's spawn rule |
+| 10 | THE GENERAL FORM OF 4: expect mobs on a floor by the time since we left it; one left under 20 s ago is nearly empty | the same | simulated: a visit to a raised floor earns 1.8 / 9.6 / 12.2 / 13.9 / 15.0 EXP a second with 0 / 1 / 2 / 3 / 4 mobs at landing; landings with 0 or 1: the bot 35 %, the ring 18, the user's one hunt 24; under 5 s away 9.7, over 60 s 14.1 | ROUND 1 |
 | 11 | Shot rhythm: a held key for the second shot at a mob that needs two | the same | gaps under 0.1 s between two shots on one ground: the bot 20 %, the user 35; its guess +1 to +3 %; a hold from the air alone gave nothing (MV-4f) | waiting; the rhythm stays the user's own, never faster |
+| 12 | The gaps between two shots, same side (+0.12 s a kill simulated, +0.09 live) and other side (+0.06, +0.08) | step 0 | the table above | why, is being looked into |
+| 13 | A step away ends when no mob that will live is near any more | step 0's second agent | about 0.009 s a kill; walking away from nothing is visible | waiting: small, a repair rather than a gain |
 
 By the same message, time with the new gear: shooting 35.6 %, walking up 25.3, travelling 19.3, ropes 14.6, else 3.4, waiting 1.8 (old gear 40 / 24 / 17 / 13 for the first four; the user, old gear, 48 / 26 / 15 / 8). Not checked by the manager. Scripts: `likeness_swamp\leads.py`, `dry.py`, `build.py`, `newgear.py`. Batch 2 (2026-12-29) took 7 and 8 back and made 6 smaller; its scripts: `refill.py`, `live3.py`, `mine2.py`, `mine3.py`, `haste.py`.
 
 ## The rounds
-None yet.
+### Round 1: the floor just left does not hide the others (written before it is run, 2026-12-29)
+**The fault:** an unseen floor is not considered while any mob is seen on any floor (`where.py`, the two tiers). With a mob seen only on the floor behind, the bot goes back in 92 % (n 61), the user in 31 % (n 36; `swamp-path.md`).
+**The change, one:** when every mob in view that could be gone to is on another ground which we left less than a few respawn rounds ago, the believed places compete with those in one list, and a place on such a ground is worth less to the choice by a term fitted from the user's own journeys (K1 and K3, graded on K2, K4, REF, N5). Nothing else moves:
+a mob on our own ground, on a ground not just left, or one we have hit is chosen as today. No number of one map: the time is in the map's own respawn rounds.
+**Known against it:** believed and seen places ALWAYS in one list lost kills on Line 1 (old arena, 4-6 seeds), and likeness 0 in this choice -6.1 % (+-2.4) EXP; a "do not go back" term alone did not name the user's next floor better on other maps (`swamp-again.md`).
+**It should bring** (the Swamp): straight back to the ground just left down by 10 points or more, mobs at arrival +0.15 to +0.3 a visit, EXP +1.5 to +2.5 %, touches a kill the same; Line 1 within 1 %. Such a gain is at the edge of what 40 pairs can show (+-2 %).
