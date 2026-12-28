@@ -6,11 +6,11 @@
 - **Updated:** 2026-12-28 18:14
 - **Now:** MV-4e is running; MV-4f follows it when its gate is met; both by agents of the manager's session (the user, 2026-12-28)
 - **Running:** MV-4e's agent in `movement-build` since 2026-12-28, started from the manager's session
-- **Waiting on the user:** 1. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own clips 2. their code review's fixes on `sim-build`: the word when they are ready to merge (road, 3) 3. Beeperz's new claw, AP and SP: after MV-5
+- **Waiting on the user:** 1. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own clips 2. Beeperz's new claw, AP and SP: after MV-5
 - **Blocked by:** nothing
 - **Needs:** MV-4e, MV-4f, the check: no game. The look: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
 - **Next:** MV-4e (Opus, medium), MV-4f (Opus, high), the check (Opus, medium), the look, MV-5 (Opus, high); "Session prompts"
-- **Touches other plans:** PLAN-simulator (its fixes come from `sim-build` by a second merge); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
+- **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b, MV-4c, MV-4d (reports: `docs/plans/movement/`)
 <!-- /status -->
 
@@ -241,7 +241,7 @@ Every step: tests first (each seen failing on the code before it); its area's te
 | **MV-4d** | **Fewer hits, EXP kept** (the user, 2026-12-27), tried one at a time in the new simulator: the landing forecast's target walked on only until our star arrives, with a higher touch price; no Claw Booster beside a mob; backing off, then the shot; the turning shot "in place" | "Step MV-4d", its table | high; Beeperz, The Murky Swamp II |
 | **MV-4e** | **The hang under a rope's top** mended in the mover (found by PLAN-simulator's step 11) | "Step MV-4e", its table | medium; no live run |
 | **MV-4f** | **What we see coming is answered on time:** the shot after a turn, the first shot at a rope's top, a hold from the air (the user's finding, 2026-12-28) | "Step MV-4f", its table | high; no live run |
-| **The check** | **Everything together on the final code,** after the code review's fixes are merged; then the user's look in the simulator | "The check before MV-5", its table | medium; the simulator's window |
+| **The check** | **Everything together on the final code;** then the user's look in the simulator | "The check before MV-5", its table | medium; the simulator's window |
 | **MV-5** | **The two hard gates on Beeperz.** No new behaviour: a rehearsal in the simulator, the runs, their reading, the report. ROAM on The Murky Swamp II: 60 played minutes at likeness 1, rests and the Buff goal on. PLATFORM MODE on Ant Tunnel IV (the marks of Q3): 30 played minutes at likeness 1. If the EXP gate is missed: the cause is looked for in the simulator | **The amendment, section 8, as changed on 2026-12-28.** **Reported:** platform mode's EXP beside K4's by 5-minute block with the spawn rate seen; hits an hour and a kill; the one-minute windows; the 19 structure rows; a classifier of the bot against the user beside its floor; the keys' likeness by PLAN-motor's table | high; Beeperz |
 
 **The order with PLAN-utility's steps** (its manager's to write in): MV-1; MV-2's first session; its second with PLAN-utility's step 5 (Rest) beside it, merged here before MV-3 (the user, 2026-12-24); MV-3; MV-4; MV-4b; MV-4c; MV-4d; MV-4e; MV-4f; the check; MV-5; then PLAN-utility's live 2b-2 and 2c, its steps 6 and 7; step 4 (Loot) last (the user, 2026-12-23).
@@ -415,7 +415,7 @@ Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4d.md` (91
 ## The road to MV-5 (APPROVED by the user 2026-12-28; the look in the simulator: "yes but in simulator")
 1. DONE 2026-12-28: `sim-build` merged in (6c631292, the user's pull request 3), MV-4d closed.
 2. **MV-4e,** then **MV-4f:** a session each, one change each.
-3. **The code review's fixes** from `sim-build`, by a second merge on the user's word (two were there on 2026-12-28, 84b7966f and 0061497e, more to come): before the check, so that everything after runs on the final code.
+3. **The code review's fixes** on `sim-build` are NOT waited for (the user, 2026-12-28: "The changes are minimal, simulator can be used as is"): they touch `neuro/sim`, its tests and docs only, nothing of the bot. The second merge comes whenever the user says, not in the middle of a comparison.
 4. **The check** of f, MV-4e and MV-4f together, then **the look:** the bot plays the Swamp about 20 minutes in the simulator's window, the user watching. Are the pauses gone? Does anything look wrong?
 5. **MV-5:** the preparation with a full rehearsal of the Swamp hour in the simulator and its forecast written down first; live 3 minutes read for faults (the first time the new code meets the game: is a turn key at the swing's end taken?), the Swamp 60 minutes, Ant Tunnel IV on the marks 30; the clips. A gate missed: stop with the numbers, no tuning.
 6. **After it:** the plan closes, `movement-build` goes on to `utility-build` on the user's word; Beeperz's new claw and points with nothing refitted; then PLAN-utility's 2b-2, 2c, steps 6 and 7, Loot last. Left out on purpose: more work on hits (begin with ropes and landings from another floor), taking the rope waits away (+3.5 % EXP, +13 % hits; the user keeps them), the kept replay of the 52-minute hunt (nothing here needs it).
@@ -441,7 +441,7 @@ Why, the cases, the causes with their lines, the prototype and its runs: `docs/p
 
 A part that fails is switched off and the others go on. Live only MV-5 shows whether the game takes a turn key right at the swing's end.
 
-## The check before MV-5 (after MV-4e, MV-4f and the code review's fixes)
+## The check before MV-5 (after MV-4e and MV-4f)
 | What | Gate |
 |---|---|
 | the suite; `bot speed`; the brain's p50 | green; not moved; at or under 0.6 ms on a quiet PC, or no more than 0.02 ms over MV-4c's code where that is over |
@@ -485,7 +485,7 @@ HOW. The simulator judges (the user: "use the simulator deliberately"). Look for
 THE GATE: "Step MV-4f", its table. Write the numbers under the step, commit PLAN-movement.md alone; the status block and HANDOFF.md are not yours. A gate missed: stop with the numbers. End with the handoff skill.
 ```
 ```text
-Movement, the check before MV-5 (Opus, medium). START ONLY when the status block says that MV-4e and MV-4f are closed and the code review's fixes are merged. Nothing is built.
+Movement, the check before MV-5 (Opus, medium). START ONLY when the status block says that MV-4e and MV-4f are closed. Nothing is built.
 Worktree C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build, branch movement-build (python: C:\Users\Yoav\dev\neuro\.venv\Scripts\python.exe).
 READ, PLAN-movement.md never whole: the status block, "Decisions in force", the stop rules, "The road to MV-5", "The check before MV-5"; docs/plans/movement/step-MV-4d.md for f and its tools (tools/brain/mv4d_runs.py was
 written for the frozen simulator 3f59cf4a: run it on this checkout's own simulator, or use `python -m neuro sim run | compare`).
