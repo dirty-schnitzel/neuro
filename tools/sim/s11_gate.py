@@ -136,7 +136,7 @@ def rows(what: str, engine: str, rep) -> list:
 def runs(a) -> None:
     what, engine = a.args
     done = {r["id"] for r in rows(what, engine, a.rep)}
-    todo, t = [j for j in jobs(what, a.rep) if j[0] not in done], time.time()
+    todo, t = [j for j in jobs(what, a.rep) if j[0] not in done and not (engine.startswith("mixed") and j[1] == "the final state")], time.time()          # (the old Sheet knows no changed gear)
     with ProcessPoolExecutor(a.procs) as ex, open(OUT / f"{what}_{engine}_{a.rep}.jsonl", "a", encoding="utf-8") as f:
         for q in as_completed([ex.submit(one, engine, j) for j in todo]):
             f.write(json.dumps(q.result(), default=float) + "\n")

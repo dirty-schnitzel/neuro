@@ -94,7 +94,7 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   `Gameplay/Physics/Physics.cpp:22-28, 66-103`.
 - The two disagree (125 vs 100 px/s, constant drag vs proportional friction). RU is the original client and its
   constants are exactly our Physics.img's, so RU is the rule.
-- Ours: `nav/sim.py:12` (1400 / 125 / 800), `brain/moves.py:14-15` (WALK 125, DRAG 800), `config.py:102`
+- Ours: `tests/old_sim.py:12` (1400 / 125 / 800), `brain/moves.py:14-15` (WALK 125, DRAG 800), `config.py:102`
   `Nav.walk_speed 125` - same as RU, **differs** from MW's 150 (125 is Physics.img's, not a measurement of ours;
   our own walk speed from the bank's feet tracks would settle it). The speed stat is **missing**.
 
@@ -108,7 +108,7 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **HC:** friction per tick = `(0.5 + 0.1 x (1 - slope x v/3)) x v/3`, slope = dy/dx of the foothold clamped to
   +/-0.5: slower uphill, faster downhill. Source: `Physics.cpp:82-90`. No sliding.
 - Fields: map.json `footholds` (x1,y1,x2,y2); Physics.img `slipForce`, `slipSpeed`.
-- Ours: `nav/sim.py:79-80` same force and cap on any slope - **differs** (no slope term).
+- Ours: `tests/old_sim.py:79-80` same force and cap on any slope - **differs** (no slope term).
 - **A ramp whose low end stands above the floor is not walked onto (footage + the user, 2026-12-23):** on Transfer
   Area the metal ramps' low ends stand 12-13 px over the floors, which run on 31 px under them; the user walked
   past a low end with no jump 11 times and stayed on the floor every time, and all 35 ways up were jumps
@@ -130,7 +130,7 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **HC:** take-off = `1.0 + 3.5 x jump/100` px/tick = 4.5 px/tick = 562.5 px/s at 100 %; no sideways kick; a jump
   is only possible standing or walking, not mid-attack. Source: `Player.cpp:470-473`, `PlayerStates.cpp:93-104,
   142-152`.
-- Ours: `nav/sim.py:13, 65-66` take-off 555 - **same** as RU. Sideways: `sim.py:18-19` multiplies the speed by
+- Ours: `tests/old_sim.py:13, 65-66` take-off 555 - **same** as RU. Sideways: `sim.py:18-19` multiplies the speed by
   155/125 at take-off (`config.py:105` `Nav.jump_vx 155`, calibrated on footage) - **differs** from RU's cap at the
   walking speed (question 1). The jump stat is **missing**.
 - **The body model's (PLAN-movement MV-2, config `Body`; the character's own speeds are the registry's):** the kick is `Body.kick` 0.8 x the walk
@@ -153,7 +153,7 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **HC:** gravity 0.14 px/tick^2 = 2,187.5 px/s^2, **no fall-speed cap**, no sideways drag in the air; holding
   the direction against the motion brakes by 0.025 px/tick^2 = 391 px/s^2, holding along it does nothing.
   Source: `Physics.cpp:22, 93-96`, `PlayerStates.cpp:211-227`.
-- Ours: `nav/sim.py:13, 122` gravity 2000, cap 670 - **same** as RU. Air control and air drag: **missing** (the
+- Ours: `tests/old_sim.py:13, 122` gravity 2000, cap 670 - **same** as RU. Air control and air drag: **missing** (the
   sideways speed is frozen at take-off, `sim.py:123`).
 - **Measured on Classic World (2026-12-12, PLAN-utility step 2a; `tools/brain/backshot_today.py` ->
   `work\utility-plan\step2a\today*.json`; JenkinsJob2, Perion Street Corner, five stays, 128 casts): the hop keeps the
@@ -186,7 +186,7 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   and always from 30 ms on (292 of 293); pressed after the throw's key 0 of 29; both down in the air, 8 to 60 ms, 0 of 17; the old key let go while the new one is held counts from the release (211 of 223
   in the air, 16 of 18 on the ground); pressed inside a swing it counts from the swing's end (19 of 21). A4's backward throws agree: the user lets the old key go 7 to 68 ms before the throw.
   **NOT SEEN, and played by the same rule:** both walk keys down on the ground, or longer than 60 ms; a held attack key's next cast after the walk key changed. The simulator: `neuro/sim/world.py` `_face`.
-- RU: nothing beyond A1's drag. Ours: `nav/sim.py:128-130` lands with speed 0 - **differs** (the source keeps
+- RU: nothing beyond A1's drag. Ours: `tests/old_sim.py:128-130` lands with speed 0 - **differs** (the source keeps
   the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
 
 ### A6. Dropping through a platform (down + jump)
@@ -205,7 +205,7 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   Standing with down held first becomes lying down, then the same rule applies.
 - RU: not covered. Our map.json marks footholds `forbidFallDown` (17,271 of 82,632) and `cantThrough` (150): by
   their names they bear on this, and **no rule found reads them** - HC has only the 600 px rule (question 3).
-- Ours: `nav/sim.py:58-63` drops when any platform is below, no 600 px limit - **differs**.
+- Ours: `tests/old_sim.py:58-63` drops when any platform is below, no 600 px limit - **differs**.
 - **`forbidFallDown` refuses the drop (the user's try in the game, 2026-12-23):** on Transfer Area's railway
   floor, all of it marked `forbidFallDown`, "down + jump does not work". One floor, one try; no case on footage
   (33 jumps on that floor in `20261222_173034_card#0`, none with down held). Answers question 3 for this flag.
@@ -254,27 +254,27 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   HC: up 4.5/1.5 = 3 px/tick = 375 px/s, sideways 8 x walk force = 1.28 px/tick = 160 px/s
   (`PlayerStates.cpp:396-408`). RU is the rule.
 - No attack on a rope or ladder (`Player.cpp:230-241`).
-- Ours: `nav/sim.py:14-17` climb 125 **differs** (Speed + 20); grab within 10 px **differs** (about 25 px, from
+- Ours: `tests/old_sim.py:14-17` climb 125 **differs** (Speed + 20); grab within 10 px **differs** (about 25 px, from
   the jump's top on); rope jump 300 up / 125 sideways **differs** (277.5 / 162.5); the leap refused with down held
   **missing**; `config.py:108-115` (`rope_grab`, `rope_leap` ...) are measured numbers with no counterpart in the
-  sources. PLAN-movement.md's body model replaces `nav/sim.py` for the utility brain.
+  sources. PLAN-movement.md's body model (`neuro/nav/body.py`) replaces `tests/old_sim.py` for the utility brain and the simulator.
 
 ### A8. Lying down
 - **HC:** down held on the ground with no direction key and not up = lying (prone). Any direction key starts a
   walk, up or releasing down stands up. No skills while lying; a plain attack lying down is the `proneStab`
   stance (box in D/F). The touch box in HC is **not** lowered while lying (B1). Source:
   `PlayerStates.cpp:125-126, 245-279`, `Player.cpp:237, 261-265`.
-- Ours: `nav/sim.py:78` (down held = no walking) - **same** as far as it goes.
+- Ours: `tests/old_sim.py:78` (down held = no walking) - **same** as far as it goes.
 
 ### A9. Map edges
 - The body model holds a flight `Body.side_px` 25 px inside the outermost footholds (HC's, below): without it a mob's throw carried us out
-  of the map in the arena. **The client's 25 px stubs under a floor's ends stop nothing** (the user flies through them: PLAN-movement, F on
+  of the map in the simulator. **The client's 25 px stubs under a floor's ends stop nothing** (the user flies through them: PLAN-movement, F on
   N5); a wall that rises over a floor's end does.
 - **HC:** we cannot walk past x = (leftmost foothold x of the map) + 25 or (rightmost) - 25, and not through a
   wall (a vertical foothold) that overlaps the 50 px above our feet; y is clamped to (top foothold - 300) ..
   (bottom foothold + 100). Source: `Gameplay/Physics/FootholdTree.cpp:91-92, 97-147, 243-277`.
 - CO has its own limits for placing drops (`MapleMap.calcDropPos`, H2).
-- Ours: `nav/sim.py:93-94, 132-134` (stops at a closed platform end, walls stop us in the air) - **differs**
+- Ours: `tests/old_sim.py:93-94, 132-134` (stops at a closed platform end, walls stop us in the air) - **differs**
   (no +/-25 px map walls).
 
 ---
@@ -1277,19 +1277,22 @@ HC reads none of Physics.img (its constants are in `Physics.cpp:22-28` and `Play
 
 # Table 2. Our code against the rules
 
+Here and under every rule "Ours: `tests/old_sim.py`" is the walker brain v2 was tested on (until 2026-12-28 `neuro/nav/sim.py`; it goes with PLAN-utility step 7). What plays by these rules
+today is `neuro/nav/body.py` (our body, its numbers in config `Body`) and `neuro/sim/` (the whole game: `rules.py`, `world.py`).
+
 | Ours | Value | The rule | Verdict |
 |---|---|---|---|
-| `nav/sim.py:12` WALK_FORCE / SPEED / DRAG | 1400 / 125 / 800 | A1: MW 150 px/s at Speed 100 (RU 125) | differs (the speed); the speed stat missing |
-| `nav/sim.py:13` GRAVITY / FALL_SPEED / JUMP_SPEED | 2000 / 670 / 555 | A3, A4 (RU) | same; the jump stat missing |
-| `nav/sim.py:18-19, 66` JUMP_VX | speed x 155 / 125 at take-off | A3: + 80 % of top speed, capped at the walking speed = 150 px/s with MW's walking | close (155 measured; question 1) |
-| `nav/sim.py:123` air | sideways speed frozen | A4: air control 200 px/s^2 toward 8.9 px/s, drag 10 px/s^2 | differs |
-| `nav/sim.py:128-130` landing | speed set to 0 | A5: speed kept, then dragged at 800 | differs |
-| `nav/sim.py:58-63` drop through | any platform below | A6: only when the next foothold is < 600 px below | differs |
-| `nav/sim.py:14` CLIMB_SPEED | 125 | A7: measured 128 px/s (one rope); MW 120; HC 125 | same as measured |
-| `nav/sim.py:15` GRAB_DX | 10 | A7: within 10 px | same |
-| `nav/sim.py:16-17` ROPE_JUMP_VY / VX | 300 / 125 | A7 (RU): 277.5 / 162.5 | differs |
-| `nav/sim.py:117` rope grab in the air | up held, not in the first instant of a jump | A7: any tick with up held; no grab for 1 s after leaving a rope | differs |
-| `nav/sim.py:79-80` slopes | flat rule everywhere | A2 | differs |
+| `tests/old_sim.py:12` WALK_FORCE / SPEED / DRAG | 1400 / 125 / 800 | A1: MW 150 px/s at Speed 100 (RU 125) | differs (the speed); the speed stat missing |
+| `tests/old_sim.py:13` GRAVITY / FALL_SPEED / JUMP_SPEED | 2000 / 670 / 555 | A3, A4 (RU) | same; the jump stat missing |
+| `tests/old_sim.py:18-19, 66` JUMP_VX | speed x 155 / 125 at take-off | A3: + 80 % of top speed, capped at the walking speed = 150 px/s with MW's walking | close (155 measured; question 1) |
+| `tests/old_sim.py:123` air | sideways speed frozen | A4: air control 200 px/s^2 toward 8.9 px/s, drag 10 px/s^2 | differs |
+| `tests/old_sim.py:128-130` landing | speed set to 0 | A5: speed kept, then dragged at 800 | differs |
+| `tests/old_sim.py:58-63` drop through | any platform below | A6: only when the next foothold is < 600 px below | differs |
+| `tests/old_sim.py:14` CLIMB_SPEED | 125 | A7: measured 128 px/s (one rope); MW 120; HC 125 | same as measured |
+| `tests/old_sim.py:15` GRAB_DX | 10 | A7: within 10 px | same |
+| `tests/old_sim.py:16-17` ROPE_JUMP_VY / VX | 300 / 125 | A7 (RU): 277.5 / 162.5 | differs |
+| `tests/old_sim.py:117` rope grab in the air | up held, not in the first instant of a jump | A7: any tick with up held; no grab for 1 s after leaving a rope | differs |
+| `tests/old_sim.py:79-80` slopes | flat rule everywhere | A2 | differs |
 | `config.py:102-104` Nav.walk_speed / jump_speed / gravity | 125 / 555 / 2000 | A1 (MW 150), A3, A4 | walk_speed differs; the rest same |
 | `config.py:98` Nav.jump_height 70 | measured 60-80 | A3: peak 77 px at 100 % jump | same (within its margin) |
 | `config.py:100, 105` Nav.jump_reach 85, jump_vx 155 | measured | A3 with MW's walking: 150 px/s x 0.555 s = 83 px on level ground (RU's 125: 69) | close (question 1) |

@@ -140,21 +140,24 @@ An ended world stands still: a step does nothing there until `reset(only=[i])`. 
 
 ## How true is it
 
-The exam (`python -m neuro sim exam`) holds the engine against recordings and against live hunts of the bot. On 2026-12-27:
+**Its EXP and kills count as results** (the user, 2026-12-28: "EXP and kills now count in all plans, the simulator is accurate enough"). The exam (`python -m neuro sim exam`) holds the engine
+against recordings and against live hunts. On 2026-12-27 and 28:
 
 | | EXP an hour, live | simulated | |
 |---|---|---|---|
-| The Murky Swamp II, 20 min (Beeperz) | 44,520 | 46,198 | live 3.6 % lower; **the only blind one:** forecast written before the hunt |
+| The Murky Swamp II, 20 min (Beeperz) | 44,520 | 46,198 | live 3.6 % lower; **blind:** forecast written before the hunt |
+| The same, 52 min (Beeperz) | 44,585 | 46,672 | live 4.5 % lower; blind too |
+| The same, the user himself playing the simulator for 16.6 min | 55,124, the mean of his two recordings | 58,474 | the simulator 6.1 % higher; the mark was written before he played |
 | Henesys Hunting Ground II, three hunts (Neuralz) | 9,556, 8,924, 9,927 | 9,847, 9,338, 10,142 | live 3.0, 4.4, 2.1 % lower; the rules had been looked at against these hunts |
 | Line 1 <Area 1> (Beeperz) | 29,871 | 39,481 | live 24.3 % lower, with other players on the map; not judged |
 
 Damage is calculated and within about 2 % of 7,000 numbers read off recordings. In the Swamp hunt kills an hour, throws a kill, floor changes and pauses were near the live ones; the bot wasted fewer throws than live (12.5 against 16.1 %) and
 its moves failed less often (0.5 against 2.9 in ten minutes).
 
-**Open, do not train on it yet: how often we are hit.** The same bot is hit more often here than live: on the Swamp 4.3 times a minute against 3.5 live (counted by eye). The cause is under review. A
-model that learns to avoid being hit would learn a fault of the simulator.
+**How often we are hit** is about a seventh too high on the Swamp: 4.6 a minute against 4.0 live, inside the runs' own scatter (3.8 to 5.5); how often a mob touches us agrees (6.6 against 6.2). Judge a change by its share
+of the hits, not by their number.
 
-**A comparison of two players is a result inside the simulator.** Whether the game ranks them alike has not been shown.
+**Where it is not to be trusted:** the marked floors of a big map (Ant Tunnel IV: 4,239 EXP an hour against 51,922 live), because there are no other players to kill what gathers on the other floors.
 
 ### What the grid of 1/30 s costs
 

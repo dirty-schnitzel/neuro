@@ -7,7 +7,7 @@ worked so well and how to run the same process on the other pillars, in which or
 | Pillar | Job | Today |
 |---|---|---|
 | Perception & modeling | frame -> our world model: what is where *now*, plus beliefs (facing, covered mobs) | the scene model (PLAN-perception.md), tracks, SelfState |
-| Knowledge | what is *always* true: from the client files and from what is learned across sessions, not from frames | gamedata.py, NavMap (footholds, ropes, routes), Physics.img numbers in nav/sim.py + brain/moves.py |
+| Knowledge | what is *always* true: from the client files and from what is learned across sessions, not from frames | gamedata.py, NavMap (footholds, ropes, routes), Physics.img numbers in tests/old_sim.py + brain/moves.py |
 | Brain | decisions from the model by behavioural rules | v2 combat instinct (v2/combat.py), v3 planner / goals / tasks (PLAN-v3.md) |
 | Execution | the body: carry out what the brain wants, physically | moves, travel, Weapon, Footwork, KeyDriver |
 
@@ -59,7 +59,7 @@ Start after perception step 3 is done (through 3.4, the switch on clean maps).
   learned stats survive a restart.
 
 ### 2. Execution
-- **Have:** nav/sim.py (our character only, Physics.img numbers), moves.py (expected time from the physics, fail at
+- **Have:** tests/old_sim.py (our character only, Physics.img numbers), moves.py (expected time from the physics, fail at
   ~2x), travel, Weapon, Footwork, KeyDriver, the human-input rules.
 - **The insight to test, same trick as perception:** the game runs known physics -> invert it. Today the physics is
   a test harness plus a timeout. Make it the body's live expectation: every tick predict where we'll be given the
@@ -90,7 +90,7 @@ these files as they were.
 | Pillar | Code | Status |
 |---|---|---|
 | Brain | `brain_v2.py`, `v2/` (combat, targeting, trips, scene, breaks, reflexes), `v3/` (11-09/10) | parked until FSM or clone |
-| Execution | `brain/moves.py`, `travel.py`, `nav/sim.py`, `keyboard.py`, `humanize.py`, `runtime/keylog.py` (11-09) | parked (section 2); no dead-man key release; the sim is us only (no slopes, air control, knockback) |
+| Execution | `brain/moves.py`, `travel.py`, `tests/old_sim.py`, `keyboard.py`, `humanize.py`, `runtime/keylog.py` (11-09) | parked (section 2); no dead-man key release; the sim is us only (no slopes, air control, knockback) |
 | Knowledge | `navmap.py`'s edges + routes (11-09); physics split between `sim.py` and `moves.py` | wrong drop / fall links (docs/state_model.md 1); PLAN-tracker's step 2 reads them as they are, its step 6 registry covers part of section 1 |
 | Metrics | `runtime/exp_meter.py` (11-09) | EXP an hour; not ours in a party; the user proposed 2026-11-24 to drop EXP as a kill signal (open) |
 | Safety | `perception/liedetector.py` (11-16) | not looked for while unfocused; no capture watchdog, no phone alert |
