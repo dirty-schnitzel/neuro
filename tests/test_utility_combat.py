@@ -1248,7 +1248,7 @@ def test_a_star_in_flight_counts_past_its_hit_line_until_its_effect_is_seen():
 def test_the_switches_of_mv_4d_stand_as_judged():
     """Kept: the two forecasts made right with the touch price doubled, together (PLAN-movement, "Step MV-4d")."""
     u = Config().utility
-    assert (u.touch_star, u.turn_sorts, u.touch_times) == (True, True, 2.0) and (u.buff_clear, u.back_off) == (False, False)
+    assert (u.touch_star, u.turn_sorts, u.touch_times) == (True, True, 2.0) and (u.buff_clear, u.back_off, u.safe_time, u.hop_real) == (False,) * 4
 
 
 # ---- the touch's price, where the body ends (PLAN-damage D2) -------------------------------------------------------
