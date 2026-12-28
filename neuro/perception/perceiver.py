@@ -612,6 +612,7 @@ class Perceiver:
             if e["ev"] == "cast":
                 measure.cast_seen(e["t"], e["t_mp"], e["key"], e["how"], e["until"])
                 self.buffs.on_cast(e["t"], e["skill"], f.t)
+                u.cast(e["t"], e["until"])              # (... and it puts off our turns)
         self.buffs.update(f.t)                          # a buff that ran out: Speed, Jump, the swing move back
         return out
 

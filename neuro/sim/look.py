@@ -36,6 +36,7 @@ from collections import deque
 from typing import NamedTuple
 
 from ..card.lateness import Lateness
+from ..facing import Faces
 from ..nav.camera import TICK_S, VIEW, Camera
 from ..track.graph import PLACES
 from ..track.us import GRAB, Place
@@ -57,7 +58,6 @@ SEEN_X = 1.6                            # the cells' shares are of the user's ow
 STAYS = 0.5                             # a cell that hid the tag at least so often hides it for as long as we are in it
 BLINK = {"air": 0.010}                  # a look on its own with no tag: this share in the air ...
 BLINK_ELSE = 0.0026                     # ... and standing or on a rope (only where the map has a recording)
-WALKS = {"left": -1, "right": 1}
 ON_US, ON_MOB = (30.0, 60.0), (35.0, 25.0)              # px sideways and in height: what lies so near is over a mob (tools/sim/s7d_unseen.py, which measured with the same)
 COVERS = True                           # are the mobs hidden that data/mob_holes.json says? (A world's own `COVERS` comes before it: the tests', tools/sim/s7d_runs.py's)
 NEW_NAME = 1_000_000                    # a mob that was forgotten comes back under a number from here on; one that was let go out of the picture under one from twice that on
@@ -322,7 +322,7 @@ class Look:
         self._read, self.births, self.hurt = 0, [], []          # [(when told, the event)], [(when told, how much)]
         self._had, self._slots = None, {}       # the potions left when the hotkeys were told last, and how
         self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
-        self.track, self.held, self.facing = Place(w.map.graph, cfg.track), set(), 1
+        self.track, self.held, self.faces = Place(w.map.graph, cfg.track), set(), Faces(1)
         self.whole = not hasattr(cfg, "hidden")                                 # the reader of before (a hunt's own code, exam.py): the whole tag or nothing
         self.luck, self.unread = tag_luck or w.luck.of("look", "tag"), UNREAD
         self.meter_luck = w.luck.of("look", "meter")
@@ -383,6 +383,8 @@ class Look:
                     self.births.append((e.t + BORN_S + self.D, {"ev": "mob_new", "id": e.mob, "kind": e.kind, "how": "faded in"}))
             elif e.what == "touch" and e.hit:
                 self.hurt.append((e.t + HP_S, e.lost))
+            elif e.what == "cast":
+                self.faces.swing(e.t, e.t + e.swing)
             elif e.what == "buff" and e.name not in self.w.sheet.buffs:         # Dark Sight
                 self.icons.append((e.t + ICON_S, True) if e.until else (e.t, False))
         self._read = len(ev)
@@ -437,15 +439,14 @@ class Look:
             (self.held.add if e["down"] else self.held.discard)(e["key"])
             if e["down"] and e["key"] in GRAB:
                 self.track.grab_t = max(self.track.grab_t, e["t"])
-            if e["down"] and e["key"] in WALKS:
-                self.facing = WALKS[e["key"]]
+            self.faces.key(e["t"], e["key"], e["down"])
         at = None if self.tag_hidden(us) else (float(math.floor(us["x"] + 0.5)), float(math.floor(us["y"] + 0.5)))
         p = self.track
         seen = p.update(t - self.L, at, self.held, True)
         if p.x is None:
             us = {**us, "seen": False}
         else:
-            us = {**us, "seen": seen, "x": p.x, "y": p.y, "place": PLACES[p.place], "node": p.node, "from_node": p.from_node, "vx": p.vx, "vy": p.vy, "facing": self.facing}
+            us = {**us, "seen": seen, "x": p.x, "y": p.y, "place": PLACES[p.place], "node": p.node, "from_node": p.from_node, "vx": p.vx, "vy": p.vy, "facing": self.faces.at(t - self.L)}
         why = self.late.look(t, events, us["seen"], us["place"], us["y"], us["hp"][0])
         if why and self.stop is None:
             self.stop = [round(t, 2), why]

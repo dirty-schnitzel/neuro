@@ -73,7 +73,7 @@ when it arrives. What comes later still is said below. `x` grows to the right, `
 | `floor` | 0, 1 ... | the floor we stand on or stood on last: `env.floors[floor - 1]` |
 | `rope` | 0, 1 ... | the rope we hang on: `env.ropes[rope - 1]`; 0: none |
 | `floor_left`, `floor_right` | px | from our feet to that floor's ends; the left one is negative |
-| `facing` | -1 / 1 | **a belief:** the last walk key. The game turns us at its next 30 ms step at which one walk key alone is down, and not in the middle of a swing; no picture is read for it. For a step of 1/30 s: a walk key alone down in one step's keys has turned us when the next step's keys go down (33 ms); **pressed in the same step as `attack` it has not: that throw goes the old way.** With `left` and `right` both down he keeps his side |
+| `facing` | -1 / 1 | **a belief:** by our walk keys and swings (`neuro/facing.py`): the side of the walk key down alone, or that was last; a turn inside a swing counts from its end. The game turns us at its next 30 ms step at which one walk key alone is down, and not in the middle of a swing; no picture is read for it. For a step of 1/30 s: a walk key alone down in one step's keys has turned us when the next step's keys go down (33 ms); **pressed in the same step as `attack` it has not: that throw goes the old way.** With `left` and `right` both down he keeps his side |
 | `hp`, `hp_max` | HP | a hit's loss shows **0.42 s after the hit**, at the next picture |
 | `mp`, `mp_max` | MP | as on the picture |
 | `exp` | EXP | got since the start, not towards the next level |

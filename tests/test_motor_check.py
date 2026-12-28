@@ -60,6 +60,12 @@ class Game:
         tau = (self.t if t is None else t) - self.air_from
         return max(0.0, V0 * tau - GRAVITY * tau * tau / 2) if tau > 0 else 0.0
 
+    def _face(self) -> None:
+        """The side of the walk key down alone, no swing running (docs/game_rules.md A5)."""
+        one = self.down & {"left", "right"}
+        if len(one) == 1 and self.t >= self.swing_until:
+            self.facing = next(iter(one))
+
     def _cast(self, t) -> None:
         self.n_casts += 1
         self.swing_until = t + self.swing
@@ -79,6 +85,7 @@ class Game:
             self.x += (self.vx_air if self.height(self.t + dt / 2) > 0 else
                        0.0 if self.t + dt / 2 < self.swing_until else self._vx()) * dt
             self.t = nxt
+            self._face()
             if self.way_at is not None and nxt >= self.way_at:      # (a key-down AT this moment comes after it)
                 self.way_at, self.vx_take = None, self._vx()
             if self.takeoff_at is not None and nxt >= self.takeoff_at:
@@ -100,6 +107,7 @@ class Game:
     def key(self, t: float, role: str, down: bool) -> None:
         self.advance(t)
         (self.down.add if down else self.down.discard)(role)
+        self._face()
         if not down:
             return
         standing = self.height() <= 0 and self.takeoff_at is None
@@ -109,8 +117,6 @@ class Game:
                 self.takeoff_at, self.way_at = t + self.lag, t + GAME_FRAME
         elif role == "attack" and t >= self.swing_until:
             self._cast(t)
-        elif role in ("left", "right") and t >= self.swing_until:
-            self.facing = role
         elif role == "mp" and self.potions:
             self.steps.append((t + 0.45, self.potion))
 
@@ -261,11 +267,15 @@ def test_every_shot_flies_where_we_believe(run):
     shots = [r for r in run.script.record()["gestures"]
              if r["kind"] in ("JumpShot", "GroundShot", "HeldShot", "BackShot")]
     flew = {round(t, 3): way for t, way in run.game.shots}
+    both = 0
     for r in shots:
-        assert r["facing"] == r["side"]
+        late = any(a < r["casts"][0] < b for a, b in run.holds(G.OTHER[r["side"]]))      # (a made-up backward chord that lets the
+        both += late                                    # away key go only after the attack key: both down, he throws that key's way - A5)
+        assert (r["facing"] == r["side"]) != late, r
         for cast in r["casts"]:
             near = min(flew, key=lambda t: abs(t - cast))
-            assert abs(near - cast) < 0.02 and flew[near] == r["side"], r
+            assert abs(near - cast) < 0.02 and flew[near] == r["facing"], r
+    assert both <= 1 and len(shots) > 20
 
 
 def test_a_run_keeps_the_rhythm(run):

@@ -182,6 +182,17 @@ def test_a_hit_pose_in_our_window_behind_us_is_unknown(made):
     assert [e["by"] for e in w.of("mob_hit")] == ["unknown"]
 
 
+@pytest.mark.parametrize("keys, by", [([(0.5, "left", True), (0.541, "left", False)], "us"), ([(0.5, "left", True), (0.55, "right", False)], "unknown")])
+def test_a_cast_is_judged_to_the_side_of_the_walk_key_down_alone(made, keys, by):
+    """Right held: the other arrow tapped leaves us facing the mob on the right; the right one let go turns us away (game_rules.md A5)."""
+    w = World(new(made))
+    w.keys = [{"t": 0.1, "key": "right", "down": True}] + [{"t": t, "key": k, "down": d} for t, k, d in keys]
+    w.mobs = hit_mob(1.55)
+    w.press("q", 1.0)
+    w.run(3.4, mp_at=[(1.15, -12)])
+    assert [e["by"] for e in w.of("mob_hit")] == [by]
+
+
 def test_a_new_meter_in_our_window_is_our_hit_and_one_blow_with_its_pose(made):
     w = World(new(made))
 

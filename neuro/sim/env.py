@@ -72,7 +72,7 @@ def _fields(roles, potions, buffs, floors, ropes, kinds, bounds, mobs) -> tuple:
           f("rope", "number", 0, ropes, "Seen.us", "the rope hung on: env.ropes[rope - 1]; 0: none"),
           f("floor_left", "px", -far_x, far_x, "Seen.us", "from our feet to that floor's left end"),
           f("floor_right", "px", -far_x, far_x, "Seen.us", "... and to its right end"),
-          f("facing", "-1 / 1", -1, 1, "own keys", "the way we look, a belief: the last walk key"),
+          f("facing", "-1 / 1", -1, 1, "own keys", "the way we look, a belief: by our walk keys and swings (neuro/facing.py)"),
           f("hp", "HP", 0, 99999, "Seen.us", "a hit shows 0.42 s after it"),
           f("hp_max", "HP", 1, 99999, "Seen.us", ""),
           f("mp", "MP", 0, 99999, "Seen.us", ""),

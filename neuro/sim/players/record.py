@@ -63,7 +63,7 @@ class Record:
         self.where_s: Counter = Counter()       # seconds by what the goal was doing
         self.lone: list = []                    # seconds standing with nothing done, a stretch each
         self._early, self._ups, self._numbers = [], [], {}
-        self._belief, self._jump_what, self._ap, self._was, self._acts, self._landed = 1, None, None, None, {}, -math.inf
+        self._jump_what, self._ap, self._was, self._acts, self._landed = None, None, None, {}, -math.inf
 
     def of(self, player) -> None:
         self.p, self.b, self.w = player, player.brain, player.w
@@ -79,9 +79,7 @@ class Record:
         rec = {"t": t, "key": key, "role": role, "down": down, "x": body.x, "swing": swing}
         self.sent.append(rec)
         if role in SIDES:
-            if down:
-                self._belief = SIDES[role]
-            else:
+            if not down:
                 self._ups.append(rec)
         if down and role in ("jump", "attack"):
             free = w.free()
@@ -114,7 +112,7 @@ class Record:
         if what == "cast":
             last = self.b.combat.last
             self._numbers[e.cast] = len(self.casts)
-            self.casts.append({"t": e.t, "held": e.held, "air": e.air, "facing": e.facing, "belief": self._belief, "what": None if last is None else last.what,
+            self.casts.append({"t": e.t, "held": e.held, "air": e.air, "facing": e.facing, "belief": SIDES.get(self.p.motor.expect.facing(e.t), 1), "what": None if last is None else last.what,
                                "moving": bool(last and last.moving), "target": None, "ground": w.P.ground_of(e.node), "home": w.home(e.node)})
         elif what == "target":
             self.casts[self._numbers[e.cast]]["target"] = e.mob

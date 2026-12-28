@@ -508,7 +508,7 @@ def engine_files() -> list:
     """All that makes a run of this engine but the brain's side (`OWN`), and what reads its figures (hunt.py, measures.py: a kept forecast holds them)."""
     sim = Path(__file__).resolve().parent
     files = [p for p in sorted(sim.rglob("*")) if p.suffix in (".py", ".json") and p.relative_to(sim).parts[0] not in NOT_ENGINE and p.name not in NOT_ENGINE]
-    files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "profile.py", "gamedata.py")]
+    files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "facing.py", "profile.py", "gamedata.py")]
     return files + sorted((REPO / "profiles").rglob("*.toml")) + [ASSETS / "manifest.json"]
 
 

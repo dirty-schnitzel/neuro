@@ -177,7 +177,7 @@ def test_the_fingerprint_is_the_engines_and_not_the_exams(monkeypatch, tmp_path)
     for part in ("neuro", "profiles", "assets"):
         (tmp_path / part).mkdir()
     shutil.copytree(REPO / "neuro" / "sim", tmp_path / "neuro" / "sim", ignore=shutil.ignore_patterns("__pycache__"))
-    for p in ("nav/body.py", "nav/camera.py", "profile.py", "gamedata.py"):
+    for p in ("nav/body.py", "nav/camera.py", "facing.py", "profile.py", "gamedata.py"):
         (tmp_path / "neuro" / p).parent.mkdir(exist_ok=True)
         shutil.copy(REPO / "neuro" / p, tmp_path / "neuro" / p)
     shutil.copytree(REPO / "profiles", tmp_path / "profiles", dirs_exist_ok=True)

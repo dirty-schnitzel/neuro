@@ -51,8 +51,8 @@ MOB_HIT. The witnesses, from the mob records frame by frame: the HP METER appear
 green share FALLING by more than meter_fall; a HIT POSE beginning (a hit1 sighting after a living pose: its begin
 exact when the mob was seen on the frame before, else between); a DIE POSE beginning (at the death, below). Each is
 judged against our casts: one whose WINDOW (key-down + land for a pose - a throw's flight line at the mob's distance -,
-+ meter_win for a meter) meets the witness's time, the mob in that skill's reach (its box against the mob's body, + reach_pad; the side we face = the last left /
-right key-down; a box mirrored behind us = "unknown") -> BY US; the time fits but the reach does not -> UNKNOWN; no
++ meter_win for a meter) meets the witness's time, the mob in that skill's reach (its box against the mob's body, + reach_pad; the side we face = the walk
+key's that was down alone last, neuro/facing.py; a box mirrored behind us = "unknown") -> BY US; the time fits but the reach does not -> UNKNOWN; no
 window -> BY ANOTHER (on a mob with a meter: its green share falling outside our windows; on a mob with no meter: a hit
 pose with no hit of ours - step 5a's clarifications). A meter FALL the meter takes back (a rise to its level before
 within meter_misread_s: a meter never rises) is a misread - no witness, no damage in the credit. A NEW meter needs no reach (only a mob we hit shows one: step 5a,
@@ -89,6 +89,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..config import Events as EventsCfg
+from ..facing import Faces
 
 PASS = ("mob_new", "mob_gone", "mob_left", "spawn_seen", "player_new", "player_left", "drop_new", "drop_gone", "slot",
         "fact")
@@ -403,8 +404,7 @@ class Events:
         self.ranged = profile.weapon_class in RANGED
         self.weapon_type, self.attack_speed = profile.weapon_type, profile.attack_speed
         self.items = {i.key: i.use for i in profile.items if i.use in ("hp", "mp")}
-        self.facing = 0
-        self.face_t = deque()                       # (t, facing after it)
+        self.faces = Faces()                        # which way we face, by our walk keys and casts
         self.item_t = deque()                       # (t, key): item key-downs
         self.me = deque()                           # (t, x, y)
         self.touch = deque()                        # (t, [mob ids whose body is over ours])
@@ -436,9 +436,7 @@ class Events:
         mp_now = self.hud["mp"]
         for k in sorted(keys or (), key=lambda k: k["t"]):
             kt, key, down = k["t"], k["key"], k["down"]
-            if down and key in ("left", "right"):
-                self.facing = -1 if key == "left" else 1
-                self.face_t.append((kt, self.facing))
+            self.faces.key(kt, key, down)
             if down and key in self.items:
                 self.item_t.append((kt, key))
             self.casts.key(kt, key, down, mp_now, place)
@@ -462,7 +460,8 @@ class Events:
                     self.out.append({"ev": "we_died", "t": t})
         for c in self.casts.new:
             c.me = self._me_at(c.t)
-            c.facing = self._facing_at(c.t)
+            c.facing = self.faces.at(c.t, begins=True)
+            self.faces.swing(c.t, c.t + self.rules[c.key].swing[1])
             self.recent.append(c)
             self.all_casts.append(c)
             s = self.rules[c.key]
@@ -535,14 +534,6 @@ class Events:
             if abs(tt - t) <= hold and (best is None or abs(tt - t) < abs(best[0] - t)):
                 best = (tt, x, y)
         return None if best is None else (best[1], best[2])
-
-    def _facing_at(self, t) -> int:
-        f = 0
-        for tt, v in self.face_t:
-            if tt > t:
-                break
-            f = v
-        return f if f or not self.face_t else (self.face_t[0][1] if self.face_t[0][0] <= t else 0)
 
     # ------------------------------------------------------------------ the mobs' witnesses
     def _body(self, kind):
@@ -1069,7 +1060,7 @@ class Events:
 
     def _prune(self, t):
         lim = t - KEEP_S
-        for dq in (self.face_t, self.item_t, self.me, self.touch):
+        for dq in (self.item_t, self.me, self.touch):
             while len(dq) > 1 and dq[0][0] < lim:
                 dq.popleft()
         while self.recent and self.recent[0].t < lim:

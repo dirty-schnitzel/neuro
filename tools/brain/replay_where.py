@@ -139,8 +139,6 @@ def grade_one(job) -> dict:
     cp.stay["map"] = int(cp.stay["map"])
     plain = cp.facts
     cp.facts = lambda active=BUFFS.get(s, ("Haste", "Claw Booster")): plain(active=active)
-    walks = cp.walk_presses()
-    cp.walk_t, cp.walk_side = [w[0] for w in walks], [1 if w[2] == "right" else -1 for w in walks]
     style, cfg = styles.load("user"), Config()
     todo = asked(L.bundle(s), s)
     events = sorted((e for e in cp.events if e.get("t") is not None), key=lambda e: e["t"])
