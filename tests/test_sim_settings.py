@@ -84,8 +84,14 @@ def test_every_mobs_speed_is_the_registrys():
         assert R.mob_speed(m["info"], bool(m["frames"].get("fly"))) == pytest.approx(float(reg.get(f"mob.{k}.speed") or 60.0)), k
 
 
-def test_the_capacity_is_that_of_todays_simulator_on_every_map():
-    from arena_floors import capacity
+def test_the_capacity_is_the_guides_formula_on_every_map():
+    """docs/game_rules.md E2, written out a second time (tests/arena_floors.py's own, until step 11): the footholds without the walls; on the maps with a census 15, 16, 33, 16, 16."""
+    def capacity(m):
+        f = [v for v in (m["footholds"].values() if isinstance(m["footholds"], dict) else m["footholds"]) if v["x1"] != v["x2"]]
+        xs, ys = [v[k] for v in f for k in ("x1", "x2")], [v[k] for v in f for k in ("y1", "y2")]
+        w, h = max(800, max(xs) - min(xs) - 40), max(600, max(ys) - min(ys) + 330 - 450)
+        return max(1, min(40, math.floor(w * h * float(m.get("mobRate") or 1.0) / 128000 + 1e-6)))
+    assert [capacity(json.loads((ROOT / "maps" / str(i) / "map.json").read_text(encoding="utf-8"))) for i in (HG2, 10003061, 10005063, 10004040, 10003111)] == [15, 16, 33, 16, 16]
     n = 0
     for p in (ROOT / "maps").glob("*/map.json"):
         m = json.loads(p.read_text(encoding="utf-8"))
