@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 15:54
-- **Now:** every step is done; the old simulator is replaced in `sim-build` (13cc1676); what is left is the merges into the other branches
+- **Updated:** 2026-12-28 21:20
+- **Now:** every step is done, the code review too ("The code review"); pull request 3 is merged into `movement-build` (6c631292), pull request 4, the review's leftovers, is open and approved
 - **Running:** nobody
-- **Waiting on the user:** 1. a code review session of pull request 3, `sim-build` into `movement-build` (https://github.com/dirty-schnitzel/neuro/pull/3; they have its prompt), then their merge, before MV-5 and when no measurement runs in that worktree 2. later the merges into `utility-build` and `dev`
-- **Blocked by:** nothing
-- **Needs:** nothing
-- **Next:** what the review finds is mended on `sim-build`; the merges; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
-- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: MV-4e mends the hang under a rope's top, the 106 hunts read 40 / 40 / 39 and 63 / 63 / 63 of 66 until then; its merge takes the old files away. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
+- **Waiting on the user:** nothing now; later the word for the merges into `utility-build` and `dev`
+- **Blocked by:** pull request 4 waits for PLAN-movement's MV-4f to close (the user: "merge it")
+- **Needs:** about an hour of a quiet PC for the exam
+- **Next:** `neuro sim exam whole` once on the reviewed code, before MV-5 ("The code review"); the merges; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
+- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: the hang under a rope's top is mended (MV-4e, d93c0974), the 106 hunts read 40 of 40 and 66 of 66. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
@@ -597,6 +597,17 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **References, touches a kill on one floor, old | new:** JenkinsJob2 0.586 | **0.519**, the reference 0.161 | **0.043**, the final state 0.148 | **0.057**.
 - **The bot in `sim-build` is `movement-build`'s of 3aeaed7d now** (MV-4c, MV-4d's kept change): experiments of the bot from before the merge are not to be compared with later ones.
 - **Lost with it:** the look-by-look check that the bot is given the same as in the old simulator; `stuck` on one floor.
+
+### The code review, 2026-12-28 (the user: "code review done, wrap up")
+- **Pull request 3** (`sim-build` into `movement-build`): MERGED by the user at 9359f18b. The mends made before it: an experiment never takes or clears a folder that is there (it could delete saved characters and plays); the exam plays an old hunt with its own `door.py` and never tells another brain's forecast as this one's; a stand of 0.30 s counts as waiting
+  on every look; a buff's cost is asked for again when it is taken.
+- **Pull request 4** (the leftovers, 84b7966f to cddea659, seven commits): OPEN, its merge approved by the user, after MV-4f. What he began before a death gives nothing after it; another time step is told as a change; an experiment goes on only with the code its runs were made with; saved settings and `app.json` are not written over unasked; a fault of the code ends
+  the run, not the window; `mv_h_features.py`'s window, which moves MV-5's range row (decided by the user, in PLAN-movement). A commit of this plan file moves the pull request's head: documents only.
+- **TO DO, not done by anybody: the exam on this code.** The gate's forecasts were last run on 7e's (a686158e: +0.2 % and -3.2 %). Since then the engine is shown the same to the last event on fixed runs only: step 11's 36, the review's 12 and 15; runs in which he dies, or HP or MP runs out under a buff, differ on purpose. The fingerprint has changed, so
+  the forecasts are made anew, about an hour, not beside a measurement of MV-4f.
+- **Known, not mended:** a star in the air that brings a level while he lies dead fills his HP; a file in `styles/` changed during an experiment reaches its later runs unsaid; the command shown after saving settings has no quotes.
+- **An experiment begun before the review needs another name to go on.** The app has to be started anew to have all of this.
+- **For PLAN-movement, asked by the user on 2026-12-28:** their 15 minutes on the Swamp against MV-4d's kept version in the simulator (40 runs of 600 s): hits a kill 0.110 | 0.293 (its best run 0.160), touches a kill 0.182 | 0.422, EXP an hour 58,474 | 47,665, kills an hour 1,211 | 963, casts a kill 2.23 | 2.36. One play with 37 hits, in bunches.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.

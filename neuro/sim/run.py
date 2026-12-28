@@ -22,7 +22,7 @@ from pathlib import Path
 from . import measures as M
 from .events import row
 from .look import Eye
-from .settings import Settings
+from .settings import ASSETS, Settings
 from .world import Fell, World
 
 MARK = "simulated.json"
@@ -40,6 +40,48 @@ def commit() -> str | None:
         return subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=40", "--exclude=*"], cwd=REPO, capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip() or None
     except OSError:
         return None
+
+
+# ---- what a run is made of --------------------------------------------------------------------------------------------------
+DOOR = "neuro/runtime/door.py"              # the classes between brain and Motor
+OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "neuro/nav/navmap.py", "neuro/nav/selfstate.py",
+       "neuro/nav/sim.py", DOOR, "styles")  # what a hunt brings of its own (nav/navmap.py: its brain reads a number there; nav/selfstate.py: the mover's of before 2026-12-25 did; nav/sim.py: until
+#                                             2026-12-28 its track/facts.py read two)
+NOT_ENGINE = ("app", "draw", "exam.py", "tape.py", "experiment.py", "maps.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
+
+
+def engine_files() -> list:
+    """All that makes a run of this engine but the brain's side (`OWN`), and what reads its figures (hunt.py, measures.py: a kept forecast holds them)."""
+    sim = Path(__file__).resolve().parent
+    files = [p for p in sorted(sim.rglob("*")) if p.suffix in (".py", ".json") and p.relative_to(sim).parts[0] not in NOT_ENGINE and p.name not in NOT_ENGINE]
+    files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "facing.py", "profile.py", "gamedata.py")]
+    return files + sorted((REPO / "profiles").rglob("*.toml")) + [ASSETS / "manifest.json"]
+
+
+def own_files() -> list:
+    """The brain's side of this folder (`OWN`): what a run of the present bot is made of beside the engine's files."""
+    out = []
+    for o in OWN:
+        p = REPO / o
+        out += [q for q in sorted(p.rglob("*") if p.is_dir() else [p]) if q.suffix in (".py", ".json", ".toml") and q.is_file()]
+    return out
+
+
+def _digest(files: list) -> str:
+    h = hashlib.sha256()
+    for p in files:
+        h.update(p.relative_to(REPO).as_posix().encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:10]
+
+
+def fingerprint() -> str:
+    """Of the engine's files: a forecast made by the same ones is the same. What a hunt brings of its own is not in it: no run of a hunt loads the present one's."""
+    return _digest(engine_files())
+
+
+def code() -> str:
+    """Of all a run of the present bot is made of, as it lies there now: what `commit` cannot tell apart, two states with changes that are in no commit. (Not cached: the files may change.)"""
+    return _digest(engine_files() + own_files())
 
 
 def player_of(eye: Eye, settings: Settings, record=None):
@@ -187,4 +229,4 @@ class Run:
         return self.player.look.view()
 
 
-__all__ = ["Run", "MARK", "Unknown", "commit", "player_of"]
+__all__ = ["Run", "MARK", "OWN", "Unknown", "code", "commit", "engine_files", "fingerprint", "player_of"]

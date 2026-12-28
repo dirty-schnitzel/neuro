@@ -151,7 +151,12 @@ def events(s):
         E["kill"].append((i, min(c, 5.0), lv, ex))
         # the last mob here is dead (none in reach 0.3-0.8 s later): until the walk that leaves - 0.4 s or more to one
         # side - begins; 0 = already walking
-        w = slice(i + int(0.3 / DT), i + int(0.8 / DT))
+        # (round: int(0.3 / 0.05) is 5. Until 2026-12-28 the window began at 0.25 s and missed about a tenth of the cases,
+        # more on short captures: PLAN-movement's numbers of 2026-12-22 / 23 are so. The stored files of H, H2 and
+        # careful/swamp are of the right window since then, the old ones beside them as <name>.window-0.25s.<ending>;
+        # still old, made before K4's keys were put right or without K3 and K4: in H2 ant_short, hold_K4, more, test_*,
+        # windows_*_rawnodes and its folders K1K2 .. N5)
+        w = slice(i + round(0.3 / DT), i + round(0.8 / DT))
         if w.stop < n - 130 and not s.inreach[w].any() and s.place[i] != "r":
             go = np.nan
             for q in range(i, i + int(6 / DT)):
@@ -364,7 +369,7 @@ def one(name):
     ev = {"kill_change": H.q([e[1] for e in E["kill"]]), "kill_leave": H.q([6.0 if np.isnan(e[2]) else e[2] for e in E["kill"]], 2),
           "go": H.q([6.0 if np.isnan(e[1]) else e[1] for e in E["go"]], 2),
           "go_walking_already": round(float(np.mean([e[1] == 0 for e in E["go"]] or [np.nan])), 3),
-          "go_in_0.3s": round(float(np.mean([0 < e[1] <= 0.3 for e in E["go"]] or [np.nan])), 3),
+          "go_in_0.3s": round(float(np.mean([0 < e[1] <= 0.3 + 1e-9 for e in E["go"]] or [np.nan])), 3),
           "_go": [6.0 if np.isnan(e[1]) else round(float(e[1]), 2) for e in E["go"]],
           "react": H.q([e[1] for e in E["react"] if not e[2]], 2),
           "react_none": round(float(np.mean([np.isnan(e[1]) for e in E["react"] if not e[2]] or [np.nan])), 3),

@@ -128,9 +128,6 @@ def window(job) -> list:
     """The brain over [t0, t1] of REF with the buffs' ends given -> [(t, the lull, our casts asked)] a tick."""
     t0, t1, ends, seed = job
     cp = RB.cap_of("REF")
-    if not hasattr(cp, "walk_t"):
-        W = cp.walk_presses()
-        cp.walk_t, cp.walk_side = [w[0] for w in W], [1 if w[2] == "right" else -1 for w in W]
     build = RB.registry_of
 
     def registry(c):                            # (both run nearly always on REF: the reach and the walk with them)

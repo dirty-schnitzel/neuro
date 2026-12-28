@@ -9,18 +9,22 @@
 THE BOT (`s.bot`, players/brain.py; he casts his buffs himself) plays the run he would play with nobody watching, whatever the speed. A picture gives him BOT_S of the PC's time: when the
 speed asked for needs more, the world stays behind it (`s.w.t`) and the window's clock waits for it.
 
+A FAULT OF THE CODE (any exception but a fall out of the map) ends the run and nothing else. The bot's: he stops, as he does by himself, his keys come up and the world goes on. The world's, in
+your own play or after the bot stopped: it stands as it is. The panel says so, `s.fault` says it whole (the menu shows it), the log has the traceback.
+
 THE LOG, <folder>/<date>_<time>_<character>_<map id>.jsonl, a JSON object a line:
     {"head": ...}                   the settings (they are the whole run together with the keys), what each key is, `row`: the names of the numbers of a picture's row
     {"k": [t, key, role, down]}     every key, at the exact time the world took it: played again they give the same events
     {"e": [what, t, ...]}           every event of the world (events.py)
     {"p": [...]}                    a picture
     {"say": [t, text]}              a line of the bot's own log
-    {"error": ...}                  our body fell out of the map and was put back
+    {"error": ...}                  our body fell out of the map and was put back; with "trace", the traceback: a fault of the code
     {"end": ...}                    the sums"""
 import dataclasses
 import json
 import math
 import time
+import traceback
 from datetime import datetime
 from pathlib import Path
 
@@ -55,6 +59,12 @@ def looks(s: Settings) -> str:
     """What the pictures of a run hang on: the map, the character and what he wears, throws and has learned."""
     c = s.character
     return repr((s.map, c.profile, {k: v for k, v in c.changes.items() if k in ("weapon", "gear", "stars", "skills")}))
+
+
+def where(e: Exception) -> str:
+    """A fault in words: what, and the line it came from."""
+    at = traceback.extract_tb(e.__traceback__)[-1]
+    return f"{e!r} in {Path(at.filename).name}, line {at.lineno} ({at.name})"
 
 
 class Hand:
@@ -98,6 +108,7 @@ class Session:
             n += 1
         self.file, self.log = file, open(file, "w", encoding="utf-8", newline="\n")
         self.rows, self.ms, self.logged, self.until = [], [], 0, 0.0
+        self.fault, self.stands = "", False             # a fault of the code that ended the run, in words; the world goes no further
         self._write({"head": {"simulated": True, "start": f"{datetime.now():%Y-%m-%d %H:%M:%S}", "settings": s.to_dict(), "fill": self.w.fill, "keys": self.roles, "row": ROW}})
         if who == "the bot":
             self.bot = player_of(eye, s, Hand(self._write))
@@ -109,7 +120,7 @@ class Session:
     # ---- the user's keys ------------------------------------------------------------------------------------------------
     def press(self, t: float, key: str, down: bool) -> bool:
         role = self.roles.get(key)
-        if role is None or self.bot is not None:
+        if role is None or self.bot is not None or self.stands:
             return False
         t = max(t, self.w.t)
         if role in NOT_BUILT:
@@ -123,7 +134,10 @@ class Session:
             self.panel.pressed(self.w, role, t)
         else:
             del self.held[key]
-        self._into(t, key, role, down)
+        try:
+            self._into(t, key, role, down)
+        except Exception as e:
+            self._breaks(e)
         return True
 
     def _into(self, t: float, key: str, role: str, down: bool) -> None:
@@ -143,11 +157,13 @@ class Session:
     def picture(self, t: float | None, over=None, more: str = ""):
         """`more`: a word for the status line."""
         a = now()
-        if t is not None:
+        if t is not None and not self.stands:
             try:
                 self._on(max(t, self.w.t), a)
             except Fell as e:
                 self._fell(e)
+            except Exception as e:
+                self._breaks(e)
         b = now()
         cmds = self.art.compose(self.show)
         c = now()
@@ -164,7 +180,14 @@ class Session:
     def _on(self, t: float, begun: float) -> None:
         if self.bot is None:
             return self.panel.news(self.show.run(t))
-        self.bot.to(t, lambda: now() - begun > BOT_S)
+        try:
+            self.bot.to(t, lambda: now() - begun > BOT_S)
+        except Fell:
+            raise
+        except Exception as e:
+            if self.bot.stop is not None:                                                           # (he does nothing any more: it is the world's)
+                raise
+            self._stops(e)
         self.panel.news(self.show.seen())
         if self.bot.stop is not None and self.w.t - self.panel.said[1] > 2.0:                       # (said again for as long as it is looked at)
             self.panel.say(f"the bot stopped: {self.bot.stop} (Esc: the menu)", self.w.t)
@@ -182,6 +205,27 @@ class Session:
     def _fell(self, e: Exception) -> None:
         self._write({"error": str(e)})
         self.w.again()
+
+    def _stops(self, e: Exception) -> None:
+        """A fault of the bot's: his run is over, as when he stops by himself."""
+        self.bot.stop, self.bot.running = f"a fault of his, {type(e).__name__}", False
+        self.fault = f"The bot stopped at {self.w.t:.1f} s by a fault of his own: {where(e)}. All of it is in {self.file}"
+        self.panel.said = "", -9.0                                                                  # (nothing said a moment ago holds it up)
+        self.wrong(e)
+        self.bot.motor.release_all()
+
+    def _breaks(self, e: Exception) -> None:
+        """A fault of the world's: it stands from here on, for what it would do next is no run."""
+        self.stands = True
+        self.held.clear()
+        self.fault = self.fault or f"The run broke off at {self.w.t:.1f} s by a fault: {where(e)}. All of it is in {self.file}"
+        self.panel.say(f"the run broke off: a fault, {type(e).__name__} (Esc: the menu)", self.w.t)
+        self.wrong(e)
+
+    def wrong(self, e: Exception) -> None:
+        """A fault of the code into the log, now: who asks for it once a fault has it there once."""
+        self._write({"error": repr(e), "trace": "".join(traceback.format_exception(e))})
+        self.log.flush()
 
     # ---- the log --------------------------------------------------------------------------------------------------------
     def _write(self, r: dict) -> None:
@@ -208,7 +252,10 @@ class Session:
         if self.log.closed:
             return
         if self.bot is not None:
-            self._last_keys()
+            try:
+                self._last_keys()
+            except Exception as e:                      # (after a fault of his: the log is ended all the same)
+                self.wrong(e)
         self._flush()
         ms = np.array(self.ms) if self.ms else np.zeros((1, 4))
         self._write({"end": {"seconds": self.w.t, "kills": self.show.kills, "exp": self.w.exp, "pictures": len(self.ms), "ms_p50": np.median(ms, 0).round(2).tolist(),

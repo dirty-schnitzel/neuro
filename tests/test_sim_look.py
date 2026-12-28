@@ -401,14 +401,14 @@ def test_our_place_is_the_trackers_from_whole_pixels_and_our_keys():
 
 
 def test_the_side_we_face_is_the_trackers_belief_from_our_keys():
-    """A walk key pressed inside a swing turns us at its end; the tracker says so at once, as late as its picture."""
+    """A walk key pressed inside a swing turns us at its end; the tracker says so then, as late as its picture."""
     h = Hand(world(fill=0), [(1.0, "attack", True), (1.05, "attack", False), (1.2, "left", True)])
     seen, truth = [], []
     for _ in range(60):
         seen.append(h.see().us["facing"])
         truth.append(h.k.w.facing)
     a, b = seen.index(-1) / 30, truth.index(-1) / 30
-    assert 1.2 < a < 1.31 and b > 1.6 and set(seen[:36]) == {1}
+    assert b > 1.6 and b <= a < b + 0.11 and set(seen[:48]) == {1}
 
 
 # ---- it only looks ----------------------------------------------------------------------------------------------------------

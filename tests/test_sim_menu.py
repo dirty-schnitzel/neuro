@@ -315,6 +315,34 @@ def test_saved_settings_can_be_a_side_of_an_experiment(m, monkeypatch):
     assert m.lab.kept() == [] and "is gone" in m.said
 
 
+def test_saved_settings_that_cannot_be_deleted_are_said_and_stay(m):
+    """Another program holds the file: Windows refuses to delete it."""
+    m.go("saved"), to(m, "name"), typed(m, "Held"), m.key("enter")
+    to(m, "Save"), m.key("enter")
+    assert m.lab.kept() == ["Held"]
+    to(m, "Held"), m.key("delete")
+    with open(m.lab.root / "setups" / "Held.json", encoding="utf-8"):
+        m.key("delete")
+    assert m.warns and "could not be deleted" in m.said and m.lab.kept() == ["Held"]
+    m.key("delete"), m.key("delete")
+    assert m.lab.kept() == [] and "is gone" in m.said
+
+
+def test_saved_settings_are_written_over_only_when_asked_twice_however_the_name_is_typed(m):
+    """Windows takes "full" and "Full" for one file."""
+    def save(name, fill):
+        m.q.field("fill").type(str(fill))
+        m.go("saved"), to(m, "name"), typed(m, name), m.key("enter"), to(m, "Save"), m.key("enter")
+    save("Full", 30), save("full", 31)
+    assert "'Full' is there already" in m.said and "once more" in m.said and m.lab.of("Full").fill == 30
+    m.key("enter")
+    f = m.lab.root / "setups" / "Full.json"
+    assert m.lab.kept() == ["Full"] and m.lab.of("Full").fill == 31 and m.kept_as == "Full"
+    assert not m.warns and "'Full'" in m.said and m.said.endswith(str(f)) and [p.name for p in f.parent.iterdir()] == ["Full.json"]
+    save("Fuller", 32)                                                  # (another name is not asked about)
+    assert not m.warns and m.lab.kept() == ["Full", "Fuller"]
+
+
 def a_result(m, whole=True):
     """An experiment's folder with made-up runs."""
     from neuro.sim import experiment as X
@@ -328,6 +356,16 @@ def a_result(m, whole=True):
              "figures": {**{f: 1.0 for f in Q.FIGURES}, "EXP an hour": 1000.0 * n + 500 * (k == "B")}} for n in ([4, 5, 6] if whole else [4]) for k in "AB"]
     (d / "result.json").write_text(json.dumps(r), encoding="utf-8")
     (d / "runs.jsonl").write_text("".join(json.dumps(q) + "\n" for q in rows), encoding="utf-8")
+
+
+def test_why_an_experiment_ended_is_read_to_its_last_word(m):
+    """A row is cut at its end: what is to be done stands there."""
+    from neuro.sim.app.lab import Going
+    why = "The experiment 'x' cannot go on: " + "a file that a run is made of was changed since. " * 4 + "Give this one another --name"
+    m.lab._going = Going("x", 1, 2, 3.0, None, "", True, why)
+    m.go("experiment")
+    said = [r.text for r in m.rows() if r.kind == "note"]
+    assert " ".join(said) == why and max(map(len, said)) <= 84
 
 
 def test_a_result_is_shown_exported_and_its_settings_taken(m):

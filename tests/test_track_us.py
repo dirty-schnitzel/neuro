@@ -313,9 +313,59 @@ def test_where_our_hidden_tag_must_be(graph):
     assert then(us, 0.02) is None and us.near == (100, 300, 74, 17)              # no speed known: where it was
 
 
-def test_facing_is_the_last_walk_key(graph):
+def pressed(us, *events, until=None, casts=()):
+    """Our key events [(t, key, down)] a look of 1/30 s at a time, `casts` = [(t, until)] told once they began -> the side at the end."""
+    end, k = until if until is not None else max(t for t, _, _ in events) + 0.05, 0
+    for n in range(int(end * 30) + 2):
+        t = n / 30
+        now = [{"t": a, "key": key, "down": down} for a, key, down in events[k:] if a <= t]
+        k += len(now)
+        us.update(at(t, 1000, 197.5), now)
+        for a, b in casts:
+            if t - 1 / 30 < a <= t:
+                us.cast(a, b)
+    return us.state()["facing"]
+
+
+@pytest.mark.parametrize("held, tapped, side", [("right", "left", 1), ("left", "right", -1)])
+def test_a_walk_key_tapped_while_the_other_is_held_turns_nobody(graph, held, tapped, side):
+    """The hunt of 2026-12-28, 50.20 s: right held, left down for 41 ms, 4.3 s of walking and four throws to the right (game_rules.md A5)."""
+    tap = [(0.1, held, True), (0.88, tapped, True), (0.9215, tapped, False)]
+    assert pressed(Us(graph), *tap) == side
+    assert pressed(Us(graph), *tap[:2], until=0.90) == side                     # both down: the side he had
+    assert pressed(Us(graph), *tap, (5.2, held, False), until=5.5) == side      # ... and once both are up
+
+
+def test_a_roll_of_the_walk_keys_turns_at_the_old_ones_release(graph):
+    roll = [(0.1, "right", True), (0.50, "left", True), (0.60, "right", False)]
+    assert pressed(Us(graph), *roll[:2], until=0.57) == 1
+    assert pressed(Us(graph), *roll) == -1
+    assert pressed(Us(graph), *roll, (0.9, "left", False)) == -1
+
+
+def test_both_walk_keys_let_go_leave_the_side_of_the_one_down_alone_last(graph):
+    both = [(0.1, "left", True), (0.5, "right", True)]
+    assert pressed(Us(graph), *both, (0.7, "left", False), (0.8, "right", False)) == 1
+    assert pressed(Us(graph), *both, (0.7, "left", False), (0.7, "right", False)) == -1
+    assert pressed(Us(graph), *both, (0.7, "right", False), (0.8, "left", False)) == -1
+
+
+def test_a_walk_key_let_go_or_pressed_in_a_swing_turns_us_at_its_end(graph):
+    swing = [(1.0, 1.6)]
+    held = [(0.1, "right", True), (0.9, "left", True), (1.2, "right", False)]
+    assert pressed(Us(graph), *held, until=1.5, casts=swing) == 1               # the left one alone down, but he swings
+    assert pressed(Us(graph), *held, until=1.7, casts=swing) == -1
+    assert pressed(Us(graph), *held, (1.4, "left", False), until=1.7, casts=swing) == 1         # up before the end: nothing
+
+
+def test_a_walk_key_that_was_down_when_the_swing_began_keeps_its_side(graph):
+    """A turn before the throw's key counts, though the throw is known only afterwards (its MP step)."""
+    assert pressed(Us(graph), (0.1, "right", True), (0.3, "right", False), (0.90, "left", True), until=1.3, casts=[(1.0, 1.6)]) == -1
+
+
+def test_facing_follows_the_walk_keys_and_no_other(graph):
     us = Us(graph)
-    us.update(at(0.0, 1000, 197.5), [{"t": 0, "key": "left", "down": True}, {"t": 0, "key": "left", "down": False}])
+    us.update(at(0.05, 1000, 197.5), [{"t": 0, "key": "left", "down": True}, {"t": 0.04, "key": "left", "down": False}])
     assert us.state()["facing"] == -1
     us.update(at(0.1, 1000, 197.5), [{"t": 0.05, "key": "q", "down": True}])
     assert us.state()["facing"] == -1

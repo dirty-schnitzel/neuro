@@ -85,6 +85,7 @@ from neuro.brain.utility import Utility  # noqa: E402
 from neuro.brain.utility import style as styles  # noqa: E402
 from neuro.brain.utility.tiers import choose  # noqa: E402
 from neuro.config import Config, corpus_root  # noqa: E402
+from neuro.facing import Faces  # noqa: E402
 from neuro.humanize import Humanizer  # noqa: E402
 from neuro.motor.library import Library  # noqa: E402
 
@@ -272,18 +273,18 @@ def replay(spec, style, hands, on_tick, likeness=1.0, fps=30, seed=1):
     for a, b in intervals(spec):
         i0, i1 = int(np.searchsorted(cp.T, a)), int(np.searchsorted(cp.T, b))
         k = bisect.bisect_right(et, cp.T[max(i0 - 1, 0)]) if i0 else 0
-        facing, from_node = 0, 0
-        j = bisect.bisect_right(cp.walk_t, cp.T[i0]) - 1 if i0 else -1
-        if j >= 0:
-            facing = cp.walk_side[j]
+        from_node = 0
+        faces = Faces()                         # (the user's keys and the casts the brain makes of them -> the side we face once
+                                                # the swing is over: as the Motor tells a live hunt's brain, door.py `facing`)
+        for e in evs[:k]:
+            faces.key(e["t"], e["key"], e["down"])
         for i in range(i0, i1, step):
             t = float(cp.T[i])
             k1 = bisect.bisect_right(et, t)
             keys = [{"t": e["t"], "key": e["key"], "down": e["down"]} for e in evs[k:k1]]
             k = k1
             for e in keys:
-                if e["down"] and e["key"] in ("left", "right"):
-                    facing = -1 if e["key"] == "left" else 1
+                faces.key(e["t"], e["key"], e["down"])
             pl = int(cp.place[i])
             seen = pl >= 0 and not np.isnan(cp.me[i, 0])
             if seen and pl in (cp.STAND, cp.ROPE):
@@ -294,13 +295,15 @@ def replay(spec, style, hands, on_tick, likeness=1.0, fps=30, seed=1):
                 sl[key] = {"kind": kind, "id": cid, "amount": amount}
             us = {"seen": seen, "x": float(cp.me[i, 0]) if seen else None, "y": float(cp.me[i, 1]) if seen else None,
                   "place": cp.PLACES[pl] if pl >= 0 else None, "node": int(cp.node[i]), "from_node": from_node,
-                  "facing": facing, "act": "unknown", "exp": cp.exp[i], "slots": sl, "vx": float(cp.vx[i]),
+                  "facing": faces.at(math.inf), "act": "unknown", "exp": cp.exp[i], "slots": sl, "vx": float(cp.vx[i]),
                   "hp": None if cp.hp[i] is None else [cp.hp[i], cp.hp_max[i]],
                   "mp": None if cp.mp[i] is None else [cp.mp[i], cp.mp_max[i]]}
             mobs = [SimpleNamespace(id=m[0], kind=m[1], x=m[2], y=m[3], node=m[4], state=m[5], hp=m[6],
                                     vx=speeds.of(t, m[0], m[2], m[5] in ("live", "hit")),
                                     confirmed=m[5] != "tentative", seen=m[5] in ("live", "hit")) for m in cp.mobs[i]]
             brain.step(t, us, mobs, keys, [])
+            for c in brain.situation.casts:
+                faces.swing(c[0], c[0] + brain.situation.f.swing_s)
             on_tick(t, brain)
         brain.reset()
     return brain
@@ -311,9 +314,6 @@ def decisions(spec, style, hands, likeness=1.0) -> list:
     numbers], r["rho"], r["choice"] = the name tier 2 chose there (humanizing off), r["ms"] left to the caller."""
     name = spec.partition(":")[0]
     cp = cap_of(name)
-    if not hasattr(cp, "walk_t"):
-        W = cp.walk_presses()
-        cp.walk_t, cp.walk_side = [w[0] for w in W], [1 if w[2] == "right" else -1 for w in W]
     casts = user_casts(spec)
     order = sorted(range(len(casts)), key=lambda k: casts[k]["t_dec"])
     nxt = [0]

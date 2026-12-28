@@ -462,6 +462,19 @@ def test_the_dashboards_hunt_control_stop_and_the_snapshot_with_L_at_its_top(tmp
     hunting = [s for s in snaps if s.get("mode") not in ("OBSERVE", None)]
     assert hunting and all(isinstance(s.get("L"), float) and 0.03 <= s["L"] <= 0.11 and "age_ms" in s
                            for s in hunting if s["mode"] != "END"), snaps
+    # the bot's boxes (PLAN-dashboard step 5): the record's in the snapshot; in the user's turn nothing of a brain's
+    run, ticks = hunt_ticks(tmp_path)
+    by_n = {r["n"]: r for r in ticks}
+    for s in hunting:
+        r = by_n[s["tick"]]
+        assert s["draw"] == r["timings"]["draw"] and s["draw"]["us"]
+        assert s["t0"] == pytest.approx(h.numbers["t0_perf"], abs=1e-3) and s["arrival"] == r["timings"]["arrival"]
+    modes = {m: [r["timings"]["draw"] for r in ticks if r["mode"] == m] for m in {r["mode"] for r in ticks} - {"AFTER"}}
+    assert modes["CONTROL"] and all(not {"target", "goto"} & set(x) for x in modes["CONTROL"])
+    # the throw area only after a throw (tests/test_dash_draw.py): this stand-in hunt presses no key, so none in any mode
+    assert not [k for r in ticks for k in r["timings"].get("keys") or () if k[2]]
+    assert not any("throw" in x for xs in modes.values() for x in xs)
+    assert all(r["timings"]["parts"]["draw"] > 0 for r in ticks if r["mode"] != "AFTER")
 
 
 def test_abort_makes_the_keys_this_pcs_at_once_and_ends_the_hunt(tmp_path, monkeypatch, dash):

@@ -1746,6 +1746,132 @@ def test_with_again_he_lies_there_and_starts_again_on_the_first_floor_with_every
     assert Settings.from_dict(w.settings.to_dict()) == w.settings and w.settings.again_s == 5.0
 
 
+# ---- ... and what he had begun before it --------------------------------------------------------------------------------------
+def alone(again, profile="Beeperz", map_id=LINE1, dx=5000.0, **kw):
+    """Him and one mob, `dx` px away; nothing of a pet's."""
+    w = world(map_id, profile, fill=1, again_s=again, **kw)
+    m = still(w, dx)
+    w.sheet.pet = {}
+    return w, m
+
+
+def killed(w, m, t):
+    """At t it takes all the HP he has; -> when he starts again."""
+    w.run(t)
+    w.sheet.touch = lambda kind, r: w.hp
+    w._touch(w.t, m)
+    assert told(w, "death")[-1].t == w.t and w.hp == 0
+    w.sheet.touch = lambda kind, r: None
+    return w.t + w.settings.again_s
+
+
+def test_recovery_ends_with_him():
+    """docs/game_rules.md I: v83 stops its beat with the buff. Two of its six are given, none after he has started again within its 30 s; cast again it gives its own six and no more."""
+    w, m = alone(5.0, "JenkinsJob2", HG2)
+    tens = lambda t0: [round(e.t - t0, 2) for e in told(w, "recover") if e.hp == 12 and e.t > t0]
+    w.hp = 100
+    w.key(1.0, "buff:Recovery", True), w.key(1.1, "buff:Recovery", False)
+    back = killed(w, m, 13.0)
+    assert tens(1.0) == [5.0, 10.0]
+    w.run(back + 0.1)
+    w.hp = 100
+    w.run(40.9)
+    assert told(w, "back") and tens(back) == [] and w.hp == 120                              # (10 HP twice: he stands still)
+    w._ready.clear()
+    w.key(41.0, "buff:Recovery", True)
+    w.run(80.0)
+    assert tens(41.0) == [5.0, 10.0, 15.0, 20.0, 25.0, 30.0]
+
+
+def test_recovery_cast_just_before_a_death_gives_nothing_after_a_quick_start():
+    w, m = alone(0.05, "JenkinsJob2", HG2)
+    w.key(1.0, "buff:Recovery", True), w.key(1.1, "buff:Recovery", False)
+    back = killed(w, m, 1.5)
+    assert told(w, "buff")
+    w.run(back + 0.1)
+    w.hp = 100
+    w.run(10.0)
+    assert w.hp == 100 and not told(w, "recover")
+
+
+@pytest.mark.parametrize("role", ["hp", "mp"])
+def test_a_potion_whose_key_came_before_a_death_gives_nothing_after_it(role):
+    """I: the dead drink nothing, and the step comes 0.5 s after the key. One he asks for when he has started again gives all it has."""
+    w, m = alone(0.05)
+    w.key(1.0, role, True), w.key(1.05, role, False)
+    back = killed(w, m, 1.3)
+    w.run(back + 0.05)
+    w.hp = w.mp = 20
+    w.key(1.45, role, True)
+    w.run(1.9)
+    assert not told(w, "drink") and (w.hp, w.mp) == (20, 20)
+    w.run(2.0)
+    (d,) = told(w, "drink")
+    q = w.sheet.potions[role]
+    assert d.t == pytest.approx(1.45 + R.DRINK_S) and (w.hp, w.mp) == (20 + q.hp, 20 + q.mp)
+
+
+def test_a_throw_the_game_had_taken_flies_on_and_takes_no_mp_after_a_death():
+    """I: its star is in the air and does what was settled at its key; its MP step finds him dead since."""
+    w, m = alone(0.05, dx=150.0)
+    w._pays = lambda t, key_t: t + 0.2
+    w.key(1.0, "attack", True), w.key(1.02, "attack", False)
+    w.run(1.0 + w.lag + 0.05)
+    (q,) = told(w, "target")
+    back = killed(w, m, w.t)
+    assert back < q.t + 0.2 < q.lands[0]
+    w.run(q.lands[-1] + 0.05)
+    assert w.mp == w.mp_max and [e.mob for e in told(w, "star")] == [m.id] * len(q.lands) and m.hp == m.hp_max - 1
+
+
+@pytest.mark.parametrize("again", [None, 0.005])
+def test_a_throw_whose_key_the_game_had_not_taken_is_none_after_a_death(again):
+    """I: v83's server refuses a dead man's attack: no mob is hit and no MP are gone (nor a star, here)."""
+    w, m = alone(again, dx=150.0)
+    stars = w.stars_left()
+    assert w.lag > 0.02
+    w.key(1.0, "attack", True), w.key(1.005, "attack", False)
+    w.run(1.01)
+    w.sheet.touch = lambda kind, r: w.hp
+    w._touch(w.t, m)
+    mp = w.mp
+    w.run(3.0)
+    assert told(w, "cast") and told(w, "death") and bool(told(w, "back")) == (again is not None)
+    assert not told(w, "target") and not told(w, "star") and w.stars_left() == stars and w.mp in (mp, w.mp_max) and m.hp == m.hp_max
+
+
+@pytest.mark.parametrize("use", ["hp", "mp"])
+def test_the_pet_does_not_look_for_what_came_before_a_death(use):
+    """I: the look after the touch that killed him, and after a throw before it. (He has started again when it comes, and is under its share.)"""
+    w = world(LINE1, "Beeperz", fill=1, again_s=0.05)
+    m = still(w, 5000.0)
+    assert set(w.sheet.pet) == {"hp", "mp"}
+    if use == "mp":
+        w.key(1.0, "attack", True), w.key(1.02, "attack", False)
+    back = killed(w, m, 1.0 + w.lag + 0.05)
+    w.run(back + 0.05)
+    w.hp, w.mp = (20, w.mp_max) if use == "hp" else (w.hp_max, 20)
+    had = w.hp, w.mp
+    w.run(2.0)
+    assert not told(w, "drink") and (w.hp, w.mp) == had
+
+
+def test_he_stands_still_anew_when_he_starts_again_and_the_beat_of_the_mp_goes_on():
+    """I: 10 HP every 10 s of standing still: of this stand, not of the one he died in."""
+    w, m = alone(5.0)
+    back = killed(w, m, 8.0)
+    w.run(back + 0.01)
+    w.hp = w.mp = 100
+    w.run(back + 25.0)
+    q = told(w, "recover")
+    assert [round(e.t - back, 2) for e in q if e.hp] == [10.0, 20.0]
+    first = alone(None)[0]
+    first.mp = 0
+    first.run(back + 25.0)
+    beats = [e.t for e in told(first, "recover") if e.mp]
+    assert [e.t for e in q if e.mp] == pytest.approx([t for t in beats if t > back])
+
+
 # ---- what comes back by itself ----------------------------------------------------------------------------------------------
 def test_3_mp_come_back_every_10_s_whatever_we_do():
     """docs/game_rules.md I: 1,701 beats of 10.02 s."""

@@ -566,8 +566,11 @@ def test_a_backward_shot_lets_a_walk_key_toward_its_mob_go_and_leaves_the_away_k
 
 def test_the_door_plays_a_backward_shot_and_we_then_face_its_side_and_land_a_hop_on():
     from neuro.runtime.hunt_utility import Door, Expected
-    now, sent = [0.0], []
-    m = a_motor(now, sent)
+    now, sent, style = [0.0], [], make_style()
+    for c in style["gestures"]["back_shot"]:            # (the away key let go before the attack key, as the user does: with both down
+        c["aa"] = max(c["aa"], c["bo"] + 0.02)          # the star flies to its side and we go on facing that - game_rules.md A5)
+        c["off"] = c["ad"] + c["aa"]
+    m = a_motor(now, sent, style)
     door = Door(m, combat_style(), off())
     p = Play("back_shot", -1, goal="combat")
     door.do([p], None)
@@ -2507,8 +2510,8 @@ def test_the_brain_with_combat_costs_under_its_line():
 
 
 # ---- the Motor: the hold goes on, the hold ends ----------------------------------------------------------------------
-def a_motor(now, sent):
-    lib = Library(make_style(), seed=1, humanize=False)
+def a_motor(now, sent, style=None):
+    lib = Library(style or make_style(), seed=1, humanize=False)
     m = Motor(lambda k, up: sent.append((round(now[0], 4), k, not up)), lambda: True, Humanizer(0.0, 1),
               Humanize(seed=1), clock=lambda: now[0], style=lib, roles=ROLES,
               facts={"us.swing_s": 0.75, "us.air_s": 0.563, "us.takeoff_lag_s": 0.045, "us.cast_lag_s": 0.15}, period=1 / 30)
@@ -2637,7 +2640,8 @@ def test_on_one_floor_it_keeps_the_rhythm_and_never_jumps_early(who):
     a = one_floor(who)
     r = a.report()
     assert r["stop"] is None and r["refused"] == 0 and r["hp"] > 0, r
-    assert r["casts"] >= 150 and r["kills"] >= 30, r                    # it fights (no number of the game's)
+    assert r["casts"] >= 100 and r["kills"] >= 30, r                    # it fights (no number of the game's; with no mob near it goes nowhere,
+    #                                                                     so a run may stand for minutes: under 150 on 5 of 20 runs of the reference)
     assert r["jumps"]["own"] >= 80 and r["jumps"]["early"] == 0, r["jumps"]         # no jump key before the body is free
     assert r["rhythm"]["all"]["n"] >= 40 and r["rhythm"]["all"]["apart"] <= 0.03, r["rhythm"]
     assert r["wrong_way"] <= 0.02 * r["casts"], r                       # the facing belief holds

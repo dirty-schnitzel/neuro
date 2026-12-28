@@ -108,6 +108,25 @@ def test_one_that_is_stopped_goes_on_where_it_was(tmp_path):
     assert not q.fault and q.done == 4 and lab.read("one").whole and len({x["seed"] for x in lab.read("one").rows}) == 4
 
 
+def test_one_whose_code_was_changed_since_does_not_go_on_and_says_so(tmp_path, monkeypatch):
+    """Of the same commit, and the runs that are there stay."""
+    if X.live_hunt():
+        pytest.skip("a live hunt is on")
+    lab = Lab(tmp_path / "work" / "sim")
+    d = lab.root / "one"
+    d.mkdir(parents=True)
+    setting().save(d / "setting.json")
+    (d / "asked.json").write_text(json.dumps({"files": ["setting.json"], "seeds": [1, 2], "workers": 1, "beside": False, "keep": False}), encoding="utf-8")
+    monkeypatch.setattr(X, "play", lambda jobs, done, *a, **k: done("setting", {"seed": 1, "error": None}))
+    X.experiment({"setting": Settings.load(d / "setting.json")}, [1, 2], d, look=lambda: None)
+    q = json.loads((d / "result.json").read_text(encoding="utf-8"))
+    (d / "result.json").write_text(json.dumps({**q, "code": "another"}), encoding="utf-8")
+    was = files(d)
+    assert lab.go_on("one") is None
+    g = wait(lab)
+    assert g.over and g.done == 1 and "without a commit" in g.fault and "another --name" in g.fault and files(d) == was
+
+
 def test_what_the_command_refuses_is_said_and_nothing_stays(tmp_path):
     lab = Lab(tmp_path / "work" / "sim")
     s = setting()
@@ -145,7 +164,7 @@ def test_an_experiment_never_takes_a_folder_that_is_there(tmp_path, name, file):
     assert "another name" in why and not lab.busy
 
 
-@pytest.mark.parametrize("name", ["characters", "SETUPS", "play", "films", "exports", "exam", "app.json"])
+@pytest.mark.parametrize("name", ["characters", "SETUPS", "play", "films", "exports", "exam", "app.json", "App.unread-1.json"])
 def test_the_apps_own_names_are_no_experiments_before_they_are_there_either(tmp_path, name):
     lab = Lab(tmp_path / "work" / "sim")
     assert "another name" in lab.start(name, {"setting": refused()}, [1]) and not lab.busy and not lab.root.exists()
@@ -186,6 +205,27 @@ def test_a_character_is_kept_under_a_name_and_a_broken_file_is_a_sentence(tmp_pa
     lab.forget_character("New one")
     with pytest.raises(ValueError, match="gone"):
         lab.character("New one")
+
+
+@pytest.mark.parametrize("what", ["settings", "a character"])
+def test_what_was_kept_stays_whole_when_writing_over_it_breaks_off(tmp_path, monkeypatch, what):
+    lab = Lab(tmp_path / "work" / "sim")
+    if what == "settings":
+        keep, there, of, old, new = lab.keep, lab.kept, lab.of, setting(fill=13), setting(fill=14)
+    else:
+        keep, there, of, old, new = lab.keep_character, lab.characters, lab.character, Character("Beeperz", {"level": 35}), Character("Beeperz", {"level": 36})
+    assert keep("It", old) is None
+
+    def full(self, text, **kw):
+        with open(self, "w", encoding="utf-8") as f:
+            f.write(text[:len(text) // 2])
+        raise OSError(28, "No space left on device")
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "write_text", full)
+        assert "'It' could not be written: " in keep("It", new)
+        assert "'New' could not be written: " in keep("New", new)
+    assert there() == ["It"] and of("It") == old                        # (what is left of the new ones is not listed)
+    assert keep("It", new) is None and there() == ["It"] and of("It") == new
 
 
 def test_the_character_chosen_last_is_kept_beside_the_keys(tmp_path):

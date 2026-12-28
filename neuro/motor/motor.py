@@ -97,7 +97,7 @@ without one the Motor is the shell above, unchanged):
   key's time); what would be due at once - a key let go, a new held key, an intent handed after its moment - gets a
   uniform 0..1 period added. tools/brain/likeness.py checks the result against the run's own ticks.
 - The game's own rules stay (rules/brain.md): one press = one swing; a held attack key casts again at each swing's
-  end (`attack_holds`: the profile's `hold`); the facing follows the walk keys sent, a key-down during a swing
+  end (`attack_holds`: the profile's `hold`); the facing follows the walk key down alone, a change during a swing
   counts from the swing's end.
 """
 from __future__ import annotations
@@ -107,6 +107,7 @@ import sys
 import time
 from bisect import bisect_right
 
+from ..facing import alone, side_at
 from ..humanize import Humanizer
 from . import gestures as G
 from .clock import KeyClock, windows_repeat
@@ -156,7 +157,7 @@ class Expect:
         self.flight = None              # the last jump's own seconds in the air, when the mover told them
         self.swing_until = self.air_until = self.last_att = self.jump_t = -INF
         self.last_kind = None           # "shot" | "jump": the last body gesture
-        self.faces: list = []           # the walk keys' presses, [down, up, .., .., key] of the plan, by their downs; one taken back is taken out
+        self.faces: list = []           # the walk keys' presses, [down, up, .., .., key] of the plan; one taken back is taken out
         self.swings: list = []          # (from, to) of the last ones
         self.side = None                # ... and what the presses before those turned us to
         self.open: list = []
@@ -168,22 +169,8 @@ class Expect:
         return max(self.swing_until, self.air_until)
 
     def facing(self, t: float):
-        """The side we face at t: the last walk key that turned us. One pressed in a swing does at the swing's end, if it is still down then; one let go
-        inside it, or never sent, turned nobody (docs/game_rules.md A5)."""
-        side = self.side
-        for e in sorted(self.faces, key=lambda e: e[0]):
-            when = self._turns(e)
-            if when is not None and when <= t:
-                side = e[4]
-        return side
-
-    def _turns(self, e):
-        """When the press e turns us; None: never."""
-        when = e[0]
-        for a, b in self.swings:
-            if a <= when < b:
-                when = b
-        return when if when < e[1] else None
+        """The side we face at t: the walk key's that is down alone, or was last (neuro/facing.py)."""
+        return side_at(t, alone(self.faces), self.swings, self.side)
 
     def _swing(self, a: float, b: float) -> None:
         self.swings.append((a, b))
@@ -231,9 +218,10 @@ class Expect:
     def face(self, e: list) -> None:
         """A walk key's press, as the plan holds it (its up may change yet)."""
         self.faces.append(e)
-        while len(self.faces) > 8:
-            old = self.faces.pop(0)
-            self.side = self.side if self._turns(old) is None else old[4]
+        while len(self.faces) > 8:      # (the one longest let go; a key still down is not forgotten)
+            old = min(self.faces, key=lambda q: q[1])
+            self.side = self.facing(old[1])
+            self.unface(old)
 
     def unface(self, e: list) -> None:
         self.faces = [q for q in self.faces if q is not e]

@@ -308,6 +308,78 @@ def test_a_walk_key_down_only_inside_a_swing_turns_nobody_and_one_still_down_at_
         assert len(keys(w, "right")) == 2 and faces(w, side), more
 
 
+@pytest.mark.parametrize("held, tapped", [("right", "left"), ("left", "right")])
+def test_a_walk_key_tapped_while_the_other_is_held_turns_nobody(held, tapped):
+    """The hunt of 2026-12-28, 50.20 s: right held, left down for 41 ms, then four throws judged on the wrong side."""
+    w = World()
+    w.m.hold({held})
+    w.run(1.0)
+    w.m.hold({held, tapped})
+    w.run(1.0 + 0.01)
+    assert w.m.held() == {held, tapped} and w.m.expect.facing(w.now) == held
+    w.run(1.041)
+    w.m.hold({held})
+    w.run(1.2)
+    assert len(keys(w, tapped)) == 2 and faces(w, held)
+    w.run(5.0)
+    w.m.hold(set())
+    w.run(5.5)
+    assert w.m.held() == set() and faces(w, held)
+
+
+def test_a_roll_of_the_walk_keys_turns_at_the_old_ones_release():
+    e = Expect()
+    old, new = [0.0, 0.6, None, None, "right"], [0.5, INF, None, None, "left"]
+    e.face(old)
+    e.face(new)
+    assert [e.facing(t) for t in (0.4, 0.55, 0.61, INF)] == ["right", "right", "left", "left"]
+    new[1] = 0.7
+    assert e.facing(INF) == "left"
+    new[1] = 0.6                                                         # (both let go at once)
+    assert e.facing(INF) == "right"
+
+
+def test_a_walk_key_let_go_in_a_swing_turns_us_at_its_end():
+    e = Expect()
+    e.face([0.0, 1.2, None, None, "right"])
+    e.face([0.9, INF, None, None, "left"])
+    e.attack(1.0, 1.05, 0.6, False)
+    assert [e.facing(t) for t in (0.95, 1.3, 1.59, 1.61, INF)] == ["right", "right", "right", "left", "left"]
+    e.faces[-1][1] = 1.4                                                 # up before the swing is over: he never turned
+    assert e.facing(INF) == "right"
+
+
+def test_a_tap_beside_a_held_key_taken_back_or_never_sent_leaves_its_side():
+    w = World()
+    w.m.hold({"right"})
+    w.run(1.0)
+    w.m.hold({"right", "left"}, at=1.5)
+    assert w.m.expect.facing(INF) == "right"
+    w.run(1.2)
+    w.m.hold({"right"})
+    w.run(2.0)
+    assert not keys(w, "left") and faces(w, "right")
+    w.m.hold({"left"}, at=2.5)
+    assert w.m.expect.facing(INF) == "left"
+    w.m.keys.focused = lambda: False                                                    # the focus is lost before the turn: every key up, nothing more goes out
+    w.run(2.2)
+    w.m.keys.focused = lambda: True
+    w.run(3.0)
+    assert not keys(w, "left") and w.m.held() == set() and faces(w, "right")
+
+
+def test_a_key_held_through_many_taps_of_the_other_is_not_forgotten():
+    w = World()
+    w.m.hold({"right"})
+    w.run(0.5)
+    for _ in range(12):
+        w.m.hold({"right", "left"})
+        w.run(w.now + 0.05)
+        w.m.hold({"right"})
+        w.run(w.now + 0.05)
+    assert len(keys(w, "left")) == 24 and faces(w, "right")
+
+
 def test_the_side_outlives_many_presses_that_turned_nobody():
     w = World()
     w.m.play(G.Turn("left"))

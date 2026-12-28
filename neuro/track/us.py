@@ -32,8 +32,9 @@ tests/test_track_us.py):
     LEDGE_TOL in y) = standing on its end (x clamped onto it); it holds until we move HANG_MOVE.
   (SelfState's "tag and minimap both under the floor next to a ladder" needs no rule here: the minimap is not used,
   and an exact tag 13 px under a floor is not standing on it.)
-vx, vy: least squares over our last VEL_S of sightings. `facing`: the last left / right key down (-1 / +1; 0 unknown):
-a belief, nothing on screen shows it. `act`: climb (rope) / air / walk (standing, |vx| >= HOVER_V) / stand. The swing,
+vx, vy: least squares over our last VEL_S of sightings. `facing` (-1 / +1; 0 unknown): the side of the walk key that is down
+alone, or was last; a swing puts a turn off to its end (neuro/facing.py; the swings from `cast`: known once their MP step is
+seen): a belief from our keys, nothing on screen is read for it. `act`: climb (rope) / air / walk (standing, |vx| >= HOVER_V) / stand. The swing,
 "hit" and "dead" come with the events (PLAN-tracker step 5: a cast = a key-down with no swing running, confirmed by
 the MP step). The HUD's numbers as read (hp, mp: [cur, max]; exp points), each held while unreadable.
 
@@ -48,6 +49,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from ..config import Track
+from ..facing import Faces
 from .graph import NONE, PLACES, ROPE, STAND
 
 HOVER_S = 0.25                    # s off every surface without moving = holding on to something (nav/selfstate.py)
@@ -342,7 +344,7 @@ class Us:
         self.place = Place(self.graph, self.cfg) if self.graph is not None else None
         self.held = set()
         self.keys_known = False              # our keys were ever handed in (live: with the Motor, `--motor new`)
-        self.facing = 0
+        self.faces, self.facing = Faces(), 0
         self.seen = False
         self.exact = False                   # ... by the whole tag or its own edge (not "part", some px off): to be measured from
         self.box = None                      # our tag on the screen this frame (x, y, w, h, list index or None)
@@ -363,10 +365,10 @@ class Us:
                 self.held.add(k["key"])
                 if k["key"] in GRAB and self.place is not None:     # pressed and let go between two frames counts
                     self.place.grab_t = max(self.place.grab_t, k.get("t", t))
-                if k["key"] in WALK:
-                    self.facing = -1 if k["key"] == "left" else 1
             else:
                 self.held.discard(k["key"])
+            self.faces.key(k.get("t", t), k["key"], k["down"])
+        self.facing = self.faces.at(t)
         if facts.hp is not None:
             self.hp = list(facts.hp)
         if facts.mp is not None:
@@ -386,6 +388,10 @@ class Us:
         else:
             self.cover = "unseen"
         return events
+
+    def cast(self, t: float, until: float) -> None:
+        """A swing of ours from t (track/events.py, when it is known)."""
+        self.faces.swing(t, until)
 
     def act(self) -> str:
         p = self.place
