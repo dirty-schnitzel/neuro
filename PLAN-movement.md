@@ -468,6 +468,7 @@ This plan builds it, not the other session. Branch and worktree `clear-build`, o
 **The exam at the end:** all kept changes together against the base, unused seeds: the Swamp, Line 1, Henesys Hunting Ground II, the Swamp with the new gear. Gear in the loop: `recorded/Beeperz-2026-12-27` (Steel Titans); the new gear only in the exam.
 **What binds:** likeness 1; the rope wait stays; answers from the user's own times, never faster; the open loop 0.12 or less on K3, K4, N5; pauses 5.2 a minute at most; the brain's p50 0.6 ms; no map or character by name in code; MV-4d's changes are not tried again one by one, nor "stay while a known mob is on our floor" as a hard rule (EXP -3.4 +-4.2 %, 11 runs).
 **Asked of the user only:** a change that could look less human; one that wins EXP and costs touches; the merge into `movement-build` (before or after MV-5's verdict is theirs to say, later); the live hunt after the exam.
+**More ideas come from the other session** (the user, 2026-12-29: "the other session is searching for more ideas to get that exp and will send them to you, you add them to the loop"): they join the queue in the log and are tried under the same rule.
 **State:** step 0 begun 2026-12-29 00:58 (the table of the parts from simulated hunts and from the live hunts since MV-4f; why leaving still costs 0.29 s a kill). No batch before MV-5's suite and its 40 one-hour runs are over.
 
 ## The path and the clearing, proposed (the manager, 2026-12-29; NOT decided, not designed)
