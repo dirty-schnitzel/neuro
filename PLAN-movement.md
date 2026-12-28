@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 00:58
-- **Now:** MV-5, the smaller one, with the new gear: running; the live run is made (995 clean s), three rows met; the suite in progress, `hits.py` mended (e1fa1f6f)
+- **Updated:** 2026-12-29 01:05
+- **Now:** MV-5, the smaller one, with the new gear: running; the live run is made (995 clean s), three rows met; the suite read, ONE REAL FAILURE left (a `stuck` since the facing fix: "The clearing loop", above its State); the 40 one-hour runs since 00:51
 - **Running:** MV-5's session ("Movement MV-5 final test") in `movement-build` since 2026-12-29 00:33; the clearing loop in `clear-build`, the manager with agents
 - **Waiting on the user:** 1. 15 minutes of their own play in the simulator, new gear 2. 10 minutes of their own live play recorded, new gear, for the clips 3. the fourteen clips, `...\movement-plan\mv3\clips\`; later: whether the loop's result goes in before MV-5's verdict
 - **Blocked by:** nothing
@@ -469,6 +469,7 @@ This plan builds it, not the other session. Branch and worktree `clear-build`, o
 **What binds:** likeness 1; the rope wait stays; answers from the user's own times, never faster; the open loop 0.12 or less on K3, K4, N5; pauses 5.2 a minute at most; the brain's p50 0.6 ms; no map or character by name in code; MV-4d's changes are not tried again one by one, nor "stay while a known mob is on our floor" as a hard rule (EXP -3.4 +-4.2 %, 11 runs).
 **Asked of the user only:** a change that could look less human; one that wins EXP and costs touches; the merge into `movement-build` (before or after MV-5's verdict is theirs to say, later); the live hunt after the exam.
 **More ideas come from the other session** (the user, 2026-12-29: "the other session is searching for more ideas to get that exp and will send them to you, you add them to the loop"): they join the queue in the log and are tried under the same rule.
+**The suite's one real failure (MV-5's session, 2026-12-29; not looked into):** `test_utility_combat.py::test_on_one_floor_it_is_never_stuck[JenkinsJob2]`, one `stuck` (10 s with no cast, move or EXP while a mob is known, 451.6 s of seed 1); passes on 4d313337, fails from 1418bda3, so it came with the facing fix (38943932); 1 of 12 runs of 600 s now, 0 of 12 before. To be mended before the check; it is in `clear-build` too and is not the loop's doing. The failures of 28 and 29 December under load all pass on a quiet PC; `bot speed` 16.2 ms, not moved.
 **State:** step 0 begun 2026-12-29 00:58 (the table of the parts from simulated hunts and from the live hunts since MV-4f; why leaving still costs 0.29 s a kill). No batch before MV-5's suite and its 40 one-hour runs are over.
 
 ## The path and the clearing, proposed (the manager, 2026-12-29; NOT decided, not designed)
