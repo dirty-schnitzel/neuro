@@ -164,9 +164,9 @@ def test_every_hunts_settings_can_be_and_no_fill_is_its_own_census():
 
 
 def test_a_door_cut_out_of_the_live_hunt_is_the_engines_own():
-    """Of the commit whose Door the engine's door.py was moved from: the same classes, word for word."""
-    src = subprocess.run(["git", "show", "2563dbf:neuro/runtime/hunt_utility.py"], cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8")
-    cut, own = (ast.parse(x) for x in (X.door_of(src), (REPO / "neuro" / "runtime" / "door.py").read_text(encoding="utf-8")))
+    """Of the commit whose Door the engine's door.py was moved from: the same classes, word for word, as door.py had at its move (it has grown since)."""
+    src, moved = (subprocess.run(["git", "show", of], cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8") for of in ("2563dbf:neuro/runtime/hunt_utility.py", "f957929a:neuro/runtime/door.py"))
+    cut, own = (ast.parse(x) for x in (X.door_of(src), moved))
     of = lambda t: {n.name: ast.dump(n) for n in t.body if isinstance(n, ast.ClassDef)}                 # noqa: E731
     assert set(of(cut)) == {"Expected", "Hands", "Door"} and of(cut) == of(own)
     assert not [n for n in ast.walk(cut) if isinstance(n, ast.ImportFrom) and "keyboard" in (n.module or "")]

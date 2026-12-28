@@ -693,6 +693,11 @@ def test_a_shot_that_turns_chosen_in_the_swing_is_handed_over_and_timed_from_its
     assert acts == [] and c.again_t == 10.75
 
 
+def test_the_switches_of_mv_4f_are_on():
+    u = Config().utility
+    assert (u.answer_turn, u.answer_top, u.plant_air) == (True,) * 3
+
+
 def test_the_turn_timed_from_the_swings_end_is_foretold_with_its_whole_tap():
     """Its walk key goes down after the swing's end: all of its lead walks us (handed over before, inside the swing, only the gap did)."""
     ends = []
