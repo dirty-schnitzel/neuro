@@ -48,7 +48,7 @@ evidence with its n, the part it should move, what binds against it. The order o
 | # | Idea | From | Evidence | State |
 |---|---|---|---|---|
 | 1 | Leaving: the last shot carries us toward the way out; the way on ready when the killing star is in the air | the user's order | +0.29 s a kill live, before MV-4f | CLOSED untried: the bot leaves as fast as the user since MV-4c (step 0) |
-| 2 | Arriving: the first target chosen and faced in the air or on the rope, the attack key timed for the landing | the user's order | +0.23 s a kill live, before MV-4f | waiting: +0.12 s a kill simulated, +0.08 with the same mobs; why, is being looked into |
+| 2 | Arriving: the first target chosen and faced in the air or on the rope, the attack key timed for the landing | the user's order | +0.23 s a kill live, before MV-4f | mostly answered: at a rope's top 71 of 99 first shots already use the user's answers (mean 0.36 s, theirs 0.45); the rest begin with a step or an approach: ROUND 2 takes part of it |
 | 3 | The order of the mobs: one sweep from the way in to the way out | the user's order | none measured | waiting |
 | 4 | Fuller platforms (more kills a visit), in a general form, no list of one map's floors | the user's order | the ring: EXP +2.9 +-2.0 % and +2.4 +-2.2 % | waiting |
 | 5 | Judge the loop with the new gear instead of Steel Titans | the likeness session, batch 1 | 22 pairs, the Swamp: 57,182 EXP an hour, +16.6 +-4.0 % over the old gear; a Ligator 2.00 shots, not 2.98; roads cost more than shots there | NOT an idea but a change of gear: the user's to say, asked 2026-12-29; until then Steel Titans. That session drafted the order's text and says the gear was its own choice, not the user's word |
@@ -57,11 +57,13 @@ evidence with its n, the part it should move, what binds against it. The order o
 | 8 | Zones: which set of the Swamp's floors pays most, by the option "marks", no code | the same | none | DROPPED untried, its author's withdrawal: 16 mobs in all over 26 spawn points, floors nobody visits fill up and starve the rest |
 | 9 | Haste to level 20 (now 1): a matter of skill points, not of the bot | the likeness session, batch 2 | by the sheet: walk 187.5 instead of 162.5 px a second, climb 150 / 130, jump 603 / 554; Claw Mastery at any level leaves a Ligator at 2.00 shots; not run | no round here; run by that session, new gear, 20 pairs, the Swamp: level 10 EXP +3.1 +-3.0 %, level 20 +4.8 +-3.2 %, touches a kill -4.4 +-7.9 %: the user's points to spend |
 | 10 | THE GENERAL FORM OF 4: expect mobs on a floor by the time since we left it; one left under 20 s ago is nearly empty | the same | simulated: a visit to a raised floor earns 1.8 / 9.6 / 12.2 / 13.9 / 15.0 EXP a second with 0 / 1 / 2 / 3 / 4 mobs at landing; landings with 0 or 1: the bot 35 %, the ring 18, the user's one hunt 24; under 5 s away 9.7, over 60 s 14.1 | ROUND 1, without "expect mobs by the time away", which its author took back: the belief knows already (below) |
-| 11 | Shot rhythm: a held key for the second shot at a mob that needs two | the same | gaps under 0.1 s between two shots on one ground: the bot 20 %, the user 35; its guess +1 to +3 %; a hold from the air alone gave nothing (MV-4f) | waiting; the rhythm stays the user's own, never faster |
-| 12 | The gaps between two shots, same side (+0.12 s a kill simulated, +0.09 live) and other side (+0.06, +0.08) | step 0 | the table above | why, is being looked into |
-| 13 | A step away ends when no mob that will live is near any more | step 0's second agent | about 0.009 s a kill; walking away from nothing is visible | waiting: small, a repair rather than a gain |
+| 11 | Shot rhythm: a held key for the second shot at a mob that needs two | the same | gaps under 0.1 s between two shots on one ground: the bot 20 %, the user 35; its guess +1 to +3 %; a hold from the air alone gave nothing (MV-4f) | goes into 16 |
+| 12 | The gaps between two shots, same side (+0.12 s a kill simulated, +0.09 live) and other side (+0.06, +0.08) | step 0 | the table above | answered ("The gaps between shots"): ROUND 2, 16, 17 |
+| 13 | A step away ends when no mob that will live is near any more | step 0's second agent | about 0.009 s a kill; walking away from nothing is visible | ROUND 2 |
 | 14 | A thin seen floor (one mob) does not hide a much better believed one, wherever it lies: round 1's rule, wider | the likeness session's measurement, the manager's reading | below; against it: one tier for all lost EXP | after round 1, only if that helps |
 | 15 | A FLOOR's worth instead of a place's (a stretch of it): all mobs known or believed on it, its time = the way + clearing them all, seen and believed in one list, the habit kept | the likeness session, batch 3 | a ceiling from saved new-gear hunts, one step ahead: another floor was better in 38 % of 1,816 choices on the Swamp (about +5,000 EXP an hour) and 59 % of 1,271 on Line 1 (+2,500); its author hopes for half at most; an untested guess at the cause | after round 1, a change of its own |
+| 16 | A hold goes on while its mob lives | the gaps' analysis | after a held cast the user goes on in 83 %, the bot in 15-22 % (simulated 86 and 26 %); held casts 15 % of the user's, 3.5 % of the bot's; 0.04-0.10 s a kill at the user's full share | why it ends so soon is being looked into |
+| 17 | A step away only from a mob within about 100 px when a shot is on offer | the same | steps 12.3 / 10.1 % of the gaps (old / new hunts), the user 4.9; 64 of 129 such steps from a mob over 100 px off; 0.01-0.02 s a kill simulated, 0.03-0.05 live | waiting; binds: a step protects a little, touches may rise |
 
 By the same message, time with the new gear: shooting 35.6 %, walking up 25.3, travelling 19.3, ropes 14.6, else 3.4, waiting 1.8 (old gear 40 / 24 / 17 / 13 for the first four; the user, old gear, 48 / 26 / 15 / 8). Not checked by the manager. Scripts: `likeness_swamp\leads.py`, `dry.py`, `build.py`, `newgear.py`. Batch 2 (2026-12-29) took 7 and 8 back and made 6 smaller; its scripts: `refill.py`, `live3.py`, `mine2.py`, `mine3.py`, `haste.py`.
 
@@ -70,6 +72,19 @@ since we left at 0.26, which adds nothing to the belief; the belief is 0.5 mob t
 New-gear hunts with their events: `likeness_swamp\runs\haste1_*.pkl`.
 **Batch 3 of that session (2026-12-29), its last from saved data; not checked by the manager:** Line 1, 10 hunts: belief and true mobs r 0.80, 46 % of the landings met 0 or 1 mob, known at the choice in 83 %, 96 % chosen in the seen tier: the same fault. *finish* (stay while a known mob is on our floor), old gear, 40 pairs: EXP **-3.1 +-1.7 %**, touches a kill -4.1 +-6.0:
 closed, and with it "the ground floor is left too early". *nofall* (not the game), 40 pairs: EXP +1.2 +-1.5 % for 46.6 -> 28.4 falls an hour: the falls are a small lever. Readers `regret.py`, `test_read.py`, `haste_read.py`; hunts `runs\{haste1,line1,finish,nofall}_*`.
+
+**The gaps between shots, raised floors** (an Opus agent, 2026-12-29, fa9363fd, `tools/brain/clear_gaps_*.py`, outputs `...\clear\gaps\`; 25 cases looked at one by one). The ordinary rhythm is the user's: gaps up to 0.3 s to the same side 0.14 s (median) for both, live. The excess is long gaps and missing held casts; no single cause is over about 0.05 s a kill.
+
+| Cause, s a kill | Simulated | Live, old hunts / since MV-4f | Where |
+|---|---|---|---|
+| the stand between a step away and the turn: 0.17 s (median, n 211 / 54 / 639 simulated), the user 0.00 (-0.04 to +0.04, n 66) | 0.035 | 0.048 / 0.026 | `combat.py:1357` tells the step's end only once it is reached, `:2081` lets the walk key go, `motor.py:554` then draws a surprise's reaction |
+| more steps away than the user | 0.01-0.02 | 0.051 / 0.030 | `combat.py:1219`, `step_near_px` 150 |
+| the rope's top, shots without an answer | up to 0.049 | - / 0.036 | mostly the two above |
+| holds that end after one cast | 0.01-0.02 | 0.01 / 0.04 | `combat.py:976`, `:1033`; the reason not found |
+
+- Not causes: landing late (0.02 s), the kinds of shot (key to next key the user's), refused shots (0.04), a mob walking into reach (0.47 s, the user 0.55). MV-4f mended the turns.
+- No mob in reach: 0.076 s a kill in the old hunts, 0.120 with the new claw, the user 0.030: the stronger claw empties floors sooner; that is where to go, not the shots.
+- **The user's one simulated hunt is played unlike their live ones** (36 % held casts against 15 %): rhythm is measured on CF and K3.
 
 ## The rounds
 ### Round 1: the floor just left does not hide the others (written before it is run, 2026-12-29)
@@ -84,3 +99,8 @@ a mob on our own ground, on a ground not just left, or one we have hit is chosen
 - *On the user's journeys where it opens, their next floor named first, off -> on:* CF 5 -> 13 of 19, K3 5 -> 14 of 21, K2 4 -> 6 of 16, K1 4 -> 4 of 10, REF 13 -> 13 of 30, K4 14 -> 14 of 16. No other journey changes. It opens in 16-22 % of the Swamp's journeys, 3-4 % on Line 1: little to expect there.
 - Its cost: a choice with the list open 0.79 against 0.40 ms (the Swamp), 1.26 against 0.49 (Line 1); the tick's p50 the same.
 - Left as today: a mob that comes into view behind us while we climb still turns us round; a leap off a rope may go back to the ground just left.
+
+### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
+**The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
+**The change, one:** the end of a step or an approach is foretold, and the shot after it handed over in time, with the change of keys drawn from the user's own (never faster); a step ends when no mob that will live is near any more.
+**It should bring** (the Swamp): the stand after a step from 0.17 s to about 0.02, the gaps to the other side -0.03 s a kill, EXP +0.5 to +1.5 %, touches a kill the same. **Known beforehand: 40 pairs show +-2 %, so by the rule it will most likely not be "beyond chance" even if it works.** It also takes away a stop that can be seen.
