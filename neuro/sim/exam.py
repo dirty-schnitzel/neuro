@@ -493,7 +493,10 @@ def supply(say, a) -> dict:
 
 
 # ---- (5) the whole ----------------------------------------------------------------------------------------------------------
-OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "neuro/nav/sim.py", "styles")          # what a hunt brings of its own (nav/sim.py: until 2026-12-28 its track/facts.py read two numbers there)
+DOOR, DOOR_WAS = "neuro/runtime/door.py", "neuro/runtime/hunt_utility.py"                           # the classes between brain and Motor; where a hunt of before that file has them
+OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "neuro/nav/navmap.py", "neuro/nav/selfstate.py",
+       "neuro/nav/sim.py", DOOR, "styles")  # what a hunt brings of its own (nav/navmap.py: its brain reads a number there; nav/selfstate.py: the mover's of before 2026-12-25 did; nav/sim.py: until
+#                                             2026-12-28 its track/facts.py read two)
 NOT_ENGINE = ("app", "draw", "exam.py", "tape.py", "experiment.py", "maps.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
 
 
@@ -501,12 +504,18 @@ def hunts() -> dict:
     return json.loads((DATA / "hunts.json").read_text(encoding="utf-8"))
 
 
-def fingerprint() -> str:
-    """Of all that makes a run of this engine but the brain's side, and of what reads its figures (hunt.py, measures.py: a kept forecast holds them): a forecast made by the same files is the same."""
-    h, sim = hashlib.sha256(), Path(__file__).resolve().parent
+def engine_files() -> list:
+    """All that makes a run of this engine but the brain's side (`OWN`), and what reads its figures (hunt.py, measures.py: a kept forecast holds them)."""
+    sim = Path(__file__).resolve().parent
     files = [p for p in sorted(sim.rglob("*")) if p.suffix in (".py", ".json") and p.relative_to(sim).parts[0] not in NOT_ENGINE and p.name not in NOT_ENGINE]
-    files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "profile.py", "gamedata.py")] + sorted((REPO / "profiles").rglob("*.toml")) + [ASSETS / "manifest.json"]
-    for p in files:
+    files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "profile.py", "gamedata.py")]
+    return files + sorted((REPO / "profiles").rglob("*.toml")) + [ASSETS / "manifest.json"]
+
+
+def fingerprint() -> str:
+    """Of the engine's files: a forecast made by the same ones is the same. What a hunt brings of its own is not in it: no run of a hunt loads the present one's."""
+    h = hashlib.sha256()
+    for p in engine_files():
         h.update(p.relative_to(REPO).as_posix().encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()[:10]
 
@@ -525,10 +534,15 @@ def door_of(source: str) -> str:
 
 
 def tree_of(rev: str) -> Path:
-    """This engine with the brain, the Motor, the tracker and the styles of another commit, in a folder of its own: whoever plays a hunt again starts there."""
+    """This engine with the brain, the Motor, the door between them, the tracker and the styles of another commit, in a folder of its own: whoever plays a hunt again starts there."""
     d = folder() / "trees" / f"{rev}_{fingerprint()}"
-    if (d / "whole").exists():
+    made = "\n".join((rev, *OWN))        # (a tree made by a shorter list holds a file of the engine's in the hunt's place: it is made again)
+    if (d / "whole").exists() and (d / "whole").read_text(encoding="utf-8") == made:
         return d
+    show = lambda p: subprocess.run(["git", "show", f"{rev}:{p}"], cwd=REPO, capture_output=True).stdout.decode("utf-8")      # noqa: E731 ("": the commit has none)
+    door = "" if (its := show(DOOR)) else door_of(show(DOOR_WAS))
+    if "class Door" not in its + door:
+        raise SystemExit(f"{rev} has no Door, neither in {DOOR} nor in {DOOR_WAS}: what stood between that hunt's brain and its Motor is not known, so it cannot be played again")
     shutil.rmtree(d, ignore_errors=True)
     keep = shutil.ignore_patterns("__pycache__")
     for part in ("neuro", "profiles", "styles", "assets/mcw"):
@@ -536,15 +550,14 @@ def tree_of(rev: str) -> Path:
     for part in OWN:
         p = d / part
         old = subprocess.run(["git", "archive", rev, part], cwd=REPO, capture_output=True)
-        if old.returncode:                  # (the hunt's commit has none: the engine's stays, for who imports it)
+        if old.returncode:                  # (the hunt's commit has none: the engine's stays, for who imports it - its own brain asks nothing of it)
             continue
         if p.is_dir():
             shutil.rmtree(p)
         tarfile.open(fileobj=io.BytesIO(old.stdout)).extractall(d, filter="data")
-    src = subprocess.run(["git", "show", f"{rev}:neuro/runtime/hunt_utility.py"], cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8")
-    if "class Door" in src:
-        (d / "neuro" / "runtime" / "door.py").write_text(door_of(src), encoding="utf-8")
-    (d / "whole").write_text(rev, encoding="utf-8")
+    if door:                                # (a commit of before door.py: out of its hunt_utility.py)
+        (d / DOOR).write_text(door, encoding="utf-8")
+    (d / "whole").write_text(made, encoding="utf-8")
     return d
 
 

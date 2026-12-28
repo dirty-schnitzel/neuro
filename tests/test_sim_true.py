@@ -262,6 +262,58 @@ def test_a_hunts_own_code_plays_in_this_engine(bank):
     assert got[0]["error"] is None and got[0]["seconds"] == 20.0 and got[0]["read"]["casts a kill"] > 0 and got[0]["fill"] == 15
 
 
+def test_a_hunt_is_played_with_its_own_door(bank, monkeypatch):
+    """Of a commit from before runtime/door.py it is cut out of its hunt_utility.py, of a later one it is that commit's file; never the present one, and none at all is told."""
+    repo, door, hunt = bank / "repo", "neuro/runtime/door.py", "neuro/runtime/hunt_utility.py"
+    git = lambda *a: subprocess.run(["git", "-c", "user.name=x", "-c", "user.email=x@x", "-c", "commit.gpgsign=false", *a], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()     # noqa: E731
+    for part in ("neuro/runtime", "neuro/nav", "profiles", "styles", "assets/mcw"):
+        (repo / part).mkdir(parents=True)
+
+    def at(files):
+        for p in (door, hunt):
+            (repo / p).unlink(missing_ok=True)
+        for p, text in files.items():
+            (repo / p).write_text(text, encoding="utf-8")
+        git("add", "-A")
+        git("commit", "-m", "x")
+        return git("rev-parse", "HEAD")
+    git("init")
+    body = "class Door:\n    of = {!r}\n"
+    before = at({hunt: "from .. import keyboard\n\n\n" + body.format("before"), "neuro/nav/navmap.py": "SAME = 3\n"})
+    after = at({hunt: "from .door import Door\n", door: body.format("after"), "neuro/nav/navmap.py": "SAME = 4\n"})
+    neither = at({hunt: "class HuntBody:\n    pass\n"})
+    nothing = at({})
+    at({hunt: "from .door import Door\n", door: body.format("now"), "neuro/nav/navmap.py": "SAME = 5\n"})
+    monkeypatch.setattr(X, "REPO", repo)
+    monkeypatch.setattr(X, "fingerprint", lambda: "engine")
+    old = bank / "trees" / f"{after}_engine" / "neuro" / "runtime"                                      # (a tree of before 2026-12-28: whole, and the present door in it)
+    old.mkdir(parents=True)
+    (old / "door.py").write_text(body.format("now"), encoding="utf-8")
+    (old.parents[1] / "whole").write_text(after, encoding="utf-8")
+    for rev, of, same in ((after, "after", 4), (before, "before", 3)):
+        d = X.tree_of(rev)
+        text = (d / door).read_text(encoding="utf-8")
+        assert f"of = {of!r}" in text and "keyboard" not in text and (d / "neuro/nav/navmap.py").read_text(encoding="utf-8") == f"SAME = {same}\n"
+        (d / "kept").write_text("", encoding="utf-8")
+        assert X.tree_of(rev) == d and (d / "kept").exists()
+    for rev in (neither, nothing, "0" * 40):
+        with pytest.raises(SystemExit, match="no Door"):
+            X.tree_of(rev)
+
+
+def test_all_that_a_run_of_the_bot_loads_is_the_hunts_own_or_in_the_fingerprint(bank):
+    """The present brain's run and one of the first live hunts'. But this exam's own file, left out on purpose, and packages' first files that hold no code."""
+    s = Settings.from_dict({"map": HG2, "character": {"profile": "Neuralz"}, "seconds": 5.0, "seed": 1, "player": {"name": "brain"}}).to_dict()
+    code = f"import json, sys\nfrom neuro.sim import exam\nassert exam.played(json.loads({json.dumps(s)!r}))['error'] is None\n" \
+           "print(*(m.__file__ for n, m in sorted(sys.modules.items()) if n.split('.')[0] == 'neuro'), sep='\\n')"
+    known = {p.relative_to(REPO) for p in X.engine_files()} | {Path("neuro/sim/exam.py")}
+    empty = lambda p: p.name == "__init__.py" and all(isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) for n in ast.parse(p.read_text(encoding="utf-8")).body)     # noqa: E731
+    for root in (REPO, X.tree_of("dc61b7f7").resolve()):
+        got = {Path(p).resolve().relative_to(root) for p in subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True, check=True).stdout.splitlines()}
+        assert Path("neuro/sim/world.py") in got and Path("neuro/brain/utility/combat.py") in got
+        assert not sorted(p.as_posix() for p in got if p not in known and not any(p.is_relative_to(o) for o in X.OWN) and not empty(root / p)), root
+
+
 # ---- the user's own ---------------------------------------------------------------------------------------------------------
 def test_his_rests_are_left_out_on_both_sides(monkeypatch, tmp_path):
     keys = [k for t in range(0, 100, 2) for k in ((float(t), "left", True), (t + 1.0, "left", False))]
