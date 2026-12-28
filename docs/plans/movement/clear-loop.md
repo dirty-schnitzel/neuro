@@ -2,9 +2,29 @@
 
 Begun 2026-12-29. Base: c964cdb2, `recorded/Beeperz-2026-12-27` (Steel Titans), The Murky Swamp II, 996 s a run. Kept by the manager after every round; +- = 95 %.
 
-## Step 0 (running)
-a. the table of the parts from simulated hunts, b. from the live hunts since MV-4f, c. the base on seeds 1-40, the Swamp and Line 1: waits for the PC.
-- Warned by the session "Murky swamp bot likeness simulations" (its message, 2026-12-29, being checked): of the +0.52 s a kill of arriving and leaving about 0.31 is fewer kills a visit (2.13 against 2.91), about 0.21 slower arriving and leaving.
+## Step 0 (a and b read 2026-12-29; c, the base, waits for the PC)
+One agent's (Opus); the manager held its report against the stored tables. Tools: `tools/brain/clear_parts.py` (the table, from stored runs or a hunt's folder; "raised" is read off the map), `tools/brain/clear_runs.py` (`run`, `pairs`; each arm a
+frozen copy of a commit), 26 tests (8481f589). It gives `small.py`'s table on the old hunts to the digit. Outputs: `F:\dev\maple-corpus\work\movement-plan\clear\` (`parts_sim.txt`, `parts_H3.txt`, `parts_new.txt`).
+
+| Seconds a kill, raised floors, bot - user | Live, H7 H4 H3 | Simulated, today's bot |
+|---|---|---|
+| all | +0.93 [0.70, 1.18] | +0.58 [0.33, 0.79] |
+| **a climb that came back to its floor** | **+0.29 [0.17, 0.44]** | +0.01 |
+| to the first shot, visits with a shot | +0.10 [0.06, 0.15] | +0.12 [0.07, 0.16] |
+| gap, the next shot to the same side | +0.09 [0.04, 0.15] | +0.12 [0.06, 0.19] |
+| gap, the next shot to the other side | +0.08 [0.03, 0.13] | +0.06 [0.00, 0.11] |
+| gap with a hit in it | +0.12 [0.08, 0.16] | +0.06 [0.01, 0.11] |
+| after the last shot, leaving by himself | +0.08 [0.00, 0.16]; same mobs at arrival -0.01 | +0.12 [0.04, 0.20]; same mobs +0.04, chance |
+| swings | +0.11 [0.04, 0.19] | +0.04, chance |
+| no shot at all; thrown off | +0.04; 0.00 | +0.03, chance; +0.01 |
+
+- **A third of the live loss is gone already:** the climbs that came back were the rope fault mended by MV-4c (after H7 and H4; H3 and the three newest hunts 0.01-0.04). H3, the one old hunt with it, is at +0.51 [0.24, 0.80], today's bot simulated at +0.58.
+- **Leaving is not slow for the same number of mobs, live or simulated.** The bot arrives where fewer stand (2.05 against 2.69 live, 2.26 against 2.80 simulated): +0.33 [0.18, 0.50] of the 0.93, +0.19 [0.06, 0.29] of the 0.58. For the same mobs it kills as many a visit.
+- **More kills a visit is no gain by itself:** the stored hard ring has +24 % kills a visit and the same seconds a kill (-0.02 +-0.06). A change is judged by EXP and the "same mobs" rows.
+- **The simulator does not show** the climbs that came back (nothing to work on). Not settled there: swings, visits without a shot. A mob ahead / behind only / none in reach: not in the stored runs, new runs keep it.
+- *b, the hunts since MV-4f, new gear* (165 visits, 380 kills, 2.59-2.72 s a kill, 2.04 casts a kill): to the first shot 0.52 s a visit against 0.58 before, chance; the gap to the same side 0.20 s a shot (the old bot 0.16, the user 0.14 with the old gear). The totals cannot be held against the user's old-gear play.
+- The weakest number is the user's side in the simulator: 66 visits of one hunt.
+- The stored `as_is_1..40` are today's brain to the last event (one run of 60 s).
 
 ## The queue of ideas
 More come from the other session (the user, 2026-12-29: "the other session is searching for more ideas to get that exp and will send them to you, you add them to the loop"). Each gets a line here when it arrives: the idea, whose, the
