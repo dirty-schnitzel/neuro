@@ -99,7 +99,7 @@ def hits(run, prof):
                 j += 1
             new.append(d[at[i]:j])
             at[i] = j
-        got += w.update(t, h, *new)
+        got += w.update(t, h, new[0], [(d, "buff") for d in new[1]])     # (no cost known: hp_falls' own rule)
     got = [(round(h["t"], 2), h["before"], h["after"]) for h in got + w.finish()]
     row("G1.6 the live rule on this run", got == want, f"{len(got)} hits, threat_lib.hp_falls {len(want)}")
     if run.new:

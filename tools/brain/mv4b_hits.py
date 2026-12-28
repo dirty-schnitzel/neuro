@@ -81,7 +81,7 @@ def main() -> None:
             while k1 < len(downs) and downs[k1][0] <= t:
                 k1 += 1
             now, k = downs[k:k1], k1
-            b = [a for a, key in now if key in buffs]
+            b = [(a, key) for a, key in now if key in buffs]
             got += w.update(t, hp, (), b, pet.update(t, {q: SimpleNamespace(kind="item", id=v[0], amount=v[1]) for q, v in slots.items()}, now), top)
             was += old.update(t, hp, (), b)
         got, was = got + w.finish(), was + old.finish()

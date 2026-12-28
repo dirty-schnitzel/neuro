@@ -8,7 +8,7 @@ import pytest
 
 from neuro import profile
 from neuro.brain.utility.tiers import Play, Tiers
-from neuro.runtime.hits import HitWatch, PetSlots
+from neuro.runtime.hits import HitWatch, PetSlots, buff_cost
 from test_utility import a_mob, a_style, off, on
 from test_utility_combat import body, combat_style, crossing, key, rig, run, see, steps, tap, tapping
 
@@ -199,7 +199,7 @@ def _falls(T, hp, downs=(), buffs=()):
 def _watch(T, hp, downs=(), buffs=()):
     w, out, d, b = HitWatch(), [], list(downs), list(buffs)
     for t, h in zip(T, hp):
-        out += w.update(t, h, [x for x in d if x <= t], [x for x in b if x <= t])
+        out += w.update(t, h, [x for x in d if x <= t], [(x, "b") for x in b if x <= t])
         d, b = [x for x in d if x > t], [x for x in b if x > t]
     return [(h["t"], h["before"], h["after"]) for h in out + w.finish()]
 
@@ -217,14 +217,15 @@ def test_a_hit_is_a_fall_still_there_half_a_second_later():
     assert _watch(T, [500] * 118 + [470] * 2) == [(T[118], 500, 470)]   # the run ended before it could come back
 
 
-def _pet(steps, drinks, seconds, buffs=(), top=1254, known=None):
-    """The hits said of a run whose HP reads `steps` [(from when, HP)] and whose pet's potion slot falls by n at `drinks` [(t, n)]."""
-    w, out, b, d = HitWatch(), [], list(buffs), list(drinks)
+def _pet(steps, drinks, seconds, buffs=(), top=1254, known=None, cost=None):
+    """The hits said of a run whose HP reads `steps` [(from when, HP)] and whose pet's potion slot falls by n at `drinks` [(t, n)];
+    `cost`: what the buff pressed at `buffs` costs in HP (None: not known)."""
+    w, out, b, d = HitWatch(lambda key: cost), [], list(buffs), list(drinks)
     for k in range(round(seconds * 30)):
         t = k / 30
         hp = [h for a, h in steps if a <= t][-1]
         now, d = [("Meat", n, known) for a, n in d if a <= t], [x for x in d if x[0] > t]
-        out += w.update(t, hp, buff_downs=[x for x in b if x <= t], drunk=now, hp_max=top)
+        out += w.update(t, hp, buff_downs=[(x, "b") for x in b if x <= t], drunk=now, hp_max=top)
         b = [x for x in b if x > t]
     return [(round(h["t"], 1), h["before"], h["after"], h["hidden"]) for h in out + w.finish()]
 
@@ -274,6 +275,35 @@ def test_what_the_pet_drank_is_a_count_that_fell_with_no_key_of_ours():
 def test_a_hit_healed_at_once_by_the_pet_is_no_misread():
     assert _pet([(0, 900), (1.0, 780), (1.2, 940)], [(1.3, 1)], 4) == [(1.0, 900, 780, False)]
     assert _pet([(0, 900), (1.0, 780), (1.2, 900)], [], 4) == []                        # (nobody drank: a misread, as ever)
+
+
+def test_a_buff_excuses_its_own_hp_cost_and_no_hit_beside_it():
+    """20261227_235214_card_hunt_3: Claw Booster costs 30 HP; three hits within 1.5 s of its key were not said (809.8, 1106.1, 1210.1 s). The HP as it was read."""
+    known = dict(top=1255, known=250, cost=30)
+    # 1210.1 s: the cost, 0.17 s later the hit
+    assert _pet([(0, 967), (1.19, 937), (1.36, 761)], [], 4, buffs=[1.0], **known) == [(1.4, 937, 761, False)]
+    # 809.8 s: the cost read by itself, 0.9 s later a hit behind the pet's potion: up by 56 of 250
+    assert _pet([(0, 764), (1.07, 734), (1.97, 790)], [(2.0, 1)], 4, buffs=[1.0], **known) == [(2.0, 734, 540, True)]
+    # 1106.1 s: 0.37 s after it, up by 63
+    assert _pet([(0, 850), (1.08, 820), (1.45, 883)], [(1.5, 1)], 4, buffs=[1.0], **known) == [(1.5, 820, 633, True)]
+    # the cost alone is no hit: a fall, its tap pressed twice, or hidden in the potion's rise
+    assert _pet([(0, 967), (1.19, 937)], [], 4, buffs=[1.0], **known) == []
+    assert _pet([(0, 967), (1.19, 937)], [], 4, buffs=[1.0, 1.1], **known) == []
+    assert _pet([(0, 700), (1.1, 920)], [(1.2, 1)], 4, buffs=[1.0], **known) == []
+    # a hit of the same reading; one before the cost; one after a buff that costs no HP (Haste)
+    assert _pet([(0, 967), (1.1, 787)], [], 4, buffs=[1.0], **known) == [(1.1, 937, 787, False)]
+    assert _pet([(0, 967), (1.04, 817), (1.5, 787)], [], 4, buffs=[1.0], **known) == [(1.1, 967, 817, False)]
+    assert _pet([(0, 967), (1.1, 787)], [], 4, buffs=[1.0], top=1255, known=250, cost=0) == [(1.1, 967, 787, False)]
+    # what it costs is not known: as before, nothing beside it is said
+    assert _pet([(0, 967), (1.1, 787)], [], 4, buffs=[1.0], top=1255, known=250) == []
+
+
+def test_what_a_buff_costs_is_the_registrys():
+    prof = profile.load("Beeperz")
+    key = {s.name: s.key for s in prof.skills}
+    cost = buff_cost(prof, {"skill.Haste.mp": 15, "skill.Haste.hp": None, "skill.Claw Booster.mp": 30, "skill.Claw Booster.hp": 30})
+    assert (cost(key["Haste"]), cost(key["Claw Booster"]), cost("no such key")) == (0, 30, None)
+    assert buff_cost(prof, {})(key["Haste"]) is None                    # (its level is not known)
 
 
 def test_the_forward_scan_finds_what_the_finished_runs_rule_finds():

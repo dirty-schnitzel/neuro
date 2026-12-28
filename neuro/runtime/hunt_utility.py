@@ -66,7 +66,7 @@ from ..scene import PLAY_H
 from . import exit_game, window
 from .door import SIDE, Door, Expected, Hands  # noqa: F401 (theirs are the names others ask for here)
 from .exp_meter import ExpMeter
-from .hits import HitWatch, PetSlots
+from .hits import HitWatch, PetSlots, buff_cost
 from .hunt_v2 import speed_line
 from .pace import Pacer, checked_grab
 
@@ -141,7 +141,7 @@ class HuntBody:
         self.publish = publish or link.tick
         self.exp = ExpMeter()
         self.news = profile.News(perceiver.profile_watch)
-        self.hits, self.hp_keys, self.buff_keys = HitWatch(), keys_of(prof, "hp"), keys_of(prof, "buff")
+        self.hits, self.hp_keys, self.buff_keys = HitWatch(buff_cost(prof, perceiver.registry)), keys_of(prof, "hp"), keys_of(prof, "buff")
         self.pet = PetSlots(prof, perceiver.registry)       # the potions the pet drinks: they hide hits
         self.goal, self.tg0, self.owed = None, None, []     # the active goal as last said; the last frame's time; the
         self.status, self.frames_n = "ok", 0                # keys no record holds yet
@@ -187,7 +187,7 @@ class HuntBody:
             say(line)
         downs = [(k["t"], k["key"]) for k in keys if k["down"]]
         for h in self.hits.update(t, obs.hp_now, [d for d, k in downs if k in self.hp_keys],
-                                  [d for d, k in downs if k in self.buff_keys], self.pet.update(t, perceiver.us.slots.keys, downs) if self.pet.on else None,
+                                  [(d, k) for d, k in downs if k in self.buff_keys], self.pet.update(t, perceiver.us.slots.keys, downs) if self.pet.on else None,
                                   obs.hp_max):
             say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}" + (", hidden by the pet's potion" if h["hidden"] else ""))
             if h["hidden"] and brain.rest is not None:
