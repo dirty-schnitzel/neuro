@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 00:27
-- **Now:** MV-5, the smaller one, with the new gear: the live run is made (995 clean s), three rows met; the session that reads the rest waits to start
-- **Running:** nobody; the user's live hunt since 2026-12-29 00:22 (not recorded)
+- **Updated:** 2026-12-29 00:41
+- **Now:** MV-5, the smaller one, with the new gear: running; the live run is made (995 clean s), three rows met; the suite in progress, `hits.py` mended (e1fa1f6f)
+- **Running:** MV-5's session ("Movement MV-5 final test") in `movement-build` since 2026-12-29 00:33; the user's live hunt ended 00:36
 - **Waiting on the user:** 1. 15 minutes of their own play in the simulator, new gear 2. 10 minutes of their own live play recorded, new gear, for the clips 3. who builds the path and the clearing of platforms: this plan (advised) or the other session, and whether before MV-5's verdict 4. the fourteen clips, `...\movement-plan\mv3\clips\`
 - **Blocked by:** nothing
-- **Needs:** a quiet PC for the suite and the 40 one-hour runs; the user for the four points above; no long live run any more
-- **Next:** MV-5's session (Opus, high); the check (Opus, medium); then "The path and the clearing, proposed"; "Session prompts"
+- **Needs:** a quiet PC for the suite and the 40 one-hour runs, so no other session computes; the user for the four points above; no long live run any more
+- **Next:** the user's word on MV-5's rows; the check (Opus, medium), not run yet; then "The path and the clearing, proposed"; "Session prompts"
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, mended here 38943932); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix (reports: `docs/plans/movement/`)
 <!-- /status -->
