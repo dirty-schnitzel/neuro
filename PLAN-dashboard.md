@@ -4,12 +4,12 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-24 23:50
-- **Now:** step 5's card half (the bot's boxes on the picture in `neuro play`) waiting to start: approved by the user 2026-12-24, its prompt written
+- **Updated:** 2026-12-28 19:10
+- **Now:** step 12 (no test on the real channel, a refused channel is said, PC View and Control before the bot) waiting to start; step 5's card half BUILT, G5.2, G5.5, G5.6 met, its live run (G5.4, G5.3's live number) open
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 5's executor 2. later, G5.4: about 5 minutes of a hunt in `neuro play`, and the moment of the merge into `movement-build` 3. a hunt PAUSED, not ended, while the window is not seen (recommended; "Questions for the user", 3) 4. a hung bot: should Exit or a second Stop kill it
-- **Blocked by:** nothing; the live row shares the capture card and the second PC with `movement-build`'s and `rest-build`'s sessions: one at a time
-- **Needs:** step 5: the GPU alone for G5.5; for G5.4 the card, the second PC's game and the user's eye
+- **Waiting on the user:** 1. start step 12's executor 2. after it, one live run for G12.4 and G5.4 (about 5 minutes of a hunt), and the moment of the merge into `movement-build` 3. a hunt PAUSED, not ended, while the window is not seen (recommended; "Questions for the user", 3) 4. a hung bot: should Exit or a second Stop kill it
+- **Blocked by:** nothing; the live run shares the capture card and the second PC with `movement-build`'s sessions, and their test runs block the dashboard until step 12's part A is in
+- **Needs:** step 12: nothing for A-C; for the live run the card, the second PC and the user's eye
 - **Next:** step 7 (the edit mode; Opus, medium; "Session prompts"), then 8, then 9 after PLAN-movement's steps (they replaced PLAN-utility step 3); steps 3, 4 and step 5's local half are not built now
 - **Touches other plans:** step 5 is built on `movement-build` and merged back there: hook lines in `neuro/card/hunt.py`, `live.py`, `neuro/runtime/hunt_utility.py`, which PLAN-utility's step 5 (Rest, `rest-build`) edits too, and new fields in the tick record; live runs publish to the channel unless `--no-dash`
 - **Done:** steps 1, 2, 6a, 6b = the first version, 10, and 11 (2026-12-22) (reports: `docs/plans/dashboard/`)
@@ -736,6 +736,22 @@ rules out: it is in this step on the user's bug report and needs their OK with t
   not change what the guard or the loops do while the window is not seen. Write the step's report into
   PLAN-dashboard.md on `dashboard-build` (that file alone), under 'Step reports'."
 
+**Step 12 - the channel is the bot's alone, and the picture's buttons do not wait for the bot (the user, 2026-12-28; the fix
+session's prompt given on their "ok proceed"; Opus, high; before step 5's live run).** "Reported by the user, 2026-12-28".
+- **A. No test on the real channel:** `test_profile.py`'s `record` start gets a stand-in; a guard in `tests/conftest.py` makes
+  any test that takes a name of `channel.PREFIX` fail with its own name. A commit of its own: it goes to `movement-build` first.
+- **B. A refused channel is said:** the bot program started by `neuro play` and refused the channel ends at once, before it
+  opens the card or the board, naming the process that holds it; the hole and the log show that, not "is starting".
+- **C. PC View and Control do not wait for the bot:** offered as soon as the card and the board are open, and through the
+  loading, "asking the map" and the warm-up looks. Both stay the bot program's (it holds the card and the board): with no such
+  program they stay dimmed, and the hole says why.
+- **G12.1** The guard proved: with A's stand-in taken out the test fails by its name; the whole suite green, in parallel parts.
+- **G12.2** A stand-in process holds the channel: `neuro play` shows its number and command within 2 s of the start, the card
+  and the board are free, and Start works once the holder is gone.
+- **G12.3** Tests on the fake card, no game window in it: from the card's opening through the map's loading and warm-up, no
+  stretch in which the two buttons are not offered or a click waits over 0.3 s; how long each stretch is today is measured first.
+- **G12.4** By the user, on the second PC's sign-in screen: the picture, PC View, Control on and off, with no game running.
+
 ## Stop rules
 1. A differing pixel in the game's client from anything of ours (G3.1, G5.1): stop with the picture of it.
 2. The publisher over its cost gate, or the late ticks' share worse with it: stop with the numbers. No thread, no
@@ -930,6 +946,18 @@ mode and the pool of widgets. The gates of step 7. Stop rules 1, 8."
 **Step 8.** "You are the executor of PLAN-dashboard.md step 8 (other screen sizes): the presets and the cut-to-fit
 rule; its gates."
 
+**Step 12.** "You are the executor of PLAN-dashboard.md step 12. Work in `.claude/worktrees/dashboard-build` (the plan's home).
+Read the status block, 'Decisions in force', 'Reported by the user, 2026-12-28' and step 12 with G12.1-G12.4; not the plan whole.
+First `git fetch` and merge `origin/movement-build` in (over 400 commits; the user's bot runs from there); a conflict in the
+brain or the simulator: stop and say so. Part A first, a commit of its own on top of `origin/movement-build` alone if it
+applies there (branch `dash-test-channel`, pushed), so that branch can take it before the rest. Then B, then C, each test first.
+Code: `neuro/dash/channel.py` (`owner`, `Taken`, the header's pid), `link.py` (`open_link`), `neuro/card/live.py`
+(`serve_card`'s start, `Panel`), `neuro/dash/app.py` (`face_reason`, `offered`, `POLLED`, `programcare`). For C measure first how
+long each stretch without a poll lasts. The board's keys are handled by one thread today: if C needs a second thread to touch the
+board, stop and put the design to the user. Never end a process you did not start; before a long test run look for a running
+`neuro play` and wait for it. A gate missed: stop with the numbers. G12.4 needs the user: ask for the moment. Commit and push on
+`dashboard-build`; the report goes under 'Step reports'."
+
 **The plan manager** (Opus, medium), beside the executors from the review to the last step: CLAUDE.md, "Working with
 the user".
 
@@ -1082,6 +1110,20 @@ by it under Control. It is PLAN-card-hunt's guard: on a yes it is a note to that
   program (`neuro play`, run `20261221_193928_program.log`: `ProfileError` out of `live.py:549`, `maps.perceiver`, exit
   code 1; the file had `level = "3"`, a quoted number). On the host, G1.8 keeps `serve` alive with the reason in the log
   and the last good file; the card program has no such catch. PLAN-card-hunt's code: a fix on the user's word.
+
+## Reported by the user, 2026-12-28 (`neuro play`, the second PC on its Windows sign-in screen, ffplay showing it)
+"when I open dash - no picture the bot program is starting"; "PC View and Control can't be clicked before bot initializes - they
+should be independant".
+- **Cause, proved:** three starts (18:54:00, 18:54:30, 18:54:57) opened the card and logged "another bot program has the dashboard's
+  channel: this `serve` runs without it". The lock `neuro.dash.v1.bot` was held by process 11988, a pytest run of the movement
+  session (since 18:48:58). In it `tests/test_profile.py::test_a_command_checks_only_the_roles_it_uses` calls `main(["record", ...])`
+  with `record` faked and the channel real (line 313): the link opens and is never closed, so the lock stays until pytest ends. The
+  test is of 2026-11-29 (56094a6b) and in every branch; it has taken the channel since step 1 put the link into `main`. Run alone
+  under a guard: 1 take. Two starts of 2026-12-25 (00:26, 00:27) logged the same line; their holder is not known.
+- **The dashboard hid it:** a program without the channel cannot be seen by it, so the hole said "is starting".
+- **The buttons:** dimmed for the same reason. Without the fault they come with "waiting for the game window" (0.6-3.5 s after the
+  start in these logs; no game needed), and are dimmed again while the map is asked and loaded (read in the code, not timed).
+- The fix: step 12.
 
 ## The manager's notes (2026-12-21, before its session was cleared)
 - D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
