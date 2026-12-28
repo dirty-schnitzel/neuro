@@ -448,6 +448,19 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
 **DECIDED (the user, 2026-12-28: "Change the loop rule, continue refining combat"): the loop goes on, with (c) and (d) next; the rule for keeping a change and the gate are unchanged. The results follow below.**
 **The question as it was put:** either the step closes here and MV-5 runs with MV-4c's bot, as the gate says; or (c) and (d) get their 40 pairs after all (13 minutes, then the exam if they are kept): `python tools/brain/mv4d_runs.py run c --side F:\dev\maple-corpus\work\movement-plan\mv4d\sides\off --tune utility.back_off=true`, then `pairs base c`; the same with `utility.turn_sorts=true`, from the best version so far.
 
+**THE LOOP GOES ON, 2026-12-28 (each against the best version so far, 40 pairs a map, seeds 1-40):**
+
+| Change | Touches a kill, Swamp / Line 1 | EXP, Swamp / Line 1 | By the rule |
+|---|---|---|---|
+| c, backing off (`back_off`), against the base | **+7.3 % (+-7.0)** / -1.9 (+-7.7) | **-4.9 (+-2.0)** / +0.1 (+-2.1) | not kept: worse |
+| d, the two sorts of turn tap (`turn_sorts`), against the base | -0.8 (+-6.9) / -9.6 (+-7.3) | +0.6 (+-2.4) / +1.2 (+-2.3) | not kept: nothing on the Swamp |
+| **f = `touch_star` + `turn_sorts` + `touch_times` 2, as one change** (the price on top of a forecast that is right: the prompt's a, with d in it), against the base | **-10.0 (+-5.9)** / **-11.0 (+-7.7)** | +0.3 (+-2.1) / +1.0 (+-1.8) | **KEPT, the best version; on in the config (e5d6cb0d)** |
+
+- f was named as one change before it was run, but after its parts were seen, and it is the sixth comparison against one base: the exam on seeds 1001-1040 has to confirm it.
+- *What the touches are* (`mv4d_why.py`, the world's own truth, the base on the Swamp, 12 runs, 7.4 a minute): 55 % in the jump of a shot; of the jump-shots' 2.6 a minute were priced and taken (in two of three no shot, step or approach without a touch was on offer), 0.74 the mob walked otherwise than foretold,
+  0.62 it was counted dead and lived (nearly always the target at its last cast), 0.42 we came down elsewhere, 0.2 the mob was not in the list. **40 % come within 2.5 s of the touch before, 20 % as the safe time after a hit ends** (1.50 s: `docs/game_rules.md` B3 on `sim-build`), still by the mob.
+- *The same live* (`mv4d_safe.py`): as the safe time ends the user is by the mob that hit them in 32 % (careful) and 35 %, the bot in 54 %; hit again within 2.5 s 19 / 18 % and 27 %. BUILT for it: e (`safe_time`), being judged.
+
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
 - **B6's `hop` and `wait`** -> `go` and `linger` (V3, V6). **B3's "a node's worth = the known mobs + lam x the spawn points due" and Words' "due spawn point"** -> V3's two tiers and V4's belief: nothing is ever due at a point - a round fills free points drawn at random, and waits on a full map.
