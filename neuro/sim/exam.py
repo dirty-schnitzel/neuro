@@ -493,7 +493,7 @@ def supply(say, a) -> dict:
 
 
 # ---- (5) the whole ----------------------------------------------------------------------------------------------------------
-OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "styles")          # what a hunt brings of its own
+OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "neuro/nav/sim.py", "styles")          # what a hunt brings of its own (nav/sim.py: until 2026-12-28 its track/facts.py read two numbers there)
 NOT_ENGINE = ("app", "draw", "exam.py", "hunt.py", "tape.py", "experiment.py", "maps.py", "measures.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
 
 
