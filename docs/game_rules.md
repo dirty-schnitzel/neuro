@@ -1089,6 +1089,10 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   of 50 s). With Improved HP Recovery: NOT FOUND.
 - **Recovery** (skill 1001): the client's text: 24 / 48 / 72 HP in 30 s, its `x` 4 / 8 / 12: `x` HP every 5 s (CO `client/Character.java:4493`, 5,000 ms). Not checked
   on footage.
+- **What a buff costs is asked for twice.** At the key: the MP it costs, and more HP than it costs (HC `Gameplay/Combat/Skill.cpp:288-292`). At the step, when the cost is taken: a dead
+  character casts nothing (CO `net/server/channel/handlers/SpecialMoveHandler.java:135`), and a cost that would leave 0 HP or less, or less than 0 MP, is refused: nothing is paid and no
+  buff comes (CO `client/Character.java:8962-8975`, `server/StatEffect.java:969-972`); its cooldown has begun all the same (`SpecialMoveHandler.java:83-93`). An attack whose MP are gone
+  by then pays nothing and still hits (`AbstractDealDamageHandler.java:176-191`). Not seen on our footage. Used by: `neuro/sim/world.py` `_buffed`, `_hidden`, `_pay`.
 - Field: map.json info `recovery` (2 maps, 2.0).
 - Ours: `config.py:62-63` drink at HP < 50 %, MP < 10 % - a policy, not a rule.
 

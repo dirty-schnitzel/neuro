@@ -269,6 +269,7 @@ class World:
         self.stack, self.thrown = 0, 0                  # which stack of stars, and how many of it are gone
         self.safe_until, self._near_at = 0.0, 0.0
         self._does, self._since, self.hurt_at, self.dead, self._hands = "stand", 0.0, -INF, INF, []
+        self._died = -INF                               # his last death (`dead`: only while he lies there)
         self.passed: list = []                          # the casts that found nobody but a mob the stars in the air will kill
         self.mobs: dict = {}
         self.live, self._next_id, self._casts = 0, 1, 0
@@ -531,7 +532,8 @@ class World:
         return t + self._mp_luck.uniform(*R.MP_S)
 
     def _pay(self, t: float) -> None:
-        self.mp -= self.sheet.cost
+        if self.mp >= self.sheet.cost:                  # (Dark Sight's key on a rope just before the throw: its step can take them first; I)
+            self.mp -= self.sheet.cost
 
     def _stars_gone(self, n: int) -> None:
         """The stacks are thrown in their order, the next when one is empty. Claw Mastery brings a star back now and then."""
@@ -771,15 +773,23 @@ class World:
     # ---- buffs ----------------------------------------------------------------------------------------------------------
     def _buff(self, t: float, name: str) -> None:
         q = self.sheet.buffs.get(name)
-        if q is None or not self._free(t) or self.mp < q.mp or self.hp <= q.hp or t < self._ready.get(name, 0.0):
+        if q is None or not self._free(t) or not self._has(q) or t < self._ready.get(name, 0.0):
             return
         self._ready[name] = t + q.cooldown_s
         self._hold(t, q.action_s, name)
-        self._later(t + self._buff_luck.uniform(*R.BUFF_LAG_S), self._buffed, name, t + q.time_s)
+        self._later(t + self._buff_luck.uniform(*R.BUFF_LAG_S), self._buffed, name, t)
 
-    def _buffed(self, t: float, name: str, until: float) -> None:
-        """Its MP and HP step, and with it the buff: it runs from its key."""
+    def _has(self, q) -> bool:
+        """What a buff or Dark Sight costs, and an HP more."""
+        return self.mp >= q.mp and self.hp > q.hp
+
+    def _buffed(self, t: float, name: str, key_t: float) -> None:
+        """Its MP and HP step, and with it the buff: it runs from its key. The game asks again here (I): when he has died since the key, or a hit has left him too little, nothing is paid and
+        no buff comes; its cooldown runs on."""
         q = self.sheet.buffs[name]
+        if self._died >= key_t or not self._has(q):
+            return
+        until = key_t + q.time_s
         self.mp, self.hp, self.running[name] = self.mp - q.mp, self.hp - q.hp, until
         self._renew()
         self._later(until, self._buff_over, name)
@@ -793,19 +803,20 @@ class World:
         name, q = self.sheet.hide
         if self.hidden:
             return self._shown(t)
-        if self.mp < q.mp or t < self.swing_until or self.body.mode == AIR or self._hiding:
+        if not self._has(q) or t < self.swing_until or self.body.mode == AIR or self._hiding:
             return
         self._hiding = True
         if self.body.mode == STAND:
             self._hold(t, q.action_s, name)
         else:
             self.events.append(E.Act(t, name, t, self.facing, 0))
-        self._later(t + self._buff_luck.uniform(*R.HIDE_LAG_S), self._hidden)
+        self._later(t + self._buff_luck.uniform(*R.HIDE_LAG_S), self._hidden, t)
 
-    def _hidden(self, t: float) -> None:
+    def _hidden(self, t: float, key_t: float) -> None:
+        """Its MP step, asked again as a buff's."""
         name, q = self.sheet.hide
         self._hiding = False
-        if self.dead == INF:
+        if self._died < key_t and self._has(q):
             self.mp, self.hidden, self.running[name] = self.mp - q.mp, True, INF
             self._renew()
             self.events.append(E.Buff(t, name, INF))
@@ -1153,7 +1164,7 @@ class World:
     # ---- a death --------------------------------------------------------------------------------------------------------
     def _die(self, t: float) -> bool:
         """He lets every key go, loses his buffs and lies there; nothing touches him. The run is over (run.py), or he starts again after Settings.again_s."""
-        self.dead, self.safe_until, self.hidden = t, INF, False
+        self.dead, self._died, self.safe_until, self.hidden = t, t, INF, False
         for role in sorted(self.down):
             self.log.key(self._works(t, role) - self.lag, role, False)
         self.down.clear()

@@ -182,6 +182,25 @@ def test_a_buff_of_ours_makes_us_faster_in_the_brains_book_until_it_is_over():
     assert p.reg["us.walk_speed"] == slow
 
 
+def test_a_buff_that_was_begun_and_never_came_is_asked_again_and_told():
+    """docs/game_rules.md I: a hit after the key leaves him no more HP than it costs. The bot's book has no such buff, the record no such cast, and he asks again."""
+    r = Run(settings(LINE1, BEEPERZ, options={"buffs": True}, seed=3))
+    w, name = r.world, "Claw Booster"
+    acts, came = (lambda: [e for e in w.events if e.what == "act" and e.name == name]), (lambda: [e for e in w.events if e.what == "buff" and e.name == name])
+    while not acts():
+        r.step()
+    assert not came()
+    had, w.hp = w.hp, w.sheet.buffs[name].hp
+    r.run(r.seconds + 0.4)
+    assert not came() and name not in r.player.buffs.until and w.hp == w.sheet.buffs[name].hp and r.stop is None
+    w.hp = had
+    r.run(20.0)
+    q = r.report()["buffs"]
+    assert len(acts()) == 2 and len(came()) == 1 and r.player.buffs.until[name] == pytest.approx(came()[0].until)
+    assert q["up"][name]["casts"] == 1 and q["asked"] == 3 and q["unconfirmed"] == 1 and r.stop is None and r.died is None
+    r.close()
+
+
 def test_the_new_links_of_a_buff_come_1_5_s_of_the_runs_time_later_on_any_pc():
     """In a hunt a child process builds them while the old ones serve on (nav/links.py Nets), and they are there when that PC is done: two runs of one seed parted so."""
     from neuro.nav.links import Nets

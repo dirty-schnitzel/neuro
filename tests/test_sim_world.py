@@ -1271,6 +1271,57 @@ def test_a_buff_with_a_cooldown_waits_for_it():
     assert [round(e.t) for e in told(w, "buff") if e.until] == [1, round(2 + q.cooldown_s)]
 
 
+def booster(hp, lost, after=0.05, **kw):
+    """Beeperz with `hp` presses Claw Booster (30 HP, 30 MP) at 1.0; a mob takes `lost` of them `after` s later, before the step (0.10-0.29 s after the key)."""
+    w = world(LINE1, "Beeperz", fill=1, **kw)
+    m = still(w, 5000.0)
+    w.sheet.touch, w.sheet.pet = lambda kind, r: lost, {}             # (and no potion of his pet's behind it)
+    w.run(0.99)
+    w.hp = hp
+    w.key(1.0, "buff:Claw Booster", True), w.key(1.05, "buff:Claw Booster", False)
+    w.run(1.0 + after)
+    assert w.us().action == "Claw Booster" and not told(w, "buff")
+    w._touch(w.t, m)
+    return w, m
+
+
+@pytest.mark.parametrize("again", [None, 0.05, 5.0])
+def test_no_buff_begins_and_nothing_is_paid_after_a_death(again):
+    """docs/game_rules.md I: he dies between the key and the step. (0.05 s: he has started again before it.)"""
+    w, _ = booster(200, 200, again_s=again)
+    (d,) = told(w, "death")
+    mp = w.mp
+    w.run(1.5)
+    assert not told(w, "buff") and not w.running and w.mp == mp
+    assert (w.hp, w.us().dead) == ((0, d.t) if again != 0.05 else (w.hp_max, math.inf))
+    if again == 5.0:
+        w.run(d.t + 6.0)
+        assert told(w, "back") and not w.us().buffs and w.hp == w.hp_max and not told(w, "buff")
+
+
+@pytest.mark.parametrize("left,comes", [(30, False), (12, False), (31, True)])
+def test_a_buffs_cost_never_takes_the_last_hp(left, comes):
+    """docs/game_rules.md I: after a hit he has no more than it costs (at 30 the cost took him to 0, at 12 to -18, and nobody told a death): nothing is paid, no buff comes, and the next touch is
+    what kills him."""
+    w, m = booster(200, 200 - left)
+    mp = w.mp
+    w.run(1.5)
+    assert (w.hp, w.mp, bool(told(w, "buff")), "Claw Booster" in w.running) == ((1, mp - 30, True, True) if comes else (left, mp, False, False))
+    was = w.hp
+    w._touch(w.t, m)
+    assert w.hp == 0 and len(told(w, "death")) == 1 and told(w, "touch")[-1].lost == was
+
+
+def test_a_buff_that_did_not_come_can_be_cast_again():
+    w, _ = booster(200, 180)
+    w.run(1.9)
+    w.hp = 300
+    w.key(2.0, "buff:Claw Booster", True)
+    w.run(2.5)
+    (b,) = told(w, "buff")
+    assert w.hp == 270 and b.until == pytest.approx(2.0 + w.sheet.buffs["Claw Booster"].time_s)
+
+
 # ---- the floor taken away ---------------------------------------------------------------------------------------------------
 def test_the_floor_is_taken_away_under_us_every_so_often_where_there_is_one_below():
     w = world(fill=0, start=58, drops=Drops(5.0))
@@ -1824,6 +1875,25 @@ def test_dark_sight_on_a_rope_not_in_the_air_nor_without_its_mp():
     w.key(0.1, "hide", True)
     w.run(1.0)
     assert not w.hidden
+
+
+def test_dark_sight_and_a_throw_off_a_rope_pay_no_mp_he_does_not_have():
+    """L: on a rope its key holds nobody. He jumps off and throws before its MP step: the one that comes second finds them gone, pays nothing, and it is no Dark Sight then; a throw flies."""
+    first = set()
+    for seed in range(1, 21):
+        w = simple(world(LINE1, "Beeperz", fill=0, seed=seed))
+        r, w.sheet.pet = w.map.terrain.ropes[0], {}
+        w.body.put(ROPE, r.x, (r.top + r.bottom) / 2, node=-1)
+        w.mp = 43
+        w.key(0.01, "hide", True), w.key(0.02, "right", True), w.key(0.03, "jump", True)
+        w.run(0.12)
+        assert w.body.mode == AIR
+        w.key(0.13, "attack", True), w.key(0.14, "attack", False)
+        w.run(0.6)
+        mp = w.mp - sum(e.mp for e in told(w, "recover"))
+        assert told(w, "cast") and (mp, w.hidden, len(told(w, "buff"))) in ((0, True, 1), (43 - w.sheet.cost, False, 0)), seed
+        first.add(w.hidden)
+    assert first == {True, False}
 
 
 # ---- points with a time of their own, kinds that cannot walk -----------------------------------------------------------------
