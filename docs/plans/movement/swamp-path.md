@@ -1,0 +1,41 @@
+# The path on The Murky Swamp II: the bot's roaming against the user's (2026-12-28)
+
+The user's idea: "perhaps the lower number of shots from murky swamp is the path chosen, the platforms visited and how many mobs they hold". Measured by one agent (Opus), the manager's; its report
+shortened by the manager, who read the split and the choice table against the agent's stored tables. H7, H4, H3 = the bot's hunts of 2026-12-27 (90 min, before MV-4f); CF the user's careful, K3 their normal
+recording (21 and 28 min of play). [ ] = 95 %, blocks of 90 s drawn again. One reader for all.
+
+**The answer: partly.** Of the gap in casts a minute (36.5 against 43.5) about 40 % [11-58] is where the time goes, about 60 % slower shooting on the same floor with as many mobs in reach. Against K3 the path is
+59 % [43-73], against CF 2 % (nothing shown); H3 alone, the newest: 12 % [-43, +43] against both, 45 % [16-67] against K3. **The time on each floor is the user's; the order is not:** the user goes round the six floors
+as a ring, the bot turns back and finds fewer mobs.
+
+| Casts a minute, the gap | 3 hunts -> both (7.0) | -> CF (5.3) | -> K3 (8.7) | H3 -> both (5.4) |
+|---|---|---|---|---|
+| Time between floors | +2.5 [1.4, 3.6] | +1.5 [-0.1, 3.1] | +3.5 [2.4, 4.6] | +0.7 [-0.6, 2.1] |
+| Which floors | -0.3 [-1.1, 0.4] | -0.5 | -0.2 | 0.0 |
+| How many mobs there | +0.5 [-0.8, 1.9] | -0.9 [-2.9, 1.0] | +1.9 [0.3, 3.3] | -0.1 [-1.6, 1.7] |
+| **Same floor, same number of mobs** | **+4.2 [2.9, 5.5]** | +5.2 [3.4, 7.4] | +3.2 [1.8, 4.9] | +4.5 [3.1, 6.0] |
+
+| | H7 | H4 | H3 | CF | K3 |
+|---|---|---|---|---|---|
+| Between floors, % of play | 22.0 | 23.6 | 18.0 | 18.7 | 14.4 |
+| Raised floors: mobs found on arrival | 2.23 | 2.15 | 2.13 | 2.80 | 2.70 |
+| Visits without a kill | 12 % | 12 % | 12 % | 4 % | 5 % |
+| Straight back to the floor just left | 28 % | 25 % | 19 % | 13 % | 9 % |
+
+| Where next, a living mob in the picture | Bot: n, on / back / other % | User: n, on / back / other % |
+|---|---|---|
+| on the ring's next floor only | 186: 90 / 8 / 2 | 114: 95 / 5 / 0 |
+| **on the floor behind only** | 61: **2 / 92** / 7 | 36: **61 / 31** / 8 |
+| **on neither** | 117: **34 / 22 / 44** | 52: **79 / 10 / 12** |
+
+- **What it gives the bot:** going on finds 2.55 mobs and 40.4 casts a minute until it leaves again [38.7-42.0]; going back 1.38 and 28.2 [24.7-31.6]. The situations differ: no proof of cause.
+- **The cause is a rule, not poor sight:** an unseen floor is not considered while any mob is seen elsewhere (V3's two tiers; 77 % of the leavings). The bot also drops 47 -> ground 23 times an hour (the user 6), past floor 50.
+- Re-weighted to the user's choices the bot's own results give +2.9 casts a minute on H3 [1.3, 4.8]: a ceiling, no forecast. The agent's guess: +1 to +2 (3 to 5 %).
+- From landing to the first cast 0.52 s, the user 0.24 and 0.33 (before MV-4f). Casts a minute with 1 / 2 / 3 or more mobs in reach: bot 52-55 / 65-70 / 65-71, user 58-59 / 71-77 / 76-80.
+- Against the idea: in the hunt with the stronger claw (`20261228_224013_card_hunt_1`, disturbed, its own column) going back was not worse, 37.0 against 33.6 (n 33 and 68).
+- Nobody else shows on the map in any of them. The user walks the ring in opposite directions on the two days. By eye: 17 moments on picture sheets, the floor right in 17, the mobs in 15; arrivals not checked.
+- Found: the bot's memory holds up to 41 mobs (median 14) on a map that holds 16: probably one mob under several ids; not looked into.
+
+**OPEN, step 5, the test in the simulator:** one change fixed beforehand - on leaving a floor the ring's next one is taken with the user's odds from the last table; 40 pairs, seeds 1-40, the Swamp. Prepared, never run
+(`...\movement-plan\paths\prun.py`, `ring_patch.txt`, two copies of bace2dca in `sides\`); only when no hunt is on. If it holds, the general form - unseen floors compete with seen ones, a small preference for the floor
+longest unseen, no ring of one map (stop rule M2) - is tried on Line 1 too: one list of seen and believed places had lost kills there before. Files: `F:\dev\maple-corpus\work\movement-plan\paths\` (`flows.png` = the map three times).
