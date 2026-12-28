@@ -1359,7 +1359,7 @@ def test_a_hold_may_be_planted_by_a_ground_shot_handed_over_in_our_jump():
             c.options(s)
         acts = []
         c.take(s, pick(c, s, "ground shot right"), acts)
-        assert (acts[-1].what, acts[-1].anchor, acts[-1].answers) == (what, "free", None) and (c.kept is not None) is (what == "held_shot")
+        assert (acts[-1].what, acts[-1].anchor, acts[-1].answers) == (what, "free", None) and (c.kept is not None) is acts[-1].watched is (what == "held_shot")
     c, look, f = rig(REF)                                               # one cast kills it: a tap, in the air as on the ground
     s, acts = see(look, 10.60, [a_mob(1, 1200.0)], place="air", y=270.0, vy=300.0, **jump), []
     c.take(s, pick(c, s, "ground shot right"), acts)

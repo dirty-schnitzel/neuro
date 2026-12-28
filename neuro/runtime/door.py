@@ -217,10 +217,10 @@ class Door:
             self._place, self._place_t = s.place, s.t
             # A LANDING WHERE AND WHEN THE JUMP SAID (B12; E4): still in the air at the moment the Motor expected us
             # down (a landing lower on a slope, a knock-back) -> the body gesture placed on that landing is taken
-            # back while none of its keys has gone out; the brain plans again once we stand (one seen coming the brain looks after)
+            # back while none of its keys has gone out; the brain plans again once we stand (a `watched` one it looks after itself)
             p = self.last_play
             h = None if p is None else p.handle
-            if (s.place == "air" and h is not None and p.anchor == "free" and not (h.refused or h.cancelled)
+            if (s.place == "air" and h is not None and p.anchor == "free" and not p.watched and not (h.refused or h.cancelled)
                     and s.t >= m.expect.air_until - m.t0 and h.presses
                     and min(e[0] for e in h.presses) > m.clock()):
                 m.cancel(h)

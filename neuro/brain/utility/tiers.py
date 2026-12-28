@@ -100,6 +100,7 @@ class Play:
     ref: float | None = None
     first: float | None = None
     act: float | None = None
+    watched: bool = False           # the brain itself takes it back when it is no longer right (Combat's `_recheck`), a late landing too
 
     def as_dict(self) -> dict:
         d = {"act": self.what, "side": self.side, "moving": self.moving, "anchor": self.anchor, "casts": self.casts,

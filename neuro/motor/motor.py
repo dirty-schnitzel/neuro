@@ -66,7 +66,7 @@ without one the Motor is the shell above, unchanged):
 - AN ANSWER TO WHAT WAS SEEN COMING (PLAN-movement MV-4f). `("answer", ref, answers)`: a shot timed from a moment that was known
   before it came - `ref` on the Motor's clock, None: `expect.free_at` - by one of the player's own answers (s, sorted: that moment ->
   the attack key). No key of it goes down before that moment, nor before now. An answer too fast for that is DRAWN AGAIN, with a
-  gesture anew, never clipped (so is a gesture whose own turn comes too late for its throw: config `turn_step_s`); after eight such pairs the draw is among the answers the last gesture can still give (`_answer`);
+  gesture anew, never clipped (so is a gesture whose own turn comes too late for its throw: config `turn_step_s`); after twenty such pairs the draw is among the answers the last gesture can still give (`_answer`);
   with none left it is a reaction like any other.
 - THE WALK KEY'S OWN PRESS. A body gesture with a `side` presses that side's walk key itself when it is needed
   (`moving` and the key is not down; or not moving and we face the other way: a tap that turns), `lead` before its
@@ -542,7 +542,7 @@ class Motor:
     def _lag(self) -> float:
         return self.cfg.link_ms / 1000.0 if self.link is not None else 0.0
 
-    def draft(self, intent, anchor=None, again: int = 8) -> Handle:
+    def draft(self, intent, anchor=None, again: int = 20) -> Handle:
         """`play` up to the keys' times: nothing is pressed or expected until `commit`. `again`: so often a pair of an answer and a gesture that do not fit each
         other is drawn anew."""
         h = Handle(self, intent)

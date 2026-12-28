@@ -9,7 +9,7 @@ import pytest
 from neuro import profile
 from neuro.brain.utility.combat import Combat
 from neuro.brain.utility.situation import Look, band_depth
-from neuro.brain.utility.tiers import Go, Halt, Play, Tiers, Walk
+from neuro.brain.utility.tiers import Go, Halt, Option, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
 from neuro.config import Config
 from neuro.runtime.hunt_utility import Door
@@ -700,15 +700,16 @@ def test_a_way_given_up_at_once_is_not_asked_for_again_on_every_look():
 
 # ---- what we see coming: a rope's top (MV-4f) ------------------------------------------------------------------------------
 def out_at_the_top(mobs=((1, 4, 700),), then=None, climbed=((1, 4, 700),), top=420.0, **cfg):
-    """Up a rope to floor 4, a look at a time; `climbed`: the mobs in view from the rope, `mobs`: on the first look on the floor, `then`: on the third and after. -> (the rig, the shots played, the first
-    look on the floor)"""
+    """Up a rope to floor 4, a look at a time; `climbed`: the mobs in view from the rope, `mobs`: on the first look on the floor, `then`: on the third and after. -> (the rig, the shots played, the last
+    look on the rope)"""
     r = Rig(ropes=((500, 420, 580),))
     for k, v in cfg.items():
         setattr(r.c.cfg, k, v)
     for k in range(6):
         r.tick(-1, 500, climbed, place="rope", y=460.0 - 6 * k)
+    on = r.t
     r.tick(4 if top == 420.0 else 1, 500, mobs, y=top)
-    out, played = r.t, [a for a in r.acts if isinstance(a, Play)]
+    out, played = on, [a for a in r.acts if isinstance(a, Play)]
     for k in range(6):
         r.tick(4 if top == 420.0 else 1, 500, mobs if then is None or k < 1 else then)
         played += [a for a in r.acts if isinstance(a, Play)]
@@ -717,10 +718,21 @@ def out_at_the_top(mobs=((1, 4, 700),), then=None, climbed=((1, 4, 700),), top=4
 
 def test_the_first_shot_at_a_ropes_top_is_timed_from_the_exit():
     r, (p, *_), out = out_at_the_top()
-    assert (p.anchor, p.side) == ("top", 1) and p.answers == STYLE.combat["answers"]["top"] and p.ref == pytest.approx(out - 1 / 60, abs=0.002)
+    assert (p.anchor, p.side) == ("top", 1) and p.answers == STYLE.combat["answers"]["top"] and p.ref == pytest.approx(out)
     assert p.as_dict()["anchor"] == "top" and r.c.stats["seen coming: top"] == 1 and r.c.exit is None
     _, played, _ = out_at_the_top(answer_top=False)
     assert played[0].anchor is None and played[0].answers is None                       # THE SWITCH off: a reaction, as before
+
+
+def test_a_look_more_on_the_spot_and_the_first_shot_is_still_timed_from_the_exit():
+    r, _, out = out_at_the_top(mobs=())
+    r.c.exit, r.c.again_t, acts = (r.t - 0.1, frozenset({1})), -1e9, []
+    r.tick(4, 500, [(1, 4, 700)])
+    r.c.exit, r.c.kept = (r.t - 0.1, frozenset({1})), None
+    r.c.take(r.s, Option("linger", data={"do": "linger"}), acts)
+    assert r.c.exit is not None
+    r.c.take(r.s, next(o for o in r.c.opts if o.name == "jump-shot in place right"), acts)
+    assert [a.anchor for a in acts if isinstance(a, Play)] == ["top"] and r.c.exit is None
 
 
 @pytest.mark.parametrize("case", [

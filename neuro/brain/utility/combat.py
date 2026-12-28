@@ -204,7 +204,7 @@ not by the reaction a surprise gets:
       moment is the body's free one, and its turn tap walks us whole from there on (the forecasts: `cap`). A backward shot turns
       in the air: as ever
   A ROPE'S TOP (config `answer_top`; `_topped`)   the first shot after a climb out at a rope's top, at a mob that was in view from
-      the rope; the moment is the exit, half a look before the first one that shows us on the floor. Only when a shot is on offer
+      the rope; the moment is the last look that shows us on the rope, as the user's answers were read. Only when a shot is on offer
       the moment the way can be left: one that comes on offer later is a surprise
   and THE CHOICE IS MADE AGAIN (`_recheck`; an intent `TakeBack`) when, before its first key is out, a mob has hit us - thrown up
   with no jump of ours, or our HP fell -, or by our fall as it is now we shall not be down when its jump or attack key is due, or the mob it is for is gone, dying, behind us or out of the star's band - or, for a
@@ -493,7 +493,7 @@ class Combat(Goal):
         self._leaps: dict = {}
         self._aimed = (None, None, {})          # (the Situation, its turn tap, `aims` of it)
         self.kept: dict | None = None           # the shot handed over ahead of its moment, no key of it out yet (WHAT WE SEE COMING)
-        self.hung = self.exit = None            # the rope we hang on and the mobs in view there; out at its top, nothing chosen yet: (when, the mobs)
+        self.hung = self.exit = None            # (the rope we hang on, this look, the mobs in view there); out at its top, nothing chosen yet: (that look, those mobs)
         self.step = None                        # the step away or the crossing under way (`_step_over`)
         self.stepped = False                    # one was made and no cast has begun since
         self.safe, self.hp_was = -INF, None     # nothing touches us until then (THE SAFE TIME); the HP read last
@@ -1788,12 +1788,12 @@ class Combat(Goal):
         if not s.seen:
             return
         if s.place == "rope":
-            self.hung, self.exit = (int(s.node), frozenset(s.mob_id[s.mob_seen & s.mob_live].tolist()) if len(s.mob_id) else frozenset()), None
+            self.hung, self.exit = (int(s.node), s.t, frozenset(s.mob_id[s.mob_seen & s.mob_live].tolist()) if len(s.mob_id) else frozenset()), None
         elif self.hung is not None:
-            (node, mobs), self.hung = self.hung, None
+            (node, t, mobs), self.hung = self.hung, None
             ropes = self.where.ways.map.ropes
             if s.place == "stand" and 0 <= -1 - node < len(ropes) and s.y - ropes[-1 - node].top <= TOP_PX:
-                self.exit = (s.t - s.period / 2, mobs)
+                self.exit = (t, mobs)
         elif s.place != "stand":
             self.exit = None
 
@@ -1824,7 +1824,7 @@ class Combat(Goal):
             k["y"] = s.floor_y                  # (the floor under us now - but told a px through the one we land on, the next one down is not it)
         if s.seen and s.place == "air" and s.f.gravity:         # (thrown in our jump, or its landing lies lower than it was foretold)
             g, h = s.f.gravity, max(0.0, k["y"] - s.y)
-            if s.t + (math.sqrt(s.vy * s.vy + 2 * g * h) - s.vy) / g > k["play"].act:
+            if s.t + (math.sqrt(s.vy * s.vy + 2 * g * h) - s.vy) / g > k["play"].act + s.period:
                 return "a hit or a later landing"
         i = next((i for i, m in enumerate(s.mob_id) if int(m) == k["target"]), None)
         if i is None or not s.mob_live[i]:
@@ -1984,7 +1984,9 @@ class Combat(Goal):
             self.hold_planned = self.hold_done
 
     def take(self, s, option: Option, acts: list) -> None:
-        d, (exit, self.exit) = option.data, (self.exit, None)
+        d, exit = option.data, self.exit
+        if d["do"] not in ("linger", "wait"):   # (a look more on the spot: the first shot is still to come)
+            self.exit = None
         if not self.live:                       # open loop: nobody plays our intents - nothing of ours is under way
             self.doubt = False
             return
@@ -2087,6 +2089,7 @@ class Combat(Goal):
             self.last.anchor, self.last.answers, self.last.ref = "top", self.st["answers"]["top"], exit[0]
         self.kept = None
         if self.last.answers is not None or what == "held_shot" and s.place == "air":
+            self.last.watched = True
             self.kept = {"play": self.last, "t": s.t, "side": side, "target": d["target"], "data": d, "y": s.floor_y, "walk": self.walk,
                          "air": s.place == "air"}
             self.stats[f"seen coming: {'a hold after the landing' if self.last.answers is None else self.last.anchor}"] += 1
