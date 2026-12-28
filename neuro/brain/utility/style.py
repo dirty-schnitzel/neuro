@@ -69,6 +69,8 @@ file, which is a merge of two dicts once both exist.
                  habit_s {"seen", "number", "onward", "fresh"}: THE HABIT OF THE CHOICE OF A PLACE in seconds of travel
                    (where.py's text): what the user goes further for - a live mob in view there, each doubling of their
                    number, a place on the side they last moved to, a place they cast from within `fresh_s` (negative)
+                 left {"habit_s", "rounds"} (None in a file fitted before it: that rule is not there): THE GROUND JUST LEFT (where.py): what a place on a ground we
+                   stood on less than `rounds` respawn rounds ago weighs, in seconds of travel, where it is weighed at all; `replay_where.py left` writes it
                  fresh_s: "within the last ..."; margin_s [lo, hi]: how many seconds of travel another place must be
                    better by to be gone to instead (decided, V3: the potion's own scale of tier 1)
     rest         (step 5, B10; None in a file fitted before it - the Rest goal then does not exist) - `tools/brain/
@@ -259,7 +261,9 @@ def parse(d: dict, path: Path | None = None) -> Style:
         ww = where + " where"
         h = _need(place, "habit_s", ww, dict)
         place = {"habit_s": {k: float(_need(h, k, ww + ".habit_s", (int, float))) for k in ("seen", "number", "onward", "fresh")},
-                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww)}
+                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww),
+                 "left": None if place.get("left") is None else {
+                     k: float(_need(_need(place, "left", ww, dict), k, ww + ".left", (int, float))) for k in ("habit_s", "rounds")}}
     rest = d.get("rest")
     if rest is not None:
         rw = where + " rest"

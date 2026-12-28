@@ -22,6 +22,7 @@ THE BELIEF: the mobs expected at a place out of view = c x [left + r x free x ro
     ratio of mobs found to mobs expected over its arrivals, with a memory of `where_memory_s`, 1 at the start. r starts at
     `where_rate`, weighing `where_rate_n` points, so a few empty rounds never make it nothing. A flying kind: the place's own
     mean of the flyers found on arriving. The belief ranks places; it does not predict one.
+    stood       when we last stood on each ground, our tag read, over the whole run: THE GROUND JUST LEFT, below.
 THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which a live mob in view can be shot - by its x and
     y - that will outlive our stars in flight; and the place we are going to, while the mob it was chosen for is remembered
     there (our own walk moves the picture: two mobs at its two edges would send us back and forth) and we do not stand at its
@@ -32,6 +33,15 @@ THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which
     with no shot on offer, nor a place that just gave none - only our ground's places are candidates (`stay`).
     With nothing to go for, off the marks or on a rope: the nearest place of the area (tier "back").
     GIVEN UP: a place whose way was given up (`give_up`) is no candidate for `where_barren_s`, whatever the cause.
+THE GROUND JUST LEFT (config `where_just_left`, off; the style's `where.left`: `rounds`, `habit_s`): a mob seen only on a floor we have just shot empty would hide every
+    place out of view, and send us straight back to it. So the list is OPENED - (a) and (b) in one, a seen place by its seen mobs, any other by its belief, with the same V
+    and habit - when all of these hold: we stand; every place (a) names lies on a ground that is not ours and that we stood on less than `rounds` respawn rounds ago; none
+    of the mobs it is named for was ever hit by us. In an opened list, and nowhere else, a place on such a ground - seen or believed - weighs `habit_s` seconds of travel
+    more (it is negative). On a rope no list is opened.
+    ON THE WAY: the grounds that counted as just left when a place was chosen out of an opened list for what is BELIEVED there go on counting so until we stand on its
+    ground, another place is chosen or its way is given up (`held`), on its rope too: else the mob behind us would turn us round the moment the rounds are over.
+    THE PLACE KEPT for a mob the picture has lost is no exception: its ground is judged by where we have stood SINCE, not when it was chosen. Thrown off a ground with our
+    goal on it, the mob remembered there opens the list as one in view would - else a mob would bind us more once it is out of sight -; the margin still speaks for the goal.
 THE VALUE: Gain = the EXP of the mobs counted (the registry's, replaced by the run's own EXP steps); Time = the way's seconds
     to the nearest point that shoots one (a believed place: its middle) + the hands' delay + the clearing (each mob's casts x the
     cycle); V = Gain - price x Time, price = min(rho, the largest Gain / Time among them): the best place is worth 0 and every
@@ -48,7 +58,9 @@ A LEAP OFF A ROPE (`leap_for`; mover.py, HOW THE LONGEST WAIT ENDS): what a floo
     way back up to where we hang. Above: the place's own Gain and Time, and one touch at the player's price of a touch (seconds).
 STAYING (`linger`): worth the EXP of the births believed on the place we stand on within its length (one round). In roam any
     place believed to hold something is gone to before it; on the marks it is weighed against going like any place.
-`rows` = the last choice's candidates, best first, for the log; `terms` = c, r, the clock, the goal.
+`rows` = the last choice's candidates, best first, for the log; `terms` = c, r, the clock, the goal. With the rule of the ground just left: `terms`' "opened" = None, or
+what opened the last choice's list ("seen on": the grounds the seen mobs are shot from, "left": all that counted as just left); each row of an opened list has its own tier
+and "left", the term's seconds; and a line says each time what an opened list sent us to.
 """
 import math
 from collections import deque
@@ -157,6 +169,11 @@ class Where:
         self.ways = Ways(self.P, motion_of(registry), cfg)              # the links of the map for our facts, their seconds
         self.model = Model(self.ways.map, registry, self.cfg.body_acts)         # our body beside the tracker (the brain runs it)
         self.home_grounds = None if not area else {self.P.ground_of(n) for n in area} - {None}
+        self.just_left = self.st.get("left") if self.cfg.where_just_left else None      # (the rule's two numbers; None: there is no such rule)
+        self.stood: dict = {}               # ground -> when we last stood on it
+        self.struck: set = set()            # the mobs we have hit, while they are remembered
+        self.held = frozenset()             # the grounds that counted as just left when the goal was chosen for what is believed there
+        self.opened = None                  # what opened the last choice's list, for the log
         g = graph
         self.sp_kind, self.sp_x = np.asarray(g.spawn_kind, np.int64), np.asarray(g.spawn_x, float)
         self.sp_y = np.asarray(g.spawn_y, float)
@@ -199,7 +216,7 @@ class Where:
         self.cast_t = np.full(n, -INF)
         self.fly_sum, self.fly_n = np.zeros(n), np.zeros(n)
         self.share = np.zeros(n)
-        self.goal, self.goal_for, self.barren, self.gave_up = None, set(), {}, {}
+        self.goal, self.goal_for, self.barren, self.gave_up, self.held = None, set(), {}, {}, frozenset()
         for m in self.known.values():
             m.place = None if m.fly else self.P.at(m.node, m.x)
         P = self.P                          # one index a point order for the places' minima
@@ -261,6 +278,10 @@ class Where:
         if t - self.facts_t >= FACTS_S:
             self.facts_t = t
             self.ways.follow(motion_of(self.registry))
+        if s.seen and s.place == "stand":
+            k = P.ground_of(s.floor)
+            if k is not None:
+                self.stood[k] = t
         rect = s.view
         looks = rect is not None and t - self.view_t >= LOOKS_S
         if looks:
@@ -503,12 +524,23 @@ class Where:
         up again, on every look.) No link is left out: the next way to it may take the same one."""
         self.gave_up[place] = t
 
+    def _just_left(self, t, here, seen, struck: bool) -> frozenset:
+        """THE GROUND JUST LEFT (the module's text): the grounds that count so, when the seen places (`seen`: the mobs of each) open the list; else none."""
+        if self.just_left is None or struck or self.L <= 0.0 or not seen.any():
+            return frozenset()
+        held = self.held
+        if self.goal is None or self.goal in self.gave_up or int(self.P.ground[self.goal]) == here:
+            held = self.held = frozenset()
+        left = held if here is None else held | {g for g, at in self.stood.items() if t - at < self.just_left["rounds"] * self.cfg.respawn_s}
+        left -= {here}                          # (here None: a rope, it opens nothing)
+        return left if set(self.P.ground[seen > 0].tolist()) <= left else frozenset()
+
     def choose(self, s, mobs, cycle: float, delay: float, casts_of=None) -> Pick | None:
         """`mobs`: [Counted] the live mobs of the picture that will outlive our stars; `cycle`: s from one cast to the next;
         `delay`: the hands' after the body is free; `casts_of(kind)`: a kind's casts a kill (None: 2). None: nothing to go
         for - stay."""
         P, st, t = self.P, self.st, s.t
-        self.rows, self.stay = [], False
+        self.rows, self.stay, self.opened = [], False, None
         if s.view is None or s.x is None:
             return None
         rope = s.place == "rope"
@@ -542,6 +574,7 @@ class Where:
                     self.stay = True
                     allowed = allowed & mine
             can &= allowed[:, None]
+            self.struck = {k for k in self.struck if k in self.known} | {int(s.mob_id[m.i]) for m in mobs if m.hit}
             if can.any():
                 at = self._any(can)
                 exp = np.array([self.pays(int(s.mob_kind[m.i])) for m in mobs])
@@ -559,7 +592,9 @@ class Where:
             way = self._least(pts)
         tier = "seen"
         believed = np.zeros(n)
-        one = self.L <= 0.0                         # the dial's other end: one tier
+        left = self._just_left(t, here, seen, any(m.hit and can[:, j].any() for j, m in enumerate(mobs))
+                               or lost is not None and not self.struck.isdisjoint(lost[1]))
+        one = self.L <= 0.0 or bool(left)           # the dial's other end, or a list opened by the ground just left: one tier
         if not seen.any():
             self.goal_for = set()
         if not seen.any() or one:
@@ -575,6 +610,8 @@ class Where:
             if casts_of is not None:
                 kinds = self.sp_kind.tolist() or [m.kind for m in self.known.values()]
                 per = float(np.mean([casts_of(int(k)) or 2.0 for k in kinds])) if kinds else 2.0
+            if left:                                # (a seen place by its seen mobs alone)
+                believed, bg = np.where(seen > 0, 0.0, believed), np.where(seen > 0, 0.0, bg)
             only = believed > 0 if not one else (believed > 0) & (seen == 0)
             way = np.where(only, far, way)
             gain, clear = gain + bg, clear + believed * per * cycle
@@ -603,6 +640,10 @@ class Where:
         side = np.sign((P.lo[cand] + P.hi[cand]) / 2 - x0)
         habit = (-way[cand] + h["seen"] * (seen[cand] > 0) + h["number"] * np.log2(np.maximum(count, 1e-9))
                  + h["onward"] * (side * self.dir > 0) + h["fresh"] * (t - self.cast_t[cand] < st["fresh_s"]))
+        less = None
+        if left:
+            less = self.just_left["habit_s"] * np.isin(P.ground[cand], list(left))
+            habit = habit + less
         by = "where" if "where" in self.style.choice else "combat"          # (its own weights: a refit of the shots' does not move it)
         tau, kappa = self.style.tau(by, s.rho), self.L * self.style.kappa(by)
         u = V / tau + kappa * habit
@@ -627,6 +668,16 @@ class Where:
             if self.hz.jitter > 0 and len(near) > 1:
                 k = int(near[self.hz.rng.randrange(len(near))])
         place = self.goal = int(cand[k])
+        if left:
+            name = lambda gs: [P.name(int(np.argmax(P.ground == g))).split(".")[0] for g in sorted(gs)]        # noqa: E731
+            self.opened = {"seen on": name(set(P.ground[seen > 0].tolist())), "left": name(left)}
+            if place != was:
+                self.lines.append(f"where: mobs only on the ground just left ({', '.join(self.opened['seen on'])}): the places out of view count too -> "
+                                  f"{P.name(place)}, {'seen' if seen[place] > 0 else 'believed'}")
+        if left and seen[place] == 0:
+            self.held = left
+        elif place != was:
+            self.held = frozenset()
         here_now = {int(s.mob_id[m.i]) for j, m in enumerate(mobs) if can is not None and can[P.point_place == place, j].any()}
         self.goal_for = here_now | (set() if lost is None or place != was else set(lost[1]))
         upto = None
@@ -642,7 +693,9 @@ class Where:
         else:
             p = int(to[place])
         self.goal_x = float(P.px[p])
-        self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u)
+        self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u, less)
+        if left and seen[place] == 0:
+            tier = "believed"
         return Pick(place, int(P.point_node[p]), float(P.px[p]), tier, here is not None and int(P.ground[place]) == here,
                     float(way[place]), float(gain[place]), float(V[k]), P.name(place), float(clear[place]), upto)
 
@@ -747,15 +800,19 @@ class Where:
         return self.r * sum(self.pays(int(x)) for x in self.sp_kind[ok]) * length / self.cfg.respawn_s, length
 
     # ---- the log ------------------------------------------------------------------------------------------------------
-    def _log(self, cand, tier, seen, believed, gain, way, clear, V, habit, u) -> None:
+    def _log(self, cand, tier, seen, believed, gain, way, clear, V, habit, u, less=None) -> None:
         q = lambda v: round(float(v), 3)            # noqa: E731
         self.rows = [{"place": self.P.name(int(cand[k])), "tier": tier, "seen": int(seen[cand[k]]), "believed": q(believed[cand[k]]),
                       "gain": q(gain[cand[k]]), "way": q(way[cand[k]]), "clear": q(clear[cand[k]]), "V": q(V[k]),
                       "habit": q(habit[k]), "u": q(u[k])} for k in np.argsort(-u, kind="stable")[:ROWS].tolist()]
+        if less is not None:                    # a list the ground just left opened: each place its own tier, and what the term took off
+            for row, k in zip(self.rows, np.argsort(-u, kind="stable").tolist()):
+                row.update(tier="seen" if seen[cand[k]] > 0 else "believed", left=q(less[k]) or 0.0)
 
     def terms(self) -> dict:
         c, t = self.clock, self.t or 0.0
         return {"found": round(self.c, 3), "rate": round(self.r, 4),
                 "clock": [c.n, None if c.due == INF else round(c.due - t, 2), c.waiting(t)],
                 "goal": None if self.goal is None else self.P.name(self.goal), "stay": self.stay, "margin": round(self.margin_s, 3),
-                "known": len(self.known), "deaths": self.deaths, "births": self.births, "unpaid": self.unpaid}
+                "known": len(self.known), "deaths": self.deaths, "births": self.births, "unpaid": self.unpaid,
+                **({} if self.just_left is None else {"opened": self.opened})}

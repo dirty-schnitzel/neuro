@@ -655,6 +655,9 @@ class Utility:
     where_memory_s: float = 150.0   # c = mobs found / expected over the arrivals of the last this long (R4)
     where_barren_s: float = 7.083   # sent to a place and no shot there at the mobs counted: they are not counted from it
                                     # for a round (the lip, a mob in the punch zone)
+    where_just_left: bool = False   # THE SWITCH of the clearing loop's round 1 (docs/plans/movement/clear-loop.md; where.py, THE GROUND JUST LEFT): a mob seen only on a
+                                    # ground we left a few respawn rounds ago no longer hides the places out of view. How many rounds and what such a ground weighs: the style's
+                                    # `where.left`; a style without it: as off
     # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
     rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
     rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box

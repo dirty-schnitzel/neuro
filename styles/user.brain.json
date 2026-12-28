@@ -1900,6 +1900,20 @@
    ],
    "moments": 426,
    "per_second": 1.063
+  },
+  "left": {
+   "habit_s": -0.854,
+   "rounds": 5,
+   "fitted": {
+    "by": "tools/brain/replay_where.py left",
+    "date": "2026-12-29",
+    "on": [
+     "K1",
+     "K3"
+    ],
+    "moments": 37,
+    "se_s": 0.514
+   }
   }
  },
  "rest": {
