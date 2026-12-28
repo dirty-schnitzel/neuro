@@ -4,7 +4,9 @@
     r = one_floor("JenkinsJob2", seed=3).run(600.0);  r.report()                                            Combat's references: touches a kill on one floor
 
 CHARACTERS  the four of the plans' gates by their short names; any other name is a profile's. THE FINAL STATE (PLAN-motor E7): the reference's character at the caps, Speed 140 and Jump 120 with Haste.
-ONE FLOOR   Combat alone: Perion Street Corner's long floor marked, and the map so full that every spawn point has its mob at every round. Not the game's density: nothing to compare with a hunt."""
+ONE FLOOR   Combat alone: Perion Street Corner's long floor marked, its spawn points the only ones of the map and every one's mob back at every round. Not the game's: nothing to compare with a hunt,
+            and nothing that a run's settings can say (`OneFloor`)."""
+import copy
 import functools
 from collections import Counter
 from dataclasses import replace
@@ -19,7 +21,7 @@ from ..profile import JUMP_CAP, SPEED_CAP
 from .run import Run
 from .settings import Character, Drops, Player, Settings
 from .sheet import Sheet
-from .world import map_of
+from .world import World, map_of
 
 BOTH = ("Haste", "Claw Booster")
 REFERENCE = "recorded/Beeperz-2026-12-10"
@@ -91,8 +93,20 @@ def hunt(who, map_id: int, **kw) -> Run:
     return Run(settings(who, map_id, **kw))
 
 
-def one_floor(who, seed: int = 1, **options) -> Run:
-    return Run(settings(who, PERION, seed=seed, marks={LONG_FLOOR}, fill=len(map_of(PERION).points), **options))
+class OneFloor(World):
+    """The map with the spawn points of the floor we start on alone."""
+
+    def reset(self, seed: int) -> World:
+        self.map = copy.copy(self.map)
+        self.map.points = [p for p in self.map.points if p[3] == self.start]
+        self.fill = len(self.map.points)
+        return super().reset(seed)
 
 
-__all__ = ["CHARACTERS", "character", "final_profile", "final_state", "two_marks", "settings", "hunt", "one_floor"]
+def one_floor(who, seed: int = 1, world=OneFloor, **options) -> Run:
+    """`world`: a class of its own (a test's)."""
+    s = settings(who, PERION, seed=seed, marks={LONG_FLOOR}, **options)
+    return Run(s, world(s))
+
+
+__all__ = ["CHARACTERS", "character", "final_profile", "final_state", "two_marks", "settings", "hunt", "OneFloor", "one_floor"]

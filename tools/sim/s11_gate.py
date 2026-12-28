@@ -9,7 +9,7 @@ the new engine's own runs, the same to the last event before and after the step.
           hunt1, hunt2   the exam's hunts, the forecasts of the two live hunts of 2026-12-24, 48 runs (s3_gate.py)
           swamp    Beeperz on The Murky Swamp II, his buffs his own, 20 runs of 600 s: MV-4d's ground
     python tools/sim/s11_gate.py read [WHAT ...]                 the tables, old beside new, each repetition
-ENGINE: old, new. A repetition has seeds of its own."""
+ENGINE: old, new; "mixed" = the old rules in the new engine (`new`), to tell the rules' share of a difference from the engine's. A repetition has seeds of its own."""
 import argparse
 import json
 import statistics
@@ -61,21 +61,38 @@ def old(who, at, mode, seed):
     return Floors(char, map_id=MAPS[at], seed=seed, **kw)
 
 
-def new(who, at, mode, seed):
+def new(who, at, mode, seed, rules: str = ""):
+    """`rules`: "mixed" = tests/arena_floors.py's rules in the new engine (old_rules.py), "mixed damage" / "mixed touches": that half of them calculated, "OldWorld.NAME": that one method the old one's."""
     from neuro.sim import bot as B
+    from neuro.sim import world as W
+    from neuro.sim.run import Run
+    make = W.World if mode != "one" else B.OneFloor
+    if rules:
+        sys.path.append(str(ROOT / "tools" / "sim"))
+        from old_rules import Old, OldWorld
+        if rules.startswith("mixed"):
+            def make(s, base=make):
+                c, what = s.character, rules[6:]
+                s.mobs.hop = False
+                sheet = Old(c.profile, c.buffs, damage=what != "damage", touches=what != "touches") if not c.changes else None
+                return type("Mixed", (base, OldWorld) if base is not W.World else (OldWorld,), {})(s, sheet=sheet)
+        else:
+            names = rules.split("+")
+            make = type("Partly", (make,), {n: vars(OldWorld)[n] for n in names})
     if mode == "one":
-        return B.one_floor(who, seed=seed)
+        return B.one_floor(who, seed=seed, world=make)
     kw = {"marks": B.two_marks(MAPS[at]), "drops": 60.0} if mode == "marks" else {"live_buffs": True} if mode == "live" else {}
     if mode in HUNTS:
         kw = {"fill": HUNTS[mode]["cap"], "tune": HUNTS[mode]["tune"]}
-    return B.hunt("recorded/Beeperz-2026-12-22" if who == "Beeperz" else who, MAPS[at], seed=seed, **kw)
+    s = B.settings("recorded/Beeperz-2026-12-22" if who == "Beeperz" else who, MAPS[at], seed=seed, **kw)
+    return Run(s, make(s))
 
 
 def one(engine: str, job) -> dict:
     name, who, at, mode, seed = job
     seconds = HUNTS[mode]["seconds"] if mode in HUNTS else 600.0
     t0, row = time.perf_counter(), {"id": name, "who": who, "map": at, "mode": mode, "seed": seed, "error": None}
-    r = (old if engine == "old" else new)(who, at, mode, seed)
+    r = old(who, at, mode, seed) if engine == "old" else new(who, at, mode, seed, "" if engine == "new" else engine)
     if mode in HUNTS or mode == "live":
         r.film = []
     try:
