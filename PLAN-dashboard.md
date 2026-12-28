@@ -1001,7 +1001,7 @@ G11.2 MET (48 of 48 spliced losses back, 0.00 / 0.03 / 1.00 s min / p50 / max; b
 frames with the hole off the window (51 in a drag, 7 below). Found, not fixed: the quickslot panel collapsed or expanded is taken for a moved
 window (the hole 20 px off for 0.75 s).
 
-### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f; pushed); G5.2, G5.5 and G5.6 MET; G5.4 and G5.3's live number wait for the live run
+### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f, d766ddd; pushed); G5.2, G5.4, G5.5, G5.6 MET; G5.3 missed live (0.197 ms p99), for the user's word
 Base: `movement-build` b69b2ba merged in (e316fec, no conflict). Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step5c\`
 (`base\`, `new\`, `same.txt` G5.6; `g52.json`; `delay_1\`, `delay_2\` + their `.txt` G5.5's two runs; `suite\`). Tool, its docstring
 the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
@@ -1049,7 +1049,24 @@ the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
   The whole suite in four parts side by side: green but for `test_window.py`'s moved and resized window (15 of 16 ticks late
   under that load); alone 3 of 3 green, and b69b2ba fails the first of them too (1 of 3, side by side). `bot speed` 17.9 ms a
   tick under that load: not comparable, no perception or brain code changed.
-- **Left:** the live run: `neuro play --measure F:\dev\maple-corpus\work\dashboard-plan\step5c\live_measure.json`, Neuralz, ~5 minutes with a recording (Record), the Overlay's layers on; the user's eye (G5.4);
+- **The live run (2026-12-28 19:16, Beeperz on Line 1 Area 1, `neuro play`; the hunt `runs\card_hunt\20261228_191646_card_hunt_1`,
+  its recording `maps\Line 1 Area 1 (10003061)\2026-12-28_1916_ui-recording_bot_1m05s_s00`; the dashboard's `live_measure.json`,
+  638 s):** the user: "overall pretty good tracking is accurate and fast". **G5.4 MET:** a look's frame -> its boxes on the screen
+  34.8 / 52.4 / 145 ms (p50 / p99 / max, 12,338 looks); the dashboard 9.2 % of one core. **G5.2 MET on the live list** (replayed
+  with its recording, 3-58 s): 200 of 200 looks equal, 0 of 4,378 points wrong. **G5.3 MISSED live:** `parts.draw` 0.045 / 0.197 /
+  0.577 ms (<= 0.10 at p99; offline on the Neuralz hunt 0.014 / 0.042); 58 of 1,891 looks over 0.1 ms, with no more mobs than the
+  others (3.8 against 3.7); the same look's `publish` 0.066 / 0.145 (G6b.5's live: 0.061 at p99) - the tail of a process with the
+  card reader's and the Motor's threads, by wall clock. The record +3.3 %.
+- **The user's two fixes after the live run (2026-12-28; built by an agent, d766ddd):** "the throw area is always pinned to floor,
+  it should jump with me dynamically"; "the throw area should appear shortly when shooting stars, even when not in hunt mode ...
+  a few hundred milliseconds <0.5 sec I guess, maybe refine it later". Now: the band from our feet on the look (not `x_cast` and
+  the floor), drawn only for `Events.throw_show_s` (0.4 s) after a throw - an attack key-down, with a brain also a held re-cast
+  (`Situation.casts`) - in every mode, the hunt's always-on band gone (the executor's reading of "even"). Live before it: 443 of
+  469 air looks with the band at the floor. Tests: the jump, the time, the held re-cast, no brain; each shown to fail on the old
+  code. On the Neuralz replay: 306 looks with a throw, 259 in the air, all at our feet; `parts.draw` p99 0.042 ms. Not seen live
+  yet. `gate_boxes.py read` checked a box's bottom at the feet: Line 1's mobs' boxes end 10-17 px above them (the client's `rb`);
+  fixed, 0 mob boxes wrong on both runs.
+- **Left (before the live run, kept):** the live run: `neuro play --measure F:\dev\maple-corpus\work\dashboard-plan\step5c\live_measure.json`, Neuralz, ~5 minutes with a recording (Record), the Overlay's layers on; the user's eye (G5.4);
   then `gate_boxes.py read RUN --measure FILE` (G5.3, G5.4's trail, the list against the record's other fields) and `g52 RUN
   --card STAY`.
 - **Found, not fixed:** `paths_common.py`'s background recording (`20261219_002302_card`) had been filed away: gate_6a's
