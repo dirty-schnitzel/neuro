@@ -10,7 +10,7 @@
 - **Blocked by:** nothing
 - **Needs:** a quiet PC for the suite and the 40 one-hour runs; the user for the four points above; no long live run any more
 - **Next:** MV-5's session (Opus, high); the check (Opus, medium); then "The path and the clearing, proposed"; "Session prompts"
-- **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, being mended); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
+- **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, mended here 38943932); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix (reports: `docs/plans/movement/`)
 <!-- /status -->
 
