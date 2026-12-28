@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 12:26
+- **Updated:** 2026-12-28 12:57
 - **Now:** step 11, the replacement of the old simulator, runs, BEFORE PLAN-movement's MV-5 (the user, 2026-12-28); the validity gate is met in every row, the sitting and 8b are done
 - **Running:** step 11's executor in `.claude/worktrees/sim-replace` (branch `sim-replace` off `sim-build`) since 2026-12-28
 - **Waiting on the user:** nothing
@@ -39,6 +39,7 @@
   the hunt's own code before it starts. Other players' kills are not given to the exam ("No, leave other players kills"); they are counted after the hunt and reported (`docs/plans/simulator/step-7-quiet-footage.md`).
 - **Speed first** (the user, 2026-12-27: "You can use any (sane) number of agents and have cpu and gpu priority above everything else, speed is important"; how the manager applies it): the limit of 4 workers is lifted, up to 20 processes of all its jobs together (this PC: 20 threads, 32 GB; fewer while a speed is measured), normal
   priority, the graphics card too; a `neuro play` that is only open limits nothing. While a hunt or a recording really runs: 4 processes at idle priority, or its data are spoilt. This replaces the numbers in stop rules 9 and 10 and in "For every executor".
+- **At most 10 Python processes at once** (the user, 2026-12-28: "limit the python processes running concurrently ... to 10"), all jobs of this plan together, at idle priority: this replaces the 20 above.
 - **The user's own 15 minutes are played on The Murky Swamp II, not on Line 1** (the user, 2026-12-27: "Yes murky swamp II"): Beeperz at level 34, as on the recordings; within 15 % of the mean of their two recordings there since the patch, K3 (58,464 EXP an hour of play) and CF, the careful one (51,784): 55,124, so 46,900 to
   63,400. Both, as Line 1 had two; written before they play.
 - **For a new manager:** `docs/plans/simulator/manager-handover.md` (asked for by the user, 2026-12-27): what runs, what comes next in order, the sitting in detail, the traps, the manager's tools.
