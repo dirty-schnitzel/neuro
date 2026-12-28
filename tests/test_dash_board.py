@@ -20,6 +20,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from neuro.dash import app as A  # noqa: E402
 from neuro.dash import board as B  # noqa: E402
+from neuro.dash import boxes as X  # noqa: E402
 from neuro.dash import channel as CH  # noqa: E402
 from neuro.dash.view import View  # noqa: E402
 
@@ -110,7 +111,7 @@ def test_no_strip_x_or_grip_and_no_second_window(qapp):
         qapp.processEvents()
         kids = {type(c).__name__ for c in d.board.children() if hasattr(c, "isWidgetType") and c.isWidgetType()}
         assert kids <= {"Rim", "Picture", "GpuHole", "Face", "Title", "Controls", "Status", "Exp", "Tick", "Combat",
-                        "Keyboard", "KeyLog", "Log"}
+                        "Keyboard", "KeyLog", "Log", "Overlay"}
         for name, btn in d.btn.items():
             if name == "exit":
                 continue
@@ -487,6 +488,79 @@ def test_control_is_in_aborts_place_orange_and_no_abort_in_any_mode(qapp):
             assert btn["control"].style == "orange" and btn["control"].label == "Control"
         finally:
             b.close()
+
+
+# ------------------------------------------------------------------------------- the bot's boxes: the Overlay button (step 5)
+def _click(w, at=QPoint(10, 10)):
+    QTest.mouseClick(w, Qt.LeftButton, Qt.NoModifier, at)
+
+
+def test_overlay_is_between_rec_stop_and_mark_a_darker_green_than_hunt(qapp):
+    from PySide6.QtGui import QColor
+    b = B.Board("card")
+    b.show()
+    qapp.processEvents()
+    try:
+        btn = b.w["buttons"].btn
+        row = sorted((x.geometry().x(), k) for k, x in btn.items() if x.geometry().y() == btn["hunt"].geometry().y())
+        assert [k for _, k in row] == ["hunt", "stop", "record", "rec_stop", "overlay", "mark"]
+        ends = [(btn[k].geometry().left(), btn[k].geometry().right()) for _, k in row]
+        assert all(0 < c[0] - a[1] <= 6 for a, c in zip(ends, ends[1:])) and ends[-1][1] == b.w["buttons"].width() - 7
+        face = lambda k: QColor(B.W.T[B.W.STYLES[btn[k].style][0]])                                   # noqa: E731
+        assert 60 <= face("overlay").hue() <= 140 and face("overlay").lightness() < face("hunt").lightness() - 25
+    finally:
+        b.close()
+
+
+def test_overlays_list_opens_upwards_over_no_button_and_switches_the_layers(qapp):
+    d = dashboard(qapp)
+    try:
+        d.board.show()
+        d.tick()
+        qapp.processEvents()
+        o, btn = d.board.overlay, d.btn["overlay"]
+        assert not o.isVisible() and not any(d.layers.values()) and not btn.lit and btn.state == "ready"    # all off
+        _click(btn)
+        assert o.isVisible() and toplevels(d.board) == [] and list(o.switch) == [n for n, _, _ in X.LAYERS]
+        g, at = o.geometry(), btn.mapTo(d.board, QPoint(0, 0))
+        assert g.bottom() < at.y() and g.left() == at.x() and d.board.L.fits(g)
+        assert g.top() > 92                                                 # (the title's word stays in sight)
+        d.view.snap = {"tick": 3, "draw": {"mobs": [[4, 1, 2, 3, 4, 1]], "us": [5, 6, 1], "target": 4}}
+        d.boxes()
+        assert d.shapes == []
+        _click(o.switch["us"])
+        assert d.layers["us"] and o.switch["us"].on and btn.lit and o.isVisible() and d.shapes == [("us", 5, 6, 1)]
+        _click(o.switch["mobs"])
+        assert d.shapes == [("mob", 4, 1, 1, 2, 3, 4), ("us", 5, 6, 1)]
+        _click(o, QPoint(2, 2))                                             # the list's own edge: nothing
+        assert o.isVisible()
+        d.tick()
+        assert btn.lit
+        for name in ("us", "mobs"):
+            _click(o.switch[name])
+        assert not any(d.layers.values()) and not btn.lit and d.shapes == []        # every one off: the overlay is off
+        _click(btn)
+        assert not o.isVisible()
+        _click(btn)
+        _click(d.board.w["title"])                                          # a press anywhere else closes it
+        assert not o.isVisible()
+        assert not d.pending                                                # none of it a command to the bot
+    finally:
+        d.finish()
+        d.board.close()
+
+
+def test_no_overlay_where_the_hole_is_not_ours(qapp):
+    d = dashboard(qapp, mode="local")
+    try:
+        d.board.show()
+        d.tick()
+        assert d.btn["overlay"].state == "off"
+        d.press("overlay")
+        assert not d.board.overlay.isVisible()
+    finally:
+        d.finish()
+        d.board.close()
 
 
 def test_a_card_hunt_program_offers_its_buttons_by_phase(qapp):

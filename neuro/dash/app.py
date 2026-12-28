@@ -37,6 +37,12 @@ dead-man lets go of every key 1 s later). The dashboard gone, the program goes o
 PC VIEW (`about`'s `pc_view`: there is one, and its window is open - then the button is lit) sends `pc_view`, wherever Flag is
 read: the second PC's whole screen in the bot program's own window (card/live.PcView).
 
+OVERLAY (the user, 2026-12-25), between Rec stop and Mark: opens a list of the boxes' layers upwards, over the title's picture;
+a click on one switches it, on the button again or anywhere else closes the list. At the board's opening every layer is off,
+and with every layer off nothing is drawn; the button is lit while one is on. It is the dashboard's own: no command.
+THE BOT'S BOXES (D5, step 5): every new snapshot's `draw` list goes, by the layers that are on (`layers`), to the picture's own
+thread, which draws them over the newest picture in its GPU pass (hole.py, boxes.py, overlay.py). Only on the card's picture: a BGR block's (the replayer without --card, local mode) has none yet.
+
 THE SCREEN: the monitor of exactly 1920x1080, without one the main monitor; `--screen` overrides (`--mode window`: Windows'
 own place).
 
@@ -57,10 +63,12 @@ from datetime import datetime
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, Qt, QTimer
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QWidget
 
 from . import board as B
+from . import boxes as X
 from .channel import PREFIX, Commands, Reader, Taken
+from .hole import Boxes, Presenter
 from .link import UI_LABEL
 from .view import View, split
 
@@ -243,6 +251,21 @@ class PaintTimer(QObject):
         return False
 
 
+class Outside(QObject):
+    """A press anywhere but on Overlay's list or its button closes the list (the press goes on to what it was on)."""
+
+    def __init__(self, board, button):
+        super().__init__()
+        self.board, self.button = board, button
+
+    def eventFilter(self, obj, ev):
+        o = self.board.overlay
+        if ev.type() == QEvent.MouseButtonPress and isinstance(obj, QWidget) and o.isVisible() and obj is not self.button \
+                and obj is not o and not o.isAncestorOf(obj):
+            self.board.open_overlay(False)
+        return False
+
+
 class Dashboard:
     def __init__(self, a, say=print):
         self.a, self.say = a, say
@@ -254,6 +277,10 @@ class Dashboard:
         self.btn = self.board.w["buttons"].btn
         for name, b in self.btn.items():
             b.clicked.connect(lambda name=name: self.press(name))
+        for name, s in self.board.overlay.switch.items():
+            s.clicked.connect(lambda name=name: self.layer(name))
+        self.outside = Outside(self.board, self.btn["overlay"])
+        self.qapp.installEventFilter(self.outside)
         self.pending = {}                                          # button -> (command number, sent at)
         self.notes = {}                                            # button -> (word, until)
         self.child = None                                          # the `record` we started
@@ -272,6 +299,10 @@ class Dashboard:
         self.t0, self.c0 = time.perf_counter(), time.process_time()
         self.clock, self.next_beat = time.perf_counter, None       # the slow widgets' beat (a test sets the clock)
         self.presenter, self.pres_error, self.bgr_t = None, "", 0.0
+        self.layers, self.shapes = dict(X.OPEN), []                # the bot's boxes: the layers on, what is drawn now
+        self.colours, self.told_off = X.rgb(B.W.T), False
+        if getattr(a, "layers", None) is not None:                 # (a gate's: these on, the others off)
+            self.layers = {k: k in a.layers.split(",") for k in self.layers}
         self.timer = QTimer()
         self.timer.setTimerType(Qt.PreciseTimer)
         self.timer.timeout.connect(self.tick)
@@ -299,6 +330,8 @@ class Dashboard:
     def tick(self) -> None:
         self.cmd.beat(self.board.pic is not None and self.board.isVisible())
         changed = self.view.poll(frames=self.board.pic is not None)
+        if "snap" in changed:
+            self.boxes()
         if "frame" in changed:
             self.bgr_t = time.perf_counter()
         if self.play is not None:
@@ -330,15 +363,26 @@ class Dashboard:
         if QApplication.platformName() != "windows":
             self.pres_error = f"no GPU picture on the {QApplication.platformName()} platform"
             return
-        from .hole import Presenter
         try:
-            self.presenter = Presenter(int(self.board.gpu.winId()), self.a.prefix).start()
+            self.presenter = Presenter(int(self.board.gpu.winId()), self.a.prefix, digits=B.digits()).start()
         except OSError as e:
             self.pres_error = f"the GPU picture could not start ({e})"
             self.say(self.pres_error)
             return
         if self.presenter.note:
             self.say(f"the hole's picture: {self.presenter.note}")
+
+    def boxes(self) -> None:
+        """The bot's boxes of the last snapshot, for the picture's own thread (hole.py): what the layers that are on show."""
+        v, pres = self.view, self.presenter
+        self.shapes = X.shapes((v.snap or {}).get("draw"), self.layers)
+        if pres is None:
+            return
+        pres.boxes = Boxes(v.snap.get("tick") or 0, v.snap_t, v.frame_t(), X.triangles(self.shapes, self.colours)) \
+            if self.shapes else None
+        if pres.off and not self.told_off:
+            self.told_off = True
+            self.say(f"the bot's boxes are off: {pres.off}")
 
     def hole(self, changed) -> None:
         """The hole's face: the card's picture while it comes, a BGR block's on Qt, else the reason; the Status says
@@ -432,7 +476,10 @@ class Dashboard:
                 del self.pending[name]
                 self.notes[name] = ("no answer", now + NOTE_S)
         on = self.offered()
+        self.overlay_state()
         for name, b in self.btn.items():
+            if name == "overlay":
+                continue
             note = self.notes.get(name)
             if note and now > note[1]:
                 del self.notes[name]
@@ -452,7 +499,23 @@ class Dashboard:
         start = on["hunt"] and self.start_not_hunt()
         self.btn["hunt"].set(label="Start" if start else "Hunt", key="" if start else "F7")
 
+    def layer(self, name: str) -> None:
+        """A switch of Overlay's list: that layer on or off, on the picture at once."""
+        self.layers[name] = not self.layers[name]
+        self.boxes()
+        self.overlay_state()
+
+    def overlay_state(self) -> None:
+        """The Overlay button: lit while any layer is on; its list's switches."""
+        self.btn["overlay"].set("off" if self.board.gpu is None else "ready", lit=any(self.layers.values()))
+        for name, s in self.board.overlay.switch.items():
+            s.set(self.layers[name])
+
     def press(self, name: str) -> None:
+        if name == "overlay":                                      # (the dashboard's own: no command)
+            if self.btn[name].state != "off":
+                self.board.open_overlay(not self.board.overlay.isVisible())
+            return
         if self.btn[name].state in ("off", "down") or not self.offered()[name]:
             return
         if name == "hunt" and self.start_not_hunt():
@@ -715,6 +778,7 @@ class Dashboard:
         self.qapp.quit()
 
     def finish(self) -> None:
+        self.qapp.removeEventFilter(self.outside)
         if self.measure is not None:
             wall = time.perf_counter() - self.t0
             cpu = (time.process_time() - self.c0) / wall * 100
@@ -749,6 +813,7 @@ class Dashboard:
             return
         d = v.dump()
         d["run"] = (v.snap or {}).get("run")                    # (a card observe's runs number their looks afresh)
+        d["boxes"] = self.shapes
         d["painted"] = {k: w.model for k, w in self.board.w.items() if hasattr(w, "model")}
         self.dump_out.write(json.dumps(d, default=str) + "\n")
 
@@ -797,6 +862,7 @@ def common(ap) -> None:
     ap.add_argument("--dump", default=None, help=argparse.SUPPRESS)          # the test hook: what the widgets show
     ap.add_argument("--dump-ticks", default=None, help=argparse.SUPPRESS)    # ... on these ticks (a JSON list)
     ap.add_argument("--measure", default=None, help=argparse.SUPPRESS)       # the cost: CPU and paint times -> FILE
+    ap.add_argument("--layers", default=None, help=argparse.SUPPRESS)        # the boxes' layers on at the start: a,b | none
     ap.add_argument("--stop", default=None, help=argparse.SUPPRESS)          # closes as by Exit when FILE appears
 
 

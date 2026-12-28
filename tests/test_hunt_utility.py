@@ -416,6 +416,7 @@ def test_the_snapshots_hold_what_the_records_hold_and_every_key_once(tmp_path, m
         tm = k["timings"]
         assert (s["tick"], s["mode"], s["u"], s["exp"], s["parts"], s["keys"], s["down"]) == \
             (k["n"], k["mode"], tm["u"], tm["exp"], tm["parts"], tm["keys"], tm["down"])
+        assert s["draw"] == tm["draw"] and s["draw"]["us"] == [100, 50, 1] and tm["parts"]["draw"] > 0
         assert s["hud"] == {"hp": k["obs"]["hp_now"], "hp_max": k["obs"]["hp_max"], "mp": k["obs"]["mp_now"],
                             "mp_max": k["obs"]["mp_max"]} and s["ms"]["gap"] == tm["gap_ms"]
     assert ticks[0]["timings"]["gap_ms"] is None and ticks[1]["timings"]["gap_ms"] > 0

@@ -7,7 +7,7 @@ widget only when what it shows changed. No popups of any kind: no QMenu, tooltip
 """
 from pathlib import Path
 
-from PySide6.QtCore import QRect, QRectF, Qt, Signal
+from PySide6.QtCore import QPointF, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QWidget
 
@@ -101,6 +101,7 @@ STYLES = {  # face, top line, two bottom lines, text colour (the status bar's bi
     "blue": ("blue", "blue_top", ("blue_b1", "blue_b2"), "white"),
     "exp": ("exp_l", "exp_light", ("exp_r", "exp_r"), "ink"),
     "red": ("red", "red_top", ("red_b1", "red_b2"), "white"),
+    "moss": ("moss", "green", ("moss_b1", "moss_b2"), "white"),        # Overlay: a darker green than Hunt's
     "orange": ("accent", "yellow", ("red_b1", "red_b2"), "ink"),    # Control; the Character button on a bad file
     "grey": ("chat", "chat_light", ("chat_frame", "chat_frame"), "white"),
 }
@@ -110,7 +111,7 @@ class GameButton(QWidget):
     """A button drawn like the status bar's. `state`: "ready", "off" (not offered now), "down" (sent, waiting for
     the ack), "note" (a word in place of the label: "no answer", "starting"). Clicked on the release over it.
     `lit` (a switch that is on - Control while the user has the keys): drawn pressed in, its face as bright as when
-    up, a ring of the top line's colour inside its edge."""
+    up, a ring of the top line's colour inside its edge. `key` "^": an arrow up in the key's place (a list opens there)."""
     clicked = Signal()
 
     def __init__(self, label, key, style, px=12):
@@ -167,12 +168,18 @@ class GameButton(QWidget):
             px -= 1                                     # (a note is longer than a narrow button's label)
         fb, fk = F(px, True), F(self.px - 2)
         wb = QFontMetrics(fb).horizontalAdvance(label)
-        wk = QFontMetrics(fk).horizontalAdvance(key) + 5 if key else 0
+        wk = 13 if key == "^" else QFontMetrics(fk).horizontalAdvance(key) + 5 if key else 0
         x, dy = (self.width() - wb - wk) / 2, 1 if down else 0
         p.setFont(fb)
         p.setPen(C(ink))
         p.drawText(QRectF(x, dy, wb + 2, self.height() - 1), Qt.AlignVCenter | Qt.AlignLeft, label)
-        if key:
+        if key == "^":
+            ax, ay = x + wb + 6, self.height() / 2 + dy
+            arrow = QPainterPath(QPointF(ax, ay + 2))
+            arrow.lineTo(ax + 7, ay + 2)
+            arrow.lineTo(ax + 3.5, ay - 3)
+            p.fillPath(arrow, C(ink, 220))
+        elif key:
             p.setFont(fk)
             p.setPen(C(ink, 190))
             p.drawText(QRectF(x + wb + 5, 1 + dy, wk, self.height() - 1), Qt.AlignVCenter | Qt.AlignLeft, key)
@@ -181,12 +188,13 @@ class GameButton(QWidget):
 
 class Controls(QWidget):
     """Two rows of buttons (D3). The app (neuro/dash/app.py) connects them and sets their states."""
-    ROWS = [[("hunt", "Hunt", "F7", "exp", 3), ("stop", "Stop", "F8", "blue", 3), ("record", "Record", "F5", "blue", 3),
-             ("rec_stop", "Rec stop", "F6", "blue", 3), ("mark", "Mark", "F9", "blue", 3)],
+    ROWS = [[("hunt", "Hunt", "F7", "exp", 70), ("stop", "Stop", "F8", "blue", 70), ("record", "Record", "F5", "blue", 82),
+             ("rec_stop", "Rec stop", "F6", "blue", 92), ("overlay", "Overlay", "^", "moss", 88), ("mark", "Mark", "F9", "blue", 71)],
             [("flag", "Flag", "", "blue", 44), ("mode", "Mode: auto", "F10", "blue", 124),
              ("character", "Character", "", "blue", 74), ("pc_view", "PC View", "", "blue", 59),
              ("control", "Control", "", "orange", 102), ("exit", "Exit", "", "red", 70)]]
-    # (Control in Abort's place, the user 2026-12-20: no Abort; row 2's widths keep it there with PC View beside it)
+    # (Control in Abort's place, the user 2026-12-20: no Abort; row 2's widths keep it there with PC View beside it.
+    #  Overlay between Rec stop and Mark, the user 2026-12-25: `Overlay`, the list it opens)
 
     def __init__(self):
         super().__init__()
@@ -212,6 +220,77 @@ class Controls(QWidget):
 
     def refresh(self, view, changed):
         pass
+
+
+class LayerSwitch(QWidget):
+    """One layer of the bot's boxes in Overlay's list: its colour, filled while the layer is on, and its name. Clicked on
+    the release over it."""
+    clicked = Signal()
+
+    def __init__(self, label, colour):
+        super().__init__()
+        self.label, self.colour, self.on, self._press = label, colour, False, False
+        self.setFocusPolicy(Qt.NoFocus)
+
+    def set(self, on: bool) -> None:
+        if on != self.on:
+            self.on = on
+            self.update()
+
+    def mousePressEvent(self, e):
+        self._press = e.button() == Qt.LeftButton
+        self.update()
+
+    def mouseReleaseEvent(self, e):
+        go = self._press and self.rect().contains(e.position().toPoint())
+        self._press = False
+        self.update()
+        if go:
+            self.clicked.emit()
+
+    def paintEvent(self, e):
+        w, h = self.width(), self.height()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        if self.on or self._press:
+            path = QPainterPath()
+            path.addRoundedRect(QRectF(0, 0, w, h), 3, 3)
+            p.fillPath(path, C("trough" if self._press else "panel"))
+        s = QRectF(8.5, h / 2 - 5.5, 11, 11)
+        if self.on:
+            p.fillRect(s, C(self.colour))
+        p.setPen(QPen(C("ink" if self.on else "grey"), 1))
+        p.drawRect(s)
+        text(p, (27, 0, w - 28, h), self.label, "ink" if self.on else "slate", 12, self.on)
+        p.end()
+
+
+class Overlay(QWidget):
+    """The list the Overlay button opens, upwards: a switch a layer of the bot's boxes (boxes.LAYERS). A child of the board
+    like every widget - no popup window (D2) -, hidden while closed; the app (app.py) opens, closes and sets it."""
+    ROW, EDGE, WIDE = 24, 6, 124
+
+    def __init__(self, layers):
+        super().__init__()
+        self.switch = {}
+        for k, (name, label, colour) in enumerate(layers):
+            s = self.switch[name] = LayerSwitch(label, colour)
+            s.setParent(self)
+            s.setGeometry(self.EDGE, self.EDGE + k * self.ROW, self.WIDE - 2 * self.EDGE, self.ROW - 2)
+        self.setFixedSize(self.WIDE, 2 * self.EDGE + len(layers) * self.ROW - 2)
+
+    def mousePressEvent(self, e):
+        pass                                            # (taken here: a press on the list's edge is none on the board)
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 4, 4)
+        p.fillPath(path, C("base"))
+        p.setPen(QPen(C("moss_b1"), 2))
+        p.drawPath(path)
+        p.end()
 
 
 # ------------------------------------------------------------------------------------------------ status, EXP
