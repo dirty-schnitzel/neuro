@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 00:41
+- **Updated:** 2026-12-29 00:58
 - **Now:** MV-5, the smaller one, with the new gear: running; the live run is made (995 clean s), three rows met; the suite in progress, `hits.py` mended (e1fa1f6f)
-- **Running:** MV-5's session ("Movement MV-5 final test") in `movement-build` since 2026-12-29 00:33; the user's live hunt ended 00:36
-- **Waiting on the user:** 1. 15 minutes of their own play in the simulator, new gear 2. 10 minutes of their own live play recorded, new gear, for the clips 3. who builds the path and the clearing of platforms: this plan (advised) or the other session, and whether before MV-5's verdict 4. the fourteen clips, `...\movement-plan\mv3\clips\`
+- **Running:** MV-5's session ("Movement MV-5 final test") in `movement-build` since 2026-12-29 00:33; the clearing loop in `clear-build`, the manager with agents
+- **Waiting on the user:** 1. 15 minutes of their own play in the simulator, new gear 2. 10 minutes of their own live play recorded, new gear, for the clips 3. the fourteen clips, `...\movement-plan\mv3\clips\`; later: whether the loop's result goes in before MV-5's verdict
 - **Blocked by:** nothing
-- **Needs:** a quiet PC for the suite and the 40 one-hour runs, so no other session computes; the user for the four points above; no long live run any more
-- **Next:** the user's word on MV-5's rows; the check (Opus, medium), not run yet; then "The path and the clearing, proposed"; "Session prompts"
+- **Needs:** a quiet PC for the suite and the 40 one-hour runs (MV-5 first, then the loop's batches); the user for the points above; no long live run any more
+- **Next:** the user's word on MV-5's rows; the check (Opus, medium), not run yet; the loop's exam, then a live hunt they watch; "The clearing loop"
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, mended here 38943932); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix (reports: `docs/plans/movement/`)
 <!-- /status -->
@@ -461,6 +461,14 @@ The user: "why do we need these big recordings, can't you run it from the simula
 
 Reported: moves ending where foretold 99.4 % of 168, ropes caught 60 of 60, `stuck` 0, casts a kill 1.83, 68 hits (4.1 a minute). **How it ended:** from 997 s (00:10:00) stops of 17, 6.6 and 2.4 s, the last look at 1,061 s, no word in the log; the dead-man of the board released the keys. About 50 python processes ran beside it (the manager's simulator runs and test suite, which uses the graphics card too, and another session's batch begun 00:08:28), 6 GB of memory free, graphics driver errors at 00:12 and 00:15. The cause is not proven.
 **For the clips the user's side must wear this claw too:** it is seen in the picture, and kills in fewer shots.
+
+## The clearing loop (the user's order, 2026-12-29: "run a loop that tries to get as much of the platform clear speed EXP as possible, manager runs it via agents"; RUNNING)
+This plan builds it, not the other session. Branch and worktree `clear-build`, off `movement-build` at c964cdb2; `movement-build`'s code stays as it is while MV-5 is judged. The whole log, every change tried with its numbers: `docs/plans/movement/clear-loop.md` on `clear-build`.
+**The rule, one change a round:** the part of the clearing time with the most seconds left; the change and what it should bring written down before it is run; behind a config switch, off, with tests; 40 pairs on the Swamp, seeds 1-40, 996 s, against the best version so far; if EXP is up, 40 pairs on seeds never used and Line 1. **Kept when** EXP on the new seeds is higher beyond chance (95 %), touches a kill are not higher beyond chance, Line 1's EXP is not more than 2 % lower. A reviewer agent sees the code and the numbers, not the manager's opinion, before a change is kept. **It stops when** all experiments are over.
+**The exam at the end:** all kept changes together against the base, unused seeds: the Swamp, Line 1, Henesys Hunting Ground II, the Swamp with the new gear. Gear in the loop: `recorded/Beeperz-2026-12-27` (Steel Titans); the new gear only in the exam.
+**What binds:** likeness 1; the rope wait stays; answers from the user's own times, never faster; the open loop 0.12 or less on K3, K4, N5; pauses 5.2 a minute at most; the brain's p50 0.6 ms; no map or character by name in code; MV-4d's changes are not tried again one by one, nor "stay while a known mob is on our floor" as a hard rule (EXP -3.4 +-4.2 %, 11 runs).
+**Asked of the user only:** a change that could look less human; one that wins EXP and costs touches; the merge into `movement-build` (before or after MV-5's verdict is theirs to say, later); the live hunt after the exam.
+**State:** step 0 begun 2026-12-29 00:58 (the table of the parts from simulated hunts and from the live hunts since MV-4f; why leaving still costs 0.29 s a kill). No batch before MV-5's suite and its 40 one-hour runs are over.
 
 ## The path and the clearing, proposed (the manager, 2026-12-29; NOT decided, not designed)
 The user: "The main issue with the current behavior is that it's a little slow on the shots and no chosing the best paths". What is measured, all in `docs/plans/movement/swamp-path.md`: a strict ring over the Swamp's floors gives +2.9 % EXP (+-2.0, new seeds; +2.4 % on others); the bot is 0.93 s a kill slower on raised floors, 0.29 of it between the last shot and leaving, 0.23 from landing to the first shot (before MV-4f); the ground floor left with 4.7 mobs alive (the user 2.2, one hunt); thrown off 34 times an hour (7), half of it on floor 43. One rule stands behind the turning back and perhaps the early leaving: a mob seen anywhere beats every floor not in the picture (V3's two tiers).
