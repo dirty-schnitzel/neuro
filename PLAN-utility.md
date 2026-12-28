@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-25 10:06
-- **Now:** step 5 (Rest and the hunt's time limit) is BUILT, its offline gate met or accepted, and merged into `movement-build` (fb7634b); it closes with its 12 live minutes, inside PLAN-movement's MV-3. Step 3 = PLAN-movement's MV-1 to MV-5 (home `movement-build`, its own manager): MV-1, MV-2 closed, MV-3 waits to start
+- **Updated:** 2026-12-28 12:28
+- **Now:** step 5 (Rest and the hunt's time limit): every live row MET (2026-12-26; "Step 5, the live part"); it closes with the user's word on question 5. Step 3 = PLAN-movement's MV-1 to MV-5 (home `movement-build`, its own manager): MV-1 to MV-4c closed, MV-4d waits to start
 - **Running:** nobody
-- **Waiting on the user:** none blocks. 1. Step 2's open-loop rows 1-3: graded again after MV-4, reported and not gated (recommended), or dropped. 2. Two of step 2's carry-overs with no home (a shot in a hop to another floor, a shot from a rope): the live 2b-2's list (recommended), or dropped. 3. The offline pass's six small decisions (its report's last line, 3-8). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Four readings of B10 ("Step 5, the build", 3-6): stand (recommended), or corrected
-- **Blocked by:** step 5's live part: MV-3's live session; the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
-- **Needs:** nothing now; step 5's 12 minutes: the second PC, the card, Neuralz, the user watching
-- **Next:** MV-3 (PLAN-movement's prompt); after MV-5 the live 2b-2 (Opus, high; "Session prompts") and 2c, 6, 7, and step 4 (Loot) last
-- **Touches other plans:** PLAN-movement (step 5's code and its live minutes; MV-3 replaces `rest.Hang`; MV-4 part c with this manager), PLAN-tracker (`perception/icons.py`, Dark Sight's icon), PLAN-dashboard (the same brain code)
+- **Waiting on the user:** none blocks. 1. Step 2's open-loop rows 1-3: graded again after MV-5, reported and not gated (recommended), or dropped. 2. A shot in a hop to another floor and a shot from a rope: the live 2b-2's list (recommended), or dropped. 3. The offline pass's six small decisions (its report's last line, 3-8). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Four readings of B10 ("Step 5, the build", 3-6): stand (recommended), or corrected. 6. Stop rule 9: lifted here too, as PLAN-simulator records it? 7. The exit on by default, now seen live (recommended)? 8. A cap on a hunt's first rest
+- **Blocked by:** the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
+- **Needs:** nothing
+- **Next:** after MV-5 the live 2b-2 (Opus, high; "Session prompts") and 2c, 6, 7, and step 4 (Loot) last
+- **Touches other plans:** PLAN-movement (MV-4d, MV-5), PLAN-simulator (its step 11 replaces `tests/arena*.py`, `tests/world/`, records Combat's references again; `nav/sim.py` -> `tests/old_sim.py`, deleted by step 7), PLAN-tracker (`perception/icons.py`), PLAN-dashboard
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a (reports: `docs/plans/utility/`)
 <!-- /status -->
 
@@ -713,7 +713,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **3a** | **Buff** (the user, 2026-12-22: out of step 5, before step 3; B9 as approved) - `buff.py`: Haste and Claw Booster on Beeperz, cast in a lull on or before the end | "Step 3a" below | high |
 | **3** | **Combat: where - REPLACED 2026-12-23 by PLAN-movement.md's MV-1 to MV-5** (home `movement-build`): MV-1 several floors live in both modes on the old mover, MV-2 the body model, links and prices, MV-3 the new mover, MV-4 shots on the way, holding the ground and the idle moves, MV-5 the two hard gates on Beeperz | PLAN-movement.md, "Steps"; this row's open-loop gate (the user's next node on >= 50 %) falls | its own |
 | **4** | **Loot - last, after step 7 (the user, 2026-12-23); drops held in PLAN-movement's place memory, a sweep = a `go`** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
-| **5** | **Rest and the hunt's time limit** (written again and APPROVED 2026-12-24; B10): `safe.py` where, `rest.py` when and the goal, the limit in the hunt loop, Dark Sight. **BUILT 2026-12-25, merged into `movement-build`; the live part is open** | "Step 5" below: tests, simulator, 12 live minutes on Neuralz inside MV-3's live session | high |
+| **5** | **Rest and the hunt's time limit** (written again and APPROVED 2026-12-24; B10): `safe.py` where, `rest.py` when and the goal, the limit in the hunt loop, Dark Sight. **BUILT 2026-12-25, merged into `movement-build`; its live rows MET 2026-12-26** | "Step 5" below: tests, simulator, 12 live minutes on Neuralz inside MV-3's live session | high |
 | **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
 | **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
 
@@ -4342,6 +4342,17 @@ falls in the first 0.6 s of a rest is the climb's hit. (6) Enter goes only when 
 
 **For MV-3's live session** (Neuralz, Henesys Hunting Ground II, the user watching): hunt 1 `neuro play --character Neuralz --rest-test`, 8 minutes; hunt 2 `neuro play --character Neuralz --limit 2 --exit-game`. MV-3 replaces
 `rest.Hang` (`Rest.ask` is where it is made); `tests/test_utility_rest.py` is its check. This step's game facts: `docs/game_rules.md` L.
+
+### Step 5, the live part (2026-12-26, inside MV-3's live session): every row MET
+Checked by the plan manager on the runs' own records, 2026-12-28; the runs are told in `docs/plans/movement/step-MV-3.md` (on `movement-build`).
+
+| Row | Result |
+|---|---|
+| Hunt 1, `--rest-test`, 8.3 minutes (Neuralz, Henesys Hunting Ground II, `20261226_011213_card_hunt_1`) | **MET**: 5 of 5 rests end in a still hang at the first try, after 1.4-5.1 s; feet at y -720, -492, -251, -727, -975, not a pixel moved, each inside its `safe` piece; HP the same from the first look to the last (383, 299, 267, 323, 576); no key pressed, none down; 13.6-24.0 s, each its drawn length. Three ways given up for a mob in reach, as meant |
+| Hunt 2, `--limit 2 --exit-game` | Neuralz: "out of stars" ended it as not planned, the siren, the user's key called the exit off, as built. **MET on Beeperz the same day** (`20261226_114012_card_hunt_1`; the user: "exit game just passed on Beeperz"): the limit at 121.7 s, still on its rope for 17.5 s, Esc, Up, Enter, Enter from 164.8 to 166.3 s, the window gone at 173.6 s; no siren, nothing left down |
+
+- **Not run:** Dark Sight's two minutes: it stays off (`--dark-sight`) until the user's word.
+- **For the user:** `--exit-game` on by default, now that it was seen; a cap on a hunt's first rest (at the real rate the first comes after 7.6 minutes, p50, 19.7, p90, 41 at most; PLAN-movement offered 15 minutes, 2026-12-27).
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
