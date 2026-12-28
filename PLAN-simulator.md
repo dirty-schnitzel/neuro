@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 00:40
-- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING IS NEXT, prepared, waiting for the user's word
+- **Updated:** 2026-12-28 08:11
+- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); the validity gate met but for the user's own 15 minutes; THE SITTING RUNS since 2026-12-28 08:10, part 1 of 4 met ("The sitting")
 - **Running:** nobody
 - **Waiting on the user:** 1. the sitting, about 45 minutes at this PC (`docs/plans/simulator/manager-handover.md`, 4)
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
@@ -543,6 +543,10 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **What PLAN-movement's MV-4d may rest on:** ranking versions of the bot by touches a kill on the Swamp and Line 1; the situations agree on the Swamp, ropes too. Not on the absolute number of hits (about a seventh high on the Swamp, inside the scatter), and never on marked floors of a big map.
 - **Still different, largest first:** throws at nobody 2 points too few (his own lost place, casts with no star), failed moves too few in two hunts, the picture 4 to 5 ms too old, Line 1's lower edge of the band (7d).
 - **Cost of the round:** EXP on Henesys -4.1 % (+-3.0), elsewhere nothing clear; which part does it was not traced.
+
+### The sitting, 2026-12-28 (the user: "lets start"; code 3f59cf4a, only documents since)
+- **1. The lit screen: MET.** Three times 20 s on the 160 Hz screen (the Swamp, Ant Tunnel IV, Henesys): 0 of 4,557 gaps between pictures over 25 ms (1 % allowed), 80 pictures a second, the longest gap 14.7 ms; from a key to the end of the picture that has it 9.3 / 11.7 / 9.5 ms in the middle, 15.8 at most, the
+  screen's own part not in it (`...\simulator-plan\sitting\lit.json`). A first call at 08:09 measured nothing: the test program closed its own window; mended, not the simulator's fault.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
