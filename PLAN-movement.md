@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 23:38
+- **Updated:** 2026-12-29 00:23
 - **Now:** all merged (bace2dca). Before MV-5: the slow shots and the choice of paths (the user: "the main issue"), by this session and "Murky swamp bot likeness simulations"
-- **Running:** the manager's jobs since 2026-12-28 23:40: the ring's two forms (seeds 41-80), the suite on bace2dca, the new gear's bot in the simulator; beside a hunt on the user's word ("you can run anything")
+- **Running:** a live hunt of the user's since 2026-12-29 00:22; the manager's simulator jobs are paused for it (the ring's two forms at 38 of 40, the new gear's bot at 22 of 40)
 - **Waiting on the user:** 1. their own 15 minutes in the simulator with the new gear (the EXP target) 2. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own
 - **Blocked by:** nothing
 - **Needs:** MV-4f, the check: no game. The eye test: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
@@ -444,6 +444,20 @@ Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4f.md` (32
 
 ## MV-5, proposed again (the manager, 2026-12-28; APPROVED by the user the same day, with the new gear: "Decisions in force")
 The user: "why do we need these big recordings, can't you run it from the simulator?" Mostly yes. **EXP: the simulator,** 40 seeds of 60 minutes on the Swamp, against 44,100: it foretold two live Swamp hunts within 4 % (15 allowed) and its EXP counts since 2026-12-28. **Live, 20 minutes on the Swamp, recorded (about 12 GB), in place of 60 + 30:** what the simulator cannot show - that the game takes the new keys, faults of the eyes, the human test's measures on real play - and the clips. **The clips:** 14, the Swamp alone, 7 and 7, failed at 11 or more of 14 named right (the one-map limit of today's rule); none of Ant Tunnel IV. Ant Tunnel IV: no run, platform mode taken on the user's word above.
+
+## MV-5, the live run of 2026-12-28 23:53 (new gear, on 4510caf5's code; the user: "crashed after 1000 seconds, can we still use it?")
+**Its first 995 s are usable: 16.6 minutes of play, not one gap over 61 ms.** `runs\card_hunt\20261228_235323_card_hunt_3`; the clean part cut out, `...\movement-plan\mv5\20261228_235323_card_hunt_3_first995s` (`sim_exam.hunt` reads it). Video: `card\20261228_235429_card`, 17.4 minutes, begun 66 s into the hunt, so 15.5 clean; every frame checked; NOT YET FILED (4 s after the hunt show no map name: `corpus.py add --unknown`, when no hunt is on).
+
+| What | Read | Gate |
+|---|---|---|
+| already walking at the last kill | 67 % of 148 | 20 % or more of 40 or more: MET |
+| still there 1 s after it | 2.7 % | 25 % at most: MET |
+| pauses a minute | 2.1 | 5.2 at most: MET |
+| EXP an hour | 55,800 live; the simulator, the same gear, 22 of 40 runs: 57,200 +-1,200 | 0.8 of the user's rate with this gear: OPEN, it is not measured |
+| the range row, the clips | not read | OPEN |
+
+Reported: moves ending where foretold 99.4 % of 168, ropes caught 60 of 60, `stuck` 0, casts a kill 1.83, 68 hits (4.1 a minute). **How it ended:** from 997 s (00:10:00) stops of 17, 6.6 and 2.4 s, the last look at 1,061 s, no word in the log; the dead-man of the board released the keys. About 50 python processes ran beside it (the manager's simulator runs and test suite, which uses the graphics card too, and another session's batch begun 00:08:28), 6 GB of memory free, graphics driver errors at 00:12 and 00:15. The cause is not proven.
+**For the clips the user's side must wear this claw too:** it is seen in the picture, and kills in fewer shots.
 
 ## The check before MV-5 (after MV-4e and MV-4f)
 | What | Gate |
