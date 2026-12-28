@@ -102,6 +102,34 @@ def test_a_stand_of_0_15_s_is_a_visit_wherever_it_falls_on_the_grid():
         assert len(EX.visits(t, np.full(len(t), "s"), node, P)) == 1, at
 
 
+def a_last_kill(seen=(), walk=None):
+    """A stand of 20 s with one kill at look 100: a mob in reach at the looks `seen` after it, the right key down from look `walk` after it on."""
+    import mv_h_lib as MH
+    t, i, no = 7.3 + np.arange(0, 20, 0.05), 100, np.zeros(400, bool)
+    right = no if walk is None else np.arange(400) >= i + walk
+    mobs = [np.array([[50.0, 0.0, 0.0]]) if k - i in seen else np.zeros((0, 3)) for k in range(400)]
+    s = MH._finish("go", 0, "claw", 400, t, np.zeros(400), np.zeros(400), np.full(400, "s"), np.ones(400, int), [no, right, no, no], [t[i] - 0.5],
+                   [(t[i] + 0.01, 5)], None, mobs, t, False, "user")
+    s.keydown = None
+    return MH.derive(s)
+
+
+def test_the_last_mob_is_dead_when_none_is_in_reach_from_0_3_s_on():
+    """mv_h_features' `go`: the window begins at 0.3 s, six steps of the grid. (int(0.3 / 0.05) is 5: a mob still listed at 0.25 s hid the case.)"""
+    import mv_h_features as F
+    for seen, n in ((range(5), 1), (range(6), 1), (range(7), 0), ((15,), 0), ((16,), 1)):
+        assert len(F.events(a_last_kill(seen))["go"]) == n, seen
+
+
+def test_a_walk_0_3_s_after_the_last_kill_is_in_0_3_s(monkeypatch):
+    """(6 * 0.05 is 0.30000000000000004.)"""
+    import mv_h_features as F
+    monkeypatch.setattr(F, "capture", lambda s, E: None)                # needs the map
+    for walk, share in ((0, 0.0), (1, 1.0), (6, 1.0), (7, 0.0)):
+        monkeypatch.setattr(F.H, "load", lambda name, w=walk: a_last_kill(walk=w))
+        assert F.one("x")[3]["go_in_0.3s"] == share, walk
+
+
 def test_the_gates_runs_and_the_hunts_fill():
     import sim_forecast as FC
     cells = FC.cells(Namespace(mode="gate", rep=0))

@@ -33,8 +33,8 @@ def main():
                 w.append(a)
                 v.append(min(a, b))
         w, v = np.array(w), np.array(v)
-        out[g] = dict(n=len(w), walking=M.r2((w == 0).mean()), leaving=M.r2((v == 0).mean()), leaving_03=M.r2((v <= 0.3).mean()),
-                      walking_03=M.r2((w <= 0.3).mean()), leaving_over1=M.r2((v > 1).mean()), p50=M.r2(np.median(v)), p90=M.r2(np.percentile(v, 90)))
+        out[g] = dict(n=len(w), walking=M.r2((w == 0).mean()), leaving=M.r2((v == 0).mean()), leaving_03=M.r2((v <= 0.3 + 1e-9).mean()),
+                      walking_03=M.r2((w <= 0.3 + 1e-9).mean()), leaving_over1=M.r2((v > 1).mean()), p50=M.r2(np.median(v)), p90=M.r2(np.percentile(v, 90)))
         print(f"{g:9s}", out[g])
     (M.OUT / "leave.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
 

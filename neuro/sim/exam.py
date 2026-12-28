@@ -21,7 +21,6 @@ BESIDE THE GATE  data/recordings.json names two tapes more, the user's own hunts
 WHAT EACH RULE WAS MEASURED ON is told beside each part: those recordings prove less."""
 import argparse
 import copy
-import hashlib
 import io
 import json
 import math
@@ -44,7 +43,7 @@ from ..config import corpus_root
 from ..gamedata import load_skills
 from . import rules as R
 from .look import MIDDLE_PX, in_view, view_at
-from .run import REPO, Run, commit
+from .run import DOOR, OWN, REPO, Run, commit, engine_files, fingerprint
 from .settings import ASSETS, Character, Settings, fills, mob_name
 from .sheet import DATA, Sheet
 from .world import DYING, World
@@ -493,31 +492,11 @@ def supply(say, a) -> dict:
 
 
 # ---- (5) the whole ----------------------------------------------------------------------------------------------------------
-DOOR, DOOR_WAS = "neuro/runtime/door.py", "neuro/runtime/hunt_utility.py"                           # the classes between brain and Motor; where a hunt of before that file has them
-OWN = ("neuro/brain", "neuro/motor", "neuro/track", "neuro/config.py", "neuro/humanize.py", "neuro/card/lateness.py", "neuro/nav/links.py", "neuro/nav/navmap.py", "neuro/nav/selfstate.py",
-       "neuro/nav/sim.py", DOOR, "styles")  # what a hunt brings of its own (nav/navmap.py: its brain reads a number there; nav/selfstate.py: the mover's of before 2026-12-25 did; nav/sim.py: until
-#                                             2026-12-28 its track/facts.py read two)
-NOT_ENGINE = ("app", "draw", "exam.py", "tape.py", "experiment.py", "maps.py", "hunts.json", "recordings.json", "sim_seen.json", "offer.json")
+DOOR_WAS = "neuro/runtime/hunt_utility.py"  # where a hunt of before run.py's DOOR has the classes between brain and Motor. (What a hunt brings of its own, and the engine's files: run.py, OWN)
 
 
 def hunts() -> dict:
     return json.loads((DATA / "hunts.json").read_text(encoding="utf-8"))
-
-
-def engine_files() -> list:
-    """All that makes a run of this engine but the brain's side (`OWN`), and what reads its figures (hunt.py, measures.py: a kept forecast holds them)."""
-    sim = Path(__file__).resolve().parent
-    files = [p for p in sorted(sim.rglob("*")) if p.suffix in (".py", ".json") and p.relative_to(sim).parts[0] not in NOT_ENGINE and p.name not in NOT_ENGINE]
-    files += [REPO / "neuro" / p for p in ("nav/body.py", "nav/camera.py", "facing.py", "profile.py", "gamedata.py")]
-    return files + sorted((REPO / "profiles").rglob("*.toml")) + [ASSETS / "manifest.json"]
-
-
-def fingerprint() -> str:
-    """Of the engine's files: a forecast made by the same ones is the same. What a hunt brings of its own is not in it: no run of a hunt loads the present one's."""
-    h = hashlib.sha256()
-    for p in engine_files():
-        h.update(p.relative_to(REPO).as_posix().encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n"))
-    return h.hexdigest()[:10]
 
 
 def door_of(source: str) -> str:

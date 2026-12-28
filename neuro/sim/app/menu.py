@@ -14,6 +14,7 @@ values stay as they are.
 A CHARACTER can be saved under a name (page Character; lab.py `characters`), put into the menu on any map, and be a side of an experiment. The one chosen last is in the menu at the next start."""
 import dataclasses
 import json
+import textwrap
 import time
 
 from .. import maps as M
@@ -89,6 +90,7 @@ class Menu:
         self.page, self.sub, self.list, self.typing, self.binding = "play", [], None, None, None
         self.at, self.top = {}, {}                              # by page
         self.said, self.warns = prefs.said, bool(prefs.said)    # the line at the foot
+        self._heard = ""                                        # what was said of the app's own file when the menu was opened the last time
         self.playing: Settings | None = None                    # the run that is on
         self.waits = ""                                         # what the program is busy with ("the pictures of ... are being built")
         self.sides, self.runs, self.first, self.workers, self.beside, self.keep, self.name = None, 40, 1, min(4, lab.workers), False, False, ""
@@ -128,9 +130,14 @@ class Menu:
         self.typing = self.binding = self._sure = None
         if self.page == "map":
             self.list = self._maps()
+        self.prefs.look()
         text, warns = self._hello
-        self._hello = "", False
-        self.say(self.prefs.said or text, bool(self.prefs.said) or warns)
+        if self.prefs.said and (self.prefs.said != self._heard or not text):    # (what is to be said besides waits for the next time)
+            text, warns = self.prefs.said, True
+        else:
+            self._hello = "", False
+        self._heard = self.prefs.said
+        self.say(text, warns)
 
     # ---- the pages ------------------------------------------------------------------------------------------------------
     def go(self, page: str) -> None:
@@ -524,7 +531,7 @@ class Menu:
             t = f"{g.done} of {g.of} runs, {_time(g.seconds)}" + (f", about {_time(g.left)} left" if g.left is not None else "")
             out += [Row("head", f"{'It runs' if not g.over else 'Ended' if g.fault else 'Done'}: {g.name}"), Row("gauge", t, share=g.done / max(1, g.of))]
             if g.said or g.fault:
-                out.append(Row("note", g.fault or g.said, warn=True))
+                out += [Row("note", t, warn=True) for t in textwrap.wrap(g.fault or g.said, 84)]
             if not g.over:
                 out.append(Row("button", "Stop it", "the runs that are done are kept", act=self.lab.stop))
             if g.done and (self.lab.root / g.name / "result.json").exists():
@@ -720,14 +727,15 @@ class Menu:
         return out if v else [*out, Row("note", "nothing yet")]
 
     def _save(self) -> str | None:
-        new = self.kept_as not in self.lab.kept()
-        if not new and self._sure != ("save", self.kept_as):
-            self._sure = "save", self.kept_as
-            return f"{self.kept_as!r} is there already: Enter once more writes over it."
-        self._sure = None
-        why = self.lab.keep(self.kept_as, self.q.settings(self.who)) if self.kept_as else "It needs a name: type one in the line above."
+        there = next((k for k in self.lab.kept() if k.lower() == self.kept_as.lower()), None)                               # (Windows takes them for one)
+        if there and self._sure != ("save", there):
+            self._sure = "save", there
+            return f"{there!r} is there already: Enter once more writes over it."
+        self._sure, name = None, there or self.kept_as
+        why = self.lab.keep(name, self.q.settings(self.who)) if name else "It needs a name: type one in the line above."
         if not why:
-            self.say(f"Saved as {self.kept_as!r}. The command line takes it too: neuro sim run {self.lab.root / 'setups' / self.kept_as}.json", False)
+            self.kept_as = name
+            self.say(f"Saved as {name!r}. The command line takes it too: neuro sim run {self.lab.root / 'setups' / name}.json", False)
         return why
 
     def _load(self, name: str) -> str | None:
@@ -747,7 +755,10 @@ class Menu:
             self._sure = "forget", name
             return f"Delete {name!r}? Press Delete once more."
         self._sure = None
-        self.lab.forget(name)
+        try:
+            self.lab.forget(name)
+        except OSError as e:
+            return f"{name!r} could not be deleted: {e}"
         self.say(f"{name!r} is gone.", False)
 
     # ---- moving about ---------------------------------------------------------------------------------------------------

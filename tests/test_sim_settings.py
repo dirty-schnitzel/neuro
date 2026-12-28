@@ -64,8 +64,39 @@ def test_what_is_not_the_real_games_is_named_and_nothing_else():
     assert Settings(HG2, Character("Neuralz"), fill=13, seed=5, start=58).changed() == []
     got = " | ".join(full().changed())
     for part in ("a round every 9 instead of 7.083", "blocking distance 50 instead of 100", "capacity x 1.5", "mobs.speed x 1.2", "mobs.hp x 2", "mobs.exp x 0.5", "mobs.damage x 0",
-                 "mob 14.speed x 0.5", "follow off", "level: 20", "delays.hand 0.045", "every 30 s"):
+                 "mob 14.speed x 0.5", "follow off", "level: 20", "delays.hand 0.045", "every 30 s", "grid 0.008 s instead of 0.0166667 s"):
         assert part in got, part
+
+
+def test_another_grid_of_the_world_is_told_and_the_real_one_is_not(tmp_path):
+    s = Settings(HG2, Character("Neuralz"), step=0.2)
+    s.save(tmp_path / "s.json")
+    assert s.changed() == Settings.load(tmp_path / "s.json").changed() == ["step: the world's grid 0.2 s instead of 0.0166667 s"]
+    s = Settings(HG2, Character("Neuralz"))
+    s.save(tmp_path / "s.json")
+    d = s.to_dict()
+    del d["step"]                                                                   # (a file of before the field)
+    assert s.changed() == Settings.load(tmp_path / "s.json").changed() == Settings.from_dict(d).changed() == []
+
+
+OTHER = {"character.changes": {"level": 20}, "character.buffs": ["Haste"], "character.exp": 100, "fill": 14, "spawning.round_s": 9.0, "spawning.block_px": 50.0, "spawning.capacity": 1.5,
+         "mobs.every": {"speed": 1.2}, "mobs.kinds": {"14": {"hp": 2.0}}, "mobs.follow": False, "mobs.hop": False, "delays.picture": 0.04, "delays.hand": 0.045, "start": 58, "seed": 7,
+         "seconds": 900.0, "player.name": "brain", "player.options": {"likeness": 0.8}, "drops.seconds": 30.0, "drops.floors": [16], "step": 0.008, "engine": "c81849b", "again_s": 5.0}
+CHOICES = {"character.exp", "start", "seed", "seconds", "player.name", "player.options", "engine",         # where a run begins, how long it is, its luck, who plays and how
+           "drops.floors", "again_s"}                                               # (nothing without drops.seconds; what follows a death: the window's own runs have it)
+
+
+def test_every_setting_is_told_or_is_a_choice():
+    """A field that is new, and in neither: does it make something that is not the real game's?"""
+    base = Settings(HG2, Character("Neuralz")).to_dict()
+    parts = ("character", "spawning", "mobs", "delays", "player", "drops")
+    leaves = {f"{k}.{q}" if k in parts else k for k, v in base.items() for q in (v if k in parts else [k])}
+    assert leaves - {"map", "character.profile"} == set(OTHER)
+    for name, v in OTHER.items():
+        d = json.loads(json.dumps(base))
+        *way, last = name.split(".")
+        (d[way[0]] if way else d)[last] = v
+        assert len(Settings.from_dict(d).changed()) == (name not in CHOICES), name
 
 
 def test_a_kinds_factor_comes_on_top_of_every_mobs():
