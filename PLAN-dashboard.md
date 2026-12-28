@@ -1001,7 +1001,7 @@ G11.2 MET (48 of 48 spliced losses back, 0.00 / 0.03 / 1.00 s min / p50 / max; b
 frames with the hole off the window (51 in a drag, 7 below). Found, not fixed: the quickslot panel collapsed or expanded is taken for a moved
 window (the hole 20 px off for 0.75 s).
 
-### Step 5, the card half (2026-12-24..25): BUILT on `dashboard-build` (6c269e7, 8a1a86f, d766ddd; pushed); G5.2, G5.4, G5.5, G5.6 MET; G5.3 missed live (0.197 ms p99), accepted as measured by the user ("accept G5.3 as measured", 2026-12-28)
+### Step 5, the card half (2026-12-24..28): DONE on `dashboard-build` (6c269e7, 8a1a86f, d766ddd; pushed); G5.2, G5.4, G5.5, G5.6 MET; G5.3 missed live (0.197 ms p99), accepted as measured by the user ("accept G5.3 as measured", 2026-12-28)
 Base: `movement-build` b69b2ba merged in (e316fec, no conflict). Outputs: `F:\dev\maple-corpus\work\dashboard-plan\step5c\`
 (`base\`, `new\`, `same.txt` G5.6; `g52.json`; `delay_1\`, `delay_2\` + their `.txt` G5.5's two runs; `suite\`). Tool, its docstring
 the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
@@ -1064,7 +1064,7 @@ the commands: `tools\dash\gate_boxes.py` (`g52`, `delay`, `read`).
   (`Situation.casts`) - in every mode, the hunt's always-on band gone (the executor's reading of "even"). Live before it: 443 of
   469 air looks with the band at the floor. Tests: the jump, the time, the held re-cast, no brain; each shown to fail on the old
   code. On the Neuralz replay: 306 looks with a throw, 259 in the air, all at our feet; `parts.draw` p99 0.042 ms. Not seen live
-  yet. `gate_boxes.py read` checked a box's bottom at the feet: Line 1's mobs' boxes end 10-17 px above them (the client's `rb`);
+  yet; then the user, 2026-12-28: "the overlay is spot on, step complete". `gate_boxes.py read` checked a box's bottom at the feet: Line 1's mobs' boxes end 10-17 px above them (the client's `rb`);
   fixed, 0 mob boxes wrong on both runs.
 - **Left (before the live run, kept):** the live run: `neuro play --measure F:\dev\maple-corpus\work\dashboard-plan\step5c\live_measure.json`, Neuralz, ~5 minutes with a recording (Record), the Overlay's layers on; the user's eye (G5.4);
   then `gate_boxes.py read RUN --measure FILE` (G5.3, G5.4's trail, the list against the record's other fields) and `g52 RUN
