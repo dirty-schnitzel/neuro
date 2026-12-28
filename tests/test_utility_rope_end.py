@@ -9,6 +9,12 @@ import pytest
 
 from neuro.brain.utility.where import Counted, Pick
 from neuro.nav.body import ROPE, STAND
+from neuro.sim import bot
+from neuro.sim import rules as R
+from neuro.sim import world as W
+from neuro.sim.run import Run
+from neuro.sim.settings import Character
+from neuro.sim.world import World
 from neuro.track.graph import Graph
 from test_body import fh
 from test_links import the_map
@@ -244,46 +250,54 @@ def test_the_way_of_a_leap_for_exp_is_combats_choice_from_then_on():
 
 
 # ---- a chain of the live hunt ---------------------------------------------------------------------------------------------------------
+class OnTracks(World):
+    """The mobs go where the tracker saw them in the hunt; the rest of the world as it is."""
+
+    def __init__(self, settings, d):
+        self.d = d
+        super().__init__(settings)
+
+    def reset(self, seed):
+        super().reset(seed)
+        self.hp, self.hp_max = self.d["hp"]
+        self.body.put(STAND, 1123.0, self.map.terrain.floors[100].y(1123.0), node=100)
+        self.of = {}
+        for q in self.d["mobs"].values():
+            i = self._next_id
+            self.of[i] = q
+            self._birth((q["x"][0], q["y"][0], q["kind"], q["node"]), 0.0)
+        return self
+
+    def _round(self, t, late=0.0):
+        pass
+
+    def _where(self, m, t, what):
+        q = self.of.get(m.id)
+        if m.phase in (W.SLIDE, W.HELD) and t >= m.hit_at + R.HELD_S:
+            m.phase = W.WALK
+        return float(np.interp(t, q["t"], q[what])) if q else 0.0
+
+    def x(self, m, t):
+        return m.x if m.phase == W.DYING else self._where(m, t, "x")
+
+    def y(self, m, t):
+        return self._where(m, min(t, m.died), "y")
+
+    def _after_us(self, m, t):
+        pass
+
+    def _touches(self, t):
+        super()._touches(t)
+        self._near_at = t
+
+
 class Chain:
     """rope -4 of The Murky Swamp II, 2089-2142 s of the hunt of 2026-12-27 17:19: the whole brain, Beeperz, on the mobs' own tracks."""
 
     def __init__(self, seed, **tune):
-        from arena_floors import Floors
-        d = json.loads((ROOT / "tests" / "world" / "rope_chain.json").read_text(encoding="utf-8"))
-
-        class Played(Floors):
-            def _spawn(self, sp):
-                if sp == 0 and not self.mobs:
-                    self.points, self.cast_power = [], None
-                    for k, m in d["mobs"].items():
-                        self._round_of(int(k), m)
-
-            def _round_of(self, k, m):
-                b = self.reg.get(f"mob.{m['kind']}.body_box") or [-43, -29, 43, 0]
-                self.mobs.append({"id": k, "kind": m["kind"], "sp": 0, "x": m["x"][0], "y": m["y"][0], "home": 0, "hy": 0, "node": m["node"], "fly": False, "hits": 3, "left": 3,
-                                  "state": "live", "until": 0.0, "dir": 0, "way": 0, "leg_until": 0.0, "comes_until": 0.0, "back": 0, "aggro": False, "died": -9.0,
-                                  "half": float(max(-b[0], b[2])), "body": (float(b[0]), float(b[1]), float(b[2])), "v": 0.0, "track": m})
-
-            def _round(self, t):
-                pass
-
-            def _mobs_step(self, t, dt):
-                for m in self.mobs:
-                    if m["state"] != "dying":
-                        q = m["track"]
-                        x = float(np.interp(t, q["t"], q["x"]))
-                        m["dir"], m["v"] = (1 if x > m["x"] else -1 if x < m["x"] else 0), abs(x - m["x"]) / dt
-                        m["x"], m["y"] = x, float(np.interp(t, q["t"], q["y"]))
-                        if m["state"] == "hit" and t >= m["until"]:
-                            m["state"] = "live"
-                if t >= self.safe_until:
-                    m = next((m for m in self.mobs if m["state"] != "dying" and self._on_us(m)), None)
-                    if m is not None:
-                        self._touch(t, m)
-        self.f = f = Played("recorded/Beeperz-2026-12-22", map_id=d["map"], seed=seed, active=("Haste", "Claw Booster"), start=100, tune={f"utility.{k}": v for k, v in tune.items()})
-        f.hp, f.hp_max = d["hp"]
-        f.body.put(STAND, 1123.0, f.nav.platforms[100].y_at(1123.0), node=100)
-        f.run(d["mobs"]["936"]["t"][-1])
+        d = json.loads((ROOT / "tests" / "fixtures" / "rope_chain.json").read_text(encoding="utf-8"))
+        s = bot.settings(Character("recorded/Beeperz-2026-12-22", buffs=["Haste", "Claw Booster"]), d["map"], seed=seed, fill=0, start=100, tune={f"utility.{k}": v for k, v in tune.items()})
+        self.f = f = Run(s, OnTracks(s, d)).run(d["mobs"]["936"]["t"][-1])
         self.waits = [(t, m[1], m[2]) for t, x in f.events_log if (m := re.search(r"under the top of rope (-\d+): (.*)", str(x)))]
 
     def repeats(self):

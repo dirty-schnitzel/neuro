@@ -1,5 +1,5 @@
 """Dark Sight in the Rest goal (PLAN-utility B10, step 5): the skill of use `hide` in the profile and the facts, its icon's reader on the user's own pictures
-(tests/world/hide_icon.npz, tools/brain/rest_icon.py), one press - its MP step and its icon awaited - and the icon watched. Off unless `--dark-sight`."""
+(tests/fixtures/hide_icon.npz, tools/brain/rest_icon.py), one press - its MP step and its icon awaited - and the icon watched. Off unless `--dark-sight`."""
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +42,7 @@ def test_while_it_runs_the_facts_take_its_speed_and_give_it_back():
 
 
 def test_the_icon_is_read_on_the_users_pictures_and_nowhere_else():
-    z = np.load(Path(__file__).resolve().parent / "world" / "hide_icon.npz")
+    z = np.load(Path(__file__).resolve().parent / "fixtures" / "hide_icon.npz")
     assert len(z["shown"]) >= 20 and 8 <= z["shown"].sum() <= 14
     for corner, shown, at in zip(z["corners"], z["shown"], z["at"]):
         s = icons.score(corner)
