@@ -31,10 +31,10 @@ def spawn(kind, x, y, foot):
     return {"id": kind, "x": x, "y": y, "footholdId": foot}
 
 
-def world(floors, mobs=()):
-    """`floors`: {id: (x1, x2, y)}, each reached by a jump from the one 60 px under it."""
+def world(floors, mobs=(), ropes=()):
+    """`floors`: {id: (x1, x2, y)}, each reached by a jump from the one 60 px under it; `ropes`: [(x, top, bottom)]."""
     return Graph({"id": 1, "footholds": {str(i): fh(i, a, y, b, y) for i, (a, b, y) in floors.items()},
-                  "mobs": list(mobs)}, edges=False)
+                  "ladderRopes": [{"x": x, "y1": a, "y2": b, "isLadder": False} for x, a, b in ropes], "mobs": list(mobs)}, edges=False)
 
 
 def registry(who="Neuralz"):
