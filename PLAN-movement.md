@@ -469,7 +469,8 @@ BUILT (0fd647c7; `turn_sorts`): one sort is chosen, foretold and named to the Mo
 
 - *What held so far:* getting away more (c, e) never helps, a mob we hit follows; foretelling the landing right and pricing it does.
 - *g, the moving shot against our own walk* (`mv4d_moving.py`): after a walk the other way a moving jump-shot came down **45 and 54 px (p50) short** of the forecast on the two live hunts, over 30 px off in 64 and 82 % (simulated 51 px, 90 %): it was foretold at full walk speed at once.
-  BUILT (b7e5c579; `hop_real`): the turn tap's physics with the key kept down. Simulated: 2 px short, 12 % over 30 px. Its 40 pairs: being run.
+  BUILT (b7e5c579; `hop_real`): the turn tap's physics with the key kept down. Simulated: 2 px short, 12 % over 30 px. **NOT KEPT:** against f touches a kill +2.8 % (+-6.8) / +8.3 (+-8.3), EXP -0.2 / +0.2. The forecast is right now and it brings nothing: "foretelling the landing right helps", above, does not hold by itself.
+- *Is f real?* Every variant built on f came out a little worse than f (c, e, b, g): the sign of a version that was lucky on seeds 1-40. Checked on seeds 41-80, played by neither (not the exam's 1001-1040): the result follows.
 
 ## What it replaces in PLAN-utility, and what steps 4 and 5 need (for its manager, after the user's OK; this plan does not edit PLAN-utility.md)
 - **Step 3's row and prompt** -> MV-1 to MV-5. Its open-loop gate ("the user's next node on 50 % or more") falls (the requirements, 2026-12-21).
