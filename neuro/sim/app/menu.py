@@ -721,14 +721,15 @@ class Menu:
         return out if v else [*out, Row("note", "nothing yet")]
 
     def _save(self) -> str | None:
-        new = self.kept_as not in self.lab.kept()
-        if not new and self._sure != ("save", self.kept_as):
-            self._sure = "save", self.kept_as
-            return f"{self.kept_as!r} is there already: Enter once more writes over it."
-        self._sure = None
-        why = self.lab.keep(self.kept_as, self.q.settings(self.who)) if self.kept_as else "It needs a name: type one in the line above."
+        there = next((k for k in self.lab.kept() if k.lower() == self.kept_as.lower()), None)                               # (Windows takes them for one)
+        if there and self._sure != ("save", there):
+            self._sure = "save", there
+            return f"{there!r} is there already: Enter once more writes over it."
+        self._sure, name = None, there or self.kept_as
+        why = self.lab.keep(name, self.q.settings(self.who)) if name else "It needs a name: type one in the line above."
         if not why:
-            self.say(f"Saved as {self.kept_as!r}. The command line takes it too: neuro sim run {self.lab.root / 'setups' / self.kept_as}.json", False)
+            self.kept_as = name
+            self.say(f"Saved as {name!r}. The command line takes it too: neuro sim run {self.lab.root / 'setups' / name}.json", False)
         return why
 
     def _load(self, name: str) -> str | None:

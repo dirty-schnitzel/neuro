@@ -207,6 +207,27 @@ def test_a_character_is_kept_under_a_name_and_a_broken_file_is_a_sentence(tmp_pa
         lab.character("New one")
 
 
+@pytest.mark.parametrize("what", ["settings", "a character"])
+def test_what_was_kept_stays_whole_when_writing_over_it_breaks_off(tmp_path, monkeypatch, what):
+    lab = Lab(tmp_path / "work" / "sim")
+    if what == "settings":
+        keep, there, of, old, new = lab.keep, lab.kept, lab.of, setting(fill=13), setting(fill=14)
+    else:
+        keep, there, of, old, new = lab.keep_character, lab.characters, lab.character, Character("Beeperz", {"level": 35}), Character("Beeperz", {"level": 36})
+    assert keep("It", old) is None
+
+    def full(self, text, **kw):
+        with open(self, "w", encoding="utf-8") as f:
+            f.write(text[:len(text) // 2])
+        raise OSError(28, "No space left on device")
+    with monkeypatch.context() as mp:
+        mp.setattr(Path, "write_text", full)
+        assert "'It' could not be written: " in keep("It", new)
+        assert "'New' could not be written: " in keep("New", new)
+    assert there() == ["It"] and of("It") == old                        # (what is left of the new ones is not listed)
+    assert keep("It", new) is None and there() == ["It"] and of("It") == new
+
+
 def test_the_character_chosen_last_is_kept_beside_the_keys(tmp_path):
     p = Prefs(tmp_path / "app.json")
     assert p.character == ""

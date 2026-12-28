@@ -279,12 +279,21 @@ class Lab:
 
     # ---- settings under a name ------------------------------------------------------------------------------------------
     def keep(self, name: str, s: Settings) -> str | None:
+        return self._put(self.root / "setups", name, s.save)
+
+    def _put(self, d: Path, name: str, write) -> str | None:
+        """`write(file)`, first beside the place it belongs in: when that breaks off, what was there under the name stays whole. (kept() and characters() do not see a left-over .new.)"""
         why = self.refuse(name)
         if why:
             return why
-        d = self.root / "setups"
-        d.mkdir(parents=True, exist_ok=True)
-        s.save(d / f"{name}.json")
+        f = d / f"{name}.json"
+        new = f.with_name(f"{f.name}.new")
+        try:
+            d.mkdir(parents=True, exist_ok=True)
+            write(new)
+            os.replace(new, f)
+        except OSError as e:
+            return f"{name!r} could not be written: {e}"
 
     def kept(self) -> list:
         d = self.root / "setups"
@@ -302,17 +311,7 @@ class Lab:
         return self.root / "characters" / f"{name}.json"
 
     def keep_character(self, name: str, c: Character) -> str | None:
-        why = self.refuse(name)
-        if why:
-            return why
-        f = self._of(name)
-        new = f.with_name(f"{f.name}.new")
-        try:
-            f.parent.mkdir(parents=True, exist_ok=True)
-            new.write_text(json.dumps(dataclasses.asdict(c), indent=1) + "\n", encoding="utf-8", newline="\n")
-            os.replace(new, f)
-        except OSError as e:
-            return f"{name!r} could not be written: {e}"
+        return self._put(self._of(name).parent, name, lambda f: f.write_text(json.dumps(dataclasses.asdict(c), indent=1) + "\n", encoding="utf-8", newline="\n"))
 
     def characters(self) -> list:
         return sorted((p.stem for p in self._of("x").parent.glob("*.json")), key=str.lower)

@@ -315,6 +315,21 @@ def test_saved_settings_can_be_a_side_of_an_experiment(m, monkeypatch):
     assert m.lab.kept() == [] and "is gone" in m.said
 
 
+def test_saved_settings_are_written_over_only_when_asked_twice_however_the_name_is_typed(m):
+    """Windows takes "full" and "Full" for one file."""
+    def save(name, fill):
+        m.q.field("fill").type(str(fill))
+        m.go("saved"), to(m, "name"), typed(m, name), m.key("enter"), to(m, "Save"), m.key("enter")
+    save("Full", 30), save("full", 31)
+    assert "'Full' is there already" in m.said and "once more" in m.said and m.lab.of("Full").fill == 30
+    m.key("enter")
+    f = m.lab.root / "setups" / "Full.json"
+    assert m.lab.kept() == ["Full"] and m.lab.of("Full").fill == 31 and m.kept_as == "Full"
+    assert not m.warns and "'Full'" in m.said and m.said.endswith(str(f)) and [p.name for p in f.parent.iterdir()] == ["Full.json"]
+    save("Fuller", 32)                                                  # (another name is not asked about)
+    assert not m.warns and m.lab.kept() == ["Full", "Fuller"]
+
+
 def a_result(m, whole=True):
     """An experiment's folder with made-up runs."""
     from neuro.sim import experiment as X
