@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 20:32
+- **Updated:** 2026-12-28 21:20
 - **Now:** every step is done, the code review too ("The code review"); pull request 3 is merged into `movement-build` (6c631292), pull request 4, the review's leftovers, is open and approved
 - **Running:** nobody
 - **Waiting on the user:** nothing now; later the word for the merges into `utility-build` and `dev`
 - **Blocked by:** pull request 4 waits for PLAN-movement's MV-4f to close (the user: "merge it")
 - **Needs:** about an hour of a quiet PC for the exam
 - **Next:** `neuro sim exam whole` once on the reviewed code, before MV-5 ("The code review"); the merges; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
-- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: MV-4e mends the hang under a rope's top, the 106 hunts read 40 / 40 / 39 and 63 / 63 / 63 of 66 until then; its merge takes the old files away. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
+- **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: the hang under a rope's top is mended (MV-4e, d93c0974), the 106 hunts read 40 of 40 and 66 of 66. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
