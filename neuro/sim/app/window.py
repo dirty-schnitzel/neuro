@@ -142,6 +142,7 @@ class Window(QWidget):
         self.lab, self.prefs, self.builder = lab or Lab(), prefs or Prefs(), None
         self.shown, self.asked, self.goes = False, 0.0, ""                      # is the menu open; when the experiment was looked at; its word in the status line ...
         self.seen_at, self.films_at = 0.0, ""                                   # ... and the film's
+        self.heard = ""                                                         # what was wrong with the app's own file (prefs.py) when it was told the last time
         self.thought: set = set()                                               # what the bot has looked at already (Thinker)
         s = settings
         self.menu = Menu(Setup(s.map, s.character.profile, s.seed), self.lab, self.prefs, "the bot" if s.player.name == "brain" else "you", speed)
@@ -336,8 +337,18 @@ class Window(QWidget):
             self.pause(False)
 
     # ---- a picture ------------------------------------------------------------------------------------------------------
+    def _tell(self) -> None:
+        """Something new is wrong with the app's own file: the menu's line, or while a run is on a word in the panel (its line is short, and there for three seconds)."""
+        if self.prefs.said != self.heard:
+            self.heard = self.prefs.said
+            if self.heard and self.shown:
+                self.menu.say(self.heard)
+            elif self.heard:
+                self.s.panel.say("something is wrong with the file of your keys and the window's size: Esc, the menu says what", self.s.w.t)
+
     def step(self) -> None:
         if self.s is not None:
+            self._tell()
             if self.builder is not None:
                 self._built()
             if self.lab.p is not None and now() - self.asked > ASK_S:           # (an experiment runs: how far is it?)

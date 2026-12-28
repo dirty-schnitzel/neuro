@@ -164,7 +164,7 @@ def test_an_experiment_never_takes_a_folder_that_is_there(tmp_path, name, file):
     assert "another name" in why and not lab.busy
 
 
-@pytest.mark.parametrize("name", ["characters", "SETUPS", "play", "films", "exports", "exam", "app.json"])
+@pytest.mark.parametrize("name", ["characters", "SETUPS", "play", "films", "exports", "exam", "app.json", "App.unread-1.json"])
 def test_the_apps_own_names_are_no_experiments_before_they_are_there_either(tmp_path, name):
     lab = Lab(tmp_path / "work" / "sim")
     assert "another name" in lab.start(name, {"setting": refused()}, [1]) and not lab.busy and not lab.root.exists()

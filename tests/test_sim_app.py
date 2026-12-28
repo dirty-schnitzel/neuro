@@ -297,6 +297,29 @@ def test_the_keys_given_in_the_menu_are_the_ones_that_play(win, tmp_path):
     assert len(win.s.w.log.ev) == n
 
 
+def test_a_fault_of_the_apps_own_file_is_told_while_he_plays_and_in_the_menu(tmp_path):
+    """A damaged file at the start; then F11 and a key while nothing can be written: nothing is thrown out of a key event, and it is seen."""
+    f = tmp_path / "own" / "app.json"
+    f.parent.mkdir()
+    f.write_text('{"keys": {"Beeperz": {"jump": "x"', encoding="utf-8")
+    w = window(LINE1, "Beeperz", 3, log=tmp_path, beat=False)
+    try:
+        w.step()
+        assert "Esc" in w.s.panel.said[0] and not w.shown
+        w.s.panel.say("", 0.0)
+        tap(w, "f11"), w.step()
+        assert w.scale == 1.25 and "Esc" in w.s.panel.said[0]
+        tap(w, "esc")
+        assert w.menu.warns and "app.unread-1.json" in w.menu.said and (f.parent / "app.unread-1.json").read_text(encoding="utf-8").endswith('"x"')
+        f.unlink(), f.mkdir()                                           # (nobody can write there now)
+        w.menu.go("controls"), to(w, "jump"), tap(w, "enter", "x"), w.step()
+        assert w.menu.warns and "not written" in w.menu.said and w.menu.prefs.keys == {"Beeperz": {"jump": "x"}}
+        tap(w, "esc", "f11")
+        assert w.scale == 1.5
+    finally:
+        w.close()
+
+
 def test_the_command_for_missing_pictures_is_copied(win):
     from PySide6.QtGui import QGuiApplication
     win.menu.command = lambda: "do this"

@@ -3,7 +3,7 @@ anybody can start it with; its result is read from its folder and shown by exper
 
     lab = Lab()                                             <recording bank>\\work\\sim
     lab.start("name", {"A": Settings, "B": Settings}, seeds=[1, 2, 3], workers=4)      one side: `run`, two: `compare`; -> why not, or None
-                                                            refused: a folder that is there already, the app's own names (OWN). A start of which nothing began takes away what it made, no more
+                                                            refused: a folder that is there already, the app's own names (OWN, ASIDE). A start of which nothing began takes away what it made, no more
     lab.look() -> Going | None                              the one that runs: how many of its runs are done, what it said last. Asked as often as wanted
     lab.stop();  lab.go_on("name")                          a stopped one keeps its runs and goes on where it was; with other code than its runs were made with the command refuses (look().fault)
     lab.all() -> [Entry];  lab.read("name") -> Result       what lies in the folder, also the command line's
@@ -31,6 +31,7 @@ from ..settings import Character, Settings
 
 FORBIDDEN = re.compile(r'[\\/:*?"<>|]|^\.|[. ]$')
 OWN = {"characters", "setups", "play", "films", "exports", "exam", "app.json", "app.new", "chart_now.png"}    # under the root (here, films.py, session.py, prefs.py, ../exam.py)
+ASIDE = "app.unread-"                   # ... and what begins so: prefs.py's damaged files put aside
 SAID = 6                                # of the command's last lines
 
 
@@ -118,7 +119,7 @@ class Lab:
         if why:
             return why
         d = self.root / name
-        if name.lower() in OWN:                                 # (also before it is there: what is saved later would lie in the experiment)
+        if name.lower() in OWN or name.lower().startswith(ASIDE):       # (also before it is there: what is saved later would lie in the experiment)
             return f"{name!r} is a name the app needs for itself: give the experiment another name."
         if (d / "result.json").exists():
             return f"There is an experiment called {name!r} already: give this one another name."

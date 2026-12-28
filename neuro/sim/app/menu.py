@@ -90,6 +90,7 @@ class Menu:
         self.page, self.sub, self.list, self.typing, self.binding = "play", [], None, None, None
         self.at, self.top = {}, {}                              # by page
         self.said, self.warns = prefs.said, bool(prefs.said)    # the line at the foot
+        self._heard = ""                                        # what was said of the app's own file when the menu was opened the last time
         self.playing: Settings | None = None                    # the run that is on
         self.waits = ""                                         # what the program is busy with ("the pictures of ... are being built")
         self.sides, self.runs, self.first, self.workers, self.beside, self.keep, self.name = None, 40, 1, min(4, lab.workers), False, False, ""
@@ -129,9 +130,14 @@ class Menu:
         self.typing = self.binding = self._sure = None
         if self.page == "map":
             self.list = self._maps()
+        self.prefs.look()
         text, warns = self._hello
-        self._hello = "", False
-        self.say(self.prefs.said or text, bool(self.prefs.said) or warns)
+        if self.prefs.said and (self.prefs.said != self._heard or not text):    # (what is to be said besides waits for the next time)
+            text, warns = self.prefs.said, True
+        else:
+            self._hello = "", False
+        self._heard = self.prefs.said
+        self.say(text, warns)
 
     # ---- the pages ------------------------------------------------------------------------------------------------------
     def go(self, page: str) -> None:
