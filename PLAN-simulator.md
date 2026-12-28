@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 10:29
-- **Now:** every building step and repair is done (steps 1 to 10, 7b to 7e); **THE VALIDITY GATE IS MET, every row** (the user's own 15 minutes +6.1 %, 2026-12-28); the sitting: parts 1 to 3 of 4 done, part 4 (menu, experiment, video) runs ("The sitting")
-- **Running:** nobody
-- **Waiting on the user:** 1. the word that the simulator's EXP and kills count in the other plans (PLAN-movement's M1, PLAN-utility's rule 9): recommended yes, but never for marked floors of a big map or where other players hunt 2. the sitting's part 4
+- **Updated:** 2026-12-28 10:43
+- **Now:** **THE VALIDITY GATE IS MET, every row; THE SITTING IS DONE** (2026-12-28, "The sitting"); 8b, a small repair of the app (the character saved, which side is watched), runs
+- **Running:** 8b's executor in `sim-build` since 2026-12-28
+- **Waiting on the user:** 1. the word that the simulator's EXP and kills count in the other plans (PLAN-movement's M1, PLAN-utility's rule 9): recommended yes, but never for marked floors of a big map or where other players hunt
 - **Blocked by:** nothing; step 11 (the replacement) waits until PLAN-movement's MV-5 is closed
-- **Needs:** the user at this PC once, about 45 minutes, while MV-4d computes nothing here; never the game
-- **Next:** what feels wrong in the sitting as one repair step; step 11 (Opus, high; "Session prompts") when PLAN-movement's MV-5 is closed
+- **Needs:** nothing
+- **Next:** step 11 (Opus, high; "Session prompts") when PLAN-movement's MV-5 is closed or the user says so
 - **Touches other plans:** PLAN-movement: **MENDED: its MV-4d may start and freezes sim-build 3f59cf4a** (what it may rest on: "7e"); `movement-build` 8a39f125 is merged in; `neuro/runtime/door.py` is cut out of `hunt_utility.py`; faults of the brain: "What it changes in other plans". PLAN-utility (step 7, `nav/sim.py`); `docs/game_rules.md`; the profiles' new tables
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
@@ -554,6 +554,16 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **3. The user's own 15 minutes on The Murky Swamp II: MET, the gate's last row** (`play\20261228_101102_Beeperz_10003111.jsonl`; the exam's `reports\20261228_102843_aa27883f`). 16.6 min, all of it play, no setting changed, no death: **58,474 EXP an hour, +6.1 % of 55,124** (15 % allowed; written before the play: 46,900 to 63,400).
   The user: "flawless as the rest, exactly like the game". By parts, today | K3 | CF: kills an hour of play 1,211 | 1,198 | 1,058; casts a kill 2.23 | 2.27 | 2.34; contacts a minute 3.67 | 4.38 | 2.61; hits a minute 2.23 | 3.00 | 1.82; hits a kill 0.110 | 0.150 | 0.103. EXP an hour by five minutes: 57,744, 59,592, 57,996.
   One play of 16.6 minutes: that it falls on K3 to the digit is chance.
+
+- **4. The menu, an experiment, a video: DONE.** The user: "Yes it worked well"; "Experiment is great, just one question - I changed the character (new claw, skills, ap) and ran an experiment but it was with the old values"; "Videos are working"; "This is a great state for the first version, just how to save new values for the character".
+  **Looked into:** the experiment did have the new values, as B (level 35, Dark Guardian, LUK 152, DEX 35, Claw Mastery 14; A = nothing changed): 45,871 -> 53,318 EXP an hour, +16.2 % [12.7, 19.8], casts a kill 2.34 -> 1.78, 40 runs of 300 s a side. What misled: "Watch its first run" and "film" always take A, and watching puts A's
+  settings into the menu, so the new values were gone from it. Saving is there (page Saved settings: the whole menu under a name), but was not found. Asked for by nobody, seen on the way: the profile itself changes only when the real character does (after MV-5).
+
+### 8b, the app after the sitting: RUNS since 2026-12-28 (Opus, medium)
+- **Built:** (1) a result of two settings asks which side is watched or filmed, and names it with what is changed in it; (2) watching a run of an experiment leaves the menu's own values as they were; (3) on the page Character: save this character under a name, choose a saved one, delete one (level, points, skills, gear, stars, potions;
+  not the map), the last one chosen offered again at the next start, marked as changed; the experiment's page can take a saved character as a side, on the menu's map.
+- **Gate:** (a) tests first, each failing on today's code: A or B watched and filmed are A's or B's settings to the field; the menu's values before = after; a saved character comes back equal after a restart and on another map. (b) `profiles/` unchanged after all of it. (c) every `tests/test_sim_*.py` green; no file of the engine changed
+  (`git diff 3f59cf4a -- neuro/sim` names only `app/`), so 3f59cf4a stays MV-4d's commit. (d) pictures of the changed pages, off screen.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
