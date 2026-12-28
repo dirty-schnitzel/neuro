@@ -1348,6 +1348,40 @@ def test_a_ground_shot_is_planted_when_the_hold_would_win_at_its_end():
     assert (acts[-1].what, acts[-1].casts) == ("ground_shot", 1)
 
 
+def test_a_hold_may_be_planted_by_a_ground_shot_handed_over_in_our_jump():
+    """MV-4f: the shot after a jump-shot is chosen before the landing: half of the ground shots could never be a hold."""
+    jump, thrown = {"expect": body(swing_until=10.75, air_until=10.70)}, {"expect": body(swing_until=10.75, air_until=10.30)}
+    for on_, expect, what in ((True, jump, "held_shot"), (False, jump, "ground_shot"), (True, thrown, "ground_shot")):       # (thrown: no jump of ours, whoever knows its end)
+        c, look, f = rig()
+        c.cfg.plant_air = on_
+        for t in (10.53, 10.56, 10.60):
+            s = see(look, t, [a_mob(1, 1200.0)], place="air", y=270.0, vy=300.0, **expect)
+            c.options(s)
+        acts = []
+        c.take(s, pick(c, s, "ground shot right"), acts)
+        assert (acts[-1].what, acts[-1].anchor, acts[-1].answers) == (what, "free", None) and (c.kept is not None) is (what == "held_shot")
+    c, look, f = rig(REF)                                               # one cast kills it: a tap, in the air as on the ground
+    s, acts = see(look, 10.60, [a_mob(1, 1200.0)], place="air", y=270.0, vy=300.0, **jump), []
+    c.take(s, pick(c, s, "ground shot right"), acts)
+    assert acts[-1].what == "ground_shot" and c.kept is None
+
+
+def test_a_hold_planted_in_the_air_is_taken_back_for_a_mob_that_comes_into_the_punch_zone():
+    c, look, f = rig()
+    mobs, expect = [a_mob(1, 1200.0)], body(swing_until=10.75, air_until=10.70)
+    for t in (10.53, 10.56, 10.60):
+        s = see(look, t, mobs, place="air", y=270.0, vy=300.0, expect=expect)
+    acts = []
+    c.take(s, pick(c, s, "ground shot right"), acts)
+    p = acts.pop()
+    handed(p, 10.85)
+    p.key_until = 12.0
+    s = see(look, 10.72, [*mobs, a_mob(2, 1000.0 + f["game.punch_px"] / 2)], expect=body(swing_until=12.1))
+    c.options(s)
+    c.go_on(s, acts)
+    assert [type(a) for a in acts] == [TakeBack, Walk] and acts[0].why == "a mob in the punch zone" and c.hold_planned == c.hold_done
+
+
 # ---- a cast in flight counts ---------------------------------------------------------------------------------------
 def test_a_mob_our_stars_in_flight_will_kill_is_no_target():
     c, look, f = rig(REF)                                               # one cast a kill

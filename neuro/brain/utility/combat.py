@@ -214,7 +214,8 @@ THE HOLD (B6, measurement 7: a hold starts standing, with a ground shot). At a g
 tier 2's own rule whether, as things stand, the hold would win at this cast's end (`_plant`: the hold against the
 other shots, with the target one cast further); if so the finger is PLANTED - the Motor's held shot, two casts - else
 it is a tap; a target that needs one cast only is always a tap (B6), and so is a press with a mob in the punch zone
-(the hold is not offered there, so it cannot win). While a planted key is down, each decision point chooses between
+(the hold is not offered there, so it cannot win). The press may be one handed over in the air of our own jump, for after its
+landing (config `plant_air`; looked at again like WHAT WE SEE COMING). While a planted key is down, each decision point chooses between
 "hold" - the key stays down one more cast (`Keep`) - and any other option, which lets the key go (`LetGo`); the hold
 also ends when no mob it can hit is left in the box in front, or when a mob is inside the punch zone - the key's
 next cast would punch (PLAN-utility 2b-1; 2a's live run, 30.46 s) -: it is then not offered. A mob that comes into the zone
@@ -1960,7 +1961,7 @@ class Combat(Goal):
     def _plant(self, s, o: Option) -> bool:
         """At a ground shot's press: would the hold win at this cast's end, as things stand (the module's text)?"""
         d = o.data
-        if self.hold_shot is None or s.place != "stand":
+        if self.hold_shot is None or s.place != "stand" and not (self.cfg.plant_air and s.place == "air" and s.t <= s.air_until + s.period):
             return False
         if self._left(s, d["i"], sum(1 for fl in self.flights if fl[1] == d["target"]) if self.trust else 0) < 2:
             return False                        # (B6: a hold begins at a target that needs 2 casts or more)
@@ -2085,10 +2086,10 @@ class Combat(Goal):
         elif self.cfg.answer_top and exit is not None and d["target"] in exit[1] and s.now >= s.free_at and self.st.get("answers"):
             self.last.anchor, self.last.answers, self.last.ref = "top", self.st["answers"]["top"], exit[0]
         self.kept = None
-        if self.last.answers is not None:
+        if self.last.answers is not None or what == "held_shot" and s.place == "air":
             self.kept = {"play": self.last, "t": s.t, "side": side, "target": d["target"], "data": d, "y": s.floor_y, "walk": self.walk,
                          "air": s.place == "air"}
-            self.stats[f"seen coming: {self.last.anchor}"] += 1
+            self.stats[f"seen coming: {'a hold after the landing' if self.last.answers is None else self.last.anchor}"] += 1
         self.drawn = (option.name, d["target"])
         self.hold_planned, self.hold_done = (casts, 0) if what == "held_shot" else (0, 0)
         acts.append(self.last)

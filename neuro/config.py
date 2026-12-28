@@ -570,6 +570,7 @@ class Utility:
                                     # turned answers (the style's `answers`; combat.py, WHAT WE SEE COMING; off: put off to the swing's end, chosen anew there, answered like a surprise)
     answer_top: bool = True         # THE SWITCH of MV-4f, 2: at a rope's top the first shot, at a mob in view from the rope, is timed from the exit by one of the player's own answers there
                                     # (off: answered like a surprise, from the first look at which the way can be left)
+    plant_air: bool = True          # THE SWITCH of MV-4f, 3: a hold may begin with a ground shot handed over in our jump, before it lands (off: only with one handed over standing, half of them)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
