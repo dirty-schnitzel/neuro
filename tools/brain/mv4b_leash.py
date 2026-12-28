@@ -3,9 +3,6 @@
     python tools/brain/mv4b_leash.py        prints; -> mv4b/leash.json
     python tools/brain/mv4b_leash.py fit    ... and the brain style's `combat.leash`: the last cast of every outing begun by a fall (FALL_PX and more down, or a cast in the
                                             step) in which they shot; `leash_left`: the median of the way home they still had then, s
-    python tools/brain/mv4b_leash.py sim    THE BUILT LEASH in closed loop: Beeperz on Ant Tunnel IV on the user's two platforms (tests/arena_floors.py), a throw over our floor's
-                                            right end every 60 s at home (all five of the live hunts' falls were so), another hunter's 15 kills a minute off the marks as on K4, 10 minutes x
-                                            8 seeds, the leash as built and as before; how long we were away each time, and how long the way home alone was foretold
 
 An OUTING: from the first look standing on a floor that is no home floor to the first look standing on one again (as Combat counts `off the marks`; rests and the chat cut out). `fell`: the
 step off home was no rope and no drop and landed lower, begun by a cast in the 0.8 s before it or with no jump key at all. For each: its length, the casts from its start on, s: the last one
@@ -37,53 +34,6 @@ def fit(got) -> None:
     d["fitted"]["leash"] = {"by": "tools/brain/mv4b_leash.py fit", "date": date.today().isoformat(), "on": ["K4", "A1"], "n": {"falls with a shot": len(v)}}
     p.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
     print("leash", d["combat"]["leash"], "left", d["combat"]["leash_left"], "->", p)
-
-
-def one(job) -> dict:
-    seed, own = job
-    sys.path[:0] = [str(HERE.parents[1] / "tests"), str(HERE.parents[1])]
-    from arena_floors import Floors
-    from neuro.nav.body import AIR
-
-    class World(Floors):
-        next_other, next_throw = 0.0, 30.0
-
-        def _world(self, until):
-            b = self.sim.b
-            if self.wt >= self.next_throw and b.state == "ground" and self.brain.combat.where.home(self.node):
-                f = self.body.map.floors[self.body.node]
-                self.next_throw = self.wt + 60.0
-                self.body.put(AIR, f.right + 8.0, f.y(f.right) - 12.0)
-                self.body.vx = 90.0
-            super()._world(until)
-
-        def _mobs_step(self, t, dt):            # another hunter off the marks (sim_movers.py's)
-            super()._mobs_step(t, dt)
-            if t >= self.next_other:
-                self.next_other = t + self.rng.uniform(0.5, 1.5) * 4.0
-                home, (x0, y0, x1, y1) = self.brain.combat.where.home, self.picture()[0]
-                far = [m for m in self.mobs if m["state"] == "live" and not home(m["node"]) and not (x0 <= m["x"] < x1 and y0 <= m["y"] < y1)]
-                if far:
-                    m = self.rng.choice(far)
-                    m["state"], m["died"], self.deaths_since = "dying", t, self.deaths_since + 1
-                    self._later(t + 0.6, lambda: self.mobs.remove(m))
-    f = World("recorded/Beeperz-2026-12-22", map_id=10005063, seed=seed, marks=frozenset({194, 231}), active=("Haste", "Claw Booster"), tune={"utility.leash_own": own})
-    f.run(600.0)
-    r = f.floors()
-    return {"seed": seed, "own": own, "away": r["away"], "stuck": r["stuck"], "stop": r["stop"], "down": f.let_go(), "wrong": r["wrong_n"], "kills": r["kills"], "touches": r["touches"]}
-
-
-def sim() -> None:
-    with ProcessPoolExecutor(4) as ex:
-        got = list(ex.map(one, [(s, own) for s in range(1, 9) for own in (True, False)]))
-    for own in (True, False):
-        v = [r for r in got if r["own"] == own]
-        a = [(x[1], x[3]) for r in v for x in r["away"] if x[1] is not None]
-        secs, over = np.array([x for x, _ in a]), [(x, w) for x, w in a if x > 29.2]
-        print(f"the leash {'as built (the user: 9-25 s)' if own else 'as before (36-44 s)'}: {len(a)} times off the marks, away p50 / p90 / max {np.percentile(secs, 50):.1f} / {np.percentile(secs, 90):.1f} / "
-              f"{secs.max():.1f} s; over 29.2 s {len(over)}, of them by more than the way's own seconds {sum(x - w > 29.2 for x, w in over)} {over[:6]}; stuck {sum(r['stuck'] for r in v)}, a key down at the end "
-              f"{sum(bool(r['down']) for r in v)}, stops {[r['stop'] for r in v if r['stop']]}, gone off the marks by choice {sum(r['wrong'] for r in v)}; kills {sum(r['kills'] for r in v)}, touches {sum(r['touches'] for r in v)}")
-    (L.OUT / "leash_sim.json").write_text(json.dumps(got, default=str), encoding="utf-8")
 
 
 def outings(s) -> tuple:
@@ -125,9 +75,6 @@ def outings(s) -> tuple:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["sim"]:
-        sim()
-        sys.exit()
     with ProcessPoolExecutor(2) as ex:
         got = list(ex.map(outings, ("K4", "A1")))
     for s, home, mins, out in got:

@@ -1,6 +1,6 @@
 """A small world for the mover alone (brain/utility/mover.py; PLAN-movement MV-3): the real Motor with the user's hands on a fake clock, our body by
 neuro/nav/body.py on a map's graph, its picture `late` s old, the tracker's place read off it. No brain, no mobs. The whole brain on whole maps with the
-card's lateness and our tag's holes: tests/arena_floors.py; every link of the maps: tools/nav/sim_links.py.
+card's lateness and our tag's holes: neuro/sim/look.py; every link of the maps: tools/nav/sim_links.py.
 
     w = World(graph, who="Neuralz").put(node, x);  w.go(node, x).run()      w.m the mover, w.b the body (the truth), w.log [(t, what)]
     w.sent     [(t, role, down, the body's state when the game takes it)]

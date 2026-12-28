@@ -5,9 +5,8 @@
     (c) flinch and death                          python tools/sim/s5_gate.py stars
     (d) the world's cost                          python tools/sim/s5_gate.py world [--reps 7]     ms of a core a simulated second, the keys of a run of the bot in this engine fed to the
                                                   world alone, on the performance cores -> s5/world.jsonl; at most 1.3 times step 1's
-    the speed gate                                python tools/sim/s5_gate.py speed                b_speed.py plain, both engines turn about, three times a cell -> s5/speed.jsonl
-    the rows of kills and EXP an hour             python tools/sim/s5_rows.py
-    today's rules still playable                  python tools/sim/s5_old.py"""
+    the speed gate                                python tools/sim/s5_gate.py speed                b_speed.py plain, three times a cell -> s5/speed.jsonl
+    the rows of kills and EXP an hour             python tools/sim/s5_rows.py"""
 import argparse
 import json
 import sys
@@ -28,7 +27,7 @@ def world(a) -> None:
     from neuro.sim.world import World
     SP.pin()
     for cell in a.cells or SP.CELLS:
-        r = SP.make(cell, 2001, "new")
+        r = SP.make(cell, 2001)
         r.run(300.0)
         keys, told, s = [(e["t"], e["role"], e["down"]) for e in r.sent], [row(e) for e in r.world.events if e.t <= 299.0], r.settings
         r.close()

@@ -3,7 +3,7 @@ theirs kept; its own random numbers (a stream a world). A prototype for the numb
 F:/dev/maple-corpus/work/simulator-plan/w/venv (numpy + numba only) from arrays the project's Python writes first.
 
     <project python> tools/sim/w_fast.py export                 -> w/fast_CELL.npz (map, kinds, rules, the brain's tape, the paths of nav/body.py to check against)
-    <w/venv python>  tools/sim/w_fast.py check                  the body against nav/body.py on the same keys; the world against w_world.py's numbers (rows for w_same.py table)
+    <w/venv python>  tools/sim/w_fast.py check                  the body against nav/body.py on the same keys; the world against w_world.py's numbers
     <w/venv python>  tools/sim/w_fast.py speed [--reps 7] [--pin] [--threads 4]     -> w/fast.json
 """
 import argparse
@@ -26,9 +26,10 @@ INF = math.inf
 # ---------------------------------------------------------------------------------------------------- the project's side
 def export():
     sys.path[:0] = [str(ROOT / "tools" / "sim")]
-    from w_speed import setup
-    from w_world import Body, KeyLog, STAND
+    from b_speed import CELLS as WHO
+    from w_world import Body, KeyLog, STAND, Setup
     import random
+    setup = lambda cell: Setup(WHO[cell][0], WHO[cell][1]["map_id"], WHO[cell][1].get("active", ()))                       # noqa: E731
     for cell in CELLS:
         s = setup(cell)
         m, c, g = s.map, s.map.cfg, s.map

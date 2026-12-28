@@ -4,7 +4,7 @@
     python tools/sim/s7e_runs.py hunt NAME [--seeds 1-24]                                       a hunt of data/hunts.json, as long as it was, its own bot (exam.tree_of) -> s7e/runs/NAME_new_SEED.pkl.z
     python tools/sim/s7e_runs.py table | live NAME                                              before / after, paired by seed; that hunt's runs, to be held beside what was read of the live one
     python tools/sim/s7e_runs.py exam ARGS                                                      `neuro sim exam ARGS` with --workers processes
-VARIANTS  new: the engine as it is; turn: with the old rule of a turn (at the key; of two in the air the one pressed last); before: the engine, the bot's look and the characters of 78de72ba, in BEFORE (a copy made with
+VARIANTS  new: the engine as it is; before: the engine, the bot's look and the characters of 78de72ba, in BEFORE (a copy made with
           `git archive`, and assets/mcw): both have the same brain
 --workers 14: more than the four of `neuro sim`'s own commands (PLAN-simulator, "Speed first"); a live hunt really on - its files growing - makes them wait.
 
@@ -75,15 +75,6 @@ def figures(d: dict) -> dict:
 
 
 # ---- the cells --------------------------------------------------------------------------------------------------------------
-def old_turn(self, t):
-    if self._t >= self.swing_until:
-        right, left = "right" in self.down, "left" in self.down
-        if right != left:
-            self.facing = 1 if right else -1
-        elif right and self.body.mode == 1:             # (body.AIR)
-            self.facing = 1 if self._walk_last == "right" else -1
-
-
 def work() -> None:
     from neuro.nav.body import AIR
     from neuro.sim import world as W
@@ -93,8 +84,7 @@ def work() -> None:
     for line in sys.stdin:
         j = json.loads(line)
         if j["variant"] == "turn":
-            assert hasattr(W.World, "_face")
-            W.World._face = old_turn
+            sys.exit("turn: the old rule went with the old simulator (git, until 2026-12-28)")
         r = Run(Settings.from_dict(j["settings"])).run()
         d = {"events": [(e.what, *e) for e in r.world.events], "seconds": r.seconds, "log": "\n".join(x for _, x in r.lines + r.events_log), "exp": r.exp_steps, "died": r.died, "late": r.late_stop,
              "wrong": sum(1 for c in r.casts if c["belief"] != c["facing"])}

@@ -1,5 +1,5 @@
-"""W: A WORLD ON ITS OWN (the simulator's plan): the rules of tests/arena_floors.py's `Floors`, every number kept, with no brain, Motor, tracker, card delay or report in it.
-A prototype to measure speed and sameness with (w_same.py, w_speed.py), not the engine. Nothing here imports tests/ or neuro/brain.
+"""W: A WORLD ON ITS OWN (the simulator's plan): the rules of the simulator of before (tests/arena_floors.py, git until 2026-12-28), every number kept, with no brain, Motor, tracker, card delay or report in it.
+A prototype to measure speed and sameness with (its programs: git until then), not the engine. Nothing here imports tests/ or neuro/brain.
 
     s = Setup("Neuralz", 10001011)                          the character's facts and the map, read once (~1 s)
     w = World(s, None, cap=13, step=1/60);  w.reset(seed)   (World("Neuralz", 10001011, cap=13) makes its own Setup)
