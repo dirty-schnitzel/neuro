@@ -15,6 +15,7 @@ from neuro.sim.settings import Character, Factors, Mobs, Settings
 from neuro.sim.sheet import Refused, Sheet, changed
 from neuro.sim.world import World
 
+OLD = "recorded/Beeperz-2026-12-27"          # what is worked out by hand or read off his window here: he with Steel Titans, frozen (profiles/Beeperz.toml goes on with him)
 REPO = Path(__file__).resolve().parents[1]
 sys.path.append(str(REPO / "tools" / "sim"))
 
@@ -72,7 +73,7 @@ def test_hp_and_mp_at_the_five_recorded_levels(b):
 
 # ---- the formulas, by hand --------------------------------------------------------------------------------------------------
 def test_the_stats_window_of_beeperz_is_the_one_the_user_reads():
-    s = Sheet("Beeperz").stats
+    s = Sheet(OLD).stats
     assert (s.str, s.dex, s.int, s.luk) == (4, 30 + 2, 4, 152 + 9) and (s.critical, s.critical_x) == (pytest.approx(0.07), 1.2)
 
 
@@ -86,7 +87,7 @@ def test_a_star_by_hand():
 
         def random(self):
             return 0.999
-    s, r = Sheet("Beeperz"), Least()
+    s, r = Sheet(OLD), Least()
     assert s.blows(BUBBLING, s.stars[0], r) == ((R.whole(39 * 3.795 / 1.2), False),) * 2 == ((123, False),) * 2
     r.end = 1.0
     assert s.blows(BUBBLING, s.stars[0], r)[0] == (R.whole(39 * 6.41 / 1.2), False) == (208, False)
@@ -134,7 +135,7 @@ def test_a_level_gap_weakens_us():
 
 def test_what_a_touch_takes_by_hand():
     """Beeperz at 34 (110 defence) by a Bubbling (61): raw 73.2 .. 85.4, x (1 - 110 / (410 + 2 raw)) - (4.4 + 3.4)."""
-    s = Sheet("Beeperz")
+    s = Sheet(OLD)
     q = s.against(BUBBLING)
     assert s.stats.defence == 110 and [R.touch_damage(q.attack, 110, 34, u) for u in (0.0, 1.0)] == [50, 61]
     assert R.touch_damage(1, 500, 34, 0.5) == 1                                                                       # never nothing
@@ -175,28 +176,28 @@ def moved(who: str, changes: dict) -> set:
 
 
 @pytest.mark.parametrize("who, changes, moves", [
-    ("Beeperz", {}, set()),
-    ("Beeperz", {"points": {"str": 4, "dex": 30, "int": 4, "luk": 182}}, {"hit", "avoid", "accuracy"}),
-    ("Beeperz", {"weapon": "Meba"}, {"hit", "attack", "swing"}),                                                     # 19 attack, a tier faster
-    ("Beeperz", {"gear": {"weapon": {"incWAT": 20}}}, {"hit", "attack"}),                                            # his own claw, scrolled
-    ("Beeperz", {"stars": ["Subi Throwing Stars"]}, {"hit", "attack"}),
-    ("Beeperz", {"level": 35}, {"hit", "avoid", "accuracy", "level", "hp", "mp"}),
-    ("Beeperz", {"level": 30}, {"hit", "avoid", "accuracy", "level", "hp", "mp"}),
-    ("Beeperz", {"skills": {"Lucky Seven": 10}}, {"hit", "cost"}),
-    ("Beeperz", {"skills": {"Claw Mastery": 20}}, {"hit"}),
-    ("Beeperz", {"skills": {"Critical Throw": 30}}, {"hit", "critical"}),
-    ("Beeperz", {"skills": {"Keen Eyes": 1}}, {"reach"}),
-    ("Beeperz", {"skills": {"Nimble Body": 3}}, {"avoid", "accuracy"}),
-    ("Beeperz", {"potions": {"hp": "White Potion"}}, {"potions"}),
-    ("Beeperz", {"gear": {"worn": ["Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots"]}}, {"hit", "avoid", "critical", "defence"}),                   # no Steel Sylvia
-    ("Beeperz", {"gear": {"worn": ["Dark Guise", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]}}, {"hit", "defence", "hp"}),                                   # no Dark Nightshift (1 LUK: no whole point of avoid)
+    (OLD, {}, set()),
+    (OLD, {"points": {"str": 4, "dex": 30, "int": 4, "luk": 182}}, {"hit", "avoid", "accuracy"}),
+    (OLD, {"weapon": "Meba"}, {"hit", "attack", "swing"}),                                                     # 19 attack, a tier faster
+    (OLD, {"gear": {"weapon": {"incWAT": 20}}}, {"hit", "attack"}),                                            # his own claw, scrolled
+    (OLD, {"stars": ["Subi Throwing Stars"]}, {"hit", "attack"}),
+    (OLD, {"level": 35}, {"hit", "avoid", "accuracy", "level", "hp", "mp"}),
+    (OLD, {"level": 30}, {"hit", "avoid", "accuracy", "level", "hp", "mp"}),
+    (OLD, {"skills": {"Lucky Seven": 10}}, {"hit", "cost"}),
+    (OLD, {"skills": {"Claw Mastery": 20}}, {"hit"}),
+    (OLD, {"skills": {"Critical Throw": 30}}, {"hit", "critical"}),
+    (OLD, {"skills": {"Keen Eyes": 1}}, {"reach"}),
+    (OLD, {"skills": {"Nimble Body": 3}}, {"avoid", "accuracy"}),
+    (OLD, {"potions": {"hp": "White Potion"}}, {"potions"}),
+    (OLD, {"gear": {"worn": ["Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots"]}}, {"hit", "avoid", "critical", "defence"}),                   # no Steel Sylvia
+    (OLD, {"gear": {"worn": ["Dark Guise", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]}}, {"hit", "defence", "hp"}),                                   # no Dark Nightshift (1 LUK: no whole point of avoid)
 ])
 def test_a_change_moves_what_it_should_and_nothing_else(who, changes, moves):
     assert moved(who, changes) == moves
 
 
 def test_which_way_a_change_moves_it():
-    q = lambda **c: about(Sheet("Beeperz", c))                                                                       # noqa: E731
+    q = lambda **c: about(Sheet(OLD, c))                                                                       # noqa: E731
     now = q()
     more = q(points={"str": 4, "dex": 30, "int": 4, "luk": 182})
     assert more["hit"] > now["hit"] and more["avoid"] < now["avoid"]
@@ -209,7 +210,7 @@ def test_which_way_a_change_moves_it():
 
 def test_another_claw_does_not_keep_the_scrolls_of_the_one_before():
     import dataclasses
-    p = dataclasses.replace(profile.load("Beeperz"), weapon_changed=(("incWAT", 20),))
+    p = dataclasses.replace(profile.load(OLD), weapon_changed=(("incWAT", 20),))
     assert changed(p, {"weapon": "Meba"}).weapon_changed == () and changed(p, {"level": 40}).weapon_changed == (("incWAT", 20),)
     assert changed(p, {"weapon": "Meba", "gear": {"weapon": {"incWAT": 23}}}).weapon_changed == (("incWAT", 23),)
 
@@ -289,7 +290,7 @@ def still(w, dx=150.0):
 
 
 def test_a_mob_has_its_kinds_hp_and_a_world_is_the_sheets():
-    w = world("Beeperz", LINE1, mobs=Mobs(Factors(hp=1.5)))
+    w = world(OLD, LINE1, mobs=Mobs(Factors(hp=1.5)))
     assert {(m.kind.id, m.hp) for m in w.mobs.values()} == {(BUBBLING, round(259 * 1.5))}
     u = w.us()
     assert (u.hp_max, u.mp_max, u.potions) == (1232, 1021, {"hp": 200, "mp": 200, "mp:2": 200})
@@ -332,11 +333,11 @@ def test_a_punch_is_the_claws_alone():
     assert seen / calculated == pytest.approx(1.0, abs=0.03)
     more = Sheet("recorded/JenkinsJob2-2026-12-12", {"stars": ["Wolbi Throwing Stars"]})
     assert more.punch(KINDS["Stump"], random.Random(5)) == s.punch(KINDS["Stump"], random.Random(5))                         # (the stars worn change nothing)
-    assert max(n for n, _ in (Sheet("Beeperz").punch(KINDS["Stump"], r) for _ in range(500))) > 15
+    assert max(n for n, _ in (Sheet(OLD).punch(KINDS["Stump"], r) for _ in range(500))) > 15
 
 
 def test_the_picture_has_the_numbers_and_the_criticals():
-    w = world("Beeperz", LINE1, seed=3)
+    w = world(OLD, LINE1, seed=3)
     m = still(w)
     seen = set()
     for k in range(60):
@@ -352,7 +353,7 @@ def test_the_picture_has_the_numbers_and_the_criticals():
 
 
 def test_the_stacks_of_stars_are_thrown_in_their_order():
-    w = world("Beeperz", LINE1, {"stars": [["Subi Throwing Stars", 6], ["Ilbi Throwing Stars", 4], "Wolbi Throwing Stars"], "skills": {"Claw Mastery": 0}}, fill=0)
+    w = world(OLD, LINE1, {"stars": [["Subi Throwing Stars", 6], ["Ilbi Throwing Stars", 4], "Wolbi Throwing Stars"], "skills": {"Claw Mastery": 0}}, fill=0)
     for k in range(8):
         w.key(1.0 + k, "attack", True), w.key(1.05 + k, "attack", False)
     w.run(12.0)

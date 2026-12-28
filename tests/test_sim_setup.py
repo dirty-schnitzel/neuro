@@ -206,7 +206,7 @@ def test_another_map_takes_its_own_numbers_along_and_another_character_his():
     assert q.choose_map(ANT4) is None
     assert (q.s.fill, q.s.start, q.s.mobs.kinds, q.s.mobs.every.speed, q.options) == (None, None, {}, 2.0, {"buffs": True})
     q.level().type("20")
-    assert q.choose_character("Beeperz") is None and q.s.character.changes == {} and q.level().shown() == "34"
+    assert q.choose_character("Beeperz") is None and q.s.character.changes == {} and q.level().shown() == str(q.sheet.stats.level) != "20"
     n = q.n
     assert "only star throwers" in q.choose_character("JenkinsJob") and q.s.character.profile == "Beeperz" and q.n == n
     with pytest.raises(Refused, match="star throwers"):

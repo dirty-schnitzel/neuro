@@ -173,7 +173,7 @@ def test_what_another_item_covers_is_not_drawn():
 
 
 def test_a_recorded_characters_look_is_the_characters_and_an_unknown_one_is_refused():
-    assert look_of("recorded/Beeperz-2026-12-22") == look_of("Beeperz") and not look_of("Beeperz")["not shown"]
+    assert look_of("recorded/Beeperz-2026-12-22") == look_of("recorded/Beeperz-2026-12-27") and not look_of("Beeperz")["not shown"]
     with pytest.raises(LookupError, match="no .look."):
         look_of("recorded/Beeperz-2026-11-26")
 
@@ -585,7 +585,7 @@ def test_what_is_not_the_real_games_stands_on_the_picture():
 
 def test_the_status_line_shows_hp_mp_exp_and_the_buffs():
     from neuro.sim.draw.paint import Panel, lines
-    w = world()
+    w = world(profile="recorded/Beeperz-2026-12-27")
     s = Show(w)
     s.key(0.2, "buff:Haste", True)
     s.run(1.0)
