@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 14:23
-- **Now:** step 11 STOPPED at its gate (b), before the deletion: on the new engine two gates of other plans change their answer ("Step 11"); everything else of it is built on `sim-replace` (4b66fb07)
-- **Running:** step 11's executor in `.claude/worktrees/sim-replace`, tracing four open points (no deletion) since 2026-12-28 14:25
+- **Updated:** 2026-12-28 14:49
+- **Now:** step 11 STOPPED at its gate (b), before the deletion: on the new engine two gates of other plans change their answer ("Step 11"); everything else of it is built on `sim-replace` (6886051a), its four open points are traced
+- **Running:** nobody
 - **Waiting on the user:** 1. the 106 hunts (PLAN-movement): Neuralz and JenkinsJob2 off Ant Tunnel IV, and the bot's hang under a rope's top mended there (both advised) 2. Combat's one-floor rows (PLAN-utility): a mob a flying star will kill counts as a mob, the new references recorded (advised)
 - **Blocked by:** nothing
 - **Needs:** nothing
@@ -580,6 +580,13 @@ The manager decides here by "The manager's authority"; the user can reverse any 
   Without those two characters there 3 / 3 / 3 misses of 54 are left, all of them the hang. Combat's one floor, touches a kill: 0.586 / 0.161 / 0.148 | 0.519 / 0.043 / 0.057; casts at nothing 0.026 / 0.035 / 0.042 | 0.044 / 0.108 / 0.105 (0.1045 allowed).
 - **Met:** the speed (HHG2 24.1 -> 21.2 s, Line 1 25.8 -> 21.0, Ant Tunnel IV 35.7 -> 24.1); the new engine unchanged on 36 runs, to be shown again after the deletion.
 - **Not accepted by the manager:** a test's seed changed because two readers of a hunt part by more than the limit on 6 of 8 seeds. Sent back, with the waits beside a mob (up to 4.0 s), four `stuck` runs on one floor, and the hang's shortest reproduction for PLAN-movement.
+
+- **The four points, traced 2026-12-28** (`docs/plans/simulator/step-11-four-points.md`; the manager ran the four changed test files: green):
+  (1) both readers of a hunt had a fault, both mended, each with a test: `sim_exam.py` dropped about half of the stands of exactly 0.15 s; `measures.py` took a floor of two graph nodes for two floors. Seed 3 is back, the test holds on seeds 1 to 8 and the Swamp.
+  **The Swamp's floor figures read before this are too high, live and simulated alike:** live 20 min / 52 min, floor changes a minute 5.47 / 5.18 (were 6.83 / 7.15), kills a visit 5.77 / 6.83 (3.76 / 3.94); simulated with today's brain 5.5 [4.9-6.2] and 5.59 [4.6-7.6]: they agree still. EXP, kills, hits and casts are not touched. `sim-build` has the old reading until step 11 is in.
+  (2) The waits beside a mob are the bot's rules (`combat.py`): no second step away without a cast between, and a wait costs nothing in its sums though a touch is coming: for PLAN-utility. (3) `stuck` on one floor comes from the one-floor definition, which has no mover: 0 in 76 runs with it; the row is not read there.
+  (4) The rope-top hang, for PLAN-movement: he hangs up to 2.5 px under the floor, the tracker calls 3 px "standing" (`config.py:255`), the mover taps a walk key and nothing moves; with a goal 11 to 45 px away it never ends. Its test is in `test_utility_mover.py`, expected to fail. Without the gate's taking the floor away it was not seen in 26.7
+  simulated hours (under about 0.11 an hour).
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
