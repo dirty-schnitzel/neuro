@@ -3,18 +3,20 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 23:10
-- **Now:** MV-4e, MV-4f, the facing fix, pull request 4 and the overlay are in (bace2dca); the user starts MV-5's live runs before the check and MV-5's preparation are done (their word, 2026-12-28)
+- **Updated:** 2026-12-28 23:32
+- **Now:** all merged (bace2dca). Before MV-5: the slow shots and the choice of paths (the user: "the main issue"), by this session and "Murky swamp bot likeness simulations"
 - **Running:** nobody of this plan (a live hunt of the user's since 23:06)
-- **Waiting on the user:** 1. MV-5 with which claw: the one worn on 28 December's 22:40 hunt (then their own play is recorded anew, before or after) or Steel Titans 2. the live runs 3. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own
+- **Waiting on the user:** 1. MV-5 made smaller ("MV-5, proposed again"): yes or no 2. the fourteen clips, `...\movement-plan\mv3\clips\`, before MV-5's own
 - **Blocked by:** nothing
 - **Needs:** MV-4f, the check: no game. The eye test: the user at the simulator, 20 minutes. MV-5: the card, Beeperz, the user, 95 to 125 minutes
-- **Next:** the suite again on bace2dca and the check (Opus, medium), then MV-5's preparation and reading (Opus, high), each when no hunt runs; "Session prompts"
+- **Next:** the path's test in the simulator (`swamp-path.md`), when no hunt is on; the suite on bace2dca; what follows from both; the check; MV-5; "Session prompts"
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, being mended); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force
+- **THE USER'S OWN TEST OF THE MERGED BOT (2026-12-28, live, "extensively manually"):** "The gameplay itself is great and very very believable"; "platform mode is unreliable to grade on in Ant Tunnel, too much variance between spawns due to other players, I tested platform mode and it works spotlessly"; "The main issue with the current behavior is that it's a little slow on the shots and no chosing the best paths, that is what is causing most of the gap in exp vs my gameplay. I am working on it with you and another session". So platform mode is not graded on Ant Tunnel IV any more, and shots and paths come before MV-5.
+- **MV-5 is played with the OLD claw, Steel Titans (the user, 2026-12-28: "old claw, didn't add luk, didnt spend skill points"):** 44,100 stands, the user's recordings K3, CF and K4 serve, nothing new is recorded. The Dark Guardian comes after MV-5. `profiles/Beeperz.toml` stays.
 - **THE MERGE AND THE START OF MV-5 (the user, 2026-12-28 about 23:00: "finish the merge now, I will start mv-5 and cancel it if something big happened, I think it's due to the machine being loaded").** `movement-build` = bace2dca holds MV-4f, `facing-fix`, pull request 4 and `dashboard-build` (step 5's overlay). Before it four simulated hunts were the same to the digest with and without the last two. **NOT done: the whole suite on it** (stopped at 65 to 88 % for the user's hunt; seen failing: four of `test_card_limit.py`, one of `test_dash_play.py`, more not named, all beside a live hunt), **the check before MV-5** (the 106 hunts, f's exam, the open loop) **and MV-5's preparation** (the reader, the forecast). If the check turns something off, the live hour was not on the final code.
 - **MV-4f is CLOSED on its gates (2026-12-28; `docs/plans/movement/step-MV-4f.md`): what we see coming is answered on time.** Switches, config `Utility`: `answer_turn`, `answer_top`, `plant_air`, all on. Whether the game takes a turn key right at the swing's end only a live run shows.
 - **We face the arrow that is down ALONE (2026-12-28, `neuro/facing.py`, 38943932; `docs/game_rules.md` A5, measured on 20 recordings; asked for by the user):** the tracker, the Motor, the events and the simulated look use the one rule. Looks moving against the believed facing 199 -> 0 in 63 hunts; 41 of 8,214 casts had been judged on the wrong side; the simulator, 40 pairs: Line 1 EXP +2.6 % (+-1.5), the Swamp within chance, hits the same. Not mended: a backward shot in about 5 % lets the away key go too late and flies the wrong way; a cast the game never took still holds the believed facing.
@@ -438,6 +440,9 @@ Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4e.md` (26
 Filed 2026-12-28: moved word for word to `docs/plans/movement/step-MV-4f.md` (32 lines, sha256 6b337f159a0e).
 
 **CLOSED 2026-12-28, every gate row MET, all three parts on.** Seeds 81-120 against d93c0974: after a turn p50 0.42 -> 0.24 s (0.30 asked), at a rope's top 0.56 -> 0.41 (0.45), never faster than the user; stops of 0.3 s or more on the Swamp -34 % (+-6); EXP +2.0 % (+-2.1) there, +2.9 % (+-2.0) on Line 1; hits a kill not worse. The brain's p50 in the closed loop, nine alternated hunts on a quiet PC (the manager): no slower (Line 1 -0.00, the Swamp -0.00 ms); the gate's own runs had shown +0.14 on Line 1, the PC's load.
+
+## MV-5, proposed again (the manager, 2026-12-28; NOT decided)
+The user: "why do we need these big recordings, can't you run it from the simulator?" Mostly yes. **EXP: the simulator,** 40 seeds of 60 minutes on the Swamp, against 44,100: it foretold two live Swamp hunts within 4 % (15 allowed) and its EXP counts since 2026-12-28. **Live, 20 minutes on the Swamp, recorded (about 12 GB), in place of 60 + 30:** what the simulator cannot show - that the game takes the new keys, faults of the eyes, the human test's measures on real play - and the clips. **The clips:** 14, the Swamp alone, 7 and 7, failed at 11 or more of 14 named right (the one-map limit of today's rule); none of Ant Tunnel IV. Ant Tunnel IV: no run, platform mode taken on the user's word above.
 
 ## The check before MV-5 (after MV-4e and MV-4f)
 | What | Gate |
