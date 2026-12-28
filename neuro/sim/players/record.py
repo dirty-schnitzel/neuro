@@ -63,6 +63,7 @@ class Record:
         self.where_s: Counter = Counter()       # seconds by what the goal was doing
         self.lone: list = []                    # seconds standing with nothing done, a stretch each
         self._early, self._ups, self._numbers = [], [], {}
+        self._tapped = 1, -math.inf
         self._belief, self._jump_what, self._ap, self._was, self._acts, self._landed = 1, None, None, None, {}, -math.inf
 
     def of(self, player) -> None:
@@ -80,8 +81,11 @@ class Record:
         self.sent.append(rec)
         if role in SIDES:
             if down:
+                self._tapped = self._belief, w.swing_until
                 self._belief = SIDES[role]
             else:
+                if t < self._tapped[1] and self._belief == SIDES[role]:
+                    self._belief = self._tapped[0]              # (pressed and let go inside one swing: it turned nobody, docs/game_rules.md A5)
                 self._ups.append(rec)
         if down and role in ("jump", "attack"):
             free = w.free()

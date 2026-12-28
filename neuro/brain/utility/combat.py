@@ -188,13 +188,24 @@ Tier 2 (tiers.choose) picks at a DECISION POINT: `lead_s` (0.2 s) before the bod
 handed to the Motor with the anchor "free" and a run keeps the swing + the player's gap on any character (PLAN-motor
 E4, E7) - and on every tick while the body is free. NOTHING IS RE-PLANNED IN THE AIR OR IN A SWING: before that
 moment no decision is made (the legs are held; potions still fire beside it). A shot that must turn while a swing
-runs waits for the swing's end: the game drops a direction key tapped inside a swing - so does an approach's walk
+runs waits for the swing's end (or is timed from it: WHAT WE SEE COMING): the game drops a direction key tapped inside a swing - so does an approach's walk
 key (not first pressed inside a swing) and the turn tap of a doubted facing. Before a shot to the other side the
 walk key that is down is let go first: never both walk keys down at a chord. A BACKWARD shot lets a walk key toward
 its mob go first; the one away from it (walking away) is the gesture's own - it lets it go -, and after it no walk
 key is ours and we face its side (the Motor's planned keys: its side's key pressed in the air). The side we face is
 the Situation's: with the Motor, the side its PLANNED walk keys give (the keys sent lag a gesture just handed over by
 a tick or two).
+
+WHAT WE SEE COMING (PLAN-movement MV-4f; `answers` in the style: the user's own, 0.02-0.6 s from the moment to the attack
+key). A shot whose moment is known before it comes is timed from that moment by one of the user's own answers (the Motor's
+anchor "answer": none of its keys before the moment, an answer too fast for the gesture or for what we have seen drawn again),
+not by the reaction a surprise gets:
+  A TURN IN THE SWING (config `answer_turn`)   a shot that must turn, chosen before the body is free, is handed over then; the
+      moment is the body's free one, and its turn tap walks us whole from there on (the forecasts: `cap`). A backward shot turns
+      in the air: as ever
+  and THE CHOICE IS MADE AGAIN (`_recheck`; an intent `TakeBack`) when, before its first key is out, a mob has hit us - thrown up
+  with no jump of ours, or our HP fell -, or by our fall as it is now we shall not be down when its jump or attack key is due, or the mob it is for is gone, dying, behind us or out of the star's band - or, for a
+  shot from the ground, a mob is in the punch zone. The new one is chosen on the next look.
 
 THE HOLD (B6, measurement 7: a hold starts standing, with a ground shot). At a ground shot's press the brain asks
 tier 2's own rule whether, as things stand, the hold would win at this cast's end (`_plant`: the hold against the
@@ -293,7 +304,7 @@ from . import value
 from .situation import OUT, band_depths, walk_on
 from .idle import Idle
 from .mover import EXIT_PX, Mover, walked
-from .tiers import Go, Goal, Halt, Keep, LetGo, Option, Play, Walk, choose
+from .tiers import Go, Goal, Halt, Keep, LetGo, Option, Play, TakeBack, Walk, choose
 from .where import Counted
 
 INF = float("inf")
@@ -304,6 +315,7 @@ OFFS = 40                       # of a pool's offsets, at most: evenly by their 
 SLIDE = 5.0                     # px/s: how finely the speed we slide away with is told apart (half a px at the take-off)
 TAPS = 7                        # of the hands' turn taps, and of their moving jumps: evenly by their lead
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
+AT_FLOOR_PX = 10.0              # in the air this near a floor's line: at it
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
 FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (config Events.flight has the weapon's)
 
@@ -476,9 +488,11 @@ class Combat(Goal):
         self._taps: dict = {}
         self._leaps: dict = {}
         self._aimed = (None, None, {})          # (the Situation, its turn tap, `aims` of it)
+        self.kept: dict | None = None           # the shot handed over ahead of its moment, no key of it out yet (WHAT WE SEE COMING)
         self.step = None                        # the step away or the crossing under way (`_step_over`)
         self.stepped = False                    # one was made and no cast has begun since
         self.safe, self.hp_was = -INF, None     # nothing touches us until then (THE SAFE TIME); the HP read last
+        self.hurt_t = -INF                      # the last touch our HP told of
         self.shoot = None                       # the shooting distance drawn for the next approach, units of the reach
         self.flights: list = []                 # our stars in flight: [counted until, its mob, the meter at the cast]
         self.waiting: list = []                 # the casts whose MP step is awaited: [when, until, a mob in the punch zone since, thrown in a jump]
@@ -524,6 +538,11 @@ class Combat(Goal):
         self.step_px = self._draw_step()        # the next step away, px
         self.step_u = self._draw_u()            # ... and which of the backing-offs that fit it is
 
+    @property
+    def turns_timed(self) -> bool:
+        """Is a shot that turns, chosen before the body is free, timed from that moment (WHAT WE SEE COMING)?"""
+        return self.cfg.answer_turn and bool((self.st.get("answers") or {}).get("turn"))
+
     def _draw_step(self) -> float:
         px = self.st["step_px"]
         return px[self.hz.rng.randrange(len(px))] if self.hz.jitter > 0 else px[len(px) // 2]
@@ -539,6 +558,7 @@ class Combat(Goal):
         self.late, self.unproved = [], []
         self.hold_planned = self.hold_done = 0
         self.step, self.stepped, self.safe, self.hp_was = None, False, -INF, None
+        self.kept = None
         self.came = self.out = None
         self.way = self.trip = self.pick = self.early = None
         self.asked, self.next, self.loose = (-INF, None), (-INF, None, 0, None), False
@@ -590,6 +610,8 @@ class Combat(Goal):
             fall, self.hp_was = 0 if self.hp_was is None else self.hp_was - s.hp, s.hp
             if fall > 0 and c.safe_time and fall not in self.buff_hp:
                 self.safe, self.stepped = s.t - c.hurt_seen_s + c.safe_s, False
+            if fall > 0 and fall not in self.buff_hp:
+                self.hurt_t = s.t - c.hurt_seen_s
         if s.casts:
             self.stepped = False                # a cast since the step away: the next one is open
             if self.where is not None:
@@ -776,7 +798,7 @@ class Combat(Goal):
         taps, v = g["turn"]["jump"], f.walk_speed or 0.0
         if not s.turn or not taps or not v:
             return None
-        cap = g["stand"] if s.now < s.free_at else INF        # handed over before the body is free: no push before that
+        cap = g["stand"] if s.now < s.free_at and not self.turns_timed else INF     # handed over before the body is free: no push before that
         # our speed toward the side at the tap's down: a walk key AWAY from it that is down is let go first, and the tap
         # goes down the hands' reaction later - the walk drag slows the slide until then (the user's own turn, the key
         # let go at the tap: the kick cancels what is left); else from rest - standing free, or stopped by the swing or
@@ -834,7 +856,7 @@ class Combat(Goal):
         f = s.f
         if not self.cfg.hop_real or s.walk == side or not f.walk_speed or not f.walk_force or not g["lead"]:
             return None
-        cap = g["stand"] if s.now < s.free_at else INF
+        cap = g["stand"] if s.now < s.free_at and not (self.turns_timed and side == s.turn) else INF
         key = ("go", g["lead"], f.walk_speed, f.walk_force, f.drag, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), self._slide(s, side, g))
         got = self._taps.get(key)
         if got is None:
@@ -1735,7 +1757,8 @@ class Combat(Goal):
 
     def go_on(self, s, acts: list) -> None:
         """One look of the way under way, our tag seen or not (the mover knows for how long our place is good without it)."""
-        if self._planted(s) and self.hold_planned > self.hold_done and s.seen and self._punches(s, self.last.side):
+        self._recheck(s, acts)
+        if self.kept is None and self._planted(s) and self.hold_planned > self.hold_done and s.seen and self._punches(s, self.last.side):
             self._let_go(s, acts)               # (a mob in the punch zone before the held key's next cast)
             self.stats["hold: let go, a mob in the punch zone"] += 1
         self._walk_on(s, acts)
@@ -1751,6 +1774,46 @@ class Combat(Goal):
             return
         self.walk = 0                           # the walk key is the way's from here on
         acts.append(Go(self.way, s, self.name))
+
+    def _recheck(self, s, acts: list) -> None:
+        """The shot handed over ahead of its moment: is it still right (the module's text, WHAT WE SEE COMING)? If not it is taken back."""
+        k = self.kept
+        if k is None or k["play"].handle is None:
+            return
+        p = k["play"]
+        if getattr(p.handle, "refused", False) or p.first is None or s.now + s.period >= p.first:
+            self.kept = None                    # (its first key goes down before our next look could stop it)
+            return
+        why = "a hit or a later landing" if getattr(p.handle, "cancelled", False) else self._changed(s, k)
+        if why is None:
+            return
+        self.kept, self.again_t, self.walk = None, -INF, k["walk"]
+        self.hold_planned = self.hold_done
+        acts += [TakeBack(p, why, self.name), Walk(self.walk, self.name)]
+        self.stats[f"chosen again: {why}"] += 1
+
+    def _changed(self, s, k: dict) -> str | None:
+        """What has changed since that shot was chosen, or None."""
+        if self.hurt_t > k["t"]:
+            return "a hit"
+        if s.seen and s.place == "air" and not k["air"]:
+            return "a hit"
+        if s.seen and s.floor_y is not None and not (abs(s.y - k["y"]) <= AT_FLOOR_PX < s.floor_y - k["y"]):
+            k["y"] = s.floor_y                  # (the floor under us now - but told a px through the one we land on, the next one down is not it)
+        if s.seen and s.place == "air" and s.f.gravity:         # (thrown in our jump, or its landing lies lower than it was foretold)
+            g, h = s.f.gravity, max(0.0, k["y"] - s.y)
+            if s.t + (math.sqrt(s.vy * s.vy + 2 * g * h) - s.vy) / g > k["play"].act:
+                return "a hit or a later landing"
+        i = next((i for i, m in enumerate(s.mob_id) if int(m) == k["target"]), None)
+        if i is None or not s.mob_live[i]:
+            return "its mob is gone"
+        if not s.seen or not s.mob_seen[i]:
+            return None                         # (one look without it, or without us, says nothing)
+        d = k["data"]
+        if not d["shot"].jump and self._punches(s, k["side"], d["x"]):
+            return "a mob in the punch zone"
+        ups = [0.0] if not d["shot"].jump else [s.f.rise(o) for o in (*d["off"], sum(d["off"]) / 2)] if d["off"] else [s.rise]
+        return None if any(i in s.in_band(d["x"], k["y"] - up, k["side"]) for up in ups) else "its mob is out of reach"
 
     def _walk_on(self, s, acts: list) -> None:
         """The walk goes on through the last kill (the module's text): the walk key to the next place goes down now."""
@@ -1979,7 +2042,8 @@ class Combat(Goal):
                 self.hold_planned = self.hold_done + 1
                 acts.append(Keep(self.last, 1, self.name))
             return
-        if d["turn"] and not shot.back and s.t < s.swing_until:     # a turn tapped inside a swing is dropped by
+        early = self.turns_timed and d["turn"] and not shot.back and s.now < s.free_at
+        if d["turn"] and not shot.back and s.t < s.swing_until and not early:     # a turn tapped inside a swing is dropped by
             self._let_go(s, acts)                                   # the game: at its end (a backward shot turns in
             self.again_t = s.swing_until                            # the air, after its jump key)
             return
@@ -1995,6 +2059,13 @@ class Combat(Goal):
             what, casts = "held_shot", 2
         self.last = Play(what, side, shot.moving, "free" if s.now < s.free_at else None, casts, self.name, off=d["off"],
                          lead=d["lead"], gap=d.get("gap"))
+        if early:
+            self.last.anchor, self.last.answers = "turn", self.st["answers"]["turn"]
+        self.kept = None
+        if self.last.answers is not None:
+            self.kept = {"play": self.last, "t": s.t, "side": side, "target": d["target"], "data": d, "y": s.floor_y, "walk": self.walk,
+                         "air": s.place == "air"}
+            self.stats[f"seen coming: {self.last.anchor}"] += 1
         self.drawn = (option.name, d["target"])
         self.hold_planned, self.hold_done = (casts, 0) if what == "held_shot" else (0, 0)
         acts.append(self.last)

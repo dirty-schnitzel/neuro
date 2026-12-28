@@ -14,7 +14,7 @@ from neuro import profile
 from neuro.brain.utility import Utility, style as style_mod
 from neuro.brain.utility.combat import Combat, hand_gaps, hop_of, shots_of
 from neuro.brain.utility.situation import Look, walk_on
-from neuro.brain.utility.tiers import Keep, LetGo, Play, Tiers, Walk
+from neuro.brain.utility.tiers import Keep, LetGo, Play, TakeBack, Tiers, Walk
 from neuro.config import Config, Humanize
 from neuro.humanize import Humanizer
 from neuro.motor import gestures as G
@@ -653,6 +653,148 @@ def test_a_shot_that_must_turn_waits_for_the_swings_end():
     s = see(look, 10.76, [a_mob(1, 800.0)], expect=busy)
     c.take(s, pick(c, s, "jump-shot in place left"), acts)
     assert [(a.what, a.side) for a in acts] == [("jump_shot", -1)]
+
+
+# ---- what we see coming (MV-4f) -------------------------------------------------------------------------------------
+ANSWERS = {"turn": [0.08, 0.15, 0.2, 0.25, 0.4], "top": [0.05, 0.15, 0.22, 0.35, 0.6]}
+
+
+def foresees(cfg=None, character=JJ2_REF, **over):
+    """A goal whose style holds the user's answers, wired as the Utility wires it."""
+    c, look, f = rig(character, style=combat_style(answers=ANSWERS, **over))
+    for k, v in (cfg or {}).items():
+        setattr(c.cfg, k, v)
+    look.turn_after = c.turns_timed
+    return c, look, f
+
+
+def handed(p, first=None, **kw):
+    """The Door's part: that shot is the Motor's now, its first key goes down at `first`."""
+    p.handle, p.first, p.act = SimpleNamespace(refused=False, cancelled=False, **kw), first, first and first + 0.1
+
+
+def test_a_shot_that_turns_chosen_in_the_swing_is_handed_over_and_timed_from_its_end():
+    c, look, f = foresees()
+    s = see(look, 10.60, [a_mob(1, 800.0)], expect=body(swing_until=10.75))
+    acts = []
+    c.take(s, pick(c, s, "jump-shot in place left"), acts)
+    (p,) = acts
+    assert (p.what, p.side, p.anchor, p.answers, p.ref) == ("jump_shot", -1, "turn", ANSWERS["turn"], None) and p.as_dict()["anchor"] == "turn"
+    c, look, f = foresees()                                             # the same side needs no turn: the run's own gap, as ever
+    s = see(look, 10.60, [a_mob(1, 1200.0)], expect=body(swing_until=10.75))
+    c.take(s, pick(c, s, "jump-shot in place right"), acts)
+    assert acts[-1].anchor == "free" and acts[-1].answers is None and c.kept is None
+    s = see(look, 20.0, [a_mob(1, 800.0)])                              # the body free: a surprise keeps its reaction
+    c.take(s, pick(c, s, "jump-shot in place left"), acts)
+    assert (acts[-1].anchor, acts[-1].answers) == (None, None)
+    c, look, f = foresees({"answer_turn": False})                       # THE SWITCH off: put off to the swing's end
+    s, acts = see(look, 10.60, [a_mob(1, 800.0)], expect=body(swing_until=10.75)), []
+    c.take(s, pick(c, s, "jump-shot in place left"), acts)
+    assert acts == [] and c.again_t == 10.75
+
+
+def test_the_turn_timed_from_the_swings_end_is_foretold_with_its_whole_tap():
+    """Its walk key goes down after the swing's end: all of its lead walks us (handed over before, inside the swing, only the gap did)."""
+    ends = []
+    for on_ in (False, True):
+        c, look, f = foresees({"answer_turn": on_})
+        tapping(c, look, jump=((0.3, 0.05),) * 5, ground=((0.3, -0.02),) * 5)
+        s = see(look, 10.60, [a_mob(1, 700.0)], expect=body(swing_until=10.75))
+        ends.append((c.tap(s, []).x, s.x_turn))
+    s = see(look, 20.0, [a_mob(1, 700.0)])                              # the body free: the whole tap as well
+    assert ends[1][0] < ends[0][0] - 10 and ends[1][1] < ends[0][1] - 10
+    assert ends[1] == (pytest.approx(c.tap(s, []).x, abs=0.6), pytest.approx(s.x_turn, abs=0.6))
+
+
+@pytest.mark.parametrize("what, then", [
+    (None, {}), (None, {"mobs": [a_mob(1, 790.0, state="unseen")]}), (None, {"seen": False}), (None, {"hp": (US["hp"][0], US["hp"][1])}),
+    ("a hit", {"place": "air", "y": 280.0}), ("its mob is gone", {"mobs": []}), ("its mob is gone", {"mobs": [a_mob(1, 800.0, state="dying")]}),
+    ("its mob is gone", {"mobs": [a_mob(2, 800.0)]}), ("its mob is out of reach", {"mobs": [a_mob(1, 1060.0)]}), ("its mob is out of reach", {"mobs": [a_mob(1, 300.0)]}),
+    ("a hit or a later landing", {"cancelled": True})])
+def test_a_hit_or_a_changed_mob_in_between_the_choice_is_made_again(what, then):
+    then = dict(then)
+    c, look, f = foresees()
+    mobs, busy = [a_mob(1, 800.0)], body(swing_until=10.75)
+    for t in (10.53, 10.56, 10.60):
+        s, acts = see(look, t, mobs, expect=busy), []
+    c.take(s, pick(c, s, "jump-shot in place left"), acts)
+    p = acts.pop()
+    handed(p, 10.90)
+    p.handle.cancelled = then.pop("cancelled", False)
+    planned = body(swing_until=11.9, air_until=11.6)                    # (the Motor's expectations hold the shot from now on)
+    s = see(look, 10.70, then.pop("mobs", mobs), expect=planned, **then)
+    c.options(s)
+    c.go_on(s, acts)
+    if what is None:
+        assert acts == [] and c.kept is not None and c.again_t > 10.7
+        s = see(look, 10.88, [], expect=planned)                        # ... and with its first key all but down nothing is taken back
+        c.options(s)
+        c.go_on(s, acts)
+        assert acts == [] and c.kept is None
+        return
+    assert [type(a) for a in acts] == [TakeBack, Walk] and acts[0].play is p and acts[0].why == what and acts[1].side == 0
+    assert c.kept is None and c.again_t < 0 and c.stats[f"chosen again: {what}"] == 1
+    s = see(look, 10.74, mobs, expect=busy)
+    assert c.decision_due(s) or not c.opts                              # chosen on the very next look
+    c.options(s)
+    assert c.decision_due(s)
+
+
+@pytest.mark.parametrize("y, vy, why", [(280.0, 300.0, None), (296.0, 400.0, None), (300.0, 400.0, None), (200.0, 100.0, "a hit or a later landing"), (270.0, -200.0, "a hit or a later landing")])
+def test_one_handed_over_in_our_jump_is_taken_back_when_we_shall_not_be_down_for_it(y, vy, why):
+    """A landing is told a look late, which is no reason; a throw, or a floor that lies lower than the jump's own end, is."""
+    c, look, f = foresees()
+    mobs = [a_mob(1, 800.0)]
+    for t in (10.53, 10.56, 10.60):
+        s, acts = see(look, t, mobs, expect=body(swing_until=10.75, air_until=10.70), place="air", y=240.0, vy=200.0), []
+    c.take(s, pick(c, s, "jump-shot in place left"), acts)
+    handed(acts.pop(), 10.80)                                           # (its jump key: 10.90)
+    s = see(look, 10.72, mobs, expect=body(swing_until=11.6, air_until=11.4), place="air", y=y, vy=vy)
+    c.options(s)
+    c.go_on(s, acts)
+    assert [a.why for a in acts if isinstance(a, TakeBack)] == ([why] if why else [])
+
+
+def test_a_mob_come_into_the_punch_zone_takes_a_ground_shot_back():
+    c, look, f = foresees()
+    mobs = [a_mob(1, 780.0)]
+    s, acts = see(look, 10.60, mobs, expect=body(swing_until=10.75)), []
+    c.take(s, pick(c, s, "ground shot left"), acts)
+    handed(acts.pop(), 10.90)
+    s = see(look, 10.70, [*mobs, a_mob(2, 1000.0 - f["game.punch_px"] / 2)], expect=body(swing_until=11.6))
+    c.options(s)
+    c.go_on(s, acts)
+    assert acts[0].why == "a mob in the punch zone"
+
+
+def test_the_door_times_it_and_takes_it_back_while_none_of_its_keys_is_out():
+    from neuro.runtime.hunt_utility import Door
+    for late in (False, True):
+        now, sent = [0.0], []
+        m = a_motor(now, sent)
+        d = Door(m, combat_style(), off())
+        d.do([Play("ground_shot", 1, goal="combat")], None)
+        run_to(m, now, 0.5)
+        free = m.expect.free_at
+        p = Play("jump_shot", -1, anchor="turn", goal="combat", answers=(0.3, 0.32, 0.5))
+        run_to(m, now, free - 0.15)
+        d.do([p], None)
+        assert free < p.first < p.handle.casts[0] and 0.3 <= p.handle.casts[0] - free <= 0.5 and m.expect.free_at > free + 0.7
+        run_to(m, now, p.first + 0.01 if late else p.first - 0.05)
+        d.do([TakeBack(p, "a hit", "combat"), Walk(0, "combat")], None)
+        assert p.handle.cancelled is not late and (m.expect.free_at == pytest.approx(free)) is not late
+        n = len([1 for t, k, dn in sent if dn])
+        run_to(m, now, 3.0)
+        assert len([1 for t, k, dn in sent if dn]) == (n if not late else n + 2) and not m.held()
+
+
+def test_the_styles_answers_are_the_users_and_a_broken_list_is_refused():
+    v = style_mod.load("user").combat["answers"]
+    assert (len(v["turn"]), len(v["top"])) == (157, 73) and all(0.02 <= x <= 0.6 for k in ("turn", "top") for x in v[k])
+    assert set(v["fitted"]["on"]["turn"]) == {"20261222_205124_card#0", "20261226_233516_card#0"}
+    for bad in ([0.2], [0.3, 0.2], [0.0, 0.1], "soon"):
+        with pytest.raises(style_mod.StyleError, match="answers: `turn`"):
+            combat_style(answers={"turn": bad})
 
 
 # ---- the side: keep it, and at most one turn a target ---------------------------------------------------------

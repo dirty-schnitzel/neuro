@@ -566,6 +566,8 @@ class Utility:
     hurt_seen_s: float = 0.42       # ... our HP on the HUD falls this long after the touch (12 hits; 0.30-0.53)
     turn_sorts: bool = True         # THE SWITCH of MV-4d d (kept with `touch_star` and `touch_times` 2, not by itself): a turn tap held through the jump (it hops) and one let go before it are two sorts: one is
                                     # chosen, foretold and named to the Motor (off: seven taps by their lead, whichever sort each is)
+    answer_turn: bool = True        # THE SWITCH of MV-4f, 1: a shot that turns, chosen inside the swing, is handed over then and timed from the swing's end by one of the player's own
+                                    # turned answers (the style's `answers`; combat.py, WHAT WE SEE COMING; off: put off to the swing's end, chosen anew there, answered like a surprise)
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
@@ -723,6 +725,8 @@ class Motor:
                                     # 2026-12-11 ("keep the missed jumps and quirks like these exactly for humaness")
     swing_end_s: float = 0.04       # a swing's end is known this well (PLAN-movement V8): a jump at a told moment (the mover's)
                                     # is pressed this long after it at the least - in the swing the game loses it
+    turn_step_s: float = 0.03       # A GAME RULE (docs/game_rules.md A5): a walk key turns us at the game's next 30 ms step, so a throw goes the new way for certain only when its key
+                                    # comes this long after it (measured: 292 of 293): an answer's gesture (motor.py, AN ANSWER) that has them nearer is drawn again
     back_after_s: float = 1 / 60    # A GAME RULE (docs/game_rules.md A4, measured 2026-12-12): the backward jump-shot's
                                     # turning key one game frame or more after the jump key-down, or the take-off sees
                                     # both direction keys and the hop can go nowhere. The cut (tools/brain/style_fit.py)

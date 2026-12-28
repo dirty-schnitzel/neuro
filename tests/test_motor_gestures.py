@@ -250,6 +250,80 @@ def test_a_pool_under_30_takes_the_next_tier_too():
     assert len(lib.pool("jump_shot", 0.75).items) == 60
 
 
+# ---------------------------------------------------------------------------------------------------- an answer to what was seen coming (MV-4f)
+OWN = sorted(max(0.02, x) for x in np.random.default_rng(4).normal(0.2, 0.09, 150).tolist())
+
+
+def turning(seed, wait=0.0, **kw):
+    """A shot, then one to the other side handed over 0.2 s before the body is free (or `wait` later than that), timed by one of `OWN`. -> (the rig, its handle, the free moment, when it was handed over)"""
+    rig = Rig(facts=JJ2, humanize=True, seed=seed, **kw)
+    rig.m.play(G.Turn("right"))
+    rig.run(1.0)
+    rig.m.play(G.GroundShot("right"))
+    rig.run(1.5)
+    free = rig.m.expect.free_at
+    rig.run(free - 0.2 + wait)
+    at = rig.t
+    return rig, rig.m.play(G.JumpShot("left"), ("answer", None, OWN)), free, at
+
+
+def test_a_turn_seen_coming_is_timed_from_the_free_moment_by_the_users_own_answers():
+    got = []
+    for seed in range(400):
+        rig, h, free, _ = turning(seed)
+        rig.run(4.0)
+        a, walk = h.casts[0], rig.downs("left")[0]
+        assert not h.refused and walk >= free - 1e-9 and rig.downs("shift")[-1] > walk      # no key of it in the swing
+        assert close(a - free, h.gap) and rig.downs("space")[1] == a
+        got.append((h.gap, a - walk))
+    v = np.array([g for g, _ in got])
+    assert OWN[0] <= v.min() and v.max() <= OWN[-1] + 1e-9
+    # DRAWN AGAIN, NOT CLIPPED: an answer and a gesture that do not fit (its walk key would be down before the moment) are drawn anew; none piles up at the soonest one
+    assert np.mean([g - need < 0.003 for g, need in got]) < 0.06
+    for lo, hi in ((0.2, 0.25), (0.25, 0.3), (0.3, 0.4)):                 # (above every gesture's soonest the shares stand to each other as the user's)
+        some = [x for x in OWN if x >= 0.2]
+        assert abs(np.mean((v[v >= 0.2] >= lo) & (v[v >= 0.2] < hi)) - np.mean([lo <= x < hi for x in some])) < 0.1
+
+
+def test_an_answers_turn_comes_the_games_step_before_its_throw():
+    """The style's turn taps and its chords are drawn apart: one in 30 or so had the attack key before, or just after, the key that turns us, and the star flew the old way (docs/game_rules.md A5)."""
+    st = make_style()
+    for i in st["gestures"]["jump_shot"]:
+        if "wup" in i and i["t"] % 2:
+            i["lead"] = -0.035                             # (half of the taps after the jump key)
+    for seed in range(200):
+        rig, h, free, _ = turning(seed, style=st)
+        rig.run(4.0)
+        assert h.casts[0] - rig.downs("left")[0] >= MotorCfg().turn_step_s - 1e-9 and rig.downs("left")[0] >= free
+
+
+def test_the_same_from_a_moment_that_has_passed_never_before_we_could_have_seen_it():
+    rig = Rig(humanize=True, seed=1)
+    late = 0
+    for k in range(300):
+        rig.run(5.0 * (k + 1))
+        now, ref = rig.t, rig.t - 0.15
+        h = rig.m.play(G.JumpShot(), ("answer", ref, OWN))
+        rig.run(now + 2.0)
+        assert rig.downs("shift")[-1] > now and close(h.casts[0] - ref, h.gap) and OWN[0] <= h.gap <= OWN[-1] + 1e-9
+        late += h.casts[0] - now - h.draw["off"] < 0.003
+    assert late < 18
+
+
+def test_with_no_answer_of_theirs_slow_enough_left_it_is_a_reaction():
+    rig = Rig(humanize=True, seed=1)
+    for k in range(50):
+        rig.run(5.0 * (k + 1))
+        now = rig.t
+        h = rig.m.play(G.JumpShot(), ("answer", now - 0.6, OWN))
+        rig.run(now + 2.0)
+        assert h.gap is None and rig.downs("shift")[-1] - now >= 0.02
+    for ref, gap in ((0.8, 0.3), (0.65, 0.426)):           # humanizing off: the middle one, else the middle of those it can still give
+        rig = Rig()
+        rig.run(1.0)
+        assert abs(rig.m.play(G.GroundShot(), ("answer", ref, [0.1, 0.2, 0.3, 0.4, 0.5])).gap - gap) < 0.002
+
+
 # ---------------------------------------------------------------------------------------------------- the draws
 def test_no_instance_twice_running_and_none_replayed():
     lib = Library(make_style(), seed=5, humanize=True)
