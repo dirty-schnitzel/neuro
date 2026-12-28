@@ -13,10 +13,10 @@ from neuro.config import Config
 from neuro.humanize import Humanizer
 from neuro.nav.navmap import NavMap
 from neuro.nav.selfstate import SelfState
-from neuro.nav.sim import Body, Sim
+from old_sim import Body, Sim
 from test_brain_v2 import ASSETS, ATTACK, BASIC, Drv, FakeMobs, _obs
 
-JUMP = Config().keys.jump      # the brain presses this; nav/sim.py only knows "jump" (test_brain_v2._hunt doesn't
+JUMP = Config().keys.jump      # the brain presses this; old_sim.py only knows "jump" (test_brain_v2._hunt doesn't
                                 # translate it: no running jumps / drop-throughs there - kept as is for the v3 gate)
 AREA = {79, 56}
 FLOORS = (273, 244)             # unmarked, full width, 13 + 18 spawns: the worst place to be knocked onto

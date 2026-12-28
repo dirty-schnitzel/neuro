@@ -490,7 +490,7 @@ def tick(passes: int = 40) -> dict:
     from neuro.brain.utility.places import Places
     from neuro.capture import normalize
     from neuro.config import Config
-    from neuro.nav.sim import SimDriver
+    from old_sim import SimDriver
     from neuro.procperf import prefer_performance
     from neuro.track.graph import Graph
     print(prefer_performance())

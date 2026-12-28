@@ -44,7 +44,8 @@ def run_ticks(lie_gpu: bool, frames, reps: int) -> list:
         per, me, brain, rig = bench.build(bench.ANT4, scene_tol=30)
     finally:
         C.Config = orig
-    from neuro.nav.sim import SimDriver
+    sys.path.append(str(ROOT / "tests"))
+    from old_sim import SimDriver
     drv = SimDriver()
     shift = rec.xshift(Path(frames[0]).parent)
     imgs = [rec.unshift(cv2.imread(str(p)), shift) for p in frames]

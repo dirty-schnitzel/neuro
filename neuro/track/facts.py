@@ -180,7 +180,6 @@ class Facts:
 def base(cfg: Config | None = None) -> Facts:
     """Ours, the game's and the tracker's measured rules, from config (each with where config got it)."""
     from ..brain import moves
-    from ..nav import sim
     cfg = cfg or Config()
     nav, tr = cfg.nav, cfg.track
     f = Facts()
@@ -205,9 +204,9 @@ def base(cfg: Config | None = None) -> Facts:
     start = "config.Events: the start value, until the run has 5 cases (track/measure.py)"
     f.put("us.takeoff_lag_s", ev.takeoff_lag_s, "s", start)
     f.put("us.cast_lag_s", ev.cast_lag_s, "s", start)
-    f.put("game.fall_cap", sim.FALL_SPEED, "px/s", "Physics.img fallSpeed (nav/sim.py)")
+    f.put("game.fall_cap", cfg.body.fall_cap, "px/s", "Physics.img fallSpeed (config.Body)")
     f.put("game.drag", moves.DRAG, "px/s^2", "Physics.img walkDrag (brain/moves.py)")
-    f.put("game.walk_force", sim.WALK_FORCE, "px/s^2", "Physics.img walkForce (nav/sim.py): a walk key down pushes "
+    f.put("game.walk_force", cfg.body.walk_force, "px/s^2", "Physics.img walkForce (config.Body): a walk key down pushes "
           "us up to the walk speed")
     f.put("game.walk_start_s", 0.04, "s", "measured: PLAN-damage 5 (a hop's speed at the take-off = the walk force x (the "
           "walk key's lead before the jump key - this), on every character; tools/brain/damage_hop.py)")
