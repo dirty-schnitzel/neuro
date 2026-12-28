@@ -11,6 +11,7 @@ the new engine's own runs, the same to the last event before and after the step.
     python tools/sim/s11_gate.py read [WHAT ...]                 the tables, old beside new, each repetition
 ENGINE: old, new; "mixed" = the old rules in the new engine (`new`), to tell the rules' share of a difference from the engine's. A repetition has seeds of its own."""
 import argparse
+import ctypes
 import json
 import statistics
 import sys
@@ -31,6 +32,7 @@ OUT = corpus_root() / "work" / "simulator-plan" / "s11"
 MAPS = {"HHG2": 10001011, "L1": 10003061, "AT4": 10005063, "SWAMP": 10003111, "PERION": 10004040}
 CHARS = ("Neuralz", "JenkinsJob2", "the reference", "the final state")
 BOTH = ("Haste", "Claw Booster")
+MOST = 9                                        # workers: 10 processes at once are the user's limit for all jobs together (2026-12-28)
 LIVE = Path(r"C:\Users\Yoav\dev\neuro\.claude\worktrees\movement-build\runs\card_hunt")
 HUNTS = {"hunt1": dict(folder="20261224_092642_card_hunt_1", cap=13, seconds=600.0, tune={"utility.walk_on": False}),
          "hunt2": dict(folder="20261224_094234_card_hunt_2", cap=12, seconds=900.0, tune={})}
@@ -128,7 +130,7 @@ def missed(mode, r, down) -> list:
 
 def rows(what: str, engine: str, rep) -> list:
     p = OUT / f"{what}_{engine}_{rep}.jsonl"
-    return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines()] if p.exists() else []
+    return list({r["id"]: r for r in map(json.loads, p.read_text(encoding="utf-8").splitlines())}.values()) if p.exists() else []         # (a run made twice counts once)
 
 
 def runs(a) -> None:
@@ -270,13 +272,22 @@ def read_swamp() -> None:
 READ = {"gate": read_gate, "one": read_one, "hunts": read_hunts, "swamp": read_swamp}
 
 
+def idle() -> None:
+    """The user's own programs come first (and the workers take it over from us)."""
+    k = ctypes.windll.kernel32
+    k.GetCurrentProcess.restype = ctypes.c_void_p
+    k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x40)
+
+
 def main():
+    idle()
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("do", choices=("same", "runs", "read"))
     ap.add_argument("args", nargs="*")
     ap.add_argument("--rep", type=int, default=0)
-    ap.add_argument("--procs", type=int, default=18)
+    ap.add_argument("--procs", type=int, default=MOST)
     a = ap.parse_args()
+    a.procs = min(a.procs, MOST)
     OUT.mkdir(parents=True, exist_ok=True)
     if a.do == "read":
         for k in a.args or READ:

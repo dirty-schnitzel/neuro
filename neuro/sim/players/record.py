@@ -127,6 +127,10 @@ class Record:
             self.hits_taken += e.hit
         elif what == "landing" and e.node is not None:
             self._landed = e.t
+            if e.t >= self.w.swing_until:       # (free now: a cast may follow before the next look)
+                for rec in self._early:
+                    rec["by"] = max(0.0, e.t - rec["t"])
+                self._early = []
             self.landings.append({"t": e.t, "x": round(e.x, 1), "what": "hit" if e.after == "thrown" else self._jump_what, "floor": w.home(e.node)})
         elif what == "death" and self.died is None:
             self.died = round(e.t, 2)

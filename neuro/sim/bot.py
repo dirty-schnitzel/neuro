@@ -104,9 +104,12 @@ class OneFloor(World):
 
 
 def one_floor(who, seed: int = 1, world=OneFloor, **options) -> Run:
-    """`world`: a class of its own (a test's)."""
+    """`world`: a class of its own (a test's). The brain is not told the picture's edges: without them it goes nowhere, so what plays is Combat."""
     s = settings(who, PERION, seed=seed, marks={LONG_FLOOR}, **options)
-    return Run(s, world(s))
+    r = Run(s, world(s))
+    step = r.brain.step
+    r.brain.step = lambda t, us, mobs, keys, news, until, expect, view: step(t, us, mobs, keys, news, until, expect)
+    return r
 
 
 __all__ = ["CHARACTERS", "character", "final_profile", "final_state", "two_marks", "settings", "hunt", "OneFloor", "one_floor"]

@@ -120,6 +120,19 @@ def test_the_record_agrees_with_what_the_world_told():
     assert len(r.landings) == sum(e.node is not None for e in ev["landing"]) and all(x["what"] in ("jump_shot", "jump", "back_shot", "hit", "ground_shot", "held_shot", "hold", None) for x in r.landings)
 
 
+def test_a_jump_key_just_before_a_landing_is_early_by_as_much_also_when_a_cast_follows_at_once():
+    """(Until step 11 the next look measured it, when the cast's swing had begun: 0.6 s early.)"""
+    from types import SimpleNamespace as NS
+    from neuro.sim import events as E
+    r = Run(settings(seed=1)).record
+    first = {"t": 10.0, "role": "jump", "free": False, "swing": False, "by": 0.0, "knocked": False}
+    r._early, r.w = [first], NS(swing_until=9.0, free=lambda: False)
+    r.event(E.Landing(10.03, 16, 0.0, 0.0, "jump"))
+    r.w.swing_until = 10.65                                                     # the cast 4 ms after it
+    r._freed()
+    assert first["by"] == pytest.approx(0.03) and not r._early
+
+
 # ---- the same seed, the same run --------------------------------------------------------------------------------------------
 def digest(r) -> str:
     return hashlib.sha256(json.dumps([[row(e) for e in r.world.events], [(e["t"], e["role"], e["down"]) for e in r.sent]]).encode()).hexdigest()
