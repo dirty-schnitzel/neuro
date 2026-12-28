@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 15:39
+- **Updated:** 2026-12-28 15:54
 - **Now:** every step is done; the old simulator is replaced in `sim-build` (13cc1676); what is left is the merges into the other branches
 - **Running:** nobody
-- **Waiting on the user:** 1. the word to merge `sim-build` into `movement-build`, at a moment its sessions name, before MV-5 (advised) 2. later the merges into `utility-build` and `dev`
+- **Waiting on the user:** 1. a code review session of pull request 3, `sim-build` into `movement-build` (https://github.com/dirty-schnitzel/neuro/pull/3; they have its prompt), then their merge, before MV-5 and when no measurement runs in that worktree 2. later the merges into `utility-build` and `dev`
 - **Blocked by:** nothing
 - **Needs:** nothing
-- **Next:** the merges on the user's word; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
+- **Next:** what the review finds is mended on `sim-build`; the merges; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: MV-4e mends the hang under a rope's top, the 106 hunts read 40 / 40 / 39 and 63 / 63 / 63 of 66 until then; its merge takes the old files away. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
