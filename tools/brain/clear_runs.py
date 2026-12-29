@@ -84,7 +84,7 @@ def one(job: dict) -> dict:
     off, hand = r.player.motor.t0, lambda p: getattr(p.handle, "casts", None) or [None]                           # noqa: E731
     hands = {"stats": dict(r.player.brain.combat.stats), "steps": [dict(x) for x in r.record.steps],                # what it chose: its steps away, its shots (when handed over, by what anchor, its first cast)
              "plays": [{"t": t, "what": p.what, "moving": p.moving, "side": p.side, "anchor": p.anchor, "made": not (getattr(p.handle, "refused", True) or getattr(p.handle, "cancelled", True)),
-                        "cast": None if hand(p)[0] is None else hand(p)[0] - off} for t, p in r.record.plays]}
+                        "cast": None if hand(p)[0] is None else hand(p)[0] - off, "first": p.first, "since": getattr(p, "since", None)} for t, p in r.record.plays]}
     to = Path(job["pickle"])
     with open(to.with_suffix(".part"), "wb") as f:
         pickle.dump({"events": [(e.what, *e) for e in r.world.events], "looks": [tuple(x) for x in q.looks], "keys": q.keys, "lines": r.lines, "facts": M.facts(r.world, r.seconds)._asdict(),

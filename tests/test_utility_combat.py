@@ -2101,30 +2101,78 @@ def test_with_the_switch_off_or_an_old_style_file_a_step_ends_as_ever():
     assert Config().utility.foresee_end is False
 
 
-def test_the_foretold_end_keeps_to_the_floor_and_to_the_longest_step():
-    for graph, least in ((Floor(lo=850.0), 850.0 + COMBAT["edge_px"]), (None, 1000.0 - 160.0)):
-        st = Stepping(graph=graph)
-        shots, st.c._shots = st.c._shots, lambda s, *a, **k: []         # nothing on offer: the walk goes on and its next end is foretold
-        ends = []
-        for _ in range(60):
-            acts = st.tick()
-            if st.c.fore is not None:
-                at, e = st.c.fore
-                assert at - st.t <= st.c.cfg.lead_s + 1e-6 and e.x == pytest.approx(st.x(at + MEDIAN[0] + st.k), abs=0.5) and e.now == pytest.approx(at)
-                ends.append(e.x)
-            if acts or st.c.step is None:
-                break
-        assert ends == sorted(ends, reverse=True) and least - 0.5 <= ends[-1] <= least + 45.0
-        assert st.x(st.t + st.k) >= least - 8.0                         # (then it is over by today's rule, before the floor is)
+@pytest.mark.parametrize("graph, px, end", [(None, 100.0, 900.0), (Floor(lo=850.0), 300.0, None), (None, 300.0, 840.0)])
+def test_one_end_is_foretold_the_drawn_the_longest_or_the_floors(graph, px, end):
+    """... from the first look of the walk on, right all the time; and once it has come with no shot on offer nothing is told of this step any more."""
+    st = Stepping(px=60.0, graph=graph)
+    st.c.step.px, st.c.step.moment = px, MEDIAN
+    st.c._moment = lambda: MEDIAN
+    shots, st.c._shots = st.c._shots, lambda s, *a, **k: []             # (nothing on offer)
+    ends, told = [], []
+    for _ in range(60):
+        acts = st.tick()
+        told.append(st.c.fore is not None)
+        if st.c.fore is not None:
+            at, e = st.c.fore
+            assert e.x == pytest.approx(st.x(at + MEDIAN[0] + st.k), abs=0.5) and e.now == pytest.approx(at)
+            ends.append(at)
+        if acts or st.c.step is None:
+            break
+        if told[-1] is False and any(told):
+            assert st.c.step.plain == "no shot in time"
+    assert max(ends) - min(ends) < 0.01 and any(told) and not any(told[told.index(False, told.index(True)):])
+    x = st.x(ends[-1] + st.k) - slid_px(st.f, st.k)
+    if end is None:                                                     # the floor's: its margin kept, the slide too
+        assert 850.0 + COMBAT["edge_px"] <= x + 1.0 <= 850.0 + COMBAT["edge_px"] + 25.0
+    else:
+        assert x == pytest.approx(end, abs=1.0)
 
 
-def test_a_shot_that_comes_on_offer_on_the_way_ends_the_walk_at_the_next_end_it_can_foretell():
+def test_a_shot_that_comes_on_offer_after_the_foretold_end_gets_the_ordinary_reaction():
+    """(Until 2026-12-29 a new soonest end was told on every look, and the shot went out one frame after it had come on offer: 274 of 1,882 on the Swamp.)"""
     st = Stepping(px=40.0)
     shots = st.c._shots
     st.c._shots = lambda s, *a, **k: shots(s, *a, **k) if s.x < 905.0 else []
     st.until(played)
-    (p,) = st.acts
-    assert p.anchor == "step_end" and 0.05 < p.ref - st.t < 0.1 and st.x(p.ref + st.k) == pytest.approx(903.0, abs=4.0)
+    stop, p = st.acts
+    assert stop == Walk(0, "combat") and p.anchor is None and p.change is None and st.x(st.t) < 905.0
+
+
+@pytest.mark.parametrize("before, told", [(0.5, True), (0.3, True), (0.12, False), (0.05, False)])
+def test_a_shot_that_comes_on_offer_shortly_before_the_foretold_end_is_a_surprise(before, told):
+    """It has to have been on offer from there for one of the player's reactions (here 0.2 s) before its first key."""
+    st = Stepping(px=100.0)
+    st.c.step.react, st.c.step.moment, st.c._moment = 0.2, MEDIAN, lambda: MEDIAN
+    st.c.step.since.clear()
+    shots, place, seen = st.c._shots, st.c._shot_from, []
+    end = 1.0 + st.k + 100.0 / st.f["us.walk_speed"]                    # (about)
+    there = lambda: st.t >= end - before                                # noqa: E731
+    st.c._shots = lambda s, *a, **k: shots(s, *a, **k) if there() else []
+    st.c._shot_from = lambda *a: place(*a) & there()
+    st.until(played)
+    p = played(st.acts)[0]
+    assert (p.anchor == "step_end") is told
+    if told:
+        assert p.since == pytest.approx(end - before, abs=0.05) and p.ref + p.change[0] - p.since >= 0.2
+
+
+def test_the_shot_a_step_was_chosen_for_is_on_offer_since_its_choice_and_one_that_was_gone_comes_anew():
+    st = Stepping(px=60.0)
+    assert st.c.step.since == {1: pytest.approx(1.0)} and st.c.step.react > 0
+    st = Stepping(px=60.0, mobs=[a_mob(2, 1100.0)])
+    st.tick()
+    st.c.step.since[2] = 1.0
+    st.tick(mobs=[a_mob(1, 1060.0), a_mob(2, 1700.0)])                  # (out of reach from there)
+    assert 2 not in st.c.step.since
+    st.tick()
+    assert st.c.step.since[1] == pytest.approx(1.0) and st.c.step.since.get(2, st.t) >= st.t - 1e-9
+
+
+def test_the_logs_box_on_a_foretold_look_is_the_one_from_there():
+    st = Stepping(px=60.0)
+    st.until(lambda a: st.c.fore is not None)
+    e = st.c.fore[1]
+    assert st.c.terms(st.s)["box"] == [len(st.c.aims(e).get((PLACE, sd), ())) for sd in (-1, 1)] and sum(st.c.terms(st.s)["box"]) > 0
 
 
 @pytest.mark.parametrize("why, then", [("a hit", {"place": "air", "y": 280.0}), ("a hit", {"hp": (100, US["hp"][1])}),
@@ -2213,14 +2261,25 @@ def test_the_door_rolls_the_walk_key_over_at_a_steps_end():
 
 
 def test_what_follows_a_step_is_one_whole_moment_of_the_players_and_is_foretold_by_it():
-    """The two times and the tap belong to one step of theirs: a slow answer has its own change of keys, not another's."""
-    c, look, f = rig(hz=on(4), style=combat_style(changes=CHANGES))
+    """The two times and the tap belong to one step of theirs: a slow answer has its own change of keys, not another's. It is drawn as the library draws a gesture: never the last one again, each time moved
+    by a quarter of its spread among theirs."""
+    c, look, f = rig(hz=on(4), style=style_mod.load("user"))
     c.cfg.foresee_end = True
-    seen = [c._moment() for _ in range(400)]
-    v = np.array([[q[0], q[1]] for q in CHANGES["step"]])
-    near = [int(np.abs(v - m[:2]).sum(1).argmin()) for m in seen]
-    assert max(np.abs(v[k] - m[:2]).max() for k, m in zip(near, seen)) < 0.012 and min(np.bincount(near, minlength=5)) > 50
-    assert all(0.09 <= m[2] <= 0.12 for m in seen) and len(set(seen)) == 400                       # (a key kept down lends its tap from another; none on the recordings' grid)
+    mine = c.st["changes"]["step"]
+    used, seen = [], []
+    for _ in range(3000):
+        seen.append(c._moment())
+        used.append(c.used)
+    assert all(a != b for a, b in zip(used, used[1:])) and min(np.bincount(used, minlength=39)) > 40
+    v, m = np.array([mine[k][:2] for k in used]), np.array([q[:2] for q in seen])
+    for k in (0, 1):
+        x = [q[k] for q in mine]
+        sd = 0.25 * np.subtract(*np.percentile(x, [75, 25])) / 1.349
+        inner = (v[:, k] > min(x) + 3 * sd) & (v[:, k] < max(x) - 3 * sd)
+        assert (m - v)[inner, k].std() == pytest.approx(max(sd, 0.003), rel=0.08) and min(x) <= m[:, k].min() and m[:, k].max() <= max(x)
+        for p in (10, 25, 50, 75, 90):                                  # (never below theirs beyond a grid step of the recordings)
+            assert np.percentile(m[:, k], p) > np.percentile(x, p) - 0.0075
+    assert all(0.06 <= q[2] <= 0.19 for q in seen) and len(set(seen)) == 3000
     ends = {}
     for moment in ((-0.02, 0.12, 0.1), (-0.02, 0.45, 0.1)):
         st = Stepping()
