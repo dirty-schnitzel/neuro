@@ -9,7 +9,7 @@ import pytest
 from neuro import profile
 from neuro.brain.utility.combat import Combat, Step
 from neuro.brain.utility.situation import Look, band_depth
-from neuro.brain.utility.tiers import Go, Halt, Option, Play, Tiers, Walk
+from neuro.brain.utility.tiers import Go, Goal, Halt, Option, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
 from neuro.config import Config
 from neuro.runtime.hunt_utility import Door
@@ -652,6 +652,38 @@ def test_a_way_that_fails_on_its_first_look_leaves_no_walk_key_down(before):
     r.hand.run(r.t + 0.5)
     assert failed and r.c.way is None and r.does == {"linger"} and not r.hand.m.held()
     assert set(ends) <= {0} and len(ends) <= failed and (before != "standing" or not r.hand.events)
+
+
+@pytest.mark.parametrize("why", ["a buff is due", "our tag is hidden"])
+def test_a_walk_key_nobody_owns_comes_up_too_when_combat_loses_the_body_on_that_look(why):
+    """The way has failed and the walk key from before it is still down: Combat lets go of it as it goes on, but on this very look it does not go on, and we walked
+    through the whole buff, or for as long as our tag was hidden, off the floor's end if need be."""
+    class Due(Goal):
+        name, on = "buff", False
+
+        def options(self, s):
+            return [Option("haste", 0.0, 0.6)] if self.on else []
+
+        def urge(self, s):
+            return 1e9, True
+
+    r, buff = Played(), Due()
+    r.tiers = Tiers([r.c, buff], STYLE, r.hz)
+    r.tick(1, 60)
+    r.c.walk = 1
+    r.door.do([Walk(1)], r.s)
+    r.w.ways.to = lambda *a: (None, float("inf"))
+    r.c.asked = (-np.inf, None)
+    r.tick(1, 62, [(2, 4, 1100)])
+    assert r.c.way.status == "failed" and r.hand.m.want == {"right"}
+    r.w.choose = lambda *a, **kw: None
+    buff.on, ends = why == "a buff is due", []
+    for k in range(4):
+        r.tick(1, 62, [(2, 4, 1100)], seen=buff.on)
+        ends += [a.side for a in r.acts if isinstance(a, Walk)]
+        assert r.tiers.active == ("buff" if buff.on else None) and r.hand.m.want == set()
+    r.hand.run(r.t + 0.5)
+    assert not r.hand.m.held() and ends == [0]                  # told once
 
 
 # ---- a mob behind us, the walk or the hop going the other way (PLAN-movement MV-4) ----------------------------------------

@@ -255,7 +255,8 @@ none. The answer is ONE option:
   approach               the place is on our own floor, chosen for a mob we see beyond the reach on that side: the approach above
   go to P                the way to it (mover.py): an intent a tick (`go_on` -> `Go`), its keys the way's own; in a swing its first
                          walk key goes down `walk_on_s` before the body is free. The walk key that was down is handed over with the body: ended,
-                         the way lets go of what it held, and of that key when it had asked for nothing yet (`loose`)
+                         the way lets go of what it held, and of that key when it had asked for nothing yet (`loose`), another goal taking the body on
+                         that very look too (`stop`)
   linger                 no answer - no place is worth going to: the player's idle moves (idle.py) - legs along the floor, stands, a change to another marked
                          platform (a `go` like any, its place `Where.change`'s) -; what comes on offer meanwhile is answered after their delay;
                          worth the births believed on the place we stand on in one round
@@ -2450,5 +2451,8 @@ class Combat(Goal):
         self.step = None
         self._let_go(s, acts)
         self._leave_way(s, "another goal", acts)
+        if self.loose:                          # (found on this very look: `go_on`, which lets go of it, is not asked any more)
+            self.loose, self.walk = False, 0
+            acts.append(Walk(0, self.name))
         self._stop_walk(acts)
         self.approach = None
