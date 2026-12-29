@@ -639,8 +639,7 @@ class Utility:
                                     # chosen and its walk key goes down while the last star flies. `--no-walk-on`: off
     walk_on_s: float = 0.45         # ... this long before the body is free at most (the amendment's forecast was made
                                     # with it: walking at 63 % of the last kills, the user on N5 57 %)
-    walk_on_near_s: float = 0.1     # ... to a point further off than this much walk (s at our walk speed, as the two below)
-    walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side
+    walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side (s at our walk speed, as the one below)
     walk_on_clear_s: float = 1.0    # ... nor with a mob there that will survive, its body this near or nearer
     behind_s: float = 1.5           # a mob behind us that we walk on past is let be until it was this long not behind us with a shot on offer (the player's
     #                                 meetings were counted so: tools/brain/mv4_t_behind.py)
