@@ -93,6 +93,11 @@ closed, and with it "the ground floor is left too early". *nofall* (not the game
 so "hold" is not on offer (`combat.py:970`, `:976`); in 5 % it is chosen when the key is already up and the bot waits 0.15 s longer. The user goes on in 92 % (n 127) while the mob lives and is the nearest, whatever its distance or blows left. Holding on saves 0.10 s [0.05, 0.15] a cast, no more touches are seen; at the user's full share of held casts at most 0.6 % of the time.
 If ever mended for looks: ask one or two looks before the planned key-up, and fit the habit again with an input "after a held cast".
 
+**The hunts that stopped by themselves: two OLD faults, neither round's doing** (round 1's builder, 2026-12-29, replayed look by look; seeds 37 and 451 play the same to the last event with round 2's files taken out; round 1's rule was not acting in any of the three). About one stop in 61 hours of play over all arms (3 in 184 h): the base's 0 in 84 h has a chance of 25 %.
+- **A, up let go just short of a rope's top** (seed 37; seed 30 of `end2`): two looks before the way out the goal's point moves with its mob, Combat makes a new mover, and the old one's promise to hold up past the exit dies with it; the body hangs 1-2 px under the top, the tracker says "stand", the jump keys do nothing. `mover.py:385` `leavable`, `:1119`. MV-4e's repair works only while a way is under way.
+- **B, a buff dated by a tap the game did not take** (seed 451): thrown into the air at the first taps, the third is taken; the Motor has us free 0.33 s too soon and jumps inside the action. `motor.py:203`, `buff.py:178`. In 0.6-0.8 % of the buffs a later tap is the one taken, in every arm.
+- Both are being built behind switches, off, to be on in the exam. For the user: the stop's judge (`lateness.py:150`) takes taps made in the air for an action's start; put right it would not have stopped seed 451. Not touched: it is their stop rule.
+
 ## The rounds
 ### Round 1: the floor just left does not hide the others (written before it is run, 2026-12-29)
 **The fault:** an unseen floor is not considered while any mob is seen on any floor (`where.py`, the two tiers). With a mob seen only on the floor behind, the bot goes back in 92 % (n 61), the user in 31 % (n 36; `swamp-path.md`).
@@ -140,7 +145,7 @@ Tested again as arm `left2` (computed by the manager from the rows; `pairs_r1b_*
 
 **THE LARGER TEST, read once, 2026-12-29 03:42** (seeds 301-460, 160 pairs, the Swamp, `pairs_r1b_160.txt`): **EXP 49,209 -> 50,764, +3.2 % (+-0.74)**, higher in 119 of 160; kills +3.8 % (+-0.8); touches a kill +0.9 % (+-2.5); hits a kill +1.2 % (+-2.5), but **hits a minute +5.0 % (+-2.2), beyond chance** (4.62 -> 4.85: more kills an hour, as many hits a kill); pauses 2.02 -> 2.08 a minute;
 mobs at arrival +0.28, seconds a kill on raised floors -0.13 (+-0.02). Every number of the rule would be met; that these seeds may decide is the user's to say.
-**Two hunts stopped by themselves** ("two jump keys in a row showed no take-off", stop rule 4): `left2` seed 37 at 438 s and seed 451 at 801 s; none of the base's hunts. The manager had missed seed 37 when the set 1-40 was read. The cause is being looked for; **nothing is kept before it is known.**
+**Two hunts stopped by themselves** ("two jump keys in a row showed no take-off", stop rule 4): `left2` seed 37 at 438 s and seed 451 at 801 s; none of the base's hunts. The manager had missed seed 37 when the set 1-40 was read. The cause is known (above): an old fault, not this change's.
 **With the new claw, for information** (`left2`, profile `Beeperz`, the Swamp, seeds 1-40, `pairs_r1b_newclaw.txt`): EXP 57,115 -> 58,823, +3.0 % (+-1.25), higher in 31 of 40; touches a kill -3.6 % (+-5.5); hits a minute +0.6 % (+-5.2); no hunt stopped. The gain carries over.
 
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
@@ -160,5 +165,5 @@ Against all 62 it is still quicker at p75 and p90 (-0.16, -0.18), the hops in th
 the change of keys -0.031 / -0.017 / 0.025 (-0.030 / -0.015 / 0.020): not quicker than theirs. All ends on the Swamp: the stand 0.16 -> 0.01 s (p50). Not foretold: nobody left to step from 84, no end told in time 37, a hit 25, another choice 34. The mix of shots does not move (moving 44.0 -> 40.5 % of the casts): the 42 % was the made-up steps'.
 **First test, 2026-12-29 03:55: passed** (arm `end2`, 40 pairs, seeds 1-40, `pairs_r2_swamp.txt`): **EXP 48,894 -> 50,446, +3.2 % (+-1.7)**, higher in 31 of 40; kills +3.2 % (+-1.9); touches a kill -4.1 % (+-6.4); hits a minute -1.2 % (+-5.1); pauses 2.05 -> 2.07.
 The part it aimed at: gaps to the other side -8 %, with only a mob behind -19 %, with a hit in them -12 %; seconds a kill on raised floors 3.32 -> 3.23 (-0.09 +-0.06). More than the 0.5 to 1.5 % foretold: to be believed only after new seeds.
-**One hunt of the 40 (seed 30) stopped by itself, the same stop as round 1's two:** its rule is off here. Counts: base 0 of 400, `left` 0 of 120, `left2` 2 of 280, `end2` 1 of 40; the last two share round 2's code. Being looked for.
+**One hunt of the 40 (seed 30) stopped by itself, the same stop as round 1's two:** its rule is off here. Counts: base 0 of 400, `left` 0 of 120, `left2` 2 of 280, `end2` 1 of 40; the cause is known (above): an old fault, not this change's.
 Second test: the Swamp on 501-540, never used, by the rule of 40, and Line 1 on 1-40; a reviewer reads the code. Running.
