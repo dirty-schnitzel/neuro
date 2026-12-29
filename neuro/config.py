@@ -649,8 +649,7 @@ class Utility:
                                     # chosen and its walk key goes down while the last star flies. `--no-walk-on`: off
     walk_on_s: float = 0.45         # ... this long before the body is free at most (the amendment's forecast was made
                                     # with it: walking at 63 % of the last kills, the user on N5 57 %)
-    walk_on_near_s: float = 0.1     # ... to a point further off than this much walk (s at our walk speed, as the two below)
-    walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side
+    walk_on_edge_s: float = 0.4     # ... not with our floor's end this near on that side (s at our walk speed, as the one below)
     walk_on_clear_s: float = 1.0    # ... nor with a mob there that will survive, its body this near or nearer
     behind_s: float = 1.5           # a mob behind us that we walk on past is let be until it was this long not behind us with a shot on offer (the player's
     #                                 meetings were counted so: tools/brain/mv4_t_behind.py)
@@ -677,6 +676,9 @@ class Utility:
     where_just_left: bool = True    # THE SWITCH of the clearing loop's round 1, ON since 2026-12-29, kept by the user (docs/plans/movement/clear-loop.md; where.py, THE GROUND JUST LEFT): a mob seen only on a
                                     # ground we left a few respawn rounds ago no longer hides the places out of view. How many rounds and what such a ground weighs: the style's
                                     # `where.left`; a style without it: as off
+    where_forget_old: bool = False  # THE SWITCH, OFF: it changes how the bot plays and has to be measured first (docs/refinement.md). On: a walker not seen for `where_rounds` rounds of `respawn_s` is
+                                    # forgotten (where.py, `known`): the births of older rounds do not count either; that number for this use is not measured. Off: only once its whole ground was looked at,
+                                    # which may never come on one wider than the picture - mobs lost and seen again under new ids pile up (live, 16 minutes: 5 -> 69 remembered)
     approach_low: bool = True       # THE SWITCH, ON since 2026-12-29, a repair: a mob of our own floor within the reach sideways but too low or too high for the star's band (a slope's foot) is walked up to, as
                                     # far as the first place it can be shot from (combat.py, TOO LOW FOR THE BAND; the one-floor test's `stuck` run)
     buff_taken: bool = True         # THE SWITCH, ON since 2026-12-29, a repair: a buff's action is dated by the tap the game took, not by the first one (brain/utility/buff.py, THE TAP THE GAME TOOK): thrown into the
@@ -688,6 +690,8 @@ class Utility:
     floor_end_held: bool = True     # THE SWITCH, ON since 2026-12-29, a repair: on a floor this way has already walked off with its take-off still ahead, the other walk key is held until the picture shows
                                     # the landing (mover.py, OFF ITS END AGAIN): the Swamp's rope at x 1177, up to 39 s of the same circle
     floor_end_s: float = 0.25       # ... s of walk: an end this near counts
+    walk_on_joined: bool = False    # THE SWITCH, OFF: it changes how the bot plays and has to be measured first (docs/refinement.md). On: the walk through the last kill begins on a floor of two joined
+                                    # nodes too, when the way goes on over the seam (mover.py, `first_side`). Off: there we stand until the body is free
     # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
     rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
     rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box
@@ -720,7 +724,7 @@ class Utility:
     limit: object = None            # `--limit`: None = drawn at each hunt's start, "off", or minutes (HuntBody.limit)
     limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
                                     # between 150-180 mins")
-    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most
+    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
     exit_game: bool = False         # `--exit-game`: at the limit, and at an end nobody is there for, the game is exited by the
                                     # user's recorded keys (runtime/exit_game.py); off - until it has been seen live - the siren
     exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,

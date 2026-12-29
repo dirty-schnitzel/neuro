@@ -266,6 +266,51 @@ def test_a_walker_of_a_ground_wider_than_the_picture_is_forgotten_once_all_of_it
     assert min(seen) > t - 2 * 24 * 0.6 - 1.0                   # none from before the last sweep there and back
 
 
+OLD_S = CFG.where_rounds * CFG.respawn_s
+EDGE = (-1e4, 0.0, 1200.0, 1e4)                                 # the picture's right edge, at 1200 of a ground of 3000
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_one_mob_that_leaves_the_picture_again_and_again_under_new_ids_does_not_pile_up(on):
+    """The rest of its ground is never looked at while we stay here: with `where_forget_old` off each of its ids is remembered for good."""
+    r = Rig({1: (0, 3000, 600)})
+    r.w.cfg.where_forget_old = on
+    t, n, most = 0.0, 0, 0
+    while t < 3600.0:                                           # 10 s a time: it walks to the edge and out, and comes back as another
+        n += 1
+        for x in (1000.0, 1040.0, 1080.0, 1120.0, 1160.0):
+            t += 0.2
+            r.look(t, (1, 300), [(n, KIND, x, 600.0, 1)], EDGE)
+        for _ in range(5):
+            t += 1.8
+            r.look(t, (1, 300), [], EDGE)
+            most = max(most, len(r.w.known))
+    assert n == 360 and most == (int(OLD_S / 10.0) + 1 if on else n)
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_a_walker_is_remembered_for_the_rounds_and_then_forgotten(on):
+    """... and no longer holds the place we were going to for it. Nobody dies here: no round comes by the clock, the age is counted all the same."""
+    r = Rig({1: (0, 3000, 600)})
+    r.w.cfg.where_forget_old = on
+    mob = [(7, KIND, 1160.0, 600.0, 1)]
+    r.look(0.0, (1, 300), mob, EDGE)
+    goal = r.choose().place
+    for i in range(1, int(OLD_S)):
+        r.look(float(i), (1, 300), [], EDGE)
+    r.look(OLD_S - 0.1, (1, 300), [], EDGE)
+    pick = r.choose()
+    assert set(r.w.known) == {7} and r.w.left(r.w.t).sum() == pytest.approx(1.0) and (pick.place, pick.tier) == (goal, "seen")
+    r.look(OLD_S + 0.1, (1, 300), [], EDGE)
+    pick = r.choose()
+    if not on:
+        assert set(r.w.known) == {7} and (pick.place, pick.tier) == (goal, "seen")
+        return
+    assert not r.w.known and not r.w.left(r.w.t).any() and pick is None and r.w.goal is None
+    r.look(OLD_S + 1.0, (1, 300), mob, EDGE)                    # the same id seen again: a mob like any other, and no birth
+    assert set(r.w.known) == {7} and r.w.births == 0 and r.choose().tier == "seen"
+
+
 def test_a_flying_kind_is_placed_by_x_and_y_and_believed_by_what_was_found():
     """No ground, no spawn-point belief: a place's own mean of the flyers found on arriving."""
     r = Rig(FAR, [spawn(FLYER, 2350, 500, 2)])

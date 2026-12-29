@@ -118,7 +118,7 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
     floor, floor_lo, floor_hi    the floor under us (standing: our node; in the air: the first surface under us,
              where we land - with no graph the node we left) and its ends (the graph's; None with no graph)
     THE BODY, AS OUR KEYS GIVE IT (`KeyBelief`: the game's rules of rules/brain.md on the keys really sent - in open
-    loop the user's): held = the keys down; walk = the walk key down (-1 / +1 / 0); moving = a walk key was down
+    loop the user's): held = the keys down (none after a pause); walk = the walk key down (-1 / +1 / 0); moving = a walk key was down
     in the last second (the habit's context: B5); casts = the casts that began since the last tick [(when, by the
     held key, in a jump)] - an attack key-down with no swing running, and the held key again at each swing's end;
     swing_until / air_until / free_at = until when a swing runs, we are in the air, and the later of the two.
@@ -581,6 +581,11 @@ class KeyBelief:
         self.swing_until = self.air_until = self.walk_t = -INF
         self.walk_from = -INF                   # the walk key that is down: its key-down
         self.walk = 0
+
+    def reset(self) -> None:
+        """After a pause: every key of ours came up while the brain was not stepped (its key-ups are not told, or told late, with their own times): none is
+        held. A swing or a jump begun before it goes on to its end, as in the game: a key-down inside it begins nothing."""
+        self.held, self.walk = set(), 0
 
     def _held_casts(self, t: float, f, new: list) -> None:
         sw = f.swing_s

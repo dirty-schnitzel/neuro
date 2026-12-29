@@ -408,5 +408,11 @@ The simulator's forecast 59,700; the bot before the loop 55,800 live. The long o
 
 - **Against the user's own simulated hunt with Steel Titans** (58,474): 51,909 = 0.89, 0.8 asked: MET.
 - **The 106 hunts:** 40 of 40 and 66 of 66 (`sim\last_gate.jsonl`): MET.
-- **f (MV-4d) on against off,** seeds 1001-1040: the Swamp touches a kill -9.9 % (+-4.7), EXP +0.4 % (+-1.3); Henesys -13.1 % (+-3.9), EXP +0.7 % (+-1.7); Line 1 and Ant Tunnel IV: running.
-- The open loop: the exam's (the shots' formula is the same). To come: f's last two maps, the whole suite, the brain's time.
+- **f (MV-4d) on against off,** seeds 1001-1040: the Swamp touches a kill -9.9 % (+-4.7), EXP +0.4 % (+-1.3); Henesys -13.1 % (+-3.9), EXP +0.7 % (+-1.7); Line 1 -9.1 % (+-6.5), EXP +1.7 % (+-1.5); Ant Tunnel IV -4.8 % (+-3.5), EXP -1.8 % (+-2.2; 2 allowed): MET, f stays on.
+- **The open loop of the shots:** K3 0.079, K4 0.057, N5 0.027 (0.12 allowed): MET. Pauses above.
+- **The whole suite,** 155 files, green: four tests failed in the crowd (the brain's cost line, two of `test_window.py`, one film's pixels) and pass alone, `test_window.py`'s in turns with the older code 3 times of 3 each. `bot speed` 14.9 ms a tick, not moved.
+- **The brain's p50 on the quiet PC,** whole hunts in turns, before the loop / now: the Swamp 0.582 / **0.593** ms (runs 0.582-0.621), Line 1 0.516 / 0.548: MET, with nothing to spare.
+
+**THE MANAGER'S HALF IS MET IN EVERY ROW, 2026-12-29 20:20.** Open: the code review of pull request 5; then the plan closes and it is merged (the user: "if all pass, close and merge").
+
+**The review of pull request 5 (`docs/plans/movement/review-5.md`): ten faults of the live bot repaired, merged as f639623b, 2026-12-29 21:50.** They act after a pause, a late look, a refused shot or a hidden name tag; two changes of play stay off (`walk_on_joined`, `where_forget_old`: `docs/refinement.md`). By the user's word (passed on by that session: "just quick tests and then merge") the whole suite was not run again: 579 quick tests passed; eight whole hunts, four a map, are the exam's to the last event.

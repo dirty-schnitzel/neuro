@@ -7,6 +7,7 @@ on the links of nav/links.py, each a gesture of the Motor. For the utility brain
     m.step(s, hands)                        one look (hunt_utility.Hands: the Motor by role) -> "run" / "done" / "failed" (`reason`)
     m.leavable(t, place)  m.stop(hands)     can it be left now;  a gesture that has pressed nothing yet is taken back
     m.first_side(node, x)                   the side its first walk goes, the take-off drawn for it kept: the walk through the last kill begins so
+                                            (0: we are there, or no way; config `walk_on_joined` off: 0 too where the way goes on over a seam of our own ground)
     m.news()  m.moves                       the moves that failed or landed elsewhere, by their link;  every move made, with what was foretold
 
 A LOOK. The body model (model.py) gives our body with every key sent and planned; run on to THE FRONT - the moment a key pressed now takes effect -
@@ -417,7 +418,7 @@ class Mover:
     def first_side(self, node: int, x: float) -> int:
         """(the module's text); 0: it is right here, or no way."""
         f = SimpleNamespace(node=int(node), x=float(x), vx=0.0)
-        if not self._route(f.node, f.x, self.ways.net.ground[f.node]):
+        if not self._route(f.node, f.x, self.ways.net.ground[f.node]) or self.ways.cfg.walk_on_joined and not self._legs(f.node, f.x):     # (`_legs`: over a seam to the take-off)
             self.status = "run"
             return 0
         if not self.legs:
@@ -1233,8 +1234,7 @@ class Mover:
         climbing = "down" if down else "up" if a.x < f.y - 2.0 or "up" in self.held else "down" if "down" in self.held else None
         if loose and abs(a.x - f.y) < 0.1 * climb and climbing:     # there before the picture is: we hang and wait for it, no hovering about the height
             return self._hold(h, ())
-        if climbing:
-            self._hold(h, (climbing,))
+        self._hold(h, (climbing,) if climbing else ())      # (none: a new way at its height already, the climb key of the way before it still down)
         if loose:
             return
         b = m.at(s, m.plan(h.planned(), s))

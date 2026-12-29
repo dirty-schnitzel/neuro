@@ -13,7 +13,8 @@ act at once, from any thread.
 - A key-down for a key that is down and a key-up for a key that is not are never sent.
 - The focus guard: before every send, and every `idle_s` while nothing is due, `focused()` is asked (the game in
   front and the link alive: keyboard.Keyboard.focused). Not focused: every key up, every event dropped,
-  `lost_focus` set and `on_lost()` called (the Motor forgets its wishes). Nothing comes back by itself.
+  `lost_focus` set and `on_lost()` called (the Motor forgets its wishes). Nothing comes back by itself. `dropped`
+  counts the times there was something to let go of or to drop: it can be over before anybody else has looked.
 - `log`: every send as (when written, key, up, how late after its due time in s) - the Motor drains it.
 
 The wait is Windows' high-resolution waitable timer beside an event (what time.sleep uses since Python 3.11, but
@@ -102,6 +103,7 @@ class KeyClock:
         self.log: deque = deque()              # (when written, key, up, late s)
         self.sent = 0
         self.lost_focus = False
+        self.dropped = 0                       # times the guard found a key down or an event to come, and let go of it
         self._dirty = False                    # the events changed while the thread waited
         self._stop = threading.Event()
         self._wait = _Wait()
@@ -146,6 +148,7 @@ class KeyClock:
                 self.lost_focus = False
                 return True
             if self.down or self._ev:
+                self.dropped += 1
                 self.release_all()
             if self.on_lost is not None:
                 self.on_lost()

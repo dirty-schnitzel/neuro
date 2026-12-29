@@ -1,17 +1,17 @@
 # PLAN-movement: where the bot goes and how it gets there - the most EXP an hour, passing as human
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
-- **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 17:54
-- **Now:** THE FINAL TEST: the user's half PASSED live (50 minutes, 60,200 EXP an hour); the manager's half, in the simulator, running on bd9ee3a6
-- **Running:** the manager's simulator runs in `movement-build` since 2026-12-29 16:20
-- **Waiting on the user:** a code review session on pull request 5 (`movement-build` into `utility-build`), started by them
+- **Plan:** movement - DONE 2026-12-29 (approved 2026-12-23; the user: "if all pass, close and merge")
+- **Home:** `utility-build` since pull request 5 (before: `movement-build`)
+- **Updated:** 2026-12-29 21:56
+- **Now:** CLOSED: the final test met in both halves, the review's findings repaired, merged by pull request 5
+- **Running:** nobody
+- **Waiting on the user:** nothing
 - **Blocked by:** nothing
-- **Needs:** the PC for the simulator's runs, then quiet for the suite and the brain's time
-- **Next:** DECIDED (the user, 2026-12-29: "if all pass, close and merge"): the manager's half met and the review without a blocking fault -> the plan closes, pull request 5 is merged; then PLAN-utility's 2b-2, 2c, steps 6 and 7, Loot last; the refinement goes on in `docs/refinement.md`
-- **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, mended here 38943932); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
-- **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix, the clearing loop; MV-5 dropped (reports: `docs/plans/movement/`)
+- **Needs:** nothing
+- **Next:** refining goes on without a plan: `docs/refinement.md`; PLAN-utility goes on with 2b-2, 2c, steps 6 and 7, Loot last
+- **Touches other plans:** PLAN-utility (the whole of this is in `utility-build`: its steps 4 and 5's needs, Combat's one-floor references, B3 / B5 / B6); PLAN-simulator (the exam's forecasts of the eight Beeperz rows to be made anew); PLAN-tracker (our tag hidden at the Swamp's rope x 252); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
+- **Done:** everything: MV-1 to MV-4f, the facing, the clearing loop, the final test; MV-5 dropped (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force

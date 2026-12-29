@@ -266,6 +266,36 @@ def test_a_moving_shot_refused_leaves_no_walk_in_the_brains_mind():
     assert c.walk == 0 and [a.side for a in acts if isinstance(a, Walk)] == [0]
 
 
+@pytest.mark.parametrize("walk", [1, 0])
+def test_a_backward_shot_refused_ends_the_walk_it_was_made_from(walk):
+    """Walking away from the mob, the gesture is to let that key go: refused, it lets go of nothing, and we walked on with a key the brain knew nothing of. Standing, there is nothing to end."""
+    from neuro.brain.utility.tiers import Walk
+    c, look, f = look_rig()
+    rig = hands(0)
+    door = Door(rig.m, STYLE, c.hz)
+    if walk:
+        door.do([Walk(1)], None)
+    rig.run(1.0)
+    c.walk = walk
+    s = see(look, 1.0, [a_mob(1, 850.0)], expect=Told(1), x=1000.0)
+    o = next(o for o in c.options(s) if o.name == "backward jump-shot left")
+    o.data["off"] = (0.007, 0.09)                                       # (no backward shot of theirs turns that soon)
+    acts, ends = [], []
+    c.take(s, o, acts)
+    door.do(acts, s)
+    assert door.refused == 1 and [a.what for a in acts] == ["back_shot"] and rig.m.want == ({"right"} if walk else set())
+    for k in range(1, 4):
+        s, acts = see(look, 1.0 + k / 30, [a_mob(1, 850.0)], expect=Told(1), x=1000.0), []
+        c.options(s)
+        c.go_on(s, acts)
+        door.do(acts, s)
+        rig.run(1.0 + k / 30)
+        ends += [a.side for a in acts]
+    rig.run(2.0)
+    assert c.walk == 0 and rig.m.want == set() and not rig.m.held()     # nothing is down that the brain does not know of
+    assert ends == ([0] if walk else [])                                # told once
+
+
 def test_the_switches_are_on_read_where_they_are_needed_and_named_in_the_hunts_log():
     from neuro.sim.run import Run
     from neuro.sim.settings import Character, Player, Settings
@@ -416,3 +446,40 @@ def test_an_arrow_that_is_up_again_when_the_shot_goes_out_is_pressed_anew():
         h = m.play(G.JumpShot("left", off=(0.007, 0.0976)), ("answer", 0.95, OWN))
         rig.run(3.0)
         assert not h.refused and alone_ms(rig, "left", h.casts[0]) >= 38 - 1e-3
+
+
+# ---- everything let go of (a pause, a lost camera) with a shot still to come -------------------------------------------------
+def the_games_side(rig):
+    """The side the game faces, by the keys that were written: an attack key-down begins a swing when none runs."""
+    f = Faces(0, STEP)
+    for t, k, e in rig.events:
+        if k == "space" and e == "down" and (not f.swings or t >= f.swings[-1][1]):
+            f.swing(t, t + rig.m.facts["us.swing_s"])
+        f.key(t, k, e == "down")
+    return {1: "right", -1: "left", 0: 0}[f.at(rig.t)]
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_a_swing_that_was_only_planned_puts_off_no_turn_once_all_is_let_go(held):
+    """A swing runs and the next is on its way - a shot handed over early, or the attack key held on - when every key is let go: that next swing never comes, so an arrow tapped in its time
+    turns us, and the next shot that way presses none. The swing that runs does come to its end: an arrow tapped in it turns nobody."""
+    for seed in range(40):
+        for inside in (False, True):
+            rig = hands(seed)
+            m, swing = rig.m, rig.m.facts["us.swing_s"]
+            m.play(G.Turn("right"))
+            rig.run(1.0)
+            h = m.play(G.HeldShot("right", 3) if held else G.GroundShot("right"))
+            end = h.casts[0] + swing
+            rig.run(end - 0.15)
+            ghost = h.casts[1] if held else m.play(G.GroundShot("right"), ("free", 0.02)).casts[0]
+            m.release_all()
+            assert end - 1e-6 <= ghost < end + 0.1
+            if not inside:
+                rig.run(end + 0.1)
+            m.press_key("left", 0.08)
+            rig.run(end + 2 * swing)
+            tap = rig.downs("left")[0], rig.ups("left")[0]
+            assert rig.downs("space")[-1] < end - 0.15
+            assert tap[1] < end if inside else ghost < tap[0] and tap[1] < ghost + swing
+            assert m.expect.facing(rig.t) == the_games_side(rig) == ("right" if inside else "left"), (seed, inside)

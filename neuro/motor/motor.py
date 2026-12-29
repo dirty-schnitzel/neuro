@@ -19,8 +19,10 @@ the hold ended.)
 
 `tick(t)`, once a tick, `t` = the frame's time on the run's clock:
 - THE DEAD-MAN's first link: when the last tick was over `deadman_s` ago, everything is released first (the loop
-  hung; behind the board its own dead-man has let go already).
-- the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up.
+  hung; behind the board its own dead-man has let go already). Counted in `hung`: whoever believes a key of ours still
+  down has to look there (the utility brain's hunt: runtime/hunt_utility.py).
+- the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up. It may be
+  over by the next tick (the card's frames late, the focus gone for a moment): counted in `dropped`, to be looked at as `hung` is.
 - THE HEARTBEAT of the board (`link.beat()`, at most every `beat_s`): while the Motor has keys to send the link's
   own free-running heartbeat is off (`link.own_beat`), so a hunt loop that hangs stops feeding the board, which
   lets go of every key 1 s later - as when the bot dies or the cable is out. `release_all` gives the heartbeat
@@ -381,6 +383,10 @@ class Motor:
     def lost_focus(self) -> bool:
         return self.keys.lost_focus
 
+    @property
+    def dropped(self) -> int:
+        return self.keys.dropped
+
     # ---- once a tick -----------------------------------------------------------------------------------------
     def tick(self, t: float | None = None) -> list:
         """See the module's text. -> our key events sent up to `t` (None: all of them), oldest first."""
@@ -491,6 +497,7 @@ class Motor:
         ex.faces = [e for e in ex.faces if e[0] <= now]
         for e in ex.faces:
             e[1] = min(e[1], now)
+        ex.swings = [q for q in ex.swings if q[0] <= now]  # (a cast that will not be freezes no turn; the swing that runs does, to its end)
         ex.swing_until, ex.air_until, ex.open = min(ex.swing_until, now), min(ex.air_until, now), []
 
     # ---- the gestures (step M2) ------------------------------------------------------------------------------
