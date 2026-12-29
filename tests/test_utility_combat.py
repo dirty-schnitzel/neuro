@@ -1992,6 +1992,238 @@ def test_a_step_with_no_shot_at_its_end_walks_on_until_one_is_offered():
     assert c.decision_due(s)
 
 
+# ---- the end of a step is our own walk's, foretold (the clearing loop's round 2: config `foresee_end`)
+CHANGES = {"step": [-0.05, -0.037, -0.03, -0.02, -0.01, 0.01, 0.03, 0.1], "whole": [0.05, 0.08, 0.1, 0.15, 0.4]}
+
+
+class Stepping:
+    """A step to the left from the mob at 1060, chosen standing at x 1000 at 1.0 s, its walk key down at 1.0: our place by the game's own walk, a look every 1/30 s."""
+
+    def __init__(self, on_=True, changes=CHANGES, px=60.0, mobs=(), graph=None, **over):
+        self.c, self.look, self.f = rig(graph=graph, style=combat_style(**({"changes": changes} if changes else {}), **over))
+        self.c.cfg.foresee_end, self.c.step_px = on_, px
+        self.mobs, self.t, self.acts = [a_mob(1, 1060.0), *mobs], 1.0, []
+        s = see(self.look, 1.0, self.mobs)
+        self.c.take(s, steps(self.c, s)["step left"], acts := [])
+        assert acts == [Walk(-1, "combat")]
+        self.keys, self.k = [{"t": 1.0, "key": "left", "down": True}], s.f.at_key(1 / 30)
+
+    def x(self, t):
+        return 1000.0 - walk_on(0.0, self.f["game.walk_force"], self.f["us.walk_speed"], t - 1.0 - self.k)[0]
+
+    def tick(self, mobs=None, **us):
+        """One look more, as the tiers go through it: -> its intents."""
+        self.t += 1 / 30
+        self.s = see(self.look, self.t, self.mobs if mobs is None else mobs, keys=self.keys, **{"x": self.x(self.t), "facing": -1, **us})
+        self.keys, acts = [], []
+        self.c.options(self.s)
+        if self.c.opts and self.c.decision_due(self.s):
+            self.c.take(self.s, max(self.c.opts, key=lambda o: ("in place right" in o.name, o.data["do"] == "shot", o.habit)), acts)
+        self.c.go_on(self.s, acts)
+        self.acts += acts
+        return acts
+
+    def until(self, enough, most=60, **kw):
+        for _ in range(most):
+            if enough(self.tick(**kw)):
+                return
+        raise AssertionError("never")
+
+
+def slid_px(f, k):
+    v, dt = f["us.walk_speed"], max(0.05 - k, 0.0)                      # (the user's px were read 0.05 s after their key-up: combat.UP_S)
+    return v * dt - f["game.drag"] * dt * dt / 2
+
+
+def played(acts):
+    return [a for a in acts if isinstance(a, Play)]
+
+
+@pytest.mark.parametrize("px", [40.0, 60.0, 100.0])
+def test_the_shot_after_a_step_is_handed_over_before_its_foretold_end(px):
+    st = Stepping(px=px)
+    st.until(played)
+    (p,) = st.acts                                                      # the shot alone: the walk key is not let go into a stand
+    assert (p.what, p.side, p.anchor, p.changes, p.answers) == ("jump_shot", 1, "step_end", CHANGES["step"], CHANGES["whole"]) and p.watched
+    assert 0.05 < p.ref - st.t <= st.c.cfg.lead_s + 1e-6                # early enough for the hands
+    assert 1000.0 - st.x(p.ref + st.k) + slid_px(st.f, st.k) == pytest.approx(px, abs=0.5)      # ... and the walk ends where it was to end
+    assert st.c.step is None and st.c.kept["play"] is p and st.c.walk == 0
+    assert st.c.kept["data"]["x"] == pytest.approx(st.x(p.ref + st.k), abs=8.0)                 # judged from there, not from where we are
+
+
+def test_a_step_chosen_in_a_swing_or_a_flight_is_foretold_from_where_it_begins():
+    """Its key goes down before the body is free: the walk begins at the swing's end or the landing, and the shot is handed over before that swing is out. In the air we are elsewhere than where it
+    begins: no px of it are made there (four of a hunt's 34 steps were over on the look they were chosen, 2026-12-29)."""
+    for flight in (False, True):
+        st, busy = Stepping(px=20.0), body(swing_until=1.25, air_until=1.2 if flight else -1e9)
+        land = 1000.0
+        st.x = lambda t: land - walk_on(0.0, st.f["game.walk_force"], st.f["us.walk_speed"], t - 1.25 - st.k)[0] - (40.0 * max(0.0, 1.2 - t) / 0.2 if flight else 0.0)      # noqa: B023
+        st.c.step["until"] = 9.0
+        for _ in range(12):
+            t = st.t + 1 / 30
+            air = {"place": "air", "y": 260.0, "vx": 200.0} if flight and t < 1.2 else {}
+            if st.tick(expect=busy, **air):
+                break
+            assert st.c.step is not None
+        (p,) = st.acts
+        assert p.anchor == "step_end" and st.t < 1.25 < p.ref and 1000.0 - st.x(p.ref + st.k) + slid_px(st.f, st.k) == pytest.approx(20.0, abs=0.6)
+
+
+def test_with_the_switch_off_or_an_old_style_file_a_step_ends_as_ever():
+    seen = []
+    for kw in ({"on_": False}, {"changes": None}):
+        st = Stepping(**kw)
+        st.until(played)
+        stop, p = st.acts
+        assert stop == Walk(0, "combat") and (p.anchor, p.changes, p.ref, p.watched) == (None, None, None, False)
+        assert 1000.0 - st.x(st.t) > 45.0 and st.c.fore is None and st.c.kept is None
+        seen.append(st.t)
+    assert seen[0] == seen[1]
+    st = Stepping(on_=False)
+    st.tick(mobs=[a_mob(1, 1060.0, state="dying")])
+    assert st.c.step is not None and st.acts == []                      # (... to its full length when its mob dies)
+    assert Config().utility.foresee_end is False
+
+
+def test_the_foretold_end_keeps_to_the_floor_and_to_the_longest_step():
+    for graph, least in ((Floor(lo=850.0), 850.0 + COMBAT["edge_px"]), (None, 1000.0 - 160.0)):
+        st = Stepping(graph=graph)
+        shots, st.c._shots = st.c._shots, lambda s, *a, **k: []         # nothing on offer: the walk goes on and its next end is foretold
+        ends = []
+        for _ in range(60):
+            acts = st.tick()
+            if st.c.fore is not None:
+                at, e = st.c.fore
+                assert at - st.t <= st.c.cfg.lead_s + 1e-6 and e.x == pytest.approx(st.x(at + st.k), abs=0.5) and e.now == pytest.approx(at)
+                ends.append(e.x)
+            if acts or st.c.step is None:
+                break
+        assert ends == sorted(ends, reverse=True) and least - 0.5 <= ends[-1] <= least + 45.0
+        assert st.x(st.t + st.k) >= least - 8.0                         # (then it is over by today's rule, before the floor is)
+
+
+def test_a_shot_that_comes_on_offer_on_the_way_ends_the_walk_at_the_next_end_it_can_foretell():
+    st = Stepping(px=40.0)
+    shots = st.c._shots
+    st.c._shots = lambda s, *a, **k: shots(s, *a, **k) if s.x < 905.0 else []
+    st.until(played)
+    (p,) = st.acts
+    assert p.anchor == "step_end" and 0.05 < p.ref - st.t < 0.1 and st.x(p.ref + st.k) == pytest.approx(903.0, abs=4.0)
+
+
+@pytest.mark.parametrize("why, then", [("a hit", {"place": "air", "y": 280.0}), ("a hit", {"hp": (100, US["hp"][1])}),
+                                       ("a new mob", {"mobs": [a_mob(1, 1060.0), a_mob(5, 1100.0)]}), ("its mob is gone", {"mobs": [a_mob(1, 1060.0, state="dying"), a_mob(2, 1090.0)]})])
+def test_a_surprise_between_the_hand_over_and_the_end_is_answered_like_one(why, then):
+    st = Stepping(mobs=[a_mob(2, 1090.0)] if why == "its mob is gone" else (), px=100.0)
+    st.until(played)
+    p = st.acts.pop()
+    handed(p, p.ref - 0.03)
+    if "hp" in then:
+        st.look.last_hp = None
+        st.c.hp_was, st.c.cfg.hurt_seen_s = US["hp"][0], 0.0
+    acts = st.tick(**then)
+    assert [type(a) for a in acts] == [TakeBack, Walk] and acts[0].why == why and acts[1].side == -1       # the walk goes on
+    p.handle.cancelled = True
+    assert st.c.step["plain"] == why and st.c.walk == -1 and st.c.kept is None
+    st.acts, st.mobs = [], [a_mob(2, 1090.0)] if why == "its mob is gone" else st.mobs
+    st.until(played)
+    assert [type(a) for a in st.acts] == [Walk, Play] and st.acts[1].anchor is None and st.acts[1].changes is None         # chosen again, with the ordinary reaction
+    assert 1000.0 - st.x(st.t) > 80.0
+
+
+def test_a_target_nobody_knew_when_the_step_began_or_a_doubted_facing_is_a_surprise():
+    for new in (True, False):
+        st = Stepping()
+        if new:
+            st.mobs = [a_mob(1, 1060.0), a_mob(5, 1040.0)]              # (nearer: it is the target)
+        else:
+            st.c.doubt = True
+        st.until(lambda a: st.c.step is None or st.c.step["plain"])
+        assert st.acts == [] and st.c.step["plain"] == ("a new mob" if new else "the facing is doubted")
+        st.until(lambda a: a)
+        assert st.acts[0] == Walk(0, "combat") and played(st.acts)[0].anchor is None
+
+
+def test_a_choice_that_keeps_the_walk_key_is_made_at_the_end_among_such():
+    st = Stepping(mobs=[a_mob(2, 640.0)])                               # (beyond the reach when the step was chosen)
+    while st.c.step["plain"] is None:
+        st.t += 1 / 30
+        s = see(st.look, st.t, st.mobs, keys=st.keys, x=st.x(st.t), facing=-1)
+        st.keys = []
+        st.c.options(s)
+        if st.c.decision_due(s):
+            st.c.take(s, next(o for o in st.c.opts if o.data["side"] == -1), acts := [])
+            assert acts == [] and st.c.step is not None
+    assert st.c.step["plain"] == "the keys stay"
+    st.until(lambda a: a)
+    assert played(st.acts)[0].side == -1 and played(st.acts)[0].anchor is None
+
+
+def test_a_step_is_over_as_soon_as_nobody_is_left_to_step_from():
+    for mob, over in ((dict(state="dying"), True), (dict(x=1175.0), False), (dict(state="unseen"), False), (dict(x=1500.0), True), (dict(y=180.0, node=8), True)):
+        st = Stepping(px=100.0)
+        st.tick()
+        m = {"x": 1060.0, **mob}
+        st.tick(mobs=[a_mob(1, m.pop("x"), **m)])
+        assert (st.c.step is None) is over, mob
+    st = Stepping(px=100.0)                                             # our stars in flight will kill it: as good as dead
+    st.tick()
+    st.c.flights = [[9.0, 1, float("nan")]] * 3
+    st.tick()
+    assert st.c.step is None
+
+
+def test_the_door_rolls_the_walk_key_over_at_a_steps_end():
+    from neuro.runtime.door import Door
+    for seed in range(20):
+        now, sent = [0.0], []
+        m = a_motor(now, sent)
+        m.lib = Library(make_style(), seed=seed, humanize=True)
+        d = Door(m, combat_style(), off())
+        d.do([Walk(-1, "combat")], None)
+        run_to(m, now, 0.5)
+        p = Play("jump_shot", 1, moving=bool(seed % 2), anchor="step_end", goal="combat", changes=CHANGES["step"], answers=CHANGES["whole"], ref=0.65)
+        d.do([p], None)
+        assert not p.handle.refused and 0.65 + CHANGES["step"][0] <= p.first <= 0.65
+        run_to(m, now, 0.55)
+        if seed % 3 == 0:                                               # taken back: the walk goes on
+            d.do([TakeBack(p, "a hit", "combat"), Walk(-1, "combat")], None)
+            run_to(m, now, 2.0)
+            assert m.held() == {"left"} and len(sent) == 1
+            continue
+        run_to(m, now, 3.0)
+        up, down = next(t for t, k, dn in sent if k == "left" and not dn), next(t for t, k, dn in sent if k == "right" and dn)
+        assert up == pytest.approx(0.65, abs=1e-3) and CHANGES["step"][0] - 1e-3 <= down - up <= CHANGES["step"][-1] + 1e-3
+
+
+def test_the_turning_ground_shot_after_a_walk_is_foretold_with_the_walk_slid_out():
+    c, look, f = rig(style=combat_style(changes=CHANGES))
+    s = see(look, 1.0, [a_mob(1, 1060.0)])
+    v = f["us.walk_speed"]
+    still, going = (c._turn_px(((0.15, 0.02),) * 3, v0, s.f) for v0 in (0.0, -v))
+    assert still == pytest.approx(hop_of(0.0, 0.15, -1e-9, dataclasses.replace(s.f, kick_s=0.0))[0], abs=0.5) and going < still - 0.1 * v
+
+
+def test_a_turn_tap_at_a_walks_end_goes_down_before_its_jump():
+    """One pressed with the jump key or after it would have us hop on the way we walked, and throw that way."""
+    st = Stepping()
+    tapping(st.c, st.look, jump=((0.0, 0.1), (0.01, 0.1), (0.05, 0.12), (0.09, 0.1), (0.12, 0.15)))
+    st.until(lambda a: st.c.fore is not None)
+    assert st.c._aimed[1].lead[0] >= Config().motor.turn_step_s and any(k[-1] is True for k in st.c._taps if isinstance(k, tuple))
+    tapping(st.c, st.look, jump=((0.0, 0.1), (0.01, 0.1)))              # (hands with no other: no forecast of theirs, the Motor draws again)
+    assert st.c.tap(st.c.fore[1] if st.c.fore else st.s, []) is None
+
+
+def test_the_styles_changes_are_the_users_and_a_broken_list_is_refused():
+    v = style_mod.load("user").combat["changes"]
+    assert len(v["step"]) == len(v["whole"]) == 62 and np.percentile(v["whole"], [10, 50, 90]) == pytest.approx([0.075, 0.146, 0.472], abs=0.002) and v["fitted"]["on"] == {"20261226_233516_card#0": 24, "20261222_205124_card#0": 38}
+    assert np.percentile(v["step"], [10, 50, 90]) == pytest.approx([-0.037, -0.018, 0.023], abs=0.002)
+    for bad in ([0.2], [0.1, -0.1], [-2.0, 0.1], "soon"):
+        for k in ("step", "whole"):
+            with pytest.raises(style_mod.StyleError, match="changes"):
+                combat_style(changes={**CHANGES, k: bad})
+
+
 def test_a_step_settles_a_doubted_facing():
     c, look, f = rig()
     s = see(look, mobs=[a_mob(1, 1060.0)])
