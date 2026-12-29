@@ -261,7 +261,7 @@ No second test, by the rule: the switch stays off. 40 pairs do not exclude the 1
 **Tested** as arm `step4` against `ref3` (rounds 1 + 2), new claw, the Swamp, seeds 1-40.
 **First test, 2026-12-29 07:49: passed.** **EXP 59,802 -> 60,834, +1.7 % (+-1.4)**, higher in 26 of 40; kills +1.7 % (+-1.4); touches a kill +1.0 % (+-5.3); hits a minute +3.3 % (+-5.0); pauses 2.19 -> 2.12; no hunt stopped.
 **Quick turns 6.65 -> 5.68 a minute (-0.97 +-0.33): as many as round 1 has without round 2 (5.63);** three turns in 1.5 s 3.95 -> 3.34; all turns 25.4 -> 23.7. The user 3.7-4.5, 2.6-2.8, 17.6.
-**Second test, 2026-12-29 08:25: EXP NOT BEYOND CHANCE, so by the rule NOT KEPT on its EXP** (`step4` against `ref3`, new claw):
+**Second test, 2026-12-29 08:05: EXP NOT BEYOND CHANCE, so by the rule NOT KEPT on its EXP** (`step4` against `ref3`, new claw):
 
 | | EXP | Touches a kill | Quick turns a minute |
 |---|---|---|---|
