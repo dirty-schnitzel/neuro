@@ -492,6 +492,7 @@ class Motor:
         ex.faces = [e for e in ex.faces if e[0] <= now]
         for e in ex.faces:
             e[1] = min(e[1], now)
+        ex.swings = [q for q in ex.swings if q[0] <= now]  # (a cast that will not be freezes no turn; the swing that runs does, to its end)
         ex.swing_until, ex.air_until, ex.open = min(ex.swing_until, now), min(ex.air_until, now), []
 
     # ---- the gestures (step M2) ------------------------------------------------------------------------------

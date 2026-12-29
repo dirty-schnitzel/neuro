@@ -416,3 +416,40 @@ def test_an_arrow_that_is_up_again_when_the_shot_goes_out_is_pressed_anew():
         h = m.play(G.JumpShot("left", off=(0.007, 0.0976)), ("answer", 0.95, OWN))
         rig.run(3.0)
         assert not h.refused and alone_ms(rig, "left", h.casts[0]) >= 38 - 1e-3
+
+
+# ---- everything let go of (a pause, a lost camera) with a shot still to come -------------------------------------------------
+def the_games_side(rig):
+    """The side the game faces, by the keys that were written: an attack key-down begins a swing when none runs."""
+    f = Faces(0, STEP)
+    for t, k, e in rig.events:
+        if k == "space" and e == "down" and (not f.swings or t >= f.swings[-1][1]):
+            f.swing(t, t + rig.m.facts["us.swing_s"])
+        f.key(t, k, e == "down")
+    return {1: "right", -1: "left", 0: 0}[f.at(rig.t)]
+
+
+@pytest.mark.parametrize("held", [False, True])
+def test_a_swing_that_was_only_planned_puts_off_no_turn_once_all_is_let_go(held):
+    """A swing runs and the next is on its way - a shot handed over early, or the attack key held on - when every key is let go: that next swing never comes, so an arrow tapped in its time
+    turns us, and the next shot that way presses none. The swing that runs does come to its end: an arrow tapped in it turns nobody."""
+    for seed in range(40):
+        for inside in (False, True):
+            rig = hands(seed)
+            m, swing = rig.m, rig.m.facts["us.swing_s"]
+            m.play(G.Turn("right"))
+            rig.run(1.0)
+            h = m.play(G.HeldShot("right", 3) if held else G.GroundShot("right"))
+            end = h.casts[0] + swing
+            rig.run(end - 0.15)
+            ghost = h.casts[1] if held else m.play(G.GroundShot("right"), ("free", 0.02)).casts[0]
+            m.release_all()
+            assert end - 1e-6 <= ghost < end + 0.1
+            if not inside:
+                rig.run(end + 0.1)
+            m.press_key("left", 0.08)
+            rig.run(end + 2 * swing)
+            tap = rig.downs("left")[0], rig.ups("left")[0]
+            assert rig.downs("space")[-1] < end - 0.15
+            assert tap[1] < end if inside else ghost < tap[0] and tap[1] < ghost + swing
+            assert m.expect.facing(rig.t) == the_games_side(rig) == ("right" if inside else "left"), (seed, inside)
