@@ -261,4 +261,15 @@ No second test, by the rule: the switch stays off. 40 pairs do not exclude the 1
 **Tested** as arm `step4` against `ref3` (rounds 1 + 2), new claw, the Swamp, seeds 1-40.
 **First test, 2026-12-29 07:49: passed.** **EXP 59,802 -> 60,834, +1.7 % (+-1.4)**, higher in 26 of 40; kills +1.7 % (+-1.4); touches a kill +1.0 % (+-5.3); hits a minute +3.3 % (+-5.0); pauses 2.19 -> 2.12; no hunt stopped.
 **Quick turns 6.65 -> 5.68 a minute (-0.97 +-0.33): as many as round 1 has without round 2 (5.63);** three turns in 1.5 s 3.95 -> 3.34; all turns 25.4 -> 23.7. The user 3.7-4.5, 2.6-2.8, 17.6.
-Second test: the Swamp on 641-680, never used, which decide, and Line 1 on 1-40; a reviewer reads code and runs. Beside it, for the user's word on round 2: rounds 1 and 4 without it (arm `s14`), seeds 1-40. Running.
+**Second test, 2026-12-29 08:25: EXP NOT BEYOND CHANCE, so by the rule NOT KEPT on its EXP** (`step4` against `ref3`, new claw):
+
+| | EXP | Touches a kill | Quick turns a minute |
+|---|---|---|---|
+| **the Swamp, new seeds 641-680** | **+1.0 % (+-1.3)**, higher in 24 of 40 | the same | 6.7 -> 5.7 (both sets, -0.9 +-0.2) |
+| the Swamp, both sets, 80 pairs | +1.3 % (+-1.0) | +0.6 % (+-3.5) | |
+| Line 1, seeds 1-40 | -0.8 % (+-1.7), 2 % allowed | -0.7 % (+-6.1) | 7.1 -> 6.8 |
+
+**The reviewer: keep, for how human it is, with the text put right.** Steps after a swing by the nearest mob's distance (0-30 / 30-60 / 60-100 / 100-150 px): the user 12.2 / 11.1 / 4.9 / 3.3 %, the bot before 15.8 / 10.6 / 9.1 / 5.1, now 12.6 / 8.8 / 5.8 / 3.7. All turns 25.3 -> 23.6 a minute (the user 17.6). One weak sign against: hit within 2.5 s of a swing beside a mob 18.9 -> 20.1 % (+1.1 +-1.0).
+- **The text put right:** the touch price is only a quarter of the change. Four older recordings (M1, M2, M3, JJ2) were left out; they give 0.286 at today's price too. The user steps away far less in the newer ones: K1 + K3 0.040, the five graded 0.038, all eleven 0.081. The number is this character's play now, to be fitted again for another. The true one lies between about 0.03 and 0.10 by the definition of a step.
+- Found, not this change's: Line 1, seed 3 of `step4`, 848-942 s: 94 s to and fro on one floor with one cast; none of the other 239 Line 1 hunts has a stretch over 31 s. Being looked into with idea 19.
+**To the user, as written beforehand** (it just misses and brings the bot nearer to their play). For it: rounds 1 and 4 without round 2 (`s14`), 80 pairs, running.
