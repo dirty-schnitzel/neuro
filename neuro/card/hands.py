@@ -28,6 +28,9 @@ the second PC), let through otherwise; a key's
 key-up goes where its key-down went. Print Screen is swallowed always, as `neuro forward` does (this PC's Snipping Tool).
 A held key's auto-repeat is one press. Outside a hunt, Control switches `user` <-> `pc1` (`neuro forward`'s switch).
 
+A BOARD THAT DOES NOT ANSWER is asked again first (leonardo.py; 0.5 s): every key goes up, whose ever, the owner stays, no
+key-down is written; board.jsonl says "asked again".
+
 A LOST BOARD (a failed write, no answer): the forwarder lets every key through (forward.py's rule), the owner becomes
 `pc1`, the program says so once; it is started again to use the board (no reconnect, decision 6).
 """
@@ -285,8 +288,9 @@ class Hands:
         self.hook = KeyHook(self.fwd, say=say, program=self._program_key)
         self._down, self._swallowed = set(), set()
         self.typed = 0                                               # the key-downs of this PC's keyboard that are no program key's
-        reset, drop = leo.on_reset, leo.on_drop                     # (the forwarder's: the board's news logged too)
+        reset, drop, doubt = leo.on_reset, leo.on_drop, leo.on_doubt            # (the forwarder's: the board's news logged too)
         leo.on_reset = lambda: (reset(), log.note({"board": "deadman"}))
+        leo.on_doubt = lambda: (doubt(), log.note({"board": "asked again"}))
         leo.on_drop = lambda code, up: (drop(code, up), log.note({"board": "refused", "a": code, "up": up}))
         leo.on_write = self._wrote
         log.note({"t0": clock(), "epoch": time.time(), "port": getattr(leo, "port", ""), "owner": owner})

@@ -131,12 +131,14 @@ class CardGuard:
         self.rate = card_rate(self.arrivals)
 
     def off(self) -> tuple:
-        """(what is off, the words for it), ("", ""): nothing. "board": lost; "card": no fresh picture; "rate"; "window": not seen; "moved": to the other
+        """(what is off, the words for it), ("", ""): nothing. "board": lost; "asked": it does not answer and is asked again (leonardo.py); "card": no fresh picture; "rate"; "window": not seen; "moved": to the other
         column parity. A hunt waits for some of them (card/hunt.py `_held_up`)."""
         got = self.reader.latest()
         at = self.finder.where
         if self.link is not None and not self.link.ok:
             return "board", "the link to the board is lost"
+        if getattr(self.link, "unsure", False):
+            return "asked", "the board does not answer, it is asked again"
         if got is None or self.clock() - got[1] > self.max_age:
             return "card", ("no frame from the card" if got is None else
                             f"the card's newest frame is {1000 * (self.clock() - got[1]):.0f} ms old")

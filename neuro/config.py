@@ -748,6 +748,8 @@ class Motor:
     deadman_s: float = 1.0          # a tick this long after the last one releases everything first (the firmware's
                                     # own dead-man: 1 s without a command)
     beat_s: float = 0.1             # the board's heartbeat from `motor.tick`: at most this often
+    link_retry_s: float = 0.5       # a board that does not answer is asked again for this long before its link is lost (leonardo.py; the
+                                    # user, 2026-12-29: "about 0.5 s"; the one real fault answered 0.10 s after it was asked)
     spin_s: float = 0.0015          # the clock sleeps until this long before an event, then spins
     late_s: float = 0.0005          # a write this long after its due time is marked `late` in keys.jsonl
     switch_s: float = 0.0           # Python's thread switch interval while the Motor runs (0 = left as it is, 5 ms):

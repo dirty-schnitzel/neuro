@@ -86,7 +86,7 @@ def test_every_key_up_no_brain_step_and_back_at_another_place_the_bot_goes_on_th
     up = [r["t"] for r in g.board if r.get("op") in ("U", "R") and r["t"] > g.c.lost_t][0]
     assert up - g.c.lost_t < 0.12 and g.downs[1]["t"] > g.c.back_t
     assert not [t for t in g.looks if g.c.lost_t + 0.1 < clock(g, t) < g.c.back_t], "a look with no window"
-    assert len(g.resets) == 1 and g.resets[0] > g.c.back_t
+    assert len(g.resets) in (1, 2) and g.resets[-1] > g.c.back_t                 # (two: the key clock found it first, inside a look)
     assert g.cuts[0] == AT and g.cuts[-1] == new and "the game window is seen again" in g.log and str(new) in g.log
     quiet_after_the_hunt(g.board)
 

@@ -15,6 +15,7 @@ act at once, from any thread.
   front and the link alive: keyboard.Keyboard.focused). Not focused: every key up, every event dropped,
   `lost_focus` set and `on_lost()` called (the Motor forgets its wishes). Nothing comes back by itself. `dropped`
   counts the times there was something to let go of or to drop: it can be over before anybody else has looked.
+  (`let_go`: that, from the Motor, when the board has let go of every key by itself: motor.py, THE BOARD ASKED AGAIN.)
 - `log`: every send as (when written, key, up, how late after its due time in s) - the Motor drains it.
 
 The wait is Windows' high-resolution waitable timer beside an event (what time.sleep uses since Python 3.11, but
@@ -147,13 +148,18 @@ class KeyClock:
             if self.focused():
                 self.lost_focus = False
                 return True
+            self.let_go()
+            self.lost_focus = True
+            return False
+
+    def let_go(self) -> None:
+        """Every key up, every event dropped, the Motor's wishes forgotten (the guard's; counted in `dropped`)."""
+        with self.lock:
             if self.down or self._ev:
                 self.dropped += 1
                 self.release_all()
             if self.on_lost is not None:
                 self.on_lost()
-            self.lost_focus = True
-            return False
 
     # ---- the thread ------------------------------------------------------------------------------------------
     def pump(self, now: float):

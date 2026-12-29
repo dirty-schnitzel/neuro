@@ -11,6 +11,10 @@ THE RULE, for one key event the hook sees (`Forwarder.event`; True = swallow it)
   - flagged injected, a key not in `KEYS`, or the link to the board is gone      -> let it through, untouched
     (gone = a write failed, or the board answered nothing for `Leonardo.answer_s`: a silent board never
     leaves the user's keyboard dead for longer than that)
+  - a key-down while the board does not answer and is asked again (`Leonardo.unsure`, 0.5 s at most)
+                                                                                 -> let it through (`remote`, below: swallow,
+    typed nowhere). It has let go of every key, the user's too (`on_doubt`); one still held is a new press at its next
+    auto-repeat
   - the board was just told to make exactly this event (`echo`, 0.3 s; the first of its direction in that
     key's queue - the older ones are dropped; one the firmware refused is taken back, and a dead-man
     forgets them all and what the user held)                                    -> the board's: through
@@ -118,10 +122,11 @@ class Forwarder:
                                                    # make for the user (card/keys.py: a card recording's key log)
         self.n = {"forwarded": 0, "echo": 0, "repeat_swallowed": 0, "repeat_through": 0, "board": 0, "other": 0,
                   "echo_expired": 0, "late_repeat": 0, "echo_skipped": 0, "refused": 0, "deadman": 0, "off": 0,
-                  "late": 0}
+                  "late": 0, "unsure": 0}
         sender.on_key = self.sent
         sender.on_drop = self.dropped
         sender.on_reset = self.reset
+        sender.on_doubt = lambda: self.reset("asked again")
 
     def set_enabled(self, on: bool) -> None:
         """Off: every key is this PC's again (let through, untouched), and what the user held goes up on the
@@ -152,16 +157,16 @@ class Forwarder:
                     if c == code:
                         self._note(key, True, "refused")
 
-    def reset(self) -> None:
-        """The firmware's dead-man let go of every key: no echo is owed, and the user holds nothing on the board.
-        (A key the user still holds comes back as a new press at its next auto-repeat.)"""
+    def reset(self, why: str = "deadman") -> None:
+        """The firmware's dead-man let go of every key, or it was told to because it did not answer: no echo is owed, and the user
+        holds nothing on the board. (A key the user still holds comes back as a new press at its next auto-repeat.)"""
         with self.lock:
             for key in self.phys:
-                self._note(key, True, "deadman")
+                self._note(key, True, why)
             self.echo.clear()
             self.phys.clear()
             self.rep.clear()
-            self.n["deadman"] += 1
+            self.n["deadman"] += why == "deadman"
 
     def _is_echo(self, code: int, up: bool, now: float) -> bool:
         """The first echo of this direction in the key's queue; the ones before it were never made by the board
@@ -206,6 +211,9 @@ class Forwarder:
                 if not up:                         # this PC has it: so its repeats and its key-up
                     self.local.add(key)
                 return False
+            if not up and getattr(self.sender, "unsure", False):
+                self.n["unsure"] += self.remote
+                return self.remote
             now = self.clock()
             if self._is_echo(code, up, now):
                 self.n["echo"] += 1
@@ -261,7 +269,8 @@ class Forwarder:
                 f"after a release, {n['other']} not forwarded; {n['refused']} refused by the board, "
                 f"{n['echo_skipped']} echoes skipped, dead-man {n['deadman']}"
                 + (f"; {n['off']} let through while switched off" if n["off"] else "")
-                + (f"; {n['late']} too late for the hook, not forwarded" if n["late"] else ""))
+                + (f"; {n['late']} too late for the hook, not forwarded" if n["late"] else "")
+                + (f"; {n['unsure']} dropped while the board did not answer" if n["unsure"] else ""))
 
 
 # ------------------------------------------------------------------------------- `neuro forward`: another PC

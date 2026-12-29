@@ -30,7 +30,8 @@ in the bot's own play config `window_wait_s`, and Control given back while it is
 where the window is now (every look cuts it out at the finder's place), our place is read anew by the looks (the perceiver goes by time: nothing it knew of us
 outlives the hole) and the brain starts afresh. Moved to the other COLUMN PARITY the hunt ends (under Control: once it is given back): what the perceiver knows of a
 map is made for one (live.Maps.perceiver: seconds of work, a new tracker and new facts under the brain). In a safe end the same, its siren on; the bot on its way at
-a Lie Detector: no wait, it is the user's at once. The Lie Detector's window is looked for in the wait too, where the game's window was. The exit from the game
+a Lie Detector: no wait, it is the user's at once. THE BOARD THAT DOES NOT ANSWER, while it is asked again (leonardo.py: 0.5 s, then it is lost): the same wait,
+whoever has the keys. The Lie Detector's window is looked for in the wait too, where the game's window was. The exit from the game
 has its own rule (`CardGuard.leaving`).
 
 THE PROGRAM'S KEYS AND THE DASHBOARD'S COMMANDS, polled every look and in every wait (C7: no stretch of a loaded map
@@ -291,19 +292,22 @@ class Hunt:
 
     def _held_up(self, kind: str, why: str) -> bool:
         """The guard is false: every key up -> True: the hunt waits (the module's text, WHAT THE HUNT WAITS FOR), one frame of it; False: it ends."""
+        waits = kind in ("window", "asked") or kind == "moved" and self.control_on
         motor, body, now = self.motor, self.body, time.perf_counter()
         motor.release_all()
         if self.finder.where is None and kind == "rate":        # (nothing to see: the rate counts once it is back)
             from ..runtime.motor_card import UNSEEN
-            kind, why = "window", UNSEEN
-        if body.lie is None and (kind == "window" or kind == "moved" and self.control_on):
+            kind, why, waits = "window", UNSEEN, True
+        if body.lie is None and waits:
             if self.off is None:
-                self.off = {"t": now, "since": None}
-                self.say(f"PAUSED: {why} -> every key up; " + ("it waits as long as your keyboard is on the second PC" if self.control_on else
-                                                               f"{self.cfg.utility.window_wait_s:g} s for it to come back"))
+                self.off = {"t": now, "since": None, "why": None}
+            if self.off["why"] != kind:
+                self.off["why"] = kind
+                self.say(f"PAUSED: {why} -> every key up" + ("" if kind == "asked" else "; it waits as long as your keyboard is on the second PC" if self.control_on else
+                                                             f"; {self.cfg.utility.window_wait_s:g} s for it to come back"))
             if self.off["since"] is None and not self.control_on:
                 self.off["since"] = now
-            if self.control_on or now - self.off["since"] < self.cfg.utility.window_wait_s:
+            if self.control_on or kind == "asked" or now - self.off["since"] < self.cfg.utility.window_wait_s:      # (asked again: the board ends that, "board")
                 return self._wait()
         self.end_owner = "pc1"
         self.status = f"stopped by the guard: {why} -> every key up; nothing is pressed again (a new hunt is your word)"
@@ -323,15 +327,16 @@ class Hunt:
         t = self.grab.t - self.t0 - self.late.L
         self.owed += self.motor.tick(t)
         if self.lie_there(t, self.held_picture(frame)):
-            self.body.hand_over("the game window is not seen")
+            self.body.hand_over("it came while the hunt waited")
             self.status = self.body.status
         return self.status is None
 
-    def _seen_again(self) -> None:
+    def _well_again(self) -> None:
         """The guard is true again: the window's place is taken anew, and in the bot's own play the brain starts afresh."""
         off, self.off = self.off, None
         now, at = time.perf_counter(), self.finder.where
-        self.say(f"the game window is seen again after {now - off['t']:.2f} s, " + ("where it was" if at == self.at else f"moved from {self.at} to {at}"))
+        self.say(("the board answers" if off["why"] == "asked" else "the game window is seen") + f" again after {now - off['t']:.2f} s"
+                 + ("" if at == self.at else f"; the window moved from {self.at} to {at}"))
         self.at = at
         self.pacer.reset()
         self.late.clear()                               # (a hole in the looks)
@@ -554,7 +559,7 @@ class Hunt:
                         continue
                     break
                 if self.off is not None:
-                    self._seen_again()
+                    self._well_again()
                 tick0 = time.perf_counter()
                 frame, _ = pacer.next()
                 arrival = self.grab.t - self.t0
