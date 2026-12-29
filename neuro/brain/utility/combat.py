@@ -210,10 +210,12 @@ not by the reaction a surprise gets; a step's end by one whole moment of theirs 
   THE END OF A STEP (config `foresee_end`; `_foresee`; the clearing loop's round 2)   the step away is our own walk: when it will have made the drawn px is known from our place, our speed and the
       push of the walk key (the Situation's `reach`), never past `step_max_px` or the floor's end. What follows is done as in ONE MOMENT OF THE USER'S OWN (the style's `changes`, their steps walked to the
       end on the ground; drawn when the step begins, `_moment`): the walk key comes up at that end, the shot's own goes down so long after it - mostly before it is up, no stand between them -, the
-      attack key so long after it, and the shot's walk key is a tap as long as theirs (a moving shot keeps it down); where theirs was slow, it is their tap and their short stand. From `lead_s` before
-      that end the shots are the ones on offer FROM THERE BY THAT MOMENT (the look as if decided then, `Situation.change`; a moving hop with our walk slid out first, `_go_off`), and the one chosen is
-      handed over at once (the anchor "step_end"). None on offer from there: another moment is drawn for the next look, and the walk goes on to the next end that can still be told. ONLY what we could see coming: a target already known when the step began, a shot that turns by its own walk key, no hit since
-      the step began, the facing not doubted. Everything else is chosen at the end, as a surprise, with its reaction (a choice that keeps the walk key: again among such). Taken back, the step goes on.
+      attack key so long after it, and the shot's walk key is a tap as long as theirs (a moving shot keeps it down); where theirs was slow, it is their tap and their short stand. While it is
+      told the shots are the ones on offer FROM THERE BY THAT MOMENT (the look as if decided then, `Situation.change`; a moving hop with our walk slid out first, `_go_off`), and from `lead_s` before it the
+      one chosen is handed over at once (the anchor "step_end"); none on offer: another moment is drawn for the next look. ONLY WHAT WE COULD SEE COMING: that one end is told, the drawn length's, the
+      longest step's or the floor's, whichever is first - once it has come with no shot handed over nothing is told of this step any more -; the shot turns by its own walk key, at a mob known when the step
+      began, and it has been on offer from that end for one of the user's reactions before its first key (`_came`; `Step.react`, drawn a step); no hit since the step began, the facing not doubted.
+      Everything else is chosen at the end, as a surprise, with its reaction (a choice that keeps the walk key: again among such). Taken back, the step goes on.
       And A STEP IS OVER when no mob that will outlive our stars in flight has its body within `step_near_px` of the way it has walked (`_beside`), a walk after a crossing too: then everything is
       chosen, as a surprise. The end of an approach is not foretold: its walk key goes toward the mob, there is no change of keys in it, and where it ends is the mob's walk as much as ours
   A ROPE'S TOP (config `answer_top`; `_topped`, `Mover.out`)   the first shot after a climb out at a rope's top, at a mob that was in view from
@@ -312,7 +314,7 @@ import copy
 import math
 import statistics
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import NamedTuple
 
 import numpy as np
@@ -337,6 +339,7 @@ GRID_PX = 8.0                   # a place with a shot is looked for this finely
 LOW_PX = 10.0                   # how finely the way to a mob too low for the band is tried
 AT_FLOOR_PX = 10.0              # in the air this near a floor's line: at it
 EPS = 1e-6
+MOMENT_SMOOTH = 0.25            # a drawn moment's times are moved by this share of their spread (as the library's `smooth`)
 JUMP_AFTER = 0.005              # s: at a step's end the jump key comes this long after the keys' change at the least
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
 FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (config Events.flight has the weapon's)
@@ -391,6 +394,8 @@ class Step:
     moment: tuple | None = None     # the player's moment its end is foretold by (`_moment`; None: nothing is foretold) ...
     next: tuple | None = None       # ... another one, from the next look on
     asked: float | None = None      # ... drawn on that look
+    since: dict = field(default_factory=dict)       # mob id -> since when a shot back at it has been on offer from the foretold end (`_came`) ...
+    react: float = 0.0              # ... and how long before its first key it must have been: a reaction of the player's
     plain: str | None = None        # why its end is not foretold (None: it is)
     over: bool = False              # nobody is left to step from
 
@@ -531,6 +536,7 @@ class Combat(Goal):
         self.kept: dict | None = None           # the shot handed over ahead of its moment, no key of it out yet (WHAT WE SEE COMING)
         self.hung = self.exit = None            # (the rope we hang on, this look, the mobs in view there); out at its top, nothing chosen yet: (that look, those mobs)
         self.step = None                        # the step away or the crossing under way (`Step`)
+        self.pool, self.used = None, None       # the player's moments at a step's end: their spreads; the one used last (`_moment`)
         self.fore = None                        # ... its end foretold on this look: (when, the look as decided then) (`_foresee`)
         self.stepped = False                    # one was made and no cast has begun since
         self.safe, self.hp_was = -INF, None     # nothing touches us until then (THE SAFE TIME); the HP read last
@@ -593,19 +599,26 @@ class Combat(Goal):
         return self.cfg.foresee_end and bool(self.st.get("changes"))
 
     def _moment(self) -> tuple:
-        """One recorded moment of the player's at a step's end, whole: (the walk key toward the mob after the other one is up, the attack key after that, how long that walk key is a tap), s, each moved off
-        the recordings' grid by the library's own least, inside their range. One whose key was kept down lends a tap from another (for a shot that does not go on)."""
+        """One recorded moment of the player's at a step's end, whole: (the walk key toward the mob after the other one is up, the attack key after that, how long that walk key is a tap), s. Drawn as the
+        library draws a gesture (motor/library.py): never the one used last, each time moved by a quarter of its spread among theirs, 3 ms at the least, mirrored back inside their range. One whose key was
+        kept down lends a tap from another (for a shot that does not go on)."""
         v = self.st["changes"]["step"]
         if self.hz.jitter <= 0:
             change, whole, hold = v[len(v) // 2]
             return change, whole, hold or next(q[2] for q in v if q[2])
-        r = self.hz.rng
-        (change, whole, hold), taps = v[r.randrange(len(v))], [q[2] for q in v if q[2]]
-
-        def near(x, w):                         # (mirrored back inside: none piles up at an end)
-            x, lo, hi = x + r.gauss(0.0, MIN_SD), min(w), max(w)
-            return 2 * lo - x if x < lo else 2 * hi - x if x > hi else x
-        return near(change, [q[0] for q in v]), near(whole, [q[1] for q in v]), near(hold or taps[r.randrange(len(taps))], taps)
+        if self.pool is None or self.pool[0] is not v:
+            w = [[q[k] for q in v if q[k] is not None] for k in range(3)]
+            iqr = [float(np.subtract(*np.percentile(x, [75, 25]))) / 1.349 for x in w]
+            self.pool = (v, [(min(x), max(x), max(MIN_SD, MOMENT_SMOOTH * sd)) for x, sd in zip(w, iqr)], w[2])
+        r, taps = self.hz.rng, self.pool[2]
+        k = r.randrange(len(v))
+        k = self.used = (k + 1) % len(v) if k == self.used else k
+        out = []
+        for x, (lo, hi, sd) in zip((*v[k][:2], v[k][2] or taps[r.randrange(len(taps))]), self.pool[1]):
+            x += r.gauss(0.0, sd)
+            x = 2 * lo - x if x < lo else 2 * hi - x if x > hi else x           # (mirrored back inside: none piles up at an end)
+            out.append(min(max(x, lo), hi))
+        return tuple(out)
 
     def _draw_step(self) -> float:
         px = self.st["step_px"]
@@ -1439,7 +1452,8 @@ class Combat(Goal):
                    np.flatnonzero(s.mob_live & (dy >= s.f.level[0]) & (dy <= s.f.level[1]) & (off <= self.cfg.step_near_px)).tolist())
 
     def _foresee(self, s) -> tuple | None:
-        """THE END OF A STEP (the module's text): (when its walk key comes up, on the keys' clock; this look as if decided then: `Situation.change`), from `lead_s` before it on; None: not foretold."""
+        """THE END OF A STEP (the module's text): (when its walk key comes up, on the keys' clock; this look as if decided then: `Situation.change`); None: not foretold. There is ONE
+        end: the drawn length, or the longest step or the floor's end before it."""
         w, f, c = self.step, s.f, self.cfg
         if not self.steps_told or not self.live or w.x0 is None or not s.seen or s.x is None or s.floor_y is None:
             return None
@@ -1460,8 +1474,9 @@ class Combat(Goal):
         edge = s.floor_hi if side > 0 else s.floor_lo
         if edge is not None:
             most = side * min(most * side, edge * side - self.st["edge_px"] - (v * v / (2 * f.drag) if f.drag else 0.0))
-        at = min(max(s.reach(w.x0 + side * (w.px - slid)) - k, soon), s.reach(most) - k)
-        if not soon - EPS <= at <= s.now + c.lead_s:
+        at = min(s.reach(w.x0 + side * (w.px - slid)), s.reach(most)) - k
+        if at < soon - EPS:                                     # it has come with no shot handed over: the walk goes on, and what comes on offer from here on is a surprise
+            w.plain = "no shot in time"
             return None
         x, fast = s.on(at + min(change, 0.0) + k)               # (both keys down push nowhere)
         x += side * _slid(fast, max(change, 0.0), f.drag or 0.0)[0]
@@ -1481,6 +1496,17 @@ class Combat(Goal):
             e.set_boxes()
         return at, e
 
+    def _came(self, s, out: list) -> None:
+        """Since when a shot back at each mob has been on offer from the foretold end (`Step.since`). One stays on offer while its mob will outlive our stars in flight and there is a place for a shot at it
+        there, whether this look's moment makes one or not."""
+        w, e = self.step, self.fore[1]
+        now = {o.data["target"] for o in out if self._rolls(o.data)}
+        if w.since.keys() - now:
+            at = {int(e.mob_id[n[0]]): n[0] for n in self._survivors(e, self._flying())}
+            w.since = {m: t for m, t in w.since.items() if m in now or m in at and bool(self._shot_from(e, at[m], [e.x])[0])}
+        for m in now:
+            w.since.setdefault(m, s.now)
+
     def _rolls(self, d: dict) -> bool:
         """Does this shot change the keys at a step's end: its own walk key, the other side's than the step's, goes down before its throw?"""
         return d["turn"] and not d["shot"].back and d["side"] == -self.step.side
@@ -1495,6 +1521,8 @@ class Combat(Goal):
             return False
         shot = any(o.data["do"] == "shot" for o in self.opts)
         if self.fore is not None:
+            if self.fore[0] > s.now + self.cfg.lead_s:          # (not before it is time to hand over)
+                return False
             if any(o.data["do"] == "shot" and self._rolls(o.data) for o in self.opts):
                 return True
             now = w.moment
@@ -1692,6 +1720,8 @@ class Combat(Goal):
         prev = "g" if self._ground_run(s) else "-"
         self.fore = None if self.step is None else self._foresee(s)
         out = self._shots(s, prev, self._hold_side(s)) if self.fore is None else self._shots(self.fore[1], "-", 0)
+        if self.fore is not None:
+            self._came(s, out)
         if self.step is not None and self.step.plain == "the keys stay":
             out = [o for o in out if not self._rolls(o.data)] or out        # (the choice at the foretold end was one of these)
         if w is not None and out and self._past_leash(s):
@@ -2116,7 +2146,7 @@ class Combat(Goal):
 
     def terms(self, s) -> dict:
         r = lambda v: None if v is None or abs(v) == INF else round(v, 3)      # noqa: E731
-        aimed = self._aimed[2] if self._aimed[0] is s else {}
+        aimed = self._aimed[2] if self._aimed[0] is (s if self.fore is None else self.fore[1]) else {}       # (a step's end foretold: the shots from there)
         place = next((x.name for x in self.jumps if not (x.moving or x.back)), None)
         return {"free_at": r(s.free_at), "facing": s.facing, "walk": self.walk, "hold": self._hold_side(s),
                 "step": None if self.step is None else [self.step.side, round(self.step.px, 1)],
@@ -2186,9 +2216,10 @@ class Combat(Goal):
             self._take_step(s, d, option.secs, acts)
             return
         fore = self.fore if d["do"] == "shot" and self.step is not None else None
-        if fore is not None and (self.doubt or not self._rolls(d) or d["target"] not in self.step.mobs):
+        late = fore is not None and fore[0] + min(fore[1].change[0], 0.0) < self.step.since.get(d["target"], INF) + self.step.react
+        if fore is not None and (self.doubt or not self._rolls(d) or d["target"] not in self.step.mobs or late):
             # a surprise, or no change of keys to foretell: it ends as it always did, the shot chosen then
-            self.step.plain = "the facing is doubted" if self.doubt else "the keys stay" if not self._rolls(d) else "a new mob"
+            self.step.plain = "the facing is doubted" if self.doubt else "the keys stay" if not self._rolls(d) else "a new mob" if d["target"] not in self.step.mobs else "on offer too late"
             return
         if self.doubt:                          # the facing is doubted: first a tap to the side we believe we face
             if s.t < s.swing_until:             # (never inside a swing: the game drops it)
@@ -2276,7 +2307,7 @@ class Combat(Goal):
         self.last = Play(what, side, shot.moving, "free" if s.now < s.free_at else None, casts, self.name, off=d["off"],
                          lead=d["lead"], gap=d.get("gap"))
         if fore is not None:
-            self.last.anchor, self.last.change, self.last.ref = "step_end", fore[1].change, fore[0]
+            self.last.anchor, self.last.change, self.last.ref, self.last.since = "step_end", fore[1].change, fore[0], self.step.since[d["target"]]
         elif early:
             self.last.anchor, self.last.answers = "turn", self.st["answers"]["turn"]
         elif self.cfg.answer_top and exit is not None and d["target"] in exit[1] and s.now >= s.free_at and self.st.get("answers"):
@@ -2312,7 +2343,12 @@ class Combat(Goal):
         self.approach, self.stepped = None, True
         cross = d["do"] == "cross"
         self.step = Step(side, 0.0 if cross else d["px"], (s.t + secs if cross else max(s.now, s.free_at)) + walk_s, s.t, frozenset(s.mob_id.tolist()), None if cross else s.x_cast, s.place == "stand" and not cross,
-                         moment=self._moment() if self.steps_told and not cross else None, plain="a crossing" if cross else None)
+                         plain="a crossing" if cross else None)
+        if self.steps_told and not cross:
+            self.step.moment = self._moment()
+            self.step.react = self.gaps(s.f)["react"] if self.hands is None else self.hands.reaction()
+            if d["need"] <= d["px"]:            # (the step was chosen because a shot back at its mob is on offer from there)
+                self.step.since[d["target"]] = s.now
         if cross:
             self.last = Play("jump", side, True, None, 0, self.name, lead=d["lead"])
             acts.append(self.last)
