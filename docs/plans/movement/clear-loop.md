@@ -115,7 +115,15 @@ The part it aimed at moved first: mobs at arrival 2.26 -> 2.53, kills a visit 2.
 | the Swamp, new seeds 201-240 | **49,335 -> 50,490, +2.3 % (+-1.5)**, higher in 28 of 40 | -3.1 % (+-5.1) | +3.2 % (+-1.6) | the same |
 | Line 1, seeds 1-40 (15 runs the same to the last event) | -0.4 % (+-1.3), 2 % allowed | -3.0 % (+-3.2) | -0.4 % | the same |
 
-Mobs at arrival +0.32, kills a visit +15 %, seconds a kill on raised floors 3.31 -> 3.19 on the new seeds. It waits for the reviewer's word.
+Mobs at arrival +0.32, kills a visit +15 %, seconds a kill on raised floors 3.31 -> 3.19 on the new seeds.
+
+**The review (an Opus agent that saw the code and the numbers only): KEEP WITH A REPAIR.** Both seed sets together +2.7 % (+-1.0), not resting on a few seeds; the extra kills come within 10 s of the first other choice.
+- **Where the EXP is:** the raised floors give the same kills in 10-13 % fewer visits; the time saved goes to the ground floor (+1,509 +-361 EXP an hour there, the raised floors -162 +-438).
+- **More like the user:** a mob only on the floor behind, on / back / other: the user 61 / 31 / 8 %, the bot 5 / 92 / 4 before, 37-40 / 52-54 / 9 now; time on the ground floor 27 % as theirs (23). On K1, K2, K4, N5, REF it goes back as they do.
+- **Fault A, to be mended first:** as we land the tracker names the floor below, so the floor we land on counts as "just left" and the bot turns away from living mobs beside it (about 1.4 times a run). Smaller: the grounds held on the way go stale; staying on the marks is not weighed in an opened list; two lines of the header are not true. In work.
+- *Against, for the record:* a gain on one map with one character; the term is fitted on that map's own recording (K3), and hardly matters.
+- Not this change's: Line 1, seed 18, 86-117 s, the bot paces 170 px left and right for 30 s, 25 turns, no kill, the mover never reaching its place; stands of up to 15 s at a rope's top at x 252, likely the hidden name tag.
+After the repair it is tested again: seeds 1-40, 40 new ones (241-280) and Line 1.
 
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
 **The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
