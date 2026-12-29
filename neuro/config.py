@@ -663,8 +663,8 @@ class Utility:
                                     # `where.left`; a style without it: as off
     buff_taken: bool = False        # THE SWITCH: a buff's action is dated by the tap the game took, not by the first one (brain/utility/buff.py, THE TAP THE GAME TOOK): thrown into the
                                     # air at the first, the body was held believed free too soon, and two dead jump keys ended a simulated hunt (docs/plans/movement/clear-loop.md)
-    rope_top_kept: bool = False     # THE SWITCH: the last moment of a climb out at a rope's top is never left for another goal (mover.py, HUNG JUST UNDER A ROPE'S TOP): a new way
-                                    # let go of up a pixel too soon there, and two jump-shots from the rope ended two simulated hunts (docs/plans/movement/clear-loop.md)
+    rope_top_kept: bool = False     # THE SWITCH: hung a pixel or two under a rope's top, up let go too soon, no shot is taken before up was pressed again (mover.py, HUNG JUST UNDER
+                                    # A ROPE'S TOP): two jump-shots from the rope ended two simulated hunts (docs/plans/movement/clear-loop.md)
     # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
     rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
     rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box

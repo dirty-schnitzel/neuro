@@ -4,6 +4,7 @@ height for a rest: tests/test_utility_rest.py."""
 import dataclasses
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -663,67 +664,80 @@ def test_hung_there_the_way_is_not_left_and_a_lost_up_key_is_pressed_again():
     assert w.m.status == "done" and w.b.mode == STAND and len(w.downs("up")) == 2
 
 
-def out_with_a_new_goal(kept, seed, after, L=0.085, goal=505.0):
-    """Up a rope to a floor. `after` looks after the way out of the rope has begun (its key-up told, up held on past the exit) the mob the way is for has walked, and Combat takes a new
-    way as soon as the old one may be left. The host believes the picture `L` old, it is 0.067: the model's body is a pixel or two ahead of ours."""
-    w = World(LONG, seed=seed, L=L, tracker=True)
+# the rope ends 2 px under its floor, as every rope of the maps does (1.1-3 px on 61 ropes of five maps)
+UNDER = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(3, 300, 300, 800, 300), ropes=((500, 302, 575),)), edges=False)
+
+
+def out_to_a_shot(kept, seed, after=None, goal=505.0, **kw):
+    """Up a rope and out, as Combat plays it: `after` looks after the way out has begun (None: never) the mob the way is for has walked, and a new way is taken when the old one may be
+    left; on the first look that tells us standing with the way free to be left a shot is on offer, and it is left for it. The host believes the picture 0.092 s old, it is 0.067: the
+    model's body is a pixel or two ahead of ours. -> (the world, the body's true state at that look, that look's number)"""
+    w = World(UNDER, seed=seed, **{"L": 0.092, "tracker": True, **kw})
     keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, rope_top_kept=kept)      # (the worlds share their links)
     w.put(-1, 400.0 + 1.3 * seed).rest(0.3).go(3, 440.0)
-    old, n, blocked = w.m, 0, 0
-    while w.now < 6.0 and (w.m is old or w.m.status == "run"):
-        if w.m is old and (n or old.fly is not None and old.fly.link.kind == "top"):
-            n += 1
-            if n > after:
-                if old.leavable(w.s.t, w.s.place):
-                    old.stop(Hands(w.motor))
+    old, n, got = w.m, 0, []
+
+    def ask(m):
+        step = m.step
+
+        def look(s, h):
+            nonlocal n
+            m.out(s)
+            if m is old and (n or m.fly is not None and m.fly.link.kind == "top"):
+                n += 1
+                if after is not None and n > after and s.place == "rope" and m.leavable(s.t, s.place):
+                    m.stop(h)
                     w.go(3, goal)
-                else:
-                    blocked += 1
+                    ask(w.m)
+                    return w.m.step(s, h)
+            if s.place == "stand" and m.leavable(s.t, s.place):
+                got.append((w.b.mode, w.n))
+                m.stop(h)
+                w.motor.hold(set())
+                return m.status
+            return step(s, h)
+        m.step = look
+    ask(old)
+    while w.now < 6.0 and not got:
         w.look()
-    w.rest(0.5)
+    w.rest(0.3)
     w.ways.cfg = keep
-    return w, blocked
+    return w, *got[0]
 
 
-@pytest.mark.parametrize("after", [0, 1, 2, 3])
-def test_a_goal_moved_on_the_way_out_of_a_rope_does_not_let_go_of_up_too_soon(after):
-    """The Swamp, seed 37 at 436.2 s: the mob walked, its point went from x 193 to 257 two looks before the rope's top; the new way knew nothing of the old one's up key held past the exit,
-    let go of it and was "done", our feet 1.4 px under the top - read as standing. Two jump-shots from there did not take off, and the hunt stopped."""
-    for seed in range(20):
-        w, blocked = out_with_a_new_goal(True, seed, after)
-        assert w.b.mode == STAND and w.b.node == 3 and abs(w.b.x - 505.0) < TOL + 4, (seed, w.b.mode, w.b.y)
-        assert blocked <= 12, blocked                                   # (0.4 s at the most)
+CASES = [(seed, after, goal) for after, goal in ((None, 0.0), (0, 505.0), (0, 560.0), (1, 560.0)) for seed in range(20)]
 
 
-def test_with_that_switch_off_it_hangs_there_as_before():
-    assert any(out_with_a_new_goal(False, seed, 0)[0].b.mode == ROPE for seed in range(20))
+def test_no_shot_is_taken_from_just_under_a_ropes_top():
+    """The Swamp, seed 37 at 436.2 s: the mob walked, its point went from x 193 to 257 two looks before the rope's top; the new way knew nothing of the up key the old one was to hold past
+    the exit and let go of it, our feet 1.4 px under the top. Read as standing, two jump-shots from there did not take off, and the hunt stopped."""
+    before = [out_to_a_shot(False, *case)[1] for case in CASES]
+    assert 4 <= before.count(ROPE) < 20 and all(m == STAND for (_, after, _), m in zip(CASES, before) if after is None)
+    for case, was in zip(CASES, before):
+        w, mode, look = out_to_a_shot(True, *case)
+        assert mode == STAND and w.b.mode == STAND and (was != ROPE or look < 75), (case, look)
 
 
-def test_thrown_on_the_way_out_the_way_can_be_left_once_we_have_landed():
-    for seed in range(4):
-        w = World(LONG, seed=seed, L=0.067, tracker=True)
-        w.ways.cfg.rope_top_kept = True
-        try:
-            w.put(-1, 400.0).rest(0.3).go(3, 700.0)
-            hit = left = None
-            while w.now < 5.0 and left is None:
-                w.look()
-                if hit is None and w.m.fly is not None and w.m.fly.link.kind == "top":
-                    w.b.mode, w.b.node, w.b.vx, w.b.vy = AIR, 0, 90.0, -300.0       # (a mob's body over the exit)
-                    w.b.y -= 4.0
-                    hit = w.now
-                elif hit is not None and w.b.mode == STAND and w.m.leavable(w.s.t, w.s.place):
-                    left = w.now
-                down = next((t for t, m in w.modes if hit is not None and t > hit + 0.1 and m == STAND), None)
-            assert left is not None and left < down + 0.25, (hit, down, left)
-        finally:
-            w.ways.cfg.rope_top_kept = False
+def test_an_exit_that_is_one_stays_as_it_was_to_the_last_key():
+    """Its choice comes on the same look, its keys at the same moments, whoever's way it was."""
+    same = 0
+    for case in CASES:
+        (a, mode, n), (b, _, m) = (out_to_a_shot(kept, *case) for kept in (False, True))
+        if mode == STAND:
+            assert n == m and a.sent == b.sent and a.track == b.track, case
+            same += 1
+    assert same > 60
 
 
-def test_the_wait_under_the_top_can_still_be_left_with_it():
-    seen = []
-    climb(lambda t: [(500.0, 0.0)] if t < 6.0 else [], rope_top_kept=True, meddle=lambda q: seen.append(q.m.leavable(q.now, "rope")) if q.m.waiting else None)
-    assert len(seen) > 5 and all(seen)
+@pytest.mark.parametrize("who", ["Neuralz", "JenkinsJob2"])
+def test_hung_there_it_is_told_although_our_speed_still_says_we_climb(who):
+    """The tracker's speed is that of the last 0.2 s: at first it still climbs. The picture taken after up was let go, our feet under the floor in it, says enough."""
+    def climbing(m, **k):
+        real = Mover._hung
+        m.setattr(Mover, "_hung", lambda self, s: real(self, SimpleNamespace(**{**vars(s), "vy": -120.0, **k})))
+    with pytest.MonkeyPatch.context() as m:
+        climbing(m)
+        assert all(out_to_a_shot(True, *case, who=who)[1] == STAND for case in CASES)
 
 
 def test_out_at_a_ropes_top_the_way_can_be_left_a_look_sooner_when_it_is_asked_before_the_choice():
