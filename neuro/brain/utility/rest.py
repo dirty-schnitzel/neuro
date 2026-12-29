@@ -35,7 +35,8 @@ hiding meanwhile, and one look of the tag begins the time anew).
 DARK SIGHT (config `dark_sight`; a skill of use `hide`, a toggle the game ends at our next attack). On a map with no place of either kind the nearest rope is
 one ("dark"), and it is the last rest's when no safe one is near: hanging still there, ONE press - never a buff's tapped cast - and the rest counts from the
 moment its MP step has come and its icon has held for `HELD_S` (perception/icons.py, read by the hunt while `wants_icon`); else one more try, then the rest is
-given up. The icon gone ends the rest. Hidden already: no press, the same key would end it.
+given up - the last one goes on to another place or the hunt's end, as when a place is not reached. The icon gone ends the rest. Hidden already: no press, the
+same key would end it.
 THE WAY (`ask`): the mover's (mover.py) - it takes a node and a POSITION on it, x on a floor, on a rope the height of our feet, and ends there still, no
 key down. A move of it that fails at the place itself is a try.
 Its random numbers are its own: with no rest due nothing in the hunt's other choices moves by a draw.
@@ -440,6 +441,9 @@ class Rest(Goal):
                 self._give_up(s, f"{len(self.left)} places not reached")
 
     def _give_up(self, s, why: str) -> None:
+        if self.last:                           # (Dark Sight did not take: this place is no good, and the hunt must end)
+            self.events.append(f"rest: {why}")
+            return self._another(s)
         self.state, self.again_t = "idle", s.t + self.cfg.rest_again_s
         self.events.append(f"rest given up: {why}; asked again in {self.cfg.rest_again_s:.0f} s")
 
