@@ -41,8 +41,9 @@ from statistics import NormalDist
 
 import numpy as np
 
+from .gestures import MIN_SD, alone_of
+
 MIN_POOL = 30                   # E7: a kind with under 30 instances at a tier takes the next tier's too
-MIN_SD = 0.003                  # s: the least a time is moved by (the recordings sit on a 7.5 ms grid)
 SAME = 0.00015                  # s: two gaps this close are "the same to 0.1 ms"
 # a kind's times (moved by the smoothing); the holds its speed score is made of and its tempo's family
 TIMES = {"jump_shot": ("off", "jh", "ah", "gap", "lead", "tgap", "wup"), "jump": ("jh", "gap", "lead", "tgap", "wup"),
@@ -58,11 +59,6 @@ TEMPO = {"jump_shot": (("jh", "ah"), "hand"), "back_shot": (("jh", "ah"), "hand"
          "ground_shot": (("ah",), "hand"), "tap": (("h",), "walk"), "pot": (("h",), "pot")}
 LISTS = ("h", "g")              # a burst's holds and gaps (loot, buff)
 _INV = NormalDist().inv_cdf
-
-
-def alone_of(i: dict) -> float:
-    """How long the turning side of a backward jump-shot's instance is down alone before its attack key, s (the other key comes up `bo` after it goes down): the span "alone" of a draw's `within`."""
-    return i["off"] - i["ad"] - max(i["bo"], 0.0)
 
 
 def swing_tier(sw: float) -> int:

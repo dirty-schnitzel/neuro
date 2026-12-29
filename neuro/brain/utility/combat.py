@@ -330,8 +330,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ...motor.gestures import MIN_GAP
-from ...motor.library import MIN_SD, alone_of
+from ...motor.gestures import MIN_GAP, MIN_SD, alone_of
 from . import value
 from .situation import OUT, band_depths, walk_on
 from .idle import Idle

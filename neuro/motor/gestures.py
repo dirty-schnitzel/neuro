@@ -211,6 +211,12 @@ class BuffCast:
 MOVES = (Jump, Grab, Drop, Leap, Hops)              # the jumps with no shot
 BODY = (JumpShot, BackShot, *MOVES, GroundShot, HeldShot)   # these wait for the body to be free (E7, the rhythm's rule)
 MIN_GAP = 0.012                                     # between a key's up and its next down inside one gesture
+MIN_SD = 0.003                                      # s: the least a drawn time is moved by (library.py; the recordings sit on a 7.5 ms grid)
+
+
+def alone_of(i: dict) -> float:
+    """How long the turning side of a backward jump-shot's instance is down alone before its attack key, s (the other key comes up `bo` after it goes down): the span "alone" of a library draw's `within`."""
+    return i["off"] - i["ad"] - max(i["bo"], 0.0)
 
 
 def events(intent, d: dict, swing: float, air: float | None = None) -> list:
