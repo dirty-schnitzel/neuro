@@ -313,7 +313,7 @@ class Look:
         self.eye, self.keys, self.fps = eye, keys, fps
         delay = w.settings.delays.picture
         self.D = PICTURE_S if delay is None else delay
-        self.late = Lateness(cfg.check, self.D + HANDS_S, keys.get("jump"), swing_s or (lambda: w.now.swing))
+        self.late = Lateness(cfg.check, self.D + HANDS_S, keys.get("jump"), swing_s or (lambda: w.now.swing), [k for r, k in keys.items() if r.startswith("buff:")])
         self.L = self.late.L
         self.stop: list | None = None           # [when, why] the lateness ends a live hunt: whoever plays obeys it (players/brain.py)
         self.n = 0                              # the next picture's number

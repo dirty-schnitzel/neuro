@@ -290,7 +290,8 @@ class Hunt:
             "now")
         L0, whence = LATE.start(cfg.check)
         self.late = LATE.Lateness(cfg.check, L0, motor.roles.get("jump"),
-                                  lambda: per.registry.get("us.swing_s") if per.registry is not None else None)
+                                  lambda: per.registry.get("us.swing_s") if per.registry is not None else None,
+                                  [k for r, k in motor.roles.items() if r.startswith("buff:")])
         motor.lateness = brain.look.late = L0
         say(f"the card's lateness L starts at {1000 * L0:.1f} ms ({whence}); corrected by the bot's own jumps in play")
         self._warm()
