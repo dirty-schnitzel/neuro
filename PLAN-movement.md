@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 05:22
-- **Now:** MV-5: every readable row met but the suite's (one `stuck` run, being mended), the EXP row and the clips now with the old claw's material; the clearing loop: ROUND 1 KEPT, round 2 repaired and tested again
+- **Updated:** 2026-12-29 05:44
+- **Now:** MV-5: every row met but the suite's (one `stuck` run, being mended) and the clips, which are cut (old claw) and wait for the user; the clearing loop: ROUND 1 KEPT, round 2 repaired and tested again
 - **Running:** the clearing loop in `clear-build` and `clear-r2`, the manager with agents, since 2026-12-29 00:58; MV-5's session on its two open rows since 05:22
-- **Waiting on the user:** 1. the fourteen clips of Line 1, `...\movement-plan\mv3\clips\`, and MV-5's fourteen when they are cut; later: whether the loop's result goes in before MV-5's verdict; round 2's quick turns
+- **Waiting on the user:** 1. MV-5's fourteen clips, `...\movement-plan\mv5\clips\` (never `old_claw_draw` beside it): bot or me 2. the fourteen of Line 1, `...\mv3\clips\`, no gate; later: whether the loop's result goes in before MV-5's verdict; round 2's quick turns
 - **Blocked by:** nothing
 - **Needs:** the PC shared (10 Python processes in all); nothing beside a live hunt or recording; the user for the points above
 - **Next:** the user's word on MV-5's rows; the check (Opus, medium), not run yet; the loop's exam, then a live hunt they watch; "The clearing loop"
