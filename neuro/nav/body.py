@@ -631,6 +631,7 @@ class Follow:
         self.hit = False                                            # our HP changed inside this hole
         self.stood = 0                                              # the floor stood on last
         self.t = -INF
+        self.climb_told = getattr(self.c, "climb_told", False)      # (A KEY TOLD LATE; an old hunt's own config, played again by sim/exam.py, has no such switch)
 
     def set(self, lag: float | None = None, motion: Motion | None = None) -> None:
         """A new delay, or other facts (a buff)."""
@@ -661,7 +662,7 @@ class Follow:
         """One look of time t: `at` = our feet (x, y) as the tag reader gives them, None: not seen."""
         c = self.c
         last, self.t = self.t, t
-        if c.climb_told:
+        if self.climb_told:
             for b in self.copies[1:2]:
                 down = b.log.at(b.kt) if "up" in b.held or "down" in b.held else b.held
                 for k in ("up", "down"):
