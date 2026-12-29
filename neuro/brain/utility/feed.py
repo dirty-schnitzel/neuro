@@ -3,6 +3,8 @@ foreground goal does. THE PET IS FED WHEN IT LOOKS SAD (the user, 2026-12-29): a
 
 SAD SEEN (`saw`, from the hunt's body: perception/pet.py): one sighting is enough. After a drawn delay (config `pet_delay_s`), in a lull (buff.py `lull`: no mob
 in the box, none of our floor beside us) and with our tag read, `pet_foods` foods (3, always: "they are cheap so waste is not important"), one after the other.
+THE WAIT FOR A LULL HAS AN END, drawn once a feeding (config `pet_wait_s`, about 3 minutes after the sighting): from then on the foods still owed are given whoever
+stands there, their gaps as they are - on a crowded map the lull may never come. With our tag not read nothing is pressed then either.
 THE PROOF is the count on the hotkey bar: every fall of it since the sighting is a food eaten, whoever pressed - a fall later than we waited for counts too. The
 next food's key goes down a drawn gap (`pet_gap_s`) after the last one's fall: the game takes no second one sooner (the user's own feedings: 10 presses in 1.9 s
 gave 3 foods, a count falls 0.42-0.83 s after its key).
@@ -37,6 +39,8 @@ class Feed(Goal):
         self.sad = False
         self.eaten = self.tries = 0
         self.at = -math.inf             # no press before this
+        self.by = math.inf              # from here on without a lull ...
+        self.told_by = False            # ... and that is said
         self.key = self.asked_t = self.down_t = self.tap = None         # the press whose fall is waited for
 
     def set_profile(self, profile) -> None:
@@ -58,6 +62,7 @@ class Feed(Goal):
             return
         self._end()
         self.sad, self.at = True, t + self.hz.between(*self.cfg.pet_delay_s)
+        self.by = t + self.hz.between(*self.cfg.pet_wait_s)
         self.events.append(f"{self.pet} looks sad: {self.cfg.pet_foods} foods in the next lull")
 
     # ---- the count ------------------------------------------------------------------------------------------------
@@ -112,8 +117,14 @@ class Feed(Goal):
             return []
         if self.asked_t is not None:
             self._wait(s)
-        if not self.sad or self.asked_t is not None or s.t < self.at or not s.seen or s.x is None or not lull(s, self.cfg):
+        if not self.sad or self.asked_t is not None or s.t < self.at or not s.seen or s.x is None:
             return []
+        if not lull(s, self.cfg):
+            if s.t < self.by:
+                return []
+            if not self.told_by:
+                self.told_by = True
+                self.events.append(f"{self.pet}: no lull came: fed without one")
         n = next(n for n, (_, left) in enumerate(row) if left)
         return [Option("food", data=n)]
 

@@ -173,6 +173,48 @@ def test_it_waits_for_a_lull():
     assert len(p.taps) == 3
 
 
+CROWD = [a_mob(1, 1060.0, kind=KIND)]                                 # a mob in the box all the time: never a lull
+
+
+def test_on_a_crowded_map_the_wait_for_a_lull_has_an_end():
+    p = Play().run(1).sad()
+    t, (lo, hi) = p.t, CFG.pet_wait_s
+    assert 120 <= lo < hi <= 240                                      # (about three minutes: the user, 2026-12-29)
+    p.run(lo - 1, mobs=CROWD)
+    assert p.taps == []
+    p.run(hi - lo + 20, mobs=CROWD)
+    assert len(p.taps) == 3 and p.left == 17 and lo <= p.taps[0] - t <= hi + 0.1
+    assert all(p.lag + CFG.pet_gap_s[0] < b - a < p.lag + CFG.pet_gap_s[1] + 0.2 for a, b in zip(p.taps, p.taps[1:]))      # their gaps as they are
+    assert sum("no lull" in x for x in p.says) == 1
+
+
+def test_the_end_of_the_wait_is_drawn():
+    ends = set()
+    for seed in range(8):
+        p = Play(hz=on(seed)).run(1).sad()
+        t = p.t
+        p.run(CFG.pet_wait_s[1] + 20, mobs=CROWD)
+        assert len(p.taps) == 3 and CFG.pet_wait_s[0] <= p.taps[0] - t <= CFG.pet_wait_s[1] + 0.1
+        ends.add(round(p.taps[0] - t, 1))
+    assert len(ends) > 6
+
+
+def test_foods_still_owed_when_the_lull_ends_come_by_the_same_end():
+    p = Play().run(1).sad()
+    t = p.t
+    while len(p.taps) < 1:
+        p.tick()
+    p.run(CFG.pet_wait_s[0] - (p.t - t) - 1, mobs=CROWD)
+    assert len(p.taps) == 1                                           # (the lull was over after the first)
+    p.run(CFG.pet_wait_s[1] - CFG.pet_wait_s[0] + 20, mobs=CROWD)
+    assert len(p.taps) == 3 and p.taps[1] - t >= CFG.pet_wait_s[0]
+
+
+def test_the_waits_end_does_not_press_with_our_tag_not_read():
+    p = Play().run(1).sad().run(CFG.pet_wait_s[1] + 20, seen=False)
+    assert p.taps == []
+
+
 def test_our_tag_not_read_nothing_is_pressed():
     p = Play().run(1).sad().run(40, seen=False)
     assert p.taps == []

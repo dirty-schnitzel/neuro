@@ -535,6 +535,7 @@ class Utility:
     # ---- Feed (PLAN-utility step 5c; brain/utility/feed.py) ----
     pet_foods: int = 3              # a sad pet gets this many foods (the user, 2026-12-29: "always 3")
     pet_delay_s: tuple = (2.0, 10.0)  # ... the first this long after it was seen sad, in the next lull (chosen: from under 30 to 0 it is 19 minutes)
+    pet_wait_s: tuple = (150.0, 210.0)  # ... and with no lull this long after it was seen sad the foods still owed are given without one (the user, 2026-12-29: about 3 minutes)
     pet_gap_s: tuple = (0.3, 1.0)   # ... the next this long after the count fell for the last one (the user's: 0.31-0.62 s)
     pet_step_s: float = 1.5         # the count's fall is awaited this long after the key (seen 0.42-0.83 s after it: 13 of the user's)
     pet_tries: int = 3              # presses running with no fall before it is given up and said
