@@ -259,7 +259,29 @@ def test_no_hunt_without_a_style_a_tracker_or_with_a_node_the_map_lacks(tmp_path
     assert kb.events == []
 
 
-# ---- the rate (runtime/pace.py; PLAN-utility step 1's close) ---------------------------------------------------------
+def test_a_pause_starts_the_brain_afresh_once_though_the_guard_saw_the_focus_go_first(tmp_path, monkeypatch, hunting):
+    """The key clock's own thread finds the game not focused between two looks and lets go of the walk key; the loop's next frame finds it too and pauses."""
+    from neuro.brain.utility import Utility
+    resets, real, look, back = [], Utility.reset, hunt_utility.HuntBody.look, [0.0]
+    monkeypatch.setattr(Utility, "reset", lambda self: resets.append(1) or real(self))
+    _walks(monkeypatch)
+
+    def then_the_focus_goes(body, *a, **kw):
+        got = look(body, *a, **kw)
+        if body.frames_n == 80:
+            back[0] = time.perf_counter() + 0.5
+            while not body.motor.dropped and time.perf_counter() < back[0]:
+                pass
+        return got
+    monkeypatch.setattr(hunt_utility.HuntBody, "look", then_the_focus_goes)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.5, focus_script=lambda n: time.perf_counter() >= back[0])
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and "PAUSED: game not focused" in log and "resumed" in log, log
+    assert [k["down"] for k in _keys(out) if k["key"] == "right"] == [True, False, True, False]
+    assert len(resets) == 1 and "the brain starts afresh" not in log, log
+
+
+# ---- an error in the hunt: the alarm -----------------------------------------------------------------------------------
 class Breaks(Sight):
     """A look of the hunt fails, the walk key down."""
     at = 80
@@ -309,6 +331,7 @@ def test_an_error_after_the_users_own_end_or_a_lie_detector_sounds_no_alarm(tmp_
     assert "aborted: RuntimeError: a test" in (out / "log.txt").read_text(encoding="utf-8") and asked and beeps == []
 
 
+# ---- the rate (runtime/pace.py; PLAN-utility step 1's close) ---------------------------------------------------------
 def _rate(log):
     """The log's closing `rate:` line -> (asked, reached, the longest gap ms, late ticks, ticks, frames taken)."""
     m = re.search(r"rate: asked (\d+) a second, reached ([\d.]+); gap between perceived frames p50 [\d.]+ / p90 [\d.]+ / "

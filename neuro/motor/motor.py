@@ -21,7 +21,8 @@ the hold ended.)
 - THE DEAD-MAN's first link: when the last tick was over `deadman_s` ago, everything is released first (the loop
   hung; behind the board its own dead-man has let go already). Counted in `hung`: whoever believes a key of ours still
   down has to look there (the utility brain's hunt: runtime/hunt_utility.py).
-- the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up.
+- the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up. It may be
+  over by the next tick (the card's frames late, the focus gone for a moment): counted in `dropped`, to be looked at as `hung` is.
 - THE HEARTBEAT of the board (`link.beat()`, at most every `beat_s`): while the Motor has keys to send the link's
   own free-running heartbeat is off (`link.own_beat`), so a hunt loop that hangs stops feeding the board, which
   lets go of every key 1 s later - as when the bot dies or the cable is out. `release_all` gives the heartbeat
@@ -381,6 +382,10 @@ class Motor:
     @property
     def lost_focus(self) -> bool:
         return self.keys.lost_focus
+
+    @property
+    def dropped(self) -> int:
+        return self.keys.dropped
 
     # ---- once a tick -----------------------------------------------------------------------------------------
     def tick(self, t: float | None = None) -> list:

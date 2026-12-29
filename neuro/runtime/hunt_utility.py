@@ -32,7 +32,8 @@ OUTSIDE THE BRAIN, as in every hunt (runtime/hunt_v2.py): the Lie Detector -> ke
 focused, its window moved or not 1366x768 -> keys up, pause; the scene camera not found -> every key released and no
 brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); a look
 more than config Motor `deadman_s` late -> the Motor has released every key at its tick, and the brain, which believes
-its walk key still down and would stand there, starts afresh (`Motor.hung`); the tracker stopped by an error -> stop.
+its walk key still down and would stand there, starts afresh (`Motor.hung`); so it does when the key clock's guard let go
+of the keys between two looks and sees nothing wrong any more (`Motor.dropped`); the tracker stopped by an error -> stop.
 THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm. An error in the loop -> the same; after a stop that has
 sounded, after F8, Stop, Abort or Exit (`until`) it is a line in the log alone.
 
@@ -150,7 +151,7 @@ class HuntBody:
         self.status, self.frames_n = "ok", 0                # keys no record holds yet
         self.speed = []                                     # (tick ms, perceiver parts) per tick
         self.lost_t, self.lost_n, self.n_lost = 0.0, 0, 0   # the scene camera: lost since (s), ticks so far, pauses
-        self.hung = 0                                       # the Motor's late ticks the brain has been told of
+        self.hung = self.dropped = 0                        # the Motor's late ticks, its guard's losses the brain has been told of
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
         self.corner = None                                  # () -> the picture's top right corner as brightness (the card's; None: of
         #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
@@ -225,9 +226,13 @@ class HuntBody:
                 say(f"scene camera found again after {t - self.lost_t:.2f} s ({self.lost_n} ticks) -> resumed")
             if motor.hung > self.hung:       # the Motor let go of every key at this look's tick (or at one without the camera)
                 say(f"a look over {cfg.motor.deadman_s:g} s late -> keys released, the brain starts afresh")
-            if self.lost_n or motor.hung > self.hung:
+            dropped = motor.dropped          # (once: the clock's thread counts)
+            if dropped > self.dropped:
+                motor.release_all()          # (what was pressed since, for a wish the brain is about to forget)
+                say("the guard let go of the keys between two looks -> the brain starts afresh")
+            if self.lost_n or motor.hung > self.hung or dropped > self.dropped:
                 brain.reset()
-                self.lost_n, self.hung = 0, motor.hung
+                self.lost_n, self.hung, self.dropped = 0, motor.hung, dropped
             if perceiver.profile_watch.profile is not self.prof:     # the character's file was edited
                 prof = self.prof = perceiver.profile_watch.profile
                 brain.set_profile(prof)
@@ -459,6 +464,7 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                     link.phase("hunting", False)
                     say("resumed")
                     brain.reset()
+                    body.dropped = motor.dropped     # (the guard may have seen the focus go before this loop did)
                     time.sleep(hz.vary(1.0))
         else:
             if reason != "time":

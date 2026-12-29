@@ -6,7 +6,7 @@ WHEN (`Bank`). The hunt's time outside rests, waits too, fills a bank at a share
 rest's length is drawn ahead (the style's `rest.length_ln`; outside `rest_length_s`: drawn again, never cut). It is DUE when the bank holds that length
 x a drawn factor (`rest_early`), after `rest_play_s` of play - waits not counted - and some EXP since the last one. What was rested is taken out, so
 a rest cut short brings the next one sooner. The dial scales p: L = 0 never rests, nor does `--no-rest`. Time in a pause (the user's keyboard, the
-scene camera lost: `reset`) counts nowhere.
+scene camera lost, a look over a second late, the keys let go of by the guard: `reset`) counts nowhere.
 THE START. Due, it waits for the Buff goal's lull (buff.lull) and then goes before a walk to a place, staying and a due buff: its urge is more than
 anything on the map can pay. After `rest_late_s` with no lull it is URGENT: at the active goal's next yield point, a mob in reach or not.
 IT KEEPS THE BODY until it is over (`at_yield`): neither a shot nor a late buff takes it. ONE WAY BACK: on the way, on the ground, not urgent, a mob

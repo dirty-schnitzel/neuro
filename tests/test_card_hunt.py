@@ -575,6 +575,50 @@ def test_a_card_that_gives_no_frames_ends_the_hunt_with_the_alarm(tmp_path, monk
     assert hands.owner == "pc1" and check_board(board)["ok"]
 
 
+@pytest.mark.parametrize("then", ["the hunt goes on", "Control", "a key pressed since"])
+def test_the_walk_key_the_guard_let_go_of_between_two_looks_is_pressed_again(tmp_path, monkeypatch, then):
+    """The card's frames 0.25 s late, less than ends the hunt: the key clock's guard lets go of every key while the loop waits for its frame, and at the next look all is well
+    again. The brain sends a walk key only when its wish changes: believing it still down, it never pressed it again and we stood for good."""
+    from neuro.brain.utility import Utility
+    from neuro.brain.utility.tiers import Walk
+    resets, real, seen, wish = [], Utility.reset, {}, [1]
+    monkeypatch.setattr(Utility, "reset", lambda self: resets.append(1) or real(self))
+
+    def act(c, k):
+        h = c.hunts[-1]
+        combat = h.body.brain.combat
+
+        def step(*a, **kw):                                 # (as Combat: a wish that changes is told, once)
+            if combat.walk == wish[0]:
+                return [], None
+            combat.walk = wish[0]
+            return [Walk(wish[0])], None
+        if k == 5:
+            h.body.brain.step = step
+        if k in (20, 60):
+            seen[k] = (sorted(h.motor.held()), len(resets))
+        if k == 25 and then == "Control":
+            c.hands.keys.inject("printscreen")
+        elif k == 25:
+            real_reader = h.guard.reader
+            stale = real_reader.latest()
+            h.grab.reader = h.guard.reader = SimpleNamespace(latest=lambda: stale, ended=False, error="")
+            threading.Timer(0.25, lambda: (setattr(h.guard, "reader", real_reader), setattr(h.grab, "reader", real_reader))).start()
+        if k == 26 and then == "a key pressed since":       # (the guard is well again, the brain not told yet: a key of a wish it is about to forget)
+            h.motor.hold({"left"})
+            wish[0] = 0
+        if k == 35 and then == "Control":
+            c.hands.keys.inject("printscreen")
+        if k == 60:
+            c.hands.keys.inject("f8")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), seconds=0.5)
+    assert ctx.hunts[0].status == "stopped by F8" and check_board(board)["ok"], ctx.hunts[0].status
+    run, _ = hunt_ticks(tmp_path)
+    log = (run / "log.txt").read_text(encoding="utf-8")
+    assert seen[20] == (["right"], 0) and seen[60] == (["right"] if wish[0] else [], 1), seen
+    assert log.count("the guard let go of the keys") == (0 if then == "Control" else 1) and "ticks after a gap over 1 s: 0" in log
+
+
 @pytest.mark.parametrize("end", ["f8", "abort", "exit", "lie"])
 def test_an_error_after_the_users_own_end_or_a_lie_detector_sounds_no_alarm(tmp_path, monkeypatch, dash, end):
     """The user is there (F8, Abort, Exit), or the Lie Detector's own siren sounds."""
