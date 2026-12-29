@@ -3,18 +3,19 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 15:08
-- **Now:** MV-5 DROPPED by the user; the clearing loop DONE and MERGED here (the Swamp +5.0 % +-1.1 EXP, live 60,100 an hour in 8.9 minutes); the wrong-way shots' repair READY for the user's short live look (`clear-face`, e9564b8f)
-- **Running:** nobody; the PC is kept free for the live look
-- **Waiting on the user:** a short live look at `clear-face`'s bot (from `.claude/worktrees/clear-face`), then their word to merge it; later their long hunt, the final test
+- **Updated:** 2026-12-29 16:14
+- **Now:** THE FINAL TEST: the user's half PASSED live (50 minutes, 60,200 EXP an hour); the manager's half, in the simulator, running on bd9ee3a6
+- **Running:** the manager's simulator runs in `movement-build` since 2026-12-29 16:20
+- **Waiting on the user:** nothing; when the manager's half is met: their word to close the plan and to merge `movement-build` into `utility-build`
 - **Blocked by:** nothing
-- **Needs:** a quiet PC for the manager's half of the final test; nothing beside a live hunt
-- **Next:** `clear-face` ready and in on the user's word; the manager's half of "The final test"; the user's long hunt; then `movement-build` into `utility-build` and the plan closes
+- **Needs:** the PC for the simulator's runs, then quiet for the suite and the brain's time
+- **Next:** the plan closes; `movement-build` into `utility-build`; then PLAN-utility's 2b-2, 2c, steps 6 and 7, Loot last
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, mended here 38943932); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix, the clearing loop; MV-5 dropped (reports: `docs/plans/movement/`)
 <!-- /status -->
 
 ## Decisions in force
+- **THE USER'S HALF OF THE FINAL TEST: PASS (2026-12-29: "full pass my test", "everything looks good PASS"),** 50 live minutes on the Swamp, 60,200 EXP an hour, the longest hunt 30 minutes. With it the wrong-way shots' repair is merged (`motor.turn_alone`, `motor.turn_unsure`, on).
 - **MV-5 IS DROPPED (the user, 2026-12-29): "I want to drop mv5, the final test will be a long hunt run I do - no record, no limits on players per map. I will judge the live play. You can judge by the simulator".** So: no blind clips, no live rows, no EXP gate against their recordings. What replaces it: "The final test". MV-5's report as it stood, every row met but the clips: `docs/plans/movement/step-MV-5.md`.
 - **BEEPERZ' GEAR SINCE 2026-12-28:** level 36, STR 4, DEX 37 (35 + 2), INT 4, LUK 168 (157 + 11); Dark Burgler, Steel Sylvia, Dark Guardian, Black Knucklevest, Black Sneak Pants, Wolbis; Claw Mastery 17. A Ligator takes 2.00 casts, a Jr. Necki 1.00. `profiles/Beeperz.toml` is him; as he was before (Steel Titans): `profiles/recorded/Beeperz-2026-12-27.toml`.
 - **THE CLEARING LOOP IS MERGED INTO `movement-build` (the user, 2026-12-29: "yes merge"),** with its nine switches on by default (`where_just_left`, `foresee_end`, `step_refit`; the repairs `rope_top_kept`, `buff_taken`, `approach_low`, `climb_told`, `refused_reseat` 12, `floor_end_held`) and the stop's judge put right. MV-5's live rows, its EXP row and its clips are of the bot BEFORE it. The whole log: `docs/plans/movement/clear-loop.md`.

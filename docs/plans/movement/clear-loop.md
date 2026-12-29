@@ -383,3 +383,17 @@ No hunt stopped. The EXP on Line 1 is one of two maps on the usual seeds, not a 
 **The faults of the repair mended, ready for a live look, 2026-12-29 15:10** (e9564b8f on `clear-face`, `movement-build` merged in, both switches on by default): the review's three and a fourth of the same kind (a leftover tap up again before the throw), each with a test seen failing; after any refusal the plan is what it was. The review's fuzz, 250 runs: no key left down; its 4 shots that could fly wrong are a held key's second cast, the case not covered. The film's import test is mended (`MIN_SD` in `gestures.py`).
 - *The manager's check,* 16 hunts of 996 s (arm `face2`, seeds 1-8 a map): 0 wrong-way casts of 8,607, no hunt stopped, 13 of 16 the same as before the mends.
 - The 40 pairs a map were played before the mends; the exam's sets of "The final test" (PLAN-movement.md) repeat them on the final code. The whole suite: not run on this commit yet.
+
+## The user's half of the final test: PASS (2026-12-29 afternoon: "amazing results", "full pass my test", "new hunts for mv5, everything looks good PASS")
+Four live hunts on the Swamp with the repaired bot (e9564b8f; Beeperz, new claw, no rests, nothing recorded), `clear-face\runs\card_hunt\`:
+
+| Hunt | Minutes | EXP an hour | Wrong-way casts, by the keys |
+|---|---|---|---|
+| 20261229_151541_card_hunt_1 | 7.5 | 62,400 [59,400, 67,400] | 0 of 283 |
+| 20261229_152649_card_hunt_3 | 4.8 | 60,800 | 0 of 184 |
+| **20261229_153234_card_hunt_4** | **29.7** | **60,100 [57,700, 63,000]** | 1 of 1,070 (1,519.4 s) |
+| 20261229_160332_card_hunt_5 | 8.3 | 58,600 [51,500, 68,300] | 0 of 283 |
+| all | 50.4 | 60,200 | **1 of 1,820** (14 of 1,139 before the repair) |
+
+The simulator's forecast 59,700; the bot before the loop 55,800 live. The long one: already walking at the last kill 68 % of 273, still there 1 s after it 5.5 %, pauses 2.3 a minute, moves ending where foretold 98.7 % of 309, ropes caught 113 of 114, `stuck` 0; turns 23.4 a minute, quick ones 5.5. Three ended by F8, the last by the guard (the game window not seen in the card's picture).
+**`clear-face` is merged into `movement-build` on that word (bd9ee3a6), the same bot.** The manager's half ("The final test", PLAN-movement.md) runs on it: arms `before` and `last`, seeds from 2201.
