@@ -715,6 +715,8 @@ class Utility:
     limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
                                     # between 150-180 mins")
     limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
+    window_wait_s: float = 15.0     # a card hunt: the game's window not seen in the bot's own play is waited for this long, every key up, then the
+                                    # alarm (the user, 2026-12-29; it came back after 0.27-14.0 s, 9 of 9); under Control with no end
     exit_game: bool = True          # at the limit, and at an end nobody is there for, the game is exited by the user's recorded keys
                                     # (runtime/exit_game.py); `--no-exit-game`: never - the alarm, the game stays open
     exit_siren_s: tuple = (10.0, 30.0)  # an end on the spot (no safe place reached, or none to go to): the siren this long

@@ -373,7 +373,8 @@ def test_the_alarm_of_a_lost_window_holds_up_neither_the_switch_nor_the_looks_af
     def beeps():
         time.sleep(1.5)
         played.append(time.perf_counter())
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps,
+                                        tweak=lambda cfg: setattr(cfg.utility, "window_wait_s", 0.0))    # (its wait: test_card_window.py)
     h = ctx.hunts[0]
     assert h.status.startswith("stopped by the guard: the game window is not seen"), h.status
     assert switch_t(board, "the hunt ended")[0] - lost[0] < 0.3 and hands.owner == "pc1"

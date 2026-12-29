@@ -11,7 +11,8 @@ every 0.05 s while nothing is due; the loop once a tick): the link to the board 
 0.1 s old, the card's rate 59.5-60.5 a second (over its last 300 frames, missing ones counted by the beat; not known
 before 300 = not focused), and the game window found at the window finder's last look, at the column parity the run
 started with. Any of them off: every key up at once (the key clock), and the run ENDS - nothing is pressed again by
-itself; a new run is the user's word (the second PC may need the user's hands: PLAN-motor stop rule 8).
+itself; a new run is the user's word (the second PC may need the user's hands: PLAN-motor stop rule 8). A hunt has the
+same guard and waits for a window that is not seen (card/hunt.py, WHAT THE HUNT WAITS FOR).
 
 THE CARD'S LATENESS L (the part `late`, first in every run: motor_check.py): until it is measured the frames' times are
 their arrival and the perceiver gets no keys of ours (the tracker's take-off lag would learn the card's lateness as
@@ -52,6 +53,7 @@ from .motor_check import FACTS, ROOT, Script, cast_cost, view_of
 
 RATE_N = 300                                    # the card's rate over its last this many frames (5 s)
 MAX_AGE_S = 0.1                                 # the newest frame older than this: the card has stopped
+UNSEEN = "the game window is not seen in the card's picture"
 WARM_LOOKS = 8                                  # the run's own perceiver looks this often before the script's first
 
 
@@ -128,27 +130,31 @@ class CardGuard:
     def update(self) -> None:
         self.rate = card_rate(self.arrivals)
 
-    def __call__(self) -> bool:
-        why = ""
+    def off(self) -> tuple:
+        """(what is off, the words for it), ("", ""): nothing. "board": lost; "card": no fresh picture; "rate"; "window": not seen; "moved": to the other
+        column parity. A hunt waits for some of them (card/hunt.py `_held_up`)."""
         got = self.reader.latest()
         at = self.finder.where
         if self.link is not None and not self.link.ok:
-            why = "the link to the board is lost"
-        elif got is None or self.clock() - got[1] > self.max_age:
-            why = ("no frame from the card" if got is None else
-                   f"the card's newest frame is {1000 * (self.clock() - got[1]):.0f} ms old")
-        elif self.rate is None:
-            why = "the card's rate is not known yet (300 frames)"
-        elif not self.rate_ok[0] <= self.rate <= self.rate_ok[1]:
-            why = f"the card's rate is {self.rate:.2f} frames a second (not {self.rate_ok[0]:g}-{self.rate_ok[1]:g})"
-        elif self.leaving:
-            pass
-        elif at is None:
-            why = "the game window is not seen in the card's picture"
-        elif self.parity is not None and at[0] & 1 != self.parity:
-            why = f"the game window moved to {at}: another column parity"
-        self.why = why
-        return not why
+            return "board", "the link to the board is lost"
+        if got is None or self.clock() - got[1] > self.max_age:
+            return "card", ("no frame from the card" if got is None else
+                            f"the card's newest frame is {1000 * (self.clock() - got[1]):.0f} ms old")
+        if self.rate is None:
+            return "card", "the card's rate is not known yet (300 frames)"
+        if not self.rate_ok[0] <= self.rate <= self.rate_ok[1]:
+            return "rate", f"the card's rate is {self.rate:.2f} frames a second (not {self.rate_ok[0]:g}-{self.rate_ok[1]:g})"
+        if self.leaving:
+            return "", ""
+        if at is None:
+            return "window", UNSEEN
+        if self.parity is not None and at[0] & 1 != self.parity:
+            return "moved", f"the game window moved to {at}: another column parity"
+        return "", ""
+
+    def __call__(self) -> bool:
+        kind, self.why = self.off()
+        return not kind
 
 
 def card_check(out, cfg, frames_every: int = 3, video: bool = False, frames=None, maps=None, hotkeys=None,

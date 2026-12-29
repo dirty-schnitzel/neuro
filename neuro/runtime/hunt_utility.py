@@ -194,6 +194,13 @@ class HuntBody:
         h = self.brain.hanging if self.loud else None
         return h is not None and h >= KEYS_UP_S
 
+    def afresh(self) -> None:
+        """After a pause (the game not focused, the user's keyboard, the window not seen; every key is up): the brain starts afresh, our place is read
+        anew from the next look, no gap is counted across it."""
+        self.tg0 = None
+        self.dropped = self.motor.dropped                   # (the guard may have seen it before the loop did)
+        self.brain.reset()
+
     def limit(self, now: float) -> None:
         """This hunt's limit, counted from its start, `now` on the run's clock: drawn, or `--limit`'s. It is the Rest goal's to act on: a style without its
         part has none."""
@@ -571,12 +578,10 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                 back = window.wait_back(screen, kb.focused, hz, say, lambda: until() is None, e)
                 body.exp.pause(time.perf_counter() - paused)
                 pacer.reset()                    # no gap counted across the pause; the next frame is perceived
-                body.tg0 = None
                 if back:
                     link.phase("hunting", False)
                     say("resumed")
-                    brain.reset()
-                    body.dropped = motor.dropped     # (the guard may have seen the focus go before this loop did)
+                    body.afresh()
                     time.sleep(hz.vary(1.0))
         else:
             if reason != "time":

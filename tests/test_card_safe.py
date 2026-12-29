@@ -144,7 +144,7 @@ def test_what_breaks_it_stops_the_siren_and_sounds_the_alarm_once(tmp_path, monk
             f, at = h.finder, h.finder.where
             f.where = None
             threading.Timer(0.5, lambda: setattr(f, "where", at)).start()
-    g = play(tmp_path, monkeypatch, End(monkeypatch), then, seconds=1.0)
+    g = play(tmp_path, monkeypatch, End(monkeypatch), then, seconds=1.0, window_wait_s=0.2)
     assert g.h.status.startswith({"an error": "aborted: ", "the guard": "stopped by the guard", "a death": "STOPPED: we died"}[what])
     assert g.horn == [True, False] and g.beeps == [1] and g.m.names == []
 

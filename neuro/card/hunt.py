@@ -24,6 +24,15 @@ at its column parity). The Motor's `focused()` = the guard AND the owner is `bot
 the board's lock as it writes). The guard false: every key up, the hunt ends with its reason and the alarm, the owner
 `pc1` - nothing is pressed again by itself. A lost board is the guard's too (hands.tick has made the owner `pc1`).
 
+WHAT THE HUNT WAITS FOR (`_held_up`; PLAN-utility step 5b, the user, 2026-12-29). THE GAME WINDOW NOT SEEN, every key up, no look and no brain step until it
+is: under Control for as long as it takes - the Esc menu, a channel change and a portal hide it, 14 s at most of what was seen -, the user's keyboard types on;
+in the bot's own play config `window_wait_s`, and Control given back while it is not seen begins that anew; then the hunt ends as above. Seen again, the hunt goes on
+where the window is now (every look cuts it out at the finder's place), our place is read anew by the looks (the perceiver goes by time: nothing it knew of us
+outlives the hole) and the brain starts afresh. Moved to the other COLUMN PARITY the hunt ends (under Control: once it is given back): what the perceiver knows of a
+map is made for one (live.Maps.perceiver: seconds of work, a new tracker and new facts under the brain). In a safe end the same, its siren on; the bot on its way at
+a Lie Detector: no wait, it is the user's at once. The Lie Detector's window is looked for in the wait too, where the game's window was. The exit from the game
+has its own rule (`CardGuard.leaving`).
+
 THE PROGRAM'S KEYS AND THE DASHBOARD'S COMMANDS, polled every look and in every wait (C7: no stretch of a loaded map
 goes without a poll for longer than a look): Control (Print Screen / `control` on, off, or empty = switch) -> the phase
 "control": every key of the bot up, the owner `user` (the user's keyboard types on the second PC), the looks go on
@@ -105,8 +114,6 @@ class Ways:
         self.stopped = self.lied = False
 
     def look(self) -> tuple:
-        from . import source
-        from .perceiver import cut
         h = self.h
         h.polls.append(time.perf_counter())
         h.panel.look(self._keys)
@@ -115,20 +122,9 @@ class Ways:
         t = h.grab.t - h.t0
         h.motor.tick(t)
         self.stopped = self.stopped or any(k["down"] for k in h.user.read())
-        at = h.finder.where
-        held = at or getattr(h.finder, "held", None)        # (the bar darkened by the menu: the window is where it was)
-        picture = None if held is None else cut(source.as_frame(frame), *held)[..., 0]
-        self._lie(t, picture)
-        return t, picture, at is not None
-
-    def _lie(self, t: float, picture) -> None:
-        """Is the Lie Detector's window up: the detector's own look, on its thread (no GPU here), every 0.3 s."""
-        d = getattr(self.h.per, "lie_detector", None)
-        if d is None or picture is None:
-            return
-        grey = np.ascontiguousarray(picture if picture.dtype == np.uint8 else np.clip(picture, 0, 255).astype(np.uint8))
-        self.lied = self.lied or bool(d.check(None, t, gray=grey)[0])
-        self.h._taped("lie_seen", self.lied)
+        picture = h.held_picture(frame)
+        self.lied = self.lied or h.lie_there(t, picture)
+        return t, picture, h.finder.where is not None
 
     def _keys(self, keys) -> None:
         if self.h.link.take("abort"):
@@ -179,6 +175,8 @@ class Hunt:
         self.control_on = False
         self.hand_finder, self.hand = None, UserHand()  # the second PC's mouse at a Lie Detector (made in `_warm`)
         self.typed0 = 0                                 # what was typed on this PC up to a safe end's wait
+        self.off: dict | None = None                    # the hunt waits (`_held_up`): since when; in the bot's own play since when ("since")
+        self.owed: list = []                            # the bot's key events of that wait: the next look's
         self.polls: list = []                           # when each poll was made (perf_counter): C7's check
         self.numbers: dict = {}
 
@@ -265,7 +263,12 @@ class Hunt:
             m.release_all()
 
     def _control(self, on: bool) -> None:
-        h, say = self.hands, self.say
+        h, say, now = self.hands, self.say, time.perf_counter()
+        body = getattr(self, "body", None)
+        if self.off is not None:                        # (its clock runs in the bot's own play alone)
+            if on and self.off["since"] is not None and body is not None:
+                body.exp.pause(now - self.off["since"])
+            self.off["since"] = None if on else now
         if on:
             self.motor_release()
             h.switch("user", "control")
@@ -277,15 +280,82 @@ class Hunt:
         else:
             h.switch("bot", "control")
             self.control_on = False
-            body = getattr(self, "body", None)
             if body is not None:
-                body.exp.pause(time.perf_counter() - self.control_t)
-                body.tg0 = None
-                body.brain.reset()
+                body.exp.pause(now - self.control_t)
+                body.afresh()
             self.link.phase("hunting", False)
-            say("CONTROL OFF: the bot hunts again (the brain starts afresh)")
+            say("CONTROL OFF: the bot hunts again (the brain starts afresh)" + ("" if self.off is None else
+                f" - once the game window is seen: {self.cfg.utility.window_wait_s:g} s for it"))
         self.controls = getattr(self, "controls", 0) + 1
         self._taped("control", on)
+
+    def _held_up(self, kind: str, why: str) -> bool:
+        """The guard is false: every key up -> True: the hunt waits (the module's text, WHAT THE HUNT WAITS FOR), one frame of it; False: it ends."""
+        motor, body, now = self.motor, self.body, time.perf_counter()
+        motor.release_all()
+        if self.finder.where is None and kind == "rate":        # (nothing to see: the rate counts once it is back)
+            from ..runtime.motor_card import UNSEEN
+            kind, why = "window", UNSEEN
+        if body.lie is None and (kind == "window" or kind == "moved" and self.control_on):
+            if self.off is None:
+                self.off = {"t": now, "since": None}
+                self.say(f"PAUSED: {why} -> every key up; " + ("it waits as long as your keyboard is on the second PC" if self.control_on else
+                                                               f"{self.cfg.utility.window_wait_s:g} s for it to come back"))
+            if self.off["since"] is None and not self.control_on:
+                self.off["since"] = now
+            if self.control_on or now - self.off["since"] < self.cfg.utility.window_wait_s:
+                return self._wait()
+        self.end_owner = "pc1"
+        self.status = f"stopped by the guard: {why} -> every key up; nothing is pressed again (a new hunt is your word)"
+        if body.lie is not None and not self.hands.lost:        # (it is still up: the user's)
+            body.hand_over(why)
+            self.status = body.status
+        else:
+            self.alarm()
+        return False
+
+    def _wait(self) -> bool:
+        """One frame of the wait: no look of the perceiver, no brain step. The Lie Detector's window is looked for where the game's window was."""
+        name = "control" if self.control_on else "paused"
+        if self.link.name != name:
+            self.link.phase(name, True)
+        frame, _ = self.pacer.next()
+        t = self.grab.t - self.t0 - self.late.L
+        self.owed += self.motor.tick(t)
+        if self.lie_there(t, self.held_picture(frame)):
+            self.body.hand_over("the game window is not seen")
+            self.status = self.body.status
+        return self.status is None
+
+    def _seen_again(self) -> None:
+        """The guard is true again: the window's place is taken anew, and in the bot's own play the brain starts afresh."""
+        off, self.off = self.off, None
+        now, at = time.perf_counter(), self.finder.where
+        self.say(f"the game window is seen again after {now - off['t']:.2f} s, " + ("where it was" if at == self.at else f"moved from {self.at} to {at}"))
+        self.at = at
+        self.pacer.reset()
+        self.late.clear()                               # (a hole in the looks)
+        if off["since"] is not None:
+            self.body.exp.pause(now - off["since"])
+            self.body.afresh()
+        self.link.phase("control" if self.control_on else "hunting", self.control_on)
+
+    def held_picture(self, frame):
+        """The game window's brightness in a frame of the card, at its last place when it is not seen (its bar darkened by a menu); None: never seen."""
+        from . import source
+        from .perceiver import cut
+        at = self.finder.where or getattr(self.finder, "held", None)
+        return None if at is None else cut(source.as_frame(frame), *at)[..., 0]
+
+    def lie_there(self, t: float, picture) -> bool:
+        """Is the Lie Detector's window up, with no look of the perceiver: the detector's own look, on its thread (no GPU here), every 0.3 s."""
+        d = getattr(self.per, "lie_detector", None)
+        if d is None or picture is None:
+            return False
+        grey = np.ascontiguousarray(picture if picture.dtype == np.uint8 else np.clip(picture, 0, 255).astype(np.uint8))
+        up = bool(d.check(None, t, gray=grey)[0])
+        self._taped("lie_seen", up)
+        return up
 
     def _taped(self, what: str, *a) -> None:
         """The program's recording told (record.CardTape: Control's periods; a look's Lie Detector), if there is one."""
@@ -465,7 +535,7 @@ class Hunt:
         from . import source
         from .live import NoFrame
         from .perceiver import cut
-        cfg, hands, say = self.cfg, self.hands, self.say
+        cfg, say = self.cfg, self.say
         late, level, passed, told = self.late, {}, 0, self.late.L
         pacer = self.pacer = Pacer(self.grab.grab, cfg.perception.bot_fps)
         self.work, self.lates = [], []
@@ -478,17 +548,13 @@ class Hunt:
                     self.status = "stopped: the program is ending (the window closed, Exit)"
                     break
                 guard.update()
-                if not guard():
-                    motor.release_all()
-                    self.end_owner = "pc1"
-                    self.status = (f"stopped by the guard: {guard.why} -> every key up; nothing is pressed again "
-                                   "(a new hunt is your word)")
-                    if body.lie is not None and not hands.lost:         # (it is still up: the user's)
-                        body.hand_over(guard.why)
-                        self.status = body.status
-                    else:
-                        self.alarm()
+                kind, why = guard.off()
+                if kind:
+                    if self._held_up(kind, why):
+                        continue
                     break
+                if self.off is not None:
+                    self._seen_again()
                 tick0 = time.perf_counter()
                 frame, _ = pacer.next()
                 arrival = self.grab.t - self.t0
@@ -502,9 +568,11 @@ class Hunt:
                 self.given = t
                 at = self.finder.where
                 if at is None:
-                    continue                            # (the guard ends the hunt at its next look)
+                    continue                            # (the guard says so at its next look)
                 raw = cut(source.as_frame(frame), *at)
                 keys = motor.tick(t)
+                if self.owed:
+                    keys, self.owed = self.owed + keys, []
                 user = self.user.read()
                 mine = sorted(keys + user, key=lambda k: k["t"]) if self.control_on or user else keys
                 obs = per.observe(raw, t, None, keys=mine)

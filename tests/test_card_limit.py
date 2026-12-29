@@ -204,7 +204,7 @@ def test_after_a_death_or_the_guards_stop_the_alarm_alone_and_the_game_stays_ope
             f.where = None
             threading.Timer(0.5, lambda: setattr(f, "where", Finder.where)).start()
     _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), beeps=lambda: beeps.append(1), seconds=1.0,
-                       tweak=lambda cfg: setattr(cfg.utility, "exit_siren_s", (0.3, 0.3)))
+                       tweak=lambda cfg: (setattr(cfg.utility, "exit_siren_s", (0.3, 0.3)), setattr(cfg.utility, "window_wait_s", 0.2)))
     assert ctx.hunts[0].status.startswith(status) and beeps == [1] and horn == [] and m.names == []
 
 
