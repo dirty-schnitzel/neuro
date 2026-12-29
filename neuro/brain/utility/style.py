@@ -50,6 +50,8 @@ file, which is a merge of two dicts once both exist.
                    nobody played is asked again; air_share: the user's share of casts with no mob in the box
                  step_habit: the habit of a step away from a mob too close, beside the most usual shot's 1 (fitted on
                    the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
+                 step_refit {"habit", "touch_cost_s", "fitted"}: step_habit fitted again at `touch_cost_s`, s, what a touch cost then: `touch_s` x config `touch_times` (tools/brain/clear_step_habit.py
+                   fit; read with config `step_refit`); it holds at that price only, and a test says when the price is another; None in a file fitted before it: `step_habit`
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
                  back {near_px, px, habit}: BACKING OFF from a surviving mob whose body is under near_px from us: how far, sorted, and its
@@ -251,6 +253,10 @@ def parse(d: dict, path: Path | None = None) -> Style:
             v = _need(b, "px", bw, list)
             if not v or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v):
                 raise StyleError(f"{bw}: `px` is not a sorted list of distances, px")
+        if combat.get("step_refit"):
+            for k in ("habit", "touch_cost_s"):
+                if not _need(combat["step_refit"], k, cw + ".step_refit", (int, float)) > 0:
+                    raise StyleError(f"{cw}.step_refit: `{k}` is not over 0")
         px = _need(combat, "step_px", cw, list)
         if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
             raise StyleError(f"{cw}: `step_px` is not a list of distances, px")

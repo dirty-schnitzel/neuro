@@ -162,7 +162,8 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       ground, or in a flight we planned and about to end; not while an approach is under way; not twice with no cast
       between; and while a shot is on offer not with another live mob within the reach on s (the user: 0 of 24).
       gain = the cast's worth on m - rho x `touch_s` for every surviving mob the walk reaches or ends beside;
-      time = the walk to that place + a turn + one cycle; habit = the style's `step_habit` beside the most usual shot's 1
+      time = the walk to that place + a turn + one cycle; habit = the style's `step_habit` beside the most usual shot's 1 (config `step_refit`, off: its `step_refit`, the same number
+      fitted again at the price a touch has now - it was fitted at 1.38 s, a touch costs 9.6; it holds for that price only: tests/test_utility_combat.py's guard)
       (Its end foretold, and a step whose mob dies: WHAT WE SEE COMING, THE END OF A STEP.)
       PLAYED as a `Walk`: its key may go down inside a swing - held through the end it walks us from that end on (31 of
       the user's 31). Nothing is chosen until the drawn step is walked (`_step_over`); then the shots choose, they alone (no
@@ -1379,7 +1380,7 @@ class Combat(Goal):
         g = self.gaps(s.f)
         worth = self._worth(s, m, max(1, self._left(s, m)))
         return Option(f"{do} {SIDES[side]}", worth - s.rho * self.touch_s * touch,
-                      secs + self.st["turn_s"] + s.f.cycle(g["off"], g["stand"]), self.st["step_habit"] if habit is None else habit,
+                      secs + self.st["turn_s"] + s.f.cycle(g["off"], g["stand"]), self.step_habit if habit is None else habit,
                       data={"do": do, "side": side, "target": int(s.mob_id[m]), "gain0": worth, "touch": touch, **data})
 
     def arc(self, s, x0, side: int, v, js) -> tuple:
@@ -1584,6 +1585,12 @@ class Combat(Goal):
         land, swing = free + (f.takeoff_lag_s or 0.0) + (f.air_s or 0.0), free + (f.swing_s or 0.0)
         return {"stand": min(most, land + g["stand"]), "move": min(most, land + g["move"]), "back": min(most, land + g["back"]),
                 "ground": min(most, swing + g["ground"]), "hold": min(most, swing)}
+
+    @property
+    def step_habit(self) -> float:
+        """The habit of a step away and of a jump over a mob, beside the most usual shot's 1 (config `step_refit`: as fitted at the price a touch has now)."""
+        again = self.st.get("step_refit") if self.cfg.step_refit else None
+        return self.st["step_habit"] if again is None else again["habit"]
 
     @property
     def touch_s(self) -> float:

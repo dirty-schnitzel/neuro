@@ -1744,6 +1744,60 @@ def test_where_no_step_is_offered(case, mobs, offered):
         assert steps(c, s)
 
 
+# ---- the step away's habit fitted again (the clearing loop's round 4: config `step_refit`) ----
+AGAIN = {"habit": 0.05, "touch_cost_s": 9.6}
+
+
+def refit(on_, mobs, again=AGAIN, **over):
+    c, look, f = rig(style=combat_style(step_refit=again, **over))
+    c.cfg.step_refit = on_
+    s = see(look, 1.0, mobs)
+    return {o.name: o for o in c.options(s)}
+
+
+@pytest.mark.parametrize("mobs", [[a_mob(1, 1060.0)], [a_mob(1, 1175.0)], [a_mob(1, 1185.0)], [a_mob(1, 1060.0), a_mob(2, 750.0)], [a_mob(1, 1060.0), a_mob(2, 640.0)]])
+def test_the_step_fitted_again_changes_its_habit_and_nothing_else(mobs):
+    was, now = refit(False, mobs), refit(True, mobs)
+    assert list(was) == list(now)                                       # (none is offered where none was)
+    for k, o in now.items():
+        w = was[k]
+        assert (o.gain, o.secs, o.data) == (w.gain, w.secs, w.data)
+        assert (w.habit, o.habit) == (COMBAT["step_habit"], AGAIN["habit"]) if o.data["do"] == "step" else o.habit == w.habit
+    assert any(o.data["do"] == "step" for o in now.values()) == (mobs[0].x < 1180.0 and (len(mobs) == 1 or mobs[1].x < 700.0))
+
+
+def test_a_style_without_the_step_fitted_again_keeps_its_own():
+    assert Config().utility.step_refit is False
+    assert refit(True, [a_mob(1, 1060.0)], None)["step left"].habit == COMBAT["step_habit"]
+
+
+def test_the_step_fitted_again_leaves_a_backing_off_its_own_habit():
+    c, look, f = rig(style=combat_style(back=OWN_BACK, step_refit=AGAIN))
+    c.cfg.back_off = c.cfg.step_refit = True
+    assert steps(c, see(look, 1.0, [a_mob(1, 1035.0)]))["step left"].habit == OWN_BACK["habit"]
+
+
+def test_the_jump_over_a_mob_goes_by_the_steps_habit():
+    c, look, f, mob = crossing(style=combat_style(step_refit=AGAIN))
+    assert steps(c, see(look, mobs=mob))["cross right"].habit == COMBAT["step_habit"]
+    c.cfg.step_refit = True
+    assert steps(c, see(look, mobs=mob))["cross right"].habit == AGAIN["habit"]
+
+
+@pytest.mark.parametrize("bad", [{"habit": 0.05}, {"touch_cost_s": 9.6}, {"habit": 0.0, "touch_cost_s": 9.6}, {"habit": 0.05, "touch_cost_s": -1.0}])
+def test_a_step_fitted_again_that_does_not_say_its_price_is_refused(bad):
+    with pytest.raises(style_mod.StyleError, match="step_refit"):
+        combat_style(step_refit=bad)
+
+
+def test_the_step_was_fitted_at_the_price_a_touch_has_now():
+    """THE GUARD: the step's habit is fitted beside shots priced with a touch. Another price, another number: `tools/brain/clear_step_habit.py read`, then `fit`. (`step_habit` was fitted at 1.38 s, left so when
+    the price went to 4.8 and to 9.6 s, and seven times too high by then.)"""
+    st, c = style_mod.load("user").combat, Config().utility
+    assert st["step_refit"]["touch_cost_s"] == pytest.approx(st["touch_s"] * c.touch_times)
+    assert st["step_refit"]["fitted"]["on"] and 0 < st["step_refit"]["fitted"]["interval_95"][0] < st["step_refit"]["habit"] < st["step_refit"]["fitted"]["interval_95"][1]
+
+
 # ---- backing off from a mob beside us (PLAN-movement MV-4d c) ----
 OWN_BACK = {"near_px": 60.0, "px": [24.0, 40.0, 80.0, 100.0, 120.0], "habit": 0.8}
 

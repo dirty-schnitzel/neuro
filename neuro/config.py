@@ -557,6 +557,8 @@ class Utility:
                                     # approach is priced (not how a wait under a rope's top ends: where.py)
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
+    step_refit: bool = False        # THE SWITCH of the clearing loop's round 4 (docs/plans/movement/clear-loop.md): the habit of a step away as fitted again at the price a touch has now (the style's
+                                    # `step_refit`, 0.04; off, or a style without it: its `step_habit`, 0.285, fitted when a touch cost 1.38 s)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
     back_off: bool = False          # THE SWITCH of MV-4d c, NOT KEPT (EXP -4.9 %, more touches): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
                                     # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)

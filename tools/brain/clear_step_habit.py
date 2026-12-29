@@ -4,6 +4,7 @@ No game, no video: the real Combat over the kept replays with the user's keys as
     python tools/brain/clear_step_habit.py read [NAME ...]      Combat's options on every look -> OUT\\looks_<NAME>.pkl (1-2 minutes each)
     python tools/brain/clear_step_habit.py check                this file's steps away beside the list the present number was fitted on (damage_spacing_q3.py's q3d.json) on the host captures
     python tools/brain/clear_step_habit.py table                the forms fitted on FIT, each graded on every recording of GRADE by itself; prints
+    python tools/brain/clear_step_habit.py fit [--dry]          the one number on FIT, at the price a touch has now -> styles/user.brain.json, combat.step_refit (config `step_refit`)
     python tools/brain/clear_step_habit.py more                 what the answer rests on: the price of a touch, a wider definition of a step, the recordings the present number came from
 
 THE RECORDINGS   K3t and CFt are K3 and CF on the replays that know our place behind the grass (cf_swamp_lib.py). FIT K1, K3t; GRADE CFt, K2, K4, REF, N5
@@ -313,6 +314,31 @@ def more() -> None:
         told(f"   {s}", W[s])
 
 
+def fit(dry: bool) -> None:
+    from datetime import date
+
+    from neuro.brain.utility import style as styles
+    from neuro.config import Config
+    st = styles.load("user")
+    price, kappa = st.combat["touch_s"] * Config().utility.touch_times, st.choice["combat"]["kappa"]
+    R = [r for s in FIT for r in choices(s, price)[0]]                  # (priced here, whatever the price was when the looks were read)
+    th, cov = fitted(R, "one", kappa)
+    a, e = float(th[0]), 1.96 * math.sqrt(cov[0, 0])
+    if (OUT / "looks_K1.pkl").stat().st_mtime < styles.path_of("user").stat().st_mtime:
+        print("NOTE: the looks are older than the style file: `read` again if the shots' habit, tau_s or kappa changed since")
+    out = {"habit": round(math.exp(a), 4), "touch_cost_s": round(price, 4),
+           "fitted": {"by": "tools/brain/clear_step_habit.py fit", "date": date.today().isoformat(), "on": list(FIT), "n": {"choices with a step on offer": len(R), "steps": sum(bool(r["step"][r["mine"]]) for r in R)},
+                      "interval_95": [round(math.exp(a - e), 4), round(math.exp(a + e), 4)], "graded_on": list(GRADE), "note": "touch_cost_s = touch_s x config touch_times at the fit; it holds at that price only"}}
+    print(json.dumps(out))
+    if not dry:
+        p = styles.path_of("user")
+        was = p.read_bytes()
+        d = json.loads(was.decode("utf-8"))
+        d["combat"].pop("step_refit", None)
+        d["combat"] = {k: v for q, w in d["combat"].items() for k, v in ((q, w), *([("step_refit", out)] if q == "step_habit" else []))}          # (beside the number it stands for)
+        p.write_bytes((json.dumps(d, indent=1) + "\n").replace("\n", "\r\n" if b"\r\n" in was else "\n").encode("utf-8"))
+
+
 def check() -> None:
     old = json.loads(Path(r"F:\dev\maple-corpus\work\utility-plan\damage\spacing\v3\q3d.json").read_text(encoding="utf-8"))
     for s in HOST:
@@ -325,8 +351,9 @@ def check() -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("read", "check", "table", "more"))
+    ap.add_argument("what", choices=("read", "check", "table", "fit", "more"))
     ap.add_argument("names", nargs="*")
+    ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     if a.what == "read":
         if len(a.names) == 1:
@@ -336,4 +363,4 @@ if __name__ == "__main__":
                 subprocess.run([sys.executable, __file__, "read", s], check=True)
     else:
         ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40)
-        {"check": check, "table": table, "more": more}[a.what]()
+        {"check": check, "table": table, "fit": lambda: fit(a.dry), "more": more}[a.what]()
