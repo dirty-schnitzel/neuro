@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from neuro import profile
-from neuro.brain.utility.combat import Combat
+from neuro.brain.utility.combat import Combat, Step
 from neuro.brain.utility.situation import Look, band_depth
 from neuro.brain.utility.tiers import Go, Halt, Option, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
@@ -664,6 +664,27 @@ def test_a_backward_shot_that_is_the_only_one_is_a_rare_thing_standing_too():
             r.tick(1, 600, [(1000 * (walk + 1) + k, 1, 400)], vx=150.0 * walk)
             got += "shot" in r.does
         assert got / 600 == pytest.approx(st["backward"], abs=0.03)
+
+
+def stepped(on_, of, n=600, mob=(2, 400)):
+    """The share of `n` mobs behind us with a shot on offer while a step away is under way: `of` is asked which mob it is from, by the one behind."""
+    r = walking(hz=on(5))
+    r.cfg.utility.step_true, got = on_, 0
+    for k in range(n):
+        r.c.walk, r.c.way, r.c.asked, r.c.approach = 1, None, (r.t + 9.0, None), None
+        r.c.step = Step(1, 60.0, float("inf"), r.t, frozenset(), 560.0, True, of(100 + k))
+        r.tick(1, 600, [(100 + k, *mob)], vx=150.0)
+        got += "shot" in r.does
+    return got / n
+
+
+def test_the_shot_back_at_the_mob_stepped_from_is_never_declined():
+    """31 of 66 steps that found no shot at the place promised one had it declined by this rule: they were made to shoot back (the clearing loop's round 5)."""
+    st = STYLE.combat["behind"]
+    assert stepped(True, lambda mid: mid) == 1.0
+    assert stepped(True, lambda mid: 1) == pytest.approx(st["another floor"], abs=0.06)          # any other mob behind us: as ever
+    assert stepped(True, lambda mid: None) == pytest.approx(st["another floor"], abs=0.06)       # a jump over a mob: as ever
+    assert stepped(False, lambda mid: mid) == pytest.approx(st["another floor"], abs=0.06)       # off
 
 
 def test_a_way_given_up_at_once_is_not_asked_for_again_on_every_look():

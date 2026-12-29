@@ -1852,6 +1852,17 @@ def test_no_step_from_a_mob_we_walk_on_past(case, mob, us, stays):
     assert true(True, [mob, other], passed=(1,), **us)[2]["step left"].data["target"] == (1 if stays else 2)
 
 
+def test_a_step_knows_the_mob_it_is_from_and_a_jump_over_one_does_not():
+    c, look, f = rig()
+    s = see(look, 1.0, [a_mob(3, 1060.0)])
+    c.take(s, steps(c, s)["step left"], [])
+    assert c.step.of == 3
+    c, look, f, mob = crossing()
+    s = see(look, mobs=mob)
+    c.take(s, steps(c, s)["cross right"], [])
+    assert c.step.of is None
+
+
 def test_a_place_only_foreseen_is_not_known_since_the_choice():
     """What a step's end is answered by has been on offer for a reaction (`Step.since`): a place that holds only for the mob where it WILL be is not counted from the choice."""
     for vx, known in ((0.0, True), (100.0, False)):

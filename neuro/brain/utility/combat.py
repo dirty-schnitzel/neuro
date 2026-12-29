@@ -273,7 +273,8 @@ yield point, by the same margin: the way takes the key over; a shot that has com
 A MOB BEHIND US (PLAN-movement MV-4; `_behind`): with a walk or a hop of ours going to one side and shots on offer only to the other, the bot turned round for 91 % of
 the mobs, the user for half of them, and it threw backward for every one that only a backward shot could reach. So whether it is shot at is drawn once a meeting, at the
 user's own rate (the style's `behind`: a mob on our own floor, on another; where ONLY backward shots are on offer - standing too - the rate of those). One passed is let be
-while it is there and `behind_s` longer, and not counted for where to go unless there is no other. Never passed: a mob that has reacted to a cast of ours. At likeness 0
+while it is there and `behind_s` longer, and not counted for where to go unless there is no other. Never passed: a mob that has reacted to a cast of ours, and (config
+`step_true`) while a step away is under way the mob it is from: the step was chosen to shoot back at it. Every other mob behind us is met by our walk as any is. At likeness 0
 every shot is taken, in open loop nothing is drawn, and without a map there is nowhere to go on to.
 THE MARKS (platform mode, `Where.home`) fence what is GONE TO: every place chosen is on them, and off them no approach is
 offered. A shot is not fenced by its MOB: from a mark at a neighbour's mob, and on the way home. But on the marks a jump-shot
@@ -396,6 +397,7 @@ class Step:
     mobs: frozenset                 # ... the mobs known then
     x0: float | None                # where its walk begins (None: a jump over a mob that has not landed)
     stood: bool                     # have we been seen on the ground since it was chosen (then the air is a throw, no landing told late)
+    of: int | None = None           # the mob a step away is from: the shot back at it is never declined (`_behind`, config `step_true`); a jump over a mob: None
     moment: tuple | None = None     # the player's moment its end is foretold by (`_moment`; None: nothing is foretold) ...
     next: tuple | None = None       # ... another one, from the next look on
     asked: float | None = None      # ... drawn on that look
@@ -1251,7 +1253,7 @@ class Combat(Goal):
         self.met = {k: v for k, v in self.met.items() if s.t - v[0] <= hold}
         for o in out:
             mid, i = o.data["target"], o.data["i"]
-            if mid in self.hurt or o.data["shot"].held:
+            if mid in self.hurt or o.data["shot"].held or self.cfg.step_true and self.step is not None and mid == self.step.of:
                 keep.append(o)
                 continue
             key, p = ((mid, 0), rate["backward"]) if back else ((mid, way), rate["own floor" if abs(float(s.mob_y[i]) - s.floor_y) <= SAME_FLOOR_PX else "another floor"])
@@ -2376,7 +2378,7 @@ class Combat(Goal):
         self._let_go(s, acts)
         self.approach, self.stepped = None, True
         cross = d["do"] == "cross"
-        self.step = Step(side, 0.0 if cross else d["px"], (s.t + secs if cross else max(s.now, s.free_at)) + walk_s, s.t, frozenset(s.mob_id.tolist()), None if cross else s.x_cast, s.place == "stand" and not cross,
+        self.step = Step(side, 0.0 if cross else d["px"], (s.t + secs if cross else max(s.now, s.free_at)) + walk_s, s.t, frozenset(s.mob_id.tolist()), None if cross else s.x_cast, s.place == "stand" and not cross, None if cross else d["target"],
                          plain="a crossing" if cross else None)
         if self.steps_told and not cross:
             self.step.moment = self._moment()
