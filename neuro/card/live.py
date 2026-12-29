@@ -236,7 +236,9 @@ class Collections:
 
 
 class Siren:
-    """The Lie Detector's siren beside the looks: `see(on)` per look."""
+    """The Lie Detector's siren beside the looks: `see(on)` per look. It sounds 120 s at most (runner.lie_alarm); `endless` set before `see(True)`: until
+    `see(False)` (the end of a hunt nobody may be there for: runtime/hunt_utility.py `HuntBody.sound`)."""
+    endless = False
 
     def __init__(self, alarm=None):
         if alarm is None:
@@ -248,9 +250,15 @@ class Siren:
         self.on = bool(on)
         if not self.on or (self.thread is not None and self.thread.is_alive()):
             return False
-        self.thread = threading.Thread(target=lambda: self.alarm(lambda: self.on), name="lie-siren", daemon=True)
+        self.thread = threading.Thread(target=self._run, name="lie-siren", daemon=True)
         self.thread.start()
         return True
+
+    def _run(self) -> None:
+        self.alarm(lambda: self.on)
+        while self.on and self.endless:
+            threading.Event().wait(0.02)
+            self.alarm(lambda: self.on)
 
 
 class Panel:

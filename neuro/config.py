@@ -717,8 +717,13 @@ class Utility:
     limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
     exit_game: bool = True          # at the limit, and at an end nobody is there for, the game is exited by the user's recorded keys
                                     # (runtime/exit_game.py); `--no-exit-game`: never - the alarm, the game stays open
-    exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,
-                                    # 2026-12-24: "yes after 20-40 secs")
+    exit_siren_s: tuple = (10.0, 30.0)  # an end on the spot (no safe place reached, or none to go to): the siren this long
+                                    # where we stand, then the exit (PLAN-utility step 5b)
+    safe_end: bool = True           # an end that is not the user's goes to a safe place first (PLAN-utility step 5b; brain/utility/rest.py,
+                                    # THE SAFE END); off - the simulator's own runs - the hunt stops where we stand
+    safe_wait_s: tuple = (120.0, 600.0)     # ... and waits there this long before the exit (the user, 2026-12-29: "within 10 minutes")
+    safe_way_s: float = 180.0       # ... no still hang this long since it began, or since the last one ended: where we stand (two
+                                    # places of `rest_tries` tries each fit in it)
     limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point
     limit_way_s: float = 20.0       # the last rest: the cheapest safe place within this
     limit_still_s: tuple = (5.0, 30.0)  # ... still for this long, then the game is exited (the user, 2026-12-24: "5-30 secs")

@@ -14,10 +14,16 @@ and over the last 5 minutes, timings.gap_ms = since the frame perceived before (
 F10's mode, a recording runs, a dashboard watches (1) and takes the picture (2); timings.draw = what the bot believes as
 shapes on the picture (neuro/dash/draw.py), timings.parts.draw what making them cost; timings.parts.publish = the
 dashboard's own cost.
-THE HUNT'S LIMIT AND THE ENDS NOBODY IS THERE FOR (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt does not go on for too long (the user,
+THE HUNT'S LIMIT (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt does not go on for too long (the user,
 2026-12-25): drawn from config `limit_min` at its start, counted from there on the run's clock (the user's keyboard and the pauses inside it count), handed to
 the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`: so it says too when our name tag stays hidden at the limit), or the scene
 camera lost for `limit_camera_s` at the limit: the hunt ends as planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
+AN END THAT IS NOT THE USER'S (step 5b), the bot able to see and to move: THE SAFE END, the Rest goal's (brain/utility/rest.py; the reasons are the brain's: `_stop`).
+From its first look the siren sounds (`HuntBody.sound`) until the game is exited; the bot goes to a safe place, hangs still with no key pressed and waits; then
+exit_game.leave exits the game. No place to go to, none reached, the scene camera lost for `limit_camera_s` meanwhile: the end on the spot, `leave`'s too.
+CALLED OFF by the user at any moment: the siren is over, nothing more is pressed, the game stays open. On the way that is F8 and the dashboard's Stop, Abort and
+Exit (`until`; the bot's own keys go down then, no other key can be told from them), in the wait any key of the keyboard (`HuntBody.waits`). A death: the alarm
+alone, the game stays open.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure; with a pet that drinks HP the ones
 its potion hides too, and those end a rest: `Rest.struck`), every re-read of the
@@ -76,6 +82,8 @@ from .pace import Pacer, checked_grab
 
 
 PLAY_W = 1366                       # the picture's width, native
+KEYS_UP_S = 0.25                    # the bot's last key-up has reached Windows by then, through the board too: a key down after it is the user's
+CALLED_OFF = "the exit is called off, the game stays open"
 GREY = np.array([0.114, 0.587, 0.299], np.float32)      # BGR -> brightness
 
 
@@ -138,10 +146,12 @@ class HuntBody:
     (the keys are up already); `alarm()`: the siren of a stop; `publish(n, frame, obs, mode, timings, flags)`: the snapshot
     (None: `link.tick`, the host's)."""
 
-    def __init__(self, cfg, rec, say, link, perceiver, brain, door, motor, prof, expected, on_lie, alarm, publish=None):
+    def __init__(self, cfg, rec, say, link, perceiver, brain, door, motor, prof, expected, on_lie, alarm, publish=None, siren=None):
         self.cfg, self.rec, self.say, self.link, self.perceiver = cfg, rec, say, link, perceiver
         self.brain, self.door, self.motor, self.prof, self.expected = brain, door, motor, prof, expected
         self.on_lie, self.alarm = on_lie, alarm
+        self.siren, self.loud = siren, False                # card/live.Siren (None: silent); it sounds for an end of the bot's own
+        self.beeped = False                                 # the alarm has sounded
         self.publish = publish or link.tick
         self.exp = ExpMeter()
         self.news = profile.News(perceiver.profile_watch)
@@ -155,8 +165,24 @@ class HuntBody:
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
         self.corner = None                                  # () -> the picture's top right corner as brightness (the card's; None: of
         #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
-        self.end_kind = None                                # why it stopped: "planned" (the limit) / "own" (the brain's stop) / "alarm" (a death,
-        #                                                     the tracker: nothing follows) / "lie"
+        self.end_kind = None                                # why it stopped: "planned" (the limit) / "waited" (a safe end, its wait over) /
+        #                                                     "spot" (where we stand) / "alarm" (a death, the tracker: nothing follows) / "lie"
+
+    def sound(self, on: bool) -> None:
+        """The siren of an end that is not the user's, until it is told to stop."""
+        self.loud = on
+        if self.siren is not None:
+            self.siren.endless = on
+            self.siren.see(on)
+
+    def beep(self) -> None:
+        self.beeped = True
+        self.alarm()
+
+    def waits(self) -> bool:
+        """A safe end's wait runs, the bot's last key up for `KEYS_UP_S`: a key that is down now is the user's."""
+        h = self.brain.hanging if self.loud else None
+        return h is not None and h >= KEYS_UP_S
 
     def limit(self, now: float) -> None:
         """This hunt's limit, counted from its start, `now` on the run's clock: drawn, or `--limit`'s. It is the Rest goal's to act on: a style without its
@@ -210,9 +236,9 @@ class HuntBody:
             motor.release_all()
             self.status, self.end_kind = f"STOPPED: the tracker stopped ({perceiver.shadow_error})", "alarm"
             link.phase("siren", True)
-            self.alarm()
+            self.beep()
             return False
-        stop = planned = None
+        stop, planned, spot = None, None, False
         if obs.scene_cam is None:        # no camera: no presses until it is found again
             if self.lost_n == 0:
                 motor.release_all()
@@ -220,7 +246,10 @@ class HuntBody:
                 say("PAUSED: scene camera " + ("not found yet" if self.frames_n == 1 else "lost")
                     + " -> keys released, no presses until it is found")
             self.lost_n += 1
-            if self.limit_t is not None and t - max(self.limit_t, self.lost_t) >= cfg.utility.limit_camera_s:
+            if self.loud:                    # (a safe end)
+                if t - self.lost_t >= cfg.utility.limit_camera_s:
+                    planned, spot = f"{brain.ending}: the scene camera is lost", True
+            elif self.limit_t is not None and t - max(self.limit_t, self.lost_t) >= cfg.utility.limit_camera_s:
                 planned = "the hunt's limit: the scene camera is lost"
         else:
             if self.lost_n:
@@ -248,6 +277,12 @@ class HuntBody:
                                     perceiver.our_events, None if buffs is None else buffs.until, self.expected,
                                     picture_of(obs, perceiver))
             planned = brain.planned
+            if brain.ending is not None:
+                spot = planned is not None and brain.spot
+                if not self.loud:
+                    self.sound(True)
+                    say(f"THE SAFE END: {brain.ending} -> the siren until the game is " + ("exited" if cfg.utility.exit_game else "left by you (--no-exit-game)")
+                        + "; to a safe place, a wait there; F8 or the dashboard calls it off, in the wait any key of yours")
             self.door.see(brain.situation)
             self.door.do(acts, brain.situation)
             for a in acts:
@@ -282,13 +317,17 @@ class HuntBody:
         rec.tick(frame, obs, [], mode, timings, facts=getattr(perceiver, "facts", None))
         if planned:                          # (no alarm: nothing went wrong; what follows is the loop's - runtime/exit_game.leave)
             motor.release_all()
-            self.status, self.end_kind = f"ended: {planned}", "planned"
+            self.status, self.end_kind = f"{'STOPPED' if self.loud else 'ended'}: {planned}", "planned" if not self.loud else "spot" if spot else "waited"
+            if self.loud:
+                link.phase("siren", True)
             return False
         if stop:
             motor.release_all()
-            self.status, self.end_kind = f"STOPPED: {stop}", "alarm" if brain.died else "own"
+            self.status, self.end_kind = f"STOPPED: {stop}", "alarm" if brain.died else "spot"
             link.phase("siren", True)
-            self.alarm()
+            if self.loud:
+                self.sound(False)
+            self.beep()
             return False
         return True
 
@@ -373,19 +412,26 @@ def attack_holds(prof) -> bool:
     return bool(next((s.hold for s in prof.skills if s.key and s.key == prof.roles().get("attack")), False))
 
 
+def any_key() -> bool:
+    """Is a key of this PC's keyboard down now."""
+    from .runner import _key_down
+    return any(_key_down(vk) for vk in range(8, 255))
+
+
 class HostWays:
     """What this PC's loop lends the end of a hunt (runtime/exit_game.leave)."""
 
-    def __init__(self, screen, kb, motor, pacer, until, t0):
-        from ..card.live import Siren
-        self.screen, self.kb, self.motor, self.pacer, self.until, self.t0 = screen, kb, motor, pacer, until, t0
-        self.horn, self.pressing, self.press = Siren(), False, motor.press_key
+    def __init__(self, screen, kb, motor, pacer, until, t0, body, lie=None):
+        self.screen, self.kb, self.motor, self.pacer, self.until, self.t0, self.body = screen, kb, motor, pacer, until, t0, body
+        self.pressing, self.press, self.siren = False, motor.press_key, body.sound
+        self.lie, self.lied, self.up_t = lie, False, time.perf_counter() + KEYS_UP_S       # (the bot's own keys are up by then)
 
     def look(self) -> tuple:
         t = time.perf_counter() - self.t0
         self.motor.tick(t)
         try:
             frame, tg = self.pacer.next()
+            self.lied = self.lied or self.lie is not None and bool(self.lie.check(frame, tg - self.t0)[0])
             return tg - self.t0, frame @ GREY, True
         except FocusLost as e:                  # (not in front: no picture, no key)
             time.sleep(0.03)
@@ -393,11 +439,11 @@ class HostWays:
 
     def user(self) -> bool:
         """F8, the dashboard's Stop, Abort and Exit; while the bot presses nothing, any key of the keyboard."""
-        from .runner import _key_down
-        return self.until() is not None or not self.pressing and any(_key_down(vk) for vk in range(8, 255))
+        return self.until() is not None or not self.pressing and time.perf_counter() >= self.up_t and any_key()
 
-    def siren(self, on: bool) -> None:
-        self.horn.see(on)
+    @property
+    def loud(self) -> bool:
+        return self.body.loud
 
     def mine(self, on: bool) -> None:
         self.pressing = on
@@ -405,6 +451,7 @@ class HostWays:
 
 def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     """`area`: the graph nodes to hunt on (serve's F9 marks, `--area`); None: the whole map."""
+    from ..card.live import Siren
     from .runner import _on_lie, alarm, refuse
     cfg, kb, screen, hz = rig.cfg, rig.kb, rig.screen, rig.hz
     link = getattr(rig, "link", None) or Link()
@@ -434,7 +481,7 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                   period=1.0 / cfg.perception.bot_fps, attack_holds=attack_holds(prof)).start()
     door = Door(motor, style, hz, cfg.utility, graph)
     body = HuntBody(cfg, rec, say, link, perceiver, brain, door, motor, prof, Expected(motor),
-                    lambda say: _on_lie(rig, say, "LIE DETECTOR on screen -> keys released"), alarm)
+                    lambda say: _on_lie(rig, say, "LIE DETECTOR on screen -> keys released"), alarm, siren=Siren())
     body.limit(time.perf_counter() - t0)
     sent0 = sender_mark()
     start = time.perf_counter()
@@ -451,6 +498,9 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                 body.begin(keys)
                 obs = perceiver.observe(frame, t, screen.cursor(), keys=keys)
                 if not body.look(t, frame, obs, keys, tick0, tg, time.perf_counter()):
+                    break
+                if body.waits() and any_key():
+                    body.status = f"stopped by a key of yours: {CALLED_OFF}"
                     break
             except FocusLost as e:
                 motor.release_all()
@@ -469,18 +519,24 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                     time.sleep(hz.vary(1.0))
         else:
             if reason != "time":
-                body.status = reason
-        if body.end_kind in ("planned", "own"):
-            if exit_game.leave(body.end_kind == "planned", cfg.utility, hz, HostWays(screen, kb, motor, pacer, until, t0), say):
+                body.status = reason + (f": {CALLED_OFF}" if body.loud else "")
+        if body.end_kind in ("planned", "waited", "spot"):
+            ways = HostWays(screen, kb, motor, pacer, until, t0, body, rig.lie)
+            if exit_game.leave(body.end_kind != "spot", cfg.utility, hz, ways, say):
                 body.status += " -> the game is exited"
+            elif ways.lied:
+                body.on_lie(say)
+                body.status, body.end_kind = "STOPPED: lie detector", "lie"
     except Exception as e:                       # noqa: BLE001 - report anything, keys are released below
         body.status = f"aborted: {type(e).__name__}: {e}"
         rec.log.write(traceback.format_exc())
         motor.release_all()
-        if body.end_kind in (None, "planned") and until() is None:       # (the limit's end has made no sound)
+        if not body.beeped and body.end_kind != "lie" and until() is None:       # (the limit's end has made no sound; a safe end's siren stops here)
             link.phase("siren", True)
             alarm()
     finally:
+        if body.loud:
+            body.sound(False)
         motor.release_all()
         motor.stop()
         rig.kb.release_all()

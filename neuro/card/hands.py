@@ -284,6 +284,7 @@ class Hands:
         self.bot = BotKeys(self)
         self.hook = KeyHook(self.fwd, say=say, program=self._program_key)
         self._down, self._swallowed = set(), set()
+        self.typed = 0                                               # the key-downs of this PC's keyboard that are no program key's
         reset, drop = leo.on_reset, leo.on_drop                     # (the forwarder's: the board's news logged too)
         leo.on_reset = lambda: (reset(), log.note({"board": "deadman"}))
         leo.on_drop = lambda code, up: (drop(code, up), log.note({"board": "refused", "a": code, "up": up}))
@@ -331,6 +332,7 @@ class Hands:
         """KeyHook's `program`: True / False = swallow / let through, None = not the program's key."""
         name = PROGRAM_VK.get(vk)
         if name is None:
+            self.typed += not up
             return None
         if up:
             self._down.discard(name)

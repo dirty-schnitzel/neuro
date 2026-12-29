@@ -9,10 +9,13 @@ The gaps from key to key and the holds are drawn from the spans of those three, 
 EVERY KEY BUT ESC GOES ONLY WHEN WHAT IT IS FOR IS ON THE SCREEN (`read`): Up - the menu; the first Enter - the menu with its last line marked; the
 second - the box. Esc may close another window instead of opening the menu (with one open): then nothing more is pressed, and a second try begins `AGAIN_S`
 after the last key, from whatever is open by then. The window unseen for a moment - 0.27 s while the menu or the box comes up, on 2 of the 3 - is nothing.
-THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends it). PLANNED - the hunt's limit, its last rest made - the exit at
-once. THE BRAIN'S OWN STOP - potions gone - the siren for config `exit_siren_s`, then the exit; a key of the user's in that time and nothing is pressed.
-Never after a Lie Detector: it needs the user; nor after a death. The game still there after two tries: the siren. With `--no-exit-game` the limit ends in
-the siren and every other end in the alarm alone, the game stays open. The siren sounds until a key of the user's, `SIREN_S` at most.
+THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends it). `at_once` - the hunt's limit, its last rest made; a safe end, its wait over
+(brain/utility/rest.py) -: the exit. Else THE END ON THE SPOT - the brain's stop with no safe place to go to, or none reached -: the siren where we stand for
+config `exit_siren_s`, then the exit. THE LIMIT IS QUIET; every other end SOUNDS until the game is gone (a safe end's siren sounds since it began: `ways.loud`).
+A key of the user's (`ways.user`) at any moment: the siren is over, nothing more is pressed, the game stays open. The Lie Detector's window seen meanwhile
+(`ways.lied`): the same at once, and the loop hands it to the user. The game still there after two tries: the siren until a key of the user's; the limit's for
+`SIREN_S`. `--no-exit-game`: never an exit - the siren the same way (a stop that has made no more than its alarm: nothing more), the game stays open.
+Never after a death or a Lie Detector.
 `read`: "" / "menu" / "exit" (the menu, "EXIT GAME" marked) / "box", by correlation with the pictures cut from the first recording (assets/exit_*.npy,
 tools/brain/rest_exit.py): 0.90 and more when shown, 0.10 at most when not, on every frame of the three; the mark is brighter than the other lines'.
 """
@@ -108,46 +111,51 @@ class Exit:
         return self.status
 
 
-def leave(planned: bool, cfg, hz, ways, say) -> bool:
+def leave(at_once: bool, cfg, hz, ways, say) -> bool:
     """The end of a hunt (the module's text) -> was the game exited. `cfg`: config.Utility; `ways`: look() -> (t, the picture's brightness or None, is the
-    window seen); user() -> has a key of the user's come; siren(on); press(key, secs); mine(on): the keyboard the bot's, or back as it was."""
-    if not planned and not cfg.exit_game:
+    window seen); user() -> has a key of the user's come; lied: the Lie Detector was seen; siren(on); loud: it sounds; press(key, secs); mine(on): the
+    keyboard the bot's, or back as it was."""
+    if not (at_once or ways.loud or cfg.exit_game):
         return False
-    if not planned or not cfg.exit_game:
-        secs = hz.rng.uniform(*cfg.exit_siren_s) if cfg.exit_game else SIREN_S
-        say(f"the siren for {secs:.0f} s" + (", then the exit from the game: a key of yours stops it" if cfg.exit_game else ": the game is still open, exit it "
-                                                                                                           "yourself (--no-exit-game)"))
-        if _sound(secs, ways) or not cfg.exit_game:
-            say("the siren is over: " + ("a key of yours" if ways.user() else "its time is up") + " - nothing is pressed")
-            return False
+    most = None if ways.loud or not at_once else SIREN_S            # (the limit's siren alone has an end of its own)
+    if not cfg.exit_game:
+        say("the siren: the game is still open, exit it yourself (--no-exit-game)")
+        return _quiet(_sound(most, ways), ways, say)
+    if not at_once:
+        secs = hz.rng.uniform(*cfg.exit_siren_s)
+        say(f"the siren for {secs:.0f} s, then the exit from the game: a key of yours stops it")
+        if _sound(secs, ways):
+            return _quiet(True, ways, say)
     ways.mine(True)
     e = Exit(hz, ways.press, say)
-    t = None
-    while e.status == "run" and not ways.user():
+    while e.status == "run" and not (ways.user() or ways.lied):
         t, picture, window = ways.look()
-        e.look(t, picture, window)
+        if not ways.lied:
+            e.look(t, picture, window)
     ways.mine(False)
-    if e.status == "gone":
-        say("exit: the game's window is gone")
-        return True
-    if e.status == "run":
-        say("exit: stopped by you - nothing more is pressed")
-        return False
-    say(f"exit: FAILED: {e.why} - the siren; exit the game yourself")
-    _sound(SIREN_S, ways)
+    if e.status == "failed":
+        say(f"exit: FAILED: {e.why} - the siren; exit the game yourself")
+        return _quiet(_sound(most, ways), ways, say)
+    if ways.loud:
+        ways.siren(False)
+    say("exit: the game's window is gone" if e.status == "gone" else f"exit: stopped by {'the Lie Detector' if ways.lied else 'you'} - nothing more is pressed")
+    return e.status == "gone"
+
+
+def _quiet(called: bool, ways, say) -> bool:
+    ways.siren(False)
+    say("the siren is over: " + ("the Lie Detector" if ways.lied else "a key of yours" if called else "its time is up") + " - nothing is pressed")
     return False
 
 
-def _sound(secs: float, ways) -> bool:
-    """The siren for `secs` -> was it ended by a key of the user's."""
-    ways.siren(True)
-    t0 = t = None
-    try:
-        while not ways.user():
-            t = ways.look()[0]
-            t0 = t if t0 is None else t0
-            if t - t0 >= secs:
-                return False
-        return True
-    finally:
-        ways.siren(False)
+def _sound(secs: float | None, ways) -> bool:
+    """The siren for `secs` (None: with no end), it sounds on after them -> was it ended by a key of the user's or the Lie Detector."""
+    if not ways.loud:
+        ways.siren(True)
+    t0 = None
+    while not (ways.user() or ways.lied):
+        t = ways.look()[0]
+        t0 = t if t0 is None else t0
+        if secs is not None and t - t0 >= secs:
+            return False
+    return True

@@ -42,6 +42,7 @@ class Potion(Goal):
         self.state = "ok"               # ok / need / wait (for our key, then for its step) / again (the gap)
         self.prev = None                # the value on the tick before
         self.key = None                 # the key of the press on its way (the profile's: read off the Situation)
+        self.hushed = False             # a safe end's wait (rest.py): no key goes down, this one's neither
         self.tap = None                 # ... its intent (the Door puts the Motor's handle on it)
         self.events: list = []          # what happened, for the hunt's log (drained by it: Utility.events)
         self.new_episode()
@@ -86,7 +87,7 @@ class Potion(Goal):
     # ---- the goal ---------------------------------------------------------------------------------------------
     def options(self, s) -> list:
         share, line, _, urgent = self._read(s)
-        if share is None:
+        if share is None or self.hushed:
             return []
         val = getattr(s, VALUE[self.use][0])
         items = s.items.get(self.use, ())
