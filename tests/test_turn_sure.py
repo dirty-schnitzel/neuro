@@ -293,3 +293,105 @@ def test_an_arrow_that_another_press_replaced_is_not_down_for_good():
             left[on_] += len(stale)
             assert not on_ or rig.m.expect.facing(rig.t) == side
     assert left[True] == 0 < left[False]
+
+
+# ---- what a review found (2026-12-29; its scripts: work\movement-plan\clear\rv_face\) ----------------------------------------
+@pytest.mark.parametrize("held", [None, "left", "right"])
+def test_a_backward_shot_is_made_whatever_arrow_is_held(held):
+    """Walking up to its mob the gesture lets that arrow go and presses it again in the air: it was taken for down all along, and refused every time."""
+    for seed in range(80):
+        rig = hands(seed)
+        rig.m.hold({"right"})
+        rig.run(0.5)
+        rig.m.hold(set())
+        rig.run(1.0)
+        if held:
+            rig.m.hold({held})
+            rig.run(2.0)
+        h = rig.m.play(G.BackShot("left"))
+        rig.run(rig.t + 3.0)
+        assert not h.refused and alone_ms(rig, "left", h.casts[0]) >= 38 - 1e-3 and not rig.m.held()
+
+
+def the_plan(m):
+    """All of the Motor's that a draft could touch: the presses with their key events still to come, the held set, the belief."""
+    c = m.keys
+    return ({k: [(e[0], e[1], e[2] is not None and c.pending(e[2]), e[3] is not None and c.pending(e[3])) for e in v] for k, v in m.plan.items()}, set(m.want), m.expect.state()[:5],
+            [(e[0], e[1], e[-1]) for e in m.expect.faces], list(m.expect.swings), m.expect.side)
+
+
+def test_a_refusal_leaves_everything_as_it_was():
+    """Any gesture asked at any moment: refused, or drafted and dropped, it changes nothing that was planned."""
+    import random
+    seen = {"refused": 0, "its arrow a tap still down": 0, "dropped": 0}
+    for seed in range(150):
+        r, rig = random.Random(seed), hands(seed)
+        m = rig.m
+        for _ in range(25):
+            s = r.choice(("left", "right"))
+            what = r.random()
+            if what < 0.25:
+                m.hold({s} if r.random() < 0.7 else set())
+            elif what < 0.45:
+                m.play(G.Turn(s))
+            else:
+                lo = r.uniform(0.007, 0.1)
+                intent = r.choice((G.JumpShot(s, True, off=(lo, lo + 0.01)), G.JumpShot(s, off=(0.007, 0.0226), lead=(-0.0149, -0.0149, 0.0225, 0.66)), G.BackShot(s, (0.007, 0.09)), G.JumpShot(s, True)))
+                ends = r.random() < 0.3
+                was, tapped = the_plan(m), any(rig.t < e[1] < np.inf for e in m.plan.get(s, ()))
+                h = m.draft(intent, ("change", rig.t + 0.2, 0.05, 0.07, 0.1) if ends else ("free", None) if r.random() < 0.5 else None)
+                if h.refused:
+                    seen["refused"] += 1
+                    seen["its arrow a tap still down"] += tapped and bool(intent.moving)
+                elif r.random() < 0.5:
+                    m.drop(h)
+                    seen["dropped"] += 1
+                else:
+                    m.commit(h)
+                    was = None
+                assert was is None or the_plan(m) == was, (seed, intent)
+            rig.run(rig.t + r.choice((0.01, 1 / 30, 0.1, 0.4)))
+        m.hold(set())
+        rig.run(max(rig.t, m.expect.free_at) + 4.0)                 # (one shot placed behind the other)
+        assert not m.held()
+    assert min(seen.values()) >= 20, seen
+
+
+def test_a_refused_moving_shot_leaves_no_arrow_down_for_good():
+    """A tap to the right, the left arrow held again behind it, and a moving shot to the right that finds the tap down: its key-up was taken away and never given back."""
+    for seed in range(200):
+        rig = hands(seed)
+        rig.m.hold({"left"})
+        rig.run(1.0)
+        rig.m.play(G.Turn("right"))
+        rig.run(1.0 + 1 / 30)
+        rig.m.hold({"left"})
+        while not rig.downs("right") or rig.t < 1.05:
+            rig.run(rig.t + 0.005)
+        rig.m.play(G.JumpShot("right", True))
+        rig.run(rig.t + 0.1)
+        rig.m.hold(set())
+        rig.run(rig.t + 6.0)
+        assert not rig.m.held()
+
+
+@pytest.mark.parametrize("intent", [G.JumpShot("right", True), G.JumpShot("right"), G.GroundShot("right")])
+def test_a_shot_waits_for_the_old_arrows_planned_key_up(intent):
+    """The walk just turned round, both arrows down for a moment longer than the shot's own attack key would wait: it was refused, and we walked on off the floor's end (the simulator, seed 21, 984 s)."""
+    late = 0
+    for seed in range(300):
+        rig = hands(seed)
+        rig.m.hold({"left"})
+        rig.run(1.0)
+        rig.m.hold({"right"})
+        h = rig.m.play(intent)
+        rig.run(4.0)
+        assert not h.refused and alone_ms(rig, "right", h.casts[0]) >= 38 - 1e-3
+        late += rig.ups("left")[-1] > rig.downs("right")[0] + 0.1
+    assert late > 5
+
+
+def test_a_style_with_no_backward_shot_says_so():
+    st = {**STYLE, "gestures": {k: v for k, v in STYLE["gestures"].items() if k != "back_shot"}}
+    h = Rig(style=st, mcfg=MotorCfg(**ON)).m.play(G.BackShot("left"))
+    assert h.refused and "holds no back_shot" in h.why
