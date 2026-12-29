@@ -1838,6 +1838,20 @@ def test_no_place_is_promised_where_the_floors_end_forbids_the_shot():
     assert o["step left"].data["need"] == 32.0
 
 
+@pytest.mark.parametrize("case, mob, us, stays", [
+    ("we walk on past it", a_mob(1, 1060.0), {}, False),
+    ("it comes after us, faster than we have gone", a_mob(1, 1060.0, vx=-150.0), {}, True),
+    ("its body is on us", a_mob(1, 1030.0), {}, True),
+])
+def test_no_step_from_a_mob_we_walk_on_past(case, mob, us, stays):
+    """Its shot was declined: it is let be, as where.py lets it - unless it will be on us."""
+    assert "step left" in true(False, [mob], passed=(1,), **us)[2]
+    assert ("step left" in true(True, [mob], passed=(1,), **us)[2]) == stays, case
+    assert "step left" in true(True, [mob], **us)[2]
+    other = a_mob(2, 1075.0)                                            # (another mob is stepped from all the same)
+    assert true(True, [mob, other], passed=(1,), **us)[2]["step left"].data["target"] == (1 if stays else 2)
+
+
 def test_a_place_only_foreseen_is_not_known_since_the_choice():
     """What a step's end is answered by has been on offer for a reaction (`Step.since`): a place that holds only for the mob where it WILL be is not counted from the choice."""
     for vx, known in ((0.0, True), (100.0, False)):

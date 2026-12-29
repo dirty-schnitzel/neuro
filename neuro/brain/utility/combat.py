@@ -170,7 +170,7 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       wait, no approach: the user never waits there, 0 of 10); none on offer: on, until one is, `step_max_px` at most and never past the floor's end
       A STEP LEADS TO A SHOT (config `step_true`, off; the clearing loop's round 5)   the place promised is judged for m where it will be when we get there, walked on as for the touches
       (`_shot_from`, `when`), and a jump-shot is promised only where the floor holds a hop and its margin on either side, as the shot itself asks (`_room`). A place that holds only for the mob where it will
-      be is not "on offer" since the choice (THE END OF A STEP)
+      be is not "on offer" since the choice (THE END OF A STEP). And no step from a mob whose shot was just declined (A MOB BEHIND US, `passing`): it is let be, unless its body will be on us (`_comes`)
       BACKING OFF (PLAN-movement MV-4d; `_back`; config `back_off`): from a mob BESIDE us - its body under the style's `back.near_px` (60)
       from where the cast would find us - 32 px end by it still, and the shot back comes down on it (of 63 live hits after a shot
       priced with a touch 19 came right after such a step, in 21 another mob on that side forbade one). There the step is one of the
@@ -1328,7 +1328,8 @@ class Combat(Goal):
                 or (self.live and (s.now < s.free_at - c.lead_s or s.t < self.again_t))):     # (nothing is chosen then)
             return out
         near, free = self._survivors(s, self._flying()), max(s.late, s.free_at - s.t)
-        close = [(j, mx) for j, mx, *_ in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
+        gone = self.passing(s.t) if c.step_true else ()         # (declined just now: let be, as `_counted` lets it, unless it will be on us)
+        close = [(n[0], n[1]) for n in near if abs(n[1] - s.x_cast) - float(s.mob_half[n[0]]) <= c.step_near_px and (int(s.mob_id[n[0]]) not in gone or self._comes(s, n, free))]
         if not close:
             return out
         own, safe = self.st.get("back") if c.back_off or c.safe_time else None, 0.0
@@ -1365,6 +1366,16 @@ class Combat(Goal):
         if not out and not shot:
             out = [o for side in (-1, 1) for o in self._cross(s, side, near, close)]
         return out
+
+    def _comes(self, s, n: tuple, free: float) -> bool:
+        """Will the body of this mob (a row of `_survivors`) be on us within `touch_ahead_s`, it walked on and we too with the walk key that is down, from `free` s on? Sideways only: its own hop, a throw of
+        us or a mob nobody sees are not foretold."""
+        _, mx, r, _, v, lo, hi = n
+        for k in range(31):                     # (every 30 ms or so)
+            t = self.cfg.touch_ahead_s * k / 30
+            if abs((walked(mx, v, lo, hi, t) if v else mx) - s.x_cast - s.walk * s.f.walk_speed * max(0.0, t - free)) <= r:
+                return True
+        return False
 
     def _reached(self, s, side: int, near: list, px: float, safe: float = 0.0) -> int:
         """The surviving mobs a walk of px to that side goes into or ends beside, each where it will be at its end. `safe`: nothing touches us for so long, s."""
