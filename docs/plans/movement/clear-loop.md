@@ -315,3 +315,16 @@ Against the bot before the loop, seeds 1-40: 57,115 -> 60,834, +6.5 % (+-1.9), t
 
 ### The brain's time (2026-12-29; `...\clear\tick_ms.py`: whole hunts of 300 s, four seeds a map, in turns, the performance cores, one other light process on the PC)
 p50 of the brain's step, ms, before the loop / round 1 / rounds 1, 2 and 4: the Swamp 0.557 / 0.578 / **0.587**, Line 1 0.506 / 0.507 / **0.536**; the limit 0.6. To be read once more on the exam's code.
+
+## The exam (written before any of it is run, 2026-12-29 09:45)
+**Two bots:** `before` = 6ac466c0, every switch of the loop off; `final` = the exam's commit with everything kept on: rounds 1, 2 and 4 (`where_just_left`, `foresee_end`, `step_refit`) and the repairs (`rope_top_kept`, `buff_taken`, `approach_low`, the pacing's once they are harmless); the stop's judge put right is in `final` alone. **Seeds 2001 and up, played by nothing before.** Each set read once, at its end.
+
+| Set | Pairs | What it must show |
+|---|---|---|
+| the Swamp, new claw | 80 | EXP higher beyond chance |
+| Line 1, new claw | 40 | EXP not more than 2 % lower (the mean) |
+| Henesys Hunting Ground II, Neuralz | 40 | EXP not more than 2 % lower (the mean) |
+| the Swamp, Steel Titans | 40 | EXP not more than 2 % lower (the mean) |
+
+**On every set:** touches a kill not higher beyond chance; pauses 5.2 a minute at most; no hunt stopped by a fault of the bot. Reported beside it: hits a minute, turns, quick turns.
+**Beside the runs:** the open loop of the shots 0.12 or less on K3, K4 and N5; the whole suite on a quiet PC; the brain's p50 at or under 0.6 ms. **Missed on one set:** the rounds are taken out one by one there, and the user told; nothing is tuned.
