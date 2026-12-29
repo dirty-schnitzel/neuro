@@ -184,7 +184,12 @@ The parts it aimed at, on the new seeds: gaps with only a mob behind -27 %, with
 - In the same repair: the drawn moments are moved by 3 ms only and may repeat, so that 39 spikes show over many hunts (80 % of the shots have a near twin in their hunt; the user's own 56 %): moved by the library's own amount, never the last one again. Small: `cancel` does not give `free_at` back after a potion; a log field; the header.
 - **More quick turns: a turn within 0.6 s of the last 5.5 -> 7.3 a minute on the Swamp (5.6 -> 7.2 on the new seeds), 6.6 -> 7.4 on Line 1; the user 4.5 (CF) and 3.7 (K3).** Too many before the change already. MV-4d allowed a tenth more at most. This one is asked of the user, with the repaired numbers.
 - The reference of 39: sound in its reason, weak as proof, since the bot draws from the same 39. All step ends together the bot is still slower than the user (0.21 against 0.12 s, median).
-The repair is made on its own branch `clear-r2`, then tested again: seeds 1-40, 541-580 (new) and Line 1.
+**Repaired** (746fc631 on `clear-r2`; off is the base's run; six whole hunts ended by themselves). One end is foretold a step; a shot must have been on offer from it for one of the user's reactions before its first key, else it is a surprise: from coming on offer to the first key 0.154 s at least (n 144; 0.033 from the decision before).
+- *The price:* 41 % of the turning steps foretold on the Swamp instead of 57; the stand over all of them 0.10 s (median; 0.01 before the repair, 0.16 off). **The numbers above do not carry over.**
+- The draws moved as the library does and never the last again: near twins 24-58 % of a hunt's shots (73-82 before; the user's own 39 56 %). Against the 39 nothing is quicker beyond the spread; the attack key's median 0.111 s against 0.120. On Line 1 alone p75 and p90 are, on 12 shots: to be looked at in the batch.
+- *The quick turns* are the step's own two, away and back (0.60 -> 1.99 a minute of all of them, seeds 1-4): away to back takes 0.44 s instead of 0.73, so they fall inside the 0.6 s. It is the change itself.
+- `cancel` gives `free_at` back for a step's end; the same old fault stays for the other shots handed over early (MV-4f's), untested.
+Tested again as arm `end3`: the Swamp on 541-580 (new: these decide) and 1-40, Line 1 on 1-40. Queued.
 
 ### Rounds 1 and 2 together, for information (2026-12-29 04:28; arm `both`, 04c04921, before round 2's repair)
 The Swamp, seeds 1-40: EXP 48,894 -> 52,275, **+6.9 % (+-1.7)**, higher in 35 of 40; kills +8.1 % (+-1.9); touches a kill -6.2 % (+-5.9); hits a minute +1.7 % (+-5.5); pauses the same; no hunt stopped. On round 2 alone, round 1 adds +3.6 % (+-1.4); on round 1 alone, round 2 adds +4.1 % (+-1.4): they add up. Too high by about a percent:
