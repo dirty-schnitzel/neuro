@@ -735,3 +735,18 @@ def test_a_new_mob_is_told_and_is_news_when_the_tracker_finds_it_fading_in():
     born = {e.mob: e.t for e in told(w, "birth") if e.t > 0}
     at = [first[i] - born[i] for i in news]
     assert len(at) > 5 and all(L.BORN_S - 1e-6 <= a <= L.BORN_S + 1 / 30 + 1e-6 for a in at) and all(abs(news[i] - first[i]) < 1e-6 for i in news)
+
+
+@pytest.mark.parametrize("own", [False, True])
+def test_a_hunts_own_judge_of_before_is_handed_what_it_asks_for(own, monkeypatch):
+    """neuro/card/lateness.py is the hunt's own (run.py, OWN): exam.py lets an old hunt play with one that knows of no buff's key."""
+    got = []
+
+    class Before(L.Lateness):
+        def __init__(self, c, L0, jump, swing_s=lambda: 0.75):
+            super().__init__(c, L0, jump, swing_s)
+            got.append(self)
+    if own:
+        monkeypatch.setattr(L, "Lateness", Before)
+    k = Look(Eye(world()), {**KEYS, "buff:Haste": "1", "buff:Claw Booster": "2"}, Config())
+    assert k.late.buffs == (frozenset() if own else {"1", "2"}) and len(got) == own
