@@ -29,6 +29,8 @@ mcw/items/items.npz         what a DROP shows (PLAN-loot.md): every distinct ite
                             09000000-3), BGRA packed: pix, start, hw, org, item (class id), f (meso frame), delay,
                             n_feat / kept (the vote's features / usable ones), weak, cash (every id showing it is a
                             cash-shop item: never drops, not searched). Read with gamedata.load_items()
+mcw/pets/pets.json          every pet: name, its seven poses with their origins; pets/<id>/<pose>_<n>.png: the client's
+                            pictures, each different one once (neuro/perception/pet.py: does our pet look sad?)
 mcw/slots/pack.npz, .json   the hotkey reader's pictures (neuro/perception/slots.py, PLAN-tracker step 7): the
                             quickslot bar's two panels, its 71 key labels ("0" and "O" share one), the amount digits,
                             every item's info/icon (WITH its shadow), every skill's icon / disabled / mouse-over and
