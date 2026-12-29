@@ -414,3 +414,5 @@ The simulator's forecast 59,700; the bot before the loop 55,800 live. The long o
 - **The brain's p50 on the quiet PC,** whole hunts in turns, before the loop / now: the Swamp 0.582 / **0.593** ms (runs 0.582-0.621), Line 1 0.516 / 0.548: MET, with nothing to spare.
 
 **THE MANAGER'S HALF IS MET IN EVERY ROW, 2026-12-29 20:20.** Open: the code review of pull request 5; then the plan closes and it is merged (the user: "if all pass, close and merge").
+
+**The review of pull request 5 (`docs/plans/movement/review-5.md`): ten faults of the live bot repaired, merged as f639623b, 2026-12-29 21:50.** They act after a pause, a late look, a refused shot or a hidden name tag; two changes of play stay off (`walk_on_joined`, `where_forget_old`: `docs/refinement.md`). By the user's word (passed on by that session: "just quick tests and then merge") the whole suite was not run again: 579 quick tests passed; eight whole hunts, four a map, are the exam's to the last event.

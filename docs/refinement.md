@@ -35,9 +35,13 @@ Two `run`s begun in the same second on a new commit get in each other's way: sta
 | Fewer moments with a mob too close for a shot | the bot gets into them three times as often; MV-4d's twelve changes brought little |
 | A jump key just before a landing on a slope | 7 in 4,465 jumps; PLAN-damage D-3 |
 | A held key's second cast after the arrow changed; the side kept on a rope; an arrow dropped in a knock-back | the cases the wrong-way shots' repair does not cover |
+| `utility.walk_on_joined`, built, off (pull request 5's review) | the walk through the last kill over a joined floor's seam: 128 of 1,465 ways on the Swamp; `Combat._walk_blocked` still stops 35 of them. Needs its round |
+| `utility.where_forget_old`, built, off (the same) | mobs lost and seen again under new ids pile up in the memory (live, 16 minutes: 5 -> 69 remembered). Needs its round; the floor's choice rests on that memory |
+| The brain's time | p50 0.593 ms on the Swamp, 0.6 allowed: a change that makes the bot think more needs something made faster first |
 | The user's own play with the new claw, 15 minutes recorded | would say how close the bot is; today only a reckoning, about 93 % |
 | For the character: Haste 10 / 20 | simulated +3.1 +-3.0 / +4.8 +-3.2 % EXP on the Swamp |
 Closed, with their numbers, not to be tried again as they were: the log's queue (leaving faster, the ropes, a floor's worth, one list of floors, staying until a floor is empty, the order of the mobs, a step away that leads to a shot).
 
 ## Where it stands
-The log of every round: `docs/plans/movement/clear-loop.md`; a new round is added at its end. The bot: `movement-build` bd9ee3a6, 60,200 EXP an hour live over 50 minutes (2026-12-29; 55,800 before the loop).
+The log of every round: `docs/plans/movement/clear-loop.md`; a new round is added at its end. The bot: `utility-build` since 2026-12-29 (pull request 5; `movement-build` f639623b): 60,200 EXP an hour live over 50 minutes (55,800 before the loop), simulated +6.8 % (+-1.1) on the Swamp. A round is built on a branch of its own off `utility-build`.
+What its review left open, with the paths: `docs/plans/movement/review-5.md`, "Seen on the way, not repaired".
