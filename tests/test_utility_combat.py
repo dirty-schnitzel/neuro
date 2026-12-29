@@ -1798,6 +1798,59 @@ def test_the_step_was_fitted_at_the_price_a_touch_has_now():
     assert st["step_refit"]["fitted"]["on"] and 0 < st["step_refit"]["fitted"]["interval_95"][0] < st["step_refit"]["habit"] < st["step_refit"]["fitted"]["interval_95"][1]
 
 
+# ---- a step away leads to a shot (the clearing loop's round 5: config `step_true`) ----
+def true(on_, mobs, graph=None, passed=(), **us):
+    """(the goal, its Situation, the steps on offer) at 1.0 s; `passed`: the mobs whose shot was just declined (A MOB BEHIND US)."""
+    c, look, f = rig(graph=graph)
+    c.cfg.step_true = on_
+    s = see(look, 1.0, mobs, **us)
+    c.met = {(i, -1): (1.0, False) for i in passed}
+    return c, s, steps(c, s)
+
+
+@pytest.mark.parametrize("vx, longer", [(0.0, 0), (-100.0, 1), (100.0, -1)])
+def test_the_promised_place_is_judged_with_the_mob_where_it_will_be(vx, longer):
+    """A mob that follows us needs a longer step, one that walks off a shorter one; what it promises is on offer there."""
+    mob = [a_mob(1, 1010.0, vx=vx)]
+    (_, _, was), (c, s, now) = true(False, mob), true(True, mob)
+    a, b = was["step left"].data["need"], now["step left"].data["need"]
+    assert (b > a) - (b < a) == longer
+    t = b / s.f.walk_speed
+    c2, look, _ = rig()
+    there = see(look, 1.0, [a_mob(1, 1010.0 + vx * t)], x=1000.0 - b, facing=-1)
+    assert any("shot" in n and "right" in n for n in names(c2, there))
+    if longer > 0:
+        c2, look, _ = rig()
+        assert not any("shot" in n for n in names(c2, see(look, 1.0, [a_mob(1, 1010.0 + vx * a / s.f.walk_speed)], x=1000.0 - a, facing=-1)))         # (what was promised before is not)
+
+
+def test_no_place_is_promised_where_the_floors_end_forbids_the_shot():
+    """A jump-shot at a step's end needs a hop of floor beyond it (`_room`): the end's last hop holds only the places a ground shot reaches from."""
+    g = Floor(lo=870.0)
+    c, s, o = true(False, [a_mob(1, 1040.0)], graph=g)
+    end = 1000.0 - o["step left"].data["need"]
+    assert end - 870.0 < s.f.hop_px + COMBAT["edge_px"]
+    c, s, o = true(True, [a_mob(1, 1040.0)], graph=g)
+    if "step left" in o:                                                # from there it is a ground shot, outside the punch zone
+        x = 1000.0 - o["step left"].data["need"]
+        assert 1040.0 - x > s.f.punch_px + COMBAT["punch_px"]
+    c, s, o = true(True, [a_mob(1, 1040.0)])                            # (floor enough: as ever)
+    assert o["step left"].data["need"] == 32.0
+
+
+def test_a_place_only_foreseen_is_not_known_since_the_choice():
+    """What a step's end is answered by has been on offer for a reaction (`Step.since`): a place that holds only for the mob where it WILL be is not counted from the choice."""
+    for vx, known in ((0.0, True), (100.0, False)):
+        c, look, f = rig(style=combat_style(changes=CHANGES))
+        c.cfg.step_true = c.cfg.foresee_end = True
+        s = see(look, 1.0, [a_mob(1, 1010.0, vx=vx)])
+        c.step_px = 40.0 if vx else 72.0
+        o = steps(c, s)["step left"]
+        assert o.data["need"] == c.step_px
+        c.take(s, o, [])
+        assert (1 in c.step.since) == known, vx
+
+
 # ---- backing off from a mob beside us (PLAN-movement MV-4d c) ----
 OWN_BACK = {"near_px": 60.0, "px": [24.0, 40.0, 80.0, 100.0, 120.0], "habit": 0.8}
 
@@ -2435,7 +2488,7 @@ def test_a_crossing_is_no_option_beside_a_shot_a_place_away_or_a_busy_body():
 def test_a_crossing_that_does_not_clear_the_mobs_body_costs_its_touch():
     for k, x, touch in ((0.667, 1062.0, 0), (-0.667, 1062.0, 1)):
         c, look, f, mob = crossing(k=k, x=x)
-        c._shots, c._shot_from = (lambda *a, **kw: []), (lambda s, m, xs: (np.asarray(xs) - 1000.0) >= 0)
+        c._shots, c._shot_from = (lambda *a, **kw: []), (lambda s, m, xs, when=None: (np.asarray(xs) - 1000.0) >= 0)
         o = steps(c, see(look, mobs=mob))["cross right"]
         assert (o.data["clear"] >= 0) == (touch == 0) and o.data["touch"] == touch
         assert o.gain == pytest.approx(o.data["gain0"] - 2.0 * COMBAT["touch_s"] * touch)
@@ -2446,7 +2499,7 @@ def test_a_crossings_floor_is_asked_for_every_draw_its_span_allows():
     floor, the edge's margin short of its end."""
     for room in (110.0, 125.0, 140.0, 200.0):
         c, look, f, mob = crossing(k=0.0, x=1050.0, hi=1000.0 + room + COMBAT["edge_px"])
-        c._shots, c._shot_from = (lambda *a, **kw: []), (lambda s, m, xs: (np.asarray(xs) - 1000.0) >= 0)
+        c._shots, c._shot_from = (lambda *a, **kw: []), (lambda s, m, xs, when=None: (np.asarray(xs) - 1000.0) >= 0)
         o = steps(c, see(look, mobs=mob)).get("cross right")
         if o is not None:
             px, v = walk_on(0.0, f["game.walk_force"], 150.0, o.data["lead"][1] - f["game.walk_start_s"])

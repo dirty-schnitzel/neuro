@@ -168,6 +168,9 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       PLAYED as a `Walk`: its key may go down inside a swing - held through the end it walks us from that end on (31 of
       the user's 31). Nothing is chosen until the drawn step is walked (`_step_over`); then the shots choose, they alone (no
       wait, no approach: the user never waits there, 0 of 10); none on offer: on, until one is, `step_max_px` at most and never past the floor's end
+      A STEP LEADS TO A SHOT (config `step_true`, off; the clearing loop's round 5)   the place promised is judged for m where it will be when we get there, walked on as for the touches
+      (`_shot_from`, `when`), and a jump-shot is promised only where the floor holds a hop and its margin on either side, as the shot itself asks (`_room`). A place that holds only for the mob where it will
+      be is not "on offer" since the choice (THE END OF A STEP)
       BACKING OFF (PLAN-movement MV-4d; `_back`; config `back_off`): from a mob BESIDE us - its body under the style's `back.near_px` (60)
       from where the cast would find us - 32 px end by it still, and the shot back comes down on it (of 63 live hits after a shot
       priced with a touch 19 came right after such a step, in 21 another mob on that side forbade one). There the step is one of the
@@ -1266,16 +1269,25 @@ class Combat(Goal):
         return {k[0] for k, (last, shot) in self.met.items() if not shot and t - last <= self.cfg.behind_s}
 
     # ---- the step away, the jump over a mob (the module's text) ----------------------------------------------------
-    def _shot_from(self, s, m: int, xs) -> np.ndarray:
+    def _shot_from(self, s, m: int, xs, when=None) -> np.ndarray:
         """From which places `xs` on the floor under us mob m can be shot, standing there: a jump-shot in place by a tenth
-        of the hands' offsets, or from the ground outside the punch zone - the band `off_deep_px` deep on it."""
+        of the hands' offsets, or from the ground outside the punch zone - the band `off_deep_px` deep on it. With config `step_true` a jump-shot only where the floor holds one (`_room`, either
+        way: our walk may still carry us), and `when`: how long after this look we are at each, s - the mob walked on till then, as `_reached` has it (None: where it is)."""
         f, c = s.f, self.cfg
         at, q, rise, count, _ = self._offsets(f)
         r = at[False, 0, None]
         left, top, right = s.mob_body[m]
-        d = float(s.mob_x[m]) - np.asarray(xs, float)
+        mx, my = float(s.mob_x[m]), float(s.mob_y[m])
+        if when is not None and c.step_true:
+            v, lo, hi = next((n[4:] for n in self._survivors(s, self._flying()) if n[0] == m), (0.0, 0.0, 0.0))
+            if v:
+                on = np.array([walked(mx, v, lo, hi, min(t, c.touch_ahead_s)) for t in when])
+                if s.floor is not None and int(s.mob_node[m]) == int(s.floor):       # (up and down our own floor with it)
+                    my = my + s.surface(on) - s.surface([mx])
+                mx = on
+        d = mx - np.asarray(xs, float)
         feet = s.surface(xs)
-        dy = float(s.mob_y[m]) - feet
+        dy = my - feet
         plus = d >= 0
         far = np.abs(d)
         lo, hi = far + np.where(plus, left, -right), far + np.where(plus, right, -left)
@@ -1290,10 +1302,13 @@ class Combat(Goal):
         deep = band_depths(f.band, lo[:, None], hi[:, None], up + top, up) >= c.off_deep_px
         if lip and deep.any():
             deep &= ~s.lip(m, np.asarray(xs, float)[:, None], feet[:, None] - rise[r, :count[r]][None, :], deep)
-        return ground | (deep.sum(axis=1) >= max(count[r] * c.off_share, 1) - 1e-6)
+        jump = deep.sum(axis=1) >= max(count[r] * c.off_share, 1) - 1e-6
+        if c.step_true:
+            jump &= [bool(j) and self._room(s, -1, f, x) and self._room(s, 1, f, x) for j, x in zip(jump, np.asarray(xs, float).tolist())]
+        return ground | jump
 
-    def _place(self, s, m: int, side: int, x: float) -> float | None:
-        """How far on from x to that side the nearest place with a shot at mob m is, px (None: none within `step_max_px`
+    def _place(self, s, m: int, side: int, x: float, when: float) -> float | None:
+        """How far on from x, where we are `when` s after this look, to that side the nearest place with a shot at mob m is, px (None: none within `step_max_px`
         of where the cast would find us, or the floor ends before it)."""
         most = self.cfg.step_max_px - abs(x - s.x_cast) if (x - s.x_cast) * side > 0 else self.cfg.step_max_px
         on = np.arange(0.0, max(most, 0.0) + 0.1, GRID_PX)
@@ -1302,7 +1317,7 @@ class Combat(Goal):
             on = on[(end - x) * side - on >= self.st["edge_px"]]
         if not len(on):
             return None
-        ok = self._shot_from(s, m, x + side * on)
+        ok = self._shot_from(s, m, x + side * on, when + on / s.f.walk_speed)
         return float(on[ok.argmax()]) if ok.any() else None
 
     def _steps(self, s, shot: bool) -> list:
@@ -1312,7 +1327,7 @@ class Combat(Goal):
                 or (s.place == "air" and s.t >= s.free_at)
                 or (self.live and (s.now < s.free_at - c.lead_s or s.t < self.again_t))):     # (nothing is chosen then)
             return out
-        near = self._survivors(s, self._flying())
+        near, free = self._survivors(s, self._flying()), max(s.late, s.free_at - s.t)
         close = [(j, mx) for j, mx, *_ in near if abs(mx - s.x_cast) - float(s.mob_half[j]) <= c.step_near_px]
         if not close:
             return out
@@ -1323,7 +1338,7 @@ class Combat(Goal):
                 safe = self.safe - s.t
         for side in (-1, 1) if safe else ():
             px = self._back(s, side, near, own["px"], safe, m)
-            on = None if px is None else self._place(s, m, side, s.x_cast + side * px)
+            on = None if px is None else self._place(s, m, side, s.x_cast + side * px, free + px / f.walk_speed)
             if on is not None:
                 need = px + on
                 out.append(self._move(s, "step", side, m, self._reached(s, side, near, need, safe), need / f.walk_speed, own["habit"], px=px, need=need,
@@ -1339,7 +1354,7 @@ class Combat(Goal):
             if shot and not back and any(0 < (float(s.mob_x[j]) - s.x_cast) * side <= f.reach for j in s.level):
                 continue
             px = self._back(s, side, near, own["px"]) if back else self.step_px
-            on = None if px is None else self._place(s, m, side, s.x_cast + side * px)
+            on = None if px is None else self._place(s, m, side, s.x_cast + side * px, free + px / f.walk_speed)
             if on is None:
                 continue
             need = px + on
@@ -1436,7 +1451,7 @@ class Combat(Goal):
         while b + 1 < len(lead) and ok[b + 1] and touch[b + 1] == touch[a]:
             b += 1
         k = (a + b) // 2
-        on = self._place(s, m, side, float(land[k]))
+        on = self._place(s, m, side, float(land[k]), max(s.late, s.free_at - s.t) + float(lead[k] + (f.takeoff_lag_s or 0.0) + secs[k]))
         if on is None:
             return []
         return [self._move(s, "cross", side, m, int(touch[k]), float(lead[k] + (f.takeoff_lag_s or 0.0) + secs[k]) + on / f.walk_speed,
@@ -2354,8 +2369,8 @@ class Combat(Goal):
         if self.steps_told and not cross:
             self.step.moment = self._moment()
             self.step.react = self.gaps(s.f)["react"] if self.hands is None else self.hands.reaction()
-            if d["need"] <= d["px"]:            # (the step was chosen because a shot back at its mob is on offer from there)
-                self.step.since[d["target"]] = s.now
+            if d["need"] <= d["px"] and (not self.cfg.step_true or self._shot_from(s, s.mob_id.tolist().index(d["target"]), [d["x_end"]])[0]):
+                self.step.since[d["target"]] = s.now        # (the step was chosen because a shot back at its mob is on offer from there - for the mob where it is, not only where it will be)
         if cross:
             self.last = Play("jump", side, True, None, 0, self.name, lead=d["lead"])
             acts.append(self.last)
