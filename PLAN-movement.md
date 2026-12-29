@@ -3,12 +3,12 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 17:54
-- **Now:** THE FINAL TEST: the user's half PASSED live (50 minutes, 60,200 EXP an hour); the manager's half, in the simulator, running on bd9ee3a6
-- **Running:** the manager's simulator runs in `movement-build` since 2026-12-29 16:20
+- **Updated:** 2026-12-29 20:20
+- **Now:** THE FINAL TEST IS MET, both halves: the user's PASS live (60,200 EXP an hour, 50 minutes) and every row in the simulator (the Swamp +6.8 % +-1.1 over the bot before the loop); pull request 5 waits for its code review
+- **Running:** nobody here; the user's code review session on pull request 5
 - **Waiting on the user:** a code review session on pull request 5 (`movement-build` into `utility-build`), started by them
 - **Blocked by:** nothing
-- **Needs:** the PC for the simulator's runs, then quiet for the suite and the brain's time
+- **Needs:** nothing
 - **Next:** DECIDED (the user, 2026-12-29: "if all pass, close and merge"): the manager's half met and the review without a blocking fault -> the plan closes, pull request 5 is merged; then PLAN-utility's 2b-2, 2c, steps 6 and 7, Loot last; the refinement goes on in `docs/refinement.md`
 - **Touches other plans:** PLAN-simulator (its fixes on `sim-build`: a second merge, nothing here waits for it); PLAN-utility (step 5's live runs are done, for its manager to close; Combat's one-floor references; B3 / B5 / B6); PLAN-tracker (our tag lost on a ladder; `us.py`'s facing, mended here 38943932); PLAN-card-hunt (V-sync on = late); PLAN-dashboard step 9
 - **Done:** the measurements and the plan ("Evidence 1-3"), MV-1 to MV-4, MV-4b to MV-4f, the facing fix, the clearing loop; MV-5 dropped (reports: `docs/plans/movement/`)
