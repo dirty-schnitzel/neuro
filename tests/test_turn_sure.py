@@ -400,3 +400,19 @@ def test_a_style_with_no_backward_shot_says_so():
     st = {**STYLE, "gestures": {k: v for k, v in STYLE["gestures"].items() if k != "back_shot"}}
     h = Rig(style=st, mcfg=MotorCfg(**ON)).m.play(G.BackShot("left"))
     assert h.refused and "holds no back_shot" in h.why
+
+
+def test_an_arrow_that_is_up_again_when_the_shot_goes_out_is_pressed_anew():
+    """At a rope's top a leftover tap of the shot's own arrow was still down where the gesture was first placed and up long before its throw: no press of its own, and twenty draws alike (the simulator, Line 1,
+    seed 2002, 303.50 s)."""
+    for seed in range(60):
+        rig = hands(seed)
+        m = rig.m
+        m.hold({"right"})
+        rig.run(1.0)
+        m._press("left", 1.0, 1.04)
+        m._release("right", 1.06)
+        rig.run(1.03)
+        h = m.play(G.JumpShot("left", off=(0.007, 0.0976)), ("answer", 0.95, OWN))
+        rig.run(3.0)
+        assert not h.refused and alone_ms(rig, "left", h.casts[0]) >= 38 - 1e-3

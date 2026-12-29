@@ -569,8 +569,9 @@ class Motor:
                 e[1], e[3] = up, self.keys.at(up, e[-1], True)
         h.kept = []
 
-    def _draft(self, intent, anchor=None, again: int = 20, anew: int = 20) -> Handle:
-        """`draft`. `again`: so often a pair of an answer and a gesture that do not fit each other is drawn anew; `anew`: a gesture that does not turn us in time (THE TURN BEFORE THE THROW)."""
+    def _draft(self, intent, anchor=None, again: int = 20, anew: int = 20, press: bool = False) -> Handle:
+        """`draft`. `again`: so often a pair of an answer and a gesture that do not fit each other is drawn anew; `anew`: a gesture that does not turn us in time (THE TURN BEFORE THE THROW). `press`: a shot
+        presses its arrow itself, though that key is down where the gesture is first placed (a tap that is up again when its keys go out)."""
         h = Handle(self, intent)
         lib, want = self.lib, set(self.want)
         with self.lock:
@@ -650,7 +651,7 @@ class Motor:
                 if jumps and at > min(whole, whole - change) - EPS:
                     if again and lib.humanize:
                         self.want = set(want)
-                        return self._draft(intent, anchor, again - 1, anew)
+                        return self._draft(intent, anchor, again - 1, anew, press)
                     h.refused, h.why, self.want = True, "no chord of theirs fits the walk's end", set(want)
                     return h
                 T, h.gap = ends + whole - at, change
@@ -700,9 +701,9 @@ class Motor:
                     self.want.add("up")
             elif body and side in G.WALK:
                 moving, step = bool(intent.moving), intent.step
-                is_down = self._down_at(side, T)
+                is_down = not press and self._down_at(side, T)
                 if step is None:
-                    step = moving or ex.facing(T) != side
+                    step = moving or press or ex.facing(T) != side
                 if ends is not None:
                     for k in ("lead", "wup", "tgap"):
                         d.pop(k, None)
@@ -757,7 +758,7 @@ class Motor:
                 if h.gap < least or shoot - turn < self.cfg.turn_step_s:     # too fast for it, or its own turn too late for its throw: both drawn again; at last, among the answers it can still give
                     if again and lib.humanize:
                         self.want = set(want)
-                        return self._draft(intent, anchor, again - 1, anew)
+                        return self._draft(intent, anchor, again - 1, anew, press)
                     h.gap = self._answer(answers, least)
                 by = seen + h.gap - shoot if h.gap is not None else begin + self._reaction() - first
                 for e in ev:
@@ -799,8 +800,9 @@ class Motor:
                 T += need
             if turns and self._short(ev, side, intent)[0]: # THE TURN BEFORE THE THROW (the module's text)
                 self.want = set(want)
+                press |= not any(k == side and not up for _, k, up in ev)
                 if anew and lib.humanize and ends is None:
-                    return self._draft(intent, anchor, anew=anew - 1)
+                    return self._draft(intent, anchor, anew=anew - 1, press=press)
                 h.refused, h.why = True, "its own turn would come too late for its throw"
                 return h
             h.draw, h.t = d, T
