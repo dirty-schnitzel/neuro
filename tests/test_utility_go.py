@@ -831,6 +831,19 @@ def test_an_approach_to_a_mob_too_low_for_the_band_never_beats_a_place():
     assert asked == [-1, 1]
 
 
+@pytest.mark.parametrize("refit", [False, True])
+@pytest.mark.parametrize("dx", [-60, -8, 8, 60])
+def test_with_the_picture_told_there_is_no_waiting_beside_a_mob_too_close_for_a_shot(dx, refit):
+    """The habit of a step is 0.04 since the clearing loop (config `step_refit`): beside `wait` a step would lose, and in the one-floor test, which hides the picture, it does (2.97 s). With a picture only
+    ways off are on offer: a step, a jump over it, another place."""
+    r = Rig()
+    r.cfg.utility.step_refit = refit
+    r.c._shots = lambda *a, **k: []                                 # (no shot on offer)
+    for _ in range(3):
+        r.tick(1, 600, [(7, 1, 600 + dx)])
+        assert r.does and set(r.does) <= {"step", "cross", "go"}, r.does
+
+
 def test_a_line_of_the_movers_about_refused_take_offs_is_in_the_log_once():
     """(config `refused_reseat`; the mover's side: tests/test_utility_mover.py)"""
     r = Rig()

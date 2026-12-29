@@ -793,7 +793,8 @@ def switched(w, **k):
 
 
 def a_key_stuck(w, key="down"):
-    """The model holds a climb key down that is up: every jump is foretold as a drop."""
+    """The model holds a climb key down that is up, and does not see it (`climb_told` off): every jump is foretold as a drop."""
+    w.model.follow.climb_told = False
     for b in w.model.follow.copies:
         b.held[key] = w.now
     return w
