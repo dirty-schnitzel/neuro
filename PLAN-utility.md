@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 00:43
-- **Now:** step 5b, "Safety & exit": 5b-1 BUILT, 5b-2 being built. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Updated:** 2026-12-30 01:01
+- **Now:** step 5b, "Safety & exit": 5b-1 and 5b-2 BUILT, in review; then the big tests and the live hunt. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: the live feeding, a 10-minute hunt from the `pet-feed` worktree. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Waiting on the user:** 1. 5c: the live feeding, a 10-minute hunt from the `pet-feed` worktree (or one live session for 5b and 5c, on both merged). 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4380,6 +4380,12 @@ Branch `safety-exit`: 10e5825c the exit by default, d5744aad the safe end, 504d3
   hang 3 minutes after it began: the end on the spot. The limit's rest under way when a reason comes: it only hurries, no alarm. A Lie Detector: 5-8 s, drawn; a place farther than that is none.
 - **For the big tests:** the simulator keeps the old stops unless asked (`tune={"utility.safe_end": True}`). **For the merge with `pet-feed`:** `brain/utility/__init__.py` and `runtime/hunt_utility.py` conflict; the Feed goal must press nothing in a safe end's wait, nor on the way to a safe place at a Lie Detector.
 - **Not seen anywhere yet:** the Lie Detector's part live; the Lie Detector read during the exit. On this PC (`serve`) its clip begins only when the bot has stopped.
+
+### Step 5b-2, the build, 2026-12-30: BUILT, its own tests green; a fresh agent reviews the whole of 5b before the big tests
+On `safety-exit`: 5e2057e5 the window not seen (a hunt waits 15 s, under Control without end), 05b31d24 the board asked again for 0.5 s (no firmware change), 6a4d2b02 the end on the spot for the rate, the no-take-off stops, the tracker and an error, bd738afa our place lost for 2 minutes, 2f133040.
+- **On the recorded losses** (25 portals, 12 Esc menus, through the real finder, stand-ins for the game): the hunt goes on through all of them, no key-down while the window is unseen.
+- **Chosen where the text left room:** under Control the rate, L, the tracker and an error give the alarm alone, no exit (**for the user's word**). A window back at the other column parity ends the hunt with the alarm, as before. A silent board is given up after about 0.8 s (before: 0.3); the user's own key-downs in that time are dropped on the second PC.
+- **Not checked:** whether Esc closes an open chat box in the real game, and what the exit's keys do in it; the real board and card.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
