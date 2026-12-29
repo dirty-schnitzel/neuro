@@ -1628,7 +1628,10 @@ class Combat(Goal):
         end = (plat.right - s.x if side > 0 else s.x - plat.left) - LOW_PX
         if not ok.any() or end <= LOW_PX:
             return None
-        can = lambda px: s.in_band(s.x + side * px, plat.y_at(s.x + side * px), side)                              # noqa: E731
+
+        def can(px):
+            x = min(max(s.x + side * px, plat.left), plat.right)            # (we can stand a hair past our floor's end)
+            return s.in_band(float(x), float(plat.y_at(x)), side)
         now = set(can(0.0).tolist())
         for j in sorted(np.flatnonzero(ok).tolist(), key=lambda j: d[j]):
             for px in () if j in now else np.arange(LOW_PX, min(end, float(d[j])), LOW_PX).tolist():
@@ -1699,7 +1702,7 @@ class Combat(Goal):
             return out
         g = self.gaps(f)
         on = self._approaching(s)
-        sides, steps, home = (-1, 1), None, w is None or w.home(s.floor)
+        sides, steps, home, lows = (-1, 1), None, w is None or w.home(s.floor), False
         if w is not None:
             if not home:                        # the marks fence the approach
                 sides, on = (), None
@@ -1711,7 +1714,7 @@ class Combat(Goal):
                     self._ask(s)
                     p, sides = self.pick, ()
                     if p is None and home and self.cfg.approach_low:        # (no place: one too low for the band)
-                        sides, on = (-1, 1), on if on is not None and self.approach[0] == self.low else None
+                        sides, lows, on = (-1, 1), True, on if on is not None and self.approach[0] == self.low else None
                     if p is not None:
                         side = 1 if p.x > s.x else -1
                         if p.own and p.tier == "seen" and home and (
@@ -1728,7 +1731,7 @@ class Combat(Goal):
                     continue
                 j, px = on
             else:
-                far, low = self._beyond(s, side) if steps is None or self.pick is not None else None, None
+                far, low = None if lows else self._beyond(s, side), None
                 if far is None:
                     low = None if any(o.data["do"] == "shot" for o in out) else self._low(s, side)
                     if low is None:

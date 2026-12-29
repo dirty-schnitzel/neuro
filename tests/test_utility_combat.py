@@ -2982,6 +2982,15 @@ def test_it_ends_there_and_is_kept_until_then():
     assert c._approaching(there) is None and any(q.data["do"] == "shot" for q in c.opts)
 
 
+def test_standing_a_hair_past_our_floors_end_is_no_fault():
+    p = perion().platforms[54]
+    for x, mob in ((p.left - 0.4, p.left + 200.0), (p.right + 0.4, p.right - 200.0)):
+        g = perion()
+        c, look, _ = rig(graph=g)
+        c.cfg.approach_low = True
+        c.options(see(look, x=x, y=float(p.y_at(p.left if x < 0 else p.right)), node=54, from_node=54, mobs=[a_mob(1, mob, float(p.y_at(mob)) + 90.0, node=54)]))
+
+
 def test_no_approach_to_one_on_another_floor_or_that_no_place_on_the_way_can_shoot(monkeypatch):
     c, s = on_the_slope(node=53)
     assert names(c, s) == ["wait"]

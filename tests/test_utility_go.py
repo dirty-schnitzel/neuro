@@ -754,3 +754,25 @@ def test_the_brain_without_a_style_part_or_a_map_has_no_where():
     assert Utility(cfg, reg, prof, dataclasses.replace(STYLE, where=None), off(), 1, g).combat.where is None
     assert Utility(cfg, reg, prof, STYLE, off(), 1, None).combat.where is None
     assert np.isfinite(COMBAT["touch_s"]) and Floor and pytest
+
+
+# ---- a mob too low for the band, with the picture told (config `approach_low`) -------------------------------------------
+def test_an_approach_to_a_mob_too_low_for_the_band_never_beats_a_place():
+    """`Combat._low` is asked only where `Where` has none: with one it is gone to, and with the switch off or on a step away on offer the approach to a mob beyond the reach stays."""
+    for on in (False, True):
+        r = Rig()
+        r.c.cfg.approach_low, asked = on, []
+        r.c._low = lambda s, side, asked=asked: asked.append(side)
+        r.tick(1, 60, [(1, 3, 1000)])
+        assert r.does == {"go"} and not asked
+        r.tick(1, 60, [(1, 1, 60 + r.s.f.reach + 200)])
+        r.c._steps = lambda s, shots: [Option("step away left", 1.0, 1.0, data={"do": "step", "side": -1})]
+        r.c.way = r.c.pick = r.c.approach = None
+        r.c.walk = 0
+        assert {o.data["do"] for o in r.c.options(r.s)} == {"step", "approach"}
+    r = Rig()
+    r.c.cfg.approach_low, asked = True, []
+    r.c._low = lambda s, side: asked.append(side)
+    r.w.choose = lambda *a, **k: None
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert asked == [-1, 1] and r.does == {"linger"}
