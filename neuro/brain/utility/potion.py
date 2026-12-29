@@ -23,7 +23,8 @@ choice rule picks among them at the user's ratio. No item left: no option, and `
 the need is critical: B12).
 THE LAST ONE (`Stock`; PLAN-utility step 5b): the brain's reasons to end the hunt ask whether no potion of a use is left. Seen with some in this hunt and now
 with none on any of its keys, that must hold for config `gone_s` of the hotkey reader's own exact reads: a count misread for a moment, or a covered bar, is no
-reason. A hunt begun with none has seen none: it is told so at once, and the brain asks only at its critical line.
+reason. A hunt begun with none has seen none: it is told so at once, and the brain ends it only once the HP was read under the critical line, the MP as good for a few
+casts only, for as long.
 Its option earns no EXP and costs the body no time: its score is its urge = the urge's price (value.Rho.price) x
 the style's `urge_s` x how far under the line the value is, as a share of the line.
 """

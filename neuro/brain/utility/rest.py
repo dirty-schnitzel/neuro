@@ -37,7 +37,7 @@ costs what the profile does not say (the brain's `_stop`). It is the last rest w
 not, and no way back to one; the place as the limit's. Still, it waits for a time drawn from `safe_wait_s`, counted from the first still look; no key goes down in
 it, a potion's neither (`hanging`: the brain hushes them). Hit there or not reached: another place, `rest_places` in all, for what is left of the wait. Then `planned`
 says why the hunt is over; `spot`: no place was reached, or none for `safe_way_s`, or our tag was hidden for `limit_camera_s` on the way - the hunt ends where we
-stand. The first end stands: a reason that comes in the limit's last rest only hurries it, the limit that comes in a safe end is not looked at; potions picked up
+stand. The first end stands: a reason that comes in the limit's last rest only hurries it and gives it these `safe_way_s` too, the limit that comes in a safe end is not looked at; potions picked up
 on the way change nothing. The alarm, the user's keys and the exit are the hunt's (runtime/hunt_utility.py).
 
 AT A LIE DETECTOR (`flee`; the user, 2026-12-29: "go quickly to a safe spot to solve it manually"): the last rest again, with no wait: at the next yield point to the
@@ -176,7 +176,7 @@ class Rest(Goal):
         self.reason = None                      # ... a safe end's: why the bot must not hunt on; None: the limit's
         self.hurry = False                      # ... and it begins at the next yield point
         self.flee_s = None                      # a Lie Detector: the seconds there are for the way
-        self.end_t = 0.0                        # a safe end: since when we hang nowhere; until when we wait, once we have
+        self.end_t = None                       # a reason has come: since when we hang nowhere (None: none, the limit alone); until when we wait, once we have
         self.until = None
         self.spot = False                       # `planned`, and no place was reached: the hunt ends where we stand
         self.tag_t = -INF                       # ... and since then our tag was last seen (at first: when it came)
@@ -193,6 +193,7 @@ class Rest(Goal):
         """THE SAFE END begins now (the module's text) -> False: the limit's last rest is under way already, it only hurries."""
         self.hurry = self.late = True
         if self.last:
+            self.end_t = s.t
             self.events.append(f"{reason}: the last rest at once")
             return False
         self.last, self.reason, self.end_t, self.tag_t = True, reason, s.t, s.t
@@ -265,7 +266,7 @@ class Rest(Goal):
             self.paused = False
             for k in ("due_t", "again_t", "back_t", "way_t", "still_t", "icon_t", "tag_t"):
                 setattr(self, k, (getattr(self, k) or 0.0) + dt)
-            self.end_t, self.until = self.end_t + dt, None if self.until is None else self.until + dt
+            self.end_t, self.until = (None if v is None else v + dt for v in (self.end_t, self.until))
             self.hp = self.pots = None
             dt = 0.0
         paid = self.exp is not None and s.exp is not None and s.exp != self.exp
@@ -357,7 +358,7 @@ class Rest(Goal):
         if self.last and self.planned is None and not self.hanging:
             if s.t - self.tag_t >= c.limit_camera_s:
                 self._over_now(f"our name tag is not seen for {s.t - self.tag_t:.0f} s")
-            elif self.reason is not None and s.t - self.end_t >= c.safe_way_s:
+            elif self.end_t is not None and self.state != "still" and s.t - self.end_t >= c.safe_way_s:
                 self._over_now(f"no safe place was reached in {s.t - self.end_t:.0f} s")
         if self.active:
             self._watch(s)
@@ -558,7 +559,7 @@ class Rest(Goal):
         elif why == "its length":               # (the body stays its own: no key until the game is gone)
             self._over_now(f"rested {secs:.0f} s", spot=False)
         else:
-            self.end_t = s.t
+            self.end_t = None if self.end_t is None else s.t
             self._another(s)
 
     def _limit(self, s) -> None:

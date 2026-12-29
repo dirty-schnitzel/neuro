@@ -148,6 +148,33 @@ def test_a_reason_that_comes_at_the_limit_only_hurries_its_last_rest():
     assert r.b.planned.startswith("the hunt's limit")
 
 
+def test_a_reason_at_the_limit_gives_its_last_rest_three_minutes_too():
+    """The review of 2026-12-30, finding 5: hanging on a rope no way is priced from, it hunted on for as long as it lasted, its potions out."""
+    r = Rig()
+    r.r.limit_at(0.0)
+    r.tick(rope=-1, y=450, n=3)
+    ended(r, rope=-1, y=450)
+    r.tick(rope=-1, y=450, dt=0.5, n=int(2 * CFG.safe_way_s) - 4)
+    assert r.b.planned is None and not r.asked
+    r.tick(rope=-1, y=450, dt=0.5, n=8)
+    assert r.b.planned.startswith("the hunt's limit: no safe place was reached") and r.b.spot and r.b.ending is None
+    r = Rig()                                           # with no reason the limit goes on as it did
+    r.r.limit_at(0.0)
+    r.tick(rope=-1, y=450, dt=0.5, n=int(4 * CFG.safe_way_s))
+    assert r.b.planned is None
+
+
+def test_still_at_the_end_of_those_minutes_it_rests_to_its_end():
+    r = Rig()
+    r.r.limit_at(0.0)
+    r.tick(rope=-1, y=450, n=3)
+    ended(r, rope=-1, y=450)
+    r.tick(rope=-1, y=450, dt=0.5, n=int(2 * CFG.safe_way_s) - 8)
+    hang(r)
+    r.on(dt=0.5, n=int(2 * r.r.length) + 2)
+    assert r.b.planned.startswith("the hunt's limit: rested") and not r.b.spot
+
+
 def test_dying_on_the_way_or_in_the_wait_is_a_stop():
     for where in ("the way", "the wait"):
         r = ended(Rig())
@@ -260,8 +287,30 @@ def test_a_count_misread_for_a_moment_or_potions_picked_up_begin_nothing():
 def test_a_hunt_begun_with_none_goes_on_to_the_critical_line():
     r = bar(Rig(), hp=0, n=200)
     assert r.b.ending is None
-    bar(r, hp=0, now=100)
+    bar(r, hp=0, n=GONE - 3, now=100)
+    assert r.b.ending is None
+    bar(r, hp=0, n=6, now=100)
     assert "critical line" in r.b.ending and r.stop is None
+
+
+@pytest.mark.parametrize("use", ["hp", "mp"])
+def test_begun_with_none_an_hp_or_an_mp_misread_for_a_moment_begins_nothing(use):
+    """The review of 2026-12-30, finding 8: one look of it was enough."""
+    r = Rig()
+    low = (lambda n: bar(r, hp=0, n=n, now=60)) if use == "hp" else (lambda n: [bar_mp(r, 0, 3) for _ in range(n)])
+    well = (lambda n: bar(r, hp=0, n=n)) if use == "hp" else (lambda n: [bar_mp(r, 0, 400) for _ in range(n)])
+    well(20)
+    for _ in range(4):
+        low(3)
+        assert r.b.ending is None and r.stop is None
+        well(20)
+    low(1)
+    r.b.reset()                                         # a pause: what was read before it counts nowhere
+    r.t += 60.0
+    low(1)
+    assert r.b.ending is None and r.stop is None
+    low(GONE + 2)
+    assert r.b.ending and r.stop is None
 
 
 def test_potions_picked_up_on_the_way_do_not_call_it_off():

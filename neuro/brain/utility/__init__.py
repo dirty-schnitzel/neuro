@@ -16,7 +16,7 @@
 
 `Utility.step(t, us, mobs, keys, events, ..., view)` -> (the intents, a stop reason or None). THE STOPS (B12): we died; the last HP potion
 is used, or HP under the critical line in a hunt begun with none; no MP potion left and MP for fewer than `safe_casts` casts; Combat's (out of stars; a cast's
-cost that is not the profile's). ALL BUT OUR DEATH ARE NO STOPS where the Rest goal can take us to a safe place (PLAN-utility step 5b; config
+cost that is not the profile's). An HP or an MP that low must be read so for config `gone_s`: one misread look is no reason. ALL BUT OUR DEATH ARE NO STOPS where the Rest goal can take us to a safe place (PLAN-utility step 5b; config
 `safe_end`): the reason begins its SAFE END (rest.py; `ending` = the reason), the brain plays on, and `planned` says when it is over. With no
 Rest goal, or no picture's edges known, they stop the hunt where we stand (config `safe_end` off: only HP under the critical line, MP under one cast). The Lie Detector, the focus, the window and a lost scene camera stay outside the
 brain (the hunt loop). `Utility.log` = the tick's decision log (tiers.py) with `ms`, what the Situation and both tiers
@@ -82,7 +82,7 @@ class Utility:
 
     def _stocks(self) -> None:
         self.stock = {use: Stock(use, self.look.item_keys.get(use, ()), self.cfg.gone_s) for use in ("hp", "mp")}
-        self.low_t = None                       # no MP potion and MP for a few casts only, since
+        self.low_t = self.thin_t = None         # no MP potion and MP for a few casts only, since; no HP potion all hunt and HP under the critical line, since
 
     def set_profile(self, profile) -> None:
         """The character's file was read again (its facts are in the registry already)."""
@@ -108,7 +108,7 @@ class Utility:
         if self.combat is not None and self.combat.where is not None:
             self.combat.where.model.reset()
         self.look.body.reset()
-        self.t = None
+        self.t = self.low_t = self.thin_t = None
 
     def lines(self) -> list:
         """The goals' own log lines since the last call."""
@@ -176,15 +176,17 @@ class Utility:
             if s.mp is not None and cast and s.mp < cast and mp.gone(s):
                 return f"MP {s.mp} is under one cast ({cast}) and no MP potion is left"
             return None if self.combat is None else self.combat.stop_reason
-        if self.stock["hp"].none(s, slots):
-            if self.stock["hp"].had:
-                return "the last HP potion is used: no HP potion is left"
-            if share is not None and share < c.hp_critical:
+        none = self.stock["hp"].none(s, slots)
+        if none and self.stock["hp"].had:
+            return "the last HP potion is used: no HP potion is left"
+        if none and share is not None and share < c.hp_critical:
+            self.thin_t = s.t if self.thin_t is None else self.thin_t
+            if s.t - self.thin_t >= c.gone_s:
                 return f"HP {share:.0%} is under the critical line and no HP potion is left"
+        else:
+            self.thin_t = None
         if self.stock["mp"].none(s, slots) and s.mp is not None and cast and s.mp < c.safe_casts * cast:
             self.low_t = s.t if self.low_t is None else self.low_t
-            if s.mp < cast and not self.stock["mp"].had:
-                return f"MP {s.mp} is under one cast ({cast}) and no MP potion is left"
             if s.t - self.low_t >= c.gone_s:
                 return f"MP {s.mp} is left for {s.mp // cast} casts and no MP potion is left"
         else:
