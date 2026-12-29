@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 01:14
-- **Now:** step 5b, "Safety & exit": BUILT, reviewed, being mended; then the big tests, the live hunt. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
-- **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: the live feeding, a 10-minute hunt from the `pet-feed` worktree (or one live session for 5b and 5c, on both merged). 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Updated:** 2026-12-30 01:57
+- **Now:** step 5b, "Safety & exit": BUILT, reviewed, mended; then the big tests, the live hunt. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Running:** nobody computes: 5b waits for the word below; 5c's executor in `pet-feed`, idle, waiting for the user
+- **Waiting on the user:** 1. 5b and 5c joined in a test copy, the big tests and one live session on it (recommended), or 5c's hunt first, alone. 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4387,7 +4387,10 @@ On `safety-exit`: 5e2057e5 the window not seen (a hunt waits 15 s, under Control
 - **Chosen where the text left room:** under Control the rate, L, the tracker and an error give the alarm alone, no exit (**for the user's word**). A window back at the other column parity ends the hunt with the alarm, as before. A silent board is given up after about 0.8 s (before: 0.3); the user's own key-downs in that time are dropped on the second PC.
 - **Not checked:** whether Esc closes an open chat box in the real game, and what the exit's keys do in it; the real board and card.
 - **The review of all of 5b (2026-12-30, a fresh agent; its proofs: `F:\dev\maple-corpus\work\utility-plan\step5b\review\`): one fault to mend before a live hunt** - a key of the user's in the very look an exit key is due does not stop that key, and it can be the Enter that closes the game (proven) - and nine smaller ones: a death during the siren on the
-  spot is followed by the exit; keys typed on this PC do not call it off there; one missed look of the Lie Detector's announcement stops the bot; and others. No key left down, no ordinary hunt changed, no test weakened. Being mended.
+  spot is followed by the exit; keys typed on this PC do not call it off there; one missed look of the Lie Detector's announcement stops the bot; and others. No key left down, no ordinary hunt changed, no test weakened. **All mended the same night** (50c838ba, 264b2cd3, 99e9aa75, f92acc18; read by the manager, 175 tests run again): the user's keys are asked for after the look and again before
+  each key is written; HP 0 on two looks = a death, no exit (the HP read right on all 1,199 frames of the user's three recorded exits); "exited" is said only after the last Enter; a window unseen for 15 s before a try = the exit has failed, the siren. Left: a dashboard Stop is seen at the next look only, so a key handed over a moment
+  earlier still goes out; the character's file re-read within a second of the last potion puts the end off to the critical line; a potion can be pressed in the wait's very first look.
+- **For the big tests:** the brain's p50 in three simulator hunts, two runs side by side: 0.586 / 0.590 / 0.599 ms against 0.584 / 0.588 / 0.594: near the 0.6, to be read on a quiet PC and with 5c in.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
