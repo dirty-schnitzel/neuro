@@ -330,6 +330,18 @@ p50 of the brain's step, ms, before the loop / round 1 / rounds 1, 2 and 4: the 
 
 **On every set:** touches a kill not higher beyond chance; pauses 5.2 a minute at most; no hunt stopped by a fault of the bot. Reported beside it: hits a minute, turns, quick turns.
 **Beside the runs:** the open loop of the shots 0.12 or less on K3, K4 and N5; the whole suite on a quiet PC; the brain's p50 at or under 0.6 ms. **Missed on one set:** the rounds are taken out one by one there, and the user told; nothing is tuned.
-**The exam's commit: d1baf7f2 on `clear-r4`,** the switches by `--tune` (all nine: the six above and `climb_told`, `refused_reseat` 12, `floor_end_held`). The first half (`before`, 200 hunts: none died, none stopped) was played before it was ready, unread. The second runs since 10:55.
+**The exam's commit: d1baf7f2 on `clear-r4`,** the switches by `--tune` (all nine: the six above and `climb_told`, `refused_reseat` 12, `floor_end_held`). The first half (`before`, 200 hunts: none died, none stopped) was played before it was ready, unread. The second ran from 11:04 to 11:35.
 - *The open loop of the shots:* K3 0.079, K4 0.057, N5 0.027 (0.12 allowed): MET.
 - *Tests:* the wider run (1,881; utility, mover, body, links, sim, motor, lateness, card hunt) fails in 5: 3 need pictures not in that worktree, the `stuck` test with its repair off by default, and the brain's cost line, which passes alone. The whole suite: still to be run.
+
+**THE EXAM IS READ, 2026-12-29 11:35: ALL FOUR SETS MET** (each read once, computed by the manager; nobody died, no hunt stopped):
+
+| Set, seeds from 2001 | EXP an hour, before -> final | Difference | Higher in | Touches a kill | Hits a minute | Pauses a minute |
+|---|---|---|---|---|---|---|
+| **the Swamp, new claw, 80** | 56,898 -> 59,712 | **+5.0 % (+-1.1)** | 69 of 80 | -1.7 % (+-3.8) | +3.5 % (+-3.8) | 2.00 -> 2.10 |
+| the Swamp, Steel Titans, 40 | 49,327 -> 52,445 | +6.3 % (+-1.4) | 39 of 40 | -0.4 % (+-6.3) | +6.6 % (+-6.0) | 2.00 -> 2.16 |
+| Line 1, new claw, 40 | 38,088 -> 38,620 | +1.4 % (+-1.6) | 24 of 40 | +2.7 % (+-7.2) | +2.0 % (+-8.3) | 3.00 -> 3.08 |
+| Henesys Hunting Ground II, Neuralz, 40 | 10,578 -> 11,414 | +7.9 % (+-1.8) | 37 of 40 | -5.3 % (+-4.4) | +4.9 % (+-5.3) | 2.27 -> 2.39 |
+
+Quick turns a minute: the Swamp 5.47 -> 5.85 (+0.38 +-0.21), Line 1 6.59 -> 6.98; all turns the same. Henesys was in no round: the gain is not the Swamp's alone. Against the user's one simulated hunt with Steel Titans (58,474) the bot goes from 84 to 90 %.
+**Open:** the whole suite on a quiet PC; the brain's p50 on the exam's code; then the live hunt, which the user watches.
