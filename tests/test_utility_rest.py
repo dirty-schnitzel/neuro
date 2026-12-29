@@ -602,6 +602,47 @@ def test_the_users_keyboard_holds_the_limit_back():
     assert r.r.last and r.b.planned is None and not r.r.late
 
 
+def test_at_the_limit_with_our_tag_hidden_for_good_the_hunt_ends_two_minutes_later():
+    """Nothing is chosen while nobody knows where we are: the bot stood in the game until somebody came."""
+    for looks in (0, 200, 4060):                                        # never seen; hidden long before the limit; hidden two seconds before it
+        r = Rig()
+        r.r.limit_at(205.0)
+        r.tick(mobs=[(1, 1, 700)], n=max(looks, 1), seen=looks > 0)
+        hold = 205.0 + Config().utility.limit_camera_s
+        r.tick(seen=False, n=int((hold - 1.0 - r.t) / 0.05))
+        assert r.r.last and r.b.planned is None and not r.asked, looks
+        r.tick(seen=False, n=40)
+        assert r.b.planned and "name tag" in r.b.planned and r.stop is None, looks
+
+
+def test_the_tag_seen_once_begins_the_two_minutes_anew_and_a_pause_counts_nowhere():
+    hold = Config().utility.limit_camera_s
+    r = Rig()
+    r.r.limit_at(0.0)
+    r.tick(mobs=[(1, 1, 700)])
+    r.tick(seen=False, dt=0.5, n=int(2 * (hold - 5)))
+    r.tick(mobs=[(1, 1, 700)])
+    r.tick(seen=False, dt=0.5, n=int(2 * (hold - 5)))
+    assert r.b.planned is None
+    r.b.reset()                                                         # the user plays, the tag still hidden after it
+    r.tick(seen=False, dt=400.0)
+    r.tick(seen=False, dt=0.5, n=8)
+    assert r.b.planned is None
+    r.tick(seen=False, dt=0.5, n=4)
+    assert r.b.planned
+
+
+def test_our_tag_lost_in_the_air_on_the_way_to_the_last_rest_does_not_hold_the_hunt_for_good():
+    r = Rig()
+    r.r.limit_at(0.0)
+    r.go()
+    r.asked[-1].free = False                                            # "in the air" is only where we were last seen: the way cannot be left
+    r.tick(seen=False, place="air", y=560.0, dt=0.5, n=int(2 * (Config().utility.limit_camera_s - 1)))
+    assert r.r.state == "way" and r.b.planned is None
+    r.tick(seen=False, place="air", y=560.0, dt=0.5, n=4)
+    assert r.b.planned and not r.r.active
+
+
 # ---- the way: the mover's (brain/utility/mover.py), to a height on a rope, still, no key down --------------------------------------------------------------
 from functools import lru_cache                                             # noqa: E402
 

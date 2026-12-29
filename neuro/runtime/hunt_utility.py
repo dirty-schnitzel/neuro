@@ -16,8 +16,8 @@ shapes on the picture (neuro/dash/draw.py), timings.parts.draw what making them 
 dashboard's own cost.
 THE HUNT'S LIMIT AND THE ENDS NOBODY IS THERE FOR (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt does not go on for too long (the user,
 2026-12-25): drawn from config `limit_min` at its start, counted from there on the run's clock (the user's keyboard and the pauses inside it count), handed to
-the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`), or the scene camera lost for `limit_camera_s` at the limit: the hunt ends as
-planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
+the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`: so it says too when our name tag stays hidden at the limit), or the scene
+camera lost for `limit_camera_s` at the limit: the hunt ends as planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure; with a pet that drinks HP the ones
 its potion hides too, and those end a rest: `Rest.struck`), every re-read of the

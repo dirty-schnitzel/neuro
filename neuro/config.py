@@ -710,7 +710,7 @@ class Utility:
     limit: object = None            # `--limit`: None = drawn at each hunt's start, "off", or minutes (HuntBody.limit)
     limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
                                     # between 150-180 mins")
-    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most
+    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
     exit_game: bool = False         # `--exit-game`: at the limit, and at an end nobody is there for, the game is exited by the
                                     # user's recorded keys (runtime/exit_game.py); off - until it has been seen live - the siren
     exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,

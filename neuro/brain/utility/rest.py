@@ -28,7 +28,9 @@ THE TIME OF A REST COUNTS NOWHERE ELSE (the brain, Combat.hold): not in rho, nor
 THE LAST REST (`limit_at`: the moment on the run's clock; drawn by runtime/hunt_utility.py `HuntBody.limit`). Then, whatever the bank says and at any L: the next lull, after
 `limit_late_s` the next yield point; a rest that is running becomes it. The cheapest `safe` place within `limit_way_s`, else the cheapest that hops reach -
 off the marks too; hit there or not reached: another, `rest_places` in all. Still for `limit_still_s`, and `planned` says the hunt is over: the
-loop exits the game. No place: at that lull at once.
+loop exits the game. No place: at that lull at once. Our name tag hidden: nobody knows where we are, so no way is asked for and one under way may never be
+left; past the limit and not one look of it for `limit_camera_s`, the hunt is over where we are (a pause between counts nowhere; Combat walks us out of
+hiding meanwhile, and one look of the tag begins the time anew).
 
 DARK SIGHT (config `dark_sight`; a skill of use `hide`, a toggle the game ends at our next attack). On a map with no place of either kind the nearest rope is
 one ("dark"), and it is the last rest's when no safe one is near: hanging still there, ONE press - never a buff's tapped cast - and the rest counts from the
@@ -157,6 +159,7 @@ class Rest(Goal):
         self.struck = -INF                      # the last hit that the pet's potion hid (runtime/hits.py; the hunt sets it)
         self.limit_t = None                     # the hunt's limit on the run's clock (None: none)
         self.last = False                       # it has come: the rest under way or due is the last one
+        self.tag_t = -INF                       # ... and since then our tag was last seen (at first: when it came)
         self.planned = None                     # why the hunt is over (the loop exits the game), None: it is not
         self.told = False
         self.events: list = []                  # what happened, a line each (drained by the hunt: Utility.events)
@@ -193,7 +196,7 @@ class Rest(Goal):
         self.t = s.t
         if self.paused:
             self.paused = False
-            for k in ("due_t", "again_t", "back_t", "way_t", "still_t", "icon_t"):
+            for k in ("due_t", "again_t", "back_t", "way_t", "still_t", "icon_t", "tag_t"):
                 setattr(self, k, (getattr(self, k) or 0.0) + dt)
             self.hp = self.pots = None
             dt = 0.0
@@ -279,6 +282,9 @@ class Rest(Goal):
             return []
         if not self.last and self.limit_t is not None and s.now >= self.limit_t:
             self._limit(s)
+        self.tag_t = s.t if s.seen else self.tag_t
+        if self.last and self.planned is None and s.t - self.tag_t >= c.limit_camera_s:
+            self.planned, self.state = f"the hunt's limit: our name tag is not seen for {s.t - self.tag_t:.0f} s", "idle"
         if self.active:
             self._watch(s)
             return [self._row()] if self.active else []
@@ -477,7 +483,7 @@ class Rest(Goal):
 
     def _limit(self, s) -> None:
         """The hunt's limit has come: a rest under way is the last one."""
-        self.last = True
+        self.last, self.tag_t = True, s.t
         self.events.append("the hunt's limit: the last rest")
         if self.state == "still":
             self.length = s.t - self.still_t + self.hz.between(*self.cfg.limit_still_s)
