@@ -312,3 +312,6 @@ Against the bot before the loop, seeds 1-40: 57,115 -> 60,834, +6.5 % (+-1.9), t
 | Line 1, seeds 1-40 | +1.1 % (+-1.8) | +1.2 % (+-5.1) | the same | 6.84 -> 7.04 (+0.20 +-0.40) |
 
 **ROUND 5 IS NOT KEPT, 2026-12-29 09:35:** no EXP beyond chance. As a repair its bar is met over the 80 pairs and just missed on the first 40 (turns); the quick turns, which were not in the bar, go up a little, a quarter of what round 4 took away. The manager's word, told to the user: it stays off. The shorter way to the next star does not show in the EXP.
+
+### The brain's time (2026-12-29; `...\clear\tick_ms.py`: whole hunts of 300 s, four seeds a map, in turns, the performance cores, one other light process on the PC)
+p50 of the brain's step, ms, before the loop / round 1 / rounds 1, 2 and 4: the Swamp 0.557 / 0.578 / **0.587**, Line 1 0.506 / 0.507 / **0.536**; the limit 0.6. To be read once more on the exam's code.
