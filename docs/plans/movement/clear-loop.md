@@ -330,6 +330,52 @@ p50 of the brain's step, ms, before the loop / round 1 / rounds 1, 2 and 4: the 
 
 **On every set:** touches a kill not higher beyond chance; pauses 5.2 a minute at most; no hunt stopped by a fault of the bot. Reported beside it: hits a minute, turns, quick turns.
 **Beside the runs:** the open loop of the shots 0.12 or less on K3, K4 and N5; the whole suite on a quiet PC; the brain's p50 at or under 0.6 ms. **Missed on one set:** the rounds are taken out one by one there, and the user told; nothing is tuned.
-**The exam's commit: d1baf7f2 on `clear-r4`,** the switches by `--tune` (all nine: the six above and `climb_told`, `refused_reseat` 12, `floor_end_held`). The first half (`before`, 200 hunts: none died, none stopped) was played before it was ready, unread. The second runs since 10:55.
+**The exam's commit: d1baf7f2 on `clear-r4`,** the switches by `--tune` (all nine: the six above and `climb_told`, `refused_reseat` 12, `floor_end_held`). The first half (`before`, 200 hunts: none died, none stopped) was played before it was ready, unread. The second ran from 11:04 to 11:35.
 - *The open loop of the shots:* K3 0.079, K4 0.057, N5 0.027 (0.12 allowed): MET.
 - *Tests:* the wider run (1,881; utility, mover, body, links, sim, motor, lateness, card hunt) fails in 5: 3 need pictures not in that worktree, the `stuck` test with its repair off by default, and the brain's cost line, which passes alone. The whole suite: still to be run.
+
+**THE EXAM IS READ, 2026-12-29 11:35: ALL FOUR SETS MET** (each read once, computed by the manager; nobody died, no hunt stopped):
+
+| Set, seeds from 2001 | EXP an hour, before -> final | Difference | Higher in | Touches a kill | Hits a minute | Pauses a minute |
+|---|---|---|---|---|---|---|
+| **the Swamp, new claw, 80** | 56,898 -> 59,712 | **+5.0 % (+-1.1)** | 69 of 80 | -1.7 % (+-3.8) | +3.5 % (+-3.8) | 2.00 -> 2.10 |
+| the Swamp, Steel Titans, 40 | 49,327 -> 52,445 | +6.3 % (+-1.4) | 39 of 40 | -0.4 % (+-6.3) | +6.6 % (+-6.0) | 2.00 -> 2.16 |
+| Line 1, new claw, 40 | 38,088 -> 38,620 | +1.4 % (+-1.6) | 24 of 40 | +2.7 % (+-7.2) | +2.0 % (+-8.3) | 3.00 -> 3.08 |
+| Henesys Hunting Ground II, Neuralz, 40 | 10,578 -> 11,414 | +7.9 % (+-1.8) | 37 of 40 | -5.3 % (+-4.4) | +4.9 % (+-5.3) | 2.27 -> 2.39 |
+
+Quick turns a minute: the Swamp 5.47 -> 5.85 (+0.38 +-0.21), Line 1 6.59 -> 6.98; all turns the same. Henesys was in no round: the gain is not the Swamp's alone. Against the user's one simulated hunt with Steel Titans (58,474) the bot goes from 84 to 90 %.
+**Open:** the whole suite on a quiet PC; the brain's p50 on the exam's code; then the live hunt, which the user watches.
+
+## The first live hunt of the finished bot (2026-12-29 11:53, the user watching: "bot looks really really good", "a small facing issue at the end of the run")
+`clear-r4\runs\card_hunt\20261229_115340_card_hunt_2` (46f07d80 = the exam's bot, its digest on seed 2001 the same; Beeperz, new claw, the Swamp, no rests, likeness 1), 8.9 minutes without a gap; the last 68 s recorded: bank `2026-12-29_1201_bot_1m08s_s00`.
+- **EXP 60,100 an hour [54,500, 66,300]** (minutes drawn again; one short hunt). The simulator foretold 59,700; the bot before the loop made 55,800 live [52,200, 59,600] in its 16.6 minutes of 28 December.
+- **Against the user's own live play, old claw:** 58,547 (K3) and 52,678 (CF, careful), 55,124 together. They have no play with the new claw; the claw gives the simulated bot +16.8 %, which would put them at about 64,000: the bot at some 93 %. A reckoning, no measurement.
+- Kills 20.9 a minute, casts a kill 1.76; already walking at the last kill 63 % (20 asked), still there 1 s after it 13 % (25 allowed), pauses 2.1 a minute (5.2); moves ending where foretold 73 of 73, ropes caught 28 of 28, no failed move, `stuck` 0, no stop.
+- Turns 25.5 a minute, quick ones 6.3 (simulated 24.0 and 5.9; the user 17.6 and 3.7-4.5). On raised floors the gap to the next shot on the same side 0.11 s a shot (the user 0.14), to the other side 0.09 (0.05).
+- **The facing at its end, found on the recording** (the run-analyst, 2026-12-29; `...\clear\live1\facing.png`, seen by the manager): 525.1-527.8 s, three shots thrown right with three Ligators on the left, a blow of 189. A backward shot (`BackShot`) let the "away" key go 4 ms before the attack; the game reads the arrows every 30 ms (`docs/game_rules.md` A5), so we never turned, and the belief said "left" for two more shots in place.
+  **An old fault, not the loop's:** 4 such moments in this hunt (6 casts of 331), 7 in the 16.6 minutes of 28 December (7 of 565), 1 in 7.7 minutes (1 of 243); new is only that it went on over three casts. Backward shots 3 of 12 the wrong way. The Motor's guard (`turn_step_s`, 30 ms) holds for "answers" alone, `BackShot` left out (`motor.py`, about 717); `neuro/facing.py` counts any time alone as a turn; when the brain asks for an early attack (7-135 ms after the jump) the draws that fit are mostly the short ones: about 39 % the wrong way.
+  *The repair, being built behind a switch on its own branch `clear-face`:* no shot that turns is thrown before the new side was alone for one step of the game, and a shorter turn is believed "not sure", so that the next shot presses its arrow. The simulated game turns at once, as the belief does: whether it shows the fault at all is looked at first.
+
+## The whole suite (2026-12-29, d1e252ba on `clear-r4`: the live bot, three test files changed)
+3,204 pass; 3 fail for want of `assets/look` (not in that worktree: to be run in `movement-build`); 3 files skipped for the same; one strict expected failure (a jump key just before a landing: 7 in 4,465 jumps with the loop's switches, 7 in 4,230 without: PLAN-damage D-3's old fault). `never_stuck` passes for all three characters. `bot speed` 15.0 ms a tick (baseline 18.4), not moved; the brain's cost line passes alone on the quiet PC.
+- Tests changed for the new defaults, no limit loosened: named in the commit. `test_on_one_floor_it_never_waits_beside_a_mob_with_no_shot` plays with `step_refit` off: that world hides the picture, only there is "wait" on offer beside a step.
+- Stretches of 0.5 s and more beside a mob with no shot, 16 hunts of 600 s: 24 with the switches, 22 without, the longest 3.0 and 2.5 s; in the hunt read look by look it walks to its next place with a mob on top of it.
+**ASKED of the user: `clear-r4` into `movement-build` now?**
+
+## The wrong-way shots: the repair (built 2026-12-29, ef040da4 and b73e15f1 on `clear-face`; `motor.turn_alone`, `motor.turn_unsure`, both off; off is the exam's run to the last event)
+The simulated game has the 30 ms step (`sim/world.py:351`) and shows the fault: 5 to 17 wrong casts a hunt, 59 in six hunts of 996 s; with both on **0 of 3,454**. (The simulated Motor had never been given the run's config: every `--tune motor.*` was ignored; mended.) Of the live hunts' wrong casts, 14 with two that the analyst had not listed, all would have been prevented.
+- **Part 1:** no shot that turns is thrown before its arrow was alone 30 ms + 8 (the board's grid); a gesture that cannot give it is drawn again, the brain offers no attack key before its own tap has turned us. None refused in six hunts. The drawn times are slower than before at the quick end of every kind. **Part 2:** a shorter turn is "not sure": the next shot presses its arrow.
+- Found: an arrow's press replaced by another stayed "down" in the Motor's belief for good; mended when either switch is on.
+**The bar, written before its batch** (a repair; arm `face` against `all`, the same bot, new claw, seeds 1-40 of the Swamp and of Line 1): wrong-way casts at most a tenth; EXP not more than 2 % lower on either map (the mean); touches a kill not higher beyond chance; quick turns reported. A reviewer reads code and runs. Then a live hunt before it becomes the default.
+
+**THE BAR IS MET, 2026-12-29 13:55** (`face` against `all`, new claw, seeds 1-40; the wrong-way casts counted by the manager: the side the bot asked for against the side the game threw):
+
+| | Wrong-way casts | EXP | Touches a kill | Quick turns a minute | Pauses a minute |
+|---|---|---|---|---|---|
+| the Swamp | 361 of 23,281 (1.55 %), in 40 of 40 hunts -> **0 of 22,788** | -0.4 % (+-1.7) | -4.2 % (+-5.2) | 5.62 -> 5.69 | 2.11 -> 2.08 |
+| Line 1 | 200 of 19,715 (1.01 %), in 39 of 40 -> **0 of 20,060** | **+2.9 % (+-1.5)**, higher in 31 of 40 | -2.8 % (+-5.9) | 6.79 -> 6.80 | 3.01 -> 3.16 |
+
+No hunt stopped. The EXP on Line 1 is one of two maps on the usual seeds, not a proven gain. A live hunt is to come.
+**The review (an Opus agent, code and numbers only): KEEP WITH A REPAIR.** The same count by its own reader (562 -> 0); no drawn time quicker, no pile of attacks at 38 ms (1.9 % of the turning casts at 38-46 ms, the user 3.1); on a model of the board's 8 ms poll 0 of 12,616 turning casts come under 30 ms; planned against written keys of the live hunt: 0.0 ms at the median, 1.6 at most.
+- **Three faults in `motor.py`, being mended before it goes live:** a backward shot refused every time while the arrow toward the mob is held; **a refused moving shot can leave an arrow down for good** (never met in 80 hunts, 37 of 200 in the Motor alone); a shot refused instead of waiting when the old arrow's key-up is planned after the attack (one refusal in 44,269 shots, and the bot walked off a floor's end after it).
+- Not covered: a knock-back that drops an arrow, the side kept on a rope, a held key's second cast after the arrow changed.
