@@ -4,18 +4,20 @@ The gaps from key to key and the holds are drawn from the spans of those three, 
 
     e = Exit(hz, press)                 press(key, secs): one press, now
     e.look(t, picture, window)          every look: the picture's brightness (768 x 1366; None: none), is the game's window seen
-    e.status                            "run", "gone" (the window unseen for `GONE_S`), "failed" (still there after two tries: `why`)
+    e.status                            "run", "gone" (the last Enter was pressed and the window is unseen for `GONE_S`), "failed" (`why`: still there after two tries, or not seen)
 
 EVERY KEY BUT ESC GOES ONLY WHEN WHAT IT IS FOR IS ON THE SCREEN (`read`): Up - the menu; the first Enter - the menu with its last line marked; the
 second - the box. Esc may close another window instead of opening the menu (with one open): then nothing more is pressed, and a second try begins `AGAIN_S`
 after the last key, from whatever is open by then. The window unseen for a moment - 0.27 s while the menu or the box comes up, on 2 of the 3 - is nothing.
+A WINDOW NOT SEEN BEFORE THE LAST ENTER is no exit of ours: a try begins only with it in sight, one under way ends by its own rules; for `UNSEEN_S` by the time a try is to
+begin - the game closed by itself, or something lies over it - it has failed.
 THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends it). `at_once` - the hunt's limit, its last rest made; a safe end, its wait over
 (brain/utility/rest.py) -: the exit. Else THE END ON THE SPOT - the brain's stop with no safe place to go to, or none reached; what must not walk but can still see
 (hunt_utility.py `HuntBody.end_here`: the tracker stopped, an error of the program in the hunt's loop, our place lost for two minutes; card/hunt.py: the card's
 rate, a jump key with no take-off) -: the siren where we stand for config `exit_siren_s`, then the exit; nothing of the brain is used. An open chat box, one
 cause of a jump key with no take-off, takes the first Esc; the second try has the menu. THE LIMIT IS QUIET; every other end SOUNDS until the game is gone (a safe end's siren sounds since it began: `ways.loud`).
 A key of the user's (`ways.user`) at any moment: the siren is over, nothing more is pressed, the game stays open. The Lie Detector's window seen meanwhile
-(`ways.lied`): the same at once, and the loop hands it to the user. The game still there after two tries: the siren until a key of the user's; the limit's for
+(`ways.lied`): the same at once, and the loop hands it to the user. The exit failed: the siren until a key of the user's; the limit's for
 `SIREN_S`. An error in all this (`broke`): every key up, the siren the same way. `--no-exit-game`: never an exit - the siren the same way (a stop that has made no more than its alarm: nothing more), the game stays open.
 Never after a death or a Lie Detector.
 `read`: "" / "menu" / "exit" (the menu, "EXIT GAME" marked) / "box", by correlation with the pictures cut from the first recording (assets/exit_*.npy,
@@ -35,7 +37,8 @@ KEYS = (("esc", None), ("up", ("menu",)), ("enter", ("exit",)), ("enter", ("box"
 GAPS = ((0.26, 0.43), (0.34, 0.41), (0.43, 0.82))               # s from key to key ...
 HOLD = (0.07, 0.14)                                             # ... and each one's hold
 WAIT_S = 2.0                    # what a key waits for has not come this long after the last key: the try is over
-GONE_S = 2.0                    # the game's window unseen this long: gone
+GONE_S = 2.0                    # the game's window unseen this long after the last Enter: gone
+UNSEEN_S = 15.0                 # ... with none pressed, and a try to begin: it is not waited for any longer
 CLOSE_S = 12.0                  # the last key, and the window still there this long: the try is over
 AGAIN_S = 10.0                  # a second try no sooner than this after the last key
 TRIES = 2
@@ -68,6 +71,7 @@ class Exit:
         self.status, self.why = "run", None
         self.step, self.tries, self.due, self.key_t = 0, 1, 0.0, None       # the next key; no sooner than; the last key's time
         self.unseen = None                      # the window unseen since
+        self.told = False                       # the last Enter was pressed: the game is to close
         self.keys: list = []                    # [(when, key)] pressed
 
     def _key(self, t: float) -> None:
@@ -77,6 +81,7 @@ class Exit:
         self.say(f"exit: {key}")
         self.due = t + (self.hz.rng.uniform(*GAPS[self.step]) if self.step < len(GAPS) else 0.0)
         self.key_t, self.step = t, self.step + 1
+        self.told = self.told or self.step == len(KEYS)
 
     def _over(self, t: float, why: str) -> None:
         """This try is over."""
@@ -90,7 +95,7 @@ class Exit:
         if self.status != "run":
             return self.status
         self.unseen = None if window else t if self.unseen is None else self.unseen
-        if self.unseen is not None and t - self.unseen >= GONE_S:
+        if self.told and self.unseen is not None and t - max(self.unseen, self.key_t) >= GONE_S:
             self.status = "gone"
             return self.status
         if self.step == len(KEYS):              # every key is made: the window goes
@@ -103,6 +108,8 @@ class Exit:
         if self.step == 0:                      # a second try begins with what the first left open
             self.step = {"menu": 1, "exit": 2, "box": 3}.get(now, 0)
             if self.step == 0 and not window:
+                if t - self.unseen >= UNSEEN_S:
+                    self.status, self.why = "failed", f"the game's window is not seen for {UNSEEN_S:g} s"
                 return self.status
         elif self.step == 1 and now == "exit":  # (its last line marked already)
             self.step = 2
