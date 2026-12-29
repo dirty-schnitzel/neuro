@@ -4515,9 +4515,9 @@ Write the result into PLAN-utility.md under "Step 5b" on utility-build; commit a
 Utility brain, step 5c (the pet's food, by sight; Opus, medium). It runs beside PLAN-movement's final test and the review of pull request 5
 (movement-build into utility-build, not merged yet). The code it builds on is only on movement-build; the plan's live text is on utility-build.
 
-Set-up: git fetch; make the worktree .claude/worktrees/pet-feed, branch pet-feed off origin/movement-build (python: the main folder's
-.venv\Scripts\python.exe). assets/scene is not in git: link it to the main folder's with a junction (without it `bot speed` means nothing), and
-take the junction away before the worktree is ever deleted.
+Set-up, done already (2026-12-29): work in C:\Users\Yoav\dev\neuro\.claude\worktrees\pet-feed, branch pet-feed, made off movement-build at 514b24b9 and
+pushed; python is the main folder's .venv\Scripts\python.exe. Its assets/scene is a junction to the main folder's: take the junction away before the
+worktree is ever deleted.
 
 Read, in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build\PLAN-utility.md and nowhere else: the status block, "Decisions in force" (the pet's
 line), B8, "Step 5c", the stop rules. Then, in your worktree: neuro/brain/utility/potion.py, buff.py (`lull`), tiers.py, situation.py (`items`),
