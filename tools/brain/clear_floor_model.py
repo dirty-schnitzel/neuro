@@ -14,12 +14,13 @@ import argparse
 import ctypes
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
 
-SIDE = Path(r"F:\dev\maple-corpus\work\movement-plan\clear\sides\ff2a92920d9b")          # commit bb464475
+SIDE = Path(os.environ.get("CLEAR_SIDE", r"F:\dev\maple-corpus\work\movement-plan\clear\sides\ff2a92920d9b"))          # commit bb464475; CLEAR_SIDE: another frozen side (clear_runs.frozen)
 OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\clear\floor")
 HERE = Path(__file__).resolve().parent
 sys.path[:] = [str(SIDE)] + [p for p in sys.path if p != str(SIDE)] + [str(HERE)]

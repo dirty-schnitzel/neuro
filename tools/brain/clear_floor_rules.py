@@ -308,4 +308,6 @@ RULES = {"today": (Where, 1.0, {}), "left": (Where, 1.0, ON), "path0": (Where, 0
          "floor-true": (kind(Floor, TRUE=True), 1.0, {}), "floor-next-true": (kind(Floor, TRUE=True, NEXT=True), 1.0, {}), "place": (kind(Floor, PLACE=True), 1.0, {}), "next": (kind(Floor, PLACE=True, NEXT=True), 1.0, {}),
          "next-true": (kind(Floor, PLACE=True, NEXT=True, TRUE=True), 1.0, {}), "place-true": (kind(Floor, PLACE=True, TRUE=True), 1.0, {}), "next-seen": (kind(Floor, PLACE=True, NEXT=True, BELIEVED=False), 1.0, {}),
          "floor-next-seen": (kind(Floor, NEXT=True, BELIEVED=False), 1.0, {}),
-         "L.5": (Where, 0.5, {}), "L2": (Where, 2.0, {}), "left-L.5": (Where, 0.5, ON), "left-L2": (Where, 2.0, ON), "floor-next-L.5": (kind(Floor, NEXT=True), 0.5, {}), "floor-next-L2": (kind(Floor, NEXT=True), 2.0, {})}
+         "L.5": (Where, 0.5, {}), "L2": (Where, 2.0, {}), "left-L.5": (Where, 0.5, ON), "left-L2": (Where, 2.0, ON), "floor-next-L.5": (kind(Floor, NEXT=True), 0.5, {}), "floor-next-L2": (kind(Floor, NEXT=True), 2.0, {}),
+         # as built in where.py (round 3 and idea 14; a side that has the switches)
+         "built one": (Where, 1.0, {"utility.where_one_list": True}), "built thin": (Where, 1.0, {"utility.where_thin": True}), "built left": (Where, 1.0, ON)}
