@@ -15,7 +15,8 @@ A STEP AWAY      damage_spacing_q3.py's definition, on mv_s2_lib's casts: before
 THE DISTANCE     of the mob the option steps from: its body's near edge from where the cast would find us (`x_cast`), px, 0 inside it - what config `step_near_px` is held against
 THE LIKELIHOOD   u = V / tau_s + kappa x log(habit) over the options, all but the step's habit as the brain has it now (a touch at `touch_s` x `touch_times`); the choices of FIT weigh the same each
 READ 2026-12-29  no distance term is supported (OUT\\table.txt, more.txt): on K1 + K3t one number, 0.040, does as well as any form with the distance in it, and foretells the graded recordings' steps by
-                 distance. The present 0.285 was fitted when a touch cost 1.38 s (this file gives 0.282 at that price on the same recordings); a touch costs 9.6 s now"""
+                 distance. The present 0.285 was fitted when a touch cost 1.38 s (this file gives 0.282 at that price on the same recordings); a touch costs 9.6 s now. That is only a part of it: M1, M2, M3 and
+                 JJ2, in neither FIT nor GRADE, give 0.286 at 9.6 s too - the user steps away far less in the newer recordings (the five graded 0.038)"""
 import argparse
 import bisect
 import ctypes
@@ -32,7 +33,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]
 OUT = Path(r"F:\dev\maple-corpus\work\movement-plan\clear\r4")
-FIT, GRADE, HOST = ("K1", "K3t"), ("CFt", "K2", "K4", "REF", "N5"), ("REF", "M1", "M2", "M3", "JJ2")
+FIT, GRADE, HOST, LEFT = ("K1", "K3t"), ("CFt", "K2", "K4", "REF", "N5"), ("REF", "M1", "M2", "M3", "JJ2"), ("M1", "M2", "M3", "JJ2")
 STEP_S, NEAR_PX, TAP_S, TAP_PX, MOVED_PX = 0.05, 150.0, 0.12, 5.0, 10.0
 BINS = ((0, 30), (30, 60), (60, 100), (100, 151))
 
@@ -328,7 +329,8 @@ def fit(dry: bool) -> None:
         print("NOTE: the looks are older than the style file: `read` again if the shots' habit, tau_s or kappa changed since")
     out = {"habit": round(math.exp(a), 4), "touch_cost_s": round(price, 4),
            "fitted": {"by": "tools/brain/clear_step_habit.py fit", "date": date.today().isoformat(), "on": list(FIT), "n": {"choices with a step on offer": len(R), "steps": sum(bool(r["step"][r["mine"]]) for r in R)},
-                      "interval_95": [round(math.exp(a - e), 4), round(math.exp(a + e), 4)], "graded_on": list(GRADE), "note": "touch_cost_s = touch_s x config touch_times at the fit; it holds at that price only"}}
+                      "interval_95": [round(math.exp(a - e), 4), round(math.exp(a + e), 4)], "graded_on": list(GRADE), "left_out": list(LEFT), "left_out_habit": round(math.exp(float(fitted([r for s in LEFT for r in choices(s, price)[0]], "one", kappa)[0][0])), 3),
+                      "note": "touch_cost_s = touch_s x config touch_times at the fit, the price it holds at. The price is only a part of the change from step_habit: the older recordings left out (left_out) give left_out_habit at this price too. The newer ones show this character's play now: to be fitted again for another"}}
     print(json.dumps(out))
     if not dry:
         p = styles.path_of("user")

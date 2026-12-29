@@ -51,7 +51,7 @@ file, which is a merge of two dicts once both exist.
                  step_habit: the habit of a step away from a mob too close, beside the most usual shot's 1 (fitted on
                    the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
                  step_refit {"habit", "touch_cost_s", "fitted"}: step_habit fitted again at `touch_cost_s`, s, what a touch cost then: `touch_s` x config `touch_times` (tools/brain/clear_step_habit.py
-                   fit; read with config `step_refit`); it holds at that price only, and a test says when the price is another; None in a file fitted before it: `step_habit`
+                   fit; read with config `step_refit`); it holds at that price and for the character of its recordings only, and a test says when the price is another; None in a file fitted before it: `step_habit`
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
                  back {near_px, px, habit}: BACKING OFF from a surviving mob whose body is under near_px from us: how far, sorted, and its

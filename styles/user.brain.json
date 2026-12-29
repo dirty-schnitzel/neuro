@@ -492,7 +492,14 @@
      "REF",
      "N5"
     ],
-    "note": "touch_cost_s = touch_s x config touch_times at the fit; it holds at that price only"
+    "left_out": [
+     "M1",
+     "M2",
+     "M3",
+     "JJ2"
+    ],
+    "left_out_habit": 0.286,
+    "note": "touch_cost_s = touch_s x config touch_times at the fit, the price it holds at. The price is only a part of the change from step_habit: the older recordings left out (left_out) give left_out_habit at this price too. The newer ones show this character's play now: to be fitted again for another"
    }
   },
   "step_px": [

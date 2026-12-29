@@ -1791,8 +1791,8 @@ def test_a_step_fitted_again_that_does_not_say_its_price_is_refused(bad):
 
 
 def test_the_step_was_fitted_at_the_price_a_touch_has_now():
-    """THE GUARD: the step's habit is fitted beside shots priced with a touch. Another price, another number: `tools/brain/clear_step_habit.py read`, then `fit`. (`step_habit` was fitted at 1.38 s, left so when
-    the price went to 4.8 and to 9.6 s, and seven times too high by then.)"""
+    """THE GUARD: the step's habit is fitted beside shots priced with a touch. Another price, another number: `tools/brain/clear_step_habit.py read`, then `fit`. (`step_habit` was fitted at 1.38 s and left so when
+    the price went to 4.8 and to 9.6 s: a part of why it was seven times too high for the newer play.)"""
     st, c = style_mod.load("user").combat, Config().utility
     assert st["step_refit"]["touch_cost_s"] == pytest.approx(st["touch_s"] * c.touch_times)
     assert st["step_refit"]["fitted"]["on"] and 0 < st["step_refit"]["fitted"]["interval_95"][0] < st["step_refit"]["habit"] < st["step_refit"]["fitted"]["interval_95"][1]

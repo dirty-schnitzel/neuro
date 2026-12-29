@@ -557,8 +557,9 @@ class Utility:
                                     # approach is priced (not how a wait under a rope's top ends: where.py)
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
-    step_refit: bool = False        # THE SWITCH of the clearing loop's round 4 (docs/plans/movement/clear-loop.md): the habit of a step away as fitted again at the price a touch has now (the style's
-                                    # `step_refit`, 0.04; off, or a style without it: its `step_habit`, 0.285, fitted when a touch cost 1.38 s)
+    step_refit: bool = False        # THE SWITCH of the clearing loop's round 4 (docs/plans/movement/clear-loop.md): the habit of a step away as fitted again on this character's newer play (the style's
+                                    # `step_refit`, 0.04, on K1 and K3; off, or a style without it: its `step_habit`, 0.285). The price a touch has now is only a part of the change: M1, M2, M3 and
+                                    # JJ2, left out of the fit, give 0.286 at today's price too. For another character it is to be fitted again
     step_true: bool = False         # THE SWITCH of the clearing loop's round 5 (docs/plans/movement/clear-loop.md; combat.py, A STEP LEADS TO A SHOT): the place a step promises a shot from is judged with
                                     # its mob walked on to our arrival and with floor enough for the jump; and no step from a mob whose shot was just declined, unless it will be on us
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
