@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 22:47
+- **Updated:** 2026-12-29 22:51
 - **Now:** step 5b, now "Safety & exit" (approved 2026-12-29), is being built: 5b-1, then 5b-2. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the speed rows, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: the word for its speed rows, then for the live feeding. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Waiting on the user:** 1. 5c: the live feeding, once its speed rows are read (measured now). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4363,6 +4363,9 @@ the live hunt go once, after both.**
 - **Not in the count: a frozen program,** `20261228_235323_card_hunt_3`: its loop stopped at 1061 s, the board let go of the keys, and for 55 s and more nothing said so. An alarm inside the loop cannot sound then.
 **Part of 5b-2, the user's word of 2026-12-29 ("accepted" to 1, 2 and 4; to 3 "no need"):** (1) under Control the window not seen ends nothing: the hunt stays paused (PLAN-dashboard's question 3, open since 2026-12-21); in the bot's own play every key up, up to 15 s of waiting for it, then the alarm; back, our place is read anew. (2) The board's link is
 tried again for about 0.5 s before the hunt ends. (3) NOT built: an alarm for a frozen loop, from outside it. (4) With the rate's false alarms gone, no simulator work for it: outside the band with fresh pictures = the end on the spot.
+**The Lie Detector, measured 2026-12-29** (five native clips, 11,705 frames; scripts and sheets: `F:\dev\maple-corpus\work\utility-plan\step5b\lie\`): the cursor can be read, 99.6 % found, 0 false, 0 px of noise at rest, 0.8 ms a look, so only while a Lie Detector is on the picture; through the
+simulated card the same; on real card pictures 214 finds in 12 stays, not yet looked at by eye, and no recording of a Lie Detector through the card exists. The user's hand = a hidden hand appears, the pressed hand, or 6 px from where it rested. The announcement (its title at y >= 389; a game's at y <= 241) lasts
+about 10 s; the user reached their spot 3.2, 4.5 and 6.6 s after it came. Our place is known while the announcement is up (99-100 % of looks, 69 % under the sound kind's), not under the game's window.
 
 **The gate.** Each agent: a test for each line above, seen failing on the code without it; the tests of the areas touched. **Once, after both:** the whole suite; `bot speed` and the brain's p50 beside `utility-build`'s, in turn; in the simulator hunts begun with few HP
 potions, few MP potions and few stars: each ends in a still hang or, after two places, in the exit, no death, nothing left down; a hunt with none of these ends the same to the last key as before. **Live, once** (the user watching, Beeperz): a hunt begun with few
