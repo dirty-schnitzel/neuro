@@ -719,7 +719,7 @@ class Utility:
                                     # alarm (the user, 2026-12-29; it came back after 0.27-14.0 s, 9 of 9); under Control with no end
     exit_game: bool = True          # at the limit, and at an end nobody is there for, the game is exited by the user's recorded keys
                                     # (runtime/exit_game.py); `--no-exit-game`: never - the alarm, the game stays open
-    exit_siren_s: tuple = (10.0, 30.0)  # an end on the spot (no safe place reached, or none to go to): the siren this long
+    exit_siren_s: tuple = (10.0, 30.0)  # an end on the spot (no safe place reached, or none to go to; an error, the tracker, ...): the siren this long
                                     # where we stand, then the exit (PLAN-utility step 5b)
     safe_end: bool = True           # an end that is not the user's goes to a safe place first (PLAN-utility step 5b; brain/utility/rest.py,
                                     # THE SAFE END); off - the simulator's own runs - the hunt stops where we stand

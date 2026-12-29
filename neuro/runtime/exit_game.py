@@ -10,15 +10,18 @@ EVERY KEY BUT ESC GOES ONLY WHEN WHAT IT IS FOR IS ON THE SCREEN (`read`): Up - 
 second - the box. Esc may close another window instead of opening the menu (with one open): then nothing more is pressed, and a second try begins `AGAIN_S`
 after the last key, from whatever is open by then. The window unseen for a moment - 0.27 s while the menu or the box comes up, on 2 of the 3 - is nothing.
 THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends it). `at_once` - the hunt's limit, its last rest made; a safe end, its wait over
-(brain/utility/rest.py) -: the exit. Else THE END ON THE SPOT - the brain's stop with no safe place to go to, or none reached -: the siren where we stand for
-config `exit_siren_s`, then the exit. THE LIMIT IS QUIET; every other end SOUNDS until the game is gone (a safe end's siren sounds since it began: `ways.loud`).
+(brain/utility/rest.py) -: the exit. Else THE END ON THE SPOT - the brain's stop with no safe place to go to, or none reached; what must not walk but can still see
+(hunt_utility.py `HuntBody.end_here`: the tracker stopped, an error of the program in the hunt's loop; card/hunt.py: the card's
+rate, a jump key with no take-off) -: the siren where we stand for config `exit_siren_s`, then the exit; nothing of the brain is used. An open chat box, one
+cause of a jump key with no take-off, takes the first Esc; the second try has the menu. THE LIMIT IS QUIET; every other end SOUNDS until the game is gone (a safe end's siren sounds since it began: `ways.loud`).
 A key of the user's (`ways.user`) at any moment: the siren is over, nothing more is pressed, the game stays open. The Lie Detector's window seen meanwhile
 (`ways.lied`): the same at once, and the loop hands it to the user. The game still there after two tries: the siren until a key of the user's; the limit's for
-`SIREN_S`. `--no-exit-game`: never an exit - the siren the same way (a stop that has made no more than its alarm: nothing more), the game stays open.
+`SIREN_S`. An error in all this (`broke`): every key up, the siren the same way. `--no-exit-game`: never an exit - the siren the same way (a stop that has made no more than its alarm: nothing more), the game stays open.
 Never after a death or a Lie Detector.
 `read`: "" / "menu" / "exit" (the menu, "EXIT GAME" marked) / "box", by correlation with the pictures cut from the first recording (assets/exit_*.npy,
 tools/brain/rest_exit.py): 0.90 and more when shown, 0.10 at most when not, on every frame of the three; the mark is brighter than the other lines'.
 """
+import time
 from functools import lru_cache
 from pathlib import Path
 
@@ -113,8 +116,8 @@ class Exit:
 
 def leave(at_once: bool, cfg, hz, ways, say) -> bool:
     """The end of a hunt (the module's text) -> was the game exited. `cfg`: config.Utility; `ways`: look() -> (t, the picture's brightness or None, is the
-    window seen); user() -> has a key of the user's come; lied: the Lie Detector was seen; siren(on); loud: it sounds; press(key, secs); mine(on): the
-    keyboard the bot's, or back as it was."""
+    window seen); idle(): a moment with the user's keys asked for and no picture; user() -> has a key of the user's come; lied: the Lie Detector was seen;
+    siren(on); loud: it sounds; press(key, secs); mine(on): the keyboard the bot's, or back as it was."""
     if not (at_once or ways.loud or cfg.exit_game):
         return False
     most = None if ways.loud or not at_once else SIREN_S            # (the limit's siren alone has an end of its own)
@@ -140,6 +143,18 @@ def leave(at_once: bool, cfg, hz, ways, say) -> bool:
         ways.siren(False)
     say("exit: the game's window is gone" if e.status == "gone" else f"exit: stopped by {'the Lie Detector' if ways.lied else 'you'} - nothing more is pressed")
     return e.status == "gone"
+
+
+def broke(e: Exception, at_once: bool, ways, say) -> None:
+    """An error in `leave` itself, every key up: nothing more is pressed, the siren as after an exit that failed - with no picture looked at, that may be what broke."""
+    most, t0 = None if ways.loud or not at_once else SIREN_S, time.perf_counter()
+    ways.mine(False)
+    say(f"exit: AN ERROR: {type(e).__name__}: {e} - the siren; exit the game yourself")
+    if not (ways.loud or ways.user()):
+        ways.siren(True)
+    while not ways.user() and (most is None or time.perf_counter() - t0 < most):
+        ways.idle()
+    _quiet(ways.user(), ways, say)
 
 
 def _quiet(called: bool, ways, say) -> bool:

@@ -209,9 +209,9 @@ def test_after_a_death_or_the_guards_stop_the_alarm_alone_and_the_game_stays_ope
 
 
 @pytest.mark.parametrize("end, user, sounds", [("the limit", False, 1), ("the limit", True, 0), ("own", False, 1)])
-def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch, short, end, user, sounds):
-    """The limit's end made no sound and the game is still open: the alarm, unless a key of the user's came. The brain's own stop has sounded its alarm."""
-    on, beeps = planned(monkeypatch), []
+def test_an_error_on_the_way_out_of_the_game_ends_in_the_siren(tmp_path, monkeypatch, short, end, user, sounds):
+    """The game is still open: the siren (the limit's for `SIREN_S`), unless a key of the user's came. The brain's own stop has sounded its alarm too. Until a key: test_end_on_the_spot.py."""
+    on, beeps, horn = planned(monkeypatch), [], []
 
     def leave(was_planned, cfg, hz, ways, say):
         ways.stopped = user
@@ -219,12 +219,17 @@ def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch
     monkeypatch.setattr(exit_game, "leave", leave)
 
     def act(c, k):
+        if k == 1:
+            sirens(c, horn)
         if end == "own" and k == 20:
             c.hunts[-1].body.brain.step = lambda *a, **kw: ([], "a test: the potions are gone")
+            threading.Timer(1.5, lambda: c.hands.keys.inject("f8")).start()
         on["on"] = end != "own" and k >= 20
     _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), beeps=lambda: beeps.append(1), seconds=0.5,
                        tweak=lambda cfg: setattr(cfg.utility, "exit_game", True))
-    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and len(beeps) == sounds
+    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and len(beeps) == (end == "own")
+    assert [t for t in horn if t[1]] == horn[:sounds] and not horn[-1][1] and not ctx.hunts[0].siren.on
+    assert not sounds or horn[-1][0] - horn[0][0] > (1.0 if end == "own" else 0.7)
 
 
 # ---- one hunt's limit ------------------------------------------------------------------------------------------------------------------------

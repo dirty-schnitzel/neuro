@@ -88,8 +88,8 @@ def test_the_brains_own_stop_the_siren_then_the_exit_unless_a_key_is_down(tmp_pa
 
 
 @pytest.mark.parametrize("end, user, sounds", [("the limit", False, 1), ("the limit", True, 0), ("own", False, 1)])
-def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch, hunting, game, end, user, sounds):  # noqa: F811
-    """The limit's end made no sound and the game is still open: the alarm, unless the user has stopped the exit. The brain's own stop has sounded its alarm."""
+def test_an_error_on_the_way_out_of_the_game_ends_in_the_siren(tmp_path, monkeypatch, hunting, game, end, user, sounds):  # noqa: F811
+    """The game is still open: the siren (the limit's for `SIREN_S`), unless the user has stopped the exit. The brain's own stop has sounded its alarm too."""
     beeps, asked = [], []
     real = hunt_utility.hunt_utility
     if end == "own":
@@ -104,12 +104,12 @@ def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch
     monkeypatch.setattr(exit_game, "leave", leave)
     monkeypatch.setattr(hunt_utility, "hunt_utility", lambda rig, rec, t0, until, area=None: real(
         rig, rec, t0, lambda: "stopped by F8" if asked and user else until(), area=area))
-    _, _, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_game=True), screen=game.screen, alarm=lambda: beeps.append(1))
-    assert "aborted: RuntimeError: a test" in log(out) and len(beeps) == sounds
+    _, _, out = _run(tmp_path, monkeypatch, 3.0, cfg=cfg_with(exit_game=True), screen=game.screen, alarm=lambda: beeps.append(1))
+    assert "aborted: RuntimeError: a test" in log(out) and len(beeps) == (end == "own") and game.horn == [True] * sounds + [False]
 
 
 @pytest.mark.parametrize("what", ["a death", "the tracker"])
-def test_after_a_death_or_the_trackers_stop_the_alarm_alone_and_the_game_stays_open(tmp_path, monkeypatch, hunting, game, what):  # noqa: F811
+def test_after_a_death_the_alarm_alone_after_the_trackers_stop_the_siren_and_the_exit(tmp_path, monkeypatch, hunting, game, what):  # noqa: F811
     beeps = []
     if what == "a death":
         monkeypatch.setattr(hunting, "script", staticmethod(lambda t: 510 if t < 0.3 else 0))
@@ -118,7 +118,7 @@ def test_after_a_death_or_the_trackers_stop_the_alarm_alone_and_the_game_stays_o
         monkeypatch.setattr(hunting, "dead_at", 40)
     _, _, out = _run(tmp_path, monkeypatch, 6.0, cfg=cfg_with(exit_siren_s=(0.2, 0.2)), screen=game.screen, alarm=lambda: beeps.append(1))
     assert ("we died" if what == "a death" else "the tracker stopped") in log(out)
-    assert beeps == [1] and game.keys == [] and game.horn == []
+    assert beeps == [1] and game.keys == ([] if what == "a death" else ["esc", "up", "enter", "enter"]) and game.horn == ([] if what == "a death" else [True, False])
 
 
 def a_body(cfg, said):
@@ -127,7 +127,7 @@ def a_body(cfg, said):
     motor = SimpleNamespace(release_all=lambda: None, want=set(), held=lambda: set())
     link = SimpleNamespace(on=False, phase=lambda *a: None, state=lambda: {}, tick=lambda *a: None)
     told = []
-    brain = SimpleNamespace(rest=SimpleNamespace(limit_at=told.append, told=told), mode="IDLE", log={}, rho=value.Rho(1.0))
+    brain = SimpleNamespace(rest=SimpleNamespace(limit_at=told.append, told=told), mode="IDLE", log={}, still=False, rho=value.Rho(1.0))
     per = SimpleNamespace(profile_watch=SimpleNamespace(profile=None, error=None), mob_tracker=object(), parts={}, facts=None, shadow_error=None, registry={})
     rec = SimpleNamespace(n=0, flags=[], tick=lambda *a, **k: None)
     prof = SimpleNamespace(items=(), skills=(), pet=None)

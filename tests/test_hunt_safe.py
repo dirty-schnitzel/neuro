@@ -65,7 +65,7 @@ def test_no_place_reached_the_siren_where_we_stand_and_the_exit(tmp_path, monkey
     assert game.keys == ["esc", "up", "enter", "enter"] and game.horn == [True, False] and "the siren for" in log(out)
 
 
-def test_an_error_in_it_stops_the_siren_and_sounds_the_alarm_once(tmp_path, monkeypatch, hunting, game, end):  # noqa: F811
+def test_an_error_in_it_and_its_siren_goes_on_to_the_exit_where_we_stand(tmp_path, monkeypatch, hunting, game, end):  # noqa: F811
     beeps, look = [], hunt_utility.HuntBody.look
 
     def breaks(body, *a, **kw):
@@ -73,8 +73,8 @@ def test_an_error_in_it_stops_the_siren_and_sounds_the_alarm_once(tmp_path, monk
             raise RuntimeError("a test")
         return look(body, *a, **kw)
     monkeypatch.setattr(hunt_utility.HuntBody, "look", breaks)
-    _, _, out = _run(tmp_path, monkeypatch, 20.0, screen=game.screen, alarm=lambda: beeps.append(1))
-    assert "aborted: RuntimeError: a test" in log(out) and beeps == [1] and game.horn == [True, False] and game.keys == []
+    _, _, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_siren_s=(0.4, 0.4)), screen=game.screen, alarm=lambda: beeps.append(1))
+    assert "aborted: RuntimeError: a test -> the game is exited" in log(out) and beeps == [] and game.horn == [True, False] and game.keys == ["esc", "up", "enter", "enter"]
 
 
 def test_the_lie_detector_in_the_exit_stops_it_and_is_the_users(tmp_path, monkeypatch, hunting, game, end):  # noqa: F811

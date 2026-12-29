@@ -18,6 +18,10 @@ THE HUNT'S LIMIT (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt
 2026-12-25): drawn from config `limit_min` at its start, counted from there on the run's clock (the user's keyboard and the pauses inside it count), handed to
 the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`: so it says too when our name tag stays hidden at the limit), or the scene
 camera lost for `limit_camera_s` at the limit: the hunt ends as planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
+WHERE WE STAND (step 5b, THE END ON THE SPOT; `HuntBody.end_here`): the bot can still see, but it must not walk - the tracker stopped, an error of the program in the
+hunt's loop (`broke`). The alarm, then exit_game.leave: the siren for 10-30 s, the exit by its own looks and keys; nothing of the brain
+is used after an error. An error in the exit itself: the siren. An error before the hunt has begun, with a Lie Detector up or after a key of the user's: the alarm, or a
+line in the log; nothing is exited.
 AN END THAT IS NOT THE USER'S (step 5b), the bot able to see and to move: THE SAFE END, the Rest goal's (brain/utility/rest.py; the reasons are the brain's: `_stop`).
 From its first look the siren sounds (`HuntBody.sound`) until the game is exited; the bot goes to a safe place, hangs still with no key pressed and waits; then
 exit_game.leave exits the game. No place to go to, none reached, the scene camera lost for `limit_camera_s` meanwhile: the end on the spot, `leave`'s too.
@@ -45,9 +49,9 @@ focused, its window moved or not 1366x768 -> keys up, pause; the scene camera no
 brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); a look
 more than config Motor `deadman_s` late -> the Motor has released every key at its tick, and the brain, which believes
 its walk key still down and would stand there, starts afresh (`Motor.hung`); so it does when the key clock's guard let go
-of the keys between two looks and sees nothing wrong any more (`Motor.dropped`); the tracker stopped by an error -> stop.
-THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm. An error in the loop -> the same; after a stop that has
-sounded, after F8, Stop, Abort or Exit (`until`) it is a line in the log alone.
+of the keys between two looks and sees nothing wrong any more (`Motor.dropped`).
+THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm. An error in the loop, the tracker stopped -> the same (WHERE WE STAND);
+after F8, Stop, Abort or Exit (`until`) an error is a line in the log alone.
 
 THE DOOR (`Door`): door.py.
 
@@ -171,12 +175,13 @@ class HuntBody:
         self.status, self.frames_n = "ok", 0                # keys no record holds yet
         self.speed = []                                     # (tick ms, perceiver parts) per tick
         self.lost_t, self.lost_n, self.n_lost = 0.0, 0, 0   # the scene camera: lost since (s), ticks so far, pauses
+        self.broken = False                                 # an error ended the hunt: nothing of the brain is used any more
         self.hung = self.dropped = 0                        # the Motor's late ticks, its guard's losses the brain has been told of
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
         self.corner = None                                  # () -> the picture's top right corner as brightness (the card's; None: of
         #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
         self.end_kind = None                                # why it stopped: "planned" (the limit) / "waited" (a safe end, its wait over) /
-        #                                                     "spot" (where we stand) / "alarm" (a death, the tracker: nothing follows) / "lie"
+        #                                                     "spot" (where we stand) / "alarm" (a death: nothing follows) / "lie"
 
     def sound(self, on: bool) -> None:
         """The siren of an end that is not the user's, until it is told to stop."""
@@ -188,6 +193,21 @@ class HuntBody:
     def beep(self) -> None:
         self.beeped = True
         self.alarm()
+
+    def end_here(self, status: str) -> bool:
+        """The end on the spot (the module's text, WHERE WE STAND): every key up, the alarm - a safe end's siren goes on instead -; the loop's `leave` has the rest."""
+        self.motor.release_all()
+        self.status, self.end_kind = status, "spot"
+        self.link.phase("siren", True)
+        if not self.loud:
+            self.beep()
+        return False
+
+    def broke(self, e: Exception) -> None:
+        """An error of the program in the hunt's loop (called where it is caught)."""
+        self.broken = True
+        self.rec.log.write(traceback.format_exc())
+        self.end_here(f"aborted: {type(e).__name__}: {e}")
 
     def waits(self) -> bool:
         """A safe end's wait runs, the bot's last key up for `KEYS_UP_S`: a key that is down now is the user's."""
@@ -279,11 +299,7 @@ class HuntBody:
         if (obs.lie_detector or self.lie is not None) and (why := self._lie(t, obs)):
             return self.hand_over(why)
         if perceiver.mob_tracker is None:
-            motor.release_all()
-            self.status, self.end_kind = f"STOPPED: the tracker stopped ({perceiver.shadow_error})", "alarm"
-            link.phase("siren", True)
-            self.beep()
-            return False
+            return self.end_here(f"STOPPED: the tracker stopped ({perceiver.shadow_error})")
         stop, planned, spot = None, None, False
         if obs.scene_cam is None:        # no camera: no presses until it is found again
             if self.lost_n == 0:
@@ -388,7 +404,7 @@ class HuntBody:
             time.sleep(1.0 / self.cfg.perception.bot_fps)
         link.last(self.rec.n + 1, t, self.owed + [[k["t"], k["key"], k["down"]] for k in self.motor.sent_events],
                   exp_now(self.exp))
-        for line in self.brain.finish("the hunt ended"):
+        for line in () if self.broken else self.brain.finish("the hunt ended"):
             say(line)
         for h in self.hits.finish():
             say(f"hit on us at {h['t']:.2f} s: HP {h['before']} -> {h['after']}")
@@ -490,7 +506,12 @@ class HostWays:
     def __init__(self, screen, kb, motor, pacer, until, t0, body, lie=None):
         self.screen, self.kb, self.motor, self.pacer, self.until, self.t0, self.body = screen, kb, motor, pacer, until, t0, body
         self.pressing, self.press, self.siren = False, motor.press_key, body.sound
-        self.lie, self.lied, self.up_t = lie, False, time.perf_counter() + KEYS_UP_S       # (the bot's own keys are up by then)
+        self.lie, self.lied = lie, False
+        self.mine(False)
+
+    def idle(self) -> None:
+        self.motor.tick(time.perf_counter() - self.t0)
+        time.sleep(0.03)
 
     def look(self) -> tuple:
         t = time.perf_counter() - self.t0
@@ -512,7 +533,7 @@ class HostWays:
         return self.body.loud
 
     def mine(self, on: bool) -> None:
-        self.pressing = on
+        self.pressing, self.up_t = on, time.perf_counter() + KEYS_UP_S       # (the bot's own keys are up by then)
 
 
 def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
@@ -556,6 +577,24 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))
     say(f"rate: the bot looks {pacer.bot_fps} times a second (1 of every {pacer.every} frames of the capture's 60; a "
         "recording gets every frame)")
+
+    def leaving():
+        """The end that is not the user's (exit_game.py); an error in it: the siren."""
+        if body.end_kind not in ("planned", "waited", "spot"):
+            return
+        at_once, ways = body.end_kind != "spot", HostWays(screen, kb, motor, pacer, until, t0, body, rig.lie)
+        try:
+            if exit_game.leave(at_once, cfg.utility, hz, ways, say):
+                body.status += " -> the game is exited"
+        except Exception as e:                   # noqa: BLE001 - reported, the siren
+            body.status = f"aborted: {type(e).__name__}: {e}"
+            rec.log.write(traceback.format_exc())
+            motor.release_all()
+            return exit_game.broke(e, at_once, ways, say)
+        if ways.lied:
+            body.on_lie(say)
+            body.status, body.end_kind = "STOPPED: lie detector", "lie"
+
     try:
         while (reason := until()) is None:
             try:
@@ -586,20 +625,18 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
         else:
             if reason != "time":
                 body.status = reason + (f": {CALLED_OFF}" if body.loud else "")
-        if body.end_kind in ("planned", "waited", "spot"):
-            ways = HostWays(screen, kb, motor, pacer, until, t0, body, rig.lie)
-            if exit_game.leave(body.end_kind != "spot", cfg.utility, hz, ways, say):
-                body.status += " -> the game is exited"
-            elif ways.lied:
-                body.on_lie(say)
-                body.status, body.end_kind = "STOPPED: lie detector", "lie"
+        leaving()
     except Exception as e:                       # noqa: BLE001 - report anything, keys are released below
-        body.status = f"aborted: {type(e).__name__}: {e}"
-        rec.log.write(traceback.format_exc())
-        motor.release_all()
-        if not body.beeped and body.end_kind != "lie" and until() is None:       # (the limit's end has made no sound; a safe end's siren stops here)
-            link.phase("siren", True)
-            alarm()
+        if body.end_kind is None and body.lie is None and until() is None:
+            body.broke(e)                        # (the end on the spot)
+            leaving()
+        else:
+            body.status = f"aborted: {type(e).__name__}: {e}"
+            rec.log.write(traceback.format_exc())
+            motor.release_all()
+            if not body.beeped and body.end_kind != "lie" and until() is None:       # (a Lie Detector on its way: no exit follows)
+                link.phase("siren", True)
+                alarm()
     finally:
         if body.loud or body.lie is not None and body.end_kind != "lie":
             body.sound(False)                        # (a Lie Detector still up: serve looks for it between hunts too)

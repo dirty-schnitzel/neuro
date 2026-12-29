@@ -37,9 +37,9 @@ def walks(c):
     c.hunts[-1].body.brain.step = step
 
 
-def play(tmp_path, monkeypatch, act, wait=3.0, owner="pc1", seconds=0.5, **cfg):
+def play(tmp_path, monkeypatch, act, wait=3.0, owner="pc1", seconds=0.5, menu=None, **cfg):
     """A hunt with `act(ctx, k)` at each look -> what there is to look at."""
-    m, horn, beeps, resets, cuts = Menu(monkeypatch), [], [], [], []
+    m, horn, beeps, resets, cuts = menu or Menu(monkeypatch), [], [], [], []
     reset, cut = Utility.reset, perceiver.cut
     monkeypatch.setattr(Utility, "reset", lambda b: resets.append(time.perf_counter()) or reset(b))
     monkeypatch.setattr(perceiver, "cut", lambda f, x, y: cuts.append((x, y)) or cut(f, x, y))
@@ -54,10 +54,10 @@ def play(tmp_path, monkeypatch, act, wait=3.0, owner="pc1", seconds=0.5, **cfg):
         c.utility.window_wait_s, c.utility.exit_siren_s = wait, (0.5, 0.5)
         for a, v in cfg.items():
             setattr(c.utility, a, v)
-    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(first), beeps=lambda: beeps.append(1), owner=owner, tweak=tweak, seconds=seconds)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(first), beeps=lambda: beeps.append(1), owner=owner, tweak=tweak, seconds=seconds)
     assert check_board(board)["ok"], check_board(board)
     run, ticks = hunt_ticks(tmp_path)
-    return SimpleNamespace(c=ctx, h=ctx.hunts[0], m=m, horn=[x for _, x in horn], beeps=beeps, resets=resets, cuts=cuts, hands=hands, board=board,
+    return SimpleNamespace(rc=rc, said=said, c=ctx, h=ctx.hunts[0], m=m, horn=[x for _, x in horn], horn_t=[t for t, _ in horn], beeps=beeps, resets=resets, cuts=cuts, hands=hands, board=board,
                            ticks=ticks, looks=[t for t in ticks if t["mode"] != "AFTER"], log=(run / "log.txt").read_text(encoding="utf-8"),
                            downs=[r for r in board if r.get("by") == "bot" and r.get("op") == "D"])
 

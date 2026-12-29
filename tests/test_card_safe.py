@@ -9,7 +9,7 @@ import pytest
 from neuro.brain.utility import Utility
 from neuro.card.live import Siren
 from neuro.runtime import exit_game
-from test_card_hunt import _breaks, check_board, hunt_ticks, in_hunt, quiet_after_the_hunt, serve
+from test_card_hunt import check_board, hunt_ticks, in_hunt, quiet_after_the_hunt, serve
 from test_card_limit import Menu, short, sirens  # noqa: F401 (a fixture)
 
 WHY = "a test: the stars are out"
@@ -129,15 +129,13 @@ def test_an_exit_that_fails_goes_on_sounding_until_a_key_of_the_users(tmp_path, 
     assert g.horn_t[1] - g.m.keys[1][0] > 1.3
 
 
-@pytest.mark.parametrize("what", ["an error", "the guard", "a death"])
+@pytest.mark.parametrize("what", ["the guard", "a death"])              # (an error, the tracker, the rate: test_end_on_the_spot.py)
 def test_what_breaks_it_stops_the_siren_and_sounds_the_alarm_once(tmp_path, monkeypatch, short, what):  # noqa: F811
     def then(c, k, m):
         h = c.hunts[-1]
         if k != 40:
             return
-        if what == "an error":
-            h.body.brain.step = _breaks
-        elif what == "a death":
+        if what == "a death":
             h.body.brain.reason = WHY
             c.hp = lambda t: 0
         else:
@@ -145,7 +143,7 @@ def test_what_breaks_it_stops_the_siren_and_sounds_the_alarm_once(tmp_path, monk
             f.where = None
             threading.Timer(0.5, lambda: setattr(f, "where", at)).start()
     g = play(tmp_path, monkeypatch, End(monkeypatch), then, seconds=1.0, window_wait_s=0.2)
-    assert g.h.status.startswith({"an error": "aborted: ", "the guard": "stopped by the guard", "a death": "STOPPED: we died"}[what])
+    assert g.h.status.startswith({"the guard": "stopped by the guard", "a death": "STOPPED: we died"}[what])
     assert g.horn == [True, False] and g.beeps == [1] and g.m.names == []
 
 
