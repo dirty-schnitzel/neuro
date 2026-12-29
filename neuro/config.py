@@ -667,6 +667,9 @@ class Utility:
     where_just_left: bool = True    # THE SWITCH of the clearing loop's round 1, ON since 2026-12-29, kept by the user (docs/plans/movement/clear-loop.md; where.py, THE GROUND JUST LEFT): a mob seen only on a
                                     # ground we left a few respawn rounds ago no longer hides the places out of view. How many rounds and what such a ground weighs: the style's
                                     # `where.left`; a style without it: as off
+    where_forget_old: bool = False  # THE SWITCH, OFF: it changes how the bot plays and has to be measured first (docs/refinement.md). On: a walker not seen for `where_rounds` rounds of `respawn_s` is
+                                    # forgotten (where.py, `known`): the births of older rounds do not count either; that number for this use is not measured. Off: only once its whole ground was looked at,
+                                    # which may never come on one wider than the picture - mobs lost and seen again under new ids pile up (live, 16 minutes: 5 -> 69 remembered)
     approach_low: bool = True       # THE SWITCH, ON since 2026-12-29, a repair: a mob of our own floor within the reach sideways but too low or too high for the star's band (a slope's foot) is walked up to, as
                                     # far as the first place it can be shot from (combat.py, TOO LOW FOR THE BAND; the one-floor test's `stuck` run)
     buff_taken: bool = True         # THE SWITCH, ON since 2026-12-29, a repair: a buff's action is dated by the tap the game took, not by the first one (brain/utility/buff.py, THE TAP THE GAME TOOK): thrown into the
