@@ -198,10 +198,11 @@ The test with the old claw (arm `end3`, seeds 541-580) was stopped at its start,
 | the Swamp, seeds 1-40 | 58,823 -> 59,780, +1.6 % (+-1.2) | +0.7 % (+-4.7) | +2.2 % (+-4.8) | 2.00 -> 2.18 |
 | **the Swamp, new seeds 601-640** | **58,528 -> 60,021, +2.6 % (+-1.3)**, higher in 27 of 40 | -1.2 % (+-5.0) | +2.1 % (+-4.5) | 2.00 -> 2.13 |
 | both, 80 pairs | +2.1 % (+-0.9) | -0.3 % (+-3.3) | +2.1 % (+-3.2) | +7.8 % (+-4.3); 5.2 allowed |
+| Line 1, seeds 1-40 | 37,291 -> 38,271, +2.6 % (+-1.7), higher in 27 of 40 | -1.4 % (+-7.9) | +2.4 % (+-8.4) | 3.01 -> 3.09 |
 
 No hunt stopped. Rounds 1 and 2 against the bot without them (seeds 1-40): 57,115 -> 59,780, +4.7 % (+-1.5). The fall in touches seen before the repair (-8.6 %) is not there any more.
 - *Its keys on 601-640* (2,574 turning steps, 866 foretold): the attack key 0.070 / 0.114 / 0.273 s (p10 / p50 / p90; the user's 39 0.072 / 0.120 / 0.285), not quicker beyond their spread; all steps together 0.095 / 0.281 / 0.624.
-- **Quick turns (one within 0.6 s of the last), 80 pairs, counted by the manager from the keys: 5.71 -> 6.66 a minute (+0.95 +-0.32); the user 4.5 (CF) and 3.7 (K3).** Three turns in 1.5 s 3.56 -> 3.97 (the user 2.6 and 2.8); all turns 24.8 -> 25.3 (17.6). To be asked of the user when Line 1 is in.
+- **Quick turns (one within 0.6 s of the last), 80 pairs, counted by the manager from the keys: 5.71 -> 6.66 a minute (+0.95 +-0.32); the user 4.5 (CF) and 3.7 (K3).** Three turns in 1.5 s 3.56 -> 3.97 (the user 2.6 and 2.8); all turns 24.8 -> 25.3 (17.6). Line 1: 6.53 -> 7.08 (+0.54 +-0.31). **Every number of the rule is met; ASKED of the user 2026-12-29 05:58: keep it with these turns?** The reviewer checks the repair meanwhile.
 
 ### Rounds 1 and 2 together, for information (2026-12-29 04:28; arm `both`, 04c04921, before round 2's repair)
 The Swamp, seeds 1-40: EXP 48,894 -> 52,275, **+6.9 % (+-1.7)**, higher in 35 of 40; kills +8.1 % (+-1.9); touches a kill -6.2 % (+-5.9); hits a minute +1.7 % (+-5.5); pauses the same; no hunt stopped. On round 2 alone, round 1 adds +3.6 % (+-1.4); on round 1 alone, round 2 adds +4.1 % (+-1.4): they add up. Too high by about a percent:
