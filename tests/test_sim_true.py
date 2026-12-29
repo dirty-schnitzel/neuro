@@ -164,6 +164,13 @@ def test_every_hunts_settings_can_be_and_no_fill_is_its_own_census():
         assert not [c for c in s.changed() if not c.startswith(("character.level", "character.potions", "character.pet"))], h["name"]             # (the game as it is, he as he was)
 
 
+def test_beeperzs_hunts_of_the_old_claw_are_played_with_it():
+    """He was hunted with Steel Titans until 2026-12-28; profiles/Beeperz.toml goes on with him (another claw, gear and level): a forecast of these must not. HP and MP: the HUD's most in each hunt's own ticks.jsonl."""
+    was = {"b": (34, 1232, 1021), **{n: (35, 1254, 1038) for n in ("at4", "at4, 1", "at4, 2", "at4, 3", "at4, roam", "swamp", "swamp, 52 min")}}
+    sheets = {h["name"]: X._sheet(Settings.from_dict(h["settings"])) for h in X.hunts()["hunts"] if h["name"] in was}
+    assert {n: (s.prof.weapon, s.prof.level, s.hp, s.mp) for n, s in sheets.items()} == {n: ("Steel Titans", *q) for n, q in was.items()}
+
+
 def test_a_door_cut_out_of_the_live_hunt_is_the_engines_own():
     """Of the commit whose Door the engine's door.py was moved from: the same classes, word for word, as door.py had at its move (it has grown since)."""
     src, moved = (subprocess.run(["git", "show", of], cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8") for of in ("2563dbf:neuro/runtime/hunt_utility.py", "f957929a:neuro/runtime/door.py"))
