@@ -27,8 +27,9 @@ AN END THAT IS NOT THE USER'S (step 5b), the bot able to see and to move: THE SA
 From its first look the siren sounds (`HuntBody.sound`) until the game is exited; the bot goes to a safe place, hangs still with no key pressed and waits; then
 exit_game.leave exits the game. No place to go to, none reached, the scene camera lost for `limit_camera_s` meanwhile: the end on the spot, `leave`'s too.
 CALLED OFF by the user at any moment: the siren is over, nothing more is pressed, the game stays open. On the way that is F8 and the dashboard's Stop, Abort and
-Exit (`until`; the bot's own keys go down then, no other key can be told from them), in the wait any key of the keyboard (`HuntBody.waits`). A death: the alarm
-alone, the game stays open.
+Exit (`until`; the bot's own keys go down then, no other key can be told from them), in the wait (`HuntBody.waits`), the siren on the spot and the exit any key of the keyboard and any
+button of the dashboard; in the exit a key is the user's once the bot's last one has been up for `KEYS_UP_S`: between two tries, and while the game closes. A death: the alarm
+alone, the game stays open - in the siren on the spot and in the exit too, where there is no brain: the HUD's number says it (exit_game.Pulse, `HuntBody.dead`).
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure; with a pet that drinks HP the ones
 its potion hides too, and those end a rest: `Rest.struck`), every re-read of the
@@ -210,6 +211,12 @@ class HuntBody:
         self.broken = True
         self.rec.log.write(traceback.format_exc())
         self.end_here(f"aborted: {type(e).__name__}: {e}")
+
+    def dead(self) -> None:
+        """We died in the siren on the spot or in the exit (exit_game.leave has let go of every key and of the siren): the alarm, the game stays open."""
+        self.status, self.end_kind = f"STOPPED: we died (the hunt had ended: {self.status})", "alarm"
+        self.link.phase("siren", True)
+        self.beep()
 
     def _lost(self, t: float, obs) -> str | None:
         """Our place not known for `limit_camera_s` in an ordinary hunt (the module's text, OUR PLACE LOST) -> the words."""
@@ -518,10 +525,12 @@ def any_key() -> bool:
 class HostWays:
     """What this PC's loop lends the end of a hunt (runtime/exit_game.leave)."""
 
-    def __init__(self, screen, kb, motor, pacer, until, t0, body, lie=None):
+    def __init__(self, screen, kb, motor, pacer, until, t0, body, lie=None, offered: int | None = None):
+        """`offered`: the dashboard's buttons that called nothing off (Link.offered); None: those up to now."""
         self.screen, self.kb, self.motor, self.pacer, self.until, self.t0, self.body = screen, kb, motor, pacer, until, t0, body
-        self.pressing, self.press, self.siren = False, motor.press_key, body.sound
-        self.lie, self.lied = lie, False
+        self.siren, self.death = body.sound, body.dead
+        self.lie, self.lied, self.died, self.stopped, self.pulse = lie, False, False, False, exit_game.Pulse()
+        self.offered = body.link.offered if offered is None else offered
         self.mine(False)
 
     def idle(self) -> None:
@@ -534,21 +543,30 @@ class HostWays:
         try:
             frame, tg = self.pacer.next()
             self.lied = self.lied or self.lie is not None and bool(self.lie.check(frame, tg - self.t0)[0])
+            self.died = self.died or self.pulse.dead(frame)
             return tg - self.t0, frame @ GREY, True
         except FocusLost as e:                  # (not in front: no picture, no key)
             time.sleep(0.03)
             return t, None, getattr(e, "state", None) != "gone"
 
     def user(self) -> bool:
-        """F8, the dashboard's Stop, Abort and Exit; while the bot presses nothing, any key of the keyboard."""
-        return self.until() is not None or not self.pressing and time.perf_counter() >= self.up_t and any_key()
+        """F8, any button of the dashboard's; any key of the keyboard, the bot's own up for `KEYS_UP_S`. Once it was, it is."""
+        self.stopped = (self.stopped or self.until() is not None or self.body.link.offered != self.offered
+                        or time.perf_counter() >= self.up_t and any_key())
+        return self.stopped
+
+    def press(self, key: str, secs: float) -> None:
+        self.motor.press_key(key, secs)
+        self.up_t = time.perf_counter() + secs + KEYS_UP_S
 
     @property
     def loud(self) -> bool:
         return self.body.loud
 
     def mine(self, on: bool) -> None:
-        self.pressing, self.up_t = on, time.perf_counter() + KEYS_UP_S       # (the bot's own keys are up by then)
+        if not on:
+            self.motor.release_all()                                    # (what is down, and what was handed over and is not written yet)
+            self.up_t = time.perf_counter() + KEYS_UP_S
 
 
 def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
@@ -597,7 +615,8 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
         """The end that is not the user's (exit_game.py); an error in it: the siren."""
         if body.end_kind not in ("planned", "waited", "spot"):
             return
-        at_once, ways = body.end_kind != "spot", HostWays(screen, kb, motor, pacer, until, t0, body, rig.lie)
+        at_once = body.end_kind != "spot"
+        ways = HostWays(screen, kb, motor, pacer, until, t0, body, rig.lie, offered if body.end_kind == "waited" else None)
         try:
             if exit_game.leave(at_once, cfg.utility, hz, ways, say):
                 body.status += " -> the game is exited"
@@ -605,11 +624,12 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
             body.status = f"aborted: {type(e).__name__}: {e}"
             rec.log.write(traceback.format_exc())
             motor.release_all()
-            return exit_game.broke(e, at_once, ways, say)
+            return exit_game.broke(f"AN ERROR: {type(e).__name__}: {e}", at_once, ways, say)
         if ways.lied:
             body.on_lie(say)
             body.status, body.end_kind = "STOPPED: lie detector", "lie"
 
+    offered = link.offered                       # the dashboard's buttons that called nothing off: up to a safe end's wait
     try:
         while (reason := until()) is None:
             try:
@@ -621,7 +641,9 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                 obs = perceiver.observe(frame, t, screen.cursor(), keys=keys)
                 if not body.look(t, frame, obs, keys, tick0, tg, time.perf_counter()):
                     break
-                if body.waits() and any_key():
+                if not body.waits():
+                    offered = link.offered
+                elif any_key() or link.offered != offered:
                     body.status = f"stopped by a key of yours: {CALLED_OFF}"
                     break
             except FocusLost as e:

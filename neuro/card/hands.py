@@ -148,6 +148,10 @@ class ProgramKeys:
 
     inject = note
 
+    def waiting(self, name: str) -> bool:
+        """Has this key been pressed and nobody asked yet (any thread)."""
+        return self._n[name] > 0
+
     def pressed(self, name: str) -> bool:
         with self._lock:
             key = self._n[name] > 0
@@ -287,7 +291,7 @@ class Hands:
         self.bot = BotKeys(self)
         self.hook = KeyHook(self.fwd, say=say, program=self._program_key)
         self._down, self._swallowed = set(), set()
-        self.typed = 0                                               # the key-downs of this PC's keyboard that are no program key's
+        self.typed = 0                                               # the key-downs of this PC's keyboard that are no program key's of a hunt's: F5 / F6 count
         reset, drop, doubt = leo.on_reset, leo.on_drop, leo.on_doubt            # (the forwarder's: the board's news logged too)
         leo.on_reset = lambda: (reset(), log.note({"board": "deadman"}))
         leo.on_doubt = lambda: (doubt(), log.note({"board": "asked again"}))
@@ -347,6 +351,7 @@ class Hands:
         if name not in self._down:                                   # (a held key's auto-repeat is no new press)
             self._down.add(name)
             self.keys.note(name)
+            self.typed += name in ("f5", "f6")
             if name == "printscreen" or self.owner == "user":
                 self._swallowed.add(name)
             else:

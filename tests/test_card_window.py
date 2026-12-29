@@ -37,8 +37,8 @@ def walks(c):
     c.hunts[-1].body.brain.step = step
 
 
-def play(tmp_path, monkeypatch, act, wait=3.0, owner="pc1", seconds=0.5, menu=None, **cfg):
-    """A hunt with `act(ctx, k)` at each look -> what there is to look at."""
+def play(tmp_path, monkeypatch, act, wait=3.0, owner="pc1", seconds=0.8, menu=None, dash=None, **cfg):
+    """A hunt with `act(ctx, k)` at each look -> what there is to look at. (`seconds` of observing: F7 comes at its 15th look, 0.5 s on a quiet PC.)"""
     m, horn, beeps, resets, cuts = menu or Menu(monkeypatch), [], [], [], []
     reset, cut = Utility.reset, perceiver.cut
     monkeypatch.setattr(Utility, "reset", lambda b: resets.append(time.perf_counter()) or reset(b))
@@ -54,7 +54,7 @@ def play(tmp_path, monkeypatch, act, wait=3.0, owner="pc1", seconds=0.5, menu=No
         c.utility.window_wait_s, c.utility.exit_siren_s = wait, (0.5, 0.5)
         for a, v in cfg.items():
             setattr(c.utility, a, v)
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(first), beeps=lambda: beeps.append(1), owner=owner, tweak=tweak, seconds=seconds)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(first), beeps=lambda: beeps.append(1), owner=owner, tweak=tweak, seconds=seconds, dash=dash)
     assert check_board(board)["ok"], check_board(board)
     run, ticks = hunt_ticks(tmp_path)
     return SimpleNamespace(rc=rc, said=said, c=ctx, h=ctx.hunts[0], m=m, horn=[x for _, x in horn], horn_t=[t for t, _ in horn], beeps=beeps, resets=resets, cuts=cuts, hands=hands, board=board,

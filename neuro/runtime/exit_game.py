@@ -16,9 +16,11 @@ THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends
 (hunt_utility.py `HuntBody.end_here`: the tracker stopped, an error of the program in the hunt's loop, our place lost for two minutes; card/hunt.py: the card's
 rate, a jump key with no take-off) -: the siren where we stand for config `exit_siren_s`, then the exit; nothing of the brain is used. An open chat box, one
 cause of a jump key with no take-off, takes the first Esc; the second try has the menu. THE LIMIT IS QUIET; every other end SOUNDS until the game is gone (a safe end's siren sounds since it began: `ways.loud`).
-A key of the user's (`ways.user`) at any moment: the siren is over, nothing more is pressed, the game stays open. The Lie Detector's window seen meanwhile
-(`ways.lied`): the same at once, and the loop hands it to the user. The exit failed: the siren until a key of the user's; the limit's for
-`SIREN_S`. An error in all this (`broke`): every key up, the siren the same way. `--no-exit-game`: never an exit - the siren the same way (a stop that has made no more than its alarm: nothing more), the game stays open.
+A key of the user's (`ways.user`; a button of the dashboard's too) at any moment: the siren is over, nothing more is pressed, the game stays open. It is asked for before a look and again after it, when
+an exit key may be due in it; what is down comes up and what was handed to the Motor and not written yet is dropped (`ways.mine`). The Lie Detector's window seen meanwhile
+(`ways.lied`): the same at once, and the loop hands it to the user. WE DIE in the siren before the exit or in the exit (`ways.died`; `Pulse`): the same, and the alarm (`ways.death`).
+The exit failed: the siren until a key of the user's; the limit's for `SIREN_S`. An error in all this (`broke`), or no picture from the card any more: every key up, the siren the same way.
+`--no-exit-game`: never an exit - the siren the same way (a stop that has made no more than its alarm: nothing more), the game stays open.
 Never after a death or a Lie Detector.
 `read`: "" / "menu" / "exit" (the menu, "EXIT GAME" marked) / "box", by correlation with the pictures cut from the first recording (assets/exit_*.npy,
 tools/brain/rest_exit.py): 0.90 and more when shown, 0.10 at most when not, on every frame of the three; the mark is brighter than the other lines'.
@@ -121,10 +123,30 @@ class Exit:
         return self.status
 
 
+class Pulse:
+    """Our death in the end's looks, with no brain and no tracker: the HUD's HP number, by the hunt's own reader (perception/hud.py; it reads again only what changed).
+    A 0 on two looks in a row: one look's misread is none, nor is a number that is not read."""
+
+    def __init__(self):
+        from ..perception.hud import HudText
+        self.text, self.n = HudText(), 0
+
+    def dead(self, frame) -> bool:
+        """`frame`: the game window's picture (BGR), or its rows of the HUD's numbers alone at their place; None: none."""
+        hp = None if frame is None else self.text.hp(frame)
+        self.n = self.n + 1 if hp is not None and hp[0] == 0 else 0
+        return self.n >= 2
+
+
+def _ended(ways) -> bool:
+    """Is the end not to go on: a key of the user's, the Lie Detector, our death."""
+    return bool(ways.user() or ways.lied or ways.died)
+
+
 def leave(at_once: bool, cfg, hz, ways, say) -> bool:
     """The end of a hunt (the module's text) -> was the game exited. `cfg`: config.Utility; `ways`: look() -> (t, the picture's brightness or None, is the
-    window seen); idle(): a moment with the user's keys asked for and no picture; user() -> has a key of the user's come; lied: the Lie Detector was seen;
-    siren(on); loud: it sounds; press(key, secs); mine(on): the keyboard the bot's, or back as it was."""
+    window seen); idle(): a moment with the user's keys asked for and no picture; user() -> has a key of the user's come; lied: the Lie Detector was seen; died: we are
+    dead, death(): the hunt's end is that; siren(on); loud: it sounds; press(key, secs); mine(on): the keyboard the bot's, or every key up and back as it was."""
     if not (at_once or ways.loud or cfg.exit_game):
         return False
     most = None if ways.loud or not at_once else SIREN_S            # (the limit's siren alone has an end of its own)
@@ -134,13 +156,16 @@ def leave(at_once: bool, cfg, hz, ways, say) -> bool:
     if not at_once:
         secs = hz.rng.uniform(*cfg.exit_siren_s)
         say(f"the siren for {secs:.0f} s, then the exit from the game: a key of yours stops it")
-        if _sound(secs, ways):
-            return _quiet(True, ways, say)
+        if _sound(secs, ways, dying=True):
+            _quiet(True, ways, say)
+            if ways.died:
+                ways.death()
+            return False
     ways.mine(True)
     e = Exit(hz, ways.press, say)
-    while e.status == "run" and not (ways.user() or ways.lied):
+    while e.status == "run" and not _ended(ways):
         t, picture, window = ways.look()
-        if not ways.lied:
+        if not _ended(ways):                     # (it came while the look waited for its picture: no key after it)
             e.look(t, picture, window)
     ways.mine(False)
     if e.status == "failed":
@@ -148,15 +173,17 @@ def leave(at_once: bool, cfg, hz, ways, say) -> bool:
         return _quiet(_sound(most, ways), ways, say)
     if ways.loud:
         ways.siren(False)
-    say("exit: the game's window is gone" if e.status == "gone" else f"exit: stopped by {'the Lie Detector' if ways.lied else 'you'} - nothing more is pressed")
+    say("exit: the game's window is gone" if e.status == "gone" else f"exit: stopped by {_who(ways)} - nothing more is pressed")
+    if e.status != "gone" and ways.died:
+        ways.death()
     return e.status == "gone"
 
 
-def broke(e: Exception, at_once: bool, ways, say) -> None:
-    """An error in `leave` itself, every key up: nothing more is pressed, the siren as after an exit that failed - with no picture looked at, that may be what broke."""
+def broke(why: str, at_once: bool, ways, say) -> None:
+    """An error in `leave` itself, or no picture any more; every key up: nothing more is pressed, the siren as after an exit that failed - with no picture looked at, that may be what broke."""
     most, t0 = None if ways.loud or not at_once else SIREN_S, time.perf_counter()
     ways.mine(False)
-    say(f"exit: AN ERROR: {type(e).__name__}: {e} - the siren; exit the game yourself")
+    say(f"exit: {why} - the siren; exit the game yourself")
     if not (ways.loud or ways.user()):
         ways.siren(True)
     while not ways.user() and (most is None or time.perf_counter() - t0 < most):
@@ -164,18 +191,24 @@ def broke(e: Exception, at_once: bool, ways, say) -> None:
     _quiet(ways.user(), ways, say)
 
 
+def _who(ways) -> str:
+    return "the Lie Detector" if ways.lied else "you" if ways.user() or not ways.died else "our death"
+
+
 def _quiet(called: bool, ways, say) -> bool:
     ways.siren(False)
-    say("the siren is over: " + ("the Lie Detector" if ways.lied else "a key of yours" if called else "its time is up") + " - nothing is pressed")
+    who = _who(ways)
+    say("the siren is over: " + (("a key of yours" if who == "you" else who) if called else "its time is up") + " - nothing is pressed")
     return False
 
 
-def _sound(secs: float | None, ways) -> bool:
-    """The siren for `secs` (None: with no end), it sounds on after them -> was it ended by a key of the user's or the Lie Detector."""
+def _sound(secs: float | None, ways, dying: bool = False) -> bool:
+    """The siren for `secs` (None: with no end), it sounds on after them -> was it ended by a key of the user's or the Lie Detector (`dying`: or our death; where no exit follows
+    it calls the user on)."""
     if not ways.loud:
         ways.siren(True)
     t0 = None
-    while not (ways.user() or ways.lied):
+    while not (ways.user() or ways.lied or dying and ways.died):
         t = ways.look()[0]
         t0 = t if t0 is None else t0
         if secs is not None and t - t0 >= secs:

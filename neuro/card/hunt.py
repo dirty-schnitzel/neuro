@@ -42,7 +42,7 @@ pause closed, "hunting". Stop (F8 / `stop`), the viewer closed, Exit: every key 
 remembered. Abort (`abort`): the owner `pc1` at once (the board's all-up), the hunt ends, the ack once the keys are
 up. F7 (a hunt runs), F9, F10 (between hunts): said, nothing done. Flag: a numbered line and that number in the
 next record. The Lie Detector: the siren, the way to a safe place while only its announcement is up (runtime/hunt_utility.py, THE LIE DETECTOR;
-any key of this keyboard, a program key or a button stops the bot, `_lie_keys`; so does the second PC's mouse, read off the picture: `_hand`), then every key up, the
+any key of this keyboard or button of the dashboard stops the bot, `_lie_keys`; so does the second PC's mouse, read off the picture: `_hand`), then every key up, the
 hunt ends, the owner `user` (the user answers from this seat). The brain's own stop, an error (in the start too: whoever pressed F7 believes it hunts): every key up, the alarm,
 the owner as remembered, then the exit (below). No frame from the card for a second: the same, the owner `pc1`. ONE END SOUNDS ONCE (`_known`):
 an error that comes after a stop's own alarm, the Lie Detector's siren or an end of the user's (F8, Abort, Exit) is a line
@@ -54,11 +54,12 @@ until the game is gone, the way to a safe place, a wait there, the exit; with no
 exit. WHERE WE STAND at once (`HuntBody.end_here`): the card's rate outside its band with its pictures fresh and the window seen, L's two stops, the tracker stopped, an
 error of the program in the hunt's loop, our place lost for two minutes; in Control the first four end the hunt with the alarm alone - the user is at the keys - and
 our place is not asked for. IT IS CALLED OFF (`_call_off`; in `Ways` once the exit's part has begun) by a program key (F7-F10; Print Screen: the keyboard is the user's then), the
-dashboard's buttons for them, Abort and Exit, a key that goes to the second PC, and in the safe place's wait by any key typed on this PC - on the way it may be work
-on this PC, and the bot would stand still among the mobs. Then every key up, the siren is over, the game stays open, nothing is pressed until F7. Not after a Lie
-Detector (seen in the exit too: `Ways.lied`), F8, Abort or Exit, a death, the board's loss, no picture from the card, a window that does not come back, an error in the
-start: there the alarm alone, the game stays open. An error in the exit itself: the siren (exit_game.broke). While it exits the guard asks for the board and fresh
-pictures alone: the window goes, and the rate may be why it ends.
+dashboard's buttons for them, Abort and Exit, a key that goes to the second PC, and by any key typed on this PC (F5, F6 too) and any button of the dashboard (`touch`) in the safe place's
+wait, in the siren on the spot and in every exit - on the WAY to a safe place alone not: it may be work on this PC, and the bot would stand still among the mobs. Then every key up, the
+siren is over, the game stays open, nothing is pressed until F7: from the key's own moment on the exit writes none, whatever it had handed over (`Ways.may`). Not after a Lie
+Detector (seen in the exit too: `Ways.lied`), F8, Abort or Exit, a death (in the siren on the spot and in the exit read off the HUD: `hud_there`, exit_game.Pulse), the board's loss, no
+picture from the card, a window that does not come back, an error in the start: there the alarm alone, the game stays open. An error in the exit itself, or no picture from the card any
+more: the siren (exit_game.broke). While it exits the guard asks for the board and fresh pictures alone: the window goes, and the rate may be why it ends.
 
 THE END: every key up, the owner switched, then `MotorCheck.after_s` (3 s) more looks with nothing pressed (mode AFTER:
 where we stand once every key is up - G2's stop rows, as motor-check's). After Exit none: the program must be gone within
@@ -87,6 +88,7 @@ from ..perception.hand import HandFinder, UserHand
 from . import lateness as LATE
 
 BUTTONS = {"printscreen": "Control", "f7": "Hunt", "f8": "Stop", "f9": "Mark", "f10": "Mode"}      # the program's keys that call an exit off
+HUD_PX = 24                                         # px of picture taken either side of the HP's number: undoing the card's sharpening is off at a cut's ends
 WARM_LOOKS = 8                                      # the hunt's own perceiver looks this often first (motor_card)
 
 
@@ -111,11 +113,13 @@ def publish_hunt(link, n: int, obs, mode: str, timings: dict, flags, L, age_ms) 
 class Ways:
     """What the card's loop lends the end of a hunt (runtime/exit_game.leave)."""
 
-    def __init__(self, hunt, typed: bool = False):
-        """`typed`: a key typed on this PC counts too (the exit after a safe place's wait)."""
+    def __init__(self, hunt, touched: tuple | None = None):
+        """`touched`: this PC's keys and buttons that called nothing off (`Hunt.touch`); None: those up to now."""
+        from ..runtime.exit_game import Pulse
         self.h, self.press = hunt, hunt.motor.press_key
-        self.typed0 = hunt.typed0 if typed else None
-        self.stopped = self.lied = False
+        self.touched = hunt.touch() if touched is None else touched
+        self.stopped = self.lied = self.died = False
+        self.pulse = Pulse()
 
     def _poll(self) -> None:
         self.h.polls.append(time.perf_counter())
@@ -128,13 +132,14 @@ class Ways:
 
     def look(self) -> tuple:
         h = self.h
-        self._poll()
         h.guard.update()
         frame, _ = h.pacer.next()
         t = h.grab.t - h.t0
         h.motor.tick(t)
         picture = h.held_picture(frame)
         self.lied = self.lied or h.lie_there(t, picture)
+        self.died = self.died or self.pulse.dead(h.hud_there(frame))
+        self._poll()                                    # (last: what came while the look waited for its frame counts in it)
         return t, picture, h.finder.where is not None
 
     def _keys(self, keys) -> None:
@@ -146,10 +151,19 @@ class Ways:
                 self.stopped = True
                 if name == "printscreen":
                     self.h.end_owner = "user"
-        self.stopped = self.stopped or self.typed0 is not None and self.h.hands.typed != self.typed0
+        self.stopped = self.stopped or self.h.touch() != self.touched
+
+    def may(self) -> bool:
+        """May the exit still write a key: nothing of this PC's keyboard has come, polled or not (asked by the key clock before each)."""
+        keys = self.h.hands.keys
+        return not (self.stopped or self.h.hands.typed != self.touched[0] or any(keys.waiting(name) for name in BUTTONS))
 
     def user(self) -> bool:
         return self.stopped or self.h.over()
+
+    def death(self) -> None:
+        self.h.body.dead()
+        self.h.status = self.h.body.status
 
     @property
     def loud(self) -> bool:
@@ -159,6 +173,8 @@ class Ways:
         self.h.body.sound(on)
 
     def mine(self, on: bool) -> None:
+        if not on:
+            self.h.motor_release()                      # (what is down, and what was handed over and is not written yet)
         self.h.guard.leaving = on
         if not self.stopped:
             self.h.hands.switch("bot" if on else self.h.before, "the exit from the game")
@@ -185,7 +201,7 @@ class Hunt:
         self.ways = None                                # the exit's (`_leave`), once it has begun
         self.control_on = False
         self.hand_finder, self.hand = None, UserHand()  # the second PC's mouse at a Lie Detector (made in `_warm`)
-        self.typed0 = 0                                 # what was typed on this PC up to a safe end's wait
+        self.touched = None                             # this PC's keys and buttons up to a safe end's wait (`touch`)
         self.off: dict | None = None                    # the hunt waits (`_held_up`): since when; in the bot's own play since when ("since")
         self.owed: list = []                            # the bot's key events of that wait: the next look's
         self.polls: list = []                           # when each poll was made (perf_counter): C7's check
@@ -224,6 +240,10 @@ class Hunt:
         if keys.pressed("f8") and self.status is None:
             self.status = "stopped by " + ("the dashboard's Stop" if keys.by_ui else "F8")
 
+    def touch(self) -> tuple:
+        """What of this PC's keyboard and of the dashboard has come so far: the keys that are no F7-F10 or Print Screen, the buttons."""
+        return self.hands.typed, self.link.offered
+
     def _call_off(self, keys) -> None:
         """A safe end is under way: whatever of these the user presses calls it off (the module's text)."""
         from ..runtime.hunt_utility import CALLED_OFF
@@ -237,9 +257,9 @@ class Hunt:
                 if name == "printscreen":
                     self.end_owner = "user"
         if not self.body.waits():
-            self.typed0 = h.typed
-        elif who is None and h.typed != self.typed0:
-            who = "a key of yours"
+            self.touched = self.touch()
+        elif who is None and self.touch() != self.touched:
+            who = "a key of yours" if h.typed != self.touched[0] else "a button of the dashboard"
         if who is not None and self.status is None:
             self.motor_release()
             self.body.sound(False)
@@ -253,8 +273,8 @@ class Hunt:
             h.switch("pc1", "abort")
             self.motor_release()
             self.status = self.status or "aborted by the dashboard -> every key up, the keys this PC's"
-        typed = lie.setdefault("typed", h.typed)
-        if any([keys.pressed(name) for name in BUTTONS]) or h.typed != typed:
+        touched = lie.setdefault("touched", self.touch())
+        if any([keys.pressed(name) for name in BUTTONS]) or self.touch() != touched:
             self.motor_release()
             lie["why"] = "a key of yours"
 
@@ -365,6 +385,20 @@ class Hunt:
         at = self.finder.where or getattr(self.finder, "held", None)
         return None if at is None else cut(source.as_frame(frame), *at)[..., 0]
 
+    def hud_there(self, frame):
+        """The HUD's row of numbers in a frame of the card as the perceiver's readers take it (BGR, at its place in the game window), with no look of the perceiver: exit_game.Pulse
+        reads our HP off it; None: the window is not seen."""
+        from ..perception.hud import EXP_ROWS, HP_TEXT, NUM_Y
+        from . import source, space
+        at, card = self.finder.where, getattr(self.per, "card", None)
+        if at is None or card is None:
+            return None
+        a, b = HP_TEXT[0] - HUD_PX, HP_TEXT[1] + HUD_PX
+        a -= (b - a) & 1                                # (whole pixel pairs: k_of)
+        out = np.zeros((NUM_Y + EXP_ROWS, b, 3), np.uint8)
+        out[NUM_Y:, a:] = card.to_bgr(space.k_of(source.as_frame(frame), at[0] + a, at[1] + NUM_Y, b - a, EXP_ROWS))
+        return out
+
     def lie_there(self, t: float, picture) -> bool:
         """Is the Lie Detector's window up, with no look of the perceiver: the detector's own look, on its thread (no GPU here), every 0.3 s."""
         d = getattr(self.per, "lie_detector", None)
@@ -460,7 +494,8 @@ class Hunt:
         link.phase("hunt starting", True)
         hands.switch("bot", "hunt")
         cfg.motor.use = "new"
-        self.motor = motor = Motor(hands.bot.send, lambda: guard() and hands.owner == "bot", hz, cfg.humanize,
+        may = lambda: guard() and hands.owner == "bot" and (self.ways is None or self.ways.may())       # noqa: E731
+        self.motor = motor = Motor(hands.bot.send, may, hz, cfg.humanize,
                                    link=hands.bot, mcfg=cfg.motor, t0=self.t0, log_path=self.rec.out / "keys.jsonl",
                                    style=lib, roles=G.roles_of(prof), facts=per.registry,
                                    period=1.0 / cfg.perception.bot_fps, attack_holds=H.attack_holds(prof)).start()
@@ -500,7 +535,7 @@ class Hunt:
         from ..runtime import exit_game
         from .live import NoFrame
         u = self.cfg.utility
-        ways, owner = Ways(self, typed=self.body.end_kind == "waited"), self.end_owner
+        ways, owner = Ways(self, self.touched if self.body.end_kind == "waited" else None), self.end_owner
         self.ways = ways
         if self.hands.lost:
             if self.body.loud:
@@ -512,15 +547,13 @@ class Hunt:
                 if exit_game.leave(at_once, u, self.hz, ways, self.say):
                     self.status += " -> the game is exited"
             except NoFrame as e:
-                self.say(f"the card: {e} - the siren")
-                self.body.sound(False)
-                if self.siren is not None:
-                    self.siren.see(True)                                # (120 s of it: nobody is here to stop it)
+                self.motor_release()
+                exit_game.broke(f"the card: {e}", at_once, ways, self.say)
             except Exception as e:                                      # noqa: BLE001 - reported, the siren
                 self.status = f"aborted: {type(e).__name__}: {e}"
                 self.rec.log.write(traceback.format_exc())
                 self.motor_release()
-                exit_game.broke(e, at_once, ways, self.say)
+                exit_game.broke(f"AN ERROR: {type(e).__name__}: {e}", at_once, ways, self.say)
             finally:
                 self.guard.leaving = False
                 self.end_owner = self.end_owner or owner
