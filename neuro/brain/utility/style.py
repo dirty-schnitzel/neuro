@@ -50,10 +50,15 @@ file, which is a merge of two dicts once both exist.
                    nobody played is asked again; air_share: the user's share of casts with no mob in the box
                  step_habit: the habit of a step away from a mob too close, beside the most usual shot's 1 (fitted on
                    the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
+                 step_refit {"habit", "touch_cost_s", "fitted"}: step_habit fitted again at `touch_cost_s`, s, what a touch cost then: `touch_s` x config `touch_times` (tools/brain/clear_step_habit.py
+                   fit; read with config `step_refit`); it holds at that price and for the character of its recordings only, and a test says when the price is another; None in a file fitted before it: `step_habit`
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
                  back {near_px, px, habit}: BACKING OFF from a surviving mob whose body is under near_px from us: how far, sorted, and its
                    habit beside the most usual shot's 1 (tools/brain/mv4d_away.py fit); None in a file fitted before it: the step
+                 changes {"step": [[change, whole, hold], ...]}: the user's own moments at the end of a step away walked on the ground, s: the walk key away from the mob up -> the one
+                   toward it down (under 0: both down for a moment), -> the attack key, how long the one toward it is down (None: it was kept down); by `whole` (tools/brain/clear_change.py;
+                   combat.py, THE END OF A STEP); None in a file fitted before it: that end is answered like a surprise
                  leash: how long after a fall off their marked floors the user's last shot came, s, sorted (tools/brain/mv4b_leash.py fit; combat.py, OFF THE
                    MARKS); leash_left: how many seconds of the way home they still had then; None in a file fitted before it: config `leash_s`
                  behind {"own floor", "another floor", "backward"}: how often the user shoots at a mob they have come past, their walk going on (combat.py, A MOB
@@ -69,6 +74,8 @@ file, which is a merge of two dicts once both exist.
                  habit_s {"seen", "number", "onward", "fresh"}: THE HABIT OF THE CHOICE OF A PLACE in seconds of travel
                    (where.py's text): what the user goes further for - a live mob in view there, each doubling of their
                    number, a place on the side they last moved to, a place they cast from within `fresh_s` (negative)
+                 left {"habit_s", "rounds"} (None in a file fitted before it: that rule is not there): THE GROUND JUST LEFT (where.py): what a place on a ground we
+                   stood on less than `rounds` respawn rounds ago weighs, in seconds of travel, where it is weighed at all; `replay_where.py left` writes it
                  fresh_s: "within the last ..."; margin_s [lo, hi]: how many seconds of travel another place must be
                    better by to be gone to instead (decided, V3: the potion's own scale of tier 1)
     rest         (step 5, B10; None in a file fitted before it - the Rest goal then does not exist) - `tools/brain/
@@ -225,6 +232,11 @@ def parse(d: dict, path: Path | None = None) -> Style:
         for k, v in (_need(combat, "answers", cw, dict) if combat.get("answers") else {}).items():
             if k != "fitted" and (not isinstance(v, list) or len(v) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v)):
                 raise StyleError(f"{cw}.answers: `{k}` is not a sorted list of seconds")
+        if combat.get("changes"):
+            v = _need(_need(combat, "changes", cw, dict), "step", cw + ".changes", list)
+            num = lambda x: isinstance(x, (int, float)) and abs(x) < 1                          # noqa: E731
+            if len(v) < 2 or not all(isinstance(q, list) and len(q) == 3 and num(q[0]) and num(q[1]) and 0 < q[1] > q[0] and (q[2] is None or num(q[2]) and q[2] > 0) for q in v) or all(q[2] is None for q in v):
+                raise StyleError(f"{cw}.changes: `step` is not a list of moments [change, whole, hold], s")
         lh = combat.get("leash")
         if lh is not None and (not isinstance(lh, list) or len(lh) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in lh) or lh != sorted(lh)):
             raise StyleError(f"{cw}: `leash` is not a sorted list of seconds")
@@ -241,6 +253,10 @@ def parse(d: dict, path: Path | None = None) -> Style:
             v = _need(b, "px", bw, list)
             if not v or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v):
                 raise StyleError(f"{bw}: `px` is not a sorted list of distances, px")
+        if combat.get("step_refit"):
+            for k in ("habit", "touch_cost_s"):
+                if not _need(combat["step_refit"], k, cw + ".step_refit", (int, float)) > 0:
+                    raise StyleError(f"{cw}.step_refit: `{k}` is not over 0")
         px = _need(combat, "step_px", cw, list)
         if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
             raise StyleError(f"{cw}: `step_px` is not a list of distances, px")
@@ -259,7 +275,9 @@ def parse(d: dict, path: Path | None = None) -> Style:
         ww = where + " where"
         h = _need(place, "habit_s", ww, dict)
         place = {"habit_s": {k: float(_need(h, k, ww + ".habit_s", (int, float))) for k in ("seen", "number", "onward", "fresh")},
-                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww)}
+                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww),
+                 "left": None if place.get("left") is None else {
+                     k: float(_need(_need(place, "left", ww, dict), k, ww + ".left", (int, float))) for k in ("habit_s", "rounds")}}
     rest = d.get("rest")
     if rest is not None:
         rw = where + " rest"

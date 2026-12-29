@@ -30,6 +30,7 @@ OUR PLACE  track/us.py's Place, fed the feet in whole px (or nothing) and our ow
 
 Nothing here changes the world: it is only run on, as anybody's clock would."""
 import functools
+import inspect
 import json
 import math
 from collections import deque
@@ -313,7 +314,8 @@ class Look:
         self.eye, self.keys, self.fps = eye, keys, fps
         delay = w.settings.delays.picture
         self.D = PICTURE_S if delay is None else delay
-        self.late = Lateness(cfg.check, self.D + HANDS_S, keys.get("jump"), swing_s or (lambda: w.now.swing))
+        buffs = {"buffs": [k for r, k in keys.items() if r.startswith("buff:")]} if "buffs" in inspect.signature(Lateness).parameters else {}       # (a hunt's own judge of before 2026-12-29, exam.py, asks for
+        self.late = Lateness(cfg.check, self.D + HANDS_S, keys.get("jump"), swing_s or (lambda: w.now.swing), **buffs)                              # none: it judges as it did in that hunt)
         self.L = self.late.L
         self.stop: list | None = None           # [when, why] the lateness ends a live hunt: whoever plays obeys it (players/brain.py)
         self.n = 0                              # the next picture's number

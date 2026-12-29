@@ -2,7 +2,9 @@
 capture's kept replay with THE USER'S KEYS AS OURS, held against where the user went. No video, no GPU, no game.
 
     python tools/brain/replay_where.py fit   [--on K1 K3] [--dry]     -> the style file's `where.habit_s`
+    python tools/brain/replay_where.py left  [--on K1 K3] [--dry]     -> the style file's `where.left` (the ground just left: where.py)
     python tools/brain/replay_where.py grade [K1 K2 K3 K4 N5]         -> work/movement-plan/mv1/open_loop.json
+    python tools/brain/replay_where.py left-grade [K1 .. CFt K3t] --out DIR     the same journeys, the rule of the ground just left off and on -> DIR/left_<name>.json
 
 INFORMATION ONLY (stop rule M3): how often the choice names the user's next floor is no gate and no reason to change it.
 
@@ -11,12 +13,18 @@ fit    the choice's habit in SECONDS OF TRAVEL: a softmax over the floors the us
        in view there (`seen`), log2 of their number (`number`), it lies on the side we last moved to (`onward`), we cast from
        it within the last 15 s (`fresh`); each weight over the seconds' weight. Fitted on K1 and K3, graded on the others
        (stop rule M8)
+left   one term more, on the same journeys, the five weights of `fit --on` HELD (they go on choosing where the rule is not asked): 1 for a floor whose ground the user stood on
+       less than N respawn rounds before, at the moments when the brain's rule would open the list - live mobs in view, and all of them on such grounds, none shot from the
+       ground he is leaving -, else 0. A moment without it counts the same at every N, so the likelihoods of N = 2, 3, 4, 5 are held against each other over the same
+       journeys; the best N is written. The user's stands: mv_r2_lib's bundle. What the rows do not hold: which mobs he had hit; what is believed out of view (their `number`
+       is 0 there, the brain's log2 of what it believes)
 grade  the brain's own objects on the tracker's records at 30 looks a second. AT JOURNEYS: the user left; the choice ranks the
        grounds but the one left, at the end of the last cast's cycle (or at the leaving, if that came first). AT CAST ENDS: every
        cast's end, the user's next cast here or elsewhere; our own ground comes first while Combat has a shot or a step on
        offer - there the brain does not ask where to go. No place is kept from the last answer, nothing is drawn. Each beside
        R's own policy on the same moments ("seen first": more.json, policies.json). K4 also with its two platforms marked.
        `first` / `two`: the ground of the user's next cast is the first / among the first two
+left-grade   at the journeys of `grade`: the order without the rule and with it, and whether it opened the list. One capture a process (CFt, K3t: the Swamp's new kept replays)
 """
 import argparse
 import bisect
@@ -42,6 +50,8 @@ TERMS = ("seen", "number", "onward", "fresh")
 MARKS = {"K4": (194, 231)}                      # the user played it as platform mode on these two
 BUFFS = {"N5": ()}                              # the user kept both of theirs up on the others
 FRESH_S = 15.0
+ROUNDS = (2, 3, 4, 5)                           # the N tried by `left`
+SWAMP = ("CFt", "K3t")                          # cf_swamp_plan.py's rows and bundles
 
 
 # ---------------------------------------------------------------------- the habit's fit
@@ -101,6 +111,102 @@ def fit(on, dry, style="user") -> None:
     print(f"written: {p}")
 
 
+# ---------------------------------------------------------------------- the ground just left
+def rows_dir(s) -> Path:
+    return corpus_root() / "work" / "movement-plan" / "careful" / "swamp" / "R2" if s in SWAMP else R2
+
+
+def left_moments(s) -> list:
+    """[(moments()'s x and y, how long ago he stood on each row's ground, how long ago on the one of the grounds with a live mob in view he left first)] of the capture's
+    journeys, s; INF: never, or it is the ground he leaves (the latter: also when one can be shot from there)."""
+    from neuro.brain.utility.places import Places
+    from neuro.config import Config
+    from neuro.track.graph import Graph
+    global R2
+    old, R2 = R2, rows_dir(s)
+    try:
+        xy, rows = moments(s), [r for r in pickle.loads((R2 / f"choice_rows_{s}.pkl").read_bytes()) if r["b"] in r["feat"]]
+        b = pickle.loads((R2 / f"bundle_{s}.pkl").read_bytes())
+    finally:
+        R2 = old
+    P = Places(Graph.for_map(b.map, ROOT / "assets" / "mcw", edges=False), Config().utility)
+    ground = {int(f): P.ground_of(int(f)) for f in {*np.unique(b.floor).tolist(), *(f for r in rows for f in (*r["feat"], *r["pf_shoot"], r["a"]))}}
+    on = np.array([-1 if ground[int(f)] is None else ground[int(f)] for f in b.floor])
+    stood = {g: b.T[(np.asarray(b.pl) == b.STAND) & (on == g)] for g in set(on.tolist()) - {-1}}
+    out = []
+    for r, (x, y) in zip(rows, xy):
+        here = ground[int(r["a"])]
+
+        def ago(g):
+            k = 0 if g == here or g not in stood else int(np.searchsorted(stood[g], r["t"], side="right"))
+            return float(r["t"] - stood[g][k - 1]) if k else np.inf
+        seen = {ground[int(f)] for f in r["pf_shoot"]}
+        first = np.inf if r["here_shoot"] is not None or not seen else max(ago(g) for g in seen)
+        out.append((x, y, np.array([ago(ground[int(f)]) for f in sorted(r["feat"])]), first))
+    return out
+
+
+def one_weight(rows) -> tuple:
+    """`rows`: [(the utilities as they stand, the new column, the user's row)] -> (its weight, its standard error, the log likelihood, the one without it)."""
+    def ll(w):
+        u = [o + w * z for o, z, _ in rows]
+        return float(sum(v[y] - v.max() - np.log(np.exp(v - v.max()).sum()) for v, (_, _, y) in zip(u, rows)))
+    w, h = 0.0, 0.0
+    for _ in range(200):
+        g = h = 0.0
+        for o, z, y in rows:
+            p = np.exp(o + w * z - (o + w * z).max())
+            p /= p.sum()
+            m = float(p @ z)
+            g, h = g + z[y] - m, h + float(p @ z ** 2) - m * m
+        if h < 1e-9:                            # (he never, or always, went there: no weight fits)
+            return 0.0, np.inf, ll(0.0), ll(0.0)
+        step = float(np.clip(g / h, -1.0, 1.0))
+        w += step
+        if abs(step) < 1e-8:
+            break
+    return w, h ** -0.5, ll(w), ll(0.0)
+
+
+def left(on, dry, style="user") -> None:
+    from neuro.brain.utility import style as styles
+    from neuro.config import Config
+    round_s = Config().utility.respawn_s
+    five = softmax_fit([r for s in on for r in moments(s)])
+    names = ("K1", "K3", "K2", "K4", "REF", "N5", *SWAMP)
+    data = {s: left_moments(s) for s in dict.fromkeys((*on, *names))}
+
+    def rows(ss, n):
+        return [(x @ five, (ago < n * round_s).astype(float) * (first < n * round_s), y) for s in ss for x, y, ago, first in data[s]]
+
+    def said(ss, n):
+        got = rows(ss, n)
+        w, se, ll, ll0 = one_weight(got)
+        k = [(z[y] > 0, int(np.argmax(o) == y), int(np.argmax(o + best * z) == y)) for o, z, y in got if z.any()] if best is not None else []
+        more = "" if best is None else (f"; opened: he went to a ground just left {sum(a for a, _, _ in k)} of {len(k)}, named first with one list {sum(c for _, c, _ in k)}, "
+                                        f"and with the term {sum(c for _, _, c in k)}")
+        print(f"   {'+'.join(ss):6s} N {n}: {len(got)} journeys, {sum(z.any() for _, z, _ in got):3d} with the term: {w / five[0]:+.2f} s +- {se / five[0]:.2f} "
+              f"(standard error), log likelihood {ll:.2f}, without the term {ll0:.2f}{more}")
+        return w / five[0], se / five[0], ll, sum(z.any() for _, z, _ in got)
+    best = None
+    print(f"the five held at {np.round(five, 3).tolist()} (`fit --on {' '.join(on)}`); fitted on {on}:")
+    tried = {n: said(on, n) for n in ROUNDS}
+    n = max(ROUNDS, key=lambda k: tried[k][2])
+    v, se, ll, k = tried[n]
+    best = v * five[0]
+    print(f"the best: N {n}, {v:+.3f} s +- {se:.3f}. Each capture by itself at this N, its own fit:")
+    for s in names:
+        said((s,), n)
+    if dry:
+        return
+    p = styles.path_of(style)
+    d = json.loads(p.read_text(encoding="utf-8"))
+    d["where"]["left"] = {"habit_s": round(v, 3), "rounds": n, "fitted": {"by": "tools/brain/replay_where.py left", "date": date.today().isoformat(), "on": list(on),
+                                                                       "moments": int(k), "se_s": round(se, 3)}}
+    p.write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8")
+    print(f"written: {p}")
+
+
 # ---------------------------------------------------------------------- the open loop
 def asked(b, s) -> list:
     """[(when, "journeys" / "cast ends", the floor we are on, the floor of the user's next cast, R's first two)], in time."""
@@ -133,13 +239,15 @@ def grade_one(job) -> dict:
     from neuro.perception import hud
     from neuro.runtime.hunt_utility import PLAY_H, PLAY_W
     W.ROWS = 10 ** 6                            # (the log's rows: every candidate)
-    I.register(s)
-    replay_brain.CAPS[s] = I.CARD[s]
+    if s in I.CARD:                             # (REF is no card capture: replay_brain knows it)
+        I.register(s)
+        replay_brain.CAPS[s] = I.CARD[s]
     cp = replay_brain.cap_of(s)
     cp.stay["map"] = int(cp.stay["map"])
     plain = cp.facts
     cp.facts = lambda active=BUFFS.get(s, ("Haste", "Claw Booster")): plain(active=active)
     style, cfg = styles.load("user"), Config()
+    cfg.utility.where_just_left = True          # (grade: put out again below; left-grade: asked both ways)
     todo = asked(L.bundle(s), s)
     events = sorted((e for e in cp.events if e.get("t") is not None), key=lambda e: e["t"])
     at = [e["t"] for e in events]
@@ -150,6 +258,7 @@ def grade_one(job) -> dict:
         c, sit = brain.combat, brain.situation
         if st["w"] is None:
             st["w"] = W.Where(style, cfg, Humanizer(0.0, 1), brain.registry, cp.g, marks and frozenset(marks), 1.0)
+            st["rule"], st["w"].just_left = st["w"].just_left, None
             c.where = st["w"]                   # (Combat asks nothing itself: the brain is given no picture)
         w = st["w"]
         cam = cp.cam[cp.at(t)]
@@ -168,8 +277,13 @@ def grade_one(job) -> dict:
             here, to = w.P.ground_of(a), w.P.ground_of(b)
             if to is None or here is None or (what == "journeys" and here == to):
                 continue                        # (one ground here, two floors there)
-            rows.append({"t": round(tm, 3), "what": what, "from": a, "to": b, "stays": here == to, "theirs": theirs,
-                         "order": order(c, w, sit, what, here), "is": to})
+            row = {"t": round(tm, 3), "what": what, "from": a, "to": b, "stays": here == to, "theirs": theirs,
+                   "order": order(c, w, sit, what, here), "is": to}
+            if what == "journeys" and st["rule"] is not None:
+                w.just_left = st["rule"]
+                row["order_left"] = order(c, w, sit, what, here)
+                row["opened"], w.just_left = st["opened"], None
+            rows.append(row)
 
     def order(c, w, sit, what, here) -> list:
         g = c.gaps(sit.f)
@@ -182,6 +296,9 @@ def grade_one(job) -> dict:
         for ms in (mobs, []):                   # the seen places, then - with none left to name - the believed ones
             w.goal, w.goal_for = None, set()
             w.choose(sit, ms, cyc, g["move"], c._casts_of)
+            if ms is mobs:
+                st["opened"] = None if w.opened is None else {**w.opened, "rows": [dict(r) for r in w.rows], "back": [
+                    int(w.P.ground_of(int(x))) for x in w.opened["left"]]}
             for r in w.rows:
                 k = w.P.ground_of(int(str(r["place"]).split(".")[0]))
                 if k not in out and not (what == "journeys" and k == here):
@@ -222,6 +339,26 @@ def table(res) -> dict:
     return out
 
 
+def left_grade(s: str, out: Path) -> None:
+    if s in SWAMP:
+        import cf_swamp_plan
+        grade = cf_swamp_plan.where().grade_one
+    else:
+        grade = grade_one
+    J = [r for r in grade((s, None))["rows"] if r["what"] == "journeys"]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"left_{s}.json").write_text(json.dumps(J, indent=1, default=str), encoding="utf-8")
+    op, rest = [r for r in J if r["opened"]], [r for r in J if not r["opened"]]
+    def right(rs, k):                           # noqa: E306
+        return sum(r[k][:1] == [r["is"]] for r in rs)
+
+    def back(rs, k):
+        return sum(bool(r[k]) and r[k][0] in r["opened"]["back"] for r in rs)
+    print(f"{s:4s} the rule opens the list at {len(op):3d} of {len(J):3d} journeys. There the user's next floor named first: off {right(op, 'order'):3d}, on {right(op, 'order_left'):3d}; "
+          f"to a ground just left: the user {sum(r['is'] in r['opened']['back'] for r in op)}, off {back(op, 'order')}, on {back(op, 'order_left')}. "
+          f"The other {len(rest)}: off {right(rest, 'order')}, on {right(rest, 'order_left')}, orders that differ {sum(r['order'] != r['order_left'] for r in rest)}", flush=True)
+
+
 def calm() -> None:
     """A worker at idle priority: other sessions and the game go first."""
     if os.name == "nt":
@@ -233,12 +370,21 @@ def calm() -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("do", choices=["fit", "grade"])
+    ap.add_argument("do", choices=["fit", "left", "grade", "left-grade"])
     ap.add_argument("names", nargs="*", default=["K1", "K2", "K3", "K4", "N5"])
     ap.add_argument("--on", nargs="+", default=["K1", "K3"])
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--procs", type=int, default=4)
+    ap.add_argument("--out", type=Path)
     a = ap.parse_args()
+    if a.do == "left":
+        left(a.on, a.dry)
+        return
+    if a.do == "left-grade":
+        calm()
+        for s in a.names:
+            left_grade(s, a.out or OUT)
+        return
     if a.do == "fit":
         fit(a.on, a.dry)
         return

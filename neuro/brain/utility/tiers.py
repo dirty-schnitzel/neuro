@@ -82,7 +82,9 @@ class Play:
     `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
     (PLAN-utility 2b-2, Combat's `_gap`); `answers`: SEEN COMING (PLAN-movement MV-4f) - timed by one of the player's own
     answers, s, from the moment the `anchor` names: "turn" = the body's free one, "top" = the exit at a rope's top, at `ref`
-    (the run's clock; None: the body's free moment). The Door fills `handle` (the Motor's: refused / casts / done),
+    (the run's clock; None: the body's free moment); `change`: our walk to the other side ends at `ref` (the anchor "step_end"), and the
+    shot's own keys follow it as in one recorded moment of the player's, s: its walk key after so long, its attack key, for how
+    long that walk key is down (Combat, THE END OF A STEP). The Door fills `handle` (the Motor's: refused / casts / done),
     `key_until` (until when its attack key is planned down, the run's clock) and, that clock too, `first` and `act`
     (when its first key and its jump or attack key go down)."""
     what: str
@@ -97,9 +99,11 @@ class Play:
     lead: tuple | None = None
     gap: tuple | None = None
     answers: tuple | None = None
+    change: tuple | None = None
     ref: float | None = None
     first: float | None = None
     act: float | None = None
+    since: float | None = None      # (the anchor "step_end") since when the brain has seen this shot on offer, for the log and the runs' readers
     watched: bool = False           # the brain itself takes it back when it is no longer right (Combat's `_recheck`), a late landing too
 
     def as_dict(self) -> dict:
@@ -127,11 +131,13 @@ class TakeBack:
 class Cast:
     """An intent: a cast of a buff - its own role's key (`buff:<skill>`) tapped until the cast's HUD step, at most as often
     as the player's own instance was. `gap`: s after the body is free (the anchor "free"); None = after a reaction. The
-    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped."""
+    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped; and `taken`, the key-down of the tap the game took (the state's clock;
+    None: not told, the Motor's own belief - the first tap - stands)."""
     role: str
     gap: float | None = None
     goal: str = ""
     over: bool = False
+    taken: float | None = None
     handle: object = field(default=None, compare=False, repr=False)
 
     def as_dict(self) -> dict:

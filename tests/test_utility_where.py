@@ -48,21 +48,25 @@ def registry(who="Neuralz"):
 
 
 STYLE = styles.load("user")
+STYLE_WITHOUT = dataclasses.replace(STYLE, where={k: v for k, v in STYLE.where.items() if k != "left"})     # (a file from before the term)
 
 
 class Rig:
     """A Where on a small map, fed by hand: `look(t, us, mobs, view)`; mobs = [(id, kind, x, y, node)]."""
 
-    def __init__(self, floors, mobs=(), area=None, L=1.0, jitter=0.0, who="Neuralz", rho=3.0, seed=1):
-        self.g, self.reg = world(floors, mobs), registry(who)
+    def __init__(self, floors, mobs=(), area=None, L=1.0, jitter=0.0, who="Neuralz", rho=3.0, seed=1, ropes=(), rule=False,
+                 style=None):
+        self.g, self.reg = world(floors, mobs, ropes), registry(who)
         self.f, self.rho = OurFacts.of(self.reg), rho
         self.hz = Humanizer(jitter, seed)
-        self.w = Where(STYLE, Config(), self.hz, self.reg, self.g, area, L)
+        cfg = Config()
+        cfg.utility.where_just_left = rule
+        self.w = Where(style or STYLE, cfg, self.hz, self.reg, self.g, area, L)
         self.floors, self.s = floors, None
 
-    def look(self, t, us, mobs=(), view=None, events=(), dying=(), casts=(), place="stand"):
+    def look(self, t, us, mobs=(), view=None, events=(), dying=(), casts=(), place="stand", y=None):
         node, x = us
-        y = self.floors[node][2] if node in self.floors else 0.0
+        y = (self.floors[node][2] if node in self.floors else 0.0) if y is None else y
         n = len(mobs)
         a = lambda k, t: np.array([m[k] for m in mobs], t)          # noqa: E731
         self.s = s = Situation(
@@ -661,3 +665,210 @@ def test_a_mob_out_of_the_picture_does_not_send_us_to_and_fro_on_its_place():
     r.look(1.2, (2, float(px.max())), [], view=cut)
     p = r.choose()
     assert p is None or p.node != 2 or p.tier != "seen"
+
+
+# ---- the ground just left (THE GROUND JUST LEFT in where.py; the clearing loop, round 1) ------------------------------------------------------
+# we stand on the low floor 1; 2, 3 and 4 stand over it, each up a rope of its own, none shot from anywhere else
+TWO_UP = {1: (-1400, 1200, 600), 2: (0, 400, 380), 3: (800, 1200, 380), 4: (-1200, -900, 380)}
+UP_ROPES = [(200, 380, 580), (1000, 380, 580), (-1000, 380, 580)]
+LEFT_VIEW = (-1400.0, 200.0, 790.0, 900.0)                          # floor 3 is out of the picture
+ON_2 = (1, KIND, 200.0, 380.0, 2)
+
+
+def left_rig(rule=True, style=None, spawns=4, **kw):
+    r = Rig(TWO_UP, [spawn(KIND, 830 + 110 * k, 380, 3) for k in range(spawns)], ropes=UP_ROPES, rule=rule,
+            style=style or dataclasses.replace(STYLE, where={**STYLE.where, "left": {"habit_s": -0.85, "rounds": 5}}), **kw)
+    for i in range(12):                                             # we stood on floor 2 ...
+        r.look(i / 10, (2, 200), [], LEFT_VIEW)
+    r.w.clock.n += 50                                               # ... and floor 3 has had the time to fill
+    return r
+
+
+def down(r, t, mobs=(ON_2,), x=760.0, **kw):
+    r.look(t, (1, x), list(mobs), LEFT_VIEW, **kw)
+    return r.choose(hit=kw.pop("hit", ()))
+
+
+def test_a_mob_seen_only_on_the_ground_just_left_does_not_hide_the_places_out_of_view():
+    r = left_rig()
+    p = down(r, 2.0)
+    assert p.node == 3 and p.tier == "believed" and not p.own
+    rows = {row["place"]: row for row in r.w.rows}
+    two, three = rows[r.w.P.name(r.place(2, 200))], rows[p.name]
+    assert two["tier"] == "seen" and two["seen"] == 1 and two["believed"] == 0 and three["tier"] == "believed"
+    assert two["left"] == pytest.approx(-0.85) and three["left"] == 0
+    assert r.w.terms()["opened"] == {"seen on": ["2"], "left": ["2"]}
+    assert any("just left" in line for line in r.w.lines)
+
+
+def test_the_term_is_worth_its_seconds_to_the_choice():
+    habit = []
+    for v in (-0.85, 0.0):
+        r = left_rig(style=dataclasses.replace(STYLE, where={**STYLE.where, "left": {"habit_s": v, "rounds": 5}}))
+        down(r, 2.0)
+        habit.append({row["place"]: row["habit"] for row in r.w.rows})
+    two, three = r.w.P.name(r.place(2, 200)), r.w.P.name(r.place(3, 1000))
+    assert habit[0][two] - habit[1][two] == pytest.approx(-0.85, abs=2e-3) and habit[0][three] == habit[1][three]
+
+
+def test_the_ground_just_left_is_gone_back_to_when_nothing_better_is_believed():
+    r = left_rig(spawns=0)
+    p = down(r, 2.0)
+    assert p.node == 2 and p.tier == "seen"
+
+
+def seen_tier_only(r, node=2):
+    assert r.w.terms()["opened"] is None if r.w.just_left else "opened" not in r.w.terms()
+    return {row["tier"] for row in r.w.rows} == {"seen"} and r.w.P.ground[r.w.goal] == r.w.P.ground_of(node)
+
+
+def test_a_ground_left_long_ago_a_mob_on_our_own_or_on_another_floor_leave_the_two_tiers():
+    r = left_rig()
+    r.look(1.2 + 5 * CFG.respawn_s, (1, 760.0), [ON_2], LEFT_VIEW)      # (last stood on at 1.1)
+    r.choose()
+    assert seen_tier_only(r)
+    r = left_rig()
+    down(r, 2.0, (ON_2, (2, KIND, 60.0, 600.0, 1)))                     # on our own ground too
+    assert {row["tier"] for row in r.w.rows} == {"seen"} and r.w.terms()["opened"] is None
+    r = left_rig()
+    down(r, 2.0, (ON_2, (2, KIND, -1050.0, 380.0, 4)))                   # on a floor we never stood on too
+    assert {row["tier"] for row in r.w.rows} == {"seen"} and r.w.terms()["opened"] is None
+
+
+def test_a_mob_we_have_hit_on_the_ground_just_left_is_chosen_as_ever():
+    r = left_rig()
+    r.look(2.0, (1, 760.0), [ON_2], LEFT_VIEW)
+    r.choose(hit=(1,))
+    assert seen_tier_only(r)
+
+
+@pytest.mark.parametrize("kw", [{"rule": False}, {"style": STYLE_WITHOUT}])
+def test_without_the_switch_or_with_an_older_style_file_a_seen_mob_hides_them_as_ever(kw):
+    r = left_rig(**kw)
+    down(r, 2.0)
+    assert seen_tier_only(r) and all("left" not in row for row in r.w.rows)
+
+
+def test_the_goal_stays_when_the_time_runs_out_on_the_way():
+    """Floor 2 stops counting as just left while we are on the way to 3, its mob in the picture or not: we do not turn round."""
+    end = 1.1 + 5 * CFG.respawn_s
+    r = left_rig(jitter=0.25)
+    p = down(r, end - 1.0)
+    assert p.node == 3
+    for i in range(1, 60):
+        t = end - 1.0 + i / 10
+        mobs = [ON_2] if i % 7 else []
+        if i < 40:
+            r.look(t, (1, 760.0 + 6 * i), mobs, LEFT_VIEW)
+        else:                                                           # ... and up its rope
+            r.look(t, (-2, 1000.0), mobs, LEFT_VIEW, place="rope", y=580.0 - 5 * (i - 40))
+        q = r.choose()
+        assert q is not None and q.node == 3, (i, q)
+    # there: what held the list open is over - with nothing on 3, floor 2's mob is a mob in view like any other
+    r.look(end + 6.0, (3, 1000.0), [ON_2], LEFT_VIEW)
+    assert r.choose().node == 2 and r.w.terms()["opened"] is None
+
+
+def test_another_place_chosen_on_the_way_ends_what_held_the_list_open():
+    r = left_rig()
+    assert down(r, 2.0).node == 3 and r.w.held
+    p = down(r, 3.0, ((2, KIND, -1050.0, 380.0, 4),))                   # a mob in view on a floor we never stood on: gone to, as ever
+    assert p.node == 4
+    r.look(1.2 + 5 * CFG.respawn_s, (1, 760.0), [ON_2], LEFT_VIEW)
+    r.choose()
+    assert seen_tier_only(r)
+
+
+def test_a_rope_opens_nothing():
+    r = left_rig()
+    r.look(2.0, (1, 1000.0), [], LEFT_VIEW)
+    r.look(2.1, (-2, 1000.0), [ON_2], LEFT_VIEW, place="rope", y=500.0)
+    r.choose()
+    assert seen_tier_only(r)
+
+
+def test_a_ground_we_are_about_to_land_on_is_ours():
+    r = left_rig()
+    r.look(2.0, (1, 760.0), [], LEFT_VIEW)
+    r.look(2.1, (2, 380.0), [(1, KIND, 60.0, 380.0, 2)], LEFT_VIEW, place="air", y=340.0)
+    assert r.choose().own and seen_tier_only(r)
+
+
+def test_a_place_kept_for_a_mob_out_of_the_picture_counts_by_where_we_stood_since():
+    """Chosen while floor 2 was ours; then thrown off it. The mob remembered there opens the list like one in view; one we have hit does not."""
+    for hit in ((), (1,)):
+        r = left_rig()
+        mob = (1, KIND, 380.0, 380.0, 2)
+        for i in range(3):
+            r.look(1.2 + i / 10, (2, 60.0), [mob], LEFT_VIEW)
+            p = r.choose(hit=hit)
+        assert p.own and p.node == 2 and r.w.goal_for == {1}
+        cut = (450.0, 200.0, 780.0, 900.0)
+        r.look(1.6, (1, 760.0), [], cut)
+        p = r.choose()
+        assert (r.w.terms()["opened"] is None) == bool(hit) and p.node == (2 if hit else 3)
+
+
+def test_the_ground_we_land_on_is_not_just_left_while_the_tracker_names_the_floor_under_it():
+    """As we land the tracker still says "air" and tells the next floor down (the Swamp, seed 2 at 100.63 s): the mobs in view on our own floor opened the list."""
+    r = left_rig()
+    r.look(1.2, (1, 380.0), [ON_2], LEFT_VIEW, place="air", y=379.0)        # our feet at floor 2's height, last stood on 0.1 s ago
+    r.choose()
+    assert seen_tier_only(r)
+
+
+def test_thrown_off_a_floor_it_is_just_left_once_we_have_stood_on_another():
+    r = left_rig()
+    for i, y in enumerate((400.0, 450.0, 520.0, 590.0)):
+        r.look(1.2 + i / 10, (1, 760.0), [ON_2], LEFT_VIEW, place="air", y=y)
+        r.choose()
+        assert seen_tier_only(r), y
+    r.look(1.6, (1, 760.0), [ON_2], LEFT_VIEW)
+    assert r.choose().node == 3 and r.w.terms()["opened"] == {"seen on": ["2"], "left": ["2"]}
+    r.look(1.7, (1, 760.0), [ON_2], LEFT_VIEW, place="air", y=580.0)        # ... and stays so in a jump off that other one
+    assert r.choose().node == 3 and r.w.terms()["opened"] is not None
+
+
+@pytest.mark.parametrize("how", ["stood there, not asked", "a leap off a rope for another", "its way given up"])
+def test_what_held_the_list_open_is_over_with_the_way_it_was_held_for(how):
+    end = 1.1 + 5 * CFG.respawn_s
+    r = left_rig()
+    three = down(r, 2.0)
+    assert three.node == 3 and r.w.held
+    if how.startswith("stood"):
+        r.look(5.0, (3, 1000.0), [], LEFT_VIEW)
+    elif how.startswith("a leap"):
+        r.w.turned(dataclasses.replace(three, place=r.place(4, -1000.0), node=4, x=-1000.0))
+    else:
+        r.w.give_up(three.place, end - 7.0)                                 # (its bar is over before the look below)
+    r.look(end + 0.5, (1, 760.0), [ON_2], LEFT_VIEW)
+    r.choose()
+    assert seen_tier_only(r)
+
+
+def test_on_the_marks_a_believed_place_of_an_opened_list_is_weighed_against_staying():
+    def rig(there, here):
+        r = Rig(TWO_UP, [spawn(KIND, 850 + 80 * k, 380, 3) for k in range(there)] + [spawn(KIND, 720 + 10 * k, 600, 1) for k in range(here)], ropes=UP_ROPES,
+                rule=True, area=frozenset({1, 2, 3}), style=dataclasses.replace(STYLE, where={**STYLE.where, "left": {"habit_s": -0.85, "rounds": 5}}))
+        for i in range(12):
+            r.look(i / 10, (2, 200), [], LEFT_VIEW)
+        for i in range(10):
+            r.look(1.2 + i / 10, (1, 740.0), [], LEFT_VIEW)
+        r.w.clock.n += 50
+        r.w.rounds.append([60, 60])                                         # births come fast here
+        r.look(2.3, (1, 740.0), [ON_2], LEFT_VIEW)
+        return r, r.choose()
+    r, p = rig(4, 0)
+    assert p.node == 3 and p.tier == "believed"                             # nothing to stay for
+    r, p = rig(4, 12)
+    assert p is None and r.w.goal is None and r.w.terms()["opened"] is not None and r.w.rows
+    r, p = rig(0, 12)
+    assert p.node == 2 and p.tier == "seen"                                 # a mob in view is gone to before any staying, as ever
+
+
+def test_an_older_style_file_reads_as_no_rule_and_a_broken_one_is_named():
+    raw = {**STYLE.raw, "where": {k: v for k, v in STYLE.raw["where"].items() if k != "left"}}
+    assert styles.parse(raw).where["left"] is None
+    raw["where"]["left"] = {"habit_s": -1.0}
+    with pytest.raises(styles.StyleError, match="rounds"):
+        styles.parse(raw)

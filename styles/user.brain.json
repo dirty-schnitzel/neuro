@@ -467,6 +467,41 @@
   "gap_s": 0.12,
   "off_s": 0.06,
   "step_habit": 0.2852,
+  "step_refit": {
+   "habit": 0.0401,
+   "touch_cost_s": 9.6,
+   "fitted": {
+    "by": "tools/brain/clear_step_habit.py fit",
+    "date": "2026-12-29",
+    "on": [
+     "K1",
+     "K3t"
+    ],
+    "n": {
+     "choices with a step on offer": 291,
+     "steps": 21
+    },
+    "interval_95": [
+     0.0225,
+     0.0712
+    ],
+    "graded_on": [
+     "CFt",
+     "K2",
+     "K4",
+     "REF",
+     "N5"
+    ],
+    "left_out": [
+     "M1",
+     "M2",
+     "M3",
+     "JJ2"
+    ],
+    "left_out_habit": 0.286,
+    "note": "touch_cost_s = touch_s x config touch_times at the fit, the price it holds at. The price is only a part of the change from step_habit: the older recordings left out (left_out) give left_out_habit at this price too. The newer ones show this character's play now: to be fitted again for another"
+   }
+  },
   "step_px": [
    10.0,
    10.0,
@@ -1830,6 +1865,220 @@
      0.6
     ]
    }
+  },
+  "changes": {
+   "step": [
+    [
+     -0.023,
+     0.053,
+     0.105
+    ],
+    [
+     -0.015,
+     0.053,
+     0.128
+    ],
+    [
+     -0.03,
+     0.06,
+     0.128
+    ],
+    [
+     -0.045,
+     0.06,
+     0.12
+    ],
+    [
+     -0.015,
+     0.075,
+     0.135
+    ],
+    [
+     -0.022,
+     0.075,
+     0.112
+    ],
+    [
+     -0.03,
+     0.082,
+     0.165
+    ],
+    [
+     -0.03,
+     0.082,
+     0.09
+    ],
+    [
+     -0.03,
+     0.089,
+     0.097
+    ],
+    [
+     0.007,
+     0.09,
+     0.105
+    ],
+    [
+     -0.015,
+     0.09,
+     0.112
+    ],
+    [
+     -0.022,
+     0.097,
+     0.127
+    ],
+    [
+     -0.023,
+     0.097,
+     0.135
+    ],
+    [
+     -0.03,
+     0.098,
+     0.105
+    ],
+    [
+     -0.022,
+     0.105,
+     0.104
+    ],
+    [
+     -0.023,
+     0.105,
+     0.113
+    ],
+    [
+     -0.015,
+     0.105,
+     0.18
+    ],
+    [
+     -0.007,
+     0.105,
+     0.142
+    ],
+    [
+     0.015,
+     0.105,
+     0.12
+    ],
+    [
+     -0.03,
+     0.12,
+     0.135
+    ],
+    [
+     0.007,
+     0.12,
+     0.15
+    ],
+    [
+     -0.03,
+     0.12,
+     0.112
+    ],
+    [
+     0.037,
+     0.127,
+     0.15
+    ],
+    [
+     -0.007,
+     0.128,
+     0.143
+    ],
+    [
+     -0.037,
+     0.128,
+     0.12
+    ],
+    [
+     -0.015,
+     0.135,
+     0.142
+    ],
+    [
+     -0.022,
+     0.135,
+     0.112
+    ],
+    [
+     -0.023,
+     0.135,
+     0.097
+    ],
+    [
+     0.015,
+     0.135,
+     0.09
+    ],
+    [
+     0.008,
+     0.158,
+     0.105
+    ],
+    [
+     -0.007,
+     0.211,
+     null
+    ],
+    [
+     -0.03,
+     0.225,
+     0.091
+    ],
+    [
+     -0.015,
+     0.248,
+     0.105
+    ],
+    [
+     0.127,
+     0.248,
+     0.067
+    ],
+    [
+     0.016,
+     0.285,
+     null
+    ],
+    [
+     -0.007,
+     0.285,
+     0.068
+    ],
+    [
+     0.149,
+     0.314,
+     0.15
+    ],
+    [
+     -0.022,
+     0.338,
+     0.143
+    ],
+    [
+     0.038,
+     0.473,
+     null
+    ]
+   ],
+   "fitted": {
+    "by": "tools/brain/clear_change.py",
+    "unit": "s from the walk key away from the mob up: the one toward it down, the attack key; how long the one toward it is down (null: kept down)",
+    "on": {
+     "20261226_233516_card#0": [
+      13,
+      24
+     ],
+     "20261222_205124_card#0": [
+      26,
+      38
+     ]
+    },
+    "note": "only the steps whose end is on the ground (on: of so many); this reference was chosen on 2026-12-29 after the first comparison, against all 62, had failed"
+   }
   }
  },
  "buff": {
@@ -1900,6 +2149,20 @@
    ],
    "moments": 426,
    "per_second": 1.063
+  },
+  "left": {
+   "habit_s": -0.854,
+   "rounds": 5,
+   "fitted": {
+    "by": "tools/brain/replay_where.py left",
+    "date": "2026-12-29",
+    "on": [
+     "K1",
+     "K3"
+    ],
+    "moments": 37,
+    "se_s": 0.514
+   }
   }
  },
  "rest": {

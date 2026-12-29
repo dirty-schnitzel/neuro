@@ -324,6 +324,72 @@ def test_with_no_answer_of_theirs_slow_enough_left_it_is_a_reaction():
         assert abs(rig.m.play(G.GroundShot(), ("answer", ref, [0.1, 0.2, 0.3, 0.4, 0.5])).gap - gap) < 0.002
 
 
+# ---------------------------------------------------------------------------------------------------- the end of our own walk (the clearing loop's round 2)
+MOMENTS = [(-0.023, 0.073, 0.105), (-0.045, 0.08, 0.12), (0.007, 0.09, 0.105), (-0.03, 0.12, 0.112), (0.127, 0.248, 0.067), (-0.022, 0.338, 0.143)]
+
+
+def ending(seed, moment, intent, ahead=0.17, style=None):
+    """Our walk to the left, its end foretold `ahead` s before it comes, and a shot to the right handed over then, by one of the player's moments. -> (the rig, its handle, the end, when it was handed over)"""
+    rig = Rig(facts=JJ2, humanize=True, seed=seed, style=style)
+    rig.m.hold({"left"})
+    rig.run(1.0)
+    return rig, rig.m.play(intent, ("change", 1.0 + ahead, *moment)), 1.0 + ahead, 1.0
+
+
+def test_a_shot_at_our_walks_end_has_every_key_of_the_turn_as_in_the_players_moment():
+    """The old key up at the end, the shot's own down `change` after it, the attack key `whole` after it, its tap `hold` long: a slow moment is their tap and their short stand, never a walk back."""
+    for seed in range(40):
+        for change, whole, hold in MOMENTS:
+            for kind in (G.JumpShot("right", off=(0.0, min(whole, whole - change) - 0.005)), G.JumpShot("right", moving=True, off=(0.0, min(whole, whole - change) - 0.005)), G.GroundShot("right"), G.HeldShot("right")):
+                rig, h, end, at = ending(seed, (change, whole, hold), kind)
+                assert not h.refused and rig.m.expect.facing(INF) == "right" and close(h.gap, change)
+                rig.run(5.0)
+                up, turn = rig.ups("left")[0], rig.downs("right")[0]
+                assert close(up, end) and close(turn, end + change) and close(rig.downs("space")[0], end + whole) and close(h.casts[0], end + whole) and min(up, turn) > at
+                assert len(rig.downs("right")) == 1 and (rig.m.held() == {"right"} if kind.moving else close(rig.ups("right")[0] - turn, hold))
+                assert not rig.downs("shift") or rig.downs("shift")[0] > max(up, turn)      # (both walk keys are never down at the chord)
+
+
+def test_a_chord_that_does_not_fit_the_moment_is_drawn_again_and_with_none_nothing_is_pressed():
+    rig, h, end, at = ending(3, (-0.02, 0.04, 0.1), G.JumpShot("right"))        # (the made-up chords: 0.05-0.09 s; at 0.60 s of swing 0.03 at the least)
+    assert h.refused and "chord" in h.why and rig.m.want == {"left"}
+    offs = []
+    for seed in range(60):
+        rig, h, end, at = ending(seed, (-0.02, 0.07, 0.1), G.JumpShot("right"))
+        rig.run(4.0)
+        if not h.refused:
+            assert rig.downs("shift")[0] > end and close(rig.downs("space")[0], end + 0.07)
+            offs.append(h.draw["off"])
+    assert len(offs) > 50 and len(set(offs)) > 40
+
+
+def test_a_potions_tap_in_between_does_not_keep_a_shot_alive_that_was_taken_back():
+    """The free moment stayed the shot's own, 0.8 s off, and the brain asked nothing until then (the step walked on)."""
+    rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right"))
+    potion = rig.m.play(G.Tap("hp"))
+    rig.m.cancel(h)
+    assert not potion.cancelled and rig.m.expect.free_at < end and rig.m.expect.facing(INF) == "left"
+    rig.run(4.0)
+    assert len(rig.downs("delete")) == 1 and not rig.downs("space")
+    rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right"))        # (one that did change what is expected: that stands)
+    rig.m.play(G.GroundShot("right"))
+    rig.m.cancel(h)
+    assert rig.m.expect.free_at > end
+
+
+def test_a_shot_handed_over_for_a_walks_end_and_taken_back_leaves_the_walk_as_it_was():
+    for moving in (False, True):
+        rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right", moving=moving))
+        was = rig.m.expect.free_at
+        rig.run(end - 0.1)
+        assert not rig.m.begun(h) and was > end
+        rig.m.cancel(h)
+        assert rig.m.expect.free_at < 0 and rig.m.expect.facing(INF) == "left" and rig.m.want == {"left"}
+        rig.m.hold({"left"})                                             # (the brain's: the walk goes on)
+        rig.run(4.0)
+        assert rig.m.held() == {"left"} and not rig.downs("right") and not rig.downs("space") and not rig.ups("left")
+
+
 # ---------------------------------------------------------------------------------------------------- the draws
 def test_no_instance_twice_running_and_none_replayed():
     lib = Library(make_style(), seed=5, humanize=True)

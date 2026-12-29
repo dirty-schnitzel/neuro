@@ -6,7 +6,7 @@ the Motor's gestures (`motor.play`, PLAN-motor E4; the Motor is built with the H
 Utility.hands - the profile's roles and the facts registry, as `motor-check` builds it):
     Tap(role, n, urgent)      -> play(Tap(role)): a potion beside the body - in a flight at its own place, urgent at once
     Play(what, side, ...)     -> play(JumpShot / BackShot / GroundShot / HeldShot / Jump / Turn), anchor ("free", None)
-                                 for a run, ("answer", ...) with `answers` (its moment was seen coming); a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
+                                 for a run, ("answer", ...) with `answers` (its moment was seen coming), ("change", ...) with `change` (at the end of our own walk); a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
     TakeBack(play)            -> cancel(its handle), while none of its keys has gone out
     Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
@@ -117,6 +117,7 @@ class Door:
         self.lines: list = []
         self.last_play = None                   # the last body gesture handed to the Motor
         self.last_buff = None                   # the last buff's cast, until its step is seen
+        self.late_actions = 0                   # ... and those: a buff's action goes on longer than believed
         self.late_landings = 0                  # gestures taken back: we were still in the air at the landing expected
         self._place = self._place_t = self._mp = None
 
@@ -145,7 +146,7 @@ class Door:
                           else G.BackShot(side, a.off) if a.what == "back_shot"
                           else G.Jump(side, a.moving, lead=a.lead) if a.what == "jump"
                           else G.GroundShot(side) if a.what == "ground_shot" else G.HeldShot(side, a.casts, False))
-                a.handle = m.play(intent, ("answer", None if a.ref is None else a.ref + m.t0, a.answers) if a.answers else
+                a.handle = m.play(intent, ("change", a.ref + m.t0 - m._lag, *a.change) if a.change else ("answer", None if a.ref is None else a.ref + m.t0, a.answers) if a.answers else
                                   ("free", None) if a.anchor == "free" else None)
                 self.last_play = a
                 if a.handle.refused:
@@ -200,6 +201,18 @@ class Door:
             return None
         return air
 
+    def _acted(self, b) -> None:
+        """(in `see`: A BUFF'S ACTION BY THE TAP THE GAME TOOK)"""
+        m, h = self.motor, None if self.last_play is None else self.last_play.handle
+        first = min((e[0] for e in b.handle.presses), default=math.inf) if b.handle is not None else math.inf
+        secs, at = m._fact(f"skill.{b.role.split(':', 1)[-1]}.action_s", 0.0), b.taken + m.t0 - m._lag
+        if at <= first + 0.001:                 # it was the first one: as believed
+            return
+        if h is not None and h.presses and not (h.refused or h.cancelled) and not m.begun(h) and h.first < at + secs:
+            m.cancel(h)
+            self.late_actions += 1
+        m.acted(b.taken, secs)
+
     def see(self, s) -> None:
         """A take-off (the first air frame after a standing one) and a cast's MP step (a fall of the skill's cost, the
         registry's) confirm the Motor's expectations; the unseen ones are counted - never a retry (E4)."""
@@ -210,6 +223,8 @@ class Door:
         if b is not None and b.over:            # its HUD step: the taps still to come are dropped
             m.cancel(b.handle)
             self.last_buff = None
+            if b.taken is not None:             # A BUFF'S ACTION BY THE TAP THE GAME TOOK (buff.py): ends it later than believed, what was handed over for the end believed is
+                self._acted(b)                  # taken back while none of its keys is out, as at a late landing below; the brain plans again
         if s.seen:
             m.expect.rope = s.place == "rope"
             if self._place == "stand" and s.place == "air" and s.t - self._place_t < 0.2:

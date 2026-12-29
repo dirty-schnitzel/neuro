@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from neuro import profile
-from neuro.brain.utility.combat import Combat
+from neuro.brain.utility.combat import Combat, Step
 from neuro.brain.utility.situation import Look, band_depth
 from neuro.brain.utility.tiers import Go, Halt, Option, Play, Tiers, Walk
 from neuro.brain.utility.where import Where
@@ -420,6 +420,26 @@ def test_the_brain_says_which_way_the_switch_stands():
         assert "a mob behind us: shot at as often as the player does" in text and "the marks empty: we stand" in text        # (humanizing off here)
 
 
+def test_the_brain_names_the_loops_switches_that_are_on():
+    """(the clearing loop, docs/plans/movement/clear-loop.md; the user's live log begins with this line)"""
+    from neuro.brain.utility import Utility
+
+    def said(change):
+        cfg = Config()
+        change(cfg)
+        reg, prof = F.base(cfg), profile.load("Neuralz")
+        F.add_profile(reg, prof)
+        return Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe().split("switches on: ")[1]
+    kept = "where_just_left, foresee_end, step_refit, rope_top_kept, buff_taken, approach_low, climb_told, refused_reseat, floor_end_held"
+    assert said(lambda c: None) == kept
+
+    def two(c):
+        for n in kept.split(", ")[1:]:
+            setattr(c.body if n == "climb_told" else c.utility, n, 0)
+        c.utility.step_true = True
+    assert said(two) == "where_just_left, step_true"
+
+
 # ---- staying ---------------------------------------------------------------------------------------------------------
 def test_lingering_stands_lets_the_walk_key_go_and_is_not_stuck():
     r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])
@@ -666,6 +686,27 @@ def test_a_backward_shot_that_is_the_only_one_is_a_rare_thing_standing_too():
         assert got / 600 == pytest.approx(st["backward"], abs=0.03)
 
 
+def stepped(on_, of, n=600, mob=(2, 400)):
+    """The share of `n` mobs behind us with a shot on offer while a step away is under way: `of` is asked which mob it is from, by the one behind."""
+    r = walking(hz=on(5))
+    r.cfg.utility.step_true, got = on_, 0
+    for k in range(n):
+        r.c.walk, r.c.way, r.c.asked, r.c.approach = 1, None, (r.t + 9.0, None), None
+        r.c.step = Step(1, 60.0, float("inf"), r.t, frozenset(), 560.0, True, of(100 + k))
+        r.tick(1, 600, [(100 + k, *mob)], vx=150.0)
+        got += "shot" in r.does
+    return got / n
+
+
+def test_the_shot_back_at_the_mob_stepped_from_is_never_declined():
+    """31 of 66 steps that found no shot at the place promised one had it declined by this rule: they were made to shoot back (the clearing loop's round 5)."""
+    st = STYLE.combat["behind"]
+    assert stepped(True, lambda mid: mid) == 1.0
+    assert stepped(True, lambda mid: 1) == pytest.approx(st["another floor"], abs=0.06)          # any other mob behind us: as ever
+    assert stepped(True, lambda mid: None) == pytest.approx(st["another floor"], abs=0.06)       # a jump over a mob: as ever
+    assert stepped(False, lambda mid: mid) == pytest.approx(st["another floor"], abs=0.06)       # off
+
+
 def test_a_way_given_up_at_once_is_not_asked_for_again_on_every_look():
     """Live, The Murky Swamp II, 2026-12-26: seconds to a place and no way there - chosen again on every look, 12 s on one spot. Whatever the cause, a place whose way was
     given up is left out for a while: another one is gone to, and with none we stay, a shot on offer as ever."""
@@ -754,3 +795,61 @@ def test_the_brain_without_a_style_part_or_a_map_has_no_where():
     assert Utility(cfg, reg, prof, dataclasses.replace(STYLE, where=None), off(), 1, g).combat.where is None
     assert Utility(cfg, reg, prof, STYLE, off(), 1, None).combat.where is None
     assert np.isfinite(COMBAT["touch_s"]) and Floor and pytest
+
+
+# ---- a mob too low for the band, with the picture told (config `approach_low`) -------------------------------------------
+def test_an_approach_to_a_mob_too_low_for_the_band_never_beats_a_place():
+    """`Combat._low` is asked only where `Where` has none: with one it is gone to, and with the switch off or on a step away on offer the approach to a mob beyond the reach stays."""
+    for on in (False, True):
+        r = Rig()
+        r.c.cfg.approach_low, asked = on, []
+        r.c._low = lambda s, side, asked=asked: asked.append(side)
+        r.tick(1, 60, [(1, 3, 1000)])
+        assert r.does == {"go"} and not asked
+        r.tick(1, 60, [(1, 1, 60 + r.s.f.reach + 200)])
+        r.c._steps = lambda s, shots: [Option("step away left", 1.0, 1.0, data={"do": "step", "side": -1, "px": 30.0})]
+        r.c.take = lambda *a: None
+        r.c.way = r.c.pick = r.c.approach = None
+        r.c.walk = 0
+        assert {o.data["do"] for o in r.c.options(r.s)} == {"step", "approach"}
+        r.tick(1, 60, [(1, 1, 100)], dt=1.0)                                # (a mob near, a step away on offer: where.py was not asked)
+        asked.clear()
+        r.c.options(r.s)
+        assert not asked
+    r = Rig()
+    r.c.cfg.approach_low, asked = True, []
+    r.c._low = lambda s, side: asked.append(side)
+    r.w.choose = lambda *a, **k: None
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert asked == [-1, 1] and r.does == {"linger"}
+    asked.clear()
+    r.tick(1, 60, [(1, 3, 1000)], place="air", y=560.0)                 # in the air nothing is chosen: "no place" is no answer of where.py's there ...
+    r.tick(1, 60, [(1, 3, 1000)])                                       # ... nor on the looks after it until it is asked again
+    assert not asked
+    r.t += 1.0
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert asked == [-1, 1]
+
+
+@pytest.mark.parametrize("refit", [False, True])
+@pytest.mark.parametrize("dx", [-60, -8, 8, 60])
+def test_with_the_picture_told_there_is_no_waiting_beside_a_mob_too_close_for_a_shot(dx, refit):
+    """The habit of a step is 0.04 since the clearing loop (config `step_refit`): beside `wait` a step would lose, and in the one-floor test, which hides the picture, it does (2.97 s). With a picture only
+    ways off are on offer: a step, a jump over it, another place."""
+    r = Rig()
+    r.cfg.utility.step_refit = refit
+    r.c._shots = lambda *a, **k: []                                 # (no shot on offer)
+    for _ in range(3):
+        r.tick(1, 600, [(7, 1, 600 + dx)])
+        assert r.does and set(r.does) <= {"step", "cross", "go"}, r.does
+
+
+def test_a_line_of_the_movers_about_refused_take_offs_is_in_the_log_once():
+    """(config `refused_reseat`; the mover's side: tests/test_utility_mover.py)"""
+    r = Rig()
+    r.tick(1, 100.0)
+    r.w.ways.told.append("go: jump 1>2 refused by its forecast")
+    r.tick(1, 100.0)
+    r.tick(1, 100.0)
+    assert [x for x in r.lines if "refused" in x] == ["go: jump 1>2 refused by its forecast"] and r.w.ways.told == []
+    assert r.c.stats["take-offs refused again and again"] == 1

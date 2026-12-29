@@ -35,6 +35,9 @@ from .situation import Look
 from .tiers import Tiers
 from .where import Where
 
+# the changes of the clearing loop (docs/plans/movement/clear-loop.md): the log's start names the ones that are on
+LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held")
+
 
 class Utility:
     def __init__(self, cfg, registry, profile, style, hz, map_id, graph=None, likeness: float | None = None,
@@ -43,6 +46,7 @@ class Utility:
         player's (style.py); `graph`: the map's (rho's start with no style value; the floor under us); `area`: graph
         node ids; `hands`: the Motor's style library (motor/library.Library) or None."""
         self.cfg, self.registry, self.style, self.hz = cfg.utility, registry, style, hz
+        self.loop = [n for n in LOOP if getattr(cfg.utility, n, False) or getattr(cfg.body, n, False)]
         self.likeness = next(v for v in (likeness, cfg.utility.likeness, style.likeness) if v is not None)
         start, self.rho_why = value.start_rate(style, profile.name, map_id, graph, registry, self.cfg.round_s)
         self.rho = value.Rho(start, self.cfg.rho_window_s)
@@ -142,7 +146,8 @@ class Utility:
                     f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept))
                 + ("" if self.rest is None else "; rests: " + ("OFF" if self.rest.bank.L <= 0 else "ON" + (" (--rest-test)" if self.cfg.rest_test else ""))
                    + f", {sum(p.kind == 'safe' for p in self.rest.places)} safe places and {sum(p.kind == 'hop' for p in self.rest.places)} that hops reach"
-                   + ("" if self.rest.hide is None else f"; {self.rest.hide[0]} where there is none")))
+                   + ("" if self.rest.hide is None else f"; {self.rest.hide[0]} where there is none"))
+                + f"; the clearing loop's switches on: {', '.join(self.loop) or 'none'}")
 
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]

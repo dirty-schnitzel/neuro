@@ -93,6 +93,10 @@ class Model:
         self.looks.clear()
         self.jumps, self.flag, self.last = [], False, None
 
+    def forget(self) -> None:
+        """The two have parted and nothing says so (mover.py, REFUSED AGAIN AND AGAIN): our body is taken from the picture again, its keys from our log."""
+        self.follow.forget()
+
     def _trim(self) -> None:
         del self.log.ev[:-300]
         for v in self.log.by.values():

@@ -557,6 +557,12 @@ class Utility:
                                     # approach is priced (not how a wait under a rope's top ends: where.py)
     step_near_px: float = 150.0     # the step away is from a surviving mob whose body is this near or nearer (PLAN-damage
                                     # D4: the user's own steps begin at 13-149 px)
+    step_refit: bool = True         # THE SWITCH of the clearing loop's round 4, ON since 2026-12-29, kept by the user (docs/plans/movement/clear-loop.md): the habit of a step away as fitted again on this character's newer play (the style's
+                                    # `step_refit`, 0.04, on K1 and K3; off, or a style without it: its `step_habit`, 0.285). The price a touch has now is only a part of the change: M1, M2, M3 and
+                                    # JJ2, left out of the fit, give 0.286 at today's price too. For another character it is to be fitted again
+    step_true: bool = False         # THE SWITCH of the clearing loop's round 5, NOT KEPT (no EXP beyond chance) (docs/plans/movement/clear-loop.md; combat.py, A STEP LEADS TO A SHOT): the place a step promises a shot from is judged with
+                                    # its mob walked on to our arrival and with floor enough for the jump; and no step from a mob whose shot was just declined, unless it will be on us;
+                                    # and while a step is under way the shot back at its mob is not declined (combat.py, A MOB BEHIND US)
     step_max_px: float = 160.0      # ... and walks this far at most until a shot is on offer
     back_off: bool = False          # THE SWITCH of MV-4d c, NOT KEPT (EXP -4.9 %, more touches): from a surviving mob beside us (the style's `back`: its body under 60 px off) the step is one
                                     # of the user's own backing-offs, one that ends clear of it (off: `step_px`, about 32 px, as from a mob further off)
@@ -573,6 +579,9 @@ class Utility:
     answer_top: bool = True         # THE SWITCH of MV-4f, 2: at a rope's top the first shot, at a mob in view from the rope, is timed from the exit by one of the player's own answers there
                                     # (off: answered like a surprise, from the first look at which the way can be left)
     plant_air: bool = True          # THE SWITCH of MV-4f, 3: a hold may begin with a ground shot handed over in our jump, before it lands (off: only with one handed over standing, half of them)
+    foresee_end: bool = True        # THE SWITCH of the clearing loop's round 2, ON since 2026-12-29, kept by the user (docs/plans/movement/clear-loop.md; combat.py, THE END OF A STEP): a step away's end is foretold from our own walk and the
+                                    # shot after it handed over before it, the keys of both as in one of the player's own moments (the style's `changes`; one without it: as off);
+                                    # and a step ends when no mob that will live is near any more
     run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
@@ -655,6 +664,20 @@ class Utility:
     where_memory_s: float = 150.0   # c = mobs found / expected over the arrivals of the last this long (R4)
     where_barren_s: float = 7.083   # sent to a place and no shot there at the mobs counted: they are not counted from it
                                     # for a round (the lip, a mob in the punch zone)
+    where_just_left: bool = True    # THE SWITCH of the clearing loop's round 1, ON since 2026-12-29, kept by the user (docs/plans/movement/clear-loop.md; where.py, THE GROUND JUST LEFT): a mob seen only on a
+                                    # ground we left a few respawn rounds ago no longer hides the places out of view. How many rounds and what such a ground weighs: the style's
+                                    # `where.left`; a style without it: as off
+    approach_low: bool = True       # THE SWITCH, ON since 2026-12-29, a repair: a mob of our own floor within the reach sideways but too low or too high for the star's band (a slope's foot) is walked up to, as
+                                    # far as the first place it can be shot from (combat.py, TOO LOW FOR THE BAND; the one-floor test's `stuck` run)
+    buff_taken: bool = True         # THE SWITCH, ON since 2026-12-29, a repair: a buff's action is dated by the tap the game took, not by the first one (brain/utility/buff.py, THE TAP THE GAME TOOK): thrown into the
+                                    # air at the first, the body was held believed free too soon, and two dead jump keys ended a simulated hunt (docs/plans/movement/clear-loop.md)
+    rope_top_kept: bool = True      # THE SWITCH, ON since 2026-12-29, a repair: hung a pixel or two under a rope's top, up let go too soon, no shot is taken before up was pressed again (mover.py, HUNG JUST UNDER
+                                    # A ROPE'S TOP): two jump-shots from the rope ended two simulated hunts (docs/plans/movement/clear-loop.md)
+    refused_reseat: int = 12        # THE SWITCH, and its number (0: off), ON since 2026-12-29, a repair: so many take-offs refused running by their forecasts, none begun, and the model's body is taken from the
+                                    # picture again, with a line in the log (mover.py, REFUSED AGAIN AND AGAIN). In six whole hunts 0 to 8 were refused in all; the hunts that paced: 64 to 260 running
+    floor_end_held: bool = True     # THE SWITCH, ON since 2026-12-29, a repair: on a floor this way has already walked off with its take-off still ahead, the other walk key is held until the picture shows
+                                    # the landing (mover.py, OFF ITS END AGAIN): the Swamp's rope at x 1177, up to 39 s of the same circle
+    floor_end_s: float = 0.25       # ... s of walk: an end this near counts
     # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
     rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
     rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box
@@ -824,6 +847,7 @@ class Body:
                                     # beyond 19 px behind, and no clean limit): the forecast says "unsure"
     spread_s: float = 0.028         # s: beside the tracker three copies run, the keys this much earlier and later in two of them
                                     # (the delay believed 13-15 ms wrong then costs nearly no false flag: "G again")
+    climb_told: bool = True         # THE SWITCH, ON since 2026-12-29, a repair: up or down that our key log has let go of is let go of in the copy the forecasts start from too (body.py, A KEY TOLD LATE)
     flag_px: float = 10.0           # px: a flag = the nearest copy further off than this ...
     flag_looks: int = 2             # ... on this many looks running (8 px doubles the false flags)
     seat_looks: int = 4             # looks, all in one state: the body is taken from the picture by them ...

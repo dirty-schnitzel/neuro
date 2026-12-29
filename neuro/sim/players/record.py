@@ -56,6 +56,7 @@ class Record:
         self.dropped: list = []
         self.died = self.fell = None
         self.steps, self.approaches, self.endings, self.flips = [], [], {}, Counter()
+        self._stepped = None                    # the brain's own of the last of `steps`
         self.dead = [0.0]
         self.buff_casts, self.buff_asks, self.buff_runs = [], [], []
         self.gone_wrong: list = []              # a `go` or an approach to an unmarked place
@@ -174,8 +175,10 @@ class Record:
                 self.intents.append((t, a))
                 if _name(a) == "Play":
                     self.plays.append((t, a))
-        if c.step is not None and c.step is not step:
-            o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
+        if c.step is not None and c.step is not step and c.step is not self._stepped:       # (one that goes on after its shot was taken back is no new one)
+            self._stepped = c.step
+            side = c.step["side"] if isinstance(c.step, dict) else c.step.side                 # (a dict: the brain of a hunt of before 2026-12-29, which exam.py lets play again)
+            o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == side)
             self.steps.append({"t": t, "x": seen.us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
         elif step is not None and c.step is None and self.steps:
             self.steps[-1]["over"] = t

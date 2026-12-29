@@ -38,6 +38,10 @@ until its HUD step: the step is the tracker's `cast`, seen as an end that moved 
 to come). The body free: after a reaction; the pair's second follows the moment the body is free again (the first
 one's own action over) by one of the user's own gaps (`gap_s`). The goal yields at the step - the action still runs, and
 the Motor's free moment holds it.
+THE TAP THE GAME TOOK (config `buff_taken`; `_taken`): the Motor has the body busy for the action from the FIRST tap on. In the air the game takes no buff's key: thrown off
+our feet at the first tap it takes a later one, and its action ends that much later than believed - a jump key inside it does nothing. So with the step the cast hands on which
+tap it was: the first one made standing - the picture before it and the one after it show us standing -, or the one the tracker names when that is later (it names the first tap that
+fits the MP step, one made in the air too); with none sure, the last one made. The Door moves the Motor's end of the action there, never to an earlier moment.
 NO STEP `potion_step_s` + a frame period after the last tap (or the key never went down): the cast is asked again after
 the style's gap for a press with no step (`potion.again_s`); `buff_tries` running: put off by the longest lead each time,
 so that a buff the game refuses does not eat the hunt.
@@ -53,6 +57,7 @@ import numpy as np
 from .tiers import Cast, Goal, Option
 
 INF = math.inf
+STEP_S = 0.02                   # s: no cast's MP step comes sooner after its key (382 live casts: 0.02-0.64)
 
 
 @dataclass(frozen=True)
@@ -124,7 +129,8 @@ class Buff(Goal):
         self.due: set = set()           # the buffs whose moment has come and whose cast is not seen yet
         self.lead = None                # the lead drawn for this episode, s
         self.late = False               # a due buff's end has come: urgent until every due one is cast
-        self.on = None                  # the cast under way: {buff, asked, down, last, taps, play}
+        self.on = None                  # the cast under way: {buff, asked, down, last, taps, play, made}
+        self.stands = False             # the look before showed us standing
         self.tries: dict = {}           # buff -> its casts running with no step
         self.wait: dict = {}            # buff -> not asked again before this
         self.quiet = False              # this tick is a lull
@@ -146,6 +152,8 @@ class Buff(Goal):
     # ---- what the tracker saw ------------------------------------------------------------------------------------
     def _follow(self, s) -> None:
         """The ends the tracker knows, the cast under way, what is due (the module's text)."""
+        if self.on is not None:
+            self._tapped(s)
         for b in self.kept:
             left = s.buffs.get(b.name)
             if left is None:
@@ -185,15 +193,32 @@ class Buff(Goal):
         on = self.on if self.on is not None and self.on["buff"].name == b.name else None
         if on is not None:
             on["play"].over = True
+            if self.cfg.buff_taken:
+                on["play"].taken = self._taken(s, on, t)
             self.on = None
             if s.downs.get(b.key, -INF) > (on["last"] or -INF):
                 on["taps"] += 1
         if was is None and on is None and s.t - t > self.cfg.potion_step_s:
             return                              # it ran before we looked: no cast of now
         how = "a cast nobody asked for" if on is None else f"{on['taps']} tap{'s' if on['taps'] != 1 else ''}"
+        if on is not None and on["play"].taken is not None and on["made"] and on["play"].taken > on["made"][0][0] + 0.001:
+            how += f", the one the game took {on['play'].taken - on['made'][0][0]:.2f} s after the first"
         self.events.append(f"{b.name} cast: its step {s.t - t:.2f} s after the key, {how}, " + (
             "the first of this run" if was is None else
             f"{was - t:.1f} s before its end" if t <= was else f"{t - was:.1f} s after its end"))
+
+    def _tapped(self, s) -> None:
+        """A tap of the cast under way seen in our keys: when, and did we stand (THE TAP THE GAME TOOK)?"""
+        d, stands = s.downs.get(self.on["buff"].key), bool(s.seen) and s.place == "stand"
+        if d is not None and d >= self.on["asked"] and d not in [t for t, _ in self.on["made"]]:
+            self.on["made"].append((d, stands and self.stands))
+        self.stands = stands
+
+    def _taken(self, s, on, named: float) -> float:
+        """The key-down of the tap the game took; `named`: the tracker's."""
+        made = [x for x in on["made"] if x[0] <= s.t - STEP_S]
+        sure = next((t for t, stood in made if stood), made[-1][0] if made else named)
+        return max(sure, named)
 
     def _awaiting(self, s) -> None:
         on, c = self.on, self.cfg
@@ -267,7 +292,8 @@ class Buff(Goal):
             v = self.st["gap_s"]
             gap = v[self.hz.rng.randrange(len(v))] if self.hz.jitter > 0 else v[len(v) // 2]
         play = Cast(b.role, gap, self.name)
-        self.on = {"buff": b, "asked": s.now, "down": None, "last": None, "taps": 0, "play": play}
+        self.on = {"buff": b, "asked": s.now, "down": None, "last": None, "taps": 0, "play": play, "made": []}
+        self.stands = bool(s.seen) and s.place == "stand"
         acts.append(play)
 
     def context(self, s) -> str:

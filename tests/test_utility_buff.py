@@ -429,6 +429,88 @@ def test_the_taps_stop_at_the_buffs_step():
     assert n == 1 and len(r.downs("1")) == n and len(r.ups("1")) == n and not r.m.held()
 
 
+# ---- the tap the game took (config `buff_taken`) ----------------------------------------------------------------------
+def cast_seen(looks, step, on=True):
+    """Haste is asked for at 10.0; `looks`: [(t, the place told, a tap's key-down handed out with it or None)]; `step`: (when told, the key-down the tracker dates the cast by). -> the Cast."""
+    b, see, _ = rig()
+    b.cfg.buff_taken = on
+    end = {HASTE: 11.0, BOOSTER: 200.0}
+    p = take(b, see(10.0, end))
+    for t, place, tap in looks:
+        b.options(see(t, end, place=place, keys=[] if tap is None else [{"t": tap, "key": "1", "down": True}]))
+    b.options(see(step[0], {**end, HASTE: step[1] + b.kept[0].secs}))
+    assert p.over
+    return p
+
+
+THROWN = [(10.10, "stand", None), (10.13, "air", 10.12), (10.27, "air", 10.26), (10.43, "stand", None), (10.47, "stand", 10.45)]
+
+
+def test_a_cast_is_dated_by_the_tap_made_standing_whatever_tap_the_tracker_names():
+    """The Swamp, seed 451 at 799 s, and a live hunt at 768 s: a mob threw us into the air at the first tap. The tracker names the first tap that fits the MP step."""
+    assert cast_seen(THROWN, (10.60, 10.12)).taken == pytest.approx(10.45)
+    assert cast_seen(THROWN, (10.60, 10.45)).taken == pytest.approx(10.45)
+
+
+def test_with_no_doubt_it_is_the_tap_the_tracker_names():
+    still = [(10.10, "stand", None), (10.13, "stand", 10.12), (10.30, "stand", 10.28)]
+    assert cast_seen(still, (10.40, 10.12)).taken == pytest.approx(10.12)
+    assert cast_seen(still, (10.40, 10.28)).taken == pytest.approx(10.28)
+
+
+def test_a_tap_at_a_landing_is_not_counted_on_when_a_later_one_was_made():
+    looks = [(10.10, "air", None), (10.13, "stand", 10.12), (10.30, "stand", 10.28)]
+    assert cast_seen(looks, (10.40, 10.12)).taken == pytest.approx(10.28)
+    assert cast_seen(looks[:2], (10.40, 10.12)).taken == pytest.approx(10.12)       # (the only one: it was that one)
+
+
+def test_the_switch_off_dates_nothing():
+    assert cast_seen(THROWN, (10.60, 10.12), on=False).taken is None
+
+
+def told(r, door, p, taken):
+    p.over, p.taken = True, taken
+    door.see(SimpleNamespace(seen=False, mp=None, t=0.0))
+
+
+def test_the_motors_action_ends_by_the_tap_taken_and_never_earlier():
+    for late in (0.0, 0.326, -0.2):
+        r = Rig(facts=FACTS, roles=TWO)
+        door = Door(r.m, a_style(), off())
+        p = Cast("buff:Haste", goal="buff")
+        door.do([p], SimpleNamespace(seen=False, mp=None, t=0.0))
+        first = p.handle.presses[0][0]
+        r.run(first + 0.45)
+        told(r, door, p, first + late)
+        assert r.m.expect.swing_until == pytest.approx(first + max(late, 0.0) + 0.525)
+        if late > 0:                                                    # what is asked for next waits for it
+            h = r.m.play(G.JumpShot("right"), ("free", None))
+            assert h.takeoff >= first + late + 0.525 - 1e-6
+
+
+def test_a_shot_handed_over_for_the_end_believed_before_is_taken_back_while_none_of_its_keys_is_out():
+    from neuro.brain.utility.tiers import Play
+    for begun in (False, True):
+        r = Rig(facts=FACTS, roles=TWO)
+        door = Door(r.m, a_style(), off())
+        s = SimpleNamespace(seen=False, mp=None, t=0.0)
+        r.m.hold({"right"})                                             # (we face its side: no turn before it)
+        r.run(0.3)
+        r.m.hold(set())
+        r.run(1.0)
+        p, shot = Cast("buff:Haste", goal="buff"), Play("jump_shot", 1, anchor="free", goal="combat")
+        door.do([p], s)
+        first = p.handle.presses[0][0]
+        r.run(first + 0.40)
+        door.do([shot], s)
+        r.run(shot.handle.first + 0.001 if begun else first + 0.45)
+        told(r, door, p, first + 0.326)
+        r.run(4.0)
+        assert shot.handle.cancelled is not begun and len(r.downs("shift")) == int(begun)
+        if not begun:
+            assert r.m.expect.swing_until == pytest.approx(first + 0.326 + 0.525) and r.m.expect.air_until < first
+
+
 def test_the_dashboard_names_the_cast():
     from neuro.dash.view import act_text
     assert act_text(Cast("buff:Haste", 0.1, "buff").as_dict()) == "buff Haste"

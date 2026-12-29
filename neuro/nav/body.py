@@ -42,7 +42,7 @@ from ..config import Body as Rules
 STAND, AIR, ROPE = 0, 1, 3              # the tracker's own numbers (track/graph.py)
 MOVES = ("left", "right", "up", "down", "jump")
 # config `Body`'s fields that are the model's own and no rule of the game
-OURS = ("step_s", "unsure_px", "spread_s", "flag_px", "flag_looks", "seat_looks", "seat_s", "blind_s", "hidden_s", "pull", "pull_v", "feet_px",
+OURS = ("step_s", "unsure_px", "spread_s", "climb_told", "flag_px", "flag_looks", "seat_looks", "seat_s", "blind_s", "hidden_s", "pull", "pull_v", "feet_px",
         "delay_n", "delay_rms_px", "delay_looks", "delay_most_s", "link_px", "link_edge_px")
 INF = math.inf
 EPS = 1e-9                              # s and px of rounding slack
@@ -616,7 +616,10 @@ class Follow:
     (the game polls its keys once a frame, the delay is known to some ms): THE GAP is the nearest copy's, and each look draws the copies a
     little to the picture. A FLAG: a gap over `flag_px` on `flag_looks` looks running - a key was lost, a jump ignored, a mob threw us: an
     event, not a certainty (1 to 2.6 false ones a minute). After it, and after a hole longer than `blind_s` that the model did not come
-    through, the body is taken from the picture again by `seat_looks` looks all in one place."""
+    through, the body is taken from the picture again by `seat_looks` looks all in one place.
+    A KEY TOLD LATE (config `climb_told`): our keys are told look by look. Where the delay is shorter than `spread_s` (the card's pictures: 10 to 25 ms) the earlier copy's clock is ahead of what has been
+    told, and a key told once its clock is past it is never read: let go of, it stays down in that copy - and in every copy that is set on it (`_as`). A walk key that is wrong parts from the picture at once; up and
+    down move nothing on a floor, and every jump is then foretold as another move (up to 110 s of pacing). So before each look the middle copy, where the forecasts start, lets go of up and down if the log has."""
 
     def __init__(self, terrain: Terrain, log: KeyLog, motion: Motion, lag: float, cfg: Rules | None = None):
         self.map, self.log, self.c = terrain, log, cfg or terrain.cfg
@@ -628,6 +631,7 @@ class Follow:
         self.hit = False                                            # our HP changed inside this hole
         self.stood = 0                                              # the floor stood on last
         self.t = -INF
+        self.climb_told = getattr(self.c, "climb_told", False)      # (A KEY TOLD LATE; an old hunt's own config, played again by sim/exam.py, has no such switch)
 
     def set(self, lag: float | None = None, motion: Motion | None = None) -> None:
         """A new delay, or other facts (a buff)."""
@@ -638,6 +642,10 @@ class Follow:
     @property
     def _offs(self) -> tuple:
         return -self.c.spread_s, 0.0, self.c.spread_s
+
+    def forget(self) -> None:
+        """Nothing is known of where we are but the last looks: the body is taken from them again."""
+        self.copies, self.over = [], 0
 
     def hurt(self) -> None:
         """Our HP number changed: inside a hole the model is no longer our place (a hit throws us; the number comes 0.4 s after it)."""
@@ -654,6 +662,12 @@ class Follow:
         """One look of time t: `at` = our feet (x, y) as the tag reader gives them, None: not seen."""
         c = self.c
         last, self.t = self.t, t
+        if self.climb_told:
+            for b in self.copies[1:2]:
+                down = b.log.at(b.kt) if "up" in b.held or "down" in b.held else b.held
+                for k in ("up", "down"):
+                    if k in b.held and k not in down:
+                        del b.held[k]
         for b in self.copies:
             b.run(t)
         if at is None:
