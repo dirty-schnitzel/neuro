@@ -117,6 +117,7 @@ class Door:
         self.lines: list = []
         self.last_play = None                   # the last body gesture handed to the Motor
         self.last_buff = None                   # the last buff's cast, until its step is seen
+        self.late_actions = 0                   # ... and those: a buff's action goes on longer than believed
         self.late_landings = 0                  # gestures taken back: we were still in the air at the landing expected
         self._place = self._place_t = self._mp = None
 
@@ -200,6 +201,18 @@ class Door:
             return None
         return air
 
+    def _acted(self, b) -> None:
+        """(in `see`: A BUFF'S ACTION BY THE TAP THE GAME TOOK)"""
+        m, h = self.motor, None if self.last_play is None else self.last_play.handle
+        first = min((e[0] for e in b.handle.presses), default=math.inf) if b.handle is not None else math.inf
+        secs, at = m._fact(f"skill.{b.role.split(':', 1)[-1]}.action_s", 0.0), b.taken + m.t0 - m._lag
+        if at <= first + 0.001:                 # it was the first one: as believed
+            return
+        if h is not None and h.presses and not (h.refused or h.cancelled) and not m.begun(h) and h.first < at + secs:
+            m.cancel(h)
+            self.late_actions += 1
+        m.acted(b.taken, secs)
+
     def see(self, s) -> None:
         """A take-off (the first air frame after a standing one) and a cast's MP step (a fall of the skill's cost, the
         registry's) confirm the Motor's expectations; the unseen ones are counted - never a retry (E4)."""
@@ -210,6 +223,8 @@ class Door:
         if b is not None and b.over:            # its HUD step: the taps still to come are dropped
             m.cancel(b.handle)
             self.last_buff = None
+            if b.taken is not None:             # A BUFF'S ACTION BY THE TAP THE GAME TOOK (buff.py): ends it later than believed, what was handed over for the end believed is
+                self._acted(b)                  # taken back while none of its keys is out, as at a late landing below; the brain plans again
         if s.seen:
             m.expect.rope = s.place == "rope"
             if self._place == "stand" and s.place == "air" and s.t - self._place_t < 0.2:

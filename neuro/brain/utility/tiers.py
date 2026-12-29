@@ -130,11 +130,13 @@ class TakeBack:
 class Cast:
     """An intent: a cast of a buff - its own role's key (`buff:<skill>`) tapped until the cast's HUD step, at most as often
     as the player's own instance was. `gap`: s after the body is free (the anchor "free"); None = after a reaction. The
-    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped."""
+    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped; and `taken`, the key-down of the tap the game took (the state's clock;
+    None: not told, the Motor's own belief - the first tap - stands)."""
     role: str
     gap: float | None = None
     goal: str = ""
     over: bool = False
+    taken: float | None = None
     handle: object = field(default=None, compare=False, repr=False)
 
     def as_dict(self) -> dict:

@@ -94,7 +94,7 @@ without one the Motor is the shell above, unchanged):
   in a flight goes to its own place (the instance's time after the jump press, 0.10-0.95 s) and not within 60 ms
   of a chord's key-downs - unless `urgent`: at once.
 - A BUFF (`BuffCast`, PLAN-utility step 3a) goes down only with the body free and keeps it busy for its own action (the
-  registry's `skill.<name>.action_s`, from the first tap): what follows is placed after it, as after a swing.
+  registry's `skill.<name>.action_s`, from the first tap, or a later one the game took instead: `acted`): what follows is placed after it, as after a swing.
   `("free", gap)`: its first tap that long after the free moment. `cancel` drops the taps still to come at its HUD step.
 - THE FRAME RULE (E7): the brain acts only at ticks, so no key event may be due a fixed lag after one. Every due
   time here is an anchor + a draw at least one frame period wide (a reaction; a gap after a moment that is itself a
@@ -853,6 +853,18 @@ class Motor:
                     ex.swing_until = (h.casts[-1] + swing) if h.casts else min(ex.swing_until, t)
             h.end = max(t, max((p[1] for p in h.presses if p[1] < INF and p is not e), default=t))
             return True
+
+    def acted(self, t: float, secs: float) -> float:
+        """The game took a skill's key at `t` (the clock of `tick`'s events) and holds the body for `secs` from there: a later end than believed is believed from now on, an
+        earlier one never. -> how much later, s."""
+        with self.lock:
+            a, ex = t + self.t0 - self._lag, self.expect
+            late = a + secs - ex.swing_until
+            if late <= EPS:
+                return 0.0
+            ex.swing_until = a + secs
+            ex._swing(a, a + secs)
+            return late
 
     def confirm(self, what: str, t: float, air: float | None = None) -> dict | None:
         """Perception saw what a key should give, at the run time `t` (a frame's): "takeoff" = the first air frame
