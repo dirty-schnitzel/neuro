@@ -174,4 +174,11 @@ The part it aimed at: gaps to the other side -8 %, with only a mob behind -19 %,
 | Line 1, seeds 1-40 | +1.4 % (+-1.7) | -3.2 % (+-6.2) | -2.4 % (+-7.1) | the same |
 | the Swamp, both sets, 80 pairs | +2.5 % (+-1.1) | -6.4 % (+-4.2) | -4.2 % (+-3.7) | the same |
 
-The parts it aimed at, on the new seeds: gaps with only a mob behind -27 %, with a hit in them -18 %, seconds a kill on raised floors -0.10 (+-0.05). It waits for the reviewer's word.
+The parts it aimed at, on the new seeds: gaps with only a mob behind -27 %, with a hit in them -18 %, seconds a kill on raised floors -0.10 (+-0.05).
+
+**The review (another Opus agent, code and numbers only), 2026-12-29: KEEP WITH A REPAIR, and one question for the user.** Off is the old behaviour in every branch (read, and three digests); no key down or up twice; the gain is the claimed cause (from the choice of a step to the attack key 1.18 -> 0.86 s, about 81 steps a hunt). It holds the first 40 pairs for too high: against all 320 base runs +2.1 % (+-0.8).
+- **Fault, to be mended before it is kept:** when the drawn step is walked and no shot is on offer, a "soonest end" one frame ahead is told on every look; a shot that then comes on offer is answered 33 ms after the decision (the ordinary reaction: 80 ms at least, about 190 in the median). 15-17 % of the foretold shots on the Swamp, 22 % on Line 1. A surprise must stay a surprise.
+- In the same repair: the drawn moments are moved by 3 ms only and may repeat, so that 39 spikes show over many hunts (80 % of the shots have a near twin in their hunt; the user's own 56 %): moved by the library's own amount, never the last one again. Small: `cancel` does not give `free_at` back after a potion; a log field; the header.
+- **More quick turns: a turn within 0.6 s of the last 5.5 -> 7.3 a minute on the Swamp (5.6 -> 7.2 on the new seeds), 6.6 -> 7.4 on Line 1; the user 4.5 (CF) and 3.7 (K3).** Too many before the change already. MV-4d allowed a tenth more at most. This one is asked of the user, with the repaired numbers.
+- The reference of 39: sound in its reason, weak as proof, since the bot draws from the same 39. All step ends together the bot is still slower than the user (0.21 against 0.12 s, median).
+The repair is made on its own branch `clear-r2`, then tested again: seeds 1-40, 541-580 (new) and Line 1.
