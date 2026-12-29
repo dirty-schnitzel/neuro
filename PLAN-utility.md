@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 22:10
-- **Now:** step 5c (the pet's food, by sight) BUILT on `pet-feed`, its tests and recordings met or accepted; `utility-build` merged into it (d5463081); left: the speed rows, the live feeding. 5b (the exit by default, only at the hunt's limit) waits to start. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
-- **Running:** 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: the word for its speed rows, then for the live feeding. 2. Start 5b (recommended). 3. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 4. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 5. The Delinquent Rudolph: a tracker session, or its hits apart. 6. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Updated:** 2026-12-29 22:30
+- **Now:** step 5b, now "Safety & exit" (approved 2026-12-29), is being built: 5b-1, then 5b-2. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the speed rows, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
+- **Waiting on the user:** 1. 5c: the word for its speed rows, then for the live feeding. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
-- **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching
-- **Next:** 5c's end and 5b (Opus, medium; worktree `exit-default` off `utility-build`; "Session prompts"); then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
+- **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
+- **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
 - **Touches other plans:** `docs/refinement.md` (the same brain code), PLAN-simulator (`tests/old_sim.py`, step 7), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a, 5 (reports: `docs/plans/utility/`)
 <!-- /status -->
@@ -20,7 +20,8 @@
 - **Step 5 is APPROVED (the user, 2026-12-24: "approved"), with these answers:** it runs after MV-2's first session, beside its second ("yes"); the limit belongs to one hunt (the next line); at the limit still for "5-30 secs", then the exit; Dark Sight only on maps with no safe place, "It's level 8, ok"; the two game facts are in `docs/game_rules.md` (B2, C4: "yes"); (a hunt that ends early exits too, after 20-40 s of siren: replaced 2026-12-28: the exit's line below). **CLOSED 2026-12-28**, its live rows met, its readings of B10 accepted ("yes"). Report: `docs/plans/utility/step-5.md`.
 - **The hunt's limit belongs to ONE hunt (the user, 2026-12-25): "the clock is a guard that a single hunt does not exceed the time, it should not be tracked across days or process open/close."** It replaces the answer of 2026-12-24 that the limit holds until the game is closed. Each hunt draws its own from 150-180 minutes at its start; the hunt over, however it ended, the limit is gone.
 - **Step 5's kills row, +5.8 % on Henesys Hunting Ground II against "within 5 %", is accepted (the user, 2026-12-25: "I accept the result").**
-- **The exit from the game is on by default, and ONLY at the hunt's time limit (the user, 2026-12-28: "yes but only when time limit (150+ mins) hits, no any hunt stoppage"; "I meant NOT any hunt stoppage if I press F8, no exit game").** Any other end - F8, potions gone, no stars, a death, a guard's stop - never exits: what it did before step 5. **Later, the user's to refine, not designed:** "I will refine the stop behavior later (e.g. go rest in a safe place on rope when potions are out)". It replaces the answer of 2026-12-24 ("yes after 20-40 secs"). Not built yet: step 5b.
+- **Step 5b is "Safety & exit" (the user, 2026-12-29, the text approved: "Yes but both steps will run via agents in manager session, the big tests and live go once after both").** An end that is not the user's, where the bot can still see and move: the alarm until the game is exited, a safe place, a wait of 2-10 minutes, the exit; where it cannot reach one, 10-30 s where it stands, then the exit. It replaces the answer of 2026-12-28 that only the time limit exits. **What stands of that one:** the limit's exit is on by default, with no alarm; F8, Stop, Abort and Exit never exit the game.
+- **At a Lie Detector the bot goes quickly to a safe place, and the user solves it (the user, 2026-12-29: "go quickly to a safe spot to solve it manually - not exit game before it's over. Preferably stop moving the bot i[f] the mouse is moved or clicked").** The bot never answers it and never exits the game for it.
 - **The pet is fed when it LOOKS sad: step 5c (the user, 2026-12-29, the evening: "the bot almost never runs for the whole duration", "it also would never know how hungry the pet is", "no choice but to look for the sad cat in perception").** It replaces the calculated clock approved a few hours before. The user's rule: sad under 30 until it is fed, shown only while it stands ("when it walks or jumps I think it uses the normal animations": confirmed on the recording). Always 3 foods ("always 3 they are cheap so waste is not important"). The measurements: "Step 5c".
 - **No cap on the wait for a hunt's first rest (the user, 2026-12-28: "no cap for now"):** at the real rate it comes after 7.6 minutes (p50), 19.7 (p90), 41 at most.
 - **The simulator's EXP and kills count as results in this plan too (the user, 2026-12-28: "yes", to lifting stop rule 9 except on maps with other players).** How the simulator is held against crowded maps is still to be decided (PLAN-simulator, home `sim-build`, "Decisions in force").
@@ -587,7 +588,7 @@ the reference you recast a median 6 s after the end (14 of 38 before it); the de
   at K4's end), else a `hop` place; the marks may be left for it. Hit there, or not reached: the next place, twice at most. Still for 5-30 s, then **the game is exited** (the user,
   2026-12-24: "Afk for a short while and exit game, I will record the key sequence to exit game later"); on a map with no place it exits at the limit's lull. The
   user's keyboard holds all of this back, a lost camera for 2 minutes at most. The exit is done when the game's window is gone; still there after two tries: the siren.
-  Enter goes only when "EXIT GAME" is the marked line. **Other ends never exit the game** (the user, 2026-12-28; "Decisions in force"): the alarm, and the game stays open.
+  Enter goes only when "EXIT GAME" is the marked line. **Other ends:** "Step 5b" (the user, 2026-12-29).
 - **The dial:** p x L, so L = 0 never rests. The limit holds at every L: it is a safety rule, not a habit.
 
 ### B11. The likeness dial
@@ -718,7 +719,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **3** | **Combat: where - REPLACED 2026-12-23 by PLAN-movement.md's MV-1 to MV-5** (home `movement-build`): MV-1 several floors live in both modes on the old mover, MV-2 the body model, links and prices, MV-3 the new mover, MV-4 shots on the way, holding the ground and the idle moves, MV-5 the two hard gates on Beeperz | PLAN-movement.md, "Steps"; this row's open-loop gate (the user's next node on >= 50 %) falls | its own |
 | **4** | **Loot - last, after step 7 (the user, 2026-12-23); drops held in PLAN-movement's place memory, a sweep = a `go`** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
 | **5** | **Rest and the hunt's time limit** (B10) - **CLOSED 2026-12-28** | `docs/plans/utility/step-5.md` | high |
-| **5b** | **The exit on by default, only at the hunt's limit** (the user, 2026-12-28): a small change of `runtime/exit_game.leave`, both hunt loops and the flag, on its own branch off `utility-build`; before a hunt is left to run to its limit | A test per line of its prompt, each seen failing first; the limit's and the exit's tests and the hunt loops' green; nothing live (the exit's keys do not change: seen 2026-12-26) | medium |
+| **5b** | **Safety & exit** (the user, 2026-12-29): 5b-1 the limit's exit by default, the safe place and the exit when potions or stars are out or a cast's cost is wrong, the Lie Detector's safe place; 5b-2 the card's rate, a jump key with no take-off, errors, a lost scene. Two agents of the manager's session, one after the other, branch `safety-exit` | "Step 5b" below; the big tests and the live hunt once, after both | high |
 | **5c** | **The pet's food, by sight** (the user, 2026-12-29): the client's `hungry` picture as one more sprite of the mob fit on the GPU, one look every 2 s; the Feed goal, 3 foods in a lull; the hotkey bar's count as the proof. Built on `pet-feed`; merged into `utility-build` before step 6 | "Step 5c" below | medium |
 | **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
 | **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
@@ -4329,6 +4330,36 @@ green, but for the 0.6 ms limit (0.611, four parts running) and the registry's 0
 "hidden" instead of "live" or the reverse for one or two looks (33-67 ms), 3 the same mobs under other numbers; none lost. Two stretches of 40 s: 47 tracks with and without it; 33 with and 34 without - the one more was a false
 dying Ligator which the fit without the cat had made of the cat's own pixels, for 75 looks.
 
+## Step 5b (written 2026-12-29 by the plan manager, the text approved by the user the same day): Safety & exit
+**Run as:** two agents (Opus, high) of the manager's session, 5b-1 then 5b-2, in `.claude/worktrees/safety-exit`, branch `safety-exit` off `utility-build`. Each runs the tests of its areas; **the whole suite, the simulator's runs and
+the live hunt go once, after both.**
+
+**THE SAFE END: an end that is not the user's, the bot able to see and to move.**
+1. The alarm starts and sounds until the game is exited (today's siren ends after 120 s: it must not).
+2. The bot goes to a safe place, as for the hunt's last rest (`Rest`, "THE LAST REST"), and hangs still, no key pressed. Hit there or not reached: another, twice at most, then the exit.
+3. After a wait drawn from 2-10 minutes the game is exited by the recorded keys (`runtime/exit_game.py`). The exit fails: the alarm goes on.
+4. Any key of the user's, a button of the dashboard: the alarm stops, the exit is called off, the game stays open, nothing is pressed until F7.
+**THE END ON THE SPOT: it can see but must not walk, or no safe place can be reached.** The same, but where it stands, and the wait is 10-30 s (mobs hit it there and nothing presses a potion).
+
+**5b-1:**
+- **The time limit:** as built in step 5 (safe place, 5-30 s, exit), now on by default, **no alarm**. `--limit MINUTES` counts as the limit; `--no-exit-game` turns every exit off (the alarm, the game stays open); `--exit-game` is still accepted.
+- **The safe end for:** no stars (`no_cast_stop` casts with no MP step); no HP potion left, at once when the last one is used, no more only under the critical line (a hunt begun with none: the critical line, as today); no MP potion left and MP for fewer
+  than about 10 casts; a cast's cost that is not the profile's. A count misread for a moment starts nothing.
+- **The Lie Detector:** the siren at once, as today, and the bot goes to the nearest safe place by the quickest way, no shot on purpose. **It stops at once, every key up and the keyboard the user's, when:** the mouse moves or is clicked (the second PC's own mouse:
+  only the cursor in the card's picture shows it), a key of the user's comes, the mini-game's window itself opens (the announcement before it lasts 5-10 s and more), it hangs still, or a few seconds are over. The user answers. The hunt is over as today, the game stays
+  open, no exit follows. Measured first, on the bank's `lie\` clips: is our place still known with the window over the picture; can the cursor be read. If the cursor cannot be read well, the other reasons do it, and that is said.
+
+**5b-2:**
+- **The card's rate outside its band, its pictures still fresh:** the safe end, if the simulator shows that the bot still climbs reliably at such a rate; else the end on the spot.
+- **A jump key with no take-off (L's stops), an error of the program or the tracker, the scene's position or our name tag lost for 2 minutes** (today the bot stands there and says nothing): the end on the spot. After an error nothing of the brain is used.
+- **The game window not seen:** 9 of 170 card hunts ended so. First why, from their logs; no change before that is read.
+**Unchanged:** F8, Stop, Abort, Exit: the game stays open. A death, the board's link lost, no picture from the card: every key up, the alarm.
+(How 170 card hunts ended: out of stars 4, no MP potion 2, a cast's cost 2, window not seen 9, link lost 2, rate 2, no take-off 6, an error 1, the limit 1; no death, no HP end.)
+
+**The gate.** Each agent: a test for each line above, seen failing on the code without it; the tests of the areas touched. **Once, after both:** the whole suite; `bot speed` and the brain's p50 beside `utility-build`'s, in turn; in the simulator hunts begun with few HP
+potions, few MP potions and few stars, and one with a low rate: each ends in a still hang or, after two places, in the exit, no death, nothing left down; a hunt with none of these ends the same to the last key as before. **Live, once** (the user watching, Beeperz): a hunt begun with few
+potions goes to its place, hangs, exits; the limit by `--limit 2`; a key of the user's calls the exit off. The Lie Detector's part is seen when one comes.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
@@ -4533,20 +4564,7 @@ shadow, checked against its kept-replay run on 20261126_200826_2#0; then brain/u
 fitted on that capture and graded on another (JenkinsJob2's or the reference's: run loot_policy.py on it first). The
 open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
-```text
-Utility brain, step 5b (the exit from the game on by default, only at the hunt's limit; Opus, medium). Make the worktree
-.claude/worktrees/exit-default, branch exit-default off origin/utility-build (python: the main folder's .venv); assets/scene and assets/look are not in git:
-link both to the main folder's with junctions, and take the junctions away before the worktree is ever deleted.
-Read PLAN-utility.md on utility-build: "Decisions in force" (the exit's line), B10 "The hunt's limit", the stop rules; then neuro/runtime/exit_game.py,
-card/hunt.py `_leave`, card/live.py's line about the exit, hunt_utility.py where `leave` is called, config.py `exit_game` and `exit_siren_s`, the flag in
-neuro/__main__.py. Tests first, each seen failing: (1) with no flag, a hunt that reaches its limit makes its last rest and exits the game by the
-recorded keys, in both loops; `--limit MINUTES` counts as the limit; (2) every other end - potions, stars, a death, a guard's stop, a Lie Detector, the user's
-own stop (F8) - presses nothing and does what it did with the exit off (the alarm); (3) `--no-exit-game` turns it off: the limit ends in the siren; `--exit-game` is
-still accepted. Then delete what nothing uses any more (the 20-40 s of siren before an exit, `exit_siren_s`) and make the module's texts, the program's
-lines and the help true. The keys, their gaps and the pictures do not change; what the bot does at the other ends is not redesigned here (the user will, later). Run tests/test_card_limit.py, test_game_exit.py, test_hunt_limit.py and the
-hunt loops' tests; no simulator, no live run. An end by an error alarms since pull request 5's review (992c745f): leave that as it is.
-Write the result into PLAN-utility.md under "Step 5b" on utility-build; commit and push; say that the branch is ready to be merged into utility-build.
-```
+**Step 5b has no prompt: two agents of the manager's session build it from "Step 5b" (the user, 2026-12-29).**
 ```text
 Utility brain, step 5c (the pet's food, by sight; Opus, medium). Pull request 5 is merged (ec73c278, 2026-12-29):
 utility-build holds the code it builds on and the plan's live text.
