@@ -1,0 +1,43 @@
+# Refinement: making the bot that works play better (a standing area, no plan)
+
+The user, 2026-12-29: "good work, let's transition you into a permanent area of the project for future refinement". It goes on where PLAN-movement.md ended: small changes to a bot that already plays, one at a time, each
+proven in the simulator, seen live by the user, kept or thrown away. A change too big for one round (a new goal, a new map kind, perception) becomes a plan of its own.
+
+**To start or go on:** a session on the current bot's branch (the last section says which) reads this file, then the last rounds of the log. The user brings what they saw live, an idea, or "find the next"; a wish is enough.
+
+## The loop, one change a round (the user's order of 2026-12-29, with what it taught)
+1. **Measure first, on stored hunts:** what is lost, in seconds a kill or in how it looks, bot against the user's own play. Half of the ideas ended here, at no cost.
+2. **Write the change and what it should bring into the log BEFORE it runs,** with the bar.
+3. **Build it behind a switch, off;** tests first; switched off, a hunt is the same to the last event.
+4. **Test:** 40 pairs on the Swamp, seeds 1-40, against the best version. EXP up: 40 pairs on seeds never used, and Line 1. A small effect (under 2 %) needs 160 new seeds, fixed beforehand and read once: 40 pairs show +-1.4 %, 160 +-0.7 %.
+5. **A reviewer agent sees the code and the numbers, no opinion,** before anything is kept. They found a real fault in every round that was kept but one.
+6. **Kept when** EXP on the new seeds is higher beyond chance, touches a kill are not higher beyond chance, Line 1 is not more than 2 % lower. A repair (no EXP hoped for): its own bar, written first. A near miss that brings the bot closer to the user's play is put to the user.
+7. **The user watches it live;** their word turns the switch on and merges it.
+
+**Asked of the user only:** a change that could look less human; one that wins EXP and costs touches; a merge; a live hunt. **What binds:** answers from the user's own times, never faster; the open loop of the shots 0.12 or less on K3, K4, N5; pauses 5.2 a minute at most; the brain's p50 0.6 ms; no map and no character by name in code; the wait under a rope's top stays. The new claw judges.
+
+## The tools (`tools/brain/`)
+| What | Command |
+|---|---|
+| hunts of a version, a frozen copy of a commit | `clear_runs.py run ARM 1-40 --side COMMIT --profile Beeperz [--map 10003061] [--tune part.switch=true ...]` |
+| two versions compared | `clear_runs.py pairs A B --profile Beeperz [--seeds 601-640]`: read its first line too, the hunts that STOPPED |
+| where the seconds go, bot against user | `clear_parts.py --bot HUNT --user CF K3` |
+| the 106 hunts for faults | `sim_forecast.py NAME --mode gate --procs 8` |
+| a floor's choice in a fast model (sign and rough order only) | `clear_floor_model.py` (branch `clear-r3`) |
+Two `run`s begun in the same second on a new commit get in each other's way: start the second 30 s later. At most 8 workers, one light process beside them, nothing beside a live hunt (a `ticks.jsonl` of any worktree being written) or a card recording.
+
+## What is open
+| Idea | What is known |
+|---|---|
+| Fewer quick turns (one within 0.6 s of the last) | the bot 5.5-5.9 a minute, the user 3.7-4.5; all turns 23.4 against 17.6; most have nothing to do with a step away |
+| A step back as a hop, turned in the air, as the user does in 23 of 62 | for looks; round 2's builder |
+| A hold that goes on while its mob lives | for looks; the cause is known, 0.15 % of the time |
+| Fewer moments with a mob too close for a shot | the bot gets into them three times as often; MV-4d's twelve changes brought little |
+| A jump key just before a landing on a slope | 7 in 4,465 jumps; PLAN-damage D-3 |
+| A held key's second cast after the arrow changed; the side kept on a rope; an arrow dropped in a knock-back | the cases the wrong-way shots' repair does not cover |
+| The user's own play with the new claw, 15 minutes recorded | would say how close the bot is; today only a reckoning, about 93 % |
+| For the character: Haste 10 / 20 | simulated +3.1 +-3.0 / +4.8 +-3.2 % EXP on the Swamp |
+Closed, with their numbers, not to be tried again as they were: the log's queue (leaving faster, the ropes, a floor's worth, one list of floors, staying until a floor is empty, the order of the mobs, a step away that leads to a shot).
+
+## Where it stands
+The log of every round: `docs/plans/movement/clear-loop.md`; a new round is added at its end. The bot: `movement-build` bd9ee3a6, 60,200 EXP an hour live over 50 minutes (2026-12-29; 55,800 before the loop).
