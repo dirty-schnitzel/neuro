@@ -3,9 +3,9 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 02:52
-- **Now:** MV-5, the smaller one, with the new gear: every run made, its report and the user's two recordings to come; the suite's ONE REAL FAILURE left (a `stuck`: "The clearing loop"); the clearing loop: nothing kept yet, round 1 missed the rule, round 2 being built
-- **Running:** MV-5's session ("Movement MV-5 final test") in `movement-build` since 2026-12-29 00:33; the clearing loop in `clear-build`, the manager with agents
+- **Updated:** 2026-12-29 02:56
+- **Now:** MV-5: REPORTED, no verdict yet: every readable row met but the suite's (one `stuck` run), two rows wait for the user's play (EXP, the clips), the range row gates nothing; the clearing loop: nothing kept yet, round 1 missed the rule, round 2 being built
+- **Running:** the clearing loop in `clear-build`, the manager with agents, since 2026-12-29 00:58; MV-5's session waits for the user's two recordings
 - **Waiting on the user:** 1. may 160 new seeds decide the loop's second test instead of 40? (advised: yes) 2. the loop judged with the new claw instead of Steel Titans? (advised: yes) 3. 15 minutes of their own play in the simulator, new gear 4. 10 minutes of their own live play recorded, new gear, for the clips 5. the fourteen clips, `...\movement-plan\mv3\clips\`
 - **Blocked by:** nothing
 - **Needs:** the PC shared (10 Python processes in all); nothing beside a live hunt or recording; the user for the points above
