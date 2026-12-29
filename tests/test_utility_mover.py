@@ -399,6 +399,31 @@ def test_from_a_rope_just_caught_the_leap_is_drawn_on_up_it_while_there_is_room(
     assert n <= 2, n
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_a_way_that_takes_over_on_the_climb_and_leaps_at_once_lets_the_up_key_go(seed):
+    """Another place is chosen on the climb (Combat: the old way is stopped, its keys are the next one's), and the height drawn for the leap off is the one we are at. The new
+    way had asked for no key and knew of none: up stayed down through the leap and the walk after it, and up takes any rope's foot and any portal we walk past."""
+    w = World(LONG, seed=seed).put(1, 380).rest(0.2).go(3, 480)
+    while not (w.b.mode == ROPE and w.b.y < 500 - 25 * seed and w.m.fly is None and "up" in w.motor.held()):
+        w.look()
+    assert w.m.leavable(w.s.t, w.s.place)
+    w.m.stop(Hands(w.motor))
+    w.go(1, 900)
+    k = next(q for q in w.ways.net.links if (q.kind, q.src, q.dst, q.side) == ("leap", -1, 1, 1))
+    leap, own = w.m._leap, w.m.takes.leap
+
+    def here(s, h, f, loose):
+        w.m.takes.leap = lambda what: (f.y - k.lo) / (k.hi - k.lo) if what == "share" else own(what)
+        leap(s, h, f, loose)
+    w.m._leap = here
+    held = []
+    while w.m.status == "run":
+        w.look()
+        if w.b.mode == STAND:
+            held.append("up" in w.motor.held())
+    assert went(w)[0] == ("leap", -1, 1) and w.m.status == "done" and w.log == [] and held and not any(held), held.count(True)
+
+
 def test_a_drop_that_took_the_rope_beside_it_is_over_at_once():
     """Pushed over a rope's top by a mob, down took the rope and not the floor: with no look in the air the move was "under way" for 1.5 s, and the climb hung
     about the height of its next leap, up and down (the simulator, Line 1)."""

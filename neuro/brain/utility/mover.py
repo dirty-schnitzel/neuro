@@ -1234,8 +1234,7 @@ class Mover:
         climbing = "down" if down else "up" if a.x < f.y - 2.0 or "up" in self.held else "down" if "down" in self.held else None
         if loose and abs(a.x - f.y) < 0.1 * climb and climbing:     # there before the picture is: we hang and wait for it, no hovering about the height
             return self._hold(h, ())
-        if climbing:
-            self._hold(h, (climbing,))
+        self._hold(h, (climbing,) if climbing else ())      # (none: a new way at its height already, the climb key of the way before it still down)
         if loose:
             return
         b = m.at(s, m.plan(h.planned(), s))
