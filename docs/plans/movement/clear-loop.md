@@ -72,6 +72,7 @@ evidence with its n, the part it should move, what binds against it. The order o
 | 20 | One list always: every unseen floor competes with the seen ones, the habit kept | "Which floor next" | in the model +1.2 +-0.8 % over round 1 on the Swamp, Line 1 the same | ROUND 3: NOT KEPT, EXP -0.2 +-1.4 %; touches a kill -5.5 +-4.7 % |
 | 21 | 20 with the best place AFTER the next one in the value | the same | +1.5 +-0.8 % over round 1, not told from 20 | CLOSED untried: 20 was not kept |
 | 22 | Fewer quick turns (the bot 5.7 a minute without round 2, 6.7 with it; the user 3.7-4.5) | the review of round 2, the manager | too many before the loop; "into a step", "out of a step" and turns with no step are most of them | for looks, not for EXP: a later round |
+| 23 | A mob too close for any shot: do as the user does | round 4's builder, the manager | the bot gets out of such a moment as fast as the user (simulated 0.96 s to the next star, the user 0.89; hit as often), but gets into one three times as often (3.1 against 0.8 a minute on the Swamp) | CLOSED for EXP; its two faults: ROUND 5 |
 
 By the same message, time with the new gear: shooting 35.6 %, walking up 25.3, travelling 19.3, ropes 14.6, else 3.4, waiting 1.8 (old gear 40 / 24 / 17 / 13 for the first four; the user, old gear, 48 / 26 / 15 / 8). Not checked by the manager. Scripts: `likeness_swamp\leads.py`, `dry.py`, `build.py`, `newgear.py`. Batch 2 (2026-12-29) took 7 and 8 back and made 6 smaller; its scripts: `refill.py`, `live3.py`, `mine2.py`, `mine3.py`, `haste.py`.
 
@@ -124,6 +125,10 @@ If ever mended for looks: ask one or two looks before the planned key-up, and fi
 - **The prize is small:** even with every mob known +3 to +4.5 % over the bot before the loop; round 1 has +3.2 of real ones.
 - One list always goes straight back more (+4.5 +-1.4 points; the user about 10 %, the bot 23-27) and is touched less (-0.035 +-0.016 a kill). The habit is needed: without it -5.7 %.
 - The agent had looked into the 160 pairs of round 1 before their end, by mistake; used for nothing, the manager's reading was at the end as written.
+
+**A mob too close for any shot** (round 4's builder, 2026-12-29, 2500508f on `clear-r4`, `tools/brain/clear_close*.py`; 238 moments of the user's over seven recordings, 12 hunts of the bot's): nothing large to win a moment. The user walks off in 26 % of them, the bot in about 80; the rest of theirs is hops, a walk through, a shot at once (16 of 36 hit anything): not worth copying.
+- The bot lives nearer to mobs than the user in every way it gets there: MV-4d's finding again; its twelve changes brought little, so it is not counted on. Live, new claw, it takes 0.40 s [0.15, 0.67] longer than the user (old claw); the simulator does not show that.
+- **Two faults:** (1) a step's promised place is judged with the mob where it stands now; it follows: at 104 of 187 places reached (Line 1 59 of 87) there was no shot, and those steps take 1.4 s instead of 0.8 (`combat.py:1269`). (2) It steps away from a mob whose shot it has just declined (`_steps`, `:1315`, does not ask `passing()`): 46 of 329 moments, 45 of 194 on Line 1.
 
 ## The rounds
 ### Round 1: the floor just left does not hide the others (written before it is run, 2026-12-29)
@@ -273,3 +278,7 @@ No second test, by the rule: the switch stays off. 40 pairs do not exclude the 1
 - **The text put right:** the touch price is only a quarter of the change. Four older recordings (M1, M2, M3, JJ2) were left out; they give 0.286 at today's price too. The user steps away far less in the newer ones: K1 + K3 0.040, the five graded 0.038, all eleven 0.081. The number is this character's play now, to be fitted again for another. The true one lies between about 0.03 and 0.10 by the definition of a step.
 - Found, not this change's: Line 1, seed 3 of `step4`, 848-942 s: 94 s to and fro on one floor with one cast; none of the other 239 Line 1 hunts has a stretch over 31 s. Being looked into with idea 19.
 **To the user, as written beforehand** (it just misses and brings the bot nearer to their play). For it: rounds 1 and 4 without round 2 (`s14`), 80 pairs, running.
+
+### Round 5: a step away leads to a shot (written before it is run, 2026-12-29)
+**The change, one, in two parts named together before any run:** the place a step promises is judged with the mobs walked on to our arrival, as a shot's landing is already; and no step from a mob whose shot was just declined.
+**It is a repair, not a hope for EXP:** at most about 1 % together, half of it likely, under what 40 pairs show. **Judged for harm and for looks,** by numbers fixed now: EXP on the Swamp and on Line 1 not more than 2 % lower (the mean), touches a kill not higher beyond chance, turns a minute not higher; and the thing itself: steps whose promised place has no shot down by a quarter at least. Met: it goes to the user as a repair, as rounds 2 and 4 do; EXP beyond chance: kept by the rule.
