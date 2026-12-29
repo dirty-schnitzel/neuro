@@ -72,7 +72,7 @@ evidence with its n, the part it should move, what binds against it. The order o
 | 20 | One list always: every unseen floor competes with the seen ones, the habit kept | "Which floor next" | in the model +1.2 +-0.8 % over round 1 on the Swamp, Line 1 the same | ROUND 3: NOT KEPT, EXP -0.2 +-1.4 %; touches a kill -5.5 +-4.7 % |
 | 21 | 20 with the best place AFTER the next one in the value | the same | +1.5 +-0.8 % over round 1, not told from 20 | CLOSED untried: 20 was not kept |
 | 22 | Fewer quick turns (the bot 5.7 a minute without round 2, 6.7 with it; the user 3.7-4.5) | the review of round 2, the manager | too many before the loop; "into a step", "out of a step" and turns with no step are most of them | for looks, not for EXP: a later round |
-| 23 | A mob too close for any shot: do as the user does | round 4's builder, the manager | the bot gets out of such a moment as fast as the user (simulated 0.96 s to the next star, the user 0.89; hit as often), but gets into one three times as often (3.1 against 0.8 a minute on the Swamp) | CLOSED for EXP; its two faults: ROUND 5 |
+| 23 | A mob too close for any shot: do as the user does | round 4's builder, the manager | the bot gets out of such a moment as fast as the user (simulated 0.96 s to the next star, the user 0.89; hit as often), but gets into one three times as often (3.1 against 0.8 a minute on the Swamp) | CLOSED for EXP; its two faults: ROUND 5, NOT KEPT: EXP +0.3 +-1.0 % |
 
 By the same message, time with the new gear: shooting 35.6 %, walking up 25.3, travelling 19.3, ropes 14.6, else 3.4, waiting 1.8 (old gear 40 / 24 / 17 / 13 for the first four; the user, old gear, 48 / 26 / 15 / 8). Not checked by the manager. Scripts: `likeness_swamp\leads.py`, `dry.py`, `build.py`, `newgear.py`. Batch 2 (2026-12-29) took 7 and 8 back and made 6 smaller; its scripts: `refill.py`, `live3.py`, `mine2.py`, `mine3.py`, `haste.py`.
 
@@ -292,4 +292,13 @@ Against the bot before the loop, seeds 1-40: 57,115 -> 60,834, +6.5 % (+-1.9), t
 **It should bring:** about 0.25 s a step to the next star, four steps a minute: EXP +0.5 to +1.5 % on the Swamp. **Tested** on top of rounds 1, 2 and 4: one reference and one arm from the same commit, new claw, the Swamp on 1-40, new seeds 681-720, Line 1 on 1-40.
 **Built** (b4a37b53 on `clear-r4`; `utility.step_true`, off; off is the old run over 996 s on both maps): the third part holds for the mob stepped from alone. Two hunts a map, no judgement: reached places without a shot 34 -> 19 % (the Swamp), 55 -> 2 % (Line 1); from a step to the next star 1.20 -> 0.91 and 1.40 -> 0.74 s; nothing answered sooner than one of the user's reactions (0.162 s at least).
 - *Does it turn back more than the user?* The share of walks away that end in a shot back: the user 55 % (the Swamp) and 78 (Line 1), the bot 74 -> 66 and 81 -> 78. As often a minute as before on the Swamp (1.6; the user 0.9). To watch: quick turns.
-**Tested** as arm `step5` against `step4`, new claw: the Swamp on 1-40 and 681-720 (new), Line 1 on 1-40. Running.
+**Tested** as arm `step5` against `step4`, new claw.
+
+| Round 5 on rounds 1, 2 and 4 | EXP | Touches a kill | Turns a minute | Quick turns a minute |
+|---|---|---|---|---|
+| the Swamp, seeds 1-40 | -0.04 % (+-1.6) | +0.6 % (+-5.3) | 23.69 -> 24.19 (+0.50 +-0.48) | 5.68 -> 6.01 (+0.34 +-0.23) |
+| the Swamp, new seeds 681-720 | +0.7 % (+-1.4), higher in 26 of 40 | -0.8 % (+-4.8) | 23.84 -> 24.04 (+0.20 +-0.80) | 5.77 -> 5.95 (+0.18 +-0.38) |
+| the Swamp, 80 pairs | +0.3 % (+-1.0) | -0.1 % (+-3.5) | +0.35 (+-0.46) | +0.26 (+-0.22) |
+| Line 1, seeds 1-40 | +1.1 % (+-1.8) | +1.2 % (+-5.1) | the same | 6.84 -> 7.04 (+0.20 +-0.40) |
+
+**ROUND 5 IS NOT KEPT, 2026-12-29 09:35:** no EXP beyond chance. As a repair its bar is met over the 80 pairs and just missed on the first 40 (turns); the quick turns, which were not in the bar, go up a little, a quarter of what round 4 took away. The manager's word, told to the user: it stays off. The shorter way to the next star does not show in the EXP.
