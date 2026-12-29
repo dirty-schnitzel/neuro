@@ -254,7 +254,8 @@ where.py's `choose` gets the live mobs in view that will outlive our stars in fl
 none. The answer is ONE option:
   approach               the place is on our own floor, chosen for a mob we see beyond the reach on that side: the approach above
   go to P                the way to it (mover.py): an intent a tick (`go_on` -> `Go`), its keys the way's own; in a swing its first
-                         walk key goes down `walk_on_s` before the body is free
+                         walk key goes down `walk_on_s` before the body is free. The walk key that was down is handed over with the body: ended,
+                         the way lets go of what it held, and of that key when it had asked for nothing yet (`loose`)
   linger                 no answer - no place is worth going to: the player's idle moves (idle.py) - legs along the floor, stands, a change to another marked
                          platform (a `go` like any, its place `Where.change`'s) -; what comes on offer meanwhile is answered after their delay;
                          worth the births believed on the place we stand on in one round
@@ -574,7 +575,7 @@ class Combat(Goal):
         self.pick = None                        # its last answer (None: stay)
         self.way = None                         # the way under way (mover.Mover) ...
         self.early = None                       # the way whose walk began in the last kill's swing: (its Pick, it)
-        self.loose = False                      # a way given up: its keys are still down
+        self.loose = False                      # a way ended, a shot refused: a key may be down that is nobody's
         self.idle = Idle(style, hz, self.likeness)      # what to do with nothing to shoot (idle.py)
         self.met: dict = {}                     # (a mob behind us, the side we were going; 0: only a backward shot) -> (when last on offer, is it shot at)
         self.moves: list = []                   # every move the ways of this run made (mover.Mover.moves' rows) ...
@@ -1880,7 +1881,7 @@ class Combat(Goal):
                 if self.way.status == "failed" and self.trip is not None:
                     self.where.give_up(self.trip["place"], s.t)
                 self._end_trip(s, "there" if self.way.status == "done" else f"given up: {self.way.reason}")
-                self.loose = bool(self.way.held)
+                self.loose = self.way.keys is None or bool(self.way.held)       # (None: it asked for nothing, and the key from before it is still down)
                 self.idle.arrived()
                 self.walk, self.way, self.asked = 0, None, (-INF, None)
                 if s.place == "stand" and s.seen and s.floor_y is not None and self.pick is not None and self.pick.tier == "seen":

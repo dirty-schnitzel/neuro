@@ -14,6 +14,7 @@ from neuro.brain.utility.where import Where
 from neuro.config import Config
 from neuro.runtime.hunt_utility import Door
 from neuro.track import facts as F
+from test_turn_sure import hands
 from test_utility import US, a_mob, off, on
 from test_utility_combat import COMBAT, KIND, Floor
 from test_utility_where import APART, STEPS, spawn, world
@@ -70,10 +71,13 @@ class Rig:
         self.acts = self.tiers.step(self.s)
         self.lines += self.c.lines
         self.c.lines = []
+        self.play()
+        return self.acts
+
+    def play(self):
         for a in self.gone():                                   # (the Door's part, the keys to nobody)
             KEYS.t = self.t
             a.way.step(a.s, KEYS)
-        return self.acts
 
     @property
     def names(self):
@@ -607,6 +611,47 @@ def test_a_way_given_up_lets_its_keys_go():
     r.w.choose = lambda *a, **kw: None
     r.tick(1, 60)
     assert r.c.way is None and [a.side for a in r.acts if isinstance(a, Walk)] == [0]
+
+
+class Played(Rig):
+    """... with the Door and the real Motor at the keys."""
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.hand = hands(0)
+        self.door = Door(self.hand.m, STYLE, self.hz)
+
+    def play(self):
+        self.hand.run(self.t)
+        self.door.do(self.acts, self.s)
+
+
+@pytest.mark.parametrize("before", ["our own walk", "the way before it", "standing"])
+def test_a_way_that_fails_on_its_first_look_leaves_no_walk_key_down(before):
+    """The walk key is handed over with the body: a way that found no way on its first look had pressed nothing and knew of no key, and we walked on, off the floor's end if need be, with a key nobody owned."""
+    r = Played()
+    if before == "the way before it":
+        for _ in range(3):
+            r.tick(1, 60, [(1, 3, 1000)])
+        assert r.c.way.side == 1 and r.c.walk == 0
+    elif before == "our own walk":
+        r.tick(1, 60)
+        r.c.walk = 1
+        r.door.do([Walk(1)], r.s)
+    want = set() if before == "standing" else {"right"}
+    assert r.hand.m.want == want
+    r.w.ways.to = lambda *a: (None, float("inf"))
+    r.c.asked, failed, ends = (-np.inf, None), 0, []
+    for k in range(60):
+        r.tick(1, 62 + k, [(2, 4, 1100)])
+        failed += any("given up: no way" in e for e in r.c.events)
+        r.c.events.clear()
+        ends += [a.side for a in r.acts if isinstance(a, Walk)]
+        if r.c.way is None and failed:
+            assert r.hand.m.want == set() and r.c.walk == 0      # on the very look that finds it failed, with no other way taken
+    r.hand.run(r.t + 0.5)
+    assert failed and r.c.way is None and r.does == {"linger"} and not r.hand.m.held()
+    assert set(ends) <= {0} and len(ends) <= failed and (before != "standing" or not r.hand.events)
 
 
 # ---- a mob behind us, the walk or the hop going the other way (PLAN-movement MV-4) ----------------------------------------
