@@ -33,13 +33,17 @@ THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which
     with no shot on offer, nor a place that just gave none - only our ground's places are candidates (`stay`).
     With nothing to go for, off the marks or on a rope: the nearest place of the area (tier "back").
     GIVEN UP: a place whose way was given up (`give_up`) is no candidate for `where_barren_s`, whatever the cause.
-THE GROUND JUST LEFT (config `where_just_left`, off; the style's `where.left`: `rounds`, `habit_s`): a mob seen only on a floor we have just shot empty would hide every
-    place out of view, and send us straight back to it. So the list is OPENED - (a) and (b) in one, a seen place by its seen mobs, any other by its belief, with the same V
-    and habit - when all of these hold: we stand; every place (a) names lies on a ground that is not ours and that we stood on less than `rounds` respawn rounds ago; none
-    of the mobs it is named for was ever hit by us. In an opened list, and nowhere else, a place on such a ground - seen or believed - weighs `habit_s` seconds of travel
-    more (it is negative). On a rope no list is opened.
+THE GROUND JUST LEFT (config `where_just_left`, off; the style's `where.left`: `rounds`, `habit_s`): a mob seen only on a floor we have just come from - shot empty, or
+    left with mobs on it, thrown off too: any ground stood on counts - would hide every place out of view, and send us straight back to it. So the
+    list is OPENED - (a) and (b) in one, a seen place by its seen mobs, any other by its belief, with the same V and habit - when all of these hold: we are on no rope;
+    every place (a) names lies on a ground that is not ours and that we stood on less than `rounds` respawn rounds ago; none of the mobs it is named for was ever hit
+    by us. In an opened list, and nowhere else, a place on such a ground - seen or believed - weighs `habit_s` seconds of travel more (it is negative). On a rope no list
+    is opened.
+    THE GROUND WE STOOD ON LAST is ours until we have stood on another: in the air it is not just left. (As we land the tracker still tells the next floor down as the
+    floor under us; thrown off, we have left it once we stand elsewhere.)
+    STAYING: on the marks, the place chosen out of an opened list for what is believed there is weighed against staying, as one of (b) is (STAYING); one with a mob in view is gone to.
     ON THE WAY: the grounds that counted as just left when a place was chosen out of an opened list for what is BELIEVED there go on counting so until we stand on its
-    ground, another place is chosen or its way is given up (`held`), on its rope too: else the mob behind us would turn us round the moment the rounds are over.
+    ground, another place is chosen - a leap's too - or its way is given up (`held`), on its rope too: else the mob behind us would turn us round the moment the rounds are over.
     THE PLACE KEPT for a mob the picture has lost is no exception: its ground is judged by where we have stood SINCE, not when it was chosen. Thrown off a ground with our
     goal on it, the mob remembered there opens the list as one in view would - else a mob would bind us more once it is out of sight -; the margin still speaks for the goal.
 THE VALUE: Gain = the EXP of the mobs counted (the registry's, replaced by the run's own EXP steps); Time = the way's seconds
@@ -60,7 +64,7 @@ STAYING (`linger`): worth the EXP of the births believed on the place we stand o
     place believed to hold something is gone to before it; on the marks it is weighed against going like any place.
 `rows` = the last choice's candidates, best first, for the log; `terms` = c, r, the clock, the goal. With the rule of the ground just left: `terms`' "opened" = None, or
 what opened the last choice's list ("seen on": the grounds the seen mobs are shot from, "left": all that counted as just left); each row of an opened list has its own tier
-and "left", the term's seconds; and a line says each time what an opened list sent us to.
+and "left", the term's seconds; and a line says so whenever an opened list changes the place we go to (not when it keeps it, nor when we stay).
 """
 import math
 from collections import deque
@@ -171,6 +175,7 @@ class Where:
         self.home_grounds = None if not area else {self.P.ground_of(n) for n in area} - {None}
         self.just_left = self.st.get("left") if self.cfg.where_just_left else None      # (the rule's two numbers; None: there is no such rule)
         self.stood: dict = {}               # ground -> when we last stood on it
+        self.last_on = None                 # the ground we stood on last
         self.struck: set = set()            # the mobs we have hit, while they are remembered
         self.held = frozenset()             # the grounds that counted as just left when the goal was chosen for what is believed there
         self.opened = None                  # what opened the last choice's list, for the log
@@ -281,7 +286,9 @@ class Where:
         if s.seen and s.place == "stand":
             k = P.ground_of(s.floor)
             if k is not None:
-                self.stood[k] = t
+                self.stood[k], self.last_on = t, k
+                if self.goal is not None and int(P.ground[self.goal]) == k:     # there: what held the list open is over
+                    self.held = frozenset()
         rect = s.view
         looks = rect is not None and t - self.view_t >= LOOKS_S
         if looks:
@@ -523,16 +530,16 @@ class Where:
         """The way to this place was given up, whatever the cause: it is no candidate for a while. (Asked for again at once it would be chosen again, and given
         up again, on every look.) No link is left out: the next way to it may take the same one."""
         self.gave_up[place] = t
+        if place == self.goal:
+            self.held = frozenset()
 
     def _just_left(self, t, here, seen, struck: bool) -> frozenset:
         """THE GROUND JUST LEFT (the module's text): the grounds that count so, when the seen places (`seen`: the mobs of each) open the list; else none."""
         if self.just_left is None or struck or self.L <= 0.0 or not seen.any():
             return frozenset()
-        held = self.held
-        if self.goal is None or self.goal in self.gave_up or int(self.P.ground[self.goal]) == here:
-            held = self.held = frozenset()
+        held = self.held if self.goal is not None else frozenset()
         left = held if here is None else held | {g for g, at in self.stood.items() if t - at < self.just_left["rounds"] * self.cfg.respawn_s}
-        left -= {here}                          # (here None: a rope, it opens nothing)
+        left -= {here, self.last_on}            # (here None: a rope, it opens nothing)
         return left if set(self.P.ground[seen > 0].tolist()) <= left else frozenset()
 
     def choose(self, s, mobs, cycle: float, delay: float, casts_of=None) -> Pick | None:
@@ -667,10 +674,17 @@ class Where:
             near = np.flatnonzero(u >= top - self.margin_u)
             if self.hz.jitter > 0 and len(near) > 1:
                 k = int(near[self.hz.rng.randrange(len(near))])
-        place = self.goal = int(cand[k])
         if left:
             name = lambda gs: [P.name(int(np.argmax(P.ground == g))).split(".")[0] for g in sorted(gs)]        # noqa: E731
             self.opened = {"seen on": name(set(P.ground[seen > 0].tolist())), "left": name(left)}
+            if seen[cand[k]] == 0 and self.home_grounds is not None and not rope and not away_from_home:    # (staying, as above)
+                g, length = self.linger(s)
+                if g - price * length > V.max():
+                    self._log(cand, tier, seen, believed, gain, way, clear, V, habit, u, less)
+                    self.goal = None
+                    return None
+        place = self.goal = int(cand[k])
+        if left:
             if place != was:
                 self.lines.append(f"where: mobs only on the ground just left ({', '.join(self.opened['seen on'])}): the places out of view count too -> "
                                   f"{P.name(place)}, {'seen' if seen[place] > 0 else 'believed'}")
@@ -734,7 +748,7 @@ class Where:
 
     def turned(self, p: Pick) -> None:
         """The leap for it is made: it is the place chosen."""
-        self.goal, self.goal_for, self.goal_x = p.place, set(self._leap_ids), p.x
+        self.goal, self.goal_for, self.goal_x, self.held = p.place, set(self._leap_ids), p.x, frozenset()
 
     def _as_good(self, s, p: int, i: int) -> float | None:
         """How far from the point p toward mob i a way may end as well: the shot by the band at every step of it (it reaches less far down and up the nearer

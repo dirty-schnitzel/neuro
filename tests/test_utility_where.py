@@ -781,9 +781,17 @@ def test_another_place_chosen_on_the_way_ends_what_held_the_list_open():
 
 def test_a_rope_opens_nothing():
     r = left_rig()
-    r.look(2.0, (-2, 1000.0), [ON_2], LEFT_VIEW, place="rope", y=500.0)
+    r.look(2.0, (1, 1000.0), [], LEFT_VIEW)
+    r.look(2.1, (-2, 1000.0), [ON_2], LEFT_VIEW, place="rope", y=500.0)
     r.choose()
     assert seen_tier_only(r)
+
+
+def test_a_ground_we_are_about_to_land_on_is_ours():
+    r = left_rig()
+    r.look(2.0, (1, 760.0), [], LEFT_VIEW)
+    r.look(2.1, (2, 380.0), [(1, KIND, 60.0, 380.0, 2)], LEFT_VIEW, place="air", y=340.0)
+    assert r.choose().own and seen_tier_only(r)
 
 
 def test_a_place_kept_for_a_mob_out_of_the_picture_counts_by_where_we_stood_since():
@@ -799,6 +807,63 @@ def test_a_place_kept_for_a_mob_out_of_the_picture_counts_by_where_we_stood_sinc
         r.look(1.6, (1, 760.0), [], cut)
         p = r.choose()
         assert (r.w.terms()["opened"] is None) == bool(hit) and p.node == (2 if hit else 3)
+
+
+def test_the_ground_we_land_on_is_not_just_left_while_the_tracker_names_the_floor_under_it():
+    """As we land the tracker still says "air" and tells the next floor down (the Swamp, seed 2 at 100.63 s): the mobs in view on our own floor opened the list."""
+    r = left_rig()
+    r.look(1.2, (1, 380.0), [ON_2], LEFT_VIEW, place="air", y=379.0)        # our feet at floor 2's height, last stood on 0.1 s ago
+    r.choose()
+    assert seen_tier_only(r)
+
+
+def test_thrown_off_a_floor_it_is_just_left_once_we_have_stood_on_another():
+    r = left_rig()
+    for i, y in enumerate((400.0, 450.0, 520.0, 590.0)):
+        r.look(1.2 + i / 10, (1, 760.0), [ON_2], LEFT_VIEW, place="air", y=y)
+        r.choose()
+        assert seen_tier_only(r), y
+    r.look(1.6, (1, 760.0), [ON_2], LEFT_VIEW)
+    assert r.choose().node == 3 and r.w.terms()["opened"] == {"seen on": ["2"], "left": ["2"]}
+    r.look(1.7, (1, 760.0), [ON_2], LEFT_VIEW, place="air", y=580.0)        # ... and stays so in a jump off that other one
+    assert r.choose().node == 3 and r.w.terms()["opened"] is not None
+
+
+@pytest.mark.parametrize("how", ["stood there, not asked", "a leap off a rope for another", "its way given up"])
+def test_what_held_the_list_open_is_over_with_the_way_it_was_held_for(how):
+    end = 1.1 + 5 * CFG.respawn_s
+    r = left_rig()
+    three = down(r, 2.0)
+    assert three.node == 3 and r.w.held
+    if how.startswith("stood"):
+        r.look(5.0, (3, 1000.0), [], LEFT_VIEW)
+    elif how.startswith("a leap"):
+        r.w.turned(dataclasses.replace(three, place=r.place(4, -1000.0), node=4, x=-1000.0))
+    else:
+        r.w.give_up(three.place, end - 7.0)                                 # (its bar is over before the look below)
+    r.look(end + 0.5, (1, 760.0), [ON_2], LEFT_VIEW)
+    r.choose()
+    assert seen_tier_only(r)
+
+
+def test_on_the_marks_a_believed_place_of_an_opened_list_is_weighed_against_staying():
+    def rig(there, here):
+        r = Rig(TWO_UP, [spawn(KIND, 850 + 80 * k, 380, 3) for k in range(there)] + [spawn(KIND, 720 + 10 * k, 600, 1) for k in range(here)], ropes=UP_ROPES,
+                rule=True, area=frozenset({1, 2, 3}), style=dataclasses.replace(STYLE, where={**STYLE.where, "left": {"habit_s": -0.85, "rounds": 5}}))
+        for i in range(12):
+            r.look(i / 10, (2, 200), [], LEFT_VIEW)
+        for i in range(10):
+            r.look(1.2 + i / 10, (1, 740.0), [], LEFT_VIEW)
+        r.w.clock.n += 50
+        r.w.rounds.append([60, 60])                                         # births come fast here
+        r.look(2.3, (1, 740.0), [ON_2], LEFT_VIEW)
+        return r, r.choose()
+    r, p = rig(4, 0)
+    assert p.node == 3 and p.tier == "believed"                             # nothing to stay for
+    r, p = rig(4, 12)
+    assert p is None and r.w.goal is None and r.w.terms()["opened"] is not None and r.w.rows
+    r, p = rig(0, 12)
+    assert p.node == 2 and p.tier == "seen"                                 # a mob in view is gone to before any staying, as ever
 
 
 def test_an_older_style_file_reads_as_no_rule_and_a_broken_one_is_named():
