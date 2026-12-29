@@ -127,7 +127,16 @@ Mobs at arrival +0.32, kills a visit +15 %, seconds a kill on raised floors 3.31
 - Not this change's: Line 1, seed 18, 86-117 s, the bot paces 170 px left and right for 30 s, 25 turns, no kill, the mover never reaching its place; stands of up to 15 s at a rope's top at x 252, likely the hidden name tag.
 **Repaired** (ff2ba8dd; 7 new test cases): the ground last stood on is never "just left"; the grounds held on the way are let go when we stand on the goal's ground, turn to another or give it up; staying is weighed on the marks; the header is true. Fault A on the two hunts that had it: 4 -> 0. Off, the run is still the base's to the last event.
 - It changes a little more than the faults: after a jump off a floor on purpose that floor stays ours until we land (the user's next floor named first in 12 of 19 on CF and 13 of 21 on K3, 13 and 14 before, 5 and 5 without the rule).
-Tested again as arm `left2`: the Swamp on 241-280 (new) and 1-40, Line 1 on 1-40. Running.
+Tested again as arm `left2` (computed by the manager from the rows; `pairs_r1b_*.txt`):
+
+| Repaired, against the base | EXP | Touches a kill | Kills an hour |
+|---|---|---|---|
+| **the Swamp, new seeds 241-280: the one that decides** | **+1.2 % (+-1.45), 24 of 40: NOT beyond chance** | +0.6 % (+-4.8) | +1.7 % (+-1.6) |
+| the Swamp, seeds 1-40 | +2.7 % (+-1.5) | -0.3 % (+-6.5) | +3.8 % (+-1.7) |
+| Line 1, seeds 1-40 | -0.4 % (+-1.3) | -2.4 % (+-3.4) | -0.4 % |
+
+**BY THE RULE IT IS NOT KEPT, 2026-12-29 02:50.** The best version stays the base. That the repair took the gain away is not shown: against the unrepaired version on the same seeds 1-40 -0.5 % (+-1.0). Both of its Swamp sets together: +1.9 % (+-1.0), but 1-40 had chosen the change.
+**A larger test, written down before it is run:** seeds 301-460, never used, 160 pairs, the Swamp, `left2` against the base, read ONCE, at its end; it shows about +-0.75 %. It is information until the user says that it may decide (asked 2026-12-29: 160 new seeds in place of 40 for the second test).
 
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
 **The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
