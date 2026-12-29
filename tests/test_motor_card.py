@@ -42,6 +42,7 @@ def test_with_no_lateness_the_motor_is_todays():
     names = []
     for name, run in cases():
         run.motor.lateness = 0.0
+        run.motor.cfg.turn_alone, run.motor.expect.step = False, 0.0            # (that Motor threw before its own turn was sure: tests/test_turn_sure.py)
         assert stream(run) == gold[name], name
         names.append(name)
     assert names == list(gold)

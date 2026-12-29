@@ -74,8 +74,8 @@ def test_a_clean_run_meets_every_row(clean, tmp_path):
     assert R["back_a_after"]["a_after_s"]["min"] >= 1 / 60 and R["back_a_after"]["stream"] == "the hook's"
     assert R["back_confirmed"]["takeoffs"] == [12, 12] and R["back_confirmed"]["casts"] == [12, 12]
     sides = R["back_side"]
-    assert len(sides) == 12 and [x["n"] for x in sides if x["asked"] != x["believed"]] == [6]      # (the 6th made-up chord lets the away key go 5 ms
-    #                                                                        after the attack key: both down, he throws that key's way and we know it - A5)
+    assert len(sides) == 12 and [x["n"] for x in sides if x["asked"] != x["believed"]] == []       # (until config Motor.turn_alone the 6th: a chord whose away key
+    #                                                                        came up 5 ms after the attack key - both down, he threw that key's way, A5 - is drawn anew now)
     assert [x["walking"] for x in sides] == ([False] * 3 + [True] * 3) * 2
     text = mg.md(res)
     assert "Every gated row is met" in text and "The part `back`: every gated row is met" in text

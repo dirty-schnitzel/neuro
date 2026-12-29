@@ -76,6 +76,10 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
               instances inside it, by their tempo as ever: early at a low mob close by, late at one on a platform
               above. The shot's distance is read at the span's middle, its depth is the median of the span's.
               One array operation for every jump-shot and side
+              NONE TOO EARLY FOR ITS OWN TURN (config Motor.turn_alone; motor.py, THE TURN BEFORE THE THROW): a throw flies the new way only when its arrow has been down alone for a step of the game.
+              The tap and the attack key are drawn apart, and the shortest tap - the player's own that begins 15 ms after the jump key, chosen because it hardly walks - was asked with an attack
+              key from 7 ms on. So with the switch on an offset before the chosen tap has turned us is none of that shot's, a backward shot's offsets are those of the instances that turn in
+              time, a tap that never can is left out, and of the moments at a step's end only those that turn us are drawn
       THE TURN TAP FITTED TO THE MOBS (`tap`, `hop_of`; PLAN-damage D3, its speed D-6): on the ground the tap pushes
               at the game's walk force from its down + `game.walk_start_s` while it is down (the walk drag slows us when
               it is up); at THE JUMP'S MOMENT (`game.kick_s` after the jump key) a tap still down adds `game.jump_kick` x
@@ -203,7 +207,8 @@ walk key that is down is let go first: never both walk keys down at a chord. A B
 its mob go first; the one away from it (walking away) is the gesture's own - it lets it go -, and after it no walk
 key is ours and we face its side (the Motor's planned keys: its side's key pressed in the air). The side we face is
 the Situation's: with the Motor, the side its PLANNED walk keys give (the keys sent lag a gesture just handed over by
-a tick or two).
+a tick or two). NOT SURE OF IT (the Situation's `unsure`; config Motor.turn_unsure): an arrow was alone for less than the game's step, so neither side is believed; a shot to either
+presses its arrow and is judged as one that turns, neither with the better habit. The turn mark holds: the arrow pressed again to the side it was pressed to is no second turn, the other side's is.
 
 WHAT WE SEE COMING (PLAN-movement MV-4f; `answers` in the style: the user's own, 0.02-0.6 s from the moment to the attack
 key). A shot whose moment is known before it comes is timed from that moment by one of the user's own answers (the Motor's
@@ -325,8 +330,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from ...motor.gestures import MIN_GAP
-from ...motor.library import MIN_SD
+from ...motor.gestures import MIN_GAP, MIN_SD, alone_of
 from . import value
 from .situation import OUT, band_depths, walk_on
 from .idle import Idle
@@ -384,6 +388,7 @@ class Tap(NamedTuple):
     x: float                        # where the jump takes off, how fast (px/s, toward the side turned to) and where it
     v: float                        # ends, at their middle
     end: float
+    least: float = 0.0              # the soonest attack key it has turned us for, s after the jump key (config Motor.turn_alone)
 
 
 @dataclass(eq=False)
@@ -511,6 +516,7 @@ class Combat(Goal):
         library (the player's gaps), or None."""
         self.style, self.st, self.cfg, self.hz, self.registry, self.hands = style, style.combat, cfg.utility, hz, registry, hands
         self.events_cfg = cfg.events
+        self.turn_s = cfg.motor.turn_step_s + cfg.motor.turn_wire_s if cfg.motor.turn_alone else 0.0         # how long a shot's own arrow is down alone before its throw (THE TURN BEFORE THE THROW; 0: not asked)
         self.likeness = style.likeness if likeness is None else likeness
         self.set_profile(profile)
         self.last: Play | None = None           # the last body gesture asked for
@@ -589,6 +595,7 @@ class Combat(Goal):
         if self.hands is not None and self.hands.pool("back_shot") is None:
             shots = tuple(x for x in shots if not x.back)       # hands that hold none cannot make it (the Motor refuses)
         self.shots = shots
+        self.sure = [q for q in (self.st.get("changes") or {}).get("step", ()) if self._turns(*q)] if self.turn_s else []
         self.hold_shot = next((x for x in self.shots if x.held), None)
         self.jumps = [x for x in self.shots if x.jump]
         self.in_place = next((x for x in self.jumps if not (x.moving or x.back)), None)
@@ -610,6 +617,8 @@ class Combat(Goal):
         library draws a gesture (motor/library.py): never the one used last, each time moved by a quarter of its spread among theirs, 3 ms at the least, mirrored back inside their range. One whose key was
         kept down lends a tap from another (for a shot that does not go on)."""
         v = self.st["changes"]["step"]
+        if self.turn_s:                         # (theirs that turn us before the throw)
+            v = self.sure or v
         if self.hz.jitter <= 0:
             change, whole, hold = v[len(v) // 2]
             return change, whole, hold or next(q[2] for q in v if q[2])
@@ -625,7 +634,13 @@ class Combat(Goal):
             x += r.gauss(0.0, sd)
             x = 2 * lo - x if x < lo else 2 * hi - x if x > hi else x           # (mirrored back inside: none piles up at an end)
             out.append(min(max(x, lo), hi))
+        if self.turn_s and self.sure and not self._turns(*out):         # (moved too near: another one)
+            return self._moment()
         return tuple(out)
+
+    def _turns(self, change: float, whole: float, hold: float | None) -> bool:
+        """Is the new walk key of a moment at a step's end down alone long enough before its attack key?"""
+        return min(whole, INF if hold is None else change + hold) - max(change, 0.0) >= self.turn_s
 
     def _draw_step(self) -> float:
         px = self.st["step_px"]
@@ -691,6 +706,11 @@ class Combat(Goal):
         if s.casts or (h is not None and (getattr(h, "refused", False) or getattr(h, "cancelled", False))):
             self.turned.clear()                 # THE TURN MARK: the first cast after the turn; a turn never made
             self.turn_play = None
+        p = self.last
+        if self.turn_s and p is not None and p.what == "jump_shot" and p.moving and getattr(p.handle, "refused", False):
+            self.last = None                    # a shot the Motor refused left no walk key down
+            if self.walk == p.side:
+                self.walk, self.loose = 0, True
         if s.hp is not None:
             fall, self.hp_was = 0 if self.hp_was is None else self.hp_was - s.hp, s.hp
             if fall > 0 and c.safe_time and fall not in self.buff_hp:
@@ -874,7 +894,7 @@ class Combat(Goal):
                             v = [self.gaps(f)["back_off" if back else "off"]]
                         else:
                             p = self.hands.pool(kind, f.swing_s, {"walk": walk, "after": after})
-                            v = [] if p is None else sorted(i["off"] for i in p.items if i.get("off", -1.0) >= least)
+                            v = [] if p is None else sorted(i["off"] for i in p.items if i.get("off", -1.0) >= least and not (back and self.turn_s and alone_of(i) < self.turn_s))
                         n = min(len(v), OFFS)
                         at[back, walk, after] = len(rows)
                         rows.append(([v[int((k + 0.5) * len(v) / n)] for k in range(n)], n, v[-1] if v else 0.0))
@@ -907,12 +927,14 @@ class Combat(Goal):
         key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), slide)
         sorts = self._taps.get(key)                         # [(its picks, its ups)], the larger sort first
         if sorts is None:
-            rows, kick = ([], []), f.kick_s or 0.0
+            rows, kick, most = ([], []), f.kick_s or 0.0, float(self._offsets(f)[4].max()) if self.turn_s else INF
             for lead, up in taps:
                 played = max(up, MIN_GAP - lead)            # (as the gesture plays it)
                 held = played > kick
                 if self.cfg.turn_sorts and held and up <= kick:
                     continue                                # (its recorded up names the other sort)
+                if lead + min(played, most) < self.turn_s:
+                    continue                                # (no throw of this jump would find us turned)
                 px, v0 = hop_of(slide, lead, played, f, cap)
                 rows[self.cfg.turn_sorts and not held].append((lead, px, v0, px + v0 * (f.air_s or 0.0), up))
             sorts = []
@@ -924,6 +946,8 @@ class Combat(Goal):
                     sorts.append(([v[round(k * (len(v) - 1) / max(n - 1, 1))] for k in range(n)], (min(ups), kick) if low else (kick, max(ups)), len(v)))
             sorts.sort(key=lambda q: -q[2])
             self._taps[key] = sorts
+        if not sorts:
+            return None
         land, pad = (self._ends(s, g)["stand"], self._pad) if near else (0.0, 0.0)
         hits = [[self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) if near else 0 for r in picks] for picks, *_ in sorts]
         k = min(range(len(sorts)), key=lambda k: min(hits[k]))
@@ -931,14 +955,14 @@ class Combat(Goal):
         a = b = hit.index(min(hit))
         while b + 1 < len(hit) and hit[b + 1] == hit[a]:
             b += 1
-        _, px, v0, end, _ = picks[(a + b) // 2]
+        mid, px, v0, end, _ = picks[(a + b) // 2]
         whole = a == 0 and b == len(hit) - 1
         lead = (picks[a][0], picks[b][0])
         if len(sorts) > 1 and not (whole and all(h == hit[a] for v in hits for h in v)):
             lead += ups                                     # (only this sort will do)
         elif whole:
             lead = None
-        return Tap(lead, s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end)
+        return Tap(lead, s.x_cast + s.turn * px, v0, s.x_cast + s.turn * end, self.turn_s - mid if self.turn_s else 0.0)
 
     def _slide(self, s, side: int, g: dict) -> float:
         """Our speed toward `side` when a walk key for it goes down, px/s (<= 0): a walk key AWAY from it that is down is let go first, and the new one goes
@@ -1019,6 +1043,8 @@ class Combat(Goal):
         if s.change is not None:                # (a chord whose jump key would come before our walk's end or its own walk key: not at this moment)
             late = q > min(s.change[1], s.change[1] - s.change[0]) - JUMP_AFTER
             depth[np.broadcast_to((late & np.array([r[1] == s.turn and not r[0].back for r in rows])[:, None])[:, None, :], depth.shape)] = OUT
+        if tap is not None and tap.least > 0:   # (THE TURN BEFORE THE THROW: too early for that tap)
+            depth[np.broadcast_to(((q < tap.least) & np.array([r[1] == s.turn and not (r[0].back or r[0].moving) for r in rows])[:, None])[:, None, :], depth.shape)] = OUT
         if s.lip_line is not None:              # THE LIP (situation.py): a later key lifts the hand over the edge
             depth[s.lip(near[None, :, None], x[:, None, :], (s.floor_y - rise[pool])[:, None, :], depth >= 0)] = OUT
         least = np.maximum(n * c.off_share, 1)[:, None] - 1e-6
@@ -1033,6 +1059,8 @@ class Combat(Goal):
         first, last = use.argmax(axis=1), use.shape[1] - 1 - use[:, ::-1].argmax(axis=1)
         mid = (use.cumsum(axis=1) > half[:, None]).argmax(axis=1)
         lo = np.where(first == 0, c.off_min_s, q[r, first])
+        if tap is not None and tap.least > 0:
+            lo = np.maximum(lo, [tap.least if rows[a][1] == s.turn and not (rows[a][0].back or rows[a][0].moving) else 0.0 for a in r.tolist()])
         hi = np.where(last == n[r] - 1, most[pool[r]], q[r, last])
         deeps = np.sort(np.where(use, line, np.inf), axis=1)[i, half]
         mx = s.mob_x[near][k]
@@ -1103,9 +1131,11 @@ class Combat(Goal):
         """A mob's centre is in the punch zone - the facts', with no margin, to the side we face - and we are not in a jump of ours: a punch is a cast from the
         ground. (In the air by no jump of ours: the throw of the very mob that stood on us, often seen only then; a landing seen late.)"""
         f = s.f
-        if not len(s.level) or not s.facing or not f.punch_px or s.place == "air" and s.t < s.air_until:
+        if not len(s.level) or not (s.facing or s.unsure) or not f.punch_px or s.place == "air" and s.t < s.air_until:
             return False
-        d = (s.mob_x[s.level] - s.x) * s.facing
+        d = (s.mob_x[s.level] - s.x) * (s.facing or 1)
+        if not s.facing:                        # (not sure of our side: on either)
+            return bool((np.abs(d) <= f.punch_px).any())
         return bool(((d >= -(f.punch_back_px or 0.0)) & (d <= f.punch_px)).any())
 
     def _punches(self, s, side: int, x0: float | None = None) -> bool:
@@ -1128,9 +1158,29 @@ class Combat(Goal):
     def _shots(self, s, prev: str, hold_side: int, hit: int | None = None) -> list:
         """The shot options now. `prev`: the habit's first key (g: a ground shot's swing runs); `hit`: a mob index
         counted as one cast further (the look ahead of `_plant`)."""
-        f, st = s.f, self.st
         if not self._near(s).any():             # (nobody near enough for any shot: the usual look on empty marks)
             return []
+        if s.unsure:                            # (NOT SURE OF OUR SIDE: to either it is a shot that turns; on the side of the last arrow the turn mark says nothing, it is no turn back)
+            out = [o for side in (-1, 1) for o in self._shots_to(s.turned_from(side), (side,), prev, hold_side, hit, side != s.unsure)]
+        else:
+            out = self._shots_to(s, (-1, 1), prev, hold_side, hit)
+        if hit is None and out:
+            out = self._behind(s, out)
+        # THE SIDE FIRST, THEN THE KIND: within a side the most usual kind carries the side's habit whole
+        for side in (-1, 1):
+            mine = [o for o in out if o.data["side"] == side]
+            top = max((o.data["kind_habit"] for o in mine), default=0.0)
+            for o in mine:
+                o.habit = o.data["side_habit"] * o.data["kind_habit"] / top if top > 0 else 0.0
+        top = max((o.habit for o in out), default=0.0)
+        if top > 0:
+            for o in out:
+                o.habit /= top
+        return out
+
+    def _shots_to(self, s, sides: tuple, prev: str, hold_side: int, hit: int | None, marked: bool = True) -> list:
+        """The shots to `sides`, their habits not yet put together. `marked`: the turn mark holds."""
+        f, st = s.f, self.st
         R, hop, rho = f.reach, f.hop_px or 0.0, s.rho
         g = self._hand(s)
         mov = "m" if s.moving else "s"
@@ -1143,7 +1193,7 @@ class Combat(Goal):
         tap = self.tap(s, near)
         aims = self.aims(s, tap)
         out = []
-        for side in (-1, 1):
+        for side in sides:
             turn = bool(s.facing) and side != s.facing
             side_habit = 1.0 if not s.facing else (1.0 - st["keep"] if turn else st["keep"])
             punches = None                      # would a cast from the ground to this side punch (asked once)
@@ -1170,7 +1220,7 @@ class Combat(Goal):
                 if shot.held:
                     if hold_side != side:
                         continue
-                elif turn and mid in self.turned:
+                elif turn and marked and mid in self.turned:
                     continue
                 elif self.approach is not None and self.approach[0] == mid and d - half > self.approach[1] * R:
                     continue                    # walking up to it: not yet at the distance drawn for this approach
@@ -1224,18 +1274,6 @@ class Combat(Goal):
                                  "x": float(xs), "x_end": float(end), "off": (aim.lo, aim.hi) if aim is not None and self.hands is not None else None,
                                  "lead": tap.lead if turns and tap is not None else None, "gap": gap})
                 out.append(o)
-        if hit is None and out:
-            out = self._behind(s, out)
-        # THE SIDE FIRST, THEN THE KIND: within a side the most usual kind carries the side's habit whole
-        for side in (-1, 1):
-            mine = [o for o in out if o.data["side"] == side]
-            top = max((o.data["kind_habit"] for o in mine), default=0.0)
-            for o in mine:
-                o.habit = o.data["side_habit"] * o.data["kind_habit"] / top if top > 0 else 0.0
-        top = max((o.habit for o in out), default=0.0)
-        if top > 0:
-            for o in out:
-                o.habit /= top
         return out
 
     def _behind(self, s, out: list) -> list:

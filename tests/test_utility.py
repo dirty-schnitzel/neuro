@@ -791,3 +791,15 @@ def test_the_facts_of_ours_are_read_again_the_moment_one_changes_and_not_before(
     assert b is not a and b.walk_speed == a.walk_speed + 20.0
     other = F.base(Config())
     assert OurFacts.of(other) is not b and OurFacts.of(reg) is b
+
+
+def test_the_brain_loads_nothing_of_the_hands_but_the_names_of_gestures():
+    """What a film of the simulator loads by it (tests/test_sim_film.py, which needs assets/look): no Motor, no library, no key path."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = "import sys, neuro.brain.utility.combat, neuro.brain.utility.mover, neuro.brain.utility.where, neuro.brain.utility; print(*sys.modules)"
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
+    assert r.returncode == 0, r.stderr
+    bad = ("neuro.keyboard", "neuro.leonardo", "neuro.forward", "neuro.motor", "neuro.runtime", "neuro.dash", "serial", "keyboard", "torch")
+    assert {x for x in r.stdout.split() if any(x == k or x.startswith(k + ".") for k in bad)} <= {"neuro.motor", "neuro.motor.gestures"}

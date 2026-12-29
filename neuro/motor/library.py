@@ -41,8 +41,9 @@ from statistics import NormalDist
 
 import numpy as np
 
+from .gestures import MIN_SD, alone_of
+
 MIN_POOL = 30                   # E7: a kind with under 30 instances at a tier takes the next tier's too
-MIN_SD = 0.003                  # s: the least a time is moved by (the recordings sit on a 7.5 ms grid)
 SAME = 0.00015                  # s: two gaps this close are "the same to 0.1 ms"
 # a kind's times (moved by the smoothing); the holds its speed score is made of and its tempo's family
 TIMES = {"jump_shot": ("off", "jh", "ah", "gap", "lead", "tgap", "wup"), "jump": ("jh", "gap", "lead", "tgap", "wup"),
@@ -109,7 +110,7 @@ class Pool:
     def inside(self, within: dict) -> list:
         """The instances whose times lie in the spans {time: (lo, hi)}, quickest first (no speed score: as recorded)."""
         return [k for k in (self.order or range(len(self.items)))
-                if all(lo - 1e-9 <= self.items[k].get(f, math.inf) <= hi + 1e-9 for f, (lo, hi) in within.items())]
+                if all(lo - 1e-9 <= (alone_of(self.items[k]) if f == "alone" else self.items[k].get(f, math.inf)) <= hi + 1e-9 for f, (lo, hi) in within.items())]
 
 
 class Library:
@@ -182,7 +183,7 @@ class Library:
         if ok:
             return ok, within
         self.spans["nobody"] += 1
-        return None, None
+        return ([], within) if "alone" in within else (None, None)              # (none that turns us in time: no draw at all)
 
     def draw(self, kind: str, swing: float | None = None, prefer: dict | None = None, has: tuple = (),
              n: int | None = None, within: dict | None = None) -> dict | None:
@@ -195,6 +196,8 @@ class Library:
         if kind in ("loot", "buff"):
             return self._burst(p, n)
         ok, within = self._among(p, within)
+        if ok == []:
+            return None
         if not self.humanize:
             return dict(p.items[p.at(0.0, False, ok) if p.order else ok[len(ok) // 2] if ok else len(p.items) // 2])
         if p.order:

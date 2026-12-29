@@ -32,6 +32,7 @@ import cv2
 import numpy as np
 
 from ..config import Config
+from ..facing import step_of
 from . import hud
 from .facts import FrameFacts
 from .selfpos import find_self
@@ -189,6 +190,7 @@ class Perceiver:
             self.mob_tracker = MobTracker(kit.graph, kinds(kit.mobs, kit.fitter.poses, self.registry), t)
             self.evidence = Gpu(kit.fitter, kit.fitter.cfg.tol)
             self.us = Us(kit.graph, t)
+            self.us.faces.step = step_of(cfg)
             self.players = Players(kit.graph, t, npcs=kit.graph.npcs)
             from ..track.spawns import Spawns           # spawn points as tracked things (step 3b): after the mobs
             self.spawns = Spawns(kit.graph, self.mob_tracker.kinds, t)
@@ -600,6 +602,7 @@ class Perceiver:
             self.ours = (SelfMeasure(self.registry, prof, skills, log=self._fact_line),
                          Events(prof, skills, self.kit_mobs, self.registry.get("us.stance_ms"), self.cfg.events,
                                 hits=Hits(self.registry, self.cfg.events), facts=self.registry))
+            self.ours[1].faces.step = step_of(self.cfg)
             self.buffs = Buffs(self.registry, prof, skills)     # the buffs running -> the character's facts (M1b)
         from ..track.graph import PLACES
         measure, evs = self.ours

@@ -172,7 +172,7 @@ class Brain:
         self.roles = G.roles_of(prof)
         self.role_of = {k: r for r, k in self.roles.items()}
         self.motor = Motor(self._send, lambda: True, hz, cfg.humanize, clock=lambda: self.now, style=self.lib, roles=self.roles, facts=reg, period=1.0 / o.fps,
-                           attack_holds=w.sheet.holds)
+                           attack_holds=w.sheet.holds, mcfg=cfg.motor)
         self.motor.keys.repeat = None           # (Windows' own repeat of a held key: nothing here listens for it)
         self.style = styles.load(o.style)
         self.brain = Utility(cfg, reg, prof, self.style, hz, w.settings.map, self.graph, o.likeness, area=self.marks, hands=self.lib)

@@ -755,6 +755,11 @@ class Motor:
                                     # is pressed this long after it at the least - in the swing the game loses it
     turn_step_s: float = 0.03       # A GAME RULE (docs/game_rules.md A5): a walk key turns us at the game's next 30 ms step, so a throw goes the new way for certain only when its key
                                     # comes this long after it (measured: 292 of 293): an answer's gesture (motor.py, AN ANSWER) that has them nearer is drawn again
+    turn_wire_s: float = 0.008      # ... and what the path to the game can take off it: the board hands its keys on every 8 ms (docs/arduino.md), so two of them can come up to 8 ms nearer than they were sent
+    turn_alone: bool = True         # THE SWITCH, ON since 2026-12-29, a repair (motor.py, THE TURN BEFORE THE THROW): no shot of any kind that has to turn us is thrown before its side's walk key has been down alone for
+                                    # `turn_step_s` + `turn_wire_s`; the brain offers no shot at an offset too early for its own turn (combat.py, THE ATTACK KEY TIMED IN THE JUMP). Off: only an answer's
+    turn_unsure: bool = True        # THE SWITCH, ON since 2026-12-29, a repair (neuro/facing.py, NOT SURE): a walk key alone for less than `turn_step_s` leaves the side we face not sure, and the next shot presses its arrow. Off:
+                                    # it turns us at once
     back_after_s: float = 1 / 60    # A GAME RULE (docs/game_rules.md A4, measured 2026-12-12): the backward jump-shot's
                                     # turning key one game frame or more after the jump key-down, or the take-off sees
                                     # both direction keys and the hop can go nowhere. The cut (tools/brain/style_fit.py)
