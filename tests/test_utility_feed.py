@@ -241,6 +241,42 @@ def test_a_pause_in_the_middle_goes_on_with_what_is_left():
     assert p.left == 17 and len(p.taps) == 3
 
 
+@pytest.mark.parametrize("press", [1, 2, 3])
+@pytest.mark.parametrize("after", [0.0, 0.03, 0.2, 0.39, 0.6])
+def test_a_brain_started_afresh_gives_no_food_twice(press, after):
+    """The count falls 0.4 s after the key: a restart in between must not forget the food on its way."""
+    p = Play().run(1).sad()
+    while len(p.taps) < press:
+        p.tick()
+    p.run(after)
+    p.goal.reset()
+    p.run(30)
+    assert p.left == 17 and len(p.taps) == 3 and any("fed 3" in x for x in p.says)
+
+
+def test_a_restart_with_the_key_never_down_asks_again():
+    """The Motor let go of everything before the food's key went out: the food is still owed."""
+    p = Play().run(1).sad()
+    while len(p.taps) < 2:
+        p.tick()
+    p.downs, p.due = [], []                                            # the second press never reached the game
+    p.goal.reset()
+    p.run(30)
+    assert p.left == 17 and len(p.taps) == 4
+
+
+def test_the_pet_taken_out_of_the_file_in_the_middle_ends_the_feeding_and_put_back_it_looks_again():
+    p = Play().run(1).sad()
+    while len(p.taps) < 1:
+        p.tick()
+    p.goal.set_profile(fed_character(pet=None))
+    p.run(30)
+    assert len(p.taps) == 1 and p.goal.look_from is None
+    p.goal.set_profile(p.prof)
+    assert p.goal.look_from <= p.t
+    assert len(p.sad().run(30).taps) == 4
+
+
 @pytest.mark.parametrize("prof", [fed_character(pet=None), fed_character(pet=False), fed_character(food=False)], ids=["no [pet]", "no name", "no food key"])
 def test_without_a_named_pet_or_a_food_key_there_is_no_goal(prof):
     b = Utility(Config(), registry(prof), prof, combat_style(), off(), 1, None)
@@ -272,6 +308,16 @@ def test_the_motor_presses_the_foods_key_as_a_potions():
     assert not r.m.play(G.Tap("pet")).refused
     r.run(2.0)
     assert len(r.downs(FOOD)) == 1 and r.m.held() == set()
+
+
+def test_the_foods_key_comes_up_when_the_motor_lets_go_of_everything():
+    r = Rig(roles=G.roles_of(fed_character()))
+    h = r.m.play(G.Tap("pet"))
+    r.run(h.first + 0.005)
+    assert r.m.held() == {FOOD}
+    r.m.release_all()
+    r.run(2.0)
+    assert r.m.held() == set() and len(r.downs(FOOD)) == len(r.ups(FOOD)) == 1
 
 
 def test_a_food_eaten_is_no_potion_the_pet_drank():

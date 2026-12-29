@@ -48,12 +48,18 @@ class Feed(Goal):
         self.pet = profile.pet.name if on else None
         if not on:
             self._end()
-            self.look_from = None
+            self.look_from = self.was = None
         elif self.look_from is None and not self.told_out:
             self.look_from = -math.inf
 
     def reset(self) -> None:
-        """After a pause: no press is waited for (what is eaten stays eaten)."""
+        """The brain starts afresh (a pause, the Motor let go of every key): a press on its way may have reached the game or not - its fall has its full time
+        before the next press; what is eaten stays eaten."""
+        if self.asked_t is not None:
+            self.at = max(self.at, (self.asked_t if self.down_t is None else self.down_t) + self.cfg.pet_step_s)
+        self._no_press()
+
+    def _no_press(self) -> None:
         self.key = self.asked_t = self.down_t = self.tap = None
 
     def saw(self, t: float) -> None:
@@ -72,7 +78,7 @@ class Feed(Goal):
         if fell and self.sad:
             self.eaten += fell
             self.tries = 0
-            self.reset()
+            self._no_press()
             self.at = s.t + self.hz.between(*self.cfg.pet_gap_s)
         if self.sad and (self.eaten >= self.cfg.pet_foods or self.eaten and not left):
             self.events.append(f"{self.pet} is fed {self.eaten} foods, {left} left; looked at again in {self.cfg.pet_sleep_s / 60:.0f} min")
@@ -99,7 +105,7 @@ class Feed(Goal):
             return
         self.tries += 1
         why = "its key never went down" if self.down_t is None else "the count does not fall"
-        self.reset()
+        self._no_press()
         self.at = s.t + self.hz.between(*self.cfg.pet_gap_s)
         if self.tries >= self.cfg.pet_tries:
             self.events.append(f"PET FOOD: after {self.tries} presses the count does not fall (the last: {why}): given up, {self.eaten} eaten; {self.pet} is looked at again in "
