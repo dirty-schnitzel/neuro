@@ -11,6 +11,7 @@ import ctypes
 import json
 import pickle
 import sys
+from collections import Counter
 from pathlib import Path
 
 ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40)
@@ -43,7 +44,8 @@ def take(sit, option, acts):
     plain(sit, option, acts)
     now = r.player.now
     if d["do"] in ("step", "cross"):
-        steps.append({"t": now, "do": d["do"], "side": d["side"], "px": d.get("px"), "x": sit.x})
+        steps.append({"t": now, "do": d["do"], "side": d["side"], "px": d.get("px"), "x": sit.x, "shot": any(o.data["do"] == "shot" for o in c.opts), "gap": next((max(0.0, abs(float(sit.mob_x[j]) - sit.x_cast) - float(sit.mob_half[j])) for j in range(len(sit.mob_id)) if int(sit.mob_id[j]) == d["target"]), None),
+                      "beside": sorted({o.data["do"] for o in c.opts} - {"step", "cross", "shot"})})
     for p in acts[n:]:
         if type(p).__name__ == "Play" and d["do"] == "shot":
             shots.append({"t": now, "p": p, "name": option.name, "x": d["x"], "end": d["x_end"], "side": d["side"], "target": d["target"], "jump": d["shot"].jump})
@@ -99,6 +101,12 @@ for name, some in (("all", rows), ("foretold", [x for x in rows if x["anchor"] =
 W = sorted((d, 1 if role == "right" else -1) for role in ("left", "right") for d, _ in press.get(role, []))
 turns = [t for (_, was), (t, side) in zip(W, W[1:]) if side != was]
 print(f"  turns {len(turns)}, one within 0.6 s of the last {sum(b - a < 0.6 for a, b in zip(turns, turns[1:]))}")
+print("  a minute: " + ", ".join(f"{w} {n / (r.seconds / 60):.2f}" for w, n in (("turns", len(turns)), ("quick turns", sum(b - a < 0.6 for a, b in zip(turns, turns[1:]))))))
+for w, on in (("a shot on offer", True), ("no shot on offer", False)):              # (every step chosen, whatever came after it)
+    v = [x for x in steps if x["do"] == "step" and x["shot"] is on]
+    g = np.histogram([x["gap"] for x in v if x["gap"] is not None], (0, 30, 60, 100, 151))[0]
+    print(f"  steps away with {w}: {len(v)} = {len(v) / (r.seconds / 60):.2f} a minute; the mob 0-30 / 30-60 / 60-100 / 100-150 px off {' / '.join(map(str, g))}; beside them on offer {dict(Counter(' + '.join(x['beside']) or 'nothing else' for x in v))}; "
+          f"jumps over a mob {sum(x['do'] == 'cross' and x['shot'] is on for x in steps)}")
 if a.list:
     for x in rows:
         print("   ", " ".join(f"{k} {v:.3f}" if isinstance(v, float) else f"{k} {v}" for k, v in x.items()))
