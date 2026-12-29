@@ -199,6 +199,33 @@ def test_a_lost_scene_camera_stops_the_presses_until_it_is_found(tmp_path, monke
     assert not [k for k in _keys(out) if k["down"] and k["t"] > t_lost + 0.05]
 
 
+@pytest.mark.parametrize("camera", ["seen", "lost"])
+def test_a_look_over_a_second_late_presses_the_walk_key_again(tmp_path, monkeypatch, hunting, camera):
+    """The program hangs 1.2 s while we walk at a mob: the Motor lets go of every key at its next tick. The brain sends a walk key only when its wish changes:
+    believing it still down, it never pressed it again and we stood for good. With the scene camera lost on the late look too: one start afresh, when it is found, not two."""
+    from test_utility import a_mob
+    from neuro.brain.utility import Utility
+    resets, real = [], Utility.reset
+    monkeypatch.setattr(Utility, "reset", lambda self: resets.append(1) or real(self))
+
+    class Hangs(Sight):
+        def observe(self, frame, t, cursor=None, keys=None):
+            until = time.perf_counter() + (1.2 if self.n == 80 else 0.0)
+            while time.perf_counter() < until:
+                pass
+            return super().observe(frame, t, cursor, keys)
+    monkeypatch.setattr(hunt_utility, "Perceiver", Hangs)
+    monkeypatch.setattr(Sight, "mobs", (a_mob(4, 900.5, 50.0, node=1),))
+    monkeypatch.setattr(Sight, "lost", staticmethod(lambda n: camera == "lost" and 82 <= n < 90))   # (look 82: the first after the hang)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=3.0)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and "ticks after a gap over 1 s: 1" in log, log
+    walk = [(k["down"], k["t"]) for k in _keys(out) if k["key"] == "right"]
+    assert [d for d, _ in walk] == [True, False, True, False], walk     # down, let go of at the late tick, down again, the end
+    assert walk[2][1] - walk[1][1] < 0.5 and walk[3][1] > 2.8, walk
+    assert len(resets) == 1 and log.count("the brain starts afresh") == 1
+
+
 def test_the_tracker_stopping_stops_the_hunt(tmp_path, monkeypatch, hunting):
     monkeypatch.setattr(Sight, "dead_at", 20)
     code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0)

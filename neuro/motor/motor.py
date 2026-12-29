@@ -19,7 +19,8 @@ the hold ended.)
 
 `tick(t)`, once a tick, `t` = the frame's time on the run's clock:
 - THE DEAD-MAN's first link: when the last tick was over `deadman_s` ago, everything is released first (the loop
-  hung; behind the board its own dead-man has let go already).
+  hung; behind the board its own dead-man has let go already). Counted in `hung`: whoever believes a key of ours still
+  down has to look there (the utility brain's hunt: runtime/hunt_utility.py).
 - the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up.
 - THE HEARTBEAT of the board (`link.beat()`, at most every `beat_s`): while the Motor has keys to send the link's
   own free-running heartbeat is off (`link.own_beat`), so a hunt loop that hangs stops feeding the board, which
