@@ -190,6 +190,25 @@ def test_with_the_exit_off_the_brains_own_stop_is_as_it_was(tmp_path, monkeypatc
     assert m.names == [] and horn == [] and h.status == "STOPPED: a test: the potions are gone"
 
 
+@pytest.mark.parametrize("end, user, sounds", [("the limit", False, 1), ("the limit", True, 0), ("own", False, 1)])
+def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch, short, end, user, sounds):
+    """The limit's end made no sound and the game is still open: the alarm, unless a key of the user's came. The brain's own stop has sounded its alarm."""
+    on, beeps = planned(monkeypatch), []
+
+    def leave(was_planned, cfg, hz, ways, say):
+        ways.stopped = user
+        raise RuntimeError("a test")
+    monkeypatch.setattr(exit_game, "leave", leave)
+
+    def act(c, k):
+        if end == "own" and k == 20:
+            c.hunts[-1].body.brain.step = lambda *a, **kw: ([], "a test: the potions are gone")
+        on["on"] = end != "own" and k >= 20
+    _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), beeps=lambda: beeps.append(1), seconds=0.5,
+                       tweak=lambda cfg: setattr(cfg.utility, "exit_game", True))
+    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and len(beeps) == sounds
+
+
 # ---- one hunt's limit ------------------------------------------------------------------------------------------------------------------------
 class Goal:
     """The Rest goal's stand-in: it is told the limit, and at it the hunt is over (the goal's own way there: tests/test_utility_rest.py)."""

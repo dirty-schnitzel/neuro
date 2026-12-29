@@ -15,7 +15,8 @@ but for LEAST of what it gives (the HP that comes back by itself, a repaint), a 
 WHAT IT GIVES is no constant: the registry's (`item.<key>.gives`, handed in) or, when larger, THE LARGEST RISE THE RUN HAS SEEN - a rise is never
 larger than the potion gives, so every one clearly smaller than another hid a hit, whatever the potion is. The damage said is then the least it can
 have been, until a potion with no hit beside it has come (minutes); whenever the largest grows, the rises that said nothing are judged again: a hit
-can be said late. Without a pet that drinks HP `drunk` is None, and the rule is the one above."""
+can be said late. Without a pet that drinks HP `drunk` is None, and the rule is the one above. The character's file can change that during a hunt: from then on
+no more is drunk, and what was drunk before still counts for the hits beside it until they are judged; put back, the pet's potion gives what it gave."""
 MERGE_S, MISREAD_S, BUFF_S, POTION_S = 0.25, 0.5, 1.5, 0.3
 DRINK_S = 0.6                   # the HP's step and the count's lie this near each other at most (seen: 0 to 0.25 s, once 0.53)
 LEAST = 0.1
@@ -145,7 +146,7 @@ class HitWatch:
         if drunk is not None and self.pet is None:
             self.pet = Drinks()
         if self.pet is not None:
-            for at, before, lost, least in self.pet.update(t, None if self.last is None else self.last[1], hp, hp_max, drunk):
+            for at, before, lost, least in self.pet.update(t, None if self.last is None else self.last[1], hp, hp_max, drunk or ()):
                 paid = self._paid(at, at)
                 if paid is not None and lost - paid > least * (paid > 0):
                     self.n += 1

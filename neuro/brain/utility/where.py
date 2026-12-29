@@ -7,7 +7,11 @@ WHAT THE BOT MAY KNOW: the picture, and what the run remembers of it (`observe`,
     known       every live mob's last sighting: its kind, x, y and floor, when. A walker's x is trusted `where_walk_s` (3 s), its
                 ground for good: after that it is spread evenly over its ground's places out of view that were not looked at since.
                 Forgotten when it is seen dying, or its place - after those seconds every place of its ground, together or
-                one after another - has been in the picture `where_look_s` without it. A FLYING KIND HAS NO GROUND: it is placed
+                one after another - has been in the picture `where_look_s` without it.
+                With config `where_forget_old` also when not seen for `where_rounds` rounds: a ground wider than the picture, or with
+                a place always covered, may never be looked at whole, and one mob lost and seen again under new ids would be
+                remembered once for each. Rounds of `respawn_s`, not THE CLOCK's: it waits while nothing dies, ids break all the
+                same. A FLYING KIND HAS NO GROUND: it is placed
                 by its x and y - which places can shoot it - and left nowhere (its ids break: nothing rests on them).
     away        a place goes OUT of view when none of its points was in the picture for `where_gone_s`, and is BACK when
                 `where_back_share` of them have been for `where_look_s`, or we have stood on it that long (a window over it: no
@@ -378,6 +382,7 @@ class Where:
                 gone_now = t - self.full_t[m.place] >= c.where_look_s
             else:                                       # anywhere on its ground: each place of it looked at since
                 gone_now = (self.looked[list(self.P.of_ground(int(self.P.ground[m.place])))] >= m.t + c.where_look_s).all()
+                gone_now = gone_now or c.where_forget_old and t - m.t > c.where_rounds * c.respawn_s
             if gone_now:
                 del self.known[mid]
 

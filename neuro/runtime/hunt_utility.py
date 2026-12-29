@@ -16,8 +16,8 @@ shapes on the picture (neuro/dash/draw.py), timings.parts.draw what making them 
 dashboard's own cost.
 THE HUNT'S LIMIT AND THE ENDS NOBODY IS THERE FOR (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt does not go on for too long (the user,
 2026-12-25): drawn from config `limit_min` at its start, counted from there on the run's clock (the user's keyboard and the pauses inside it count), handed to
-the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`), or the scene camera lost for `limit_camera_s` at the limit: the hunt ends as
-planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
+the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`: so it says too when our name tag stays hidden at the limit), or the scene
+camera lost for `limit_camera_s` at the limit: the hunt ends as planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
 THE EVENTS ARE LINES OF THE LOG: one a cast with its result and a potion's step (the brain's own words), the active
 goal's changes, a hit on us (runtime/hits.py: said half a second after it, once it is sure; with a pet that drinks HP the ones
 its potion hides too, and those end a rest: `Rest.struck`), every re-read of the
@@ -30,8 +30,12 @@ no style file, an `--area` node the map does not have.
 
 OUTSIDE THE BRAIN, as in every hunt (runtime/hunt_v2.py): the Lie Detector -> keys up, siren, stop; the game not
 focused, its window moved or not 1366x768 -> keys up, pause; the scene camera not found -> every key released and no
-brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); the
-tracker stopped by an error -> stop. THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm.
+brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); a look
+more than config Motor `deadman_s` late -> the Motor has released every key at its tick, and the brain, which believes
+its walk key still down and would stand there, starts afresh (`Motor.hung`); so it does when the key clock's guard let go
+of the keys between two looks and sees nothing wrong any more (`Motor.dropped`); the tracker stopped by an error -> stop.
+THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm. An error in the loop -> the same; after a stop that has
+sounded, after F8, Stop, Abort or Exit (`until`) it is a line in the log alone.
 
 THE DOOR (`Door`): door.py.
 
@@ -147,6 +151,7 @@ class HuntBody:
         self.status, self.frames_n = "ok", 0                # keys no record holds yet
         self.speed = []                                     # (tick ms, perceiver parts) per tick
         self.lost_t, self.lost_n, self.n_lost = 0.0, 0, 0   # the scene camera: lost since (s), ticks so far, pauses
+        self.hung = self.dropped = 0                        # the Motor's late ticks, its guard's losses the brain has been told of
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
         self.corner = None                                  # () -> the picture's top right corner as brightness (the card's; None: of
         #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
@@ -219,8 +224,15 @@ class HuntBody:
         else:
             if self.lost_n:
                 say(f"scene camera found again after {t - self.lost_t:.2f} s ({self.lost_n} ticks) -> resumed")
+            if motor.hung > self.hung:       # the Motor let go of every key at this look's tick (or at one without the camera)
+                say(f"a look over {cfg.motor.deadman_s:g} s late -> keys released, the brain starts afresh")
+            dropped = motor.dropped          # (once: the clock's thread counts)
+            if dropped > self.dropped:
+                motor.release_all()          # (what was pressed since, for a wish the brain is about to forget)
+                say("the guard let go of the keys between two looks -> the brain starts afresh")
+            if self.lost_n or motor.hung > self.hung or dropped > self.dropped:
                 brain.reset()
-                self.lost_n = 0
+                self.lost_n, self.hung, self.dropped = 0, motor.hung, dropped
             if perceiver.profile_watch.profile is not self.prof:     # the character's file was edited
                 prof = self.prof = perceiver.profile_watch.profile
                 brain.set_profile(prof)
@@ -452,6 +464,7 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                     link.phase("hunting", False)
                     say("resumed")
                     brain.reset()
+                    body.dropped = motor.dropped     # (the guard may have seen the focus go before this loop did)
                     time.sleep(hz.vary(1.0))
         else:
             if reason != "time":
@@ -462,6 +475,10 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     except Exception as e:                       # noqa: BLE001 - report anything, keys are released below
         body.status = f"aborted: {type(e).__name__}: {e}"
         rec.log.write(traceback.format_exc())
+        motor.release_all()
+        if body.end_kind in (None, "planned") and until() is None:       # (the limit's end has made no sound)
+            link.phase("siren", True)
+            alarm()
     finally:
         motor.release_all()
         motor.stop()

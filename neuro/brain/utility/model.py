@@ -6,6 +6,8 @@
     m.lag             the seconds from a key of ours to its effect in the picture
 
 THE KEYS are the walk, up, down and jump keys by role; a cast the keys began (Situation.casts) and a buff's own action pin the body.
+A PAUSE (`reset`) let go of them all, on looks we did not see: a key still down in our log comes up at our last look. Its real key-up is always later than that look and
+earlier than the next press, so told late it changes nothing.
 THE DELAY is the run's own: the median of its last level jumps (body.Delay) from the registry's start value; before the first no flag counts.
 HIDDEN: our tag not seen for up to config `hidden_s` with no change of HP, the model's place is ours (`at`); then nobody knows it.
 `acts` False (`--body-logs`): the model only logs - `at` is the picture's place and the start delay, a hidden tag is no place, no flag is acted on.
@@ -87,7 +89,9 @@ class Model:
                 self.value = round(self.delay.value, 4)
 
     def reset(self) -> None:
-        """After a pause: nothing is known of where we are; what the run has measured stays."""
+        """After a pause: nothing is known of where we are, no key of ours is down; what the run has measured stays."""
+        for k in self.log.at(self.follow.t):
+            self.log.key(self.follow.t, k, False)
         self.follow.copies, self.follow.hidden, self.follow.over = [], None, 0
         self.follow.old.clear()
         self.looks.clear()

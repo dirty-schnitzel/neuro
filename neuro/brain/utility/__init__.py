@@ -36,7 +36,7 @@ from .tiers import Tiers
 from .where import Where
 
 # the changes of the clearing loop (docs/plans/movement/clear-loop.md): the log's start names the ones that are on
-LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held", "turn_alone", "turn_unsure")
+LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held", "turn_alone", "turn_unsure", "walk_on_joined", "where_forget_old")
 
 
 class Utility:
@@ -87,7 +87,8 @@ class Utility:
             self.rest.set_profile(profile)
 
     def reset(self) -> None:
-        """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
+        """After a pause (the focus lost, the user's keyboard, the scene camera found again, a look over a second late, the guard's loss between two looks): nothing is waited for, and no key of
+        ours is down - the Motor let go of them all with no step of ours."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
         for g in (self.combat, self.buff, self.rest):
@@ -95,6 +96,7 @@ class Utility:
                 g.reset()
         if self.combat is not None and self.combat.where is not None:
             self.combat.where.model.reset()
+        self.look.body.reset()
         self.t = None
 
     def lines(self) -> list:

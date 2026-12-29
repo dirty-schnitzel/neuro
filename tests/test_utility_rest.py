@@ -73,7 +73,7 @@ class Rig:
                  "place": "stand" if rope is None else "rope", "node": node, "from_node": floor, "vx": 0.0, "vy": 0.0, "hp": [hp, 510], "mp": [400, 414],
                  "exp": exp, "slots": {i.key: {"kind": "item", "id": 1, "amount": pots} for i in self.b.look.profile.items}, **us}
             ms = [a_mob(i, x=float(mx), node=f, kind=KIND, y=float(GROUND if f == 1 else UP)) for i, f, mx in mobs]
-            ks = [{"t": self.t - 0.01, "key": k, "down": True} for k in keys]
+            ks = [k if isinstance(k, dict) else {"t": self.t - 0.01, "key": k, "down": True} for k in keys]
             self.acts, self.stop = self.b.step(self.t, u, ms, ks, [], until, self.expect, ALL)
             self.keys += [(round(self.t, 2), a) for a in self.acts]
             self.log += self.b.events() + self.b.lines()
@@ -479,6 +479,31 @@ def test_a_pause_counts_nowhere():
     assert w.r.state == "way" and w.asked[-1] is not way and w.asked[-1].pos == way.pos      # its keys are up: asked again
 
 
+@pytest.mark.parametrize("told", [False, True])
+def test_an_attack_key_down_at_a_pause_is_not_believed_held_after_it(told):
+    """Every key comes up on looks with no brain step (the user's keyboard, a lost camera), or is `told` after the pause with its own, earlier time (the lost
+    focus). Believed down still, the key threw at every swing's end: casts nobody made, none with an MP step - "out of stars", the hunt stopped."""
+    r = Rig().tick(n=5)
+    f = r.b.situation.f
+    assert f.holds
+    r.tick(keys=[f.attack_key])
+    assert len(r.b.situation.casts) == 1
+    up = {"t": r.t + 0.03, "key": f.attack_key, "down": False}
+    r.b.reset()
+    casts = []
+    for k in range(60):
+        r.tick(dt=0.05 if k else 5.0, keys=[up] if told and not k else ())
+        casts += r.b.situation.casts
+        assert r.stop is None, (r.stop, casts)
+    assert casts == [] and not r.b.situation.held
+    r.tick(keys=[f.attack_key])                                         # the next press is a cast like any other
+    assert len(r.b.situation.casts) == 1
+    r.b.reset()                                                         # a look or two without the camera: the swing goes on, and a key-down in it throws nothing
+    r.tick(n=2)
+    r.tick(keys=[f.attack_key])
+    assert r.b.situation.casts == () and r.b.situation.held == {f.attack_key}
+
+
 # ---- never ------------------------------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("kw", [{"L": 0.0}, {"rest": False}])
 def test_at_nought_of_the_dial_or_switched_off_it_never_rests_and_the_limit_still_holds(kw):
@@ -575,6 +600,47 @@ def test_the_users_keyboard_holds_the_limit_back():
     r.b.reset()                                                         # the user plays: no brain step
     r.tick(mobs=[(1, 1, 700)], dt=400.0)
     assert r.r.last and r.b.planned is None and not r.r.late
+
+
+def test_at_the_limit_with_our_tag_hidden_for_good_the_hunt_ends_two_minutes_later():
+    """Nothing is chosen while nobody knows where we are: the bot stood in the game until somebody came."""
+    for looks in (0, 200, 4060):                                        # never seen; hidden long before the limit; hidden two seconds before it
+        r = Rig()
+        r.r.limit_at(205.0)
+        r.tick(mobs=[(1, 1, 700)], n=max(looks, 1), seen=looks > 0)
+        hold = 205.0 + Config().utility.limit_camera_s
+        r.tick(seen=False, n=int((hold - 1.0 - r.t) / 0.05))
+        assert r.r.last and r.b.planned is None and not r.asked, looks
+        r.tick(seen=False, n=40)
+        assert r.b.planned and "name tag" in r.b.planned and r.stop is None, looks
+
+
+def test_the_tag_seen_once_begins_the_two_minutes_anew_and_a_pause_counts_nowhere():
+    hold = Config().utility.limit_camera_s
+    r = Rig()
+    r.r.limit_at(0.0)
+    r.tick(mobs=[(1, 1, 700)])
+    r.tick(seen=False, dt=0.5, n=int(2 * (hold - 5)))
+    r.tick(mobs=[(1, 1, 700)])
+    r.tick(seen=False, dt=0.5, n=int(2 * (hold - 5)))
+    assert r.b.planned is None
+    r.b.reset()                                                         # the user plays, the tag still hidden after it
+    r.tick(seen=False, dt=400.0)
+    r.tick(seen=False, dt=0.5, n=8)
+    assert r.b.planned is None
+    r.tick(seen=False, dt=0.5, n=4)
+    assert r.b.planned
+
+
+def test_our_tag_lost_in_the_air_on_the_way_to_the_last_rest_does_not_hold_the_hunt_for_good():
+    r = Rig()
+    r.r.limit_at(0.0)
+    r.go()
+    r.asked[-1].free = False                                            # "in the air" is only where we were last seen: the way cannot be left
+    r.tick(seen=False, place="air", y=560.0, dt=0.5, n=int(2 * (Config().utility.limit_camera_s - 1)))
+    assert r.r.state == "way" and r.b.planned is None
+    r.tick(seen=False, place="air", y=560.0, dt=0.5, n=4)
+    assert r.b.planned and not r.r.active
 
 
 # ---- the way: the mover's (brain/utility/mover.py), to a height on a rope, still, no key down --------------------------------------------------------------

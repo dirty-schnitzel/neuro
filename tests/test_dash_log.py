@@ -217,14 +217,15 @@ def test_a_hit_is_a_fall_still_there_half_a_second_later():
     assert _watch(T, [500] * 118 + [470] * 2) == [(T[118], 500, 470)]   # the run ended before it could come back
 
 
-def _pet(steps, drinks, seconds, buffs=(), top=1254, known=None, cost=None):
+def _pet(steps, drinks, seconds, buffs=(), top=1254, known=None, cost=None, out_at=(0, 0)):
     """The hits said of a run whose HP reads `steps` [(from when, HP)] and whose pet's potion slot falls by n at `drinks` [(t, n)];
-    `cost`: what the buff pressed at `buffs` costs in HP (None: not known)."""
+    `cost`: what the buff pressed at `buffs` costs in HP (None: not known); `out_at`: from when to when the character's file names no pet (nobody reads the count)."""
     w, out, b, d = HitWatch(lambda key: cost), [], list(buffs), list(drinks)
     for k in range(round(seconds * 30)):
         t = k / 30
         hp = [h for a, h in steps if a <= t][-1]
         now, d = [("Meat", n, known) for a, n in d if a <= t], [x for x in d if x[0] > t]
+        now = None if out_at[0] <= t < out_at[1] else now
         out += w.update(t, hp, buff_downs=[(x, "b") for x in b if x <= t], drunk=now, hp_max=top)
         b = [x for x in b if x > t]
     return [(round(h["t"], 1), h["before"], h["after"], h["hidden"]) for h in out + w.finish()]
@@ -275,6 +276,18 @@ def test_what_the_pet_drank_is_a_count_that_fell_with_no_key_of_ours():
 def test_a_hit_healed_at_once_by_the_pet_is_no_misread():
     assert _pet([(0, 900), (1.0, 780), (1.2, 940)], [(1.3, 1)], 4) == [(1.0, 900, 780, False)]
     assert _pet([(0, 900), (1.0, 780), (1.2, 900)], [], 4) == []                        # (nobody drank: a misread, as ever)
+
+
+def test_the_pet_taken_out_of_the_characters_file_in_a_hunt_and_put_in_again():
+    """The file is read again while hunting. What the pet drank before the edit still counts for the hits beside it; without it a rise says nothing, and a fall is a hit as ever."""
+    seen = [(1.0, 900, 780, False), (4.0, 940, 820, False)]
+    hid = [(7.0, 980, 860, True)]
+    assert _pet([(0, 900), (1.0, 780), (1.2, 940)], [(1.3, 1)], 4, out_at=(1.35, 9)) == [(1.0, 900, 780, False)]     # healed at once, not judged yet at the edit
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(6.8, 1)], 9, out_at=(6.9, 9)) == seen + hid         # the count read, its rise still to come
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, out_at=(7.05, 9)) == seen              # the rise read, its count not: nobody is known to have drunk
+    assert _pet(CLEAN + [(7.0, 1020), (8.0, 900)], CLEAN_AT, 9, out_at=(5.5, 9)) == seen + [(8.0, 1020, 900, False)]
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, out_at=(5.5, 6.5)) == seen + hid       # put back: what its potion gives is still known
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, out_at=(0, 3)) == seen + hid           # put in during the hunt
 
 
 def test_a_buff_excuses_its_own_hp_cost_and_no_hit_beside_it():

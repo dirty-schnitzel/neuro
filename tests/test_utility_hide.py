@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from neuro import profile
-from neuro.brain.utility.tiers import Tap
+from neuro.brain.utility.tiers import Go, Tap
 from neuro.config import Config
 from neuro.motor import gestures as G
 from neuro.perception import icons
@@ -212,6 +212,28 @@ def test_the_limit_coming_while_it_is_cast_makes_this_rest_the_last_one():
     r.r.limit_at(r.t)
     cast(r)
     assert r.r.last and r.r.state == "still" and r.r.length <= 30.0 and len(r.asked) == 1
+
+
+@pytest.mark.parametrize("mp", [400, COST - 1])                          # (no MP step and no icon ever; too little MP for a press)
+@pytest.mark.parametrize("ropes", [ROPES, ROPES[:1]])
+def test_a_cast_that_never_takes_leaves_the_last_rest_another_place_and_then_the_hunt_is_over(ropes, mp):
+    """Given up like any rest it was asked for again on the same rope every 80 s: past its limit the hunt never ended."""
+    r = Dark(ropes=ropes)
+    r.mp = mp
+    r.r.limit_at(0.0)
+    for _ in range(int(120 / 0.05)):
+        if r.b.planned is not None:
+            break
+        if not r.r.active:
+            r.tick(x=700.0, mp=[r.mp, 414])
+            continue
+        r.asked[-1].status, r.y, at = "done", r.asked[-1].pos, r.r.places[r.r.at].node
+        r.look()
+        if not r.r.active and r.b.planned is None:                      # it hangs there still: Combat takes us off the rope
+            r.tick(rope=at, y=round(r.y), mp=[r.mp, 414])
+            assert r.fg == "combat" and any(isinstance(a, Go) for a in r.acts)
+    assert r.b.planned is not None and len(r.asked) == min(len(ropes), r.cfg.utility.rest_places), r.log
+    assert len({a.i for a in r.asked}) == len(r.asked) and not any("asked again" in x for x in r.log)
 
 
 def test_its_mp_step_is_no_cast_of_combats():

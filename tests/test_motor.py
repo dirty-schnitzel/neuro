@@ -190,6 +190,28 @@ def test_focus_lost_releases_everything_and_drops_wishes():
     assert r.d.held() == set() and not r.d.lost_focus        # nothing comes back by itself
 
 
+def test_the_guard_counts_each_time_it_drops_a_key_down_or_planned():
+    """Who believes a key of ours still down reads it at the next look, when the guard sees nothing wrong any more."""
+    r = Rig()
+
+    def blink():
+        r.focus = False
+        r.run(r.t + 0.3)                                     # (asked every tick: counted once)
+        r.focus = True
+        r.run(r.t + 0.1)
+        return r.d.dropped
+    assert blink() == 0                                      # nothing of ours was down or to come
+    r.d.hold({"right"})
+    r.run(r.t + 0.3)
+    assert blink() == 1 and blink() == 1
+    r.d.tap("space", 0.1, after=0.2)                         # ... still to come
+    assert blink() == 2 and r.downs("space") == []
+    r.d.hold({"right"})
+    r.run(r.t + 0.3)
+    r.d.release_all()                                        # (a pause, the user's turn: let go of by whoever knows)
+    assert blink() == 2 and r.d.hung == 0
+
+
 def test_release_all_is_immediate():
     r = Rig()
     r.d.hold({"right", "up"})

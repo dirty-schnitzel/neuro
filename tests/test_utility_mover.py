@@ -278,6 +278,30 @@ def test_the_first_side_is_the_side_it_then_walks_and_its_take_off_is_kept():
         assert side in (-1, 1) and walked == ["left" if side < 0 else "right"] and w.m.aim is aim
 
 
+# one floor of two nodes, joined at x 400, a step over each of them
+SEAM = Graph(the_map(fh(1, 0, 600, 400, 600), fh(2, 400, 600, 800, 600), fh(3, 500, 535, 700, 535), fh(4, 100, 535, 300, 535)), edges=False)
+
+
+@pytest.mark.parametrize("joined", [False, True])
+@pytest.mark.parametrize("src, x, dst, to, side, seam", [(1, 100, 3, 600, 1, True), (2, 700, 4, 200, -1, True), (1, 100, 2, 700, 1, False), (2, 700, 1, 100, -1, False), (1, 398, 2, 402, 0, False)])
+def test_the_first_side_over_a_seam_is_the_side_it_then_walks(src, x, dst, to, side, seam, joined):
+    """A way over the seam of a floor of two joined nodes begins with a walk leg (`seam`): no take-off, so with `walk_on_joined` off the walk through the last kill does not
+    begin there. A place on the other node of this very ground has no legs, and its side either way."""
+    for seed in range(4):
+        w = World(SEAM, seed=seed).put(src, x).rest(0.2)
+        with switched(w, walk_on_joined=joined):
+            legs, _ = w.ways.to(src, float(x), dst, float(to))
+            assert [q.link.kind for q in legs][:1] == (["walk"] if seam else [])
+            w.go(dst, to)
+            got, aim = w.m.first_side(src, float(x)), w.m.aim
+            assert got == (side if joined or not seam else 0)
+            w.look().look().look()
+            walked = [r for t, r, d, _ in w.sent if d and r in ("left", "right")]
+            assert walked == {-1: ["left"], 0: [], 1: ["right"]}[side] and (aim is None or w.m.aim is aim)
+            assert (aim is not None) == (seam and joined)
+            assert w.run().m.status == "done" and abs(w.b.x - to) <= TOL + 2, (seed, w.log)
+
+
 def test_no_way_there_is_given_up():
     g = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(9, 1500, -300, 1700, -300)), edges=False)
     w = World(g).put(1, 300).go(9, 1600).run(2.0)
@@ -375,6 +399,31 @@ def test_from_a_rope_just_caught_the_leap_is_drawn_on_up_it_while_there_is_room(
     assert n <= 2, n
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_a_way_that_takes_over_on_the_climb_and_leaps_at_once_lets_the_up_key_go(seed):
+    """Another place is chosen on the climb (Combat: the old way is stopped, its keys are the next one's), and the height drawn for the leap off is the one we are at. The new
+    way had asked for no key and knew of none: up stayed down through the leap and the walk after it, and up takes any rope's foot and any portal we walk past."""
+    w = World(LONG, seed=seed).put(1, 380).rest(0.2).go(3, 480)
+    while not (w.b.mode == ROPE and w.b.y < 500 - 25 * seed and w.m.fly is None and "up" in w.motor.held()):
+        w.look()
+    assert w.m.leavable(w.s.t, w.s.place)
+    w.m.stop(Hands(w.motor))
+    w.go(1, 900)
+    k = next(q for q in w.ways.net.links if (q.kind, q.src, q.dst, q.side) == ("leap", -1, 1, 1))
+    leap, own = w.m._leap, w.m.takes.leap
+
+    def here(s, h, f, loose):
+        w.m.takes.leap = lambda what: (f.y - k.lo) / (k.hi - k.lo) if what == "share" else own(what)
+        leap(s, h, f, loose)
+    w.m._leap = here
+    held = []
+    while w.m.status == "run":
+        w.look()
+        if w.b.mode == STAND:
+            held.append("up" in w.motor.held())
+    assert went(w)[0] == ("leap", -1, 1) and w.m.status == "done" and w.log == [] and held and not any(held), held.count(True)
+
+
 def test_a_drop_that_took_the_rope_beside_it_is_over_at_once():
     """Pushed over a rope's top by a mob, down took the rope and not the floor: with no look in the air the move was "under way" for 1.5 s, and the climb hung
     about the height of its next leap, up and down (the simulator, Line 1)."""
@@ -441,6 +490,27 @@ def test_our_tag_lost_for_good_on_a_rope_it_climbs_out():
     w.model.reset()
     w.run(6.0)
     assert w.b.node == 3 and w.b.mode == STAND
+
+
+@pytest.mark.parametrize("told", [False, True])
+def test_a_walk_key_down_at_a_pause_is_up_for_the_model_after_it(told):
+    """The Motor lets go of every key and the brain is not stepped: its key-ups are lost, or `told` after the pause with their own, earlier times. With the key down in
+    its log the model walked off from us while we stood, flagged a lost key, was seated on us and walked off again, on and on."""
+    w = World(G).put(1, 200).rest(0.3).go(1, 950)
+    while w.b.x < 600:
+        w.look()
+    assert "right" in w.model.log.at(w.now)
+    w.motor.release_all()
+    if not told:
+        w.motor.tick(None)
+    w.advance(w.now + 3.0)
+    w.n = int(w.now * w.fps) + 1
+    w.model.reset()
+    assert w.model.log.at(w.now) == {}
+    w.rest(1.0)
+    assert w.b.vx == 0 and w.model.said == 0 and abs(w.model.follow.where().x - w.b.x) <= 3.0
+    w.go(1, 950).run()                                                  # the same key again: down for the model too
+    assert w.m.status == "done" and abs(w.b.x - 950) <= 15 and w.model.said == 0
 
 
 # a rope whose foot hangs 4 px over the floor: up takes it standing, and the tracker calls us standing for the first px of the climb and the last
