@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 18:11
+- **Updated:** 2026-12-29 18:28
 - **Now:** step 5b (the exit from the game on by default, only at the hunt's limit; small) waits to start. Step 3 = PLAN-movement's MV-1 to MV-5 (home `movement-build`, its own manager): MV-1 to MV-4c closed, MV-4d stopped at its gate, for the user there
 - **Running:** nobody
 - **Waiting on the user:** none blocks. 1. Start step 5b. 2. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 3. The Delinquent Rudolph: a tracker session, or its hits counted apart. 4. When step 11 is done: two one-floor rows on the new engine, early jump keys (limit 0; 0.1-0.2 %) and waits beside a mob (limit 0.5 s; up to 4.0 s): new limits, or the brain mended
@@ -718,7 +718,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **4** | **Loot - last, after step 7 (the user, 2026-12-23); drops held in PLAN-movement's place memory, a sweep = a `go`** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
 | **5** | **Rest and the hunt's time limit** (B10) - **CLOSED 2026-12-28**, in `movement-build` | `docs/plans/utility/step-5.md` | high |
 | **5b** | **The exit on by default, only at the hunt's limit** (the user, 2026-12-28): a small change of `runtime/exit_game.leave`, both hunt loops and the flag, on its own branch off `movement-build`; before a hunt is left to run to its limit | A test per line of its prompt, each seen failing first; the limit's and the exit's tests and the hunt loops' green; nothing live (the exit's keys do not change: seen 2026-12-26) | medium |
-| **5c** | **The pet's food, by sight** (the user, 2026-12-29): the client's `hungry` picture looked for in a small box around us every 2 s on a side thread; the Feed goal, 3 foods in a lull; the hotkey bar's count as the proof. After `movement-build` is merged in, before step 6 | "Step 5c" below | medium |
+| **5c** | **The pet's food, by sight** (the user, 2026-12-29): the client's `hungry` picture as one more sprite of the mob fit on the GPU, one look every 2 s; the Feed goal, 3 foods in a lull; the hotkey bar's count as the proof. After `movement-build` is merged in, before step 6 | "Step 5c" below | medium |
 | **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
 | **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
 
@@ -4264,30 +4264,34 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 **Why.** Under fullness 30 the pet is sad; at 0 it disappears (the user, 2026-12-29, verified in the game: "it disappears when 1 fullness runs out"; v83's 5 is wrong here): no loot and no potions by it. A hunt is short and starts at an unknown fullness, so a clock alone does not know it.
 
 **What was measured (2026-12-29, Beeperz's Black Kitty, client id 5000004; scripts and outputs: `F:\dev\maple-corpus\work\utility-plan\pet\`):**
-- **The sad recording `20261229_174959_card`** (a bot hunt of 649 s on Murky Swamp II, fullness 30 -> 14 by the user), one look every 2 s, the client's `hungry/0` picture, both ways round, in a
-  box around our tag: **seen on 47 of 317 looks (15 %)**, the first at 20 s, the longest time without it 64 s. While it moved it showed `move` and `jump`, never the normal standing pose.
-- **The error (root mean square, grey levels) separates cleanly:** a sad cat 8.6-35.5, also half covered by us, a leaf, grass or a mob (all looked at: `sheet.png`, `sheet2.png`), then nothing up to
-  45.0. **A cat that is fine: never under 46.6 on 487 looks** of three hunts (`20261228_235429`, `20261227_235209` on the Swamp, `20261226_104310` on Line 1). The limit: 40.
-- **How often to look**, the wait from any moment to the first sighting (median / 9 in 10 / worst): every 2 s 8 / 26 / 62 s; 4 s 16 / 48 / 104; 10 s 40 / 160 / 310; 30 s 120 / 450 / 870. From 30 to 0
-  is about 19 minutes of play: every 30 s can come too late, every 2 s cannot by far.
-- **The box:** 400 x 125 px holds all 47 (the cat's middle within 136 px of our tag's; its feet from 9 px over the tag's top to 72 px under it, when we jump); 300 px wide 46.
-- **The cost:** 8 ms a look at p50, 10 at p90 (400 x 125, two pictures, one CPU thread). The BGR picture it needs is already made on every look (`card/perceiver.py`, `picture`).
+- **The sad recording:** `20261229_174959_card`, a bot hunt of 649 s on Murky Swamp II, fullness 30 -> 14 by the user. While it moved the cat showed `move` and `jump`, never the normal standing pose.
+- **The mob fit finds the cat (the user: "why is it not running in the gpu? the pet is already there after subtracting the scene").** The cat's pictures given to `CardFitter` as one more type (42 poses:
+  stand0, stand1, move, rest0, jump, hungry, cry, both ways round; `gpufit.py`, `gana.py`), one look every 2 s, 305 looks with a camera: the cat found on 256 (84 %), **sad on 89 (29 %), the longest time
+  without it 28 s**. All 47 sad looks of the CPU's picture match are among them; the 42 more were looked at and are real, behind us, grass or a mob (`sheet3.png`).
+- **No false sad:** 0 on 183 looks of two hunts with a cat that is fine (`20261228_235429` the Swamp, `20261226_104310` Line 1), the cat found on 161 of them.
+- **ALL its poses must be in the table:** with `hungry` alone a walking cat is taken for a sad one (seen share 0.46-0.51).
+- **The cost, paired on the same frames (102, twice): +0.5 ms** on a look that has the cat in its table (13.6 -> 14.1 at the idle GPU's clock). The mobs found: 1,160 without the cat, 1,159 with it, 3 looks
+  of 305 differ by one mob.
+- **A box around us (the user's idea) does not help on the GPU:** a fit of the cat alone costs 6.4 ms on the whole screen and 7.2 in a box of 400 x 125 (its cost is the round trips, not the pixels), and the
+  box lost 19 of 256 sightings. On the CPU it did help (8 ms a look in the box): replaced by the fit.
+- **From 30 to 0 is about 19 minutes of play:** a look every 2 s is early enough by far.
 - **How fast it gets hungry** (for the sleep below): 1 point per 37.5 s active, 75 s AFK (the user's reading; `20261229_165336_card`, the pet menu open: 38.8 and 74.3 s; two bot hunts: 40.5 and 40.6).
 - **Not checked in Classic World** (v83 code; the same on https://meowdb.com/msclassic/formulas/pets): one food +30, at most 100; food given at 100 costs 1 closeness.
 
 **What is built:**
 1. **The profile:** `[pet] name = "Black Kitty"` picks the client's pictures (`assets build` takes every pet's `hungry`); an `[[item]]` "Pet Food", key `pagedown`, `use = "pet"`. No `[pet]` or no food on the
    bar: no look. The pet's facts above (sad under 30, gone at 0, the two rates) go into `docs/game_rules.md` H6.
-2. **The look** (`perception/pet.py`): every 2 s, on its own thread like the Lie Detector's (the tick only hands the box over), the box above around our tag; our tag not read: the next tick it is. Sad = an
-   error under 40. One sighting is enough. The box, the period and the limit in config.
+2. **The look:** the map's kit gets a second fitter, the mobs AND the cat; one look every 2 s uses it instead of the first, the other 59 of 60 cost what they cost today. No thread, no box, no picture match.
+   Its cat is taken out of the fit's list before anything reads it (the trackers, the meters, the players); sad = the fit accepts a `hungry` pose. One sighting is enough. Another player's cat: only one whose
+   feet are near our tag counts (the distance measured first, on the recording). The period in config.
 3. **The Feed goal** (`brain/utility/feed.py`, a background tap like Potion): sad seen -> after a drawn delay, in a lull (`buff.lull`), 3 foods, their gaps drawn.
 4. **The proof:** the count on the hotkey bar falls by 1 for each food. No fall: two more tries, then a log line. No food left: one warning on the dashboard; the hunt goes on.
 5. **The sleep:** after a proven feeding no look for 35 minutes (from 100 to 30 takes 44 of play). Not saved: a new start of the program just looks.
 
 **The gate:**
 - **Tests first, each seen failing:** sad seen -> 3 taps; a tap with no fall of the count; no food; no `[pet]`; the sleep; our tag not read.
-- **Recordings:** on `20261229_174959_card` the first sighting within 65 s from any moment; on the bot's hunts since 2026-12-26 with a cat fed less than 35 minutes of play before, 0 sad looks; one sheet of all sightings.
-- **Speed:** `bot speed` not moved; in a 10-minute hunt no late tick more than without it.
+- **Recordings:** on `20261229_174959_card` no more than 30 s without a sad look; on the bot's hunts since 2026-12-26 with a cat fed less than 35 minutes of play before, 0 sad looks; the mobs' tracks the same as without the cat; one sheet of all sightings.
+- **Speed:** `bot speed` not moved; a look with the cat at most 1 ms dearer than one without; in a 10-minute hunt no late tick more than without it.
 - **Live on Beeperz, through the card:** a hunt begun with the cat under 30: seen, fed 3, the count down by 3, the cat's normal pose after it.
 
 ## Stop rules
@@ -4510,8 +4514,8 @@ Write the result into PLAN-utility.md under "Step 5b" on utility-build; commit a
 ```text
 Utility brain, step 5c (the pet's food, by sight; Opus, medium). Needs movement-build merged into utility-build. Make the worktree .claude/worktrees/pet-feed, branch
 pet-feed off utility-build (python: the main folder's .venv). Read PLAN-utility.md: the status block, "Decisions in force" (the pet's line), B8, "Step 5c", the stop rules; then
-neuro/brain/utility/potion.py, buff.py (`lull`), tiers.py, situation.py (`items`), neuro/profile.py ([pet], [[item]]), neuro/perception/liedetector.py (its thread),
-neuro/card/perceiver.py (`picture`), neuro/gamedata.py, and key.py, fine.py, ana2.py in the step's work folder (the measurement's own code). Build "What is built" 1-5, tests first,
+neuro/brain/utility/potion.py, buff.py (`lull`), tiers.py, situation.py (`items`), neuro/profile.py ([pet], [[item]]), neuro/perception/fit.py, neuro/card/fit.py,
+neuro/card/perceiver.py (`card_kit`), neuro/perception/perceiver.py (`_fit_mobs`), neuro/gamedata.py, and gpufit.py, gana.py, fine.py in the step's work folder (the measurement's own code). Build "What is built" 1-5, tests first,
 each seen failing. Then the gate in its order; the live feeding with the user watching (ask when the game is free; hands off the Claude window during the run). A gate missed:
 stop with the numbers. Write the result into PLAN-utility.md under "Step 5c" on utility-build; commit and push.
 ```
