@@ -363,6 +363,20 @@ def test_a_chord_that_does_not_fit_the_moment_is_drawn_again_and_with_none_nothi
     assert len(offs) > 50 and len(set(offs)) > 40
 
 
+def test_a_potions_tap_in_between_does_not_keep_a_shot_alive_that_was_taken_back():
+    """The free moment stayed the shot's own, 0.8 s off, and the brain asked nothing until then (the step walked on)."""
+    rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right"))
+    potion = rig.m.play(G.Tap("hp"))
+    rig.m.cancel(h)
+    assert not potion.cancelled and rig.m.expect.free_at < end and rig.m.expect.facing(INF) == "left"
+    rig.run(4.0)
+    assert len(rig.downs("delete")) == 1 and not rig.downs("space")
+    rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right"))        # (one that did change what is expected: that stands)
+    rig.m.play(G.GroundShot("right"))
+    rig.m.cancel(h)
+    assert rig.m.expect.free_at > end
+
+
 def test_a_shot_handed_over_for_a_walks_end_and_taken_back_leaves_the_walk_as_it_was():
     for moving in (False, True):
         rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right", moving=moving))

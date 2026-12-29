@@ -140,7 +140,7 @@ class Handle:
         self.first = None               # its first key event's time
         self.ends = None                # it ends our walk the other way: when (the anchor "change")
         self.let: list = []             # the held keys it lets go: (key, the press)
-        self.snap, self.serial = None, 0
+        self.snap, self.serial, self.touched = None, 0, 0
 
     @property
     def done(self) -> bool:
@@ -167,7 +167,7 @@ class Expect:
         self.side = None                # ... and what the presses before those turned us to
         self.open: list = []
         self.missed: list = []
-        self.serial = 0
+        self.serial = self.touched = 0  # gestures scheduled; those that changed what is expected here
 
     @property
     def free_at(self) -> float:
@@ -775,7 +775,8 @@ class Motor:
                         lst.remove(e)
                 else:
                     sent = True
-            if not sent and h.snap is not None and h.serial == self.expect.serial:
+            # (nothing came after - for a walk's end (`ends`): nothing that the expectations know of, so a potion's tap in between does not keep a swing alive that will not be)
+            if not sent and h.snap is not None and (h.serial == self.expect.serial or h.ends is not None and h.touched == self.expect.touched):
                 self.expect.restore(h.snap)
             else:                                          # (a cast that will not be: it freezes no turn)
                 off = [q for q in h.casts or () if q > self.clock()]
@@ -1099,6 +1100,8 @@ class Motor:
         if body:
             ex.last_kind = "jump" if isinstance(intent, G.MOVES) else "shot"
         h.end, h.first = max((e[0] for e in ev), default=T), min((e[0] for e in ev), default=T)
+        ex.touched += ex.state() != h.snap
+        h.touched = ex.touched
 
     def _mine(self) -> None:
         self._beats(own=False)

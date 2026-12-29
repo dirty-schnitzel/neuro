@@ -103,6 +103,7 @@ class Play:
     ref: float | None = None
     first: float | None = None
     act: float | None = None
+    since: float | None = None      # (the anchor "step_end") since when the brain has seen this shot on offer, for the log and the runs' readers
     watched: bool = False           # the brain itself takes it back when it is no longer right (Combat's `_recheck`), a late landing too
 
     def as_dict(self) -> dict:
