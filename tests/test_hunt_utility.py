@@ -479,6 +479,31 @@ def test_an_edit_of_the_characters_file_in_a_hunt_is_said(tmp_path, monkeypatch,
     assert re.search(r"character file NOT read: ProfileError.*the last good one stays", log)
 
 
+def test_the_pet_taken_out_of_the_characters_file_and_put_back_does_not_end_the_hunt(tmp_path, monkeypatch, hunting):
+    p = tmp_path / "Thief.toml"
+    text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
+    pet = text + "\n[pet]\nloots = true\nhp = 40\n"
+    p.write_text(pet, encoding="utf-8")
+    real, init, edits = _with_hp(Sight.observe), Sight.__init__, [(0.4, text), (0.9, pet)]
+
+    def start(self, *a, **k):
+        init(self, *a, **k)
+        self.profile_watch = profile.Watcher(profile.load(p), every_s=0.0)
+        self.us.slots = SimpleNamespace(keys={})
+    monkeypatch.setattr(Sight, "__init__", start)
+
+    def observe(self, frame, t, cursor=None, keys=None):
+        if edits and t > edits[0][0]:
+            p.write_text(edits.pop(0)[1], encoding="utf-8")
+        self.profile_watch.poll(t)
+        return real(self, frame, t, cursor, keys)
+    monkeypatch.setattr(Sight, "observe", observe)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=1.4)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "aborted" not in log, log[log.index("aborted"):][:200]
+    assert code == 0 and "the pet removed" in log and "the pet added" in log
+
+
 def test_a_flag_reaches_the_hunts_snapshot_and_its_record(tmp_path, monkeypatch, hunting, linked):
     """The dashboard's FLAG (serve puts its number on the Recorder) goes into that tick's snapshot and its record - the
     shared hunt body (PLAN-card-hunt C8) hands the flags on as the loop did."""
