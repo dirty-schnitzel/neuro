@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 22:56
-- **Now:** step 5b, now "Safety & exit" (approved 2026-12-29), is being built: 5b-1, then 5b-2. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: one speed row for the user, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Updated:** 2026-12-29 23:29
+- **Now:** step 5b, "Safety & exit": 5b-1 BUILT, 5b-2 being built. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: one speed row for the user, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: a look with the cat costs 0.4-0.5 ms more on average (the row: 1), over 1 ms on 12-13 % of them, one look in 60: accept (recommended)? Then the live feeding, a 10-minute hunt. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Waiting on the user:** 1. 5c: a look with the cat costs 0.4-0.5 ms more (the row: 1), over 1 ms on 12-13 % of them: accept (recommended)? Then the live feeding. 1b. 5b-1: typing on this PC does not call the exit off on the way (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4372,6 +4372,14 @@ about 10 s; the user reached their spot 3.2, 4.5 and 6.6 s after it came. Our pl
 **The gate.** Each agent: a test for each line above, seen failing on the code without it; the tests of the areas touched. **Once, after both:** the whole suite; `bot speed` and the brain's p50 beside `utility-build`'s, in turn; in the simulator hunts begun with few HP
 potions, few MP potions and few stars: each ends in a still hang or, after two places, in the exit, no death, nothing left down; a hunt with none of these ends the same to the last key as before. **Live, once** (the user watching, Beeperz): a hunt begun with few
 potions goes to its place, hangs, exits; the limit by `--limit 2`; a key of the user's calls the exit off. The Lie Detector's part is seen when one comes.
+
+### Step 5b-1, the build, 2026-12-29: BUILT, its own tests green; the big tests and the live hunt go once, after 5b-2
+Branch `safety-exit`: 10e5825c the exit by default, d5744aad the safe end, 504d38f6 the potion and MP reasons, 544b24fa the Lie Detector (`perception/hand.py` reads the cursor). Read by the manager; 318 tests run again, all pass.
+- **In short simulator runs:** 8 hunts begun with one HP potion, little MP or no stars: 7 hang still in a safe place, no death, in the eighth the reason never came; the Lie Detector's way 24 of 24 still after 0.1-5.7 s on 4 maps; three hunts with none of it the same to the last key; the brain's p50 not moved (0.558-0.566 ms, the old code 0.556-0.572 in turn).
+- **Chosen where the text left room:** on the WAY to the safe place typing on this PC does not call the exit off (it may be work on this PC, and the bot would stop among the mobs without potions): F7-F10, Print Screen, the dashboard's buttons, Abort and Exit do; in the WAIT any key does (**for the user's word**). A count must read as gone for 1 s. No still
+  hang 3 minutes after it began: the end on the spot. The limit's rest under way when a reason comes: it only hurries, no alarm. A Lie Detector: 5-8 s, drawn; a place farther than that is none.
+- **For the big tests:** the simulator keeps the old stops unless asked (`tune={"utility.safe_end": True}`). **For the merge with `pet-feed`:** `brain/utility/__init__.py` and `runtime/hunt_utility.py` conflict; the Feed goal must press nothing in a safe end's wait, nor on the way to a safe place at a Lie Detector.
+- **Not seen anywhere yet:** the Lie Detector's part live; the Lie Detector read during the exit. On this PC (`serve`) its clip begins only when the bot has stopped.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
