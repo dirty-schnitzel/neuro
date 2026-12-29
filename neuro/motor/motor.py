@@ -611,7 +611,7 @@ class Motor:
                 d = lib.draw("jump_shot" if intent.jump else "ground_shot", swing, {"walk": walk, "after": after})
                 d = d and {**d, "ex": lib.rng.uniform(0.2, 0.8) if lib.humanize else 0.5}
             if d is None:
-                h.refused, h.why = True, f"the style holds no {kind}"
+                h.refused, h.why = True, "its own turn would come too late for its throw" if "alone" in within else f"the style holds no {kind}"
                 return h
             if isinstance(intent, G.HeldShot) and intent.jump and "jh" not in d:
                 j = lib.draw("jump_shot", swing, {"walk": walk, "after": after}) or {}

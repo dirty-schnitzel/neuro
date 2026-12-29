@@ -121,6 +121,8 @@ def test_a_window_that_leaves_no_turn_is_refused_and_the_keys_stay_as_they_were(
     assert no == 0 and np.mean(v < 30) > 0.9
     v, no = throws(G.JumpShot("left", lead=want["lead"], off=(0.007, 0.2)), n=60)           # ... and with a window that holds one it is thrown
     assert no == 0 and v.min() >= 30
+    v, no = throws(G.BackShot("left", off=(0.007, 0.09)), n=60)                             # (every backward shot of theirs that soon turns too late: 87 to 90 ms, 4 and 0 ms alone)
+    assert no == 60
 
 
 def test_a_ground_shots_tap_is_not_lost_in_the_swing_before_it():

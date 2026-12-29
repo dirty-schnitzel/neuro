@@ -186,12 +186,8 @@ class Library:
         ok = p.inside(within)
         if ok:
             return ok, within
-        if "alone" in within and len(within) > 1:
-            self.spans["nobody"] += 1
-            within = {"alone": within["alone"]}
-            return p.inside(within) or None, within
         self.spans["nobody"] += 1
-        return None, None
+        return ([], within) if "alone" in within else (None, None)              # (none that turns us in time: no draw at all)
 
     def draw(self, kind: str, swing: float | None = None, prefer: dict | None = None, has: tuple = (),
              n: int | None = None, within: dict | None = None) -> dict | None:
@@ -204,6 +200,8 @@ class Library:
         if kind in ("loot", "buff"):
             return self._burst(p, n)
         ok, within = self._among(p, within)
+        if ok == []:
+            return None
         if not self.humanize:
             return dict(p.items[p.at(0.0, False, ok) if p.order else ok[len(ok) // 2] if ok else len(p.items) // 2])
         if p.order:
