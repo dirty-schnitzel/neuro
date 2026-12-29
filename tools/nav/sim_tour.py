@@ -1,4 +1,4 @@
-"""Tour of random goals in the movement sim (nav/sim.py) with brain-v2's Travel (M1 step 3-4, offline).
+"""Tour of random goals in the movement sim (tests/old_sim.py) with brain-v2's Travel (M1 step 3-4, offline).
 
     python tools/nav/sim_tour.py [MAP_ID] [--trips N] [--seed S] [--lag 0.06] [--noise 2] [-v]
 
@@ -12,12 +12,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 from neuro.brain.travel import Travel            # noqa: E402
 from neuro.humanize import Humanizer             # noqa: E402
 from neuro.nav.navmap import NavMap              # noqa: E402
 from neuro.nav.selfstate import SelfState        # noqa: E402
-from neuro.nav.sim import Sim, SimDriver         # noqa: E402
+from old_sim import Sim, SimDriver               # noqa: E402
 
 
 def seen(b, t, rng, noise):

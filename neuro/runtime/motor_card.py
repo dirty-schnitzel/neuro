@@ -8,7 +8,7 @@ port is said by the command line and nothing is pressed).
 
 THE GUARD (`CardGuard`, handed to the Motor as its `focused()`: the key clock asks it before every key it writes and
 every 0.05 s while nothing is due; the loop once a tick): the link to the board alive, the card's newest frame under
-0.1 s old, the card's rate 59.9-60.1 a second (over its last 300 frames, missing ones counted by the beat; not known
+0.1 s old, the card's rate 59.5-60.5 a second (over its last 300 frames, missing ones counted by the beat; not known
 before 300 = not focused), and the game window found at the window finder's last look, at the column parity the run
 started with. Any of them off: every key up at once (the key clock), and the run ENDS - nothing is pressed again by
 itself; a new run is the user's word (the second PC may need the user's hands: PLAN-motor stop rule 8).
@@ -123,6 +123,7 @@ class CardGuard:
         self.max_age, self.rate_ok, self.parity = max_age, rate_ok, parity
         self.rate: float | None = None
         self.why = ""
+        self.leaving = False            # the exit from the game (runtime/exit_game.py): the window gone or elsewhere is no reason
 
     def update(self) -> None:
         self.rate = card_rate(self.arrivals)
@@ -140,6 +141,8 @@ class CardGuard:
             why = "the card's rate is not known yet (300 frames)"
         elif not self.rate_ok[0] <= self.rate <= self.rate_ok[1]:
             why = f"the card's rate is {self.rate:.2f} frames a second (not {self.rate_ok[0]:g}-{self.rate_ok[1]:g})"
+        elif self.leaving:
+            pass
         elif at is None:
             why = "the game window is not seen in the card's picture"
         elif self.parity is not None and at[0] & 1 != self.parity:

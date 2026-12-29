@@ -19,8 +19,10 @@ the hold ended.)
 
 `tick(t)`, once a tick, `t` = the frame's time on the run's clock:
 - THE DEAD-MAN's first link: when the last tick was over `deadman_s` ago, everything is released first (the loop
-  hung; behind the board its own dead-man has let go already).
-- the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up.
+  hung; behind the board its own dead-man has let go already). Counted in `hung`: whoever believes a key of ours still
+  down has to look there (the utility brain's hunt: runtime/hunt_utility.py).
+- the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up. It may be
+  over by the next tick (the card's frames late, the focus gone for a moment): counted in `dropped`, to be looked at as `hung` is.
 - THE HEARTBEAT of the board (`link.beat()`, at most every `beat_s`): while the Motor has keys to send the link's
   own free-running heartbeat is off (`link.own_beat`), so a hunt loop that hangs stops feeding the board, which
   lets go of every key 1 s later - as when the bot dies or the cable is out. `release_all` gives the heartbeat
@@ -63,35 +65,63 @@ without one the Motor is the shell above, unchanged):
   run keeps the user's rhythm - the swing + their gap - with no landing waited for, on any character (E7). A body
   gesture asked while the body is busy is placed the same way. No jump key-down is ever due before `free_at`, no
   attack key-down of a new shot before `swing_until`.
+- AN ANSWER TO WHAT WAS SEEN COMING (PLAN-movement MV-4f). `("answer", ref, answers)`: a shot timed from a moment that was known
+  before it came - `ref` on the Motor's clock, None: `expect.free_at` - by one of the player's own answers (s, sorted: that moment ->
+  the attack key). No key of it goes down before that moment, nor before now. An answer too fast for that is DRAWN AGAIN, with a
+  gesture anew, never clipped (so is a gesture whose own turn comes too late for its throw: config `turn_step_s`); after twenty such pairs the draw is among the answers the last gesture can still give (`_answer`);
+  with none left it is a reaction like any other.
+- THE END OF OUR OWN WALK (the clearing loop's round 2). `("change", ref, change, whole, hold)`: a shot to the other side than the walk key that is down, handed over before that walk's end `ref` (the
+  Motor's clock), by ONE recorded moment of the player's own (the brain draws it and foretells the shot by it): the key that is down comes up at `ref`, the shot's own walk key goes down `change` s
+  later (under 0: before it, both down for a moment), the attack key `whole` s after `ref`. `hold`: that walk key is a tap so long; a `moving` shot keeps it down. The chord and the holds are a drawn instance's; one
+  whose jump key would come before either walk key's change is drawn again, after twenty the gesture is refused. Taken back (`cancel`) before a key of it went out, the old key stays down.
+- THE TURN BEFORE THE THROW (config `turn_alone`; docs/game_rules.md A5). The game looks at the walk keys once in 30 ms, so a throw flies to the new side for certain only when that side's key has
+  been down alone for that long, outside a swing. A shot of any kind that has to turn us goes out only when its keys - with those already down or planned, and the swing that runs -
+  give that (`turn_s`: the step + `turn_wire_s`; `_short`). A gesture that does not is DRAWN ANEW, whole, never clipped (a backward shot among the instances that turn in time); one whose arrow is down
+  already, or that the old arrow's planned key-up keeps from turning us, waits until it has been; after twenty draws a tap that began in the swing waits for its end, and any other is refused (the plan and
+  the held set stay as they were): a later attack key than the span asked would be a throw from
+  another height, at another mob than the brain foretold, so the span is the brain's to widen (combat.py: it asks none its own tap cannot give). A shot at the end of our own walk is refused at once: its times are one recorded moment, not drawn here.
+  NOT COVERED: a knock-back, which may drop an arrow the game was sent; the side kept on a rope as in a swing (seen once: docs/game_rules.md A5), so an arrow alone only there counts here; a held attack key's
+  next cast after the arrow changed (never seen; the turn is taken to count from the swing's end).
 - THE WALK KEY'S OWN PRESS. A body gesture with a `side` presses that side's walk key itself when it is needed
   (`moving` and the key is not down; or not moving and we face the other way: a tap that turns), `lead` before its
   anchor as the drawn instance has it; a `moving` one leaves the key down and adds it to the held set. The other
-  side's key, when down, is let go a drawn turn gap around it and leaves the held set. `hold()` with a style: a
+  side's key, when down, is let go a drawn turn gap around it and leaves the held set. A HELD WALK KEY HAS ONE PRESS
+  that stays down: a `moving` gesture asked while its side's key is down for a while only (a turn's tap, a release
+  planned) keeps it down; one whose own press comes before the hold's (a turn's drawn gap still running) is that press;
+  one taken back (`cancel`) before its press went out leaves the key to be pressed for the hold. `hold()` with a style: a
   swap of the walk keys is a turn (new-down minus old-up drawn: both down for a moment in a third of the user's).
   The BACKWARD jump-shot (`BackShot`, PLAN-utility step 2a) has two walk keys of its own: the one away from its side
   (pressed unless the brain holds it already - walking away) and its side's, after the jump key; both leave the
   held set, and its side's key, when held, is let go first (`_back_keys`).
+- THE MOVER'S GESTURES (PLAN-movement V10): `("at", t)` = the jump key at the moment t of the Motor's clock, where the body model says the take-off is;
+  not before the body is free, nor config `swing_end_s` after a swing's end. `play(..., air=s)`: this flight's own seconds, from the feet leaving to the
+  landing or the catch - the landing the Motor then expects. Grab, Drop, Leap, Hops: gestures.py. A gesture can be DRAFTED first - `draft`: nothing is
+  pressed, nothing changes; `keys_of(h)`: what it would press; then `commit(h)` or `drop(h)` - so that the mover's forecast runs on the very
+  instance that is played. `planned()`: every key event of ours the brain has not been told of yet, sent or still to come. `hold(keys, at=t)`: the held set
+  changes at the moment t.
 - THE HAND RULES: a key-down that the style's hand table never shows beside a key that is down then is held back
   until it fits (no loot press while jump or attack is down, no buff key in a chord, and the reverse); a potion tap
   in a flight goes to its own place (the instance's time after the jump press, 0.10-0.95 s) and not within 60 ms
   of a chord's key-downs - unless `urgent`: at once.
 - A BUFF (`BuffCast`, PLAN-utility step 3a) goes down only with the body free and keeps it busy for its own action (the
-  registry's `skill.<name>.action_s`, from the first tap): what follows is placed after it, as after a swing.
+  registry's `skill.<name>.action_s`, from the first tap, or a later one the game took instead: `acted`): what follows is placed after it, as after a swing.
   `("free", gap)`: its first tap that long after the free moment. `cancel` drops the taps still to come at its HUD step.
 - THE FRAME RULE (E7): the brain acts only at ticks, so no key event may be due a fixed lag after one. Every due
   time here is an anchor + a draw at least one frame period wide (a reaction; a gap after a moment that is itself a
   key's time); what would be due at once - a key let go, a new held key, an intent handed after its moment - gets a
   uniform 0..1 period added. tools/brain/likeness.py checks the result against the run's own ticks.
 - The game's own rules stay (rules/brain.md): one press = one swing; a held attack key casts again at each swing's
-  end (`attack_holds`: the profile's `hold`); the facing follows the walk keys sent, a key-down during a swing
-  counts from the swing's end.
+  end (`attack_holds`: the profile's `hold`); the facing follows the walk key down alone, a change during a swing
+  counts from the swing's end. With config `turn_unsure` a turn shorter than the game's step leaves us NOT SURE (neuro/facing.py; `expect.facing` 0): no side is ours, so the next shot presses its arrow.
 """
 from __future__ import annotations
 
 import json
 import sys
 import time
+from bisect import bisect_right
 
+from ..facing import alone, free_of, side_at
 from ..humanize import Humanizer
 from . import gestures as G
 from .clock import KeyClock, windows_repeat
@@ -115,7 +145,13 @@ class Handle:
         self.casts: list = []           # when each cast it should give begins
         self.takeoff = None
         self.draw = self.gap = None     # the library's draw it was played from; the gap after the body was free
-        self.snap, self.serial = None, 0
+        self.plan = None                # drafted: what `commit` will schedule
+        self.added: set = set()         # the keys it put into the held set
+        self.kept: list = []            # the arrows whose key-up its draft took away: (the press, when it was to come up)
+        self.first = None               # its first key event's time
+        self.ends = None                # it ends our walk the other way: when (the anchor "change")
+        self.let: list = []             # the held keys it lets go: (key, the press)
+        self.snap, self.serial, self.touched = None, 0, 0
 
     @property
     def done(self) -> bool:
@@ -125,30 +161,45 @@ class Handle:
 class Expect:
     """What follows from the keys the Motor planned (E4): until when a swing runs and we are in the air, which way
     we face, and what perception should show (`open`: each cast its MP step, each jump its take-off, with a
-    window; unseen ones end in `missed`). The game's rule as a model: a cast begins at an attack key-down when no
-    swing runs, and at a swing's end while the key is still down; a jump begins at a jump key-down when the body is
-    free, or at that moment while the key is still down."""
+    window; unseen ones end in `missed`). The game's rules as the body model has them (config Body; docs/game_rules.md A3, A5, A7): a cast begins
+    at an attack key-down when no swing runs, and at a swing's end while the key is still down - on a rope never; a jump begins at a jump
+    key-down when the body is free, or in the last `swing_late_s` of a swing; earlier in a swing, or in the air, the key is lost - but one that has
+    been down `rejump_s` at a landing jumps again there. A buff's cast holds a climb as a swing holds a walk."""
 
-    def __init__(self):
+    def __init__(self, rules=None, step: float = 0.0):
+        """`step`: a walk key alone for less than this leaves the side NOT SURE (neuro/facing.py), s; 0: it turns us at once."""
+        from ..config import Body
+        self.rules, self.step = rules or Body(), step
+        self.rope = False               # we hang on a rope (the Door says so)
+        self.flight = None              # the last jump's own seconds in the air, when the mover told them
         self.swing_until = self.air_until = self.last_att = self.jump_t = -INF
         self.last_kind = None           # "shot" | "jump": the last body gesture
-        self.faces: list = []           # (from when, side)
+        self.faces: list = []           # the walk keys' presses, [down, up, .., .., key] of the plan; one taken back is taken out
+        self.swings: list = []          # (from, to) of the last ones
+        self.side = None                # ... and what the presses before those turned us to
         self.open: list = []
         self.missed: list = []
-        self.serial = 0
+        self.serial = self.touched = 0  # gestures scheduled; those that changed what is expected here
 
     @property
     def free_at(self) -> float:
         return max(self.swing_until, self.air_until)
 
     def facing(self, t: float):
-        side = None
-        for when, s in self.faces:
-            if when <= t:
-                side = s
-        return side
+        """The side we face at t: the walk key's that is down alone, or was last (neuro/facing.py). None: no key yet; 0: not sure."""
+        return side_at(t, alone(self.faces), self.swings, self.side, self.step)
+
+    def leans(self):
+        """The walk key that was, or will be, down alone last."""
+        return next((k for _, k in reversed(alone(self.faces)) if k), self.side)
+
+    def _swing(self, a: float, b: float) -> None:
+        self.swings.append((a, b))
+        del self.swings[:-12]
 
     def attack(self, d: float, u: float, swing: float, holds: bool) -> list:
+        if self.rope:
+            return []
         if d >= self.swing_until - 1e-9:
             t = d
         elif holds and u > self.swing_until:
@@ -158,6 +209,7 @@ class Expect:
         casts = []
         while True:
             casts.append(t)
+            self._swing(t, t + swing)
             self.swing_until = t = t + swing
             if not (holds and u > t):
                 break
@@ -168,29 +220,40 @@ class Expect:
         """A skill's own action (a buff's): the body is busy for `secs` from its key-down, when it was free then."""
         if d >= self.free_at - 1e-9:
             self.swing_until = d + secs
+            self._swing(d, d + secs)
 
     def jump(self, d: float, u: float, air: float, lag: float):
-        if d >= self.free_at - 1e-9:
+        r, land = self.rules, self.air_until
+        if d >= land - 1e-9 and d >= self.swing_until - r.swing_late_s:
             t = d
-        elif u > self.free_at:
-            t = self.free_at
+        elif u > land and land - d >= r.rejump_s and self.swing_until <= land:
+            t = land
         else:
             return None                 # (a press that does nothing - in mid-flight, let go before the landing - is no
         self.jump_t = d                 # jump: the take-off seen must still answer the one that took off)
-        self.air_until = t + lag + air
+        self.air_until, self.flight = t + lag + air, None
+        while u - self.air_until > 1e-9 and self.air_until - d >= r.rejump_s:       # (held through a run of hops)
+            self.air_until += air
         return t
 
-    def face(self, side: str, d: float) -> None:
-        self.faces.append((max(d, self.swing_until) if d < self.swing_until else d, side))
-        del self.faces[:-8]
+    def face(self, e: list) -> None:
+        """A walk key's press, as the plan holds it (its up may change yet)."""
+        self.faces.append(e)
+        while len(self.faces) > 8:      # (the one longest let go; a key still down is not forgotten)
+            old = min(self.faces, key=lambda q: q[1])
+            self.side = self.facing(old[1])
+            self.unface(old)
+
+    def unface(self, e: list) -> None:
+        self.faces = [q for q in self.faces if q is not e]
 
     def state(self) -> tuple:
         return (self.swing_until, self.air_until, self.last_att, self.jump_t, self.last_kind, list(self.faces),
-                list(self.open))
+                list(self.open), self.flight, list(self.swings), self.side)
 
     def restore(self, s: tuple) -> None:
         self.swing_until, self.air_until, self.last_att, self.jump_t, self.last_kind = s[:5]
-        self.faces, self.open = list(s[5]), list(s[6])
+        self.faces, self.open, self.flight, self.swings, self.side = list(s[5]), list(s[6]), s[7], list(s[8]), s[9]
 
 
 class Motor:
@@ -211,7 +274,7 @@ class Motor:
         self.fam = {k: G.family(r) for r, k in self.roles.items()}
         self.period = period or self.cfg.frame_s
         self.attack_holds = attack_holds
-        self.expect = Expect()
+        self.expect = Expect(step=self.cfg.turn_step_s if self.cfg.turn_unsure else 0.0)
         self.plan: dict = {}                   # key -> [[down due, up due (INF: stays down), id, id]] planned presses
         self.missed: list = []                 # expectations unseen in their window: {"what", "t", "until"}
         self.tick_own = 0.0                    # the tick's own time: a frame -> the brain's call (a running mean)
@@ -232,10 +295,10 @@ class Motor:
         self._path, self._f = log_path, None
 
     # ---- the brain's side ------------------------------------------------------------------------------------
-    def hold(self, keys) -> None:
+    def hold(self, keys, at: float | None = None) -> None:
         keys = set(keys)
         if self.lib is not None:
-            return self._hold_style(keys)
+            return self._hold_style(keys, at)
         with self.lock:
             self._mine()
             now, c = self.clock(), self.keys
@@ -275,6 +338,13 @@ class Motor:
                 self.plan.setdefault(key, []).append([t, t + secs, self.taps[-1][1], self.taps[-1][2], key])
         return True
 
+    def press_key(self, key: str, secs: float) -> None:
+        """One press now, `secs` long, of a key that is no role's (the exit from the game: runtime/exit_game.py): its times are the caller's."""
+        with self.lock:
+            self._mine()
+            now = self.clock() + EPS
+            self._press(key, now, now + secs)
+
     def busy(self, key: str | None = None) -> bool:
         """A tap of `key` (any key if None) is waiting or still down; with a style also a gesture's press of it
         (`key` may be a role's name)."""
@@ -312,6 +382,10 @@ class Motor:
     @property
     def lost_focus(self) -> bool:
         return self.keys.lost_focus
+
+    @property
+    def dropped(self) -> int:
+        return self.keys.dropped
 
     # ---- once a tick -----------------------------------------------------------------------------------------
     def tick(self, t: float | None = None) -> list:
@@ -420,18 +494,97 @@ class Motor:
         self.taps.clear()
         self.plan.clear()                                  # what was planned and never sent is gone with it
         now, ex = self.clock(), self.expect
+        ex.faces = [e for e in ex.faces if e[0] <= now]
+        for e in ex.faces:
+            e[1] = min(e[1], now)
+        ex.swings = [q for q in ex.swings if q[0] <= now]  # (a cast that will not be freezes no turn; the swing that runs does, to its end)
         ex.swing_until, ex.air_until, ex.open = min(ex.swing_until, now), min(ex.air_until, now), []
 
     # ---- the gestures (step M2) ------------------------------------------------------------------------------
-    def play(self, intent, anchor=None) -> Handle:
-        """Play a gesture (the module's text). `anchor`: None, ("free", gap | None), ("landing", gap | None) or
-        ("swing_end", gap | None). -> its Handle."""
+    def play(self, intent, anchor=None, air: float | None = None) -> Handle:
+        """Play a gesture (the module's text). `anchor`: None, ("free", gap | None), ("landing", gap | None),
+        ("swing_end", gap | None), ("answer", ref | None, answers), ("change", ref, change, whole, hold) or ("at", t). -> its Handle."""
+        with self.lock:
+            return self.commit(self.draft(intent, anchor), air)
+
+    def commit(self, h: Handle, air: float | None = None) -> Handle:
+        """Play a gesture drafted a moment ago, nothing asked of the Motor since."""
+        if h.refused or h.plan is None:
+            return h
+        with self.lock:
+            ev, T, swing, own, body, jumps, want = h.plan
+            h.added, self.want = want - self.want, want
+            h.plan = None
+            self._schedule(h, h.intent, ev, T, swing, own if air is None else air, body, jumps)
+            if air is not None:
+                self.expect.flight = air
+        return h
+
+    def drop(self, h: Handle) -> None:
+        """A drafted gesture is not played."""
+        h.plan, h.cancelled = None, True
+        if self.cfg.turn_alone or self.cfg.turn_unsure:
+            with self.lock:
+                self._give_back(h)
+
+    def keys_of(self, h: Handle) -> list:
+        """[(when on the run's clock, role, down)] of a drafted gesture's movement keys."""
+        role, off = self._role_of, self._lag - self.t0
+        return [] if h.plan is None else sorted(((t + off, role.get(k, k), not up) for t, k, up in h.plan[0]), key=lambda e: e[0])
+
+    def begun(self, h: Handle) -> bool:
+        """Has a key of this gesture gone out?"""
+        with self.lock:
+            return h.first is not None and (self.clock() >= h.first or any(e[2] is not None and not self.keys.pending(e[2]) for e in h.presses))
+
+    def planned(self) -> list:
+        """[(when on the run's clock, role, down)]: our key events that `tick` has not handed out yet, sent or still to come."""
+        with self.lock:
+            self._drain()
+            role, off, c = self._role_of, self._lag - self.t0, self.keys
+            out = [(e["t"], role.get(e["key"], e["key"]), e["down"]) for e in self.sent_events]
+            for k, lst in self.plan.items():
+                for e in lst:
+                    if e[2] is not None and c.pending(e[2]):
+                        out.append((e[0] + off, role.get(k, k), True))
+                    if e[3] is not None and c.pending(e[3]):
+                        out.append((e[1] + off, role.get(k, k), False))
+        return sorted(out, key=lambda e: e[0])
+
+    @property
+    def _role_of(self) -> dict:
+        return {k: r for r, k in self.roles.items()}
+
+    @property
+    def _lag(self) -> float:
+        return self.cfg.link_ms / 1000.0 if self.link is not None else 0.0
+
+    def draft(self, intent, anchor=None) -> Handle:
+        """`play` up to the keys' times: nothing is pressed or expected until `commit`. A refused one leaves the plan and the held set as they were."""
+        with self.lock:
+            was = [(e, e[1]) for k in G.WALK for e in self.plan.get(k, ())]
+            h = self._draft(intent, anchor)
+            h.kept = [(e, up) for e, up in was if e[1] != up]
+            if h.refused:
+                self._give_back(h)
+        return h
+
+    def _give_back(self, h: Handle) -> None:
+        """A gesture that is not made after all took the key-up off an arrow that is down for a while only (`_keep_down`): it comes up as planned, or it would stay down for good."""
+        for e, up in h.kept:
+            if e[1] == INF and e[-1] not in self.want and any(q is e for q in self.plan.get(e[-1], ())):
+                e[1], e[3] = up, self.keys.at(up, e[-1], True)
+        h.kept = []
+
+    def _draft(self, intent, anchor=None, again: int = 20, anew: int = 20, press: bool = False) -> Handle:
+        """`draft`. `again`: so often a pair of an answer and a gesture that do not fit each other is drawn anew; `anew`: a gesture that does not turn us in time (THE TURN BEFORE THE THROW). `press`: a shot
+        presses its arrow itself, though that key is down where the gesture is first placed (a tap that is up again when its keys go out)."""
         h = Handle(self, intent)
-        lib = self.lib
+        lib, want = self.lib, set(self.want)
         with self.lock:
             used = {"loot"} if isinstance(intent, G.LootBurst) else {intent.role} if isinstance(
                 intent, (G.Tap, G.BuffCast)) else {intent.side} if isinstance(intent, G.Turn) else set()
-            jumps = isinstance(intent, (G.JumpShot, G.BackShot, G.Jump)) or (isinstance(intent, G.HeldShot) and intent.jump)
+            jumps = isinstance(intent, (G.JumpShot, G.BackShot, *G.MOVES)) or (isinstance(intent, G.HeldShot) and intent.jump)
             shoots = isinstance(intent, (G.JumpShot, G.BackShot, G.GroundShot, G.HeldShot))
             used |= ({"jump"} if jumps else set()) | ({"attack"} if shoots else set())
             lacks = [r for r in used if r not in self.roles]
@@ -444,8 +597,16 @@ class Motor:
             swing, air = self._fact("us.swing_s", 0.6), self._fact("us.air_s", 0.563)
             body = isinstance(intent, G.BODY)
             kind = intent.kind
-            T, after, named = now + self._reaction(), None, anchor[0] if anchor else None
-            walk = 1 if any(self._down_at(k, T) for k in G.WALK) else 0
+            named = anchor[0] if anchor else None
+            if named == "change":                          # (from here on as one whose moment is told: the walk's end)
+                h.ends, named = anchor[1], None
+            ends = h.ends
+            T, after = now + self._reaction() if ends is None else ends + EPS, None
+            answers = seen = None
+            if named == "answer":                          # (drawn as what follows the last gesture only when timed from the body's free moment)
+                seen, answers = ex.free_at if anchor[1] is None else anchor[1], anchor[2]
+                named = None if anchor[1] is not None else named
+            walk = 1 if ends is None and any(self._down_at(k, T) for k in G.WALK) else 0       # (the walk that ends is none of the shot's)
             # ---- the draw, by its context
             n = None
             if body:
@@ -455,7 +616,7 @@ class Motor:
                 if isinstance(intent, G.BackShot):         # walking away already (B down) or B the gesture's own
                     away = G.OTHER[intent.side]
                     prefer["walk"] = int(away in self.want or self._down_at(away, T))
-                if isinstance(intent, G.Jump):
+                if isinstance(intent, G.MOVES):
                     prefer = {"ctx": intent.ctx or ("travel" if intent.moving or walk else "stand"), "after": after}
                 elif isinstance(intent, G.HeldShot):
                     prefer = {"chord": int(intent.jump), "after": after}
@@ -473,19 +634,35 @@ class Motor:
             off = getattr(intent, "off", None)             # (every kind: of the tier nearest to ours - E7)
             span = getattr(intent, "gap", None)            # the gap after the free moment (a moving JumpShot's)
             within = {k: v for k, v in (("off", off), ("gap", span)) if v}
+            if self.cfg.turn_alone and isinstance(intent, G.BackShot):
+                within["alone"] = (self.turn_s, INF)
             buff = isinstance(intent, G.BuffCast)          # (a buff's taps hang on no attack speed: its role's own pool)
             d = lib.draw(kind, None if buff else swing, prefer, n=n, within=within or None)
             if d is None and isinstance(intent, G.HeldShot):  # no held shot recorded at all: a shot's own times
                 d = lib.draw("jump_shot" if intent.jump else "ground_shot", swing, {"walk": walk, "after": after})
                 d = d and {**d, "ex": lib.rng.uniform(0.2, 0.8) if lib.humanize else 0.5}
             if d is None:
-                h.refused, h.why = True, f"the style holds no {kind}"
+                h.refused, h.why = True, "its own turn would come too late for its throw" if "alone" in within and lib.kinds.get(kind) else f"the style holds no {kind}"
                 return h
             if isinstance(intent, G.HeldShot) and intent.jump and "jh" not in d:
                 j = lib.draw("jump_shot", swing, {"walk": walk, "after": after}) or {}
                 d.update(off=j.get("off", 0.05), jh=j.get("jh", 0.17))
             # ---- when: the anchor
-            if body and after is not None:
+            if named == "at":
+                T = max(anchor[1], now + EPS)
+            elif answers is not None:                      # (moved to its answer once its keys are known: below)
+                T = max(seen, now) + EPS
+            elif ends is not None:
+                _, _, change, whole, hold = anchor
+                at = d.get("off", 0.0) if "jh" in d and not isinstance(intent, G.GroundShot) else 0.0          # (the attack key after the gesture's own moment: gestures.events)
+                if jumps and at > min(whole, whole - change) - EPS:
+                    if again and lib.humanize:
+                        self.want = set(want)
+                        return self._draft(intent, anchor, again - 1, anew, press)
+                    h.refused, h.why, self.want = True, "no chord of theirs fits the walk's end", set(want)
+                    return h
+                T, h.gap = ends + whole - at, change
+            elif body and after is not None:
                 ref = {"landing": ex.air_until, "swing_end": ex.swing_until}.get(
                     named, ex.air_until if after == "jump" and ex.air_until > -INF else ex.free_at)
                 gap = anchor[1] if anchor and len(anchor) > 1 else None
@@ -523,18 +700,36 @@ class Motor:
             let_go = None
             if isinstance(intent, G.BackShot):
                 let_go, T = self._back_keys(intent, d, T, swing)
+            elif isinstance(intent, G.Leap):               # (its walk key is in its own events; the climb key's end as well)
+                self.want.add(side)
+                if intent.let_go is not None:
+                    self.want.discard(intent.let_go[0])
+                if intent.up is not None:
+                    self.want.add("up")
             elif body and side in G.WALK:
                 moving, step = bool(intent.moving), intent.step
-                is_down = self._down_at(side, T)
+                is_down = not press and self._down_at(side, T)
                 if step is None:
-                    step = moving or ex.facing(T) != side
-                if step and not is_down:
+                    step = moving or press or ex.facing(T) != side
+                if ends is not None:
+                    for k in ("lead", "wup", "tgap"):
+                        d.pop(k, None)
+                    d["lead"] = T - ends - change
+                    if self._down_at(G.OTHER[side], now):
+                        d["tgap"] = change
+                        self.want.discard(G.OTHER[side])
+                    if moving:
+                        self.want.add(side)
+                    else:
+                        d["wup"] = hold - d["lead"]
+                elif step and not is_down:
                     wup = not moving
                     span = getattr(intent, "lead", None) if wup or isinstance(intent, G.Jump) else None
-                    if "lead" not in d or ("wup" in d) != wup or (span and not span[0] <= d["lead"] <= span[1]):
+                    within = None if not span else {"lead": span[:2], **({"wup": span[2:]} if wup and len(span) == 4 else {})}
+                    if "lead" not in d or ("wup" in d) != wup or (within and not all(a <= d[k] <= b for k, (a, b) in within.items())):
                         has, lk = (("lead", "wup"), ()) if wup else (("lead",), ("wup",))
                         f = (lib.field(kind, swing, ("lead", "wup", "tgap"), has=has, lacks=lk,
-                                       within={"lead": span} if span else None)
+                                       within=within)
                              or lib.field("jump_shot", swing, ("lead", "wup", "tgap"), has=has, lacks=lk)
                              or ({"lead": 0.1, "wup": 0.08} if wup else {"lead": 0.1}))
                         for k in ("lead", "wup", "tgap"):
@@ -552,11 +747,31 @@ class Motor:
                 else:
                     for k in ("lead", "wup", "tgap"):
                         d.pop(k, None)
+                    if moving and is_down:                 # down already - from here on for good (a turn's tap too)
+                        self.want.add(side)
+                        self._keep_down(next(e for e in self.plan[side] if e[0] <= T < e[1]))
+            if isinstance(intent, G.Grab):
+                self.want.add("up")
             ev = [[T + t, self.roles[r], up] for t, r, up in
                   G.events(intent, d, swing, air if self.cfg.noop_jumps else None)]
             if let_go is not None:                         # the mob's side was down: it comes up before B's down
                 ev.append([T + let_go, self.roles[intent.side], True])
-            if after is None and not named:                # a reaction is to the FIRST key (the walk key's own press)
+            if answers is not None:
+                first, begin = min(e[0] for e in ev), max(seen, now) + EPS
+                shoot = next(t for t, k, up in sorted(ev, key=lambda e: e[0]) if k == self.roles["attack"] and not up)
+                least = shoot + max(0.0, begin - first) - seen
+                h.gap = self._answer(answers, -INF)
+                turn = next((t for t, k, up in ev if k == self.roles.get(side) and not up), -INF) if not isinstance(intent, G.BackShot) else -INF
+                if h.gap < least or shoot - turn < self.cfg.turn_step_s:     # too fast for it, or its own turn too late for its throw: both drawn again; at last, among the answers it can still give
+                    if again and lib.humanize:
+                        self.want = set(want)
+                        return self._draft(intent, anchor, again - 1, anew, press)
+                    h.gap = self._answer(answers, least)
+                by = seen + h.gap - shoot if h.gap is not None else begin + self._reaction() - first
+                for e in ev:
+                    e[0] += by
+                T += by
+            elif after is None and not named and ends is None:         # a reaction is to the FIRST key (the walk key's own press)
                 first = min(e[0] for e in ev)
                 if first < T:
                     for e in ev:
@@ -572,23 +787,39 @@ class Motor:
                     self.want.discard(other)
             # ---- held back until it fits: the clock, the body, the key itself, the hand rules
             urgent = getattr(intent, "urgent", False)
+            turns = self.cfg.turn_alone and shoots and side in G.WALK and getattr(intent, "step", None) is not False
             for _ in range(12):
-                need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot")
+                need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot", self.cfg.swing_end_s if named == "at" else EPS)
                 if buff:                                   # (ignored inside a swing or a flight: not before the body is free)
                     need = max(need, ex.free_at + EPS - min(e[0] for e in ev))
+                if need <= 0 and turns:
+                    short, own = self._short(ev, side, intent)
+                    if short and (ends is not None or own and anew and lib.humanize):
+                        short = INF                        # (its own draw is to blame: drawn anew first; and the end of our walk is where it is)
+                    if short == INF:
+                        break
+                    need = short + self._dither() if short else 0.0
                 if need <= 0:
                     break
                 need += self._dither() if need > 0 and _ == 0 and min(e[0] for e in ev) < now + EPS else 0.0
                 for e in ev:
                     e[0] += need
                 T += need
-            self._schedule(h, intent, ev, T, swing, air, body, jumps)
-            h.draw = d
+            if turns and self._short(ev, side, intent)[0]: # THE TURN BEFORE THE THROW (the module's text)
+                self.want = set(want)
+                press |= not any(k == side and not up for _, k, up in ev)
+                if anew and lib.humanize and ends is None:
+                    return self._draft(intent, anchor, anew=anew - 1, press=press)
+                h.refused, h.why = True, "its own turn would come too late for its throw"
+                return h
+            h.draw, h.t = d, T
+            h.plan, self.want = (ev, T, swing, air, body, jumps, self.want), want
         return h
 
     def cancel(self, h: Handle) -> None:
         """Drop what of a gesture has not been sent: a key-down still to come goes with its key-up; a key already
-        down comes up as planned. The expectations go back when nothing of it was sent and nothing came after."""
+        down comes up as planned. The expectations go back when nothing of it was sent and nothing came after. A walk
+        key of the held set whose press went with it is pressed for the hold."""
         with self.lock:
             if h.refused or h.cancelled:
                 return
@@ -596,13 +827,35 @@ class Motor:
             for e in h.presses:
                 if e[2] is not None and c.pending(e[2]):
                     c.cancel(e[2], e[3])
+                    self.expect.unface(e)
                     lst = self.plan.get(e[4], [])
                     if e in lst:
                         lst.remove(e)
                 else:
                     sent = True
-            if not sent and h.snap is not None and h.serial == self.expect.serial:
+            # (nothing came after - for a walk's end (`ends`): nothing that the expectations know of, so a potion's tap in between does not keep a swing alive that will not be)
+            if not sent and h.snap is not None and (h.serial == self.expect.serial or h.ends is not None and h.touched == self.expect.touched):
                 self.expect.restore(h.snap)
+                self._tidy()
+            else:                                          # (a cast that will not be: it freezes no turn)
+                off = [q for q in h.casts or () if q > self.clock()]
+                self.expect.swings = [q for q in self.expect.swings if q[0] not in off]
+            if not sent:                                   # (the climb key a leap was to let go stays down, and the walk key of a walk that was to end)
+                for k, e in h.let:
+                    self._keep_down(e)
+                    self.want.add(k)
+                if isinstance(h.intent, (G.Grab, G.Leap)) or h.ends is not None:
+                    self.want -= h.added
+            for k in G.WALK:
+                if k in self.want and self._open(k) is None:
+                    self._press(k, max(self.clock() + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
+
+    def _tidy(self) -> None:
+        """An arrow's press that was taken back, or that a gesture's own press replaced, is down for nobody. (It stayed down in `Expect.faces` for good; one of each side left there, and no key alone turned our belief
+        any more. Config `turn_alone` or `turn_unsure`: without them as it was.)"""
+        if self.cfg.turn_alone or self.cfg.turn_unsure:
+            ex = self.expect
+            ex.faces = [e for e in ex.faces if e[1] < INF or any(q is e for q in self.plan.get(e[-1], ()))]
 
     def _attack_press(self, h: Handle):
         """A shot's attack-key press whose key-up is still to come (None: refused, cancelled, or up already)."""
@@ -637,6 +890,7 @@ class Motor:
             win = (self._fact("us.cast_lag_s", 0.15) + 0.2 if self._measured("us.cast_lag_s") else 0.35) + self.period
             for k in range(1, more + 1):
                 h.casts.append(last + k * swing)
+                ex._swing(h.casts[-1], h.casts[-1] + swing)
                 ex.open.append({"what": "cast", "t": h.casts[-1], "until": h.casts[-1] + win})
             ex.swing_until = max(ex.swing_until, h.casts[-1] + swing)
             h.end = max(h.end or up, up)
@@ -660,11 +914,24 @@ class Motor:
             gone = [c for c in h.casts if c > t]
             if gone:
                 h.casts = [c for c in h.casts if c <= t]
+                ex.swings = [q for q in ex.swings if q[0] not in gone]
                 ex.open = [o for o in ex.open if not (o["what"] == "cast" and o["t"] in gone)]
                 if ex.swing_until <= gone[-1] + swing + 1e-9:
                     ex.swing_until = (h.casts[-1] + swing) if h.casts else min(ex.swing_until, t)
             h.end = max(t, max((p[1] for p in h.presses if p[1] < INF and p is not e), default=t))
             return True
+
+    def acted(self, t: float, secs: float) -> float:
+        """The game took a skill's key at `t` (the clock of `tick`'s events) and holds the body for `secs` from there: a later end than believed is believed from now on, an
+        earlier one never. -> how much later, s."""
+        with self.lock:
+            a, ex = t + self.t0 - self._lag, self.expect
+            late = a + secs - ex.swing_until
+            if late <= EPS:
+                return 0.0
+            ex.swing_until = a + secs
+            ex._swing(a, a + secs)
+            return late
 
     def confirm(self, what: str, t: float, air: float | None = None) -> dict | None:
         """Perception saw what a key should give, at the run time `t` (a frame's): "takeoff" = the first air frame
@@ -677,15 +944,18 @@ class Motor:
                 if e["what"] == what and e["t"] - 0.02 <= ta <= e["until"]:
                     ex.open.remove(e)
                     if what == "takeoff" and e["t"] >= ex.jump_t - 1e-9:
-                        ex.air_until = ta - self.period / 2 + (self._fact("us.air_s", 0.563) if air is None else air)
+                        own = ex.flight if ex.flight is not None else air
+                        ex.air_until = ta - self.period / 2 + (self._fact("us.air_s", 0.563) if own is None else own)
                     return e
         return None
 
-    def _hold_style(self, keys: set) -> None:
-        """`hold` with a style: the frame rule on every change, and a swap of the walk keys drawn as a turn."""
+    def _hold_style(self, keys: set, at: float | None = None) -> None:
+        """`hold` with a style: the frame rule on every change, and a swap of the walk keys drawn as a turn. `at`: a moment to come, itself
+        no frame's."""
         with self.lock:
             self._mine()
             now, lib = self.clock(), self.lib
+            begin = lambda: at if at is not None and at > now + EPS else now + EPS + self._dither()           # noqa: E731
             # sorted: a set's order follows the process's hash seed, and each key below takes a draw
             add, drop = sorted(keys - self.want), sorted(self.want - keys)
             self.want = set(keys)
@@ -693,20 +963,18 @@ class Motor:
             new = next((k for k in add if k in G.WALK and not self._down_at(k, now) and not self._coming(k, now)), None)
             if old is not None and new is not None and G.OTHER[old] == new:
                 g = (lib.draw("turn", self._fact("us.swing_s", 0.6)) or {"g": 0.03})["g"]
-                t = now + EPS + self._dither()
+                t = begin()
                 self._release(old, t if g >= 0 else t - g)
                 self._press(new, t + g if g >= 0 else t, INF)
                 add, drop = [k for k in add if k != new], [k for k in drop if k != old]
             for k in add:
                 e = next((e for e in reversed(self.plan.get(k, ())) if e[1] > now), None)
-                if e is not None:                          # down, or a gesture's own press of it to come:
-                    if e[1] < INF:                         # it now stays down
-                        self.keys.cancel(e[3])
-                        e[1], e[3] = INF, None
+                if e is not None:                          # down, or a gesture's own press of it to come
+                    self._keep_down(e)
                     continue
-                self._press(k, max(now + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
+                self._press(k, max(begin(), self._last_up(k) + KEY_GAP), INF)
             for k in drop:
-                self._release(k, now + EPS + self._dither())
+                self._release(k, begin(), keep=at is not None)
 
     # ---- inside the gestures ---------------------------------------------------------------------------------
     def _fact(self, name: str, default: float) -> float:
@@ -724,6 +992,18 @@ class Motor:
         if not self.lib.humanize:
             return 0.0
         return max(0.02, self.lib.reaction() - self.period / 2 - self.tick_own)
+
+    def _answer(self, answers, least: float) -> float | None:
+        """One of the player's answers (sorted, s; between two of them that follow each other), `least` s or slower: one under it is
+        drawn again - the same as drawing among the rest. None: no frame period of them is left there."""
+        n = len(answers) - 1
+        if answers[n] - least < self.period:
+            return None
+        i = bisect_right(answers, least) - 1
+        k0 = 0.0 if i < 0 else i + ((least - answers[i]) / (answers[i + 1] - answers[i]) if answers[i + 1] > answers[i] else 0.0)
+        k = k0 + (self.lib.rng.random() if self.lib.humanize else 0.5) * (n - k0)
+        i = min(int(k), n - 1)
+        return max(least, answers[i] + (k - i) * (answers[i + 1] - answers[i]))
 
     def _dither(self) -> float:
         """The frame rule's uniform 0..1 frame period (0 with humanizing off)."""
@@ -766,6 +1046,12 @@ class Motor:
     def _open(self, key: str):
         return next((e for e in reversed(self.plan.get(key, ())) if e[1] == INF), None)
 
+    def _keep_down(self, e: list) -> None:
+        """The planned press `e` has no key-up any more: it stays down until `_release`."""
+        if e[1] < INF:
+            self.keys.cancel(e[3])
+            e[1], e[3] = INF, None
+
     def _last_up(self, key: str) -> float:
         return max((e[1] for e in self.plan.get(key, ()) if e[1] < INF), default=-INF)
 
@@ -776,7 +1062,7 @@ class Motor:
         if h is not None:
             h.presses.append(e)
         if key in G.WALK:
-            self.expect.face(key, d)
+            self.expect.face(e)
         return e
 
     def _release(self, key: str, t: float, keep: bool = False) -> None:
@@ -789,12 +1075,13 @@ class Motor:
         if self.keys.pending(e[2]) and not (keep and t > e[0]):    # asked down and dropped before it went down
             self.keys.cancel(e[2])
             self.plan[key].remove(e)
+            self.expect.unface(e)
             return
         e[1] = max(t, e[0] + KEY_GAP)
         e[3] = self.keys.at(e[1], key, True)
 
-    def _fits(self, ev: list, now: float, jumps: bool, shoots: bool, urgent: bool, potion: bool) -> float:
-        """How much later the gesture's events must be (0: they fit)."""
+    def _fits(self, ev: list, now: float, jumps: bool, shoots: bool, urgent: bool, potion: bool, after: float = EPS) -> float:
+        """How much later the gesture's events must be (0: they fit). `after`: a jump key this long after a swing's end."""
         ex, lib, need = self.expect, self.lib, 0.0
         need = max(need, now + EPS - min(e[0] for e in ev))
         first = {}
@@ -803,7 +1090,7 @@ class Motor:
                 first[key] = t
         jk, ak = self.roles.get("jump"), self.roles.get("attack")
         if jumps and jk in first:
-            need = max(need, ex.free_at + EPS - first[jk])
+            need = max(need, ex.air_until + EPS - first[jk], ex.swing_until + after - first[jk])
         if shoots and ak in first:
             need = max(need, ex.swing_until + EPS - first[ak])
         spans, down_t = [], {}
@@ -833,22 +1120,87 @@ class Motor:
                         need = max(need, e[0] + CHORD_CLEAR - d)
         return need
 
+    @property
+    def turn_s(self) -> float:
+        """How long the new side's key is down alone before a throw that it has to turn: the game's step, and what the path to the game may take off it."""
+        return self.cfg.turn_step_s + self.cfg.turn_wire_s
+
+    def _short(self, ev: list, side: str, intent) -> tuple:
+        """THE TURN BEFORE THE THROW (the module's text): how much later a shot's events must be so that `side` turns us before its attack key, s (0: it does already, INF: no wait helps), and: is its own
+        draw to blame, not a key that is down or planned already? The walk keys as `_schedule` will have them; a stretch that is over, or that is none of the gesture's, turned us by the belief's own rule."""
+        ex, K, pend = self.expect, G.WALK, self.keys.pending
+        q = [[e[0], e[1], e[2], e[-1]] for e in ex.faces]
+        own, skip, first, keep = {}, set(), INF, isinstance(intent, (G.BackShot, G.Leap))
+        for t, key, up in sorted((e for e in ev if e[1] in K), key=lambda e: e[0]):
+            first = min(first, t)
+            held = next((p for p in reversed(q) if p[3] == key and p[1] == INF), None)
+            if not up:
+                if any(p[3] == key and p[0] <= t < p[1] for p in q):         # (down as things will be then: this gesture may have let it go first)
+                    skip.add(key)
+                elif held is not None and held[2] is not None and pend(held[2]):
+                    held[0] = t
+                    skip.add(key)
+                else:
+                    own[key] = [t, INF, None, key]
+                    q.append(own[key])
+            elif key in own:
+                own.pop(key)[1] = t
+            elif key not in skip and held is not None:
+                if held[2] is not None and pend(held[2]) and not (keep and t > held[0]):
+                    q.remove(held)
+                else:
+                    held[1] = max(t, held[0] + KEY_GAP)
+        ak = self.roles["attack"]
+        att = min(t for t, key, up in ev if key == ak and not up)
+        ch, face, short, mine = alone(q), ex.side, INF, True
+        moves = {t for t, key, _ in ev if key in K}
+        for i, (when, to) in enumerate(ch):
+            if when > att:
+                if to == side and when not in moves:       # (the old arrow comes up only then, or ours goes down: by the plan, and it stays there while the shot waits)
+                    short, mine = when - att + self.turn_s, False
+                    break
+                continue
+            if not to or to == face:
+                continue
+            end = ch[i + 1][0] if i + 1 < len(ch) else INF
+            least = self.turn_s if end >= att or end > first else ex.step
+            most = max(free_of(when, min(att, end), ex.swings), default=0.0)
+            if most > 0 and most >= least - 1e-6:
+                face = to
+                continue
+            face = 0 if most > 0 else face
+            if to == side:
+                at = next((b for a, b in ex.swings if a <= when < b), when)       # (in a swing: it turns us from its end on)
+                mine = not (end >= att and when < first)
+                short = least - (min(att, end) - at) if not mine or at > when else INF
+        return (0.0, False) if face == side else (max(short, EPS), mine)
+
     def _schedule(self, h: Handle, intent, ev: list, T: float, swing: float, air: float, body: bool, jumps: bool) -> None:
         ex = self.expect
         h.snap, h.t = ex.state(), T
         ex.serial += 1
         h.serial = ex.serial
-        down_t, presses, skip = {}, [], set()
+        down_t, presses, skip, stays = {}, [], set(), set()
         for t, key, up in sorted(ev, key=lambda e: e[0]):
             if not up:
                 if self._down_at(key, t):
                     skip.add(key)                          # (a key that is down already: nothing of it is ours)
                     continue
+                e = self._open(key)
+                if e is not None and self.keys.pending(e[2]):      # held, its press still to come: this one is it
+                    self.keys.cancel(e[2])
+                    self.plan[key].remove(e)
+                    self._tidy()
+                    stays.add(key)
                 down_t[key] = t
+            elif key in stays:
+                continue
             elif key in down_t:
                 presses.append((key, down_t.pop(key), t))
             elif key not in skip:                          # a turn: the other walk key's up (a backward shot's: its
-                self._release(key, t, keep=isinstance(intent, G.BackShot))     # held away key's, kept: `_release`)
+                if (isinstance(intent, G.Leap) or h.ends is not None) and self._open(key) is not None:
+                    h.let.append((key, self._open(key)))
+                self._release(key, t, keep=isinstance(intent, (G.BackShot, G.Leap)))     # held away key's, kept: `_release`)
         presses += [(k, t, INF) for k, t in down_t.items()]
         lag = self._fact("us.takeoff_lag_s", 0.0)
         jk, ak = self.roles.get("jump"), self.roles.get("attack")
@@ -868,8 +1220,10 @@ class Motor:
                 win = (self._fact("us.cast_lag_s", 0.15) + 0.2 if self._measured("us.cast_lag_s") else 0.35) + self.period
                 ex.open += [{"what": "cast", "t": c, "until": c + win} for c in casts]
         if body:
-            ex.last_kind = "jump" if isinstance(intent, G.Jump) else "shot"
-        h.end = max((e[0] for e in ev), default=T)
+            ex.last_kind = "jump" if isinstance(intent, G.MOVES) else "shot"
+        h.end, h.first = max((e[0] for e in ev), default=T), min((e[0] for e in ev), default=T)
+        ex.touched += ex.state() != h.snap
+        h.touched = ex.touched
 
     def _mine(self) -> None:
         self._beats(own=False)

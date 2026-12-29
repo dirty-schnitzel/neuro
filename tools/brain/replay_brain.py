@@ -81,6 +81,26 @@ def cap_of(name) -> Cap:
     return _caps[name]
 
 
+class Speeds:
+    """The mobs' speeds as the live tracker's records hold them (track/mobs.py: a mob's way over its last config Track.vx_s of sightings), for a kept replay's or a
+    hunt's mobs, which hold only their places."""
+
+    def __init__(self):
+        self.seen, self.c = {}, Config().track
+
+    def of(self, t: float, i: int, x: float, seen: bool) -> float:
+        h = self.seen.setdefault(i, [[], 0.0])
+        if seen:
+            if h[0] and t - h[0][-1][0] > 1.0:
+                h[0].clear()
+            while len(h[0]) > 2 and t - h[0][0][0] > self.c.vx_s:
+                del h[0][0]
+            h[0].append((t, x))
+            if t - h[0][0][0] >= self.c.vx_min_s:
+                h[1] = (x - h[0][0][1]) / (t - h[0][0][0])
+        return h[1]
+
+
 def intervals(spec) -> list:
     """'M2' / 'JJ2:2' / 'REF:3' -> [(t0, t1)] on the capture's clock."""
     name, _, part = spec.partition(":")

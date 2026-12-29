@@ -103,7 +103,7 @@ class Numbered(FakeScreen):
         return self.grab(), 1000 + j
 
 
-def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen=FakeScreen):
+def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen=FakeScreen, alarm=lambda: None):
     holder = {}
 
     def make_kb(hwnd, *_):
@@ -113,7 +113,7 @@ def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen
     monkeypatch.setattr(runner, "find_window", lambda: 1)
     monkeypatch.setattr(runner, "Keyboard", make_kb)
     monkeypatch.setattr(runner, "Screen", screen)
-    monkeypatch.setattr(runner, "alarm", lambda: None)
+    monkeypatch.setattr(runner, "alarm", alarm)
     monkeypatch.setattr(runner, "foreground_title", lambda: "Some Other Window")
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
     monkeypatch.setattr(runner, "ASSETS", FX)
@@ -199,6 +199,33 @@ def test_a_lost_scene_camera_stops_the_presses_until_it_is_found(tmp_path, monke
     assert not [k for k in _keys(out) if k["down"] and k["t"] > t_lost + 0.05]
 
 
+@pytest.mark.parametrize("camera", ["seen", "lost"])
+def test_a_look_over_a_second_late_presses_the_walk_key_again(tmp_path, monkeypatch, hunting, camera):
+    """The program hangs 1.2 s while we walk at a mob: the Motor lets go of every key at its next tick. The brain sends a walk key only when its wish changes:
+    believing it still down, it never pressed it again and we stood for good. With the scene camera lost on the late look too: one start afresh, when it is found, not two."""
+    from test_utility import a_mob
+    from neuro.brain.utility import Utility
+    resets, real = [], Utility.reset
+    monkeypatch.setattr(Utility, "reset", lambda self: resets.append(1) or real(self))
+
+    class Hangs(Sight):
+        def observe(self, frame, t, cursor=None, keys=None):
+            until = time.perf_counter() + (1.2 if self.n == 80 else 0.0)
+            while time.perf_counter() < until:
+                pass
+            return super().observe(frame, t, cursor, keys)
+    monkeypatch.setattr(hunt_utility, "Perceiver", Hangs)
+    monkeypatch.setattr(Sight, "mobs", (a_mob(4, 900.5, 50.0, node=1),))
+    monkeypatch.setattr(Sight, "lost", staticmethod(lambda n: camera == "lost" and 82 <= n < 90))   # (look 82: the first after the hang)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=3.0)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and "ticks after a gap over 1 s: 1" in log, log
+    walk = [(k["down"], k["t"]) for k in _keys(out) if k["key"] == "right"]
+    assert [d for d, _ in walk] == [True, False, True, False], walk     # down, let go of at the late tick, down again, the end
+    assert walk[2][1] - walk[1][1] < 0.5 and walk[3][1] > 2.8, walk
+    assert len(resets) == 1 and log.count("the brain starts afresh") == 1
+
+
 def test_the_tracker_stopping_stops_the_hunt(tmp_path, monkeypatch, hunting):
     monkeypatch.setattr(Sight, "dead_at", 20)
     code, kb, out = _run(tmp_path, monkeypatch, seconds=2.0)
@@ -230,6 +257,78 @@ def test_no_hunt_without_a_style_a_tracker_or_with_a_node_the_map_lacks(tmp_path
     code, kb, out = _run(tmp_path / "c", monkeypatch)
     assert code == 2 and "NOT STARTED: the tracker" in (out / "log.txt").read_text(encoding="utf-8")
     assert kb.events == []
+
+
+def test_a_pause_starts_the_brain_afresh_once_though_the_guard_saw_the_focus_go_first(tmp_path, monkeypatch, hunting):
+    """The key clock's own thread finds the game not focused between two looks and lets go of the walk key; the loop's next frame finds it too and pauses."""
+    from neuro.brain.utility import Utility
+    resets, real, look, back = [], Utility.reset, hunt_utility.HuntBody.look, [0.0]
+    monkeypatch.setattr(Utility, "reset", lambda self: resets.append(1) or real(self))
+    _walks(monkeypatch)
+
+    def then_the_focus_goes(body, *a, **kw):
+        got = look(body, *a, **kw)
+        if body.frames_n == 80:
+            back[0] = time.perf_counter() + 0.5
+            while not body.motor.dropped and time.perf_counter() < back[0]:
+                pass
+        return got
+    monkeypatch.setattr(hunt_utility.HuntBody, "look", then_the_focus_goes)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=2.5, focus_script=lambda n: time.perf_counter() >= back[0])
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 0 and "PAUSED: game not focused" in log and "resumed" in log, log
+    assert [k["down"] for k in _keys(out) if k["key"] == "right"] == [True, False, True, False]
+    assert len(resets) == 1 and "the brain starts afresh" not in log, log
+
+
+# ---- an error in the hunt: the alarm -----------------------------------------------------------------------------------
+class Breaks(Sight):
+    """A look of the hunt fails, the walk key down."""
+    at = 80
+
+    def observe(self, frame, t, cursor=None, keys=None):
+        if self.n == self.at:
+            raise RuntimeError("a test")
+        return super().observe(frame, t, cursor, keys)
+
+
+def _walks(monkeypatch, sight=Sight):
+    from test_utility import a_mob
+    monkeypatch.setattr(hunt_utility, "Perceiver", sight)
+    monkeypatch.setattr(Sight, "mobs", (a_mob(4, 900.5, 50.0, node=1),))
+
+
+def test_an_error_in_the_hunt_lets_go_of_every_key_and_sounds_the_alarm_once(tmp_path, monkeypatch, hunting, linked):
+    """The bot stands among the mobs with nobody told: an error ended the hunt with a line in the log and no sound."""
+    link, _, _ = linked
+    beeps = []
+    _walks(monkeypatch, Breaks)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=5.0,
+                         alarm=lambda: beeps.append((set(FakeKeyboard.last.held), link.name, link.keys_up)))
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "aborted: RuntimeError: a test" in log and [k["down"] for k in _keys(out) if k["key"] == "right"] == [True, False]
+    assert beeps == [(set(), "siren", True)], beeps
+
+
+@pytest.mark.parametrize("end", ["f8", "lie"])
+def test_an_error_after_the_users_own_end_or_a_lie_detector_sounds_no_alarm(tmp_path, monkeypatch, hunting, end):
+    """F8, the dashboard's Stop, Abort and Exit are one question to serve (`until`): asked for in the very look that breaks. A Lie Detector has had its own siren."""
+    beeps, asked = [], []
+    real, look = hunt_utility.hunt_utility, hunt_utility.HuntBody.look
+
+    def breaks(body, *a, **kw):
+        got = look(body, *a, **kw)
+        if body.frames_n == 40:
+            asked.append(1)
+            if end == "lie":
+                body.status, body.end_kind = "STOPPED: lie detector", "lie"
+            raise RuntimeError("a test")
+        return got
+    monkeypatch.setattr(hunt_utility.HuntBody, "look", breaks)
+    monkeypatch.setattr(hunt_utility, "hunt_utility", lambda rig, rec, t0, until, area=None: real(
+        rig, rec, t0, lambda: "stopped by F8" if asked and end == "f8" else until(), area=area))
+    _, kb, out = _run(tmp_path, monkeypatch, seconds=5.0, alarm=lambda: beeps.append(1))
+    assert "aborted: RuntimeError: a test" in (out / "log.txt").read_text(encoding="utf-8") and asked and beeps == []
 
 
 # ---- the rate (runtime/pace.py; PLAN-utility step 1's close) ---------------------------------------------------------
@@ -337,7 +436,10 @@ def test_brain_utility_on_the_command_line(cli, tmp_path):
     assert got["cfg"].utility.use and got["cfg"].utility.likeness is None and got["cfg"].motor.use == "new"
     assert main(["run", str(tmp_path), "--character", CHARACTER]) == 0  # the default stays brain v2 on the KeyDriver
     assert not got["cfg"].utility.use and got["cfg"].motor.use == "old"
-    for bad in (["--brain", "utility", "--motor", "old"], ["--likeness", "0.5"], ["--area", "5"],
+    assert got["cfg"].utility.walk_on                                   # on; one option turns it off
+    assert main(["serve", str(tmp_path), "--brain", "utility", "--character", CHARACTER, "--no-walk-on"]) == 0
+    assert not got["cfg"].utility.walk_on
+    for bad in (["--brain", "utility", "--motor", "old"], ["--likeness", "0.5"], ["--area", "5"], ["--no-walk-on"],
                 ["--brain", "utility", "--likeness", "1.5"], ["--brain", "utility", "--area", "five"],
                 ["--brain", "v9"]):
         with pytest.raises(SystemExit) as e:
@@ -413,6 +515,7 @@ def test_the_snapshots_hold_what_the_records_hold_and_every_key_once(tmp_path, m
         tm = k["timings"]
         assert (s["tick"], s["mode"], s["u"], s["exp"], s["parts"], s["keys"], s["down"]) == \
             (k["n"], k["mode"], tm["u"], tm["exp"], tm["parts"], tm["keys"], tm["down"])
+        assert s["draw"] == tm["draw"] and s["draw"]["us"] == [100, 50, 1] and tm["parts"]["draw"] > 0
         assert s["hud"] == {"hp": k["obs"]["hp_now"], "hp_max": k["obs"]["hp_max"], "mp": k["obs"]["mp_now"],
                             "mp_max": k["obs"]["mp_max"]} and s["ms"]["gap"] == tm["gap_ms"]
     assert ticks[0]["timings"]["gap_ms"] is None and ticks[1]["timings"]["gap_ms"] > 0
@@ -473,6 +576,31 @@ def test_an_edit_of_the_characters_file_in_a_hunt_is_said(tmp_path, monkeypatch,
     log = (out / "log.txt").read_text(encoding="utf-8")
     assert code == 0 and "character file read: Keen Eyes 6 -> 7" in log
     assert re.search(r"character file NOT read: ProfileError.*the last good one stays", log)
+
+
+def test_the_pet_taken_out_of_the_characters_file_and_put_back_does_not_end_the_hunt(tmp_path, monkeypatch, hunting):
+    p = tmp_path / "Thief.toml"
+    text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
+    pet = text + "\n[pet]\nloots = true\nhp = 40\n"
+    p.write_text(pet, encoding="utf-8")
+    real, init, edits = _with_hp(Sight.observe), Sight.__init__, [(0.4, text), (0.9, pet)]
+
+    def start(self, *a, **k):
+        init(self, *a, **k)
+        self.profile_watch = profile.Watcher(profile.load(p), every_s=0.0)
+        self.us.slots = SimpleNamespace(keys={})
+    monkeypatch.setattr(Sight, "__init__", start)
+
+    def observe(self, frame, t, cursor=None, keys=None):
+        if edits and t > edits[0][0]:
+            p.write_text(edits.pop(0)[1], encoding="utf-8")
+        self.profile_watch.poll(t)
+        return real(self, frame, t, cursor, keys)
+    monkeypatch.setattr(Sight, "observe", observe)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=1.4)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "aborted" not in log, log[log.index("aborted"):][:200]
+    assert code == 0 and "the pet removed" in log and "the pet added" in log
 
 
 def test_a_flag_reaches_the_hunts_snapshot_and_its_record(tmp_path, monkeypatch, hunting, linked):

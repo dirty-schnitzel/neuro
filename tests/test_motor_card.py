@@ -42,6 +42,7 @@ def test_with_no_lateness_the_motor_is_todays():
     names = []
     for name, run in cases():
         run.motor.lateness = 0.0
+        run.motor.cfg.turn_alone, run.motor.expect.step = False, 0.0            # (that Motor threw before its own turn was sure: tests/test_turn_sure.py)
         assert stream(run) == gold[name], name
         names.append(name)
     assert names == list(gold)
@@ -171,6 +172,17 @@ def test_the_guard_lets_go_of_everything_within_one_tick_and_presses_nothing_whe
     reader.frame = (reader.frame[0] + 1, arrivals[-1], None)
     _run_for(m, now, 2.0, reader, arrivals, guard)
     assert guard() and len(sent) == n and not m.held()  # nothing pressed by itself
+
+
+@pytest.mark.parametrize("rate, ok", [(59.89, True), (60.10, True), (59.6, True), (60.4, True), (59.4, False), (60.6, False), (61.3, False), (62.65, False)])
+def test_late_frames_do_not_stop_a_hunt_and_a_card_that_runs_too_fast_does(rate, ok):
+    """59.89 and 60.10 over 5 s ended two hunts on a card at 60.01 (2026-12-27); a real fault read 61.3 and 62.6."""
+    from neuro.runtime.motor_card import CardGuard
+    reader, arrivals = Reader(), [10.0 - (399 - k) / rate for k in range(400)]
+    reader.frame = (400, arrivals[-1], None)
+    g = CardGuard(reader, type("F", (), {"where": (0, 0)})(), type("L", (), {"ok": True})(), arrivals, clock=lambda: 10.0)
+    g.update()
+    assert g() is ok and ("rate" in g.why) is not ok
 
 
 def test_the_guard_is_off_until_the_cards_rate_is_known():

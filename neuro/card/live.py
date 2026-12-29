@@ -30,7 +30,7 @@ What a run writes: log.txt, ticks.jsonl (runtime/recorder.py: obs, facts, timing
 the gate grades; `ev` = the look's events, the casts and hits with our keys; `age_ms` = how old the frame was when taken; `parts`
 (+ `publish`, the dashboard's part since the look before, with a dashboard's channel); `gap_ms` = since the frame looked at
 before (null after a pause); `keys` = the keys played since the look before, in the Motor's form [t, key, down], `down` = the
-keys down now; `mobs` = the mobs the tracker holds), keys.jsonl, keys.json, session.json, numbers.json.
+keys down now; `mobs` = the mobs the tracker holds; `draw` = the bot's boxes: neuro/dash/draw.py), keys.jsonl, keys.json, session.json, numbers.json.
 tools/perc/card/step3.py grades it.
 
 `serve --card --arduino PORT` (PLAN-card-hunt step 1; `hands`, card/hands.py): the same program holding the board too - no
@@ -54,6 +54,7 @@ import numpy as np
 
 from . import source
 from ..dash.channel import PREFIX
+from ..dash.draw import drawing_of
 from ..dash.link import Link
 from .keys import RENDEZVOUS, Announce
 from .record import beat
@@ -62,7 +63,8 @@ from .share import Share
 
 LOST_S = 2.0                                        # no scene camera this long: is it another map?
 ASK_S = 2.0                                         # ... asked this often
-RATE_OK = (59.9, 60.1)                              # the card's frames a second (it once ran at 61.3 until replugged)
+RATE_OK = (59.5, 60.5)                              # the card's frames a second over 5 s (a card at 60.01 read 59.89 and 60.10 there and
+                                                    # ended two hunts, 2026-12-27; the fault to catch: 61.3, 62.6 until replugged)
 
 
 class NoFrame(Exception):
@@ -401,6 +403,13 @@ class Maps:
         from ..nav.identify import MapIdentifier
         prof = active()
         say(f"character: {prof.name} ({prof.path})")
+        if cfg.utility.use:
+            u = cfg.utility
+            say(f"the walk through the last kill: {'on' if u.walk_on else 'OFF (--no-walk-on)'}; the body model "
+                + ("acts" if u.body_acts else "ONLY LOGS (--body-logs)") + "; rests: "
+                + ("OFF (--no-rest)" if not u.rest else "on, short and often (--rest-test)" if u.rest_test else "on")
+                + f"; the hunt's limit: {'drawn at its start' if u.limit is None else u.limit}, then "
+                + ("the exit from the game (--exit-game)" if u.exit_game else "the siren (the exit is off: --exit-game)"))
         self.cfg, self.say, self.profile = cfg, say, prof
         self.rig = Rig(cfg, None, None, None, None, LieDetector.load(ASSETS), prof.self_tag())
         self.rig.drops = False                                      # (not None: runner builds no drop pass of the host's)
@@ -710,7 +719,7 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
         rec.say(f"{time.perf_counter() - t0:7.2f}s {msg}")
 
     panel.rec, panel.run_say = rec, say
-    link.where = {"run": n_run, "map": map_id, "map_name": _map_name(map_id),
+    link.where = {"run": n_run, "t0": round(t0, 4), "map": map_id, "map_name": _map_name(map_id),
                   "character": getattr(getattr(maps, "profile", None), "name", None)}
     link.about(map=map_id, map_name=_map_name(map_id))
     panel.phase("observing")
@@ -775,7 +784,8 @@ def _observe(run: Path, cfg, maps, per, map_id, at, grab, finder, over, Pacer, s
             keyed = [[k["t"], k["key"], k["down"]] for k in ks or ()]          # the Motor's form (D6)
             for _, key, is_down in keyed:
                 (down.add if is_down else down.discard)(key)
-            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2), "parts": dict(per.parts),
+            timings = {"tick_ms": round(1000 * (b - a), 2), "age_ms": round(age, 2),
+                       "draw": drawing_of(per, say).look(obs, keys=ks), "parts": dict(per.parts),
                        "gap_ms": None if t_prev is None else round(1000 * (grab.t - t_prev), 2),
                        "keys": keyed, "down": sorted(down),
                        "mobs": None if per.mob_tracker is None else

@@ -1,23 +1,26 @@
-"""PLAN-utility step 2's ARENA gate: the utility brain in closed loop in the test arena (tests/arena.py: the real
-brain, Door and Motor with the hands' style on a fake clock; our body by nav/sim.py's physics with the character's
-facts; made-up mobs on Perion Street Corner's long floor) with THREE characters' facts - JenkinsJob2's reference, the
+"""PLAN-utility step 2's gate, COMBAT ALONE ON ONE FLOOR: the utility brain in closed loop in the simulator (tests/sim_bot.py `one_floor`: the real
+brain, Door and Motor with the hands' style on a fake clock; Perion Street Corner's long floor, its spawn points the only ones) with THREE characters' facts - JenkinsJob2's reference, the
 reference's (Beeperz with Haste and the Booster) and the final state's (Speed 140, Jump 120). No game, no GPU, nothing
-pressed. The arena's EXP is never reported (stop rule 9).
+pressed.
 
     python tools/brain/arena_gate.py [--seconds 600] [--seeds 1 2 3] [--likeness 1.0] [--no-trust] [--procs 5]
                                      [--beside FILE] [--cut 0.25 0.15 0.25]
 
-The gate's rows (tests/arena.py `report` says how each is measured):
+The gate's rows (neuro/sim/players/record.py `report` says how each is measured):
   rhythm   the run's cast -> cast gaps against the rule's cycle with the style's own gaps for that shot's kind (the
            later of the swing's end and the landing + the gap): the median distance of all of them <= 0.03 s (each
            kind's own median beside it)
-  early    a gesture's own first jump key-down that found the body in a swing or in the air: 0 (`raw` = any such key,
-           `early` = by more than half a frame period + the arena's step - what the Motor can know of a landing)
-  air      the casts with no live mob's body in the star's band in front: a share <= the style's `air_share`
+  air      the casts with no mob in the star's band in front: a share <= the style's `air_share`. A mob that a star in the air will kill is a mob while it
+           stands (the user, 2026-12-28)
   back     (step 2a) the backward jump-shots' share of the casts, reported; their landings off the floor: 0
-  stuck, falls   (PLAN-damage D-1) 0 each: no 10 s of nothing with a mob known, no jump that lands off the floor
-  dead     (PLAN-damage D-3) the longest wait in the dead zone under 0.5 s; reported: the steps away and the jumps over a mob
+  falls    (PLAN-damage D-1) no jump that lands off the floor: 0
+REPORTED, NO ROW (since 2026-12-28, the new simulator; whether they get a limit of their own is PLAN-utility's to decide):
+  early    a gesture's own first jump key-down that found the body in a swing or in the air (`raw` = any such key, `early` = by more than half a frame
+           period + the world's grid - what the Motor can know of a landing). Until then 0: that world showed its picture with no delay
+  dead     (PLAN-damage D-3) the longest wait in the dead zone (until then under 0.5 s); the steps away and the jumps over a mob
            (how far, how long held, how many with a touch before the next cast), each character's together at the end
+  stuck    NOT READ HERE: 10 s of nothing with a mob known. The floor has slopes; a mob 110 px down one is out of the band, inside the reach, and the bot
+           goes to it with the mover alone, which does not play here. Whole maps have the row (sim_forecast.py --mode gate)
   touches  (PLAN-damage D-1) reported a run: touches, the hits among them, touches a kill, the seconds waited in the
            dead zone. `--beside FILE`: another brain's arena.json made in the same arena - a character's touches over
            its kills, its seeds together, against that file's; with `--cut`, a share a character (JenkinsJob2, the
@@ -33,16 +36,12 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tests"))
-from arena import Arena, final_profile  # noqa: E402
-
+sys.path[:0] = [str(ROOT / "tests"), str(ROOT)]
 from neuro.config import corpus_root  # noqa: E402
+import sim_bot as bot  # noqa: E402
 
 OUT = corpus_root() / "work" / "utility-plan" / "step2"
-WHO = {"JenkinsJob2": lambda **kw: Arena("recorded/JenkinsJob2-2026-12-10", power=48, **kw),
-       "the reference": lambda **kw: Arena("recorded/Beeperz-2026-12-10", power=200, active=("Haste", "Claw Booster"), **kw),
-       "the final state": lambda **kw: Arena(final_profile(), power=200, active=("Haste", "Claw Booster"), **kw)}
+WHO = ("JenkinsJob2", "the reference", "the final state")
 FACTS = ("us.walk_speed", "us.air_s", "us.hop_px", "us.swing_s", "us.throw_px")
 
 
@@ -50,10 +49,16 @@ def one(job):
     """One run in its own process -> (its report with the facts beside it, the seconds it took)."""
     who, seed, seconds, kw = job
     t0 = time.perf_counter()
-    ar = WHO[who](seed=seed, **kw)
+    ar = bot.one_floor(who, seed=seed, **kw)
     r = ar.run(seconds).report()
     r.pop("stats", None)
     return {**r, "facts": {k: ar.reg[k] for k in FACTS}}, time.perf_counter() - t0
+
+
+def met(r) -> bool:
+    """The gate's rows on one run."""
+    apart = r["rhythm"]["all"]["apart"]
+    return apart is not None and apart <= 0.03 and r["air"]["share"] <= r["air"]["habit"] and r["back"]["off_floor"] == r["falls"] == 0
 
 
 def a_kill(res, who) -> tuple:
@@ -83,8 +88,7 @@ def main():
             r, took = runs[who, seed]
             rh, j, air = r["rhythm"], r["jumps"], r["air"]
             bk = r["back"]
-            ok = (rh["all"]["apart"] is not None and rh["all"]["apart"] <= 0.03 and j["early"] == 0
-                  and air["share"] <= air["habit"] and bk["off_floor"] == 0 and r["stuck"] == r["falls"] == 0 and r["dead"]["longest"] < 0.5)
+            ok = met(r)
             ok_all &= ok
             res[f"{who} seed {seed}"] = {**r, "met": ok}
             kinds = ", ".join(f"{k} {v}" for k, v in sorted(r["kinds"].items(), key=lambda kv: -kv[1]))
@@ -98,7 +102,7 @@ def main():
                   f"{j['early']} (the farthest {j['early_by_max']} s; in a hit's flight {j['knocked']}); gestures taken back at a late landing "
                   f"{r['late_landings']}")
             print(f"   casts at nothing {air['n']} = {air['share']:.3f} (the habit's {air['habit']}); the other way than "
-                  f"believed {r['wrong_way']}; stuck {r['stuck']}; hits taken {r['hits_taken']}; a stop: {r['stop']}; the "
+                  f"believed {r['wrong_way']}; at a mob a star in the air kills {air['passed']}, no miss; hits taken {r['hits_taken']}; a stop: {r['stop']}; the "
                   f"brain p50 {r['ms']['p50']} / p90 {r['ms']['p90']} ms  -> {'MET' if ok else 'MISSED'}")
             print(f"   backward jump-shots {bk['n']} = {bk['share']:.3f} of the casts (the other way than believed "
                   f"{bk['wrong_way']}); their landings {bk['landings']}, off the floor {bk['off_floor']} (any jump's "

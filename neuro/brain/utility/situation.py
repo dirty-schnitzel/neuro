@@ -41,6 +41,7 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              for Lucky Seven's 16)
     mobs     arrays, one entry a mob in the state (a tentative track is not one yet): mob_id, mob_kind, mob_x,
              mob_y, mob_node, mob_seen (found on this frame), mob_live (not dying), mob_hp (its meter's share; NaN)
+    speed(i) the speed mob i walks on at, px/s: the tracker's over its last 0.25 s; 0 while it is being hit
     box      {-1: [...], +1: [...]}: THE BOX ON EACH SIDE - indices of the SEEN LIVE mobs a throw to that side can
              hit, nearest first: the mob's body box overlaps THE STAR'S BAND on that side (above), and its CENTRE is
              not behind our x (THE NEAR END, PLAN-utility 2b-1, kept beside the band: a mob whose centre is behind
@@ -87,8 +88,16 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              from the tap's down (not before the body is free: handed over with the anchor "free" the anchor follows the
              free moment by the hands' gap) to its up, at the latest the attack key (the swing pins us). Seconds walked
              = the MEDIAN over the hands' own turning instances (`Look.hand_of`: `turn` - each one's walk key's lead and
-             up), the speed the registry's (`turn_walk`); hands with none: no walk. (A turning jump-shot's tap is
+             up), the speed the registry's (`turn_walk`); hands with none: no walk. With `Look.turn_after` (Combat, WHAT WE SEE
+             COMING) a shot handed over before the body is free turns after that moment, `x_off`'s too: the whole tap walks. (A turning jump-shot's tap is
              Combat's: which of the hands' taps depends on the mobs - `tap`, PLAN-damage D3.)
+    unsure   WE ARE NOT SURE OF OUR SIDE (neuro/facing.py, NOT SURE; the Motor's word, config Motor.turn_unsure): the side of the key that was down alone last, for less than the game's step
+             (-1 / +1); 0: we are sure, or the switch is off. `facing` is 0 then: neither side is believed, and a shot to either presses its arrow, so it is judged as one that turns
+             (`turned_from`; `turns` = `x_turn` to each side)
+    going    (when it began or will begin, the speed it began with), the picture's clock: our walk while a walk key is down (`on`: where it has us later, `reach`: when it has us at x); None: none
+    change   in a Situation MADE FOR THE FORETOLD END OF OUR OWN WALK (Combat's `_foresee`: this look, decided when that walk ends - `late` holds the time until
+             then, `x` = `x_cast` the place where the new walk key goes down): the player's own moment it is foretold by, (that key after the old one is up, the attack key after that,
+             how long the new one is a tap), s (None: any other look)
     drift    the side a jump made now could travel to although it is "in place": a walk key that is DOWN as our keys
              were sent, or that the Motor has PLANNED and not yet let go (`expect.walking`: a turn tap handed over
              a tick ago) - -1 / +1, 0: none. The jump keeps the walk's direction at its take-off (PLAN-motor M3; 2b-1's
@@ -109,7 +118,7 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
     floor, floor_lo, floor_hi    the floor under us (standing: our node; in the air: the first surface under us,
              where we land - with no graph the node we left) and its ends (the graph's; None with no graph)
     THE BODY, AS OUR KEYS GIVE IT (`KeyBelief`: the game's rules of rules/brain.md on the keys really sent - in open
-    loop the user's): held = the keys down; walk = the walk key down (-1 / +1 / 0); moving = a walk key was down
+    loop the user's): held = the keys down (none after a pause); walk = the walk key down (-1 / +1 / 0); moving = a walk key was down
     in the last second (the habit's context: B5); casts = the casts that began since the last tick [(when, by the
     held key, in a jump)] - an attack key-down with no swing running, and the held key again at each swing's end;
     swing_until / air_until / free_at = until when a swing runs, we are in the air, and the later of the two.
@@ -117,11 +126,14 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
     knows the keys PLANNED, not only the ones sent.
     rho      our EXP a second (value.py); price: what a second is worth to an urge
     area     the graph nodes we may hunt on (None: all); events: the tracker's events of this tick
+    view     what of the map the picture shows: ((x0, y0, x1, y1), the windows over it, each the same), map px; None: not
+             known (no scene camera; the open loop) - then nothing is asked about where to go
     period   the tick period, s: the median of the last ticks' gaps (one frame period is added wherever a moment is
              read off the picture); free_at: the Motor's expectation (PLAN-motor M2), None until it exists
-Step 3 adds the nodes of the area (mobs known, spawn points due, seconds from here), step 4 the drops.
+The mobs remembered out of view and the spawn points due are where.py's; step 4 adds the drops.
 """
 import bisect
+import copy
 import math
 from collections import deque
 from dataclasses import dataclass, field
@@ -165,7 +177,7 @@ def band_depth(band, lo: float, hi: float, top: float, feet: float) -> float:
 def band_depths(band, lo, hi, top, feet) -> np.ndarray:
     """`band_depth` of many bodies at once (arrays)."""
     x0, x1, up, half, widen = band
-    h = half + widen * (np.clip(hi, x0, x1) - x0)
+    h = half + widen * (np.minimum(np.maximum(hi, x0), x1) - x0)
     return np.where((hi >= x0) & (lo <= x1), np.minimum(feet + up + h, h - up - top), OUT)
 
 
@@ -259,6 +271,16 @@ class OurFacts:
 
     @classmethod
     def of(cls, reg) -> "OurFacts":
+        n = getattr(reg, "changes", None)
+        if n is not None:                       # (asked on every look: made again when a fact has changed)
+            kept = getattr(reg, "_ours", None)
+            if kept is None or kept[0] != n:
+                kept = reg._ours = (n, cls._read(reg))
+            return kept[1]
+        return cls._read(reg)
+
+    @classmethod
+    def _read(cls, reg) -> "OurFacts":
         get = reg.get
         key = get("key.role.attack")
         bound = get(f"key.{key}") if key else None
@@ -287,6 +309,18 @@ class OurFacts:
         """THE CYCLE of a run of jump-shots (PLAN-motor E7, the rule of the rhythm): from one cast to the next =
         the body's free moment - the later of the swing's end and the landing - + the player's gap."""
         return max((self.swing_s or 0.0) + off, (self.takeoff_lag_s or 0.0) + (self.air_s or 0.0)) + gap
+
+
+class _Asked(dict):
+    """{side: value}, each computed by `of(side)` when it is first asked for."""
+
+    def __init__(self, of):
+        super().__init__()
+        self.of = of
+
+    def __missing__(self, side):
+        v = self[side] = self.of(side)
+        return v
 
 
 @dataclass
@@ -328,6 +362,7 @@ class Situation:
     swing_until: float = -INF
     air_until: float = -INF
     vx: float = 0.0
+    vy: float = 0.0
     floor_y: float | None = None
     x_cast: float | None = None
     rise: float = 0.0
@@ -345,12 +380,19 @@ class Situation:
     box_floor: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     x_off: dict = field(default_factory=dict)
     drift: int = 0
+    going: tuple | None = None
+    change: tuple | None = None
     turn: int = 0
+    unsure: int = 0
     x_turn: float | None = None
+    turns: dict = field(default_factory=dict)
     box_turn: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     ground: object = field(default=None, repr=False)                            # the map's graph
     lip_line: tuple | None = None                               # THE LIP's floor outline (`set_lip`)
     _lipc: dict = field(default_factory=dict, repr=False)       # ... "mob" -> each mob's floor, "mid" -> its middle
+    view: tuple | None = None           # what of the map the picture shows: ((x0, y0, x1, y1), the windows over it, the
+                                        # same way) - None: not told, and where.py says nothing
+    records: list = field(default_factory=list, repr=False)     # the tracker's records behind the mob arrays (`speed`)
     late: float = 0.0                   # THE CARD'S LATENESS L (PLAN-card-hunt C5; 0 on the host): the state is `t`, the
                                         # decision is made L later, at `now` (Look.late)
 
@@ -359,6 +401,55 @@ class Situation:
         """The moment the brain decides, on the state's clock: `t` + L (the host: `t`). The body's free moment, our
         keys' times and the Motor's expectations are on that clock (the keys' own times)."""
         return self.t + self.late
+
+    def speed(self, i: int) -> float:
+        """The speed mob i walks on at, px/s (+ right): the tracker's over its last 0.25 s; 0 while it is being hit."""
+        m = self.records[i]
+        return 0.0 if m.state == "hit" else getattr(m, "vx", 0.0) or 0.0
+
+    def _goes(self) -> tuple:
+        """Our walk with its key down (`going`): (x where it goes on from, the speed there, when - now, or when it begins)."""
+        begin, v0 = self.going
+        top = 1.2 * self.f.walk_speed
+        x = self.x + (min(max(self.vx, -top), top) * max(0.0, self.air_until - self.t) if self.place == "air" else 0.0)
+        return x, walk_on(v0, self.f.walk_force, self.f.walk_speed, self.t - begin)[1], max(self.t, begin)
+
+    def on(self, t: float) -> tuple:
+        """Where our walk has us at the moment t of the picture's clock, its key still down: (x, the speed)."""
+        x, v, at = self._goes()
+        px, v = walk_on(v, self.f.walk_force, self.f.walk_speed, t - at)
+        return x + self.walk * px, v
+
+    def reach(self, x: float) -> float:
+        """When our walk, its key still down, has us at x (the picture's clock; passed already: now, or when it begins)."""
+        x0, v, at = self._goes()
+        px, a, top = (x - x0) * self.walk, self.f.walk_force, self.f.walk_speed
+        if px <= 0:
+            return at
+        if not a or v >= top:
+            return at + px / top
+        up = (top * top - v * v) / (2 * a)      # (px until it is as fast as we walk)
+        return at + ((math.sqrt(v * v + 2 * a * px) - v) / a if px <= up else (top - v) / a + (px - up) / top)
+
+    def set_boxes(self) -> None:
+        """`box` from where we are, `level`, `box_floor` and `box_turn` from where the next cast is taken (`x_cast`, `x_turn`, `floor_y`)."""
+        f, half = self.f, self.mob_half
+        if f.level is not None:                 # the mobs at the floor's height (the punch zone's, the touch's)
+            dy, adx = self.mob_y - self.floor_y, np.abs(self.mob_x - self.x_cast)
+            i = np.flatnonzero(self.mob_ok & (dy >= f.level[0]) & (dy <= f.level[1]) & (adx <= f.reach + half))
+            self.level = i[np.argsort(adx[i], kind="stable")]
+        same = self.floor_y == self.y and self.x_cast == self.x
+        self.box = _Asked(lambda side: self.in_band(self.x, self.y, side))      # (asked at a cast and a buff only)
+        self.box_floor = {side: self.box[side] if same else self.in_band(self.x_cast, self.floor_y, side) for side in (-1, 1)}
+        self.box_turn = {side: self.in_band(self.x_turn, self.floor_y, side) if side == self.turn else EMPTY_I for side in (-1, 1)}
+
+    def turned_from(self, side: int) -> "Situation":
+        """This look as if we faced the other way than `side`: what a shot to `side` that presses its arrow is judged by while we are not sure of our side."""
+        e = copy.copy(self)
+        e.unsure, e.facing, e.turn, e.x_turn = 0, -side, side, self.turns.get(side)
+        if len(e.mob_id) and e.f.band is not None and e.x_turn is not None:
+            e.box_turn = {side: e.in_band(e.x_turn, e.floor_y, side), -side: EMPTY_I}
+        return e
 
     def surface(self, xs) -> np.ndarray:
         """The floor's own height at each x (the module's text)."""
@@ -401,12 +492,21 @@ class Situation:
     def set_lip(self) -> None:
         """THE LIP's own facts of this tick (the module's text; Look.of calls it before the boxes): `lip_line` = the
         outline of the floor under us (`Graph.outline`), None when there is no lip to ask - no fact, no graph that
-        knows the floor's outline -, and every mob's floor (its node's surface at its x; NaN: on none) and its body's
-        middle."""
+        knows the floor's outline -, the floor's highest point and the middle of every mob's body."""
         line = getattr(self.ground, "outline", None)
         ol = self.lip_line = None if self.f is None or self.f.lip is None or line is None else line(int(self.floor))
         if ol is None:
             return
+        self._lipc.clear()
+        self._lipc["mid"] = self.mob_y + self.mob_body[:, 1] / 2.0
+        self._lipc["high"] = min(ol[4])         # our floor's highest point: a line that stays above it is over no lip
+
+    def _mob_floor(self) -> np.ndarray:
+        """Every mob's floor: its node's surface at its x (NaN: on none); computed when a lip is first asked for."""
+        mob = self._lipc.get("mob")
+        if mob is not None:
+            return mob
+        line = self.ground.outline
         nodes = set(self.mob_node.tolist())
         if len(nodes) == 1:                     # (the usual: every mob on one floor)
             o = line(nodes.pop())
@@ -420,7 +520,7 @@ class Situation:
                     k = self.mob_node == node
                     mob[k] = np.interp(self.mob_x[k], o[0], o[1], left=np.nan, right=np.nan)
         self._lipc["mob"] = mob
-        self._lipc["mid"] = self.mob_y + self.mob_body[:, 1] / 2.0
+        return mob
 
     def lip(self, i, x0, y0, want=None) -> np.ndarray:
         """THE LIP (the module's text): True where mob i is hidden from a throw taken from (x0, y0) - our x and our
@@ -436,7 +536,10 @@ class Situation:
             k = bisect.bisect_right(xl, x0)
             ours = yl[-1] if x0 == xl[-1] else self.floor_y if k == 0 or k == len(xl) else \
                 yl[k - 1] + (x0 - xl[k - 1]) * (yl[k] - yl[k - 1]) / (xl[k] - xl[k - 1])
-            up = self._lipc["mob"][i] < ours - higher   # (NaN: on no floor)
+            up = np.maximum(y0 - hand, self._lipc["mid"][i]) - self._lipc["high"] > theta
+            if not up.any():
+                return up
+            up &= self._mob_floor()[i] < ours - higher  # (NaN: on no floor)
             if not up.any():
                 return up
             up = np.flatnonzero(up)
@@ -445,10 +548,13 @@ class Situation:
             out[up[lip_pen(ol[0], ol[1], x0, y0 - hand, self.mob_x[ii], self._lipc["mid"][ii], ol[2]) > theta]] = True
             return out
         ours = np.interp(x0, ol[0], ol[1], left=self.floor_y, right=self.floor_y) - higher
-        mob = self._lipc["mob"][i]
+        over = np.maximum(np.asarray(y0) - hand, self._lipc["mid"][i]) - self._lipc["high"] > theta
+        if not over.any():                              # (neither end of any throw under our floor's highest point)
+            return NONE
+        mob = self._mob_floor()[i]
         if not (mob < ours.max()).any():                # no mob higher than our floor anywhere asked
             return NONE
-        up = mob < ours                                 # (NaN: on no floor)
+        up = over & (mob < ours)                        # (NaN: on no floor)
         if want is not None:
             up = up & want
         if not up.any():
@@ -475,6 +581,11 @@ class KeyBelief:
         self.swing_until = self.air_until = self.walk_t = -INF
         self.walk_from = -INF                   # the walk key that is down: its key-down
         self.walk = 0
+
+    def reset(self) -> None:
+        """After a pause: every key of ours came up while the brain was not stepped (its key-ups are not told, or told late, with their own times): none is
+        held. A swing or a jump begun before it goes on to its end, as in the game: a key-down inside it begins nothing."""
+        self.held, self.walk = set(), 0
 
     def _held_casts(self, t: float, f, new: list) -> None:
         sw = f.swing_s
@@ -532,6 +643,7 @@ class Look:
                                                 # `ground` = a swing's end -> a ground shot's key, `turn` = the turn
                                                 # taps: {"ground": ((lead, up), ...), ...}); None: the gap `ahead_s`
                                                 # holds for the gaps, no lead, no turn tap
+        self.turn_after = False                 # (Combat's `answer_turn`) a shot that turns, handed over before the body is free, presses its walk key after that
         self._turns = {}                        # `turn_walk`, kept by what it was asked with
         self.body = KeyBelief()
         self.late = 0.0                         # THE CARD'S LATENESS L (PLAN-card-hunt C5; the host: 0): set by the
@@ -548,7 +660,7 @@ class Look:
         self.item_keys = {}
         for i in profile.items:
             self.item_keys.setdefault(i.use, []).append(i.key)
-        self.buff_mp = {k.key: self.registry.get(f"skill.{k.name}.mp") for k in profile.skills if k.use == "buff" and k.key}
+        self.buff_mp = {k.key: self.registry.get(f"skill.{k.name}.mp") for k in profile.skills if k.use in ("buff", "hide") and k.key}
 
     def _half(self, kind: int) -> float:
         return self._body(kind)[0]
@@ -630,9 +742,10 @@ class Look:
         return (down[0] if len(down) == 1 else walk) if down else 0, walk_from
 
     def of(self, t: float, us: dict, mobs, keys, events, rho: float, price: float, buffs_until: dict | None = None,
-           expect=None) -> Situation:
+           expect=None, view: tuple | None = None) -> Situation:
         """`us`: track/us.Us.state(); `mobs`: the tracker's records (track/state.Mob); `keys`: our key events sent
-        since the last tick; `events`: this tick's; `buffs_until`: track/facts.Buffs.until; `expect`: the Motor's."""
+        since the last tick; `events`: this tick's; `buffs_until`: track/facts.Buffs.until; `expect`: the Motor's;
+        `view`: what of the map the picture shows (Situation.view)."""
         if self.last_t is not None and t > self.last_t:
             self.gaps.append(t - self.last_t)
         self.last_t = t
@@ -663,12 +776,13 @@ class Look:
             downs={k["key"]: k["t"] for k in keys or () if k["down"]},
             buffs=None if buffs_until is None else {n: u - t for n, u in buffs_until.items()},
             mp_buff=self._mp_buff(t, None if mp is None else mp[0], keys), f=f, rho=rho, price=price, area=self.area,
-            events=events or [], vx=us.get("vx") or 0.0, held=frozenset(self.body.held), walk=walk,
+            events=events or [], vx=us.get("vx") or 0.0, vy=us.get("vy") or 0.0, view=view, held=frozenset(self.body.held), walk=walk,
             moving=t - self.body.walk_t <= MOVING_S, casts=tuple(casts), late=late)
         b = self.body if getattr(expect, "swing_until", None) is None else expect
         s.swing_until, s.air_until = b.swing_until, b.air_until
         s.free_at = max(s.swing_until, s.air_until)
-        s.facing = getattr(expect, "facing", 0) or s.facing        # the keys planned say more than the keys sent
+        s.unsure = getattr(expect, "unsure", 0)
+        s.facing = 0 if s.unsure else getattr(expect, "facing", 0) or s.facing         # the keys planned say more than the keys sent
         if s.seen and s.x is not None:
             # where the next cast's key will find us: we keep our sideways speed while we fly; a walk key that is
             # down walks us only while the body is free, until the game takes its key-up, then we slide (the text)
@@ -683,9 +797,10 @@ class Look:
                 land, freed = s.air_until, s.swing_until + k
                 begin = max(walk_from + k, freed, land)                 # the walk: from the body free, the key down
                 end = min(t + ahead, t + late + s.period + k)           # ... to its key-up, sent within a tick of now
+                v0 = max(0.0, s.walk * vx) if begin == land > freed else 0.0        # a landing keeps the air's speed
+                s.going = (begin, v0)
                 if end > begin:
                     v, push = f.walk_speed, f.walk_force
-                    v0 = max(0.0, s.walk * vx) if begin == land > freed else 0.0    # a landing keeps the air's speed
                     _, now = walk_on(v0, push, v, t - begin)
                     far, v_up = walk_on(now, push, v, end - max(t, begin))
                     slide = min(t + ahead - end, v_up / f.drag) if f.drag else 0.0
@@ -703,15 +818,18 @@ class Look:
                 down = s.walk == side
                 if free_in > late:              # handed over with the anchor "free"
                     jump_in = free_in + ((h["move"] if down else h["stand"]) if h else gap)
+                    if self.turn_after and (s.unsure or s.facing and side != s.facing):
+                        jump_in = max(jump_in, free_in + lead)
                 else:                           # (decided at `now`, L after the state)
                     jump_in = late + react + (0.0 if down else lead)
                 walk_from = max(free_in, 0.0 if down else jump_in - lead)
                 s.x_off[side] = x_land + side * v * max(0.0, jump_in + lag - walk_from)
             # a ground shot that must turn first: its own turn tap's walk (the module's text)
             s.turn = -s.facing
-            if s.turn:                          # (handed over with the anchor "free": the free moment + the gap)
-                cap = (h.get("ground", gap) if h else gap) if free_in > late else INF
-                s.x_turn = x_land + s.turn * v * self._turn_s(h, cap)
+            if s.turn or s.unsure:              # (handed over with the anchor "free": the free moment + the gap)
+                cap = (h.get("ground", gap) if h else gap) if free_in > late and not self.turn_after else INF
+                s.turns = {side: x_land + side * v * self._turn_s(h, cap) for side in ((s.turn,) if s.turn else (-1, 1))}
+                s.x_turn = s.turns.get(s.turn)
             s.floor_y = s.y
             g = self.graph
             s.ground = g
@@ -724,28 +842,20 @@ class Look:
         ms = [m for m in mobs or () if m.confirmed]
         if ms:
             n = len(ms)
-            s.mob_id = np.fromiter((m.id for m in ms), np.int64, n)
-            s.mob_kind = np.fromiter((m.kind for m in ms), np.int64, n)
-            s.mob_x = np.fromiter((m.x for m in ms), np.float64, n)
-            s.mob_y = np.fromiter((m.y for m in ms), np.float64, n)
-            s.mob_node = np.fromiter((m.node or 0 for m in ms), np.int64, n)
-            s.mob_seen = np.fromiter((m.seen for m in ms), bool, n)
-            s.mob_live = np.fromiter((m.state != "dying" for m in ms), bool, n)
-            s.mob_hp = np.fromiter((np.nan if m.hp is None else m.hp for m in ms), np.float64, n)
+            s.mob_id = np.array([m.id for m in ms], np.int64)
+            s.mob_kind = np.array([m.kind for m in ms], np.int64)
+            s.mob_x = np.array([m.x for m in ms], np.float64)
+            s.mob_y = np.array([m.y for m in ms], np.float64)
+            s.mob_node = np.array([m.node or 0 for m in ms], np.int64)
+            s.mob_seen = np.array([bool(m.seen) for m in ms])
+            s.mob_live = np.array([m.state != "dying" for m in ms])
+            s.records = ms
+            s.mob_hp = np.array([np.nan if m.hp is None else m.hp for m in ms], np.float64)
             body = np.array([self._body(m.kind) for m in ms], np.float64)
             s.mob_half, s.mob_body = body[:, 0], body[:, 1:]
             if s.seen and s.x is not None and f.band is not None:
-                alive = s.mob_ok = s.mob_seen & np.fromiter((m.state in ALIVE for m in ms), bool, n)
-                if f.level is not None:         # the mobs at the floor's height (the punch zone's, the touch's)
-                    dy, adx = s.mob_y - s.floor_y, np.abs(s.mob_x - s.x_cast)
-                    i = np.flatnonzero(alive & (dy >= f.level[0]) & (dy <= f.level[1]) & (adx <= f.reach + body[:, 0]))
-                    s.level = i[np.argsort(adx[i], kind="stable")]
+                s.mob_ok = s.mob_seen & np.array([m.state in ALIVE for m in ms])
                 s.rise = f.rise(self.off_s)     # the jump's curve at the chord's median offset (the lags cancel)
                 s.set_lip()
-                same = s.floor_y == s.y and s.x_cast == s.x
-                for side in (-1, 1):
-                    s.box[side] = s.in_band(s.x, s.y, side)
-                    s.box_floor[side] = s.box[side] if same else s.in_band(s.x_cast, s.floor_y, side)
-                if s.turn:
-                    s.box_turn[s.turn] = s.in_band(s.x_turn, s.floor_y, s.turn)
+                s.set_boxes()
         return s

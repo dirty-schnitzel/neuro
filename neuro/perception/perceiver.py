@@ -32,6 +32,7 @@ import cv2
 import numpy as np
 
 from ..config import Config
+from ..facing import step_of
 from . import hud
 from .facts import FrameFacts
 from .selfpos import find_self
@@ -113,8 +114,9 @@ class Perceiver:
         self.locator = locator                          # nav.localize.MinimapLocator, or None (no map position)
         self.canvas_try = -1.0
         self.lie_detector = lie_detector                # LieDetector, or None (not checked)
-        self.me_near = None
-        self.wide_next_t = -1e9                         # tag lost: next whole-screen look
+        self.me_near = None                             # our tag (its middle top on the screen) as last known ...
+        self.me_src, self.me_t = None, -1e9             # ... from "tag" (read whole) / "part" (ourselves.py) / "dot", and when
+        self.wide_next_t = self.wide_t = -1e9           # tag lost: next whole-screen look, the last one
         self.hp_pair = None                             # last accepted (cur, max) from the HUD text
         self.mp_pair = None
         self.new_max = {}                               # "hp"/"mp" -> a max seen once (a level-up / gear changes
@@ -138,6 +140,7 @@ class Perceiver:
             if lie_detector is not None and cfg.perception.lie_gpu:     # its look on the uploaded frame (step 2.8)
                 lie_detector.use_gpu(self.dev)
         self.world = self.scene_cam = self.fitter = self.drops = self.movers = self.clouds = None
+        self.ourselves = None                           # our place while the tag is not read whole (ourselves.py)
         if kit is not None and kit.perceive and self.dev is not None:
             from .world import World
             self.world = World(kit.nav, kit.mobs, cover=kit.cover)
@@ -148,6 +151,10 @@ class Perceiver:
             if kit.scene.meta.get("cloud"):             # the weather clouds: followed, undone (steps 4-5)
                 self.clouds = self._new_clouds(kit)
             self.fitter = kit.fitter
+            if cfg.hidden.on:
+                from .ourselves import Ourselves, kept
+                self.ourselves = Ourselves(self_template, kit.fitter.fh, self.dev, cfg.hidden,
+                                           kept(self_template, cfg.hidden) if cfg.hidden.keep else None)
             if kit.drops is not None:                   # drops (PLAN-loot.md, in shadow): this map's footholds and
                 self.drops = kit.drops                  # front planes
                 self.drops.set_map(kit.map_id, kit.scene)
@@ -183,6 +190,7 @@ class Perceiver:
             self.mob_tracker = MobTracker(kit.graph, kinds(kit.mobs, kit.fitter.poses, self.registry), t)
             self.evidence = Gpu(kit.fitter, kit.fitter.cfg.tol)
             self.us = Us(kit.graph, t)
+            self.us.faces.step = step_of(cfg)
             self.players = Players(kit.graph, t, npcs=kit.graph.npcs)
             from ..track.spawns import Spawns           # spawn points as tracked things (step 3b): after the mobs
             self.spawns = Spawns(kit.graph, self.mob_tracker.kinds, t)
@@ -293,13 +301,13 @@ class Perceiver:
         return (sum(h) * 2 > len(h)) if h else None
 
     # ---- the CPU readers (2.9b): pure, run on `self.readers` while the GPU works
-    def _read_self(self, frame, near, minimap):
-        """The frame's grey and our tag's near search around `near` (None: not searched) -> (gray, tag or None)."""
+    def _read_self(self, frame, near, minimap, radius=220):
+        """The frame's grey and our tag's near search `radius` around `near` (None: not searched) -> (gray, tag or None)."""
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         me = None
         if near is not None:
-            me = find_self(frame, self.tpl, near=near, min_score=self.cfg.perception.self_near_score, gray=gray,
-                           minimap=minimap)
+            me = find_self(frame, self.tpl, near=near, radius=radius, min_score=self.cfg.perception.self_near_score, gray=gray,
+                           minimap=minimap, chat=True)
         return gray, me
 
     def _read_hud(self, frame, cursor):
@@ -322,7 +330,7 @@ class Perceiver:
         self.keys = keys
         obs = Observation(t=t)
         f = self.facts = FrameFacts(t=t)                    # what this frame shows (facts.py); obs = facts + memory
-        self.last_t = t
+        near_r, self.last_t = self._near_radius(t), t
         self.parts, self._t0 = {}, time.perf_counter()      # ms per part of this frame (ticks timings.parts)
         # step 2.9b: the frame goes to the GPU first, then the CPU readers start on their threads (the frame's grey +
         # our tag's near search / the HUD text + quickslots / players' tags) while this thread runs the GPU work.
@@ -333,7 +341,7 @@ class Perceiver:
         if self.dev is not None:
             self.frame_u8 = self._upload(frame)
         mm = self.minimap
-        rd_self = self.readers.submit(self._read_self, frame, self.me_near, mm)
+        rd_self = self.readers.submit(self._read_self, frame, self.me_near, mm, near_r)
         rd_hud = self.readers.submit(self._read_hud, frame, cursor)
         tags = self.readers.submit(self._find_tags, frame, mm) if self.world is not None else None
         self._pending = [x for x in (rd_self, rd_hud, tags) if x is not None]
@@ -345,14 +353,16 @@ class Perceiver:
             obs.lie_detector = f.lie[0]
         self._mark("lie")
         gray, me = rd_self.result()
+        self.gray = gray
         self._mark("scene")
         if self.me_near is not None:
             f.tag_look = "near"
-        if me is None and not 0 < self.wide_next_t - t <= 1.0:   # lost: the whole screen ~4x a second (25-150 ms;
+        if me is None and self._wide_due(t):            # lost: the whole screen ~4x a second (25-150 ms;
             near_edge = self.me_near is None or not 150 < self.me_near[0] < frame.shape[1] - 150   # the minimap
             me = self._wide_tag(frame, gray, p.self_min_score, near_edge)                          # meanwhile)
             f.tag_look = "wide"
             self.wide_next_t = t + (0 if me is not None else p.self_wide_every_s)
+            self.wide_t = t
             self._mark("self_wide")
         f.tag = me
         self._mark("self")
@@ -380,10 +390,29 @@ class Perceiver:
         if self.world is not None:
             self._track(frame, obs, me, tags)
         self._pending = []
-        if me is not None:
-            self.me_near = (me[0] + me[2] / 2, me[1])
-            obs.me = self.me_near
+        if me is not None or f.tag_part is not None:
+            x, y, w = (me or f.tag_part)[:3]
+            self.me_near = obs.me = (x + w / 2, y)
+            self.me_src, self.me_t = "tag" if me is not None else "part", t
+        elif self.ourselves is not None and obs.map_pos is not None and obs.scene_cam is not None:
+            at = self.ourselves.by_dot(obs.map_pos)     # nothing of us seen: the next look goes to the minimap's place
+            self.me_near = (at[0] - obs.scene_cam[0], at[1] - obs.scene_cam[1])
+            self.me_src, self.me_t = "dot", t
         return obs
+
+    def _near_radius(self, t) -> int:
+        """How far around `me_near` our tag is looked for (config `near_look`): near only while the LAST look knew our place, by the tag or by
+        what is visible of it, and is not long ago (0.7 ms less than the far one)."""
+        r, s = self.cfg.hidden.near_look
+        known = self.ourselves is not None and self.me_src in ("tag", "part") and self.me_t == self.last_t and 0 <= t - self.me_t <= s
+        return r if known else 220
+
+    def _wide_due(self, t) -> bool:
+        """The tag is not where we looked: look over the whole screen now? Not while the last look knew where we are, by the tag or by
+        what is visible of it; once a second while the near look follows the minimap's dot (it reaches 220 x 90 px around it)."""
+        if self.ourselves is not None and 0 <= t - self.me_t <= self.cfg.hidden.track_s:
+            return self.me_src == "dot" and not 0 <= t - self.wide_t < self.cfg.hidden.wide_s
+        return not 0 < self.wide_next_t - t <= 1.0
 
     def _mark(self, name):
         now = time.perf_counter()
@@ -440,6 +469,14 @@ class Perceiver:
             blob = sc.scene.diff(fu, exact, tol=sc.tol, mask=sc._mask_t(ui), ek=ek)
             d_list = self.readers.submit(_patches, blob)
             self._mark("diff")
+        own = self.ourselves
+        if own is not None and me is not None:
+            self._own(own.exact, obs.t, me, exact, obs.map_pos)
+        elif own is not None:                           # not read whole: by what is visible of it and of our body
+            f.tag_part = self._own(own.find, self._view(fu, ek, exact, frame.shape), obs.t, exact, obs.map_pos)
+            if f.tag_part is not None:
+                me_s = (f.tag_part[0] + f.tag_part[2] / 2, f.tag_part[1])
+            self._mark("self_part")
         # step 3.4: the fit's mobs are the sightings; its look at each unseen track's predicted feet is the search
         # around tracks
         mobs = self._fit_mobs(fu, exact, ek, me_s, frame.shape, cloud)
@@ -461,10 +498,35 @@ class Perceiver:
         if d_list is not None:                         # before the shadow trackers: what stands on a name tag
             f.patches, self.parts["patches"] = d_list.result()
         self._shadow(f)
+        if own is not None and me is not None and own.due(obs.t, me):      # what we look like, learned on a reader's thread
+            self._own(own.learn, self._view(fu, ek, exact, frame.shape), obs.t, me, exact, run=self.readers.submit)
+            self._mark("self_learn")
         obs.mobs = [tr.as_dict(obs.t) for tr in trs]
         obs.cam = tuple(round(v, 1) for v in self.world.cam.C)
         if me_s is not None:                           # our feet on the map, exact px (the tag's screen x + camera)
             obs.me_map = (round(me_s[0] + obs.cam[0], 1), round(me_s[1] + obs.cam[1], 1))
+
+    def _view(self, fu, ek, C, shape):
+        """This look for ourselves.py: the frame, its expected scene (`ek`: D's) and the same scene in BGR."""
+        from .ourselves import View
+        sc, fz = self.scene_cam, self.fitter
+        bgr = getattr(sc.scene, "last_bgr", None)       # (the card's scene: `ek` is in the card's colours)
+        return View(self.gray, fu, ek[0], ek[1], ek[0] if bgr is None else bgr, sc.tol,
+                    hud.ui_mask(shape, self.minimap, chat=True), sc.scene, C, fz._valid2(ek[1], C) if fz.front_backs else None)
+
+    def _own(self, ask, *args, **kw):
+        """`ask` of ourselves.py; an error in it never ends a hunt: said once, our place is then the whole tag's again."""
+        try:
+            return ask(*args, **kw)
+        except Exception as e:                          # noqa: BLE001
+            import sys
+            import traceback
+            print(f"our place without the whole name tag: stopped ({type(e).__name__}: {e}); the hunt goes on without it", file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
+            from .ourselves import forget
+            forget(getattr(self.ourselves, "looks", None))
+            self.ourselves = None
+            return None
 
     def _shadow(self, f):
         """Us, the other players and the mob tracker (track/us.py, players.py, mobs.py) on this frame's facts and the
@@ -490,8 +552,8 @@ class Perceiver:
     def _shadow_frame(self, f):
         ui =[self.minimap or hud.UI_RECTS[0]] + list(hud.UI_RECTS[1:])
         ev = self.us.update(f) if self.keys is None else self.us.update(f, self.keys)
-        self.players.begin(f, self.evidence, ours=self.us.box, ui=ui)   # its body question rides in the mob
-        self._mark("us_players")                                       # tracker's evidence transfer (step 4b try 2)
+        self.players.begin(f, self.evidence, ours=self.us.box, ui=ui, near=self.us.near)   # its body question rides
+        self._mark("us_players")                        # in the mob tracker's evidence transfer (step 4b try 2)
         done, end_s = [], [0.0]
 
         def tags():                                     # the players' frame finished on the first need
@@ -540,6 +602,7 @@ class Perceiver:
             self.ours = (SelfMeasure(self.registry, prof, skills, log=self._fact_line),
                          Events(prof, skills, self.kit_mobs, self.registry.get("us.stance_ms"), self.cfg.events,
                                 hits=Hits(self.registry, self.cfg.events), facts=self.registry))
+            self.ours[1].faces.step = step_of(self.cfg)
             self.buffs = Buffs(self.registry, prof, skills)     # the buffs running -> the character's facts (M1b)
         from ..track.graph import PLACES
         measure, evs = self.ours
@@ -552,6 +615,7 @@ class Perceiver:
             if e["ev"] == "cast":
                 measure.cast_seen(e["t"], e["t_mp"], e["key"], e["how"], e["until"])
                 self.buffs.on_cast(e["t"], e["skill"], f.t)
+                u.cast(e["t"], e["until"])              # (... and it puts off our turns)
         self.buffs.update(f.t)                          # a buff that ran out: Speed, Jump, the swing move back
         return out
 

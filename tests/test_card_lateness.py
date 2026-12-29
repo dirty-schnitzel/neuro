@@ -184,6 +184,39 @@ def test_a_swing_running_a_key_up_held_an_unseen_look_and_a_knock_back_are_no_ca
     assert one(drop=19.0) == ["no jump's height"]
 
 
+def thrown_at_a_buff(taps, air=(1.00, 1.32), jumps=(1.80, 2.54), attacks=((1.86, 2.02),), buffs=("2",)):
+    """The Swamp in the simulator, seed 451 at 799 s: a mob threw us into the air as a buff's taps began; the last one, on the ground, was taken and held us 0.6 s, a throw after it began when it
+    ended. Two jump keys fell inside the two and did nothing. `air`: when the picture shows us in it. -> (what the judge says of each jump key, the stop)."""
+    late, why = LATE.Lateness(MotorCheck(), 0.065, "space", lambda: 0.6, buffs), None
+    D = lambda t, k, down=True: {"t": t, "key": k, "down": down}          # noqa: E731
+    ev = sorted([D(t, "2") for t in taps] + [D(t + 0.05, "2", False) for t in taps] + [D(t, "space") for t in jumps] + [D(t + 0.08, "space", False) for t in jumps]
+                + [e for a, z in attacks for e in (D(a, "q"), D(z, "q", False))], key=lambda k: k["t"])
+    for i in range(130):
+        a = 0.1 + i * P
+        keys = [ev.pop(0) for _ in list(ev) if ev and ev[0]["t"] <= a - 0.065]
+        why = why or late.look(a, keys, True, "air" if air[0] <= a < air[1] else "stand", 1000.0, 500)
+    return [j["why"] if "why" in j else "v" for j in late.jumps], why
+
+
+def test_a_buffs_tap_in_the_air_is_not_the_start_of_its_action():
+    said, why = thrown_at_a_buff((1.07, 1.24, 1.40))                    # the third is taken, at 1.40: until 2.00
+    assert said == ["a swing running", "no take-off"] and why is None
+    said, why = thrown_at_a_buff((1.07, 1.24, 1.40), buffs=())          # (as it was: the first tap counted, and hid the third)
+    assert said == ["no take-off", "no take-off"] and "stop rule 4" in why
+
+
+def test_a_tap_on_the_ground_or_about_a_landing_and_a_throw_in_the_air_are_starts_as_before():
+    assert thrown_at_a_buff((1.40,), jumps=(1.80,), attacks=())[0] == ["a swing running"]
+    assert thrown_at_a_buff((1.24,), jumps=(1.80,), attacks=(), air=(1.0, 1.29))[0] == ["a swing running"]      # (one of the two pictures about it shows us standing)
+    assert thrown_at_a_buff((1.24,), jumps=(1.80,), attacks=(), air=(1.0, 1.45))[0] == ["no take-off"]
+    assert thrown_at_a_buff((), jumps=(1.80,), attacks=((1.24, 1.30),), air=(1.0, 1.45))[0] == ["a swing running"]
+
+
+def test_two_jump_keys_that_do_nothing_with_no_swing_still_end_the_hunt():
+    said, why = thrown_at_a_buff((1.07, 1.24, 1.40), jumps=(2.10, 2.80), attacks=())
+    assert said == ["no take-off", "no take-off"] and "two jump keys in a row" in why
+
+
 def test_controls_turn_drops_the_keys_not_judged_yet():
     p = Play()
     while not p.jump_at or p.n * P < p.jump_at[0] + 0.12:

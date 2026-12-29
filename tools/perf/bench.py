@@ -53,6 +53,8 @@ def build(map_id: int, scene_tol: int = 4, self_tag=None):
     from neuro.runtime.runner import ASSETS, Rig, _load_map
     cfg = Config()
     cfg.perception.scene_tol = scene_tol
+    if hasattr(cfg, "hidden"):                     # (an older revision has none)
+        cfg.hidden.keep = False                    # every replay learns what we look like from nothing
     hz = Humanizer(cfg.humanize.jitter, 1)
     rig = Rig(cfg, hz, None, None, None, LieDetector.load(ASSETS),
               np.load(ASSETS / "self_tag_gray.npy") if self_tag is None else self_tag)
@@ -66,7 +68,8 @@ def build(map_id: int, scene_tol: int = 4, self_tag=None):
 def bench(frames: list, map_id: int = ANT4) -> dict:
     """Median / p90 ms per part over `frames` (paths, in order), and the tick total -> fps."""
     from neuro.capture import normalize
-    from neuro.nav.sim import SimDriver
+    sys.path.append(str(ROOT / "tests"))
+    from old_sim import SimDriver
     sys.path.insert(0, str(ROOT / "tools" / "perc"))
     import frames as rec                                           # a recording's 1 px capture error undone
     jpeg = bool(frames) and Path(frames[0]).suffix.lower() == ".jpg"

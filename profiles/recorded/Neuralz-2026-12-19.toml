@@ -8,6 +8,7 @@ captures = ["20261219_002407_card"]      # Henesys Hunting Ground II, 680 s thro
 [character]
 name = "Neuralz"
 job = 400                               # Thief, the first job, level 12
+level = 12                              # above (PLAN-simulator step 4)
 speed = 100                             # no Speed or Jump from items (the user, 2026-12-18)
 jump = 100
 tag = "../Neuralz_tag.npy"
@@ -51,3 +52,20 @@ use = "hp"
 name = "?"                              # an MP potion (the user, 2026-12-19)
 key = "end"
 use = "mp"
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # DEX = 5 x the level's fifths, STR and INT 4, the rest LUK (the user, 2026-12-26)
+str = 4
+dex = 10
+int = 4
+luk = 62
+
+[gear]                                  # as on 2026-12-22 (the user, 2026-12-26: "Wore the same gear")
+worn = ["Undershirt", "Blue Jean Shorts", "Leather Sandals", "Brown Skullcap"]
+stars = ["Subi Throwing Stars"]         # the user, 2026-12-26
+
+[potions]                               # the user, 2026-12-26: "potions HP should be Red Potion, mp Blue Potion"
+delete = "Red Potion"
+end = "Blue Potion"
+
+# [look]: NOT FOUND (nobody has compared this recording)

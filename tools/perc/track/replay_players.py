@@ -177,7 +177,7 @@ def run(cap, port=False) -> dict:
                     if drop:                                # the prototype's ours*: those tags are not candidates
                         f = Facts(r, [x for i, x in enumerate(f.tags or []) if i not in drop])
             c0 = time.perf_counter()
-            pl.update(f, ev, ours=ours, n=n)
+            pl.update(f, ev, ours=ours, n=n, near=None if port else us.near)
             c1 = time.perf_counter()
             ms.append(1000 * ((b - a) + (c1 - c0)) - 1000 * ev.dec)
             ms_us.append(1000 * (b - a))

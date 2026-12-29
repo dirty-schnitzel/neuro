@@ -11,29 +11,6 @@ sys.path.append(str(Path(__file__).resolve().parents[1] / "tools" / "brain"))
 import replay_combat as rc  # noqa: E402
 
 
-def choices(tau, price, kappa, n=6000, seed=1):
-    """`n` choices among 5 shots, drawn by the choice rule itself with these numbers (what `arrays` gives)."""
-    rng = np.random.default_rng(seed)
-    v, t, h = rng.normal(0, 3, (n, 5)), rng.integers(0, 3, (n, 5)).astype(float), rng.normal(0, 1, (n, 5))
-    u = v / tau - price * t + kappa * h
-    e = np.exp(u - u.max(axis=1, keepdims=True))
-    k = (rng.random((n, 1)) > np.cumsum(e / e.sum(axis=1, keepdims=True), axis=1)).sum(axis=1)
-    return v, t, h, np.minimum(k, 4)
-
-
-def test_the_fit_finds_the_numbers_the_choices_were_made_with():
-    ll, tau, kappa, price = rc.search(choices(4.0, 1.2, 1.0))
-    assert tau == pytest.approx(4.0, rel=0.15) and price == pytest.approx(1.2, abs=0.1) and kappa == pytest.approx(1.0, abs=0.1)
-    assert ll <= 0
-
-
-@pytest.mark.parametrize("tau, price, kappa, name", [(4.0, 0.0, 1.0, "price"), (4.0, 9.0, 1.0, "price"), (400.0, 1.0, 1.0, "tau_s")])
-def test_a_best_point_on_the_grids_edge_is_refused_by_name(tau, price, kappa, name):
-    """`touch_s` doubled at each refit (0.64, 1.28, 2.56): the farthest its two refinements could go (PLAN-damage 3)."""
-    with pytest.raises(rc.OnTheEdge, match=name):
-        rc.search(choices(tau, price, kappa))
-
-
 def test_the_hop_onto_a_surviving_mob_is_counted_and_expected_by_the_choice_rule():
     def shot(name, touch, gain):
         return {"name": name, "do": "shot", "row": rc.ROWS[name], "side": 1, "gain0": gain, "gain": gain, "secs": 0.0, "habit": 1.0, "touch": touch}
@@ -51,26 +28,27 @@ def test_the_hop_onto_a_surviving_mob_is_counted_and_expected_by_the_choice_rule
     assert rc.hops_onto(rows, 4.0, 1.0, touch_s) == pytest.approx((2, 1, 0.5, 0.75))    # gain holds no price there
 
 
-def test_the_fit_counts_the_touches_with_the_casts_a_kill_it_has_fitted(monkeypatch):
-    """Which mob survives a cast is its kind's casts a kill: the fit replayed with none (every mob 2 casts), and its
-    price came out at 0.35 for 1.2 (PLAN-damage, step D-1)."""
-    def cast(tid, kind, need):
-        return {"ok": True, "tg": {"kind": kind}, "need": need, "tid": tid}
-    casts = {"A": [cast(1, 11, 5), cast(1, 11, 1), cast(2, 11, 3)], "B": [cast(1, 14, 1), {"ok": False}]}
-    monkeypatch.setattr(rc, "FIT", ["A", "B"])
-    monkeypatch.setattr(rc, "user_casts", casts.get)
-    monkeypatch.setattr(rc, "cap_of", lambda n: SimpleNamespace(profile=SimpleNamespace(name={"A": "JenkinsJob2", "B": "Beeperz"}[n])))
-    monkeypatch.setattr(rc, "hands_lib", lambda: None)
+def test_the_styles_casts_a_kill_are_the_newest_recordings_that_holds_enough_of_the_kind():
+    """Which mob survives a cast is its kind's casts a kill. Another claw, other blows: November's one cast for a mob that takes two today was still in the file, and a
+    hunt began with it until the third kill."""
+    import shot_habit as sh
+    kills = {"M1": {"character": "A", "kinds": {"19": [1] * 100 + [2] * 10, "29": [2] * 40}}, "K4": {"character": "A", "kinds": {"19": [1] * 20 + [2] * 80, "29": [3] * 4}},
+             "N5": {"character": "B", "kinds": {"19": [1] * 9}}}
+    assert [(r["character"], r["kind"], r["casts"], r["on"]) for r in sh.casts_a_kill(kills)] == [("A", 19, 2.0, "K4"), ("A", 29, 2.0, "M1")]
 
-    class Seen(Exception):
-        pass
 
-    def decisions(spec, style, hands):
-        raise Seen(style.casts_a_kill("JenkinsJob2", 11), style.casts_a_kill("Beeperz", 14))
-    monkeypatch.setattr(rc, "decisions", decisions)
-    with pytest.raises(Seen) as e:
-        rc.fit(SimpleNamespace(style="user", dry=True, decide=None, why=""))
-    assert e.value.args == (4.0, 1.0)                                   # a target's first cast counts, the median
+def test_the_fits_weights_are_the_brains_habit_share_for_share():
+    import shot_habit as sh
+    hab = object.__new__(sh.F.Habit)
+    hab.form, hab.blow, hab.keep, hab.B = "L3", "c", 0.7, np.random.default_rng(3).normal(0, 1, (len(sh.styles.INPUTS), 5))
+    d = {**sh.styles.load("user").raw}
+    # (the likelihood's own price, 2.0 / 0.25 = 8 s: the touch's price is the user's decision, 4.8 s, and no fit and no grade writes its own over it)
+    st = sh.styles.parse(sh.into({**d, "combat": {**d["combat"], "touch_s": 4.8}, "choice": dict(d["choice"])}, hab, (0.25, 2.0, 0.9)))
+    assert (st.choice["combat"], st.combat["touch_s"]) == ({"tau_s": 4.0, "kappa": 0.9}, 4.8)
+    for ctx in (("g", "m", "f", 0), ("-", "s", "l", 5), ("-", "m", "l", 3)):
+        for blows in (1.0, 2.0, 3.0, 5.0):
+            o = [dict(c=ctx, b=blows, kmax=blows, row=sh.F.ROWS[k], ri=i) for i, k in enumerate(sh.F.KINDS)]
+            assert [sh.Brains(st).kind(x) for x in o] == pytest.approx([hab.kind(x) for x in o], abs=2e-4)
 
 
 # ---- the approach's pool (2b-2's item `approach`) ------------------------------------------------------------------

@@ -37,12 +37,51 @@ SPEED_HELP = ("the weapon's attackSpeed for this run, sets the swing length (def
 BRAIN_HELP = ("the brain: v2 (default: brain v2 on world.py's tracks) or utility (PLAN-utility.md: the two-tier "
               "utility brain on the tracker's state; it runs on the Motor - `--motor new` is implied - and reads the "
               "player's style file styles/<name>.brain.json)")
+WALK_ON_HELP = ("with --brain utility: the walk to the next place does not begin before the last kill's swing is over "
+                "(config Utility.walk_on; PLAN-movement V7)")
+BODY_LOGS_HELP = ("with --brain utility: the body model beside the tracker only logs - its flags, its forecasts and our place by it while our name "
+                  "tag is hidden are written down, not acted on (config Utility.body_acts; PLAN-movement V8: the first live minutes with it)")
+REST_FLAGS = (                          # the utility brain's rests and the hunt's limit (PLAN-utility step 5) -> config.Utility
+    ("--no-rest", "rest", {"action": "store_true"}, "with --brain utility: no rests; the hunt's limit holds all the same"),
+    ("--rest-test", "rest_test", {"action": "store_true"}, "for the live check only: rests of 10-25 s after 40-70 s of play"),
+    ("--dark-sight", "dark_sight", {"action": "store_true"}, "a character that has it (Beeperz) rests hidden by Dark Sight on a map with no safe place; off "
+     "until it has been seen live"),
+    ("--limit", "limit", {"default": None, "metavar": "MINUTES|off"},
+     "each hunt's limit, counted from its start; left out: drawn anew for each from 150-180 min; `off` = none, MINUTES = that long (for the "
+     "live check)"),
+    ("--exit-game", "exit_game", {"action": "store_true"}, "at the limit, and 20-40 s of siren after an end that is not yours, the bot exits the game by your "
+     "recorded keys (Esc, Up, Enter, Enter: runtime/exit_game.py); left out: the siren"),
+)
 LIKENESS_HELP = ("with --brain utility: the likeness dial, 0 (EXP only) .. 1 (plays like the user); default: the "
                  "style file's own")
 AREA_HELP = ("with --brain utility: the graph nodes to hunt on, comma separated (track/graph.py's ids; serve marks "
              "them with F9 in platform mode); default: the whole map")
 VIDEO_HELP = ("every frame into a lossless video in the run folder (frames_0000.mkv ..., ~0.2-0.7 GB a minute) "
               "instead of frame files; with --frames-png the PNG files are written too")
+
+
+def rest_flags(p) -> None:
+    for flag, _, kw, text in REST_FLAGS:
+        p.add_argument(flag, help=text, **kw)
+
+
+def take_rest_flags(ap, a, cfg) -> None:
+    """REST_FLAGS into config.Utility; refused without the utility brain or with a limit that is none."""
+    given = [flag for flag, *_ in REST_FLAGS if getattr(a, flag[2:].replace("-", "_"))]
+    if given and a.brain != "utility":
+        ap.error(f"{', '.join(given)}: the utility brain's - add --brain utility")
+    u = cfg.utility
+    u.rest, u.rest_test, u.exit_game, u.limit = not a.no_rest, a.rest_test, a.exit_game, a.limit
+    u.dark_sight = a.dark_sight
+    if a.no_rest and a.rest_test:
+        ap.error("--no-rest and --rest-test together")
+    if a.limit not in (None, "off"):
+        try:
+            u.limit = float(a.limit)
+        except ValueError:
+            u.limit = 0.0
+        if not 0 < u.limit < 1000:
+            ap.error(f"--limit {a.limit}: minutes or `off`")
 
 
 def main(argv=None) -> int:
@@ -53,6 +92,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["play"]:                                 # the dashboard, and by it the bot program (PLAN-card-hunt C9)
         from .dash.app import play
         return play(argv[1:])
+    if argv[:1] == ["sim"]:                                  # the simulator's window (PLAN-simulator): its own arguments
+        from .sim.app import main as sim
+        return sim(argv[1:])
     ap = argparse.ArgumentParser(prog="neuro")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="hunt live (elevated)")
@@ -79,6 +121,9 @@ def main(argv=None) -> int:
     r.add_argument("--brain", default="v2", choices=("v2", "utility"), help=BRAIN_HELP)
     r.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     r.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
+    r.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
+    r.add_argument("--body-logs", action="store_true", help=BODY_LOGS_HELP)
+    rest_flags(r)
     v = sub.add_parser("serve", help=f"stay loaded; {Keys.start.upper()} starts hunting, {Keys.stop.upper()} stops (elevated, game focused); "
                                      f"between hunts {Keys.mode.upper()} = mode (auto / platform), {Keys.mark.upper()} = mark the platform you stand on; "
                                      f"at any moment {Keys.rec_start.upper()} = record every frame + the keys, "
@@ -106,6 +151,9 @@ def main(argv=None) -> int:
     v.add_argument("--brain", default="v2", choices=("v2", "utility"), help=BRAIN_HELP)
     v.add_argument("--likeness", type=float, default=None, metavar="L", help=LIKENESS_HELP)
     v.add_argument("--area", default=None, metavar="NODES", help=AREA_HELP)
+    v.add_argument("--no-walk-on", action="store_true", help=WALK_ON_HELP)
+    v.add_argument("--body-logs", action="store_true", help=BODY_LOGS_HELP)
+    rest_flags(v)
     v.add_argument("--forward-keys", action="store_true", help=FORWARD_HELP)
     v.add_argument("--observe", action="store_true", help="record only: you play, the bot presses no keys")
     v.add_argument("--no-dash", action="store_true", help="no channel for the dashboard (neuro/dash/): for measuring "
@@ -219,6 +267,8 @@ def main(argv=None) -> int:
                    "program with the card and the board (its own --help); elevated", add_help=False)
     sub.add_parser("dash", help="the dashboard (PLAN-dashboard.md): `neuro dash --mode card|local|window "
                    "[--character NAME]` (its own --help); elevated, beside serve or record", add_help=False)
+    sub.add_parser("sim", help="play the simulator: a character on a map in a window of its own, no game and no key sent "
+                   "(PLAN-simulator.md; its own --help says how)", add_help=False)
     w = sub.add_parser("watch", help="no hunt: siren if the Lie Detector shows up (keep running between runs)")
     w.add_argument("out", type=Path, nargs="?", default=Path("runs/watch"))
     w.add_argument("--seconds", type=float, default=4 * 3600)
@@ -226,9 +276,13 @@ def main(argv=None) -> int:
     w.add_argument("--gpu", action="store_true", help="match on the GPU (CUDA) instead of the CPU")
     s = sub.add_parser("assets", help="rebuild assets/mcw from the client export (tools/cwdata/export.ps1; "
                        "see assets/README.md)")
-    s.add_argument("action", choices=["build", "scene"], help="build: assets/mcw (maps, mobs; in git). scene: the "
-                   "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1)")
-    s.add_argument("maps", type=int, nargs="*", help="scene: these map ids (default: every map with mob spawns)")
+    s.add_argument("action", choices=["build", "scene", "look"], help="build: assets/mcw (maps, mobs; in git). scene: the "
+                   "scene model's pictures per map -> assets/scene (large, not in git; PLAN-perception.md step 1). look: "
+                   "the simulator's pictures -> assets/look (not in git; after tools/cwdata/export_look.ps1)")
+    s.add_argument("maps", type=int, nargs="*", help="scene, look: these map ids (default: every map with mob spawns; "
+                   "look: the first ones `neuro sim` offers)")
+    s.add_argument("--all", action="store_true", help="look: every map with a scene (about 3.5 minutes, 470 MB)")
+    s.add_argument("--parts", action="store_true", help="look: no map, only what the characters are put together from")
     s.add_argument("--export", type=Path, default=None, help="the export folder (default: export.ps1's)")
     a = ap.parse_args(argv)
     if a.cmd == "forward":
@@ -356,6 +410,11 @@ def main(argv=None) -> int:
             n = build_scenes(a.export or EXPORT, ROOT, a.maps or None)
             print(f"{n} scenes built")
             return 0
+        if a.action == "look":
+            from .sim.draw.build import build_look
+            from .sim.maps import maps as every
+            print(f"{build_look(a.export or EXPORT, [] if a.parts else every() if a.all else a.maps or None)} maps drawn")
+            return 0
         build(a.export or EXPORT)
         return 0
     if a.cmd == "serve" and a.card:                  # the second PC's game through the card, perceived (nothing pressed)
@@ -384,8 +443,10 @@ def main(argv=None) -> int:
                 styles.load(cfg.utility.style)
             except styles.StyleError as e:
                 ap.error(str(e))
-        elif a.likeness is not None or a.area:
-            ap.error("--likeness and --area are the utility brain's: add --brain utility")
+        elif a.likeness is not None or a.area or a.no_walk_on or a.body_logs:
+            ap.error("--likeness, --area, --no-walk-on and --body-logs are the utility brain's: add --brain utility")
+        cfg.utility.walk_on, cfg.utility.body_acts = not a.no_walk_on, not a.body_logs
+        take_rest_flags(ap, a, cfg)
         return serve_card(a, cfg)
     if a.cmd in ("run", "serve"):
         from .config import Config
@@ -409,8 +470,10 @@ def main(argv=None) -> int:
                 styles.load(cfg.utility.style)
             except styles.StyleError as e:
                 ap.error(str(e))
-        elif a.likeness is not None or a.area:
-            ap.error("--likeness and --area are the utility brain's: add --brain utility")
+        elif a.likeness is not None or a.area or a.no_walk_on or a.body_logs:
+            ap.error("--likeness, --area, --no-walk-on and --body-logs are the utility brain's: add --brain utility")
+        cfg.utility.walk_on, cfg.utility.body_acts = not a.no_walk_on, not a.body_logs
+        take_rest_flags(ap, a, cfg)
         cfg.keys.attack, cfg.keys.jump = a.attack or cfg.keys.attack, a.jump or cfg.keys.jump
         cfg.keys.basic_attack = a.basic_attack or cfg.keys.basic_attack
         if miss := cfg.keys.unbound(("attack", "basic_attack", "jump", "hp_potion", "mp_potion")):   # the hunt's

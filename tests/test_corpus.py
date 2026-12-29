@@ -756,3 +756,26 @@ def test_a_hunts_keys_are_the_bots_without_a_key_log_or_with_the_motors_own(tmp_
     assert corpus.bot_keys(tmp_path)
     (tmp_path / "keys.jsonl").write_text(json.dumps({"t": 1.0, "key": "z", "down": True}) + "\n", encoding="utf-8")
     assert not corpus.bot_keys(tmp_path)
+
+
+@pytest.mark.parametrize("sign", ["the mark", "the log", "a file under it"])
+def test_nothing_simulated_is_ever_filed(home, capsys, sign):
+    """A run of neuro/sim saved as a hunt's folder (PLAN-simulator D7): refused before anything of it is read, also with its mark deleted (its log says it too), dry or not, as a Lie
+    Detector clip, and a folder that holds one."""
+    run = home / "incoming" / "20261226_120000_1"
+    at = run if sign != "a file under it" else run / "hunt"
+    at.mkdir(parents=True)
+    if sign != "the log":
+        (at / "simulated.json").write_text("{}")
+    else:
+        (at / "log.txt").write_text("0.00s SIMULATED, not the game: Neuralz, seed 3\n0.00s map recognised: 10001011\n")
+    for ask in (lambda: corpus.add(run, say=lambda s: None), lambda: corpus.add(run, dry=True, say=lambda s: None), lambda: corpus.lie_add(run, say=lambda s: None)):
+        with pytest.raises(corpus.Problem, match="is SIMULATED, not a recording"):
+            ask()
+    assert corpus.main(["--corpus", str(home), "add", str(run)]) == 1 and "NOT ADDED" in capsys.readouterr().out
+    assert at.exists() and corpus.load() == [] and not (home / "sessions").exists()
+
+
+def test_the_mark_is_the_one_the_simulator_writes():
+    from neuro.sim import run as sim
+    assert corpus.SIMULATED[0] == sim.MARK

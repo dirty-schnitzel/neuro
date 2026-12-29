@@ -1,0 +1,31 @@
+THE EXAM OF THE SIMULATOR, 2026-12-27 15:10, engine 15f05f5d705be60a398d2720d396a44c14b4deef-dirty (fingerprint dd96392d60), the client's data of 2026-12-26T18:53:04+00:00
+WHOLE   (measured on: the card's delay: 17 live hunts of before; no rule was measured on the hunts themselves, but the hidden name tag: N5 and hunt 2 on Henesys Hunting Ground II, K1 and hunt b on Line 1. HUNTS 1, 2, a AND b ARE NOT BLIND since the repair 7b (2026-12-27): their files were read for the casts that hit nothing, the HP meters and the moves that failed, and the rules made of the recordings were checked on them)
+  each figure: the live hunt | the forecast's median [5-95 % of its runs]; read by one program (hunt.py)
+  HUNT swamp: 20261227_144410_card_hunt_7, Beeperz, map 10003111, 20 min, the brain of 4697f881, fill 16; 144 runs; forecast of 2026-12-27 15:26:15
+    EXP an hour                                  44,520 |   46,105 [43,034-49,538]
+    kills an hour                                 909.5 |    942.0 [882.0-1,014]
+    kills a minute                                15.16 |    15.70 [14.70-16.89]
+    casts a kill                                   2.38 |     2.25 [2.16-2.34]   outside, +6 %
+    floor changes a minute                         6.83 |     6.85 [6.11-7.75]
+    changes between long floors a minute           2.18 |     2.20 [1.85-2.69]
+    kills a visit of a long floor                  3.76 |     4.09 [3.28-5.05]
+    length of such a visit, s                     11.62 |    11.40 [8.37-15.43]
+    failed moves in 10 minutes                     2.91 |     0.50 [0.00-1.43]   outside, +481 %
+    already walking at the last kill               0.68 |     0.74 [0.67-0.79]
+    still there 1 s after it                       0.07 |     0.04 [0.01-0.07]
+    pauses a minute                                2.55 |     2.26 [1.95-2.74]
+    EXP a kill                                    48.95 |    48.90 [48.03-49.65]
+    hits a minute                                  2.95 |     4.25 [3.45-5.00]   outside, -30 %
+    casts that hit nothing, %                     16.13 |    12.47 [10.25-14.95]   outside, +29 %
+    of them no mob in the box, %                   8.20 |     5.83 [4.23-7.37]   outside, +41 %
+    left / right turned an hour                   401.0 |    366.0 [318.0-444.0]
+    mobs in view                                   3.77 |     3.67 [3.30-4.21]
+    on ropes, %                                   14.68 |    15.26 [13.11-18.47]
+    EXP an hour, live / the forecast's median (45,739, 46,473, 46,198: a repetition of 48 runs each): -3.6 %
+    by five minutes, EXP an hour, live | forecast: 45,624 | 46,410;  46,752 | 46,218;  40,752 | 47,130;  43,044 | 45,875
+    what the world knows of the runs: touches a kill 0.40, hits a minute 4.30, casts that hit nothing, % 9.46, mobs alive 15.11, mobs in view 3.67, HP lost an hour 43,821, deaths 0.00
+  not read: 20261226_011213_card_hunt_1 (8.3 min) is a rest test with rests every minute, which the simulator does not offer; 20261226_012531, _012736, _114012 (1.6 to 2.7 min) were stopped to test the limit and the exit; 20261226_121028, _121504, _122112 (1.4 to 2.4 min) were played with changes no commit holds; the hunts before MV-1 are another brain's
+  923 s with 4 workers
+THE VALIDITY GATE
+  MET    whole   EXP an hour of hunt swamp, live 44,520, forecast 46,198: -3.6 % (15 % at most)   (45,739 / 46,473 / 46,198)
+  F:\dev\maple-corpus\work\sim\exam: 1.35 GB (tapes, forecasts, the hunts' own code; the forecasts and trees may be deleted)

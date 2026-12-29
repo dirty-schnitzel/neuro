@@ -28,15 +28,17 @@ file, which is a merge of two dicts once both exist.
                  gap_s: the body free after a pair's first cast -> the tap that casts the second, s, the user's, sorted
                  first: the share of the user's pairs cast in the profile's order
     combat       (step 2; None in a file fitted before it - the Combat goal then does not exist, and a hunt with
-                 this brain is refused by name) - `tools/brain/replay_combat.py fit` writes it:
-                 habit {"alpha", "rows", "table"}: THE HABIT TABLE (B5) - how often the user chose each kind of
-                   shot in a situation. A row is named per option (B16: the skill's `use`; in a jump or not; moving
-                   or not; held): single.jump.moving, single.jump.place, single.ground, single.hold. A situation is
-                   "prev|moving|first|band": prev = g when the cast before was a ground shot or a hold's and its
-                   swing still runs (else -); moving = m when a walk key was down in the second before (else s);
-                   first = f at a target not shot at yet (else l); band = the nearest mob's distance on that side in
-                   fifths of the reach (0..4; 5 = beyond). table[situation][row] = the user's casts. `habit()` backs
-                   off band -> first -> moving -> prev with `alpha` pseudo-casts of the wider situation.
+                 this brain is refused by name) - `tools/brain/shot_habit.py fit` writes it (approach_R, step_*: replay_combat.py):
+                 habit {"rows", "most_blows", "weights"}: THE HABIT OF THE KIND OF SHOT (B5; PLAN-movement MV-4, part c) - the
+                   user's share of each kind in a situation: a row's score = the sum of its weights[input] over the
+                   inputs below, its share = exp(score) over the rows' sum, at least `LEAST` (`habit()`). A row is named per option (B16: the skill's `use`; in a jump or not; moving
+                   or not; held): single.jump.moving, single.jump.place, single.jump.back, single.ground, single.hold. The
+                   situation: after a ground shot = the cast before was one or a hold's and its
+                   swing still runs; moving = a walk key was down in the second before;
+                   first = a target not shot at yet; band = the target's distance in
+                   fifths of the reach (0..4; beyond: no input); log blows = of the casts a kill of the TARGET's kind takes,
+                   counted to `most_blows`. Fitted by tools/brain/shot_habit.py on ten recordings of three characters; that the user stays on the spot for a
+                   tough mob is in it: after a standing kind the next cast comes from the same place, after a moving one it does not.
                  keep: the user's share of casts to the side already faced when both sides held a mob (B6, the side)
                  approach_R: the user's first casts after an approach whose walk began with the target beyond the
                    reach, the target's distance in units of the reach, sorted - a shooting distance is drawn from
@@ -48,13 +50,44 @@ file, which is a merge of two dicts once both exist.
                    nobody played is asked again; air_share: the user's share of casts with no mob in the box
                  step_habit: the habit of a step away from a mob too close, beside the most usual shot's 1 (fitted on
                    the user's own steps and casts: PLAN-damage D4); step_px: the steps themselves, px walked, sorted
+                 step_refit {"habit", "touch_cost_s", "fitted"}: step_habit fitted again at `touch_cost_s`, s, what a touch cost then: `touch_s` x config `touch_times` (tools/brain/clear_step_habit.py
+                   fit; read with config `step_refit`); it holds at that price and for the character of its recordings only, and a test says when the price is another; None in a file fitted before it: `step_habit`
                  casts_a_kill: [{"character", "kind", "casts"}]: the casts a kill took that recorded character, by
                    mob kind (B3: until this run's own `hits` fact exists)
+                 back {near_px, px, habit}: BACKING OFF from a surviving mob whose body is under near_px from us: how far, sorted, and its
+                   habit beside the most usual shot's 1 (tools/brain/mv4d_away.py fit); None in a file fitted before it: the step
+                 changes {"step": [[change, whole, hold], ...]}: the user's own moments at the end of a step away walked on the ground, s: the walk key away from the mob up -> the one
+                   toward it down (under 0: both down for a moment), -> the attack key, how long the one toward it is down (None: it was kept down); by `whole` (tools/brain/clear_change.py;
+                   combat.py, THE END OF A STEP); None in a file fitted before it: that end is answered like a surprise
+                 leash: how long after a fall off their marked floors the user's last shot came, s, sorted (tools/brain/mv4b_leash.py fit; combat.py, OFF THE
+                   MARKS); leash_left: how many seconds of the way home they still had then; None in a file fitted before it: config `leash_s`
+                 behind {"own floor", "another floor", "backward"}: how often the user shoots at a mob they have come past, their walk going on (combat.py, A MOB
+                   BEHIND US), by the floor it stands on; "backward": where only a backward shot reaches it, how often they make one. Fitted on Line 1's two
+                   recordings (tools/brain/shot_habit.py behind); None in a file fitted before it: every one is shot at
+                 idle {"next", "legs", "middle", "to_end", "stands", "answer_s"}: the user's acts with nothing to shoot on their platforms (idle.py; fitted by
+                   tools/brain/idle_fit.py on Ant Tunnel IV); None in a file fitted before it: we stand
+                 choice.where: the same two numbers for the choice of a PLACE (where.py), as they stood when its habit was fitted and passed (MV-1 to MV-3)
                  choice.combat: {"tau_s", "kappa"} - tau in SECONDS of rho (an EXP of difference means another thing
                    on every map: tau = tau_s x rho), so the fit holds no character and no map
+    where        (PLAN-movement MV-1; None in a file fitted before it - Combat then has no `go`) - `tools/brain/
+                 replay_where.py fit` writes it, on the captures K1 and K3 (graded on the others):
+                 habit_s {"seen", "number", "onward", "fresh"}: THE HABIT OF THE CHOICE OF A PLACE in seconds of travel
+                   (where.py's text): what the user goes further for - a live mob in view there, each doubling of their
+                   number, a place on the side they last moved to, a place they cast from within `fresh_s` (negative)
+                 left {"habit_s", "rounds"} (None in a file fitted before it: that rule is not there): THE GROUND JUST LEFT (where.py): what a place on a ground we
+                   stood on less than `rounds` respawn rounds ago weighs, in seconds of travel, where it is weighed at all; `replay_where.py left` writes it
+                 fresh_s: "within the last ..."; margin_s [lo, hi]: how many seconds of travel another place must be
+                   better by to be gone to instead (decided, V3: the potion's own scale of tier 1)
+    rest         (step 5, B10; None in a file fitted before it - the Rest goal then does not exist) - `tools/brain/
+                 rest_fit.py` writes it from the user's 27 rests:
+                 length_ln [mean, sd] of ln(a rest's seconds): the lengths are drawn from that lognormal, drawn again
+                   when outside config `rest_length_s`
+                 top_px: how far under the rope's top the user's feet hung, px, sorted
+                 cheapest: how often the cheapest of the near places is taken, else the second
 Units: shares of the HP / MP max, seconds, fractions of the reach - none holds a character (PLAN-motor E7).
 """
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -63,6 +96,9 @@ import numpy as np
 STYLES = Path(__file__).resolve().parents[3] / "styles"
 SUFFIX = ".brain.json"
 VERSION = 1
+INPUTS = ("one", "after a ground shot", "moving", "first", "moving x first", "after a ground shot x moving",       # of the kind of shot's habit
+          *(f"band {i}" for i in range(5)), "log blows", "log blows x moving")
+LEAST = 1e-3                    # no kind on offer is less of the user's than this
 
 
 class StyleError(ValueError):
@@ -82,6 +118,8 @@ class Style:
     raw: dict = field(default_factory=dict, compare=False, repr=False)
     combat: dict | None = field(default=None, compare=False)
     buff: dict | None = field(default=None, compare=False)
+    where: dict | None = field(default=None, compare=False)
+    rest: dict | None = field(default=None, compare=False)
     _habit: dict = field(default_factory=dict, compare=False, repr=False)
 
     def tau(self, goal: str, rho: float = 0.0) -> float:
@@ -92,20 +130,20 @@ class Style:
             return max(float(c["tau_s"]) * rho, 1e-9)
         return float(c.get("tau", 1.0))
 
-    def habit(self, row: str, prev: str, moving: str, first: str, band: int) -> float:
-        """The user's share of the shot `row` in that situation (the module's text: the back-off)."""
-        key = (row, prev, moving, first, band)
+    def habit(self, row: str, prev: str, moving: str, first: str, band: int, blows: float = 2.0) -> float:
+        """The user's share of the shot `row` in that situation (the module's text). prev: "g" after a ground shot, else "-"; moving: "m" / "s";
+        first: "f" / "l"; `blows`: the casts a kill of the target's kind takes."""
+        h = self.combat["habit"]
+        blows = min(max(float(blows), 1.0), float(h["most_blows"]))
+        key = (prev, moving, first, band, blows)
         v = self._habit.get(key)
         if v is None:
-            h = self.combat["habit"]
-            table, alpha, rows = h["table"], float(h["alpha"]), h["rows"]
-            v = 1.0 / len(rows)
-            for ctx in (prev, f"{prev}|{moving}", f"{prev}|{moving}|{first}", f"{prev}|{moving}|{first}|{band}"):
-                c = table.get(ctx) or {}
-                n = sum(c.values())
-                v = (c.get(row, 0) + alpha * v) / (n + alpha)
-            self._habit[key] = v
-        return v
+            g, m, f, lb = prev == "g", moving == "m", first == "f", math.log(blows)
+            x = dict(zip(INPUTS, (1, g, m, f, m * f, g * m, *(band == i for i in range(5)), lb, lb * m)))
+            u = [sum(float(x[k]) * w[i] for k, w in h["weights"].items() if x[k]) for i in range(len(h["rows"]))]
+            e = [math.exp(q - max(u)) for q in u]
+            v = self._habit[key] = {r: max(q / sum(e), LEAST) for r, q in zip(h["rows"], e)}
+        return v.get(row, LEAST)
 
     def approach_R(self, u: float) -> float:
         """The shooting distance of an approach at the quantile u of the user's own, in units of the reach."""
@@ -175,14 +213,50 @@ def parse(d: dict, path: Path | None = None) -> Style:
     if combat is not None:
         cw = where + " combat"
         h = _need(combat, "habit", cw, dict)
-        for k, kind in (("alpha", (int, float)), ("rows", list), ("table", dict)):
+        for k, kind in (("rows", list), ("weights", dict), ("most_blows", (int, float))):
             _need(h, k, cw + ".habit", kind)
+        for k in INPUTS:
+            w = _need(h["weights"], k, cw + ".habit.weights", list)
+            if len(w) != len(h["rows"]) or not all(isinstance(x, (int, float)) for x in w):
+                raise StyleError(f"{cw}.habit.weights: `{k}` = {w!r} is not a weight for each of the {len(h['rows'])} rows")
         ap = _need(combat, "approach_R", cw, list)
         if not ap or not all(isinstance(x, (int, float)) and x >= 0 for x in ap):
             raise StyleError(f"{cw}: `approach_R` is not a list of distances in units of the reach")
         for k in ("keep", "touch_s", "touch_px", "turn_s", "far_R", "band_px", "punch_px", "edge_px", "air_share",
                   "step_habit"):
             _need(combat, k, cw, (int, float))
+        for k in ("own floor", "another floor", "backward") if combat.get("behind") else ():
+            v = _need(combat["behind"], k, cw + ".behind", (int, float))
+            if not 0 <= v <= 1:
+                raise StyleError(f"{cw}.behind: `{k}` = {v!r} is not a share 0..1")
+        for k, v in (_need(combat, "answers", cw, dict) if combat.get("answers") else {}).items():
+            if k != "fitted" and (not isinstance(v, list) or len(v) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v)):
+                raise StyleError(f"{cw}.answers: `{k}` is not a sorted list of seconds")
+        if combat.get("changes"):
+            v = _need(_need(combat, "changes", cw, dict), "step", cw + ".changes", list)
+            num = lambda x: isinstance(x, (int, float)) and abs(x) < 1                          # noqa: E731
+            if len(v) < 2 or not all(isinstance(q, list) and len(q) == 3 and num(q[0]) and num(q[1]) and 0 < q[1] > q[0] and (q[2] is None or num(q[2]) and q[2] > 0) for q in v) or all(q[2] is None for q in v):
+                raise StyleError(f"{cw}.changes: `step` is not a list of moments [change, whole, hold], s")
+        lh = combat.get("leash")
+        if lh is not None and (not isinstance(lh, list) or len(lh) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in lh) or lh != sorted(lh)):
+            raise StyleError(f"{cw}: `leash` is not a sorted list of seconds")
+        if combat.get("idle"):
+            for k, kind in (("next", dict), ("legs", list), ("stands", list), ("answer_s", list), ("middle", (int, float)), ("to_end", (int, float))):
+                if not _need(combat["idle"], k, cw + ".idle", kind) and k != "to_end":
+                    raise StyleError(f"{cw}.idle: `{k}` is empty")
+            for k in ("start", "pace", "change", "stand"):
+                _need(combat["idle"]["next"], k, cw + ".idle.next", dict)
+        if combat.get("back"):
+            b, bw = combat["back"], cw + ".back"
+            for k in ("near_px", "habit"):
+                _need(b, k, bw, (int, float))
+            v = _need(b, "px", bw, list)
+            if not v or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v):
+                raise StyleError(f"{bw}: `px` is not a sorted list of distances, px")
+        if combat.get("step_refit"):
+            for k in ("habit", "touch_cost_s"):
+                if not _need(combat["step_refit"], k, cw + ".step_refit", (int, float)) > 0:
+                    raise StyleError(f"{cw}.step_refit: `{k}` is not over 0")
         px = _need(combat, "step_px", cw, list)
         if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
             raise StyleError(f"{cw}: `step_px` is not a list of distances, px")
@@ -196,12 +270,30 @@ def parse(d: dict, path: Path | None = None) -> Style:
             raise StyleError(f"{bw}: `gap_s` is not a list of gaps, s")
         buff = {"lead_s": _range(buff, "lead_s", bw), "gap_s": sorted(float(x) for x in gaps),
                 "first": float(_need(buff, "first", bw, (int, float)))}
+    place = d.get("where")
+    if place is not None:
+        ww = where + " where"
+        h = _need(place, "habit_s", ww, dict)
+        place = {"habit_s": {k: float(_need(h, k, ww + ".habit_s", (int, float))) for k in ("seen", "number", "onward", "fresh")},
+                 "fresh_s": float(_need(place, "fresh_s", ww, (int, float))), "margin_s": _range(place, "margin_s", ww),
+                 "left": None if place.get("left") is None else {
+                     k: float(_need(_need(place, "left", ww, dict), k, ww + ".left", (int, float))) for k in ("habit_s", "rounds")}}
+    rest = d.get("rest")
+    if rest is not None:
+        rw = where + " rest"
+        ln, px = _need(rest, "length_ln", rw, list), _need(rest, "top_px", rw, list)
+        if len(ln) != 2 or not all(isinstance(x, (int, float)) for x in ln) or ln[1] <= 0:
+            raise StyleError(f"{rw}: `length_ln` = {ln!r} is not [mean, deviation]")
+        if not px or not all(isinstance(x, (int, float)) and x > 0 for x in px):
+            raise StyleError(f"{rw}: `top_px` is not a list of distances, px")
+        rest = {"length_ln": (float(ln[0]), float(ln[1])), "top_px": sorted(float(x) for x in px),
+                "cheapest": float(_need(rest, "cheapest", rw, (int, float)))}
     like = float(_need(d, "likeness", where, (int, float)))
     if not 0 <= like <= 1:
         raise StyleError(f"{where}: `likeness` = {like} is not 0..1")
     return Style(str(_need(d, "name", where, str)), like, _range(t1, "margin_s", where + " tier1"),
                  _range(t1, "stay_s", where + " tier1"), potion, dict(d.get("choice") or {}),
-                 tuple(d.get("rho") or ()), path, d, combat, buff)
+                 tuple(d.get("rho") or ()), path, d, combat, buff, place, rest)
 
 
 def path_of(name) -> Path:

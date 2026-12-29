@@ -23,14 +23,15 @@ and one is chosen: the highest with humanizing off; with it on, drawn in proport
 choice model). tau = how many EXP of difference matter, kappa = the habit's weight (both the style's, per goal),
 L = the likeness dial, habit = the user's share of that option in that context (1: none known). The goal then
 acts on it (`take`): it adds INTENTS to the tick's list - what to do, by role, never a key - which the hunt loop
-hands to the Motor.
+hands to the Motor. An action that takes many looks (Combat's way to a place) goes on in `go_on`, called for the active goal
+on every tick after its choice.
 
 THE DECISION LOG, one dict a tick (`Tiers.log` -> ticks.jsonl "timings.u"): t; fg = the active goal; rho; goals =
 {name: G, V, urge, urgent, best = its best option, terms = the goal's own numbers}; choices = [goal, context,
 options (name, gain, secs, V, habit, u, p), chosen, target = the chosen option's mob id] for every choice made on
 this tick; options = THE ROWS of the goal that asks for them (`Goal.rows`: Combat) on every tick, a choice or not:
 name, target, gain, secs, V, habit, u, p and the goal's own numbers of an option (Combat's shots: side, turn, gain0 =
-the gain before the touch penalty, touch = the mobs it counts, kind_habit and side_habit = the habit's two parts) -
+the gain before the touch penalty, touch = the mobs it counts, kind_habit and side_habit = the habit's two parts, blows = the casts a kill of the target's kind) -
 on a tick with no choice u and p mean "if it chose now", and nothing is drawn for them; fired = the background
 goals that acted; acts = the intents; ms = what the brain cost (set by the brain).
 """
@@ -77,10 +78,15 @@ class Play:
     no shot), "turn" (a tap of the side's walk key). `side`: -1 left / +1 right; `moving`: the side's walk key stays down through the jump;
     `anchor`: "free" = placed on the body's free moment + the player's gap (a run keeps its rhythm), None = now + a
     reaction; `off`, `lead`: the spans, s, a jump-shot's draw must fit - the attack key after the jump key, the turn tap's
-    walk key before it (PLAN-damage D3; None: any of the player's) - a moving jump's `lead`: its own walk key's (D4);
+    walk key before it (PLAN-damage D3; None: any of the player's; four numbers: and its up after it) - a moving jump's `lead`: its own walk key's (D4);
     `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
-    (PLAN-utility 2b-2, Combat's `_gap`). The Door fills `handle` (the Motor's: refused / casts / done) and `key_until` (until when its attack
-    key is planned down, the run's clock)."""
+    (PLAN-utility 2b-2, Combat's `_gap`); `answers`: SEEN COMING (PLAN-movement MV-4f) - timed by one of the player's own
+    answers, s, from the moment the `anchor` names: "turn" = the body's free one, "top" = the exit at a rope's top, at `ref`
+    (the run's clock; None: the body's free moment); `change`: our walk to the other side ends at `ref` (the anchor "step_end"), and the
+    shot's own keys follow it as in one recorded moment of the player's, s: its walk key after so long, its attack key, for how
+    long that walk key is down (Combat, THE END OF A STEP). The Door fills `handle` (the Motor's: refused / casts / done),
+    `key_until` (until when its attack key is planned down, the run's clock) and, that clock too, `first` and `act`
+    (when its first key and its jump or attack key go down)."""
     what: str
     side: int = 0
     moving: bool = False
@@ -92,6 +98,13 @@ class Play:
     off: tuple | None = None
     lead: tuple | None = None
     gap: tuple | None = None
+    answers: tuple | None = None
+    change: tuple | None = None
+    ref: float | None = None
+    first: float | None = None
+    act: float | None = None
+    since: float | None = None      # (the anchor "step_end") since when the brain has seen this shot on offer, for the log and the runs' readers
+    watched: bool = False           # the brain itself takes it back when it is no longer right (Combat's `_recheck`), a late landing too
 
     def as_dict(self) -> dict:
         d = {"act": self.what, "side": self.side, "moving": self.moving, "anchor": self.anchor, "casts": self.casts,
@@ -103,14 +116,28 @@ class Play:
 
 
 @dataclass
+class TakeBack:
+    """An intent: the shot `play`, handed over ahead of its moment, is not made after all (what it was chosen for has changed): none
+    of its keys has gone out, and none goes."""
+    play: Play
+    why: str = ""
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "take_back", "why": self.why, "goal": self.goal}
+
+
+@dataclass
 class Cast:
     """An intent: a cast of a buff - its own role's key (`buff:<skill>`) tapped until the cast's HUD step, at most as often
     as the player's own instance was. `gap`: s after the body is free (the anchor "free"); None = after a reaction. The
-    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped."""
+    Door fills `handle`; the goal sets `over` when the step is seen: the taps still to come are dropped; and `taken`, the key-down of the tap the game took (the state's clock;
+    None: not told, the Motor's own belief - the first tap - stands)."""
     role: str
     gap: float | None = None
     goal: str = ""
     over: bool = False
+    taken: float | None = None
     handle: object = field(default=None, compare=False, repr=False)
 
     def as_dict(self) -> dict:
@@ -149,6 +176,27 @@ class LetGo:
         return {"act": "let_go", "goal": self.goal}
 
 
+@dataclass
+class Go:
+    """An intent: one look of the way under way (mover.Mover) - the Door steps it with the Motor's gestures by role; `s`: this tick's Situation."""
+    way: object
+    s: object
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "go", "to": self.way.node, "x": round(self.way.x, 1), "move": self.way.move, "goal": self.goal}
+
+
+@dataclass
+class Halt:
+    """An intent: the way under way is left - a gesture of it that has pressed nothing yet is taken back; its held keys are the next intent's."""
+    way: object
+    goal: str = ""
+
+    def as_dict(self) -> dict:
+        return {"act": "halt", "goal": self.goal}
+
+
 class Goal:
     """What a goal gives the tiers. `background`: acts beside the foreground goal."""
     name = ""
@@ -173,6 +221,9 @@ class Goal:
 
     def take(self, s, option: Option, acts: list) -> None:
         """Act on the chosen option: its intents into `acts`."""
+
+    def go_on(self, s, acts: list) -> None:
+        """What the foreground goal does on every tick, after its choice if one was due (an action that takes many looks)."""
 
     def stop(self, s, acts: list) -> None:
         """Another goal takes the body."""
@@ -306,6 +357,8 @@ class Tiers:
         # ---- tier 2, the active goal's action
         if a is not None and not due and opts[a.name] and a.decision_due(s):
             self._decide(a, s, opts[a.name], acts, choices)
+        if a is not None:
+            a.go_on(s, acts)
         # ---- the background goals: each fires when its G is over 0
         for g in self.bg:
             if G[g.name] is not None and G[g.name] > 0:

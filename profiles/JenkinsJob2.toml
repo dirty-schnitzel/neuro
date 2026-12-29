@@ -6,6 +6,7 @@
 [character]
 name = "JenkinsJob2"
 job = 400                               # Thief, the first job (its skills are Skill/000 and 400); level 15 on 2026-12-18 (14 on 2026-12-11, 13 on 2026-12-10)
+level = 15                              # 2026-12-18 (above); still 15 (the user, 2026-12-26)
 speed = 100                             # the base value with the items only, no skills. Measured on its reference capture:
 jump = 100                              # the walk 150.7 px/s = Speed 100, the apex 77.3 px = Jump 100 (PLAN-motor measurement 7)
 tag = "JenkinsJob2_tag.npy"             # our own name tag's picture: the kept replay's of 20261210_001917_1#0
@@ -61,3 +62,21 @@ use = "hp"
 name = "?"                              # an MP potion (+200 MP seen; the hotkey reader: item 2000003)
 key = "end"
 use = "mp"
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # DEX = 5 x the level's fifths, STR and INT 4, the rest LUK (the user, 2026-12-26)
+str = 4
+dex = 15
+int = 4
+luk = 72
+
+[gear]                                  # the user, 2026-12-26; he also has Wolbi stars, used irregularly
+worn = ["Undershirt", "Blue Jean Shorts", "Leather Sandals"]
+stars = ["Subi Throwing Stars"]
+
+[potions]                               # the hotkey reader: items 2000000 and 2000003
+delete = "Red Potion"
+end = "Blue Potion"
+
+[look]                                  # read off the recordings of 2026-12 (tools/sim/p_gear.py, p_wear.py)
+ids = ["00002000", "00012000", "00030027", "00020001", "01040003", "01060001", "01072000", "01472022"]

@@ -5,12 +5,16 @@
         -> value.py       rho, our EXP a second: the price of a second; an option's net value; a cast's worth
         -> tiers.py       TIER 1 which goal owns the body (commitment, yield points), which background goal fires;
                           TIER 2 which of a goal's options (the choice rule); the decision log
-        -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot on one platform).
-                          buff.py (foreground, short; step 3a: the buffs kept up). Loot, Rest: steps 4-5
+        -> a file a goal  potion.py (background; step 1), combat.py (foreground; step 2: the shot; PLAN-movement MV-1: where
+                          to go, with places.py - the grounds and places of the map -, where.py - what is known and
+                          believed of them, and the choice -, mover.py - the way there: the links of nav/links.py as gestures of the Motor -
+                          and model.py - our body by our own keys, beside the tracker).
+                          buff.py (foreground, short; step 3a: the buffs kept up), rest.py (foreground; step 5: the rests
+                          and the hunt's last one, with safe.py: where a rest is safe). Loot: step 4
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
     style.py              the player's numbers (styles/<name>.brain.json): none of them is in this code
 
-`Utility.step(t, us, mobs, keys, events)` -> (the intents, a stop reason or None). THE STOPS (B12): we died; HP under
+`Utility.step(t, us, mobs, keys, events, ..., view)` -> (the intents, a stop reason or None). THE STOPS (B12): we died; HP under
 the critical line with no HP potion left; MP under one cast with no MP potion left; Combat's (out of stars; a cast's
 cost that is not the profile's). The Lie Detector, the focus, the window and a lost scene camera stay outside the
 brain (the hunt loop). `Utility.log` = the tick's decision log (tiers.py) with `ms`, what the Situation and both tiers
@@ -26,8 +30,13 @@ from . import value
 from .buff import Buff
 from .combat import Combat
 from .potion import Potion
+from .rest import Rest
 from .situation import Look
 from .tiers import Tiers
+from .where import Where
+
+# the changes of the clearing loop (docs/plans/movement/clear-loop.md): the log's start names the ones that are on
+LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held", "turn_alone", "turn_unsure", "walk_on_joined", "where_forget_old")
 
 
 class Utility:
@@ -37,6 +46,7 @@ class Utility:
         player's (style.py); `graph`: the map's (rho's start with no style value; the floor under us); `area`: graph
         node ids; `hands`: the Motor's style library (motor/library.Library) or None."""
         self.cfg, self.registry, self.style, self.hz = cfg.utility, registry, style, hz
+        self.loop = [n for n in LOOP if any(getattr(part, n, False) for part in (cfg.utility, cfg.body, cfg.motor))]
         self.likeness = next(v for v in (likeness, cfg.utility.likeness, style.likeness) if v is not None)
         start, self.rho_why = value.start_rate(style, profile.name, map_id, graph, registry, self.cfg.round_s)
         self.rho = value.Rho(start, self.cfg.rho_window_s)
@@ -45,12 +55,19 @@ class Utility:
         if style.combat is not None:
             c = Combat(style, cfg, hz, registry, profile, self.likeness, hands)
             self.combat = c if c.shots else None
+        if self.combat is not None and style.where is not None and graph is not None and registry.get("us.throw_px"):
+            self.combat.where = Where(style, cfg, hz, registry, graph, area, self.likeness)
+            self.combat.where.model.set_profile(profile)
         self.look = Look(registry, profile, area, graph)
         if self.combat is not None:             # the chord's median offset at our swing's tier: the next cast's moment
             self.look.off_of = lambda f: self.combat.ahead(f) if f.swing_s else (0.0, 0.0)
             self.look.hand_of = self.combat.gaps            # the hands' medians: a moving jump-shot's own forecast
+            self.look.turn_after = self.combat.turns_timed
         self.buff = None if style.buff is None else Buff(style, cfg, hz, registry, profile, hands)
-        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff) if g is not None]
+        self.rest, self.rested, self.t = None, 0.0, None        # (`rested`: the seconds the Rest goal had the body, out of rho's clock)
+        if style.rest is not None and self.combat is not None and self.combat.where is not None:
+            self.rest = Rest(style, self.cfg, hz, registry, graph, self.combat, self.likeness, profile)
+        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff, self.rest) if g is not None]
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
         self.log = {}
@@ -62,16 +79,25 @@ class Utility:
         self.look.set_profile(profile)
         if self.combat is not None:
             self.combat.set_profile(profile)
+            if self.combat.where is not None:
+                self.combat.where.model.set_profile(profile)
         if self.buff is not None:
             self.buff.set_profile(profile)
+        if self.rest is not None:
+            self.rest.set_profile(profile)
 
     def reset(self) -> None:
-        """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
+        """After a pause (the focus lost, the user's keyboard, the scene camera found again, a look over a second late, the guard's loss between two looks): nothing is waited for, and no key of
+        ours is down - the Motor let go of them all with no step of ours."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
-        for g in (self.combat, self.buff):
+        for g in (self.combat, self.buff, self.rest):
             if g is not None:
                 g.reset()
+        if self.combat is not None and self.combat.where is not None:
+            self.combat.where.model.reset()
+        self.look.body.reset()
+        self.t = None
 
     def lines(self) -> list:
         """The goals' own log lines since the last call."""
@@ -96,6 +122,11 @@ class Utility:
         return self.events()
 
     @property
+    def planned(self) -> str | None:
+        """Why the hunt is over by its own plan (the last rest is made: the game is to be exited); None: it is not."""
+        return None if self.rest is None else self.rest.planned
+
+    @property
     def mode(self) -> str:
         """The tick in one word, for the ticks log."""
         if self.log.get("stop"):
@@ -108,9 +139,17 @@ class Utility:
         return (f"utility brain: style {s.name!r}, likeness {self.likeness:g}; goals " +
                 ", ".join(g.name for g in self.tiers.goals) + f"; rho starts at {self.rho.start:.2f} EXP a second "
                 f"({self.rho_why}); the critical HP line {self.cfg.hp_critical:g}"
-                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots))
+                + ("" if self.combat is None else "; shots: " + ", ".join(x.name for x in self.combat.shots)
+                   + f"; the walk through the last kill: {'on' if self.cfg.walk_on else 'OFF'}"
+                   + f"; a mob behind us: {'shot at as often as the player does' if self.combat.st.get('behind') and self.likeness else 'always shot at'}"
+                   + f"; the marks empty: {'the idle moves' if self.combat.idle.on else 'we stand'}"
+                   + ("" if self.cfg.body_acts else "; THE BODY MODEL ONLY LOGS"))
                 + ("" if self.buff is None or not self.buff.kept else "; buffs kept up: " + ", ".join(
-                    f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept)))
+                    f"{b.name} ({b.secs:g} s, key {b.key})" for b in self.buff.kept))
+                + ("" if self.rest is None else "; rests: " + ("OFF" if self.rest.bank.L <= 0 else "ON" + (" (--rest-test)" if self.cfg.rest_test else ""))
+                   + f", {sum(p.kind == 'safe' for p in self.rest.places)} safe places and {sum(p.kind == 'hop' for p in self.rest.places)} that hops reach"
+                   + ("" if self.rest.hide is None else f"; {self.rest.hide[0]} where there is none"))
+                + f"; the clearing loop's switches on: {', '.join(self.loop) or 'none'}")
 
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]
@@ -124,10 +163,18 @@ class Utility:
             return f"MP {s.mp} is under one cast ({cast}) and no MP potion is left"
         return None if self.combat is None else self.combat.stop_reason
 
-    def step(self, t: float, us: dict, mobs, keys, events, buffs_until: dict | None = None, expect=None) -> tuple:
+    def step(self, t: float, us: dict, mobs, keys, events, buffs_until: dict | None = None, expect=None,
+             view: tuple | None = None) -> tuple:
         t0 = time.perf_counter()
-        rho = self.rho.update(t, us.get("exp"))
-        s = self.situation = self.look.of(t, us, mobs, keys, events, rho, self.rho.price(), buffs_until, expect)
+        if self.rest is not None:
+            dt = 0.0 if self.t is None else t - self.t
+            resting = self.tiers.active == self.rest.name
+            self.rested, self.t = self.rested + (dt if resting else 0.0), t
+            self.combat.hold(dt if resting else None)
+        rho = self.rho.update(t - self.rested, us.get("exp"))
+        s = self.situation = self.look.of(t, us, mobs, keys, events, rho, self.rho.price(), buffs_until, expect, view)
+        if self.combat is not None and self.combat.where is not None:
+            self.combat.where.model.look(s, keys)
         stop = self._stop(s)
         if stop is not None:
             self.log = {"t": round(t, 4), "fg": None, "rho": round(rho, 4), "goals": {}, "choices": [], "fired": [],

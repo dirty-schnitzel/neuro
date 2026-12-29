@@ -1,0 +1,6 @@
+{
+ "10001011": [
+  {"fill": 13, "source": "the hunt 20261224_092642_card_hunt_1: census 12.0 +- 2.5, fill 12.8 (tools/brain/mob_census.py; docs/plans/movement/step-MV-2-1.md, 1)"},
+  {"fill": 12, "source": "the hunt 20261224_094234_card_hunt_2: census 11.4 +- 1.9, fill 12.1 (the same table)"}
+ ]
+}

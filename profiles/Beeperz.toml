@@ -1,15 +1,16 @@
 # Beeperz - the assassin. One file per character (neuro/profile.py says what each field means; PLAN-tracker.md
 # design 9). The keys: the user, 2026-11-26 (PLAN-tracker.md "Step 5a", answer 4, and try 2's `c`).
 # This file is the character AS HE IS NOW. As he was in each capture: profiles/recorded/Beeperz-<date>.toml, frozen
-# (2026-11-26: the claw Meba; 2026-12-10: Steel Titans, the reference) - PLAN-motor.md E3, amended 2026-12-10.
+# (2026-11-26: the claw Meba; 2026-12-10 to 2026-12-27: Steel Titans, the reference) - PLAN-motor.md E3, amended 2026-12-10.
 
 [character]
 name = "Beeperz"
 job = 410                               # Assassin (its skills are Skill/000, 400 and 410)
+level = 36                              # the user, 2026-12-28
 speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28 and 2026-12-10: no items)
 jump = 100
 tag = "Beeperz_tag.npy"                 # cut from the capture 20261126_200826_2#0 (tools/perc/track/meter_ranged.py tag)
-weapon = "Steel Titans"                 # a claw, id 1472001, attackSpeed 4 (the user, 2026-12-10; until then Meba, attackSpeed 3)
+weapon = "Dark Guardian"                # a claw, id 1472013, attackSpeed 4 like Steel Titans, which he had until then (the user, 2026-12-28: "stock")
 
 [[skill]]
 name = "Lucky Seven"
@@ -33,8 +34,15 @@ use = "buff"
 hold = false
 
 [[skill]]
+name = "Dark Sight"                     # hides him from every mob until he attacks (the Rest goal: --dark-sight)
+key = "4"                               # the user, 2026-12-24
+level = 8                               # the user, 2026-12-24: "It's level 8, ok" (-43 MP seen: PLAN-utility measurement 8)
+use = "hide"
+hold = false
+
+[[skill]]
 name = "Claw Mastery"                   # a passive
-level = 11                              # the user, 2026-12-10
+level = 17                              # the user, 2026-12-28
 
 [[skill]]
 name = "Keen Eyes"                      # the stars' range
@@ -74,3 +82,30 @@ use = "mp"
 name = "?"                              # an MP potion (+200 MP seen)
 key = "home"
 use = "mp"
+
+[pet]                                   # it is out on every hunt (the user, 2026-12-23): it takes the loot and drinks
+loots = true                            # both potions by itself
+hp = 40                                 # % of the max it drinks at, as set in the game's menu (the user, 2026-12-23:
+mp = 10                                 # "10% MP, 40% HP") - change them here when they are changed there
+# What it DID in the bot's hunts of 2026-12-26 and 27, for the simulator alone (PLAN-simulator 7e; the live bot reads hp and mp above): Meat +160 HP right with a touch,
+# hit or MISS, that leaves him under so many % (60 in the 52-minute Swamp hunt: 188 of 188 under it, 0 of 88 over it; 70 in the hunts on Line 1 and the Swamp before it), Lemon +150 MP after a cast under 50 %
+seen = {hp = ["Meat", 60], mp = ["Lemon", 50]}
+
+# WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
+[points]                                # the user, 2026-12-28: 4 / 35 / 4 / 157, + 11 LUK and + 2 DEX of the gear
+str = 4
+dex = 35
+int = 4
+luk = 157
+
+[gear]                                  # the user, 2026-12-28 (the boots: not named that day, but the + 2 DEX are theirs)
+worn = ["Dark Burgler", "Black Knucklevest", "Black Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]
+stars = ["Wolbi Throwing Stars"]
+
+[potions]                               # by what they give, as seen on the footage, in the client's files: +160 HP is the Meat alone, +150 MP the Lemon; +200 MP the Blue
+delete = "Meat"                         # Potion or the Salad (which: NOT FOUND, the same number)
+end = "Lemon"
+home = "Blue Potion"
+
+[look]                                  # read off the recordings of 2026-12 (tools/sim/p_gear.py, p_wear.py): cash covers over the cap and the clothes
+ids = ["00002000", "00012000", "00020000", "00030000", "01057037", "01007102", "01072038", "01082037", "01472013"]

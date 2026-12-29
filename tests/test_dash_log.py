@@ -2,16 +2,18 @@
 Combat's rows on every tick, its state, the turn mark, its events - one line a cast, equal in number to the goal's own
 counters - and a hit on us. The log changes no decision: the arena gate and the open loop, to the digit (G1.2)."""
 import random
+from types import SimpleNamespace
 
 import pytest
 
+from neuro import profile
 from neuro.brain.utility.tiers import Play, Tiers
-from neuro.runtime.hits import HitWatch
+from neuro.runtime.hits import HitWatch, PetSlots, buff_cost
 from test_utility import a_mob, a_style, off, on
 from test_utility_combat import body, combat_style, crossing, key, rig, run, see, steps, tap, tapping
 
 ROW = {"name", "gain", "secs", "V", "habit", "u", "p", "target"}
-SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit", "x", "x_end"}
+SHOT = ROW | {"side", "turn", "gain0", "touch", "kind_habit", "side_habit", "blows", "x", "x_end"}
 
 
 def test_combats_rows_are_in_the_log_on_every_tick_with_the_choices_own_numbers():
@@ -197,7 +199,7 @@ def _falls(T, hp, downs=(), buffs=()):
 def _watch(T, hp, downs=(), buffs=()):
     w, out, d, b = HitWatch(), [], list(downs), list(buffs)
     for t, h in zip(T, hp):
-        out += w.update(t, h, [x for x in d if x <= t], [x for x in b if x <= t])
+        out += w.update(t, h, [x for x in d if x <= t], [(x, "b") for x in b if x <= t])
         d, b = [x for x in d if x > t], [x for x in b if x > t]
     return [(h["t"], h["before"], h["after"]) for h in out + w.finish()]
 
@@ -213,6 +215,108 @@ def test_a_hit_is_a_fall_still_there_half_a_second_later():
     assert _watch(T, [500] * 30 + [470] * 5 + [510] * 85, downs=[0.95]) == [(1.0, 500, 470)]   # ... a potion may too
     assert _watch(T, hp, buffs=[0.5]) == []                             # the cost of a buff of ours
     assert _watch(T, [500] * 118 + [470] * 2) == [(T[118], 500, 470)]   # the run ended before it could come back
+
+
+def _pet(steps, drinks, seconds, buffs=(), top=1254, known=None, cost=None, out_at=(0, 0)):
+    """The hits said of a run whose HP reads `steps` [(from when, HP)] and whose pet's potion slot falls by n at `drinks` [(t, n)];
+    `cost`: what the buff pressed at `buffs` costs in HP (None: not known); `out_at`: from when to when the character's file names no pet (nobody reads the count)."""
+    w, out, b, d = HitWatch(lambda key: cost), [], list(buffs), list(drinks)
+    for k in range(round(seconds * 30)):
+        t = k / 30
+        hp = [h for a, h in steps if a <= t][-1]
+        now, d = [("Meat", n, known) for a, n in d if a <= t], [x for x in d if x[0] > t]
+        now = None if out_at[0] <= t < out_at[1] else now
+        out += w.update(t, hp, buff_downs=[(x, "b") for x in b if x <= t], drunk=now, hp_max=top)
+        b = [x for x in b if x > t]
+    return [(round(h["t"], 1), h["before"], h["after"], h["hidden"]) for h in out + w.finish()]
+
+
+CLEAN = [(0, 900), (1.0, 780), (2.0, 940), (4.0, 820), (5.0, 980)]                 # two hits of 120, each healed a second later: the potion gives 160
+CLEAN_AT = [(2.1, 1), (5.1, 1)]
+
+
+def test_a_hit_the_pets_potion_hides_is_a_rise_smaller_than_the_potion_gives():
+    """MV-4b part 2: 54 of the 78 hits of hunt 5 (2026-12-27) came in the same reading as the pet's potion: the HP only rose. The bar's count says a potion was drunk, the
+    run's own clean potions what one gives."""
+    seen = [(1.0, 900, 780, False), (4.0, 940, 820, False)]
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9) == seen + [(7.0, 980, 860, True)]      # up by 40: a hit of 120
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(6.8, 1)], 9) == seen + [(7.0, 980, 860, True)]      # (the count may be read first)
+    assert _pet(CLEAN + [(7.0, 1140)], CLEAN_AT + [(7.1, 1)], 9) == seen                # up by all of it: no hit
+    assert _pet(CLEAN + [(7.0, 1130)], CLEAN_AT + [(7.1, 1)], 9) == seen                # ... or nearly: the HP that comes back by itself, a repaint
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT, 9) == seen                             # nobody drank: it is no potion's rise
+    assert _pet(CLEAN + [(7.0, 1180)], CLEAN_AT + [(7.1, 2)], 9) == seen + [(7.0, 980, 860, True)]      # two drunk in one reading
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, top=1020) == seen      # filled up to the maximum: the rest was lost, no hit
+    assert _pet(CLEAN + [(7.0, 1110)], CLEAN_AT + [(7.1, 1)], 9, buffs=[6.5]) == seen   # a buff of ours cost those 30
+
+
+def test_what_the_potion_gives_is_the_largest_rise_so_far_and_the_ones_before_it_are_judged_again():
+    early = [(0, 900), (1.0, 940), (3.0, 820), (4.0, 980), (6.0, 860), (7.0, 1020)]     # the first hit is hidden, the clean potion comes after it
+    drinks = [(1.1, 1), (4.1, 1), (7.1, 1)]
+    assert sorted(_pet(early, drinks, 9)) == [(1.0, 900, 780, True), (3.0, 940, 820, False), (6.0, 980, 860, False)]
+    assert _pet([(0, 900), (1.0, 940)], [(1.1, 1)], 9) == []                            # one potion alone: nothing is guessed
+    assert _pet([(0, 900), (1.0, 940), (3.0, 960)], [(1.1, 1), (3.1, 1)], 9) == [(3.0, 940, 920, True)]     # the smaller of two hid one, of 20 at the least
+    assert _pet([(0, 900), (1.0, 940)], [(1.1, 1)], 9, known=160) == [(1.0, 900, 780, True)]    # the registry knows it
+
+
+def test_what_the_pet_drank_is_a_count_that_fell_with_no_key_of_ours():
+    slot = lambda n, item=2010003, kind="item": SimpleNamespace(kind=kind, id=item, amount=n)       # noqa: E731
+    prof = profile.load("Beeperz")
+    hp, mp = (next(i.key for i in prof.items if i.use == u) for u in ("hp", "mp"))
+    p = PetSlots(prof, {f"item.{hp}.gives": 250})
+    look = lambda t, slots, downs=(): p.update(t, slots, downs)         # noqa: E731
+    assert look(1.0, {"insert": slot(50), hp: slot(20, 7), mp: slot(9, 8)}) == []
+    assert look(1.1, {"insert": slot(49), hp: slot(20, 7), mp: slot(8, 8)}) == [(2010003, 1, None)]     # (an MP potion hides no hit)
+    assert look(2.0, {"insert": slot(49), hp: slot(20, 7)}, [(1.95, hp)]) == []
+    assert look(2.4, {"insert": slot(49), hp: slot(19, 7)}) == []                                       # our own key's
+    assert look(9.0, {"insert": slot(49), hp: slot(17, 7)}) == [(7, 2, 250)]                            # the registry knows what it gives
+    assert look(9.1, {"insert": slot(12), hp: slot(16, 5)}) == []                                       # bought or moved; another item
+    assert PetSlots(profile.load("Neuralz"), {}).update(1.0, {"insert": slot(50)}, []) is None          # no pet: as before
+
+
+def test_a_hit_healed_at_once_by_the_pet_is_no_misread():
+    assert _pet([(0, 900), (1.0, 780), (1.2, 940)], [(1.3, 1)], 4) == [(1.0, 900, 780, False)]
+    assert _pet([(0, 900), (1.0, 780), (1.2, 900)], [], 4) == []                        # (nobody drank: a misread, as ever)
+
+
+def test_the_pet_taken_out_of_the_characters_file_in_a_hunt_and_put_in_again():
+    """The file is read again while hunting. What the pet drank before the edit still counts for the hits beside it; without it a rise says nothing, and a fall is a hit as ever."""
+    seen = [(1.0, 900, 780, False), (4.0, 940, 820, False)]
+    hid = [(7.0, 980, 860, True)]
+    assert _pet([(0, 900), (1.0, 780), (1.2, 940)], [(1.3, 1)], 4, out_at=(1.35, 9)) == [(1.0, 900, 780, False)]     # healed at once, not judged yet at the edit
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(6.8, 1)], 9, out_at=(6.9, 9)) == seen + hid         # the count read, its rise still to come
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, out_at=(7.05, 9)) == seen              # the rise read, its count not: nobody is known to have drunk
+    assert _pet(CLEAN + [(7.0, 1020), (8.0, 900)], CLEAN_AT, 9, out_at=(5.5, 9)) == seen + [(8.0, 1020, 900, False)]
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, out_at=(5.5, 6.5)) == seen + hid       # put back: what its potion gives is still known
+    assert _pet(CLEAN + [(7.0, 1020)], CLEAN_AT + [(7.1, 1)], 9, out_at=(0, 3)) == seen + hid           # put in during the hunt
+
+
+def test_a_buff_excuses_its_own_hp_cost_and_no_hit_beside_it():
+    """20261227_235214_card_hunt_3: Claw Booster costs 30 HP; three hits within 1.5 s of its key were not said (809.8, 1106.1, 1210.1 s). The HP as it was read."""
+    known = dict(top=1255, known=250, cost=30)
+    # 1210.1 s: the cost, 0.17 s later the hit
+    assert _pet([(0, 967), (1.19, 937), (1.36, 761)], [], 4, buffs=[1.0], **known) == [(1.4, 937, 761, False)]
+    # 809.8 s: the cost read by itself, 0.9 s later a hit behind the pet's potion: up by 56 of 250
+    assert _pet([(0, 764), (1.07, 734), (1.97, 790)], [(2.0, 1)], 4, buffs=[1.0], **known) == [(2.0, 734, 540, True)]
+    # 1106.1 s: 0.37 s after it, up by 63
+    assert _pet([(0, 850), (1.08, 820), (1.45, 883)], [(1.5, 1)], 4, buffs=[1.0], **known) == [(1.5, 820, 633, True)]
+    # the cost alone is no hit: a fall, its tap pressed twice, or hidden in the potion's rise
+    assert _pet([(0, 967), (1.19, 937)], [], 4, buffs=[1.0], **known) == []
+    assert _pet([(0, 967), (1.19, 937)], [], 4, buffs=[1.0, 1.1], **known) == []
+    assert _pet([(0, 700), (1.1, 920)], [(1.2, 1)], 4, buffs=[1.0], **known) == []
+    # a hit of the same reading; one before the cost; one after a buff that costs no HP (Haste)
+    assert _pet([(0, 967), (1.1, 787)], [], 4, buffs=[1.0], **known) == [(1.1, 937, 787, False)]
+    assert _pet([(0, 967), (1.04, 817), (1.5, 787)], [], 4, buffs=[1.0], **known) == [(1.1, 967, 817, False)]
+    assert _pet([(0, 967), (1.1, 787)], [], 4, buffs=[1.0], top=1255, known=250, cost=0) == [(1.1, 967, 787, False)]
+    # what it costs is not known: as before, nothing beside it is said
+    assert _pet([(0, 967), (1.1, 787)], [], 4, buffs=[1.0], top=1255, known=250) == []
+
+
+def test_what_a_buff_costs_is_the_registrys():
+    prof = profile.load("Beeperz")
+    key = {s.name: s.key for s in prof.skills}
+    cost = buff_cost(prof, {"skill.Haste.mp": 15, "skill.Haste.hp": None, "skill.Claw Booster.mp": 30, "skill.Claw Booster.hp": 30})
+    assert (cost(key["Haste"]), cost(key["Claw Booster"]), cost("no such key")) == (0, 30, None)
+    assert buff_cost(prof, {})(key["Haste"]) is None                    # (its level is not known)
 
 
 def test_the_forward_scan_finds_what_the_finished_runs_rule_finds():

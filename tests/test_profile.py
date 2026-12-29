@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import time
+import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -432,3 +433,128 @@ def test_keen_eyes_one_level_up_lengthens_the_throw_by_the_profiles_rule(tmp_pat
     _touch(p, re.sub(r'(name = "Keen Eyes"[^\n]*\nlevel = )6', r"\g<1>7", text))
     F.add_profile(f, w.look())
     assert f["us.throw_px"] == 310
+
+
+# ---- the pet (PLAN-movement, "Decisions in force") --------------------------------------------------------------
+PET = '[pet]\nloots = true\nhp = 40\nmp = 10\n'
+
+
+def test_the_pet_is_the_profiles_what_it_takes_and_at_what_share_it_drinks(tmp_path):
+    """One `[pet]` table: it loots, it drinks a potion at the percentage set in the game's menu (the user's setting,
+    no constant of the game). A potion left out it does not drink; "?" = it drinks it, at a share not known."""
+    p = tmp_path / "X.toml"
+    p.write_text(BASE, encoding="utf-8")
+    assert profile.load(p).pet is None and not any("pet" in k for k in profile.load(p).flat())
+    p.write_text(BASE + PET, encoding="utf-8")
+    pet = profile.load(p).pet
+    assert (pet.loots, pet.drinks, pet.hp, pet.mp) == (True, ("hp", "mp"), 40, 10)
+    p.write_text(BASE + '[pet]\nloots = false\nmp = "?"\n', encoding="utf-8")
+    pet = profile.load(p).pet
+    assert (pet.loots, pet.drinks, pet.hp, pet.mp) == (False, ("mp",), None, None)
+
+
+def test_beeperz_has_a_pet_and_neuralz_none():
+    b, was = profile.load("Beeperz").pet, profile.load("recorded/Beeperz-2026-12-22").pet
+    assert (b.loots, b.drinks, b.hp, b.mp) == (True, ("hp", "mp"), 40, 10)
+    assert b.seen == (("hp", "Meat", 60), ("mp", "Lemon", 50)) and was.seen == ()               # (what it did in his last hunts: the simulator's)
+    # in the four key recordings it drank both, at shares that differ from one to the next: not one number
+    assert (was.loots, was.drinks, was.hp, was.mp) == (True, ("hp", "mp"), None, None)
+    assert profile.load("Neuralz").pet is None and profile.load("recorded/Neuralz-2026-12-22").pet is None
+
+
+@pytest.mark.parametrize("more, says", [
+    ('[pet]\nhp = 40\n', "`loots` is missing"),
+    ('[pet]\nloots = 1\n', "`loots`"),
+    ('[pet]\nloots = true\nhp = 0.4\n', "percentage"),
+    ('[pet]\nloots = true\nmp = 0\n', "percentage"),
+    ('[pet]\nloots = true\nmp = 101\n', "percentage"),
+    ('[pet]\nloots = true\nhp = true\n', "percentage"),
+    ('[pet]\nloots = true\nseen = {hp = ["Meat"]}\n', "`seen`"),
+    ('[pet]\nloots = true\nseen = {hp = ["Meat", 160.0]}\n', "`seen`"),
+    ('[pet]\nloots = true\ndrinks = "hp"\n', "`drinks`"),            # a word the table does not know
+    ('[[pet]]\nloots = true\n', r"write it as \[pet\]"),
+])
+def test_a_pet_that_does_not_read_is_refused_by_name(tmp_path, more, says):
+    p = tmp_path / "X.toml"
+    p.write_text(BASE + more, encoding="utf-8")
+    with pytest.raises(ProfileError, match=says):
+        profile.load(p)
+
+
+def test_a_pet_edited_or_put_away_is_said(tmp_path):
+    p = tmp_path / "X.toml"
+    p.write_text(BASE + PET, encoding="utf-8")
+    was = profile.load(p)
+    p.write_text(BASE + PET.replace("40", "55"), encoding="utf-8")
+    assert profile.changes(was, profile.load(p)) == ["the pet's hp 40 -> 55"]
+    p.write_text(BASE, encoding="utf-8")
+    assert profile.changes(was, profile.load(p)) == ["the pet removed"]
+
+
+# ------------------------------------------------------------------ level, points, gear, potions, look (PLAN-simulator step 4)
+FULL = """
+[character]
+name = "Somebody"
+job = 410
+level = 34
+speed = 100
+jump = 100
+tag = "x.npy"
+weapon = "Steel Titans"
+[points]
+str = 4
+dex = 30
+int = 4
+luk = 152
+[gear]
+worn = ["Dark Guise", {name = "Steel Sylvia", incLUK = 5}]
+weapon = {incWAT = 15}
+stars = ["Wolbi Throwing Stars", "Subi Throwing Stars"]
+[potions]
+delete = "Meat"
+[look]
+ids = ["00002000", "01472001"]
+[[item]]
+name = "?"
+key = "delete"
+use = "hp"
+"""
+
+
+def test_the_tables_of_a_character_are_read():
+    p = profile.parse(tomllib.loads(FULL))
+    assert (p.level, tuple(p.points), p.points.luk) == (34, (4, 30, 4, 152), 152)
+    assert [(g.name, dict(g.changed)) for g in p.gear] == [("Dark Guise", {}), ("Steel Sylvia", {"incLUK": 5})] and dict(p.weapon_changed) == {"incWAT": 15}
+    assert p.stars == ("Wolbi Throwing Stars", "Subi Throwing Stars") and dict(p.potions) == {"delete": "Meat"} and p.look == ("00002000", "01472001")
+    f = p.flat()
+    assert (f["profile.level"], f["profile.points.dex"], f["profile.gear.Steel Sylvia.incLUK"], f["profile.stars"]) == (34, 30, 5, "Wolbi Throwing Stars, Subi Throwing Stars")
+
+
+def test_a_file_without_the_tables_loads_and_what_it_does_not_say_is_not_known():
+    p = profile.load("JenkinsJob")
+    assert (p.level, p.points, p.gear, p.stars, p.potions, p.look) == (None, None, None, None, (), None)
+    assert not [k for k in p.flat() if k.startswith(("profile.level", "profile.points", "profile.gear", "profile.stars", "profile.look"))]
+
+
+@pytest.mark.parametrize("was, now, says", [("level = 34", "level = 0", "level"), ("dex = 30", "dex = 3", "dex"), ("luk = 152", "", "luk"), ("incWAT = 15", "attack = 15", "attack"),
+                                            ('ids = ["00002000", "01472001"]', "ids = [2000]", "ids"), ('delete = "Meat"', 'home = "Meat"', "home"),
+                                            ('{name = "Steel Sylvia", incLUK = 5}', "5", "worn")])
+def test_a_table_that_cannot_be_is_refused_by_name(was, now, says):
+    assert FULL.count(was) == 1
+    with pytest.raises(profile.ProfileError, match=says):
+        profile.parse(tomllib.loads(FULL.replace(was, now)))
+
+
+def test_every_name_in_the_characters_files_is_the_clients():
+    from neuro.gamedata import load_equips
+    d = load_equips()
+    equips, potions = ({v["name"] for v in d[k].values()} for k in ("equips", "potions"))
+    files = [*profile.PROFILES.glob("*.toml"), *(profile.PROFILES / "recorded").glob("*.toml")]
+    with_level = 0
+    for f in files:
+        p = profile.load(f)
+        assert {g.name for g in p.gear or ()} | set(p.stars or ()) <= equips and {n for _, n in p.potions} <= potions, f
+        if p.level is not None:
+            with_level += 1
+            assert sum(p.points) == 20 + 5 * p.level, f
+    assert with_level == len(files) - 1                                 # (all but the warrior)

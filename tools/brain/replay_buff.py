@@ -25,7 +25,7 @@ grade  For each of the user's recasts (a pair with one before it; the pair befor
        most any rule that waits for one can reach.
        "no lull rule" = the same drawn moment, cast at the first tick we stand, whoever is near: what the lull adds.
        Every recast is graded on `--draws` drawn leads; a row is the mean over them.
-arena  the closed loop (tests/arena.py `live_buffs`) with the reference's facts and with the character's as it is now
+arena  the closed loop (tests/sim_bot.py `one_floor`, `live_buffs`) with the reference's facts and with the character's as it is now
        (profiles/Beeperz.toml), no buff running at the start. THE GATE: each buff up >= 95 % of the run.
 THE GATE (step 3a, from step 5's row: "every recast of ours at or before its buff's end, in the lull the user's own recast
 fell in on >= 70 %") is "own end" + "no mob".
@@ -128,9 +128,6 @@ def window(job) -> list:
     """The brain over [t0, t1] of REF with the buffs' ends given -> [(t, the lull, our casts asked)] a tick."""
     t0, t1, ends, seed = job
     cp = RB.cap_of("REF")
-    if not hasattr(cp, "walk_t"):
-        W = cp.walk_presses()
-        cp.walk_t, cp.walk_side = [w[0] for w in W], [1 if w[2] == "right" else -1 for w in W]
     build = RB.registry_of
 
     def registry(c):                            # (both run nearly always on REF: the reach and the walk with them)
@@ -231,8 +228,8 @@ def grade(a):
 def arena_one(job):
     who, seed, seconds = job
     sys.path.insert(0, str(ROOT / "tests"))
-    from arena import Arena
-    a = Arena(who, power=200, live_buffs=True, seed=seed).run(seconds)
+    import sim_bot as bot
+    a = bot.one_floor(who, live_buffs=True, seed=seed).run(seconds)
     r = a.report()
     return {"who": who, "seed": seed, "stop": a.stop, "held": sorted(a.motor.held()),
             **{k: r[k] for k in ("buffs", "casts", "kills", "early", "falls", "stuck") if k in r}}

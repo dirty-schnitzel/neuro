@@ -88,6 +88,9 @@ own state is its status block, the plan's first lines. Where everything else liv
 .venv\Scripts\python -m neuro goto OUT [--to P [X]]              # movement test
 .venv\Scripts\python -m neuro assets build                       # client export -> assets/mcw (assets/README.md)
 .venv\Scripts\python -m neuro assets scene                       # -> assets/scene, every map (not in git)
+.venv\Scripts\python -m neuro assets look [--all | --parts]       # the simulator's pictures -> assets/look (not in git; assets/README.md)
+.venv\Scripts\python -m neuro sim [--map M] [--character NAME] [--bot] [--settings FILE]   # play the simulator, or watch the bot in it (Esc: the menu)
+.venv\Scripts\python -m neuro sim run FILE | compare A B | film WHAT | exam   # runs without a window, two settings compared, a video, is it true
 .venv\Scripts\python tools\data\corpus.py list [--stays]              # what the bank holds
 .venv\Scripts\python tools\data\unpack.py RUN [frames] [--out DIR]    # PNG files out of a video
 .venv\Scripts\python tools\perf\bench.py [--baseline]                 # tick speed against the baseline
@@ -103,14 +106,15 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | `config.py` | every threshold and timing, the bot's own hotkeys: `Keys`, `Combat`, `Perception`, `Nav`, `Humanize`, `CORPUS` |
 | `profile.py`, `../profiles/` | the character: its game keys, skills and levels, weapon type, own name tag's picture (one TOML file each) |
 | `capture.py`, `keyboard.py`, `humanize.py`, `runtime/window.py` | the screen grab (dxcam, mss fallback), SendInput + the focus guard, randomised timing, the game window |
-| `scene.py`, `perception/` | the scene model + scene camera; `perceiver.py` frame -> Observation; `vote.py` + `fit.py` the mobs; `world.py` the tracker; `drops.py` (in shadow); `facts.py` FrameFacts; `selfpos.py`, `tags.py`, `hud.py`, `liedetector.py`; `slots.py` the hotkey reader; `meters.py` the mobs' HP meters; `../cover.py` |
+| `scene.py`, `perception/` | the scene model + scene camera; `perceiver.py` frame -> Observation; `vote.py` + `fit.py` the mobs; `world.py` the tracker; `drops.py` (in shadow); `facts.py` FrameFacts; `selfpos.py` our tag read whole, `ourselves.py` our place while it is hidden (its visible part + our body); `tags.py`, `hud.py`, `liedetector.py`; `slots.py` the hotkey reader; `meters.py` the mobs' HP meters; `../cover.py` |
 | `track/` | the new tracker (PLAN-tracker.md; in the Perceiver's shadow, nothing reads it yet): `graph.py` the map's graph + placement; `us.py`, `players.py`, `mobs.py`, `drops.py`, `spawns.py`; `kinds.py`, `evidence.py`, `state.py`; `facts.py` the facts registry, `measure.py`; `events.py` the events (not wired yet) |
-| `nav/` | `navmap.py` platforms / ropes / routes; `identify.py` which map; `localize.py` the minimap window + our place; `selfstate.py`; `sim.py` |
+| `nav/` | `navmap.py` platforms / ropes / routes; `identify.py` which map; `localize.py` the minimap window + our place; `selfstate.py`; the utility brain's: `body.py` our body by the game's rules, `links.py` the map's links by its flight, `camera.py` |
 | `motor/` | the execution layer (PLAN-motor.md; `--motor new` on run / serve / goto, the KeyDriver stays the default): `clock.py` the key clock (a thread: each key event written at its due time), `motor.py` the Motor (the KeyDriver's verbs, the board's heartbeat from `motor.tick`, the bot's keys -> keys.jsonl and the tracker) |
-| `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py`; `utility/` the utility brain (PLAN-utility.md, `--brain utility`: `situation.py`, `value.py`, `tiers.py`, `potion.py`, `style.py` reading `../styles/<name>.brain.json`) |
+| `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py`; `utility/` the utility brain (PLAN-utility.md, `--brain utility`: `situation.py`, `value.py`, `tiers.py`, `potion.py`, `style.py` reading `../styles/<name>.brain.json`; where to go (PLAN-movement.md): `places.py`, `where.py`; the way there: `mover.py` on `nav/links.py`, `model.py` our body by our own keys) |
 | `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `hunt_utility.py` (the utility brain's, on the tracker's state and the Motor), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `hits.py`, `goto.py` |
-| `dash/` | the dashboard (PLAN-dashboard.md): `channel.py` the shared memory between the bot and it, `link.py` the bot's side (serve, record, the utility hunt); its tools are in `../tools/dash/` (`replay.py` plays a finished hunt into it, `client.py` is a headless dashboard) |
+| `dash/` | the dashboard (PLAN-dashboard.md): `channel.py` the shared memory between the bot and it, `link.py` the bot's side (serve, record, the utility hunt), `draw.py` what the bot believes as shapes on the picture (`timings.draw`); `boxes.py`, `overlay.py`, `hole.py` draw them in the hole; its tools are in `../tools/dash/` (`replay.py` plays a finished hunt into it, a card hunt with its recorded picture: `--card STAY`, `client.py` is a headless dashboard) |
 | `card/` | the game seen through the capture card (PLAN-card-perception.md): `space.py` the card's model, `source.py` its frames + the game window found, `view.py` the live window, `record.py` `record --card`, `perceiver.py` + `readers.py` + `live.py` `serve --card --observe`, `keys.py` `neuro forward`'s keys in it |
+| `sim/` | the simulator (PLAN-simulator.md), one engine for play, experiments and later training: `rules.py`, `sheet.py` the character calculated, `world.py`, `look.py` what a player sees; `players/` (the bot, a recording's keys), `run.py`, `measures.py`, `experiment.py`, `exam.py`; `maps.py`; `draw/` + `app/` the window; `env.py` for a program that learns (`docs/sim_env.md`). Knows no character and no map by name; a run of the bot for a test or a tool: `../tests/sim_bot.py` |
 | `gamedata.py`, `livemap.py` | `assets build`; the console map |
 
 ## Measuring
@@ -124,7 +128,9 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
   (`bench.py --baseline`) only for a deliberate speed change, in the same commit. One GPU job at a time while a
   speed number is being measured. Measure it where `assets/scene` exists (the main folder, or a worktree with it
   linked in): without it the bench skips the scene model and the fit, and shows ~3.5-3.7 ms a tick, meaningless.
-- A live run shows that a change works; replays of recorded footage decide whether it is better.
+- A live run shows that a change works; replays of recorded footage decide whether it is better, and so does the simulator: its
+  EXP and kills count as results in all plans (the user, 2026-12-28). It has no other players: a crowded map is tested live.
+  After a change of a rule in `neuro/sim`: `neuro sim exam`.
 - Footage (the user, 2026-11-24): reuse the bank's captures when they serve - a new kept replay on today's build
   goes into its own folder, never over the one a plan's numbers were measured on. When new footage is needed or
   clearly better, ask for it: the user records it easily (say what to record, the label and the actions).

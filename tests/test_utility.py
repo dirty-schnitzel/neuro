@@ -491,9 +491,9 @@ US = {"x": 1000.0, "y": 300.0, "seen": True, "place": "stand", "node": 7, "from_
                                                                                   "amount": 17}}}
 
 
-def a_mob(i, x, y=300.0, state="live", kind=1210100, node=7, hp=None):
+def a_mob(i, x, y=300.0, state="live", kind=1210100, node=7, hp=None, vx=0.0):
     return SimpleNamespace(id=i, kind=kind, x=x, y=y, node=node, state=state, confirmed=state != "tentative",
-                           seen=state in ("live", "hit"), hp=hp)
+                           seen=state in ("live", "hit"), hp=hp, vx=vx)
 
 
 # The characters as they were recorded, frozen (profiles/recorded/): a test that states a level's number - the reach,
@@ -773,3 +773,33 @@ def test_the_brains_code_names_no_game_key_and_no_skill_of_a_character():
         assert not re.search(rf'["\']{re.escape(w)}["\']', src), f"the brain's code names {w!r}"
     for key in ("1", "2", "q", "w", "e", "c", "z"):
         assert f'"{key}"' not in src and f"'{key}'" not in src, f"the brain's code names the key {key!r}"
+
+
+def test_the_facts_of_ours_are_read_again_the_moment_one_changes_and_not_before():
+    """`OurFacts.of` is asked on every look: the same object while the registry stands still, a new one at a changed or a new fact."""
+    from neuro.brain.utility.situation import OurFacts
+    from neuro.config import Config
+    from neuro.track import facts as F
+    reg = F.base(Config())
+    F.add_profile(reg, profile.load("Neuralz"))
+    a = OurFacts.of(reg)
+    assert OurFacts.of(reg) is a
+    reg.put("us.walk_speed", a.walk_speed, "px/s", "test")                  # the same value: nothing changed
+    assert OurFacts.of(reg) is a
+    reg.put("us.walk_speed", a.walk_speed + 20.0, "px/s", "a buff")
+    b = OurFacts.of(reg)
+    assert b is not a and b.walk_speed == a.walk_speed + 20.0
+    other = F.base(Config())
+    assert OurFacts.of(other) is not b and OurFacts.of(reg) is b
+
+
+def test_the_brain_loads_nothing_of_the_hands_but_the_names_of_gestures():
+    """What a film of the simulator loads by it (tests/test_sim_film.py, which needs assets/look): no Motor, no library, no key path."""
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = "import sys, neuro.brain.utility.combat, neuro.brain.utility.mover, neuro.brain.utility.where, neuro.brain.utility; print(*sys.modules)"
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=Path(__file__).resolve().parents[1])
+    assert r.returncode == 0, r.stderr
+    bad = ("neuro.keyboard", "neuro.leonardo", "neuro.forward", "neuro.motor", "neuro.runtime", "neuro.dash", "serial", "keyboard", "torch")
+    assert {x for x in r.stdout.split() if any(x == k or x.startswith(k + ".") for k in bad)} <= {"neuro.motor", "neuro.motor.gestures"}

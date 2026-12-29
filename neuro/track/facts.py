@@ -109,6 +109,7 @@ class Facts:
         self._f: dict[str, Fact] = {}
         self._events: list = []
         self._watch: list = []
+        self.changes = 0                    # counts every new fact and every changed value: what is read on each look is kept by it
 
     # ------------------------------------------------------------------ reading
     def __contains__(self, name) -> bool:
@@ -140,6 +141,7 @@ class Facts:
             raise ValueError(f"the fact {name!r} has no source")
         old = self._f.get(name)
         if old is None:
+            self.changes += 1
             self._f[name] = Fact(name, value, unit, source, t, rule, rule_source, n)
             return False
         if rule is None:
@@ -147,6 +149,7 @@ class Facts:
         changed = old.value != value
         self._f[name] = Fact(name, value, unit or old.unit, source, t if changed else old.since, rule, rule_source, n)
         if changed:
+            self.changes += 1
             self._events.append({"ev": "fact", "t": t, "name": name, "old": old.value, "new": value,
                                  "source": source})
             for names, fn in self._watch:
@@ -177,7 +180,6 @@ class Facts:
 def base(cfg: Config | None = None) -> Facts:
     """Ours, the game's and the tracker's measured rules, from config (each with where config got it)."""
     from ..brain import moves
-    from ..nav import sim
     cfg = cfg or Config()
     nav, tr = cfg.nav, cfg.track
     f = Facts()
@@ -202,9 +204,9 @@ def base(cfg: Config | None = None) -> Facts:
     start = "config.Events: the start value, until the run has 5 cases (track/measure.py)"
     f.put("us.takeoff_lag_s", ev.takeoff_lag_s, "s", start)
     f.put("us.cast_lag_s", ev.cast_lag_s, "s", start)
-    f.put("game.fall_cap", sim.FALL_SPEED, "px/s", "Physics.img fallSpeed (nav/sim.py)")
+    f.put("game.fall_cap", cfg.body.fall_cap, "px/s", "Physics.img fallSpeed (config.Body)")
     f.put("game.drag", moves.DRAG, "px/s^2", "Physics.img walkDrag (brain/moves.py)")
-    f.put("game.walk_force", sim.WALK_FORCE, "px/s^2", "Physics.img walkForce (nav/sim.py): a walk key down pushes "
+    f.put("game.walk_force", cfg.body.walk_force, "px/s^2", "Physics.img walkForce (config.Body): a walk key down pushes "
           "us up to the walk speed")
     f.put("game.walk_start_s", 0.04, "s", "measured: PLAN-damage 5 (a hop's speed at the take-off = the walk force x (the "
           "walk key's lead before the jump key - this), on every character; tools/brain/damage_hop.py)")
@@ -440,11 +442,19 @@ class Buffs:
         self.skills = load_skills(root) if skills is None else skills
         self.attacks = _attacks(root) if attacks is None else attacks
         self.until = {}                                 # buff name -> the time it runs out
+        self.hide = None                                # the `hide` skill that runs (its icon shows: `hidden`)
         self.unknown = []                               # buffs cast whose length is not known
 
     @property
     def active(self) -> tuple:
-        return tuple(s.name for s in self.prof.skills if s.name in self.until)
+        return tuple(s.name for s in self.prof.skills if s.name in self.until or s.name == self.hide)
+
+    def hidden(self, on: bool, t: float) -> None:
+        """Dark Sight's icon is shown, or not (perception/icons.py): it has no length, so its picture is its state. Its Speed counts while it runs."""
+        name = next((s.name for s in self.prof.skills if s.use == "hide"), None) if on else None
+        if name != self.hide:
+            self.hide = name
+            self._apply(t)
 
     def _apply(self, t):
         add_profile(self.facts, self.prof, self.skills, self.attacks, t, self.root, self.active)
@@ -505,11 +515,26 @@ def add_kind(f: Facts, k, info: dict, t: float | None = None) -> None:
                       ("knockback_at", "pushed")):
         f.put(f"{p}.{name}", inf.get(key), "", f"{src} info.{key}", t)
     f.put(p + ".body_box", [*k.lt, *k.rb], "px around the feet", src + " lt / rb of the first stand frame", t)
+    add_bodies(f, k.id, info, t)
     f.put(p + ".anim_s", {a: round(sum(int(x.get("delay") or 100) for x in v) / 1000, 3)
                           for a, v in fr.items() if isinstance(v, list)}, "s per animation", src + " delays", t)
     f.put(p + ".die_s", k.die_s, "s", src + " die1's delays", t)
     f.put(p + ".alike", sum(len(v) for v in k.alike.values()), "pose pairs",
           "computed from the kind's pictures (track/kinds.py: one picture, two feet points)", t)
+
+
+def add_bodies(f: Facts, kind: int, info: dict, t: float | None = None) -> None:
+    """How far one mob kind's body reaches while it lives on the ground: [half width, px over its feet, px of air under it], the union
+    of both facings over its frames - walking and standing (a flying kind: flying), and in its hop (None: it does not hop). What a safe
+    resting place is judged by (brain/utility/safe.py)."""
+    src, p, fr = f"assets/mcw/mobs/{kind}/mob.json lt / rb, the union of the ", f"mob.{kind}", info.get("frames") or {}
+
+    def box(*anims):
+        b = [(v["lt"], v["rb"]) for a in anims for v in fr.get(a) or () if v.get("lt") and v.get("rb")]
+        return [max(max(-a[0], c[0]) for a, c in b), max(-a[1] for a, _ in b), min(-c[1] for _, c in b)] if b else None
+    f.put(p + ".walks", bool(fr.get("move")), "", f"assets/mcw/mobs/{kind}/mob.json (a move animation)", t)
+    f.put(p + ".walk_box", box("stand", "move") or box("fly"), "px around the feet", src + "stand and move frames (fly without them)", t)
+    f.put(p + ".hop_box", box("jump"), "px around the feet", src + "jump frames", t)
 
 
 def hud(f: Facts, hp, mp, t: float | None = None) -> None:

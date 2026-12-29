@@ -336,11 +336,11 @@ def test_plays_command_line_and_its_defaults(monkeypatch):
     assert a.bot == ["-m", "neuro", "serve", str((ROOT / "runs" / "card_hunt").resolve()), "--card", "--arduino", "COM8",
                      "--brain", "utility", "--character", "Neuralz", "--no-view"]
     main(["play", "--arduino", "COM3", "--character", "Beeperz", "--brain", "v2", "--out", str(ROOT / "runs" / "x"),
-          "--screen", "1", "--likeness", "0.5"])
+          "--screen", "1", "--likeness", "0.5", "--no-walk-on"])
     a = got["a"]
     assert a.screen == 1 and a.character == "Beeperz"
     assert a.bot[3] == str((ROOT / "runs" / "x").resolve()) and a.bot[6:] == ["COM3", "--brain", "v2", "--character", "Beeperz",
-                                                                  "--no-view", "--likeness", "0.5"]
+                                                                  "--no-view", "--likeness", "0.5", "--no-walk-on"]
     main(["dash"])
     assert getattr(got["a"], "bot", None) is None and got["a"].mode == "card"
 

@@ -9,7 +9,7 @@ A CASE = one jump key of the bot, judged as tools/brain/m5_lag_check.py's strict
 clock - so it does not depend on the L in use:
   - the last look at or before the key, under 0.1 s old, has us seen and standing; up / down are not held; no swing runs
     (a key that is no walk key, up / down or jump went down within a swing's length before, or is held into the next
-    swing: `us.swing_s`);
+    swing: `us.swing_s`). A buff's key pressed while the picture shows us in the air starts none: the game does not take it there (a throw's it does);
   - we are seen on every look up to the first air look after a standing one, `late_takeoff_s` after the key at most;
   - the flight peaks HOP_PX above the look before within PEAK_S (else a knock-back), our HP did not fall from the look
     before the key to there (a mob's hit), and no newer jump key came before the take-off.
@@ -73,9 +73,10 @@ def keep(L: float, c, cases: int = 0, run: str = "", path=None) -> bool:
 
 class Lateness:
     """One hunt's L (the module's text). `c`: config.MotorCheck; `jump`: the jump key; `swing_s`: () -> our swing's
-    length, s."""
+    length, s; `buffs`: the keys of our buffs."""
 
-    def __init__(self, c, L0: float, jump: str, swing_s=lambda: 0.75):
+    def __init__(self, c, L0: float, jump: str, swing_s=lambda: 0.75, buffs=()):
+        self.buffs = frozenset(buffs)
         self.c, self.L0, self.jump, self.swing_s = c, L0, jump, swing_s
         self.L = self.target = L0
         self.values: list = []                  # the cases' values, s
@@ -154,6 +155,8 @@ class Lateness:
         for e in self.keys:
             if e["key"] in MOVE or e["key"] == self.jump or e["t"] > k:
                 continue
+            if e["key"] in self.buffs and e["down"] and self._flew(e["t"]):
+                continue                        # (its key-up then finds no key-down)
             if e["down"]:
                 down.setdefault(e["key"], e["t"])
             elif e["key"] in down:
@@ -163,6 +166,11 @@ class Lateness:
             while t is not None and t <= u:
                 until = t = t + s
         return until > k
+
+    def _flew(self, t: float) -> bool:
+        """Were we in the air when a key of `t` came: on the last picture before that moment is shown (L later) and on the first after it."""
+        i = next((j for j, v in enumerate(self.looks) if v[0] > t + self.L), None)
+        return bool(i) and self.looks[i - 1][3] and self.looks[i][3]
 
     def _judge(self, k: float, now: float) -> dict | None:
         """The key at `k` -> its case, {"why"} it is none, or None: not known yet."""
