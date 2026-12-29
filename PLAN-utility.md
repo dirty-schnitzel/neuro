@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 22:00
-- **Now:** step 5c (the pet's food, by sight) BUILT on `pet-feed`, its tests and recordings met or accepted; left: `utility-build` merged into it, the speed rows, the live feeding. 5b (the exit by default, only at the hunt's limit) waits to start. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Updated:** 2026-12-29 22:10
+- **Now:** step 5c (the pet's food, by sight) BUILT on `pet-feed`, its tests and recordings met or accepted; `utility-build` merged into it (d5463081); left: the speed rows, the live feeding. 5b (the exit by default, only at the hunt's limit) waits to start. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5c's executor in `pet-feed`, idle, waiting for the user
 - **Waiting on the user:** 1. 5c: the word for its speed rows, then for the live feeding. 2. Start 5b (recommended). 3. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 4. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 5. The Delinquent Rudolph: a tracker session, or its hits apart. 6. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
