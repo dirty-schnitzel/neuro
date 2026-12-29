@@ -13,11 +13,13 @@ profile; config.py itself keeps only the bot's own keys (F7-F12).
                        known yet), use (single / area / mobility / buff / hide; passive when it has no key), hold (a held
                        key keeps casting)
     [[basic_action]]   name (attack = the plain attack, jump, loot ...), key
-    [[item]]           name (or "?": the hotkey reader names what is on the bar), key, use (hp / mp / ...)
+    [[item]]           name (or "?": the hotkey reader names what is on the bar), key, use (hp / mp / pet = the pet's food / ...)
     [pet]              left out: no pet. loots (it takes our drops), hp, mp: it drinks that potion, with no key of
                        ours, when the bar is under this percentage of its max - a setting of the user's in the game's
                        menu, no constant of the game; left out: it does not drink it; "?" = it does, the percentage
                        not known. (A hit it answers with a potion shows as HP RISING: PLAN-movement.md, V14)
+                       name: which pet it is, as the client names it ("Black Kitty"); with it and a food on a key the bot feeds it when it
+                       looks sad (perception/pet.py, brain/utility/feed.py); left out: nobody looks
                        seen: what it was seen to do in the bot's last hunts, for neuro/sim alone: {hp = [the potion's name, the
                        percentage], mp = [...]}; no part of the live bot
     level              in [character], with the four tables below: what the character IS (PLAN-simulator D3; read by neuro/sim/sheet.py alone, no part of the
@@ -114,6 +116,7 @@ class Pet:
     hp: int | None = None               # ... each under this percentage of the max (None with the use in `drinks`:
     mp: int | None = None               # not known)
     seen: tuple = ()                    # ((use, the potion's name, the percentage), ...): what the simulator's pet does
+    name: str | None = None             # which one, as the client names it (assets/mcw/pets); None: not said
 
 
 class Points(NamedTuple):
@@ -181,6 +184,11 @@ class Profile:
                 tier += int(x)
                 parts.append((s.name, s.level, int(x)))
         return min(TIERS[1], max(TIERS[0], tier)), parts, unknown
+
+    @property
+    def feeds(self) -> bool:
+        """The bot feeds the pet: the file names it and holds its food."""
+        return self.pet is not None and self.pet.name is not None and any(i.use == "pet" for i in self.items)
 
     # ------------------------------------------------------------------ the roles config.Keys is filled from
     def roles(self) -> dict:
@@ -290,6 +298,8 @@ class Profile:
             out.update({p + ".name": i.name, p + ".use": i.use})
         if self.pet is not None:
             out["profile.pet.loots"] = self.pet.loots
+            if self.pet.name is not None:
+                out["profile.pet.name"] = self.pet.name
             out.update({f"profile.pet.{use}": getattr(self.pet, use) for use in self.pet.drinks})
             out.update({f"profile.pet.seen.{use}": f"{name} under {share} %" for use, name, share in self.pet.seen})
         if self.level is not None:
@@ -316,6 +326,22 @@ def _need(d: dict, k: str, where: str, kind=None):
     return v
 
 
+def _pet_name(v: dict, where: str) -> str | None:
+    """`name` of a [pet] table: one of the client's pets, refused by name like a weapon."""
+    if "name" not in v:
+        return None
+    import difflib
+
+    from .gamedata import load_pets
+    name, have = _need(v, "name", where, str), {p["name"] for p in load_pets().values()}
+    if not have:
+        raise ProfileError(f"{where}: name = {name!r}: assets/mcw/pets is not built (python -m neuro assets build)")
+    if name not in have:
+        near = difflib.get_close_matches(name, sorted(have), 3)
+        raise ProfileError(f"{where}: `name` = {name!r} is no pet of the client's" + (f" - the nearest: {', '.join(map(repr, near))}" if near else ""))
+    return name
+
+
 def _pet(d: dict, where: str) -> Pet | None:
     if "pet" not in d:
         return None
@@ -328,15 +354,15 @@ def _pet(d: dict, where: str) -> Pet | None:
                                          for k, q in seen.items()):
         raise ProfileError(f"{w}: `seen` = {seen!r} is not {{hp = [a potion's name, a percentage], mp = [...]}}")
     for k in v:
-        if k == "seen":
+        if k in ("seen", "name"):
             continue
         if k not in ("loots", *PET_DRINKS):
-            raise ProfileError(f"{w}: `{k}` is not one of loots / {' / '.join(PET_DRINKS)}")
+            raise ProfileError(f"{w}: `{k}` is not one of loots / name / {' / '.join(PET_DRINKS)}")
         x = v[k]
         if k != "loots" and x != UNKNOWN and (not isinstance(x, int) or isinstance(x, bool) or not 1 <= x <= 100):
             raise ProfileError(f"{w}: `{k}` = {x!r} is not a percentage (1-100) or \"?\"")
     drinks = tuple(k for k in PET_DRINKS if k in v)
-    return Pet(_need(v, "loots", w, bool), drinks, seen=tuple((k, *seen[k]) for k in PET_DRINKS if k in seen),
+    return Pet(_need(v, "loots", w, bool), drinks, name=_pet_name(v, w), seen=tuple((k, *seen[k]) for k in PET_DRINKS if k in seen),
                **{k: None if v[k] == UNKNOWN else v[k] for k in drinks})
 
 

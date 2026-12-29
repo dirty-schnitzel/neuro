@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from neuro.perception.vote import PLAY_H, SW, TINTS, Voter, load_poses, tinted
+from neuro.perception.vote import PLAY_H, SW, TINTS, Voter, load_pet_poses, load_poses, tinted
 
 
 @dataclass
@@ -100,14 +100,15 @@ class Fitter:
     N_EXP = 3                   # values per pixel of the expected picture stage 2 reads (`_run`)
     N_META = 3                  # columns of a `_meta` row besides the box's rows / columns
 
-    def __init__(self, scene, map_id: int, assets: Path, cfg: FitConfig | None = None, types=None):
-        """`scene`: a Scene (its layers' front alphas, if built); `assets`: assets/mcw (maps/<id>/map.json, mobs/).
+    def __init__(self, scene, map_id: int, assets: Path, cfg: FitConfig | None = None, types=None, pets=()):
+        """`scene`: a Scene (its layers' front alphas, if built); `assets`: assets/mcw (maps/<id>/map.json, mobs/, pets/); `pets`: ids of
+        pets fitted beside the mobs, each a type of its own (perception/pet.py).
         ~0.12-0.18 s on the clean maps + `warm` ~0.03-0.06 (2026-11-17): built at map load, no thread."""
         torch = scene.torch
         self.scene, self.torch, self.dev = scene, torch, scene.dev
         self.cfg = cfg or FitConfig()
         assets = Path(assets)
-        poses = load_poses(map_id, assets, types)
+        poses = load_poses(map_id, assets, types) + [p for i in pets for p in load_pet_poses(i, assets)]
         tints = TINTS if self.cfg.tints else {}
         self.voter = self._voter(poses, tints)
         self.poses, self.G = poses, len(poses)
@@ -140,7 +141,7 @@ class Fitter:
             f = fh.get(int(sp.get("footholdId", -1)))
             if f is not None:
                 fly_layers.setdefault(int(sp["id"]), set()).add(int(f.get("layerId", 0)))
-        fly = {t for t in {p.type for p in poses}
+        fly = {t for t in {p.type for p in poses} - set(pets)
                if (json.loads((assets / "mobs" / str(t) / "mob.json").read_text(encoding="utf-8")).get("frames") or {})
                .get("fly")}
         self.layer_ids = sorted(scene.layers) or [0]

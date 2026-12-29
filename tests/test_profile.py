@@ -558,3 +558,25 @@ def test_every_name_in_the_characters_files_is_the_clients():
             with_level += 1
             assert sum(p.points) == 20 + 5 * p.level, f
     assert with_level == len(files) - 1                                 # (all but the warrior)
+
+
+def test_the_pets_name_is_the_clients_and_the_food_an_item(tmp_path):
+    p = tmp_path / "X.toml"
+    p.write_text(BASE + PET + 'name = "Black Kitty"\n', encoding="utf-8")
+    got = profile.load(p)
+    assert got.pet.name == "Black Kitty" and got.flat()["profile.pet.name"] == "Black Kitty" and not got.feeds    # (no food on a key)
+    p.write_text(BASE + PET, encoding="utf-8")
+    assert profile.load(p).pet.name is None and "profile.pet.name" not in profile.load(p).flat()
+    p.write_text(BASE + PET + 'name = "Black Kity"\n', encoding="utf-8")
+    with pytest.raises(ProfileError, match="Black Kitty"):                    # refused, the nearest names given
+        profile.load(p)
+    p.write_text(BASE + PET + "name = 5\n", encoding="utf-8")
+    with pytest.raises(ProfileError, match="`name`"):
+        profile.load(p)
+
+
+def test_beeperz_feeds_his_kitty_from_page_down():
+    b = profile.load("Beeperz")
+    assert b.pet.name == "Black Kitty" and b.feeds
+    assert [(i.name, i.key) for i in b.items if i.use == "pet"] == [("Pet Food", "pagedown")]
+    assert not profile.load("Neuralz").feeds

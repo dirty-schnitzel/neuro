@@ -35,12 +35,12 @@ def buff_cost(prof, registry):
 
 class PetSlots:
     """The potions the pet drinks, off the hotkey bar (track/us.Slots: exact readings alone). Any item of the bar can be the pet's - its potion need not be
-    in the character's file -, but not one the file says is for MP."""
+    in the character's file -, but not one the file says is for MP, nor the pet's food."""
 
     def __init__(self, prof, registry):
         self.on = prof.pet is not None and "hp" in prof.pet.drinks
         self.registry = registry
-        self.mp = {i.key for i in prof.items if i.use == "mp"}
+        self.not_hp = {i.key for i in prof.items if i.use in ("mp", "pet")}
         self.was, self.ours = {}, {}            # key -> (item, count); key -> our last press
 
     def update(self, t: float, slots, downs) -> list | None:
@@ -51,7 +51,7 @@ class PetSlots:
             self.ours[key] = at
         out = []
         for key, s in slots.items():
-            if s.kind != "item" or s.amount is None or key in self.mp:
+            if s.kind != "item" or s.amount is None or key in self.not_hp:
                 continue
             item, n = self.was.get(key, (None, 0))
             if (item, n) == (s.id, s.amount):

@@ -60,7 +60,7 @@ from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from ..motor import gestures as G
 from ..motor.library import Library
 from ..motor.motor import Motor
-from ..perception import hud, icons
+from ..perception import hud, icons, pet
 from ..perception.perceiver import Perceiver
 from ..scene import PLAY_H
 from . import exit_game, window
@@ -173,6 +173,15 @@ class HuntBody:
         if buffs is not None:
             buffs.hidden(rest.icon, t)
 
+    def _pet(self, t: float) -> None:
+        """The look for our pet to the Feed goal, and from when it wants the next one to the Perceiver (perception/pet.py)."""
+        feed = self.brain.feed
+        if feed is None:
+            return
+        if pet.is_sad(getattr(self.perceiver.facts, "pet", None)):
+            feed.saw(t)
+        self.perceiver.pet_from = feed.look_from
+
     def begin(self, keys) -> None:
         """A look's start: its keys (`motor.tick`'s) owed to the next record."""
         self.frames_n += 1
@@ -231,6 +240,7 @@ class HuntBody:
                 say(f"profile read again: the keys of its potions {json.dumps(brain.look.item_keys)}")
             buffs = perceiver.buffs
             self._icon(frame, t)
+            self._pet(t)
             acts, stop = brain.step(t, perceiver.us.state(), perceiver.mob_tracker.records, keys,
                                     perceiver.our_events, None if buffs is None else buffs.until, self.expected,
                                     picture_of(obs, perceiver))
@@ -411,6 +421,7 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
         style = load_style(cfg)
         area = area_of(cfg, graph, rig.kit.map_id, area)
         rig.locator.origin = None
+        pet.give(rig.kit, profile.active(), say=say)
         perceiver = Perceiver(cfg, rig.self_tag, rig.kit, lie_detector=rig.lie, locator=rig.locator)
         brain, lib, prof = make_brain(cfg, perceiver, style, hz, rig.kit.map_id, graph, area, say)
     except NotStarted as e:
