@@ -345,3 +345,11 @@ p50 of the brain's step, ms, before the loop / round 1 / rounds 1, 2 and 4: the 
 
 Quick turns a minute: the Swamp 5.47 -> 5.85 (+0.38 +-0.21), Line 1 6.59 -> 6.98; all turns the same. Henesys was in no round: the gain is not the Swamp's alone. Against the user's one simulated hunt with Steel Titans (58,474) the bot goes from 84 to 90 %.
 **Open:** the whole suite on a quiet PC; the brain's p50 on the exam's code; then the live hunt, which the user watches.
+
+## The first live hunt of the finished bot (2026-12-29 11:53, the user watching: "bot looks really really good", "a small facing issue at the end of the run")
+`clear-r4\runs\card_hunt\20261229_115340_card_hunt_2` (46f07d80 = the exam's bot, its digest on seed 2001 the same; Beeperz, new claw, the Swamp, no rests, likeness 1), 8.9 minutes without a gap; the last 68 s recorded: bank `2026-12-29_1201_bot_1m08s_s00`.
+- **EXP 60,100 an hour [54,500, 66,300]** (minutes drawn again; one short hunt). The simulator foretold 59,700; the bot before the loop made 55,800 live [52,200, 59,600] in its 16.6 minutes of 28 December.
+- **Against the user's own live play, old claw:** 58,547 (K3) and 52,678 (CF, careful), 55,124 together. They have no play with the new claw; the claw gives the simulated bot +16.8 %, which would put them at about 64,000: the bot at some 93 %. A reckoning, no measurement.
+- Kills 20.9 a minute, casts a kill 1.76; already walking at the last kill 63 % (20 asked), still there 1 s after it 13 % (25 allowed), pauses 2.1 a minute (5.2); moves ending where foretold 73 of 73, ropes caught 28 of 28, no failed move, `stuck` 0, no stop.
+- Turns 25.5 a minute, quick ones 6.3 (simulated 24.0 and 5.9; the user 17.6 and 3.7-4.5). On raised floors the gap to the next shot on the same side 0.11 s a shot (the user 0.14), to the other side 0.09 (0.05).
+- The facing at its end: an agent reads the ticks and the recording.
