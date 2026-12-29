@@ -1734,7 +1734,7 @@ class Combat(Goal):
             else:
                 far, low = None if lows else self._beyond(s, side), None
                 if far is None:
-                    low = None if any(o.data["do"] == "shot" for o in out) else self._low(s, side)
+                    low = None if not (lows or w is None) or any(o.data["do"] == "shot" for o in out) else self._low(s, side)
                     if low is None:
                         continue
                     far = low[0], low[1] - (1.0 - low[2]) * f.reach

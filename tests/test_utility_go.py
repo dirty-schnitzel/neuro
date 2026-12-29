@@ -766,10 +766,15 @@ def test_an_approach_to_a_mob_too_low_for_the_band_never_beats_a_place():
         r.tick(1, 60, [(1, 3, 1000)])
         assert r.does == {"go"} and not asked
         r.tick(1, 60, [(1, 1, 60 + r.s.f.reach + 200)])
-        r.c._steps = lambda s, shots: [Option("step away left", 1.0, 1.0, data={"do": "step", "side": -1})]
+        r.c._steps = lambda s, shots: [Option("step away left", 1.0, 1.0, data={"do": "step", "side": -1, "px": 30.0})]
+        r.c.take = lambda *a: None
         r.c.way = r.c.pick = r.c.approach = None
         r.c.walk = 0
         assert {o.data["do"] for o in r.c.options(r.s)} == {"step", "approach"}
+        r.tick(1, 60, [(1, 1, 100)], dt=1.0)                                # (a mob near, a step away on offer: where.py was not asked)
+        asked.clear()
+        r.c.options(r.s)
+        assert not asked
     r = Rig()
     r.c.cfg.approach_low, asked = True, []
     r.c._low = lambda s, side: asked.append(side)
