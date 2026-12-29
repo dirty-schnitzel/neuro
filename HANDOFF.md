@@ -18,8 +18,8 @@ memory; nothing scheduled for it yet. **Priorities
 the game live just like livemap but with real assets, 2 - take our input and be used to train AI". **Decided
 2026-11-29:** "utility plan is the following plan after tracking, all ai and learning options are postponed until it
 is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tracker step 9). **OK'd 2026-11-23 with the tracker plan's prompt:** no guessing
-in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
-that led to it: HISTORY.md, the block of 2026-11-24).
+in the tracker, the data model first (`docs/state_model.md`; the discussion that led to it: HISTORY.md, the block of
+2026-11-24). **The simulator is built** (PLAN-simulator, 2026-12-28): see "What the sessions build on".
 
 ### The plans now (by `/director` from the status blocks, 2026-12-29 22:56)
 | # | Plan (home) | State and step | Waits on the user | Block of |
@@ -47,12 +47,12 @@ that led to it: HISTORY.md, the block of 2026-11-24).
   13 (windows over drops: "inventory will come much later down the line and is not a part of tracking").
 
 ### What the sessions build on
+- **The simulator** (`neuro/sim/`, on `utility-build`; `python -m neuro sim`): one engine to play in, to measure the bot in and, later, to train in (`docs/sim_env.md`). Its validity gate was met in every row (a blind live hunt on the Swamp: -3.6 %), and its EXP and kills count in all plans (the user, 2026-12-28: "the simulator is accurate enough"). It plays a map with no other players: on a crowded one its EXP does not hold (Ant Tunnel IV), those are tested live. After a change of a rule in it: `neuro sim exam`.
 - The data model `docs/state_model.md` (OK'd) and what PLAN-tracker built from it (`neuro/track/`, in the Perceiver's shadow); the game's rules `docs/game_rules.md` (open = its table 3); the kept replays `F:\dev\maple-corpus\work\SESSION#K\track\` (a new one goes into its own folder); the characters `profiles/*.toml` and, frozen as recorded, `profiles/recorded/`. The capture ids, the tools and the built-so-far list: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 ### Parked
-- **No simulator engine now** (the user, 2026-11-22: "there might be an engine down the line, but after
-  tracking and at least full fsm behavior"). A clone learns from recordings (the state + the user's keys); FSM
-  and clone are benchmarked in live runs counted by the tracker's events. The viewer stays.
+- **Learning in the simulator** waits with all AI options (row 5). A clone learns from recordings (the state + the user's
+  keys); FSM and clone are benchmarked in live runs counted by the tracker's events. The viewer stays.
 - **REWORKS.md's Execution and Brain reworks are now PLAN-motor.md and PLAN-utility.md** (row 4a; v3 steps 4-6 and
   PLAN-brain.md are only their reference); the code no plan reworks: REWORKS.md, "Left to rework". **Postponed until
   the utility brain is functional:** hours of recordings on one map, the dataset builder, the training code. Parked
