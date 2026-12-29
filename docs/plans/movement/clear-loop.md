@@ -125,7 +125,9 @@ Mobs at arrival +0.32, kills a visit +15 %, seconds a kill on raised floors 3.31
 - **Fault A, to be mended first:** as we land the tracker names the floor below, so the floor we land on counts as "just left" and the bot turns away from living mobs beside it (about 1.4 times a run). Smaller: the grounds held on the way go stale; staying on the marks is not weighed in an opened list; two lines of the header are not true. In work.
 - *Against, for the record:* a gain on one map with one character; the term is fitted on that map's own recording (K3), and hardly matters.
 - Not this change's: Line 1, seed 18, 86-117 s, the bot paces 170 px left and right for 30 s, 25 turns, no kill, the mover never reaching its place; stands of up to 15 s at a rope's top at x 252, likely the hidden name tag.
-After the repair it is tested again: seeds 1-40, 40 new ones (241-280) and Line 1.
+**Repaired** (ff2ba8dd; 7 new test cases): the ground last stood on is never "just left"; the grounds held on the way are let go when we stand on the goal's ground, turn to another or give it up; staying is weighed on the marks; the header is true. Fault A on the two hunts that had it: 4 -> 0. Off, the run is still the base's to the last event.
+- It changes a little more than the faults: after a jump off a floor on purpose that floor stays ours until we land (the user's next floor named first in 12 of 19 on CF and 13 of 21 on K3, 13 and 14 before, 5 and 5 without the rule).
+Tested again as arm `left2`: the Swamp on 241-280 (new) and 1-40, Line 1 on 1-40. Running.
 
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
 **The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
