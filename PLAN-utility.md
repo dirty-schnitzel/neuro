@@ -3,8 +3,8 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 01:01
-- **Now:** step 5b, "Safety & exit": 5b-1 and 5b-2 BUILT, in review; then the big tests and the live hunt. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Updated:** 2026-12-30 01:14
+- **Now:** step 5b, "Safety & exit": BUILT, reviewed, being mended; then the big tests, the live hunt. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
 - **Waiting on the user:** 1. 5c: the live feeding, a 10-minute hunt from the `pet-feed` worktree (or one live session for 5b and 5c, on both merged). 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
@@ -4386,6 +4386,8 @@ On `safety-exit`: 5e2057e5 the window not seen (a hunt waits 15 s, under Control
 - **On the recorded losses** (25 portals, 12 Esc menus, through the real finder, stand-ins for the game): the hunt goes on through all of them, no key-down while the window is unseen.
 - **Chosen where the text left room:** under Control the rate, L, the tracker and an error give the alarm alone, no exit (**for the user's word**). A window back at the other column parity ends the hunt with the alarm, as before. A silent board is given up after about 0.8 s (before: 0.3); the user's own key-downs in that time are dropped on the second PC.
 - **Not checked:** whether Esc closes an open chat box in the real game, and what the exit's keys do in it; the real board and card.
+- **The review of all of 5b (2026-12-30, a fresh agent; its proofs: `F:\dev\maple-corpus\work\utility-plan\step5b\review\`): one fault to mend before a live hunt** - a key of the user's in the very look an exit key is due does not stop that key, and it can be the Enter that closes the game (proven) - and nine smaller ones: a death during the siren on the
+  spot is followed by the exit; keys typed on this PC do not call it off there; one missed look of the Lie Detector's announcement stops the bot; and others. No key left down, no ordinary hunt changed, no test weakened. Being mended.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
