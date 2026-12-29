@@ -222,6 +222,31 @@ def test_announced_the_bot_goes_on_to_a_safe_place_until_it_must_stop(tmp_path, 
     quiet_after_the_hunt(g.board)
 
 
+@pytest.mark.parametrize("missed", [1, 2])
+def test_one_answer_of_the_detector_that_misses_the_announcement_stops_nothing(tmp_path, monkeypatch, short, missed):  # noqa: F811
+    """It answers every 0.3 s (here every 8th look) and the looks between show its last answer again. Recorded: one answer at 0.71 under the bar 0.75, those around it 0.85."""
+    end = Lie(monkeypatch, still=64)
+
+    def then(c, k, m):
+        c.hunts[-1].per.lie_detector.answers = k // 8
+        if 32 <= k < 32 + 8 * missed:
+            c.lie = False
+    g = play(tmp_path, monkeypatch, end, then, lie_go_s=(8.0, 8.0))
+    assert g.h.status == "STOPPED: lie detector" and ("it hangs still" if missed == 1 else "the announcement is gone") in g.log
+    assert when(g) in ((43, 44) if missed == 1 else (19, 20))
+
+
+def test_the_detector_counts_its_answers():
+    import numpy as np
+    from neuro.perception.liedetector import LieDetector
+    d = LieDetector([np.random.default_rng(1).integers(0, 255, (8, 20), np.uint8)], every_s=0.3, background=False)
+    f, n = np.zeros((60, 80), np.uint8), []
+    for k in range(20):
+        d.check(f, 0.1 * k)
+        n.append(d.answers)
+    assert n[0] == 1 and n[-1] in (6, 7) and all(b - a in (0, 1) for a, b in zip(n, n[1:]))
+
+
 def test_its_seconds_over_it_stops_where_it_is(tmp_path, monkeypatch, short):  # noqa: F811
     g = play(tmp_path, monkeypatch, Lie(monkeypatch), lie_go_s=(0.8, 0.8))
     assert "its seconds are over" in g.log and 22 <= when(g) <= 27 and g.h.status == "STOPPED: lie detector"

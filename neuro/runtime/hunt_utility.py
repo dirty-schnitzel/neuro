@@ -42,7 +42,7 @@ no style file, an `--area` node the map does not have.
 THE LIE DETECTOR (step 5b; `HuntBody._lie`): the siren at once; the user answers it, never the bot. While only its announcement is up - 5-10 s and more - the bot goes
 on to the nearest safe place (rest.py `flee`), no shot on purpose, and STOPS AT ONCE, every key up and nothing pressed after it, when: the user's mouse moves
 or clicks (`hand`: this PC's own, or the hand in the card's picture, perception/hand.py), a key of the user's comes, the mini-game's window opens
-(liedetector.is_game), it hangs still, no safe place is near enough, the announcement is gone, the camera, the tracker or the brain says stop, or `lie_go_s`
+(liedetector.is_game), it hangs still, no safe place is near enough, the announcement is gone (two answers of the detector running: one can miss it), the camera, the tracker or the brain says stop, or `lie_go_s`
 (drawn, 8 s at most) are over. Then the hunt is over as ever: `on_lie`, the game stays open, nothing exits after it - in a safe end or the limit's last rest too.
 
 OUTSIDE THE BRAIN, as in every hunt (runtime/hunt_v2.py): the game not
@@ -251,7 +251,7 @@ class HuntBody:
         first = self.lie is None
         if first:
             secs = random.uniform(*self.cfg.utility.lie_go_s)
-            self.lie = {"t": t, "until": t + secs, "why": None}
+            self.lie = {"t": t, "until": t + secs, "why": None, "missed": 0, "answer": None}
             if self.siren is not None:
                 self.siren.see(True)
             go = not game and self.brain.flee(secs)
@@ -259,8 +259,11 @@ class HuntBody:
                 f"to the nearest safe place, {secs:.0f} s at most - your mouse or a key stops the bot" if go else "the bot stops where it is"))
             if not go:
                 return "the mini-game is open" if game else "it is in a safe place" if self.brain.still else "there is no safe place on this map"
+        answer = getattr(d, "answers", self.frames_n)               # (it looks every 0.3 s: the looks between show its last answer again)
+        if answer != self.lie["answer"]:
+            self.lie.update(answer=answer, missed=0 if obs.lie_detector else self.lie["missed"] + 1)
         hand = self.hand() if self.hand is not None else None
-        return (self.lie["why"] or (f"your hand: {hand}" if hand else None) or ("the announcement is gone" if not obs.lie_detector else None)
+        return (self.lie["why"] or (f"your hand: {hand}" if hand else None) or ("the announcement is gone" if self.lie["missed"] >= 2 else None)
                 or ("the mini-game is open" if game else None) or ("it hangs still in a safe place" if self.brain.still else None)
                 or ("the scene camera is lost" if obs.scene_cam is None else None) or ("the tracker stopped" if self.perceiver.mob_tracker is None else None)
                 or ("its seconds are over" if t >= self.lie["until"] else None))

@@ -135,6 +135,7 @@ class LieDetector:
     def __init__(self, templates, min_score: float = 0.75, every_s: float = 0.3, background: bool = True):
         self.templates, self.min_score, self.every_s = list(templates), min_score, every_s
         self.next_t, self.last = -1e9, (False, 0.0, None)
+        self.answers = 0                                  # looks answered so far: `last` is the last one's
         self.pool = ThreadPoolExecutor(1, thread_name_prefix="lie") if background else None
         self.pending = None                               # the look running on the thread
         self.gpu = None                                   # GpuLieLook (use_gpu): the hunt's looks on the GPU
@@ -192,10 +193,12 @@ class LieDetector:
                 self.next_t = t + self.every_s
                 s, loc, self.which = self.gpu.looks(frame_u8)[0]
                 self.last = (s >= self.min_score, s, loc)
+                self.answers += 1
             return self.last
         if self.pending is not None and self.pending.done():
             s, loc = self.pending.result()
             self.last, self.pending = (s >= self.min_score, s, loc), None
+            self.answers += 1
         new_hunt = t < self.next_t - self.every_s
         if new_hunt and self.pending is not None:          # a look from the last hunt: wait for it, it's this frame's
             self.pending.result()                          # picture no more - look again now
@@ -207,6 +210,7 @@ class LieDetector:
             if self.pool is None:
                 s, loc = self.score(frame if gray is None else gray)
                 self.last = (s >= self.min_score, s, loc)
+                self.answers += 1
             else:
                 self.pending = self.pool.submit(self.score, frame.copy() if gray is None else gray)
         return self.last
