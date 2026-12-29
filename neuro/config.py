@@ -673,6 +673,11 @@ class Utility:
                                     # air at the first, the body was held believed free too soon, and two dead jump keys ended a simulated hunt (docs/plans/movement/clear-loop.md)
     rope_top_kept: bool = False     # THE SWITCH: hung a pixel or two under a rope's top, up let go too soon, no shot is taken before up was pressed again (mover.py, HUNG JUST UNDER
                                     # A ROPE'S TOP): two jump-shots from the rope ended two simulated hunts (docs/plans/movement/clear-loop.md)
+    refused_reseat: int = 0         # THE SWITCH, and its number (12; 0: off): so many take-offs refused running by their forecasts, none begun, and the model's body is taken from the
+                                    # picture again, with a line in the log (mover.py, REFUSED AGAIN AND AGAIN). In six whole hunts 0 to 8 were refused in all; the hunts that paced: 64 to 260 running
+    floor_end_held: bool = False    # THE SWITCH: on a floor this way has already walked off with its take-off still ahead, the other walk key is held until the picture shows
+                                    # the landing (mover.py, OFF ITS END AGAIN): the Swamp's rope at x 1177, up to 39 s of the same circle
+    floor_end_s: float = 0.25       # ... s of walk: an end this near counts
     # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
     rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
     rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box
@@ -842,6 +847,7 @@ class Body:
                                     # beyond 19 px behind, and no clean limit): the forecast says "unsure"
     spread_s: float = 0.028         # s: beside the tracker three copies run, the keys this much earlier and later in two of them
                                     # (the delay believed 13-15 ms wrong then costs nearly no false flag: "G again")
+    climb_told: bool = False        # THE SWITCH: up or down that our key log has let go of is let go of in the copy the forecasts start from too (body.py, A KEY TOLD LATE)
     flag_px: float = 10.0           # px: a flag = the nearest copy further off than this ...
     flag_looks: int = 2             # ... on this many looks running (8 px doubles the false flags)
     seat_looks: int = 4             # looks, all in one state: the body is taken from the picture by them ...

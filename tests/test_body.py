@@ -1,5 +1,6 @@
 """neuro/nav/body.py (PLAN-movement V8, step MV-2): our character moved by the keys under the game's rules - each rule of config
 `Body` on a small made-up map, the forecast before a key, the model beside the tracker (flags, holes), the measured delay."""
+import dataclasses
 import math
 from types import SimpleNamespace
 
@@ -502,6 +503,61 @@ def test_a_throw_by_a_mob_is_flagged():
     f, got = follow(looks, b.log, b)
     flags = [g.t for g in got if g.flag]
     assert flags and 1.0 < flags[0] <= 1.2
+
+
+def told_late(key, climb_told, off=0.007):
+    """A drop (`down`) or a run off an open end with up tapped in the flight (`up`), down to the ground 120 px lower. The delay the model believes is 14 ms and its early copy runs 28 ms ahead: 14 ms ahead of
+    what has been told. The key is let go of `off` s after a look, and the brain hears of it on the next one. The pictures' moment wanders: before the landing they show us 20 ms further on, so the middle copy
+    goes astray and is set on the early one, with its keys. -> (the model, the log as told, our true body)"""
+    dt, late = 1 / 30, 0.014
+    b = body(300.0 if key == "down" else 585.0, lag=0.014)
+    let = 0.6 + off
+    if key == "down":
+        press(b, 0.4, "down", until=let)
+        press(b, 0.45, "jump", until=0.5)
+    else:
+        press(b, 0.2, "right", until=1.4)
+        press(b, 0.45, "up", until=let)
+    log, told = KeyLog(), 0.0
+    f = Follow(b.map, log, M, late, dataclasses.replace(R, climb_told=climb_told))
+    for n in range(1, 46):
+        t = n * dt
+        b.run(t + (0.020 if b.vy > 500.0 else 0.0))
+        for e in b.log.ev:
+            if told < e[0] <= t:
+                log.key(*e)
+        told = t
+        f.look(t, (round(b.x), round(b.y) + R.feet_px), b.mode, b.node)
+    return f, log, b
+
+
+@pytest.mark.parametrize("key", ["up", "down"])
+def test_a_climb_key_let_go_of_and_told_a_look_late_does_not_stay_down_in_the_forecasts(key):
+    """Three simulated hunts paced 30 to 94 s: the mover threw every take-off away, foretold as a drop (docs/plans/movement/clear-loop.md, the round's pacing)."""
+    f, log, b = told_late(key, False)
+    assert b.mode == STAND and b.node == 3 and key not in log.at(f.copies[1].kt) and key in f.copies[1].held       # (the fault, the switch off)
+    f, log, b = told_late(key, True)
+    assert key not in f.copies[1].held and not {"up", "down"} & f.copies[1].held.keys()
+
+
+def test_with_the_climb_key_let_go_of_a_jump_is_foretold_as_a_jump():
+    def jump(climb_told):
+        f, log, b = told_late("down", climb_told)
+        t = f.t + 0.05
+        return forecast(f.copies[1].clone(log.plan([(t, "jump", True), (t + 0.08, "jump", False)])))
+    wrong, right = jump(False), jump(True)
+    assert right.place == STAND and right.t - 1.5 > AIR_S                      # up and down again
+    assert wrong.t < right.t - 0.3                                             # (down held: no floor to drop to, it stays where it is)
+
+
+@pytest.mark.parametrize("key", ["up", "down"])
+def test_a_climb_key_that_is_down_stays_down_in_the_model(key):
+    b = body(300.0)
+    press(b, 0.4, key, until=9.0)
+    f = Follow(b.map, b.log, M, 0.014, dataclasses.replace(R, climb_told=True))
+    for k in film(b, seconds=1.0):
+        f.look(*k)
+    assert key in f.copies[1].held
 
 
 def test_our_tag_hidden_the_model_says_where_we_are_for_a_second_and_after_a_hit_it_does_not():
