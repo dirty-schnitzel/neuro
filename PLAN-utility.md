@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-28 14:51
+- **Updated:** 2026-12-29 17:36
 - **Now:** step 5b (the exit from the game on by default, only at the hunt's limit; small) waits to start. Step 3 = PLAN-movement's MV-1 to MV-5 (home `movement-build`, its own manager): MV-1 to MV-4c closed, MV-4d stopped at its gate, for the user there
 - **Running:** nobody
 - **Waiting on the user:** none blocks. 1. Start step 5b. 2. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 3. The Delinquent Rudolph: a tracker session, or its hits counted apart. 4. When step 11 is done: two one-floor rows on the new engine, early jump keys (limit 0; 0.1-0.2 %) and waits beside a mob (limit 0.5 s; up to 4.0 s): new limits, or the brain mended
 - **Blocked by:** 5b: nothing; the live 2b-2, 2c, 6, 7 and 4: MV-5 closed
 - **Needs:** nothing
-- **Next:** 5b (Opus, medium; "Session prompts"; worktree `exit-default` off `movement-build`); after MV-5 the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
+- **Next:** 5b (Opus, medium; "Session prompts"; worktree `exit-default` off `movement-build`); after MV-5 the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 5c (the pet's food, added 2026-12-29; any time after the merge of `movement-build`, before 6), 6, 7, and step 4 (Loot) last
 - **Touches other plans:** PLAN-movement (5b is merged into `movement-build`), PLAN-simulator (its step 11 replaces `tests/arena*.py`, `tests/world/`, records Combat's references again; `nav/sim.py` -> `tests/old_sim.py`, deleted by step 7), PLAN-tracker (`perception/icons.py`), PLAN-dashboard
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a, 5 (reports: `docs/plans/utility/`)
 <!-- /status -->
@@ -21,6 +21,7 @@
 - **The hunt's limit belongs to ONE hunt (the user, 2026-12-25): "the clock is a guard that a single hunt does not exceed the time, it should not be tracked across days or process open/close."** It replaces the answer of 2026-12-24 that the limit holds until the game is closed. Each hunt draws its own from 150-180 minutes at its start; the hunt over, however it ended, the limit is gone.
 - **Step 5's kills row, +5.8 % on Henesys Hunting Ground II against "within 5 %", is accepted (the user, 2026-12-25: "I accept the result").**
 - **The exit from the game is on by default, and ONLY at the hunt's time limit (the user, 2026-12-28: "yes but only when time limit (150+ mins) hits, no any hunt stoppage"; "I meant NOT any hunt stoppage if I press F8, no exit game").** Any other end - F8, potions gone, no stars, a death, a guard's stop - never exits: what it did before step 5. **Later, the user's to refine, not designed:** "I will refine the stop behavior later (e.g. go rest in a safe place on rope when potions are out)". It replaces the answer of 2026-12-24 ("yes after 20-40 secs"). Not built yet: step 5b.
+- **The pet is fed by calculation, not by sight: step 5c (the user, 2026-12-29: "if possible to fully compute this (like buffs) without perception - I prefer it"; approved the same day: "yes lets go with your numbers").** The rule: 1 point of fullness per 37.5 s active, per 75 s AFK ("active" is twice as fast: the user's reading). The cat's threshold is 30 ("use 30 for the cat treshold"). Always 3 foods ("always 3 they are cheap so waste is not important"). The measurements: "Step 5c".
 - **No cap on the wait for a hunt's first rest (the user, 2026-12-28: "no cap for now"):** at the real rate it comes after 7.6 minutes (p50), 19.7 (p90), 41 at most.
 - **The simulator's EXP and kills count as results in this plan too (the user, 2026-12-28: "yes", to lifting stop rule 9 except on maps with other players).** How the simulator is held against crowded maps is still to be decided (PLAN-simulator, home `sim-build`, "Decisions in force").
 - **Combat's one-floor rows on the new engine (the user, 2026-12-28, to PLAN-simulator: "agreed to both"; there: "Decisions in force", "Step 11", `docs/plans/simulator/step-11-*.md`, home `sim-build`).** "Casts at nothing": a mob that a star already in the air will kill counts as a mob; the limit stays 0.1045. `stuck` is not read on one floor: that run has no mover. The references of 2026-12-21 (below) are replaced when step 11 has recorded the new ones; until then none of the two is compared with the other: touches a kill read 0.519 / 0.043 / 0.057 before the row's change, the old engine 0.586 / 0.161 / 0.148 in the same comparison.
@@ -717,6 +718,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **4** | **Loot - last, after step 7 (the user, 2026-12-23); drops held in PLAN-movement's place memory, a sweep = a `go`** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
 | **5** | **Rest and the hunt's time limit** (B10) - **CLOSED 2026-12-28**, in `movement-build` | `docs/plans/utility/step-5.md` | high |
 | **5b** | **The exit on by default, only at the hunt's limit** (the user, 2026-12-28): a small change of `runtime/exit_game.leave`, both hunt loops and the flag, on its own branch off `movement-build`; before a hunt is left to run to its limit | A test per line of its prompt, each seen failing first; the limit's and the exit's tests and the hunt loops' green; nothing live (the exit's keys do not change: seen 2026-12-26) | medium |
+| **5c** | **The pet's food, calculated** (the user, 2026-12-29): the fullness's clock, saved between hunts; the Feed goal, a background tap like Potion; the hotkey bar's count as the proof. After `movement-build` is merged in, before step 6 | "Step 5c" below | medium |
 | **6** | **The long run, the calibration, the dial:** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
 | **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
 
@@ -4257,6 +4259,37 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 - **Left open:** Dark Sight never ran live: off (`--dark-sight`) until the user's word. After a Lie Detector ends a card hunt nothing silences its siren before its 120 s are over (`card/hunt.py`; not fixed). Our name tag hidden by scenery can leave the bot standing (`stuck`): accepted by the user, the tracker's.
 - **Step 6** only watches the rests: its 60 minutes hold 3-9 and never reach the limit.
 
+## Step 5c (written 2026-12-29 with the user, APPROVED the same day): the pet's food, calculated
+
+**Why.** A pet at fullness 5 goes home: no loot and no potions by it. The user feeds it when it looks sad; the bot calculates instead. No new perception: the hotkey
+bar's Pet Food count (item 2120000, `slots` in the tick record, read on every look) proves each feeding.
+
+**What was measured (2026-12-29, Beeperz's Black Kitty, id 5000004, `hungry` = 2 in the client files):**
+- **`20261229_165336_card`, the pet menu open for 32 minutes (Murky Swamp II): 84 -> 53, always 1 point at a time**, read every 2 s. Active (keys going): 38.8 s a point
+  (8 points, 34-44, standard error 1.1). AFK: 74.3 s (19 points, 66-86, standard error 1.5). Three points fell partly in both and are left out.
+- **A 30-minute bot hunt (the user, off the menu; `clear-face`, `20261229_153234_card_hunt_4`): 100 -> 56** = 40.5 s a point.
+- **The rule used: 37.5 s active, 75 s AFK.** From 100: 50 after 31 / 62 minutes, 5 after 59 / 119. On the bot hunt it says 47-48 points for the 44: a little early, not late.
+- **Time away seems to cost nothing:** 2 foods at 16:03, 9 minutes of hunt, 39 minutes with no program, then 84 in the recording: the play alone explains it. Whether
+  the character was logged out in those 39 minutes was not asked again.
+- **The sad pose:** the client's `hungry` picture, found on video by `tools/brain/pet_pose.py`. 28-29 December: 3 foods by 23:44, no sad pose until 00:11 (calculated near 60), sad at
+  12:02 (calculated under 10). **Not explained:** 22 December (4 foods by 20:47, no sad pose at 23:32, 81 minutes seen) and 27 December (138 minutes seen between two feedings).
+- **Not checked in Classic World** (v83 code, Cosmic; the same on https://meowdb.com/msclassic/formulas/pets): one food +30, at most 100; at 5 it goes home and is set to 15; food
+  given at 100 costs 1 closeness, at 75 or less it gives 1. meowdb: "We do not know how often the hunger tick runs in Classic World yet."
+
+**What is built:**
+1. **The profile:** `[pet] name = "Black Kitty"`; an `[[item]]` "Pet Food", key `pagedown`, `use = "pet"`. The numbers in config: 37.5 / 75 s a point, +30 a food, the threshold 30, the line
+   35-45, 3 foods. Another kind of pet: the same rule scaled by its `hungry` number is a guess; say so in the log. The rule goes into `docs/game_rules.md` as measured.
+2. **The clock:** the fullness falls at the active rate while we play and at the AFK rate while we stand or hang still (a rest, a pause), known from our own keys. Saved per character
+   between hunts. A count that fell without our tap = the user fed it: counted. Nothing saved, or 20 minutes or more unseen: the first lull of the hunt gets a feeding.
+3. **The Feed goal** (`brain/utility/feed.py`): always 3 foods, their gaps drawn, in a lull (`buff.lull`), when the fullness is under a line drawn once an episode from 35-45: before the threshold.
+   From 100 that is every 34-41 minutes of play: 3-5 feedings, 9-15 foods, in a hunt of 150-180 minutes.
+4. **The proof:** the count falls by 1 for each food. No fall: two more tries, then a log line, and the clock is not set up. No food left: one warning on the dashboard; the hunt goes on.
+
+**The gate:**
+- **Tests first, each seen failing:** the clock over two hunts and a gap; active and AFK; the user's own feeding; always 3 foods; a tap with no fall of the count; no food; a character with no pet.
+- **Offline:** the clock run over the bot's hunts since 2026-12-26 (their counts are in ticks.jsonl) agrees with every pose `pet_pose.py` sees on their recordings: sad only under 30. If not: stop.
+- **Live on Beeperz, through the card:** one feeding with the saved fullness set low, its three falls of the count seen, no stop of the hunt. Then, in step 6's 60 minutes: no sad pose in the recording.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
@@ -4473,6 +4506,14 @@ still accepted. Then delete what nothing uses any more (the 20-40 s of siren bef
 lines and the help true. The keys, their gaps and the pictures do not change; what the bot does at the other ends is not redesigned here (the user will, later). Run tests/test_card_limit.py, test_game_exit.py, test_hunt_limit.py and the
 hunt loops' tests; no simulator, no live run. PLAN-simulator's step 11 (branch sim-replace) moves tests: do not touch tests/arena*.py or tests/world/.
 Write the result into PLAN-utility.md under "Step 5b" on utility-build; commit and push; say that the branch is ready to be merged into movement-build.
+```
+```text
+Utility brain, step 5c (the pet's food, calculated; Opus, medium). Needs movement-build merged into utility-build. Make the worktree .claude/worktrees/pet-feed, branch
+pet-feed off utility-build (python: the main folder's .venv). Read PLAN-utility.md: the status block, "Decisions in force" (the pet's line), B8, B9, "Step 5c", the stop
+rules; then neuro/brain/utility/potion.py, buff.py (`lull`), tiers.py, situation.py (`items`), neuro/profile.py ([pet], [[item]]) and tools/brain/pet_pose.py. Build "What is
+built" 1-4, tests first, each seen failing. No perception is added: the only thing read is the hotkey bar's count. Then the gate in its order: the tests of the utility brain and
+the profile, the offline row, and the live feeding with the user watching (ask when the game is free; hands off the Claude window during the run). A gate missed: stop with
+the numbers. Write the result into PLAN-utility.md under "Step 5c" on utility-build; commit and push.
 ```
 ```text
 Utility brain, step 6 (the long run, the calibration, the dial; Opus, high). Needs MV-5, step 5 and the user's
