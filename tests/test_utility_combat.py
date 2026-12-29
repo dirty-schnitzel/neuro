@@ -2059,7 +2059,7 @@ def test_a_step_chosen_in_a_swing_or_a_flight_is_foretold_from_where_it_begins()
         st, busy = Stepping(px=20.0), body(swing_until=1.25, air_until=1.2 if flight else -1e9)
         land = 1000.0
         st.x = lambda t: land - walk_on(0.0, st.f["game.walk_force"], st.f["us.walk_speed"], t - 1.25 - st.k)[0] - (40.0 * max(0.0, 1.2 - t) / 0.2 if flight else 0.0)      # noqa: B023
-        st.c.step.update(until=9.0, stood=not flight)
+        st.c.step.until, st.c.step.stood = 9.0, not flight
         for _ in range(12):
             t = st.t + 1 / 30
             air = {"place": "air", "y": 260.0, "vx": 200.0} if flight and t < 1.2 else {}
@@ -2074,15 +2074,15 @@ def test_a_landing_told_late_is_no_hit_and_a_throw_is_one():
     """The step is often chosen in the last look or two of our own jump, whose landing is told up to two looks late: it was taken for a throw, and that step's end was a surprise."""
     for thrown in (False, True):
         st = Stepping(px=60.0)
-        st.c.step.update(stood=False, until=9.0)
+        st.c.step.stood, st.c.step.until = False, 9.0
         st.x = lambda t: 1000.0 - walk_on(0.0, st.f["game.walk_force"], st.f["us.walk_speed"], t - 1.1 - st.k)[0]       # noqa: B023
         for n in range(1, 40):
             t = st.t + 1 / 30
             air = t < 1.1 + 2 / 30 or thrown and t > 1.25
             st.tick(expect=body(air_until=1.1), **({"place": "air", "y": 296.0} if air else {}))
-            if st.c.step is None or st.c.step["plain"]:
+            if st.c.step is None or st.c.step.plain:
                 break
-        assert (st.c.step["plain"] == "a hit") if thrown else (played(st.acts)[0].anchor == "step_end")
+        assert (st.c.step.plain == "a hit") if thrown else (played(st.acts)[0].anchor == "step_end")
 
 
 def test_with_the_switch_off_or_an_old_style_file_a_step_ends_as_ever():
@@ -2140,7 +2140,7 @@ def test_a_surprise_between_the_hand_over_and_the_end_is_answered_like_one(why, 
     acts = st.tick(**then)
     assert [type(a) for a in acts] == [TakeBack, Walk] and acts[0].why == why and acts[1].side == -1       # the walk goes on
     p.handle.cancelled = True
-    assert st.c.step["plain"] == why and st.c.walk == -1 and st.c.kept is None
+    assert st.c.step.plain == why and st.c.walk == -1 and st.c.kept is None
     st.acts, st.mobs = [], [a_mob(2, 1090.0)] if why == "its mob is gone" else st.mobs
     st.until(played)
     assert [type(a) for a in st.acts] == [Walk, Play] and st.acts[1].anchor is None and st.acts[1].change is None         # chosen again, with the ordinary reaction
@@ -2154,15 +2154,15 @@ def test_a_target_nobody_knew_when_the_step_began_or_a_doubted_facing_is_a_surpr
             st.mobs = [a_mob(1, 1060.0), a_mob(5, 1040.0)]              # (nearer: it is the target)
         else:
             st.c.doubt = True
-        st.until(lambda a: st.c.step is None or st.c.step["plain"])
-        assert st.acts == [] and st.c.step["plain"] == ("a new mob" if new else "the facing is doubted")
+        st.until(lambda a: st.c.step is None or st.c.step.plain)
+        assert st.acts == [] and st.c.step.plain == ("a new mob" if new else "the facing is doubted")
         st.until(lambda a: a)
         assert st.acts[0] == Walk(0, "combat") and played(st.acts)[0].anchor is None
 
 
 def test_a_choice_that_keeps_the_walk_key_is_made_at_the_end_among_such():
     st = Stepping(mobs=[a_mob(2, 640.0)])                               # (beyond the reach when the step was chosen)
-    while st.c.step["plain"] is None:
+    while st.c.step.plain is None:
         st.t += 1 / 30
         s = see(st.look, st.t, st.mobs, keys=st.keys, x=st.x(st.t), facing=-1)
         st.keys = []
@@ -2170,7 +2170,7 @@ def test_a_choice_that_keeps_the_walk_key_is_made_at_the_end_among_such():
         if st.c.decision_due(s):
             st.c.take(s, next(o for o in st.c.opts if o.data["side"] == -1), acts := [])
             assert acts == [] and st.c.step is not None
-    assert st.c.step["plain"] == "the keys stay"
+    assert st.c.step.plain == "the keys stay"
     st.until(lambda a: a)
     assert played(st.acts)[0].side == -1 and played(st.acts)[0].anchor is None
 
@@ -2225,7 +2225,7 @@ def test_what_follows_a_step_is_one_whole_moment_of_the_players_and_is_foretold_
     for moment in ((-0.02, 0.12, 0.1), (-0.02, 0.45, 0.1)):
         st = Stepping()
         st.c._moment = lambda moment=moment: moment
-        st.c.step["moment"] = moment
+        st.c.step.moment = moment
         st.until(lambda a: st.c.fore is not None)                       # noqa: B023
         e = st.c.fore[1]
         st.c.turned.clear()
@@ -2238,7 +2238,7 @@ def test_what_follows_a_step_is_one_whole_moment_of_the_players_and_is_foretold_
 
 def test_a_moment_no_turning_shot_can_be_made_by_is_drawn_again():
     st = Stepping(px=100.0)
-    st.c.step["moment"], drawn = (-0.05, 0.006, 0.1), []                # (no time for a chord)
+    st.c.step.moment, drawn = (-0.05, 0.006, 0.1), []                # (no time for a chord)
     st.c._moment = lambda: drawn.append(1) or MEDIAN
     shots = st.c._shots
     st.c._shots = lambda s, *a, **k: [o for o in shots(s, *a, **k) if o.data["shot"].jump and not o.data["shot"].back]
@@ -2278,7 +2278,7 @@ def test_the_users_arithmetic_of_a_jump_over_a_stump():
         assert np.isnan(c.arc(s, 1100.0, 1, f["us.walk_speed"], [0])[2]).all()  # it is never over that body
 
 
-def crossing(k=0.667, x=1085.0, hands=True, **kw):
+def crossing(k=0.667, x=1085.0, hands=True, style=None, **kw):
     """A Stump below us on a slope: from nowhere uphill does a shot reach it (PLAN-damage 7)."""
     lib = None
     if hands:
@@ -2287,7 +2287,7 @@ def crossing(k=0.667, x=1085.0, hands=True, **kw):
                                     "lead": 0.05 + 0.005 * n} for n in range(40)]
         lib = Library(st, seed=1, humanize=False)
     g = Slope(k, **kw)
-    c, look, f = rig(graph=g, hands=lib)
+    c, look, f = rig(graph=g, hands=lib, style=style)
     return c, look, f, [g.mob(1, x)]
 
 
@@ -2341,8 +2341,10 @@ def test_a_crossings_floor_is_asked_for_every_draw_its_span_allows():
     assert o is not None
 
 
-def test_after_a_crossing_the_walk_goes_on_until_a_shot_is_offered():
-    c, look, f, mob = crossing()
+@pytest.mark.parametrize("on_", [False, True])
+def test_after_a_crossing_the_walk_goes_on_until_a_shot_is_offered(on_):
+    c, look, f, mob = crossing(style=combat_style(changes=CHANGES))
+    c.cfg.foresee_end = on_                                             # (its end is not foretold: the same either way)
     s = see(look, 1.0, mob)
     c.take(s, steps(c, s)["cross right"], acts := [])
     fly = body(air_until=1.9)
@@ -2355,6 +2357,54 @@ def test_after_a_crossing_the_walk_goes_on_until_a_shot_is_offered():
     s = see(look, 2.2, mob, expect=fly, x=1165.0, y=410.0)
     got = names(c, s)
     assert any("shot left" in n for n in got) and c.decision_due(s)     # the shot back at it
+
+
+LOOKS = [{}, {"seen": False}, {"place": "air", "y": 290.0}, {"place": "rope"}, {"mobs": []}, {"mobs": [a_mob(1, 1060.0, state="dying")]}, {"mobs": [a_mob(1, 1060.0, state="unseen"), a_mob(9, 900.0)]}, {"hp": (50, 510)}]
+
+
+@pytest.mark.parametrize("how", ["standing", "in a flight", "after an approach", "taken back for a hit", "taken back for a new mob", "refused", "a crossing", "a second one after a cast"])
+def test_a_step_come_by_in_any_way_has_all_that_its_end_is_told_by(how):
+    """A crossing's lacked a field and stopped a whole hunt at its landing (95710bda, the Swamp, seed 1). Every way a step is made or given back, then each kind of look, in every order of two."""
+    for a in range(len(LOOKS)):
+        for b in range(len(LOOKS)):
+            t, mobs = 2.0, None
+            if how == "a crossing":
+                c, look, f, mobs = crossing(style=combat_style(changes=CHANGES))
+                c.cfg.foresee_end = True
+                s = see(look, 1.0, mobs)
+                c.take(s, steps(c, s)["cross right"], [])
+                handed(c.last)
+                x = 1130.0
+            else:
+                st = Stepping(px=100.0)
+                c, look, mobs, x = st.c, st.look, st.mobs, 990.0
+                if how in ("in a flight", "after an approach", "a second one after a cast"):
+                    c.step = None
+                    c.stepped = False
+                    look.body.held.clear()
+                    if how == "after an approach":
+                        c.approach = (7, 0.5)                           # (its mob is not there any more)
+                    s = see(look, 1.5, mobs, **({"place": "air", "y": 290.0, "expect": body(air_until=1.6)} if how == "in a flight" else {}))
+                    c.take(s, steps(c, s)["step left"], [])
+                elif how in ("taken back for a hit", "taken back for a new mob", "refused"):
+                    st.until(played)
+                    handed(st.acts[-1], st.acts[-1].ref)
+                    if how == "refused":
+                        st.acts[-1].handle.refused = True
+                    st.tick(**({"place": "air", "y": 280.0} if how == "taken back for a hit" else {"mobs": [*mobs, a_mob(5, 1100.0)]} if how != "refused" else {}))
+                    t, x = st.t, st.x(st.t)
+            assert (c.step is None) is (how == "refused")
+            if how == "refused":
+                assert c.walk == 0
+            for n, kw in enumerate((LOOKS[a], LOOKS[b], {}, {})):
+                kw = dict(kw)
+                s = see(look, t + (n + 1) / 30, kw.pop("mobs", mobs), keys=[{"t": t, "key": "right" if how == "a crossing" else "left", "down": True}] if not n else [], x=x, facing=1 if how == "a crossing" else -1, **kw)
+                c.options(s)
+                c.terms(s)
+                acts = []
+                if c.opts and c.decision_due(s):
+                    c.take(s, c.opts[0], acts)
+                c.go_on(s, acts)
 
 
 def test_a_jump_the_motor_refused_is_no_crossing():

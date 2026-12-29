@@ -177,7 +177,7 @@ class Record:
                     self.plays.append((t, a))
         if c.step is not None and c.step is not step and c.step is not self._stepped:       # (one that goes on after its shot was taken back is no new one)
             self._stepped = c.step
-            o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step["side"])
+            o = next(o for o in c.opts if o.data["do"] in ("step", "cross") and o.data["side"] == c.step.side)
             self.steps.append({"t": t, "x": seen.us["x"], **{k: o.data.get(k) for k in ("do", "side", "touch", "px", "clear", "lead", "target")}})
         elif step is not None and c.step is None and self.steps:
             self.steps[-1]["over"] = t
