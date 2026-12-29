@@ -108,6 +108,15 @@ a mob on our own ground, on a ground not just left, or one we have hit is chosen
 **First test, 2026-12-29: passed.** 40 pairs, the Swamp, seeds 1-40 (`pairs_r1_swamp.txt`; the first rows computed again by the manager): **EXP 48,894 -> 50,434, +3.1 % (+-1.4)**, higher in 31 of 40; kills +4.4 % (+-1.6); touches a kill +0.2 % (+-5.5); hits a minute +4.8 % (+-5.1); pauses 2.05 -> 2.09 a minute.
 The part it aimed at moved first: mobs at arrival 2.26 -> 2.53, kills a visit 2.21 -> 2.45, seconds a kill on raised floors 3.32 -> 3.19 (-0.13 +-0.05, of it -0.09 from fuller floors). More than the 1.5 to 2.5 % foretold. The second test runs: the Swamp on seeds 201-240 and Line 1 on 1-40; a reviewer reads the code.
 
+**Second test, 2026-12-29: every number of the rule met** (the first rows computed again by the manager):
+
+| Round 1 against the base | EXP | Touches a kill | Kills an hour | Pauses |
+|---|---|---|---|---|
+| the Swamp, new seeds 201-240 | **49,335 -> 50,490, +2.3 % (+-1.5)**, higher in 28 of 40 | -3.1 % (+-5.1) | +3.2 % (+-1.6) | the same |
+| Line 1, seeds 1-40 (15 runs the same to the last event) | -0.4 % (+-1.3), 2 % allowed | -3.0 % (+-3.2) | -0.4 % | the same |
+
+Mobs at arrival +0.32, kills a visit +15 %, seconds a kill on raised floors 3.31 -> 3.19 on the new seeds. It waits for the reviewer's word.
+
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
 **The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
 **The change, one:** the end of a step or an approach is foretold, and the shot after it handed over in time, with the change of keys drawn from the user's own (never faster); a step ends when no mob that will live is near any more.
