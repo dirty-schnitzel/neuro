@@ -191,7 +191,17 @@ The parts it aimed at, on the new seeds: gaps with only a mob behind -27 %, with
 - The draws moved as the library does and never the last again: near twins 24-58 % of a hunt's shots (73-82 before; the user's own 39 56 %). Against the 39 nothing is quicker beyond the spread; the attack key's median 0.111 s against 0.120. On Line 1 alone p75 and p90 are, on 12 shots: to be looked at in the batch.
 - *The quick turns* are the step's own two, away and back (0.60 -> 1.99 a minute of all of them, seeds 1-4): away to back takes 0.44 s instead of 0.73, so they fall inside the 0.6 s. It is the change itself.
 - `cancel` gives `free_at` back for a step's end; the same old fault stays for the other shots handed over early (MV-4f's), untested.
-The test with the old claw (arm `end3`, seeds 541-580) was stopped at its start, nothing read, when the user chose the new claw. **Tested as arm `r12` (746fc631, rounds 1 and 2) against `left2` (round 1), new claw:** the Swamp on 1-40, then on 601-640, never used, which decide; Line 1 on 1-40. Running since 05:25.
+The test with the old claw (arm `end3`, seeds 541-580) was stopped at its start, nothing read, when the user chose the new claw. **Tested as arm `r12` (746fc631, rounds 1 and 2) against `left2` (round 1), new claw:** the Swamp on 1-40, then on 601-640, never used, which decide; Line 1 on 1-40.
+
+| Round 2 repaired, on top of round 1, new claw | EXP | Touches a kill | Hits a minute | Pauses a minute |
+|---|---|---|---|---|
+| the Swamp, seeds 1-40 | 58,823 -> 59,780, +1.6 % (+-1.2) | +0.7 % (+-4.7) | +2.2 % (+-4.8) | 2.00 -> 2.18 |
+| **the Swamp, new seeds 601-640** | **58,528 -> 60,021, +2.6 % (+-1.3)**, higher in 27 of 40 | -1.2 % (+-5.0) | +2.1 % (+-4.5) | 2.00 -> 2.13 |
+| both, 80 pairs | +2.1 % (+-0.9) | -0.3 % (+-3.3) | +2.1 % (+-3.2) | +7.8 % (+-4.3); 5.2 allowed |
+
+No hunt stopped. Rounds 1 and 2 against the bot without them (seeds 1-40): 57,115 -> 59,780, +4.7 % (+-1.5). The fall in touches seen before the repair (-8.6 %) is not there any more.
+- *Its keys on 601-640* (2,574 turning steps, 866 foretold): the attack key 0.070 / 0.114 / 0.273 s (p10 / p50 / p90; the user's 39 0.072 / 0.120 / 0.285), not quicker beyond their spread; all steps together 0.095 / 0.281 / 0.624.
+- **Quick turns (one within 0.6 s of the last), 80 pairs, counted by the manager from the keys: 5.71 -> 6.66 a minute (+0.95 +-0.32); the user 4.5 (CF) and 3.7 (K3).** Three turns in 1.5 s 3.56 -> 3.97 (the user 2.6 and 2.8); all turns 24.8 -> 25.3 (17.6). To be asked of the user when Line 1 is in.
 
 ### Rounds 1 and 2 together, for information (2026-12-29 04:28; arm `both`, 04c04921, before round 2's repair)
 The Swamp, seeds 1-40: EXP 48,894 -> 52,275, **+6.9 % (+-1.7)**, higher in 35 of 40; kills +8.1 % (+-1.9); touches a kill -6.2 % (+-5.9); hits a minute +1.7 % (+-5.5); pauses the same; no hunt stopped. On round 2 alone, round 1 adds +3.6 % (+-1.4); on round 1 alone, round 2 adds +4.1 % (+-1.4): they add up. Too high by about a percent:
