@@ -11,7 +11,7 @@ second - the box. Esc may close another window instead of opening the menu (with
 after the last key, from whatever is open by then. The window unseen for a moment - 0.27 s while the menu or the box comes up, on 2 of the 3 - is nothing.
 THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends it). `at_once` - the hunt's limit, its last rest made; a safe end, its wait over
 (brain/utility/rest.py) -: the exit. Else THE END ON THE SPOT - the brain's stop with no safe place to go to, or none reached; what must not walk but can still see
-(hunt_utility.py `HuntBody.end_here`: the tracker stopped, an error of the program in the hunt's loop; card/hunt.py: the card's
+(hunt_utility.py `HuntBody.end_here`: the tracker stopped, an error of the program in the hunt's loop, our place lost for two minutes; card/hunt.py: the card's
 rate, a jump key with no take-off) -: the siren where we stand for config `exit_siren_s`, then the exit; nothing of the brain is used. An open chat box, one
 cause of a jump key with no take-off, takes the first Esc; the second try has the menu. THE LIMIT IS QUIET; every other end SOUNDS until the game is gone (a safe end's siren sounds since it began: `ways.loud`).
 A key of the user's (`ways.user`) at any moment: the siren is over, nothing more is pressed, the game stays open. The Lie Detector's window seen meanwhile

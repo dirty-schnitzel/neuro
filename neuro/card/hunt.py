@@ -52,7 +52,8 @@ THE HUNT'S LIMIT, AND AN END NOBODY IS THERE FOR (PLAN-utility steps 5 and 5b; H
 exited by the user's recorded keys (`--no-exit-game`: never, the siren). An end of the brain's own - potions or stars out, a cast's cost - is A SAFE END: the siren
 until the game is gone, the way to a safe place, a wait there, the exit; with no place to reach 10-30 s where we stand (the keyboard as before the hunt), then the
 exit. WHERE WE STAND at once (`HuntBody.end_here`): the card's rate outside its band with its pictures fresh and the window seen, L's two stops, the tracker stopped, an
-error of the program in the hunt's loop; in Control these end the hunt with the alarm alone: the user is at the keys. IT IS CALLED OFF (`_call_off`; in `Ways` once the exit's part has begun) by a program key (F7-F10; Print Screen: the keyboard is the user's then), the
+error of the program in the hunt's loop, our place lost for two minutes; in Control the first four end the hunt with the alarm alone - the user is at the keys - and
+our place is not asked for. IT IS CALLED OFF (`_call_off`; in `Ways` once the exit's part has begun) by a program key (F7-F10; Print Screen: the keyboard is the user's then), the
 dashboard's buttons for them, Abort and Exit, a key that goes to the second PC, and in the safe place's wait by any key typed on this PC - on the way it may be work
 on this PC, and the bot would stand still among the mobs. Then every key up, the siren is over, the game stays open, nothing is pressed until F7. Not after a Lie
 Detector (seen in the exit too: `Ways.lied`), F8, Abort or Exit, a death, the board's loss, no picture from the card, a window that does not come back, an error in the

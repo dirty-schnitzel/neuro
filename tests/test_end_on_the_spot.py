@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from neuro.brain.utility import Utility
 from neuro.card import hunt as HUNT
 from neuro.card import lateness
 from neuro.runtime import exit_game, hunt_utility
@@ -14,7 +15,7 @@ from test_card_hunt import _breaks, _no_frames, bot_after, quiet_after_the_hunt
 from test_card_limit import Menu, planned, short  # noqa: F401 (a fixture)
 from test_card_safe import WHY, End
 from test_card_window import control, lose, play, walks
-from test_hunt_limit import cfg_with, game, log  # noqa: F401 (a fixture)
+from test_hunt_limit import a_body, cfg_with, game, log  # noqa: F401 (a fixture)
 from test_hunt_utility import Breaks, _keys, _run, _walks, hunting  # noqa: F401 (a fixture)
 
 EXIT = ["esc", "up", "enter", "enter"]
@@ -221,6 +222,81 @@ def test_an_error_before_the_hunt_has_begun_exits_nothing(tmp_path, monkeypatch,
     assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and beeps == [1] and m.names == [] and ctx.hunts[0].body.end_kind is None
 
 
+# ---- our place lost --------------------------------------------------------------------------------------------------------------------------------
+def hide_tag(c, on):
+    us = c.hunts[-1].per.us
+    if not hasattr(c, "real_state"):
+        c.real_state = us.state
+    us.state = (lambda: {**c.real_state(), "seen": False}) if on else c.real_state
+
+
+def hide_camera(c, on):
+    per = c.hunts[-1].per
+    if not hasattr(c, "real_observe"):
+        c.real_observe = per.observe
+
+    def blind(*a, **kw):
+        o = c.real_observe(*a, **kw)
+        o.scene_cam = None
+        return o
+    per.observe = blind if on else c.real_observe
+
+
+@pytest.mark.parametrize("hide, words", [(hide_tag, "our name tag is not seen"), (hide_camera, "the scene camera is not seen")])
+def test_our_place_lost_for_two_minutes_ends_it_where_we_stand(tmp_path, monkeypatch, short, hide, words):  # noqa: F811
+    def act(c, k):
+        if k == 20:
+            c.broke_t = time.perf_counter()
+            hide(c, True)
+    g = play(tmp_path, monkeypatch, act, limit_camera_s=0.8)
+    assert g.h.status.startswith(f"STOPPED: {words}") and g.h.status.endswith("-> the game is exited") and g.m.names == EXIT and g.beeps == [1]
+    assert 0.8 <= g.horn_t[0] - g.c.broke_t < 1.2
+
+
+def test_one_look_of_it_begins_the_time_anew_and_control_does(tmp_path, monkeypatch):
+    def act(c, k):
+        if k in (10, 26, 60):                   # 0.5 s without it, a look with it, 0.5 s, then lost over Control's 1 s
+            hide_tag(c, True)
+        if k == 25:
+            hide_tag(c, False)
+        if k in (41, 59):
+            hide_tag(c, False)
+        if k in (70, 100):
+            control(c)
+        if k == 115:
+            c.hands.keys.inject("f8")
+    g = play(tmp_path, monkeypatch, act, limit_camera_s=0.8)
+    assert g.h.status == "stopped by F8" and g.beeps == []
+
+
+def test_hidden_in_a_still_rest_is_no_fault(tmp_path, monkeypatch):
+    monkeypatch.setattr(Utility, "still", property(lambda b: True))
+
+    def act(c, k):
+        if k == 10:
+            hide_tag(c, True)
+        if k == 60:
+            c.hands.keys.inject("f8")
+    g = play(tmp_path, monkeypatch, act, limit_camera_s=0.8)
+    assert g.h.status == "stopped by F8" and g.beeps == []
+
+
+def test_it_is_the_limits_two_minutes_and_the_limit_a_safe_end_and_a_lie_detector_have_their_own_rules():
+    from neuro.config import Config
+    assert Config().utility.limit_camera_s == 120.0
+    obs = SimpleNamespace(exp_points=None, hp_now=500, hp_max=500, lie_detector=False, scene_cam=None)
+    blind = lambda b, a, z: [t for t in range(a, z) if b.look(float(t), None, obs, [], 0.0, 0.0, 0.0)]     # noqa: E731
+    b = a_body(cfg_with(limit="off"), [])
+    assert blind(b, 90, 400)[-1] == 209 and b.end_kind == "spot" and b.beeped and "the scene camera" in b.status
+    b = a_body(cfg_with(limit=200.0 / 60), [])                          # its limit comes at 205 s: quiet, 120 s after it
+    b.limit(5.0)
+    assert blind(b, 90, 400)[-1] == 324 and b.end_kind == "planned" and not b.beeped
+    b = a_body(cfg_with(limit="off"), [])
+    b.lie = {"t": 90.0, "until": 1e9, "why": None}
+    b._lie = lambda t, obs: None
+    assert blind(b, 90, 400)[-1] == 209 and b.end_kind == "lie" and not b.beeped
+
+
 # ---- this PC's loop --------------------------------------------------------------------------------------------------------------------------------
 def test_on_this_pc_an_error_in_the_loop(tmp_path, monkeypatch, hunting, game):  # noqa: F811
     beeps = []
@@ -228,6 +304,13 @@ def test_on_this_pc_an_error_in_the_loop(tmp_path, monkeypatch, hunting, game): 
     _, kb, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_siren_s=(0.4, 0.4)), screen=game.screen, alarm=lambda: beeps.append(1))
     assert "aborted: RuntimeError: a test -> the game is exited" in log(out) and game.keys == EXIT and beeps == [1] and game.horn == [True, False] and not kb.held
     assert [k["down"] for k in _keys(out) if k["key"] == "right"] == [True, False]
+
+
+def test_on_this_pc_our_place_lost(tmp_path, monkeypatch, hunting, game):  # noqa: F811
+    beeps = []
+    monkeypatch.setattr(hunting, "lost", staticmethod(lambda n: n >= 40))
+    _, kb, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_siren_s=(0.4, 0.4), limit_camera_s=0.7), screen=game.screen, alarm=lambda: beeps.append(1))
+    assert "STOPPED: the scene camera is not seen" in log(out) and game.keys == EXIT and beeps == [1]
 
 
 @pytest.mark.parametrize("broken", ["cv2", "leave"])

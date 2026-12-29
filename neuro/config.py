@@ -714,7 +714,8 @@ class Utility:
     limit: object = None            # `--limit`: None = drawn at each hunt's start, "off", or minutes (HuntBody.limit)
     limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
                                     # between 150-180 mins")
-    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
+    limit_camera_s: float = 120.0   # our place not known for this long - the scene camera lost, our name tag hidden - ends a hunt where we stand (the user,
+                                    # 2026-12-29); it holds the limit back this long at most
     window_wait_s: float = 15.0     # a card hunt: the game's window not seen in the bot's own play is waited for this long, every key up, then the
                                     # alarm (the user, 2026-12-29; it came back after 0.27-14.0 s, 9 of 9); under Control with no end
     exit_game: bool = True          # at the limit, and at an end nobody is there for, the game is exited by the user's recorded keys

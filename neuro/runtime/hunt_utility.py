@@ -19,7 +19,8 @@ THE HUNT'S LIMIT (PLAN-utility step 5): `HuntBody.limit` - a guard that ONE hunt
 the Rest goal, gone with the hunt. The goal's last rest made (`Utility.planned`: so it says too when our name tag stays hidden at the limit), or the scene
 camera lost for `limit_camera_s` at the limit: the hunt ends as planned, with no alarm, and exit_game.leave has the rest - as after the brain's own stops.
 WHERE WE STAND (step 5b, THE END ON THE SPOT; `HuntBody.end_here`): the bot can still see, but it must not walk - the tracker stopped, an error of the program in the
-hunt's loop (`broke`). The alarm, then exit_game.leave: the siren for 10-30 s, the exit by its own looks and keys; nothing of the brain
+hunt's loop (`broke`), OUR PLACE LOST: the scene camera or our name tag not seen for `limit_camera_s`, together (a still rest's hidden tag is no fault; the limit and a
+safe end have their own rules; a pause begins it anew). The alarm, then exit_game.leave: the siren for 10-30 s, the exit by its own looks and keys; nothing of the brain
 is used after an error. An error in the exit itself: the siren. An error before the hunt has begun, with a Lie Detector up or after a key of the user's: the alarm, or a
 line in the log; nothing is exited.
 AN END THAT IS NOT THE USER'S (step 5b), the bot able to see and to move: THE SAFE END, the Rest goal's (brain/utility/rest.py; the reasons are the brain's: `_stop`).
@@ -175,6 +176,7 @@ class HuntBody:
         self.status, self.frames_n = "ok", 0                # keys no record holds yet
         self.speed = []                                     # (tick ms, perceiver parts) per tick
         self.lost_t, self.lost_n, self.n_lost = 0.0, 0, 0   # the scene camera: lost since (s), ticks so far, pauses
+        self.placed_t = None                                # our place last known (the module's text, OUR PLACE LOST); None: the next look begins it
         self.broken = False                                 # an error ended the hunt: nothing of the brain is used any more
         self.hung = self.dropped = 0                        # the Motor's late ticks, its guard's losses the brain has been told of
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
@@ -209,6 +211,15 @@ class HuntBody:
         self.rec.log.write(traceback.format_exc())
         self.end_here(f"aborted: {type(e).__name__}: {e}")
 
+    def _lost(self, t: float, obs) -> str | None:
+        """Our place not known for `limit_camera_s` in an ordinary hunt (the module's text, OUR PLACE LOST) -> the words."""
+        cam, s = obs.scene_cam is not None, self.brain.situation if obs.scene_cam is not None else None
+        if self.placed_t is None or cam and (s is None or s.seen or self.brain.still):
+            self.placed_t = t
+        if self.loud or self.limit_t is not None and t >= self.limit_t or t - self.placed_t < self.cfg.utility.limit_camera_s:
+            return None
+        return f"{'our name tag' if cam else 'the scene camera'} is not seen, our place not known for {t - self.placed_t:.0f} s"
+
     def waits(self) -> bool:
         """A safe end's wait runs, the bot's last key up for `KEYS_UP_S`: a key that is down now is the user's."""
         h = self.brain.hanging if self.loud else None
@@ -217,7 +228,7 @@ class HuntBody:
     def afresh(self) -> None:
         """After a pause (the game not focused, the user's keyboard, the window not seen; every key is up): the brain starts afresh, our place is read
         anew from the next look, no gap is counted across it."""
-        self.tg0 = None
+        self.tg0 = self.placed_t = None
         self.dropped = self.motor.dropped                   # (the guard may have seen it before the loop did)
         self.brain.reset()
 
@@ -358,6 +369,7 @@ class HuntBody:
             if brain.log["fg"] != self.goal:
                 say(f"goal: {self.goal or 'none'} -> {brain.log['fg'] or 'none'}")
                 self.goal = brain.log["fg"]
+        lost = self._lost(t, obs)
         tb = time.perf_counter()
         lost_n, tg0 = self.lost_n, self.tg0
         timings = {"grab_ms": round(1000 * (tg - tick0)), "perceive_ms": round(1000 * (tp - tg)),
@@ -377,8 +389,8 @@ class HuntBody:
         mode = "PAUSED" if lost_n else brain.mode
         self.publish(rec.n + 1, frame, obs, mode, timings, rec.flags)
         rec.tick(frame, obs, [], mode, timings, facts=getattr(perceiver, "facts", None))
-        if self.lie is not None and (stop or planned or brain.still):       # (it wins over every end)
-            return self.hand_over(stop or planned or "it hangs still in a safe place")
+        if self.lie is not None and (stop or planned or lost or brain.still):       # (it wins over every end)
+            return self.hand_over(stop or planned or lost or "it hangs still in a safe place")
         if planned:                          # (no alarm: nothing went wrong; what follows is the loop's - runtime/exit_game.leave)
             motor.release_all()
             self.status, self.end_kind = f"{'STOPPED' if self.loud else 'ended'}: {planned}", "planned" if not self.loud else "spot" if spot else "waited"
@@ -393,7 +405,7 @@ class HuntBody:
                 self.sound(False)
             self.beep()
             return False
-        return True
+        return True if lost is None else self.end_here(f"STOPPED: {lost}")
 
     def end(self, t: float) -> None:
         """The hunt's end, every key up already: the last snapshot, the brain's and the hits' last lines. `t`: the run's
