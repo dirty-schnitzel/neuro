@@ -182,3 +182,7 @@ The parts it aimed at, on the new seeds: gaps with only a mob behind -27 %, with
 - **More quick turns: a turn within 0.6 s of the last 5.5 -> 7.3 a minute on the Swamp (5.6 -> 7.2 on the new seeds), 6.6 -> 7.4 on Line 1; the user 4.5 (CF) and 3.7 (K3).** Too many before the change already. MV-4d allowed a tenth more at most. This one is asked of the user, with the repaired numbers.
 - The reference of 39: sound in its reason, weak as proof, since the bot draws from the same 39. All step ends together the bot is still slower than the user (0.21 against 0.12 s, median).
 The repair is made on its own branch `clear-r2`, then tested again: seeds 1-40, 541-580 (new) and Line 1.
+
+### Rounds 1 and 2 together, for information (2026-12-29 04:28; arm `both`, 04c04921, before round 2's repair)
+The Swamp, seeds 1-40: EXP 48,894 -> 52,275, **+6.9 % (+-1.7)**, higher in 35 of 40; kills +8.1 % (+-1.9); touches a kill -6.2 % (+-5.9); hits a minute +1.7 % (+-5.5); pauses the same; no hunt stopped. On round 2 alone, round 1 adds +3.6 % (+-1.4); on round 1 alone, round 2 adds +4.1 % (+-1.4): they add up. Too high by about a percent:
+these seeds chose both changes, and their base was an unlucky one (48,894 against 49,230 over 320 runs).
