@@ -250,7 +250,7 @@ def test_our_place_lost_for_two_minutes_ends_it_where_we_stand(tmp_path, monkeyp
             hide(c, True)
     g = play(tmp_path, monkeypatch, act, limit_camera_s=0.8)
     assert g.h.status.startswith(f"STOPPED: {words}") and g.h.status.endswith("-> the game is exited") and g.m.names == EXIT and g.beeps == [1]
-    assert 0.8 <= g.horn_t[0] - g.c.broke_t < 1.2
+    assert 0.8 - 1 / 30 <= g.horn_t[0] - g.c.broke_t < 1.2            # (the looks' own clock: the frames' arrival)
 
 
 def test_one_look_of_it_begins_the_time_anew_and_control_does(tmp_path, monkeypatch):
