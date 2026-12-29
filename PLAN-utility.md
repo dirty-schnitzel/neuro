@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 22:51
-- **Now:** step 5b, now "Safety & exit" (approved 2026-12-29), is being built: 5b-1, then 5b-2. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the speed rows, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Updated:** 2026-12-29 22:56
+- **Now:** step 5b, now "Safety & exit" (approved 2026-12-29), is being built: 5b-1, then 5b-2. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: one speed row for the user, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: the live feeding, once its speed rows are read (measured now). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Waiting on the user:** 1. 5c: a look with the cat costs 0.4-0.5 ms more on average (the row: 1), over 1 ms on 12-13 % of them, one look in 60: accept (recommended)? Then the live feeding, a 10-minute hunt. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
