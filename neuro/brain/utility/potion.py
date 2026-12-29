@@ -21,12 +21,35 @@ WHICH KEY: one option for each item of that use in the profile that has a count 
 not read is not "none left"), its habit the user's share of presses on the first, second ... item - so tier 2's
 choice rule picks among them at the user's ratio. No item left: no option, and `gone` says so (the brain stops when
 the need is critical: B12).
+THE LAST ONE (`Stock`; PLAN-utility step 5b): the brain's reasons to end the hunt ask whether no potion of a use is left. Seen with some in this hunt and now
+with none on any of its keys, that must hold for config `gone_s` of the hotkey reader's own exact reads: a count misread for a moment, or a covered bar, is no
+reason. A hunt begun with none has seen none: it is told so at once, and the brain asks only at its critical line.
 Its option earns no EXP and costs the body no time: its score is its urge = the urge's price (value.Rho.price) x
 the style's `urge_s` x how far under the line the value is, as a share of the line.
 """
 from .tiers import Goal, Option, Tap
 
 VALUE = {"hp": ("hp", "hp_max"), "mp": ("mp", "mp_max")}
+
+
+class Stock:
+    """Is no potion of a use left (the module's text, THE LAST ONE)."""
+
+    def __init__(self, use: str, keys, hold_s: float):
+        self.use, self.keys, self.hold_s = use, tuple(keys), hold_s
+        self.had = False                # some were seen in this hunt
+        self.row, self.since = None, None
+
+    def none(self, s, slots) -> bool:
+        """`slots`: the tracker's (us.Us.state's `slots`)."""
+        row = s.items.get(self.use, ())
+        if row != self.row:
+            self.row = row
+            self.had = self.had or any(n for _, n in row)
+            self.since = None if any(n is None or n > 0 for _, n in row) else s.t if self.since is None else self.since
+        if self.since is None:
+            return False
+        return not self.had or min(((slots.get(k) or {}).get("seen_t", s.t) for k in self.keys), default=s.t) - self.since >= self.hold_s
 
 
 class Potion(Goal):

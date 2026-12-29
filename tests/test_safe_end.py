@@ -212,3 +212,86 @@ def test_a_hunt_with_no_such_end_is_the_same_to_the_last_draw():
         r.on(n=60)
         runs.append(([(t, a.as_dict()) for t, a in r.keys], hz.rng.getstate(), r.r.hz.rng.getstate()))
     assert runs[0] == runs[1]
+
+
+# ---- its reasons ------------------------------------------------------------------------------------------------------------------------
+def bar(r, hp=20, mp=20, since=None, n=1, now=300, **kw):
+    """`n` looks with the hotkey bar: so many potions of each use, on the first key of it; `since`: last read then (None: on every look); `now`: our HP."""
+    for _ in range(n):
+        out, seen = {}, set()
+        for i in r.b.look.profile.items:
+            left = {"hp": hp, "mp": mp}.get(i.use, 0)
+            out[i.key] = {"kind": "item", "id": 1, "amount": 0 if i.use in seen and left is not None else left, "seen_t": r.t + 0.05 if since is None else since}
+            seen.add(i.use)
+        r.tick(slots=out, hp=now, **kw)
+    return r
+
+
+GONE = int(CFG.gone_s / 0.05)
+
+
+def test_the_last_hp_potion_used_begins_it_at_once_at_full_hp():
+    r = Rig()
+    bar(bar(r, hp=2, n=10), hp=1, n=10, now=500)
+    assert r.b.ending is None
+    bar(r, hp=0, n=GONE - 3, now=500)
+    assert r.b.ending is None
+    bar(r, hp=0, n=6, now=500)
+    assert "no HP potion is left" in r.b.ending and r.stop is None
+
+
+def test_a_count_misread_for_a_moment_or_potions_picked_up_begin_nothing():
+    r = bar(Rig(), hp=5, n=5)
+    bar(r, hp=0, n=5)                                   # a quarter of a second
+    bar(r, hp=5, n=40)
+    bar(r, hp=None, n=60)                               # an amount that is not read is not "none left"
+    assert r.b.ending is None and r.stop is None
+    r = bar(bar(Rig(), hp=5, n=5), hp=0)
+    bar(r, hp=0, since=r.t, n=200)                      # read so once, then covered
+    assert r.b.ending is None
+    r = bar(bar(Rig(), hp=1, n=5), hp=0, n=GONE // 2)
+    bar(r, hp=1, n=60)                                  # picked up in time
+    assert r.b.ending is None
+    r = bar(Rig(), hp=5, n=5, now=100)                  # ... and under the critical line
+    bar(bar(r, hp=0, n=3, now=100), hp=5, n=40, now=100)
+    assert r.b.ending is None and r.stop is None
+
+
+def test_a_hunt_begun_with_none_goes_on_to_the_critical_line():
+    r = bar(Rig(), hp=0, n=200)
+    assert r.b.ending is None
+    bar(r, hp=0, now=100)
+    assert "critical line" in r.b.ending and r.stop is None
+
+
+def test_potions_picked_up_on_the_way_do_not_call_it_off():
+    r = bar(Rig(), hp=1, n=5)
+    bar(r, hp=0, n=GONE + 5)
+    bar(r, hp=9, n=20)
+    assert r.b.ending and r.r.active
+
+
+def test_no_mp_potion_and_mp_for_under_ten_casts_begins_it():
+    cost = Rig().tick().b.situation.f.cast_mp
+    few, enough = CFG.safe_casts * cost - 1, CFG.safe_casts * cost
+    for left, mp, ends in ((0, few, True), (0, enough, False), (3, few, False)):
+        r = bar(Rig(), mp=1, n=5)
+        for _ in range(60):
+            bar_mp(r, left, mp)
+        assert bool(r.b.ending) == ends and r.stop is None, (left, mp, r.b.ending)
+    r = Rig()                                           # the MP read too low for a moment
+    for k in range(80):
+        bar_mp(r, 0, few if k in (30, 31, 32) else 400)
+    assert r.b.ending is None
+
+
+def bar_mp(r, left, mp):
+    out = {i.key: {"kind": "item", "id": 1, "amount": left if i.use == "mp" else 20, "seen_t": r.t + 0.05} for i in r.b.look.profile.items}
+    r.tick(slots=out, mp=[mp, 414])
+
+
+def test_with_the_safe_end_off_the_old_lines_hold():
+    r = bar(bar(Rig(safe_end=False), hp=1, n=5), hp=0, n=60)
+    assert r.stop is None
+    bar(r, hp=0, now=100)
+    assert "critical line" in r.stop

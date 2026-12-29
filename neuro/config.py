@@ -721,6 +721,8 @@ class Utility:
                                     # where we stand, then the exit (PLAN-utility step 5b)
     safe_end: bool = True           # an end that is not the user's goes to a safe place first (PLAN-utility step 5b; brain/utility/rest.py,
                                     # THE SAFE END); off - the simulator's own runs - the hunt stops where we stand
+    safe_casts: int = 10            # ... with no MP potion left it begins when the MP is for fewer casts than this (the user: "about 10")
+    gone_s: float = 1.0             # ... a last potion, or that little MP, counts once it was read so for this long: a misread moment does not
     safe_wait_s: tuple = (120.0, 600.0)     # ... and waits there this long before the exit (the user, 2026-12-29: "within 10 minutes")
     safe_way_s: float = 180.0       # ... no still hang this long since it began, or since the last one ended: where we stand (two
                                     # places of `rest_tries` tries each fit in it)
