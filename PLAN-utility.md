@@ -4305,8 +4305,8 @@ most). The next food's key goes down only after the last one's fall was seen, 0.
 |---|---|
 | Tests first, each seen failing | MET: they failed before the code; 12 deliberate breaks of the code, each caught |
 | The whole suite | 3,299 of 3,303 passed. 3 need `assets/look`, which this worktree lacks: passed with it linked in. 1 is a time limit (`..._with_combat_costs_under_its_line`, 0.6 ms): 0.583-0.605 ms on this code, 0.581-0.601 on the code before it, six runs each in turn |
-| `20261229_174959_card`: 30 s at most without a sad look | MET: 28 s; sad on 84 of 288 looks, all 84 on the sheet are the sad cat |
-| A cat fed less than 35 minutes before: 0 sad looks | MET: 0 on 2,340 looks of six hunts (Ant Tunnel IV, Line 1, The Murky Swamp II). Two of the six reach past the 35 minutes by the clock or had one food only |
+| `20261229_174959_card`: 30 s at most without a sad look | MET: 28 s; sad on 84 of 288 looks; by eye the sheet shows the sad cat on them, on a few mostly behind grass |
+| A cat fed less than 35 minutes before: 0 sad looks | MET: 0 on 2,340 looks of six hunts (Ant Tunnel IV, Line 1, The Murky Swamp II). Five of them began 0-8 minutes after a feeding of ONE food, the sixth (`20261228_235429_card`) 62 minutes by the clock after three: how much of that was play is not known |
 | The mobs' tracks the same as without the cat | **NOT LITERALLY, for the user:** see below |
 | One sheet of all sightings | `gate\20261229_174959_card_sad.png` |
 | Speed; live on Beeperz | not run: they need the user's word |
