@@ -283,3 +283,11 @@ Against the bot before the loop, seeds 1-40: 57,115 -> 60,834, +6.5 % (+-1.9), t
 ### Round 5: a step away leads to a shot (written before it is run, 2026-12-29)
 **The change, one, in two parts named together before any run:** the place a step promises is judged with the mobs walked on to our arrival, as a shot's landing is already; and no step from a mob whose shot was just declined.
 **It is a repair, not a hope for EXP:** at most about 1 % together, half of it likely, under what 40 pairs show. **Judged for harm and for looks,** by numbers fixed now: EXP on the Swamp and on Line 1 not more than 2 % lower (the mean), touches a kill not higher beyond chance, turns a minute not higher; and the thing itself: steps whose promised place has no shot down by a quarter at least. Met: it goes to the user as a repair, as rounds 2 and 4 do; EXP beyond chance: kept by the rule.
+
+**Built in the form above (605e6f1f on `clear-r4`), not run:** its builder found that it had named the wrong main cause. Of 66 steps without a shot at the promised place (four hunts) 31 had their shot DECLINED by the rule for a mob behind us (`_behind`, fitted on mobs the user walks past), 17 because the mob came after us, 10 for a floor too short, 8 others. The share is 32 % on the Swamp and 40 % on Line 1, not 56 and 68.
+
+### Round 5, with a third part (rewritten before any batch, 2026-12-29 08:50)
+**Added, under the same switch:** while a step away is under way the rule for a mob behind us declines no shot: the step was chosen in order to shoot back. No new number.
+**The bar, fixed now:** the share of the reached places without a shot down by a quarter at least, on both maps; EXP on the Swamp and on Line 1 not more than 2 % lower (the mean); touches a kill not higher beyond chance; turns a minute not higher beyond chance (on four hunts of the first form they were up on the Swamp: the likeliest to fail). Met: to the user as a repair. EXP beyond chance on new seeds: kept by the rule.
+**It should bring:** about 0.25 s a step to the next star, four steps a minute: EXP +0.5 to +1.5 % on the Swamp. **Tested** on top of rounds 1, 2 and 4: one reference and one arm from the same commit, new claw, the Swamp on 1-40, new seeds 681-720, Line 1 on 1-40.
+
