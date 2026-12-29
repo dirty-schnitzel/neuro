@@ -4306,7 +4306,7 @@ most). The next food's key goes down only after the last one's fall was seen, 0.
 |---|---|
 | Tests first, each seen failing | MET: they failed before the code; 12 deliberate breaks of the code, each caught |
 | The whole suite | MET but for one time limit: 3,299 of 3,303 passed at 538fda1d. 3 lacked the simulator's pictures: passed as they are once `assets/look` was in the worktree (2026-12-29), with every test file that names the pictures |
-| `..._with_combat_costs_under_its_line` (0.6 ms) | **OPEN, waits for the quiet PC**, the limit not raised: beside other programs 0.583-0.605 ms on this code, 0.581-0.601 on 514b24b9, six runs each in turn |
+| `..._with_combat_costs_under_its_line` (0.6 ms) | **OPEN, waits for the quiet PC**, the limit not raised; to be read in turn with `utility-build`'s own code (PLAN-movement read 0.593 on the Swamp without this goal). Before the merge, beside other programs: 0.583-0.605 ms on this code, 0.581-0.601 on 514b24b9, six runs each in turn |
 | `20261229_174959_card`: 30 s at most without a sad look | MET: 28 s; sad on 84 of 288 looks; by eye the sheet shows the sad cat on them, on a few mostly behind grass |
 | A cat fed less than 35 minutes before: 0 sad looks | MET: 0 on 2,340 looks of six hunts (Ant Tunnel IV, Line 1, The Murky Swamp II). Five of them began 0-8 minutes after a feeding of ONE food, the sixth (`20261228_235429_card`) 62 minutes by the clock after three: how much of that was play is not known |
 | The mobs' tracks the same as without the cat | **ACCEPTED as measured** (the user, 2026-12-29, passed on by the session "Cat feeding utility plan"): not literally the same, no mob lost; no change to the fit for it. See below |
@@ -4316,6 +4316,11 @@ most). The next food's key goes down only after the last one's fall was seen, 0.
 
 **The wait for a lull has an end** (the user's answer, the same way; tests first, seen failing): each food needs a lull, so on a crowded map the pet could go unfed. From a moment drawn from `Utility.pet_wait_s` (150-210 s after the sad
 look) on, the foods still owed are given without one, their gaps as they are, and one line says so; with our tag not read still nothing is pressed.
+
+**Pull request 5 merged in** (2026-12-29: `utility-build` into `pet-feed`, d5463081, no conflict; the four files both sides changed read by eye). The review's repairs start the brain afresh after a late look and after the guard let go
+of the keys too, and that showed a flaw of this goal: a food whose key was down and whose count had not fallen yet was forgotten, so a restart after the third gave a fourth. Fixed (a2d50bbc), tests first, seen failing: its fall now
+has its full 1.5 s before the next press; the food's key comes up with the rest. A second one: a food eaten while `[pet]` was out of the character's file counted for the next feeding. The tests of these areas and of the four files:
+green, but for the 0.6 ms limit (0.611, four parts running) and the registry's 0.02 s one (0.0202 in the same run; alone three times passed).
 
 **Before the worktree is deleted** two junctions are taken away first, `assets\scene` and `assets\look`: deleting through them empties the main folder's.
 
