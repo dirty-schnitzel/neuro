@@ -2016,6 +2016,10 @@ class Combat(Goal):
             self.events += waits
             self.stats["waits under a rope's top"] += len(waits)
             waits.clear()
+        if self.where is not None and self.where.ways.told:
+            self.lines += self.where.ways.told
+            self.stats["take-offs refused again and again"] += len(self.where.ways.told)
+            self.where.ways.told.clear()
         if self.way is None or s.now < s.free_at - (self.cfg.walk_on_s if self.cfg.walk_on else 0.0):
             return
         self.walk = 0                           # the walk key is the way's from here on

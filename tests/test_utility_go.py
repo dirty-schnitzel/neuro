@@ -809,3 +809,14 @@ def test_an_approach_to_a_mob_too_low_for_the_band_never_beats_a_place():
     r.t += 1.0
     r.tick(1, 60, [(1, 3, 1000)])
     assert asked == [-1, 1]
+
+
+def test_a_line_of_the_movers_about_refused_take_offs_is_in_the_log_once():
+    """(config `refused_reseat`; the mover's side: tests/test_utility_mover.py)"""
+    r = Rig()
+    r.tick(1, 100.0)
+    r.w.ways.told.append("go: jump 1>2 refused by its forecast")
+    r.tick(1, 100.0)
+    r.tick(1, 100.0)
+    assert [x for x in r.lines if "refused" in x] == ["go: jump 1>2 refused by its forecast"] and r.w.ways.told == []
+    assert r.c.stats["take-offs refused again and again"] == 1

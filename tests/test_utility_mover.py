@@ -1,6 +1,7 @@
 """brain/utility/mover.py (PLAN-movement V10, step MV-3): a way as legs on the Motor's gestures, in tests/mover_world.py - a fake clock, the body model as
 our body, a picture 67 ms old. Every link of the real maps: tools/nav/sim_links.py; the Combat goal's side: tests/test_utility_go.py; the climb to a
 height for a rest: tests/test_utility_rest.py."""
+import contextlib
 import dataclasses
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import pytest
 
 from mover_world import World
 from neuro.brain.utility.mover import TOL, Mover, Takes
+from neuro.config import Config
 from neuro.humanize import Humanizer
 from neuro.nav.body import AIR, ROPE, STAND
 from neuro.runtime.hunt_utility import Hands
@@ -775,3 +777,107 @@ def test_standing_at_a_ropes_top_no_up_key_is_pressed(to):
         out = next(t for t, m in w.modes if m == STAND)
         assert w.m.status == "done" and w.b.mode == STAND and len(w.downs("up")) == 1, (seed, w.log)
         assert to > 510 or w.now < out + 0.4, (seed, w.now, out)
+
+
+# ---- refused again and again (config `refused_reseat`), off a floor's end again (config `floor_end_held`): the hunts that paced, docs/plans/movement/clear-loop.md ----
+@contextlib.contextmanager
+def switched(w, **k):
+    """(the worlds share their links)"""
+    keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, **k)
+    try:
+        yield w
+    finally:
+        w.ways.cfg = keep
+        w.ways.told.clear()
+        w.ways.forget()
+
+
+def a_key_stuck(w, key="down"):
+    """The model holds a climb key down that is up: every jump is foretold as a drop."""
+    for b in w.model.follow.copies:
+        b.held[key] = w.now
+    return w
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("anew", [None, 0.7])
+def test_take_offs_refused_again_and_again_the_body_is_taken_from_the_picture_again(seed, anew):
+    """`anew`: Combat makes a new way to the same goal so often, s (its mob walks): the count goes on."""
+    def play(n):
+        w = World(G, seed=seed).put(1, 600).rest(0.5)
+        with switched(w, refused_reseat=n):
+            a_key_stuck(w).go(2, 780)
+            end = w.now + 12.0
+            while w.now < end and w.m.status == "run":
+                at = w.now
+                w.run(anew or 12.0)
+                if anew and w.m.status == "run" and w.m.fly is None and w.now > at + anew - 0.1:
+                    w.go(2, 780)
+            return w, list(w.ways.told)
+    w, told = play(0)
+    assert w.m.status == "run" and w.m.moves == [] and told == []                    # (the fault: to and fro for ever)
+    w, told = play(12)
+    assert w.m.status == "done" and w.b.node == 2 and w.now < 10.0
+    assert len(told) == 1 and "jump 1>2" in told[0] and "12" in told[0] and "on 1 at x" in told[0]
+
+
+def test_it_is_told_once_a_case_not_each_time_it_acts(monkeypatch):
+    """A cause the picture cannot mend: the net acts again after as many refused, and says so once; a take-off begun ends the case."""
+    good, no = Mover._good, [True]
+    monkeypatch.setattr(Mover, "_good", lambda self, k, e, key=None: not no[0] and good(self, k, e, key))
+    w = World(G, seed=1).put(1, 600).rest(0.5)
+    seats, forget = [], type(w.model).forget
+    monkeypatch.setattr(type(w.model), "forget", lambda self: (seats.append(w.now), forget(self)))
+    with switched(w, refused_reseat=12):
+        w.go(2, 780).run(15.0)
+        assert w.m.status == "run" and len(seats) >= 2 and len(w.ways.told) == 1
+        no[0] = False
+        w.run()
+        assert w.m.status == "done" and w.ways.refused == 0 and len(w.ways.told) == 1
+        w.go(1, 600).run()
+        no[0] = True
+        w.go(2, 780).run(15.0)
+        assert len(w.ways.told) == 2                                                # (another case)
+
+
+def test_a_pause_begins_the_count_anew():
+    w = World(G)
+    w.ways.refused, w.ways.refused_told = 7, True
+    w.ways.forget()
+    assert w.ways.refused == 0 and not w.ways.refused_told
+
+
+# a rope up through a platform whose end is 60 px from it, the next rope beyond that end: a leap comes down about 20 px from the end (the Swamp: rope -4 at x 1177, floor 37)
+END = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(3, 560, 300, 800, 300), fh(4, 300, 100, 545, 100), ropes=((620, 302, 575), (498, 102, 345))), edges=False)
+
+
+def the_circle(seed, held, secs=20.0):
+    w = World(END, seed=seed).put(1, 400).rest(0.3)
+    with switched(w, floor_end_held=held):
+        w.go(4, 400)
+        w.m._leaps = {-1: True}                                          # (out by a leap, not over the rope's top)
+        w.run(secs)
+        return w, set(w.ways.fell)
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_a_floors_end_walked_off_once_is_not_walked_off_again(seed):
+    w, _ = the_circle(seed, False)
+    assert w.m.status == "run" and went(w)[:6] == [("grab", 1, -1), ("leap", -1, 3)] * 3 and all(k["ok"] for k in w.moves)      # (no move of it failed: nothing counts it)
+    w, fell = the_circle(seed, True)
+    assert w.m.status == "done" and w.b.node == 4 and went(w).count(("leap", -1, 3)) == 2 and fell == {3}, (w.now, went(w))
+
+
+def test_the_first_time_goes_as_it_always_did_and_a_cast_forgets_it():
+    for seed in range(3):
+        (a, _), (b, _) = (the_circle(seed, held, 6.0) for held in (False, True))
+        n = next((i for i, (x, y) in enumerate(zip(a.sent, b.sent)) if x != y), min(len(a.sent), len(b.sent)))
+        assert a.sent[n - 1][0] > a.moves[1]["over"]                               # (the same keys to past the first leap's landing)
+    a.ways.fell.add(3)
+    a.ways.cast()
+    assert a.ways.fell == set()
+
+
+def test_the_nets_are_off():
+    u = Config().utility
+    assert (u.refused_reseat, u.floor_end_held, Config().body.climb_told) == (0, False, False)
