@@ -4296,7 +4296,7 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 - **Speed:** `bot speed` not moved; a look with the cat at most 1 ms dearer than one without; in a 10-minute hunt no late tick more than without it.
 - **Live on Beeperz, through the card:** a hunt begun with the cat under 30: seen, fed 3, the count down by 3, the cat's normal pose after it.
 
-### Step 5c, the build, 2026-12-29: BUILT, gate parts 1 and 2 done; the speed rows wait for a quiet PC, the live feeding for the user
+### Step 5c, the build, 2026-12-29: BUILT, gate parts 1 and 2 done; the speed measured; open: the live feeding with the late ticks, one row for the user
 Branch `pet-feed`, pushed. Not merged anywhere. Tool: `tools/perc/card/pet_look.py`; outputs `F:\dev\maple-corpus\work\utility-plan\pet\gate\`.
 
 **As built, where the text above left it open:** the look is `neuro/perception/pet.py`, one code for the host's and the card's fitter; it waits for our tag. Ours = its feet within 200 x 110 px of our tag (sad looks: 134 x 84 at
@@ -4307,15 +4307,17 @@ most). The next food's key goes down only after the last one's fall was seen, 0.
 |---|---|
 | Tests first, each seen failing | MET: they failed before the code; 12 deliberate breaks of the code, each caught |
 | The whole suite | MET but for one time limit: 3,299 of 3,303 passed at 538fda1d. 3 lacked the simulator's pictures: passed as they are once `assets/look` was in the worktree (2026-12-29), with every test file that names the pictures |
-| `..._with_combat_costs_under_its_line` (0.6 ms) | **OPEN, waits for the quiet PC**, the limit not raised; to be read in turn with `utility-build`'s own code (PLAN-movement read 0.593 on the Swamp without this goal). Before the merge, beside other programs: 0.583-0.605 ms on this code, 0.581-0.601 on 514b24b9, six runs each in turn |
+| `..._with_combat_costs_under_its_line` (0.6 ms) | MET, the limit not raised (quiet PC, P-cores, 2026-12-29, ten runs each in turn, the median of their p50): `utility-build` 0.567 ms, merged `pet-feed` 0.574, with a pet to feed 0.575; over 0.6 in 1 / 1 / 0 of 10: the test stays near its line on both codes |
 | `20261229_174959_card`: 30 s at most without a sad look | MET: 28 s; sad on 84 of 288 looks; by eye the sheet shows the sad cat on them, on a few mostly behind grass |
 | A cat fed less than 35 minutes before: 0 sad looks | MET: 0 on 2,340 looks of six hunts (Ant Tunnel IV, Line 1, The Murky Swamp II). Five of them began 0-8 minutes after a feeding of ONE food, the sixth (`20261228_235429_card`) 62 minutes by the clock after three: how much of that was play is not known |
-| The mobs' tracks the same as without the cat | **ACCEPTED as measured** (the user, 2026-12-29, passed on by the session "Cat feeding utility plan"): not literally the same, no mob lost; no change to the fit for it. See below |
+| The mobs' tracks the same as without the cat | **ACCEPTED as measured** (the user, 2026-12-29: "both answers confirmed"): not literally the same, no mob lost; no change to the fit for it. See below |
 | One sheet of all sightings | `gate\20261229_174959_card_sad.png` |
-| Speed: `bot speed`, a look with the cat, the late ticks of a 10-minute hunt | **OPEN, waits for the quiet PC** (after PLAN-movement's runs, on the user's word). The 15.2 ms read beside other tests does not count |
+| `bot speed` | MET, not moved: 65.8 fps (64.5-67.6) beside `utility-build`'s 66.7 (64.5-67.6), five runs each in turn |
+| A look with the cat at most 1 ms dearer | **For the user:** on average +0.40 ms (The Murky Swamp II) and +0.51 (Ant Tunnel IV), p50 0.36 / 0.53, p90 1.1 / 1.1, p99 2.9 / 2.5, paired on the same 740 frames each; more than 1 ms dearer on 12 / 13 % of the looks (with no cat in either fit: 1 %) |
+| The late ticks of a 10-minute hunt | open: with the live feeding |
 | Live on Beeperz | open: when the user says the game is free, the pet under fullness 30 |
 
-**The wait for a lull has an end** (the user's answer, the same way; tests first, seen failing): each food needs a lull, so on a crowded map the pet could go unfed. From a moment drawn from `Utility.pet_wait_s` (150-210 s after the sad
+**The wait for a lull has an end** (the user, 2026-12-29: "both answers confirmed"; tests first, seen failing): each food needs a lull, so on a crowded map the pet could go unfed. From a moment drawn from `Utility.pet_wait_s` (150-210 s after the sad
 look) on, the foods still owed are given without one, their gaps as they are, and one line says so; with our tag not read still nothing is pressed.
 
 **Pull request 5 merged in** (2026-12-29: `utility-build` into `pet-feed`, d5463081, no conflict; the four files both sides changed read by eye). The review's repairs start the brain afresh after a late look and after the guard let go
