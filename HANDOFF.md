@@ -5,8 +5,8 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-26): PLAN-movement's MV-3 is closed, MV-4 can start; PLAN-simulator is approved and its step 1 is running
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-movement MV-1 to MV-5 in place of PLAN-utility step 3 (its step 5, Rest, is in `movement-build`, its live minutes done) -> the live 2b-2, 2c -> 6, 7 -> 4 (Loot);** beside it the dashboard and PLAN-simulator. `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+## START HERE (2026-12-29): PLAN-movement is DONE and merged into `utility-build`, as are the simulator's and the dashboard's code; PLAN-utility's steps 5b (Safety & exit) and 5c (the pet's food) are being finished
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-utility's 5b and 5c -> the live 2b-2, 2c -> 6, 7 -> 4 (Loot);** beside it the dashboard, and refining the bot without a plan (`docs/refinement.md` on `utility-build`). `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -21,15 +21,15 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first, no simulator engine now (the model: `docs/state_model.md`; the discussion
 that led to it: HISTORY.md, the block of 2026-11-24).
 
-### The plans now (by `/director` from the status blocks, 2026-12-26 11:46)
+### The plans now (by `/director` from the status blocks, 2026-12-29 22:56)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | **DONE 2026-12-21** (D-1 to D-6; reports in `docs/plans/damage/`). Its findings go to PLAN-utility's 2b-2 | Nothing | 12-21 |
-| 4a | **PLAN-movement** (`movement-build`) | MV-1 to MV-3 closed. **MV-4 (holding the ground, the idle moves) waits to start;** then MV-5 | Footage now: Neuralz roaming, no looting, 15 min; the blind test a day later; MV-4's simulator row; the clips' giveaways | 12-26 11:55 |
-| 4a | **PLAN-utility** (`utility-build`) | Step 5 (Rest) built, merged into `movement-build`, its live minutes done: **its manager closes it.** After MV-5: 2b-2, 2c, 6, 7, 4 | Five small questions, none blocking (the block) | 12-25 10:06 |
+| 4a | **PLAN-movement** (`utility-build`) | **DONE 2026-12-29:** the final test met, the review repaired, merged by pull request 5. Refining goes on in `docs/refinement.md` | Nothing | 12-29 21:56 |
+| 4a | **PLAN-utility** (`utility-build`) | Steps 3 and 5 done. **5b (Safety & exit) being built in `safety-exit`; 5c (the pet's food) built on `pet-feed`.** Then 2b-2, 2c, 6, 7, 4 | 5c's speed row and live feeding; 2b-2 / 2c as refinement?; three one-floor rows; six small decisions; the Rudolph | 12-29 22:56 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | **Step 5's card half built, G5.5 met** (31b0c3d; the block, older, says not started). Left: G5.4 live, the merge into `movement-build`; then 7, 8, 9 | G5.4's 5 live minutes; pause or end when the window is lost; a hung bot | 12-24 23:50 |
-| 4f | **PLAN-simulator** (`sim-build`) | APPROVED 2026-12-26. **Step 1 (the world) running;** steps 1 to 10 run unattended. Step 11 (the replacement) waits for MV-5 | One sitting of about 45 min after step 10 | 12-26 10:20 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | Step 5's card half done, its code in `utility-build`. **Step 12 (the channel's faults, PC View before the bot) waits to start;** then 7, 8, 9 | Start step 12, then G12.4; pause or end when the window is lost; a hung bot | 12-28 20:40 |
+| 4f | **PLAN-simulator** (`sim-build`) | **Every step done,** all its code in `utility-build` (the block, older, says pull request 4 is open). Left: `neuro sim exam whole` once, then the close | The merge into `dev`; the simulator for maps with other players | 12-28 21:20 |
 | 4e | **PLAN-card-hunt** (`card-hunt-build`) | **DONE 2026-12-24**, every step filed (`docs/plans/card-hunt/`); its code is in `utility-build` (69a5eeb) | Nothing | 12-24 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
 
