@@ -73,7 +73,7 @@ class Rig:
                  "place": "stand" if rope is None else "rope", "node": node, "from_node": floor, "vx": 0.0, "vy": 0.0, "hp": [hp, 510], "mp": [400, 414],
                  "exp": exp, "slots": {i.key: {"kind": "item", "id": 1, "amount": pots} for i in self.b.look.profile.items}, **us}
             ms = [a_mob(i, x=float(mx), node=f, kind=KIND, y=float(GROUND if f == 1 else UP)) for i, f, mx in mobs]
-            ks = [{"t": self.t - 0.01, "key": k, "down": True} for k in keys]
+            ks = [k if isinstance(k, dict) else {"t": self.t - 0.01, "key": k, "down": True} for k in keys]
             self.acts, self.stop = self.b.step(self.t, u, ms, ks, [], until, self.expect, ALL)
             self.keys += [(round(self.t, 2), a) for a in self.acts]
             self.log += self.b.events() + self.b.lines()
@@ -477,6 +477,31 @@ def test_a_pause_counts_nowhere():
     w.b.reset()
     w.tick(dt=300.0)
     assert w.r.state == "way" and w.asked[-1] is not way and w.asked[-1].pos == way.pos      # its keys are up: asked again
+
+
+@pytest.mark.parametrize("told", [False, True])
+def test_an_attack_key_down_at_a_pause_is_not_believed_held_after_it(told):
+    """Every key comes up on looks with no brain step (the user's keyboard, a lost camera), or is `told` after the pause with its own, earlier time (the lost
+    focus). Believed down still, the key threw at every swing's end: casts nobody made, none with an MP step - "out of stars", the hunt stopped."""
+    r = Rig().tick(n=5)
+    f = r.b.situation.f
+    assert f.holds
+    r.tick(keys=[f.attack_key])
+    assert len(r.b.situation.casts) == 1
+    up = {"t": r.t + 0.03, "key": f.attack_key, "down": False}
+    r.b.reset()
+    casts = []
+    for k in range(60):
+        r.tick(dt=0.05 if k else 5.0, keys=[up] if told and not k else ())
+        casts += r.b.situation.casts
+        assert r.stop is None, (r.stop, casts)
+    assert casts == [] and not r.b.situation.held
+    r.tick(keys=[f.attack_key])                                         # the next press is a cast like any other
+    assert len(r.b.situation.casts) == 1
+    r.b.reset()                                                         # a look or two without the camera: the swing goes on, and a key-down in it throws nothing
+    r.tick(n=2)
+    r.tick(keys=[f.attack_key])
+    assert r.b.situation.casts == () and r.b.situation.held == {f.attack_key}
 
 
 # ---- never ------------------------------------------------------------------------------------------------------------------------------

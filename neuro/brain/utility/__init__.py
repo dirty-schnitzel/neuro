@@ -87,7 +87,8 @@ class Utility:
             self.rest.set_profile(profile)
 
     def reset(self) -> None:
-        """After a pause (the focus lost, the scene camera found again): nothing is waited for."""
+        """After a pause (the focus lost, the user's keyboard, the scene camera found again): nothing is waited for, and no key of ours is down - the Motor let
+        go of them all on looks with no step of ours."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
         for g in (self.combat, self.buff, self.rest):
@@ -95,6 +96,7 @@ class Utility:
                 g.reset()
         if self.combat is not None and self.combat.where is not None:
             self.combat.where.model.reset()
+        self.look.body.reset()
         self.t = None
 
     def lines(self) -> list:

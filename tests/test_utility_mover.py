@@ -443,6 +443,27 @@ def test_our_tag_lost_for_good_on_a_rope_it_climbs_out():
     assert w.b.node == 3 and w.b.mode == STAND
 
 
+@pytest.mark.parametrize("told", [False, True])
+def test_a_walk_key_down_at_a_pause_is_up_for_the_model_after_it(told):
+    """The Motor lets go of every key and the brain is not stepped: its key-ups are lost, or `told` after the pause with their own, earlier times. With the key down in
+    its log the model walked off from us while we stood, flagged a lost key, was seated on us and walked off again, on and on."""
+    w = World(G).put(1, 200).rest(0.3).go(1, 950)
+    while w.b.x < 600:
+        w.look()
+    assert "right" in w.model.log.at(w.now)
+    w.motor.release_all()
+    if not told:
+        w.motor.tick(None)
+    w.advance(w.now + 3.0)
+    w.n = int(w.now * w.fps) + 1
+    w.model.reset()
+    assert w.model.log.at(w.now) == {}
+    w.rest(1.0)
+    assert w.b.vx == 0 and w.model.said == 0 and abs(w.model.follow.where().x - w.b.x) <= 3.0
+    w.go(1, 950).run()                                                  # the same key again: down for the model too
+    assert w.m.status == "done" and abs(w.b.x - 950) <= 15 and w.model.said == 0
+
+
 # a rope whose foot hangs 4 px over the floor: up takes it standing, and the tracker calls us standing for the first px of the climb and the last
 FOOT = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(3, 300, 400, 800, 400), ropes=((500, 400, 596),)), edges=False)
 
