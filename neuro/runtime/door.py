@@ -6,7 +6,7 @@ the Motor's gestures (`motor.play`, PLAN-motor E4; the Motor is built with the H
 Utility.hands - the profile's roles and the facts registry, as `motor-check` builds it):
     Tap(role, n, urgent)      -> play(Tap(role)): a potion beside the body - in a flight at its own place, urgent at once
     Play(what, side, ...)     -> play(JumpShot / BackShot / GroundShot / HeldShot / Jump / Turn), anchor ("free", None)
-                                 for a run, ("answer", ...) with `answers` (its moment was seen coming), ("change", ...) with `changes` (at the end of our own walk); a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
+                                 for a run, ("answer", ...) with `answers` (its moment was seen coming), ("change", ...) with `change` (at the end of our own walk); a jump-shot's spans (`off`, `lead`) and a jump's (`lead`) go with it
     TakeBack(play)            -> cancel(its handle), while none of its keys has gone out
     Cast(role, gap)           -> play(BuffCast(role)): a buff's own key; the taps left at its HUD step are dropped (`see`)
     Walk(side)                -> hold({the side's walk key}) or hold(nothing)
@@ -145,7 +145,7 @@ class Door:
                           else G.BackShot(side, a.off) if a.what == "back_shot"
                           else G.Jump(side, a.moving, lead=a.lead) if a.what == "jump"
                           else G.GroundShot(side) if a.what == "ground_shot" else G.HeldShot(side, a.casts, False))
-                a.handle = m.play(intent, ("change", a.ref + m.t0 - m._lag, a.changes, a.answers) if a.changes else ("answer", None if a.ref is None else a.ref + m.t0, a.answers) if a.answers else
+                a.handle = m.play(intent, ("change", a.ref + m.t0 - m._lag, *a.change) if a.change else ("answer", None if a.ref is None else a.ref + m.t0, a.answers) if a.answers else
                                   ("free", None) if a.anchor == "free" else None)
                 self.last_play = a
                 if a.handle.refused:

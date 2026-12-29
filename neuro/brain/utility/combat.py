@@ -200,15 +200,16 @@ a tick or two).
 WHAT WE SEE COMING (PLAN-movement MV-4f; `answers` in the style: the user's own, 0.02-0.6 s from the moment to the attack
 key). A shot whose moment is known before it comes is timed from that moment by one of the user's own answers (the Motor's
 anchor "answer": none of its keys before the moment, an answer too fast for the gesture or for what we have seen drawn again),
-not by the reaction a surprise gets; a step's end by one of their own changes of key (the anchor "change"):
+not by the reaction a surprise gets; a step's end by one whole moment of theirs (the anchor "change"):
   A TURN IN THE SWING (config `answer_turn`)   a shot that must turn, chosen before the body is free, is handed over then; the
       moment is the body's free one, and its turn tap walks us whole from there on (the forecasts: `cap`). A backward shot turns
       in the air: as ever
   THE END OF A STEP (config `foresee_end`; `_foresee`; the clearing loop's round 2)   the step away is our own walk: when it will have made the drawn px is known from our place, our speed and the
-      push of the walk key (the Situation's `reach`), never past `step_max_px` or the floor's end. From `lead_s` before that end the shots are the ones on offer FROM THERE (the look as if
-      decided then, `Situation.change`), and the one chosen is handed over at once (the anchor "step_end"): the walk key comes up at that end and the shot's own goes down one of the user's own changes of key
-      later (the style's `changes`: mostly before it is up), no stand between them, the attack key no sooner than one of theirs from there; a moving one's hop is foretold with our walk slid out first (`_go_off`). None on offer from there: the walk goes
-      on and its end is the next one that can still be told. ONLY what we could see coming: a target already known when the step began, a shot that turns by its own walk key, no hit since
+      push of the walk key (the Situation's `reach`), never past `step_max_px` or the floor's end. What follows is done as in ONE MOMENT OF THE USER'S OWN (the style's `changes`, their steps walked to the
+      end on the ground; drawn when the step begins, `_moment`): the walk key comes up at that end, the shot's own goes down so long after it - mostly before it is up, no stand between them -, the
+      attack key so long after it, and the shot's walk key is a tap as long as theirs (a moving shot keeps it down); where theirs was slow, it is their tap and their short stand. From `lead_s` before
+      that end the shots are the ones on offer FROM THERE BY THAT MOMENT (the look as if decided then, `Situation.change`; a moving hop with our walk slid out first, `_go_off`), and the one chosen is
+      handed over at once (the anchor "step_end"). None on offer from there: another moment is drawn for the next look, and the walk goes on to the next end that can still be told. ONLY what we could see coming: a target already known when the step began, a shot that turns by its own walk key, no hit since
       the step began, the facing not doubted. Everything else is chosen at the end, as a surprise, with its reaction (a choice that keeps the walk key: again among such). Taken back, the step goes on.
       And A STEP IS OVER when no mob that will outlive our stars in flight has its body within `step_near_px` of the way it has walked (`_beside`), a walk after a crossing too: then everything is
       chosen, as a surprise. The end of an approach is not foretold: its walk key goes toward the mob, there is no change of keys in it, and where it ends is the mob's walk as much as ours
@@ -314,6 +315,7 @@ from typing import NamedTuple
 import numpy as np
 
 from ...motor.gestures import MIN_GAP
+from ...motor.library import MIN_SD
 from . import value
 from .situation import OUT, band_depths, walk_on
 from .idle import Idle
@@ -331,6 +333,7 @@ TAPS = 7                        # of the hands' turn taps, and of their moving j
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
 AT_FLOOR_PX = 10.0              # in the air this near a floor's line: at it
 EPS = 1e-6
+JUMP_AFTER = 0.005              # s: at a step's end the jump key comes this long after the keys' change at the least
 UP_S = 0.05                     # the recorded steps' px are read this long after their key-up
 FLIGHT = (0.58, 0.0013)         # the hit pose: its share of the swing, s a px (config Events.flight has the weapon's)
 
@@ -473,7 +476,7 @@ class Combat(Goal):
         """`style`: the brain's (style.py, its `combat` part); `cfg`: config.Config; `hands`: the Motor's style
         library (the player's gaps), or None."""
         self.style, self.st, self.cfg, self.hz, self.registry, self.hands = style, style.combat, cfg.utility, hz, registry, hands
-        self.events_cfg, self.turn_step_s = cfg.events, cfg.motor.turn_step_s
+        self.events_cfg = cfg.events
         self.likeness = style.likeness if likeness is None else likeness
         self.set_profile(profile)
         self.last: Play | None = None           # the last body gesture asked for
@@ -564,6 +567,21 @@ class Combat(Goal):
     def steps_told(self) -> bool:
         """Is a step's end foretold (WHAT WE SEE COMING, THE END OF A STEP): with the switch on and a style that holds the player's changes of key?"""
         return self.cfg.foresee_end and bool(self.st.get("changes"))
+
+    def _moment(self) -> tuple:
+        """One recorded moment of the player's at a step's end, whole: (the walk key toward the mob after the other one is up, the attack key after that, how long that walk key is a tap), s, each moved off
+        the recordings' grid by the library's own least, inside their range. One whose key was kept down lends a tap from another (for a shot that does not go on)."""
+        v = self.st["changes"]["step"]
+        if self.hz.jitter <= 0:
+            change, whole, hold = v[len(v) // 2]
+            return change, whole, hold or next(q[2] for q in v if q[2])
+        r = self.hz.rng
+        (change, whole, hold), taps = v[r.randrange(len(v))], [q[2] for q in v if q[2]]
+
+        def near(x, w):                         # (mirrored back inside: none piles up at an end)
+            x, lo, hi = x + r.gauss(0.0, MIN_SD), min(w), max(w)
+            return 2 * lo - x if x < lo else 2 * hi - x if x > hi else x
+        return near(change, [q[0] for q in v]), near(whole, [q[1] for q in v]), near(hold or taps[r.randrange(len(taps))], taps)
 
     def _draw_step(self) -> float:
         px = self.st["step_px"]
@@ -782,6 +800,15 @@ class Combat(Goal):
             g = self._gaps[key] = hand_gaps(self.hands, f.swing_s, self.st)
         return g
 
+    def _hand(self, s) -> dict:
+        """`gaps`; for a look at a step's foretold end (`Situation.change`) with the times of the moment drawn: from that end to the jump or attack key, and the walk key's lead before it."""
+        g = self.gaps(s.f)
+        if s.change is None:
+            return g
+        change, whole, _ = s.change
+        off = max(0.0, min(g["off"], whole - JUMP_AFTER, whole - change - JUMP_AFTER))
+        return {**g, "off": off, "stand": whole - off, "move": whole - off, "ground": whole, "lead": whole - change - off}
+
     def ahead(self, f) -> tuple:
         """(the chord's offset, the body's free moment -> the next cast's key-down), s: the player's, at our tier."""
         g = self.gaps(f)
@@ -817,10 +844,13 @@ class Combat(Goal):
     def tap(self, s, near) -> Tap | None:
         """THE TURN TAP FITTED TO THE MOBS `near` (`_survivors`; the module's text); None: we face no side, or the hands
         hold none."""
-        f, g = s.f, self.gaps(s.f)
+        f, g = s.f, self._hand(s)
         taps, v = g["turn"]["jump"], f.walk_speed or 0.0
         if not s.turn or not taps or not v:
             return None
+        if s.change is not None:                            # (THE END OF A STEP: the player's own tap, of the moment drawn)
+            px, v0 = hop_of(self._slide(s, s.turn, g), g["lead"], max(s.change[2] - g["lead"], MIN_GAP - g["lead"]), f)
+            return Tap(None, s.x_cast + s.turn * px, v0, s.x_cast + s.turn * (px + v0 * (f.air_s or 0.0)))
         cap = g["stand"] if s.now < s.free_at and not self.turns_timed else INF     # handed over before the body is free: no push before that
         # our speed toward the side at the tap's down: a walk key AWAY from it that is down is let go first, and the tap
         # goes down the hands' reaction later - the walk drag slows the slide until then (the user's own turn, the key
@@ -828,17 +858,15 @@ class Combat(Goal):
         # the landing
         slide = 0.0
         if s.walk == -s.turn and s.place == "stand" and s.now >= s.free_at:
-            react = max(0.0, g["react"] - s.period / 2 if s.change is None else s.change)
+            react = max(0.0, g["react"] - s.period / 2)
             slide = min(0.0, SLIDE * round((max(-v, s.vx * s.turn) + (f.drag or 0.0) * react) / SLIDE))
-        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), slide, s.change is not None)
+        key = (id(taps), v, f.walk_force, f.drag, f.air_s, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), slide)
         sorts = self._taps.get(key)                         # [(its picks, its ups)], the larger sort first
         if sorts is None:
             rows, kick = ([], []), f.kick_s or 0.0
             for lead, up in taps:
                 played = max(up, MIN_GAP - lead)            # (as the gesture plays it)
                 held = played > kick
-                if s.change is not None and lead < self.turn_step_s:
-                    continue                                # (the jump key before the old walk key is up: we should hop on)
                 if self.cfg.turn_sorts and held and up <= kick:
                     continue                                # (its recorded up names the other sort)
                 px, v0 = hop_of(slide, lead, played, f, cap)
@@ -852,8 +880,6 @@ class Combat(Goal):
                     sorts.append(([v[round(k * (len(v) - 1) / max(n - 1, 1))] for k in range(n)], (min(ups), kick) if low else (kick, max(ups)), len(v)))
             sorts.sort(key=lambda q: -q[2])
             self._taps[key] = sorts
-        if not sorts:
-            return None
         land, pad = (self._ends(s, g)["stand"], self._pad) if near else (0.0, 0.0)
         hits = [[self._touching(near, s.x_cast + s.turn * r[3], (), land, pad) if near else 0 for r in picks] for picks, *_ in sorts]
         k = min(range(len(sorts)), key=lambda k: min(hits[k]))
@@ -875,7 +901,7 @@ class Combat(Goal):
         down the hands' reaction later - the walk drag slows us until then; else from rest."""
         if s.walk != -side or s.place != "stand" or s.now < s.free_at:
             return 0.0
-        react = max(0.0, g["react"] - s.period / 2 if s.change is None else s.change)
+        react = max(0.0, g["react"] - s.period / 2 if s.change is None else s.change[0])
         return min(0.0, SLIDE * round((max(-(s.f.walk_speed or 0.0), s.vx * side) + (s.f.drag or 0.0) * react) / SLIDE))
 
     def _go_off(self, s, side: int, g: dict) -> tuple | None:
@@ -885,7 +911,7 @@ class Combat(Goal):
             return None
         cap = g["stand"] if s.now < s.free_at and not (self.turns_timed and side == s.turn) else INF
         key = ("go", g["lead"], f.walk_speed, f.walk_force, f.drag, f.walk_start_s, f.kick_s, f.jump_kick, round(cap, 3), self._slide(s, side, g))
-        got = self._taps.get(key)
+        got = self._taps.get(key) if s.change is None else hop_of(key[-1], g["lead"], INF, f, cap)
         if got is None:
             got = self._taps[key] = hop_of(key[-1], g["lead"], INF, f, cap)
         return s.x_cast + side * got[0], got[1]
@@ -920,7 +946,7 @@ class Combat(Goal):
             for side in (-1, 1):
                 walk = int(s.walk == (-side if shot.back else side)) if shot.back or shot.moving else 0
                 if shot.moving:
-                    off = self._go_off(s, side, self.gaps(f))
+                    off = self._go_off(s, side, self._hand(s))
                     x0, v0 = (s.x_off.get(side, s.x_cast) + side * v * on, side * v) if off is None else (off[0] + side * off[1] * on, side * off[1])
                 elif shot.back:
                     x0, v0 = s.x_cast + side * max(0.0, (s.x - s.x_cast) * side), -side * v
@@ -946,6 +972,9 @@ class Combat(Goal):
         depth = band_depths(f.band, d + lo, d + hi, dy + top[:, None], dy)
         depth[d < 0] = OUT                      # THE NEAR END: its centre behind us where the key is taken
         depth[np.broadcast_to(np.arange(q.shape[1]) >= n[:, None, None], depth.shape)] = OUT
+        if s.change is not None:                # (a chord whose jump key would come before our walk's end or its own walk key: not at this moment)
+            late = q > min(s.change[1], s.change[1] - s.change[0]) - JUMP_AFTER
+            depth[np.broadcast_to((late & np.array([r[1] == s.turn and not r[0].back for r in rows])[:, None])[:, None, :], depth.shape)] = OUT
         if s.lip_line is not None:              # THE LIP (situation.py): a later key lifts the hand over the edge
             depth[s.lip(near[None, :, None], x[:, None, :], (s.floor_y - rise[pool])[:, None, :], depth >= 0)] = OUT
         least = np.maximum(n * c.off_share, 1)[:, None] - 1e-6
@@ -1059,7 +1088,7 @@ class Combat(Goal):
         if not self._near(s).any():             # (nobody near enough for any shot: the usual look on empty marks)
             return []
         R, hop, rho = f.reach, f.hop_px or 0.0, s.rho
-        g = self.gaps(f)
+        g = self._hand(s)
         mov = "m" if s.moving else "s"
         x = s.x_cast
         flying = self._flying()
@@ -1391,14 +1420,18 @@ class Combat(Goal):
         if not self.steps_told or not self.live or w["x0"] is None or not s.seen or s.x is None or s.floor_y is None:
             return None
         w["over"] = f.level is not None and not self._beside(s, w)
-        if w["plain"] is None and (self.hurt_t > w["t"] or s.place == "rope" or s.place == "air" and s.t >= s.air_until):
+        # (thrown: in the air after we have stood; a landing of our own that is told a look or two late is none)
+        w["stood"] = w["stood"] or s.place == "stand"
+        if w["plain"] is None and (self.hurt_t > w["t"] or s.place == "rope" or s.place == "air" and w["stood"]):
             w["plain"] = "a hit"
-        if w["over"] or w["plain"] or not s.walk == w["side"] == self.walk == s.facing or s.going is None:
+        if w["over"] or w["plain"] or s.place == "air" and s.t >= s.air_until or not s.walk == w["side"] == self.walk == s.facing or s.going is None:
             return None
-        side, k, v, changes = w["side"], f.at_key(s.period), f.walk_speed, self.st["changes"]["step"]
+        w["moment"] = w.pop("next", w["moment"])
+        side, k, v = w["side"], f.at_key(s.period), f.walk_speed
+        change, whole, hold = w["moment"]
         slid = min(max(UP_S - k, 0.0), v / f.drag) if f.drag else 0.0
         slid = v * slid - (f.drag or 0.0) * slid * slid / 2     # (as `_step_over` reads the recorded steps' px)
-        soon = s.now + s.period - changes[0]                    # (the soonest end that every one of the changes still fits)
+        soon = s.now + s.period - min(change, 0.0)              # (the soonest end that moment can still be made at)
         most = w["x0"] + side * (c.step_max_px - slid)
         edge = s.floor_hi if side > 0 else s.floor_lo
         if edge is not None:
@@ -1406,32 +1439,23 @@ class Combat(Goal):
         at = min(max(s.reach(w["x0"] + side * (w["px"] - slid)) - k, soon), s.reach(most) - k)
         if not soon - EPS <= at <= s.now + c.lead_s:
             return None
-        x, fast = s.on(at + k)
+        x, fast = s.on(at + min(change, 0.0) + k)               # (both keys down push nowhere)
+        x += side * _slid(fast, max(change, 0.0), f.drag or 0.0)[0]
         e = copy.copy(s)
-        e.late, e.x, e.x_cast, e.vx, e.place, e.change = at - s.t, x, x, side * fast, "stand", changes[len(changes) // 2]
+        e.late, e.x, e.x_cast, e.vx, e.place, e.change = at - s.t, x, x, side * fast, "stand", w["moment"]
         e.y = e.floor_y = float(s.surface([x])[0])
-        g = self.gaps(f)
+        g = self._hand(e)
         after = {side: g["react"], -side: g["lead"]}            # (the walk's own side: its shots are not timed from here)
         e.x_off = {sd: x + sd * v * (after[sd] + (f.takeoff_lag_s or 0.0)) for sd in (-1, 1)}
-        e.x_turn = x + e.turn * self._turn_px(g["turn"]["ground"], self._slide(e, e.turn, g), f)
+        lead, v0 = whole - change, self._slide(e, e.turn, g)    # a shot from the ground: the tap, then what is left of its walk, until the attack key
+        on = min(lead, max(hold, MIN_GAP))
+        begin = min(on, f.walk_start_s or 0.0)
+        a, v0 = _slid(v0, begin, f.drag or 0.0)
+        b, v0 = _pushed(v0, on - begin, f.walk_force or 0.0, v)
+        e.x_turn = x + e.turn * (a + b + _slid(v0, lead - on, f.drag or 0.0)[0])
         if len(e.mob_id) and f.band is not None:
             e.set_boxes()
         return at, e
-
-    def _turn_px(self, taps, v0: float, f) -> float:
-        """How far a turning ground shot's own turn tap carries us toward its side by its attack key, px, from the speed v0 toward it (< 0: walking away): the median of the hands'."""
-        key = ("ground", id(taps), v0, f.walk_speed, f.walk_force, f.drag, f.walk_start_s)
-        got = self._taps.get(key)
-        if got is None:
-            v = []
-            for lead, up in taps:
-                on = max(0.0, lead + min(max(up, MIN_GAP - lead), 0.0))         # (down for so long before the attack key)
-                begin = min(on, f.walk_start_s or 0.0)
-                a, v1 = _slid(v0, begin, f.drag or 0.0)
-                b, v1 = _pushed(v1, on - begin, f.walk_force or 0.0, f.walk_speed)
-                v.append(a + b + _slid(v1, max(0.0, lead - on), f.drag or 0.0)[0])
-            got = self._taps[key] = statistics.median(v) if v else 0.0
-        return got
 
     def _rolls(self, d: dict) -> bool:
         """Does this shot change the keys at a step's end: its own walk key, the other side's than the step's, goes down before its throw?"""
@@ -1447,7 +1471,12 @@ class Combat(Goal):
             return False
         shot = any(o.data["do"] == "shot" for o in self.opts)
         if self.fore is not None:
-            return shot
+            if any(o.data["do"] == "shot" and self._rolls(o.data) for o in self.opts):
+                return True
+            now = w["moment"]
+            if w.get("asked") != s.t:           # (no turning shot by that moment - a mob in the punch zone, out of the band, no time for the chord -: another one from the next look on ...
+                w["next"], w["asked"] = self._moment(), s.t
+            return shot and self.fore[0] < s.now + 2 * s.period - min(now[0], 0.0)              # ... while there is one before this end)
         if self.steps_told and w["plain"] is None and (s.place == "air" or s.walk != w["side"]):
             shot = False                        # (the walk has not begun: on the way to where we land no px of it are made)
         if w["x0"] is None:                     # a crossing: from its landing on
@@ -2192,21 +2221,20 @@ class Combat(Goal):
         self.last = Play(what, side, shot.moving, "free" if s.now < s.free_at else None, casts, self.name, off=d["off"],
                          lead=d["lead"], gap=d.get("gap"))
         if fore is not None:
-            own = self.st["changes"]
-            self.last.anchor, self.last.changes, self.last.answers, self.last.ref = "step_end", own["step"], own["whole"], fore[0]
+            self.last.anchor, self.last.change, self.last.ref = "step_end", fore[1].change, fore[0]
         elif early:
             self.last.anchor, self.last.answers = "turn", self.st["answers"]["turn"]
         elif self.cfg.answer_top and exit is not None and d["target"] in exit[1] and s.now >= s.free_at and self.st.get("answers"):
             self.last.anchor, self.last.answers, self.last.ref = "top", self.st["answers"]["top"], exit[0]
         self.kept = None
-        if self.last.answers is not None or what == "held_shot" and s.place == "air":
+        if self.last.answers is not None or fore is not None or what == "held_shot" and s.place == "air":
             self.last.watched = True
             self.kept = {"play": self.last, "t": s.t, "side": side, "target": d["target"], "data": d, "y": s.floor_y, "walk": self.walk,
                          "air": s.place == "air", "step": None}
             if fore is not None:                # (the step goes on if it is taken back)
                 self.kept.update(y=fore[1].floor_y, step=self.step, mobs=frozenset(s.mob_id.tolist()))
                 self.step, self.walk = None, 0  # (the walk key ends by the gesture's own change of keys)
-            self.stats[f"seen coming: {'a hold after the landing' if self.last.answers is None else self.last.anchor}"] += 1
+            self.stats[f"seen coming: {'a hold after the landing' if self.last.anchor in (None, 'free') else self.last.anchor}"] += 1
         self.drawn = (option.name, d["target"])
         self.hold_planned, self.hold_done = (casts, 0) if what == "held_shot" else (0, 0)
         acts.append(self.last)
@@ -2238,7 +2266,9 @@ class Combat(Goal):
         if self.walk != side:
             self.walk = side
             acts.append(Walk(side, self.name))
-        self.step = {"side": side, "x0": s.x_cast, "px": d["px"], "until": max(s.now, s.free_at) + walk_s, "t": s.t, "plain": None, "mobs": frozenset(s.mob_id.tolist())}
+        self.step = {"side": side, "x0": s.x_cast, "px": d["px"], "until": max(s.now, s.free_at) + walk_s, "t": s.t, "plain": None, "mobs": frozenset(s.mob_id.tolist()), "stood": s.place == "stand"}
+        if self.steps_told:
+            self.step["moment"] = self._moment()
         self.step_px, self.step_u = self._draw_step(), self._draw_u()
         self.stats["a step away"] += 1
 

@@ -93,7 +93,8 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              Combat's: which of the hands' taps depends on the mobs - `tap`, PLAN-damage D3.)
     going    (when it began or will begin, the speed it began with), the picture's clock: our walk while a walk key is down (`on`: where it has us later, `reach`: when it has us at x); None: none
     change   in a Situation MADE FOR THE FORETOLD END OF OUR OWN WALK (Combat's `_foresee`: this look, decided when that walk ends - `late` holds the time until
-             then, `x` = `x_cast` the place): how long after the old walk key is up the new one goes down, s (None: any other look)
+             then, `x` = `x_cast` the place where the new walk key goes down): the player's own moment it is foretold by, (that key after the old one is up, the attack key after that,
+             how long the new one is a tap), s (None: any other look)
     drift    the side a jump made now could travel to although it is "in place": a walk key that is DOWN as our keys
              were sent, or that the Motor has PLANNED and not yet let go (`expect.walking`: a turn tap handed over
              a tick ago) - -1 / +1, 0: none. The jump keeps the walk's direction at its take-off (PLAN-motor M3; 2b-1's
@@ -376,7 +377,7 @@ class Situation:
     x_off: dict = field(default_factory=dict)
     drift: int = 0
     going: tuple | None = None
-    change: float | None = None
+    change: tuple | None = None
     turn: int = 0
     x_turn: float | None = None
     box_turn: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})

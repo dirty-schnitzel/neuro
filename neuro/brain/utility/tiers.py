@@ -82,9 +82,9 @@ class Play:
     `gap`: the gap after the free moment (anchor "free") a moving jump-shot's draw must fit near the floor's end
     (PLAN-utility 2b-2, Combat's `_gap`); `answers`: SEEN COMING (PLAN-movement MV-4f) - timed by one of the player's own
     answers, s, from the moment the `anchor` names: "turn" = the body's free one, "top" = the exit at a rope's top, at `ref`
-    (the run's clock; None: the body's free moment); `changes`: our walk to the other side ends at `ref` (the anchor "step_end"), and the
-    shot's own walk key follows it by one of the player's own changes of key, s, its attack key no sooner than one of the
-    `answers` (Combat, THE END OF A STEP). The Door fills `handle` (the Motor's: refused / casts / done),
+    (the run's clock; None: the body's free moment); `change`: our walk to the other side ends at `ref` (the anchor "step_end"), and the
+    shot's own keys follow it as in one recorded moment of the player's, s: its walk key after so long, its attack key, for how
+    long that walk key is down (Combat, THE END OF A STEP). The Door fills `handle` (the Motor's: refused / casts / done),
     `key_until` (until when its attack key is planned down, the run's clock) and, that clock too, `first` and `act`
     (when its first key and its jump or attack key go down)."""
     what: str
@@ -99,7 +99,7 @@ class Play:
     lead: tuple | None = None
     gap: tuple | None = None
     answers: tuple | None = None
-    changes: tuple | None = None
+    change: tuple | None = None
     ref: float | None = None
     first: float | None = None
     act: float | None = None

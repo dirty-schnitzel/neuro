@@ -325,80 +325,47 @@ def test_with_no_answer_of_theirs_slow_enough_left_it_is_a_reaction():
 
 
 # ---------------------------------------------------------------------------------------------------- the end of our own walk (the clearing loop's round 2)
-CHANGES = sorted([-0.053, -0.045, -0.045] + [-0.037] * 9 + [-0.03] * 10 + [-0.022] * 14 + [-0.007] * 9 + [0.007] * 6 + [0.015, 0.016, 0.023, 0.023, 0.037, 0.038, 0.045, 0.053, 0.127, 0.149])
+MOMENTS = [(-0.023, 0.073, 0.105), (-0.045, 0.08, 0.12), (0.007, 0.09, 0.105), (-0.03, 0.12, 0.112), (0.127, 0.248, 0.067), (-0.022, 0.338, 0.143)]
 
 
-def ending(seed, moving=False, ahead=0.17, style=None, intent=None, answers=None):
-    """Our walk to the left, its end foretold `ahead` s before it comes, and a shot to the right handed over then. -> (the rig, its handle, the end, when it was handed over)"""
+def ending(seed, moment, intent, ahead=0.17, style=None):
+    """Our walk to the left, its end foretold `ahead` s before it comes, and a shot to the right handed over then, by one of the player's moments. -> (the rig, its handle, the end, when it was handed over)"""
     rig = Rig(facts=JJ2, humanize=True, seed=seed, style=style)
     rig.m.hold({"left"})
     rig.run(1.0)
-    return rig, rig.m.play(intent or G.JumpShot("right", moving=moving), ("change", 1.0 + ahead, CHANGES, answers)), 1.0 + ahead, 1.0
+    return rig, rig.m.play(intent, ("change", 1.0 + ahead, *moment)), 1.0 + ahead, 1.0
 
 
-def test_a_walks_end_seen_coming_rolls_over_into_the_shots_own_key_with_no_stand():
-    got = []
-    for seed in range(400):
-        rig, h, end, at = ending(seed, moving=bool(seed % 2))
-        assert rig.m.expect.facing(INF) == "right"
+def test_a_shot_at_our_walks_end_has_every_key_of_the_turn_as_in_the_players_moment():
+    """The old key up at the end, the shot's own down `change` after it, the attack key `whole` after it, its tap `hold` long: a slow moment is their tap and their short stand, never a walk back."""
+    for seed in range(40):
+        for change, whole, hold in MOMENTS:
+            for kind in (G.JumpShot("right", off=(0.0, min(whole, whole - change) - 0.005)), G.JumpShot("right", moving=True, off=(0.0, min(whole, whole - change) - 0.005)), G.GroundShot("right"), G.HeldShot("right")):
+                rig, h, end, at = ending(seed, (change, whole, hold), kind)
+                assert not h.refused and rig.m.expect.facing(INF) == "right" and close(h.gap, change)
+                rig.run(5.0)
+                up, turn = rig.ups("left")[0], rig.downs("right")[0]
+                assert close(up, end) and close(turn, end + change) and close(rig.downs("space")[0], end + whole) and close(h.casts[0], end + whole) and min(up, turn) > at
+                assert len(rig.downs("right")) == 1 and (rig.m.held() == {"right"} if kind.moving else close(rig.ups("right")[0] - turn, hold))
+                assert not rig.downs("shift") or rig.downs("shift")[0] > max(up, turn)      # (both walk keys are never down at the chord)
+
+
+def test_a_chord_that_does_not_fit_the_moment_is_drawn_again_and_with_none_nothing_is_pressed():
+    rig, h, end, at = ending(3, (-0.02, 0.04, 0.1), G.JumpShot("right"))        # (the made-up chords: 0.05-0.09 s; at 0.60 s of swing 0.03 at the least)
+    assert h.refused and "chord" in h.why and rig.m.want == {"left"}
+    offs = []
+    for seed in range(60):
+        rig, h, end, at = ending(seed, (-0.02, 0.07, 0.1), G.JumpShot("right"))
         rig.run(4.0)
-        up, turn, jump, shot = rig.ups("left")[0], rig.downs("right")[0], rig.downs("shift")[0], h.casts[0]
-        assert close(up, end) and close(turn - up, h.gap) and turn > at and jump > up                    # it comes up at its end, never both down at the chord
-        assert shot - max(up, turn) >= MotorCfg().turn_step_s - 1e-9                                     # ... and the throw goes the new way
-        assert rig.m.held() == ({"right"} if seed % 2 else set())
-        got.append(turn - up)
-    v = np.array(got)
-    assert CHANGES[0] - 1e-9 <= v.min() and v.max() <= CHANGES[-1] + 1e-9
-    u = np.array(CHANGES)                                                # NEVER FASTER THAN THE USER, in no part of the distribution: at no moment have more of ours been made than of
-    assert max(np.mean(v <= x) - np.mean(u <= x + 0.00375) for x in u) < 0.076       # theirs (their keys sit on a grid of 7.5 ms; one-sided, 1 % by chance)
-    assert np.percentile(v, 50) < 0.01 and len(set(np.round(v, 4))) > 200
-
-
-def test_from_the_walks_end_to_the_throw_it_is_no_quicker_than_the_users_own():
-    """A quicker instance is drawn again and the change of keys stays; the user's slow ones, who walked back first, are answered by the slowest there is, never by a wait."""
-    own = sorted(np.random.default_rng(2).choice([0.12, 0.15, 0.17, 0.18, 0.19, 0.2, 0.5], 60).tolist())
-    got = {a: [] for a in (None, tuple(own))}
-    for answers, v in got.items():
-        for seed in range(300):
-            rig, h, end, at = ending(seed, moving=bool(seed % 2), answers=answers)
-            rig.run(4.0)
-            up, turn = rig.ups("left")[0], rig.downs("right")[0]
-            assert close(up, end) and CHANGES[0] - 1e-9 <= turn - up <= CHANGES[-1] + 1e-9 and close(h.casts[0] - end, h.whole)
-            v.append((h.whole, turn - up))
-    free, held = (np.array(v) for v in got.values())
-    u = np.array(own)
-    ahead = lambda v: max(np.mean(v <= x) - np.mean(u <= x + 0.003) for x in u if x <= 0.2)          # (the share of ours made by a moment by which fewer of theirs were)
-    assert ahead(held[:, 0]) < 0.09 < 0.2 < ahead(free[:, 0]) and held[:, 0].max() <= free[:, 0].max() + 0.03
-    assert abs(np.median(held[:, 1]) - np.median(free[:, 1])) < 0.006    # no stand grows out of it
-
-
-def test_a_walks_end_told_too_late_for_the_change_drawn_is_drawn_again_and_no_key_comes_before_now():
-    for ahead in (0.03, 0.0, -0.1):
-        v = []
-        for seed in range(150):
-            rig, h, end, at = ending(seed, ahead=ahead)
-            rig.run(4.0)
-            up, turn = rig.ups("left")[0], rig.downs("right")[0]
-            assert min(up, turn) > at and CHANGES[0] - 1e-9 <= turn - up <= CHANGES[-1] + 1e-9
-            v.append(turn - at)
-        assert np.mean([x < 0.004 for x in v]) < 0.1                     # (none piles up at the soonest moment)
-
-
-def test_with_no_change_of_theirs_left_it_is_a_reaction_and_the_walk_ends_with_it():
-    rig = Rig(facts=JJ2, humanize=True, seed=3)
-    rig.m.hold({"left"})
-    rig.run(1.0)
-    st = make_style()
-    for i in st["gestures"]["jump_shot"]:
-        i.update(lead=-0.2, wup=0.1)                                     # (every tap after its chord: none turns us in time)
-    rig, h, end, at = ending(1, style=st)
-    rig.run(4.0)
-    assert min(rig.ups("left")[0], rig.downs("right")[0]) - at >= 0.02
+        if not h.refused:
+            assert rig.downs("shift")[0] > end and close(rig.downs("space")[0], end + 0.07)
+            offs.append(h.draw["off"])
+    assert len(offs) > 50 and len(set(offs)) > 40
 
 
 def test_a_shot_handed_over_for_a_walks_end_and_taken_back_leaves_the_walk_as_it_was():
     for moving in (False, True):
-        rig, h, end, at = ending(5, moving=moving)
+        rig, h, end, at = ending(5, MOMENTS[3], G.JumpShot("right", moving=moving))
         was = rig.m.expect.free_at
         rig.run(end - 0.1)
         assert not rig.m.begun(h) and was > end
