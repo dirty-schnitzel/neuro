@@ -4,9 +4,9 @@
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
 - **Updated:** 2026-12-29 19:24
-- **Now:** step 5c (the pet's food, by sight) starts, its prompt given to the user 2026-12-29; step 5b (the exit from the game on by default, only at the hunt's limit; small) waits to start. Step 3 = PLAN-movement (home `movement-build`): built, its MV-5 dropped by the user, in its final test and the review of pull request 5 (into `utility-build`)
+- **Now:** step 5c (the pet's food, by sight) starts, its prompt given 2026-12-29; 5b (the exit by default, only at the hunt's limit) waits to start. Step 3 = PLAN-movement (home `movement-build`): built, its MV-5 dropped by the user, in its final test and the review of pull request 5 (into `utility-build`)
 - **Running:** nobody
-- **Waiting on the user:** none blocks. 1. Start step 5b, and merge it into `utility-build` after pull request 5, like 5c (recommended)? 2. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 3. The Delinquent Rudolph: a tracker session, or its hits counted apart. 4. Two one-floor rows on the new engine, early jump keys (limit 0; 0.1-0.2 %) and waits beside a mob (limit 0.5 s; up to 4.0 s): new limits, or the brain mended
+- **Waiting on the user:** none blocks. 1. Start step 5b, and merge it into `utility-build` after pull request 5, like 5c (recommended)? 2. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 3. The Delinquent Rudolph: a tracker session, or its hits counted apart. 4. Two one-floor rows on the new engine, early jump keys and waits beside a mob: new limits, or the brain mended
 - **Blocked by:** 5b, 5c: nothing to build, their merge by pull request 5; the live 2b-2, 2c, 6, 7 and 4: pull request 5 merged
 - **Needs:** 5c: at its end a quiet PC (after PLAN-movement's timing), then the game, Beeperz with the pet under fullness 30, the user watching
 - **Next:** 5c (Opus, medium; worktree `pet-feed`) and 5b (Opus, medium; worktree `exit-default`), both off `movement-build`, prompts in "Session prompts"; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
