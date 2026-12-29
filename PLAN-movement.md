@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** movement - APPROVED 2026-12-23 (the user: "Plan approved")
 - **Home:** `movement-build` (`.claude/worktrees/movement-build`); `movement-plan` holds an older copy from here on
-- **Updated:** 2026-12-29 14:43
-- **Now:** MV-5 DROPPED by the user; the clearing loop DONE and MERGED here (the Swamp +5.0 % +-1.1 EXP, live 60,100 an hour in 8.9 minutes); "The final test" waits for the wrong-way shots' repair
-- **Running:** one agent in `clear-face`: shots thrown the wrong way now and then, repaired (561 -> 0 in 80 hunts), three faults of the repair being mended
-- **Waiting on the user:** nothing now; next: a short live look at `clear-face`'s bot, then their long hunt, the final test
+- **Updated:** 2026-12-29 15:08
+- **Now:** MV-5 DROPPED by the user; the clearing loop DONE and MERGED here (the Swamp +5.0 % +-1.1 EXP, live 60,100 an hour in 8.9 minutes); the wrong-way shots' repair READY for the user's short live look (`clear-face`, e9564b8f)
+- **Running:** nobody; the PC is kept free for the live look
+- **Waiting on the user:** a short live look at `clear-face`'s bot (from `.claude/worktrees/clear-face`), then their word to merge it; later their long hunt, the final test
 - **Blocked by:** nothing
 - **Needs:** a quiet PC for the manager's half of the final test; nothing beside a live hunt
 - **Next:** `clear-face` ready and in on the user's word; the manager's half of "The final test"; the user's long hunt; then `movement-build` into `utility-build` and the plan closes
