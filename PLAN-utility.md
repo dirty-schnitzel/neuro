@@ -4279,7 +4279,7 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 - **Not checked in Classic World** (v83 code; the same on https://meowdb.com/msclassic/formulas/pets): one food +30, at most 100; food given at 100 costs 1 closeness.
 
 **What is built:**
-1. **The profile:** `[pet] name = "Black Kitty"` picks the client's pictures (`assets build` takes every pet's `hungry`); an `[[item]]` "Pet Food", key `pagedown`, `use = "pet"`. No `[pet]` or no food on the
+1. **The profile:** `[pet] name = "Black Kitty"` picks the client's pictures (`assets build` takes the seven poses of every pet); an `[[item]]` "Pet Food", key `pagedown`, `use = "pet"`. No `[pet]` or no food on the
    bar: no look. The pet's facts above (sad under 30, gone at 0, the two rates) go into `docs/game_rules.md` H6.
 2. **The look:** the map's kit gets a second fitter, the mobs AND the cat; one look every 2 s uses it instead of the first, the other 59 of 60 cost what they cost today. No thread, no box, no picture match.
    Its cat is taken out of the fit's list before anything reads it (the trackers, the meters, the players); sad = the fit accepts a `hungry` pose. One sighting is enough. Another player's cat: only one whose
