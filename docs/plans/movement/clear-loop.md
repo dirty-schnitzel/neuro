@@ -166,4 +166,12 @@ the change of keys -0.031 / -0.017 / 0.025 (-0.030 / -0.015 / 0.020): not quicke
 **First test, 2026-12-29 03:55: passed** (arm `end2`, 40 pairs, seeds 1-40, `pairs_r2_swamp.txt`): **EXP 48,894 -> 50,446, +3.2 % (+-1.7)**, higher in 31 of 40; kills +3.2 % (+-1.9); touches a kill -4.1 % (+-6.4); hits a minute -1.2 % (+-5.1); pauses 2.05 -> 2.07.
 The part it aimed at: gaps to the other side -8 %, with only a mob behind -19 %, with a hit in them -12 %; seconds a kill on raised floors 3.32 -> 3.23 (-0.09 +-0.06). More than the 0.5 to 1.5 % foretold: to be believed only after new seeds.
 **One hunt of the 40 (seed 30) stopped by itself, the same stop as round 1's two:** its rule is off here. Counts: base 0 of 400, `left` 0 of 120, `left2` 2 of 280, `end2` 1 of 40; the cause is known (above): an old fault, not this change's.
-Second test: the Swamp on 501-540, never used, by the rule of 40, and Line 1 on 1-40; a reviewer reads the code. Running.
+**Second test, 2026-12-29 04:20: every number of the rule met** (`pairs_r2_swamp_new.txt`, `pairs_r2_line1.txt`; no hunt stopped):
+
+| Round 2 against the base | EXP | Touches a kill | Hits a minute | Pauses |
+|---|---|---|---|---|
+| **the Swamp, new seeds 501-540** | **49,255 -> 50,108, +1.7 % (+-1.4)**, higher in 25 of 40 | **-8.6 % (+-5.7)** | -7.2 % (+-5.2) | the same |
+| Line 1, seeds 1-40 | +1.4 % (+-1.7) | -3.2 % (+-6.2) | -2.4 % (+-7.1) | the same |
+| the Swamp, both sets, 80 pairs | +2.5 % (+-1.1) | -6.4 % (+-4.2) | -4.2 % (+-3.7) | the same |
+
+The parts it aimed at, on the new seeds: gaps with only a mob behind -27 %, with a hit in them -18 %, seconds a kill on raised floors -0.10 (+-0.05). It waits for the reviewer's word.
