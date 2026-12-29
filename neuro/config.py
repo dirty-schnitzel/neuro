@@ -715,8 +715,8 @@ class Utility:
     limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
                                     # between 150-180 mins")
     limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
-    exit_game: bool = False         # `--exit-game`: at the limit, and at an end nobody is there for, the game is exited by the
-                                    # user's recorded keys (runtime/exit_game.py); off - until it has been seen live - the siren
+    exit_game: bool = True          # at the limit, and at an end nobody is there for, the game is exited by the user's recorded keys
+                                    # (runtime/exit_game.py); `--no-exit-game`: never - the alarm, the game stays open
     exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,
                                     # 2026-12-24: "yes after 20-40 secs")
     limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point

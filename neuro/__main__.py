@@ -49,8 +49,9 @@ REST_FLAGS = (                          # the utility brain's rests and the hunt
     ("--limit", "limit", {"default": None, "metavar": "MINUTES|off"},
      "each hunt's limit, counted from its start; left out: drawn anew for each from 150-180 min; `off` = none, MINUTES = that long (for the "
      "live check)"),
-    ("--exit-game", "exit_game", {"action": "store_true"}, "at the limit, and 20-40 s of siren after an end that is not yours, the bot exits the game by your "
-     "recorded keys (Esc, Up, Enter, Enter: runtime/exit_game.py); left out: the siren"),
+    ("--no-exit-game", "exit_game", {"action": "store_true"}, "the bot never exits the game: at the hunt's limit and at an end that is not yours the alarm, and the "
+     "game stays open; left out: it exits by your recorded keys (Esc, Up, Enter, Enter: runtime/exit_game.py)"),
+    ("--exit-game", "exit_game", {"action": "store_true"}, "the exit from the game is on: the default, the flag is still taken"),
 )
 LIKENESS_HELP = ("with --brain utility: the likeness dial, 0 (EXP only) .. 1 (plays like the user); default: the "
                  "style file's own")
@@ -71,10 +72,12 @@ def take_rest_flags(ap, a, cfg) -> None:
     if given and a.brain != "utility":
         ap.error(f"{', '.join(given)}: the utility brain's - add --brain utility")
     u = cfg.utility
-    u.rest, u.rest_test, u.exit_game, u.limit = not a.no_rest, a.rest_test, a.exit_game, a.limit
+    u.rest, u.rest_test, u.exit_game, u.limit = not a.no_rest, a.rest_test, not a.no_exit_game, a.limit
     u.dark_sight = a.dark_sight
     if a.no_rest and a.rest_test:
         ap.error("--no-rest and --rest-test together")
+    if a.no_exit_game and a.exit_game:
+        ap.error("--no-exit-game and --exit-game together")
     if a.limit not in (None, "off"):
         try:
             u.limit = float(a.limit)

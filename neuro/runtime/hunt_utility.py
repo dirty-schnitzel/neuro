@@ -155,7 +155,8 @@ class HuntBody:
         self.limit_t = None                                 # the hunt's limit on the run's clock (`limit`)
         self.corner = None                                  # () -> the picture's top right corner as brightness (the card's; None: of
         #                                                     the frame given to `look`): Dark Sight's icon, when the Rest goal asks
-        self.end_kind = None                                # why it stopped: "planned" (the limit) / "lie" / "own"
+        self.end_kind = None                                # why it stopped: "planned" (the limit) / "own" (the brain's stop) / "alarm" (a death,
+        #                                                     the tracker: nothing follows) / "lie"
 
     def limit(self, now: float) -> None:
         """This hunt's limit, counted from its start, `now` on the run's clock: drawn, or `--limit`'s. It is the Rest goal's to act on: a style without its
@@ -207,7 +208,7 @@ class HuntBody:
             return False
         if perceiver.mob_tracker is None:
             motor.release_all()
-            self.status, self.end_kind = f"STOPPED: the tracker stopped ({perceiver.shadow_error})", "own"
+            self.status, self.end_kind = f"STOPPED: the tracker stopped ({perceiver.shadow_error})", "alarm"
             link.phase("siren", True)
             self.alarm()
             return False
@@ -285,7 +286,7 @@ class HuntBody:
             return False
         if stop:
             motor.release_all()
-            self.status, self.end_kind = f"STOPPED: {stop}", "own"
+            self.status, self.end_kind = f"STOPPED: {stop}", "alarm" if brain.died else "own"
             link.phase("siren", True)
             self.alarm()
             return False

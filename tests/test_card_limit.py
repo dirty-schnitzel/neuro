@@ -77,8 +77,7 @@ def test_at_the_limit_the_game_is_exited_by_the_keys_with_no_alarm(tmp_path, mon
             m.watch(c)
             sirens(c, horn)
         on["on"] = k >= 20
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1", beeps=lambda: beeps.append(1),
-                                        tweak=lambda cfg: setattr(cfg.utility, "exit_game", True))
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1", beeps=lambda: beeps.append(1))     # (with no flag)
     h = ctx.hunts[0]
     assert h.status == "ended: the hunt's limit: a test -> the game is exited" and m.names == ["esc", "up", "enter", "enter"]
     assert beeps == [] and horn == [] and hands.owner == "pc1" and check_board(board)["ok"]
@@ -117,7 +116,7 @@ def test_with_the_exit_off_the_limit_ends_in_the_siren_and_no_key(tmp_path, monk
             m.watch(c)
             sirens(c, horn)
         on["on"] = k >= 20
-    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act))
+    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), tweak=lambda cfg: setattr(cfg.utility, "exit_game", False))
     assert ctx.hunts[0].status == "ended: the hunt's limit: a test" and m.names == [] and [x for _, x in horn] == [True, False]
 
 
@@ -188,6 +187,25 @@ def test_never_after_a_lie_detector_nor_with_the_exit_off(tmp_path, monkeypatch,
 def test_with_the_exit_off_the_brains_own_stop_is_as_it_was(tmp_path, monkeypatch, short):
     m, horn, h, *_ = own_stop(tmp_path, monkeypatch, exits=False)
     assert m.names == [] and horn == [] and h.status == "STOPPED: a test: the potions are gone"
+
+
+@pytest.mark.parametrize("what, status", [("a death", "STOPPED: we died"), ("the guard", "stopped by the guard: the game window is not seen")])
+def test_after_a_death_or_the_guards_stop_the_alarm_alone_and_the_game_stays_open(tmp_path, monkeypatch, short, what, status):
+    m, horn, beeps = Menu(monkeypatch), [], []
+
+    def act(c, k):
+        if k == 1:
+            m.watch(c)
+            sirens(c, horn)
+        if k == 20 and what == "a death":
+            c.hp = lambda t: 0
+        elif k == 20:
+            f = c.hunts[-1].finder
+            f.where = None
+            threading.Timer(0.5, lambda: setattr(f, "where", Finder.where)).start()
+    _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), beeps=lambda: beeps.append(1), seconds=1.0,
+                       tweak=lambda cfg: setattr(cfg.utility, "exit_siren_s", (0.3, 0.3)))
+    assert ctx.hunts[0].status.startswith(status) and beeps == [1] and horn == [] and m.names == []
 
 
 @pytest.mark.parametrize("end, user, sounds", [("the limit", False, 1), ("the limit", True, 0), ("own", False, 1)])

@@ -10,10 +10,9 @@ EVERY KEY BUT ESC GOES ONLY WHEN WHAT IT IS FOR IS ON THE SCREEN (`read`): Up - 
 second - the box. Esc may close another window instead of opening the menu (with one open): then nothing more is pressed, and a second try begins `AGAIN_S`
 after the last key, from whatever is open by then. The window unseen for a moment - 0.27 s while the menu or the box comes up, on 2 of the 3 - is nothing.
 THE END OF A HUNT (`leave`, the same for both loops; `ways`: what the loop lends it). PLANNED - the hunt's limit, its last rest made - the exit at
-once. ANY OTHER END THAT IS NOT THE USER'S - potions gone, a death, a guard's stop - the siren for config `exit_siren_s`, then the exit; a key of the
-user's in that time and nothing is pressed. Never after a Lie Detector: it needs the user. The game still there after two tries: the siren. With
-`--exit-game` off (until the exit has been seen live) the limit ends in the siren and every other end is as it was, the alarm alone. The siren sounds until
-a key of the user's, `SIREN_S` at most.
+once. THE BRAIN'S OWN STOP - potions gone - the siren for config `exit_siren_s`, then the exit; a key of the user's in that time and nothing is pressed.
+Never after a Lie Detector: it needs the user; nor after a death. The game still there after two tries: the siren. With `--no-exit-game` the limit ends in
+the siren and every other end in the alarm alone, the game stays open. The siren sounds until a key of the user's, `SIREN_S` at most.
 `read`: "" / "menu" / "exit" (the menu, "EXIT GAME" marked) / "box", by correlation with the pictures cut from the first recording (assets/exit_*.npy,
 tools/brain/rest_exit.py): 0.90 and more when shown, 0.10 at most when not, on every frame of the three; the mark is brighter than the other lines'.
 """
@@ -117,7 +116,7 @@ def leave(planned: bool, cfg, hz, ways, say) -> bool:
     if not planned or not cfg.exit_game:
         secs = hz.rng.uniform(*cfg.exit_siren_s) if cfg.exit_game else SIREN_S
         say(f"the siren for {secs:.0f} s" + (", then the exit from the game: a key of yours stops it" if cfg.exit_game else ": the game is still open, exit it "
-                                                                                                           "yourself (--exit-game is off)"))
+                                                                                                           "yourself (--no-exit-game)"))
         if _sound(secs, ways) or not cfg.exit_game:
             say("the siren is over: " + ("a key of yours" if ways.user() else "its time is up") + " - nothing is pressed")
             return False

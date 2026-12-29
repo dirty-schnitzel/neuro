@@ -409,7 +409,7 @@ class Maps:
                 + ("acts" if u.body_acts else "ONLY LOGS (--body-logs)") + "; rests: "
                 + ("OFF (--no-rest)" if not u.rest else "on, short and often (--rest-test)" if u.rest_test else "on")
                 + f"; the hunt's limit: {'drawn at its start' if u.limit is None else u.limit}, then "
-                + ("the exit from the game (--exit-game)" if u.exit_game else "the siren (the exit is off: --exit-game)"))
+                + ("the exit from the game" if u.exit_game else "the siren (the exit is off: --no-exit-game)"))
         self.cfg, self.say, self.profile = cfg, say, prof
         self.rig = Rig(cfg, None, None, None, None, LieDetector.load(ASSETS), prof.self_tag())
         self.rig.drops = False                                      # (not None: runner builds no drop pass of the host's)

@@ -70,6 +70,7 @@ class Utility:
         goals = list(self.potions.values()) + [g for g in (self.combat, self.buff, self.rest) if g is not None]
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
+        self.died = False                       # the stop is our death: nothing follows it, the game stays open
         self.log = {}
         self.stats = Counter()
         self.ms = []                            # every tick's cost, ms
@@ -154,6 +155,7 @@ class Utility:
     def _stop(self, s) -> str | None:
         hp, mp = self.potions["hp"], self.potions["mp"]
         if s.hp is not None and s.hp <= 0:
+            self.died = True
             return "we died"
         share = s.hp_share
         if share is not None and share < self.cfg.hp_critical and hp.gone(s):

@@ -13,6 +13,7 @@ import pytest
 import neuro.runtime.hunt_utility as hunt_utility
 import neuro.runtime.runner as runner
 from neuro import profile
+from neuro.card import live
 from neuro.config import Config
 from neuro.perception.perceiver import Observation
 from neuro.track import facts as F
@@ -78,6 +79,7 @@ def hunting(monkeypatch):
     monkeypatch.setattr(runner, "_init_map", _clean_map)
     monkeypatch.setattr(hunt_utility, "Perceiver", Sight)
     monkeypatch.setattr(hunt_utility.styles, "load", lambda name: combat_style())
+    monkeypatch.setattr(live, "Siren", lambda: SimpleNamespace(see=lambda *a, **kw: None))         # (no sound: the exit is on)
     for name, v in (("script", staticmethod(lambda t: 510)), ("lost", staticmethod(lambda n: False)), ("left", 20),
                     ("dead_at", None)):
         monkeypatch.setattr(Sight, name, v)

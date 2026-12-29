@@ -385,7 +385,8 @@ def test_the_brains_own_stop_gives_the_keys_back_as_they_were(tmp_path, monkeypa
         if k == 20:                             # the brain's own stop (out of potions, HP critical: its reason)
             brain = c.hunts[-1].body.brain
             brain.step = lambda *a, **kw: ([], "a test: the brain stops")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1",
+                                        tweak=lambda cfg: setattr(cfg.utility, "exit_game", False))     # (the exit: test_card_limit.py)
     h = ctx.hunts[0]
     assert h.status == "STOPPED: a test: the brain stops", h.status
     assert hands.owner == "pc1" and check_board(board)["ok"]

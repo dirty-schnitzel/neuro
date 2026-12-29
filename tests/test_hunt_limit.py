@@ -64,7 +64,7 @@ def test_at_the_limit_the_game_is_exited_and_no_alarm(tmp_path, monkeypatch, hun
     beeps = []
     planned(monkeypatch)
     monkeypatch.setattr(runner, "alarm", lambda: beeps.append(1))
-    code, kb, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_game=True), screen=game.screen)
+    code, kb, out = _run(tmp_path, monkeypatch, 20.0, screen=game.screen)       # (with no flag)
     assert game.keys == ["esc", "up", "enter", "enter"] and "ended: the hunt's limit: a test -> the game is exited" in log(out)
     assert not beeps and not game.horn and not kb.held
     down = [k["key"] for k in _keys(out) if k["down"]]
@@ -73,7 +73,7 @@ def test_at_the_limit_the_game_is_exited_and_no_alarm(tmp_path, monkeypatch, hun
 
 def test_without_the_exit_the_siren_and_no_key(tmp_path, monkeypatch, hunting, game):  # noqa: F811
     planned(monkeypatch)
-    _, _, out = _run(tmp_path, monkeypatch, 20.0, screen=game.screen)
+    _, _, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_game=False), screen=game.screen)
     assert game.keys == [] and game.horn == [True, False] and "exit it yourself" in log(out)
 
 
@@ -106,6 +106,19 @@ def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch
         rig, rec, t0, lambda: "stopped by F8" if asked and user else until(), area=area))
     _, _, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(exit_game=True), screen=game.screen, alarm=lambda: beeps.append(1))
     assert "aborted: RuntimeError: a test" in log(out) and len(beeps) == sounds
+
+
+@pytest.mark.parametrize("what", ["a death", "the tracker"])
+def test_after_a_death_or_the_trackers_stop_the_alarm_alone_and_the_game_stays_open(tmp_path, monkeypatch, hunting, game, what):  # noqa: F811
+    beeps = []
+    if what == "a death":
+        monkeypatch.setattr(hunting, "script", staticmethod(lambda t: 510 if t < 0.3 else 0))
+        monkeypatch.setattr(hunting, "heal", 0)
+    else:
+        monkeypatch.setattr(hunting, "dead_at", 40)
+    _, _, out = _run(tmp_path, monkeypatch, 6.0, cfg=cfg_with(exit_siren_s=(0.2, 0.2)), screen=game.screen, alarm=lambda: beeps.append(1))
+    assert ("we died" if what == "a death" else "the tracker stopped") in log(out)
+    assert beeps == [1] and game.keys == [] and game.horn == []
 
 
 def a_body(cfg, said):
@@ -170,15 +183,16 @@ def test_the_flags(cli, tmp_path):  # noqa: F811
         assert main(list(a)) == 0
         return got["cfg"]
     c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2").utility
-    assert c.rest and not c.rest_test and c.limit is None and not c.exit_game and not c.dark_sight
+    assert c.rest and not c.rest_test and c.limit is None and c.exit_game and not c.dark_sight       # (the exit: on by default, step 5b)
     assert cli("serve", str(tmp_path), "--brain", "utility", "--character", "Beeperz", "--dark-sight").utility.dark_sight
     c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-rest", "--limit", "2", "--exit-game").utility
     assert not c.rest and c.limit == 2.0 and c.exit_game
+    assert not cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-exit-game").utility.exit_game
     c = cli("run", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--rest-test", "--limit", "off").utility
     assert c.rest and c.rest_test and c.limit == "off"
-    for bad in (["--no-rest"], ["--limit", "5"]):
+    for bad in (["--no-rest"], ["--limit", "5"], ["--no-exit-game"]):
         with pytest.raises(SystemExit):
             cli("serve", str(tmp_path), *bad)
-    for bad in (["--limit", "soon"], ["--limit", "new"], ["--limit", "-3"], ["--no-rest", "--rest-test"]):
+    for bad in (["--limit", "soon"], ["--limit", "new"], ["--limit", "-3"], ["--no-rest", "--rest-test"], ["--no-exit-game", "--exit-game"]):
         with pytest.raises(SystemExit):
             cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", *bad)

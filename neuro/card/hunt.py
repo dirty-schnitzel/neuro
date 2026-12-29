@@ -38,9 +38,10 @@ an error that comes after a stop's own alarm, the Lie Detector's siren or an end
 in the log alone. The scene camera lost: as on the host (keys up, no brain step until it is found).
 
 THE HUNT'S LIMIT, AND AN END NOBODY IS THERE FOR (PLAN-utility step 5; HuntBody.limit, exit_game.leave; `Ways`): after the Rest goal's last rest the game is
-exited by the user's recorded keys (`--exit-game`; without it the siren); after the brain's own stop or the guard's - the board and the card still there -
-the siren for 20-40 s with the keyboard as before the hunt, then the same exit, unless a key of the user's comes: one that goes to the second PC, a program
-key, a button of the dashboard. Not after a Lie Detector, F8, Abort or Exit. While it exits the guard asks for the board and the card alone: the window goes.
+exited by the user's recorded keys (`--no-exit-game`: never, the siren); after the brain's own stop the siren for 20-40 s with the keyboard as before the hunt,
+then the same exit, unless a key of the user's comes: one that goes to the second PC, a program key, a button of the dashboard. Not after a Lie Detector, F8,
+Abort or Exit, a death, the guard's stop, L's or an error: there the alarm alone, the game stays open. While it exits the guard asks for the board and the
+card alone: the window goes.
 
 THE END: every key up, the owner switched, then `MotorCheck.after_s` (3 s) more looks with nothing pressed (mode AFTER:
 where we stand once every key is up - G2's stop rows, as motor-check's). After Exit none: the program must be gone within
@@ -148,7 +149,6 @@ class Hunt:
         self.hands, self.link = panel.hands, panel.link
         self.status: str | None = None
         self.end_owner: str | None = None               # who gets the keys when it ends (None: as remembered)
-        self.own_end = False                            # ended by the guard or a stop of L's, the card still seen
         self.ways = None                                # the exit's (`_leave`), once it has begun
         self.control_on = False
         self.polls: list = []                           # when each poll was made (perf_counter): C7's check
@@ -316,7 +316,7 @@ class Hunt:
         self.swept = Collections().start()
         link.phase("hunting", False)
         self._loop(per, guard, motor, body, brain)
-        if body.end_kind in ("planned", "own") or self.own_end:
+        if body.end_kind in ("planned", "own"):
             self._leave(body.end_kind == "planned")
         return self.status
 
@@ -392,7 +392,6 @@ class Hunt:
                     self.end_owner = "pc1"
                     self.status = (f"stopped by the guard: {guard.why} -> every key up; nothing is pressed again "
                                    "(a new hunt is your word)")
-                    self.own_end = True
                     self.alarm()
                     break
                 tick0 = time.perf_counter()
@@ -434,7 +433,7 @@ class Hunt:
                 why = late.look(arrival, keys, v.seen, v.place, v.y, obs.hp_now)
                 if why and not obs.lie_detector:        # (stop rule 4; a Lie Detector is the body's)
                     motor.release_all()
-                    self.status, self.own_end = why, True
+                    self.status = why
                     self.alarm()
                     break
                 if abs(late.target - told) >= 0.002:
