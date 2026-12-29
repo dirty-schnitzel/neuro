@@ -19,11 +19,11 @@ from test_utility_combat import BACK, MOVE, PLACE, key, rig as look_rig, see
 
 STEP = MotorCfg().turn_step_s
 STYLE = styles.load.__globals__["json"].loads((Path(__file__).parents[1] / "styles" / "yoav-thief-m2fit.json").read_text(encoding="utf-8"))
-ON = dict(turn_alone=True, turn_unsure=True)
+ON, OFF = dict(turn_alone=True, turn_unsure=True), dict(turn_alone=False, turn_unsure=False)
 
 
 def hands(seed, on=True, facts=REF, **more):
-    return Rig(facts=facts, humanize=True, seed=seed, style=STYLE, mcfg=MotorCfg(**(ON if on else {}), **more))
+    return Rig(facts=facts, humanize=True, seed=seed, style=STYLE, mcfg=MotorCfg(**{**(ON if on else OFF), **more}))
 
 
 def alone_ms(rig, side, at):
@@ -266,11 +266,16 @@ def test_a_moving_shot_refused_leaves_no_walk_in_the_brains_mind():
     assert c.walk == 0 and [a.side for a in acts if isinstance(a, Walk)] == [0]
 
 
-def test_the_switches_are_off_and_read_where_they_are_needed():
+def test_the_switches_are_on_read_where_they_are_needed_and_named_in_the_hunts_log():
+    from neuro.sim.run import Run
+    from neuro.sim.settings import Character, Player, Settings
     c = Config()
-    assert not c.motor.turn_alone and not c.motor.turn_unsure and step_of(c) == 0.0
-    c.motor.turn_unsure = True
-    assert step_of(c) == STEP and step_of(object()) == 0.0
+    assert c.motor.turn_alone and c.motor.turn_unsure and step_of(c) == STEP and step_of(object()) == 0.0
+    c.motor.turn_unsure = False
+    assert step_of(c) == 0.0
+    for tune, named in (({}, True), ({"motor.turn_alone": False, "motor.turn_unsure": False}, False)):
+        b = Run(Settings(10003111, Character("Beeperz"), player=Player("brain", {"tune": tune}))).brain
+        assert (b.combat.turn_s > 0) is named and all((n in b.loop) is named for n in ON)
 
 
 def test_an_arrow_that_another_press_replaced_is_not_down_for_good():

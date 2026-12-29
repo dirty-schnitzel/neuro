@@ -430,12 +430,12 @@ def test_the_brain_names_the_loops_switches_that_are_on():
         reg, prof = F.base(cfg), profile.load("Neuralz")
         F.add_profile(reg, prof)
         return Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe().split("switches on: ")[1]
-    kept = "where_just_left, foresee_end, step_refit, rope_top_kept, buff_taken, approach_low, climb_told, refused_reseat, floor_end_held"
+    kept = "where_just_left, foresee_end, step_refit, rope_top_kept, buff_taken, approach_low, climb_told, refused_reseat, floor_end_held, turn_alone, turn_unsure"
     assert said(lambda c: None) == kept
 
     def two(c):
         for n in kept.split(", ")[1:]:
-            setattr(c.body if n == "climb_told" else c.utility, n, 0)
+            setattr(c.body if n == "climb_told" else c.motor if n.startswith("turn_") else c.utility, n, 0)
         c.utility.step_true = True
     assert said(two) == "where_just_left, step_true"
 

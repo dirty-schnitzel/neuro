@@ -36,7 +36,7 @@ from .tiers import Tiers
 from .where import Where
 
 # the changes of the clearing loop (docs/plans/movement/clear-loop.md): the log's start names the ones that are on
-LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held")
+LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held", "turn_alone", "turn_unsure")
 
 
 class Utility:
@@ -46,7 +46,7 @@ class Utility:
         player's (style.py); `graph`: the map's (rho's start with no style value; the floor under us); `area`: graph
         node ids; `hands`: the Motor's style library (motor/library.Library) or None."""
         self.cfg, self.registry, self.style, self.hz = cfg.utility, registry, style, hz
-        self.loop = [n for n in LOOP if getattr(cfg.utility, n, False) or getattr(cfg.body, n, False)]
+        self.loop = [n for n in LOOP if any(getattr(part, n, False) for part in (cfg.utility, cfg.body, cfg.motor))]
         self.likeness = next(v for v in (likeness, cfg.utility.likeness, style.likeness) if v is not None)
         start, self.rho_why = value.start_rate(style, profile.name, map_id, graph, registry, self.cfg.round_s)
         self.rho = value.Rho(start, self.cfg.rho_window_s)

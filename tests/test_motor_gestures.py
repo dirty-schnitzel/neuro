@@ -937,9 +937,9 @@ def test_the_motor_plays_a_chord_and_a_turn_tap_inside_the_spans_asked():
         (jd,), ad, ld, lu = rig.downs("shift")[:1], rig.downs("space"), rig.downs("left"), rig.ups("left")
         assert not h.refused and 0.05 - 1e-6 <= ad[0] - jd <= 0.06 + 1e-6
         assert 0.07 - 1e-6 <= jd - ld[0] <= 0.085 + 1e-6 and len(ld) == len(lu) == 1
-        h = rig.m.play(G.BackShot("left", off=(0.09, 0.14)))
+        h = rig.m.play(G.BackShot("left", off=(0.16, 0.20)))               # (a span with instances of the made-up style that turn him before the throw: tests/test_turn_sure.py)
         rig.run(5.0)
-        assert 0.09 - 1e-6 <= h.draw["off"] <= 0.14 + 1e-6
+        assert 0.16 - 1e-6 <= h.draw["off"] <= 0.20 + 1e-6
     assert G.JumpShot("left") == G.JumpShot("left", off=None, lead=None)
 
 

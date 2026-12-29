@@ -72,8 +72,8 @@ without one the Motor is the shell above, unchanged):
   Motor's clock), by ONE recorded moment of the player's own (the brain draws it and foretells the shot by it): the key that is down comes up at `ref`, the shot's own walk key goes down `change` s
   later (under 0: before it, both down for a moment), the attack key `whole` s after `ref`. `hold`: that walk key is a tap so long; a `moving` shot keeps it down. The chord and the holds are a drawn instance's; one
   whose jump key would come before either walk key's change is drawn again, after twenty the gesture is refused. Taken back (`cancel`) before a key of it went out, the old key stays down.
-- THE TURN BEFORE THE THROW (config `turn_alone`, off; docs/game_rules.md A5). The game looks at the walk keys once in 30 ms, so a throw flies to the new side for certain only when that side's key has
-  been down alone for that long, outside a swing. With the switch on a shot of any kind that has to turn us goes out only when its keys - with those already down or planned, and the swing that runs -
+- THE TURN BEFORE THE THROW (config `turn_alone`; docs/game_rules.md A5). The game looks at the walk keys once in 30 ms, so a throw flies to the new side for certain only when that side's key has
+  been down alone for that long, outside a swing. A shot of any kind that has to turn us goes out only when its keys - with those already down or planned, and the swing that runs -
   give that (`turn_s`: the step + `turn_wire_s`; `_short`). A gesture that does not is DRAWN ANEW, whole, never clipped (a backward shot among the instances that turn in time); one whose arrow is down
   already, or that the old arrow's planned key-up keeps from turning us, waits until it has been; after twenty draws a tap that began in the swing waits for its end, and any other is refused (the plan and
   the held set stay as they were): a later attack key than the span asked would be a throw from
