@@ -63,12 +63,15 @@ evidence with its n, the part it should move, what binds against it. The order o
 | 11 | Shot rhythm: a held key for the second shot at a mob that needs two | the same | gaps under 0.1 s between two shots on one ground: the bot 20 %, the user 35; its guess +1 to +3 %; a hold from the air alone gave nothing (MV-4f) | goes into 16 |
 | 12 | The gaps between two shots, same side (+0.12 s a kill simulated, +0.09 live) and other side (+0.06, +0.08) | step 0 | the table above | answered ("The gaps between shots"): ROUND 2, 16, 17 |
 | 13 | A step away ends when no mob that will live is near any more | step 0's second agent | about 0.009 s a kill; walking away from nothing is visible | ROUND 2 |
-| 14 | A thin seen floor (one mob) does not hide a much better believed one, wherever it lies: round 1's rule, wider | the likeness session's measurement, the manager's reading | below; against it: one tier for all lost EXP | after round 1, only if that helps |
-| 15 | A FLOOR's worth instead of a place's (a stretch of it): all mobs known or believed on it, its time = the way + clearing them all, seen and believed in one list, the habit kept | the likeness session, batch 3 | a ceiling from saved new-gear hunts, one step ahead: another floor was better in 38 % of 1,816 choices on the Swamp (about +5,000 EXP an hour) and 59 % of 1,271 on Line 1 (+2,500); its author hopes for half at most; an untested guess at the cause | being measured offline, beside 14 and round 1's rule, before anything is built |
+| 14 | A thin seen floor (one mob) does not hide a much better believed one, wherever it lies: round 1's rule, wider | the likeness session's measurement, the manager's reading | below; against it: one tier for all lost EXP | waits behind round 3: in the model +0.8 +-1.1 % over round 1, and the more human of the two |
+| 15 | A FLOOR's worth instead of a place's (a stretch of it): all mobs known or believed on it, its time = the way + clearing them all, seen and believed in one list, the habit kept | the likeness session, batch 3 | a ceiling from saved new-gear hunts, one step ahead: another floor was better in 38 % of 1,816 choices on the Swamp (about +5,000 EXP an hour) and 59 % of 1,271 on Line 1 (+2,500); its author hopes for half at most; an untested guess at the cause | CLOSED untried in the simulator: in the model the Swamp +0.2 +-1.1 %, Line 1 -1.1 +-1.3 % ("Which floor next") |
 | 16 | A hold goes on while its mob lives | the gaps' analysis | after a held cast the user goes on in 83 %, the bot in 15-22 % (simulated 86 and 26 %); held casts 15 % of the user's, 3.5 % of the bot's; 0.04-0.10 s a kill at the user's full share | CLOSED for EXP, untried: 0.15 % of the time with the old claw, 0.04 % with the new ("Why a hold ends"); a repair for looks, not before the loop's end |
 | 17 | A step away only from a mob within about 100 px when a shot is on offer | the same | steps 12.3 / 10.1 % of the gaps (old / new hunts), the user 4.9; 64 of 129 such steps from a mob over 100 px off; 0.01-0.02 s a kill simulated, 0.03-0.05 live | waiting; binds: a step protects a little, touches may rise |
 | 18 | The step back as a hop: jump away, turn in the air, shoot after the landing, as the user does in 23 of 62 | round 2's builder, CF + K3 | the user steps back further (86 px, the bot 50-64) and less often; no gain measured | waiting: a new kind of step, more for looks and touches than for EXP |
 | 19 | Line 1, seed 18, 86-117 s: the bot paces 170 px to and fro, 25 turns, no kill, the mover never reaching its place | the review of round 1 | one case, seen in both arms' code | a repair, waiting |
+| 20 | One list always: every unseen floor competes with the seen ones, the habit kept | "Which floor next" | in the model +1.2 +-0.8 % over round 1 on the Swamp, Line 1 the same | ROUND 3 |
+| 21 | 20 with the best place AFTER the next one in the value | the same | +1.5 +-0.8 % over round 1, not told from 20 | after round 3, only if that is kept |
+| 22 | Fewer quick turns (the bot 5.7 a minute without round 2, 6.7 with it; the user 3.7-4.5) | the review of round 2, the manager | too many before the loop; "into a step", "out of a step" and turns with no step are most of them | for looks, not for EXP: a later round |
 
 By the same message, time with the new gear: shooting 35.6 %, walking up 25.3, travelling 19.3, ropes 14.6, else 3.4, waiting 1.8 (old gear 40 / 24 / 17 / 13 for the first four; the user, old gear, 48 / 26 / 15 / 8). Not checked by the manager. Scripts: `likeness_swamp\leads.py`, `dry.py`, `build.py`, `newgear.py`. Batch 2 (2026-12-29) took 7 and 8 back and made 6 smaller; its scripts: `refill.py`, `live3.py`, `mine2.py`, `mine3.py`, `haste.py`.
 
@@ -102,6 +105,21 @@ If ever mended for looks: ask one or two looks before the planned key-up, and fi
   B live: the tracker names the first fitting tap, also one in the air, so the buff goal works it out itself; seen 0.22 s after the key (52 card hunts, 382 buffs), too late in about 1 % (second tap taken) and 9 % (third). Not covered: a shot whose turn tap is already out. **Harm not ruled out on Line 1** (arm `mend`, both on, 40 pairs a map against the base, seeds 1-40): the Swamp EXP +0.8 % (+-0.85), touches a kill -1.1 % (+-2.5), 17 runs the same; Line 1 EXP -1.5 % (+-1.53), at the edge of chance, touches a kill -2.4 % (+-5.7), only 1 run the same: they act there in nearly every hunt. New seeds 41-80: EXP -0.5 % (+-1.3), all 80 -1.0 % (+-1.0). Each alone on 1-40: **the buff's repair harmless** (+0.06 % +-0.22, 38 runs the same); **the rope's is too broad** (-1.5 % +-1.5, 39 of 40 runs changed for a fault of one rope in thousands: every ordinary exit waits two looks). Sent back to be narrowed to the fault's own case; no hunt stopped.
 - **The suite's `stuck` run explained too** (JenkinsJob2, seed 1; not the facing fix's fault): a mob within the reach sideways but 97-116 px lower gets neither a shot nor an approach (`combat.py:1610`, `_beyond` does not ask the height). Only that test, which hides the picture from the brain, meets it; with a picture `where.py` answers, and 30 stored hunts have no `stuck` line. Mend it or accept it as the test's own: the user's to say, before the check.
 - To be on in the exam. For the user: the stop's judge (`lateness.py:150`) takes taps made in the air for an action's start; put right it would not have stopped seed 451. Not touched: it is their stop rule.
+
+**Which floor next** (an Opus agent, 2026-12-29, e3b8af6c, `tools/brain/clear_floor_*.py`, outputs `...\clear\floor\`): about 20 rules compared in a small model of the hunt (the simulator's world, the brain's own `where.py`, simple hands; 3-5 s a hunt). It was held first against what real pairs had shown: all four signs right (round 1, the ring, *finish*, likeness 0), losses right in size, gains at a third to a half: good for sign and rough order, not under about 1 %. Valuing a choice one step ahead, as the 5,000 EXP ceiling did, has the ring's sign wrong: not to be used.
+
+| Rule, EXP against today's, model | The Swamp | Line 1 |
+|---|---|---|
+| round 1 (just left) | +0.9 +-0.8, new claw +1.6 +-1.5 | +0.3 +-0.6 |
+| a thin seen floor does not hide the others (14) | +1.6 +-1.4, +1.7 +-1.2 | +0.2 +-1.9 |
+| a floor's worth instead of a place's (15) | -0.1 +-1.7, +0.5 +-1.2 | -1.1 +-1.3 |
+| **one list always (20)** | **+2.3 +-0.9, +2.2 +-1.6** | +0.1 +-0.9 |
+| 20 and the best place after it (21) | +2.7 +-0.9, +2.1 +-1.8 | +0.8 +-1.1 |
+| every mob's true place told | +2.9 to +4.5 | - |
+
+- **The prize is small:** even with every mob known +3 to +4.5 % over the bot before the loop; round 1 has +3.2 of real ones.
+- One list always goes straight back more (+4.5 +-1.4 points; the user about 10 %, the bot 23-27) and is touched less (-0.035 +-0.016 a kill). The habit is needed: without it -5.7 %.
+- The agent had looked into the 160 pairs of round 1 before their end, by mistake; used for nothing, the manager's reading was at the end as written.
 
 ## The rounds
 ### Round 1: the floor just left does not hide the others (written before it is run, 2026-12-29)
@@ -210,3 +228,8 @@ No hunt stopped. Rounds 1 and 2 against the bot without them (seeds 1-40): 57,11
 ### Rounds 1 and 2 together, for information (2026-12-29 04:28; arm `both`, 04c04921, before round 2's repair)
 The Swamp, seeds 1-40: EXP 48,894 -> 52,275, **+6.9 % (+-1.7)**, higher in 35 of 40; kills +8.1 % (+-1.9); touches a kill -6.2 % (+-5.9); hits a minute +1.7 % (+-5.5); pauses the same; no hunt stopped. On round 2 alone, round 1 adds +3.6 % (+-1.4); on round 1 alone, round 2 adds +4.1 % (+-1.4): they add up. Too high by about a percent:
 these seeds chose both changes, and their base was an unlucky one (48,894 against 49,230 over 320 runs).
+
+### Round 3: one list always (written before it is run, 2026-12-29)
+**The change, one:** whenever a mob is in view, every place out of view that is believed to hold something is a candidate too, by the same value and the same habit; a mob we have hit still holds us. It takes the place of round 1's rule (its two numbers go) behind its own switch.
+**Known against it:** one list lost kills on Line 1 in the old arena; the bot goes straight back more often, which the user does not. **It should bring** on top of the best version: the Swamp EXP +1 % (0 to 2), touches a kill lower, straight back +4 points; Line 1 the same. 40 pairs show +-1.4 %: most likely not beyond chance.
+**The bar beside the rule:** if it earns EXP and goes back more often than round 1, it is a question to the user (it could look less human), and idea 14 is tried in its place.
