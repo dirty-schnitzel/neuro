@@ -661,6 +661,10 @@ class Utility:
     where_just_left: bool = False   # THE SWITCH of the clearing loop's round 1 (docs/plans/movement/clear-loop.md; where.py, THE GROUND JUST LEFT): a mob seen only on a
                                     # ground we left a few respawn rounds ago no longer hides the places out of view. How many rounds and what such a ground weighs: the style's
                                     # `where.left`; a style without it: as off
+    where_one_list: bool = False    # THE SWITCH of the loop's round 3 (where.py, ONE LIST): the places out of view always compete with the ones where a mob is seen. With it on the two rules
+                                    # beside it (`where_just_left`, `where_thin`) do nothing, whatever they say
+    where_thin: bool = False        # THE SWITCH of the loop's idea 14 (where.py, THE THIN FLOOR): `where_just_left`'s rule, with it on or off, and the list is opened too when we would go to
+                                    # another floor for one known mob
     approach_low: bool = False      # THE SWITCH: a mob of our own floor within the reach sideways but too low or too high for the star's band (a slope's foot) is walked up to, as
                                     # far as the first place it can be shot from (combat.py, TOO LOW FOR THE BAND; the one-floor test's `stuck` run)
     buff_taken: bool = False        # THE SWITCH: a buff's action is dated by the tap the game took, not by the first one (brain/utility/buff.py, THE TAP THE GAME TOOK): thrown into the
