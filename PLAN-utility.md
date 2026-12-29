@@ -4294,6 +4294,28 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 - **Speed:** `bot speed` not moved; a look with the cat at most 1 ms dearer than one without; in a 10-minute hunt no late tick more than without it.
 - **Live on Beeperz, through the card:** a hunt begun with the cat under 30: seen, fed 3, the count down by 3, the cat's normal pose after it.
 
+### Step 5c, the build, 2026-12-29: BUILT, gate parts 1 and 2 run; STOPPED before the speed rows and the live feeding, for the user
+Branch `pet-feed`, pushed. Not merged anywhere. Tool: `tools/perc/card/pet_look.py`; outputs `F:\dev\maple-corpus\work\utility-plan\pet\gate\`.
+
+**As built, where the text above left it open:** the look is `neuro/perception/pet.py`, one code for the host's and the card's fitter; it waits for our tag. Ours = its feet within 200 x 110 px of our tag (sad looks: 134 x 84 at
+most). The next food's key goes down only after the last one's fall was seen, 0.3-1.0 s later: on 13 of the user's feedings the count falls 0.42-0.83 s after the key, and the game does not take every faster press (10 in 1.9 s: 3 foods).
+**Chosen, no source:** the delay 2-10 s; after three presses with no fall no look for 5 minutes. The sleep is a hunt's: the next hunt looks at once. A `[pet]` written into the file during a hunt counts from the next one.
+
+| Gate row | Result |
+|---|---|
+| Tests first, each seen failing | MET: they failed before the code; 12 deliberate breaks of the code, each caught |
+| The whole suite | 3,299 of 3,303 passed. 3 need `assets/look`, which this worktree lacks: passed with it linked in. 1 is a time limit (`..._with_combat_costs_under_its_line`, 0.6 ms): 0.583-0.605 ms on this code, 0.581-0.601 on the code before it, six runs each in turn |
+| `20261229_174959_card`: 30 s at most without a sad look | MET: 28 s; sad on 84 of 288 looks, all 84 on the sheet are the sad cat |
+| A cat fed less than 35 minutes before: 0 sad looks | MET: 0 on 2,340 looks of six hunts (Ant Tunnel IV, Line 1, The Murky Swamp II). Two of the six reach past the 35 minutes by the clock or had one food only |
+| The mobs' tracks the same as without the cat | **NOT LITERALLY, for the user:** see below |
+| One sheet of all sightings | `gate\20261229_174959_card_sad.png` |
+| Speed; live on Beeperz | not run: they need the user's word |
+
+**The tracks.** On 62 of the 2,340 looks (and 4 of 288 on the sad recording) the fit with the cat finds another set of mobs than without it, as many more as fewer; without the cat in either, two fits of the same frame never differ
+(347 looks). Why the cat's entries in the vote table do that was not looked into; the candidates' limit is not it (45 at most). What the tracker makes of it, on the 25 looks of `20261227_100111_card` that differ: 10 the same, 12 with a mob
+"hidden" instead of "live" or the reverse for one or two looks (33-67 ms), 3 the same mobs under other numbers; none lost. Two stretches of 40 s: 47 tracks with and without it; 33 with and 34 without - the one more was a false
+dying Ligator which the fit without the cat had made of the cat's own pixels, for 75 looks.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
