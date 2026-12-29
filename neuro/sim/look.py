@@ -37,7 +37,7 @@ from collections import deque
 from typing import NamedTuple
 
 from ..card.lateness import Lateness
-from ..facing import Faces
+from ..facing import Faces, step_of
 from ..nav.camera import TICK_S, VIEW, Camera
 from ..track.graph import PLACES
 from ..track.us import GRAB, Place
@@ -324,7 +324,7 @@ class Look:
         self._read, self.births, self.hurt = 0, [], []          # [(when told, the event)], [(when told, how much)]
         self._had, self._slots = None, {}       # the potions left when the hotkeys were told last, and how
         self.icons: list = []                   # Dark Sight's icon: [(since when, is it on the picture)]
-        self.track, self.held, self.faces = Place(w.map.graph, cfg.track), set(), Faces(1)
+        self.track, self.held, self.faces = Place(w.map.graph, cfg.track), set(), Faces(1, step_of(cfg))
         self.whole = not hasattr(cfg, "hidden")                                 # the reader of before (a hunt's own code, exam.py): the whole tag or nothing
         self.luck, self.unread = tag_luck or w.luck.of("look", "tag"), UNREAD
         self.meter_luck = w.luck.of("look", "meter")

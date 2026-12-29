@@ -91,6 +91,9 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
              up), the speed the registry's (`turn_walk`); hands with none: no walk. With `Look.turn_after` (Combat, WHAT WE SEE
              COMING) a shot handed over before the body is free turns after that moment, `x_off`'s too: the whole tap walks. (A turning jump-shot's tap is
              Combat's: which of the hands' taps depends on the mobs - `tap`, PLAN-damage D3.)
+    unsure   WE ARE NOT SURE OF OUR SIDE (neuro/facing.py, NOT SURE; the Motor's word, config Motor.turn_unsure): the side of the key that was down alone last, for less than the game's step
+             (-1 / +1); 0: we are sure, or the switch is off. `facing` is 0 then: neither side is believed, and a shot to either presses its arrow, so it is judged as one that turns
+             (`turned_from`; `turns` = `x_turn` to each side)
     going    (when it began or will begin, the speed it began with), the picture's clock: our walk while a walk key is down (`on`: where it has us later, `reach`: when it has us at x); None: none
     change   in a Situation MADE FOR THE FORETOLD END OF OUR OWN WALK (Combat's `_foresee`: this look, decided when that walk ends - `late` holds the time until
              then, `x` = `x_cast` the place where the new walk key goes down): the player's own moment it is foretold by, (that key after the old one is up, the attack key after that,
@@ -130,6 +133,7 @@ edge), the places a step looks for (Combat's `_shot_from`). With no graph that k
 The mobs remembered out of view and the spawn points due are where.py's; step 4 adds the drops.
 """
 import bisect
+import copy
 import math
 from collections import deque
 from dataclasses import dataclass, field
@@ -379,7 +383,9 @@ class Situation:
     going: tuple | None = None
     change: tuple | None = None
     turn: int = 0
+    unsure: int = 0
     x_turn: float | None = None
+    turns: dict = field(default_factory=dict)
     box_turn: dict = field(default_factory=lambda: {-1: EMPTY_I, 1: EMPTY_I})
     ground: object = field(default=None, repr=False)                            # the map's graph
     lip_line: tuple | None = None                               # THE LIP's floor outline (`set_lip`)
@@ -436,6 +442,14 @@ class Situation:
         self.box = _Asked(lambda side: self.in_band(self.x, self.y, side))      # (asked at a cast and a buff only)
         self.box_floor = {side: self.box[side] if same else self.in_band(self.x_cast, self.floor_y, side) for side in (-1, 1)}
         self.box_turn = {side: self.in_band(self.x_turn, self.floor_y, side) if side == self.turn else EMPTY_I for side in (-1, 1)}
+
+    def turned_from(self, side: int) -> "Situation":
+        """This look as if we faced the other way than `side`: what a shot to `side` that presses its arrow is judged by while we are not sure of our side."""
+        e = copy.copy(self)
+        e.unsure, e.facing, e.turn, e.x_turn = 0, -side, side, self.turns.get(side)
+        if len(e.mob_id) and e.f.band is not None and e.x_turn is not None:
+            e.box_turn = {side: e.in_band(e.x_turn, e.floor_y, side), -side: EMPTY_I}
+        return e
 
     def surface(self, xs) -> np.ndarray:
         """The floor's own height at each x (the module's text)."""
@@ -762,7 +776,8 @@ class Look:
         b = self.body if getattr(expect, "swing_until", None) is None else expect
         s.swing_until, s.air_until = b.swing_until, b.air_until
         s.free_at = max(s.swing_until, s.air_until)
-        s.facing = getattr(expect, "facing", 0) or s.facing        # the keys planned say more than the keys sent
+        s.unsure = getattr(expect, "unsure", 0)
+        s.facing = 0 if s.unsure else getattr(expect, "facing", 0) or s.facing         # the keys planned say more than the keys sent
         if s.seen and s.x is not None:
             # where the next cast's key will find us: we keep our sideways speed while we fly; a walk key that is
             # down walks us only while the body is free, until the game takes its key-up, then we slide (the text)
@@ -798,7 +813,7 @@ class Look:
                 down = s.walk == side
                 if free_in > late:              # handed over with the anchor "free"
                     jump_in = free_in + ((h["move"] if down else h["stand"]) if h else gap)
-                    if self.turn_after and s.facing and side != s.facing:
+                    if self.turn_after and (s.unsure or s.facing and side != s.facing):
                         jump_in = max(jump_in, free_in + lead)
                 else:                           # (decided at `now`, L after the state)
                     jump_in = late + react + (0.0 if down else lead)
@@ -806,9 +821,10 @@ class Look:
                 s.x_off[side] = x_land + side * v * max(0.0, jump_in + lag - walk_from)
             # a ground shot that must turn first: its own turn tap's walk (the module's text)
             s.turn = -s.facing
-            if s.turn:                          # (handed over with the anchor "free": the free moment + the gap)
+            if s.turn or s.unsure:              # (handed over with the anchor "free": the free moment + the gap)
                 cap = (h.get("ground", gap) if h else gap) if free_in > late and not self.turn_after else INF
-                s.x_turn = x_land + s.turn * v * self._turn_s(h, cap)
+                s.turns = {side: x_land + side * v * self._turn_s(h, cap) for side in ((s.turn,) if s.turn else (-1, 1))}
+                s.x_turn = s.turns.get(s.turn)
             s.floor_y = s.y
             g = self.graph
             s.ground = g

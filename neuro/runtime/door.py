@@ -19,6 +19,7 @@ Motor's swing and air on the run's clock. With no hands' style file the hunt doe
 import math
 
 from ..brain.utility.tiers import Cast, Go, Halt, Keep, LetGo, Play, TakeBack, Tap, Walk
+from ..facing import SIDES, UNSURE
 from ..motor import gestures as G
 
 SIDE = {-1: "left", 1: "right"}
@@ -44,6 +45,11 @@ class Expected:
         """The side we will face once every walk key PLANNED has gone down (-1 / +1; 0: none planned yet) - the
         tracker's belief follows the keys already sent, a tick or two behind a gesture just handed over."""
         return {"left": -1, "right": 1}.get(self.m.expect.facing(float("inf")), 0)
+
+    @property
+    def unsure(self) -> int:
+        """Once every walk key planned has gone down we cannot be sure of our side (neuro/facing.py, NOT SURE): the side of the key that was down alone last (-1 / +1); 0: we are sure."""
+        return SIDES.get(self.m.expect.leans(), 1) if self.m.expect.facing(float("inf")) == UNSURE else 0
 
     @property
     def pending(self) -> list:

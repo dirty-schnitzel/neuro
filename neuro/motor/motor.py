@@ -72,6 +72,11 @@ without one the Motor is the shell above, unchanged):
   Motor's clock), by ONE recorded moment of the player's own (the brain draws it and foretells the shot by it): the key that is down comes up at `ref`, the shot's own walk key goes down `change` s
   later (under 0: before it, both down for a moment), the attack key `whole` s after `ref`. `hold`: that walk key is a tap so long; a `moving` shot keeps it down. The chord and the holds are a drawn instance's; one
   whose jump key would come before either walk key's change is drawn again, after twenty the gesture is refused. Taken back (`cancel`) before a key of it went out, the old key stays down.
+- THE TURN BEFORE THE THROW (config `turn_alone`, off; docs/game_rules.md A5). The game looks at the walk keys once in 30 ms, so a throw flies to the new side for certain only when that side's key has
+  been down alone for that long, outside a swing. With the switch on a shot of any kind that has to turn us goes out only when its keys - with those already down or planned, and the swing that runs -
+  give that (`turn_s`: the step + `turn_wire_s`; `_short`). A gesture that does not is DRAWN ANEW, whole, never clipped (a backward shot among the instances that turn in time); one whose arrow is down
+  already is held back until it has been; after twenty draws a tap that began in the swing waits for its end, and any other is refused: a later attack key than the span asked would be a throw from
+  another height, at another mob than the brain foretold, so the span is the brain's to widen (combat.py: it asks none its own tap cannot give). A shot at the end of our own walk is refused at once: its times are one recorded moment, not drawn here.
 - THE WALK KEY'S OWN PRESS. A body gesture with a `side` presses that side's walk key itself when it is needed
   (`moving` and the key is not down; or not moving and we face the other way: a tap that turns), `lead` before its
   anchor as the drawn instance has it; a `moving` one leaves the key down and adds it to the held set. The other
@@ -102,7 +107,7 @@ without one the Motor is the shell above, unchanged):
   uniform 0..1 period added. tools/brain/likeness.py checks the result against the run's own ticks.
 - The game's own rules stay (rules/brain.md): one press = one swing; a held attack key casts again at each swing's
   end (`attack_holds`: the profile's `hold`); the facing follows the walk key down alone, a change during a swing
-  counts from the swing's end.
+  counts from the swing's end. With config `turn_unsure` a turn shorter than the game's step leaves us NOT SURE (neuro/facing.py; `expect.facing` 0): no side is ours, so the next shot presses its arrow.
 """
 from __future__ import annotations
 
@@ -111,7 +116,7 @@ import sys
 import time
 from bisect import bisect_right
 
-from ..facing import alone, side_at
+from ..facing import alone, free_of, side_at
 from ..humanize import Humanizer
 from . import gestures as G
 from .clock import KeyClock, windows_repeat
@@ -155,9 +160,10 @@ class Expect:
     key-down when the body is free, or in the last `swing_late_s` of a swing; earlier in a swing, or in the air, the key is lost - but one that has
     been down `rejump_s` at a landing jumps again there. A buff's cast holds a climb as a swing holds a walk."""
 
-    def __init__(self, rules=None):
+    def __init__(self, rules=None, step: float = 0.0):
+        """`step`: a walk key alone for less than this leaves the side NOT SURE (neuro/facing.py), s; 0: it turns us at once."""
         from ..config import Body
-        self.rules = rules or Body()
+        self.rules, self.step = rules or Body(), step
         self.rope = False               # we hang on a rope (the Door says so)
         self.flight = None              # the last jump's own seconds in the air, when the mover told them
         self.swing_until = self.air_until = self.last_att = self.jump_t = -INF
@@ -174,8 +180,12 @@ class Expect:
         return max(self.swing_until, self.air_until)
 
     def facing(self, t: float):
-        """The side we face at t: the walk key's that is down alone, or was last (neuro/facing.py)."""
-        return side_at(t, alone(self.faces), self.swings, self.side)
+        """The side we face at t: the walk key's that is down alone, or was last (neuro/facing.py). None: no key yet; 0: not sure."""
+        return side_at(t, alone(self.faces), self.swings, self.side, self.step)
+
+    def leans(self):
+        """The walk key that was, or will be, down alone last."""
+        return next((k for _, k in reversed(alone(self.faces)) if k), self.side)
 
     def _swing(self, a: float, b: float) -> None:
         self.swings.append((a, b))
@@ -258,7 +268,7 @@ class Motor:
         self.fam = {k: G.family(r) for r, k in self.roles.items()}
         self.period = period or self.cfg.frame_s
         self.attack_holds = attack_holds
-        self.expect = Expect()
+        self.expect = Expect(step=self.cfg.turn_step_s if self.cfg.turn_unsure else 0.0)
         self.plan: dict = {}                   # key -> [[down due, up due (INF: stays down), id, id]] planned presses
         self.missed: list = []                 # expectations unseen in their window: {"what", "t", "until"}
         self.tick_own = 0.0                    # the tick's own time: a frame -> the brain's call (a running mean)
@@ -535,9 +545,9 @@ class Motor:
     def _lag(self) -> float:
         return self.cfg.link_ms / 1000.0 if self.link is not None else 0.0
 
-    def draft(self, intent, anchor=None, again: int = 20) -> Handle:
+    def draft(self, intent, anchor=None, again: int = 20, anew: int = 20) -> Handle:
         """`play` up to the keys' times: nothing is pressed or expected until `commit`. `again`: so often a pair of an answer and a gesture that do not fit each
-        other is drawn anew."""
+        other is drawn anew; `anew`: a gesture that does not turn us in time (THE TURN BEFORE THE THROW)."""
         h = Handle(self, intent)
         lib, want = self.lib, set(self.want)
         with self.lock:
@@ -593,6 +603,8 @@ class Motor:
             off = getattr(intent, "off", None)             # (every kind: of the tier nearest to ours - E7)
             span = getattr(intent, "gap", None)            # the gap after the free moment (a moving JumpShot's)
             within = {k: v for k, v in (("off", off), ("gap", span)) if v}
+            if self.cfg.turn_alone and isinstance(intent, G.BackShot):
+                within["alone"] = (self.turn_s, INF)
             buff = isinstance(intent, G.BuffCast)          # (a buff's taps hang on no attack speed: its role's own pool)
             d = lib.draw(kind, None if buff else swing, prefer, n=n, within=within or None)
             if d is None and isinstance(intent, G.HeldShot):  # no held shot recorded at all: a shot's own times
@@ -615,7 +627,7 @@ class Motor:
                 if jumps and at > min(whole, whole - change) - EPS:
                     if again and lib.humanize:
                         self.want = set(want)
-                        return self.draft(intent, anchor, again - 1)
+                        return self.draft(intent, anchor, again - 1, anew)
                     h.refused, h.why, self.want = True, "no chord of theirs fits the walk's end", set(want)
                     return h
                 T, h.gap = ends + whole - at, change
@@ -722,7 +734,7 @@ class Motor:
                 if h.gap < least or shoot - turn < self.cfg.turn_step_s:     # too fast for it, or its own turn too late for its throw: both drawn again; at last, among the answers it can still give
                     if again and lib.humanize:
                         self.want = set(want)
-                        return self.draft(intent, anchor, again - 1)
+                        return self.draft(intent, anchor, again - 1, anew)
                     h.gap = self._answer(answers, least)
                 by = seen + h.gap - shoot if h.gap is not None else begin + self._reaction() - first
                 for e in ev:
@@ -744,16 +756,30 @@ class Motor:
                     self.want.discard(other)
             # ---- held back until it fits: the clock, the body, the key itself, the hand rules
             urgent = getattr(intent, "urgent", False)
+            turns = self.cfg.turn_alone and shoots and side in G.WALK and getattr(intent, "step", None) is not False
             for _ in range(12):
                 need = self._fits(ev, now, jumps, shoots, urgent, kind == "pot", self.cfg.swing_end_s if named == "at" else EPS)
                 if buff:                                   # (ignored inside a swing or a flight: not before the body is free)
                     need = max(need, ex.free_at + EPS - min(e[0] for e in ev))
+                if need <= 0 and turns:
+                    short = self._short(ev, side)
+                    if 0 < short < INF and (ends is not None or anew and lib.humanize and any(k == side and not up for _, k, up in ev)):
+                        short = INF                        # (it presses that key itself: drawn anew first, and the end of our walk is where it is)
+                    if short == INF:
+                        break
+                    need = short + self._dither() if short else 0.0
                 if need <= 0:
                     break
                 need += self._dither() if need > 0 and _ == 0 and min(e[0] for e in ev) < now + EPS else 0.0
                 for e in ev:
                     e[0] += need
                 T += need
+            if turns and self._short(ev, side):            # THE TURN BEFORE THE THROW (the module's text)
+                self.want = set(want)
+                if anew and lib.humanize and ends is None:
+                    return self.draft(intent, anchor, anew=anew - 1)
+                h.refused, h.why = True, "its own turn would come too late for its throw"
+                return h
             h.draw, h.t = d, T
             h.plan, self.want = (ev, T, swing, air, body, jumps, self.want), want
         return h
@@ -778,6 +804,7 @@ class Motor:
             # (nothing came after - for a walk's end (`ends`): nothing that the expectations know of, so a potion's tap in between does not keep a swing alive that will not be)
             if not sent and h.snap is not None and (h.serial == self.expect.serial or h.ends is not None and h.touched == self.expect.touched):
                 self.expect.restore(h.snap)
+                self._tidy()
             else:                                          # (a cast that will not be: it freezes no turn)
                 off = [q for q in h.casts or () if q > self.clock()]
                 self.expect.swings = [q for q in self.expect.swings if q[0] not in off]
@@ -790,6 +817,13 @@ class Motor:
             for k in G.WALK:
                 if k in self.want and self._open(k) is None:
                     self._press(k, max(self.clock() + EPS + self._dither(), self._last_up(k) + KEY_GAP), INF)
+
+    def _tidy(self) -> None:
+        """An arrow's press that was taken back, or that a gesture's own press replaced, is down for nobody. (It stayed down in `Expect.faces` for good; one of each side left there, and no key alone turned our belief
+        any more. Config `turn_alone` or `turn_unsure`: without them as it was.)"""
+        if self.cfg.turn_alone or self.cfg.turn_unsure:
+            ex = self.expect
+            ex.faces = [e for e in ex.faces if e[1] < INF or any(q is e for q in self.plan.get(e[-1], ()))]
 
     def _attack_press(self, h: Handle):
         """A shot's attack-key press whose key-up is still to come (None: refused, cancelled, or up already)."""
@@ -1054,6 +1088,56 @@ class Motor:
                         need = max(need, e[0] + CHORD_CLEAR - d)
         return need
 
+    @property
+    def turn_s(self) -> float:
+        """How long the new side's key is down alone before a throw that it has to turn: the game's step, and what the path to the game may take off it."""
+        return self.cfg.turn_step_s + self.cfg.turn_wire_s
+
+    def _short(self, ev: list, side: str) -> float:
+        """THE TURN BEFORE THE THROW (the module's text): how much later a shot's events must be so that `side` turns us before its attack key, s (0: it does already, INF: no wait helps). The walk keys as
+        `_schedule` will have them; a stretch that is over, or that is none of the gesture's, turned us by the belief's own rule."""
+        ex, K, pend = self.expect, G.WALK, self.keys.pending
+        q = [[e[0], e[1], e[2], e[-1]] for e in ex.faces]
+        own, skip, first = {}, set(), INF
+        for t, key, up in sorted((e for e in ev if e[1] in K), key=lambda e: e[0]):
+            first = min(first, t)
+            held = next((p for p in reversed(q) if p[3] == key and p[1] == INF), None)
+            if not up:
+                if self._down_at(key, t):
+                    skip.add(key)
+                elif held is not None and held[2] is not None and pend(held[2]):
+                    held[0] = t
+                    skip.add(key)
+                else:
+                    own[key] = [t, INF, None, key]
+                    q.append(own[key])
+            elif key in own:
+                own.pop(key)[1] = t
+            elif key not in skip and held is not None:
+                if held[2] is not None and pend(held[2]) and t <= held[0]:
+                    q.remove(held)
+                else:
+                    held[1] = max(t, held[0] + KEY_GAP)
+        ak = self.roles["attack"]
+        att = min(t for t, key, up in ev if key == ak and not up)
+        ch, face, short = alone(q), ex.side, INF
+        for i, (when, to) in enumerate(ch):
+            if when > att:
+                break
+            if not to or to == face:
+                continue
+            end = ch[i + 1][0] if i + 1 < len(ch) else INF
+            least = self.turn_s if end >= att or end > first else ex.step
+            most = max(free_of(when, min(att, end), ex.swings), default=0.0)
+            if most > 0 and most >= least - 1e-6:
+                face = to
+                continue
+            face = 0 if most > 0 else face
+            if to == side:
+                at = next((b for a, b in ex.swings if a <= when < b), when)       # (in a swing: it turns us from its end on)
+                short = least - (min(att, end) - at) if end >= att and when < first or at > when else INF
+        return 0.0 if face == side else max(short, EPS)
+
     def _schedule(self, h: Handle, intent, ev: list, T: float, swing: float, air: float, body: bool, jumps: bool) -> None:
         ex = self.expect
         h.snap, h.t = ex.state(), T
@@ -1069,6 +1153,7 @@ class Motor:
                 if e is not None and self.keys.pending(e[2]):      # held, its press still to come: this one is it
                     self.keys.cancel(e[2])
                     self.plan[key].remove(e)
+                    self._tidy()
                     stays.add(key)
                 down_t[key] = t
             elif key in stays:

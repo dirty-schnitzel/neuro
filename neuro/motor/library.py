@@ -60,6 +60,11 @@ LISTS = ("h", "g")              # a burst's holds and gaps (loot, buff)
 _INV = NormalDist().inv_cdf
 
 
+def alone_of(i: dict) -> float:
+    """How long the turning side of a backward jump-shot's instance is down alone before its attack key, s (the other key comes up `bo` after it goes down): the span "alone" of a draw's `within`."""
+    return i["off"] - i["ad"] - max(i["bo"], 0.0)
+
+
 def swing_tier(sw: float) -> int:
     """The attack-speed tier of a swing length (0.80 s x (10 + tier) / 16)."""
     return round(sw * 16 / 0.80 - 10)
@@ -109,7 +114,7 @@ class Pool:
     def inside(self, within: dict) -> list:
         """The instances whose times lie in the spans {time: (lo, hi)}, quickest first (no speed score: as recorded)."""
         return [k for k in (self.order or range(len(self.items)))
-                if all(lo - 1e-9 <= self.items[k].get(f, math.inf) <= hi + 1e-9 for f, (lo, hi) in within.items())]
+                if all(lo - 1e-9 <= (alone_of(self.items[k]) if f == "alone" else self.items[k].get(f, math.inf)) <= hi + 1e-9 for f, (lo, hi) in within.items())]
 
 
 class Library:
@@ -181,6 +186,10 @@ class Library:
         ok = p.inside(within)
         if ok:
             return ok, within
+        if "alone" in within and len(within) > 1:
+            self.spans["nobody"] += 1
+            within = {"alone": within["alone"]}
+            return p.inside(within) or None, within
         self.spans["nobody"] += 1
         return None, None
 
