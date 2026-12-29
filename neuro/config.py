@@ -678,6 +678,8 @@ class Utility:
     floor_end_held: bool = True     # THE SWITCH, ON since 2026-12-29, a repair: on a floor this way has already walked off with its take-off still ahead, the other walk key is held until the picture shows
                                     # the landing (mover.py, OFF ITS END AGAIN): the Swamp's rope at x 1177, up to 39 s of the same circle
     floor_end_s: float = 0.25       # ... s of walk: an end this near counts
+    walk_on_joined: bool = False    # THE SWITCH, OFF: it changes how the bot plays and has to be measured first (docs/refinement.md). On: the walk through the last kill begins on a floor of two joined
+                                    # nodes too, when the way goes on over the seam (mover.py, `first_side`). Off: there we stand until the body is free
     # ---- Rest and the hunt's limit (PLAN-utility step 5, B10; brain/utility/safe.py, rest.py) ----
     rest_body_px: float = 55.0      # our body on a rope: a line this tall over our feet (measurement 8, the rests: 60 hits)
     rest_margin_px: float = 5.0     # ... and this much more kept off a mob's body box

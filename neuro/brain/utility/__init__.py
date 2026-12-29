@@ -36,7 +36,7 @@ from .tiers import Tiers
 from .where import Where
 
 # the changes of the clearing loop (docs/plans/movement/clear-loop.md): the log's start names the ones that are on
-LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held", "turn_alone", "turn_unsure")
+LOOP = ("where_just_left", "foresee_end", "step_refit", "step_true", "rope_top_kept", "buff_taken", "approach_low", "climb_told", "refused_reseat", "floor_end_held", "turn_alone", "turn_unsure", "walk_on_joined")
 
 
 class Utility:

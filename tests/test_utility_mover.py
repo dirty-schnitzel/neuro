@@ -278,6 +278,30 @@ def test_the_first_side_is_the_side_it_then_walks_and_its_take_off_is_kept():
         assert side in (-1, 1) and walked == ["left" if side < 0 else "right"] and w.m.aim is aim
 
 
+# one floor of two nodes, joined at x 400, a step over each of them
+SEAM = Graph(the_map(fh(1, 0, 600, 400, 600), fh(2, 400, 600, 800, 600), fh(3, 500, 535, 700, 535), fh(4, 100, 535, 300, 535)), edges=False)
+
+
+@pytest.mark.parametrize("joined", [False, True])
+@pytest.mark.parametrize("src, x, dst, to, side, seam", [(1, 100, 3, 600, 1, True), (2, 700, 4, 200, -1, True), (1, 100, 2, 700, 1, False), (2, 700, 1, 100, -1, False), (1, 398, 2, 402, 0, False)])
+def test_the_first_side_over_a_seam_is_the_side_it_then_walks(src, x, dst, to, side, seam, joined):
+    """A way over the seam of a floor of two joined nodes begins with a walk leg (`seam`): no take-off, so with `walk_on_joined` off the walk through the last kill does not
+    begin there. A place on the other node of this very ground has no legs, and its side either way."""
+    for seed in range(4):
+        w = World(SEAM, seed=seed).put(src, x).rest(0.2)
+        with switched(w, walk_on_joined=joined):
+            legs, _ = w.ways.to(src, float(x), dst, float(to))
+            assert [q.link.kind for q in legs][:1] == (["walk"] if seam else [])
+            w.go(dst, to)
+            got, aim = w.m.first_side(src, float(x)), w.m.aim
+            assert got == (side if joined or not seam else 0)
+            w.look().look().look()
+            walked = [r for t, r, d, _ in w.sent if d and r in ("left", "right")]
+            assert walked == {-1: ["left"], 0: [], 1: ["right"]}[side] and (aim is None or w.m.aim is aim)
+            assert (aim is not None) == (seam and joined)
+            assert w.run().m.status == "done" and abs(w.b.x - to) <= TOL + 2, (seed, w.log)
+
+
 def test_no_way_there_is_given_up():
     g = Graph(the_map(fh(1, 0, 600, 1000, 600), fh(9, 1500, -300, 1700, -300)), edges=False)
     w = World(g).put(1, 300).go(9, 1600).run(2.0)
