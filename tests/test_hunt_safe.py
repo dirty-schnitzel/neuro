@@ -83,7 +83,7 @@ def test_the_lie_detector_in_the_exit_stops_it_and_is_the_users(tmp_path, monkey
     from neuro.perception.liedetector import LieDetector
     monkeypatch.setattr(LieDetector, "check", lambda self, frame, t, **kw: (bool(game.keys), 0.9, None))
     _, _, out = _run(tmp_path, monkeypatch, 20.0, screen=game.screen)
-    assert game.keys == ["esc"] and len(handed) == 1 and game.horn == [True, False] and "STOPPED: lie detector" in log(out)
+    assert game.keys == ["esc"] and len(handed) == 1 and game.horn[:2] == [True, False] and not any(game.horn[2:]) and "STOPPED: lie detector" in log(out)
 
 
 def test_the_scene_camera_lost_for_two_minutes_ends_it_where_we_stand():
@@ -96,3 +96,34 @@ def test_the_scene_camera_lost_for_two_minutes_ends_it_where_we_stand():
     obs = SimpleNamespace(exp_points=None, hp_now=500, hp_max=500, lie_detector=False, scene_cam=None)
     went = [t for t in range(90, 300) if b.look(float(t), None, obs, [], 0.0, 0.0, 0.0)]
     assert went[-1] == 209 and b.end_kind == "spot" and b.status == f"STOPPED: {WHY}: the scene camera is lost" and horn == [True]
+
+
+# ---- the Lie Detector ------------------------------------------------------------------------------------------------------------------------
+@pytest.mark.parametrize("what, why", [("the mouse", "your hand: the mouse"), ("a click", "your hand: a click"), ("the game", "the mini-game is open"), ("still", "it hangs still"),
+                                       ("its time", "its seconds are over")])
+def test_announced_the_bot_goes_on_to_a_safe_place_until_it_must_stop(tmp_path, monkeypatch, hunting, game, what, why):  # noqa: F811
+    t0 = time.perf_counter()
+    now, handed, fled = lambda: time.perf_counter() - t0, [], []                                # noqa: E731
+    past = lambda what_: what == what_ and now() >= 1.2                                         # noqa: E731
+
+    class Sees(hunting):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw)
+            self.lie_detector = SimpleNamespace(is_game=lambda: past("the game"))
+
+        def observe(self, *a, **kw):
+            obs = super().observe(*a, **kw)
+            obs.lie_detector = now() >= 0.6
+            return obs
+
+    class Screen(game.screen):
+        def cursor(self):
+            return (505.0 + 20 * past("the mouse"), 300.0)
+    monkeypatch.setattr(hunt_utility, "Perceiver", Sees)
+    monkeypatch.setattr(Utility, "flee", lambda b, secs: not fled.append(secs))
+    monkeypatch.setattr(Utility, "still", property(lambda b: past("still")))
+    monkeypatch.setattr(runner, "_key_down", lambda vk: vk == 1 and past("a click"))
+    monkeypatch.setattr(runner, "_on_lie", lambda rig, say, what: handed.append(now()))
+    _, kb, out = _run(tmp_path, monkeypatch, 20.0, cfg=cfg_with(lie_go_s=(0.7, 0.7)), screen=Screen)
+    assert "STOPPED: lie detector" in log(out) and f"the bot has stopped: {why}" in log(out) and len(handed) == 1 and handed[0] >= 1.1
+    assert game.horn == [True, False] and fled == [0.7] and not kb.held and game.keys == []        # (its own siren until serve's takes over)

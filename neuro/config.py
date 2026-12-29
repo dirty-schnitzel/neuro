@@ -726,6 +726,9 @@ class Utility:
     safe_wait_s: tuple = (120.0, 600.0)     # ... and waits there this long before the exit (the user, 2026-12-29: "within 10 minutes")
     safe_way_s: float = 180.0       # ... no still hang this long since it began, or since the last one ended: where we stand (two
                                     # places of `rest_tries` tries each fit in it)
+    lie_go_s: tuple = (5.0, 8.0)    # a Lie Detector is announced: this long at most on the way to a safe place, then the bot stops where it is (the
+                                    # announcement lasts about 10 s; the user reached his spot 3.2, 4.5 and 6.6 s after it came)
+    flee_floor_s: float = 1.0       # ... a floor counts as so much further than a rope: on one we may be pushed on
     limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point
     limit_way_s: float = 20.0       # the last rest: the cheapest safe place within this
     limit_still_s: tuple = (5.0, 30.0)  # ... still for this long, then the game is exited (the user, 2026-12-24: "5-30 secs")

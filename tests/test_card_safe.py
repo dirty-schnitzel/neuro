@@ -54,7 +54,9 @@ def play(tmp_path, monkeypatch, end, then=None, exits=True, owner="pc1", deaf=Fa
 
 
 def test_the_siren_sounds_from_its_first_look_until_the_game_is_gone(tmp_path, monkeypatch, short):  # noqa: F811
-    g = play(tmp_path, monkeypatch, End(monkeypatch))
+    endless = []
+    g = play(tmp_path, monkeypatch, End(monkeypatch), lambda c, k, m: endless.append(c.hunts[-1].siren.endless) if k == 40 else None)
+    assert endless == [True]
     assert g.h.status == f"STOPPED: {WHY}: over -> the game is exited" and g.m.names == ["esc", "up", "enter", "enter"]
     assert g.horn == [True, False] and g.beeps == [] and not g.h.siren.on and g.hands.owner == "pc1"
     assert g.horn_t[0] < g.m.keys[0][0] - 0.7 and g.horn_t[1] > g.m.keys[-1][0] + 0.3
@@ -159,3 +161,113 @@ def test_the_siren_goes_on_past_its_two_minutes_only_when_it_is_endless(endless)
     s.see(False)
     s.thread.join(1)
     assert not s.thread.is_alive() and (len(n) >= 4 if endless else len(n) == 1)
+
+
+# ---- the Lie Detector: to a safe place while it is only announced --------------------------------------------------------------------------------------------------
+class Lie:
+    """A Lie Detector at look 20: the announcement, its mini-game from look `game` on; the brain knows a way to a safe place and hangs there from look `still` on."""
+
+    def __init__(self, monkeypatch, game=999, still=999, place=True):
+        self.k, self.game, self.at_still, self.fled = 0, game, still, []
+        monkeypatch.setattr(Utility, "flee", lambda b, secs: place and not self.fled.append(secs) or place)
+        monkeypatch.setattr(Utility, "still", property(lambda b: self.k >= self.at_still))
+
+    def look(self, c, k):
+        self.k = k
+        if k == 1:
+            c.hunts[-1].per.lie_detector = SimpleNamespace(is_game=lambda: self.k >= self.game, check=lambda *a, **kw: (c.lie, 0.9, (1101, 489)))
+        c.lie = k >= 20
+
+
+def when(g):
+    """The look the hunt's last tick was, after the one the Lie Detector came at."""
+    return len([t for t in g.ticks if t["mode"] != "AFTER"]) - 20
+
+
+@pytest.mark.parametrize("what, why", [("the game", "the mini-game is open"), ("still", "it hangs still"), ("f8", "a key of yours"), ("printscreen", "a key of yours"), ("typed", "a key of yours"),
+                                       ("the mouse", "your hand: the mouse"), ("gone", "the announcement is gone"), ("the camera", "the scene camera is lost"),
+                                       ("the guard", "the game window is not seen")])
+def test_announced_the_bot_goes_on_to_a_safe_place_until_it_must_stop(tmp_path, monkeypatch, short, what, why):  # noqa: F811
+    end = Lie(monkeypatch, game=35 if what == "the game" else 999, still=35 if what == "still" else 999)
+
+    def then(c, k, m):
+        h = c.hunts[-1]
+        if k == 1:
+            h.hand_finder = SimpleNamespace(look=lambda plane: ("0_0", 500 + 10 * (what == "the mouse" and end.k >= 35), 300))
+            import numpy as np
+            h.per.K = np.zeros((768, 1366, 3), np.uint8)
+        if k == 22:
+            h.motor.hold({"left"})                      # (its way)
+        if k == 35:
+            c.held = sorted(h.motor.held())
+            if what in ("f8", "printscreen"):
+                c.hands.keys.inject(what)
+            elif what == "typed":
+                c.hands._program_key(0x41, False)
+            elif what == "gone":
+                c.lie = False
+            elif what == "the guard":
+                f, at = h.finder, h.finder.where
+                f.where = None
+                threading.Timer(0.5, lambda: setattr(f, "where", at)).start()
+            elif what == "the camera":
+                real = h.per.observe
+                h.per.observe = lambda *a, **kw: (lambda o: (setattr(o, "scene_cam", None), o)[1])(real(*a, **kw))
+        if k > 35 and what == "gone":
+            c.lie = False
+    g = play(tmp_path, monkeypatch, end, then)
+    assert g.h.status == "STOPPED: lie detector" and g.hands.owner == "user" and g.beeps == [] and g.m.names == []
+    assert f"the bot has stopped: {why}" in g.log and 13 <= when(g) <= 18 and 5.0 <= end.fled[0] <= 8.0
+    assert g.horn[0] is True and False not in g.horn and g.h.siren.on and not g.h.siren.endless
+    downs = [r for r in g.board if r.get("by") == "bot" and r.get("op") == "D"]
+    assert len(downs) == 1 and g.h.body.lie["t"] < g.h.body.lie["until"]
+    quiet_after_the_hunt(g.board)
+
+
+def test_its_seconds_over_it_stops_where_it_is(tmp_path, monkeypatch, short):  # noqa: F811
+    g = play(tmp_path, monkeypatch, Lie(monkeypatch), lie_go_s=(0.8, 0.8))
+    assert "its seconds are over" in g.log and 22 <= when(g) <= 27 and g.h.status == "STOPPED: lie detector"
+
+
+@pytest.mark.parametrize("what", ["the game", "no place"])
+def test_with_the_game_open_or_no_place_it_stops_at_once(tmp_path, monkeypatch, short, what):  # noqa: F811
+    end = Lie(monkeypatch, game=0 if what == "the game" else 999, place=what == "the game")
+    g = play(tmp_path, monkeypatch, end)
+    assert g.h.status == "STOPPED: lie detector" and when(g) <= 0 and not end.fled and g.hands.owner == "user"
+
+
+@pytest.mark.parametrize("where", ["the way", "the wait"])
+def test_in_a_safe_end_it_wins_and_nothing_exits(tmp_path, monkeypatch, short, where):  # noqa: F811
+    safe, lie = End(monkeypatch, still=999 if where == "the way" else 15, over=40), Lie(monkeypatch, still=15 if where == "the wait" else 30)
+    safe.look = lambda c, k: (setattr(safe, "k", k), setattr(c.hunts[-1].body.brain, "ending", WHY if k >= 10 else None), lie.look(c, k))
+    g = play(tmp_path, monkeypatch, safe)
+    assert g.h.status == "STOPPED: lie detector" and g.m.names == [] and g.hands.owner == "user" and False not in g.horn and not g.h.siren.endless
+    assert when(g) <= (0 if where == "the wait" else 13)
+    quiet_after_the_hunt(g.board)
+
+
+def test_abort_on_the_way_at_a_lie_detector_is_an_abort(tmp_path, monkeypatch, short):  # noqa: F811
+    def then(c, k, m):
+        if k == 25:
+            link = c.hunts[-1].link
+            take = link.take
+            link.take = lambda kind: kind == "abort" or take(kind)
+        if k > 25:
+            c.hunts[-1].link.__dict__.pop("take", None)
+    g = play(tmp_path, monkeypatch, Lie(monkeypatch), then)
+    assert g.h.status.startswith("aborted by the dashboard") and g.hands.owner == "pc1" and g.m.names == []
+
+
+def test_the_second_pcs_mouse_is_read_off_the_looks_own_picture(tmp_path, monkeypatch, short):  # noqa: F811
+    """The finder itself, made at the hunt's start: a recorded hand on the card picture K, resting, then moved."""
+    import numpy as np
+    import test_card_hunt
+    from test_hand import FIX, finder, placed
+    torch, k = finder().torch, list(FIX["name"]).index("0_0")
+    pictures = [torch.from_numpy(np.repeat(placed(FIX["cut"][k], 300 + d, 200)[..., None], 3, 2)).cuda() for d in (0, 9)]
+    lie = Lie(monkeypatch)
+    monkeypatch.setattr(test_card_hunt.Sight, "dev", finder().dev, raising=False)
+    monkeypatch.setattr(test_card_hunt.Sight, "K", property(lambda s: pictures[lie.k >= 35]), raising=False)
+    g = play(tmp_path, monkeypatch, lie)
+    assert "the bot has stopped: your hand: the mouse" in g.log and 13 <= when(g) <= 16 and g.h.hand_finder is not None
+    assert [t for t in g.ticks if "hand" in (t["timings"].get("parts") or {})]

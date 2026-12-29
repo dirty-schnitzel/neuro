@@ -31,8 +31,9 @@ with the user's keys handed to the tracker, no brain step; again -> the owner `b
 pause closed, "hunting". Stop (F8 / `stop`), the viewer closed, Exit: every key up, the hunt ends, the owner as
 remembered. Abort (`abort`): the owner `pc1` at once (the board's all-up), the hunt ends, the ack once the keys are
 up. F7 (a hunt runs), F9, F10 (between hunts): said, nothing done. Flag: a numbered line and that number in the
-next record. The Lie Detector: every key up, the siren, the hunt ends, the owner `user` (the user answers from this
-seat). The brain's own stop, an error (in the start too: whoever pressed F7 believes it hunts): every key up, the alarm,
+next record. The Lie Detector: the siren, the way to a safe place while only its announcement is up (runtime/hunt_utility.py, THE LIE DETECTOR;
+any key of this keyboard, a program key or a button stops the bot, `_lie_keys`; so does the second PC's mouse, read off the picture: `_hand`), then every key up, the
+hunt ends, the owner `user` (the user answers from this seat). The brain's own stop, an error (in the start too: whoever pressed F7 believes it hunts): every key up, the alarm,
 the owner as remembered. No frame from the card for a second: the same, the owner `pc1`. ONE END SOUNDS ONCE (`_known`):
 an error that comes after a stop's own alarm, the Lie Detector's siren or an end of the user's (F8, Abort, Exit) is a line
 in the log alone. The scene camera lost: as on the host (keys up, no brain step until it is found).
@@ -69,6 +70,7 @@ import numpy as np
 from ..dash.draw import drawing_of
 from ..motor import gestures as G
 from ..perception import icons
+from ..perception.hand import HandFinder, UserHand
 from . import lateness as LATE
 
 BUTTONS = {"printscreen": "Control", "f7": "Hunt", "f8": "Stop", "f9": "Mark", "f10": "Mode"}      # the program's keys that call an exit off
@@ -175,6 +177,7 @@ class Hunt:
         self.end_owner: str | None = None               # who gets the keys when it ends (None: as remembered)
         self.ways = None                                # the exit's (`_leave`), once it has begun
         self.control_on = False
+        self.hand_finder, self.hand = None, UserHand()  # the second PC's mouse at a Lie Detector (made in `_warm`)
         self.typed0 = 0                                 # what was typed on this PC up to a safe end's wait
         self.polls: list = []                           # when each poll was made (perf_counter): C7's check
         self.numbers: dict = {}
@@ -191,7 +194,10 @@ class Hunt:
 
     def _keys(self, keys, starting: bool = False) -> None:
         h, link, say = self.hands, self.link, self.say
-        if getattr(getattr(self, "body", None), "loud", False):
+        body = getattr(self, "body", None)
+        if body is not None and body.lie is not None:
+            return self._lie_keys(keys)
+        if body is not None and body.loud:
             return self._call_off(keys)
         arg = offered_arg(link) if link.on else None
         if link.take("abort"):
@@ -229,6 +235,29 @@ class Hunt:
             self.motor_release()
             self.body.sound(False)
             self.status = f"stopped by {who}: {CALLED_OFF}"
+
+    def _lie_keys(self, keys) -> None:
+        """A Lie Detector is announced and the bot on its way to a safe place: any key of the user's stops it, and the keyboard is theirs (HuntBody `_lie`)."""
+        lie, h = self.body.lie, self.hands
+        if self.link.take("abort"):
+            self.end_owner = "pc1"
+            h.switch("pc1", "abort")
+            self.motor_release()
+            self.status = self.status or "aborted by the dashboard -> every key up, the keys this PC's"
+        typed = lie.setdefault("typed", h.typed)
+        if any([keys.pressed(name) for name in BUTTONS]) or h.typed != typed:
+            self.motor_release()
+            lie["why"] = "a key of yours"
+
+    def _hand(self) -> str | None:
+        """What the second PC's mouse has just done (perception/hand.py), read off this look's picture."""
+        k = getattr(self.per, "K", None)
+        if self.hand_finder is None or k is None:
+            return None
+        t = time.perf_counter()
+        found = self.hand_finder.look(k[..., 0])
+        self.per.parts["hand"] = round(1000 * (time.perf_counter() - t), 2)
+        return self.hand.look(found)
 
     def motor_release(self) -> None:
         m = getattr(self, "motor", None)
@@ -350,6 +379,7 @@ class Hunt:
         door = H.Door(motor, style, hz, cfg.utility, graph)
         self.body = body = H.HuntBody(cfg, self.rec, say, link, per, brain, door, motor, prof, H.Expected(motor),
                                       self._on_lie, self.alarm, publish=self._publish, siren=self.siren)
+        body.hand = self._hand
         body.limit(time.perf_counter() - self.t0)
         self.user = hands.run_keys(self.rec.out / "user", self.t0)
         self.sent0 = hands.leo.mark()
@@ -416,6 +446,8 @@ class Hunt:
             self.per.observe(cut(source.as_frame(got[2]), *at), self.given, None, keys=[])  # (what needs our keys is
             #                                                                                 built now)
             warmed += 1
+        if self.status is None and getattr(self.per, "K", None) is not None:
+            self.hand_finder = HandFinder(self.per.dev)
         self.numbers["warmed"] = warmed
 
     def _move_L(self) -> None:
@@ -451,7 +483,11 @@ class Hunt:
                     self.end_owner = "pc1"
                     self.status = (f"stopped by the guard: {guard.why} -> every key up; nothing is pressed again "
                                    "(a new hunt is your word)")
-                    self.alarm()
+                    if body.lie is not None and not hands.lost:         # (it is still up: the user's)
+                        body.hand_over(guard.why)
+                        self.status = body.status
+                    else:
+                        self.alarm()
                     break
                 tick0 = time.perf_counter()
                 frame, _ = pacer.next()
@@ -582,13 +618,13 @@ class Hunt:
         if self.control_on:
             self._taped("control", False)               # (a recording's Control period ends with the hunt)
         motor, body = getattr(self, "motor", None), getattr(self, "body", None)
-        if body is not None and body.loud:
-            body.sound(False)
+        if body is not None and (body.loud or body.lie is not None and body.end_kind != "lie"):
+            body.sound(False)                           # (a Lie Detector still up: observing sounds it)
         if motor is not None:
             left = sorted(motor.held())
             motor.release_all()
             motor.stop()
-            owner = self.end_owner or self.before
+            owner = self.end_owner or ("user" if body is not None and body.lie is not None else self.before)
             if hands.lost:
                 owner = "pc1"
             if hands.owner != owner:

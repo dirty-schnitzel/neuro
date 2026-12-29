@@ -74,6 +74,7 @@ class Utility:
         self.situation = None
         self.died = False                       # the stop is our death: nothing follows it, the game stays open
         self.reason = self.ending = None        # why the bot must not hunt on, once it must not; the same when a safe end runs for it
+        self.fleeing = None                     # a Lie Detector is announced: the seconds there are for the way to a safe place
         self._stocks()
         self.log = {}
         self.stats = Counter()
@@ -165,7 +166,7 @@ class Utility:
         if s.hp is not None and s.hp <= 0:
             self.died = True
             return "we died"
-        if self.reason is not None:             # (the first one stands)
+        if self.reason is not None or self.fleeing is not None:         # (the first one stands)
             return None
         c, share, cast = self.cfg, s.hp_share, s.f.cast_mp
         if not c.safe_end:
@@ -199,6 +200,19 @@ class Utility:
         return True
 
     @property
+    def still(self) -> bool:
+        """We hang or stand still in a safe place, whatever for."""
+        return self.rest is not None and self.rest.state == "still"
+
+    def flee(self, secs: float) -> bool:
+        """A LIE DETECTOR is announced (rest.py `flee`): from the next step on we go to the nearest safe place, `secs` for it, no shot on purpose -> False:
+        there is no place to go to, or we are in one."""
+        if self.rest is None or not self.rest.places or self.still:
+            return False
+        self.fleeing = secs
+        return True
+
+    @property
     def spot(self) -> bool:
         """`planned`, and no safe place was reached: the hunt ends where we stand."""
         return self.rest.spot
@@ -225,6 +239,8 @@ class Utility:
             self.log = {"t": round(t, 4), "fg": None, "rho": round(rho, 4), "goals": {}, "choices": [], "fired": [],
                         "options": [], "acts": [], "ms": None, "stop": stop}
             return [], stop
+        if self.fleeing is not None and self.rest.flee_s is None:
+            self.rest.flee(s, self.fleeing)
         if self.ending is not None:
             self.potions["hp"].hushed = self.potions["mp"].hushed = self.hanging is not None
         acts = self.tiers.step(s)

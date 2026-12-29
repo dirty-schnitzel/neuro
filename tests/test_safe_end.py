@@ -295,3 +295,85 @@ def test_with_the_safe_end_off_the_old_lines_hold():
     assert r.stop is None
     bar(r, hp=0, now=100)
     assert "critical line" in r.stop
+
+
+# ---- at a Lie Detector (rest.py `flee`): the hunt's side: tests/test_card_safe.py, tests/test_hunt_safe.py ------------------------------------------------------------
+def flee(r, secs=8.0, **kw):
+    assert r.b.flee(secs)
+    return r.tick(**kw)
+
+
+def test_at_a_lie_detector_the_very_look_takes_the_nearest_place_with_a_mob_in_reach():
+    r = Rig()
+    r.tick(mobs=[(1, 1, 700)], x=750.0, n=5)
+    flee(r, mobs=[(1, 1, 700)], x=750.0)
+    assert r.fg == "rest" and r.r.state == "way" and node(r) == -1 and r.stop is None and r.b.ending is None
+    n = len(r.asked)
+    r.tick(mobs=[(1, 1, 700)], x=750.0, n=30)
+    assert len(r.asked) == n and not [a for t, a in r.keys if t > r.t - 1.4 and type(a).__name__ == "Play"]
+
+
+def test_in_a_flight_no_shot_is_handed_over_and_it_goes_once_we_land():
+    from types import SimpleNamespace
+    r = Rig()
+    r.tick(mobs=[(1, 1, 700)], n=40)
+    n = len(r.keys)
+    for k in range(8):                                  # (test_utility_rest.py: the next shot is due 0.2 s before we land)
+        end = r.t + 0.05 * (6 - k) + 0.05
+        r.expect = SimpleNamespace(swing_until=end - 0.1, air_until=end, facing=1, pending=(), walking=0)
+        flee(r, mobs=[(1, 1, 700)], place="air", y=560.0) if not k else r.tick(mobs=[(1, 1, 700)], place="air", y=560.0)
+    assert not [a for _, a in r.keys[n:] if type(a).__name__ == "Play"]
+    r.expect = None
+    r.tick(mobs=[(1, 1, 700)], n=2)
+    assert r.fg == "rest" and r.r.state == "way"
+
+
+def test_a_place_too_far_for_the_seconds_there_are_is_none():
+    r = flee(Rig(), secs=0.2, x=20.0)
+    assert r.b.planned and not r.asked
+
+
+def test_in_a_safe_place_or_with_none_there_is_nowhere_to_go():
+    r = Rig().owe().hang()
+    assert r.b.still and not r.b.flee(8.0)
+    assert not Rig(ropes=()).b.flee(8.0)
+    r = Rig()
+    r.b.rest = None
+    assert not r.b.still and not r.b.flee(8.0)
+
+
+def test_on_a_rope_in_its_safe_piece_we_are_there():
+    r = Rig()
+    r.tick(rope=-1, y=450, n=3)
+    flee(r, rope=-1, y=450)
+    assert r.b.still and not [a for a in r.acts if type(a).__name__ in ("Go", "Play")]
+    r = Rig()
+    r.tick(rope=-1, y=310, n=3)                         # in reach of the floor above
+    flee(r, rope=-1, y=310)
+    assert not r.b.still
+
+
+def test_a_rope_before_a_floor_as_near():
+    from test_utility_safe import fh
+    floors = [fh(1, 0, 600, 1600, 600), fh(2, 0, 300, 1600, 300), fh(3, 500, 540, 700, 540)]
+    r = Rig(floors=floors, ropes=[(800, 300, 560)], spawns=[(7, 400, 600, 1), (7, 400, 300, 2)])
+    assert {p.node for p in r.r.places} == {-1, 3}
+    s = r.tick(x=700.0).b.situation
+    r.r.flee_s = 8.0
+    r.r.secs = {i: (s.t, 2.0 if p.node == 3 else 2.5) for i, p in enumerate(r.r.places)}
+    known, i = r.r._where(s)
+    assert known and r.r.places[i].node == -1
+
+
+def test_a_way_to_a_safe_place_goes_on_at_a_lie_detector_and_a_reason_begins_no_alarm():
+    r = ended(Rig())
+    r.go()
+    flee(r)
+    assert r.r.state == "way" and len(r.asked) == 1 and r.b.ending == WHY
+    r = flee(Rig())
+    ended(r, n=5)
+    assert r.b.ending is None and r.stop is None
+    r = Rig().tick(n=3)
+    r.c.stop_reason = WHY                               # ... nor one of the very same look
+    flee(r)
+    assert r.b.ending is None and r.stop is None and r.r.flee_s

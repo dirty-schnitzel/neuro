@@ -34,7 +34,13 @@ PLAN-utility's switch they run in the Perceiver's shadow beside world.py) and al
 needs our keys as they were sent. It does not start without them: no tracker (config Track.shadow off, no graph),
 no style file, an `--area` node the map does not have.
 
-OUTSIDE THE BRAIN, as in every hunt (runtime/hunt_v2.py): the Lie Detector -> keys up, siren, stop; the game not
+THE LIE DETECTOR (step 5b; `HuntBody._lie`): the siren at once; the user answers it, never the bot. While only its announcement is up - 5-10 s and more - the bot goes
+on to the nearest safe place (rest.py `flee`), no shot on purpose, and STOPS AT ONCE, every key up and nothing pressed after it, when: the user's mouse moves
+or clicks (`hand`: this PC's own, or the hand in the card's picture, perception/hand.py), a key of the user's comes, the mini-game's window opens
+(liedetector.is_game), it hangs still, no safe place is near enough, the announcement is gone, the camera, the tracker or the brain says stop, or `lie_go_s`
+(drawn, 8 s at most) are over. Then the hunt is over as ever: `on_lie`, the game stays open, nothing exits after it - in a safe end or the limit's last rest too.
+
+OUTSIDE THE BRAIN, as in every hunt (runtime/hunt_v2.py): the game not
 focused, its window moved or not 1366x768 -> keys up, pause; the scene camera not found -> every key released and no
 brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); a look
 more than config Motor `deadman_s` late -> the Motor has released every key at its tick, and the brain, which believes
@@ -52,6 +58,7 @@ between perceived frames, the late ticks; the `speed:` line is a tick's WORK, wi
 here or in the brain counts ticks - every wait is in seconds and the tick period is measured (Situation.period).
 """
 import json
+import math
 import random
 import time
 import traceback
@@ -71,6 +78,7 @@ from ..motor import gestures as G
 from ..motor.library import Library
 from ..motor.motor import Motor
 from ..perception import hud, icons
+from ..perception.hand import MOVED_PX
 from ..perception.perceiver import Perceiver
 from ..scene import PLAY_H
 from . import exit_game, window
@@ -152,6 +160,8 @@ class HuntBody:
         self.on_lie, self.alarm = on_lie, alarm
         self.siren, self.loud = siren, False                # card/live.Siren (None: silent); it sounds for an end of the bot's own
         self.beeped = False                                 # the alarm has sounded
+        self.hand = None                                    # () -> what the user's mouse has just done, or None; asked while a Lie Detector is up
+        self.lie = None                                     # a Lie Detector came: {"t", "until", "why": what has stopped the bot}
         self.publish = publish or link.tick
         self.exp = ExpMeter()
         self.news = profile.News(perceiver.profile_watch)
@@ -196,6 +206,38 @@ class HuntBody:
         self.limit_t = now + 60.0 * minutes
         self.brain.rest.limit_at(self.limit_t)
 
+    def _lie(self, t: float, obs) -> str | None:
+        """A Lie Detector is up, or was at the look before (the module's text) -> why the bot stops now, None: it goes on to a safe place."""
+        d = getattr(self.perceiver, "lie_detector", None)
+        game = getattr(d, "is_game", lambda: True)()                # (nobody to say which window it is: the game)
+        first = self.lie is None
+        if first:
+            secs = random.uniform(*self.cfg.utility.lie_go_s)
+            self.lie = {"t": t, "until": t + secs, "why": None}
+            if self.siren is not None:
+                self.siren.see(True)
+            go = not game and self.brain.flee(secs)
+            self.say("LIE DETECTOR on screen (" + ("its mini-game" if game else "announced") + "): the siren; " + (
+                f"to the nearest safe place, {secs:.0f} s at most - your mouse or a key stops the bot" if go else "the bot stops where it is"))
+            if not go:
+                return "the mini-game is open" if game else "it is in a safe place" if self.brain.still else "there is no safe place on this map"
+        hand = self.hand() if self.hand is not None else None
+        return (self.lie["why"] or (f"your hand: {hand}" if hand else None) or ("the announcement is gone" if not obs.lie_detector else None)
+                or ("the mini-game is open" if game else None) or ("it hangs still in a safe place" if self.brain.still else None)
+                or ("the scene camera is lost" if obs.scene_cam is None else None) or ("the tracker stopped" if self.perceiver.mob_tracker is None else None)
+                or ("its seconds are over" if t >= self.lie["until"] else None))
+
+    def hand_over(self, why: str) -> bool:
+        """The Lie Detector is the user's from here on: every key is up."""
+        self.motor.release_all()
+        self.say(f"the bot has stopped: {why}")
+        self.loud = False
+        if self.siren is not None:
+            self.siren.endless = False                      # (it is the Lie Detector's from now on)
+        self.on_lie(self.say)
+        self.status, self.end_kind = "STOPPED: lie detector", "lie"
+        return False
+
     def _icon(self, frame, t: float) -> None:
         """Dark Sight's icon for the Rest goal, and its Speed for the facts - read only while the goal asks."""
         rest, buffs = self.brain.rest, self.perceiver.buffs
@@ -227,11 +269,8 @@ class HuntBody:
         for line in self.news.lines(perceiver.profile_watch):
             say(line)
             link.character(perceiver.profile_watch)
-        if obs.lie_detector:
-            motor.release_all()
-            self.on_lie(say)
-            self.status, self.end_kind = "STOPPED: lie detector", "lie"
-            return False
+        if (obs.lie_detector or self.lie is not None) and (why := self._lie(t, obs)):
+            return self.hand_over(why)
         if perceiver.mob_tracker is None:
             motor.release_all()
             self.status, self.end_kind = f"STOPPED: the tracker stopped ({perceiver.shadow_error})", "alarm"
@@ -315,6 +354,8 @@ class HuntBody:
         mode = "PAUSED" if lost_n else brain.mode
         self.publish(rec.n + 1, frame, obs, mode, timings, rec.flags)
         rec.tick(frame, obs, [], mode, timings, facts=getattr(perceiver, "facts", None))
+        if self.lie is not None and (stop or planned or brain.still):       # (it wins over every end)
+            return self.hand_over(stop or planned or "it hangs still in a safe place")
         if planned:                          # (no alarm: nothing went wrong; what follows is the loop's - runtime/exit_game.leave)
             motor.release_all()
             self.status, self.end_kind = f"{'STOPPED' if self.loud else 'ended'}: {planned}", "planned" if not self.loud else "spot" if spot else "waited"
@@ -412,6 +453,24 @@ def attack_holds(prof) -> bool:
     return bool(next((s.hold for s in prof.skills if s.key and s.key == prof.roles().get("attack")), False))
 
 
+class HostHand:
+    """This PC's mouse, for a Lie Detector: `HuntBody.hand`. `cursor()`: its place in the picture (capture.Screen.cursor), None: outside."""
+
+    def __init__(self, cursor):
+        self.cursor, self.at, self.looks = cursor, None, 0
+
+    def __call__(self) -> str | None:
+        from .runner import _key_down
+        at, self.looks = self.cursor(), self.looks + 1
+        if any(_key_down(vk) for vk in (1, 2, 4)):
+            return "a click"
+        if self.looks == 1:
+            self.at = at
+        elif (at is None) != (self.at is None) or at is not None and math.dist(at, self.at) >= MOVED_PX:
+            return "the mouse"
+        return None
+
+
 def any_key() -> bool:
     """Is a key of this PC's keyboard down now."""
     from .runner import _key_down
@@ -480,8 +539,10 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
                   log_path=rec.out / "keys.jsonl", style=lib, roles=G.roles_of(prof), facts=perceiver.registry,
                   period=1.0 / cfg.perception.bot_fps, attack_holds=attack_holds(prof)).start()
     door = Door(motor, style, hz, cfg.utility, graph)
+    siren = Siren()
     body = HuntBody(cfg, rec, say, link, perceiver, brain, door, motor, prof, Expected(motor),
-                    lambda say: _on_lie(rig, say, "LIE DETECTOR on screen -> keys released"), alarm, siren=Siren())
+                    lambda say: (siren.see(False), _on_lie(rig, say, "LIE DETECTOR on screen -> keys released")), alarm, siren=siren)
+    body.hand = HostHand(screen.cursor)
     body.limit(time.perf_counter() - t0)
     sent0 = sender_mark()
     start = time.perf_counter()
@@ -535,8 +596,8 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
             link.phase("siren", True)
             alarm()
     finally:
-        if body.loud:
-            body.sound(False)
+        if body.loud or body.lie is not None and body.end_kind != "lie":
+            body.sound(False)                        # (a Lie Detector still up: serve looks for it between hunts too)
         motor.release_all()
         motor.stop()
         rig.kb.release_all()

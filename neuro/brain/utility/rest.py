@@ -40,6 +40,11 @@ says why the hunt is over; `spot`: no place was reached, or none for `safe_way_s
 stand. The first end stands: a reason that comes in the limit's last rest only hurries it, the limit that comes in a safe end is not looked at; potions picked up
 on the way change nothing. The alarm, the user's keys and the exit are the hunt's (runtime/hunt_utility.py).
 
+AT A LIE DETECTOR (`flee`; the user, 2026-12-29: "go quickly to a safe spot to solve it manually"): the last rest again, with no wait: at the next yield point to the
+place with the shortest way, of either kind, a rope before a floor as near (`flee_floor_s`: on a floor we may be pushed on), every way priced in one look; one that is not
+reached in the seconds the hunt gives it is none. On a rope in such a place already: that is it. A way under way goes on. The hunt stops the bot (runtime/hunt_utility.py, THE LIE
+DETECTOR): still, no place, or one of its own reasons.
+
 DARK SIGHT (config `dark_sight`; a skill of use `hide`, a toggle the game ends at our next attack). On a map with no place of either kind the nearest rope is
 one ("dark"), and it is the last rest's when no safe one is near: hanging still there, ONE press - never a buff's tapped cast - and the rest counts from the
 moment its MP step has come and its icon has held for `HELD_S` (perception/icons.py, read by the hunt while `wants_icon`); else one more try, then the rest is
@@ -170,6 +175,7 @@ class Rest(Goal):
         self.last = False                       # it has come: the rest under way or due is the last one
         self.reason = None                      # ... a safe end's: why the bot must not hunt on; None: the limit's
         self.hurry = False                      # ... and it begins at the next yield point
+        self.flee_s = None                      # a Lie Detector: the seconds there are for the way
         self.end_t = 0.0                        # a safe end: since when we hang nowhere; until when we wait, once we have
         self.until = None
         self.spot = False                       # `planned`, and no place was reached: the hunt ends where we stand
@@ -196,6 +202,21 @@ class Rest(Goal):
         elif not self.active:
             self.state, self.again_t = "idle", -INF
         return True
+
+    def flee(self, s, secs: float) -> None:
+        """A LIE DETECTOR is announced (the module's text): `secs` for the way to the nearest safe place."""
+        self.hurry = self.late = True
+        self.flee_s = secs
+        if not self.last:
+            self.last, self.reason, self.end_t, self.tag_t = True, "the Lie Detector", s.t, s.t
+        if self.active:
+            return
+        self.state, self.again_t = "idle", -INF
+        if s.seen and s.place == "rope":
+            here = [i for i, p in enumerate(self.places) if p.node == s.node and p.kind != "dark" and p.lo <= s.y <= p.hi and i not in self.barred]
+            if here:
+                self.at, self.way_t = here[0], s.t
+                self._still(s)
 
     def _wait(self, s) -> float:
         """How long a safe end's still hang lasts from now: the wait is drawn once, a second place gets what is left of it."""
@@ -265,10 +286,10 @@ class Rest(Goal):
         todo = self._open()
         if not todo or s.place not in ("stand", "air") or not s.seen or s.x is None or s.floor not in self.combat.where.ways.map.floors:
             return                              # (the last: in the air off a rope, no floor known below)
-        i = min(todo, key=lambda i: self.secs.get(i, (-INF,))[0])
-        p = self.places[i]
-        at = (p.lo + p.hi) / 2 if p.node < 0 else min(max(s.x, p.lo), p.hi)
-        self.secs[i] = (s.t, self.combat.where.ways.to(int(s.floor), float(s.x), p.node, at)[1])
+        for i in todo if self.flee_s is not None else (min(todo, key=lambda i: self.secs.get(i, (-INF,))[0]),):
+            p = self.places[i]
+            at = (p.lo + p.hi) / 2 if p.node < 0 else min(max(s.x, p.lo), p.hi)
+            self.secs[i] = (s.t, self.combat.where.ways.to(int(s.floor), float(s.x), p.node, at)[1])
 
     def _marked(self, p) -> bool:
         """A rope that touches a marked ground: the floor at its top or the one under its foot."""
@@ -285,6 +306,9 @@ class Rest(Goal):
         if any(s.t - self.secs.get(i, (-INF,))[0] > max(FRESH_S, 1.5 * len(todo) * s.period) for i in todo):
             return False, None
         c = self.cfg
+        if self.flee_s is not None:
+            can = [(self.secs[i][1] + (c.flee_floor_s if self.places[i].node > 0 else 0.0), i) for i in todo if self.places[i].kind != "dark" and self.secs[i][1] <= self.flee_s]
+            return True, min(can)[1] if can else None
         cost = {i: self.secs[i][1] + (c.rest_hop_s if self.places[i].kind == "hop" else 0.0) for i in todo if self.secs[i][1] < INF}
         can = sorted(cost, key=lambda i: (cost[i], i))
         if self.last:
