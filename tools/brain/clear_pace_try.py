@@ -27,7 +27,8 @@ def told(e) -> str:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("runs", nargs="+")
-    ap.add_argument("--side", required=True), ap.add_argument("--fix", default="")
+    ap.add_argument("--tune", action="append", default=[], help="part.name=value, more than once: on top of the arm's; the side may be another than the arm's")
+    ap.add_argument("--side", required=True), ap.add_argument("--fix", default=""), ap.add_argument("--new", action="store_true", help="another side than the arm's: the repairs as built")
     a = ap.parse_args()
     P.load(C.CLEAR / "sides" / a.side)
     from neuro.sim.run import Run
@@ -40,13 +41,16 @@ def main() -> None:
     for z in a.runs:
         batch, arm, seeds = z.split(":")
         for seed in R.seeds_of(seeds):
-            key = (batch, arm, seed, a.fix)
+            key = (batch, arm, seed, a.fix or " ".join(a.tune), *([a.side] if a.new else []))
             if key in have:
                 continue
             while R.hunt_on():
                 time.sleep(30)
             side, settings, runs = P.arm_of(batch, arm, None)
-            assert side.name == a.side, f"{arm} is of {side.name}"
+            assert side.name == a.side or a.new, f"{arm} is of {side.name}"
+            if a.tune:
+                o = settings["player"]["options"]
+                o["tune"] = {**o.get("tune", {}), **R.tuned(a.tune)}
             r = Run(Settings.from_dict({**settings, "seed": seed})).watch()
             said.clear()
             wrong = bad = 0
@@ -68,10 +72,13 @@ def main() -> None:
                    "wrong": wrong / 30, "bad": bad / 30, "no": sum(x.startswith("NO") for _, x in said), "flags": r.brain.combat.where.model.flags}
             with open(out, "a", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(row) + "\n")
-            print(f"{arm} {seed} [{a.fix or 'nothing'}]: {'THE SAME RUN' if same else 'other from %.1f s (%d of %d events)' % (row['first'], len(other), len(now))}; EXP {row['exp'][0]:.0f} -> {row['exp'][1]:.0f}; stretches {S[0]} -> {S[1]}; a climb key wrong {wrong / 30:.1f} s, any {bad / 30:.1f} s; "
+            print(f"{arm} {seed} [{a.fix or ' '.join(a.tune) or 'nothing'}]: {'THE SAME RUN' if same else 'other from %.1f s (%d of %d events)' % (row['first'], len(other), len(now))}; EXP {row['exp'][0]:.0f} -> {row['exp'][1]:.0f}; stretches {S[0]} -> {S[1]}; a climb key wrong {wrong / 30:.1f} s, any {bad / 30:.1f} s; "
                   f"takes refused {row['no']}, flags {row['flags']}; stop {r.stop}", flush=True)
             if other and len(other) < len(now) / 4:
                 print("   ", *(f"{x} | {y}" for _, x, y in other[:3]), sep="\n    ", flush=True)
+            for t, x in r.lines:
+                if "refused by its forecast" in x:
+                    print(f"    {t:.1f} s {x}", flush=True)
             r.close()
 
 
