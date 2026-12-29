@@ -4261,23 +4261,23 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 
 ## Step 5c (written 2026-12-29 with the user; written again the same evening): the pet's food, by sight
 
-**Why.** Under fullness 30 the pet is sad; at 5 (v83) it goes home: no loot and no potions by it. A hunt is short and starts at an unknown fullness, so a clock alone does not know it.
+**Why.** Under fullness 30 the pet is sad; at 0 it disappears (the user, 2026-12-29, verified in the game: "it disappears when 1 fullness runs out"; v83's 5 is wrong here): no loot and no potions by it. A hunt is short and starts at an unknown fullness, so a clock alone does not know it.
 
 **What was measured (2026-12-29, Beeperz's Black Kitty, client id 5000004; scripts and outputs: `F:\dev\maple-corpus\work\utility-plan\pet\`):**
 - **The sad recording `20261229_174959_card`** (a bot hunt of 649 s on Murky Swamp II, fullness 30 -> 14 by the user), one look every 2 s, the client's `hungry/0` picture, both ways round, in a
   box around our tag: **seen on 47 of 317 looks (15 %)**, the first at 20 s, the longest time without it 64 s. While it moved it showed `move` and `jump`, never the normal standing pose.
 - **The error (root mean square, grey levels) separates cleanly:** a sad cat 8.6-35.5, also half covered by us, a leaf, grass or a mob (all looked at: `sheet.png`, `sheet2.png`), then nothing up to
   45.0. **A cat that is fine: never under 46.6 on 487 looks** of three hunts (`20261228_235429`, `20261227_235209` on the Swamp, `20261226_104310` on Line 1). The limit: 40.
-- **How often to look**, the wait from any moment to the first sighting (median / 9 in 10 / worst): every 2 s 8 / 26 / 62 s; 4 s 16 / 48 / 104; 10 s 40 / 160 / 310; 30 s 120 / 450 / 870. From 30 to 5
-  is about 16 minutes of play: every 30 s can come too late, every 2 s cannot by far.
+- **How often to look**, the wait from any moment to the first sighting (median / 9 in 10 / worst): every 2 s 8 / 26 / 62 s; 4 s 16 / 48 / 104; 10 s 40 / 160 / 310; 30 s 120 / 450 / 870. From 30 to 0
+  is about 19 minutes of play: every 30 s can come too late, every 2 s cannot by far.
 - **The box:** 400 x 125 px holds all 47 (the cat's middle within 136 px of our tag's; its feet from 9 px over the tag's top to 72 px under it, when we jump); 300 px wide 46.
 - **The cost:** 8 ms a look at p50, 10 at p90 (400 x 125, two pictures, one CPU thread). The BGR picture it needs is already made on every look (`card/perceiver.py`, `picture`).
 - **How fast it gets hungry** (for the sleep below): 1 point per 37.5 s active, 75 s AFK (the user's reading; `20261229_165336_card`, the pet menu open: 38.8 and 74.3 s; two bot hunts: 40.5 and 40.6).
-- **Not checked in Classic World** (v83 code; the same on https://meowdb.com/msclassic/formulas/pets): one food +30, at most 100; at 5 it goes home; food given at 100 costs 1 closeness.
+- **Not checked in Classic World** (v83 code; the same on https://meowdb.com/msclassic/formulas/pets): one food +30, at most 100; food given at 100 costs 1 closeness.
 
 **What is built:**
 1. **The profile:** `[pet] name = "Black Kitty"` picks the client's pictures (`assets build` takes every pet's `hungry`); an `[[item]]` "Pet Food", key `pagedown`, `use = "pet"`. No `[pet]` or no food on the
-   bar: no look.
+   bar: no look. The pet's facts above (sad under 30, gone at 0, the two rates) go into `docs/game_rules.md` H6.
 2. **The look** (`perception/pet.py`): every 2 s, on its own thread like the Lie Detector's (the tick only hands the box over), the box above around our tag; our tag not read: the next tick it is. Sad = an
    error under 40. One sighting is enough. The box, the period and the limit in config.
 3. **The Feed goal** (`brain/utility/feed.py`, a background tap like Potion): sad seen -> after a drawn delay, in a lull (`buff.lull`), 3 foods, their gaps drawn.
