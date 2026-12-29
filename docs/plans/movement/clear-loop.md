@@ -367,3 +367,12 @@ The simulated game has the 30 ms step (`sim/world.py:351`) and shows the fault: 
 - **Part 1:** no shot that turns is thrown before its arrow was alone 30 ms + 8 (the board's grid); a gesture that cannot give it is drawn again, the brain offers no attack key before its own tap has turned us. None refused in six hunts. The drawn times are slower than before at the quick end of every kind. **Part 2:** a shorter turn is "not sure": the next shot presses its arrow.
 - Found: an arrow's press replaced by another stayed "down" in the Motor's belief for good; mended when either switch is on.
 **The bar, written before its batch** (a repair; arm `face` against `all`, the same bot, new claw, seeds 1-40 of the Swamp and of Line 1): wrong-way casts at most a tenth; EXP not more than 2 % lower on either map (the mean); touches a kill not higher beyond chance; quick turns reported. A reviewer reads code and runs. Then a live hunt before it becomes the default.
+
+**THE BAR IS MET, 2026-12-29 13:55** (`face` against `all`, new claw, seeds 1-40; the wrong-way casts counted by the manager: the side the bot asked for against the side the game threw):
+
+| | Wrong-way casts | EXP | Touches a kill | Quick turns a minute | Pauses a minute |
+|---|---|---|---|---|---|
+| the Swamp | 361 of 23,281 (1.55 %), in 40 of 40 hunts -> **0 of 22,788** | -0.4 % (+-1.7) | -4.2 % (+-5.2) | 5.62 -> 5.69 | 2.11 -> 2.08 |
+| Line 1 | 200 of 19,715 (1.01 %), in 39 of 40 -> **0 of 20,060** | **+2.9 % (+-1.5)**, higher in 31 of 40 | -2.8 % (+-5.9) | 6.79 -> 6.80 | 3.01 -> 3.16 |
+
+No hunt stopped. The EXP on Line 1 is one of two maps on the usual seeds, not a proven gain. The reviewer's word and a live hunt are to come.
