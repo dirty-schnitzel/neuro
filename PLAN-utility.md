@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 22:38
+- **Updated:** 2026-12-29 22:47
 - **Now:** step 5b, now "Safety & exit" (approved 2026-12-29), is being built: 5b-1, then 5b-2. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the speed rows, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5b-2: the four proposals in "Step 5b" (recommended). 2. 5c: the word for its speed rows, then for the live feeding. 3. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 4. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 5. The Delinquent Rudolph: a tracker session, or its hits apart. 6. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Waiting on the user:** 1. 5c: the word for its speed rows, then for the live feeding. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4350,9 +4350,9 @@ the live hunt go once, after both.**
   open, no exit follows. Measured first, on the bank's `lie\` clips: is our place still known with the window over the picture; can the cursor be read. If the cursor cannot be read well, the other reasons do it, and that is said.
 
 **5b-2:**
-- **The card's rate outside its band, its pictures still fresh:** the safe end, if the simulator shows that the bot still climbs reliably at such a rate; else the end on the spot.
+- **The card's rate outside its band, its pictures still fresh:** the end on the spot, no simulator work (4, below).
 - **A jump key with no take-off (L's stops), an error of the program or the tracker, the scene's position or our name tag lost for 2 minutes** (today the bot stands there and says nothing): the end on the spot. After an error nothing of the brain is used.
-- **The game window not seen:** 9 of 170 card hunts ended so. Read: below; what changes waits for the user's word.
+- **The game window not seen:** 9 of 170 card hunts ended so. Read, and what changes: 1, below.
 **Unchanged:** F8, Stop, Abort, Exit: the game stays open. A death, the board's link lost, no picture from the card: every key up, the alarm.
 (How 170 card hunts ended: out of stars 4, no MP potion 2, a cast's cost 2, window not seen 9, link lost 2, rate 2, no take-off 6, an error 1, the limit 1; no death, no HP end.)
 
@@ -4361,11 +4361,11 @@ the live hunt go once, after both.**
 - **The rate, 2:** false alarms of the band 59.9-60.1, wider since 4b761afd (59.5-60.5); none since. **The jump key, 6:** four were a mob's knock-back (such a jump is made again since), one an open chat box, one that fits a chat box. **The board's link, 2:** a pulled plug, and one real fault of 322 ms without
   an answer (a retry 84 ms later was answered). **The error, 1:** a level written as text in a character's file.
 - **Not in the count: a frozen program,** `20261228_235323_card_hunt_3`: its loop stopped at 1061 s, the board let go of the keys, and for 55 s and more nothing said so. An alarm inside the loop cannot sound then.
-**Proposed for 5b-2 by the manager, for the user's word:** (1) under Control the window not seen ends nothing: the hunt stays paused (PLAN-dashboard's question 3, open since 2026-12-21); in the bot's own play every key up, up to 15 s of waiting for it, then the alarm; back, our place is read anew. (2) The board's link is
-tried again for about 0.5 s before the hunt ends. (3) The alarm for a frozen loop comes from outside it, after about 3 s. (4) With the rate's false alarms gone, no simulator work for it: outside the band with fresh pictures = the end on the spot.
+**Part of 5b-2, the user's word of 2026-12-29 ("accepted" to 1, 2 and 4; to 3 "no need"):** (1) under Control the window not seen ends nothing: the hunt stays paused (PLAN-dashboard's question 3, open since 2026-12-21); in the bot's own play every key up, up to 15 s of waiting for it, then the alarm; back, our place is read anew. (2) The board's link is
+tried again for about 0.5 s before the hunt ends. (3) NOT built: an alarm for a frozen loop, from outside it. (4) With the rate's false alarms gone, no simulator work for it: outside the band with fresh pictures = the end on the spot.
 
 **The gate.** Each agent: a test for each line above, seen failing on the code without it; the tests of the areas touched. **Once, after both:** the whole suite; `bot speed` and the brain's p50 beside `utility-build`'s, in turn; in the simulator hunts begun with few HP
-potions, few MP potions and few stars, and one with a low rate: each ends in a still hang or, after two places, in the exit, no death, nothing left down; a hunt with none of these ends the same to the last key as before. **Live, once** (the user watching, Beeperz): a hunt begun with few
+potions, few MP potions and few stars: each ends in a still hang or, after two places, in the exit, no death, nothing left down; a hunt with none of these ends the same to the last key as before. **Live, once** (the user watching, Beeperz): a hunt begun with few
 potions goes to its place, hangs, exits; the limit by `--limit 2`; a key of the user's calls the exit off. The Lie Detector's part is seen when one comes.
 
 ## Stop rules
