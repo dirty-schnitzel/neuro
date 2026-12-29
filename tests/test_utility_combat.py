@@ -1767,7 +1767,7 @@ def test_the_step_fitted_again_changes_its_habit_and_nothing_else(mobs):
 
 
 def test_a_style_without_the_step_fitted_again_keeps_its_own():
-    assert Config().utility.step_refit is False
+    assert Config().utility.step_refit is True                      # (kept by the user, 2026-12-29)
     assert refit(True, [a_mob(1, 1060.0)], None)["step left"].habit == COMBAT["step_habit"]
 
 
@@ -2231,7 +2231,7 @@ def test_with_the_switch_off_or_an_old_style_file_a_step_ends_as_ever():
     st = Stepping(on_=False)
     st.tick(mobs=[a_mob(1, 1060.0, state="dying")])
     assert st.c.step is not None and st.acts == []                      # (... to its full length when its mob dies)
-    assert Config().utility.foresee_end is False
+    assert Config().utility.foresee_end is True                     # (kept by the user, 2026-12-29)
 
 
 @pytest.mark.parametrize("graph, px, end", [(None, 100.0, 900.0), (Floor(lo=850.0), 300.0, None), (None, 300.0, 840.0)])

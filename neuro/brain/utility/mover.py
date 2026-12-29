@@ -41,14 +41,14 @@ move is kept with its forecast and its track (stop rule M6), and told (`news`).
 HUNG JUST UNDER A ROPE'S TOP (MV-4e; `_hung`, `_up_again`): up let go a moment too soon, and our feet stay up to 3 px under the floor; the tracker calls that standing and no walk
 key moves us there. Still beside a rope's top, two things tell it: our feet lower than the picture shows them on a floor (`Ways.shown`, read off our own walks: the card shows
 them 1 px higher than the screen), or a walk key by which the model has gone on and the picture not. Up is pressed again until we are out, CLIMBS times at most.
-    BEFORE A SHOT TAKES THE WAY (config `rope_top_kept`, off; `out`, asked before the look's choice): a way chosen in the last looks of a climb knows nothing of the up key the one
+    BEFORE A SHOT TAKES THE WAY (config `rope_top_kept`; `out`, asked before the look's choice): a way chosen in the last looks of a climb knows nothing of the up key the one
     before it was to hold past the exit (OUT_S) and may let go too soon; then a shot on offer took the body before the above was asked, and its jump keys did nothing. So hung there
     the way cannot be left, and up comes first. A picture taken after up was let go that still shows our feet under the floor says so (`_let_go`), whatever our speed of the last 0.2 s
     still tells: every rope ends 1-3 px under its floor. An exit that is one is not touched: up held, or our feet on the floor.
-REFUSED AGAIN AND AGAIN (config `refused_reseat`, off; `_again`): a forecast that says no is asked again with another draw, with no end: a model that is wrong and does not know it refuses every
+REFUSED AGAIN AND AGAIN (config `refused_reseat`; `_again`): a forecast that says no is asked again with another draw, with no end: a model that is wrong and does not know it refuses every
 take-off, and we walk to and fro. No move has failed, so nothing else counts it. After so many running, whoever's way they were of and none of them begun, our body is taken from the picture again
 (`Model.forget`), and a line says so (`Ways.told`, Combat's to take), once until a take-off is begun.
-OFF ITS END AGAIN (config `floor_end_held`, off; `_ends`): down by the model and not yet by the picture the walk key goes on toward the next take-off, which waits for the picture. Where the floor ends within
+OFF ITS END AGAIN (config `floor_end_held`; `_ends`): down by the model and not yet by the picture the walk key goes on toward the next take-off, which waits for the picture. Where the floor ends within
 `floor_end_s` of walk it carries us off first; that is no move of ours, nothing counts it, and the way back up may be the same rope, for ever. So a ground walked off with a jump still ahead is kept in mind until
 we cast (`Ways.fell`), and the next time the other walk key goes down in the flight already, and stays until the picture shows us down; the take-off is made from there.
 HIDDEN (our tag not seen): for up to 1 s with no change of HP the model's place is ours; a rope is then jumped at only from the middle of its window. After

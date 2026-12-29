@@ -420,6 +420,26 @@ def test_the_brain_says_which_way_the_switch_stands():
         assert "a mob behind us: shot at as often as the player does" in text and "the marks empty: we stand" in text        # (humanizing off here)
 
 
+def test_the_brain_names_the_loops_switches_that_are_on():
+    """(the clearing loop, docs/plans/movement/clear-loop.md; the user's live log begins with this line)"""
+    from neuro.brain.utility import Utility
+
+    def said(change):
+        cfg = Config()
+        change(cfg)
+        reg, prof = F.base(cfg), profile.load("Neuralz")
+        F.add_profile(reg, prof)
+        return Utility(cfg, reg, prof, styles.load("user"), off(), 1, world(APART)).describe().split("switches on: ")[1]
+    kept = "where_just_left, foresee_end, step_refit, rope_top_kept, buff_taken, approach_low, climb_told, refused_reseat, floor_end_held"
+    assert said(lambda c: None) == kept
+
+    def two(c):
+        for n in kept.split(", ")[1:]:
+            setattr(c.body if n == "climb_told" else c.utility, n, 0)
+        c.utility.step_true = True
+    assert said(two) == "where_just_left, step_true"
+
+
 # ---- staying ---------------------------------------------------------------------------------------------------------
 def test_lingering_stands_lets_the_walk_key_go_and_is_not_stuck():
     r = Rig(area=frozenset({1}), spawns=[spawn(KIND, 600, 600, 1)])

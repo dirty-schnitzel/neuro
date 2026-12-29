@@ -149,7 +149,7 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       or at the drawn distance, every option is offered again. (Drawn again on every tick of a free body, a wait,
       the other side or a shot passed over a tick before won within a few ticks: the walk key was tapped - the live
       run of 2026-12-11.)
-        TOO LOW FOR THE BAND (config `approach_low`, off; `_low`): a mob of our own floor within the reach sideways, at a slope's foot or its head, that the band does not reach
+        TOO LOW FOR THE BAND (config `approach_low`; `_low`): a mob of our own floor within the reach sideways, at a slope's foot or its head, that the band does not reach
         from here: walked up to as well, as far as the first place on the way whose throw reaches it (its height and the lip asked there), no further. Standing, and only while where.py,
         asked, has no place for us - never against one it chose - or nobody tells us the picture.
   step away to side s    (PLAN-damage D4; `_steps`) A MOB TOO CLOSE THAT WILL SURVIVE: walk off a little and shoot back.
@@ -162,7 +162,7 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       ground, or in a flight we planned and about to end; not while an approach is under way; not twice with no cast
       between; and while a shot is on offer not with another live mob within the reach on s (the user: 0 of 24).
       gain = the cast's worth on m - rho x `touch_s` for every surviving mob the walk reaches or ends beside;
-      time = the walk to that place + a turn + one cycle; habit = the style's `step_habit` beside the most usual shot's 1 (config `step_refit`, off: its `step_refit`, the same number
+      time = the walk to that place + a turn + one cycle; habit = the style's `step_habit` beside the most usual shot's 1 (config `step_refit`: its `step_refit`, the same number
       fitted again on this character's newer play, at the price a touch has now; the older recordings left out give 0.286 at that price too. It holds for that character and that price only:
       tests/test_utility_combat.py's guard is on the price)
       (Its end foretold, and a step whose mob dies: WHAT WE SEE COMING, THE END OF A STEP.)

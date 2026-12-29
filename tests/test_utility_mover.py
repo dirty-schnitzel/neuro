@@ -878,6 +878,7 @@ def test_the_first_time_goes_as_it_always_did_and_a_cast_forgets_it():
     assert a.ways.fell == set()
 
 
-def test_the_nets_are_off():
+def test_the_nets_are_on():
+    """(since 2026-12-29: the exam of the clearing loop)"""
     u = Config().utility
-    assert (u.refused_reseat, u.floor_end_held, Config().body.climb_told) == (0, False, False)
+    assert (u.refused_reseat, u.floor_end_held, u.rope_top_kept, Config().body.climb_told) == (12, True, True, True)

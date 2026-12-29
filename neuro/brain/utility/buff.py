@@ -38,7 +38,7 @@ until its HUD step: the step is the tracker's `cast`, seen as an end that moved 
 to come). The body free: after a reaction; the pair's second follows the moment the body is free again (the first
 one's own action over) by one of the user's own gaps (`gap_s`). The goal yields at the step - the action still runs, and
 the Motor's free moment holds it.
-THE TAP THE GAME TOOK (config `buff_taken`, off; `_taken`): the Motor has the body busy for the action from the FIRST tap on. In the air the game takes no buff's key: thrown off
+THE TAP THE GAME TOOK (config `buff_taken`; `_taken`): the Motor has the body busy for the action from the FIRST tap on. In the air the game takes no buff's key: thrown off
 our feet at the first tap it takes a later one, and its action ends that much later than believed - a jump key inside it does nothing. So with the step the cast hands on which
 tap it was: the first one made standing - the picture before it and the one after it show us standing -, or the one the tracker names when that is later (it names the first tap that
 fits the MP step, one made in the air too); with none sure, the last one made. The Door moves the Motor's end of the action there, never to an earlier moment.

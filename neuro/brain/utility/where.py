@@ -33,7 +33,7 @@ THE CANDIDATES (`choose`): (a) THE SEEN TIER: every place of the area from which
     with no shot on offer, nor a place that just gave none - only our ground's places are candidates (`stay`).
     With nothing to go for, off the marks or on a rope: the nearest place of the area (tier "back").
     GIVEN UP: a place whose way was given up (`give_up`) is no candidate for `where_barren_s`, whatever the cause.
-THE GROUND JUST LEFT (config `where_just_left`, off; the style's `where.left`: `rounds`, `habit_s`): a mob seen only on a floor we have just come from - shot empty, or
+THE GROUND JUST LEFT (config `where_just_left`; the style's `where.left`: `rounds`, `habit_s`): a mob seen only on a floor we have just come from - shot empty, or
     left with mobs on it, thrown off too: any ground stood on counts - would hide every place out of view, and send us straight back to it. So the
     list is OPENED - (a) and (b) in one, a seen place by its seen mobs, any other by its belief, with the same V and habit - when all of these hold: we are on no rope;
     every place (a) names lies on a ground that is not ours and that we stood on less than `rounds` respawn rounds ago; none of the mobs it is named for was ever hit

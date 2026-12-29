@@ -617,7 +617,7 @@ class Follow:
     little to the picture. A FLAG: a gap over `flag_px` on `flag_looks` looks running - a key was lost, a jump ignored, a mob threw us: an
     event, not a certainty (1 to 2.6 false ones a minute). After it, and after a hole longer than `blind_s` that the model did not come
     through, the body is taken from the picture again by `seat_looks` looks all in one place.
-    A KEY TOLD LATE (config `climb_told`, off): our keys are told look by look. Where the delay is shorter than `spread_s` (the card's pictures: 10 to 25 ms) the earlier copy's clock is ahead of what has been
+    A KEY TOLD LATE (config `climb_told`): our keys are told look by look. Where the delay is shorter than `spread_s` (the card's pictures: 10 to 25 ms) the earlier copy's clock is ahead of what has been
     told, and a key told once its clock is past it is never read: let go of, it stays down in that copy - and in every copy that is set on it (`_as`). A walk key that is wrong parts from the picture at once; up and
     down move nothing on a floor, and every jump is then foretold as another move (up to 110 s of pacing). So before each look the middle copy, where the forecasts start, lets go of up and down if the log has."""
 
