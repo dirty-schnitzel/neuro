@@ -324,6 +324,91 @@ def test_with_no_answer_of_theirs_slow_enough_left_it_is_a_reaction():
         assert abs(rig.m.play(G.GroundShot(), ("answer", ref, [0.1, 0.2, 0.3, 0.4, 0.5])).gap - gap) < 0.002
 
 
+# ---------------------------------------------------------------------------------------------------- the end of our own walk (the clearing loop's round 2)
+CHANGES = sorted([-0.053, -0.045, -0.045] + [-0.037] * 9 + [-0.03] * 10 + [-0.022] * 14 + [-0.007] * 9 + [0.007] * 6 + [0.015, 0.016, 0.023, 0.023, 0.037, 0.038, 0.045, 0.053, 0.127, 0.149])
+
+
+def ending(seed, moving=False, ahead=0.17, style=None, intent=None, answers=None):
+    """Our walk to the left, its end foretold `ahead` s before it comes, and a shot to the right handed over then. -> (the rig, its handle, the end, when it was handed over)"""
+    rig = Rig(facts=JJ2, humanize=True, seed=seed, style=style)
+    rig.m.hold({"left"})
+    rig.run(1.0)
+    return rig, rig.m.play(intent or G.JumpShot("right", moving=moving), ("change", 1.0 + ahead, CHANGES, answers)), 1.0 + ahead, 1.0
+
+
+def test_a_walks_end_seen_coming_rolls_over_into_the_shots_own_key_with_no_stand():
+    got = []
+    for seed in range(400):
+        rig, h, end, at = ending(seed, moving=bool(seed % 2))
+        assert rig.m.expect.facing(INF) == "right"
+        rig.run(4.0)
+        up, turn, jump, shot = rig.ups("left")[0], rig.downs("right")[0], rig.downs("shift")[0], h.casts[0]
+        assert close(up, end) and close(turn - up, h.gap) and turn > at and jump > up                    # it comes up at its end, never both down at the chord
+        assert shot - max(up, turn) >= MotorCfg().turn_step_s - 1e-9                                     # ... and the throw goes the new way
+        assert rig.m.held() == ({"right"} if seed % 2 else set())
+        got.append(turn - up)
+    v = np.array(got)
+    assert CHANGES[0] - 1e-9 <= v.min() and v.max() <= CHANGES[-1] + 1e-9
+    u = np.array(CHANGES)                                                # NEVER FASTER THAN THE USER, in no part of the distribution: at no moment have more of ours been made than of
+    assert max(np.mean(v <= x) - np.mean(u <= x + 0.00375) for x in u) < 0.076       # theirs (their keys sit on a grid of 7.5 ms; one-sided, 1 % by chance)
+    assert np.percentile(v, 50) < 0.01 and len(set(np.round(v, 4))) > 200
+
+
+def test_from_the_walks_end_to_the_throw_it_is_no_quicker_than_the_users_own():
+    """A quicker instance is drawn again and the change of keys stays; the user's slow ones, who walked back first, are answered by the slowest there is, never by a wait."""
+    own = sorted(np.random.default_rng(2).choice([0.12, 0.15, 0.17, 0.18, 0.19, 0.2, 0.5], 60).tolist())
+    got = {a: [] for a in (None, tuple(own))}
+    for answers, v in got.items():
+        for seed in range(300):
+            rig, h, end, at = ending(seed, moving=bool(seed % 2), answers=answers)
+            rig.run(4.0)
+            up, turn = rig.ups("left")[0], rig.downs("right")[0]
+            assert close(up, end) and CHANGES[0] - 1e-9 <= turn - up <= CHANGES[-1] + 1e-9 and close(h.casts[0] - end, h.whole)
+            v.append((h.whole, turn - up))
+    free, held = (np.array(v) for v in got.values())
+    u = np.array(own)
+    ahead = lambda v: max(np.mean(v <= x) - np.mean(u <= x + 0.003) for x in u if x <= 0.2)          # (the share of ours made by a moment by which fewer of theirs were)
+    assert ahead(held[:, 0]) < 0.09 < 0.2 < ahead(free[:, 0]) and held[:, 0].max() <= free[:, 0].max() + 0.03
+    assert abs(np.median(held[:, 1]) - np.median(free[:, 1])) < 0.006    # no stand grows out of it
+
+
+def test_a_walks_end_told_too_late_for_the_change_drawn_is_drawn_again_and_no_key_comes_before_now():
+    for ahead in (0.03, 0.0, -0.1):
+        v = []
+        for seed in range(150):
+            rig, h, end, at = ending(seed, ahead=ahead)
+            rig.run(4.0)
+            up, turn = rig.ups("left")[0], rig.downs("right")[0]
+            assert min(up, turn) > at and CHANGES[0] - 1e-9 <= turn - up <= CHANGES[-1] + 1e-9
+            v.append(turn - at)
+        assert np.mean([x < 0.004 for x in v]) < 0.1                     # (none piles up at the soonest moment)
+
+
+def test_with_no_change_of_theirs_left_it_is_a_reaction_and_the_walk_ends_with_it():
+    rig = Rig(facts=JJ2, humanize=True, seed=3)
+    rig.m.hold({"left"})
+    rig.run(1.0)
+    st = make_style()
+    for i in st["gestures"]["jump_shot"]:
+        i.update(lead=-0.2, wup=0.1)                                     # (every tap after its chord: none turns us in time)
+    rig, h, end, at = ending(1, style=st)
+    rig.run(4.0)
+    assert min(rig.ups("left")[0], rig.downs("right")[0]) - at >= 0.02
+
+
+def test_a_shot_handed_over_for_a_walks_end_and_taken_back_leaves_the_walk_as_it_was():
+    for moving in (False, True):
+        rig, h, end, at = ending(5, moving=moving)
+        was = rig.m.expect.free_at
+        rig.run(end - 0.1)
+        assert not rig.m.begun(h) and was > end
+        rig.m.cancel(h)
+        assert rig.m.expect.free_at < 0 and rig.m.expect.facing(INF) == "left" and rig.m.want == {"left"}
+        rig.m.hold({"left"})                                             # (the brain's: the walk goes on)
+        rig.run(4.0)
+        assert rig.m.held() == {"left"} and not rig.downs("right") and not rig.downs("space") and not rig.ups("left")
+
+
 # ---------------------------------------------------------------------------------------------------- the draws
 def test_no_instance_twice_running_and_none_replayed():
     lib = Library(make_style(), seed=5, humanize=True)

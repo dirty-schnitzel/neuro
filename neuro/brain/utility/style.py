@@ -54,6 +54,8 @@ file, which is a merge of two dicts once both exist.
                    mob kind (B3: until this run's own `hits` fact exists)
                  back {near_px, px, habit}: BACKING OFF from a surviving mob whose body is under near_px from us: how far, sorted, and its
                    habit beside the most usual shot's 1 (tools/brain/mv4d_away.py fit); None in a file fitted before it: the step
+                 changes {"step", "whole"}: at the end of a step away, the walk key away from the mob up -> the one toward it down, s, sorted, under 0 when both were down for a
+                   moment; ... -> the attack key (tools/brain/clear_change.py; combat.py, THE END OF A STEP); None in a file fitted before it: that end is answered like a surprise
                  leash: how long after a fall off their marked floors the user's last shot came, s, sorted (tools/brain/mv4b_leash.py fit; combat.py, OFF THE
                    MARKS); leash_left: how many seconds of the way home they still had then; None in a file fitted before it: config `leash_s`
                  behind {"own floor", "another floor", "backward"}: how often the user shoots at a mob they have come past, their walk going on (combat.py, A MOB
@@ -227,6 +229,11 @@ def parse(d: dict, path: Path | None = None) -> Style:
         for k, v in (_need(combat, "answers", cw, dict) if combat.get("answers") else {}).items():
             if k != "fitted" and (not isinstance(v, list) or len(v) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in v) or v != sorted(v)):
                 raise StyleError(f"{cw}.answers: `{k}` is not a sorted list of seconds")
+        if combat.get("changes"):
+            for k in ("step", "whole"):
+                v = _need(_need(combat, "changes", cw, dict), k, cw + ".changes", list)
+                if len(v) < 2 or not all(isinstance(x, (int, float)) and abs(x) < 1 for x in v) or v != sorted(v):
+                    raise StyleError(f"{cw}.changes: `{k}` is not a sorted list of seconds")
         lh = combat.get("leash")
         if lh is not None and (not isinstance(lh, list) or len(lh) < 2 or not all(isinstance(x, (int, float)) and x > 0 for x in lh) or lh != sorted(lh)):
             raise StyleError(f"{cw}: `leash` is not a sorted list of seconds")
