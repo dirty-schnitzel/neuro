@@ -508,6 +508,113 @@ def test_abort_makes_the_keys_this_pcs_at_once_and_ends_the_hunt(tmp_path, monke
     assert not bot_after(board, t)
 
 
+# ============================================================================== an end nobody asked for is heard
+class Heard(list):
+    """The alarm's stand-in: each time it sounds, the keys down on the board and in the Motor."""
+    ctx = None
+
+    def now(self):
+        self.append((sorted(self.ctx.leo.down), sorted(self.ctx.hunts[-1].motor.held())))
+
+
+def _walks_then(at, what):
+    """A script: the walk key held from look `at` - 5 on (the brain asks for nothing), `what(ctx, hunt)` at look `at`."""
+    def act(c, k):
+        h = c.hunts[-1]
+        if k == at - 5:
+            h.body.brain.step = lambda *a, **kw: ([], None)
+            h.motor.hold({"left"})
+        if k == at:
+            c.held = sorted(h.motor.held())
+            what(c, h)
+    return act
+
+
+def _breaks(*a, **kw):
+    raise RuntimeError("a test")
+
+
+def test_an_error_in_the_hunt_lets_go_of_every_key_and_sounds_the_alarm_once(tmp_path, monkeypatch):
+    """The bot stands among the mobs with nobody told: an error ended the hunt with a line in the log and no sound."""
+    beeps = Heard()
+
+    def act(c, k):
+        beeps.ctx = c
+        _walks_then(25, lambda c, h: setattr(h.body.brain, "step", _breaks))(c, k)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps.now)
+    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and ctx.held == ["left"]
+    assert beeps == [([], [])], beeps
+    assert hands.owner == "user" and check_board(board)["ok"]
+    quiet_after_the_hunt(board)
+
+
+def test_an_error_in_the_start_is_heard_too(tmp_path, monkeypatch):
+    """F7 was pressed and the keys are the bot's already: the user turns away and believes it hunts."""
+    beeps = []
+    monkeypatch.setattr(HUNT.Hunt, "_warm", _breaks)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, lambda c, i: None, beeps=lambda: beeps.append(1), seconds=0.5)
+    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and beeps == [1] and hands.owner == "user"
+
+
+def _no_frames(c, h, s=1.6):
+    """The card gives no new frame for `s` seconds (its cable, the second PC's sleep): more than a grab waits."""
+    real = h.grab.reader
+    h.grab.reader = SimpleNamespace(latest=lambda: None, ended=False, error="")
+    threading.Timer(s, lambda: setattr(h.grab, "reader", real)).start()
+
+
+def test_a_card_that_gives_no_frames_ends_the_hunt_with_the_alarm(tmp_path, monkeypatch):
+    beeps = Heard()
+
+    def act(c, k):
+        beeps.ctx = c
+        _walks_then(25, _no_frames)(c, k)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps.now)
+    assert ctx.hunts[0].status == "stopped: the card: no frame from the card" and ctx.held == ["left"]
+    assert beeps == [([], [])], beeps
+    assert hands.owner == "pc1" and check_board(board)["ok"]
+
+
+@pytest.mark.parametrize("end", ["f8", "abort", "exit", "lie"])
+def test_an_error_after_the_users_own_end_or_a_lie_detector_sounds_no_alarm(tmp_path, monkeypatch, dash, end):
+    """The user is there (F8, Abort, Exit), or the Lie Detector's own siren sounds."""
+    beeps, broke = [], []
+    dash["cmd"] = dash["C"].Commands(dash["prefix"])
+
+    def after(h, name, ended):
+        """`name` of the hunt's panel / body does its work, then breaks - once the hunt has ended."""
+        of, real = (h.panel, h.panel._record) if name == "_record" else (h.body, h.body.look)
+
+        def f(*a, **kw):
+            got = real(*a, **kw)
+            if ended() and not broke:
+                broke.append(1)
+                raise RuntimeError("a test")
+            return got
+        setattr(of, name, f)
+
+    def act(c, k):
+        h = c.hunts[-1]
+        if k != 20:
+            return
+        if end == "lie":
+            after(h, "look", lambda: h.body.end_kind == "lie")
+            c.lie = True
+        elif end == "exit":
+            h.panel.quit = True                                           # (clicked in the very look that breaks)
+            broke.append(1)
+            h.body.brain.step = _breaks
+        else:
+            after(h, "_record", lambda: h.status is not None)
+            c.hands.keys.inject("f8") if end == "f8" else dash["cmd"].send("abort")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), dash=dash["prefix"],
+                                        beeps=lambda: beeps.append(1), seconds=0.5)
+    assert broke and ctx.hunts[0].status == "aborted: RuntimeError: a test"
+    assert beeps == [] and check_board(board)["ok"]
+    assert hands.owner == {"lie": "user", "abort": "pc1"}.get(end, "user")
+    assert ctx.hunts[0].siren.on == (end == "lie")
+
+
 # ============================================================================== Situation.late
 def _look(late, pending=(), free_at=-1.0, walk=None):
     from neuro.brain.utility.situation import Look

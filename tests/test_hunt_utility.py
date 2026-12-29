@@ -103,7 +103,7 @@ class Numbered(FakeScreen):
         return self.grab(), 1000 + j
 
 
-def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen=FakeScreen):
+def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen=FakeScreen, alarm=lambda: None):
     holder = {}
 
     def make_kb(hwnd, *_):
@@ -113,7 +113,7 @@ def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen
     monkeypatch.setattr(runner, "find_window", lambda: 1)
     monkeypatch.setattr(runner, "Keyboard", make_kb)
     monkeypatch.setattr(runner, "Screen", screen)
-    monkeypatch.setattr(runner, "alarm", lambda: None)
+    monkeypatch.setattr(runner, "alarm", alarm)
     monkeypatch.setattr(runner, "foreground_title", lambda: "Some Other Window")
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
     monkeypatch.setattr(runner, "ASSETS", FX)
@@ -260,6 +260,55 @@ def test_no_hunt_without_a_style_a_tracker_or_with_a_node_the_map_lacks(tmp_path
 
 
 # ---- the rate (runtime/pace.py; PLAN-utility step 1's close) ---------------------------------------------------------
+class Breaks(Sight):
+    """A look of the hunt fails, the walk key down."""
+    at = 80
+
+    def observe(self, frame, t, cursor=None, keys=None):
+        if self.n == self.at:
+            raise RuntimeError("a test")
+        return super().observe(frame, t, cursor, keys)
+
+
+def _walks(monkeypatch, sight=Sight):
+    from test_utility import a_mob
+    monkeypatch.setattr(hunt_utility, "Perceiver", sight)
+    monkeypatch.setattr(Sight, "mobs", (a_mob(4, 900.5, 50.0, node=1),))
+
+
+def test_an_error_in_the_hunt_lets_go_of_every_key_and_sounds_the_alarm_once(tmp_path, monkeypatch, hunting, linked):
+    """The bot stands among the mobs with nobody told: an error ended the hunt with a line in the log and no sound."""
+    link, _, _ = linked
+    beeps = []
+    _walks(monkeypatch, Breaks)
+    code, kb, out = _run(tmp_path, monkeypatch, seconds=5.0,
+                         alarm=lambda: beeps.append((set(FakeKeyboard.last.held), link.name, link.keys_up)))
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert "aborted: RuntimeError: a test" in log and [k["down"] for k in _keys(out) if k["key"] == "right"] == [True, False]
+    assert beeps == [(set(), "siren", True)], beeps
+
+
+@pytest.mark.parametrize("end", ["f8", "lie"])
+def test_an_error_after_the_users_own_end_or_a_lie_detector_sounds_no_alarm(tmp_path, monkeypatch, hunting, end):
+    """F8, the dashboard's Stop, Abort and Exit are one question to serve (`until`): asked for in the very look that breaks. A Lie Detector has had its own siren."""
+    beeps, asked = [], []
+    real, look = hunt_utility.hunt_utility, hunt_utility.HuntBody.look
+
+    def breaks(body, *a, **kw):
+        got = look(body, *a, **kw)
+        if body.frames_n == 40:
+            asked.append(1)
+            if end == "lie":
+                body.status, body.end_kind = "STOPPED: lie detector", "lie"
+            raise RuntimeError("a test")
+        return got
+    monkeypatch.setattr(hunt_utility.HuntBody, "look", breaks)
+    monkeypatch.setattr(hunt_utility, "hunt_utility", lambda rig, rec, t0, until, area=None: real(
+        rig, rec, t0, lambda: "stopped by F8" if asked and end == "f8" else until(), area=area))
+    _, kb, out = _run(tmp_path, monkeypatch, seconds=5.0, alarm=lambda: beeps.append(1))
+    assert "aborted: RuntimeError: a test" in (out / "log.txt").read_text(encoding="utf-8") and asked and beeps == []
+
+
 def _rate(log):
     """The log's closing `rate:` line -> (asked, reached, the longest gap ms, late ticks, ticks, frames taken)."""
     m = re.search(r"rate: asked (\d+) a second, reached ([\d.]+); gap between perceived frames p50 [\d.]+ / p90 [\d.]+ / "

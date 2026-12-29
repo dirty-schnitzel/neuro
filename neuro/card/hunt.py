@@ -32,8 +32,10 @@ pause closed, "hunting". Stop (F8 / `stop`), the viewer closed, Exit: every key 
 remembered. Abort (`abort`): the owner `pc1` at once (the board's all-up), the hunt ends, the ack once the keys are
 up. F7 (a hunt runs), F9, F10 (between hunts): said, nothing done. Flag: a numbered line and that number in the
 next record. The Lie Detector: every key up, the siren, the hunt ends, the owner `user` (the user answers from this
-seat). The brain's own stop, an error: every key up, the alarm, the owner as remembered. The scene camera lost: as on
-the host (keys up, no brain step until it is found).
+seat). The brain's own stop, an error (in the start too: whoever pressed F7 believes it hunts): every key up, the alarm,
+the owner as remembered. No frame from the card for a second: the same, the owner `pc1`. ONE END SOUNDS ONCE (`_known`):
+an error that comes after a stop's own alarm, the Lie Detector's siren or an end of the user's (F8, Abort, Exit) is a line
+in the log alone. The scene camera lost: as on the host (keys up, no brain step until it is found).
 
 THE HUNT'S LIMIT, AND AN END NOBODY IS THERE FOR (PLAN-utility step 5; HuntBody.limit, exit_game.leave; `Ways`): after the Rest goal's last rest the game is
 exited by the user's recorded keys (`--exit-game`; without it the siren); after the brain's own stop or the guard's - the board and the card still there -
@@ -147,6 +149,7 @@ class Hunt:
         self.status: str | None = None
         self.end_owner: str | None = None               # who gets the keys when it ends (None: as remembered)
         self.own_end = False                            # ended by the guard or a stop of L's, the card still seen
+        self.ways = None                                # the exit's (`_leave`), once it has begun
         self.control_on = False
         self.polls: list = []                           # when each poll was made (perf_counter): C7's check
         self.numbers: dict = {}
@@ -228,12 +231,25 @@ class Hunt:
         try:
             status = self._run()
         except Exception as e:                          # noqa: BLE001 - reported; keys up below
+            known = self._known()
             status = self.status = f"aborted: {type(e).__name__}: {e}"
             rec.log.write(traceback.format_exc())
             self.motor_release()
+            if not known:
+                self.alarm()
         finally:
             self._finish()
         return self.status or status
+
+    def _known(self) -> bool:
+        """Is this hunt's end known already, so that an error now sounds nothing (the module's text): it has its status, the
+        Lie Detector's siren sounds, or the program is closing. The limit's end alone made no sound: an error on the way
+        out of the game is heard, unless a key of the user's stopped the exit."""
+        if self.over():
+            return True
+        if getattr(getattr(self, "body", None), "end_kind", None) == "planned":
+            return self.ways is not None and self.ways.user()
+        return self.status is not None or (self.siren is not None and self.siren.on)
 
     def say(self, msg) -> None:
         self.rec.say(f"{time.perf_counter() - self.t0:7.2f}s {msg}")
@@ -310,6 +326,7 @@ class Hunt:
         from .live import NoFrame
         u = self.cfg.utility
         ways, owner = Ways(self), self.end_owner
+        self.ways = ways
         if not self.hands.lost and (planned or u.exit_game):
             self.end_owner = None
             self.hands.switch(self.before, "the hunt ended")            # (in the siren the keyboard is the user's)
@@ -434,6 +451,8 @@ class Hunt:
         except NoFrame as e:
             motor.release_all()
             self.end_owner = "pc1"
+            if not self._known():
+                self.alarm()
             self.status = f"stopped: the card: {e}"
         self.numbers["passed_at_the_start"] = passed
         return self.status

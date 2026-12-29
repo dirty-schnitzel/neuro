@@ -33,7 +33,8 @@ focused, its window moved or not 1366x768 -> keys up, pause; the scene camera no
 brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); a look
 more than config Motor `deadman_s` late -> the Motor has released every key at its tick, and the brain, which believes
 its walk key still down and would stand there, starts afresh (`Motor.hung`); the tracker stopped by an error -> stop.
-THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm.
+THE BRAIN'S STOPS (B12): its own reason -> keys up, the alarm. An error in the loop -> the same; after a stop that has
+sounded, after F8, Stop, Abort or Exit (`until`) it is a line in the log alone.
 
 THE DOOR (`Door`): door.py.
 
@@ -468,6 +469,10 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
     except Exception as e:                       # noqa: BLE001 - report anything, keys are released below
         body.status = f"aborted: {type(e).__name__}: {e}"
         rec.log.write(traceback.format_exc())
+        motor.release_all()
+        if body.end_kind in (None, "planned") and until() is None:       # (the limit's end has made no sound)
+            link.phase("siren", True)
+            alarm()
     finally:
         motor.release_all()
         motor.stop()
